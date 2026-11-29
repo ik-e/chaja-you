@@ -2282,6 +2282,20 @@
       "meaning": "플랫폼 입력 후보값의 고유 식별값",
       "rule": "동일 유형 내 유일, 재할당 금지",
       "status": "CONDITIONAL"
+    },
+    {
+      "id": "V.EXTERNAL_OTP",
+      "format": "secret-text",
+      "meaning": "외부 공식 추가 인증용 일회 코드",
+      "rule": "외부 공식 화면에서만 입력; 찾아you 수집·저장·로그 금지",
+      "status": "EXTERNAL_DIRECT"
+    },
+    {
+      "id": "V.EXTERNAL_CHALLENGE",
+      "format": "secret-opaque",
+      "meaning": "외부 공식 추가 인증 도전값",
+      "rule": "공식 외부 인증 문맥 한정",
+      "status": "EXTERNAL_DIRECT"
     }
   ],
   "enumerations": [
@@ -6430,7 +6444,7 @@
         {
           "id": "F.NEW_EDIT.content",
           "key": "content",
-          "type": "O.LESSON_CONTENT",
+          "type": "O.LESSON_EDIT_CONTENT",
           "mode": "value",
           "cardinality": "1",
           "meaning": "작성 내용"
@@ -6480,7 +6494,7 @@
         {
           "id": "F.EXISTING_EDIT.content",
           "key": "content",
-          "type": "O.LESSON_CONTENT",
+          "type": "O.LESSON_EDIT_CONTENT",
           "mode": "value",
           "cardinality": "1",
           "meaning": "변경 예정 내용"
@@ -10716,6 +10730,14 @@
           "mode": "value",
           "cardinality": "1",
           "meaning": "버전"
+        },
+        {
+          "id": "F.MONITOR.alert_rule",
+          "key": "alert_rule",
+          "type": "O.MONITOR_ALERT_RULE",
+          "mode": "value",
+          "cardinality": "1",
+          "meaning": "알림 조건"
         }
       ],
       "lifecycle": "별도 채택 시만 시작·변경·종료; 인증 기반은 기본 제외",
@@ -17870,6 +17892,664 @@
       ],
       "lifecycle": "입력안 버전별 후보값 생성·정정; 외부 규격 확정 전 실제 적용 금지",
       "status": "CONDITIONAL"
+    },
+    {
+      "id": "O.PRICE_EDIT",
+      "kind": "value",
+      "meaning": "가격 편집값 — 금액·통화·단위를 따로 입력하며 저장 전에는 일부 미입력 허용",
+      "identity": "소속 슬롯과 구성 값; 독립 ID 없음",
+      "fields": [
+        {
+          "id": "F.PRICE_EDIT.amount",
+          "key": "amount",
+          "type": "V.AMOUNT",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "금액"
+        },
+        {
+          "id": "F.PRICE_EDIT.currency",
+          "key": "currency",
+          "type": "V.CURRENCY",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "통화"
+        },
+        {
+          "id": "F.PRICE_EDIT.basis",
+          "key": "basis",
+          "type": "E.PRICE_BASIS",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "적용 단위"
+        }
+      ],
+      "lifecycle": "편집에서 개별 값 설정·제거; 완전한 가격 조건을 만들 때만 O.PRICE로 변환",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "O.LESSON_EDIT_CONTENT",
+      "kind": "value",
+      "meaning": "미저장 레슨 편집 내용 — 저장 내용과 격리; 개별 입력값과 부분 가격 편집 허용",
+      "identity": "소속 슬롯과 모든 구성 값; 독립 ID 없음",
+      "fields": [
+        {
+          "id": "F.LESSON_EDIT_CONTENT.title",
+          "key": "title",
+          "type": "V.L_TITLE",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "레슨 제목"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.instructor_display_name",
+          "key": "instructor_display_name",
+          "type": "V.L_INSTRUCTOR_DISPLAY_NAME",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "강사 활동명"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.subject",
+          "key": "subject",
+          "type": "O.SUBJECT",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "레슨 분야"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.description",
+          "key": "description",
+          "type": "V.L_DESCRIPTION",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "레슨 상세 소개"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.summary",
+          "key": "summary",
+          "type": "V.L_SUMMARY",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "레슨 요약"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.instructor_bio",
+          "key": "instructor_bio",
+          "type": "V.L_INSTRUCTOR_BIO",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "강사 소개"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.delivery_mode",
+          "key": "delivery_mode",
+          "type": "E.DELIVERY_MODE",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "수업 진행 방식"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.group_mode",
+          "key": "group_mode",
+          "type": "E.GROUP_MODE",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "모집 형태"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.participant_count",
+          "key": "participant_count",
+          "type": "O.CAPACITY",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "수강 인원"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.audience_description",
+          "key": "audience_description",
+          "type": "V.L_AUDIENCE_DESCRIPTION",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "대상 수강생 설명"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.region",
+          "key": "region",
+          "type": "O.REGION",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "수업 가능 지역"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.venue_name",
+          "key": "venue_name",
+          "type": "V.L_VENUE_NAME",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "수업 장소명"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.venue_address",
+          "key": "venue_address",
+          "type": "V.L_VENUE_ADDRESS",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "수업 장소 주소"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.venue_negotiable",
+          "key": "venue_negotiable",
+          "type": "V.BOOL",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "수업 장소 협의 가능 여부"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.session_duration",
+          "key": "session_duration",
+          "type": "V.MINUTES",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "회당 수업 시간"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.session_count",
+          "key": "session_count",
+          "type": "V.POS_COUNT",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "총 수업 횟수"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.delivery_procedure",
+          "key": "delivery_procedure",
+          "type": "V.L_DELIVERY_PROCEDURE",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "레슨 제공 절차 설명"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.student_preparation",
+          "key": "student_preparation",
+          "type": "V.L_STUDENT_PREPARATION",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "수강생 준비사항"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.availability",
+          "key": "availability",
+          "type": "O.WEEKLY_SLOT",
+          "mode": "value",
+          "cardinality": "0..n",
+          "meaning": "수업 제공 가능 시간"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.contact_availability",
+          "key": "contact_availability",
+          "type": "O.WEEKLY_SLOT",
+          "mode": "value",
+          "cardinality": "0..n",
+          "meaning": "연락 가능 시간"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.contact_phone",
+          "key": "contact_phone",
+          "type": "V.CONTACT_PHONE",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "모집 연락용 전화번호"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.contact_public",
+          "key": "contact_public",
+          "type": "V.BOOL",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "연락처 공개 여부"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.website_url",
+          "key": "website_url",
+          "type": "V.URL",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "공개 소개 웹사이트 링크"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.search_keyword",
+          "key": "search_keyword",
+          "type": "V.L_SEARCH_KEYWORD",
+          "mode": "value",
+          "cardinality": "0..n",
+          "meaning": "검색 키워드"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.tag",
+          "key": "tag",
+          "type": "V.L_TAG",
+          "mode": "value",
+          "cardinality": "0..n",
+          "meaning": "레슨 태그"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.before_lesson_request",
+          "key": "before_lesson_request",
+          "type": "V.L_BEFORE_LESSON_REQUEST",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "수강 전 요청사항"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.education_text",
+          "key": "education_text",
+          "type": "V.L_EDUCATION_TEXT",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "강사 학력 소개"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.career_text",
+          "key": "career_text",
+          "type": "V.L_CAREER_TEXT",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "강사 경력 소개"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.included_items",
+          "key": "included_items",
+          "type": "V.L_INCLUDED_ITEMS",
+          "mode": "value",
+          "cardinality": "0..n",
+          "meaning": "레슨 기본 포함 항목"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.price_note",
+          "key": "price_note",
+          "type": "V.L_PRICE_NOTE",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "가격 참고 설명"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.skill_text",
+          "key": "skill_text",
+          "type": "V.L_SKILL_TEXT",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "강사 보유 기술 소개"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.qualification_text",
+          "key": "qualification_text",
+          "type": "V.L_QUALIFICATION_TEXT",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "강사 자격 소개"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.training_text",
+          "key": "training_text",
+          "type": "V.L_TRAINING_TEXT",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "강사 교육 이수 소개"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.price",
+          "key": "price",
+          "type": "O.PRICE_EDIT",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "가격 조건"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.curricula",
+          "key": "curricula",
+          "type": "O.CURRICULUM",
+          "mode": "reference",
+          "cardinality": "0..n",
+          "meaning": "커리큘럼 회차 목록"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.faq",
+          "key": "faq",
+          "type": "O.FAQ",
+          "mode": "reference",
+          "cardinality": "0..n",
+          "meaning": "FAQ 항목"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.portfolios",
+          "key": "portfolios",
+          "type": "O.PORTFOLIO",
+          "mode": "reference",
+          "cardinality": "0..n",
+          "meaning": "포트폴리오 항목"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.text_uses",
+          "key": "text_uses",
+          "type": "O.USE_TEXT",
+          "mode": "reference",
+          "cardinality": "0..n",
+          "meaning": "TEXT 자료 사용 관계"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.image_uses",
+          "key": "image_uses",
+          "type": "O.USE_IMAGE",
+          "mode": "reference",
+          "cardinality": "0..n",
+          "meaning": "IMAGE 자료 사용 관계"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.video_uses",
+          "key": "video_uses",
+          "type": "O.USE_VIDEO",
+          "mode": "reference",
+          "cardinality": "0..n",
+          "meaning": "VIDEO 자료 사용 관계"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.audio_uses",
+          "key": "audio_uses",
+          "type": "O.USE_AUDIO",
+          "mode": "reference",
+          "cardinality": "0..n",
+          "meaning": "AUDIO 자료 사용 관계"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.document_uses",
+          "key": "document_uses",
+          "type": "O.USE_DOCUMENT",
+          "mode": "reference",
+          "cardinality": "0..n",
+          "meaning": "DOCUMENT 자료 사용 관계"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.url_uses",
+          "key": "url_uses",
+          "type": "O.USE_URL",
+          "mode": "reference",
+          "cardinality": "0..n",
+          "meaning": "URL 자료 사용 관계"
+        }
+      ],
+      "lifecycle": "편집 시작 시 생성/복사, 값 변경·폐기; 저장 시 유효한 저장 내용으로 변환. 편집의 하위 관계는 복제 또는 copy-on-write; 저장 객체 참조값을 직접 수정하지 않음.",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "O.EXTERNAL_OTP_CREDENTIAL",
+      "kind": "value",
+      "meaning": "외부 공식 추가 인증 입력 후보",
+      "identity": "소속 슬롯과 구성 값; 독립 ID 없음",
+      "fields": [
+        {
+          "id": "F.EXTERNAL_OTP_CREDENTIAL.challenge",
+          "key": "challenge",
+          "type": "V.EXTERNAL_CHALLENGE",
+          "mode": "value",
+          "cardinality": "1",
+          "meaning": "외부 도전값"
+        },
+        {
+          "id": "F.EXTERNAL_OTP_CREDENTIAL.code",
+          "key": "code",
+          "type": "V.EXTERNAL_OTP",
+          "mode": "value",
+          "cardinality": "1",
+          "meaning": "외부 일회 인증 코드"
+        }
+      ],
+      "lifecycle": "공식 화면에서만 처리; 찾아you 전달 금지",
+      "status": "EXTERNAL_DIRECT"
+    },
+    {
+      "id": "O.EXTERNAL_VERIFICATION_DOCUMENT",
+      "kind": "value",
+      "meaning": "외부 공식 자격·사업자 인증용 제출 자료 후보",
+      "identity": "소속 슬롯과 구성 값; 독립 ID 없음",
+      "fields": [
+        {
+          "id": "F.EXTERNAL_VERIFICATION_DOCUMENT.file",
+          "key": "file",
+          "type": "O.FILE_CONTENT",
+          "mode": "value",
+          "cardinality": "1",
+          "meaning": "공식 제출 파일"
+        },
+        {
+          "id": "F.EXTERNAL_VERIFICATION_DOCUMENT.rule",
+          "key": "rule",
+          "type": "O.RULE",
+          "mode": "reference",
+          "cardinality": "1",
+          "meaning": "정확 선행 인증 규칙"
+        }
+      ],
+      "lifecycle": "외부 공식 화면 직접 제출; 서비스의 레슨 자료 저장 대상 아님",
+      "status": "EXTERNAL_DIRECT"
+    },
+    {
+      "id": "O.DIRECT_PREREQUISITE_INPUT",
+      "kind": "value",
+      "meaning": "외부 직접 선행 절차의 대상 요건 및 인증 시도",
+      "identity": "소속 슬롯과 구성 값; 독립 ID 없음",
+      "fields": [
+        {
+          "id": "F.DIRECT_PREREQUISITE_INPUT.job",
+          "key": "job",
+          "type": "O.JOB",
+          "mode": "reference",
+          "cardinality": "1",
+          "meaning": "업무"
+        },
+        {
+          "id": "F.DIRECT_PREREQUISITE_INPUT.rule",
+          "key": "rule",
+          "type": "O.RULE",
+          "mode": "reference",
+          "cardinality": "1",
+          "meaning": "공식 요건 규칙"
+        }
+      ],
+      "lifecycle": "공식 직접 절차의 문맥; 비밀 입력·결제 수단은 서비스 모델 밖",
+      "status": "EXTERNAL_DIRECT"
+    },
+    {
+      "id": "O.MONITOR_EDIT",
+      "kind": "value",
+      "meaning": "자동 조회 설정의 미저장 후보값",
+      "identity": "소속 슬롯과 구성 값; 독립 ID 없음",
+      "fields": [
+        {
+          "id": "F.MONITOR_EDIT.owner",
+          "key": "owner",
+          "type": "O.ACCOUNT",
+          "mode": "reference",
+          "cardinality": "1",
+          "meaning": "소유 계정"
+        },
+        {
+          "id": "F.MONITOR_EDIT.target",
+          "key": "target",
+          "type": "O.TARGET_OBSERVATION",
+          "mode": "reference",
+          "cardinality": "0..1",
+          "meaning": "대상"
+        },
+        {
+          "id": "F.MONITOR_EDIT.fields",
+          "key": "fields",
+          "type": "O.NATIVE_FIELD_SPEC",
+          "mode": "reference",
+          "cardinality": "0..n",
+          "meaning": "조회 필드"
+        },
+        {
+          "id": "F.MONITOR_EDIT.method",
+          "key": "method",
+          "type": "E.MONITOR_METHOD",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "조회 방식"
+        },
+        {
+          "id": "F.MONITOR_EDIT.starts_at",
+          "key": "starts_at",
+          "type": "V.TIME",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "시작 시각"
+        },
+        {
+          "id": "F.MONITOR_EDIT.ends_at",
+          "key": "ends_at",
+          "type": "V.TIME",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "종료 시각"
+        },
+        {
+          "id": "F.MONITOR_EDIT.interval",
+          "key": "interval",
+          "type": "V.SECONDS",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "주기"
+        },
+        {
+          "id": "F.MONITOR_EDIT.channel",
+          "key": "channel",
+          "type": "V.ALERT_CHANNEL",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "채널"
+        },
+        {
+          "id": "F.MONITOR_EDIT.destination",
+          "key": "destination",
+          "type": "V.ALERT_DESTINATION",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "수신 대상"
+        },
+        {
+          "id": "F.MONITOR_EDIT.alert_rule",
+          "key": "alert_rule",
+          "type": "O.MONITOR_ALERT_RULE",
+          "mode": "value",
+          "cardinality": "0..1",
+          "meaning": "알림 조건"
+        }
+      ],
+      "lifecycle": "조건부 기능의 설정 편집; 기존 O.MONITOR 설정과 분리",
+      "status": "CONDITIONAL"
+    },
+    {
+      "id": "O.MONITOR_ALERT_RULE",
+      "kind": "value",
+      "meaning": "조건부 자동 조회 알림 조건",
+      "identity": "소속 슬롯과 구성 값; 독립 ID 없음",
+      "fields": [
+        {
+          "id": "F.MONITOR_ALERT_RULE.receipt_changed",
+          "key": "receipt_changed",
+          "type": "V.BOOL",
+          "mode": "value",
+          "cardinality": "1",
+          "meaning": "접수 상태 변화 알림 여부"
+        },
+        {
+          "id": "F.MONITOR_ALERT_RULE.review_changed",
+          "key": "review_changed",
+          "type": "V.BOOL",
+          "mode": "value",
+          "cardinality": "1",
+          "meaning": "심사 상태 변화 알림 여부"
+        },
+        {
+          "id": "F.MONITOR_ALERT_RULE.publication_changed",
+          "key": "publication_changed",
+          "type": "V.BOOL",
+          "mode": "value",
+          "cardinality": "1",
+          "meaning": "공개 상태 변화 알림 여부"
+        },
+        {
+          "id": "F.MONITOR_ALERT_RULE.recruitment_changed",
+          "key": "recruitment_changed",
+          "type": "V.BOOL",
+          "mode": "value",
+          "cardinality": "1",
+          "meaning": "모집 가능 변화 알림 여부"
+        }
+      ],
+      "lifecycle": "정확 상태 변화 종류에 대한 알림 설정",
+      "status": "CONDITIONAL"
+    },
+    {
+      "id": "O.AUTH_METHOD_OFFER",
+      "kind": "value",
+      "meaning": "채택된 인증 방식 목록과 근거",
+      "identity": "소속 슬롯과 구성 값; 독립 ID 없음",
+      "fields": [
+        {
+          "id": "F.AUTH_METHOD_OFFER.methods",
+          "key": "methods",
+          "type": "E.AUTH_METHOD",
+          "mode": "value",
+          "cardinality": "1..n",
+          "meaning": "허용 인증 방법"
+        },
+        {
+          "id": "F.AUTH_METHOD_OFFER.rules",
+          "key": "rules",
+          "type": "O.RULE",
+          "mode": "reference",
+          "cardinality": "1..n",
+          "meaning": "방식 근거"
+        }
+      ],
+      "lifecycle": "채택 전 실제 운영 인증 방식 없음",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "O.RIGHT_SCOPE",
+      "kind": "value",
+      "meaning": "정보주체의 권리 행사 대상 범위",
+      "identity": "소속 슬롯과 구성 값; 독립 ID 없음",
+      "fields": [
+        {
+          "id": "F.RIGHT_SCOPE.subject",
+          "key": "subject",
+          "type": "V.SUBJECT_KEY",
+          "mode": "value",
+          "cardinality": "1",
+          "meaning": "정보주체 참조"
+        },
+        {
+          "id": "F.RIGHT_SCOPE.fields",
+          "key": "fields",
+          "type": "V.FIELD_KEY",
+          "mode": "value",
+          "cardinality": "1..n",
+          "meaning": "정확 대상 항목"
+        },
+        {
+          "id": "F.RIGHT_SCOPE.evidence",
+          "key": "evidence",
+          "type": "O.EVIDENCE",
+          "mode": "reference",
+          "cardinality": "0..n",
+          "meaning": "자격 근거"
+        }
+      ],
+      "lifecycle": "정확 대상과 권리 자격 확인 전 처리 금지",
+      "status": "PROPOSED"
     }
   ],
   "lesson_fields": [
@@ -17884,7 +18564,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.TITLE",
       "status": "PROPOSED",
-      "slot": "title"
+      "slot": "title",
+      "saved_slot_ref": "F.LESSON_CONTENT.title",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.title"
     },
     {
       "id": "LF.INSTRUCTOR_DISPLAY_NAME",
@@ -17897,7 +18579,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.INSTRUCTOR_DISPLAY_NAME",
       "status": "PROPOSED",
-      "slot": "instructor_display_name"
+      "slot": "instructor_display_name",
+      "saved_slot_ref": "F.LESSON_CONTENT.instructor_display_name",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.instructor_display_name"
     },
     {
       "id": "LF.SUBJECT",
@@ -17910,7 +18594,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.SUBJECT",
       "status": "PROPOSED",
-      "slot": "subject"
+      "slot": "subject",
+      "saved_slot_ref": "F.LESSON_CONTENT.subject",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.subject"
     },
     {
       "id": "LF.DESCRIPTION",
@@ -17923,7 +18609,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.DESCRIPTION",
       "status": "PROPOSED",
-      "slot": "description"
+      "slot": "description",
+      "saved_slot_ref": "F.LESSON_CONTENT.description",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.description"
     },
     {
       "id": "LF.SUMMARY",
@@ -17936,7 +18624,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.SUMMARY",
       "status": "PROPOSED",
-      "slot": "summary"
+      "slot": "summary",
+      "saved_slot_ref": "F.LESSON_CONTENT.summary",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.summary"
     },
     {
       "id": "LF.INSTRUCTOR_BIO",
@@ -17949,7 +18639,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.INSTRUCTOR_BIO",
       "status": "PROPOSED",
-      "slot": "instructor_bio"
+      "slot": "instructor_bio",
+      "saved_slot_ref": "F.LESSON_CONTENT.instructor_bio",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.instructor_bio"
     },
     {
       "id": "LF.DELIVERY_MODE",
@@ -17962,7 +18654,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.DELIVERY_MODE",
       "status": "PROPOSED",
-      "slot": "delivery_mode"
+      "slot": "delivery_mode",
+      "saved_slot_ref": "F.LESSON_CONTENT.delivery_mode",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.delivery_mode"
     },
     {
       "id": "LF.GROUP_MODE",
@@ -17975,7 +18669,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.GROUP_MODE",
       "status": "PROPOSED",
-      "slot": "group_mode"
+      "slot": "group_mode",
+      "saved_slot_ref": "F.LESSON_CONTENT.group_mode",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.group_mode"
     },
     {
       "id": "LF.PARTICIPANT_COUNT",
@@ -17988,7 +18684,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.PARTICIPANT_COUNT",
       "status": "PROPOSED",
-      "slot": "participant_count"
+      "slot": "participant_count",
+      "saved_slot_ref": "F.LESSON_CONTENT.participant_count",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.participant_count"
     },
     {
       "id": "LF.AUDIENCE_DESCRIPTION",
@@ -18001,7 +18699,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.AUDIENCE_DESCRIPTION",
       "status": "PROPOSED",
-      "slot": "audience_description"
+      "slot": "audience_description",
+      "saved_slot_ref": "F.LESSON_CONTENT.audience_description",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.audience_description"
     },
     {
       "id": "LF.REGION",
@@ -18014,7 +18714,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.REGION",
       "status": "PROPOSED",
-      "slot": "region"
+      "slot": "region",
+      "saved_slot_ref": "F.LESSON_CONTENT.region",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.region"
     },
     {
       "id": "LF.VENUE_NAME",
@@ -18027,7 +18729,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.VENUE_NAME",
       "status": "PROPOSED",
-      "slot": "venue_name"
+      "slot": "venue_name",
+      "saved_slot_ref": "F.LESSON_CONTENT.venue_name",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.venue_name"
     },
     {
       "id": "LF.VENUE_ADDRESS",
@@ -18040,7 +18744,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.VENUE_ADDRESS",
       "status": "PROPOSED",
-      "slot": "venue_address"
+      "slot": "venue_address",
+      "saved_slot_ref": "F.LESSON_CONTENT.venue_address",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.venue_address"
     },
     {
       "id": "LF.VENUE_NEGOTIABLE",
@@ -18053,7 +18759,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.VENUE_NEGOTIABLE",
       "status": "PROPOSED",
-      "slot": "venue_negotiable"
+      "slot": "venue_negotiable",
+      "saved_slot_ref": "F.LESSON_CONTENT.venue_negotiable",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.venue_negotiable"
     },
     {
       "id": "LF.PRICE_AMOUNT",
@@ -18066,7 +18774,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.PRICE_AMOUNT",
       "status": "PROPOSED",
-      "slot": "price.amount"
+      "slot": "price.amount",
+      "saved_slot_ref": "F.PRICE.amount",
+      "edit_slot_ref": "F.PRICE_EDIT.amount"
     },
     {
       "id": "LF.PRICE_BASIS",
@@ -18079,7 +18789,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.PRICE_BASIS",
       "status": "PROPOSED",
-      "slot": "price.basis"
+      "slot": "price.basis",
+      "saved_slot_ref": "F.PRICE.basis",
+      "edit_slot_ref": "F.PRICE_EDIT.basis"
     },
     {
       "id": "LF.PRICE_CURRENCY",
@@ -18092,7 +18804,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.PRICE_CURRENCY",
       "status": "PROPOSED",
-      "slot": "price.currency"
+      "slot": "price.currency",
+      "saved_slot_ref": "F.PRICE.currency",
+      "edit_slot_ref": "F.PRICE_EDIT.currency"
     },
     {
       "id": "LF.SESSION_DURATION",
@@ -18105,7 +18819,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.SESSION_DURATION",
       "status": "PROPOSED",
-      "slot": "session_duration"
+      "slot": "session_duration",
+      "saved_slot_ref": "F.LESSON_CONTENT.session_duration",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.session_duration"
     },
     {
       "id": "LF.SESSION_COUNT",
@@ -18118,7 +18834,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.SESSION_COUNT",
       "status": "PROPOSED",
-      "slot": "session_count"
+      "slot": "session_count",
+      "saved_slot_ref": "F.LESSON_CONTENT.session_count",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.session_count"
     },
     {
       "id": "LF.CURRICULUM_SESSION_TEXT",
@@ -18131,7 +18849,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.CURRICULUM_SESSION_TEXT",
       "status": "PROPOSED",
-      "slot": "curricula.content"
+      "slot": "curricula.content",
+      "saved_slot_ref": "F.CURRICULUM.content",
+      "edit_slot_ref": "F.CURRICULUM.content"
     },
     {
       "id": "LF.DELIVERY_PROCEDURE",
@@ -18144,7 +18864,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.DELIVERY_PROCEDURE",
       "status": "PROPOSED",
-      "slot": "delivery_procedure"
+      "slot": "delivery_procedure",
+      "saved_slot_ref": "F.LESSON_CONTENT.delivery_procedure",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.delivery_procedure"
     },
     {
       "id": "LF.STUDENT_PREPARATION",
@@ -18157,7 +18879,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.STUDENT_PREPARATION",
       "status": "PROPOSED",
-      "slot": "student_preparation"
+      "slot": "student_preparation",
+      "saved_slot_ref": "F.LESSON_CONTENT.student_preparation",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.student_preparation"
     },
     {
       "id": "LF.AVAILABILITY",
@@ -18170,7 +18894,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.AVAILABILITY",
       "status": "PROPOSED",
-      "slot": "availability"
+      "slot": "availability",
+      "saved_slot_ref": "F.LESSON_CONTENT.availability",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.availability"
     },
     {
       "id": "LF.CONTACT_AVAILABILITY",
@@ -18183,7 +18909,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.CONTACT_AVAILABILITY",
       "status": "PROPOSED",
-      "slot": "contact_availability"
+      "slot": "contact_availability",
+      "saved_slot_ref": "F.LESSON_CONTENT.contact_availability",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.contact_availability"
     },
     {
       "id": "LF.CONTACT_PHONE",
@@ -18196,7 +18924,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.CONTACT_PHONE",
       "status": "PROPOSED",
-      "slot": "contact_phone"
+      "slot": "contact_phone",
+      "saved_slot_ref": "F.LESSON_CONTENT.contact_phone",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.contact_phone"
     },
     {
       "id": "LF.CONTACT_PUBLIC",
@@ -18209,7 +18939,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.CONTACT_PUBLIC",
       "status": "PROPOSED",
-      "slot": "contact_public"
+      "slot": "contact_public",
+      "saved_slot_ref": "F.LESSON_CONTENT.contact_public",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.contact_public"
     },
     {
       "id": "LF.WEBSITE_URL",
@@ -18222,7 +18954,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.WEBSITE_URL",
       "status": "PROPOSED",
-      "slot": "website_url"
+      "slot": "website_url",
+      "saved_slot_ref": "F.LESSON_CONTENT.website_url",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.website_url"
     },
     {
       "id": "LF.SEARCH_KEYWORD",
@@ -18235,7 +18969,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.SEARCH_KEYWORD",
       "status": "PROPOSED",
-      "slot": "search_keyword"
+      "slot": "search_keyword",
+      "saved_slot_ref": "F.LESSON_CONTENT.search_keyword",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.search_keyword"
     },
     {
       "id": "LF.TAG",
@@ -18248,7 +18984,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.TAG",
       "status": "PROPOSED",
-      "slot": "tag"
+      "slot": "tag",
+      "saved_slot_ref": "F.LESSON_CONTENT.tag",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.tag"
     },
     {
       "id": "LF.FAQ_QUESTION",
@@ -18261,7 +18999,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.FAQ_QUESTION",
       "status": "PROPOSED",
-      "slot": "faq.question"
+      "slot": "faq.question",
+      "saved_slot_ref": "F.FAQ.question",
+      "edit_slot_ref": "F.FAQ.question"
     },
     {
       "id": "LF.FAQ_ANSWER",
@@ -18274,7 +19014,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.FAQ_ANSWER",
       "status": "PROPOSED",
-      "slot": "faq.answer"
+      "slot": "faq.answer",
+      "saved_slot_ref": "F.FAQ.answer",
+      "edit_slot_ref": "F.FAQ.answer"
     },
     {
       "id": "LF.BEFORE_LESSON_REQUEST",
@@ -18287,7 +19029,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.BEFORE_LESSON_REQUEST",
       "status": "PROPOSED",
-      "slot": "before_lesson_request"
+      "slot": "before_lesson_request",
+      "saved_slot_ref": "F.LESSON_CONTENT.before_lesson_request",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.before_lesson_request"
     },
     {
       "id": "LF.EDUCATION_TEXT",
@@ -18300,7 +19044,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.EDUCATION_TEXT",
       "status": "PROPOSED",
-      "slot": "education_text"
+      "slot": "education_text",
+      "saved_slot_ref": "F.LESSON_CONTENT.education_text",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.education_text"
     },
     {
       "id": "LF.CAREER_TEXT",
@@ -18313,7 +19059,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.CAREER_TEXT",
       "status": "PROPOSED",
-      "slot": "career_text"
+      "slot": "career_text",
+      "saved_slot_ref": "F.LESSON_CONTENT.career_text",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.career_text"
     },
     {
       "id": "LF.PORTFOLIO_VIDEO_DESCRIPTION",
@@ -18326,7 +19074,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.PORTFOLIO_VIDEO_DESCRIPTION",
       "status": "PROPOSED",
-      "slot": "portfolios.description"
+      "slot": "portfolios.description",
+      "saved_slot_ref": "F.PORTFOLIO.description",
+      "edit_slot_ref": "F.PORTFOLIO.description"
     },
     {
       "id": "LF.INCLUDED_ITEMS",
@@ -18339,7 +19089,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.INCLUDED_ITEMS",
       "status": "PROPOSED",
-      "slot": "included_items"
+      "slot": "included_items",
+      "saved_slot_ref": "F.LESSON_CONTENT.included_items",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.included_items"
     },
     {
       "id": "LF.PRICE_NOTE",
@@ -18352,7 +19104,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.PRICE_NOTE",
       "status": "PROPOSED",
-      "slot": "price_note"
+      "slot": "price_note",
+      "saved_slot_ref": "F.LESSON_CONTENT.price_note",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.price_note"
     },
     {
       "id": "LF.SKILL_TEXT",
@@ -18365,7 +19119,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.SKILL_TEXT",
       "status": "PROPOSED",
-      "slot": "skill_text"
+      "slot": "skill_text",
+      "saved_slot_ref": "F.LESSON_CONTENT.skill_text",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.skill_text"
     },
     {
       "id": "LF.QUALIFICATION_TEXT",
@@ -18378,7 +19134,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.QUALIFICATION_TEXT",
       "status": "PROPOSED",
-      "slot": "qualification_text"
+      "slot": "qualification_text",
+      "saved_slot_ref": "F.LESSON_CONTENT.qualification_text",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.qualification_text"
     },
     {
       "id": "LF.TRAINING_TEXT",
@@ -18391,7 +19149,9 @@
       ],
       "legacy_ref": "FIELD.LESSON.TRAINING_TEXT",
       "status": "PROPOSED",
-      "slot": "training_text"
+      "slot": "training_text",
+      "saved_slot_ref": "F.LESSON_CONTENT.training_text",
+      "edit_slot_ref": "F.LESSON_EDIT_CONTENT.training_text"
     },
     {
       "id": "LF.PACKAGE_WORK_DAYS",
@@ -26771,22 +27531,24 @@
   },
   "checks": {
     "actors": 11,
-    "atomic_values": 309,
+    "atomic_values": 311,
     "enumerations": 38,
     "enum_members": 220,
-    "objects": 239,
-    "field_slots": 1506,
+    "objects": 248,
+    "field_slots": 1578,
     "lesson_fields": 70,
     "native_candidates": 25,
     "direct_field_claims": 250,
     "group_claims": 86,
     "duplicate_ids": [],
     "unresolved_type_refs": [],
-    "actual_external_execution": 0
+    "actual_external_execution": 0,
+    "unresolved_lesson_slot_refs": []
   },
   "limitations": [
     "공식 인증 방식·외부 네이티브 규격·조건부 기능 미확정.",
     "공통 필드의 최종 필수값/구성·단위 검토는 별도. 구조적 참조 폐쇄는 의미 전수 승인 아님.",
     "동작별 구체 계약 및 행동 대응은 별도 원장으로 연결 예정."
-  ]
+  ],
+  "revision_note": "가격의 부분 입력과 완성 가격 분리, 저장 레슨 내용과 미저장 편집 내용 분리, 외부 추가 인증과 공식 증빙 직접 입력 분리, 조건부 모니터 설정 편집 및 정확 공통 필드 슬롯 연결."
 }
