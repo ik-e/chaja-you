@@ -2484,7 +2484,130 @@
       "id": "W05",
       "output": "사용자 스토리/서비스 동작 원장 및 범위 결정",
       "done_when": "정상·오류·반복 흐름 SVO 및 시스템 동작 분리, 필요성·누락·도달성 검증; 범위 R01 승인",
-      "status": "not_started"
+      "status": "flow_dependencies_draft_structurally_checked_semantic_gaps_open",
+      "artifacts": {
+        "action_ledger": {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-service-action-ledger.json",
+          "ref": "404a9d7ed1d1b8f31c65e0f36529722dc12a5ef3",
+          "blob": "4f4eb4a1399bde7507f730e8bd1c90b81e399c7f",
+          "summary": {
+            "base": 314,
+            "variants": 24,
+            "context_candidates": 4,
+            "by_actor": {
+              "U": 96,
+              "I": 201,
+              "X": 17
+            },
+            "variants_by_actor": {
+              "U": 3,
+              "I": 21,
+              "X": 0
+            },
+            "by_scope": {
+              "base_design": 228,
+              "external_support_unverified": 42,
+              "external_context": 17,
+              "policy_pending": 14,
+              "conditional_inactive": 12,
+              "excluded": 1
+            }
+          }
+        },
+        "flow_dependencies": {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-flow-dependencies.json",
+          "ref": "61de699d58a3e55e072a0d8273f48ca424dd2e59",
+          "blob": "3d7eb0f12082ffd595de0b8c8d194a1292cb3f56",
+          "summary": {
+            "flow_fragments": 176,
+            "dependency_links": 247,
+            "stage_edges": 246,
+            "covered_base": 313,
+            "covered_variants": 24,
+            "covered_external_context_candidates": 4,
+            "excluded": 1,
+            "platform_goals": 34,
+            "findings": 4,
+            "checks_passed": 14,
+            "checks_total": 14,
+            "by_status": {
+              "base": 109,
+              "policy": 12,
+              "external": 35,
+              "context": 16,
+              "inactive": 4
+            }
+          }
+        },
+        "human_review": {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/W05-FLOW-DEPENDENCIES-REVIEW.md",
+          "ref": "c033b4ad86478c6bd8994e3d5ee4bbb6a16abe2f",
+          "blob": "87aaea4858669cc094d782239a81b8c37313cc56"
+        }
+      },
+      "findings": [
+        {
+          "id": "GAP-01",
+          "title": "순수 조회 수락의 고정 근거",
+          "status": "open_design_clarification",
+          "refs": [
+            "I-001",
+            "I-002",
+            "G-015",
+            "G-012",
+            "G-016",
+            "G-021"
+          ],
+          "blocks": "순수 조회 수락 흐름의 최종 명세"
+        },
+        {
+          "id": "GAP-02",
+          "title": "대표 서비스/활성화의 실제 요청 연결 누락",
+          "status": "open_support_unverified",
+          "refs": [
+            "N22-R",
+            "N22-O",
+            "H-007",
+            "H-009",
+            "H-012",
+            "H-013",
+            "XQ06-02",
+            "H-022"
+          ],
+          "blocks": "해당 추가 플랫폼 목표의 실제 수행·완료 경로"
+        },
+        {
+          "id": "GAP-03",
+          "title": "수락된 실행 단위의 최초 성립 시점",
+          "status": "open_design_clarification",
+          "refs": [
+            "G-021",
+            "G-022",
+            "H-001",
+            "H-002",
+            "N12"
+          ],
+          "blocks": "실행 단위 상태 전이의 최종 검증"
+        },
+        {
+          "id": "GAP-04",
+          "title": "저장/삭제/권한 불충족의 결과 전달",
+          "status": "open_design_clarification",
+          "refs": [
+            "A-007",
+            "A-101",
+            "B-032",
+            "B-033",
+            "K-005",
+            "K-009",
+            "K-023",
+            "K-029"
+          ],
+          "blocks": "관리 종료 오류 흐름의 최종 검증"
+        }
+      ],
+      "next": "GAP-01/03/04 의미 경계 보완, GAP-02 정확 효과 요청 표현 구별(실제 지원 미확인 유지), 정상·오류·반복 흐름 및 독립 상태 전이 연결·도달성·필요성/누락/중복 검증, 사용자 목적별 스토리 구성 및 R01 최종 검토.",
+      "limits": "Action-reference coverage and conditional/policy exclusion checks only. No claim of full semantic correctness, independently verified reachability, exact runtime transitions, platform support or product tests. Findings remain open for correction during W05 flow/state review. W04는 최종 검토 후보 기준으로 W05 진행; 사용자 지시에 따른 진행이며 main/팀원 계약 변경 및 제품 구현 재개 승인 없음."
     },
     {
       "id": "W06",
@@ -2541,7 +2664,8 @@
       "W04 48개 개념·35개 관계·16개 승인 축/50개 값 유지, 9개 추가 축 후보, 48개 동작 후보, 314개 프로필/24개 변형 연결. 구조 검사 7+12 통과. 의미 검토 8개 남음, 최종 확정 아님.",
       "W04 R01 원자성 기준으로 314개 프로필 조회/변화 위치 작성, 16개 승인 축 보존, 9개 추가 값 분류, 17개 구조/경계 검사 통과. 전체 조건 및 24개 변형 원자 전개 미완료.",
       "W04 Q06: 기본 314개/통합 변형 24개, 직접 보완 24개와 H-017 분리, 외부 맥락 후보 4개. 추가 구조 검사 17/17, 핵심 게이트 31/31 및 종료 판정 6/6 통과. 참조 모형 수준.",
-      "R01 지시에 따른 W04 완료 기준 조정: 14개 주요 의미 경계 검토, F01~F04 해석 보완, 8개 참조·구조·기존 증거 검사 통과. 사용자 최종 검토 전."
+      "R01 지시에 따른 W04 완료 기준 조정: 14개 주요 의미 경계 검토, F01~F04 해석 보완, 8개 참조·구조·기존 증거 검사 통과. 사용자 최종 검토 전.",
+      "W05: 기본 313/314(제외 1), 변형 24/24, 외부 맥락 후보 4/4의 흐름 참조, 176개 흐름 조각·247개 조건부 연결·246개 내부 순서 연결. 구조 검사 14/14(12개 재실행, 2개 기존 근거 유지)."
     ],
     "not_verified": [
       "팀원별 최신 개별 브랜치 및 7개 플랫폼 공식 근거 전체 대조",
@@ -2552,7 +2676,8 @@
       "D04 플랫폼별 실제 업무 허용·native ID·공유 대상 영향 범위·계정 연결 수량 및 공식 원문 최신성 재검증",
       "전체 22개 원천 파일 경로/원문 재조회는 도구 호출 수 제한으로 미완료. 핵심 권위 6개와 승인 자료 3개 재확인, 원장 내부 source ID 참조 정합성 검증.",
       "W04 Q06 전체 조건 leaf의 정확 증거 비교식, 필드 집합 최소성 및 전수 의미 완전성; 추가 외부 맥락 후보의 W05 중복/도달성.",
-      "W04 구별 가능성 기준 변경 후 338개 행의 독립 전수 의미 재검증, R01 최종 확정 및 W05 이후 검증 미수행."
+      "W04 구별 가능성 기준 변경 후 338개 행의 독립 전수 의미 재검증, R01 최종 확정 및 W05 이후 검증 미수행.",
+      "W05 GAP-01~04 보완 및 전체 의미·필요성·누락·중복·상태 전이·도달성 검증, 최종 사용자 스토리 및 범위 승인 미완료."
     ],
     "limits": "선행 결정 원장 작업 브랜치 전용. 현행 정본 및 생성 프로젝션 미변경. 개별 동작·플랫폼 허용·의미 검증 및 문서 생성기 --check는 미실행."
   },
