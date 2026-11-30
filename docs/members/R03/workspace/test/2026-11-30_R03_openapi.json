@@ -1372,6 +1372,67 @@
           }
         }
       }
+    },
+    "/v1/lesson-drafts": {
+      "get": {
+        "operationId": "listLessonDrafts",
+        "summary": "작성 중인 새 레슨 목록 (다른 기기 복귀, R04 G7)",
+        "description": "잠정: ACT 귀속(ACT.CD_REQUEST_INTERNAL_DRAFT_READ 계열 또는 별도 동작)은 R01 판단 대기. 최근 갱신 순, 기존 ListQuery 규칙(cursor, limit 1~100)",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "조회 성공",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonDraftList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "요청 형식 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "인증 필요",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1638,6 +1699,7 @@
       },
       "Impact": {
         "type": "object",
+        "description": "blockers가 1개 이상이면 관리 종료 불가(409 INVALID_PHASE). affected_refs는 종료와 함께 처리되는 대상의 안내용",
         "properties": {
           "impact_ref": {
             "type": "string",
@@ -1646,16 +1708,16 @@
           "blockers": {
             "type": "array",
             "items": {
-              "type": "string",
-              "minLength": 1
-            }
+              "$ref": "#/components/schemas/ImpactRef"
+            },
+            "description": "kind=active_registration(수락 후 종료되지 않은 등록)만 온다"
           },
           "affected_refs": {
             "type": "array",
             "items": {
-              "type": "string",
-              "minLength": 1
-            }
+              "$ref": "#/components/schemas/ImpactRef"
+            },
+            "description": "unaccepted_registration: 조회는 유지되지만 수락할 수 없게 된다 / open_draft: discarded로 바뀐다 / external_post: 삭제되지 않는다(외부 공고 삭제는 별도 기능)"
           }
         },
         "required": [
@@ -1989,13 +2051,102 @@
           "updated_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "최신 확정본 콘텐츠의 /title 값(문자열이 아니거나 없으면 null). 콘텐츠 구조는 R02 레슨 콘텐츠 계약을 따른다"
           }
         },
         "required": [
           "lesson_id",
           "latest_revision",
           "has_open_draft",
-          "updated_at"
+          "updated_at",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "LessonDraftList": {
+        "type": "object",
+        "description": "확정 전 새 레슨 초안(예약 ID + 열린 OBJ.NEW_EDIT)만 포함한다. 기존 레슨의 열린 편집은 listLessons의 has_open_draft로 표시한다. 등록 대상이 아니다",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LessonDraftListItem"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "LessonDraftListItem": {
+        "type": "object",
+        "properties": {
+          "lesson_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "edit_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "draft_generation": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "열린 초안 콘텐츠의 /title 값(문자열이 아니거나 없으면 null). 콘텐츠 구조는 R02 레슨 콘텐츠 계약을 따른다. 화면은 null이면 '제목 없는 새 레슨'"
+          }
+        },
+        "required": [
+          "lesson_id",
+          "edit_id",
+          "draft_generation",
+          "updated_at",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "ImpactRef": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "active_registration",
+              "unaccepted_registration",
+              "open_draft",
+              "external_post"
+            ]
+          },
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "description": "registration_id, edit_id 또는 외부 게시물 관리 참조"
+          }
+        },
+        "required": [
+          "kind",
+          "ref"
         ],
         "additionalProperties": false
       }
