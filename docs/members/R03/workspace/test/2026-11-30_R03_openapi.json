@@ -182,10 +182,6 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "request_key": {
-                    "type": "string",
-                    "minLength": 1
-                  },
                   "base_revision": {
                     "type": "integer",
                     "minimum": 0
@@ -200,7 +196,6 @@
                   }
                 },
                 "required": [
-                  "request_key",
                   "base_revision",
                   "draft_generation",
                   "content"
@@ -217,16 +212,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Draft"
-                }
-              }
-            }
-          },
-          "202": {
-            "description": "처리 중. 같은 키로 조회",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Pending"
                 }
               }
             }
@@ -281,16 +266,6 @@
               }
             }
           },
-          "410": {
-            "description": "COMMAND_RECEIPT_EXPIRED. 재실행 금지",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExpiredReceipt"
-                }
-              }
-            }
-          },
           "422": {
             "description": "입력 보완 필요",
             "content": {
@@ -302,7 +277,7 @@
             }
           }
         },
-        "description": "ACT.CD_REQUEST_INTERNAL_DRAFT_SAVE(S.HUMAN) → ACT.CD_PERSIST_INTERNAL_DRAFT(SYS.CHAJAYOU). 새 레슨의 첫 저장은 lesson_id를 예약하고 OBJ.NEW_EDIT(edit_id)를 연다. OBJ.LESSON은 commitLesson(B.SAVE_NEW)이 버전 1을 만들 때 생긴다."
+        "description": "잠정(11/30 저녁 회의 반영, R02·R04 확인 전): 자동 임시저장. 입력 지연 후와 페이지 숨김·종료 시 호출(fetch keepalive, 본문 약 64KB 이내). 명령 영수증 없이 draft_generation 비교로 처리: 현재 세대와 같으면 저장·세대+1, 직전 세대 기준 같은 내용 재전송이면 저장 없이 현재 초안 200, 그 밖은 409 STALE_REVISION. ACT.CD_REQUEST_INTERNAL_DRAFT_SAVE → ACT.CD_PERSIST_INTERNAL_DRAFT. 새 레슨의 첫 저장은 lesson_id 예약과 OBJ.NEW_EDIT 생성"
       },
       "get": {
         "operationId": "readDraft",
