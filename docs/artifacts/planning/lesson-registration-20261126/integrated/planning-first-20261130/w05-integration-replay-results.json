@@ -1,6 +1,6 @@
 {
   "id": "W05-INTEGRATION-REPLAY",
-  "status": "reference_replay_has_failures",
+  "status": "reference_scenarios_passed",
   "sources": [
     {
       "path": "w05-state-transition-ledger.json",
@@ -33,7 +33,7 @@
   ],
   "runner": {
     "path": "w05-integration-replay.js",
-    "ref": "e7a03d40ba8eb9c5b4fc3538ff6a33618cd5bd3a",
+    "ref": "f8e956f38da22703e878f31369747e3b47d0d706",
     "execution": "same run function executed in isolated JS; node wrapper provided for reproduction, not separately run"
   },
   "cases": [
@@ -1072,8 +1072,16 @@
         "ongoing": 1,
         "unaccepted": 1
       },
-      "error": "TypeError: Cannot read properties of undefined (reading 'phase')",
-      "pass": false,
+      "actual": {
+        "CONFIRMED": 1,
+        "FAILED": 0,
+        "UNKNOWN": 1,
+        "NOT_REACHED": 1,
+        "ongoing": 1,
+        "unaccepted": 1
+      },
+      "error": null,
+      "pass": true,
       "actions": [
         "B-019",
         "B-023",
@@ -1084,7 +1092,18 @@
         "G-017",
         "G-016",
         "G-021",
-        "G-022"
+        "G-022",
+        "H-001",
+        "H-005",
+        "H-002",
+        "N12",
+        "H-007",
+        "H-008",
+        "H-029",
+        "I-019",
+        "J-004",
+        "C-014",
+        "J-005"
       ]
     },
     {
@@ -2749,10 +2768,15 @@
   ],
   "summary": {
     "scenario_count": 39,
-    "scenario_pass": 38,
+    "scenario_pass": 39,
     "goal_cases": 207,
     "goal_pass": 207,
     "distinct_actions_exercised": 52
   },
-  "limits": "Synthetic reference model uses actual transition table and three-valued gate formulas with assumed evidence facts. It does not execute product, verify adapter support, all 176 fragments, or derive evidence from live systems. Positive external cases use hypothetical P06/P07=T. Missing-predicate tests do not prove factual evidence sufficiency. Fixture setup is not mandatory service path. Physical dispatch bundling, exact command key, concurrent processing, target/field evidence freshness, actual retry and cancellation policies, and complete state interactions remain outside model."
+  "limits": "Synthetic reference model uses actual transition table and three-valued gate formulas with assumed evidence facts. It does not execute product, verify adapter support, all 176 fragments, or derive evidence from live systems. Positive external cases use hypothetical P06/P07=T. Missing-predicate tests do not prove factual evidence sufficiency. Fixture setup is not mandatory service path. Physical dispatch bundling, exact command key, concurrent processing, target/field evidence freshness, actual retry and cancellation policies, and complete state interactions remain outside model.",
+  "previous_failure": {
+    "case": "C32",
+    "cause": "full helper defaulted to work w instead of explicit a/e; corrected fixture IDs",
+    "prior_result_ref": "08a5ef27f09620f69203df8afd12aaf6a1934f6c"
+  }
 }
