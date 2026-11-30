@@ -450,7 +450,7 @@ R03은 등록의 레슨 연결과 API lesson_revision의 의미를 확인했습�
 
 **등록 연결 합의** — R03 결정 b940e67을 반영했습니다. SQLite에서는 두 컬럼을 1회 이관하고 트리거로 함께 설정·같은 소유자·확정 버전 참조·수락 후 불변을 보장합니다. H4는 최신 확정 버전을 받으며 H5에서 수락 전 최신본으로 바꾸면 다시 준비합니다. H7은 최신 버전을 승인 범위와 함께 고정합니다. 레슨 확정 저장에서 등록을 갱신하지 않고 조회에서 구버전 여부를 비교합니다. 연결 근거가 없는 기존 등록은 H8·H9 조회를 유지합니다.
 
-**IF-03 합의** — 대표 보류 사유는 blocking 이슈 중 하나를 기존 Issue.code와 Issue.field로 제공합니다. 가격 단위 누락은 missing + price.unit이며 준비 결과에는 전체 이슈를 유지합니다. R03 기본 순서는 unsupported → permission_denied → rights_unknown → missing → invalid → conflict → rule_unverified → model_unavailable입니다. 화면 문구·순서는 R04 결정 대기입니다. 묶음 조회는 LessonRegistrationSummary와 LessonRegistrationItem 이름을 사용합니다.
+**IF-03 합의** — 대표 보류 사유는 blocking 이슈 중 하나를 기존 Issue.code와 Issue.field로 제공합니다. 가격 단위 누락은 missing과 해당 필드의 JSON Pointer로 표현하며 준비 결과에는 전체 이슈를 유지합니다. R03 기본 순서는 unsupported → permission_denied → rights_unknown → missing → invalid → conflict → rule_unverified → model_unavailable입니다. 화면 문구·순서는 R04 결정 대기입니다. 묶음 조회는 LessonRegistrationSummary와 LessonRegistrationItem 이름을 사용합니다.
 
 **R02 후속 추천** — 공통 입력에 두 필드를 추가하는 안은 R02·R04 합의를 기록한 뒤 R01 경로로 인계합니다. IF-03 결정까지 확정 버전이 참조하는 기존 SourceView를 준비 입력으로 유지하는 안을 추천합니다.
 
@@ -461,3 +461,5 @@ R03은 등록의 레슨 연결과 API lesson_revision의 의미를 확인했습�
 **R02 동일 내용 저장 추천안** — 소유권과 버전·초안 세대 검사 후 같은 트랜잭션에서 의미 있는 정규화 콘텐츠와 자료 참조를 최신 확정본에 비교합니다. 같으면 422 VALIDATION_FAILED를 기록하고 초안은 open으로 유지합니다. 동일 키에는 저장된 오류를 반환합니다. 공통 합의 대기입니다.
 
 **R01 15:48 후속** — 레슨별 전체 등록 이력과 현재 업무의 완료 집계를 구분합니다. R02는 현재 업무에 명시된 목표 집합만 완료 판정에 사용하는 안을 추천합니다. 대표 보류 사유는 기존 코드·필드·발생 조건을 활용하고 책임 주체별 다음 행동은 R03·R04와 설계합니다. 공통 기준은 HRESP-20261130-04를 따릅니다. 신규 화면과 제품 마이그레이션은 재개 승인 대기입니다.
+
+**16:07 R03 후속 반영** — Issue.field와 hold_reason_field는 실제 계약 필드의 JSON Pointer를 사용합니다. 예시는 /title과 /packages/0/period입니다. PrepareInput·Preparation의 공통 형식을 유지하고, Store가 레슨 버전·프로필·준비 세대·입력 digest를 기록해 늦은 불일치 결과를 제외합니다. H4·H5 공통 입력 변경은 R01에게 전달됐으며 R04 화면 동작과 R01 반영은 대기입니다. 동일 내용 확정 저장에 대한 비교 규칙과 화면 동작은 협의 중입니다.

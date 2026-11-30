@@ -1864,7 +1864,7 @@
         "연결 근거가 없는 과거 등록은 H8/H9 유지, 묶음 집계 제외."
       ],
       "pending_recommendations": [
-        "H4/H5 두 필드 추가는 R03 API 제공자 동의. R04 의견을 기록한 뒤 R01 공통 계약 절차로 인계.",
+        "R03가 H4/H5 공통 입력 변경을 R01에게 전달. 기존 호출 호환을 위해 공통 스키마에서는 두 값이 선택 필드이며 레슨 기반 요청에서는 함께 필요. R04의 화면 동작과 R01 계약 반영은 확인 대기.",
         "IF-03 결정 전 확정 버전에 연결된 source_id로 기존 SourceView 전달. 이후 확정 버전 내용으로 전환할 계약을 별도로 협의."
       ]
     },
@@ -1881,7 +1881,7 @@
       "status": "R01 기존 코드·필드·발생 조건 재사용 지지. 표시 우선순위·문구·책임·후속 행동은 R03/R04 협의.",
       "selection": "blocking=true에서 대표 1개를 골라 Issue.code와 Issue.field를 제공. 준비 결과 전체 issue 유지.",
       "codes": {
-        "missing": "필수값 누락. price.unit이면 가격 단위 누락",
+        "missing": "필수값 누락. 가격 단위 누락도 missing이며 field는 실제 계약 경로를 JSON Pointer로 제공.",
         "invalid": "값 형식 오류",
         "conflict": "필드 충돌",
         "rule_unverified": "플랫폼 규격 미확인",
@@ -1900,11 +1900,22 @@
         "rule_unverified",
         "model_unavailable"
       ],
-      "r02_recommendation": "동일 코드의 blocking 이슈는 플랫폼 프로필 입력 필드 순서를 따름(R03 15:45 결정). 최종 화면 문구와 순서는 R04 회신 대기."
+      "r02_recommendation": "동일 코드의 blocking 이슈는 플랫폼 프로필 입력 필드 순서를 따름(R03 15:45 결정). 최종 화면 문구와 순서는 R04 회신 대기.",
+      "field_format": "Issue.field 및 hold_reason_field는 JSON Pointer. 예: /title, /packages/0/period. price.unit은 설명용 표기."
     },
     "edit_response": {
       "edit_id": "첫 임시저장 때 서버가 발급한 source_edits.id를 Draft 응답에 제공. 요청 경로는 lesson_id.",
-      "no_op_proposal": "소유권·기준 버전·초안 세대 검사 뒤 동일 트랜잭션에서 정규화된 확정 콘텐츠를 최신본과 비교. 표시·업무 의미가 있는 필드와 자료 참조는 비교하고 시스템 메타데이터는 제외. 같으면 422 VALIDATION_FAILED, 확정 버전과 최신 포인터 유지, 초안 open, rejected 결과 저장 후 동일 키에 재반환. 공통 합의 대기."
+      "no_op_proposal": "소유권·기준 버전·초안 세대 검사 뒤 동일 트랜잭션에서 정규화된 확정 콘텐츠를 최신본과 비교. 표시·업무 의미가 있는 필드와 자료 참조는 비교하고 시스템 메타데이터는 제외. 같으면 422 VALIDATION_FAILED, 확정 버전과 최신 포인터 유지, 초안 open, rejected 결과 저장 후 동일 키에 재반환. 공통 합의 대기.",
+      "no_op_status": "R02/R03 제안 방향 일치. 비교 정규화 규칙·R04 화면·공통 정책 확정 대기."
+    },
+    "if03_handoff": {
+      "evidence_commit": "624188ba4321fc21a693ddaa5f1b748a917402b5",
+      "contract": "PrepareInput/Preparation의 기존 data-schema-v4.1 유지. Store가 준비 기준 레슨 버전·프로필·세대·입력 digest를 등록에 기록하고 늦은 불일치 결과를 폐기.",
+      "states": [
+        "Preparation.ready: 정보 준비 완료",
+        "RegistrationView.review: 실행 승인 검토 가능",
+        "H7: 수락 시 실제 실행 조건 재검사"
+      ]
     }
   },
   "validation": {
