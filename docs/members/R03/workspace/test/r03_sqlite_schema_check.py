@@ -64,13 +64,13 @@ def main():
             db, "INSERT INTO lesson_edits VALUES ('E2','L1','A',NULL,2,'{}','open',NULL,?)", (T0,))
         checks["edit based on a missing revision rejected"] = rejected(
             db, "INSERT INTO lesson_edits VALUES ('E2','L1','A',5,2,'{}','discarded',NULL,?)", (T0,))
-        checks["committed edit without revision rejected"] = rejected(
-            db, "UPDATE lesson_edits SET state='committed' WHERE edit_id='E1'")
+        checks["saved edit without revision rejected"] = rejected(
+            db, "UPDATE lesson_edits SET state='saved' WHERE edit_id='E1'")
 
         db.execute("BEGIN IMMEDIATE")
         db.execute("INSERT INTO lesson_revisions VALUES ('L1',1,'{}',NULL,'C1',?)", (T0,))
         db.execute("UPDATE lessons SET latest_revision=1, last_generation=1 WHERE lesson_id='L1'")
-        db.execute("UPDATE lesson_edits SET state='committed', committed_revision=1 WHERE edit_id='E1'")
+        db.execute("UPDATE lesson_edits SET state='saved', committed_revision=1 WHERE edit_id='E1'")
         db.execute("UPDATE commands SET state='committed', receipt_ref='{\"revision\":1}', lesson_id='L1',"
                    " confirmed_at=?, expires_at=? WHERE command_id='C1'", (T0, T30))
         db.execute("COMMIT")
