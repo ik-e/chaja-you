@@ -1,0 +1,2758 @@
+{
+  "id": "W05-INTEGRATION-REPLAY",
+  "status": "reference_replay_has_failures",
+  "sources": [
+    {
+      "path": "w05-state-transition-ledger.json",
+      "blob": "9f836a66478256955fa29889e4f65f248f1dc5f4"
+    },
+    {
+      "path": "w05-semantic-amendments.json",
+      "blob": "b2adcee42117acd90787dc65dae6de1237ef5762"
+    },
+    {
+      "path": "w05-flow-dependencies.json",
+      "blob": "3d7eb0f12082ffd595de0b8c8d194a1292cb3f56"
+    },
+    {
+      "path": "w05-service-action-ledger.json",
+      "blob": "4f4eb4a1399bde7507f730e8bd1c90b81e399c7f"
+    },
+    {
+      "path": "w03-remediated-action-scope.json",
+      "blob": "dcfecb4935b11a27eb5809b84dde1ed8017bb3a6"
+    },
+    {
+      "path": "w05-integration-refinements.json",
+      "blob": "3c5559779e953eee6c120e05e64d44ad06391014"
+    },
+    {
+      "path": "w04-q06-gate-replay.json",
+      "blob": "c27993aa2a0edb3e64111f06ecf5dafff162f9d6"
+    }
+  ],
+  "runner": {
+    "path": "w05-integration-replay.js",
+    "ref": "e7a03d40ba8eb9c5b4fc3538ff6a33618cd5bd3a",
+    "execution": "same run function executed in isolated JS; node wrapper provided for reproduction, not separately run"
+  },
+  "cases": [
+    {
+      "id": "C01",
+      "name": "임시 저장은 최신본/반영본 불변",
+      "flows": [
+        "B13",
+        "B14",
+        "I10"
+      ],
+      "expected": [
+        2,
+        1,
+        7
+      ],
+      "actual": [
+        2,
+        1,
+        7
+      ],
+      "error": null,
+      "pass": true,
+      "actions": [
+        "B-019",
+        "B-023",
+        "W05-Q07",
+        "F-016",
+        "I-002",
+        "I-005",
+        "I-006",
+        "I-007",
+        "I-021",
+        "B-103",
+        "B-021"
+      ]
+    },
+    {
+      "id": "C02",
+      "name": "명시 없는 확정 저장 거부",
+      "flows": [
+        "B14",
+        "B17"
+      ],
+      "expected": [
+        "REJECTED",
+        null
+      ],
+      "actual": [
+        "REJECTED",
+        null
+      ],
+      "error": null,
+      "pass": true,
+      "actions": [
+        "B-019",
+        "B-025",
+        "W05-Q07"
+      ]
+    },
+    {
+      "id": "C03",
+      "name": "저장 충돌과 기존값 보호",
+      "flows": [
+        "B14",
+        "B17",
+        "B19"
+      ],
+      "expected": [
+        "REJECTED",
+        1,
+        1
+      ],
+      "actual": [
+        "REJECTED",
+        1,
+        1
+      ],
+      "error": null,
+      "pass": true,
+      "actions": [
+        "B-019",
+        "B-023",
+        "W05-Q07",
+        "B-025"
+      ]
+    },
+    {
+      "id": "C04",
+      "name": "응답 유실 후 동일 저장 명령",
+      "flows": [
+        "B14",
+        "B18"
+      ],
+      "expected": [
+        "SUCCEEDED",
+        1,
+        "SUCCEEDED",
+        "UNKNOWN"
+      ],
+      "actual": [
+        "SUCCEEDED",
+        1,
+        "SUCCEEDED",
+        "UNKNOWN"
+      ],
+      "error": null,
+      "pass": true,
+      "actions": [
+        "B-019",
+        "B-023",
+        "W05-Q07",
+        "G-023"
+      ]
+    },
+    {
+      "id": "C05",
+      "name": "동일 키 다른 내용 기존 결과 보호",
+      "flows": [
+        "G11",
+        "G12",
+        "B18"
+      ],
+      "expected": [
+        "CONFLICT",
+        "SUCCEEDED",
+        1,
+        1
+      ],
+      "actual": [
+        "CONFLICT",
+        "SUCCEEDED",
+        1,
+        1
+      ],
+      "error": null,
+      "pass": true,
+      "actions": [
+        "B-019",
+        "B-023",
+        "W05-Q07",
+        "G-024"
+      ]
+    },
+    {
+      "id": "C06",
+      "name": "편집본 직접 외부 실행 차단",
+      "flows": [
+        "C02",
+        "G09",
+        "G10"
+      ],
+      "expected": [
+        "REJECTED",
+        null,
+        0
+      ],
+      "actual": [
+        "REJECTED",
+        null,
+        0
+      ],
+      "error": null,
+      "pass": true,
+      "actions": [
+        "B-019",
+        "B-023",
+        "W05-Q07",
+        "E-101",
+        "C-009",
+        "G-012",
+        "G-017",
+        "G-016",
+        "G-018"
+      ]
+    },
+    {
+      "id": "C07",
+      "name": "실제 지원 미확인 차단",
+      "flows": [
+        "C03",
+        "G10"
+      ],
+      "expected": [
+        "REJECTED",
+        false
+      ],
+      "actual": [
+        "REJECTED",
+        false
+      ],
+      "error": null,
+      "pass": true,
+      "actions": [
+        "B-019",
+        "B-023",
+        "W05-Q07",
+        "E-101",
+        "C-009",
+        "G-012",
+        "G-017",
+        "G-016",
+        "G-018"
+      ]
+    },
+    {
+      "id": "C08",
+      "name": "플랫폼 허용 불명 차단",
+      "flows": [
+        "G09",
+        "G10"
+      ],
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "error": null,
+      "pass": true,
+      "actions": [
+        "B-019",
+        "B-023",
+        "W05-Q07",
+        "E-101",
+        "C-009",
+        "G-012",
+        "G-017",
+        "G-016",
+        "G-018"
+      ]
+    },
+    {
+      "id": "C09",
+      "name": "정보 승인만 있고 범위 승인 없음",
+      "flows": [
+        "G04",
+        "G07",
+        "G10"
+      ],
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "error": null,
+      "pass": true,
+      "actions": [
+        "B-019",
+        "B-023",
+        "W05-Q07",
+        "E-101",
+        "C-009",
+        "G-012",
+        "G-017",
+        "G-016",
+        "G-018"
+      ]
+    },
+    {
+      "id": "C10",
+      "name": "수락 전 최신본 변경 시 기존 기준 거부",
+      "flows": [
+        "G08",
+        "G10"
+      ],
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "error": null,
+      "pass": true,
+      "actions": [
+        "B-019",
+        "B-023",
+        "W05-Q07",
+        "E-101",
+        "C-009",
+        "G-012",
+        "G-017",
+        "G-016",
+        "G-018"
+      ]
+    },
+    {
+      "id": "C11",
+      "name": "수락 후 최신본 변경은 고정값을 대체하지 않음",
+      "flows": [
+        "G09",
+        "H01",
+        "H03"
+      ],
+      "expected": [
+        true,
+        true,
+        "v1",
+        "v2"
+      ],
+      "actual": [
+        true,
+        true,
+        "v1",
+        "v2"
+      ],
+      "error": null,
+      "pass": true,
+      "actions": [
+        "B-019",
+        "B-023",
+        "W05-Q07",
+        "E-101",
+        "C-009",
+        "G-012",
+        "G-017",
+        "G-016",
+        "G-021",
+        "G-022",
+        "H-001",
+        "H-005",
+        "H-002",
+        "N12"
+      ]
+    },
+    {
+      "id": "C12",
+      "name": "명령 수락과 외부 결과 판정 전 분리",
+      "flows": [
+        "G09"
+      ],
+      "expected": [
+        "SUCCEEDED",
+        "ACCEPTED",
+        "UNDETERMINED",
+        [
+          "NOT_ATTEMPTED",
+          "NOT_ATTEMPTED",
+          "NOT_ATTEMPTED"
+        ]
+      ],
+      "actual": [
+        "SUCCEEDED",
+        "ACCEPTED",
+        "UNDETERMINED",
+        [
+          "NOT_ATTEMPTED",
+          "NOT_ATTEMPTED",
+          "NOT_ATTEMPTED"
+        ]
+      ],
+      "error": null,
+      "pass": true,
+      "actions": [
+        "B-019",
+        "B-023",
+        "W05-Q07",
+        "E-101",
+        "C-009",
+        "G-012",
+        "G-017",
+        "G-016",
+        "G-021",
+        "G-022"
+      ]
+    },
+    {
+      "id": "C13",
+      "name": "동일 수락 요청 재전달",
+      "flows": [
+        "G09",
+        "G11"
+      ],
+      "expected": [
+        "SUCCEEDED",
+        1,
+        "ACCEPTED"
+      ],
+      "actual": [
+        "SUCCEEDED",
+        1,
+        "ACCEPTED"
+      ],
+      "error": null,
+      "pass": true,
+      "actions": [
+        "B-019",
+        "B-023",
+        "W05-Q07",
+        "E-101",
+        "C-009",
+        "G-012",
+        "G-017",
+        "G-016",
+        "G-021",
+        "G-022",
+        "G-023"
+      ]
+    },
+    {
+      "id": "C14",
+      "name": "미수락 준비 종료는 목표 결과 없음",
+      "flows": [
+        "C10",
+        "J04"
+      ],
+      "expected": [
+        null,
+        null,
+        {
+          "CONFIRMED": 0,
+          "FAILED": 0,
+          "UNKNOWN": 0,
+          "NOT_REACHED": 0,
+          "ongoing": 0,
+          "unaccepted": 1
+        }
+      ],
+      "actual": [
+        null,
+        null,
+        {
+          "CONFIRMED": 0,
+          "FAILED": 0,
+          "UNKNOWN": 0,
+          "NOT_REACHED": 0,
+          "ongoing": 0,
+          "unaccepted": 1
+        }
+      ],
+      "error": null,
+      "pass": true,
+      "actions": [
+        "B-019",
+        "B-023",
+        "W05-Q07",
+        "E-101",
+        "C-009",
+        "G-012",
+        "C-014",
+        "J-005"
+      ]
+    },
+    {
+      "id": "C15",
+      "name": "권한 상실 후 실행 시작 차단 및 미실행",
+      "flows": [
+        "G09",
+        "E06",
+        "J03",
+        "K10"
+      ],
+      "expected": [
+        false,
+        "NOT_REACHED",
+        0
+      ],
+      "actual": [
+        false,
+        "NOT_REACHED",
+        0
+      ],
+      "error": null,
+      "pass": true,
+      "actions": [
+        "B-019",
+        "B-023",
+        "W05-Q07",
+        "E-101",
+        "C-009",
+        "G-012",
+        "G-017",
+        "G-016",
+        "G-021",
+        "G-022",
+        "K-030",
+        "K-031",
+        "H-028",
+        "I-019",
+        "J-004"
+      ]
+    },
+    {
+      "id": "C16",
+      "name": "정상 등록: 정확 생성·저장·접수 근거",
+      "flows": [
+        "H03",
+        "H05",
+        "H06",
+        "I07",
+        "J03"
+      ],
+      "expected": [
+        "CONFIRMED",
+        "ENDED",
+        3
+      ],
+      "actual": [
+        "CONFIRMED",
+        "ENDED",
+        3
+      ],
+      "error": null,
+      "pass": true,
+      "actions": [
+        "B-019",
+        "B-023",
+        "W05-Q07",
+        "E-101",
+        "C-009",
+        "G-012",
+        "G-017",
+        "G-016",
+        "G-021",
+        "G-022",
+        "H-001",
+        "H-005",
+        "H-002",
+        "N12",
+        "H-007",
+        "H-008",
+        "H-029",
+        "I-019",
+        "J-004"
+      ]
+    },
+    {
+      "id": "C17",
+      "name": "응답 접수만 확보하고 정보 비교 미확인",
+      "flows": [
+        "H06",
+        "I06",
+        "I16",
+        "J03"
+      ],
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "error": null,
+      "pass": true,
+      "actions": [
+        "B-019",
+        "B-023",
+        "W05-Q07",
+        "E-101",
+        "C-009",
+        "G-012",
+        "G-017",
+        "G-016",
+        "G-021",
+        "G-022",
+        "H-001",
+        "H-005",
+        "H-002",
+        "N12",
+        "H-007",
+        "H-008",
+        "H-029",
+        "I-019",
+        "J-004"
+      ]
+    },
+    {
+      "id": "C18",
+      "name": "부분 실행 후 나머지 미도달",
+      "flows": [
+        "H14",
+        "I16",
+        "J03"
+      ],
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "error": null,
+      "pass": true,
+      "actions": [
+        "B-019",
+        "B-023",
+        "W05-Q07",
+        "E-101",
+        "C-009",
+        "G-012",
+        "G-017",
+        "G-016",
+        "G-021",
+        "G-022",
+        "H-001",
+        "H-005",
+        "H-002",
+        "N12",
+        "I-019",
+        "J-004"
+      ]
+    },
+    {
+      "id": "C19",
+      "name": "부분 실행 후 충분한 목표 미달성 근거",
+      "flows": [
+        "H14",
+        "I16",
+        "J03"
+      ],
+      "expected": "FAILED",
+      "actual": "FAILED",
+      "error": null,
+      "pass": true,
+      "actions": [
+        "B-019",
+        "B-023",
+        "W05-Q07",
+        "E-101",
+        "C-009",
+        "G-012",
+        "G-017",
+        "G-016",
+        "G-021",
+        "G-022",
+        "H-001",
+        "H-005",
+        "H-002",
+        "N12",
+        "I-019",
+        "J-004"
+      ]
+    },
+    {
+      "id": "C20",
+      "name": "시도 경계 불명은 미실행 아님",
+      "flows": [
+        "H14",
+        "J03",
+        "J11"
+      ],
+      "expected": [
+        false,
+        "UNKNOWN"
+      ],
+      "actual": [
+        false,
+        "UNKNOWN"
+      ],
+      "error": null,
+      "pass": true,
+      "actions": [
+        "B-019",
+        "B-023",
+        "W05-Q07",
+        "E-101",
+        "C-009",
+        "G-012",
+        "G-017",
+        "G-016",
+        "G-021",
+        "G-022",
+        "H-001",
+        "N12",
+        "H-028",
+        "I-019",
+        "J-004"
+      ]
+    },
+    {
+      "id": "C21",
+      "name": "후속 증거 해소는 종료 상태 유지",
+      "flows": [
+        "J08",
+        "J09",
+        "J10"
+      ],
+      "expected": [
+        true,
+        "CONFIRMED",
+        "ENDED",
+        false
+      ],
+      "actual": [
+        true,
+        "CONFIRMED",
+        "ENDED",
+        false
+      ],
+      "error": null,
+      "pass": true,
+      "actions": [
+        "B-019",
+        "B-023",
+        "W05-Q07",
+        "E-101",
+        "C-009",
+        "G-012",
+        "G-017",
+        "G-016",
+        "G-021",
+        "G-022",
+        "H-001",
+        "H-005",
+        "H-002",
+        "N12",
+        "H-007",
+        "H-008",
+        "H-029",
+        "I-019",
+        "J-004",
+        "J-017",
+        "H-028"
+      ]
+    },
+    {
+      "id": "C22",
+      "name": "후속 근거 불충분 시 임의 성공 금지",
+      "flows": [
+        "J09",
+        "I15",
+        "J10"
+      ],
+      "expected": [
+        false,
+        "UNKNOWN"
+      ],
+      "actual": [
+        false,
+        "UNKNOWN"
+      ],
+      "error": null,
+      "pass": true,
+      "actions": [
+        "B-019",
+        "B-023",
+        "W05-Q07",
+        "E-101",
+        "C-009",
+        "G-012",
+        "G-017",
+        "G-016",
+        "G-021",
+        "G-022",
+        "H-001",
+        "H-005",
+        "H-002",
+        "N12",
+        "H-007",
+        "H-008",
+        "H-029",
+        "I-019",
+        "J-004"
+      ]
+    },
+    {
+      "id": "C23",
+      "name": "직접 수행과 시스템 동일 효과 중복 금지",
+      "flows": [
+        "H10",
+        "H03"
+      ],
+      "expected": [
+        true,
+        false,
+        1
+      ],
+      "actual": [
+        true,
+        false,
+        1
+      ],
+      "error": null,
+      "pass": true,
+      "actions": [
+        "B-019",
+        "B-023",
+        "W05-Q07",
+        "E-101",
+        "C-009",
+        "G-012",
+        "G-017",
+        "G-016",
+        "G-021",
+        "G-022",
+        "H-001",
+        "H-013",
+        "H-002",
+        "N12",
+        "H-028"
+      ]
+    },
+    {
+      "id": "C24",
+      "name": "공개 순수 조회 승인/최신본 비적용",
+      "flows": [
+        "I01",
+        "G06",
+        "G09",
+        "I02",
+        "I14"
+      ],
+      "expected": [
+        "SUCCEEDED",
+        true,
+        true,
+        "CONFIRMED",
+        null
+      ],
+      "actual": [
+        "SUCCEEDED",
+        true,
+        true,
+        "CONFIRMED",
+        null
+      ],
+      "error": null,
+      "pass": true,
+      "actions": [
+        "C-009",
+        "G-015",
+        "W05-Q01",
+        "G-017",
+        "G-016",
+        "G-021",
+        "G-022",
+        "W05-Q07",
+        "H-001",
+        "I-003",
+        "H-002",
+        "N12",
+        "I-019",
+        "J-004"
+      ]
+    },
+    {
+      "id": "C25",
+      "name": "지원 조회는 신규 목표 생성 없음",
+      "flows": [
+        "F01",
+        "I02",
+        "I04"
+      ],
+      "expected": [
+        0,
+        "PRESENT",
+        false
+      ],
+      "actual": [
+        0,
+        "PRESENT",
+        false
+      ],
+      "error": null,
+      "pass": true,
+      "actions": [
+        "I-002",
+        "I-005",
+        "I-006",
+        "I-007"
+      ]
+    },
+    {
+      "id": "C26",
+      "name": "조회 오류는 대상 부재 아님",
+      "flows": [
+        "I15",
+        "I04"
+      ],
+      "expected": [
+        "ERROR",
+        "UNKNOWN",
+        false
+      ],
+      "actual": [
+        "ERROR",
+        "UNKNOWN",
+        false
+      ],
+      "error": null,
+      "pass": true,
+      "actions": [
+        "I-002",
+        "I-005",
+        "I-006",
+        "I-007"
+      ]
+    },
+    {
+      "id": "C27",
+      "name": "비적용 사실 확인값 생성 금지",
+      "flows": [
+        "I04",
+        "I14"
+      ],
+      "expected": [
+        "NOT_APPLICABLE",
+        "UNKNOWN",
+        false
+      ],
+      "actual": [
+        "NOT_APPLICABLE",
+        "UNKNOWN",
+        false
+      ],
+      "error": null,
+      "pass": true,
+      "actions": [
+        "I-002",
+        "I-005",
+        "I-006",
+        "I-007"
+      ]
+    },
+    {
+      "id": "C28",
+      "name": "새 조회 오류는 이전 확인값 보호",
+      "flows": [
+        "I10",
+        "I12",
+        "I15"
+      ],
+      "expected": [
+        false,
+        10,
+        "PRESENT"
+      ],
+      "actual": [
+        false,
+        10,
+        "PRESENT"
+      ],
+      "error": null,
+      "pass": true,
+      "actions": [
+        "F-016",
+        "I-002",
+        "I-005",
+        "I-006",
+        "I-007",
+        "I-021"
+      ]
+    },
+    {
+      "id": "C29",
+      "name": "오래되거나 상충한 근거는 반영본 미갱신",
+      "flows": [
+        "I10",
+        "I12",
+        "I16"
+      ],
+      "expected": [
+        false,
+        false,
+        10
+      ],
+      "actual": [
+        false,
+        false,
+        10
+      ],
+      "error": null,
+      "pass": true,
+      "actions": [
+        "F-016",
+        "I-002",
+        "I-005",
+        "I-006",
+        "I-007",
+        "I-021"
+      ]
+    },
+    {
+      "id": "C30",
+      "name": "외부 부재와 내부 관리 관계 독립",
+      "flows": [
+        "H09",
+        "I11",
+        "K04"
+      ],
+      "expected": [
+        true,
+        "LINKED",
+        [
+          "t2"
+        ],
+        1
+      ],
+      "actual": [
+        true,
+        "LINKED",
+        [
+          "t2"
+        ],
+        1
+      ],
+      "error": null,
+      "pass": true,
+      "actions": [
+        "B-019",
+        "B-023",
+        "W05-Q07",
+        "F-016",
+        "I-002",
+        "I-005",
+        "I-006",
+        "I-007",
+        "I-021",
+        "I-023"
+      ]
+    },
+    {
+      "id": "C31",
+      "name": "명시 연결 해제는 외부 대상 삭제 아님",
+      "flows": [
+        "K04",
+        "I11"
+      ],
+      "expected": [
+        true,
+        "UNLINKED",
+        true,
+        0
+      ],
+      "actual": [
+        true,
+        "UNLINKED",
+        true,
+        0
+      ],
+      "error": null,
+      "pass": true,
+      "actions": [
+        "F-016",
+        "H-015",
+        "I-002",
+        "I-005",
+        "I-006",
+        "I-007",
+        "I-021",
+        "K-015",
+        "I-023"
+      ]
+    },
+    {
+      "id": "C32",
+      "name": "일괄 집계는 수락 종료 목표만",
+      "flows": [
+        "J03",
+        "J04"
+      ],
+      "expected": {
+        "CONFIRMED": 1,
+        "FAILED": 0,
+        "UNKNOWN": 1,
+        "NOT_REACHED": 1,
+        "ongoing": 1,
+        "unaccepted": 1
+      },
+      "error": "TypeError: Cannot read properties of undefined (reading 'phase')",
+      "pass": false,
+      "actions": [
+        "B-019",
+        "B-023",
+        "W05-Q07",
+        "E-101",
+        "C-009",
+        "G-012",
+        "G-017",
+        "G-016",
+        "G-021",
+        "G-022"
+      ]
+    },
+    {
+      "id": "C33",
+      "name": "삭제 거부 시 레슨/저장본 보존",
+      "flows": [
+        "K01",
+        "K08"
+      ],
+      "expected": [
+        false,
+        "ACTIVE",
+        1
+      ],
+      "actual": [
+        false,
+        "ACTIVE",
+        1
+      ],
+      "error": null,
+      "pass": true,
+      "actions": [
+        "B-019",
+        "B-023",
+        "W05-Q07",
+        "K-002",
+        "W05-Q05"
+      ]
+    },
+    {
+      "id": "C34",
+      "name": "삭제 수락 후 정리 미확인 시 완료 금지",
+      "flows": [
+        "K01",
+        "K02"
+      ],
+      "expected": [
+        false,
+        "DELETING",
+        1
+      ],
+      "actual": [
+        false,
+        "DELETING",
+        1
+      ],
+      "error": null,
+      "pass": true,
+      "actions": [
+        "B-019",
+        "B-023",
+        "W05-Q07",
+        "K-002",
+        "K-005"
+      ]
+    },
+    {
+      "id": "C35",
+      "name": "논리 삭제와 외부 실제 대상 독립",
+      "flows": [
+        "K01",
+        "K02",
+        "I11"
+      ],
+      "expected": [
+        true,
+        "DELETED",
+        null,
+        null,
+        true,
+        0
+      ],
+      "actual": [
+        true,
+        "DELETED",
+        null,
+        null,
+        true,
+        0
+      ],
+      "error": null,
+      "pass": true,
+      "actions": [
+        "B-019",
+        "B-023",
+        "W05-Q07",
+        "B-021",
+        "F-016",
+        "H-015",
+        "I-002",
+        "I-005",
+        "I-006",
+        "I-007",
+        "I-021",
+        "K-002",
+        "K-005",
+        "K-015",
+        "I-023",
+        "K-101",
+        "K-006"
+      ]
+    },
+    {
+      "id": "C36",
+      "name": "편집본 삭제는 최신본 유지",
+      "flows": [
+        "B20"
+      ],
+      "expected": [
+        true,
+        null,
+        1
+      ],
+      "actual": [
+        true,
+        null,
+        1
+      ],
+      "error": null,
+      "pass": true,
+      "actions": [
+        "B-019",
+        "B-023",
+        "W05-Q07",
+        "B-021",
+        "B-031",
+        "B-032"
+      ]
+    },
+    {
+      "id": "C37",
+      "name": "폐기 미확인 사용불가/PENDING",
+      "flows": [
+        "K10"
+      ],
+      "expected": [
+        "PENDING",
+        "UNUSABLE"
+      ],
+      "actual": [
+        "PENDING",
+        "UNUSABLE"
+      ],
+      "error": null,
+      "pass": true,
+      "actions": [
+        "E-101",
+        "K-030",
+        "K-031"
+      ]
+    },
+    {
+      "id": "C38",
+      "name": "새 인증은 새 세션, 기존 폐기 유지",
+      "flows": [
+        "E04",
+        "K10"
+      ],
+      "expected": [
+        "DISPOSED",
+        "UNUSABLE",
+        "USABLE"
+      ],
+      "actual": [
+        "DISPOSED",
+        "UNUSABLE",
+        "USABLE"
+      ],
+      "error": null,
+      "pass": true,
+      "actions": [
+        "E-101",
+        "K-030",
+        "K-031",
+        "K-034"
+      ]
+    },
+    {
+      "id": "C39",
+      "name": "충분한 완료 근거와 실패 증거 상충",
+      "flows": [
+        "I16",
+        "J03"
+      ],
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "error": null,
+      "pass": true,
+      "actions": [
+        "B-019",
+        "B-023",
+        "W05-Q07",
+        "E-101",
+        "C-009",
+        "G-012",
+        "G-017",
+        "G-016",
+        "G-021",
+        "G-022",
+        "H-001",
+        "H-005",
+        "H-002",
+        "N12",
+        "H-007",
+        "H-008",
+        "H-029",
+        "I-019",
+        "J-004"
+      ]
+    }
+  ],
+  "matrix": [
+    {
+      "goal": "PL01-R01",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL01-R01",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL01-R01",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL01-R01",
+      "case": "missing_P03",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL01-R01",
+      "case": "missing_P04",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL01-R01",
+      "case": "missing_P05",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL01-R01",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL01-U01",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL01-U01",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL01-U01",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL01-U01",
+      "case": "missing_P03",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL01-U01",
+      "case": "missing_P04",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL01-U01",
+      "case": "missing_P05",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL01-U01",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL01-U02",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL01-U02",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL01-U02",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL01-U02",
+      "case": "missing_P03",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL01-U02",
+      "case": "missing_P04",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL01-U02",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL01-U03",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL01-U03",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL01-U03",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL01-U03",
+      "case": "missing_P03",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL01-U03",
+      "case": "missing_P04",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL01-U03",
+      "case": "missing_P06",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL01-U03",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL01-D01",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL01-D01",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL01-D01",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL01-D01",
+      "case": "missing_P07",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL01-D01",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL01-Q01",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL01-Q01",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL01-Q01",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL01-Q01",
+      "case": "missing_P08",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL01-Q01",
+      "case": "missing_P09",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL01-Q01",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL02-R01",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL02-R01",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL02-R01",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL02-R01",
+      "case": "missing_P03",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL02-R01",
+      "case": "missing_P04",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL02-R01",
+      "case": "missing_P05",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL02-R01",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL02-U01",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL02-U01",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL02-U01",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL02-U01",
+      "case": "missing_P03",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL02-U01",
+      "case": "missing_P04",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL02-U01",
+      "case": "missing_P05",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL02-U01",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL02-U02",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL02-U02",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL02-U02",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL02-U02",
+      "case": "missing_P03",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL02-U02",
+      "case": "missing_P04",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL02-U02",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL02-U03",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL02-U03",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL02-U03",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL02-U03",
+      "case": "missing_P03",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL02-U03",
+      "case": "missing_P04",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL02-U03",
+      "case": "missing_P06",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL02-U03",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL02-D01",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL02-D01",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL02-D01",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL02-D01",
+      "case": "missing_P07",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL02-D01",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL02-Q01",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL02-Q01",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL02-Q01",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL02-Q01",
+      "case": "missing_P08",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL02-Q01",
+      "case": "missing_P09",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL02-Q01",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL03-R01",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL03-R01",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL03-R01",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL03-R01",
+      "case": "missing_P03",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL03-R01",
+      "case": "missing_P04",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL03-R01",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL03-U01",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL03-U01",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL03-U01",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL03-U01",
+      "case": "missing_P03",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL03-U01",
+      "case": "missing_P04",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL03-U01",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL03-D01",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL03-D01",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL03-D01",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL03-D01",
+      "case": "missing_P07",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL03-D01",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL03-Q01",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL03-Q01",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL03-Q01",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL03-Q01",
+      "case": "missing_P08",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL03-Q01",
+      "case": "missing_P09",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL03-Q01",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL04-R01",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL04-R01",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL04-R01",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL04-R01",
+      "case": "missing_P03",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL04-R01",
+      "case": "missing_P04",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL04-R01",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL04-U01",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL04-U01",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL04-U01",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL04-U01",
+      "case": "missing_P03",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL04-U01",
+      "case": "missing_P04",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL04-U01",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL04-D01",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL04-D01",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL04-D01",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL04-D01",
+      "case": "missing_P07",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL04-D01",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL04-Q01",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL04-Q01",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL04-Q01",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL04-Q01",
+      "case": "missing_P08",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL04-Q01",
+      "case": "missing_P09",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL04-Q01",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL05-R01",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL05-R01",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL05-R01",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL05-R01",
+      "case": "missing_P03",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL05-R01",
+      "case": "missing_P04",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL05-R01",
+      "case": "missing_P06",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL05-R01",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL05-U01",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL05-U01",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL05-U01",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL05-U01",
+      "case": "missing_P03",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL05-U01",
+      "case": "missing_P04",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL05-U01",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL05-U02",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL05-U02",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL05-U02",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL05-U02",
+      "case": "missing_P03",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL05-U02",
+      "case": "missing_P10",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL05-U02",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL05-U03",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL05-U03",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL05-U03",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL05-U03",
+      "case": "missing_P03",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL05-U03",
+      "case": "missing_P04",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL05-U03",
+      "case": "missing_P06",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL05-U03",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL05-D01",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL05-D01",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL05-D01",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL05-D01",
+      "case": "missing_P07",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL05-D01",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL05-Q01",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL05-Q01",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL05-Q01",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL05-Q01",
+      "case": "missing_P08",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL05-Q01",
+      "case": "missing_P09",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL05-Q01",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL06-R01",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL06-R01",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL06-R01",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL06-R01",
+      "case": "missing_P03",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL06-R01",
+      "case": "missing_P04",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL06-R01",
+      "case": "missing_P06",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL06-R01",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL06-U01",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL06-U01",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL06-U01",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL06-U01",
+      "case": "missing_P03",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL06-U01",
+      "case": "missing_P04",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL06-U01",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL06-D01",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL06-D01",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL06-D01",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL06-D01",
+      "case": "missing_P07",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL06-D01",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL06-Q01",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL06-Q01",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL06-Q01",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL06-Q01",
+      "case": "missing_P08",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL06-Q01",
+      "case": "missing_P09",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL06-Q01",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL07-R01",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL07-R01",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL07-R01",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL07-R01",
+      "case": "missing_P03",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL07-R01",
+      "case": "missing_P04",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL07-R01",
+      "case": "missing_P06",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL07-R01",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL07-U01",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL07-U01",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL07-U01",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL07-U01",
+      "case": "missing_P03",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL07-U01",
+      "case": "missing_P04",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL07-U01",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL07-D01",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL07-D01",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL07-D01",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL07-D01",
+      "case": "missing_P07",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL07-D01",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    },
+    {
+      "goal": "PL07-Q01",
+      "case": "all_required",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "goal": "PL07-Q01",
+      "case": "missing_P01",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL07-Q01",
+      "case": "missing_P02",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL07-Q01",
+      "case": "missing_P08",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL07-Q01",
+      "case": "missing_P09",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL07-Q01",
+      "case": "support_unknown",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "pass": true
+    }
+  ],
+  "summary": {
+    "scenario_count": 39,
+    "scenario_pass": 38,
+    "goal_cases": 207,
+    "goal_pass": 207,
+    "distinct_actions_exercised": 52
+  },
+  "limits": "Synthetic reference model uses actual transition table and three-valued gate formulas with assumed evidence facts. It does not execute product, verify adapter support, all 176 fragments, or derive evidence from live systems. Positive external cases use hypothetical P06/P07=T. Missing-predicate tests do not prove factual evidence sufficiency. Fixture setup is not mandatory service path. Physical dispatch bundling, exact command key, concurrent processing, target/field evidence freshness, actual retry and cancellation policies, and complete state interactions remain outside model."
+}
