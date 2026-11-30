@@ -5,7 +5,7 @@
 ## 요약
 
 객체 101개 → 정규 유형 후보 85개, 문맥 21개, 관계 19개 → 관계 유형 후보 14개. 주체 3종. 기존 프로필 155개·원자값 404개·필드 70개·추가값 17개·enum 10개·기존 슬롯 2185개 연결.
-기존 23 상태 축 보존; 별도 입력안 편집 축 1개와 P2 분리 보류 placeholder 2개. 구조/대표 모델 29/29 통과. 전체 의미 PASS 0, 팀 ACK 0, 제품 시험/실제 외부 실행 0.
+기존 23 상태 축 보존; 별도 입력안 편집 축 1개와 P2 분리 보류 placeholder 2개. 구조/대표 모델 및 결함 주입 35/35 통과. 전체 의미 PASS 0, 팀 ACK 0, 제품 시험/실제 외부 실행 0.
 
 ### 검토 시 우선 판단할 항목
 
@@ -382,6 +382,131 @@ B.START_INPUT_EDIT 생성 OPEN; B.LEAVE_INPUT_EDIT/B.CONTINUE_INPUT_EDIT는 이�
 개별 실행 수명은 설정과 분리; 공식 허용과 P2 활성 전 값 및 전이 미확정.
 
 
+## 각 상태값의 의미 및 생성 조건
+
+| 상태 축 | 값 | 의미 |
+|---|---|---|
+| ST.VISIT_LIFECYCLE | OPEN | 해당 접속 발생이 열려 있음; 인증 여부와 독립. |
+| ST.VISIT_LIFECYCLE | CLOSED | 해당 접속 발생 종료; 계정 종료 아님. |
+| ST.ACCOUNT_LIFECYCLE | OPEN | 계정의 내부 관리가 유지됨. |
+| ST.ACCOUNT_LIFECYCLE | DELETION_PENDING | 정확 삭제 권리 요청이 접수되어 처리/접근 제한을 검토 중. |
+| ST.ACCOUNT_LIFECYCLE | CLOSED | 계정 관리 종료 확정; 인증 접근 불가, 물리 삭제 여부는 별도. |
+| ST.ACCOUNT_ACCESS_POLICY | ENABLED | 독립 접근 제한이 설정되지 않음; 인증 및 실제 권한 보장 아님. |
+| ST.ACCOUNT_ACCESS_POLICY | LOCKED | 정당한 근거에 따라 계정 접근 제한 상태. |
+| ST.CREDENTIAL_BINDING | BOUND | 정확 인증 수단 연결이 존재. |
+| ST.CREDENTIAL_BINDING | REVOKED | 해당 연결 철회/교체/무효화 확정; 재활성화하지 않음. |
+| ST.AUTH_ATTEMPT_PHASE | STARTED | 정확 인증 시도 시작. |
+| ST.AUTH_ATTEMPT_PHASE | CHALLENGE_REQUIRED | 해당 시도에서 추가 인증 도전값 처리가 필요. |
+| ST.AUTH_ATTEMPT_PHASE | ENDED | 해당 인증 처리 발생 종료; 성공/거절 등 결과값 별도. |
+| ST.SESSION_GRANT | ISSUED | 정확 세션 세대에 접근 부여됨; expiry/권한 판정 별도. |
+| ST.SESSION_GRANT | BLOCKED | 해당 세대의 신규 접근 차단; 자원 정리 완료 아님. |
+| ST.LESSON_MANAGEMENT | MANAGED | 최초 확정 저장 후 내부 관리 대상임. |
+| ST.LESSON_MANAGEMENT | RETIRED | 내부 레슨 관리 종료 확정; 외부 삭제/물리 제거 아님. |
+| ST.EDIT_LIFECYCLE | OPEN | 정확 편집 발생에 대해 변경/임시저장/확정/폐기 조건을 평가할 수 있음. |
+| ST.EDIT_LIFECYCLE | SAVED | 정확 편집 내용의 확정 저장 성공 및 편집 종료. |
+| ST.EDIT_LIFECYCLE | DISCARDED | 정확 편집 폐기 확정 및 편집 종료; 확정 레슨과 분리. |
+| ST.MATERIAL_RETENTION | RETAINED | 정확 자료가 내부 보유 대상으로 유지됨; 사용 가능 여부 별도. |
+| ST.MATERIAL_RETENTION | REMOVED | 정확 자료의 제거 확인; 참조 해제와 구별. |
+| ST.SELECTION_LIFECYCLE | OPEN | 해당 선택 발생 유지; 수락 고정 여부는 별도 관계 판정. |
+| ST.SELECTION_LIFECYCLE | REMOVED | 해당 선택 제거 확정; 외부 효과 아님. |
+| ST.COMMAND_COMMIT | RECEIVED | 정확 내부 명령 수신/식별됨; 실제 반영 전. |
+| ST.COMMAND_COMMIT | PROCESSING | 정확 명령 처리 시작, 확정 반영 여부 아직 결정되지 않음. |
+| ST.COMMAND_COMMIT | COMMITTED | 해당 명령의 효과와 결과 원자적 확정. |
+| ST.COMMAND_COMMIT | REJECTED | 정확 명령 거절 및 미반영 확인. |
+| ST.COMMAND_COMMIT | NO_COMMIT_PROVEN | 미반영 및 늦은 반영 불가 근거와 해당 키 봉쇄 확보. |
+| ST.WORK_LIFECYCLE | ACCEPTED | 정확 목표/입력/승인 수락으로 실행 발생 생성. |
+| ST.WORK_LIFECYCLE | RUNNING | 최신 실행 gate 검증 후 실행 진행. |
+| ST.WORK_LIFECYCLE | FENCING | 새 실행/접근을 봉쇄하고 남은 효과/정리 확인 중. |
+| ST.WORK_LIFECYCLE | ENDED | 실행 발생 종료 및 필요한 인계; 목표 성공/실제 외부 효과 확정과 독립. |
+| ST.WRITE_ATTEMPT_PHASE | RESERVED | 정확 효과 범위에 대해 한 쓰기 시도 예약, 전송 전. |
+| ST.WRITE_ATTEMPT_PHASE | IN_FLIGHT | 정확 쓰기 전송 발생 후 해당 시도의 처리 진행. |
+| ST.WRITE_ATTEMPT_PHASE | ENDED | 해당 시도 새 쓰기 종료; 외부 효과 발생 여부 별도. |
+| ST.READ_REQUEST_PHASE | PENDING | 정확 외부 조회 요청의 처리 대기/진행. |
+| ST.READ_REQUEST_PHASE | ENDED | 해당 조회 처리 종료; 관측 결과/품질 별도. |
+| ST.RIGHT_REQUEST_PHASE | RECEIVED | 정확 개인정보 권리 요청 처리 발생 접수. |
+| ST.RIGHT_REQUEST_PHASE | VERIFYING | 요청 자격·대리권·범위 검증 중. |
+| ST.RIGHT_REQUEST_PHASE | PROCESSING | 검증된 범위의 권리 처리 진행. |
+| ST.RIGHT_REQUEST_PHASE | CLOSED | 해당 처리 발생 종료와 범위별 결과 기록; 미해결 의무 소멸 아님. |
+| ST.INCIDENT_LIFECYCLE | OPEN | 해당 운영 기준 미달 사건의 조치/종료 검토 필요. |
+| ST.INCIDENT_LIFECYCLE | CLOSED | 정확 사건의 종료 근거 확인; 다른 사건/외부 효과와 독립. |
+| ST.MONITOR_LIFECYCLE | DRAFT | 기존 후보 코드: 자동 조회 설정 초안; 실행 상태로 사용 금지. |
+| ST.MONITOR_LIFECYCLE | RUNNING | 기존 후보 코드: 조회 수행/활성의 혼합 표현; 실제 의미 미확정. |
+| ST.MONITOR_LIFECYCLE | BLOCKED | 기존 후보 코드: 새 조회 차단; 설정/실행 귀속 미확정. |
+| ST.MONITOR_LIFECYCLE | STOPPED | 기존 후보 코드: 설정 종료; 개별 run 종료 의미 미확정. |
+| ST.WORKSPACE_LIFECYCLE | MANAGED | 미채택 작업 공간 관리 유지 후보. |
+| ST.WORKSPACE_LIFECYCLE | RETIRED | 미채택 작업 공간 관리 종료 후보. |
+| ST.PREP_PHASE | UNPREPARED | 정확 준비 발생/세대 존재, 검사 실행 시작 전. |
+| ST.PREP_PHASE | PREPARING | 해당 세대 준비 검사 실행 중. |
+| ST.PREP_PHASE | ASSESSED | 정확 검사 결과 기록 완료; 준비 가능/성공 여부 별도. |
+| ST.EXTRACTION_PHASE | RECEIVED | 정확 추출 요청 발생 수신. |
+| ST.EXTRACTION_PHASE | RUNNING | 해당 요청의 추출 실행 진행. |
+| ST.EXTRACTION_PHASE | ENDED | 해당 추출 발생 종료; 완료/실패 결과 및 후보 수 별도. |
+| ST.MATERIAL_RECEIVE_PHASE | RECEIVING | 정확 자료 항목의 수신/검증 처리 중. |
+| ST.MATERIAL_RECEIVE_PHASE | ENDED | 해당 수신 발생 종료; 자료 생성/거절/실패/인지 불명은 결과 및 근거 별도. |
+| ST.EXTERNAL_ACCESS_PHASE | HUMAN | 정확 외부 접근 발생에서 사람이 공식 인증 수행 가능한 단계. |
+| ST.EXTERNAL_ACCESS_PHASE | VERIFYING | 계정·세대·범위·권한 및 만료 검증 진행. |
+| ST.EXTERNAL_ACCESS_PHASE | VERIFIED | 해당 시점 정확 접근 검증 완료; 현재 접근 권한 별도. |
+| ST.EXTERNAL_ACCESS_PHASE | BLOCKED | 해당 접근 발생의 새 접근 차단; 정리 여부 별도. |
+| ST.VIEWER_GRANT_LIFECYCLE | ISSUED | 정확 원격 화면 접근 증표 발급; 미소비, expiry 별도. |
+| ST.VIEWER_GRANT_LIFECYCLE | CONSUMED | 정확 증표가 단 한 번 원자 소비됨; 세션 접근/정리 별도. |
+| ST.VIEWER_GRANT_LIFECYCLE | REVOKED | 미사용 증표 폐기/무효화; 더 이상 소비 불가. |
+| ST.INPUT_EDIT_LIFECYCLE | OPEN | 정확 입력안 기준 버전의 편집 발생이 열려 있음. |
+| ST.INPUT_EDIT_LIFECYCLE | SAVED | 정확 새 입력안 반영 성공에 의해 편집 종료되는 후보값; 동작 미연결 HOLD. |
+| ST.INPUT_EDIT_LIFECYCLE | DISCARDED | 정확 입력안 편집 폐기 및 종료; 레슨 및 승인 입력안 불변. |
+
+| 상태 축 | 최초 생성 조건 (정확 동작 G4 확인) |
+|---|---|
+| ST.VISIT_LIFECYCLE | 정확 접속 발생의 개시 |
+| ST.ACCOUNT_LIFECYCLE | 정확 가입/계정 생성 확정 |
+| ST.ACCOUNT_ACCESS_POLICY | 계정 생성 시 접근 정책의 초기값 |
+| ST.CREDENTIAL_BINDING | 정확 인증 연결 검증/생성 |
+| ST.AUTH_ATTEMPT_PHASE | 정확 realm 인증 발생 개시 |
+| ST.SESSION_GRANT | 정확 세션/세대의 접근 부여 |
+| ST.LESSON_MANAGEMENT | NEW 레슨 최초 확정 저장 원자 효과 |
+| ST.EDIT_LIFECYCLE | NEW 신규 슬롯 또는 EXISTING 정확 관리 레슨/base version의 편집 개시 |
+| ST.MATERIAL_RETENTION | 정확 자료 수신/검증 및 자료 생성 확인 |
+| ST.SELECTION_LIFECYCLE | 정확 선택 발생 생성 |
+| ST.COMMAND_COMMIT | 정확 owner/key/kind/target/digest 명령 수신 식별 |
+| ST.WORK_LIFECYCLE | 정확 승인/목표/입력 수락 원자 기록 |
+| ST.WRITE_ATTEMPT_PHASE | 정확 효과 scope 쓰기 예약 |
+| ST.READ_REQUEST_PHASE | 정확 조회 요청/세대 수신 |
+| ST.RIGHT_REQUEST_PHASE | 정확 권리 요청에 귀속한 처리 발생 접수 |
+| ST.INCIDENT_LIFECYCLE | 정확 운영 기준/표본/영향 범위의 사건 생성 |
+| ST.MONITOR_LIFECYCLE | 미정/비활성 |
+| ST.WORKSPACE_LIFECYCLE | 미채택 |
+| ST.PREP_PHASE | 정확 준비 세대/목표 생성 |
+| ST.EXTRACTION_PHASE | 정확 추출 요청 발생 생성 |
+| ST.MATERIAL_RECEIVE_PHASE | 정확 자료 항목 수신 시작 |
+| ST.EXTERNAL_ACCESS_PHASE | 정확 owner/platform/account slot/work/generation의 외부 접근 발생 |
+| ST.VIEWER_GRANT_LIFECYCLE | 정확 owner/generation/purpose의 증표 발급 |
+| ST.INPUT_EDIT_LIFECYCLE | B.START_INPUT_EDIT: 정확 미수락 기준 입력안 버전 |
+| ST.MONITOR_CONFIG_LIFECYCLE_CANDIDATE | P2 미정 |
+| ST.MONITOR_RUN_LIFECYCLE_CANDIDATE | P2 미정 |
+
+## 관계 식별자 및 상태 처리 근거
+
+| 관계 | 정확 식별 후보 | 상태 처리 근거 |
+|---|---|---|
+| REL.OWNER | account_id + exact target_type + target_id; target owner 1 | 정확 버전/대상/역할의 연결 사실. 별도 가변 상태가 필요하다는 증거 없음; 적용·권한·정정·보존 별도 검증. |
+| REL.CONTAINS | exact parent_type/id/revision + child_type/id or exact repeat slot | 정확 버전/대상/역할의 연결 사실. 별도 가변 상태가 필요하다는 증거 없음; 적용·권한·정정·보존 별도 검증. |
+| REL.ROLE_ASSIGNMENT | actor identity + target_type/id + role + scope + assignment reference (when independently identified) | 정확 버전/대상/역할의 연결 사실. 별도 가변 상태가 필요하다는 증거 없음; 적용·권한·정정·보존 별도 검증. |
+| REL.AUTH_SCOPE | realm + session_id/generation + exact account/job/scope | 정확 버전/대상/역할의 연결 사실. 별도 가변 상태가 필요하다는 증거 없음; 적용·권한·정정·보존 별도 검증. |
+| REL.APPROVAL_BINDING | approval_id + exact subtype + target_type/id/version + scope | 정확 버전/대상/역할의 연결 사실. 별도 가변 상태가 필요하다는 증거 없음; 적용·권한·정정·보존 별도 검증. |
+| REL.ACCEPTANCE_FREEZE | accepted_id + reference_role + exact request/approval/goal/input_plan version | 정확 버전/대상/역할의 연결 사실. 별도 가변 상태가 필요하다는 증거 없음; 적용·권한·정정·보존 별도 검증. |
+| REL.EVIDENCE_REFERENCE | record_type/id/version + evidence_id + reference_role | 정확 버전/대상/역할의 연결 사실. 별도 가변 상태가 필요하다는 증거 없음; 적용·권한·정정·보존 별도 검증. |
+| REL.ATTEMPT_CORRELATION | exact request_type/id or accepted_id + occurrence_type/id/generation + role | 정확 버전/대상/역할의 연결 사실. 별도 가변 상태가 필요하다는 증거 없음; 적용·권한·정정·보존 별도 검증. |
+| REL.OBSERVATION_TARGET | observation_id + stable exact platform/account/native target key (0 when unresolved) | 정확 버전/대상/역할의 연결 사실. 별도 가변 상태가 필요하다는 증거 없음; 적용·권한·정정·보존 별도 검증. |
+| REL.PASSWORD_BINDING | binding_id + account_id + PASSWORD + exact verifier reference | 연결 자체는 독립 binding ID와 철회 이력을 가지므로 축 적용. |
+| REL.PROVIDER_BINDING | binding_id + account_id + provider + provider subject key | 연결 자체는 독립 binding ID와 철회 이력을 가지므로 축 적용. |
+| REL.USE_TEXT | exact parent scope/revision + material_kind + use_id + exact material/purpose/position | 정확 관계 존재/종료 기록으로 현재 연결을 판단. 별도 정본 상태 필드 불필요 후보. |
+| REL.USE_IMAGE | exact parent scope/revision + material_kind + use_id + exact material/purpose/position | 정확 관계 존재/종료 기록으로 현재 연결을 판단. 별도 정본 상태 필드 불필요 후보. |
+| REL.USE_VIDEO | exact parent scope/revision + material_kind + use_id + exact material/purpose/position | 정확 관계 존재/종료 기록으로 현재 연결을 판단. 별도 정본 상태 필드 불필요 후보. |
+| REL.USE_AUDIO | exact parent scope/revision + material_kind + use_id + exact material/purpose/position | 정확 관계 존재/종료 기록으로 현재 연결을 판단. 별도 정본 상태 필드 불필요 후보. |
+| REL.USE_DOCUMENT | exact parent scope/revision + material_kind + use_id + exact material/purpose/position | 정확 관계 존재/종료 기록으로 현재 연결을 판단. 별도 정본 상태 필드 불필요 후보. |
+| REL.USE_URL | exact parent scope/revision + material_kind + use_id + exact material/purpose/position | 정확 관계 존재/종료 기록으로 현재 연결을 판단. 별도 정본 상태 필드 불필요 후보. |
+| REL.ACCOUNT_LINK | link_id + service account_id + platform + verified official external account key | 정확 관계 존재/종료 기록으로 현재 연결을 판단. 별도 정본 상태 필드 불필요 후보. |
+| REL.LESSON_LINK | link_id + exact lesson owner/id + platform/account/native type/native key/parent | 정확 관계 존재/종료 기록으로 현재 연결을 판단. 별도 정본 상태 필드 불필요 후보. |
+
 ## 상태 불변 조건
 
 - **G2-I01** 존재하는 적용 대상의 각 상태 축은 정확히 한 값. 객체 부재는 상태 아님.
@@ -446,6 +571,12 @@ B.START_INPUT_EDIT 생성 OPEN; B.LEAVE_INPUT_EDIT/B.CONTINUE_INPUT_EDIT는 이�
 | M15 | 독립 승인 범위 및 권리/공개 유형 보존 | PASS |
 | M16 | 계정 폐쇄/세션 차단/만료/세대 불일치 접근 금지 | PASS |
 | M17 | 대표 편집 상황 48 조합 분류 | PASS |
+| S13 | 모든 관계의 식별자와 정규 endpoint/discriminator 명시 | PASS |
+| S14 | 정의된 모든 상태 코드에 의미·생성 조건·부재 규칙 명시 | PASS |
+| S15 | 상태 축과 owner 양방향 연결 및 비활성 범위 | PASS |
+| N01 | 결함 주입: 입력안 편집을 레슨 편집 축에 귀속하면 검출 | PASS |
+| N02 | 결함 주입: NEW/EXISTING 역매핑 충돌 검출 | PASS |
+| N03 | 결함 주입: 종료 상태에서 재진입 전이 검출 | PASS |
 
 대표 편집 상황 48개: 후보 모델에서 허용 12개, 금지 36개. 단일 편집의 현재 시점 모델이고 이후 레슨 삭제·다른 편집·권리 정책은 포함하지 않는다.
 

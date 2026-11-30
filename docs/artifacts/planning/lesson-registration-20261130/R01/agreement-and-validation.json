@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "TASK-058-TERM-NORMALIZATION-CHANGE-PLAN-20261130",
   "kind": "document",
-  "status": "PLAN_PREVALIDATED_SEMANTIC_CHANGES_NOT_APPLIED",
+  "status": "G1_G2_REVIEW_CANDIDATE_RECORDED_SEMANTIC_HOLD",
   "owner": "R01",
   "task_ref": "TASK-058",
   "phase_ref": "PHASE-20261130-01",
@@ -97,7 +97,10 @@
         "각 필드/값/관계의 정확 타입·카디널리티/단위·조건",
         "범위/권한/효과 손실 0; 미확인 HOLD"
       ],
-      "state": "NOT_STARTED_SEMANTIC_REVIEW"
+      "state": "REVIEW_CANDIDATE_COVERAGE_COMPLETE_SEMANTIC_HOLD",
+      "result_ref": "term-state-normalization-g1-g2.json",
+      "human_review_ref": "TERM-STATE-NORMALIZATION-G1-G2.md",
+      "result_note": "101 객체/21 문맥/19 관계/155 원본 프로필/404 원자값/70 LF의 후보 분류·원본 매핑, 85 객체 유형 후보·14 관계 유형 후보; 기존 ID 유지, 정본 채택/팀 합의 전."
     },
     {
       "id": "G2",
@@ -121,7 +124,10 @@
         "모든 진입/종료 및 guard 도달성, 금지 전이 반례",
         "원자 갱신·권리·자료 연결 불변식 만족"
       ],
-      "state": "NOT_STARTED_SEMANTIC_REVIEW"
+      "state": "REVIEW_CANDIDATE_COVERAGE_COMPLETE_SEMANTIC_HOLD",
+      "result_ref": "term-state-normalization-g1-g2.json",
+      "human_review_ref": "TERM-STATE-NORMALIZATION-G1-G2.md",
+      "result_note": "23 기존 축 보존, 입력안 편집 축 분리 후보(확정 저장 동작 HOLD), P2 설정/실행 두 placeholder 보류, 모든 원장 행 상태 처리 명시; 의미 검증/팀 확인 전."
     },
     {
       "id": "G3",
@@ -2386,5 +2392,89 @@
       "IF-04/05/06/08 외부 대상·실행·인증 미확인 및 R05 부재"
     ],
     "ready_gate": "G1~G5 결과에 연결; 사용자 검토 후 필요한 실제 변경만 적용. 구현 허용은 별도."
+  },
+  "g1_g2_review": {
+    "ref": "term-state-normalization-g1-g2.json",
+    "human_review": "TERM-STATE-NORMALIZATION-G1-G2.md",
+    "source_revision": "c8df0d0895b6bef59c22a348d8d89aa1355db6a5",
+    "review_commit_parent": "fd68ec276d5585a9992d3fb2825b8e401b5600c5",
+    "counts": {
+      "objects": 101,
+      "canonical_object_types": 85,
+      "contexts": 21,
+      "relations": 19,
+      "canonical_relation_types": 14,
+      "subjects": 3,
+      "legacy_profiles": 155,
+      "atomic_values": 404,
+      "field_bindings": 70,
+      "additional_values": 17,
+      "additional_enums": 10,
+      "delta_terms": 15,
+      "legacy_axes": 23,
+      "axes": 26,
+      "defined_axes": 24,
+      "active_semantic_axes_verified": 0,
+      "assessment_value_axes": 39,
+      "legacy_slot_trace": 2185,
+      "object_dispositions": {
+        "KEEP": 78,
+        "MERGE": 20,
+        "HOLD": 3
+      },
+      "state_treatments": {
+        "EXPLICIT_AXIS": 14,
+        "IMMUTABLE_CONTENT_NO_MUTABLE_AXIS": 39,
+        "PARENT_VERSION_SCOPE_NO_INDEPENDENT_AXIS_CANDIDATE": 11,
+        "EXTERNAL_OBSERVATION_ONLY": 27,
+        "DERIVED_FROM_CHILD_OCCURRENCES": 1,
+        "DERIVED_FROM_GOAL_PREPARATION_EFFECT": 1,
+        "DERIVED_RESOLUTION": 2,
+        "PROCESS_STATE_SEPARATE": 6
+      },
+      "checks": 35,
+      "passed": 35,
+      "failed": 0,
+      "state_value_definitions": 67
+    },
+    "status": "G1_G2_CANDIDATE_COVERAGE_COMPLETE_SEMANTIC_HOLD_USER_REVIEW",
+    "holds": [
+      {
+        "id": "PV01",
+        "status": "PARTIAL"
+      },
+      {
+        "id": "PV02",
+        "status": "CANDIDATE"
+      },
+      {
+        "id": "PV03",
+        "status": "HOLD"
+      },
+      {
+        "id": "PV04",
+        "status": "DEFERRED_G4"
+      },
+      {
+        "id": "PV05",
+        "status": "PARTIAL"
+      },
+      {
+        "id": "G2-H06",
+        "status": "HOLD"
+      },
+      {
+        "id": "G2-H07",
+        "status": "HOLD"
+      },
+      {
+        "id": "G2-H08",
+        "status": "HOLD"
+      }
+    ],
+    "semantic_pass": false,
+    "team_ack": 0,
+    "policy_changes": 0,
+    "external_execution": 0
   }
 }
