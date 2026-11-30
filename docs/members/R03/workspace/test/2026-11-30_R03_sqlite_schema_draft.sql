@@ -37,7 +37,10 @@ CREATE TABLE IF NOT EXISTS commands (
 );
 CREATE INDEX IF NOT EXISTS commands_expiry ON commands(state, expires_at);
 
--- Lesson anchor. The id is issued at the first draft save. latest_revision is NULL until the
+-- Lesson anchor. The id is reserved at the first draft save; the row is OBJ.LESSON only once
+-- latest_revision is set by B.SAVE_NEW (revision 1). Until then it is an id reservation for the
+-- open OBJ.NEW_EDIT and never appears in lesson reads or lists.
+-- (previously: The id is issued at the first draft save.) latest_revision is NULL until the
 -- first commit (API exposes it as 0); committed revisions start at 1.
 -- last_generation is the highest draft generation ever issued and is never reused.
 CREATE TABLE IF NOT EXISTS lessons (
@@ -49,7 +52,9 @@ CREATE TABLE IF NOT EXISTS lessons (
     updated_at      TEXT NOT NULL
 );
 
--- Draft (edit session). One open edit per lesson; committed/discarded rows are kept.
+-- Draft (edit session) = TERM-DELTA OBJ.NEW_EDIT / OBJ.EXISTING_EDIT, identity owner+edit_id.
+-- State follows ST.EDIT_LIFECYCLE (open/saved/discarded). One open edit per lesson; saved/discarded rows are kept.
+-- generation = TERM-DELTA draft_revision (API name draft_generation).
 -- base_revision is NULL for a lesson never committed (API 0) and otherwise references the
 -- committed revision the edit started from.
 CREATE TABLE IF NOT EXISTS lesson_edits (
@@ -59,12 +64,12 @@ CREATE TABLE IF NOT EXISTS lesson_edits (
     base_revision      INTEGER CHECK (base_revision > 0),
     generation         INTEGER NOT NULL CHECK (generation > 0),
     content_json       TEXT NOT NULL,
-    state              TEXT NOT NULL CHECK (state IN ('open', 'committed', 'discarded')),
+    state              TEXT NOT NULL CHECK (state IN ('open', 'saved', 'discarded')),
     committed_revision INTEGER,
     updated_at         TEXT NOT NULL,
     UNIQUE (lesson_id, generation),
     FOREIGN KEY (lesson_id, base_revision) REFERENCES lesson_revisions(lesson_id, revision),
-    CHECK ((state = 'committed') = (committed_revision IS NOT NULL))
+    CHECK ((state = 'saved') = (committed_revision IS NOT NULL))
 );
 CREATE UNIQUE INDEX IF NOT EXISTS lesson_edits_one_open ON lesson_edits(lesson_id) WHERE state = 'open';
 
@@ -86,7 +91,7 @@ CREATE TABLE IF NOT EXISTS lesson_revisions (
 --      edit's generation; on mismatch return only the mismatched {field, expected, current}
 --   3. INSERT lesson_revisions (COALESCE(latest_revision, 0) + 1)
 --   4. UPDATE lessons.latest_revision
---   5. UPDATE lesson_edits SET state='committed', committed_revision
+--   5. UPDATE lesson_edits SET state='saved', committed_revision
 --   6. UPDATE commands SET state='committed', receipt_ref, confirmed_at, expires_at = +30 days
 -- Any failure before COMMIT rolls back 3-6; the reservation stays reserved (lookup -> 202).
 --
