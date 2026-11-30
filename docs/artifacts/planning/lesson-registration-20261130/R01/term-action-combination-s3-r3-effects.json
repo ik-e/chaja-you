@@ -1,0 +1,3631 @@
+{
+  "id": "TERM-ACTION-COMBINATION-S3-R3-EFFECTS",
+  "status": "CANDIDATE_EFFECT_OVERLAY_NOT_CANONICAL",
+  "source": {
+    "head": "9082d20a212315b195b342a830b457d29d0e5b1e",
+    "files": [
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/term-state-relation-completeness-s2.json",
+        "commit": "9082d20a212315b195b342a830b457d29d0e5b1e",
+        "blob": "7efa7a9a81877efd7f4d60ce9ae388888b6bd219"
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/term-action-combination-s3-rows-1.json",
+        "commit": "9082d20a212315b195b342a830b457d29d0e5b1e",
+        "blob": "ba428c2938d470c6fea596e95a6c2bb6a9334784"
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/term-action-combination-s3-rows-2.json",
+        "commit": "9082d20a212315b195b342a830b457d29d0e5b1e",
+        "blob": "1827dcf7deb2494675de514f4fb46195ad4361a0"
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/term-action-combination-s3-rows-3.json",
+        "commit": "9082d20a212315b195b342a830b457d29d0e5b1e",
+        "blob": "810e99eec6703904279a8a60921c68af7eb5ec07"
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/term-action-combination-s3-rows-4.json",
+        "commit": "9082d20a212315b195b342a830b457d29d0e5b1e",
+        "blob": "93d41f762a7a81f02e0aa0cc6dfb42443f0aab9c"
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/term-action-combination-s3-r2-patches.json",
+        "commit": "9082d20a212315b195b342a830b457d29d0e5b1e",
+        "blob": "97cc6b854e3139533091159c47de4d92fc1fefe2"
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/term-action-combination-s3-r2-audit.json",
+        "commit": "9082d20a212315b195b342a830b457d29d0e5b1e",
+        "blob": "f1ed8aa4d55583cb64a744c430a7d169cc0a4eee"
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/error-response-v1.0.json",
+        "commit": "4e9e00720a09627fce206432e012a3c96802fedd",
+        "blob": "8abf8b6cf583f05359dd71f1ec3b57c978f3fadc"
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/logical-state-v1.0.json",
+        "commit": "4e9e00720a09627fce206432e012a3c96802fedd",
+        "blob": "7b5ab8fe8067b236b563913062d1e2d74e9ca7b9"
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/COMMON-DESIGN-BASELINE.md",
+        "commit": "bffd3000391f3174d21fcf519d3f4d12ef1e8e4a",
+        "blob": "52e192ae393d7876567fbdd2fda83db8bd221eb5"
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/TERM-DELTA.md",
+        "commit": "bffd3000391f3174d21fcf519d3f4d12ef1e8e4a",
+        "blob": "3bfe84ac18d9ccc6ef7cdf6f1c32e4acc7adac3f"
+      },
+      {
+        "path": "docs/human/responses/HRESP-20261130-04_r03-design-review.md",
+        "commit": "9082d20a212315b195b342a830b457d29d0e5b1e",
+        "blob": "49f5a633bf83caccf00ca0671b459448b59f6935"
+      },
+      {
+        "path": "docs/members/R03/workspace/test/2026-11-30_R03_오류복구_검증사례.md",
+        "commit": "39ff229543757a1cd9f2e4e1c4dd51a7b50d6a03",
+        "blob": "b0f2af99e64eddf714304186be2e98034ee05662"
+      },
+      {
+        "path": "docs/members/R03/workspace/test/2026-11-30_R03_API_Store_port_계약.md",
+        "commit": "39ff229543757a1cd9f2e4e1c4dd51a7b50d6a03",
+        "blob": "9b1b6169d3e7754506cc540bc3646bcab4248666"
+      }
+    ]
+  },
+  "application": "원장 1~4 + R2에 대한 독립 효과 교정/검토 오버레이. 원본 op, scope, source_refs, 상태 및 semantic_pass=false 불변. 효과 후보는 후속 G4 검증 전 정본 덮어쓰지 않음. 조건부 부모 경로는 하나의 정확 부모에만 적용.",
+  "effects": [
+    {
+      "id": "B.START_LOGIN",
+      "profile": "CREATE_EXACT_OBJECT",
+      "creates": [
+        "CTX.AUTH_ATTEMPT"
+      ],
+      "writes": [],
+      "removes": [],
+      "detail": "인증 시도 새 발생; 실제 인증/세션 발급 별도",
+      "guard_hold": "정확 생성 ID/초기 구성 및 현재 권한·중복 방지 검증",
+      "atomic": null,
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.CREATE_ACCOUNT",
+      "profile": "CREATE_EXACT_OBJECT",
+      "creates": [
+        "OBJ.ACCOUNT"
+      ],
+      "writes": [],
+      "removes": [],
+      "detail": "정확 가입 검증·약관·중복 확인 후 계정 생성; 인증 관계와 계정 원자 경계 및 기존 동일 요청 확인 필요",
+      "guard_hold": "정확 생성 ID/초기 구성 및 현재 권한·중복 방지 검증",
+      "atomic": null,
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.BIND_PASSWORD",
+      "profile": "CREATE_EXACT_OBJECT",
+      "creates": [
+        "REL.PASSWORD_BINDING"
+      ],
+      "writes": [],
+      "removes": [],
+      "detail": "조건부 채택된 검증자 연결; 원문 보존 금지",
+      "guard_hold": "정확 생성 ID/초기 구성 및 현재 권한·중복 방지 검증",
+      "atomic": null,
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "CONDITIONAL",
+      "source_refs": []
+    },
+    {
+      "id": "B.ISSUE_SESSION",
+      "profile": "CREATE_EXACT_OBJECT",
+      "creates": [
+        "CTX.SESSION"
+      ],
+      "writes": [],
+      "removes": [],
+      "detail": "검증 계정의 새 세대 접근 자원 발급; 기존 세션 폐기는 별도",
+      "guard_hold": "정확 생성 ID/초기 구성 및 현재 권한·중복 방지 검증",
+      "atomic": null,
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.START_NEW_EDIT",
+      "profile": "CREATE_EXACT_OBJECT",
+      "creates": [
+        "OBJ.LESSON_EDIT/NEW"
+      ],
+      "writes": [],
+      "removes": [],
+      "detail": "빈 OPEN 편집 생성; 레슨/확정 버전 미생성",
+      "guard_hold": "정확 생성 ID/초기 구성 및 현재 권한·중복 방지 검증",
+      "atomic": null,
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.START_EXISTING_EDIT",
+      "profile": "CREATE_EXACT_OBJECT",
+      "creates": [
+        "OBJ.LESSON_EDIT/EXISTING"
+      ],
+      "writes": [],
+      "removes": [],
+      "detail": "정확 확정 버전의 격리 편집 생성; 기존 확정본 불변",
+      "guard_hold": "정확 생성 ID/초기 구성 및 현재 권한·중복 방지 검증",
+      "atomic": null,
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SNAPSHOT",
+      "profile": "CREATE_EXACT_OBJECT",
+      "creates": [
+        "OBJ.SNAPSHOT"
+      ],
+      "writes": [],
+      "removes": [],
+      "detail": "정확 불변 원본/범위/digest; 기존 기록 재사용 가능성 확인",
+      "guard_hold": "정확 생성 ID/초기 구성 및 현재 권한·중복 방지 검증",
+      "atomic": null,
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.CREATE_SELECTION",
+      "profile": "CREATE_EXACT_OBJECT",
+      "creates": [
+        "CTX.SELECTION"
+      ],
+      "writes": [],
+      "removes": [],
+      "detail": "정확 owner/lesson/platform/kind의 신규 선택 발생; 수락 아님",
+      "guard_hold": "정확 생성 ID/초기 구성 및 현재 권한·중복 방지 검증",
+      "atomic": null,
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.PREPARE_JOB",
+      "profile": "CREATE_EXACT_OBJECT",
+      "creates": [
+        "OBJ.JOB"
+      ],
+      "writes": [],
+      "removes": [],
+      "detail": "정확 선택/스냅샷/미수락 범위 신규 업무; 목표 및 준비 발생 별도",
+      "guard_hold": "정확 생성 ID/초기 구성 및 현재 권한·중복 방지 검증",
+      "atomic": null,
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.CREATE_GOAL",
+      "profile": "CREATE_EXACT_OBJECT",
+      "creates": [
+        "OBJ.GOAL"
+      ],
+      "writes": [
+        "F.JOB.goals"
+      ],
+      "removes": [],
+      "detail": "정확 job 귀속 목표 생성; 외부 실행 차단 유지",
+      "guard_hold": "부모 업무와 목표 귀속 동시성 확인",
+      "atomic": null,
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.CREATE_INPUT_PLAN",
+      "profile": "CREATE_EXACT_OBJECT",
+      "creates": [
+        "OBJ.INPUT_PLAN"
+      ],
+      "writes": [
+        "F.JOB_PREPARATION.input_plan"
+      ],
+      "removes": [],
+      "detail": "정확 준비 발생의 버전 입력안 생성; 후보/계획 저장의 결합 및 승인본 불변 검증",
+      "guard_hold": "정확 준비 발생과 입력안 버전/후보 생성 연결 필요",
+      "atomic": null,
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.CREATE_QUESTION",
+      "profile": "CREATE_EXACT_OBJECT",
+      "creates": [
+        "OBJ.QUESTION"
+      ],
+      "writes": [],
+      "removes": [],
+      "detail": "정확 입력안 버전/주소/검증 근거의 질문 생성; 후보값 적용 아님",
+      "guard_hold": "정확 생성 ID/초기 구성 및 현재 권한·중복 방지 검증",
+      "atomic": null,
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.START_EXTERNAL_AUTH",
+      "profile": "CREATE_EXACT_OBJECT",
+      "creates": [
+        "CTX.EXTERNAL_AUTH"
+      ],
+      "writes": [],
+      "removes": [],
+      "detail": "정확 job/owner/플랫폼/세대의 직접 인증 발생; 외부 접근 미수행",
+      "guard_hold": "정확 생성 ID/초기 구성 및 현재 권한·중복 방지 검증",
+      "atomic": null,
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.ISOLATE_EXTERNAL_SESSION",
+      "profile": "CREATE_EXACT_OBJECT",
+      "creates": [
+        "CTX.EXTERNAL_SESSION"
+      ],
+      "writes": [],
+      "removes": [],
+      "detail": "공식 인증/계정/세대·격리 확인 후 세션 자원 생성 후보; 실제 외부 차단",
+      "guard_hold": "정확 생성 ID/초기 구성 및 현재 권한·중복 방지 검증",
+      "atomic": null,
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "EXTERNAL_BLOCKED",
+      "source_refs": []
+    },
+    {
+      "id": "B.RECORD_ATTEMPT",
+      "profile": "CREATE_EXACT_OBJECT",
+      "creates": [
+        "CTX.WRITE_ATTEMPT"
+      ],
+      "writes": [],
+      "removes": [],
+      "detail": "AT-04 효과 예약; 예약 상태 초기화와 fence 경쟁 제어; 실제 외부 호출 별도",
+      "guard_hold": "정확 생성 ID/초기 구성 및 현재 권한·중복 방지 검증",
+      "atomic": "AT-04",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "EXTERNAL_BLOCKED",
+      "source_refs": []
+    },
+    {
+      "id": "B.CREATE_ISSUE",
+      "profile": "CREATE_EXACT_OBJECT",
+      "creates": [
+        "OBJ.ISSUE"
+      ],
+      "writes": [],
+      "removes": [],
+      "detail": "정확 범위·원인/판정 근거·비민감 정보 기록; 사용자 정상 업무 상태 임의 변경 금지",
+      "guard_hold": "정확 생성 ID/초기 구성 및 현재 권한·중복 방지 검증",
+      "atomic": null,
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.CREATE_OPS_INCIDENT",
+      "profile": "CREATE_EXACT_OBJECT",
+      "creates": [
+        "OBJ.OPS_INCIDENT"
+      ],
+      "writes": [],
+      "removes": [],
+      "detail": "정확 기준 미달/문제·영향 범위 기록; 알림 전달/종료 별도",
+      "guard_hold": "정확 생성 ID/초기 구성 및 현재 권한·중복 방지 검증",
+      "atomic": null,
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.START_INPUT_EDIT",
+      "profile": "CREATE_EXACT_OBJECT",
+      "creates": [
+        "OBJ.INPUT_EDIT"
+      ],
+      "writes": [],
+      "removes": [],
+      "detail": "정확 기준 입력안·owner·generation OPEN 편집 발생; 승인본 직접 수정 금지",
+      "guard_hold": "정확 생성 ID/초기 구성 및 현재 권한·중복 방지 검증",
+      "atomic": null,
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.DISCARD_NEW",
+      "profile": "CHANGE_EDIT_LIFECYCLE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT.state"
+      ],
+      "removes": [],
+      "transition": {
+        "axis": "ST.EDIT_LIFECYCLE",
+        "from": "OPEN",
+        "to": "DISCARDED"
+      },
+      "detail": "명시 폐기, 정확 owner/세대, 불명 저장 없음 또는 지연 반영 차단 확인. 기존 확정본 및 외부 객체 불변. 자료/초안 물리 삭제는 보존 정책 별도.",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.DISCARD_EXISTING",
+      "profile": "CHANGE_EDIT_LIFECYCLE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT.state"
+      ],
+      "removes": [],
+      "transition": {
+        "axis": "ST.EDIT_LIFECYCLE",
+        "from": "OPEN",
+        "to": "DISCARDED"
+      },
+      "detail": "명시 폐기, 정확 owner/세대, 불명 저장 없음 또는 지연 반영 차단 확인. 기존 확정본 및 외부 객체 불변. 자료/초안 물리 삭제는 보존 정책 별도.",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.DELETE_LESSON",
+      "profile": "CHANGE_INTERNAL_MANAGEMENT",
+      "creates": [],
+      "writes": [
+        "F.LESSON.management_state"
+      ],
+      "removes": [],
+      "transition": {
+        "axis": "ST.LESSON_MANAGEMENT",
+        "from": "MANAGED",
+        "to": "RETIRED"
+      },
+      "detail": "정확 승인·진행 업무·권리/보존/연결 영향 검사. 외부 삭제/불변 확정본 삭제 아님.",
+      "atomic_hold": "내부 관리 종료의 명령 종류/영수증 및 링크 처리 범위 공통 계약 미확정",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.DISCARD_INPUT_EDIT",
+      "profile": "CHANGE_INPUT_EDIT_LIFECYCLE",
+      "creates": [],
+      "writes": [
+        "F.INPUT_EDIT.phase"
+      ],
+      "removes": [],
+      "transition": {
+        "axis": "ST.INPUT_EDIT_LIFECYCLE",
+        "from": "OPEN",
+        "to": "DISCARDED"
+      },
+      "detail": "정확 편집/현재 세대 및 미확정 저장 차단. 기준 승인 입력안·레슨 불변. SAVED 미연결 유지",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.REMOVE_LINK",
+      "profile": "REMOVE_EXACT_RELATION",
+      "creates": [],
+      "writes": [],
+      "removes": [
+        "REL.LESSON_LINK"
+      ],
+      "detail": "정확 내부 관리 연결만 종료/제거. 외부 객체·레슨 내용 불변. 보존/참조 확인.",
+      "atomic_hold": "연결 종료 표현(논리 종료/제거), 명령 종류 및 영수증 공통 계약 확인",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.REMOVE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.CREATE_FOLLOWUP",
+      "profile": "DERIVED_VALUE_OPERATION_REVIEW",
+      "creates": [],
+      "writes": [],
+      "removes": [],
+      "candidate_op": "OP.DERIVE",
+      "detail": "출력이 VAL.FOLLOWUP 합성값이며 별도 독립 객체 생성 증거 없음. OP.CREATE 유지 근거 없으면 OP.DERIVE 검토. 기존 원장 동작은 변경하지 않음.",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.DISCARD_EXTERNAL_SESSION",
+      "profile": "RESOURCE_REMOVAL_SCOPE_HOLD",
+      "creates": [],
+      "writes": [],
+      "removes": [],
+      "detail": "차단된 정확 세션의 자원/비밀 폐기. 세션 발생 기록이나 과거 근거 삭제 아님. 실제 자원 식별·제거 증명·확인 결과 생성은 R05 보류. 차단과 폐기 분리.",
+      "target": "CTX.EXTERNAL_SESSION",
+      "atomic_hold": "자원 범위/폐기 증거 공식 계약 및 IF-06",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.REMOVE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.LEAVE_NEW_EDIT",
+      "profile": "INTERACTION_CONTEXT_ONLY",
+      "creates": [],
+      "writes": [],
+      "removes": [],
+      "detail": "화면/상호작용 문맥 이동. 편집 OPEN 상태·저장/폐기·외부 실행 수명 불변. 실제 문맥 위치·이전/다음 값 및 UI 채택은 R04 확인. 서비스 도메인 객체 변경 없음.",
+      "candidate_op": "OP.CHANGE",
+      "atomic_hold": "정확 상호작용 문맥 정의 또는 단순 조회/요청 조합인지 판단",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": [
+        "UA-168"
+      ]
+    },
+    {
+      "id": "B.CONTINUE_NEW_EDIT",
+      "profile": "INTERACTION_CONTEXT_ONLY",
+      "creates": [],
+      "writes": [],
+      "removes": [],
+      "detail": "화면/상호작용 문맥 이동. 편집 OPEN 상태·저장/폐기·외부 실행 수명 불변. 실제 문맥 위치·이전/다음 값 및 UI 채택은 R04 확인. 서비스 도메인 객체 변경 없음.",
+      "candidate_op": "OP.CHANGE",
+      "atomic_hold": "정확 상호작용 문맥 정의 또는 단순 조회/요청 조합인지 판단",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": [
+        "UA-169"
+      ]
+    },
+    {
+      "id": "B.LEAVE_EXISTING_EDIT",
+      "profile": "INTERACTION_CONTEXT_ONLY",
+      "creates": [],
+      "writes": [],
+      "removes": [],
+      "detail": "화면/상호작용 문맥 이동. 편집 OPEN 상태·저장/폐기·외부 실행 수명 불변. 실제 문맥 위치·이전/다음 값 및 UI 채택은 R04 확인. 서비스 도메인 객체 변경 없음.",
+      "candidate_op": "OP.CHANGE",
+      "atomic_hold": "정확 상호작용 문맥 정의 또는 단순 조회/요청 조합인지 판단",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": [
+        "UA-168"
+      ]
+    },
+    {
+      "id": "B.CONTINUE_EXISTING_EDIT",
+      "profile": "INTERACTION_CONTEXT_ONLY",
+      "creates": [],
+      "writes": [],
+      "removes": [],
+      "detail": "화면/상호작용 문맥 이동. 편집 OPEN 상태·저장/폐기·외부 실행 수명 불변. 실제 문맥 위치·이전/다음 값 및 UI 채택은 R04 확인. 서비스 도메인 객체 변경 없음.",
+      "candidate_op": "OP.CHANGE",
+      "atomic_hold": "정확 상호작용 문맥 정의 또는 단순 조회/요청 조합인지 판단",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": [
+        "UA-169"
+      ]
+    },
+    {
+      "id": "B.LEAVE_INPUT_EDIT",
+      "profile": "INTERACTION_CONTEXT_ONLY",
+      "creates": [],
+      "writes": [],
+      "removes": [],
+      "detail": "화면/상호작용 문맥 이동. 편집 OPEN 상태·저장/폐기·외부 실행 수명 불변. 실제 문맥 위치·이전/다음 값 및 UI 채택은 R04 확인. 서비스 도메인 객체 변경 없음.",
+      "candidate_op": "OP.CHANGE",
+      "atomic_hold": "정확 상호작용 문맥 정의 또는 단순 조회/요청 조합인지 판단",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": [
+        "UA-168"
+      ]
+    },
+    {
+      "id": "B.CONTINUE_INPUT_EDIT",
+      "profile": "INTERACTION_CONTEXT_ONLY",
+      "creates": [],
+      "writes": [],
+      "removes": [],
+      "detail": "화면/상호작용 문맥 이동. 편집 OPEN 상태·저장/폐기·외부 실행 수명 불변. 실제 문맥 위치·이전/다음 값 및 UI 채택은 R04 확인. 서비스 도메인 객체 변경 없음.",
+      "candidate_op": "OP.CHANGE",
+      "atomic_hold": "정확 상호작용 문맥 정의 또는 단순 조회/요청 조합인지 판단",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": [
+        "UA-169"
+      ]
+    },
+    {
+      "id": "B.RETURN_DRAFT_JOB",
+      "profile": "INTERACTION_CONTEXT_ONLY",
+      "creates": [],
+      "writes": [],
+      "removes": [],
+      "detail": "화면/상호작용 문맥 이동. 편집 OPEN 상태·저장/폐기·외부 실행 수명 불변. 실제 문맥 위치·이전/다음 값 및 UI 채택은 R04 확인. 서비스 도메인 객체 변경 없음.",
+      "candidate_op": "OP.CHANGE",
+      "atomic_hold": "정확 상호작용 문맥 정의 또는 단순 조회/요청 조합인지 판단",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "INCLUDED_INTERNAL_ONLY_IF_VERIFIED",
+      "source_refs": [
+        "UA-153"
+      ]
+    },
+    {
+      "id": "B.RETURN_HOME",
+      "profile": "INTERACTION_CONTEXT_ONLY",
+      "creates": [],
+      "writes": [],
+      "removes": [],
+      "detail": "화면/상호작용 문맥 이동. 편집 OPEN 상태·저장/폐기·외부 실행 수명 불변. 실제 문맥 위치·이전/다음 값 및 UI 채택은 R04 확인. 서비스 도메인 객체 변경 없음.",
+      "candidate_op": "OP.CHANGE",
+      "atomic_hold": "정확 상호작용 문맥 정의 또는 단순 조회/요청 조합인지 판단",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": [
+        "UA-175"
+      ]
+    },
+    {
+      "id": "B.DIRECT_SIGNUP",
+      "profile": "NO_ADOPTED_SERVICE_EFFECT",
+      "creates": [],
+      "writes": [],
+      "removes": [],
+      "detail": "사용자 직접 외부 공식 절차/미채택 범위. 서비스 대행 효과 및 새 실행 없음. 기존 op=null 보존.",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": null,
+      "original_scope": "EXTERNAL_DIRECT",
+      "source_refs": [
+        "UA-096"
+      ]
+    },
+    {
+      "id": "B.DIRECT_SETTLEMENT",
+      "profile": "NO_ADOPTED_SERVICE_EFFECT",
+      "creates": [],
+      "writes": [],
+      "removes": [],
+      "detail": "사용자 직접 외부 공식 절차/미채택 범위. 서비스 대행 효과 및 새 실행 없음. 기존 op=null 보존.",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": null,
+      "original_scope": "EXTERNAL_DIRECT",
+      "source_refs": [
+        "UA-100"
+      ]
+    },
+    {
+      "id": "B.DIRECT_REGISTRATION",
+      "profile": "NO_ADOPTED_SERVICE_EFFECT",
+      "creates": [],
+      "writes": [],
+      "removes": [],
+      "detail": "사용자 직접 외부 공식 절차/미채택 범위. 서비스 대행 효과 및 새 실행 없음. 기존 op=null 보존.",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": null,
+      "original_scope": "NOT_ADOPTED_OR_EXCLUDED",
+      "source_refs": [
+        "UA-321"
+      ]
+    },
+    {
+      "id": "B.RECEIVE_AUDIO",
+      "profile": "RECEIPT_NOT_CREATION",
+      "creates": [],
+      "writes": [],
+      "removes": [],
+      "detail": "정확 owner/request/item/generation·편집·종류·제공값 수신 확인; 자료 생성/관계 연결/실제 결과 판정 별도. 수신 원문 일시 보관·비밀/파일 검증 및 중복 범위는 별도.",
+      "typed_outcome": "E.REQUEST_RECEIVE_OUTCOME",
+      "follow_up": {
+        "operation": "OP.CREATE",
+        "target": "OBJ.MATERIAL/AUDIO",
+        "result": "VAL.MATERIAL_RECEIVE_RESULT",
+        "candidate_only": true
+      },
+      "atomic_hold": "수신→자료 저장 및 결과·ENDED의 원자 경계/실제 자원 정리 확인",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.RECEIVE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.RECEIVE_DOCUMENT",
+      "profile": "RECEIPT_NOT_CREATION",
+      "creates": [],
+      "writes": [],
+      "removes": [],
+      "detail": "정확 owner/request/item/generation·편집·종류·제공값 수신 확인; 자료 생성/관계 연결/실제 결과 판정 별도. 수신 원문 일시 보관·비밀/파일 검증 및 중복 범위는 별도.",
+      "typed_outcome": "E.REQUEST_RECEIVE_OUTCOME",
+      "follow_up": {
+        "operation": "OP.CREATE",
+        "target": "OBJ.MATERIAL/DOCUMENT",
+        "result": "VAL.MATERIAL_RECEIVE_RESULT",
+        "candidate_only": true
+      },
+      "atomic_hold": "수신→자료 저장 및 결과·ENDED의 원자 경계/실제 자원 정리 확인",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.RECEIVE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.RECEIVE_IMAGE",
+      "profile": "RECEIPT_NOT_CREATION",
+      "creates": [],
+      "writes": [],
+      "removes": [],
+      "detail": "정확 owner/request/item/generation·편집·종류·제공값 수신 확인; 자료 생성/관계 연결/실제 결과 판정 별도. 수신 원문 일시 보관·비밀/파일 검증 및 중복 범위는 별도.",
+      "typed_outcome": "E.REQUEST_RECEIVE_OUTCOME",
+      "follow_up": {
+        "operation": "OP.CREATE",
+        "target": "OBJ.MATERIAL/IMAGE",
+        "result": "VAL.MATERIAL_RECEIVE_RESULT",
+        "candidate_only": true
+      },
+      "atomic_hold": "수신→자료 저장 및 결과·ENDED의 원자 경계/실제 자원 정리 확인",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.RECEIVE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.RECEIVE_TEXT",
+      "profile": "RECEIPT_NOT_CREATION",
+      "creates": [],
+      "writes": [],
+      "removes": [],
+      "detail": "정확 owner/request/item/generation·편집·종류·제공값 수신 확인; 자료 생성/관계 연결/실제 결과 판정 별도. 수신 원문 일시 보관·비밀/파일 검증 및 중복 범위는 별도.",
+      "typed_outcome": "E.REQUEST_RECEIVE_OUTCOME",
+      "follow_up": {
+        "operation": "OP.CREATE",
+        "target": "OBJ.MATERIAL/TEXT",
+        "result": "VAL.MATERIAL_RECEIVE_RESULT",
+        "candidate_only": true
+      },
+      "atomic_hold": "수신→자료 저장 및 결과·ENDED의 원자 경계/실제 자원 정리 확인",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.RECEIVE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.RECEIVE_URL",
+      "profile": "RECEIPT_NOT_CREATION",
+      "creates": [],
+      "writes": [],
+      "removes": [],
+      "detail": "정확 owner/request/item/generation·편집·종류·제공값 수신 확인; 자료 생성/관계 연결/실제 결과 판정 별도. 수신 원문 일시 보관·비밀/파일 검증 및 중복 범위는 별도.",
+      "typed_outcome": "E.REQUEST_RECEIVE_OUTCOME",
+      "follow_up": {
+        "operation": "OP.CREATE",
+        "target": "OBJ.MATERIAL/URL",
+        "result": "VAL.MATERIAL_RECEIVE_RESULT",
+        "candidate_only": true
+      },
+      "atomic_hold": "수신→자료 저장 및 결과·ENDED의 원자 경계/실제 자원 정리 확인",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.RECEIVE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.RECEIVE_VIDEO",
+      "profile": "RECEIPT_NOT_CREATION",
+      "creates": [],
+      "writes": [],
+      "removes": [],
+      "detail": "정확 owner/request/item/generation·편집·종류·제공값 수신 확인; 자료 생성/관계 연결/실제 결과 판정 별도. 수신 원문 일시 보관·비밀/파일 검증 및 중복 범위는 별도.",
+      "typed_outcome": "E.REQUEST_RECEIVE_OUTCOME",
+      "follow_up": {
+        "operation": "OP.CREATE",
+        "target": "OBJ.MATERIAL/VIDEO",
+        "result": "VAL.MATERIAL_RECEIVE_RESULT",
+        "candidate_only": true
+      },
+      "atomic_hold": "수신→자료 저장 및 결과·ENDED의 원자 경계/실제 자원 정리 확인",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.RECEIVE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.RECEIVE_SAVE_NEW",
+      "profile": "RECEIVE_RESERVATION",
+      "creates": [
+        "CTX.INTERNAL_COMMAND"
+      ],
+      "writes": [],
+      "removes": [],
+      "detail": "정확 owner+kind+target/key/digest의 최초 수신 예약 생성 후보. 기존 동일 키는 같은 기록/영수증 조회, 새 기록 아님. 다른 내용 충돌. 실제 커밋/수락/외부 효과 별도.",
+      "atomic": "AT-07",
+      "atomic_hold": "OP.RECEIVE와 신규 예약 기록 생성의 원자 조합 또는 별도 CREATE 계약; 수신만으로 커밋 금지",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.RECEIVE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.RECEIVE_SAVE_EXISTING",
+      "profile": "RECEIVE_RESERVATION",
+      "creates": [
+        "CTX.INTERNAL_COMMAND"
+      ],
+      "writes": [],
+      "removes": [],
+      "detail": "정확 owner+kind+target/key/digest의 최초 수신 예약 생성 후보. 기존 동일 키는 같은 기록/영수증 조회, 새 기록 아님. 다른 내용 충돌. 실제 커밋/수락/외부 효과 별도.",
+      "atomic": "AT-07",
+      "atomic_hold": "OP.RECEIVE와 신규 예약 기록 생성의 원자 조합 또는 별도 CREATE 계약; 수신만으로 커밋 금지",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.RECEIVE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.RECEIVE_LINK_REQUEST",
+      "profile": "RECEIVE_RESERVATION",
+      "creates": [
+        "CTX.INTERNAL_COMMAND"
+      ],
+      "writes": [],
+      "removes": [],
+      "detail": "정확 owner+kind+target/key/digest의 최초 수신 예약 생성 후보. 기존 동일 키는 같은 기록/영수증 조회, 새 기록 아님. 다른 내용 충돌. 실제 커밋/수락/외부 효과 별도.",
+      "atomic": "AT-07",
+      "atomic_hold": "OP.RECEIVE와 신규 예약 기록 생성의 원자 조합 또는 별도 CREATE 계약; 수신만으로 커밋 금지",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.RECEIVE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.RECEIVE_EXEC_REQUEST",
+      "profile": "RECEIVE_RESERVATION",
+      "creates": [
+        "CTX.INTERNAL_COMMAND"
+      ],
+      "writes": [],
+      "removes": [],
+      "detail": "정확 owner+kind+target/key/digest의 최초 수신 예약 생성 후보. 기존 동일 키는 같은 기록/영수증 조회, 새 기록 아님. 다른 내용 충돌. 실제 커밋/수락/외부 효과 별도.",
+      "atomic": "AT-07",
+      "atomic_hold": "OP.RECEIVE와 신규 예약 기록 생성의 원자 조합 또는 별도 CREATE 계약; 수신만으로 커밋 금지",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.RECEIVE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SAVE_NEW",
+      "profile": "ATOMIC_FIRST_COMMIT",
+      "creates": [
+        "OBJ.LESSON",
+        "OBJ.LESSON_REVISION"
+      ],
+      "writes": [
+        "F.LESSON_EDIT.state",
+        "F.INTERNAL_COMMAND.phase",
+        "F.INTERNAL_COMMAND.result"
+      ],
+      "removes": [],
+      "initialization": [
+        "F.LESSON.latest_revision",
+        "F.LESSON.management_state"
+      ],
+      "detail": "신규 레슨/버전 1 생성 및 신규 객체 최신 참조 초기화, 편집 SAVED, 정확 명령 커밋 결과를 동일 원자 경계. 최초 임시저장 예약 ID는 레슨 아님. 기존 객체 변경은 편집/명령만.",
+      "atomic": "AT-01",
+      "atomic_hold": "예약 ID와 정확 명령/초안·내용 세대, 무변경 저장 정책, 분리된 명령 처리/판정 축 연결",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SAVE_EXISTING",
+      "profile": "ATOMIC_NEXT_COMMIT",
+      "creates": [
+        "OBJ.LESSON_REVISION"
+      ],
+      "writes": [
+        "F.LESSON.latest_revision",
+        "F.LESSON_EDIT.state",
+        "F.INTERNAL_COMMAND.phase",
+        "F.INTERNAL_COMMAND.result"
+      ],
+      "removes": [],
+      "detail": "기대 확정 버전과 초안/내용 세대 일치 후 불변 새 버전, 최신 참조, 편집 SAVED, 영수증 함께 커밋. 이전 확정본 보존.",
+      "atomic": "AT-01",
+      "atomic_hold": "no-op 확정 저장 정책 및 명령 축 교정",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.CREATE_LINK",
+      "profile": "ATOMIC_LINK_COMMIT",
+      "creates": [
+        "REL.LESSON_LINK"
+      ],
+      "writes": [
+        "F.INTERNAL_COMMAND.phase",
+        "F.INTERNAL_COMMAND.result"
+      ],
+      "removes": [],
+      "detail": "정확 공식 동일성 확인/권한·중복 검사 후 내부 연결과 명령 결과 원자 확정. 외부 쓰기 없음; 공식 동일성 HOLD.",
+      "atomic": "AT-07",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "EXTERNAL_BLOCKED",
+      "source_refs": []
+    },
+    {
+      "id": "B.ACCEPT_EXECUTION",
+      "profile": "ATOMIC_ACCEPTANCE",
+      "creates": [
+        "OBJ.ACCEPTED_EXECUTION"
+      ],
+      "writes": [
+        "F.INTERNAL_COMMAND.phase",
+        "F.INTERNAL_COMMAND.result"
+      ],
+      "removes": [],
+      "detail": "정확 승인 목표·입력·효과 범위·계정 동결과 수락 영수증. 수락 목록의 일부 몰래 제외 금지. 외부 실행 효과 없음.",
+      "atomic": "AT-02",
+      "atomic_hold": "목표별 CTX.WORK_EXECUTION 초기 생성/수락 상태의 구체 경계",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_HELD",
+      "profile": "CHANGE_GOAL_DISPOSITION",
+      "creates": [],
+      "writes": [
+        "F.PREP_DISPOSITION.decision"
+      ],
+      "removes": [],
+      "parent": "F.JOB_PREPARATION.disposition",
+      "detail": "정확 준비 세대·목표 처분만 갱신. 개별 검증 결과, 종합 readiness, 다른 목표 및 수락된 목표 불변. 정확 nested 경로 후보.",
+      "atomic_hold": "준비 판정/사용자 처분 권한 및 결과 기록 경계",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_EXCLUDED",
+      "profile": "CHANGE_GOAL_DISPOSITION",
+      "creates": [],
+      "writes": [
+        "F.PREP_DISPOSITION.decision"
+      ],
+      "removes": [],
+      "parent": "F.JOB_PREPARATION.disposition",
+      "detail": "정확 준비 세대·목표 처분만 갱신. 개별 검증 결과, 종합 readiness, 다른 목표 및 수락된 목표 불변. 정확 nested 경로 후보.",
+      "atomic_hold": "준비 판정/사용자 처분 권한 및 결과 기록 경계",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_AUDIENCE_DESCRIPTION_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.audience_description",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_AUDIENCE_DESCRIPTION_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.audience_description",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_AVAILABILITY_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.availability",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD",
+        "EXISTING_ITEM"
+      ],
+      "hold_modes": [
+        "INSERTION_SLOT"
+      ],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_AVAILABILITY_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.availability",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD",
+        "EXISTING_ITEM"
+      ],
+      "hold_modes": [
+        "INSERTION_SLOT"
+      ],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_BEFORE_LESSON_REQUEST_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.before_lesson_request",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_BEFORE_LESSON_REQUEST_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.before_lesson_request",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_CAREER_TEXT_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.career_text",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_CAREER_TEXT_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.career_text",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_CONTACT_AVAILABILITY_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.contact_availability",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD",
+        "EXISTING_ITEM"
+      ],
+      "hold_modes": [
+        "INSERTION_SLOT"
+      ],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_CONTACT_AVAILABILITY_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.contact_availability",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD",
+        "EXISTING_ITEM"
+      ],
+      "hold_modes": [
+        "INSERTION_SLOT"
+      ],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_CONTACT_PHONE_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.contact_phone",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_CONTACT_PHONE_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.contact_phone",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_CONTACT_PUBLIC_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.contact_public",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_CONTACT_PUBLIC_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.contact_public",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_CURRICULUM_SESSION_TEXT_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.CURRICULUM.content",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": true,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_CURRICULUM_SESSION_TEXT_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.CURRICULUM.content",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": true,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_DELIVERY_MODE_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.delivery_mode",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_DELIVERY_MODE_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.delivery_mode",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_DELIVERY_PROCEDURE_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.delivery_procedure",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_DELIVERY_PROCEDURE_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.delivery_procedure",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_DESCRIPTION_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.description",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_DESCRIPTION_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.description",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_EDUCATION_TEXT_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.education_text",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_EDUCATION_TEXT_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.education_text",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_FAQ_ANSWER_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.FAQ.answer",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": true,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_FAQ_ANSWER_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.FAQ.answer",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": true,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_FAQ_QUESTION_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.FAQ.question",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": true,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_FAQ_QUESTION_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.FAQ.question",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": true,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_GROUP_MODE_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.group_mode",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_GROUP_MODE_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.group_mode",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_INCLUDED_ITEMS_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.included_items",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD",
+        "EXISTING_ITEM"
+      ],
+      "hold_modes": [
+        "INSERTION_SLOT"
+      ],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_INCLUDED_ITEMS_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.included_items",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD",
+        "EXISTING_ITEM"
+      ],
+      "hold_modes": [
+        "INSERTION_SLOT"
+      ],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_INSTRUCTOR_BIO_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.instructor_bio",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_INSTRUCTOR_BIO_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.instructor_bio",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_INSTRUCTOR_DISPLAY_NAME_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.instructor_display_name",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_INSTRUCTOR_DISPLAY_NAME_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.instructor_display_name",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_PARTICIPANT_COUNT_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.participant_count",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_PARTICIPANT_COUNT_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.participant_count",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_PORTFOLIO_VIDEO_DESCRIPTION_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.PORTFOLIO.description",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": true,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_PORTFOLIO_VIDEO_DESCRIPTION_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.PORTFOLIO.description",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": true,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_PRICE_AMOUNT_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.PRICE_EDIT.amount",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": true,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_PRICE_AMOUNT_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.PRICE_EDIT.amount",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": true,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_PRICE_BASIS_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.PRICE_EDIT.basis",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": true,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_PRICE_BASIS_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.PRICE_EDIT.basis",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": true,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_PRICE_CURRENCY_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.PRICE_EDIT.currency",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": true,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_PRICE_CURRENCY_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.PRICE_EDIT.currency",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": true,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_PRICE_NOTE_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.price_note",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_PRICE_NOTE_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.price_note",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_QUALIFICATION_TEXT_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.qualification_text",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_QUALIFICATION_TEXT_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.qualification_text",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_REGION_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.region",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_REGION_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.region",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_SEARCH_KEYWORD_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.search_keyword",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD",
+        "EXISTING_ITEM"
+      ],
+      "hold_modes": [
+        "INSERTION_SLOT"
+      ],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_SEARCH_KEYWORD_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.search_keyword",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD",
+        "EXISTING_ITEM"
+      ],
+      "hold_modes": [
+        "INSERTION_SLOT"
+      ],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_SESSION_COUNT_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.session_count",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_SESSION_COUNT_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.session_count",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_SESSION_DURATION_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.session_duration",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_SESSION_DURATION_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.session_duration",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_SKILL_TEXT_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.skill_text",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_SKILL_TEXT_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.skill_text",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_STUDENT_PREPARATION_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.student_preparation",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_STUDENT_PREPARATION_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.student_preparation",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_SUBJECT_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.subject",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_SUBJECT_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.subject",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_SUMMARY_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.summary",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_SUMMARY_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.summary",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_TAG_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.tag",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD",
+        "EXISTING_ITEM"
+      ],
+      "hold_modes": [
+        "INSERTION_SLOT"
+      ],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_TAG_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.tag",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD",
+        "EXISTING_ITEM"
+      ],
+      "hold_modes": [
+        "INSERTION_SLOT"
+      ],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_TITLE_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.title",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_TITLE_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.title",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_TRAINING_TEXT_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.training_text",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_TRAINING_TEXT_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.training_text",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_VENUE_ADDRESS_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.venue_address",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_VENUE_ADDRESS_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.venue_address",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_VENUE_NAME_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.venue_name",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_VENUE_NAME_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.venue_name",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_VENUE_NEGOTIABLE_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.venue_negotiable",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_VENUE_NEGOTIABLE_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.venue_negotiable",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_WEBSITE_URL_EXISTING_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.website_url",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.SET_WEBSITE_URL_NEW_EDIT",
+      "profile": "SCOPED_EDIT_CHANGE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT_CONTENT.website_url",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "output_candidate": "VAL.FIELD_EDIT_RESULT",
+      "detail": "정확 편집/현재 세대/주소의 값 변이+내용 세대 갱신. 동일 값은 내용 세대 미변경 후보. 부재/불명은 삭제로 간주 금지; 확정본 불변.",
+      "no_change": "정확 동일 typed 값 비교 및 현재 세대의 UNCHANGED; 성공/거절/불명 구별",
+      "allowed_modes": [
+        "WHOLE_FIELD"
+      ],
+      "hold_modes": [],
+      "parent_hold": false,
+      "atomic_hold": "정확 내용 변경과 세대 CAS; 가격 컨테이너 및 목록 원소 생성/삭제 별도. 동일 요청 전달 상관≠영구 멱등 보장",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CHANGE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.ATTACH_AUDIO_EXISTING_EDIT",
+      "profile": "CREATE_SCOPED_MATERIAL_USE",
+      "creates": [
+        "REL.MATERIAL_USE/AUDIO"
+      ],
+      "writes": [
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "conditional_parent_write": [
+        {
+          "parent": "VAL.LESSON_EDIT_CONTENT",
+          "field": "F.LESSON_EDIT_CONTENT.audio_uses"
+        }
+      ],
+      "detail": "정확 허용 부모 한 곳의 자료 사용 관계만 생성/제거하고 편집 세대 갱신. 같은 자료의 다른 사용·자료 자체·확정본·외부 대상 불변. 루트 경로와 하위 부모 경로를 동시에 쓰지 않음.",
+      "atomic_hold": "실제 허용 부모·권리/공개 범위·순번/중복, 정확 하위 부모 ID 및 편집 세대, 원자 변경",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.ATTACH_AUDIO_NEW_EDIT",
+      "profile": "CREATE_SCOPED_MATERIAL_USE",
+      "creates": [
+        "REL.MATERIAL_USE/AUDIO"
+      ],
+      "writes": [
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "conditional_parent_write": [
+        {
+          "parent": "VAL.LESSON_EDIT_CONTENT",
+          "field": "F.LESSON_EDIT_CONTENT.audio_uses"
+        }
+      ],
+      "detail": "정확 허용 부모 한 곳의 자료 사용 관계만 생성/제거하고 편집 세대 갱신. 같은 자료의 다른 사용·자료 자체·확정본·외부 대상 불변. 루트 경로와 하위 부모 경로를 동시에 쓰지 않음.",
+      "atomic_hold": "실제 허용 부모·권리/공개 범위·순번/중복, 정확 하위 부모 ID 및 편집 세대, 원자 변경",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.ATTACH_DOCUMENT_EXISTING_EDIT",
+      "profile": "CREATE_SCOPED_MATERIAL_USE",
+      "creates": [
+        "REL.MATERIAL_USE/DOCUMENT"
+      ],
+      "writes": [
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "conditional_parent_write": [
+        {
+          "parent": "VAL.LESSON_EDIT_CONTENT",
+          "field": "F.LESSON_EDIT_CONTENT.document_uses"
+        },
+        {
+          "parent": "OBJ.CURRICULUM",
+          "field": "F.CURRICULUM.documents"
+        }
+      ],
+      "detail": "정확 허용 부모 한 곳의 자료 사용 관계만 생성/제거하고 편집 세대 갱신. 같은 자료의 다른 사용·자료 자체·확정본·외부 대상 불변. 루트 경로와 하위 부모 경로를 동시에 쓰지 않음.",
+      "atomic_hold": "실제 허용 부모·권리/공개 범위·순번/중복, 정확 하위 부모 ID 및 편집 세대, 원자 변경",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.ATTACH_DOCUMENT_NEW_EDIT",
+      "profile": "CREATE_SCOPED_MATERIAL_USE",
+      "creates": [
+        "REL.MATERIAL_USE/DOCUMENT"
+      ],
+      "writes": [
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "conditional_parent_write": [
+        {
+          "parent": "VAL.LESSON_EDIT_CONTENT",
+          "field": "F.LESSON_EDIT_CONTENT.document_uses"
+        },
+        {
+          "parent": "OBJ.CURRICULUM",
+          "field": "F.CURRICULUM.documents"
+        }
+      ],
+      "detail": "정확 허용 부모 한 곳의 자료 사용 관계만 생성/제거하고 편집 세대 갱신. 같은 자료의 다른 사용·자료 자체·확정본·외부 대상 불변. 루트 경로와 하위 부모 경로를 동시에 쓰지 않음.",
+      "atomic_hold": "실제 허용 부모·권리/공개 범위·순번/중복, 정확 하위 부모 ID 및 편집 세대, 원자 변경",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.ATTACH_IMAGE_EXISTING_EDIT",
+      "profile": "CREATE_SCOPED_MATERIAL_USE",
+      "creates": [
+        "REL.MATERIAL_USE/IMAGE"
+      ],
+      "writes": [
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "conditional_parent_write": [
+        {
+          "parent": "VAL.LESSON_EDIT_CONTENT",
+          "field": "F.LESSON_EDIT_CONTENT.image_uses"
+        },
+        {
+          "parent": "OBJ.CURRICULUM",
+          "field": "F.CURRICULUM.images"
+        },
+        {
+          "parent": "OBJ.PORTFOLIO",
+          "field": "F.PORTFOLIO.images"
+        }
+      ],
+      "detail": "정확 허용 부모 한 곳의 자료 사용 관계만 생성/제거하고 편집 세대 갱신. 같은 자료의 다른 사용·자료 자체·확정본·외부 대상 불변. 루트 경로와 하위 부모 경로를 동시에 쓰지 않음.",
+      "atomic_hold": "실제 허용 부모·권리/공개 범위·순번/중복, 정확 하위 부모 ID 및 편집 세대, 원자 변경",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.ATTACH_IMAGE_NEW_EDIT",
+      "profile": "CREATE_SCOPED_MATERIAL_USE",
+      "creates": [
+        "REL.MATERIAL_USE/IMAGE"
+      ],
+      "writes": [
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "conditional_parent_write": [
+        {
+          "parent": "VAL.LESSON_EDIT_CONTENT",
+          "field": "F.LESSON_EDIT_CONTENT.image_uses"
+        },
+        {
+          "parent": "OBJ.CURRICULUM",
+          "field": "F.CURRICULUM.images"
+        },
+        {
+          "parent": "OBJ.PORTFOLIO",
+          "field": "F.PORTFOLIO.images"
+        }
+      ],
+      "detail": "정확 허용 부모 한 곳의 자료 사용 관계만 생성/제거하고 편집 세대 갱신. 같은 자료의 다른 사용·자료 자체·확정본·외부 대상 불변. 루트 경로와 하위 부모 경로를 동시에 쓰지 않음.",
+      "atomic_hold": "실제 허용 부모·권리/공개 범위·순번/중복, 정확 하위 부모 ID 및 편집 세대, 원자 변경",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.ATTACH_TEXT_EXISTING_EDIT",
+      "profile": "CREATE_SCOPED_MATERIAL_USE",
+      "creates": [
+        "REL.MATERIAL_USE/TEXT"
+      ],
+      "writes": [
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "conditional_parent_write": [
+        {
+          "parent": "VAL.LESSON_EDIT_CONTENT",
+          "field": "F.LESSON_EDIT_CONTENT.text_uses"
+        }
+      ],
+      "detail": "정확 허용 부모 한 곳의 자료 사용 관계만 생성/제거하고 편집 세대 갱신. 같은 자료의 다른 사용·자료 자체·확정본·외부 대상 불변. 루트 경로와 하위 부모 경로를 동시에 쓰지 않음.",
+      "atomic_hold": "실제 허용 부모·권리/공개 범위·순번/중복, 정확 하위 부모 ID 및 편집 세대, 원자 변경",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.ATTACH_TEXT_NEW_EDIT",
+      "profile": "CREATE_SCOPED_MATERIAL_USE",
+      "creates": [
+        "REL.MATERIAL_USE/TEXT"
+      ],
+      "writes": [
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "conditional_parent_write": [
+        {
+          "parent": "VAL.LESSON_EDIT_CONTENT",
+          "field": "F.LESSON_EDIT_CONTENT.text_uses"
+        }
+      ],
+      "detail": "정확 허용 부모 한 곳의 자료 사용 관계만 생성/제거하고 편집 세대 갱신. 같은 자료의 다른 사용·자료 자체·확정본·외부 대상 불변. 루트 경로와 하위 부모 경로를 동시에 쓰지 않음.",
+      "atomic_hold": "실제 허용 부모·권리/공개 범위·순번/중복, 정확 하위 부모 ID 및 편집 세대, 원자 변경",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.ATTACH_URL_EXISTING_EDIT",
+      "profile": "CREATE_SCOPED_MATERIAL_USE",
+      "creates": [
+        "REL.MATERIAL_USE/URL"
+      ],
+      "writes": [
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "conditional_parent_write": [
+        {
+          "parent": "VAL.LESSON_EDIT_CONTENT",
+          "field": "F.LESSON_EDIT_CONTENT.url_uses"
+        },
+        {
+          "parent": "OBJ.PORTFOLIO",
+          "field": "F.PORTFOLIO.links"
+        }
+      ],
+      "detail": "정확 허용 부모 한 곳의 자료 사용 관계만 생성/제거하고 편집 세대 갱신. 같은 자료의 다른 사용·자료 자체·확정본·외부 대상 불변. 루트 경로와 하위 부모 경로를 동시에 쓰지 않음.",
+      "atomic_hold": "실제 허용 부모·권리/공개 범위·순번/중복, 정확 하위 부모 ID 및 편집 세대, 원자 변경",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.ATTACH_URL_NEW_EDIT",
+      "profile": "CREATE_SCOPED_MATERIAL_USE",
+      "creates": [
+        "REL.MATERIAL_USE/URL"
+      ],
+      "writes": [
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "conditional_parent_write": [
+        {
+          "parent": "VAL.LESSON_EDIT_CONTENT",
+          "field": "F.LESSON_EDIT_CONTENT.url_uses"
+        },
+        {
+          "parent": "OBJ.PORTFOLIO",
+          "field": "F.PORTFOLIO.links"
+        }
+      ],
+      "detail": "정확 허용 부모 한 곳의 자료 사용 관계만 생성/제거하고 편집 세대 갱신. 같은 자료의 다른 사용·자료 자체·확정본·외부 대상 불변. 루트 경로와 하위 부모 경로를 동시에 쓰지 않음.",
+      "atomic_hold": "실제 허용 부모·권리/공개 범위·순번/중복, 정확 하위 부모 ID 및 편집 세대, 원자 변경",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.ATTACH_VIDEO_EXISTING_EDIT",
+      "profile": "CREATE_SCOPED_MATERIAL_USE",
+      "creates": [
+        "REL.MATERIAL_USE/VIDEO"
+      ],
+      "writes": [
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "conditional_parent_write": [
+        {
+          "parent": "VAL.LESSON_EDIT_CONTENT",
+          "field": "F.LESSON_EDIT_CONTENT.video_uses"
+        },
+        {
+          "parent": "OBJ.PORTFOLIO",
+          "field": "F.PORTFOLIO.videos"
+        }
+      ],
+      "detail": "정확 허용 부모 한 곳의 자료 사용 관계만 생성/제거하고 편집 세대 갱신. 같은 자료의 다른 사용·자료 자체·확정본·외부 대상 불변. 루트 경로와 하위 부모 경로를 동시에 쓰지 않음.",
+      "atomic_hold": "실제 허용 부모·권리/공개 범위·순번/중복, 정확 하위 부모 ID 및 편집 세대, 원자 변경",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.ATTACH_VIDEO_NEW_EDIT",
+      "profile": "CREATE_SCOPED_MATERIAL_USE",
+      "creates": [
+        "REL.MATERIAL_USE/VIDEO"
+      ],
+      "writes": [
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [],
+      "conditional_parent_write": [
+        {
+          "parent": "VAL.LESSON_EDIT_CONTENT",
+          "field": "F.LESSON_EDIT_CONTENT.video_uses"
+        },
+        {
+          "parent": "OBJ.PORTFOLIO",
+          "field": "F.PORTFOLIO.videos"
+        }
+      ],
+      "detail": "정확 허용 부모 한 곳의 자료 사용 관계만 생성/제거하고 편집 세대 갱신. 같은 자료의 다른 사용·자료 자체·확정본·외부 대상 불변. 루트 경로와 하위 부모 경로를 동시에 쓰지 않음.",
+      "atomic_hold": "실제 허용 부모·권리/공개 범위·순번/중복, 정확 하위 부모 ID 및 편집 세대, 원자 변경",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.CREATE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.DETACH_AUDIO_EXISTING_EDIT",
+      "profile": "REMOVE_SCOPED_MATERIAL_USE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [
+        "REL.MATERIAL_USE/AUDIO"
+      ],
+      "conditional_parent_write": [
+        {
+          "parent": "VAL.LESSON_EDIT_CONTENT",
+          "field": "F.LESSON_EDIT_CONTENT.audio_uses"
+        }
+      ],
+      "detail": "정확 허용 부모 한 곳의 자료 사용 관계만 생성/제거하고 편집 세대 갱신. 같은 자료의 다른 사용·자료 자체·확정본·외부 대상 불변. 루트 경로와 하위 부모 경로를 동시에 쓰지 않음.",
+      "atomic_hold": "실제 허용 부모·권리/공개 범위·순번/중복, 정확 하위 부모 ID 및 편집 세대, 원자 변경",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.REMOVE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.DETACH_AUDIO_NEW_EDIT",
+      "profile": "REMOVE_SCOPED_MATERIAL_USE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [
+        "REL.MATERIAL_USE/AUDIO"
+      ],
+      "conditional_parent_write": [
+        {
+          "parent": "VAL.LESSON_EDIT_CONTENT",
+          "field": "F.LESSON_EDIT_CONTENT.audio_uses"
+        }
+      ],
+      "detail": "정확 허용 부모 한 곳의 자료 사용 관계만 생성/제거하고 편집 세대 갱신. 같은 자료의 다른 사용·자료 자체·확정본·외부 대상 불변. 루트 경로와 하위 부모 경로를 동시에 쓰지 않음.",
+      "atomic_hold": "실제 허용 부모·권리/공개 범위·순번/중복, 정확 하위 부모 ID 및 편집 세대, 원자 변경",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.REMOVE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.DETACH_DOCUMENT_EXISTING_EDIT",
+      "profile": "REMOVE_SCOPED_MATERIAL_USE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [
+        "REL.MATERIAL_USE/DOCUMENT"
+      ],
+      "conditional_parent_write": [
+        {
+          "parent": "VAL.LESSON_EDIT_CONTENT",
+          "field": "F.LESSON_EDIT_CONTENT.document_uses"
+        },
+        {
+          "parent": "OBJ.CURRICULUM",
+          "field": "F.CURRICULUM.documents"
+        }
+      ],
+      "detail": "정확 허용 부모 한 곳의 자료 사용 관계만 생성/제거하고 편집 세대 갱신. 같은 자료의 다른 사용·자료 자체·확정본·외부 대상 불변. 루트 경로와 하위 부모 경로를 동시에 쓰지 않음.",
+      "atomic_hold": "실제 허용 부모·권리/공개 범위·순번/중복, 정확 하위 부모 ID 및 편집 세대, 원자 변경",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.REMOVE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.DETACH_DOCUMENT_NEW_EDIT",
+      "profile": "REMOVE_SCOPED_MATERIAL_USE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [
+        "REL.MATERIAL_USE/DOCUMENT"
+      ],
+      "conditional_parent_write": [
+        {
+          "parent": "VAL.LESSON_EDIT_CONTENT",
+          "field": "F.LESSON_EDIT_CONTENT.document_uses"
+        },
+        {
+          "parent": "OBJ.CURRICULUM",
+          "field": "F.CURRICULUM.documents"
+        }
+      ],
+      "detail": "정확 허용 부모 한 곳의 자료 사용 관계만 생성/제거하고 편집 세대 갱신. 같은 자료의 다른 사용·자료 자체·확정본·외부 대상 불변. 루트 경로와 하위 부모 경로를 동시에 쓰지 않음.",
+      "atomic_hold": "실제 허용 부모·권리/공개 범위·순번/중복, 정확 하위 부모 ID 및 편집 세대, 원자 변경",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.REMOVE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.DETACH_IMAGE_EXISTING_EDIT",
+      "profile": "REMOVE_SCOPED_MATERIAL_USE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [
+        "REL.MATERIAL_USE/IMAGE"
+      ],
+      "conditional_parent_write": [
+        {
+          "parent": "VAL.LESSON_EDIT_CONTENT",
+          "field": "F.LESSON_EDIT_CONTENT.image_uses"
+        },
+        {
+          "parent": "OBJ.CURRICULUM",
+          "field": "F.CURRICULUM.images"
+        },
+        {
+          "parent": "OBJ.PORTFOLIO",
+          "field": "F.PORTFOLIO.images"
+        }
+      ],
+      "detail": "정확 허용 부모 한 곳의 자료 사용 관계만 생성/제거하고 편집 세대 갱신. 같은 자료의 다른 사용·자료 자체·확정본·외부 대상 불변. 루트 경로와 하위 부모 경로를 동시에 쓰지 않음.",
+      "atomic_hold": "실제 허용 부모·권리/공개 범위·순번/중복, 정확 하위 부모 ID 및 편집 세대, 원자 변경",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.REMOVE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.DETACH_IMAGE_NEW_EDIT",
+      "profile": "REMOVE_SCOPED_MATERIAL_USE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [
+        "REL.MATERIAL_USE/IMAGE"
+      ],
+      "conditional_parent_write": [
+        {
+          "parent": "VAL.LESSON_EDIT_CONTENT",
+          "field": "F.LESSON_EDIT_CONTENT.image_uses"
+        },
+        {
+          "parent": "OBJ.CURRICULUM",
+          "field": "F.CURRICULUM.images"
+        },
+        {
+          "parent": "OBJ.PORTFOLIO",
+          "field": "F.PORTFOLIO.images"
+        }
+      ],
+      "detail": "정확 허용 부모 한 곳의 자료 사용 관계만 생성/제거하고 편집 세대 갱신. 같은 자료의 다른 사용·자료 자체·확정본·외부 대상 불변. 루트 경로와 하위 부모 경로를 동시에 쓰지 않음.",
+      "atomic_hold": "실제 허용 부모·권리/공개 범위·순번/중복, 정확 하위 부모 ID 및 편집 세대, 원자 변경",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.REMOVE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.DETACH_TEXT_EXISTING_EDIT",
+      "profile": "REMOVE_SCOPED_MATERIAL_USE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [
+        "REL.MATERIAL_USE/TEXT"
+      ],
+      "conditional_parent_write": [
+        {
+          "parent": "VAL.LESSON_EDIT_CONTENT",
+          "field": "F.LESSON_EDIT_CONTENT.text_uses"
+        }
+      ],
+      "detail": "정확 허용 부모 한 곳의 자료 사용 관계만 생성/제거하고 편집 세대 갱신. 같은 자료의 다른 사용·자료 자체·확정본·외부 대상 불변. 루트 경로와 하위 부모 경로를 동시에 쓰지 않음.",
+      "atomic_hold": "실제 허용 부모·권리/공개 범위·순번/중복, 정확 하위 부모 ID 및 편집 세대, 원자 변경",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.REMOVE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.DETACH_TEXT_NEW_EDIT",
+      "profile": "REMOVE_SCOPED_MATERIAL_USE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [
+        "REL.MATERIAL_USE/TEXT"
+      ],
+      "conditional_parent_write": [
+        {
+          "parent": "VAL.LESSON_EDIT_CONTENT",
+          "field": "F.LESSON_EDIT_CONTENT.text_uses"
+        }
+      ],
+      "detail": "정확 허용 부모 한 곳의 자료 사용 관계만 생성/제거하고 편집 세대 갱신. 같은 자료의 다른 사용·자료 자체·확정본·외부 대상 불변. 루트 경로와 하위 부모 경로를 동시에 쓰지 않음.",
+      "atomic_hold": "실제 허용 부모·권리/공개 범위·순번/중복, 정확 하위 부모 ID 및 편집 세대, 원자 변경",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.REMOVE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.DETACH_URL_EXISTING_EDIT",
+      "profile": "REMOVE_SCOPED_MATERIAL_USE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [
+        "REL.MATERIAL_USE/URL"
+      ],
+      "conditional_parent_write": [
+        {
+          "parent": "VAL.LESSON_EDIT_CONTENT",
+          "field": "F.LESSON_EDIT_CONTENT.url_uses"
+        },
+        {
+          "parent": "OBJ.PORTFOLIO",
+          "field": "F.PORTFOLIO.links"
+        }
+      ],
+      "detail": "정확 허용 부모 한 곳의 자료 사용 관계만 생성/제거하고 편집 세대 갱신. 같은 자료의 다른 사용·자료 자체·확정본·외부 대상 불변. 루트 경로와 하위 부모 경로를 동시에 쓰지 않음.",
+      "atomic_hold": "실제 허용 부모·권리/공개 범위·순번/중복, 정확 하위 부모 ID 및 편집 세대, 원자 변경",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.REMOVE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.DETACH_URL_NEW_EDIT",
+      "profile": "REMOVE_SCOPED_MATERIAL_USE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [
+        "REL.MATERIAL_USE/URL"
+      ],
+      "conditional_parent_write": [
+        {
+          "parent": "VAL.LESSON_EDIT_CONTENT",
+          "field": "F.LESSON_EDIT_CONTENT.url_uses"
+        },
+        {
+          "parent": "OBJ.PORTFOLIO",
+          "field": "F.PORTFOLIO.links"
+        }
+      ],
+      "detail": "정확 허용 부모 한 곳의 자료 사용 관계만 생성/제거하고 편집 세대 갱신. 같은 자료의 다른 사용·자료 자체·확정본·외부 대상 불변. 루트 경로와 하위 부모 경로를 동시에 쓰지 않음.",
+      "atomic_hold": "실제 허용 부모·권리/공개 범위·순번/중복, 정확 하위 부모 ID 및 편집 세대, 원자 변경",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.REMOVE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.DETACH_VIDEO_EXISTING_EDIT",
+      "profile": "REMOVE_SCOPED_MATERIAL_USE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [
+        "REL.MATERIAL_USE/VIDEO"
+      ],
+      "conditional_parent_write": [
+        {
+          "parent": "VAL.LESSON_EDIT_CONTENT",
+          "field": "F.LESSON_EDIT_CONTENT.video_uses"
+        },
+        {
+          "parent": "OBJ.PORTFOLIO",
+          "field": "F.PORTFOLIO.videos"
+        }
+      ],
+      "detail": "정확 허용 부모 한 곳의 자료 사용 관계만 생성/제거하고 편집 세대 갱신. 같은 자료의 다른 사용·자료 자체·확정본·외부 대상 불변. 루트 경로와 하위 부모 경로를 동시에 쓰지 않음.",
+      "atomic_hold": "실제 허용 부모·권리/공개 범위·순번/중복, 정확 하위 부모 ID 및 편집 세대, 원자 변경",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.REMOVE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    },
+    {
+      "id": "B.DETACH_VIDEO_NEW_EDIT",
+      "profile": "REMOVE_SCOPED_MATERIAL_USE",
+      "creates": [],
+      "writes": [
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "removes": [
+        "REL.MATERIAL_USE/VIDEO"
+      ],
+      "conditional_parent_write": [
+        {
+          "parent": "VAL.LESSON_EDIT_CONTENT",
+          "field": "F.LESSON_EDIT_CONTENT.video_uses"
+        },
+        {
+          "parent": "OBJ.PORTFOLIO",
+          "field": "F.PORTFOLIO.videos"
+        }
+      ],
+      "detail": "정확 허용 부모 한 곳의 자료 사용 관계만 생성/제거하고 편집 세대 갱신. 같은 자료의 다른 사용·자료 자체·확정본·외부 대상 불변. 루트 경로와 하위 부모 경로를 동시에 쓰지 않음.",
+      "atomic_hold": "실제 허용 부모·권리/공개 범위·순번/중복, 정확 하위 부모 ID 및 편집 세대, 원자 변경",
+      "status": "CANDIDATE_NOT_CANONICAL",
+      "original_op": "OP.REMOVE",
+      "original_scope": "PROPOSED",
+      "source_refs": []
+    }
+  ],
+  "prior_pending_ids": [
+    "B.START_LOGIN",
+    "B.CREATE_ACCOUNT",
+    "B.BIND_PASSWORD",
+    "B.ISSUE_SESSION",
+    "B.START_NEW_EDIT",
+    "B.START_EXISTING_EDIT",
+    "B.DISCARD_NEW",
+    "B.DISCARD_EXISTING",
+    "B.DELETE_LESSON",
+    "B.SNAPSHOT",
+    "B.CREATE_SELECTION",
+    "B.PREPARE_JOB",
+    "B.CREATE_GOAL",
+    "B.CREATE_INPUT_PLAN",
+    "B.CREATE_QUESTION",
+    "B.START_EXTERNAL_AUTH",
+    "B.ISOLATE_EXTERNAL_SESSION",
+    "B.REMOVE_LINK",
+    "B.RECORD_ATTEMPT",
+    "B.CREATE_ISSUE",
+    "B.CREATE_FOLLOWUP",
+    "B.DISCARD_EXTERNAL_SESSION",
+    "B.CREATE_OPS_INCIDENT",
+    "B.LEAVE_NEW_EDIT",
+    "B.CONTINUE_NEW_EDIT",
+    "B.LEAVE_EXISTING_EDIT",
+    "B.CONTINUE_EXISTING_EDIT",
+    "B.DIRECT_SIGNUP",
+    "B.DIRECT_SETTLEMENT",
+    "B.START_INPUT_EDIT",
+    "B.RETURN_DRAFT_JOB",
+    "B.LEAVE_INPUT_EDIT",
+    "B.CONTINUE_INPUT_EDIT",
+    "B.DISCARD_INPUT_EDIT",
+    "B.RETURN_HOME",
+    "B.DIRECT_REGISTRATION",
+    "B.RECEIVE_AUDIO",
+    "B.RECEIVE_DOCUMENT",
+    "B.RECEIVE_IMAGE",
+    "B.RECEIVE_TEXT",
+    "B.RECEIVE_URL",
+    "B.RECEIVE_VIDEO"
+  ],
+  "prior_missing_ids": [
+    "B.CREATE_ACCOUNT",
+    "B.BIND_PASSWORD",
+    "B.ISSUE_SESSION",
+    "B.START_NEW_EDIT",
+    "B.START_EXISTING_EDIT",
+    "B.DISCARD_NEW",
+    "B.DISCARD_EXISTING",
+    "B.DELETE_LESSON",
+    "B.SNAPSHOT",
+    "B.CREATE_SELECTION",
+    "B.PREPARE_JOB",
+    "B.CREATE_GOAL",
+    "B.CREATE_INPUT_PLAN",
+    "B.CREATE_QUESTION",
+    "B.START_EXTERNAL_AUTH",
+    "B.ISOLATE_EXTERNAL_SESSION",
+    "B.REMOVE_LINK",
+    "B.CREATE_ISSUE",
+    "B.CREATE_FOLLOWUP",
+    "B.DISCARD_EXTERNAL_SESSION",
+    "B.CREATE_OPS_INCIDENT",
+    "B.LEAVE_NEW_EDIT",
+    "B.CONTINUE_NEW_EDIT",
+    "B.LEAVE_EXISTING_EDIT",
+    "B.CONTINUE_EXISTING_EDIT",
+    "B.START_INPUT_EDIT",
+    "B.RETURN_DRAFT_JOB",
+    "B.LEAVE_INPUT_EDIT",
+    "B.CONTINUE_INPUT_EDIT",
+    "B.DISCARD_INPUT_EDIT",
+    "B.RETURN_HOME"
+  ],
+  "supplemental_existing_delta_actions": [
+    {
+      "id": "ACT.CD_REQUEST_INTERNAL_DRAFT_SAVE",
+      "op": "OP.REQUEST",
+      "actor": "S.HUMAN",
+      "inputs": [
+        "VAL.INTERNAL_DRAFT_SAVE_COMMAND"
+      ],
+      "output": "VAL.INTERNAL_DRAFT_SAVE_COMMAND",
+      "effect": "정확 OPEN 편집의 임시저장 요청; 레슨 확정/생성 없음",
+      "hold": "기존 TERM-DELTA ID 재사용; 정확 요청 소속/키/기대 초안 revision 및 내용 세대",
+      "status": "EXISTING_DELTA_ID_CANDIDATE_REBIND_NOT_NEW_ACT"
+    },
+    {
+      "id": "ACT.CD_PERSIST_INTERNAL_DRAFT",
+      "op": "OP.CHANGE",
+      "actor": "SYS.CHAJAYOU",
+      "inputs": [
+        "VAL.INTERNAL_DRAFT_SAVE_COMMAND",
+        "CTX.INTERNAL_COMMAND",
+        "OBJ.LESSON_EDIT"
+      ],
+      "writes": [
+        "F.LESSON_EDIT.draft_revision",
+        "F.LESSON_EDIT.content",
+        "F.INTERNAL_COMMAND.phase",
+        "F.INTERNAL_COMMAND.result"
+      ],
+      "conditional_writes": [
+        "F.LESSON_EDIT.content_generation",
+        "F.LESSON_EDIT.reserved_lesson_id"
+      ],
+      "output": "VAL.COMMAND_RESULT_DATA",
+      "effect": "임시저장 영수증과 정확 편집 내용/초안 revision을 원자 확정. OPEN 유지; 최초 예약 ID만 확보 후보; OBJ.LESSON/확정 버전 미생성",
+      "hold": "내용 세대와 초안 revision 구별; 실제 임시저장 내용 원자성/예약 ID 정책 R02/R03/R04 일치 검증",
+      "status": "EXISTING_DELTA_ID_CANDIDATE_REBIND_NOT_NEW_ACT"
+    },
+    {
+      "id": "ACT.CD_REQUEST_INTERNAL_DRAFT_READ",
+      "op": "OP.REQUEST",
+      "actor": "S.HUMAN",
+      "inputs": [
+        "V.LESSON_EDIT_ID",
+        "V.REQUEST_KEY"
+      ],
+      "output": "V.REQUEST_KEY",
+      "effect": "정확 초안 조회 요청; 쓰기 없음",
+      "hold": "owner 및 요청 상관",
+      "status": "EXISTING_DELTA_ID_CANDIDATE_REBIND_NOT_NEW_ACT"
+    },
+    {
+      "id": "ACT.CD_READ_INTERNAL_DRAFT",
+      "op": "OP.READ",
+      "actor": "SYS.CHAJAYOU",
+      "inputs": [
+        "V.LESSON_EDIT_ID",
+        "VAL.CHECK_RESULT_DATA/INTERNAL_ACCESS"
+      ],
+      "output": "OBJ.LESSON_EDIT",
+      "effect": "정확 보존 초안의 내용/기준 버전/초안 revision 조회; 확정본 변경 없음",
+      "hold": "미보존·거절·조회 실패·불명 및 화면 변경과 마지막 보존 초안 구별",
+      "status": "EXISTING_DELTA_ID_CANDIDATE_REBIND_NOT_NEW_ACT"
+    }
+  ],
+  "holds": [
+    [
+      "R3-H01",
+      "D06 상세 오류/복구: 32개 ER은 사례 후보이며 행별 실제 발동 근거/입출력/오류 응답/복구 연결·다중 원인 실제 우선순위는 G4/팀 IF 및 사용자 스토리 검증 후 확정. 분류 매핑 후보는 1123행, 의미 완료 아님."
+    ],
+    [
+      "R3-H02",
+      "명령 처리/판정/영수증/인지 분리: 기존 ST.COMMAND_COMMIT의 후보 교체와 정확 상태 전이, 예약의 지연 커밋 차단 근거, 410/30일/최소 기록 보존의 권리 정책 및 R02/R03/R04 합의. 결과 만료로 과거 판정을 덮지 않음."
+    ],
+    [
+      "R3-H03",
+      "변경/삭제/생성: 80 SET 결과 타입 및 no-op·실제 가변 세대 CAS; 24 자료 관계의 정확 부모 위치/목적·권리·공개 근거; 편집 이탈 8건 상호작용 주소; 자료 수신/생성 및 실제 자원 폐기; 생성 슬롯/초기 필드·부모 귀속의 원자성."
+    ],
+    [
+      "R3-H04",
+      "기존 TERM-DELTA 내부 초안 4개 ACT 연결; 예약 ID 후보 및 first-save, draft_revision/content_generation의 실제 API/DB/UI 합의 확인. 신규 중복 ACT 생성 금지."
+    ],
+    [
+      "R3-H05",
+      "52개 기존 전이·S2 53개 활성 후보 간 정확 write-set/초기값/guard/error 연결; 입력안 SAVED 및 P2/workspace 보류 유지. 새 후보는 G4 검증 후에만 정본 반영."
+    ],
+    [
+      "R3-H06",
+      "R2 280 조건 결과·210 native binding·70 직접 바인딩/변환·70 입력안 편집 소비자 및 그 외 남은 의미 HOLD 유지. 외부 공식 경로/실제 제품 검증 및 범위 승격 없음."
+    ]
+  ]
+}
