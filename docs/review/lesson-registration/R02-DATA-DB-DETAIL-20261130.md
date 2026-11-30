@@ -47,7 +47,7 @@ erDiagram
 |---|---|---|---|
 | id | uuid | False | 편집 세션 ID |
 | owner_id | uuid | False | users.id |
-| source_id | uuid | True | 신규 확정 전 null |
+| source_id | uuid | False | 첫 임시저장부터 sources.id 참조 |
 | base_revision | integer | True | 기존 레슨 편집의 시작 확정본 |
 | generation | bigint | False | 수정 시 CAS에 사용하는 양수 세대 |
 | content | jsonb | False | 검증 전 입력과 자료 참조 |
@@ -57,10 +57,10 @@ erDiagram
 | committed_revision | integer | True | 확정 성공 결과 |
 
 - PRIMARY KEY(id)
-- source_id/base_revision은 둘 다 null 또는 둘 다 값
+- source_id는 필수, base_revision은 미확정일 때 NULL
 - FOREIGN KEY(source_id,base_revision) REFERENCES source_revisions
-- 기존 source당 open 편집 1개 partial UNIQUE
-- 신규 편집은 edit id별로 구분
+- 레슨당 open 편집 1개 partial UNIQUE
+- 첫 임시저장과 레슨 ID 확정은 한 트랜잭션
 - owner와 source 소유자 일치 Store 검증
 - committed이면 결과 source/revision 필수
 
@@ -185,14 +185,14 @@ erDiagram
 | owner_id | uuid | False | users |
 | kind | text | False | — |
 | request_key | text | False | — |
-| request_digest | text | False | — |
+| request_digest | text | True | — |
 | state | text | False | — |
-| receipt | jsonb | True | — |
+| receipt_ref | jsonb | True | — |
 | created_at | timestamptz | False | — |
-| resolved_at | timestamptz | True | — |
+| confirmed_at | timestamptz | True | — |
 | source_id | uuid | True | sources |
 | work_request_id | uuid | True | work_requests |
-| scope | jsonb | False | — |
+| scope | jsonb | True | — |
 
 ### access_contexts
 
@@ -208,7 +208,7 @@ erDiagram
 | verified_account_id | uuid | True | platform_accounts |
 | purpose | text | False | — |
 | state | text | False | — |
-| scope | jsonb | False | — |
+| scope | jsonb | True | — |
 | expires_at | timestamptz | False | — |
 | blocked_at | timestamptz | True | — |
 | cleanup | jsonb | False | — |
@@ -228,7 +228,7 @@ erDiagram
 | object_id | uuid | True | platform_objects |
 | kind | text | False | — |
 | purpose_key | text | False | — |
-| scope | jsonb | False | — |
+| scope | jsonb | True | — |
 | sequence_no | bigint | True | — |
 | state | text | False | — |
 | requested_at | timestamptz | False | — |
@@ -406,3 +406,26 @@ retired와 물리 삭제 완료를 구분. 보존 기간 미결정은 완료 처
 R03의 11:22 코드 대조를 R02가 schema.sql, db.py, coordinator_store.py, errors.py에서 재확인했습니다. 현행 SQLite jobs의 UNIQUE(owner_ref, request_key)와 request_digest 비교 패턴, BEGIN IMMEDIATE 트랜잭션 경계는 재사용 후보입니다. 레슨별 확정 버전 테이블과 (lesson_id, revision) 유일 제약, 편집 초안과 draft_generation, 영수증 30일/410 및 만료 키 최소 기록, conflicts 다중 필드 응답은 신규 구현입니다. 현행 sources는 불변 삽입 자료이며 앞서 참조한 V5.3의 sources.content/revision/draft는 제품 코드의 컬럼이 아닙니다. 현행 AppError는 current_revision 한 값만 제공합니다.
 
 R04의 버전 번호 표시·초안 세대별 conflicts 비교·410 만료 화면은 새 DB/API 응답이 나온 뒤 구현할 항목으로 협의 대기합니다. 기존 request_key 조회 패턴을 이용한 결과 확인 화면은 R03 API 계약에 맞춰 별도 검토할 수 있습니다.
+
+## R03 구현 인계
+
+논리 sources, source_edits, source_revisions, commands는 SQLite lessons, lesson_edits, lesson_revisions, commands에 대응합니다. 기존 제품 sources는 원문입니다. 첫 임시저장에서 레슨 행과 초안을 원자 생성합니다. 최신 확정 포인터의 DB NULL은 Draft.base_revision API 0에 대응합니다. 첫 확정은 revision 1이며 (source_id, revision)이 유일합니다. last_generation은 단조 증가하고 열린 초안은 레슨당 한 건입니다.
+
+- UNIQUE(owner_id,kind,request_key). 상태는 reserved/committed/rejected/expired.
+- reserved만 confirmed_at/expires_at NULL. 나머지는 두 시각 필수, expires_at=confirmed_at+30일.
+- request_digest는 expired에서만 NULL. receipt_ref는 committed/rejected에서 값 필수, reserved/expired는 NULL.
+- scope/source_id는 선택값이며 expired에서 NULL. 정리 후 키·상태 및 created_at/confirmed_at/expires_at 유지.
+- expires_at <= now 즉시 조회·재전송에 410, 추가 쓰기 0회. 정리와 재전송을 같은 키의 트랜잭션 경계에서 조정. reserved는 지연 커밋 위험이 해소될 때까지 보존.
+
+**R03 확인 요청** — 첫 PUT 경로의 lesson_id는 호출자가 같은 재시도에 재사용할 UUID 후보를 준비하고, 서버는 첫 임시저장 커밋에서 소유자와 함께 확정하는 안을 추천합니다. UUID 제공 주체와 충돌 응답은 R03 확인 대기입니다.
+
+**검증 인계**
+
+- 커밋 전 실패: latest=3, 초안 복구 가능, revision 4 및 확정 receipt 각 0
+- 커밋 후 응답 유실: 같은 키로 revision 4 receipt 반환, 각각 1개
+- 만료 경계와 정리·재전송 경합에서 410 및 쓰기 0
+- 첫 초안 안정 ID 및 열린 초안 1건
+- 실제 충돌 필드만 반환
+- 목표 1개=등록 1건, A 성공 유지·B 불명만 조회
+
+**R04 협의 대기** — 같은 키 조회, 202, 등록별 결과를 먼저 연결합니다. 확정 버전, 상세 충돌, 410, 집계 화면은 응답 스키마가 제공된 뒤 구현하는 방향을 제안합니다.
