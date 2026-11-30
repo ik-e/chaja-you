@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "id": "TASK-063",
+  "kind": "task",
+  "status": "할 일",
+  "owner": "R05",
+  "suggested_owner": null,
+  "due": null,
+  "depends_on": [],
+  "submission_ids": [],
+  "required_for_submission": false,
+  "updated_at": "2026-11-30",
+  "title": "외부 플랫폼 업무·실행·인증/보안 상세 설계",
+  "question": "7개 플랫폼의 지원/허용·정확 대상·효과 및 인증/실행/독립 관측을 근거에 맞춰 명세할 수 있는가?",
+  "goal": "복귀 후 플랫폼별 업무 및 외부 실행/인증·보안의 잠정 계약 확인·완료 근거 제공.",
+  "inputs": [
+    "https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/COMMON-DESIGN-BASELINE.md",
+    "https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/TERM-DELTA.md",
+    "https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/TEAM-HANDOFF.md",
+    "https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/VERIFICATION-AND-OPEN.md",
+    "https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/KICKOFF-REVIEW-AND-ASSIGNMENTS.md",
+    "https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/common-design-baseline.json",
+    "https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/term-review-assignments.json",
+    "https://github.com/ik-e/chaja-you/blob/4e9e00720a09627fce206432e012a3c96802fedd/docs/artifacts/planning/lesson-registration-20261126/integrated/platform-work-v1.0.json",
+    "https://github.com/ik-e/chaja-you/blob/4e9e00720a09627fce206432e012a3c96802fedd/docs/artifacts/planning/lesson-registration-20261126/integrated/service-scope-v1.0.json",
+    "https://github.com/ik-e/chaja-you/blob/4e9e00720a09627fce206432e012a3c96802fedd/docs/artifacts/planning/lesson-registration-20261126/integrated/subject-normalization-v0.8/term-definition-contracts-v1.2.json",
+    "https://github.com/ik-e/chaja-you/blob/4e9e00720a09627fce206432e012a3c96802fedd/docs/artifacts/planning/lesson-registration-20261126/integrated/subject-normalization-v0.8/term-action-contracts-v1.2.json",
+    "https://github.com/ik-e/chaja-you/blob/4e9e00720a09627fce206432e012a3c96802fedd/docs/artifacts/planning/lesson-registration-20261126/integrated/subject-normalization-v0.8/term-contract-verification-v1.2.json",
+    "https://github.com/ik-e/chaja-you/blob/4e9e00720a09627fce206432e012a3c96802fedd/docs/artifacts/design/lesson-registration-20261124/interface-contract-v3.json",
+    "https://github.com/ik-e/chaja-you/blob/4e9e00720a09627fce206432e012a3c96802fedd/docs/artifacts/design/lesson-registration-20261124/contract-v0.5.json",
+    "https://github.com/ik-e/chaja-you/blob/4e9e00720a09627fce206432e012a3c96802fedd/docs/artifacts/design/lesson-registration-20261124/data-contract-v4.json",
+    "https://github.com/ik-e/chaja-you/blob/4e9e00720a09627fce206432e012a3c96802fedd/docs/artifacts/planning/lesson-registration-20261126/integrated/error-response-v1.0.json",
+    "docs/human/responses/HRESP-20261130-01_parallel-detail-design-assignment.md",
+    "docs/human/phase-intents/PHASE-20261130-01.md",
+    "docs/human/INTENT.md",
+    "docs/artifacts/planning/lesson-registration-20261126/instructor-api-db-design-inputs.json",
+    "docs/artifacts/tasks/TASK-053.json",
+    "docs/artifacts/tasks/TASK-054.json",
+    "docs/artifacts/tasks/TASK-057.json"
+  ],
+  "scope": [
+    "첫 단계는 공통 기준 D/I/TERM-DELTA 및 본인 IF 검토(ACK/CHANGE_REQUEST/HOLD/NOT_REVIEWED). 1123 동작/155 정의/330 후보 및 변경 계약은 전체 의미 검증 완료가 아닌 검토 입력. 기존 18 규칙으로 담당 구간 검증; 기획→사용자 행동→시스템 동작→객체/데이터/상태→설계/시험 양방향 추적.",
+    "공통 범위·의미·불변 조건 변경만 R01 결정. 담당 내부 상세 자율, IF 제공자·모든 영향 소비자 직접 합의, 기준 commit/ID/입출력/영향/근거/시험/ACK 기록. 미응답 승인 아님; 미합의 구간만 HOLD.",
+    "기존 TASK-048~054 구현 보류/코드/시험·남은 의무 보존. 실제 구현·마이그레이션·다른 owner 원본 변경, 실제 플랫폼 로그인/인증정보 취급/자동화/외부 실행 및 2차 활성화 금지. R05 부재 기간 IF-04/05/06 및 IF-08 외부 구간 잠정; 대리 ACK 금지. 기존 12/8 mock MVP·1/4 목표 확대 아님.",
+    "기존 44 업무+삭제7행+조건부 공고/수강 신청 조회14행 총65 설계 행. 크몽 우선, 공식 경로/허용·정확 대상·규격·공유 영향·효과/독립 관측. 삭제/비공개/모집 중단/갱신 별도.",
+    "R02/R03/R04와 IF-04/05/06/08. Adapter/Runtime/Viewer/세션/독립 readback·효과 예약/안전 복구·P2 최소 권한/동의/철회·폐기/개인정보 보호 설계 및 검증 계획. 실제 외부 접근/실행/지속 인증 금지.",
+    "부재 중 미착수·미수신, 복귀 후 기존 계약 기반 잠정 설계 및 질문 인계. 일정 미정. 독립 구간 작업 차단 금지."
+  ],
+  "outputs": [
+    "docs/artifacts/planning/lesson-registration-20261130/R05/platform-work-and-constraints.json",
+    "docs/artifacts/planning/lesson-registration-20261130/R05/execution-and-auth-contract.json",
+    "docs/artifacts/planning/lesson-registration-20261130/R05/external-recovery-test-design.json",
+    "docs/artifacts/planning/lesson-registration-20261130/R05/handoff-and-review.json"
+  ],
+  "acceptance": [
+    "A0: 본인 공통 기준 및 용어 검토, 관련 IF 제공자/소비자 확인·합의, 변경/보류 사유 기록; 다른 독립 구간 진행.",
+    "A1: 피처/범위·사용자/시스템 동작·정확 대상/정보/상태·설계/시험 양방향 추적 및 정상/오류/예외/반복/불명 구분. 미확인 별도.",
+    "A2: 지정 JSON 및 사람용 검토 자료, 고정 출처·기존 구현 영향·검증 계획·인계 및 미결정 기록. 실제 완료/지원/팀 합의 증거 없으면 inconclusive.",
+    "P1: 65 설계 행 지원/조건/보류 및 권한·대상·효과/완료 근거 구분; 공식 미확인 명시.",
+    "P2: 실행/인증/관측/정리 계약, 관련 owner 합의 및 기존 구현 영향, mock-only.",
+    "P3: 삭제 불명·부분 성공/복구·조건부 자동 조회/개인정보/인증 유지 검증 계획. 실제 수행 아님."
+  ],
+  "verification": [
+    "정확 ID·용어/동작/전이·입출력·조건/효과 및 양방향 추적과 관련 IF 소비자 확인.",
+    "완료 조건별 근거/시험 명세, 기존 구현 영향·미확인/보류 기록. 실제 실행 PASS 아님."
+  ],
+  "references": [
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/COMMON-DESIGN-BASELINE.md",
+      "label": "COMMON-DESIGN-BASELINE.md"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/TERM-DELTA.md",
+      "label": "TERM-DELTA.md"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/TEAM-HANDOFF.md",
+      "label": "TEAM-HANDOFF.md"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/VERIFICATION-AND-OPEN.md",
+      "label": "VERIFICATION-AND-OPEN.md"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/KICKOFF-REVIEW-AND-ASSIGNMENTS.md",
+      "label": "KICKOFF-REVIEW-AND-ASSIGNMENTS.md"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/common-design-baseline.json",
+      "label": "common-design-baseline.json"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/term-review-assignments.json",
+      "label": "term-review-assignments.json"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/4e9e00720a09627fce206432e012a3c96802fedd/docs/artifacts/planning/lesson-registration-20261126/integrated/platform-work-v1.0.json",
+      "label": "PLATFORM"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/4e9e00720a09627fce206432e012a3c96802fedd/docs/artifacts/planning/lesson-registration-20261126/integrated/service-scope-v1.0.json",
+      "label": "SCOPE"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/4e9e00720a09627fce206432e012a3c96802fedd/docs/artifacts/planning/lesson-registration-20261126/integrated/subject-normalization-v0.8/term-definition-contracts-v1.2.json",
+      "label": "DEF"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/4e9e00720a09627fce206432e012a3c96802fedd/docs/artifacts/planning/lesson-registration-20261126/integrated/subject-normalization-v0.8/term-action-contracts-v1.2.json",
+      "label": "ACT"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/4e9e00720a09627fce206432e012a3c96802fedd/docs/artifacts/planning/lesson-registration-20261126/integrated/subject-normalization-v0.8/term-contract-verification-v1.2.json",
+      "label": "AXIS"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/4e9e00720a09627fce206432e012a3c96802fedd/docs/artifacts/design/lesson-registration-20261124/interface-contract-v3.json",
+      "label": "PORT"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/4e9e00720a09627fce206432e012a3c96802fedd/docs/artifacts/design/lesson-registration-20261124/contract-v0.5.json",
+      "label": "IMPL"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/4e9e00720a09627fce206432e012a3c96802fedd/docs/artifacts/design/lesson-registration-20261124/data-contract-v4.json",
+      "label": "DATA"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/4e9e00720a09627fce206432e012a3c96802fedd/docs/artifacts/planning/lesson-registration-20261126/integrated/error-response-v1.0.json",
+      "label": "ERROR"
+    },
+    {
+      "path": "docs/human/responses/HRESP-20261130-01_parallel-detail-design-assignment.md"
+    },
+    {
+      "path": "docs/human/phase-intents/PHASE-20261130-01.md"
+    },
+    {
+      "path": "docs/human/INTENT.md"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/instructor-api-db-design-inputs.json"
+    },
+    {
+      "path": "docs/artifacts/tasks/TASK-053.json"
+    },
+    {
+      "path": "docs/artifacts/tasks/TASK-054.json"
+    },
+    {
+      "path": "docs/artifacts/tasks/TASK-057.json"
+    }
+  ],
+  "result": null,
+  "traceability": {
+    "intent_refs": [
+      "docs/human/INTENT.md",
+      "docs/human/phase-intents/PHASE-20261130-01.md",
+      "docs/human/responses/HRESP-20261130-01_parallel-detail-design-assignment.md"
+    ],
+    "design_refs": [],
+    "requirement_refs": [],
+    "evaluation_refs": [],
+    "common_baseline_url": "https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/common-design-baseline.json",
+    "interface_refs": [
+      "IF-04",
+      "IF-05",
+      "IF-06",
+      "IF-08"
+    ]
+  },
+  "validation_plan": {
+    "question": "7개 플랫폼의 지원/허용·정확 대상·효과 및 인증/실행/독립 관측을 근거에 맞춰 명세할 수 있는가?",
+    "observables": [
+      "P1: 65 설계 행 지원/조건/보류 및 권한·대상·효과/완료 근거 구분; 공식 미확인 명시.",
+      "P2: 실행/인증/관측/정리 계약, 관련 owner 합의 및 기존 구현 영향, mock-only.",
+      "P3: 삭제 불명·부분 성공/복구·조건부 자동 조회/개인정보/인증 유지 검증 계획. 실제 수행 아님."
+    ],
+    "success_condition": "A0~A2 및 담당 완료 조건의 실제 산출물·검토 근거/소비자 합의 충족.",
+    "unknown_condition": "공식 근거·의미·계약 불명/미응답/부재는 해당 구간 HOLD 및 inconclusive."
+  },
+  "phase_intent_ref": "docs/human/phase-intents/PHASE-20261130-01.md",
+  "intent_ref": "docs/human/responses/HRESP-20261130-01_parallel-detail-design-assignment.md",
+  "registration_authority_ref": "docs/human/responses/HRESP-20261130-01_parallel-detail-design-assignment.md",
+  "assignment_mode": "assigned",
+  "assignment_status": "R01 배정 · 부재 미착수 · 복귀 후 확인/일정 협의",
+  "work_branch": "r05/task-063-detail-design",
+  "workspace_path": "docs/artifacts/planning/lesson-registration-20261130/R05/",
+  "owned_paths": [
+    "docs/artifacts/planning/lesson-registration-20261130/R05/",
+    "docs/artifacts/tasks/TASK-063.json"
+  ],
+  "priority_note": "부재 중 기한 없음; 복귀 후 협의.",
+  "prior_task_refs": [
+    "TASK-053",
+    "TASK-054",
+    "TASK-057"
+  ],
+  "interface_refs": [
+    "IF-04",
+    "IF-05",
+    "IF-06",
+    "IF-08"
+  ],
+  "dependency_policy": "관련 공통 의미 및 IF 합의 구간별 착수. 전체 팀/부재 R05 완료 대기 없음."
+}
