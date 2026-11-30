@@ -1495,7 +1495,7 @@
         "operation": "임시저장",
         "steps": [
           "인증 principal의 owner 확인",
-          "같은 명령 키의 receipt 조회·digest 대조",
+          "인증 owner+kind+request_key로 receipt/reserved 우선 조회. digest는 대상·기준 버전·초안 세대·정규화 요청 포함. 같으면 기존 영수증, 다르면 409 IDEMPOTENCY_CONFLICT, 처리 중이면 202 reserved",
           "편집 행 잠금, open 상태와 expected_generation 검사",
           "content 갱신과 generation 증가, receipt를 같은 트랜잭션에 기록"
         ],
@@ -1506,7 +1506,7 @@
         "operation": "확정 저장",
         "steps": [
           "V5.3 TX00 잠금 순서 재사용, 관련 source/edit/command 키를 사전 확보",
-          "명령 영수증 우선 조회, 편집 owner/state/generation와 source 기준 revision 대조",
+          "명령 키/정규 digest 우선 조회. 기존 확정 영수증은 반환하고 reserved는 조회로 이어감. 편집 owner/state/generation과 source 기준 revision 동시 검사",
           "필수값·자료 권리·참조를 검증",
           "신규는 source 안정 ID 생성, 기존은 revision+1 생성",
           "source_revisions 삽입과 sources 최신 content/revision 및 edit committed 결과를 원자 기록",
@@ -1594,8 +1594,8 @@
     "retention": [
       "전체 확정 버전 기본 보존, 법적·권리 삭제 우선",
       "자료 파일 중복 제거는 owner 범위 안에서 digest로 검토. 다른 사용자의 자료 존재 노출 금지",
-      "명령 키 보존 기간과 삭제 봉쇄 조건은 R03/R01 협의",
-      "비밀번호·OTP·인증 토큰 원문은 DB·history·JSON에 저장하지 않음"
+      "비밀번호·OTP·인증 토큰 원문은 DB·history·JSON에 저장하지 않음",
+      "확정 명령 영수증 30일 보존. 미확정 명령은 지연 커밋 가능성이 해소될 때까지 기간을 넘어 보존"
     ],
     "review_dependencies": [
       "R03가 2개 관계 추가 및 Store 트랜잭션/이관안을 확인",
@@ -1663,8 +1663,75 @@
         "given": "기존 open 편집 존재",
         "when": "두 번째 open 편집 생성",
         "expected": "기존 편집 안내 또는 명시 종료 후 새 편집, 암묵 덮어쓰기 없음"
+      },
+      {
+        "id": "DB-11",
+        "given": "동일 owner+kind+request_key 및 동일 digest의 확정 영수증",
+        "when": "동일 요청 재시도",
+        "expected": "기존 command id/result ref와 영수증 반환, revision 추가 없음"
+      },
+      {
+        "id": "DB-12",
+        "given": "동일 owner+kind+request_key에 대상 또는 base_revision이 다른 요청",
+        "when": "저장 요청",
+        "expected": "409 IDEMPOTENCY_CONFLICT, 기존 결과 불변"
+      },
+      {
+        "id": "DB-13",
+        "given": "동일 키가 reserved로 처리 중",
+        "when": "재요청 또는 상태 조회",
+        "expected": "202 reserved 및 command id/state/result ref, 새 쓰기 없음"
+      },
+      {
+        "id": "DB-14",
+        "given": "확정 영수증 생성 30일 경과",
+        "when": "보존 정책 실행",
+        "expected": "확정 건은 정책에 따라 정리 가능. 미확정 건은 지연 가능성 해소 전 유지"
+      },
+      {
+        "id": "DB-15",
+        "given": "상태 조회가 빈 결과 또는 불명",
+        "when": "사용자가 재접속",
+        "expected": "조회만으로 새 쓰기를 허용하지 않음"
+      },
+      {
+        "id": "DB-16",
+        "given": "지연 커밋 가능성이 살아 있음",
+        "when": "no_commit_proven 전이 시도",
+        "expected": "전이 거절. 이전 쓰기 봉쇄와 미반영 증거가 모두 확인돼야 전이"
       }
-    ]
+    ],
+    "r03_decision": {
+      "status": "R03 결정안 수용 · DB 적용 후보",
+      "identity": [
+        "authenticated_owner_id",
+        "command_kind",
+        "request_key"
+      ],
+      "digest_components": [
+        "exact_target_id",
+        "base_revision",
+        "draft_generation",
+        "normalized_request_payload"
+      ],
+      "same_key_same_digest": "기존 receipt 반환",
+      "same_key_different_digest": "409 IDEMPOTENCY_CONFLICT",
+      "processing": "202 reserved",
+      "confirmed_receipt_retention_days": 30,
+      "unresolved_retention": "지연 커밋 가능성이 해소될 때까지 30일 이후에도 보존",
+      "lookup": "인증 owner+kind+request_key로 command id/state/result ref 조회",
+      "no_commit_proven": "이전 쓰기 지연 커밋을 봉쇄하고 미반영을 입증한 경우에만 기록",
+      "lookup_absent_or_unknown": "새 쓰기 자동 허용 금지"
+    },
+    "r04_confirmation": {
+      "status": "협의 대기",
+      "items": [
+        "충돌 입력 보존과 최신본 비교 화면",
+        "재접속 후 같은 request_key 조회 및 버전 완료 표시",
+        "202 reserved의 확인 중 표시와 60초 경과 후 자동 재저장 금지",
+        "목표별 준비·실행·결과 불명 표시"
+      ]
+    }
   },
   "validation": {
     "performed": [
@@ -1673,7 +1740,8 @@
       "기존 최신본-only 정책과 D02 충돌을 source_delta로 기록",
       "14개 테이블명 및 신규 컬럼명 중복 없음",
       "가격 fixture 200000/4=50000 독립 계산",
-      "10개 검증 시나리오의 시작 상태·행동·기대값 작성"
+      "10개 검증 시나리오의 시작 상태·행동·기대값 작성",
+      "R03 결정안의 키·digest·상태·보존·조회 조건과 DB-11~16 기대 결과를 문서에 반영"
     ],
     "pending": [
       "PostgreSQL DDL 실행·동시성 시험",

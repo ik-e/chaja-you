@@ -165,7 +165,38 @@
         "acceptance": "확정 이력은 추적 가능하며 삭제 요청 자료는 적용 대상 참조까지 점검됩니다.",
         "status": "제안·상대 확인 대기"
       }
-    ]
+    ],
+    "r03_decision": {
+      "status": "R03 결정안 수용 · DB 적용 후보",
+      "identity": [
+        "authenticated_owner_id",
+        "command_kind",
+        "request_key"
+      ],
+      "digest_components": [
+        "exact_target_id",
+        "base_revision",
+        "draft_generation",
+        "normalized_request_payload"
+      ],
+      "same_key_same_digest": "기존 receipt 반환",
+      "same_key_different_digest": "409 IDEMPOTENCY_CONFLICT",
+      "processing": "202 reserved",
+      "confirmed_receipt_retention_days": 30,
+      "unresolved_retention": "지연 커밋 가능성이 해소될 때까지 30일 이후에도 보존",
+      "lookup": "인증 owner+kind+request_key로 command id/state/result ref 조회",
+      "no_commit_proven": "이전 쓰기 지연 커밋을 봉쇄하고 미반영을 입증한 경우에만 기록",
+      "lookup_absent_or_unknown": "새 쓰기 자동 허용 금지"
+    },
+    "r04_confirmation": {
+      "status": "협의 대기",
+      "items": [
+        "충돌 입력 보존과 최신본 비교 화면",
+        "재접속 후 같은 request_key 조회 및 버전 완료 표시",
+        "202 reserved의 확인 중 표시와 60초 경과 후 자동 재저장 금지",
+        "목표별 준비·실행·결과 불명 표시"
+      ]
+    }
   },
   "validation": {
     "done": "기존 12 테이블과 D02,D03,D09,D10/I02~I08,I15 대조",
