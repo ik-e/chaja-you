@@ -1222,6 +1222,75 @@
           }
         }
       }
+    },
+    "/v1/lessons/{lesson_id}/registration-summary": {
+      "get": {
+        "operationId": "readRegistrationSummary",
+        "summary": "같은 레슨에서 나온 등록(목표 1개 = 등록 1건)의 묶음 조회",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "조회 성공",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistrationSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "요청 형식 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "인증 필요",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "권한 부족",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "소유자 범위에서 기록 미확인",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1265,6 +1334,10 @@
               ],
               "additionalProperties": false
             }
+          },
+          "has_open_draft": {
+            "type": "boolean",
+            "description": "STALE_REVISION 응답 시점에 서버에 열린 초안이 있는지"
           }
         },
         "required": [
@@ -1283,7 +1356,8 @@
             },
             "then": {
               "required": [
-                "conflicts"
+                "conflicts",
+                "has_open_draft"
               ],
               "properties": {
                 "conflicts": {
@@ -1365,13 +1439,19 @@
           "revision": {
             "type": "integer",
             "minimum": 0
+          },
+          "confirmed_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "확정 시각(UTC). 같은 키 재조회에도 최초 값 그대로"
           }
         },
         "required": [
           "command_id",
           "state",
           "lesson_id",
-          "revision"
+          "revision",
+          "confirmed_at"
         ],
         "additionalProperties": false
       },
@@ -1538,18 +1618,204 @@
         "additionalProperties": false
       },
       "ExpiredReceipt": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/Problem"
+        "type": "object",
+        "description": "정리 작업 전후 같은 본문. lesson_id는 정리 시 비워지므로 포함하지 않는다(UI는 로컬 요청 문맥으로 폴백)",
+        "properties": {
+          "code": {
+            "const": "COMMAND_RECEIPT_EXPIRED"
           },
-          {
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "lesson.draft",
+              "lesson.commit"
+            ]
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "kind",
+          "expires_at"
+        ],
+        "additionalProperties": false
+      },
+      "RegistrationSummary": {
+        "type": "object",
+        "properties": {
+          "lesson_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "latest_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "확정 전 0"
+          },
+          "summary": {
+            "type": "object",
+            "description": "verdict_counts는 종료된 수락 목표만 센다. 미수락 목표는 어떤 종료·판정 수에도 넣지 않는다",
             "properties": {
-              "code": {
-                "const": "COMMAND_RECEIPT_EXPIRED"
+              "accepted_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "running_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "terminal_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "not_accepted_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "all_accepted_terminal": {
+                "type": "boolean",
+                "description": "accepted_count >= 1 이고 terminal_count == accepted_count"
+              },
+              "verdict_counts": {
+                "type": "object",
+                "properties": {
+                  "confirmed": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "unknown": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "not_reached": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "confirmed",
+                  "unknown",
+                  "not_reached"
+                ],
+                "additionalProperties": false
               }
+            },
+            "required": [
+              "accepted_count",
+              "running_count",
+              "terminal_count",
+              "not_accepted_count",
+              "all_accepted_terminal",
+              "verdict_counts"
+            ],
+            "additionalProperties": false
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RegistrationSummaryItem"
             }
           }
-        ]
+        },
+        "required": [
+          "lesson_id",
+          "latest_revision",
+          "summary",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "RegistrationSummaryItem": {
+        "type": "object",
+        "properties": {
+          "registration_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lesson_revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "platform": {
+            "type": "string",
+            "minLength": 1
+          },
+          "object_kind": {
+            "type": "string",
+            "minLength": 1
+          },
+          "acceptance_state": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "not_accepted"
+            ]
+          },
+          "hold_reason_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "미수락 사유. 값 목록은 R02 IF-03 준비 결과의 issue 코드"
+          },
+          "job_state": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "active",
+              "stopping",
+              "done",
+              "stopped",
+              null
+            ],
+            "description": "기존 RegistrationView.job_state (JobState)"
+          },
+          "goal_verdict": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "confirmed",
+              "unknown",
+              "not_reached",
+              null
+            ]
+          },
+          "last_observed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "can_check_observation": {
+            "type": "boolean",
+            "description": "R05 관측 경로가 열리기 전에는 항상 false"
+          }
+        },
+        "required": [
+          "registration_id",
+          "lesson_revision",
+          "platform",
+          "object_kind",
+          "acceptance_state",
+          "job_state",
+          "goal_verdict",
+          "last_observed_at",
+          "can_check_observation"
+        ],
+        "additionalProperties": false
       }
     }
   }
