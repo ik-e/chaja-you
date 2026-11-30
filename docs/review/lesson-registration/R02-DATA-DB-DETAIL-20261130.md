@@ -390,3 +390,13 @@ retired와 물리 삭제 완료를 구분. 보존 기간 미결정은 완료 처
 | DB-14 | 확정 영수증 생성 30일 경과 | 보존 정책 실행 | 확정 건은 정책에 따라 정리 가능. 미확정 건은 지연 가능성 해소 전 유지 |
 | DB-15 | 상태 조회가 빈 결과 또는 불명 | 사용자가 재접속 | 조회만으로 새 쓰기를 허용하지 않음 |
 | DB-16 | 지연 커밋 가능성이 살아 있음 | no_commit_proven 전이 시도 | 전이 거절. 이전 쓰기 봉쇄와 미반영 증거가 모두 확인돼야 전이 |
+
+## 확정 저장 충돌 계약에 대한 R03 동의
+
+확정 저장은 레슨 ID를 유지하고 기준 버전과 초안 세대를 함께 검사합니다. 불일치가 있으면 DB가 실제 충돌 항목의 field, expected, current를 반환하며 R03 API는 409 STALE_REVISION과 conflicts 배열을 구성합니다. 기준 버전과 초안 세대 중 불일치한 항목만 포함합니다. 예를 들어 초안 세대만 7에서 8로 바뀌면 conflicts는 draft_generation 한 항목입니다. 충돌 시 트랜잭션은 롤백하고 편집 내용은 보존합니다. 두 값이 일치하면 새 불변 revision, 최신 참조, 초안 확정 처리, 영수증을 원자 기록합니다. R04의 비교·복귀 화면은 협의 대기입니다.
+
+| ID | 시작 상태 | 행동 | 기대 결과 |
+|---|---|---|---|
+| DB-17 | base_revision은 일치, draft_generation expected=7/current=8 | 확정 저장 | rollback 후 409 STALE_REVISION, conflicts에는 draft_generation만 포함, 초안 내용 보존 |
+| DB-18 | base_revision과 draft_generation 모두 현재값과 다름 | 확정 저장 | rollback 후 409 STALE_REVISION, conflicts에 실제 불일치한 두 항목 포함, 새 revision 없음 |
+| DB-19 | 두 값 모두 일치, command receipt 미존재 | 확정 저장 | 새 불변 revision·최신 참조·초안 확정·receipt가 단일 commit으로 기록 |
