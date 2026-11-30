@@ -653,6 +653,14 @@
       "ui_api_mapping": {
         "tier": "Tier2_NewAPI",
         "route": "신규 PUT /v1/lessons/{lesson_id}/draft (D03·IF-01·IF-07 합의)"
+      },
+      "followup_20261130": {
+        "api_operation_refs": [
+          "saveDraft"
+        ],
+        "r03_trace_row": "T-01",
+        "note": "R03 G1 공백을 이 스토리로 연결",
+        "source": "R04-FOLLOWUP-R03-R02-20261130"
       }
     },
     {
@@ -687,7 +695,7 @@
         "ACT.CONTINUE_LESSON_EDIT",
         "ACT.REQUEST_LESSON_EDIT_DISCARD"
       ],
-      "preconditions": "동일 owner의 열린 임시저장 초안 존재",
+      "preconditions": "동일 owner의 열린 임시저장 초안 존재 (같은 기기뿐 아니라, 확정 전 새 레슨 초안은 다른 기기에서도 '작성 중인 새 레슨' 목록으로 찾을 수 있어야 함 · G7)",
       "minimal_user_input": "[편집 이어가기] 선택(또는 [초안 폐기] 선택 시 확정본 유지)",
       "observable_result": "마지막 임시저장 편집값·기준 확정 버전·초안 세대 복원 표시",
       "supporting_system_work_ids": [
@@ -721,6 +729,14 @@
       "ui_api_mapping": {
         "tier": "Tier2_NewAPI",
         "route": "신규 GET /v1/lessons/{lesson_id}/draft"
+      },
+      "followup_20261130": {
+        "api_operation_refs": [
+          "readDraft"
+        ],
+        "r03_trace_row": "T-02",
+        "note": "R03 G1 공백 연결. G7: 확정 전 새 레슨 초안도 다른 기기에서 '작성 중인 새 레슨' 구역에서 선택해 복귀(1차 포함 제안, 초안 목록 계약·ACT 귀속은 R01 결정)",
+        "source": "R04-FOLLOWUP-R03-R02-20261130"
       }
     },
     {
@@ -1112,6 +1128,15 @@
       "ui_api_mapping": {
         "tier": "Tier1_H2_H3_H9_Tier2_ReadLesson",
         "route": "현행 H2 GET /v1/sources, H3 GET /v1/sources/{id}, H9 GET /v1/registrations · 신규 GET /v1/lessons/{lesson_id}"
+      },
+      "followup_20261130": {
+        "api_operation_refs": [
+          "listLessons",
+          "readLesson"
+        ],
+        "r03_trace_row": "T-05",
+        "note": "listLessons ACK(표시용 title 필드 추가 요청). 확정 전 초안은 별도 구역(G7)",
+        "source": "R04-FOLLOWUP-R03-R02-20261130"
       }
     },
     {
@@ -1175,6 +1200,17 @@
       "ui_api_mapping": {
         "tier": "Tier2_NewAPI",
         "route": "신규 GET /v1/lessons/{lesson_id}/deletion-impact -> POST /v1/lessons/{lesson_id}/retirement"
+      },
+      "followup_20261130": {
+        "api_operation_refs": [
+          "assessRetirement",
+          "retireLesson",
+          "readCommand"
+        ],
+        "r03_trace_row": "T-06",
+        "test_refs": "RV-01~14",
+        "note": "blockers≥1이면 종료 버튼 비활성, 외부 게시물 미삭제 고지",
+        "source": "R04-FOLLOWUP-R03-R02-20261130"
       }
     },
     {
@@ -1443,6 +1479,15 @@
       "ui_api_mapping": {
         "tier": "Tier2_D04_MockBlocked",
         "route": "신규 GET /v1/targets/{target_id}/deletion-impact -> POST /v1/targets/{target_id}/deletions (mock-only, R05 확인 대기)"
+      },
+      "followup_20261130": {
+        "api_operation_refs": [
+          "assessExternalDeletion",
+          "acceptExternalDeletion"
+        ],
+        "r03_trace_row": "T-07",
+        "note": "R03 G1 공백 연결(R05 확인 전 잠정·mock-only)",
+        "source": "R04-FOLLOWUP-R03-R02-20261130"
       }
     },
     {
@@ -7745,6 +7790,18 @@
       "id": "IF06_Q04_Q05_Q06",
       "owner": "R05_PENDING",
       "topic": "외부 공고 삭제(R04-SVO-19)·기존 공고 수정/갱신(R04-SVO-18)·수동 관측(R04-SVO-38)·Viewer 세부 WS(IF-06)는 R05 복귀 후 플랫폼 공식 근거 확인 대기(HOLD)"
+    },
+    {
+      "id": "G7",
+      "owner": "R01",
+      "topic": "확정 전 새 레슨 초안의 다른 기기 복귀 1차 포함 및 ACT 귀속(DRAFT_READ 계열 vs 별도 동작)"
+    }
+  ],
+  "change_history": [
+    {
+      "version": "v1.1",
+      "date": "2026-11-30",
+      "summary": "R03 G1·G7 및 신규 API 2건 ACK에 따라 R04-SVO-07·08·14·15·19에 OpenAPI operationId·R03 추적 행 연결, SVO-08에 다른 기기 초안 복귀 조건 추가"
     }
   ]
 }
