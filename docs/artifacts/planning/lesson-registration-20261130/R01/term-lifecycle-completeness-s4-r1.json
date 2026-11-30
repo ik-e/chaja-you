@@ -1,0 +1,6184 @@
+{
+  "id": "TERM-LIFECYCLE-COMPLETENESS-S4-R1",
+  "status": "REVIEW_CANDIDATE_NOT_CANONICAL",
+  "authority": "TASK-058 R01; no policy, product, DB, IF, main or external execution change",
+  "source": [
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/term-state-relation-completeness-s2.json",
+      "commit": "a6945546424a99e7277c45ee143f0689f691b0d9",
+      "blob": "7efa7a9a81877efd7f4d60ce9ae388888b6bd219"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/term-action-combination-s3-r4-transitions.json",
+      "commit": "a6945546424a99e7277c45ee143f0689f691b0d9",
+      "blob": "bea92d319aaa11eaab3e6643cd8bdcaa86f171e1"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/term-action-combination-s3-rows-1.json",
+      "commit": "a6945546424a99e7277c45ee143f0689f691b0d9",
+      "blob": "ba428c2938d470c6fea596e95a6c2bb6a9334784"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/term-action-combination-s3-rows-2.json",
+      "commit": "a6945546424a99e7277c45ee143f0689f691b0d9",
+      "blob": "1827dcf7deb2494675de514f4fb46195ad4361a0"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/term-action-combination-s3-rows-3.json",
+      "commit": "a6945546424a99e7277c45ee143f0689f691b0d9",
+      "blob": "810e99eec6703904279a8a60921c68af7eb5ec07"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/term-action-combination-s3-rows-4.json",
+      "commit": "a6945546424a99e7277c45ee143f0689f691b0d9",
+      "blob": "93d41f762a7a81f02e0aa0cc6dfb42443f0aab9c"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/term-action-combination-s3-r2-patches.json",
+      "commit": "a6945546424a99e7277c45ee143f0689f691b0d9",
+      "blob": "97cc6b854e3139533091159c47de4d92fc1fefe2"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/term-action-combination-s3-r3-effects.json",
+      "commit": "a6945546424a99e7277c45ee143f0689f691b0d9",
+      "blob": "d13b58344fd1d71fc9149b337dbe9c5d4fd72a35"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/subject-normalization-v0.8/term-contract-verification-v1.2.json",
+      "commit": "4e9e00720a09627fce206432e012a3c96802fedd",
+      "blob": "0f3a5186a27c038fa1144f4805e18e4cc7056209"
+    }
+  ],
+  "count": {
+    "objects": 71,
+    "classification": {
+      "EXPLICIT_AXIS": 22,
+      "IMMUTABLE_RECORD": 15,
+      "PARENT_SCOPED": 12,
+      "RELATION_EXISTENCE": 12,
+      "CONDITIONAL_AXIS": 2,
+      "DERIVED_LIFECYCLE": 1,
+      "OCCURRENCE_NECESSITY_HOLD": 2,
+      "CHECK_PHASE_CANDIDATE": 1,
+      "INACTIVE": 4
+    },
+    "creation_status": {
+      "DECLARED_CREATE_CANDIDATE": 23,
+      "NO_DIRECT_CREATE_REF_REVIEW": 17,
+      "RELATED_ACTION_ONLY": 20,
+      "INIT_CONTRACT_CANDIDATE": 7,
+      "INACTIVE": 4
+    },
+    "previous_missing": 8,
+    "defined": 8,
+    "initial_slots": 26,
+    "profiles": 7,
+    "semantic_pass": 0
+  },
+  "rules": [
+    "객체 존재/부재는 상태값 아님; 생성 시 독립 상태축 초기화",
+    "기록·구성·관계·파생 현황에 일괄 가변 축 강제하지 않음",
+    "관리/처리 종료, 차단, 결과, 보존, 실제 제거 분리",
+    "정책 의존 조건과 용어 의미 분리",
+    "관련 동작과 직접 생성 선언 구별; 새 ACT 확정 금지"
+  ],
+  "object_lifecycle": [
+    {
+      "id": "OBJ.LESSON",
+      "label": "레슨",
+      "kind": "ENTITY",
+      "identity": "소유 계정과 레슨 식별값. 식별값은 재사용하지 않음.",
+      "classification": "EXPLICIT_AXIS",
+      "creation": {
+        "status": "DECLARED_CREATE_CANDIDATE",
+        "meaning": "최초 확정 저장으로 owner와 최초 버전 참조 및 MANAGED 원자 생성",
+        "refs": [
+          {
+            "id": "B.SAVE_NEW",
+            "source": "S3",
+            "direct_create": true
+          }
+        ],
+        "required_fields": [
+          "F.LESSON.id",
+          "F.LESSON.owner",
+          "F.LESSON.latest_revision",
+          "F.LESSON.management_state"
+        ],
+        "optional_fields": [],
+        "init_contract": null
+      },
+      "state_axes": [
+        {
+          "axis": "ST.LESSON_MANAGEMENT",
+          "source_axis": "ST.LESSON_MANAGEMENT",
+          "field": "F.LESSON.management_state",
+          "initial": "MANAGED",
+          "terminal": [
+            "RETIRED"
+          ],
+          "values": [
+            "MANAGED",
+            "RETIRED"
+          ],
+          "transition_refs": [
+            "ST.LESSON_MANAGEMENT@1"
+          ]
+        }
+      ],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "새 버전 최신 참조 또는 관리 RETIRED; 외부 삭제 아님",
+        "refs": [
+          {
+            "id": "B.SAVE_EXISTING",
+            "source": "S3"
+          },
+          {
+            "id": "B.DELETE_LESSON",
+            "source": "S3"
+          }
+        ],
+        "field_writers": [
+          "B.SAVE_NEW",
+          "B.SAVE_EXISTING",
+          "B.DELETE_LESSON"
+        ]
+      },
+      "termination": {
+        "meaning": "새 버전 최신 참조 또는 관리 RETIRED; 외부 삭제 아님",
+        "terminal_axes": [
+          {
+            "axis": "ST.LESSON_MANAGEMENT",
+            "values": [
+              "RETIRED"
+            ]
+          }
+        ],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "관리/처리 종료와 실제 제거·근거 보존 분리",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "최초 확정 이전에는 레슨 인스턴스 없음; NEW 편집은 레슨 아님",
+        "최신 참조는 동일 레슨에 귀속된 확정 버전",
+        "관리 종료는 외부 등록물 삭제 아님"
+      ],
+      "no_axis_reason": null,
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.LESSON_REVISION",
+      "label": "레슨 확정 버전",
+      "kind": "RECORD",
+      "identity": "레슨 식별값+확정 버전 번호",
+      "classification": "IMMUTABLE_RECORD",
+      "creation": {
+        "status": "DECLARED_CREATE_CANDIDATE",
+        "meaning": "확정 저장의 불변 버전 생성",
+        "refs": [
+          {
+            "id": "B.SAVE_NEW",
+            "source": "S3",
+            "direct_create": true
+          },
+          {
+            "id": "B.SAVE_EXISTING",
+            "source": "S3",
+            "direct_create": true
+          }
+        ],
+        "required_fields": [
+          "F.LESSON_REVISION.lesson",
+          "F.LESSON_REVISION.revision",
+          "F.LESSON_REVISION.content",
+          "F.LESSON_REVISION.confirmed_at"
+        ],
+        "optional_fields": [],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "기존 내용 불변; 새 버전으로 교체; 수락 근거 보존",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "기존 내용 불변; 새 버전으로 교체; 수락 근거 보존",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "불변 내용 및 정확 근거·권리·참조 보존; 새 사실은 새 기록",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "기존 버전의 내용 변경 금지",
+        "확정 내용과 최신 참조 갱신은 동일 원자 그룹",
+        "D02의 보존 기본 및 권리 제한을 변경하지 않음"
+      ],
+      "no_axis_reason": "내용 자체는 불변; 접근 가능성·현재 적용·보존은 별도 사실/정책",
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.LESSON_EDIT",
+      "label": "레슨 편집 발생",
+      "kind": "OCCURRENCE",
+      "identity": "소유 계정+편집 식별값+편집 종류",
+      "classification": "EXPLICIT_AXIS",
+      "creation": {
+        "status": "DECLARED_CREATE_CANDIDATE",
+        "meaning": "NEW/EXISTING의 정확 owner/편집·기준 참조 및 OPEN",
+        "refs": [
+          {
+            "id": "B.START_NEW_EDIT",
+            "source": "S3",
+            "direct_create": true
+          },
+          {
+            "id": "B.START_EXISTING_EDIT",
+            "source": "S3",
+            "direct_create": true
+          }
+        ],
+        "required_fields": [
+          "F.LESSON_EDIT.id",
+          "F.LESSON_EDIT.owner",
+          "F.LESSON_EDIT.kind",
+          "F.LESSON_EDIT.content",
+          "F.LESSON_EDIT.state",
+          "F.LESSON_EDIT.content_generation"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.LESSON_EDIT.lesson",
+            "condition": "EXISTING일 때 1, NEW일 때 0"
+          },
+          {
+            "id": "F.LESSON_EDIT.base_revision",
+            "condition": "EXISTING일 때 1, NEW일 때 0"
+          },
+          {
+            "id": "F.LESSON_EDIT.draft_revision",
+            "condition": "임시저장 미존재 시 없음"
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [
+        {
+          "axis": "ST.EDIT_LIFECYCLE",
+          "source_axis": "ST.EDIT_LIFECYCLE",
+          "field": "F.LESSON_EDIT.state",
+          "initial": "OPEN",
+          "terminal": [
+            "SAVED",
+            "DISCARDED"
+          ],
+          "values": [
+            "OPEN",
+            "SAVED",
+            "DISCARDED"
+          ],
+          "transition_refs": [
+            "ST.EDIT_LIFECYCLE@1",
+            "ST.EDIT_LIFECYCLE@2",
+            "ST.EDIT_LIFECYCLE@3",
+            "ST.EDIT_LIFECYCLE@4"
+          ]
+        }
+      ],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "임시저장 OPEN 유지; 확정 SAVED 또는 폐기 DISCARDED; 화면 이탈 별개",
+        "refs": [
+          {
+            "id": "ACT.CD_PERSIST_INTERNAL_DRAFT",
+            "source": "TERM_DELTA"
+          },
+          {
+            "id": "B.SAVE_NEW",
+            "source": "S3"
+          },
+          {
+            "id": "B.SAVE_EXISTING",
+            "source": "S3"
+          },
+          {
+            "id": "B.DISCARD_NEW",
+            "source": "S3"
+          },
+          {
+            "id": "B.DISCARD_EXISTING",
+            "source": "S3"
+          }
+        ],
+        "field_writers": [
+          "B.SAVE_NEW",
+          "B.SAVE_EXISTING",
+          "B.DISCARD_NEW",
+          "B.DISCARD_EXISTING",
+          "B.SET_AUDIENCE_DESCRIPTION_EXISTING_EDIT",
+          "B.SET_AUDIENCE_DESCRIPTION_NEW_EDIT",
+          "B.SET_AVAILABILITY_EXISTING_EDIT",
+          "B.SET_AVAILABILITY_NEW_EDIT",
+          "B.SET_BEFORE_LESSON_REQUEST_EXISTING_EDIT",
+          "B.SET_BEFORE_LESSON_REQUEST_NEW_EDIT",
+          "B.SET_CAREER_TEXT_EXISTING_EDIT",
+          "B.SET_CAREER_TEXT_NEW_EDIT",
+          "B.SET_CONTACT_AVAILABILITY_EXISTING_EDIT",
+          "B.SET_CONTACT_AVAILABILITY_NEW_EDIT",
+          "B.SET_CONTACT_PHONE_EXISTING_EDIT",
+          "B.SET_CONTACT_PHONE_NEW_EDIT",
+          "B.SET_CONTACT_PUBLIC_EXISTING_EDIT",
+          "B.SET_CONTACT_PUBLIC_NEW_EDIT",
+          "B.SET_CURRICULUM_SESSION_TEXT_EXISTING_EDIT",
+          "B.SET_CURRICULUM_SESSION_TEXT_NEW_EDIT",
+          "B.SET_DELIVERY_MODE_EXISTING_EDIT",
+          "B.SET_DELIVERY_MODE_NEW_EDIT",
+          "B.SET_DELIVERY_PROCEDURE_EXISTING_EDIT",
+          "B.SET_DELIVERY_PROCEDURE_NEW_EDIT",
+          "B.SET_DESCRIPTION_EXISTING_EDIT",
+          "B.SET_DESCRIPTION_NEW_EDIT",
+          "B.SET_EDUCATION_TEXT_EXISTING_EDIT",
+          "B.SET_EDUCATION_TEXT_NEW_EDIT",
+          "B.SET_FAQ_ANSWER_EXISTING_EDIT",
+          "B.SET_FAQ_ANSWER_NEW_EDIT",
+          "B.SET_FAQ_QUESTION_EXISTING_EDIT",
+          "B.SET_FAQ_QUESTION_NEW_EDIT",
+          "B.SET_GROUP_MODE_EXISTING_EDIT",
+          "B.SET_GROUP_MODE_NEW_EDIT",
+          "B.SET_INCLUDED_ITEMS_EXISTING_EDIT",
+          "B.SET_INCLUDED_ITEMS_NEW_EDIT",
+          "B.SET_INSTRUCTOR_BIO_EXISTING_EDIT",
+          "B.SET_INSTRUCTOR_BIO_NEW_EDIT",
+          "B.SET_INSTRUCTOR_DISPLAY_NAME_EXISTING_EDIT",
+          "B.SET_INSTRUCTOR_DISPLAY_NAME_NEW_EDIT",
+          "B.SET_PARTICIPANT_COUNT_EXISTING_EDIT",
+          "B.SET_PARTICIPANT_COUNT_NEW_EDIT",
+          "B.SET_PORTFOLIO_VIDEO_DESCRIPTION_EXISTING_EDIT",
+          "B.SET_PORTFOLIO_VIDEO_DESCRIPTION_NEW_EDIT",
+          "B.SET_PRICE_AMOUNT_EXISTING_EDIT",
+          "B.SET_PRICE_AMOUNT_NEW_EDIT",
+          "B.SET_PRICE_BASIS_EXISTING_EDIT",
+          "B.SET_PRICE_BASIS_NEW_EDIT",
+          "B.SET_PRICE_CURRENCY_EXISTING_EDIT",
+          "B.SET_PRICE_CURRENCY_NEW_EDIT",
+          "B.SET_PRICE_NOTE_EXISTING_EDIT",
+          "B.SET_PRICE_NOTE_NEW_EDIT",
+          "B.SET_QUALIFICATION_TEXT_EXISTING_EDIT",
+          "B.SET_QUALIFICATION_TEXT_NEW_EDIT",
+          "B.SET_REGION_EXISTING_EDIT",
+          "B.SET_REGION_NEW_EDIT",
+          "B.SET_SEARCH_KEYWORD_EXISTING_EDIT",
+          "B.SET_SEARCH_KEYWORD_NEW_EDIT",
+          "B.SET_SESSION_COUNT_EXISTING_EDIT",
+          "B.SET_SESSION_COUNT_NEW_EDIT",
+          "B.SET_SESSION_DURATION_EXISTING_EDIT",
+          "B.SET_SESSION_DURATION_NEW_EDIT",
+          "B.SET_SKILL_TEXT_EXISTING_EDIT",
+          "B.SET_SKILL_TEXT_NEW_EDIT",
+          "B.SET_STUDENT_PREPARATION_EXISTING_EDIT",
+          "B.SET_STUDENT_PREPARATION_NEW_EDIT",
+          "B.SET_SUBJECT_EXISTING_EDIT",
+          "B.SET_SUBJECT_NEW_EDIT",
+          "B.SET_SUMMARY_EXISTING_EDIT",
+          "B.SET_SUMMARY_NEW_EDIT",
+          "B.SET_TAG_EXISTING_EDIT",
+          "B.SET_TAG_NEW_EDIT",
+          "B.SET_TITLE_EXISTING_EDIT",
+          "B.SET_TITLE_NEW_EDIT",
+          "B.SET_TRAINING_TEXT_EXISTING_EDIT",
+          "B.SET_TRAINING_TEXT_NEW_EDIT",
+          "B.SET_VENUE_ADDRESS_EXISTING_EDIT",
+          "B.SET_VENUE_ADDRESS_NEW_EDIT",
+          "B.SET_VENUE_NAME_EXISTING_EDIT",
+          "B.SET_VENUE_NAME_NEW_EDIT",
+          "B.SET_VENUE_NEGOTIABLE_EXISTING_EDIT",
+          "B.SET_VENUE_NEGOTIABLE_NEW_EDIT",
+          "B.SET_WEBSITE_URL_EXISTING_EDIT",
+          "B.SET_WEBSITE_URL_NEW_EDIT",
+          "B.ATTACH_AUDIO_EXISTING_EDIT",
+          "B.ATTACH_AUDIO_NEW_EDIT",
+          "B.ATTACH_DOCUMENT_EXISTING_EDIT",
+          "B.ATTACH_DOCUMENT_NEW_EDIT",
+          "B.ATTACH_IMAGE_EXISTING_EDIT",
+          "B.ATTACH_IMAGE_NEW_EDIT",
+          "B.ATTACH_TEXT_EXISTING_EDIT",
+          "B.ATTACH_TEXT_NEW_EDIT",
+          "B.ATTACH_URL_EXISTING_EDIT",
+          "B.ATTACH_URL_NEW_EDIT",
+          "B.ATTACH_VIDEO_EXISTING_EDIT",
+          "B.ATTACH_VIDEO_NEW_EDIT",
+          "B.DETACH_AUDIO_EXISTING_EDIT",
+          "B.DETACH_AUDIO_NEW_EDIT",
+          "B.DETACH_DOCUMENT_EXISTING_EDIT",
+          "B.DETACH_DOCUMENT_NEW_EDIT",
+          "B.DETACH_IMAGE_EXISTING_EDIT",
+          "B.DETACH_IMAGE_NEW_EDIT",
+          "B.DETACH_TEXT_EXISTING_EDIT",
+          "B.DETACH_TEXT_NEW_EDIT",
+          "B.DETACH_URL_EXISTING_EDIT",
+          "B.DETACH_URL_NEW_EDIT",
+          "B.DETACH_VIDEO_EXISTING_EDIT",
+          "B.DETACH_VIDEO_NEW_EDIT"
+        ]
+      },
+      "termination": {
+        "meaning": "임시저장 OPEN 유지; 확정 SAVED 또는 폐기 DISCARDED; 화면 이탈 별개",
+        "terminal_axes": [
+          {
+            "axis": "ST.EDIT_LIFECYCLE",
+            "values": [
+              "SAVED",
+              "DISCARDED"
+            ]
+          }
+        ],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "관리/처리 종료와 실제 제거·근거 보존 분리",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "NEW에는 기존 레슨·기준 버전 없음; EXISTING에는 둘 다 필요",
+        "임시저장은 OPEN 유지 및 확정 레슨 변경 없음",
+        "폐기와 화면 이탈 구별",
+        "확정 저장 시 버전 비교 및 원자 효과 필요"
+      ],
+      "no_axis_reason": null,
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.CURRICULUM",
+      "label": "커리큘럼 회차",
+      "kind": "COMPONENT",
+      "identity": "정확 부모 내용 버전+항목 ID",
+      "classification": "PARENT_SCOPED",
+      "creation": {
+        "status": "NO_DIRECT_CREATE_REF_REVIEW",
+        "meaning": "정확 편집 부모의 회차 항목 또는 불변 버전 복사",
+        "refs": [],
+        "required_fields": [
+          "F.CURRICULUM.id",
+          "F.CURRICULUM.sequence"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.CURRICULUM.content",
+            "condition": null
+          },
+          {
+            "id": "F.CURRICULUM.stage",
+            "condition": null
+          },
+          {
+            "id": "F.CURRICULUM.minutes",
+            "condition": null
+          },
+          {
+            "id": "F.CURRICULUM.price",
+            "condition": null
+          },
+          {
+            "id": "F.CURRICULUM.images",
+            "condition": null
+          },
+          {
+            "id": "F.CURRICULUM.documents",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "가변 회차 수정/제거; 회차 ID와 순번 구별",
+        "refs": [],
+        "field_writers": [
+          "B.SET_CURRICULUM_SESSION_TEXT_EXISTING_EDIT",
+          "B.SET_CURRICULUM_SESSION_TEXT_NEW_EDIT"
+        ]
+      },
+      "termination": {
+        "meaning": "가변 회차 수정/제거; 회차 ID와 순번 구별",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "정확 부모/버전과 수명 공유; 가변 편집만 제거, 확정본 직접 변경 금지",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [],
+      "no_axis_reason": "부모 내용의 편집/확정 수명에 귀속; 독립 생명주기 불필요 후보",
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.FAQ",
+      "label": "자주 묻는 질문 항목",
+      "kind": "COMPONENT",
+      "identity": "정확 부모 내용 버전+항목 ID",
+      "classification": "PARENT_SCOPED",
+      "creation": {
+        "status": "NO_DIRECT_CREATE_REF_REVIEW",
+        "meaning": "정확 편집 부모의 질문 항목 또는 불변 버전 복사",
+        "refs": [],
+        "required_fields": [
+          "F.FAQ.id",
+          "F.FAQ.question"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.FAQ.answer",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "가변 질문/답변 수정; 확정본 직접 변경 금지",
+        "refs": [],
+        "field_writers": [
+          "B.SET_FAQ_ANSWER_EXISTING_EDIT",
+          "B.SET_FAQ_ANSWER_NEW_EDIT",
+          "B.SET_FAQ_QUESTION_EXISTING_EDIT",
+          "B.SET_FAQ_QUESTION_NEW_EDIT"
+        ]
+      },
+      "termination": {
+        "meaning": "가변 질문/답변 수정; 확정본 직접 변경 금지",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "정확 부모/버전과 수명 공유; 가변 편집만 제거, 확정본 직접 변경 금지",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [],
+      "no_axis_reason": "부모 내용의 편집/확정 수명에 귀속; 독립 생명주기 불필요 후보",
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.PORTFOLIO",
+      "label": "포트폴리오 항목",
+      "kind": "COMPONENT",
+      "identity": "정확 부모 내용 버전+항목 ID",
+      "classification": "PARENT_SCOPED",
+      "creation": {
+        "status": "NO_DIRECT_CREATE_REF_REVIEW",
+        "meaning": "정확 편집 부모의 포트폴리오 항목 또는 불변 버전 복사",
+        "refs": [],
+        "required_fields": [
+          "F.PORTFOLIO.id"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.PORTFOLIO.description",
+            "condition": null
+          },
+          {
+            "id": "F.PORTFOLIO.images",
+            "condition": null
+          },
+          {
+            "id": "F.PORTFOLIO.videos",
+            "condition": null
+          },
+          {
+            "id": "F.PORTFOLIO.links",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "가변 설명/자료 관계 변경; 자료 자체 제거 아님",
+        "refs": [],
+        "field_writers": [
+          "B.SET_PORTFOLIO_VIDEO_DESCRIPTION_EXISTING_EDIT",
+          "B.SET_PORTFOLIO_VIDEO_DESCRIPTION_NEW_EDIT"
+        ]
+      },
+      "termination": {
+        "meaning": "가변 설명/자료 관계 변경; 자료 자체 제거 아님",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "정확 부모/버전과 수명 공유; 가변 편집만 제거, 확정본 직접 변경 금지",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [],
+      "no_axis_reason": "부모 내용의 편집/확정 수명에 귀속; 독립 생명주기 불필요 후보",
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.EVIDENCE",
+      "label": "근거 기록",
+      "kind": "RECORD",
+      "identity": "evidence_id + 출처/위치/시점; digest는 보조",
+      "classification": "IMMUTABLE_RECORD",
+      "creation": {
+        "status": "RELATED_ACTION_ONLY",
+        "meaning": "정확 출처/위치/시점/비밀 제거 근거 고정",
+        "refs": [
+          {
+            "id": "ACT.RECORD_AUTH_EVIDENCE",
+            "source": "AXIS_CANDIDATE",
+            "direct_create": false
+          },
+          {
+            "id": "ACT.RECORD_ATTEMPT_EVIDENCE",
+            "source": "AXIS_CANDIDATE",
+            "direct_create": false
+          }
+        ],
+        "required_fields": [
+          "F.EVIDENCE.id",
+          "F.EVIDENCE.kind",
+          "F.EVIDENCE.source",
+          "F.EVIDENCE.locator",
+          "F.EVIDENCE.at"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.EVIDENCE.position",
+            "condition": null
+          },
+          {
+            "id": "F.EVIDENCE.digest",
+            "condition": null
+          },
+          {
+            "id": "F.EVIDENCE.hash_algorithm",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "새 근거는 새 기록, 비밀 locator 저장 금지",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "새 근거는 새 기록, 비밀 locator 저장 금지",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "불변 내용 및 정확 근거·권리·참조 보존; 새 사실은 새 기록",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "근거 기록은 후속 검증 결과를 암묵적으로 확정하지 않음",
+        "비밀이 포함된 locator 또는 세션 토큰 저장 금지",
+        "digest가 존재할 때 알고리즘도 필요"
+      ],
+      "no_axis_reason": "기록 내용 자체는 불변; 현재 적용·권리·보존은 별도",
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.MATERIAL",
+      "label": "제공 자료",
+      "kind": "ENTITY",
+      "identity": "소유 계정+자료 종류+자료 식별값",
+      "classification": "EXPLICIT_AXIS",
+      "creation": {
+        "status": "INIT_CONTRACT_CANDIDATE",
+        "meaning": "검증된 정확 수신 자료 실제 보유 시 RETAINED",
+        "refs": [],
+        "required_fields": [
+          "F.MATERIAL.id",
+          "F.MATERIAL.owner",
+          "F.MATERIAL.kind",
+          "F.MATERIAL.provided_at",
+          "F.MATERIAL.source",
+          "F.MATERIAL.state"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.MATERIAL.text",
+            "condition": "TEXT에만 1"
+          },
+          {
+            "id": "F.MATERIAL.file",
+            "condition": "IMAGE/VIDEO/AUDIO/DOCUMENT에만 1"
+          },
+          {
+            "id": "F.MATERIAL.url",
+            "condition": "URL에만 1"
+          }
+        ],
+        "init_contract": "LC-C01"
+      },
+      "state_axes": [
+        {
+          "axis": "ST.MATERIAL_RETENTION",
+          "source_axis": "ST.MATERIAL_RETENTION",
+          "field": "F.MATERIAL.state",
+          "initial": "RETAINED",
+          "terminal": [
+            "REMOVED"
+          ],
+          "values": [
+            "RETAINED",
+            "REMOVED"
+          ],
+          "transition_refs": [
+            "ST.MATERIAL_RETENTION@1"
+          ]
+        }
+      ],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "사용 관계와 분리, 실제 자료 내용 제거 확인 시 REMOVED",
+        "refs": [
+          {
+            "id": "ACT.REMOVE_MATERIAL",
+            "source": "AXIS_CANDIDATE"
+          }
+        ],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "사용 관계와 분리, 실제 자료 내용 제거 확인 시 REMOVED",
+        "terminal_axes": [
+          {
+            "axis": "ST.MATERIAL_RETENTION",
+            "values": [
+              "REMOVED"
+            ]
+          }
+        ],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "관리/처리 종료와 실제 제거·근거 보존 분리",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "자료 종류에 맞는 내용 슬롯 하나만 존재",
+        "사용 관계 해제와 자료 제거 및 외부 삭제 구별",
+        "자료 내용이 변경되는 경우 정확 출처/버전의 동일성 계약 미확정"
+      ],
+      "no_axis_reason": null,
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.MATERIAL_RIGHT_DECLARATION",
+      "label": "자료 사용 권리 진술 기록",
+      "kind": "RECORD",
+      "identity": "진술 식별값+자료·진술 주체·목적·시점",
+      "classification": "IMMUTABLE_RECORD",
+      "creation": {
+        "status": "NO_DIRECT_CREATE_REF_REVIEW",
+        "meaning": "정확 자료·범위·진술자 진술값 수신 후 기록",
+        "refs": [],
+        "required_fields": [
+          "F.MATERIAL_RIGHT_DECLARATION.id",
+          "F.MATERIAL_RIGHT_DECLARATION.material",
+          "F.MATERIAL_RIGHT_DECLARATION.declarant",
+          "F.MATERIAL_RIGHT_DECLARATION.scope",
+          "F.MATERIAL_RIGHT_DECLARATION.statement",
+          "F.MATERIAL_RIGHT_DECLARATION.at"
+        ],
+        "optional_fields": [],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "새 진술/현재 적용 판정; 실제 권리 검증 별개",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "새 진술/현재 적용 판정; 실제 권리 검증 별개",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "불변 내용 및 정확 근거·권리·참조 보존; 새 사실은 새 기록",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "진술자의 권한 및 현재 적용 여부는 별도 검증",
+        "권리 진술과 공개 범위 결정은 서로 독립"
+      ],
+      "no_axis_reason": "기록 내용 자체는 불변; 현재 적용·권리·보존은 별도",
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.MATERIAL_DISCLOSURE_DECISION",
+      "label": "자료 공개 결정 기록",
+      "kind": "RECORD",
+      "identity": "결정 식별값+자료·결정 주체·범위·시점",
+      "classification": "IMMUTABLE_RECORD",
+      "creation": {
+        "status": "NO_DIRECT_CREATE_REF_REVIEW",
+        "meaning": "정확 자료·범위·결정자의 공개 선택 기록",
+        "refs": [],
+        "required_fields": [
+          "F.MATERIAL_DISCLOSURE_DECISION.id",
+          "F.MATERIAL_DISCLOSURE_DECISION.material",
+          "F.MATERIAL_DISCLOSURE_DECISION.decider",
+          "F.MATERIAL_DISCLOSURE_DECISION.scope",
+          "F.MATERIAL_DISCLOSURE_DECISION.disclosure",
+          "F.MATERIAL_DISCLOSURE_DECISION.at"
+        ],
+        "optional_fields": [],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "새 결정/철회 근거; 실제 외부 공개 별개",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "새 결정/철회 근거; 실제 외부 공개 별개",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "불변 내용 및 정확 근거·권리·참조 보존; 새 사실은 새 기록",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "공개 결정이 실제 외부 전송 또는 법적 허용을 뜻하지 않음",
+        "이전 결정의 내용을 변경하지 않고 새 결정/철회 근거로 현재 적용 판정"
+      ],
+      "no_axis_reason": "기록 내용 자체는 불변; 현재 적용·권리·보존은 별도",
+      "semantic_pass": false
+    },
+    {
+      "id": "REL.MATERIAL_USE",
+      "label": "자료 사용 관계",
+      "kind": "RELATION",
+      "identity": "부모 내용 주소+자료 종류+사용 ID; 자료·목적·순번은 내용",
+      "classification": "RELATION_EXISTENCE",
+      "creation": {
+        "status": "DECLARED_CREATE_CANDIDATE",
+        "meaning": "가변 부모·세대·자료·목적 연결",
+        "refs": [
+          {
+            "id": "B.ATTACH_AUDIO_EXISTING_EDIT",
+            "source": "S3",
+            "direct_create": true
+          },
+          {
+            "id": "B.ATTACH_AUDIO_NEW_EDIT",
+            "source": "S3",
+            "direct_create": true
+          },
+          {
+            "id": "B.ATTACH_DOCUMENT_EXISTING_EDIT",
+            "source": "S3",
+            "direct_create": true
+          },
+          {
+            "id": "B.ATTACH_DOCUMENT_NEW_EDIT",
+            "source": "S3",
+            "direct_create": true
+          },
+          {
+            "id": "B.ATTACH_IMAGE_EXISTING_EDIT",
+            "source": "S3",
+            "direct_create": true
+          },
+          {
+            "id": "B.ATTACH_IMAGE_NEW_EDIT",
+            "source": "S3",
+            "direct_create": true
+          },
+          {
+            "id": "B.ATTACH_TEXT_EXISTING_EDIT",
+            "source": "S3",
+            "direct_create": true
+          },
+          {
+            "id": "B.ATTACH_TEXT_NEW_EDIT",
+            "source": "S3",
+            "direct_create": true
+          },
+          {
+            "id": "B.ATTACH_URL_EXISTING_EDIT",
+            "source": "S3",
+            "direct_create": true
+          },
+          {
+            "id": "B.ATTACH_URL_NEW_EDIT",
+            "source": "S3",
+            "direct_create": true
+          },
+          {
+            "id": "B.ATTACH_VIDEO_EXISTING_EDIT",
+            "source": "S3",
+            "direct_create": true
+          },
+          {
+            "id": "B.ATTACH_VIDEO_NEW_EDIT",
+            "source": "S3",
+            "direct_create": true
+          }
+        ],
+        "required_fields": [
+          "F.MATERIAL_USE.id",
+          "F.MATERIAL_USE.parent",
+          "F.MATERIAL_USE.material",
+          "F.MATERIAL_USE.purpose",
+          "F.MATERIAL_USE.position"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.MATERIAL_USE.right",
+            "condition": null
+          },
+          {
+            "id": "F.MATERIAL_USE.disclosure",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "가변 관계만 변경/제거; 확정본 관계 고정",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "가변 관계만 변경/제거; 확정본 관계 고정",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "정확 양 끝 및 범위/참조 보존; 관계 제거와 대상 제거 별개",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "정확 부모 하나에 귀속",
+        "참조 권리/공개 기록은 동일 자료·목적에 일치해야 함",
+        "고정 확정 버전의 관계를 직접 변경하지 않음"
+      ],
+      "no_axis_reason": "정확 부모 버전의 연결 존재 여부로 표현; 독립 가변 축 없음",
+      "semantic_pass": false
+    },
+    {
+      "id": "CTX.MATERIAL_RECEIVE",
+      "label": "자료 수신 발생",
+      "kind": "OCCURRENCE",
+      "identity": "owner+request key+item slot+generation",
+      "classification": "EXPLICIT_AXIS",
+      "creation": {
+        "status": "RELATED_ACTION_ONLY",
+        "meaning": "정확 제공 요청·항목·세대의 RECEIVING",
+        "refs": [
+          {
+            "id": "ACT.START_MATERIAL_RECEIVE",
+            "source": "AXIS_CANDIDATE",
+            "direct_create": false
+          }
+        ],
+        "required_fields": [
+          "F.MATERIAL_RECEIVE.owner",
+          "F.MATERIAL_RECEIVE.request",
+          "F.MATERIAL_RECEIVE.item",
+          "F.MATERIAL_RECEIVE.generation",
+          "F.MATERIAL_RECEIVE.edit",
+          "F.MATERIAL_RECEIVE.kind",
+          "F.MATERIAL_RECEIVE.phase"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.MATERIAL_RECEIVE.rights_scope",
+            "condition": null
+          },
+          {
+            "id": "F.MATERIAL_RECEIVE.result",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [
+        {
+          "axis": "ST.MATERIAL_RECEIVE_PHASE",
+          "source_axis": "ST.MATERIAL_RECEIVE_PHASE",
+          "field": "F.MATERIAL_RECEIVE.phase",
+          "initial": "RECEIVING",
+          "terminal": [
+            "ENDED"
+          ],
+          "values": [
+            "RECEIVING",
+            "ENDED"
+          ],
+          "transition_refs": [
+            "ST.MATERIAL_RECEIVE_PHASE@1"
+          ]
+        }
+      ],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "종료 결과와 실제 자료 생성 분리",
+        "refs": [
+          {
+            "id": "ACT.END_MATERIAL_RECEIVE",
+            "source": "AXIS_CANDIDATE"
+          }
+        ],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "종료 결과와 실제 자료 생성 분리",
+        "terminal_axes": [
+          {
+            "axis": "ST.MATERIAL_RECEIVE_PHASE",
+            "values": [
+              "ENDED"
+            ]
+          }
+        ],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "관리/처리 종료와 실제 제거·근거 보존 분리",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "자료 생성과 자료 사용 관계 생성은 별도 효과",
+        "사용 범위·수신 처리·저장 검증을 임의로 하나의 의미 동작으로 합치지 않음"
+      ],
+      "no_axis_reason": null,
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.ACCOUNT",
+      "label": "서비스 계정",
+      "kind": "ENTITY",
+      "identity": "계정 식별값; 재할당 금지",
+      "classification": "EXPLICIT_AXIS",
+      "creation": {
+        "status": "DECLARED_CREATE_CANDIDATE",
+        "meaning": "검증 가입 후 OPEN 및 ENABLED 초기화 후보",
+        "refs": [
+          {
+            "id": "B.CREATE_ACCOUNT",
+            "source": "S3",
+            "direct_create": true
+          }
+        ],
+        "required_fields": [
+          "F.ACCOUNT.id",
+          "F.ACCOUNT.created_at",
+          "F.ACCOUNT.lifecycle",
+          "F.ACCOUNT.access_policy"
+        ],
+        "optional_fields": [],
+        "init_contract": null
+      },
+      "state_axes": [
+        {
+          "axis": "ST.ACCOUNT_LIFECYCLE",
+          "source_axis": "ST.ACCOUNT_LIFECYCLE",
+          "field": "F.ACCOUNT.lifecycle",
+          "initial": "OPEN",
+          "terminal": [
+            "CLOSED"
+          ],
+          "values": [
+            "OPEN",
+            "CLOSED"
+          ],
+          "transition_refs": [
+            "ST.ACCOUNT_LIFECYCLE@1"
+          ]
+        },
+        {
+          "axis": "ST.ACCOUNT_ACCESS_POLICY",
+          "source_axis": "ST.ACCOUNT_ACCESS_POLICY",
+          "field": "F.ACCOUNT.access_policy",
+          "initial": "ENABLED",
+          "terminal": [],
+          "values": [
+            "ENABLED",
+            "LOCKED"
+          ],
+          "transition_refs": [
+            "ST.ACCOUNT_ACCESS_POLICY@1",
+            "ST.ACCOUNT_ACCESS_POLICY@2"
+          ]
+        }
+      ],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "접근 제한·계정 CLOSED·권리 처리·물리 삭제 분리",
+        "refs": [
+          {
+            "id": "ACT.SET_ACCOUNT_LOCK",
+            "source": "AXIS_CANDIDATE"
+          },
+          {
+            "id": "ACT.CLEAR_ACCOUNT_LOCK",
+            "source": "AXIS_CANDIDATE"
+          },
+          {
+            "id": "ACT.CLOSE_ACCOUNT",
+            "source": "AXIS_CANDIDATE"
+          }
+        ],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "접근 제한·계정 CLOSED·권리 처리·물리 삭제 분리",
+        "terminal_axes": [
+          {
+            "axis": "ST.ACCOUNT_LIFECYCLE",
+            "values": [
+              "CLOSED"
+            ]
+          }
+        ],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "관리/처리 종료와 실제 제거·근거 보존 분리",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "잠금 없음은 인증 성공/대상 권한 보장 아님",
+        "계정 종료는 물리 삭제 완료 아님",
+        "계정 식별값은 자연인 식별값 아님",
+        "삭제 진행 여부는 정확 계정 범위의 권리 요청/처리에서 파생; 관리 종료 효과는 별도 확인",
+        "CLOSED는 잠금이 ENABLED라도 새 접근 불허"
+      ],
+      "no_axis_reason": null,
+      "semantic_pass": false
+    },
+    {
+      "id": "REL.OWNER",
+      "label": "소유 관계",
+      "kind": "RELATION",
+      "identity": "account+정확 대상 유형/ID",
+      "classification": "RELATION_EXISTENCE",
+      "creation": {
+        "status": "NO_DIRECT_CREATE_REF_REVIEW",
+        "meaning": "내부 대상 생성과 정확 계정 귀속 동시 성립",
+        "refs": [],
+        "required_fields": [
+          "F.OWNER.account",
+          "F.OWNER.target"
+        ],
+        "optional_fields": [],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "소유권 이전 미채택; 직접 owner와 이중 정본 금지",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "소유권 이전 미채택; 직접 owner와 이중 정본 금지",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "정확 양 끝 및 범위/참조 보존; 관계 제거와 대상 제거 별개",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "대상별 소유 계정 하나",
+        "외부 실제 소유권을 내부 소유 관계로 추정 금지",
+        "소유 관계가 모든 동작의 권한을 의미하지 않음"
+      ],
+      "no_axis_reason": "관계의 존재 및 유효 여부는 대상/계정에 따라 확인",
+      "semantic_pass": false
+    },
+    {
+      "id": "REL.ROLE_ASSIGNMENT",
+      "label": "역할 관계",
+      "kind": "RELATION",
+      "identity": "actor+target+role+scope; 독립 참조가 필요할 때 배정 참조",
+      "classification": "RELATION_EXISTENCE",
+      "creation": {
+        "status": "NO_DIRECT_CREATE_REF_REVIEW",
+        "meaning": "정확 주체/대상/역할/범위 권한 부여",
+        "refs": [],
+        "required_fields": [
+          "F.ROLE_ASSIGNMENT.actor",
+          "F.ROLE_ASSIGNMENT.target",
+          "F.ROLE_ASSIGNMENT.role",
+          "F.ROLE_ASSIGNMENT.scope"
+        ],
+        "optional_fields": [],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "역할 철회·교체와 계정/인증 분리, 정책 보류",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "역할 철회·교체와 계정/인증 분리, 정책 보류",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "정확 양 끝 및 범위/참조 보존; 관계 제거와 대상 제거 별개",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "사용자 유형을 역할별로 증식시키지 않음",
+        "구체 역할/권한 조합 정책 미확정"
+      ],
+      "no_axis_reason": "관계 존재 사실 및 현재 권한 판정 구별",
+      "semantic_pass": false
+    },
+    {
+      "id": "CTX.VISIT",
+      "label": "서비스 접속 발생",
+      "kind": "OCCURRENCE",
+      "identity": "visit_id",
+      "classification": "EXPLICIT_AXIS",
+      "creation": {
+        "status": "RELATED_ACTION_ONLY",
+        "meaning": "정확 접속 발생 OPEN",
+        "refs": [
+          {
+            "id": "ACT.OPEN_VISIT_CONTEXT",
+            "source": "AXIS_CANDIDATE",
+            "direct_create": false
+          }
+        ],
+        "required_fields": [
+          "F.VISIT.id",
+          "F.VISIT.started_at",
+          "F.VISIT.state"
+        ],
+        "optional_fields": [],
+        "init_contract": null
+      },
+      "state_axes": [
+        {
+          "axis": "ST.VISIT_LIFECYCLE",
+          "source_axis": "ST.VISIT_LIFECYCLE",
+          "field": "F.VISIT.state",
+          "initial": "OPEN",
+          "terminal": [
+            "CLOSED"
+          ],
+          "values": [
+            "OPEN",
+            "CLOSED"
+          ],
+          "transition_refs": [
+            "ST.VISIT_LIFECYCLE@1"
+          ]
+        }
+      ],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "종료/만료 CLOSED, 로그인 세션 차단 별개",
+        "refs": [
+          {
+            "id": "ACT.CLOSE_VISIT",
+            "source": "AXIS_CANDIDATE"
+          }
+        ],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "종료/만료 CLOSED, 로그인 세션 차단 별개",
+        "terminal_axes": [
+          {
+            "axis": "ST.VISIT_LIFECYCLE",
+            "values": [
+              "CLOSED"
+            ]
+          }
+        ],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "관리/처리 종료와 실제 제거·근거 보존 분리",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "접속 종료와 로그아웃은 다른 효과",
+        "종료 접속을 재활성화하지 않음"
+      ],
+      "no_axis_reason": null,
+      "semantic_pass": false
+    },
+    {
+      "id": "REL.PASSWORD_BINDING",
+      "label": "비밀번호 인증 수단 연결",
+      "kind": "RELATION",
+      "identity": "binding_id+account+PASSWORD",
+      "classification": "CONDITIONAL_AXIS",
+      "creation": {
+        "status": "DECLARED_CREATE_CANDIDATE",
+        "meaning": "조건부 정확 계정·로그인 식별·검증자 BOUND",
+        "refs": [
+          {
+            "id": "B.BIND_PASSWORD",
+            "source": "S3",
+            "direct_create": true
+          }
+        ],
+        "required_fields": [
+          "F.PASSWORD_BINDING.id",
+          "F.PASSWORD_BINDING.account",
+          "F.PASSWORD_BINDING.login_name",
+          "F.PASSWORD_BINDING.verifier",
+          "F.PASSWORD_BINDING.state"
+        ],
+        "optional_fields": [],
+        "init_contract": null
+      },
+      "state_axes": [
+        {
+          "axis": "ST.CREDENTIAL_BINDING",
+          "source_axis": "ST.CREDENTIAL_BINDING",
+          "field": "F.PASSWORD_BINDING.state",
+          "initial": "BOUND",
+          "terminal": [
+            "REVOKED"
+          ],
+          "values": [
+            "BOUND",
+            "REVOKED"
+          ],
+          "transition_refs": [
+            "ST.CREDENTIAL_BINDING@1"
+          ]
+        }
+      ],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "REVOKED; 새 연결 교체, 원문 비밀번호 금지",
+        "refs": [
+          {
+            "id": "ACT.REVOKE_CREDENTIAL_BINDING",
+            "source": "AXIS_CANDIDATE"
+          }
+        ],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "REVOKED; 새 연결 교체, 원문 비밀번호 금지",
+        "terminal_axes": [
+          {
+            "axis": "ST.CREDENTIAL_BINDING",
+            "values": [
+              "REVOKED"
+            ]
+          }
+        ],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "정확 양 끝 및 범위/참조 보존; 관계 제거와 대상 제거 별개",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "원문 비밀번호 보관 금지",
+        "교체는 새로운 유효 연결; 철회 연결 재사용 금지"
+      ],
+      "no_axis_reason": null,
+      "semantic_pass": false
+    },
+    {
+      "id": "REL.PROVIDER_BINDING",
+      "label": "공식 인증 공급자 연결",
+      "kind": "RELATION",
+      "identity": "binding_id+account+provider+provider subject",
+      "classification": "CONDITIONAL_AXIS",
+      "creation": {
+        "status": "INIT_CONTRACT_CANDIDATE",
+        "meaning": "조건부 공식 제공자와 subject 검증 후 BOUND",
+        "refs": [],
+        "required_fields": [
+          "F.PROVIDER_BINDING.id",
+          "F.PROVIDER_BINDING.account",
+          "F.PROVIDER_BINDING.provider",
+          "F.PROVIDER_BINDING.subject",
+          "F.PROVIDER_BINDING.state"
+        ],
+        "optional_fields": [],
+        "init_contract": "LC-C02"
+      },
+      "state_axes": [
+        {
+          "axis": "ST.CREDENTIAL_BINDING",
+          "source_axis": "ST.CREDENTIAL_BINDING",
+          "field": "F.PROVIDER_BINDING.state",
+          "initial": "BOUND",
+          "terminal": [
+            "REVOKED"
+          ],
+          "values": [
+            "BOUND",
+            "REVOKED"
+          ],
+          "transition_refs": [
+            "ST.CREDENTIAL_BINDING@1"
+          ]
+        }
+      ],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "REVOKED; 인증 방식 미채택",
+        "refs": [
+          {
+            "id": "ACT.REVOKE_CREDENTIAL_BINDING",
+            "source": "AXIS_CANDIDATE"
+          }
+        ],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "REVOKED; 인증 방식 미채택",
+        "terminal_axes": [
+          {
+            "axis": "ST.CREDENTIAL_BINDING",
+            "values": [
+              "REVOKED"
+            ]
+          }
+        ],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "정확 양 끝 및 범위/참조 보존; 관계 제거와 대상 제거 별개",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "공급자 ID와 자연인·내부 계정 ID 동일시 금지",
+        "방식 채택 및 공식 검증 근거 별도"
+      ],
+      "no_axis_reason": null,
+      "semantic_pass": false
+    },
+    {
+      "id": "CTX.AUTH_ATTEMPT",
+      "label": "서비스 인증 시도",
+      "kind": "OCCURRENCE",
+      "identity": "realm+attempt_id",
+      "classification": "EXPLICIT_AXIS",
+      "creation": {
+        "status": "DECLARED_CREATE_CANDIDATE",
+        "meaning": "정확 접속/목적/방식/기한의 STARTED",
+        "refs": [
+          {
+            "id": "B.START_LOGIN",
+            "source": "S3",
+            "direct_create": true
+          },
+          {
+            "id": "ACT.OPEN_SIGNUP_CONTEXT",
+            "source": "AXIS_CANDIDATE",
+            "direct_create": false
+          },
+          {
+            "id": "ACT.OPEN_RECOVERY_CONTEXT",
+            "source": "AXIS_CANDIDATE",
+            "direct_create": false
+          }
+        ],
+        "required_fields": [
+          "F.AUTH_ATTEMPT.id",
+          "F.AUTH_ATTEMPT.visit",
+          "F.AUTH_ATTEMPT.purpose",
+          "F.AUTH_ATTEMPT.method",
+          "F.AUTH_ATTEMPT.phase",
+          "F.AUTH_ATTEMPT.started_at",
+          "F.AUTH_ATTEMPT.expires_at"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.AUTH_ATTEMPT.result",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [
+        {
+          "axis": "ST.AUTH_ATTEMPT_PHASE",
+          "source_axis": "ST.AUTH_ATTEMPT_PHASE",
+          "field": "F.AUTH_ATTEMPT.phase",
+          "initial": "STARTED",
+          "terminal": [
+            "ENDED"
+          ],
+          "values": [
+            "STARTED",
+            "CHALLENGE_REQUIRED",
+            "ENDED"
+          ],
+          "transition_refs": [
+            "ST.AUTH_ATTEMPT_PHASE@1",
+            "ST.AUTH_ATTEMPT_PHASE@2",
+            "ST.AUTH_ATTEMPT_PHASE@3",
+            "ST.AUTH_ATTEMPT_PHASE@4"
+          ]
+        }
+      ],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "추가 인증 및 종료 결과; 세션 발급 분리",
+        "refs": [
+          {
+            "id": "ACT.MARK_AUTH_CHALLENGE",
+            "source": "AXIS_CANDIDATE"
+          },
+          {
+            "id": "ACT.END_AUTH_CONTEXT",
+            "source": "AXIS_CANDIDATE"
+          }
+        ],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "추가 인증 및 종료 결과; 세션 발급 분리",
+        "terminal_axes": [
+          {
+            "axis": "ST.AUTH_ATTEMPT_PHASE",
+            "values": [
+              "ENDED"
+            ]
+          }
+        ],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "관리/처리 종료와 실제 제거·근거 보존 분리",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "종료 상태와 결과 인지 구별",
+        "외부 공식 인증 시도와 동일시 금지"
+      ],
+      "no_axis_reason": null,
+      "semantic_pass": false
+    },
+    {
+      "id": "CTX.SESSION",
+      "label": "서비스 인증 세션",
+      "kind": "RESOURCE",
+      "identity": "realm+session_id+generation",
+      "classification": "EXPLICIT_AXIS",
+      "creation": {
+        "status": "DECLARED_CREATE_CANDIDATE",
+        "meaning": "정확 인증 성공·owner/세대·만료로 ISSUED",
+        "refs": [
+          {
+            "id": "B.ISSUE_SESSION",
+            "source": "S3",
+            "direct_create": true
+          }
+        ],
+        "required_fields": [
+          "F.SESSION.id",
+          "F.SESSION.account",
+          "F.SESSION.attempt",
+          "F.SESSION.generation",
+          "F.SESSION.state",
+          "F.SESSION.issued_at",
+          "F.SESSION.expires_at"
+        ],
+        "optional_fields": [],
+        "init_contract": null
+      },
+      "state_axes": [
+        {
+          "axis": "ST.SESSION_GRANT",
+          "source_axis": "ST.SESSION_GRANT",
+          "field": "F.SESSION.state",
+          "initial": "ISSUED",
+          "terminal": [
+            "BLOCKED"
+          ],
+          "values": [
+            "ISSUED",
+            "BLOCKED"
+          ],
+          "transition_refs": [
+            "ST.SESSION_GRANT@1"
+          ]
+        }
+      ],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "BLOCKED; 토큰 폐기 별개, 재사용 금지",
+        "refs": [
+          {
+            "id": "B.REVOKE_SESSION",
+            "source": "S3"
+          }
+        ],
+        "field_writers": [
+          "B.REVOKE_SESSION"
+        ]
+      },
+      "termination": {
+        "meaning": "BLOCKED; 토큰 폐기 별개, 재사용 금지",
+        "terminal_axes": [
+          {
+            "axis": "ST.SESSION_GRANT",
+            "values": [
+              "BLOCKED"
+            ]
+          }
+        ],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "차단/만료와 실제 자원 폐기 확인 분리; 비밀 보존 금지",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "토큰 원문을 논리 영속 구성으로 강제하지 않음",
+        "계정·세대·만료·권한 조건 별도 검증",
+        "차단 세션 재활성화 금지"
+      ],
+      "no_axis_reason": null,
+      "semantic_pass": false
+    },
+    {
+      "id": "REL.AUTH_SCOPE",
+      "label": "인증 권한 범위 관계",
+      "kind": "RELATION",
+      "identity": "realm+session+generation+account/job+scope",
+      "classification": "RELATION_EXISTENCE",
+      "creation": {
+        "status": "RELATED_ACTION_ONLY",
+        "meaning": "정확 세션·계정·범위 귀속",
+        "refs": [
+          {
+            "id": "B.ISSUE_SESSION",
+            "source": "S3",
+            "direct_create": false
+          },
+          {
+            "id": "B.ISOLATE_EXTERNAL_SESSION",
+            "source": "S3",
+            "direct_create": false
+          }
+        ],
+        "required_fields": [
+          "F.AUTH_SCOPE.session",
+          "F.AUTH_SCOPE.account",
+          "F.AUTH_SCOPE.scope"
+        ],
+        "optional_fields": [],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "현재 권한·유효성 검증 별개",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "현재 권한·유효성 검증 별개",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "정확 양 끝 및 범위/참조 보존; 관계 제거와 대상 제거 별개",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "외부 업무 범위는 정확 외부 계정·목표·세대 필요"
+      ],
+      "no_axis_reason": "정확 범위 관계; 현재 적용은 세션·권한·만료 조건 검증",
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.TARGET_OBSERVATION",
+      "label": "외부 대상 식별 관측 기록",
+      "kind": "RECORD",
+      "identity": "target_observation_id+출처/시점",
+      "classification": "IMMUTABLE_RECORD",
+      "creation": {
+        "status": "RELATED_ACTION_ONLY",
+        "meaning": "정확 탐색 범위·시점·근거 관측 기록 후보",
+        "refs": [
+          {
+            "id": "B.OBSERVE_TARGET",
+            "source": "S3",
+            "direct_create": false
+          }
+        ],
+        "required_fields": [
+          "F.TARGET_OBSERVATION.id",
+          "F.TARGET_OBSERVATION.evidence",
+          "F.TARGET_OBSERVATION.at"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.TARGET_OBSERVATION.target",
+            "condition": "불명일 때 부재 허용"
+          },
+          {
+            "id": "F.TARGET_OBSERVATION.account",
+            "condition": null
+          },
+          {
+            "id": "F.TARGET_OBSERVATION.url",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "새 관측은 새 기록; 미발견≠부재",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "새 관측은 새 기록; 미발견≠부재",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "불변 내용 및 정확 근거·권리·참조 보존; 새 사실은 새 기록",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "공식 대상 식별 불명과 대상 실제 부재 구별"
+      ],
+      "no_axis_reason": "기록 내용 자체는 불변; 현재 적용·권리·보존은 별도",
+      "semantic_pass": false
+    },
+    {
+      "id": "REL.ACCOUNT_LINK",
+      "label": "외부 계정 관리 연결",
+      "kind": "RELATION",
+      "identity": "link_id+service account+platform+official account key",
+      "classification": "RELATION_EXISTENCE",
+      "creation": {
+        "status": "RELATED_ACTION_ONLY",
+        "meaning": "공식 동일성·권한 및 owner 충돌 검사 후 내부 연결",
+        "refs": [
+          {
+            "id": "ACT.CREATE_ACCOUNT_LINK",
+            "source": "AXIS_CANDIDATE",
+            "direct_create": false
+          }
+        ],
+        "required_fields": [
+          "F.ACCOUNT_LINK.id",
+          "F.ACCOUNT_LINK.owner",
+          "F.ACCOUNT_LINK.external",
+          "F.ACCOUNT_LINK.at"
+        ],
+        "optional_fields": [],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "해제≠외부 삭제·세션 폐기, D10 유일성 보류",
+        "refs": [
+          {
+            "id": "ACT.REMOVE_ACCOUNT_LINK",
+            "source": "AXIS_CANDIDATE"
+          }
+        ],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "해제≠외부 삭제·세션 폐기, D10 유일성 보류",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "정확 양 끝 및 범위/참조 보존; 관계 제거와 대상 제거 별개",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "D10 활성 외부 계정 연결 소유자 제한은 후보, 확정 아님",
+        "연결 해제는 외부 계정 삭제/세션 폐기와 다른 효과"
+      ],
+      "no_axis_reason": "관계의 연결 존재 여부; 현재 권한 및 세션은 별도 판정",
+      "semantic_pass": false
+    },
+    {
+      "id": "REL.LESSON_LINK",
+      "label": "레슨 외부 관리 연결",
+      "kind": "RELATION",
+      "identity": "link_id+lesson owner/id+external target ref",
+      "classification": "RELATION_EXISTENCE",
+      "creation": {
+        "status": "DECLARED_CREATE_CANDIDATE",
+        "meaning": "정확 레슨·외부 대상·근거와 명령 결과 원자 생성",
+        "refs": [
+          {
+            "id": "B.CREATE_LINK",
+            "source": "S3",
+            "direct_create": true
+          }
+        ],
+        "required_fields": [
+          "F.LESSON_LINK.id",
+          "F.LESSON_LINK.lesson",
+          "F.LESSON_LINK.target",
+          "F.LESSON_LINK.evidence",
+          "F.LESSON_LINK.at"
+        ],
+        "optional_fields": [],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "내부 연결 제거, 외부 변경 없음",
+        "refs": [
+          {
+            "id": "B.REMOVE_LINK",
+            "source": "S3"
+          }
+        ],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "내부 연결 제거, 외부 변경 없음",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "정확 양 끝 및 범위/참조 보존; 관계 제거와 대상 제거 별개",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "공유 프로필 영향 범위는 별도 검증",
+        "동일 레슨과 정확 외부 관리 대상 1:N 유지",
+        "공식 권한 근거 불명인 상태에서 외부 실행 불가"
+      ],
+      "no_axis_reason": "관계 존재로 표현. 외부 실제 상태는 별도",
+      "semantic_pass": false
+    },
+    {
+      "id": "CTX.EXTERNAL_AUTH",
+      "label": "외부 공식 인증 시도",
+      "kind": "OCCURRENCE",
+      "identity": "owner+platform+job+attempt_id+generation",
+      "classification": "EXPLICIT_AXIS",
+      "creation": {
+        "status": "DECLARED_CREATE_CANDIDATE",
+        "meaning": "정확 업무·플랫폼·세대·기한 STARTED",
+        "refs": [
+          {
+            "id": "B.START_EXTERNAL_AUTH",
+            "source": "S3",
+            "direct_create": true
+          }
+        ],
+        "required_fields": [
+          "F.EXTERNAL_AUTH.id",
+          "F.EXTERNAL_AUTH.owner",
+          "F.EXTERNAL_AUTH.platform",
+          "F.EXTERNAL_AUTH.job",
+          "F.EXTERNAL_AUTH.generation",
+          "F.EXTERNAL_AUTH.phase",
+          "F.EXTERNAL_AUTH.started_at",
+          "F.EXTERNAL_AUTH.expires_at"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.EXTERNAL_AUTH.expected_account",
+            "condition": null
+          },
+          {
+            "id": "F.EXTERNAL_AUTH.result",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [
+        {
+          "axis": "ST.AUTH_ATTEMPT_PHASE",
+          "source_axis": "ST.AUTH_ATTEMPT_PHASE",
+          "field": "F.EXTERNAL_AUTH.phase",
+          "initial": "STARTED",
+          "terminal": [
+            "ENDED"
+          ],
+          "values": [
+            "STARTED",
+            "CHALLENGE_REQUIRED",
+            "ENDED"
+          ],
+          "transition_refs": [
+            "ST.AUTH_ATTEMPT_PHASE@1",
+            "ST.AUTH_ATTEMPT_PHASE@2",
+            "ST.AUTH_ATTEMPT_PHASE@3",
+            "ST.AUTH_ATTEMPT_PHASE@4"
+          ]
+        }
+      ],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "인증 시도 종료/결과 별도, 비밀 수집 금지",
+        "refs": [
+          {
+            "id": "ACT.MARK_AUTH_CHALLENGE",
+            "source": "AXIS_CANDIDATE"
+          },
+          {
+            "id": "ACT.END_AUTH_CONTEXT",
+            "source": "AXIS_CANDIDATE"
+          }
+        ],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "인증 시도 종료/결과 별도, 비밀 수집 금지",
+        "terminal_axes": [
+          {
+            "axis": "ST.AUTH_ATTEMPT_PHASE",
+            "values": [
+              "ENDED"
+            ]
+          }
+        ],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "관리/처리 종료와 실제 제거·근거 보존 분리",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "외부 비밀번호·OTP·본인인증 입력 원문 수집/저장 금지",
+        "사용자 직접 인증과 시스템 권한 확인 구별"
+      ],
+      "no_axis_reason": null,
+      "semantic_pass": false
+    },
+    {
+      "id": "CTX.EXTERNAL_SESSION",
+      "label": "업무 한정 외부 인증 세션",
+      "kind": "RESOURCE",
+      "identity": "owner+platform+account+job+session id+generation",
+      "classification": "EXPLICIT_AXIS",
+      "creation": {
+        "status": "DECLARED_CREATE_CANDIDATE",
+        "meaning": "정확 계정/업무/세대 일시 격리 ISSUED",
+        "refs": [
+          {
+            "id": "B.ISOLATE_EXTERNAL_SESSION",
+            "source": "S3",
+            "direct_create": true
+          }
+        ],
+        "required_fields": [
+          "F.EXTERNAL_SESSION.id",
+          "F.EXTERNAL_SESSION.owner",
+          "F.EXTERNAL_SESSION.account",
+          "F.EXTERNAL_SESSION.attempt",
+          "F.EXTERNAL_SESSION.job",
+          "F.EXTERNAL_SESSION.generation",
+          "F.EXTERNAL_SESSION.state",
+          "F.EXTERNAL_SESSION.issued_at",
+          "F.EXTERNAL_SESSION.expires_at"
+        ],
+        "optional_fields": [],
+        "init_contract": null
+      },
+      "state_axes": [
+        {
+          "axis": "ST.SESSION_GRANT",
+          "source_axis": "ST.SESSION_GRANT",
+          "field": "F.EXTERNAL_SESSION.state",
+          "initial": "ISSUED",
+          "terminal": [
+            "BLOCKED"
+          ],
+          "values": [
+            "ISSUED",
+            "BLOCKED"
+          ],
+          "transition_refs": [
+            "ST.SESSION_GRANT@1"
+          ]
+        }
+      ],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "BLOCKED와 실제 자원 폐기 분리",
+        "refs": [
+          {
+            "id": "B.BLOCK_EXTERNAL_SESSION",
+            "source": "S3"
+          },
+          {
+            "id": "B.DISCARD_EXTERNAL_SESSION",
+            "source": "S3"
+          }
+        ],
+        "field_writers": [
+          "B.BLOCK_EXTERNAL_SESSION"
+        ]
+      },
+      "termination": {
+        "meaning": "BLOCKED와 실제 자원 폐기 분리",
+        "terminal_axes": [
+          {
+            "axis": "ST.SESSION_GRANT",
+            "values": [
+              "BLOCKED"
+            ]
+          }
+        ],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "차단/만료와 실제 자원 폐기 확인 분리; 비밀 보존 금지",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "업무 종료 뒤 차단/폐기 확인 의무; 유지 기능 P2 미활성",
+        "세션 비밀 로그·영구 보존 금지",
+        "다른 owner/account/job/generation으로 이전 금지"
+      ],
+      "no_axis_reason": null,
+      "semantic_pass": false
+    },
+    {
+      "id": "CTX.EXTERNAL_ACCESS",
+      "label": "외부 접근 처리 발생",
+      "kind": "OCCURRENCE",
+      "identity": "owner+platform+account or slot+job+generation",
+      "classification": "EXPLICIT_AXIS",
+      "creation": {
+        "status": "INIT_CONTRACT_CANDIDATE",
+        "meaning": "정확 업무 접근 발생 HUMAN 및 UNBLOCKED 초기화",
+        "refs": [],
+        "required_fields": [
+          "F.EXTERNAL_ACCESS.owner",
+          "F.EXTERNAL_ACCESS.platform",
+          "F.EXTERNAL_ACCESS.job",
+          "F.EXTERNAL_ACCESS.generation",
+          "F.EXTERNAL_ACCESS.scope",
+          "F.EXTERNAL_ACCESS.expiry",
+          "F.EXTERNAL_ACCESS.phase",
+          "F.EXTERNAL_ACCESS.fence"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.EXTERNAL_ACCESS.account",
+            "condition": null
+          },
+          {
+            "id": "F.EXTERNAL_ACCESS.evidence",
+            "condition": null
+          },
+          {
+            "id": "F.EXTERNAL_ACCESS.verification",
+            "condition": null
+          },
+          {
+            "id": "F.EXTERNAL_ACCESS.session",
+            "condition": null
+          }
+        ],
+        "init_contract": "LC-C03"
+      },
+      "state_axes": [
+        {
+          "axis": "ST.EXTERNAL_ACCESS_PHASE",
+          "source_axis": "ST.EXTERNAL_ACCESS_PHASE",
+          "field": "F.EXTERNAL_ACCESS.phase",
+          "initial": "HUMAN",
+          "terminal": [
+            "ENDED"
+          ],
+          "values": [
+            "HUMAN",
+            "VERIFYING",
+            "ENDED"
+          ],
+          "transition_refs": [
+            "ST.EXTERNAL_ACCESS_PHASE@1",
+            "ST.EXTERNAL_ACCESS_PHASE@2",
+            "ST.EXTERNAL_ACCESS_PHASE@3"
+          ]
+        },
+        {
+          "axis": "ST.EXTERNAL_ACCESS_FENCE",
+          "source_axis": "ST.EXTERNAL_ACCESS_FENCE",
+          "field": "F.EXTERNAL_ACCESS.fence",
+          "initial": "UNBLOCKED",
+          "terminal": [
+            "BLOCKED"
+          ],
+          "values": [
+            "UNBLOCKED",
+            "BLOCKED"
+          ],
+          "transition_refs": [
+            "ST.EXTERNAL_ACCESS_FENCE@1"
+          ]
+        }
+      ],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "처리 종료와 검증·차단·자원 폐기 독립",
+        "refs": [
+          {
+            "id": "ACT.BEGIN_EXTERNAL_ACCESS_VERIFY",
+            "source": "AXIS_CANDIDATE"
+          },
+          {
+            "id": "ACT.VERIFY_EXTERNAL_ACCESS",
+            "source": "AXIS_CANDIDATE"
+          },
+          {
+            "id": "ACT.BLOCK_EXTERNAL_ACCESS",
+            "source": "AXIS_CANDIDATE"
+          }
+        ],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "처리 종료와 검증·차단·자원 폐기 독립",
+        "terminal_axes": [
+          {
+            "axis": "ST.EXTERNAL_ACCESS_PHASE",
+            "values": [
+              "ENDED"
+            ]
+          },
+          {
+            "axis": "ST.EXTERNAL_ACCESS_FENCE",
+            "values": [
+              "BLOCKED"
+            ]
+          }
+        ],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "관리/처리 종료와 실제 제거·근거 보존 분리",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "계정 불일치/만료/종료에서 차단",
+        "접근 검증 완료와 실제 외부 쓰기 허용 별개",
+        "자동 접근 검토는 정확 검증 PASS·현재 권한·미차단·동일 owner/account/job/generation/session·미만료·정책 조건 필요; 실제 실행은 mock-only",
+        "차단과 종료·자원 폐기 독립"
+      ],
+      "no_axis_reason": null,
+      "semantic_pass": false
+    },
+    {
+      "id": "CTX.VIEWER_GRANT",
+      "label": "원격 화면 접근 증표",
+      "kind": "RESOURCE",
+      "identity": "owner+grant_id+access generation+purpose",
+      "classification": "EXPLICIT_AXIS",
+      "creation": {
+        "status": "RELATED_ACTION_ONLY",
+        "meaning": "owner/access/generation/purpose/expiry 검증 ISSUED",
+        "refs": [
+          {
+            "id": "ACT.ISSUE_VIEWER_GRANT",
+            "source": "AXIS_CANDIDATE",
+            "direct_create": false
+          }
+        ],
+        "required_fields": [
+          "F.VIEWER_GRANT.owner",
+          "F.VIEWER_GRANT.id",
+          "F.VIEWER_GRANT.access",
+          "F.VIEWER_GRANT.generation",
+          "F.VIEWER_GRANT.purpose",
+          "F.VIEWER_GRANT.expiry",
+          "F.VIEWER_GRANT.state"
+        ],
+        "optional_fields": [],
+        "init_contract": null
+      },
+      "state_axes": [
+        {
+          "axis": "ST.VIEWER_GRANT_LIFECYCLE",
+          "source_axis": "ST.VIEWER_GRANT_LIFECYCLE",
+          "field": "F.VIEWER_GRANT.state",
+          "initial": "ISSUED",
+          "terminal": [
+            "CONSUMED",
+            "REVOKED"
+          ],
+          "values": [
+            "ISSUED",
+            "CONSUMED",
+            "REVOKED"
+          ],
+          "transition_refs": [
+            "ST.VIEWER_GRANT_LIFECYCLE@1",
+            "ST.VIEWER_GRANT_LIFECYCLE@2"
+          ]
+        }
+      ],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "원자 1회 소비 또는 철회; 메모리 전달",
+        "refs": [
+          {
+            "id": "ACT.CONSUME_VIEWER_GRANT",
+            "source": "AXIS_CANDIDATE"
+          },
+          {
+            "id": "ACT.REVOKE_VIEWER_GRANT",
+            "source": "AXIS_CANDIDATE"
+          }
+        ],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "원자 1회 소비 또는 철회; 메모리 전달",
+        "terminal_axes": [
+          {
+            "axis": "ST.VIEWER_GRANT_LIFECYCLE",
+            "values": [
+              "CONSUMED",
+              "REVOKED"
+            ]
+          }
+        ],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "차단/만료와 실제 자원 폐기 확인 분리; 비밀 보존 금지",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "URL·로그에 증표 원문 노출 금지, 메모리 전달, same-origin",
+        "owner/generation/expiry/single-use 검증 및 원자 소비",
+        "finish 이후 입력 차단은 서버 상태와 연동"
+      ],
+      "no_axis_reason": null,
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.PACKAGE",
+      "label": "가격 패키지",
+      "kind": "COMPONENT",
+      "identity": "정확 입력안/목표/버전+패키지 ID",
+      "classification": "PARENT_SCOPED",
+      "creation": {
+        "status": "NO_DIRECT_CREATE_REF_REVIEW",
+        "meaning": "정확 부모·버전·패키지 슬롯 생성",
+        "refs": [],
+        "required_fields": [
+          "F.PACKAGE.id",
+          "F.PACKAGE.title"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.PACKAGE.price",
+            "condition": null
+          },
+          {
+            "id": "F.PACKAGE.description",
+            "condition": null
+          },
+          {
+            "id": "F.PACKAGE.work_days",
+            "condition": null
+          },
+          {
+            "id": "F.PACKAGE.revision_count",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "가변 패키지 수정/제거; 확정본 불변; 공식 규격 별도",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "가변 패키지 수정/제거; 확정본 불변; 공식 규격 별도",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "정확 부모/버전과 수명 공유; 가변 편집만 제거, 확정본 직접 변경 금지",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "플랫폼 규격/가격 단위와 범위 검증 별도",
+        "임의로 외부 패키지 존재 확정 금지"
+      ],
+      "no_axis_reason": "부모 및 정확 버전·항목에 귀속; 독립 수명 없음 후보",
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.EXTRA_OPTION",
+      "label": "추가 유료 옵션",
+      "kind": "COMPONENT",
+      "identity": "정확 부모 입력안/버전/패키지+option_id",
+      "classification": "PARENT_SCOPED",
+      "creation": {
+        "status": "NO_DIRECT_CREATE_REF_REVIEW",
+        "meaning": "정확 부모의 옵션 슬롯 생성",
+        "refs": [],
+        "required_fields": [
+          "F.EXTRA_OPTION.id",
+          "F.EXTRA_OPTION.title"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.EXTRA_OPTION.description",
+            "condition": null
+          },
+          {
+            "id": "F.EXTRA_OPTION.price",
+            "condition": null
+          },
+          {
+            "id": "F.EXTRA_OPTION.extra_days",
+            "condition": null
+          },
+          {
+            "id": "F.EXTRA_OPTION.revision_count",
+            "condition": null
+          },
+          {
+            "id": "F.EXTRA_OPTION.extra_minutes",
+            "condition": null
+          },
+          {
+            "id": "F.EXTRA_OPTION.extra_sessions",
+            "condition": null
+          },
+          {
+            "id": "F.EXTRA_OPTION.extra_items",
+            "condition": null
+          },
+          {
+            "id": "F.EXTRA_OPTION.room_minutes",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "가변 정확 옵션 수정/제거; 확정본 불변",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "가변 정확 옵션 수정/제거; 확정본 불변",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "정확 부모/버전과 수명 공유; 가변 편집만 제거, 확정본 직접 변경 금지",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "추가 시간·횟수·가격 의미를 서로 혼합하지 않음"
+      ],
+      "no_axis_reason": "부모 및 정확 버전·항목에 귀속; 독립 수명 없음 후보",
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.SNAPSHOT",
+      "label": "승인·실행 기준 스냅샷",
+      "kind": "RECORD",
+      "identity": "snapshot_id+lesson revision+scope+digest",
+      "classification": "IMMUTABLE_RECORD",
+      "creation": {
+        "status": "DECLARED_CREATE_CANDIDATE",
+        "meaning": "정확 기준 원본·범위·승인값·digest 고정",
+        "refs": [
+          {
+            "id": "B.SNAPSHOT",
+            "source": "S3",
+            "direct_create": true
+          }
+        ],
+        "required_fields": [
+          "F.SNAPSHOT.id",
+          "F.SNAPSHOT.source",
+          "F.SNAPSHOT.scope",
+          "F.SNAPSHOT.digest",
+          "F.SNAPSHOT.at"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.SNAPSHOT.content",
+            "condition": null
+          },
+          {
+            "id": "F.SNAPSHOT.evidence",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "새 기준은 새 스냅샷, 수락 근거 불변",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "새 기준은 새 스냅샷, 수락 근거 불변",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "불변 내용 및 정확 근거·권리·참조 보존; 새 사실은 새 기록",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "D02 보존 기본 유지",
+        "별도 저장/독립 ID 필요성 최종 반례 검증 HOLD",
+        "변경 원본으로 승인값 자동 대체 금지"
+      ],
+      "no_axis_reason": "내용 불변; 현재 적용/보존/권한은 별도 판정",
+      "semantic_pass": false
+    },
+    {
+      "id": "CTX.SELECTION",
+      "label": "업무 선택 발생",
+      "kind": "OCCURRENCE",
+      "identity": "owner+selection_id+generation",
+      "classification": "EXPLICIT_AXIS",
+      "creation": {
+        "status": "DECLARED_CREATE_CANDIDATE",
+        "meaning": "정확 owner·선택 범위 OPEN",
+        "refs": [
+          {
+            "id": "B.CREATE_SELECTION",
+            "source": "S3",
+            "direct_create": true
+          }
+        ],
+        "required_fields": [
+          "F.SELECTION.id",
+          "F.SELECTION.owner",
+          "F.SELECTION.lesson",
+          "F.SELECTION.platform",
+          "F.SELECTION.kind",
+          "F.SELECTION.generation",
+          "F.SELECTION.phase"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.SELECTION.account",
+            "condition": null
+          },
+          {
+            "id": "F.SELECTION.target",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [
+        {
+          "axis": "ST.SELECTION_LIFECYCLE",
+          "source_axis": "ST.SELECTION_LIFECYCLE",
+          "field": "F.SELECTION.phase",
+          "initial": "OPEN",
+          "terminal": [
+            "REMOVED"
+          ],
+          "values": [
+            "OPEN",
+            "REMOVED"
+          ],
+          "transition_refs": [
+            "ST.SELECTION_LIFECYCLE@1"
+          ]
+        }
+      ],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "수락 전 REMOVED, 수락 후 범위 변경 금지",
+        "refs": [
+          {
+            "id": "ACT.REMOVE_SELECTION",
+            "source": "AXIS_CANDIDATE"
+          }
+        ],
+        "field_writers": [
+          "B.SET_ACCOUNT",
+          "B.SET_TARGET"
+        ]
+      },
+      "termination": {
+        "meaning": "수락 전 REMOVED, 수락 후 범위 변경 금지",
+        "terminal_axes": [
+          {
+            "axis": "ST.SELECTION_LIFECYCLE",
+            "values": [
+              "REMOVED"
+            ]
+          }
+        ],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "관리/처리 종료와 실제 제거·근거 보존 분리",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "미확정 외부 대상을 존재하는 대상으로 가정 금지",
+        "수락된 목표 및 입력 범위는 수락 기록에 고정"
+      ],
+      "no_axis_reason": null,
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.JOB",
+      "label": "플랫폼별 업무",
+      "kind": "ENTITY",
+      "identity": "owner+job_id",
+      "classification": "DERIVED_LIFECYCLE",
+      "creation": {
+        "status": "DECLARED_CREATE_CANDIDATE",
+        "meaning": "레슨·플랫폼·선택의 관리 단위 생성",
+        "refs": [
+          {
+            "id": "B.PREPARE_JOB",
+            "source": "S3",
+            "direct_create": true
+          },
+          {
+            "id": "ACT.CREATE_JOB_INFO",
+            "source": "AXIS_CANDIDATE",
+            "direct_create": false
+          }
+        ],
+        "required_fields": [
+          "F.JOB.id",
+          "F.JOB.owner",
+          "F.JOB.lesson",
+          "F.JOB.platform",
+          "F.JOB.selection",
+          "F.JOB.at"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.JOB.snapshot",
+            "condition": null
+          },
+          {
+            "id": "F.JOB.goals",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "목표별 준비/처분/수락/실행/결과에서 현황 파생; 혼합 상태 금지",
+        "refs": [],
+        "field_writers": [
+          "B.CREATE_GOAL"
+        ]
+      },
+      "termination": {
+        "meaning": "목표별 준비/처분/수락/실행/결과에서 현황 파생; 혼합 상태 금지",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "관리/처리 종료와 실제 제거·근거 보존 분리",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "수락 전 준비 상태와 실행 상태 구별",
+        "목표별 성공 보존, 영향 범위만 보류",
+        "준비 변경이 수락된 업무 범위를 변경하지 않음"
+      ],
+      "no_axis_reason": "준비·수락·실행·결과와 처분에서 현재 업무 표시를 파생; 하나의 혼합 JOB_STATE 축으로 정의하지 않음",
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.GOAL",
+      "label": "업무 목표",
+      "kind": "COMPONENT",
+      "identity": "job_id+goal_id+정확 대상/슬롯/효과 범위",
+      "classification": "PARENT_SCOPED",
+      "creation": {
+        "status": "DECLARED_CREATE_CANDIDATE",
+        "meaning": "정확 업무·목표 효과/조회 및 신규 슬롯 또는 기존 대상",
+        "refs": [
+          {
+            "id": "B.CREATE_GOAL",
+            "source": "S3",
+            "direct_create": true
+          }
+        ],
+        "required_fields": [
+          "F.GOAL.id",
+          "F.GOAL.job",
+          "F.GOAL.kind",
+          "F.GOAL.native_type",
+          "F.GOAL.target_kind",
+          "F.GOAL.support"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.GOAL.target",
+            "condition": "EXISTING에만 1"
+          },
+          {
+            "id": "F.GOAL.new_slot",
+            "condition": "NEW_SLOT에만 1"
+          },
+          {
+            "id": "F.GOAL.effect_scope",
+            "condition": null
+          },
+          {
+            "id": "F.GOAL.fields",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "수락 전 처분/새 준비 세대, 수락 뒤 고정",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "수락 전 처분/새 준비 세대, 수락 뒤 고정",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "정확 부모/버전과 수명 공유; 가변 편집만 제거, 확정본 직접 변경 금지",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "정확 업무 목표와 외부 실행/관측/효과 판정 분리",
+        "외부 삭제 목표는 D04 P1 후보이며 공식 허용 전 차단"
+      ],
+      "no_axis_reason": "부모 및 정확 버전·항목에 귀속; 독립 수명 없음 후보",
+      "semantic_pass": false
+    },
+    {
+      "id": "CTX.JOB_PREPARATION",
+      "label": "업무 준비 발생",
+      "kind": "OCCURRENCE",
+      "identity": "owner+preparation_id+generation+goal",
+      "classification": "EXPLICIT_AXIS",
+      "creation": {
+        "status": "INIT_CONTRACT_CANDIDATE",
+        "meaning": "정확 goal·snapshot·새 세대 UNPREPARED",
+        "refs": [],
+        "required_fields": [
+          "F.JOB_PREPARATION.owner",
+          "F.JOB_PREPARATION.id",
+          "F.JOB_PREPARATION.generation",
+          "F.JOB_PREPARATION.goal",
+          "F.JOB_PREPARATION.snapshot",
+          "F.JOB_PREPARATION.phase"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.JOB_PREPARATION.input_plan",
+            "condition": null
+          },
+          {
+            "id": "F.JOB_PREPARATION.rules",
+            "condition": null
+          },
+          {
+            "id": "F.JOB_PREPARATION.disposition",
+            "condition": null
+          }
+        ],
+        "init_contract": "LC-C04"
+      },
+      "state_axes": [
+        {
+          "axis": "ST.PREP_PHASE",
+          "source_axis": "ST.PREP_PHASE",
+          "field": "F.JOB_PREPARATION.phase",
+          "initial": "UNPREPARED",
+          "terminal": [
+            "ASSESSED"
+          ],
+          "values": [
+            "UNPREPARED",
+            "PREPARING",
+            "ASSESSED"
+          ],
+          "transition_refs": [
+            "ST.PREP_PHASE@1",
+            "ST.PREP_PHASE@2"
+          ]
+        }
+      ],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "PREPARING→ASSESSED; READY 판정 별개",
+        "refs": [
+          {
+            "id": "ACT.START_PREPARATION",
+            "source": "AXIS_CANDIDATE"
+          },
+          {
+            "id": "ACT.COMPLETE_PREPARATION",
+            "source": "AXIS_CANDIDATE"
+          }
+        ],
+        "field_writers": [
+          "B.CREATE_INPUT_PLAN",
+          "B.SET_HELD",
+          "B.SET_EXCLUDED"
+        ]
+      },
+      "termination": {
+        "meaning": "PREPARING→ASSESSED; READY 판정 별개",
+        "terminal_axes": [
+          {
+            "axis": "ST.PREP_PHASE",
+            "values": [
+              "ASSESSED"
+            ]
+          }
+        ],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "관리/처리 종료와 실제 제거·근거 보존 분리",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "정확 세대·규칙·원본 변경 시 이전 결과를 현재에 적용 금지",
+        "ASSESSED는 결과 기록 완료; READY 또는 실행 성공 아님"
+      ],
+      "no_axis_reason": null,
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.INPUT_PLAN",
+      "label": "플랫폼 입력안 버전",
+      "kind": "RECORD",
+      "identity": "job+goal+input_plan_id+version",
+      "classification": "IMMUTABLE_RECORD",
+      "creation": {
+        "status": "DECLARED_CREATE_CANDIDATE",
+        "meaning": "정확 goal·snapshot·규칙·후보값의 버전 기록",
+        "refs": [
+          {
+            "id": "B.CREATE_INPUT_PLAN",
+            "source": "S3",
+            "direct_create": true
+          }
+        ],
+        "required_fields": [
+          "F.INPUT_PLAN.id",
+          "F.INPUT_PLAN.version",
+          "F.INPUT_PLAN.job",
+          "F.INPUT_PLAN.goal",
+          "F.INPUT_PLAN.snapshot",
+          "F.INPUT_PLAN.at"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.INPUT_PLAN.rules",
+            "condition": null
+          },
+          {
+            "id": "F.INPUT_PLAN.inputs",
+            "condition": null
+          },
+          {
+            "id": "F.INPUT_PLAN.packages",
+            "condition": null
+          },
+          {
+            "id": "F.INPUT_PLAN.options",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "확정 버전 불변, 새 버전 저장 계약 보류",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "확정 버전 불변, 새 버전 저장 계약 보류",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "불변 내용 및 정확 근거·권리·참조 보존; 새 사실은 새 기록",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "정확 승인 버전은 불변",
+        "승인되기 전 모든 중간본을 보존하는 정책은 미결정",
+        "입력안과 원본은 별도; 자동 외부 반영 아님"
+      ],
+      "no_axis_reason": "내용 불변; 현재 적용/보존/권한은 별도 판정",
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.INPUT_EDIT",
+      "label": "입력안 편집 발생",
+      "kind": "OCCURRENCE",
+      "identity": "owner+edit_id+exact plan/base version",
+      "classification": "EXPLICIT_AXIS",
+      "creation": {
+        "status": "DECLARED_CREATE_CANDIDATE",
+        "meaning": "정확 입력안 기준·owner·세대 OPEN",
+        "refs": [
+          {
+            "id": "B.START_INPUT_EDIT",
+            "source": "S3",
+            "direct_create": true
+          }
+        ],
+        "required_fields": [
+          "F.INPUT_EDIT.id",
+          "F.INPUT_EDIT.owner",
+          "F.INPUT_EDIT.base",
+          "F.INPUT_EDIT.generation",
+          "F.INPUT_EDIT.phase",
+          "F.INPUT_EDIT.at"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.INPUT_EDIT.changes",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [
+        {
+          "axis": "ST.INPUT_EDIT_LIFECYCLE",
+          "source_axis": "ST.INPUT_EDIT_LIFECYCLE",
+          "field": "F.INPUT_EDIT.phase",
+          "initial": "OPEN",
+          "terminal": [
+            "SAVED",
+            "DISCARDED"
+          ],
+          "values": [
+            "OPEN",
+            "SAVED",
+            "DISCARDED"
+          ],
+          "transition_refs": [
+            "ST.INPUT_EDIT_LIFECYCLE@1",
+            "ST.INPUT_EDIT_LIFECYCLE@2"
+          ]
+        }
+      ],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "가변 후보 편집, DISCARDED; SAVED 계약 보류",
+        "refs": [
+          {
+            "id": "B.DISCARD_INPUT_EDIT",
+            "source": "S3"
+          }
+        ],
+        "field_writers": [
+          "B.DISCARD_INPUT_EDIT"
+        ]
+      },
+      "termination": {
+        "meaning": "가변 후보 편집, DISCARDED; SAVED 계약 보류",
+        "terminal_axes": [
+          {
+            "axis": "ST.INPUT_EDIT_LIFECYCLE",
+            "values": [
+              "SAVED",
+              "DISCARDED"
+            ]
+          }
+        ],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "관리/처리 종료와 실제 제거·근거 보존 분리",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "SAVED 효과 계약 미확정; 구현 전 HOLD",
+        "원본 적용 선택 시 레슨 편집 저장의 별도 경로 필요"
+      ],
+      "no_axis_reason": null,
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.INPUT",
+      "label": "플랫폼 입력 후보",
+      "kind": "COMPONENT",
+      "identity": "plan/version+field/parent+candidate_id",
+      "classification": "PARENT_SCOPED",
+      "creation": {
+        "status": "NO_DIRECT_CREATE_REF_REVIEW",
+        "meaning": "정확 입력안 버전·반복 주소의 후보 기록",
+        "refs": [],
+        "required_fields": [
+          "F.INPUT.id",
+          "F.INPUT.selector",
+          "F.INPUT.value",
+          "F.INPUT.origin"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.INPUT.evidence",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "변환값 산출과 후보 생성 분리, 편집 적용 별도",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "변환값 산출과 후보 생성 분리, 편집 적용 별도",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "정확 부모/버전과 수명 공유; 가변 편집만 제거, 확정본 직접 변경 금지",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "후보 없음은 주소의 값 부재로 표현; 가짜 후보 ID 금지",
+        "후보가 있어도 규칙 충족/외부 쓰기 성공 아님",
+        "selector.field와 value.field 일치; 정확 입력안·부모·버전 후보값만."
+      ],
+      "no_axis_reason": "부모 및 정확 버전·항목에 귀속; 독립 수명 없음 후보",
+      "semantic_pass": false
+    },
+    {
+      "id": "CTX.EXTRACTION_RUN",
+      "label": "정보 추출 발생",
+      "kind": "OCCURRENCE",
+      "identity": "owner+edit_id+request+generation",
+      "classification": "EXPLICIT_AXIS",
+      "creation": {
+        "status": "INIT_CONTRACT_CANDIDATE",
+        "meaning": "정확 요청·편집 세대·자료·주소 집합 RECEIVED",
+        "refs": [],
+        "required_fields": [
+          "F.EXTRACTION_RUN.owner",
+          "F.EXTRACTION_RUN.edit",
+          "F.EXTRACTION_RUN.request",
+          "F.EXTRACTION_RUN.generation",
+          "F.EXTRACTION_RUN.materials",
+          "F.EXTRACTION_RUN.base_edit_revision",
+          "F.EXTRACTION_RUN.selectors",
+          "F.EXTRACTION_RUN.phase"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.EXTRACTION_RUN.outcome",
+            "condition": null
+          },
+          {
+            "id": "F.EXTRACTION_RUN.candidates",
+            "condition": null
+          }
+        ],
+        "init_contract": "LC-C05"
+      },
+      "state_axes": [
+        {
+          "axis": "ST.EXTRACTION_PHASE",
+          "source_axis": "ST.EXTRACTION_PHASE",
+          "field": "F.EXTRACTION_RUN.phase",
+          "initial": "RECEIVED",
+          "terminal": [
+            "ENDED"
+          ],
+          "values": [
+            "RECEIVED",
+            "RUNNING",
+            "ENDED"
+          ],
+          "transition_refs": [
+            "ST.EXTRACTION_PHASE@1",
+            "ST.EXTRACTION_PHASE@2",
+            "ST.EXTRACTION_PHASE@3"
+          ]
+        }
+      ],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "RUNNING/ENDED와 후보 집합/실패 구별",
+        "refs": [
+          {
+            "id": "ACT.START_EXTRACTION",
+            "source": "AXIS_CANDIDATE"
+          },
+          {
+            "id": "ACT.END_EXTRACTION",
+            "source": "AXIS_CANDIDATE"
+          }
+        ],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "RUNNING/ENDED와 후보 집합/실패 구별",
+        "terminal_axes": [
+          {
+            "axis": "ST.EXTRACTION_PHASE",
+            "values": [
+              "ENDED"
+            ]
+          }
+        ],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "관리/처리 종료와 실제 제거·근거 보존 분리",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "이미 도출해야 할 값은 입력 전제 아님",
+        "정형 입력/단순 첨부에는 추출 발생 없음",
+        "후보 생성과 선택/반영/확정 저장 분리"
+      ],
+      "no_axis_reason": null,
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.EXTRACT",
+      "label": "정보 추출 후보",
+      "kind": "COMPONENT",
+      "identity": "정확 추출 발생+자료/버전+편집 세대+field+candidate_id",
+      "classification": "PARENT_SCOPED",
+      "creation": {
+        "status": "NO_DIRECT_CREATE_REF_REVIEW",
+        "meaning": "정확 추출 발생·주소·근거 후보 생성",
+        "refs": [],
+        "required_fields": [
+          "F.EXTRACT.id",
+          "F.EXTRACT.run",
+          "F.EXTRACT.selector",
+          "F.EXTRACT.value",
+          "F.EXTRACT.evidence"
+        ],
+        "optional_fields": [],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "결정/반영/확정 저장 별도; 새 추출 새 기록",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "결정/반영/확정 저장 별도; 새 추출 새 기록",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "정확 부모/버전과 수명 공유; 가변 편집만 제거, 확정본 직접 변경 금지",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "원문 및 근거 없는 값 생성 금지",
+        "사용 결정과 실제 반영 별도",
+        "selector.field와 value.field 일치; 정확 원문·목표 주소 연결."
+      ],
+      "no_axis_reason": "부모 및 정확 버전·항목에 귀속; 독립 수명 없음 후보",
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.QUESTION",
+      "label": "정보 보완 질문",
+      "kind": "COMPONENT",
+      "identity": "정확 입력안 버전+selector+question_id",
+      "classification": "PARENT_SCOPED",
+      "creation": {
+        "status": "DECLARED_CREATE_CANDIDATE",
+        "meaning": "정확 입력안·검증 결과·주소 보완 질문 생성",
+        "refs": [
+          {
+            "id": "B.CREATE_QUESTION",
+            "source": "S3",
+            "direct_create": true
+          }
+        ],
+        "required_fields": [
+          "F.QUESTION.id",
+          "F.QUESTION.selector",
+          "F.QUESTION.check",
+          "F.QUESTION.prompt"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.QUESTION.alternatives",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "대안 제시와 값 반영 별개, 새 세대 새 질문",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "대안 제시와 값 반영 별개, 새 세대 새 질문",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "정확 부모/버전과 수명 공유; 가변 편집만 제거, 확정본 직접 변경 금지",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "질문을 만든 것과 보완값을 적용한 것은 별개"
+      ],
+      "no_axis_reason": "부모 및 정확 버전·항목에 귀속; 독립 수명 없음 후보",
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.ALTERNATIVE",
+      "label": "정보 보완 대안",
+      "kind": "COMPONENT",
+      "identity": "question+rule revision+field/parent+candidate_id",
+      "classification": "PARENT_SCOPED",
+      "creation": {
+        "status": "NO_DIRECT_CREATE_REF_REVIEW",
+        "meaning": "정확 질문·규칙·주소의 보완 대안 생성",
+        "refs": [],
+        "required_fields": [
+          "F.ALTERNATIVE.id",
+          "F.ALTERNATIVE.question",
+          "F.ALTERNATIVE.value",
+          "F.ALTERNATIVE.rule"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.ALTERNATIVE.evidence",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "선택과 반영 구별, 부모 질문 귀속",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "선택과 반영 구별, 부모 질문 귀속",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "정확 부모/버전과 수명 공유; 가변 편집만 제거, 확정본 직접 변경 금지",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "선택과 반영 구별; 규칙 충족 별도 검증",
+        "대안 value.field는 귀속 질문의 selector.field와 일치하고 정확 반복 주소 상속."
+      ],
+      "no_axis_reason": "부모 및 정확 버전·항목에 귀속; 독립 수명 없음 후보",
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.CONFLICT",
+      "label": "정보 충돌 항목",
+      "kind": "COMPONENT",
+      "identity": "exact edit/base/current/field+conflict_id",
+      "classification": "PARENT_SCOPED",
+      "creation": {
+        "status": "RELATED_ACTION_ONLY",
+        "meaning": "정확 주소·기준/현재/편집값 비교 기록 후보",
+        "refs": [
+          {
+            "id": "B.CREATE_DIFF",
+            "source": "S3",
+            "direct_create": false
+          }
+        ],
+        "required_fields": [
+          "F.CONFLICT.id",
+          "F.CONFLICT.edit",
+          "F.CONFLICT.selector",
+          "F.CONFLICT.base",
+          "F.CONFLICT.current",
+          "F.CONFLICT.saved_value",
+          "F.CONFLICT.edited_value"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.CONFLICT.evidence",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "선택·CAS 저장 별도; 새 비교 새 기록",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "선택·CAS 저장 별도; 새 비교 새 기록",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "정확 부모/버전과 수명 공유; 가변 편집만 제거, 확정본 직접 변경 금지",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "비교 결과와 충돌 규칙 판정, 사용자 선택, 저장을 분리",
+        "saved_value.field·edited_value.field는 selector.field와 같아야 하며 최신 확정 버전 및 정확 편집 세대의 동일 항목 대응 검증."
+      ],
+      "no_axis_reason": "부모 및 정확 버전·항목에 귀속; 독립 수명 없음 후보",
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.DIRECT_DRAFT",
+      "label": "직접 수행용 작성안",
+      "kind": "COMPONENT",
+      "identity": "job+input version+support rule",
+      "classification": "PARENT_SCOPED",
+      "creation": {
+        "status": "NO_DIRECT_CREATE_REF_REVIEW",
+        "meaning": "정확 업무·입력안·지원 규칙 작성안",
+        "refs": [],
+        "required_fields": [
+          "F.DIRECT_DRAFT.job",
+          "F.DIRECT_DRAFT.input",
+          "F.DIRECT_DRAFT.version",
+          "F.DIRECT_DRAFT.rule",
+          "F.DIRECT_DRAFT.at"
+        ],
+        "optional_fields": [],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "입력/규칙 변경 시 새 작성안, 외부 효과 없음",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "입력/규칙 변경 시 새 작성안, 외부 효과 없음",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "정확 부모/버전과 수명 공유; 가변 편집만 제거, 확정본 직접 변경 금지",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "내부 작성안 준비를 외부 등록/실행 성공으로 표현 금지"
+      ],
+      "no_axis_reason": "부모 및 정확 버전·항목에 귀속; 독립 수명 없음 후보",
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.INFO_APPROVAL",
+      "label": "정보 승인 기록",
+      "kind": "RECORD",
+      "identity": "approval_id+actor+input/version/scope+time",
+      "classification": "IMMUTABLE_RECORD",
+      "creation": {
+        "status": "RELATED_ACTION_ONLY",
+        "meaning": "의사 수신 후 정확 입력안·범위·digest 불변 기록",
+        "refs": [
+          {
+            "id": "B.DECIDE_INFO",
+            "source": "S3",
+            "direct_create": false
+          }
+        ],
+        "required_fields": [
+          "F.INFO_APPROVAL.id",
+          "F.INFO_APPROVAL.actor",
+          "F.INFO_APPROVAL.owner",
+          "F.INFO_APPROVAL.input",
+          "F.INFO_APPROVAL.scope",
+          "F.INFO_APPROVAL.digest",
+          "F.INFO_APPROVAL.decision",
+          "F.INFO_APPROVAL.at"
+        ],
+        "optional_fields": [],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "결정 동작이 직접 기록 생성 아님, 새 승인/철회 근거",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "결정 동작이 직접 기록 생성 아님, 새 승인/철회 근거",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "불변 내용 및 정확 근거·권리·참조 보존; 새 사실은 새 기록",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "기록을 변경하지 않음",
+        "현재 버전/범위/철회 근거로 유효성 별도 판정"
+      ],
+      "no_axis_reason": "내용 불변; 현재 적용/보존/권한은 별도 판정",
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.EXEC_APPROVAL",
+      "label": "실행 승인 기록",
+      "kind": "RECORD",
+      "identity": "approval_id+actor+job+exact goals/input refs/account/scope+time",
+      "classification": "IMMUTABLE_RECORD",
+      "creation": {
+        "status": "RELATED_ACTION_ONLY",
+        "meaning": "의사 수신 후 목표/계정/정보 승인/범위 고정 기록",
+        "refs": [
+          {
+            "id": "B.DECIDE_EXEC",
+            "source": "S3",
+            "direct_create": false
+          }
+        ],
+        "required_fields": [
+          "F.EXEC_APPROVAL.id",
+          "F.EXEC_APPROVAL.actor",
+          "F.EXEC_APPROVAL.owner",
+          "F.EXEC_APPROVAL.job",
+          "F.EXEC_APPROVAL.goals",
+          "F.EXEC_APPROVAL.account",
+          "F.EXEC_APPROVAL.info",
+          "F.EXEC_APPROVAL.scope",
+          "F.EXEC_APPROVAL.decision",
+          "F.EXEC_APPROVAL.at"
+        ],
+        "optional_fields": [],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "수락 전 철회, 수락 후 원복 금지",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "수락 전 철회, 수락 후 원복 금지",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "불변 내용 및 정확 근거·권리·참조 보존; 새 사실은 새 기록",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "정보 승인·실행 승인·실행 수락·외부 효과 분리",
+        "승인 기록이 공식 대행 허용 근거 아님",
+        "수락 후 범위 변경 금지"
+      ],
+      "no_axis_reason": "내용 불변; 현재 적용/보존/권한은 별도 판정",
+      "semantic_pass": false
+    },
+    {
+      "id": "CTX.APPROVAL_REVOCATION",
+      "label": "승인 철회 발생",
+      "kind": "OCCURRENCE",
+      "identity": "owner+request key+approval reference",
+      "classification": "OCCURRENCE_NECESSITY_HOLD",
+      "creation": {
+        "status": "RELATED_ACTION_ONLY",
+        "meaning": "정확 승인·owner·범위 철회 발생 후보",
+        "refs": [
+          {
+            "id": "ACT.APPLY_APPROVAL_WITHDRAWAL",
+            "source": "AXIS_CANDIDATE",
+            "direct_create": false
+          }
+        ],
+        "required_fields": [
+          "F.APPROVAL_REVOCATION.owner",
+          "F.APPROVAL_REVOCATION.request",
+          "F.APPROVAL_REVOCATION.approval",
+          "F.APPROVAL_REVOCATION.scope",
+          "F.APPROVAL_REVOCATION.actor",
+          "F.APPROVAL_REVOCATION.at"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.APPROVAL_REVOCATION.evidence",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "원기록 불변; 독립 처리 진행 필요성 보류",
+        "refs": [
+          {
+            "id": "B.INVALIDATE_APPROVAL",
+            "source": "S3"
+          }
+        ],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "원기록 불변; 독립 처리 진행 필요성 보류",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "관리/처리 종료와 실제 제거·근거 보존 분리",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "일반 사용자 중단 버튼/실행 후 되돌리기 기능 추가 아님",
+        "수락 전 철회 및 정확 효력 확인 계약 필요"
+      ],
+      "no_axis_reason": "독립 처리 수명 필요성 미확인; 현재 승인 적용 판정과 구별",
+      "semantic_pass": false
+    },
+    {
+      "id": "REL.APPROVAL_BINDING",
+      "label": "승인 대상 관계",
+      "kind": "RELATION",
+      "identity": "approval+target/version+scope",
+      "classification": "RELATION_EXISTENCE",
+      "creation": {
+        "status": "NO_DIRECT_CREATE_REF_REVIEW",
+        "meaning": "승인과 정확 대상·버전·범위 원자 귀속",
+        "refs": [],
+        "required_fields": [
+          "F.APPROVAL_BINDING.approval",
+          "F.APPROVAL_BINDING.target",
+          "F.APPROVAL_BINDING.scope"
+        ],
+        "optional_fields": [],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "불변, 새 승인으로 대체",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "불변, 새 승인으로 대체",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "정확 양 끝 및 범위/참조 보존; 관계 제거와 대상 제거 별개",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [],
+      "no_axis_reason": "기록에 귀속된 고정 관계; 현재 적용 별도",
+      "semantic_pass": false
+    },
+    {
+      "id": "REL.CONTAINS",
+      "label": "부모 포함 관계",
+      "kind": "RELATION",
+      "identity": "parent type/id/version+child type/id 또는 selector",
+      "classification": "RELATION_EXISTENCE",
+      "creation": {
+        "status": "NO_DIRECT_CREATE_REF_REVIEW",
+        "meaning": "정확 부모/버전/항목 포함 관계",
+        "refs": [],
+        "required_fields": [
+          "F.CONTAINS.parent",
+          "F.CONTAINS.child"
+        ],
+        "optional_fields": [],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "가변 부모만 수정; 고정본 직접 제거 금지",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "가변 부모만 수정; 고정본 직접 제거 금지",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "정확 양 끝 및 범위/참조 보존; 관계 제거와 대상 제거 별개",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "항목 순번·내용은 독립 동일성 아님",
+        "부모 없는 독립 구성 요소를 가정하지 않음"
+      ],
+      "no_axis_reason": "부모 버전의 구성 사실로 표현",
+      "semantic_pass": false
+    },
+    {
+      "id": "REL.EVIDENCE_REFERENCE",
+      "label": "근거 참조 관계",
+      "kind": "RELATION",
+      "identity": "record/type/id/version+evidence_id+reference_role",
+      "classification": "RELATION_EXISTENCE",
+      "creation": {
+        "status": "NO_DIRECT_CREATE_REF_REVIEW",
+        "meaning": "정확 대상 기록·근거·역할 연결",
+        "refs": [],
+        "required_fields": [
+          "F.EVIDENCE_REFERENCE.target",
+          "F.EVIDENCE_REFERENCE.evidence",
+          "F.EVIDENCE_REFERENCE.role"
+        ],
+        "optional_fields": [],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "고정 기록 불변, 새 근거로 새 기록",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "고정 기록 불변, 새 근거로 새 기록",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "정확 양 끝 및 범위/참조 보존; 관계 제거와 대상 제거 별개",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [],
+      "no_axis_reason": "참조의 존재 사실; 근거 적용 판정은 별도",
+      "semantic_pass": false
+    },
+    {
+      "id": "CTX.INTERNAL_COMMAND",
+      "label": "내부 명령 처리 발생",
+      "kind": "OCCURRENCE",
+      "identity": "owner+kind+target/new slot+key; payload digest 별도",
+      "classification": "EXPLICIT_AXIS",
+      "creation": {
+        "status": "DECLARED_CREATE_CANDIDATE",
+        "meaning": "정확 owner/key/digest/세대 RECEIVED",
+        "refs": [
+          {
+            "id": "B.RECEIVE_SAVE_NEW",
+            "source": "S3",
+            "direct_create": true
+          },
+          {
+            "id": "B.RECEIVE_SAVE_EXISTING",
+            "source": "S3",
+            "direct_create": true
+          },
+          {
+            "id": "B.RECEIVE_LINK_REQUEST",
+            "source": "S3",
+            "direct_create": true
+          },
+          {
+            "id": "B.RECEIVE_EXEC_REQUEST",
+            "source": "S3",
+            "direct_create": true
+          }
+        ],
+        "required_fields": [
+          "F.INTERNAL_COMMAND.request",
+          "F.INTERNAL_COMMAND.phase",
+          "F.INTERNAL_COMMAND.generation",
+          "F.INTERNAL_COMMAND.at"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.INTERNAL_COMMAND.result",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [
+        {
+          "axis": "ST.COMMAND_PROCESSING",
+          "source_axis": "ST.COMMAND_COMMIT",
+          "field": "F.INTERNAL_COMMAND.phase",
+          "initial": "RECEIVED",
+          "terminal": [
+            "ENDED"
+          ],
+          "values": [
+            "RECEIVED",
+            "PROCESSING",
+            "ENDED"
+          ],
+          "transition_refs": [
+            "ST.COMMAND_COMMIT@1",
+            "ST.COMMAND_COMMIT@2",
+            "ST.COMMAND_COMMIT@3",
+            "ST.COMMAND_COMMIT@4",
+            "ST.COMMAND_COMMIT@5",
+            "ST.COMMAND_COMMIT@6",
+            "ST.COMMAND_COMMIT@7"
+          ]
+        }
+      ],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "처리 종료와 권위 결과·영수증/인지 분리, 원자 효과 및 지연 차단",
+        "refs": [
+          {
+            "id": "ACT.START_INTERNAL_COMMAND",
+            "source": "AXIS_CANDIDATE"
+          },
+          {
+            "id": "ACT.REJECT_INTERNAL_COMMAND",
+            "source": "AXIS_CANDIDATE"
+          },
+          {
+            "id": "ACT.FINALIZE_NO_COMMIT",
+            "source": "AXIS_CANDIDATE"
+          },
+          {
+            "id": "B.SAVE_NEW",
+            "source": "S3"
+          },
+          {
+            "id": "B.SAVE_EXISTING",
+            "source": "S3"
+          },
+          {
+            "id": "B.CREATE_LINK",
+            "source": "S3"
+          },
+          {
+            "id": "B.ACCEPT_EXECUTION",
+            "source": "S3"
+          },
+          {
+            "id": "ACT.CD_PERSIST_INTERNAL_DRAFT",
+            "source": "TERM_DELTA"
+          }
+        ],
+        "field_writers": [
+          "B.SAVE_NEW",
+          "B.SAVE_EXISTING",
+          "B.CREATE_LINK",
+          "B.ACCEPT_EXECUTION"
+        ]
+      },
+      "termination": {
+        "meaning": "처리 종료와 권위 결과·영수증/인지 분리, 원자 효과 및 지연 차단",
+        "terminal_axes": [
+          {
+            "axis": "ST.COMMAND_PROCESSING",
+            "values": [
+              "ENDED"
+            ]
+          }
+        ],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "관리/처리 종료와 실제 제거·근거 보존 분리",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "명령 기록 부재는 객체 부재; 실패가 아님",
+        "효과와 결과 기록 원자 확정",
+        "지연 반영 가능하면 미반영 확정 금지"
+      ],
+      "no_axis_reason": null,
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.ACCEPTED_EXECUTION",
+      "label": "실행 수락 기록",
+      "kind": "RECORD",
+      "identity": "accepted_id+job+request key+exact approval/input refs",
+      "classification": "IMMUTABLE_RECORD",
+      "creation": {
+        "status": "DECLARED_CREATE_CANDIDATE",
+        "meaning": "정확 승인·고정 입력·목표·명령 결과 원자 수락 기록",
+        "refs": [
+          {
+            "id": "B.ACCEPT_EXECUTION",
+            "source": "S3",
+            "direct_create": true
+          }
+        ],
+        "required_fields": [
+          "F.ACCEPTED_EXECUTION.id",
+          "F.ACCEPTED_EXECUTION.job",
+          "F.ACCEPTED_EXECUTION.approval",
+          "F.ACCEPTED_EXECUTION.inputs",
+          "F.ACCEPTED_EXECUTION.key",
+          "F.ACCEPTED_EXECUTION.at"
+        ],
+        "optional_fields": [],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "수락 범위 변경 금지, 실제 쓰기 별개",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "수락 범위 변경 금지, 실제 쓰기 별개",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "불변 내용 및 정확 근거·권리·참조 보존; 새 사실은 새 기록",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "수락 목표 및 입력 범위 변경 금지",
+        "수락 후 실제 쓰기 성공 아님",
+        "정확 명령 결과와 수락 생성 원자적"
+      ],
+      "no_axis_reason": "내용 불변; 현재 적용/보존/권한은 별도 판정",
+      "semantic_pass": false
+    },
+    {
+      "id": "REL.ACCEPTANCE_FREEZE",
+      "label": "수락 범위 고정 관계",
+      "kind": "RELATION",
+      "identity": "accepted_id+reference role+exact target/version",
+      "classification": "RELATION_EXISTENCE",
+      "creation": {
+        "status": "RELATED_ACTION_ONLY",
+        "meaning": "수락과 정확 고정 입력/대상 관계 동일 원자 그룹",
+        "refs": [
+          {
+            "id": "B.ACCEPT_EXECUTION",
+            "source": "S3",
+            "direct_create": false
+          }
+        ],
+        "required_fields": [
+          "F.ACCEPTANCE_FREEZE.acceptance",
+          "F.ACCEPTANCE_FREEZE.target",
+          "F.ACCEPTANCE_FREEZE.role"
+        ],
+        "optional_fields": [],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "불변, 새 수락만",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "불변, 새 수락만",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "정확 양 끝 및 범위/참조 보존; 관계 제거와 대상 제거 별개",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [],
+      "no_axis_reason": "불변 수락 범위의 연결 사실; 변경은 새 준비/승인",
+      "semantic_pass": false
+    },
+    {
+      "id": "CTX.WORK_EXECUTION",
+      "label": "수락 업무 실행 발생",
+      "kind": "OCCURRENCE",
+      "identity": "owner+accepted target work+execution generation",
+      "classification": "EXPLICIT_AXIS",
+      "creation": {
+        "status": "INIT_CONTRACT_CANDIDATE",
+        "meaning": "정확 수락 내 목표별 발생 ACCEPTED",
+        "refs": [],
+        "required_fields": [
+          "F.WORK_EXECUTION.owner",
+          "F.WORK_EXECUTION.accepted",
+          "F.WORK_EXECUTION.goal",
+          "F.WORK_EXECUTION.generation",
+          "F.WORK_EXECUTION.phase"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.WORK_EXECUTION.cleanup",
+            "condition": null
+          }
+        ],
+        "init_contract": "LC-C06"
+      },
+      "state_axes": [
+        {
+          "axis": "ST.WORK_LIFECYCLE",
+          "source_axis": "ST.WORK_LIFECYCLE",
+          "field": "F.WORK_EXECUTION.phase",
+          "initial": "ACCEPTED",
+          "terminal": [
+            "ENDED"
+          ],
+          "values": [
+            "ACCEPTED",
+            "RUNNING",
+            "FENCING",
+            "ENDED"
+          ],
+          "transition_refs": [
+            "ST.WORK_LIFECYCLE@1",
+            "ST.WORK_LIFECYCLE@2",
+            "ST.WORK_LIFECYCLE@3",
+            "ST.WORK_LIFECYCLE@4",
+            "ST.WORK_LIFECYCLE@5",
+            "ST.WORK_LIFECYCLE@6"
+          ]
+        }
+      ],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "RUNNING/FENCING/ENDED; 효과·정리 별도",
+        "refs": [
+          {
+            "id": "ACT.START_WORK_EXECUTION",
+            "source": "AXIS_CANDIDATE"
+          },
+          {
+            "id": "ACT.FENCE_WORK_EXECUTION",
+            "source": "AXIS_CANDIDATE"
+          },
+          {
+            "id": "ACT.END_WORK_EXECUTION",
+            "source": "AXIS_CANDIDATE"
+          }
+        ],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "RUNNING/FENCING/ENDED; 효과·정리 별도",
+        "terminal_axes": [
+          {
+            "axis": "ST.WORK_LIFECYCLE",
+            "values": [
+              "ENDED"
+            ]
+          }
+        ],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "관리/처리 종료와 실제 제거·근거 보존 분리",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "종료와 효과 성공 구별",
+        "종료 후 재활성화 금지; 필요한 경우 새 준비/승인/후속 업무",
+        "성공 목표 보존, 문제 영향 범위만 차단"
+      ],
+      "no_axis_reason": null,
+      "semantic_pass": false
+    },
+    {
+      "id": "CTX.WRITE_ATTEMPT",
+      "label": "외부 쓰기 시도",
+      "kind": "OCCURRENCE",
+      "identity": "attempt_id+acceptance+goal+session/generation+effect scope",
+      "classification": "EXPLICIT_AXIS",
+      "creation": {
+        "status": "DECLARED_CREATE_CANDIDATE",
+        "meaning": "정확 수락·목표·세션·효과 범위 RESERVED",
+        "refs": [
+          {
+            "id": "B.RECORD_ATTEMPT",
+            "source": "S3",
+            "direct_create": true
+          },
+          {
+            "id": "ACT.RESERVE_EFFECT",
+            "source": "AXIS_CANDIDATE",
+            "direct_create": false
+          }
+        ],
+        "required_fields": [
+          "F.WRITE_ATTEMPT.id",
+          "F.WRITE_ATTEMPT.execution",
+          "F.WRITE_ATTEMPT.accepted",
+          "F.WRITE_ATTEMPT.goal",
+          "F.WRITE_ATTEMPT.session",
+          "F.WRITE_ATTEMPT.scope",
+          "F.WRITE_ATTEMPT.phase",
+          "F.WRITE_ATTEMPT.started_at"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.WRITE_ATTEMPT.ended_at",
+            "condition": null
+          },
+          {
+            "id": "F.WRITE_ATTEMPT.response",
+            "condition": null
+          },
+          {
+            "id": "F.WRITE_ATTEMPT.error",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [
+        {
+          "axis": "ST.WRITE_ATTEMPT_PHASE",
+          "source_axis": "ST.WRITE_ATTEMPT_PHASE",
+          "field": "F.WRITE_ATTEMPT.phase",
+          "initial": "RESERVED",
+          "terminal": [
+            "ENDED"
+          ],
+          "values": [
+            "RESERVED",
+            "IN_FLIGHT",
+            "ENDED"
+          ],
+          "transition_refs": [
+            "ST.WRITE_ATTEMPT_PHASE@1",
+            "ST.WRITE_ATTEMPT_PHASE@2",
+            "ST.WRITE_ATTEMPT_PHASE@3"
+          ]
+        }
+      ],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "IN_FLIGHT/ENDED, 실제 효과 판정 별도, 중복 생성 금지",
+        "refs": [
+          {
+            "id": "ACT.DISPATCH_EXTERNAL_WRITE",
+            "source": "AXIS_CANDIDATE"
+          },
+          {
+            "id": "ACT.END_WRITE_ATTEMPT",
+            "source": "AXIS_CANDIDATE"
+          }
+        ],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "IN_FLIGHT/ENDED, 실제 효과 판정 별도, 중복 생성 금지",
+        "terminal_axes": [
+          {
+            "axis": "ST.WRITE_ATTEMPT_PHASE",
+            "values": [
+              "ENDED"
+            ]
+          }
+        ],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "관리/처리 종료와 실제 제거·근거 보존 분리",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "성공/불명 같은 효과 재쓰기 금지",
+        "미발생 및 지연 반영 불가 확인 뒤 별도 재진행 허용 검토",
+        "전송 종료와 효과 확인 구별"
+      ],
+      "no_axis_reason": null,
+      "semantic_pass": false
+    },
+    {
+      "id": "CTX.READ_REQUEST",
+      "label": "외부 조회 요청 발생",
+      "kind": "OCCURRENCE",
+      "identity": "owner+read_request_id+generation",
+      "classification": "EXPLICIT_AXIS",
+      "creation": {
+        "status": "RELATED_ACTION_ONLY",
+        "meaning": "정확 대상·권한·위치/세대 PENDING",
+        "refs": [
+          {
+            "id": "ACT.REQUEST_EXTERNAL_READ",
+            "source": "AXIS_CANDIDATE",
+            "direct_create": false
+          }
+        ],
+        "required_fields": [
+          "F.READ_REQUEST.owner",
+          "F.READ_REQUEST.id",
+          "F.READ_REQUEST.generation",
+          "F.READ_REQUEST.target",
+          "F.READ_REQUEST.scope",
+          "F.READ_REQUEST.authority",
+          "F.READ_REQUEST.phase",
+          "F.READ_REQUEST.locations"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.READ_REQUEST.observations",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [
+        {
+          "axis": "ST.READ_REQUEST_PHASE",
+          "source_axis": "ST.READ_REQUEST_PHASE",
+          "field": "F.READ_REQUEST.phase",
+          "initial": "PENDING",
+          "terminal": [
+            "ENDED"
+          ],
+          "values": [
+            "PENDING",
+            "ENDED"
+          ],
+          "transition_refs": [
+            "ST.READ_REQUEST_PHASE@1"
+          ]
+        }
+      ],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "위치별 결과 후 ENDED; 불명/미수행 별개",
+        "refs": [
+          {
+            "id": "ACT.END_READ_REQUEST",
+            "source": "AXIS_CANDIDATE"
+          }
+        ],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "위치별 결과 후 ENDED; 불명/미수행 별개",
+        "terminal_axes": [
+          {
+            "axis": "ST.READ_REQUEST_PHASE",
+            "values": [
+              "ENDED"
+            ]
+          }
+        ],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "관리/처리 종료와 실제 제거·근거 보존 분리",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "새 조회는 새 세대",
+        "실패/불명/빈 결과와 실제 대상 부재 구별",
+        "종료 시 각 요청 위치의 조회 결과 또는 미수행/불명 기록 보존",
+        "같은 요청·세대의 정확 위치별 종료 결과 한 개; 재조회는 새 세대",
+        "요청 위치의 의도 대상과 요청 target 일치; 관측 실제 동일성은 별도"
+      ],
+      "no_axis_reason": null,
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.OBSERVATION",
+      "label": "외부 조회 위치별 결과 기록",
+      "kind": "RECORD",
+      "identity": "정확 read request+generation+VAL.OBS_LOCATION; observation_id는 참조용",
+      "classification": "IMMUTABLE_RECORD",
+      "creation": {
+        "status": "RELATED_ACTION_ONLY",
+        "meaning": "정확 요청·위치의 불변 조회 결과 기록",
+        "refs": [
+          {
+            "id": "ACT.RECORD_READ_OBSERVATION",
+            "source": "AXIS_CANDIDATE",
+            "direct_create": false
+          },
+          {
+            "id": "B.OBSERVE_STATUS",
+            "source": "S3",
+            "direct_create": false
+          }
+        ],
+        "required_fields": [
+          "F.OBSERVATION.id",
+          "F.OBSERVATION.request",
+          "F.OBSERVATION.at",
+          "F.OBSERVATION.location",
+          "F.OBSERVATION.read_outcome",
+          "F.OBSERVATION.presence"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.OBSERVATION.target",
+            "condition": null
+          },
+          {
+            "id": "F.OBSERVATION.evidence",
+            "condition": null
+          },
+          {
+            "id": "F.OBSERVATION.error",
+            "condition": null
+          },
+          {
+            "id": "F.OBSERVATION.identity_check",
+            "condition": null
+          },
+          {
+            "id": "F.OBSERVATION.value",
+            "condition": "PRESENT/EMPTY_COLLECTION/허용 NULL에서만"
+          },
+          {
+            "id": "F.OBSERVATION.validity",
+            "condition": null
+          },
+          {
+            "id": "F.OBSERVATION.rules",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "새 조회 새 기록, 실패로 과거 정상 관측 삭제 금지",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "새 조회 새 기록, 실패로 과거 정상 관측 삭제 금지",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "불변 내용 및 정확 근거·권리·참조 보존; 새 사실은 새 기록",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "각 위치별 독립 결과; 다른 차원 결과를 혼합하지 않음",
+        "RETURNED가 아니면 presence UNKNOWN 및 구체 관측값 없음; validity PASS 불가",
+        "RETURNED가 값 존재나 유효성 성공을 뜻하지 않음",
+        "ABSENT/UNKNOWN에는 값 없음; 빈 목록·null·0·false 별도",
+        "validity PASS는 정확 동일성 PASS·적용 규칙·근거와 값 존재 조건 필요",
+        "유효한 필드값 부재와 외부 객체 부재 구별",
+        "미발견만으로 삭제 성공 금지",
+        "기록 불변; 이후 조회는 새 기록"
+      ],
+      "no_axis_reason": "내용 불변; 현재 적용/보존/권한은 별도 판정",
+      "semantic_pass": false
+    },
+    {
+      "id": "REL.OBSERVATION_TARGET",
+      "label": "관측 대상 관계",
+      "kind": "RELATION",
+      "identity": "observation_id+stable exact external target",
+      "classification": "RELATION_EXISTENCE",
+      "creation": {
+        "status": "RELATED_ACTION_ONLY",
+        "meaning": "동일성 확인된 정확 관측 대상에 연결",
+        "refs": [
+          {
+            "id": "ACT.RECORD_READ_OBSERVATION",
+            "source": "AXIS_CANDIDATE",
+            "direct_create": false
+          }
+        ],
+        "required_fields": [
+          "F.OBSERVATION_TARGET.observation",
+          "F.OBSERVATION_TARGET.target"
+        ],
+        "optional_fields": [],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "불명에서는 관계 생성 금지; 기록 불변",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "불명에서는 관계 생성 금지; 기록 불변",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "정확 양 끝 및 범위/참조 보존; 관계 제거와 대상 제거 별개",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "공식 동일성 확인 및 정확 관측 위치와 일치할 때만 관계 성립; 불명 관측 기록과 관계 존재 구별"
+      ],
+      "no_axis_reason": "기록의 연결 사실; 현재 외부 상태 아님",
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.EFFECT_RESULT",
+      "label": "외부 효과 판정 기록",
+      "kind": "RECORD",
+      "identity": "result_id+goal+attempt/effect scope+판정 버전",
+      "classification": "IMMUTABLE_RECORD",
+      "creation": {
+        "status": "RELATED_ACTION_ONLY",
+        "meaning": "정확 목표·효과·독립 근거·규칙 판정 기록",
+        "refs": [
+          {
+            "id": "B.JUDGE_EFFECT",
+            "source": "S3",
+            "direct_create": false
+          }
+        ],
+        "required_fields": [
+          "F.EFFECT_RESULT.id",
+          "F.EFFECT_RESULT.goal",
+          "F.EFFECT_RESULT.rule",
+          "F.EFFECT_RESULT.result",
+          "F.EFFECT_RESULT.at"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.EFFECT_RESULT.attempt",
+            "condition": null
+          },
+          {
+            "id": "F.EFFECT_RESULT.scope",
+            "condition": null
+          },
+          {
+            "id": "F.EFFECT_RESULT.observations",
+            "condition": null
+          },
+          {
+            "id": "F.EFFECT_RESULT.evidence",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "새 판정은 새 기록; 확인/불명 재쓰기 금지",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "새 판정은 새 기록; 확인/불명 재쓰기 금지",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "불변 내용 및 정확 근거·권리·참조 보존; 새 사실은 새 기록",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "CONFIRMED는 정확 목표에 대한 독립 증거 필요",
+        "NOT_OCCURRED은 실제 미발생 및 지연 효과 차단 검증과 구별; 재쓰기에는 둘 다 필요",
+        "후속 판정은 새 기록; 기존 성공 기록 변경 금지"
+      ],
+      "no_axis_reason": "내용 불변; 현재 적용/보존/권한은 별도 판정",
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.ISSUE",
+      "label": "업무 문제 기록",
+      "kind": "RECORD",
+      "identity": "issue_id+affected scope/version+evidence",
+      "classification": "IMMUTABLE_RECORD",
+      "creation": {
+        "status": "DECLARED_CREATE_CANDIDATE",
+        "meaning": "정확 오류·실제 영향 범위 문제 기록",
+        "refs": [
+          {
+            "id": "B.CREATE_ISSUE",
+            "source": "S3",
+            "direct_create": true
+          }
+        ],
+        "required_fields": [
+          "F.ISSUE.id",
+          "F.ISSUE.kind",
+          "F.ISSUE.detail",
+          "F.ISSUE.at",
+          "F.ISSUE.scope"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.ISSUE.job",
+            "condition": null
+          },
+          {
+            "id": "F.ISSUE.field",
+            "condition": null
+          },
+          {
+            "id": "F.ISSUE.evidence",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "후속 근거 새 기록; 보류 처분/사건 별개",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "후속 근거 새 기록; 보류 처분/사건 별개",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "불변 내용 및 정확 근거·권리·참조 보존; 새 사실은 새 기록",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "문제의 실제 영향 범위만 보류; 독립 목표 일괄 보류 금지"
+      ],
+      "no_axis_reason": "내용 불변; 현재 적용/보존/권한은 별도 판정",
+      "semantic_pass": false
+    },
+    {
+      "id": "CTX.RESULT_CHECK",
+      "label": "정확 결과 확인 시도",
+      "kind": "OCCURRENCE",
+      "identity": "owner+check key+exact target/request/attempt+generation",
+      "classification": "CHECK_PHASE_CANDIDATE",
+      "creation": {
+        "status": "RELATED_ACTION_ONLY",
+        "meaning": "독립 확인 시도 필요 시 정확 대상·요청·세대",
+        "refs": [
+          {
+            "id": "ACT.OPEN_RESULT_CHECK",
+            "source": "AXIS_CANDIDATE",
+            "direct_create": false
+          }
+        ],
+        "required_fields": [
+          "F.RESULT_CHECK.owner",
+          "F.RESULT_CHECK.id",
+          "F.RESULT_CHECK.target",
+          "F.RESULT_CHECK.generation",
+          "F.RESULT_CHECK.at"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.RESULT_CHECK.knowledge",
+            "condition": null
+          },
+          {
+            "id": "F.RESULT_CHECK.evidence",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "PENDING→ENDED 후보, 인지값 독립; 단순 조회 강제 금지",
+        "refs": [
+          {
+            "id": "ACT.END_RESULT_CHECK",
+            "source": "AXIS_CANDIDATE"
+          }
+        ],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "PENDING→ENDED 후보, 인지값 독립; 단순 조회 강제 금지",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "관리/처리 종료와 실제 제거·근거 보존 분리",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "단순 조회에서 독립 확인 ID를 강제하지 않음",
+        "결과 불명에서 새 실행으로 우회 금지"
+      ],
+      "no_axis_reason": "독립 가변 수명 필요성 HOLD; 결과 인지값 별도",
+      "semantic_pass": false
+    },
+    {
+      "id": "REL.ATTEMPT_CORRELATION",
+      "label": "처리 시도 상관 관계",
+      "kind": "RELATION",
+      "identity": "request/accepted ref+occurrence+generation+role",
+      "classification": "RELATION_EXISTENCE",
+      "creation": {
+        "status": "NO_DIRECT_CREATE_REF_REVIEW",
+        "meaning": "정확 요청/수락·시도·세대 상관",
+        "refs": [],
+        "required_fields": [
+          "F.ATTEMPT_CORRELATION.request",
+          "F.ATTEMPT_CORRELATION.attempt",
+          "F.ATTEMPT_CORRELATION.role"
+        ],
+        "optional_fields": [],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "고정 관계 불변, 늦은 세대 혼합 금지",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "고정 관계 불변, 늦은 세대 혼합 금지",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "정확 양 끝 및 범위/참조 보존; 관계 제거와 대상 제거 별개",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [],
+      "no_axis_reason": "상관 사실; 현재 처리 상태와 별개",
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.RIGHT_REQUEST",
+      "label": "개인정보 권리 요청 기록",
+      "kind": "RECORD",
+      "identity": "request_id+requester+subject+scope+kind",
+      "classification": "IMMUTABLE_RECORD",
+      "creation": {
+        "status": "RELATED_ACTION_ONLY",
+        "meaning": "정확 요청 수신의 불변 기록; 사용자 REQUEST는 생성 아님",
+        "refs": [
+          {
+            "id": "B.RIGHT_REQUEST_163",
+            "source": "S3",
+            "direct_create": false
+          },
+          {
+            "id": "B.RIGHT_REQUEST_164",
+            "source": "S3",
+            "direct_create": false
+          },
+          {
+            "id": "B.RIGHT_REQUEST_165",
+            "source": "S3",
+            "direct_create": false
+          }
+        ],
+        "required_fields": [
+          "F.RIGHT_REQUEST.id",
+          "F.RIGHT_REQUEST.requester",
+          "F.RIGHT_REQUEST.subject",
+          "F.RIGHT_REQUEST.kind",
+          "F.RIGHT_REQUEST.scope",
+          "F.RIGHT_REQUEST.at"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.RIGHT_REQUEST.account",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "새 요청/정정/철회 근거 별도",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "새 요청/정정/철회 근거 별도",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "불변 내용 및 정확 근거·권리·참조 보존; 새 사실은 새 기록",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "계정 ID와 실제 정보주체 동일성 추정 금지",
+        "접수와 권리 인정 및 삭제 효과 구별"
+      ],
+      "no_axis_reason": "기록 내용 불변; 처리 및 현재 적용/보존은 별도",
+      "semantic_pass": false
+    },
+    {
+      "id": "CTX.RIGHT_PROCESS",
+      "label": "개인정보 권리 처리 발생",
+      "kind": "OCCURRENCE",
+      "identity": "requester/owner context+right_request_id+generation",
+      "classification": "EXPLICIT_AXIS",
+      "creation": {
+        "status": "INIT_CONTRACT_CANDIDATE",
+        "meaning": "정확 수신 요청·세대·처리 주체·범위 RECEIVED",
+        "refs": [],
+        "required_fields": [
+          "F.RIGHT_PROCESS.request",
+          "F.RIGHT_PROCESS.generation",
+          "F.RIGHT_PROCESS.actor",
+          "F.RIGHT_PROCESS.scope",
+          "F.RIGHT_PROCESS.phase"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.RIGHT_PROCESS.authority",
+            "condition": null
+          },
+          {
+            "id": "F.RIGHT_PROCESS.results",
+            "condition": null
+          }
+        ],
+        "init_contract": "LC-C07"
+      },
+      "state_axes": [
+        {
+          "axis": "ST.RIGHT_REQUEST_PHASE",
+          "source_axis": "ST.RIGHT_REQUEST_PHASE",
+          "field": "F.RIGHT_PROCESS.phase",
+          "initial": "RECEIVED",
+          "terminal": [
+            "CLOSED"
+          ],
+          "values": [
+            "RECEIVED",
+            "VERIFYING",
+            "PROCESSING",
+            "CLOSED"
+          ],
+          "transition_refs": [
+            "ST.RIGHT_REQUEST_PHASE@1",
+            "ST.RIGHT_REQUEST_PHASE@2",
+            "ST.RIGHT_REQUEST_PHASE@3",
+            "ST.RIGHT_REQUEST_PHASE@4"
+          ]
+        }
+      ],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "VERIFYING/PROCESSING/CLOSED; 결과와 권리 인정·계정 종료 분리",
+        "refs": [
+          {
+            "id": "ACT.START_RIGHT_VERIFICATION",
+            "source": "AXIS_CANDIDATE"
+          },
+          {
+            "id": "ACT.START_RIGHT_PROCESSING",
+            "source": "AXIS_CANDIDATE"
+          },
+          {
+            "id": "ACT.CLOSE_RIGHT_REQUEST",
+            "source": "AXIS_CANDIDATE"
+          }
+        ],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "VERIFYING/PROCESSING/CLOSED; 결과와 권리 인정·계정 종료 분리",
+        "terminal_axes": [
+          {
+            "axis": "ST.RIGHT_REQUEST_PHASE",
+            "values": [
+              "CLOSED"
+            ]
+          }
+        ],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "관리/처리 종료와 실제 제거·근거 보존 분리",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "요청 기록의 내용 직접 변경 금지",
+        "미해결 권리·보존 의무 기록 없이 완료 처리 금지"
+      ],
+      "no_axis_reason": null,
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.QUALITY_SAMPLE",
+      "label": "운영 지표 측정 기록",
+      "kind": "RECORD",
+      "identity": "sample_id+rule revision+scope/window+time",
+      "classification": "IMMUTABLE_RECORD",
+      "creation": {
+        "status": "RELATED_ACTION_ONLY",
+        "meaning": "정확 지표·값·단위·구간·근거의 기록",
+        "refs": [
+          {
+            "id": "B.MEASURE_QUALITY",
+            "source": "S3",
+            "direct_create": false
+          }
+        ],
+        "required_fields": [
+          "F.QUALITY_SAMPLE.id",
+          "F.QUALITY_SAMPLE.rule",
+          "F.QUALITY_SAMPLE.value",
+          "F.QUALITY_SAMPLE.at",
+          "F.QUALITY_SAMPLE.evidence",
+          "F.QUALITY_SAMPLE.scope"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.QUALITY_SAMPLE.window_start",
+            "condition": null
+          },
+          {
+            "id": "F.QUALITY_SAMPLE.window_end",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "산출과 기록 분리; 새 측정 새 기록",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "산출과 기록 분리; 새 측정 새 기록",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "불변 내용 및 정확 근거·권리·참조 보존; 새 사실은 새 기록",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "측정값과 기준 미달 판정 별도; 정확 단위 일치 필요"
+      ],
+      "no_axis_reason": "기록 내용 불변; 처리 및 현재 적용/보존은 별도",
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.OPS_INCIDENT",
+      "label": "운영 사건",
+      "kind": "ENTITY",
+      "identity": "incident_id+exact rule/sample/affected scope",
+      "classification": "EXPLICIT_AXIS",
+      "creation": {
+        "status": "DECLARED_CREATE_CANDIDATE",
+        "meaning": "정확 기준 미달/안전 사건 범위 OPEN",
+        "refs": [
+          {
+            "id": "B.CREATE_OPS_INCIDENT",
+            "source": "S3",
+            "direct_create": true
+          }
+        ],
+        "required_fields": [
+          "F.OPS_INCIDENT.id",
+          "F.OPS_INCIDENT.opened_at",
+          "F.OPS_INCIDENT.scope",
+          "F.OPS_INCIDENT.state"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.OPS_INCIDENT.sample",
+            "condition": null
+          },
+          {
+            "id": "F.OPS_INCIDENT.issue",
+            "condition": null
+          },
+          {
+            "id": "F.OPS_INCIDENT.closed_at",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [
+        {
+          "axis": "ST.INCIDENT_LIFECYCLE",
+          "source_axis": "ST.INCIDENT_LIFECYCLE",
+          "field": "F.OPS_INCIDENT.state",
+          "initial": "OPEN",
+          "terminal": [
+            "CLOSED"
+          ],
+          "values": [
+            "OPEN",
+            "CLOSED"
+          ],
+          "transition_refs": [
+            "ST.INCIDENT_LIFECYCLE@1"
+          ]
+        }
+      ],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "사건 종료 CLOSED; 대응/알림 종료와 별개",
+        "refs": [
+          {
+            "id": "ACT.CLOSE_OPS_INCIDENT",
+            "source": "AXIS_CANDIDATE"
+          }
+        ],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "사건 종료 CLOSED; 대응/알림 종료와 별개",
+        "terminal_axes": [
+          {
+            "axis": "ST.INCIDENT_LIFECYCLE",
+            "values": [
+              "CLOSED"
+            ]
+          }
+        ],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "관리/처리 종료와 실제 제거·근거 보존 분리",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "운영 담당자 응답·알림 전송 자체가 사건 종료 아님",
+        "사용자 정상 업무를 관리자 승인 대기로 강제하지 않음"
+      ],
+      "no_axis_reason": null,
+      "semantic_pass": false
+    },
+    {
+      "id": "CTX.OPS_INCIDENT_RESPONSE",
+      "label": "운영 사건 대응 발생",
+      "kind": "OCCURRENCE",
+      "identity": "incident_id+response generation",
+      "classification": "OCCURRENCE_NECESSITY_HOLD",
+      "creation": {
+        "status": "RELATED_ACTION_ONLY",
+        "meaning": "정확 사건·수행자·범위·개별 대응 기록 후보",
+        "refs": [
+          {
+            "id": "ACT.RECORD_INCIDENT_ACTION",
+            "source": "AXIS_CANDIDATE",
+            "direct_create": false
+          }
+        ],
+        "required_fields": [
+          "F.OPS_INCIDENT_RESPONSE.incident",
+          "F.OPS_INCIDENT_RESPONSE.generation",
+          "F.OPS_INCIDENT_RESPONSE.actor",
+          "F.OPS_INCIDENT_RESPONSE.scope"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.OPS_INCIDENT_RESPONSE.result",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "사건 종료 아님, 독립 진행 상태 필요성 보류",
+        "refs": [
+          {
+            "id": "ACT.INVESTIGATE_INCIDENT",
+            "source": "AXIS_CANDIDATE"
+          },
+          {
+            "id": "ACT.REMEDIATE_INCIDENT",
+            "source": "AXIS_CANDIDATE"
+          }
+        ],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "사건 종료 아님, 독립 진행 상태 필요성 보류",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "관리/처리 종료와 실제 제거·근거 보존 분리",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [],
+      "no_axis_reason": "독립 수명 필요성 HOLD; 사건의 OPEN/CLOSED를 복제하지 않음",
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.MONITOR",
+      "label": "자동 조회 설정",
+      "kind": "ENTITY",
+      "identity": "owner+monitor_id+config_version",
+      "classification": "INACTIVE",
+      "creation": {
+        "status": "INACTIVE",
+        "meaning": "P2 미활성 설정 후보",
+        "refs": [],
+        "required_fields": [
+          "F.MONITOR.id",
+          "F.MONITOR.owner",
+          "F.MONITOR.method",
+          "F.MONITOR.starts_at",
+          "F.MONITOR.ends_at",
+          "F.MONITOR.interval",
+          "F.MONITOR.version",
+          "F.MONITOR.scope"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.MONITOR.channel",
+            "condition": null
+          },
+          {
+            "id": "F.MONITOR.destination",
+            "condition": null
+          },
+          {
+            "id": "F.MONITOR.rules",
+            "condition": null
+          },
+          {
+            "id": "F.MONITOR.alert_rule",
+            "condition": null
+          },
+          {
+            "id": "F.MONITOR.retention_approval",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [
+        "ST.MONITOR_CONFIG_LIFECYCLE_CANDIDATE"
+      ],
+      "maintenance_change": {
+        "meaning": "실제 생성/활성/실행 금지",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "실제 생성/활성/실행 금지",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "범위 미채택; 생성/실행 금지",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "기능 채택 및 공식 읽기/인증 유지 허용 전 실행하지 않음",
+        "설정 버전과 실행 발생 분리"
+      ],
+      "no_axis_reason": null,
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.RETENTION_APPROVAL",
+      "label": "인증 유지 승인 기록",
+      "kind": "RECORD",
+      "identity": "approval_id+owner+exact monitor version/scope/time",
+      "classification": "INACTIVE",
+      "creation": {
+        "status": "INACTIVE",
+        "meaning": "P2 미활성 인증 유지 동의 기록",
+        "refs": [],
+        "required_fields": [
+          "F.RETENTION_APPROVAL.id",
+          "F.RETENTION_APPROVAL.owner",
+          "F.RETENTION_APPROVAL.actor",
+          "F.RETENTION_APPROVAL.monitor",
+          "F.RETENTION_APPROVAL.account",
+          "F.RETENTION_APPROVAL.scope",
+          "F.RETENTION_APPROVAL.decision",
+          "F.RETENTION_APPROVAL.until",
+          "F.RETENTION_APPROVAL.at"
+        ],
+        "optional_fields": [],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [],
+      "maintenance_change": {
+        "meaning": "실제 유지 권한 없음",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "실제 유지 권한 없음",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "범위 미채택; 생성/실행 금지",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "외부 실제 허용·최소 권한·철회·격리·폐기 근거 별도 필요"
+      ],
+      "no_axis_reason": "기록 내용 불변; 처리 및 현재 적용/보존은 별도",
+      "semantic_pass": false
+    },
+    {
+      "id": "CTX.MONITOR_RUN",
+      "label": "자동 조회 실행 발생",
+      "kind": "OCCURRENCE",
+      "identity": "monitor_id+config_version+run_id",
+      "classification": "INACTIVE",
+      "creation": {
+        "status": "INACTIVE",
+        "meaning": "P2 미활성 실행 발생 후보",
+        "refs": [],
+        "required_fields": [
+          "F.MONITOR_RUN.monitor",
+          "F.MONITOR_RUN.id",
+          "F.MONITOR_RUN.generation"
+        ],
+        "optional_fields": [
+          {
+            "id": "F.MONITOR_RUN.reads",
+            "condition": null
+          },
+          {
+            "id": "F.MONITOR_RUN.observations",
+            "condition": null
+          }
+        ],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [
+        "ST.MONITOR_RUN_LIFECYCLE_CANDIDATE"
+      ],
+      "maintenance_change": {
+        "meaning": "실제 생성/조회 금지",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "실제 생성/조회 금지",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "범위 미채택; 생성/실행 금지",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [
+        "설정 실행 상태·결과·관측 구별",
+        "자동 실행 활성화 금지"
+      ],
+      "no_axis_reason": null,
+      "semantic_pass": false
+    },
+    {
+      "id": "OBJ.WORKSPACE",
+      "label": "작업 공간",
+      "kind": "ENTITY",
+      "identity": "owner+workspace_id",
+      "classification": "INACTIVE",
+      "creation": {
+        "status": "INACTIVE",
+        "meaning": "조건부 작업 공간 미채택",
+        "refs": [],
+        "required_fields": [
+          "F.WORKSPACE.id",
+          "F.WORKSPACE.owner",
+          "F.WORKSPACE.name",
+          "F.WORKSPACE.state"
+        ],
+        "optional_fields": [],
+        "init_contract": null
+      },
+      "state_axes": [],
+      "inactive_axes": [
+        "ST.WORKSPACE_LIFECYCLE"
+      ],
+      "maintenance_change": {
+        "meaning": "실제 생성/종료 비활성",
+        "refs": [],
+        "field_writers": []
+      },
+      "termination": {
+        "meaning": "실제 생성/종료 비활성",
+        "terminal_axes": [],
+        "not_physical_removal": true
+      },
+      "retention_removal": {
+        "meaning": "범위 미채택; 생성/실행 금지",
+        "guard": "정확 권리/참조/보존 정책 및 실제 제거 확인; 부재는 상태값 아님; 영구 tombstone 강제 없음"
+      },
+      "invariants": [],
+      "no_axis_reason": null,
+      "semantic_pass": false
+    }
+  ],
+  "initial_slot_crosswalk": [
+    {
+      "axis": "ST.LESSON_MANAGEMENT",
+      "owner": "OBJ.LESSON",
+      "field": "F.LESSON.management_state",
+      "initial": "MANAGED",
+      "required_fields": [
+        "F.LESSON.id",
+        "F.LESSON.owner",
+        "F.LESSON.latest_revision",
+        "F.LESSON.management_state"
+      ],
+      "candidates": [
+        {
+          "id": "B.SAVE_NEW",
+          "source": "S3_ROW",
+          "op": "OP.CREATE",
+          "scope": "PROPOSED",
+          "explicit_create": true
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false,
+      "candidate": null
+    },
+    {
+      "axis": "ST.EDIT_LIFECYCLE",
+      "owner": "OBJ.LESSON_EDIT",
+      "field": "F.LESSON_EDIT.state",
+      "initial": "OPEN",
+      "required_fields": [
+        "F.LESSON_EDIT.id",
+        "F.LESSON_EDIT.owner",
+        "F.LESSON_EDIT.kind",
+        "F.LESSON_EDIT.content",
+        "F.LESSON_EDIT.state",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "candidates": [
+        {
+          "id": "B.START_NEW_EDIT",
+          "source": "S3_ROW",
+          "op": "OP.CREATE",
+          "scope": "PROPOSED",
+          "explicit_create": false
+        },
+        {
+          "id": "B.START_EXISTING_EDIT",
+          "source": "S3_ROW",
+          "op": "OP.CREATE",
+          "scope": "PROPOSED",
+          "explicit_create": false
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false,
+      "candidate": null
+    },
+    {
+      "axis": "ST.MATERIAL_RETENTION",
+      "owner": "OBJ.MATERIAL",
+      "field": "F.MATERIAL.state",
+      "initial": "RETAINED",
+      "required_fields": [
+        "F.MATERIAL.id",
+        "F.MATERIAL.owner",
+        "F.MATERIAL.kind",
+        "F.MATERIAL.provided_at",
+        "F.MATERIAL.source",
+        "F.MATERIAL.state"
+      ],
+      "candidates": [],
+      "status": "MISSING_EXACT_CREATION_CONTRACT_HOLD",
+      "semantic_pass": false,
+      "candidate": {
+        "id": "LC-C01",
+        "value": "RETAINED",
+        "status": "DEFINED_ACT_BINDING_PENDING"
+      }
+    },
+    {
+      "axis": "ST.MATERIAL_RECEIVE_PHASE",
+      "owner": "CTX.MATERIAL_RECEIVE",
+      "field": "F.MATERIAL_RECEIVE.phase",
+      "initial": "RECEIVING",
+      "required_fields": [
+        "F.MATERIAL_RECEIVE.owner",
+        "F.MATERIAL_RECEIVE.request",
+        "F.MATERIAL_RECEIVE.item",
+        "F.MATERIAL_RECEIVE.generation",
+        "F.MATERIAL_RECEIVE.edit",
+        "F.MATERIAL_RECEIVE.kind",
+        "F.MATERIAL_RECEIVE.phase"
+      ],
+      "candidates": [
+        {
+          "id": "ACT.START_MATERIAL_RECEIVE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "op": null,
+          "scope": "LOGICAL_CANDIDATE",
+          "explicit_create": false
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false,
+      "candidate": null
+    },
+    {
+      "axis": "ST.ACCOUNT_LIFECYCLE",
+      "owner": "OBJ.ACCOUNT",
+      "field": "F.ACCOUNT.lifecycle",
+      "initial": "OPEN",
+      "required_fields": [
+        "F.ACCOUNT.id",
+        "F.ACCOUNT.created_at",
+        "F.ACCOUNT.lifecycle",
+        "F.ACCOUNT.access_policy"
+      ],
+      "candidates": [
+        {
+          "id": "B.CREATE_ACCOUNT",
+          "source": "S3_ROW",
+          "op": "OP.CREATE",
+          "scope": "PROPOSED",
+          "explicit_create": true
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false,
+      "candidate": null
+    },
+    {
+      "axis": "ST.ACCOUNT_ACCESS_POLICY",
+      "owner": "OBJ.ACCOUNT",
+      "field": "F.ACCOUNT.access_policy",
+      "initial": "ENABLED",
+      "required_fields": [
+        "F.ACCOUNT.id",
+        "F.ACCOUNT.created_at",
+        "F.ACCOUNT.lifecycle",
+        "F.ACCOUNT.access_policy"
+      ],
+      "candidates": [
+        {
+          "id": "B.CREATE_ACCOUNT",
+          "source": "S3_ROW",
+          "op": "OP.CREATE",
+          "scope": "PROPOSED",
+          "explicit_create": true
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false,
+      "candidate": null
+    },
+    {
+      "axis": "ST.VISIT_LIFECYCLE",
+      "owner": "CTX.VISIT",
+      "field": "F.VISIT.state",
+      "initial": "OPEN",
+      "required_fields": [
+        "F.VISIT.id",
+        "F.VISIT.started_at",
+        "F.VISIT.state"
+      ],
+      "candidates": [
+        {
+          "id": "ACT.OPEN_VISIT_CONTEXT",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "op": null,
+          "scope": "LOGICAL_CANDIDATE",
+          "explicit_create": false
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false,
+      "candidate": null
+    },
+    {
+      "axis": "ST.CREDENTIAL_BINDING",
+      "owner": "REL.PASSWORD_BINDING",
+      "field": "F.PASSWORD_BINDING.state",
+      "initial": "BOUND",
+      "required_fields": [
+        "F.PASSWORD_BINDING.id",
+        "F.PASSWORD_BINDING.account",
+        "F.PASSWORD_BINDING.login_name",
+        "F.PASSWORD_BINDING.verifier",
+        "F.PASSWORD_BINDING.state"
+      ],
+      "candidates": [
+        {
+          "id": "B.BIND_PASSWORD",
+          "source": "S3_ROW",
+          "op": "OP.CREATE",
+          "scope": "CONDITIONAL",
+          "explicit_create": true
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false,
+      "candidate": null
+    },
+    {
+      "axis": "ST.CREDENTIAL_BINDING",
+      "owner": "REL.PROVIDER_BINDING",
+      "field": "F.PROVIDER_BINDING.state",
+      "initial": "BOUND",
+      "required_fields": [
+        "F.PROVIDER_BINDING.id",
+        "F.PROVIDER_BINDING.account",
+        "F.PROVIDER_BINDING.provider",
+        "F.PROVIDER_BINDING.subject",
+        "F.PROVIDER_BINDING.state"
+      ],
+      "candidates": [],
+      "status": "MISSING_EXACT_CREATION_CONTRACT_HOLD",
+      "semantic_pass": false,
+      "candidate": {
+        "id": "LC-C02",
+        "value": "BOUND",
+        "status": "INACTIVE_DEFINED"
+      }
+    },
+    {
+      "axis": "ST.AUTH_ATTEMPT_PHASE",
+      "owner": "CTX.AUTH_ATTEMPT",
+      "field": "F.AUTH_ATTEMPT.phase",
+      "initial": "STARTED",
+      "required_fields": [
+        "F.AUTH_ATTEMPT.id",
+        "F.AUTH_ATTEMPT.visit",
+        "F.AUTH_ATTEMPT.purpose",
+        "F.AUTH_ATTEMPT.method",
+        "F.AUTH_ATTEMPT.phase",
+        "F.AUTH_ATTEMPT.started_at",
+        "F.AUTH_ATTEMPT.expires_at"
+      ],
+      "candidates": [
+        {
+          "id": "B.START_LOGIN",
+          "source": "S3_ROW",
+          "op": "OP.CREATE",
+          "scope": "PROPOSED",
+          "explicit_create": true
+        },
+        {
+          "id": "ACT.OPEN_SIGNUP_CONTEXT",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "op": null,
+          "scope": "LOGICAL_CANDIDATE",
+          "explicit_create": false
+        },
+        {
+          "id": "ACT.OPEN_RECOVERY_CONTEXT",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "op": null,
+          "scope": "LOGICAL_CANDIDATE",
+          "explicit_create": false
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false,
+      "candidate": null
+    },
+    {
+      "axis": "ST.AUTH_ATTEMPT_PHASE",
+      "owner": "CTX.EXTERNAL_AUTH",
+      "field": "F.EXTERNAL_AUTH.phase",
+      "initial": "STARTED",
+      "required_fields": [
+        "F.EXTERNAL_AUTH.id",
+        "F.EXTERNAL_AUTH.owner",
+        "F.EXTERNAL_AUTH.platform",
+        "F.EXTERNAL_AUTH.job",
+        "F.EXTERNAL_AUTH.generation",
+        "F.EXTERNAL_AUTH.phase",
+        "F.EXTERNAL_AUTH.started_at",
+        "F.EXTERNAL_AUTH.expires_at"
+      ],
+      "candidates": [
+        {
+          "id": "B.START_EXTERNAL_AUTH",
+          "source": "S3_ROW",
+          "op": "OP.CREATE",
+          "scope": "PROPOSED",
+          "explicit_create": true
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false,
+      "candidate": null
+    },
+    {
+      "axis": "ST.SESSION_GRANT",
+      "owner": "CTX.SESSION",
+      "field": "F.SESSION.state",
+      "initial": "ISSUED",
+      "required_fields": [
+        "F.SESSION.id",
+        "F.SESSION.account",
+        "F.SESSION.attempt",
+        "F.SESSION.generation",
+        "F.SESSION.state",
+        "F.SESSION.issued_at",
+        "F.SESSION.expires_at"
+      ],
+      "candidates": [
+        {
+          "id": "B.ISSUE_SESSION",
+          "source": "S3_ROW",
+          "op": "OP.CREATE",
+          "scope": "PROPOSED",
+          "explicit_create": true
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false,
+      "candidate": null
+    },
+    {
+      "axis": "ST.SESSION_GRANT",
+      "owner": "CTX.EXTERNAL_SESSION",
+      "field": "F.EXTERNAL_SESSION.state",
+      "initial": "ISSUED",
+      "required_fields": [
+        "F.EXTERNAL_SESSION.id",
+        "F.EXTERNAL_SESSION.owner",
+        "F.EXTERNAL_SESSION.account",
+        "F.EXTERNAL_SESSION.attempt",
+        "F.EXTERNAL_SESSION.job",
+        "F.EXTERNAL_SESSION.generation",
+        "F.EXTERNAL_SESSION.state",
+        "F.EXTERNAL_SESSION.issued_at",
+        "F.EXTERNAL_SESSION.expires_at"
+      ],
+      "candidates": [
+        {
+          "id": "B.ISOLATE_EXTERNAL_SESSION",
+          "source": "S3_ROW",
+          "op": "OP.CREATE",
+          "scope": "EXTERNAL_BLOCKED",
+          "explicit_create": true
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false,
+      "candidate": null
+    },
+    {
+      "axis": "ST.EXTERNAL_ACCESS_PHASE",
+      "owner": "CTX.EXTERNAL_ACCESS",
+      "field": "F.EXTERNAL_ACCESS.phase",
+      "initial": "HUMAN",
+      "required_fields": [
+        "F.EXTERNAL_ACCESS.owner",
+        "F.EXTERNAL_ACCESS.platform",
+        "F.EXTERNAL_ACCESS.job",
+        "F.EXTERNAL_ACCESS.generation",
+        "F.EXTERNAL_ACCESS.scope",
+        "F.EXTERNAL_ACCESS.expiry",
+        "F.EXTERNAL_ACCESS.phase",
+        "F.EXTERNAL_ACCESS.fence"
+      ],
+      "candidates": [],
+      "status": "MISSING_EXACT_CREATION_CONTRACT_HOLD",
+      "semantic_pass": false,
+      "candidate": {
+        "id": "LC-C03",
+        "value": "HUMAN",
+        "status": "DEFINED_ACT_BINDING_PENDING"
+      }
+    },
+    {
+      "axis": "ST.VIEWER_GRANT_LIFECYCLE",
+      "owner": "CTX.VIEWER_GRANT",
+      "field": "F.VIEWER_GRANT.state",
+      "initial": "ISSUED",
+      "required_fields": [
+        "F.VIEWER_GRANT.owner",
+        "F.VIEWER_GRANT.id",
+        "F.VIEWER_GRANT.access",
+        "F.VIEWER_GRANT.generation",
+        "F.VIEWER_GRANT.purpose",
+        "F.VIEWER_GRANT.expiry",
+        "F.VIEWER_GRANT.state"
+      ],
+      "candidates": [
+        {
+          "id": "ACT.ISSUE_VIEWER_GRANT",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "op": null,
+          "scope": "LOGICAL_CANDIDATE",
+          "explicit_create": false
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false,
+      "candidate": null
+    },
+    {
+      "axis": "ST.SELECTION_LIFECYCLE",
+      "owner": "CTX.SELECTION",
+      "field": "F.SELECTION.phase",
+      "initial": "OPEN",
+      "required_fields": [
+        "F.SELECTION.id",
+        "F.SELECTION.owner",
+        "F.SELECTION.lesson",
+        "F.SELECTION.platform",
+        "F.SELECTION.kind",
+        "F.SELECTION.generation",
+        "F.SELECTION.phase"
+      ],
+      "candidates": [
+        {
+          "id": "B.CREATE_SELECTION",
+          "source": "S3_ROW",
+          "op": "OP.CREATE",
+          "scope": "PROPOSED",
+          "explicit_create": true
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false,
+      "candidate": null
+    },
+    {
+      "axis": "ST.PREP_PHASE",
+      "owner": "CTX.JOB_PREPARATION",
+      "field": "F.JOB_PREPARATION.phase",
+      "initial": "UNPREPARED",
+      "required_fields": [
+        "F.JOB_PREPARATION.owner",
+        "F.JOB_PREPARATION.id",
+        "F.JOB_PREPARATION.generation",
+        "F.JOB_PREPARATION.goal",
+        "F.JOB_PREPARATION.snapshot",
+        "F.JOB_PREPARATION.phase"
+      ],
+      "candidates": [],
+      "status": "MISSING_EXACT_CREATION_CONTRACT_HOLD",
+      "semantic_pass": false,
+      "candidate": {
+        "id": "LC-C04",
+        "value": "UNPREPARED",
+        "status": "DEFINED_ACT_BINDING_PENDING"
+      }
+    },
+    {
+      "axis": "ST.INPUT_EDIT_LIFECYCLE",
+      "owner": "OBJ.INPUT_EDIT",
+      "field": "F.INPUT_EDIT.phase",
+      "initial": "OPEN",
+      "required_fields": [
+        "F.INPUT_EDIT.id",
+        "F.INPUT_EDIT.owner",
+        "F.INPUT_EDIT.base",
+        "F.INPUT_EDIT.generation",
+        "F.INPUT_EDIT.phase",
+        "F.INPUT_EDIT.at"
+      ],
+      "candidates": [
+        {
+          "id": "B.START_INPUT_EDIT",
+          "source": "S3_ROW",
+          "op": "OP.CREATE",
+          "scope": "PROPOSED",
+          "explicit_create": true
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false,
+      "candidate": null
+    },
+    {
+      "axis": "ST.EXTRACTION_PHASE",
+      "owner": "CTX.EXTRACTION_RUN",
+      "field": "F.EXTRACTION_RUN.phase",
+      "initial": "RECEIVED",
+      "required_fields": [
+        "F.EXTRACTION_RUN.owner",
+        "F.EXTRACTION_RUN.edit",
+        "F.EXTRACTION_RUN.request",
+        "F.EXTRACTION_RUN.generation",
+        "F.EXTRACTION_RUN.materials",
+        "F.EXTRACTION_RUN.base_edit_revision",
+        "F.EXTRACTION_RUN.selectors",
+        "F.EXTRACTION_RUN.phase"
+      ],
+      "candidates": [],
+      "status": "MISSING_EXACT_CREATION_CONTRACT_HOLD",
+      "semantic_pass": false,
+      "candidate": {
+        "id": "LC-C05",
+        "value": "RECEIVED",
+        "status": "DEFINED_ACT_BINDING_PENDING"
+      }
+    },
+    {
+      "axis": "ST.COMMAND_PROCESSING",
+      "owner": "CTX.INTERNAL_COMMAND",
+      "field": "F.INTERNAL_COMMAND.phase",
+      "initial": "RECEIVED",
+      "required_fields": [
+        "F.INTERNAL_COMMAND.request",
+        "F.INTERNAL_COMMAND.phase",
+        "F.INTERNAL_COMMAND.generation",
+        "F.INTERNAL_COMMAND.at"
+      ],
+      "candidates": [
+        {
+          "id": "B.RECEIVE_SAVE_NEW",
+          "source": "S3_ROW",
+          "op": "OP.RECEIVE",
+          "scope": "PROPOSED",
+          "explicit_create": true
+        },
+        {
+          "id": "B.RECEIVE_SAVE_EXISTING",
+          "source": "S3_ROW",
+          "op": "OP.RECEIVE",
+          "scope": "PROPOSED",
+          "explicit_create": true
+        },
+        {
+          "id": "B.RECEIVE_LINK_REQUEST",
+          "source": "S3_ROW",
+          "op": "OP.RECEIVE",
+          "scope": "PROPOSED",
+          "explicit_create": true
+        },
+        {
+          "id": "B.RECEIVE_EXEC_REQUEST",
+          "source": "S3_ROW",
+          "op": "OP.RECEIVE",
+          "scope": "PROPOSED",
+          "explicit_create": true
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false,
+      "candidate": null
+    },
+    {
+      "axis": "ST.WORK_LIFECYCLE",
+      "owner": "CTX.WORK_EXECUTION",
+      "field": "F.WORK_EXECUTION.phase",
+      "initial": "ACCEPTED",
+      "required_fields": [
+        "F.WORK_EXECUTION.owner",
+        "F.WORK_EXECUTION.accepted",
+        "F.WORK_EXECUTION.goal",
+        "F.WORK_EXECUTION.generation",
+        "F.WORK_EXECUTION.phase"
+      ],
+      "candidates": [],
+      "status": "MISSING_EXACT_CREATION_CONTRACT_HOLD",
+      "semantic_pass": false,
+      "candidate": {
+        "id": "LC-C06",
+        "value": "ACCEPTED",
+        "status": "DEFINED_ACT_BINDING_PENDING"
+      }
+    },
+    {
+      "axis": "ST.WRITE_ATTEMPT_PHASE",
+      "owner": "CTX.WRITE_ATTEMPT",
+      "field": "F.WRITE_ATTEMPT.phase",
+      "initial": "RESERVED",
+      "required_fields": [
+        "F.WRITE_ATTEMPT.id",
+        "F.WRITE_ATTEMPT.execution",
+        "F.WRITE_ATTEMPT.accepted",
+        "F.WRITE_ATTEMPT.goal",
+        "F.WRITE_ATTEMPT.session",
+        "F.WRITE_ATTEMPT.scope",
+        "F.WRITE_ATTEMPT.phase",
+        "F.WRITE_ATTEMPT.started_at"
+      ],
+      "candidates": [
+        {
+          "id": "B.RECORD_ATTEMPT",
+          "source": "S3_ROW",
+          "op": "OP.CREATE",
+          "scope": "EXTERNAL_BLOCKED",
+          "explicit_create": true
+        },
+        {
+          "id": "ACT.RESERVE_EFFECT",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "op": null,
+          "scope": "ACTUAL_EXTERNAL_BLOCKED",
+          "explicit_create": false
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false,
+      "candidate": null
+    },
+    {
+      "axis": "ST.READ_REQUEST_PHASE",
+      "owner": "CTX.READ_REQUEST",
+      "field": "F.READ_REQUEST.phase",
+      "initial": "PENDING",
+      "required_fields": [
+        "F.READ_REQUEST.owner",
+        "F.READ_REQUEST.id",
+        "F.READ_REQUEST.generation",
+        "F.READ_REQUEST.target",
+        "F.READ_REQUEST.scope",
+        "F.READ_REQUEST.authority",
+        "F.READ_REQUEST.phase",
+        "F.READ_REQUEST.locations"
+      ],
+      "candidates": [
+        {
+          "id": "ACT.REQUEST_EXTERNAL_READ",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "op": null,
+          "scope": "ACTUAL_EXTERNAL_BLOCKED",
+          "explicit_create": false
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false,
+      "candidate": null
+    },
+    {
+      "axis": "ST.RIGHT_REQUEST_PHASE",
+      "owner": "CTX.RIGHT_PROCESS",
+      "field": "F.RIGHT_PROCESS.phase",
+      "initial": "RECEIVED",
+      "required_fields": [
+        "F.RIGHT_PROCESS.request",
+        "F.RIGHT_PROCESS.generation",
+        "F.RIGHT_PROCESS.actor",
+        "F.RIGHT_PROCESS.scope",
+        "F.RIGHT_PROCESS.phase"
+      ],
+      "candidates": [],
+      "status": "MISSING_EXACT_CREATION_CONTRACT_HOLD",
+      "semantic_pass": false,
+      "candidate": {
+        "id": "LC-C07",
+        "value": "RECEIVED",
+        "status": "DEFINED_ACT_BINDING_PENDING"
+      }
+    },
+    {
+      "axis": "ST.INCIDENT_LIFECYCLE",
+      "owner": "OBJ.OPS_INCIDENT",
+      "field": "F.OPS_INCIDENT.state",
+      "initial": "OPEN",
+      "required_fields": [
+        "F.OPS_INCIDENT.id",
+        "F.OPS_INCIDENT.opened_at",
+        "F.OPS_INCIDENT.scope",
+        "F.OPS_INCIDENT.state"
+      ],
+      "candidates": [
+        {
+          "id": "B.CREATE_OPS_INCIDENT",
+          "source": "S3_ROW",
+          "op": "OP.CREATE",
+          "scope": "PROPOSED",
+          "explicit_create": true
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false,
+      "candidate": null
+    },
+    {
+      "axis": "ST.EXTERNAL_ACCESS_FENCE",
+      "owner": "CTX.EXTERNAL_ACCESS",
+      "field": "F.EXTERNAL_ACCESS.fence",
+      "initial": "UNBLOCKED",
+      "required_fields": [
+        "F.EXTERNAL_ACCESS.owner",
+        "F.EXTERNAL_ACCESS.platform",
+        "F.EXTERNAL_ACCESS.job",
+        "F.EXTERNAL_ACCESS.generation",
+        "F.EXTERNAL_ACCESS.scope",
+        "F.EXTERNAL_ACCESS.expiry",
+        "F.EXTERNAL_ACCESS.phase",
+        "F.EXTERNAL_ACCESS.fence"
+      ],
+      "candidates": [],
+      "status": "MISSING_EXACT_CREATION_CONTRACT_HOLD",
+      "semantic_pass": false,
+      "candidate": {
+        "id": "LC-C03",
+        "value": "UNBLOCKED",
+        "status": "DEFINED_ACT_BINDING_PENDING"
+      }
+    }
+  ],
+  "creation_contracts": [
+    {
+      "owner": "OBJ.MATERIAL",
+      "id": "LC-C01",
+      "scope": "P1_CANDIDATE",
+      "basis": [
+        "ACT.START_MATERIAL_RECEIVE",
+        "ACT.END_MATERIAL_RECEIVE",
+        "B.RECEIVE_TEXT",
+        "B.RECEIVE_IMAGE",
+        "B.RECEIVE_AUDIO",
+        "B.RECEIVE_VIDEO",
+        "B.RECEIVE_DOCUMENT",
+        "B.RECEIVE_URL"
+      ],
+      "actor": "SYS.CHAJAYOU",
+      "target": "정확 수신 item/generation 자료 슬롯",
+      "guard": "실제 수신·종류·권리·검증·보유 확인, 중복 방지",
+      "init": {
+        "id": "새 자료 ID",
+        "owner": "수신 owner",
+        "kind": "정확 자료 종류",
+        "provided_at": "제공 시각",
+        "source": "정확 제공 근거",
+        "state": "RETAINED",
+        "text": "TEXT일 때",
+        "file": "파일 종류일 때",
+        "url": "URL일 때"
+      },
+      "output": "자료 참조, 수신 결과 연결. 수신 종료와 사용 관계 별도",
+      "error": "수신만으로 생성 금지; 미생성/불명 구별",
+      "act_id": null,
+      "status": "LOGICAL_CREATION_CONTRACT_CANDIDATE"
+    },
+    {
+      "owner": "REL.PROVIDER_BINDING",
+      "id": "LC-C02",
+      "scope": "CONDITIONAL_NOT_ADOPTED",
+      "basis": [
+        "ACT.REVOKE_CREDENTIAL_BINDING"
+      ],
+      "actor": "SYS.CHAJAYOU",
+      "target": "정확 계정·공식 provider/subject 연결 슬롯",
+      "guard": "방식 채택, 권위 claim 및 충돌/권한 확인",
+      "init": {
+        "id": "새 연결 ID",
+        "account": "검증된 계정",
+        "provider": "공식 공급자",
+        "subject": "검증 subject",
+        "state": "BOUND"
+      },
+      "output": "정확 인증 연결",
+      "error": "미채택/검증 실패/충돌/불명 차단",
+      "act_id": null,
+      "status": "LOGICAL_CREATION_CONTRACT_CANDIDATE"
+    },
+    {
+      "owner": "CTX.EXTERNAL_ACCESS",
+      "id": "LC-C03",
+      "scope": "MOCK_ONLY_EXTERNAL_BLOCKED",
+      "basis": [
+        "B.START_EXTERNAL_AUTH",
+        "ACT.BEGIN_EXTERNAL_ACCESS_VERIFY",
+        "ACT.ISSUE_VIEWER_GRANT"
+      ],
+      "actor": "SYS.CHAJAYOU",
+      "target": "정확 owner/job/platform/generation 접근 슬롯",
+      "guard": "정확 업무·접근 범위·공식 직접 인증 경로·격리/만료 조건",
+      "init": {
+        "owner": "검증 내부 계정",
+        "platform": "업무 플랫폼",
+        "account": "예상 계정이 있을 때만",
+        "job": "정확 업무",
+        "generation": "새 접근 세대",
+        "scope": "업무 목적 한정",
+        "expiry": "승인된 기한",
+        "phase": "HUMAN",
+        "fence": "UNBLOCKED",
+        "evidence": "확보 근거만",
+        "verification": "미평가 없음",
+        "session": "미발급 없음"
+      },
+      "output": "접근 발생, 인증/세션/실행 허용 아님",
+      "error": "미개시/거절/불명 구별; 실제 외부 차단",
+      "act_id": null,
+      "status": "LOGICAL_CREATION_CONTRACT_CANDIDATE"
+    },
+    {
+      "owner": "CTX.JOB_PREPARATION",
+      "id": "LC-C04",
+      "scope": "P1_CANDIDATE",
+      "basis": [
+        "B.PREPARE_JOB",
+        "B.CREATE_GOAL",
+        "B.SNAPSHOT",
+        "ACT.START_PREPARATION"
+      ],
+      "actor": "SYS.CHAJAYOU",
+      "target": "정확 목표·스냅샷·새 준비 세대",
+      "guard": "owner/목표/스냅샷 일치, 미수락 또는 새 준비, 세대 중복 방지",
+      "init": {
+        "owner": "정확 업무 owner",
+        "id": "준비 요청 ID",
+        "generation": "새 준비 세대",
+        "goal": "정확 목표",
+        "snapshot": "정확 원본 스냅샷",
+        "input_plan": "생성 전 없음",
+        "rules": "확보된 규칙만",
+        "phase": "UNPREPARED",
+        "disposition": "미평가 없음"
+      },
+      "output": "준비 발생; 준비 시작/평가 별도",
+      "error": "불일치 차단, PASS 추정 금지",
+      "act_id": null,
+      "status": "LOGICAL_CREATION_CONTRACT_CANDIDATE"
+    },
+    {
+      "owner": "CTX.EXTRACTION_RUN",
+      "id": "LC-C05",
+      "scope": "P1_CANDIDATE",
+      "basis": [
+        "ACT.START_EXTRACTION",
+        "ACT.END_EXTRACTION"
+      ],
+      "actor": "SYS.CHAJAYOU",
+      "target": "정확 편집/자료/요청/세대의 추출 슬롯",
+      "guard": "실제 추출 필요, 자료 권리/접근, 현재 편집 세대, 정확 주소 1..n",
+      "init": {
+        "owner": "정확 편집 owner",
+        "edit": "정확 편집",
+        "request": "수신 요청 키",
+        "generation": "새 추출 세대",
+        "materials": "허용 자료 1..n",
+        "base_edit_revision": "현재 편집 내용 세대",
+        "selectors": "정확 주소 1..n",
+        "phase": "RECEIVED",
+        "outcome": "미평가 없음",
+        "candidates": "빈 목록"
+      },
+      "output": "추출 발생; 후보값 없음",
+      "error": "미수신/거절/불명 구별; 정형 입력에서 강제 생성 금지",
+      "act_id": null,
+      "status": "LOGICAL_CREATION_CONTRACT_CANDIDATE"
+    },
+    {
+      "owner": "CTX.WORK_EXECUTION",
+      "id": "LC-C06",
+      "scope": "P1_CANDIDATE",
+      "basis": [
+        "B.ACCEPT_EXECUTION",
+        "ACT.START_WORK_EXECUTION"
+      ],
+      "actor": "SYS.CHAJAYOU",
+      "target": "정확 수락 기록 내 단일 목표·실행 세대 슬롯",
+      "guard": "확정 수락·owner/목표/고정 입력 일치, 동일 수락 목표 중복 방지",
+      "init": {
+        "owner": "수락 owner",
+        "accepted": "정확 수락 기록",
+        "goal": "수락 범위 내 목표",
+        "generation": "실행 세대",
+        "phase": "ACCEPTED",
+        "cleanup": "미평가 없음"
+      },
+      "output": "목표별 실행 발생; 외부 호출 없음",
+      "error": "수락 불명 동일 키 확인; 원자 생성 또는 별도 멱등 할당 IF 보류",
+      "act_id": null,
+      "status": "LOGICAL_CREATION_CONTRACT_CANDIDATE"
+    },
+    {
+      "owner": "CTX.RIGHT_PROCESS",
+      "id": "LC-C07",
+      "scope": "POLICY_INDEPENDENT_CANDIDATE",
+      "basis": [
+        "B.RIGHT_REQUEST_163",
+        "B.RIGHT_REQUEST_164",
+        "B.RIGHT_REQUEST_165",
+        "ACT.START_RIGHT_VERIFICATION"
+      ],
+      "actor": "SYS.CHAJAYOU",
+      "target": "정확 수신 권리 요청 처리 세대 슬롯",
+      "guard": "수신 요청·상관·범위·실제 처리 주체 식별; 계정 보유 전제 금지",
+      "init": {
+        "request": "수신 권리 요청",
+        "generation": "새 처리 세대",
+        "actor": "실제 접수/처리 주체; 미할당 시 조건부 필드 필요",
+        "scope": "요청 처리 후보 범위; 인정 범위 아님",
+        "authority": "미평가 없음",
+        "phase": "RECEIVED",
+        "results": "빈 목록"
+      },
+      "output": "처리 발생; 자격 인정/계정 종료/삭제 아님",
+      "error": "접수 실패/불명/권리 거절 구별",
+      "act_id": null,
+      "status": "LOGICAL_CREATION_CONTRACT_CANDIDATE"
+    }
+  ],
+  "account": {
+    "axes": [
+      [
+        "OBJ.ACCOUNT",
+        "ST.ACCOUNT_LIFECYCLE",
+        "OPEN",
+        "CLOSED"
+      ],
+      [
+        "OBJ.ACCOUNT",
+        "ST.ACCOUNT_ACCESS_POLICY",
+        "ENABLED",
+        "LOCKED"
+      ],
+      [
+        "CTX.RIGHT_PROCESS",
+        "ST.RIGHT_REQUEST_PHASE",
+        "RECEIVED",
+        "VERIFYING",
+        "PROCESSING",
+        "CLOSED"
+      ]
+    ],
+    "rules": [
+      "삭제 요청/거절은 계정 관리 상태나 잠금 변경 아님",
+      "CLOSED는 새 접근 금지; 세션 차단 및 실제 자원 폐기 별도",
+      "계정 종료와 데이터 제거, 보존, 권리 처리 결과 독립",
+      "계정 없는 정보주체의 요청 가능; 자격 인정은 검증 결과",
+      "접수 시 actor 미할당 허용 시 정확 의미/조건부 필드 교정; scope는 요청/검증 범위 구별"
+    ],
+    "policy_holds": [
+      "가입·인증 방식·잠금/해제 근거",
+      "삭제 철회/진행 업무 처리·구체 보존 범위/기간",
+      "권리 검증과 실제 제거/예외 보존"
+    ],
+    "new_policy_adopted": false
+  },
+  "extra": {
+    "result_check": {
+      "owner": "CTX.RESULT_CHECK",
+      "axis": "ST.RESULT_CHECK_PHASE",
+      "field": "F.RESULT_CHECK.phase",
+      "initial": "PENDING",
+      "terminal": "ENDED",
+      "creation": "ACT.OPEN_RESULT_CHECK",
+      "transition": "ACT.END_RESULT_CHECK",
+      "guard": "독립 확인 시도의 정확 종료 근거; 단순 조회 별도 발생 강제 금지",
+      "status": "CANDIDATE_NOT_ADOPTED",
+      "meaning": "knowledge와 독립"
+    },
+    "holds": [
+      "CTX.APPROVAL_REVOCATION 및 CTX.OPS_INCIDENT_RESPONSE에 실제 독립 진행/종료 필요성 확인",
+      "OBJ.JOB 현황은 파생, 관리 종료 자체 별도 필요성 확인",
+      "ACT.RESERVE_EFFECT/B.RECORD_ATTEMPT 생성 중복 교정",
+      "권리 처리 actor 및 scope 초기 의미 교정",
+      "입력안 SAVED 및 외부 접근 HUMAN→ENDED 실제 동작 연결 보류",
+      "7개 생성 후보 정확 ACT/대상/원자 경계는 다음 검증, 나머지 객체 생성 근거 및 상세 조건도 다음 단계",
+      "자료 REMOVED는 내용 제거 확인이 남은 기록에 적용, 전체 기록 제거는 부재"
+    ]
+  },
+  "tests": [
+    {
+      "name": "71 object coverage",
+      "result": "PASS"
+    },
+    {
+      "name": "all lifecycle dimensions defined",
+      "result": "PASS"
+    },
+    {
+      "name": "all referenced action IDs exist",
+      "result": "PASS"
+    },
+    {
+      "name": "all 8 former missing initialization slots mapped",
+      "result": "PASS"
+    },
+    {
+      "name": "required initializer sources",
+      "result": "PASS"
+    },
+    {
+      "name": "all 26 prior init slots preserved",
+      "result": "PASS"
+    },
+    {
+      "name": "immutable records no mutable axis",
+      "result": "PASS"
+    },
+    {
+      "name": "components no forced axis",
+      "result": "PASS"
+    },
+    {
+      "name": "conditional provider not adopted",
+      "result": "PASS"
+    },
+    {
+      "name": "P2 and workspace inactive",
+      "result": "PASS"
+    },
+    {
+      "name": "command axis split",
+      "result": "PASS"
+    },
+    {
+      "name": "new creation profiles have no invented ACT",
+      "result": "PASS"
+    },
+    {
+      "name": "no semantic promotion",
+      "result": "PASS"
+    },
+    {
+      "name": "receipt not creation",
+      "result": "PASS"
+    },
+    {
+      "name": "material initial retained",
+      "result": "PASS"
+    },
+    {
+      "name": "detach not payload removal",
+      "result": "PASS"
+    },
+    {
+      "name": "referenced material removal blocked",
+      "result": "PASS"
+    },
+    {
+      "name": "confirmed removal and record absence distinct",
+      "result": "PASS"
+    },
+    {
+      "name": "provider inactive despite verified",
+      "result": "PASS"
+    },
+    {
+      "name": "access initialized with no authority/session",
+      "result": "PASS"
+    },
+    {
+      "name": "preparation missing snapshot rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "creation not preparation PASS",
+      "result": "PASS"
+    },
+    {
+      "name": "no extraction for structured input",
+      "result": "PASS"
+    },
+    {
+      "name": "no extraction for stale generation",
+      "result": "PASS"
+    },
+    {
+      "name": "unaccepted goal cannot execute",
+      "result": "PASS"
+    },
+    {
+      "name": "accepted execution not running; duplicate no-op",
+      "result": "PASS"
+    },
+    {
+      "name": "out-of-scope goal blocked",
+      "result": "PASS"
+    },
+    {
+      "name": "right request not account close/authority",
+      "result": "PASS"
+    },
+    {
+      "name": "right rejection not unlock",
+      "result": "PASS"
+    },
+    {
+      "name": "closed account cannot unlock",
+      "result": "PASS"
+    },
+    {
+      "name": "simple read no separate check",
+      "result": "PASS"
+    },
+    {
+      "name": "check ended with UNKNOWN possible",
+      "result": "PASS"
+    },
+    {
+      "name": "frozen component immutable",
+      "result": "PASS"
+    },
+    {
+      "name": "record content immutable",
+      "result": "PASS"
+    }
+  ],
+  "model_source": "function model(x,e){let z=JSON.parse(JSON.stringify(x));switch(e.k){case\"material\":if(e.exact&&e.received&&e.valid&&e.retained&&!z.material)z.material={state:\"RETAINED\",payload:true};break;case\"detach\":if(e.exact&&e.mutable)z.link=false;break;case\"remove\":if(e.exact&&e.allowed&&e.confirmed&&!z.link&&z.material){z.material.state=\"REMOVED\";z.material.payload=false}break;case\"purge\":if(e.allowed&&e.confirmed&&z.material?.state===\"REMOVED\")delete z.material;break;case\"provider\":if(e.adopted&&e.verified)z.provider=\"BOUND\";break;case\"access\":if(e.exact&&e.gate&&!z.access)z.access={phase:\"HUMAN\",fence:\"UNBLOCKED\",verification:null,session:null};break;case\"prep\":if(e.exact&&e.goal&&e.snapshot&&!z.prep)z.prep={phase:\"UNPREPARED\",disposition:null};break;case\"extract\":if(e.exact&&e.needed&&e.materials&&e.fields&&e.current&&!z.extract)z.extract={phase:\"RECEIVED\",candidates:[]};break;case\"work\":if(e.exact&&e.accepted&&e.inScope&&!z.work)z.work={phase:\"ACCEPTED\",goal:e.goal};break;case\"right\":if(e.received&&e.exact&&!z.right)z.right={phase:\"RECEIVED\",authority:null};break;case\"reject\":if(z.right)z.right.phase=\"CLOSED\";break;case\"close\":if(e.exact&&e.confirmed)z.account.state=\"CLOSED\";break;case\"unlock\":if(z.account.state!==\"CLOSED\"&&e.exact)z.account.lock=\"ENABLED\";break;case\"check\":if(e.needed&&e.exact)z.check={phase:\"PENDING\",knowledge:null};break;case\"end_check\":if(z.check&&e.exact){z.check.phase=\"ENDED\";z.check.knowledge=e.knowledge}break;case\"component\":if(e.exact&&e.mutable)z.component=e.value;break;case\"record\":break}return z}",
+  "model_base": {
+    "account": {
+      "state": "OPEN",
+      "lock": "LOCKED"
+    },
+    "link": true,
+    "component": "a",
+    "record": 1
+  }
+}
