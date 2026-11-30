@@ -11,7 +11,7 @@
 
 ## 현재 확인할 내용
 
-11/30 공통 기준·변경 용어·업무·IF 자료를 고정 commit으로 작성, R01이 Discord 전달 보고. TASK-058 통합 책임 개정 및 TASK-060~063 상세 설계 배정. 팀 수신/착수/ACK·R05 복귀 미확인. 1123 계약 전수 의미 PASS 0. 기존 구현 보류/mock-only 유지.
+11/30 공통 기준·변경 용어·업무·IF 자료를 고정 commit으로 작성, R01이 Discord 전달 보고. TASK-058 통합 책임 개정 및 TASK-060~063 상세 설계 배정. 팀 수신/착수/ACK·R05 복귀 미확인. 1123 계약 전수 의미 PASS 0. 기존 구현 보류/mock-only 유지. R01 지시로 기존 산출물·경로/브랜치 그대로 참조 인계, 신규 파일/PR 강제 제거. R02 PR68 기존 상세 설계 진행 확인(신규 TASK 수신/ACK 미확인), R03/R04/R05 기존 성과 보존. 이전 구현 Phase 포인터 복구, 현행 운영 Phase 별도.
 
 ## 결정 요청
 
@@ -39,25 +39,32 @@
 
 [작업과 상세 산출물](../artifacts/tasks/TASK-058.json)
 
-R01 브랜치에서 V3.1-R4 및 DB/용어 후보를 바탕으로 공통 설계 착수 패키지 작성. 1123 동작·155 정의·330 사용자 행동·58 신규 후보 조회 및 검토 분류, 변경 용어 15개·동작 24개·불변 조건 16개·대표 흐름 7개·IF 8개·플랫폼 65행·배정안 작성. 개별 의미 검증·팀 ACK·실제 실행 미완료.
+R01 브랜치에서 V3.1-R4 및 DB/용어 후보를 바탕으로 공통 설계 착수 패키지 작성. 1123 동작·155 정의·330 사용자 행동·58 신규 후보 조회 및 검토 분류, 변경 용어 15개·동작 24개·불변 조건 16개·대표 흐름 7개·IF 8개·플랫폼 65행·배정안 작성. 개별 의미 검증·팀 ACK·실제 실행 미완료. 기존 팀원 작업과 신규 TASK 연결 및 재작성/브랜치 이동 금지 정책을 기록. R02 PR68 상세 설계(19 시험 시나리오 후보) 및 기존 자료는 참조로 재사용.
 
 검증과 근거
 
 - 공통 착수 문서·구조 참조/ID 검사 · pass
 - 전체 의미 검증 및 팀 합의·상세 통합 · inconclusive
 - 제품 구현 및 실제 외부 실행 · inconclusive
+- 기존 결과와 신규 TASK 인계 연결 및 R02 PR68 근거 · pass
+- 이전 구현 Phase 참조 오류 및 프로젝션 재검증 · inconclusive
 - [11/30 R01 지시](../human/responses/HRESP-20261130-01_parallel-detail-design-assignment.md)
 - [기존 TASK 인계](../artifacts/state/design-task-handoff-20261130.json)
+- [기존 산출물 재사용 및 관리 변경 최소화 R01 지시](../human/responses/HRESP-20261130-02_reuse-team-work-and-task-handoff.md)
 - [공통 기준·결정 및 논리 흐름](https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/common-design-baseline.json)
 - [기존 개별 후보 검토 분배](https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/term-review-assignments.json)
 - [검증 및 미결정](https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/VERIFICATION-AND-OPEN.md)
 - [팀원 검토·부재 배정](https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/KICKOFF-REVIEW-AND-ASSIGNMENTS.md)
+- [R02 최신 PR68 상세 설계 후보(고정)](https://github.com/ik-e/chaja-you/blob/4016c9085698a92a9e8d228df47ad3501d72c259/docs/artifacts/research/R02_DATA_DB_DETAIL_20261130.json)
+- [기존 PR69 공통 검증 실패 기록](https://github.com/ik-e/chaja-you/actions/runs/46335529047)
 
 남은 불확실성과 결정 요청
 
 - 18 규칙 PARTIAL/BLOCKED, 1123 구체 계약의 의미 전수 검증 및 변경 재바인딩 미완료.
 - 팀 ACK/착수/가용성 및 R05 복귀일·실제 외부 권한·인증 유지 미확인.
 - 기존 PR66 R01 후보는 그대로 보존, 추후 통합 전 충돌 검토.
+- PR69의 이전 공통 검증 실패 원인은 이전 구현 기준선 Phase 참조 오기재. 기준선 참조 복구와 생성 뷰 재검증은 별도 CI에서 확인.
+- PR66의 5개 중복 운영 파일은 이전 상태로 되돌리지 않고 R01이 향후 선별 통합; 기존 PR/브랜치 변경 강제 없음.
 - 공통 범위/의미/불변 변화만 R01 결정, 세부 IF 양자 합의.
 - 전체 보존 대안 필요성·이력 UX 및 외부 지원/허용·P2 조건 검토.
 
