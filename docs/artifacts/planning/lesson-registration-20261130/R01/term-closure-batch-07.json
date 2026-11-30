@@ -1,0 +1,3048 @@
+{
+  "id": "TERM-CLOSURE-BATCH-07",
+  "source": {
+    "head": "a930b4646cccbceb505d8b474ad1613fd8198387",
+    "oldref": "a4595023f92be60e2ff7270fdcc8b9053ad7afe1",
+    "basis": "D01~D10 I01~I16, R2/R3/R4, V1.3 추가 값"
+  },
+  "authority": "검토 후보; P2 및 조건부 기능 활성화 없음",
+  "terms": [
+    {
+      "id": "ST.RIGHT_REQUEST_PHASE",
+      "label": "개인정보 권리 처리 단계",
+      "kind": "STATE_AXIS",
+      "meaning": "계정 보유 전제 없음. 처리 단계와 권리 행사 결과·호출자 인지 분리.",
+      "identity": "정확 귀속 인스턴스에 해당하는 상태축",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "owner": "CTX.RIGHT_PROCESS",
+      "values": [
+        {
+          "id": "ST.RIGHT_REQUEST_PHASE.RECEIVED",
+          "label": "접수됨",
+          "meaning": "권리 요청 접수"
+        },
+        {
+          "id": "ST.RIGHT_REQUEST_PHASE.VERIFYING",
+          "label": "자격 검증 중",
+          "meaning": "본인/대리 관계 및 범위 검증 중"
+        },
+        {
+          "id": "ST.RIGHT_REQUEST_PHASE.PROCESSING",
+          "label": "권리 처리 중",
+          "meaning": "검증된 범위의 권리 처리 중"
+        },
+        {
+          "id": "ST.RIGHT_REQUEST_PHASE.CLOSED",
+          "label": "처리 종료",
+          "meaning": "해당 요청 처리 종료"
+        }
+      ],
+      "initial": "RECEIVED",
+      "terminal": [
+        "CLOSED"
+      ],
+      "transitions": [
+        {
+          "from": [
+            "RECEIVED"
+          ],
+          "to": "VERIFYING",
+          "meaning": "자격/범위 검증 시작"
+        },
+        {
+          "from": [
+            "VERIFYING"
+          ],
+          "to": "PROCESSING",
+          "meaning": "정확 본인/대리권 및 처리 범위 검증"
+        },
+        {
+          "from": [
+            "VERIFYING"
+          ],
+          "to": "CLOSED",
+          "meaning": "자격 불인정/범위 제한 등 결과 기록"
+        },
+        {
+          "from": [
+            "PROCESSING"
+          ],
+          "to": "CLOSED",
+          "meaning": "처리 종료 근거 및 범위별 결과 기록; 미해결 의무 은폐 금지"
+        }
+      ],
+      "invariants": [
+        "계정 보유 전제 없음. 처리 단계와 권리 행사 결과·호출자 인지 분리."
+      ],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "VAL.RIGHT_SCOPE",
+      "label": "개인정보 권리 범위값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "정보주체의 권리 행사 대상 정보 및 본인/대리권 근거를 구별하는 범위값. 서비스 계정 보유 전제 없음.",
+      "identity": "정보주체 참조+정확 정보 대상 및 근거",
+      "fields": [
+        {
+          "id": "F.RIGHT_SCOPE.subject",
+          "label": "정보주체 참조",
+          "type": "V.SUBJECT_KEY",
+          "cardinality": "1",
+          "meaning": "정보주체 참조"
+        },
+        {
+          "id": "F.RIGHT_SCOPE.fields",
+          "label": "정확 대상 항목",
+          "type": "V.FIELD_KEY",
+          "cardinality": "1..n",
+          "meaning": "정확 대상 항목"
+        },
+        {
+          "id": "F.RIGHT_SCOPE.evidence",
+          "label": "자격 근거",
+          "type": "OBJ.EVIDENCE",
+          "cardinality": "0..n",
+          "meaning": "자격 근거"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "정확 소속 슬롯의 값; 독립 가변 상태 없음",
+      "invariants": [
+        "계정 없는 권리 요청 허용",
+        "권리 종류에 따라 대상 범위와 자격·보존 의무 검증 별도"
+      ],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "OBJ.RIGHT_REQUEST",
+      "label": "개인정보 권리 요청 기록",
+      "kind": "RECORD",
+      "meaning": "정보주체 또는 적법한 대리인이 정확 개인정보에 대한 권리 행사를 요청한 불변 기록. 실제 처리 단계 및 결과와 구별.",
+      "identity": "request_id+requester+subject+scope+kind",
+      "fields": [
+        {
+          "id": "F.RIGHT_REQUEST.id",
+          "label": "권리 요청 식별값",
+          "type": "V.ID.RIGHT_REQUEST",
+          "cardinality": "1",
+          "meaning": "정확 요청 기록"
+        },
+        {
+          "id": "F.RIGHT_REQUEST.requester",
+          "label": "권리 행사 주체",
+          "type": "V.ACTOR_REF",
+          "cardinality": "1",
+          "meaning": "실제 신청자 또는 대리인"
+        },
+        {
+          "id": "F.RIGHT_REQUEST.subject",
+          "label": "정보주체 참조",
+          "type": "V.SUBJECT_KEY",
+          "cardinality": "1",
+          "meaning": "정확 권리 대상 정보주체"
+        },
+        {
+          "id": "F.RIGHT_REQUEST.account",
+          "label": "관련 서비스 계정",
+          "type": "OBJ.ACCOUNT",
+          "cardinality": "0..1",
+          "meaning": "계정이 있는 경우만"
+        },
+        {
+          "id": "F.RIGHT_REQUEST.kind",
+          "label": "권리 종류",
+          "type": "E.RIGHT_KIND",
+          "cardinality": "1",
+          "meaning": "요청 권리의 종류"
+        },
+        {
+          "id": "F.RIGHT_REQUEST.scope",
+          "label": "권리 범위값",
+          "type": "VAL.RIGHT_SCOPE",
+          "cardinality": "1",
+          "meaning": "정확 권리 대상 정보"
+        },
+        {
+          "id": "F.RIGHT_REQUEST.at",
+          "label": "요청 시각",
+          "type": "V.TIME",
+          "cardinality": "1",
+          "meaning": "정확 접수 시각"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "기록 내용 불변; 처리 및 현재 적용/보존은 별도",
+      "invariants": [
+        "계정 ID와 실제 정보주체 동일성 추정 금지",
+        "접수와 권리 인정 및 삭제 효과 구별"
+      ],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "E.RIGHT_PROCESS_OUTCOME",
+      "label": "권리 처리 결과 구분",
+      "kind": "ENUM",
+      "meaning": "정확 권리 범위에서 확인된 처리 결과. 전체 처리 종료나 계정 상태와 구별.",
+      "identity": "정확 슬롯의 열거값",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "values": [
+        {
+          "id": "E.RIGHT_PROCESS_OUTCOME.DONE",
+          "label": "처리 확인",
+          "meaning": "정확 범위의 요청 효과 확인"
+        },
+        {
+          "id": "E.RIGHT_PROCESS_OUTCOME.RESTRICTED",
+          "label": "처리 제한",
+          "meaning": "보존 의무 등 근거로 일부/전체 제한"
+        },
+        {
+          "id": "E.RIGHT_PROCESS_OUTCOME.REJECTED",
+          "label": "권리 불인정",
+          "meaning": "정확 자격/범위의 불인정 근거"
+        },
+        {
+          "id": "E.RIGHT_PROCESS_OUTCOME.UNKNOWN",
+          "label": "처리 결과 불명",
+          "meaning": "필요 효과 근거 부족"
+        }
+      ],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "VAL.RIGHT_PROCESS_RESULT",
+      "label": "개인정보 권리 처리 결과값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "권리 요청의 정확 처리 세대 및 범위에서 확인한 결과. 권리 요청 전체의 단계와 별개.",
+      "identity": "request+process generation+scope+result key",
+      "fields": [
+        {
+          "id": "F.RIGHT_PROCESS_RESULT.request",
+          "label": "권리 요청 기록",
+          "type": "OBJ.RIGHT_REQUEST",
+          "cardinality": "1",
+          "meaning": "정확 원 요청"
+        },
+        {
+          "id": "F.RIGHT_PROCESS_RESULT.scope",
+          "label": "처리 범위",
+          "type": "VAL.RIGHT_SCOPE",
+          "cardinality": "1",
+          "meaning": "정확 처리 대상 정보"
+        },
+        {
+          "id": "F.RIGHT_PROCESS_RESULT.outcome",
+          "label": "권리 처리 결과 구분",
+          "type": "E.RIGHT_PROCESS_OUTCOME",
+          "cardinality": "1",
+          "meaning": "범위별 처리 판정"
+        },
+        {
+          "id": "F.RIGHT_PROCESS_RESULT.retention",
+          "label": "보존 제한 사유",
+          "type": "V.RETENTION_REASON",
+          "cardinality": "0..1",
+          "meaning": "정확 제한 근거"
+        },
+        {
+          "id": "F.RIGHT_PROCESS_RESULT.evidence",
+          "label": "결과 근거",
+          "type": "OBJ.EVIDENCE",
+          "cardinality": "0..n",
+          "meaning": "정확 처리/제한 확인 근거"
+        },
+        {
+          "id": "F.RIGHT_PROCESS_RESULT.at",
+          "label": "처리 확인 시각",
+          "type": "V.TIME",
+          "cardinality": "1",
+          "meaning": "결과 확인 시점"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "정확 소속 슬롯의 값; 독립 가변 상태 없음",
+      "invariants": [
+        "계정 관리 종료와 물리 삭제 확인 구별",
+        "제한 또는 불명을 완료 성공으로 숨기지 않음"
+      ],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "CTX.RIGHT_PROCESS",
+      "label": "개인정보 권리 처리 발생",
+      "kind": "OCCURRENCE",
+      "meaning": "정확 권리 요청의 본인/대리권 및 범위 검증부터 처리 결과 확인까지의 특정 발생.",
+      "identity": "requester/owner context+right_request_id+generation",
+      "fields": [
+        {
+          "id": "F.RIGHT_PROCESS.request",
+          "label": "권리 요청",
+          "type": "OBJ.RIGHT_REQUEST",
+          "cardinality": "1",
+          "meaning": "정확 요청"
+        },
+        {
+          "id": "F.RIGHT_PROCESS.generation",
+          "label": "처리 세대",
+          "type": "V.GENERATION",
+          "cardinality": "1",
+          "meaning": "정확 처리 발생"
+        },
+        {
+          "id": "F.RIGHT_PROCESS.actor",
+          "label": "처리 주체",
+          "type": "V.ACTOR_REF",
+          "cardinality": "1",
+          "meaning": "정확 역할과 권한 근거가 있는 행위자"
+        },
+        {
+          "id": "F.RIGHT_PROCESS.scope",
+          "label": "처리 범위",
+          "type": "VAL.RIGHT_SCOPE",
+          "cardinality": "1",
+          "meaning": "정확 검증 범위"
+        },
+        {
+          "id": "F.RIGHT_PROCESS.authority",
+          "label": "자격/권한 검증",
+          "type": "VAL.CHECK_RESULT_DATA",
+          "cardinality": "0..1",
+          "meaning": "정확 처리 권한 확인"
+        },
+        {
+          "id": "F.RIGHT_PROCESS.phase",
+          "label": "권리 처리 단계",
+          "type": "ST.RIGHT_REQUEST_PHASE",
+          "cardinality": "1",
+          "meaning": "처리 수명"
+        },
+        {
+          "id": "F.RIGHT_PROCESS.results",
+          "label": "범위별 처리 결과값",
+          "type": "VAL.RIGHT_PROCESS_RESULT",
+          "cardinality": "0..n",
+          "meaning": "범위별 정확 결과"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [
+        "ST.RIGHT_REQUEST_PHASE"
+      ],
+      "invariants": [
+        "요청 기록의 내용 직접 변경 금지",
+        "미해결 권리·보존 의무 기록 없이 완료 처리 금지"
+      ],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "VAL.QUALITY_RULE",
+      "label": "운영 품질 기준값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "정확 서비스 품질 기준 규칙과 측정 단위·기준선 값. 실제 측정/미달 판정과 별개.",
+      "identity": "정확 규칙 버전+측정 단위",
+      "fields": [
+        {
+          "id": "F.QUALITY_RULE.rule",
+          "label": "기준 규칙",
+          "type": "RULE.RULE",
+          "cardinality": "1",
+          "meaning": "기준 규칙"
+        },
+        {
+          "id": "F.QUALITY_RULE.unit",
+          "label": "단위",
+          "type": "V.UNIT",
+          "cardinality": "1",
+          "meaning": "단위"
+        },
+        {
+          "id": "F.QUALITY_RULE.threshold",
+          "label": "기준선",
+          "type": "V.MEASUREMENT",
+          "cardinality": "1",
+          "meaning": "기준선"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "정확 소속 슬롯의 값; 독립 가변 상태 없음",
+      "invariants": [
+        "구체 기준 수치·측정 주기는 별도 정책; 미결정 기준을 실제 적용하지 않음"
+      ],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "OBJ.QUALITY_SAMPLE",
+      "label": "운영 지표 측정 기록",
+      "kind": "RECORD",
+      "meaning": "특정 품질 규칙과 측정 대상·구간·시점의 측정값 및 근거를 고정한 기록. 미달 판정이나 사건 발생과 구별.",
+      "identity": "sample_id+rule revision+scope/window+time",
+      "fields": [
+        {
+          "id": "F.QUALITY_SAMPLE.id",
+          "label": "정확 객체 식별값",
+          "type": "V.ID.QUALITY_SAMPLE",
+          "cardinality": "1",
+          "meaning": "정확 객체 식별값"
+        },
+        {
+          "id": "F.QUALITY_SAMPLE.rule",
+          "label": "기준",
+          "type": "VAL.QUALITY_RULE",
+          "cardinality": "1",
+          "meaning": "기준"
+        },
+        {
+          "id": "F.QUALITY_SAMPLE.value",
+          "label": "측정값",
+          "type": "V.MEASUREMENT",
+          "cardinality": "1",
+          "meaning": "측정값"
+        },
+        {
+          "id": "F.QUALITY_SAMPLE.at",
+          "label": "측정 시각",
+          "type": "V.TIME",
+          "cardinality": "1",
+          "meaning": "측정 시각"
+        },
+        {
+          "id": "F.QUALITY_SAMPLE.evidence",
+          "label": "측정 근거",
+          "type": "OBJ.EVIDENCE",
+          "cardinality": "1",
+          "meaning": "측정 근거"
+        },
+        {
+          "id": "F.QUALITY_SAMPLE.scope",
+          "label": "측정 대상 범위",
+          "type": "V.AUTHORITY_SCOPE",
+          "cardinality": "1",
+          "meaning": "정확 측정 대상과 목적"
+        },
+        {
+          "id": "F.QUALITY_SAMPLE.window_start",
+          "label": "측정 구간 시작",
+          "type": "V.TIME",
+          "cardinality": "0..1",
+          "meaning": "구간 측정인 경우 시작"
+        },
+        {
+          "id": "F.QUALITY_SAMPLE.window_end",
+          "label": "측정 구간 종료",
+          "type": "V.TIME",
+          "cardinality": "0..1",
+          "meaning": "구간 측정인 경우 종료"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "기록 내용 불변; 처리 및 현재 적용/보존은 별도",
+      "invariants": [
+        "측정값과 기준 미달 판정 별도; 정확 단위 일치 필요"
+      ],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "ST.INCIDENT_LIFECYCLE",
+      "label": "운영 사건 생명주기",
+      "kind": "STATE_AXIS",
+      "meaning": "단순 담당자 응답은 종료 아님. closed_at은 근거 확인 후 설정. 운영 담당 역할 및 권한 별도.",
+      "identity": "정확 귀속 인스턴스에 해당하는 상태축",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "owner": "OBJ.OPS_INCIDENT",
+      "values": [
+        {
+          "id": "ST.INCIDENT_LIFECYCLE.OPEN",
+          "label": "사건 진행 중",
+          "meaning": "운영 사건 발생 및 종료 미확인"
+        },
+        {
+          "id": "ST.INCIDENT_LIFECYCLE.CLOSED",
+          "label": "사건 종료 확인",
+          "meaning": "정확 조치·종료 근거 확인"
+        }
+      ],
+      "initial": "OPEN",
+      "terminal": [
+        "CLOSED"
+      ],
+      "transitions": [
+        {
+          "from": [
+            "OPEN"
+          ],
+          "to": "CLOSED",
+          "meaning": "정확 기준 미달 사건의 조치·종료 근거 확인"
+        }
+      ],
+      "invariants": [
+        "단순 담당자 응답은 종료 아님. closed_at은 근거 확인 후 설정. 운영 담당 역할 및 권한 별도."
+      ],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "OBJ.OPS_INCIDENT",
+      "label": "운영 사건",
+      "kind": "ENTITY",
+      "meaning": "서비스 장애 또는 정확 운영 기준 미달이 확인된 독립 대응 단위. 개별 측정·문제 기록·알림 전달과 구별.",
+      "identity": "incident_id+exact rule/sample/affected scope",
+      "fields": [
+        {
+          "id": "F.OPS_INCIDENT.id",
+          "label": "정확 객체 식별값",
+          "type": "V.ID.OPS_INCIDENT",
+          "cardinality": "1",
+          "meaning": "정확 객체 식별값"
+        },
+        {
+          "id": "F.OPS_INCIDENT.sample",
+          "label": "측정값",
+          "type": "OBJ.QUALITY_SAMPLE",
+          "cardinality": "0..1",
+          "meaning": "측정값"
+        },
+        {
+          "id": "F.OPS_INCIDENT.issue",
+          "label": "장애",
+          "type": "OBJ.ISSUE",
+          "cardinality": "0..1",
+          "meaning": "장애"
+        },
+        {
+          "id": "F.OPS_INCIDENT.opened_at",
+          "label": "발견",
+          "type": "V.TIME",
+          "cardinality": "1",
+          "meaning": "발견"
+        },
+        {
+          "id": "F.OPS_INCIDENT.closed_at",
+          "label": "종료",
+          "type": "V.TIME",
+          "cardinality": "0..1",
+          "meaning": "종료"
+        },
+        {
+          "id": "F.OPS_INCIDENT.scope",
+          "label": "사건 영향 범위",
+          "type": "V.AUTHORITY_SCOPE",
+          "cardinality": "1",
+          "meaning": "정확 기준 미달 또는 장애 영향 범위"
+        },
+        {
+          "id": "F.OPS_INCIDENT.state",
+          "label": "운영 사건 생명주기",
+          "type": "ST.INCIDENT_LIFECYCLE",
+          "cardinality": "1",
+          "meaning": "사건 개폐"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [
+        "ST.INCIDENT_LIFECYCLE"
+      ],
+      "invariants": [
+        "운영 담당자 응답·알림 전송 자체가 사건 종료 아님",
+        "사용자 정상 업무를 관리자 승인 대기로 강제하지 않음"
+      ],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "VAL.OPS_RESPONSE_DATA",
+      "label": "운영 대응 결과값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "운영 사건에 대해 확인된 조사 또는 개선 대응 내용과 근거. 사건 상태 자체와 구별.",
+      "identity": "incident+response generation/result key",
+      "fields": [
+        {
+          "id": "F.OPS_RESPONSE_DATA.incident",
+          "label": "사건",
+          "type": "OBJ.OPS_INCIDENT",
+          "cardinality": "1",
+          "meaning": "사건"
+        },
+        {
+          "id": "F.OPS_RESPONSE_DATA.operator",
+          "label": "담당자",
+          "type": "V.OPERATOR_KEY",
+          "cardinality": "1",
+          "meaning": "담당자"
+        },
+        {
+          "id": "F.OPS_RESPONSE_DATA.summary",
+          "label": "대응 내용",
+          "type": "V.NOTICE_TEXT",
+          "cardinality": "1",
+          "meaning": "대응 내용"
+        },
+        {
+          "id": "F.OPS_RESPONSE_DATA.evidence",
+          "label": "근거",
+          "type": "OBJ.EVIDENCE",
+          "cardinality": "0..n",
+          "meaning": "근거"
+        },
+        {
+          "id": "F.OPS_RESPONSE_DATA.at",
+          "label": "시각",
+          "type": "V.TIME",
+          "cardinality": "1",
+          "meaning": "시각"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "정확 소속 슬롯의 값; 독립 가변 상태 없음",
+      "invariants": [
+        "조치 내용 및 사건 종료 확인 별개"
+      ],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "CTX.OPS_INCIDENT_RESPONSE",
+      "label": "운영 사건 대응 발생",
+      "kind": "OCCURRENCE",
+      "meaning": "정확 운영 사건에 대한 개별 대응 문맥. 대응자 역할과 사건 자체의 수명을 구별.",
+      "identity": "incident_id+response generation",
+      "fields": [
+        {
+          "id": "F.OPS_INCIDENT_RESPONSE.incident",
+          "label": "운영 사건",
+          "type": "OBJ.OPS_INCIDENT",
+          "cardinality": "1",
+          "meaning": "정확 사건"
+        },
+        {
+          "id": "F.OPS_INCIDENT_RESPONSE.generation",
+          "label": "대응 세대",
+          "type": "V.GENERATION",
+          "cardinality": "1",
+          "meaning": "개별 대응"
+        },
+        {
+          "id": "F.OPS_INCIDENT_RESPONSE.actor",
+          "label": "대응 주체",
+          "type": "V.ACTOR_REF",
+          "cardinality": "1",
+          "meaning": "권한 있는 실제 행위자"
+        },
+        {
+          "id": "F.OPS_INCIDENT_RESPONSE.scope",
+          "label": "대응 범위",
+          "type": "V.AUTHORITY_SCOPE",
+          "cardinality": "1",
+          "meaning": "정확 영향 범위"
+        },
+        {
+          "id": "F.OPS_INCIDENT_RESPONSE.result",
+          "label": "운영 대응 결과값",
+          "type": "VAL.OPS_RESPONSE_DATA",
+          "cardinality": "0..1",
+          "meaning": "해당 대응 결과"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "독립 수명 필요성 HOLD; 사건의 OPEN/CLOSED를 복제하지 않음",
+      "scope": "DESIGN_HOLD",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "VAL.OPS_INQUIRY_DATA",
+      "label": "운영 장애 확인 요청값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "사용자가 정확 서비스 장애에 대한 확인을 요청한 값. 운영 사건 생성 또는 조치 종료와 구별.",
+      "identity": "requester+affected issue+request key",
+      "fields": [
+        {
+          "id": "F.OPS_INQUIRY_DATA.owner",
+          "label": "요청 계정",
+          "type": "OBJ.ACCOUNT",
+          "cardinality": "1",
+          "meaning": "정확 계정"
+        },
+        {
+          "id": "F.OPS_INQUIRY_DATA.issue",
+          "label": "업무 문제 기록",
+          "type": "OBJ.ISSUE",
+          "cardinality": "1",
+          "meaning": "관련 서비스 문제"
+        },
+        {
+          "id": "F.OPS_INQUIRY_DATA.key",
+          "label": "요청 키",
+          "type": "V.REQUEST_KEY",
+          "cardinality": "1",
+          "meaning": "정확 문의 상관"
+        },
+        {
+          "id": "F.OPS_INQUIRY_DATA.at",
+          "label": "요청 시각",
+          "type": "V.TIME",
+          "cardinality": "1",
+          "meaning": "문의 요청 시각"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "정확 소속 슬롯의 값; 독립 가변 상태 없음",
+      "scope": "CONDITIONAL",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "VAL.OPS_INQUIRY_DATA/OPS_INQUIRY",
+      "label": "운영 확인 요청",
+      "kind": "VARIANT",
+      "meaning": "운영 문제의 정확 확인 요청값.",
+      "identity": "VAL.OPS_INQUIRY_DATA의 정확 식별·귀속 규칙 상속",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "parent": "VAL.OPS_INQUIRY_DATA",
+      "states": [],
+      "state_reason": "정확 소속 슬롯의 값; 독립 가변 상태 없음",
+      "scope": "CONDITIONAL",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "E.DELIVERY_OUTCOME",
+      "label": "알림 전달 결과 구분",
+      "kind": "ENUM",
+      "meaning": "정확 알림 전달 시도의 결과. 실제 수신자의 인지 및 사건 종료와 별개.",
+      "identity": "정확 슬롯의 열거값",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "values": [
+        {
+          "id": "E.DELIVERY_OUTCOME.DELIVERED",
+          "label": "전달 확인",
+          "meaning": "전달 확인"
+        },
+        {
+          "id": "E.DELIVERY_OUTCOME.NOT_DELIVERED",
+          "label": "미전달 확인",
+          "meaning": "미전달 확인"
+        },
+        {
+          "id": "E.DELIVERY_OUTCOME.UNKNOWN",
+          "label": "전달 결과 불명",
+          "meaning": "전달 결과 불명"
+        }
+      ],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "VAL.OPS_NOTICE_DELIVERY_DATA",
+      "label": "운영 알림 전달 결과값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "운영 기준 미달 사건의 정확 수신 대상과 전달 시도 결과를 표현하는 값. 수신자의 읽음·대응·사건 종료와 구별.",
+      "identity": "incident+delivery attempt+recipient+result key",
+      "fields": [
+        {
+          "id": "F.OPS_NOTICE_DELIVERY_DATA.incident",
+          "label": "운영 사건",
+          "type": "OBJ.OPS_INCIDENT",
+          "cardinality": "1",
+          "meaning": "정확 알림 대상 사건"
+        },
+        {
+          "id": "F.OPS_NOTICE_DELIVERY_DATA.recipient",
+          "label": "알림 수신 대상",
+          "type": "V.ALERT_DESTINATION",
+          "cardinality": "1",
+          "meaning": "허용된 정확 수신 대상"
+        },
+        {
+          "id": "F.OPS_NOTICE_DELIVERY_DATA.key",
+          "label": "전달 시도 키",
+          "type": "V.REQUEST_KEY",
+          "cardinality": "1",
+          "meaning": "정확 전달 시도"
+        },
+        {
+          "id": "F.OPS_NOTICE_DELIVERY_DATA.outcome",
+          "label": "알림 전달 결과 구분",
+          "type": "E.DELIVERY_OUTCOME",
+          "cardinality": "1",
+          "meaning": "전달 효과 판정"
+        },
+        {
+          "id": "F.OPS_NOTICE_DELIVERY_DATA.evidence",
+          "label": "전달 근거",
+          "type": "OBJ.EVIDENCE",
+          "cardinality": "0..n",
+          "meaning": "정확 전달 근거"
+        },
+        {
+          "id": "F.OPS_NOTICE_DELIVERY_DATA.at",
+          "label": "전달 확인 시각",
+          "type": "V.TIME",
+          "cardinality": "1",
+          "meaning": "정확 확인 시각"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "정확 소속 슬롯의 값; 독립 가변 상태 없음",
+      "invariants": [
+        "알림 채널·수신자·기준선은 정책 미결정",
+        "전달 결과와 운영 사건 해결 구별"
+      ],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "ST.MONITOR_LIFECYCLE",
+      "label": "자동 조회 혼합 수명(미채택)",
+      "kind": "STATE_AXIS_HOLD",
+      "meaning": "기존 설정과 실행이 혼재되어 활성 상태축으로 채택하지 않음",
+      "identity": "활성 귀속 없음",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "scope": "P2_CONDITIONAL_NOT_ACTIVATED",
+      "values": [],
+      "transitions": [],
+      "hold": "R2 P2_UNDEFINED / 미활성; 가상의 코드·전이 확정 금지",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "ST.MONITOR_CONFIG_LIFECYCLE_CANDIDATE",
+      "label": "자동 조회 설정 생명주기 후보",
+      "kind": "STATE_AXIS_HOLD",
+      "meaning": "P2 설정 상태 및 전이 미정",
+      "identity": "정확 귀속 후보: OBJ.MONITOR",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "owner": "OBJ.MONITOR",
+      "scope": "P2_CONDITIONAL_NOT_ACTIVATED",
+      "values": [],
+      "transitions": [],
+      "hold": "R2 P2_UNDEFINED / 미활성; 가상의 코드·전이 확정 금지",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "ST.MONITOR_RUN_LIFECYCLE_CANDIDATE",
+      "label": "자동 조회 실행 생명주기 후보",
+      "kind": "STATE_AXIS_HOLD",
+      "meaning": "P2 개별 실행 상태 및 전이 미정",
+      "identity": "정확 귀속 후보: CTX.MONITOR_RUN",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "owner": "CTX.MONITOR_RUN",
+      "scope": "P2_CONDITIONAL_NOT_ACTIVATED",
+      "values": [],
+      "transitions": [],
+      "hold": "R2 P2_UNDEFINED / 미활성; 가상의 코드·전이 확정 금지",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "RULE.MONITOR_ALERT_RULE",
+      "label": "자동 조회 알림 조건값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "허용된 자동 조회 결과의 접수·심사·공개·모집 차원 변화에 알림을 적용할지 구별하는 조건값. P2 미활성.",
+      "identity": "정확 설정 버전의 알림 규칙 슬롯",
+      "fields": [
+        {
+          "id": "F.MONITOR_ALERT_RULE.receipt_changed",
+          "label": "접수 상태 변화 알림 여부",
+          "type": "V.BOOL",
+          "cardinality": "1",
+          "meaning": "접수 상태 변화 알림 여부"
+        },
+        {
+          "id": "F.MONITOR_ALERT_RULE.review_changed",
+          "label": "심사 상태 변화 알림 여부",
+          "type": "V.BOOL",
+          "cardinality": "1",
+          "meaning": "심사 상태 변화 알림 여부"
+        },
+        {
+          "id": "F.MONITOR_ALERT_RULE.publication_changed",
+          "label": "공개 상태 변화 알림 여부",
+          "type": "V.BOOL",
+          "cardinality": "1",
+          "meaning": "공개 상태 변화 알림 여부"
+        },
+        {
+          "id": "F.MONITOR_ALERT_RULE.recruitment_changed",
+          "label": "모집 가능 변화 알림 여부",
+          "type": "V.BOOL",
+          "cardinality": "1",
+          "meaning": "모집 가능 변화 알림 여부"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "정확 소속 슬롯의 값; 독립 가변 상태 없음",
+      "scope": "P2_CONDITIONAL_NOT_ACTIVATED",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "VAL.MONITOR_READ_SCOPE",
+      "label": "자동 조회 범위값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "정확 관리 공고와 연결된 신청에 한정된 읽기 차원 범위. 타인·임의 수강생·쓰기 권한은 포함하지 않음.",
+      "identity": "monitor/config version+scope slot",
+      "fields": [
+        {
+          "id": "F.MONITOR_READ_SCOPE.target",
+          "label": "관리 공고 참조",
+          "type": "VAL.EXTERNAL_TARGET_REF",
+          "cardinality": "1",
+          "meaning": "정확 관리 공고"
+        },
+        {
+          "id": "F.MONITOR_READ_SCOPE.dimension",
+          "label": "읽기 범위 종류",
+          "type": "E.MONITOR_READ_DIMENSION",
+          "cardinality": "1",
+          "meaning": "관리 공고 상태 또는 연결 신청"
+        },
+        {
+          "id": "F.MONITOR_READ_SCOPE.scope",
+          "label": "허용 읽기 범위",
+          "type": "V.AUTHORITY_SCOPE",
+          "cardinality": "1",
+          "meaning": "최소 필요 데이터 범위"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "정확 소속 슬롯의 값; 독립 가변 상태 없음",
+      "scope": "P2_CONDITIONAL_NOT_ACTIVATED",
+      "invariants": [
+        "학생 자체 계정·상담·신청 처리·결제 기능 아님",
+        "공식 식별·읽기 허용 및 최소 보존 근거 미확인"
+      ],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "E.MONITOR_READ_DIMENSION",
+      "label": "자동 조회 대상 차원",
+      "kind": "ENUM",
+      "meaning": "조건부 2차 목표에 한정된 읽기 범위.",
+      "identity": "정확 슬롯의 열거값",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "values": [
+        {
+          "id": "E.MONITOR_READ_DIMENSION.MANAGED_LISTING_STATE",
+          "label": "관리 공고 상태",
+          "meaning": "관리 공고 상태"
+        },
+        {
+          "id": "E.MONITOR_READ_DIMENSION.LINKED_APPLICATIONS",
+          "label": "관리 공고에 연결된 수강 신청",
+          "meaning": "관리 공고에 연결된 수강 신청"
+        }
+      ],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "OBJ.MONITOR",
+      "label": "자동 조회 설정",
+      "kind": "ENTITY",
+      "meaning": "정확 관리 대상에 대한 조건부 반복 읽기 설정 후보. 개별 조회 실행 및 인증 유지 승인과 구별. 1차 미채택.",
+      "identity": "owner+monitor_id+config_version",
+      "fields": [
+        {
+          "id": "F.MONITOR.id",
+          "label": "정확 객체 식별값",
+          "type": "V.ID.MONITOR",
+          "cardinality": "1",
+          "meaning": "정확 객체 식별값"
+        },
+        {
+          "id": "F.MONITOR.owner",
+          "label": "계정",
+          "type": "OBJ.ACCOUNT",
+          "cardinality": "1",
+          "meaning": "계정"
+        },
+        {
+          "id": "F.MONITOR.method",
+          "label": "방식",
+          "type": "E.MONITOR_METHOD",
+          "cardinality": "1",
+          "meaning": "방식"
+        },
+        {
+          "id": "F.MONITOR.starts_at",
+          "label": "시작",
+          "type": "V.TIME",
+          "cardinality": "1",
+          "meaning": "시작"
+        },
+        {
+          "id": "F.MONITOR.ends_at",
+          "label": "종료",
+          "type": "V.TIME",
+          "cardinality": "1",
+          "meaning": "종료"
+        },
+        {
+          "id": "F.MONITOR.interval",
+          "label": "주기",
+          "type": "V.SECONDS",
+          "cardinality": "1",
+          "meaning": "주기"
+        },
+        {
+          "id": "F.MONITOR.channel",
+          "label": "채널",
+          "type": "V.ALERT_CHANNEL",
+          "cardinality": "0..1",
+          "meaning": "채널"
+        },
+        {
+          "id": "F.MONITOR.destination",
+          "label": "수신자",
+          "type": "V.ALERT_DESTINATION",
+          "cardinality": "0..1",
+          "meaning": "수신자"
+        },
+        {
+          "id": "F.MONITOR.version",
+          "label": "버전",
+          "type": "V.VERSION",
+          "cardinality": "1",
+          "meaning": "버전"
+        },
+        {
+          "id": "F.MONITOR.scope",
+          "label": "자동 조회 범위",
+          "type": "VAL.MONITOR_READ_SCOPE",
+          "cardinality": "1",
+          "meaning": "정확 허용 읽기 차원"
+        },
+        {
+          "id": "F.MONITOR.rules",
+          "label": "외부 필드 규격",
+          "type": "VAL.NATIVE_FIELD_SPEC",
+          "cardinality": "0..n",
+          "meaning": "최소 필요 허용 필드"
+        },
+        {
+          "id": "F.MONITOR.alert_rule",
+          "label": "알림 조건값",
+          "type": "RULE.MONITOR_ALERT_RULE",
+          "cardinality": "0..1",
+          "meaning": "조건부 알림 규칙"
+        },
+        {
+          "id": "F.MONITOR.retention_approval",
+          "label": "인증 유지 승인 기록",
+          "type": "OBJ.RETENTION_APPROVAL",
+          "cardinality": "0..1",
+          "meaning": "로그인 기반 유지가 별도 허용될 경우"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "scope": "P2_CONDITIONAL_NOT_ACTIVATED",
+      "states": [
+        "ST.MONITOR_CONFIG_LIFECYCLE_CANDIDATE"
+      ],
+      "invariants": [
+        "기능 채택 및 공식 읽기/인증 유지 허용 전 실행하지 않음",
+        "설정 버전과 실행 발생 분리"
+      ],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "OBJ.RETENTION_APPROVAL",
+      "label": "인증 유지 승인 기록",
+      "kind": "RECORD",
+      "meaning": "정확 목적·외부 계정·설정 버전·기간·범위에 대한 조건부 인증 유지 선택의 고정 기록. 외부 정책 허용 및 세션 유효성 자체와 별개.",
+      "identity": "approval_id+owner+exact monitor version/scope/time",
+      "fields": [
+        {
+          "id": "F.RETENTION_APPROVAL.id",
+          "label": "인증 유지 승인 식별값",
+          "type": "V.ID.RETENTION_APPROVAL",
+          "cardinality": "1",
+          "meaning": "정확 승인 기록"
+        },
+        {
+          "id": "F.RETENTION_APPROVAL.owner",
+          "label": "승인 계정",
+          "type": "OBJ.ACCOUNT",
+          "cardinality": "1",
+          "meaning": "정확 소유 계정"
+        },
+        {
+          "id": "F.RETENTION_APPROVAL.actor",
+          "label": "승인 주체",
+          "type": "V.ACTOR_REF",
+          "cardinality": "1",
+          "meaning": "실제 행위자"
+        },
+        {
+          "id": "F.RETENTION_APPROVAL.monitor",
+          "label": "자동 조회 설정",
+          "type": "OBJ.MONITOR",
+          "cardinality": "1",
+          "meaning": "정확 설정 버전"
+        },
+        {
+          "id": "F.RETENTION_APPROVAL.account",
+          "label": "외부 계정 참조",
+          "type": "VAL.EXTERNAL_ACCOUNT_REF",
+          "cardinality": "1",
+          "meaning": "정확 외부 계정"
+        },
+        {
+          "id": "F.RETENTION_APPROVAL.scope",
+          "label": "승인 범위",
+          "type": "VAL.MONITOR_READ_SCOPE",
+          "cardinality": "1",
+          "meaning": "읽기 목적에 한정"
+        },
+        {
+          "id": "F.RETENTION_APPROVAL.decision",
+          "label": "승인 결정값",
+          "type": "E.CHOICE",
+          "cardinality": "1",
+          "meaning": "승인/거절"
+        },
+        {
+          "id": "F.RETENTION_APPROVAL.until",
+          "label": "유지 승인 종료 시각",
+          "type": "V.TIME",
+          "cardinality": "1",
+          "meaning": "정확 기간 종료"
+        },
+        {
+          "id": "F.RETENTION_APPROVAL.at",
+          "label": "결정 시각",
+          "type": "V.TIME",
+          "cardinality": "1",
+          "meaning": "승인 시각"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "기록 내용 불변; 처리 및 현재 적용/보존은 별도",
+      "scope": "P2_CONDITIONAL_NOT_ACTIVATED",
+      "invariants": [
+        "외부 실제 허용·최소 권한·철회·격리·폐기 근거 별도 필요"
+      ],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "OBJ.RETENTION_APPROVAL/RETENTION",
+      "label": "인증 유지 승인",
+      "kind": "VARIANT",
+      "meaning": "조건부 인증 유지 범위를 대상으로 하는 승인 기록.",
+      "identity": "OBJ.RETENTION_APPROVAL의 정확 식별·귀속 규칙 상속",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "parent": "OBJ.RETENTION_APPROVAL",
+      "states": [],
+      "state_reason": "기록 내용 불변; 처리 및 현재 적용/보존은 별도",
+      "scope": "P2_CONDITIONAL_NOT_ACTIVATED",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "CTX.MONITOR_RUN",
+      "label": "자동 조회 실행 발생",
+      "kind": "OCCURRENCE",
+      "meaning": "정확 조건부 설정 버전에서 개별 읽기/관측을 수행하는 발생 후보. 설정 자체 상태와 구별.",
+      "identity": "monitor_id+config_version+run_id",
+      "fields": [
+        {
+          "id": "F.MONITOR_RUN.monitor",
+          "label": "자동 조회 설정",
+          "type": "OBJ.MONITOR",
+          "cardinality": "1",
+          "meaning": "정확 설정 버전"
+        },
+        {
+          "id": "F.MONITOR_RUN.id",
+          "label": "실행 요청 키",
+          "type": "V.REQUEST_KEY",
+          "cardinality": "1",
+          "meaning": "개별 실행"
+        },
+        {
+          "id": "F.MONITOR_RUN.generation",
+          "label": "실행 세대",
+          "type": "V.GENERATION",
+          "cardinality": "1",
+          "meaning": "정확 실행 세대"
+        },
+        {
+          "id": "F.MONITOR_RUN.reads",
+          "label": "외부 조회 발생",
+          "type": "CTX.READ_REQUEST",
+          "cardinality": "0..n",
+          "meaning": "정확 허용 조회"
+        },
+        {
+          "id": "F.MONITOR_RUN.observations",
+          "label": "외부 관측 기록",
+          "type": "OBJ.OBSERVATION",
+          "cardinality": "0..n",
+          "meaning": "독립 관측 근거"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "scope": "P2_CONDITIONAL_NOT_ACTIVATED",
+      "states": [
+        "ST.MONITOR_RUN_LIFECYCLE_CANDIDATE"
+      ],
+      "invariants": [
+        "설정 실행 상태·결과·관측 구별",
+        "자동 실행 활성화 금지"
+      ],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "VAL.APPLICATION_OBSERVED_FIELDS",
+      "label": "외부 신청 최소 관측값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "관리 공고에 공식 연결된 신청의 최소 식별·상태·시각 후보. 실제 허용/보존 범위 미채택.",
+      "identity": "exact application ref+observation dimension",
+      "fields": [
+        {
+          "id": "F.APPLICATION_OBSERVED_FIELDS.application",
+          "label": "외부 신청 참조",
+          "type": "VAL.EXTERNAL_TARGET_REF/VARIABLE/APPLICATION/MANAGED_LISTING",
+          "cardinality": "1",
+          "meaning": "정확 공고에 연결된 신청 식별"
+        },
+        {
+          "id": "F.APPLICATION_OBSERVED_FIELDS.status",
+          "label": "신청 상태 관측값",
+          "type": "V.TEXT",
+          "cardinality": "0..1",
+          "meaning": "공식 허용 상태 표현 후보; 코드 미확정"
+        },
+        {
+          "id": "F.APPLICATION_OBSERVED_FIELDS.at",
+          "label": "관측 시각",
+          "type": "V.TIME",
+          "cardinality": "1",
+          "meaning": "관측 시점"
+        },
+        {
+          "id": "F.APPLICATION_OBSERVED_FIELDS.evidence",
+          "label": "관측 근거",
+          "type": "OBJ.EVIDENCE",
+          "cardinality": "0..n",
+          "meaning": "공식 식별/관계/허용 근거"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "정확 소속 슬롯의 값; 독립 가변 상태 없음",
+      "scope": "P2_CONDITIONAL_NOT_ACTIVATED",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "VAL.OBS_CHANGE",
+      "label": "외부 관측 차이값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "동일 외부 대상의 이전/새 유효 관측에서 비교 가능한 차원들의 차이를 표현한 값. 상태 자체 및 효과 판정 아님.",
+      "identity": "exact comparable before/after observations+dimension scope",
+      "fields": [
+        {
+          "id": "F.OBS_CHANGE.before",
+          "label": "이전 관측",
+          "type": "OBJ.OBSERVATION",
+          "cardinality": "1",
+          "meaning": "이전 관측"
+        },
+        {
+          "id": "F.OBS_CHANGE.after",
+          "label": "새 관측",
+          "type": "OBJ.OBSERVATION",
+          "cardinality": "1",
+          "meaning": "새 관측"
+        },
+        {
+          "id": "F.OBS_CHANGE.receipt_changed",
+          "label": "접수 변화",
+          "type": "V.BOOL",
+          "cardinality": "1",
+          "meaning": "접수 변화"
+        },
+        {
+          "id": "F.OBS_CHANGE.review_changed",
+          "label": "심사 변화",
+          "type": "V.BOOL",
+          "cardinality": "1",
+          "meaning": "심사 변화"
+        },
+        {
+          "id": "F.OBS_CHANGE.publication_changed",
+          "label": "공개 변화",
+          "type": "V.BOOL",
+          "cardinality": "1",
+          "meaning": "공개 변화"
+        },
+        {
+          "id": "F.OBS_CHANGE.recruitment_changed",
+          "label": "모집 변화",
+          "type": "V.BOOL",
+          "cardinality": "1",
+          "meaning": "모집 변화"
+        },
+        {
+          "id": "F.OBS_CHANGE.at",
+          "label": "비교 시각",
+          "type": "V.TIME",
+          "cardinality": "1",
+          "meaning": "비교 시각"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "정확 소속 슬롯의 값; 독립 가변 상태 없음",
+      "invariants": [
+        "동일 대상 및 비교 가능 차원 근거 필요",
+        "불명이나 조회 실패를 실제 변화로 추정 금지"
+      ],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "VAL.MONITOR_ALERT_DATA",
+      "label": "자동 조회 알림 전달값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "조건부 조회에서 정확 관측 변화에 대해 알림을 전달한 결과값. 조회·관측 변화 판정 자체와 별개.",
+      "identity": "monitor/version+delivery key",
+      "fields": [
+        {
+          "id": "F.MONITOR_ALERT_DATA.monitor",
+          "label": "설정",
+          "type": "OBJ.MONITOR",
+          "cardinality": "1",
+          "meaning": "설정"
+        },
+        {
+          "id": "F.MONITOR_ALERT_DATA.change",
+          "label": "관측 변화",
+          "type": "VAL.OBS_CHANGE",
+          "cardinality": "1",
+          "meaning": "관측 변화"
+        },
+        {
+          "id": "F.MONITOR_ALERT_DATA.channel",
+          "label": "채널",
+          "type": "V.ALERT_CHANNEL",
+          "cardinality": "1",
+          "meaning": "채널"
+        },
+        {
+          "id": "F.MONITOR_ALERT_DATA.at",
+          "label": "시각",
+          "type": "V.TIME",
+          "cardinality": "1",
+          "meaning": "시각"
+        },
+        {
+          "id": "F.MONITOR_ALERT_DATA.result",
+          "label": "알림 전달 결과 구분",
+          "type": "E.DELIVERY_OUTCOME",
+          "cardinality": "1",
+          "meaning": "전달 결과"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "정확 소속 슬롯의 값; 독립 가변 상태 없음",
+      "scope": "P2_CONDITIONAL_NOT_ACTIVATED",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "VAL.MONITOR_CLEANUP_DATA",
+      "label": "자동 조회 종료 정리값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "정확 조건부 설정에서 추가 조회 차단 및 인증·세션 자원 정리 확인을 표현하는 값.",
+      "identity": "monitor/version+cleanup key",
+      "fields": [
+        {
+          "id": "F.MONITOR_CLEANUP_DATA.monitor",
+          "label": "설정",
+          "type": "OBJ.MONITOR",
+          "cardinality": "1",
+          "meaning": "설정"
+        },
+        {
+          "id": "F.MONITOR_CLEANUP_DATA.stopped",
+          "label": "종료 확인",
+          "type": "E.CHECK",
+          "cardinality": "1",
+          "meaning": "종료 확인"
+        },
+        {
+          "id": "F.MONITOR_CLEANUP_DATA.access_blocked",
+          "label": "접근 차단 확인",
+          "type": "E.CHECK",
+          "cardinality": "1",
+          "meaning": "접근 차단 확인"
+        },
+        {
+          "id": "F.MONITOR_CLEANUP_DATA.discarded",
+          "label": "폐기 확인",
+          "type": "E.CHECK",
+          "cardinality": "1",
+          "meaning": "폐기 확인"
+        },
+        {
+          "id": "F.MONITOR_CLEANUP_DATA.evidence",
+          "label": "근거",
+          "type": "OBJ.EVIDENCE",
+          "cardinality": "0..n",
+          "meaning": "근거"
+        },
+        {
+          "id": "F.MONITOR_CLEANUP_DATA.at",
+          "label": "시각",
+          "type": "V.TIME",
+          "cardinality": "1",
+          "meaning": "시각"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "정확 소속 슬롯의 값; 독립 가변 상태 없음",
+      "scope": "P2_CONDITIONAL_NOT_ACTIVATED",
+      "invariants": [
+        "설정 종료·접근 차단·폐기 확인을 별도로 기록"
+      ],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "ST.WORKSPACE_LIFECYCLE",
+      "label": "작업 공간 관리 상태",
+      "kind": "STATE_AXIS",
+      "meaning": "별도 기능 채택 전 실행/상태 저장 없음.",
+      "identity": "정확 귀속 인스턴스에 해당하는 상태축",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "owner": "OBJ.WORKSPACE",
+      "values": [
+        {
+          "id": "ST.WORKSPACE_LIFECYCLE.MANAGED",
+          "label": "관리 중",
+          "meaning": "별도 채택된 작업 공간 관리 중"
+        },
+        {
+          "id": "ST.WORKSPACE_LIFECYCLE.RETIRED",
+          "label": "관리 종료",
+          "meaning": "해당 작업 공간 관리 종료"
+        }
+      ],
+      "initial": "MANAGED",
+      "terminal": [
+        "RETIRED"
+      ],
+      "transitions": [
+        {
+          "from": [
+            "MANAGED"
+          ],
+          "to": "RETIRED",
+          "meaning": "조건부 작업 공간 관리 종료"
+        }
+      ],
+      "invariants": [
+        "별도 기능 채택 전 실행/상태 저장 없음."
+      ],
+      "scope": "HOLD_NOT_ADOPTED",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "OBJ.WORKSPACE",
+      "label": "작업 공간",
+      "kind": "ENTITY",
+      "meaning": "별도 작업 공간 관리 기능을 채택하는 경우의 관리 단위 후보. 1차 범위에서 추가 독립 관리가 필요하다고 확정되지 않음.",
+      "identity": "owner+workspace_id",
+      "fields": [
+        {
+          "id": "F.WORKSPACE.id",
+          "label": "정확 객체 식별값",
+          "type": "V.ID.WORKSPACE",
+          "cardinality": "1",
+          "meaning": "정확 객체 식별값"
+        },
+        {
+          "id": "F.WORKSPACE.owner",
+          "label": "소유 계정",
+          "type": "OBJ.ACCOUNT",
+          "cardinality": "1",
+          "meaning": "소유 계정"
+        },
+        {
+          "id": "F.WORKSPACE.name",
+          "label": "표시명",
+          "type": "V.WORKSPACE_NAME",
+          "cardinality": "1",
+          "meaning": "표시명"
+        },
+        {
+          "id": "F.WORKSPACE.state",
+          "label": "작업 공간 관리 상태",
+          "type": "ST.WORKSPACE_LIFECYCLE",
+          "cardinality": "1",
+          "meaning": "조건부 관리 수명"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [
+        "ST.WORKSPACE_LIFECYCLE"
+      ],
+      "scope": "HOLD_NOT_ADOPTED",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "VAL.SIGNUP_INPUT",
+      "label": "가입 신청 정보",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "계정 생성 전 가입 접속·인증 방식·약관 결정의 입력값. 가입 완료나 계정 참조가 필수 아님.",
+      "identity": "정확 요청/비교/조회/편집 소속 슬롯",
+      "fields": [
+        {
+          "id": "F.SIGNUP_INPUT.visit",
+          "label": "가입 접속 문맥",
+          "type": "CTX.VISIT",
+          "cardinality": "1",
+          "meaning": "가입 접속 문맥"
+        },
+        {
+          "id": "F.SIGNUP_INPUT.method",
+          "label": "인증 방식",
+          "type": "E.AUTH_METHOD",
+          "cardinality": "1",
+          "meaning": "인증 방식"
+        },
+        {
+          "id": "F.SIGNUP_INPUT.terms",
+          "label": "약관 결정",
+          "type": "VAL.TERMS_DECISION_DATA",
+          "cardinality": "1",
+          "meaning": "약관 결정"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "정확 소속 슬롯의 값; 독립 가변 상태 없음",
+      "scope": "CONDITIONAL",
+      "invariants": [],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "VAL.SERVICE_OTP_CREDENTIAL",
+      "label": "서비스 일회 인증 입력값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "조건부 자체 일회 인증의 정확 challenge 및 코드; 원문 비밀은 임시 처리 후 폐기.",
+      "identity": "정확 요청/비교/조회/편집 소속 슬롯",
+      "fields": [
+        {
+          "id": "F.SERVICE_OTP_CREDENTIAL.challenge",
+          "label": "도전값",
+          "type": "V.CHALLENGE",
+          "cardinality": "1",
+          "meaning": "도전값"
+        },
+        {
+          "id": "F.SERVICE_OTP_CREDENTIAL.code",
+          "label": "일회 코드",
+          "type": "V.OTP",
+          "cardinality": "1",
+          "meaning": "일회 코드"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "정확 소속 슬롯의 값; 독립 가변 상태 없음",
+      "scope": "CONDITIONAL",
+      "invariants": [
+        "비밀 원문 영구 보존·로그·URL 노출 금지"
+      ],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "VAL.FEDERATED_CREDENTIAL",
+      "label": "연계 인증 응답값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "조건부 공식 공급자 응답의 정확 증명값; 내부 인증 성공 판정 별도.",
+      "identity": "정확 요청/비교/조회/편집 소속 슬롯",
+      "fields": [
+        {
+          "id": "F.FEDERATED_CREDENTIAL.provider",
+          "label": "제공자",
+          "type": "V.AUTH_PROVIDER_KEY",
+          "cardinality": "1",
+          "meaning": "제공자"
+        },
+        {
+          "id": "F.FEDERATED_CREDENTIAL.assertion",
+          "label": "인증 증명",
+          "type": "V.ASSERTION",
+          "cardinality": "1",
+          "meaning": "인증 증명"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "정확 소속 슬롯의 값; 독립 가변 상태 없음",
+      "scope": "CONDITIONAL",
+      "invariants": [
+        "비밀 원문 영구 보존·로그·URL 노출 금지"
+      ],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "VAL.EXTERNAL_PASSWORD_CREDENTIAL",
+      "label": "외부 공식 화면 로그인 입력값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "사용자가 외부 공식 화면에 직접 제공하는 비밀번호 입력값. 찾아you 서비스 수집·보존·로그 대상 아님.",
+      "identity": "정확 요청/비교/조회/편집 소속 슬롯",
+      "fields": [
+        {
+          "id": "F.EXTERNAL_PASSWORD_CREDENTIAL.login_name",
+          "label": "외부 아이디",
+          "type": "V.EXTERNAL_LOGIN_NAME",
+          "cardinality": "1",
+          "meaning": "외부 아이디"
+        },
+        {
+          "id": "F.EXTERNAL_PASSWORD_CREDENTIAL.password",
+          "label": "외부 비밀번호",
+          "type": "V.EXTERNAL_PASSWORD",
+          "cardinality": "1",
+          "meaning": "외부 비밀번호"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "정확 소속 슬롯의 값; 독립 가변 상태 없음",
+      "scope": "OFFICIAL_DIRECT_ONLY_BLOCKED_EXTERNAL",
+      "invariants": [
+        "비밀 원문 영구 보존·로그·URL 노출 금지",
+        "사용자 공식 화면에서만 제공; 서비스의 수집 금지"
+      ],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "VAL.EXTERNAL_OTP_CREDENTIAL",
+      "label": "외부 공식 화면 일회 인증 입력값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "사용자가 외부 공식 화면에서 직접 제공하는 일회 코드 입력값. 서비스의 수집·보존 대상 아님.",
+      "identity": "정확 요청/비교/조회/편집 소속 슬롯",
+      "fields": [
+        {
+          "id": "F.EXTERNAL_OTP_CREDENTIAL.challenge",
+          "label": "외부 도전값",
+          "type": "V.EXTERNAL_CHALLENGE",
+          "cardinality": "1",
+          "meaning": "외부 도전값"
+        },
+        {
+          "id": "F.EXTERNAL_OTP_CREDENTIAL.code",
+          "label": "외부 일회 인증 코드",
+          "type": "V.EXTERNAL_OTP",
+          "cardinality": "1",
+          "meaning": "외부 일회 인증 코드"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "정확 소속 슬롯의 값; 독립 가변 상태 없음",
+      "scope": "OFFICIAL_DIRECT_ONLY_BLOCKED_EXTERNAL",
+      "invariants": [
+        "비밀 원문 영구 보존·로그·URL 노출 금지",
+        "사용자 공식 화면에서만 제공; 서비스의 수집 금지"
+      ],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "VAL.EXTERNAL_VERIFICATION_DOCUMENT",
+      "label": "외부 공식 인증 제출 자료값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "외부 공식 경로에서 사용자 직접 제출하는 자격 확인 자료값. 서비스의 자격증명 파일 수집·보존 아님.",
+      "identity": "정확 요청/비교/조회/편집 소속 슬롯",
+      "fields": [
+        {
+          "id": "F.EXTERNAL_VERIFICATION_DOCUMENT.file",
+          "label": "공식 제출 파일",
+          "type": "VAL.FILE_CONTENT",
+          "cardinality": "1",
+          "meaning": "공식 제출 파일"
+        },
+        {
+          "id": "F.EXTERNAL_VERIFICATION_DOCUMENT.rule",
+          "label": "정확 선행 인증 규칙",
+          "type": "RULE.RULE",
+          "cardinality": "1",
+          "meaning": "정확 선행 인증 규칙"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "정확 소속 슬롯의 값; 독립 가변 상태 없음",
+      "scope": "OFFICIAL_DIRECT_ONLY_BLOCKED_EXTERNAL",
+      "invariants": [
+        "비밀 원문 영구 보존·로그·URL 노출 금지",
+        "사용자 공식 화면에서만 제공; 서비스의 수집 금지"
+      ],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "VAL.PRICE_CONVERSION",
+      "label": "가격 환산 결과값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "정확 원 가격·환산 가격·회차/시간 근거·환산 규칙의 조합. 새 가격의 사용자 승인 및 적용 별도.",
+      "identity": "정확 요청/비교/조회/편집 소속 슬롯",
+      "fields": [
+        {
+          "id": "F.PRICE_CONVERSION.source",
+          "label": "변환 전",
+          "type": "VAL.PRICE",
+          "cardinality": "1",
+          "meaning": "변환 전"
+        },
+        {
+          "id": "F.PRICE_CONVERSION.converted",
+          "label": "변환 후",
+          "type": "VAL.PRICE",
+          "cardinality": "1",
+          "meaning": "변환 후"
+        },
+        {
+          "id": "F.PRICE_CONVERSION.session_minutes",
+          "label": "회당 시간",
+          "type": "V.MINUTES",
+          "cardinality": "0..1",
+          "meaning": "회당 시간"
+        },
+        {
+          "id": "F.PRICE_CONVERSION.session_count",
+          "label": "총 회차",
+          "type": "V.POS_COUNT",
+          "cardinality": "0..1",
+          "meaning": "총 회차"
+        },
+        {
+          "id": "F.PRICE_CONVERSION.rule",
+          "label": "환산 규칙",
+          "type": "RULE.RULE",
+          "cardinality": "1",
+          "meaning": "환산 규칙"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "정확 소속 슬롯의 값; 독립 가변 상태 없음",
+      "invariants": [],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "VAL.DIFF",
+      "label": "외부 정보 차이값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "정확 관측 정보와 입력안 버전 사이 차이 및 공유 대상 영향. 비교 결과이며 외부 변경 효과 아님.",
+      "identity": "정확 요청/비교/조회/편집 소속 슬롯",
+      "fields": [
+        {
+          "id": "F.DIFF.job",
+          "label": "업무",
+          "type": "OBJ.JOB",
+          "cardinality": "1",
+          "meaning": "업무"
+        },
+        {
+          "id": "F.DIFF.target",
+          "label": "기존 대상",
+          "type": "OBJ.TARGET_OBSERVATION",
+          "cardinality": "1",
+          "meaning": "기존 대상"
+        },
+        {
+          "id": "F.DIFF.input",
+          "label": "입력안",
+          "type": "OBJ.INPUT_PLAN",
+          "cardinality": "1",
+          "meaning": "입력안"
+        },
+        {
+          "id": "F.DIFF.version",
+          "label": "입력안 버전",
+          "type": "V.VERSION",
+          "cardinality": "1",
+          "meaning": "입력안 버전"
+        },
+        {
+          "id": "F.DIFF.fields",
+          "label": "변경 필드",
+          "type": "VAL.NATIVE_FIELD_SPEC",
+          "cardinality": "0..n",
+          "meaning": "변경 필드"
+        },
+        {
+          "id": "F.DIFF.impacted",
+          "label": "영향 대상",
+          "type": "OBJ.TARGET_OBSERVATION",
+          "cardinality": "0..n",
+          "meaning": "영향 대상"
+        },
+        {
+          "id": "F.DIFF.evidence",
+          "label": "비교 근거",
+          "type": "OBJ.EVIDENCE",
+          "cardinality": "0..n",
+          "meaning": "비교 근거"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "정확 소속 슬롯의 값; 독립 가변 상태 없음",
+      "invariants": [],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "VAL.SEARCH_FILTER",
+      "label": "조회 검색 조건값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "정확 조회 대상의 검색·페이지 조건값. 조회 행위와 결과 구별.",
+      "identity": "정확 요청/비교/조회/편집 소속 슬롯",
+      "fields": [
+        {
+          "id": "F.SEARCH_FILTER.query",
+          "label": "검색어",
+          "type": "V.SEARCH_QUERY",
+          "cardinality": "0..1",
+          "meaning": "검색어"
+        },
+        {
+          "id": "F.SEARCH_FILTER.page",
+          "label": "다음 페이지",
+          "type": "V.PAGE_TOKEN",
+          "cardinality": "0..1",
+          "meaning": "다음 페이지"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "정확 소속 슬롯의 값; 독립 가변 상태 없음",
+      "invariants": [],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "VAL.DIRECT_PREREQUISITE_INPUT",
+      "label": "직접 수행 요건 참조값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "외부 공식 선행 절차의 정확 업무 및 규칙 참조. 수행/충족 증거 별도.",
+      "identity": "정확 요청/비교/조회/편집 소속 슬롯",
+      "fields": [
+        {
+          "id": "F.DIRECT_PREREQUISITE_INPUT.job",
+          "label": "업무",
+          "type": "OBJ.JOB",
+          "cardinality": "1",
+          "meaning": "업무"
+        },
+        {
+          "id": "F.DIRECT_PREREQUISITE_INPUT.rule",
+          "label": "공식 요건 규칙",
+          "type": "RULE.RULE",
+          "cardinality": "1",
+          "meaning": "공식 요건 규칙"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "정확 소속 슬롯의 값; 독립 가변 상태 없음",
+      "invariants": [],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "VAL.MONITOR_EDIT",
+      "label": "자동 조회 편집 내용값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "조건부 설정 편집의 미확정 입력값; 저장된 설정·실행과 구별.",
+      "identity": "정확 요청/비교/조회/편집 소속 슬롯",
+      "fields": [
+        {
+          "id": "F.MONITOR_EDIT.owner",
+          "label": "소유 계정",
+          "type": "OBJ.ACCOUNT",
+          "cardinality": "1",
+          "meaning": "소유 계정"
+        },
+        {
+          "id": "F.MONITOR_EDIT.target",
+          "label": "대상",
+          "type": "OBJ.TARGET_OBSERVATION",
+          "cardinality": "0..1",
+          "meaning": "대상"
+        },
+        {
+          "id": "F.MONITOR_EDIT.fields",
+          "label": "조회 필드",
+          "type": "VAL.NATIVE_FIELD_SPEC",
+          "cardinality": "0..n",
+          "meaning": "조회 필드"
+        },
+        {
+          "id": "F.MONITOR_EDIT.method",
+          "label": "조회 방식",
+          "type": "E.MONITOR_METHOD",
+          "cardinality": "0..1",
+          "meaning": "조회 방식"
+        },
+        {
+          "id": "F.MONITOR_EDIT.starts_at",
+          "label": "시작 시각",
+          "type": "V.TIME",
+          "cardinality": "0..1",
+          "meaning": "시작 시각"
+        },
+        {
+          "id": "F.MONITOR_EDIT.ends_at",
+          "label": "종료 시각",
+          "type": "V.TIME",
+          "cardinality": "0..1",
+          "meaning": "종료 시각"
+        },
+        {
+          "id": "F.MONITOR_EDIT.interval",
+          "label": "주기",
+          "type": "V.SECONDS",
+          "cardinality": "0..1",
+          "meaning": "주기"
+        },
+        {
+          "id": "F.MONITOR_EDIT.channel",
+          "label": "채널",
+          "type": "V.ALERT_CHANNEL",
+          "cardinality": "0..1",
+          "meaning": "채널"
+        },
+        {
+          "id": "F.MONITOR_EDIT.destination",
+          "label": "수신 대상",
+          "type": "V.ALERT_DESTINATION",
+          "cardinality": "0..1",
+          "meaning": "수신 대상"
+        },
+        {
+          "id": "F.MONITOR_EDIT.alert_rule",
+          "label": "알림 조건",
+          "type": "RULE.MONITOR_ALERT_RULE",
+          "cardinality": "0..1",
+          "meaning": "알림 조건"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "정확 소속 슬롯의 값; 독립 가변 상태 없음",
+      "scope": "P2_CONDITIONAL_NOT_ACTIVATED",
+      "invariants": [],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "VAL.AUTH_METHOD_OFFER",
+      "label": "제공 인증 방식 목록값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "현재 채택·허용된 인증 방식과 규칙 근거를 나타내는 값. 어떤 방식의 채택을 새로 결정하지 않음.",
+      "identity": "정확 요청/비교/조회/편집 소속 슬롯",
+      "fields": [
+        {
+          "id": "F.AUTH_METHOD_OFFER.methods",
+          "label": "허용 인증 방법",
+          "type": "E.AUTH_METHOD",
+          "cardinality": "1..n",
+          "meaning": "허용 인증 방법"
+        },
+        {
+          "id": "F.AUTH_METHOD_OFFER.rules",
+          "label": "방식 근거",
+          "type": "RULE.RULE",
+          "cardinality": "1..n",
+          "meaning": "방식 근거"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "정확 소속 슬롯의 값; 독립 가변 상태 없음",
+      "invariants": [],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "VAL.LESSON_EDIT_DIFF",
+      "label": "레슨 편집 차이값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "정확 기존 레슨·편집 기준의 변경 차이 및 영향 업무를 나타내는 값. 충돌 판정/확정 저장 별도.",
+      "identity": "정확 요청/비교/조회/편집 소속 슬롯",
+      "fields": [
+        {
+          "id": "F.LESSON_EDIT_DIFF.lesson",
+          "label": "저장 레슨",
+          "type": "OBJ.LESSON",
+          "cardinality": "1",
+          "meaning": "저장 레슨"
+        },
+        {
+          "id": "F.LESSON_EDIT_DIFF.edit",
+          "label": "편집",
+          "type": "OBJ.LESSON_EDIT/EXISTING",
+          "cardinality": "1",
+          "meaning": "편집"
+        },
+        {
+          "id": "F.LESSON_EDIT_DIFF.base_version",
+          "label": "비교 기준 버전",
+          "type": "V.VERSION",
+          "cardinality": "1",
+          "meaning": "비교 기준 버전"
+        },
+        {
+          "id": "F.LESSON_EDIT_DIFF.changed_fields",
+          "label": "변경 필드",
+          "type": "V.FIELD_KEY",
+          "cardinality": "0..n",
+          "meaning": "변경 필드"
+        },
+        {
+          "id": "F.LESSON_EDIT_DIFF.impacted_jobs",
+          "label": "영향 업무",
+          "type": "OBJ.JOB",
+          "cardinality": "0..n",
+          "meaning": "영향 업무"
+        },
+        {
+          "id": "F.LESSON_EDIT_DIFF.at",
+          "label": "비교 시각",
+          "type": "V.TIME",
+          "cardinality": "1",
+          "meaning": "비교 시각"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "정확 소속 슬롯의 값; 독립 가변 상태 없음",
+      "invariants": [],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "VAL.LESSON_DELETE_IMPACT",
+      "label": "레슨 관리 종료 영향값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "정확 레슨 관리 종료가 내부 연결·업무·보존 의무에 미치는 영향 정보. 외부 삭제 아님.",
+      "identity": "정확 요청/비교/조회/편집 소속 슬롯",
+      "fields": [
+        {
+          "id": "F.LESSON_DELETE_IMPACT.lesson",
+          "label": "레슨",
+          "type": "OBJ.LESSON",
+          "cardinality": "1",
+          "meaning": "레슨"
+        },
+        {
+          "id": "F.LESSON_DELETE_IMPACT.links",
+          "label": "영향 연결",
+          "type": "REL.LESSON_LINK",
+          "cardinality": "0..n",
+          "meaning": "영향 연결"
+        },
+        {
+          "id": "F.LESSON_DELETE_IMPACT.jobs",
+          "label": "영향 업무",
+          "type": "OBJ.JOB",
+          "cardinality": "0..n",
+          "meaning": "영향 업무"
+        },
+        {
+          "id": "F.LESSON_DELETE_IMPACT.retention",
+          "label": "보존 제한",
+          "type": "V.RETENTION_REASON",
+          "cardinality": "0..1",
+          "meaning": "보존 제한"
+        },
+        {
+          "id": "F.LESSON_DELETE_IMPACT.at",
+          "label": "검사 시각",
+          "type": "V.TIME",
+          "cardinality": "1",
+          "meaning": "검사 시각"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "정확 소속 슬롯의 값; 독립 가변 상태 없음",
+      "invariants": [],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "VAL.LINK_REMOVE_IMPACT",
+      "label": "관리 연결 해제 영향값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "정확 관리 연결 제거의 관련 업무 영향 정보. 외부 대상 삭제 아님.",
+      "identity": "정확 요청/비교/조회/편집 소속 슬롯",
+      "fields": [
+        {
+          "id": "F.LINK_REMOVE_IMPACT.link",
+          "label": "연결",
+          "type": "REL.LESSON_LINK",
+          "cardinality": "1",
+          "meaning": "연결"
+        },
+        {
+          "id": "F.LINK_REMOVE_IMPACT.jobs",
+          "label": "관련 업무",
+          "type": "OBJ.JOB",
+          "cardinality": "0..n",
+          "meaning": "관련 업무"
+        },
+        {
+          "id": "F.LINK_REMOVE_IMPACT.at",
+          "label": "검사 시각",
+          "type": "V.TIME",
+          "cardinality": "1",
+          "meaning": "검사 시각"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "정확 소속 슬롯의 값; 독립 가변 상태 없음",
+      "invariants": [],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "VAL.RETENTION_NOTICE",
+      "label": "보존 제한 안내값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "정확 보존 규칙과 대상 정보에 대한 제한 사유 안내값. 권리 처리 완료 아님.",
+      "identity": "정확 요청/비교/조회/편집 소속 슬롯",
+      "fields": [
+        {
+          "id": "F.RETENTION_NOTICE.rule",
+          "label": "보존 규칙",
+          "type": "RULE.RULE",
+          "cardinality": "1",
+          "meaning": "보존 규칙"
+        },
+        {
+          "id": "F.RETENTION_NOTICE.fields",
+          "label": "관련 정보 항목",
+          "type": "V.FIELD_KEY",
+          "cardinality": "0..n",
+          "meaning": "관련 정보 항목"
+        },
+        {
+          "id": "F.RETENTION_NOTICE.reason",
+          "label": "제한 사유",
+          "type": "V.RETENTION_REASON",
+          "cardinality": "1",
+          "meaning": "제한 사유"
+        },
+        {
+          "id": "F.RETENTION_NOTICE.at",
+          "label": "안내 시각",
+          "type": "V.TIME",
+          "cardinality": "1",
+          "meaning": "안내 시각"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "정확 소속 슬롯의 값; 독립 가변 상태 없음",
+      "invariants": [],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "VAL.JOB_HISTORY",
+      "label": "업무 이력 조회값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "정확 업무의 승인·요청·수락·쓰기·효과 판정 조회값. 새 실행이 아님.",
+      "identity": "정확 요청/비교/조회/편집 소속 슬롯",
+      "fields": [
+        {
+          "id": "F.JOB_HISTORY.job",
+          "label": "업무",
+          "type": "OBJ.JOB",
+          "cardinality": "1",
+          "meaning": "업무"
+        },
+        {
+          "id": "F.JOB_HISTORY.approvals",
+          "label": "승인",
+          "type": "OBJ.EXEC_APPROVAL",
+          "cardinality": "0..n",
+          "meaning": "승인"
+        },
+        {
+          "id": "F.JOB_HISTORY.requests",
+          "label": "요청",
+          "type": "VAL.COMMAND_REQUEST_DATA/EXECUTE",
+          "cardinality": "0..n",
+          "meaning": "요청"
+        },
+        {
+          "id": "F.JOB_HISTORY.accepted",
+          "label": "수락",
+          "type": "OBJ.ACCEPTED_EXECUTION",
+          "cardinality": "0..n",
+          "meaning": "수락"
+        },
+        {
+          "id": "F.JOB_HISTORY.attempts",
+          "label": "시도",
+          "type": "CTX.WRITE_ATTEMPT",
+          "cardinality": "0..n",
+          "meaning": "시도"
+        },
+        {
+          "id": "F.JOB_HISTORY.results",
+          "label": "효과 판정",
+          "type": "OBJ.EFFECT_RESULT",
+          "cardinality": "0..n",
+          "meaning": "효과 판정"
+        },
+        {
+          "id": "F.JOB_HISTORY.at",
+          "label": "조회 시각",
+          "type": "V.TIME",
+          "cardinality": "1",
+          "meaning": "조회 시각"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "정확 소속 슬롯의 값; 독립 가변 상태 없음",
+      "invariants": [],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "VAL.MONITOR_RISK",
+      "label": "인증 유지 위험 안내값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "조건부 인증 유지 목적·기간·규칙에 대한 위험 안내값. 실제 동의나 외부 허용 아님.",
+      "identity": "정확 요청/비교/조회/편집 소속 슬롯",
+      "fields": [
+        {
+          "id": "F.MONITOR_RISK.monitor",
+          "label": "설정",
+          "type": "OBJ.MONITOR",
+          "cardinality": "1",
+          "meaning": "설정"
+        },
+        {
+          "id": "F.MONITOR_RISK.rule",
+          "label": "유지 규칙",
+          "type": "RULE.RULE",
+          "cardinality": "1",
+          "meaning": "유지 규칙"
+        },
+        {
+          "id": "F.MONITOR_RISK.until",
+          "label": "유지 종료",
+          "type": "V.TIME",
+          "cardinality": "1",
+          "meaning": "유지 종료"
+        },
+        {
+          "id": "F.MONITOR_RISK.notice",
+          "label": "위험 안내",
+          "type": "V.NOTICE_TEXT",
+          "cardinality": "1",
+          "meaning": "위험 안내"
+        }
+      ],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "states": [],
+      "state_reason": "정확 소속 슬롯의 값; 독립 가변 상태 없음",
+      "scope": "P2_CONDITIONAL_NOT_ACTIVATED",
+      "invariants": [],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "V.SUBJECT_KEY",
+      "label": "권리 요청 대상 정보주체 제한 참조값",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "권리 요청 대상 정보주체 제한 참조값",
+      "identity": "소속 슬롯의 값",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "format": "opaque-id",
+      "rule": "정확 형식 및 의미; 정책 제약 별도",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "V.ID.RIGHT_REQUEST",
+      "label": "개인정보 권리 요청의 고유 식별값",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "개인정보 권리 요청의 고유 식별값",
+      "identity": "소속 슬롯의 값",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "format": "opaque-id",
+      "rule": "동일 유형 내 유일, 재할당 금지",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "E.RIGHT_KIND",
+      "label": "정보 권리 종류",
+      "kind": "ENUM",
+      "meaning": "정보 권리 종류",
+      "identity": "정확 슬롯의 열거값",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "values": [
+        {
+          "id": "E.RIGHT_KIND.READ",
+          "label": "열람",
+          "meaning": "열람"
+        },
+        {
+          "id": "E.RIGHT_KIND.CORRECT",
+          "label": "정정",
+          "meaning": "정정"
+        },
+        {
+          "id": "E.RIGHT_KIND.DELETE",
+          "label": "삭제",
+          "meaning": "삭제"
+        }
+      ],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "V.RETENTION_REASON",
+      "label": "보존 의무와 제한 사유",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "보존 의무와 제한 사유",
+      "identity": "소속 슬롯의 값",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "format": "unicode-text",
+      "rule": "정확 형식 및 의미; 정책 제약 별도",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "V.UNIT",
+      "label": "정확 측정 단위",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "정확 측정 단위",
+      "identity": "소속 슬롯의 값",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "format": "nonempty-text",
+      "rule": "정확 형식 및 의미; 정책 제약 별도",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "V.MEASUREMENT",
+      "label": "운영 지표 측정값",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "운영 지표 측정값",
+      "identity": "소속 슬롯의 값",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "format": "decimal",
+      "rule": "정확 형식 및 의미; 정책 제약 별도",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "V.ID.QUALITY_SAMPLE",
+      "label": "운영 지표 측정 결과의 고유 식별값",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "운영 지표 측정 결과의 고유 식별값",
+      "identity": "소속 슬롯의 값",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "format": "opaque-id",
+      "rule": "동일 유형 내 유일, 재할당 금지",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "V.ID.OPS_INCIDENT",
+      "label": "서비스 장애 또는 운영 기준 미달 사건의 고유 식별값",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "서비스 장애 또는 운영 기준 미달 사건의 고유 식별값",
+      "identity": "소속 슬롯의 값",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "format": "opaque-id",
+      "rule": "동일 유형 내 유일, 재할당 금지",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "V.OPERATOR_KEY",
+      "label": "운영 담당자 식별값",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "운영 담당자 식별값",
+      "identity": "소속 슬롯의 값",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "format": "opaque-id",
+      "rule": "정확 형식 및 의미; 정책 제약 별도",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "V.ALERT_DESTINATION",
+      "label": "조건부 승인 수신 대상 참조",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "조건부 승인 수신 대상 참조",
+      "identity": "소속 슬롯의 값",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "format": "opaque-id",
+      "rule": "정확 형식 및 의미; 정책 제약 별도",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "V.ID.MONITOR",
+      "label": "자동 조회 설정 후보의 고유 식별값",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "자동 조회 설정 후보의 고유 식별값",
+      "identity": "소속 슬롯의 값",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "format": "opaque-id",
+      "rule": "동일 유형 내 유일, 재할당 금지",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "E.MONITOR_METHOD",
+      "label": "자동 조회 방식 후보",
+      "kind": "ENUM",
+      "meaning": "자동 조회 방식 후보",
+      "identity": "정확 슬롯의 열거값",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "values": [
+        {
+          "id": "E.MONITOR_METHOD.PUBLIC",
+          "label": "공개 정보 읽기",
+          "meaning": "공개 정보 읽기"
+        },
+        {
+          "id": "E.MONITOR_METHOD.AUTHENTICATED",
+          "label": "인증 유지",
+          "meaning": "인증 유지"
+        }
+      ],
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "V.SECONDS",
+      "label": "기간 초수",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "기간 초수",
+      "identity": "소속 슬롯의 값",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "format": "positive-integer",
+      "rule": "정확 형식 및 의미; 정책 제약 별도",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "V.ALERT_CHANNEL",
+      "label": "조건부 알림 채널 참조",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "조건부 알림 채널 참조",
+      "identity": "소속 슬롯의 값",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "format": "opaque-id",
+      "rule": "정확 형식 및 의미; 정책 제약 별도",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "V.ID.RETENTION_APPROVAL",
+      "label": "조건부 인증 유지 승인의 고유 식별값",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "조건부 인증 유지 승인의 고유 식별값",
+      "identity": "소속 슬롯의 값",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "format": "opaque-id",
+      "rule": "동일 유형 내 유일, 재할당 금지",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "V.ID.WORKSPACE",
+      "label": "작업 공간 후보의 고유 식별값",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "작업 공간 후보의 고유 식별값",
+      "identity": "소속 슬롯의 값",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "format": "opaque-id",
+      "rule": "동일 유형 내 유일, 재할당 금지",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "V.WORKSPACE_NAME",
+      "label": "별도 작업 공간 표시명",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "별도 작업 공간 표시명",
+      "identity": "소속 슬롯의 값",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "format": "unicode-text",
+      "rule": "정확 형식 및 의미; 정책 제약 별도",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "V.CHALLENGE",
+      "label": "일회 인증 도전값",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "일회 인증 도전값",
+      "identity": "소속 슬롯의 값",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "format": "secret-opaque",
+      "rule": "정확 형식 및 의미; 정책 제약 별도",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "V.OTP",
+      "label": "공식 일회 인증 코드; 외부 코드 서비스 수집 금지",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "공식 일회 인증 코드; 외부 코드 서비스 수집 금지",
+      "identity": "소속 슬롯의 값",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "format": "secret-text",
+      "rule": "정확 형식 및 의미; 정책 제약 별도",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "V.ASSERTION",
+      "label": "공식 인증 응답 증명",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "공식 인증 응답 증명",
+      "identity": "소속 슬롯의 값",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "format": "secret-opaque",
+      "rule": "정확 형식 및 의미; 정책 제약 별도",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "V.EXTERNAL_LOGIN_NAME",
+      "label": "외부 공식 로그인 아이디; 찾아you 전달 금지",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "외부 공식 로그인 아이디; 찾아you 전달 금지",
+      "identity": "소속 슬롯의 값",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "format": "nonempty-text",
+      "rule": "정확 형식 및 의미; 정책 제약 별도",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "V.EXTERNAL_PASSWORD",
+      "label": "외부 공식 로그인 비밀번호; 찾아you 수집·저장·로그 금지",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "외부 공식 로그인 비밀번호; 찾아you 수집·저장·로그 금지",
+      "identity": "소속 슬롯의 값",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "format": "secret-text",
+      "rule": "정확 형식 및 의미; 정책 제약 별도",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "V.EXTERNAL_CHALLENGE",
+      "label": "외부 공식 추가 인증 도전값",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "외부 공식 추가 인증 도전값",
+      "identity": "소속 슬롯의 값",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "format": "secret-opaque",
+      "rule": "공식 외부 인증 문맥 한정",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "V.EXTERNAL_OTP",
+      "label": "외부 공식 추가 인증용 일회 코드",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "외부 공식 추가 인증용 일회 코드",
+      "identity": "소속 슬롯의 값",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "format": "secret-text",
+      "rule": "외부 공식 화면에서만 입력; 찾아you 수집·저장·로그 금지",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "V.SEARCH_QUERY",
+      "label": "정확 조회 대상에 적용하는 검색 조건",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "정확 조회 대상에 적용하는 검색 조건",
+      "identity": "소속 슬롯의 값",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "format": "unicode-text",
+      "rule": "정확 형식 및 의미; 정책 제약 별도",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    },
+    {
+      "id": "V.PAGE_TOKEN",
+      "label": "동일 조회의 다음 페이지 증표",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "동일 조회의 다음 페이지 증표",
+      "identity": "소속 슬롯의 값",
+      "fields": [],
+      "group": 7,
+      "verdict": "PARTIAL",
+      "format": "opaque-text",
+      "rule": "정확 형식 및 의미; 정책 제약 별도",
+      "local_validation": {
+        "structure": "PASS",
+        "unresolved_direct_refs": [],
+        "meaning": "정의 후보; 적용 기준·의존·동작 연결 및 의미 검증 별도"
+      }
+    }
+  ],
+  "pending_dependencies": [],
+  "checks": [
+    {
+      "name": "누적 식별자 유일",
+      "result": "PASS",
+      "detail": "535개 정의"
+    },
+    {
+      "name": "누적 구성 필드 식별자 유일",
+      "result": "PASS",
+      "detail": "850개 필드"
+    },
+    {
+      "name": "한글 표제 및 의미 존재",
+      "result": "PASS",
+      "detail": "신규 전수"
+    },
+    {
+      "name": "권리 요청 기록과 처리 상태 분리",
+      "result": "PASS",
+      "detail": "계정 보유 필수 아님"
+    },
+    {
+      "name": "계정 없는 권리 요청",
+      "result": "PASS",
+      "detail": "정확 자격/권한 검증은 별도"
+    },
+    {
+      "name": "P2 활성화 금지",
+      "result": "PASS",
+      "detail": "P2 정책 및 공식 근거 미확정"
+    },
+    {
+      "name": "P2 설정/실행 상태 임의 확정 금지",
+      "result": "PASS",
+      "detail": "미정 축 명시"
+    },
+    {
+      "name": "운영 사건과 알림 전달 구별",
+      "result": "PASS",
+      "detail": "알림 전달 성공이 사건 종료 아님"
+    },
+    {
+      "name": "외부 공식 자격정보 직접 제공 한정",
+      "result": "PASS",
+      "detail": "공식 화면 직접 입력; 실제 외부 실행 금지"
+    },
+    {
+      "name": "직접 참조 누락 공개",
+      "result": "PASS",
+      "detail": "수록 범위 내 없음"
+    }
+  ],
+  "summary": {
+    "new_terms": 76,
+    "total_terms": 535,
+    "new_fields": 191,
+    "total_fields": 850,
+    "checks_pass": 10,
+    "checks_total": 10,
+    "pending_count": 0,
+    "full_semantic_pass": 0,
+    "status": "PARTIAL"
+  }
+}
