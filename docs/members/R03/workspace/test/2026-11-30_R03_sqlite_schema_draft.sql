@@ -1,0 +1,96 @@
+-- R03 lesson save flow: SQLite schema draft (2026-11-30). NOT product code.
+-- Target: product/lesson-registration/src/lesson_registration/app/store/schema.sql once a TASK exists.
+-- Source: R02 DB detail design (PostgreSQL logical) + 11/30 R02 third-reply agreement.
+-- Name map (product `sources` already means immutable raw text):
+--   R02 sources -> lessons, source_edits -> lesson_edits, source_revisions -> lesson_revisions.
+
+-- Idempotency ledger for every command kind. Cleanup never deletes a row: it sets
+-- state='expired' and clears request_digest, receipt_ref, scope_json and lesson_id, so a
+-- reused key is always recognised. reserved rows are never cleaned.
+-- Minimal record kept after cleanup (R02 4th reply): command_id, owner_ref, kind,
+-- request_key, state, expires_at. created_at and confirmed_at are content-free timestamps
+-- and stay as NOT NULL bookkeeping.
+-- NULL rules:
+--   confirmed_at, expires_at : NULL  <=> state='reserved'
+--   request_digest           : NULL  <=> state='expired'
+--   receipt_ref              : value <=> state IN ('committed','rejected')
+--   scope_json, lesson_id    : optional; always NULL when state='expired'
+CREATE TABLE IF NOT EXISTS commands (
+    command_id     TEXT PRIMARY KEY,
+    owner_ref      TEXT NOT NULL,
+    kind           TEXT NOT NULL CHECK (kind IN ('lesson.draft', 'lesson.commit')),
+    request_key    TEXT NOT NULL,
+    request_digest TEXT,
+    state          TEXT NOT NULL CHECK (state IN ('reserved', 'committed', 'rejected', 'expired')),
+    receipt_ref    TEXT,
+    scope_json     TEXT,
+    lesson_id      TEXT REFERENCES lessons(lesson_id),
+    created_at     TEXT NOT NULL,
+    confirmed_at   TEXT,
+    expires_at     TEXT,
+    UNIQUE (owner_ref, kind, request_key),
+    CHECK ((state = 'reserved') = (confirmed_at IS NULL)),
+    CHECK ((state = 'reserved') = (expires_at IS NULL)),
+    CHECK ((state = 'expired') = (request_digest IS NULL)),
+    CHECK ((state IN ('committed', 'rejected')) = (receipt_ref IS NOT NULL)),
+    CHECK (state <> 'expired' OR (scope_json IS NULL AND lesson_id IS NULL))
+);
+CREATE INDEX IF NOT EXISTS commands_expiry ON commands(state, expires_at);
+
+-- Lesson anchor. The id is issued at the first draft save. latest_revision is NULL until the
+-- first commit (API exposes it as 0); committed revisions start at 1.
+-- last_generation is the highest draft generation ever issued and is never reused.
+CREATE TABLE IF NOT EXISTS lessons (
+    lesson_id       TEXT PRIMARY KEY,
+    owner_ref       TEXT NOT NULL,
+    latest_revision INTEGER CHECK (latest_revision > 0),
+    last_generation INTEGER NOT NULL DEFAULT 0 CHECK (last_generation >= 0),
+    created_at      TEXT NOT NULL,
+    updated_at      TEXT NOT NULL
+);
+
+-- Draft (edit session). One open edit per lesson; committed/discarded rows are kept.
+-- base_revision is NULL for a lesson never committed (API 0) and otherwise references the
+-- committed revision the edit started from.
+CREATE TABLE IF NOT EXISTS lesson_edits (
+    edit_id            TEXT PRIMARY KEY,
+    lesson_id          TEXT NOT NULL REFERENCES lessons(lesson_id),
+    owner_ref          TEXT NOT NULL,
+    base_revision      INTEGER CHECK (base_revision > 0),
+    generation         INTEGER NOT NULL CHECK (generation > 0),
+    content_json       TEXT NOT NULL,
+    state              TEXT NOT NULL CHECK (state IN ('open', 'committed', 'discarded')),
+    committed_revision INTEGER,
+    updated_at         TEXT NOT NULL,
+    UNIQUE (lesson_id, generation),
+    FOREIGN KEY (lesson_id, base_revision) REFERENCES lesson_revisions(lesson_id, revision),
+    CHECK ((state = 'committed') = (committed_revision IS NOT NULL))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS lesson_edits_one_open ON lesson_edits(lesson_id) WHERE state = 'open';
+
+-- Immutable committed revisions. The general Store has no UPDATE/DELETE path.
+-- source_id optionally points at the existing immutable raw-text row.
+CREATE TABLE IF NOT EXISTS lesson_revisions (
+    lesson_id    TEXT NOT NULL REFERENCES lessons(lesson_id),
+    revision     INTEGER NOT NULL CHECK (revision > 0),
+    content_json TEXT NOT NULL,
+    source_id    TEXT REFERENCES sources(source_id),
+    command_id   TEXT NOT NULL UNIQUE REFERENCES commands(command_id),
+    committed_at TEXT NOT NULL,
+    PRIMARY KEY (lesson_id, revision)
+);
+
+-- Commit transaction (BEGIN IMMEDIATE), after the reservation was committed separately:
+--   1. re-check commands.state='reserved' for this command_id
+--   2. compare base_revision with lessons.latest_revision and draft_generation with the open
+--      edit's generation; on mismatch return only the mismatched {field, expected, current}
+--   3. INSERT lesson_revisions (COALESCE(latest_revision, 0) + 1)
+--   4. UPDATE lessons.latest_revision
+--   5. UPDATE lesson_edits SET state='committed', committed_revision
+--   6. UPDATE commands SET state='committed', receipt_ref, confirmed_at, expires_at = +30 days
+-- Any failure before COMMIT rolls back 3-6; the reservation stays reserved (lookup -> 202).
+--
+-- Cleanup (any time, idempotent):
+--   UPDATE commands SET state='expired', request_digest=NULL, receipt_ref=NULL, scope_json=NULL,
+--          lesson_id=NULL
+--   WHERE state IN ('committed','rejected') AND expires_at <= :now;
