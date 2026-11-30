@@ -87,8 +87,8 @@ erDiagram
 | id | uuid | False | — |
 | owner_id | uuid | False | users |
 | content | jsonb | True | — |
-| revision | integer | False | — |
-| draft | jsonb | True | — |
+| revision | integer | True | 확정 전 NULL, 이후 같은 레슨의 확정 버전 참조 |
+| last_generation | bigint | False | 초안 세대 단조 증가 |
 | state | text | False | — |
 | updated_at | timestamptz | False | — |
 
@@ -299,7 +299,7 @@ erDiagram
 1. V5.3 TX00 잠금 순서 재사용, 관련 source/edit/command 키를 사전 확보
 2. 명령 영수증 우선 조회, 편집 owner/state/generation와 source 기준 revision 대조
 3. 필수값·자료 권리·참조를 검증
-4. 신규는 source 안정 ID 생성, 기존은 revision+1 생성
+4. 첫 임시저장에 확보한 레슨 ID에 revision 1 또는 기존 revision+1 저장
 5. source_revisions 삽입과 sources 최신 content/revision 및 edit committed 결과를 원자 기록
 6. 미수락 작업 중 영향 있는 준비값만 stale 표시, 수락된 승인값 보존
 7. 명령 receipt 기록 후 commit
@@ -328,7 +328,7 @@ retired와 물리 삭제 완료를 구분. 보존 기간 미결정은 완료 처
 ## 이관 및 되돌리기
 
 1. 기존 sources의 owner·revision·content를 검증하고 현재 확인된 확정본만 source_revisions에 seed한다. 과거 버전이 없으면 복원 불가로 표시한다.
-2. 기존 sources.draft의 generation·owner·기준본이 확인되면 source_edits로 이관한다. 근거가 모호한 초안은 격리하고 덮어쓰지 않는다.
+2. 현행 SQLite sources에는 draft 컬럼이 없으므로 이 컬럼에서 초안을 이관하는 단계는 적용 대상에서 제외합니다.
 3. 기존 sources.content/revision은 호환 읽기용 최신 투영으로 유지한다. 새 source_revisions와 같은 트랜잭션에서만 갱신한다.
 4. 기존 작업의 source_revision이 seed에 없으면 과거 승인 snapshot과 해당 참조를 보존하고 legacy_unresolved로 기록한다. 과거 revision FK를 일괄 강제하지 않는다.
 5. 이관 전후 source별 소유자·최신 payload·revision·활성 편집·작업 승인값·미해결 효과 개수를 대조한다. 누락 또는 모순이면 해당 묶음 전환을 보류한다.
@@ -360,7 +360,7 @@ retired와 물리 삭제 완료를 구분. 보존 기간 미결정은 완료 처
 
 | ID | 시작 상태 | 행동 | 기대 결과 |
 |---|---|---|---|
-| DB-01 | source revision=3, 두 편집 모두 base=3 | 동시에 확정 저장 | 한 건 revision=4, 다른 건 conflict. 실패한 초안 보존 |
+| DB-01 | revision=3, 열린 초안 1개, 두 요청이 같은 기준 버전·초안 세대를 사용 | 서로 다른 명령 키로 동시에 확정 | revision=4 및 확정 영수증 각 1개. 다른 요청은 409 STALE_REVISION. 두 번째 초안 생성 없음. |
 | DB-02 | 확정 commit 후 응답 유실 | 같은 key/digest 재요청 | 기존 revision 및 receipt 반환, 새 revision 없음 |
 | DB-03 | generation=5 편집에 generation=4 추출 응답 | 늦은 응답 저장 | 현재 초안 유지, stale 응답 폐기 |
 | DB-04 | 수락된 target는 revision=2 고정 | source revision=3 확정 | 수락 plan=2 유지, 미수락 영향 target만 stale |
@@ -459,3 +459,5 @@ R03은 등록의 레슨 연결과 API lesson_revision의 의미를 확인했습�
 **R03 15:45 후속** — H4·H5 필드 추가에 API 제공자가 동의했습니다. R04 의견 기록 뒤 R01 절차로 넘깁니다. 동일 보류 코드는 플랫폼 프로필의 필드 순서를 따릅니다. 최종 화면 문구·표시 순서는 R04 회신 대기입니다. 첫 임시저장에서 서버가 발급한 edit_id를 Draft 응답에 담고 요청 경로는 lesson_id를 유지합니다.
 
 **R02 동일 내용 저장 추천안** — 소유권과 버전·초안 세대 검사 후 같은 트랜잭션에서 의미 있는 정규화 콘텐츠와 자료 참조를 최신 확정본에 비교합니다. 같으면 422 VALIDATION_FAILED를 기록하고 초안은 open으로 유지합니다. 동일 키에는 저장된 오류를 반환합니다. 공통 합의 대기입니다.
+
+**R01 15:48 후속** — 레슨별 전체 등록 이력과 현재 업무의 완료 집계를 구분합니다. R02는 현재 업무에 명시된 목표 집합만 완료 판정에 사용하는 안을 추천합니다. 대표 보류 사유는 기존 코드·필드·발생 조건을 활용하고 책임 주체별 다음 행동은 R03·R04와 설계합니다. 공통 기준은 HRESP-20261130-04를 따릅니다. 신규 화면과 제품 마이그레이션은 재개 승인 대기입니다.
