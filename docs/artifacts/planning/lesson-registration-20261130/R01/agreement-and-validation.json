@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "TASK-058-TERM-NORMALIZATION-CHANGE-PLAN-20261130",
   "kind": "document",
-  "status": "G1_G2_REVIEW_CANDIDATE_RECORDED_SEMANTIC_HOLD",
+  "status": "G1_G2_R2_CLASSIFICATION_CANDIDATE_RECORDED_SEMANTIC_HOLD",
   "owner": "R01",
   "task_ref": "TASK-058",
   "phase_ref": "PHASE-20261130-01",
@@ -97,10 +97,11 @@
         "각 필드/값/관계의 정확 타입·카디널리티/단위·조건",
         "범위/권한/효과 손실 0; 미확인 HOLD"
       ],
-      "state": "REVIEW_CANDIDATE_COVERAGE_COMPLETE_SEMANTIC_HOLD",
-      "result_ref": "term-state-normalization-g1-g2.json",
-      "human_review_ref": "TERM-STATE-NORMALIZATION-G1-G2.md",
-      "result_note": "101 객체/21 문맥/19 관계/155 원본 프로필/404 원자값/70 LF의 후보 분류·원본 매핑, 85 객체 유형 후보·14 관계 유형 후보; 기존 ID 유지, 정본 채택/팀 합의 전."
+      "state": "R2_CLASSIFICATION_REVIEW_CANDIDATE_SEMANTIC_HOLD",
+      "result_ref": "term-state-normalization-g1-g2-r2.json",
+      "human_review_ref": "TERM-STATE-NORMALIZATION-G1-G2-R2.md",
+      "result_note": "동일성 기준과 정보 내용 투영 분리; 141개 source 전수, 검증/명령/외부 참조값 재분류 후보, 원본 ID/필드/동작 타입 연결 보존.",
+      "prior_result_ref": "term-state-normalization-g1-g2.json"
     },
     {
       "id": "G2",
@@ -124,10 +125,11 @@
         "모든 진입/종료 및 guard 도달성, 금지 전이 반례",
         "원자 갱신·권리·자료 연결 불변식 만족"
       ],
-      "state": "REVIEW_CANDIDATE_COVERAGE_COMPLETE_SEMANTIC_HOLD",
-      "result_ref": "term-state-normalization-g1-g2.json",
-      "human_review_ref": "TERM-STATE-NORMALIZATION-G1-G2.md",
-      "result_note": "23 기존 축 보존, 입력안 편집 축 분리 후보(확정 저장 동작 HOLD), P2 설정/실행 두 placeholder 보류, 모든 원장 행 상태 처리 명시; 의미 검증/팀 확인 전."
+      "state": "R2_CLASSIFICATION_REVIEW_CANDIDATE_SEMANTIC_HOLD",
+      "result_ref": "term-state-normalization-g1-g2-r2.json",
+      "human_review_ref": "TERM-STATE-NORMALIZATION-G1-G2-R2.md",
+      "result_note": "기존 상태 축/67 코드 및 owner 재검토; 값의 독립 상태 금지, 전이 의미/IF/P2 HOLD.",
+      "prior_result_ref": "term-state-normalization-g1-g2.json"
     },
     {
       "id": "G3",
@@ -2476,5 +2478,94 @@
     "team_ack": 0,
     "policy_changes": 0,
     "external_execution": 0
+  },
+  "g1_g2_r2_review": {
+    "ref": "term-state-normalization-g1-g2-r2.json",
+    "human_review": "TERM-STATE-NORMALIZATION-G1-G2-R2.md",
+    "action_crosswalk": "term-state-normalization-g1-g2-r2-action-bindings.json",
+    "source_revision": "d62d45facb24656b6b6a5b49a52ed3c2d7799e33",
+    "counts": {
+      "source_rows": 141,
+      "from_objects": 101,
+      "from_contexts": 21,
+      "from_relations": 19,
+      "subjects": 3,
+      "legacy_profiles": 155,
+      "atomic_values": 404,
+      "field_bindings": 70,
+      "additional_values": 17,
+      "additional_enums": 10,
+      "delta_terms": 15,
+      "identity_groups": {
+        "ENTITY": {
+          "label": "관리 대상",
+          "criterion": "독립적인 도메인 동일성. 상위 슬롯·실행 발생·자원·과거 기록 동일성으로 설명되지 않음.",
+          "source_rows": 12,
+          "from_objects": 12,
+          "canonical_types": 7
+        },
+        "COMPONENT": {
+          "label": "귀속 구성 요소",
+          "criterion": "정확 부모/버전 안에서 선택·변경할 로컬 항목 주소. 부모 없는 독립 동일성/수명 없음 후보.",
+          "source_rows": 12,
+          "from_objects": 12,
+          "canonical_types": 12
+        },
+        "OCCURRENCE": {
+          "label": "동작 발생",
+          "criterion": "동작 종류가 아닌 특정 편집·처리·시도·실행의 발생 ID/세대.",
+          "source_rows": 20,
+          "from_objects": 3,
+          "canonical_types": 19
+        },
+        "RESOURCE": {
+          "label": "사용 자원",
+          "criterion": "특정 발급·사용·차단·회수 자원의 동일성 및 접근 세대.",
+          "source_rows": 3,
+          "from_objects": 0,
+          "canonical_types": 3
+        },
+        "RECORD": {
+          "label": "고정 참조 기록",
+          "criterion": "다른 동작/시점에서 과거 내용·근거·결정을 정확하게 참조/비교/철회/고정할 필요가 있는 불변 기록.",
+          "source_rows": 26,
+          "from_objects": 26,
+          "canonical_types": 16
+        },
+        "VALUE": {
+          "label": "정보값",
+          "criterion": "소속 슬롯의 타입과 내용으로 표현. 별도 관리 identity 없이 exact selector 또는 correlation은 보존.",
+          "source_rows": 49,
+          "from_objects": 48,
+          "canonical_types": 17
+        },
+        "RELATION": {
+          "label": "관계",
+          "criterion": "정확 양 끝점과 역할·범위·버전의 연결 사실. binding 수명이 필요한 경우만 독립 상태.",
+          "source_rows": 19,
+          "from_objects": 0,
+          "canonical_types": 14
+        }
+      },
+      "independent_candidates": 45,
+      "parent_scoped_components": 12,
+      "foreign_referent_types": 27,
+      "reclassified_from_OBJ": 48,
+      "action_sources": 1123,
+      "action_slot_refs": 3109,
+      "affected_action_ids": 336,
+      "legacy_state_axes": 23,
+      "review_axes": 26,
+      "defined_state_codes": 67,
+      "tests": 27,
+      "passed": 27,
+      "failed": 0
+    },
+    "status": "G1_G2_R2_CLASSIFICATION_REVIEW_CANDIDATE_SEMANTIC_HOLD",
+    "semantic_pass": false,
+    "team_ack": 0,
+    "policy_changes": 0,
+    "external_execution": 0,
+    "prior_review": "term-state-normalization-g1-g2.json"
   }
 }
