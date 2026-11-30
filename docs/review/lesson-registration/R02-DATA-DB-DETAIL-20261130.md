@@ -1,0 +1,408 @@
+# R02 데이터·DB·정보 준비 상세 설계
+
+상태는 담당자 협의용 설계 후보입니다. 12개 기존 테이블을 재사용하고 확정 버전·편집을 위한 2개 관계 추가를 추천합니다. PostgreSQL 실행 검증과 제품 이관은 대기 상태입니다.
+
+[구조화 원본](../../artifacts/research/R02_DATA_DB_DETAIL_20261130.json)
+
+## 관계도
+
+```mermaid
+erDiagram
+  users ||--o{ sources : owns
+  sources ||--o{ source_revisions : confirms
+  sources o|--o{ source_edits : edits
+  users ||--o{ source_edits : owns
+  sources ||--o{ platform_objects : links
+  sources ||--o{ work_requests : requests
+  work_requests ||--o{ work_targets : contains
+  work_targets ||--o{ attempts : attempts
+  work_targets ||--o{ effects : effects
+```
+
+## 신규 데이터 사전
+
+### source_revisions
+
+확정 저장본 전체 보존
+
+| 필드 | 타입 | NULL | 의미 |
+|---|---|---|---|
+| source_id | uuid | False | sources.id |
+| revision | integer | False | 양수 확정 순번 |
+| content | jsonb | False | 스키마 버전과 단위를 포함한 정규 사실 |
+| confirmed_at | timestamptz | False | DB에서 기록한 확정 시각 |
+| command_id | uuid | False | 확정을 만든 commands.id |
+
+- PRIMARY KEY(source_id,revision)
+- UNIQUE(command_id)
+- CHECK(revision > 0)
+- content는 JSON object
+- 일반 Store는 UPDATE/DELETE 불가. 권리 삭제는 별도 maintenance 경계
+
+### source_edits
+
+내부 신규·기존 편집과 임시저장
+
+| 필드 | 타입 | NULL | 의미 |
+|---|---|---|---|
+| id | uuid | False | 편집 세션 ID |
+| owner_id | uuid | False | users.id |
+| source_id | uuid | True | 신규 확정 전 null |
+| base_revision | integer | True | 기존 레슨 편집의 시작 확정본 |
+| generation | bigint | False | 수정 시 CAS에 사용하는 양수 세대 |
+| content | jsonb | False | 검증 전 입력과 자료 참조 |
+| state | text | False | open/committed/discarded |
+| updated_at | timestamptz | False | 최근 임시저장 |
+| committed_source_id | uuid | True | 확정 성공 결과 |
+| committed_revision | integer | True | 확정 성공 결과 |
+
+- PRIMARY KEY(id)
+- source_id/base_revision은 둘 다 null 또는 둘 다 값
+- FOREIGN KEY(source_id,base_revision) REFERENCES source_revisions
+- 기존 source당 open 편집 1개 partial UNIQUE
+- 신규 편집은 edit id별로 구분
+- owner와 source 소유자 일치 Store 검증
+- committed이면 결과 source/revision 필수
+
+## 기존 12개 테이블 필드
+
+### users
+
+사용자별 레슨 및 외부 관리 정보 격리, 본인 재확인·권리 제한. 로그인 자체는 인증 서비스.
+
+| 필드 | 타입 | NULL 후보 | 참조 |
+|---|---|---|---|
+| id | uuid | False | — |
+| issuer | text | False | — |
+| subject | text | False | — |
+| state | text | False | — |
+| retired_at | timestamptz | True | — |
+
+### sources
+
+한 강사가 레슨 종류마다 독립 원본 ID를 갖고 최신 원문/정규 사실 및 필요 현재 draft를 저장.
+
+| 필드 | 타입 | NULL 후보 | 참조 |
+|---|---|---|---|
+| id | uuid | False | — |
+| owner_id | uuid | False | users |
+| content | jsonb | True | — |
+| revision | integer | False | — |
+| draft | jsonb | True | — |
+| state | text | False | — |
+| updated_at | timestamptz | False | — |
+
+### assets
+
+파일 식별/digest, 저장 위치와 권리 상태. 파일 바이너리는 object storage 후보.
+
+| 필드 | 타입 | NULL 후보 | 참조 |
+|---|---|---|---|
+| id | uuid | False | — |
+| source_id | uuid | False | sources |
+| storage_key | text | False | — |
+| digest | text | False | — |
+| media_type | text | False | — |
+| size_bytes | bigint | False | — |
+| rights_state | text | False | — |
+| rights_detail | jsonb | False | — |
+| created_at | timestamptz | False | — |
+
+### platform_accounts
+
+어떤 강사가 어떤 플랫폼의 확인된 계정을 관리하는지. 토큰·비밀번호·쿠키 아님.
+
+| 필드 | 타입 | NULL 후보 | 참조 |
+|---|---|---|---|
+| id | uuid | False | — |
+| owner_id | uuid | False | users |
+| platform_key | text | False | — |
+| environment | text | False | — |
+| identity_namespace | text | False | — |
+| native_account_key | text | False | — |
+| management_state | text | False | — |
+
+### platform_objects
+
+확인된 상품·클래스·게시물·프로필·서비스 관계의 식별, 필요한 parent 관계. 개별 관리 등록물의 현재 원본 연결을 nullable FK로 보유.
+
+| 필드 | 타입 | NULL 후보 | 참조 |
+|---|---|---|---|
+| id | uuid | False | — |
+| account_id | uuid | False | platform_accounts |
+| parent_id | uuid | True | platform_objects |
+| kind | text | False | — |
+| identity_namespace | text | False | — |
+| native_object_key | text | False | — |
+| locator | jsonb | True | — |
+| source_id | uuid | True | sources |
+
+### work_requests
+
+최초 선택한 플랫폼 묶음, 원본 revision, 정확한 대상별 승인안 digest, 논리 내용/범위 승인 및 수락 시각.
+
+| 필드 | 타입 | NULL 후보 | 참조 |
+|---|---|---|---|
+| id | uuid | False | — |
+| owner_id | uuid | False | users |
+| source_id | uuid | True | sources |
+| source_revision | integer | True | — |
+| environment | text | False | — |
+| selection_revision | integer | False | — |
+| approval_state | text | False | — |
+| approval | jsonb | True | — |
+| created_at | timestamptz | False | — |
+| accepted_at | timestamptz | True | — |
+
+### work_targets
+
+업무 유형·대상·입력안·오류·준비 상태·수락 이후 동결된 필요한 계획·개별 종료.
+
+| 필드 | 타입 | NULL 후보 | 참조 |
+|---|---|---|---|
+| id | uuid | False | — |
+| request_id | uuid | False | work_requests |
+| platform_key | text | False | — |
+| operation_key | text | False | — |
+| account_id | uuid | True | platform_accounts |
+| object_id | uuid | True | platform_objects |
+| prior_target_id | uuid | True | work_targets |
+| prepared_source_revision | integer | True | — |
+| prep_generation | integer | False | — |
+| prep_state | text | False | — |
+| profile_ref | text | True | — |
+| plan | jsonb | False | — |
+| lifecycle | text | False | — |
+| ended_at | timestamptz | True | — |
+
+### commands
+
+저장·연결·해제·수락·권리 요청 등 동일 명령 key/digest/결과.
+
+| 필드 | 타입 | NULL 후보 | 참조 |
+|---|---|---|---|
+| id | uuid | False | — |
+| owner_id | uuid | False | users |
+| kind | text | False | — |
+| request_key | text | False | — |
+| request_digest | text | False | — |
+| state | text | False | — |
+| receipt | jsonb | True | — |
+| created_at | timestamptz | False | — |
+| resolved_at | timestamptz | True | — |
+| source_id | uuid | True | sources |
+| work_request_id | uuid | True | work_requests |
+| scope | jsonb | False | — |
+
+### access_contexts
+
+정확 owner·플랫폼·기대/확인 계정·호출 문맥 generation·목적·권한·만료·폐기 의무. 비밀 없음.
+
+| 필드 | 타입 | NULL 후보 | 참조 |
+|---|---|---|---|
+| id | uuid | False | — |
+| owner_id | uuid | False | users |
+| target_id | uuid | True | work_targets |
+| platform_key | text | False | — |
+| expected_account_id | uuid | True | platform_accounts |
+| verified_account_id | uuid | True | platform_accounts |
+| purpose | text | False | — |
+| state | text | False | — |
+| scope | jsonb | False | — |
+| expires_at | timestamptz | False | — |
+| blocked_at | timestamptz | True | — |
+| cleanup | jsonb | False | — |
+| context_key | text | False | — |
+| generation | integer | False | — |
+| environment | text | False | — |
+
+### attempts
+
+하나의 읽기 또는 쓰기 호출의 목적·정확 대상·순서·상태/시각.
+
+| 필드 | 타입 | NULL 후보 | 참조 |
+|---|---|---|---|
+| id | uuid | False | — |
+| target_id | uuid | True | work_targets |
+| access_id | uuid | False | access_contexts |
+| object_id | uuid | True | platform_objects |
+| kind | text | False | — |
+| purpose_key | text | False | — |
+| scope | jsonb | False | — |
+| sequence_no | bigint | True | — |
+| state | text | False | — |
+| requested_at | timestamptz | False | — |
+| started_at | timestamptz | True | — |
+| finished_at | timestamptz | True | — |
+| failure_reason | text | True | — |
+
+### effects
+
+개별 변경의 승인 의도·정확 scope·복수 경합 claim·미시도/예약/진행/확인/불명/분쟁.
+
+| 필드 | 타입 | NULL 후보 | 참조 |
+|---|---|---|---|
+| id | uuid | False | — |
+| target_id | uuid | False | work_targets |
+| attempt_id | uuid | True | attempts |
+| prior_effect_id | uuid | True | effects |
+| rule_key | text | False | — |
+| logical_effect_key | text | False | — |
+| intent_digest | text | False | — |
+| root_key | text | False | — |
+| scope_path | text | False | — |
+| object_id | uuid | True | platform_objects |
+| required | boolean | False | — |
+| state | text | False | — |
+| disputed | boolean | False | — |
+| updated_at | timestamptz | False | — |
+| claims | jsonb | False | — |
+
+### history
+
+독립 관측·결과·정확 정책/관계 근거·최소 오류/권리/폐기·품질 관측.
+
+| 필드 | 타입 | NULL 후보 | 참조 |
+|---|---|---|---|
+| id | uuid | False | — |
+| owner_id | uuid | False | users |
+| kind | text | False | — |
+| target_id | uuid | True | work_targets |
+| attempt_id | uuid | True | attempts |
+| effect_id | uuid | True | effects |
+| object_id | uuid | True | platform_objects |
+| access_id | uuid | True | access_contexts |
+| command_id | uuid | True | commands |
+| version_no | integer | True | — |
+| observed_at | timestamptz | True | — |
+| recorded_at | timestamptz | False | — |
+| payload | jsonb | False | — |
+| proof_ids | uuid[] | False | — |
+| source_id | uuid | True | sources |
+| account_id | uuid | True | platform_accounts |
+| related_object_id | uuid | True | platform_objects |
+
+## 저장·삭제 처리
+
+### R02-TX01 임시저장
+
+1. 인증 principal의 owner 확인
+2. 같은 명령 키의 receipt 조회·digest 대조
+3. 편집 행 잠금, open 상태와 expected_generation 검사
+4. content 갱신과 generation 증가, receipt를 같은 트랜잭션에 기록
+
+초안과 사용자 입력을 보존하고 최신 generation 재조회. 자동 덮어쓰기 없음
+
+### R02-TX02 확정 저장
+
+1. V5.3 TX00 잠금 순서 재사용, 관련 source/edit/command 키를 사전 확보
+2. 명령 영수증 우선 조회, 편집 owner/state/generation와 source 기준 revision 대조
+3. 필수값·자료 권리·참조를 검증
+4. 신규는 source 안정 ID 생성, 기존은 revision+1 생성
+5. source_revisions 삽입과 sources 최신 content/revision 및 edit committed 결과를 원자 기록
+6. 미수락 작업 중 영향 있는 준비값만 stale 표시, 수락된 승인값 보존
+7. 명령 receipt 기록 후 commit
+
+기준 revision 불일치 시 전체 rollback. 같은 입력으로 자동 재확정하지 않음
+
+### R02-TX03 준비 결과 저장
+
+1. 확정 source/revision과 정확 target, 규칙 버전, prep generation 조회
+2. 외부 변환·모델 호출은 DB 트랜잭션 밖에서 실행
+3. 저장 시 입력 fingerprint와 현재 generation 재검증
+4. stale 응답 폐기, 적합한 응답만 target.plan 및 준비 상태 갱신
+
+소비된 target와 승인된 plan 변경 불가
+
+### R02-TX04 내부 삭제와 권리 삭제
+
+1. owner 및 진행 요청·미해결 명령·효과·자료 역참조 조사
+2. retired 전이와 새 사용 차단, 편집 폐기·연결 해제 사건 기록
+3. 보존 목적·기한·재검토 책임에 따라 개인정보 제거 후보 산정
+4. 전용 maintenance에서 FK/JSON/자료 참조를 함께 검증하고 삭제·익명화
+5. 파일·백업 정리는 별도 성공 증거 기록
+
+retired와 물리 삭제 완료를 구분. 보존 기간 미결정은 완료 처리 금지
+
+## 이관 및 되돌리기
+
+1. 기존 sources의 owner·revision·content를 검증하고 현재 확인된 확정본만 source_revisions에 seed한다. 과거 버전이 없으면 복원 불가로 표시한다.
+2. 기존 sources.draft의 generation·owner·기준본이 확인되면 source_edits로 이관한다. 근거가 모호한 초안은 격리하고 덮어쓰지 않는다.
+3. 기존 sources.content/revision은 호환 읽기용 최신 투영으로 유지한다. 새 source_revisions와 같은 트랜잭션에서만 갱신한다.
+4. 기존 작업의 source_revision이 seed에 없으면 과거 승인 snapshot과 해당 참조를 보존하고 legacy_unresolved로 기록한다. 과거 revision FK를 일괄 강제하지 않는다.
+5. 이관 전후 source별 소유자·최신 payload·revision·활성 편집·작업 승인값·미해결 효과 개수를 대조한다. 누락 또는 모순이면 해당 묶음 전환을 보류한다.
+6. 일회 이관은 migration key와 seed uniqueness로 재실행 가능하게 한다. 전환 전까지 기존 writer를 사용하고 전환 시 쓰기를 잠시 배제해 마지막 차이를 반영한다.
+7. 되돌리기는 새 writer 중지 후 최신 투영·receipt 대조부터 수행한다. 새로 생성된 revision·편집·승인 기록을 보존하며 과거 스키마로 단순 삭제하지 않는다.
+
+## 정보 준비
+
+원본 예시는 50분씩 4회 총 20만 원입니다. 회당 5만 원을 계산하되 원래 단위를 유지합니다. 결과에는 변환값과 근거·규칙 버전·누락·충돌·미확인 및 실행 가능 판단을 담습니다.
+
+- 금액은 정수 원, 시간은 정수 분, 회차·인원은 양수
+- 회당 환산 50000원은 파생값. 원래 200000원/4회 입력 보존
+- 0원은 값으로 유지하고 플랫폼 최소금액 규칙으로 별도 오류 판정
+- 지원 여부와 사실의 출처·확인일을 필드마다 연결
+- JSON 스키마 버전·규칙 버전 고정. 가격·단위·공유 영향 변경은 재준비
+
+## 보존과 협의
+
+- 전체 확정 버전 기본 보존, 법적·권리 삭제 우선
+- 자료 파일 중복 제거는 owner 범위 안에서 digest로 검토. 다른 사용자의 자료 존재 노출 금지
+- 명령 키 보존 기간과 삭제 봉쇄 조건은 R03/R01 협의
+- 비밀번호·OTP·인증 토큰 원문은 DB·history·JSON에 저장하지 않음
+- R03가 2개 관계 추가 및 Store 트랜잭션/이관안을 확인
+- R04가 단위·임시저장·이력 읽기 화면을 확인
+- R05가 정확 외부 필드 규격과 공유 영향 근거 제공
+- R01가 보존 기간·권리 삭제·외부 계정 연결 cardinality 결정
+
+## 검증 시나리오
+
+| ID | 시작 상태 | 행동 | 기대 결과 |
+|---|---|---|---|
+| DB-01 | source revision=3, 두 편집 모두 base=3 | 동시에 확정 저장 | 한 건 revision=4, 다른 건 conflict. 실패한 초안 보존 |
+| DB-02 | 확정 commit 후 응답 유실 | 같은 key/digest 재요청 | 기존 revision 및 receipt 반환, 새 revision 없음 |
+| DB-03 | generation=5 편집에 generation=4 추출 응답 | 늦은 응답 저장 | 현재 초안 유지, stale 응답 폐기 |
+| DB-04 | 수락된 target는 revision=2 고정 | source revision=3 확정 | 수락 plan=2 유지, 미수락 영향 target만 stale |
+| DB-05 | owner A의 source | owner B가 revision/edit 조회 또는 저장 | 접근 거절, 대상 내용과 존재 여부 노출 방지 |
+| DB-06 | source 관리 해제, 외부 object 존재 | 내부 삭제 | 외부 삭제 호출 없음, 별도 연결 해제 사건 기록 |
+| DB-07 | legacy 승인 revision=1, 현재 저장본=3 | 이관 | 확인 가능한 revision=3만 seed, 승인 snapshot 유지, 1은 legacy 미해결 표시 |
+| DB-08 | 4회 20만 원 | 회당 가격 변환 | 50000원, 총액·4회 근거 유지 |
+| DB-09 | 미해결 effect가 자료 참조 | 권리 삭제 요청 | 신규 사용 차단, 보존 사유 검토 및 유지/제거 결과 기록 |
+| DB-10 | 기존 open 편집 존재 | 두 번째 open 편집 생성 | 기존 편집 안내 또는 명시 종료 후 새 편집, 암묵 덮어쓰기 없음 |
+
+위 시나리오는 실행 전 설계 기준입니다. 데이터베이스에서의 동시성·권한·이관 실험 결과는 별도 기록합니다.
+
+## R03 결정안 반영
+
+명령은 인증된 사용자, 명령 종류, request_key로 식별합니다. digest에는 정확 대상, 기준 버전, 초안 세대, 정규화된 요청을 포함합니다. 같은 키·같은 내용은 기존 영수증, 다른 내용은 409 IDEMPOTENCY_CONFLICT, 처리 중에는 202 reserved를 반환합니다. 확정 영수증은 30일 보존하고 미확정 명령은 지연 커밋 가능성이 해소될 때까지 유지합니다. 상태 조회의 빈 결과나 불명 상태는 새 쓰기 근거가 되지 않습니다. no_commit_proven은 이전 쓰기를 봉쇄하고 미반영을 입증한 경우에만 사용합니다.
+
+## R04 협의 대기
+
+충돌 입력 보존·최신본 비교, 재접속 시 동일 request_key 조회, 202 reserved의 화면 문구, 60초 경과 후 자동 재저장 금지, 목표별 준비·실행 결과 표시는 R04 확인을 기다립니다.
+
+## 추가 검증 시나리오
+
+| ID | 시작 상태 | 행동 | 기대 결과 |
+|---|---|---|---|
+| DB-11 | 동일 owner+kind+request_key 및 동일 digest의 확정 영수증 | 동일 요청 재시도 | 기존 command id/result ref와 영수증 반환, revision 추가 없음 |
+| DB-12 | 동일 owner+kind+request_key에 대상 또는 base_revision이 다른 요청 | 저장 요청 | 409 IDEMPOTENCY_CONFLICT, 기존 결과 불변 |
+| DB-13 | 동일 키가 reserved로 처리 중 | 재요청 또는 상태 조회 | 202 reserved 및 command id/state/result ref, 새 쓰기 없음 |
+| DB-14 | 확정 영수증 생성 30일 경과 | 보존 정책 실행 | 확정 건은 정책에 따라 정리 가능. 미확정 건은 지연 가능성 해소 전 유지 |
+| DB-15 | 상태 조회가 빈 결과 또는 불명 | 사용자가 재접속 | 조회만으로 새 쓰기를 허용하지 않음 |
+| DB-16 | 지연 커밋 가능성이 살아 있음 | no_commit_proven 전이 시도 | 전이 거절. 이전 쓰기 봉쇄와 미반영 증거가 모두 확인돼야 전이 |
+
+## 확정 저장 충돌 계약에 대한 R03 동의
+
+확정 저장은 레슨 ID를 유지하고 기준 버전과 초안 세대를 함께 검사합니다. 불일치가 있으면 DB가 실제 충돌 항목의 field, expected, current를 반환하며 R03 API는 409 STALE_REVISION과 conflicts 배열을 구성합니다. 기준 버전과 초안 세대 중 불일치한 항목만 포함합니다. 예를 들어 초안 세대만 7에서 8로 바뀌면 conflicts는 draft_generation 한 항목입니다. 충돌 시 트랜잭션은 롤백하고 편집 내용은 보존합니다. 두 값이 일치하면 새 불변 revision, 최신 참조, 초안 확정 처리, 영수증을 원자 기록합니다. R04의 비교·복귀 화면은 협의 대기입니다.
+
+| ID | 시작 상태 | 행동 | 기대 결과 |
+|---|---|---|---|
+| DB-17 | base_revision은 일치, draft_generation expected=7/current=8 | 확정 저장 | rollback 후 409 STALE_REVISION, conflicts에는 draft_generation만 포함, 초안 내용 보존 |
+| DB-18 | base_revision과 draft_generation 모두 현재값과 다름 | 확정 저장 | rollback 후 409 STALE_REVISION, conflicts에 실제 불일치한 두 항목 포함, 새 revision 없음 |
+| DB-19 | 두 값 모두 일치, command receipt 미존재 | 확정 저장 | 새 불변 revision·최신 참조·초안 확정·receipt가 단일 commit으로 기록 |
+
+## 현행 제품 코드 대조에 따른 구현 구분
+
+R03의 11:22 코드 대조를 R02가 schema.sql, db.py, coordinator_store.py, errors.py에서 재확인했습니다. 현행 SQLite jobs의 UNIQUE(owner_ref, request_key)와 request_digest 비교 패턴, BEGIN IMMEDIATE 트랜잭션 경계는 재사용 후보입니다. 레슨별 확정 버전 테이블과 (lesson_id, revision) 유일 제약, 편집 초안과 draft_generation, 영수증 30일/410 및 만료 키 최소 기록, conflicts 다중 필드 응답은 신규 구현입니다. 현행 sources는 불변 삽입 자료이며 앞서 참조한 V5.3의 sources.content/revision/draft는 제품 코드의 컬럼이 아닙니다. 현행 AppError는 current_revision 한 값만 제공합니다.
+
+R04의 버전 번호 표시·초안 세대별 conflicts 비교·410 만료 화면은 새 DB/API 응답이 나온 뒤 구현할 항목으로 협의 대기합니다. 기존 request_key 조회 패턴을 이용한 결과 확인 화면은 R03 API 계약에 맞춰 별도 검토할 수 있습니다.
