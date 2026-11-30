@@ -629,7 +629,8 @@
               }
             }
           }
-        }
+        },
+        "description": "ACT.CALCULATE_DELETE_IMPACT → ACT.READ_DELETE_IMPACT. blockers: 수락 후 종료되지 않은 등록. affected_refs: 미수락 등록·열린 초안·연결된 외부 게시물(삭제되지 않음 안내용). impact_ref는 영향 집합과 base_revision의 digest"
       }
     },
     "/v1/lessons/{lesson_id}/retirement": {
@@ -774,7 +775,8 @@
               }
             }
           }
-        }
+        },
+        "description": "ACT.REQUEST_DELETE_LESSON → ACT.DELETE_LESSON, AX03 managed→retired(LT-11). 명령 종류 lesson.retire. 확정 버전은 보존하고(I05) 열린 초안은 discarded로 바꾼다. 외부 게시물은 건드리지 않는다(I06). base_revision 불일치 409 STALE_REVISION, 영향 조회 이후 영향이 바뀌면 409 APPROVAL_INVALID, 수락 후 종료되지 않은 등록이 있으면 409 INVALID_PHASE, 이미 종료된 레슨에 새 키면 409 INVALID_PHASE"
       }
     },
     "/v1/targets/{target_id}/deletion-impact": {
@@ -1309,6 +1311,67 @@
           }
         }
       }
+    },
+    "/v1/lessons": {
+      "get": {
+        "operationId": "listLessons",
+        "summary": "내 레슨 목록 (ACT.READ_LESSONS)",
+        "description": "기존 ListQuery 규칙(cursor, limit 1~100)을 따른다. 최근 갱신 순",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "조회 성공",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "요청 형식 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "인증 필요",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1660,7 +1723,8 @@
             "type": "string",
             "enum": [
               "lesson.draft",
-              "lesson.commit"
+              "lesson.commit",
+              "lesson.retire"
             ]
           },
           "expires_at": {
@@ -1863,6 +1927,54 @@
           "last_observed_at",
           "can_check_observation",
           "hold_reason_field"
+        ],
+        "additionalProperties": false
+      },
+      "LessonList": {
+        "type": "object",
+        "description": "OBJ.LESSON만 포함한다. 확정 버전이 없는 예약 ID(열린 OBJ.NEW_EDIT만 있음)와 관리 종료(retired) 레슨은 포함하지 않는다",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LessonListItem"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "LessonListItem": {
+        "type": "object",
+        "properties": {
+          "lesson_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "latest_revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "has_open_draft": {
+            "type": "boolean"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "lesson_id",
+          "latest_revision",
+          "has_open_draft",
+          "updated_at"
         ],
         "additionalProperties": false
       }
