@@ -2484,7 +2484,7 @@
       "id": "W05",
       "output": "사용자 스토리/서비스 동작 원장 및 범위 결정",
       "done_when": "정상·오류·반복 흐름 SVO 및 시스템 동작 분리, 필요성·누락·도달성 검증; 범위 R01 승인",
-      "status": "state_mapping_and_abstract_replay_checked_full_flow_review_pending",
+      "status": "mentor_story_v2_and_policy_overlay_ready_for_r01_semantic_review",
       "artifacts": {
         "action_ledger": {
           "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-service-action-ledger.json",
@@ -2562,6 +2562,38 @@
         "state_review": {
           "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/W05-STATE-TRANSITION-REVIEW.md",
           "ref": "86cb0e05a518c177c6051e799362a8cbd04b5ba7"
+        },
+        "integration_replay": {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-integration-replay-results.json",
+          "ref": "209115479ad41f556320f7aa592cdb9314f22c30",
+          "summary": {
+            "scenarios": 39,
+            "goal_cases": 214,
+            "passed": 253,
+            "distinct_actions": 52
+          }
+        },
+        "story_ledger": {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-user-stories.json",
+          "ref": "209115479ad41f556320f7aa592cdb9314f22c30",
+          "summary": {
+            "stories": 48,
+            "flow_fragments": 176,
+            "review_rows": 349
+          }
+        },
+        "mentor_review_v2": {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/W05-USER-STORIES-MENTOR-REVIEW.md",
+          "ref": "same_commit",
+          "summary": {
+            "journeys": 12,
+            "user_actions": 99,
+            "error_items": 44
+          }
+        },
+        "policy_overlay": {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-w06-policy-overlay.json",
+          "ref": "same_commit"
         }
       },
       "findings": [
@@ -2629,8 +2661,8 @@
           "remaining": "state/flow and user-story verification"
         }
       ],
-      "next": "전체 다중 객체 서비스 시나리오의 정상/오류/반복 경로 도달성·필요성·누락·중복·충돌 검증 및 사용자 목적별 스토리/시스템 명세 구성.",
-      "limits": "기존 176개 흐름 원장에 의미 보완 및 6개 특수화 연결을 별도 원장으로 추가. 16개 축별 추상 검증 완료, 전체 서비스 조합과 실제 플랫폼/제품 시험 미완료. W04/W05 최종 승인 및 main 변경 없음.",
+      "next": "멘토용 12개 시나리오의 의미·오류 대응·시간 순서 및 핵심 동작 경계 검토, W05 전체 원장과 정책 overlay의 영향 검증 및 R01 확정. 이후 W06 DB/ERD.",
+      "limits": "253개 기존 참조 모델 결과 보존(재실행 아님). 48/99 사용자 참조 및 44 Error 정책 링크 검사. 176개 전체 경로 도달성·349개 동작 독립 의미 검증·제품 시험·최종 승인 미완료.",
       "state_summary": {
         "axes": 16,
         "axis_owner_pairs": 17,
@@ -2650,7 +2682,27 @@
       "id": "W06",
       "output": "정책 및 논리 DB·ERD",
       "done_when": "상태/동작 계약의 미결 해소, 7개 플랫폼 표현 가능성 및 데이터 제약 검증",
-      "status": "not_started"
+      "status": "error_policy_and_platform_evidence_review_candidate_db_not_started",
+      "artifacts": {
+        "platform_evidence": {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w06-platform-work-evidence.json",
+          "ref": "f628543252f1242270f9c1e054911ec80d521db0"
+        },
+        "error_policy": {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w06-error-response-policy.json",
+          "ref": "f628543252f1242270f9c1e054911ec80d521db0"
+        },
+        "case_mapping": {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w06-r02-error-case-mapping.json",
+          "ref": "f628543252f1242270f9c1e054911ec80d521db0"
+        },
+        "human_review": {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/W06-PLATFORM-ERROR-POLICY-REVIEW.md",
+          "ref": "f628543252f1242270f9c1e054911ec80d521db0"
+        }
+      },
+      "next": "구체 정책(내부 재시도 허용·한도, 정리/충돌, 운영 알림 등), W05 영향 확인 및 논리 DB·ERD",
+      "limits": "R01의 권장 작업 진행 방향 반영, 세부 정책과 실제 지원/실행·팀 계약 최종 승인 아님."
     },
     {
       "id": "W07",
@@ -2703,7 +2755,8 @@
       "W04 Q06: 기본 314개/통합 변형 24개, 직접 보완 24개와 H-017 분리, 외부 맥락 후보 4개. 추가 구조 검사 17/17, 핵심 게이트 31/31 및 종료 판정 6/6 통과. 참조 모형 수준.",
       "R01 지시에 따른 W04 완료 기준 조정: 14개 주요 의미 경계 검토, F01~F04 해석 보완, 8개 참조·구조·기존 증거 검사 통과. 사용자 최종 검토 전.",
       "W05: 기본 313/314(제외 1), 변형 24/24, 외부 맥락 후보 4/4의 흐름 참조, 176개 흐름 조각·247개 조건부 연결·246개 내부 순서 연결. 구조 검사 14/14(12개 재실행, 2개 기존 근거 유지).",
-      "W05: GAP-01~04 논리 보완, 8개 의미 보완·6개 특수화, 16개 축 상태 변화 연결, 5+11 구조 검사 및 17개 축/귀속 추상 도달·38개 허용 금지 전이 사례 통과."
+      "W05: GAP-01~04 논리 보완, 8개 의미 보완·6개 특수화, 16개 축 상태 변화 연결, 5+11 구조 검사 및 17개 축/귀속 추상 도달·38개 허용 금지 전이 사례 통과.",
+      "W05 후속 사용자 스토리 48개/176 흐름/349 행 및 기존 참조 시험 253건 기록 확인; W06 28개 플랫폼 업무 근거와 12개 정책 후보, R02 153개 사례 전수 분류 67/15/71; 멘토 v2 12개 이용 상황·44 오류 정책 연결 및 48/99 기존 참조 검사."
     ],
     "not_verified": [
       "팀원별 최신 개별 브랜치 및 7개 플랫폼 공식 근거 전체 대조",
