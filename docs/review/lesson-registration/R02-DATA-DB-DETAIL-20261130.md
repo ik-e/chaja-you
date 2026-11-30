@@ -51,7 +51,7 @@ erDiagram
 | base_revision | integer | True | 기존 레슨 편집의 시작 확정본 |
 | generation | bigint | False | 수정 시 CAS에 사용하는 양수 세대 |
 | content | jsonb | False | 검증 전 입력과 자료 참조 |
-| state | text | False | open/committed/discarded |
+| state | text | False | open/saved/discarded |
 | updated_at | timestamptz | False | 최근 임시저장 |
 | committed_source_id | uuid | True | 확정 성공 결과 |
 | committed_revision | integer | True | 확정 성공 결과 |
@@ -62,7 +62,7 @@ erDiagram
 - 레슨당 open 편집 1개 partial UNIQUE
 - 첫 임시저장과 레슨 ID 확정은 한 트랜잭션
 - owner와 source 소유자 일치 Store 검증
-- committed이면 결과 source/revision 필수
+- saved이면 결과 source/revision 필수
 
 ## 기존 12개 테이블 필드
 
@@ -455,3 +455,7 @@ R03은 등록의 레슨 연결과 API lesson_revision의 의미를 확인했습�
 **R02 후속 추천** — 공통 입력에 두 필드를 추가하는 안은 R02·R04 합의를 기록한 뒤 R01 경로로 인계합니다. IF-03 결정까지 확정 버전이 참조하는 기존 SourceView를 준비 입력으로 유지하는 안을 추천합니다.
 
 **R01 공통 기준 회신** — 첫 임시저장에서 ID 확보와 초안을, 버전 1에서 확정 레슨 생성을 구분하는 방향을 조건부 수용했습니다. 내부 초안 동작은 기존 TERM-DELTA 후보를 재사용합니다. AX04의 처리·반영 판정·보존 및 조회 상태는 분리하고 현재 물리 설계는 공통 정규화까지 잠정 유지합니다. 410·최신 조회·30일·ER-06 연결은 합의 기반 잠정 계약으로 관리합니다. TASK-050은 보류하고 TASK-061 상세 설계와 협의를 진행합니다. 12/2 설계 검토 후 확정된 범위부터 구현 재개를 판단합니다.
+
+**R03 15:45 후속** — H4·H5 필드 추가에 API 제공자가 동의했습니다. R04 의견 기록 뒤 R01 절차로 넘깁니다. 동일 보류 코드는 플랫폼 프로필의 필드 순서를 따릅니다. 최종 화면 문구·표시 순서는 R04 회신 대기입니다. 첫 임시저장에서 서버가 발급한 edit_id를 Draft 응답에 담고 요청 경로는 lesson_id를 유지합니다.
+
+**R02 동일 내용 저장 추천안** — 소유권과 버전·초안 세대 검사 후 같은 트랜잭션에서 의미 있는 정규화 콘텐츠와 자료 참조를 최신 확정본에 비교합니다. 같으면 422 VALIDATION_FAILED를 기록하고 초안은 open으로 유지합니다. 동일 키에는 저장된 오류를 반환합니다. 공통 합의 대기입니다.
