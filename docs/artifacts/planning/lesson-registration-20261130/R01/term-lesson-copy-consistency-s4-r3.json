@@ -1,0 +1,2282 @@
+{
+  "id": "TERM-LESSON-COPY-CONSISTENCY-S4-R3",
+  "status": "ADR_AUTHORITY_CONFIRMED_LOCAL_REVIEW_CANDIDATE",
+  "authority": "https://github.com/ik-e/chaja-you/blob/aeb420aa7c4a505d5cb549d01805e8e0d321e1f2/docs/adr/ADR-004_레슨_3종_관리.md",
+  "source_commit": "30b2dee442e7896c92e7ad16242add2daf1de5f6",
+  "source_files": [
+    "integrated-design.json",
+    "SERVICE-TERMINOLOGY-DICTIONARY.md",
+    "term-lifecycle-completeness-s4-r1.json",
+    "term-action-target-set-s4-r2.json"
+  ],
+  "previous": {
+    "actions": 1123,
+    "hold_rows": 820,
+    "action_checks_pass": 47,
+    "objects": 71,
+    "lifecycle_checks_pass": 34,
+    "creation_candidates": 7,
+    "creation_link_review": 37,
+    "additional_actions": 58,
+    "final_semantic_pass": 0
+  },
+  "defects": [
+    "D02/I05 전체 확정본 보존 규칙을 ADR-004로 대체",
+    "D09 일반 과거 확정 본문 조회 후보 및 ACT.CD_REQUEST_REVISION_LIST, ACT.CD_LIST_REVISIONS, ACT.CD_REQUEST_REVISION_READ, ACT.CD_READ_REVISION은 미채택. 원 ID 보존",
+    "레슨 객체에 잘못 귀속된 편집 생애주기를 편집 발생에만 귀속",
+    "과거 revision 번호와 과거 일반 본문 존재를 분리; 승인/실행 증거는 독립",
+    "반영본과 최신본 비교 계약 및 정확 대상/필드 갱신 계약 분리"
+  ],
+  "definitions": [
+    [
+      "레슨",
+      "OBJ.LESSON",
+      "owner+lesson_id; 최초 확정 이후 독립 관리 단위",
+      "ST.LESSON_MANAGEMENT",
+      "편집 상태는 레슨 상태 아님"
+    ],
+    [
+      "편집본",
+      "VAL.LESSON_EDIT_CONTENT",
+      "레슨 또는 신규 슬롯의 현재 임시 저장 내용/세대 0..1",
+      "독립 상태 없음",
+      "편집 발생 OBJ.LESSON_EDIT와 내용 구분"
+    ],
+    [
+      "최신본",
+      "OBJ.LESSON_REVISION / VAL.LESSON_CONTENT",
+      "owner+lesson_id+현재 revision; 확정 내용 0..1",
+      "내용 불변",
+      "원자 교체, 일반 과거 본문 누적 금지"
+    ],
+    [
+      "반영본",
+      "VAL.LESSON_REFLECTED_CONTENT (후보)",
+      "owner+lesson_id의 0..1 집합; 내부 플랫폼/계정/등록물/native 부모/필드 주소별 마지막 확인값",
+      "관측 결과·값 유무·효과 판정·비교 가능성 독립",
+      "실패/접수/불명은 기존값 보존; 현재 외부 상태 보장 아님"
+    ],
+    [
+      "편집 발생",
+      "OBJ.LESSON_EDIT",
+      "owner+edit_id+NEW/EXISTING",
+      "ST.EDIT_LIFECYCLE",
+      "OPEN/SAVED/DISCARDED; 현재 임시 저장 내용과 별개"
+    ],
+    [
+      "승인·실행 고정 입력",
+      "OBJ.SNAPSHOT",
+      "업무 범위+기준 revision+digest+정확 승인값",
+      "내용 불변",
+      "과거 일반 본문 생존 참조 강제 금지"
+    ]
+  ],
+  "action_contracts": [
+    [
+      "ACT.CD_PERSIST_INTERNAL_DRAFT",
+      "정확 편집 OPEN/세대/owner/명령",
+      "편집본과 명령 결과만 원자 갱신"
+    ],
+    [
+      "B.SAVE_NEW / B.SAVE_EXISTING",
+      "정확 슬롯/레슨·기준 revision·편집 세대/owner/명령",
+      "최신본 교체, 편집 종료, 명령 결과 원자 확정; 반영본/승인 증거 유지"
+    ],
+    [
+      "ACT.CD_READ_INTERNAL_DRAFT / B.READ_LESSON",
+      "정확 소유·대상·조회 범위",
+      "현재 본 조회, 부재/실패/불명 분리"
+    ],
+    [
+      "B.BUILD_LESSON_EDIT_DIFF",
+      "현재 편집본과 최신본의 정확 필드",
+      "과거 본문 생존 전제 제거; 재기준화 정책 HOLD"
+    ],
+    [
+      "B.SNAPSHOT",
+      "정확 승인 범위 및 기준 revision",
+      "고정 승인 입력 독립 유지"
+    ],
+    [
+      "B.JUDGE_EFFECT / ACT.RECORD_READ_OBSERVATION",
+      "정확 외부 대상·단계·증거",
+      "효과 판정/관측 기록; 반영본 쓰기 묵시 확정 금지"
+    ],
+    [
+      "ACT 연결 HOLD (반영본 갱신)",
+      "정확 대상/필드·독립 확인·순서 근거",
+      "확인 항목만 갱신, 기존 다른 항목 보존"
+    ],
+    [
+      "ACT 연결 HOLD (최신본-반영본 비교)",
+      "동일 레슨 정확 대상/필드·플랫폼 투영 및 비교 가능성",
+      "같음/다름/비교 불가/확인값 없음; 쓰기 없음"
+    ]
+  ],
+  "tests": {
+    "scope": "독립 순수 상태 모형; 제품/DB/CI/전체 의미 검증 아님",
+    "pass": 27,
+    "fail": 0,
+    "model_source": "function step(s,e){\n const x=JSON.parse(JSON.stringify(s)), result=status=>({status,state:x});\n if(e.owner!==x.owner||e.lesson!==x.lesson)return result(\"DENIED\");\n if(e.op===\"draft\"){if(x.edit.phase!==\"OPEN\"||e.g!==x.edit.g)return result(\"CONFLICT\");x.edit.body=e.body;x.edit.g++;return result(\"OK\")}\n if(e.op===\"commit\"){if(x.receipts[e.key])return result(x.receipts[e.key]===e.digest?\"REPLAY\":\"CONFLICT\");if(x.edit.phase!==\"OPEN\"||x.edit.g!==e.g||x.edit.base!==(x.latest?.rev??null)||e.base!==x.edit.base)return result(\"CONFLICT\");if(e.fail)return result(\"FAILED\");x.latest={rev:(x.latest?.rev??0)+1,body:x.edit.body};x.edit.phase=\"SAVED\";delete x.edit.body;x.receipts[e.key]=e.digest;return result(\"OK\")}\n if(e.op===\"reflect\"){if(!x.latest||x.targets[e.target]!==e.account)return result(\"DENIED\");if(e.effect!==\"CONFIRMED\"||!e.independent||!e.evidence||!e.ordered||e.deleted||!e.field||![\"PRESENT\",\"ABSENT\"].includes(e.presence)||(e.presence===\"PRESENT\"&&!Object.prototype.hasOwnProperty.call(e,\"value\")))return result(\"HOLD\");x.reflected[e.target]??={};x.reflected[e.target][e.field]={presence:e.presence,...(e.presence===\"PRESENT\"?{value:e.value}:{}),evidence:e.evidence};return result(\"OK\")}\n if(e.op===\"compare\"){if(x.targets[e.target]!==e.account)return result(\"DENIED\");const v=x.reflected[e.target]?.[e.field];if(!v)return result(\"NO_CONFIRMED_VALUE\");if(!e.comparable||v.presence!==\"PRESENT\"||!x.latest||!Object.prototype.hasOwnProperty.call(x.latest.body,e.field))return result(\"INCOMPARABLE\");return result(JSON.stringify(v.value)===JSON.stringify(x.latest.body[e.field])?\"SAME\":\"DIFFERENT\")}\n return result(\"HOLD\")\n}",
+    "cases": [
+      {
+        "name": "임시저장 독립",
+        "event": {
+          "owner": "U",
+          "lesson": "L",
+          "op": "draft",
+          "g": 1,
+          "body": {
+            "title": "draft",
+            "price": 0,
+            "flag": false,
+            "empty": ""
+          }
+        },
+        "input_state": {
+          "owner": "U",
+          "lesson": "L",
+          "edit": {
+            "phase": "OPEN",
+            "g": 1,
+            "base": 1,
+            "body": {
+              "title": "new",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "latest": {
+            "rev": 1,
+            "body": {
+              "title": "old",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "targets": {
+            "A": "a",
+            "B": "b"
+          },
+          "reflected": {
+            "A": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "old",
+                "evidence": "E"
+              },
+              "price": {
+                "presence": "PRESENT",
+                "value": 0,
+                "evidence": "P"
+              },
+              "flag": {
+                "presence": "PRESENT",
+                "value": false,
+                "evidence": "F"
+              },
+              "empty": {
+                "presence": "PRESENT",
+                "value": "",
+                "evidence": "Q"
+              }
+            },
+            "B": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "b",
+                "evidence": "EB"
+              }
+            }
+          },
+          "snapshot": {
+            "rev": 1,
+            "body": {
+              "title": "old"
+            }
+          },
+          "receipts": {}
+        },
+        "expected_status": "OK",
+        "observed_status": "OK",
+        "invariants": true,
+        "result": "PASS"
+      },
+      {
+        "name": "다른 소유자 거절",
+        "event": {
+          "owner": "X",
+          "lesson": "L",
+          "op": "draft",
+          "g": 2,
+          "body": {}
+        },
+        "input_state": {
+          "owner": "U",
+          "lesson": "L",
+          "edit": {
+            "phase": "OPEN",
+            "g": 2,
+            "base": 1,
+            "body": {
+              "title": "draft",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "latest": {
+            "rev": 1,
+            "body": {
+              "title": "old",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "targets": {
+            "A": "a",
+            "B": "b"
+          },
+          "reflected": {
+            "A": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "old",
+                "evidence": "E"
+              },
+              "price": {
+                "presence": "PRESENT",
+                "value": 0,
+                "evidence": "P"
+              },
+              "flag": {
+                "presence": "PRESENT",
+                "value": false,
+                "evidence": "F"
+              },
+              "empty": {
+                "presence": "PRESENT",
+                "value": "",
+                "evidence": "Q"
+              }
+            },
+            "B": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "b",
+                "evidence": "EB"
+              }
+            }
+          },
+          "snapshot": {
+            "rev": 1,
+            "body": {
+              "title": "old"
+            }
+          },
+          "receipts": {}
+        },
+        "expected_status": "DENIED",
+        "observed_status": "DENIED",
+        "invariants": true,
+        "result": "PASS"
+      },
+      {
+        "name": "다른 레슨 거절",
+        "event": {
+          "owner": "U",
+          "lesson": "X",
+          "op": "draft",
+          "g": 2,
+          "body": {}
+        },
+        "input_state": {
+          "owner": "U",
+          "lesson": "L",
+          "edit": {
+            "phase": "OPEN",
+            "g": 2,
+            "base": 1,
+            "body": {
+              "title": "draft",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "latest": {
+            "rev": 1,
+            "body": {
+              "title": "old",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "targets": {
+            "A": "a",
+            "B": "b"
+          },
+          "reflected": {
+            "A": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "old",
+                "evidence": "E"
+              },
+              "price": {
+                "presence": "PRESENT",
+                "value": 0,
+                "evidence": "P"
+              },
+              "flag": {
+                "presence": "PRESENT",
+                "value": false,
+                "evidence": "F"
+              },
+              "empty": {
+                "presence": "PRESENT",
+                "value": "",
+                "evidence": "Q"
+              }
+            },
+            "B": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "b",
+                "evidence": "EB"
+              }
+            }
+          },
+          "snapshot": {
+            "rev": 1,
+            "body": {
+              "title": "old"
+            }
+          },
+          "receipts": {}
+        },
+        "expected_status": "DENIED",
+        "observed_status": "DENIED",
+        "invariants": true,
+        "result": "PASS"
+      },
+      {
+        "name": "오래된 편집 세대 충돌",
+        "event": {
+          "owner": "U",
+          "lesson": "L",
+          "op": "draft",
+          "g": 1,
+          "body": {}
+        },
+        "input_state": {
+          "owner": "U",
+          "lesson": "L",
+          "edit": {
+            "phase": "OPEN",
+            "g": 2,
+            "base": 1,
+            "body": {
+              "title": "draft",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "latest": {
+            "rev": 1,
+            "body": {
+              "title": "old",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "targets": {
+            "A": "a",
+            "B": "b"
+          },
+          "reflected": {
+            "A": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "old",
+                "evidence": "E"
+              },
+              "price": {
+                "presence": "PRESENT",
+                "value": 0,
+                "evidence": "P"
+              },
+              "flag": {
+                "presence": "PRESENT",
+                "value": false,
+                "evidence": "F"
+              },
+              "empty": {
+                "presence": "PRESENT",
+                "value": "",
+                "evidence": "Q"
+              }
+            },
+            "B": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "b",
+                "evidence": "EB"
+              }
+            }
+          },
+          "snapshot": {
+            "rev": 1,
+            "body": {
+              "title": "old"
+            }
+          },
+          "receipts": {}
+        },
+        "expected_status": "CONFLICT",
+        "observed_status": "CONFLICT",
+        "invariants": true,
+        "result": "PASS"
+      },
+      {
+        "name": "실패 전 상태 보존",
+        "event": {
+          "owner": "U",
+          "lesson": "L",
+          "op": "commit",
+          "g": 2,
+          "base": 1,
+          "key": "k",
+          "digest": "d",
+          "fail": true
+        },
+        "input_state": {
+          "owner": "U",
+          "lesson": "L",
+          "edit": {
+            "phase": "OPEN",
+            "g": 2,
+            "base": 1,
+            "body": {
+              "title": "draft",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "latest": {
+            "rev": 1,
+            "body": {
+              "title": "old",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "targets": {
+            "A": "a",
+            "B": "b"
+          },
+          "reflected": {
+            "A": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "old",
+                "evidence": "E"
+              },
+              "price": {
+                "presence": "PRESENT",
+                "value": 0,
+                "evidence": "P"
+              },
+              "flag": {
+                "presence": "PRESENT",
+                "value": false,
+                "evidence": "F"
+              },
+              "empty": {
+                "presence": "PRESENT",
+                "value": "",
+                "evidence": "Q"
+              }
+            },
+            "B": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "b",
+                "evidence": "EB"
+              }
+            }
+          },
+          "snapshot": {
+            "rev": 1,
+            "body": {
+              "title": "old"
+            }
+          },
+          "receipts": {}
+        },
+        "expected_status": "FAILED",
+        "observed_status": "FAILED",
+        "invariants": true,
+        "result": "PASS"
+      },
+      {
+        "name": "기준 revision 충돌",
+        "event": {
+          "owner": "U",
+          "lesson": "L",
+          "op": "commit",
+          "g": 2,
+          "base": 0,
+          "key": "k",
+          "digest": "d"
+        },
+        "input_state": {
+          "owner": "U",
+          "lesson": "L",
+          "edit": {
+            "phase": "OPEN",
+            "g": 2,
+            "base": 1,
+            "body": {
+              "title": "draft",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "latest": {
+            "rev": 1,
+            "body": {
+              "title": "old",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "targets": {
+            "A": "a",
+            "B": "b"
+          },
+          "reflected": {
+            "A": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "old",
+                "evidence": "E"
+              },
+              "price": {
+                "presence": "PRESENT",
+                "value": 0,
+                "evidence": "P"
+              },
+              "flag": {
+                "presence": "PRESENT",
+                "value": false,
+                "evidence": "F"
+              },
+              "empty": {
+                "presence": "PRESENT",
+                "value": "",
+                "evidence": "Q"
+              }
+            },
+            "B": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "b",
+                "evidence": "EB"
+              }
+            }
+          },
+          "snapshot": {
+            "rev": 1,
+            "body": {
+              "title": "old"
+            }
+          },
+          "receipts": {}
+        },
+        "expected_status": "CONFLICT",
+        "observed_status": "CONFLICT",
+        "invariants": true,
+        "result": "PASS"
+      },
+      {
+        "name": "확정 최신본 교체 및 증거 보존",
+        "event": {
+          "owner": "U",
+          "lesson": "L",
+          "op": "commit",
+          "g": 2,
+          "base": 1,
+          "key": "k",
+          "digest": "d"
+        },
+        "input_state": {
+          "owner": "U",
+          "lesson": "L",
+          "edit": {
+            "phase": "OPEN",
+            "g": 2,
+            "base": 1,
+            "body": {
+              "title": "draft",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "latest": {
+            "rev": 1,
+            "body": {
+              "title": "old",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "targets": {
+            "A": "a",
+            "B": "b"
+          },
+          "reflected": {
+            "A": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "old",
+                "evidence": "E"
+              },
+              "price": {
+                "presence": "PRESENT",
+                "value": 0,
+                "evidence": "P"
+              },
+              "flag": {
+                "presence": "PRESENT",
+                "value": false,
+                "evidence": "F"
+              },
+              "empty": {
+                "presence": "PRESENT",
+                "value": "",
+                "evidence": "Q"
+              }
+            },
+            "B": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "b",
+                "evidence": "EB"
+              }
+            }
+          },
+          "snapshot": {
+            "rev": 1,
+            "body": {
+              "title": "old"
+            }
+          },
+          "receipts": {}
+        },
+        "expected_status": "OK",
+        "observed_status": "OK",
+        "invariants": true,
+        "result": "PASS"
+      },
+      {
+        "name": "동일 명령 재확인",
+        "event": {
+          "owner": "U",
+          "lesson": "L",
+          "op": "commit",
+          "g": 2,
+          "base": 1,
+          "key": "k",
+          "digest": "d"
+        },
+        "input_state": {
+          "owner": "U",
+          "lesson": "L",
+          "edit": {
+            "phase": "SAVED",
+            "g": 2,
+            "base": 1
+          },
+          "latest": {
+            "rev": 2,
+            "body": {
+              "title": "draft",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "targets": {
+            "A": "a",
+            "B": "b"
+          },
+          "reflected": {
+            "A": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "old",
+                "evidence": "E"
+              },
+              "price": {
+                "presence": "PRESENT",
+                "value": 0,
+                "evidence": "P"
+              },
+              "flag": {
+                "presence": "PRESENT",
+                "value": false,
+                "evidence": "F"
+              },
+              "empty": {
+                "presence": "PRESENT",
+                "value": "",
+                "evidence": "Q"
+              }
+            },
+            "B": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "b",
+                "evidence": "EB"
+              }
+            }
+          },
+          "snapshot": {
+            "rev": 1,
+            "body": {
+              "title": "old"
+            }
+          },
+          "receipts": {
+            "k": "d"
+          }
+        },
+        "expected_status": "REPLAY",
+        "observed_status": "REPLAY",
+        "invariants": true,
+        "result": "PASS"
+      },
+      {
+        "name": "동일 키 다른 입력",
+        "event": {
+          "owner": "U",
+          "lesson": "L",
+          "op": "commit",
+          "g": 2,
+          "base": 1,
+          "key": "k",
+          "digest": "other"
+        },
+        "input_state": {
+          "owner": "U",
+          "lesson": "L",
+          "edit": {
+            "phase": "SAVED",
+            "g": 2,
+            "base": 1
+          },
+          "latest": {
+            "rev": 2,
+            "body": {
+              "title": "draft",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "targets": {
+            "A": "a",
+            "B": "b"
+          },
+          "reflected": {
+            "A": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "old",
+                "evidence": "E"
+              },
+              "price": {
+                "presence": "PRESENT",
+                "value": 0,
+                "evidence": "P"
+              },
+              "flag": {
+                "presence": "PRESENT",
+                "value": false,
+                "evidence": "F"
+              },
+              "empty": {
+                "presence": "PRESENT",
+                "value": "",
+                "evidence": "Q"
+              }
+            },
+            "B": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "b",
+                "evidence": "EB"
+              }
+            }
+          },
+          "snapshot": {
+            "rev": 1,
+            "body": {
+              "title": "old"
+            }
+          },
+          "receipts": {
+            "k": "d"
+          }
+        },
+        "expected_status": "CONFLICT",
+        "observed_status": "CONFLICT",
+        "invariants": true,
+        "result": "PASS"
+      },
+      {
+        "name": "실패",
+        "event": {
+          "owner": "U",
+          "lesson": "L",
+          "op": "reflect",
+          "target": "A",
+          "account": "a",
+          "field": "title",
+          "effect": "FAILED",
+          "independent": true,
+          "evidence": "E2",
+          "ordered": true,
+          "presence": "PRESENT",
+          "value": "draft"
+        },
+        "input_state": {
+          "owner": "U",
+          "lesson": "L",
+          "edit": {
+            "phase": "SAVED",
+            "g": 2,
+            "base": 1
+          },
+          "latest": {
+            "rev": 2,
+            "body": {
+              "title": "draft",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "targets": {
+            "A": "a",
+            "B": "b"
+          },
+          "reflected": {
+            "A": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "old",
+                "evidence": "E"
+              },
+              "price": {
+                "presence": "PRESENT",
+                "value": 0,
+                "evidence": "P"
+              },
+              "flag": {
+                "presence": "PRESENT",
+                "value": false,
+                "evidence": "F"
+              },
+              "empty": {
+                "presence": "PRESENT",
+                "value": "",
+                "evidence": "Q"
+              }
+            },
+            "B": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "b",
+                "evidence": "EB"
+              }
+            }
+          },
+          "snapshot": {
+            "rev": 1,
+            "body": {
+              "title": "old"
+            }
+          },
+          "receipts": {
+            "k": "d"
+          }
+        },
+        "expected_status": "HOLD",
+        "observed_status": "HOLD",
+        "invariants": true,
+        "result": "PASS"
+      },
+      {
+        "name": "불명",
+        "event": {
+          "owner": "U",
+          "lesson": "L",
+          "op": "reflect",
+          "target": "A",
+          "account": "a",
+          "field": "title",
+          "effect": "UNKNOWN",
+          "independent": true,
+          "evidence": "E2",
+          "ordered": true,
+          "presence": "PRESENT",
+          "value": "draft"
+        },
+        "input_state": {
+          "owner": "U",
+          "lesson": "L",
+          "edit": {
+            "phase": "SAVED",
+            "g": 2,
+            "base": 1
+          },
+          "latest": {
+            "rev": 2,
+            "body": {
+              "title": "draft",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "targets": {
+            "A": "a",
+            "B": "b"
+          },
+          "reflected": {
+            "A": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "old",
+                "evidence": "E"
+              },
+              "price": {
+                "presence": "PRESENT",
+                "value": 0,
+                "evidence": "P"
+              },
+              "flag": {
+                "presence": "PRESENT",
+                "value": false,
+                "evidence": "F"
+              },
+              "empty": {
+                "presence": "PRESENT",
+                "value": "",
+                "evidence": "Q"
+              }
+            },
+            "B": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "b",
+                "evidence": "EB"
+              }
+            }
+          },
+          "snapshot": {
+            "rev": 1,
+            "body": {
+              "title": "old"
+            }
+          },
+          "receipts": {
+            "k": "d"
+          }
+        },
+        "expected_status": "HOLD",
+        "observed_status": "HOLD",
+        "invariants": true,
+        "result": "PASS"
+      },
+      {
+        "name": "접수만",
+        "event": {
+          "owner": "U",
+          "lesson": "L",
+          "op": "reflect",
+          "target": "A",
+          "account": "a",
+          "field": "title",
+          "effect": "ACCEPTED",
+          "independent": true,
+          "evidence": "E2",
+          "ordered": true,
+          "presence": "PRESENT",
+          "value": "draft"
+        },
+        "input_state": {
+          "owner": "U",
+          "lesson": "L",
+          "edit": {
+            "phase": "SAVED",
+            "g": 2,
+            "base": 1
+          },
+          "latest": {
+            "rev": 2,
+            "body": {
+              "title": "draft",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "targets": {
+            "A": "a",
+            "B": "b"
+          },
+          "reflected": {
+            "A": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "old",
+                "evidence": "E"
+              },
+              "price": {
+                "presence": "PRESENT",
+                "value": 0,
+                "evidence": "P"
+              },
+              "flag": {
+                "presence": "PRESENT",
+                "value": false,
+                "evidence": "F"
+              },
+              "empty": {
+                "presence": "PRESENT",
+                "value": "",
+                "evidence": "Q"
+              }
+            },
+            "B": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "b",
+                "evidence": "EB"
+              }
+            }
+          },
+          "snapshot": {
+            "rev": 1,
+            "body": {
+              "title": "old"
+            }
+          },
+          "receipts": {
+            "k": "d"
+          }
+        },
+        "expected_status": "HOLD",
+        "observed_status": "HOLD",
+        "invariants": true,
+        "result": "PASS"
+      },
+      {
+        "name": "독립 근거 없음",
+        "event": {
+          "owner": "U",
+          "lesson": "L",
+          "op": "reflect",
+          "target": "A",
+          "account": "a",
+          "field": "title",
+          "effect": "CONFIRMED",
+          "independent": false,
+          "evidence": "E2",
+          "ordered": true,
+          "presence": "PRESENT",
+          "value": "draft"
+        },
+        "input_state": {
+          "owner": "U",
+          "lesson": "L",
+          "edit": {
+            "phase": "SAVED",
+            "g": 2,
+            "base": 1
+          },
+          "latest": {
+            "rev": 2,
+            "body": {
+              "title": "draft",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "targets": {
+            "A": "a",
+            "B": "b"
+          },
+          "reflected": {
+            "A": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "old",
+                "evidence": "E"
+              },
+              "price": {
+                "presence": "PRESENT",
+                "value": 0,
+                "evidence": "P"
+              },
+              "flag": {
+                "presence": "PRESENT",
+                "value": false,
+                "evidence": "F"
+              },
+              "empty": {
+                "presence": "PRESENT",
+                "value": "",
+                "evidence": "Q"
+              }
+            },
+            "B": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "b",
+                "evidence": "EB"
+              }
+            }
+          },
+          "snapshot": {
+            "rev": 1,
+            "body": {
+              "title": "old"
+            }
+          },
+          "receipts": {
+            "k": "d"
+          }
+        },
+        "expected_status": "HOLD",
+        "observed_status": "HOLD",
+        "invariants": true,
+        "result": "PASS"
+      },
+      {
+        "name": "순서 미확인",
+        "event": {
+          "owner": "U",
+          "lesson": "L",
+          "op": "reflect",
+          "target": "A",
+          "account": "a",
+          "field": "title",
+          "effect": "CONFIRMED",
+          "independent": true,
+          "evidence": "E2",
+          "ordered": false,
+          "presence": "PRESENT",
+          "value": "draft"
+        },
+        "input_state": {
+          "owner": "U",
+          "lesson": "L",
+          "edit": {
+            "phase": "SAVED",
+            "g": 2,
+            "base": 1
+          },
+          "latest": {
+            "rev": 2,
+            "body": {
+              "title": "draft",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "targets": {
+            "A": "a",
+            "B": "b"
+          },
+          "reflected": {
+            "A": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "old",
+                "evidence": "E"
+              },
+              "price": {
+                "presence": "PRESENT",
+                "value": 0,
+                "evidence": "P"
+              },
+              "flag": {
+                "presence": "PRESENT",
+                "value": false,
+                "evidence": "F"
+              },
+              "empty": {
+                "presence": "PRESENT",
+                "value": "",
+                "evidence": "Q"
+              }
+            },
+            "B": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "b",
+                "evidence": "EB"
+              }
+            }
+          },
+          "snapshot": {
+            "rev": 1,
+            "body": {
+              "title": "old"
+            }
+          },
+          "receipts": {
+            "k": "d"
+          }
+        },
+        "expected_status": "HOLD",
+        "observed_status": "HOLD",
+        "invariants": true,
+        "result": "PASS"
+      },
+      {
+        "name": "증거 누락",
+        "event": {
+          "owner": "U",
+          "lesson": "L",
+          "op": "reflect",
+          "target": "A",
+          "account": "a",
+          "field": "title",
+          "effect": "CONFIRMED",
+          "independent": true,
+          "evidence": "",
+          "ordered": true,
+          "presence": "PRESENT",
+          "value": "draft"
+        },
+        "input_state": {
+          "owner": "U",
+          "lesson": "L",
+          "edit": {
+            "phase": "SAVED",
+            "g": 2,
+            "base": 1
+          },
+          "latest": {
+            "rev": 2,
+            "body": {
+              "title": "draft",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "targets": {
+            "A": "a",
+            "B": "b"
+          },
+          "reflected": {
+            "A": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "old",
+                "evidence": "E"
+              },
+              "price": {
+                "presence": "PRESENT",
+                "value": 0,
+                "evidence": "P"
+              },
+              "flag": {
+                "presence": "PRESENT",
+                "value": false,
+                "evidence": "F"
+              },
+              "empty": {
+                "presence": "PRESENT",
+                "value": "",
+                "evidence": "Q"
+              }
+            },
+            "B": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "b",
+                "evidence": "EB"
+              }
+            }
+          },
+          "snapshot": {
+            "rev": 1,
+            "body": {
+              "title": "old"
+            }
+          },
+          "receipts": {
+            "k": "d"
+          }
+        },
+        "expected_status": "HOLD",
+        "observed_status": "HOLD",
+        "invariants": true,
+        "result": "PASS"
+      },
+      {
+        "name": "값 유무 불명",
+        "event": {
+          "owner": "U",
+          "lesson": "L",
+          "op": "reflect",
+          "target": "A",
+          "account": "a",
+          "field": "title",
+          "effect": "CONFIRMED",
+          "independent": true,
+          "evidence": "E2",
+          "ordered": true,
+          "presence": "UNKNOWN",
+          "value": "draft"
+        },
+        "input_state": {
+          "owner": "U",
+          "lesson": "L",
+          "edit": {
+            "phase": "SAVED",
+            "g": 2,
+            "base": 1
+          },
+          "latest": {
+            "rev": 2,
+            "body": {
+              "title": "draft",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "targets": {
+            "A": "a",
+            "B": "b"
+          },
+          "reflected": {
+            "A": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "old",
+                "evidence": "E"
+              },
+              "price": {
+                "presence": "PRESENT",
+                "value": 0,
+                "evidence": "P"
+              },
+              "flag": {
+                "presence": "PRESENT",
+                "value": false,
+                "evidence": "F"
+              },
+              "empty": {
+                "presence": "PRESENT",
+                "value": "",
+                "evidence": "Q"
+              }
+            },
+            "B": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "b",
+                "evidence": "EB"
+              }
+            }
+          },
+          "snapshot": {
+            "rev": 1,
+            "body": {
+              "title": "old"
+            }
+          },
+          "receipts": {
+            "k": "d"
+          }
+        },
+        "expected_status": "HOLD",
+        "observed_status": "HOLD",
+        "invariants": true,
+        "result": "PASS"
+      },
+      {
+        "name": "삭제 정책 미확정",
+        "event": {
+          "owner": "U",
+          "lesson": "L",
+          "op": "reflect",
+          "target": "A",
+          "account": "a",
+          "field": "title",
+          "effect": "CONFIRMED",
+          "independent": true,
+          "evidence": "E2",
+          "ordered": true,
+          "presence": "PRESENT",
+          "value": "draft",
+          "deleted": true
+        },
+        "input_state": {
+          "owner": "U",
+          "lesson": "L",
+          "edit": {
+            "phase": "SAVED",
+            "g": 2,
+            "base": 1
+          },
+          "latest": {
+            "rev": 2,
+            "body": {
+              "title": "draft",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "targets": {
+            "A": "a",
+            "B": "b"
+          },
+          "reflected": {
+            "A": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "old",
+                "evidence": "E"
+              },
+              "price": {
+                "presence": "PRESENT",
+                "value": 0,
+                "evidence": "P"
+              },
+              "flag": {
+                "presence": "PRESENT",
+                "value": false,
+                "evidence": "F"
+              },
+              "empty": {
+                "presence": "PRESENT",
+                "value": "",
+                "evidence": "Q"
+              }
+            },
+            "B": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "b",
+                "evidence": "EB"
+              }
+            }
+          },
+          "snapshot": {
+            "rev": 1,
+            "body": {
+              "title": "old"
+            }
+          },
+          "receipts": {
+            "k": "d"
+          }
+        },
+        "expected_status": "HOLD",
+        "observed_status": "HOLD",
+        "invariants": true,
+        "result": "PASS"
+      },
+      {
+        "name": "대상/계정 불일치",
+        "event": {
+          "owner": "U",
+          "lesson": "L",
+          "op": "reflect",
+          "target": "A",
+          "account": "wrong",
+          "field": "title",
+          "effect": "CONFIRMED",
+          "independent": true,
+          "evidence": "E2",
+          "ordered": true,
+          "presence": "PRESENT",
+          "value": "draft"
+        },
+        "input_state": {
+          "owner": "U",
+          "lesson": "L",
+          "edit": {
+            "phase": "SAVED",
+            "g": 2,
+            "base": 1
+          },
+          "latest": {
+            "rev": 2,
+            "body": {
+              "title": "draft",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "targets": {
+            "A": "a",
+            "B": "b"
+          },
+          "reflected": {
+            "A": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "old",
+                "evidence": "E"
+              },
+              "price": {
+                "presence": "PRESENT",
+                "value": 0,
+                "evidence": "P"
+              },
+              "flag": {
+                "presence": "PRESENT",
+                "value": false,
+                "evidence": "F"
+              },
+              "empty": {
+                "presence": "PRESENT",
+                "value": "",
+                "evidence": "Q"
+              }
+            },
+            "B": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "b",
+                "evidence": "EB"
+              }
+            }
+          },
+          "snapshot": {
+            "rev": 1,
+            "body": {
+              "title": "old"
+            }
+          },
+          "receipts": {
+            "k": "d"
+          }
+        },
+        "expected_status": "DENIED",
+        "observed_status": "DENIED",
+        "invariants": true,
+        "result": "PASS"
+      },
+      {
+        "name": "정확 항목만 반영",
+        "event": {
+          "owner": "U",
+          "lesson": "L",
+          "op": "reflect",
+          "target": "A",
+          "account": "a",
+          "field": "title",
+          "effect": "CONFIRMED",
+          "independent": true,
+          "evidence": "E2",
+          "ordered": true,
+          "presence": "PRESENT",
+          "value": "draft"
+        },
+        "input_state": {
+          "owner": "U",
+          "lesson": "L",
+          "edit": {
+            "phase": "SAVED",
+            "g": 2,
+            "base": 1
+          },
+          "latest": {
+            "rev": 2,
+            "body": {
+              "title": "draft",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "targets": {
+            "A": "a",
+            "B": "b"
+          },
+          "reflected": {
+            "A": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "old",
+                "evidence": "E"
+              },
+              "price": {
+                "presence": "PRESENT",
+                "value": 0,
+                "evidence": "P"
+              },
+              "flag": {
+                "presence": "PRESENT",
+                "value": false,
+                "evidence": "F"
+              },
+              "empty": {
+                "presence": "PRESENT",
+                "value": "",
+                "evidence": "Q"
+              }
+            },
+            "B": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "b",
+                "evidence": "EB"
+              }
+            }
+          },
+          "snapshot": {
+            "rev": 1,
+            "body": {
+              "title": "old"
+            }
+          },
+          "receipts": {
+            "k": "d"
+          }
+        },
+        "expected_status": "OK",
+        "observed_status": "OK",
+        "invariants": true,
+        "result": "PASS"
+      },
+      {
+        "name": "명시 부재",
+        "event": {
+          "owner": "U",
+          "lesson": "L",
+          "op": "reflect",
+          "target": "A",
+          "account": "a",
+          "field": "title",
+          "effect": "CONFIRMED",
+          "independent": true,
+          "evidence": "E2",
+          "ordered": true,
+          "presence": "ABSENT",
+          "value": "draft"
+        },
+        "input_state": {
+          "owner": "U",
+          "lesson": "L",
+          "edit": {
+            "phase": "SAVED",
+            "g": 2,
+            "base": 1
+          },
+          "latest": {
+            "rev": 2,
+            "body": {
+              "title": "draft",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "targets": {
+            "A": "a",
+            "B": "b"
+          },
+          "reflected": {
+            "A": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "draft",
+                "evidence": "E2"
+              },
+              "price": {
+                "presence": "PRESENT",
+                "value": 0,
+                "evidence": "P"
+              },
+              "flag": {
+                "presence": "PRESENT",
+                "value": false,
+                "evidence": "F"
+              },
+              "empty": {
+                "presence": "PRESENT",
+                "value": "",
+                "evidence": "Q"
+              }
+            },
+            "B": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "b",
+                "evidence": "EB"
+              }
+            }
+          },
+          "snapshot": {
+            "rev": 1,
+            "body": {
+              "title": "old"
+            }
+          },
+          "receipts": {
+            "k": "d"
+          }
+        },
+        "expected_status": "OK",
+        "observed_status": "OK",
+        "invariants": true,
+        "result": "PASS"
+      },
+      {
+        "name": "비교 title",
+        "event": {
+          "owner": "U",
+          "lesson": "L",
+          "op": "compare",
+          "target": "A",
+          "account": "a",
+          "field": "title",
+          "comparable": true
+        },
+        "input_state": {
+          "owner": "U",
+          "lesson": "L",
+          "edit": {
+            "phase": "SAVED",
+            "g": 2,
+            "base": 1
+          },
+          "latest": {
+            "rev": 2,
+            "body": {
+              "title": "draft",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "targets": {
+            "A": "a",
+            "B": "b"
+          },
+          "reflected": {
+            "A": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "draft",
+                "evidence": "E2"
+              },
+              "price": {
+                "presence": "PRESENT",
+                "value": 0,
+                "evidence": "P"
+              },
+              "flag": {
+                "presence": "PRESENT",
+                "value": false,
+                "evidence": "F"
+              },
+              "empty": {
+                "presence": "PRESENT",
+                "value": "",
+                "evidence": "Q"
+              }
+            },
+            "B": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "b",
+                "evidence": "EB"
+              }
+            }
+          },
+          "snapshot": {
+            "rev": 1,
+            "body": {
+              "title": "old"
+            }
+          },
+          "receipts": {
+            "k": "d"
+          }
+        },
+        "expected_status": "SAME",
+        "observed_status": "SAME",
+        "invariants": true,
+        "result": "PASS"
+      },
+      {
+        "name": "비교 price",
+        "event": {
+          "owner": "U",
+          "lesson": "L",
+          "op": "compare",
+          "target": "A",
+          "account": "a",
+          "field": "price",
+          "comparable": true
+        },
+        "input_state": {
+          "owner": "U",
+          "lesson": "L",
+          "edit": {
+            "phase": "SAVED",
+            "g": 2,
+            "base": 1
+          },
+          "latest": {
+            "rev": 2,
+            "body": {
+              "title": "draft",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "targets": {
+            "A": "a",
+            "B": "b"
+          },
+          "reflected": {
+            "A": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "draft",
+                "evidence": "E2"
+              },
+              "price": {
+                "presence": "PRESENT",
+                "value": 0,
+                "evidence": "P"
+              },
+              "flag": {
+                "presence": "PRESENT",
+                "value": false,
+                "evidence": "F"
+              },
+              "empty": {
+                "presence": "PRESENT",
+                "value": "",
+                "evidence": "Q"
+              }
+            },
+            "B": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "b",
+                "evidence": "EB"
+              }
+            }
+          },
+          "snapshot": {
+            "rev": 1,
+            "body": {
+              "title": "old"
+            }
+          },
+          "receipts": {
+            "k": "d"
+          }
+        },
+        "expected_status": "SAME",
+        "observed_status": "SAME",
+        "invariants": true,
+        "result": "PASS"
+      },
+      {
+        "name": "비교 flag",
+        "event": {
+          "owner": "U",
+          "lesson": "L",
+          "op": "compare",
+          "target": "A",
+          "account": "a",
+          "field": "flag",
+          "comparable": true
+        },
+        "input_state": {
+          "owner": "U",
+          "lesson": "L",
+          "edit": {
+            "phase": "SAVED",
+            "g": 2,
+            "base": 1
+          },
+          "latest": {
+            "rev": 2,
+            "body": {
+              "title": "draft",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "targets": {
+            "A": "a",
+            "B": "b"
+          },
+          "reflected": {
+            "A": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "draft",
+                "evidence": "E2"
+              },
+              "price": {
+                "presence": "PRESENT",
+                "value": 0,
+                "evidence": "P"
+              },
+              "flag": {
+                "presence": "PRESENT",
+                "value": false,
+                "evidence": "F"
+              },
+              "empty": {
+                "presence": "PRESENT",
+                "value": "",
+                "evidence": "Q"
+              }
+            },
+            "B": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "b",
+                "evidence": "EB"
+              }
+            }
+          },
+          "snapshot": {
+            "rev": 1,
+            "body": {
+              "title": "old"
+            }
+          },
+          "receipts": {
+            "k": "d"
+          }
+        },
+        "expected_status": "SAME",
+        "observed_status": "SAME",
+        "invariants": true,
+        "result": "PASS"
+      },
+      {
+        "name": "비교 empty",
+        "event": {
+          "owner": "U",
+          "lesson": "L",
+          "op": "compare",
+          "target": "A",
+          "account": "a",
+          "field": "empty",
+          "comparable": true
+        },
+        "input_state": {
+          "owner": "U",
+          "lesson": "L",
+          "edit": {
+            "phase": "SAVED",
+            "g": 2,
+            "base": 1
+          },
+          "latest": {
+            "rev": 2,
+            "body": {
+              "title": "draft",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "targets": {
+            "A": "a",
+            "B": "b"
+          },
+          "reflected": {
+            "A": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "draft",
+                "evidence": "E2"
+              },
+              "price": {
+                "presence": "PRESENT",
+                "value": 0,
+                "evidence": "P"
+              },
+              "flag": {
+                "presence": "PRESENT",
+                "value": false,
+                "evidence": "F"
+              },
+              "empty": {
+                "presence": "PRESENT",
+                "value": "",
+                "evidence": "Q"
+              }
+            },
+            "B": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "b",
+                "evidence": "EB"
+              }
+            }
+          },
+          "snapshot": {
+            "rev": 1,
+            "body": {
+              "title": "old"
+            }
+          },
+          "receipts": {
+            "k": "d"
+          }
+        },
+        "expected_status": "SAME",
+        "observed_status": "SAME",
+        "invariants": true,
+        "result": "PASS"
+      },
+      {
+        "name": "미확인값",
+        "event": {
+          "owner": "U",
+          "lesson": "L",
+          "op": "compare",
+          "target": "A",
+          "account": "a",
+          "field": "missing",
+          "comparable": true
+        },
+        "input_state": {
+          "owner": "U",
+          "lesson": "L",
+          "edit": {
+            "phase": "SAVED",
+            "g": 2,
+            "base": 1
+          },
+          "latest": {
+            "rev": 2,
+            "body": {
+              "title": "draft",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "targets": {
+            "A": "a",
+            "B": "b"
+          },
+          "reflected": {
+            "A": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "draft",
+                "evidence": "E2"
+              },
+              "price": {
+                "presence": "PRESENT",
+                "value": 0,
+                "evidence": "P"
+              },
+              "flag": {
+                "presence": "PRESENT",
+                "value": false,
+                "evidence": "F"
+              },
+              "empty": {
+                "presence": "PRESENT",
+                "value": "",
+                "evidence": "Q"
+              }
+            },
+            "B": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "b",
+                "evidence": "EB"
+              }
+            }
+          },
+          "snapshot": {
+            "rev": 1,
+            "body": {
+              "title": "old"
+            }
+          },
+          "receipts": {
+            "k": "d"
+          }
+        },
+        "expected_status": "NO_CONFIRMED_VALUE",
+        "observed_status": "NO_CONFIRMED_VALUE",
+        "invariants": true,
+        "result": "PASS"
+      },
+      {
+        "name": "비교 불가",
+        "event": {
+          "owner": "U",
+          "lesson": "L",
+          "op": "compare",
+          "target": "A",
+          "account": "a",
+          "field": "title",
+          "comparable": false
+        },
+        "input_state": {
+          "owner": "U",
+          "lesson": "L",
+          "edit": {
+            "phase": "SAVED",
+            "g": 2,
+            "base": 1
+          },
+          "latest": {
+            "rev": 2,
+            "body": {
+              "title": "draft",
+              "price": 0,
+              "flag": false,
+              "empty": ""
+            }
+          },
+          "targets": {
+            "A": "a",
+            "B": "b"
+          },
+          "reflected": {
+            "A": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "draft",
+                "evidence": "E2"
+              },
+              "price": {
+                "presence": "PRESENT",
+                "value": 0,
+                "evidence": "P"
+              },
+              "flag": {
+                "presence": "PRESENT",
+                "value": false,
+                "evidence": "F"
+              },
+              "empty": {
+                "presence": "PRESENT",
+                "value": "",
+                "evidence": "Q"
+              }
+            },
+            "B": {
+              "title": {
+                "presence": "PRESENT",
+                "value": "b",
+                "evidence": "EB"
+              }
+            }
+          },
+          "snapshot": {
+            "rev": 1,
+            "body": {
+              "title": "old"
+            }
+          },
+          "receipts": {
+            "k": "d"
+          }
+        },
+        "expected_status": "INCOMPARABLE",
+        "observed_status": "INCOMPARABLE",
+        "invariants": true,
+        "result": "PASS"
+      },
+      {
+        "name": "최초 확정 반영본 자동 생성 금지",
+        "event": {
+          "owner": "U",
+          "lesson": "L",
+          "op": "commit",
+          "g": 1,
+          "base": null,
+          "key": "new",
+          "digest": "d"
+        },
+        "input_state": {
+          "owner": "U",
+          "lesson": "L",
+          "edit": {
+            "phase": "OPEN",
+            "g": 1,
+            "base": null,
+            "body": {
+              "title": "first"
+            }
+          },
+          "latest": null,
+          "targets": {
+            "A": "a",
+            "B": "b"
+          },
+          "reflected": {},
+          "snapshot": {
+            "rev": 1,
+            "body": {
+              "title": "old"
+            }
+          },
+          "receipts": {}
+        },
+        "expected_status": "OK",
+        "observed_status": "OK",
+        "invariants": true,
+        "result": "PASS"
+      }
+    ]
+  },
+  "holds": [
+    "R03-03 최초 lesson_id 사전 예약/생성 시점, 동시 편집·초안 충돌 처리",
+    "반영본 후보 ID 및 두 동작의 기존 ACT 재사용/추가 필요성, R02~R05 IF 직접 합의",
+    "외부 삭제/연결 해제/재연결·늦은 관측/확정 순서 정책",
+    "기준 revision 과거 본문 부재 시 재기준화/복구; 근거 보존·폐기/권리 정책",
+    "기존 58 추가 동작·7 생성 후보·37 객체 생성 연결 검토 및 820 HOLD 행 재평가; 73 전이와 V01~V18 최종 의미 검증"
+  ]
+}
