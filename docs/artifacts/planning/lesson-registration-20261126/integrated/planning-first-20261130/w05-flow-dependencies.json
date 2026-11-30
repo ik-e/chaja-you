@@ -25,21 +25,21 @@
     "observation": "External platform response within read fragment represents platform handling of the query, not a second query. I-003/variants include dispatch and evidence acquisition logical boundary. No automatic post-termination monitoring."
   },
   "stats": {
-    "flow_fragments": 172,
-    "dependency_links": 240,
-    "stage_edges": 247,
+    "flow_fragments": 176,
+    "dependency_links": 247,
+    "stage_edges": 246,
     "covered_base": 313,
     "covered_variants": 24,
     "covered_external_context_candidates": 4,
     "excluded": 1,
     "platform_goals": 34,
     "findings": 4,
-    "checks_passed": 11,
-    "checks_total": 11,
+    "checks_passed": 14,
+    "checks_total": 14,
     "by_status": {
-      "base": 107,
+      "base": 109,
       "policy": 12,
-      "external": 33,
+      "external": 35,
       "context": 16,
       "inactive": 4
     }
@@ -1023,7 +1023,7 @@
       "type": "normal",
       "status": "base",
       "name": "대상별 업무 준비 선택",
-      "entry": "레슨/플랫폼/대상/목표 선택 의사",
+      "entry": "정확 플랫폼/목표/대상 선택 의사, 해당 업무에 레슨 정보가 필요하면 레슨 선택",
       "stages": [
         {
           "index": 1,
@@ -1064,7 +1064,14 @@
           "relation": "single"
         }
       ],
-      "outcome": "선택 후보별 준비 업무 PREPARING 및 지원 판단; 정보 필요 업무는 LATEST 기준"
+      "outcome": "선택 후보별 준비 업무 PREPARING 및 지원 판단; 정보 필요 업무는 LATEST 기준",
+      "stage_guards": [
+        {
+          "index": 1,
+          "action": "C-003",
+          "when": "레슨 정보 또는 관리 범위가 필요한 업무에 한함"
+        }
+      ]
     },
     {
       "id": "C03",
@@ -1087,8 +1094,8 @@
       "id": "C04",
       "type": "error",
       "status": "base",
-      "name": "미수락 후보 제외·준비 종료",
-      "entry": "사용자 제외/거절 또는 준비 불가 확인",
+      "name": "사용자 제외 후 미수락 후보 준비 종료",
+      "entry": "정확 후보 제외 의사 및 업무 미수락",
       "stages": [
         {
           "index": 1,
@@ -1105,7 +1112,7 @@
           "relation": "single"
         }
       ],
-      "outcome": "미수락 준비 종료, 수락 결과·집계 없음"
+      "outcome": "사용자 제외가 해당 준비 종료로 이어지는 경우만 C-014; 수락 결과·집계 없음"
     },
     {
       "id": "C05",
@@ -1367,7 +1374,34 @@
           "relation": "same_boundary_or_independent_members"
         }
       ],
-      "outcome": "적용되는 검증만 선택, D-007 반복 호출 강제 아님"
+      "outcome": "적용되는 검증만 선택, D-007 반복 호출 강제 아님",
+      "stage_guards": [
+        {
+          "index": 1,
+          "action": "D-008",
+          "when": "해당 규칙과 정확 항목/영향 범위 적용 시만"
+        },
+        {
+          "index": 1,
+          "action": "D-009",
+          "when": "해당 규칙과 정확 항목/영향 범위 적용 시만"
+        },
+        {
+          "index": 1,
+          "action": "D-010",
+          "when": "해당 규칙과 정확 항목/영향 범위 적용 시만"
+        },
+        {
+          "index": 1,
+          "action": "D-011",
+          "when": "해당 규칙과 정확 항목/영향 범위 적용 시만"
+        },
+        {
+          "index": 1,
+          "action": "D-012",
+          "when": "해당 규칙과 정확 항목/영향 범위 적용 시만"
+        }
+      ]
     },
     {
       "id": "D07",
@@ -1508,8 +1542,8 @@
       "id": "D10",
       "type": "error",
       "status": "base",
-      "name": "대안 거절 또는 불가",
-      "entry": "사용자 거절 또는 유효 대안 없음",
+      "name": "사용자 대안 거절로 준비 제한",
+      "entry": "사용자가 제공된 대안을 거절함; 해당 조건의 유효 대안 없음 확인",
       "stages": [
         {
           "index": 1,
@@ -1931,26 +1965,27 @@
         {
           "index": 3,
           "actions": [
-            "F-002"
+            "F-002",
+            "F-003"
           ],
-          "relation": "single"
+          "relation": "same_boundary_or_independent_members"
         },
         {
           "index": 4,
-          "actions": [
-            "F-003"
-          ],
-          "relation": "single"
-        },
-        {
-          "index": 5,
           "actions": [
             "F-004"
           ],
           "relation": "single"
         }
       ],
-      "outcome": "관리 후보 목록 제공, 실제 외부 응답은 플랫폼 맥락"
+      "outcome": "관리 후보 목록 제공, 실제 외부 응답은 플랫폼 맥락",
+      "stage_guards": [
+        {
+          "index": 3,
+          "action": "F-003",
+          "when": "실제 플랫폼 응답이 제공된 경우; F-002의 조회 경계 내부 X 사건, 조회 완료 이전/후 일률 순서 없음"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -1969,33 +2004,34 @@
         {
           "index": 2,
           "actions": [
-            "F-007"
+            "F-007",
+            "F-008"
           ],
-          "relation": "single"
+          "relation": "same_boundary_or_independent_members"
         },
         {
           "index": 3,
-          "actions": [
-            "F-008"
-          ],
-          "relation": "single"
-        },
-        {
-          "index": 4,
           "actions": [
             "F-009"
           ],
           "relation": "single"
         },
         {
-          "index": 5,
+          "index": 4,
           "actions": [
             "F-010"
           ],
           "relation": "single"
         }
       ],
-      "outcome": "정확 외부 대상 식별 및 관리 권한 검증"
+      "outcome": "정확 외부 대상 식별 및 관리 권한 검증",
+      "stage_guards": [
+        {
+          "index": 2,
+          "action": "F-008",
+          "when": "실제 플랫폼 상세 응답이 제공된 경우; F-007의 조회 경계 내부 X 사건"
+        }
+      ]
     },
     {
       "id": "F03",
@@ -2021,33 +2057,34 @@
         {
           "index": 3,
           "actions": [
-            "F-007"
+            "F-007",
+            "F-008"
           ],
-          "relation": "single"
+          "relation": "same_boundary_or_independent_members"
         },
         {
           "index": 4,
-          "actions": [
-            "F-008"
-          ],
-          "relation": "single"
-        },
-        {
-          "index": 5,
           "actions": [
             "F-009"
           ],
           "relation": "single"
         },
         {
-          "index": 6,
+          "index": 5,
           "actions": [
             "F-010"
           ],
           "relation": "single"
         }
       ],
-      "outcome": "직접 단서에 대응하는 실제 대상/권한 확인"
+      "outcome": "직접 단서에 대응하는 실제 대상/권한 확인",
+      "stage_guards": [
+        {
+          "index": 3,
+          "action": "F-008",
+          "when": "실제 플랫폼 상세 응답이 제공된 경우; F-007의 조회 경계 내부 X 사건"
+        }
+      ]
     },
     {
       "id": "F04",
@@ -2367,7 +2404,7 @@
       "type": "normal",
       "status": "base",
       "name": "정보 및 실행 범위 승인",
-      "entry": "정확 외부 변경 준비, 필요한 정보와 영향 제시",
+      "entry": "정확 외부 변경 준비, 필요한 정보 및 영향 제공",
       "stages": [
         {
           "index": 1,
@@ -2392,7 +2429,19 @@
           "relation": "single"
         }
       ],
-      "outcome": "적용값 필요한 경우 정보 승인, 모든 외부 변경은 범위 승인; 고정 후보 성립"
+      "outcome": "적용값 필요한 경우 정보 승인, 모든 외부 변경은 범위 승인; 고정 후보 성립",
+      "stage_guards": [
+        {
+          "index": 2,
+          "action": "G-009",
+          "when": "실제 적용값의 정보 승인 필요한 경우만"
+        },
+        {
+          "index": 2,
+          "action": "G-010",
+          "when": "외부 변경의 명시 범위 승인 필수"
+        }
+      ]
     },
     {
       "id": "G05",
@@ -2646,7 +2695,24 @@
           "relation": "same_boundary_or_independent_members"
         }
       ],
-      "outcome": "필요한 승인 입력/첨부의 실제 시도 경계 기록, 저장 여부 별도"
+      "outcome": "필요한 승인 입력/첨부의 실제 시도 경계 기록, 저장 여부 별도",
+      "stage_guards": [
+        {
+          "index": 1,
+          "action": "H-003",
+          "when": "정확 승인값 입력 효과 필요"
+        },
+        {
+          "index": 1,
+          "action": "H-004",
+          "when": "정확 승인 자료 첨부 효과 필요"
+        },
+        {
+          "index": 1,
+          "action": "H-002",
+          "when": "각 해당 효과의 실제 시도 경계 도달; 실행 전 근거를 허위 기록하지 않음"
+        }
+      ]
     },
     {
       "id": "H03",
@@ -2803,18 +2869,11 @@
       "id": "H11",
       "type": "normal",
       "status": "external",
-      "name": "외부 초안 저장 요청",
-      "entry": "등록/갱신 관련 명시 사용자 의사, 별도 목표 수락 후 실행",
+      "name": "수락된 외부 초안 저장 실행",
+      "entry": "N20-S 명시 요청을 선행하여 별도 목표 준비·승인·수락·시작, SAVE 외부 초안 효과의 실행 조건 충족",
       "stages": [
         {
           "index": 1,
-          "actions": [
-            "N20-S"
-          ],
-          "relation": "single"
-        },
-        {
-          "index": 2,
           "actions": [
             "M-002",
             "H-002"
@@ -2822,24 +2881,17 @@
           "relation": "same_boundary_or_independent_members"
         }
       ],
-      "outcome": "사용자 요청과 실제 외부 초안 저장 효과 시도 구별, 수락 선행 조건"
+      "outcome": "정확 외부 초안 저장 시도, 외부 실제 저장과 별개"
     },
     {
       "id": "H12",
       "type": "normal",
       "status": "external",
-      "name": "외부 심사 제출 철회 요청",
-      "entry": "정확 제출안, 사용자 명시 요청 및 별도 목표 수락 후 실행",
+      "name": "수락된 외부 제출 철회 실행",
+      "entry": "N21 명시 요청을 선행하여 별도 목표 준비·승인·수락·시작, WITHDRAW 효과의 실행 조건 충족",
       "stages": [
         {
           "index": 1,
-          "actions": [
-            "N21"
-          ],
-          "relation": "single"
-        },
-        {
-          "index": 2,
           "actions": [
             "M-001",
             "H-002"
@@ -2847,7 +2899,7 @@
           "relation": "same_boundary_or_independent_members"
         }
       ],
-      "outcome": "철회 효과 시도, 내부 실행 취소 아님"
+      "outcome": "정확 철회 효과 시도, 내부 실행 취소 아님"
     },
     {
       "id": "X01",
@@ -2984,7 +3036,19 @@
           "relation": "same_boundary_or_independent_members"
         }
       ],
-      "outcome": "정확 공개/운영 범위의 실제 변화, 별개 축 및 선택 효과"
+      "outcome": "정확 공개/운영 범위의 실제 변화, 별개 축 및 선택 효과",
+      "stage_guards": [
+        {
+          "index": 1,
+          "action": "H-021",
+          "when": "정확 공개 효과 성립"
+        },
+        {
+          "index": 1,
+          "action": "H-022",
+          "when": "정확 공개 상태 또는 운영 상태의 실제 변화; 두 축 모두 변경 강제 아님"
+        }
+      ]
     },
     {
       "id": "X09",
@@ -3295,7 +3359,34 @@
           "relation": "same_boundary_or_independent_members"
         }
       ],
-      "outcome": "해당하는 사실만 관측, 상위 I-007과 별도 호출 강제 아님"
+      "outcome": "해당하는 사실만 관측, 상위 I-007과 별도 호출 강제 아님",
+      "stage_guards": [
+        {
+          "index": 1,
+          "action": "I-008",
+          "when": "해당 정확 사실이 요청/검증 범위에 포함되고 적용 여부 판정이 필요한 경우"
+        },
+        {
+          "index": 1,
+          "action": "I-010",
+          "when": "해당 정확 사실이 요청/검증 범위에 포함되고 적용 여부 판정이 필요한 경우"
+        },
+        {
+          "index": 1,
+          "action": "I-011",
+          "when": "해당 정확 사실이 요청/검증 범위에 포함되고 적용 여부 판정이 필요한 경우"
+        },
+        {
+          "index": 1,
+          "action": "I-012",
+          "when": "해당 정확 사실이 요청/검증 범위에 포함되고 적용 여부 판정이 필요한 경우"
+        },
+        {
+          "index": 1,
+          "action": "I-013",
+          "when": "해당 정확 사실이 요청/검증 범위에 포함되고 적용 여부 판정이 필요한 경우"
+        }
+      ]
     },
     {
       "id": "I06",
@@ -3356,7 +3447,24 @@
           "relation": "same_boundary_or_independent_members"
         }
       ],
-      "outcome": "해당 효과의 인과만 평가, 현재 값만으로 과거 성공 추정 금지"
+      "outcome": "해당 효과의 인과만 평가, 현재 값만으로 과거 성공 추정 금지",
+      "stage_guards": [
+        {
+          "index": 1,
+          "action": "I-009",
+          "when": "해당 정확 효과 종류의 인과 검증에만 적용"
+        },
+        {
+          "index": 1,
+          "action": "I-015",
+          "when": "해당 정확 효과 종류의 인과 검증에만 적용"
+        },
+        {
+          "index": 1,
+          "action": "I-016",
+          "when": "해당 정확 효과 종류의 인과 검증에만 적용"
+        }
+      ]
     },
     {
       "id": "I09",
@@ -3633,7 +3741,19 @@
           "relation": "single"
         }
       ],
-      "outcome": "수락 목표만 집계, 미수락/미종료 별도, 사용자 확인"
+      "outcome": "수락 목표만 집계, 미수락/미종료 별도, 사용자 확인",
+      "stage_guards": [
+        {
+          "index": 1,
+          "action": "J-005",
+          "when": "일괄 요청의 수락 목표 집합을 집계할 경우"
+        },
+        {
+          "index": 3,
+          "action": "J-007",
+          "when": "사용자가 결과를 확인하는 경우; 확인으로 상태를 바꾸지 않음"
+        }
+      ]
     },
     {
       "id": "J05",
@@ -3925,7 +4045,19 @@
           "relation": "same_boundary_or_independent_members"
         }
       ],
-      "outcome": "허용된 정확 근거/참조 확인, 성공·소유권 단정 금지"
+      "outcome": "허용된 정확 근거/참조 확인, 성공·소유권 단정 금지",
+      "stage_guards": [
+        {
+          "index": 1,
+          "action": "N13",
+          "when": "확인된 증거/시점 검토 의사"
+        },
+        {
+          "index": 1,
+          "action": "N14",
+          "when": "접근 가능한 외부 참조 열기 의사"
+        }
+      ]
     },
     {
       "id": "J18",
@@ -4048,7 +4180,24 @@
           "relation": "single"
         }
       ],
-      "outcome": "정확 필수 종료 확인 후 DELETED, 실제 파기 별도"
+      "outcome": "정확 필수 종료 확인 후 DELETED, 실제 파기 별도",
+      "stage_guards": [
+        {
+          "index": 1,
+          "action": "K-101",
+          "when": "해당 레슨의 유효 저장본별"
+        },
+        {
+          "index": 1,
+          "action": "K-007",
+          "when": "해당 레슨의 유효 관리 관계별"
+        },
+        {
+          "index": 1,
+          "action": "K-102",
+          "when": "삭제 범위의 정확 유효 참조별; 다른 참조 보호"
+        }
+      ]
     },
     {
       "id": "K03",
@@ -4601,6 +4750,74 @@
         }
       ],
       "outcome": "인증 유지 승인 없음, 자동 유지 금지"
+    },
+    {
+      "id": "C10",
+      "type": "error",
+      "status": "base",
+      "name": "준비 불가의 시스템 종료",
+      "entry": "정확 미수락 준비 후보의 조건 해소 불가 확인; 사용자 제외 동작 불필요",
+      "stages": [
+        {
+          "index": 1,
+          "actions": [
+            "C-014"
+          ],
+          "relation": "single"
+        }
+      ],
+      "outcome": "미수락 준비 종료, 수락 목표 결과 생성 없음"
+    },
+    {
+      "id": "D13",
+      "type": "error",
+      "status": "base",
+      "name": "유효 대안 없음의 시스템 차단",
+      "entry": "필수 제약 불해소 및 유효 대안 부재 확인; 사용자 거절 불필요",
+      "stages": [
+        {
+          "index": 1,
+          "actions": [
+            "D-025"
+          ],
+          "relation": "single"
+        }
+      ],
+      "outcome": "정확 영향 업무 준비 차단/조치 안내"
+    },
+    {
+      "id": "C11",
+      "type": "normal",
+      "status": "external",
+      "name": "외부 초안 저장 목표 요청",
+      "entry": "정확 외부 초안 저장의 레슨 관련성·지원·허용·권한·완료 조건 검토 및 사용자 의사",
+      "stages": [
+        {
+          "index": 1,
+          "actions": [
+            "N20-S"
+          ],
+          "relation": "single"
+        }
+      ],
+      "outcome": "외부 초안 SAVE 목표 선택/준비 요청, 실행 효과 없음"
+    },
+    {
+      "id": "C12",
+      "type": "normal",
+      "status": "external",
+      "name": "외부 제출 철회 목표 요청",
+      "entry": "정확 외부 제출안 철회의 레슨 관련성·지원·허용·권한·완료 조건 검토 및 사용자 의사",
+      "stages": [
+        {
+          "index": 1,
+          "actions": [
+            "N21"
+          ],
+          "relation": "single"
+        }
+      ],
+      "outcome": "WITHDRAW 목표 선택/준비 요청, 실행 효과 없음"
     }
   ],
   "links": [
@@ -5033,1256 +5250,1305 @@
     },
     {
       "id": "DEP062",
-      "from": "D01",
-      "to": "D10",
-      "when": "유효한 대안 없음, D-025 직접 적용",
-      "kind": "branch"
-    },
-    {
-      "id": "DEP063",
       "from": "D02",
       "to": "D03",
       "when": "사용자가 해석 오류 확인",
       "kind": "branch"
     },
     {
-      "id": "DEP064",
+      "id": "DEP063",
       "from": "D07",
       "to": "D01",
       "when": "재검증 후 필요한 정보 다시 구성, 같은 변경 없는 값 재사용 가능",
       "kind": "resume_stage"
     },
     {
-      "id": "DEP065",
+      "id": "DEP064",
       "from": "D08",
       "to": "D01",
       "when": "보완값 반영 및 필요한 규칙 재검증",
       "kind": "resume_stage"
     },
     {
-      "id": "DEP066",
+      "id": "DEP065",
       "from": "D09",
       "to": "D10",
       "when": "사용자 대안 거절",
       "kind": "branch"
     },
     {
-      "id": "DEP067",
+      "id": "DEP066",
       "from": "D09",
       "to": "D01",
       "when": "대안 선택값 적용 후 재검증",
       "kind": "resume_stage"
     },
     {
-      "id": "DEP068",
+      "id": "DEP067",
       "from": "D07",
       "to": "D11",
       "when": "사용자가 보완값 내부 재사용 선택",
       "kind": "new_request"
     },
     {
-      "id": "DEP069",
+      "id": "DEP068",
       "from": "D09",
       "to": "D11",
       "when": "사용자가 보완값 내부 재사용 선택",
       "kind": "new_request"
     },
     {
-      "id": "DEP070",
-      "from": "D10",
-      "to": "C04",
-      "when": "미수락 후보 준비 종료",
-      "kind": "branch"
-    },
-    {
-      "id": "DEP071",
+      "id": "DEP069",
       "from": "D10",
       "to": "D12",
       "when": "이후 새로운 준비 요청, 이전 외부 효과 없음",
       "kind": "new_request"
     },
     {
-      "id": "DEP072",
+      "id": "DEP070",
       "from": "D11",
       "to": "B14",
       "when": "LATEST 선택 저장, B-023 계약 재사용으로 해석",
       "kind": "reuse"
     },
     {
-      "id": "DEP073",
+      "id": "DEP071",
       "from": "D11",
       "to": "B11",
       "when": "DRAFT 선택 저장, B-021 계약 재사용으로 해석",
       "kind": "reuse"
     },
     {
-      "id": "DEP074",
+      "id": "DEP072",
       "from": "D12",
       "to": "D01",
       "when": "새 준비의 정확 기준/대상 확보",
       "kind": "dependency"
     },
     {
-      "id": "DEP075",
+      "id": "DEP073",
       "from": "D01",
       "to": "G01",
       "when": "기존 확인값과 적용 예정값 비교 필요",
       "kind": "dependency"
     },
     {
-      "id": "DEP076",
+      "id": "DEP074",
       "from": "D01",
       "to": "G02",
       "when": "예상 미리보기 제공 필요",
       "kind": "dependency"
     },
     {
-      "id": "DEP077",
+      "id": "DEP075",
       "from": "D01",
       "to": "G03",
       "when": "허용된 순수 조회 공식 미리보기 필요",
       "kind": "dependency"
     },
     {
-      "id": "DEP078",
+      "id": "DEP076",
       "from": "D01",
       "to": "G04",
       "when": "필수 검증 충족한 적용 예정값 및 영향 확인",
       "kind": "dependency"
     },
     {
-      "id": "DEP079",
+      "id": "DEP077",
       "from": "E01",
       "to": "E02",
       "when": "사용자 직접 인증 필요, 허용 경로 확인",
       "kind": "branch"
     },
     {
-      "id": "DEP080",
+      "id": "DEP078",
       "from": "E01",
       "to": "E08",
       "when": "별도 공식 위임 승인 조건 충족",
       "kind": "policy"
     },
     {
-      "id": "DEP081",
+      "id": "DEP079",
       "from": "E01",
       "to": "I02",
       "when": "공개 무인증 조회 허용 확인 또는 기존 유효 세션 검증",
       "kind": "branch"
     },
     {
-      "id": "DEP082",
+      "id": "DEP080",
       "from": "E02",
       "to": "E03",
       "when": "추가 인증 요구",
       "kind": "branch"
     },
     {
-      "id": "DEP083",
+      "id": "DEP081",
       "from": "E02",
       "to": "E04",
       "when": "인증 성공 및 실제 세션 확보 조건",
       "kind": "branch"
     },
     {
-      "id": "DEP084",
+      "id": "DEP082",
       "from": "E03",
       "to": "E04",
       "when": "추가 인증 성공 및 세션 확보 조건",
       "kind": "branch"
     },
     {
-      "id": "DEP085",
+      "id": "DEP083",
       "from": "E02",
       "to": "E06",
       "when": "인증 거절/불명 또는 해소 불가",
       "kind": "branch"
     },
     {
-      "id": "DEP086",
+      "id": "DEP084",
       "from": "E03",
       "to": "E06",
       "when": "추가 인증 거절/불명 또는 해소 불가",
       "kind": "branch"
     },
     {
-      "id": "DEP087",
+      "id": "DEP085",
       "from": "E04",
       "to": "E05",
       "when": "계정 불일치 또는 복수 후보",
       "kind": "branch"
     },
     {
-      "id": "DEP088",
+      "id": "DEP086",
       "from": "E04",
       "to": "E06",
       "when": "세션 사용 불가/권한 부족",
       "kind": "branch"
     },
     {
-      "id": "DEP089",
+      "id": "DEP087",
       "from": "E05",
       "to": "E02",
       "when": "정확 계정의 새 직접 인증 필요",
       "kind": "new_request"
     },
     {
-      "id": "DEP090",
+      "id": "DEP088",
       "from": "E05",
       "to": "E04",
       "when": "이미 정확 인증 근거 있으면 필요한 검증 단계만",
       "kind": "resume_stage"
     },
     {
-      "id": "DEP091",
-      "from": "E06",
-      "to": "C04",
-      "when": "미수락 준비 종료, 사용자의 별도 제외 동작 강제하지 않음",
-      "kind": "reuse"
-    },
-    {
-      "id": "DEP092",
+      "id": "DEP089",
       "from": "E06",
       "to": "J03",
       "when": "수락된 업무 안전 종료 및 목표 판정, 실제 미도달 근거 별도",
       "kind": "reuse"
     },
     {
-      "id": "DEP093",
+      "id": "DEP090",
       "from": "E06",
       "to": "K10",
       "when": "확보했던 외부 세션 정리 필요",
       "kind": "dependency"
     },
     {
-      "id": "DEP094",
+      "id": "DEP091",
       "from": "E06",
       "to": "E07",
       "when": "별도 정책상 새 인증 허용 및 새 의사",
       "kind": "policy"
     },
     {
-      "id": "DEP095",
+      "id": "DEP092",
       "from": "E07",
       "to": "E04",
       "when": "새 인증 성공 및 세션 확보",
       "kind": "branch"
     },
     {
-      "id": "DEP096",
+      "id": "DEP093",
       "from": "E08",
       "to": "E04",
       "when": "필요한 계정/권한 판정만 연결, 세션 확보 중복 금지",
       "kind": "resume_stage"
     },
     {
-      "id": "DEP097",
+      "id": "DEP094",
       "from": "E04",
       "to": "E09",
       "when": "검증된 계정의 연결 명시 선택",
       "kind": "new_request"
     },
     {
-      "id": "DEP098",
+      "id": "DEP095",
       "from": "E04",
       "to": "F01",
       "when": "관리 목록 탐색에 필요한 인증·권한 충족",
       "kind": "dependency"
     },
     {
-      "id": "DEP099",
+      "id": "DEP096",
       "from": "F01",
       "to": "F02",
       "when": "정확 목록 후보 선택",
       "kind": "new_request"
     },
     {
-      "id": "DEP100",
+      "id": "DEP097",
       "from": "F02",
       "to": "F05",
       "when": "대상/권한 식별 근거 부족",
       "kind": "branch"
     },
     {
-      "id": "DEP101",
+      "id": "DEP098",
       "from": "F03",
       "to": "F05",
       "when": "대상/권한 식별 근거 부족",
       "kind": "branch"
     },
     {
-      "id": "DEP102",
+      "id": "DEP099",
       "from": "F05",
       "to": "F06",
       "when": "허용된 최소 추가 권한 근거 필요",
       "kind": "branch"
     },
     {
-      "id": "DEP103",
+      "id": "DEP100",
       "from": "F05",
       "to": "F07",
       "when": "사용자가 잘못된 후보 거절",
       "kind": "branch"
     },
     {
-      "id": "DEP104",
+      "id": "DEP101",
       "from": "F05",
       "to": "F02",
       "when": "대상 후보 재확인, 필요한 식별/권한 단계만",
       "kind": "resume_stage"
     },
     {
-      "id": "DEP105",
+      "id": "DEP102",
       "from": "F02",
       "to": "F08",
       "when": "정확 식별/권한 및 명시 연결 의사",
       "kind": "new_request"
     },
     {
-      "id": "DEP106",
+      "id": "DEP103",
       "from": "F03",
       "to": "F08",
       "when": "정확 식별/권한 및 명시 연결 의사",
       "kind": "new_request"
     },
     {
-      "id": "DEP107",
+      "id": "DEP104",
       "from": "F08",
       "to": "F09",
       "when": "연결 조건 불충족/불명, F-016 전 분기",
       "kind": "branch"
     },
     {
-      "id": "DEP108",
+      "id": "DEP105",
       "from": "F02",
       "to": "F10",
       "when": "확인된 값/범위의 신규 내부 작성 의사",
       "kind": "new_request"
     },
     {
-      "id": "DEP109",
+      "id": "DEP106",
       "from": "F02",
       "to": "F11",
       "when": "확인된 값/범위의 기존 편집 적용 의사",
       "kind": "new_request"
     },
     {
-      "id": "DEP110",
+      "id": "DEP107",
       "from": "F10",
       "to": "B15",
       "when": "최초 LATEST 명시 확정 의사, 저장 검증 별도",
       "kind": "new_request"
     },
     {
-      "id": "DEP111",
+      "id": "DEP108",
       "from": "F11",
       "to": "B14",
       "when": "LATEST 명시 확정 의사, 저장 검증 별도",
       "kind": "new_request"
     },
     {
-      "id": "DEP112",
+      "id": "DEP109",
       "from": "G01",
       "to": "G04",
       "when": "정확 비교 결과 제공, 승인 요청 조건 충족",
       "kind": "dependency"
     },
     {
-      "id": "DEP113",
+      "id": "DEP110",
       "from": "G02",
       "to": "G04",
       "when": "미리보기 검토 후 승인 요청 조건 충족",
       "kind": "dependency"
     },
     {
-      "id": "DEP114",
+      "id": "DEP111",
       "from": "G03",
       "to": "G04",
       "when": "공식 미리보기 검토 후 승인 요청 조건 충족",
       "kind": "dependency"
     },
     {
-      "id": "DEP115",
+      "id": "DEP112",
       "from": "G04",
       "to": "G05",
       "when": "정확 파괴/공유 영향 승인 검증, 수락 전 필수",
       "kind": "dependency"
     },
     {
-      "id": "DEP116",
+      "id": "DEP113",
       "from": "G04",
       "to": "G07",
       "when": "승인 거절/변경 의사",
       "kind": "branch"
     },
     {
-      "id": "DEP117",
+      "id": "DEP114",
       "from": "G04",
       "to": "G08",
       "when": "미수락 상태 실질 승인 내용 변경",
       "kind": "branch"
     },
     {
-      "id": "DEP118",
+      "id": "DEP115",
       "from": "G07",
       "to": "C04",
       "when": "해당 후보 제외/준비 종료",
       "kind": "branch"
     },
     {
-      "id": "DEP119",
+      "id": "DEP116",
       "from": "G07",
       "to": "D12",
       "when": "변경된 정보로 새 준비 요청",
       "kind": "new_request"
     },
     {
-      "id": "DEP120",
+      "id": "DEP117",
       "from": "G08",
       "to": "D12",
       "when": "새 준비 및 재검증을 G-020 전에 수행",
       "kind": "dependency"
     },
     {
-      "id": "DEP121",
+      "id": "DEP118",
       "from": "G08",
       "to": "G04",
       "when": "필요한 정보 승인과 범위 재승인, 기존 근거 무효",
       "kind": "reuse"
     },
     {
-      "id": "DEP122",
+      "id": "DEP119",
       "from": "G04",
       "to": "G09",
       "when": "명시 실행 요청 및 모든 승인/검증 근거 충족",
       "kind": "new_request"
     },
     {
-      "id": "DEP123",
+      "id": "DEP120",
       "from": "G06",
       "to": "G09",
       "when": "순수 조회는 정확 요청 근거를 고정 후보로 확보, 변경 승인 없음; GAP-01 적용",
       "kind": "dependency"
     },
     {
-      "id": "DEP124",
+      "id": "DEP121",
       "from": "G09",
       "to": "G10",
       "when": "필수 검증 불충족/불명, G-021 수락 전",
       "kind": "branch"
     },
     {
-      "id": "DEP125",
+      "id": "DEP122",
       "from": "G09",
       "to": "G11",
       "when": "G-017 동일 명령/동일 내용 확인, 새 수락 전",
       "kind": "branch"
     },
     {
-      "id": "DEP126",
+      "id": "DEP123",
       "from": "G09",
       "to": "G12",
       "when": "G-017 동일 키/상이 내용, 새 수락 전",
       "kind": "branch"
     },
     {
-      "id": "DEP127",
+      "id": "DEP124",
       "from": "G09",
       "to": "H01",
       "when": "정확 수락 목표 및 현재 시작 조건 충족",
       "kind": "dependency"
     },
     {
-      "id": "DEP128",
+      "id": "DEP125",
       "from": "H01",
       "to": "H14",
       "when": "실행 직전 필수 조건 상실, 실제 외부 효과 시작 전 차단",
       "kind": "branch"
     },
     {
-      "id": "DEP129",
+      "id": "DEP126",
       "from": "H01",
       "to": "H02",
       "when": "승인 범위 내 필요한 입력/첨부 효과만",
       "kind": "branch"
     },
     {
-      "id": "DEP130",
+      "id": "DEP127",
       "from": "H01",
       "to": "H03",
       "when": "CREATE 효과 필요, 정확 지원·권한·승인 게이트",
       "kind": "branch"
     },
     {
-      "id": "DEP131",
+      "id": "DEP128",
       "from": "H01",
       "to": "H04",
       "when": "ADD_RELATION 효과 필요, 정확 지원·권한·승인 게이트",
       "kind": "branch"
     },
     {
-      "id": "DEP132",
+      "id": "DEP129",
       "from": "H01",
       "to": "H05",
       "when": "SAVE 효과 필요, 정확 지원·권한·승인 게이트",
       "kind": "branch"
     },
     {
-      "id": "DEP133",
+      "id": "DEP130",
       "from": "H01",
       "to": "H06",
       "when": "SUBMIT 효과 필요, 정확 지원·권한·승인 게이트",
       "kind": "branch"
     },
     {
-      "id": "DEP134",
+      "id": "DEP131",
       "from": "H01",
       "to": "H07",
       "when": "PUBLISH 신규 게시 효과 필요, 정확 지원·권한·승인 게이트",
       "kind": "branch"
     },
     {
-      "id": "DEP135",
+      "id": "DEP132",
       "from": "H01",
       "to": "H08",
       "when": "BUMP 효과 필요, 정확 지원·권한·승인 게이트",
       "kind": "branch"
     },
     {
-      "id": "DEP136",
+      "id": "DEP133",
       "from": "H01",
       "to": "H09",
       "when": "DELETE 효과 필요, 정확 지원·권한·승인 게이트",
       "kind": "branch"
     },
     {
-      "id": "DEP137",
+      "id": "DEP134",
       "from": "H01",
       "to": "H10",
       "when": "플랫폼 요구 사용자 직접 수행, 시스템 대신 정확 효과 시도",
       "kind": "branch"
     },
     {
-      "id": "DEP138",
+      "id": "DEP135",
       "from": "H01",
       "to": "H11",
-      "when": "수락된 외부 초안 저장 효과, N20-S 요청 이미 선행",
-      "kind": "resume_stage"
+      "when": "수락된 외부 초안 저장 효과, C11 명시 요청·준비·승인 선행",
+      "kind": "branch"
     },
     {
-      "id": "DEP139",
+      "id": "DEP136",
       "from": "H01",
       "to": "H12",
-      "when": "수락된 제출 철회 효과, N21 요청 이미 선행",
-      "kind": "resume_stage"
+      "when": "수락된 제출 철회 효과, C12 명시 요청·준비·승인 선행",
+      "kind": "branch"
     },
     {
-      "id": "DEP140",
-      "from": "H11",
-      "to": "C02",
-      "when": "N20-S 명시 요청을 별도 목표 선택/준비에 연결, M-002 전에",
-      "kind": "dependency"
-    },
-    {
-      "id": "DEP141",
-      "from": "H12",
-      "to": "C02",
-      "when": "N21 명시 요청을 별도 목표 선택/준비에 연결, M-001 전에",
-      "kind": "dependency"
-    },
-    {
-      "id": "DEP142",
+      "id": "DEP137",
       "from": "H01",
       "to": "I02",
       "when": "수락된 READ 목표의 허용 조회, 시도 경계 H-002 기록",
       "kind": "branch"
     },
     {
-      "id": "DEP143",
+      "id": "DEP138",
       "from": "H02",
       "to": "X01",
       "when": "실제 외부 저장/첨부 요청 도달한 경우만",
       "kind": "context"
     },
     {
-      "id": "DEP144",
+      "id": "DEP139",
       "from": "H03",
       "to": "X01",
       "when": "정확 생성 요청 플랫폼 도달",
       "kind": "context"
     },
     {
-      "id": "DEP145",
+      "id": "DEP140",
       "from": "H04",
       "to": "X01",
       "when": "정확 관계 추가 요청 플랫폼 도달",
       "kind": "context"
     },
     {
-      "id": "DEP146",
+      "id": "DEP141",
       "from": "H05",
       "to": "X01",
       "when": "정확 저장 요청 플랫폼 도달",
       "kind": "context"
     },
     {
-      "id": "DEP147",
+      "id": "DEP142",
       "from": "H06",
       "to": "X01",
       "when": "정확 제출 요청 플랫폼 도달",
       "kind": "context"
     },
     {
-      "id": "DEP148",
+      "id": "DEP143",
       "from": "H07",
       "to": "X01",
       "when": "정확 게시 요청 플랫폼 도달",
       "kind": "context"
     },
     {
-      "id": "DEP149",
+      "id": "DEP144",
       "from": "H08",
       "to": "X01",
       "when": "정확 갱신 요청 플랫폼 도달",
       "kind": "context"
     },
     {
-      "id": "DEP150",
+      "id": "DEP145",
       "from": "H09",
       "to": "X01",
       "when": "정확 삭제 요청 플랫폼 도달",
       "kind": "context"
     },
     {
-      "id": "DEP151",
+      "id": "DEP146",
       "from": "H10",
       "to": "X01",
       "when": "사용자의 정확 승인 효과 요청 플랫폼 도달",
       "kind": "context"
     },
     {
-      "id": "DEP152",
+      "id": "DEP147",
       "from": "H11",
       "to": "X01",
       "when": "정확 초안 저장 요청 플랫폼 도달",
       "kind": "context"
     },
     {
-      "id": "DEP153",
+      "id": "DEP148",
       "from": "H12",
       "to": "X01",
       "when": "정확 제출 철회 요청 플랫폼 도달",
       "kind": "context"
     },
     {
-      "id": "DEP154",
+      "id": "DEP149",
       "from": "X01",
       "to": "X02",
       "when": "실제 CREATE 성립",
       "kind": "context"
     },
     {
-      "id": "DEP155",
+      "id": "DEP150",
       "from": "X01",
       "to": "X03",
       "when": "실제 ADD_RELATION 성립",
       "kind": "context"
     },
     {
-      "id": "DEP156",
+      "id": "DEP151",
       "from": "X01",
       "to": "X04",
       "when": "실제 SAVE 성립",
       "kind": "context"
     },
     {
-      "id": "DEP157",
+      "id": "DEP152",
       "from": "X01",
       "to": "X05",
       "when": "실제 SUBMIT 성립",
       "kind": "context"
     },
     {
-      "id": "DEP158",
+      "id": "DEP153",
       "from": "X01",
       "to": "X08",
       "when": "실제 PUBLISH/ACTIVATE 등 성립",
       "kind": "context"
     },
     {
-      "id": "DEP159",
+      "id": "DEP154",
       "from": "X01",
       "to": "X09",
       "when": "실제 BUMP 성립",
       "kind": "context"
     },
     {
-      "id": "DEP160",
+      "id": "DEP155",
       "from": "X01",
       "to": "X10",
       "when": "실제 DELETE 성립",
       "kind": "context"
     },
     {
-      "id": "DEP161",
+      "id": "DEP156",
       "from": "X01",
       "to": "X11",
       "when": "외부 처리 거절/오류",
       "kind": "context"
     },
     {
-      "id": "DEP162",
+      "id": "DEP157",
       "from": "X01",
       "to": "X13",
       "when": "실제 WITHDRAW 성립",
       "kind": "context"
     },
     {
-      "id": "DEP163",
+      "id": "DEP158",
       "from": "X01",
       "to": "X14",
       "when": "실제 SET_PRIMARY 성립, 내부 요청 경로 미확인",
       "kind": "context"
     },
     {
-      "id": "DEP164",
+      "id": "DEP159",
       "from": "X01",
       "to": "X15",
       "when": "실제 UPLOAD 성립",
       "kind": "context"
     },
     {
-      "id": "DEP165",
+      "id": "DEP160",
       "from": "X01",
       "to": "X16",
       "when": "실제 외부 초안 SAVE 성립",
       "kind": "context"
     },
     {
-      "id": "DEP166",
+      "id": "DEP161",
       "from": "X05",
       "to": "X06",
       "when": "정확 제출안의 플랫폼 후속 자체 승인, 서비스 자동 모니터링 아님",
       "kind": "external_event"
     },
     {
-      "id": "DEP167",
+      "id": "DEP162",
       "from": "X05",
       "to": "X07",
       "when": "정확 제출안의 플랫폼 후속 자체 반려, 서비스 자동 모니터링 아님",
       "kind": "external_event"
     },
     {
-      "id": "DEP168",
+      "id": "DEP163",
       "from": "X11",
       "to": "X12",
       "when": "실제 오류/거절 응답 제공",
       "kind": "context"
     },
     {
-      "id": "DEP169",
+      "id": "DEP164",
       "from": "X12",
       "to": "H13",
       "when": "서비스가 응답 수신, 또는 미수신 근거 별도",
       "kind": "dependency"
     },
     {
-      "id": "DEP170",
+      "id": "DEP165",
       "from": "H13",
       "to": "H14",
       "when": "안전 조건 상실/불명 효과 또는 오류 영향",
       "kind": "branch"
     },
     {
-      "id": "DEP171",
+      "id": "DEP166",
       "from": "H13",
       "to": "H15",
       "when": "효과 시도 단계 종료 및 추가 확인 가능",
       "kind": "branch"
     },
     {
-      "id": "DEP172",
+      "id": "DEP167",
       "from": "H13",
       "to": "J03",
       "when": "충분한 근거 또는 추가 확인 불가, 시도 단계 종료",
       "kind": "branch"
     },
     {
-      "id": "DEP173",
+      "id": "DEP168",
       "from": "H14",
       "to": "H15",
       "when": "추가 조회 안전하고 허용",
       "kind": "branch"
     },
     {
-      "id": "DEP174",
+      "id": "DEP169",
       "from": "H14",
       "to": "J03",
       "when": "추가 확인 불가 또는 충분한 종료 근거",
       "kind": "branch"
     },
     {
-      "id": "DEP175",
+      "id": "DEP170",
       "from": "H15",
       "to": "I02",
       "when": "필요 독립 조회 범위·경로·권한 확보",
       "kind": "dependency"
     },
     {
-      "id": "DEP176",
+      "id": "DEP171",
       "from": "I01",
       "to": "E01",
       "when": "정확 조회 접근 조건 필요",
       "kind": "dependency"
     },
     {
-      "id": "DEP177",
+      "id": "DEP172",
       "from": "I01",
       "to": "G06",
       "when": "사용자 요청 조회를 수락 업무로 처리하는 범위, GAP-01",
       "kind": "dependency"
     },
     {
-      "id": "DEP178",
+      "id": "DEP173",
       "from": "I02",
       "to": "I04",
       "when": "응답/관측 근거와 요청 사실 범위 확보, 항목별 평가",
       "kind": "dependency"
     },
     {
-      "id": "DEP179",
+      "id": "DEP174",
       "from": "I02",
       "to": "I15",
       "when": "BLOCKED/ERROR/UNKNOWN",
       "kind": "branch"
     },
     {
-      "id": "DEP180",
+      "id": "DEP175",
       "from": "I03",
       "to": "I04",
       "when": "공개 조회 응답 및 정확 항목 평가",
       "kind": "dependency"
     },
     {
-      "id": "DEP181",
+      "id": "DEP176",
       "from": "I04",
       "to": "I05",
       "when": "적용되는 정확 사실 축의 관측 특수화",
       "kind": "dependency"
     },
     {
-      "id": "DEP182",
+      "id": "DEP177",
       "from": "I04",
       "to": "I06",
       "when": "승인 값 비교가 필요한 정보 변경 목표",
       "kind": "dependency"
     },
     {
-      "id": "DEP183",
+      "id": "DEP178",
       "from": "I04",
       "to": "I07",
       "when": "수락 업무의 인과 판정에 필요한 관측 근거",
       "kind": "dependency"
     },
     {
-      "id": "DEP184",
+      "id": "DEP179",
       "from": "I07",
       "to": "I08",
       "when": "해당 생성/갱신/삭제 효과의 정확 인과 특수화",
       "kind": "dependency"
     },
     {
-      "id": "DEP185",
+      "id": "DEP180",
       "from": "I07",
       "to": "I09",
       "when": "정확 신규 대상 대응 및 명시 관리 연결 승인",
       "kind": "branch"
     },
     {
-      "id": "DEP186",
+      "id": "DEP181",
       "from": "I09",
       "to": "I10",
       "when": "정확 관리 관계 성립 및 실제 확인값 충분",
       "kind": "dependency"
     },
     {
-      "id": "DEP187",
+      "id": "DEP182",
       "from": "I04",
       "to": "I10",
       "when": "기존 유효 관리 관계 및 실제 확인값 충분",
       "kind": "dependency"
     },
     {
-      "id": "DEP188",
+      "id": "DEP183",
       "from": "I04",
       "to": "I11",
       "when": "정확 외부 대상/관계 부재 확인",
       "kind": "branch"
     },
     {
-      "id": "DEP189",
+      "id": "DEP184",
       "from": "I04",
       "to": "I12",
       "when": "같은 범위 새 관측 또는 불명, 이전 확인값 비교",
       "kind": "dependency"
     },
     {
-      "id": "DEP190",
+      "id": "DEP185",
       "from": "I10",
       "to": "I13",
       "when": "같은 범위의 최신본 및 반영본 비교 필요",
       "kind": "dependency"
     },
     {
-      "id": "DEP191",
+      "id": "DEP186",
       "from": "I04",
       "to": "I14",
       "when": "요청 조회 전체 확인 범위 평가",
       "kind": "dependency"
     },
     {
-      "id": "DEP192",
+      "id": "DEP187",
       "from": "I15",
       "to": "I14",
       "when": "조회 업무 결과 제공 필요, 미확인 유지",
       "kind": "dependency"
     },
     {
-      "id": "DEP193",
+      "id": "DEP188",
       "from": "I07",
       "to": "I16",
       "when": "일부 효과 확인 또는 상충 근거",
       "kind": "branch"
     },
     {
-      "id": "DEP194",
+      "id": "DEP189",
       "from": "I07",
       "to": "J03",
       "when": "수락 목표의 완료 조건 평가 및 종료 시점 충족",
       "kind": "dependency"
     },
     {
-      "id": "DEP195",
+      "id": "DEP190",
       "from": "I14",
       "to": "J03",
       "when": "수락된 조회 목표의 종료 평가, 사전 조회에는 적용 금지",
       "kind": "branch"
     },
     {
-      "id": "DEP196",
+      "id": "DEP191",
       "from": "I17",
       "to": "G06",
       "when": "명시 사용자 조회 목표 검증·수락 필요",
       "kind": "dependency"
     },
     {
-      "id": "DEP197",
+      "id": "DEP192",
       "from": "J03",
       "to": "J04",
       "when": "개별 결과 또는 일괄 현재 집계 제공",
       "kind": "dependency"
     },
     {
-      "id": "DEP198",
+      "id": "DEP193",
       "from": "J03",
       "to": "K10",
       "when": "해당 외부 업무용 세션 종료/폐기 필요",
       "kind": "dependency"
     },
     {
-      "id": "DEP199",
+      "id": "DEP194",
       "from": "J04",
       "to": "J07",
       "when": "실패·불명·반려·불일치 등 문제 확인",
       "kind": "branch"
     },
     {
-      "id": "DEP200",
+      "id": "DEP195",
       "from": "J04",
       "to": "J17",
       "when": "사용자 근거·확인 참조 조회",
       "kind": "new_request"
     },
     {
-      "id": "DEP201",
+      "id": "DEP196",
       "from": "J04",
       "to": "J08",
       "when": "ENDED/UNKNOWN 후속 확인 의사",
       "kind": "new_request"
     },
     {
-      "id": "DEP202",
+      "id": "DEP197",
       "from": "J08",
       "to": "J09",
       "when": "새 정확 조회 및 필요 새 인증, 외부 변경 없음",
       "kind": "dependency"
     },
     {
-      "id": "DEP203",
+      "id": "DEP198",
       "from": "J09",
       "to": "I04",
       "when": "후속 관측 근거 평가",
       "kind": "dependency"
     },
     {
-      "id": "DEP204",
+      "id": "DEP199",
       "from": "J09",
       "to": "J10",
       "when": "새 증거가 원래 목표를 입증한 경우, 원래 업무 ENDED 유지",
       "kind": "branch"
     },
     {
-      "id": "DEP205",
+      "id": "DEP200",
       "from": "J09",
       "to": "I15",
       "when": "후속 조회 오류/불명, 원래 UNKNOWN 유지",
       "kind": "branch"
     },
     {
-      "id": "DEP206",
+      "id": "DEP201",
       "from": "J10",
       "to": "J04",
       "when": "새 결과 및 집계 표시, 원래 실행 재개 아님",
       "kind": "dependency"
     },
     {
-      "id": "DEP207",
+      "id": "DEP202",
       "from": "J07",
       "to": "J18",
       "when": "대행 불가/직접 절차 가이드 요청",
       "kind": "new_request"
     },
     {
-      "id": "DEP208",
+      "id": "DEP203",
       "from": "J07",
       "to": "J12",
       "when": "종료된 결과의 새 독립 목표 선택, 불명은 확인 우선",
       "kind": "new_request"
     },
     {
-      "id": "DEP209",
+      "id": "DEP204",
       "from": "J12",
       "to": "J11",
       "when": "동일 외부 효과 여전히 불명/상충",
       "kind": "branch"
     },
     {
-      "id": "DEP210",
+      "id": "DEP205",
       "from": "J12",
       "to": "C02",
       "when": "새 요청으로 정확 조건/준비/승인/수락 수행",
       "kind": "new_request"
     },
     {
-      "id": "DEP211",
+      "id": "DEP206",
       "from": "H14",
       "to": "J13",
       "when": "복구 가능 내부 오류 검토 정책 대상",
       "kind": "policy"
     },
     {
-      "id": "DEP212",
+      "id": "DEP207",
       "from": "J13",
       "to": "J14",
       "when": "별도 정책 허용 및 외부 추가 효과 없음",
       "kind": "policy"
     },
     {
-      "id": "DEP213",
+      "id": "DEP208",
       "from": "H14",
       "to": "J15",
       "when": "일괄 개별 오류/공통 의존 평가 정책",
       "kind": "policy"
     },
     {
-      "id": "DEP214",
+      "id": "DEP209",
       "from": "H14",
       "to": "J07",
       "when": "정확 문제 분류/조치 안내",
       "kind": "dependency"
     },
     {
-      "id": "DEP215",
+      "id": "DEP210",
       "from": "K01",
       "to": "K08",
       "when": "수락 업무/유효 참조와 정리 충돌",
       "kind": "policy"
     },
     {
-      "id": "DEP216",
+      "id": "DEP211",
       "from": "K01",
       "to": "K02",
       "when": "필수 정리 범위 및 보호 조건 충족",
       "kind": "dependency"
     },
     {
-      "id": "DEP217",
+      "id": "DEP212",
       "from": "K02",
       "to": "I11",
       "when": "해당 관리 관계 종료의 정확 활성 반영 범위 정리, 중복 금지",
       "kind": "reuse"
     },
     {
-      "id": "DEP218",
+      "id": "DEP213",
       "from": "K03",
       "to": "K10",
       "when": "K-012의 의존 외부 세션 종료 재사용",
       "kind": "reuse"
     },
     {
-      "id": "DEP219",
+      "id": "DEP214",
       "from": "K04",
       "to": "I11",
       "when": "K-015의 해당 활성 반영 종료 재사용",
       "kind": "reuse"
     },
     {
-      "id": "DEP220",
+      "id": "DEP215",
       "from": "K05",
       "to": "E09",
       "when": "계정 관계 재연결 조건 충족, 명시 선택 유지",
       "kind": "reuse"
     },
     {
-      "id": "DEP221",
+      "id": "DEP216",
       "from": "K05",
       "to": "F08",
       "when": "레슨-등록물 관계 재연결 조건 충족, 명시 선택 유지",
       "kind": "reuse"
     },
     {
-      "id": "DEP222",
+      "id": "DEP217",
       "from": "K06",
       "to": "K08",
       "when": "수락 업무/유효 참조와 정리 충돌",
       "kind": "policy"
     },
     {
-      "id": "DEP223",
+      "id": "DEP218",
       "from": "K06",
       "to": "K07",
       "when": "필수 소유 객체 정리 및 접근 차단 조건 확보",
       "kind": "dependency"
     },
     {
-      "id": "DEP224",
+      "id": "DEP219",
       "from": "K07",
       "to": "K02",
       "when": "소유 레슨별 필수 종료 계약 K-005/K-101/K-007/K-102/K-008/K-006 재사용",
       "kind": "reuse"
     },
     {
-      "id": "DEP225",
+      "id": "DEP220",
       "from": "K07",
       "to": "K03",
       "when": "소유 계정 연결 종료 계약 재사용, 사용자 요청 반복 강제 아님",
       "kind": "reuse"
     },
     {
-      "id": "DEP226",
+      "id": "DEP221",
       "from": "K07",
       "to": "K04",
       "when": "남은 유효 관리 관계 종료 계약 재사용",
       "kind": "reuse"
     },
     {
-      "id": "DEP227",
+      "id": "DEP222",
       "from": "K07",
       "to": "K10",
       "when": "의존 외부 세션 사용 불가 및 실제 폐기",
       "kind": "reuse"
     },
     {
-      "id": "DEP228",
+      "id": "DEP223",
       "from": "K09",
       "to": "K10",
       "when": "사용 불가 외부 세션의 실제 폐기 필요",
       "kind": "dependency"
     },
     {
-      "id": "DEP229",
+      "id": "DEP224",
       "from": "K10",
       "to": "K11",
       "when": "공식 허용 서버 측 철회 별도 필요",
       "kind": "branch"
     },
     {
-      "id": "DEP230",
+      "id": "DEP225",
       "from": "K10",
       "to": "K16",
       "when": "폐기 실패/불명 및 별도 허용 확인 경로",
       "kind": "policy"
     },
     {
-      "id": "DEP231",
+      "id": "DEP226",
       "from": "K10",
       "to": "J16",
       "when": "정리 실패/불명으로 운영 알림 조건 충족",
       "kind": "policy"
     },
     {
-      "id": "DEP232",
+      "id": "DEP227",
       "from": "K02",
       "to": "K12",
       "when": "자료 정리 또는 파기 필요성 검토",
       "kind": "dependency"
     },
     {
-      "id": "DEP233",
+      "id": "DEP228",
       "from": "K07",
       "to": "K12",
       "when": "소유 자료의 파기/보존 조건 확인 필요",
       "kind": "dependency"
     },
     {
-      "id": "DEP234",
+      "id": "DEP229",
       "from": "K12",
       "to": "K13",
       "when": "확정 파기 의무/조건 및 보호 참조 확인",
       "kind": "policy"
     },
     {
-      "id": "DEP235",
+      "id": "DEP230",
       "from": "K12",
       "to": "K14",
       "when": "운영 기록 보존 종료 조건 확인",
       "kind": "policy"
     },
     {
-      "id": "DEP236",
+      "id": "DEP231",
       "from": "K13",
       "to": "K16",
       "when": "실제 파기 결과 미확인",
       "kind": "policy"
     },
     {
-      "id": "DEP237",
+      "id": "DEP232",
       "from": "K15",
       "to": "K16",
       "when": "자체 정리 결과 미확인",
       "kind": "policy"
     },
     {
-      "id": "DEP238",
+      "id": "DEP233",
       "from": "L01",
       "to": "L02",
       "when": "별도 승인 활성 범위 및 기간 내",
       "kind": "conditional"
     },
     {
-      "id": "DEP239",
+      "id": "DEP234",
       "from": "L01",
       "to": "L04",
       "when": "사용자가 인증 유지 승인 거절, L-005 전",
       "kind": "conditional"
     },
     {
-      "id": "DEP240",
+      "id": "DEP235",
       "from": "L02",
       "to": "L03",
       "when": "별도 조건부 종료/만료/철회/권한 상실",
       "kind": "conditional"
+    },
+    {
+      "from": "C11",
+      "to": "C02",
+      "when": "정확 외부 초안 SAVE 목표를 선택·준비·승인 경로에 연결",
+      "kind": "dependency",
+      "id": "DEP236"
+    },
+    {
+      "from": "C12",
+      "to": "C02",
+      "when": "정확 WITHDRAW 목표를 선택·준비·승인 경로에 연결",
+      "kind": "dependency",
+      "id": "DEP237"
+    },
+    {
+      "from": "C03",
+      "to": "C10",
+      "when": "준비 불가 확정, 사용자 제외 의사 없더라도 정확 미수락 후보 종료",
+      "kind": "branch",
+      "id": "DEP238"
+    },
+    {
+      "from": "E06",
+      "to": "C10",
+      "when": "미수락 인증 불가 준비 종료, 사용자 제외 동작 강제 금지",
+      "kind": "reuse",
+      "id": "DEP239"
+    },
+    {
+      "from": "D01",
+      "to": "D13",
+      "when": "필수 제약 불해소 및 유효 대안 없음 확인",
+      "kind": "branch",
+      "id": "DEP240"
+    },
+    {
+      "from": "D10",
+      "to": "C10",
+      "when": "사용자 거절 후 정확 미수락 준비 종료",
+      "kind": "branch",
+      "id": "DEP241"
+    },
+    {
+      "from": "D13",
+      "to": "C10",
+      "when": "미수락 준비 종료 조건 충족",
+      "kind": "branch",
+      "id": "DEP242"
+    },
+    {
+      "from": "D13",
+      "to": "D12",
+      "when": "이후 새로운 준비 요청 의사",
+      "kind": "new_request",
+      "id": "DEP243"
+    },
+    {
+      "from": "G10",
+      "to": "C10",
+      "when": "미수락 거부로 준비 종료 조건 성립한 경우만",
+      "kind": "branch",
+      "id": "DEP244"
+    },
+    {
+      "from": "F01",
+      "to": "I15",
+      "when": "목록 응답 차단/오류/불명, F-004 정상 목록 제공 전 분기",
+      "kind": "branch",
+      "id": "DEP245"
+    },
+    {
+      "from": "F02",
+      "to": "I15",
+      "when": "상세 조회 차단/오류/불명, 대상 확정 금지",
+      "kind": "branch",
+      "id": "DEP246"
+    },
+    {
+      "from": "F03",
+      "to": "I15",
+      "when": "상세 조회 차단/오류/불명, 대상 확정 금지",
+      "kind": "branch",
+      "id": "DEP247"
     }
   ],
   "stage_edges": [
@@ -7032,8 +7298,14 @@
     },
     {
       "flow_id": "F01",
-      "from": "F-002",
+      "from": "I-002",
       "to": "F-003",
+      "relation": "logical_precedence_within_selected_path"
+    },
+    {
+      "flow_id": "F01",
+      "from": "F-002",
+      "to": "F-004",
       "relation": "logical_precedence_within_selected_path"
     },
     {
@@ -7050,8 +7322,14 @@
     },
     {
       "flow_id": "F02",
-      "from": "F-007",
+      "from": "F-005",
       "to": "F-008",
+      "relation": "logical_precedence_within_selected_path"
+    },
+    {
+      "flow_id": "F02",
+      "from": "F-007",
+      "to": "F-009",
       "relation": "logical_precedence_within_selected_path"
     },
     {
@@ -7080,8 +7358,14 @@
     },
     {
       "flow_id": "F03",
-      "from": "F-007",
+      "from": "I-002",
       "to": "F-008",
+      "relation": "logical_precedence_within_selected_path"
+    },
+    {
+      "flow_id": "F03",
+      "from": "F-007",
+      "to": "F-009",
       "relation": "logical_precedence_within_selected_path"
     },
     {
@@ -7304,30 +7588,6 @@
       "flow_id": "H10",
       "from": "H-012",
       "to": "H-013",
-      "relation": "logical_precedence_within_selected_path"
-    },
-    {
-      "flow_id": "H11",
-      "from": "N20-S",
-      "to": "M-002",
-      "relation": "logical_precedence_within_selected_path"
-    },
-    {
-      "flow_id": "H11",
-      "from": "N20-S",
-      "to": "H-002",
-      "relation": "logical_precedence_within_selected_path"
-    },
-    {
-      "flow_id": "H12",
-      "from": "N21",
-      "to": "M-001",
-      "relation": "logical_precedence_within_selected_path"
-    },
-    {
-      "flow_id": "H12",
-      "from": "N21",
-      "to": "H-002",
       "relation": "logical_precedence_within_selected_path"
     },
     {
@@ -8027,7 +8287,8 @@
       "D12"
     ],
     "C-014": [
-      "C04"
+      "C04",
+      "C10"
     ],
     "C-101": [
       "C06"
@@ -8102,7 +8363,8 @@
       "D09"
     ],
     "D-025": [
-      "D10"
+      "D10",
+      "D13"
     ],
     "N02": [
       "D02"
@@ -8447,10 +8709,10 @@
       "H15"
     ],
     "N20-S": [
-      "H11"
+      "C11"
     ],
     "N21": [
-      "H12"
+      "C12"
     ],
     "M-001": [
       "H12"
@@ -13776,7 +14038,29 @@
       "id": "V11",
       "name": "known gap refs valid",
       "pass": true
+    },
+    {
+      "id": "V12",
+      "name": "system initiated unaccepted closure separate from user exclusion",
+      "pass": true
+    },
+    {
+      "id": "V13",
+      "name": "draft save and withdrawal user request separated from accepted dispatch",
+      "pass": true
+    },
+    {
+      "id": "V14",
+      "name": "conditional stage references only actual stage members",
+      "pass": true
     }
   ],
-  "limits": "Action-reference coverage and conditional/policy exclusion checks only. No claim of full semantic correctness, independently verified reachability, exact runtime transitions, platform support or product tests. Findings remain open for correction during W05 flow/state review."
+  "limits": "Action-reference coverage and conditional/policy exclusion checks only. No claim of full semantic correctness, independently verified reachability, exact runtime transitions, platform support or product tests. Findings remain open for correction during W05 flow/state review.",
+  "review_corrections": [
+    "사용자 제외와 시스템 준비 불가 종료 분리(C04/C10).",
+    "대안 거절과 유효 대안 부재의 시스템 차단 분리(D10/D13).",
+    "외부 초안·철회 사용자 요청과 수락 후 외부 효과 요청 분리(C11/C12, H11/H12).",
+    "목록/상세 조회의 실제 외부 응답을 조회 경계 내 외부 사건으로 명시.",
+    "선택적 정보 승인, 레슨 선택, 사실/효과별 검증 및 자료·관계 정리의 적용 범위를 별도 명시."
+  ]
 }
