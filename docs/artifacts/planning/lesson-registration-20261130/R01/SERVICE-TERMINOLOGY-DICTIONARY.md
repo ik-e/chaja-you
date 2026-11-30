@@ -39,6 +39,21 @@
 
 ## 독립 관리 대상
 
+### 서비스 계정
+
+- 설계 식별자: `OBJ.ACCOUNT`
+- 의미: 서비스 내부에서 소유와 권한이 귀속되는 관리 단위. 실제 사람 및 접속·인증 세션과 구별한다.
+- 식별: `account_id`
+- 구성 후보: 계정 식별값(`F.ACCOUNT.id`), 가입 완료 시각(`F.ACCOUNT.created_at`). 기존 단일 상태 필드는 아래 두 상태 축으로 분리 검토한다.
+
+| 상태 축 | 식별자 | 상태 용어 및 식별값 |
+|---|---|---|
+| 계정 생명주기 | ST.ACCOUNT_LIFECYCLE | 열림 OPEN, 삭제 대기 DELETION_PENDING, 종료 CLOSED |
+| 계정 접근 정책 | ST.ACCOUNT_ACCESS_POLICY | 접근 허용 ENABLED, 접근 제한 LOCKED |
+
+- 관계: 레슨을 소유하는 계정(REL.OWNER); 외부 계정 관리 연결(REL.ACCOUNT_LINK); 인증 수단 연결(REL.PASSWORD_BINDING, REL.PROVIDER_BINDING).
+- 허용 동작·전이 조건·오류의 전수 계약: 미확정.
+
 ### 제공 자료
 
 - 설계 식별자: `OBJ.MATERIAL`
@@ -46,7 +61,7 @@
 - 식별 범위: owner + material_kind + material_id
 - 의미 보완: 정확 자료는 여러 레슨/버전에 공유되어 사용 관계와 독립 보유/제거. 레슨 소유 구성 요소로 강제하지 않음.; R3 직접 의미 검증 범위 밖. 기존 R2 후보 유지.
 
-**편집 생명주기** (`ST.MATERIAL_RETENTION`)
+**자료 보유 상태** (`ST.MATERIAL_RETENTION`)
 
 | 상태 용어 | 식별값 |
 | --- | --- |
@@ -90,14 +105,14 @@
 - 식별 범위: owner + lesson_id
 - 의미 보완: 독립 관리 ID; 최초 확정 이전 부재, 편집이나 최신/과거 버전은 별개. 내부 관리 종료와 외부 삭제 구별.; R3 직접 의미 검증 범위 밖. 기존 R2 후보 유지.
 
-**세션 접근 허용 상태** (`ST.LESSON_MANAGEMENT`)
+**레슨 관리 상태** (`ST.LESSON_MANAGEMENT`)
 
 | 상태 용어 | 식별값 |
 | --- | --- |
 | 관리 중 | ST.LESSON_MANAGEMENT.MANAGED |
 | 관리 종료 | ST.LESSON_MANAGEMENT.RETIRED |
 
-**레슨 관리 상태** (`ST.EDIT_LIFECYCLE`)
+**편집 생명주기** (`ST.EDIT_LIFECYCLE`)
 
 | 상태 용어 | 식별값 |
 | --- | --- |
@@ -165,7 +180,7 @@
 - 식별 범위: incident_id + exact rule/sample/affected scope
 - 의미 보완: 동일 사건은 여러 조치 발생을 가질 수 있다. 사건 개폐는 사건에 귀속하는 후보; 조치별 응답은 별개.; R3 직접 의미 검증 범위 밖. 기존 R2 후보 유지.
 
-**권리 요청 처리 단계** (`ST.INCIDENT_LIFECYCLE`)
+**운영 사건 생명주기** (`ST.INCIDENT_LIFECYCLE`)
 
 | 상태 용어 | 식별값 |
 | --- | --- |
@@ -197,7 +212,7 @@
 - 식별 범위: owner + monitor_id + config_version
 - 의미 보완: 설정과 개별 읽기 실행 분리. P2 비활성; 기존 상태 코드의 정확 귀속 미확정.; R3 직접 의미 검증 범위 밖. 기존 R2 후보 유지.
 
-**입력안 편집 생명주기** (`ST.MONITOR_CONFIG_LIFECYCLE_CANDIDATE`)
+**자동 조회 설정 생명주기** (`ST.MONITOR_CONFIG_LIFECYCLE_CANDIDATE`)
 
 | 상태 용어 | 식별값 |
 | --- | --- |
@@ -230,7 +245,7 @@
 - 식별 범위: owner + workspace_id
 - 의미 보완: 독립 작업 공간 미채택. 기존 후보 ID/정의만 보존.; R3 직접 의미 검증 범위 밖. 기존 R2 후보 유지.
 
-**자동 조회 생명주기** (`ST.WORKSPACE_LIFECYCLE`)
+**작업 공간 관리 상태** (`ST.WORKSPACE_LIFECYCLE`)
 
 | 상태 용어 | 식별값 |
 | --- | --- |
@@ -473,7 +488,7 @@
 - 식별 범위: input_plan/version + exact LF/parent + candidate_id
 - 의미 보완: 정확 플랫폼 입력안/버전/필드/반복 부모에 귀속된 입력 후보값. 후보 존재, 자료 출처, 검증 결과 구별.
 
-**화면 접근 증표 생명주기** (`ST.INPUT_EDIT_LIFECYCLE`)
+**입력안 편집 생명주기** (`ST.INPUT_EDIT_LIFECYCLE`)
 
 | 상태 용어 | 식별값 |
 | --- | --- |
@@ -558,7 +573,7 @@
 - 식별 범위: owner + legacy namespace(kind) + edit_id; EXISTING requires lesson and base revision
 - 의미 보완: 같은 레슨/입력안에서 여러 편집 발생의 ID와 수명 구별. 편집 동작, 편집값, 저장 초안 및 확정 내용은 별개.; R3 직접 의미 검증 범위 밖. 기존 R2 후보 유지.
 
-**레슨 관리 상태** (`ST.EDIT_LIFECYCLE`)
+**편집 생명주기** (`ST.EDIT_LIFECYCLE`)
 
 | 상태 용어 | 식별값 |
 | --- | --- |
@@ -599,7 +614,7 @@
 - 식별 범위: owner + edit_id; exact input_plan and base_version
 - 의미 보완: 정확 입력안 기반 편집 발생. 레슨 편집과 별도 범위; SAVED의 원자 효과와 편집 저장 계약 HOLD.
 
-**화면 접근 증표 생명주기** (`ST.INPUT_EDIT_LIFECYCLE`)
+**입력안 편집 생명주기** (`ST.INPUT_EDIT_LIFECYCLE`)
 
 | 상태 용어 | 식별값 |
 | --- | --- |
@@ -630,7 +645,13 @@
 - 의미: 동작 종류가 아닌 정확 발생 ID/세대; 입력·출력·상태 조합과 구별. 접속 발생 ID; 접속 행위·브라우저 상태·인증은 별개.
 - 식별 범위: visit_id
 - 의미 보완: 동작 종류가 아닌 정확 발생 ID/세대; 입력·출력·상태 조합과 구별. 접속 발생 ID; 접속 행위·브라우저 상태·인증은 별개.; R3 직접 의미 검증 범위 밖. 기존 R2 후보 유지.
-- 독립 상태: 별도 상태 정의 확인 필요
+**접속 생명주기** (`ST.VISIT_LIFECYCLE`)
+
+| 상태 용어 | 식별값 | 의미 |
+|---|---|---|
+| 열림 | ST.VISIT_LIFECYCLE.OPEN | 접속 문맥이 열려 있음 |
+| 종료 | ST.VISIT_LIFECYCLE.CLOSED | 접속 문맥이 종료됨 |
+
 
 **구성 정보 후보 (이전 원장 정의; 정규 유형 재귀속 검토 필요)**
 
@@ -648,7 +669,7 @@
 - 식별 범위: realm + attempt_id; 외부는 owner/job/platform/generation
 - 의미 보완: 동작 종류가 아닌 정확 발생 ID/세대; 입력·출력·상태 조합과 구별. 서비스 인증 시도. 정확 realm/attempt; 로그인 입력과 결과 분리.; R3 직접 의미 검증 범위 밖. 기존 R2 후보 유지.
 
-**인증수단 연결 상태** (`ST.AUTH_ATTEMPT_PHASE`)
+**인증 시도 단계** (`ST.AUTH_ATTEMPT_PHASE`)
 
 | 상태 용어 | 식별값 |
 | --- | --- |
@@ -679,7 +700,7 @@
 - 식별 범위: realm + attempt_id; 외부는 owner/job/platform/generation
 - 의미 보완: 동작 종류가 아닌 정확 발생 ID/세대; 입력·출력·상태 조합과 구별. 외부 인증 시도. owner/job/platform/generation의 엄격한 격리; 자체 인증과 통합하지 않음.; R3 직접 의미 검증 범위 밖. 기존 R2 후보 유지.
 
-**인증수단 연결 상태** (`ST.AUTH_ATTEMPT_PHASE`)
+**인증 시도 단계** (`ST.AUTH_ATTEMPT_PHASE`)
 
 | 상태 용어 | 식별값 |
 | --- | --- |
@@ -710,7 +731,7 @@
 - 식별 범위: attempt_id + accepted + goal + session/generation + effect scope
 - 의미 보완: 동작 종류가 아닌 정확 발생 ID/세대; 입력·출력·상태 조합과 구별. 예약된 외부 쓰기 한 시도. 종료와 외부 효과 발생 여부 독립.; R3 직접 의미 검증 범위 밖. 기존 R2 후보 유지.
 
-**업무 실행 생명주기** (`ST.WRITE_ATTEMPT_PHASE`)
+**외부 쓰기 시도 단계** (`ST.WRITE_ATTEMPT_PHASE`)
 
 | 상태 용어 | 식별값 |
 | --- | --- |
@@ -740,7 +761,7 @@
 - 식별 범위: owner+kind+request key+exact target/new slot; 요청 digest 별도
 - 의미 보완: 내부 처리 발생 ID/멱등 키/세대와 요청·응답 값 분리. 처리 수명과 사용자가 결과를 알았는지 분리.
 
-**선택 생명주기** (`ST.COMMAND_COMMIT`)
+**명령 확정 상태** (`ST.COMMAND_COMMIT`)
 
 | 상태 용어 | 식별값 |
 | --- | --- |
@@ -779,7 +800,7 @@
 - 식별 범위: owner+selection_id+generation
 - 의미 보완: 동작 종류가 아닌 정확 발생 ID/세대; 입력·출력·상태 조합과 구별. 변경 가능한 선택 발생; 수락된 범위는 불변 별도.; R3 직접 의미 검증 범위 밖. 기존 R2 후보 유지.
 
-**자료 보유 상태** (`ST.SELECTION_LIFECYCLE`)
+**선택 생명주기** (`ST.SELECTION_LIFECYCLE`)
 
 | 상태 용어 | 식별값 |
 | --- | --- |
@@ -807,7 +828,7 @@
 - 식별 범위: owner+accepted_target_work_id+execution_generation
 - 의미 보완: 동작 종류가 아닌 정확 발생 ID/세대; 입력·출력·상태 조합과 구별. 수락된 목표/업무의 실행 세대; 종료와 목표 성공 구별.; R3 직접 의미 검증 범위 밖. 기존 R2 후보 유지.
 
-**명령 확정 상태** (`ST.WORK_LIFECYCLE`)
+**업무 실행 생명주기** (`ST.WORK_LIFECYCLE`)
 
 | 상태 용어 | 식별값 |
 | --- | --- |
@@ -827,7 +848,7 @@
 - 식별 범위: owner+read_request_id+generation
 - 의미 보완: 동작 종류가 아닌 정확 발생 ID/세대; 입력·출력·상태 조합과 구별. 정확 조회 요청 세대. 관측 기록 및 실제 외부 상태와 독립.; R3 직접 의미 검증 범위 밖. 기존 R2 후보 유지.
 
-**외부 쓰기 시도 단계** (`ST.READ_REQUEST_PHASE`)
+**조회 요청 단계** (`ST.READ_REQUEST_PHASE`)
 
 | 상태 용어 | 식별값 |
 | --- | --- |
@@ -845,7 +866,7 @@
 - 식별 범위: owner+right_request_id+process_generation
 - 의미 보완: 동작 종류가 아닌 정확 발생 ID/세대; 입력·출력·상태 조합과 구별. 권리 요청 한 처리 발생. 원 요청과 범위별 처리 결과 별개.; R3 직접 의미 검증 범위 밖. 기존 R2 후보 유지.
 
-**조회 요청 단계** (`ST.RIGHT_REQUEST_PHASE`)
+**권리 요청 처리 단계** (`ST.RIGHT_REQUEST_PHASE`)
 
 | 상태 용어 | 식별값 |
 | --- | --- |
@@ -883,7 +904,7 @@
 - 식별 범위: owner+preparation_id+generation+goal_ref
 - 의미 보완: 동작 종류가 아닌 정확 발생 ID/세대; 입력·출력·상태 조합과 구별. 정확 준비 세대/목표에 대한 검사 실행. 준비 완료와 준비 가능 판정 구별.; R3 직접 의미 검증 범위 밖. 기존 R2 후보 유지.
 
-**작업 공간 관리 상태** (`ST.PREP_PHASE`)
+**업무 준비 단계** (`ST.PREP_PHASE`)
 
 | 상태 용어 | 식별값 |
 | --- | --- |
@@ -902,7 +923,7 @@
 - 식별 범위: owner+platform+account_ref or expected_account_slot+work_ref+generation
 - 의미 보완: 동작 종류가 아닌 정확 발생 ID/세대; 입력·출력·상태 조합과 구별. 직접 인증→검증→차단의 외부 접근 발생/세대. 권한 판정 별도.; R3 직접 의미 검증 범위 밖. 기존 R2 후보 유지.
 
-**자료 수신 단계** (`ST.EXTERNAL_ACCESS_PHASE`)
+**외부 접근 단계** (`ST.EXTERNAL_ACCESS_PHASE`)
 
 | 상태 용어 | 식별값 |
 | --- | --- |
@@ -934,7 +955,7 @@
 - 식별 범위: owner+edit_id+extraction_request_id+generation
 - 의미 보완: 비정형 자료로부터 후보를 도출할 독립 실행 필요 시에만 생성. 정형 입력/단순 변환에는 발생 및 상태 없음; 독립 수명 필요성 R02/R03 확인.
 
-**업무 준비 단계** (`ST.EXTRACTION_PHASE`)
+**추출 실행 단계** (`ST.EXTRACTION_PHASE`)
 
 | 상태 용어 | 식별값 |
 | --- | --- |
@@ -959,7 +980,7 @@
 - 식별 범위: owner+receive_request_id+item_slot+generation
 - 의미 보완: 동작 종류가 아닌 정확 발생 ID/세대; 입력·출력·상태 조합과 구별. 자료 수신 항목별 시도; 자료 객체 존재와 결과 인지 구별.; R3 직접 의미 검증 범위 밖. 기존 R2 후보 유지.
 
-**추출 실행 단계** (`ST.MATERIAL_RECEIVE_PHASE`)
+**자료 수신 단계** (`ST.MATERIAL_RECEIVE_PHASE`)
 
 | 상태 용어 | 식별값 |
 | --- | --- |
@@ -977,7 +998,7 @@
 - 식별 범위: monitor_id+config_version+run_id
 - 의미 보완: 동작 종류가 아닌 정확 발생 ID/세대; 입력·출력·상태 조합과 구별. P2 설정 버전에 귀속한 개별 조회 실행. 설정 수명과 실행 수명 분리, 미활성.; R3 직접 의미 검증 범위 밖. 기존 R2 후보 유지.
 
-**자동 조회 설정 생명주기** (`ST.MONITOR_RUN_LIFECYCLE_CANDIDATE`)
+**자동 조회 실행 생명주기** (`ST.MONITOR_RUN_LIFECYCLE_CANDIDATE`)
 
 | 상태 용어 | 식별값 |
 | --- | --- |
@@ -996,7 +1017,7 @@
 - 식별 범위: realm + session_id; 외부 owner/job/account/generation
 - 의미 보완: 접근 자원 ID/세대, 발급/사용 동작 및 현재 권한 판정 분리. 서비스 접근 부여 세대. 인증 결과·토큰 원문·실제 권한 별도.; R3 직접 의미 검증 범위 밖. 기존 R2 후보 유지.
 
-**인증 시도 단계** (`ST.SESSION_GRANT`)
+**세션 접근 허용 상태** (`ST.SESSION_GRANT`)
 
 | 상태 용어 | 식별값 |
 | --- | --- |
@@ -1030,7 +1051,7 @@
 - 식별 범위: realm + session_id; 외부 owner/job/account/generation
 - 의미 보완: 접근 자원 ID/세대, 발급/사용 동작 및 현재 권한 판정 분리. 외부 접근 세션 자원. owner/job/account/generation 및 정리 의무; 비밀 보존 금지.; R3 직접 의미 검증 범위 밖. 기존 R2 후보 유지.
 
-**인증 시도 단계** (`ST.SESSION_GRANT`)
+**세션 접근 허용 상태** (`ST.SESSION_GRANT`)
 
 | 상태 용어 | 식별값 |
 | --- | --- |
@@ -1066,7 +1087,7 @@
 - 식별 범위: owner+grant_id+access_generation+purpose
 - 의미 보완: 접근 자원 ID/세대, 발급/사용 동작 및 현재 권한 판정 분리. 원격 viewer 1회 부여 자원. 토큰 원문·소비 이후 접근 권한 별도.; R3 직접 의미 검증 범위 밖. 기존 R2 후보 유지.
 
-**외부 접근 단계** (`ST.VIEWER_GRANT_LIFECYCLE`)
+**화면 접근 증표 생명주기** (`ST.VIEWER_GRANT_LIFECYCLE`)
 
 | 상태 용어 | 식별값 |
 | --- | --- |
@@ -2101,7 +2122,7 @@
 - 식별 범위: binding_id + account_id + PASSWORD + exact verifier reference
 - 의미 보완: 독립 참조 관계 유지; 관계 사실과 권한/현재 유효성 판정 구별.; R3 직접 의미 검증 범위 밖. 기존 R2 후보 유지.
 
-**계정 접근 정책** (`ST.CREDENTIAL_BINDING`)
+**인증수단 연결 상태** (`ST.CREDENTIAL_BINDING`)
 
 | 상태 용어 | 식별값 |
 | --- | --- |
@@ -2126,7 +2147,7 @@
 - 식별 범위: binding_id + account_id + provider + provider subject key
 - 의미 보완: 독립 참조 관계 유지; 관계 사실과 권한/현재 유효성 판정 구별.; R3 직접 의미 검증 범위 밖. 기존 R2 후보 유지.
 
-**계정 접근 정책** (`ST.CREDENTIAL_BINDING`)
+**인증수단 연결 상태** (`ST.CREDENTIAL_BINDING`)
 
 | 상태 용어 | 식별값 |
 | --- | --- |
@@ -2305,6 +2326,14 @@
 | 플랫폼별 분류 후보 | LF.CATEGORY | 플랫폼별 분류 후보; 공식 외부 소속·규격과 기본 기능 채택 미확정 | O.PLATFORM_CATEGORY | 미정의 |
 
 ## 기본 동작
+
+### 요청
+
+- 식별자: `OP.REQUEST`
+- 의미: 지정 상대에게 목적과 실행 의사를 전달한다.
+- 입력 → 출력: 요청 대상·명령 종류·범위·입력·상관 키 → 요청값 또는 전달 결과.
+- 요청의 수신, 수락 및 실제 수행은 별개다.
+- 수행 주체·허용 대상·구체 조건·오류: 개별 조합 검증 미완료.
 
 ### 제공
 
