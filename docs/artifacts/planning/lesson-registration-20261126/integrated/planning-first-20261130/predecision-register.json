@@ -1,0 +1,430 @@
+{
+  "id": "TASK-058-PLANNING-FIRST-20261130",
+  "kind": "working_design_baseline_and_predecision_register",
+  "status": "in_review_not_adopted",
+  "owner": "R01",
+  "task_ref": "docs/artifacts/tasks/TASK-058.json",
+  "phase_intent_ref": "docs/human/phase-intents/PHASE-20261126-01.md",
+  "base_commit": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+  "branch": "r01/task-058-planning-first-design-20261130",
+  "purpose": "기획 V1.2로부터 필요한 서비스 동작과 의미 구조를 독립적으로 도출하기 전에, 기획·확정 합의·재사용 가능한 검증 원칙·미결 설계 사항을 구분하고 의존 순서에 따라 하나씩 결정한다. 기존 설계안의 재작성이나 단순 매핑이 목적이 아니다.",
+  "authority_and_scope": {
+    "user_direction_summary": "새 브랜치에서 새 기준으로 설계를 진행하고, 설계 전에 결정해야 할 사항부터 순차적으로 확인한다. 기존 설계의 불변/명시 합의 사항과 용어 정규화 기준은 참고한다.",
+    "existing_authority_unchanged": true,
+    "notes": [
+      "현재 Phase와 TASK-058의 책임 범위 안에서 작업 후보를 작성한다. 별도 TASK 배정, 현행 main 계약 폐기, 팀원 작업 재배정 및 구현 재개는 하지 않는다.",
+      "기존 승인 계약은 통합 시까지 현행 적용된다. 새 후보가 충돌하면 권위·변경 이유·영향과 관련 owner를 확인하고 R01 결정 후 교체한다.",
+      "공개 자료 조사 및 mock-only 제한 유지. 실제 플랫폼 로그인·인증정보 취급·외부 효과/자동화 실행 금지.",
+      "기획의 조건부 가설, 실제 지원 플랫폼, MVP 범위, 운영 허용을 기획안 참조만으로 최종 승인하지 않는다."
+    ]
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "role": "planning_baseline",
+      "path": "docs/artifacts/planning/lesson-registration-20261123/proposal-v1.2.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+      "status": "adopted_as_design_input_not_final_product_scope",
+      "note": "P01~P03, F01~F29, E01~E05 조건부, 7개 플랫폼 조사 및 확장성; 범위/실제 지원/MVP는 별도 판단"
+    },
+    {
+      "id": "S02",
+      "role": "authority",
+      "path": "docs/human/phase-intents/PHASE-20261126-01.md",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+      "status": "active"
+    },
+    {
+      "id": "S03",
+      "role": "authority",
+      "path": "docs/human/INTENT.md",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+      "status": "active",
+      "note": "INTENT-DESIGN-003: 사용자 문제·가치→핵심 피처→사용자 스토리(서비스 범위)→DB→API·프로토콜"
+    },
+    {
+      "id": "S04",
+      "role": "authority",
+      "path": "docs/adr/ADR-004_레슨_3종_관리.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+      "status": "confirmed"
+    },
+    {
+      "id": "S05",
+      "role": "authority",
+      "path": "docs/human/responses/HRESP-20261130-05_lesson-three-copies.md",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+      "status": "confirmed"
+    },
+    {
+      "id": "S06",
+      "role": "operational_state",
+      "path": "docs/artifacts/state/current.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+      "status": "active"
+    },
+    {
+      "id": "S07",
+      "role": "existing_adopted_design_index",
+      "path": "docs/design/lesson-registration/CURRENT-DESIGN.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+      "status": "current_integration_reference_not_new_design_input_by_default"
+    },
+    {
+      "id": "S08",
+      "role": "reusable_method",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/subject-normalization-v0.8/TERM-NORMALIZATION-VALIDATION-V1.1.md",
+      "ref": "a4595023f92be60e2ff7270fdcc8b9053ad7afe1",
+      "status": "reference_proposed_rules_V01_V18",
+      "note": "분류·원자성·식별·권한·상태·관계·전이·오류·추적·범위·최소성·재현성 기준. 적용 가능한 기준을 재사용하되 기존 ID 유지/매핑은 새 설계의 의무로 두지 않음."
+    },
+    {
+      "id": "S09",
+      "role": "prior_candidate_reference",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/subject-normalization-v0.8/TERM-SEMANTIC-CLOSEOUT-REVIEW-V1.3.md",
+      "ref": "a4595023f92be60e2ff7270fdcc8b9053ad7afe1",
+      "status": "not_final",
+      "note": "155 정의 후보, 228 동작 의미 후보, 1123 개별 계약의 재바인딩/의미 검증 미완료. 새 후보 독립 도출 후 누락 검사에 사용."
+    },
+    {
+      "id": "S10",
+      "role": "team_research_and_story_inputs",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/README.md",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+      "status": "reference_pending_individual_pin_review"
+    },
+    {
+      "id": "S11",
+      "role": "task_authority",
+      "path": "docs/artifacts/tasks/TASK-058.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+      "status": "active"
+    }
+  ],
+  "already_checked": [
+    {
+      "id": "C01",
+      "status": "confirmed",
+      "statement": "기획 V1.2는 후속 설계 입력. 기본 피처 F01~F29 및 조건부 E01~E05를 분리하여 조사한다.",
+      "sources": [
+        "S01",
+        "S02"
+      ]
+    },
+    {
+      "id": "C02",
+      "status": "confirmed",
+      "statement": "한 레슨의 세 종류 편집본·최신본·반영본만 논리적으로 관리. 편집본 저장은 다른 본을 변경하지 않고 확정 저장은 최신본 교체, 대상별 마지막 확인 반영값 유지. 전체 과거 확정본 누적 제외, 승인·실행·관측 근거의 보존은 별도. 레슨 식별 안정성 유지.",
+      "sources": [
+        "S04",
+        "S05"
+      ]
+    },
+    {
+      "id": "C03",
+      "status": "confirmed",
+      "statement": "7개 플랫폼 조사/확장성은 설계 근거이며 7개 모두의 실제 기능 구현을 뜻하지 않는다. 실제 지원·MVP·외부 실행 권한은 별개.",
+      "sources": [
+        "S01",
+        "S02",
+        "S06"
+      ]
+    },
+    {
+      "id": "C04",
+      "status": "confirmed",
+      "statement": "기획/서비스 범위→DB→API 순서 및 R01 통합 책임. 새 브랜치의 후보는 현행 공유 계약을 자동으로 대체하지 않는다.",
+      "sources": [
+        "S02",
+        "S03",
+        "S06",
+        "S07",
+        "S11"
+      ]
+    },
+    {
+      "id": "C05",
+      "status": "confirmed_planning_requirement",
+      "statement": "외부 업무는 정확 대상·권한·승인·실행 조건 일치 및 중복 방지 조건을 충족해야 한다. 결과 불명과 실패·미발생을 구별하며 확인되지 않은 반영으로 기존 확인값을 덮어쓰지 않는다. 외부 취소/원복 보장 없음. 기본 업무 인증은 일시적이고 외부 비밀번호·인증코드는 서비스가 수집·저장하지 않는다.",
+      "sources": [
+        "S01",
+        "S04"
+      ],
+      "note": "구체 기술/정책 및 개별 외부 권한 확인은 후속."
+    }
+  ],
+  "invariant_method_candidates": [
+    {
+      "id": "I01",
+      "statement": "주체는 실제 수행자. 계정·역할·권한·인증 여부를 주체와 구별.",
+      "rules": [
+        "V01",
+        "V03",
+        "V07"
+      ]
+    },
+    {
+      "id": "I02",
+      "statement": "객체/값/관계/상태/판정/동작/문맥/규칙의 의미를 분리하고 필요한 최소 단위만 정의. 객체에 독립 식별이 필요한 이유를 확인.",
+      "rules": [
+        "V01",
+        "V02",
+        "V16",
+        "V17"
+      ]
+    },
+    {
+      "id": "I03",
+      "statement": "대상·소유/부모·위치·범위를 정확히 지정할 수 있게 하고, 생성 전 부재/미입력/빈 값/삭제 의도를 구별.",
+      "rules": [
+        "V03",
+        "V04",
+        "V05",
+        "V09"
+      ]
+    },
+    {
+      "id": "I04",
+      "statement": "독립적으로 변화하는 상태 축을 분리. 실제 상태와 관측 가능성/관측값/판정을 구분하고, 각 가변 객체의 초기·종료 및 전이를 동작/사건과 연결.",
+      "rules": [
+        "V06",
+        "V10",
+        "V11",
+        "V12"
+      ]
+    },
+    {
+      "id": "I05",
+      "statement": "동작의 수행자, 대상 집합, 효과, 조건과 권한, 결과 및 후속 연결을 의미적으로 명시. 요청/실제 처리/외부 반영/관측 분리.",
+      "rules": [
+        "V07",
+        "V08",
+        "V09",
+        "V10",
+        "V13"
+      ]
+    },
+    {
+      "id": "I06",
+      "statement": "기획·필요한 지원 동작·플랫폼 근거로 필요성과 범위 검증. 구조 검증과 의미 검증을 구별하며 미확인은 보존.",
+      "rules": [
+        "V14",
+        "V15",
+        "V16",
+        "V18"
+      ]
+    }
+  ],
+  "predecision_register": [
+    {
+      "id": "D01",
+      "order": 1,
+      "status": "review_next",
+      "depends_on": [],
+      "question": "새 공통 설계에서 서비스 전체 범위와 MVP·조건부·제외 범위를 어떻게 분리하고 필요한 지원 동작을 어디까지 포함할 것인가?",
+      "recommendation": "F01~F29 전체를 공통 설계 후보 범위로 삼고 E01~E05는 조건부 후보로 분리(기본 설계 및 필수 MVP 제외). 기획 §11.3 제외 유지. 핵심 피처가 성립하는 데 필요한 계정/소유/인증/데이터 관리/예외 등 지원 동작은 필요성 확인 후 포함 후보로 도출. 기획 근거가 없는 기능은 별도 범위 결정. 실제 MVP·지원 채널·외부 실행 권한은 따로 판단.",
+      "alternatives": [
+        "당장 MVP만 설계",
+        "전체 제품과 조건부 확장까지 한 번에 확정"
+      ],
+      "why_first": "용어의 필요성·사용자 스토리 전체 범위를 결정하므로 다른 도메인 결정에 앞선다.",
+      "sources": [
+        "S01",
+        "S02",
+        "S03"
+      ],
+      "authority": "R01",
+      "decision": null
+    },
+    {
+      "id": "D02",
+      "order": 2,
+      "status": "pending",
+      "depends_on": [
+        "D01"
+      ],
+      "question": "서비스가 관리하는 주체·소유 단위와 자체 계정/외부 계정의 역할, 관계, 권한 경계는 무엇인가?",
+      "recommendation": "실제 수행 주체(사용자·내부 시스템·외부 시스템)와 계정·역할·인증·권한 판정을 분리. 자체 계정의 소유 및 외부 계정 연결의 필요 범위 결정. 인증 수단/세부 보존 기간은 필요하지 않으면 후속.",
+      "sources": [
+        "S01",
+        "S08"
+      ],
+      "decision": null
+    },
+    {
+      "id": "D03",
+      "order": 3,
+      "status": "pending",
+      "depends_on": [
+        "D01",
+        "D02"
+      ],
+      "question": "레슨 한 개가 의미하는 관리 단위 및 여러 레슨 구분, 레슨 내부 공통/플랫폼별 정보 및 자료의 소유·재사용 경계는 무엇인가?",
+      "recommendation": "ADR-004 세 종류는 유지. 같은 과목의 서로 다른 레슨을 구분할 기준, 공통 정보와 플랫폼별 차이를 관리하는 의미 단위, 편집·확정·반영의 소속 범위만 결정. 자료 재사용/항목 범위는 실제 필요성으로 판단.",
+      "sources": [
+        "S01",
+        "S04",
+        "S05",
+        "S10"
+      ],
+      "decision": null
+    },
+    {
+      "id": "D04",
+      "order": 4,
+      "status": "pending",
+      "depends_on": [
+        "D02",
+        "D03"
+      ],
+      "question": "외부 플랫폼의 계정·관리 대상(게시/상품/프로필 등)과 레슨 간 식별·연결 범위 및 허용 업무는 무엇인가?",
+      "recommendation": "7개 플랫폼 증거를 통해 독립적으로 관리 가능한 대상을 구별. 단일 레슨=단일 게시물로 가정하지 않음. 최초/추가 등록·수정·갱신·조회와 연결 해제/외부 삭제 범위를 분리하여 판단.",
+      "sources": [
+        "S01",
+        "S10"
+      ],
+      "decision": null
+    },
+    {
+      "id": "D05",
+      "order": 5,
+      "status": "pending",
+      "depends_on": [
+        "D01",
+        "D03",
+        "D04"
+      ],
+      "question": "등록 준비에서 원본, 보완, 플랫폼 변환, 승인할 정보의 관계와 사용자가 결정해야 하는 경계는 무엇인가?",
+      "recommendation": "정보 제공·검증·변환·보완·승인을 의미 효과에 따라 분리. 별도 추출 객체/입력안 저장/버전 등의 필요성은 실제 사용 동작 근거로 판단.",
+      "sources": [
+        "S01",
+        "S04",
+        "S08",
+        "S10"
+      ],
+      "decision": null
+    },
+    {
+      "id": "D06",
+      "order": 6,
+      "status": "pending",
+      "depends_on": [
+        "D02",
+        "D04",
+        "D05"
+      ],
+      "question": "외부 업무의 요청·승인·실행·결과를 어떤 단위로 식별하며 사용자와 시스템의 책임은 어디까지인가?",
+      "recommendation": "다중 대상 요청과 대상별 실행 결과를 구별, 승인 입력·정확 대상·허용 범위 일치 및 결과 불명 재확인 조건 유지. 최종 제출 주체/경로는 플랫폼 근거에 따라 결정. 구체 멱등 키·전송 서명은 후속.",
+      "sources": [
+        "S01",
+        "S04",
+        "S07",
+        "S10"
+      ],
+      "decision": null
+    },
+    {
+      "id": "D07",
+      "order": 7,
+      "status": "pending",
+      "depends_on": [
+        "D04",
+        "D06"
+      ],
+      "question": "업무 완료와 외부 반영 확인의 의미, 외부 상태와 서비스 결과/관측의 구분 및 실패·불명·부분 성공 시 후속 책임은 무엇인가?",
+      "recommendation": "접수·심사·게시 등 실제 플랫폼 단계와 자체 업무 결과 분리. 확인된 대상별 반영 정보만 반영본 변경. 독립 관측 불가능은 미확인, 동일 작업 무조건 재실행 금지.",
+      "sources": [
+        "S01",
+        "S04",
+        "S10"
+      ],
+      "decision": null
+    },
+    {
+      "id": "D08",
+      "order": 8,
+      "status": "pending",
+      "depends_on": [
+        "D02",
+        "D03",
+        "D04",
+        "D06",
+        "D07"
+      ],
+      "question": "계정/레슨/자료/관리 연결/업무 기록의 종료 및 삭제와 외부 효과의 경계는 무엇인가?",
+      "recommendation": "내부 삭제·관리 연결 해제·외부 게시물 변경/삭제를 분리. 용어의 존재·의미·필수 상태에 영향 주는 생애주기만 선결정. 보존 기간·자동저장 주기·물리 삭제·복구 구현은 후속.",
+      "sources": [
+        "S01",
+        "S04",
+        "S05"
+      ],
+      "decision": null
+    }
+  ],
+  "work_sequence": [
+    {
+      "id": "W01",
+      "output": "기획 기준선과 확정 사항·검증 원칙 선별",
+      "done_when": "근거 고정 및 확인/후보/미결 상태 구분",
+      "status": "initial_review_done"
+    },
+    {
+      "id": "W02",
+      "output": "선행 결정 원장",
+      "done_when": "각 질문에 대해 승인/보류/근거 부족 구분, 영향받는 후속 단계 명시; 용어 구조를 막는 결정 우선",
+      "status": "in_progress"
+    },
+    {
+      "id": "W03",
+      "output": "기획 기반 독립 동작 후보",
+      "done_when": "F01~F29 각각의 필요한 행동과 예외·지원 행동 근거 및 E/제외 분리; 자연어 후보 수준",
+      "status": "not_started"
+    },
+    {
+      "id": "W04",
+      "output": "최소 공통 용어",
+      "done_when": "필요한 모든 개념 식별·의미·상태·관계·동작과 조건·대상 집합을 정의; 이전 후보는 독립 도출 이후 대조",
+      "status": "not_started"
+    },
+    {
+      "id": "W05",
+      "output": "사용자 스토리/서비스 동작 원장 및 범위 결정",
+      "done_when": "정상·오류·반복 흐름 SVO 및 시스템 동작 분리, 필요성·누락·도달성 검증; 범위 R01 승인",
+      "status": "not_started"
+    },
+    {
+      "id": "W06",
+      "output": "정책 및 논리 DB·ERD",
+      "done_when": "상태/동작 계약의 미결 해소, 7개 플랫폼 표현 가능성 및 데이터 제약 검증",
+      "status": "not_started"
+    },
+    {
+      "id": "W07",
+      "output": "API·프로토콜·기능/UI·상세 설계와 영향 대조",
+      "done_when": "현행 구현/공유 계약과 차이 및 owner 협의, 검증 결과 확인 후 통합",
+      "status": "not_started"
+    }
+  ],
+  "decision_protocol": [
+    "한 번에 현재 질문 1개만 사용자에게 제시. 이미 권위 있는 결정을 확인한 항목은 다시 승인 요청하지 않는다.",
+    "질문마다 기획 근거, 권장안, 대안 및 후속 설계 영향, 미확인 근거를 제공한다.",
+    "R01의 명시적 응답이 있을 때만 decision과 근거·일자·영향 기록을 갱신한다. AI 제안을 확정으로 승격하지 않는다.",
+    "선행 결정 중 서비스 존재/의미를 바꾸지 않는 세부 정책·기술 결정은 후속 단계로 이동. 후속 반증은 상위 결정 재검토로 반환.",
+    "W03~W05에서 발견되는 의미 변경 사항은 필요한 결정만 원장에 추가; 전수 용어 원장 규모를 목표로 삼지 않는다."
+  ],
+  "verification": {
+    "verified": [
+      "main HEAD와 base commit 확인",
+      "기획안 README, V1.2 읽기용 본문 F01~F29·E01~E05 및 §11 확인",
+      "현재 Phase, CURRENT 상태, TASK-058 범위, ADR-004/HRESP 및 기존 설계 권위 구별",
+      "이전 용어 V1.1 검증 규칙·V1.3 미완료 보고 확인"
+    ],
+    "not_verified": [
+      "팀원별 최신 개별 브랜치 및 7개 플랫폼 공식 근거 전체 대조",
+      "기존 모든 승인 계약 전수 영향 평가",
+      "개별 용어·동작의 의미·완전성 검사",
+      "제품 동작/실행 테스트 및 문서 생성기 --check"
+    ],
+    "limits": "초기 검토 원장만 생성; 기존 정본 및 생성 프로젝션 미변경. JSON 구조는 작성 후 재조회로 확인한다."
+  }
+}
