@@ -62,8 +62,8 @@ def main():
         db.execute("INSERT INTO lesson_edits VALUES ('E1','L1','A',NULL,1,'{}','open',NULL,?)", (T0,))
         checks["second open edit for the lesson rejected"] = rejected(
             db, "INSERT INTO lesson_edits VALUES ('E2','L1','A',NULL,2,'{}','open',NULL,?)", (T0,))
-        checks["edit based on a missing revision rejected"] = rejected(
-            db, "INSERT INTO lesson_edits VALUES ('E2','L1','A',5,2,'{}','discarded',NULL,?)", (T0,))
+        checks["edit base_revision 0 rejected (none = NULL)"] = rejected(
+            db, "INSERT INTO lesson_edits VALUES ('E2','L1','A',0,2,'{}','discarded',NULL,?)", (T0,))
         checks["saved edit without revision rejected"] = rejected(
             db, "UPDATE lesson_edits SET state='saved' WHERE edit_id='E1'")
 
@@ -75,9 +75,9 @@ def main():
                    " confirmed_at=?, expires_at=? WHERE command_id='C1'", (T0, T30))
         db.execute("COMMIT")
         checks["revision 0 rejected (starts at 1)"] = rejected(
-            db, "INSERT INTO lesson_revisions VALUES ('L1',0,'{}',NULL,'C1',?)", (T0,))
-        checks["duplicate (lesson_id, revision) rejected"] = rejected(
-            db, "INSERT INTO lesson_revisions VALUES ('L1',1,'{}',NULL,'C1',?)", (T0,))
+            db, "UPDATE lesson_revisions SET revision=0 WHERE lesson_id='L1'")
+        checks["second latest row for the lesson rejected"] = rejected(
+            db, "INSERT INTO lesson_revisions VALUES ('L1',2,'{}',NULL,'C1',?)", (T0,))
         checks["new open edit on revision 1 allowed after commit"] = not rejected(
             db, "INSERT INTO lesson_edits VALUES ('E3','L1','A',1,2,'{}','open',NULL,?)", (T0,))
         checks["reused generation rejected"] = rejected(
@@ -115,6 +115,28 @@ def main():
         db.execute("UPDATE registrations SET job_state='active' WHERE registration_id='R1'")
         checks["lesson link frozen after acceptance"] = rejected(
             db, "UPDATE registrations SET lesson_id=NULL, lesson_revision=NULL WHERE registration_id='R1'")
+
+        # Latest-only retention (11/30 team meeting): a commit replaces the single latest row.
+        db.execute("BEGIN IMMEDIATE")
+        db.execute("INSERT INTO lesson_revisions VALUES ('L1',2,'{\"v\":2}',NULL,'CR',?) ON CONFLICT(lesson_id) DO UPDATE"
+                   " SET revision=excluded.revision, content_json=excluded.content_json, command_id=excluded.command_id,"
+                   " committed_at=excluded.committed_at", (T0,))
+        db.execute("UPDATE lessons SET latest_revision=2 WHERE lesson_id='L1'")
+        db.execute("COMMIT")
+        rows = db.execute("SELECT revision, content_json FROM lesson_revisions WHERE lesson_id='L1'").fetchall()
+        checks["commit replaces the single latest row"] = rows == [(2, '{"v":2}')]
+        checks["registration on an older revision rejected after new commit"] = rejected(db, reg, ("R5", "A", T0, T0, 6, "L1", 1))
+        checks["registration on the new latest revision allowed"] = not rejected(db, reg, ("R6", "A", T0, T0, 7, "L1", 2))
+        checks["accepted registration keeps its frozen revision"] = db.execute(
+            "SELECT lesson_revision FROM registrations WHERE registration_id='R1'").fetchone()[0] == 1
+
+        # Registered copy (등록본): one entry per lesson and external target, replaced on confirmation.
+        regv = "INSERT INTO lesson_registered_values VALUES ('L1','kmong|acct|listing','kmong','listing',?,?,'{}',?)"
+        checks["registered value for a target allowed"] = not rejected(db, regv, ("R1", 1, T0))
+        checks["second registered value for the same target rejected"] = rejected(db, regv, ("R6", 2, T0))
+        db.execute("UPDATE lesson_registered_values SET registration_id='R6', lesson_revision=2 WHERE lesson_id='L1'")
+        checks["registered value replaced in place on new confirmation"] = db.execute(
+            "SELECT count(*), max(lesson_revision) FROM lesson_registered_values WHERE lesson_id='L1'").fetchone() == (1, 2)
 
     failed = [name for name, ok in checks.items() if not ok]
     for name, ok in checks.items():
