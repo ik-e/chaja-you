@@ -8,15 +8,49 @@
 
 ```mermaid
 erDiagram
-  users ||--o{ sources : owns
-  sources ||--o{ source_revisions : confirms
-  sources o|--o{ source_edits : edits
-  users ||--o{ source_edits : owns
-  sources ||--o{ platform_objects : links
-  sources ||--o{ work_requests : requests
-  work_requests ||--o{ work_targets : contains
-  work_targets ||--o{ attempts : attempts
-  work_targets ||--o{ effects : effects
+  users ||--o{ sources : "owner_id"
+  sources ||--o{ assets : "source_id"
+  users ||--o{ platform_accounts : "owner_id"
+  platform_accounts ||--o{ platform_objects : "account_id"
+  platform_objects o|--o{ platform_objects : "parent_id"
+  sources o|--o{ platform_objects : "source_id"
+  users ||--o{ work_requests : "owner_id"
+  sources o|--o{ work_requests : "source_id"
+  work_requests ||--o{ work_targets : "request_id"
+  platform_accounts o|--o{ work_targets : "account_id"
+  platform_objects o|--o{ work_targets : "object_id"
+  work_targets o|--o{ work_targets : "prior_target_id"
+  users ||--o{ commands : "owner_id"
+  sources o|--o{ commands : "source_id"
+  work_requests o|--o{ commands : "work_request_id"
+  users ||--o{ access_contexts : "owner_id"
+  work_targets o|--o{ access_contexts : "target_id"
+  platform_accounts o|--o{ access_contexts : "expected_account_id"
+  platform_accounts o|--o{ access_contexts : "verified_account_id"
+  work_targets o|--o{ attempts : "target_id"
+  access_contexts ||--o{ attempts : "access_id"
+  platform_objects o|--o{ attempts : "object_id"
+  work_targets ||--o{ effects : "target_id"
+  attempts o|--o{ effects : "attempt_id"
+  effects o|--o{ effects : "prior_effect_id"
+  platform_objects o|--o{ effects : "object_id"
+  users ||--o{ history : "owner_id"
+  work_targets o|--o{ history : "target_id"
+  attempts o|--o{ history : "attempt_id"
+  effects o|--o{ history : "effect_id"
+  platform_objects o|--o{ history : "object_id"
+  access_contexts o|--o{ history : "access_id"
+  commands o|--o{ history : "command_id"
+  sources o|--o{ history : "source_id"
+  platform_accounts o|--o{ history : "account_id"
+  platform_objects o|--o{ history : "related_object_id"
+  sources ||--o{ source_edits : "source_id"
+  users ||--o{ source_edits : "owner_id"
+  sources ||--o{ source_revisions : "source_id"
+  commands ||--o| source_revisions : "command_id (unique)"
+  source_revisions o|--o{ source_edits : "(source_id, base_revision)"
+  source_revisions o|--o{ sources : "(id, revision) latest"
+  source_revisions o|--o{ work_targets : "lesson + prepared_source_revision (Store)"
 ```
 
 ## 신규 데이터 사전
@@ -465,3 +499,42 @@ R03은 등록의 레슨 연결과 API lesson_revision의 의미를 확인했습�
 **16:07 R03 후속 반영** — Issue.field와 hold_reason_field는 실제 계약 필드의 JSON Pointer를 사용합니다. 예시는 /title과 /packages/0/period입니다. PrepareInput·Preparation의 공통 형식을 유지하고, Store가 레슨 버전·프로필·준비 세대·입력 digest를 기록해 늦은 불일치 결과를 제외합니다. H4·H5 공통 입력 변경은 R01에게 전달됐으며 R04 화면 동작과 R01 반영은 대기입니다. 동일 내용 확정 저장은 아래 R03 수용 계약을 따르며 화면 동작은 협의 중입니다.
 
 **R03 16:17 저장 계약 수용** — 동일 키와 소유권을 확인하고 기준 버전·초안 세대를 검사한 뒤 최신 확정본과 비교합니다. 객체 키 순서는 정렬하고 배열 순서와 자료 참조는 유지하며 시스템 값은 제외합니다. 최초 확정에는 비교를 적용하지 않습니다. 동일하면 새 버전 없이 422 VALIDATION_FAILED와 reason=no_change를 반환하고 열린 초안을 유지하며 명령을 rejected로 기록합니다. 동일 키에는 기존 응답을 재반환합니다. R03 재검증 명세 HV-25·26과 연결하며 제품 실행 검증과 R04 화면 문구는 대기입니다. 근거는 R03 커밋 2da3d0d입니다.
+
+## 멘토링 검토 사례 — 월 4회 20만 원 크몽 재준비
+
+[크몽 입력 확인 자료](../../artifacts/planning/lesson-registration-20261126/R02/kmong-user-confirmation.json)의 등록 화면 관찰과 합성 예시를 연결했습니다. 합성 레슨의 이전 가격은 24만 원이며 등록안은 수락 전입니다. 외부 제출·심사·실제 반영은 검증하지 않았습니다. “월 4회”는 강사의 수업 설명입니다. 크몽 작성안의 가격 단위는 VAT 포함 패키지 전체 금액이고, 작업 기간의 공식 의미는 미확인입니다.
+
+| 사용자 행동 | 입력 근거·예시 | DB·API 흐름 | 오류 화면·복구 |
+|---|---|---|---|
+| 강사가 레슨 가격을 월 4회 총 20만 원으로 수정하고 임시저장한다 | 합성 예시: 60분×4회, 200000 KRW(VAT 포함), 이전 총액 240000원 | saveDraft → source_edits.content, generation 증가. 최신 확정본 revision 3 유지 | 충돌이면 409와 실제 conflicts를 표시하고 입력 보존 |
+| 강사가 수정한 초안을 확정한다 | 가격 단위 package, 횟수 4, 회당 60분 | commitLesson → source_revisions r4, sources.revision=4, 초안 saved, commands 영수증 원자 커밋 | 동일 내용이면 422 no_change 및 초안 유지. 응답 단절은 동일 키 조회 |
+| 강사가 수락 전 크몽 등록안에서 최신 레슨 버전을 골라 다시 준비한다 | 크몽 R02 관찰 기록: VAT 포함 패키지 총액, 1회 시간, 레슨 횟수. 50000원은 환산값 | H5에 lesson_id+lesson_revision=4를 넘기는 제안. 이전 준비 결과 무효화. 기존 SourceView로 IF-03 실행 후 준비 기준과 준비 세대 기록 | 기간의 의미·가격 단위 등 누락/미확인은 보류. 대표 사유와 실제 JSON Pointer의 필드에 다음 행동 표시 |
+| 강사가 새 크몽 작성안을 검토한다 | 합성 STANDARD: 총액 200000원, 4회, 60분. 작업 기간 30일·수정 0회는 예시 선택값 | Preparation.ready는 준비 완료. H7 수락 시에만 최신성 재검사·버전 고정. 예시는 준비 검토에서 종료 | 구버전이면 재준비 안내. 접수·공개·승인은 독립 관측 전 미확인 |
+
+### ERD 제약
+
+- 레슨당 열린 초안 최대 1건. 초안은 첫 임시저장부터 레슨 참조.
+- 최신 포인터와 초안의 기준·확정 포인터는 같은 레슨 버전에 한정.
+- 명령 한 건은 확정 버전 최대 하나. 승인된 작업의 준비 기준 버전은 고정.
+- 등록 제품 관계는 SQLite 트리거와 Store로 검증. 논리 그림의 업무 연결을 단일 FK로 가정하지 않음.
+
+### 14개 테이블 유지·통합 기준
+
+독립 식별·참조·유일성·수명주기·동시 쓰기·조회가 필요한 데이터는 관계로 유지. 부속 데이터의 구조가 가변적이고 독립 참조나 제약이 없으면 JSONB를 검토. 통합 전 조회 계획, 제약, 이관, 충돌 및 보존 효과 비교.
+
+| 관계 | R02 판단 |
+|---|---|
+| users | 유지. 인증 주체와 레슨·외부 계정의 소유권 기준. |
+| sources | 유지. 안정 ID와 최신 포인터를 관리하는 행이며 확정본과 쓰기 주기가 다름. |
+| assets | 유지. 여러 버전의 자료 참조와 권리·삭제를 독립 처리. |
+| platform_accounts | 유지. 계정 소유자와 권한 범위의 기준. |
+| platform_objects | 유지. 실제 외부 등록물 ID·부모·연결을 저장. 작성안은 work_targets의 JSONB에 유지. |
+| work_requests | 유지. 여러 목표와 승인 범위의 부모. 모든 요청이 1목표라는 계약과 기존 이관 근거가 생기면 targets 통합 검토. |
+| work_targets | 유지. 목표별 준비 버전·승인·부분 성공을 분리. 플랫폼별 입력만 JSONB. |
+| commands | 유지. 명령 키 유일성과 30일 영수증·만료 키 보존 주기. |
+| access_contexts | 유지. 검증 계정·접근 범위·세션 정리가 실행과 별도 수명주기를 가짐. |
+| attempts | 유지. 목표당 재시도와 독립 관측을 구분. |
+| effects | 유지. 외부 반영 판정과 재쓰기 차단을 시도 상태와 분리. |
+| history | 유지. 관측·판정 근거를 시간순으로 조회. 객체별 이력의 동일 조회 및 보존 조건이 검증되면 이력 표현 간소화 검토. |
+| source_revisions | 유지. 불변 확정본과 등록의 복합 참조를 DB 제약으로 보장. |
+| source_edits | 유지. 가변 초안·세대·열린 초안 유일성을 독립 관리. 동등한 제약과 이관을 입증할 경우에만 레슨 행에 편집 데이터 통합 검토. |
