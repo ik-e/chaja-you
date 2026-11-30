@@ -25,6 +25,8 @@ def rejected(db, sql, args=()):
         db.execute(sql, args)
     except sqlite3.IntegrityError:
         return True
+    except sqlite3.DatabaseError as exc:  # trigger RAISE(ABORT)
+        return 'lesson' in str(exc)
     return False
 
 
@@ -33,6 +35,8 @@ def main():
     with TemporaryDirectory() as tmp, closing(sqlite3.connect(Path(tmp) / "s.sqlite3", isolation_level=None)) as db:
         db.execute("PRAGMA foreign_keys=ON")
         db.executescript(PRODUCT_SCHEMA.read_text(encoding="utf-8"))
+        db.execute("ALTER TABLE registrations ADD COLUMN lesson_id TEXT")  # one-time migration in the draft
+        db.execute("ALTER TABLE registrations ADD COLUMN lesson_revision INTEGER")
         db.executescript(DRAFT_SCHEMA.read_text(encoding="utf-8"))
         db.executescript(DRAFT_SCHEMA.read_text(encoding="utf-8"))  # idempotent re-apply
         tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
@@ -90,6 +94,20 @@ def main():
         checks["expired key still blocks a new row"] = rejected(db, CMD + "('C3','A','lesson.commit','K','d3','reserved',?)", (T30,))
         checks["revision row survives command cleanup"] = db.execute(
             "SELECT count(*) FROM lesson_revisions WHERE command_id='C1'").fetchone()[0] == 1
+
+        # Registration -> lesson revision link (composite reference + owner, frozen after acceptance).
+        db.execute("INSERT INTO sources VALUES ('S1','A',NULL,'raw',?,1)", (T0,))
+        reg = ("INSERT INTO registrations(registration_id,owner_ref,source_id,selector,support,preparation_json,"
+               "answers_json,revision,auth_json,created_at,updated_at,seq,lesson_id,lesson_revision)"
+               " VALUES (?, ?, 'S1','kmong','supported','{}','[]',1,'{}',?,?,?,?,?)")
+        checks["legacy registration without lesson link allowed"] = not rejected(db, reg, ("R0", "A", T0, T0, 1, None, None))
+        checks["registration on own lesson revision allowed"] = not rejected(db, reg, ("R1", "A", T0, T0, 2, "L1", 1))
+        checks["registration on missing revision rejected"] = rejected(db, reg, ("R2", "A", T0, T0, 3, "L1", 9))
+        checks["registration on another owner's lesson rejected"] = rejected(db, reg, ("R3", "B", T0, T0, 4, "L1", 1))
+        checks["half lesson link rejected"] = rejected(db, reg, ("R4", "A", T0, T0, 5, "L1", None))
+        db.execute("UPDATE registrations SET job_state='active' WHERE registration_id='R1'")
+        checks["lesson link frozen after acceptance"] = rejected(
+            db, "UPDATE registrations SET lesson_id=NULL, lesson_revision=NULL WHERE registration_id='R1'")
 
     failed = [name for name, ok in checks.items() if not ok]
     for name, ok in checks.items():

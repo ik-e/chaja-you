@@ -94,3 +94,37 @@ CREATE TABLE IF NOT EXISTS lesson_revisions (
 --   UPDATE commands SET state='expired', request_digest=NULL, receipt_ref=NULL, scope_json=NULL,
 --          lesson_id=NULL
 --   WHERE state IN ('committed','rejected') AND expires_at <= :now;
+
+-- Registration -> lesson revision link (R02 6th reply). registrations is an existing product
+-- table: the two columns are added by a one-time migration, and because SQLite cannot add a
+-- composite FOREIGN KEY with ALTER TABLE, the triggers below enforce it together with the owner.
+-- Migration (run once, guarded by PRAGMA table_info(registrations)):
+--   ALTER TABLE registrations ADD COLUMN lesson_id TEXT;
+--   ALTER TABLE registrations ADD COLUMN lesson_revision INTEGER;
+-- Legacy registrations keep both NULL: H8/H9 reads unchanged, excluded from lesson summary.
+CREATE TRIGGER IF NOT EXISTS registrations_lesson_link_insert
+BEFORE INSERT ON registrations
+WHEN NEW.lesson_id IS NOT NULL OR NEW.lesson_revision IS NOT NULL
+BEGIN
+    SELECT RAISE(ABORT, 'lesson_id and lesson_revision must be set together')
+    WHERE NEW.lesson_id IS NULL OR NEW.lesson_revision IS NULL;
+    SELECT RAISE(ABORT, 'lesson revision not found for this owner')
+    WHERE NOT EXISTS (SELECT 1 FROM lesson_revisions r JOIN lessons l ON l.lesson_id = r.lesson_id
+                      WHERE r.lesson_id = NEW.lesson_id AND r.revision = NEW.lesson_revision
+                        AND l.owner_ref = NEW.owner_ref);
+END;
+CREATE TRIGGER IF NOT EXISTS registrations_lesson_link_update
+BEFORE UPDATE OF lesson_id, lesson_revision ON registrations
+BEGIN
+    -- I07: the lesson revision is frozen once the registration is accepted.
+    SELECT RAISE(ABORT, 'lesson link is frozen after acceptance')
+    WHERE OLD.job_state IS NOT NULL
+      AND (NEW.lesson_id IS NOT OLD.lesson_id OR NEW.lesson_revision IS NOT OLD.lesson_revision);
+    SELECT RAISE(ABORT, 'lesson_id and lesson_revision must be set together')
+    WHERE (NEW.lesson_id IS NULL) <> (NEW.lesson_revision IS NULL);
+    SELECT RAISE(ABORT, 'lesson revision not found for this owner')
+    WHERE NEW.lesson_id IS NOT NULL
+      AND NOT EXISTS (SELECT 1 FROM lesson_revisions r JOIN lessons l ON l.lesson_id = r.lesson_id
+                      WHERE r.lesson_id = NEW.lesson_id AND r.revision = NEW.lesson_revision
+                        AND l.owner_ref = NEW.owner_ref);
+END;
