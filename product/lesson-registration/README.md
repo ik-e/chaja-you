@@ -1,12 +1,16 @@
-# 제품 작업 공간 · TASK 배정 완료
+# 제품 작업 공간 · 이전 구현 기준선 보존
 
-R01은 공통 계약·개발 환경·통합만 담당한다. 플랫폼별 실행기는 R04(숨고), R05(크몽) 담당으로 별도 TASK 배정. R05 수신과 공수 추정은 확인했으며 다른 담당자의 수신·착수 및 가용성과 세부 일정은 협의한다. [활성 단계](../../docs/human/phase-intents/PHASE-20261125-01.md) · [배정 근거](../../docs/human/responses/HRESP-20261125-01_product-task-assignment.md) · [bootstrap CI](https://github.com/ik-e/chaja-you/actions/runs/45525881756).
+R01은 공통 계약·개발 환경·통합만 담당한다. 플랫폼별 실행기는 R04(숨고), R05(크몽) 담당으로 별도 TASK 배정. R05 수신과 공수 추정은 확인했으며 다른 담당자의 수신·착수 및 가용성과 세부 일정은 협의한다. [당시 구현 단계](../../docs/human/phase-intents/PHASE-20261125-01.md) · [배정 근거](../../docs/human/responses/HRESP-20261125-01_product-task-assignment.md) · [bootstrap CI](https://github.com/ik-e/chaja-you/actions/runs/45525881756).
 
 - [현행 설계 기준](../../docs/design/lesson-registration/CURRENT-DESIGN.md) · [AI 현행 인덱스](../../docs/design/lesson-registration/CURRENT-DESIGN.json) · [채택 전 고정 검토 스냅샷](https://github.com/ik-e/chaja-you/blob/d68406b895b344819eb7ed6c3524167789bfdb84/docs/design/lesson-registration/README.md)
 - [공통 계약](https://github.com/ik-e/chaja-you/blob/197987047ea9a305072bba3fdff816c5c37b0157/docs/artifacts/design/lesson-registration-20261124/common-integration-v1.json) · [결정 추적](https://github.com/ik-e/chaja-you/blob/197987047ea9a305072bba3fdff816c5c37b0157/docs/artifacts/design/lesson-registration-20261124/trace-index-v0.9.json)
 - [작업 공간 정본](WORKSPACE.json) · [replay 예시](fixtures/shared/replay.json). 원본 설계 파일을 복사해 별도 정본으로 만들지 않는다.
 
-## 승인된 공통 구현 계약
+## 현행 실행 경계
+
+이하 패키지/계약/pin/시험은 기존 구현 기준선과 책임 이력이다. 현재 [CURRENT](../../CURRENT.md) 및 [현행 Phase](../../docs/human/phase-intents/PHASE-20261130-01.md) · [4주차 운영 의도](../../docs/human/responses/HRESP-20261130-03_week4_design_to_implementation.md) 우선. TASK-048~054 신규 구현 보류; 12/2 영역별 설계 검토 및 R01의 명시적 재개/활성 상태 동기화 후 12/3부터 승인된 mock 영역만 진행 목표. 다른 owner 원본 변경 금지, R05 외부 IF 잠정, 실제 플랫폼 로그인·인증정보 취급·외부 실행·P2 활성 금지. 기존 코드·시험 근거와 WORKSPACE 이전 Phase pin 보존.
+
+## 승인된 공통 구현 계약 (이전 기준선)
 
 [공통 구현 규격](contracts/README.md) · [R01 결정](../../docs/human/responses/HRESP-20261125-02_common-implementation-binding.md) · [실행 근거](https://github.com/ik-e/chaja-you/actions/runs/45527624382). 기존 논리 계약과 pin은 유지한다. 각자 main의 승인된 공통 기준선을 자신의 브랜치에 병합하고 기준 SHA를 기록한 뒤 담당 영역만 수정한다. 세부 기술/실행 환경과 공수는 담당자 검토 후 조정한다.
 

@@ -24,11 +24,16 @@
 - [TASK-006 · R05 최소 구현 구조·통합 순서](TASK-006.md)
 - [TASK-007 · R01 MVP 범위 수렴](TASK-007.md)
 
-## 현재 사용자 스토리·플랫폼 조사 및 DB 설계 TASK
+## 현재 공통 및 상세 설계 TASK
+
+- [TASK-058 · R01 공통/통합](../../artifacts/tasks/TASK-058.json) · [TASK-060 · R02 데이터/DB/정보 준비](../../artifacts/tasks/TASK-060.json) · [TASK-061 · R03 시스템/API](../../artifacts/tasks/TASK-061.json) · [TASK-062 · R04 스토리/UI](../../artifacts/tasks/TASK-062.json) · [TASK-063 · R05 외부 실행/보안](../../artifacts/tasks/TASK-063.json).
+- [현행 Phase](../phase-intents/PHASE-20261130-01.md) 및 [주간 운영 의도](../responses/HRESP-20261130-03_week4_design_to_implementation.md). 12/2 구현 필수 인계·교차 검토, 12/3 승인 영역 mock 구현 목표. 현재 이전 구현 TASK는 비활성; R05 부재·외부 실행 금지 유지.
+
+## 이전 사용자 스토리·플랫폼 조사 단계 (입력 인계 이력)
 
 - [TASK-055 · R02 독립 조사](../phase-intents/PHASE-20261126-01.md) · [TASK-056 · R04 독립 조사](../phase-intents/PHASE-20261126-01.md) · [TASK-057 · R05 독립 조사](../phase-intents/PHASE-20261126-01.md) · [TASK-058 · R01 통합/DB 설계](../phase-intents/PHASE-20261126-01.md)
 
-공통 의도는 현재 Phase에 기록하며 담당별 TASK는 동일 공통 작업 계약을 참조한다. [작업 공간](../../artifacts/planning/lesson-registration-20261126/README.md)
+당시 공통 의도는 이전 Phase에 기록되어 있으며 조사 결과는 후속 상세 설계의 입력으로 참조한다. [작업 공간](../../artifacts/planning/lesson-registration-20261126/README.md)
 
 ## 이전 제품 개발 TASK (신규 구현 보류·원본 보존)
 

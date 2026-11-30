@@ -5,6 +5,9 @@
 
 [기획 V1.2](../artifacts/planning/lesson-registration-20261123/proposal-v1.2.md) · [DB 설계서](데이터베이스_스키마_설계서.md) · [openapi.json](submission-v1/openapi.json) · [examples.json](submission-v1/examples.json) · [피드백](../artifacts/planning/lesson-registration-20261123/instructor-feedback-20261126.json).
 
+> 11/30 운영 개정: [현행 Phase](../human/phase-intents/PHASE-20261130-01.md) 및 [R01 4주차 의도](../human/responses/HRESP-20261130-03_week4_design_to_implementation.md). 12/2 구현 필수 설계 기준선 검토, 12/3 승인된 mock 영역의 구현·잔여 설계 보완 목표, 12/4 결과서 및 중간 발표 초안 목표. 아래 11/26 설계값·시험·실적은 당시 잠정/검증 근거로 보존하며 최신 설계 채택 또는 재개/제출 승인 아님.
+
+
 ## 1. 공통 정보와 인증
 
 사용자가 원본을 저장하고 플랫폼/업무를 선택하여 준비·인증·승인·실행·결과 조회하는 서비스다. API는 JSON, UUID 식별자, UTC ISO 8601 시각을 사용한다. 오류는 Error, 목록은 owner 필터 및 cursor(최대 100건). GET은 저장된 자료/이전에 관측한 대상만 조회한다. 신규 외부 조회는 별도 status 업무로 요청한다.
@@ -80,7 +83,7 @@
   "scope_approved": true
 }
 ```
-12/3 합성 PREP로 실제 앱 응답·상태·권한 검증, 12/4 PREP 교체 후 동일 후보 D01–D06 재시험. 재접속 후 검증 세션으로 같은 job_id·결과·근거 조회, 외부 효과 0.
+12/2 설계·IF/시험 조건 검토 후 R01 재개 승인 영역에 한해 12/3 합성 PREP로 실제 앱 응답·상태·권한 검증, 12/4 PREP 교체 및 동일 후보 D01–D06 재시험 목표. 미인수 구간 보류. 재접속 후 검증 세션으로 같은 job_id·결과·근거 조회, 외부 효과 0.
 
 
 ### 3.0.1 크몽형 합성 필수 입력 및 검증
