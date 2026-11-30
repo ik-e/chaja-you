@@ -1,0 +1,4600 @@
+{
+  "id": "TERM-ACTION-COMBINATION-S3-R4-TRANSITIONS",
+  "status": "G4_STATE_TRANSITION_CANDIDATE_NOT_CANONICAL",
+  "source": [
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/term-state-relation-completeness-s2.json",
+      "commit": "efe830d4abfc3ce33e46b5dfe974fa8bc3549d26",
+      "blob": "7efa7a9a81877efd7f4d60ce9ae388888b6bd219"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/term-action-combination-s3-rows-1.json",
+      "commit": "efe830d4abfc3ce33e46b5dfe974fa8bc3549d26",
+      "blob": "ba428c2938d470c6fea596e95a6c2bb6a9334784"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/term-action-combination-s3-rows-2.json",
+      "commit": "efe830d4abfc3ce33e46b5dfe974fa8bc3549d26",
+      "blob": "1827dcf7deb2494675de514f4fb46195ad4361a0"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/term-action-combination-s3-rows-3.json",
+      "commit": "efe830d4abfc3ce33e46b5dfe974fa8bc3549d26",
+      "blob": "810e99eec6703904279a8a60921c68af7eb5ec07"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/term-action-combination-s3-rows-4.json",
+      "commit": "efe830d4abfc3ce33e46b5dfe974fa8bc3549d26",
+      "blob": "93d41f762a7a81f02e0aa0cc6dfb42443f0aab9c"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/term-action-combination-s3-r2-patches.json",
+      "commit": "efe830d4abfc3ce33e46b5dfe974fa8bc3549d26",
+      "blob": "97cc6b854e3139533091159c47de4d92fc1fefe2"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/term-action-combination-s3-r3-effects.json",
+      "commit": "efe830d4abfc3ce33e46b5dfe974fa8bc3549d26",
+      "blob": "d13b58344fd1d71fc9149b337dbe9c5d4fd72a35"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/term-action-combination-s3-r3-audit.json",
+      "commit": "efe830d4abfc3ce33e46b5dfe974fa8bc3549d26",
+      "blob": "1f3260d29c33ee64554b42ffe74053c3a0c88e94"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/subject-normalization-v0.8/term-contract-verification-v1.2.json",
+      "commit": "4e9e00720a09627fce206432e012a3c96802fedd",
+      "blob": "0f3a5186a27c038fa1144f4805e18e4cc7056209"
+    }
+  ],
+  "authority": "R01 TASK-058; no scope, IF, DB, product, main or external execution change",
+  "stats": {
+    "rows": 1123,
+    "legacy": 52,
+    "bindings": 53,
+    "unique_bindings": 46,
+    "source_counts": {
+      "AXIS_58_EXISTING_CANDIDATE": 38,
+      "S3_ROW": 12,
+      "TERM_DELTA_EXISTING": 3
+    },
+    "dispositions": {
+      "RETAIN_CANDIDATE": 35,
+      "SPLIT_ACCOUNT_RIGHTS": 3,
+      "CONTENT_CHANGE_NO_STATE_WRITE": 1,
+      "READ_NO_TRANSITION": 1,
+      "SPLIT_COMMAND_PROCESSING_RESULT": 4,
+      "INACTIVE": 4,
+      "SPLIT_ACCESS_PHASE_RESULT_FENCE": 3,
+      "UNBOUND_HOLD": 1
+    },
+    "active_axes": 23,
+    "graph_edges": 53,
+    "graph_status": {
+      "LEGACY_LINK_CANDIDATE": 43,
+      "NO_STATE_WRITE_CONTENT_ONLY": 1,
+      "MISSING_EXACT_END_ACTION_HOLD": 1,
+      "UNBOUND_HOLD": 1,
+      "SUPERSEDED_CANDIDATE_COMMAND_SPLIT": 7
+    },
+    "initial_slots": 26,
+    "initial_missing": 8,
+    "unresolved": [],
+    "semantic_pass": 0
+  },
+  "legacy_transitions": [
+    {
+      "id": "ST.VISIT_LIFECYCLE#1",
+      "axis": "ST.VISIT_LIFECYCLE",
+      "from": [
+        "OPEN"
+      ],
+      "to": "CLOSED",
+      "guard": "접속 종료 또는 만료 근거",
+      "owners": [
+        "CTX.VISIT"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 단일 귀속/세대/guard 확인 뒤 지정 상태 필드만 변경; 결과·정리 별개.",
+      "normalized_edges": [
+        [
+          "ST.VISIT_LIFECYCLE",
+          "OPEN",
+          "CLOSED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.VISIT.state"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "ACT.CLOSE_VISIT",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "CTX.VISIT"
+          ],
+          "label": "접속 문맥을 종료한다",
+          "guard": "종료/만료 확인",
+          "effect": "CLOSED; 로그아웃 또는 수락 업무 취소와 별개",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.VISIT.state"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.ACCOUNT_LIFECYCLE#1",
+      "axis": "ST.ACCOUNT_LIFECYCLE",
+      "from": [
+        "OPEN"
+      ],
+      "to": "DELETION_PENDING",
+      "guard": "정확 권리 요청 접수·삭제 제한 적용",
+      "owners": [
+        "OBJ.ACCOUNT"
+      ],
+      "status": "SPLIT_ACCOUNT_RIGHTS",
+      "note": "권리 요청 접수/제한 검토는 계정 관리 상태 변경 아님.",
+      "normalized_edges": [],
+      "required_state_fields": [],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "ACT.BEGIN_ACCOUNT_DELETION",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "OBJ.ACCOUNT"
+          ],
+          "label": "계정 관리 종료 처리를 개시한다",
+          "guard": "정확 개인정보 권리 요청 및 제한/진행 영향 검사",
+          "effect": "DELETION_PENDING",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.ACCOUNT_LIFECYCLE#2",
+      "axis": "ST.ACCOUNT_LIFECYCLE",
+      "from": [
+        "DELETION_PENDING"
+      ],
+      "to": "OPEN",
+      "guard": "삭제 요청 불인정/정당한 종료 처리 불성립 및 종료 효과 없음 확인",
+      "owners": [
+        "OBJ.ACCOUNT"
+      ],
+      "status": "SPLIT_ACCOUNT_RIGHTS",
+      "note": "권리 거절은 계정 복원/잠금 해제와 별개.",
+      "normalized_edges": [],
+      "required_state_fields": [],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "ACT.RESTORE_ACCOUNT_POLICY",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "OBJ.ACCOUNT"
+          ],
+          "label": "미성립한 계정 종료 처리를 해제한다",
+          "guard": "정확 거절/미성립 및 종료 효과 없음",
+          "effect": "OPEN",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.ACCOUNT_LIFECYCLE#3",
+      "axis": "ST.ACCOUNT_LIFECYCLE",
+      "from": [
+        "DELETION_PENDING"
+      ],
+      "to": "CLOSED",
+      "guard": "계정 관리 종료 확인; 실제 물리 삭제와 별도",
+      "owners": [
+        "OBJ.ACCOUNT"
+      ],
+      "status": "SPLIT_ACCOUNT_RIGHTS",
+      "note": "정확 관리 종료 효과 확인 시 OPEN→CLOSED. 물리 삭제와 별개.",
+      "normalized_edges": [
+        [
+          "ST.ACCOUNT_LIFECYCLE",
+          "OPEN",
+          "CLOSED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.ACCOUNT.lifecycle"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "ACT.CLOSE_ACCOUNT",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "OBJ.ACCOUNT"
+          ],
+          "label": "계정 관리를 종료한다",
+          "guard": "정확 처리 완료 근거 및 보존/정리 조건",
+          "effect": "CLOSED; 물리 삭제와 구별",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.ACCOUNT.lifecycle"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.ACCOUNT_ACCESS_POLICY#1",
+      "axis": "ST.ACCOUNT_ACCESS_POLICY",
+      "from": [
+        "ENABLED"
+      ],
+      "to": "LOCKED",
+      "guard": "정당한 계정 접근 제한 근거",
+      "owners": [
+        "OBJ.ACCOUNT"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 단일 귀속/세대/guard 확인 뒤 지정 상태 필드만 변경; 결과·정리 별개.",
+      "normalized_edges": [
+        [
+          "ST.ACCOUNT_ACCESS_POLICY",
+          "ENABLED",
+          "LOCKED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.ACCOUNT.access_policy"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "ACT.SET_ACCOUNT_LOCK",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "OBJ.ACCOUNT"
+          ],
+          "label": "계정 자체 접근 제한을 설정한다",
+          "guard": "정당 제한 근거 및 적용 권한",
+          "effect": "LOCKED",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.ACCOUNT.access_policy"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.ACCOUNT_ACCESS_POLICY#2",
+      "axis": "ST.ACCOUNT_ACCESS_POLICY",
+      "from": [
+        "LOCKED"
+      ],
+      "to": "ENABLED",
+      "guard": "제한 해제 권한과 근거; CLOSED 계정 접근 불허",
+      "owners": [
+        "OBJ.ACCOUNT"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 단일 귀속/세대/guard 확인 뒤 지정 상태 필드만 변경; 결과·정리 별개.",
+      "normalized_edges": [
+        [
+          "ST.ACCOUNT_ACCESS_POLICY",
+          "LOCKED",
+          "ENABLED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.ACCOUNT.access_policy"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "ACT.CLEAR_ACCOUNT_LOCK",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "OBJ.ACCOUNT"
+          ],
+          "label": "계정 자체 접근 제한을 해제한다",
+          "guard": "해제 권한/근거; CLOSED 계정 허용 금지",
+          "effect": "ENABLED",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.ACCOUNT.access_policy"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.CREDENTIAL_BINDING#1",
+      "axis": "ST.CREDENTIAL_BINDING",
+      "from": [
+        "BOUND"
+      ],
+      "to": "REVOKED",
+      "guard": "철회/교체/무효 확인; 조건부 인증 방식",
+      "owners": [
+        "REL.PASSWORD_BINDING",
+        "REL.PROVIDER_BINDING"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 단일 귀속/세대/guard 확인 뒤 지정 상태 필드만 변경; 결과·정리 별개.",
+      "normalized_edges": [
+        [
+          "ST.CREDENTIAL_BINDING",
+          "BOUND",
+          "REVOKED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.PASSWORD_BINDING.state",
+        "F.PROVIDER_BINDING.state"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "ACT.REVOKE_CREDENTIAL_BINDING",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "REL.PASSWORD_BINDING",
+            "REL.PROVIDER_BINDING"
+          ],
+          "label": "인증 수단 연결을 철회한다",
+          "guard": "채택 방식 및 정확 연결/교체/철회 근거",
+          "effect": "REVOKED",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.PASSWORD_BINDING.state",
+            "F.PROVIDER_BINDING.state"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.AUTH_ATTEMPT_PHASE#1",
+      "axis": "ST.AUTH_ATTEMPT_PHASE",
+      "from": [
+        "STARTED"
+      ],
+      "to": "CHALLENGE_REQUIRED",
+      "guard": "정확 challenge",
+      "owners": [
+        "CTX.AUTH_ATTEMPT",
+        "CTX.EXTERNAL_AUTH"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 인증 시도 하나의 상태/근거만 변경. challenge 갱신과 인증 결과·세션 발급 별도.",
+      "normalized_edges": [
+        [
+          "ST.AUTH_ATTEMPT_PHASE",
+          "STARTED",
+          "CHALLENGE_REQUIRED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.AUTH_ATTEMPT.phase",
+        "F.EXTERNAL_AUTH.phase"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "ACT.MARK_AUTH_CHALLENGE",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "CTX.AUTH_ATTEMPT",
+            "CTX.EXTERNAL_AUTH"
+          ],
+          "label": "추가 인증 필요를 기록한다",
+          "guard": "공식 정확 challenge/시도",
+          "effect": "CHALLENGE_REQUIRED",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.AUTH_ATTEMPT.phase",
+            "F.EXTERNAL_AUTH.phase"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.AUTH_ATTEMPT_PHASE#2",
+      "axis": "ST.AUTH_ATTEMPT_PHASE",
+      "from": [
+        "CHALLENGE_REQUIRED"
+      ],
+      "to": "CHALLENGE_REQUIRED",
+      "guard": "새 challenge",
+      "owners": [
+        "CTX.AUTH_ATTEMPT",
+        "CTX.EXTERNAL_AUTH"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 인증 시도 하나의 상태/근거만 변경. challenge 갱신과 인증 결과·세션 발급 별도.",
+      "normalized_edges": [
+        [
+          "ST.AUTH_ATTEMPT_PHASE",
+          "CHALLENGE_REQUIRED",
+          "CHALLENGE_REQUIRED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.AUTH_ATTEMPT.phase",
+        "F.EXTERNAL_AUTH.phase"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "ACT.MARK_AUTH_CHALLENGE",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "CTX.AUTH_ATTEMPT",
+            "CTX.EXTERNAL_AUTH"
+          ],
+          "label": "추가 인증 필요를 기록한다",
+          "guard": "공식 정확 challenge/시도",
+          "effect": "CHALLENGE_REQUIRED",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.AUTH_ATTEMPT.phase",
+            "F.EXTERNAL_AUTH.phase"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.AUTH_ATTEMPT_PHASE#3",
+      "axis": "ST.AUTH_ATTEMPT_PHASE",
+      "from": [
+        "STARTED",
+        "CHALLENGE_REQUIRED"
+      ],
+      "to": "ENDED",
+      "guard": "정확 결과 기록",
+      "owners": [
+        "CTX.AUTH_ATTEMPT",
+        "CTX.EXTERNAL_AUTH"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 인증 시도 하나의 상태/근거만 변경. challenge 갱신과 인증 결과·세션 발급 별도.",
+      "normalized_edges": [
+        [
+          "ST.AUTH_ATTEMPT_PHASE",
+          "STARTED",
+          "ENDED"
+        ],
+        [
+          "ST.AUTH_ATTEMPT_PHASE",
+          "CHALLENGE_REQUIRED",
+          "ENDED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.AUTH_ATTEMPT.phase",
+        "F.EXTERNAL_AUTH.phase"
+      ],
+      "related_fields_to_review": [
+        "F.AUTH_ATTEMPT.result",
+        "F.EXTERNAL_AUTH.result"
+      ],
+      "bindings": [
+        {
+          "id": "ACT.END_AUTH_CONTEXT",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "CTX.AUTH_ATTEMPT",
+            "CTX.EXTERNAL_AUTH"
+          ],
+          "label": "인증 처리 문맥을 종료한다",
+          "guard": "정확 성공/거절/취소/만료 근거",
+          "effect": "ENDED; 결과값 별도",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.AUTH_ATTEMPT.phase",
+            "F.EXTERNAL_AUTH.phase"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.SESSION_GRANT#1",
+      "axis": "ST.SESSION_GRANT",
+      "from": [
+        "ISSUED"
+      ],
+      "to": "BLOCKED",
+      "guard": "로그아웃/종료/철회/만료/권한 상실/오류로 접근 차단",
+      "owners": [
+        "CTX.SESSION",
+        "CTX.EXTERNAL_SESSION"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 단일 귀속/세대/guard 확인 뒤 지정 상태 필드만 변경; 결과·정리 별개.",
+      "normalized_edges": [
+        [
+          "ST.SESSION_GRANT",
+          "ISSUED",
+          "BLOCKED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.SESSION.state",
+        "F.EXTERNAL_SESSION.state"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "B.REVOKE_SESSION",
+          "source": "S3_ROW",
+          "actor": "SYS.CHAJAYOU",
+          "op": "OP.CHANGE",
+          "target": [
+            {
+              "type": "CTX.SESSION",
+              "field": null,
+              "n": "1"
+            }
+          ],
+          "scope": "PROPOSED",
+          "guard": "정확 세션·owner·generation·철회/종료/만료 근거",
+          "effect": "ISSUED→BLOCKED. 자원 폐기는 별도",
+          "writes": [
+            "F.SESSION.state"
+          ],
+          "creates": [],
+          "removes": [],
+          "matching_declared_fields": [
+            "F.SESSION.state"
+          ],
+          "missing_state_declaration": [
+            "F.EXTERNAL_SESSION.state"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        },
+        {
+          "id": "B.BLOCK_EXTERNAL_SESSION",
+          "source": "S3_ROW",
+          "actor": "SYS.CHAJAYOU",
+          "op": "OP.CHANGE",
+          "target": [
+            {
+              "type": "CTX.EXTERNAL_SESSION",
+              "field": null,
+              "n": "1"
+            }
+          ],
+          "scope": "PROPOSED",
+          "guard": "정확 owner/account/job/generation·종료/오류/만료 등 차단 근거",
+          "effect": "ISSUED→BLOCKED. 실제 폐기 확인과 별개",
+          "writes": [
+            "F.EXTERNAL_SESSION.state"
+          ],
+          "creates": [],
+          "removes": [],
+          "matching_declared_fields": [
+            "F.EXTERNAL_SESSION.state"
+          ],
+          "missing_state_declaration": [
+            "F.SESSION.state"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.LESSON_MANAGEMENT#1",
+      "axis": "ST.LESSON_MANAGEMENT",
+      "from": [
+        "MANAGED"
+      ],
+      "to": "RETIRED",
+      "guard": "정확 레슨 내부 관리 종료 확정; 외부 삭제 아님",
+      "owners": [
+        "OBJ.LESSON"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 단일 귀속/세대/guard 확인 뒤 지정 상태 필드만 변경; 결과·정리 별개.",
+      "normalized_edges": [
+        [
+          "ST.LESSON_MANAGEMENT",
+          "MANAGED",
+          "RETIRED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.LESSON.management_state"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "B.DELETE_LESSON",
+          "source": "S3_ROW",
+          "actor": "SYS.CHAJAYOU",
+          "op": "OP.CHANGE",
+          "target": [
+            {
+              "type": "OBJ.LESSON",
+              "field": null,
+              "n": "1"
+            }
+          ],
+          "scope": "PROPOSED",
+          "guard": "본인 권한 PASS; 명시 승인; 보존·참조 확인",
+          "effect": "레슨 종료; 외부 게시물 삭제 금지",
+          "writes": [
+            "F.LESSON.management_state"
+          ],
+          "creates": [],
+          "removes": [],
+          "matching_declared_fields": [
+            "F.LESSON.management_state"
+          ],
+          "missing_state_declaration": [],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.EDIT_LIFECYCLE#1",
+      "axis": "ST.EDIT_LIFECYCLE",
+      "from": [
+        "OPEN"
+      ],
+      "to": "OPEN",
+      "guard": "owner, exact edit/revision, command commit; draft only",
+      "owners": [
+        "OBJ.LESSON_EDIT"
+      ],
+      "status": "CONTENT_CHANGE_NO_STATE_WRITE",
+      "note": "임시저장 내용·초안 revision CAS, 명령 결과 원자 기록. OPEN 유지; 확정 레슨/버전 쓰기 없음.",
+      "normalized_edges": [],
+      "required_state_fields": [],
+      "related_fields_to_review": [
+        "F.LESSON_EDIT.content",
+        "F.LESSON_EDIT.draft_revision",
+        "F.LESSON_EDIT.content_generation",
+        "F.INTERNAL_COMMAND.phase",
+        "F.INTERNAL_COMMAND.result"
+      ],
+      "bindings": [
+        {
+          "id": "ACT.CD_PERSIST_INTERNAL_DRAFT",
+          "source": "TERM_DELTA_EXISTING",
+          "op": "OP.CHANGE",
+          "actor": "SYS.CHAJAYOU",
+          "inputs": [
+            "VAL.INTERNAL_DRAFT_SAVE_COMMAND",
+            "CTX.INTERNAL_COMMAND",
+            "OBJ.LESSON_EDIT"
+          ],
+          "writes": [],
+          "conditional_writes": [
+            "F.LESSON_EDIT.content_generation",
+            "F.LESSON_EDIT.reserved_lesson_id"
+          ],
+          "output": "VAL.COMMAND_RESULT_DATA",
+          "effect": "임시저장 영수증과 정확 편집 내용/초안 revision을 원자 확정. OPEN 유지; 최초 예약 ID만 확보 후보; OBJ.LESSON/확정 버전 미생성",
+          "hold": "내용 세대와 초안 revision 구별; 실제 임시저장 내용 원자성/예약 ID 정책 R02/R03/R04 일치 검증",
+          "status": "EXISTING_DELTA_ID_CANDIDATE_REBIND_NOT_NEW_ACT",
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.EDIT_LIFECYCLE#2",
+      "axis": "ST.EDIT_LIFECYCLE",
+      "from": [
+        "OPEN"
+      ],
+      "to": "OPEN",
+      "guard": "same owner, authorized persisted draft; no mutation",
+      "owners": [
+        "OBJ.LESSON_EDIT"
+      ],
+      "status": "READ_NO_TRANSITION",
+      "note": "조회만; OPEN 쓰기 없음.",
+      "normalized_edges": [],
+      "required_state_fields": [],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "ACT.CD_READ_INTERNAL_DRAFT",
+          "source": "TERM_DELTA_EXISTING",
+          "op": "OP.READ",
+          "actor": "SYS.CHAJAYOU",
+          "inputs": [
+            "V.LESSON_EDIT_ID",
+            "VAL.CHECK_RESULT_DATA/INTERNAL_ACCESS"
+          ],
+          "output": "OBJ.LESSON_EDIT",
+          "effect": "정확 보존 초안의 내용/기준 버전/초안 revision 조회; 확정본 변경 없음",
+          "hold": "미보존·거절·조회 실패·불명 및 화면 변경과 마지막 보존 초안 구별",
+          "status": "EXISTING_DELTA_ID_CANDIDATE_REBIND_NOT_NEW_ACT",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.EDIT_LIFECYCLE#3",
+      "axis": "ST.EDIT_LIFECYCLE",
+      "from": [
+        "OPEN"
+      ],
+      "to": "SAVED",
+      "guard": "NEW edit, atomic first revision and command result",
+      "owners": [
+        "OBJ.LESSON_EDIT"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 단일 귀속/세대/guard 확인 뒤 지정 상태 필드만 변경; 결과·정리 별개.",
+      "normalized_edges": [
+        [
+          "ST.EDIT_LIFECYCLE",
+          "OPEN",
+          "SAVED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.LESSON_EDIT.state"
+      ],
+      "related_fields_to_review": [
+        "F.LESSON.latest_revision",
+        "F.LESSON.management_state",
+        "F.LESSON_EDIT.state",
+        "F.INTERNAL_COMMAND.phase",
+        "F.INTERNAL_COMMAND.result"
+      ],
+      "bindings": [
+        {
+          "id": "B.SAVE_NEW",
+          "source": "S3_ROW",
+          "actor": "SYS.CHAJAYOU",
+          "op": "OP.CREATE",
+          "target": [
+            {
+              "type": "OBJ.LESSON_EDIT/NEW",
+              "field": null,
+              "n": "1"
+            }
+          ],
+          "scope": "PROPOSED",
+          "guard": "정확 OPEN 신규 편집·owner·현재 내용 세대·권한·필수 및 의미 검증·동일 명령 키/내용 검사",
+          "effect": "레슨 생성+확정 버전 1 생성+최신 참조 설정+편집 SAVED+명령 COMMITTED/결과 원자 확정",
+          "writes": [
+            "F.LESSON.latest_revision",
+            "F.LESSON.management_state",
+            "F.LESSON_EDIT.state",
+            "F.INTERNAL_COMMAND.phase",
+            "F.INTERNAL_COMMAND.result"
+          ],
+          "creates": [
+            "OBJ.LESSON",
+            "OBJ.LESSON_REVISION"
+          ],
+          "removes": [],
+          "matching_declared_fields": [
+            "F.LESSON_EDIT.state"
+          ],
+          "missing_state_declaration": [],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.EDIT_LIFECYCLE#4",
+      "axis": "ST.EDIT_LIFECYCLE",
+      "from": [
+        "OPEN"
+      ],
+      "to": "SAVED",
+      "guard": "EXISTING edit, base revision CAS, atomic new revision and command result",
+      "owners": [
+        "OBJ.LESSON_EDIT"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 단일 귀속/세대/guard 확인 뒤 지정 상태 필드만 변경; 결과·정리 별개.",
+      "normalized_edges": [
+        [
+          "ST.EDIT_LIFECYCLE",
+          "OPEN",
+          "SAVED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.LESSON_EDIT.state"
+      ],
+      "related_fields_to_review": [
+        "F.LESSON.latest_revision",
+        "F.LESSON_EDIT.state",
+        "F.INTERNAL_COMMAND.phase",
+        "F.INTERNAL_COMMAND.result"
+      ],
+      "bindings": [
+        {
+          "id": "B.SAVE_EXISTING",
+          "source": "S3_ROW",
+          "actor": "SYS.CHAJAYOU",
+          "op": "OP.CHANGE",
+          "target": [
+            {
+              "type": "OBJ.LESSON_EDIT/EXISTING",
+              "field": null,
+              "n": "1"
+            }
+          ],
+          "scope": "PROPOSED",
+          "guard": "정확 OPEN 편집·같은 레슨/owner·기준 확정 버전 CAS·현재 내용 세대·권한·검증·동일 명령 키/내용",
+          "effect": "새 불변 확정 버전 생성+최신 참조 교체+편집 SAVED+명령 COMMITTED/결과 원자 확정. 기존 확정본 보존",
+          "writes": [
+            "F.LESSON.latest_revision",
+            "F.LESSON_EDIT.state",
+            "F.INTERNAL_COMMAND.phase",
+            "F.INTERNAL_COMMAND.result"
+          ],
+          "creates": [
+            "OBJ.LESSON_REVISION"
+          ],
+          "removes": [],
+          "matching_declared_fields": [
+            "F.LESSON_EDIT.state"
+          ],
+          "missing_state_declaration": [],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.EDIT_LIFECYCLE#5",
+      "axis": "ST.EDIT_LIFECYCLE",
+      "from": [
+        "OPEN"
+      ],
+      "to": "DISCARDED",
+      "guard": "explicit discard, unresolved save fenced/known, retention rights checked; may discard persisted draft",
+      "owners": [
+        "OBJ.LESSON_EDIT"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 단일 귀속/세대/guard 확인 뒤 지정 상태 필드만 변경; 결과·정리 별개.",
+      "normalized_edges": [
+        [
+          "ST.EDIT_LIFECYCLE",
+          "OPEN",
+          "DISCARDED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.LESSON_EDIT.state"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "B.DISCARD_NEW",
+          "source": "S3_ROW",
+          "actor": "SYS.CHAJAYOU",
+          "op": "OP.CHANGE",
+          "target": [
+            {
+              "type": "OBJ.LESSON_EDIT/NEW",
+              "field": null,
+              "n": "1"
+            }
+          ],
+          "scope": "PROPOSED",
+          "guard": "접근 PASS; 미저장 편집",
+          "effect": "신규 편집 종료; 저장 레슨 영향 없음",
+          "writes": [
+            "F.LESSON_EDIT.state"
+          ],
+          "creates": [],
+          "removes": [],
+          "matching_declared_fields": [
+            "F.LESSON_EDIT.state"
+          ],
+          "missing_state_declaration": [],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        },
+        {
+          "id": "B.DISCARD_EXISTING",
+          "source": "S3_ROW",
+          "actor": "SYS.CHAJAYOU",
+          "op": "OP.CHANGE",
+          "target": [
+            {
+              "type": "OBJ.LESSON_EDIT/EXISTING",
+              "field": null,
+              "n": "1"
+            }
+          ],
+          "scope": "PROPOSED",
+          "guard": "접근 PASS",
+          "effect": "편집 종료; 저장 내용 유지",
+          "writes": [
+            "F.LESSON_EDIT.state"
+          ],
+          "creates": [],
+          "removes": [],
+          "matching_declared_fields": [
+            "F.LESSON_EDIT.state"
+          ],
+          "missing_state_declaration": [],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.MATERIAL_RETENTION#1",
+      "axis": "ST.MATERIAL_RETENTION",
+      "from": [
+        "RETAINED"
+      ],
+      "to": "REMOVED",
+      "guard": "자료 제거 조건·관계·권리·보존 근거 해소 및 정확 제거 확인",
+      "owners": [
+        "OBJ.MATERIAL"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 OBJ.MATERIAL 귀속으로 기존 OBJ.MATERIAL_* 재연결. 관계 해제 및 실제 물리 제거 별도.",
+      "normalized_edges": [
+        [
+          "ST.MATERIAL_RETENTION",
+          "RETAINED",
+          "REMOVED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.MATERIAL.state"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "ACT.REMOVE_MATERIAL",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "OBJ.MATERIAL_*"
+          ],
+          "label": "자료 관리를 종료한다",
+          "guard": "정확 자료 및 참조/권리/보존 조건 해소",
+          "effect": "REMOVED; 물리 폐기 확인 별도",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.MATERIAL.state"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.SELECTION_LIFECYCLE#1",
+      "axis": "ST.SELECTION_LIFECYCLE",
+      "from": [
+        "OPEN"
+      ],
+      "to": "REMOVED",
+      "guard": "수락 전",
+      "owners": [
+        "CTX.SELECTION"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 단일 귀속/세대/guard 확인 뒤 지정 상태 필드만 변경; 결과·정리 별개.",
+      "normalized_edges": [
+        [
+          "ST.SELECTION_LIFECYCLE",
+          "OPEN",
+          "REMOVED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.SELECTION.phase"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "ACT.REMOVE_SELECTION",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "CTX.SELECTION"
+          ],
+          "label": "수락 전 선택 문맥을 제거한다",
+          "guard": "정확 선택 및 미수락 확인",
+          "effect": "REMOVED",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.SELECTION.phase"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.COMMAND_COMMIT#1",
+      "axis": "ST.COMMAND_COMMIT",
+      "from": [
+        "RECEIVED"
+      ],
+      "to": "PROCESSING",
+      "guard": "동일 키/owner/입력 검증 및 처리 시작",
+      "owners": [
+        "CTX.INTERNAL_COMMAND"
+      ],
+      "status": "SPLIT_COMMAND_PROCESSING_RESULT",
+      "note": "PROCESSING는 처리 단계; 지연 반영 차단/동일 키/원자 효과 검사. 만료·응답 유실로 과거 판정 변경 금지.",
+      "normalized_edges": [
+        [
+          "ST.COMMAND_PROCESSING",
+          "RECEIVED",
+          "PROCESSING"
+        ]
+      ],
+      "required_state_fields": [
+        "F.INTERNAL_COMMAND.phase"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "ACT.START_INTERNAL_COMMAND",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "CTX.INTERNAL_COMMAND"
+          ],
+          "label": "수신된 내부 명령을 처리하기 시작한다",
+          "guard": "동일 owner/키/payload와 대상 검사",
+          "effect": "PROCESSING",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.INTERNAL_COMMAND.phase"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.COMMAND_COMMIT#2",
+      "axis": "ST.COMMAND_COMMIT",
+      "from": [
+        "RECEIVED",
+        "PROCESSING"
+      ],
+      "to": "COMMITTED",
+      "guard": "정확 내부 효과와 결과 원자적 확정",
+      "owners": [
+        "CTX.INTERNAL_COMMAND"
+      ],
+      "status": "SPLIT_COMMAND_PROCESSING_RESULT",
+      "note": "COMMITTED는 권위 결과 코드; 지연 반영 차단/동일 키/원자 효과 검사. 만료·응답 유실로 과거 판정 변경 금지.",
+      "normalized_edges": [
+        [
+          "ST.COMMAND_PROCESSING",
+          "RECEIVED",
+          "ENDED"
+        ],
+        [
+          "ST.COMMAND_PROCESSING",
+          "PROCESSING",
+          "ENDED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.INTERNAL_COMMAND.phase",
+        "F.INTERNAL_COMMAND.result"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "B.SAVE_NEW",
+          "source": "S3_ROW",
+          "actor": "SYS.CHAJAYOU",
+          "op": "OP.CREATE",
+          "target": [
+            {
+              "type": "OBJ.LESSON_EDIT/NEW",
+              "field": null,
+              "n": "1"
+            }
+          ],
+          "scope": "PROPOSED",
+          "guard": "정확 OPEN 신규 편집·owner·현재 내용 세대·권한·필수 및 의미 검증·동일 명령 키/내용 검사",
+          "effect": "레슨 생성+확정 버전 1 생성+최신 참조 설정+편집 SAVED+명령 COMMITTED/결과 원자 확정",
+          "writes": [
+            "F.LESSON.latest_revision",
+            "F.LESSON.management_state",
+            "F.LESSON_EDIT.state",
+            "F.INTERNAL_COMMAND.phase",
+            "F.INTERNAL_COMMAND.result"
+          ],
+          "creates": [
+            "OBJ.LESSON",
+            "OBJ.LESSON_REVISION"
+          ],
+          "removes": [],
+          "matching_declared_fields": [
+            "F.INTERNAL_COMMAND.phase",
+            "F.INTERNAL_COMMAND.result"
+          ],
+          "missing_state_declaration": [],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        },
+        {
+          "id": "B.SAVE_EXISTING",
+          "source": "S3_ROW",
+          "actor": "SYS.CHAJAYOU",
+          "op": "OP.CHANGE",
+          "target": [
+            {
+              "type": "OBJ.LESSON_EDIT/EXISTING",
+              "field": null,
+              "n": "1"
+            }
+          ],
+          "scope": "PROPOSED",
+          "guard": "정확 OPEN 편집·같은 레슨/owner·기준 확정 버전 CAS·현재 내용 세대·권한·검증·동일 명령 키/내용",
+          "effect": "새 불변 확정 버전 생성+최신 참조 교체+편집 SAVED+명령 COMMITTED/결과 원자 확정. 기존 확정본 보존",
+          "writes": [
+            "F.LESSON.latest_revision",
+            "F.LESSON_EDIT.state",
+            "F.INTERNAL_COMMAND.phase",
+            "F.INTERNAL_COMMAND.result"
+          ],
+          "creates": [
+            "OBJ.LESSON_REVISION"
+          ],
+          "removes": [],
+          "matching_declared_fields": [
+            "F.INTERNAL_COMMAND.phase",
+            "F.INTERNAL_COMMAND.result"
+          ],
+          "missing_state_declaration": [],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        },
+        {
+          "id": "B.CREATE_LINK",
+          "source": "S3_ROW",
+          "actor": "SYS.CHAJAYOU",
+          "op": "OP.CREATE",
+          "target": [
+            {
+              "type": "REL.LESSON_LINK",
+              "field": null,
+              "n": "1"
+            }
+          ],
+          "scope": "EXTERNAL_BLOCKED",
+          "guard": "정확 레슨/owner 및 공식 동일성 확인 외부 대상·권한·동일 키/내용; 중복 연결 계약",
+          "effect": "내부 관리 연결 생성 및 명령 결과 원자 확정; 외부 쓰기 없음",
+          "writes": [
+            "F.INTERNAL_COMMAND.phase",
+            "F.INTERNAL_COMMAND.result"
+          ],
+          "creates": [
+            "REL.LESSON_LINK"
+          ],
+          "removes": [],
+          "matching_declared_fields": [
+            "F.INTERNAL_COMMAND.phase",
+            "F.INTERNAL_COMMAND.result"
+          ],
+          "missing_state_declaration": [],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        },
+        {
+          "id": "B.ACCEPT_EXECUTION",
+          "source": "S3_ROW",
+          "actor": "SYS.CHAJAYOU",
+          "op": "OP.CREATE",
+          "target": [
+            {
+              "type": "OBJ.JOB",
+              "field": null,
+              "n": "1"
+            }
+          ],
+          "scope": "PROPOSED",
+          "guard": "정확 수락 명령·목표별 gate·승인·고정 입력·동일 키/내용·효과 충돌 검사",
+          "effect": "정확 수락 및 고정 범위 생성+명령 결과 원자 확정; 외부 쓰기 없음",
+          "writes": [
+            "F.INTERNAL_COMMAND.phase",
+            "F.INTERNAL_COMMAND.result"
+          ],
+          "creates": [
+            "OBJ.ACCEPTED_EXECUTION"
+          ],
+          "removes": [],
+          "matching_declared_fields": [
+            "F.INTERNAL_COMMAND.phase",
+            "F.INTERNAL_COMMAND.result"
+          ],
+          "missing_state_declaration": [],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        },
+        {
+          "id": "ACT.CD_PERSIST_INTERNAL_DRAFT",
+          "source": "TERM_DELTA_EXISTING",
+          "op": "OP.CHANGE",
+          "actor": "SYS.CHAJAYOU",
+          "inputs": [
+            "VAL.INTERNAL_DRAFT_SAVE_COMMAND",
+            "CTX.INTERNAL_COMMAND",
+            "OBJ.LESSON_EDIT"
+          ],
+          "writes": [],
+          "conditional_writes": [
+            "F.LESSON_EDIT.content_generation",
+            "F.LESSON_EDIT.reserved_lesson_id"
+          ],
+          "output": "VAL.COMMAND_RESULT_DATA",
+          "effect": "임시저장 영수증과 정확 편집 내용/초안 revision을 원자 확정. OPEN 유지; 최초 예약 ID만 확보 후보; OBJ.LESSON/확정 버전 미생성",
+          "hold": "내용 세대와 초안 revision 구별; 실제 임시저장 내용 원자성/예약 ID 정책 R02/R03/R04 일치 검증",
+          "status": "EXISTING_DELTA_ID_CANDIDATE_REBIND_NOT_NEW_ACT",
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.INTERNAL_COMMAND.phase",
+            "F.INTERNAL_COMMAND.result"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.COMMAND_COMMIT#3",
+      "axis": "ST.COMMAND_COMMIT",
+      "from": [
+        "RECEIVED",
+        "PROCESSING"
+      ],
+      "to": "REJECTED",
+      "guard": "거절 및 미반영 확인",
+      "owners": [
+        "CTX.INTERNAL_COMMAND"
+      ],
+      "status": "SPLIT_COMMAND_PROCESSING_RESULT",
+      "note": "REJECTED는 권위 결과 코드; 지연 반영 차단/동일 키/원자 효과 검사. 만료·응답 유실로 과거 판정 변경 금지.",
+      "normalized_edges": [
+        [
+          "ST.COMMAND_PROCESSING",
+          "RECEIVED",
+          "ENDED"
+        ],
+        [
+          "ST.COMMAND_PROCESSING",
+          "PROCESSING",
+          "ENDED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.INTERNAL_COMMAND.phase",
+        "F.INTERNAL_COMMAND.result"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "ACT.REJECT_INTERNAL_COMMAND",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "CTX.INTERNAL_COMMAND"
+          ],
+          "label": "내부 명령을 거절한다",
+          "guard": "정확 거절 사유 및 미반영 확인",
+          "effect": "REJECTED",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.INTERNAL_COMMAND.phase",
+            "F.INTERNAL_COMMAND.result"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.COMMAND_COMMIT#4",
+      "axis": "ST.COMMAND_COMMIT",
+      "from": [
+        "RECEIVED",
+        "PROCESSING"
+      ],
+      "to": "NO_COMMIT_PROVEN",
+      "guard": "미반영·지연 반영 불가 확인 및 동일 키 봉쇄",
+      "owners": [
+        "CTX.INTERNAL_COMMAND"
+      ],
+      "status": "SPLIT_COMMAND_PROCESSING_RESULT",
+      "note": "NO_COMMIT_PROVEN는 권위 결과 코드; 지연 반영 차단/동일 키/원자 효과 검사. 만료·응답 유실로 과거 판정 변경 금지.",
+      "normalized_edges": [
+        [
+          "ST.COMMAND_PROCESSING",
+          "RECEIVED",
+          "ENDED"
+        ],
+        [
+          "ST.COMMAND_PROCESSING",
+          "PROCESSING",
+          "ENDED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.INTERNAL_COMMAND.phase",
+        "F.INTERNAL_COMMAND.result"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "ACT.FINALIZE_NO_COMMIT",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "CTX.INTERNAL_COMMAND"
+          ],
+          "label": "내부 미반영을 확정한다",
+          "guard": "미반영 및 지연 반영 불가 근거; 키 봉쇄",
+          "effect": "NO_COMMIT_PROVEN",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.INTERNAL_COMMAND.phase",
+            "F.INTERNAL_COMMAND.result"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.WORK_LIFECYCLE#1",
+      "axis": "ST.WORK_LIFECYCLE",
+      "from": [
+        "ACCEPTED"
+      ],
+      "to": "RUNNING",
+      "guard": "최신 gate 검사",
+      "owners": [
+        "CTX.WORK_EXECUTION"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 단일 귀속/세대/guard 확인 뒤 지정 상태 필드만 변경; 결과·정리 별개.",
+      "normalized_edges": [
+        [
+          "ST.WORK_LIFECYCLE",
+          "ACCEPTED",
+          "RUNNING"
+        ]
+      ],
+      "required_state_fields": [
+        "F.WORK_EXECUTION.phase"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "ACT.START_WORK_EXECUTION",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "CTX.WORK_EXECUTION"
+          ],
+          "label": "수락 업무의 실행을 시작한다",
+          "guard": "정확 수락 기록 및 최신 gate 검사",
+          "effect": "RUNNING",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.WORK_EXECUTION.phase"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.WORK_LIFECYCLE#2",
+      "axis": "ST.WORK_LIFECYCLE",
+      "from": [
+        "ACCEPTED",
+        "RUNNING"
+      ],
+      "to": "FENCING",
+      "guard": "안전 차단",
+      "owners": [
+        "CTX.WORK_EXECUTION"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 단일 귀속/세대/guard 확인 뒤 지정 상태 필드만 변경; 결과·정리 별개.",
+      "normalized_edges": [
+        [
+          "ST.WORK_LIFECYCLE",
+          "ACCEPTED",
+          "FENCING"
+        ],
+        [
+          "ST.WORK_LIFECYCLE",
+          "RUNNING",
+          "FENCING"
+        ]
+      ],
+      "required_state_fields": [
+        "F.WORK_EXECUTION.phase"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "ACT.FENCE_WORK_EXECUTION",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "CTX.WORK_EXECUTION"
+          ],
+          "label": "업무의 새 실행을 안전 차단한다",
+          "guard": "오류·권한 상실·정책 불명 등 안전 조건",
+          "effect": "FENCING; 일반 취소/원복 아님",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.WORK_EXECUTION.phase"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.WORK_LIFECYCLE#3",
+      "axis": "ST.WORK_LIFECYCLE",
+      "from": [
+        "ACCEPTED",
+        "RUNNING"
+      ],
+      "to": "ENDED",
+      "guard": "모든 목표 종료/정리 의무 인계",
+      "owners": [
+        "CTX.WORK_EXECUTION"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 단일 귀속/세대/guard 확인 뒤 지정 상태 필드만 변경; 결과·정리 별개.",
+      "normalized_edges": [
+        [
+          "ST.WORK_LIFECYCLE",
+          "ACCEPTED",
+          "ENDED"
+        ],
+        [
+          "ST.WORK_LIFECYCLE",
+          "RUNNING",
+          "ENDED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.WORK_EXECUTION.phase"
+      ],
+      "related_fields_to_review": [
+        "F.WORK_EXECUTION.cleanup"
+      ],
+      "bindings": [
+        {
+          "id": "ACT.END_WORK_EXECUTION",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "CTX.WORK_EXECUTION"
+          ],
+          "label": "업무 실행 문맥을 종료한다",
+          "guard": "모든 목표의 종료와 새 접근 차단·정리 의무 인계",
+          "effect": "ENDED; 실제 등록 성공 아님",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.WORK_EXECUTION.phase"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.WORK_LIFECYCLE#4",
+      "axis": "ST.WORK_LIFECYCLE",
+      "from": [
+        "FENCING"
+      ],
+      "to": "ENDED",
+      "guard": "새 접근 차단 및 결과 불명 보존",
+      "owners": [
+        "CTX.WORK_EXECUTION"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 단일 귀속/세대/guard 확인 뒤 지정 상태 필드만 변경; 결과·정리 별개.",
+      "normalized_edges": [
+        [
+          "ST.WORK_LIFECYCLE",
+          "FENCING",
+          "ENDED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.WORK_EXECUTION.phase"
+      ],
+      "related_fields_to_review": [
+        "F.WORK_EXECUTION.cleanup"
+      ],
+      "bindings": [
+        {
+          "id": "ACT.END_WORK_EXECUTION",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "CTX.WORK_EXECUTION"
+          ],
+          "label": "업무 실행 문맥을 종료한다",
+          "guard": "모든 목표의 종료와 새 접근 차단·정리 의무 인계",
+          "effect": "ENDED; 실제 등록 성공 아님",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.WORK_EXECUTION.phase"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.WRITE_ATTEMPT_PHASE#1",
+      "axis": "ST.WRITE_ATTEMPT_PHASE",
+      "from": [
+        "RESERVED"
+      ],
+      "to": "IN_FLIGHT",
+      "guard": "실행 직전 정확 승인/세션/충돌/정책 검사 통과",
+      "owners": [
+        "CTX.WRITE_ATTEMPT"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 단일 귀속/세대/guard 확인 뒤 지정 상태 필드만 변경; 결과·정리 별개.",
+      "normalized_edges": [
+        [
+          "ST.WRITE_ATTEMPT_PHASE",
+          "RESERVED",
+          "IN_FLIGHT"
+        ]
+      ],
+      "required_state_fields": [
+        "F.WRITE_ATTEMPT.phase"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "ACT.DISPATCH_EXTERNAL_WRITE",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "CTX.WRITE_ATTEMPT"
+          ],
+          "label": "승인된 외부 쓰기 요청을 전송한다",
+          "guard": "모든 실제 권한·공식 지원·정확 효과·최신 승인/세션/claim 검증",
+          "effect": "IN_FLIGHT; 현재 actual 차단",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "ACTUAL_EXTERNAL_BLOCKED",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.WRITE_ATTEMPT.phase"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.WRITE_ATTEMPT_PHASE#2",
+      "axis": "ST.WRITE_ATTEMPT_PHASE",
+      "from": [
+        "RESERVED"
+      ],
+      "to": "ENDED",
+      "guard": "전송 전 차단 또는 제한 확정",
+      "owners": [
+        "CTX.WRITE_ATTEMPT"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 단일 귀속/세대/guard 확인 뒤 지정 상태 필드만 변경; 결과·정리 별개.",
+      "normalized_edges": [
+        [
+          "ST.WRITE_ATTEMPT_PHASE",
+          "RESERVED",
+          "ENDED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.WRITE_ATTEMPT.phase"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "ACT.END_WRITE_ATTEMPT",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "CTX.WRITE_ATTEMPT"
+          ],
+          "label": "쓰기 시도를 종료한다",
+          "guard": "새 전송 차단 및 해당 시도 처리 종료",
+          "effect": "ENDED; 외부 효과 판정 별도",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "ACTUAL_EXTERNAL_BLOCKED",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.WRITE_ATTEMPT.phase"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.WRITE_ATTEMPT_PHASE#3",
+      "axis": "ST.WRITE_ATTEMPT_PHASE",
+      "from": [
+        "IN_FLIGHT"
+      ],
+      "to": "ENDED",
+      "guard": "해당 시도 새 쓰기 종료; 실제 효과 판정 별도",
+      "owners": [
+        "CTX.WRITE_ATTEMPT"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 단일 귀속/세대/guard 확인 뒤 지정 상태 필드만 변경; 결과·정리 별개.",
+      "normalized_edges": [
+        [
+          "ST.WRITE_ATTEMPT_PHASE",
+          "IN_FLIGHT",
+          "ENDED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.WRITE_ATTEMPT.phase"
+      ],
+      "related_fields_to_review": [
+        "F.WRITE_ATTEMPT.ended_at"
+      ],
+      "bindings": [
+        {
+          "id": "ACT.END_WRITE_ATTEMPT",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "CTX.WRITE_ATTEMPT"
+          ],
+          "label": "쓰기 시도를 종료한다",
+          "guard": "새 전송 차단 및 해당 시도 처리 종료",
+          "effect": "ENDED; 외부 효과 판정 별도",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "ACTUAL_EXTERNAL_BLOCKED",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.WRITE_ATTEMPT.phase"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.READ_REQUEST_PHASE#1",
+      "axis": "ST.READ_REQUEST_PHASE",
+      "from": [
+        "PENDING"
+      ],
+      "to": "ENDED",
+      "guard": "처리 종료",
+      "owners": [
+        "CTX.READ_REQUEST"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 단일 귀속/세대/guard 확인 뒤 지정 상태 필드만 변경; 결과·정리 별개.",
+      "normalized_edges": [
+        [
+          "ST.READ_REQUEST_PHASE",
+          "PENDING",
+          "ENDED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.READ_REQUEST.phase"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "ACT.END_READ_REQUEST",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "CTX.READ_REQUEST"
+          ],
+          "label": "외부 조회 문맥을 종료한다",
+          "guard": "정확 조회 요청의 처리 종료",
+          "effect": "ENDED; 조회 확보 결과 별도",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.READ_REQUEST.phase"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.RIGHT_REQUEST_PHASE#1",
+      "axis": "ST.RIGHT_REQUEST_PHASE",
+      "from": [
+        "RECEIVED"
+      ],
+      "to": "VERIFYING",
+      "guard": "자격/범위 검증 시작",
+      "owners": [
+        "CTX.RIGHT_PROCESS"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 단일 귀속/세대/guard 확인 뒤 지정 상태 필드만 변경; 결과·정리 별개.",
+      "normalized_edges": [
+        [
+          "ST.RIGHT_REQUEST_PHASE",
+          "RECEIVED",
+          "VERIFYING"
+        ]
+      ],
+      "required_state_fields": [
+        "F.RIGHT_PROCESS.phase"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "ACT.START_RIGHT_VERIFICATION",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "CTX.RIGHT_PROCESS"
+          ],
+          "label": "권리 요청의 자격 검증을 시작한다",
+          "guard": "정확 요청/권리자/범위",
+          "effect": "VERIFYING",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.RIGHT_PROCESS.phase"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.RIGHT_REQUEST_PHASE#2",
+      "axis": "ST.RIGHT_REQUEST_PHASE",
+      "from": [
+        "VERIFYING"
+      ],
+      "to": "PROCESSING",
+      "guard": "정확 본인/대리권 및 처리 범위 검증",
+      "owners": [
+        "CTX.RIGHT_PROCESS"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 단일 귀속/세대/guard 확인 뒤 지정 상태 필드만 변경; 결과·정리 별개.",
+      "normalized_edges": [
+        [
+          "ST.RIGHT_REQUEST_PHASE",
+          "VERIFYING",
+          "PROCESSING"
+        ]
+      ],
+      "required_state_fields": [
+        "F.RIGHT_PROCESS.phase"
+      ],
+      "related_fields_to_review": [
+        "F.RIGHT_PROCESS.authority"
+      ],
+      "bindings": [
+        {
+          "id": "ACT.START_RIGHT_PROCESSING",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "CTX.RIGHT_PROCESS"
+          ],
+          "label": "권리 요청 처리를 시작한다",
+          "guard": "본인/대리권 및 범위 확인",
+          "effect": "PROCESSING",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.RIGHT_PROCESS.phase"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.RIGHT_REQUEST_PHASE#3",
+      "axis": "ST.RIGHT_REQUEST_PHASE",
+      "from": [
+        "VERIFYING"
+      ],
+      "to": "CLOSED",
+      "guard": "자격 불인정/범위 제한 등 결과 기록",
+      "owners": [
+        "CTX.RIGHT_PROCESS"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 단일 귀속/세대/guard 확인 뒤 지정 상태 필드만 변경; 결과·정리 별개.",
+      "normalized_edges": [
+        [
+          "ST.RIGHT_REQUEST_PHASE",
+          "VERIFYING",
+          "CLOSED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.RIGHT_PROCESS.phase"
+      ],
+      "related_fields_to_review": [
+        "F.RIGHT_PROCESS.results"
+      ],
+      "bindings": [
+        {
+          "id": "ACT.CLOSE_RIGHT_REQUEST",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "CTX.RIGHT_PROCESS"
+          ],
+          "label": "권리 요청 처리를 종료한다",
+          "guard": "범위별 결과 및 제한/남은 의무 근거",
+          "effect": "CLOSED",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.RIGHT_PROCESS.phase"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.RIGHT_REQUEST_PHASE#4",
+      "axis": "ST.RIGHT_REQUEST_PHASE",
+      "from": [
+        "PROCESSING"
+      ],
+      "to": "CLOSED",
+      "guard": "처리 종료 근거 및 범위별 결과 기록; 미해결 의무 은폐 금지",
+      "owners": [
+        "CTX.RIGHT_PROCESS"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 단일 귀속/세대/guard 확인 뒤 지정 상태 필드만 변경; 결과·정리 별개.",
+      "normalized_edges": [
+        [
+          "ST.RIGHT_REQUEST_PHASE",
+          "PROCESSING",
+          "CLOSED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.RIGHT_PROCESS.phase"
+      ],
+      "related_fields_to_review": [
+        "F.RIGHT_PROCESS.results"
+      ],
+      "bindings": [
+        {
+          "id": "ACT.CLOSE_RIGHT_REQUEST",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "CTX.RIGHT_PROCESS"
+          ],
+          "label": "권리 요청 처리를 종료한다",
+          "guard": "범위별 결과 및 제한/남은 의무 근거",
+          "effect": "CLOSED",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.RIGHT_PROCESS.phase"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.INCIDENT_LIFECYCLE#1",
+      "axis": "ST.INCIDENT_LIFECYCLE",
+      "from": [
+        "OPEN"
+      ],
+      "to": "CLOSED",
+      "guard": "정확 기준 미달 사건의 조치·종료 근거 확인",
+      "owners": [
+        "OBJ.OPS_INCIDENT"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "기존 ACT의 CTX.OPS_INCIDENT_RESPONSE vs 현재 OBJ.OPS_INCIDENT 불일치. 정확 사건 종료와 개별 대응 종료 구별.",
+      "normalized_edges": [
+        [
+          "ST.INCIDENT_LIFECYCLE",
+          "OPEN",
+          "CLOSED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.OPS_INCIDENT.state"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "ACT.CLOSE_OPS_INCIDENT",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "CTX.OPS_INCIDENT_RESPONSE"
+          ],
+          "label": "운영 사건 대응을 종료한다",
+          "guard": "정확 조사/조치 및 종료 근거",
+          "effect": "CLOSED",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.OPS_INCIDENT.state"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.MONITOR_LIFECYCLE#1",
+      "axis": "ST.MONITOR_LIFECYCLE",
+      "from": [
+        "DRAFT"
+      ],
+      "to": "RUNNING",
+      "guard": "별도 채택·공개 조회 허용·조건 충족; 기본 범위 아님",
+      "owners": [],
+      "status": "INACTIVE",
+      "note": "P2/작업 공간 비활성",
+      "normalized_edges": [],
+      "required_state_fields": [],
+      "related_fields_to_review": [],
+      "bindings": [],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.MONITOR_LIFECYCLE#2",
+      "axis": "ST.MONITOR_LIFECYCLE",
+      "from": [
+        "RUNNING"
+      ],
+      "to": "BLOCKED",
+      "guard": "정책·권한·오류로 새 조회 차단",
+      "owners": [],
+      "status": "INACTIVE",
+      "note": "P2/작업 공간 비활성",
+      "normalized_edges": [],
+      "required_state_fields": [],
+      "related_fields_to_review": [],
+      "bindings": [],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.MONITOR_LIFECYCLE#3",
+      "axis": "ST.MONITOR_LIFECYCLE",
+      "from": [
+        "DRAFT",
+        "RUNNING",
+        "BLOCKED"
+      ],
+      "to": "STOPPED",
+      "guard": "설정 종료, 정리 의무 확인; 재개는 새 설정",
+      "owners": [],
+      "status": "INACTIVE",
+      "note": "P2/작업 공간 비활성",
+      "normalized_edges": [],
+      "required_state_fields": [],
+      "related_fields_to_review": [],
+      "bindings": [],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.WORKSPACE_LIFECYCLE#1",
+      "axis": "ST.WORKSPACE_LIFECYCLE",
+      "from": [
+        "MANAGED"
+      ],
+      "to": "RETIRED",
+      "guard": "조건부 작업 공간 관리 종료",
+      "owners": [
+        "OBJ.WORKSPACE"
+      ],
+      "status": "INACTIVE",
+      "note": "P2/작업 공간 비활성",
+      "normalized_edges": [],
+      "required_state_fields": [],
+      "related_fields_to_review": [],
+      "bindings": [],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.PREP_PHASE#1",
+      "axis": "ST.PREP_PHASE",
+      "from": [
+        "UNPREPARED"
+      ],
+      "to": "PREPARING",
+      "guard": "정확 준비 세대 처리 시작",
+      "owners": [
+        "CTX.JOB_PREPARATION"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 단일 귀속/세대/guard 확인 뒤 지정 상태 필드만 변경; 결과·정리 별개.",
+      "normalized_edges": [
+        [
+          "ST.PREP_PHASE",
+          "UNPREPARED",
+          "PREPARING"
+        ]
+      ],
+      "required_state_fields": [
+        "F.JOB_PREPARATION.phase"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "ACT.START_PREPARATION",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "CTX.JOB_PREPARATION"
+          ],
+          "label": "업무 준비 세대를 개시한다",
+          "guard": "정확 업무/준비 세대/범위",
+          "effect": "PREPARING",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.JOB_PREPARATION.phase"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.PREP_PHASE#2",
+      "axis": "ST.PREP_PHASE",
+      "from": [
+        "PREPARING"
+      ],
+      "to": "ASSESSED",
+      "guard": "정확 검사 결과 기록 완료; 실패/불명 판정도 별도 보존",
+      "owners": [
+        "CTX.JOB_PREPARATION"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 단일 귀속/세대/guard 확인 뒤 지정 상태 필드만 변경; 결과·정리 별개.",
+      "normalized_edges": [
+        [
+          "ST.PREP_PHASE",
+          "PREPARING",
+          "ASSESSED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.JOB_PREPARATION.phase"
+      ],
+      "related_fields_to_review": [
+        "F.JOB_PREPARATION.disposition"
+      ],
+      "bindings": [
+        {
+          "id": "ACT.COMPLETE_PREPARATION",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "CTX.JOB_PREPARATION"
+          ],
+          "label": "업무 준비 검사를 종료한다",
+          "guard": "필요 검사 결과 기록",
+          "effect": "ASSESSED; READY 별도 판정",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.JOB_PREPARATION.phase"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.EXTRACTION_PHASE#1",
+      "axis": "ST.EXTRACTION_PHASE",
+      "from": [
+        "RECEIVED"
+      ],
+      "to": "RUNNING",
+      "guard": "정확 요청 시작",
+      "owners": [
+        "CTX.EXTRACTION_RUN"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 단일 귀속/세대/guard 확인 뒤 지정 상태 필드만 변경; 결과·정리 별개.",
+      "normalized_edges": [
+        [
+          "ST.EXTRACTION_PHASE",
+          "RECEIVED",
+          "RUNNING"
+        ]
+      ],
+      "required_state_fields": [
+        "F.EXTRACTION_RUN.phase"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "ACT.START_EXTRACTION",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "CTX.EXTRACTION_RUN"
+          ],
+          "label": "자료 추출 문맥을 개시한다",
+          "guard": "정확 자료/편집 revision/요청",
+          "effect": "RUNNING",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.EXTRACTION_RUN.phase"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.EXTRACTION_PHASE#2",
+      "axis": "ST.EXTRACTION_PHASE",
+      "from": [
+        "RECEIVED",
+        "RUNNING"
+      ],
+      "to": "ENDED",
+      "guard": "정확 후보 집합 또는 실패 근거",
+      "owners": [
+        "CTX.EXTRACTION_RUN"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 단일 귀속/세대/guard 확인 뒤 지정 상태 필드만 변경; 결과·정리 별개.",
+      "normalized_edges": [
+        [
+          "ST.EXTRACTION_PHASE",
+          "RECEIVED",
+          "ENDED"
+        ],
+        [
+          "ST.EXTRACTION_PHASE",
+          "RUNNING",
+          "ENDED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.EXTRACTION_RUN.phase"
+      ],
+      "related_fields_to_review": [
+        "F.EXTRACTION_RUN.outcome",
+        "F.EXTRACTION_RUN.candidates"
+      ],
+      "bindings": [
+        {
+          "id": "ACT.END_EXTRACTION",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "CTX.EXTRACTION_RUN"
+          ],
+          "label": "자료 추출 문맥을 종료한다",
+          "guard": "정확 후보 집합 또는 실패 근거",
+          "effect": "ENDED; 결과값 별도",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.EXTRACTION_RUN.phase"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.MATERIAL_RECEIVE_PHASE#1",
+      "axis": "ST.MATERIAL_RECEIVE_PHASE",
+      "from": [
+        "RECEIVING"
+      ],
+      "to": "ENDED",
+      "guard": "정확 생성/미생성/불명 근거",
+      "owners": [
+        "CTX.MATERIAL_RECEIVE"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 단일 귀속/세대/guard 확인 뒤 지정 상태 필드만 변경; 결과·정리 별개.",
+      "normalized_edges": [
+        [
+          "ST.MATERIAL_RECEIVE_PHASE",
+          "RECEIVING",
+          "ENDED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.MATERIAL_RECEIVE.phase"
+      ],
+      "related_fields_to_review": [
+        "F.MATERIAL_RECEIVE.result"
+      ],
+      "bindings": [
+        {
+          "id": "ACT.END_MATERIAL_RECEIVE",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "CTX.MATERIAL_RECEIVE"
+          ],
+          "label": "자료 수신 문맥을 종료한다",
+          "guard": "정확 자료 생성 또는 미생성/불명 근거",
+          "effect": "ENDED; 수신 결과 별도",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.MATERIAL_RECEIVE.phase"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.EXTERNAL_ACCESS_PHASE#1",
+      "axis": "ST.EXTERNAL_ACCESS_PHASE",
+      "from": [
+        "HUMAN"
+      ],
+      "to": "VERIFYING",
+      "guard": "직접 공식 인증 후 정확 문맥 검증 개시",
+      "owners": [
+        "CTX.EXTERNAL_ACCESS"
+      ],
+      "status": "SPLIT_ACCESS_PHASE_RESULT_FENCE",
+      "note": "검증 개시만; 공식 실제 경로 미확정.",
+      "normalized_edges": [
+        [
+          "ST.EXTERNAL_ACCESS_PHASE",
+          "HUMAN",
+          "VERIFYING"
+        ]
+      ],
+      "required_state_fields": [
+        "F.EXTERNAL_ACCESS.phase"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "ACT.BEGIN_EXTERNAL_ACCESS_VERIFY",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "CTX.EXTERNAL_ACCESS"
+          ],
+          "label": "외부 접근 문맥 검증을 시작한다",
+          "guard": "공식 직접 인증 후 정확 문맥",
+          "effect": "VERIFYING",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "ACTUAL_EXTERNAL_BLOCKED",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.EXTERNAL_ACCESS.phase"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.EXTERNAL_ACCESS_PHASE#2",
+      "axis": "ST.EXTERNAL_ACCESS_PHASE",
+      "from": [
+        "VERIFYING"
+      ],
+      "to": "VERIFIED",
+      "guard": "owner/account/job/generation/scope/만료 검증",
+      "owners": [
+        "CTX.EXTERNAL_ACCESS"
+      ],
+      "status": "SPLIT_ACCESS_PHASE_RESULT_FENCE",
+      "note": "검증 결과 기록과 ENDED 분리. PASS가 세션/실행 권한 아님.",
+      "normalized_edges": [
+        [
+          "ST.EXTERNAL_ACCESS_PHASE",
+          "VERIFYING",
+          "ENDED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.EXTERNAL_ACCESS.phase",
+        "F.EXTERNAL_ACCESS.verification"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "ACT.VERIFY_EXTERNAL_ACCESS",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "CTX.EXTERNAL_ACCESS"
+          ],
+          "label": "업무 한정 외부 접근 조건을 검증한다",
+          "guard": "owner/account/job/generation/expiry/scope 일치 및 공식 허용",
+          "effect": "검증 결과; 불명 차단",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "ACTUAL_EXTERNAL_BLOCKED",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.EXTERNAL_ACCESS.phase",
+            "F.EXTERNAL_ACCESS.verification"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.EXTERNAL_ACCESS_PHASE#3",
+      "axis": "ST.EXTERNAL_ACCESS_PHASE",
+      "from": [
+        "HUMAN",
+        "VERIFYING",
+        "VERIFIED"
+      ],
+      "to": "BLOCKED",
+      "guard": "종료·오류·권한 상실·불일치/만료로 접근 차단",
+      "owners": [
+        "CTX.EXTERNAL_ACCESS"
+      ],
+      "status": "SPLIT_ACCESS_PHASE_RESULT_FENCE",
+      "note": "차단은 fence만 변경. 처리 종료/자원 폐기 별도.",
+      "normalized_edges": [
+        [
+          "ST.EXTERNAL_ACCESS_FENCE",
+          "UNBLOCKED",
+          "BLOCKED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.EXTERNAL_ACCESS.fence"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "ACT.BLOCK_EXTERNAL_ACCESS",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "CTX.EXTERNAL_ACCESS"
+          ],
+          "label": "외부 접근 문맥을 차단한다",
+          "guard": "종료/오류/불일치/철회/만료",
+          "effect": "BLOCKED; 자원 폐기 별도",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "ACTUAL_EXTERNAL_BLOCKED",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.EXTERNAL_ACCESS.fence"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.VIEWER_GRANT_LIFECYCLE#1",
+      "axis": "ST.VIEWER_GRANT_LIFECYCLE",
+      "from": [
+        "ISSUED"
+      ],
+      "to": "CONSUMED",
+      "guard": "정확 owner·generation·purpose·expiry 검증 및 원자적 1회 소비",
+      "owners": [
+        "CTX.VIEWER_GRANT"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 단일 귀속/세대/guard 확인 뒤 지정 상태 필드만 변경; 결과·정리 별개.",
+      "normalized_edges": [
+        [
+          "ST.VIEWER_GRANT_LIFECYCLE",
+          "ISSUED",
+          "CONSUMED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.VIEWER_GRANT.state"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "ACT.CONSUME_VIEWER_GRANT",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "CTX.VIEWER_GRANT"
+          ],
+          "label": "일회 뷰어 접근 증표를 소비한다",
+          "guard": "정확 owner/generation/purpose/expiry, 원자적 1회 소비",
+          "effect": "CONSUMED; URL/로그 노출 없음",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.VIEWER_GRANT.state"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.VIEWER_GRANT_LIFECYCLE#2",
+      "axis": "ST.VIEWER_GRANT_LIFECYCLE",
+      "from": [
+        "ISSUED"
+      ],
+      "to": "REVOKED",
+      "guard": "미사용 증표 접근 무효화",
+      "owners": [
+        "CTX.VIEWER_GRANT"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 단일 귀속/세대/guard 확인 뒤 지정 상태 필드만 변경; 결과·정리 별개.",
+      "normalized_edges": [
+        [
+          "ST.VIEWER_GRANT_LIFECYCLE",
+          "ISSUED",
+          "REVOKED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.VIEWER_GRANT.state"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "ACT.REVOKE_VIEWER_GRANT",
+          "subject": "SYS.CHAJAYOU",
+          "target": [
+            "CTX.VIEWER_GRANT"
+          ],
+          "label": "일회 뷰어 접근 증표를 무효화한다",
+          "guard": "종료·만료·철회·세대 변경",
+          "effect": "REVOKED",
+          "status": "NEW_CANDIDATE_NOT_CANONICAL",
+          "scope": "LOGICAL_CANDIDATE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "writes": [],
+          "creates": [],
+          "matching_declared_fields": [],
+          "missing_state_declaration": [
+            "F.VIEWER_GRANT.state"
+          ],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.INPUT_EDIT_LIFECYCLE#1",
+      "axis": "ST.INPUT_EDIT_LIFECYCLE",
+      "from": [
+        "OPEN"
+      ],
+      "to": "DISCARDED",
+      "guard": "정확 owner/base version, 미해결 저장 영향 확인, 명시 폐기; 승인 입력안/레슨 확정본 불변",
+      "owners": [
+        "OBJ.INPUT_EDIT"
+      ],
+      "status": "RETAIN_CANDIDATE",
+      "note": "정확 단일 귀속/세대/guard 확인 뒤 지정 상태 필드만 변경; 결과·정리 별개.",
+      "normalized_edges": [
+        [
+          "ST.INPUT_EDIT_LIFECYCLE",
+          "OPEN",
+          "DISCARDED"
+        ]
+      ],
+      "required_state_fields": [
+        "F.INPUT_EDIT.phase"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [
+        {
+          "id": "B.DISCARD_INPUT_EDIT",
+          "source": "S3_ROW",
+          "actor": "SYS.CHAJAYOU",
+          "op": "OP.CHANGE",
+          "target": [
+            {
+              "type": "OBJ.INPUT_EDIT",
+              "field": null,
+              "n": "1"
+            }
+          ],
+          "scope": "PROPOSED",
+          "guard": "미저장 및 권한 확인",
+          "effect": "편집 종료; 승인 입력안 불변",
+          "writes": [
+            "F.INPUT_EDIT.phase"
+          ],
+          "creates": [],
+          "removes": [],
+          "matching_declared_fields": [
+            "F.INPUT_EDIT.phase"
+          ],
+          "missing_state_declaration": [],
+          "note": "공유 축의 필드는 owner별 대안이지 모두 쓰는 집합 아님; 정확 귀속/조건 미확정."
+        }
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.INPUT_EDIT_LIFECYCLE#2",
+      "axis": "ST.INPUT_EDIT_LIFECYCLE",
+      "from": [
+        "OPEN"
+      ],
+      "to": "SAVED",
+      "guard": "정확 기준 입력안 버전·미수락 확인, 새 입력안 버전의 원자 반영 근거; 원본 보완은 별도 레슨 저장 경로",
+      "owners": [
+        "OBJ.INPUT_EDIT"
+      ],
+      "status": "UNBOUND_HOLD",
+      "note": "입력안 저장 원자 효과, 최신 버전, CAS 및 팀 IF 미확정.",
+      "normalized_edges": [],
+      "required_state_fields": [
+        "F.INPUT_EDIT.phase"
+      ],
+      "related_fields_to_review": [],
+      "bindings": [],
+      "semantic_pass": false
+    }
+  ],
+  "s2_graph": [
+    {
+      "id": "ST.LESSON_MANAGEMENT@1",
+      "axis": "ST.LESSON_MANAGEMENT",
+      "from": "MANAGED",
+      "to": "RETIRED",
+      "guard": "explicit internal retirement and rights/retention/effect review",
+      "fields": [
+        "F.LESSON.management_state"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.LESSON_MANAGEMENT#1"
+      ],
+      "actions": [
+        "B.DELETE_LESSON"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.EDIT_LIFECYCLE@1",
+      "axis": "ST.EDIT_LIFECYCLE",
+      "from": "OPEN",
+      "to": "OPEN",
+      "guard": "owner, exact edit/revision, command commit; draft only",
+      "fields": [
+        "F.LESSON_EDIT.state"
+      ],
+      "status": "NO_STATE_WRITE_CONTENT_ONLY",
+      "legacy_refs": [],
+      "actions": [],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.EDIT_LIFECYCLE@2",
+      "axis": "ST.EDIT_LIFECYCLE",
+      "from": "OPEN",
+      "to": "SAVED",
+      "guard": "NEW edit, atomic first revision and command result",
+      "fields": [
+        "F.LESSON_EDIT.state"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.EDIT_LIFECYCLE#3",
+        "ST.EDIT_LIFECYCLE#4"
+      ],
+      "actions": [
+        "B.SAVE_NEW",
+        "B.SAVE_EXISTING"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.EDIT_LIFECYCLE@3",
+      "axis": "ST.EDIT_LIFECYCLE",
+      "from": "OPEN",
+      "to": "SAVED",
+      "guard": "EXISTING edit, base revision CAS, atomic new revision and command result",
+      "fields": [
+        "F.LESSON_EDIT.state"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.EDIT_LIFECYCLE#3",
+        "ST.EDIT_LIFECYCLE#4"
+      ],
+      "actions": [
+        "B.SAVE_NEW",
+        "B.SAVE_EXISTING"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.EDIT_LIFECYCLE@4",
+      "axis": "ST.EDIT_LIFECYCLE",
+      "from": "OPEN",
+      "to": "DISCARDED",
+      "guard": "explicit discard, unresolved save fenced/known, retention rights checked; may discard persisted draft",
+      "fields": [
+        "F.LESSON_EDIT.state"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.EDIT_LIFECYCLE#5"
+      ],
+      "actions": [
+        "B.DISCARD_NEW",
+        "B.DISCARD_EXISTING"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.MATERIAL_RETENTION@1",
+      "axis": "ST.MATERIAL_RETENTION",
+      "from": "RETAINED",
+      "to": "REMOVED",
+      "guard": "자료 제거 조건·관계·권리·보존 근거 해소 및 정확 제거 확인",
+      "fields": [
+        "F.MATERIAL.state"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.MATERIAL_RETENTION#1"
+      ],
+      "actions": [
+        "ACT.REMOVE_MATERIAL"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.MATERIAL_RECEIVE_PHASE@1",
+      "axis": "ST.MATERIAL_RECEIVE_PHASE",
+      "from": "RECEIVING",
+      "to": "ENDED",
+      "guard": "정확 처리 종료; 성공·미생성·불명 결과를 구별",
+      "fields": [
+        "F.MATERIAL_RECEIVE.phase"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.MATERIAL_RECEIVE_PHASE#1"
+      ],
+      "actions": [
+        "ACT.END_MATERIAL_RECEIVE"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.ACCOUNT_LIFECYCLE@1",
+      "axis": "ST.ACCOUNT_LIFECYCLE",
+      "from": "OPEN",
+      "to": "CLOSED",
+      "guard": "정확 관리 종료 효과 확인 및 권리/보존/안전 조건. 실제 물리 삭제와 별개.",
+      "fields": [
+        "F.ACCOUNT.lifecycle"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.ACCOUNT_LIFECYCLE#3"
+      ],
+      "actions": [
+        "ACT.CLOSE_ACCOUNT"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.ACCOUNT_ACCESS_POLICY@1",
+      "axis": "ST.ACCOUNT_ACCESS_POLICY",
+      "from": "ENABLED",
+      "to": "LOCKED",
+      "guard": "정당한 계정 접근 제한 근거",
+      "fields": [
+        "F.ACCOUNT.access_policy"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.ACCOUNT_ACCESS_POLICY#1"
+      ],
+      "actions": [
+        "ACT.SET_ACCOUNT_LOCK"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.ACCOUNT_ACCESS_POLICY@2",
+      "axis": "ST.ACCOUNT_ACCESS_POLICY",
+      "from": "LOCKED",
+      "to": "ENABLED",
+      "guard": "제한 해제 권한과 근거; CLOSED 계정 접근 불허",
+      "fields": [
+        "F.ACCOUNT.access_policy"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.ACCOUNT_ACCESS_POLICY#2"
+      ],
+      "actions": [
+        "ACT.CLEAR_ACCOUNT_LOCK"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.VISIT_LIFECYCLE@1",
+      "axis": "ST.VISIT_LIFECYCLE",
+      "from": "OPEN",
+      "to": "CLOSED",
+      "guard": "접속 종료 또는 만료 근거",
+      "fields": [
+        "F.VISIT.state"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.VISIT_LIFECYCLE#1"
+      ],
+      "actions": [
+        "ACT.CLOSE_VISIT"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.CREDENTIAL_BINDING@1",
+      "axis": "ST.CREDENTIAL_BINDING",
+      "from": "BOUND",
+      "to": "REVOKED",
+      "guard": "철회/교체/무효 확인; 조건부 인증 방식",
+      "fields": [
+        "F.PASSWORD_BINDING.state",
+        "F.PROVIDER_BINDING.state"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.CREDENTIAL_BINDING#1"
+      ],
+      "actions": [
+        "ACT.REVOKE_CREDENTIAL_BINDING"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.AUTH_ATTEMPT_PHASE@1",
+      "axis": "ST.AUTH_ATTEMPT_PHASE",
+      "from": "STARTED",
+      "to": "CHALLENGE_REQUIRED",
+      "guard": "정확 추가 인증 요구 확인",
+      "fields": [
+        "F.AUTH_ATTEMPT.phase",
+        "F.EXTERNAL_AUTH.phase"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.AUTH_ATTEMPT_PHASE#1"
+      ],
+      "actions": [
+        "ACT.MARK_AUTH_CHALLENGE"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.AUTH_ATTEMPT_PHASE@2",
+      "axis": "ST.AUTH_ATTEMPT_PHASE",
+      "from": "CHALLENGE_REQUIRED",
+      "to": "CHALLENGE_REQUIRED",
+      "guard": "정확 공식 challenge 갱신",
+      "fields": [
+        "F.AUTH_ATTEMPT.phase",
+        "F.EXTERNAL_AUTH.phase"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.AUTH_ATTEMPT_PHASE#2"
+      ],
+      "actions": [
+        "ACT.MARK_AUTH_CHALLENGE"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.AUTH_ATTEMPT_PHASE@3",
+      "axis": "ST.AUTH_ATTEMPT_PHASE",
+      "from": "STARTED",
+      "to": "ENDED",
+      "guard": "해당 인증 시도 처리 종료; 정확 결과와 근거 별도",
+      "fields": [
+        "F.AUTH_ATTEMPT.phase",
+        "F.EXTERNAL_AUTH.phase"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.AUTH_ATTEMPT_PHASE#3"
+      ],
+      "actions": [
+        "ACT.END_AUTH_CONTEXT"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.AUTH_ATTEMPT_PHASE@4",
+      "axis": "ST.AUTH_ATTEMPT_PHASE",
+      "from": "CHALLENGE_REQUIRED",
+      "to": "ENDED",
+      "guard": "해당 인증 시도 처리 종료; 정확 결과와 근거 별도",
+      "fields": [
+        "F.AUTH_ATTEMPT.phase",
+        "F.EXTERNAL_AUTH.phase"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.AUTH_ATTEMPT_PHASE#3"
+      ],
+      "actions": [
+        "ACT.END_AUTH_CONTEXT"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.SESSION_GRANT@1",
+      "axis": "ST.SESSION_GRANT",
+      "from": "ISSUED",
+      "to": "BLOCKED",
+      "guard": "로그아웃/종료/철회/만료/권한 상실/오류로 접근 차단",
+      "fields": [
+        "F.SESSION.state",
+        "F.EXTERNAL_SESSION.state"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.SESSION_GRANT#1"
+      ],
+      "actions": [
+        "B.REVOKE_SESSION",
+        "B.BLOCK_EXTERNAL_SESSION"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.EXTERNAL_ACCESS_PHASE@1",
+      "axis": "ST.EXTERNAL_ACCESS_PHASE",
+      "from": "HUMAN",
+      "to": "VERIFYING",
+      "guard": "정확 공식 인증 문맥의 검증 처리 시작",
+      "fields": [
+        "F.EXTERNAL_ACCESS.phase"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.EXTERNAL_ACCESS_PHASE#1"
+      ],
+      "actions": [
+        "ACT.BEGIN_EXTERNAL_ACCESS_VERIFY"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.EXTERNAL_ACCESS_PHASE@2",
+      "axis": "ST.EXTERNAL_ACCESS_PHASE",
+      "from": "HUMAN",
+      "to": "ENDED",
+      "guard": "정확 처리 종료 및 판정 또는 미평가/불명 기록",
+      "fields": [
+        "F.EXTERNAL_ACCESS.phase"
+      ],
+      "status": "MISSING_EXACT_END_ACTION_HOLD",
+      "legacy_refs": [],
+      "actions": [],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.EXTERNAL_ACCESS_PHASE@3",
+      "axis": "ST.EXTERNAL_ACCESS_PHASE",
+      "from": "VERIFYING",
+      "to": "ENDED",
+      "guard": "정확 처리 종료 및 판정 또는 미평가/불명 기록",
+      "fields": [
+        "F.EXTERNAL_ACCESS.phase"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.EXTERNAL_ACCESS_PHASE#2"
+      ],
+      "actions": [
+        "ACT.VERIFY_EXTERNAL_ACCESS"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.VIEWER_GRANT_LIFECYCLE@1",
+      "axis": "ST.VIEWER_GRANT_LIFECYCLE",
+      "from": "ISSUED",
+      "to": "CONSUMED",
+      "guard": "정확 owner·generation·purpose·expiry 검증 및 원자적 1회 소비",
+      "fields": [
+        "F.VIEWER_GRANT.state"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.VIEWER_GRANT_LIFECYCLE#1"
+      ],
+      "actions": [
+        "ACT.CONSUME_VIEWER_GRANT"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.VIEWER_GRANT_LIFECYCLE@2",
+      "axis": "ST.VIEWER_GRANT_LIFECYCLE",
+      "from": "ISSUED",
+      "to": "REVOKED",
+      "guard": "미사용 증표 접근 무효화",
+      "fields": [
+        "F.VIEWER_GRANT.state"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.VIEWER_GRANT_LIFECYCLE#2"
+      ],
+      "actions": [
+        "ACT.REVOKE_VIEWER_GRANT"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.SELECTION_LIFECYCLE@1",
+      "axis": "ST.SELECTION_LIFECYCLE",
+      "from": "OPEN",
+      "to": "REMOVED",
+      "guard": "수락 전 선택 해제; 수락된 업무 범위 변경 금지",
+      "fields": [
+        "F.SELECTION.phase"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.SELECTION_LIFECYCLE#1"
+      ],
+      "actions": [
+        "ACT.REMOVE_SELECTION"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.PREP_PHASE@1",
+      "axis": "ST.PREP_PHASE",
+      "from": "UNPREPARED",
+      "to": "PREPARING",
+      "guard": "정확 준비 세대 시작",
+      "fields": [
+        "F.JOB_PREPARATION.phase"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.PREP_PHASE#1"
+      ],
+      "actions": [
+        "ACT.START_PREPARATION"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.PREP_PHASE@2",
+      "axis": "ST.PREP_PHASE",
+      "from": "PREPARING",
+      "to": "ASSESSED",
+      "guard": "검증 결과 기록 완료; 실패/불명 포함",
+      "fields": [
+        "F.JOB_PREPARATION.phase"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.PREP_PHASE#2"
+      ],
+      "actions": [
+        "ACT.COMPLETE_PREPARATION"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.INPUT_EDIT_LIFECYCLE@1",
+      "axis": "ST.INPUT_EDIT_LIFECYCLE",
+      "from": "OPEN",
+      "to": "SAVED",
+      "guard": "HOLD: 입력안 저장의 원자 효과/계약 미연결",
+      "fields": [
+        "F.INPUT_EDIT.phase"
+      ],
+      "status": "UNBOUND_HOLD",
+      "legacy_refs": [],
+      "actions": [],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.INPUT_EDIT_LIFECYCLE@2",
+      "axis": "ST.INPUT_EDIT_LIFECYCLE",
+      "from": "OPEN",
+      "to": "DISCARDED",
+      "guard": "정확 편집 폐기 및 미확정 저장 효과 차단 확인",
+      "fields": [
+        "F.INPUT_EDIT.phase"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.INPUT_EDIT_LIFECYCLE#1"
+      ],
+      "actions": [
+        "B.DISCARD_INPUT_EDIT"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.EXTRACTION_PHASE@1",
+      "axis": "ST.EXTRACTION_PHASE",
+      "from": "RECEIVED",
+      "to": "RUNNING",
+      "guard": "필요성·접근 권한·정확 자료/편집 세대 검증",
+      "fields": [
+        "F.EXTRACTION_RUN.phase"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.EXTRACTION_PHASE#1"
+      ],
+      "actions": [
+        "ACT.START_EXTRACTION"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.EXTRACTION_PHASE@2",
+      "axis": "ST.EXTRACTION_PHASE",
+      "from": "RECEIVED",
+      "to": "ENDED",
+      "guard": "정확 추출 처리 종료 및 결과값 기록",
+      "fields": [
+        "F.EXTRACTION_RUN.phase"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.EXTRACTION_PHASE#2"
+      ],
+      "actions": [
+        "ACT.END_EXTRACTION"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.EXTRACTION_PHASE@3",
+      "axis": "ST.EXTRACTION_PHASE",
+      "from": "RUNNING",
+      "to": "ENDED",
+      "guard": "정확 추출 처리 종료 및 결과값 기록",
+      "fields": [
+        "F.EXTRACTION_RUN.phase"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.EXTRACTION_PHASE#2"
+      ],
+      "actions": [
+        "ACT.END_EXTRACTION"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.COMMAND_COMMIT@1",
+      "axis": "ST.COMMAND_COMMIT",
+      "from": "RECEIVED",
+      "to": "PROCESSING",
+      "guard": "동일 키/owner/입력 검증 및 처리 시작",
+      "fields": [
+        "F.INTERNAL_COMMAND.phase"
+      ],
+      "status": "SUPERSEDED_CANDIDATE_COMMAND_SPLIT",
+      "legacy_refs": [],
+      "actions": [],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.COMMAND_COMMIT@2",
+      "axis": "ST.COMMAND_COMMIT",
+      "from": "RECEIVED",
+      "to": "COMMITTED",
+      "guard": "정확 내부 효과와 결과 원자적 확정",
+      "fields": [
+        "F.INTERNAL_COMMAND.phase"
+      ],
+      "status": "SUPERSEDED_CANDIDATE_COMMAND_SPLIT",
+      "legacy_refs": [],
+      "actions": [],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.COMMAND_COMMIT@3",
+      "axis": "ST.COMMAND_COMMIT",
+      "from": "PROCESSING",
+      "to": "COMMITTED",
+      "guard": "정확 내부 효과와 결과 원자적 확정",
+      "fields": [
+        "F.INTERNAL_COMMAND.phase"
+      ],
+      "status": "SUPERSEDED_CANDIDATE_COMMAND_SPLIT",
+      "legacy_refs": [],
+      "actions": [],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.COMMAND_COMMIT@4",
+      "axis": "ST.COMMAND_COMMIT",
+      "from": "RECEIVED",
+      "to": "REJECTED",
+      "guard": "거절 및 미반영 확인",
+      "fields": [
+        "F.INTERNAL_COMMAND.phase"
+      ],
+      "status": "SUPERSEDED_CANDIDATE_COMMAND_SPLIT",
+      "legacy_refs": [],
+      "actions": [],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.COMMAND_COMMIT@5",
+      "axis": "ST.COMMAND_COMMIT",
+      "from": "PROCESSING",
+      "to": "REJECTED",
+      "guard": "거절 및 미반영 확인",
+      "fields": [
+        "F.INTERNAL_COMMAND.phase"
+      ],
+      "status": "SUPERSEDED_CANDIDATE_COMMAND_SPLIT",
+      "legacy_refs": [],
+      "actions": [],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.COMMAND_COMMIT@6",
+      "axis": "ST.COMMAND_COMMIT",
+      "from": "RECEIVED",
+      "to": "NO_COMMIT_PROVEN",
+      "guard": "미반영·지연 반영 불가 확인 및 동일 키 봉쇄",
+      "fields": [
+        "F.INTERNAL_COMMAND.phase"
+      ],
+      "status": "SUPERSEDED_CANDIDATE_COMMAND_SPLIT",
+      "legacy_refs": [],
+      "actions": [],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.COMMAND_COMMIT@7",
+      "axis": "ST.COMMAND_COMMIT",
+      "from": "PROCESSING",
+      "to": "NO_COMMIT_PROVEN",
+      "guard": "미반영·지연 반영 불가 확인 및 동일 키 봉쇄",
+      "fields": [
+        "F.INTERNAL_COMMAND.phase"
+      ],
+      "status": "SUPERSEDED_CANDIDATE_COMMAND_SPLIT",
+      "legacy_refs": [],
+      "actions": [],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.WORK_LIFECYCLE@1",
+      "axis": "ST.WORK_LIFECYCLE",
+      "from": "ACCEPTED",
+      "to": "RUNNING",
+      "guard": "정확 수락/최신 조건 검증",
+      "fields": [
+        "F.WORK_EXECUTION.phase"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.WORK_LIFECYCLE#1"
+      ],
+      "actions": [
+        "ACT.START_WORK_EXECUTION"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.WORK_LIFECYCLE@2",
+      "axis": "ST.WORK_LIFECYCLE",
+      "from": "ACCEPTED",
+      "to": "FENCING",
+      "guard": "오류·권한 상실 등 안전 차단 필요",
+      "fields": [
+        "F.WORK_EXECUTION.phase"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.WORK_LIFECYCLE#2"
+      ],
+      "actions": [
+        "ACT.FENCE_WORK_EXECUTION"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.WORK_LIFECYCLE@3",
+      "axis": "ST.WORK_LIFECYCLE",
+      "from": "RUNNING",
+      "to": "FENCING",
+      "guard": "오류·권한 상실 등 안전 차단 필요",
+      "fields": [
+        "F.WORK_EXECUTION.phase"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.WORK_LIFECYCLE#2"
+      ],
+      "actions": [
+        "ACT.FENCE_WORK_EXECUTION"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.WORK_LIFECYCLE@4",
+      "axis": "ST.WORK_LIFECYCLE",
+      "from": "ACCEPTED",
+      "to": "ENDED",
+      "guard": "모든 목표 종료 조건 및 정리 의무 인계 확인",
+      "fields": [
+        "F.WORK_EXECUTION.phase"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.WORK_LIFECYCLE#3"
+      ],
+      "actions": [
+        "ACT.END_WORK_EXECUTION"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.WORK_LIFECYCLE@5",
+      "axis": "ST.WORK_LIFECYCLE",
+      "from": "RUNNING",
+      "to": "ENDED",
+      "guard": "모든 목표 종료 조건 및 정리 의무 인계 확인",
+      "fields": [
+        "F.WORK_EXECUTION.phase"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.WORK_LIFECYCLE#3"
+      ],
+      "actions": [
+        "ACT.END_WORK_EXECUTION"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.WORK_LIFECYCLE@6",
+      "axis": "ST.WORK_LIFECYCLE",
+      "from": "FENCING",
+      "to": "ENDED",
+      "guard": "새 접근 차단·남은 의무/불명 기록",
+      "fields": [
+        "F.WORK_EXECUTION.phase"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.WORK_LIFECYCLE#4"
+      ],
+      "actions": [
+        "ACT.END_WORK_EXECUTION"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.WRITE_ATTEMPT_PHASE@1",
+      "axis": "ST.WRITE_ATTEMPT_PHASE",
+      "from": "RESERVED",
+      "to": "IN_FLIGHT",
+      "guard": "실행 직전 정확 승인/세션/충돌/정책 검사 통과",
+      "fields": [
+        "F.WRITE_ATTEMPT.phase"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.WRITE_ATTEMPT_PHASE#1"
+      ],
+      "actions": [
+        "ACT.DISPATCH_EXTERNAL_WRITE"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.WRITE_ATTEMPT_PHASE@2",
+      "axis": "ST.WRITE_ATTEMPT_PHASE",
+      "from": "RESERVED",
+      "to": "ENDED",
+      "guard": "전송 전 차단 또는 제한 확정",
+      "fields": [
+        "F.WRITE_ATTEMPT.phase"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.WRITE_ATTEMPT_PHASE#2"
+      ],
+      "actions": [
+        "ACT.END_WRITE_ATTEMPT"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.WRITE_ATTEMPT_PHASE@3",
+      "axis": "ST.WRITE_ATTEMPT_PHASE",
+      "from": "IN_FLIGHT",
+      "to": "ENDED",
+      "guard": "해당 시도 새 쓰기 종료; 실제 효과 판정 별도",
+      "fields": [
+        "F.WRITE_ATTEMPT.phase"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.WRITE_ATTEMPT_PHASE#3"
+      ],
+      "actions": [
+        "ACT.END_WRITE_ATTEMPT"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.READ_REQUEST_PHASE@1",
+      "axis": "ST.READ_REQUEST_PHASE",
+      "from": "PENDING",
+      "to": "ENDED",
+      "guard": "정확 조회 처리 종료 및 관측 결과/오류 기록",
+      "fields": [
+        "F.READ_REQUEST.phase"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.READ_REQUEST_PHASE#1"
+      ],
+      "actions": [
+        "ACT.END_READ_REQUEST"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.RIGHT_REQUEST_PHASE@1",
+      "axis": "ST.RIGHT_REQUEST_PHASE",
+      "from": "RECEIVED",
+      "to": "VERIFYING",
+      "guard": "자격/범위 검증 시작",
+      "fields": [
+        "F.RIGHT_PROCESS.phase"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.RIGHT_REQUEST_PHASE#1"
+      ],
+      "actions": [
+        "ACT.START_RIGHT_VERIFICATION"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.RIGHT_REQUEST_PHASE@2",
+      "axis": "ST.RIGHT_REQUEST_PHASE",
+      "from": "VERIFYING",
+      "to": "PROCESSING",
+      "guard": "정확 본인/대리권 및 처리 범위 검증",
+      "fields": [
+        "F.RIGHT_PROCESS.phase"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.RIGHT_REQUEST_PHASE#2"
+      ],
+      "actions": [
+        "ACT.START_RIGHT_PROCESSING"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.RIGHT_REQUEST_PHASE@3",
+      "axis": "ST.RIGHT_REQUEST_PHASE",
+      "from": "VERIFYING",
+      "to": "CLOSED",
+      "guard": "자격 불인정/범위 제한 등 결과 기록",
+      "fields": [
+        "F.RIGHT_PROCESS.phase"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.RIGHT_REQUEST_PHASE#3"
+      ],
+      "actions": [
+        "ACT.CLOSE_RIGHT_REQUEST"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.RIGHT_REQUEST_PHASE@4",
+      "axis": "ST.RIGHT_REQUEST_PHASE",
+      "from": "PROCESSING",
+      "to": "CLOSED",
+      "guard": "처리 종료 근거 및 범위별 결과 기록; 미해결 의무 은폐 금지",
+      "fields": [
+        "F.RIGHT_PROCESS.phase"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.RIGHT_REQUEST_PHASE#4"
+      ],
+      "actions": [
+        "ACT.CLOSE_RIGHT_REQUEST"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.INCIDENT_LIFECYCLE@1",
+      "axis": "ST.INCIDENT_LIFECYCLE",
+      "from": "OPEN",
+      "to": "CLOSED",
+      "guard": "정확 기준 미달 사건의 조치·종료 근거 확인",
+      "fields": [
+        "F.OPS_INCIDENT.state"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.INCIDENT_LIFECYCLE#1"
+      ],
+      "actions": [
+        "ACT.CLOSE_OPS_INCIDENT"
+      ],
+      "semantic_pass": false
+    },
+    {
+      "id": "ST.EXTERNAL_ACCESS_FENCE@1",
+      "axis": "ST.EXTERNAL_ACCESS_FENCE",
+      "from": "UNBLOCKED",
+      "to": "BLOCKED",
+      "guard": "정확 종료/오류/권한 상실/불일치/만료 등에 따른 차단 확인",
+      "fields": [
+        "F.EXTERNAL_ACCESS.fence"
+      ],
+      "status": "LEGACY_LINK_CANDIDATE",
+      "legacy_refs": [
+        "ST.EXTERNAL_ACCESS_PHASE#3"
+      ],
+      "actions": [
+        "ACT.BLOCK_EXTERNAL_ACCESS"
+      ],
+      "semantic_pass": false
+    }
+  ],
+  "command_axis_candidate": {
+    "status": "CANDIDATE_REVIEW_ONLY",
+    "current_mixed_axis": "ST.COMMAND_COMMIT",
+    "proposed_processing": {
+      "id": "ST.COMMAND_PROCESSING",
+      "owner": "CTX.INTERNAL_COMMAND",
+      "field": "F.INTERNAL_COMMAND.phase",
+      "values": [
+        "RECEIVED",
+        "PROCESSING",
+        "ENDED"
+      ],
+      "meaning": "수신 후 정확 명령 처리 활동의 단계; 종료가 반영 판정 아님",
+      "edges": [
+        [
+          "RECEIVED",
+          "PROCESSING"
+        ],
+        [
+          "RECEIVED",
+          "ENDED"
+        ],
+        [
+          "PROCESSING",
+          "ENDED"
+        ]
+      ],
+      "terminal": [
+        "ENDED"
+      ],
+      "hold": "ENDED는 새 처리 입장 차단/해당 수행 종료 근거로만; 미확정 예약/지연 실행 가능성 처리 및 실제 전이 G4 검증. 기존 필드 타입 교체 후보, 동시 중복 정본 아님."
+    },
+    "commit_result": {
+      "owner": "CTX.INTERNAL_COMMAND",
+      "slot": "F.INTERNAL_COMMAND.result",
+      "type": "VAL.COMMAND_RESULT_DATA",
+      "allowed": [
+        "E.COMMAND_RESULT_KIND.COMMITTED",
+        "E.COMMAND_RESULT_KIND.REJECTED",
+        "E.COMMAND_RESULT_KIND.NO_COMMIT_PROVEN"
+      ],
+      "no_result": "권위 있는 판정 기록 없음; 미반영을 뜻하지 않음",
+      "invariant": "UNKNOWN은 호출자 인지/응답으로만. 최종 영수증 보존 만료 시 실제 과거 결과 변경 금지; 결과 상세/판정 최소 보존 정책은 별도."
+    },
+    "read": {
+      "type": "VAL.COMMAND_RECEIPT_READ_RESULT",
+      "axes": [
+        "E.READ_OUTCOME",
+        "E.COMMAND_RECEIPT_AVAILABILITY",
+        "E.RESULT_KNOWLEDGE"
+      ],
+      "mapping": {
+        "reserved": "아직 확정 영수증 미확보; 처리 활동 및 미반영 여부 별도",
+        "committed": "정확 원자 커밋 판정; 응답 유실 가능",
+        "rejected": "권위 거절/효과 없음",
+        "expired": "확정 영수증 보존 기한 만료; 과거 커밋/거절 값 아님",
+        "no_commit_proven": "정확 미반영 및 이전 지연 반영 불가·키 봉쇄 근거"
+      }
+    },
+    "reserved_lesson_id": {
+      "owner": "OBJ.LESSON_EDIT",
+      "field": "F.LESSON_EDIT.reserved_lesson_id",
+      "type": "V.ID.LESSON",
+      "cardinality": "0..1",
+      "meaning": "NEW 편집의 최초 임시저장 시 확보한 레슨 식별값 후보. 정확 owner+edit에 귀속; 레슨 객체 아님.",
+      "invariants": [
+        "예약 ID는 확정 레슨 조회/목록에 노출 금지",
+        "최초 확정 버전과 레슨 생성 시 예약 ID를 정확 귀속하여 사용; 재사용/경합 및 보존 정책 확인",
+        "기존 OBJ.LESSON_EDIT.lesson 및 base_revision와 구별"
+      ],
+      "status": "CONDITIONAL_R01_DECISION_R02_R03_R04_CONFIRMATION_REQUIRED"
+    },
+    "authority": [
+      "HRESP-20261130-04 R03-03",
+      "HRESP-20261130-04 R03-05",
+      "HRESP-20261130-04 R03-06",
+      "AX04",
+      "AX05",
+      "AT-01",
+      "AT-07"
+    ]
+  },
+  "command_processing_edges": [
+    {
+      "axis": "ST.COMMAND_PROCESSING",
+      "from": "RECEIVED",
+      "to": "PROCESSING",
+      "field": "F.INTERNAL_COMMAND.phase",
+      "legacy_refs": [
+        "ST.COMMAND_COMMIT#1"
+      ],
+      "guard": "정확 owner/key/digest/generation 및 처리 개시",
+      "semantic_pass": false
+    },
+    {
+      "axis": "ST.COMMAND_PROCESSING",
+      "from": "RECEIVED",
+      "to": "ENDED",
+      "field": "F.INTERNAL_COMMAND.phase",
+      "legacy_refs": [
+        "ST.COMMAND_COMMIT#2",
+        "ST.COMMAND_COMMIT#3",
+        "ST.COMMAND_COMMIT#4"
+      ],
+      "guard": "정확 처리 종료 및 새 처리/지연 반영 차단 검증, 권위 결과 종류/유무 별도",
+      "semantic_pass": false
+    },
+    {
+      "axis": "ST.COMMAND_PROCESSING",
+      "from": "PROCESSING",
+      "to": "ENDED",
+      "field": "F.INTERNAL_COMMAND.phase",
+      "legacy_refs": [
+        "ST.COMMAND_COMMIT#2",
+        "ST.COMMAND_COMMIT#3",
+        "ST.COMMAND_COMMIT#4"
+      ],
+      "guard": "정확 처리 종료 및 새 처리/지연 반영 차단 검증, 권위 결과 종류/유무 별도",
+      "semantic_pass": false
+    }
+  ],
+  "initialization": [
+    {
+      "axis": "ST.LESSON_MANAGEMENT",
+      "owner": "OBJ.LESSON",
+      "field": "F.LESSON.management_state",
+      "initial": "MANAGED",
+      "required_fields": [
+        "F.LESSON.id",
+        "F.LESSON.owner",
+        "F.LESSON.latest_revision",
+        "F.LESSON.management_state"
+      ],
+      "candidates": [
+        {
+          "id": "B.SAVE_NEW",
+          "source": "S3_ROW",
+          "op": "OP.CREATE",
+          "scope": "PROPOSED",
+          "explicit_create": true
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false
+    },
+    {
+      "axis": "ST.EDIT_LIFECYCLE",
+      "owner": "OBJ.LESSON_EDIT",
+      "field": "F.LESSON_EDIT.state",
+      "initial": "OPEN",
+      "required_fields": [
+        "F.LESSON_EDIT.id",
+        "F.LESSON_EDIT.owner",
+        "F.LESSON_EDIT.kind",
+        "F.LESSON_EDIT.content",
+        "F.LESSON_EDIT.state",
+        "F.LESSON_EDIT.content_generation"
+      ],
+      "candidates": [
+        {
+          "id": "B.START_NEW_EDIT",
+          "source": "S3_ROW",
+          "op": "OP.CREATE",
+          "scope": "PROPOSED",
+          "explicit_create": false
+        },
+        {
+          "id": "B.START_EXISTING_EDIT",
+          "source": "S3_ROW",
+          "op": "OP.CREATE",
+          "scope": "PROPOSED",
+          "explicit_create": false
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false
+    },
+    {
+      "axis": "ST.MATERIAL_RETENTION",
+      "owner": "OBJ.MATERIAL",
+      "field": "F.MATERIAL.state",
+      "initial": "RETAINED",
+      "required_fields": [
+        "F.MATERIAL.id",
+        "F.MATERIAL.owner",
+        "F.MATERIAL.kind",
+        "F.MATERIAL.provided_at",
+        "F.MATERIAL.source",
+        "F.MATERIAL.state"
+      ],
+      "candidates": [],
+      "status": "MISSING_EXACT_CREATION_CONTRACT_HOLD",
+      "semantic_pass": false
+    },
+    {
+      "axis": "ST.MATERIAL_RECEIVE_PHASE",
+      "owner": "CTX.MATERIAL_RECEIVE",
+      "field": "F.MATERIAL_RECEIVE.phase",
+      "initial": "RECEIVING",
+      "required_fields": [
+        "F.MATERIAL_RECEIVE.owner",
+        "F.MATERIAL_RECEIVE.request",
+        "F.MATERIAL_RECEIVE.item",
+        "F.MATERIAL_RECEIVE.generation",
+        "F.MATERIAL_RECEIVE.edit",
+        "F.MATERIAL_RECEIVE.kind",
+        "F.MATERIAL_RECEIVE.phase"
+      ],
+      "candidates": [
+        {
+          "id": "ACT.START_MATERIAL_RECEIVE",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "op": null,
+          "scope": "LOGICAL_CANDIDATE",
+          "explicit_create": false
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false
+    },
+    {
+      "axis": "ST.ACCOUNT_LIFECYCLE",
+      "owner": "OBJ.ACCOUNT",
+      "field": "F.ACCOUNT.lifecycle",
+      "initial": "OPEN",
+      "required_fields": [
+        "F.ACCOUNT.id",
+        "F.ACCOUNT.created_at",
+        "F.ACCOUNT.lifecycle",
+        "F.ACCOUNT.access_policy"
+      ],
+      "candidates": [
+        {
+          "id": "B.CREATE_ACCOUNT",
+          "source": "S3_ROW",
+          "op": "OP.CREATE",
+          "scope": "PROPOSED",
+          "explicit_create": true
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false
+    },
+    {
+      "axis": "ST.ACCOUNT_ACCESS_POLICY",
+      "owner": "OBJ.ACCOUNT",
+      "field": "F.ACCOUNT.access_policy",
+      "initial": "ENABLED",
+      "required_fields": [
+        "F.ACCOUNT.id",
+        "F.ACCOUNT.created_at",
+        "F.ACCOUNT.lifecycle",
+        "F.ACCOUNT.access_policy"
+      ],
+      "candidates": [
+        {
+          "id": "B.CREATE_ACCOUNT",
+          "source": "S3_ROW",
+          "op": "OP.CREATE",
+          "scope": "PROPOSED",
+          "explicit_create": true
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false
+    },
+    {
+      "axis": "ST.VISIT_LIFECYCLE",
+      "owner": "CTX.VISIT",
+      "field": "F.VISIT.state",
+      "initial": "OPEN",
+      "required_fields": [
+        "F.VISIT.id",
+        "F.VISIT.started_at",
+        "F.VISIT.state"
+      ],
+      "candidates": [
+        {
+          "id": "ACT.OPEN_VISIT_CONTEXT",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "op": null,
+          "scope": "LOGICAL_CANDIDATE",
+          "explicit_create": false
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false
+    },
+    {
+      "axis": "ST.CREDENTIAL_BINDING",
+      "owner": "REL.PASSWORD_BINDING",
+      "field": "F.PASSWORD_BINDING.state",
+      "initial": "BOUND",
+      "required_fields": [
+        "F.PASSWORD_BINDING.id",
+        "F.PASSWORD_BINDING.account",
+        "F.PASSWORD_BINDING.login_name",
+        "F.PASSWORD_BINDING.verifier",
+        "F.PASSWORD_BINDING.state"
+      ],
+      "candidates": [
+        {
+          "id": "B.BIND_PASSWORD",
+          "source": "S3_ROW",
+          "op": "OP.CREATE",
+          "scope": "CONDITIONAL",
+          "explicit_create": true
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false
+    },
+    {
+      "axis": "ST.CREDENTIAL_BINDING",
+      "owner": "REL.PROVIDER_BINDING",
+      "field": "F.PROVIDER_BINDING.state",
+      "initial": "BOUND",
+      "required_fields": [
+        "F.PROVIDER_BINDING.id",
+        "F.PROVIDER_BINDING.account",
+        "F.PROVIDER_BINDING.provider",
+        "F.PROVIDER_BINDING.subject",
+        "F.PROVIDER_BINDING.state"
+      ],
+      "candidates": [],
+      "status": "MISSING_EXACT_CREATION_CONTRACT_HOLD",
+      "semantic_pass": false
+    },
+    {
+      "axis": "ST.AUTH_ATTEMPT_PHASE",
+      "owner": "CTX.AUTH_ATTEMPT",
+      "field": "F.AUTH_ATTEMPT.phase",
+      "initial": "STARTED",
+      "required_fields": [
+        "F.AUTH_ATTEMPT.id",
+        "F.AUTH_ATTEMPT.visit",
+        "F.AUTH_ATTEMPT.purpose",
+        "F.AUTH_ATTEMPT.method",
+        "F.AUTH_ATTEMPT.phase",
+        "F.AUTH_ATTEMPT.started_at",
+        "F.AUTH_ATTEMPT.expires_at"
+      ],
+      "candidates": [
+        {
+          "id": "B.START_LOGIN",
+          "source": "S3_ROW",
+          "op": "OP.CREATE",
+          "scope": "PROPOSED",
+          "explicit_create": true
+        },
+        {
+          "id": "ACT.OPEN_SIGNUP_CONTEXT",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "op": null,
+          "scope": "LOGICAL_CANDIDATE",
+          "explicit_create": false
+        },
+        {
+          "id": "ACT.OPEN_RECOVERY_CONTEXT",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "op": null,
+          "scope": "LOGICAL_CANDIDATE",
+          "explicit_create": false
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false
+    },
+    {
+      "axis": "ST.AUTH_ATTEMPT_PHASE",
+      "owner": "CTX.EXTERNAL_AUTH",
+      "field": "F.EXTERNAL_AUTH.phase",
+      "initial": "STARTED",
+      "required_fields": [
+        "F.EXTERNAL_AUTH.id",
+        "F.EXTERNAL_AUTH.owner",
+        "F.EXTERNAL_AUTH.platform",
+        "F.EXTERNAL_AUTH.job",
+        "F.EXTERNAL_AUTH.generation",
+        "F.EXTERNAL_AUTH.phase",
+        "F.EXTERNAL_AUTH.started_at",
+        "F.EXTERNAL_AUTH.expires_at"
+      ],
+      "candidates": [
+        {
+          "id": "B.START_EXTERNAL_AUTH",
+          "source": "S3_ROW",
+          "op": "OP.CREATE",
+          "scope": "PROPOSED",
+          "explicit_create": true
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false
+    },
+    {
+      "axis": "ST.SESSION_GRANT",
+      "owner": "CTX.SESSION",
+      "field": "F.SESSION.state",
+      "initial": "ISSUED",
+      "required_fields": [
+        "F.SESSION.id",
+        "F.SESSION.account",
+        "F.SESSION.attempt",
+        "F.SESSION.generation",
+        "F.SESSION.state",
+        "F.SESSION.issued_at",
+        "F.SESSION.expires_at"
+      ],
+      "candidates": [
+        {
+          "id": "B.ISSUE_SESSION",
+          "source": "S3_ROW",
+          "op": "OP.CREATE",
+          "scope": "PROPOSED",
+          "explicit_create": true
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false
+    },
+    {
+      "axis": "ST.SESSION_GRANT",
+      "owner": "CTX.EXTERNAL_SESSION",
+      "field": "F.EXTERNAL_SESSION.state",
+      "initial": "ISSUED",
+      "required_fields": [
+        "F.EXTERNAL_SESSION.id",
+        "F.EXTERNAL_SESSION.owner",
+        "F.EXTERNAL_SESSION.account",
+        "F.EXTERNAL_SESSION.attempt",
+        "F.EXTERNAL_SESSION.job",
+        "F.EXTERNAL_SESSION.generation",
+        "F.EXTERNAL_SESSION.state",
+        "F.EXTERNAL_SESSION.issued_at",
+        "F.EXTERNAL_SESSION.expires_at"
+      ],
+      "candidates": [
+        {
+          "id": "B.ISOLATE_EXTERNAL_SESSION",
+          "source": "S3_ROW",
+          "op": "OP.CREATE",
+          "scope": "EXTERNAL_BLOCKED",
+          "explicit_create": true
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false
+    },
+    {
+      "axis": "ST.EXTERNAL_ACCESS_PHASE",
+      "owner": "CTX.EXTERNAL_ACCESS",
+      "field": "F.EXTERNAL_ACCESS.phase",
+      "initial": "HUMAN",
+      "required_fields": [
+        "F.EXTERNAL_ACCESS.owner",
+        "F.EXTERNAL_ACCESS.platform",
+        "F.EXTERNAL_ACCESS.job",
+        "F.EXTERNAL_ACCESS.generation",
+        "F.EXTERNAL_ACCESS.scope",
+        "F.EXTERNAL_ACCESS.expiry",
+        "F.EXTERNAL_ACCESS.phase",
+        "F.EXTERNAL_ACCESS.fence"
+      ],
+      "candidates": [],
+      "status": "MISSING_EXACT_CREATION_CONTRACT_HOLD",
+      "semantic_pass": false
+    },
+    {
+      "axis": "ST.VIEWER_GRANT_LIFECYCLE",
+      "owner": "CTX.VIEWER_GRANT",
+      "field": "F.VIEWER_GRANT.state",
+      "initial": "ISSUED",
+      "required_fields": [
+        "F.VIEWER_GRANT.owner",
+        "F.VIEWER_GRANT.id",
+        "F.VIEWER_GRANT.access",
+        "F.VIEWER_GRANT.generation",
+        "F.VIEWER_GRANT.purpose",
+        "F.VIEWER_GRANT.expiry",
+        "F.VIEWER_GRANT.state"
+      ],
+      "candidates": [
+        {
+          "id": "ACT.ISSUE_VIEWER_GRANT",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "op": null,
+          "scope": "LOGICAL_CANDIDATE",
+          "explicit_create": false
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false
+    },
+    {
+      "axis": "ST.SELECTION_LIFECYCLE",
+      "owner": "CTX.SELECTION",
+      "field": "F.SELECTION.phase",
+      "initial": "OPEN",
+      "required_fields": [
+        "F.SELECTION.id",
+        "F.SELECTION.owner",
+        "F.SELECTION.lesson",
+        "F.SELECTION.platform",
+        "F.SELECTION.kind",
+        "F.SELECTION.generation",
+        "F.SELECTION.phase"
+      ],
+      "candidates": [
+        {
+          "id": "B.CREATE_SELECTION",
+          "source": "S3_ROW",
+          "op": "OP.CREATE",
+          "scope": "PROPOSED",
+          "explicit_create": true
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false
+    },
+    {
+      "axis": "ST.PREP_PHASE",
+      "owner": "CTX.JOB_PREPARATION",
+      "field": "F.JOB_PREPARATION.phase",
+      "initial": "UNPREPARED",
+      "required_fields": [
+        "F.JOB_PREPARATION.owner",
+        "F.JOB_PREPARATION.id",
+        "F.JOB_PREPARATION.generation",
+        "F.JOB_PREPARATION.goal",
+        "F.JOB_PREPARATION.snapshot",
+        "F.JOB_PREPARATION.phase"
+      ],
+      "candidates": [],
+      "status": "MISSING_EXACT_CREATION_CONTRACT_HOLD",
+      "semantic_pass": false
+    },
+    {
+      "axis": "ST.INPUT_EDIT_LIFECYCLE",
+      "owner": "OBJ.INPUT_EDIT",
+      "field": "F.INPUT_EDIT.phase",
+      "initial": "OPEN",
+      "required_fields": [
+        "F.INPUT_EDIT.id",
+        "F.INPUT_EDIT.owner",
+        "F.INPUT_EDIT.base",
+        "F.INPUT_EDIT.generation",
+        "F.INPUT_EDIT.phase",
+        "F.INPUT_EDIT.at"
+      ],
+      "candidates": [
+        {
+          "id": "B.START_INPUT_EDIT",
+          "source": "S3_ROW",
+          "op": "OP.CREATE",
+          "scope": "PROPOSED",
+          "explicit_create": true
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false
+    },
+    {
+      "axis": "ST.EXTRACTION_PHASE",
+      "owner": "CTX.EXTRACTION_RUN",
+      "field": "F.EXTRACTION_RUN.phase",
+      "initial": "RECEIVED",
+      "required_fields": [
+        "F.EXTRACTION_RUN.owner",
+        "F.EXTRACTION_RUN.edit",
+        "F.EXTRACTION_RUN.request",
+        "F.EXTRACTION_RUN.generation",
+        "F.EXTRACTION_RUN.materials",
+        "F.EXTRACTION_RUN.base_edit_revision",
+        "F.EXTRACTION_RUN.selectors",
+        "F.EXTRACTION_RUN.phase"
+      ],
+      "candidates": [],
+      "status": "MISSING_EXACT_CREATION_CONTRACT_HOLD",
+      "semantic_pass": false
+    },
+    {
+      "axis": "ST.COMMAND_PROCESSING",
+      "owner": "CTX.INTERNAL_COMMAND",
+      "field": "F.INTERNAL_COMMAND.phase",
+      "initial": "RECEIVED",
+      "required_fields": [
+        "F.INTERNAL_COMMAND.request",
+        "F.INTERNAL_COMMAND.phase",
+        "F.INTERNAL_COMMAND.generation",
+        "F.INTERNAL_COMMAND.at"
+      ],
+      "candidates": [
+        {
+          "id": "B.RECEIVE_SAVE_NEW",
+          "source": "S3_ROW",
+          "op": "OP.RECEIVE",
+          "scope": "PROPOSED",
+          "explicit_create": true
+        },
+        {
+          "id": "B.RECEIVE_SAVE_EXISTING",
+          "source": "S3_ROW",
+          "op": "OP.RECEIVE",
+          "scope": "PROPOSED",
+          "explicit_create": true
+        },
+        {
+          "id": "B.RECEIVE_LINK_REQUEST",
+          "source": "S3_ROW",
+          "op": "OP.RECEIVE",
+          "scope": "PROPOSED",
+          "explicit_create": true
+        },
+        {
+          "id": "B.RECEIVE_EXEC_REQUEST",
+          "source": "S3_ROW",
+          "op": "OP.RECEIVE",
+          "scope": "PROPOSED",
+          "explicit_create": true
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false
+    },
+    {
+      "axis": "ST.WORK_LIFECYCLE",
+      "owner": "CTX.WORK_EXECUTION",
+      "field": "F.WORK_EXECUTION.phase",
+      "initial": "ACCEPTED",
+      "required_fields": [
+        "F.WORK_EXECUTION.owner",
+        "F.WORK_EXECUTION.accepted",
+        "F.WORK_EXECUTION.goal",
+        "F.WORK_EXECUTION.generation",
+        "F.WORK_EXECUTION.phase"
+      ],
+      "candidates": [],
+      "status": "MISSING_EXACT_CREATION_CONTRACT_HOLD",
+      "semantic_pass": false
+    },
+    {
+      "axis": "ST.WRITE_ATTEMPT_PHASE",
+      "owner": "CTX.WRITE_ATTEMPT",
+      "field": "F.WRITE_ATTEMPT.phase",
+      "initial": "RESERVED",
+      "required_fields": [
+        "F.WRITE_ATTEMPT.id",
+        "F.WRITE_ATTEMPT.execution",
+        "F.WRITE_ATTEMPT.accepted",
+        "F.WRITE_ATTEMPT.goal",
+        "F.WRITE_ATTEMPT.session",
+        "F.WRITE_ATTEMPT.scope",
+        "F.WRITE_ATTEMPT.phase",
+        "F.WRITE_ATTEMPT.started_at"
+      ],
+      "candidates": [
+        {
+          "id": "B.RECORD_ATTEMPT",
+          "source": "S3_ROW",
+          "op": "OP.CREATE",
+          "scope": "EXTERNAL_BLOCKED",
+          "explicit_create": true
+        },
+        {
+          "id": "ACT.RESERVE_EFFECT",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "op": null,
+          "scope": "ACTUAL_EXTERNAL_BLOCKED",
+          "explicit_create": false
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false
+    },
+    {
+      "axis": "ST.READ_REQUEST_PHASE",
+      "owner": "CTX.READ_REQUEST",
+      "field": "F.READ_REQUEST.phase",
+      "initial": "PENDING",
+      "required_fields": [
+        "F.READ_REQUEST.owner",
+        "F.READ_REQUEST.id",
+        "F.READ_REQUEST.generation",
+        "F.READ_REQUEST.target",
+        "F.READ_REQUEST.scope",
+        "F.READ_REQUEST.authority",
+        "F.READ_REQUEST.phase",
+        "F.READ_REQUEST.locations"
+      ],
+      "candidates": [
+        {
+          "id": "ACT.REQUEST_EXTERNAL_READ",
+          "source": "AXIS_58_EXISTING_CANDIDATE",
+          "op": null,
+          "scope": "ACTUAL_EXTERNAL_BLOCKED",
+          "explicit_create": false
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false
+    },
+    {
+      "axis": "ST.RIGHT_REQUEST_PHASE",
+      "owner": "CTX.RIGHT_PROCESS",
+      "field": "F.RIGHT_PROCESS.phase",
+      "initial": "RECEIVED",
+      "required_fields": [
+        "F.RIGHT_PROCESS.request",
+        "F.RIGHT_PROCESS.generation",
+        "F.RIGHT_PROCESS.actor",
+        "F.RIGHT_PROCESS.scope",
+        "F.RIGHT_PROCESS.phase"
+      ],
+      "candidates": [],
+      "status": "MISSING_EXACT_CREATION_CONTRACT_HOLD",
+      "semantic_pass": false
+    },
+    {
+      "axis": "ST.INCIDENT_LIFECYCLE",
+      "owner": "OBJ.OPS_INCIDENT",
+      "field": "F.OPS_INCIDENT.state",
+      "initial": "OPEN",
+      "required_fields": [
+        "F.OPS_INCIDENT.id",
+        "F.OPS_INCIDENT.opened_at",
+        "F.OPS_INCIDENT.scope",
+        "F.OPS_INCIDENT.state"
+      ],
+      "candidates": [
+        {
+          "id": "B.CREATE_OPS_INCIDENT",
+          "source": "S3_ROW",
+          "op": "OP.CREATE",
+          "scope": "PROPOSED",
+          "explicit_create": true
+        }
+      ],
+      "status": "CREATE_INITIAL_VALUES_NOT_YET_PROVEN",
+      "semantic_pass": false
+    },
+    {
+      "axis": "ST.EXTERNAL_ACCESS_FENCE",
+      "owner": "CTX.EXTERNAL_ACCESS",
+      "field": "F.EXTERNAL_ACCESS.fence",
+      "initial": "UNBLOCKED",
+      "required_fields": [
+        "F.EXTERNAL_ACCESS.owner",
+        "F.EXTERNAL_ACCESS.platform",
+        "F.EXTERNAL_ACCESS.job",
+        "F.EXTERNAL_ACCESS.generation",
+        "F.EXTERNAL_ACCESS.scope",
+        "F.EXTERNAL_ACCESS.expiry",
+        "F.EXTERNAL_ACCESS.phase",
+        "F.EXTERNAL_ACCESS.fence"
+      ],
+      "candidates": [],
+      "status": "MISSING_EXACT_CREATION_CONTRACT_HOLD",
+      "semantic_pass": false
+    }
+  ],
+  "tests": [
+    {
+      "name": "52 unique legacy IDs preserved",
+      "result": "PASS"
+    },
+    {
+      "name": "1123 unique source rows",
+      "result": "PASS"
+    },
+    {
+      "name": "binding definitions exist",
+      "result": "PASS"
+    },
+    {
+      "name": "inactive and input save hold",
+      "result": "PASS"
+    },
+    {
+      "name": "state fields exist",
+      "result": "PASS"
+    },
+    {
+      "name": "related fields exist",
+      "result": "PASS"
+    },
+    {
+      "name": "53 S2 graph rows retained",
+      "result": "PASS"
+    },
+    {
+      "name": "initial owner/field/value exists",
+      "result": "PASS"
+    },
+    {
+      "name": "draft read/write not state write",
+      "result": "PASS"
+    },
+    {
+      "name": "account request and reject not lifecycle write",
+      "result": "PASS"
+    },
+    {
+      "name": "access fence independent",
+      "result": "PASS"
+    },
+    {
+      "name": "3 processing edges and 7 historical edges",
+      "result": "PASS"
+    },
+    {
+      "name": "challenge and outcome separate",
+      "result": "PASS"
+    },
+    {
+      "name": "no semantic promotion",
+      "result": "PASS"
+    },
+    {
+      "name": "response loss preserves commit",
+      "result": "PASS"
+    },
+    {
+      "name": "receipt expiry preserves commit",
+      "result": "PASS"
+    },
+    {
+      "name": "no-commit needs fence",
+      "result": "PASS"
+    },
+    {
+      "name": "terminal result immutable",
+      "result": "PASS"
+    },
+    {
+      "name": "rejected separate processing/result",
+      "result": "PASS"
+    },
+    {
+      "name": "fence does not end processing",
+      "result": "PASS"
+    },
+    {
+      "name": "wrong owner cannot fence",
+      "result": "PASS"
+    },
+    {
+      "name": "end does not imply fence",
+      "result": "PASS"
+    },
+    {
+      "name": "rights request not account close",
+      "result": "PASS"
+    },
+    {
+      "name": "rights rejection not unlock",
+      "result": "PASS"
+    },
+    {
+      "name": "closed account cannot unlock",
+      "result": "PASS"
+    },
+    {
+      "name": "draft read unchanged",
+      "result": "PASS"
+    },
+    {
+      "name": "draft save preserves lifecycle",
+      "result": "PASS"
+    },
+    {
+      "name": "stale draft save rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "discard unresolved save blocked",
+      "result": "PASS"
+    },
+    {
+      "name": "viewer consume single use",
+      "result": "PASS"
+    },
+    {
+      "name": "revoked viewer cannot consume",
+      "result": "PASS"
+    },
+    {
+      "name": "unadopted external write blocked",
+      "result": "PASS"
+    },
+    {
+      "name": "fenced external write blocked",
+      "result": "PASS"
+    },
+    {
+      "name": "write end does not imply known effect",
+      "result": "PASS"
+    }
+  ],
+  "model": "function step(x,type,p={}){let z={...x};switch(type){case\"end\":if(p.exact&&p.authority&&p.fenced&&z.phase!==\"ENDED\"&&[\"COMMITTED\",\"REJECTED\",\"NO_COMMIT_PROVEN\"].includes(p.result)){z.phase=\"ENDED\";z.result=p.result}break;case\"expired\":z.receipt=\"EXPIRED\";break;case\"unknown\":z.knowledge=\"UNKNOWN\";break;case\"block\":if(p.exact)z.fence=\"BLOCKED\";break;case\"access_end\":if(p.exact&&p.evidence)z.accessPhase=\"ENDED\";break;case\"right\":z.right=\"RECEIVED\";break;case\"reject\":z.right=\"CLOSED\";break;case\"unlock\":if(p.exact&&z.account!==\"CLOSED\")z.lock=\"ENABLED\";break;case\"read\":break;case\"draft\":if(p.exact&&p.cas&&z.edit===\"OPEN\")z.draft++;break;case\"discard\":if(p.exact&&p.fenced&&z.edit===\"OPEN\")z.edit=\"DISCARDED\";break;case\"consume\":if(p.exact&&p.valid&&z.viewer===\"ISSUED\")z.viewer=\"CONSUMED\";break;case\"revoke\":if(p.exact&&z.viewer===\"ISSUED\")z.viewer=\"REVOKED\";break;case\"dispatch\":if(p.exact&&p.gates&&p.adopted&&z.fence===\"UNBLOCKED\"&&z.attempt===\"RESERVED\")z.attempt=\"IN_FLIGHT\";break;case\"write_end\":if(p.exact)z.attempt=\"ENDED\";break}return z}",
+  "model_initial": {
+    "phase": "PROCESSING",
+    "result": null,
+    "receipt": "AVAILABLE",
+    "knowledge": "NOT_CHECKED",
+    "accessPhase": "VERIFYING",
+    "fence": "UNBLOCKED",
+    "right": null,
+    "account": "OPEN",
+    "lock": "LOCKED",
+    "edit": "OPEN",
+    "draft": 2,
+    "viewer": "ISSUED",
+    "attempt": "RESERVED",
+    "effect": "UNKNOWN"
+  },
+  "holds": [
+    "58 existing action candidates require exact contracts, not newly generated IDs",
+    "Exact initialization guards/inputs/outputs/values and ownership unresolved",
+    "H6 external access and viewer purpose/cleanup, rights/account and receipt retention policy require team agreement",
+    "Input edit SAVED, P2/workspace and external real execution remain inactive/hold",
+    "R2/R3 condition/native/field-address/error holds preserved; 73 LT crosswalk and V01-V18 full semantic validation pending"
+  ]
+}
