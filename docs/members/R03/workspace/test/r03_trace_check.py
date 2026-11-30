@@ -44,7 +44,7 @@ known = {
     "actions": {c["proposed_action"] for c in act["contracts"]} | set(re.findall(r"^### (\S+)", delta, re.M)),
     "objects": set(re.findall(r"^\| ((?:OBJ|VAL|RULE|CTX)\.[A-Z_]+) \|", delta, re.M)),
     "operations": {o["operationId"] for p in api["paths"].values() for o in p.values() if isinstance(o, dict) and "operationId" in o},
-    "tests": set(re.findall(r"^\| (HV-\d+) \|", tests, re.M)),
+    "tests": set(re.findall(r"^\| ((?:HV|RV)-\d+) \|", tests, re.M)),
 }
 gap_ids = {g["id"] for g in TRACE["gaps"]}
 
@@ -62,7 +62,7 @@ covered_ops = {o for r in TRACE["rows"] for o in r["operations"]}
 covered_tests = {t for r in TRACE["rows"] for t in r["tests"]}
 for op in sorted(known["operations"] - covered_ops):
     problems.append(f"reverse: operation {op} not traced")
-for hv in sorted(known["tests"] - covered_tests, key=lambda x: int(x[3:])):
+for hv in sorted(known["tests"] - covered_tests, key=lambda x: (x[:2], int(x[3:]))):
     problems.append(f"reverse: test {hv} not traced")
 no_story = [r["id"] for r in TRACE["rows"] if not r["user_stories"]]
 no_test = [r["id"] for r in TRACE["rows"] if not r["tests"]]

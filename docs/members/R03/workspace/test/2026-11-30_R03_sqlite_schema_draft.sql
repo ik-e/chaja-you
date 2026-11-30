@@ -18,7 +18,7 @@
 CREATE TABLE IF NOT EXISTS commands (
     command_id     TEXT PRIMARY KEY,
     owner_ref      TEXT NOT NULL,
-    kind           TEXT NOT NULL CHECK (kind IN ('lesson.draft', 'lesson.commit')),
+    kind           TEXT NOT NULL CHECK (kind IN ('lesson.draft', 'lesson.commit', 'lesson.retire')),
     request_key    TEXT NOT NULL,
     request_digest TEXT,
     state          TEXT NOT NULL CHECK (state IN ('reserved', 'committed', 'rejected', 'expired')),
@@ -48,8 +48,13 @@ CREATE TABLE IF NOT EXISTS lessons (
     owner_ref       TEXT NOT NULL,
     latest_revision INTEGER CHECK (latest_revision > 0),
     last_generation INTEGER NOT NULL DEFAULT 0 CHECK (last_generation >= 0),
+    -- AX03: absent (reserved id, no revision) -> managed (B.SAVE_NEW) -> retired (ACT.DELETE_LESSON)
+    management_state TEXT NOT NULL DEFAULT 'absent' CHECK (management_state IN ('absent', 'managed', 'retired')),
+    retired_at      TEXT,
     created_at      TEXT NOT NULL,
-    updated_at      TEXT NOT NULL
+    updated_at      TEXT NOT NULL,
+    CHECK ((management_state = 'absent') = (latest_revision IS NULL)),
+    CHECK ((management_state = 'retired') = (retired_at IS NOT NULL))
 );
 
 -- Draft (edit session) = TERM-DELTA OBJ.NEW_EDIT / OBJ.EXISTING_EDIT, identity owner+edit_id.
