@@ -1,0 +1,2668 @@
+{
+  "id": "TERM-CLOSURE-BATCH-01",
+  "source": {
+    "head": "cc46713cf55b9412b7eb3e699d45ad14d753584a",
+    "domain_ref": "a4595023f92be60e2ff7270fdcc8b9053ad7afe1",
+    "decisions": "D02,D03,D04; R2/R3/R4"
+  },
+  "authority": "검토 후보; 정본, 팀 IF, DB, 제품 코드, 외부 실행 변경 없음",
+  "process": {
+    "id": "TERM-CLOSURE-EXECUTION-V1",
+    "principle": "한글 용어·식별자·의미·하위 정의를 한 단위로 닫는다. 정규화 기준 V01~V18 유지; 새 정책 결정 없음.",
+    "steps": [
+      "존재 필요성과 다른 개념과의 경계 검토",
+      "정규 유형 및 한글 표제·식별자·의미 정의",
+      "유형별 구성/상태/관계/동작/조건·결과의 의미 정의; 해당없음은 근거",
+      "하위 참조를 재귀 탐색하고 순환 관계는 연결 전체를 검증",
+      "각 V01~V18에 PASS/N/A/PARTIAL/FAIL/HOLD와 증거를 기록",
+      "독립 반례로 원자성·구성 및 조건의 의미 확인",
+      "미확정 정책 값과 개념 정의를 구별; 외부 사실 미확인 HOLD",
+      "정의와 검증이 닫힌 용어만 완료; 사람 문서는 같은 원장에서 생성"
+    ],
+    "gate": "적용 기준 전체 PASS 또는 근거 있는 N/A 및 의존 정의 폐쇄가 필요. 구조 테스트 PASS는 의미 PASS 아님.",
+    "sequence": [
+      "레슨·레슨 내용·구성 요소",
+      "자료·권리·공개·자료 사용 관계 및 근거",
+      "주체·계정·인증·권한·세션",
+      "외부 플랫폼·식별 및 연결",
+      "업무·목표·입력안·검증·승인",
+      "명령·실행·결과·오류",
+      "권리 요청·운영·조건부 기능",
+      "14 기본 동작/허용 조합과 상태 전이; 전체 서비스 범위 반례"
+    ]
+  },
+  "terms": [
+    {
+      "id": "OBJ.LESSON",
+      "label": "레슨",
+      "kind": "ENTITY",
+      "meaning": "최초 확정 저장 후 한 계정에 귀속되어 독립적으로 관리되는 레슨의 동일성. 최신 내용값, 확정 버전, 편집 발생 및 외부 등록물과 다른 개념.",
+      "identity": "소유 계정과 레슨 식별값. 식별값은 재사용하지 않음.",
+      "fields": [
+        {
+          "id": "F.LESSON.id",
+          "label": "레슨 식별값",
+          "type": "V.ID.LESSON",
+          "cardinality": "1",
+          "meaning": "같은 레슨을 내용 변경 전후에도 식별"
+        },
+        {
+          "id": "F.LESSON.owner",
+          "label": "소유 계정",
+          "type": "OBJ.ACCOUNT",
+          "cardinality": "1",
+          "meaning": "레슨의 내부 관리 권한 귀속 계정"
+        },
+        {
+          "id": "F.LESSON.latest_revision",
+          "label": "최신 확정 버전 참조",
+          "type": "OBJ.LESSON_REVISION",
+          "cardinality": "1",
+          "meaning": "정확히 동일 레슨의 최신 확정 버전을 가리킴"
+        },
+        {
+          "id": "F.LESSON.management_state",
+          "label": "레슨 관리 상태",
+          "type": "ST.LESSON_MANAGEMENT",
+          "cardinality": "1",
+          "meaning": "현재 내부 관리 여부"
+        }
+      ],
+      "relations": [
+        {
+          "label": "레슨 소유",
+          "target": "OBJ.ACCOUNT",
+          "meaning": "레슨은 정확히 한 계정에 귀속",
+          "cardinality": "1"
+        },
+        {
+          "label": "확정 버전 포함",
+          "target": "OBJ.LESSON_REVISION",
+          "meaning": "레슨별 확정 버전의 동일 레슨 귀속; 최신 참조는 한 개",
+          "cardinality": "1..n"
+        },
+        {
+          "label": "외부 관리 연결",
+          "target": "REL.LESSON_LINK",
+          "meaning": "내부 레슨과 정확 외부 관리 대상의 연결. 외부 쓰기와 구별",
+          "cardinality": "0..n"
+        }
+      ],
+      "states": [
+        "ST.LESSON_MANAGEMENT"
+      ],
+      "operations": [
+        [
+          "OP.CREATE",
+          "최초 확정 저장으로만 생성"
+        ],
+        [
+          "OP.READ",
+          "권한 있는 주체가 정확 레슨·버전을 조회"
+        ],
+        [
+          "OP.CHANGE",
+          "새 확정 버전으로 최신 참조를 변경하거나 내부 관리를 종료"
+        ]
+      ],
+      "invariants": [
+        "최초 확정 이전에는 레슨 인스턴스 없음; NEW 편집은 레슨 아님",
+        "최신 참조는 동일 레슨에 귀속된 확정 버전",
+        "관리 종료는 외부 등록물 삭제 아님"
+      ],
+      "basis": "D02,D03,D04; R2, R4",
+      "review": {
+        "V01": "독립 동일성 필요: 내용 수정 뒤 동일 레슨 유지",
+        "V02": "관리 ID와 내용·편집·외부 대상 분리",
+        "V03": "owner+lesson_id",
+        "V04": "최신 참조와 상태 포함; 참조 대상 전수 완료 전 PARTIAL",
+        "V05": "버전 귀속·소유·외부 관계 연결 검토",
+        "V06": "최초 확정 생성·관리 종료 정의; G4 전이 검증 필요",
+        "V16": "레슨당 독립 ID 하나, 내용값 복제하지 않음"
+      },
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "MANUAL_REVIEW_EVIDENCE_RECORDED",
+        "unresolved_direct_refs": [
+          "OBJ.ACCOUNT",
+          "REL.LESSON_LINK",
+          "OP.CREATE",
+          "OP.READ",
+          "OP.CHANGE"
+        ],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "OBJ.LESSON_REVISION",
+      "label": "레슨 확정 버전",
+      "kind": "RECORD",
+      "meaning": "확정 저장 시점의 정확한 레슨 내용 및 그 참조 근거를 고정한 불변 기록. 편집본과 최신 레슨 관리 참조와 구별.",
+      "identity": "레슨 식별값+확정 버전 번호",
+      "fields": [
+        {
+          "id": "F.LESSON_REVISION.lesson",
+          "label": "귀속 레슨",
+          "type": "OBJ.LESSON",
+          "cardinality": "1",
+          "meaning": "버전이 속하는 정확 레슨"
+        },
+        {
+          "id": "F.LESSON_REVISION.revision",
+          "label": "확정 버전 번호",
+          "type": "V.VERSION",
+          "cardinality": "1",
+          "meaning": "해당 레슨에서 확정 저장의 순서"
+        },
+        {
+          "id": "F.LESSON_REVISION.content",
+          "label": "확정 내용값",
+          "type": "VAL.LESSON_CONTENT",
+          "cardinality": "1",
+          "meaning": "확정 시점의 레슨 정보와 자료 관계"
+        },
+        {
+          "id": "F.LESSON_REVISION.confirmed_at",
+          "label": "확정 시각",
+          "type": "V.TIME",
+          "cardinality": "1",
+          "meaning": "확정 저장이 이루어진 시각"
+        }
+      ],
+      "relations": [
+        {
+          "label": "귀속",
+          "target": "OBJ.LESSON",
+          "meaning": "정확히 한 레슨에 속함",
+          "cardinality": "1"
+        },
+        {
+          "label": "자료 사용",
+          "target": "REL.MATERIAL_USE",
+          "meaning": "내용값의 정확 버전 내 자료 관계 및 권리 참조",
+          "cardinality": "0..n"
+        }
+      ],
+      "states": [],
+      "state_reason": "내용 자체는 불변; 접근 가능성·현재 적용·보존은 별도 사실/정책",
+      "operations": [
+        [
+          "OP.CREATE",
+          "확정 저장 시 새로운 버전 기록"
+        ],
+        [
+          "OP.READ",
+          "권한 및 보존 조건을 충족할 때 정확 버전 조회"
+        ]
+      ],
+      "invariants": [
+        "기존 버전의 내용 변경 금지",
+        "확정 내용과 최신 참조 갱신은 동일 원자 그룹",
+        "D02의 보존 기본 및 권리 제한을 변경하지 않음"
+      ],
+      "basis": "D02; R2/R3",
+      "review": {
+        "V01": "정확 과거 승인 근거와 내용 참조 필요",
+        "V02": "편집·최신 참조와 분리",
+        "V03": "lesson+revision",
+        "V04": "내용의 하위 필드·자료 권리 참조 연결 검토 필요",
+        "V05": "동일 레슨 귀속",
+        "V06": "불변 기록; 보존 정책 별도",
+        "V16": "버전 자체와 실행용 고정값의 중복 필요성 별도 검토"
+      },
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "MANUAL_REVIEW_EVIDENCE_RECORDED",
+        "unresolved_direct_refs": [
+          "REL.MATERIAL_USE",
+          "OP.CREATE",
+          "OP.READ"
+        ],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "OBJ.LESSON_EDIT",
+      "label": "레슨 편집 발생",
+      "kind": "OCCURRENCE",
+      "meaning": "사용자가 하나의 신규 레슨을 작성하거나 기존 레슨의 정확 확정 버전을 변경하기 위해 시작한 특정 편집. 입력값의 변경, 내부 임시저장, 확정 저장, 폐기에서 동일 발생을 참조한다.",
+      "identity": "소유 계정+편집 식별값+편집 종류",
+      "fields": [
+        {
+          "id": "F.LESSON_EDIT.id",
+          "label": "편집 식별값",
+          "type": "V.LESSON_EDIT_ID",
+          "cardinality": "1",
+          "meaning": "특정 편집 발생 식별"
+        },
+        {
+          "id": "F.LESSON_EDIT.owner",
+          "label": "편집 소유 계정",
+          "type": "OBJ.ACCOUNT",
+          "cardinality": "1",
+          "meaning": "편집 발생의 관리 권한 귀속"
+        },
+        {
+          "id": "F.LESSON_EDIT.kind",
+          "label": "편집 종류",
+          "type": "E.LESSON_EDIT_KIND",
+          "cardinality": "1",
+          "meaning": "신규 작성인지 기존 레슨 변경인지 구별"
+        },
+        {
+          "id": "F.LESSON_EDIT.lesson",
+          "label": "대상 레슨",
+          "type": "OBJ.LESSON",
+          "cardinality": "0..1",
+          "meaning": "기존 편집의 정확 대상",
+          "condition": "EXISTING일 때 1, NEW일 때 0"
+        },
+        {
+          "id": "F.LESSON_EDIT.base_revision",
+          "label": "기준 확정 버전",
+          "type": "OBJ.LESSON_REVISION",
+          "cardinality": "0..1",
+          "meaning": "기존 편집의 비교 기준",
+          "condition": "EXISTING일 때 1, NEW일 때 0"
+        },
+        {
+          "id": "F.LESSON_EDIT.content",
+          "label": "편집 내용값",
+          "type": "VAL.LESSON_EDIT_CONTENT",
+          "cardinality": "1",
+          "meaning": "현재 편집에서 작성 중인 값; 저장 초안과는 정확 세대로 구별"
+        },
+        {
+          "id": "F.LESSON_EDIT.draft_revision",
+          "label": "임시저장 버전",
+          "type": "V.VERSION",
+          "cardinality": "0..1",
+          "meaning": "마지막으로 확정된 내부 임시저장 순서",
+          "condition": "임시저장 미존재 시 없음"
+        },
+        {
+          "id": "F.LESSON_EDIT.state",
+          "label": "편집 생명주기 상태",
+          "type": "ST.EDIT_LIFECYCLE",
+          "cardinality": "1",
+          "meaning": "편집 진행/확정 종료/폐기"
+        }
+      ],
+      "states": [
+        "ST.EDIT_LIFECYCLE"
+      ],
+      "relations": [
+        {
+          "label": "기준 확정 버전 참조",
+          "target": "OBJ.LESSON_REVISION",
+          "meaning": "기존 편집인 경우 동일 레슨의 정확 버전 참조",
+          "cardinality": "0..1"
+        }
+      ],
+      "operations": [
+        [
+          "OP.CREATE",
+          "신규/기존 편집 발생 시작"
+        ],
+        [
+          "OP.READ",
+          "정확 편집 내용 또는 저장된 초안 조회"
+        ],
+        [
+          "OP.CHANGE",
+          "편집 슬롯 변경, 임시저장, 확정 종료 또는 폐기"
+        ]
+      ],
+      "invariants": [
+        "NEW에는 기존 레슨·기준 버전 없음; EXISTING에는 둘 다 필요",
+        "임시저장은 OPEN 유지 및 확정 레슨 변경 없음",
+        "폐기와 화면 이탈 구별",
+        "확정 저장 시 버전 비교 및 원자 효과 필요"
+      ],
+      "basis": "D03; R2/R4",
+      "review": {
+        "V01": "여러 편집 발생과 버전 충돌 구별",
+        "V02": "편집 동작과 발생·내용·초안 분리",
+        "V03": "owner+id+kind",
+        "V04": "필드와 조건부 수량 제안; UI 미저장 값과 저장 초안의 구체 계약 보완",
+        "V05": "기존 편집의 동일 레슨 기준 버전 조건",
+        "V06": "OPEN/SAVED/DISCARDED; 전이 근거 확인",
+        "V16": "신규/기존을 별도 객체 대신 종류로 분리"
+      },
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "MANUAL_REVIEW_EVIDENCE_RECORDED",
+        "unresolved_direct_refs": [
+          "OBJ.ACCOUNT",
+          "OP.CREATE",
+          "OP.READ",
+          "OP.CHANGE"
+        ],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.LESSON_EDIT_ID",
+      "label": "레슨 편집 식별값",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "특정 레슨 편집 발생을 식별하는 불투명한 값. 원본 레슨 식별값과 구별.",
+      "identity": "소유 계정 및 편집 종류 범위에서 유일",
+      "fields": [],
+      "format": "opaque-id",
+      "rule": "재할당 금지; 구체 발급 방식 미결정",
+      "basis": "R2 식별 범위; 신규 명칭/ID 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "E.LESSON_EDIT_KIND",
+      "label": "레슨 편집 종류",
+      "kind": "ENUM",
+      "meaning": "편집 대상의 최초 확정 레슨 존재 여부에 따른 구분. 편집 상태가 아니다.",
+      "identity": "열거값",
+      "fields": [],
+      "values": [
+        {
+          "id": "E.LESSON_EDIT_KIND.NEW",
+          "label": "신규 편집",
+          "meaning": "기존 확정 레슨 없이 새 레슨 작성"
+        },
+        {
+          "id": "E.LESSON_EDIT_KIND.EXISTING",
+          "label": "기존 편집",
+          "meaning": "기존 레슨의 정확한 확정 버전을 기준으로 작성"
+        }
+      ],
+      "basis": "R2 NEW/EXISTING; 신규 식별자 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "ST.LESSON_MANAGEMENT",
+      "label": "레슨 관리 상태",
+      "kind": "STATE_AXIS",
+      "meaning": "최초 확정 전 부재(상태값 아님). 레슨 관리 상태와 편집/외부 효과 상태 별개",
+      "identity": "정확 귀속 대상의 한 상태 축",
+      "fields": [],
+      "owner": "OBJ.LESSON",
+      "values": [
+        {
+          "id": "ST.LESSON_MANAGEMENT.MANAGED",
+          "label": "관리 중",
+          "meaning": "최초 확정 이후 내부 관리 대상임"
+        },
+        {
+          "id": "ST.LESSON_MANAGEMENT.RETIRED",
+          "label": "관리 종료",
+          "meaning": "내부 레슨 관리가 종료됨; 외부 삭제가 아님"
+        }
+      ],
+      "initial": "MANAGED only after first confirmed save",
+      "terminal": [
+        "RETIRED"
+      ],
+      "transitions": [
+        {
+          "from": "MANAGED",
+          "to": "RETIRED",
+          "meaning": "explicit internal retirement and rights/retention/effect review",
+          "source_action": "B.DELETE_LESSON"
+        }
+      ],
+      "basis": "integrated-design lifecycle patches; R2",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "ST.EDIT_LIFECYCLE",
+      "label": "편집 생명주기",
+      "kind": "STATE_AXIS",
+      "meaning": "기존 SAVED는 확정 종료만 의미. 임시저장 보유 여부와 접근/화면 활성은 별도 파생 사실, 동일 축의 상태로 혼합하지 않음. 저장 후 계속 편집/이탈/재접속 모두 가능. 미저장 화면 변경과 마지막 저장된 초안 구분; 닫힘 자체는 폐기 아님. OBJ.INPUT_EDIT의 기존 수명은 별도 검토",
+      "identity": "정확 귀속 대상의 한 상태 축",
+      "fields": [],
+      "owner": "OBJ.LESSON_EDIT",
+      "values": [
+        {
+          "id": "ST.EDIT_LIFECYCLE.OPEN",
+          "label": "편집 중",
+          "meaning": "확정 저장 또는 폐기 전의 편집 발생; 임시저장 및 이탈 후 복귀 가능"
+        },
+        {
+          "id": "ST.EDIT_LIFECYCLE.SAVED",
+          "label": "확정 저장 완료",
+          "meaning": "편집의 확정 저장이 성공하여 해당 발생 종료"
+        },
+        {
+          "id": "ST.EDIT_LIFECYCLE.DISCARDED",
+          "label": "편집 폐기",
+          "meaning": "편집 발생이 명시적으로 폐기됨; 확정본 변경 아님"
+        }
+      ],
+      "initial": "OPEN",
+      "terminal": [
+        "SAVED",
+        "DISCARDED"
+      ],
+      "transitions": [
+        {
+          "from": "OPEN",
+          "to": "OPEN",
+          "meaning": "owner, exact edit/revision, command commit; draft only",
+          "source_action": "ACT.CD_PERSIST_INTERNAL_DRAFT"
+        },
+        {
+          "from": "OPEN",
+          "to": "OPEN",
+          "meaning": "same owner, authorized persisted draft; no mutation",
+          "source_action": "ACT.CD_READ_INTERNAL_DRAFT"
+        },
+        {
+          "from": "OPEN",
+          "to": "SAVED",
+          "meaning": "NEW edit, atomic first revision and command result",
+          "source_action": "B.SAVE_NEW"
+        },
+        {
+          "from": "OPEN",
+          "to": "SAVED",
+          "meaning": "EXISTING edit, base revision CAS, atomic new revision and command result",
+          "source_action": "B.SAVE_EXISTING"
+        },
+        {
+          "from": "OPEN",
+          "to": "DISCARDED",
+          "meaning": "explicit discard, unresolved save fenced/known, retention rights checked; may discard persisted draft",
+          "source_action": "B.DISCARD_NEW|B.DISCARD_EXISTING"
+        }
+      ],
+      "basis": "integrated-design lifecycle patches; R2",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "VAL.LESSON_CONTENT",
+      "label": "레슨 확정 내용값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "레슨 확정 버전의 내용. 부분 입력이 가능한 공통 정보; 플랫폼 필수 규칙과 별개.",
+      "identity": "정확 부모 슬롯과 구성값",
+      "fields": [
+        {
+          "id": "F.LESSON_CONTENT.title",
+          "label": "레슨 제목",
+          "type": "V.L_TITLE",
+          "cardinality": "0..1",
+          "meaning": "레슨 제목"
+        },
+        {
+          "id": "F.LESSON_CONTENT.instructor_display_name",
+          "label": "강사 활동명",
+          "type": "V.L_INSTRUCTOR_DISPLAY_NAME",
+          "cardinality": "0..1",
+          "meaning": "강사 활동명"
+        },
+        {
+          "id": "F.LESSON_CONTENT.subject",
+          "label": "레슨 분야",
+          "type": "VAL.SUBJECT",
+          "cardinality": "0..1",
+          "meaning": "레슨 분야"
+        },
+        {
+          "id": "F.LESSON_CONTENT.description",
+          "label": "레슨 상세 소개",
+          "type": "V.L_DESCRIPTION",
+          "cardinality": "0..1",
+          "meaning": "레슨 상세 소개"
+        },
+        {
+          "id": "F.LESSON_CONTENT.summary",
+          "label": "레슨 요약",
+          "type": "V.L_SUMMARY",
+          "cardinality": "0..1",
+          "meaning": "레슨 요약"
+        },
+        {
+          "id": "F.LESSON_CONTENT.instructor_bio",
+          "label": "강사 소개",
+          "type": "V.L_INSTRUCTOR_BIO",
+          "cardinality": "0..1",
+          "meaning": "강사 소개"
+        },
+        {
+          "id": "F.LESSON_CONTENT.delivery_mode",
+          "label": "수업 진행 방식",
+          "type": "E.DELIVERY_MODE",
+          "cardinality": "0..1",
+          "meaning": "수업 진행 방식"
+        },
+        {
+          "id": "F.LESSON_CONTENT.group_mode",
+          "label": "모집 형태",
+          "type": "E.GROUP_MODE",
+          "cardinality": "0..1",
+          "meaning": "모집 형태"
+        },
+        {
+          "id": "F.LESSON_CONTENT.participant_count",
+          "label": "수강 인원",
+          "type": "VAL.CAPACITY",
+          "cardinality": "0..1",
+          "meaning": "수강 인원"
+        },
+        {
+          "id": "F.LESSON_CONTENT.audience_description",
+          "label": "대상 수강생 설명",
+          "type": "V.L_AUDIENCE_DESCRIPTION",
+          "cardinality": "0..1",
+          "meaning": "대상 수강생 설명"
+        },
+        {
+          "id": "F.LESSON_CONTENT.region",
+          "label": "수업 가능 지역",
+          "type": "VAL.REGION",
+          "cardinality": "0..1",
+          "meaning": "수업 가능 지역"
+        },
+        {
+          "id": "F.LESSON_CONTENT.venue_name",
+          "label": "수업 장소명",
+          "type": "V.L_VENUE_NAME",
+          "cardinality": "0..1",
+          "meaning": "수업 장소명"
+        },
+        {
+          "id": "F.LESSON_CONTENT.venue_address",
+          "label": "수업 장소 주소",
+          "type": "V.L_VENUE_ADDRESS",
+          "cardinality": "0..1",
+          "meaning": "수업 장소 주소"
+        },
+        {
+          "id": "F.LESSON_CONTENT.venue_negotiable",
+          "label": "수업 장소 협의 가능 여부",
+          "type": "V.BOOL",
+          "cardinality": "0..1",
+          "meaning": "수업 장소 협의 가능 여부"
+        },
+        {
+          "id": "F.LESSON_CONTENT.session_duration",
+          "label": "회당 수업 시간",
+          "type": "V.MINUTES",
+          "cardinality": "0..1",
+          "meaning": "회당 수업 시간"
+        },
+        {
+          "id": "F.LESSON_CONTENT.session_count",
+          "label": "총 수업 횟수",
+          "type": "V.POS_COUNT",
+          "cardinality": "0..1",
+          "meaning": "총 수업 횟수"
+        },
+        {
+          "id": "F.LESSON_CONTENT.delivery_procedure",
+          "label": "레슨 제공 절차 설명",
+          "type": "V.L_DELIVERY_PROCEDURE",
+          "cardinality": "0..1",
+          "meaning": "레슨 제공 절차 설명"
+        },
+        {
+          "id": "F.LESSON_CONTENT.student_preparation",
+          "label": "수강생 준비사항",
+          "type": "V.L_STUDENT_PREPARATION",
+          "cardinality": "0..1",
+          "meaning": "수강생 준비사항"
+        },
+        {
+          "id": "F.LESSON_CONTENT.availability",
+          "label": "수업 제공 가능 시간",
+          "type": "VAL.WEEKLY_SLOT",
+          "cardinality": "0..n",
+          "meaning": "수업 제공 가능 시간"
+        },
+        {
+          "id": "F.LESSON_CONTENT.contact_availability",
+          "label": "연락 가능 시간",
+          "type": "VAL.WEEKLY_SLOT",
+          "cardinality": "0..n",
+          "meaning": "연락 가능 시간"
+        },
+        {
+          "id": "F.LESSON_CONTENT.contact_phone",
+          "label": "모집 연락용 전화번호",
+          "type": "V.CONTACT_PHONE",
+          "cardinality": "0..1",
+          "meaning": "모집 연락용 전화번호"
+        },
+        {
+          "id": "F.LESSON_CONTENT.contact_public",
+          "label": "연락처 공개 여부",
+          "type": "V.BOOL",
+          "cardinality": "0..1",
+          "meaning": "연락처 공개 여부"
+        },
+        {
+          "id": "F.LESSON_CONTENT.website_url",
+          "label": "공개 소개 웹사이트 링크",
+          "type": "V.URL",
+          "cardinality": "0..1",
+          "meaning": "공개 소개 웹사이트 링크"
+        },
+        {
+          "id": "F.LESSON_CONTENT.search_keyword",
+          "label": "검색 키워드",
+          "type": "V.L_SEARCH_KEYWORD",
+          "cardinality": "0..n",
+          "meaning": "검색 키워드"
+        },
+        {
+          "id": "F.LESSON_CONTENT.tag",
+          "label": "레슨 태그",
+          "type": "V.L_TAG",
+          "cardinality": "0..n",
+          "meaning": "레슨 태그"
+        },
+        {
+          "id": "F.LESSON_CONTENT.before_lesson_request",
+          "label": "수강 전 요청사항",
+          "type": "V.L_BEFORE_LESSON_REQUEST",
+          "cardinality": "0..1",
+          "meaning": "수강 전 요청사항"
+        },
+        {
+          "id": "F.LESSON_CONTENT.education_text",
+          "label": "강사 학력 소개",
+          "type": "V.L_EDUCATION_TEXT",
+          "cardinality": "0..1",
+          "meaning": "강사 학력 소개"
+        },
+        {
+          "id": "F.LESSON_CONTENT.career_text",
+          "label": "강사 경력 소개",
+          "type": "V.L_CAREER_TEXT",
+          "cardinality": "0..1",
+          "meaning": "강사 경력 소개"
+        },
+        {
+          "id": "F.LESSON_CONTENT.included_items",
+          "label": "레슨 기본 포함 항목",
+          "type": "V.L_INCLUDED_ITEMS",
+          "cardinality": "0..n",
+          "meaning": "레슨 기본 포함 항목"
+        },
+        {
+          "id": "F.LESSON_CONTENT.price_note",
+          "label": "가격 참고 설명",
+          "type": "V.L_PRICE_NOTE",
+          "cardinality": "0..1",
+          "meaning": "가격 참고 설명"
+        },
+        {
+          "id": "F.LESSON_CONTENT.skill_text",
+          "label": "강사 보유 기술 소개",
+          "type": "V.L_SKILL_TEXT",
+          "cardinality": "0..1",
+          "meaning": "강사 보유 기술 소개"
+        },
+        {
+          "id": "F.LESSON_CONTENT.qualification_text",
+          "label": "강사 자격 소개",
+          "type": "V.L_QUALIFICATION_TEXT",
+          "cardinality": "0..1",
+          "meaning": "강사 자격 소개"
+        },
+        {
+          "id": "F.LESSON_CONTENT.training_text",
+          "label": "강사 교육 이수 소개",
+          "type": "V.L_TRAINING_TEXT",
+          "cardinality": "0..1",
+          "meaning": "강사 교육 이수 소개"
+        },
+        {
+          "id": "F.LESSON_CONTENT.price",
+          "label": "가격 조건",
+          "type": "VAL.PRICE",
+          "cardinality": "0..1",
+          "meaning": "가격 조건"
+        },
+        {
+          "id": "F.LESSON_CONTENT.curricula",
+          "label": "커리큘럼 회차 목록",
+          "type": "OBJ.CURRICULUM",
+          "cardinality": "0..n",
+          "meaning": "커리큘럼 회차 목록"
+        },
+        {
+          "id": "F.LESSON_CONTENT.faq",
+          "label": "FAQ 항목",
+          "type": "OBJ.FAQ",
+          "cardinality": "0..n",
+          "meaning": "FAQ 항목"
+        },
+        {
+          "id": "F.LESSON_CONTENT.portfolios",
+          "label": "포트폴리오 항목",
+          "type": "OBJ.PORTFOLIO",
+          "cardinality": "0..n",
+          "meaning": "포트폴리오 항목"
+        },
+        {
+          "id": "F.LESSON_CONTENT.text_uses",
+          "label": "TEXT 자료 사용 관계",
+          "type": "REL.MATERIAL_USE/TEXT",
+          "cardinality": "0..n",
+          "meaning": "TEXT 자료 사용 관계"
+        },
+        {
+          "id": "F.LESSON_CONTENT.image_uses",
+          "label": "IMAGE 자료 사용 관계",
+          "type": "REL.MATERIAL_USE/IMAGE",
+          "cardinality": "0..n",
+          "meaning": "IMAGE 자료 사용 관계"
+        },
+        {
+          "id": "F.LESSON_CONTENT.video_uses",
+          "label": "VIDEO 자료 사용 관계",
+          "type": "REL.MATERIAL_USE/VIDEO",
+          "cardinality": "0..n",
+          "meaning": "VIDEO 자료 사용 관계"
+        },
+        {
+          "id": "F.LESSON_CONTENT.audio_uses",
+          "label": "AUDIO 자료 사용 관계",
+          "type": "REL.MATERIAL_USE/AUDIO",
+          "cardinality": "0..n",
+          "meaning": "AUDIO 자료 사용 관계"
+        },
+        {
+          "id": "F.LESSON_CONTENT.document_uses",
+          "label": "DOCUMENT 자료 사용 관계",
+          "type": "REL.MATERIAL_USE/DOCUMENT",
+          "cardinality": "0..n",
+          "meaning": "DOCUMENT 자료 사용 관계"
+        },
+        {
+          "id": "F.LESSON_CONTENT.url_uses",
+          "label": "URL 자료 사용 관계",
+          "type": "REL.MATERIAL_USE/URL",
+          "cardinality": "0..n",
+          "meaning": "URL 자료 사용 관계"
+        }
+      ],
+      "states": [],
+      "state_reason": "정확 부모 슬롯의 내용으로 표현; 독립 가변 상태 없음",
+      "basis": "R2 정규 유형 및 43개 슬롯/이전 값 정의; 구성 검토 후보",
+      "invariants": [
+        "목록 값 부재와 빈 목록 및 null 구별 필요",
+        "플랫폼별 필수 여부는 별도 규칙",
+        "자료 사용 관계는 정확 부모/버전/목적에 귀속"
+      ],
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [
+          "REL.MATERIAL_USE/TEXT",
+          "REL.MATERIAL_USE/IMAGE",
+          "REL.MATERIAL_USE/VIDEO",
+          "REL.MATERIAL_USE/AUDIO",
+          "REL.MATERIAL_USE/DOCUMENT",
+          "REL.MATERIAL_USE/URL"
+        ],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "VAL.LESSON_EDIT_CONTENT",
+      "label": "레슨 편집 내용값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "레슨 편집 발생에 귀속된 내용. 확정값과 격리되고 가격 일부 입력 허용.",
+      "identity": "정확 부모 슬롯과 구성값",
+      "fields": [
+        {
+          "id": "F.LESSON_EDIT_CONTENT.title",
+          "label": "레슨 제목",
+          "type": "V.L_TITLE",
+          "cardinality": "0..1",
+          "meaning": "레슨 제목"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.instructor_display_name",
+          "label": "강사 활동명",
+          "type": "V.L_INSTRUCTOR_DISPLAY_NAME",
+          "cardinality": "0..1",
+          "meaning": "강사 활동명"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.subject",
+          "label": "레슨 분야",
+          "type": "VAL.SUBJECT",
+          "cardinality": "0..1",
+          "meaning": "레슨 분야"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.description",
+          "label": "레슨 상세 소개",
+          "type": "V.L_DESCRIPTION",
+          "cardinality": "0..1",
+          "meaning": "레슨 상세 소개"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.summary",
+          "label": "레슨 요약",
+          "type": "V.L_SUMMARY",
+          "cardinality": "0..1",
+          "meaning": "레슨 요약"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.instructor_bio",
+          "label": "강사 소개",
+          "type": "V.L_INSTRUCTOR_BIO",
+          "cardinality": "0..1",
+          "meaning": "강사 소개"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.delivery_mode",
+          "label": "수업 진행 방식",
+          "type": "E.DELIVERY_MODE",
+          "cardinality": "0..1",
+          "meaning": "수업 진행 방식"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.group_mode",
+          "label": "모집 형태",
+          "type": "E.GROUP_MODE",
+          "cardinality": "0..1",
+          "meaning": "모집 형태"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.participant_count",
+          "label": "수강 인원",
+          "type": "VAL.CAPACITY",
+          "cardinality": "0..1",
+          "meaning": "수강 인원"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.audience_description",
+          "label": "대상 수강생 설명",
+          "type": "V.L_AUDIENCE_DESCRIPTION",
+          "cardinality": "0..1",
+          "meaning": "대상 수강생 설명"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.region",
+          "label": "수업 가능 지역",
+          "type": "VAL.REGION",
+          "cardinality": "0..1",
+          "meaning": "수업 가능 지역"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.venue_name",
+          "label": "수업 장소명",
+          "type": "V.L_VENUE_NAME",
+          "cardinality": "0..1",
+          "meaning": "수업 장소명"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.venue_address",
+          "label": "수업 장소 주소",
+          "type": "V.L_VENUE_ADDRESS",
+          "cardinality": "0..1",
+          "meaning": "수업 장소 주소"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.venue_negotiable",
+          "label": "수업 장소 협의 가능 여부",
+          "type": "V.BOOL",
+          "cardinality": "0..1",
+          "meaning": "수업 장소 협의 가능 여부"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.session_duration",
+          "label": "회당 수업 시간",
+          "type": "V.MINUTES",
+          "cardinality": "0..1",
+          "meaning": "회당 수업 시간"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.session_count",
+          "label": "총 수업 횟수",
+          "type": "V.POS_COUNT",
+          "cardinality": "0..1",
+          "meaning": "총 수업 횟수"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.delivery_procedure",
+          "label": "레슨 제공 절차 설명",
+          "type": "V.L_DELIVERY_PROCEDURE",
+          "cardinality": "0..1",
+          "meaning": "레슨 제공 절차 설명"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.student_preparation",
+          "label": "수강생 준비사항",
+          "type": "V.L_STUDENT_PREPARATION",
+          "cardinality": "0..1",
+          "meaning": "수강생 준비사항"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.availability",
+          "label": "수업 제공 가능 시간",
+          "type": "VAL.WEEKLY_SLOT",
+          "cardinality": "0..n",
+          "meaning": "수업 제공 가능 시간"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.contact_availability",
+          "label": "연락 가능 시간",
+          "type": "VAL.WEEKLY_SLOT",
+          "cardinality": "0..n",
+          "meaning": "연락 가능 시간"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.contact_phone",
+          "label": "모집 연락용 전화번호",
+          "type": "V.CONTACT_PHONE",
+          "cardinality": "0..1",
+          "meaning": "모집 연락용 전화번호"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.contact_public",
+          "label": "연락처 공개 여부",
+          "type": "V.BOOL",
+          "cardinality": "0..1",
+          "meaning": "연락처 공개 여부"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.website_url",
+          "label": "공개 소개 웹사이트 링크",
+          "type": "V.URL",
+          "cardinality": "0..1",
+          "meaning": "공개 소개 웹사이트 링크"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.search_keyword",
+          "label": "검색 키워드",
+          "type": "V.L_SEARCH_KEYWORD",
+          "cardinality": "0..n",
+          "meaning": "검색 키워드"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.tag",
+          "label": "레슨 태그",
+          "type": "V.L_TAG",
+          "cardinality": "0..n",
+          "meaning": "레슨 태그"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.before_lesson_request",
+          "label": "수강 전 요청사항",
+          "type": "V.L_BEFORE_LESSON_REQUEST",
+          "cardinality": "0..1",
+          "meaning": "수강 전 요청사항"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.education_text",
+          "label": "강사 학력 소개",
+          "type": "V.L_EDUCATION_TEXT",
+          "cardinality": "0..1",
+          "meaning": "강사 학력 소개"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.career_text",
+          "label": "강사 경력 소개",
+          "type": "V.L_CAREER_TEXT",
+          "cardinality": "0..1",
+          "meaning": "강사 경력 소개"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.included_items",
+          "label": "레슨 기본 포함 항목",
+          "type": "V.L_INCLUDED_ITEMS",
+          "cardinality": "0..n",
+          "meaning": "레슨 기본 포함 항목"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.price_note",
+          "label": "가격 참고 설명",
+          "type": "V.L_PRICE_NOTE",
+          "cardinality": "0..1",
+          "meaning": "가격 참고 설명"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.skill_text",
+          "label": "강사 보유 기술 소개",
+          "type": "V.L_SKILL_TEXT",
+          "cardinality": "0..1",
+          "meaning": "강사 보유 기술 소개"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.qualification_text",
+          "label": "강사 자격 소개",
+          "type": "V.L_QUALIFICATION_TEXT",
+          "cardinality": "0..1",
+          "meaning": "강사 자격 소개"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.training_text",
+          "label": "강사 교육 이수 소개",
+          "type": "V.L_TRAINING_TEXT",
+          "cardinality": "0..1",
+          "meaning": "강사 교육 이수 소개"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.price",
+          "label": "가격 조건",
+          "type": "VAL.PRICE_EDIT",
+          "cardinality": "0..1",
+          "meaning": "가격 조건"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.curricula",
+          "label": "커리큘럼 회차 목록",
+          "type": "OBJ.CURRICULUM",
+          "cardinality": "0..n",
+          "meaning": "커리큘럼 회차 목록"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.faq",
+          "label": "FAQ 항목",
+          "type": "OBJ.FAQ",
+          "cardinality": "0..n",
+          "meaning": "FAQ 항목"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.portfolios",
+          "label": "포트폴리오 항목",
+          "type": "OBJ.PORTFOLIO",
+          "cardinality": "0..n",
+          "meaning": "포트폴리오 항목"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.text_uses",
+          "label": "TEXT 자료 사용 관계",
+          "type": "REL.MATERIAL_USE/TEXT",
+          "cardinality": "0..n",
+          "meaning": "TEXT 자료 사용 관계"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.image_uses",
+          "label": "IMAGE 자료 사용 관계",
+          "type": "REL.MATERIAL_USE/IMAGE",
+          "cardinality": "0..n",
+          "meaning": "IMAGE 자료 사용 관계"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.video_uses",
+          "label": "VIDEO 자료 사용 관계",
+          "type": "REL.MATERIAL_USE/VIDEO",
+          "cardinality": "0..n",
+          "meaning": "VIDEO 자료 사용 관계"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.audio_uses",
+          "label": "AUDIO 자료 사용 관계",
+          "type": "REL.MATERIAL_USE/AUDIO",
+          "cardinality": "0..n",
+          "meaning": "AUDIO 자료 사용 관계"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.document_uses",
+          "label": "DOCUMENT 자료 사용 관계",
+          "type": "REL.MATERIAL_USE/DOCUMENT",
+          "cardinality": "0..n",
+          "meaning": "DOCUMENT 자료 사용 관계"
+        },
+        {
+          "id": "F.LESSON_EDIT_CONTENT.url_uses",
+          "label": "URL 자료 사용 관계",
+          "type": "REL.MATERIAL_USE/URL",
+          "cardinality": "0..n",
+          "meaning": "URL 자료 사용 관계"
+        }
+      ],
+      "states": [],
+      "state_reason": "정확 부모 슬롯의 내용으로 표현; 독립 가변 상태 없음",
+      "basis": "R2 정규 유형 및 43개 슬롯/이전 값 정의; 구성 검토 후보",
+      "invariants": [
+        "목록 값 부재와 빈 목록 및 null 구별 필요",
+        "플랫폼별 필수 여부는 별도 규칙",
+        "자료 사용 관계는 정확 부모/버전/목적에 귀속"
+      ],
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [
+          "REL.MATERIAL_USE/TEXT",
+          "REL.MATERIAL_USE/IMAGE",
+          "REL.MATERIAL_USE/VIDEO",
+          "REL.MATERIAL_USE/AUDIO",
+          "REL.MATERIAL_USE/DOCUMENT",
+          "REL.MATERIAL_USE/URL"
+        ],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "VAL.PRICE",
+      "label": "가격 조건값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "금액·통화·과금 단위를 결합한 가격 조건. 금액만으로 가격 의미 확정 불가.",
+      "identity": "정확 부모 슬롯과 구성값",
+      "fields": [
+        {
+          "id": "F.PRICE.amount",
+          "label": "금액",
+          "type": "V.AMOUNT",
+          "cardinality": "1",
+          "meaning": "금액"
+        },
+        {
+          "id": "F.PRICE.currency",
+          "label": "통화",
+          "type": "V.CURRENCY",
+          "cardinality": "1",
+          "meaning": "통화"
+        },
+        {
+          "id": "F.PRICE.basis",
+          "label": "적용 단위",
+          "type": "E.PRICE_BASIS",
+          "cardinality": "1",
+          "meaning": "적용 단위"
+        }
+      ],
+      "states": [],
+      "state_reason": "정확 부모 슬롯의 내용으로 표현; 독립 가변 상태 없음",
+      "basis": "R2 정규 유형 및 43개 슬롯/이전 값 정의; 구성 검토 후보",
+      "invariants": [
+        "금액·통화·단위 모두 존재할 때만 완성 가격값",
+        "0은 유효한 숫자이며 부재 아님",
+        "단위별 변환은 필요한 피연산자 및 규칙 있을 때만 가능"
+      ],
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "VAL.PRICE_EDIT",
+      "label": "가격 편집값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "가격 조건의 작성 중 값. 금액·통화·단위의 부분 입력 가능. 값 부재와 0 구별.",
+      "identity": "정확 부모 슬롯과 구성값",
+      "fields": [
+        {
+          "id": "F.PRICE_EDIT.amount",
+          "label": "금액",
+          "type": "V.AMOUNT",
+          "cardinality": "0..1",
+          "meaning": "금액"
+        },
+        {
+          "id": "F.PRICE_EDIT.currency",
+          "label": "통화",
+          "type": "V.CURRENCY",
+          "cardinality": "0..1",
+          "meaning": "통화"
+        },
+        {
+          "id": "F.PRICE_EDIT.basis",
+          "label": "적용 단위",
+          "type": "E.PRICE_BASIS",
+          "cardinality": "0..1",
+          "meaning": "적용 단위"
+        }
+      ],
+      "states": [],
+      "state_reason": "정확 부모 슬롯의 내용으로 표현; 독립 가변 상태 없음",
+      "basis": "R2 정규 유형 및 43개 슬롯/이전 값 정의; 구성 검토 후보",
+      "invariants": [
+        "부분 입력 허용",
+        "미입력은 값 부재, 0과 구별",
+        "완성 가격값과 구별; 불완전 가격을 확정 조건값으로 변환 금지"
+      ],
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "VAL.SUBJECT",
+      "label": "레슨 분야값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "정확 분류 체계와 분야 코드의 조합.",
+      "identity": "정확 부모 슬롯과 구성값",
+      "fields": [
+        {
+          "id": "F.SUBJECT.taxonomy",
+          "label": "분류 체계",
+          "type": "V.TAXONOMY_KEY",
+          "cardinality": "1",
+          "meaning": "분류 체계"
+        },
+        {
+          "id": "F.SUBJECT.code",
+          "label": "분야 코드",
+          "type": "V.CATEGORY_CODE",
+          "cardinality": "1",
+          "meaning": "분야 코드"
+        }
+      ],
+      "states": [],
+      "state_reason": "정확 부모 슬롯의 내용으로 표현; 독립 가변 상태 없음",
+      "basis": "R2 정규 유형 및 43개 슬롯/이전 값 정의; 구성 검토 후보",
+      "invariants": [],
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "VAL.CAPACITY",
+      "label": "수강 인원 조건값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "최소 인원·최대 인원·정원은 서로 다른 의미. 값이 같이 존재하면 상호 정합성 확인.",
+      "identity": "정확 부모 슬롯과 구성값",
+      "fields": [
+        {
+          "id": "F.CAPACITY.minimum",
+          "label": "최소",
+          "type": "V.POS_COUNT",
+          "cardinality": "0..1",
+          "meaning": "최소"
+        },
+        {
+          "id": "F.CAPACITY.maximum",
+          "label": "최대",
+          "type": "V.POS_COUNT",
+          "cardinality": "0..1",
+          "meaning": "최대"
+        },
+        {
+          "id": "F.CAPACITY.capacity",
+          "label": "정원",
+          "type": "V.POS_COUNT",
+          "cardinality": "0..1",
+          "meaning": "정원"
+        }
+      ],
+      "states": [],
+      "state_reason": "정확 부모 슬롯의 내용으로 표현; 독립 가변 상태 없음",
+      "basis": "R2 정규 유형 및 43개 슬롯/이전 값 정의; 구성 검토 후보",
+      "invariants": [
+        "존재하는 최소 인원은 최대 인원보다 클 수 없음",
+        "정원의 구체 규칙은 정책/플랫폼별로 판정"
+      ],
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "VAL.REGION",
+      "label": "수업 지역값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "정확 지역 분류 체계와 지역 코드의 조합.",
+      "identity": "정확 부모 슬롯과 구성값",
+      "fields": [
+        {
+          "id": "F.REGION.taxonomy",
+          "label": "지역 체계",
+          "type": "V.TAXONOMY_KEY",
+          "cardinality": "1",
+          "meaning": "지역 체계"
+        },
+        {
+          "id": "F.REGION.code",
+          "label": "지역 코드",
+          "type": "V.REGION_CODE",
+          "cardinality": "1",
+          "meaning": "지역 코드"
+        }
+      ],
+      "states": [],
+      "state_reason": "정확 부모 슬롯의 내용으로 표현; 독립 가변 상태 없음",
+      "basis": "R2 정규 유형 및 43개 슬롯/이전 값 정의; 구성 검토 후보",
+      "invariants": [],
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "VAL.WEEKLY_SLOT",
+      "label": "요일별 가능 시간값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "요일 및 그 요일의 시간 범위.",
+      "identity": "정확 부모 슬롯과 구성값",
+      "fields": [
+        {
+          "id": "F.WEEKLY_SLOT.day",
+          "label": "요일",
+          "type": "E.WEEKDAY",
+          "cardinality": "1",
+          "meaning": "요일"
+        },
+        {
+          "id": "F.WEEKLY_SLOT.interval",
+          "label": "시간 범위",
+          "type": "VAL.INTERVAL",
+          "cardinality": "1",
+          "meaning": "시간 범위"
+        }
+      ],
+      "states": [],
+      "state_reason": "정확 부모 슬롯의 내용으로 표현; 독립 가변 상태 없음",
+      "basis": "R2 정규 유형 및 43개 슬롯/이전 값 정의; 구성 검토 후보",
+      "invariants": [],
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "VAL.INTERVAL",
+      "label": "시간 범위값",
+      "kind": "COMPOSITE_VALUE",
+      "meaning": "정확 시작 및 종료 시간으로 표현하는 시간 구간.",
+      "identity": "정확 부모 슬롯과 구성값",
+      "fields": [
+        {
+          "id": "F.INTERVAL.start",
+          "label": "시작",
+          "type": "V.LOCAL_TIME",
+          "cardinality": "1",
+          "meaning": "시작"
+        },
+        {
+          "id": "F.INTERVAL.end",
+          "label": "종료",
+          "type": "V.LOCAL_TIME",
+          "cardinality": "1",
+          "meaning": "종료"
+        },
+        {
+          "id": "F.INTERVAL.zone",
+          "label": "시간대",
+          "type": "V.TIME_ZONE",
+          "cardinality": "1",
+          "meaning": "시간대"
+        }
+      ],
+      "states": [],
+      "state_reason": "정확 부모 슬롯의 내용으로 표현; 독립 가변 상태 없음",
+      "basis": "R2 정규 유형 및 43개 슬롯/이전 값 정의; 구성 검토 후보",
+      "invariants": [],
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "OBJ.CURRICULUM",
+      "label": "커리큘럼 회차",
+      "kind": "COMPONENT",
+      "meaning": "레슨 내용의 특정 회차. 순번은 위치이고 항목 식별자가 아니다.",
+      "identity": "정확 부모 내용 버전+항목 ID",
+      "fields": [
+        {
+          "id": "F.CURRICULUM.id",
+          "label": "부모 내 항목 식별값",
+          "type": "V.ID.CURRICULUM",
+          "cardinality": "1",
+          "meaning": "정확 부모·버전 안의 항목 식별; 순번 및 내용과 구별"
+        },
+        {
+          "id": "F.CURRICULUM.sequence",
+          "label": "회차 번호",
+          "type": "V.POS_COUNT",
+          "cardinality": "1",
+          "meaning": "회차 번호"
+        },
+        {
+          "id": "F.CURRICULUM.content",
+          "label": "회차 내용",
+          "type": "V.L_CURRICULUM_SESSION_TEXT",
+          "cardinality": "0..1",
+          "meaning": "회차 내용"
+        },
+        {
+          "id": "F.CURRICULUM.stage",
+          "label": "단계 후보",
+          "type": "V.CURRICULUM_STAGE",
+          "cardinality": "0..1",
+          "meaning": "단계 후보"
+        },
+        {
+          "id": "F.CURRICULUM.minutes",
+          "label": "회차 길이",
+          "type": "V.MINUTES",
+          "cardinality": "0..1",
+          "meaning": "회차 길이"
+        },
+        {
+          "id": "F.CURRICULUM.price",
+          "label": "회차별 가격 후보",
+          "type": "VAL.PRICE",
+          "cardinality": "0..1",
+          "meaning": "회차별 가격 후보"
+        },
+        {
+          "id": "F.CURRICULUM.images",
+          "label": "회차 이미지 자료",
+          "type": "REL.MATERIAL_USE/IMAGE",
+          "cardinality": "0..n",
+          "meaning": "회차 이미지 자료"
+        },
+        {
+          "id": "F.CURRICULUM.documents",
+          "label": "회차 문서 자료",
+          "type": "REL.MATERIAL_USE/DOCUMENT",
+          "cardinality": "0..n",
+          "meaning": "회차 문서 자료"
+        }
+      ],
+      "states": [],
+      "state_reason": "부모 내용의 편집/확정 수명에 귀속; 독립 생명주기 불필요 후보",
+      "basis": "R2 정규 유형 및 43개 슬롯/이전 값 정의; 구성 검토 후보",
+      "invariants": [],
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [
+          "REL.MATERIAL_USE/IMAGE",
+          "REL.MATERIAL_USE/DOCUMENT"
+        ],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "OBJ.FAQ",
+      "label": "자주 묻는 질문 항목",
+      "kind": "COMPONENT",
+      "meaning": "레슨 내용에 귀속된 질문 및 답변 한 쌍의 항목.",
+      "identity": "정확 부모 내용 버전+항목 ID",
+      "fields": [
+        {
+          "id": "F.FAQ.id",
+          "label": "부모 내 항목 식별값",
+          "type": "V.ID.FAQ",
+          "cardinality": "1",
+          "meaning": "정확 부모·버전 안의 항목 식별; 순번 및 내용과 구별"
+        },
+        {
+          "id": "F.FAQ.question",
+          "label": "질문",
+          "type": "V.L_FAQ_QUESTION",
+          "cardinality": "1",
+          "meaning": "질문"
+        },
+        {
+          "id": "F.FAQ.answer",
+          "label": "답변",
+          "type": "V.L_FAQ_ANSWER",
+          "cardinality": "0..1",
+          "meaning": "답변"
+        }
+      ],
+      "states": [],
+      "state_reason": "부모 내용의 편집/확정 수명에 귀속; 독립 생명주기 불필요 후보",
+      "basis": "R2 정규 유형 및 43개 슬롯/이전 값 정의; 구성 검토 후보",
+      "invariants": [],
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "OBJ.PORTFOLIO",
+      "label": "포트폴리오 항목",
+      "kind": "COMPONENT",
+      "meaning": "레슨 내용에 귀속된 자료 사용 관계 및 설명의 항목.",
+      "identity": "정확 부모 내용 버전+항목 ID",
+      "fields": [
+        {
+          "id": "F.PORTFOLIO.id",
+          "label": "부모 내 항목 식별값",
+          "type": "V.ID.PORTFOLIO",
+          "cardinality": "1",
+          "meaning": "정확 부모·버전 안의 항목 식별; 순번 및 내용과 구별"
+        },
+        {
+          "id": "F.PORTFOLIO.description",
+          "label": "영상 설명",
+          "type": "V.L_PORTFOLIO_VIDEO_DESCRIPTION",
+          "cardinality": "0..1",
+          "meaning": "영상 설명"
+        },
+        {
+          "id": "F.PORTFOLIO.images",
+          "label": "이미지",
+          "type": "REL.MATERIAL_USE/IMAGE",
+          "cardinality": "0..n",
+          "meaning": "이미지"
+        },
+        {
+          "id": "F.PORTFOLIO.videos",
+          "label": "영상",
+          "type": "REL.MATERIAL_USE/VIDEO",
+          "cardinality": "0..n",
+          "meaning": "영상"
+        },
+        {
+          "id": "F.PORTFOLIO.links",
+          "label": "링크",
+          "type": "REL.MATERIAL_USE/URL",
+          "cardinality": "0..n",
+          "meaning": "링크"
+        }
+      ],
+      "states": [],
+      "state_reason": "부모 내용의 편집/확정 수명에 귀속; 독립 생명주기 불필요 후보",
+      "basis": "R2 정규 유형 및 43개 슬롯/이전 값 정의; 구성 검토 후보",
+      "invariants": [],
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [
+          "REL.MATERIAL_USE/IMAGE",
+          "REL.MATERIAL_USE/VIDEO",
+          "REL.MATERIAL_USE/URL"
+        ],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.ID.LESSON",
+      "label": "레슨 식별값",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "저장 레슨 정보의 고유 식별값",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "opaque-id",
+      "rule": "동일 유형 내 유일, 재할당 금지",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.VERSION",
+      "label": "버전 번호",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "같은 객체의 변경 순서",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "positive-integer",
+      "rule": "별도 구체 제약 미확정; 형식과 의미를 적용",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.TIME",
+      "label": "시각",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "시점 및 시간대 포함 날짜·시각",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "offset-datetime",
+      "rule": "별도 구체 제약 미확정; 형식과 의미를 적용",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.L_TITLE",
+      "label": "강사가 저장 레슨 정보에 부여한 모집용 제목",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "강사가 저장 레슨 정보에 부여한 모집용 제목",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "unicode-text",
+      "rule": "단위: 없음; 기존 규격 FIELD.LESSON.TITLE",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.L_INSTRUCTOR_DISPLAY_NAME",
+      "label": "수강생에게 공개할 강사 활동명. 서비스 계정 로그인 이름과 별개",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "수강생에게 공개할 강사 활동명. 서비스 계정 로그인 이름과 별개",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "unicode-text",
+      "rule": "단위: 없음; 기존 규격 FIELD.LESSON.INSTRUCTOR_DISPLAY_NAME",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.L_DESCRIPTION",
+      "label": "레슨 제공 내용의 설명",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "레슨 제공 내용의 설명",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "unicode-text",
+      "rule": "단위: 없음; 기존 규격 FIELD.LESSON.DESCRIPTION",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.L_SUMMARY",
+      "label": "레슨 자체의 짧은 요약. 강사 프로필 한 줄 소개와 별개",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "레슨 자체의 짧은 요약. 강사 프로필 한 줄 소개와 별개",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "unicode-text",
+      "rule": "단위: 없음; 기존 규격 FIELD.LESSON.SUMMARY",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.L_INSTRUCTOR_BIO",
+      "label": "레슨 제공자인 강사의 소개",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "레슨 제공자인 강사의 소개",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "unicode-text",
+      "rule": "단위: 없음; 기존 규격 FIELD.LESSON.INSTRUCTOR_BIO",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "E.DELIVERY_MODE",
+      "label": "수업 진행 방식",
+      "kind": "ENUM",
+      "meaning": "수업 진행 방식",
+      "identity": "소속 슬롯의 열거값",
+      "fields": [],
+      "values": [
+        {
+          "id": "E.DELIVERY_MODE.IN_PERSON",
+          "label": "대면",
+          "meaning": "대면"
+        },
+        {
+          "id": "E.DELIVERY_MODE.REMOTE",
+          "label": "비대면",
+          "meaning": "비대면"
+        },
+        {
+          "id": "E.DELIVERY_MODE.HYBRID",
+          "label": "둘 다",
+          "meaning": "둘 다"
+        }
+      ],
+      "basis": "기존 열거형; 허용 범위 정책 별개",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "E.GROUP_MODE",
+      "label": "모집 형태",
+      "kind": "ENUM",
+      "meaning": "모집 형태",
+      "identity": "소속 슬롯의 열거값",
+      "fields": [],
+      "values": [
+        {
+          "id": "E.GROUP_MODE.INDIVIDUAL",
+          "label": "개인",
+          "meaning": "개인"
+        },
+        {
+          "id": "E.GROUP_MODE.GROUP",
+          "label": "그룹",
+          "meaning": "그룹"
+        }
+      ],
+      "basis": "기존 열거형; 허용 범위 정책 별개",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.L_AUDIENCE_DESCRIPTION",
+      "label": "레슨을 모집하려는 수강생의 설명",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "레슨을 모집하려는 수강생의 설명",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "unicode-text",
+      "rule": "단위: 없음; 기존 규격 FIELD.LESSON.AUDIENCE_DESCRIPTION",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.L_VENUE_NAME",
+      "label": "실제 수업 장소의 명칭",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "실제 수업 장소의 명칭",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "unicode-text",
+      "rule": "단위: 없음; 기존 규격 FIELD.LESSON.VENUE_NAME",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.L_VENUE_ADDRESS",
+      "label": "실제 수업 장소의 주소",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "실제 수업 장소의 주소",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "unicode-text",
+      "rule": "단위: 없음; 기존 규격 FIELD.LESSON.VENUE_ADDRESS",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.BOOL",
+      "label": "참·거짓 값",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "참 또는 거짓",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "boolean",
+      "rule": "별도 구체 제약 미확정; 형식과 의미를 적용",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.MINUTES",
+      "label": "시간(분)",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "1 이상의 분 단위 시간 길이.",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "positive-integer",
+      "rule": "별도 구체 제약 미확정; 형식과 의미를 적용",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.POS_COUNT",
+      "label": "양의 개수",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "1 이상의 개수",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "positive-integer",
+      "rule": "별도 구체 제약 미확정; 형식과 의미를 적용",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.L_DELIVERY_PROCEDURE",
+      "label": "레슨을 제공하기까지의 절차 안내. 실제 플랫폼 입력 의미 검증 필요",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "레슨을 제공하기까지의 절차 안내. 실제 플랫폼 입력 의미 검증 필요",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "unicode-text",
+      "rule": "단위: 없음; 기존 규격 FIELD.LESSON.DELIVERY_PROCEDURE",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.L_STUDENT_PREPARATION",
+      "label": "수강생이 수업 전 준비할 사항",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "수강생이 수업 전 준비할 사항",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "unicode-text",
+      "rule": "단위: 없음; 기존 규격 FIELD.LESSON.STUDENT_PREPARATION",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.CONTACT_PHONE",
+      "label": "모집 문의용 전화번호",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "모집 문의용 전화번호",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "phone-text",
+      "rule": "별도 구체 제약 미확정; 형식과 의미를 적용",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.URL",
+      "label": "웹 자원 주소",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "웹 자원 주소",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "uri",
+      "rule": "별도 구체 제약 미확정; 형식과 의미를 적용",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.L_SEARCH_KEYWORD",
+      "label": "검색용 키워드 목록. 플랫폼 태그와 자동 동일시하지 않음",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "검색용 키워드 목록. 플랫폼 태그와 자동 동일시하지 않음",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "unicode-text",
+      "rule": "단위: 없음; 기존 규격 FIELD.LESSON.SEARCH_KEYWORD",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.L_TAG",
+      "label": "모집 정보에 부여할 태그 후보 목록",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "모집 정보에 부여할 태그 후보 목록",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "unicode-text",
+      "rule": "단위: 없음; 기존 규격 FIELD.LESSON.TAG",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.L_BEFORE_LESSON_REQUEST",
+      "label": "수업 시작 전에 수강생에게 요구할 사항",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "수업 시작 전에 수강생에게 요구할 사항",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "unicode-text",
+      "rule": "단위: 없음; 기존 규격 FIELD.LESSON.BEFORE_LESSON_REQUEST",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.L_EDUCATION_TEXT",
+      "label": "공개 소개용 학력 내용. 인증 증빙 자체와 별개",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "공개 소개용 학력 내용. 인증 증빙 자체와 별개",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "unicode-text",
+      "rule": "단위: 없음; 기존 규격 FIELD.LESSON.EDUCATION_TEXT",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.L_CAREER_TEXT",
+      "label": "공개 소개용 경력 내용. 학력/자격과 별개",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "공개 소개용 경력 내용. 학력/자격과 별개",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "unicode-text",
+      "rule": "단위: 없음; 기존 규격 FIELD.LESSON.CAREER_TEXT",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.L_INCLUDED_ITEMS",
+      "label": "기본 레슨 가격에 포함된 제공 항목",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "기본 레슨 가격에 포함된 제공 항목",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "unicode-text",
+      "rule": "단위: 없음; 기존 규격 FIELD.LESSON.INCLUDED_ITEMS",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.L_PRICE_NOTE",
+      "label": "가격의 적용 조건에 관한 설명. 금액/단위와 별개",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "가격의 적용 조건에 관한 설명. 금액/단위와 별개",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "unicode-text",
+      "rule": "단위: 없음; 기존 규격 FIELD.LESSON.PRICE_NOTE",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.L_SKILL_TEXT",
+      "label": "강사가 공개할 기술 설명. 레슨 분야와 별개",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "강사가 공개할 기술 설명. 레슨 분야와 별개",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "unicode-text",
+      "rule": "단위: 없음; 기존 규격 FIELD.LESSON.SKILL_TEXT",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.L_QUALIFICATION_TEXT",
+      "label": "공개할 자격에 관한 설명. 공식 증빙 제출과 별개",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "공개할 자격에 관한 설명. 공식 증빙 제출과 별개",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "unicode-text",
+      "rule": "단위: 없음; 기존 규격 FIELD.LESSON.QUALIFICATION_TEXT",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.L_TRAINING_TEXT",
+      "label": "공개할 교육 이수 내용. 학력/경력과 별개",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "공개할 교육 이수 내용. 학력/경력과 별개",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "unicode-text",
+      "rule": "단위: 없음; 기존 규격 FIELD.LESSON.TRAINING_TEXT",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.AMOUNT",
+      "label": "금액",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "통화 단위 금액",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "nonnegative-decimal",
+      "rule": "별도 구체 제약 미확정; 형식과 의미를 적용",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.CURRENCY",
+      "label": "통화 코드",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "통화 코드",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "iso-4217",
+      "rule": "별도 구체 제약 미확정; 형식과 의미를 적용",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "E.PRICE_BASIS",
+      "label": "가격 적용 단위",
+      "kind": "ENUM",
+      "meaning": "가격 적용 단위",
+      "identity": "소속 슬롯의 열거값",
+      "fields": [],
+      "values": [
+        {
+          "id": "E.PRICE_BASIS.PER_SESSION",
+          "label": "회당",
+          "meaning": "회당"
+        },
+        {
+          "id": "E.PRICE_BASIS.PER_HOUR",
+          "label": "시간당",
+          "meaning": "시간당"
+        },
+        {
+          "id": "E.PRICE_BASIS.PER_COURSE",
+          "label": "과정 전체",
+          "meaning": "과정 전체"
+        }
+      ],
+      "basis": "기존 열거형; 허용 범위 정책 별개",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.TAXONOMY_KEY",
+      "label": "분류 체계 ID",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "분류 체계 ID",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "opaque-id",
+      "rule": "별도 구체 제약 미확정; 형식과 의미를 적용",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.CATEGORY_CODE",
+      "label": "분류 체계 내부의 분류 코드",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "분류 체계 내부의 분류 코드",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "opaque-id",
+      "rule": "별도 구체 제약 미확정; 형식과 의미를 적용",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.REGION_CODE",
+      "label": "지역 체계 내 코드",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "지역 체계 내 코드",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "opaque-id",
+      "rule": "별도 구체 제약 미확정; 형식과 의미를 적용",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "E.WEEKDAY",
+      "label": "요일",
+      "kind": "ENUM",
+      "meaning": "요일",
+      "identity": "소속 슬롯의 열거값",
+      "fields": [],
+      "values": [
+        {
+          "id": "E.WEEKDAY.MON",
+          "label": "월요일",
+          "meaning": "월요일"
+        },
+        {
+          "id": "E.WEEKDAY.TUE",
+          "label": "화요일",
+          "meaning": "화요일"
+        },
+        {
+          "id": "E.WEEKDAY.WED",
+          "label": "수요일",
+          "meaning": "수요일"
+        },
+        {
+          "id": "E.WEEKDAY.THU",
+          "label": "목요일",
+          "meaning": "목요일"
+        },
+        {
+          "id": "E.WEEKDAY.FRI",
+          "label": "금요일",
+          "meaning": "금요일"
+        },
+        {
+          "id": "E.WEEKDAY.SAT",
+          "label": "토요일",
+          "meaning": "토요일"
+        },
+        {
+          "id": "E.WEEKDAY.SUN",
+          "label": "일요일",
+          "meaning": "일요일"
+        }
+      ],
+      "basis": "기존 열거형; 허용 범위 정책 별개",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.LOCAL_TIME",
+      "label": "하루 중 현지 시각",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "하루 중 현지 시각",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "hh:mm:ss",
+      "rule": "별도 구체 제약 미확정; 형식과 의미를 적용",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.TIME_ZONE",
+      "label": "시간대 식별값",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "시간대 식별값",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "iana-zone",
+      "rule": "별도 구체 제약 미확정; 형식과 의미를 적용",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.ID.CURRICULUM",
+      "label": "커리큘럼 회차의 고유 식별값",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "커리큘럼 회차의 고유 식별값",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "opaque-id",
+      "rule": "동일 유형 내 유일, 재할당 금지",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.L_CURRICULUM_SESSION_TEXT",
+      "label": "지정 회차에서 진행할 수업 내용. 회차 번호 필수",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "지정 회차에서 진행할 수업 내용. 회차 번호 필수",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "unicode-text",
+      "rule": "단위: 없음; 기존 규격 FIELD.LESSON.CURRICULUM_SESSION_TEXT",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.CURRICULUM_STAGE",
+      "label": "커리큘럼 단계 이름",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "커리큘럼 단계 이름",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "unicode-text",
+      "rule": "별도 구체 제약 미확정; 형식과 의미를 적용",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.ID.FAQ",
+      "label": "FAQ 항목의 고유 식별값",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "FAQ 항목의 고유 식별값",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "opaque-id",
+      "rule": "동일 유형 내 유일, 재할당 금지",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.L_FAQ_QUESTION",
+      "label": "강사가 제공하는 자주 묻는 질문 하나의 문구. 답변과 구분",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "강사가 제공하는 자주 묻는 질문 하나의 문구. 답변과 구분",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "unicode-text",
+      "rule": "단위: 없음; 기존 규격 FIELD.LESSON.FAQ_QUESTION",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.L_FAQ_ANSWER",
+      "label": "정확 질문 항목에 대응하는 답변 문구",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "정확 질문 항목에 대응하는 답변 문구",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "unicode-text",
+      "rule": "단위: 없음; 기존 규격 FIELD.LESSON.FAQ_ANSWER",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.ID.PORTFOLIO",
+      "label": "포트폴리오 항목의 고유 식별값",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "포트폴리오 항목의 고유 식별값",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "opaque-id",
+      "rule": "동일 유형 내 유일, 재할당 금지",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    },
+    {
+      "id": "V.L_PORTFOLIO_VIDEO_DESCRIPTION",
+      "label": "지정 포트폴리오 영상에 대한 설명",
+      "kind": "ATOMIC_VALUE",
+      "meaning": "지정 포트폴리오 영상에 대한 설명",
+      "identity": "소속 슬롯의 값; 독립 객체 아님",
+      "fields": [],
+      "format": "unicode-text",
+      "rule": "단위: 없음; 기존 규격 FIELD.LESSON.PORTFOLIO_VIDEO_DESCRIPTION",
+      "basis": "기존 의미값 정의; 한글 명칭 검토 후보",
+      "verdict": "PARTIAL",
+      "local_validation": {
+        "structure": "PASS",
+        "meaning": "DEFINITION_CANDIDATE",
+        "unresolved_direct_refs": [],
+        "global_criteria": "V07~V15,V17~V18 적용/비적용 전수 판정 및 의미 반례 검증 미완료. 전체 PASS 아님."
+      }
+    }
+  ],
+  "pending_dependencies": [
+    {
+      "id": "OBJ.ACCOUNT",
+      "reason": "계정·인증 묶음에서 구성 및 상태 재정의"
+    },
+    {
+      "id": "OP.CHANGE",
+      "reason": "기본 동작 및 조합 계약 묶음에서 입력·출력·조건 확정"
+    },
+    {
+      "id": "OP.CREATE",
+      "reason": "기본 동작 및 조합 계약 묶음에서 입력·출력·조건 확정"
+    },
+    {
+      "id": "OP.READ",
+      "reason": "기본 동작 및 조합 계약 묶음에서 입력·출력·조건 확정"
+    },
+    {
+      "id": "REL.LESSON_LINK",
+      "reason": "외부 식별 및 연결 묶음에서 정확 양 끝점/공유 영향 정의"
+    },
+    {
+      "id": "REL.MATERIAL_USE",
+      "reason": "자료/권리 묶음에서 목적·부모·버전·권리 및 공개 결정 연결 정의"
+    },
+    {
+      "id": "REL.MATERIAL_USE/AUDIO",
+      "reason": "자료 사용 관계의 매체별 하위 정의 및 권리 참조 재정의 필요"
+    },
+    {
+      "id": "REL.MATERIAL_USE/DOCUMENT",
+      "reason": "자료 사용 관계의 매체별 하위 정의 및 권리 참조 재정의 필요"
+    },
+    {
+      "id": "REL.MATERIAL_USE/IMAGE",
+      "reason": "자료 사용 관계의 매체별 하위 정의 및 권리 참조 재정의 필요"
+    },
+    {
+      "id": "REL.MATERIAL_USE/TEXT",
+      "reason": "자료 사용 관계의 매체별 하위 정의 및 권리 참조 재정의 필요"
+    },
+    {
+      "id": "REL.MATERIAL_USE/URL",
+      "reason": "자료 사용 관계의 매체별 하위 정의 및 권리 참조 재정의 필요"
+    },
+    {
+      "id": "REL.MATERIAL_USE/VIDEO",
+      "reason": "자료 사용 관계의 매체별 하위 정의 및 권리 참조 재정의 필요"
+    }
+  ],
+  "tests": [
+    {
+      "name": "정의 ID 유일성",
+      "result": "PASS",
+      "detail": "66개 정의"
+    },
+    {
+      "name": "구성 필드 식별자 유일성",
+      "result": "PASS",
+      "detail": "136개 필드"
+    },
+    {
+      "name": "한글 표제와 의미 필수",
+      "result": "PASS",
+      "detail": "모든 수록 정의와 구성 필드"
+    },
+    {
+      "name": "참조 누락 은폐 금지",
+      "result": "PASS",
+      "detail": "12개 외부 의존 참조 명시"
+    },
+    {
+      "name": "내용 슬롯 전수 43/43",
+      "result": "PASS",
+      "detail": "확정/편집 각각 43개"
+    },
+    {
+      "name": "가격/편집 가격 구성 분리",
+      "result": "PASS",
+      "detail": "완성값은 금액·통화·단위 모두 필수, 편집은 각각 부재 가능"
+    },
+    {
+      "name": "가격 부재 반례",
+      "result": "PASS",
+      "detail": "금액 없음은 가격 완성 아님"
+    },
+    {
+      "name": "가격 0 반례",
+      "result": "PASS",
+      "detail": "0과 부재 구별, 실제 가격 허용 정책은 별도"
+    },
+    {
+      "name": "가격 단위 부재 반례",
+      "result": "PASS",
+      "detail": "금액만으로 과금 단위 추정 금지"
+    },
+    {
+      "name": "신규/기존 편집 조건부 참조",
+      "result": "PASS",
+      "detail": "기준 레슨/버전이 신규 편집에는 없음"
+    },
+    {
+      "name": "편집 상태와 임시저장 분리",
+      "result": "PASS",
+      "detail": "OPEN/SAVED/DISCARDED; 임시저장 순서는 별도"
+    },
+    {
+      "name": "확정 기록 불변성",
+      "result": "PASS",
+      "detail": "현재 적용/보존은 별도"
+    }
+  ],
+  "summary": {
+    "definitions": 66,
+    "core_definitions": 18,
+    "fields": 136,
+    "checks_pass": 12,
+    "checks_total": 12,
+    "full_semantic_pass": 0,
+    "status": "PARTIAL"
+  }
+}
