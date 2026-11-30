@@ -37,7 +37,7 @@
 
 [작업과 상세 산출물](../artifacts/tasks/TASK-055.json)
 
-진행 중 · 크몽 상세 데이터·업무·스토리 연결 보완, 나머지 플랫폼 조사 계속
+진행 중 · 7개 플랫폼 1차 근거 확보, 힙합플레이야·힙합LE 문답/관찰 보완. 상세 미확인 및 전체 계약 검토 잔여
 
 검증과 근거
 
@@ -47,6 +47,10 @@
 - A4 · inconclusive
 - A5 · inconclusive
 - [근거](../artifacts/planning/lesson-registration-20261126/R02/independent-result.json)
+- [근거](../artifacts/planning/lesson-registration-20261126/R02/prompie-user-confirmation.json)
+- [근거](../artifacts/planning/lesson-registration-20261126/R02/mule-user-confirmation.json)
+- [근거](../artifacts/planning/lesson-registration-20261126/R02/hiphopplaya-user-confirmation.json)
+- [근거](../artifacts/planning/lesson-registration-20261126/R02/hiphople-user-confirmation.json)
 
 남은 불확실성과 결정 요청
 
@@ -56,6 +60,15 @@
 - 맞춤 옵션·가능일·요청사항 최대 개수
 - 삭제·판매 중지·재개 및 수정 심사 중 기존 글 노출의 실제 결과
 - 대행·자동화 운영사 허용 범위
+- 프람피 신규 가입 전체 필수 조건·실제 저장·삭제·갱신 결과
+- 프람피 설명 분량 안내와 HTML 속성 불일치
+- 프람피 운영사 대행·자동화 업무별 허용
+- 뮬 최신글 올리기 간격·비용·실제 성공 조건
+- 뮬 이모지 규정 집행 및 장터 규정 레슨 적용 범위
+- 뮬 갱신 약5분 회상과 기존2~3분 근거의 조건 차이
+- 힙합LE 현재 작성 양식·첨부 제약 및2일/3일 안내 충돌
+- 힙합플레이야 매일 동일글 재등록의 공식 허용·간격·횟수
+- 두 플랫폼 대행·자동화 허용 및 실제 외부 실행 결과
 - 심사 취소·재개 지원 범위
 - 대행 허용 확인 방법
 
