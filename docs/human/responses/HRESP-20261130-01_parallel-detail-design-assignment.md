@@ -13,3 +13,7 @@ R01은 11/30 아침 회의의 1차 강사 식별 및 레슨 공고 임시저장�
 - R05 부재 동안 IF-04/05/06·IF-08 외부 구간 잠정, 나머지 독립 진행. 12/4 통합·12/1 R04 1차 인계·R02 부재 전 인계는 내부 목표 제안, 실제 가능성 별도 확인. 기존 12/8 mock MVP 및 1/4 목표 확대 없음.
 
 [공통 기준](https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/COMMON-DESIGN-BASELINE.md) · [용어](https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/TERM-DELTA.md) · [팀 인계](https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/TEAM-HANDOFF.md) · [배정안](https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/KICKOFF-REVIEW-AND-ASSIGNMENTS.md).
+
+## 후속 적용 안내 (2026-11-30)
+
+위 원문은 당시 배정 근거로 보존한다. 설계 통합 시점·구현 전환 조건은 [HRESP-20261130-03](HRESP-20261130-03_week4_design_to_implementation.md)로 부분 개정되었다(12/2 구현 필수 설계 검토, 12/3 승인 영역 mock 구현 및 잔여 보완 목표; 그 전까지 구현 보류). 기존 배정·범위·R05 부재 및 외부 실행 제한은 유지한다.
