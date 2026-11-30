@@ -1,0 +1,1055 @@
+{
+  "schema_version": 1,
+  "id": "TASK-058-D07-STATE-BASELINE-20261201",
+  "kind": "working_state_baseline_proposal",
+  "status": "proposed_pending_R01_approval",
+  "owner": "R01",
+  "task_ref": "TASK-058",
+  "date": "2026-12-01",
+  "branch": "r01/task-058-planning-first-design-20261130",
+  "base_commit": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+  "scope": "D07의 업무·결과·외부 관측/상태 공통 정의. D08 계정/레슨/저장본/관리 연결 생애주기, 인증·승인 등의 전체 상태 사전, 플랫폼별 세부 동작 및 오류 정책은 별도. 신규 조사/실제 실행 없음.",
+  "design_rules": [
+    "값의 의미와 판정 조건은 명시적으로 닫힌 후보 집합으로 제안한다. 식별자 명칭은 논리 설계 후보이며 기존 API/DB 변경을 뜻하지 않는다.",
+    "외부 상태 축은 실제 외부 사실의 값 정의이며 관측 판정으로 둘러싸여 관리한다. UNKNOWN, NOT_CHECKED, NOT_APPLICABLE을 외부 실제 상태값으로 혼합하지 않는다.",
+    "외부 실제 상태의 전이는 관측 증거의 변화 예시/허용 의미이며 플랫폼 자체 전이 규칙을 실증한 것이 아니다. 관측이 중간 상태를 건너뛰어도 실제 전이를 추정하지 않는다."
+  ],
+  "axes": [
+    {
+      "id": "D07-S01",
+      "name": "업무 진행 상태",
+      "key": "work_phase",
+      "subject": "개별 선택 업무 후보/수락 업무",
+      "kind": "controlled_lifecycle",
+      "identity": "업무 식별자",
+      "values": [
+        {
+          "id": "PREPARING",
+          "label": "준비 중",
+          "meaning": "업무 범위·정보·검증·승인을 준비 중",
+          "criterion": "선택 업무 후보의 준비가 시작됨; 아직 실행 수락되지 않음"
+        },
+        {
+          "id": "ACCEPTED",
+          "label": "수락됨",
+          "meaning": "정확한 선택 범위 및 필요한 승인을 바탕으로 시스템이 업무를 수락했으나 실행 시작 전",
+          "criterion": "수락 기록 및 목표 식별 존재; 실행 직전 조건의 영구 충족을 뜻하지 않음"
+        },
+        {
+          "id": "EXECUTING",
+          "label": "실행 중",
+          "meaning": "수락된 업무를 실행하는 단계",
+          "criterion": "실행 시작 사건 기록; 외부 효과 발생 여부와 독립"
+        },
+        {
+          "id": "VERIFYING",
+          "label": "결과 확인 중",
+          "meaning": "외부 효과 발생 시도를 더 하지 않고 결과 확인 중",
+          "criterion": "실행 단계 종료/중단 이후 관측 또는 확인 시작; 실제 업무 재실행 금지"
+        },
+        {
+          "id": "ENDED",
+          "label": "종료",
+          "meaning": "해당 업무의 실행 처리 생애주기 종료",
+          "criterion": "종료 기록 및 수락 목표별 종료 판정; 이후 재조회는 별도 동작이며 같은 실행 재개 금지"
+        }
+      ],
+      "transitions": [
+        [
+          "PREPARING",
+          "ACCEPTED",
+          "명시 선택·필요 승인 및 수락"
+        ],
+        [
+          "PREPARING",
+          "ENDED",
+          "수락 전 준비 종료; 수락 목표 결과 생성하지 않음"
+        ],
+        [
+          "ACCEPTED",
+          "EXECUTING",
+          "실행 조건 확인 및 실행 시작"
+        ],
+        [
+          "ACCEPTED",
+          "ENDED",
+          "실행 시작 전 업무 종료"
+        ],
+        [
+          "EXECUTING",
+          "VERIFYING",
+          "효과 시도 단계 종료 후 결과 확인"
+        ],
+        [
+          "EXECUTING",
+          "ENDED",
+          "필요 증거가 이미 있거나 추가 확인을 진행할 수 없어 종료"
+        ],
+        [
+          "VERIFYING",
+          "ENDED",
+          "확인 처리 종료"
+        ]
+      ],
+      "notes": "대기 사유·필요 사용자 동작·진행 단계는 별도 업무 정보/조건이며 성공·실패·인증 만료를 업무 진행 상태값으로 합치지 않는다. 오류별 정확 종료 허용 조건은 정책 설계. ENDED는 재진입 불가. 준비 단계에서 미선택/미승인/제외된 후보는 수락 목표 결과 집계에서 제외."
+    },
+    {
+      "id": "D07-S02",
+      "name": "목표별 실행 시도 확인",
+      "key": "attempt_status",
+      "subject": "수락된 개별 목표 효과(조회 업무는 조회 실행)",
+      "kind": "evidence_assessment",
+      "identity": "업무 ID + 승인된 목표/효과 식별",
+      "values": [
+        {
+          "id": "NOT_ATTEMPTED",
+          "label": "미시도 확인",
+          "meaning": "해당 효과를 일으킬 실행 시도에 도달하지 않았음",
+          "criterion": "신뢰 가능한 실행 경계 및 증거로 시도하지 않았음을 확인; 단순 로그 부재는 부족"
+        },
+        {
+          "id": "ATTEMPTED",
+          "label": "시도 확인",
+          "meaning": "해당 효과를 위한 호출/동작이 시작되었음을 확인",
+          "criterion": "대상/효과에 연결된 실행 기록 또는 확인 증거; 실제 효과 성공과 독립"
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "시도 여부 미확인",
+          "meaning": "시도 여부 자체를 판단할 수 없음",
+          "criterion": "장애/기록 불일치 등으로 시도 경계 불명확"
+        }
+      ],
+      "transitions": [
+        [
+          "NOT_ATTEMPTED",
+          "ATTEMPTED",
+          "허용된 실행 시도 시작"
+        ],
+        [
+          "NOT_ATTEMPTED",
+          "UNKNOWN",
+          "시도 경계의 증거 불명"
+        ],
+        [
+          "UNKNOWN",
+          "ATTEMPTED",
+          "기존 시도 증거 확인"
+        ],
+        [
+          "UNKNOWN",
+          "NOT_ATTEMPTED",
+          "기존 미시도 증거 확인"
+        ]
+      ],
+      "notes": "ATTEMPTED를 NOT_ATTEMPTED로 되돌려 재실행 정당화하지 않는다. 시도 여부 판정의 해소는 실행 재개가 아니다. 실제 발생한 효과의 범위는 목표별 관측/업무 기록으로 확인한다."
+    },
+    {
+      "id": "D07-S03",
+      "name": "목표 달성 결과",
+      "key": "goal_result",
+      "subject": "수락된 개별 목표 효과",
+      "kind": "result_assessment",
+      "identity": "업무 ID + 목표 식별",
+      "values": [
+        {
+          "id": "UNDETERMINED",
+          "label": "판정 전",
+          "meaning": "최종 업무 결과를 아직 확정하지 않음",
+          "criterion": "수락된 목표의 업무 미종료"
+        },
+        {
+          "id": "CONFIRMED",
+          "label": "달성 확인",
+          "meaning": "승인된 목표 효과의 달성을 충분한 근거로 확인",
+          "criterion": "정확 대상·효과·목표·시점/관련 업무에 대응하는 증거; 상태 충족형 목표의 검증된 무변경 완료는 허용 정책이 있을 때만, 실제 실행한 것으로 표시하지 않음"
+        },
+        {
+          "id": "FAILED",
+          "label": "미달성 확인",
+          "meaning": "시도한 목표의 미달성을 충분한 근거로 확인",
+          "criterion": "시도 사실 및 실패/미달성의 결정적 근거; 처리 오류만으로 외부 효과 미달성 추정 금지"
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "결과 미확인",
+          "meaning": "업무가 종료됐으나 목표 달성 여부를 확정할 수 없음",
+          "criterion": "외부 효과/결과 확인 근거 불충분, 시도 여부 불명 포함"
+        },
+        {
+          "id": "NOT_REACHED",
+          "label": "미실행",
+          "meaning": "해당 목표 실행까지 도달하지 않았음을 확인",
+          "criterion": "미시도 확인; 목표를 무변경으로 달성했다고 판단한 경우가 아님"
+        }
+      ],
+      "transitions": [
+        [
+          "UNDETERMINED",
+          "CONFIRMED",
+          "업무 종료 + 달성 확인"
+        ],
+        [
+          "UNDETERMINED",
+          "FAILED",
+          "업무 종료 + 시도 및 미달성 확인"
+        ],
+        [
+          "UNDETERMINED",
+          "UNKNOWN",
+          "업무 종료 + 결과 근거 부족"
+        ],
+        [
+          "UNDETERMINED",
+          "NOT_REACHED",
+          "업무 종료 + 미시도 확인"
+        ],
+        [
+          "UNKNOWN",
+          "CONFIRMED",
+          "후속 조회/증거로 원래 목표 달성 입증"
+        ],
+        [
+          "UNKNOWN",
+          "FAILED",
+          "후속 증거로 원래 목표 시도 및 미달성 입증"
+        ],
+        [
+          "UNKNOWN",
+          "NOT_REACHED",
+          "후속 증거로 원래 목표 미시도 입증"
+        ]
+      ],
+      "notes": "종료 당시 판정은 운영 기록에 남기며 후속 증거로 미확인을 해소하더라도 실행 상태 ENDED 유지. 이후 외부 상태가 바뀌었다는 사실만으로 과거 업무의 인과 결과를 바꾸지 않는다. 오류 유무/사유·영향 범위는 별도. 복수 효과는 개별 목표로 분해하여 부분 결과를 표현. 이 단계에서 승인 전 후보의 결과를 생성하지 않는다."
+    },
+    {
+      "id": "D07-S04",
+      "name": "조회 처리 결과",
+      "key": "query_result",
+      "subject": "개별 조회/관측 요청 또는 계획된 조회 단위",
+      "kind": "result_assessment",
+      "identity": "조회 식별자 + 정확 대상/조회 범위",
+      "values": [
+        {
+          "id": "UNDETERMINED",
+          "label": "판정 전",
+          "meaning": "조회 처리 결과를 아직 확정하지 않음",
+          "criterion": "조회 처리 미종료"
+        },
+        {
+          "id": "RETURNED",
+          "label": "조회 성공",
+          "meaning": "요청 범위에 대응하는 해석 가능한 조회 응답 확보",
+          "criterion": "유효 응답/화면 획득; 모든 요청 항목이 존재하거나 확인된다는 의미는 아님"
+        },
+        {
+          "id": "BLOCKED",
+          "label": "조회 불가",
+          "meaning": "필수 접근·권한·지원 조건 미충족을 확인",
+          "criterion": "권한 거부, 인증 불충족, 미지원 등 구체 차단 사유 확인"
+        },
+        {
+          "id": "ERROR",
+          "label": "조회 오류",
+          "meaning": "조회 처리 자체의 기술적 실패를 확인",
+          "criterion": "연결·처리·해석 오류 등 확인된 사유"
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "조회 처리 미확인",
+          "meaning": "조회 처리의 최종 결과 자체를 판단할 수 없음",
+          "criterion": "처리 기록/결과 불명"
+        },
+        {
+          "id": "NOT_REACHED",
+          "label": "조회 미실행",
+          "meaning": "계획된 조회를 수행하지 않고 종료",
+          "criterion": "미실행이 확인됨; 차단이 직접 확인된 경우 BLOCKED로 분류"
+        }
+      ],
+      "transitions": [
+        [
+          "UNDETERMINED",
+          "RETURNED",
+          "해석 가능한 응답 확인"
+        ],
+        [
+          "UNDETERMINED",
+          "BLOCKED",
+          "접근 조건 불충족 확인"
+        ],
+        [
+          "UNDETERMINED",
+          "ERROR",
+          "기술적 오류 확인"
+        ],
+        [
+          "UNDETERMINED",
+          "UNKNOWN",
+          "처리 결과 근거 부족"
+        ],
+        [
+          "UNDETERMINED",
+          "NOT_REACHED",
+          "미실행 확인"
+        ]
+      ],
+      "notes": "조회 자체의 결과와 관측 사실을 분리. 같은 조회 결과를 재시도로 덮어쓰지 않고 새 조회 식별 및 기록으로 연결. 기술적으로 응답을 받은 것과 요청된 사실 전체의 확인은 구별."
+    },
+    {
+      "id": "D07-S05",
+      "name": "관측 항목 적용 여부",
+      "key": "applicability",
+      "subject": "정확 외부 대상의 상태 축/정보 항목",
+      "kind": "evidence_assessment",
+      "identity": "플랫폼 + 대상 종류/식별 + 항목 + 필요한 관측 범위",
+      "values": [
+        {
+          "id": "APPLICABLE",
+          "label": "적용됨",
+          "meaning": "해당 대상에 해당 항목/상태 축이 의미상 적용됨",
+          "criterion": "플랫폼 규칙·대상 종류 또는 신뢰 가능한 관측 근거"
+        },
+        {
+          "id": "NOT_APPLICABLE",
+          "label": "해당 없음",
+          "meaning": "해당 대상/문맥에 그 항목/상태 축이 적용되지 않음을 확인",
+          "criterion": "명시 근거; 자료 부족이나 값 없음과 구별"
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "적용 여부 미확인",
+          "meaning": "적용 여부의 근거 부족",
+          "criterion": "지원 여부/대상 문맥 미확인"
+        }
+      ],
+      "transitions": [
+        [
+          "UNKNOWN",
+          "APPLICABLE",
+          "적용 근거 확인"
+        ],
+        [
+          "UNKNOWN",
+          "NOT_APPLICABLE",
+          "비적용 근거 확인"
+        ],
+        [
+          "APPLICABLE",
+          "NOT_APPLICABLE",
+          "대상/규칙 변경으로 비적용 근거 확인"
+        ],
+        [
+          "NOT_APPLICABLE",
+          "APPLICABLE",
+          "대상/규칙 변경으로 적용 근거 확인"
+        ]
+      ],
+      "notes": "적용 여부 변경은 새 관측/규칙 근거로 관리; 이전 관측 기록의 의미를 소급하여 바꾸지 않는다. 관측되지 않았다는 이유로 비적용 판정하지 않는다."
+    },
+    {
+      "id": "D07-S06",
+      "name": "관측 사실의 판정",
+      "key": "observation_status",
+      "subject": "개별 관측 사실(외부 존재, 외부 상태 축, 정보 항목)",
+      "kind": "evidence_assessment",
+      "identity": "외부 대상 + 사실/항목 + 조회 범위 + 관측 시점/출처",
+      "values": [
+        {
+          "id": "NOT_CHECKED",
+          "label": "미조회",
+          "meaning": "해당 항목에 대한 확인 절차를 아직 수행하지 않음",
+          "criterion": "확인 범위 밖이거나 계획된 해당 사실의 확인에 도달하지 않음; 최초 미관측은 파생 표현 가능"
+        },
+        {
+          "id": "PRESENT",
+          "label": "값/존재 확인",
+          "meaning": "정확 대상 또는 해당 항목의 값을 확인",
+          "criterion": "존재 확인 또는 값과 출처 확보; 0/false/유효한 빈 문자열은 값임"
+        },
+        {
+          "id": "ABSENT",
+          "label": "부재 확인",
+          "meaning": "정확 대상 또는 해당 항목의 값이 없음을 확인",
+          "criterion": "해당 범위의 부재를 입증하는 명시적 근거; 단순 미표시/검색 실패는 부족"
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "미확인",
+          "meaning": "해당 사실을 확인하려 했으나 존재/값/부재를 판단할 수 없음",
+          "criterion": "조회 차단/오류/응답 범위 부족/상충 증거 등; 마지막 확인값과 구별"
+        }
+      ],
+      "transitions": "새 확인 동작이 새 관측 기록을 만들며 현재 표시용 최근 판정은 해당 범위의 최근 조회·근거로 갱신된다. 이전 확인 기록의 판정 자체는 변경하지 않는다. 최초 NOT_CHECKED에서 새 확인 결과 PRESENT/ABSENT/UNKNOWN 가능; 이후 새 확인 결과에 따라 변동 가능. 최신 조회가 범위 밖이면 그 항목을 새로 확인했다고 표시하지 않는다.",
+      "notes": "NOT_APPLICABLE이면 해당 사실의 관측값을 강제 생성하지 않음. 적용 여부 UNKNOWN이면 값/부재 확정 불가; 적용 근거와 함께 판정 가능. 외부 대상 존재는 이 축으로 표현하며 별도의 존재/미존재와 미확인 혼합 상태 enum을 만들지 않는다. 항목별 부분 확인은 집계 결과, 개별 값의 상태 아님. ABSENT로 판정된 대상은 동일 관측 범위에서 현재 실제 상태값을 갖는 것으로 표시하지 않음; 과거 확인값과 구별."
+    },
+    {
+      "id": "D07-S07",
+      "name": "외부 제출 상태",
+      "key": "external_submission",
+      "subject": "정확하게 식별된 외부 제출 대상/변경안",
+      "kind": "external_fact_value_domain",
+      "identity": "플랫폼 + 외부 대상 + 해당 제출/변경안의 검증된 참조",
+      "values": [
+        {
+          "id": "NOT_SUBMITTED",
+          "label": "미제출",
+          "meaning": "해당 작성/변경안이 심사 등 제출되지 않은 상태",
+          "criterion": "외부 임시저장 등 해당 변경안의 실제 미제출 근거"
+        },
+        {
+          "id": "SUBMITTED",
+          "label": "제출됨",
+          "meaning": "해당 작성/변경안이 제출된 상태",
+          "criterion": "정확 제출 대상·접수 근거"
+        },
+        {
+          "id": "WITHDRAWN",
+          "label": "제출 철회",
+          "meaning": "해당 제출이 철회되었음",
+          "criterion": "실제 철회 확인; 버튼 존재로 판정 금지"
+        }
+      ],
+      "transitions": [
+        [
+          "NOT_SUBMITTED",
+          "SUBMITTED",
+          "외부 제출 확인"
+        ],
+        [
+          "SUBMITTED",
+          "WITHDRAWN",
+          "외부 제출 철회 확인"
+        ]
+      ],
+      "notes": "개별 제출/변경안 범위. 새 제출 또는 수정 후 재심사는 정확 제출 참조를 구별하여 관측/기록; 전체 과거 레슨 버전을 저장하지 않음. 외부 심사 제출 절차가 없는 플랫폼으로 단정할 근거 없으면 적용 여부 UNKNOWN."
+    },
+    {
+      "id": "D07-S08",
+      "name": "외부 심사 상태",
+      "key": "external_review",
+      "subject": "정확한 외부 심사 제출 건",
+      "kind": "external_fact_value_domain",
+      "identity": "플랫폼 + 제출/심사 대상 참조",
+      "values": [
+        {
+          "id": "PENDING",
+          "label": "심사 미결",
+          "meaning": "해당 제출에 대한 심사 결과가 아직 결정되지 않음",
+          "criterion": "심사 대기 또는 진행의 근거; 세부 대기/진행 구분은 원래 표시값으로 보존하고 근거 없이 분리 단정하지 않음"
+        },
+        {
+          "id": "APPROVED",
+          "label": "심사 승인",
+          "meaning": "해당 제출의 승인 확인",
+          "criterion": "정확 심사 결과 근거"
+        },
+        {
+          "id": "REJECTED",
+          "label": "심사 반려/비승인",
+          "meaning": "해당 제출의 비승인 확인",
+          "criterion": "정확 심사 결과 근거"
+        }
+      ],
+      "transitions": [
+        [
+          "PENDING",
+          "APPROVED",
+          "해당 심사 승인 확인"
+        ],
+        [
+          "PENDING",
+          "REJECTED",
+          "해당 심사 반려 확인"
+        ]
+      ],
+      "notes": "심사 상태는 공개 및 운영 상태가 아니다. 재심사는 새 심사 범위를 구별. 심사 철회는 제출 상태 및 해당 심사 적용/종료 관측으로 관리하며 미결을 임의 승인/반려로 바꾸지 않는다. 플랫폼별 실제 전이는 미검증; 직접 승인 상태를 처음 조회하는 경우 PENDING 관측을 강제하지 않음."
+    },
+    {
+      "id": "D07-S09",
+      "name": "외부 공개 여부",
+      "key": "external_visibility",
+      "subject": "정확 외부 대상의 특정 노출 범위",
+      "kind": "external_fact_value_domain",
+      "identity": "플랫폼 + 외부 대상 + 이용자 범위/접근 경로/노출 위치",
+      "values": [
+        {
+          "id": "VISIBLE",
+          "label": "공개/노출 확인",
+          "meaning": "정해진 대상 이용자·노출 경로에서 표시됨",
+          "criterion": "해당 범위의 실제 노출 확인"
+        },
+        {
+          "id": "NOT_VISIBLE",
+          "label": "비노출 확인",
+          "meaning": "정해진 대상 이용자·노출 경로에서 표시되지 않음이 확인됨",
+          "criterion": "명시적 비공개/비노출 설정 및 실제 해당 범위의 확인 등 충분한 근거; 검색 미표시/조회 실패만으로 판단 금지"
+        }
+      ],
+      "transitions": [
+        [
+          "VISIBLE",
+          "NOT_VISIBLE",
+          "같은 관측 범위의 비노출 확인"
+        ],
+        [
+          "NOT_VISIBLE",
+          "VISIBLE",
+          "같은 관측 범위의 노출 확인"
+        ]
+      ],
+      "notes": "관리 화면, 고객 미리보기, 공개 상세, 검색/목록 노출을 서로 대체하지 않는다. 공개 노출이 판매/서비스 제공 중임을 뜻하지 않는다. 심사 승인도 자동 공개를 뜻하지 않는다."
+    },
+    {
+      "id": "D07-S10",
+      "name": "외부 운영 여부",
+      "key": "external_operation",
+      "subject": "정확 외부 상품/클래스/제공 서비스의 운영·제공 범위",
+      "kind": "external_fact_value_domain",
+      "identity": "플랫폼 + 외부 대상 + 명시된 운영/제공 의미 범위",
+      "values": [
+        {
+          "id": "ACTIVE",
+          "label": "운영 중",
+          "meaning": "해당 범위에서 판매/운영/제공 상태가 활성임을 확인",
+          "criterion": "플랫폼의 정확 상태 의미 및 관측 근거"
+        },
+        {
+          "id": "INACTIVE",
+          "label": "운영하지 않음",
+          "meaning": "해당 범위에서 판매/운영/제공 상태가 비활성임을 확인",
+          "criterion": "중지/비활성 등의 해당 대상 근거; 이유 및 원래 상태명 별도 보존"
+        }
+      ],
+      "transitions": [
+        [
+          "ACTIVE",
+          "INACTIVE",
+          "해당 범위의 운영 중지/비활성 확인"
+        ],
+        [
+          "INACTIVE",
+          "ACTIVE",
+          "해당 범위의 활성 확인"
+        ]
+      ],
+      "notes": "비활성은 대상 삭제/심사 반려/비공개와 동일하지 않으며 재개 가능성을 보장하지 않는다. 외부 상태 원문과 미개시/중지/종료 등 확인된 세부 이유는 보존하고 추가 상태 구별이 실제 동작에 필요할 때 정의. 게시판 공개 글을 판매 ACTIVE로 자동 매핑하지 않음."
+    }
+  ],
+  "constraints": [
+    {
+      "id": "I01",
+      "rule": "업무 진행, 실행 시도, 목표 결과, 조회 결과, 적용 여부, 관측 사실, 외부 상태값은 서로 다른 의미. 저장본 종류와 외부 정보 자체는 상태 축이 아니다."
+    },
+    {
+      "id": "I02",
+      "rule": "업무 종료 전에는 수락 목표 결과 UNDETERMINED; 업무 종료 후에는 수락된 목표별 종료 판정 필수. 미수락 후보는 결과 집계에서 제외."
+    },
+    {
+      "id": "I03",
+      "rule": "NOT_REACHED는 NOT_ATTEMPTED 근거 필요. FAILED는 ATTEMPTED와 확정적 미달성 근거 필요. CONFIRMED는 승인 목표 달성의 충분한 근거 필요; 실제 수행형 목표는 시도 확인 필요. 상태 충족형 무변경 완료는 명시 정책과 근거로 구별."
+    },
+    {
+      "id": "I04",
+      "rule": "결과 미확인 해소는 기존 실행의 재개 아님. 종료시 판정 및 새 증거 기록; 원래 효과와 관련 없는 현재 상태의 변화는 과거 업무 결과를 바꾸지 않음."
+    },
+    {
+      "id": "I05",
+      "rule": "관측 판정 PRESENT/ABSENT는 APPLICABLE과 충분한 정확 범위 근거 필요. ABSENT는 실제 확인된 부재. 0/false/빈 문자열과 값 부재 구별. NOT_APPLICABLE에는 관측값을 만들지 않음."
+    },
+    {
+      "id": "I06",
+      "rule": "조회 오류/차단/미확인은 외부 대상 부재 또는 비노출 증거가 아님. RETURNED와 관측 일부 확인/미확인 조합 가능. 결과/사실의 부분 확인은 집계."
+    },
+    {
+      "id": "I07",
+      "rule": "외부 상태값은 의미가 적용되고 PRESENT로 확인된 경우만 사용. 원문 표기·범위·근거 유지. 존재/제출/심사/공개/운영의 한 축에서 다른 축을 자동 추론하지 않음. 정확 대상·시점·변경안·노출 범위 구별."
+    },
+    {
+      "id": "I08",
+      "rule": "반영본은 확인된 해당 대상/항목/관측 범위만 갱신. 접수/오류/미확인은 실제 반영값을 덮어쓰지 않음. 일부 확인은 확인된 값만 갱신. 최신 조회 실패와 마지막 확인값/시각을 독립 표현. 실제 대상 부재 확인 시 현재 반영 중으로 표시하지 않으며 저장/연결 정리는 D08."
+    },
+    {
+      "id": "I09",
+      "rule": "일괄 진행 및 결과는 개별 업무/수락 목표의 상태와 결과로 계산. UNDETERMINED와 종료 후 UNKNOWN 구별. 집계 범위/수락 목표 목록 고정, 비선택/미수락 제외. 일부 성공·실패 등은 개별 결과 조합으로 표현, 별도 중복 상태 정본 만들지 않음."
+    },
+    {
+      "id": "I10",
+      "rule": "외부 효과 불명 상태에서 재실행 금지, 정확 대상·권한·승인 및 플랫폼 허용 조건 유지, 종료 후 자동 재개/rollback 금지. 세부 오류 처리 결정 유보."
+    }
+  ],
+  "derived_views": {
+    "batch": "수락 목표별 결과 CONFIRMED, FAILED, UNKNOWN, NOT_REACHED 및 미종료 UNDETERMINED 개수를 별도 계산. 전체 성공은 수락 목표가 1개 이상이며 모두 CONFIRMED인 경우; 부분 성공은 CONFIRMED와 그 외 결과의 조합. 전체 종료는 수락한 모든 개별 업무가 ENDED. 미수락 후보와 사전 제외는 별도 안내. 집계 정책 및 결과 표시 명칭은 후속 검증.",
+    "comparison": "내부 최신본의 해당 적용 예정 항목과 외부 마지막 확인값을 같은 대상/필드/단위/범위에서 비교. 일치/차이/비교 불가 및 확인 시점을 파생 표시. 마지막 확인값의 일치가 현재 외부 실제 일치 보장은 아님.",
+    "applied": "대상·항목별 마지막 확인값/명시적 부재 및 확인 시각·출처와 최근 해당 사실 관측 판정을 독립 표시. 최근 조회가 실패해도 마지막 확인 정보 유지. 관측 범위가 다르면 덮어쓰지 않음."
+  },
+  "platform_mapping": [
+    {
+      "platform": "크몽",
+      "source": "R02/kmong-user-confirmation.json#/output/lifecycle; R05/kmong-db-research.json#/design_inputs; R05 independent PL01-S1~S3",
+      "confirmed": [
+        "관리 화면 '판매중'과 '판매 중지' 표시: 해당 판매 범위 ACTIVE/INACTIVE의 매핑 근거.",
+        "공식 심사 안내 및 '비승인' 표시: 정확 제출과 해당 의미 확인 시 심사 PENDING/APPROVED/REJECTED.",
+        "공개 상품 상세 관측은 해당 상세 범위 VISIBLE."
+      ],
+      "unknown": [
+        "승인 전을 접수/심사 미결로 단정하지 않음.",
+        "실제 제출·철회·삭제·수정 후 기존 상품 노출의 전이와 정확 제출 참조/영구 ID 미확인."
+      ]
+    },
+    {
+      "platform": "탈잉",
+      "source": "R02/taling-user-confirmation.json#/output/lifecycle; R05/taling-db-research.json#/design_inputs; R05 independent PL02-S1~S4",
+      "confirmed": [
+        "임시저장(해당 외부 변경안 미제출 근거 확인 시 NOT_SUBMITTED), 심사 진행 중(PENDING), 운영 중지(INACTIVE).",
+        "공식 심사 접수·반려·승인 안내. 일정·장소와 클래스 오픈/심사는 별도 범위."
+      ],
+      "unknown": [
+        "심사 승인만으로 클래스 공개/운영 활성으로 판단하지 않음.",
+        "삭제·취소 실제 결과, 오픈/일정과의 정확 전이 미확인."
+      ]
+    },
+    {
+      "platform": "숨고",
+      "source": "R02/soomgo-user-confirmation.json#/output/screen_observations; R05/soomgo-db-research.json#/relationships; R05 independent PL03-S1",
+      "confirmed": [
+        "제공 서비스 목록에서 정확 항목 존재 확인 가능. 항목 미설정은 서비스별 항목의 값 부재가 확인되는 범위에서 ABSENT.",
+        "고수 프로필 관리와 고객용 미리보기는 별도 관측 경로."
+      ],
+      "unknown": [
+        "미리보기를 실제 공개 VISIBLE 또는 요청 수신 가능 ACTIVE로 단정하지 않음.",
+        "제공 서비스 삭제 후 상태·심사 적용 여부·검색 노출·현재 실제 매칭 여부 미확인."
+      ]
+    },
+    {
+      "platform": "프람피",
+      "source": "R02/prompie-user-confirmation.json#/output/user_experience; R05/prompie-db-research.json#/unknowns",
+      "confirmed": [
+        "기존 전문가 프로필/분야별 설정 화면 관찰 근거 및 즉시 공개 사용자 경험을 구별."
+      ],
+      "unknown": [
+        "공식 상태명·정확 등록/공개/운영/삭제 전이, 심사 적용 여부 미확인. 사용자 경험을 현재 관측으로 처리하지 않음."
+      ]
+    },
+    {
+      "platform": "뮬",
+      "source": "R02/mule-user-confirmation.json#/output/user_experience; R05/mule-db-research.json#/relationships",
+      "confirmed": [
+        "기존 공개 글의 조회 범위에서 존재 및 VISIBLE 확인. 최신글 올리기와 중복 게시 제한 안내는 업무 정책 근거."
+      ],
+      "unknown": [
+        "최신글 올리기 성공 및 갱신 전후 식별·노출의 정확 변화, 삭제 확인, 심사/운영 상태의 적용 여부 미확인."
+      ]
+    },
+    {
+      "platform": "힙합플레이야",
+      "source": "R02/hiphopplaya-user-confirmation.json#/output/user_experience; R05/hiphopplaya-db-research.json#/relationships",
+      "confirmed": [
+        "기존 공개 게시물 사례의 해당 공개 상세에서 존재/VISIBLE 확인."
+      ],
+      "unknown": [
+        "수정·삭제·재등록 조건 및 공식 상태명·심사/운영 상태의 적용 여부 미확인. 반복 신규 등록 경험을 갱신 상태 전이로 해석하지 않음."
+      ]
+    },
+    {
+      "platform": "힙합LE",
+      "source": "R02/hiphople-user-confirmation.json#/output/policies; R05/hiphople-db-research.json#/relationships",
+      "confirmed": [
+        "기존 공개 레슨 상세에서 존재/VISIBLE 확인. 게재 간격 공지는 실행 조건 근거이지 게시물 상태값이 아님."
+      ],
+      "unknown": [
+        "대리 사용 제한 유지; 삭제·갱신·심사/운영 상태의 적용 여부와 정확 전이 미확인."
+      ]
+    }
+  ],
+  "source_refs": [
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/predecision-register.json",
+      "ref": "9675f62846e38bc300e977e2d65dd58a4f672a69",
+      "note": "D01~D06 및 D07 기존 권장안"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/d04-existing-evidence-review.json",
+      "ref": "f4c4cedef2edd8a9b87147ade92878719145e0e1"
+    },
+    {
+      "path": "docs/adr/ADR-004_레슨_3종_관리.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2"
+    },
+    {
+      "path": "docs/artifacts/design/lesson-registration-20261124/top-design-amendment-v1.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R02/independent-result.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+      "note": "platforms.states 및 기존 업무 근거"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R04/independent-result.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+      "note": "platforms.states 및 기존 업무 근거"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R05/independent-result.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+      "note": "platforms.states 및 기존 업무 근거"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R02/kmong-user-confirmation.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R05/kmong-db-research.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R02/taling-user-confirmation.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R05/taling-db-research.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R02/soomgo-user-confirmation.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R05/soomgo-db-research.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R02/prompie-user-confirmation.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R05/prompie-db-research.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R02/mule-user-confirmation.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R05/mule-db-research.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R02/hiphopplaya-user-confirmation.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R05/hiphopplaya-db-research.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R02/hiphople-user-confirmation.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R05/hiphople-db-research.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2"
+    }
+  ],
+  "deferred": [
+    "정확 플랫폼별 상태 축 적용 여부, 원문 상태-공통값 대응 전수 검증 및 외부 목표/실제 완료 확인 규칙",
+    "D08 계정·레슨·저장본 존재/삭제·관리 연결·인증 세션 생애주기. 본 원장은 외부 대상 존재 및 업무 상태와의 경계만 설정.",
+    "D06 승인/실행 게이트의 세부 상태 및 사용자 대기·오류 대응 동작, 일괄 중단/계속, 재시도·재조회·알림·보존 정책",
+    "W03~W05 실제 동작 목록과 용어/대상/전이의 연결 및 누락 검증, W06 정책 및 논리 DB, API/구현 및 기존 계약 영향"
+  ],
+  "validation": {
+    "performed": [
+      "축 ID와 각 값 ID 중복 없음",
+      "명시 전이의 출발/도착값이 정의된 집합에 포함",
+      "업무 ENDED에 재진입 출발 간선 없음",
+      "간소화 조합 검증 함수로 긍정·부정 사례 26건 판정 확인"
+    ],
+    "axis_count": 10,
+    "value_count": 36,
+    "case_count": 26,
+    "passed": 26,
+    "cases": [
+      {
+        "id": "W01 준비 후보 결과 없음",
+        "input": {
+          "phase": "PREPARING",
+          "accepted": false,
+          "result": null
+        },
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "W02 미수락 종료 집계 제외",
+        "input": {
+          "phase": "ENDED",
+          "accepted": false,
+          "result": null
+        },
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "W03 수락 후 미실행 종료",
+        "input": {
+          "phase": "ENDED",
+          "accepted": true,
+          "attempt": "NOT_ATTEMPTED",
+          "result": "NOT_REACHED"
+        },
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "W04 진행 중 최종 성공 금지",
+        "input": {
+          "phase": "EXECUTING",
+          "accepted": true,
+          "attempt": "ATTEMPTED",
+          "result": "CONFIRMED",
+          "positiveProof": true
+        },
+        "expected": false,
+        "actual": false
+      },
+      {
+        "id": "W05 제출 후 연결 단절 불명",
+        "input": {
+          "phase": "ENDED",
+          "accepted": true,
+          "attempt": "ATTEMPTED",
+          "result": "UNKNOWN"
+        },
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "W06 시도 자체 불명",
+        "input": {
+          "phase": "ENDED",
+          "accepted": true,
+          "attempt": "UNKNOWN",
+          "result": "UNKNOWN"
+        },
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "W07 시도 불명인데 미실행 판정 금지",
+        "input": {
+          "phase": "ENDED",
+          "accepted": true,
+          "attempt": "UNKNOWN",
+          "result": "NOT_REACHED"
+        },
+        "expected": false,
+        "actual": false
+      },
+      {
+        "id": "W08 증거 없는 미달성 판정 금지",
+        "input": {
+          "phase": "ENDED",
+          "accepted": true,
+          "attempt": "ATTEMPTED",
+          "result": "FAILED"
+        },
+        "expected": false,
+        "actual": false
+      },
+      {
+        "id": "W09 확정적 미달성",
+        "input": {
+          "phase": "ENDED",
+          "accepted": true,
+          "attempt": "ATTEMPTED",
+          "result": "FAILED",
+          "negativeProof": true
+        },
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "W10 목표 달성 확인",
+        "input": {
+          "phase": "ENDED",
+          "accepted": true,
+          "attempt": "ATTEMPTED",
+          "result": "CONFIRMED",
+          "positiveProof": true
+        },
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "W11 미시도 목표 성공 무단 판단 금지",
+        "input": {
+          "phase": "ENDED",
+          "accepted": true,
+          "attempt": "NOT_ATTEMPTED",
+          "result": "CONFIRMED",
+          "positiveProof": true
+        },
+        "expected": false,
+        "actual": false
+      },
+      {
+        "id": "W12 허용된 상태 충족형 무변경 완료",
+        "input": {
+          "phase": "ENDED",
+          "accepted": true,
+          "attempt": "NOT_ATTEMPTED",
+          "result": "CONFIRMED",
+          "positiveProof": true,
+          "noOpAllowed": true
+        },
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "W13 수락되지 않은 목표 결과 금지",
+        "input": {
+          "phase": "ENDED",
+          "accepted": false,
+          "result": "NOT_REACHED"
+        },
+        "expected": false,
+        "actual": false
+      },
+      {
+        "id": "W14 종료 후 판정 전 금지",
+        "input": {
+          "phase": "ENDED",
+          "accepted": true,
+          "attempt": "ATTEMPTED",
+          "result": "UNDETERMINED"
+        },
+        "expected": false,
+        "actual": false
+      },
+      {
+        "id": "F01 미확인 적용 여부에서 미조회",
+        "input": {
+          "applies": "UNKNOWN",
+          "obs": "NOT_CHECKED"
+        },
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "F02 비적용 항목 값 없음",
+        "input": {
+          "applies": "NOT_APPLICABLE",
+          "obs": null
+        },
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "F03 비적용 항목 값 강제 생성 금지",
+        "input": {
+          "applies": "NOT_APPLICABLE",
+          "obs": "ABSENT",
+          "proof": true
+        },
+        "expected": false,
+        "actual": false
+      },
+      {
+        "id": "F04 조회 오류로 존재 부재 추정 금지",
+        "input": {
+          "applies": "APPLICABLE",
+          "obs": "ABSENT",
+          "proof": false
+        },
+        "expected": false,
+        "actual": false
+      },
+      {
+        "id": "F05 정확 존재 부재 확인",
+        "input": {
+          "applies": "APPLICABLE",
+          "obs": "ABSENT",
+          "proof": true
+        },
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "F06 조회 차단 후 사실 미확인",
+        "input": {
+          "applies": "APPLICABLE",
+          "obs": "UNKNOWN"
+        },
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "F07 가격 0도 확인값",
+        "input": {
+          "applies": "APPLICABLE",
+          "obs": "PRESENT",
+          "proof": true,
+          "value": 0
+        },
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "F08 false도 확인값",
+        "input": {
+          "applies": "APPLICABLE",
+          "obs": "PRESENT",
+          "proof": true,
+          "value": false
+        },
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "F09 유효한 빈 문자열도 값",
+        "input": {
+          "applies": "APPLICABLE",
+          "obs": "PRESENT",
+          "proof": true,
+          "value": ""
+        },
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "F10 적용 미확인인데 값 확정 금지",
+        "input": {
+          "applies": "UNKNOWN",
+          "obs": "PRESENT",
+          "proof": true,
+          "value": "x"
+        },
+        "expected": false,
+        "actual": false
+      },
+      {
+        "id": "F11 확인된 존재",
+        "input": {
+          "applies": "APPLICABLE",
+          "obs": "PRESENT",
+          "proof": true,
+          "existsFact": true
+        },
+        "expected": true,
+        "actual": true
+      },
+      {
+        "id": "F12 미확인 관측에 현재 확정값 혼입 금지",
+        "input": {
+          "applies": "APPLICABLE",
+          "obs": "UNKNOWN",
+          "value": 50000
+        },
+        "expected": false,
+        "actual": false
+      }
+    ],
+    "limits": "작성 시 JS의 제한된 구조·조합 검증. 제품 테스트, 전체 상태공간/도달성/오류/기존 계약 전수 검증, 플랫폼 실행 및 문서 생성기 --check는 미수행. 외부 상태 매핑은 기존 자료 범위의 보수적 권장안."
+  }
+}
