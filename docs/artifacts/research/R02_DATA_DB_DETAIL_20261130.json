@@ -1864,7 +1864,7 @@
         "연결 근거가 없는 과거 등록은 H8/H9 유지, 묶음 집계 제외."
       ],
       "pending_recommendations": [
-        "R03가 H4/H5 공통 입력 변경을 R01에게 전달. 기존 호출 호환을 위해 공통 스키마에서는 두 값이 선택 필드이며 레슨 기반 요청에서는 함께 필요. R04의 화면 동작과 R01 계약 반영은 확인 대기.",
+        "R03·R04가 H4/H5 두 선택 필드의 동시 제공과 H5 화면 흐름에 동의. R01 공통 변경 결정 대기.",
         "IF-03 결정 전 확정 버전에 연결된 source_id로 기존 SourceView 전달. 이후 확정 버전 내용으로 전환할 계약을 별도로 협의."
       ]
     },
@@ -1878,7 +1878,7 @@
       "authority": "HRESP-20261130-04_r03-design-review.md"
     },
     "hold_reason_proposal": {
-      "status": "R01 기존 코드·필드·발생 조건 재사용 지지. 표시 우선순위·문구·책임·후속 행동은 R03/R04 협의.",
+      "status": "R03 기본 순서 및 R04 문구·필드 라벨 규칙 합의",
       "selection": "blocking=true에서 대표 1개를 골라 Issue.code와 Issue.field를 제공. 준비 결과 전체 issue 유지.",
       "codes": {
         "missing": "필수값 누락. 가격 단위 누락도 missing이며 field는 실제 계약 경로를 JSON Pointer로 제공.",
@@ -1906,7 +1906,7 @@
     "edit_response": {
       "edit_id": "첫 임시저장 때 서버가 발급한 source_edits.id를 Draft 응답에 제공. 요청 경로는 lesson_id.",
       "no_op_proposal": "소유권·기준 버전·초안 세대 검사 뒤 동일 트랜잭션에서 정규화된 확정 콘텐츠를 최신본과 비교. 표시·업무 의미가 있는 필드와 자료 참조는 비교하고 시스템 메타데이터는 제외. 같으면 422 VALIDATION_FAILED, 확정 버전과 최신 포인터 유지, 초안 open, rejected 결과 저장 후 동일 키에 재반환. 공통 합의 대기.",
-      "no_op_status": "R03 저장 계약 수용(16:17 KST, 2da3d0d). R04 문구·화면 및 공통 정책 반영 대기.",
+      "no_op_status": "R03 저장 계약 및 R04 안내·입력 보존 합의. 제품 구현·HTTP 검증 대기.",
       "no_op_contract": {
         "check_order": [
           "동일 키 조회",
@@ -2253,6 +2253,85 @@
         "작업 기간의 공식 의미",
         "크몽 외부 등록 및 승인 관측"
       ]
+    },
+    "r04_followup": {
+      "source": "docs/artifacts/planning/lesson-registration-20261126/R04/r03-r02-followup-response-20261130.json",
+      "commit": "990c1c840c24904493398cde701eabcb4c6d04e3",
+      "h5": {
+        "id": "R04-REPLY-H5",
+        "to": "R02·R01",
+        "topic": "H4·H5 lesson_id·lesson_revision 선택 필드와 H5 버전 변경 흐름",
+        "verdict": "ACK_WITH_SCREEN_FLOW",
+        "screen_flow": [
+          "준비 화면(SCR-022)에 '준비 기준: 버전 N' 표시. 최신 확정본이 N보다 크면 '최신 버전 M이 있습니다' 배너",
+          "[최신 버전으로 다시 준비] 단일 동작: 확인 대화상자에서 '이 목표의 이전 준비 결과와 승인 입력은 무효가 됩니다' 고지 후 H5 PreparationEdit에 lesson_id·lesson_revision=M을 함께 전송",
+          "버전만 바꾸고 재준비하지 않는 중간 상태는 화면에 두지 않음",
+          "목표별(등록 1건) 단위로 동작. 다른 목표의 준비 결과는 유지",
+          "이미 수락되어 실행 중·종료된 등록은 버전 변경 대상에서 제외"
+        ],
+        "contract_note": "레슨 기반 요청에서 두 값의 동시 제공 조건을 공통 계약에 포함하는 R02 안에 동의(한쪽만 오면 400)."
+      },
+      "hold_reason": {
+        "id": "R04-REPLY-HOLD",
+        "to": "R03·R02",
+        "topic": "hold_reason_code + hold_reason_field(JSON Pointer) 표시",
+        "verdict": "ACK",
+        "rules": [
+          "목록(묶음 카드)은 대표 사유 1건 + 다음 행동, 준비 상세(SCR-022)는 전체 blocking issue 유지(R02 안 동의)",
+          "사유 유형 간 순서는 R03 기본안 그대로 수용: unsupported → permission_denied → rights_unknown → missing → invalid → conflict → rule_unverified → model_unavailable",
+          "같은 코드가 여러 필드면 플랫폼 프로필 입력 순서(R03·R02 결정) 수용",
+          "문구는 code 문구 + field 라벨을 조합. field는 JSON Pointer 원문을 화면 라벨 매핑표로 변환하고, 매핑 없는 포인터는 '입력 항목 확인 필요' + [자세히 보기]로 표시(원문 포인터 노출 금지)",
+          "hold_reason_field=null이면 field 라벨 없이 code 문구만 표시"
+        ],
+        "code_copy": {
+          "unsupported": {
+            "text": "이 플랫폼에서는 지원하지 않는 등록입니다",
+            "next_action": "대상에서 제외 / 직접 작성안 받기"
+          },
+          "permission_denied": {
+            "text": "플랫폼 계정 권한이 확인되지 않았습니다",
+            "next_action": "계정 연결 다시 확인"
+          },
+          "rights_unknown": {
+            "text": "{field} 자료의 사용 권리가 확인되지 않았습니다",
+            "next_action": "권리 확인 후 다시 준비"
+          },
+          "missing": {
+            "text": "{field}을(를) 입력해야 합니다",
+            "next_action": "원본에서 {field} 보완"
+          },
+          "invalid": {
+            "text": "{field} 값이 플랫폼 기준에 맞지 않습니다",
+            "next_action": "{field} 수정"
+          },
+          "conflict": {
+            "text": "{field} 값이 다른 입력과 충돌합니다",
+            "next_action": "충돌 값 선택"
+          },
+          "rule_unverified": {
+            "text": "{field}에 대한 플랫폼 규칙이 아직 확인되지 않았습니다",
+            "next_action": "확인 대기(직접 작성안 가능)"
+          },
+          "model_unavailable": {
+            "text": "자동 변환을 잠시 사용할 수 없습니다",
+            "next_action": "다시 준비 / 직접 입력"
+          }
+        },
+        "field_label_examples": {
+          "/title": "레슨 제목",
+          "/description": "레슨 소개"
+        },
+        "correction": "R04 협의안의 예시 hold_reason_code 'MISSING_PRICE_UNIT'은 계약 enum이 아니므로 code='missing', hold_reason_field='/title' 예시로 정정함(ui-api-boundary-design-20261130.json v1.1)."
+      },
+      "no_op": {
+        "id": "R04-REPLY-NOOP",
+        "to": "R02·R03",
+        "topic": "B.SAVE_EXISTING 동일 내용 확정 저장(422 reason=no_change)",
+        "verdict": "ACK",
+        "screen": "확정 저장 결과로 422 reason=no_change를 받으면 오류색이 아닌 안내 토스트 '변경 사항이 없습니다. 현재 확정본(버전 N)과 같습니다' 표시, 입력·열린 초안 유지, 편집 화면에 그대로 머묾. 같은 키 재전송도 같은 안내(HV-25). 첨부 순서만 바꾼 경우는 새 버전 저장 완료로 표시(HV-26).",
+        "closes": "R03 추적 G6의 'R04 문구 확인'"
+      },
+      "common_contract": "R03/R04 동의. R01 공통 스키마 반영 결정은 미확인. 한 값만 제출 시 400은 공통 계약 반영 및 API 연결의 조건."
     }
   },
   "validation": {
