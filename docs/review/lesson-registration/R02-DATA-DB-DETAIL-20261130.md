@@ -190,6 +190,7 @@ erDiagram
 | receipt_ref | jsonb | True | — |
 | created_at | timestamptz | False | — |
 | confirmed_at | timestamptz | True | — |
+| expires_at | timestamptz | True | — |
 | source_id | uuid | True | sources |
 | work_request_id | uuid | True | work_requests |
 | scope | jsonb | True | — |
@@ -417,7 +418,7 @@ R04의 버전 번호 표시·초안 세대별 conflicts 비교·410 만료 화�
 - scope/source_id는 선택값이며 expired에서 NULL. 정리 후 키·상태 및 created_at/confirmed_at/expires_at 유지.
 - expires_at <= now 즉시 조회·재전송에 410, 추가 쓰기 0회. 정리와 재전송을 같은 키의 트랜잭션 경계에서 조정. reserved는 지연 커밋 위험이 해소될 때까지 보존.
 
-**R03 확인 요청** — 첫 PUT 경로의 lesson_id는 호출자가 같은 재시도에 재사용할 UUID 후보를 준비하고, 서버는 첫 임시저장 커밋에서 소유자와 함께 확정하는 안을 추천합니다. UUID 제공 주체와 충돌 응답은 R03 확인 대기입니다.
+**R03 결정 반영** — R03 수용(46c5359): 호출자가 신규 시도마다 소문자 UUID 1개 생성, 재전송에 재사용. 첫 임시저장 커밋에서 소유권 확정. 동일 키·다른 입력은 409 IDEMPOTENCY_CONFLICT, 내 기존 레슨 0/0은 409 STALE_REVISION, 타 소유자 ID는 존재를 노출하지 않는 404.
 
 **검증 인계**
 
@@ -430,4 +431,13 @@ R04의 버전 번호 표시·초안 세대별 conflicts 비교·410 만료 화�
 
 **R04 14:39 동의** — H8 우선 확인 후 미접수 시 동일 키로 조회·복구합니다. 202의 화면 대기 종료 후 수동 조회를 제공하며 새 키 자동 재시도는 막습니다. 등록별 마지막 결과를 유지하고 불명 등록만 조회합니다. IF-07 P04·P05·P06에 동의했고, 이력 열람의 1차 포함 여부는 R01 D09에 따릅니다. 확정 버전·상세 충돌·410·집계 화면 구현은 API 계약 확정 및 R01 구현 재개 승인 대기입니다.
 
-R02는 확정 영수증에 ISO-8601 confirmed_at을, 410에 kind와 expires_at을 제공하는 안을 추천합니다. 정리 뒤 lesson_id는 NULL 또는 생략으로 두고 화면 문맥을 사용합니다. has_open_draft는 권한 확인 후 산출할 수 있을 때 선택 필드로 검토합니다. 집계는 수락·종료·미수락과 결과 판정 수를 구분합니다. 이 응답 필드의 채택 및 집계 기준은 R03 협의 대기입니다.
+R03 OpenAPI 결정: Receipt.confirmed_at 필수, 재조회 시 최초값 유지. STALE_REVISION.has_open_draft 필수, 소유권 검사 후 같은 잠금에서 산출. 410은 kind/expires_at 제공, lesson_id 항상 생략. 집계 판정 confirmed/unknown/not_reached. 수락 1건 이상이며 모두 종료일 때만 all_accepted_terminal=true.
+
+## 등록과 레슨 확정 버전 연결 제안
+
+- 제품 등록에는 두 값이 함께 존재하거나 둘 다 NULL. 새 레슨 기반 등록은 둘 다 필수.
+- (lesson_id,lesson_revision) 복합 FK로 해당 레슨의 확정 버전 참조. 인증 owner 일치 확인.
+- 등록 생성 시 준비에 사용한 확정 버전을 고정. 최신 버전과 달라져도 기존 등록 결과의 기준은 보존. 새 입력 승인은 새 준비 및 등록 경로 사용.
+- 레거시 등록은 근거가 있는 경우에만 연결. 기존 H1 source_id는 원문 관계로 유지.
+
+owner+lesson_id로 등록 조회. 등록 단위 결과 유지. 미수락 목표는 종료 수 제외. R03과 컬럼·인계 시점을 협의합니다.
