@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "DESIGN-TASK-HANDOFF-20261130",
   "kind": "state",
-  "status": "배정 등록·팀 ACK 미확인",
+  "status": "배정/기존 성과 연결 · 신규 TASK 수신/ACK 미확인",
   "owner": "R01",
   "as_of": "2026-11-30",
   "authority_ref": "docs/human/responses/HRESP-20261130-01_parallel-detail-design-assignment.md",
@@ -68,6 +68,7 @@
       "classification": "PAUSED_IMPLEMENTATION_PRESERVE",
       "successor": [
         "TASK-062",
+        "TASK-063",
         "TASK-058"
       ],
       "remaining": "이전 결과·미충족 의무 보존, 완료 대리 판정 없음"
@@ -109,7 +110,7 @@
         "TASK-060",
         "TASK-058"
       ],
-      "remaining": "이전 결과·미충족 의무 보존, 완료 대리 판정 없음"
+      "remaining": "기존 성과/상태·미충족 의무 그대로 보존; 후속 TASK의 연속 검토/보완 허용. 별도 재수행·완료 대리 판정 금지."
     },
     {
       "id": "TASK-056",
@@ -122,7 +123,7 @@
         "TASK-062",
         "TASK-058"
       ],
-      "remaining": "이전 결과·미충족 의무 보존, 완료 대리 판정 없음"
+      "remaining": "기존 성과/상태·미충족 의무 그대로 보존; 후속 TASK의 연속 검토/보완 허용. 별도 재수행·완료 대리 판정 금지."
     },
     {
       "id": "TASK-057",
@@ -135,7 +136,7 @@
         "TASK-063",
         "TASK-058"
       ],
-      "remaining": "이전 결과·미충족 의무 보존, 완료 대리 판정 없음"
+      "remaining": "기존 성과/상태·미충족 의무 그대로 보존; 후속 TASK의 연속 검토/보완 허용. 별도 재수행·완료 대리 판정 금지."
     },
     {
       "id": "TASK-058",
@@ -162,9 +163,10 @@
       "classification": "INPUT_HANDOFF_INACTIVE_PRESERVE",
       "successor": [
         "TASK-061",
+        "TASK-062",
         "TASK-058"
       ],
-      "remaining": "이전 결과·미충족 의무 보존, 완료 대리 판정 없음"
+      "remaining": "기존 성과/상태·미충족 의무 그대로 보존; 후속 TASK의 연속 검토/보완 허용. 별도 재수행·완료 대리 판정 금지."
     }
   ],
   "active_tasks": [
@@ -181,7 +183,10 @@
   },
   "notes": [
     "R05 부재/복귀일 미확인; 외부 IF 잠정, 독립 구간 진행.",
-    "PR66 기존 R01 초안은 변경하지 않음; 향후 병합 시 TASK-058/단계 충돌 검토."
+    "PR66 기존 R01 초안은 변경하지 않음; 향후 병합 시 TASK-058/단계 충돌 검토.",
+    "PR68 최신 4016c908 자료는 별도 병합 선행 없이 고정 참조. R02가 기록한 R03 409/202/재시도/STALE_REVISION 협의는 보고된 결정안으로 인계; R03 직접 ACK 및 R04 UI 합의, PostgreSQL 검증/이관은 미확인.",
+    "PR66 중복 5개(CURRENT.md, current.json, TASK-058.json, tasks/README.md, review/README.md)는 이전 운영 상태로 복귀시키지 않음. 추후 R01이 설계 내용만 선별 통합하고 현행 상태에서 생성 뷰 재생성. PR66/팀원 PR은 이번 수정에서 건드리지 않음.",
+    "PR69 공통 CI 이전 실패 원인: current_baseline_lifecycle.phase_ref가 WORKSPACE의 이전 PHASE-20261125-01 대신 새 PHASE로 변경됨. 이전 구현 기준선 포인터 복구; 신규 운영 Phase와 분리. 기존 검증 규칙/제품 코드 변경 없음. 재검증 결과 별도."
   ],
   "references": [
     {
@@ -217,6 +222,625 @@
     {
       "url": "https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/term-review-assignments.json",
       "label": "term-review-assignments.json"
+    },
+    {
+      "path": "docs/human/responses/HRESP-20261130-02_reuse-team-work-and-task-handoff.md"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/4016c9085698a92a9e8d228df47ad3501d72c259/docs/artifacts/research/R02_DATA_DB_DETAIL_20261130.json",
+      "label": "PR68 데이터 사전·DB 상세/트랜잭션·이관·DB-01~19 설계"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/research/R02_LESSON_PLATFORM_ERRORS_20261130.json",
+      "label": "PR67 플랫폼 오류 조사 원본(153개: 94 조사/59 검증 후보)"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/actions/runs/46335529047",
+      "label": "PR69 실패 원인 근거"
+    }
+  ],
+  "reuse_authority_ref": "docs/human/responses/HRESP-20261130-02_reuse-team-work-and-task-handoff.md",
+  "reuse_policy": "기존 본인 산출물·브랜치·경로·검토/합의 근거를 그대로 인정하고 참조로 인계한다. outputs는 기존 경로 또는 선택 가능한 저장 위치이며 개별 파일 재작성/새 이름·브랜치·PR·일괄 마이그레이션을 요구하지 않는다. 완료 조건은 산출물의 의미/검증 근거로 판단하며 이미 충족한 항목은 참조로 충족 가능, 변경·누락·불명만 보완. 기존 담당자 원본은 해당 owner가 관리, 교차 참조만 허용. 이전 TASK의 신규 실행 비활성화는 조사·설계의 인계/보완 중단을 뜻하지 않으며 미충족 설계 의무는 후속 TASK에서 이어서 처리. 이전 구현 보류와 외부 실행 제한 유지. 별도 담당자 ACK·완료·병합 승인으로 해석하지 않음.",
+  "existing_work_handoffs": [
+    {
+      "role": "R02",
+      "task_id": "TASK-060",
+      "previous_task_ids": [
+        "TASK-049",
+        "TASK-055"
+      ],
+      "progress": "기존 상세 설계 실작업 확인(PR68 4016c908); 신규 TASK 번호 수신 및 최종 ACK 미확인",
+      "existing_refs": [
+        {
+          "commit": "4016c9085698a92a9e8d228df47ad3501d72c259",
+          "path": "docs/artifacts/research/R02_DATA_DB_DETAIL_20261130.json",
+          "branch": "jangsangok",
+          "label": "PR68 데이터 사전·DB 상세/트랜잭션·이관·DB-01~19 설계",
+          "owner": "R02",
+          "classification": "EXISTING_DELIVERABLE_CANDIDATE",
+          "url": "https://github.com/ik-e/chaja-you/blob/4016c9085698a92a9e8d228df47ad3501d72c259/docs/artifacts/research/R02_DATA_DB_DETAIL_20261130.json"
+        },
+        {
+          "commit": "4016c9085698a92a9e8d228df47ad3501d72c259",
+          "path": "docs/artifacts/research/R02_DATA_DB_PREPARATION_20261130.json",
+          "branch": "jangsangok",
+          "label": "PR68 정보 준비·인터페이스 협의안",
+          "owner": "R02",
+          "classification": "EXISTING_DELIVERABLE_CANDIDATE",
+          "url": "https://github.com/ik-e/chaja-you/blob/4016c9085698a92a9e8d228df47ad3501d72c259/docs/artifacts/research/R02_DATA_DB_PREPARATION_20261130.json"
+        },
+        {
+          "commit": "4016c9085698a92a9e8d228df47ad3501d72c259",
+          "path": "docs/review/lesson-registration/R02-DATA-DB-DETAIL-20261130.md",
+          "branch": "jangsangok",
+          "label": "PR68 상세 설계 검토 뷰",
+          "owner": "R02",
+          "classification": "EXISTING_DELIVERABLE_CANDIDATE",
+          "url": "https://github.com/ik-e/chaja-you/blob/4016c9085698a92a9e8d228df47ad3501d72c259/docs/review/lesson-registration/R02-DATA-DB-DETAIL-20261130.md"
+        },
+        {
+          "commit": "4016c9085698a92a9e8d228df47ad3501d72c259",
+          "path": "docs/review/lesson-registration/R02-DATA-PROPOSALS-20261130.md",
+          "branch": "jangsangok",
+          "label": "PR68 협의 검토 뷰",
+          "owner": "R02",
+          "classification": "EXISTING_DELIVERABLE_CANDIDATE",
+          "url": "https://github.com/ik-e/chaja-you/blob/4016c9085698a92a9e8d228df47ad3501d72c259/docs/review/lesson-registration/R02-DATA-PROPOSALS-20261130.md"
+        },
+        {
+          "commit": "4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68",
+          "path": "docs/artifacts/research/R02_LESSON_PLATFORM_ERRORS_20261130.json",
+          "branch": "main",
+          "label": "PR67 플랫폼 오류 조사 원본(153개: 94 조사/59 검증 후보)",
+          "owner": "R02",
+          "classification": "REUSE_INPUT",
+          "url": "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/research/R02_LESSON_PLATFORM_ERRORS_20261130.json"
+        },
+        {
+          "commit": "4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68",
+          "path": "docs/artifacts/research/R02_LESSON_PLATFORM_ERRORS_20261130.xlsx",
+          "branch": "main",
+          "label": "PR67 오류 조사 사람용 자료",
+          "owner": "R02",
+          "classification": "REUSE_INPUT",
+          "url": "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/research/R02_LESSON_PLATFORM_ERRORS_20261130.xlsx"
+        },
+        {
+          "commit": "4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68",
+          "path": "docs/members/R02/daily/2026-11-30.md",
+          "branch": "main",
+          "label": "R02 실제 아침 계획/공통 기준 확인",
+          "owner": "R02",
+          "classification": "REUSE_INPUT",
+          "url": "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/members/R02/daily/2026-11-30.md"
+        },
+        {
+          "commit": "4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R02/independent-result.json",
+          "branch": "main",
+          "label": "TASK-055 기존 7 플랫폼 조사",
+          "owner": "R02",
+          "classification": "REUSE_INPUT",
+          "url": "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/planning/lesson-registration-20261126/R02/independent-result.json"
+        },
+        {
+          "commit": "4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R02/user-stories-20261127.json",
+          "branch": "main",
+          "label": "R02 기존 사용자 스토리",
+          "owner": "R02",
+          "classification": "REUSE_INPUT",
+          "url": "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/planning/lesson-registration-20261126/R02/user-stories-20261127.json"
+        },
+        {
+          "commit": "d9c660403afc534090489de44e25a058cf965286",
+          "path": "product/lesson-registration/src/lesson_registration/preparation/",
+          "branch": "r02/product-preparation",
+          "label": "TASK-049 기존 준비 모듈",
+          "owner": "R02",
+          "classification": "PRESERVED_IMPLEMENTATION_REFERENCE",
+          "url": "https://github.com/ik-e/chaja-you/tree/d9c660403afc534090489de44e25a058cf965286/product/lesson-registration/src/lesson_registration/preparation"
+        }
+      ],
+      "deliverable_slots": [
+        {
+          "slot": "데이터 사전·ERD·스키마·버전/초안·이관",
+          "candidates": [
+            "https://github.com/ik-e/chaja-you/blob/4016c9085698a92a9e8d228df47ad3501d72c259/docs/artifacts/research/R02_DATA_DB_DETAIL_20261130.json",
+            "https://github.com/ik-e/chaja-you/blob/4016c9085698a92a9e8d228df47ad3501d72c259/docs/review/lesson-registration/R02-DATA-DB-DETAIL-20261130.md"
+          ],
+          "remaining": "기존 상세안을 검토 기준으로 재사용. 버전 비용/권리 정책·R04 계약·DB 실행과 이관 후보 근거 중 미확인 항목만 보완."
+        },
+        {
+          "slot": "정보 준비·필드 변환·협의",
+          "candidates": [
+            "https://github.com/ik-e/chaja-you/blob/4016c9085698a92a9e8d228df47ad3501d72c259/docs/artifacts/research/R02_DATA_DB_PREPARATION_20261130.json",
+            "https://github.com/ik-e/chaja-you/blob/4016c9085698a92a9e8d228df47ad3501d72c259/docs/review/lesson-registration/R02-DATA-PROPOSALS-20261130.md"
+          ],
+          "remaining": "IF-03/07 미확인 및 R05 IF-04 잠정. 관련 담당자 확인만 추가."
+        },
+        {
+          "slot": "시험 계획 및 인계",
+          "candidates": [
+            "https://github.com/ik-e/chaja-you/blob/4016c9085698a92a9e8d228df47ad3501d72c259/docs/artifacts/research/R02_DATA_DB_DETAIL_20261130.json",
+            "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/research/R02_LESSON_PLATFORM_ERRORS_20261130.json"
+          ],
+          "remaining": "DB-01~19 설계 사례 재사용. 실제 PostgreSQL 실행 미확인; 신규 별도 파일 강제 없음."
+        }
+      ],
+      "work_branch_policy": "기존 owner 경로/브랜치 유지; 불필요한 파일·브랜치·PR 생성 없음",
+      "formal_task_ack": "NOT_CONFIRMED"
+    },
+    {
+      "role": "R03",
+      "task_id": "TASK-061",
+      "previous_task_ids": [
+        "TASK-050",
+        "TASK-059"
+      ],
+      "progress": "기존 TASK-050/059 근거 및 R02가 보고한 협의 확인; TASK-061 직접 수신/착수 미확인",
+      "existing_refs": [
+        {
+          "commit": "4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R03/user-stories.json",
+          "branch": "main",
+          "label": "TASK-059 사용자 행동 121/시스템 이벤트 56 및 누락 보완",
+          "owner": "R03",
+          "classification": "EXISTING_DELIVERABLE_CANDIDATE",
+          "url": "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/planning/lesson-registration-20261126/R03/user-stories.json"
+        },
+        {
+          "commit": "4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68",
+          "path": "docs/members/R03/workspace/2026-11-27_R03_USER-STORY-V3.1-R4_FINAL-REVIEW.md",
+          "branch": "main",
+          "label": "R03 V3.1-R4 최종 검토",
+          "owner": "R03",
+          "classification": "REUSE_INPUT",
+          "url": "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/members/R03/workspace/2026-11-27_R03_USER-STORY-V3.1-R4_FINAL-REVIEW.md"
+        },
+        {
+          "commit": "db3694dfd24d4daef0dfba0a85036089e3192224",
+          "path": "product/lesson-registration/src/lesson_registration/app/",
+          "branch": "r03/product-app",
+          "label": "TASK-050 기존 앱/Coordinator/API/Store 계약·구현",
+          "owner": "R03",
+          "classification": "PRESERVED_IMPLEMENTATION_REFERENCE",
+          "url": "https://github.com/ik-e/chaja-you/tree/db3694dfd24d4daef0dfba0a85036089e3192224/product/lesson-registration/src/lesson_registration/app"
+        },
+        {
+          "commit": "db3694dfd24d4daef0dfba0a85036089e3192224",
+          "path": "product/lesson-registration/tests/modules/app/",
+          "branch": "r03/product-app",
+          "label": "TASK-050 기존 시험 및 계획",
+          "owner": "R03",
+          "classification": "PRESERVED_IMPLEMENTATION_REFERENCE",
+          "url": "https://github.com/ik-e/chaja-you/tree/db3694dfd24d4daef0dfba0a85036089e3192224/product/lesson-registration/tests/modules/app"
+        },
+        {
+          "commit": "4016c9085698a92a9e8d228df47ad3501d72c259",
+          "path": "docs/artifacts/research/R02_DATA_DB_DETAIL_20261130.json",
+          "branch": "jangsangok",
+          "label": "PR68 데이터 사전·DB 상세/트랜잭션·이관·DB-01~19 설계",
+          "owner": "R02",
+          "classification": "EXISTING_DELIVERABLE_CANDIDATE",
+          "url": "https://github.com/ik-e/chaja-you/blob/4016c9085698a92a9e8d228df47ad3501d72c259/docs/artifacts/research/R02_DATA_DB_DETAIL_20261130.json"
+        },
+        {
+          "commit": "4016c9085698a92a9e8d228df47ad3501d72c259",
+          "path": "docs/artifacts/research/R02_DATA_DB_PREPARATION_20261130.json",
+          "branch": "jangsangok",
+          "label": "PR68 정보 준비·인터페이스 협의안",
+          "owner": "R02",
+          "classification": "EXISTING_DELIVERABLE_CANDIDATE",
+          "url": "https://github.com/ik-e/chaja-you/blob/4016c9085698a92a9e8d228df47ad3501d72c259/docs/artifacts/research/R02_DATA_DB_PREPARATION_20261130.json"
+        },
+        {
+          "commit": "4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68",
+          "path": "docs/artifacts/research/R02_LESSON_PLATFORM_ERRORS_20261130.json",
+          "branch": "main",
+          "label": "PR67 플랫폼 오류 조사 원본(153개: 94 조사/59 검증 후보)",
+          "owner": "R02",
+          "classification": "REUSE_INPUT",
+          "url": "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/research/R02_LESSON_PLATFORM_ERRORS_20261130.json"
+        }
+      ],
+      "deliverable_slots": [
+        {
+          "slot": "시스템 업무·상태",
+          "candidates": [
+            "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/planning/lesson-registration-20261126/R03/user-stories.json",
+            "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/members/R03/workspace/2026-11-27_R03_USER-STORY-V3.1-R4_FINAL-REVIEW.md",
+            "https://github.com/ik-e/chaja-you/tree/db3694dfd24d4daef0dfba0a85036089e3192224/product/lesson-registration/src/lesson_registration/app"
+          ],
+          "remaining": "기존 이벤트/상태 및 구현 의미를 확장 범위에 매핑; 불일치와 누락만 작성."
+        },
+        {
+          "slot": "API/Port·DB 및 정보 준비 계약",
+          "candidates": [
+            "https://github.com/ik-e/chaja-you/tree/db3694dfd24d4daef0dfba0a85036089e3192224/product/lesson-registration/src/lesson_registration/app",
+            "https://github.com/ik-e/chaja-you/blob/4016c9085698a92a9e8d228df47ad3501d72c259/docs/artifacts/research/R02_DATA_DB_DETAIL_20261130.json",
+            "https://github.com/ik-e/chaja-you/blob/4016c9085698a92a9e8d228df47ad3501d72c259/docs/artifacts/research/R02_DATA_DB_PREPARATION_20261130.json"
+          ],
+          "remaining": "R02가 보고한 동일키·409/202·STALE_REVISION 협의 결과 재사용, R03 직접 확인 및 미확인 IF만 합의. 새 OpenAPI 파일을 별도 생성할 의무 없음(기존 문서 갱신 가능)."
+        },
+        {
+          "slot": "오류·복구·시험",
+          "candidates": [
+            "https://github.com/ik-e/chaja-you/tree/db3694dfd24d4daef0dfba0a85036089e3192224/product/lesson-registration/tests/modules/app",
+            "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/research/R02_LESSON_PLATFORM_ERRORS_20261130.json"
+          ],
+          "remaining": "기존 시험/조사 기준; 사용자 스토리에서 필요한 오류와 신규 변경분만 보완."
+        }
+      ],
+      "work_branch_policy": "기존 owner 경로/브랜치 유지; 불필요한 파일·브랜치·PR 생성 없음",
+      "formal_task_ack": "NOT_CONFIRMED"
+    },
+    {
+      "role": "R04",
+      "task_id": "TASK-062",
+      "previous_task_ids": [
+        "TASK-051",
+        "TASK-052",
+        "TASK-056",
+        "TASK-059"
+      ],
+      "progress": "기존 사용자 스토리·화면/UI 자료 확인, 신규 TASK 수신/착수 미확인",
+      "existing_refs": [
+        {
+          "commit": "4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R04/independent-result.json",
+          "branch": "main",
+          "label": "TASK-056 7 플랫폼/44 사용자 스토리·93 필드 조사",
+          "owner": "R04",
+          "classification": "EXISTING_DELIVERABLE_CANDIDATE",
+          "url": "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/planning/lesson-registration-20261126/R04/independent-result.json"
+        },
+        {
+          "commit": "4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R04/revalidation-20261126.json",
+          "branch": "main",
+          "label": "R04 독립 재검증 원장",
+          "owner": "R04",
+          "classification": "REUSE_INPUT",
+          "url": "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/planning/lesson-registration-20261126/R04/revalidation-20261126.json"
+        },
+        {
+          "commit": "4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68",
+          "path": "docs/members/R04/workspace/2026-11-26_R04_레슨등록지원_기능명세서.md",
+          "branch": "main",
+          "label": "기능 명세·사용자 흐름",
+          "owner": "R04",
+          "classification": "EXISTING_DELIVERABLE_CANDIDATE",
+          "url": "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/members/R04/workspace/2026-11-26_R04_레슨등록지원_기능명세서.md"
+        },
+        {
+          "commit": "4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68",
+          "path": "docs/members/R04/workspace/2026-11-26_R04_레슨등록지원_화면목록_screenCatalog.json",
+          "branch": "main",
+          "label": "화면 목록 및 구조화 화면 설계",
+          "owner": "R04",
+          "classification": "EXISTING_DELIVERABLE_CANDIDATE",
+          "url": "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/members/R04/workspace/2026-11-26_R04_레슨등록지원_화면목록_screenCatalog.json"
+        },
+        {
+          "commit": "4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68",
+          "path": "docs/members/R04/workspace/2026-11-26_R04_레슨등록지원_화면목록_IA.md",
+          "branch": "main",
+          "label": "화면 IA",
+          "owner": "R04",
+          "classification": "REUSE_INPUT",
+          "url": "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/members/R04/workspace/2026-11-26_R04_레슨등록지원_화면목록_IA.md"
+        },
+        {
+          "commit": "4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68",
+          "path": "docs/members/R04/workspace/2026-11-26_R04_레슨등록지원_메뉴화면구성.md",
+          "branch": "main",
+          "label": "메뉴/화면 구성",
+          "owner": "R04",
+          "classification": "REUSE_INPUT",
+          "url": "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/members/R04/workspace/2026-11-26_R04_레슨등록지원_메뉴화면구성.md"
+        },
+        {
+          "commit": "65aed3710486a5da0e00f74d1156b80c05cb1914",
+          "path": "product/lesson-registration/web/",
+          "branch": "r04/product-web",
+          "label": "TASK-051 기존 Web UI",
+          "owner": "R04",
+          "classification": "PRESERVED_IMPLEMENTATION_REFERENCE",
+          "url": "https://github.com/ik-e/chaja-you/tree/65aed3710486a5da0e00f74d1156b80c05cb1914/product/lesson-registration/web"
+        },
+        {
+          "commit": "65aed3710486a5da0e00f74d1156b80c05cb1914",
+          "path": "product/lesson-registration/src/lesson_registration/platforms/soomgo/",
+          "branch": "r04/product-soomgo",
+          "label": "TASK-052 숨고 Adapter",
+          "owner": "R04",
+          "classification": "PRESERVED_IMPLEMENTATION_REFERENCE",
+          "url": "https://github.com/ik-e/chaja-you/tree/65aed3710486a5da0e00f74d1156b80c05cb1914/product/lesson-registration/src/lesson_registration/platforms/soomgo"
+        },
+        {
+          "commit": "4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R03/user-stories.json",
+          "branch": "main",
+          "label": "TASK-059 사용자 행동 121/시스템 이벤트 56 및 누락 보완",
+          "owner": "R03",
+          "classification": "EXISTING_DELIVERABLE_CANDIDATE",
+          "url": "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/planning/lesson-registration-20261126/R03/user-stories.json"
+        },
+        {
+          "commit": "6b90bcbfec305c4985748f6057319034e29ff081",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/user-stories-by-screen.md",
+          "branch": "Imdahyeok",
+          "label": "미병합 화면별 사용자 스토리",
+          "owner": "R05",
+          "classification": "REUSE_INPUT",
+          "url": "https://github.com/ik-e/chaja-you/blob/6b90bcbfec305c4985748f6057319034e29ff081/docs/artifacts/planning/lesson-registration-20261126/R05/user-stories-by-screen.md"
+        },
+        {
+          "commit": "4016c9085698a92a9e8d228df47ad3501d72c259",
+          "path": "docs/artifacts/research/R02_DATA_DB_DETAIL_20261130.json",
+          "branch": "jangsangok",
+          "label": "PR68 데이터 사전·DB 상세/트랜잭션·이관·DB-01~19 설계",
+          "owner": "R02",
+          "classification": "EXISTING_DELIVERABLE_CANDIDATE",
+          "url": "https://github.com/ik-e/chaja-you/blob/4016c9085698a92a9e8d228df47ad3501d72c259/docs/artifacts/research/R02_DATA_DB_DETAIL_20261130.json"
+        },
+        {
+          "commit": "4016c9085698a92a9e8d228df47ad3501d72c259",
+          "path": "docs/artifacts/research/R02_DATA_DB_PREPARATION_20261130.json",
+          "branch": "jangsangok",
+          "label": "PR68 정보 준비·인터페이스 협의안",
+          "owner": "R02",
+          "classification": "EXISTING_DELIVERABLE_CANDIDATE",
+          "url": "https://github.com/ik-e/chaja-you/blob/4016c9085698a92a9e8d228df47ad3501d72c259/docs/artifacts/research/R02_DATA_DB_PREPARATION_20261130.json"
+        },
+        {
+          "commit": "4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68",
+          "path": "docs/artifacts/research/R02_LESSON_PLATFORM_ERRORS_20261130.json",
+          "branch": "main",
+          "label": "PR67 플랫폼 오류 조사 원본(153개: 94 조사/59 검증 후보)",
+          "owner": "R02",
+          "classification": "REUSE_INPUT",
+          "url": "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/research/R02_LESSON_PLATFORM_ERRORS_20261130.json"
+        }
+      ],
+      "deliverable_slots": [
+        {
+          "slot": "사용자 스토리/업무 분기",
+          "candidates": [
+            "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/planning/lesson-registration-20261126/R04/independent-result.json",
+            "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/planning/lesson-registration-20261126/R03/user-stories.json",
+            "https://github.com/ik-e/chaja-you/blob/6b90bcbfec305c4985748f6057319034e29ff081/docs/artifacts/planning/lesson-registration-20261126/R05/user-stories-by-screen.md"
+          ],
+          "remaining": "원장 기존 후보의 변경·누락만 보완; R03 및 R05 자료 원본 변경 금지."
+        },
+        {
+          "slot": "화면·UI 흐름",
+          "candidates": [
+            "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/members/R04/workspace/2026-11-26_R04_레슨등록지원_기능명세서.md",
+            "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/members/R04/workspace/2026-11-26_R04_레슨등록지원_화면목록_screenCatalog.json",
+            "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/members/R04/workspace/2026-11-26_R04_레슨등록지원_화면목록_IA.md",
+            "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/members/R04/workspace/2026-11-26_R04_레슨등록지원_메뉴화면구성.md",
+            "https://github.com/ik-e/chaja-you/tree/65aed3710486a5da0e00f74d1156b80c05cb1914/product/lesson-registration/web"
+          ],
+          "remaining": "변경 범위·저장/충돌/삭제/이력 후보 및 기존 화면 영향만 반영; 같은 화면 명세 재작성 금지."
+        },
+        {
+          "slot": "UI/API 데이터·오류 계약",
+          "candidates": [
+            "https://github.com/ik-e/chaja-you/blob/4016c9085698a92a9e8d228df47ad3501d72c259/docs/artifacts/research/R02_DATA_DB_DETAIL_20261130.json",
+            "https://github.com/ik-e/chaja-you/blob/4016c9085698a92a9e8d228df47ad3501d72c259/docs/artifacts/research/R02_DATA_DB_PREPARATION_20261130.json",
+            "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/research/R02_LESSON_PLATFORM_ERRORS_20261130.json",
+            "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/planning/lesson-registration-20261126/R04/revalidation-20261126.json"
+          ],
+          "remaining": "R02의 UI 협의 대기 항목과 R03 요청/응답 확인, 기존 검토 재사용."
+        }
+      ],
+      "work_branch_policy": "기존 owner 경로/브랜치 유지; 불필요한 파일·브랜치·PR 생성 없음",
+      "formal_task_ack": "NOT_CONFIRMED"
+    },
+    {
+      "role": "R05",
+      "task_id": "TASK-063",
+      "previous_task_ids": [
+        "TASK-053",
+        "TASK-054",
+        "TASK-057"
+      ],
+      "progress": "부재 미착수, 기존 미병합 성과 및 조사 참조 보존",
+      "existing_refs": [
+        {
+          "commit": "4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/independent-result.json",
+          "branch": "main",
+          "label": "TASK-057 독립 조사 원본 및 23 참조",
+          "owner": "R05",
+          "classification": "EXISTING_DELIVERABLE_CANDIDATE",
+          "url": "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/planning/lesson-registration-20261126/R05/independent-result.json"
+        },
+        {
+          "commit": "4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/kmong-db-research.json",
+          "branch": "main",
+          "label": "kmong 상세 조사",
+          "owner": "R05",
+          "classification": "EXISTING_DELIVERABLE_CANDIDATE",
+          "url": "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/planning/lesson-registration-20261126/R05/kmong-db-research.json"
+        },
+        {
+          "commit": "4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/taling-db-research.json",
+          "branch": "main",
+          "label": "taling 상세 조사",
+          "owner": "R05",
+          "classification": "EXISTING_DELIVERABLE_CANDIDATE",
+          "url": "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/planning/lesson-registration-20261126/R05/taling-db-research.json"
+        },
+        {
+          "commit": "4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/soomgo-db-research.json",
+          "branch": "main",
+          "label": "soomgo 상세 조사",
+          "owner": "R05",
+          "classification": "EXISTING_DELIVERABLE_CANDIDATE",
+          "url": "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/planning/lesson-registration-20261126/R05/soomgo-db-research.json"
+        },
+        {
+          "commit": "4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/prompie-db-research.json",
+          "branch": "main",
+          "label": "prompie 상세 조사",
+          "owner": "R05",
+          "classification": "EXISTING_DELIVERABLE_CANDIDATE",
+          "url": "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/planning/lesson-registration-20261126/R05/prompie-db-research.json"
+        },
+        {
+          "commit": "4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/mule-db-research.json",
+          "branch": "main",
+          "label": "mule 상세 조사",
+          "owner": "R05",
+          "classification": "EXISTING_DELIVERABLE_CANDIDATE",
+          "url": "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/planning/lesson-registration-20261126/R05/mule-db-research.json"
+        },
+        {
+          "commit": "4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/hiphopplaya-db-research.json",
+          "branch": "main",
+          "label": "hiphopplaya 상세 조사",
+          "owner": "R05",
+          "classification": "EXISTING_DELIVERABLE_CANDIDATE",
+          "url": "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/planning/lesson-registration-20261126/R05/hiphopplaya-db-research.json"
+        },
+        {
+          "commit": "4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/hiphople-db-research.json",
+          "branch": "main",
+          "label": "hiphople 상세 조사",
+          "owner": "R05",
+          "classification": "EXISTING_DELIVERABLE_CANDIDATE",
+          "url": "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/planning/lesson-registration-20261126/R05/hiphople-db-research.json"
+        },
+        {
+          "commit": "6b90bcbfec305c4985748f6057319034e29ff081",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/user-stories-by-screen.md",
+          "branch": "Imdahyeok",
+          "label": "미병합 화면별 사용자 스토리",
+          "owner": "R05",
+          "classification": "REUSE_INPUT",
+          "url": "https://github.com/ik-e/chaja-you/blob/6b90bcbfec305c4985748f6057319034e29ff081/docs/artifacts/planning/lesson-registration-20261126/R05/user-stories-by-screen.md"
+        },
+        {
+          "commit": "6b90bcbfec305c4985748f6057319034e29ff081",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/vocal-lesson-input-examples.md",
+          "branch": "Imdahyeok",
+          "label": "미병합 보컬 레슨 동일 입력 비교",
+          "owner": "R05",
+          "classification": "REUSE_INPUT",
+          "url": "https://github.com/ik-e/chaja-you/blob/6b90bcbfec305c4985748f6057319034e29ff081/docs/artifacts/planning/lesson-registration-20261126/R05/vocal-lesson-input-examples.md"
+        },
+        {
+          "commit": "6b90bcbfec305c4985748f6057319034e29ff081",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/user-story-v3.1-review.md",
+          "branch": "Imdahyeok",
+          "label": "미병합 V3.1 검토",
+          "owner": "R05",
+          "classification": "REUSE_INPUT",
+          "url": "https://github.com/ik-e/chaja-you/blob/6b90bcbfec305c4985748f6057319034e29ff081/docs/artifacts/planning/lesson-registration-20261126/R05/user-story-v3.1-review.md"
+        },
+        {
+          "commit": "cdaf044604c27256e55b25b2396e4171029322d1",
+          "path": "product/lesson-registration/src/lesson_registration/remote/",
+          "branch": "r05/product-remote",
+          "label": "TASK-053 최신 Runtime/Viewer 구현 보존",
+          "owner": "R05",
+          "classification": "PRESERVED_IMPLEMENTATION_REFERENCE",
+          "url": "https://github.com/ik-e/chaja-you/tree/cdaf044604c27256e55b25b2396e4171029322d1/product/lesson-registration/src/lesson_registration/remote"
+        },
+        {
+          "commit": "52fe04091c4586f1e9aaa00058849b115bf9a39d",
+          "path": "product/lesson-registration/src/lesson_registration/platforms/kmong/",
+          "branch": "r05/product-kmong",
+          "label": "TASK-054 최신 크몽 Adapter 보존",
+          "owner": "R05",
+          "classification": "PRESERVED_IMPLEMENTATION_REFERENCE",
+          "url": "https://github.com/ik-e/chaja-you/tree/52fe04091c4586f1e9aaa00058849b115bf9a39d/product/lesson-registration/src/lesson_registration/platforms/kmong"
+        },
+        {
+          "commit": "cdaf044604c27256e55b25b2396e4171029322d1",
+          "path": "product/lesson-registration/tests/modules/remote/",
+          "branch": "r05/product-remote",
+          "label": "기존 Remote 시험 근거",
+          "owner": "R05",
+          "classification": "PRESERVED_IMPLEMENTATION_REFERENCE",
+          "url": "https://github.com/ik-e/chaja-you/tree/cdaf044604c27256e55b25b2396e4171029322d1/product/lesson-registration/tests/modules/remote"
+        },
+        {
+          "commit": "52fe04091c4586f1e9aaa00058849b115bf9a39d",
+          "path": "product/lesson-registration/tests/modules/kmong/",
+          "branch": "r05/product-kmong",
+          "label": "기존 크몽 시험 근거",
+          "owner": "R05",
+          "classification": "PRESERVED_IMPLEMENTATION_REFERENCE",
+          "url": "https://github.com/ik-e/chaja-you/tree/52fe04091c4586f1e9aaa00058849b115bf9a39d/product/lesson-registration/tests/modules/kmong"
+        },
+        {
+          "commit": "65aed3710486a5da0e00f74d1156b80c05cb1914",
+          "path": "product/lesson-registration/src/lesson_registration/platforms/soomgo/",
+          "branch": "r04/product-soomgo",
+          "label": "TASK-052 숨고 Adapter",
+          "owner": "R04",
+          "classification": "PRESERVED_IMPLEMENTATION_REFERENCE",
+          "url": "https://github.com/ik-e/chaja-you/tree/65aed3710486a5da0e00f74d1156b80c05cb1914/product/lesson-registration/src/lesson_registration/platforms/soomgo"
+        },
+        {
+          "commit": "4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68",
+          "path": "docs/artifacts/research/R02_LESSON_PLATFORM_ERRORS_20261130.json",
+          "branch": "main",
+          "label": "PR67 플랫폼 오류 조사 원본(153개: 94 조사/59 검증 후보)",
+          "owner": "R02",
+          "classification": "REUSE_INPUT",
+          "url": "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/research/R02_LESSON_PLATFORM_ERRORS_20261130.json"
+        }
+      ],
+      "deliverable_slots": [
+        {
+          "slot": "7 플랫폼 지원/규격/정확 대상·효과",
+          "candidates": [
+            "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/planning/lesson-registration-20261126/R05/independent-result.json",
+            "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/planning/lesson-registration-20261126/R05/kmong-db-research.json",
+            "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/planning/lesson-registration-20261126/R05/taling-db-research.json",
+            "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/planning/lesson-registration-20261126/R05/soomgo-db-research.json",
+            "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/planning/lesson-registration-20261126/R05/prompie-db-research.json",
+            "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/planning/lesson-registration-20261126/R05/mule-db-research.json",
+            "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/planning/lesson-registration-20261126/R05/hiphopplaya-db-research.json",
+            "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/planning/lesson-registration-20261126/R05/hiphople-db-research.json",
+            "https://github.com/ik-e/chaja-you/blob/6b90bcbfec305c4985748f6057319034e29ff081/docs/artifacts/planning/lesson-registration-20261126/R05/vocal-lesson-input-examples.md"
+          ],
+          "remaining": "기존 44 업무/상세 조사 재사용, 삭제7·조건부 읽기14 및 근거 부족 구간만 보완."
+        },
+        {
+          "slot": "실행/인증·보안·관측",
+          "candidates": [
+            "https://github.com/ik-e/chaja-you/tree/cdaf044604c27256e55b25b2396e4171029322d1/product/lesson-registration/src/lesson_registration/remote",
+            "https://github.com/ik-e/chaja-you/tree/52fe04091c4586f1e9aaa00058849b115bf9a39d/product/lesson-registration/src/lesson_registration/platforms/kmong",
+            "https://github.com/ik-e/chaja-you/tree/65aed3710486a5da0e00f74d1156b80c05cb1914/product/lesson-registration/src/lesson_registration/platforms/soomgo"
+          ],
+          "remaining": "Runtime·Adapter·Viewer·독립 조회 변경 영향/필요 IF만 검토; 기존 R04 숨고 코드/타 owner 원본 이동 금지."
+        },
+        {
+          "slot": "오류·복구/인계",
+          "candidates": [
+            "https://github.com/ik-e/chaja-you/tree/cdaf044604c27256e55b25b2396e4171029322d1/product/lesson-registration/tests/modules/remote",
+            "https://github.com/ik-e/chaja-you/tree/52fe04091c4586f1e9aaa00058849b115bf9a39d/product/lesson-registration/tests/modules/kmong",
+            "https://github.com/ik-e/chaja-you/blob/6b90bcbfec305c4985748f6057319034e29ff081/docs/artifacts/planning/lesson-registration-20261126/R05/user-story-v3.1-review.md",
+            "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/research/R02_LESSON_PLATFORM_ERRORS_20261130.json"
+          ],
+          "remaining": "복귀 후 기존 합성 시험/조사와 미확인 질문만 인계. 실제 외부 실행 금지."
+        }
+      ],
+      "work_branch_policy": "기존 owner 경로/브랜치 유지; 불필요한 파일·브랜치·PR 생성 없음",
+      "formal_task_ack": "NOT_CONFIRMED"
     }
   ]
 }
