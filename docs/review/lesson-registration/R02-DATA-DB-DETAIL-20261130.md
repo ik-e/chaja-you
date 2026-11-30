@@ -400,3 +400,9 @@ retired와 물리 삭제 완료를 구분. 보존 기간 미결정은 완료 처
 | DB-17 | base_revision은 일치, draft_generation expected=7/current=8 | 확정 저장 | rollback 후 409 STALE_REVISION, conflicts에는 draft_generation만 포함, 초안 내용 보존 |
 | DB-18 | base_revision과 draft_generation 모두 현재값과 다름 | 확정 저장 | rollback 후 409 STALE_REVISION, conflicts에 실제 불일치한 두 항목 포함, 새 revision 없음 |
 | DB-19 | 두 값 모두 일치, command receipt 미존재 | 확정 저장 | 새 불변 revision·최신 참조·초안 확정·receipt가 단일 commit으로 기록 |
+
+## 현행 제품 코드 대조에 따른 구현 구분
+
+R03의 11:22 코드 대조를 R02가 schema.sql, db.py, coordinator_store.py, errors.py에서 재확인했습니다. 현행 SQLite jobs의 UNIQUE(owner_ref, request_key)와 request_digest 비교 패턴, BEGIN IMMEDIATE 트랜잭션 경계는 재사용 후보입니다. 레슨별 확정 버전 테이블과 (lesson_id, revision) 유일 제약, 편집 초안과 draft_generation, 영수증 30일/410 및 만료 키 최소 기록, conflicts 다중 필드 응답은 신규 구현입니다. 현행 sources는 불변 삽입 자료이며 앞서 참조한 V5.3의 sources.content/revision/draft는 제품 코드의 컬럼이 아닙니다. 현행 AppError는 current_revision 한 값만 제공합니다.
+
+R04의 버전 번호 표시·초안 세대별 conflicts 비교·410 만료 화면은 새 DB/API 응답이 나온 뒤 구현할 항목으로 협의 대기합니다. 기존 request_key 조회 패턴을 이용한 결과 확인 화면은 R03 API 계약에 맞춰 별도 검토할 수 있습니다.
