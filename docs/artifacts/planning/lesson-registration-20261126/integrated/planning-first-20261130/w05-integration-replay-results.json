@@ -33,7 +33,7 @@
   ],
   "runner": {
     "path": "w05-integration-replay.js",
-    "ref": "f8e956f38da22703e878f31369747e3b47d0d706",
+    "ref": "8b2d933f4bd4fa503ce05ba43520acdff441bba9",
     "execution": "same run function executed in isolated JS; node wrapper provided for reproduction, not separately run"
   },
   "cases": [
@@ -1360,6 +1360,13 @@
     },
     {
       "goal": "PL01-R01",
+      "case": "missing_additional:I-017:I-009",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL01-R01",
       "case": "support_unknown",
       "expected": "REJECTED",
       "actual": "REJECTED",
@@ -1626,6 +1633,13 @@
     },
     {
       "goal": "PL02-R01",
+      "case": "missing_additional:I-017:I-009",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL02-R01",
       "case": "support_unknown",
       "expected": "REJECTED",
       "actual": "REJECTED",
@@ -1885,6 +1899,13 @@
     },
     {
       "goal": "PL03-R01",
+      "case": "missing_additional:I-017:I-009",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL03-R01",
       "case": "support_unknown",
       "expected": "REJECTED",
       "actual": "REJECTED",
@@ -2040,6 +2061,13 @@
     {
       "goal": "PL04-R01",
       "case": "missing_P04",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL04-R01",
+      "case": "missing_additional:I-017:I-009",
       "expected": "UNKNOWN",
       "actual": "UNKNOWN",
       "pass": true
@@ -2208,6 +2236,13 @@
     {
       "goal": "PL05-R01",
       "case": "missing_P06",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL05-R01",
+      "case": "missing_additional:I-017:I-009",
       "expected": "UNKNOWN",
       "actual": "UNKNOWN",
       "pass": true
@@ -2473,6 +2508,13 @@
     },
     {
       "goal": "PL06-R01",
+      "case": "missing_additional:I-017:I-009",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL06-R01",
       "case": "support_unknown",
       "expected": "REJECTED",
       "actual": "REJECTED",
@@ -2641,6 +2683,13 @@
     },
     {
       "goal": "PL07-R01",
+      "case": "missing_additional:I-017:I-009",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "goal": "PL07-R01",
       "case": "support_unknown",
       "expected": "REJECTED",
       "actual": "REJECTED",
@@ -2769,8 +2818,8 @@
   "summary": {
     "scenario_count": 39,
     "scenario_pass": 39,
-    "goal_cases": 207,
-    "goal_pass": 207,
+    "goal_cases": 214,
+    "goal_pass": 214,
     "distinct_actions_exercised": 52
   },
   "limits": "Synthetic reference model uses actual transition table and three-valued gate formulas with assumed evidence facts. It does not execute product, verify adapter support, all 176 fragments, or derive evidence from live systems. Positive external cases use hypothetical P06/P07=T. Missing-predicate tests do not prove factual evidence sufficiency. Fixture setup is not mandatory service path. Physical dispatch bundling, exact command key, concurrent processing, target/field evidence freshness, actual retry and cancellation policies, and complete state interactions remain outside model.",
@@ -2778,5 +2827,10 @@
     "case": "C32",
     "cause": "full helper defaulted to work w instead of explicit a/e; corrected fixture IDs",
     "prior_result_ref": "08a5ef27f09620f69203df8afd12aaf6a1934f6c"
+  },
+  "coverage_correction": {
+    "prior_result_ref": "c474209ea70de541ebd6d32cee416674b4783faf",
+    "issue": "verification.additional of seven registration goals was omitted from proof fixture and classifier; previous 207 goal cases did not independently exercise this mandatory evidence",
+    "resolution": "all + additional predicate IDs used for positive/omission cases; 7 additional missing-evidence cases. Existing P03/P02 and creation correspondence remain separate evidence requirements."
   }
 }
