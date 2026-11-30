@@ -48,18 +48,16 @@ erDiagram
   platform_objects o|--o{ history : "related_object_id"
   sources ||--o{ source_edits : "source_id"
   users ||--o{ source_edits : "owner_id"
-  sources ||--o{ source_revisions : "source_id"
+  sources ||--o| source_revisions : "source_id unique"
   commands ||--o| source_revisions : "command_id (unique)"
-  source_revisions o|--o{ source_edits : "(source_id, base_revision)"
   source_revisions o|--o{ sources : "(id, revision) latest"
-  source_revisions o|--o{ work_targets : "lesson + prepared_source_revision (Store)"
 ```
 
 ## 신규 데이터 사전
 
 ### source_revisions
 
-확정 저장본 전체 보존
+레슨당 최신 확정본 최대 한 건
 
 | 필드 | 타입 | NULL | 의미 |
 |---|---|---|---|
@@ -69,11 +67,11 @@ erDiagram
 | confirmed_at | timestamptz | False | DB에서 기록한 확정 시각 |
 | command_id | uuid | False | 확정을 만든 commands.id |
 
-- PRIMARY KEY(source_id,revision)
+- PRIMARY KEY(source_id)
 - UNIQUE(command_id)
 - CHECK(revision > 0)
 - content는 JSON object
-- 일반 Store는 UPDATE/DELETE 불가. 권리 삭제는 별도 maintenance 경계
+- 확정 저장 트랜잭션에서 최신 행을 교체합니다.
 
 ### source_edits
 
@@ -94,7 +92,7 @@ erDiagram
 
 - PRIMARY KEY(id)
 - source_id는 필수, base_revision은 미확정일 때 NULL
-- FOREIGN KEY(source_id,base_revision) REFERENCES source_revisions
+- base_revision은 동시성 검사에 사용하는 번호입니다. 과거 본문 FK는 두지 않습니다.
 - 레슨당 open 편집 1개 partial UNIQUE
 - 첫 임시저장과 레슨 ID 확정은 한 트랜잭션
 - owner와 source 소유자 일치 Store 검증
@@ -336,7 +334,7 @@ erDiagram
 2. 명령 영수증 우선 조회, 편집 owner/state/generation와 source 기준 revision 대조
 3. 필수값·자료 권리·참조를 검증
 4. 첫 임시저장에 확보한 레슨 ID에 revision 1 또는 기존 revision+1 저장
-5. source_revisions 삽입과 sources 최신 content/revision 및 edit committed 결과를 원자 기록
+5. 최신 확정본 한 행 교체와 sources 최신 포인터 및 edit saved 결과를 원자 기록
 6. 미수락 작업 중 영향 있는 준비값만 stale 표시, 수락된 승인값 보존
 7. 명령 receipt 기록 후 commit
 
@@ -383,7 +381,7 @@ retired와 물리 삭제 완료를 구분. 보존 기간 미결정은 완료 처
 
 ## 보존과 협의
 
-- 전체 확정 버전 기본 보존, 법적·권리 삭제 우선
+- 최신 확정본 한 건 유지. 작업 입력과 실제 반영 근거는 업무 기록으로 관리.
 - 자료 파일 중복 제거는 owner 범위 안에서 digest로 검토. 다른 사용자의 자료 존재 노출 금지
 - 명령 키 보존 기간과 삭제 봉쇄 조건은 R03/R01 협의
 - 비밀번호·OTP·인증 토큰 원문은 DB·history·JSON에 저장하지 않음
@@ -538,7 +536,7 @@ R03은 등록의 레슨 연결과 API lesson_revision의 의미를 확인했습�
 | attempts | 유지. 목표당 재시도와 독립 관측을 구분. |
 | effects | 유지. 외부 반영 판정과 재쓰기 차단을 시도 상태와 분리. |
 | history | 유지. 관측·판정 근거를 시간순으로 조회. 객체별 이력의 동일 조회 및 보존 조건이 검증되면 이력 표현 간소화 검토. |
-| source_revisions | 유지. 불변 확정본과 등록의 복합 참조를 DB 제약으로 보장. |
+| source_revisions | 유지 후보. 최신 확정본 한 행만 교체하고 레슨 행과 통합 가능성을 검토. |
 | source_edits | 유지. 가변 초안·세대·열린 초안 유일성을 독립 관리. 동등한 제약과 이관을 입증할 경우에만 레슨 행에 편집 데이터 통합 검토. |
 
 ## R04 화면 합의와 공통 계약 대기
@@ -592,7 +590,9 @@ H4·H5는 두 선택 필드를 함께 전달하는 안에 R03·R04가 동의했�
 
 **회의와 R02 의견을 적용한 설계 기준**
 
-- **D02 보존 범위** — 일반 과거 확정본 전량 보존을 줄이는 방향으로 설계합니다. 열린 초안의 기준본, 수락한 작업이 참조하는 버전, 등록본 비교와 실제 반영을 입증하는 근거는 필요한 기간 동안 유지합니다. 임시저장은 최신본을 갱신하지 않으며 확정 저장도 등록본을 갱신하지 않습니다. 참조가 남아 있거나 보존 근거가 필요한 자료는 정리 대상에서 제외합니다.
+- **D02 보존 범위** — 확정 저장 시 최신본 한 건을 교체하고 과거 확정본 본문은 쌓지 않습니다. 열린 초안의 기준 번호는 충돌 검사용이며, 수락한 작업의 입력과 실제 반영 근거는 업무 기록에 보존합니다. 등록본 한 건은 레슨 단위로 관리하며 내부의 플랫폼별 실제 확인값만 갱신합니다.
 - **H4·H5 공통 입력** — 기존 호출은 두 값 모두 생략할 수 있습니다. 레슨 기반 요청은 lesson_id와 lesson_revision을 함께 사용하고 한쪽만 제공하면 400입니다. 최신 확정본인지 검증하고, H5에서 버전을 바꾸면 해당 목표만 다시 준비합니다. H7에서 수락한 기준 버전은 고정합니다.
 
-R03·R04의 입력 조건 합의와 별개로 R01의 공통 계약 채택 및 D02 개정은 확인되지 않았습니다. 앞부분의 전량 보존 설명은 종전 D02 기준의 설계입니다. 물리 정리와 제품 이관은 승인 대기이며 임시저장 기간과 자동저장 방식은 후속 설계 항목입니다.
+R02 설계는 오후 회의와 사용자 지시에 따른 최신본 한 건 기준입니다. 공통 계약 채택과 제품 적용은 별도입니다. 물리 정리와 제품 이관은 승인 대기이며 임시저장 기간과 자동저장 방식은 후속 설계 항목입니다.
+
+종전 등록 복합 참조는 이 기준의 설계에서 레슨 ID 참조와 준비·수락 시 최신 버전 검증으로 조정합니다. 수락 후에는 작업 입력과 기준 번호를 고정합니다. 제품의 기존 복합 FK·트리거 설계 변경은 후속 인계 대상입니다.

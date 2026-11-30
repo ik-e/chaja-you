@@ -1384,7 +1384,7 @@
     "new_tables": [
       {
         "name": "source_revisions",
-        "role": "확정 저장본 전체 보존",
+        "role": "레슨당 최신 확정본 최대 1건",
         "fields": [
           {
             "name": "source_id",
@@ -1418,11 +1418,10 @@
           }
         ],
         "constraints": [
-          "PRIMARY KEY(source_id,revision)",
-          "UNIQUE(command_id)",
-          "CHECK(revision > 0)",
+          "PRIMARY KEY(source_id)",
+          "CHECK(revision > 0), 확정에서만 순번 증가",
           "content는 JSON object",
-          "일반 Store는 UPDATE/DELETE 불가. 권리 삭제는 별도 maintenance 경계"
+          "확정 저장 트랜잭션에서 동일 레슨의 최신 행을 교체"
         ]
       },
       {
@@ -1492,11 +1491,11 @@
         ],
         "constraints": [
           "PRIMARY KEY(id)",
-          "FOREIGN KEY(source_id,base_revision) REFERENCES source_revisions",
           "owner와 source 소유자 일치 Store 검증",
           "saved이면 결과 source/revision 필수",
           "source_id NOT NULL FK sources(id). base_revision만 미확정 시 NULL.",
-          "레슨당 열린 초안 최대 1건, partial UNIQUE(source_id) WHERE state=open."
+          "레슨당 열린 초안 최대 1건, partial UNIQUE(source_id) WHERE state=open.",
+          "base_revision과 committed_revision은 버전 번호 기록이며 과거 본문 FK는 두지 않는다."
         ]
       }
     ],
@@ -1526,7 +1525,7 @@
           "명령 키/정규 digest 우선 조회. 기존 확정 영수증은 반환하고 reserved는 조회로 이어감. 편집 owner/state/generation과 source 기준 revision 동시 검사",
           "필수값·자료 권리·참조를 검증",
           "이미 발급한 레슨 ID에 첫 확정 revision 1 또는 기존 revision+1 저장",
-          "source_revisions 삽입과 sources 최신 content/revision 및 edit committed 결과를 원자 기록",
+          "레슨당 한 행인 최신 확정본 교체, sources 최신 포인터 및 edit saved 결과를 원자 기록",
           "미수락 작업 중 영향 있는 준비값만 stale 표시, 수락된 승인값 보존",
           "명령 receipt 기록 후 commit"
         ],
@@ -1607,10 +1606,10 @@
       ]
     },
     "retention": [
-      "전체 확정 버전 기본 보존, 법적·권리 삭제 우선",
       "자료 파일 중복 제거는 owner 범위 안에서 digest로 검토. 다른 사용자의 자료 존재 노출 금지",
       "비밀번호·OTP·인증 토큰 원문은 DB·history·JSON에 저장하지 않음",
-      "확정 명령 영수증 30일 보존. 미확정 명령은 지연 커밋 가능성이 해소될 때까지 기간을 넘어 보존"
+      "확정 명령 영수증 30일 보존. 미확정 명령은 지연 커밋 가능성이 해소될 때까지 기간을 넘어 보존",
+      "과거 확정본 본문을 누적하지 않는다. 수락 작업의 고정 입력과 반영 근거는 확정본 이력과 구분한다."
     ],
     "review_dependencies": [
       "R03가 2개 관계 추가 및 Store 트랜잭션/이관안을 확인",
@@ -1839,17 +1838,17 @@
       "proposal": "R03 수용(46c5359): 호출자가 신규 시도마다 소문자 UUID 1개 생성, 재전송에 재사용. 첫 임시저장 커밋에서 소유권 확정. 동일 키·다른 입력은 409 IDEMPOTENCY_CONFLICT, 내 기존 레슨 0/0은 409 STALE_REVISION, 타 소유자 ID는 존재를 노출하지 않는 404 소문자 UUID 형식 불일치는 400."
     },
     "registration_lesson_link": {
-      "status": "R03 동의(b940e67). 공통 H4/H5 입력 변경 및 IF-03 준비 입력은 후속 협의.",
+      "status": "회의 기준에 맞춘 R02 설계. 종전 과거 버전 복합 참조에서 전환하며 R03 제품 적용은 후속.",
       "fields": [
         "lesson_id → 논리 sources.id",
         "lesson_revision → 논리 work_targets.prepared_source_revision"
       ],
       "constraints": [
         "제품 등록에는 두 값이 함께 존재하거나 둘 다 NULL. 새 레슨 기반 등록은 둘 다 필수.",
-        "(lesson_id,lesson_revision) 복합 FK로 해당 레슨의 확정 버전 참조. 인증 owner 일치 확인.",
         "등록 생성 시 준비에 사용한 확정 버전을 고정. 최신 버전과 달라져도 기존 등록 결과의 기준은 보존. 새 입력 승인은 새 준비 및 등록 경로 사용.",
         "레거시 등록은 근거가 있는 경우에만 연결. 기존 H1 source_id는 원문 관계로 유지.",
-        "API lesson_revision은 준비 기준 확정 버전. 기존 registrations.revision은 등록 자체 변경 번호로 유지."
+        "API lesson_revision은 준비 기준 확정 버전. 기존 registrations.revision은 등록 자체 변경 번호로 유지.",
+        "레슨 ID FK와 소유권, 최신 버전 일치를 준비·수락 시 검사. 수락 후 기준 번호와 필요한 고정 입력은 작업 기록에 보존. 과거 확정본 FK는 사용하지 않음."
       ],
       "query": "레슨별 전체 이력과 현재 업무 집계 분리. 현재 업무의 명시적인 목표 집합만 완료 판정에 포함. 조회 응답의 범위 표현은 R02 추천안.",
       "checks": [
@@ -1947,7 +1946,7 @@
         "attempts": "유지. 목표당 재시도와 독립 관측을 구분.",
         "effects": "유지. 외부 반영 판정과 재쓰기 차단을 시도 상태와 분리.",
         "history": "유지. 관측·판정 근거를 시간순으로 조회. 객체별 이력의 동일 조회 및 보존 조건이 검증되면 이력 표현 간소화 검토.",
-        "source_revisions": "유지. 불변 확정본과 등록의 복합 참조를 DB 제약으로 보장.",
+        "source_revisions": "유지 후보. 최신 확정본 한 행만 교체. 레슨 행과 쓰기·조회 조건이 같다면 통합 검토.",
         "source_edits": "유지. 가변 초안·세대·열린 초안 유일성을 독립 관리. 동등한 제약과 이관을 입증할 경우에만 레슨 행에 편집 데이터 통합 검토."
       }
     },
@@ -2182,22 +2181,10 @@
           false
         ],
         [
-          "sources",
-          "source_revisions",
-          "source_id",
-          false
-        ],
-        [
           "commands",
           "source_revisions",
           "command_id (unique)",
           false
-        ],
-        [
-          "source_revisions",
-          "source_edits",
-          "(source_id, base_revision)",
-          true
         ],
         [
           "source_revisions",
@@ -2206,17 +2193,16 @@
           true
         ],
         [
+          "sources",
           "source_revisions",
-          "work_targets",
-          "lesson + prepared_source_revision (Store)",
-          true
+          "source_id (unique)",
+          false
         ]
       ],
       "constraints": [
-        "레슨당 열린 초안 최대 1건. 초안은 첫 임시저장부터 레슨 참조.",
-        "최신 포인터와 초안의 기준·확정 포인터는 같은 레슨 버전에 한정.",
-        "명령 한 건은 확정 버전 최대 하나. 승인된 작업의 준비 기준 버전은 고정.",
-        "등록 제품 관계는 SQLite 트리거와 Store로 검증. 논리 그림의 업무 연결을 단일 FK로 가정하지 않음."
+        "레슨당 열린 초안·최신 확정본·등록본은 각각 최대 한 건.",
+        "초안 기준 번호와 준비 기준 번호는 현재 최신 번호와 비교한다.",
+        "등록본은 플랫폼별 실제 확인값을 담는 레슨별 논리 저장본. 수락 입력과 관측 증거는 작업 기록으로 연결한다."
       ]
     },
     "mentoring_trace": {
@@ -2335,7 +2321,7 @@
     },
     "meeting_followup": {
       "basis": "11/30 오후 회의 전사문",
-      "status": "회의 방향 및 R02 의견에 따른 설계안 적용. 공통 계약 채택은 별도 상태.",
+      "status": "오후 회의 및 R02 사용자 지시에 따라 최신본 한 건 기준으로 설계 수정",
       "snapshots": [
         [
           "임시저장본",
@@ -2360,8 +2346,8 @@
       ],
       "open_decisions": {
         "D02": {
-          "status": "R02 설계 적용 · R01 공통 기준 개정 미확인",
-          "recommendation": "일반 과거 확정본을 전량 보존하지 않는 안으로 설계. 열린 초안 기준본·수락 작업 참조 버전·비교 및 반영 증거를 필요한 동안 유지. 참조 및 보존 필요가 해소되기 전 제거 금지. 실제 정리와 이관은 정책 및 구현 승인 후."
+          "status": "R02 최신본 한 건 기준 반영 · 공통 기준 개정은 별도",
+          "rule": "과거 확정본은 누적하지 않음. 최신본 비교와 실행 추적에 쓰는 등록값·수락 작업 입력은 각자의 레슨/업무 기록으로 유지."
         },
         "H4_H5": {
           "status": "R02 설계 적용 · R03/R04 동의 · R01 공통 계약 채택 미확인",
@@ -2375,7 +2361,8 @@
         "실제 확인된 플랫폼 항목만 등록본에 반영한다.",
         "H4/H5 제공 버전은 최신 확정본 검증에 사용. H5 변경 시 해당 목표만 재준비. H7 수락 후 기준 버전 고정."
       ],
-      "evidence": "11/30 오후 회의 전사문·17:25 KST 요약, R03 c52b857. 명시적 R01 채택 답변은 조회 범위에서 미확인."
+      "evidence": "11/30 오후 회의 전사문·17:25 KST 요약, R03 c52b857. 명시적 R01 채택 답변은 조회 범위에서 미확인.",
+      "physical_candidate": "등록본은 확인된 플랫폼별 값으로 구성하는 레슨별 논리 저장본. 반영 불명 항목은 기존 확인값을 유지하고 별개 상태 표시."
     }
   },
   "validation": {
