@@ -1,0 +1,584 @@
+{
+  "schema_version": 1,
+  "id": "R03-TRACE-20261130",
+  "kind": "traceability",
+  "owner": "R03",
+  "task_ref": "TASK-061 A1",
+  "status": "draft",
+  "purpose": "기획 피처 → 사용자 행동 → 시스템 동작 → 객체/상태 → API → 시험의 양방향 추적 (R03 범위)",
+  "sources": {
+    "r03_stories": {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R03/user-stories.json",
+      "ref": "origin/main"
+    },
+    "v31_stories": {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/v3.1/user-stories.json",
+      "ref": "4e9e007"
+    },
+    "work": {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/system-work-v1.0.json",
+      "ref": "4e9e007"
+    },
+    "state": {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/logical-state-v1.0.json",
+      "ref": "4e9e007"
+    },
+    "error": {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/error-response-v1.0.json",
+      "ref": "4e9e007"
+    },
+    "term_delta": {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/TERM-DELTA.md",
+      "ref": "a459502"
+    },
+    "openapi": {
+      "path": "docs/members/R03/workspace/test/2026-11-30_R03_openapi.json",
+      "ref": "working tree"
+    },
+    "tests": {
+      "path": "docs/members/R03/workspace/test/2026-11-30_R03_HTTP_재검증_명세.md",
+      "ref": "working tree"
+    }
+  },
+  "rows": [
+    {
+      "id": "T-01",
+      "title": "레슨 내용 임시저장 (신규·기존)",
+      "decision_refs": [
+        "D03"
+      ],
+      "features": [
+        "F01",
+        "F04"
+      ],
+      "user_stories": [
+        "R03-US-003",
+        "R03-US-004",
+        "R03-US-006",
+        "R03-US-013"
+      ],
+      "v31_nodes": [
+        "EDIT"
+      ],
+      "actions": [
+        "ACT.CD_REQUEST_INTERNAL_DRAFT_SAVE",
+        "ACT.CD_PERSIST_INTERNAL_DRAFT"
+      ],
+      "works": [
+        "SW-04",
+        "SW-06",
+        "SW-07",
+        "SW-35"
+      ],
+      "objects": [
+        "OBJ.NEW_EDIT",
+        "OBJ.EXISTING_EDIT",
+        "VAL.INTERNAL_DRAFT_SAVE_COMMAND"
+      ],
+      "transitions": [
+        "LT-06",
+        "LT-12",
+        "LT-13"
+      ],
+      "errors": [
+        "ER-05",
+        "ER-06"
+      ],
+      "operations": [
+        "saveDraft"
+      ],
+      "tests": [
+        "HV-01",
+        "HV-02",
+        "HV-03",
+        "HV-04",
+        "HV-16",
+        "HV-20"
+      ],
+      "status": "agreed_R02_R04",
+      "gaps": [
+        "G1"
+      ]
+    },
+    {
+      "id": "T-02",
+      "title": "임시저장 편집 복귀 (재접속)",
+      "decision_refs": [
+        "D03"
+      ],
+      "features": [
+        "F04"
+      ],
+      "user_stories": [],
+      "v31_nodes": [
+        "HOME"
+      ],
+      "actions": [
+        "ACT.CD_REQUEST_INTERNAL_DRAFT_READ",
+        "ACT.CD_READ_INTERNAL_DRAFT"
+      ],
+      "works": [
+        "SW-35"
+      ],
+      "objects": [
+        "OBJ.NEW_EDIT",
+        "OBJ.EXISTING_EDIT"
+      ],
+      "transitions": [],
+      "errors": [
+        "ER-02",
+        "ER-26"
+      ],
+      "operations": [
+        "readDraft"
+      ],
+      "tests": [
+        "HV-16",
+        "HV-23"
+      ],
+      "status": "agreed_R02_R04",
+      "gaps": [
+        "G1",
+        "G7"
+      ]
+    },
+    {
+      "id": "T-03",
+      "title": "확정 저장 (최초·기존)",
+      "decision_refs": [
+        "D02",
+        "D03",
+        "I04"
+      ],
+      "features": [
+        "F05"
+      ],
+      "user_stories": [
+        "R03-US-014",
+        "R03-US-100"
+      ],
+      "v31_nodes": [
+        "SAVE",
+        "SAVEACK"
+      ],
+      "actions": [
+        "ACT.REQUEST_LESSON_SAVE",
+        "B.SAVE_NEW",
+        "B.SAVE_EXISTING"
+      ],
+      "works": [
+        "SW-07"
+      ],
+      "objects": [
+        "OBJ.LESSON",
+        "OBJ.LESSON_REVISION",
+        "OBJ.NEW_EDIT",
+        "OBJ.EXISTING_EDIT"
+      ],
+      "transitions": [
+        "LT-07",
+        "LT-09",
+        "LT-10",
+        "LT-12",
+        "LT-13"
+      ],
+      "atomic": [
+        "AT-01"
+      ],
+      "errors": [
+        "ER-05",
+        "ER-06"
+      ],
+      "operations": [
+        "commitLesson"
+      ],
+      "tests": [
+        "HV-05",
+        "HV-06",
+        "HV-08",
+        "HV-09",
+        "HV-10",
+        "HV-19",
+        "HV-20",
+        "HV-25",
+        "HV-26"
+      ],
+      "status": "agreed_R02_R04",
+      "gaps": [
+        "G6"
+      ]
+    },
+    {
+      "id": "T-04",
+      "title": "저장 결과 불명·같은 요청 확인·재요청",
+      "decision_refs": [
+        "I08",
+        "I14"
+      ],
+      "features": [
+        "F05"
+      ],
+      "user_stories": [
+        "R03-US-015"
+      ],
+      "v31_nodes": [
+        "SAVEUNKNOWN",
+        "SAVEACK"
+      ],
+      "actions": [
+        "ACT.READ_LESSON_SAVE_RESULT",
+        "ACT.RETRY_LESSON_SAVE"
+      ],
+      "works": [
+        "SW-07",
+        "SW-35"
+      ],
+      "objects": [
+        "OBJ.LESSON_REVISION"
+      ],
+      "transitions": [
+        "LT-14",
+        "LT-15",
+        "LT-16",
+        "LT-17"
+      ],
+      "atomic": [
+        "AT-07"
+      ],
+      "errors": [
+        "ER-06",
+        "ER-26"
+      ],
+      "operations": [
+        "readCommand",
+        "commitLesson"
+      ],
+      "tests": [
+        "HV-06",
+        "HV-11",
+        "HV-12",
+        "HV-13",
+        "HV-14",
+        "HV-15",
+        "HV-17",
+        "HV-21"
+      ],
+      "status": "agreed_R02_R04 (410·30일은 잠정 계약)",
+      "gaps": []
+    },
+    {
+      "id": "T-05",
+      "title": "저장 레슨 조회·목록",
+      "decision_refs": [
+        "I04"
+      ],
+      "features": [
+        "F02"
+      ],
+      "user_stories": [
+        "R03-US-009",
+        "R03-US-010",
+        "R03-US-099"
+      ],
+      "v31_nodes": [
+        "HOME"
+      ],
+      "actions": [
+        "ACT.READ_LESSON",
+        "ACT.READ_LESSONS"
+      ],
+      "works": [
+        "SW-03"
+      ],
+      "objects": [
+        "OBJ.LESSON",
+        "OBJ.LESSON_REVISION"
+      ],
+      "transitions": [],
+      "errors": [
+        "ER-02"
+      ],
+      "operations": [
+        "readLesson",
+        "listLessons"
+      ],
+      "tests": [
+        "HV-07",
+        "HV-16",
+        "HV-24"
+      ],
+      "status": "agreed_R02_R04 (조회), 목록 R03 추가",
+      "gaps": [
+        "G7"
+      ]
+    },
+    {
+      "id": "T-06",
+      "title": "내부 삭제·관리 연결 해제",
+      "decision_refs": [
+        "I06"
+      ],
+      "features": [],
+      "user_stories": [
+        "R03-US-072",
+        "R03-US-073"
+      ],
+      "v31_nodes": [
+        "MANAGE"
+      ],
+      "actions": [
+        "ACT.REQUEST_DELETE_LESSON",
+        "ACT.DELETE_LESSON",
+        "ACT.CALCULATE_DELETE_IMPACT",
+        "ACT.READ_DELETE_IMPACT"
+      ],
+      "works": [
+        "SW-08"
+      ],
+      "objects": [
+        "OBJ.LESSON"
+      ],
+      "transitions": [
+        "LT-11",
+        "LT-12",
+        "LT-13"
+      ],
+      "errors": [
+        "ER-25"
+      ],
+      "operations": [
+        "assessRetirement",
+        "retireLesson"
+      ],
+      "tests": [
+        "RV-01",
+        "RV-02",
+        "RV-03",
+        "RV-04",
+        "RV-05",
+        "RV-06",
+        "RV-07",
+        "RV-08",
+        "RV-09",
+        "RV-10",
+        "RV-11",
+        "RV-12",
+        "RV-13",
+        "RV-14"
+      ],
+      "status": "openapi_draft + 시험 명세",
+      "gaps": []
+    },
+    {
+      "id": "T-07",
+      "title": "외부 공고 삭제",
+      "decision_refs": [
+        "D04"
+      ],
+      "features": [],
+      "user_stories": [],
+      "v31_nodes": [],
+      "actions": [
+        "ACT.CD_REQUEST_EXTERNAL_DELETE",
+        "ACT.CD_ASSESS_DELETE_SCOPE",
+        "ACT.CD_DISPATCH_APPROVED_DELETE",
+        "ACT.CD_EXTERNAL_PROCESS_DELETE",
+        "ACT.CD_ASSESS_DELETE_EFFECT"
+      ],
+      "works": [
+        "SW-17",
+        "SW-22",
+        "SW-24",
+        "SW-28"
+      ],
+      "objects": [
+        "VAL.EXTERNAL_DELETE_SCOPE",
+        "VAL.OBS_EXISTENCE"
+      ],
+      "transitions": [],
+      "errors": [
+        "ER-15",
+        "ER-19"
+      ],
+      "operations": [
+        "assessExternalDeletion",
+        "acceptExternalDeletion"
+      ],
+      "tests": [],
+      "status": "HOLD_R05",
+      "gaps": [
+        "G1",
+        "G5"
+      ]
+    },
+    {
+      "id": "T-08",
+      "title": "목표별 등록 결과·부분 성공 확인",
+      "decision_refs": [
+        "I10",
+        "I11"
+      ],
+      "features": [
+        "F22",
+        "F24"
+      ],
+      "user_stories": [
+        "R03-US-055",
+        "R03-US-056",
+        "R03-US-057"
+      ],
+      "v31_nodes": [
+        "RESULT"
+      ],
+      "actions": [],
+      "works": [
+        "SW-03",
+        "SW-29"
+      ],
+      "objects": [],
+      "transitions": [],
+      "errors": [
+        "ER-21"
+      ],
+      "operations": [
+        "readRegistrationSummary"
+      ],
+      "tests": [
+        "HV-18",
+        "HV-22"
+      ],
+      "status": "agreed_R02_R04 (등록-레슨 연결은 공통 계약 반영 대기)",
+      "gaps": []
+    },
+    {
+      "id": "T-09",
+      "title": "외부 상태 갱신·관측",
+      "decision_refs": [
+        "I10"
+      ],
+      "features": [
+        "F25",
+        "F26",
+        "F27",
+        "F28"
+      ],
+      "user_stories": [
+        "R03-US-059",
+        "R03-US-062",
+        "R03-US-064",
+        "R03-US-065",
+        "R03-US-069"
+      ],
+      "v31_nodes": [
+        "READ",
+        "READEND"
+      ],
+      "actions": [],
+      "works": [
+        "SW-30"
+      ],
+      "objects": [
+        "VAL.OBS_EXISTENCE"
+      ],
+      "transitions": [],
+      "errors": [
+        "ER-22",
+        "ER-31"
+      ],
+      "operations": [
+        "requestObservation",
+        "readObservation"
+      ],
+      "tests": [],
+      "status": "HOLD_R05",
+      "gaps": [
+        "G5"
+      ]
+    },
+    {
+      "id": "T-10",
+      "title": "미수락 목표 보류 사유 표시",
+      "decision_refs": [
+        "I11"
+      ],
+      "features": [],
+      "user_stories": [
+        "R03-US-071"
+      ],
+      "v31_nodes": [
+        "LIMIT",
+        "HOLDCHOICE"
+      ],
+      "actions": [],
+      "works": [
+        "SW-21",
+        "SW-31"
+      ],
+      "objects": [],
+      "transitions": [],
+      "errors": [
+        "ER-08",
+        "ER-09"
+      ],
+      "operations": [
+        "readRegistrationSummary"
+      ],
+      "tests": [
+        "HV-22"
+      ],
+      "status": "agreed_R02 (화면 순서·문구 R04 대기)",
+      "gaps": []
+    }
+  ],
+  "gaps": [
+    {
+      "id": "G1",
+      "title": "D03·D04 사용자 스토리 공백",
+      "detail": "R03 스토리(11/26)와 v3.1이 D03·D04보다 먼저라 내부 임시저장·편집 복귀·외부 공고 삭제의 사용자 행동이 없다. R03-US-101·102는 외부 임시저장이라 쓰지 않는다(TERM-DELTA 혼동 금지).",
+      "owner": "R04 (스토리·흐름)",
+      "action": "스토리 보완 요청"
+    },
+    {
+      "id": "G2",
+      "title": "readDraft 정상 경로 시험 없음",
+      "detail": "HV는 타 소유자 404만 다뤘다.",
+      "owner": "R03",
+      "action": "HV-23 추가(완료)"
+    },
+    {
+      "id": "G3",
+      "title": "레슨 목록 API 없음",
+      "detail": "R03-US-099와 ACT.READ_LESSONS에 대응하는 동작이 OpenAPI에 없다. 기존 H2 목록은 원문 sources 목록이다.",
+      "owner": "R03",
+      "action": "OpenAPI listLessons 추가, HV-24 (완료)"
+    },
+    {
+      "id": "G4",
+      "title": "내부 삭제·관리 종료 시험 명세 없음",
+      "detail": "OpenAPI 초안만 있고 HV 범위 밖이다. R05와 무관한 내부 동작이다.",
+      "owner": "R03",
+      "action": "RV-01~14 명세, AX03 관리 상태·lesson.retire 스키마 반영 (완료)"
+    },
+    {
+      "id": "G5",
+      "title": "외부 삭제·관측 시험 없음",
+      "detail": "R05 실행·관측 경계 확인 전이다.",
+      "owner": "R05 복귀 후",
+      "action": "HOLD"
+    },
+    {
+      "id": "G6",
+      "title": "B.SAVE_EXISTING no-op 정책 미정",
+      "detail": "같은 내용 확정 저장의 처리가 미정이다. R03 제안(422 변경 없음)을 R02·R04에 전달했다.",
+      "owner": "R02·R03·R04",
+      "action": "R02 비교 범위 수용, 422 + reason=no_change로 계약·HV-25·26 반영 (R04 문구 확인 남음)"
+    },
+    {
+      "id": "G7",
+      "title": "새 레슨 초안의 다른 기기 복귀 경로 없음",
+      "detail": "R01·R02 합의대로 레슨 목록은 버전 1 이후만 포함한다. 그래서 확정 전 새 레슨 초안은 lesson_id를 모르는 다른 기기에서 찾을 수 없다. TERM-DELTA에도 초안 목록 동작이 없다.",
+      "owner": "R01·R04",
+      "action": "필요 여부와 동작 정의 확인 요청"
+    }
+  ]
+}

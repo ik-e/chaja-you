@@ -44,8 +44,8 @@ def main():
 
         # First draft save issues the lesson id; no committed revision yet (NULL, API 0).
         checks["latest_revision 0 rejected (none = NULL)"] = rejected(
-            db, "INSERT INTO lessons VALUES ('LX','A',0,0,?,?)", (T0, T0))
-        db.execute("INSERT INTO lessons VALUES ('L1','A',NULL,0,?,?)", (T0, T0))
+            db, "INSERT INTO lessons(lesson_id,owner_ref,latest_revision,created_at,updated_at) VALUES ('LX','A',0,?,?)", (T0, T0))
+        db.execute("INSERT INTO lessons(lesson_id,owner_ref,created_at,updated_at) VALUES ('L1','A',?,?)", (T0, T0))
         db.execute(CMD + "('C1','A','lesson.commit','K','d1','reserved',?)", (T0,))
         checks["same (owner, kind, key) rejected"] = rejected(db, CMD + "('C2','A','lesson.commit','K','d2','reserved',?)", (T0,))
         checks["unknown kind rejected"] = rejected(db, CMD + "('C2','A','lesson.other','K2','d2','reserved',?)", (T0,))
@@ -64,13 +64,13 @@ def main():
             db, "INSERT INTO lesson_edits VALUES ('E2','L1','A',NULL,2,'{}','open',NULL,?)", (T0,))
         checks["edit based on a missing revision rejected"] = rejected(
             db, "INSERT INTO lesson_edits VALUES ('E2','L1','A',5,2,'{}','discarded',NULL,?)", (T0,))
-        checks["committed edit without revision rejected"] = rejected(
-            db, "UPDATE lesson_edits SET state='committed' WHERE edit_id='E1'")
+        checks["saved edit without revision rejected"] = rejected(
+            db, "UPDATE lesson_edits SET state='saved' WHERE edit_id='E1'")
 
         db.execute("BEGIN IMMEDIATE")
         db.execute("INSERT INTO lesson_revisions VALUES ('L1',1,'{}',NULL,'C1',?)", (T0,))
-        db.execute("UPDATE lessons SET latest_revision=1, last_generation=1 WHERE lesson_id='L1'")
-        db.execute("UPDATE lesson_edits SET state='committed', committed_revision=1 WHERE edit_id='E1'")
+        db.execute("UPDATE lessons SET latest_revision=1, last_generation=1, management_state='managed' WHERE lesson_id='L1'")
+        db.execute("UPDATE lesson_edits SET state='saved', committed_revision=1 WHERE edit_id='E1'")
         db.execute("UPDATE commands SET state='committed', receipt_ref='{\"revision\":1}', lesson_id='L1',"
                    " confirmed_at=?, expires_at=? WHERE command_id='C1'", (T0, T30))
         db.execute("COMMIT")
@@ -94,6 +94,13 @@ def main():
         checks["expired key still blocks a new row"] = rejected(db, CMD + "('C3','A','lesson.commit','K','d3','reserved',?)", (T30,))
         checks["revision row survives command cleanup"] = db.execute(
             "SELECT count(*) FROM lesson_revisions WHERE command_id='C1'").fetchone()[0] == 1
+
+        # AX03 management state.
+        checks["managed without revision rejected"] = rejected(
+            db, "INSERT INTO lessons(lesson_id,owner_ref,management_state,created_at,updated_at) VALUES ('LY','A','managed',?,?)", (T0, T0))
+        checks["retired without retired_at rejected"] = rejected(
+            db, "UPDATE lessons SET management_state='retired' WHERE lesson_id='L1'")
+        checks["lesson.retire command kind allowed"] = not rejected(db, CMD + "('CR','A','lesson.retire','RK','dr','reserved',?)", (T0,))
 
         # Registration -> lesson revision link (composite reference + owner, frozen after acceptance).
         db.execute("INSERT INTO sources VALUES ('S1','A',NULL,'raw',?,1)", (T0,))
