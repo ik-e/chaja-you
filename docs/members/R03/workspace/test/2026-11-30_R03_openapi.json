@@ -1258,7 +1258,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RegistrationSummary"
+                  "$ref": "#/components/schemas/LessonRegistrationSummary"
                 }
               }
             }
@@ -1662,7 +1662,7 @@
         ],
         "additionalProperties": false
       },
-      "RegistrationSummary": {
+      "LessonRegistrationSummary": {
         "type": "object",
         "properties": {
           "lesson_id": {
@@ -1735,7 +1735,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/RegistrationSummaryItem"
+              "$ref": "#/components/schemas/LessonRegistrationItem"
             }
           }
         },
@@ -1745,9 +1745,10 @@
           "summary",
           "items"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "공통 계약 data-schema-v4.1의 RegistrationSummary(목록 항목)와 다른 개념이라 이름을 구분한다. lesson_id·lesson_revision 연결이 없는 기존 등록은 포함하지 않는다"
       },
-      "RegistrationSummaryItem": {
+      "LessonRegistrationItem": {
         "type": "object",
         "properties": {
           "registration_id": {
@@ -1756,7 +1757,8 @@
           },
           "lesson_revision": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "description": "등록 준비에 사용한 레슨 확정 버전. registrations.revision(등록 자체의 변경 번호)과 다르다"
           },
           "platform": {
             "type": "string",
@@ -1778,7 +1780,18 @@
               "string",
               "null"
             ],
-            "description": "미수락 사유. 값 목록은 R02 IF-03 준비 결과의 issue 코드"
+            "enum": [
+              "missing",
+              "conflict",
+              "invalid",
+              "rule_unverified",
+              "rights_unknown",
+              "unsupported",
+              "permission_denied",
+              "model_unavailable",
+              null
+            ],
+            "description": "미수락 목표의 대표 사유. 기존 Issue.code와 같은 값. blocking issue 중 우선순위가 가장 높은 1개(순서는 R04 확인). 전체 issue는 준비 결과에 그대로 유지"
           },
           "job_state": {
             "type": [
@@ -1816,6 +1829,13 @@
           "can_check_observation": {
             "type": "boolean",
             "description": "R05 관측 경로가 열리기 전에는 항상 false"
+          },
+          "hold_reason_field": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "대표 사유의 Issue.field (예: price.unit)"
           }
         },
         "required": [
@@ -1827,7 +1847,8 @@
           "job_state",
           "goal_verdict",
           "last_observed_at",
-          "can_check_observation"
+          "can_check_observation",
+          "hold_reason_field"
         ],
         "additionalProperties": false
       }
