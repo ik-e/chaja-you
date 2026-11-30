@@ -1,0 +1,154 @@
+{
+  "id": "COMMON-DESIGN-KICKOFF-REVIEW-20261130",
+  "status": "OWNER_ALLOCATION_PROPOSAL_REVIEW_OPEN",
+  "authority": "R01 요청: 기준안 팀 검토 및 상세 설계 진행, R05 부재 중에도 할당 유지. 정식 TASK 원장/구현 변경/대리 ACK/메시지 발송은 이번 작업 범위 아님.",
+  "baseline": {
+    "commit": "bffd3000391f3174d21fcf519d3f4d12ef1e8e4a",
+    "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/common-design-baseline.json"
+  },
+  "records": [
+    {
+      "role": "R01",
+      "status": "REVIEW_COORDINATION",
+      "ack": "PENDING",
+      "existing": [
+        "TASK-048",
+        "TASK-058"
+      ],
+      "review": [
+        "D01~D10",
+        "I01~I16",
+        "TERM-DELTA 전체 공유 의미",
+        "IF-01~08 의존성과 결정 권한"
+      ],
+      "design": "공통 기준·변경/합의 기록·아키텍처와 통합 검증, 기존 TASK-058 최종 책임",
+      "first": "공통 기준 공개, 변경 후보/충돌의 범위 판단, 필요한 구간별 착수 승인, 기존 TASK 분리/정식 등록",
+      "output": "공통 ACK/결정·통합 검증·인계 원장"
+    },
+    {
+      "role": "R02",
+      "status": "ASSIGNED_PROPOSAL_ACK_PENDING",
+      "ack": "PENDING",
+      "existing": [
+        "TASK-049",
+        "TASK-055"
+      ],
+      "review": [
+        "D02,D03,D09,D10",
+        "I02~I08,I15",
+        "IF-02,03,04,07,08"
+      ],
+      "design": "데이터 사전·논리/물리 DB·ERD·버전/임시저장·정보 준비",
+      "first": "전체 확정본 기본 보존 및 최신+이전5 비용/복잡성 검토, 임시저장 분리, R03/R04와 데이터 계약, R05 미확인 규격은 기존 근거 사용 및 hold",
+      "output": "데이터/DB 설계와 버전 정책 근거, 입출력/fixture, R02 인계 문서"
+    },
+    {
+      "role": "R03",
+      "status": "ASSIGNED_PROPOSAL_ACK_PENDING",
+      "ack": "PENDING",
+      "existing": [
+        "TASK-050",
+        "TASK-059"
+      ],
+      "review": [
+        "D03,D04,D06,D08",
+        "I02~I14",
+        "IF-01,02,03,05,06,08"
+      ],
+      "design": "시스템 업무·상태·API·내부 계약·오류/복구 및 시험",
+      "first": "기존 공통 API/상태 계약을 핀하고 임시저장/확정 버전/삭제/조회 영향을 분리. R02/R04와 논리 계약 합의, R05 경계는 잠정 계약+차단 유지",
+      "output": "API/상태·계약/오류·검증 명세 및 기존 구현 영향표"
+    },
+    {
+      "role": "R04",
+      "status": "ASSIGNED_PROPOSAL_ACK_PENDING",
+      "ack": "PENDING",
+      "existing": [
+        "TASK-051",
+        "TASK-052",
+        "TASK-056"
+      ],
+      "review": [
+        "D01,D03,D04,D09",
+        "I02,I04,I06~I12",
+        "IF-01,06,07,08"
+      ],
+      "design": "사용자 스토리·화면 및 흐름·UI",
+      "first": "330개 기존 사용자 행동 및 변경 계약에서 정상/필수 분기 우선 추출; 임시저장/확정/외부 삭제/이력 조회 후보; R02/R03와 필요 데이터/API 합의",
+      "output": "SVO 스토리/흐름·화면 명세·UI-API 매핑"
+    },
+    {
+      "role": "R05",
+      "status": "RESERVED_ABSENT_NOT_ACKNOWLEDGED",
+      "ack": "PENDING_RETURN",
+      "existing": [
+        "TASK-053",
+        "TASK-054",
+        "TASK-057"
+      ],
+      "review": [
+        "D04,D05,D07,D10",
+        "I01,I03,I06,I07,I09~I15",
+        "IF-04,05,06,08"
+      ],
+      "design": "외부 플랫폼 업무·Adapter/Runtime·인증/보안·독립 관측·자동 복구 근거",
+      "first": "복귀 후 기존 조사와 신규 삭제7행/조건부 읽기14행 및 기존 hold 확인; 크몽 우선. 부재 중 정본/기존 코드 변경 의무 없음",
+      "output": "플랫폼별 지원/권한/효과 근거와 mock 실행/인증 계약, 미확인 사항·복구 시험"
+    }
+  ],
+  "interfaces": [
+    {
+      "ids": [
+        "IF-01",
+        "IF-02",
+        "IF-03",
+        "IF-07"
+      ],
+      "state": "CAN_REVIEW_AND_NEGOTIATE_NOW",
+      "rule": "현재 참여 가능한 담당자가 직접 합의. 기준선의 공유 의미 ACK 및 정확 입력/출력·시험을 기록하고 구간별 설계 착수."
+    },
+    {
+      "ids": [
+        "IF-04",
+        "IF-05",
+        "IF-06"
+      ],
+      "state": "PROVISIONAL_R05_ACK_PENDING",
+      "rule": "기존 공식/조사 근거 및 핀 계약으로 다른 쪽 초안·mock을 준비. R05가 확인할 규격·실행·인증 경계와 미확인 부분만 표시; R05 대리 ACK/정본 변경 금지."
+    },
+    {
+      "ids": [
+        "IF-08"
+      ],
+      "state": "PARTIAL_REVIEW_R05_PENDING",
+      "rule": "R02/R03/R04는 자체·내부 오류와 스토리 기반 분석 가능. 외부 자동 복구·인증 유지·외부 읽기는 R05 복귀 및 별도 근거/권한 검증 전 보류."
+    }
+  ],
+  "review_result": {
+    "allowed": [
+      "ACK",
+      "CHANGE_REQUEST",
+      "HOLD",
+      "NOT_REVIEWED"
+    ],
+    "required": [
+      "role",
+      "baseline_commit",
+      "decision_or_interface_id",
+      "result",
+      "reason",
+      "affected_roles",
+      "proposed_change",
+      "blocking_scope"
+    ],
+    "default": "미응답은 NOT_REVIEWED, 승인 아님"
+  },
+  "gates": {
+    "review": "공통 범위/공유 의미/불변 확인 후 담당 구간별 착수 가능; 나머지 검토 병행",
+    "design": "관련 인터페이스 제공·소비자 직접 합의; 미합의 구간만 hold. 새 상세 설계는 기존 TASK 구현 수정 승인 아님.",
+    "completion": "팀 ACK/정식 TASK 등록/양방향 추적·의미 검증·시험/구현 영향 별도. R05 부재가 전체 착수를 막지 않지만 외부 경계 최종 확정에는 R05 확인 필요."
+  },
+  "actual_team_ack": 0,
+  "canonical_task_changes": 0,
+  "external_execution": 0
+}
