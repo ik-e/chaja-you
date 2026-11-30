@@ -1,0 +1,7081 @@
+{
+  "schema_version": 1,
+  "id": "TASK-058-D07-PLATFORM-COMPLETION-20261201",
+  "kind": "working_completion_criteria_proposal",
+  "status": "proposed_pending_R01_approval",
+  "owner": "R01",
+  "task_ref": "TASK-058",
+  "date": "2026-12-01",
+  "branch": "r01/task-058-planning-first-design-20261130",
+  "base_commit": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+  "scope": "기존 팀원 조사에 한정한 7개 플랫폼×등록·갱신·삭제·조회 완료 조건 및 검증 기준 제안. 실제 지원·실행·MVP 승인 아님.",
+  "source_refs": [
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/predecision-register.json",
+      "ref": "b0e1728b284e9449b4c3d95a301f08045140bf9d"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/d07-state-baseline-proposal.json",
+      "ref": "4b0b6a9adf8e92a894a8c5281953f17a9bd2a0e4",
+      "blob_sha": "f974fed3cacd3e727abd5e52c7f03721d1f4fdd2"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/d04-existing-evidence-review.json",
+      "ref": "f4c4cedef2edd8a9b87147ade92878719145e0e1"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R02/independent-result.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+      "note": "D04 통합 검토에서 대조한 객체/업무/근거, D07 상태 근거"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R04/independent-result.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+      "note": "D04 통합 검토에서 대조한 객체/업무/근거, D07 상태 근거"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R05/independent-result.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+      "note": "D04 통합 검토에서 대조한 객체/업무/근거, D07 상태 근거"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R02/kmong-user-confirmation.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R05/kmong-db-research.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R02/taling-user-confirmation.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R05/taling-db-research.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R02/soomgo-user-confirmation.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R05/soomgo-db-research.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R02/prompie-user-confirmation.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R05/prompie-db-research.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R02/mule-user-confirmation.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R05/mule-db-research.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R02/hiphopplaya-user-confirmation.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R05/hiphopplaya-db-research.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R02/hiphople-user-confirmation.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R05/hiphople-db-research.json",
+      "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2"
+    }
+  ],
+  "principles": [
+    "선택·승인 및 실제 서비스 제공 범위/플랫폼 허용/정확 권한/필수 검증은 실행 전 게이트이며 목표 결과와 독립. 미수락 후보는 집계 제외. 수락 후 실행 미도달 확인이면 NOT_REACHED.",
+    "목표의 완료와 실행 처리 종료를 구분. 실제 수행형 목표는 정확 업무 시도 및 결과 대응, 모든 필수 조건의 확인이 필요. 승인 전 목표·완료 범위 고정. 정보 변경과 제출/심사/공개/운영 효과는 다른 목표/필수 조건으로 구성 가능.",
+    "동일 사용자 요청의 복수 목표/효과를 독립 관리하되 의미 중복 목표는 중복 실행하거나 중복 집계하지 않음. 목표 유형별 변형은 선택 가능성이지 일률적 필수 수행 목록 아님.",
+    "기존 조사에 있는 직접 기능/UI/사용자 경험/공식 안내와 실제 결과 증거를 구별. 모든 실제 대행 허용 미확인. 실제 실행 금지 및 계정/권한 제한 유지.",
+    "검증 기준은 정확 대상·업무·목표·값·범위·시각에 대응하는 충분한 근거. 실행 자체와 독립적으로 효과를 확인할 수 있는 공식 결과 또는 재조회 등의 증거 필요. 단순 버튼/응답/미리보기 불충분. 후속 상태 변화와 원래 업무의 결과를 구별."
+  ],
+  "predicate_catalog": [
+    {
+      "id": "P01",
+      "name": "정확 대상·범위 확인",
+      "requirement": "승인된 플랫폼·계정(필요한 경우)·대상 종류·대상 식별자/신규 생성 범위 및 공유 영향을 정확히 연결. 조회는 승인/요청된 조회 범위. 제목이나 유사 내용만으로 식별 금지.",
+      "state_refs": [
+        "D07-S05",
+        "D07-S06"
+      ],
+      "evidence": "정확한 대상/범위 식별 근거, 권한 범위, 해당 업무 식별자. 신규는 생성 전후 연결 또는 검증된 반환 참조."
+    },
+    {
+      "id": "P02",
+      "name": "업무와 결과의 대응",
+      "requirement": "실행/조회 시도와 해당 업무의 결과가 정확한 대상, 목표, 시간 및 처리 범위에 대응함을 확인. 실제 수행형 목표는 ATTEMPTED 필요. 단순 현재 상태, 이미 존재하는 값, 시간 근접만으로 업무 효과를 추정하지 않음.",
+      "state_refs": [
+        "D07-S02",
+        "D07-S03"
+      ],
+      "evidence": "플랫폼 응답/접수·변경 기록/신뢰 가능한 전후 관측 등 해당 업무와 대응하는 근거. 동시 변경 또는 제3자 변경으로 인과 불명이면 UNKNOWN."
+    },
+    {
+      "id": "P03",
+      "name": "대상 존재 확인",
+      "requirement": "정확한 관리 대상의 존재가 확인되어야 함. 신규 등록은 해당 요청으로 새 대상/새 관계가 형성됨을 P02로 별도 확인.",
+      "state_refs": [
+        "D07-S05",
+        "D07-S06"
+      ],
+      "state_condition": {
+        "applicability": "APPLICABLE",
+        "observation_status": "PRESENT"
+      },
+      "evidence": "해당 대상의 관리 목록·상세 또는 정확 식별된 공식 반환 정보."
+    },
+    {
+      "id": "P04",
+      "name": "승인 적용값 일치",
+      "requirement": "승인된 필수 적용 범위 전부의 실제 저장/제출/공개 값이 목표가 지정한 관측 범위에서 의미상 일치. 파일·단위·명시적 삭제도 포함. 원문과 변환값 비교 기준은 데이터 사전으로 정의. 목표 범위 밖 정보·표시 불가능한 정보는 임의 성공 처리 금지.",
+      "state_refs": [
+        "D07-S05",
+        "D07-S06"
+      ],
+      "evidence": "항목별 확인값/확인된 부재와 승인 고정값의 비교, 출처 및 관측 범위. 숨겨진 필드나 미관측 값을 승인값으로 대체하지 않음."
+    },
+    {
+      "id": "P05",
+      "name": "해당 제출 접수 확인",
+      "requirement": "정확한 작성/변경안의 제출이 접수된 것을 확인. 해당 상품의 이전 심사 상태나 임시저장 상태는 이번 제출 증거 아님.",
+      "state_refs": [
+        "D07-S05",
+        "D07-S06",
+        "D07-S07"
+      ],
+      "state_condition": {
+        "applicability": "APPLICABLE",
+        "observation_status": "PRESENT",
+        "external_submission": "SUBMITTED"
+      },
+      "evidence": "해당 업무의 공식 접수 응답·알림·관리 이력의 검증된 대응. 현재 상태가 승인 전이라는 표시만으로는 불충분."
+    },
+    {
+      "id": "P06",
+      "name": "목표 노출 범위 공개 확인",
+      "requirement": "정확 대상이 승인된 공개 범위에서 실제 노출됨. 공개 상세, 검색 목록, 고객 미리보기는 각각 독립 범위. 등록/갱신의 공개 목표는 P04의 공개 관측값 일치도 요구.",
+      "state_refs": [
+        "D07-S05",
+        "D07-S06",
+        "D07-S09"
+      ],
+      "state_condition": {
+        "applicability": "APPLICABLE",
+        "observation_status": "PRESENT",
+        "external_visibility": "VISIBLE"
+      },
+      "evidence": "허용된 경로의 고객/공개 상세 또는 그 범위의 공식 확인 증거. 미리보기·관리 화면·검색 단서만으로 실제 공개 확정 금지."
+    },
+    {
+      "id": "P07",
+      "name": "정확 삭제·관계 제거 확인",
+      "requirement": "삭제 목표가 가리키는 정확 대상 또는 관계의 부재를 충분한 근거로 확인하고 업무 효과와 대응. 이전 존재 확인 필요. 중지·숨김·권한 변경·검색 누락과 구별. 공유 프로필 전체 삭제로 확대 금지.",
+      "state_refs": [
+        "D07-S05",
+        "D07-S06"
+      ],
+      "state_condition": {
+        "applicability": "APPLICABLE",
+        "observation_status": "ABSENT"
+      },
+      "evidence": "정확 대상에 대한 검증된 삭제 확인/이력과 권한 있는 관리 범위의 부재 확인 등 충분한 증거. 신뢰 가능한 명시 삭제 결과가 부재를 입증할 수 있음. 404·빈 검색 결과만으로 판정 금지."
+    },
+    {
+      "id": "P08",
+      "name": "조회 응답 확보",
+      "requirement": "정확 요청 범위에 대해 해석 가능한 조회 응답을 확보.",
+      "state_refs": [
+        "D07-S04"
+      ],
+      "state_condition": {
+        "query_result": "RETURNED"
+      },
+      "evidence": "조회 단위의 정상 응답/관리 상세/공개 상세. 응답 확보 자체는 모든 사실 확인의 증거 아님."
+    },
+    {
+      "id": "P09",
+      "name": "요청된 조회 사실 확인",
+      "requirement": "요청한 적용 가능한 사실을 모두 확인(PRESENT/ABSENT). 적용 안 됨은 근거 확인 후 명시. 일부 미확인·조회 범위 외는 전체 성공으로 합치지 않음. 공개 조회는 소유·편집 권한 검증 대체 불가.",
+      "state_refs": [
+        "D07-S05",
+        "D07-S06"
+      ],
+      "evidence": "대상별 항목·범위·시각·출처·값/부재/비적용 근거. 빈 결과 전체 부재 판정은 완전한 조회 범위 입증 필요."
+    },
+    {
+      "id": "P10",
+      "name": "동일 게시물의 갱신 효과 확인",
+      "requirement": "승인된 동일 대상의 최신글 올리기 효과를 해당 업무와 연결하여 확인. 플랫폼이 갱신 의미로 정의한 값 또는 공식 갱신 결과를 사용. 작성일·조회수·목록 위치를 검증 없이 갱신 증거로 사용하지 않음.",
+      "state_refs": [
+        "D07-S02",
+        "D07-S06"
+      ],
+      "evidence": "검증된 갱신 시각/이력/공식 성공 결과 및 동일 대상 참조 또는 의미 검증된 전후 비교. 규칙이 미확인이면 목표 효과 판정 불가."
+    },
+    {
+      "id": "P11",
+      "name": "심사 승인 확인(추가 목표)",
+      "requirement": "정확한 제출/심사 건에 대응하는 승인 확인. 기존 승인된 상품 상태만으로 이번 변경안 승인 추정 금지.",
+      "state_refs": [
+        "D07-S05",
+        "D07-S06",
+        "D07-S08"
+      ],
+      "state_condition": {
+        "applicability": "APPLICABLE",
+        "observation_status": "PRESENT",
+        "external_review": "APPROVED"
+      },
+      "evidence": "해당 심사 결과 알림·관리 이력."
+    },
+    {
+      "id": "P12",
+      "name": "신청/판매/제공 활성 확인(추가 목표)",
+      "requirement": "요청한 운영 범위에서 실제 신청/판매/제공이 활성임을 확인. 공개/심사 승인과 별개; 필요한 일정/설정 등 실제 조건의 충족도 확인.",
+      "state_refs": [
+        "D07-S05",
+        "D07-S06",
+        "D07-S10"
+      ],
+      "state_condition": {
+        "applicability": "APPLICABLE",
+        "observation_status": "PRESENT",
+        "external_operation": "ACTIVE"
+      },
+      "evidence": "정확 대상의 검증된 활성 운영 상태와 해당 신청 가능 범위; 탈잉 일정 등 필수 조건 확인."
+    }
+  ],
+  "goal_matrix": [
+    {
+      "id": "PL01-REGISTER",
+      "platform_id": "PL01",
+      "platform": "크몽",
+      "operation": "register",
+      "direct_function_evidence": {
+        "level": "observed_related_ui_and_report",
+        "finding": "기존 임시저장 양식·필수 표시 관찰; 사용자 제출 경험과 승인 대기 안내 기록.",
+        "source_refs": [
+          "U1#/output/create_flow",
+          "U1#/output/lifecycle",
+          "R05:PL01-CREATE"
+        ],
+        "source_index": "D04 existing-evidence-review",
+        "remaining": "새 작업의 실제 접수·영구 상품 ID·공개 확인 및 권한"
+      },
+      "delegation": "not_confirmed_do_not_execute",
+      "policy": "제3자 대행/자동화 허용 미확인; U1 permission, R02/R05 auth_permission.",
+      "goal_variants": [
+        {
+          "id": "PL01-R01",
+          "name": "등록 목표",
+          "predicates": [
+            "P01",
+            "P02",
+            "P03",
+            "P04",
+            "P05"
+          ],
+          "scope": "전문가의 신규 상품 생성 및 해당 입력안의 심사 제출까지. 실제 심사 승인·판매·공개는 별도 목표.",
+          "verification": "생성한 상품의 관리 참조와 정확 제출/접수 증거를 대응; 접수된 입력안의 승인값·첨부를 관리 상세/권위 있는 제출 결과에서 확인. 관리번호-공개 ID 대응 미확인 유지.",
+          "insufficient_or_negative_cases": "승인 전+임시저장 표시(K15/K16), 이전 상품, 심사 제출 버튼, 접수만 확인되고 적용값 불명은 전체 등록 성공 아님.",
+          "status": "candidate_not_approved"
+        }
+      ],
+      "verification_readiness": "predicate_expressible_actual_platform_evidence_not_verified",
+      "notes": "",
+      "additional_refs": [
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R02/kmong-user-confirmation.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "output 관련 업무/상태/정책/미확인"
+        },
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/kmong-db-research.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "workflow, design_inputs, unknowns"
+        }
+      ]
+    },
+    {
+      "id": "PL01-UPDATE",
+      "platform_id": "PL01",
+      "platform": "크몽",
+      "operation": "update",
+      "direct_function_evidence": {
+        "level": "documented_and_reported",
+        "finding": "편집·재심사 경로 근거. 판매중지/심사 상태와 정보 변경은 다른 효과. 독립 끌어올리기 경로 미확인.",
+        "source_refs": [
+          "U1#/output/lifecycle",
+          "D1:K05",
+          "R05:PL01-UPDATE"
+        ],
+        "source_index": "D04 existing-evidence-review",
+        "remaining": "심사 중 편집 가능 범위·수정 이후 노출·갱신 전용 절차"
+      },
+      "delegation": "not_confirmed_do_not_execute",
+      "policy": "제3자 대행/자동화 허용 미확인; U1 permission, R02/R05 auth_permission.",
+      "goal_variants": [
+        {
+          "id": "PL01-U01",
+          "name": "수정안 저장·재심사 제출",
+          "predicates": [
+            "P01",
+            "P02",
+            "P03",
+            "P04",
+            "P05"
+          ],
+          "scope": "재심사가 요구되는 변경안의 저장 및 해당 변경안 심사 제출; 공개 갱신은 별도 목표.",
+          "verification": "기존 동일 상품과 변경안/심사 참조 대응; 관리 화면 저장값·접수 이력 확인. 승인 전 수정 취소/재제출과 구별.",
+          "insufficient_or_negative_cases": "이전 심사 승인 또는 기존 공개값만으로 이번 재제출 성공 판정 금지.",
+          "status": "candidate_not_approved"
+        },
+        {
+          "id": "PL01-U02",
+          "name": "실제 정보 반영",
+          "predicates": [
+            "P01",
+            "P02",
+            "P03",
+            "P04"
+          ],
+          "scope": "사용자가 요구한 정확 관리/공개 범위에서 변경값 반영. 공개 목표인 경우 P06도 별도 필수.",
+          "verification": "해당 상품의 대상 범위에서 변경값 재조회, 공식 편집 결과와 대응. 공개 목표는 아래 공개 변형 기준을 사용.",
+          "insufficient_or_negative_cases": "K05/K13의 수정 선노출 안내 및 동영상 예외, R02 재심사 경험을 범위별로 유지. 제출만으로 반영 성공 판단 금지.",
+          "status": "candidate_not_approved"
+        },
+        {
+          "id": "PL01-U03",
+          "name": "공개 정보 갱신",
+          "predicates": [
+            "P01",
+            "P02",
+            "P03",
+            "P04",
+            "P06"
+          ],
+          "scope": "승인된 공개 대상 항목의 실제 공개 반영.",
+          "verification": "동일 상품 공개 상세의 변경값 및 첨부를 확인. 동영상·심사 조건 등 검증 필요.",
+          "insufficient_or_negative_cases": "기존 상품이 여전히 공개되어 있어도 변경값 미확인은 갱신 성공 아님.",
+          "status": "candidate_not_approved"
+        }
+      ],
+      "verification_readiness": "predicate_expressible_actual_platform_evidence_not_verified",
+      "notes": "수정 내용 선노출/심사 및 동영상 예외는 서로 독립; 정확한 편집 유형별 적용 규칙 미검증. 선택 목표를 사전 고정; 동일 효과를 중복 승인하지 않음. 끌어올리기 전용 경로 미확인.",
+      "additional_refs": [
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R02/kmong-user-confirmation.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "output 관련 업무/상태/정책/미확인"
+        },
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/kmong-db-research.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "workflow, design_inputs, unknowns"
+        }
+      ]
+    },
+    {
+      "id": "PL01-DELETE",
+      "platform_id": "PL01",
+      "platform": "크몽",
+      "operation": "delete",
+      "direct_function_evidence": {
+        "level": "observed_control",
+        "finding": "더보기의 판매 중지와 삭제 항목 기록; 별개 효과.",
+        "source_refs": [
+          "U1#/output/lifecycle/more_menu"
+        ],
+        "source_index": "D04 existing-evidence-review",
+        "remaining": "상태별 허용·삭제 성공 및 재개/복구 조건"
+      },
+      "delegation": "not_confirmed_do_not_execute",
+      "policy": "제3자 대행/자동화 허용 미확인; U1 permission, R02/R05 auth_permission.",
+      "goal_variants": [
+        {
+          "id": "PL01-D01",
+          "name": "삭제 목표",
+          "predicates": [
+            "P01",
+            "P02",
+            "P07"
+          ],
+          "scope": "정확 상품의 삭제. 판매 중지와 별개.",
+          "verification": "기존 상품 참조를 확보하고 정확 상품 삭제 결과/관리 목록 또는 상세에서 충분한 부재 근거 확인.",
+          "insufficient_or_negative_cases": "판매 중지·비승인·심사 상태·공개 링크 접근 실패는 삭제가 아님.",
+          "status": "candidate_not_approved"
+        }
+      ],
+      "verification_readiness": "predicate_expressible_actual_platform_evidence_not_verified",
+      "notes": "삭제 메뉴 근거만 확보. 상태별 허용 및 실제 삭제 응답/복원 미확인.",
+      "additional_refs": [
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R02/kmong-user-confirmation.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "output 관련 업무/상태/정책/미확인"
+        },
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/kmong-db-research.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "workflow, design_inputs, unknowns"
+        }
+      ]
+    },
+    {
+      "id": "PL01-READ",
+      "platform_id": "PL01",
+      "platform": "크몽",
+      "operation": "read",
+      "direct_function_evidence": {
+        "level": "observed",
+        "finding": "관리 목록·상태와 공개 상세를 각각 관찰.",
+        "source_refs": [
+          "D1#/design_inputs",
+          "R05:PL01-READ"
+        ],
+        "source_index": "D04 existing-evidence-review",
+        "remaining": "관리 대상 및 공개 ID의 대응, 접근 범위와 정확한 현재 상태"
+      },
+      "delegation": "not_confirmed_do_not_execute",
+      "policy": "제3자 대행/자동화 허용 미확인; U1 permission, R02/R05 auth_permission.",
+      "goal_variants": [
+        {
+          "id": "PL01-Q01",
+          "name": "조회 목표",
+          "predicates": [
+            "P01",
+            "P02",
+            "P08",
+            "P09"
+          ],
+          "scope": "요청한 상품 관리 정보 또는 공개 상세 및 해당 범위 상태.",
+          "verification": "전문가 관리 목록/상세와 공개 상세를 서로 다른 범위로 확인; 요청한 항목·심사/판매/공개를 근거 있는 범위에서 판정.",
+          "insufficient_or_negative_cases": "공개 상세에서 심사/관리 권한 추론, 관리번호와 공개 URL 동일시, 조회 오류로 부재 판정 금지.",
+          "status": "candidate_not_approved"
+        }
+      ],
+      "verification_readiness": "predicate_expressible_actual_platform_evidence_not_verified",
+      "notes": "",
+      "additional_refs": [
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R02/kmong-user-confirmation.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "output 관련 업무/상태/정책/미확인"
+        },
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/kmong-db-research.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "workflow, design_inputs, unknowns"
+        }
+      ]
+    },
+    {
+      "id": "PL02-REGISTER",
+      "platform_id": "PL02",
+      "platform": "탈잉",
+      "operation": "register",
+      "direct_function_evidence": {
+        "level": "observed_related_ui_and_documented",
+        "finding": "임시저장 편집·심사 제출 버튼 및 공식 제출 안내.",
+        "source_refs": [
+          "D2:T02",
+          "D2:T04",
+          "R05:PL02-CREATE"
+        ],
+        "source_index": "D04 existing-evidence-review",
+        "remaining": "실제 제출·심사·오픈/일정의 결과"
+      },
+      "delegation": "not_confirmed_do_not_execute",
+      "policy": "운영사 대행/자동화 허용 미확인; U2 permission.",
+      "goal_variants": [
+        {
+          "id": "PL02-R01",
+          "name": "등록 목표",
+          "predicates": [
+            "P01",
+            "P02",
+            "P03",
+            "P04",
+            "P05"
+          ],
+          "scope": "신규 클래스 생성 및 해당 클래스 심사 제출. 오픈·일정 등록·신청 가능은 별도 목표.",
+          "verification": "튜터 스튜디오에서 신규 클래스 식별 및 해당 입력안/회차·조건·심사 접수 근거 확인.",
+          "insufficient_or_negative_cases": "임시저장 배지와 심사 제출 버튼만으로 완료 불가. 심사 승인도 오픈/신청 가능의 근거 아님.",
+          "status": "candidate_not_approved"
+        }
+      ],
+      "verification_readiness": "predicate_expressible_actual_platform_evidence_not_verified",
+      "notes": "",
+      "additional_refs": [
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R02/taling-user-confirmation.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "output 관련 업무/상태/정책/미확인"
+        },
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/taling-db-research.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "workflow, design_inputs, unknowns"
+        }
+      ]
+    },
+    {
+      "id": "PL02-UPDATE",
+      "platform_id": "PL02",
+      "platform": "탈잉",
+      "operation": "update",
+      "direct_function_evidence": {
+        "level": "documented_and_reported",
+        "finding": "편집 양식과 재심사 안내; 사용자 재심사 경험. 심사 후 회차 변경 제한 안내. 유료 끌어올리기는 기억만 존재.",
+        "source_refs": [
+          "U2#/output/lifecycle",
+          "R05:PL02-UPDATE"
+        ],
+        "source_index": "D04 existing-evidence-review",
+        "remaining": "상태별 수정 범위·오픈/재심사 노출·별도 갱신"
+      },
+      "delegation": "not_confirmed_do_not_execute",
+      "policy": "운영사 대행/자동화 허용 미확인; U2 permission.",
+      "goal_variants": [
+        {
+          "id": "PL02-U01",
+          "name": "수정안 저장·재심사 제출",
+          "predicates": [
+            "P01",
+            "P02",
+            "P03",
+            "P04",
+            "P05"
+          ],
+          "scope": "동일 클래스에서 허용되는 내용 변경 및 재심사 제출.",
+          "verification": "클래스 동일성, 변경안의 입력값, 재심사 접수 확인. 회차 변경 제한 등 검증.",
+          "insufficient_or_negative_cases": "클래스명/등록일 유사, 이전 승인·기존 접수 상태를 이번 수정으로 간주 금지.",
+          "status": "candidate_not_approved"
+        },
+        {
+          "id": "PL02-U02",
+          "name": "실제 정보 반영",
+          "predicates": [
+            "P01",
+            "P02",
+            "P03",
+            "P04"
+          ],
+          "scope": "승인된 클래스 관리 정보 변경. 실제 공개가 목표이면 공개 정보 갱신 변형 선택.",
+          "verification": "해당 관리 범위에서 변경값과 업무 대응 확인.",
+          "insufficient_or_negative_cases": "수정 버튼 또는 편집 입력만으로 저장 성공 불가.",
+          "status": "candidate_not_approved"
+        },
+        {
+          "id": "PL02-U03",
+          "name": "공개 정보 갱신",
+          "predicates": [
+            "P01",
+            "P02",
+            "P03",
+            "P04",
+            "P06"
+          ],
+          "scope": "승인된 클래스 공개 항목의 실제 변경.",
+          "verification": "공개 범위에서 변경값 확인; 운영/신청 가능은 별도.",
+          "insufficient_or_negative_cases": "재심사 중 기존 클래스 숨김 사용자 경험을 모든 클래스의 현재 전이로 확정하지 않음.",
+          "status": "candidate_not_approved"
+        }
+      ],
+      "verification_readiness": "predicate_expressible_actual_platform_evidence_not_verified",
+      "notes": "일정 관리·결제·수강 신청 운영을 자동 포함하지 않음. 오픈/일정 등록 필요성은 조사 근거이나 실제 수행 지원은 미확정.",
+      "additional_refs": [
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R02/taling-user-confirmation.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "output 관련 업무/상태/정책/미확인"
+        },
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/taling-db-research.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "workflow, design_inputs, unknowns"
+        }
+      ]
+    },
+    {
+      "id": "PL02-DELETE",
+      "platform_id": "PL02",
+      "platform": "탈잉",
+      "operation": "delete",
+      "direct_function_evidence": {
+        "level": "observed_control",
+        "finding": "기본 정보 하단 클래스 삭제 링크 기록.",
+        "source_refs": [
+          "U2#/output/lifecycle/delete"
+        ],
+        "source_index": "D04 existing-evidence-review",
+        "remaining": "삭제 허용 상태·실제 결과와 연결 일정의 효과"
+      },
+      "delegation": "not_confirmed_do_not_execute",
+      "policy": "운영사 대행/자동화 허용 미확인; U2 permission.",
+      "goal_variants": [
+        {
+          "id": "PL02-D01",
+          "name": "삭제 목표",
+          "predicates": [
+            "P01",
+            "P02",
+            "P07"
+          ],
+          "scope": "정확 클래스 삭제. 튜터 프로필/공유 이력 삭제 및 운영 중지와 구별.",
+          "verification": "클래스 삭제 링크가 아닌 정확 삭제 결과 및 권한 있는 목록/상세의 부재 근거 확인. 연결 일정 영향 사전 확인.",
+          "insufficient_or_negative_cases": "운영 중지, 심사 중, 미노출은 클래스 삭제 근거 아님.",
+          "status": "candidate_not_approved"
+        }
+      ],
+      "verification_readiness": "predicate_expressible_actual_platform_evidence_not_verified",
+      "notes": "삭제의 상태별 조건·일정 영향·실행 결과 미확인.",
+      "additional_refs": [
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R02/taling-user-confirmation.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "output 관련 업무/상태/정책/미확인"
+        },
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/taling-db-research.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "workflow, design_inputs, unknowns"
+        }
+      ]
+    },
+    {
+      "id": "PL02-READ",
+      "platform_id": "PL02",
+      "platform": "탈잉",
+      "operation": "read",
+      "direct_function_evidence": {
+        "level": "observed",
+        "finding": "클래스 관리 목록 및 기존 오프라인 1:1 임시저장 상세.",
+        "source_refs": [
+          "D2:T01",
+          "D2:T04",
+          "R05:PL02-READ"
+        ],
+        "source_index": "D04 existing-evidence-review",
+        "remaining": "정확 ID·권한 및 공개 상태/노출 대응"
+      },
+      "delegation": "not_confirmed_do_not_execute",
+      "policy": "운영사 대행/자동화 허용 미확인; U2 permission.",
+      "goal_variants": [
+        {
+          "id": "PL02-Q01",
+          "name": "조회 목표",
+          "predicates": [
+            "P01",
+            "P02",
+            "P08",
+            "P09"
+          ],
+          "scope": "요청된 클래스 상세·심사·운영·공개/일정 정보 범위.",
+          "verification": "클래스 목록과 상세/심사 이력, 오픈·일정 정보는 접근 가능한 범위에서 별도 관측.",
+          "insufficient_or_negative_cases": "임시저장 상세 접근 성공이 오픈/일정 조회 성공을 뜻하지 않음; 외부 클래스 ID 미확인.",
+          "status": "candidate_not_approved"
+        }
+      ],
+      "verification_readiness": "predicate_expressible_actual_platform_evidence_not_verified",
+      "notes": "",
+      "additional_refs": [
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R02/taling-user-confirmation.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "output 관련 업무/상태/정책/미확인"
+        },
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/taling-db-research.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "workflow, design_inputs, unknowns"
+        }
+      ]
+    },
+    {
+      "id": "PL03-REGISTER",
+      "platform_id": "PL03",
+      "platform": "숨고",
+      "operation": "register",
+      "direct_function_evidence": {
+        "level": "documented_and_observed_control",
+        "finding": "공식 제공 서비스 추가 경로, 목록 및 추가 UI; 프로필 추가 후 표시 사용자 경험.",
+        "source_refs": [
+          "D3:S02",
+          "D3:S04",
+          "U3#/output/user_experience",
+          "R04:PL03-CREATE"
+        ],
+        "source_index": "D04 existing-evidence-review",
+        "remaining": "최초 프로필 등록·실제 서비스 추가 성공 및 고유 식별"
+      },
+      "delegation": "not_confirmed_do_not_execute",
+      "policy": "운영사 대행/자동화 허용 미확인; U3 unknowns/R05 auth_permission.",
+      "goal_variants": [
+        {
+          "id": "PL03-R01",
+          "name": "등록 목표",
+          "predicates": [
+            "P01",
+            "P02",
+            "P03",
+            "P04"
+          ],
+          "scope": "정확 고수 프로필 아래 승인한 제공 서비스 추가 및 해당 서비스의 필요한 설정 저장. 공통 프로필 정보는 승인 범위에 포함될 때만.",
+          "verification": "제공 서비스 관리 목록에 새 관계 확인, 해당 서비스별 상세 질문/선택 설정을 재조회. 공유 프로필 정보는 별도 승인 범위와 확인 근거.",
+          "insufficient_or_negative_cases": "추천 서비스, 목록 표시만 있고 필수 설정 미설정, 고객용 미리보기만으로 실제 공개/매칭 요청 수신 성공을 판단하지 않음.",
+          "status": "candidate_not_approved"
+        }
+      ],
+      "verification_readiness": "predicate_expressible_actual_platform_evidence_not_verified",
+      "notes": "",
+      "additional_refs": [
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R02/soomgo-user-confirmation.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "output 관련 업무/상태/정책/미확인"
+        },
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/soomgo-db-research.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "workflow, design_inputs, unknowns"
+        }
+      ]
+    },
+    {
+      "id": "PL03-UPDATE",
+      "platform_id": "PL03",
+      "platform": "숨고",
+      "operation": "update",
+      "direct_function_evidence": {
+        "level": "observed_control_and_documented",
+        "finding": "제공 서비스 편집, 보컬 매칭 질문과 프로필 편집 UI. 공고 끌어올리기 근거 없음.",
+        "source_refs": [
+          "D3:S05",
+          "U3#/output/screen_observations",
+          "R04:PL03-UPDATE"
+        ],
+        "source_index": "D04 existing-evidence-review",
+        "remaining": "저장 결과, 공유 필드 변경 영향, 세부 설정 허용"
+      },
+      "delegation": "not_confirmed_do_not_execute",
+      "policy": "운영사 대행/자동화 허용 미확인; U3 unknowns/R05 auth_permission.",
+      "goal_variants": [
+        {
+          "id": "PL03-U01",
+          "name": "정보 갱신 목표",
+          "predicates": [
+            "P01",
+            "P02",
+            "P03",
+            "P04"
+          ],
+          "scope": "정확 제공 서비스 또는 명시 승인된 프로필 정보 수정.",
+          "verification": "서비스별 질문·선택값 및 승인된 프로필 범위의 실제 저장값을 관리 화면에서 확인. 공유 프로필 변경의 다른 레슨 영향 구별.",
+          "insufficient_or_negative_cases": "편집 폼, 저장 활성화, 미리보기만으로 저장/공개 성공 추정 금지.",
+          "status": "candidate_not_approved"
+        }
+      ],
+      "verification_readiness": "predicate_expressible_actual_platform_evidence_not_verified",
+      "notes": "새 서비스 추가/기존 서비스 수정/대표 서비스 선택의 효과 구별. 실제 공개·요청 수신은 별도 목표이며 신규 견적/상담 자동화 제외.",
+      "additional_refs": [
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R02/soomgo-user-confirmation.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "output 관련 업무/상태/정책/미확인"
+        },
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/soomgo-db-research.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "workflow, design_inputs, unknowns"
+        }
+      ]
+    },
+    {
+      "id": "PL03-DELETE",
+      "platform_id": "PL03",
+      "platform": "숨고",
+      "operation": "delete",
+      "direct_function_evidence": {
+        "level": "documented_and_observed_control",
+        "finding": "공식 도움말 제공 서비스 삭제 및 개별 서비스 삭제 버튼. 프로필 전체 삭제와 구분.",
+        "source_refs": [
+          "D3:S02",
+          "U3#/output/screen_observations",
+          "R04#/platforms/2/objects"
+        ],
+        "source_index": "D04 existing-evidence-review",
+        "remaining": "삭제 후 공개/요청 수신·대표 서비스·채팅 영향 및 실제 성공"
+      },
+      "delegation": "not_confirmed_do_not_execute",
+      "policy": "운영사 대행/자동화 허용 미확인; U3 unknowns/R05 auth_permission.",
+      "goal_variants": [
+        {
+          "id": "PL03-D01",
+          "name": "삭제 목표",
+          "predicates": [
+            "P01",
+            "P02",
+            "P07"
+          ],
+          "scope": "해당 프로필과 정확 제공 서비스의 연결 제거. 프로필 전체나 다른 제공 서비스 삭제 아님.",
+          "verification": "해당 서비스 등록 목록의 제거 사실을 정확 관계로 확인; 대표 서비스·다른 레슨의 영향은 승인 및 실제 관측 범위 내 확인.",
+          "insufficient_or_negative_cases": "고객 검색 미노출, 요청 수신 중단 또는 세부 항목 초기화는 서비스 제거 근거 아님.",
+          "status": "candidate_not_approved"
+        }
+      ],
+      "verification_readiness": "predicate_expressible_actual_platform_evidence_not_verified",
+      "notes": "삭제 안내/UI 있음. 실제 삭제 후 대표 서비스·요청 수신·채팅 영향 미확인.",
+      "additional_refs": [
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R02/soomgo-user-confirmation.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "output 관련 업무/상태/정책/미확인"
+        },
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/soomgo-db-research.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "workflow, design_inputs, unknowns"
+        }
+      ]
+    },
+    {
+      "id": "PL03-READ",
+      "platform_id": "PL03",
+      "platform": "숨고",
+      "operation": "read",
+      "direct_function_evidence": {
+        "level": "observed",
+        "finding": "서비스 목록·프로필 미리보기·관리 창 조회.",
+        "source_refs": [
+          "D3:S04",
+          "D3:S05",
+          "D3:S06",
+          "R05:PL03-READ"
+        ],
+        "source_index": "D04 existing-evidence-review",
+        "remaining": "비로그인 공개/검색 노출과 관리 상태, ID/권한 대응"
+      },
+      "delegation": "not_confirmed_do_not_execute",
+      "policy": "운영사 대행/자동화 허용 미확인; U3 unknowns/R05 auth_permission.",
+      "goal_variants": [
+        {
+          "id": "PL03-Q01",
+          "name": "조회 목표",
+          "predicates": [
+            "P01",
+            "P02",
+            "P08",
+            "P09"
+          ],
+          "scope": "제공 서비스 목록·개별 서비스 설정·프로필 정보 중 요청된 범위.",
+          "verification": "목록, 서비스 편집 화면, 고객용 미리보기와 실제 공개 경로를 구별해 확인; 항목 미설정은 확인된 부재인 경우만 ABSENT.",
+          "insufficient_or_negative_cases": "미리보기에서 두 서비스명이 보인다고 비로그인 공개·검색/매칭 활성으로 판정하지 않음.",
+          "status": "candidate_not_approved"
+        }
+      ],
+      "verification_readiness": "predicate_expressible_actual_platform_evidence_not_verified",
+      "notes": "",
+      "additional_refs": [
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R02/soomgo-user-confirmation.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "output 관련 업무/상태/정책/미확인"
+        },
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/soomgo-db-research.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "workflow, design_inputs, unknowns"
+        }
+      ]
+    },
+    {
+      "id": "PL04-REGISTER",
+      "platform_id": "PL04",
+      "platform": "프람피",
+      "operation": "register",
+      "direct_function_evidence": {
+        "level": "observed_control_and_reported",
+        "finding": "프로필 3단계 및 기존 프로필 분야·자료 추가 UI. 사용자 분야 추가 경험.",
+        "source_refs": [
+          "D4:P01",
+          "D4:P04",
+          "D4:P06",
+          "U4:PP-U02",
+          "R02:PL04-CREATE"
+        ],
+        "source_index": "D04 existing-evidence-review",
+        "remaining": "최초 등록 및 분야 추가의 실제 저장·권한·반환"
+      },
+      "delegation": "not_confirmed_do_not_execute",
+      "policy": "R02 약관22조 무단 자동수집·계정 제3자 공유 제한 기록. 업무별 허용 근거 미확인(U4 PP-P01). 제한 우회 금지.",
+      "goal_variants": [
+        {
+          "id": "PL04-R01",
+          "name": "등록 목표",
+          "predicates": [
+            "P01",
+            "P02",
+            "P03",
+            "P04"
+          ],
+          "scope": "기존 전문가 프로필 아래 해당 레슨 분야 추가 및 소개·커리큘럼·시간/비용 등 승인한 정보 저장. 최초 프로필 생성은 별도 선행 목표 후보.",
+          "verification": "정확 프로필/분야 관계와 해당 분야 정보의 저장 확인; 공통 프로필·하위 항목 범위를 구별. 최초 프로필 완료나 공개가 목표라면 별도 근거 필요.",
+          "insufficient_or_negative_cases": "사진→소개→경력의 작성 단계, 다음/저장 버튼, 기존 분야의 존재만으로 신규 분야 등록 성공 판정 금지.",
+          "status": "candidate_not_approved"
+        }
+      ],
+      "verification_readiness": "predicate_expressible_actual_platform_evidence_not_verified",
+      "notes": "",
+      "additional_refs": [
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R02/prompie-user-confirmation.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "output 관련 업무/상태/정책/미확인"
+        },
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/prompie-db-research.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "workflow, design_inputs, unknowns"
+        }
+      ]
+    },
+    {
+      "id": "PL04-UPDATE",
+      "platform_id": "PL04",
+      "platform": "프람피",
+      "operation": "update",
+      "direct_function_evidence": {
+        "level": "observed_control",
+        "finding": "R02 기존 프로필/분야별 항목 편집·저장 UI 확인. R05 등록 후 편집 미관측은 관찰 범위 차이.",
+        "source_refs": [
+          "R02:PL04-UPDATE",
+          "U4:PP-F17",
+          "U4:PP-F24"
+        ],
+        "source_index": "D04 existing-evidence-review",
+        "remaining": "실제 저장·공개 효과 및 별도 갱신 기능"
+      },
+      "delegation": "not_confirmed_do_not_execute",
+      "policy": "R02 약관22조 무단 자동수집·계정 제3자 공유 제한 기록. 업무별 허용 근거 미확인(U4 PP-P01). 제한 우회 금지.",
+      "goal_variants": [
+        {
+          "id": "PL04-U01",
+          "name": "정보 갱신 목표",
+          "predicates": [
+            "P01",
+            "P02",
+            "P03",
+            "P04"
+          ],
+          "scope": "정확 분야의 정보 또는 명시 승인된 공유 프로필 정보 변경.",
+          "verification": "기존 프로필·분야별 정보 관리 화면에서 적용값 및 업무 대응 확인; 가격·시간 묶음의 단위와 하위 구성 확인.",
+          "insufficient_or_negative_cases": "R02 편집 UI와 사용자 경험은 실제 저장 성공 실증 아님; 포트폴리오/FAQ 편집만으로 레슨 분야 변경 성공 처리 금지.",
+          "status": "candidate_not_approved"
+        }
+      ],
+      "verification_readiness": "predicate_expressible_actual_platform_evidence_not_verified",
+      "notes": "",
+      "additional_refs": [
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R02/prompie-user-confirmation.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "output 관련 업무/상태/정책/미확인"
+        },
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/prompie-db-research.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "workflow, design_inputs, unknowns"
+        }
+      ]
+    },
+    {
+      "id": "PL04-DELETE",
+      "platform_id": "PL04",
+      "platform": "프람피",
+      "operation": "delete",
+      "direct_function_evidence": {
+        "level": "unknown_at_lesson_target",
+        "finding": "자료·비용/커리큘럼·FAQ의 하위 항목 삭제 UI는 있으나 레슨 분야 자체 제거/프로필 삭제와 다름.",
+        "source_refs": [
+          "U4:PP-F08",
+          "U4:PP-F24",
+          "U4:PP-F28",
+          "U4:PP-U13"
+        ],
+        "source_index": "D04 existing-evidence-review",
+        "remaining": "레슨 분야 제거·프로필 숨김/삭제의 경로, 조건, 결과"
+      },
+      "delegation": "not_confirmed_do_not_execute",
+      "policy": "R02 약관22조 무단 자동수집·계정 제3자 공유 제한 기록. 업무별 허용 근거 미확인(U4 PP-P01). 제한 우회 금지.",
+      "goal_variants": [
+        {
+          "id": "PL04-D01",
+          "name": "삭제 목표",
+          "predicates": [
+            "P01",
+            "P02",
+            "P07"
+          ],
+          "scope": "정확 레슨 분야 제거. 대상 삭제 기능 자체가 미확인인 조건부 정의.",
+          "verification": "분야 제거 기능과 권한 확인이 선행; 실제 제공 분야 목록/정확 관리 상세에서 대상 관계의 부재 입증.",
+          "insufficient_or_negative_cases": "FAQ·포트폴리오·비용 행 삭제 또는 전문가 프로필 숨김/삭제를 분야 제거로 간주하지 않음.",
+          "status": "candidate_not_approved"
+        }
+      ],
+      "verification_readiness": "predicate_expressible_actual_platform_evidence_not_verified",
+      "notes": "레슨 분야 삭제 경로·조건·결과 미확인; 지원 확정 금지.",
+      "additional_refs": [
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R02/prompie-user-confirmation.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "output 관련 업무/상태/정책/미확인"
+        },
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/prompie-db-research.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "workflow, design_inputs, unknowns"
+        }
+      ]
+    },
+    {
+      "id": "PL04-READ",
+      "platform_id": "PL04",
+      "platform": "프람피",
+      "operation": "read",
+      "direct_function_evidence": {
+        "level": "observed_existing_profile_by_R02",
+        "finding": "R02 내 프로필 및 항목별 설정 조회 관찰; R05의 신규 등록 화면 조사에서는 완료 후 조회 미관측.",
+        "source_refs": [
+          "R02:PL04-READ",
+          "U4#/output/fields",
+          "D4#/unknowns"
+        ],
+        "source_index": "D04 existing-evidence-review",
+        "remaining": "정확 분야 ID·권한·공개/관리 정보 대응"
+      },
+      "delegation": "not_confirmed_do_not_execute",
+      "policy": "R02 약관22조 무단 자동수집·계정 제3자 공유 제한 기록. 업무별 허용 근거 미확인(U4 PP-P01). 제한 우회 금지.",
+      "goal_variants": [
+        {
+          "id": "PL04-Q01",
+          "name": "조회 목표",
+          "predicates": [
+            "P01",
+            "P02",
+            "P08",
+            "P09"
+          ],
+          "scope": "전문가 프로필·분야별 레슨 정보 중 요청 범위.",
+          "verification": "R02 기존 관리화면의 분야별 조회 경로를 근거로 대상/항목 확인. R05 신규 작성 조사와 관찰 범위가 다름.",
+          "insufficient_or_negative_cases": "현재 공개, 분야별 권한, 정확 고유 ID 및 모든 정보 조회 가능성은 미확인.",
+          "status": "candidate_not_approved"
+        }
+      ],
+      "verification_readiness": "predicate_expressible_actual_platform_evidence_not_verified",
+      "notes": "",
+      "additional_refs": [
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R02/prompie-user-confirmation.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "output 관련 업무/상태/정책/미확인"
+        },
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/prompie-db-research.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "workflow, design_inputs, unknowns"
+        }
+      ]
+    },
+    {
+      "id": "PL05-REGISTER",
+      "platform_id": "PL05",
+      "platform": "뮬",
+      "operation": "register",
+      "direct_function_evidence": {
+        "level": "observed_control_and_reported",
+        "finding": "글쓰기 양식·약관동의·저장 UI; 등록 후 공개 경험.",
+        "source_refs": [
+          "D5:M05",
+          "U5:MU-U01",
+          "R02:PL05-CREATE"
+        ],
+        "source_index": "D04 existing-evidence-review",
+        "remaining": "실제 저장·게시 ID/공개 확인, 동일 글 신규 등록 정책"
+      },
+      "delegation": "not_confirmed_do_not_execute",
+      "policy": "동의 없는 자동수집 금지, 동일 글 반복 신규 게시 제한 및 최신글 이용 안내. 대행 허용 미확인(U5 MU-P01/MU-P03/MU-P05).",
+      "goal_variants": [
+        {
+          "id": "PL05-R01",
+          "name": "등록 목표",
+          "predicates": [
+            "P01",
+            "P02",
+            "P03",
+            "P04",
+            "P06"
+          ],
+          "scope": "개인레슨 신규 게시물 생성 및 승인된 공개 범위에서 게시.",
+          "verification": "신규 등록과 대응되는 게시물 참조, 제목·본문·가격/지역·승인 첨부의 저장/공개 범위 확인; 공개 필드와 관리 전용 필드 구별.",
+          "insufficient_or_negative_cases": "글쓰기/저장 버튼, 기존 같은 글, 목록 번호와 공유 URL의 미검증 대응은 등록 성공 근거 아님.",
+          "status": "candidate_not_approved"
+        }
+      ],
+      "verification_readiness": "predicate_expressible_actual_platform_evidence_not_verified",
+      "notes": "",
+      "additional_refs": [
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R02/mule-user-confirmation.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "output 관련 업무/상태/정책/미확인"
+        },
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/mule-db-research.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "workflow, design_inputs, unknowns"
+        }
+      ]
+    },
+    {
+      "id": "PL05-UPDATE",
+      "platform_id": "PL05",
+      "platform": "뮬",
+      "operation": "update",
+      "direct_function_evidence": {
+        "level": "documented_observed_control_and_reported",
+        "finding": "R02 자기 글 수정 양식 및 최신글 올리기 관찰, R05 공식 공지에 최신글 올리기 및 중복 게시 제재. R05 수정 화면 미관측은 범위 차이.",
+        "source_refs": [
+          "U5:MU-F17",
+          "U5:MU-P01",
+          "U5:MU-U06",
+          "D5:M03",
+          "R02:PL05-UPDATE",
+          "R05:PL05-RENEW"
+        ],
+        "source_index": "D04 existing-evidence-review",
+        "remaining": "갱신 간격·횟수/비용·전후 ID·작성일 및 실제 성공"
+      },
+      "delegation": "not_confirmed_do_not_execute",
+      "policy": "동의 없는 자동수집 금지, 동일 글 반복 신규 게시 제한 및 최신글 이용 안내. 대행 허용 미확인(U5 MU-P01/MU-P03/MU-P05).",
+      "goal_variants": [
+        {
+          "id": "PL05-U01",
+          "name": "기존 게시물 정보 갱신",
+          "predicates": [
+            "P01",
+            "P02",
+            "P03",
+            "P04"
+          ],
+          "scope": "동일 게시물의 승인된 수정 정보 저장.",
+          "verification": "기존 글의 수정 양식/관리 결과 및 변경값 확인. 공개 변경이 목표이면 공개 변형 사용.",
+          "insufficient_or_negative_cases": "기존 글 공개 상태 유지나 편집 입력만으로 변경 성공 판정 금지.",
+          "status": "candidate_not_approved"
+        },
+        {
+          "id": "PL05-U02",
+          "name": "최신글 올리기",
+          "predicates": [
+            "P01",
+            "P02",
+            "P03",
+            "P10"
+          ],
+          "scope": "동일 게시물에 대해 승인된 끌어올리기 효과.",
+          "verification": "최신글 올리기의 공식 완료 증거 또는 의미 검증된 갱신 전후값, 동일 게시물 참조 확인.",
+          "insufficient_or_negative_cases": "게시물이 계속 공개됨, 단순 작성일/목록 위치 변화, 새 글 생성은 증거 아님.",
+          "status": "candidate_not_approved"
+        },
+        {
+          "id": "PL05-U03",
+          "name": "공개 정보 갱신",
+          "predicates": [
+            "P01",
+            "P02",
+            "P03",
+            "P04",
+            "P06"
+          ],
+          "scope": "동일 게시물 공개 항목 변경.",
+          "verification": "해당 공개 상세에서 변경값과 게시물 동일성 확인.",
+          "insufficient_or_negative_cases": "공개 여부만으로 변경 내용의 정확성 증명 불가.",
+          "status": "candidate_not_approved"
+        }
+      ],
+      "verification_readiness": "predicate_expressible_actual_platform_evidence_not_verified",
+      "notes": "같은 글 반복 신규 게시 대신 공식 최신글 올리기 안내. 갱신 ID/시각/간격/비용/성공 표시는 미확인. 프리미엄 결제 자동 포함 금지.",
+      "additional_refs": [
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R02/mule-user-confirmation.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "output 관련 업무/상태/정책/미확인"
+        },
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/mule-db-research.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "workflow, design_inputs, unknowns"
+        }
+      ]
+    },
+    {
+      "id": "PL05-DELETE",
+      "platform_id": "PL05",
+      "platform": "뮬",
+      "operation": "delete",
+      "direct_function_evidence": {
+        "level": "observed_control",
+        "finding": "본인 글 하단 삭제 UI 기록.",
+        "source_refs": [
+          "U5:MU-F17"
+        ],
+        "source_index": "D04 existing-evidence-review",
+        "remaining": "삭제 결과·권한·복원 조건; 악기장터 규칙의 레슨 적용 여부 미확인"
+      },
+      "delegation": "not_confirmed_do_not_execute",
+      "policy": "동의 없는 자동수집 금지, 동일 글 반복 신규 게시 제한 및 최신글 이용 안내. 대행 허용 미확인(U5 MU-P01/MU-P03/MU-P05).",
+      "goal_variants": [
+        {
+          "id": "PL05-D01",
+          "name": "삭제 목표",
+          "predicates": [
+            "P01",
+            "P02",
+            "P07"
+          ],
+          "scope": "정확 개인레슨 게시물 삭제.",
+          "verification": "기존 게시물 참조/작성 권한, 정확한 삭제 결과 및 관리 범위의 부재를 입증.",
+          "insufficient_or_negative_cases": "목록에서 밀려남, 검색 미표시, 접근 실패, 장터의 삭제 규칙을 개인레슨에 일반화 금지.",
+          "status": "candidate_not_approved"
+        }
+      ],
+      "verification_readiness": "predicate_expressible_actual_platform_evidence_not_verified",
+      "notes": "삭제 UI 근거만. 실제 삭제·복구 결과 미확인.",
+      "additional_refs": [
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R02/mule-user-confirmation.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "output 관련 업무/상태/정책/미확인"
+        },
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/mule-db-research.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "workflow, design_inputs, unknowns"
+        }
+      ]
+    },
+    {
+      "id": "PL05-READ",
+      "platform_id": "PL05",
+      "platform": "뮬",
+      "operation": "read",
+      "direct_function_evidence": {
+        "level": "observed",
+        "finding": "기존 글 상세·공유 주소 및 본인 글 조회 사용자 경험.",
+        "source_refs": [
+          "D5:M06",
+          "U5:MU-U06",
+          "R05:PL05-READ"
+        ],
+        "source_index": "D04 existing-evidence-review",
+        "remaining": "목록 번호-상세 주소 대응, 관리 권한·실제 최신 상태"
+      },
+      "delegation": "not_confirmed_do_not_execute",
+      "policy": "동의 없는 자동수집 금지, 동일 글 반복 신규 게시 제한 및 최신글 이용 안내. 대행 허용 미확인(U5 MU-P01/MU-P03/MU-P05).",
+      "goal_variants": [
+        {
+          "id": "PL05-Q01",
+          "name": "조회 목표",
+          "predicates": [
+            "P01",
+            "P02",
+            "P08",
+            "P09"
+          ],
+          "scope": "개인레슨 게시물 목록/상세 중 요청한 범위.",
+          "verification": "공개 상세/공유 주소/작성 표시 및 필요시 허용된 본인 관리 경로에서 정확 정보 확인.",
+          "insufficient_or_negative_cases": "검색 실행 결과/모든 글 조회 보장 없음. 목록 번호와 공유 ID 관계 및 갱신 시각의 의미 미확인.",
+          "status": "candidate_not_approved"
+        }
+      ],
+      "verification_readiness": "predicate_expressible_actual_platform_evidence_not_verified",
+      "notes": "",
+      "additional_refs": [
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R02/mule-user-confirmation.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "output 관련 업무/상태/정책/미확인"
+        },
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/mule-db-research.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "workflow, design_inputs, unknowns"
+        }
+      ]
+    },
+    {
+      "id": "PL06-REGISTER",
+      "platform_id": "PL06",
+      "platform": "힙합플레이야",
+      "operation": "register",
+      "direct_function_evidence": {
+        "level": "observed_control_and_reported",
+        "finding": "작성·옵션·등록/임시저장 UI 및 사용자 반복 신규 등록 경험.",
+        "source_refs": [
+          "D6:HP05",
+          "D6:HP06",
+          "U6:HP-U03",
+          "R05:PL06-CREATE"
+        ],
+        "source_index": "D04 existing-evidence-review",
+        "remaining": "실제 저장·현재 게시/가입 제한, 동일글 재등록 허용"
+      },
+      "delegation": "not_confirmed_do_not_execute",
+      "policy": "과거 가입·게시 제한 자료와 현재 정책 차이 미확인. 같은 내용 매일 재등록·대행·자동화 허용 근거 없음(U6 HP-P03; D6 HP03/HP04).",
+      "goal_variants": [
+        {
+          "id": "PL06-R01",
+          "name": "등록 목표",
+          "predicates": [
+            "P01",
+            "P02",
+            "P03",
+            "P04",
+            "P06"
+          ],
+          "scope": "홍보 게시판 신규 레슨 게시물 생성 및 승인 공개 범위에 게시.",
+          "verification": "새 글 참조와 현재 업무의 등록 결과를 대응; 공개 상세/관리 범위에서 제목·분류·본문·첨부 등 승인값 확인.",
+          "insufficient_or_negative_cases": "임시저장·등록 버튼, 같은 내용의 기존 글은 신규 성공 아님. 같은 글 반복 등록 경험은 공식 허용 아님.",
+          "status": "candidate_not_approved"
+        }
+      ],
+      "verification_readiness": "predicate_expressible_actual_platform_evidence_not_verified",
+      "notes": "",
+      "additional_refs": [
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R02/hiphopplaya-user-confirmation.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "output 관련 업무/상태/정책/미확인"
+        },
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/hiphopplaya-db-research.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "workflow, design_inputs, unknowns"
+        }
+      ]
+    },
+    {
+      "id": "PL06-UPDATE",
+      "platform_id": "PL06",
+      "platform": "힙합플레이야",
+      "operation": "update",
+      "direct_function_evidence": {
+        "level": "unknown",
+        "finding": "기존 글 작성자 수정·끌어올리기 경로 미관측. 새 글 반복 등록 경험은 기존 글 갱신 기능 근거 아님.",
+        "source_refs": [
+          "U6#/output/unknowns",
+          "R05:PL06-UPDATE",
+          "R05:PL06-RENEW"
+        ],
+        "source_index": "D04 existing-evidence-review",
+        "remaining": "수정·갱신 기능, 정책 및 결과"
+      },
+      "delegation": "not_confirmed_do_not_execute",
+      "policy": "과거 가입·게시 제한 자료와 현재 정책 차이 미확인. 같은 내용 매일 재등록·대행·자동화 허용 근거 없음(U6 HP-P03; D6 HP03/HP04).",
+      "goal_variants": [
+        {
+          "id": "PL06-U01",
+          "name": "정보 갱신 목표",
+          "predicates": [
+            "P01",
+            "P02",
+            "P03",
+            "P04"
+          ],
+          "scope": "동일 기존 게시물의 정보 변경. 해당 기능 자체가 미확인인 조건부 목표.",
+          "verification": "작성자 수정 경로, 권한 및 동일 ID·변경값의 검증 가능한 저장/공개 확인 방법 확보가 선행.",
+          "insufficient_or_negative_cases": "기존 모집 내용 복사 후 신규 글 등록을 기존 글 갱신으로 간주 금지.",
+          "status": "candidate_not_approved"
+        }
+      ],
+      "verification_readiness": "predicate_expressible_actual_platform_evidence_not_verified",
+      "notes": "끌어올리기·수정 기능/결과 미확인. 기존과 동일한 글을 새로 등록하는 것은 별도 등록 효과이며 정책 허용이 선행.",
+      "additional_refs": [
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R02/hiphopplaya-user-confirmation.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "output 관련 업무/상태/정책/미확인"
+        },
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/hiphopplaya-db-research.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "workflow, design_inputs, unknowns"
+        }
+      ]
+    },
+    {
+      "id": "PL06-DELETE",
+      "platform_id": "PL06",
+      "platform": "힙합플레이야",
+      "operation": "delete",
+      "direct_function_evidence": {
+        "level": "unknown",
+        "finding": "본인 글 삭제 절차 미확인.",
+        "source_refs": [
+          "U6#/output/unknowns"
+        ],
+        "source_index": "D04 existing-evidence-review",
+        "remaining": "삭제 UI·권한·결과"
+      },
+      "delegation": "not_confirmed_do_not_execute",
+      "policy": "과거 가입·게시 제한 자료와 현재 정책 차이 미확인. 같은 내용 매일 재등록·대행·자동화 허용 근거 없음(U6 HP-P03; D6 HP03/HP04).",
+      "goal_variants": [
+        {
+          "id": "PL06-D01",
+          "name": "삭제 목표",
+          "predicates": [
+            "P01",
+            "P02",
+            "P07"
+          ],
+          "scope": "정확 홍보 게시물 삭제. 경로 및 허용 미확인.",
+          "verification": "삭제 지원/권한 확인 후 정확 게시물 삭제 결과·관리 범위 부재 증거 확인.",
+          "insufficient_or_negative_cases": "공개 글을 찾지 못함, 목록 순위 하락, 타인 글 삭제 등으로 성공 추정 금지.",
+          "status": "candidate_not_approved"
+        }
+      ],
+      "verification_readiness": "predicate_expressible_actual_platform_evidence_not_verified",
+      "notes": "삭제 기능 자체 미확인.",
+      "additional_refs": [
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R02/hiphopplaya-user-confirmation.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "output 관련 업무/상태/정책/미확인"
+        },
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/hiphopplaya-db-research.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "workflow, design_inputs, unknowns"
+        }
+      ]
+    },
+    {
+      "id": "PL06-READ",
+      "platform_id": "PL06",
+      "platform": "힙합플레이야",
+      "operation": "read",
+      "direct_function_evidence": {
+        "level": "observed_public",
+        "finding": "공개 목록 및 기존 공개 레슨 상세 조회.",
+        "source_refs": [
+          "D6:HP01",
+          "D6:HP02",
+          "R04:PL06-READ"
+        ],
+        "source_index": "D04 existing-evidence-review",
+        "remaining": "본인 관리 목록·작성자 권한·정확한 ID/조회 지원"
+      },
+      "delegation": "not_confirmed_do_not_execute",
+      "policy": "과거 가입·게시 제한 자료와 현재 정책 차이 미확인. 같은 내용 매일 재등록·대행·자동화 허용 근거 없음(U6 HP-P03; D6 HP03/HP04).",
+      "goal_variants": [
+        {
+          "id": "PL06-Q01",
+          "name": "조회 목표",
+          "predicates": [
+            "P01",
+            "P02",
+            "P08",
+            "P09"
+          ],
+          "scope": "홍보 게시판 공개 목록/상세 또는 확인된 관리 범위.",
+          "verification": "기존 공개 사례의 상세 식별·요청 정보 확인. 본인 목록/관리 정보는 별도 확인된 범위에서만.",
+          "insufficient_or_negative_cases": "공개 URL/글번호로 작성자 권한 및 모든 관리 정보 조회를 추정하지 않음.",
+          "status": "candidate_not_approved"
+        }
+      ],
+      "verification_readiness": "predicate_expressible_actual_platform_evidence_not_verified",
+      "notes": "",
+      "additional_refs": [
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R02/hiphopplaya-user-confirmation.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "output 관련 업무/상태/정책/미확인"
+        },
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/hiphopplaya-db-research.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "workflow, design_inputs, unknowns"
+        }
+      ]
+    },
+    {
+      "id": "PL07-REGISTER",
+      "platform_id": "PL07",
+      "platform": "힙합LE",
+      "operation": "register",
+      "direct_function_evidence": {
+        "level": "observed_control_and_reported",
+        "finding": "쓰기 화면 및 가격 입력, 사용자 등록 후 공개 경험. 게재 제한 적용.",
+        "source_refs": [
+          "D7:LE02",
+          "D7:LE07",
+          "U7:LE-U01",
+          "R05:PL07-CREATE"
+        ],
+        "source_index": "D04 existing-evidence-review",
+        "remaining": "실제 접수/게시·가입 제한·기산점/유사 판정"
+      },
+      "delegation": "not_confirmed_do_not_execute",
+      "policy": "R05 이용규칙 타인 계정/대리 사용 제한 기록(D7 LE05; R05 auth_permission prohibited). 해당 제한 방식 차단. 2일/3일 공지 불일치와 현재 계산 방식 미확인. 대행 방식 전체의 적법성/공식 허용 미확인.",
+      "goal_variants": [
+        {
+          "id": "PL07-R01",
+          "name": "등록 목표",
+          "predicates": [
+            "P01",
+            "P02",
+            "P03",
+            "P04",
+            "P06"
+          ],
+          "scope": "레슨 분류 신규 게시물 생성 및 승인 공개 범위에 게시.",
+          "verification": "현재 업무와 신규 글 참조 대응, 레슨 분류·제목·별도 가격·본문/첨부 등 적용범위 확인.",
+          "insufficient_or_negative_cases": "쓰기 화면과 기존 공개 상세만으로 신규 성공 아님. 게재 제한 통과·정확 업무 허용은 실행 전에 별도 검증.",
+          "status": "candidate_not_approved"
+        }
+      ],
+      "verification_readiness": "predicate_expressible_actual_platform_evidence_not_verified",
+      "notes": "",
+      "additional_refs": [
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R02/hiphople-user-confirmation.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "output 관련 업무/상태/정책/미확인"
+        },
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/hiphople-db-research.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "workflow, design_inputs, unknowns"
+        }
+      ]
+    },
+    {
+      "id": "PL07-UPDATE",
+      "platform_id": "PL07",
+      "platform": "힙합LE",
+      "operation": "update",
+      "direct_function_evidence": {
+        "level": "unknown",
+        "finding": "기존 글 수정·끌어올리기 경로 미확인. 2일 공지는 유사 신규 게시 제한이지 갱신 기능의 증거 아님.",
+        "source_refs": [
+          "U7:LE-U05",
+          "U7#/output/unknowns",
+          "R05:PL07-UPDATE",
+          "R05:PL07-RENEW"
+        ],
+        "source_index": "D04 existing-evidence-review",
+        "remaining": "수정·갱신 기능 및 결과"
+      },
+      "delegation": "not_confirmed_do_not_execute",
+      "policy": "R05 이용규칙 타인 계정/대리 사용 제한 기록(D7 LE05; R05 auth_permission prohibited). 해당 제한 방식 차단. 2일/3일 공지 불일치와 현재 계산 방식 미확인. 대행 방식 전체의 적법성/공식 허용 미확인.",
+      "goal_variants": [
+        {
+          "id": "PL07-U01",
+          "name": "정보 갱신 목표",
+          "predicates": [
+            "P01",
+            "P02",
+            "P03",
+            "P04"
+          ],
+          "scope": "동일 레슨 게시물의 승인된 정보 변경. 기능 미확인인 조건부 목표.",
+          "verification": "정확 작성자 편집 경로 및 권한·동일 대상 변경값 확인 방법 확보 후 판단.",
+          "insufficient_or_negative_cases": "2일/3일 게재 간격 공지는 갱신 기능 또는 갱신 완료 증거 아님.",
+          "status": "candidate_not_approved"
+        }
+      ],
+      "verification_readiness": "predicate_expressible_actual_platform_evidence_not_verified",
+      "notes": "기존 글 수정/끌어올리기 기능·결과 미확인. 제한된 대리 계정 사용 방식 차단.",
+      "additional_refs": [
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R02/hiphople-user-confirmation.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "output 관련 업무/상태/정책/미확인"
+        },
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/hiphople-db-research.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "workflow, design_inputs, unknowns"
+        }
+      ]
+    },
+    {
+      "id": "PL07-DELETE",
+      "platform_id": "PL07",
+      "platform": "힙합LE",
+      "operation": "delete",
+      "direct_function_evidence": {
+        "level": "unknown",
+        "finding": "레슨 게시물 삭제 기능·완료 결과 미확인.",
+        "source_refs": [
+          "U7#/output/unknowns"
+        ],
+        "source_index": "D04 existing-evidence-review",
+        "remaining": "삭제 UI·권한·결과"
+      },
+      "delegation": "not_confirmed_do_not_execute",
+      "policy": "R05 이용규칙 타인 계정/대리 사용 제한 기록(D7 LE05; R05 auth_permission prohibited). 해당 제한 방식 차단. 2일/3일 공지 불일치와 현재 계산 방식 미확인. 대행 방식 전체의 적법성/공식 허용 미확인.",
+      "goal_variants": [
+        {
+          "id": "PL07-D01",
+          "name": "삭제 목표",
+          "predicates": [
+            "P01",
+            "P02",
+            "P07"
+          ],
+          "scope": "정확 레슨 게시물 삭제. 기능 미확인인 조건부 정의.",
+          "verification": "지원 및 권한 검증 후 정확 삭제 결과 및 충분한 부재 근거 확인.",
+          "insufficient_or_negative_cases": "게시 제한, 비공개/검색 누락, 조회 오류를 삭제 성공으로 판단하지 않음.",
+          "status": "candidate_not_approved"
+        }
+      ],
+      "verification_readiness": "predicate_expressible_actual_platform_evidence_not_verified",
+      "notes": "실제 삭제 기능·조건·결과 미확인.",
+      "additional_refs": [
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R02/hiphople-user-confirmation.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "output 관련 업무/상태/정책/미확인"
+        },
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/hiphople-db-research.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "workflow, design_inputs, unknowns"
+        }
+      ]
+    },
+    {
+      "id": "PL07-READ",
+      "platform_id": "PL07",
+      "platform": "힙합LE",
+      "operation": "read",
+      "direct_function_evidence": {
+        "level": "observed_public",
+        "finding": "공개 목록 및 기존 공개 상세 확인; 내 글 UI 관찰.",
+        "source_refs": [
+          "D7:LE01",
+          "D7:LE03",
+          "R04:PL07-READ"
+        ],
+        "source_index": "D04 existing-evidence-review",
+        "remaining": "본인 관리 상세·작성자 권한·안정 ID 대응"
+      },
+      "delegation": "not_confirmed_do_not_execute",
+      "policy": "R05 이용규칙 타인 계정/대리 사용 제한 기록(D7 LE05; R05 auth_permission prohibited). 해당 제한 방식 차단. 2일/3일 공지 불일치와 현재 계산 방식 미확인. 대행 방식 전체의 적법성/공식 허용 미확인.",
+      "goal_variants": [
+        {
+          "id": "PL07-Q01",
+          "name": "조회 목표",
+          "predicates": [
+            "P01",
+            "P02",
+            "P08",
+            "P09"
+          ],
+          "scope": "레슨 게시물 공개 목록/상세 또는 확인된 본인 관리 범위.",
+          "verification": "해당 글 참조와 분류·별도 가격/본문 등 요청된 정보를 확인. 내 글 UI는 관리 권한 증거와 구별.",
+          "insufficient_or_negative_cases": "가격 미표시를 0원 또는 미설정으로 추정 금지. 공개 조회 성공을 대리 권한으로 해석 금지.",
+          "status": "candidate_not_approved"
+        }
+      ],
+      "verification_readiness": "predicate_expressible_actual_platform_evidence_not_verified",
+      "notes": "",
+      "additional_refs": [
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R02/hiphople-user-confirmation.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "output 관련 업무/상태/정책/미확인"
+        },
+        {
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/hiphople-db-research.json",
+          "ref": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+          "scope": "workflow, design_inputs, unknowns"
+        }
+      ]
+    }
+  ],
+  "additional_goal_candidates": [
+    {
+      "platform": "크몽",
+      "goal": "심사 승인/공개/판매 가능",
+      "predicates": [
+        "P01",
+        "P02",
+        "P03",
+        "P11"
+      ],
+      "separate_conditions": "공개 목표 P06+공개 적용값 P04, 판매 가능 목표 P12를 각각 별도 선택. 새 등록 제출의 결과를 추후 현재 공개 상태만으로 소급 변경하지 않음."
+    },
+    {
+      "platform": "탈잉",
+      "goal": "클래스 심사 승인/실제 공개/신청 가능",
+      "predicates": [
+        "P01",
+        "P02",
+        "P03",
+        "P11"
+      ],
+      "separate_conditions": "공개 목표 P06+공개 적용값 P04, 신청 가능 P12 및 해당 일정/장소 등 필수 조건. 일정 업무 자체는 범위 승인 필요."
+    },
+    {
+      "platform": "숨고·프람피",
+      "goal": "실제 고객 공개 및 제공 활성",
+      "predicates": [
+        "P01",
+        "P02",
+        "P03",
+        "P06"
+      ],
+      "separate_conditions": "공개 정보 P04, 운영 활성 P12는 각각 별도. 매칭 요청 수신/성사 보장 아님. 실제 제공 활성의 근거 미확인."
+    }
+  ],
+  "result_rule": {
+    "UNDETERMINED": "수락된 목표 처리 미종료",
+    "CONFIRMED": "종료 + 정확 대상·업무 대응 + 시도 확인 + 모든 선택 목표 필수 조건 확인",
+    "FAILED": "종료 + 시도 확인 + 정확 업무/대상에 대응하는 확정적 목표 미달성 근거. 일시적 미충족/오류/조회 실패는 불충분.",
+    "UNKNOWN": "종료 + 시도/목표 결과 근거 부족; 임의 재실행 금지",
+    "NOT_REACHED": "종료 + 미시도 확인; 이미 목표 충족에 대한 무변경 성공 정책은 별도 미확정",
+    "not_accepted": "결과 미생성/집계 제외",
+    "predicate_verdict_note": "satisfied/final_unsatisfied/unknown/not_yet_satisfied는 검증 함수의 근거 판단용 보조 결과이지 새 저장 상태 축 또는 확정된 API enum 아님."
+  },
+  "representation_review": [
+    {
+      "id": "G01",
+      "decision": "새 공통 상태값 추가 없이 표현 가능",
+      "detail": "목표별 필요한 외부 상태값과 관측값, 승인값 비교 및 업무 효과 증거의 결합으로 28개 업무 행과 세부 목표 표현 가능. 업무 종류/목표 유형/검증 규칙/근거는 상태값이 아니라 계약 데이터."
+    },
+    {
+      "id": "G02",
+      "decision": "정확 업무-외부 효과 대응 정보 필요",
+      "detail": "신규 생성 전후 식별자, 제출/변경안/심사 참조, 권한·조회 범위, 시도 및 응답 시점, 관측 시점, 업무별 근거/인과 관계. 현재 값이 일치한다는 사실만으로 원래 실행 성공 판단 금지."
+    },
+    {
+      "id": "G03",
+      "decision": "목표별 적용값 비교 계약 필요",
+      "detail": "승인된 항목·자료·단위·명시적 제거의 의미 및 관리/제출/공개 범위. 확인 항목별 PRESENT/ABSENT/UNKNOWN과 마지막 확인값 유지. 비교 불가 시 UNKNOWN."
+    },
+    {
+      "id": "G04",
+      "decision": "갱신의 시간/효과 증거 필요",
+      "detail": "뮬 최신글 올리기는 동일 대상에 발생한 갱신 이벤트의 증거가 필요. 현재 PUBLIC/ACTIVE나 존재값만으로 표현 불가. 갱신 시각/이력/공식 응답의 의미 확인 필요; 새로운 외부 상태 축을 선결정할 필요 없음."
+    },
+    {
+      "id": "G05",
+      "decision": "플랫폼별 실제 검증 가능성 미확정",
+      "detail": "모든 실제 대행 허용, 영구 ID·정확 권한, 접수/저장/삭제/갱신 완료 확인 수단, 데이터 항목별 확인 경로·실행 시험이 미검증. 프람피·힙합플레이야·힙합LE 삭제 및 두 힙합 플랫폼의 기존 대상 갱신은 기능 자체도 미확인. 미지원으로 확정하지도 실행 가능으로 표시하지도 않음."
+    },
+    {
+      "id": "G06",
+      "decision": "심사 후 공개 및 운영 목표 별도",
+      "detail": "크몽·탈잉 등록의 기본 목표를 심사 제출로 권장하되 R01 승인 필요. 실제 공개·신청 가능 요구가 있다면 별도 목표로 정의하며 사용자 요청 기반 후속 조회·인증 폐기와 충돌하지 않도록 한다. 숨고/프람피 공개/활성 역시 별도. 자동 장기 모니터링 없음."
+    }
+  ],
+  "deferred": [
+    "플랫폼별 정확 업무 목표와 제공 범위 R01 승인; 필드 및 반영 범위·의미 비교 기준 후속",
+    "실제 완료 관측 및 플랫폼 권한·정책 확인, 정확 ID/접수·갱신·삭제 증거 검증(별도 승인 전 신규 조사/실행 없음)",
+    "D08 삭제·연결 해제·기록 보존; W03~W05 동작/상태 전이 연결; W06 오류 및 재조회/재시도 정책",
+    "별도 공개/활성/일정 목표 지원 여부와 사용자 요청 기반 후속 확인, 공유 영향 범위"
+  ],
+  "validation": {
+    "method": "작성 시 구조·참조 검증(7×4, ID, predicate-state ref/값) 및 synthetic predicate 평가. 각 목표 변형에 동일 11개 긍정·부정 시나리오 적용. 구현/실제 플랫폼 테스트 아님.",
+    "platform_count": 7,
+    "operation_count": 28,
+    "goal_variant_count": 34,
+    "predicate_count": 12,
+    "synthetic_case_count": 374,
+    "synthetic_passed": 374,
+    "cases": [
+      {
+        "goal_id": "PL01-R01",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL01-R01",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "unknown",
+            "P04": "unknown",
+            "P05": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-R01",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-R01",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-R01",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-R01",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "final_unsatisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL01-R01",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "not_yet_satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-R01",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL01-R01",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-R01",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL01-R01",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL01-U01",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL01-U01",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "unknown",
+            "P04": "unknown",
+            "P05": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-U01",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-U01",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-U01",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-U01",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "final_unsatisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL01-U01",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "not_yet_satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-U01",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL01-U01",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-U01",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL01-U01",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL01-U02",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL01-U02",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "unknown",
+            "P04": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-U02",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-U02",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-U02",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-U02",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "final_unsatisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL01-U02",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "not_yet_satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-U02",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL01-U02",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-U02",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL01-U02",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL01-U03",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL01-U03",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "unknown",
+            "P04": "unknown",
+            "P06": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-U03",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-U03",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-U03",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-U03",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "final_unsatisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL01-U03",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "not_yet_satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-U03",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL01-U03",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-U03",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL01-U03",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL01-D01",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL01-D01",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-D01",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-D01",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-D01",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-D01",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "final_unsatisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL01-D01",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "not_yet_satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-D01",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL01-D01",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-D01",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL01-D01",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL01-Q01",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL01-Q01",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "unknown",
+            "P09": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-Q01",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-Q01",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-Q01",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-Q01",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "final_unsatisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL01-Q01",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "not_yet_satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-Q01",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL01-Q01",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL01-Q01",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL01-Q01",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL02-R01",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL02-R01",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "unknown",
+            "P04": "unknown",
+            "P05": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-R01",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-R01",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-R01",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-R01",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "final_unsatisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL02-R01",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "not_yet_satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-R01",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL02-R01",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-R01",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL02-R01",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL02-U01",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL02-U01",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "unknown",
+            "P04": "unknown",
+            "P05": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-U01",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-U01",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-U01",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-U01",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "final_unsatisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL02-U01",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "not_yet_satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-U01",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL02-U01",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-U01",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL02-U01",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P05": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL02-U02",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL02-U02",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "unknown",
+            "P04": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-U02",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-U02",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-U02",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-U02",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "final_unsatisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL02-U02",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "not_yet_satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-U02",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL02-U02",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-U02",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL02-U02",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL02-U03",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL02-U03",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "unknown",
+            "P04": "unknown",
+            "P06": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-U03",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-U03",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-U03",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-U03",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "final_unsatisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL02-U03",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "not_yet_satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-U03",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL02-U03",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-U03",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL02-U03",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL02-D01",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL02-D01",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-D01",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-D01",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-D01",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-D01",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "final_unsatisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL02-D01",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "not_yet_satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-D01",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL02-D01",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-D01",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL02-D01",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL02-Q01",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL02-Q01",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "unknown",
+            "P09": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-Q01",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-Q01",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-Q01",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-Q01",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "final_unsatisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL02-Q01",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "not_yet_satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-Q01",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL02-Q01",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL02-Q01",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL02-Q01",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL03-R01",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL03-R01",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "unknown",
+            "P04": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL03-R01",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL03-R01",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL03-R01",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL03-R01",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "final_unsatisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL03-R01",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "not_yet_satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL03-R01",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL03-R01",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL03-R01",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL03-R01",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL03-U01",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL03-U01",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "unknown",
+            "P04": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL03-U01",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL03-U01",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL03-U01",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL03-U01",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "final_unsatisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL03-U01",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "not_yet_satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL03-U01",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL03-U01",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL03-U01",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL03-U01",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL03-D01",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL03-D01",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL03-D01",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL03-D01",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL03-D01",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL03-D01",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "final_unsatisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL03-D01",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "not_yet_satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL03-D01",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL03-D01",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL03-D01",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL03-D01",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL03-Q01",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL03-Q01",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "unknown",
+            "P09": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL03-Q01",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL03-Q01",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL03-Q01",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL03-Q01",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "final_unsatisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL03-Q01",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "not_yet_satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL03-Q01",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL03-Q01",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL03-Q01",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL03-Q01",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL04-R01",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL04-R01",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "unknown",
+            "P04": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL04-R01",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL04-R01",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL04-R01",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL04-R01",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "final_unsatisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL04-R01",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "not_yet_satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL04-R01",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL04-R01",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL04-R01",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL04-R01",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL04-U01",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL04-U01",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "unknown",
+            "P04": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL04-U01",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL04-U01",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL04-U01",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL04-U01",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "final_unsatisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL04-U01",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "not_yet_satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL04-U01",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL04-U01",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL04-U01",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL04-U01",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL04-D01",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL04-D01",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL04-D01",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL04-D01",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL04-D01",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL04-D01",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "final_unsatisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL04-D01",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "not_yet_satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL04-D01",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL04-D01",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL04-D01",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL04-D01",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL04-Q01",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL04-Q01",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "unknown",
+            "P09": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL04-Q01",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL04-Q01",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL04-Q01",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL04-Q01",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "final_unsatisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL04-Q01",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "not_yet_satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL04-Q01",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL04-Q01",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL04-Q01",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL04-Q01",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL05-R01",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL05-R01",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "unknown",
+            "P04": "unknown",
+            "P06": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-R01",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-R01",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-R01",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-R01",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "final_unsatisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL05-R01",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "not_yet_satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-R01",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL05-R01",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-R01",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL05-R01",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL05-U01",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL05-U01",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "unknown",
+            "P04": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-U01",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-U01",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-U01",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-U01",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "final_unsatisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL05-U01",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "not_yet_satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-U01",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL05-U01",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-U01",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL05-U01",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL05-U02",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P10": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL05-U02",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "unknown",
+            "P10": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-U02",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P10": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-U02",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P10": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-U02",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P03": "satisfied",
+            "P10": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-U02",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "final_unsatisfied",
+            "P10": "satisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL05-U02",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "not_yet_satisfied",
+            "P10": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-U02",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL05-U02",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P10": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-U02",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P10": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL05-U02",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P10": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL05-U03",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL05-U03",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "unknown",
+            "P04": "unknown",
+            "P06": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-U03",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-U03",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-U03",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-U03",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "final_unsatisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL05-U03",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "not_yet_satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-U03",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL05-U03",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-U03",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL05-U03",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL05-D01",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL05-D01",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-D01",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-D01",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-D01",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-D01",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "final_unsatisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL05-D01",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "not_yet_satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-D01",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL05-D01",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-D01",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL05-D01",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL05-Q01",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL05-Q01",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "unknown",
+            "P09": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-Q01",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-Q01",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-Q01",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-Q01",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "final_unsatisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL05-Q01",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "not_yet_satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-Q01",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL05-Q01",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL05-Q01",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL05-Q01",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL06-R01",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL06-R01",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "unknown",
+            "P04": "unknown",
+            "P06": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL06-R01",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL06-R01",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL06-R01",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL06-R01",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "final_unsatisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL06-R01",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "not_yet_satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL06-R01",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL06-R01",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL06-R01",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL06-R01",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL06-U01",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL06-U01",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "unknown",
+            "P04": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL06-U01",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL06-U01",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL06-U01",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL06-U01",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "final_unsatisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL06-U01",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "not_yet_satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL06-U01",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL06-U01",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL06-U01",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL06-U01",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL06-D01",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL06-D01",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL06-D01",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL06-D01",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL06-D01",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL06-D01",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "final_unsatisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL06-D01",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "not_yet_satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL06-D01",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL06-D01",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL06-D01",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL06-D01",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL06-Q01",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL06-Q01",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "unknown",
+            "P09": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL06-Q01",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL06-Q01",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL06-Q01",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL06-Q01",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "final_unsatisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL06-Q01",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "not_yet_satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL06-Q01",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL06-Q01",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL06-Q01",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL06-Q01",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL07-R01",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL07-R01",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "unknown",
+            "P04": "unknown",
+            "P06": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL07-R01",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL07-R01",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL07-R01",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL07-R01",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "final_unsatisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL07-R01",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "not_yet_satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL07-R01",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL07-R01",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL07-R01",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL07-R01",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied",
+            "P06": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL07-U01",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL07-U01",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "unknown",
+            "P04": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL07-U01",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL07-U01",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL07-U01",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL07-U01",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "final_unsatisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL07-U01",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "not_yet_satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL07-U01",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL07-U01",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL07-U01",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL07-U01",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P03": "satisfied",
+            "P04": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL07-D01",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL07-D01",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL07-D01",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL07-D01",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL07-D01",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL07-D01",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "final_unsatisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL07-D01",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "not_yet_satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL07-D01",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL07-D01",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL07-D01",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL07-D01",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P07": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      },
+      {
+        "goal_id": "PL07-Q01",
+        "case": "충분한 모든 근거",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "CONFIRMED",
+        "actual": "CONFIRMED"
+      },
+      {
+        "goal_id": "PL07-Q01",
+        "case": "필요 효과 근거 부족",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "unknown",
+            "P09": "unknown"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL07-Q01",
+        "case": "정확 대상 불명",
+        "input": {
+          "proof": {
+            "P01": "unknown",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL07-Q01",
+        "case": "잘못된 대상의 성공값(원 대상 결과 불명)",
+        "input": {
+          "proof": {
+            "P01": "final_unsatisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL07-Q01",
+        "case": "업무-결과 대응 불명",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "unknown",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL07-Q01",
+        "case": "확정적 미달성",
+        "input": {
+          "definitiveNegative": true,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "final_unsatisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "FAILED",
+        "actual": "FAILED"
+      },
+      {
+        "goal_id": "PL07-Q01",
+        "case": "아직 목표 미충족이나 최종 미달성 입증 없음",
+        "input": {
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "not_yet_satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL07-Q01",
+        "case": "실행 미도달 확인",
+        "input": {
+          "attempt": "NOT_ATTEMPTED",
+          "proof": {}
+        },
+        "expected": "NOT_REACHED",
+        "actual": "NOT_REACHED"
+      },
+      {
+        "goal_id": "PL07-Q01",
+        "case": "시도 여부 불명",
+        "input": {
+          "attempt": "UNKNOWN",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN"
+      },
+      {
+        "goal_id": "PL07-Q01",
+        "case": "실행 중",
+        "input": {
+          "phase": "EXECUTING",
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": "UNDETERMINED",
+        "actual": "UNDETERMINED"
+      },
+      {
+        "goal_id": "PL07-Q01",
+        "case": "미수락 후보",
+        "input": {
+          "accepted": false,
+          "proof": {
+            "P01": "satisfied",
+            "P02": "satisfied",
+            "P08": "satisfied",
+            "P09": "satisfied"
+          }
+        },
+        "expected": null,
+        "actual": null
+      }
+    ],
+    "limits": "근거 판정값을 입력으로 가정한 논리 검증; 실제 근거를 자동 추출하거나 충분성/플랫폼별 가능성을 증명하지 않음. 현재 상태축 표현 가능성 및 조건 참조 검증만 수행. 전체 상태공간·계약·제품 및 문서 생성기 검증 미수행."
+  }
+}
