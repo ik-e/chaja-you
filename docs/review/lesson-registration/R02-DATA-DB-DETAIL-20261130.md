@@ -443,3 +443,9 @@ R03 OpenAPI 결정: Receipt.confirmed_at 필수, 재조회 시 최초값 유지.
 owner+lesson_id로 등록 조회. 등록 단위 결과 유지. 미수락 목표는 종료 수 제외. R03과 컬럼·인계 시점을 협의합니다.
 
 **R01 공통 기준 확인 대기** — 첫 임시저장에서는 ID와 초안을 확보하고 버전 1 확정 전 레슨 목록·확정본 조회에서 제외하는 해석을 추천합니다. 내부 초안 저장·조회 ACT의 추가, AX04에서 예약·영수증 만료와 미반영 입증의 구분, ER-06에 410과 최신 레슨 확인을 추가하는 R03 제안에 동의합니다.
+
+## 후속 회신 반영
+
+R03은 등록의 레슨 연결과 API lesson_revision의 의미를 확인했습니다. lesson_revision은 준비에 사용한 확정 버전이며 registrations.revision은 등록 자체의 변경 번호입니다. 복합 참조와 기존 등록 이관 규칙은 R02 추천안으로 유지합니다. UUID 형식 불일치는 400입니다. 집계는 수락·실행 중·종료·미수락을 구분하고 종료된 수락 목표만 판정 수에 포함합니다. R01 공통 기준 결정은 확인 대기입니다.
+
+**IF-03 추천안** — 집계의 hold_reason_code에는 차단 이슈의 대표 코드 하나를 제공하고 준비 결과에는 전체 이슈를 유지합니다. 초안 코드는 MISSING_REQUIRED_FIELD, MISSING_PRICE_UNIT, INVALID_FIELD_VALUE, FIELD_CONFLICT, PLATFORM_RULE_UNCONFIRMED입니다. 코드명과 여러 사유의 우선순위는 R03·R04와 협의합니다.

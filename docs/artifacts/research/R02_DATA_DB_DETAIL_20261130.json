@@ -1784,7 +1784,8 @@
         "IF-07 R02-P04/P05/P06 동의, P08 범위는 R01 D09"
       ],
       "r02_recommendations": [
-        "R03 OpenAPI 결정: Receipt.confirmed_at 필수, 재조회 시 최초값 유지. STALE_REVISION.has_open_draft 필수, 소유권 검사 후 같은 잠금에서 산출. 410은 kind/expires_at 제공, lesson_id 항상 생략. 집계 판정 confirmed/unknown/not_reached. 수락 1건 이상이며 모두 종료일 때만 all_accepted_terminal=true."
+        "R03 OpenAPI 결정: Receipt.confirmed_at 필수, 재조회 시 최초값 유지. STALE_REVISION.has_open_draft 필수, 소유권 검사 후 같은 잠금에서 산출. 410은 kind/expires_at 제공, lesson_id 항상 생략. 집계 판정 confirmed/unknown/not_reached. 수락 1건 이상이며 모두 종료일 때만 all_accepted_terminal=true.",
+        "판정 수는 종료된 수락 목표만 집계. 수락·실행 중·종료·미수락 수를 구분. 미수락 목표는 종료·판정에서 제외."
       ]
     },
     "r03_stale_revision_contract": {
@@ -1835,10 +1836,10 @@
         "실제 충돌 필드만 반환",
         "목표 1개=등록 1건, A 성공 유지·B 불명만 조회"
       ],
-      "proposal": "R03 수용(46c5359): 호출자가 신규 시도마다 소문자 UUID 1개 생성, 재전송에 재사용. 첫 임시저장 커밋에서 소유권 확정. 동일 키·다른 입력은 409 IDEMPOTENCY_CONFLICT, 내 기존 레슨 0/0은 409 STALE_REVISION, 타 소유자 ID는 존재를 노출하지 않는 404."
+      "proposal": "R03 수용(46c5359): 호출자가 신규 시도마다 소문자 UUID 1개 생성, 재전송에 재사용. 첫 임시저장 커밋에서 소유권 확정. 동일 키·다른 입력은 409 IDEMPOTENCY_CONFLICT, 내 기존 레슨 0/0은 409 STALE_REVISION, 타 소유자 ID는 존재를 노출하지 않는 404 소문자 UUID 형식 불일치는 400."
     },
     "registration_lesson_link": {
-      "status": "R02 추천안 · R03 확인 대기",
+      "status": "R03가 연결 필요성과 API lesson_revision 의미 확정. R02 저장·이관 제약은 협의 대기",
       "fields": [
         "lesson_id → 논리 sources.id",
         "lesson_revision → 논리 work_targets.prepared_source_revision"
@@ -1847,7 +1848,8 @@
         "제품 등록에는 두 값이 함께 존재하거나 둘 다 NULL. 새 레슨 기반 등록은 둘 다 필수.",
         "(lesson_id,lesson_revision) 복합 FK로 해당 레슨의 확정 버전 참조. 인증 owner 일치 확인.",
         "등록 생성 시 준비에 사용한 확정 버전을 고정. 최신 버전과 달라져도 기존 등록 결과의 기준은 보존. 새 입력 승인은 새 준비 및 등록 경로 사용.",
-        "레거시 등록은 근거가 있는 경우에만 연결. 기존 H1 source_id는 원문 관계로 유지."
+        "레거시 등록은 근거가 있는 경우에만 연결. 기존 H1 source_id는 원문 관계로 유지.",
+        "API lesson_revision은 준비 기준 확정 버전. 기존 registrations.revision은 등록 자체 변경 번호로 유지."
       ],
       "query": "owner+lesson_id로 등록 조회. 등록 단위 결과 유지. 미수락 목표는 종료 수 제외.",
       "checks": [
@@ -1857,11 +1859,22 @@
       ]
     },
     "common_baseline_review": {
-      "status": "R02 추천 · R01 결정 대기",
+      "status": "15:11 KST까지 읽기 가능한 Discord 후속 3건 및 GitHub 확인. R01 결정 미확인, 추천 유지.",
       "I04": "첫 임시저장에서는 ID와 초안만 확보. 버전 1 확정 전 레슨 목록·확정본 조회에서 제외",
       "D03": "내부 초안 저장·조회 ACT 추가 지지. 외부 임시저장과 구분",
       "AX04": "reserved는 확정 기록 unrecorded, expired는 영수증 조회 만료. 미반영 입증 없이 no_commit_proven 금지",
       "ER06": "410 만료 하위 사례와 새 키 자동 재시도 금지, 최신 레슨 확인 추가"
+    },
+    "hold_reason_proposal": {
+      "status": "R02 추천안 · R03/R04 협의 대기",
+      "selection": "차단하는 IF-03 이슈 중 사용자에게 다음 행동을 안내할 대표 코드 하나를 집계에 제공하고 전체 이슈는 준비 결과에 유지. 재현 가능한 선택 순서는 R03/R04와 합의.",
+      "codes": {
+        "MISSING_REQUIRED_FIELD": "필수 필드 보완",
+        "MISSING_PRICE_UNIT": "가격 단위 선택",
+        "INVALID_FIELD_VALUE": "필드 값 수정",
+        "FIELD_CONFLICT": "충돌 값 확인",
+        "PLATFORM_RULE_UNCONFIRMED": "플랫폼 규격 확인 대기"
+      }
     }
   },
   "validation": {
