@@ -53,18 +53,22 @@
         "scope": "all Boolean leaf propositions",
         "reason": "Natural-language explicit propositions are not executable predicates without evidence bindings and typed operand contracts. No semantic completeness claim."
       }
-    ]
+    ],
+    "external_context_candidates": "4개는 이미 범위에 있는 효과의 실제 외부 상태/관계 변화 표현 보완이다. W03 기존 314개와 24개 통합 변형의 수에는 넣지 않으며 신규 자동화 승인 또는 실제 플랫폼 지원 판정이 아니다. W05에서 기존 프로필과 중복/도달 경로 확인."
   },
   "stats": {
     "profiles": 314,
     "variants": 24,
     "reads": 822,
-    "changes": 364,
+    "changes": 365,
     "variant_reads": 97,
     "variant_changes": 30,
     "corrections": 24,
-    "checks_passed": 15,
-    "checks_total": 15
+    "checks_passed": 17,
+    "checks_total": 17,
+    "external_context_candidates": 4,
+    "external_context_reads": 10,
+    "external_context_changes": 6
   },
   "checks": [
     {
@@ -156,6 +160,18 @@
       "name": "명시 제거와 미입력 분리",
       "pass": true,
       "detail": "CLEAR 별도 효과"
+    },
+    {
+      "id": "Q06-V16",
+      "name": "실제 외부 제출 철회·대표 서비스·첨부·외부 초안 효과의 맥락 후보 구분",
+      "pass": true,
+      "detail": "기존 상위 효과 참조, 실제 자동화 활성화 없음"
+    },
+    {
+      "id": "Q06-V17",
+      "name": "외부 관리 대상과 제출안 저장 대상 분리",
+      "pass": true,
+      "detail": "정확 저장 범위별 선택 효과"
     }
   ],
   "profiles": [
@@ -10736,9 +10752,16 @@
           "id": "H-017.W1",
           "target": "O15.content",
           "operation": "CHANGE",
-          "value": "정확 관리/제출 범위의 실제 필드별 값 반영",
-          "when": "profile_guard",
+          "value": "O15의 정확 필드별 실제 저장값",
+          "when": "정확 외부 관리 대상 O15 자체 정보의 실제 저장",
           "mode": "specified_object_or_value_change"
+        },
+        {
+          "id": "H-017.ADD1",
+          "operation": "CHANGE",
+          "target": "O21.submission_content",
+          "value": "정확 외부 제출안/초안의 필드별 실제 저장값",
+          "when": "저장 효과의 대상이 O21 제출안/초안인 경우; O15 공개값 자동 변경 아님"
         }
       ],
       "reuse": [],
@@ -20155,6 +20178,189 @@
       ],
       "scope_code": "V",
       "mode": "specialization_not_additional_execution"
+    }
+  ],
+  "additional_external_context_candidates": [
+    {
+      "id": "XQ06-01",
+      "parent": "M-001",
+      "actor": "X",
+      "scope_status": "external_context",
+      "selector": {
+        "effect": "WITHDRAW",
+        "target": "O21"
+      },
+      "guard": {
+        "all": [
+          {
+            "fact": "정확 외부 제출 철회 요청이 실제 처리됨"
+          },
+          {
+            "fact": "해당 submission_ref의 철회 사실 성립"
+          }
+        ]
+      },
+      "reads": [
+        {
+          "operation": "READ",
+          "target": "O22.payload"
+        },
+        {
+          "operation": "READ",
+          "target": "O21#ST07"
+        }
+      ],
+      "changes": [
+        {
+          "operation": "CHANGE",
+          "target": "O21#ST07",
+          "value": "WITHDRAWN",
+          "when": "정확 제출안의 실제 철회"
+        }
+      ],
+      "note": "내부 실행 일반 취소가 아니고, 심사 결과·등록물 공개/운영 상태와 독립."
+    },
+    {
+      "id": "XQ06-02",
+      "parent": "N22-R",
+      "actor": "X",
+      "scope_status": "external_context",
+      "selector": {
+        "effect": "SET_PRIMARY",
+        "relation_kind": "PRIMARY_SERVICE",
+        "target": "O15"
+      },
+      "guard": {
+        "all": [
+          {
+            "fact": "정확 프로필/서비스의 대표 지정 요청이 플랫폼에서 실제 처리됨"
+          },
+          {
+            "fact": "정확 프로필의 대표 관계가 성립"
+          }
+        ]
+      },
+      "reads": [
+        {
+          "operation": "READ",
+          "target": "O22.payload"
+        },
+        {
+          "operation": "READ",
+          "target": "O15.external_relation"
+        },
+        {
+          "operation": "READ",
+          "target": "O15.parent_scope"
+        }
+      ],
+      "changes": [
+        {
+          "operation": "CHANGE",
+          "target": "O15.external_relation",
+          "value": "정확 프로필의 대표 서비스 지정 관계; 교체 시 이전/신규 관계별 구별",
+          "when": "플랫폼의 실제 대표 지정 효과 확인 범위"
+        }
+      ],
+      "note": "관련 지원 여부·정확 규격은 미확인. 내부 선택·승인만으로 실제 관계 성립 금지."
+    },
+    {
+      "id": "XQ06-03",
+      "parent": "H-004",
+      "actor": "X",
+      "scope_status": "external_context",
+      "selector": {
+        "effect": "UPLOAD",
+        "target": [
+          "O15",
+          "O21"
+        ]
+      },
+      "guard": {
+        "all": [
+          {
+            "fact": "정확 외부 자료 첨부/업로드 요청이 플랫폼에서 실제 처리됨"
+          },
+          {
+            "fact": "자료가 정확 외부 대상 또는 제출안의 첨부 범위에 실제 존재"
+          }
+        ]
+      },
+      "reads": [
+        {
+          "operation": "READ",
+          "target": "O22.payload"
+        },
+        {
+          "operation": "READ",
+          "target": "O15"
+        },
+        {
+          "operation": "READ",
+          "target": "O21"
+        }
+      ],
+      "changes": [
+        {
+          "operation": "CHANGE",
+          "target": "O15.content",
+          "value": "정확 외부 관리 대상의 해당 첨부 항목/자료 참조",
+          "when": "실제 첨부 대상이 O15인 경우"
+        },
+        {
+          "operation": "CHANGE",
+          "target": "O21.submission_content",
+          "value": "정확 외부 제출안의 해당 첨부 항목/자료 참조",
+          "when": "실제 첨부 대상이 O21인 경우"
+        }
+      ],
+      "note": "실제 업로드 경로가 저장 효과를 갖는 경우의 의미만 표현. 원문 내부 자료 O11과 구별."
+    },
+    {
+      "id": "XQ06-04",
+      "parent": "M-002",
+      "actor": "X",
+      "scope_status": "external_context",
+      "selector": {
+        "effect": "SAVE",
+        "scope": "external_draft",
+        "target": "O21"
+      },
+      "guard": {
+        "all": [
+          {
+            "fact": "외부 초안 저장 요청이 플랫폼에서 실제 처리됨"
+          },
+          {
+            "fact": "정확 외부 초안/제출안의 유효 식별·내용 성립"
+          }
+        ]
+      },
+      "reads": [
+        {
+          "operation": "READ",
+          "target": "O22.payload"
+        },
+        {
+          "operation": "READ",
+          "target": "O21"
+        }
+      ],
+      "changes": [
+        {
+          "operation": "CHANGE",
+          "target": "O21.submission_content",
+          "value": "정확 외부 초안의 실제 저장된 필드별 값",
+          "when": "해당 초안 저장 효과 성립"
+        },
+        {
+          "operation": "CHANGE",
+          "target": "O21#ST07",
+          "value": "NOT_SUBMITTED",
+          "when": "해당 정확 초안이 플랫폼에서 아직 미제출 상태로 성립한 경우만"
+        }
+      ],
+      "note": "기존 제출안을 미제출로 돌린다는 뜻 아님. 내부 편집본 및 외부 공개 상태 불변."
     }
   ]
 }
