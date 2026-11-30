@@ -1,0 +1,3444 @@
+{
+  "schema_version": 1,
+  "id": "TASK-058-W04-COMMON-CONCEPTS-20261201",
+  "kind": "normalized_concept_catalog_and_state_baseline",
+  "owner": "R01",
+  "task_ref": "TASK-058",
+  "branch": "r01/task-058-planning-first-design-20261130",
+  "date": "2026-12-01",
+  "status": "draft_for_binding_and_semantic_review_not_final",
+  "baseline": {
+    "register_blob": "ee13aa6561d1f30056413bf8f35465fff59fcc07",
+    "w03_blob": "dcfecb4935b11a27eb5809b84dde1ed8017bb3a6",
+    "d07_blob": "9e8fadbb3de5662588cd2473bddbb933081fc3e0",
+    "team_reuse_blob": "465ef26f8ca44a86b9c9a4d9c4c961a9b86a2775"
+  },
+  "rules": [
+    "개념의 식별/의미/종류를 분리. 객체는 논리적 대상이며 테이블·API·UI 개수와 무관. 독립 식별·생애주기 있는 entity, 유효 저장 슬롯 entity_slot, 관계 relation, 값 value, 처리/증거 record, 파생 view, 저장 전 transient 구분.",
+    "주체 3종 유지. 역할·인증·권한·계정은 주체 아님.",
+    "동일 어휘가 다른 상태 축에 있으면 축+값으로 식별. 저장본 종류는 상태 아님. 실제 외부 상태의 확인 여부와 값/내부 결과를 구별.",
+    "상위 승인 범위를 변경하지 않음. 신규 값/축 후보는 정책 확정이 아니라 표현상 필요한 구별. 값과 관계를 독립 영구 객체로 강제하지 않음.",
+    "W04에서 모든 W03 행의 정확 대상/동작/조건·효과를 바인딩하고 복합 효과·상태 전이의 세부 계약은 W05에서 확인. 기본 외 추가 범위 승인 금지."
+  ],
+  "actors": [
+    {
+      "id": "U",
+      "name": "사용자",
+      "type": "사람",
+      "definition": "자체 계정과 인증/권한을 갖거나 가입·인증을 시도하는 사람; 강사는 역할이지 주체 종류가 아님."
+    },
+    {
+      "id": "I",
+      "name": "내부 시스템",
+      "type": "서비스",
+      "definition": "차자유의 논리적 처리 주체. 브라우저/UI/서버/DB/에이전트 분할은 구현 책임."
+    },
+    {
+      "id": "X",
+      "name": "외부 시스템",
+      "type": "플랫폼",
+      "definition": "외부 플랫폼의 실제 처리 및 응답 주체; 해당 외부 동작을 차자유 구현 의무로 취급하지 않음."
+    }
+  ],
+  "concept_groups": [
+    {
+      "id": "account",
+      "name": "계정·권한·설정"
+    },
+    {
+      "id": "lesson",
+      "name": "레슨·저장본·정보·자료"
+    },
+    {
+      "id": "external",
+      "name": "외부 플랫폼·계정·대상·연결"
+    },
+    {
+      "id": "work",
+      "name": "업무 준비·승인·실행"
+    },
+    {
+      "id": "evidence",
+      "name": "관측·판정·기록·제공"
+    },
+    {
+      "id": "lifecycle",
+      "name": "정리·조건부 운영"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "O01",
+      "group": "account",
+      "name": "자체 계정",
+      "kind": "entity",
+      "meaning": "자체 서비스의 안정적인 식별 및 소유 귀속 단위. 사람이나 로그인 상태가 아니다.",
+      "identity": "account_id",
+      "lifecycle": "가입 완료 때 생성; 논리 삭제 상태는 account_lifecycle",
+      "trace": [
+        "D02",
+        "D08"
+      ],
+      "slots": [
+        "identity/profile",
+        "credential_verifier",
+        "access_recovery"
+      ],
+      "team_sources": [
+        "R02-DETAIL",
+        "R04-SVO"
+      ]
+    },
+    {
+      "id": "O02",
+      "group": "account",
+      "name": "자체 인증 수단",
+      "kind": "value",
+      "meaning": "계정에 결합된 인증 또는 복구 검증 수단. 비밀번호 원문이나 외부 플랫폼 비밀과 구별.",
+      "identity": "account_id + method/ref",
+      "lifecycle": "구체 방식은 후속; 필요한 검증자만 저장",
+      "trace": [
+        "D02"
+      ],
+      "slots": [
+        "credential_verifier",
+        "recovery_evidence",
+        "method"
+      ],
+      "team_sources": [
+        "R03-STORE",
+        "R04-SVO"
+      ]
+    },
+    {
+      "id": "O03",
+      "group": "account",
+      "name": "인증 시도",
+      "kind": "record",
+      "meaning": "자체/외부 인증의 한 시도 및 해당 증거·결과. 인증 성공과 세션 확보는 별개.",
+      "identity": "auth_attempt_ref + scope + subject",
+      "lifecycle": "시도 결과는 세션 생애주기와 독립, 외부 비밀 기록 금지",
+      "trace": [
+        "D02",
+        "D08"
+      ],
+      "slots": [
+        "scope",
+        "evidence",
+        "challenge",
+        "result"
+      ],
+      "team_sources": [
+        "R04-SVO",
+        "R05-SCREEN"
+      ]
+    },
+    {
+      "id": "O04",
+      "group": "account",
+      "name": "인증 세션",
+      "kind": "entity",
+      "meaning": "실제로 확보된 자체 이용 또는 외부 업무용 접근 문맥. 별도 세션 종류와 소유/권한 범위.",
+      "identity": "session_ref + kind",
+      "lifecycle": "session_usability, 조건부 session_disposal; 외부 비밀은 종료 시 실제 폐기",
+      "trace": [
+        "D02",
+        "D08"
+      ],
+      "slots": [
+        "kind",
+        "account_scope",
+        "work_scope",
+        "expiry",
+        "access_scope",
+        "secret_material_ref"
+      ],
+      "team_sources": [
+        "R03-STORE",
+        "R04-SVO",
+        "R05-SCREEN"
+      ]
+    },
+    {
+      "id": "O05",
+      "group": "account",
+      "name": "접근 권한",
+      "kind": "value",
+      "meaning": "정확 주체·대상·동작·기간에 대한 허용 범위. 계정 식별·인증·연결·승인과 독립.",
+      "identity": "subject/target/action/scope/time",
+      "lifecycle": "권한 유효성은 검증/관측; 외부 권한은 추정 금지",
+      "trace": [
+        "D02",
+        "D04",
+        "D06",
+        "D08"
+      ],
+      "slots": [
+        "subject",
+        "target",
+        "operation",
+        "scope",
+        "expiry",
+        "evidence"
+      ],
+      "team_sources": [
+        "R03-STORE",
+        "R05-SCREEN"
+      ]
+    },
+    {
+      "id": "O06",
+      "group": "account",
+      "name": "이용 설정",
+      "kind": "value",
+      "meaning": "자체 계정에 귀속된 이용 옵션. 현재 기본 후보는 미리보기 표시 여부.",
+      "identity": "account_id + setting_key",
+      "lifecycle": "설정 변경은 승인 의무를 바꾸지 않음",
+      "trace": [
+        "D05"
+      ],
+      "slots": [
+        "preview_enabled"
+      ],
+      "team_sources": [
+        "R04-SVO"
+      ]
+    },
+    {
+      "id": "O07",
+      "group": "lesson",
+      "name": "레슨",
+      "kind": "entity",
+      "meaning": "사용자가 독립적으로 관리하는 하나의 레슨 제공 내용 단위. 과목명·플랫폼·저장본 종류와 별개.",
+      "identity": "lesson_id",
+      "lifecycle": "최초 저장과 원자적 생성, lesson_lifecycle",
+      "trace": [
+        "D01",
+        "D03",
+        "D08",
+        "SC01",
+        "SC02"
+      ],
+      "slots": [
+        "owner_ref",
+        "subject_label"
+      ],
+      "team_sources": [
+        "R02-DETAIL",
+        "R03-TRACE",
+        "R04-SVO"
+      ]
+    },
+    {
+      "id": "O08",
+      "group": "lesson",
+      "name": "저장본",
+      "kind": "entity_slot",
+      "meaning": "동일 레슨의 목적별 유효 정보 집합. 편집본·최신본·반영본은 종류이지 순차 상태가 아니다.",
+      "identity": "lesson_id + copy_kind",
+      "lifecycle": "종류별 최대 하나의 논리 집합, copy_existence; 없으면 인위 생성 금지",
+      "trace": [
+        "D03",
+        "D08",
+        "SC01",
+        "SC02"
+      ],
+      "slots": [
+        "copy_kind",
+        "content",
+        "change_ref"
+      ],
+      "team_sources": [
+        "R02-DETAIL",
+        "R03-COPIES",
+        "R04-SVO"
+      ]
+    },
+    {
+      "id": "O09",
+      "group": "lesson",
+      "name": "편집 문맥",
+      "kind": "transient",
+      "meaning": "사용자가 신규 작성 또는 기존 레슨 편집에서 변경 중인 정보 범위. 아직 저장된 편집본과 동일하다고 가정하지 않음.",
+      "identity": "editing_context_ref; existing lesson_id if assigned",
+      "lifecycle": "최초 저장 전 lesson_id 부재 허용. 자동/명시 임시저장과 명시 확정 저장의 입력. 독립 영구 네번째 본 아님.",
+      "trace": [
+        "D03",
+        "D08",
+        "SC01",
+        "SC02"
+      ],
+      "slots": [
+        "base_ref",
+        "common_values",
+        "platform_values",
+        "material_refs"
+      ],
+      "team_sources": [
+        "R03-COPIES",
+        "R04-SVO"
+      ]
+    },
+    {
+      "id": "O10",
+      "group": "lesson",
+      "name": "레슨 정보 항목",
+      "kind": "value",
+      "meaning": "제목·소개·가격·시간·회차·인원·지역 등 의미 있는 레슨 데이터의 키와 값. 동일 항목의 공통값과 플랫폼별 적용값 구별.",
+      "identity": "context/copy + field_key + application_scope",
+      "lifecycle": "미입력·명시 제거·값 구별. 정확 필드 사전은 R02 상세 설계",
+      "trace": [
+        "D03",
+        "D05",
+        "SC02"
+      ],
+      "slots": [
+        "field_key",
+        "value",
+        "unit",
+        "provenance",
+        "scope",
+        "value_presence"
+      ],
+      "team_sources": [
+        "R02-DETAIL",
+        "R05-EXAMPLE"
+      ]
+    },
+    {
+      "id": "O11",
+      "group": "lesson",
+      "name": "자료",
+      "kind": "entity",
+      "meaning": "레슨 입력/등록/증빙에 참조되는 사진·파일 등의 자료. 참조 자체나 외부 업로드 결과와 별개.",
+      "identity": "material_ref",
+      "lifecycle": "유효 참조 및 폐기 필요성에 따라 정리. 공유 자료 별도 테이블 강제 없음",
+      "trace": [
+        "D03",
+        "D05",
+        "D08"
+      ],
+      "slots": [
+        "content_ref",
+        "media_type",
+        "purpose",
+        "visibility",
+        "rights_evidence"
+      ],
+      "team_sources": [
+        "R02-DETAIL",
+        "R04-SVO"
+      ]
+    },
+    {
+      "id": "O12",
+      "group": "lesson",
+      "name": "자료 참조",
+      "kind": "relation",
+      "meaning": "편집 문맥·저장본·업무 등의 정확 대상에서 자료를 사용하는 관계. 제거는 자료 원문 파기 아님.",
+      "identity": "source_locator + material_ref + purpose",
+      "lifecycle": "유효 참조의 존재·종료. 사용 중/미사용은 도출",
+      "trace": [
+        "D03",
+        "D08"
+      ],
+      "slots": [
+        "source",
+        "material",
+        "purpose"
+      ],
+      "team_sources": [
+        "R02-DETAIL",
+        "R04-SVO"
+      ]
+    },
+    {
+      "id": "O13",
+      "group": "external",
+      "name": "외부 플랫폼",
+      "kind": "entity",
+      "meaning": "등록·조회 등의 외부 서비스를 제공하는 시스템의 식별 대상. 실행 주체 X와 대상 식별값 구별.",
+      "identity": "platform_id",
+      "lifecycle": "현재 7개 설계 범위, 실제 지원 별도",
+      "trace": [
+        "D04",
+        "D07",
+        "SC03"
+      ],
+      "slots": [
+        "platform_id",
+        "platform_label"
+      ],
+      "team_sources": [
+        "R05-SCREEN"
+      ]
+    },
+    {
+      "id": "O14",
+      "group": "external",
+      "name": "외부 계정",
+      "kind": "entity",
+      "meaning": "외부 플랫폼이 식별하는 계정. 자체 계정과 별개. 확인되지 않은 식별자는 후보만.",
+      "identity": "platform_id + verified_native_account_ref",
+      "lifecycle": "외부 계정 실재/권한/연결 및 임시 인증 별개",
+      "trace": [
+        "D02",
+        "D04"
+      ],
+      "slots": [
+        "native_account_ref",
+        "verification_evidence"
+      ],
+      "team_sources": [
+        "R04-SVO",
+        "R05-SCREEN"
+      ]
+    },
+    {
+      "id": "O15",
+      "group": "external",
+      "name": "외부 관리 대상",
+      "kind": "entity",
+      "meaning": "플랫폼이 관리하는 상품·클래스·제공 서비스/분야 관계·프로필·게시물·필요한 하위 등록 대상. 정확 종류·부모 범위 포함.",
+      "identity": "platform_id + object_kind + native_target_ref + required_parent/account_scope",
+      "lifecycle": "신규 생성 전에는 대상 의도 O19만. 외부 존재는 관측으로 판정; 내부 연결과 독립",
+      "trace": [
+        "D04",
+        "D07",
+        "SC03",
+        "SC04"
+      ],
+      "slots": [
+        "object_kind",
+        "native_ref",
+        "parent_scope",
+        "account_scope"
+      ],
+      "team_sources": [
+        "R02-DETAIL",
+        "R05-SCREEN"
+      ]
+    },
+    {
+      "id": "O16",
+      "group": "external",
+      "name": "외부 계정 연결",
+      "kind": "relation",
+      "meaning": "자체 계정이 검증된 외부 계정을 관리하도록 연결하는 논리 관계. 로그인 유지가 아니다.",
+      "identity": "account_id + external_account_locator",
+      "lifecycle": "management_link; 미검증 후보는 LINKED 아님",
+      "trace": [
+        "D02",
+        "D04",
+        "D08"
+      ],
+      "slots": [
+        "own_account",
+        "external_account",
+        "verification_ref"
+      ],
+      "team_sources": [
+        "R02-DETAIL",
+        "R04-SVO"
+      ]
+    },
+    {
+      "id": "O17",
+      "group": "external",
+      "name": "레슨 관리 연결",
+      "kind": "relation",
+      "meaning": "내부 레슨과 정확 외부 관리 대상 사이의 관리 관계. 공유 대상이면 정확 영향 범위 필요.",
+      "identity": "lesson_id + external_target_locator",
+      "lifecycle": "management_link; 외부 실제 존재 및 반영 관리 여부와 독립",
+      "trace": [
+        "D03",
+        "D04",
+        "D08"
+      ],
+      "slots": [
+        "lesson",
+        "target",
+        "verification_ref"
+      ],
+      "team_sources": [
+        "R02-DETAIL",
+        "R03-TRACE",
+        "R04-SVO"
+      ]
+    },
+    {
+      "id": "O18",
+      "group": "external",
+      "name": "반영 항목 집합",
+      "kind": "value",
+      "meaning": "반영본 내부에서 외부 관리 대상별 실제 확인된 정보 및 근거의 유효 집합.",
+      "identity": "lesson_id + APPLIED + exact_external_target + fact_scope",
+      "lifecycle": "확인된 해당 범위만 갱신/종료; 실패·불명·접수만 확인은 보호",
+      "trace": [
+        "D03",
+        "D07",
+        "D08"
+      ],
+      "slots": [
+        "confirmed_values",
+        "observed_at",
+        "evidence_ref",
+        "active_scope"
+      ],
+      "team_sources": [
+        "R02-DETAIL",
+        "R03-COPIES"
+      ]
+    },
+    {
+      "id": "O19",
+      "group": "external",
+      "name": "외부 대상 지정",
+      "kind": "value",
+      "meaning": "기존 외부 대상의 정확 식별 또는 신규 생성의 계정·종류·상위 범위 지정. 실제 생성 대상 ID와 혼동 금지.",
+      "identity": "work_unit_ref + target_role",
+      "lifecycle": "대상 후보와 검증 완료 구별; 미확인 권한 실행 불가",
+      "trace": [
+        "D04",
+        "D06"
+      ],
+      "slots": [
+        "existing_target",
+        "new_creation_scope",
+        "identity_evidence",
+        "shared_scope"
+      ],
+      "team_sources": [
+        "R04-SVO",
+        "R05-SCREEN"
+      ]
+    },
+    {
+      "id": "O20",
+      "group": "external",
+      "name": "플랫폼 업무 규칙",
+      "kind": "value",
+      "meaning": "플랫폼·대상 종류·효과별 지원/허용 조건, 필수 정보·제약·완료 근거. 조사 사실과 실제 실행 지원 판정 구별.",
+      "identity": "platform + target_kind + effect + rule_ref",
+      "lifecycle": "공식/관측/사용자/모의/실제 근거 구분. SC03/04 범위 게이트",
+      "trace": [
+        "D04",
+        "D05",
+        "D07",
+        "SC03",
+        "SC04"
+      ],
+      "slots": [
+        "support_evidence",
+        "permission_condition",
+        "field_rule",
+        "completion_condition",
+        "source"
+      ],
+      "team_sources": [
+        "R02-DETAIL",
+        "R02-ERR",
+        "R05-REVIEW"
+      ]
+    },
+    {
+      "id": "O21",
+      "group": "external",
+      "name": "외부 제출 건",
+      "kind": "entity",
+      "meaning": "외부 등록물의 정확 작성/변경 제출안 및 심사 건. 외부 등록 대상 자체와 독립.",
+      "identity": "target_locator + submission_ref",
+      "lifecycle": "external_submission, external_review; 공개/운영과 별개",
+      "trace": [
+        "D04",
+        "D07"
+      ],
+      "slots": [
+        "submission_ref",
+        "target_ref",
+        "review_ref"
+      ],
+      "team_sources": [
+        "R05-SCREEN"
+      ]
+    },
+    {
+      "id": "O22",
+      "group": "work",
+      "name": "요청",
+      "kind": "record",
+      "meaning": "사용자 또는 시스템이 특정 동작과 대상·조건·의사를 전달하는 논리 입력. 실행 수락/효과 아님. 내부 요청과 외부 요청은 경로 구별.",
+      "identity": "request_ref + issuer + receiver + operation",
+      "lifecycle": "같은 식별/같은 내용의 결과 재사용 원칙, 실제 키 정책 후속",
+      "trace": [
+        "D02",
+        "D06",
+        "D08"
+      ],
+      "slots": [
+        "operation",
+        "target_scope",
+        "payload",
+        "issuer",
+        "receiver",
+        "request_key"
+      ],
+      "team_sources": [
+        "R03-STORE",
+        "R04-SVO"
+      ]
+    },
+    {
+      "id": "O23",
+      "group": "work",
+      "name": "명령 처리 기록",
+      "kind": "record",
+      "meaning": "내부 상태 변경 요청의 처리 및 재확인에 필요한 근거. 명령 응답 불명과 실제 실패 구별.",
+      "identity": "owner_scope + command_ref",
+      "lifecycle": "명령 결과 조회, 정확 키/영수증 보존 정책 후속",
+      "trace": [
+        "D06",
+        "D07"
+      ],
+      "slots": [
+        "request_ref",
+        "accepted_evidence",
+        "result_evidence",
+        "conflict_ref"
+      ],
+      "team_sources": [
+        "R03-STORE",
+        "R03-TRACE",
+        "R04-UI"
+      ]
+    },
+    {
+      "id": "O24",
+      "group": "work",
+      "name": "업무 선택 집합",
+      "kind": "value",
+      "meaning": "사용자가 선택한 개별 업무 또는 일괄 적용 대상·목표 집합. 승인/수락 전 선택이며 미수락 후보 포함 가능.",
+      "identity": "selection_ref + owner",
+      "lifecycle": "수락 후 고정 업무 범위와 구별",
+      "trace": [
+        "D06"
+      ],
+      "slots": [
+        "selected_lessons",
+        "selected_platforms",
+        "selected_targets",
+        "selected_goals"
+      ],
+      "team_sources": [
+        "R04-SVO",
+        "R05-SCREEN"
+      ]
+    },
+    {
+      "id": "O25",
+      "group": "work",
+      "name": "개별 업무",
+      "kind": "entity",
+      "meaning": "하나의 정확한 외부 대상/생성 범위와 목표를 위한 준비·수락·실행 단위. 준비 후보와 수락된 업무를 단계로 구별.",
+      "identity": "work_ref (accepted stable ref after acceptance)",
+      "lifecycle": "work_phase; 수락 후 범위 고정, 종료 업무 재개 금지",
+      "trace": [
+        "D06",
+        "D07"
+      ],
+      "slots": [
+        "target_designation",
+        "goal_ref",
+        "preparation_ref",
+        "acceptance_ref"
+      ],
+      "team_sources": [
+        "R03-TRACE",
+        "R04-SVO",
+        "R05-SCREEN"
+      ]
+    },
+    {
+      "id": "O26",
+      "group": "work",
+      "name": "업무 목표",
+      "kind": "value",
+      "meaning": "사용자가 요청/승인한 외부 효과와 목표 달성 조건. 개별 업무에 귀속되며 접수·공개·활성 등 실제 요구 범위 구별.",
+      "identity": "work_ref + goal_key",
+      "lifecycle": "수락 목표만 goal_result. 완료 조건과 실제 호출 일대일 아님",
+      "trace": [
+        "D04",
+        "D06",
+        "D07",
+        "SC03",
+        "SC04"
+      ],
+      "slots": [
+        "effect_kind",
+        "required_facts",
+        "completion_predicates"
+      ],
+      "team_sources": [
+        "R03-TRACE",
+        "R05-SCREEN"
+      ]
+    },
+    {
+      "id": "O27",
+      "group": "work",
+      "name": "일괄 요청",
+      "kind": "record",
+      "meaning": "명시 선택된 복수 개별 업무를 하나의 사용자 요청으로 묶는 관계/단위. 개별 결과의 집계는 파생.",
+      "identity": "request_ref + selected_work_refs",
+      "lifecycle": "미수락과 수락 목표 구별; 전체 성공을 독립 상태로 강제 저장하지 않음",
+      "trace": [
+        "D06",
+        "D07"
+      ],
+      "slots": [
+        "work_refs",
+        "accepted_subset"
+      ],
+      "team_sources": [
+        "R03-TRACE",
+        "R04-SVO"
+      ]
+    },
+    {
+      "id": "O28",
+      "group": "work",
+      "name": "업무 준비 정보",
+      "kind": "value",
+      "meaning": "정확 목표의 수행에 필요한 최신본 기준값·플랫폼 값·업무 지정값·변환/보완과 근거. 업무용 값은 네번째 레슨 저장본 아님.",
+      "identity": "work_ref + preparation_ref + item_scope",
+      "lifecycle": "변경 시 영향 범위 재검증. 등록/정보 변경은 확정 최신본 기반",
+      "trace": [
+        "D05",
+        "D06",
+        "SC02"
+      ],
+      "slots": [
+        "source_copy_ref",
+        "mapped_values",
+        "rule_ref",
+        "provenance",
+        "shared_impact"
+      ],
+      "team_sources": [
+        "R02-DETAIL",
+        "R04-SVO",
+        "R05-EXAMPLE"
+      ]
+    },
+    {
+      "id": "O29",
+      "group": "work",
+      "name": "검증 결과",
+      "kind": "record",
+      "meaning": "정확 대상과 적용 규칙에 대한 확인 결과 및 문제·근거. 외부 관측 사실·업무 목표 결과와 구별.",
+      "identity": "check_ref + target_locator + rule_ref",
+      "lifecycle": "검증/재검증 실행별 결과, 유효 기준이 바뀌면 재검증 필요",
+      "trace": [
+        "D05",
+        "D06",
+        "D07"
+      ],
+      "slots": [
+        "target",
+        "rule",
+        "result",
+        "issue_refs",
+        "evidence"
+      ],
+      "team_sources": [
+        "R02-DETAIL",
+        "R02-ERR",
+        "R04-SVO"
+      ]
+    },
+    {
+      "id": "O30",
+      "group": "work",
+      "name": "보완안",
+      "kind": "value",
+      "meaning": "부족·불확실·제약 충돌을 해결하기 위해 선택할 수 있는 정보 수정/대안. 사실 창작 금지.",
+      "identity": "preparation_ref + issue_ref + option_ref",
+      "lifecycle": "사용자 명시 선택/정정에 의해 준비정보 변경; 저장 범위 별도",
+      "trace": [
+        "D05"
+      ],
+      "slots": [
+        "candidate_value",
+        "required_actor",
+        "meaning_change",
+        "save_scope"
+      ],
+      "team_sources": [
+        "R02-DETAIL",
+        "R04-SVO"
+      ]
+    },
+    {
+      "id": "O31",
+      "group": "work",
+      "name": "비교 결과",
+      "kind": "view",
+      "meaning": "두 정확 범위의 정보 또는 관측값을 비교한 차이 및 영향. 값 자체의 변경 아님.",
+      "identity": "left_ref + right_ref + field_scope",
+      "lifecycle": "파생 정보; 불명 범위 포함",
+      "trace": [
+        "D05",
+        "D07"
+      ],
+      "slots": [
+        "differences",
+        "impact",
+        "unknown_scope"
+      ],
+      "team_sources": [
+        "R02-DETAIL",
+        "R04-SVO"
+      ]
+    },
+    {
+      "id": "O32",
+      "group": "work",
+      "name": "미리보기",
+      "kind": "view",
+      "meaning": "실제 적용 예정 정보·변경 영향을 사용자에게 표시하는 표현. 공식 무변경 조회와 내부 예상 표시 구분.",
+      "identity": "preparation_ref + target_scope + representation_kind",
+      "lifecycle": "설정 생략 가능, 검증·승인 면제 아님; 외부 저장 효과는 미리보기로 취급 금지",
+      "trace": [
+        "D05",
+        "D06"
+      ],
+      "slots": [
+        "representation_kind",
+        "content",
+        "effect_warning"
+      ],
+      "team_sources": [
+        "R04-SVO"
+      ]
+    },
+    {
+      "id": "O33",
+      "group": "work",
+      "name": "승인",
+      "kind": "record",
+      "meaning": "사용자가 명시적으로 허용한 적용값 및 대상·목표·효과 집합과 효력 근거. 선택/요청/수락 및 플랫폼 심사 승인과 별개.",
+      "identity": "approval_ref + owner + scope",
+      "lifecycle": "변경·권한 상실 시 효력 재검증; 철회 허용 경계 미정",
+      "trace": [
+        "D05",
+        "D06",
+        "SC02"
+      ],
+      "slots": [
+        "approved_values",
+        "approved_targets",
+        "approved_effects",
+        "approval_evidence"
+      ],
+      "team_sources": [
+        "R03-STORE",
+        "R04-SVO"
+      ]
+    },
+    {
+      "id": "O34",
+      "group": "work",
+      "name": "실행 근거",
+      "kind": "record",
+      "meaning": "수락된 목표와 정확 승인된 최신본 기준/최종 적용값·대상·권한 범위·규칙의 고정 근거. 과거 레슨 전체 버전 이력 아님.",
+      "identity": "accepted_work_ref + immutable_input_ref",
+      "lifecycle": "수락 후 자동 대체 금지, 필요한 값 또는 불변 참조 보존",
+      "trace": [
+        "D03",
+        "D05",
+        "D06"
+      ],
+      "slots": [
+        "approval_ref",
+        "input_ref",
+        "scope",
+        "rule_ref",
+        "acceptance_evidence"
+      ],
+      "team_sources": [
+        "R02-DETAIL",
+        "R03-STORE",
+        "R04-SVO"
+      ]
+    },
+    {
+      "id": "O35",
+      "group": "work",
+      "name": "실행 시도",
+      "kind": "record",
+      "meaning": "정확 업무 효과 또는 조회를 수행하려 한 사실/경계와 근거. 효과 성공과 독립.",
+      "identity": "work_ref + effect_key + attempt_ref",
+      "lifecycle": "attempt_status는 효과별 시도 판정. 호출 횟수/재시도 정책 미정",
+      "trace": [
+        "D06",
+        "D07"
+      ],
+      "slots": [
+        "effect_ref",
+        "attempt_time",
+        "path",
+        "evidence"
+      ],
+      "team_sources": [
+        "R03-ERR",
+        "R04-SVO"
+      ]
+    },
+    {
+      "id": "O36",
+      "group": "work",
+      "name": "외부 처리 응답",
+      "kind": "record",
+      "meaning": "외부 요청/조회에 대해 수신한 반환 근거. 응답 자체가 실제 효과 성공의 충분 조건은 아님.",
+      "identity": "external_request_ref + response_ref",
+      "lifecycle": "정확 대상/범위/출처 확인; 비밀 기록 금지",
+      "trace": [
+        "D04",
+        "D07"
+      ],
+      "slots": [
+        "response_kind",
+        "native_ref",
+        "scope",
+        "evidence"
+      ],
+      "team_sources": [
+        "R03-ERR",
+        "R05-SCREEN"
+      ]
+    },
+    {
+      "id": "O37",
+      "group": "evidence",
+      "name": "조회 처리",
+      "kind": "record",
+      "meaning": "정확 내부/외부 조회 목적·범위와 처리 결과. D07 query_result는 외부 관측 조회 단위에 적용.",
+      "identity": "query_ref + scope",
+      "lifecycle": "조회 성공과 모든 사실 확인 분리; 내부 조회는 일반 처리 결과",
+      "trace": [
+        "D06",
+        "D07"
+      ],
+      "slots": [
+        "target_scope",
+        "path",
+        "query_result",
+        "requested_facts"
+      ],
+      "team_sources": [
+        "R03-TRACE",
+        "R04-SVO"
+      ]
+    },
+    {
+      "id": "O38",
+      "group": "evidence",
+      "name": "관측 사실",
+      "kind": "record",
+      "meaning": "정확 외부 대상·항목/상태 축·범위·시점의 사실 및 출처. 외부 실제 값과 그 확인 여부의 표현 분리.",
+      "identity": "query_ref + target_locator + fact_key + fact_scope",
+      "lifecycle": "applicability, observation_status; 값 PRESENT일 때만 확인값, 부재/오류 구별",
+      "trace": [
+        "D07",
+        "D08"
+      ],
+      "slots": [
+        "fact_key",
+        "scope",
+        "applicability",
+        "observation_status",
+        "observed_value",
+        "evidence",
+        "observed_at"
+      ],
+      "team_sources": [
+        "R03-ERR",
+        "R05-SCREEN"
+      ]
+    },
+    {
+      "id": "O39",
+      "group": "evidence",
+      "name": "업무 결과",
+      "kind": "record",
+      "meaning": "수락 목표의 종료 판정 및 근거. 결과 미확인과 실행 미시도 구별. 후속 관측은 판정 갱신 가능, 실행 재개 아님.",
+      "identity": "accepted_work_ref + goal_key",
+      "lifecycle": "goal_result, 미종료 UNDETERMINED; 종료 원자 정합",
+      "trace": [
+        "D06",
+        "D07"
+      ],
+      "slots": [
+        "goal_result",
+        "effect_evidence",
+        "completion_evaluation",
+        "judged_at"
+      ],
+      "team_sources": [
+        "R03-TRACE",
+        "R04-SVO"
+      ]
+    },
+    {
+      "id": "O40",
+      "group": "evidence",
+      "name": "운영 기록",
+      "kind": "record",
+      "meaning": "필요한 업무·승인·시도·관측·오류·삭제·정리의 비민감 근거. 전체 과거 레슨 본문이나 외부 비밀 아님.",
+      "identity": "record_ref + purpose + related_locator",
+      "lifecycle": "보존/접근은 목적 및 정책, 논리 삭제와 독립",
+      "trace": [
+        "D03",
+        "D07",
+        "D08"
+      ],
+      "slots": [
+        "record_kind",
+        "related_ref",
+        "reason",
+        "evidence_ref",
+        "time"
+      ],
+      "team_sources": [
+        "R02-DETAIL",
+        "R03-ERR"
+      ]
+    },
+    {
+      "id": "O41",
+      "group": "evidence",
+      "name": "문제",
+      "kind": "record",
+      "meaning": "검증 불충족·권한/처리/관측 오류·상충 근거의 정확 원인·영향 범위 및 후속 조치. 외부 목표 미달성과 동일 아님.",
+      "identity": "issue_ref + affected_scope",
+      "lifecycle": "확인 원인과 미확인 원인 구별; 해결/재시도 정책 후속",
+      "trace": [
+        "D05",
+        "D07",
+        "D08"
+      ],
+      "slots": [
+        "reason",
+        "affected_scope",
+        "evidence",
+        "required_actor"
+      ],
+      "team_sources": [
+        "R02-ERR",
+        "R03-ERR"
+      ]
+    },
+    {
+      "id": "O42",
+      "group": "evidence",
+      "name": "제공 정보",
+      "kind": "view",
+      "meaning": "계정·목록·저장본·처리/조회/업무 결과·진행·가이드 등 사용자가 확인하는 표현. 대상 원본과 별개 영구 객체를 요구하지 않음.",
+      "identity": "view_kind + source_locator + recipient_scope",
+      "lifecycle": "표시/제공은 대상의 상태 변경이 아님; 근거 및 미확인 구분",
+      "trace": [
+        "D05",
+        "D06",
+        "D07",
+        "SC05"
+      ],
+      "slots": [
+        "source_ref",
+        "summary",
+        "scope",
+        "evidence_ref",
+        "guide_content"
+      ],
+      "team_sources": [
+        "R04-SVO",
+        "R05-SCREEN"
+      ]
+    },
+    {
+      "id": "O43",
+      "group": "evidence",
+      "name": "증거",
+      "kind": "value",
+      "meaning": "정확 사실·판정·권한·업무 효과를 입증하는 출처·시점·범위·내용 참조. 단순 사용자 주장/모의 결과와 실제 확인 구별.",
+      "identity": "evidence_ref + source + scope",
+      "lifecycle": "확인된 사실의 근거, 개인정보/외부 비밀 제한",
+      "trace": [
+        "D04",
+        "D05",
+        "D07",
+        "D08"
+      ],
+      "slots": [
+        "source",
+        "scope",
+        "time",
+        "content_ref",
+        "reliability_basis"
+      ],
+      "team_sources": [
+        "R02-DETAIL",
+        "R03-ERR",
+        "R05-REVIEW"
+      ]
+    },
+    {
+      "id": "O44",
+      "group": "lifecycle",
+      "name": "정리 대상 지정",
+      "kind": "value",
+      "meaning": "삭제/해제/폐기/파기의 정확 대상, 필요한 참조·영향·보존 조건. 물리 파기와 논리 삭제 별개.",
+      "identity": "cleanup_request_ref + target_locator",
+      "lifecycle": "영향/수락/필수 종료 확인의 근거, 별도 전체 이력 불필요",
+      "trace": [
+        "D08"
+      ],
+      "slots": [
+        "target",
+        "affected_refs",
+        "required_cleanup",
+        "retention_basis"
+      ],
+      "team_sources": [
+        "R03-TRACE",
+        "R02-DETAIL"
+      ]
+    },
+    {
+      "id": "O45",
+      "group": "lifecycle",
+      "name": "정리 처리 기록",
+      "kind": "record",
+      "meaning": "논리 삭제·관계 해제·인증 실제 폐기·필요 물리 파기에서 처리 결과와 검증 근거.",
+      "identity": "cleanup_ref + exact_target",
+      "lifecycle": "폐기/삭제 실패 또는 불명에서 완료 단정 금지",
+      "trace": [
+        "D02",
+        "D08"
+      ],
+      "slots": [
+        "operation",
+        "result",
+        "evidence",
+        "remaining_cleanup"
+      ],
+      "team_sources": [
+        "R03-ERR",
+        "R04-SVO"
+      ]
+    },
+    {
+      "id": "O46",
+      "group": "lifecycle",
+      "name": "모니터링 설정",
+      "kind": "value",
+      "meaning": "조건부 외부 반복 조회의 대상·조건·기간·알림 및 인증 유지 승인 범위. 기본 비활성.",
+      "identity": "monitor_ref + owner",
+      "lifecycle": "조건부 확장만, 지속 인증/운영 정책 미정",
+      "trace": [
+        "D01",
+        "D02"
+      ],
+      "slots": [
+        "scope",
+        "period",
+        "interval",
+        "notification",
+        "approval_ref"
+      ],
+      "team_sources": [
+        "R04-SVO"
+      ]
+    },
+    {
+      "id": "O47",
+      "group": "lifecycle",
+      "name": "모니터링 처리",
+      "kind": "record",
+      "meaning": "조건부 반복 관측의 개별 실행/변화·알림·종료 확인 근거. 기본 외부 업무와 분리.",
+      "identity": "monitor_ref + run_ref",
+      "lifecycle": "조건부만; 업무 종료 및 세션 폐기와 독립",
+      "trace": [
+        "D01",
+        "D02",
+        "D08"
+      ],
+      "slots": [
+        "query_ref",
+        "change_ref",
+        "notification_ref",
+        "termination_ref"
+      ],
+      "team_sources": [
+        "R04-SVO"
+      ]
+    },
+    {
+      "id": "O48",
+      "group": "work",
+      "name": "외부 효과",
+      "kind": "value",
+      "meaning": "외부 대상의 생성·관계 추가·정보 저장·제출·철회·공개·노출 갱신·삭제 등 정확 의도/실제 효과. 하나의 플랫폼 호출이 여러 효과를 만들 수 있음.",
+      "identity": "work_ref + effect_key + exact_target_scope",
+      "lifecycle": "시도·관측·목표 결과 독립; 허용되지 않은 효과 수행 금지",
+      "trace": [
+        "D04",
+        "D06",
+        "D07",
+        "SC03",
+        "SC04"
+      ],
+      "slots": [
+        "effect_kind",
+        "target_scope",
+        "approved_inputs",
+        "attempt_ref"
+      ],
+      "team_sources": [
+        "R03-STORE",
+        "R05-SCREEN"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "REL01",
+      "name": "소유",
+      "from": "O01",
+      "to": "O07",
+      "cardinality": "계정 1 : 레슨 0..N",
+      "definition": "레슨의 소유 귀속. 다른 사용자 접근은 별도 검증."
+    },
+    {
+      "id": "REL02",
+      "name": "저장본 구성",
+      "from": "O07",
+      "to": "O08",
+      "cardinality": "레슨 1 : 종류마다 0..1",
+      "definition": "동일 lesson_id, DRAFT/LATEST/APPLIED. 순차 상태 아님."
+    },
+    {
+      "id": "REL03",
+      "name": "편집 기준",
+      "from": "O09",
+      "to": "O08",
+      "cardinality": "편집 문맥의 선택한 기준 0..1",
+      "definition": "신규 저장 전 부재 허용. 변경 문맥과 유효 저장본 별개."
+    },
+    {
+      "id": "REL04",
+      "name": "정보 소속",
+      "from": "O08",
+      "to": "O10",
+      "cardinality": "저장본에 0..N 항목",
+      "definition": "공통/플랫폼별 값의 정확 범위. 편집 문맥/업무 준비도 항목 참조."
+    },
+    {
+      "id": "REL05",
+      "name": "자료 사용",
+      "from": "O12",
+      "to": "O11",
+      "cardinality": "정확 출처-자료-용도",
+      "definition": "출처는 O09/O08/O28/O34 등 정확 허용 범위, 유효 참조 보호."
+    },
+    {
+      "id": "REL06",
+      "name": "외부 플랫폼 귀속",
+      "from": "O13",
+      "to": "O14",
+      "cardinality": "플랫폼 1 : 계정 0..N",
+      "definition": "계정 ID는 플랫폼 네임스페이스 필요."
+    },
+    {
+      "id": "REL07",
+      "name": "대상 귀속",
+      "from": "O13",
+      "to": "O15",
+      "cardinality": "플랫폼 1 : 대상 0..N",
+      "definition": "대상 종류·상위 범위·필요 계정 식별."
+    },
+    {
+      "id": "REL08",
+      "name": "상위 대상",
+      "from": "O15",
+      "to": "O15",
+      "cardinality": "대상 종류별 필요한 부모 0..N",
+      "definition": "프로필-서비스/분야·상품-하위 옵션 등 실제 근거에 따른 관계; 물리 모델 강제 아님."
+    },
+    {
+      "id": "REL09",
+      "name": "외부 계정 관리",
+      "from": "O01",
+      "to": "O14",
+      "cardinality": "확인된 관계 O16",
+      "definition": "연결 수량/공유 정책 미정. 연결과 인증 분리."
+    },
+    {
+      "id": "REL10",
+      "name": "외부 등록물 관리",
+      "from": "O07",
+      "to": "O15",
+      "cardinality": "확인된 관계 O17",
+      "definition": "한 레슨 여러 대상 표현 가능, 역방향 공유는 정확 근거/권한·영향 필요."
+    },
+    {
+      "id": "REL11",
+      "name": "대상별 반영 정보",
+      "from": "O08",
+      "to": "O18",
+      "cardinality": "APPLIED 종류에서 정확 대상/범위별 0..1",
+      "definition": "해당 대상별 최신 확인값. 링크/외부 부재와 구별."
+    },
+    {
+      "id": "REL12",
+      "name": "반영 대상",
+      "from": "O18",
+      "to": "O15",
+      "cardinality": "정확 외부 대상 1",
+      "definition": "상위 범위 및 관련 관리 연결 기준."
+    },
+    {
+      "id": "REL13",
+      "name": "인증 대상",
+      "from": "O03",
+      "to": "O01",
+      "cardinality": "자체 인증 시 정확 계정 0..1",
+      "definition": "미식별 인증 시도 존재 가능. 외부 인증은 O14 또는 O19 지정."
+    },
+    {
+      "id": "REL14",
+      "name": "세션 권한",
+      "from": "O04",
+      "to": "O05",
+      "cardinality": "정확 허용 범위",
+      "definition": "자체/외부 세션 구분, 외부 업무/계정 범위 제한."
+    },
+    {
+      "id": "REL15",
+      "name": "선택 구성",
+      "from": "O24",
+      "to": "O25",
+      "cardinality": "선택 집합 0..N 후보",
+      "definition": "선택·승인·수락 독립."
+    },
+    {
+      "id": "REL16",
+      "name": "개별 목표",
+      "from": "O25",
+      "to": "O26",
+      "cardinality": "개별 업무 1 : 정확 목표 1",
+      "definition": "목표는 여러 조건과 효과를 포함 가능. 복수 별도 목표는 개별 업무로."
+    },
+    {
+      "id": "REL17",
+      "name": "일괄 구성",
+      "from": "O27",
+      "to": "O25",
+      "cardinality": "일괄 요청 1 : 선택 업무 N",
+      "definition": "수락 부분집합과 미수락 후보 구별."
+    },
+    {
+      "id": "REL18",
+      "name": "업무 대상",
+      "from": "O25",
+      "to": "O19",
+      "cardinality": "업무별 정확 지정 1",
+      "definition": "기존 대상 또는 신규 생성 범위. 새 ID를 추정하지 않음."
+    },
+    {
+      "id": "REL19",
+      "name": "준비 정보",
+      "from": "O25",
+      "to": "O28",
+      "cardinality": "업무별 현재 유효 준비 정보",
+      "definition": "최신본 및 지정 규칙 기준. 늦은 응답 보호."
+    },
+    {
+      "id": "REL20",
+      "name": "승인 범위",
+      "from": "O33",
+      "to": "O25",
+      "cardinality": "명시 승인된 선택 집합",
+      "definition": "개별 또는 일괄 승인 가능, 미선택 자동 포함 금지."
+    },
+    {
+      "id": "REL21",
+      "name": "수락 근거",
+      "from": "O25",
+      "to": "O34",
+      "cardinality": "수락 업무에 고정 근거",
+      "definition": "조회는 승인 정보가 필요 없는 정확 요청 근거. 변경 효과는 명시 승인."
+    },
+    {
+      "id": "REL22",
+      "name": "효과 구성",
+      "from": "O26",
+      "to": "O48",
+      "cardinality": "목표에 필요한 의미 효과 0..N",
+      "definition": "조회 목표는 조회 수행; 여러 효과 한 호출 가능."
+    },
+    {
+      "id": "REL23",
+      "name": "시도 근거",
+      "from": "O35",
+      "to": "O48",
+      "cardinality": "정확 효과 또는 조회 실행",
+      "definition": "외부 실제 효과와 실행 시도 분리."
+    },
+    {
+      "id": "REL24",
+      "name": "조회 사실",
+      "from": "O37",
+      "to": "O38",
+      "cardinality": "조회별 요청/관측 사실 0..N",
+      "definition": "조회 결과와 항목 확인/적용 독립."
+    },
+    {
+      "id": "REL25",
+      "name": "관측 대상",
+      "from": "O38",
+      "to": "O15",
+      "cardinality": "정확 외부 대상/범위",
+      "definition": "정확 제출 건 O21이나 조회 목록 범위 포함."
+    },
+    {
+      "id": "REL26",
+      "name": "제출 대상",
+      "from": "O21",
+      "to": "O15",
+      "cardinality": "정확 제출-등록 대상",
+      "definition": "심사·제출 별도 축."
+    },
+    {
+      "id": "REL27",
+      "name": "종료 결과",
+      "from": "O25",
+      "to": "O39",
+      "cardinality": "수락 목표별 1 논리 판정",
+      "definition": "미종료 UNDETERMINED; 종료 시 최종 판정, 이후 증거 갱신만."
+    },
+    {
+      "id": "REL28",
+      "name": "근거 참조",
+      "from": "O40",
+      "to": "O43",
+      "cardinality": "운영 목적에 필요한 0..N",
+      "definition": "검증·관측·권한·승인·시도·정리도 동일 증거 개념 참조. 민감정보 최소화."
+    },
+    {
+      "id": "REL29",
+      "name": "문제 영향",
+      "from": "O41",
+      "to": "O25",
+      "cardinality": "정확 영향 업무/대상 범위",
+      "definition": "공유 영향과 개별 영향 구별, 일괄 전체 중단 정책 미확정."
+    },
+    {
+      "id": "REL30",
+      "name": "요청 처리",
+      "from": "O22",
+      "to": "O23",
+      "cardinality": "내부 변경 요청의 확인 기록",
+      "definition": "응답 유실은 실제 처리 결과와 독립."
+    },
+    {
+      "id": "REL31",
+      "name": "정리 범위",
+      "from": "O44",
+      "to": "O45",
+      "cardinality": "정확 대상별 처리·검증",
+      "definition": "상위 삭제에 포함되는 여러 하위 종료 효과, 별도 UI 강제 아님."
+    },
+    {
+      "id": "REL32",
+      "name": "조건부 운영",
+      "from": "O46",
+      "to": "O47",
+      "cardinality": "승인된 모니터링 설정별 실행",
+      "definition": "기본 비활성; 독립 조건부 세션과 조회 범위."
+    },
+    {
+      "id": "REL33",
+      "name": "정보 기준",
+      "from": "O28",
+      "to": "O08",
+      "cardinality": "등록/정보 변경은 명시 확정 LATEST 참조",
+      "definition": "편집본 직접 실행 금지; 조회/삭제/내용 없는 갱신은 필요 정보만."
+    },
+    {
+      "id": "REL34",
+      "name": "검증 근거",
+      "from": "O29",
+      "to": "O43",
+      "cardinality": "규칙·정확 대상별 근거",
+      "definition": "외부 관측/목표 결과와 구별."
+    },
+    {
+      "id": "REL35",
+      "name": "표현의 원천",
+      "from": "O42",
+      "to": "O43",
+      "cardinality": "필요한 출처·시각·범위",
+      "definition": "정확 원본 및 증거에 기반한 뷰. 정보 제공 자체는 상태 변경 아님."
+    }
+  ],
+  "approved_state_axes": [
+    {
+      "id": "ST01",
+      "name": "업무 진행 상태",
+      "key": "work_phase",
+      "subject": "개별 선택 업무 후보/수락 업무",
+      "kind": "controlled_lifecycle",
+      "identity": "업무 식별자",
+      "values": [
+        {
+          "id": "PREPARING",
+          "label": "준비 중",
+          "meaning": "업무 범위·정보·검증·승인을 준비 중",
+          "criterion": "선택 업무 후보의 준비가 시작됨; 아직 실행 수락되지 않음"
+        },
+        {
+          "id": "ACCEPTED",
+          "label": "수락됨",
+          "meaning": "정확한 선택 범위 및 필요한 승인을 바탕으로 시스템이 업무를 수락했으나 실행 시작 전",
+          "criterion": "수락 기록 및 목표 식별 존재; 실행 직전 조건의 영구 충족을 뜻하지 않음"
+        },
+        {
+          "id": "EXECUTING",
+          "label": "실행 중",
+          "meaning": "수락된 업무를 실행하는 단계",
+          "criterion": "실행 시작 사건 기록; 외부 효과 발생 여부와 독립"
+        },
+        {
+          "id": "VERIFYING",
+          "label": "결과 확인 중",
+          "meaning": "외부 효과 발생 시도를 더 하지 않고 결과 확인 중",
+          "criterion": "실행 단계 종료/중단 이후 관측 또는 확인 시작; 실제 업무 재실행 금지"
+        },
+        {
+          "id": "ENDED",
+          "label": "종료",
+          "meaning": "해당 업무의 실행 처리 생애주기 종료",
+          "criterion": "종료 기록 및 수락 목표별 종료 판정; 이후 재조회는 별도 동작이며 같은 실행 재개 금지"
+        }
+      ],
+      "transitions": [
+        [
+          "PREPARING",
+          "ACCEPTED",
+          "명시 선택·필요 승인 및 수락"
+        ],
+        [
+          "PREPARING",
+          "ENDED",
+          "수락 전 준비 종료; 수락 목표 결과 생성하지 않음"
+        ],
+        [
+          "ACCEPTED",
+          "EXECUTING",
+          "실행 조건 확인 및 실행 시작"
+        ],
+        [
+          "ACCEPTED",
+          "ENDED",
+          "실행 시작 전 업무 종료"
+        ],
+        [
+          "EXECUTING",
+          "VERIFYING",
+          "효과 시도 단계 종료 후 결과 확인"
+        ],
+        [
+          "EXECUTING",
+          "ENDED",
+          "필요 증거가 이미 있거나 추가 확인을 진행할 수 없어 종료"
+        ],
+        [
+          "VERIFYING",
+          "ENDED",
+          "확인 처리 종료"
+        ]
+      ],
+      "notes": "대기 사유·필요 사용자 동작·진행 단계는 별도 업무 정보/조건이며 성공·실패·인증 만료를 업무 진행 상태값으로 합치지 않는다. 오류별 정확 종료 허용 조건은 정책 설계. ENDED는 재진입 불가. 준비 단계에서 미선택/미승인/제외된 후보는 수락 목표 결과 집계에서 제외.",
+      "owners": [
+        "O25"
+      ],
+      "status": "approved_inherited_D07",
+      "domain": "internal_processing_or_observation",
+      "source": "D07"
+    },
+    {
+      "id": "ST02",
+      "name": "목표별 실행 시도 확인",
+      "key": "attempt_status",
+      "subject": "수락된 개별 목표 효과(조회 업무는 조회 실행)",
+      "kind": "evidence_assessment",
+      "identity": "업무 ID + 승인된 목표/효과 식별",
+      "values": [
+        {
+          "id": "NOT_ATTEMPTED",
+          "label": "미시도 확인",
+          "meaning": "해당 효과를 일으킬 실행 시도에 도달하지 않았음",
+          "criterion": "신뢰 가능한 실행 경계 및 증거로 시도하지 않았음을 확인; 단순 로그 부재는 부족"
+        },
+        {
+          "id": "ATTEMPTED",
+          "label": "시도 확인",
+          "meaning": "해당 효과를 위한 호출/동작이 시작되었음을 확인",
+          "criterion": "대상/효과에 연결된 실행 기록 또는 확인 증거; 실제 효과 성공과 독립"
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "시도 여부 미확인",
+          "meaning": "시도 여부 자체를 판단할 수 없음",
+          "criterion": "장애/기록 불일치 등으로 시도 경계 불명확"
+        }
+      ],
+      "transitions": [
+        [
+          "NOT_ATTEMPTED",
+          "ATTEMPTED",
+          "허용된 실행 시도 시작"
+        ],
+        [
+          "NOT_ATTEMPTED",
+          "UNKNOWN",
+          "시도 경계의 증거 불명"
+        ],
+        [
+          "UNKNOWN",
+          "ATTEMPTED",
+          "기존 시도 증거 확인"
+        ],
+        [
+          "UNKNOWN",
+          "NOT_ATTEMPTED",
+          "기존 미시도 증거 확인"
+        ]
+      ],
+      "notes": "ATTEMPTED를 NOT_ATTEMPTED로 되돌려 재실행 정당화하지 않는다. 시도 여부 판정의 해소는 실행 재개가 아니다. 실제 발생한 효과의 범위는 목표별 관측/업무 기록으로 확인한다.",
+      "owners": [
+        "O35"
+      ],
+      "status": "approved_inherited_D07",
+      "domain": "internal_processing_or_observation",
+      "source": "D07"
+    },
+    {
+      "id": "ST03",
+      "name": "목표 달성 결과",
+      "key": "goal_result",
+      "subject": "수락된 개별 목표 효과",
+      "kind": "result_assessment",
+      "identity": "업무 ID + 목표 식별",
+      "values": [
+        {
+          "id": "UNDETERMINED",
+          "label": "판정 전",
+          "meaning": "최종 업무 결과를 아직 확정하지 않음",
+          "criterion": "수락된 목표의 업무 미종료"
+        },
+        {
+          "id": "CONFIRMED",
+          "label": "달성 확인",
+          "meaning": "승인된 목표 효과의 달성을 충분한 근거로 확인",
+          "criterion": "정확 대상·효과·목표·시점/관련 업무에 대응하는 증거; 상태 충족형 목표의 검증된 무변경 완료는 허용 정책이 있을 때만, 실제 실행한 것으로 표시하지 않음"
+        },
+        {
+          "id": "FAILED",
+          "label": "미달성 확인",
+          "meaning": "시도한 목표의 미달성을 충분한 근거로 확인",
+          "criterion": "시도 사실 및 실패/미달성의 결정적 근거; 처리 오류만으로 외부 효과 미달성 추정 금지"
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "결과 미확인",
+          "meaning": "업무가 종료됐으나 목표 달성 여부를 확정할 수 없음",
+          "criterion": "외부 효과/결과 확인 근거 불충분, 시도 여부 불명 포함"
+        },
+        {
+          "id": "NOT_REACHED",
+          "label": "미실행",
+          "meaning": "해당 목표 실행까지 도달하지 않았음을 확인",
+          "criterion": "미시도 확인; 목표를 무변경으로 달성했다고 판단한 경우가 아님"
+        }
+      ],
+      "transitions": [
+        [
+          "UNDETERMINED",
+          "CONFIRMED",
+          "업무 종료 + 달성 확인"
+        ],
+        [
+          "UNDETERMINED",
+          "FAILED",
+          "업무 종료 + 시도 및 미달성 확인"
+        ],
+        [
+          "UNDETERMINED",
+          "UNKNOWN",
+          "업무 종료 + 결과 근거 부족"
+        ],
+        [
+          "UNDETERMINED",
+          "NOT_REACHED",
+          "업무 종료 + 미시도 확인"
+        ],
+        [
+          "UNKNOWN",
+          "CONFIRMED",
+          "후속 조회/증거로 원래 목표 달성 입증"
+        ],
+        [
+          "UNKNOWN",
+          "FAILED",
+          "후속 증거로 원래 목표 시도 및 미달성 입증"
+        ],
+        [
+          "UNKNOWN",
+          "NOT_REACHED",
+          "후속 증거로 원래 목표 미시도 입증"
+        ]
+      ],
+      "notes": "종료 당시 판정은 운영 기록에 남기며 후속 증거로 미확인을 해소하더라도 실행 상태 ENDED 유지. 이후 외부 상태가 바뀌었다는 사실만으로 과거 업무의 인과 결과를 바꾸지 않는다. 오류 유무/사유·영향 범위는 별도. 복수 효과는 개별 목표로 분해하여 부분 결과를 표현. 이 단계에서 승인 전 후보의 결과를 생성하지 않는다.",
+      "owners": [
+        "O39"
+      ],
+      "status": "approved_inherited_D07",
+      "domain": "internal_processing_or_observation",
+      "source": "D07"
+    },
+    {
+      "id": "ST04",
+      "name": "조회 처리 결과",
+      "key": "query_result",
+      "subject": "개별 조회/관측 요청 또는 계획된 조회 단위",
+      "kind": "result_assessment",
+      "identity": "조회 식별자 + 정확 대상/조회 범위",
+      "values": [
+        {
+          "id": "UNDETERMINED",
+          "label": "판정 전",
+          "meaning": "조회 처리 결과를 아직 확정하지 않음",
+          "criterion": "조회 처리 미종료"
+        },
+        {
+          "id": "RETURNED",
+          "label": "조회 성공",
+          "meaning": "요청 범위에 대응하는 해석 가능한 조회 응답 확보",
+          "criterion": "유효 응답/화면 획득; 모든 요청 항목이 존재하거나 확인된다는 의미는 아님"
+        },
+        {
+          "id": "BLOCKED",
+          "label": "조회 불가",
+          "meaning": "필수 접근·권한·지원 조건 미충족을 확인",
+          "criterion": "권한 거부, 인증 불충족, 미지원 등 구체 차단 사유 확인"
+        },
+        {
+          "id": "ERROR",
+          "label": "조회 오류",
+          "meaning": "조회 처리 자체의 기술적 실패를 확인",
+          "criterion": "연결·처리·해석 오류 등 확인된 사유"
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "조회 처리 미확인",
+          "meaning": "조회 처리의 최종 결과 자체를 판단할 수 없음",
+          "criterion": "처리 기록/결과 불명"
+        },
+        {
+          "id": "NOT_REACHED",
+          "label": "조회 미실행",
+          "meaning": "계획된 조회를 수행하지 않고 종료",
+          "criterion": "미실행이 확인됨; 차단이 직접 확인된 경우 BLOCKED로 분류"
+        }
+      ],
+      "transitions": [
+        [
+          "UNDETERMINED",
+          "RETURNED",
+          "해석 가능한 응답 확인"
+        ],
+        [
+          "UNDETERMINED",
+          "BLOCKED",
+          "접근 조건 불충족 확인"
+        ],
+        [
+          "UNDETERMINED",
+          "ERROR",
+          "기술적 오류 확인"
+        ],
+        [
+          "UNDETERMINED",
+          "UNKNOWN",
+          "처리 결과 근거 부족"
+        ],
+        [
+          "UNDETERMINED",
+          "NOT_REACHED",
+          "미실행 확인"
+        ]
+      ],
+      "notes": "조회 자체의 결과와 관측 사실을 분리. 같은 조회 결과를 재시도로 덮어쓰지 않고 새 조회 식별 및 기록으로 연결. 기술적으로 응답을 받은 것과 요청된 사실 전체의 확인은 구별.",
+      "owners": [
+        "O37"
+      ],
+      "status": "approved_inherited_D07",
+      "domain": "internal_processing_or_observation",
+      "source": "D07"
+    },
+    {
+      "id": "ST05",
+      "name": "관측 항목 적용 여부",
+      "key": "applicability",
+      "subject": "정확 외부 대상의 상태 축/정보 항목",
+      "kind": "evidence_assessment",
+      "identity": "플랫폼 + 대상 종류/식별 + 항목 + 필요한 관측 범위",
+      "values": [
+        {
+          "id": "APPLICABLE",
+          "label": "적용됨",
+          "meaning": "해당 대상에 해당 항목/상태 축이 의미상 적용됨",
+          "criterion": "플랫폼 규칙·대상 종류 또는 신뢰 가능한 관측 근거"
+        },
+        {
+          "id": "NOT_APPLICABLE",
+          "label": "해당 없음",
+          "meaning": "해당 대상/문맥에 그 항목/상태 축이 적용되지 않음을 확인",
+          "criterion": "명시 근거; 자료 부족이나 값 없음과 구별"
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "적용 여부 미확인",
+          "meaning": "적용 여부의 근거 부족",
+          "criterion": "지원 여부/대상 문맥 미확인"
+        }
+      ],
+      "transitions": [
+        [
+          "UNKNOWN",
+          "APPLICABLE",
+          "적용 근거 확인"
+        ],
+        [
+          "UNKNOWN",
+          "NOT_APPLICABLE",
+          "비적용 근거 확인"
+        ],
+        [
+          "APPLICABLE",
+          "NOT_APPLICABLE",
+          "대상/규칙 변경으로 비적용 근거 확인"
+        ],
+        [
+          "NOT_APPLICABLE",
+          "APPLICABLE",
+          "대상/규칙 변경으로 적용 근거 확인"
+        ]
+      ],
+      "notes": "적용 여부 변경은 새 관측/규칙 근거로 관리; 이전 관측 기록의 의미를 소급하여 바꾸지 않는다. 관측되지 않았다는 이유로 비적용 판정하지 않는다.",
+      "owners": [
+        "O38"
+      ],
+      "status": "approved_inherited_D07",
+      "domain": "internal_processing_or_observation",
+      "source": "D07"
+    },
+    {
+      "id": "ST06",
+      "name": "관측 사실의 판정",
+      "key": "observation_status",
+      "subject": "개별 관측 사실(외부 존재, 외부 상태 축, 정보 항목)",
+      "kind": "evidence_assessment",
+      "identity": "외부 대상 + 사실/항목 + 조회 범위 + 관측 시점/출처",
+      "values": [
+        {
+          "id": "NOT_CHECKED",
+          "label": "미조회",
+          "meaning": "해당 항목에 대한 확인 절차를 아직 수행하지 않음",
+          "criterion": "확인 범위 밖이거나 계획된 해당 사실의 확인에 도달하지 않음; 최초 미관측은 파생 표현 가능"
+        },
+        {
+          "id": "PRESENT",
+          "label": "값/존재 확인",
+          "meaning": "정확 대상 또는 해당 항목의 값을 확인",
+          "criterion": "존재 확인 또는 값과 출처 확보; 0/false/유효한 빈 문자열은 값임"
+        },
+        {
+          "id": "ABSENT",
+          "label": "부재 확인",
+          "meaning": "정확 대상 또는 해당 항목의 값이 없음을 확인",
+          "criterion": "해당 범위의 부재를 입증하는 명시적 근거; 단순 미표시/검색 실패는 부족"
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "미확인",
+          "meaning": "해당 사실을 확인하려 했으나 존재/값/부재를 판단할 수 없음",
+          "criterion": "조회 차단/오류/응답 범위 부족/상충 증거 등; 마지막 확인값과 구별"
+        }
+      ],
+      "transitions": "새 확인 동작이 새 관측 기록을 만들며 현재 표시용 최근 판정은 해당 범위의 최근 조회·근거로 갱신된다. 이전 확인 기록의 판정 자체는 변경하지 않는다. 최초 NOT_CHECKED에서 새 확인 결과 PRESENT/ABSENT/UNKNOWN 가능; 이후 새 확인 결과에 따라 변동 가능. 최신 조회가 범위 밖이면 그 항목을 새로 확인했다고 표시하지 않는다.",
+      "notes": "NOT_APPLICABLE이면 해당 사실의 관측값을 강제 생성하지 않음. 적용 여부 UNKNOWN이면 값/부재 확정 불가; 적용 근거와 함께 판정 가능. 외부 대상 존재는 이 축으로 표현하며 별도의 존재/미존재와 미확인 혼합 상태 enum을 만들지 않는다. 항목별 부분 확인은 집계 결과, 개별 값의 상태 아님. ABSENT로 판정된 대상은 동일 관측 범위에서 현재 실제 상태값을 갖는 것으로 표시하지 않음; 과거 확인값과 구별.",
+      "owners": [
+        "O38"
+      ],
+      "status": "approved_inherited_D07",
+      "domain": "internal_processing_or_observation",
+      "source": "D07"
+    },
+    {
+      "id": "ST07",
+      "name": "외부 제출 상태",
+      "key": "external_submission",
+      "subject": "정확하게 식별된 외부 제출 대상/변경안",
+      "kind": "external_fact_value_domain",
+      "identity": "플랫폼 + 외부 대상 + 해당 제출/변경안의 검증된 참조",
+      "values": [
+        {
+          "id": "NOT_SUBMITTED",
+          "label": "미제출",
+          "meaning": "해당 작성/변경안이 심사 등 제출되지 않은 상태",
+          "criterion": "외부 임시저장 등 해당 변경안의 실제 미제출 근거"
+        },
+        {
+          "id": "SUBMITTED",
+          "label": "제출됨",
+          "meaning": "해당 작성/변경안이 제출된 상태",
+          "criterion": "정확 제출 대상·접수 근거"
+        },
+        {
+          "id": "WITHDRAWN",
+          "label": "제출 철회",
+          "meaning": "해당 제출이 철회되었음",
+          "criterion": "실제 철회 확인; 버튼 존재로 판정 금지"
+        }
+      ],
+      "transitions": [
+        [
+          "NOT_SUBMITTED",
+          "SUBMITTED",
+          "외부 제출 확인"
+        ],
+        [
+          "SUBMITTED",
+          "WITHDRAWN",
+          "외부 제출 철회 확인"
+        ]
+      ],
+      "notes": "개별 제출/변경안 범위. 새 제출 또는 수정 후 재심사는 정확 제출 참조를 구별하여 관측/기록; 전체 과거 레슨 버전을 저장하지 않음. 외부 심사 제출 절차가 없는 플랫폼으로 단정할 근거 없으면 적용 여부 UNKNOWN.",
+      "owners": [
+        "O21"
+      ],
+      "status": "approved_inherited_D07",
+      "domain": "observed_external_value",
+      "source": "D07"
+    },
+    {
+      "id": "ST08",
+      "name": "외부 심사 상태",
+      "key": "external_review",
+      "subject": "정확한 외부 심사 제출 건",
+      "kind": "external_fact_value_domain",
+      "identity": "플랫폼 + 제출/심사 대상 참조",
+      "values": [
+        {
+          "id": "PENDING",
+          "label": "심사 미결",
+          "meaning": "해당 제출에 대한 심사 결과가 아직 결정되지 않음",
+          "criterion": "심사 대기 또는 진행의 근거; 세부 대기/진행 구분은 원래 표시값으로 보존하고 근거 없이 분리 단정하지 않음"
+        },
+        {
+          "id": "APPROVED",
+          "label": "심사 승인",
+          "meaning": "해당 제출의 승인 확인",
+          "criterion": "정확 심사 결과 근거"
+        },
+        {
+          "id": "REJECTED",
+          "label": "심사 반려/비승인",
+          "meaning": "해당 제출의 비승인 확인",
+          "criterion": "정확 심사 결과 근거"
+        }
+      ],
+      "transitions": [
+        [
+          "PENDING",
+          "APPROVED",
+          "해당 심사 승인 확인"
+        ],
+        [
+          "PENDING",
+          "REJECTED",
+          "해당 심사 반려 확인"
+        ]
+      ],
+      "notes": "심사 상태는 공개 및 운영 상태가 아니다. 재심사는 새 심사 범위를 구별. 심사 철회는 제출 상태 및 해당 심사 적용/종료 관측으로 관리하며 미결을 임의 승인/반려로 바꾸지 않는다. 플랫폼별 실제 전이는 미검증; 직접 승인 상태를 처음 조회하는 경우 PENDING 관측을 강제하지 않음.",
+      "owners": [
+        "O21"
+      ],
+      "status": "approved_inherited_D07",
+      "domain": "observed_external_value",
+      "source": "D07"
+    },
+    {
+      "id": "ST09",
+      "name": "외부 공개 여부",
+      "key": "external_visibility",
+      "subject": "정확 외부 대상의 특정 노출 범위",
+      "kind": "external_fact_value_domain",
+      "identity": "플랫폼 + 외부 대상 + 이용자 범위/접근 경로/노출 위치",
+      "values": [
+        {
+          "id": "VISIBLE",
+          "label": "공개/노출 확인",
+          "meaning": "정해진 대상 이용자·노출 경로에서 표시됨",
+          "criterion": "해당 범위의 실제 노출 확인"
+        },
+        {
+          "id": "NOT_VISIBLE",
+          "label": "비노출 확인",
+          "meaning": "정해진 대상 이용자·노출 경로에서 표시되지 않음이 확인됨",
+          "criterion": "명시적 비공개/비노출 설정 및 실제 해당 범위의 확인 등 충분한 근거; 검색 미표시/조회 실패만으로 판단 금지"
+        }
+      ],
+      "transitions": [
+        [
+          "VISIBLE",
+          "NOT_VISIBLE",
+          "같은 관측 범위의 비노출 확인"
+        ],
+        [
+          "NOT_VISIBLE",
+          "VISIBLE",
+          "같은 관측 범위의 노출 확인"
+        ]
+      ],
+      "notes": "관리 화면, 고객 미리보기, 공개 상세, 검색/목록 노출을 서로 대체하지 않는다. 공개 노출이 판매/서비스 제공 중임을 뜻하지 않는다. 심사 승인도 자동 공개를 뜻하지 않는다.",
+      "owners": [
+        "O38"
+      ],
+      "status": "approved_inherited_D07",
+      "domain": "observed_external_value",
+      "source": "D07"
+    },
+    {
+      "id": "ST10",
+      "name": "외부 운영 여부",
+      "key": "external_operation",
+      "subject": "정확 외부 상품/클래스/제공 서비스의 운영·제공 범위",
+      "kind": "external_fact_value_domain",
+      "identity": "플랫폼 + 외부 대상 + 명시된 운영/제공 의미 범위",
+      "values": [
+        {
+          "id": "ACTIVE",
+          "label": "운영 중",
+          "meaning": "해당 범위에서 판매/운영/제공 상태가 활성임을 확인",
+          "criterion": "플랫폼의 정확 상태 의미 및 관측 근거"
+        },
+        {
+          "id": "INACTIVE",
+          "label": "운영하지 않음",
+          "meaning": "해당 범위에서 판매/운영/제공 상태가 비활성임을 확인",
+          "criterion": "중지/비활성 등의 해당 대상 근거; 이유 및 원래 상태명 별도 보존"
+        }
+      ],
+      "transitions": [
+        [
+          "ACTIVE",
+          "INACTIVE",
+          "해당 범위의 운영 중지/비활성 확인"
+        ],
+        [
+          "INACTIVE",
+          "ACTIVE",
+          "해당 범위의 활성 확인"
+        ]
+      ],
+      "notes": "비활성은 대상 삭제/심사 반려/비공개와 동일하지 않으며 재개 가능성을 보장하지 않는다. 외부 상태 원문과 미개시/중지/종료 등 확인된 세부 이유는 보존하고 추가 상태 구별이 실제 동작에 필요할 때 정의. 게시판 공개 글을 판매 ACTIVE로 자동 매핑하지 않음.",
+      "owners": [
+        "O38"
+      ],
+      "status": "approved_inherited_D07",
+      "domain": "observed_external_value",
+      "source": "D07"
+    },
+    {
+      "id": "ST11",
+      "key": "account_lifecycle",
+      "owners": [
+        "O01"
+      ],
+      "subject": "자체 계정",
+      "values": [
+        {
+          "id": "ACTIVE",
+          "label": "유효",
+          "meaning": "정상 생성되어 유효 관리 대상"
+        },
+        {
+          "id": "DELETING",
+          "label": "삭제 처리 중",
+          "meaning": "삭제 수락 및 신규 접근 제한, 필수 종료 처리 진행"
+        },
+        {
+          "id": "DELETED",
+          "label": "논리 삭제 완료",
+          "meaning": "논리 관리 종료와 필수 정리 완료 확인; 물리 파기와 독립"
+        }
+      ],
+      "transition_rules": [
+        "가입/계정 생성 완료 → ACTIVE",
+        "삭제 요청 수락 및 접근·신규 업무 제한 → DELETING",
+        "정해진 논리 삭제 및 필수 정리 확인 → DELETED"
+      ],
+      "constraint": "삭제 작업 실패/미확인은 삭제 완료 아님. 로그인/권한 상태와 독립. 삭제 취소/복구 기능 선결정 안 함. DELETED는 논리 삭제 완료이며 물리 저장 여부와 독립.",
+      "status": "approved_inherited_D08",
+      "source": "D08"
+    },
+    {
+      "id": "ST12",
+      "key": "lesson_lifecycle",
+      "owners": [
+        "O07"
+      ],
+      "subject": "레슨",
+      "values": [
+        {
+          "id": "ACTIVE",
+          "label": "유효",
+          "meaning": "정상 생성되어 유효 관리 대상"
+        },
+        {
+          "id": "DELETING",
+          "label": "삭제 처리 중",
+          "meaning": "삭제 수락 및 신규 접근 제한, 필수 종료 처리 진행"
+        },
+        {
+          "id": "DELETED",
+          "label": "논리 삭제 완료",
+          "meaning": "논리 관리 종료와 필수 정리 완료 확인; 물리 파기와 독립"
+        }
+      ],
+      "transition_rules": [
+        "최초 저장 → ACTIVE",
+        "레슨 삭제 수락 → DELETING",
+        "내부 관리 종료 및 필요한 정리 확인 → DELETED"
+      ],
+      "constraint": "외부 대상 삭제와 독립; 현재 저장본 존재 여부와 별개. DELETED를 유지하기 위해 전체 레슨 행/본문 보존 불필요. DELETED는 논리 삭제 완료이며 물리 저장 여부와 독립.",
+      "status": "approved_inherited_D08",
+      "source": "D08"
+    },
+    {
+      "id": "ST13",
+      "key": "copy_existence",
+      "owners": [
+        "O08"
+      ],
+      "subject": "레슨별 각 저장본",
+      "values": [
+        {
+          "id": "PRESENT",
+          "label": "유효 저장본 존재",
+          "meaning": "유효한 해당 저장본 종류가 논리적으로 존재"
+        },
+        {
+          "id": "ABSENT",
+          "label": "유효 저장본 부재",
+          "meaning": "유효한 해당 저장본 종류가 논리적으로 존재하지 않음"
+        }
+      ],
+      "transition_rules": [
+        "부재에서 명시 생성/저장 → 존재",
+        "존재에서 명시 삭제/정리 → 부재",
+        "존재에서 값 변경 → 존재 유지"
+      ],
+      "constraint": "내부 저장 상태의 존재는 외부 관측 PRESENT/ABSENT와 별도 의미. 저장본 종류 DRAFT/LATEST/APPLIED는 상태가 아님. 반영본의 대상별 유효 반영 정보는 D07 관측과 연결. PRESENT/ABSENT는 유효 저장본의 논리적 존재 여부.",
+      "status": "approved_inherited_D08",
+      "source": "D08"
+    },
+    {
+      "id": "ST14",
+      "key": "management_link",
+      "owners": [
+        "O16",
+        "O17"
+      ],
+      "subject": "외부 계정 및 레슨-외부 대상의 각 관리 관계",
+      "values": [
+        {
+          "id": "LINKED",
+          "label": "유효 연결",
+          "meaning": "검증과 명시 선택으로 유효 관리 관계 성립"
+        },
+        {
+          "id": "UNLINKED",
+          "label": "유효 연결 없음",
+          "meaning": "유효 관리 관계 부재 또는 종료; 외부 대상 부재와 독립"
+        }
+      ],
+      "transition_rules": [
+        "정확 대상·관리 권한·허용 및 사용자 선택 확인 → LINKED",
+        "명시 연결 해제 또는 승인된 소유 객체 내부 삭제 → UNLINKED",
+        "재연결은 신규 검증에 따른 LINKED"
+      ],
+      "constraint": "인증 유지·실제 외부 존재·지원 여부와 독립. 미검증 후보는 확정 연결 아님. 논리 부재/종료를 표현하는 값이지 삭제된 모든 관계 행을 저장하라는 의미 아님. UNLINKED는 유효 관계의 논리적 종료/부재이며 물리 삭제 여부와 독립.",
+      "status": "approved_inherited_D08",
+      "source": "D08"
+    },
+    {
+      "id": "ST15",
+      "key": "session_usability",
+      "owners": [
+        "O04"
+      ],
+      "subject": "실제로 생성된 인증 세션",
+      "values": [
+        {
+          "id": "USABLE",
+          "label": "사용 가능",
+          "meaning": "실제 생성 세션의 허용 범위와 사용 가능 조건 충족"
+        },
+        {
+          "id": "UNUSABLE",
+          "label": "사용 불가",
+          "meaning": "만료·종료·철회·권한 상실 등으로 사용 금지"
+        }
+      ],
+      "transition_rules": [
+        "정상 인증·권한 및 범위 확인 → USABLE",
+        "만료/로그아웃/권한 철회/업무 종료 등 → UNUSABLE"
+      ],
+      "constraint": "자체/외부 범위 분리. 사용 불가 세션을 다시 활성화하지 않고 새 인증 세션/검증된 새로운 권한 사용. 세부 재인증 정책은 후속.",
+      "status": "approved_inherited_D08",
+      "source": "D08"
+    },
+    {
+      "id": "ST16",
+      "key": "session_disposal",
+      "owners": [
+        "O04",
+        "O45"
+      ],
+      "subject": "폐기 필요가 확정된 인증 세션/작업용 접근 자료",
+      "values": [
+        {
+          "id": "PENDING",
+          "label": "폐기 필요·미완료",
+          "meaning": "폐기 필요가 확정됐으나 실제 폐기 검증 미완료"
+        },
+        {
+          "id": "DISPOSED",
+          "label": "실제 폐기 확인",
+          "meaning": "필요한 실제 비밀·접근 자료 폐기 및 확인 완료"
+        }
+      ],
+      "transition_rules": [
+        "정리 필요 시 접근 차단 후 PENDING",
+        "서비스 측 비밀·세션·접근권 폐기 및 필요한 검증 확인 → DISPOSED"
+      ],
+      "constraint": "정리 오류/미확인은 DISPOSED 아님; 사용 불가 유지. 외부 서버 로그아웃/토큰 철회와 서비스 측 폐기를 구별. 활성 세션에 불필요한 폐기 상태 강제 안 함. 사용 차단만으로 DISPOSED 판정 금지.",
+      "status": "approved_inherited_D08",
+      "source": "D08"
+    }
+  ],
+  "value_catalogs": [
+    {
+      "id": "V01",
+      "name": "저장본 종류",
+      "owners": [
+        "O08"
+      ],
+      "values": [
+        {
+          "id": "DRAFT",
+          "meaning": "편집본"
+        },
+        {
+          "id": "LATEST",
+          "meaning": "최신본"
+        },
+        {
+          "id": "APPLIED",
+          "meaning": "반영본"
+        }
+      ],
+      "kind": "non_state_classification_or_value_presence",
+      "note": "종류값, copy_existence와 독립. APPLIED 내 대상별 O18."
+    },
+    {
+      "id": "V02",
+      "name": "인증 세션 종류",
+      "owners": [
+        "O04"
+      ],
+      "values": [
+        {
+          "id": "OWN",
+          "meaning": "자체 이용 세션"
+        },
+        {
+          "id": "EXTERNAL_WORK",
+          "meaning": "외부 업무용 세션"
+        },
+        {
+          "id": "CONDITIONAL_MONITOR",
+          "meaning": "조건부 모니터링 세션"
+        }
+      ],
+      "kind": "non_state_classification_or_value_presence",
+      "note": "마지막 종류 기본 비활성; 자체/외부 세션 범위 분리."
+    },
+    {
+      "id": "V03",
+      "name": "대상 지정 종류",
+      "owners": [
+        "O19"
+      ],
+      "values": [
+        {
+          "id": "EXISTING",
+          "meaning": "기존 정확 대상"
+        },
+        {
+          "id": "NEW",
+          "meaning": "신규 생성 범위"
+        }
+      ],
+      "kind": "non_state_classification_or_value_presence",
+      "note": "NEW는 아직 외부 대상 ID가 아님."
+    },
+    {
+      "id": "V04",
+      "name": "정보 적용 범위",
+      "owners": [
+        "O10",
+        "O28"
+      ],
+      "values": [
+        {
+          "id": "COMMON",
+          "meaning": "공통"
+        },
+        {
+          "id": "PLATFORM",
+          "meaning": "플랫폼/정확 대상별 적용"
+        },
+        {
+          "id": "WORK",
+          "meaning": "업무 지정"
+        }
+      ],
+      "kind": "non_state_classification_or_value_presence",
+      "note": "WORK>PLATFORM>COMMON, WORK는 저장본 종류 아님."
+    },
+    {
+      "id": "V05",
+      "name": "입력값 존재 구분",
+      "owners": [
+        "O10",
+        "O28"
+      ],
+      "values": [
+        {
+          "id": "UNSET",
+          "meaning": "미입력"
+        },
+        {
+          "id": "VALUE",
+          "meaning": "명시 값"
+        },
+        {
+          "id": "CLEAR",
+          "meaning": "명시 제거"
+        }
+      ],
+      "kind": "non_state_classification_or_value_presence",
+      "note": "0/false/유효 빈 값은 VALUE. 외부 관측 상태와 구별."
+    },
+    {
+      "id": "V06",
+      "name": "외부 대상 종류",
+      "owners": [
+        "O15",
+        "O19"
+      ],
+      "values": [
+        {
+          "id": "PRODUCT",
+          "meaning": "상품"
+        },
+        {
+          "id": "CLASS",
+          "meaning": "클래스"
+        },
+        {
+          "id": "SERVICE_RELATION",
+          "meaning": "제공 서비스 관계"
+        },
+        {
+          "id": "FIELD_RELATION",
+          "meaning": "제공 분야 관계"
+        },
+        {
+          "id": "PROFILE",
+          "meaning": "프로필"
+        },
+        {
+          "id": "POST",
+          "meaning": "게시물"
+        },
+        {
+          "id": "CHILD_ITEM",
+          "meaning": "필요 하위 대상"
+        }
+      ],
+      "kind": "non_state_classification_or_value_presence",
+      "note": "실제 세부 종류는 플랫폼 근거와 함께 확장, 프로필 공유 영향 확인."
+    },
+    {
+      "id": "V07",
+      "name": "업무 종류",
+      "owners": [
+        "O26"
+      ],
+      "values": [
+        {
+          "id": "REGISTER",
+          "meaning": "등록"
+        },
+        {
+          "id": "UPDATE",
+          "meaning": "갱신"
+        },
+        {
+          "id": "DELETE",
+          "meaning": "삭제"
+        },
+        {
+          "id": "READ",
+          "meaning": "조회"
+        }
+      ],
+      "kind": "non_state_classification_or_value_presence",
+      "note": "외부 초안 저장/제출/철회/대표 서비스 등은 관련 효과/목표의 변형."
+    },
+    {
+      "id": "V08",
+      "name": "증거 출처 종류",
+      "owners": [
+        "O43"
+      ],
+      "values": [
+        {
+          "id": "OFFICIAL_RULE",
+          "meaning": "공식 안내"
+        },
+        {
+          "id": "UI_OBSERVATION",
+          "meaning": "화면 관측"
+        },
+        {
+          "id": "USER_REPORT",
+          "meaning": "사용자 확인"
+        },
+        {
+          "id": "MOCK",
+          "meaning": "모의"
+        },
+        {
+          "id": "ACTUAL_EFFECT",
+          "meaning": "실제 효과 확인"
+        },
+        {
+          "id": "INTERNAL_RECORD",
+          "meaning": "내부 처리 기록"
+        }
+      ],
+      "kind": "non_state_classification_or_value_presence",
+      "note": "신뢰도/충분성을 출처 종류 하나로 확정하지 않음."
+    },
+    {
+      "id": "V09",
+      "name": "미리보기 종류",
+      "owners": [
+        "O32"
+      ],
+      "values": [
+        {
+          "id": "EXPECTED",
+          "meaning": "내부 예상 표시"
+        },
+        {
+          "id": "OFFICIAL_READ",
+          "meaning": "공식 무변경 조회"
+        }
+      ],
+      "kind": "non_state_classification_or_value_presence",
+      "note": "외부 저장 효과 가능/불명은 순수 미리보기 아님."
+    },
+    {
+      "id": "V10",
+      "name": "요청 경로",
+      "owners": [
+        "O22"
+      ],
+      "values": [
+        {
+          "id": "OWN_REQUEST",
+          "meaning": "사용자→내부"
+        },
+        {
+          "id": "INTERNAL_REQUEST",
+          "meaning": "내부 처리/사용자 조치 요청"
+        },
+        {
+          "id": "EXTERNAL_REQUEST",
+          "meaning": "외부 효과/조회 요청"
+        }
+      ],
+      "kind": "non_state_classification_or_value_presence",
+      "note": "발신/수신과 실제 처리 주체 분리."
+    },
+    {
+      "id": "V11",
+      "name": "외부 효과 종류",
+      "owners": [
+        "O48"
+      ],
+      "values": [
+        {
+          "id": "CREATE",
+          "meaning": "생성"
+        },
+        {
+          "id": "ADD_RELATION",
+          "meaning": "관계 추가"
+        },
+        {
+          "id": "SAVE",
+          "meaning": "정보 저장"
+        },
+        {
+          "id": "SUBMIT",
+          "meaning": "제출"
+        },
+        {
+          "id": "WITHDRAW",
+          "meaning": "철회"
+        },
+        {
+          "id": "PUBLISH",
+          "meaning": "공개"
+        },
+        {
+          "id": "BUMP",
+          "meaning": "노출 갱신"
+        },
+        {
+          "id": "DELETE",
+          "meaning": "삭제"
+        },
+        {
+          "id": "ACTIVATE",
+          "meaning": "제공 활성"
+        },
+        {
+          "id": "SET_PRIMARY",
+          "meaning": "대표 지정"
+        },
+        {
+          "id": "UPLOAD",
+          "meaning": "자료 첨부"
+        }
+      ],
+      "kind": "non_state_classification_or_value_presence",
+      "note": "지원 확인 후보, 실제 호출/필수 목표 별도."
+    },
+    {
+      "id": "V12",
+      "name": "조회 경로 종류",
+      "owners": [
+        "O37"
+      ],
+      "values": [
+        {
+          "id": "INTERNAL",
+          "meaning": "내부 저장 정보"
+        },
+        {
+          "id": "MANAGEMENT",
+          "meaning": "외부 관리 경로"
+        },
+        {
+          "id": "PUBLIC",
+          "meaning": "외부 공개 경로"
+        },
+        {
+          "id": "OFFICIAL_PREVIEW",
+          "meaning": "공식 무변경 미리보기"
+        }
+      ],
+      "kind": "non_state_classification_or_value_presence",
+      "note": "필요한 경로/조합, 모두 강제 아님."
+    }
+  ],
+  "additional_state_candidates": [
+    {
+      "id": "PX01",
+      "name": "내부 명령 처리 단계",
+      "owners": [
+        "O23"
+      ],
+      "values": [
+        {
+          "id": "RECEIVED",
+          "meaning": "수신 근거 확보"
+        },
+        {
+          "id": "PROCESSING",
+          "meaning": "처리 진행 확인"
+        },
+        {
+          "id": "FINISHED",
+          "meaning": "내부 처리 종료 확인"
+        }
+      ],
+      "status": "semantic_candidate_policy_and_contract_validation_pending",
+      "note": "실제 수신/처리/종료 증거로만 구별. 미수신은 기록 부재로 단정하지 않음; 정확 수락/예약/영수증 정책 W06."
+    },
+    {
+      "id": "PX02",
+      "name": "내부 명령 결과 확인",
+      "owners": [
+        "O23"
+      ],
+      "values": [
+        {
+          "id": "UNDETERMINED",
+          "meaning": "판정 전"
+        },
+        {
+          "id": "SUCCEEDED",
+          "meaning": "요청한 내부 효과 확인"
+        },
+        {
+          "id": "REJECTED",
+          "meaning": "수락/검증 거부 확인"
+        },
+        {
+          "id": "FAILED",
+          "meaning": "처리 실패 확인"
+        },
+        {
+          "id": "UNKNOWN",
+          "meaning": "결과 미확인"
+        }
+      ],
+      "status": "semantic_candidate_policy_and_contract_validation_pending",
+      "note": "실제 처리 단계와 독립; 응답 유실은 실패 아님. 정확 결과·미처리/재시도 계약 후속."
+    },
+    {
+      "id": "PX03",
+      "name": "인증 시도 결과",
+      "owners": [
+        "O03"
+      ],
+      "values": [
+        {
+          "id": "UNDETERMINED",
+          "meaning": "판정 전"
+        },
+        {
+          "id": "CHALLENGE_REQUIRED",
+          "meaning": "추가 인증 필요"
+        },
+        {
+          "id": "SUCCEEDED",
+          "meaning": "인증 확인"
+        },
+        {
+          "id": "REJECTED",
+          "meaning": "인증 거절 확인"
+        },
+        {
+          "id": "ERROR",
+          "meaning": "인증 처리 오류 확인"
+        },
+        {
+          "id": "UNKNOWN",
+          "meaning": "결과 미확인"
+        }
+      ],
+      "status": "semantic_candidate_policy_and_contract_validation_pending",
+      "note": "세션 생성·사용 가능 여부 및 계정 생애주기와 독립. 플랫폼 원래 신호 보존."
+    },
+    {
+      "id": "PX04",
+      "name": "승인 효력",
+      "owners": [
+        "O33"
+      ],
+      "values": [
+        {
+          "id": "VALID",
+          "meaning": "정확 승인 범위와 조건 일치"
+        },
+        {
+          "id": "INVALID",
+          "meaning": "효력 상실 확인"
+        },
+        {
+          "id": "UNKNOWN",
+          "meaning": "효력 확인 불가"
+        }
+      ],
+      "status": "semantic_candidate_policy_and_contract_validation_pending",
+      "note": "승인 없음은 승인 객체 부재, 사용자 거절은 요청 결과. 실행 전 검증 필수, 철회 시점 정책 W06."
+    },
+    {
+      "id": "PX05",
+      "name": "검증 규칙 결과",
+      "owners": [
+        "O29"
+      ],
+      "values": [
+        {
+          "id": "SATISFIED",
+          "meaning": "규칙 충족"
+        },
+        {
+          "id": "VIOLATED",
+          "meaning": "규칙 불충족"
+        },
+        {
+          "id": "UNKNOWN",
+          "meaning": "충족 여부 미확인"
+        },
+        {
+          "id": "NOT_APPLICABLE",
+          "meaning": "근거 있는 비적용"
+        }
+      ],
+      "status": "semantic_candidate_policy_and_contract_validation_pending",
+      "note": "규칙별 결과. 필수값 누락·형식·의미 등은 원인, 준비/실행 가능 여부는 규칙과 조건의 파생 판정."
+    },
+    {
+      "id": "PX06",
+      "name": "지원 확인",
+      "owners": [
+        "O20"
+      ],
+      "values": [
+        {
+          "id": "SUPPORTED",
+          "meaning": "정확 업무 경로 지원 확인"
+        },
+        {
+          "id": "UNSUPPORTED",
+          "meaning": "미지원 확인"
+        },
+        {
+          "id": "UNKNOWN",
+          "meaning": "지원 미확인"
+        }
+      ],
+      "status": "semantic_candidate_policy_and_contract_validation_pending",
+      "note": "지원 자체와 허용/권한/실행 성공 분리. 현재 실제 대행 경로는 미확인."
+    },
+    {
+      "id": "PX07",
+      "name": "권한·허용 확인",
+      "owners": [
+        "O05"
+      ],
+      "values": [
+        {
+          "id": "ALLOWED",
+          "meaning": "정확 범위의 허용 확인"
+        },
+        {
+          "id": "DENIED",
+          "meaning": "허용되지 않음 확인"
+        },
+        {
+          "id": "UNKNOWN",
+          "meaning": "허용 미확인"
+        }
+      ],
+      "status": "semantic_candidate_policy_and_contract_validation_pending",
+      "note": "플랫폼 정책 허용과 사용자 관리 권한은 각각 적용 대상/근거를 분리한 판정. 미확인 실행 금지."
+    },
+    {
+      "id": "PX08",
+      "name": "정리 처리 결과",
+      "owners": [
+        "O45"
+      ],
+      "values": [
+        {
+          "id": "UNDETERMINED",
+          "meaning": "판정 전"
+        },
+        {
+          "id": "CONFIRMED",
+          "meaning": "해당 필수 정리 완료 확인"
+        },
+        {
+          "id": "FAILED",
+          "meaning": "정리 실패 확인"
+        },
+        {
+          "id": "UNKNOWN",
+          "meaning": "정리 결과 불명"
+        }
+      ],
+      "status": "semantic_candidate_policy_and_contract_validation_pending",
+      "note": "계정/레슨 DELETED 및 session_disposal DISPOSED와 별개. 정리 실패에서 사용 불가 유지."
+    },
+    {
+      "id": "PX09",
+      "name": "자료 확보 결과",
+      "owners": [
+        "O11"
+      ],
+      "values": [
+        {
+          "id": "AVAILABLE",
+          "meaning": "사용할 정확 자료 확보"
+        },
+        {
+          "id": "UNAVAILABLE",
+          "meaning": "확보 불가 확인"
+        },
+        {
+          "id": "UNKNOWN",
+          "meaning": "확보 여부 미확인"
+        }
+      ],
+      "status": "semantic_candidate_policy_and_contract_validation_pending",
+      "note": "유효 자료 참조와 권리 검증은 별도; 물리 보관 방식 미정."
+    }
+  ],
+  "condition_sources": [
+    {
+      "id": "R01",
+      "name": "자료 및 참조",
+      "statement": "자료 원문/임시 자료, 편집 문맥 참조, 유효 저장본 참조 구별. 공개 첨부와 비공개 증빙·권리 확인 구별. 참조 제거만으로 파일 물리 삭제 금지.",
+      "trace": [
+        "D03",
+        "D05",
+        "D08"
+      ],
+      "action_profiles": [
+        "N01",
+        "B-004",
+        "B-006",
+        "B-029",
+        "B-030",
+        "K-037"
+      ]
+    },
+    {
+      "id": "R02",
+      "name": "최초 저장·3종",
+      "statement": "동일 lesson_id, 종류별 최대 한 유효 집합. 최초 저장 원자 정합. 자동/명시 임시저장은 편집본만 변경. 명시 확정 저장은 최신본 생성/교체, 편집본 자동 삭제 강제 없음. 저장 불명은 기존 명령 확인. 전체 과거 본문 누적 금지.",
+      "trace": [
+        "D03",
+        "D06",
+        "D08"
+      ],
+      "action_profiles": [
+        "B-019",
+        "B-020",
+        "B-021",
+        "B-023",
+        "B-024",
+        "B-027",
+        "B-103",
+        "B-022"
+      ]
+    },
+    {
+      "id": "R03",
+      "name": "검증 규칙",
+      "statement": "검증과 적용 대상/규칙 구분. 재검증은 같은 동작의 새 실행. 미입력/명시적 제거/0/false/근거 불명 구별. 영향 받는 정확 업무만 제한.",
+      "trace": [
+        "D04",
+        "D05"
+      ],
+      "action_profiles": [
+        "D-004",
+        "D-007",
+        "D-013",
+        "D-014",
+        "D-024"
+      ]
+    },
+    {
+      "id": "R04",
+      "name": "준비/저장·늦은 응답",
+      "statement": "보완값의 업무 사용·내부 저장·재준비 독립. 늦은 이전 준비 결과로 새 기준 덮어쓰기 금지. 저장 실패/불명은 성공 아님. 계속 준비 조건은 정책.",
+      "trace": [
+        "D03",
+        "D05",
+        "D06"
+      ],
+      "action_profiles": [
+        "N04",
+        "D-022",
+        "B-024",
+        "B-026",
+        "B-027"
+      ]
+    },
+    {
+      "id": "R05",
+      "name": "정보보호·세션 재사용 금지",
+      "statement": "외부 비밀번호/OTP 미수집, 목적 외 민감 정보 전달·로그 금지. 사용 불가/폐기 미확인 세션 재사용 금지. 실제 외부 인증 비밀 폐기 필수.",
+      "trace": [
+        "D02",
+        "D08"
+      ],
+      "action_profiles": [
+        "A-008",
+        "E-007",
+        "E-013",
+        "K-030",
+        "K-031",
+        "K-034"
+      ]
+    },
+    {
+      "id": "R06",
+      "name": "마지막 확인값 보호",
+      "statement": "미확인/접수/조회 실패로 확인값을 지우거나 덮어쓰지 않음. 최근 조회 사실·시각·결과 별도 기록.",
+      "trace": [
+        "D03",
+        "D07"
+      ],
+      "action_profiles": [
+        "I-018",
+        "I-021",
+        "I-027"
+      ]
+    },
+    {
+      "id": "R07",
+      "name": "기록 보존/접근",
+      "statement": "필요 운영 근거와 보존 목적/권한 범위만 보존. 과거 레슨 전체 본문 및 외부 비밀 영구 누적 금지; 논리 삭제 후 일반 접근 제외, 필요한 실제 파기.",
+      "trace": [
+        "D02",
+        "D03",
+        "D07",
+        "D08"
+      ],
+      "action_profiles": [
+        "J-003",
+        "J-009",
+        "K-024",
+        "K-038",
+        "K-043",
+        "K-044"
+      ]
+    },
+    {
+      "id": "R08",
+      "name": "승인 효력",
+      "statement": "미리보기 생략은 승인/검증 면제 아님. 명시 최신본 확정 저장과 실행 승인은 별개 효과, 명시 결합 UI 가능. 필요한 저장 성공 확인 전 해당 편집 정보 기반 실행 금지. 승인값·대상·효과 변경 시 무효화. 수락 후 범위 임의 변경 금지. 철회 시점은 정책.",
+      "trace": [
+        "D05",
+        "D06",
+        "D07"
+      ],
+      "action_profiles": [
+        "G-009",
+        "G-010",
+        "G-016",
+        "N11",
+        "G-019",
+        "G-021",
+        "H-001",
+        "B-022",
+        "B-023",
+        "G-012"
+      ]
+    },
+    {
+      "id": "R09",
+      "name": "종료 및 결과 정합성",
+      "statement": "ENDED이면 수락 목표의 종료 판정 필수; 미종료 UNDETERMINED. 미수락 후보 집계 제외. 수락 후 시작 불가 시 실제 미시도 근거가 있어야 NOT_REACHED. 종료 업무 재개 금지.",
+      "trace": [
+        "D06",
+        "D07"
+      ],
+      "action_profiles": [
+        "C-014",
+        "G-021",
+        "H-001",
+        "I-019",
+        "J-004",
+        "J-005"
+      ]
+    },
+    {
+      "id": "R10",
+      "name": "외부 효과 이전 게이트",
+      "statement": "입력/첨부/미리보기/저장 등 명칭 무관 외부 효과 전 정확 승인·권한·허용·수락·시작 검증 필수. 쓰기 가능/불명 미리보기는 조회로 실행 금지.",
+      "trace": [
+        "D02",
+        "D04",
+        "D05",
+        "D06",
+        "D07"
+      ],
+      "action_profiles": [
+        "G-004",
+        "G-016",
+        "H-001",
+        "H-002",
+        "H-003",
+        "H-004",
+        "H-012",
+        "H-013"
+      ]
+    },
+    {
+      "id": "R11",
+      "name": "외부 의미 효과와 요청",
+      "statement": "생성·저장·제출·공개는 확인 사실이지만 한 요청의 복수 효과일 수 있음. 동일 효과 중복 요청/집계 금지. 목표와 실제 시도 근거 연결.",
+      "trace": [
+        "D04",
+        "D06",
+        "D07"
+      ],
+      "action_profiles": [
+        "H-005",
+        "H-006",
+        "H-007",
+        "H-008",
+        "H-009",
+        "H-010",
+        "H-011",
+        "I-019",
+        "J-005"
+      ]
+    },
+    {
+      "id": "R12",
+      "name": "조회·관측·인과·판정",
+      "statement": "조회 처리 결과, 적용 여부, 관측 사실/값, 정확 업무 효과 대응, 목표 결과는 독립. 관리/공개/미리보기 및 제출안 범위 구별.",
+      "trace": [
+        "D04",
+        "D07"
+      ],
+      "action_profiles": [
+        "I-003",
+        "I-005",
+        "I-006",
+        "I-007",
+        "I-014",
+        "I-017",
+        "I-101",
+        "I-019",
+        "J-004"
+      ]
+    },
+    {
+      "id": "R13",
+      "name": "관측 최신성·충돌",
+      "statement": "수신 시각만으로 관측 최신성 판정 금지. 대상/항목/범위·시점·근거 신뢰 비교, 충돌/불명은 기존값 보호 및 문제 기록. 승인 입력과 실제 반영 근거 구별.",
+      "trace": [
+        "D03",
+        "D04",
+        "D07",
+        "D08"
+      ],
+      "action_profiles": [
+        "I-018",
+        "I-020",
+        "I-021",
+        "I-023",
+        "I-024",
+        "I-027"
+      ]
+    },
+    {
+      "id": "R14",
+      "name": "오류 안전 경계",
+      "statement": "조건 미충족/권한 상실 시 효과 차단, 불명 효과 재쓰기 금지, 확인 결과 보존, 종료 후 일반 재개/rollback 없음. 중단 범위·계속·재시도는 W06.",
+      "trace": [
+        "D02",
+        "D06",
+        "D07",
+        "D08"
+      ],
+      "action_profiles": [
+        "H-028",
+        "J-018",
+        "J-021",
+        "J-022",
+        "J-023",
+        "J-004"
+      ]
+    },
+    {
+      "id": "R15",
+      "name": "논리 삭제·독립 생애주기",
+      "statement": "삭제 수락→DELETING 및 신규 접근 제한→정확 저장본/관계/참조 정리→필수 조건 확인→DELETED. 마지막 본 삭제로 레슨 자동 삭제 금지. 내부 삭제/해제로 외부 자동 삭제 없음. 논리 삭제 우선·필요한 실제 파기 별도.",
+      "trace": [
+        "D02",
+        "D03",
+        "D04",
+        "D06",
+        "D08"
+      ],
+      "action_profiles": [
+        "B-032",
+        "K-005",
+        "K-101",
+        "K-007",
+        "K-102",
+        "K-008",
+        "K-006",
+        "K-023",
+        "K-028",
+        "N16"
+      ]
+    },
+    {
+      "id": "R16",
+      "name": "권한 철회와 인증 정리",
+      "statement": "로그아웃/화면 연결 종료/외부 접근 철회/계정 연결 해제/업무 종료/실제 비밀 폐기는 독립. 권한 상실에서 외부 효과 차단·실제 비밀 폐기. 일반 실행 취소 및 기존 세션 재사용 금지.",
+      "trace": [
+        "D02",
+        "D06",
+        "D08"
+      ],
+      "action_profiles": [
+        "A-018",
+        "N17",
+        "N18",
+        "K-012",
+        "K-027",
+        "K-030",
+        "K-031",
+        "K-034"
+      ]
+    },
+    {
+      "id": "R17",
+      "name": "플랫폼 근거 경계",
+      "statement": "레슨 등록·갱신·삭제·조회 부담 해결 관련성과 서비스 범위 적합성 판정. 지원 가능한 관련 업무 및 필요한 최초 프로필 포함, 정확 대상·지원·권한·허용·승인·완료 조건 검증 전 실행 금지. 공식/화면·경험/모의/실제 근거 구별. 7개 조사 및 34개 목표는 실제 지원/MVP 승인 아님. 범위 밖 독립 기능만 추가 검토.",
+      "trace": [
+        "D01",
+        "D04",
+        "D05",
+        "D07"
+      ],
+      "action_profiles": [
+        "C-010",
+        "C-011",
+        "D-101",
+        "D-007",
+        "G-016",
+        "C-101",
+        "N20-S",
+        "N20-Q",
+        "N21",
+        "M-001",
+        "M-002",
+        "N22-P",
+        "N22-R",
+        "N22-O"
+      ]
+    },
+    {
+      "id": "R18",
+      "name": "정보 기준·미리보기",
+      "statement": "등록/정보 변경의 레슨 기준은 명시 확정 최신본만. 편집본 직접 실행 금지; 필요한 편집 정보는 먼저 명시 확정 저장 및 성공 확인. 최신본 기반 업무 지정값>플랫폼값>공통값, 의미 변경 자동 보완 금지. 보완 사용/저장/외부 반영 독립, 명시 실제 적용값/실행 범위 승인·고정. 조회/삭제/내용 없는 갱신은 필요한 정보만.",
+      "trace": [
+        "D03",
+        "D05",
+        "D06"
+      ],
+      "action_profiles": [
+        "B-010",
+        "D-004",
+        "D-005",
+        "D-007",
+        "D-016",
+        "D-021",
+        "D-022",
+        "G-003",
+        "G-005",
+        "G-013",
+        "B-022",
+        "B-023",
+        "G-009",
+        "G-012",
+        "G-016"
+      ]
+    },
+    {
+      "id": "R19",
+      "name": "목표 조건·관측",
+      "statement": "D07의 목표별 P조건과 정확 증거에 따라 판정. 조회 오류와 부재, 접수/심사/공개/운영 독립. 현재 일치가 과거 실행 성공 증거 아님. 상태값은 축과 함께 해석.",
+      "trace": [
+        "D04",
+        "D07"
+      ],
+      "action_profiles": [
+        "I-005",
+        "I-006",
+        "I-007",
+        "I-014",
+        "I-017",
+        "I-019",
+        "I-101",
+        "I-102",
+        "J-004"
+      ]
+    },
+    {
+      "id": "R20",
+      "name": "기본 범위 제외",
+      "statement": "편집본 직접 실행 제외. 일반 실행 중 취소/변경/종료 업무 재개/rollback 없음. 기본 자동 모니터링/장기 인증 유지 없음. 과거 전체 본문 이력 조회/복구, 외부 계정 개설·자격/약관/정산 대행, 상담/견적/일정·출결·결제 운영, 별도 마케팅/매출 보장 자동 포함 금지. 등록에 필요한 프로필 및 가이드 포함.",
+      "trace": [
+        "D01",
+        "D02",
+        "D03",
+        "D06",
+        "D08"
+      ],
+      "action_profiles": [
+        "C-010",
+        "G-016",
+        "J-019",
+        "K-030",
+        "B-105",
+        "C-101",
+        "M-003"
+      ]
+    },
+    {
+      "id": "R21",
+      "name": "대행 불가 가이드",
+      "statement": "확인된 대행 불가/직접 수행 필요 사유·필요 조치·정보 및 미확인 범위 안내. 준비 정보의 검증/승인·정보보호 범위 구별. 외부 효과·대행 성공 아님. 별도 독립 내보내기 기능 자동 포함 금지.",
+      "trace": [
+        "D01",
+        "D04",
+        "D05",
+        "D07"
+      ],
+      "action_profiles": [
+        "N23",
+        "M-003",
+        "C-011",
+        "C-101",
+        "J-013"
+      ]
+    }
+  ],
+  "scope": "approved_service_design_scope_branch_only",
+  "team_sources": [
+    {
+      "id": "R02-DETAIL",
+      "owner": "R02",
+      "ref": "a63c7ada574ed90b854c18f852f178fc35b66dc0",
+      "path": "docs/artifacts/research/R02_DATA_DB_DETAIL_20261130.json",
+      "blob_sha": "a79a4a76ca2e6587579da34ef2fe206d5c207683",
+      "note": "최신 세 저장본·준비·DB·후속 협의 상세 후보, post_merge_alignment 우선"
+    },
+    {
+      "id": "R02-PREP",
+      "owner": "R02",
+      "ref": "a63c7ada574ed90b854c18f852f178fc35b66dc0",
+      "path": "docs/artifacts/research/R02_DATA_DB_PREPARATION_20261130.json",
+      "blob_sha": "7983ea0f156822fdbc1220e654b444e143921292",
+      "note": "기존 정보 준비/필드/인터페이스 제안. 전체 과거 revision 보존 부분은 ADR-004로 대체"
+    },
+    {
+      "id": "R02-ERR",
+      "owner": "R02",
+      "ref": "a63c7ada574ed90b854c18f852f178fc35b66dc0",
+      "path": "docs/artifacts/research/R02_LESSON_PLATFORM_ERRORS_20261130.json",
+      "blob_sha": "4bb0348c600d304f84cead2690a380e5d0bd7ab9",
+      "note": "153개 조사/현장 검증 후보(공식 안내 기반 94, 공통 후보 59); 선택 관련 사례 확인, 전수 매핑 아님"
+    },
+    {
+      "id": "R03-TRACE",
+      "owner": "R03",
+      "ref": "b65f8178f9a2a203e1fc450a9888336980803ba1",
+      "path": "docs/members/R03/workspace/test/2026-11-30_R03_trace.json",
+      "blob_sha": "8d64a40e3486cac82c9f6c933e5524f9c41d8923",
+      "note": "12개 추적 행과 G1~G9; API·시험 명세 연결"
+    },
+    {
+      "id": "R03-STORE",
+      "owner": "R03",
+      "ref": "b65f8178f9a2a203e1fc450a9888336980803ba1",
+      "path": "docs/members/R03/workspace/test/2026-11-30_R03_API_Store_port_계약.md",
+      "blob_sha": "fe69e79c6a3a6979398d5593ebc5f9951ec0ccd8",
+      "note": "Store/port, 동일 명령, 충돌, 독립 SQLite 모형 검증. 앞선 전체 버전/초안 정리 문구는 최신 합의 우선"
+    },
+    {
+      "id": "R03-ERR",
+      "owner": "R03",
+      "ref": "b65f8178f9a2a203e1fc450a9888336980803ba1",
+      "path": "docs/members/R03/workspace/test/2026-11-30_R03_오류복구_검증사례.md",
+      "blob_sha": "606da8c37f3ac96b6a952b51f4d0f79fa54a75ef",
+      "note": "상태/오류 시나리오 및 합격 조건, 제품 시험 미실행"
+    },
+    {
+      "id": "R03-COPIES",
+      "owner": "R03",
+      "ref": "b65f8178f9a2a203e1fc450a9888336980803ba1",
+      "path": "docs/members/R03/workspace/test/2026-11-30_R03_저장개념_회의반영.md",
+      "blob_sha": "af487b8246785dee911c33e24efabe99723863a3",
+      "note": "자동저장 CAS/복귀/최신본·반영본, 자동저장 구현 방식 잠정"
+    },
+    {
+      "id": "R04-SVO",
+      "owner": "R04",
+      "ref": "2dd953dabff8610b927611a2f0ee38f5260d468b",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R04/user-stories-svo-flow-20261130.json",
+      "blob_sha": "ad1cf54d6ea4ee87216a913f8360d08b844a09b9",
+      "note": "42개 SVO·24개 시스템 작업, 330개 기존 후보 처분+4개 보완"
+    },
+    {
+      "id": "R04-UI",
+      "owner": "R04",
+      "ref": "2dd953dabff8610b927611a2f0ee38f5260d468b",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R04/ui-api-boundary-design-20261130.json",
+      "blob_sha": "caee0c1ba75df0508d222968d2845fda6e4d7068",
+      "note": "UI-B01~08, 응답 및 화면 경계, 실제 구현 보류"
+    },
+    {
+      "id": "R04-FOLLOW",
+      "owner": "R04",
+      "ref": "2dd953dabff8610b927611a2f0ee38f5260d468b",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R04/r03-r02-followup-response-20261130.json",
+      "blob_sha": "9fa86a0a466acbeab3863bb3a85079d09d982c9d",
+      "note": "G7, H5, no-op, 목록·관리 종료 응답 협의"
+    },
+    {
+      "id": "R05-SCREEN",
+      "owner": "R05",
+      "ref": "6b90bcbfec305c4985748f6057319034e29ff081",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R05/user-stories-by-screen.md",
+      "blob_sha": "2e73fee730b31c0291cbc373aa43539c01a6cc53",
+      "note": "9개 화면별 정상·오류·예외, 부분 성공 및 정확 플랫폼 목표"
+    },
+    {
+      "id": "R05-EXAMPLE",
+      "owner": "R05",
+      "ref": "6b90bcbfec305c4985748f6057319034e29ff081",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R05/vocal-lesson-input-examples.md",
+      "blob_sha": "fa1df025b1adc3bdaa691a12d52e20bb0900868c",
+      "note": "동일 보컬 레슨의 크몽·탈잉·뮬 준비/검증/보류 예시"
+    },
+    {
+      "id": "R05-REVIEW",
+      "owner": "R05",
+      "ref": "6b90bcbfec305c4985748f6057319034e29ff081",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R05/user-story-v3.1-review.md",
+      "blob_sha": "b06fd365362ca690ef29c663e5da02cd52402d7a",
+      "note": "크몽 한도·선노출, 탈잉 단위/가격, 숨고 활동명 규격 충돌 근거"
+    }
+  ],
+  "team_reuse_notes": [
+    {
+      "role": "R02",
+      "evidence": "R02-DETAIL outputs.meeting_followup/post_merge_alignment/preparation",
+      "reuse": "저장본 3종 및 대상별 확인값, price/media 필드·입력값 구분, 정확 규칙/근거",
+      "boundary": "registered_copy 명칭은 반영본으로 통일; 승인 입력만으로 실제값 확정 금지. CAS 등 기술 미확정"
+    },
+    {
+      "role": "R03",
+      "evidence": "R03-TRACE T01~T12/G1~G9",
+      "reuse": "저장 명령 확인, 저장본 조회, 삭제/관측, 목표별 요약과 복귀",
+      "boundary": "registration_id/API enum/영수증 정책은 별도 매핑; 전체 버전 이력 채택 안 함"
+    },
+    {
+      "role": "R04",
+      "evidence": "R04-SVO 42/24",
+      "reuse": "사용자 선택·승인·결과 확인/외부 직접 인증과 시스템 처리 분리",
+      "boundary": "과거 확정본 열람/자동 초안 삭제/화면 이탈 즉시 업무 폐기 등 기존 충돌은 최신 기준 우선"
+    },
+    {
+      "role": "R05",
+      "evidence": "R05-SCREEN 9개 화면 및 7개 플랫폼 대상/결과",
+      "reuse": "상품·클래스·서비스/분야·프로필·게시물, 제출/심사/공개/운영, 일부 효과 및 불명",
+      "boundary": "실제 지원 및 플랫폼 고유 ID/효과/증거 계약 미확인"
+    }
+  ],
+  "remaining": [
+    "W03 314개 프로필의 의미상 대상과 공통 동작 바인딩, 정확 복합 효과 식별",
+    "새로 필요한 속성/대상/조건과 누락 후보 검증",
+    "W05 전이·도달성 및 정책 후보 정합성, W06 기술/보존/오류 정책, W07 팀원 상세 계약 전수 매핑"
+  ],
+  "summary": {
+    "actors": 3,
+    "concepts": 48,
+    "concept_kinds": {
+      "entity": 9,
+      "value": 15,
+      "record": 16,
+      "entity_slot": 1,
+      "transient": 1,
+      "relation": 3,
+      "view": 3
+    },
+    "relations": 35,
+    "approved_axes": 16,
+    "approved_values": 50,
+    "non_state_catalogs": 12,
+    "additional_state_candidates": 9,
+    "additional_state_values": 34,
+    "constraints": 21,
+    "checks": 7
+  },
+  "validation": {
+    "checks": [
+      {
+        "id": "C01",
+        "pass": true
+      },
+      {
+        "id": "C02",
+        "pass": true
+      },
+      {
+        "id": "C03",
+        "pass": true
+      },
+      {
+        "id": "C04",
+        "pass": true
+      },
+      {
+        "id": "C05",
+        "pass": true
+      },
+      {
+        "id": "C06",
+        "pass": true
+      },
+      {
+        "id": "C07",
+        "pass": true
+      }
+    ],
+    "limit": "개념·관계·상태 소속 및 참조 구조 검사. 아직 동작 바인딩·정확 대상 폐쇄성/의미 검증·전이 도달성 미수행. 9개 축은 미승인 표현 후보."
+  }
+}
