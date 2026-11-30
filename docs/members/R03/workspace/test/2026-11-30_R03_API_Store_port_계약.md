@@ -27,6 +27,8 @@ R02는 커밋 전후 원자성 합격 기준과 "실제 충돌한 항목만 담�
 
 ### R03 결정 — 명령 기록과 레슨 버전의 물리 구조
 
+**상태: R02 합의 완료 (11/30 3차 회신).** R02는 아래 항목을 모두 DB 설계와 검증 시나리오에 반영하기로 했다. 물리 테이블명과 초안 보관 위치는 R02 설계안을 받은 뒤 OpenAPI 필드명과 맞춘다.
+
 - **만료 키 최소 기록은 `jobs`가 아니라 신규 `commands` 테이블에 둔다.** `jobs`는 PK가 `registration_id`인 등록 수락 전용 행이라 저장·삭제 등 다른 명령 종류를 담을 수 없다. `commands`는 `(owner_ref, kind, request_key)`에 유일 제약을 둔다.
 - **`commands` 필드**는 `command_id`(PK), `owner_ref`, `kind`, `request_key`, `request_digest`, `state`(`reserved`·`committed`·`rejected`·`expired`), `receipt_ref`, `created_at`, `confirmed_at`, `expires_at`(= `confirmed_at` + 30일)이다.
 - **만료 판정은 시간 기준이다.** `expires_at`이 지나면 정리 작업의 실행 여부와 관계없이 조회·재전송 모두 410을 반환하고 추가 쓰기는 0회다. 정리 작업은 같은 행을 삭제하지 않고 `state='expired'`로 바꾸며 `receipt_ref`·`request_digest`를 비운다. 그래서 정리와 재전송이 겹쳐도 키가 신규로 보이는 순간이 없다. 남는 최소 기록은 `command_id`, `owner_ref`, `kind`, `request_key`, `state`, `expires_at`이다. `reserved` 행은 정리 대상이 아니며 지연 커밋 가능성이 해소될 때까지 유지한다. 미해소 권리·감사 참조는 그 보존 의무에 따른다.
