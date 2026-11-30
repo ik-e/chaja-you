@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "id": "R02-DATA-DB-PREPARATION-20261130",
+  "kind": "research",
+  "status": "설계 초안·협의 대기",
+  "owner": "R02",
+  "date": "2026-11-30",
+  "title": "R02 데이터·DB·정보 준비",
+  "inputs": {
+    "baseline_commit": "bffd3000391f3174d21fcf519d3f4d12ef1e8e4a",
+    "existing_db_commit": "4e9e00720a09627fce206432e012a3c96802fedd",
+    "tables": "users,sources,assets,platform_accounts,platform_objects,work_requests,work_targets,commands,access_contexts,attempts,effects,history"
+  },
+  "outputs": {
+    "version": "레슨 ID 안정, 모든 확정 revision 불변 보존, 최신 참조 원자 갱신. 내부 편집 초안과 확정본 구별. 승인된 대상·입력 revision·규칙 고정.",
+    "relationships": [
+      "user 1:N lesson",
+      "lesson 1:N confirmed revision",
+      "lesson 1:N edit session",
+      "lesson 1:N platform object",
+      "work request 1:N exact target",
+      "target 1:N attempt/effect"
+    ],
+    "prepare_input": [
+      "owner",
+      "lesson/revision",
+      "goal",
+      "platform account and exact target",
+      "fields/units",
+      "rule version",
+      "evidence"
+    ],
+    "prepare_output": [
+      "fingerprint",
+      "mapped fields",
+      "missing/invalid/conflict/unknown",
+      "shared profile impact",
+      "readiness with reason"
+    ],
+    "fixtures": [
+      "동일 키·동일 payload 재시도 조회",
+      "동일 키·다른 payload 충돌",
+      "오래된 revision 충돌",
+      "월 4회 가격 단위 변환",
+      "외부 삭제 정확 대상",
+      "효과 불명 재쓰기 차단",
+      "부분 성공 보존"
+    ],
+    "R03": [
+      "IF-02 revision·최신 포인터 트랜잭션, 멱등 키/효과 예약/관측 경계, 삭제 경합 오류",
+      "IF-03 준비 입출력 타입, 부재/빈값/0/CLEAR, 미확인/미지원/실패 구분",
+      "IF-08 저장 충돌·불명·부분 성공 내부 복구"
+    ],
+    "R04": [
+      "IF-07 가격 단위·자료 용도 필드",
+      "임시저장·확정·이력 표시",
+      "보완 저장 후 복귀와 공유 프로필 영향 표시"
+    ],
+    "open": [
+      "확정 revision과 편집 세션의 물리 테이블 방식 R03 협의",
+      "전체 보존 비용 및 권리 삭제 R01 판단",
+      "이력 열람 R04/R01 확인",
+      "외부 계정 연결 cardinality 공통 결정"
+    ]
+  },
+  "validation": {
+    "done": "기존 12 테이블과 D02,D03,D09,D10/I02~I08,I15 대조",
+    "pending": "R03/R04 ACK와 물리 이관·동시성 시험, R05 외부 규격"
+  }
+}
