@@ -4647,7 +4647,18 @@
           "$ref": "#/$defs/PublicLocator"
         },
         "last_status_query": {
-          "$ref": "#/$defs/QueryReceipt"
+          "allOf": [
+            {
+              "$ref": "#/$defs/QueryReceipt"
+            },
+            {
+              "properties": {
+                "purpose": {
+                  "const": "STATUS"
+                }
+              }
+            }
+          ]
         },
         "shared_attention": {
           "type": "array",
@@ -4656,6 +4667,19 @@
           },
           "uniqueItems": true,
           "minItems": 0
+        },
+        "binding_token": {
+          "$ref": "#/$defs/UUID"
+        },
+        "external_account_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "account_link_state": {
+          "type": "string",
+          "enum": [
+            "LINKED",
+            "UNLINKED"
+          ]
         }
       },
       "required": [
@@ -4663,7 +4687,10 @@
         "platform_id",
         "environment",
         "kind",
-        "facts"
+        "facts",
+        "binding_token",
+        "external_account_id",
+        "account_link_state"
       ],
       "additionalProperties": false
     },
@@ -9110,6 +9137,26 @@
               ]
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "DELETE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "target": {
+                "properties": {
+                  "kind": {
+                    "const": "EXISTING"
+                  }
+                }
+              }
+            }
+          }
         }
       ]
     },
@@ -9557,6 +9604,28 @@
             "request_key"
           ],
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "const": "STATUS"
+            },
+            "access_id": {
+              "$ref": "#/$defs/UUID"
+            },
+            "generation": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "action",
+            "access_id",
+            "generation"
+          ],
+          "additionalProperties": false
         }
       ]
     },
@@ -9881,6 +9950,26 @@
                 "properties": {
                   "operation": {
                     "const": "READ"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "direct_step"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "item": {
+                "properties": {
+                  "phase": {
+                    "const": "ENDED"
                   }
                 }
               }
@@ -10910,6 +10999,11 @@
                 "type": "integer",
                 "minimum": 1,
                 "maximum": 9007199254740991
+              },
+              "save_token": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
               }
             }
           }
@@ -10952,7 +11046,8 @@
         "base_revision",
         "draft_generation",
         "content",
-        "edit_id"
+        "edit_id",
+        "save_token"
       ],
       "additionalProperties": false
     },
@@ -11147,8 +11242,7 @@
           "$ref": "#/$defs/UUID"
         },
         "kind": {
-          "type": "string",
-          "minLength": 1
+          "$ref": "#/$defs/CommandKind"
         },
         "state": {
           "type": "string",
@@ -11194,9 +11288,6 @@
         "resolution": {
           "$ref": "#/$defs/ReceiptResolution"
         },
-        "access": {
-          "$ref": "#/$defs/AccessProjection"
-        },
         "not_accepted": {
           "type": "array",
           "items": {
@@ -11212,6 +11303,23 @@
         },
         "query_ref": {
           "$ref": "#/$defs/UUID"
+        },
+        "external_account_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "target_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "binding_token": {
+          "$ref": "#/$defs/UUID"
+        },
+        "access_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
         }
       },
       "required": [
@@ -11227,7 +11335,65 @@
           "if": {
             "properties": {
               "kind": {
+                "const": "LATEST_COMMIT"
+              },
+              "state": {
+                "const": "COMMITTED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "lesson_id",
+              "latest_change_no",
+              "draft_generation"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "WORK_CREATE"
+              },
+              "state": {
+                "const": "COMMITTED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "work_id",
+              "selection_change_no"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "WORK_EDIT"
+              },
+              "state": {
+                "const": "COMMITTED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "work_id",
+              "selection_change_no"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
                 "const": "WORK_ACCEPT"
+              },
+              "state": {
+                "const": "COMMITTED"
               }
             }
           },
@@ -11243,10 +11409,7 @@
           "if": {
             "properties": {
               "kind": {
-                "enum": [
-                  "WORK_CREATE",
-                  "WORK_EDIT"
-                ]
+                "const": "AUTH_OPEN"
               },
               "state": {
                 "const": "COMMITTED"
@@ -11255,8 +11418,215 @@
           },
           "then": {
             "required": [
-              "work_id",
-              "selection_change_no"
+              "access_id",
+              "generation"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "AUTH_FINISH"
+              },
+              "state": {
+                "const": "COMMITTED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "access_id",
+              "generation"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "AUTH_REFRESH"
+              },
+              "state": {
+                "const": "COMMITTED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "access_id",
+              "generation"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "AUTH_CLOSE"
+              },
+              "state": {
+                "const": "COMMITTED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "access_id",
+              "generation"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "ACCOUNT_LINK"
+              },
+              "state": {
+                "const": "COMMITTED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "external_account_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "ACCOUNT_UNLINK"
+              },
+              "state": {
+                "const": "COMMITTED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "external_account_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "TARGET_DISCOVERY"
+              },
+              "state": {
+                "const": "COMMITTED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "query_ref"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "TARGET_LINK"
+              },
+              "state": {
+                "const": "COMMITTED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "lesson_id",
+              "target_id",
+              "binding_token"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "TARGET_UNLINK"
+              },
+              "state": {
+                "const": "COMMITTED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "lesson_id",
+              "target_id",
+              "binding_token"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "LESSON_RETIRE"
+              },
+              "state": {
+                "const": "COMMITTED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "lesson_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "ACCOUNT_RETIRE"
+              },
+              "state": {
+                "const": "COMMITTED"
+              }
+            }
+          },
+          "then": {
+            "required": []
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "ACCESS_REVOKE"
+              },
+              "state": {
+                "const": "COMMITTED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "access_id",
+              "generation"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "REJECTED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reason_code"
             ]
           }
         }
@@ -11540,7 +11910,18 @@
     "LinkAccountResult": {
       "oneOf": [
         {
-          "$ref": "#/$defs/ExternalAccountView"
+          "allOf": [
+            {
+              "$ref": "#/$defs/ScopedReceipt"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "const": "ACCOUNT_LINK"
+                }
+              }
+            }
+          ]
         },
         {
           "$ref": "#/$defs/Pending"
@@ -11711,7 +12092,18 @@
     "LinkResult": {
       "oneOf": [
         {
-          "$ref": "#/$defs/LinkView"
+          "allOf": [
+            {
+              "$ref": "#/$defs/ScopedReceipt"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "const": "TARGET_LINK"
+                }
+              }
+            }
+          ]
         },
         {
           "$ref": "#/$defs/Pending"
@@ -11741,7 +12133,18 @@
     "RevokeResult": {
       "oneOf": [
         {
-          "$ref": "#/$defs/AccessProjection"
+          "allOf": [
+            {
+              "$ref": "#/$defs/ScopedReceipt"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "const": "ACCESS_REVOKE"
+                }
+              }
+            }
+          ]
         },
         {
           "$ref": "#/$defs/Pending"
@@ -11899,12 +12302,30 @@
             "$ref": "#/$defs/ImportCandidate"
           },
           "minItems": 0
+        },
+        "command_receipt": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ScopedReceipt"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "const": "TARGET_DISCOVERY"
+                },
+                "state": {
+                  "const": "COMMITTED"
+                }
+              }
+            }
+          ]
         }
       },
       "required": [
         "scope",
         "receipt",
-        "candidates"
+        "candidates",
+        "command_receipt"
       ],
       "additionalProperties": false,
       "allOf": [
@@ -12244,9 +12665,7 @@
       "type": "object",
       "properties": {
         "kind": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256
+          "$ref": "#/$defs/CommandKind"
         },
         "request_key": {
           "type": "string",
@@ -12575,6 +12994,9 @@
         },
         "environment": {
           "$ref": "#/$defs/Environment"
+        },
+        "identity_evidence_id": {
+          "$ref": "#/$defs/UUID"
         }
       },
       "required": [
@@ -12595,6 +13017,28 @@
                 }
               }
             }
+          }
+        }
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "target_id"
+          ],
+          "not": {
+            "required": [
+              "identity_evidence_id"
+            ]
+          }
+        },
+        {
+          "required": [
+            "identity_evidence_id"
+          ],
+          "not": {
+            "required": [
+              "target_id"
+            ]
           }
         }
       ]
@@ -12622,7 +13066,22 @@
         "receipt": {
           "oneOf": [
             {
-              "$ref": "#/$defs/ScopedReceipt"
+              "allOf": [
+                {
+                  "$ref": "#/$defs/ScopedReceipt"
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "WORK_CREATE",
+                        "WORK_EDIT"
+                      ]
+                    }
+                  }
+                }
+              ]
             },
             {
               "$ref": "#/$defs/Pending"
@@ -12657,6 +13116,29 @@
             "required": [
               "current_work"
             ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "receipt": {
+                "properties": {
+                  "state": {
+                    "const": "REJECTED"
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "current_work"
+              ]
+            }
           }
         }
       ]
@@ -12718,7 +13200,28 @@
             "platform_id",
             "environment"
           ],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "access_id"
+                ]
+              },
+              "then": {
+                "required": [
+                  "generation"
+                ]
+              },
+              "else": {
+                "not": {
+                  "required": [
+                    "generation"
+                  ]
+                }
+              }
+            }
+          ]
         }
       ]
     },
@@ -12906,6 +13409,54 @@
         "outcome"
       ],
       "additionalProperties": false
+    },
+    "CommandKind": {
+      "type": "string",
+      "enum": [
+        "LATEST_COMMIT",
+        "WORK_CREATE",
+        "WORK_EDIT",
+        "WORK_ACCEPT",
+        "AUTH_OPEN",
+        "AUTH_FINISH",
+        "AUTH_REFRESH",
+        "AUTH_CLOSE",
+        "ACCOUNT_LINK",
+        "ACCOUNT_UNLINK",
+        "TARGET_DISCOVERY",
+        "TARGET_LINK",
+        "TARGET_UNLINK",
+        "LESSON_RETIRE",
+        "ACCOUNT_RETIRE",
+        "ACCESS_REVOKE"
+      ]
+    },
+    "DiscoveryResult": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/DiscoveryView"
+        },
+        {
+          "$ref": "#/$defs/Pending"
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ScopedReceipt"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "const": "TARGET_DISCOVERY"
+                },
+                "state": {
+                  "const": "REJECTED"
+                }
+              }
+            }
+          ]
+        }
+      ]
     }
   }
 }
