@@ -29,6 +29,6 @@
 
 **갱신 원칙:** [R01 핵심 Pain 우선·일일 조정](../../human/responses/HRESP-20261125-06_pain-first-rolling-plan.md). 제품 문제 해결 우선, 교육 요구를 가치에 기여하는 기술/추가 기능으로 충족. 매일 진행·잔여 공수·가용성·막힘 확인, 영향 문서만 동기화. 정본과 제출 준비 상태를 동시에 수정하되 과거 파일 보존. 제품 범위/공통 안전 계약/배정은 별도 판단 없이 변경하지 않는다.
 
-**현행 실제 작업:** [PHASE-20261130-01](../../human/phase-intents/PHASE-20261130-01.md) 및 [R01 4주차 운영 의도](../../human/responses/HRESP-20261130-03_week4_design_to_implementation.md) · TASK-058/061~064 기준. 12/2 구현 필수 설계 검토, 12/3 승인 영역 mock 구현 및 잔여 보완 목표; R05 부재 구간 잠정. 2트랙과 발표 준비 병행. [API·DB 피드백 설계 입력](../../artifacts/planning/lesson-registration-20261126/instructor-api-db-design-inputs.json), PostgreSQL 목표 및 이전 mock 기준 이관 계획. 제출 후보의 상세 예시/제안은 새 설계 채택/구현 완료가 아니다. 048~054는 현재 보류, R01의 구간별 명시적 재개 결정 전 자동 활성화 금지.
+**현행 실제 작업:** [PHASE-20261130-01](../../human/phase-intents/PHASE-20261130-01.md) 및 [R01 4주차 운영 의도](../../human/responses/HRESP-20261130-03_week4_design_to_implementation.md) · TASK-058/060~063 기준. 12/2 구현 필수 설계 검토, 12/3 승인 영역 mock 구현 및 잔여 보완 목표; R05 부재 구간 잠정. 2트랙과 발표 준비 병행. [API·DB 피드백 설계 입력](../../artifacts/planning/lesson-registration-20261126/instructor-api-db-design-inputs.json), PostgreSQL 목표 및 이전 mock 기준 이관 계획. 제출 후보의 상세 예시/제안은 새 설계 채택/구현 완료가 아니다. 048~054는 현재 보류, R01의 구간별 명시적 재개 결정 전 자동 활성화 금지.
 
 **제출용 프로젝션 원본:** [S1.0](../../artifacts/planning/lesson-registration-20261126/submission-review-source.json). 실제 작업의 설계 권위는 기존 Phase/TASK에 유지한다. 원본 갱신 후 기존 tools/project_docs.py로 재생성한다.

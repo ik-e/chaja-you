@@ -28,7 +28,7 @@
       "prior_status": "진행 중",
       "classification": "PAUSED_IMPLEMENTATION_PRESERVE",
       "successor": [
-        "TASK-064",
+        "TASK-060",
         "TASK-058"
       ],
       "remaining": "이전 결과·미충족 의무 보존, 완료 대리 판정 없음"
@@ -107,7 +107,7 @@
       "prior_status": "진행 중",
       "classification": "INPUT_HANDOFF_INACTIVE_PRESERVE",
       "successor": [
-        "TASK-064",
+        "TASK-060",
         "TASK-058"
       ],
       "remaining": "기존 성과/상태·미충족 의무 그대로 보존; 후속 TASK의 연속 검토/보완 허용. 별도 재수행·완료 대리 판정 금지."
@@ -147,7 +147,7 @@
       "classification": "ACTIVE_REVISED_R01_INTEGRATION",
       "successor": [
         "TASK-058",
-        "TASK-064",
+        "TASK-060",
         "TASK-061",
         "TASK-062",
         "TASK-063"
@@ -171,7 +171,7 @@
   ],
   "active_tasks": [
     "TASK-058",
-    "TASK-064",
+    "TASK-060",
     "TASK-061",
     "TASK-062",
     "TASK-063"
@@ -262,7 +262,7 @@
   "existing_work_handoffs": [
     {
       "role": "R02",
-      "task_id": "TASK-064",
+      "task_id": "TASK-060",
       "previous_task_ids": [
         "TASK-049",
         "TASK-055"
@@ -1000,29 +1000,31 @@
       "formal_task_ack": "NOT_CONFIRMED"
     }
   ],
-  "identity_migration_20261201": {
+  "identity_correction_20261201": {
     "status": "corrected_on_allocation_branch_main_merge_pending",
-    "from": {
+    "authority": "R01 2026-12-01 '정정해': R02 기존 배정 식별자 유지, R01 내부 회의록 TASK만 변경",
+    "preserved": {
       "id": "TASK-060",
       "owner": "R02",
       "commit": "becc9174dfbdde3d057a73a1191df04c175aea99",
       "path": "docs/artifacts/tasks/TASK-060.json",
       "blob": "ab8e1edf17859b5cc1d023da0e2b091ba452ca36"
     },
-    "to": {
-      "id": "TASK-064",
-      "owner": "R02",
-      "path": "docs/artifacts/tasks/TASK-064.json"
-    },
-    "reserved_existing": {
-      "id": "TASK-060",
+    "renumbered": {
+      "from": "TASK-060",
+      "to": "TASK-064",
       "owner": "R01",
       "status": "완료",
-      "commit": "b1f3d9f1d2213b0ba957663b901774818c1dac97",
-      "blob": "1dbfcd9531e83d558230db9c4655eb44af89adc2"
+      "original_ref": "b1f3d9f1d2213b0ba957663b901774818c1dac97",
+      "original_blob": "1dbfcd9531e83d558230db9c4655eb44af89adc2",
+      "path": "docs/artifacts/tasks/TASK-064.json",
+      "preserved_result_ids": "C060-*, E060-* (기존 기록 내 지역 식별자 및 증거 연결 그대로 보존)"
     },
-    "authority": "R01 2026-12-01 충돌 및 동기화 처리 지시",
-    "scope": "ID/활성 참조만 정정; 기존 산출물, owner, due, IF, review pin, 과거 기록 및 main 유지",
-    "verification": "실제 공통 조상 14b3e5f380fbe4379a6eeb67dc8c991a4e38c912 기준 4개 동시 변경 경로 대조; 활성 브랜치 16개에서 TASK-064 파일 부재 확인. main TASK-060 blob 보존. 공식 project_docs/CI는 별도 확인."
+    "supersedes": {
+      "commit": "70b83119724bd2633fa26cc51439330b721f51cd",
+      "decision": "R02 TASK-064 변경을 취소하고 R02 TASK-060 원본과 기존 모든 배정 참조 복원. 이 커밋은 과거 이력으로만 보존."
+    },
+    "scope": "기존 역할·범위·목표일·산출물·HOLD/검토 pin 및 ADR-004 동기화 유지. main 적용은 기존 PR69 병합 후. 팀원 재작업 없음.",
+    "verification": "R02 TASK 원본 blob 복원, R01 완료 TASK에서 ID 및 자기 파일 경로만 변경. 기존 R01 결과/증거 ID 및 내용 보존. project_docs/CI 별도."
   }
 }
