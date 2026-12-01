@@ -41,7 +41,7 @@ CREATE TABLE materials (
   blob_ref text NOT NULL CHECK (btrim(blob_ref) <> ''),
   digest text NOT NULL CHECK (digest ~ '^[0-9a-f]{64}$') CHECK (btrim(digest) <> ''),
   media_type text NOT NULL CHECK (btrim(media_type) <> ''),
-  size_bytes bigint NOT NULL CHECK (size_bytes >= 0) CHECK (size_bytes <= 9007199254740991),
+  size_bytes bigint NOT NULL CHECK (size_bytes > 0) CHECK (size_bytes <= 9007199254740991),
   media_meta jsonb NOT NULL CHECK (jsonb_typeof(media_meta) = 'object'),
   storage_state text NOT NULL CHECK (storage_state IN ('AVAILABLE', 'RETIRING', 'DISPOSED')),
   cleanup jsonb CHECK (jsonb_typeof(cleanup) = 'object'),
