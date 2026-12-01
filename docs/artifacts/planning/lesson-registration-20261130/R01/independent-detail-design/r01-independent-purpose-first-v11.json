@@ -556,11 +556,11 @@
       ],
       "transaction": "read",
       "contract_source": "r01-independent-native-schema-v11.json",
-      "necessity": "One typed list projection for all active lesson IDs, LATEST or open DRAFT filter; FC07 candidate version. Preserve old latest-only response/cursor.",
+      "necessity": "One typed list projection for all owned active lesson IDs and exact LATEST/DRAFT filters; no independent alias route.",
       "status": "DESIGN_CANDIDATE",
       "input": "LessonListQueryV10",
       "output": "LessonListV10",
-      "guard": "FC07 ALL/LATEST/DRAFT, active owned row including empty; exact copy existence, filter-scoped cursor, no external access.",
+      "guard": "FC07 ALL/LATEST/DRAFT, active owned row including empty; exact copy existence, filter-scoped cursor, no external access.; U03-02: exact OWN owner and ACTIVE row; ALL includes empty, DRAFT/LATEST predicates actual copy presence. Cursor bound to owner+filter+order, reject invalid/mismatched cursor. Read error never empty list; no storage write.",
       "request": {
         "path": null,
         "query": "LessonListQueryV10",
@@ -595,11 +595,11 @@
       ],
       "transaction": "read",
       "contract_source": "r01-independent-native-schema-v11.json",
-      "necessity": "Exact LATEST read (",
+      "necessity": "Exact owned active lesson presence and optional LATEST detail; no duplicate list or copy management route.",
       "status": "DESIGN_CANDIDATE",
       "input": "LessonDetailQuery",
       "output": "LessonDetail",
-      "guard": "Owned ACTIVE even if copies empty; latest content only if present and requested; no fabricated value; no DRAFT content or APPLIED facts by default; exact 404 only missing/foreign/inactive.",
+      "guard": "Owned ACTIVE even if copies empty; latest content only if present and requested; no fabricated value; no DRAFT content or APPLIED facts by default; exact 404 only missing/foreign/inactive.; U03-02: exact authorized read; if include_latest=true and LATEST present return its actual content/revision; absent copy vs omitted content distinct. Store error not 404/absence. No current value inferred from another read.",
       "request": {
         "path": "A09Path",
         "query": "LessonDetailQuery",
@@ -639,7 +639,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "A10Path",
       "output": "Draft",
-      "guard": "owner; when no open draft, basis and edit_id=null distinguished from stored DRAFT; draft-only legal; no-open-edit basis contains no invented content, exact retained generation and base revision; no latest read side effect.",
+      "guard": "owner; when no open draft, basis and edit_id=null distinguished from stored DRAFT; draft-only legal; no-open-edit basis contains no invented content, exact retained generation and base revision; no latest read side effect.; U03-02/03: current_latest_revision separately projected from current row; base_revision is stored DRAFT base if open, current latest revision if absent (0 only never confirmed latest). No-open keeps generation, null edit/token, no content. Existing stale DRAFT readable, not silently rebased; only actual conflict requires explicit choice. No write.",
       "request": {
         "path": "A10Path",
         "query": null,
@@ -680,8 +680,8 @@
       "necessity": "First valid save or exact CAS update to DRAFT; no separate source object or implicit latest.",
       "status": "DESIGN_CANDIDATE",
       "input": "DraftSave",
-      "output": "Draft",
-      "guard": "owner + exact generation/base/current edit; same gen+1 normalized same content replay no extra write (only valid same incarnation); protect newer local edits; no silent LATEST commit; edit_id=null only new edit under current exact generation/base and no open edit; on replay exact generation/incarnation/save token/content; no foreign row disclosure.; mandatory save_token, exact token/content/generation replay; if newer generation and cannot prove result, conflict/unknown and protect local edit.",
+      "output": "DraftSaveResult",
+      "guard": "owner + exact generation/base/current edit; same gen+1 normalized same content replay no extra write (only valid same incarnation); protect newer local edits; no silent LATEST commit; edit_id=null only new edit under current exact generation/base and no open edit; on replay exact generation/incarnation/save token/content; no foreign row disclosure.; mandatory save_token, exact token/content/generation replay; if newer generation and cannot prove result, conflict/unknown and protect local edit.; U03: explicit CREATE or UPDATE; CREATE exact stable unused candidate UUID with base/generation=0, edit_id=null, first valid save + ACTIVE/owner/DRAFT in same transaction; UPDATE never creates missing/inactive row. Trusted owner/current permission and current row/candidate lock, non-reuse/retirement fence; exact generation/edit and latest basis; if open draft base stale, explicit rebase=true with current verified revision and user selection, no automatic merge. DRAFT_SAVE uses existing command_records with save_token as request_key; exact digest includes all scoped inputs, replay before stale, same key other content conflict, pending/expired unknown not new write. 200 exact immutable receipt, optional separate current_draft only if current owner/ACTIVE; 202 reserved. Same actual value/basis distinct valid save may confirm changed=false without rotating generation/token. Store changed=true only actual write; latest/applied untouched. Exact owned active basis conflict typed has_open_draft/current generation/latest revision; no foreign disclosure. Trigger AUTO/EXPLICIT same effect, no external-required completeness on valid draft.",
       "request": {
         "path": "A11Path",
         "query": null,
@@ -689,13 +689,15 @@
         "body_format": "json"
       },
       "response": {
-        "success_schema": "Draft",
+        "success_schema": "DraftSaveResult",
         "success_status": [
-          200
+          200,
+          202
         ],
-        "error_schema": "Problem",
+        "error_schema": "DraftSaveError",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "command_kind": "DRAFT_SAVE"
     },
     {
       "id": "A12",
@@ -722,7 +724,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "LatestCommit",
       "output": "CommandWriteResult",
-      "guard": "Explicit commit not version archive; exact receipt and rights validation; no automatic external change; no blanket DRAFT deletion.; LATEST_COMMIT receipt before stale validation; current access/work/link projections separate.",
+      "guard": "Explicit commit not version archive; exact receipt and rights validation; no automatic external change; no blanket DRAFT deletion.; LATEST_COMMIT receipt before stale validation; current access/work/link projections separate.; U03-01/B15: CREATE variant accepts exact first valid explicit latest content, no prior DRAFT required, same unused candidate UUID/owner/non-reuse/collision fence and atomic LATEST+ACTIVE+receipt; generation remains 0, no invented DRAFT/APPLIED. FROM_DRAFT preserves existing exact basis/edit guard. U05 completes remaining latest commit and discard paths.",
       "request": {
         "path": "A12Path",
         "query": null,
@@ -759,7 +761,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "DraftDiscard",
       "output": "204",
-      "guard": "owner; exact DRAFT only; same request after verified disposal may return 204 if no newer edit; if new edit stale 409; no automatic LATEST/APPLIED/lesson delete; no DELETE body",
+      "guard": "owner; exact DRAFT only; same request after verified disposal may return 204 if no newer edit; if new edit stale 409; no automatic LATEST/APPLIED/lesson delete; no DELETE body; U03: retained generation survives discard; clear last_save_token atomically with removing DRAFT; cannot revive old incarnation; preserve prior DRAFT_SAVE receipt while required. U05 verifies exact discard outcome.",
       "request": {
         "path": "A13Path",
         "query": "DraftDiscard",
@@ -837,7 +839,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "A15Path",
       "output": "CommandResult",
-      "guard": "404 not proof of no commit; reserved 202; expiry independent of cleanup; 410 no lesson_id; no external query or reexecution; same immutable WORK_ACCEPT decision and WORK_CREATE/EDIT receipt, no current progress snapshot or auth grant persisted.; U02-04: ACCOUNT_SETTINGS_UPDATE receipt only exact current OWN owner; separate A05 current account projection; no reexecution or inferred current setting.",
+      "guard": "404 not proof of no commit; reserved 202; expiry independent of cleanup; 410 no lesson_id; no external query or reexecution; same immutable WORK_ACCEPT decision and WORK_CREATE/EDIT receipt, no current progress snapshot or auth grant persisted.; U02-04: ACCOUNT_SETTINGS_UPDATE receipt only exact current OWN owner; separate A05 current account projection; no reexecution or inferred current setting.; U03-04 DRAFT_SAVE exact owner/kind/save_token receipt; current DRAFT independently A10. Prior result retained while unresolved/needed; lookup/replay never recreates deleted lesson, expired/missing not proof of no effect.",
       "request": {
         "path": "A15Path",
         "query": null,
@@ -954,7 +956,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "AppliedQuery",
       "output": "AppliedProjectionV09",
-      "guard": "FC03/05 exact binding/field/time and advisory only; no automatic fanout or provider read.; preserve historical last-confirmed values on unavailable account; do not imply fresh access or current provider state.; current bindings independently listed even without facts, exact account link state and binding token, no external read.",
+      "guard": "FC03/05 exact binding/field/time and advisory only; no automatic fanout or provider read.; preserve historical last-confirmed values on unavailable account; do not imply fresh access or current provider state.; current bindings independently listed even without facts, exact account link state and binding token, no external read.; U03-02: has_applied from actual APPLIED logical presence in same read; targets may contain linked bindings with zero qualified facts; not external query outcome. U12 verifies exact facts.",
       "request": {
         "path": "A18Path",
         "query": "AppliedQuery",
@@ -1629,7 +1631,13 @@
         "B-021",
         "B-023",
         "B-032",
-        "W05-Q07"
+        "W05-Q07",
+        "B-019",
+        "B-024",
+        "B-025",
+        "B-029",
+        "B-030",
+        "B-103"
       ],
       "tables": [
         "lessons",
@@ -1637,7 +1645,7 @@
         "command_records",
         "history"
       ],
-      "atomic": "소유·생애주기·edit_id/CAS·정확 본/참조·영수증 원자성; B-023 자체로 DRAFT 자동 삭제 금지",
+      "atomic": "소유·생애주기·edit_id/CAS·정확 본/참조·영수증 원자성; B-023 자체로 DRAFT 자동 삭제 금지 U03: reserve/serialize exact candidate ID and DRAFT_SAVE/LATEST_COMMIT, commit first copy+owner+receipt together; patch exact copy, preserve all other copies and refs; actual generation increments only on changes/discard; verified no-change receipt no copy change. No provider I/O. Unknown/delayed exact write fenced before new conflicting write.",
       "gaps": "edit_id, 동시 참조/락, 영수증 투영"
     },
     {
@@ -1757,7 +1765,7 @@
       "name": "Web UI / VIEWER client",
       "authority": "no canonical state; local unsaved edit only; no external credential collection",
       "placement": "user browser",
-      "rule": "UI and memory-only viewer, no source UI"
+      "rule": "UI and memory-only viewer, no source UI U03: transient candidate ID and unsaved edit distinct from persisted lesson; exact receipt/current basis, preserve newer local edit; no mandatory normal-flow selection."
     },
     {
       "id": "AC02",
@@ -1799,7 +1807,7 @@
       "name": "STORE / restricted transaction gateway",
       "authority": "atomic commits and conditional guards, no browser execution",
       "placement": "application process + database connection",
-      "rule": "nine native relations, atomic CAS/receipt/claim/evidence; verify trusted owner/scope and ACTIVE account at commit, no client-supplied owner; provider I/O outside DB transaction.; exact ACTIVE owner scope protected through commit; external revocation concurrency enforcement remains actual integration gate. U02 account settings only exact active owner, scoped patch and receipt in same transaction; unknown response not proof of no commit."
+      "rule": "nine native relations, atomic CAS/receipt/claim/evidence; verify trusted owner/scope and ACTIVE account at commit, no client-supplied owner; provider I/O outside DB transaction.; exact ACTIVE owner scope protected through commit; external revocation concurrency enforcement remains actual integration gate. U02 account settings only exact active owner, scoped patch and receipt in same transaction; unknown response not proof of no commit. U03: exact active owner, first copy/candidate/non-reuse atomic creation and scoped copy CAS+receipt; no stale whole row writes."
     },
     {
       "id": "AC08",
@@ -1871,7 +1879,8 @@
     "RQ08: preview preference cannot skip review/approval, reprepare/terminate only unaccepted PREPARING, work-only overrides explicitly inherit vs CLEAR; acceptance receipt immutable, exact per-goal reasons retained.",
     "RQ08: standalone authorized discovery need not invent work or target; exact verified candidate identity only on explicit link; import candidates never modify LATEST without user save; direct guide not completion.",
     "Final auth evidence independent of linked account, standalone scope platform explicit; immutable exact command receipt, W03 STATUS stored only; managed binding independent of confirmed facts.",
-    "U02: OWN recovery, exact logout, cleanup, account profile and preference distinct; settings exact receipt/current projection separate; no preview-based approval bypass."
+    "U02: OWN recovery, exact logout, cleanup, account profile and preference distinct; settings exact receipt/current projection separate; no preview-based approval bypass.",
+    "U03: candidate identity not persisted until valid DRAFT or explicit LATEST first save; no implicit create on update; exact receipt separate from current copy; stale draft base readable but needs explicit reselection before conflicting write; absence/read failure separate."
   ],
   "remaining": [
     "Official Draft 2020-12 validator/meta-schema and exhaustive semantic cases not executed",
@@ -2428,6 +2437,223 @@
       "U03/U06 protected requests including viewer honor exact current OWN access; logout not external revoke.",
       "U10 current setting presentation only; exact reviewed values and approval unchanged.",
       "U13/U14 same session cleanup proof and purpose-limited evidence; no inferred disposal or unrelated cleanup."
+    ]
+  },
+  "lesson_identity_edit_boundary": {
+    "unit": "U03",
+    "authority": "ADR-004, C03/C06/C07, O07/O08/O09/O12/O23, ST12/ST13, US06/07/10/11, B09–19, CP-02/09/10/12, EP04/08, AM04, OV07. No new service policy.",
+    "bindings": [
+      {
+        "id": "U03-01",
+        "source": [
+          "US06",
+          "US10",
+          "B-001",
+          "B-003",
+          "B-018",
+          "B-019",
+          "B-020",
+          "B-021",
+          "B-022",
+          "B-023",
+          "B-103",
+          "B12",
+          "B13",
+          "B15",
+          "O07",
+          "O08",
+          "O09",
+          "ST12",
+          "ST13",
+          "C03",
+          "ADR-004"
+        ],
+        "required": [
+          "verified_active_owner",
+          "explicit_create_intent",
+          "fresh_candidate_identity",
+          "valid_first_save",
+          "no_unresolved_conflicting_creation",
+          "atomic_first_copy_and_owner"
+        ],
+        "effect": "Local editing context can preallocate a random non-nil UUID candidate; it is not an existing lesson nor authority. A11 CREATE first valid DRAFT save or A12 CREATE direct explicit first LATEST save establishes ACTIVE lesson, owner derived from trusted session, exactly the requested copy and its proof in one transaction. No separate blank row, no forced DRAFT before LATEST. Exact candidate stable across request/reconciliation. UPDATE never creates missing or inactive lesson; CREATE never overwrites existing/retired identity. Reserve exact command and serialize candidate identity under owner and PK; fresh identity check includes retained retirement/non-reuse proof, not just absent current row.",
+        "forbidden": [
+          "empty_row_before_save",
+          "create_on_failed_save",
+          "create_foreign_or_retired",
+          "create_duplicate_on_replay",
+          "implicit_latest",
+          "implicit_applied"
+        ],
+        "api": [
+          "A11",
+          "A12"
+        ],
+        "conditional": "U05 detailed explicit latest commit, H04 retirement anchor/purge and late-command fencing, actual UUID allocation/serialization and transaction tests remain. Without verifiable non-reuse/creation fence, do not activate creation path against potentially reused candidate."
+      },
+      {
+        "id": "U03-02",
+        "source": [
+          "US07",
+          "US11",
+          "A-008",
+          "B-007",
+          "B-008",
+          "B-009",
+          "B-010",
+          "B-011",
+          "B-101",
+          "B-102",
+          "O07",
+          "O08",
+          "ST12",
+          "ST13"
+        ],
+        "required": [
+          "verified_current_own_permission",
+          "exact_active_owner",
+          "requested_copy_scope",
+          "read_success"
+        ],
+        "effect": "A07 ALL contains every owned ACTIVE lesson including copies empty; LATEST/DRAFT filters exact logical presence. Stable cursor tied to owner/filter/order, errors not empty results. A09 returns actual presence flags and requested present LATEST; A10 returns open DRAFT or exact no-open basis; A18 stored APPLIED presence and scoped facts/managed bindings independently, no provider call. Missing/foreign/inactive exact object uses non-disclosing 404; store failures unknown/error, never fabricate absence.",
+        "forbidden": [
+          "implicit_copy_creation",
+          "mutate_on_read",
+          "treat_read_error_as_absence",
+          "infer_applied_from_binding",
+          "list_foreign_or_inactive"
+        ],
+        "api": [
+          "A07",
+          "A09",
+          "A10",
+          "A18"
+        ]
+      },
+      {
+        "id": "U03-03",
+        "source": [
+          "US10",
+          "US11",
+          "B-018",
+          "B-019",
+          "B-021",
+          "B-028",
+          "B-103",
+          "B-101",
+          "B-102",
+          "O08",
+          "O09",
+          "ST13",
+          "C03",
+          "C07",
+          "EP04"
+        ],
+        "required": [
+          "verified_active_owner",
+          "valid_save_intent_and_content",
+          "exact_draft_generation",
+          "exact_open_edit_incarnation",
+          "verified_latest_basis",
+          "authorized_material_refs"
+        ],
+        "effect": "A10 distinguishes saved draft basis from current LATEST revision; no-open returns null edit_id/token, retained generation, current basis and no content. UI restores stored DRAFT by default when selected, LATEST or blank current basis for no-open; no forced normal choice. Stale base preserved/readable; exact user basis reselection only when required (B-028), send rebase=true with current latest revision and exact draft generation/edit_id, no automatic merge. A11 validates exact generation, identity and basis under lock; new open draft gets new server edit_id, positive generation; actual scoped write increments generation and stores token; verified identical content+same basis with distinct command can be confirmed no-change, no generation or timestamp bump. Automatic and explicit triggers share exact effect; incomplete lesson allowed if valid draft structure/material conditions, external required fields not imposed.",
+        "forbidden": [
+          "overwrite_newer_draft",
+          "overwrite_stale_latest_basis",
+          "automatic_merge",
+          "increment_for_no_change",
+          "modify_latest_or_applied",
+          "use_draft_as_external_basis"
+        ],
+        "api": [
+          "A10",
+          "A11"
+        ]
+      },
+      {
+        "id": "U03-04",
+        "source": [
+          "US10",
+          "US14",
+          "B-024",
+          "B-025",
+          "B-026",
+          "B-027",
+          "W05-Q07",
+          "O23",
+          "C07",
+          "CP-02",
+          "CP-12",
+          "EP04",
+          "EP08",
+          "AM04"
+        ],
+        "required": [
+          "exact_owner_kind_key",
+          "same_normalized_request_digest",
+          "qualified_receipt"
+        ],
+        "effect": "A11 uses existing command_records DRAFT_SAVE keyed by save_token, digest covers exact candidate/lesson/mode/trigger/basis/generation/edit/content/rebase. Store minimum receipt (lesson_id, edit_id, resulting draft_generation, changed, evidence_id), not full old body. A11/A15 return immutable exact receipt; A10 independently current view. Same key/different digest => conflict. Pending/expired/missing/unknown do not prove non-effect; resolve before conflicting new write. Prior result survives newer save/discard while needed; last_save_token only current actual save locator, not historical authority. Replays before stale basis, never write or disclose current inactive target. Exact current-basis conflict returns typed presence/current generation/current latest, no body on foreign/inactive. UI clears only corresponding saved local edit, retains newer edits; normal success no extra user confirmation.",
+        "forbidden": [
+          "blind_retry",
+          "derive_old_commit_from_current_same_content",
+          "overwrite_confirmed_receipt",
+          "duplicate_history_body",
+          "automatic_local_restore"
+        ],
+        "api": [
+          "A11",
+          "A15",
+          "A10"
+        ],
+        "conditional": "Receipt volume and retention H04/CP-12; retain unresolved evidence and non-reuse protection, do not extend legacy 30-day rule automatically. No extra history row per autosave solely duplicating command receipt; U14/U15 test load/measurement and retention."
+      },
+      {
+        "id": "U03-05",
+        "source": [
+          "B-002",
+          "N01",
+          "B-004",
+          "B-006",
+          "B-029",
+          "B-030",
+          "O11",
+          "O12",
+          "US06",
+          "US10",
+          "C03",
+          "CP-10",
+          "OV07"
+        ],
+        "required": [
+          "exact_edit_context",
+          "qualified_owned_material_refs",
+          "scoped_copy_save"
+        ],
+        "effect": "A14 material acquisition/verification and edit context reference are separate from first persisted lesson/copy. A11 changes only exact DRAFT references in same locked row; protect other copies/accepted work/material refs; no physical purge. Local unsaved editing not a fourth copy. Cross-device uses confirmed server DRAFT; optional same-device persistence/restore remains HOLD until verified safety and convenience.",
+        "forbidden": [
+          "attach_to_nonexistent_persisted_lesson",
+          "purge_shared_material",
+          "persist_raw_source_or_history_copy",
+          "activate_unverified_local_restore"
+        ],
+        "api": [
+          "A14",
+          "A11",
+          "A12"
+        ],
+        "conditional": "U04 typed field/material validation; U05 exact latest and discard; U13 reference/purge conditions."
+      }
+    ],
+    "ownership": "AC01 transient editing context and user selection; AC03 routes and interprets exact operation; AC07 sole locked owner/copy/receipt writer. Stable candidate UUID from UI is not existence or ownership. Store only three independent current copies; authoritative creation/non-reuse gate required.",
+    "handoff": [
+      "U01/U02 verified OWN session/active owner at read and commit; logout only affects own access; OV07 remains disabled.",
+      "U04 validate field/material content and exact references, no external-required field check on incomplete draft; no fourth copy.",
+      "U05 A12 supports direct first LATEST CREATE; verify normal explicit commit with exact selected basis and DRAFT discard independent; reuse same identity creation fence and receipt rules.",
+      "U07/U08/U09/U10 no DRAFT as external input; only confirmed LATEST where information required; APPLIED and target binding separate.",
+      "U12 A18 has_applied independent of targets and current external observations; only exact qualified observations patch APPLIED.",
+      "U13/U14/U15 retired candidate non-reuse and unresolved evidence protection; no automatic physical purge; measure autosave command record volume and single-row lock load; preserve current receipt vs historical evidence."
     ]
   }
 }
