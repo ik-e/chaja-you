@@ -4668,7 +4668,7 @@
         "fields"
       ],
       "additionalProperties": false,
-      "description": "Stored override only; apply to exact next-lower resolved price with matching currency and basis; mismatch/unresolved is an issue, never fallback or infer units."
+      "description": "Stored override only; apply to exact next-lower resolved price with matching currency and basis; mismatch/unresolved is an issue, never fallback or infer units. U09 evaluate exact immediately lower resolved VALUE, match both explicit currency and supported basis, never silently inherit lower scope on mismatch; only listed subfields change; partial input may be stored but unresolved applicable price cannot be treated as complete or converted."
     },
     "PriceOverride": {
       "oneOf": [
@@ -9365,7 +9365,8 @@
               "$ref": "#/$defs/GoalIntentInput"
             },
             "answers": {
-              "$ref": "#/$defs/InputFields"
+              "$ref": "#/$defs/InputFields",
+              "minProperties": 1
             },
             "prep_token": {
               "$ref": "#/$defs/UUID"
@@ -9425,6 +9426,10 @@
               },
               "minItems": 1,
               "uniqueItems": true
+            },
+            "alternative_ref": {
+              "type": "string",
+              "minLength": 1
             }
           },
           "required": [
@@ -9447,8 +9452,70 @@
               "required": [
                 "inherit_fields"
               ]
+            },
+            {
+              "required": [
+                "alternative_ref"
+              ]
             }
-          ]
+          ],
+          "allOf": [
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "answers"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "inherit_fields"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "alternative_ref"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "required": [
+                  "prep_token"
+                ]
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "alternative_ref"
+                ]
+              },
+              "then": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "answers"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "inherit_fields"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "intent"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "description": "Exact selection CAS plus current prep_token for answer/inherit/alternative. alternative_ref exclusive; resolve server current verified patch. Manual answers and inherit keys disjoint. Scope change never automatically transfers prior answers; explicitly provided new-scope answers validated there. No automatic save."
         },
         {
           "type": "object",
@@ -10229,6 +10296,86 @@
               ]
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "issues": {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "blocking": {
+                      "const": true
+                    },
+                    "gate": {
+                      "enum": [
+                        "INFORMATION",
+                        "BOTH"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "blocking",
+                    "gate"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "issues"
+            ]
+          },
+          "then": {
+            "properties": {
+              "review": {
+                "properties": {
+                  "ready": {
+                    "const": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "issues": {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "blocking": {
+                      "const": true
+                    },
+                    "gate": {
+                      "enum": [
+                        "ELIGIBILITY",
+                        "BOTH"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "blocking",
+                    "gate"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "issues"
+            ]
+          },
+          "then": {
+            "properties": {
+              "review": {
+                "properties": {
+                  "eligible": {
+                    "const": false
+                  }
+                }
+              }
+            }
+          }
         }
       ]
     },
@@ -10381,7 +10528,8 @@
         "profile_ref",
         "input_digest"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Exact prepared confirmed LATEST source locator and verified profile/rule identity. input_digest binds relevant typed inputs, effective scope and required proof basis, not incidental whole-copy revision alone; prep_generation changes on material basis change. Preserve original source identity until actual recompute. Current source equivalence and actual fence rechecked at admission, not claimed by digest alone."
     },
     "ApprovalRecord": {
       "oneOf": [
@@ -10743,6 +10891,20 @@
         "rule_ref": {
           "type": "string",
           "minLength": 1
+        },
+        "field_requirements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FieldRequirement"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "latest_basis": {
+          "$ref": "#/$defs/LatestBasis"
+        },
+        "provenance": {
+          "$ref": "#/$defs/PreparationOrigins"
         }
       },
       "required": [
@@ -10830,8 +10992,94 @@
               ]
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "information_required": {
+                "const": true
+              },
+              "ready": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "field_requirements",
+              "latest_basis"
+            ],
+            "properties": {
+              "field_requirements": {
+                "not": {
+                  "contains": {
+                    "properties": {
+                      "requirement": {
+                        "const": "UNVERIFIED"
+                      }
+                    },
+                    "required": [
+                      "requirement"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "values": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "provenance"
+            ],
+            "properties": {
+              "provenance": {
+                "minProperties": 1
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "provenance"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "information_required": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "latest_basis"
+                  ]
+                }
+              ]
+            }
+          }
         }
-      ]
+      ],
+      "description": "Derived projection of canonical preparation/accepted values, source and verified exact rule. For information-required ready=true require verified requirements and source basis; unresolved conditional rule/required fact is not ready. Current stale basis not shown as valid; no GET mutation. Keys/paths/value origins and semantic requirements checked by gateway."
     },
     "EffectResult": {
       "type": "object",
@@ -13914,7 +14162,8 @@
           "minLength": 1
         },
         "answer_patch": {
-          "$ref": "#/$defs/InputFields"
+          "$ref": "#/$defs/InputFields",
+          "minProperties": 1
         },
         "rule_ref": {
           "type": "string",
@@ -13926,7 +14175,8 @@
         "label",
         "rule_ref"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Current exact offered alternative, qualified rule and exact goal/issue/prep token binding. Nonempty answer_patch is a selectable value alternative. Without patch it is guidance only; use explicit intent change if appropriate. User selects alternative_ref, server resolves current patch; no client-provided replacement patch for alternative."
     },
     "PreparationIssue": {
       "type": "object",
@@ -14001,13 +14251,48 @@
             "$ref": "#/$defs/IssueAlternative"
           },
           "minItems": 1
+        },
+        "gate": {
+          "enum": [
+            "INFORMATION",
+            "ELIGIBILITY",
+            "BOTH"
+          ]
         }
       },
       "required": [
         "code",
         "blocking"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "blocking": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "gate"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "gate"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "description": "Exact current issue. blocking=true names information readiness, route eligibility, or both. Code and rule scope determine meaning, field/path if applicable and qualified evidence/alternatives; unknown not inferred denial or absence."
     },
     "ImportCandidate": {
       "type": "object",
@@ -17046,6 +17331,9 @@
         },
         "answers": {
           "$ref": "#/$defs/InputFields"
+        },
+        "provenance": {
+          "$ref": "#/$defs/PreparationOrigins"
         }
       },
       "required": [
@@ -17058,7 +17346,142 @@
         "effect_plan",
         "consents"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "apply_values": {
+                "type": "object",
+                "minProperties": 1
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "provenance",
+              "prep_token"
+            ],
+            "properties": {
+              "provenance": {
+                "minProperties": 1
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "provenance"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "i2_basis"
+            ]
+          },
+          "then": {
+            "required": [
+              "prep_token"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "answers"
+            ],
+            "properties": {
+              "answers": {
+                "type": "object",
+                "minProperties": 1
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "prep_token"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "ready": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "issues": {
+                "not": {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "blocking": {
+                        "const": true
+                      },
+                      "gate": {
+                        "enum": [
+                          "INFORMATION",
+                          "BOTH"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "blocking",
+                      "gate"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "eligible": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "issues": {
+                "not": {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "blocking": {
+                        "const": true
+                      },
+                      "gate": {
+                        "enum": [
+                          "ELIGIBILITY",
+                          "BOTH"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "blocking",
+                      "gate"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "description": "U09 exact applied keys and origin keys match; only needed source locators/qualified evidence, not raw values. Information-dependent goal requires current qualified LATEST basis before readiness/admission; no-info no fabricated source/token. Gateway validates exact goal and scope."
     },
     "Store_preparations": {
       "type": "object",
@@ -17116,6 +17539,9 @@
         },
         "admission": {
           "$ref": "#/$defs/Store_admission"
+        },
+        "provenance": {
+          "$ref": "#/$defs/PreparationOrigins"
         }
       },
       "required": [
@@ -17126,7 +17552,54 @@
         "consents",
         "admission"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "apply_values": {
+                "type": "object",
+                "minProperties": 1
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "provenance",
+              "prep_token"
+            ],
+            "properties": {
+              "provenance": {
+                "minProperties": 1
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "provenance"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "i2_basis"
+            ]
+          },
+          "then": {
+            "required": [
+              "prep_token"
+            ]
+          }
+        }
+      ],
+      "description": "U09 exact applied keys and origin keys match; only needed source locators/qualified evidence, not raw values. Information-dependent goal requires current qualified LATEST basis before readiness/admission; no-info no fabricated source/token. Gateway validates exact goal and scope."
     },
     "Store_accepted_inputs": {
       "type": "object",
@@ -17924,7 +18397,79 @@
         "rule_ref",
         "issues"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "ready": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "issues": {
+                "not": {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "blocking": {
+                        "const": true
+                      },
+                      "gate": {
+                        "enum": [
+                          "INFORMATION",
+                          "BOTH"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "blocking",
+                      "gate"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "eligible": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "issues": {
+                "not": {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "blocking": {
+                        "const": true
+                      },
+                      "gate": {
+                        "enum": [
+                          "ELIGIBILITY",
+                          "BOTH"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "blocking",
+                      "gate"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "Store_facts_APPROVAL": {
       "$ref": "#/$defs/ApprovalRecord"
@@ -20857,6 +21402,196 @@
         }
       ],
       "description": "Request-only exact existing candidate or canonical target; server normalizes qualified managed candidate to canonical EXISTING target ID without implicit management link. Canonical stored/response GoalIntent unchanged. U08: exact goal_key/platform/operation/target kind/required parent/query paths are server registry gates; no client-supplied route eligibility, approval or support."
+    },
+    "PreparationOrigin": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "enum": [
+            "COMMON",
+            "PLATFORM",
+            "TARGET",
+            "WORK"
+          ]
+        },
+        "source_path": {
+          "$ref": "#/$defs/Pointer"
+        },
+        "transform_rule_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UUID"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "source",
+        "source_path"
+      ],
+      "additionalProperties": false,
+      "description": "Relative locator in exact source copy/selected scope or explicit work answer; i2_basis and goal identify context. Ordered contributors for guarded price PATCH; include only necessary qualified proof and transform rule. No duplicated input value, raw text, secret or previous body."
+    },
+    "PreparationOrigins": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "enum": [
+          "instructor.display_name",
+          "instructor.summary",
+          "instructor.introduction",
+          "instructor.credentials",
+          "instructor.location",
+          "instructor.contacts",
+          "instructor.service_description",
+          "lesson.title",
+          "lesson.summary",
+          "lesson.description",
+          "lesson.audience",
+          "lesson.procedure",
+          "lesson.client_preparation",
+          "lesson.content_items",
+          "lesson.preparations",
+          "lesson.curriculum",
+          "lesson.price",
+          "lesson.delivery",
+          "lesson.locations",
+          "lesson.contacts",
+          "lesson.materials",
+          "platform.category",
+          "platform.packages",
+          "platform.package_options",
+          "platform.keywords",
+          "platform.qa",
+          "platform.pre_work_questions",
+          "platform.time_ranges",
+          "platform.operation_mode",
+          "platform.approval_message",
+          "platform.notice",
+          "platform.tutor_channel",
+          "platform.contact_hours",
+          "platform.staff_count",
+          "platform.service_kind",
+          "platform.question_choices",
+          "platform.profile_title",
+          "platform.price_history_visible",
+          "platform.verified_age_visible",
+          "platform.field_kind",
+          "platform.notification",
+          "platform.search_visible",
+          "platform.trackback",
+          "platform.publication",
+          "platform.curriculum_packages",
+          "platform.portfolio_items"
+        ]
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/PreparationOrigin"
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      },
+      "description": "Exact applied semantic field key -> actual contributing source locators; keys must equal resolved apply_values keys (not missing fields), exact scope and contributor order checked by gateway. Current preparation canonical; freeze only relevant source/evidence with accepted inputs. No raw source archive."
+    },
+    "FieldRequirement": {
+      "type": "object",
+      "properties": {
+        "field_key": {
+          "type": "string",
+          "enum": [
+            "instructor.display_name",
+            "instructor.summary",
+            "instructor.introduction",
+            "instructor.credentials",
+            "instructor.location",
+            "instructor.contacts",
+            "instructor.service_description",
+            "lesson.title",
+            "lesson.summary",
+            "lesson.description",
+            "lesson.audience",
+            "lesson.procedure",
+            "lesson.client_preparation",
+            "lesson.content_items",
+            "lesson.preparations",
+            "lesson.curriculum",
+            "lesson.price",
+            "lesson.delivery",
+            "lesson.locations",
+            "lesson.contacts",
+            "lesson.materials",
+            "platform.category",
+            "platform.packages",
+            "platform.package_options",
+            "platform.keywords",
+            "platform.qa",
+            "platform.pre_work_questions",
+            "platform.time_ranges",
+            "platform.operation_mode",
+            "platform.approval_message",
+            "platform.notice",
+            "platform.tutor_channel",
+            "platform.contact_hours",
+            "platform.staff_count",
+            "platform.service_kind",
+            "platform.question_choices",
+            "platform.profile_title",
+            "platform.price_history_visible",
+            "platform.verified_age_visible",
+            "platform.field_kind",
+            "platform.notification",
+            "platform.search_visible",
+            "platform.trackback",
+            "platform.publication",
+            "platform.curriculum_packages",
+            "platform.portfolio_items"
+          ]
+        },
+        "path": {
+          "$ref": "#/$defs/Pointer"
+        },
+        "requirement": {
+          "enum": [
+            "REQUIRED",
+            "OPTIONAL",
+            "UNVERIFIED"
+          ]
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "field_key",
+        "path",
+        "requirement"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "requirement": {
+                "const": "UNVERIFIED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reason_code"
+            ]
+          }
+        }
+      ],
+      "description": "Derived exact applicable field/path under review rule_ref; unknown conditional applicability explicit; missing/unknown rule scope also reported as issue. Never persist a second catalog."
     }
   }
 }

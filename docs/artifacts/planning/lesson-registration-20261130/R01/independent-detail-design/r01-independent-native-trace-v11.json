@@ -276,7 +276,10 @@
       "route_refs": [
         "W01",
         "W02",
-        "A12"
+        "A12",
+        "A09",
+        "W05",
+        "A15"
       ],
       "client_action_refs": [
         "C-003",
@@ -314,7 +317,8 @@
       "title": "부족 정보와 제약 보완",
       "route_refs": [
         "W02",
-        "W05"
+        "W05",
+        "A15"
       ],
       "client_action_refs": [
         "D-015",
@@ -332,7 +336,10 @@
         "W02",
         "A11",
         "A12",
-        "A15"
+        "A15",
+        "A09",
+        "A10",
+        "W05"
       ],
       "client_action_refs": [
         "D-021",
@@ -1119,7 +1126,10 @@
       "route_refs": [
         "W01",
         "W02",
-        "A12"
+        "A12",
+        "A09",
+        "W05",
+        "A15"
       ]
     },
     {
@@ -1143,7 +1153,8 @@
       ],
       "route_refs": [
         "W02",
-        "W05"
+        "W05",
+        "A15"
       ]
     },
     {
@@ -1156,7 +1167,10 @@
         "W02",
         "A11",
         "A12",
-        "A15"
+        "A15",
+        "A09",
+        "A10",
+        "W05"
       ]
     },
     {
@@ -1654,7 +1668,8 @@
         "W03",
         "W04",
         "W05",
-        "A18"
+        "A18",
+        "A10"
       ],
       "stories": [
         "US15",
@@ -3491,7 +3506,9 @@
         "UI05"
       ],
       "api_refs": [
-        "W02"
+        "W02",
+        "W05",
+        "A15"
       ],
       "mode": "LOCAL_INTENT",
       "svo": [
@@ -3537,14 +3554,17 @@
         "UI05"
       ],
       "api_refs": [
-        "W02"
+        "W02",
+        "W05",
+        "A15"
       ],
       "mode": "LOCAL_INTENT",
       "svo": [
         "사용자",
         "선택",
         "제약 충돌 해결안"
-      ]
+      ],
+      "note": "Select exact currently offered alternative_ref with current prep_token; server resolves qualified answer patch; stale/foreign ref rejected; no automatic confirmation or arbitrary replacement."
     },
     {
       "id": "D-019",
@@ -3555,14 +3575,16 @@
         "UI05"
       ],
       "api_refs": [
-        "W02"
+        "W02",
+        "W05"
       ],
       "mode": "LOCAL_OR_HTTP",
       "svo": [
         "사용자",
         "거절",
         "보완 또는 대체 조건"
-      ]
+      ],
+      "note": "Decline option locally; unresolved required issue remains blocked; explicit candidate exclusion/end is distinct W02 action."
     },
     {
       "id": "D-020",
@@ -3592,14 +3614,18 @@
       "api_refs": [
         "A11",
         "A12",
-        "W02"
+        "W02",
+        "A09",
+        "A10",
+        "A15"
       ],
       "mode": "LOCAL_INTENT",
       "svo": [
         "사용자",
         "선택",
         "보완값의 내부 저장 범위"
-      ]
+      ],
+      "note": "Default work-only; explicit selected semantic field/copy/application scope reuses existing A11/A12 save and receipt, no forced second confirmation."
     },
     {
       "id": "D-022",
@@ -7390,7 +7416,7 @@
         "검증",
         "변경된 업무 정보"
       ],
-      "note": "Revalidate exact affected work fields/requirements/rights/units; not whole lesson rewrite."
+      "note": "Exact affected input/source/rule/rights/impact revalidation; no whole-lesson rewrite or blanket invalidation; stale projection not current approval basis."
     },
     {
       "id": "G-020",
@@ -8368,5 +8394,6 @@
   "latest_commit_discard_reconciliation": "r01-independent-purpose-first-v11.json#latest_commit_discard_reconciliation",
   "external_auth_access_boundary": "r01-independent-purpose-first-v11.json#external_auth_access_boundary",
   "external_identity_binding_import_boundary": "r01-independent-purpose-first-v11.json#external_identity_binding_import_boundary",
-  "work_selection_support_guide_boundary": "U08: A16 generic registry and W05 authorized stored view; C-003~007 explicit local group selection; W01 independent one-lesson/target-only groups; W02 selection vs terminal end and exact reprepare; N04 uses W02 only current unaccepted PREPARING before admission else explicit new W01; A15 exact receipt and W05 current; A22 discovery not admission (AM01). C-009/010/011/014/C-101/M-003 are internal processes, no new client endpoint; guide view not authority/effect. U10 verifies grouped approval and partial outcomes."
+  "work_selection_support_guide_boundary": "U08: A16 generic registry and W05 authorized stored view; C-003~007 explicit local group selection; W01 independent one-lesson/target-only groups; W02 selection vs terminal end and exact reprepare; N04 uses W02 only current unaccepted PREPARING before admission else explicit new W01; A15 exact receipt and W05 current; A22 discovery not admission (AM01). C-009/010/011/014/C-101/M-003 are internal processes, no new client endpoint; guide view not authority/effect. U10 verifies grouped approval and partial outcomes.",
+  "information_preparation_and_reuse_boundary": "U09: D-001/002/004/005/006/007~012/101 I1/I2 internal scoped resolution, field requirements, typed values and compact origin/qualification; D-015/018/019 exact current answer/alternative/decline; D-021/022 explicit selected reuse via existing A11/A12 + A15; D-023/024 affected validation and W05 current view; D-013/025 affected candidate block only. No new endpoint/screen, no implicit copy/approval/effect; U10 exact current source fence."
 }

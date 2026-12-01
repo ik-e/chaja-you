@@ -13,7 +13,8 @@
     "Record source environment and qualification records are explicit; no infer actual proof from source.kind.",
     "Named native_schema_ref resolves to #/$defs in r01-independent-native-schema-v11.json; cross-field and business validation required. No legacy schema fallback.",
     "Native_schema_ref field or object uses one active native schema. Synthetic placeholder samples are documentation references only, not valid positive fixtures; row sample uses concrete referenced schema sample. Settings schema_version v1 remains separate from lesson_content v2.",
-    "Closed native CommandKind; generated Store_ shapes in native schema derive from dictionary. Cross-field/business gateway rules remain independently mandatory."
+    "Closed native CommandKind; generated Store_ shapes in native schema derive from dictionary. Cross-field/business gateway rules remain independently mandatory.",
+    "U09 PreparationOrigins shared native schema only; exact same semantic keys as actual apply_values, source/qualified evidence context validated by gateway; no new relation or raw values. field_requirements derived from exact registry only."
   ],
   "schemas": {
     "material_ref": {
@@ -2228,10 +2229,11 @@
     "issue": {
       "type": "native_schema_ref",
       "ref": "PreparationIssue",
-      "meaning": "정확 부족/충돌 및 검증된 대안",
+      "meaning": "정확 부족/충돌 및 검증된 대안; blocking 시 INFORMATION/ELIGIBILITY/BOTH 게이트 명시, 현재 검증된 대안만",
       "sample": {
         "code": "MISSING_PRICE",
-        "blocking": true
+        "blocking": true,
+        "gate": "INFORMATION"
       }
     },
     "preparation": {
@@ -2284,7 +2286,7 @@
           "name": "ready",
           "meaning": "정보 준비 완료",
           "requiredness": "required",
-          "condition": "optional unless stated",
+          "condition": "true only verified exact information requirements/source and sufficient typed/semantic/evidence/material/impact checks; no INFORMATION/BOTH blocking issue",
           "change_contract": "authorized scoped change; schema applies at every write",
           "type": "boolean",
           "range": "true or false",
@@ -2294,7 +2296,7 @@
           "name": "eligible",
           "meaning": "실제 실행 허용/검증 별도; actual false while HOLD",
           "requiredness": "required",
-          "condition": "optional unless stated",
+          "condition": "route gate independent; no ELIGIBILITY/BOTH blocking issue and actual false while HOLD",
           "change_contract": "authorized scoped change; schema applies at every write",
           "type": "boolean",
           "range": "true or false",
@@ -2394,10 +2396,28 @@
           "meaning": "현재 목표의 명시 업무 전용 보완값; LATEST를 변경하지 않음",
           "range": "InputFields (VALUE/CLEAR only)",
           "sample": {},
-          "condition": "only when work-specific override supplied",
+          "condition": "only explicit relevant work-only override, nonempty requires exact prep_token; scope/rule change revalidates, no silent transfer",
           "requiredness": "optional_or_conditional",
           "change_contract": "exact authorized scoped write; no inferred authority",
           "ref": "InputFields"
+        },
+        {
+          "name": "provenance",
+          "type": "native_schema_ref",
+          "ref": "PreparationOrigins",
+          "meaning": "적용값별 실제 출처 위치·필요 변환 규칙·근거",
+          "requiredness": "optional_or_conditional",
+          "condition": "required iff apply_values nonempty; keys exactly same; accepted freezes only actual applied origin and qualified proof",
+          "range": "semantic key -> ordered nonempty exact origin locators; COMMON/PLATFORM/TARGET/WORK, source_path, conditional transform_rule_ref/evidence_ids; no raw value",
+          "sample": {
+            "lesson.title": [
+              {
+                "source": "COMMON",
+                "source_path": "/common/lesson.title"
+              }
+            ]
+          },
+          "change_contract": "current scoped preparation or immutable accepted source/evidence only; no duplicate source body"
         }
       ],
       "conditions": [
@@ -2405,7 +2425,9 @@
         "FC06: accepted inputs contain final typed values; never PATCH, only exact frozen selection + admission; remove accepted goal preparation atomically.",
         "ReviewView derived from same canonical final values and effect_plan; server computes review digests. Keep only minimum provenance to explain actual approval; never assume raw text reconstruction.",
         "Compose latest common + exact platform + exact binding + work-specific answers; deleting an answers key inherits lower scope, CLEAR removes; no write to LATEST. Reprepare exact unaccepted goal retains answers until explicit change or scope/rule invalidates them. Never auto transfer from different target.",
-        "U08: eligible false for HELD/EXCLUDED/ENDED or unverified actual route, independent of information ready. C-014 terminal closes live preparation/token/approval; preserve only minimal necessary reason/evidence and reference protection until safe cleanup/retention (H04). Exact changed scope only; no transfer of old answers to a different target. Reprepare PREPARING before admission only."
+        "U08: eligible false for HELD/EXCLUDED/ENDED or unverified actual route, independent of information ready. C-014 terminal closes live preparation/token/approval; preserve only minimal necessary reason/evidence and reference protection until safe cleanup/retention (H04). Exact changed scope only; no transfer of old answers to a different target. Reprepare PREPARING before admission only.",
+        "U09: when apply_values nonempty require exact provenance keys and prep_token; i2_basis implies token; information-dependent ready/admission requires qualified exact confirmed LATEST basis; no fake source for information-free goal. Origin locators refer to exact prepared scope, not mutable latest pointer; retain actual relevant proof only, no raw answers/source archive.",
+        "U09: answers/inherit/alternative exact current prep_token and selection CAS; answers contains only explicit work values, no auto copy or transfer across changed scope; nonempty answers require token. Information-blocking issue makes ready false; eligibility-blocking issue makes eligible false. Field requirements derived from verified rule, not stored again. Current material changes advance applicable prep basis; unrelated revision not automatic reset, W04 current-source fence."
       ],
       "sample": {
         "rule_ref": "mock-rule-v1",
@@ -2434,6 +2456,14 @@
             "environment": "MOCK"
           },
           "input_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "provenance": {
+          "lesson.title": [
+            {
+              "source": "COMMON",
+              "source_path": "/common/lesson.title"
+            }
+          ]
         }
       }
     },
@@ -2605,6 +2635,24 @@
           "change_contract": "authorized scoped writer, immutable for accepted/history evidence; no arbitrary client assertion",
           "basis": "v0.6 + DC/APV/CV candidate",
           "ref": "admission"
+        },
+        {
+          "name": "provenance",
+          "type": "native_schema_ref",
+          "ref": "PreparationOrigins",
+          "meaning": "적용값별 실제 출처 위치·필요 변환 규칙·근거",
+          "requiredness": "optional_or_conditional",
+          "condition": "required iff apply_values nonempty; keys exactly same; accepted freezes only actual applied origin and qualified proof",
+          "range": "semantic key -> ordered nonempty exact origin locators; COMMON/PLATFORM/TARGET/WORK, source_path, conditional transform_rule_ref/evidence_ids; no raw value",
+          "sample": {
+            "lesson.title": [
+              {
+                "source": "COMMON",
+                "source_path": "/common/lesson.title"
+              }
+            ]
+          },
+          "change_contract": "current scoped preparation or immutable accepted source/evidence only; no duplicate source body"
         }
       ],
       "conditions": [
@@ -2614,7 +2662,8 @@
         "FC06: accepted inputs contain final typed values; never PATCH, only exact frozen selection + admission; remove accepted goal preparation atomically.",
         "ReviewView derived from same canonical final values and effect_plan; server computes review digests. Keep only minimum provenance to explain actual approval; never assume raw text reconstruction.",
         "Mutation approved_scope_ref required and valid evidence; READ no mutation approval or planned effects; non-information mutation may not have prep_token or i2_basis.",
-        "Only frozen final apply_values/effect plan and needed approval proof; do not copy preparation.answers or raw source. Approved digest includes exact performer, scope, consent requirements."
+        "Only frozen final apply_values/effect plan and needed approval proof; do not copy preparation.answers or raw source. Approved digest includes exact performer, scope, consent requirements.",
+        "U09: when apply_values nonempty require exact provenance keys and prep_token; i2_basis implies token; information-dependent ready/admission requires qualified exact confirmed LATEST basis; no fake source for information-free goal. Origin locators refer to exact prepared scope, not mutable latest pointer; retain actual relevant proof only, no raw answers/source archive."
       ],
       "sample": {
         "rule_ref": "mock-rule-v1",
@@ -6942,7 +6991,7 @@
     "i2_basis": {
       "type": "native_schema_ref",
       "ref": "LatestBasis",
-      "meaning": "정보 의존 목표의 명시 최신본 준비 기준",
+      "meaning": "정보 의존 목표의 명시 최신본 준비 기준; U09 정확 준비 출처와 관련 입력 근거, 무관 최신본 번호 변경만으로 승인 무효화하지 않음",
       "requiredness": "as referenced",
       "range": "named native JSON schema and semantic gateway conditions",
       "sample": {
@@ -7777,6 +7826,19 @@
       "sample": {
         "kind": "WORK",
         "ref": "00000000-0000-4000-8000-000000000006"
+      }
+    },
+    "preparation_origins": {
+      "type": "native_schema_ref",
+      "ref": "PreparationOrigins",
+      "meaning": "적용값별 실제 출처 및 필요한 근거의 최소 위치 참조; 값 복제 없음",
+      "sample": {
+        "lesson.title": [
+          {
+            "source": "COMMON",
+            "source_path": "/common/lesson.title"
+          }
+        ]
       }
     }
   },
