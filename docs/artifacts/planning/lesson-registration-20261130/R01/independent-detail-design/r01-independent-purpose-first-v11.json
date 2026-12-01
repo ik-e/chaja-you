@@ -10,7 +10,8 @@
     "logical_ui_contexts": 8,
     "panels": 4,
     "logical_components": 11,
-    "minimum_proven": false
+    "minimum_proven": false,
+    "exchange_contracts": 40
   },
   "active_files": {
     "ddl": "r02-independent-native-schema-v11.sql",
@@ -46,8 +47,8 @@
         "UI07"
       ],
       "transaction": "TX02A",
-      "contract_source": "native_contract",
-      "necessity": "Creates/selects preaccept work, not acceptance; FC01/02 expanded LATEST/query variants; cannot merge with H7 without losing review and approval.",
+      "contract_source": "r01-independent-native-schema-v11.json",
+      "necessity": "Creates/selects preaccept work, not acceptance; FC01/02 expanded LATEST/query variants; cannot merge with W04 without losing review and approval.",
       "status": "DESIGN_CANDIDATE",
       "input": "WorkCreate",
       "output": "WorkView",
@@ -56,7 +57,21 @@
         "AC04",
         "AC05",
         "AC07"
-      ]
+      ],
+      "request": {
+        "path": null,
+        "query": null,
+        "body": "WorkCreate",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "WorkView",
+        "success_status": [
+          201
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "W02",
@@ -86,17 +101,31 @@
         "UI05"
       ],
       "transaction": "TX02A",
-      "contract_source": "native_contract",
-      "necessity": "Updates unaccepted exact preparation and preserves frozen accepted goal; not LATEST write; same PREP as H4.",
+      "contract_source": "r01-independent-native-schema-v11.json",
+      "necessity": "Updates unaccepted exact preparation and preserves frozen accepted goal; not LATEST write; same preparation evaluator as W01",
       "status": "DESIGN_CANDIDATE",
       "input": "WorkEdit",
       "output": "WorkView",
-      "guard": "Exact selection_change_no, goal IDs and current prep context; only unaccepted goals; exact affected revalidation/approval invalidation; accepted scope frozen; never modifies LATEST implicitly.",
+      "guard": "Exact selection_change_no, goal IDs and current prep context; only unaccepted goals; exact affected revalidation/approval invalidation; accepted scope frozen; never modifies LATEST implicitly.; ADD only under existing allowed unaccepted selection lifecycle, no enlargement of admitted set; existing nonaccepted goal can be changed independently. Explicitly revalidate on source LATEST changes only affected values; no artificial input reentry.",
       "providers": [
         "AC04",
         "AC05",
         "AC07"
-      ]
+      ],
+      "request": {
+        "path": "W02Path",
+        "query": null,
+        "body": "WorkEdit",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "WorkView",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "W03",
@@ -121,16 +150,30 @@
         "UIX01"
       ],
       "transaction": "TX03A",
-      "contract_source": "native_contract",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "Explicit authentication/finish/refresh/close and viewer server state; independent access/approval; no secret persistence.",
       "status": "DESIGN_CANDIDATE",
       "input": "AuthRequest",
       "output": "AuthView",
-      "guard": "Account-link-only or exact work/goal scope; no fake work for auth-only; exact current access_id/generation for finish/refresh/close; same-origin memory-only viewer grant only open/refresh; current owner/platform/env and verified permissions; viewer close vs actual revoke separate; no business acceptance.",
+      "guard": "Account-link-only or exact work/goal scope; no fake work for auth-only; exact current access_id/generation for finish/refresh/close; same-origin memory-only viewer grant only open/refresh; current owner/platform/env and verified permissions; viewer close vs actual revoke separate; no business acceptance.; grant only OPEN/REFRESH while HUMAN, expiry+generation+owner+single-use verified; FINISH/CLOSE never grant; verified account independent from work permission and disposal; no auth-only work row.",
       "providers": [
         "AC07",
         "AC08"
-      ]
+      ],
+      "request": {
+        "path": null,
+        "query": null,
+        "body": "AuthRequest",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "AuthView",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "W04",
@@ -155,16 +198,31 @@
         "UIX03"
       ],
       "transaction": "TX02B",
-      "contract_source": "native_contract",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "Explicit per-goal acceptance boundary and receipt, separate from mutable preparation; FC06 atomic move; external delete/read convenience adapter only.",
       "status": "DESIGN_CANDIDATE",
       "input": "AcceptRequest",
-      "output": "AcceptanceView",
-      "guard": "Exact goals and reviewed per-goal basis; server-side current permission, approval+effect scope for mutation; explicit query only for READ; idempotency before stale check; atomically freeze selection, move prepared values, record evidence/state/receipt; partial goal acceptance with exact per-goal outcome; no repeated effects; actual HOLD.",
+      "output": "AcceptanceResult",
+      "guard": "Exact goals and reviewed per-goal basis; server-side current permission, approval+effect scope for mutation; explicit query only for READ; idempotency before stale check; atomically freeze selection, move prepared values, record evidence/state/receipt; partial goal acceptance with exact per-goal outcome; no repeated effects; actual HOLD.; READ_REQUEST cannot include mutation approval; mutation scope true and exact review digest required, information approval true and exact info digest/token only if applicable, all required consents exact; review values/effects rendered before click. Default no separate durable approval wait; same TX02B records explicit approval and acceptance. Separate approval stage/withdrawal H03 remains HOLD.",
       "providers": [
         "AC07",
         "AC08"
-      ]
+      ],
+      "request": {
+        "path": "W04Path",
+        "query": null,
+        "body": "AcceptRequest",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "AcceptanceResult",
+        "success_status": [
+          200,
+          202
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "W05",
@@ -202,15 +260,29 @@
         "UIX04"
       ],
       "transaction": "read",
-      "contract_source": "native_contract",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "Stored exact work detail/progress/receipt; FC02/03/06 separate query/effect/access and no external query.",
       "status": "DESIGN_CANDIDATE",
-      "input": "exact owned work_id; optional exact goal selector and stored evidence scope",
+      "input": "WorkDetailQuery",
       "output": "WorkView",
       "guard": "No external calls; unaccepted vs accepted phase/result, effect/access/query distinct. Return exact progress only when known for applicable goal; no fake target or result. FC02 target-less prior effect resolved by work/goal/effect.",
       "providers": [
         "AC07"
-      ]
+      ],
+      "request": {
+        "path": "W05Path",
+        "query": "WorkDetailQuery",
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "WorkView",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "W06",
@@ -227,15 +299,29 @@
         "UI07"
       ],
       "transaction": "read",
-      "contract_source": "native_contract",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "Owner-wide work list/pagination; share underlying query with A17 but not page-only aggregate or new lesson context by inference.",
       "status": "DESIGN_CANDIDATE",
-      "input": "owner-bound page; optional lesson_id, phase filters",
+      "input": "WorkPageQuery",
       "output": "WorkPage",
       "guard": "Exact scope, stable created_at DESC/work_id DESC ordering; no external call; A17 complete-scope counts independent of page.",
       "providers": [
         "AC07"
-      ]
+      ],
+      "request": {
+        "path": null,
+        "query": "WorkPageQuery",
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "WorkPage",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A01",
@@ -249,29 +335,26 @@
         "UI01"
       ],
       "transaction": "TX01A",
-      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "Own account creation; independent from session issue, no implicit existing identity takeover.",
-      "status": "DESIGN_CANDIDATE",
-      "input": [
-        {
-          "name": "account_input",
-          "type": "object",
-          "required": true,
-          "meaning": "가입에 필요한 식별/연락 정보; actual auth provider decides fields",
-          "sample": {
-            "login_identifier": "synthetic@example.invalid"
-          }
-        },
-        {
-          "name": "verification_proof",
-          "type": "SecretProof",
-          "required": true,
-          "meaning": "verified signup proof; raw secret never logged",
-          "sample": "<synthetic-secret-proof>"
-        }
-      ],
+      "status": "AUTH_PROVIDER_CONDITIONAL_HOLD",
+      "input": "SignupRequest",
       "output": "AccountView",
-      "guard": "public signup only; verified identity, uniqueness, rate limit; credential provider actual schema HOLD"
+      "guard": "public signup only; verified identity, uniqueness, rate limit; credential provider actual schema HOLD",
+      "request": {
+        "path": null,
+        "query": null,
+        "body": "SignupRequest",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "AccountView",
+        "success_status": [
+          201
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A02",
@@ -286,27 +369,26 @@
         "UI01"
       ],
       "transaction": "TX01A",
-      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "Own login/session establishment; no credential reset or external authentication.",
-      "status": "DESIGN_CANDIDATE",
-      "input": [
-        {
-          "name": "login_identifier",
-          "type": "string",
-          "required": true,
-          "meaning": "own account authentication identifier",
-          "sample": "synthetic@example.invalid"
-        },
-        {
-          "name": "proof",
-          "type": "SecretProof",
-          "required": true,
-          "meaning": "verified authentication exchange",
-          "sample": "<synthetic-secret-proof>"
-        }
-      ],
-      "output": "OwnSessionView (secure transport; no raw secret in body/log)",
-      "guard": "actual credential provider; session isolated from external authentication; rate limit"
+      "status": "AUTH_PROVIDER_CONDITIONAL_HOLD",
+      "input": "LoginRequest",
+      "output": "OwnSessionView",
+      "guard": "actual credential provider; session isolated from external authentication; rate limit",
+      "request": {
+        "path": null,
+        "query": null,
+        "body": "LoginRequest",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "OwnSessionView",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A03",
@@ -320,41 +402,26 @@
         "UI01"
       ],
       "transaction": "TX01A",
-      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "Own access recovery; different verification/proof and rate limits from normal login.",
-      "status": "DESIGN_CANDIDATE",
-      "input": [
-        {
-          "name": "stage",
-          "type": "enum",
-          "required": true,
-          "meaning": "REQUEST / VERIFY / COMPLETE",
-          "sample": "REQUEST"
-        },
-        {
-          "name": "login_identifier",
-          "type": "string",
-          "required": "REQUEST only",
-          "meaning": "recover own identity",
-          "sample": "synthetic@example.invalid"
-        },
-        {
-          "name": "challenge_ref",
-          "type": "OpaqueId",
-          "required": "VERIFY/COMPLETE",
-          "meaning": "server-issued exact recovery challenge",
-          "sample": "reg-a"
-        },
-        {
-          "name": "proof",
-          "type": "SecretProof",
-          "required": "as provider requires",
-          "meaning": "verify recovery and reset without logging raw",
-          "sample": "<synthetic-secret-proof>"
-        }
-      ],
-      "output": "RecoveryView (stage and nonsecret challenge ref only)",
-      "guard": "anti-enumeration; separate one-time challenge; completion does not silently authenticate; provider details HOLD"
+      "status": "AUTH_PROVIDER_CONDITIONAL_HOLD",
+      "input": "RecoveryRequest",
+      "output": "RecoveryView",
+      "guard": "anti-enumeration; separate one-time challenge; completion does not silently authenticate; provider details HOLD",
+      "request": {
+        "path": null,
+        "query": null,
+        "body": "RecoveryRequest",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "RecoveryView",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A04",
@@ -368,12 +435,26 @@
         "UI08"
       ],
       "transaction": "TX01A",
-      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "Current own session termination only; no account/lesson/external deletion.",
       "status": "DESIGN_CANDIDATE",
-      "input": [],
-      "output": "204 no body",
-      "guard": "exact own session, invalidate access; not external target delete or other sessions"
+      "input": "none",
+      "output": "204",
+      "guard": "exact own session, invalidate access; not external target delete or other sessions",
+      "request": {
+        "path": null,
+        "query": null,
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": null,
+        "success_status": [
+          204
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A05",
@@ -388,12 +469,26 @@
         "UI08"
       ],
       "transaction": "read",
-      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "Stored account/settings read; must not mutate or reveal secrets.",
       "status": "DESIGN_CANDIDATE",
-      "input": [],
+      "input": "none",
       "output": "AccountView",
-      "guard": "owner only; whitelisted profile/preferences, no credentials"
+      "guard": "owner only; whitelisted profile/preferences, no credentials",
+      "request": {
+        "path": null,
+        "query": null,
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "AccountView",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A06",
@@ -408,31 +503,26 @@
         "UI08"
       ],
       "transaction": "TX01A",
-      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "Explicit account/settings change and validation; not recovery or own retirement.",
       "status": "DESIGN_CANDIDATE",
-      "input": [
-        {
-          "name": "patch",
-          "type": "object",
-          "required": true,
-          "meaning": "whitelisted own profile/preferences; exact present fields only",
-          "sample": {
-            "settings": {
-              "preview_enabled": true
-            }
-          }
-        },
-        {
-          "name": "expected_change",
-          "type": "Counter",
-          "required": "only when actual competing updates require",
-          "meaning": "conditional guard",
-          "sample": 3
-        }
-      ],
+      "input": "SettingsPatch",
       "output": "AccountView",
-      "guard": "owner; explicit allowed fields; no account identity/credential overwrite; preview not approval"
+      "guard": "owner; explicit allowed fields; no account identity/credential overwrite; preview not approval; account settings schema only; own profile field whitelist depends on auth-provider/approved policy; cannot claim unspecified editable profile fields.",
+      "request": {
+        "path": null,
+        "query": null,
+        "body": "SettingsPatch",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "AccountView",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A07",
@@ -448,12 +538,26 @@
         "UI02"
       ],
       "transaction": "read",
-      "contract_source": "native_contract",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "One typed list projection for all active lesson IDs, LATEST or open DRAFT filter; FC07 candidate version. Preserve old latest-only response/cursor.",
       "status": "DESIGN_CANDIDATE",
       "input": "LessonListQueryV10",
       "output": "LessonListV10",
-      "guard": "FC07 ALL/LATEST/DRAFT, active owned row including empty; exact copy existence, filter-scoped cursor, no external access."
+      "guard": "FC07 ALL/LATEST/DRAFT, active owned row including empty; exact copy existence, filter-scoped cursor, no external access.",
+      "request": {
+        "path": null,
+        "query": "LessonListQueryV10",
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "LessonListV10",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A09",
@@ -473,12 +577,26 @@
         "UIX02"
       ],
       "transaction": "read",
-      "contract_source": "native_contract",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "Exact LATEST read (",
       "status": "DESIGN_CANDIDATE",
-      "input": "owned lesson_id; optional include_latest boolean (default true for details)",
+      "input": "LessonDetailQuery",
       "output": "LessonDetail",
-      "guard": "Owned ACTIVE even if copies empty; latest content only if present and requested; no fabricated value; no DRAFT content or APPLIED facts by default; exact 404 only missing/foreign/inactive."
+      "guard": "Owned ACTIVE even if copies empty; latest content only if present and requested; no fabricated value; no DRAFT content or APPLIED facts by default; exact 404 only missing/foreign/inactive.",
+      "request": {
+        "path": "A09Path",
+        "query": "LessonDetailQuery",
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "LessonDetail",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A10",
@@ -499,20 +617,26 @@
         "UIX02"
       ],
       "transaction": "read",
-      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "Exact DRAFT basis, generation and edit incarnation; owned empty lesson supports new editing.",
       "status": "DESIGN_CANDIDATE",
-      "input": [
-        {
-          "name": "lesson_id",
-          "type": "UUID",
-          "required": true,
-          "meaning": "path; owned exact lesson",
-          "sample": "00000000-0000-4000-8000-000000000101"
-        }
-      ],
+      "input": "A10Path",
       "output": "Draft",
-      "guard": "owner; when no open draft, basis and edit_id=null distinguished from stored DRAFT; draft-only legal"
+      "guard": "owner; when no open draft, basis and edit_id=null distinguished from stored DRAFT; draft-only legal; no-open-edit basis contains no invented content, exact retained generation and base revision; no latest read side effect.",
+      "request": {
+        "path": "A10Path",
+        "query": null,
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "Draft",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A11",
@@ -535,64 +659,26 @@
         "UIX02"
       ],
       "transaction": "TX01B",
-      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "First valid save or exact CAS update to DRAFT; no separate source object or implicit latest.",
       "status": "DESIGN_CANDIDATE",
-      "input": [
-        {
-          "name": "lesson_id",
-          "type": "UUID",
-          "required": true,
-          "meaning": "path; first valid save may reserve caller-proposed UUID after owner check",
-          "sample": "00000000-0000-4000-8000-000000000101"
-        },
-        {
-          "name": "base_revision",
-          "type": "Counter",
-          "required": true,
-          "meaning": "0 if no LATEST",
-          "sample": 3
-        },
-        {
-          "name": "draft_generation",
-          "type": "Counter",
-          "required": true,
-          "meaning": "current generation; never reused",
-          "sample": 3
-        },
-        {
-          "name": "content",
-          "type": "Content",
-          "required": true,
-          "meaning": "typed possibly incomplete DRAFT",
-          "sample": {
-            "schema_version": "v1",
-            "common": {
-              "lesson.title": {
-                "presence": "VALUE",
-                "value": "보컬 레슨"
-              }
-            },
-            "overrides": {}
-          }
-        },
-        {
-          "name": "save_token",
-          "type": "OpaqueId",
-          "required": false,
-          "meaning": "client save attempt; R03 max length 64; not a receipt",
-          "sample": "reg-a"
-        },
-        {
-          "name": "edit_id",
-          "type": "OpaqueId",
-          "required": "candidate guard if current DRAFT exists",
-          "meaning": "exact current edit incarnation; legacy pair/generation sufficient only if proven; additive contract HOLD",
-          "sample": "reg-a"
-        }
-      ],
+      "input": "DraftSave",
       "output": "Draft",
-      "guard": "owner + exact generation/base/current edit; same gen+1 normalized same content replay no extra write (only valid same incarnation); protect newer local edits; no silent LATEST commit"
+      "guard": "owner + exact generation/base/current edit; same gen+1 normalized same content replay no extra write (only valid same incarnation); protect newer local edits; no silent LATEST commit; edit_id=null only new edit under current exact generation/base and no open edit; on replay exact generation/incarnation/save token/content; no foreign row disclosure.",
+      "request": {
+        "path": "A11Path",
+        "query": null,
+        "body": "DraftSave",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "Draft",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A12",
@@ -614,12 +700,27 @@
         "UIX02"
       ],
       "transaction": "TX01B",
-      "contract_source": "native_contract",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "Explicit LATEST commit and command receipt; not every autosave, no external effect.",
       "status": "DESIGN_CANDIDATE",
-      "input": "existing exact draft generation/edit_id/base latest CAS and request key",
-      "output": "ScopedReceipt/Pending",
-      "guard": "Explicit commit not version archive; exact receipt and rights validation; no automatic external change; no blanket DRAFT deletion."
+      "input": "LatestCommit",
+      "output": "CommandWriteResult",
+      "guard": "Explicit commit not version archive; exact receipt and rights validation; no automatic external change; no blanket DRAFT deletion.",
+      "request": {
+        "path": "A12Path",
+        "query": null,
+        "body": "LatestCommit",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "CommandWriteResult",
+        "success_status": [
+          200,
+          202
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A13",
@@ -635,34 +736,26 @@
         "UIX03"
       ],
       "transaction": "TX01B",
-      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "Exact DRAFT discard, preserves active lesson even if copies empty; no deletion of LATEST/APPLIED or external target.",
       "status": "DESIGN_CANDIDATE",
-      "input": [
-        {
-          "name": "lesson_id",
-          "type": "UUID",
-          "required": true,
-          "meaning": "path",
-          "sample": "00000000-0000-4000-8000-000000000101"
-        },
-        {
-          "name": "draft_generation",
-          "type": "Counter",
-          "required": true,
-          "meaning": "query exact generation",
-          "sample": 3
-        },
-        {
-          "name": "edit_id",
-          "type": "OpaqueId",
-          "required": true,
-          "meaning": "query exact edit incarnation",
-          "sample": "reg-a"
-        }
-      ],
-      "output": "204 no body",
-      "guard": "owner; exact DRAFT only; same request after verified disposal may return 204 if no newer edit; if new edit stale 409; no automatic LATEST/APPLIED/lesson delete; no DELETE body"
+      "input": "DraftDiscard",
+      "output": "204",
+      "guard": "owner; exact DRAFT only; same request after verified disposal may return 204 if no newer edit; if new edit stale 409; no automatic LATEST/APPLIED/lesson delete; no DELETE body",
+      "request": {
+        "path": "A13Path",
+        "query": "DraftDiscard",
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": null,
+        "success_status": [
+          204
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A14",
@@ -677,30 +770,26 @@
         "UI04"
       ],
       "transaction": "TX01B",
-      "contract_source": "native material_id and media_meta; no SourceView",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "Independent material upload and immutable private material reference before any lesson; owner/byte/type/rights guards.",
       "status": "DESIGN_CANDIDATE",
-      "input": [
-        {
-          "name": "manifest",
-          "type": "object",
-          "required": true,
-          "meaning": "multipart exact part names, MIME, size, digest/rights claims; actual byte validation",
-          "sample": {
-            "part_name": "image1",
-            "rights_confirmed": true
-          }
-        },
-        {
-          "name": "binary_parts",
-          "type": "multipart bytes",
-          "required": true,
-          "meaning": "exact declared parts; limits by existing verified asset rules",
-          "sample": "synthetic-image"
-        }
-      ],
-      "output": "MaterialRef[]",
-      "guard": "owner; verify bytes/type/rights; immutable reference; no full SourceView or extra lesson version; removing reference does not imply asset purge"
+      "input": "MaterialManifest",
+      "output": "MaterialList",
+      "guard": "owner; verify bytes/type/rights; immutable reference; no independent raw source copy; removing reference does not imply asset purge; rights_state separately verified, do not infer CONFIRMED from client boolean; media types/limits follow verified target rules, no provider actual support assumed.",
+      "request": {
+        "path": null,
+        "query": null,
+        "body": "MaterialManifest",
+        "body_format": "multipart manifest + exact binary parts"
+      },
+      "response": {
+        "success_schema": "MaterialList",
+        "success_status": [
+          201
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A15",
@@ -723,27 +812,28 @@
         "UIX03"
       ],
       "transaction": "read",
-      "contract_source": "native command receipt; opaque key scoped by owner/kind; expired not no-effect",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "Receipt lookup by exact owner/kind/key; 404/410 not proof of non-effect; no write or replay.",
       "status": "DESIGN_CANDIDATE",
-      "input": [
-        {
-          "name": "kind",
-          "type": "string",
-          "required": true,
-          "meaning": "path exact existing command kind",
-          "sample": "lesson.commit"
-        },
-        {
-          "name": "request_key",
-          "type": "RequestKey",
-          "required": true,
-          "meaning": "path; authenticated owner only",
-          "sample": "save-27"
-        }
-      ],
-      "output": "Receipt / Pending / Resolution / ExpiredReceipt",
-      "guard": "404 not proof of no commit; reserved 202; expiry independent of cleanup; 410 no lesson_id; no external query or reexecution"
+      "input": "A15Path",
+      "output": "CommandResult",
+      "guard": "404 not proof of no commit; reserved 202; expiry independent of cleanup; 410 no lesson_id; no external query or reexecution",
+      "request": {
+        "path": "A15Path",
+        "query": null,
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "CommandResult",
+        "success_status": [
+          200,
+          202,
+          410
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A16",
@@ -762,25 +852,31 @@
         "UI07"
       ],
       "transaction": "read",
-      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "Stored capability/rule evidence independent of lesson/work; reuse registry, no authenticated provider poll.",
       "status": "DESIGN_CANDIDATE",
-      "input": [
-        {
-          "name": "platform",
-          "type": "string",
-          "required": false,
-          "meaning": "optional exact selector; known registry; no arbitrary network",
-          "sample": "kmong"
-        }
-      ],
-      "output": "PlatformCapabilityView[]",
-      "guard": "pinned rule registry; capability/support/allowance/permission separate; all actual goals HOLD; guide may be included if verified"
+      "input": "CapabilityQuery",
+      "output": "CapabilityList",
+      "guard": "pinned rule registry; capability/support/allowance/permission separate; all actual goals HOLD; guide may be included if verified",
+      "request": {
+        "path": null,
+        "query": "CapabilityQuery",
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "CapabilityList",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A17",
       "method": "GET",
-      "path": "/v1/lessons/{lesson_id}/registration-summary",
+      "path": "/v1/lessons/{lesson_id}/work-summary",
       "purpose": "레슨별 업무 결과 요약",
       "stories": [
         "US37",
@@ -796,17 +892,31 @@
         "UI07"
       ],
       "transaction": "read",
-      "contract_source": "native_contract",
-      "necessity": "Lesson-scoped complete-scope goal aggregate and per-goal page; H9 owner list insufficient, share work query. No aggregate table.",
+      "contract_source": "r01-independent-native-schema-v11.json",
+      "necessity": "Lesson-scoped complete-scope goal aggregate and per-goal page; W06 owner list insufficient, share work query. No aggregate table.",
       "status": "DESIGN_CANDIDATE",
-      "input": "owned lesson_id; bounded page and exact summary scope",
+      "input": "PageQuery",
       "output": "GoalSummary",
-      "guard": "FC03 complete declared scope, ended accepted counts only; failed/unknown/not_reached separate; no aggregate table."
+      "guard": "FC03 complete declared scope, ended accepted counts only; failed/unknown/not_reached separate; no aggregate table.; summary scope_ref binds full declared population, page items next_cursor separate; no full work list per row.",
+      "request": {
+        "path": "A17Path",
+        "query": "PageQuery",
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "GoalSummary",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A18",
       "method": "GET",
-      "path": "/v1/lessons/{lesson_id}/registered",
+      "path": "/v1/lessons/{lesson_id}/applied",
       "purpose": "레슨별 마지막 독립 확인값",
       "stories": [
         "US07",
@@ -819,12 +929,26 @@
         "UIX04"
       ],
       "transaction": "read",
-      "contract_source": "native_contract",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "Current bound per-lesson confirmed facts and FC05 advisory; independent from LATEST and latest query attempt; lazy projection no extra external read.",
       "status": "DESIGN_CANDIDATE",
-      "input": "owned lesson_id; optional authorized evidence projection",
+      "input": "AppliedQuery",
       "output": "AppliedProjectionV09",
-      "guard": "FC03/05 exact binding/field/time and advisory only; no automatic fanout or provider read."
+      "guard": "FC03/05 exact binding/field/time and advisory only; no automatic fanout or provider read.",
+      "request": {
+        "path": "A18Path",
+        "query": "AppliedQuery",
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "AppliedProjectionV09",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A19",
@@ -841,22 +965,26 @@
         "UI08"
       ],
       "transaction": "read",
-      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "Own external account list and link states separate from own account/target; reuse stored account query.",
       "status": "DESIGN_CANDIDATE",
-      "input": [
-        {
-          "name": "page",
-          "type": "Page",
-          "required": false,
-          "meaning": "owner-scoped, platform filter allowed",
-          "sample": {
-            "limit": 20
-          }
-        }
-      ],
+      "input": "ExternalAccountQuery",
       "output": "ExternalAccountList",
-      "guard": "internal stored verified identity/link state only, no new login"
+      "guard": "internal stored verified identity/link state only, no new login",
+      "request": {
+        "path": null,
+        "query": "ExternalAccountQuery",
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "ExternalAccountList",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A20",
@@ -873,39 +1001,27 @@
         "UIX01"
       ],
       "transaction": "TX03A",
-      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
-      "necessity": "Verified external account link; proof/owner/environment/canonical identity and actual HOLD; not H6 authentication itself.",
+      "contract_source": "r01-independent-native-schema-v11.json",
+      "necessity": "Verified external account link; proof/owner/environment/canonical identity and actual HOLD; not W03 authentication itself.",
       "status": "DESIGN_CANDIDATE",
-      "input": [
-        {
-          "name": "request_key",
-          "type": "RequestKey",
-          "required": true,
-          "meaning": "exact internal relation mutation",
-          "sample": "save-27"
-        },
-        {
-          "name": "identity_scope",
-          "type": "IdentityScope",
-          "required": true,
-          "meaning": "verified access generation + account identity; server derived proof",
-          "sample": {
-            "access_id": "access-a",
-            "session_generation": 1,
-            "external_account_id": "account-a",
-            "target_id": "target-a"
-          }
-        },
-        {
-          "name": "approved",
-          "type": "boolean",
-          "required": true,
-          "meaning": "explicit exact link intention",
-          "sample": true
-        }
-      ],
-      "output": "ExternalAccountView or Pending",
-      "guard": "owner, exact verified identity and current permission to link; session != relation; duplicate account binding protection; actual external prerequisites HOLD"
+      "input": "LinkAccountRequest",
+      "output": "LinkAccountResult",
+      "guard": "owner, exact verified identity and current permission to link; session != relation; duplicate account binding protection; actual external prerequisites HOLD",
+      "request": {
+        "path": null,
+        "query": null,
+        "body": "LinkAccountRequest",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "LinkAccountResult",
+        "success_status": [
+          201,
+          202
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A21",
@@ -921,41 +1037,27 @@
         "UIX03"
       ],
       "transaction": "TX05A",
-      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "Disconnect external account, exact affected binding/access/work scope; not external delete or own logout.",
       "status": "DESIGN_CANDIDATE",
-      "input": [
-        {
-          "name": "account_id",
-          "type": "OpaqueId",
-          "required": true,
-          "meaning": "path exact verified link",
-          "sample": "reg-a"
-        },
-        {
-          "name": "request_key",
-          "type": "RequestKey",
-          "required": true,
-          "meaning": "internal mutation",
-          "sample": "save-27"
-        },
-        {
-          "name": "impact_ref",
-          "type": "OpaqueId",
-          "required": true,
-          "meaning": "exact scope and consequence from stored assessment",
-          "sample": "reg-a"
-        },
-        {
-          "name": "approved",
-          "type": "boolean",
-          "required": true,
-          "meaning": "explicit scope",
-          "sample": true
-        }
-      ],
-      "output": "Receipt / Pending + access cleanup state",
-      "guard": "owner; recheck affected links/works; no external object delete; immediate actual rights loss handled independently; H04"
+      "input": "ImpactApproval",
+      "output": "CommandWriteResult",
+      "guard": "owner; recheck affected links/works; no external object delete; immediate actual rights loss handled independently; H04",
+      "request": {
+        "path": "A21Path",
+        "query": null,
+        "body": "ImpactApproval",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "CommandWriteResult",
+        "success_status": [
+          200,
+          202
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A22",
@@ -971,12 +1073,26 @@
         "UI05"
       ],
       "transaction": "TX03A/TX04A",
-      "contract_source": "native_contract",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "Explicit support DISCOVERY, not accepted READ/STATUS/EFFECT or stored GET; FC02 exact purpose and no write.",
       "status": "DESIGN_CANDIDATE",
-      "input": "owned work_id + exact unaccepted goal_id, selection_change_no, QueryRequest(DISCOVERY), request key when needed",
-      "output": "authorized DiscoveryProjection + QueryReceipt when recorded",
-      "guard": "No accepted READ or mutation; exact scope rights/account/environment; no arbitrary URL, no inferred target."
+      "input": "DiscoveryRequest",
+      "output": "DiscoveryView",
+      "guard": "No accepted READ or mutation; exact scope rights/account/environment; no arbitrary URL, no inferred target.",
+      "request": {
+        "path": "A22Path",
+        "query": null,
+        "body": "DiscoveryRequest",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "DiscoveryView",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A23",
@@ -993,53 +1109,27 @@
         "UI08"
       ],
       "transaction": "TX03A",
-      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "Exact lesson-target association with independently verified identity and binding; no external registration.",
       "status": "DESIGN_CANDIDATE",
-      "input": [
-        {
-          "name": "lesson_id",
-          "type": "UUID",
-          "required": true,
-          "meaning": "path",
-          "sample": "00000000-0000-4000-8000-000000000101"
-        },
-        {
-          "name": "target_id",
-          "type": "OpaqueId",
-          "required": true,
-          "meaning": "verified target; not search candidate",
-          "sample": "reg-a"
-        },
-        {
-          "name": "request_key",
-          "type": "RequestKey",
-          "required": true,
-          "meaning": "link command",
-          "sample": "save-27"
-        },
-        {
-          "name": "identity_scope",
-          "type": "IdentityScope",
-          "required": true,
-          "meaning": "verified exact scope and binding evidence",
-          "sample": {
-            "access_id": "access-a",
-            "session_generation": 1,
-            "external_account_id": "account-a",
-            "target_id": "target-a"
-          }
-        },
-        {
-          "name": "approved",
-          "type": "boolean",
-          "required": true,
-          "meaning": "explicit link intent",
-          "sample": true
-        }
-      ],
-      "output": "LinkView or Pending",
-      "guard": "owner + verified target/account + shared scope; exclusive vs shared exact binding; not external change, not APPLIED update; reattach new binding incarnation"
+      "input": "TargetLinkRequest",
+      "output": "LinkResult",
+      "guard": "owner + verified target/account + shared scope; exclusive vs shared exact binding; not external change, not APPLIED update; reattach new binding incarnation",
+      "request": {
+        "path": "A23Path",
+        "query": null,
+        "body": "TargetLinkRequest",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "LinkResult",
+        "success_status": [
+          201,
+          202
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A24",
@@ -1056,55 +1146,27 @@
         "UIX03"
       ],
       "transaction": "TX05A",
-      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "Disconnect exact lesson-target binding only; other links/external object remain.",
       "status": "DESIGN_CANDIDATE",
-      "input": [
-        {
-          "name": "lesson_id",
-          "type": "UUID",
-          "required": true,
-          "meaning": "path",
-          "sample": "00000000-0000-4000-8000-000000000101"
-        },
-        {
-          "name": "target_id",
-          "type": "OpaqueId",
-          "required": true,
-          "meaning": "path",
-          "sample": "reg-a"
-        },
-        {
-          "name": "binding_token",
-          "type": "OpaqueId",
-          "required": true,
-          "meaning": "exact current nonsecret incarnation guard",
-          "sample": "reg-a"
-        },
-        {
-          "name": "request_key",
-          "type": "RequestKey",
-          "required": true,
-          "meaning": "link termination",
-          "sample": "save-27"
-        },
-        {
-          "name": "impact_ref",
-          "type": "OpaqueId",
-          "required": true,
-          "meaning": "exact affected scope",
-          "sample": "reg-a"
-        },
-        {
-          "name": "approved",
-          "type": "boolean",
-          "required": true,
-          "meaning": "explicit",
-          "sample": true
-        }
-      ],
-      "output": "Receipt / Pending",
-      "guard": "owner; affected active work and protection; remove current APPLIED only for exact binding; preserve history; no external deletion"
+      "input": "TargetUnlinkRequest",
+      "output": "CommandWriteResult",
+      "guard": "owner; affected active work and protection; remove current APPLIED only for exact binding; preserve history; no external deletion",
+      "request": {
+        "path": "A24Path",
+        "query": null,
+        "body": "TargetUnlinkRequest",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "CommandWriteResult",
+        "success_status": [
+          200,
+          202
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A25",
@@ -1122,12 +1184,26 @@
         "UIX04"
       ],
       "transaction": "read",
-      "contract_source": "native_contract",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "Paged restricted historical evidence by work; share history reader with A18/A32 but raw events and current facts differ.",
       "status": "DESIGN_CANDIDATE",
-      "input": "owned work_id; bounded page; optional exact goal_id/effect_id",
-      "output": "authorized HistoryProjection",
-      "guard": "Stored only; exact evidence/proof scope; no raw secret, no complete old lesson archive."
+      "input": "HistoryQuery",
+      "output": "HistoryView",
+      "guard": "Stored only; exact evidence/proof scope; no raw secret, no complete old lesson archive.",
+      "request": {
+        "path": "A25Path",
+        "query": "HistoryQuery",
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "HistoryView",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A26",
@@ -1142,20 +1218,26 @@
         "UIX03"
       ],
       "transaction": "read",
-      "contract_source": "single typed impact evaluator with distinct operation, exact affected resources, authorization and recheck",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "Preview internal lesson retirement, external objects remain; shared typed impact evaluator.",
       "status": "DESIGN_CANDIDATE",
-      "input": [
-        {
-          "name": "lesson_id",
-          "type": "UUID",
-          "required": true,
-          "meaning": "path",
-          "sample": "00000000-0000-4000-8000-000000000101"
-        }
-      ],
-      "output": "Impact",
-      "guard": "owner; internal read; external objects remain unless independently deleted; exact current affected refs/blockers"
+      "input": "A26Path",
+      "output": "ImpactView",
+      "guard": "owner; internal read; external objects remain unless independently deleted; exact current affected refs/blockers",
+      "request": {
+        "path": "A26Path",
+        "query": null,
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "ImpactView",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A27",
@@ -1170,48 +1252,27 @@
         "UIX03"
       ],
       "transaction": "TX05A",
-      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "Internal lesson retirement (H04), scoped impact revalidation; not draft discard or external deletion.",
       "status": "DESIGN_CANDIDATE",
-      "input": [
-        {
-          "name": "lesson_id",
-          "type": "UUID",
-          "required": true,
-          "meaning": "path",
-          "sample": "00000000-0000-4000-8000-000000000101"
-        },
-        {
-          "name": "request_key",
-          "type": "RequestKey",
-          "required": true,
-          "meaning": "internal delete command",
-          "sample": "save-27"
-        },
-        {
-          "name": "base_revision",
-          "type": "Counter",
-          "required": true,
-          "meaning": "legacy latest basis, 0 valid if none",
-          "sample": 3
-        },
-        {
-          "name": "impact_ref",
-          "type": "OpaqueId",
-          "required": true,
-          "meaning": "current exact impact",
-          "sample": "reg-a"
-        },
-        {
-          "name": "approved",
-          "type": "boolean",
-          "required": true,
-          "meaning": "explicit approved true",
-          "sample": true
-        }
-      ],
-      "output": "Receipt / Pending",
-      "guard": "owner; recheck exact impact, collision restrictions and existing work safety; only logical delete after required cleanup; no cascade/external delete; H04"
+      "input": "LessonRetireRequest",
+      "output": "CommandWriteResult",
+      "guard": "owner; recheck exact impact, collision restrictions and existing work safety; only logical delete after required cleanup; no cascade/external delete; H04",
+      "request": {
+        "path": "A27Path",
+        "query": null,
+        "body": "LessonRetireRequest",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "CommandWriteResult",
+        "success_status": [
+          200,
+          202
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A28",
@@ -1226,12 +1287,26 @@
         "UIX03"
       ],
       "transaction": "read",
-      "contract_source": "single typed impact evaluator with distinct operation, exact affected resources, authorization and recheck",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "Own account retirement impact, recent own auth as needed; shared impact evaluator with separate permission and scope.",
       "status": "DESIGN_CANDIDATE",
-      "input": [],
-      "output": "Impact",
-      "guard": "owner and recent verified own authentication as needed; exact owned objects/access/history scope"
+      "input": "none",
+      "output": "ImpactView",
+      "guard": "owner and recent verified own authentication as needed; exact owned objects/access/history scope",
+      "request": {
+        "path": null,
+        "query": null,
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "ImpactView",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A29",
@@ -1246,34 +1321,27 @@
         "UIX03"
       ],
       "transaction": "TX05A",
-      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "Own account retirement and access loss/cleanup; not session logout or external disconnect.",
       "status": "DESIGN_CANDIDATE",
-      "input": [
-        {
-          "name": "request_key",
-          "type": "RequestKey",
-          "required": true,
-          "meaning": "owner-scoped delete command",
-          "sample": "save-27"
-        },
-        {
-          "name": "impact_ref",
-          "type": "OpaqueId",
-          "required": true,
-          "meaning": "exact fresh impact",
-          "sample": "reg-a"
-        },
-        {
-          "name": "approved",
-          "type": "boolean",
-          "required": true,
-          "meaning": "explicit true",
-          "sample": true
-        }
-      ],
-      "output": "Receipt / Pending (no reactivation for receipt)",
-      "guard": "owner + verified own identity; revalidate impact; disable access on accepted deletion; cleanup separate; after loss of access no unowned lookup; safe recovery/receipt projection H04"
+      "input": "ImpactApproval",
+      "output": "CommandWriteResult",
+      "guard": "owner + verified own identity; revalidate impact; disable access on accepted deletion; cleanup separate; after loss of access no unowned lookup; safe recovery/receipt projection H04",
+      "request": {
+        "path": null,
+        "query": null,
+        "body": "ImpactApproval",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "CommandWriteResult",
+        "success_status": [
+          200,
+          202
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A30",
@@ -1289,34 +1357,27 @@
         "UIX03"
       ],
       "transaction": "TX05A/TX03A",
-      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "Revoke exact access generation/context; not account unlink or close viewer; separate permission loss.",
       "status": "DESIGN_CANDIDATE",
-      "input": [
-        {
-          "name": "access_id",
-          "type": "OpaqueId",
-          "required": true,
-          "meaning": "path nonsecret identity",
-          "sample": "reg-a"
-        },
-        {
-          "name": "session_generation",
-          "type": "Counter",
-          "required": true,
-          "meaning": "exact current generation",
-          "sample": 3
-        },
-        {
-          "name": "request_key",
-          "type": "RequestKey",
-          "required": true,
-          "meaning": "internal revoke command",
-          "sample": "save-27"
-        }
-      ],
-      "output": "AccessView / Pending",
-      "guard": "owner; immediately block further affected access/permits; actual disposal separate; not general cancellation or rollback; H6 prestart close unchanged; external server revoke actual allowed route HOLD"
+      "input": "RevokeRequest",
+      "output": "RevokeResult",
+      "guard": "owner; immediately block further affected access/permits; actual disposal separate; not general cancellation or rollback; W03 prestart close unchanged; external server revoke actual allowed route HOLD; access block immediately when authorized, disposal separate, no implicit work cancellation or grant.",
+      "request": {
+        "path": "A30Path",
+        "query": null,
+        "body": "RevokeRequest",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "RevokeResult",
+        "success_status": [
+          200,
+          202
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A31",
@@ -1332,20 +1393,26 @@
         "UIX03"
       ],
       "transaction": "read",
-      "contract_source": "single typed impact evaluator with distinct operation, exact affected resources, authorization and recheck",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "External deletion impact, exact target/shared scope, no write or network; must not reuse lesson retirement impact.",
       "status": "DESIGN_CANDIDATE",
-      "input": [
-        {
-          "name": "target_id",
-          "type": "OpaqueId",
-          "required": true,
-          "meaning": "path exact verified target",
-          "sample": "reg-a"
-        }
-      ],
-      "output": "Impact",
-      "guard": "owner; internal stored scope only; if fresh external fact needed separate permitted support query A22; no mutation; shared scope"
+      "input": "A31Path",
+      "output": "ImpactView",
+      "guard": "owner; internal stored scope only; if fresh external fact needed separate permitted support query A22; no mutation; shared scope",
+      "request": {
+        "path": "A31Path",
+        "query": null,
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "ImpactView",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A32",
@@ -1365,12 +1432,26 @@
         "UIX04"
       ],
       "transaction": "read",
-      "contract_source": "native_contract",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "Stored exact query receipt, purpose/effect/access/proof distinct from APPLIED; FC02 targetless effect via H8/A25; shared history reader.",
       "status": "DESIGN_CANDIDATE",
-      "input": "owned target_id + explicit purpose STATUS/EFFECT + canonical PriorEffect if EFFECT; exact paths",
+      "input": "StoredObservationQuery",
       "output": "ObservationProjection",
-      "guard": "Stored only; exact target and query context; targetless effect W05/A25; no external read."
+      "guard": "Stored only; exact target and query context; targetless effect W05/A25; no external read.; exact prior-effect triple can be unbound to target only via W05/A25, not inferred from new target.",
+      "request": {
+        "path": "A32Path",
+        "query": "StoredObservationQuery",
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "ObservationProjection",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A33",
@@ -1386,20 +1467,26 @@
         "UIX03"
       ],
       "transaction": "read",
-      "contract_source": "single typed impact evaluator with distinct operation, exact affected resources, authorization and recheck",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "External account disconnect impact (related links, access, works), no external login; separate scope.",
       "status": "DESIGN_CANDIDATE",
-      "input": [
-        {
-          "name": "account_id",
-          "type": "OpaqueId",
-          "required": true,
-          "meaning": "path exact current relation",
-          "sample": "reg-a"
-        }
-      ],
-      "output": "Impact",
-      "guard": "owner; read stored exact affected scope; no external login"
+      "input": "A33Path",
+      "output": "ImpactView",
+      "guard": "owner; read stored exact affected scope; no external login",
+      "request": {
+        "path": "A33Path",
+        "query": null,
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "ImpactView",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A34",
@@ -1416,27 +1503,26 @@
         "UIX03"
       ],
       "transaction": "read",
-      "contract_source": "single typed impact evaluator with distinct operation, exact affected resources, authorization and recheck",
+      "contract_source": "r01-independent-native-schema-v11.json",
       "necessity": "Exact lesson-target binding disconnect impact; cannot widen to whole external account or actual object delete.",
       "status": "DESIGN_CANDIDATE",
-      "input": [
-        {
-          "name": "lesson_id",
-          "type": "UUID",
-          "required": true,
-          "meaning": "path",
-          "sample": "00000000-0000-4000-8000-000000000101"
-        },
-        {
-          "name": "target_id",
-          "type": "OpaqueId",
-          "required": true,
-          "meaning": "path",
-          "sample": "reg-a"
-        }
-      ],
-      "output": "Impact",
-      "guard": "owner; exact binding and related active work; no external change"
+      "input": "A34Path",
+      "output": "ImpactView",
+      "guard": "owner; exact binding and related active work; no external change",
+      "request": {
+        "path": "A34Path",
+        "query": null,
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "ImpactView",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     },
     {
       "id": "A35",
@@ -1451,12 +1537,26 @@
         "UI05"
       ],
       "transaction": "no durable write",
-      "contract_source": "native_contract",
-      "necessity": "Only when user chooses server-assisted unstructured input; before any platform/lesson persistence. H1/H4/A11 not interchangeable without needless durable write or platform selection. No mandatory extra call/screen/table.",
+      "contract_source": "r01-independent-native-schema-v11.json",
+      "necessity": "Only when user chooses server-assisted unstructured input; before any platform/lesson persistence. A14/A11/W01 not interchangeable without needless durable write or platform selection. No mandatory extra call/screen/table.",
       "status": "DESIGN_CANDIDATE",
       "input": "StructureRequest",
       "output": "StructureResponse",
-      "guard": "Optional stateless computation; A14 material refs when needed; no source ID, no lesson/work create, no automatic save; explicit selection by user."
+      "guard": "Optional stateless computation; A14 material refs when needed; no source ID, no lesson/work create, no automatic save; explicit selection by user.; response candidates remain local until explicit selection/edit; N02 local view, N03 local correction; no W05 or W02 roundtrip required for pre-platform use.",
+      "request": {
+        "path": null,
+        "query": null,
+        "body": "StructureRequest",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "StructureResponse",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      }
     }
   ],
   "transactions": [
@@ -1692,12 +1792,12 @@
     {
       "id": "I2",
       "input": "exact owned LATEST + LatestBasis, selected goal and typed work-specific answers only if information needed; A35 StructureRequest separate transient function within PREP",
-      "output": "resolved InputFields, issues, rule ref and needed provenance; comparison from existing confirmed fact; no mandatory source ID"
+      "output": "resolved InputFields + ReviewView + scoped issues, comparison and needed provenance; use same typed PlannedValue/ReviewBasis for I2 and W01/W02/W05"
     },
     {
       "id": "I3",
       "input": "AuthRequest from W03",
-      "output": "AuthView + trusted runtime-only access context/permission evidence; no raw credential or grant stored"
+      "output": "AuthView with ViewerGrant on allowed open/refresh + independent AccessProjection and runtime evidence"
     },
     {
       "id": "I4",
@@ -1718,11 +1818,47 @@
     "FC05 per-lesson APPLIED independent; same shared external target advisory only, no fanout/automatic monitoring.",
     "FC06 independent frozen selection and accepted inputs by goal, atomic move, approval proof, current state and receipt; no historical source/snapshot; accepted phase/result distinct; precise canonical prior effect triple.",
     "FC07 A07 sole filtered list, A09 owned presence+optional exact latest; no additional alias route required in independent design.",
-    "Exact account/target/access/claim/consent/evidence and no blind replay or real provider activation; H01~07 remain."
+    "Exact account/target/access/claim/consent/evidence and no blind replay or real provider activation; H01~07 remain.",
+    "Review displays exact final planned values/effects/impact/consents and server-generated digest; W04 explicit applicable approval and atomic proof, no client-chosen effect plan/authorization, duplicate receipts before stale.",
+    "No-open-draft basis contains no invented content; current DRAFT exact generation/edit identity. Catalog key is top-level platform.question_choices or obs.statistics; dynamic nested keys verified by rule."
   ],
   "remaining": [
-    "Detailed interface negotiation and actual full schema/semantic validation; selected native H-function replacements do not approve actual wire.",
-    "RQ08 planning/function/end-to-end/actual readiness and value validation remains open; actual 34+8 goals HOLD."
+    "RQ08 planning and end-to-end design scenarios, complete dynamic guard/schema implementation, real PG/HTTP/browser/actual provider and SV tests, IF-01~08 direct ACK. Own auth provider field/flow selection and H03/H04/H06 remain conditional; no implementation approval."
   ],
-  "transition": "R01-INDEPENDENT-TRANSITION-BOUNDARY-V11.md; not part of independent product necessity. No old API removal, physical migration or product change."
+  "transition": "R01-INDEPENDENT-TRANSITION-BOUNDARY-V11.md; not part of independent product necessity. No old API removal, physical migration or product change.",
+  "validation": "r01-independent-purpose-first-results-v11.json",
+  "repairs": [
+    [
+      "PF01",
+      "Remove lingering wire/field dependence and synchronize dictionary refs/samples with native DDL and storage shapes."
+    ],
+    [
+      "PF02",
+      "40 routes now explicitly bind named path/query/body and response definitions; own provider-specific authentication remains conditional."
+    ],
+    [
+      "PF03",
+      "Review values, scope/effects, information/scope consent and exact per-goal digest before admission; no approval fabricated by authentication."
+    ],
+    [
+      "PF04",
+      "Structured memory-only viewer grant expiry/generation; independent account/permission/access/cleanup projection, auth-only no work."
+    ],
+    [
+      "PF05",
+      "Exact field catalog keys, material ID xor URL, price guard, canonical targetless EFFECT query, read vs mutation separation."
+    ],
+    [
+      "PF06",
+      "Draft absence vs owned lesson, page-scoped summary and history; no fabricated state or raw data."
+    ],
+    [
+      "PF07",
+      "UI action trace local A35 structure review/explicit save; FC04~07 trace links and native route reciprocity."
+    ],
+    [
+      "PF08",
+      "Typed impact/receipt/access/history, purpose and canonical identities; remaining scope and actual verification gates explicit."
+    ]
+  ]
 }
