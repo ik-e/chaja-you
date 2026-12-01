@@ -1882,7 +1882,7 @@
       "id": "W03",
       "output": "기획 기반 독립 동작 후보",
       "done_when": "기획 F01~F29 및 D01에서 추가한 외부 등록물 삭제의 필요한 행동과 예외·지원 행동 근거를 도출하고, 수정/갱신의 상위 기능 범위를 통합하며, E/제외를 분리한다. 자연어 후보 수준.",
-      "status": "scope_baseline_approved_branch_only",
+      "status": "scope_approved_branch_only_conditional_local_recovery_detail_hold",
       "entry_condition": "D01~D08 승인 기준선 및 교차 검증 완료. predecision-closeout-validation.json의 CL01~CL04 해석/미결 사항을 준수하고 독립 자연어 동작 후보 도출. 기존 원장/팀원 자료 대조는 후속; 실제 외부 실행 없음.",
       "artifact": {
         "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w03-independent-action-candidates.json",
@@ -2232,13 +2232,26 @@
         ],
         "ref": "e44e2dde94f65c818c8fe2f9a443ba852ab4ba95",
         "remaining": "W04~W07 및 실제 플랫폼 지원·목표별 증거. 범위 밖 신규 기능 별도 승인."
+      },
+      "conditional_local_recovery": {
+        "authority": {
+          "authority": "R01",
+          "date": "2026-12-01",
+          "scope": "this_branch_only",
+          "source": "기준선 재검토 BR03에 대한 사용자 지시: '상세 설계에서 로컬 저장이 가능하다면 기능적으로 지원해도 문제는 없는데 대신 사용자 편의성이 감소하면 안돼. 나머지는 권장대로 진행하면 될 것 같은데'",
+          "prior_candidate_ref": "beafae3f26fb427e43b930dd2a482ba38ea5b95b",
+          "interpretation": "편집본 자동저장·충돌·복귀 내 동일 기기 미저장 작성분의 조건부 지원 허용. 지원 자체를 강제하거나 기술·제품 활성화/전체 별도 복구 기능 승인 아님. 기존 승인 의미 보완 후 공통 기준선 채택. 기존 상세 협의, main/실제 실행/구현 재개 별도."
+        },
+        "status": "conditionally_allowed_design_detail_activation_hold",
+        "scope": "SC01/OV07",
+        "ref": "86dcbd6f0ae0f8a1380a6c22cd1fe1e60022a73e"
       }
     },
     {
       "id": "W04",
       "output": "최소 공통 용어",
       "done_when": "계획·구현에서 구별 필요한 주체·객체·관계·독립 상태·동작·조건과 다른 객체에 미치는 영향을 모호하지 않게 정의한다. 구별 가능한 세부 필드/자료형/실행 비교식/물리 계약은 후속 상세 설계에서 확정하며 W04 완료의 일률적 선행 조건이 아니다. 의미 충돌과 영향 범위 누락은 W04 결함으로 재검토.",
-      "status": "distinguishability_review_candidate_ready_for_r01",
+      "status": "common_semantics_included_in_adopted_branch_baseline",
       "entry_condition": "W03 상위 서비스 범위 SC01~SC05 확정 및 D01~D08 적용. 자동 임시저장 포함, 편집본 직접 실행 제외, 명시 확정 최신본 기준, 관련 지원 업무·최초 프로필·대행 불가 가이드 포함. 팀원 기존 자료 우선 활용.",
       "artifacts": {
         "concepts": {
@@ -2478,13 +2491,14 @@
         ],
         "limits": "14개 주요 의미 경계에 대한 집중 검토 및 8개 참조/구조/기존 증거 검사. 모든 338개 행의 독립 의미 재검증이나 제품 시험을 의미하지 않는다. 사용자 최종 검토 이전 상태.",
         "human_review_ref": "b36907015dd0e987f067d2358187ac09fec7d4ab"
-      }
+      },
+      "next": "현행 기준선의 W04/F01~04와 정확 적용 뷰를 함께 사용. 공통 의미 충돌만 환류; 원본 검토 이력 유지."
     },
     {
       "id": "W05",
       "output": "사용자 스토리/서비스 동작 원장 및 범위 결정",
       "done_when": "정상·오류·반복 흐름 SVO 및 시스템 동작 분리, 필요성·누락·도달성 검증; 범위 R01 승인",
-      "status": "mentor_v3_semantic_review_remediated_candidate_pending_final_review",
+      "status": "common_story_and_flow_included_in_adopted_branch_baseline",
       "artifacts": {
         "action_ledger": {
           "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-service-action-ledger.json",
@@ -2675,7 +2689,7 @@
           "remaining": "state/flow and user-story verification"
         }
       ],
-      "next": "R01 v3 및 오류 정책 검토, 전체 원장/팀 계약 영향 확인; W06 잔여 정책·논리 DB/ERD 진행.",
+      "next": "현행 기준선의 AM/INT/OV01~07을 함께 사용. 제품/상세 계약 및 전체 의미 도달성 검증 별도.",
       "limits": "12개 이용 상황과 관련 원장·정책 의미 검토 및 28개 합성 검사. 전체 176/349 조합의 독립 완전성/실제 플랫폼/제품 검증 및 최종 승인 미완료.",
       "state_summary": {
         "axes": 16,
@@ -2696,7 +2710,7 @@
       "id": "W06",
       "output": "정책 및 논리 DB·ERD",
       "done_when": "상태/동작 계약의 미결 해소, 7개 플랫폼 표현 가능성 및 데이터 제약 검증",
-      "status": "common_policy_and_internal_integration_review_remediated_branch_only_final_baseline_pending",
+      "status": "common_policy_and_internal_integration_review_completed_branch_baseline",
       "artifacts": {
         "platform_evidence": {
           "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w06-platform-work-evidence.json",
@@ -2719,7 +2733,7 @@
           "ref": "same_commit"
         }
       },
-      "next": "고정 후보에서 R01 채택 검토 및 기존 TASK/IF 상세 통합 병행; H01~07 영향 HOLD.",
+      "next": "공통 기준선 사용자 최종 문서 검토 및 W07 상세 통합 검증으로 이관. H01~07 및 HOLD01 상세 미결은 영향 범위만 유지.",
       "limits": "공통 판단·내부 연결 검증 및 보완 완료(브랜치 한정). 349개 모든 자연어 조건/조합의 완전성 증명, DB/API/UI 구현, 팀원 ACK·법적 근거·실제 외부 지원/실행·최종 기준선 미확정.",
       "common_policy": {
         "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/common-policy-ledger.json",
@@ -2830,7 +2844,7 @@
       "id": "W07",
       "output": "API·프로토콜·기능/UI·상세 설계와 영향 대조",
       "done_when": "현행 구현/공유 계약과 차이 및 owner 협의, 검증 결과 확인 후 통합",
-      "status": "final_common_baseline_candidate_prepared_pending_r01_approval_and_detail_review",
+      "status": "common_baseline_final_review_package_ready_user_review_pending",
       "baseline_candidate": {
         "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/common-design-baseline-candidate.json",
         "ref": "33548c9a7b671228481f524f6b677069ab9fd7fc",
@@ -2851,7 +2865,266 @@
         "assignment_ref": "97df57ab15777272eb66e1f37dbbb3257bda3d4b",
         "scope": "공통 기준선 후보 고정. 최종 채택/상세 통합/재개 승인 별도"
       },
-      "next": "R01 후보 검토·채택 판단, 기존 HRESP-20261201-01의 직접 영향 소비자 검토 및 상세 IF 통합. 미결 영향 HOLD; 구현 재개 별도 승인."
+      "next": "사용자 최종 문서 확인 후 기존 TASK/IF의 팀원 상세 통합 검증. 이미 승인된 공통 의미를 반복 결정하지 않음. 필요한 영향 소비자 직접 판정·외부/법적/상세 활성 HOLD 유지. 구현 재개 별도 승인.",
+      "adopted_baseline": {
+        "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/common-design-baseline.json",
+        "ref": "194011f71163a76119f641af27082536b4915f66",
+        "blob": "804f20270501cc87f18393b250ba8428e76fd2bb",
+        "human_review": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/COMMON-DESIGN-BASELINE.md",
+        "human_ref": "efdcc09dbdae41e50393c0c79a5c08a7a50c5c8c",
+        "authority": {
+          "authority": "R01",
+          "date": "2026-12-01",
+          "scope": "this_branch_only",
+          "source": "기준선 재검토 BR03에 대한 사용자 지시: '상세 설계에서 로컬 저장이 가능하다면 기능적으로 지원해도 문제는 없는데 대신 사용자 편의성이 감소하면 안돼. 나머지는 권장대로 진행하면 될 것 같은데'",
+          "prior_candidate_ref": "beafae3f26fb427e43b930dd2a482ba38ea5b95b",
+          "interpretation": "편집본 자동저장·충돌·복귀 내 동일 기기 미저장 작성분의 조건부 지원 허용. 지원 자체를 강제하거나 기술·제품 활성화/전체 별도 복구 기능 승인 아님. 기존 승인 의미 보완 후 공통 기준선 채택. 기존 상세 협의, main/실제 실행/구현 재개 별도."
+        },
+        "status": "adopted_common_design_branch_only_detail_integration_pending"
+      },
+      "final_review": {
+        "status": "final_review_package_ready_user_review_pending",
+        "date": "2026-12-01",
+        "baseline_ref": "194011f71163a76119f641af27082536b4915f66",
+        "baseline_blob": "804f20270501cc87f18393b250ba8428e76fd2bb",
+        "authority": {
+          "authority": "R01",
+          "date": "2026-12-01",
+          "scope": "this_branch_only",
+          "source": "기준선 재검토 BR03에 대한 사용자 지시: '상세 설계에서 로컬 저장이 가능하다면 기능적으로 지원해도 문제는 없는데 대신 사용자 편의성이 감소하면 안돼. 나머지는 권장대로 진행하면 될 것 같은데'",
+          "prior_candidate_ref": "beafae3f26fb427e43b930dd2a482ba38ea5b95b",
+          "interpretation": "편집본 자동저장·충돌·복귀 내 동일 기기 미저장 작성분의 조건부 지원 허용. 지원 자체를 강제하거나 기술·제품 활성화/전체 별도 복구 기능 승인 아님. 기존 승인 의미 보완 후 공통 기준선 채택. 기존 상세 협의, main/실제 실행/구현 재개 별도."
+        },
+        "scope": "사용자가 승인한 방향을 R01 설계 브랜치에 적용하고 최종 기준선 검토 자료를 완성. 이 기록 자체가 사용자 최종 문서 확인·팀원 ACK·main 병합·실제 구현/실행 승인으로 승격되지 않음.",
+        "pin_verification": {
+          "original_27_previously_readback_verified": 27,
+          "unchanged_exact_tuple_count": 23,
+          "changed_or_added_direct_readback_count": 12,
+          "combined_verified_count": 35,
+          "all_match": true
+        },
+        "checks": [
+          {
+            "id": "FR01",
+            "name": "기준선 참조와 승인 권위",
+            "pass": true,
+            "detail": "35개 정본·8개 C 및 승인 근거 연결"
+          },
+          {
+            "id": "FR02",
+            "name": "공통 판단·오류·로컬 적용",
+            "pass": true,
+            "detail": "10개 독립 CP, 12 EP, SC01 및 OV07 동일; 상세 활성 보류"
+          },
+          {
+            "id": "FR03",
+            "name": "기존 동작·흐름·스토리 유지",
+            "pass": true,
+            "detail": "314 기본/349 검토행·176 기본 흐름·48 목적, 기존 B-104/B21/HOLD01"
+          },
+          {
+            "id": "FR04",
+            "name": "생애주기 정확 구별",
+            "pass": true,
+            "detail": "16개 축/50개 값 및 삭제·관계·저장본 독립"
+          },
+          {
+            "id": "FR05",
+            "name": "실제 플랫폼 지원·목표 경계",
+            "pass": true,
+            "detail": "28개 업무 중 직접 기능 근거 23개, 34개 목표 외부 실행 HOLD"
+          },
+          {
+            "id": "FR06",
+            "name": "팀원 상세 및 서비스 기준 경계",
+            "pass": true,
+            "detail": "기존 TASK/IF·HOLD 및 7개 SV 설계 기준, 대리 ACK/실제 평가 없음"
+          },
+          {
+            "id": "FR07",
+            "name": "사용자 편의성·권리 경계",
+            "pass": true,
+            "detail": "조건부 지원, 편의성 비저하, 정확 소유·충돌·보호"
+          },
+          {
+            "id": "FR08",
+            "name": "로컬 정책 대표 판단 대조",
+            "pass": true,
+            "detail": "15개 축약 참조 판단 모형, 제품 실행/실측 아님"
+          }
+        ],
+        "reference_cases": [
+          {
+            "id": "L01",
+            "scenario": "정상 저장, 추가 선택 없음",
+            "expected": "confirmed_server_no_extra_choice",
+            "actual": "confirmed_server_no_extra_choice",
+            "pass": true
+          },
+          {
+            "id": "L02",
+            "scenario": "기능 미지원",
+            "expected": "server_path_only",
+            "actual": "server_path_only",
+            "pass": true
+          },
+          {
+            "id": "L03",
+            "scenario": "편의성 저하",
+            "expected": "server_path_only",
+            "actual": "server_path_only",
+            "pass": true
+          },
+          {
+            "id": "L04",
+            "scenario": "상세 활성 미승인",
+            "expected": "server_path_only",
+            "actual": "server_path_only",
+            "pass": true
+          },
+          {
+            "id": "L05",
+            "scenario": "동일 기기 로컬만 변경",
+            "expected": "restore_edit_context_only",
+            "actual": "restore_edit_context_only",
+            "pass": true
+          },
+          {
+            "id": "L06",
+            "scenario": "서버만 변경",
+            "expected": "server_path_only",
+            "actual": "server_path_only",
+            "pass": true
+          },
+          {
+            "id": "L07",
+            "scenario": "동일 기기 양쪽 상충",
+            "expected": "choice_only_conflict",
+            "actual": "choice_only_conflict",
+            "pass": true
+          },
+          {
+            "id": "L08",
+            "scenario": "양쪽 변경했지만 내용 동일",
+            "expected": "confirmed_server_no_extra_choice",
+            "actual": "confirmed_server_no_extra_choice",
+            "pass": true
+          },
+          {
+            "id": "L09",
+            "scenario": "다른 기기",
+            "expected": "server_path_only",
+            "actual": "server_path_only",
+            "pass": true
+          },
+          {
+            "id": "L10",
+            "scenario": "서버 저장 결과 불명",
+            "expected": "confirm_existing_save_preserve_local",
+            "actual": "confirm_existing_save_preserve_local",
+            "pass": true
+          },
+          {
+            "id": "L11",
+            "scenario": "권한 상실",
+            "expected": "protected_access_block",
+            "actual": "protected_access_block",
+            "pass": true
+          },
+          {
+            "id": "L12",
+            "scenario": "저장 결과 정확 확인",
+            "expected": "clear_exact_copy",
+            "actual": "clear_exact_copy",
+            "pass": true
+          },
+          {
+            "id": "L13",
+            "scenario": "늦은 저장 성공·더 새로운 입력",
+            "expected": "preserve_local_or_block_access",
+            "actual": "preserve_local_or_block_access",
+            "pass": true
+          },
+          {
+            "id": "L14",
+            "scenario": "저장 결과 미확인",
+            "expected": "preserve_local_or_block_access",
+            "actual": "preserve_local_or_block_access",
+            "pass": true
+          },
+          {
+            "id": "L15",
+            "scenario": "다른 소유/작성 문맥",
+            "expected": "preserve_local_or_block_access",
+            "actual": "preserve_local_or_block_access",
+            "pass": true
+          }
+        ],
+        "limits": [
+          "FR01~08은 구조·참조·조건 경계 및 축약 참조 모형 검사. L01~15는 대표 판단 모형 재실행이며 실제 제품·브라우저·동시성·법적 조건·사용 편의성 실측 아님.",
+          "27개 기존 참조 직접 대조 결과 재사용, 23개 동일 path/ref/blob 및 12개 변경·추가 직접 조회 대조. 기존 검증 기록은 해당 시점의 근거로 유지.",
+          "A01은 선행 결정의 고정 입력이며 아래 갱신하는 작업 진행 원장이 A01의 의미를 변경하지 않는다. 전체 자연어 조합 도달성·R02~05 상세 및 직접 최신 합의 미확인.",
+          "기존 TASK/PR69/main/고정 R1 유지, 실제 외부 목표 34개 및 로컬 기능 미활성; 별도 구현 재개 및 SV-W09 평가 승인 아님."
+        ],
+        "review_points": [
+          {
+            "refs": "D01 / C01",
+            "topic": "서비스 목적·범위",
+            "rule": "개별 음악 레슨 강사의 반복 업무 부담 감소. 등록·갱신·삭제·조회 및 관련 선행 지원·가이드. 외부 실제 지원과 MVP는 별도."
+          },
+          {
+            "refs": "D02 / C02",
+            "topic": "주체·권한",
+            "rule": "사용자/자체 시스템/외부 시스템 구별, 계정·권한·인증·세션·업무 승인 독립, 직접 인증; SNS 공유는 정확 명시 동의 및 실제 허용·보안 확인 전 HOLD."
+          },
+          {
+            "refs": "D03 / C03",
+            "topic": "3종 저장본",
+            "rule": "동일 lesson_id의 편집본·최신본·반영본 독립. 자동저장 편집본만, 명시 확정 최신본, 실제 확인 반영본. 전체 과거 본문 누적·네 번째 본 없음; 업무 고정 근거는 별개."
+          },
+          {
+            "refs": "D04 / C01·02",
+            "topic": "외부 대상·지원",
+            "rule": "외부 계정·관리 대상·상위/공유 관계와 권한을 확인; 사용자 요청과 실제 지원·허용·효과를 구별."
+          },
+          {
+            "refs": "D05 / C03·04",
+            "topic": "정보 준비",
+            "rule": "업무 지정값>플랫폼별 적용값>공통값. 의미 보존·필수 검증, 불확실하면 확인. 정보 사용/내부 저장/외부 반영 독립; 미리보기 생략은 승인·검증 면제 아님."
+          },
+          {
+            "refs": "D06 / C04·07",
+            "topic": "승인·실행·오류",
+            "rule": "정확 효과·대상·적용값·영향의 필요한 승인 후 수락 입력/범위 고정. 일반 취소/변경/재개/rollback 없음. 동일 키·내용 기존 결과, 다른 내용 충돌, 불명 효과 재쓰기 차단, 안전한 독립 목표만 조건부 계속."
+          },
+          {
+            "refs": "D07 / C05·08",
+            "topic": "결과·완료",
+            "rule": "수락·시도·효과·관측·목표 결과·반영값 구별. 접수/승인/공개 별개, 종료 수락 목표만 집계, 불명은 충분한 증거로만 보완. 34개 외부 목표 모두 실행 HOLD."
+          },
+          {
+            "refs": "D08 / C06",
+            "topic": "삭제·보존",
+            "rule": "내부 삭제/외부 삭제/계정·등록물 관계 해제/인증 폐기 독립. 수락 전 정확 경합 제한과 참조 보호, 실제 권한 상실 즉시 차단. 계정/레슨·관계·저장본 상태 구별, 논리 삭제와 실제 파기 독립."
+          },
+          {
+            "refs": "SC01 / OV07",
+            "topic": "조건부 로컬 복구",
+            "rule": "상세 실현·안전·사용자 편의성 비저하 확인 시만 같은 기기 작성분 복구 지원. 정상 경로 선택 강제 없음. 실제 상충 시만 선택, 정확 사본만 정리, 새 작성분 보호. 기존 서버 흐름 유지, 활성 HOLD."
+          },
+          {
+            "refs": "SV / C07·08",
+            "topic": "서비스 가치·설계 경계",
+            "rule": "7개 서비스 기준 및 정량·정성·필수 조건 참조; 공통 의미·책임·영향을 고정하고 상세 테이블/필드/UI 등 위임. 실제 평가·구현·실행 별도 승인."
+          }
+        ],
+        "remaining": [
+          "R01 최종 문서 확인 및 팀 전달/채택 공지 범위 검토",
+          "R02~05 기존 상세 설계·IF 직접 합의 및 검증, 공통 충돌 발생 시 정확 범위 환류",
+          "H01~07 및 HOLD01의 상세 조건/실제 지원·보안·법적 근거 검증; 미확인 영향 구간만 보류",
+          "별도 mock 구현 재개 판단 및 실제 플랫폼 지원/제품 평가"
+        ]
+      }
     }
   ],
   "decision_protocol": [
