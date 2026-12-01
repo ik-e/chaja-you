@@ -356,7 +356,7 @@
       "status": "AUTH_PROVIDER_CONDITIONAL_HOLD",
       "input": "SignupRequest",
       "output": "AccountView",
-      "guard": "public signup only; verified identity, uniqueness, rate limit; credential provider actual schema HOLD",
+      "guard": "public signup only; verified identity, uniqueness, rate limit; credential provider actual schema HOLD; U01-01/U01-04: verified signup binding + unique stable issuer/subject + confirmed account commit only => AccountView; no implicit login or external link. Duplicate/unknown reconciled by verified attempt/identity, no blind replay or fake account.",
       "request": {
         "path": null,
         "query": null,
@@ -390,7 +390,7 @@
       "status": "AUTH_PROVIDER_CONDITIONAL_HOLD",
       "input": "LoginRequest",
       "output": "OwnSessionView",
-      "guard": "actual credential provider; session isolated from external authentication; rate limit",
+      "guard": "actual credential provider; session isolated from external authentication; rate limit; U01-02/U01-04: auth success != actual session. Require exact ACTIVE account, verified OWN permission and actual usable OWN session for OwnSessionView; no signup or external access implied.",
       "request": {
         "path": null,
         "query": null,
@@ -1594,13 +1594,18 @@
       "actions": [
         "A-003",
         "A-006",
-        "A-018"
+        "A-018",
+        "A-002",
+        "A-005",
+        "A-007",
+        "A-008",
+        "A-101"
       ],
       "tables": [
         "accounts",
         "history"
       ],
-      "atomic": "정확 주체 및 자체 인증, 대상 세션/설정; 외부 비밀 저장 금지",
+      "atomic": "정확 주체 및 자체 인증, 대상 세션/설정; 외부 비밀 저장 금지; U01: exact account create under issuer/subject uniqueness; qualified result/evidence only; own provider credential/session authority separate and no provider I/O inside DB transaction. Authentication, actual session issuance and permission check independent; unknown outcome not success.",
       "gaps": "자체 인증 제공자·세션 세부"
     },
     {
@@ -1746,7 +1751,7 @@
       "name": "HTTP / own identity / composition",
       "authority": "authenticated caller and exact input; no effect completion authority",
       "placement": "application process",
-      "rule": "native route/schema and own owner boundary"
+      "rule": "native route/schema and own owner boundary; U01-03 own identity gateway: derive owner from verified current OWN session, exact operation/target scope, deny unknown/stale/foreign; AC07 rechecks protected writes under relevant account lifecycle guard."
     },
     {
       "id": "AC03",
@@ -1781,7 +1786,7 @@
       "name": "STORE / restricted transaction gateway",
       "authority": "atomic commits and conditional guards, no browser execution",
       "placement": "application process + database connection",
-      "rule": "nine native relations, atomic CAS/receipt/claim/evidence"
+      "rule": "nine native relations, atomic CAS/receipt/claim/evidence; verify trusted owner/scope and ACTIVE account at commit, no client-supplied owner; provider I/O outside DB transaction."
     },
     {
       "id": "AC08",
@@ -2031,5 +2036,164 @@
     "status": "SELECTED_FINAL_CHECKS_PASS_PENDING_USER_REVIEW",
     "no_change": "9 relations, 100 columns, 40 routes, 8 UI contexts, 11 components; no product/policy activation.",
     "validation": "R01-FINAL-VALIDATION-V11"
+  },
+  "own_identity_boundary": {
+    "unit": "U01",
+    "authority": "Common O01/O02/O03/O04/O05/O23/O29; C02/C07, US01/02, A-001..008/A-101, ST11/ST15, EP01/03. No own provider choice approved.",
+    "ownership": {
+      "O01": "accounts.account_id, lifecycle, verified issuer+stable subject; AC07 only writer",
+      "O02": "credential verifier binding owned by selected own authentication provider; accounts issuer+subject reference, never raw credentials",
+      "O03": "provider exact attempt outcome; minimum safe history evidence only as needed",
+      "O04": "OWN session lifecycle/expiry exact provider-owned, distinct from EXTERNAL_WORK access_contexts; no duplicate session DB",
+      "O05": "server-side current exact authorized scope from trusted identity and permission checks, not inferred from O03 or client",
+      "O23": "qualified signup effect/reconciliation using provider attempt/commit evidence; existing history with PRE_ACCOUNT/OWNER as appropriate; no fake owner or full payload"
+    },
+    "provider_contract": {
+      "responsibility": "logical interface within AC02; provider technology and credential/recovery protocol remain conditional",
+      "verify": "trusted verified issuer+subject+attempt scope/outcome, verified binding; untrusted proof is transient and never authority by itself",
+      "issue": "exact actual OWN session with current usability/expiry/account and non-secret audit ref only if needed; issuance conditional on successful auth and active account/access",
+      "validate": "exact current session, subject/account, permission scope and expiry; reject unknown or revoked",
+      "security": "no external access context, raw proof, credential verifier, token, cookie, session bearer or recovery challenge in lesson/history/command receipt; owner ID from trusted server session"
+    },
+    "bindings": [
+      {
+        "id": "U01-01",
+        "source": [
+          "C02",
+          "A-001",
+          "A-002",
+          "A-003",
+          "ST11",
+          "US01",
+          "O01",
+          "O02",
+          "O23",
+          "O29"
+        ],
+        "required": [
+          "explicit_signup",
+          "signup_validation_pass",
+          "verified_own_identity",
+          "credential_bound",
+          "identity_unique",
+          "commit_confirmed"
+        ],
+        "effect": [
+          "accounts.create_ACTIVE",
+          "auth_provider.bind_verified_credential",
+          "history.qualified_signup_result"
+        ],
+        "forbidden": [
+          "OWN_session_implicit",
+          "external_accounts.write",
+          "access_contexts.write",
+          "lesson.write"
+        ],
+        "api": [
+          "A01"
+        ],
+        "transaction": "TX01A",
+        "evidence": "Verified issuer+stable subject and exact signup outcome; provider's credential binding proof; account commit evidence. Pending/unknown/denied does not assert account created. Unique issuer+subject plus verified attempt/commit reference for replay; no pre-account command_records FK or fabricated account. Existing identity is not a new signup."
+      },
+      {
+        "id": "U01-02",
+        "source": [
+          "C02",
+          "A-004",
+          "A-005",
+          "A-006",
+          "ST15",
+          "US02",
+          "O03",
+          "O04",
+          "O05"
+        ],
+        "required": [
+          "auth_succeeded",
+          "exact_account_active",
+          "own_permission_verified",
+          "actual_own_session_established"
+        ],
+        "effect": [
+          "auth_provider.issue_exact_OWN_session",
+          "OWN_ST15_USABLE",
+          "history.qualified_session_evidence"
+        ],
+        "forbidden": [
+          "accounts.create",
+          "external_session_create",
+          "external_permission_grant",
+          "work_accept"
+        ],
+        "api": [
+          "A02"
+        ],
+        "transaction": "TX01A",
+        "evidence": "Verified attempt outcome (A-005) independent of actual session issue (A-006). Server-owned actual OWN session handle, scope, expiry from provider; no client-supplied identity accepted, no bearer secret in response/history."
+      },
+      {
+        "id": "U01-03",
+        "source": [
+          "C02",
+          "A-008",
+          "O05",
+          "EP03",
+          "US02"
+        ],
+        "required": [
+          "actual_own_session_usable",
+          "exact_account_active",
+          "owner_scope_match",
+          "operation_scope_allowed",
+          "current_permission_verified"
+        ],
+        "effect": [
+          "permit_exact_requested_operation"
+        ],
+        "forbidden": [
+          "implicit_foreign_access",
+          "external_access_grant",
+          "mutation_by_validation"
+        ],
+        "api": [
+          "all protected native routes"
+        ],
+        "transaction": "precondition at AC02/AC07",
+        "evidence": "Check exact server session and current permission before read or mutation; trusted owner derived from session; atomic recheck for protected writes and lifecycle race, no reliance on client owner_id. Access rejection/unconfirmed denies only exact operation; general success of auth does not authorize every operation."
+      },
+      {
+        "id": "U01-04",
+        "source": [
+          "C07",
+          "A-007",
+          "A-101",
+          "US01",
+          "US02",
+          "EP01",
+          "EP03",
+          "O23",
+          "O42"
+        ],
+        "required": [
+          "exact_qualified_result_available"
+        ],
+        "effect": [
+          "provide_exact_known_result"
+        ],
+        "forbidden": [
+          "invent_account",
+          "invent_session",
+          "expose_account_existence_to_unverified",
+          "blind_repeat_write"
+        ],
+        "api": [
+          "A01",
+          "A02"
+        ],
+        "transaction": "read confirmed proof; no implicit replay",
+        "evidence": "Unknown response or incomplete provider/DB result is not a failure or permission. Return scoped generic problem if unverified, after verified identity allow safe login/reconciliation without duplicate signup. No automatic retry. Error presentation distinguishes known reject from unavailable/unconfirmed while avoiding account enumeration."
+      }
+    ],
+    "conditional": "Provider-specific sign-up challenge, secret transport, session implementation, recovery and retirement gates are not resolved here. Exact policy for own session disposal U02/U13. Existing H01~07 untouched."
   }
 }
