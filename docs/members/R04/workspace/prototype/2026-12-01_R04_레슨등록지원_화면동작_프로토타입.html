@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>차자유 레슨등록 프로토타입</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+/* 레이아웃: 왼쪽 흐름·조건 패널 | 가운데 강사 화면(휴대폰 틀) | 오른쪽 지나온 단계 기록. 좁으면 세로로 쌓음 */
+:root{
+  --bg:#f3f5f9; --surface:#ffffff; --sunken:#eef1f6; --ink:#16202d; --muted:#5a6676; --line:#d9dfe8;
+  --accent:#1f4e9c; --accent-soft:#e5ecf8; --on-accent:#ffffff;
+  --amber:#9a5800; --amber-soft:#fff3d6; --coral:#c2413c; --coral-soft:#fde7e3;
+  --err:#b42318; --err-soft:#fdeceb; --loop:#6941c6; --loop-soft:#efe9fb; --ok:#17784a; --ok-soft:#e2f4ea;
+  --f-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e131a; --surface:#161d27; --sunken:#1c2530; --ink:#e5eaf1; --muted:#98a4b4; --line:#2a3443;
+  --accent:#7ea4ec; --accent-soft:#1d2a40; --on-accent:#0e131a;
+  --amber:#e3ac52; --amber-soft:#33280f; --coral:#f08a7e; --coral-soft:#3a1f1c;
+  --err:#f2786d; --err-soft:#3b1d1b; --loop:#ac92f2; --loop-soft:#271f3d; --ok:#55c890; --ok-soft:#14301f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e131a; --surface:#161d27; --sunken:#1c2530; --ink:#e5eaf1; --muted:#98a4b4; --line:#2a3443;
+  --accent:#7ea4ec; --accent-soft:#1d2a40; --on-accent:#0e131a;
+  --amber:#e3ac52; --amber-soft:#33280f; --coral:#f08a7e; --coral-soft:#3a1f1c;
+  --err:#f2786d; --err-soft:#3b1d1b; --loop:#ac92f2; --loop-soft:#271f3d; --ok:#55c890; --ok-soft:#14301f; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+h1,h2,h3{text-wrap:balance;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,label:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.top{max-width:1240px;margin:0 auto 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
+.top h1{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.top p{margin:0;color:var(--muted);font-size:13px}
+.mockline{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--amber);background:var(--amber-soft);border-radius:999px;padding:3px 10px;font-weight:600}
+.wrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,300px) minmax(0,420px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:1060px){.wrap{grid-template-columns:minmax(0,1fr) minmax(0,420px)}.logcol{grid-column:1/-1}}
+@media (max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel h2{font-size:12px;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.tabs{display:flex;flex-direction:column;gap:6px}
+.tab{text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:8px 10px;display:grid;grid-template-columns:auto 1fr;gap:2px 10px}
+.tab .id{font-family:var(--f-mono);font-size:11px;color:var(--muted);grid-row:span 2;padding-top:2px}
+.tab b{font-weight:600;font-size:13px}
+.tab small{color:var(--muted);font-size:12px}
+.tab[aria-current="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.tab[aria-current="true"] .id{color:var(--accent)}
+.cond{display:flex;flex-direction:column;gap:6px}
+.cond > span{font-size:12px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:3px 10px;font-size:12px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.hint{font-size:12px;color:var(--muted);margin:0}
+.od{font-size:12px;background:var(--amber-soft);color:var(--ink);border-radius:8px;padding:8px 10px;margin:0}
+.od b{color:var(--amber)}
+/* 휴대폰 틀 */
+.phone{background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden;position:relative;min-height:640px;display:flex;flex-direction:column;box-shadow:0 10px 30px -18px rgba(20,40,80,.35)}
+.appbar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.brand{font-weight:700;letter-spacing:-.02em;color:var(--accent)}
+.scr{font-family:var(--f-mono);font-size:11px;color:var(--muted);background:var(--sunken);padding:2px 8px;border-radius:6px}
+.stitle{padding:14px 16px 4px;font-size:17px;font-weight:700}
+.sbody{padding:8px 16px 20px;display:flex;flex-direction:column;gap:12px;flex:1}
+.sec{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin-top:4px}
+.card{border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
+.card.pick{border-color:var(--accent)}
+.card h3{font-size:14px;font-weight:600}
+.meta{font-size:12px;color:var(--muted)}
+.empty{font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:var(--r);padding:12px;text-align:center}
+.banner{border-radius:8px;padding:9px 12px;font-size:13px;background:var(--accent-soft)}
+.banner.warn{background:var(--amber-soft)}
+.banner.err{background:var(--err-soft)}
+.banner.ok{background:var(--ok-soft)}
+.banner b{display:block;margin-bottom:2px}
+.fixed{font-size:12px;color:var(--err);font-weight:600}
+.copies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.copy{background:var(--sunken);border-radius:8px;padding:7px 8px;font-size:12px;min-width:0}
+.copy span{display:block;color:var(--muted);font-size:11px}
+.copy b{font-weight:600}
+.copy.changed{background:var(--ok-soft)}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600}
+label.f em{font-style:normal;color:var(--coral)}
+input[type=text],textarea,select{font:inherit;font-weight:400;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+textarea{min-height:68px;resize:vertical}
+.miss input,.miss textarea{border-color:var(--err);background:var(--err-soft)}
+.misstxt{color:var(--err);font-weight:500;font-size:12px}
+.autosave{font-size:12px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:9px;padding:10px 14px;font-weight:600;font-size:14px;flex:0 0 auto}
+.row .btn{flex:1 1 auto}
+.btn.ghost{background:var(--surface);color:var(--accent)}
+.btn.quiet{border-color:var(--line);background:var(--surface);color:var(--ink);font-weight:500}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.link{border:0;background:none;color:var(--accent);padding:0;font-size:13px;text-decoration:underline;text-underline-offset:3px;align-self:flex-start}
+.plist{display:flex;flex-direction:column;gap:6px}
+.prow{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.prow input{width:16px;height:16px;accent-color:var(--accent)}
+.prow .nm{flex:1;font-weight:500}
+.tag{font-size:11px;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.tag.sns{background:var(--accent-soft);color:var(--accent)}
+.tag.popup{background:var(--sunken);color:var(--ink)}
+.tag.direct{background:var(--amber-soft);color:var(--amber)}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.warn{background:var(--amber-soft);color:var(--amber)}
+.tag.err{background:var(--err-soft);color:var(--err)}
+.progress{height:6px;border-radius:99px;background:var(--sunken);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.litem{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:10px}
+.litem .t{flex:1;min-width:0}
+.litem .t b{display:block;font-weight:600;font-size:13px}
+.litem .t small{color:var(--muted);font-size:12px}
+.litem .btn{flex:0 0 auto;padding:7px 10px;font-size:12px}
+.rows{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px;margin:0}
+.rows dt{color:var(--muted)}
+.rows dd{margin:0}
+.diff{font-size:12px;background:var(--sunken);border-radius:8px;padding:8px 10px;margin:0;display:flex;flex-direction:column;gap:3px}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:13px}
+.check input{margin-top:3px;accent-color:var(--accent)}
+.done{display:flex;flex-direction:column;gap:6px;align-items:flex-start;background:var(--coral-soft);border-radius:var(--r);padding:14px}
+.done b{font-size:16px}
+.spin{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;display:inline-block;animation:sp 1s linear infinite;vertical-align:-3px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}.progress i{transition:none}}
+/* 원격 브라우저(모의) 창 */
+.overlay{position:absolute;inset:0;background:rgba(10,20,35,.45);display:flex;align-items:flex-end}
+.remote{background:var(--surface);width:100%;border-radius:16px 16px 0 0;border-top:1px solid var(--line);max-height:88%;overflow:auto}
+.strip{background:var(--ink);color:var(--surface);padding:8px 14px;font-size:12px;display:flex;justify-content:space-between;gap:8px}
+.strip b{font-weight:600}
+.rbody{padding:14px;display:flex;flex-direction:column;gap:10px}
+.placeholder{border:1px dashed var(--line);border-radius:8px;padding:14px;font-size:13px;color:var(--muted);background:var(--sunken)}
+.toast{position:absolute;left:12px;right:12px;bottom:12px;background:var(--ink);color:var(--surface);border-radius:10px;padding:10px 12px;font-size:13px;opacity:0;transform:translateY(6px);transition:.2s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+/* 지나온 단계 */
+.logwrap{display:flex;flex-direction:column;gap:6px;max-height:640px;overflow:auto}
+.ent{display:grid;grid-template-columns:auto auto 1fr;gap:4px 10px;align-items:baseline;border-left:3px solid var(--line);padding:4px 0 4px 10px;font-size:13px}
+.ent .no{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.ent .k{font-size:11px;color:var(--muted);background:var(--sunken);border-radius:4px;padding:0 5px}
+.ent .tn{grid-column:3;font-size:11px;font-weight:600}
+.ent.yes{border-color:var(--accent)}.ent.yes .tn{color:var(--accent)}
+.ent.no{border-color:var(--coral)}.ent.no .tn{color:var(--coral)}
+.ent.exception{border-color:var(--amber)}.ent.exception .tn{color:var(--amber)}
+.ent.error{border-color:var(--err)}.ent.error .tn{color:var(--err)}
+.ent.loop{border-color:var(--loop);border-left-style:dashed}.ent.loop .tn{color:var(--loop)}
+.ent.k-done{background:var(--coral-soft)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:4px}
+.foot{max-width:1240px;margin:16px auto 0;font-size:12px;color:var(--muted)}
+</style>
+
+<header class="top">
+  <div>
+    <h1>차자유 레슨 등록 · 화면 동작 시연</h1>
+    <p>R04 사용자 흐름 설계 SFL-001~005 (2026-12-01, 제안 단계) 기준. 조건을 바꿔 가며 분기를 직접 눌러 볼 수 있습니다.</p>
+  </div>
+  <span class="mockline">모의 화면 · 실제 로그인·제출·저장 없음</span>
+</header>
+
+<main class="wrap">
+  <aside class="panel" aria-label="흐름과 조건">
+    <h2>흐름 선택</h2>
+    <nav class="tabs" id="tabs"></nav>
+    <h2>시연 조건</h2>
+    <div id="conds" class="cond"></div>
+    <button class="btn quiet" data-act="reset">이 흐름 처음부터</button>
+  </aside>
+
+  <section aria-label="강사 화면">
+    <div class="phone" id="phone"></div>
+  </section>
+
+  <aside class="panel logcol" aria-label="지나온 단계">
+    <h2>지나온 단계 <span class="mono" id="cur"></span></h2>
+    <div class="legend">
+      <span><i style="background:var(--line)"></i>기본</span><span><i style="background:var(--accent)"></i>정상</span>
+      <span><i style="background:var(--coral)"></i>조건 불충족</span><span><i style="background:var(--amber)"></i>예외</span>
+      <span><i style="background:var(--err)"></i>오류</span><span><i style="background:var(--loop)"></i>루프</span>
+    </div>
+    <div class="logwrap" id="log" aria-live="polite"></div>
+  </aside>
+</main>
+<p class="foot">No 번호는 사용자 흐름 설계 문서의 각 흐름 절차표 번호와 같습니다. 플랫폼 로그인 창은 자리만 표시하며 입력칸을 두지 않습니다. 자동저장 간격(3초·최대 30초)과 SNS 세션 공유는 미결 사항(OD-01·OD-03)입니다.</p>
+
+<script>
+const FLOWS = [
+  {id:'sfl-001', t:'레슨 작성·임시저장·초안 복원', s:'이어 쓰기, 자동저장, 확정'},
+  {id:'sfl-002', t:'플랫폼 로그인 연결', s:'SNS 1회 + 사이트 팝업 3회'},
+  {id:'sfl-003', t:'크몽 임시저장 상품 심사 제출', s:'로그인과 승인 분리, 재제출 없음'},
+  {id:'sfl-004', t:'등록 결과·상태 확인', s:'줄 단위 상태, 반려 대응'},
+  {id:'sfl-005', t:'직접 제출 경로', s:'운영사 허용 전 · 힙합LE'},
+];
+const START = {'sfl-001':'home','sfl-002':'platforms','sfl-003':'kmStart','sfl-004':'results','sfl-005':'support'};
+const COND = {
+  'sfl-001':[
+    {k:'draft', t:'편집본 상태', o:[['none','편집본 없음'],['local','이 기기만 바뀜'],['server','서버만 바뀜 · 다른 기기'],['both','같은 기기, 둘 다 바뀜']]},
+    {k:'save', t:'임시저장 결과', o:[['ok','저장됨'],['conflict','충돌(다른 곳에서 먼저 저장)'],['drop','응답 끊김']]}],
+  'sfl-002':[
+    {k:'sns', t:'원격 브라우저 SNS 로그인', o:[['ok','동작'],['no','안 됨 → 개별 로그인']]},
+    {k:'acct', t:'로그인한 계정', o:[['match','등록된 계정과 일치'],['mismatch','다른 계정']]}],
+  'sfl-003':[
+    {k:'kmLogin', t:'크몽 로그인', o:[['valid','유효'],['expired','만료 · 없음']]},
+    {k:'cand', t:'임시저장 상품 후보', o:[['one','정확히 1건'],['unsure','0건 · 여러 건']]},
+    {k:'profile', t:'공용 프로필 영향', o:[['none','영향 없음 확인'],['unknown','확인 못함']]},
+    {k:'accept', t:'차자유 수락 응답', o:[['ok','수락'],['drop','응답 끊김']]},
+    {k:'receipt', t:'크몽 심사 접수 확인', o:[['ok','확인됨'],['unknown','확인 못함']]},
+    {k:'path', t:'허용된 접수 확인 경로', o:[['yes','있음'],['no','없음']]}],
+  'sfl-004':[
+    {k:'recheck', t:'숨고 반영 여부 확인 결과', o:[['ok','반영 확인됨'],['fail','조회 실패'],['none','미발생 입증']]},
+    {k:'review', t:'현재 상태 확인 결과', o:[['rejected','반려'],['ok','정상']]}],
+  'sfl-005':[
+    {k:'permit', t:'운영사 대행 허용', o:[['no','확인 전'],['yes','확인됨']]},
+    {k:'link', t:'차자유에서 게시물 관리', o:[['yes','연결 원함'],['no','원하지 않음']]}],
+};
+const OD = {'sfl-002':'<b>OD-01 미결</b> SNS 로그인 상태를 여러 플랫폼이 이어 쓰는 방식은 잠정안입니다. 같은 강사·같은 작업 안에서만 이어 쓰고 작업이 끝나면 함께 폐기합니다. R05 확인 후 R01이 결정합니다.',
+  'sfl-003':'<b>OD-02 미결</b> 크몽 대행 제출 허용과 접수 확인 경로는 R05 확인 전입니다. 허용 전 실제 운영은 직접 제출 경로(SFL-005)를 씁니다.',
+  'sfl-001':'<b>OD-03 미결</b> 자동저장 간격(입력 멈춘 뒤 3초, 최대 30초마다)과 이 기기 작성분을 지우는 시점은 R02·R03 확인 전 제안값입니다.',
+  'sfl-005':'<b>현재 기준</b> 운영사 허용이 확인된 플랫폼은 아직 없습니다. 힙합LE는 대리 로그인 금지라 허용과 관계없이 직접 제출만 합니다.'};
+const PLAT = [
+  {id:'kmong',n:'크몽',m:'sns'},{id:'taling',n:'탈잉',m:'sns'},{id:'soomgo',n:'숨고',m:'sns'},
+  {id:'mule',n:'뮬',m:'popup'},{id:'hpp',n:'힙합플레이야',m:'popup'},{id:'prompie',n:'프람피',m:'popup',note:'SNS 지원 미확인'},
+  {id:'hle',n:'힙합LE',m:'direct'}];
+const MTAG = {sns:['sns','네이버·카카오'],popup:['popup','사이트 로그인 팝업'],direct:['direct','직접 제출만']};
+const KIND = {screen:'화면',func:'기능',step:'절차',key:'Tap',branch:'분기',done:'완료'};
+const TONE = {yes:'정상',no:'조건 불충족',exception:'예외',error:'오류',loop:'루프'};
+const ACCOUNT = 'teacher_hong';
+
+const S = {flow:'sfl-001', screen:'home', log:[], toast:'', cond:{}, d:null};
+Object.values(COND).flat().forEach(c => S.cond[c.k] = c.o[0][0]);
+
+function fresh(){
+  return {
+    form:{title:'재즈 힙합 입문 4주반', intro:'기초 그루브부터 한 곡 완성까지 4주 동안 배웁니다.', price:'', place:'오프라인 · 홍대'},
+    source:'new', missing:[], showDiff:false, version:null,
+    sel:{kmong:true,taling:true,soomgo:true,mule:true,hpp:true,prompie:true,hle:true},
+    items:[], modal:null, logins:0, hleSplit:false,
+    approveChk:false, hold:false,
+    soomgo:'unknown', soomgoFail:'', reviewed:'',
+    pick:null, copied:false, opened:false
+  };
+}
+S.d = fresh();
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const now = () => { const t = new Date(); return String(t.getHours()).padStart(2,'0') + ':' + String(t.getMinutes()).padStart(2,'0'); };
+function log(no, kind, label, tone){ S.log.push({flow:S.flow, no, kind, label, tone:tone||''}); }
+function show(sc){ S.screen = sc; render(); }
+function toast(msg){ S.toast = msg; clearTimeout(toast.t); toast.t = setTimeout(() => { S.toast=''; const el=document.getElementById('toast'); if(el) el.classList.remove('on'); }, 3400); }
+const btn = (label, act, cls='', dis=false, arg='') => `<button class="btn ${cls}" data-act="${act}"${arg!==''?` data-arg="${esc(arg)}"`:''}${dis?' disabled':''}>${label}</button>`;
+const flowName = id => FLOWS.find(f => f.id===id).t;
+
+function startFlow(id, keepData){
+  S.flow = id; S.log = []; if(!keepData) S.d = fresh();
+  S.d.modal = null; S.screen = START[id];
+  enter(S.screen);
+  try{ if(location.hash !== '#'+id) history.replaceState(null,'','#'+id); }catch(e){}
+  render();
+}
+// 화면에 처음 들어올 때 남길 단계 기록
+function enter(sc){
+  const c = S.cond, d = S.d;
+  if(sc==='home') log(1,'screen','홈 · 내 레슨 (SCR-001)');
+  if(sc==='platforms') log(1,'screen','플랫폼 작업 시작 (SCR-020)');
+  if(sc==='kmStart') log(1,'screen','플랫폼 작업 (SCR-020)');
+  if(sc==='results'){ log(1,'screen','작업 결과 (SCR-029)'); log(2,'func','목표별 결과 카드'); log(3,'step','줄 단위 상태 확인'); log(4,'branch','카드 상태?'); }
+  if(sc==='support') log(1,'screen','플랫폼 지원 범위 (SCR-021)');
+  if(sc==='target'){
+    log(5,'screen','대상 확인 (SCR-025)'); log(6,'step','크몽 임시저장 상품 후보 확인'); log(7,'branch','정확히 1건 식별?');
+    if(c.cand==='unsure'){ log(8,'step','진행 차단 안내','error'); d.blocked=true; } else { d.blocked=false; log(7,'branch','1건','yes'); }
+  }
+  if(sc==='approve'){
+    log(10,'screen','최종 승인 (SCR-027)'); log(11,'step','제출 내용·영향 확인'); log(12,'branch','공용 프로필 영향 확인?');
+    if(c.profile==='unknown'){ log(13,'step','승인 보류 사유 표시','no'); d.hold=true; } else { d.hold=false; log(12,'branch','영향 없음','yes'); }
+  }
+  if(sc==='progress'){
+    log(17,'screen','진행·결과 (SCR-028 → SCR-029)'); log(18,'branch','크몽 접수 확인?');
+    if(c.receipt==='ok'){ d.receipt='ok'; log(21,'done','심사 접수됨','yes'); } else { d.receipt='unknown'; log(19,'step','심사 접수 여부를 아직 확인하지 못했습니다','error'); }
+  }
+}
+
+/* ---------- 화면 ---------- */
+const SCREENS = {
+  /* SFL-001 */
+  home(){
+    const has = S.cond.draft !== 'none';
+    return {scr:'SCR-001', t:'홈 · 내 레슨', b:`
+      <div class="sec">작성 중인 새 레슨</div>
+      ${has ? `<div class="card"><h3>재즈 힙합 입문 4주반</h3><div class="meta">편집본 · 아직 확정 전 · ${S.cond.draft==='server'?'다른 기기에서 마지막 저장 13:40':'이 기기에서 14:02 변경'}</div></div>`
+            : `<div class="empty">작성 중인 새 레슨이 없습니다.</div>`}
+      <div class="sec">내 레슨</div>
+      <div class="card"><h3>힙합 기초 1:1 레슨</h3><div class="meta">최신본 v3 · 크몽 반영본 v2</div></div>
+      ${btn(has?'레슨 이어 쓰기':'새 레슨 작성','s1-start')}
+      <p class="hint">왼쪽 「편집본 상태」를 바꾸면 복원 분기가 달라집니다.</p>`};
+  },
+  restore(){
+    const d = S.d;
+    return {scr:'SCR-011', t:'어떤 내용으로 이어 쓸까요?', b:`
+      <div class="banner warn">이 기기에 저장되지 않은 작성분이 있고, 서버 저장본도 그 뒤에 바뀌었습니다. 자동으로 합치지 않으니 하나를 골라 주세요.</div>
+      <div class="card"><h3>이 기기 작성분</h3><div class="meta">이 기기 · 14:02 · 저장 안 된 변경 2곳</div>
+        ${btn('이 기기 작성분으로 계속','s1-pick','',false,'local')}</div>
+      <div class="card"><h3>서버 저장본</h3><div class="meta">다른 기기 · 마지막 저장 13:40</div>
+        ${btn('서버 저장본으로 계속','s1-pick','ghost',false,'server')}</div>
+      <button class="link" data-act="s1-diff">${d.showDiff?'바뀐 항목 닫기':'바뀐 항목 보기 (읽기 전용)'}</button>
+      ${d.showDiff?`<div class="diff"><span>수업 소개 · 이 기기: “…한 곡 완성까지 4주” / 서버: “…한 곡 완성까지 6주”</span><span>가격 · 이 기기: 비어 있음 / 서버: 120,000원</span><span>선택하지 않은 쪽은 이 화면에서 다시 볼 수 없습니다.</span></div>`:''}`};
+  },
+  editor(){
+    const d = S.d, f = d.form, m = d.missing, isNew = d.source==='new';
+    const banner = {new:'새 레슨을 작성합니다.', local:'저장되지 않았던 작성분을 불러왔습니다.', server:'마지막 서버 저장(13:40) 기준으로 열었습니다.'}[d.source];
+    const fld = (k, label, req, el) => `<label class="f ${m.includes(k)?'miss':''}">${label}${req?' <em>필수</em>':''}${el}${m.includes(k)?'<span class="misstxt">이 항목을 채워야 확정할 수 있습니다.</span>':''}</label>`;
+    return {scr:'SCR-011', t:'레슨 작성', b:`
+      <div class="banner">${banner}</div>
+      <div class="copies">
+        <div class="copy"><span>편집본</span><b>작성 중</b></div>
+        <div class="copy"><span>최신본</span><b>${isNew?'없음':'v3'}</b></div>
+        <div class="copy"><span>반영본</span><b>${isNew?'없음':'v2 (크몽)'}</b></div>
+      </div>
+      ${fld('title','레슨 제목',true,`<input type="text" id="f-title" data-field="title" value="${esc(f.title)}">`)}
+      ${fld('intro','수업 소개',true,`<textarea id="f-intro" data-field="intro">${esc(f.intro)}</textarea>`)}
+      ${fld('price','1회 가격(원)',true,`<input type="text" id="f-price" data-field="price" inputmode="numeric" value="${esc(f.price)}" placeholder="예: 50000">`)}
+      ${fld('place','수업 방식·장소',false,`<input type="text" id="f-place" data-field="place" value="${esc(f.place)}">`)}
+      <div class="autosave" id="autosave">자동저장: 입력을 멈추고 3초 뒤, 길게 입력하면 최대 30초마다 (제안값)</div>
+      <div class="row">${btn('임시저장','s1-temp','ghost')}${btn('확정 저장','s1-confirm')}</div>
+      <p class="hint">임시저장은 필수값이 비어도 됩니다. 편집본만 저장하고 최신본·반영본은 그대로 둡니다.</p>`};
+  },
+  conflict(){
+    return {scr:'SCR-011', t:'저장하지 못했습니다', b:`
+      <div class="banner err"><b>다른 곳에서 먼저 저장했습니다</b>다른 기기나 창에서 이 레슨을 먼저 저장해서 지금 내용을 덮어쓰지 않았습니다.</div>
+      ${btn('어떤 내용으로 이어 쓸지 고르기','s1-reselect')}`};
+  },
+  saveCheck(){
+    return {scr:'SCR-011', t:'저장 확인 중', b:`
+      <div class="banner warn"><b><span class="spin"></span>저장됐는지 확인하고 있습니다</b>응답이 끊겨서 같은 요청으로 결과만 다시 확인합니다. 새로 다시 보내지 않습니다.</div>
+      ${btn('다시 확인','s1-recheck')}
+      <p class="hint">왼쪽 「임시저장 결과」가 「응답 끊김」이면 계속 확인 중으로 남습니다.</p>`};
+  },
+  confirmed(){
+    const v = S.d.version;
+    return {scr:'SCR-011', t:'최신본 확정', b:`
+      <div class="done"><b>최신본 v${v}로 확정했습니다</b><span class="meta">대기 중이던 자동저장을 먼저 끝내고 확정했습니다.</span></div>
+      <div class="copies">
+        <div class="copy changed"><span>편집본</span><b>v${v}</b></div>
+        <div class="copy changed"><span>최신본</span><b>v${v}</b></div>
+        <div class="copy"><span>반영본</span><b>${v===1?'없음':'v2 (그대로)'}</b></div>
+      </div>
+      <div class="banner">플랫폼에는 아직 반영되지 않았습니다. 반영은 플랫폼 로그인과 최종 승인을 거친 뒤에 합니다.</div>
+      ${btn('플랫폼 등록 준비로 (SFL-002)','goflow','',false,'sfl-002')}`};
+  },
+
+  /* SFL-002 */
+  platforms(){
+    const d = S.d, snsN = PLAT.filter(p => p.m==='sns' && d.sel[p.id]).length, popN = PLAT.filter(p => p.m==='popup' && d.sel[p.id]).length;
+    const est = (snsN?1:0) + popN, max = snsN + popN;
+    return {scr:'SCR-020', t:'어디에 등록할까요?', b:`
+      <div class="plist">${PLAT.map(p => `<label class="prow"><input type="checkbox" id="sel-${p.id}" data-sel="${p.id}" ${d.sel[p.id]?'checked':''}><span class="nm">${p.n}${p.note?` <small class="meta">· ${p.note}</small>`:''}</span><span class="tag ${MTAG[p.m][0]}">${MTAG[p.m][1]}</span></label>`).join('')}</div>
+      <div class="banner"><b>로그인 예상 ${est}회</b>네이버·카카오 묶음 1회 + 사이트 팝업 ${popN}회. SNS가 원격 브라우저에서 안 되면 최대 ${max}회입니다.${d.sel.hle?' 힙합LE는 로그인 없이 직접 제출 안내로 따로 보냅니다.':''}</div>
+      ${btn('로그인 연결 시작','s2-start','',est===0 && !d.sel.hle)}`};
+  },
+  login(){
+    const d = S.d, total = d.items.length, done = d.items.filter(i => i.done).length;
+    return {scr:'SCR-024', t:'플랫폼 로그인', b:`
+      <div class="meta">${total}개 중 ${done}개 완료</div>
+      <div class="progress"><i style="width:${total?done/total*100:0}%"></i></div>
+      ${d.hleSplit?'<div class="banner warn">힙합LE는 대리 로그인 금지라 여기서 연결하지 않습니다. 직접 제출 안내(SFL-005)로 따로 진행합니다.</div>':''}
+      ${d.items.map((it,i) => `<div class="litem"><div class="t"><b>${it.label}</b><small>${it.sub}</small></div>
+        ${it.done?'<span class="tag ok">연결됨</span>':btn(it.kind==='sns'?'네이버/카카오로 로그인':'로그인 팝업 열기','s2-open','',false,i)}</div>`).join('')}
+      <p class="hint">로그인은 각 사이트 화면에서 강사가 직접 합니다. 차자유는 아이디·비밀번호·인증번호를 보지 않고 저장하지 않습니다.</p>
+      ${btn('로그인 그만두기','s2-cancel','quiet')}`};
+  },
+  loginDone(){
+    const d = S.d;
+    return {scr:'SCR-024', t:'로그인 연결 완료', b:`
+      <div class="done"><b>로그인 ${d.logins}회로 연결을 마쳤습니다</b><span class="meta">${d.items.map(i => i.label).join(' · ')}</span></div>
+      <div class="banner warn"><b>아직 아무것도 제출하지 않았습니다</b>로그인 완료는 제출 승인이 아닙니다. 무엇을 제출할지는 최종 승인 화면에서 따로 확인하고 누릅니다.</div>
+      ${d.hleSplit?'<div class="banner">힙합LE는 직접 제출 안내로 진행합니다.</div>':''}
+      ${btn('크몽 심사 제출로 (SFL-003)','goflow','',false,'sfl-003')}
+      ${d.hleSplit?btn('힙합LE 직접 제출 안내 (SFL-005)','goflow','ghost',false,'sfl-005'):''}`};
+  },
+  cancelled(){
+    return {scr:'SCR-024', t:'로그인을 그만뒀습니다', b:`
+      <div class="banner">원격 브라우저 세션을 닫고 폐기했습니다. 플랫폼에는 아무 변화가 없습니다.</div>
+      ${btn('처음부터 다시','reset')}`};
+  },
+
+  /* SFL-003 */
+  kmStart(){
+    return {scr:'SCR-020', t:'플랫폼 작업', b:`
+      <div class="card"><h3>크몽 · 임시저장 상품 심사 제출</h3><div class="meta">크몽에 임시저장해 둔 상품을 최신본 기준으로 심사에 넣습니다.</div>
+        ${btn('이 작업 선택','s3-pick')}</div>
+      <p class="hint">로그인은 크몽 화면에서, 무엇을 제출할지 승인은 차자유 화면에서 따로 합니다.</p>`};
+  },
+  target(){
+    const d = S.d;
+    if(d.blocked) return {scr:'SCR-025', t:'제출할 상품 확인', b:`
+      <div class="banner err"><b>제출할 상품을 하나로 특정하지 못했습니다</b>후보가 없거나 여러 건입니다. 0건이라도 「상품 없음」으로 단정하지 않습니다.</div>
+      <div class="row">${btn('다시 찾기','s3-refind')}${btn('보류','s3-hold','quiet')}</div>
+      <p class="hint">왼쪽 「임시저장 상품 후보」를 「정확히 1건」으로 바꾸고 다시 찾아 보세요.</p>`};
+    return {scr:'SCR-025', t:'제출할 상품 확인', b:`
+      <div class="card pick"><h3>상품 번호 K-20391</h3><div class="meta">제목(참고): 힙합 기초 1:1 레슨 · 크몽 임시저장 · ${ACCOUNT}</div>
+        <div class="row">${btn('이 상품 제출','s3-choose')}${btn('내 상품 아님','s3-notmine','quiet')}</div></div>
+      <p class="hint">상품은 번호로 확인하고 제목은 참고로만 씁니다.</p>`};
+  },
+  approve(){
+    const d = S.d, can = d.approveChk && !d.hold;
+    return {scr:'SCR-027', t:'최종 승인', b:`
+      <div class="banner warn"><b>심사에 제출합니다</b>크몽 심사 승인이나 공개가 아닙니다.</div>
+      <dl class="rows"><dt>계정</dt><dd class="mono">${ACCOUNT}</dd><dt>상품</dt><dd class="mono">K-20391</dd>
+        <dt>기준</dt><dd>최신본 v4</dd><dt>제목</dt><dd>힙합 기초 1:1 레슨</dd><dt>가격</dt><dd class="mono">50,000원</dd>
+        <dt>공용 프로필</dt><dd>${d.hold?'<span class="tag err">영향 확인 못함</span>':'<span class="tag ok">영향 없음 확인</span>'}</dd></dl>
+      ${d.hold?'<div class="banner err">공용 프로필이 함께 바뀌는지 확인하지 못해 승인할 수 없습니다. 내용을 보완한 뒤 다시 승인해 주세요.</div>':''}
+      <label class="check"><input type="checkbox" id="chk-approve" data-chk="approveChk" ${d.approveChk?'checked':''} ${d.hold?'disabled':''}>위 계정·상품·내용으로 심사에 제출하는 것을 확인했습니다.</label>
+      ${btn('심사 제출 승인','s3-approve','',!can)}
+      <button class="link" data-act="s3-withdraw" data-arg="${d.hold?'hold':'edit'}">${d.hold?'보완하기':'내용 수정이 필요해요'}</button>`};
+  },
+  accepting(){
+    return {scr:'SCR-028', t:'제출 요청 확인 중', b:`
+      <div class="banner warn"><b><span class="spin"></span>제출 요청이 접수됐는지 확인하고 있습니다</b>같은 요청으로 확인하므로 두 번 제출되지 않습니다.</div>
+      ${btn('다시 확인','s3-recheck')}
+      <p class="hint">왼쪽 「차자유 수락 응답」을 「수락」으로 바꾸면 다음 확인에서 넘어갑니다.</p>`};
+  },
+  progress(){
+    const d = S.d, ok = d.receipt==='ok', path = S.cond.path==='yes';
+    return {scr:'SCR-029', t:'진행·결과', b:`
+      ${ok?'<div class="done"><b>크몽이 심사 접수를 확인했습니다</b><span class="meta">심사 결과와 공개 여부는 아직 확인 전입니다.</span></div>'
+          :`<div class="banner err"><b>심사 접수 여부를 아직 확인하지 못했습니다</b><span class="fixed">크몽에 이미 제출됐을 수 있어 다시 제출하지 않습니다.</span></div>`}
+      <div class="card"><h3>크몽 · K-20391</h3>
+        <dl class="rows"><dt>제출 실행</dt><dd>완료 · 14:20</dd>
+          <dt>심사 접수</dt><dd>${ok?'<span class="tag ok">접수됨</span> 14:21':'<span class="tag warn">확인 못함</span>'}</dd>
+          <dt>심사 결과</dt><dd>아직 확인 전</dd><dt>공개 상태</dt><dd>아직 확인 전</dd>
+          <dt>반영된 내용</dt><dd>v2 그대로 (접수만으로 바꾸지 않음)</dd></dl></div>
+      ${ok?btn('결과·상태 확인으로 (SFL-004)','goflow','ghost',false,'sfl-004')
+          : path?btn('접수 여부 확인','s3-receipt')
+                :'<div class="banner">차자유에서 확인할 수 있는 경로가 없습니다. 크몽에 직접 로그인해 이 상품의 심사 상태를 확인해 주세요.</div>'}`};
+  },
+  withdrawn(){
+    return {scr:'SCR-02A', t:'승인을 철회했습니다', b:`
+      <div class="banner">서버가 받기 전이라 승인을 철회했습니다. 크몽에는 아무 변화가 없습니다.</div>
+      ${btn('레슨 수정하러 가기 (SFL-001)','goflow','',false,'sfl-001')}`};
+  },
+  held(){
+    return {scr:'SCR-025', t:'보류했습니다', b:`<div class="banner">이 작업을 보류했습니다. 크몽에는 아무 변화가 없습니다.</div>${btn('처음부터 다시','reset')}`};
+  },
+
+  /* SFL-004 */
+  results(){
+    const d = S.d, sg = d.soomgo, ended = 2 + (sg==='ok'?1:0);
+    const rows = (a) => `<dl class="rows">${a.map(([k,v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+    return {scr:'SCR-029', t:'작업 결과', b:`
+      <div class="meta">수락한 목표 3개 중 ${ended}개 종료</div>
+      <div class="card"><h3>크몽 · 심사 제출 <span class="tag ok">작업 종료</span></h3>
+        ${rows([['제출 실행','완료 · 14:20'],['심사 접수','접수됨 · 14:21'],['심사 결과','아직 확인 전'],['공개 상태','아직 확인 전'],['반영된 내용','v2']])}</div>
+      <div class="card"><h3>탈잉 · 내용 수정 <span class="tag ok">완료 확인</span></h3>
+        ${rows([['제출 실행','완료 · 14:12'],['공개 상태','공개 중 · 14:13'],['반영된 내용','v4']])}</div>
+      <div class="card"><h3>숨고 · 내용 수정 ${sg==='ok'?'<span class="tag ok">완료 확인</span>':sg==='none'?'<span class="tag warn">미발생 확인</span>':'<span class="tag warn">확인 필요</span>'}</h3>
+        ${rows([['제출 실행', sg==='ok'?'완료 · 14:15':sg==='none'?'실행 안 됨 (독립 근거 확인)':'응답 끊김 · 14:15'],
+                ['공개 상태', sg==='ok'?'공개 중':'확인 전'],['반영된 내용', sg==='ok'?'v4':'v3 그대로']])}
+        ${d.soomgoFail?`<div class="meta">마지막 확인 14:10 · 이번 확인 실패 ${d.soomgoFail}</div>`:''}
+        ${sg==='unknown'?btn('반영 여부 확인','s4-recheck','ghost'):''}
+        ${sg==='none'?btn('새로 준비하기','s4-reprep','ghost',false,'none'):''}</div>
+      <p class="hint">반영 여부 확인은 「확인 필요」 카드에만 있습니다. 이미 끝난 카드는 다시 실행하지 않습니다.</p>
+      ${btn('레슨 상세·통합 현황 보기','s4-detail')}`};
+  },
+  detail(){
+    const d = S.d;
+    return {scr:'SCR-031', t:'힙합 기초 1:1 레슨', b:`
+      <div class="copies"><div class="copy"><span>최신본</span><b>v4</b></div><div class="copy"><span>크몽 반영본</span><b>v2</b></div><div class="copy"><span>탈잉 반영본</span><b>v4</b></div></div>
+      <div class="card"><h3>크몽</h3><div class="meta">${d.reviewed==='ok'?'심사 통과 · 공개 중 (방금 확인)':'심사 접수됨 · 결과 확인 전'}</div></div>
+      <div class="card"><h3>탈잉</h3><div class="meta">공개 중</div></div>
+      ${d.reviewed==='ok'?'<div class="done"><b>상태 확인을 마쳤습니다</b></div>':''}
+      ${btn('현재 상태 확인','s4-check')}
+      <p class="hint">상태는 강사가 누를 때만 확인합니다. 자동 조회는 꺼져 있습니다.</p>`};
+  },
+  reject(){
+    return {scr:'SCR-033', t:'크몽 심사 반려', b:`
+      <div class="banner err"><b>크몽이 알려준 반려 사유</b>대표 이미지가 기준 크기보다 작습니다.</div>
+      <p class="hint">플랫폼이 준 사유만 보여 줍니다. 차자유가 사유를 짐작해 만들지 않습니다.</p>
+      ${btn('보완해서 다시 준비','s4-reprep','',false,'reject')}`};
+  },
+  reprep(){
+    return {scr:'SCR-011', t:'보완 재준비', b:`
+      <div class="banner">레슨을 고친 뒤 다시 제출하려면 새로 최종 승인을 받아야 합니다. 이전 승인은 다시 쓰지 않습니다.</div>
+      ${btn('레슨 편집으로 (SFL-001)','goflow','',false,'sfl-001')}`};
+  },
+
+  /* SFL-005 */
+  support(){
+    return {scr:'SCR-021', t:'플랫폼 지원 범위', b:`
+      <div class="plist">${PLAT.map(p => `<div class="prow"><span class="nm">${p.n}</span>
+        <span class="tag ${p.id==='hle'?'err':'warn'}">${p.id==='hle'?'대리 로그인 금지':'대행 허용 확인 전'}</span>
+        ${btn('준비','s5-pick','quiet',false,p.id)}</div>`).join('')}</div>
+      <p class="hint">왼쪽 「운영사 대행 허용」을 「확인됨」으로 바꾸면 차자유 실행 경로로 갑니다. 힙합LE는 언제나 직접 제출입니다.</p>`};
+  },
+  draft(){
+    const d = S.d, p = PLAT.find(x => x.id===d.pick);
+    const item = (k,v) => `<div class="litem"><div class="t"><b>${k}</b><small>${esc(v)}</small></div>${btn('복사','s5-copy','quiet',false,v)}</div>`;
+    return {scr:'SCR-021', t:`${p.n} 직접 등록용 작성안`, b:`
+      <div class="banner">최신본 v4를 ${p.n} 입력 형식에 맞춰 바꾼 내용입니다. 읽기 전용입니다.</div>
+      ${item('제목','힙합 기초 1:1 레슨')}${item('소개','기초 그루브부터 한 곡 완성까지 4주 동안 배웁니다.')}${item('가격','50000')}
+      <div class="litem"><div class="t"><b>사진 3장</b><small>대표 1 · 수업 장면 2</small></div><span class="tag popup">내려받기 준비</span></div>
+      ${btn(`${p.n} 공식 화면 새 탭으로 열기`,'s5-open','ghost')}
+      ${d.opened?`<div class="banner warn"><b>시연이라 실제 사이트는 열지 않았습니다</b>실제로는 강사가 ${p.n}에 직접 로그인해 붙여 넣고 제출합니다. 차자유는 로그인·제출을 대신하지 않습니다.</div>
+        <div class="sec">제출한 게시물을 차자유에서 관리할까요?</div>
+        <div class="row">${btn('게시물 찾아 연결','s5-link','',false,'yes')}${btn('괜찮아요','s5-link','quiet',false,'no')}</div>`:''}`};
+  },
+  draftDone(){
+    const d = S.d;
+    return {scr:'SCR-021', t:'직접 제출 안내', b: d.linked
+      ? `<div class="done"><b>관리 연결을 마쳤습니다</b><span class="meta">게시물을 확인한 뒤 연결만 기록했습니다. 플랫폼에는 아무것도 바꾸지 않았습니다.</span></div>${btn('처음부터 다시','reset','quiet')}`
+      : `<div class="done"><b>직접 제출 안내를 마쳤습니다</b><span class="meta">강사가 제출했는지는 차자유가 짐작해 「제출 완료」로 표시하지 않습니다.</span></div>${btn('처음부터 다시','reset','quiet')}`};
+  },
+};
+
+/* ---------- 원격 브라우저(모의) 창 ---------- */
+function remote(){
+  const m = S.d.modal; if(!m) return '';
+  const it = m.item, strip = it.kind==='sns' ? '네이버·카카오 로그인 화면' : `${it.name} 로그인 화면`;
+  let body = '';
+  if(m.phase==='login') body = `
+    <div class="placeholder">${it.kind==='sns'
+      ? '여기에 네이버 또는 카카오 로그인 화면이 열리고, 강사가 직접 로그인·추가 인증을 합니다.'
+      : `여기에 ${it.name} 로그인 화면이 열리고, 강사가 아이디·비밀번호를 직접 입력합니다.`}<br>시연 화면이라 입력칸을 두지 않았습니다.</div>
+    <div class="row">${btn('로그인했다고 가정','m-logged')}${btn('취소','m-cancel','quiet')}</div>`;
+  if(m.phase==='auth') body = `
+    ${it.kind==='sns'?`<div class="diff"><span>크몽 · SNS로 계속 ✓</span><span>탈잉 · SNS로 계속 ✓</span><span>숨고 · SNS로 계속 ✓</span></div>`:'<div class="banner ok">사이트 로그인을 마쳤습니다.</div>'}
+    ${btn('인증 완료','m-auth')}
+    <p class="hint">인증 완료를 누르면 이 창의 입력이 잠깁니다.</p>`;
+  if(m.phase==='confirm') body = `
+    <div class="banner"><b class="mono">${ACCOUNT}</b>이 계정으로 진행할까요?</div>
+    ${btn('이 계정으로 진행','m-ok')}`;
+  if(m.phase==='mismatch') body = `
+    <div class="banner err"><b>등록된 계정과 다른 계정으로 로그인했습니다</b>세션을 닫았습니다. 맞는 계정으로 다시 로그인해 주세요.</div>
+    ${btn('다시 로그인','m-retry')}`;
+  return `<div class="overlay"><div class="remote" role="dialog" aria-label="${strip}">
+    <div class="strip"><b>${strip}</b><span>격리된 원격 브라우저 · 모의</span></div><div class="rbody">${body}</div></div></div>`;
+}
+
+/* ---------- 동작 ---------- */
+function act(a, arg){
+  const c = S.cond, d = S.d;
+  switch(a){
+  case 'reset': startFlow(S.flow); return;
+  case 'goflow': startFlow(arg, true); return;
+  /* SFL-001 */
+  case 's1-start':
+    log(2,'func','레슨 작성·이어 쓰기'); log(3,'branch','작성 중인 편집본 있음?');
+    if(c.draft==='none'){ log(3,'branch','없음','no'); log(4,'step','새 레슨 작성 시작 (SCR-011)'); d.source='new'; d.form={title:'',intro:'',price:'',place:''}; }
+    else {
+      log(3,'branch','있음','yes'); log(5,'branch','어느 쪽이 바뀌었나?');
+      if(c.draft==='local'){ log(6,'step','이 기기 작성분 열기'); d.source='local'; }
+      if(c.draft==='server'){ log(7,'step','서버 저장본 열기'); d.source='server'; d.form.price='120000'; d.form.intro=d.form.intro.replace('4주','6주'); }
+      if(c.draft==='both'){ log(8,'step','복원 선택 화면','exception'); show('restore'); return; }
+    }
+    log(10,'step','레슨 정보 입력·자료 첨부'); show('editor'); return;
+  case 's1-diff': d.showDiff=!d.showDiff; render(); return;
+  case 's1-pick':
+    log(9,'key', arg==='local'?'이 기기 작성분으로 계속 Tap':'서버 저장본으로 계속 Tap');
+    d.source=arg; if(arg==='server'){ d.form.price='120000'; d.form.intro=d.form.intro.replace('4주','6주'); }
+    log(10,'step','레슨 정보 입력·자료 첨부'); show('editor'); return;
+  case 's1-temp': log(11,'key','임시저장 Tap'); saveResult(); return;
+  case 's1-reselect': log(8,'step','복원 선택 화면 (다시 선택)','loop'); show('restore'); return;
+  case 's1-recheck': log(12,'branch','같은 요청 재확인','loop'); saveResult(true); return;
+  case 's1-confirm': {
+    log(15,'key','확정 저장 Tap'); log(16,'branch','필수값 충족?');
+    d.missing = ['title','intro','price'].filter(k => !String(d.form[k]).trim());
+    if(d.missing.length){ log(17,'step','누락 항목 강조 → 보완','no'); show('editor'); return; }
+    d.version = d.source==='new' ? 1 : 4; log(18,'done',`최신본 확정 (v${d.version})`,'yes'); show('confirmed'); return; }
+  /* SFL-002 */
+  case 's2-start': {
+    log(2,'key','등록할 플랫폼 선택 Tap'); log(3,'branch','대리 로그인 금지 플랫폼?');
+    d.hleSplit = !!d.sel.hle; if(d.hleSplit) log(4,'step','직접 제출 안내로 분리 (힙합LE)','exception');
+    const sns = PLAT.filter(p => p.m==='sns' && d.sel[p.id]);
+    d.items = [];
+    if(sns.length) d.items.push({kind:'sns', label:'네이버·카카오 묶음 로그인', sub:sns.map(p => p.n).join(' · ')+' 를 한 번에', names:sns.map(p => p.n)});
+    PLAT.filter(p => p.m==='popup' && d.sel[p.id]).forEach(p => d.items.push({kind:'popup', name:p.n, label:p.n, sub:'사이트 로그인 팝업에서 직접 입력'}));
+    d.logins = 0;
+    if(!d.items.length){ show('loginDone'); return; }
+    log(5,'screen','플랫폼 로그인 (SCR-024)'); show('login'); return; }
+  case 's2-open': {
+    const it = d.items[+arg];
+    if(it.kind==='sns'){ log(6,'func','SNS 묶음 로그인 · '+it.names.join('·')); log(7,'key','네이버/카카오로 로그인 Tap'); }
+    else { if(!it.split) log(11,'func','개별 로그인 · '+it.name); log(12,'key',it.name+' 사이트 로그인 팝업 열기 Tap'); }
+    d.modal = {item:it, idx:+arg, phase:'login'}; render(); return; }
+  case 's2-cancel': log(20,'step','인증 취소 · 세션 폐기','exception'); d.modal=null; show('cancelled'); return;
+  case 'm-cancel':
+    if(S.flow==='sfl-003'){ d.modal=null; log(4,'step','크몽 로그인 취소 · 세션 폐기','exception'); show('held'); return; }
+    act('s2-cancel'); return;
+  case 'm-logged': {
+    const m = d.modal, it = m.item;
+    if(it.kind==='km'){ d.modal=null; log(4,'step','크몽 로그인 완료 (SFL-002 축약)'); enter('target'); show('target'); return; }
+    if(it.kind==='sns'){
+      log(8,'step','SNS 계정 직접 로그인·추가 인증'); log(9,'step','플랫폼별 SNS 연결 확인'); log(10,'branch','SNS 로그인 동작?');
+      if(c.sns==='no'){
+        log(10,'branch','미지원 → 개별 로그인으로 전환','exception');
+        const repl = it.names.map(n => ({kind:'popup', name:n, label:n, sub:'SNS가 안 돼서 사이트 로그인으로 진행', split:true}));
+        d.items.splice(m.idx, 1, ...repl); d.modal=null;
+        toast(`SNS 로그인이 원격 브라우저에서 동작하지 않아 ${it.names.join('·')}을 하나씩 로그인합니다. 총 ${d.items.length}회가 됩니다.`);
+        render(); return;
+      }
+      log(10,'branch','동작','yes');
+    } else log(13,'step','사이트 아이디·비밀번호 직접 입력');
+    m.phase='auth'; render(); return; }
+  case 'm-auth':
+    log(14,'key','인증 완료 Tap (입력 잠금)'); log(15,'branch','계정·플랫폼 일치?');
+    if(c.acct==='match'){ log(16,'step','계정 확인'); d.modal.phase='confirm'; }
+    else { log(17,'step','다른 계정 · 세션 닫음','error'); d.modal.phase='mismatch'; }
+    render(); return;
+  case 'm-retry': log(5,'screen','플랫폼 로그인 (다시 로그인)','loop'); d.modal=null; render(); return;
+  case 'm-ok': {
+    d.modal.item.done = true; d.logins++; d.modal=null; log(18,'branch','남은 플랫폼 있음?');
+    if(d.items.some(i => !i.done)){ log(5,'screen','플랫폼 로그인 (남은 플랫폼)','loop'); render(); return; }
+    log(19,'done',`로그인 연결 완료 (${d.logins}회)`,'yes'); show('loginDone'); return; }
+  /* SFL-003 */
+  case 's3-pick':
+    log(2,'key','크몽 · 심사 제출 선택 Tap'); log(3,'branch','크몽 로그인 유효?');
+    if(c.kmLogin==='expired'){ log(3,'branch','만료 · 없음','no'); d.modal={item:{kind:'km',name:'크몽'}, phase:'login'}; render(); return; }
+    log(3,'branch','유효','yes'); enter('target'); show('target'); return;
+  case 's3-refind': log(6,'step','크몽 임시저장 상품 후보 다시 찾기','loop');
+    log(7,'branch','정확히 1건 식별?');
+    if(c.cand==='unsure'){ log(8,'step','진행 차단 안내','error'); d.blocked=true; } else { log(7,'branch','1건','yes'); d.blocked=false; }
+    render(); return;
+  case 's3-hold': show('held'); return;
+  case 's3-notmine': log(8,'step','내 상품 아님 → 진행 차단','error'); d.blocked=true; render(); return;
+  case 's3-choose': log(9,'key','제출할 상품 선택 Tap'); d.approveChk=false; enter('approve'); show('approve'); return;
+  case 's3-withdraw': log(22,'step','승인 철회·보완 (SCR-02A)','exception'); show('withdrawn'); return;
+  case 's3-approve': log(14,'key','심사 제출 승인 Tap'); acceptResult(); return;
+  case 's3-recheck': log(15,'branch','같은 요청 재확인','loop'); acceptResult(true); return;
+  case 's3-receipt': log(20,'key','접수 여부 확인 Tap'); log(18,'branch','크몽 접수 확인? (다시)','loop');
+    if(c.receipt==='ok'){ d.receipt='ok'; log(21,'done','심사 접수됨','yes'); } else log(19,'step','아직 확인하지 못함','error');
+    render(); return;
+  /* SFL-004 */
+  case 's4-recheck':
+    log(6,'key','숨고 반영 여부 확인 Tap');
+    if(c.recheck==='ok'){ d.soomgo='ok'; d.soomgoFail=''; log(4,'branch','다시 판정 → 확인 완료','loop'); log(5,'done','숨고 완료 확인','yes'); }
+    else if(c.recheck==='fail'){ d.soomgoFail=now(); log(7,'step','이번 확인 실패 병기','error'); }
+    else { d.soomgo='none'; log(4,'branch','미발생 입증','exception'); log(15,'step','미발생 입증 시 새 준비 허용'); }
+    render(); return;
+  case 's4-detail': log(4,'branch','확인 완료','yes'); log(5,'done','완료 확인'); log(8,'screen','레슨 상세·통합 현황 (SCR-031)'); show('detail'); return;
+  case 's4-check':
+    log(9,'key','현재 상태 확인 Tap'); log(10,'branch','반려 확인?');
+    if(c.review==='rejected'){ log(10,'branch','반려','no'); log(11,'screen','반려·오류 대응 (SCR-033)'); log(12,'step','반려 사유 확인'); show('reject'); return; }
+    d.reviewed='ok'; log(14,'done','상태 확인 완료','yes'); render(); return;
+  case 's4-reprep': log(13,'key','보완 재준비 Tap'); show('reprep'); return;
+  /* SFL-005 */
+  case 's5-pick': {
+    d.pick=arg; d.opened=false; d.copied=false; const p = PLAT.find(x => x.id===arg);
+    log(2,'branch',`대행 허용 확인됨? (${p.n})`);
+    if(c.permit==='yes' && arg!=='hle'){ log(3,'step','차자유 실행 경로 (SFL-002·003)','yes'); toast('대행이 허용된 플랫폼이라 차자유 실행 경로로 이동합니다.'); startFlow('sfl-002', true); return; }
+    log(2,'branch', arg==='hle'?'대리 로그인 금지':'허용 확인 전','no'); log(4,'screen','직접 등록용 작성안'); log(5,'step','플랫폼별 등록 문안·사진 확인'); show('draft'); return; }
+  case 's5-copy':
+    try{ navigator.clipboard.writeText(arg).then(() => toast('복사했습니다.'), () => toast('복사하지 못했습니다. 글자를 직접 선택해 복사해 주세요.')); }
+    catch(e){ toast('복사하지 못했습니다. 글자를 직접 선택해 복사해 주세요.'); }
+    if(!d.copied){ log(6,'key','항목별 복사 Tap'); d.copied=true; render(); }
+    return;
+  case 's5-open': if(!d.opened){ log(7,'key','공식 화면 새 탭 열기 Tap'); log(8,'step','강사가 직접 로그인·제출 (차자유 밖)'); log(9,'branch','관리 연결 원함?'); } d.opened=true; render(); return;
+  case 's5-link':
+    if(arg==='yes'){ log(10,'step','게시물 찾아 관리 연결','yes'); log(12,'done','관리 연결 완료'); d.linked=true; }
+    else { log(9,'branch','아니오','no'); log(11,'done','직접 제출 안내 완료'); d.linked=false; }
+    show('draftDone'); return;
+  }
+}
+function saveResult(again){
+  const c = S.cond;
+  if(!again) log(12,'branch','저장 결과?');
+  if(c.save==='ok'){ log(19,'done','편집 계속 (작성 중)','yes'); toast(`임시저장했습니다 · ${now()} · 최신본·반영본은 그대로입니다.`); show('editor'); }
+  else if(c.save==='conflict'){ log(13,'step','저장 충돌 안내','error'); show('conflict'); }
+  else { log(14,'step','저장 확인 중','error'); show('saveCheck'); }
+}
+function acceptResult(again){
+  if(!again) log(15,'branch','차자유 수락 응답?');
+  if(S.cond.accept==='ok'){ log(15,'branch','수락','yes'); enter('progress'); show('progress'); }
+  else { log(16,'step','제출 요청이 접수됐는지 확인하고 있습니다','error'); show('accepting'); }
+}
+
+/* ---------- 그리기 ---------- */
+function render(){
+  document.getElementById('tabs').innerHTML = FLOWS.map(f => `<button class="tab" data-act="flow" data-arg="${f.id}" aria-current="${f.id===S.flow}"><span class="id">${f.id.toUpperCase()}</span><b>${f.t}</b><small>${f.s}</small></button>`).join('');
+  document.getElementById('conds').innerHTML = COND[S.flow].map(c => `<div class="cond"><span>${c.t}</span><div class="chips">${c.o.map(([v,l]) => `<button class="chip" data-cond="${c.k}" data-arg="${v}" aria-pressed="${S.cond[c.k]===v}">${l}</button>`).join('')}</div></div>`).join('')
+    + '<p class="hint">조건은 다음 분기부터 적용됩니다.</p>' + (OD[S.flow]?`<p class="od">${OD[S.flow]}</p>`:'');
+  const sc = SCREENS[S.screen]();
+  document.getElementById('phone').innerHTML = `
+    <div class="appbar"><span class="brand">차자유</span><span class="scr">${sc.scr}</span></div>
+    <div class="stitle">${sc.t}</div><div class="sbody">${sc.b}</div>
+    ${remote()}<div class="toast ${S.toast?'on':''}" id="toast" role="status">${esc(S.toast)}</div>`;
+  const last = S.log[S.log.length-1];
+  document.getElementById('cur').textContent = last ? `· ${last.flow.toUpperCase()} No.${last.no}` : '';
+  const lg = document.getElementById('log');
+  lg.innerHTML = S.log.map(e => `<div class="ent ${e.tone} k-${e.kind}"><span class="no">No.${e.no}</span><span class="k">${KIND[e.kind]}</span><span>${esc(e.label)}</span>${e.tone?`<span class="tn">${TONE[e.tone]}</span>`:''}</div>`).join('') || '<p class="hint">화면을 누르면 지나온 단계가 여기에 쌓입니다.</p>';
+  lg.scrollTop = lg.scrollHeight;
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act],[data-cond]'); if(!el || el.disabled) return;
+  if(el.dataset.cond){ S.cond[el.dataset.cond] = el.dataset.arg; render(); return; }
+  if(el.dataset.act==='flow'){ startFlow(el.dataset.arg); return; }
+  act(el.dataset.act, el.dataset.arg);
+});
+let typing;
+document.addEventListener('input', e => {
+  const t = e.target;
+  if(t.dataset.field){
+    S.d.form[t.dataset.field] = t.value;
+    if(S.d.missing.includes(t.dataset.field) && t.value.trim()){ S.d.missing = S.d.missing.filter(k => k!==t.dataset.field); t.closest('label').classList.remove('miss'); const m=t.closest('label').querySelector('.misstxt'); if(m) m.remove(); }
+    const as = document.getElementById('autosave'); if(as) as.textContent = '입력 중… 멈추면 3초 뒤 편집본에 자동저장합니다';
+    clearTimeout(typing); typing = setTimeout(() => { const a = document.getElementById('autosave'); if(a) a.textContent = `편집본 자동저장됨 · ${now()} (최신본·반영본은 그대로)`; }, 3000);
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if(t.dataset.sel){ S.d.sel[t.dataset.sel] = t.checked; render(); }
+  if(t.dataset.chk){ S.d[t.dataset.chk] = t.checked; render(); }
+});
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if(START[h] && h!==S.flow) startFlow(h); });
+const h0 = location.hash.slice(1);
+startFlow(START[h0] ? h0 : 'sfl-001');
+</script>
