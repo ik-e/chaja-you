@@ -1603,7 +1603,8 @@
       ],
       "conditions": [
         "OV07 HOLD until safe/feasible verified; default server restore",
-        "False only removes separate preview presentation; review values, effect/impact and explicit approvals cannot be skipped."
+        "False only removes separate preview presentation; review values, effect/impact and explicit approvals cannot be skipped.",
+        "U02: storage may omit preview_enabled; effective A05/AccountView projection includes preview_enabled=true if absent. local_restore_enabled absent=false; no enable while OV07 HOLD. Client explicit preference keys only, not schema_version; preserve unrelated values; exact ACTIVE owner. Existing ACCOUNT_SETTINGS_UPDATE receipt atomically confirms save; current projection independent."
       ],
       "sample": {}
     },
@@ -3566,7 +3567,8 @@
         }
       ],
       "conditions": [
-        "Command scope resolved server-side; owner/kind/key/digest exact before replay or write. Scope/receipt refs checked per command."
+        "Command scope resolved server-side; owner/kind/key/digest exact before replay or write. Scope/receipt refs checked per command.",
+        "ACCOUNT_SETTINGS_UPDATE exact OWNER account (row owner_id), no fabricated lesson/work/target/access; same key/digest replay before mutation."
       ],
       "sample": {
         "action": "WORK_CREATE"
@@ -3788,7 +3790,8 @@
       ],
       "conditions": [
         "WORK_ACCEPT receipt stores work_id, accepted_goal_ids and not_accepted exact per-goal reason once; disjoint exhaustive requested goal set. History acceptance event references command_id and exact selected/accepted sets; reasons derived from receipt, not mutable goal status. Protect receipt as long as dependent evidence/unknown effects require it. WORK_CREATE/EDIT stores work_id and selection_change_no; return current_work separately, do not persist second full snapshot.",
-        "Kind derived from command_records.command_kind. Required refs per ScopedReceipt conditions. verdict maps uppercase row state; confirmed_at/command_id/kind derive columns. Never store grant, current access/work projection."
+        "Kind derived from command_records.command_kind. Required refs per ScopedReceipt conditions. verdict maps uppercase row state; confirmed_at/command_id/kind derive columns. Never store grant, current access/work projection.",
+        "ACCOUNT_SETTINGS_UPDATE immutable confirmed command verdict/evidence only; current account setting through A05. No receipt settings snapshot or fake lesson/work/target."
       ],
       "sample": {
         "verdict": "COMMITTED",
@@ -5236,7 +5239,8 @@
       ],
       "conditions": [
         "DISPOSED requires independently verified proof, pending/unknown not proof of disposal",
-        "DISPOSED requires verification_ref plus exact scope; attempt completion by itself insufficient"
+        "DISPOSED requires verification_ref plus exact scope; attempt completion by itself insufficient",
+        "U02 OWN: when disposal required, exact OWNER scope.own_session_ref (nonsecret, no external access_id), PENDING until actual qualified verification_ref and proof for DISPOSED. Logout invalidation alone not disposal evidence."
       ],
       "sample": {
         "target_kind": "SESSION",
@@ -5445,7 +5449,8 @@
       ],
       "conditions": [
         "OWN recorded ACCESS: action_code A-005 verifies attempt (correlation.attempt_id); A-006 records actual session issue (scope.own_session_ref); A-008 exact access check when evidence needed; A-018 exact session invalidation. Use distinct record_id/time/proof_ids; no secret and no implied change across these actions. PRE_ACCOUNT may lack owner_ref; no fabricated session or account. Ordinary allowed reads do not require new permanent event per read.",
-        "U01 OWN evidence: A-005 exact attempt correlation and VERIFIED/REJECTED/UNKNOWN auth outcome (not session state); A-006 actual session issue proof, OWNER + own_session_ref, never from an A-005 success alone; A-008 exact occurrence and operation/target/scope evidence when recorded, no new state by check alone. A-018 exact invalidation, reviewed in U02. Own-session event must not include external access_id. AM06 no reuse of UNUSABLE identity."
+        "U01 OWN evidence: A-005 exact attempt correlation and VERIFIED/REJECTED/UNKNOWN auth outcome (not session state); A-006 actual session issue proof, OWNER + own_session_ref, never from an A-005 success alone; A-008 exact occurrence and operation/target/scope evidence when recorded, no new state by check alone. A-018 exact invalidation, reviewed in U02. Own-session event must not include external access_id. AM06 no reuse of UNUSABLE identity.",
+        "U02 A-018: exact known OWN invalidation or already unusable distinct; no new ST15 transition for no-change. ACCESS evidence not cleanup proof; no raw token or unrelated session effects."
       ],
       "sample": {
         "verdict": "VERIFIED"
@@ -6374,7 +6379,8 @@
       ],
       "conditions": [
         "never full previous lesson content",
-        "APPLY_OBSERVATION COMMITTED or NO_CHANGE only: owner/lesson/target/binding scope; exact qualified observation refs and binding proof in proof_ids; actual changed paths only; NO_CHANGE=[]; same transaction as current APPLIED patch; no history timestamp used alone"
+        "APPLY_OBSERVATION COMMITTED or NO_CHANGE only: owner/lesson/target/binding scope; exact qualified observation refs and binding proof in proof_ids; actual changed paths only; NO_CHANGE=[]; same transaction as current APPLIED patch; no history timestamp used alone",
+        "ACCOUNT_SETTINGS_UPDATE: exact changed /settings/<allowed key> paths if needed; owner scope + correlation.command_id; NO_CHANGE=[]; commit and receipt atomic; no credential/profile payload or full settings history."
       ],
       "sample": {
         "action": "COMMIT_LESSON",
