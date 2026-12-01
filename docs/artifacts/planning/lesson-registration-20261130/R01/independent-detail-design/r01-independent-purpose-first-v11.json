@@ -18,7 +18,10 @@
     "dictionary": "r02-independent-native-dictionary-v11.json",
     "structures": "r02-independent-native-structures-v11.json",
     "exchange": "r01-independent-native-schema-v11.json",
-    "trace": "r01-independent-native-trace-v11.json"
+    "trace": "r01-independent-native-trace-v11.json",
+    "validation": "r01-independent-final-validation-v11.json",
+    "human_review": "R01-INDEPENDENT-FINAL-DESIGN-V11.md",
+    "storage_shapes": "Store_* definitions in r01-independent-native-schema-v11.json"
   },
   "routes": [
     {
@@ -52,7 +55,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "WorkCreate",
       "output": "WorkCommandView",
-      "guard": "Server resolves goal key and rule/profile; optional exact owned LATEST only for information-dependent goal; explicit READ STATUS/EFFECT query; no arbitrary provider URL; no external effect/acceptance; no required lesson for target-only work.; reserve/replay WORK_CREATE command before state effects; current_work is separate current projection, not immutable historical receipt.",
+      "guard": "Server resolves goal key and rule/profile; optional exact owned LATEST only for information-dependent goal; explicit READ STATUS/EFFECT query; no arbitrary provider URL; no external effect/acceptance; no required lesson for target-only work.; reserve/replay WORK_CREATE command before state effects; current_work is separate current projection, not immutable historical receipt.; WORK_CREATE receipt before stale validation; current access/work/link projections separate.",
       "providers": [
         "AC04",
         "AC05",
@@ -73,7 +76,8 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "command_kind": "WORK_CREATE"
     },
     {
       "id": "W02",
@@ -108,7 +112,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "WorkEdit",
       "output": "WorkCommandView",
-      "guard": "Exact selection_change_no, goal IDs and current prep context; only unaccepted goals; exact affected revalidation/approval invalidation; accepted scope frozen; never modifies LATEST implicitly.; ADD only under existing allowed unaccepted selection lifecycle, no enlargement of admitted set; existing nonaccepted goal can be changed independently. Explicitly revalidate on source LATEST changes only affected values; no artificial input reentry.; explicit REPREPARE or END_PREPARATION for exact unaccepted PREPARING only. User disposition SELECTED/EXCLUDED; HELD server-only. Inherit_fields removes work-only overrides; disjoint from answer_patch keys. Exact typed verified alternatives, no silent LATEST write. WORK_EDIT receipt before stale CAS.",
+      "guard": "Exact selection_change_no, goal IDs and current prep context; only unaccepted goals; exact affected revalidation/approval invalidation; accepted scope frozen; never modifies LATEST implicitly.; ADD only under existing allowed unaccepted selection lifecycle, no enlargement of admitted set; existing nonaccepted goal can be changed independently. Explicitly revalidate on source LATEST changes only affected values; no artificial input reentry.; explicit REPREPARE or END_PREPARATION for exact unaccepted PREPARING only. User disposition SELECTED/EXCLUDED; HELD server-only. Inherit_fields removes work-only overrides; disjoint from answer_patch keys. Exact typed verified alternatives, no silent LATEST write. WORK_EDIT receipt before stale CAS.; WORK_EDIT receipt before stale validation; current access/work/link projections separate.",
       "providers": [
         "AC04",
         "AC05",
@@ -128,7 +132,8 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "command_kind": "WORK_EDIT"
     },
     {
       "id": "W03",
@@ -158,7 +163,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "AuthRequest",
       "output": "AuthView",
-      "guard": "Account-link-only or exact work/goal scope; no fake work for auth-only; exact current access_id/generation for finish/refresh/close; same-origin memory-only viewer grant only open/refresh; current owner/platform/env and verified permissions; viewer close vs actual revoke separate; no business acceptance.; grant only OPEN/REFRESH while HUMAN, expiry+generation+owner+single-use verified; FINISH/CLOSE never grant; verified account independent from work permission and disposal; no auth-only work row.; verification may produce authorized identity evidence without external account link; A20 explicit link separately. Replay never reissues consumed grant: return safe current state, explicit REFRESH with exact current generation only under approved conditions; no secret in command receipt/history.",
+      "guard": "Account-link-only or exact work/goal scope; no fake work for auth-only; exact current access_id/generation for finish/refresh/close; same-origin memory-only viewer grant only open/refresh; current owner/platform/env and verified permissions; viewer close vs actual revoke separate; no business acceptance.; grant only OPEN/REFRESH while HUMAN, expiry+generation+owner+single-use verified; FINISH/CLOSE never grant; verified account independent from work permission and disposal; no auth-only work row.; verification may produce authorized identity evidence without external account link; A20 explicit link separately. Replay never reissues consumed grant: return safe current state, explicit REFRESH with exact current generation only under approved conditions; no secret in command receipt/history.; STATUS stored-only exact authorized access/generation including auth-only blocked/PENDING cleanup; no grant or external I/O; verification may precede link.",
       "providers": [
         "AC07",
         "AC08"
@@ -176,6 +181,13 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "command_kind_by_action": {
+        "OPEN": "AUTH_OPEN",
+        "FINISH": "AUTH_FINISH",
+        "REFRESH": "AUTH_REFRESH",
+        "CLOSE": "AUTH_CLOSE",
+        "STATUS": null
       }
     },
     {
@@ -206,7 +218,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "AcceptRequest",
       "output": "AcceptanceResult",
-      "guard": "Exact goals and reviewed per-goal basis; server-side current permission, approval+effect scope for mutation; explicit query only for READ; idempotency before stale check; atomically freeze selection, move prepared values, record evidence/state/receipt; partial goal acceptance with exact per-goal outcome; no repeated effects; actual HOLD.; READ_REQUEST cannot include mutation approval; mutation scope true and exact review digest required, information approval true and exact info digest/token only if applicable, all required consents exact; review values/effects rendered before click. Default no separate durable approval wait; same TX02B records explicit approval and acceptance. Separate approval stage/withdrawal H03 remains HOLD.; immutable WORK_ACCEPT receipt includes accepted_goal_ids + not_accepted reason per goal, exact requested partition. Same receipt returned by A15 after response loss, current progress only W05. Server derives effect performer and required consent; DIRECT handoff and effect fence only after accepted scope and exact permission.",
+      "guard": "Exact goals and reviewed per-goal basis; server-side current permission, approval+effect scope for mutation; explicit query only for READ; idempotency before stale check; atomically freeze selection, move prepared values, record evidence/state/receipt; partial goal acceptance with exact per-goal outcome; no repeated effects; actual HOLD.; READ_REQUEST cannot include mutation approval; mutation scope true and exact review digest required, information approval true and exact info digest/token only if applicable, all required consents exact; review values/effects rendered before click. Default no separate durable approval wait; same TX02B records explicit approval and acceptance. Separate approval stage/withdrawal H03 remains HOLD.; immutable WORK_ACCEPT receipt includes accepted_goal_ids + not_accepted reason per goal, exact requested partition. Same receipt returned by A15 after response loss, current progress only W05. Server derives effect performer and required consent; DIRECT handoff and effect fence only after accepted scope and exact permission.; WORK_ACCEPT receipt before stale validation; current access/work/link projections separate.",
       "providers": [
         "AC07",
         "AC08"
@@ -225,7 +237,8 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "command_kind": "WORK_ACCEPT"
     },
     {
       "id": "W05",
@@ -667,7 +680,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "DraftSave",
       "output": "Draft",
-      "guard": "owner + exact generation/base/current edit; same gen+1 normalized same content replay no extra write (only valid same incarnation); protect newer local edits; no silent LATEST commit; edit_id=null only new edit under current exact generation/base and no open edit; on replay exact generation/incarnation/save token/content; no foreign row disclosure.",
+      "guard": "owner + exact generation/base/current edit; same gen+1 normalized same content replay no extra write (only valid same incarnation); protect newer local edits; no silent LATEST commit; edit_id=null only new edit under current exact generation/base and no open edit; on replay exact generation/incarnation/save token/content; no foreign row disclosure.; mandatory save_token, exact token/content/generation replay; if newer generation and cannot prove result, conflict/unknown and protect local edit.",
       "request": {
         "path": "A11Path",
         "query": null,
@@ -708,7 +721,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "LatestCommit",
       "output": "CommandWriteResult",
-      "guard": "Explicit commit not version archive; exact receipt and rights validation; no automatic external change; no blanket DRAFT deletion.",
+      "guard": "Explicit commit not version archive; exact receipt and rights validation; no automatic external change; no blanket DRAFT deletion.; LATEST_COMMIT receipt before stale validation; current access/work/link projections separate.",
       "request": {
         "path": "A12Path",
         "query": null,
@@ -723,7 +736,8 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "command_kind": "LATEST_COMMIT"
     },
     {
       "id": "A13",
@@ -778,7 +792,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "MaterialManifest",
       "output": "MaterialList",
-      "guard": "owner; verify bytes/type/rights; immutable reference; no independent raw source copy; removing reference does not imply asset purge; rights_state separately verified, do not infer CONFIRMED from client boolean; media types/limits follow verified target rules, no provider actual support assumed.",
+      "guard": "owner; verify bytes/type/rights; immutable reference; no independent raw source copy; removing reference does not imply asset purge; rights_state separately verified, do not infer CONFIRMED from client boolean; media types/limits follow verified target rules, no provider actual support assumed.; reject invalid zero-byte material.",
       "request": {
         "path": null,
         "query": null,
@@ -937,7 +951,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "AppliedQuery",
       "output": "AppliedProjectionV09",
-      "guard": "FC03/05 exact binding/field/time and advisory only; no automatic fanout or provider read.; preserve historical last-confirmed values on unavailable account; do not imply fresh access or current provider state.",
+      "guard": "FC03/05 exact binding/field/time and advisory only; no automatic fanout or provider read.; preserve historical last-confirmed values on unavailable account; do not imply fresh access or current provider state.; current bindings independently listed even without facts, exact account link state and binding token, no external read.",
       "request": {
         "path": "A18Path",
         "query": "AppliedQuery",
@@ -1009,7 +1023,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "LinkAccountRequest",
       "output": "LinkAccountResult",
-      "guard": "owner, exact verified identity and current permission to link; session != relation; duplicate account binding protection; actual external prerequisites HOLD",
+      "guard": "owner, exact verified identity and current permission to link; session != relation; duplicate account binding protection; actual external prerequisites HOLD; ACCOUNT_LINK receipt before stale validation; current access/work/link projections separate.",
       "request": {
         "path": null,
         "query": null,
@@ -1019,12 +1033,14 @@
       "response": {
         "success_schema": "LinkAccountResult",
         "success_status": [
+          200,
           201,
           202
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "command_kind": "ACCOUNT_LINK"
     },
     {
       "id": "A21",
@@ -1045,7 +1061,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "ImpactApproval",
       "output": "CommandWriteResult",
-      "guard": "owner; recheck affected links/works; no external object delete; immediate actual rights loss handled independently; H04; C06 account disconnect alone must preserve other management bindings and last-confirmed APPLIED; exact access blocking separate, not external delete.",
+      "guard": "owner; recheck affected links/works; no external object delete; immediate actual rights loss handled independently; H04; C06 account disconnect alone must preserve other management bindings and last-confirmed APPLIED; exact access blocking separate, not external delete.; ACCOUNT_UNLINK receipt before stale validation; current access/work/link projections separate.",
       "request": {
         "path": "A21Path",
         "query": null,
@@ -1060,7 +1076,8 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "command_kind": "ACCOUNT_UNLINK"
     },
     {
       "id": "A22",
@@ -1080,8 +1097,8 @@
       "necessity": "Explicit support DISCOVERY, not accepted READ/STATUS/EFFECT or stored GET; FC02 exact purpose and no write.",
       "status": "DESIGN_CANDIDATE",
       "input": "DiscoveryRequest",
-      "output": "DiscoveryView",
-      "guard": "Explicit scoped support read only; WORK_GOAL exact unaccepted goal/selection version or STANDALONE verified account/public scope without work creation. Owner/platform/env/access/generation/rights exact; no external writes; no accepted goal, no inferred target. Verified candidate/identity proof or scoped import candidates from qualified facts only. request_key dedupes exact explicit discovery; actual HOLD.",
+      "output": "DiscoveryResult",
+      "guard": "Explicit scoped support read only; WORK_GOAL exact unaccepted goal/selection version or STANDALONE verified account/public scope without work creation. Owner/platform/env/access/generation/rights exact; no external writes; no accepted goal, no inferred target. Verified candidate/identity proof or scoped import candidates from qualified facts only. request_key dedupes exact explicit discovery; actual HOLD.; exact TARGET_DISCOVERY receipt/query_ref, replay authorized projection from qualified history, no provider call on replay.; TARGET_DISCOVERY receipt before stale validation; current access/work/link projections separate.",
       "request": {
         "path": null,
         "query": null,
@@ -1089,13 +1106,15 @@
         "body_format": "json"
       },
       "response": {
-        "success_schema": "DiscoveryView",
+        "success_schema": "DiscoveryResult",
         "success_status": [
-          200
+          200,
+          202
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "command_kind": "TARGET_DISCOVERY"
     },
     {
       "id": "A23",
@@ -1117,7 +1136,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "TargetLinkRequest",
       "output": "LinkResult",
-      "guard": "owner + verified target/account + shared scope; exclusive vs shared exact binding; not external change, not APPLIED update; reattach new binding incarnation; existing verified target_id OR exact authorized verified_candidate_ref + current identity evidence; resolve native identity from proof and atomically create target/link if needed under canonical locks, no invented target on discovery, no external effect.",
+      "guard": "owner + verified target/account + shared scope; exclusive vs shared exact binding; not external change, not APPLIED update; reattach new binding incarnation; existing verified target_id OR exact authorized verified_candidate_ref + current identity evidence; resolve native identity from proof and atomically create target/link if needed under canonical locks, no invented target on discovery, no external effect.; TARGET_LINK receipt before stale validation; current access/work/link projections separate.",
       "request": {
         "path": "A23Path",
         "query": null,
@@ -1127,12 +1146,14 @@
       "response": {
         "success_schema": "LinkResult",
         "success_status": [
+          200,
           201,
           202
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "command_kind": "TARGET_LINK"
     },
     {
       "id": "A24",
@@ -1154,7 +1175,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "TargetUnlinkRequest",
       "output": "CommandWriteResult",
-      "guard": "owner; affected active work and protection; remove current APPLIED only for exact binding; preserve history; no external deletion",
+      "guard": "owner; affected active work and protection; remove current APPLIED only for exact binding; preserve history; no external deletion; TARGET_UNLINK receipt before stale validation; current access/work/link projections separate.",
       "request": {
         "path": "A24Path",
         "query": null,
@@ -1169,7 +1190,8 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "command_kind": "TARGET_UNLINK"
     },
     {
       "id": "A25",
@@ -1260,7 +1282,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "LessonRetireRequest",
       "output": "CommandWriteResult",
-      "guard": "owner; recheck exact impact, collision restrictions and existing work safety; only logical delete after required cleanup; no cascade/external delete; H04; impact recheck and K-025 safe existing work/ref protection before exact retirement acceptance; keep DELETING until required logical cleanup, external delete/physical disposal distinct.",
+      "guard": "owner; recheck exact impact, collision restrictions and existing work safety; only logical delete after required cleanup; no cascade/external delete; H04; impact recheck and K-025 safe existing work/ref protection before exact retirement acceptance; keep DELETING until required logical cleanup, external delete/physical disposal distinct.; LESSON_RETIRE receipt before stale validation; current access/work/link projections separate.",
       "request": {
         "path": "A27Path",
         "query": null,
@@ -1275,7 +1297,8 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "command_kind": "LESSON_RETIRE"
     },
     {
       "id": "A28",
@@ -1329,7 +1352,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "ImpactApproval",
       "output": "CommandWriteResult",
-      "guard": "owner + verified own identity; revalidate impact; disable access on accepted deletion; cleanup separate; after loss of access no unowned lookup; safe recovery/receipt projection H04; exact scope H04 before acceptance; never authorize post-account-loss arbitrary receipt lookup.",
+      "guard": "owner + verified own identity; revalidate impact; disable access on accepted deletion; cleanup separate; after loss of access no unowned lookup; safe recovery/receipt projection H04; exact scope H04 before acceptance; never authorize post-account-loss arbitrary receipt lookup.; ACCOUNT_RETIRE receipt before stale validation; current access/work/link projections separate.",
       "request": {
         "path": null,
         "query": null,
@@ -1344,7 +1367,8 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "command_kind": "ACCOUNT_RETIRE"
     },
     {
       "id": "A30",
@@ -1365,7 +1389,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "RevokeRequest",
       "output": "RevokeResult",
-      "guard": "owner; immediately block further affected access/permits; actual disposal separate; not general cancellation or rollback; W03 prestart close unchanged; external server revoke actual allowed route HOLD; access block immediately when authorized, disposal separate, no implicit work cancellation or grant.",
+      "guard": "owner; immediately block further affected access/permits; actual disposal separate; not general cancellation or rollback; W03 prestart close unchanged; external server revoke actual allowed route HOLD; access block immediately when authorized, disposal separate, no implicit work cancellation or grant.; ACCESS_REVOKE receipt before stale validation; current access/work/link projections separate.; return immutable receipt, W03 STATUS current cleanup; no false disposal.",
       "request": {
         "path": "A30Path",
         "query": null,
@@ -1380,7 +1404,8 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "command_kind": "ACCESS_REVOKE"
     },
     {
       "id": "A31",
@@ -1436,7 +1461,7 @@
       ],
       "transaction": "read",
       "contract_source": "r01-independent-native-schema-v11.json",
-      "necessity": "Stored exact query receipt, purpose/effect/access/proof distinct from APPLIED; FC02 targetless effect via H8/A25; shared history reader.",
+      "necessity": "Stored exact query receipt, purpose/effect/access/proof distinct from APPLIED; FC02 targetless effect via W05/A25; shared history reader.",
       "status": "DESIGN_CANDIDATE",
       "input": "StoredObservationQuery",
       "output": "ObservationProjection",
@@ -1656,7 +1681,7 @@
         "lessons",
         "command_records"
       ],
-      "atomic": "정확 계정·권한·세대·범위·lease·durable fence·one-shot permit; 외부 호출 중 DB lock 금지; account-link auth scope/identity proof before explicit link; exact target candidate establishment; direct exclusive performer fence; no provider call in transaction.",
+      "atomic": "정확 계정·권한·세대·범위·lease·durable fence·one-shot permit; 외부 호출 중 DB lock 금지; account-link auth scope/identity proof before explicit link; exact target candidate establishment; direct exclusive performer fence; no provider call in transaction.; Independent identity proof before link and exact command refs; W03 STATUS read-only.",
       "gaps": "scope proof·global claim·effect key·lease/permit; SNS/실제 외부 HOLD"
     },
     {
@@ -1677,7 +1702,7 @@
         "history",
         "command_records"
       ],
-      "atomic": "정확 범위/환경/시점/귀속·독립 근거와 현재/역사 연결 구별; 종료 결과·phase 정합, ENDED 불변; query purpose and attempt separate; only ENDED UNKNOWN rejudgment with qualified new evidence, no reopen/rewrite of confirmed terminal result.",
+      "atomic": "정확 범위/환경/시점/귀속·독립 근거와 현재/역사 연결 구별; 종료 결과·phase 정합, ENDED 불변; query purpose and attempt separate; only ENDED UNKNOWN rejudgment with qualified new evidence, no reopen/rewrite of confirmed terminal result.; Standalone exact query scope and receipt linked to result; external call outside lock.",
       "gaps": "증거 자격·역사 연결·활성 APPLIED, FAILED/NOT_REACHED 투영"
     },
     {
@@ -1704,7 +1729,7 @@
         "history",
         "command_records"
       ],
-      "atomic": "영향 gate와 신규 수락 경합·기존 업무 안전 종료·참조 보호; 권한 상실 즉시 차단; 정리 전 DELETING",
+      "atomic": "영향 gate와 신규 수락 경합·기존 업무 안전 종료·참조 보호; 권한 상실 즉시 차단; 정리 전 DELETING; Committed receipt exact affected refs; current state separate.",
       "gaps": "impact/affected refs/blockers·anchor·보존/백업·실제 파기"
     }
   ],
@@ -1801,7 +1826,7 @@
     {
       "id": "I3",
       "input": "AuthRequest from W03",
-      "output": "AuthView with ViewerGrant on allowed open/refresh + independent AccessProjection and runtime evidence"
+      "output": "AuthView transient ViewerGrant only open/refresh and independent identity proof, optional linked account; STATUS stored-only"
     },
     {
       "id": "I4",
@@ -1826,7 +1851,8 @@
     "Review displays exact final planned values/effects/impact/consents and server-generated digest; W04 explicit applicable approval and atomic proof, no client-chosen effect plan/authorization, duplicate receipts before stale.",
     "No-open-draft basis contains no invented content; current DRAFT exact generation/edit identity. Catalog key is top-level platform.question_choices or obs.statistics; dynamic nested keys verified by rule.",
     "RQ08: preview preference cannot skip review/approval, reprepare/terminate only unaccepted PREPARING, work-only overrides explicitly inherit vs CLEAR; acceptance receipt immutable, exact per-goal reasons retained.",
-    "RQ08: standalone authorized discovery need not invent work or target; exact verified candidate identity only on explicit link; import candidates never modify LATEST without user save; direct guide not completion."
+    "RQ08: standalone authorized discovery need not invent work or target; exact verified candidate identity only on explicit link; import candidates never modify LATEST without user save; direct guide not completion.",
+    "Final auth evidence independent of linked account, standalone scope platform explicit; immutable exact command receipt, W03 STATUS stored only; managed binding independent of confirmed facts."
   ],
   "remaining": [
     "RQ08 selected synthetic design scenarios and full contract validation; actual DB/HTTP/browser/IF/provider/SV gates not run."
@@ -1965,5 +1991,42 @@
     ],
     "source": "r01-independent-rq08-verification-v11.json",
     "policy": "No common policy adoption, external execution, new relation/route/screen or automatic monitoring. Actual direct-viewer protocol, own auth and H01~07 remain HOLD."
+  },
+  "final_contract_review": {
+    "base": "f94a696afe3b2d2b1be7817ac86a8ab85b22555c",
+    "findings": [
+      {
+        "id": "FQ01",
+        "issue": "Identity proof before account link required a linked account; standalone discovery scope lacked platform.",
+        "repair": "Verified exact account identity evidence may precede link; record_scope platform; unknown not assigned fake identity."
+      },
+      {
+        "id": "FQ02",
+        "issue": "Immutable command result lacked exact resulting link/access/query references and contained mutable access view.",
+        "repair": "Store exact committed refs in receipt, current view separate; W03 STATUS stored-only auth/cleanup."
+      },
+      {
+        "id": "FQ03",
+        "issue": "DRAFT token/base optional despite exact save/replay requirement.",
+        "repair": "Mandatory save_token and stored base_latest_change_no; no new version."
+      },
+      {
+        "id": "FQ04",
+        "issue": "A18 could not show managed binding without confirmed facts.",
+        "repair": "Exact binding token, external account and link state, empty facts permitted."
+      },
+      {
+        "id": "FQ05",
+        "issue": "Command kind and destructive target scope too loose.",
+        "repair": "Closed command kinds, conditional receipt refs, exact semantic guards and DELETE EXISTING only."
+      },
+      {
+        "id": "FQ06",
+        "issue": "Descriptive storage shapes need machine validation and clear cross-field guards.",
+        "repair": "Compile named storage schemas, validate samples, retain independent gateway conditions."
+      }
+    ],
+    "status": "REPAIRED_PENDING_FINAL_SCHEMA_AND_FLOW_CHECK",
+    "no_change": "9 relations, 100 columns, 40 routes, 8 UI contexts, 11 components; no product/policy activation."
   }
 }
