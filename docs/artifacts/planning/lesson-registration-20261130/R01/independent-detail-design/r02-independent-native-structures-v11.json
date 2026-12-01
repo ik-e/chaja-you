@@ -115,7 +115,8 @@
       ],
       "conditions": [
         "exactly one material_id/public_url; owner and rights verified; no auto-import observed media",
-        "Exactly one material_id or public_url; scope/rights evidence validated before use."
+        "Exactly one material_id or public_url; scope/rights evidence validated before use.",
+        "U04: reference exact owner/AVAILABLE internal material or qualified safe public locator, exact role and position in scoped field; no automatic fetch. Active attachment requires qualified internal-use basis, publication evidence is separate exact material/role/target/purpose/rule. Removing ref never implies purge."
       ],
       "sample": {
         "material_id": "00000000-0000-4000-8000-000000000003",
@@ -235,7 +236,8 @@
       ],
       "conditions": [
         "UNSPECIFIED permits internal draft/latest storage but never assumed conversion; verified platform rules before prepare",
-        "partial object allowed, but no implicit currency/basis/amount; prepare must validate exact required values before price conversion; no empty object interpreted as confirmed price"
+        "partial object allowed, but no implicit currency/basis/amount; prepare must validate exact required values before price conversion; no empty object interpreted as confirmed price",
+        "U04: unset versus explicit CLEAR versus VALUE, no implicit amount/currency/basis/rounding. Partial values permitted internally; exact complete basis and verified rule required before conversion; mismatch PATCH is scoped issue, never fallback."
       ],
       "sample": {
         "amount": 200000,
@@ -1138,7 +1140,10 @@
           }
         },
         "overrides": {}
-      }
+      },
+      "conditions": [
+        "U04: full scoped current copy input; absent key=inherited/unset, CLEAR stops fallback, VALUE may include zero/false/empty array if catalog allows. Exact target override requires verified owner/lesson/platform/binding; no guessed identity. Price PATCH only stored override, guard exact lower resolved price. Internal material reference validation applies to nested typed refs; no external completeness requirement."
+      ]
     },
     "applied_fact": {
       "type": "object",
@@ -1816,7 +1821,9 @@
           "format": "uuid"
         }
       ],
-      "conditions": [],
+      "conditions": [
+        "U04: CONFIRMED requires rights_evidence_id resolving to qualified exact material/digest/internal-use scope and verified rule; client assertion is USER_REPORT evidence only. NEEDS_CONFIRMATION and DENIED not qualified attachment/publication. No implicit public rights."
+      ],
       "sample": {
         "rights_state": "NEEDS_CONFIRMATION"
       }
@@ -3567,12 +3574,24 @@
           "change_contract": "exact authorized scoped change; validate prior to write",
           "minimum": 1,
           "maximum": 9007199254740991
+        },
+        {
+          "name": "material_id",
+          "type": "string",
+          "format": "uuid",
+          "meaning": "권리 확인 대상 정확 자료 ID",
+          "range": "non-nil UUID",
+          "sample": "00000000-0000-4000-8000-000000000003",
+          "requiredness": "optional_or_conditional",
+          "condition": "required MATERIAL_RIGHTS_CHECK; no invented pre-acquisition target for MATERIAL_ACQUIRE",
+          "change_contract": "trusted exact owner/material scope"
         }
       ],
       "conditions": [
         "Command scope resolved server-side; owner/kind/key/digest exact before replay or write. Scope/receipt refs checked per command.",
         "ACCOUNT_SETTINGS_UPDATE exact OWNER account (row owner_id), no fabricated lesson/work/target/access; same key/digest replay before mutation.",
-        "DRAFT_SAVE exact OWNER/lesson candidate + save_token (command_records.request_key); digest includes mode, trigger, base revision, generation, edit_id, content and rebase. CREATE vs UPDATE never inferred from absence."
+        "DRAFT_SAVE exact OWNER/lesson candidate + save_token (command_records.request_key); digest includes mode, trigger, base revision, generation, edit_id, content and rebase. CREATE vs UPDATE never inferred from absence.",
+        "MATERIAL_ACQUIRE exact owner/request_key and verified digest of ordered manifest and binary digests; MATERIAL_RIGHTS_CHECK exact owner/material_id/explicit assertion; no raw bytes or secret. Separate operations."
       ],
       "sample": {
         "action": "WORK_CREATE"
@@ -3811,13 +3830,51 @@
           "requiredness": "optional_or_conditional",
           "condition": "required on COMMITTED DRAFT_SAVE",
           "change_contract": "immutable actual write vs confirmed no-change"
+        },
+        {
+          "name": "material_ids",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid",
+            "range": "non-nil UUID",
+            "sample": "00000000-0000-4000-8000-000000000003"
+          },
+          "meaning": "확정 자료 ID 목록; 획득 요청의 순서에 대응",
+          "range": "nonempty unique UUID array, order matches exact manifest; one item for rights check",
+          "sample": [
+            "00000000-0000-4000-8000-000000000003"
+          ],
+          "requiredness": "optional_or_conditional",
+          "condition": "required committed MATERIAL_ACQUIRE/MATERIAL_RIGHTS_CHECK",
+          "change_contract": "immutable exact command outcome, not current rights/blob availability"
+        },
+        {
+          "name": "rights_state",
+          "type": "string",
+          "enum": [
+            "NEEDS_CONFIRMATION",
+            "CONFIRMED",
+            "DENIED"
+          ],
+          "meaning": "권리 확인 명령 당시 판정",
+          "range": [
+            "NEEDS_CONFIRMATION",
+            "CONFIRMED",
+            "DENIED"
+          ],
+          "sample": "NEEDS_CONFIRMATION",
+          "requiredness": "optional_or_conditional",
+          "condition": "required committed MATERIAL_RIGHTS_CHECK only",
+          "change_contract": "immutable historical check result; separate from current material state"
         }
       ],
       "conditions": [
         "WORK_ACCEPT receipt stores work_id, accepted_goal_ids and not_accepted exact per-goal reason once; disjoint exhaustive requested goal set. History acceptance event references command_id and exact selected/accepted sets; reasons derived from receipt, not mutable goal status. Protect receipt as long as dependent evidence/unknown effects require it. WORK_CREATE/EDIT stores work_id and selection_change_no; return current_work separately, do not persist second full snapshot.",
         "Kind derived from command_records.command_kind. Required refs per ScopedReceipt conditions. verdict maps uppercase row state; confirmed_at/command_id/kind derive columns. Never store grant, current access/work projection.",
         "ACCOUNT_SETTINGS_UPDATE immutable confirmed command verdict/evidence only; current account setting through A05. No receipt settings snapshot or fake lesson/work/target.",
-        "DRAFT_SAVE committed requires lesson_id, edit_id, positive draft_generation, changed, evidence_id. No full body or mutable current draft. Evidence locator is exact existing qualified commit record, not redundant full history; optional minimal history only when justified. Keep proof while unresolved/needed."
+        "DRAFT_SAVE committed requires lesson_id, edit_id, positive draft_generation, changed, evidence_id. No full body or mutable current draft. Evidence locator is exact existing qualified commit record, not redundant full history; optional minimal history only when justified. Keep proof while unresolved/needed.",
+        "U04 MATERIAL_ACQUIRE committed receipt exact ordered material_ids and evidence; MATERIAL_RIGHTS_CHECK exact one material ID and rights_state at check. COMMITTED command != CONFIRMED rights. No current projection, raw byte data or duplicate body."
       ],
       "sample": {
         "verdict": "COMMITTED",
@@ -6713,7 +6770,9 @@
           "format": "digest"
         }
       ],
-      "conditions": [],
+      "conditions": [
+        "U04: material-use assertion records exact material scope, digest/purpose/rule scope and USER_REPORT source where necessary; does not by itself prove qualified rights. Existing OTHER_VERIFIED + policy_ref distinguishes internal use from PUBLICATION; external scope revalidated."
+      ],
       "sample": {
         "kind": "PLATFORM_TERMS",
         "verdict": "GRANTED",
@@ -7455,7 +7514,8 @@
         }
       ],
       "conditions": [
-        "subject in same exact owner/env/scope; proof_ids must include subject and supporting evidence; no self/cycle or user assertion as sole authority; source.environment explicit; qualify old historical binding only for historical evidence"
+        "subject in same exact owner/env/scope; proof_ids must include subject and supporting evidence; no self/cycle or user assertion as sole authority; source.environment explicit; qualify old historical binding only for historical evidence",
+        "U04: material internal-use verification can reuse PERMISSION qualification with exact owner/material/digest/scope and verified rule; never treat bare assertion as qualified. PUBLICATION proof distinct exact role/target/purpose."
       ],
       "sample": {
         "subject_record_id": "00000000-0000-4000-8000-000000000011",
