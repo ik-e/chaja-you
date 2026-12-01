@@ -1,4 +1,13 @@
-# 서비스 가치·평가·검증·운영 기준 v0.1
+# 서비스 가치·평가·검증·운영 기준
+
+## 현재 검토 및 작업 기준 (V0.3 · 2026-12-01)
+
+- **[서비스 기준 V0.3 — 7개 상위 기준](16-SERVICE-CRITERIA-V0.3.md)** / [정형 정본](service-criteria-v0.3.json): 현재 기준, 세부 평가·수용·개선 방향 및 기존 상세 참조. SV-W07에서 이 기준 사용.
+- [현재 설계 계획 및 작업 기록](08-SERVICE-CRITERIA-DESIGN-PLAN.md): 승인/후속 검증 상태.
+- 상세 참조: [가치 모델](09-SV-W02-VALUE-MODEL.md), [기존 상세 기준](10-SV-W03-W04-CRITERIA.md), [측정 명세](12-SV-W05-MEASUREMENT.md), [수용 설계](14-SV-W06-ACCEPTANCE.md), [판정 검증](15-SV-W06-DECISION-REVIEW.md). V0.3에서 상위 지위와 목표 후보 재분류, 이전 원본/ID/상태 소급 변경 금지.
+- 기존 30개 직접 필수 조건 및 실행 제약/제품 gate 22개 유지. 실제 목표값·운영/실행/출시 승인 없음.
+
+## V0.1 초기 설계 및 기존 근거 (이력)
 
 **TASK-058 · R01 독립 설계 작업 · 검토 후보 (2026-11-30).** 목적은 강사의 반복 업무 부담 감소라는 기획 의도를 실제 측정/의미 해석/운영 판단으로 연결하는 것이다. 현행 [TASK-058](https://github.com/ik-e/chaja-you/blob/c6ee49eed55f3c4f26253b9082465a3ffb33295f/docs/artifacts/tasks/TASK-058.json) 및 [Phase](https://github.com/ik-e/chaja-you/blob/c6ee49eed55f3c4f26253b9082465a3ffb33295f/docs/human/phase-intents/PHASE-20261130-01.md)를 따른다. 기존 정책·담당자 TASK·PR·제품 코드·용어 원장 변경 없음. 기존 mock-only/P2 비활성 및 별도 구현 재개 승인 유지.
 
