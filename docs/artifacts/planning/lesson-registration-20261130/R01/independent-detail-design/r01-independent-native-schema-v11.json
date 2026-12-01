@@ -10341,7 +10341,8 @@
         },
         "next_action": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Current safe user-facing action from exact scoped existing guards and EP policy; safe catalog wording, no raw diagnostics. Not permission, auto retry, or a new mutation command. If no action verified, show HOLD/unknown rather than invented path."
         },
         "import_candidates": {
           "type": "array",
@@ -10358,6 +10359,28 @@
         },
         "read_execution": {
           "$ref": "#/$defs/ReadExecution"
+        },
+        "problem_records": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/HistoryItem"
+              },
+              {
+                "properties": {
+                  "record_kind": {
+                    "const": "ERROR"
+                  }
+                },
+                "required": [
+                  "record_kind"
+                ]
+              }
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
         }
       },
       "required": [
@@ -10827,7 +10850,7 @@
           }
         }
       ],
-      "description": "U12; U12: All exact accepted plan effects; live progress known steps only, historical result separate from access and current observation."
+      "description": "U12; U12: All exact accepted plan effects; live progress known steps only, historical result separate from access and current observation. U14: Optional problem_records derives only current relevant unresolved/affected qualified error events from retained history (safe per-goal projection); historical errors separately A25, preparation issues remain separate. No second stored error state. Current outcome/observation/access/cleanup and historical error cause independent."
     },
     "WorkView": {
       "type": "object",
@@ -14723,7 +14746,8 @@
             ]
           }
         }
-      ]
+      ],
+      "description": "Effect filter requires exact goal; validate immutable work membership, owner and permitted proof relationship before reading. Opaque cursor scoped to exact authorized selection and ordering, cannot reuse cross-scope."
     },
     "HistoryItem": {
       "type": "object",
@@ -14937,6 +14961,361 @@
             "checked_at"
           ],
           "additionalProperties": false
+        },
+        "approval_event": {
+          "type": "object",
+          "properties": {
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "APPROVED",
+                "INVALIDATED",
+                "REJECTED"
+              ]
+            },
+            "goal_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/UUID"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "reason_code": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "verdict",
+            "goal_ids"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "verdict": {
+                    "enum": [
+                      "INVALIDATED",
+                      "REJECTED"
+                    ]
+                  }
+                },
+                "required": [
+                  "verdict"
+                ]
+              },
+              "then": {
+                "required": [
+                  "reason_code"
+                ]
+              }
+            }
+          ],
+          "description": "Exact authorized subset of recorded goal_basis keys or recorded goal_ids, not a new approval; do not expose digest/token or raw input. Accepted frozen values via authorized W05 when retained; missing proof not fabricated."
+        },
+        "acceptance_event": {
+          "type": "object",
+          "properties": {
+            "decisions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "goal_id": {
+                    "$ref": "#/$defs/UUID"
+                  },
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "ACCEPTED",
+                      "NOT_ACCEPTED",
+                      "UNKNOWN"
+                    ]
+                  },
+                  "reason_code": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "goal_id",
+                  "decision"
+                ],
+                "additionalProperties": false,
+                "description": "Derived from original exact selected/accepted sets and immutable receipt if retained. UNKNOWN never rendered NOT_ACCEPTED. Reasons only from retained qualified original receipt/event; missing needed reason indicates coverage gap."
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "decisions"
+          ],
+          "additionalProperties": false,
+          "description": "Per-authorized-goal projection of exact recorded acceptance event; unique goal IDs enforced by gateway, not whole work outcome. Filtering must not turn partial or unknown acceptance into a false zero-admission result."
+        },
+        "command_event": {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "$ref": "#/$defs/UUID"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "RESERVED",
+                "COMMITTED",
+                "REJECTED",
+                "REPLAY",
+                "CONFLICT",
+                "UNKNOWN",
+                "EXPIRED"
+              ]
+            },
+            "reason_code": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "command_id",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "response_event": {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "$ref": "#/$defs/UUID"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "DELIVERED",
+                "FAILED",
+                "UNKNOWN"
+              ]
+            },
+            "reason_code": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "error_event": {
+          "type": "object",
+          "properties": {
+            "error_code": {
+              "type": "string",
+              "minLength": 1
+            },
+            "cause_certainty": {
+              "type": "string",
+              "enum": [
+                "CONFIRMED",
+                "UNKNOWN"
+              ]
+            },
+            "affected_goal_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/UUID"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            "action_code": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reason_code": {
+              "type": "string",
+              "minLength": 1
+            },
+            "stage": {
+              "type": "string",
+              "enum": [
+                "INPUT",
+                "PREPARATION",
+                "ACCESS",
+                "ADMISSION",
+                "EXECUTION",
+                "VERIFICATION",
+                "CLEANUP",
+                "OPERATIONS"
+              ]
+            },
+            "policy_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "EP01",
+                  "EP02",
+                  "EP03",
+                  "EP04",
+                  "EP05",
+                  "EP06",
+                  "EP07",
+                  "EP08",
+                  "EP09",
+                  "EP10",
+                  "EP11",
+                  "EP12"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "possible_goal_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/UUID"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            "field_path": {
+              "$ref": "#/$defs/Pointer"
+            }
+          },
+          "required": [
+            "error_code",
+            "cause_certainty",
+            "affected_goal_ids",
+            "stage",
+            "policy_refs",
+            "possible_goal_ids"
+          ],
+          "additionalProperties": false,
+          "description": "Only safe codes and exact authorized goal subset, optional exact path from record_scope. No raw provider error, secret, stack, input or other owner identifiers. Confirmed/possible arrays disjoint; projection subset does not claim no hidden/unknown impact."
+        },
+        "action_event": {
+          "type": "object",
+          "properties": {
+            "action_code": {
+              "type": "string",
+              "minLength": 1
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "REQUESTED",
+                "DONE",
+                "FAILED",
+                "UNKNOWN"
+              ]
+            },
+            "reason_code": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "action_code",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "cleanup_event": {
+          "type": "object",
+          "properties": {
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "DISPOSED",
+                "UNKNOWN",
+                "BLOCKED"
+              ]
+            },
+            "target_kind": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reason_code": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "verdict",
+            "target_kind"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "verdict": {
+                    "enum": [
+                      "UNKNOWN",
+                      "BLOCKED"
+                    ]
+                  }
+                },
+                "required": [
+                  "verdict"
+                ]
+              },
+              "then": {
+                "required": [
+                  "reason_code"
+                ]
+              }
+            }
+          ]
+        },
+        "retention_event": {
+          "type": "object",
+          "properties": {
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "HELD",
+                "MINIMIZED",
+                "PURGED",
+                "UNKNOWN"
+              ]
+            },
+            "reason_code": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "verdict"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "verdict": {
+                    "enum": [
+                      "HELD",
+                      "UNKNOWN"
+                    ]
+                  }
+                },
+                "required": [
+                  "verdict"
+                ]
+              },
+              "then": {
+                "required": [
+                  "reason_code"
+                ]
+              }
+            }
+          ]
         }
       },
       "required": [
@@ -15165,9 +15544,209 @@
               "prior_effect"
             ]
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "record_kind": {
+                "const": "APPROVAL"
+              }
+            },
+            "required": [
+              "record_kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "source",
+              "approval_event"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "approval_event"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "record_kind": {
+                "const": "ACCEPTANCE"
+              }
+            },
+            "required": [
+              "record_kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "source",
+              "acceptance_event"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "acceptance_event"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "record_kind": {
+                "const": "COMMAND"
+              }
+            },
+            "required": [
+              "record_kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "source",
+              "command_event"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "command_event"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "record_kind": {
+                "const": "RESPONSE"
+              }
+            },
+            "required": [
+              "record_kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "source",
+              "response_event"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "response_event"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "record_kind": {
+                "const": "ERROR"
+              }
+            },
+            "required": [
+              "record_kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "source",
+              "error_event"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "error_event"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "record_kind": {
+                "const": "ACTION"
+              }
+            },
+            "required": [
+              "record_kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "source",
+              "action_event"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "action_event"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "record_kind": {
+                "const": "CLEANUP"
+              }
+            },
+            "required": [
+              "record_kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "source",
+              "cleanup_event"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "cleanup_event"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "record_kind": {
+                "const": "RETENTION"
+              }
+            },
+            "required": [
+              "record_kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "source",
+              "retention_event"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "retention_event"
+              ]
+            }
+          }
         }
       ],
-      "description": "U12: Authorized exact work/goal/effect and linked proof only; minimal typed source/time/query scope/observation/judgment/effect/attempt/qualification. Query receipt.query_ref=record_id, observation query_ref exact prior QUERY; no raw payload/secret or unrelated scope. Original event, not current rewritten judgment. Historical qualification projections must identify exact proof and time; if required evidence is no longer available, report explicit unavailable/retention instead of fabricating a typed event. General history policy U14."
+      "description": "U12: Authorized exact work/goal/effect and linked proof only; minimal typed source/time/query scope/observation/judgment/effect/attempt/qualification. Query receipt.query_ref=record_id, observation query_ref exact prior QUERY; no raw payload/secret or unrelated scope. Original event, not current rewritten judgment. Historical qualification projections must identify exact proof and time; if required evidence is no longer available, report explicit unavailable/retention instead of fabricating a typed event. General history policy U14. U14: User-visible exact permitted historical event, not raw storage. APPROVAL/ACCEPTANCE/COMMAND/RESPONSE/ERROR/ACTION/CLEANUP/RETENTION have typed safe projections. Derive filtered goal membership from actual historical record, never from current state or title. Include only accessible exact proof refs, no request_key/digest/prep secret, credentials, full lesson archive, raw diagnostics, other owner or global incident/evaluation records. Missing necessary historical fact or redacted proof reported via HistoryView.coverage, not invented event or current outcome."
     },
     "HistoryView": {
       "type": "object",
@@ -15183,12 +15762,72 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 256
+        },
+        "coverage": {
+          "type": "string",
+          "enum": [
+            "RETAINED_ONLY",
+            "PARTIAL",
+            "UNAVAILABLE"
+          ]
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "required": [
-        "items"
+        "items",
+        "coverage"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "coverage": {
+                "enum": [
+                  "PARTIAL",
+                  "UNAVAILABLE"
+                ]
+              }
+            },
+            "required": [
+              "coverage"
+            ]
+          },
+          "then": {
+            "required": [
+              "reason_code"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "coverage": {
+                "const": "UNAVAILABLE"
+              }
+            },
+            "required": [
+              "coverage"
+            ]
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "maxItems": 0
+              }
+            },
+            "not": {
+              "required": [
+                "next_cursor"
+              ]
+            }
+          }
+        }
+      ],
+      "description": "RETAINED_ONLY = authorized currently available records for exact scope, including verified empty retained selection; never promises complete historic event population. PARTIAL = known or unverified required evidence gap while some safe items available; UNAVAILABLE = no reliable historic projection for exact authorized scope. Read failure is Problem, not successful empty. Coverage independent of page boundary, not a current state or proof of no effect. Cursor bound to exact owner/work/goal/effect/filter and stable recorded_at DESC, record_id DESC; not external causal order."
     },
     "StoredObservationQuery": {
       "type": "object",
@@ -15267,7 +15906,8 @@
         "code",
         "message"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Safe exact route/phase and catalog-coded error; message and reason from reviewed mapping, no raw provider/body/secret/stack text. retry_allowed=false never authorizes automatic retry; exact same command lookup/replay and independently allowed new read/request remain distinct."
     },
     "W02Path": {
       "type": "object",
@@ -20727,7 +21367,8 @@
       "required": [
         "verdict"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": " U14: Exact command_id correlation; record processing/replay/conflict separately from RESPONSE delivery; missing/expired/read failure never prove no commit. Preserve terminal receipt and unresolved command fence. No raw key in user projection."
     },
     "Store_facts_PREPARATION": {
       "type": "object",
@@ -21789,7 +22430,8 @@
           "items": {
             "$ref": "#/$defs/UUID"
           },
-          "minItems": 0
+          "minItems": 0,
+          "uniqueItems": true
         },
         "action_code": {
           "type": "string",
@@ -21798,14 +22440,61 @@
         "reason_code": {
           "type": "string",
           "minLength": 1
+        },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "INPUT",
+            "PREPARATION",
+            "ACCESS",
+            "ADMISSION",
+            "EXECUTION",
+            "VERIFICATION",
+            "CLEANUP",
+            "OPERATIONS"
+          ]
+        },
+        "policy_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "EP01",
+              "EP02",
+              "EP03",
+              "EP04",
+              "EP05",
+              "EP06",
+              "EP07",
+              "EP08",
+              "EP09",
+              "EP10",
+              "EP11",
+              "EP12"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "possible_goal_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UUID"
+          },
+          "minItems": 0,
+          "uniqueItems": true
         }
       },
       "required": [
         "error_code",
         "cause_certainty",
-        "affected_goal_ids"
+        "affected_goal_ids",
+        "stage",
+        "policy_refs",
+        "possible_goal_ids"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "U14 exact owner/service occurrence and work/goal/effect or affected access/material/command scope; stage and existing EP rules reflect event-time judgment, no arbitrary raw diagnostic payload. Confirmed affected goals and possible goals disjoint; verify exact membership/compatibility and independently qualify confirmed impact and cause. Empty goal sets allowed for exact non-goal scope, not proof of no impact. No error record alone determines attempt, result, permission, release or cleanup. Policy refs point to existing EP01..12; retain exact applied policy revision through source/proof, no new policy. Codes/action/reason from reviewed safe registry; no provider text, secrets, request body, stack trace or arbitrary link."
     },
     "Store_facts_INCIDENT": {
       "type": "object",
@@ -21841,7 +22530,8 @@
         "classification",
         "policy_ref"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": " U14: Service/owner exact incident correlation.incident_id plus immutable prior_record_id for later event and proof of affected scope. OPEN/MITIGATED/RESOLVED/UNKNOWN are operational judgments only. MITIGATED or RESOLVED requires qualified exact mitigation/resolution evidence; unresolved effects/claims, permission and goal verdict remain independently governed. No automatic alerts or privileged execution."
     },
     "Store_facts_ACTION": {
       "type": "object",
@@ -21871,7 +22561,8 @@
         "action_code",
         "verdict"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": " U14: Record exact permitted protection/housekeeping/operational action occurrence and independent committed or qualified evidence for DONE; REQUESTED/FAILED/UNKNOWN cannot prove effect. No external-write bypass or automatic resume; no duplicate action for same occurrence."
     },
     "Store_facts_MEASUREMENT": {
       "type": "object",
@@ -22061,7 +22752,7 @@
           }
         }
       ],
-      "description": "U13; U13: H04 physical retention/minimization/purge policy HOLD; require approved exact data purpose, references/proof/claim and applicable legal/backup conditions, verified independent physical result. HELD/UNKNOWN reason; pseudonym alone not anonymization. No generic expiry/automatic purge from logical deletion. Active and unresolved evidence protection."
+      "description": "U13; U13: H04 physical retention/minimization/purge policy HOLD; require approved exact data purpose, references/proof/claim and applicable legal/backup conditions, verified independent physical result. HELD/UNKNOWN reason; pseudonym alone not anonymization. No generic expiry/automatic purge from logical deletion. Active and unresolved evidence protection. U14: Protect exact active/required references, unresolved receipts/effects/claims and legal obligations; approved purpose-specific minimization/purge only with exact evidence. No blanket retention duration or automatic purge."
     },
     "Store_facts_BINDING": {
       "type": "object",
@@ -22916,7 +23607,8 @@
       "required": [
         "verdict"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": " U14: Exact command or attempt occurrence correlation; delivery event only, never proof of command commit, provider effect or absence; no raw response/body."
     },
     "Store_facts_EFFECT": {
       "type": "object",

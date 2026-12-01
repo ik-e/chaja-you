@@ -15,7 +15,8 @@
     "Native_schema_ref field or object uses one active native schema. Synthetic placeholder samples are documentation references only, not valid positive fixtures; row sample uses concrete referenced schema sample. Settings schema_version v1 remains separate from lesson_content v2.",
     "Closed native CommandKind; generated Store_ shapes in native schema derive from dictionary. Cross-field/business gateway rules remain independently mandatory.",
     "U09 PreparationOrigins shared native schema only; exact same semantic keys as actual apply_values, source/qualified evidence context validated by gateway; no new relation or raw values. field_requirements derived from exact registry only.",
-    "U10 one admission timestamp works.accepted_at, exact goal admission proof ref; no pending approval storage in base path, H03 held. Comparison/preview derived; accepted immutable input/consent/approval and minimal decision receipt only."
+    "U10 one admission timestamp works.accepted_at, exact goal admission proof ref; no pending approval storage in base path, H03 held. Comparison/preview derived; accepted immutable input/consent/approval and minimal decision receipt only.",
+    "U14 ERROR event includes exact stage, applied existing policy IDs, confirmed and possible affected goals; source/proof preserves revision. Existing history kinds and refs only; scoped user projection derives from immutable records, no second current error/incident store, no automatic retry/alerts."
   ],
   "schemas": {
     "material_ref": {
@@ -4392,7 +4393,8 @@
         }
       ],
       "conditions": [
-        "U05: command exact verdict independent of occurrence response; known commit/no-change from scoped receipt; rejected row resolution distinguishes actual rejection, verified failure/no-commit, and reconciled absence. Replay/key conflict/transport error cannot change prior terminal result. Unknown scope only fences conflicting write."
+        "U05: command exact verdict independent of occurrence response; known commit/no-change from scoped receipt; rejected row resolution distinguishes actual rejection, verified failure/no-commit, and reconciled absence. Replay/key conflict/transport error cannot change prior terminal result. Unknown scope only fences conflicting write.",
+        "Exact command_id correlation; record processing/replay/conflict separately from RESPONSE delivery; missing/expired/read failure never prove no commit. Preserve terminal receipt and unresolved command fence. No raw key in user projection."
       ],
       "sample": {
         "verdict": "RESERVED"
@@ -5034,12 +5036,12 @@
         },
         {
           "name": "affected_goal_ids",
-          "meaning": "영향 목표",
+          "meaning": "영향이 확인된 정확 목표 집합; 원인 확정 여부와 독립",
           "requiredness": "required",
           "condition": "optional unless stated",
           "change_contract": "authorized scoped change; schema applies at every write",
           "type": "array",
-          "range": "ordered unless explicitly a set; length >= 0",
+          "range": "exact unique UUID set, disjoint from possible_goal_ids",
           "sample": [],
           "items": {
             "type": "string",
@@ -5047,7 +5049,8 @@
             "sample": "00000000-0000-4000-8000-000000000011",
             "format": "uuid"
           },
-          "minItems": 0
+          "minItems": 0,
+          "uniqueItems": true
         },
         {
           "name": "action_code",
@@ -5070,13 +5073,123 @@
           "range": "nonempty UTF-8; platform limits only from versioned verified rules",
           "sample": "mock-choice-1",
           "minLength": 1
+        },
+        {
+          "name": "stage",
+          "meaning": "정확 오류 발생 단계",
+          "requiredness": "required",
+          "condition": "required for ERROR record; not a separate lifecycle axis",
+          "change_contract": "immutable event fact; writer validates exact scope and evidence",
+          "type": "string",
+          "range": [
+            "INPUT",
+            "PREPARATION",
+            "ACCESS",
+            "ADMISSION",
+            "EXECUTION",
+            "VERIFICATION",
+            "CLEANUP",
+            "OPERATIONS"
+          ],
+          "sample": "EXECUTION",
+          "enum": [
+            "INPUT",
+            "PREPARATION",
+            "ACCESS",
+            "ADMISSION",
+            "EXECUTION",
+            "VERIFICATION",
+            "CLEANUP",
+            "OPERATIONS"
+          ]
+        },
+        {
+          "name": "policy_refs",
+          "meaning": "적용한 기존 오류 정책 식별자",
+          "requiredness": "required",
+          "condition": "required for ERROR record; not a separate lifecycle axis",
+          "change_contract": "immutable event fact; writer validates exact scope and evidence",
+          "type": "array",
+          "range": "unique nonempty EP01..EP12 set; exact version from existing policy/source evidence",
+          "sample": [
+            "EP07",
+            "EP08"
+          ],
+          "items": {
+            "type": "string",
+            "enum": [
+              "EP01",
+              "EP02",
+              "EP03",
+              "EP04",
+              "EP05",
+              "EP06",
+              "EP07",
+              "EP08",
+              "EP09",
+              "EP10",
+              "EP11",
+              "EP12"
+            ],
+            "range": [
+              "EP01",
+              "EP02",
+              "EP03",
+              "EP04",
+              "EP05",
+              "EP06",
+              "EP07",
+              "EP08",
+              "EP09",
+              "EP10",
+              "EP11",
+              "EP12"
+            ],
+            "sample": "EP07"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        {
+          "name": "possible_goal_ids",
+          "meaning": "실제 영향이 아직 확인되지 않은 정확 목표 후보",
+          "requiredness": "required",
+          "condition": "required for ERROR record; not a separate lifecycle axis",
+          "change_contract": "immutable event fact; writer validates exact scope and evidence",
+          "type": "array",
+          "range": "exact unique UUID set, disjoint from affected_goal_ids",
+          "sample": [
+            "00000000-0000-4000-8000-000000000012"
+          ],
+          "items": {
+            "type": "string",
+            "format": "uuid",
+            "range": "non-nil UUID",
+            "sample": "00000000-0000-4000-8000-000000000012"
+          },
+          "minItems": 0,
+          "uniqueItems": true
         }
       ],
-      "conditions": [],
+      "conditions": [
+        "U14 exact owner/service occurrence and work/goal/effect or affected access/material/command scope; stage and existing EP rules reflect event-time judgment, no arbitrary raw diagnostic payload.",
+        "Confirmed affected goals and possible goals disjoint; verify exact membership/compatibility and independently qualify confirmed impact and cause. Empty goal sets allowed for exact non-goal scope, not proof of no impact. No error record alone determines attempt, result, permission, release or cleanup.",
+        "Policy refs point to existing EP01..12; retain exact applied policy revision through source/proof, no new policy. Codes/action/reason from reviewed safe registry; no provider text, secrets, request body, stack trace or arbitrary link."
+      ],
       "sample": {
-        "error_code": "mock-choice-1",
-        "cause_certainty": "CONFIRMED",
-        "affected_goal_ids": []
+        "error_code": "MOCK_EFFECT_UNKNOWN",
+        "cause_certainty": "UNKNOWN",
+        "affected_goal_ids": [
+          "00000000-0000-4000-8000-000000000011"
+        ],
+        "possible_goal_ids": [
+          "00000000-0000-4000-8000-000000000012"
+        ],
+        "stage": "EXECUTION",
+        "policy_refs": [
+          "EP07",
+          "EP08"
+        ]
       }
     },
     "facts_INCIDENT": {
@@ -5150,7 +5263,9 @@
           "minLength": 1
         }
       ],
-      "conditions": [],
+      "conditions": [
+        "Service/owner exact incident correlation.incident_id plus immutable prior_record_id for later event and proof of affected scope. OPEN/MITIGATED/RESOLVED/UNKNOWN are operational judgments only. MITIGATED or RESOLVED requires qualified exact mitigation/resolution evidence; unresolved effects/claims, permission and goal verdict remain independently governed. No automatic alerts or privileged execution."
+      ],
       "sample": {
         "state": "OPEN",
         "classification": "mock-choice-1",
@@ -5217,7 +5332,9 @@
           "minLength": 1
         }
       ],
-      "conditions": [],
+      "conditions": [
+        "Record exact permitted protection/housekeeping/operational action occurrence and independent committed or qualified evidence for DONE; REQUESTED/FAILED/UNKNOWN cannot prove effect. No external-write bypass or automatic resume; no duplicate action for same occurrence."
+      ],
       "sample": {
         "action_code": "mock-choice-1",
         "verdict": "REQUESTED"
@@ -5493,7 +5610,8 @@
         }
       ],
       "conditions": [
-        "U13: MINIMIZED/PURGED requires exact evidence and approved policy/verified references/purpose/legal/backup conditions; HELD/UNKNOWN reason. H04 details still HOLD; no purge from elapsed time or logical deletion alone. Keep active anchors, unresolved claims/receipts, cleanup and dependent minimum proof; no complete old body archive."
+        "U13: MINIMIZED/PURGED requires exact evidence and approved policy/verified references/purpose/legal/backup conditions; HELD/UNKNOWN reason. H04 details still HOLD; no purge from elapsed time or logical deletion alone. Keep active anchors, unresolved claims/receipts, cleanup and dependent minimum proof; no complete old body archive.",
+        "Protect exact active/required references, unresolved receipts/effects/claims and legal obligations; approved purpose-specific minimization/purge only with exact evidence. No blanket retention duration or automatic purge."
       ],
       "sample": {
         "verdict": "HELD",
@@ -6746,7 +6864,8 @@
         }
       ],
       "conditions": [
-        "correlation.occurrence_id required; result not inferred from delivery"
+        "correlation.occurrence_id required; result not inferred from delivery",
+        "Exact command or attempt occurrence correlation; delivery event only, never proof of command commit, provider effect or absence; no raw response/body."
       ],
       "sample": {
         "verdict": "DELIVERED"

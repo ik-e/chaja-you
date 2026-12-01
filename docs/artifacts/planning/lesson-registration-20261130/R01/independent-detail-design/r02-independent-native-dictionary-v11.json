@@ -1779,7 +1779,7 @@
       },
       "separation_reason": "내부 쓰기/일괄 수락 영수증·중복 방지의 독립 수명; no duplicate per-work payload",
       "lifecycle": "reserved → committed/rejected → expired minimized; unresolved reservation held",
-      "retention": "Exact unresolved command reservations and needed proof protected; expiry duration H04/policy pending; never invent universal 30d.; U05 retain unresolved/needed proof and exact non-reuse fence, no blanket duration adopted; prior result independent of current copy."
+      "retention": "Exact unresolved command reservations and needed proof protected; expiry duration H04/policy pending; never invent universal 30d.; U05 retain unresolved/needed proof and exact non-reuse fence, no blanket duration adopted; prior result independent of current copy.; U14: Unresolved exact commands never expire/release by delivery failure, read failure, operational resolution or timeout. A15 result and current projections remain independent."
     },
     {
       "name": "history",
@@ -1952,7 +1952,7 @@
           "allowed_values": "object; schema correlation; unknown fields rejected unless defined dynamic map",
           "sample": {},
           "default_or_generation": "'{}'::jsonb",
-          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition; U14: Exact occurrence and command/attempt/incident/prior proof where applicable, no duplicate same occurrence, no content-only dedup.",
           "constraints": [
             "CHECK (jsonb_typeof(correlation) = 'object')"
           ],
@@ -1976,7 +1976,7 @@
             "query_result": "RETURNED"
           },
           "default_or_generation": "none; supplied by authorized writer",
-          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition; U14: Immutable event payload, kind-specific typed minimum; ERROR stage/policy/impact sets in existing JSONB only. No raw diagnostic or arbitrary text.",
           "constraints": [
             "CHECK (jsonb_typeof(facts) = 'object')"
           ],
@@ -2062,7 +2062,8 @@
       "relationships_and_constraints": [
         "CHECK ((scope_kind = 'OWNER') = (owner_ref IS NOT NULL))",
         "U12 exact QUERY/OBSERVATION/QUALIFICATION proof chain, original UNKNOWN judgment link and I-023 scoped retirement. Protect active APPLIED anchors, retirement proof and unresolved effect refs from normal purge. Actual H04/PG/privileges/load pending.",
-        "U13 exact approved impact once in MUTATION history, logical closure vs disposal separate, protect unresolved receipt/effect/claim, active APPLIED anchors, scoped retirement and required minimum proof across inactive objects. H04 actual policy/physical purge pending."
+        "U13 exact approved impact once in MUTATION history, logical closure vs disposal separate, protect unresolved receipt/effect/claim, active APPLIED anchors, scoped retirement and required minimum proof across inactive objects. H04 actual policy/physical purge pending.",
+        "U14 exact record_kind/facts shape validated by gateway (Store_record_facts anyOf alone is not discriminator); ERROR stage, existing policy IDs, exact unique/disjoint confirmed/possible goal sets, qualified cause and confirmed impact separately. Scope and proof graph exact; immutable occurrence dedup under writer authority, not by equal content. User projections only authorized history and compatible proof. INCIDENT/ACTION resolution proof separate from goal/claim; no raw error or second incident/error table."
       ],
       "indexes": [
         {
@@ -2094,7 +2095,7 @@
       },
       "separation_reason": "reuse existing history as independent durable log; do not add operation_records duplicate; covers non-work and ownerless records",
       "lifecycle": "append immutable fact → later correction/resolution event → purpose-limited controlled minimize/purge",
-      "retention": "H04/H05 policy/authorization/backup pending; preserve needed evidence across active data/receipt deletion"
+      "retention": "H04/H05 policy/authorization/backup pending; preserve needed evidence across active data/receipt deletion; U14: Preserve minimum necessary exact active APPLIED anchors, approval/admission, unresolved commands/effects/claims and retirement/cleanup proof. Known/unknown retention gaps explicit in authorized A25; H04/H05 legal/backup/duration/authorization and physical minimization/purge remain HOLD, no automatic alert or permanent archive license."
     }
   ],
   "structured_payload_ref": "r02-independent-native-structures-v11.json",
