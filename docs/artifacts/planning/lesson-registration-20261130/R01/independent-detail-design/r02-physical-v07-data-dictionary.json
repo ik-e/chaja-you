@@ -1,0 +1,2540 @@
+{
+  "id": "R02-INDEPENDENT-PHYSICAL-V07",
+  "date": "2026-12-01",
+  "owner": "R01",
+  "task_ref": "TASK-058",
+  "status": "consolidated_ten_relation_candidate_not_adopted_not_runtime_verified",
+  "authority": {
+    "ref": "4a9161320b7f3b6d2613f380cc29d0852205f135",
+    "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-minimality-review.json"
+  },
+  "inputs": {
+    "ddl": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-nine-schema.sql",
+      "ref": "2b513fd1a5641352fb6aab656723848c898a86e0",
+      "blob": "339222fa211ef082d4e7c0534e9e997debfbd524"
+    },
+    "dict": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-nine-data-dictionary.json",
+      "ref": "2b513fd1a5641352fb6aab656723848c898a86e0",
+      "blob": "89ca953230cd82261fe738e82293ad7887914236"
+    },
+    "schema": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-nine-json-schemas.json",
+      "ref": "2b513fd1a5641352fb6aab656723848c898a86e0",
+      "blob": "33c62763b85a9c66d15efa9a5a74e055e1d87595"
+    },
+    "v06": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r01-independent-baseline-v06.json",
+      "ref": "2b513fd1a5641352fb6aab656723848c898a86e0",
+      "blob": "6592ccd478ade8da4c64c4d3a3e385a4bd3db648"
+    },
+    "dc": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-data-contract-v05.json",
+      "ref": "2b513fd1a5641352fb6aab656723848c898a86e0",
+      "blob": "c9c4d8e6cf6b9e72be43a337214768cce451b247"
+    },
+    "cross": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r01-independent-cross-validation-v01.json",
+      "ref": "2b513fd1a5641352fb6aab656723848c898a86e0",
+      "blob": "acce516cdc99a7b7636567f2d2b90448099cf7b2"
+    },
+    "criteria": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-physical-design-criteria.json",
+      "ref": "2b513fd1a5641352fb6aab656723848c898a86e0",
+      "blob": "a055f752d4ece006c7ad64b9e217d8343c3973d1"
+    },
+    "api": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r03-independent-api-detail-v02.json",
+      "ref": "2b513fd1a5641352fb6aab656723848c898a86e0",
+      "blob": "21903ab373fe88c9cbbcf27793f584bb40368475"
+    },
+    "service": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r03-independent-service-process-detail.json",
+      "ref": "2b513fd1a5641352fb6aab656723848c898a86e0",
+      "blob": "a3fd64357b8dd0f025350d4670fbf4cf7a031f77"
+    },
+    "legacy": {
+      "path": "product/lesson-registration/src/lesson_registration/app/store/schema.sql",
+      "ref": "2b513fd1a5641352fb6aab656723848c898a86e0",
+      "blob": "0443e3ae9614dbcdae268b1b392f445d3d54848b"
+    },
+    "wire": {
+      "path": "docs/artifacts/design/lesson-registration-20261124/data-schema-v4.1.json",
+      "ref": "2b513fd1a5641352fb6aab656723848c898a86e0",
+      "blob": "de6c147216ee68bae75a9d18f9127c327701fa5a"
+    }
+  },
+  "selection": {
+    "candidate": 10,
+    "domain": 9,
+    "compatibility": 1,
+    "alternative": 11,
+    "baseline_preserved": "existing SQLite storage and wire remain until cutover; no claim of absolute minimum"
+  },
+  "tables": [
+    {
+      "name": "accounts",
+      "role_and_meaning": "자체 이용 계정 식별·소유·권리 제한",
+      "row_granularity": "검증된 자체 계정 1개",
+      "fields": [
+        {
+          "name": "account_id",
+          "type": "uuid",
+          "requiredness": "required",
+          "meaning": "안정 자체 계정 ID",
+          "allowed_values": "UUID; non-nil; stable exact identifier",
+          "sample": "00000000-0000-4000-8000-000000000001",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "immutable; first verified account creation",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "issuer",
+          "type": "text",
+          "requiredness": "required",
+          "meaning": "자체 인증 발급자 식별",
+          "allowed_values": "nonempty exact UTF-8 string; normalized only by documented contract",
+          "sample": "mock-auth",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (btrim(issuer) <> '')"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "subject",
+          "type": "text",
+          "requiredness": "required",
+          "meaning": "발급자가 확인한 자체 인증 주체; 원문 비밀번호 아님",
+          "allowed_values": "nonempty exact UTF-8 string; normalized only by documented contract",
+          "sample": "synthetic-subject-1",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (btrim(subject) <> '')"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "lifecycle",
+          "type": "text",
+          "requiredness": "required",
+          "meaning": "자체 계정 생애주기(ST11)",
+          "allowed_values": [
+            "ACTIVE",
+            "DELETING",
+            "DELETED"
+          ],
+          "sample": "ACTIVE",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (lifecycle IN ('ACTIVE', 'DELETING', 'DELETED'))"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "settings",
+          "type": "jsonb",
+          "requiredness": "required",
+          "meaning": "승인된 이용 설정만",
+          "allowed_values": "object; schema settings; unknown fields rejected unless defined dynamic map",
+          "sample": {
+            "schema_version": "v1"
+          },
+          "default_or_generation": "'{}'::jsonb",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (jsonb_typeof(settings) = 'object')"
+          ],
+          "schema_ref": "settings",
+          "condition": "empty object means no explicit settings",
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "deletion_gate",
+          "type": "jsonb",
+          "requiredness": "nullable_or_conditional",
+          "meaning": "삭제 수락 전 정확한 충돌 범위 제한·근거",
+          "allowed_values": "object; schema deletion_gate; unknown fields rejected unless defined dynamic map",
+          "sample": null,
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (jsonb_typeof(deletion_gate) = 'object')"
+          ],
+          "schema_ref": "deletion_gate",
+          "condition": "present only when active restriction required",
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "requiredness": "required",
+          "meaning": "계정 식별 확정 시각",
+          "allowed_values": "finite UTC instant; original event time distinct from ingest time",
+          "sample": "2026-12-01T09:00:00Z",
+          "default_or_generation": "CURRENT_TIMESTAMP",
+          "change_contract": "immutable",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        }
+      ],
+      "primary_key": [
+        "account_id"
+      ],
+      "relationships_and_constraints": [
+        "UNIQUE (issuer, subject)"
+      ],
+      "indexes": [],
+      "workload": {
+        "data_volume": "A active + purpose-limited anchors",
+        "read_profile": "every authenticated transaction uses PK; list only own",
+        "write_profile": "rare account/settings/gate/lifecycle changes",
+        "change_characteristics": "stable identity; short owner lock for own-data changes",
+        "load_considerations": "avoid lock across external IO; measure same-owner concurrency",
+        "measurement_status": "hypothesis_not_measured"
+      },
+      "separation_reason": "계정 자체 독립 생애주기 및 소유 FK 필요",
+      "lifecycle": "verified create → active → deleting → deleted; actual rights loss restricts immediately",
+      "retention": "no unnecessary authentication identifiers after purpose ends; safe references and legal H04"
+    },
+    {
+      "name": "lessons",
+      "role_and_meaning": "레슨별 독립 통합 입력과 편집본·최신본·반영본",
+      "row_granularity": "레슨 1개, 저장본은 각 최대 1개",
+      "fields": [
+        {
+          "name": "lesson_id",
+          "type": "uuid",
+          "requiredness": "required",
+          "meaning": "첫 유효 저장 시 확보하는 안정 ID",
+          "allowed_values": "UUID; non-nil; stable exact identifier",
+          "sample": "00000000-0000-4000-8000-000000000002",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "immutable; remains when copies empty",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "owner_id",
+          "type": "uuid",
+          "requiredness": "required",
+          "meaning": "자체 계정 소유자",
+          "allowed_values": "UUID; non-nil; stable exact identifier",
+          "sample": "00000000-0000-4000-8000-000000000001",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "immutable; server-derived",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "lifecycle",
+          "type": "text",
+          "requiredness": "required",
+          "meaning": "레슨 생애주기(ST12)",
+          "allowed_values": [
+            "ACTIVE",
+            "DELETING",
+            "DELETED"
+          ],
+          "sample": "ACTIVE",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (lifecycle IN ('ACTIVE', 'DELETING', 'DELETED'))"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "copies",
+          "type": "jsonb",
+          "requiredness": "required",
+          "meaning": "종류별 독립 JSONB; absent key != present empty object",
+          "allowed_values": "object; schema lesson_copies; unknown fields rejected unless defined dynamic map",
+          "sample": {
+            "DRAFT": {
+              "content": {
+                "schema_version": "v1",
+                "common": {
+                  "instructor.display_name": {
+                    "presence": "VALUE",
+                    "value": "예시 강사"
+                  },
+                  "lesson.title": {
+                    "presence": "VALUE",
+                    "value": "보컬 레슨"
+                  },
+                  "lesson.price": {
+                    "presence": "VALUE",
+                    "value": {
+                      "amount": 200000,
+                      "currency": "KRW",
+                      "basis": "PACKAGE",
+                      "sessions": 4,
+                      "minutes_per_session": 60
+                    }
+                  },
+                  "lesson.materials": {
+                    "presence": "VALUE",
+                    "value": [
+                      {
+                        "material_id": "00000000-0000-4000-8000-000000000003",
+                        "role": "LISTING_MAIN",
+                        "position": 0
+                      }
+                    ]
+                  }
+                },
+                "overrides": {}
+              },
+              "base_latest_change_no": 1,
+              "saved_at": "2026-12-01T09:01:00Z"
+            },
+            "LATEST": {
+              "content": {
+                "schema_version": "v1",
+                "common": {
+                  "instructor.display_name": {
+                    "presence": "VALUE",
+                    "value": "예시 강사"
+                  },
+                  "lesson.title": {
+                    "presence": "VALUE",
+                    "value": "보컬 레슨"
+                  },
+                  "lesson.price": {
+                    "presence": "VALUE",
+                    "value": {
+                      "amount": 200000,
+                      "currency": "KRW",
+                      "basis": "PACKAGE",
+                      "sessions": 4,
+                      "minutes_per_session": 60
+                    }
+                  },
+                  "lesson.materials": {
+                    "presence": "VALUE",
+                    "value": [
+                      {
+                        "material_id": "00000000-0000-4000-8000-000000000003",
+                        "role": "LISTING_MAIN",
+                        "position": 0
+                      }
+                    ]
+                  }
+                },
+                "overrides": {}
+              },
+              "confirmed_at": "2026-12-01T09:00:00Z"
+            },
+            "APPLIED": {
+              "targets": {
+                "00000000-0000-4000-8000-000000000005": {
+                  "facts": {
+                    "/listing/title": {
+                      "obs.title": {
+                        "last_confirmed": {
+                          "verdict": "PRESENT",
+                          "value": "보컬 레슨",
+                          "evidence_id": "00000000-0000-4000-8000-000000000011",
+                          "confirmed_at": "2026-12-01T09:03:00Z",
+                          "order_ref": "mock-observation-1"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default_or_generation": "'{}'::jsonb",
+          "change_contract": "owner save DRAFT; explicit commit LATEST; exact confirmed observation APPLIED; patch current locked row, never whole stale document",
+          "constraints": [
+            "CHECK ((copies - ARRAY['DRAFT','LATEST','APPLIED']::text[]) = '{}'::jsonb)",
+            "CHECK (NOT (copies ? 'DRAFT') OR jsonb_typeof(copies->'DRAFT') = 'object')",
+            "CHECK (NOT (copies ? 'LATEST') OR jsonb_typeof(copies->'LATEST') = 'object')",
+            "CHECK (NOT (copies ? 'APPLIED') OR jsonb_typeof(copies->'APPLIED') = 'object')",
+            "CHECK (jsonb_typeof(copies) = 'object')"
+          ],
+          "schema_ref": "lesson_copies",
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "draft_generation",
+          "type": "bigint",
+          "requiredness": "required",
+          "meaning": "편집본 CAS 세대; 삭제/재생성 시에도 증가",
+          "allowed_values": "integer 0..9007199254740991; lossless JSON number in candidate; server-managed generation/number; no wrap",
+          "sample": 2,
+          "default_or_generation": "0",
+          "change_contract": "rotate on actual draft write/discard; not on repeat/no-op",
+          "constraints": [
+            "CHECK (draft_generation >= 0)",
+            "CHECK (draft_generation <= 9007199254740991)"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "last_save_token",
+          "type": "text",
+          "requiredness": "nullable_or_conditional",
+          "meaning": "최근 실제 편집 저장 요청 식별; 영수증과 구별",
+          "allowed_values": "opaque exact Unicode string length 1..64 code points; no UUID or trim normalization; NULL if absent",
+          "sample": "save-attempt-a",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "atomic with current edit content/generation; compare exact raw token, no full command receipt; different attempt token not proof of save",
+          "constraints": [
+            "CHECK NULL or char_length 1..64"
+          ],
+          "schema_ref": null,
+          "condition": "last successfully stored open draft token when provided; clear only according to exact saved edit contract",
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "latest_change_no",
+          "type": "bigint",
+          "requiredness": "required",
+          "meaning": "최신본 변경 식별 번호; 과거 본문 버전 테이블 아님",
+          "allowed_values": "integer 0..9007199254740991; lossless JSON number in candidate; server-managed generation/number; no wrap",
+          "sample": 1,
+          "default_or_generation": "0",
+          "change_contract": "increment on actual explicit latest change; no wrap; exact API exposure HOLD",
+          "constraints": [
+            "CHECK (latest_change_no >= 0)",
+            "CHECK (latest_change_no <= 9007199254740991)"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "shared_target_links",
+          "type": "jsonb",
+          "requiredness": "required",
+          "meaning": "정확 확인된 공유 외부 프로필 관계만; 개별 등록물 정본은 external_targets.lesson_id",
+          "allowed_values": "object; schema shared_links; unknown fields rejected unless defined dynamic map",
+          "sample": {},
+          "default_or_generation": "'{}'::jsonb",
+          "change_contract": "verified explicit relation/guard update; no inference by title",
+          "constraints": [
+            "CHECK (jsonb_typeof(shared_target_links) = 'object')"
+          ],
+          "schema_ref": "shared_links",
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "deletion_gate",
+          "type": "jsonb",
+          "requiredness": "nullable_or_conditional",
+          "meaning": "수락 전 충돌 제한 및 정리 근거",
+          "allowed_values": "object; schema deletion_gate; unknown fields rejected unless defined dynamic map",
+          "sample": null,
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (jsonb_typeof(deletion_gate) = 'object')"
+          ],
+          "schema_ref": "deletion_gate",
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "requiredness": "required",
+          "meaning": "최근 실제 레슨 데이터 변경(전체)",
+          "allowed_values": "finite UTC instant; original event time distinct from ingest time",
+          "sample": "2026-12-01T09:05:00Z",
+          "default_or_generation": "CURRENT_TIMESTAMP",
+          "change_contract": "actual scoped update only; not CAS",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        }
+      ],
+      "primary_key": [
+        "lesson_id"
+      ],
+      "relationships_and_constraints": [
+        "UNIQUE (owner_id, lesson_id)",
+        "FOREIGN KEY (owner_id) REFERENCES accounts(account_id)",
+        "CHECK (NOT (copies ? 'LATEST') OR latest_change_no > 0)",
+        "CHECK (last_save_token IS NULL OR copies ? 'DRAFT')"
+      ],
+      "indexes": [
+        {
+          "name": "lessons_owner_updated_idx",
+          "keys": "owner_id, updated_at DESC, lesson_id",
+          "where": "lifecycle = 'ACTIVE'",
+          "why": "owner-scoped active list and stable paging"
+        }
+      ],
+      "workload": {
+        "data_volume": "L total lessons; max 3 current copies; JSON text bytes = sum of current body + metadata",
+        "read_profile": "list narrow projection; detail by owner/id; exact path reverse queries only when required",
+        "write_profile": "autosave high, explicit commit and readback occasional; no history body accumulation",
+        "change_characteristics": "DRAFT/LATEST/APPLIED same row lock; patch only respective paths; draft generation and latest change independently checked",
+        "load_considerations": "JSONB rewrite/TOAST/WAL, list projection, row lock wait; compare separate columns same row if measured material",
+        "measurement_status": "hypothesis_not_measured"
+      },
+      "separation_reason": "D12 A selected; no separate copy/profile/version tables",
+      "lifecycle": "first valid save → active even empty copies; explicit delete distinct from draft discard",
+      "retention": "active data purge by scope, protect accepted inputs and history independently; H04"
+    },
+    {
+      "name": "materials",
+      "role_and_meaning": "불변 내부 자료 객체와 권리/파기 예약",
+      "row_granularity": "계정 소유의 불변 파일 1개; 외부 URL은 별도 typed ref 가능",
+      "fields": [
+        {
+          "name": "material_id",
+          "type": "uuid",
+          "requiredness": "required",
+          "meaning": "불변 자료 ID",
+          "allowed_values": "UUID; non-nil; stable exact identifier",
+          "sample": "00000000-0000-4000-8000-000000000003",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "owner_id",
+          "type": "uuid",
+          "requiredness": "required",
+          "meaning": "자료 소유 계정",
+          "allowed_values": "UUID; non-nil; stable exact identifier",
+          "sample": "00000000-0000-4000-8000-000000000001",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "immutable",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "legacy_asset_id",
+          "type": "text",
+          "meaning": "기존 불변 AssetRef의 외부 wire ID; 새 material_id와 동일 의미 아님",
+          "requiredness": "nullable_or_conditional",
+          "allowed_values": "opaque legacy Id length 1..256; unique when present",
+          "sample": "asset-legacy-a",
+          "default_or_generation": "none; preserve source system ID or exact newly assigned legacy ID",
+          "change_contract": "immutable after legacy ingest or approved migration",
+          "constraints": [
+            "UNIQUE; pair with legacy_rights_confirmed"
+          ],
+          "condition": "always unless nullable",
+          "schema_ref": null,
+          "basis": "CV03/04/06/07/08/09/11; API detail v0.2; independent candidate"
+        },
+        {
+          "name": "legacy_rights_confirmed",
+          "type": "boolean",
+          "meaning": "기존 AssetRef에서 기록된 당시 확인값; 현재 사용 허용은 media_meta와 최신 적격 권리 근거로 별도 판단",
+          "requiredness": "nullable_or_conditional",
+          "allowed_values": "true/false, NULL exactly when no legacy_asset_id",
+          "sample": true,
+          "default_or_generation": "none; actual existing proof value, never fabricated",
+          "change_contract": "immutable historical wire projection; no permission grant",
+          "constraints": [
+            "CHECK paired nullability"
+          ],
+          "condition": "always unless nullable",
+          "schema_ref": null,
+          "basis": "CV03/04/06/07/08/09/11; API detail v0.2; independent candidate"
+        },
+        {
+          "name": "blob_ref",
+          "type": "text",
+          "requiredness": "required",
+          "meaning": "비공개 객체 저장소 locator; 서명 URL/비밀 제외",
+          "allowed_values": "nonempty exact UTF-8 string; normalized only by documented contract",
+          "sample": "objects/synthetic-3",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (btrim(blob_ref) <> '')"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "digest",
+          "type": "text",
+          "requiredness": "required",
+          "meaning": "불변 바이트 SHA-256",
+          "allowed_values": "64 lowercase hex; verified from bytes",
+          "sample": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "immutable",
+          "constraints": [
+            "CHECK (digest ~ '^[0-9a-f]{64}$')",
+            "CHECK (btrim(digest) <> '')"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "media_type",
+          "type": "text",
+          "requiredness": "required",
+          "meaning": "실제 확인 MIME type",
+          "allowed_values": "nonempty exact UTF-8 string; normalized only by documented contract",
+          "sample": "image/png",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (btrim(media_type) <> '')"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "size_bytes",
+          "type": "bigint",
+          "requiredness": "required",
+          "meaning": "파일 바이트 수",
+          "allowed_values": "integer 0..9007199254740991; lossless JSON number in candidate; immutable verified byte count, provider limit separately verified",
+          "sample": 120000,
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "immutable; actual upload limits per rule",
+          "constraints": [
+            "CHECK (size_bytes >= 0)",
+            "CHECK (size_bytes <= 9007199254740991)"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "media_meta",
+          "type": "jsonb",
+          "requiredness": "required",
+          "meaning": "자료 규격·권리·공개/증빙 목적",
+          "allowed_values": "object; schema media_meta; unknown fields rejected unless defined dynamic map",
+          "sample": {
+            "width": 652,
+            "height": 488,
+            "rights_state": "NEEDS_CONFIRMATION"
+          },
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (jsonb_typeof(media_meta) = 'object')"
+          ],
+          "schema_ref": "media_meta",
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "storage_state",
+          "type": "text",
+          "requiredness": "required",
+          "meaning": "실제 파기 관리 기술 상태",
+          "allowed_values": [
+            "AVAILABLE",
+            "RETIRING",
+            "DISPOSED"
+          ],
+          "sample": "AVAILABLE",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (storage_state IN ('AVAILABLE', 'RETIRING', 'DISPOSED'))"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "cleanup",
+          "type": "jsonb",
+          "requiredness": "nullable_or_conditional",
+          "meaning": "정리 예약/완료/불명 근거",
+          "allowed_values": "object; schema cleanup; unknown fields rejected unless defined dynamic map",
+          "sample": null,
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (jsonb_typeof(cleanup) = 'object')"
+          ],
+          "schema_ref": "cleanup",
+          "condition": "required RETIRING/DISPOSED; absent AVAILABLE; actual disposal evidence required DISPOSED",
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "requiredness": "required",
+          "meaning": "자료 등록 시각",
+          "allowed_values": "finite UTC instant; original event time distinct from ingest time",
+          "sample": "2026-12-01T09:00:00Z",
+          "default_or_generation": "CURRENT_TIMESTAMP",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        }
+      ],
+      "primary_key": [
+        "material_id"
+      ],
+      "relationships_and_constraints": [
+        "UNIQUE (owner_id, material_id)",
+        "FOREIGN KEY (owner_id) REFERENCES accounts(account_id)",
+        "CHECK ((storage_state = 'AVAILABLE') = (cleanup IS NULL))",
+        "CHECK (storage_state <> 'DISPOSED' OR (cleanup ? 'evidence_id'))",
+        "legacy_asset_id exact opaque alias unique; material bytes and immutable digest/mime/dimensions must remain reconstructable while legacy source reference retained; current rights separate; owner+material locks protect ordered array references"
+      ],
+      "indexes": [
+        {
+          "name": "materials_owner_digest_idx",
+          "keys": "owner_id, digest",
+          "where": null,
+          "why": "within-owner reuse lookup; no cross-owner exposure"
+        }
+      ],
+      "workload": {
+        "data_volume": "M current/retained immutable files, binary outside DB",
+        "read_profile": "exact ref and owner digest lookup; reference reverse query at retirement; legacy source material refs resolve by material PK and verified legacy alias",
+        "write_profile": "create and rights/cleanup rare; bytes not overwritten",
+        "change_characteristics": "immutable bytes; same-owner transaction gate protects reference/retirement; historical legacy rights projection immutable; current use checks fresh rights",
+        "load_considerations": "object-store capacity separate from DB; JSON reference scan and rights enforcement",
+        "measurement_status": "hypothesis_not_measured"
+      },
+      "separation_reason": "자료의 파일 수명 및 재사용을 레슨과 구별; 파일 중복 금지 강제 아님",
+      "lifecycle": "available → retiring reservation → verified disposed; unknown stays retiring",
+      "retention": "valid reference/approved input protected; actual blob and backup cleanup separately verified"
+    },
+    {
+      "name": "legacy_sources",
+      "role_and_meaning": "기존 H1~H3 독립 불변 원본 정본과 H4/H5 source_id 참조. 레슨의 네 번째 저장본이나 모든 과거 최신본 아님.",
+      "row_granularity": "one immutable legacy SourceView per source_id; multiple sources independent of lesson; N sources per verified owner",
+      "fields": [
+        {
+          "name": "source_id",
+          "type": "text COLLATE \"C\"",
+          "meaning": "기존 opaque source ID; wire round trip 및 전역 중복 방지",
+          "requiredness": "required",
+          "allowed_values": "1..256 Unicode chars, exact binary ordering, nonempty",
+          "sample": "source-legacy-a",
+          "default_or_generation": "H1 server legacy new_id or exact migrated ID",
+          "change_contract": "immutable; no implicit UUID conversion",
+          "constraints": [
+            "PK",
+            "UNIQUE(owner_id,source_id)"
+          ],
+          "condition": "always unless nullable",
+          "schema_ref": null,
+          "basis": "CV03/04/06/07/08/09/11; API detail v0.2; independent candidate"
+        },
+        {
+          "name": "owner_id",
+          "type": "uuid",
+          "meaning": "검증된 자체 계정 소유자; 기존 owner_ref mapping separate evidence",
+          "requiredness": "required",
+          "allowed_values": "non-nil UUID exact owner",
+          "sample": "00000000-0000-4000-8000-000000000001",
+          "default_or_generation": "authenticated owner; migration owner mapping verified",
+          "change_contract": "immutable; no cross-owner transfer",
+          "constraints": [
+            "FK accounts"
+          ],
+          "condition": "always unless nullable",
+          "schema_ref": null,
+          "basis": "CV03/04/06/07/08/09/11; API detail v0.2; independent candidate"
+        },
+        {
+          "name": "previous_source_id",
+          "type": "text COLLATE \"C\"",
+          "meaning": "선행 불변 원본 ID; 독립 history chain",
+          "requiredness": "nullable_or_conditional",
+          "allowed_values": "NULL or exact same-owner existing source Id",
+          "sample": "source-legacy-prev",
+          "default_or_generation": "H1 request optional; omit on response if NULL",
+          "change_contract": "immutable; prior source must exist and acyclic",
+          "constraints": [
+            "composite FK (owner_id,previous_source_id)",
+            "no self link"
+          ],
+          "condition": "always unless nullable",
+          "schema_ref": null,
+          "basis": "CV03/04/06/07/08/09/11; API detail v0.2; independent candidate"
+        },
+        {
+          "name": "raw_text",
+          "type": "text",
+          "meaning": "원본의 정확한 원문; Unicode 문자열 그대로",
+          "requiredness": "required",
+          "allowed_values": "legacy SourceInput raw_text string; blank permitted only with rights-confirmed valid assets at creation",
+          "sample": "보컬 레슨 원본",
+          "default_or_generation": "H1 input; no normalization",
+          "change_contract": "immutable; authorized retention deletion only",
+          "constraints": [
+            "gateway enforces H1 text-or-valid-asset"
+          ],
+          "condition": "always unless nullable",
+          "schema_ref": null,
+          "basis": "CV03/04/06/07/08/09/11; API detail v0.2; independent candidate"
+        },
+        {
+          "name": "ordered_material_ids",
+          "type": "uuid[]",
+          "meaning": "기존 reuse asset 순서 뒤에 신규 part 순서. material aliases로 정확 AssetRef[] 복원",
+          "requiredness": "required",
+          "allowed_values": "one-dimensional ordered non-null distinct non-nil material UUIDs, zero allowed; owner exact; no invented max",
+          "sample": [
+            "00000000-0000-4000-8000-000000000003"
+          ],
+          "default_or_generation": "default []; H1 validated materials in exact order",
+          "change_contract": "immutable; reference and material retirement locks in same transaction",
+          "constraints": [
+            "CHECK 1D,no NULL; per-element existence/owner/rights/uniqueness gateway; no element FK"
+          ],
+          "condition": "always unless nullable",
+          "schema_ref": null,
+          "basis": "CV03/04/06/07/08/09/11; API detail v0.2; independent candidate"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "meaning": "기존 UTC 생성 시각; H2 descending timestamp/source_id ordering",
+          "requiredness": "required",
+          "allowed_values": "canonical UTC seconds; migration must preserve exact old wire string and sort or keep legacy boundary",
+          "sample": "2026-12-01T09:00:00Z",
+          "default_or_generation": "H1 server clock or exact approved migrated time",
+          "change_contract": "immutable",
+          "constraints": [
+            "CHECK date_trunc second",
+            "owner,time,id index"
+          ],
+          "condition": "always unless nullable",
+          "schema_ref": null,
+          "basis": "CV03/04/06/07/08/09/11; API detail v0.2; independent candidate"
+        }
+      ],
+      "primary_key": [
+        "source_id"
+      ],
+      "relationships_and_constraints": [
+        "owner FK; same-owner previous source FK; no self/cycle",
+        "ordered_material_ids array logical references to materials; restricted writer and exact reference checks; material purge serialized with reference creation",
+        "works.legacy_contexts and accepted admission logical source refs; global exact registration IDs and owner checks",
+        "No cascade; retain source metadata while referenced or approved protected retention. H04 unresolved"
+      ],
+      "indexes": [
+        "legacy_sources_owner_order_idx(owner_id,created_at DESC,source_id DESC)",
+        "optional GIN ordered_material_ids only after reverse-ref load evidence"
+      ],
+      "workload": {
+        "data_volume": "S legacy source rows; text bytes + ordered IDs, no duplicate file bytes; grows per legacy H1 create until authorized retention",
+        "read_profile": "H2 owner cursor narrow summary, H3 exact PK/owner and ordered refs, H4/H5/review resolve exact source",
+        "write_profile": "append only H1; optional verified retention deletion; no draft auto-save writes",
+        "change_characteristics": "stable source row, asset creation/ref and source commit atomically; material reference vs purge uses shared/exclusive row and owner lifecycle locks",
+        "load_considerations": "measure text/TOAST/list keyset and reverse ref count; compare array vs ordered child relation at 1/4/20 synthetic refs; no production bound",
+        "measurement_status": "hypothesis_not_measured"
+      },
+      "separation_reason": "existing independent ID, list order and immutable source lifetime cannot be reconstructed from three current lesson copies or history; one new relation candidate sufficient only with verified gateway",
+      "lifecycle": "create H1; read H2/H3/H4/H5; no ordinary update; approved retention cleanup only after referenced obligations and source chain protection",
+      "retention": "H04 actual duration/purge/backup/old cursor signing owner mapping HOLD; retain existing legacy store if lossless migration not proved"
+    },
+    {
+      "name": "external_accounts",
+      "role_and_meaning": "검증 외부 계정의 소유별 관리 연결과 전역 정규 식별",
+      "row_granularity": "소유 계정 × 환경 × 플랫폼 × namespace × 검증 외부 계정 1개",
+      "fields": [
+        {
+          "name": "external_account_id",
+          "type": "uuid",
+          "requiredness": "required",
+          "meaning": "소유별 외부 계정 anchor ID",
+          "allowed_values": "UUID; non-nil; stable exact identifier",
+          "sample": "00000000-0000-4000-8000-000000000004",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "owner_id",
+          "type": "uuid",
+          "requiredness": "required",
+          "meaning": "내부 소유자",
+          "allowed_values": "UUID; non-nil; stable exact identifier",
+          "sample": "00000000-0000-4000-8000-000000000001",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "immutable",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "platform_id",
+          "type": "text",
+          "requiredness": "required",
+          "meaning": "플랫폼 조사 식별자",
+          "allowed_values": [
+            "PL01",
+            "PL02",
+            "PL03",
+            "PL04",
+            "PL05",
+            "PL06",
+            "PL07"
+          ],
+          "sample": "PL01",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (platform_id IN ('PL01', 'PL02', 'PL03', 'PL04', 'PL05', 'PL06', 'PL07'))"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "environment",
+          "type": "text",
+          "requiredness": "required",
+          "meaning": "실행/관측 환경 구분",
+          "allowed_values": [
+            "MOCK",
+            "ACTUAL"
+          ],
+          "sample": "MOCK",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (environment IN ('MOCK', 'ACTUAL'))"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "identity_namespace",
+          "type": "text",
+          "requiredness": "required",
+          "meaning": "플랫폼·환경에 맞는 검증 계정 namespace",
+          "allowed_values": "nonempty exact UTF-8 string; normalized only by documented contract",
+          "sample": "mock-account-v1",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (btrim(identity_namespace) <> '')"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "native_account_key",
+          "type": "text",
+          "requiredness": "required",
+          "meaning": "검증한 외부 고유 식별값; 표시명 아님",
+          "allowed_values": "nonempty exact UTF-8 string; normalized only by documented contract",
+          "sample": "synthetic-account-1",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (btrim(native_account_key) <> '')"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "link_state",
+          "type": "text",
+          "requiredness": "required",
+          "meaning": "관리 연결(ST14); 접근 권한 자체 아님",
+          "allowed_values": [
+            "LINKED",
+            "UNLINKED"
+          ],
+          "sample": "LINKED",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (link_state IN ('LINKED', 'UNLINKED'))"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "identity_evidence_id",
+          "type": "uuid",
+          "requiredness": "required",
+          "meaning": "검증된 정확 identity evidence history ID",
+          "allowed_values": "UUID; non-nil; stable exact identifier",
+          "sample": "00000000-0000-4000-8000-000000000021",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "access_restriction",
+          "type": "jsonb",
+          "requiredness": "nullable_or_conditional",
+          "meaning": "권리 상실/정리 범위",
+          "allowed_values": "object; schema deletion_gate; unknown fields rejected unless defined dynamic map",
+          "sample": null,
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (jsonb_typeof(access_restriction) = 'object')"
+          ],
+          "schema_ref": "deletion_gate",
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "requiredness": "required",
+          "meaning": "최근 연결/권리 변경 시각",
+          "allowed_values": "finite UTC instant; original event time distinct from ingest time",
+          "sample": "2026-12-01T09:00:00Z",
+          "default_or_generation": "CURRENT_TIMESTAMP",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        }
+      ],
+      "primary_key": [
+        "external_account_id"
+      ],
+      "relationships_and_constraints": [
+        "FOREIGN KEY (owner_id) REFERENCES accounts(account_id)",
+        "UNIQUE (owner_id, external_account_id)",
+        "UNIQUE (owner_id, environment, platform_id, identity_namespace, native_account_key)"
+      ],
+      "indexes": [
+        {
+          "name": "external_accounts_canonical_active_uq",
+          "keys": "environment, platform_id, identity_namespace, native_account_key",
+          "where": "link_state = 'LINKED'",
+          "why": "same canonical account active link at most one owner; conditional policy, current candidate"
+        },
+        {
+          "name": "external_accounts_canonical_idx",
+          "keys": "environment, platform_id, identity_namespace, native_account_key",
+          "where": null,
+          "why": "all previous owner anchors including unresolved effects"
+        }
+      ],
+      "workload": {
+        "data_volume": "E verified owner-account anchors, current + necessary inactive",
+        "read_profile": "owner list, exact canonical lookup across owners for fence",
+        "write_profile": "rare connect/disconnect; critical rights changes",
+        "change_characteristics": "canonical key lock independent of owner; old anchors not auto-deleted",
+        "load_considerations": "partial uniqueness and cross-owner claim lookup under stable canonical lock",
+        "measurement_status": "hypothesis_not_measured"
+      },
+      "separation_reason": "정규 계정/연결 독립과 global fence; no credential/session payload",
+      "lifecycle": "verified link/unlink/relink guarded; actual external feature remains HOLD",
+      "retention": "retain minimal inactive anchors while unknown effects/claims or proof needed; no raw secrets"
+    },
+    {
+      "name": "external_targets",
+      "role_and_meaning": "정확 외부 대상과 개별 레슨 관리 연결 정본",
+      "row_granularity": "검증 owner-specific 외부 계정 내 정확 대상 1개",
+      "fields": [
+        {
+          "name": "target_id",
+          "type": "uuid",
+          "requiredness": "required",
+          "meaning": "검증 대상 anchor",
+          "allowed_values": "UUID; non-nil; stable exact identifier",
+          "sample": "00000000-0000-4000-8000-000000000005",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "owner_id",
+          "type": "uuid",
+          "requiredness": "required",
+          "meaning": "내부 소유자",
+          "allowed_values": "UUID; non-nil; stable exact identifier",
+          "sample": "00000000-0000-4000-8000-000000000001",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "immutable",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "external_account_id",
+          "type": "uuid",
+          "requiredness": "required",
+          "meaning": "정확 검증 외부 계정",
+          "allowed_values": "UUID; non-nil; stable exact identifier",
+          "sample": "00000000-0000-4000-8000-000000000004",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "immutable",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "requiredness": "required",
+          "meaning": "외부 대상 종류 V06",
+          "allowed_values": [
+            "PRODUCT",
+            "CLASS",
+            "SERVICE_RELATION",
+            "FIELD_RELATION",
+            "PROFILE",
+            "POST",
+            "CHILD_ITEM"
+          ],
+          "sample": "PRODUCT",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (kind IN ('PRODUCT', 'CLASS', 'SERVICE_RELATION', 'FIELD_RELATION', 'PROFILE', 'POST', 'CHILD_ITEM'))"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "identity_namespace",
+          "type": "text",
+          "requiredness": "required",
+          "meaning": "대상의 검증 namespace",
+          "allowed_values": "nonempty exact UTF-8 string; normalized only by documented contract",
+          "sample": "mock-product-v1",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (btrim(identity_namespace) <> '')"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "native_object_key",
+          "type": "text",
+          "requiredness": "required",
+          "meaning": "검증 native 대상 식별; 부모 범위 필요한 경우 namespace 포함",
+          "allowed_values": "nonempty exact UTF-8 string; normalized only by documented contract",
+          "sample": "synthetic-product-1",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (btrim(native_object_key) <> '')"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "parent_target_id",
+          "type": "uuid",
+          "requiredness": "nullable_or_conditional",
+          "meaning": "동일 계정의 검증 상위 대상",
+          "allowed_values": "UUID; non-nil; stable exact identifier",
+          "sample": null,
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": "required when native namespace or rule requires parent; no cycle",
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "management_scope",
+          "type": "text",
+          "requiredness": "required",
+          "meaning": "개별 등록물 또는 계정 공유 대상; 미확인 scope 보류",
+          "allowed_values": [
+            "LESSON_EXCLUSIVE",
+            "ACCOUNT_SHARED"
+          ],
+          "sample": "LESSON_EXCLUSIVE",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (management_scope IN ('LESSON_EXCLUSIVE', 'ACCOUNT_SHARED'))"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "lesson_id",
+          "type": "uuid",
+          "requiredness": "nullable_or_conditional",
+          "meaning": "개별 등록물의 현재 내부 관리 연결 단일 정본",
+          "allowed_values": "UUID; non-nil; stable exact identifier",
+          "sample": "00000000-0000-4000-8000-000000000002",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "exact binding CAS and event atomic; late result cannot overwrite unlink",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": "only LESSON_EXCLUSIVE, null if unlinked; shared profile not exclusive",
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "binding_token",
+          "type": "uuid",
+          "requiredness": "required",
+          "meaning": "현재 연결 사건 guard; 최초·해제·재연결에서 변화",
+          "allowed_values": "UUID; non-nil; stable exact identifier",
+          "sample": "00000000-0000-4000-8000-000000000012",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "change only actual authorized binding transition",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "identity_evidence_id",
+          "type": "uuid",
+          "requiredness": "required",
+          "meaning": "정확 identity proof",
+          "allowed_values": "UUID; non-nil; stable exact identifier",
+          "sample": "00000000-0000-4000-8000-000000000022",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        }
+      ],
+      "primary_key": [
+        "target_id"
+      ],
+      "relationships_and_constraints": [
+        "UNIQUE (owner_id, target_id)",
+        "UNIQUE (owner_id, external_account_id, target_id)",
+        "UNIQUE (external_account_id, kind, identity_namespace, native_object_key)",
+        "FOREIGN KEY (owner_id, external_account_id) REFERENCES external_accounts(owner_id, external_account_id)",
+        "FOREIGN KEY (owner_id, external_account_id, parent_target_id) REFERENCES external_targets(owner_id, external_account_id, target_id)",
+        "FOREIGN KEY (owner_id, lesson_id) REFERENCES lessons(owner_id, lesson_id)",
+        "CHECK (parent_target_id IS NULL OR parent_target_id <> target_id)",
+        "CHECK (management_scope <> 'ACCOUNT_SHARED' OR lesson_id IS NULL)"
+      ],
+      "indexes": [
+        {
+          "name": "external_targets_lesson_idx",
+          "keys": "owner_id, lesson_id",
+          "where": "lesson_id IS NOT NULL",
+          "why": "exact inverse management lookup"
+        }
+      ],
+      "workload": {
+        "data_volume": "T verified identities; no external content copy here",
+        "read_profile": "exact identity/parent/binding; reverse lookup by lesson",
+        "write_profile": "rare verified create/binding; late completion protected",
+        "change_characteristics": "shared impact separately verified; no implicit multi-lesson exclusive binding",
+        "load_considerations": "canonical namespace and binding CAS; parent traversal, cycle test",
+        "measurement_status": "hypothesis_not_measured"
+      },
+      "separation_reason": "정확 외부 식별/관계·공유 영향/업무 참조. 프로필 본문 레슨별 보존",
+      "lifecycle": "verified anchor creation; binding independent of external existence and APPLIED",
+      "retention": "do not purge while proof/claim/retained linkage needs identity"
+    },
+    {
+      "name": "works",
+      "role_and_meaning": "한 요청의 목표 선택·준비·승인·수락과 목표별 현재 실행/효과 상태 통합",
+      "row_granularity": "하나의 사용자 요청; 내부 UUID별 개별 목표, 현재 effect/dispatch; 과거 사실 history",
+      "fields": [
+        {
+          "name": "work_id",
+          "type": "uuid",
+          "requiredness": "required",
+          "meaning": "안정 요청 ID (기존 request_id 의미)",
+          "allowed_values": "UUID; non-nil; stable exact identifier",
+          "sample": "00000000-0000-4000-8000-000000000006",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "owner_id",
+          "type": "uuid",
+          "requiredness": "required",
+          "meaning": "요청 소유자",
+          "allowed_values": "UUID; non-nil; stable exact identifier",
+          "sample": "00000000-0000-4000-8000-000000000001",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "lesson_id",
+          "type": "uuid",
+          "requiredness": "nullable_or_conditional",
+          "meaning": "레슨 기반 요청의 안정 참조",
+          "allowed_values": "UUID; non-nil; stable exact identifier",
+          "sample": "00000000-0000-4000-8000-000000000002",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": "null for legitimate non-lesson request/public inquiry",
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "environment",
+          "type": "text",
+          "requiredness": "required",
+          "meaning": "실행 환경",
+          "allowed_values": [
+            "MOCK",
+            "ACTUAL"
+          ],
+          "sample": "MOCK",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (environment IN ('MOCK', 'ACTUAL'))"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "selection_change_no",
+          "type": "bigint",
+          "requiredness": "required",
+          "meaning": "선택 집합 변경 식별",
+          "allowed_values": "integer 0..9007199254740991; lossless JSON number in candidate; server-managed generation/number; no wrap",
+          "sample": 1,
+          "default_or_generation": "0",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (selection_change_no >= 0)",
+            "CHECK (selection_change_no <= 9007199254740991)"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "requiredness": "required",
+          "meaning": "요청 생성 시각",
+          "allowed_values": "finite UTC instant; original event time distinct from ingest time",
+          "sample": "2026-12-01T09:00:00Z",
+          "default_or_generation": "CURRENT_TIMESTAMP",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "accepted_at",
+          "type": "timestamptz",
+          "requiredness": "nullable_or_conditional",
+          "meaning": "한 요청의 정확 수락 집합 원자 확정 시각; 개별 목표 수락 시각 중복 저장 안 함",
+          "allowed_values": "finite UTC instant; original event time distinct from ingest time",
+          "sample": "2026-12-01T09:02:00Z",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "set once when exact accepted set committed",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "selection",
+          "type": "jsonb",
+          "requiredness": "required",
+          "meaning": "목표 ID별 요청 지정 및 처분; 수락 후 동결",
+          "allowed_values": "typed object/map selection",
+          "sample": {
+            "00000000-0000-4000-8000-000000000007": {
+              "platform_id": "PL01",
+              "goal_key": "PL01-Q01",
+              "operation": "READ",
+              "external_account_id": "00000000-0000-4000-8000-000000000004",
+              "target": {
+                "kind": "EXISTING",
+                "target_id": "00000000-0000-4000-8000-000000000005",
+                "path": "/listing"
+              },
+              "query": {
+                "route": "MANAGEMENT",
+                "path": "/listing"
+              },
+              "disposition": "ACCEPTED"
+            }
+          },
+          "default_or_generation": "'{}'::jsonb",
+          "change_contract": "authorized scoped update; immutable identity and accepted input",
+          "constraints": [
+            "CHECK (jsonb_typeof(selection) = 'object')"
+          ],
+          "schema_ref": "selection",
+          "condition": null,
+          "basis": "D08/D10/D12; R02 comparison; 9 relation review"
+        },
+        {
+          "name": "preparation",
+          "type": "jsonb",
+          "requiredness": "required",
+          "meaning": "현재 준비값; 수락 후 불필요 준비 제거",
+          "allowed_values": "typed object/map preparations",
+          "sample": {},
+          "default_or_generation": "'{}'::jsonb",
+          "change_contract": "authorized scoped update; immutable identity and accepted input",
+          "constraints": [
+            "CHECK (jsonb_typeof(preparation) = 'object')"
+          ],
+          "schema_ref": "preparations",
+          "condition": null,
+          "basis": "D08/D10/D12; R02 comparison; 9 relation review"
+        },
+        {
+          "name": "legacy_contexts",
+          "type": "jsonb",
+          "meaning": "기존 등록 준비 문맥: opaque registration ID별 source/selector/revision 및 legacy-only projection; 기존 원본을 동결 참조하고 새 목표에 중복 정본을 만들지 않음",
+          "requiredness": "required",
+          "allowed_values": "closed map keyed exact legacy Id -> legacy_context; {} when none; unsupported/unaccepted registration allowed independent of accepted goal",
+          "sample": {},
+          "default_or_generation": "default {}; H4/H5 legacy or verified migration",
+          "change_contract": "mutable preaccept exact revision; accepted basis immutable; existing goal state separate; no raw grant/cookie/credential",
+          "constraints": [
+            "JSONB object; global ID uniqueness and logical source FK via restricted gateway"
+          ],
+          "condition": "legacy only; full provider mapping, actual cutover HOLD",
+          "schema_ref": "legacy_contexts",
+          "basis": "CV03/04/06/07/08/09/11; API detail v0.2; independent candidate"
+        },
+        {
+          "name": "approval",
+          "type": "jsonb",
+          "requiredness": "nullable_or_conditional",
+          "meaning": "정보 승인과 효과 범위 승인",
+          "allowed_values": "typed object/map approval",
+          "sample": null,
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "authorized scoped update; immutable identity and accepted input",
+          "constraints": [
+            "CHECK (jsonb_typeof(approval) = 'object')"
+          ],
+          "schema_ref": "approval",
+          "condition": "mutation acceptance needs exact approval; READ may have null",
+          "basis": "D08/D10/D12; R02 comparison; 9 relation review"
+        },
+        {
+          "name": "accepted_inputs",
+          "type": "jsonb",
+          "requiredness": "nullable_or_conditional",
+          "meaning": "수락 목표별 실제 값·효과 계획·동의; 고정 입력 및 수락 집합 정본",
+          "allowed_values": "typed object/map accepted_inputs",
+          "sample": {
+            "00000000-0000-4000-8000-000000000007": {
+              "rule_ref": "mock-rule-v1",
+              "apply_values": {},
+              "shared_impact": [],
+              "prep_token": "00000000-0000-4000-8000-000000000016",
+              "effect_plan": {},
+              "consents": []
+            }
+          },
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "set atomically once; controlled retention only",
+          "constraints": [
+            "CHECK (jsonb_typeof(accepted_inputs) = 'object')"
+          ],
+          "schema_ref": "accepted_inputs",
+          "condition": "null before acceptance; nonempty map after acceptance",
+          "basis": "D08/D10/D12; R02 comparison; 9 relation review"
+        },
+        {
+          "name": "current_state",
+          "type": "jsonb",
+          "requiredness": "required",
+          "meaning": "목표·효과·현재 dispatch/claim 상태; 효과 계획은 accepted_inputs 참조",
+          "allowed_values": "typed object/map current_state",
+          "sample": {
+            "00000000-0000-4000-8000-000000000007": {
+              "phase": "ENDED",
+              "result": "CONFIRMED",
+              "effects": {},
+              "dispatches": {},
+              "ended_at": "2026-12-01T09:04:00Z",
+              "result_evidence_id": "00000000-0000-4000-8000-000000000025",
+              "query_result": "RETURNED",
+              "attempt_verdict": "ATTEMPTED"
+            }
+          },
+          "default_or_generation": "'{}'::jsonb",
+          "change_contract": "current row lock and exact path patch; append evidence atomically",
+          "constraints": [
+            "CHECK (jsonb_typeof(current_state) = 'object')"
+          ],
+          "schema_ref": "current_state",
+          "condition": null,
+          "basis": "D08/D10/D12; R02 comparison; 9 relation review"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "requiredness": "required",
+          "meaning": "최근 실제 업무 상태 변경",
+          "allowed_values": "finite UTC instant; not CAS",
+          "sample": "2026-12-01T09:04:00Z",
+          "default_or_generation": "CURRENT_TIMESTAMP",
+          "change_contract": "authorized scoped update; immutable identity and accepted input",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D08/D10/D12; R02 comparison; 9 relation review"
+        }
+      ],
+      "primary_key": [
+        "work_id"
+      ],
+      "relationships_and_constraints": [
+        "UNIQUE (owner_id, work_id)",
+        "FOREIGN KEY (owner_id) REFERENCES accounts(account_id)",
+        "FOREIGN KEY (owner_id, lesson_id) REFERENCES lessons(owner_id, lesson_id)",
+        "CHECK ((accepted_at IS NULL) = (accepted_inputs IS NULL))",
+        "CHECK (accepted_inputs IS NULL OR accepted_inputs <> '{}'::jsonb)",
+        "CHECK (accepted_at IS NOT NULL OR current_state = '{}'::jsonb)"
+      ],
+      "indexes": [
+        {
+          "name": "works_owner_time_idx",
+          "keys": "owner_id, created_at DESC, work_id",
+          "where": null,
+          "why": "owner-scoped request list and exact paging"
+        }
+      ],
+      "workload": {
+        "data_volume": "W requests; goals bounded by actual selection, current effects/dispatches only; immutable inputs separate; no history growth inside works; legacy-only compatibility map separate from new goal state, no duplicate authoritative payload",
+        "read_profile": "owner work list narrow, detail exact work/goal; global active/unknown claim lookup across canonical identities",
+        "write_profile": "preaccept selection/preparation; atomic accepted input; frequent per-goal state patches; append history",
+        "change_characteristics": "same row locks; cold accepted_inputs unchanged; active state bounded by required effects, no whole stale document writes",
+        "load_considerations": "actual JSONB hot rewrite/WAL/TOAST/lock contention and global exact claim scans; compare 10 effect split if measured; immutable effect plan and typed ref scans; no duplicate hot copy of effect plan; test exact opaque registration lookup across works and legacy mapping; separate registration relation if constraints/load cannot be verified",
+        "measurement_status": "hypothesis_not_measured"
+      },
+      "separation_reason": "request/goal/attempt/effect logical semantics preserved by keyed maps and history, reference replay 18/18; no separate physical relation unless proven necessary",
+      "lifecycle": "selection → preparation → exact acceptance → independent goal execution/verification/ended; unresolved fence retained after ended",
+      "retention": "accepted inputs and required claims until safe; old attempt/observation/judgment facts independent history; purpose-limited cleanup"
+    },
+    {
+      "name": "access_contexts",
+      "role_and_meaning": "접근 문맥 식별·기대/검증 계정·권한·만료·폐기; exact multiple work/goal scopes in scope JSONB",
+      "row_granularity": "인증/접근 문맥의 독립 generation 1개; 비밀 제외",
+      "fields": [
+        {
+          "name": "access_id",
+          "type": "uuid",
+          "requiredness": "required",
+          "meaning": "문맥 ID",
+          "allowed_values": "UUID; non-nil; stable exact identifier",
+          "sample": "00000000-0000-4000-8000-000000000008",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "owner_id",
+          "type": "uuid",
+          "requiredness": "required",
+          "meaning": "자체 소유자",
+          "allowed_values": "UUID; non-nil; stable exact identifier",
+          "sample": "00000000-0000-4000-8000-000000000001",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "platform_id",
+          "type": "text",
+          "requiredness": "required",
+          "meaning": "외부 플랫폼",
+          "allowed_values": [
+            "PL01",
+            "PL02",
+            "PL03",
+            "PL04",
+            "PL05",
+            "PL06",
+            "PL07"
+          ],
+          "sample": "PL01",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (platform_id IN ('PL01', 'PL02', 'PL03', 'PL04', 'PL05', 'PL06', 'PL07'))"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "environment",
+          "type": "text",
+          "requiredness": "required",
+          "meaning": "인증 환경",
+          "allowed_values": [
+            "MOCK",
+            "ACTUAL"
+          ],
+          "sample": "MOCK",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (environment IN ('MOCK', 'ACTUAL'))"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "context_key",
+          "type": "text",
+          "requiredness": "required",
+          "meaning": "환경·플랫폼·소유자 범위의 논리 접근 문맥 키",
+          "allowed_values": "nonempty exact UTF-8 string; normalized only by documented contract",
+          "sample": "mock-context-1",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (btrim(context_key) <> '')"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "generation",
+          "type": "bigint",
+          "requiredness": "required",
+          "meaning": "동일 문맥 generation; 이전 재활성화 금지",
+          "allowed_values": "integer 1..9007199254740991; lossless JSON number in candidate; server-managed generation/number; no wrap",
+          "sample": 1,
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (generation > 0)",
+            "CHECK (generation >= 0)",
+            "CHECK (generation <= 9007199254740991)"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "expected_account_id",
+          "type": "uuid",
+          "requiredness": "nullable_or_conditional",
+          "meaning": "사용자가 지정한 기대 계정",
+          "allowed_values": "UUID; non-nil; stable exact identifier",
+          "sample": "00000000-0000-4000-8000-000000000004",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": "nullable before identity known",
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "verified_account_id",
+          "type": "uuid",
+          "requiredness": "nullable_or_conditional",
+          "meaning": "독립 검증한 실제 계정",
+          "allowed_values": "UUID; non-nil; stable exact identifier",
+          "sample": "00000000-0000-4000-8000-000000000004",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": "required for management effects; match expected if given",
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "scope",
+          "type": "jsonb",
+          "requiredness": "required",
+          "meaning": "검증 목적·업무/개별 목표 쌍·대상·기간/동의 범위",
+          "allowed_values": "object; schema access_scope; unknown fields rejected unless defined dynamic map",
+          "sample": {
+            "purpose": "MANAGEMENT_READ",
+            "goals": [
+              {
+                "work_id": "00000000-0000-4000-8000-000000000006",
+                "goal_id": "00000000-0000-4000-8000-000000000007"
+              }
+            ],
+            "target_ids": [
+              "00000000-0000-4000-8000-000000000005"
+            ],
+            "sharing_consent": false
+          },
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (jsonb_typeof(scope) = 'object')"
+          ],
+          "schema_ref": "access_scope",
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "session_usage",
+          "type": "text",
+          "requiredness": "nullable_or_conditional",
+          "meaning": "실제 생성 세션의 사용 가능성 ST15",
+          "allowed_values": [
+            "USABLE",
+            "UNUSABLE"
+          ],
+          "sample": "UNUSABLE",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (session_usage IN ('USABLE', 'UNUSABLE'))"
+          ],
+          "schema_ref": null,
+          "condition": "null if no session created",
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamptz",
+          "requiredness": "required",
+          "meaning": "접근 만료 시각",
+          "allowed_values": "finite UTC instant; original event time distinct from ingest time",
+          "sample": "2026-12-01T09:05:00Z",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "blocked_at",
+          "type": "timestamptz",
+          "requiredness": "nullable_or_conditional",
+          "meaning": "사용 차단 시각",
+          "allowed_values": "finite UTC instant; original event time distinct from ingest time",
+          "sample": "2026-12-01T09:05:00Z",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "cleanup_state",
+          "type": "text",
+          "requiredness": "nullable_or_conditional",
+          "meaning": "폐기 의무가 있을 때 ST16",
+          "allowed_values": [
+            "PENDING",
+            "DISPOSED"
+          ],
+          "sample": "DISPOSED",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (cleanup_state IN ('PENDING', 'DISPOSED'))"
+          ],
+          "schema_ref": null,
+          "condition": "null if no cleanup required; not inferred from block",
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "cleanup_evidence_id",
+          "type": "uuid",
+          "requiredness": "nullable_or_conditional",
+          "meaning": "실제 폐기 증거",
+          "allowed_values": "UUID; non-nil; stable exact identifier",
+          "sample": "00000000-0000-4000-8000-000000000023",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": "required if DISPOSED",
+          "basis": "D01~D12; common and R02 detailed contracts"
+        }
+      ],
+      "primary_key": [
+        "access_id"
+      ],
+      "relationships_and_constraints": [
+        "UNIQUE (owner_id, access_id)",
+        "FOREIGN KEY (owner_id) REFERENCES accounts(account_id)",
+        "FOREIGN KEY (owner_id, expected_account_id) REFERENCES external_accounts(owner_id, external_account_id)",
+        "FOREIGN KEY (owner_id, verified_account_id) REFERENCES external_accounts(owner_id, external_account_id)",
+        "CHECK (cleanup_state <> 'DISPOSED' OR cleanup_evidence_id IS NOT NULL)",
+        "CHECK (blocked_at IS NULL OR session_usage IS DISTINCT FROM 'USABLE')",
+        "UNIQUE (owner_id, environment, platform_id, context_key, generation)"
+      ],
+      "indexes": [
+        {
+          "name": "access_contexts_cleanup_idx",
+          "keys": "owner_id, expires_at",
+          "where": "cleanup_state = 'PENDING' OR session_usage = 'USABLE'",
+          "why": "expired/pending cleanup checks"
+        }
+      ],
+      "workload": {
+        "data_volume": "C access generations; bounded lifetime except needed cleanup proof",
+        "read_profile": "current context/gen and expiry; independent cleanup lookup",
+        "write_profile": "auth, block/expire/dispose independently of work",
+        "change_characteristics": "old gen never reusable; no durable secret; no browser IO locks",
+        "load_considerations": "critical CAS and cleanup query separate from work payload",
+        "measurement_status": "hypothesis_not_measured"
+      },
+      "separation_reason": "기존 R02 독립 접근 수명·폐기 계약 재사용. actual session in isolated runtime",
+      "lifecycle": "metadata allocated → actual session if created → blocked/expired → verified disposal; no implied restoration",
+      "retention": "minimum metadata until cleanup/evidence purpose ends; never credentials/cookies/grants"
+    },
+    {
+      "name": "command_records",
+      "role_and_meaning": "내부 변경/수락 명령의 단일 재확인 영수증",
+      "row_granularity": "owner × command kind × request key 1건; 반복 발생은 history 별도",
+      "fields": [
+        {
+          "name": "command_id",
+          "type": "uuid",
+          "requiredness": "required",
+          "meaning": "안정 명령 영수증 ID",
+          "allowed_values": "UUID; non-nil; stable exact identifier",
+          "sample": "00000000-0000-4000-8000-000000000017",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "owner_id",
+          "type": "uuid",
+          "requiredness": "required",
+          "meaning": "검증 내부 소유자",
+          "allowed_values": "UUID; non-nil; stable exact identifier",
+          "sample": "00000000-0000-4000-8000-000000000001",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "command_kind",
+          "type": "text",
+          "requiredness": "required",
+          "meaning": "정확 내부 명령 종류",
+          "allowed_values": "nonempty exact UTF-8 string; normalized only by documented contract",
+          "sample": "COMMIT_LESSON",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (btrim(command_kind) <> '')"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "request_key",
+          "type": "text",
+          "requiredness": "required",
+          "meaning": "호출자 멱등 키",
+          "allowed_values": "new route lowercase UUID; legacy nonempty key only where compatible; not auth secret",
+          "sample": "00000000-0000-4000-8000-000000000014",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (btrim(request_key) <> '')"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "request_digest",
+          "type": "text",
+          "requiredness": "nullable_or_conditional",
+          "meaning": "정규 요청 의미 digest",
+          "allowed_values": "64 lowercase hex; exact action/scope/base/input",
+          "sample": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (request_digest ~ '^[0-9a-f]{64}$')",
+            "CHECK (btrim(request_digest) <> '')"
+          ],
+          "schema_ref": null,
+          "condition": "required except expired minimized record",
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "state",
+          "type": "text",
+          "requiredness": "required",
+          "meaning": "영수증 처리/만료 기술 상태",
+          "allowed_values": [
+            "reserved",
+            "committed",
+            "rejected",
+            "expired"
+          ],
+          "sample": "committed",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "same owner+kind+key/digest lookup before stale; exact mutation/receipt commit; unresolved reservation retained; expire only completed and approved deadline",
+          "constraints": [
+            "CHECK state",
+            "reserved -> expires_at NULL",
+            "expired -> expires_at present and scope/digest/receipt minimized"
+          ],
+          "schema_ref": null,
+          "condition": "reserved cannot expire; rejected receipt explicitly distinguishes no_commit_proven when qualified proof exists",
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "target_scope",
+          "type": "jsonb",
+          "requiredness": "nullable_or_conditional",
+          "meaning": "명령 대상과 범위",
+          "allowed_values": "object; schema command_scope; unknown fields rejected unless defined dynamic map",
+          "sample": {
+            "lesson_id": "00000000-0000-4000-8000-000000000002",
+            "action": "COMMIT_LESSON"
+          },
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (jsonb_typeof(target_scope) = 'object')"
+          ],
+          "schema_ref": "command_scope",
+          "condition": "expired minimized record has no active scope",
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "receipt",
+          "type": "jsonb",
+          "requiredness": "nullable_or_conditional",
+          "meaning": "확정·거절 결과 최소 근거/정확 참조",
+          "allowed_values": "object; schema receipt; unknown fields rejected unless defined dynamic map",
+          "sample": {
+            "verdict": "COMMITTED",
+            "lesson_id": "00000000-0000-4000-8000-000000000002",
+            "latest_change_no": 1,
+            "evidence_id": "00000000-0000-4000-8000-000000000024"
+          },
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (jsonb_typeof(receipt) = 'object')"
+          ],
+          "schema_ref": "receipt",
+          "condition": "required committed/rejected; absent reserved/expired",
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "requiredness": "required",
+          "meaning": "처리 시작 시각",
+          "allowed_values": "finite UTC instant; original event time distinct from ingest time",
+          "sample": "2026-12-01T09:00:00Z",
+          "default_or_generation": "CURRENT_TIMESTAMP",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "confirmed_at",
+          "type": "timestamptz",
+          "requiredness": "nullable_or_conditional",
+          "meaning": "명령 결과 확정 시각",
+          "allowed_values": "finite UTC instant; original event time distinct from ingest time",
+          "sample": "2026-12-01T09:05:00Z",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamptz",
+          "requiredness": "nullable_or_conditional",
+          "meaning": "승인된 영수증 만료 시각",
+          "allowed_values": "finite UTC instant; original event time distinct from ingest time",
+          "sample": null,
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": "reserved null; terminal expiry per adopted policy; R02 30d provisional, no final duration asserted",
+          "basis": "D01~D12; common and R02 detailed contracts"
+        }
+      ],
+      "primary_key": [
+        "command_id"
+      ],
+      "relationships_and_constraints": [
+        "UNIQUE (owner_id, command_kind, request_key)",
+        "FOREIGN KEY (owner_id) REFERENCES accounts(account_id)",
+        "CHECK ((state IN ('committed','rejected')) = (receipt IS NOT NULL))",
+        "CHECK ((state = 'reserved') = (confirmed_at IS NULL))",
+        "CHECK ((state = 'expired') = (request_digest IS NULL))",
+        "CHECK (state <> 'expired' OR target_scope IS NULL)",
+        "CHECK (expires_at IS NULL OR (confirmed_at IS NOT NULL AND expires_at >= confirmed_at))"
+      ],
+      "indexes": [
+        {
+          "name": "command_records_expiry_idx",
+          "keys": "expires_at",
+          "where": "expires_at IS NOT NULL AND state <> 'expired'",
+          "why": "eligible receipt expiry sweep"
+        }
+      ],
+      "workload": {
+        "data_volume": "Ccmd accepted/rejected/reserved commands requiring independent recovery; auto-save can use last token not receipt per adopted scope",
+        "read_profile": "exact owner/kind/key lookup; expiry",
+        "write_profile": "reserve then atomic effect+result; actual retries no duplicate record; occurrence logged separately",
+        "change_characteristics": "same key different semantics conflict; unknown expiry cannot authorize new write",
+        "load_considerations": "append and indexed expiry; no full payload duplication; high-frequency draft receipt omission conditional",
+        "measurement_status": "hypothesis_not_measured"
+      },
+      "separation_reason": "내부 쓰기/일괄 수락 영수증·중복 방지의 독립 수명; no duplicate per-work payload",
+      "lifecycle": "reserved → committed/rejected → expired minimized; unresolved reservation held",
+      "retention": "provisional 30d receipt contract not global retention; protect unresolved and minimal expiry fence"
+    },
+    {
+      "name": "history",
+      "role_and_meaning": "독립 운영 사건·관측·판정·근거·계측 원장; 기존 R02 history 보완",
+      "row_granularity": "독립 기록 사건/관측/판정/기회 1건, append-only 중 정상 처리",
+      "fields": [
+        {
+          "name": "record_id",
+          "type": "uuid",
+          "requiredness": "required",
+          "meaning": "불변 기록 이벤트 ID",
+          "allowed_values": "UUID; non-nil; stable exact identifier",
+          "sample": "00000000-0000-4000-8000-000000000011",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "insert once; same ID same content idempotent",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "scope_kind",
+          "type": "text",
+          "requiredness": "required",
+          "meaning": "소유/서비스/미확정 주체 범위",
+          "allowed_values": [
+            "OWNER",
+            "SERVICE",
+            "PRE_ACCOUNT"
+          ],
+          "sample": "OWNER",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (scope_kind IN ('OWNER', 'SERVICE', 'PRE_ACCOUNT'))"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "owner_ref",
+          "type": "uuid",
+          "requiredness": "nullable_or_conditional",
+          "meaning": "최소 opaque 소유 식별; active account FK 아님",
+          "allowed_values": "UUID; non-nil; stable exact identifier",
+          "sample": "00000000-0000-4000-8000-000000000001",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": "OWNER requires; service/pre-account null; pseudonym not anonymity",
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "record_kind",
+          "type": "text",
+          "requiredness": "required",
+          "meaning": "형식화 기록 종류",
+          "allowed_values": [
+            "INTAKE",
+            "COMMAND",
+            "PREPARATION",
+            "APPROVAL",
+            "ACCEPTANCE",
+            "ATTEMPT",
+            "QUERY",
+            "OBSERVATION",
+            "JUDGMENT",
+            "ERROR",
+            "INCIDENT",
+            "ACTION",
+            "MEASUREMENT",
+            "CLEANUP",
+            "RETENTION",
+            "BINDING",
+            "ACCESS",
+            "IDENTITY",
+            "MUTATION",
+            "RESPONSE",
+            "EFFECT",
+            "OPPORTUNITY",
+            "CONSENT",
+            "QUALIFICATION"
+          ],
+          "sample": "OBSERVATION",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK allowed record_kind",
+            "facts schema variant selected by record_kind"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "DC05; v0.7 candidate separate evidence qualification record"
+        },
+        {
+          "name": "occurred_at",
+          "type": "timestamptz",
+          "requiredness": "nullable_or_conditional",
+          "meaning": "검증 사건/관측 시각; 불명 null",
+          "allowed_values": "finite UTC instant; original event time distinct from ingest time",
+          "sample": "2026-12-01T09:03:00Z",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "recorded_at",
+          "type": "timestamptz",
+          "requiredness": "required",
+          "meaning": "서버 기록 시각",
+          "allowed_values": "finite UTC instant; original event time distinct from ingest time",
+          "sample": "2026-12-01T09:05:00Z",
+          "default_or_generation": "CURRENT_TIMESTAMP",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "source",
+          "type": "jsonb",
+          "requiredness": "required",
+          "meaning": "출처 종류·컴포넌트·근거 수준·revision",
+          "allowed_values": "record_source closed schema; explicit environment MOCK/ACTUAL/INTERNAL, independent source.kind",
+          "sample": {
+            "kind": "MOCK",
+            "component": "fixture",
+            "revision": "v1",
+            "environment": "MOCK"
+          },
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "JSONB object; explicit environment enum",
+            "trusted source/qualification verification"
+          ],
+          "schema_ref": "record_source",
+          "condition": null,
+          "basis": "DC05"
+        },
+        {
+          "name": "scope",
+          "type": "jsonb",
+          "requiredness": "required",
+          "meaning": "정확 영향 대상의 비민감 안정 참조",
+          "allowed_values": "object; schema record_scope; unknown fields rejected unless defined dynamic map",
+          "sample": {
+            "lesson_id": "00000000-0000-4000-8000-000000000002",
+            "target_id": "00000000-0000-4000-8000-000000000005",
+            "work_id": "00000000-0000-4000-8000-000000000006",
+            "goal_id": "00000000-0000-4000-8000-000000000007",
+            "path": "/listing/title"
+          },
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (jsonb_typeof(scope) = 'object')"
+          ],
+          "schema_ref": "record_scope",
+          "condition": null,
+          "basis": "v0.6 record_scope + exact binding reference in historical scope only"
+        },
+        {
+          "name": "correlation",
+          "type": "jsonb",
+          "requiredness": "required",
+          "meaning": "요청 발생/업무/시도/효과/증거/사건/독립 기회 연결",
+          "allowed_values": "object; schema correlation; unknown fields rejected unless defined dynamic map",
+          "sample": {
+            "occurrence_id": "00000000-0000-4000-8000-000000000015",
+            "attempt_id": "00000000-0000-4000-8000-000000000009"
+          },
+          "default_or_generation": "'{}'::jsonb",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (jsonb_typeof(correlation) = 'object')"
+          ],
+          "schema_ref": "correlation",
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "facts",
+          "type": "jsonb",
+          "requiredness": "required",
+          "meaning": "종류별 최소 허용된 관측/판정/계측 사실",
+          "allowed_values": "object; schema record_facts; unknown fields rejected unless defined dynamic map",
+          "sample": {
+            "applicability": "APPLICABLE",
+            "verdict": "PRESENT",
+            "field_key": "obs.title",
+            "value": "보컬 레슨",
+            "order_ref": "mock-observation-1",
+            "query_result": "RETURNED"
+          },
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (jsonb_typeof(facts) = 'object')"
+          ],
+          "schema_ref": "record_facts",
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "proof_ids",
+          "type": "uuid[]",
+          "requiredness": "required",
+          "meaning": "적격 불변 history 증거 참조 배열",
+          "allowed_values": "UUID array; no null/duplicates/cycles; compatible exact scope; transaction validation",
+          "sample": [
+            "00000000-0000-4000-8000-000000000030",
+            "00000000-0000-4000-8000-000000000022"
+          ],
+          "default_or_generation": "ARRAY[]::uuid[]",
+          "change_contract": "immutable after insert except approved minimization/purge",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "retention_class",
+          "type": "text",
+          "requiredness": "required",
+          "meaning": "보존 목적 분류",
+          "allowed_values": [
+            "COMMAND",
+            "WORK_EVIDENCE",
+            "SECURITY",
+            "OPERATIONS",
+            "MEASUREMENT",
+            "CLEANUP"
+          ],
+          "sample": "WORK_EVIDENCE",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (retention_class IN ('COMMAND', 'WORK_EVIDENCE', 'SECURITY', 'OPERATIONS', 'MEASUREMENT', 'CLEANUP'))"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "retention_policy_ref",
+          "type": "text",
+          "requiredness": "required",
+          "meaning": "보존 정책 권위/버전 또는 명시 HOLD",
+          "allowed_values": "approved policy ref or explicit HOLD; no invented period",
+          "sample": "H04-PENDING",
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [
+            "CHECK (btrim(retention_policy_ref) <> '')"
+          ],
+          "schema_ref": null,
+          "condition": null,
+          "basis": "D01~D12; common and R02 detailed contracts"
+        },
+        {
+          "name": "retention_until",
+          "type": "timestamptz",
+          "requiredness": "nullable_or_conditional",
+          "meaning": "정해진 보존 만료 시각",
+          "allowed_values": "finite UTC instant; original event time distinct from ingest time",
+          "sample": null,
+          "default_or_generation": "none; supplied by authorized writer",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "constraints": [],
+          "schema_ref": null,
+          "condition": "nullable if unresolved approved policy/hold; not indefinite license",
+          "basis": "D01~D12; common and R02 detailed contracts"
+        }
+      ],
+      "primary_key": [
+        "record_id"
+      ],
+      "relationships_and_constraints": [
+        "CHECK ((scope_kind = 'OWNER') = (owner_ref IS NOT NULL))"
+      ],
+      "indexes": [
+        {
+          "name": "history_owner_time_idx",
+          "keys": "owner_ref, recorded_at DESC, record_id",
+          "where": "owner_ref IS NOT NULL",
+          "why": "authorized owner time-range retrieval"
+        },
+        {
+          "name": "history_kind_time_idx",
+          "keys": "record_kind, recorded_at DESC, record_id",
+          "where": null,
+          "why": "restricted operations and retention-scope query"
+        },
+        {
+          "name": "history_retention_idx",
+          "keys": "retention_until",
+          "where": "retention_until IS NOT NULL",
+          "why": "eligible expiry candidates; dependent proof still protected"
+        }
+      ],
+      "workload": {
+        "data_volume": "H sum intake + outcomes + necessary evidence + incident/measurement; grows with events and retention",
+        "read_profile": "exact proof ID, authorized owner/kind/time, incident and occurrence correlation lookup",
+        "write_profile": "append-dominant; controlled minimize/purge only, not ordinary UPDATE",
+        "change_characteristics": "no parent FK cascade; business atomic evidence vs pre-effect fence; independent missingness",
+        "load_considerations": "log volume/WAL/index retention cost; typed correlation expression index only when actual query warrants",
+        "measurement_status": "hypothesis_not_measured"
+      },
+      "separation_reason": "reuse existing history as independent durable log; do not add operation_records duplicate; covers non-work and ownerless records",
+      "lifecycle": "append immutable fact → later correction/resolution event → purpose-limited controlled minimize/purge",
+      "retention": "H04/H05 policy/authorization/backup pending; preserve needed evidence across active data/receipt deletion"
+    }
+  ],
+  "structured_payload_ref": "r02-physical-v07-json-schemas.json",
+  "synthetic_fixture_note": "samples are individual coherent type examples, NOT real platform data or executable whole-row fixture; full scenario validation pending. MOCK only. Technical enums/field names are design candidates, not common vocabulary/IF adoption.",
+  "global_constraints": [
+    "All owner-scoped references are checked server-side from authenticated principal; owner cannot be user-selected. Composite FK where relational; JSON references/proof IDs validated in same guarded transaction, not PostgreSQL FK.",
+    "Internal writes lock owner row first then exact lesson/request/material/receipt scope in stable order. External canonical locks acquired before owner rows where both needed, deterministic canonical account sorted order; avoid acquiring canonical lock after owner lock. Global canonical lock across old owner links/claims; no DB lock across browser IO. Actual lock protocol test pending.",
+    "Exact effect reservation before external boundary, durable claim fence and unknown evidence; no actual external execution. Canonical identity namespace and exact parent/NEW/claim overlap proof required.",
+    "Atomic explicit commit checks expected draft generation and base latest change; preserve APPLIED; close or retain DRAFT by adopted exact save contract, currently R02 closed-on-success candidate; no-change 422 candidate; last-save-token recovery without repeated draft receipt candidate.",
+    "All history writes typed, allowlisted and append-only in normal role, transactional effect evidence or durable outbox; no active parent FK cascade. Separate privileged retention path required. Service incidents/intake possible without account. Unknown/missing explicit. Real monitoring/evaluation HOLD.",
+    "SQL constraints shown are structural subset. Cross-row JSON schemas, scope/permission, immutability, cycles, claim predicate, access context generation, history proof/retention and command identity enforced by restricted transaction gateway; implementation and database privilege proof pending.",
+    "All mutable work patches use current locked row and exact goal/effect paths. Global canonical account lock keys acquired in deterministic order before owner/work locks; query all relevant active/unresolved claims including inactive prior owner rows, parent/child/NEW slot/quota. Do not filter by current owner alone. Exact predicate and performance pending real DB tests; no copied claim index as authority.",
+    "History field catalog extends PREPARATION/ACCEPTANCE/QUERY/ACCESS; independent occurrence/manifest/measurement/incident/cleanup. Business state transition + required evidence atomic, external pre-effect fence durable; no log-only current state.",
+    "works acceptance: accepted_inputs keys = selection ACCEPTED keys = current_state keys; immutable selection and exact plan/values/consent; goal effect state keys correspond to effect_plan; no accepted_at duplication; material refs derived from actual input paths; read route separate V12 from V03 target. Exact canonical approval covers actual affected plan, binding guard, values and shared effects.",
+    "Access scope contains exact (work_id,goal_id) pairs, not independent ID sets. Identity proof, generation, account/platform/environment and expiry required before effects; cleanup proof independent. Pending cleanup blocks purge.",
+    "history records distinguish actual request occurrences, response delivery, independent opportunity, identity, effect, judgment and cleanup; per-kind scope/proof typed and purpose-limited; never duplicate full input or raw secret payload.",
+    "Physical candidate bigint values exposed as JSON numeric fields must be lossless (safe integer max 9007199254740991); counter exhaustion requires explicit new contract, never wrap. Existing WIRE adoption remains HOLD.",
+    "APPLIED exact target UUID -> facts[canonical JSON Pointer][catalog field key]; known fact proof must match owner, target, path, key, value and qualified observation; no stale arrival implies newer observation.",
+    "restricted transaction gateway: no ordinary direct DML. JSON/array cross-row refs, canonical claims, exact history order/qualification and no-secret rules need actual privilege/transaction proof.",
+    "legacy source/asset identity opaque; owner identity mapping and cursor signing/ordering/bytes/rights exact before cutover. New source table not yet authoritative.",
+    "No new business states from legacy projection; no accepted state fabrication for unsupported/unaccepted legacy registration."
+  ],
+  "holds": [
+    "H4/H5 external API pair and no-op/auto-save contract final adoption unresolved; do not change existing WIRE",
+    "actual external identity/support/permissions, quota and claims semantics, SNS reuse, local recovery conditional",
+    "retention period, legal basis, log access and purge/backup; no actual telemetry/user evaluation activation",
+    "DDL actual PostgreSQL parse/execute, JSONB constraints, permissions, lock contention, performance, migration, IF ACK NOT_RUN",
+    "All 243 research groups mapped at group level; native rule/validator and concrete payload per provider still unverified",
+    "Candidate schema typed; actual CHECK/trigger/writer gateway, production credentials, full proof retention and migration not implemented"
+  ],
+  "structural_checks": [
+    {
+      "id": "tables",
+      "pass": true
+    },
+    {
+      "id": "field_metadata",
+      "pass": true
+    },
+    {
+      "id": "json_schema_refs",
+      "pass": true
+    },
+    {
+      "id": "no_removed_fk",
+      "pass": true
+    },
+    {
+      "id": "no_duplicate_columns",
+      "pass": true
+    },
+    {
+      "id": "history_no_cascade",
+      "pass": true
+    }
+  ],
+  "prior_model": {
+    "ref": "0efa196c46c6561d60df75a77b4bac97aad9035f",
+    "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-physical-data-dictionary.json"
+  },
+  "semantic_repairs": [
+    {
+      "id": "V01",
+      "issue": "가격 부분 입력",
+      "fix": "가격 3개 항목을 독립 선택값으로; 외부 준비 필수와 내부 저장 유효성 분리",
+      "status": "remediated_in_candidate_validation_pending"
+    },
+    {
+      "id": "V02",
+      "issue": "V03/V12 혼동 및 중복 operation",
+      "fix": "PUBLIC_UNBOUND 제거, query_spec 분리; target_spec은 EXISTING/NEW만, 업무 operation 정본은 selection",
+      "status": "remediated_in_candidate_validation_pending"
+    },
+    {
+      "id": "V03",
+      "issue": "수락 이후 효과 계획 고정 미흡",
+      "fix": "accepted_inputs.effect_plan/consents 고정, current_state에는 참조 및 변화만; 승인 scope 및 binding guard",
+      "status": "remediated_in_candidate_validation_pending"
+    },
+    {
+      "id": "V04",
+      "issue": "관측 자료와 실제 입력 혼용",
+      "fix": "observed_media/observed_credential 구별, 서비스 표시 목록 및 회차 표시 별도, 조건부 전제 판정",
+      "status": "remediated_in_candidate_validation_pending"
+    },
+    {
+      "id": "V05",
+      "issue": "운영 기록 종류/근거 부족",
+      "fix": "IDENTITY/MUTATION/RESPONSE/EFFECT/OPPORTUNITY/CONSENT 유형 추가, 정확 발생·기회·판정·증거",
+      "status": "remediated_in_candidate_validation_pending"
+    },
+    {
+      "id": "V06",
+      "issue": "업무 접근 범위 결합 오류 위험",
+      "fix": "정확 work/goal 쌍, 계정·환경·플랫폼/세대 분리",
+      "status": "remediated_in_candidate_validation_pending"
+    },
+    {
+      "id": "V07",
+      "issue": "중복 정보",
+      "fix": "accepted_at 내부 중복, material_refs 재복제, 효과 계획 hot copy, cleanup.state, 포트폴리오 캡션 독립 중복 제거",
+      "status": "remediated_in_candidate_validation_pending"
+    },
+    {
+      "id": "V08",
+      "issue": "Sample 간 참조 의미 불일치",
+      "fix": "합성 관리 READ fixture, 계정·대상·폐기·명령·관측·판정별 별도 증거 ID",
+      "status": "remediated_in_candidate_validation_pending"
+    }
+  ],
+  "semantic_validation_repairs": [
+    {
+      "id": "PV01",
+      "finding": "APPLIED의 관측 범위+항목 키 형식이 추상적이고 같은 대상의 복수 범위를 구별하는 규칙이 불명확",
+      "repair": "facts를 정확 JSON Pointer → 관측 필드키 → applied_fact로 구성; 관측 증거의 target/path/field/value를 대조"
+    },
+    {
+      "id": "PV02",
+      "finding": "ref형 Sample의 일부가 schema_example 기호이고 raw 관측값 Sample이 작성값 wrapper와 혼용",
+      "repair": "정의된 모든 구조의 구체 예시 생성 및 검사; raw 관측값과 VALUE/CLEAR 구별; observed 자료에서 내부 material_id 불허"
+    },
+    {
+      "id": "PV03",
+      "finding": "DISPOSED의 합성 근거가 조회 시도 종료만 가리킴",
+      "repair": "실제 파기 확인을 나타내는 비민감 검증 근거 참조 별도 명시; 합성 증거임을 유지"
+    },
+    {
+      "id": "PV04",
+      "finding": "스토리와 목표 추적 원장이 제거된 work_items 이름을 계속 가리킴",
+      "repair": "9개 설계용 별도 추적 원장 생성; 기존 원장 보존, works의 정확 내부 위치와 history/access_contexts로 연결"
+    },
+    {
+      "id": "PV05",
+      "finding": "BIGINT 카운터와 JSON 숫자의 표현 범위가 다름",
+      "repair": "JSON 숫자 경로의 안전 정수 범위를 후보 제약으로 통일; 카운터 overflow/wrap 금지; 기존 WIRE 변경은 별도 HOLD"
+    },
+    {
+      "id": "PV06",
+      "finding": "현재 업무 및 동의/접근/측정의 조건이 prose만 존재",
+      "repair": "스키마 및 행 fixture를 직접 검사하는 재현 가능한 검증기 작성, 거부 사례와 정확 증거 연결 검사"
+    }
+  ],
+  "base": "2b513fd1a5641352fb6aab656723848c898a86e0"
+}
