@@ -86,7 +86,7 @@
         "A-008",
         "A-101"
       ],
-      "status": "DESIGN_REVIEW_PERFORMED_PENDING_RECHECK",
+      "status": "DESIGN_REVIEW_COMPLETE_CONDITIONAL_IMPLEMENTATION",
       "review": {
         "unit": "U01",
         "source": {
@@ -145,6 +145,11 @@
             "id": "U01-F3",
             "issue": "Own auth attempt/session/access evidence not distinguishable in stored ACCESS with exact own scope.",
             "fix": "Reuse existing history with conditional action_code and nonsecret own_session_ref; no new table/route/event kind. O03 and O04 authority provider, no duplicate credential/session storage."
+          },
+          {
+            "id": "U01-F4",
+            "issue": "Commit confirmation was incorrectly listed as a precondition rather than an outcome; exact replay correlation and AM06 nonreactivation required clarification.",
+            "fix": "Separate creation conditions from confirmed response, trusted exact attempt reconciliation, distinct new OWN session and post-issue permission/lifecycle check."
           }
         ],
         "changes": [
@@ -155,13 +160,288 @@
           "r01-independent-native-trace-v11.json"
         ],
         "shared_impacts": [
-          "U02 consumes verified OWN identity/session and stable issuer/subject; account settings/recovery/logout not completed here.",
-          "U03–U14 protected route owner/access gate; exact operation-specific guards still reviewed in respective unit.",
-          "U06 external access context distinct; no use of own_session_ref as external access_id.",
-          "U13 account deletion and own session invalidation semantics remain conditional H04.",
-          "U14 history/retention exact scope; no forced permanent log per read."
+          {
+            "unit": "U02",
+            "conditions": [
+              "Verified account identity and own session are independent; recovery success never implies a login.",
+              "Only the exact OWN session is invalidated by logout; AM06 forbids reactivating it; disposal distinct and policy pending.",
+              "A05/A06 user settings/profile whitelist and persistence verification still to review."
+            ]
+          },
+          {
+            "unit": "U03_U14",
+            "conditions": [
+              "Every protected request derives owner from current verified OWN session and validates operation/target scope.",
+              "Foreign, inactive, expired, revoked and unknown permission deny exact protected operation; do not infer external authorization."
+            ]
+          },
+          {
+            "unit": "U06",
+            "conditions": [
+              "External auth attempt/session/permission and actual access_contexts remain independent from OWN."
+            ]
+          },
+          {
+            "unit": "U13",
+            "conditions": [
+              "Account retirement and actual cleanup must preserve separate state; no revival or unsafe success."
+            ]
+          },
+          {
+            "unit": "U14",
+            "conditions": [
+              "Use existing minimum event and proof model, exact identity/access scopes; no extra permanent logging of every read."
+            ]
+          }
         ],
-        "validation": "Pending contract-driven selected positive/negative and source effect checks on saved files."
+        "validation": {
+          "base": "a40c087cb2c882fe72f2b19bfda69a14dd6d5e86",
+          "method": "Selected JS gate simulations driven by saved binding.required arrays plus static contract/storage/source-action checks. Not actual provider, official JSON Schema validator, SQL transaction or product tests; no proof of cross-system atomicity.",
+          "tests": [
+            {
+              "id": "signup confirmed",
+              "expected": "CONFIRMED",
+              "actual": "CONFIRMED",
+              "pass": true
+            },
+            {
+              "id": "signup missing explicit_signup",
+              "expected": "NO_NEW_ACCOUNT",
+              "actual": "NO_NEW_ACCOUNT",
+              "pass": true
+            },
+            {
+              "id": "signup missing signup_validation_pass",
+              "expected": "NO_NEW_ACCOUNT",
+              "actual": "NO_NEW_ACCOUNT",
+              "pass": true
+            },
+            {
+              "id": "signup missing verified_own_identity",
+              "expected": "NO_NEW_ACCOUNT",
+              "actual": "NO_NEW_ACCOUNT",
+              "pass": true
+            },
+            {
+              "id": "signup missing credential_bound",
+              "expected": "NO_NEW_ACCOUNT",
+              "actual": "NO_NEW_ACCOUNT",
+              "pass": true
+            },
+            {
+              "id": "signup missing identity_unique",
+              "expected": "NO_NEW_ACCOUNT",
+              "actual": "NO_NEW_ACCOUNT",
+              "pass": true
+            },
+            {
+              "id": "signup unknown commit",
+              "expected": "UNKNOWN_NO_SUCCESS",
+              "actual": "UNKNOWN_NO_SUCCESS",
+              "pass": true
+            },
+            {
+              "id": "same verified attempt",
+              "expected": "REPLAY_CONFIRMED",
+              "actual": "REPLAY_CONFIRMED",
+              "pass": true
+            },
+            {
+              "id": "different attempt existing identity",
+              "expected": "NO_NEW_ACCOUNT",
+              "actual": "NO_NEW_ACCOUNT",
+              "pass": true
+            },
+            {
+              "id": "unverified replay",
+              "expected": "NO_NEW_ACCOUNT",
+              "actual": "NO_NEW_ACCOUNT",
+              "pass": true
+            },
+            {
+              "id": "login valid",
+              "expected": "USABLE_NEW_SESSION",
+              "actual": "USABLE_NEW_SESSION",
+              "pass": true
+            },
+            {
+              "id": "login missing auth_succeeded",
+              "expected": "NO_SUCCESS",
+              "actual": "NO_SUCCESS",
+              "pass": true
+            },
+            {
+              "id": "login missing exact_account_active",
+              "expected": "NO_SUCCESS",
+              "actual": "NO_SUCCESS",
+              "pass": true
+            },
+            {
+              "id": "login missing own_permission_verified",
+              "expected": "NO_SUCCESS",
+              "actual": "NO_SUCCESS",
+              "pass": true
+            },
+            {
+              "id": "login missing actual_own_session_established",
+              "expected": "NO_SUCCESS",
+              "actual": "NO_SUCCESS",
+              "pass": true
+            },
+            {
+              "id": "login missing post_issue_account_and_permission_recheck",
+              "expected": "NO_SUCCESS",
+              "actual": "NO_SUCCESS",
+              "pass": true
+            },
+            {
+              "id": "unusable session cannot revive",
+              "expected": "NO_SUCCESS",
+              "actual": "NO_SUCCESS",
+              "pass": true
+            },
+            {
+              "id": "protected access valid",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "access missing actual_own_session_usable",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "access missing exact_account_active",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "access missing owner_scope_match",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "access missing operation_scope_allowed",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "access missing current_permission_verified",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "no commit as signup precondition",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "OWN vs external scope fields independently represented",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "access evidence action codes match storage",
+              "expected": [
+                "A-005",
+                "A-006",
+                "A-008",
+                "A-018"
+              ],
+              "actual": [
+                "A-005",
+                "A-006",
+                "A-008",
+                "A-018"
+              ],
+              "pass": true
+            },
+            {
+              "id": "history pre-account owner nullable",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "signup projection excludes credential and session",
+              "expected": [
+                "account_id",
+                "settings"
+              ],
+              "actual": [
+                "account_id",
+                "settings"
+              ],
+              "pass": true
+            },
+            {
+              "id": "login projection nonsecret",
+              "expected": [
+                "account_id",
+                "authenticated",
+                "expires_at"
+              ],
+              "actual": [
+                "account_id",
+                "authenticated",
+                "expires_at"
+              ],
+              "pass": true
+            },
+            {
+              "id": "nine action trace preserved",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "routes link",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "shared handoff",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "no relation route growth",
+              "expected": [
+                9,
+                40
+              ],
+              "actual": [
+                9,
+                40
+              ],
+              "pass": true
+            }
+          ],
+          "passed": 33,
+          "total": 33,
+          "remaining": [
+            "Own authentication provider and secure session transport selection",
+            "Actual signup reconciliation, duplicate/concurrent requests and revocation/lifecycle races",
+            "Exact history scope and proof gateway enforcement",
+            "U02 recovery/logout/cleanup; U13 retirement; U14 record retention"
+          ],
+          "source_amendments": [
+            "AM04",
+            "AM06",
+            "CP-13",
+            "CP-14"
+          ]
+        }
       }
     },
     {
@@ -1063,7 +1343,7 @@
     "actions": 349,
     "assignment": "Primary story grouping; actions with multiple story references are intentionally shared, not duplicated implementations. On each unit, distinguish its exact action responsibility and shared dependencies. No story/action dropped; all common actions without a story link, if any, are checked in U15."
   },
-  "current": "U01",
-  "next": "U02",
+  "current": "U02",
+  "next": "U03",
   "limits": "Work units chosen by assistant for bounded context; not canonical domain decomposition. Existing v0.11 remains candidate, active index unchanged. No external execution or team adoption."
 }
