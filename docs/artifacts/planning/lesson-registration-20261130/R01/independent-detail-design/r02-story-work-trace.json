@@ -1,0 +1,1073 @@
+{
+  "id": "R01-R02-INDEPENDENT-STORY-WORK-TRACE",
+  "status": "design_mapping_complete_no_execution",
+  "source_refs": [
+    {
+      "ref": "f81071636b6286626008cae1ea73b17fbfd559d8",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-user-stories.json"
+    },
+    {
+      "ref": "f81071636b6286626008cae1ea73b17fbfd559d8",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w06-platform-work-evidence.json"
+    }
+  ],
+  "model_ref": {
+    "ref": "same_commit",
+    "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-independent-data-model.json"
+  },
+  "stories": [
+    {
+      "id": "US01",
+      "title": "자체 계정 가입",
+      "acceptance": "유효 가입 검증 후 정확 계정과 인증 수단이 성립하고, 거부·불명 시 성공 계정을 생성하지 않는다.",
+      "locations": [
+        "accounts",
+        "command_records",
+        "auth runtime"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US02",
+      "title": "자체 로그인과 접근",
+      "acceptance": "정확 계정에 대한 사용 가능한 자체 세션과 접근 범위를 확인하고, 타인 접근은 차단한다.",
+      "locations": [
+        "accounts",
+        "auth runtime"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US03",
+      "title": "계정 정보 확인 및 변경",
+      "acceptance": "허용된 계정 정보만 조회/변경하며 account_id 및 인증 수단을 임의 변경하지 않는다.",
+      "locations": [
+        "accounts",
+        "command_records"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US04",
+      "title": "접근 복구",
+      "acceptance": "본인 검증 후 인증 수단을 복구하며 기존 인증 성공이나 세션 재활성화를 단정하지 않는다.",
+      "locations": [
+        "accounts",
+        "auth runtime",
+        "command_records"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US05",
+      "title": "로그아웃",
+      "acceptance": "정확 자체 세션을 사용 불가로 만들며 외부 등록물 및 다른 세션에 암묵적으로 영향을 주지 않는다.",
+      "locations": [
+        "auth runtime",
+        "command_records"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US06",
+      "title": "레슨 신규 작성",
+      "acceptance": "작성 중인 문맥의 정확 필드를 입력하며 명시 저장 전 최신본을 확정하지 않는다.",
+      "locations": [
+        "lessons",
+        "edit context"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US07",
+      "title": "레슨과 저장본 조회",
+      "acceptance": "정확 레슨/저장본/범위의 값과 부재·불명·조회 오류를 구별한다.",
+      "locations": [
+        "lessons",
+        "derived view"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US08",
+      "title": "공통 및 플랫폼별 정보 편집",
+      "acceptance": "정확 편집 문맥·항목·범위만 변화하며 명시 제거와 미입력을 구별한다.",
+      "locations": [
+        "lessons",
+        "edit context"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US09",
+      "title": "자료 관리",
+      "acceptance": "자료와 참조를 구별하고 권리·규격·보호 참조 조건을 검증하며 타 저장본/원문을 임의 삭제하지 않는다.",
+      "locations": [
+        "materials",
+        "lessons",
+        "work_items"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US10",
+      "title": "편집본 임시저장",
+      "acceptance": "최초 저장은 레슨 식별 성립과 정합하고 DRAFT만 저장한다. 자동저장과 명시저장 결과를 구별하며 LATEST/APPLIED는 불변이다.",
+      "locations": [
+        "lessons",
+        "command_records",
+        "materials"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US11",
+      "title": "저장된 편집본 복귀",
+      "acceptance": "정확 유효 편집본과 기준을 선택해 복귀하며 이전 전체 이력이나 미저장 로컬 복구를 강제하지 않는다.",
+      "locations": [
+        "lessons",
+        "edit context"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US12",
+      "title": "최신본 확정 저장",
+      "acceptance": "선택한 정확 LATEST를 교체하며 승인·외부 실행과는 별개이고 기존 APPLIED 및 수락 입력을 변경하지 않는다.",
+      "locations": [
+        "lessons",
+        "command_records",
+        "materials"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US13",
+      "title": "편집본 삭제",
+      "acceptance": "정확 DRAFT만 논리 삭제하며 LATEST/APPLIED 및 레슨 자체를 보존한다.",
+      "locations": [
+        "lessons",
+        "command_records",
+        "materials"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US14",
+      "title": "저장 충돌 및 결과 불명 해결",
+      "acceptance": "정확 명령과 현재 값/변경 기준을 확인하고 동일 명령의 중복 쓰기를 막는다. 새 저장은 새 명시 요청·검증으로만 수행한다.",
+      "locations": [
+        "lessons",
+        "command_records",
+        "edit context"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US15",
+      "title": "플랫폼 지원 업무 확인",
+      "acceptance": "관련 목표·지원/허용·선행 조건 및 미확인을 구별 제공하고 불가능한 대행을 성공으로 표시하지 않는다.",
+      "locations": [
+        "platform rules",
+        "derived view"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US16",
+      "title": "개별·일괄 업무 선택",
+      "acceptance": "대상·목표별 준비 단위가 성립하고 미수락 후보 제외·변경·준비 종료를 구별한다. 수락 결과는 생성하지 않는다.",
+      "locations": [
+        "work_items",
+        "command_records"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US17",
+      "title": "플랫폼별 정보 준비",
+      "acceptance": "정보 필요 업무는 확정 LATEST 기준으로 정확 필드/자료 및 출처를 구성하고 의미 보존 변환과 규칙 검증을 수행한다. 저장본 자체는 불변이다.",
+      "locations": [
+        "lessons",
+        "work_items",
+        "platform rules"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US18",
+      "title": "자유형식 정보 구조화·정정",
+      "acceptance": "추출이 필요한 경우에만 후보와 근거를 제시하고 명시 정정 후 영향 범위를 재검증한다. 근거 없는 사실은 생성하지 않는다.",
+      "locations": [
+        "work_items",
+        "lessons",
+        "edit context"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US19",
+      "title": "부족 정보와 제약 보완",
+      "acceptance": "정확 부족 항목·사유·대안을 확인하고 선택값을 재검증한다. 해결 불가/거절은 영향 목표만 준비 차단한다.",
+      "locations": [
+        "work_items",
+        "platform rules"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US20",
+      "title": "보완 정보 재사용",
+      "acceptance": "업무에만 사용하거나 명시 선택한 DRAFT/LATEST에 저장하며 타 범위 자동 변경 금지.",
+      "locations": [
+        "work_items",
+        "lessons",
+        "command_records"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US21",
+      "title": "정보 준비 다시 요청",
+      "acceptance": "정확 새 준비 요청과 검증, 종료된 외부 실행의 재개가 아님.",
+      "locations": [
+        "work_items"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US22",
+      "title": "외부 플랫폼 인증 및 권한 확인",
+      "acceptance": "공개 무인증 조회와 인증 필요 경로를 구별하고 실제 임시 세션·정확 계정·권한을 확인한다. 불충족/불명은 효과 차단, 비밀 보존 금지.",
+      "locations": [
+        "auth runtime",
+        "external_accounts",
+        "work_items"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US23",
+      "title": "외부 계정 연결 및 조회",
+      "acceptance": "명시적 연결과 인증 세션을 구별하고 정확 계정 관계만 관리한다. 조회만으로 외부 로그인 또는 연결 성립을 강제하지 않는다.",
+      "locations": [
+        "external_accounts",
+        "command_records"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US24",
+      "title": "기존 외부 등록물 탐색·식별",
+      "acceptance": "목록/직접 단서를 정확 대상과 권한 근거로 확인한다. 유사 제목 또는 사용자 진술만으로 대상/권한을 확정하지 않는다.",
+      "locations": [
+        "external_targets",
+        "work_items",
+        "command_records",
+        "auth runtime"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US25",
+      "title": "외부 등록물 관리 연결",
+      "acceptance": "명시적 정확 레슨-외부 대상 연결을 검증해 성립시키며 외부 변경 및 반영값 확인과 독립이다.",
+      "locations": [
+        "lessons",
+        "external_targets",
+        "command_records"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US26",
+      "title": "외부 정보 가져오기",
+      "acceptance": "확인된 출처와 명시 선택 필드만 편집 문맥에 적용한다. 최신본 저장은 별도, 외부 대상 변경 없음.",
+      "locations": [
+        "work_items",
+        "edit context",
+        "lessons"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US27",
+      "title": "미리보기 이용 설정",
+      "acceptance": "정확 계정 설정 조회·변경과 저장 결과를 제공하며 필요한 명시 승인은 생략하지 않는다.",
+      "locations": [
+        "accounts",
+        "command_records"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US28",
+      "title": "적용 예정 정보와 영향 확인",
+      "acceptance": "예상 표현과 실제 외부 변경 없는 공식 미리보기를 구별한다. 변경·승인·실행은 자동 발생하지 않는다.",
+      "locations": [
+        "work_items",
+        "derived view"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US29",
+      "title": "정보·실행 범위 승인",
+      "acceptance": "정보가 필요한 효과에만 정보 승인, 변경에는 정확 범위 승인. 실질 변경 시 재검증·재승인하고 수락 이후 고정값을 교체하지 않는다.",
+      "locations": [
+        "work_items",
+        "auth runtime"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US30",
+      "title": "개별·일괄 업무 실행 요청 및 수락 확인",
+      "acceptance": "명시 요청의 필요한 검증 후 정확 개별 목표만 수락한다. 동일 명령 결과 재사용/충돌 거부, 고정 근거 및 실행 단위 초기화, 시작 직전 조건 재검증.",
+      "locations": [
+        "work_items",
+        "command_records",
+        "external_accounts",
+        "external_targets",
+        "materials"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US31",
+      "title": "신규 외부 레슨 등록 대행",
+      "acceptance": "정확 승인 효과만 수행한다. 신규 생성과 관계 추가, 저장·제출·공개는 플랫폼 목표별로 구별하며 신규 대상 대응 근거를 포함해 완료 판정한다.",
+      "locations": [
+        "work_items",
+        "external_targets",
+        "lessons",
+        "materials"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US32",
+      "title": "외부 레슨 정보 수정·노출 갱신",
+      "acceptance": "저장/재제출/공개 반영/동일 게시물 노출 갱신을 정확 목표별로 구별하고 관련 없는 대상 및 신규 생성은 금지한다.",
+      "locations": [
+        "work_items",
+        "external_targets",
+        "lessons"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US33",
+      "title": "외부 레슨 삭제 대행",
+      "acceptance": "삭제 효과 명시 승인 후 정확 대상의 실제 삭제/부재와 업무 인과를 확인한다. 내부 레슨·관리 관계·다른 반영 범위를 자동 삭제하지 않는다.",
+      "locations": [
+        "work_items",
+        "external_targets",
+        "lessons"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US34",
+      "title": "외부 등록물 정보 조회",
+      "acceptance": "명시 조회 목표의 정확 요청/범위 고정 및 수락과 사전 지원 조회를 구별한다. 변경 승인이나 LATEST 없이 허용 조회 가능, 부재/비적용/불명/부분 확인 구분.",
+      "locations": [
+        "work_items",
+        "command_records",
+        "derived view"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US35",
+      "title": "등록 관련 추가 외부 업무",
+      "acceptance": "정확 목적별 효과/조회와 승인·완료 조건을 구별하며 내부 DRAFT/실행 취소와 혼동하지 않는다. 실제 지원 미확인, 임의 수행 금지.",
+      "locations": [
+        "work_items",
+        "platform rules",
+        "external_targets"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US36",
+      "title": "필수 사용자 직접 수행",
+      "acceptance": "직접 수행과 자체 시스템 수행은 동일 효과의 대체 경로이며 중복 실행 금지. 인증 입력/업무 효과와 결과 확인은 분리한다.",
+      "locations": [
+        "work_items",
+        "auth runtime"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US37",
+      "title": "업무 진행 확인",
+      "acceptance": "정확 수락 업무 단계·개별 목표 결과·필요 조치를 구별하며 조회가 외부 실행을 유발하지 않는다.",
+      "locations": [
+        "work_items",
+        "derived view"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US38",
+      "title": "업무 결과 및 확인 근거",
+      "acceptance": "응답·시도·실제 효과·완료를 구별하고 정확 목표별 근거에 따라 종료한다. 종료 수락 목표만 집계, 진행·미수락 별도. 심사 등 외부 후속 사건 자동 모니터링 없음.",
+      "locations": [
+        "work_items",
+        "command_records",
+        "derived view"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US39",
+      "title": "통합 관리 및 반영 정보 확인",
+      "acceptance": "독립 확인된 정확 대상별 APPLIED만 갱신하고 오래되거나 상충·불명인 조회는 기존 확인값을 보호한다. 현재 확인 여부/시점 구별.",
+      "locations": [
+        "lessons",
+        "work_items",
+        "command_records"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US40",
+      "title": "업무 운영 기록 확인",
+      "acceptance": "허용된 비민감 업무 근거를 기록·제공하며 과거 전체 레슨 사본 또는 인증 비밀을 요구하지 않는다.",
+      "locations": [
+        "work_items",
+        "command_records"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US41",
+      "title": "업무 오류 및 중복 위험 확인",
+      "acceptance": "정확 영향 효과를 차단하고 확인된 값과 결과를 보존한다. 불명 효과 중복 변경 금지, 계속/재시도 정책 미결.",
+      "locations": [
+        "work_items",
+        "command_records"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US42",
+      "title": "종료 결과 미확인 해소",
+      "acceptance": "새 조회 및 근거에 따라 원래 UNKNOWN만 해소하며 ENDED 유지. 근거 부족이면 UNKNOWN 유지, 기존 효과 재실행 없음.",
+      "locations": [
+        "work_items",
+        "command_records"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US43",
+      "title": "후속 업무 요청",
+      "acceptance": "새 정확 목표·대상에 대해 준비와 승인·수락을 새로 검증한다. 기존 성공 목표 자동 반복 또는 불명 효과 재쓰기 금지.",
+      "locations": [
+        "work_items",
+        "command_records"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US44",
+      "title": "대행 불가 직접 절차 안내",
+      "acceptance": "정확 불가/보류 이유와 확인된 절차·필요 정보·미확인 범위를 제공한다. 실제 대행 완료나 권한 부여 아님.",
+      "locations": [
+        "platform rules",
+        "work_items",
+        "derived view"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US45",
+      "title": "레슨 삭제",
+      "acceptance": "정확 레슨 삭제 영향과 외부 등록물 잔존을 확인하고 필요한 하위 정리 완료 후 논리 삭제한다. 외부 삭제와 실제 파기 독립.",
+      "locations": [
+        "lessons",
+        "materials",
+        "command_records",
+        "work_items"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US46",
+      "title": "외부 연결 해제·재연결",
+      "acceptance": "정확 연결만 종료하고 관련 범위·세션/반영 정보를 정리한다. 재연결은 새 명시 의사와 현재 증거, 외부 대상 자체 삭제 없음.",
+      "locations": [
+        "external_accounts",
+        "lessons",
+        "auth runtime",
+        "command_records"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US47",
+      "title": "자체 계정 삭제",
+      "acceptance": "명시 삭제 수락 후 접근을 차단하고 필요한 소유 객체/참조 정리 확인 시 논리 삭제를 확정한다. 보존/파기 정책과 외부 삭제 별도.",
+      "locations": [
+        "accounts",
+        "lessons",
+        "external_accounts",
+        "work_items",
+        "materials",
+        "command_records"
+      ],
+      "status": "mapped_not_execution_proof"
+    },
+    {
+      "id": "US48",
+      "title": "외부 접근 철회 및 세션 폐기",
+      "acceptance": "정확 세션을 사용 불가로 만든 뒤 실제 비밀 폐기를 확인한다. 외부 서버 철회는 공식 허용 경로만, 사용 차단만으로 폐기 성공 처리 금지.",
+      "locations": [
+        "auth runtime",
+        "command_records",
+        "work_items"
+      ],
+      "status": "mapped_not_execution_proof"
+    }
+  ],
+  "work": [
+    {
+      "platform": "PL01",
+      "operation": "register",
+      "known": "기존 임시저장 양식·필수 표시 관찰; 사용자 제출 경험과 승인 대기 안내 기록.",
+      "remaining": "새 작업의 실제 접수·영구 상품 ID·공개 확인 및 권한",
+      "location": "work_items target/goal/accepted_input/effects/evidence; APPLIED only exact confirmed fact",
+      "status": "HOLD"
+    },
+    {
+      "platform": "PL01",
+      "operation": "update",
+      "known": "편집·재심사 경로 근거. 판매중지/심사 상태와 정보 변경은 다른 효과. 독립 끌어올리기 경로 미확인.",
+      "remaining": "심사 중 편집 가능 범위·수정 이후 노출·갱신 전용 절차",
+      "location": "work_items target/goal/accepted_input/effects/evidence; APPLIED only exact confirmed fact",
+      "status": "HOLD"
+    },
+    {
+      "platform": "PL01",
+      "operation": "delete",
+      "known": "더보기의 판매 중지와 삭제 항목 기록; 별개 효과.",
+      "remaining": "상태별 허용·삭제 성공 및 재개/복구 조건",
+      "location": "work_items target/goal/accepted_input/effects/evidence; APPLIED only exact confirmed fact",
+      "status": "HOLD"
+    },
+    {
+      "platform": "PL01",
+      "operation": "read",
+      "known": "관리 목록·상태와 공개 상세를 각각 관찰.",
+      "remaining": "관리 대상 및 공개 ID의 대응, 접근 범위와 정확한 현재 상태",
+      "location": "work_items target/goal/accepted_input/effects/evidence; APPLIED only exact confirmed fact",
+      "status": "HOLD"
+    },
+    {
+      "platform": "PL02",
+      "operation": "register",
+      "known": "임시저장 편집·심사 제출 버튼 및 공식 제출 안내.",
+      "remaining": "실제 제출·심사·오픈/일정의 결과",
+      "location": "work_items target/goal/accepted_input/effects/evidence; APPLIED only exact confirmed fact",
+      "status": "HOLD"
+    },
+    {
+      "platform": "PL02",
+      "operation": "update",
+      "known": "편집 양식과 재심사 안내; 사용자 재심사 경험. 심사 후 회차 변경 제한 안내. 유료 끌어올리기는 기억만 존재.",
+      "remaining": "상태별 수정 범위·오픈/재심사 노출·별도 갱신",
+      "location": "work_items target/goal/accepted_input/effects/evidence; APPLIED only exact confirmed fact",
+      "status": "HOLD"
+    },
+    {
+      "platform": "PL02",
+      "operation": "delete",
+      "known": "기본 정보 하단 클래스 삭제 링크 기록.",
+      "remaining": "삭제 허용 상태·실제 결과와 연결 일정의 효과",
+      "location": "work_items target/goal/accepted_input/effects/evidence; APPLIED only exact confirmed fact",
+      "status": "HOLD"
+    },
+    {
+      "platform": "PL02",
+      "operation": "read",
+      "known": "클래스 관리 목록 및 기존 오프라인 1:1 임시저장 상세.",
+      "remaining": "정확 ID·권한 및 공개 상태/노출 대응",
+      "location": "work_items target/goal/accepted_input/effects/evidence; APPLIED only exact confirmed fact",
+      "status": "HOLD"
+    },
+    {
+      "platform": "PL03",
+      "operation": "register",
+      "known": "공식 제공 서비스 추가 경로, 목록 및 추가 UI; 프로필 추가 후 표시 사용자 경험.",
+      "remaining": "최초 프로필 등록·실제 서비스 추가 성공 및 고유 식별",
+      "location": "work_items target/goal/accepted_input/effects/evidence; APPLIED only exact confirmed fact",
+      "status": "HOLD"
+    },
+    {
+      "platform": "PL03",
+      "operation": "update",
+      "known": "제공 서비스 편집, 보컬 매칭 질문과 프로필 편집 UI. 공고 끌어올리기 근거 없음.",
+      "remaining": "저장 결과, 공유 필드 변경 영향, 세부 설정 허용",
+      "location": "work_items target/goal/accepted_input/effects/evidence; APPLIED only exact confirmed fact",
+      "status": "HOLD"
+    },
+    {
+      "platform": "PL03",
+      "operation": "delete",
+      "known": "공식 도움말 제공 서비스 삭제 및 개별 서비스 삭제 버튼. 프로필 전체 삭제와 구분.",
+      "remaining": "삭제 후 공개/요청 수신·대표 서비스·채팅 영향 및 실제 성공",
+      "location": "work_items target/goal/accepted_input/effects/evidence; APPLIED only exact confirmed fact",
+      "status": "HOLD"
+    },
+    {
+      "platform": "PL03",
+      "operation": "read",
+      "known": "서비스 목록·프로필 미리보기·관리 창 조회.",
+      "remaining": "비로그인 공개/검색 노출과 관리 상태, ID/권한 대응",
+      "location": "work_items target/goal/accepted_input/effects/evidence; APPLIED only exact confirmed fact",
+      "status": "HOLD"
+    },
+    {
+      "platform": "PL04",
+      "operation": "register",
+      "known": "프로필 3단계 및 기존 프로필 분야·자료 추가 UI. 사용자 분야 추가 경험.",
+      "remaining": "최초 등록 및 분야 추가의 실제 저장·권한·반환",
+      "location": "work_items target/goal/accepted_input/effects/evidence; APPLIED only exact confirmed fact",
+      "status": "HOLD"
+    },
+    {
+      "platform": "PL04",
+      "operation": "update",
+      "known": "R02 기존 프로필/분야별 항목 편집·저장 UI 확인. R05 등록 후 편집 미관측은 관찰 범위 차이.",
+      "remaining": "실제 저장·공개 효과 및 별도 갱신 기능",
+      "location": "work_items target/goal/accepted_input/effects/evidence; APPLIED only exact confirmed fact",
+      "status": "HOLD"
+    },
+    {
+      "platform": "PL04",
+      "operation": "delete",
+      "known": "자료·비용/커리큘럼·FAQ의 하위 항목 삭제 UI는 있으나 레슨 분야 자체 제거/프로필 삭제와 다름.",
+      "remaining": "레슨 분야 제거·프로필 숨김/삭제의 경로, 조건, 결과",
+      "location": "work_items target/goal/accepted_input/effects/evidence; APPLIED only exact confirmed fact",
+      "status": "HOLD"
+    },
+    {
+      "platform": "PL04",
+      "operation": "read",
+      "known": "R02 내 프로필 및 항목별 설정 조회 관찰; R05의 신규 등록 화면 조사에서는 완료 후 조회 미관측.",
+      "remaining": "정확 분야 ID·권한·공개/관리 정보 대응",
+      "location": "work_items target/goal/accepted_input/effects/evidence; APPLIED only exact confirmed fact",
+      "status": "HOLD"
+    },
+    {
+      "platform": "PL05",
+      "operation": "register",
+      "known": "글쓰기 양식·약관동의·저장 UI; 등록 후 공개 경험.",
+      "remaining": "실제 저장·게시 ID/공개 확인, 동일 글 신규 등록 정책",
+      "location": "work_items target/goal/accepted_input/effects/evidence; APPLIED only exact confirmed fact",
+      "status": "HOLD"
+    },
+    {
+      "platform": "PL05",
+      "operation": "update",
+      "known": "R02 자기 글 수정 양식 및 최신글 올리기 관찰, R05 공식 공지에 최신글 올리기 및 중복 게시 제재. R05 수정 화면 미관측은 범위 차이.",
+      "remaining": "갱신 간격·횟수/비용·전후 ID·작성일 및 실제 성공",
+      "location": "work_items target/goal/accepted_input/effects/evidence; APPLIED only exact confirmed fact",
+      "status": "HOLD"
+    },
+    {
+      "platform": "PL05",
+      "operation": "delete",
+      "known": "본인 글 하단 삭제 UI 기록.",
+      "remaining": "삭제 결과·권한·복원 조건; 악기장터 규칙의 레슨 적용 여부 미확인",
+      "location": "work_items target/goal/accepted_input/effects/evidence; APPLIED only exact confirmed fact",
+      "status": "HOLD"
+    },
+    {
+      "platform": "PL05",
+      "operation": "read",
+      "known": "기존 글 상세·공유 주소 및 본인 글 조회 사용자 경험.",
+      "remaining": "목록 번호-상세 주소 대응, 관리 권한·실제 최신 상태",
+      "location": "work_items target/goal/accepted_input/effects/evidence; APPLIED only exact confirmed fact",
+      "status": "HOLD"
+    },
+    {
+      "platform": "PL06",
+      "operation": "register",
+      "known": "작성·옵션·등록/임시저장 UI 및 사용자 반복 신규 등록 경험.",
+      "remaining": "실제 저장·현재 게시/가입 제한, 동일글 재등록 허용",
+      "location": "work_items target/goal/accepted_input/effects/evidence; APPLIED only exact confirmed fact",
+      "status": "HOLD"
+    },
+    {
+      "platform": "PL06",
+      "operation": "update",
+      "known": "기존 글 작성자 수정·끌어올리기 경로 미관측. 새 글 반복 등록 경험은 기존 글 갱신 기능 근거 아님.",
+      "remaining": "수정·갱신 기능, 정책 및 결과",
+      "location": "work_items target/goal/accepted_input/effects/evidence; APPLIED only exact confirmed fact",
+      "status": "HOLD"
+    },
+    {
+      "platform": "PL06",
+      "operation": "delete",
+      "known": "본인 글 삭제 절차 미확인.",
+      "remaining": "삭제 UI·권한·결과",
+      "location": "work_items target/goal/accepted_input/effects/evidence; APPLIED only exact confirmed fact",
+      "status": "HOLD"
+    },
+    {
+      "platform": "PL06",
+      "operation": "read",
+      "known": "공개 목록 및 기존 공개 레슨 상세 조회.",
+      "remaining": "본인 관리 목록·작성자 권한·정확한 ID/조회 지원",
+      "location": "work_items target/goal/accepted_input/effects/evidence; APPLIED only exact confirmed fact",
+      "status": "HOLD"
+    },
+    {
+      "platform": "PL07",
+      "operation": "register",
+      "known": "쓰기 화면 및 가격 입력, 사용자 등록 후 공개 경험. 게재 제한 적용.",
+      "remaining": "실제 접수/게시·가입 제한·기산점/유사 판정",
+      "location": "work_items target/goal/accepted_input/effects/evidence; APPLIED only exact confirmed fact",
+      "status": "HOLD"
+    },
+    {
+      "platform": "PL07",
+      "operation": "update",
+      "known": "기존 글 수정·끌어올리기 경로 미확인. 2일 공지는 유사 신규 게시 제한이지 갱신 기능의 증거 아님.",
+      "remaining": "수정·갱신 기능 및 결과",
+      "location": "work_items target/goal/accepted_input/effects/evidence; APPLIED only exact confirmed fact",
+      "status": "HOLD"
+    },
+    {
+      "platform": "PL07",
+      "operation": "delete",
+      "known": "레슨 게시물 삭제 기능·완료 결과 미확인.",
+      "remaining": "삭제 UI·권한·결과",
+      "location": "work_items target/goal/accepted_input/effects/evidence; APPLIED only exact confirmed fact",
+      "status": "HOLD"
+    },
+    {
+      "platform": "PL07",
+      "operation": "read",
+      "known": "공개 목록 및 기존 공개 상세 확인; 내 글 UI 관찰.",
+      "remaining": "본인 관리 상세·작성자 권한·안정 ID 대응",
+      "location": "work_items target/goal/accepted_input/effects/evidence; APPLIED only exact confirmed fact",
+      "status": "HOLD"
+    }
+  ],
+  "goals": [
+    {
+      "id": "PL01-R01",
+      "story": "US31",
+      "scope": "전문가의 신규 상품 생성 및 해당 입력안의 심사 제출까지. 실제 심사 승인·판매·공개는 별도 목표.",
+      "operation": "register",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL01-U01",
+      "story": "US32",
+      "scope": "재심사가 요구되는 변경안의 저장 및 해당 변경안 심사 제출; 공개 갱신은 별도 목표.",
+      "operation": "update",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL01-U02",
+      "story": "US32",
+      "scope": "사용자가 요구한 정확 관리/공개 범위에서 변경값 반영. 공개 목표인 경우 P06도 별도 필수.",
+      "operation": "update",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL01-U03",
+      "story": "US32",
+      "scope": "승인된 공개 대상 항목의 실제 공개 반영.",
+      "operation": "update",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL01-D01",
+      "story": "US33",
+      "scope": "정확 상품의 삭제. 판매 중지와 별개.",
+      "operation": "delete",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL01-Q01",
+      "story": "US34",
+      "scope": "요청한 상품 관리 정보 또는 공개 상세 및 해당 범위 상태.",
+      "operation": "read",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL02-R01",
+      "story": "US31",
+      "scope": "신규 클래스 생성 및 해당 클래스 심사 제출. 오픈·일정 등록·신청 가능은 별도 목표.",
+      "operation": "register",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL02-U01",
+      "story": "US32",
+      "scope": "동일 클래스에서 허용되는 내용 변경 및 재심사 제출.",
+      "operation": "update",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL02-U02",
+      "story": "US32",
+      "scope": "승인된 클래스 관리 정보 변경. 실제 공개가 목표이면 공개 정보 갱신 변형 선택.",
+      "operation": "update",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL02-U03",
+      "story": "US32",
+      "scope": "승인된 클래스 공개 항목의 실제 변경.",
+      "operation": "update",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL02-D01",
+      "story": "US33",
+      "scope": "정확 클래스 삭제. 튜터 프로필/공유 이력 삭제 및 운영 중지와 구별.",
+      "operation": "delete",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL02-Q01",
+      "story": "US34",
+      "scope": "요청된 클래스 상세·심사·운영·공개/일정 정보 범위.",
+      "operation": "read",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL03-R01",
+      "story": "US31",
+      "scope": "정확 고수 프로필 아래 승인한 제공 서비스 추가 및 해당 서비스의 필요한 설정 저장. 공통 프로필 정보는 승인 범위에 포함될 때만.",
+      "operation": "register",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL03-U01",
+      "story": "US32",
+      "scope": "정확 제공 서비스 또는 명시 승인된 프로필 정보 수정.",
+      "operation": "update",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL03-D01",
+      "story": "US33",
+      "scope": "해당 프로필과 정확 제공 서비스의 연결 제거. 프로필 전체나 다른 제공 서비스 삭제 아님.",
+      "operation": "delete",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL03-Q01",
+      "story": "US34",
+      "scope": "제공 서비스 목록·개별 서비스 설정·프로필 정보 중 요청된 범위.",
+      "operation": "read",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL04-R01",
+      "story": "US31",
+      "scope": "기존 전문가 프로필 아래 해당 레슨 분야 추가 및 소개·커리큘럼·시간/비용 등 승인한 정보 저장. 최초 프로필 생성은 별도 선행 목표 후보.",
+      "operation": "register",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL04-U01",
+      "story": "US32",
+      "scope": "정확 분야의 정보 또는 명시 승인된 공유 프로필 정보 변경.",
+      "operation": "update",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL04-D01",
+      "story": "US33",
+      "scope": "정확 레슨 분야 제거. 대상 삭제 기능 자체가 미확인인 조건부 정의.",
+      "operation": "delete",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL04-Q01",
+      "story": "US34",
+      "scope": "전문가 프로필·분야별 레슨 정보 중 요청 범위.",
+      "operation": "read",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL05-R01",
+      "story": "US31",
+      "scope": "개인레슨 신규 게시물 생성 및 승인된 공개 범위에서 게시.",
+      "operation": "register",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL05-U01",
+      "story": "US32",
+      "scope": "동일 게시물의 승인된 수정 정보 저장.",
+      "operation": "update",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL05-U02",
+      "story": "US32",
+      "scope": "동일 게시물에 대해 승인된 끌어올리기 효과.",
+      "operation": "update",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL05-U03",
+      "story": "US32",
+      "scope": "동일 게시물 공개 항목 변경.",
+      "operation": "update",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL05-D01",
+      "story": "US33",
+      "scope": "정확 개인레슨 게시물 삭제.",
+      "operation": "delete",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL05-Q01",
+      "story": "US34",
+      "scope": "개인레슨 게시물 목록/상세 중 요청한 범위.",
+      "operation": "read",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL06-R01",
+      "story": "US31",
+      "scope": "홍보 게시판 신규 레슨 게시물 생성 및 승인 공개 범위에 게시.",
+      "operation": "register",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL06-U01",
+      "story": "US32",
+      "scope": "동일 기존 게시물의 정보 변경. 해당 기능 자체가 미확인인 조건부 목표.",
+      "operation": "update",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL06-D01",
+      "story": "US33",
+      "scope": "정확 홍보 게시물 삭제. 경로 및 허용 미확인.",
+      "operation": "delete",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL06-Q01",
+      "story": "US34",
+      "scope": "홍보 게시판 공개 목록/상세 또는 확인된 관리 범위.",
+      "operation": "read",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL07-R01",
+      "story": "US31",
+      "scope": "레슨 분류 신규 게시물 생성 및 승인 공개 범위에 게시.",
+      "operation": "register",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL07-U01",
+      "story": "US32",
+      "scope": "동일 레슨 게시물의 승인된 정보 변경. 기능 미확인인 조건부 목표.",
+      "operation": "update",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL07-D01",
+      "story": "US33",
+      "scope": "정확 레슨 게시물 삭제. 기능 미확인인 조건부 정의.",
+      "operation": "delete",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    },
+    {
+      "id": "PL07-Q01",
+      "story": "US34",
+      "scope": "레슨 게시물 공개 목록/상세 또는 확인된 본인 관리 범위.",
+      "operation": "read",
+      "location": "work_items.goal_key,target_spec,accepted_input,effects,goal_result",
+      "status": "HOLD"
+    }
+  ],
+  "limits": [
+    "common overlay OV07 applies; server-only fallback until local verification",
+    "field group mapping not exact UI/API or behavior proof; external support HOLD"
+  ],
+  "checks": [
+    {
+      "id": "ST01",
+      "pass": true
+    },
+    {
+      "id": "ST02",
+      "pass": true
+    },
+    {
+      "id": "ST03",
+      "pass": true
+    },
+    {
+      "id": "ST04",
+      "pass": true
+    },
+    {
+      "id": "M01",
+      "pass": true
+    },
+    {
+      "id": "M02",
+      "pass": true
+    },
+    {
+      "id": "M03",
+      "pass": true
+    },
+    {
+      "id": "M04",
+      "pass": true
+    }
+  ]
+}
