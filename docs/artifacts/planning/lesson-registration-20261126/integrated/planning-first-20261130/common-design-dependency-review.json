@@ -1,0 +1,1032 @@
+{
+  "schema_version": 1,
+  "id": "COMMON-DESIGN-DEPENDENCY-REVIEW-20261201",
+  "kind": "design_dependency_review",
+  "status": "dependency_map_reviewed_remaining_common_decisions_pending",
+  "owner": "R01",
+  "task_ref": "TASK-058",
+  "source_head": "f3604919301fa2bea1535468dfbdcfc9f30ef465",
+  "review_pin": "d218884134d937098aca07cf7160090b44b0297d",
+  "main_snapshot": "c96165b51bfe1f667d97383c0c36b83936965025",
+  "purpose": "기존 설계 의존 관계, 미결 결정의 차단 범위와 검증 순서를 확인하는 파생 인덱스. 신규 정책/상태/업무/IF/승인 원장 아님.",
+  "sources": [
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/predecision-register.json",
+      "ref": "f3604919301fa2bea1535468dfbdcfc9f30ef465",
+      "blob": "d5a11388173940c14c27505edb6bba3a2a265551"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/common-design-review-baseline.json",
+      "ref": "f3604919301fa2bea1535468dfbdcfc9f30ef465",
+      "blob": "1f869fbf0cc2f2395db0157869f2ded5b1a321a9"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/common-policy-necessity-review.json",
+      "ref": "f3604919301fa2bea1535468dfbdcfc9f30ef465",
+      "blob": "1ebaffedce6b68ac688c177a3c0879bef1ef22ec"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/common-policy-semantic-review.json",
+      "ref": "f3604919301fa2bea1535468dfbdcfc9f30ef465",
+      "blob": "228dd6221b61e99c58c98d072a87944d461cdee9"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/R05-COMMON-DESIGN-REVIEW-DISPOSITION-20261201.json",
+      "ref": "f3604919301fa2bea1535468dfbdcfc9f30ef465",
+      "blob": "e5151f106ff79149c9f5cad0d691a175b9651fc6"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/common-design-baseline.json",
+      "ref": "a4595023f92be60e2ff7270fdcc8b9053ad7afe1",
+      "blob": "d7f59e53a62b90b032ea52874748eb9e5d38e704"
+    },
+    {
+      "path": "docs/adr/ADR-004_레슨_3종_관리.md",
+      "ref": "c96165b51bfe1f667d97383c0c36b83936965025"
+    },
+    {
+      "path": "docs/artifacts/tasks/TASK-058.json",
+      "ref": "becc9174dfbdde3d057a73a1191df04c175aea99"
+    },
+    {
+      "path": "docs/artifacts/tasks/TASK-060.json",
+      "ref": "becc9174dfbdde3d057a73a1191df04c175aea99"
+    },
+    {
+      "path": "docs/review/lesson-registration/R02-DATA-DB-DETAIL-20261130.md",
+      "ref": "c96165b51bfe1f667d97383c0c36b83936965025"
+    }
+  ],
+  "authority": [
+    "ADR-004 및 기존 명시 합의 우선",
+    "12/1 D01~08 방향은 설계 브랜치 내 확정; 11/30 D/I namespace 분리",
+    "기존 CP/PV/EP/H/IF/SV ID 유지. 후보 채택과 설계 검증 별개",
+    "팀원 내부 상세 자율, IF 제공자·영향 소비자 직접 합의; 공통 의미/범위/불변 조건 반증만 R01 환류",
+    "일괄 TASK 착수 의존성 아님; 구현/실제 외부 실행 승인 아님"
+  ],
+  "decisions": [
+    {
+      "id": "D01",
+      "title": "서비스 범위",
+      "depends_on": [],
+      "status": "decided_branch_only",
+      "consumers": [
+        "W03",
+        "CP-06",
+        "CP-13",
+        "CP-14"
+      ]
+    },
+    {
+      "id": "D02",
+      "title": "주체·소유·권한",
+      "depends_on": [
+        "D01"
+      ],
+      "status": "decided_branch_only",
+      "consumers": [
+        "W04",
+        "CP-13",
+        "CP-14"
+      ]
+    },
+    {
+      "id": "D03",
+      "title": "레슨 식별·3종 저장본",
+      "depends_on": [
+        "D01",
+        "D02"
+      ],
+      "status": "decided_branch_only",
+      "consumers": [
+        "W04",
+        "CP-10",
+        "CP-11",
+        "CP-12",
+        "IF-02",
+        "IF-07"
+      ]
+    },
+    {
+      "id": "D04",
+      "title": "외부 계정·대상·지원 업무",
+      "depends_on": [
+        "D02",
+        "D03"
+      ],
+      "status": "decided_branch_only",
+      "consumers": [
+        "W03",
+        "CP-07",
+        "CP-13",
+        "CP-14",
+        "IF-04",
+        "IF-05",
+        "IF-06"
+      ]
+    },
+    {
+      "id": "D05",
+      "title": "정보 준비·검증·보완",
+      "depends_on": [
+        "D01",
+        "D03",
+        "D04"
+      ],
+      "status": "decided_branch_only",
+      "consumers": [
+        "W04",
+        "W05",
+        "CP-10",
+        "IF-03",
+        "IF-07"
+      ]
+    },
+    {
+      "id": "D06",
+      "title": "승인·수락·실행",
+      "depends_on": [
+        "D02",
+        "D04",
+        "D05"
+      ],
+      "status": "decided_branch_only",
+      "consumers": [
+        "W05",
+        "CP-02",
+        "CP-04",
+        "CP-06",
+        "IF-01",
+        "IF-05",
+        "IF-08"
+      ]
+    },
+    {
+      "id": "D07",
+      "title": "결과·관측·반영",
+      "depends_on": [
+        "D04",
+        "D06"
+      ],
+      "status": "decided_branch_only",
+      "consumers": [
+        "W05",
+        "CP-02",
+        "CP-03",
+        "CP-04",
+        "CP-07",
+        "IF-05",
+        "IF-08"
+      ]
+    },
+    {
+      "id": "D08",
+      "title": "삭제·연결 종료·보존/파기",
+      "depends_on": [
+        "D02",
+        "D03",
+        "D04",
+        "D06",
+        "D07"
+      ],
+      "status": "decided_branch_only",
+      "consumers": [
+        "W05",
+        "CP-11",
+        "CP-12",
+        "CP-14",
+        "IF-02",
+        "IF-05",
+        "IF-06",
+        "IF-08"
+      ]
+    }
+  ],
+  "work_sequence": [
+    {
+      "id": "W01",
+      "output": "기획 기준선과 확정 사항·검증 원칙 선별",
+      "status": "initial_review_done",
+      "depends_on": [],
+      "gate": "기획·ADR·기존 계약의 권위와 변경 범위 구별"
+    },
+    {
+      "id": "W02",
+      "output": "선행 결정 원장",
+      "status": "completed_branch_only",
+      "depends_on": [
+        "W01"
+      ],
+      "gate": "D01~D08의 의미 및 보류 범위 확인"
+    },
+    {
+      "id": "W03",
+      "output": "기획 기반 독립 동작 후보",
+      "status": "scope_baseline_approved_branch_only",
+      "depends_on": [
+        "W02"
+      ],
+      "gate": "동작 포함/제외/조건부 구별"
+    },
+    {
+      "id": "W04",
+      "output": "최소 공통 용어",
+      "status": "distinguishability_review_candidate_ready_for_r01",
+      "depends_on": [
+        "W03"
+      ],
+      "gate": "정확 대상·상태·동작·관계 및 영향 구별; 세부 필드 불필요"
+    },
+    {
+      "id": "W05",
+      "output": "사용자 스토리/서비스 동작 원장 및 범위 결정",
+      "status": "mentor_v3_semantic_review_remediated_candidate_pending_final_review",
+      "depends_on": [
+        "W04"
+      ],
+      "gate": "정상·오류·반복 목적과 시스템 전이의 의미 일치"
+    },
+    {
+      "id": "W06",
+      "output": "정책 및 논리 DB·ERD",
+      "status": "error_policy_semantic_remediation_candidate_db_not_started",
+      "depends_on": [
+        "W05"
+      ],
+      "gate": "공통 판단의 적용 범위와 위임/HOLD 결정; R02 논리 DB와 교차 대조"
+    },
+    {
+      "id": "W07",
+      "output": "API·프로토콜·기능/UI·상세 설계와 영향 대조",
+      "status": "not_started",
+      "depends_on": [
+        "W06"
+      ],
+      "gate": "담당 상세 설계·IF 직접 합의·구현 영향과 시험 조건 검증"
+    }
+  ],
+  "policy_dependencies": [
+    {
+      "id": "CP-01",
+      "title": "오류 영향 및 정보 보호",
+      "disposition": "merge",
+      "decision_dependencies": [
+        "D06",
+        "D07"
+      ],
+      "interfaces": [],
+      "placement": "개별·일괄 정확 영향 차단은 CP-04, 정보 보완/보호는 CP-10, 권한은 CP-13, 사용자 안내는 EP01~05/10에 연결.",
+      "status": "necessity_review_candidate_not_adopted",
+      "links": [
+        "CP-04",
+        "CP-10",
+        "CP-13"
+      ]
+    },
+    {
+      "id": "CP-02",
+      "title": "중복 방지와 처리 불명",
+      "disposition": "retain",
+      "decision_dependencies": [
+        "D06",
+        "D07"
+      ],
+      "interfaces": [
+        "IF-01",
+        "IF-02",
+        "IF-05",
+        "IF-08"
+      ],
+      "placement": "동일 식별 명령·동일 내용은 기존 결과 확인, 상이 내용 충돌. 불명 동일 효과의 새 쓰기 금지, 충분한 미발생/지연 효과 불가 근거와 새 승인 후속. 허용 읽기 별도.",
+      "status": "necessity_review_candidate_not_adopted",
+      "links": []
+    },
+    {
+      "id": "CP-03",
+      "title": "자동 복구의 안전 경계",
+      "disposition": "retain",
+      "decision_dependencies": [
+        "D06",
+        "D07"
+      ],
+      "interfaces": [
+        "IF-05",
+        "IF-08"
+      ],
+      "placement": "미종료 내부 실패, 정확 실패 위치·외부 효과 없음·승인 의미 불변일 때만 안전 복구 후보. H01 세부 합의 전 자동 재시도 비활성. 최초 처리와 안전 조회/정리는 별개.",
+      "status": "necessity_review_candidate_not_adopted",
+      "links": []
+    },
+    {
+      "id": "CP-04",
+      "title": "일괄 오류 및 부분 효과",
+      "disposition": "retain",
+      "decision_dependencies": [
+        "D06",
+        "D07"
+      ],
+      "interfaces": [
+        "IF-01",
+        "IF-05",
+        "IF-08"
+      ],
+      "placement": "CP-01의 정확 영향 보호 포함. 오류 목표 추가 효과 차단, 확인 성공 보존, 다른 수락 목표는 독립 안전 및 계속 정책 확인 시만 계속. 전체 안전 상실 시 전체 차단. 후보 상태 유지.",
+      "status": "necessity_review_candidate_not_adopted",
+      "links": []
+    },
+    {
+      "id": "CP-05",
+      "title": "서비스 업무 범위와 지원",
+      "disposition": "reference",
+      "decision_dependencies": [
+        "D01",
+        "D04"
+      ],
+      "interfaces": [],
+      "placement": "D01/D04/SC03~05/C08·EP02/10 참조. 권한 CP-13/14 및 결과 CP-07 연결. 실제 플랫폼 지원/대행 허용 HOLD 유지.",
+      "status": "necessity_review_candidate_not_adopted",
+      "links": [
+        "CP-07",
+        "CP-13",
+        "CP-14"
+      ]
+    },
+    {
+      "id": "CP-06",
+      "title": "요청·승인·수락",
+      "disposition": "retain",
+      "decision_dependencies": [
+        "D05",
+        "D06"
+      ],
+      "interfaces": [
+        "IF-01",
+        "IF-02",
+        "IF-03",
+        "IF-05",
+        "IF-07"
+      ],
+      "placement": "정확 선택 업무와 효과·대상·공유 영향에 명시 승인, 실질 변경 재검증/필요 재승인, 수락 입력·범위 고정. 미수락 외부 변경 금지. 순수 조회·저장·미리보기 별개. 수락 후 일반 취소/변경/재개/rollback 금지. H03 미결 유지.",
+      "status": "necessity_review_candidate_not_adopted",
+      "links": []
+    },
+    {
+      "id": "CP-07",
+      "title": "업무 결과와 관측",
+      "disposition": "retain",
+      "decision_dependencies": [
+        "D04",
+        "D07"
+      ],
+      "interfaces": [
+        "IF-01",
+        "IF-02",
+        "IF-05",
+        "IF-08"
+      ],
+      "placement": "상태/집계는 기존 D07/W05/API 참조. 정확 목표·범위의 충분한 독립 근거만 확정. 불명·부분 효과·미수락 구별, 마지막 확인과 종료 상태 보존. CP-08 무변경 완료는 H06 적용 후보로 연결. 신규 enum 강제 없음.",
+      "status": "necessity_review_candidate_not_adopted",
+      "links": []
+    },
+    {
+      "id": "CP-08",
+      "title": "무변경·후속 업무",
+      "disposition": "merge",
+      "decision_dependencies": [
+        "D06",
+        "D07"
+      ],
+      "interfaces": [],
+      "placement": "외부 무변경 H06은 CP-07에 연결하되 미결 유지. 불명 후속 쓰기 CP-02, 새 승인 CP-06. 내부 422 no_change 계약 보존. 자동 CONFIRMED 금지 유지.",
+      "status": "necessity_review_candidate_not_adopted",
+      "links": [
+        "CP-07",
+        "CP-02",
+        "CP-06"
+      ]
+    },
+    {
+      "id": "CP-09",
+      "title": "레슨 식별 및 세 저장본",
+      "disposition": "reference",
+      "decision_dependencies": [
+        "D03"
+      ],
+      "interfaces": [],
+      "placement": "ADR-004/D03/SC01~02 및 객체/관계/동작 원본 참조. 명시 확정 최신본 사용 CP-10/06, 과거 본문 미누적 CP-12에 연결. 기존 모델 변경 없음.",
+      "status": "necessity_review_candidate_not_adopted",
+      "links": [
+        "CP-06",
+        "CP-10",
+        "CP-12"
+      ]
+    },
+    {
+      "id": "CP-10",
+      "title": "정보 정확성·권리·반영",
+      "disposition": "retain",
+      "decision_dependencies": [
+        "D03",
+        "D05"
+      ],
+      "interfaces": [
+        "IF-02",
+        "IF-03",
+        "IF-04",
+        "IF-07"
+      ],
+      "placement": "업무에 필요한 정보만 준비, 정보가 필요한 외부 변경은 명시 확정 최신본 기준. D05-C08 적용값 우선순위 참조. 의미·권리 보존, 근거 없는 생성/변경 금지, 불확실한 판단은 사용자 확인. 업무 보완/명시 저장/반영 독립. 반영 증거 CP-07.",
+      "status": "necessity_review_candidate_not_adopted",
+      "links": []
+    },
+    {
+      "id": "CP-11",
+      "title": "삭제·연결·자료 보호",
+      "disposition": "retain",
+      "decision_dependencies": [
+        "D02",
+        "D03",
+        "D04",
+        "D08"
+      ],
+      "interfaces": [
+        "IF-01",
+        "IF-02",
+        "IF-04",
+        "IF-05",
+        "IF-08"
+      ],
+      "placement": "삭제 수락 전 영향·참조·의존 업무 보호 조건 확인, 수락 후 신규 사용 제한 및 필수 정리 확인 전 완료 금지. 내부 삭제/해제의 외부 자동 효과 금지. 실제 권한 상실은 CP-13/14 우선. 보존/파기 CP-12 별도.",
+      "status": "necessity_review_candidate_not_adopted",
+      "links": []
+    },
+    {
+      "id": "CP-12",
+      "title": "보존 및 파기",
+      "disposition": "retain",
+      "decision_dependencies": [
+        "D03",
+        "D06",
+        "D07",
+        "D08"
+      ],
+      "interfaces": [
+        "IF-02",
+        "IF-05",
+        "IF-08"
+      ],
+      "placement": "활성 데이터/업무·운영 증거/법적 보존 구별, 목적·필요성·권리·참조·재전송 위험에 따른 보존/실제 파기. ADR-004 미누적 유지. R01 공통 책임, 기간·백업·키·법적 근거는 별도. 30일 잠정 계약 일반화 금지.",
+      "status": "necessity_review_candidate_not_adopted",
+      "links": []
+    },
+    {
+      "id": "CP-13",
+      "title": "주체·소유·권한",
+      "disposition": "retain",
+      "decision_dependencies": [
+        "D02",
+        "D04"
+      ],
+      "interfaces": [
+        "IF-01",
+        "IF-02",
+        "IF-04",
+        "IF-05",
+        "IF-06"
+      ],
+      "placement": "정확 소유·계정·대상·관계·권한·허용 근거 확인. 공개 조회 가능과 관리 권한 구별. 공유 영향과 승인 CP-06, 실제 권한 상실 즉시 해당 접근/효과 차단. 세션 CP-14.",
+      "status": "necessity_review_candidate_not_adopted",
+      "links": []
+    },
+    {
+      "id": "CP-14",
+      "title": "외부 인증 및 세션 생애주기",
+      "disposition": "retain",
+      "decision_dependencies": [
+        "D02",
+        "D04",
+        "D08"
+      ],
+      "interfaces": [
+        "IF-05",
+        "IF-06",
+        "IF-08"
+      ],
+      "placement": "직접 인증·최소 접근·격리·비밀 미수집/저장/노출, 뷰어/임시 업무 세션 구별. 종료·실제 권한 상실·만료 시 필요한 차단 및 실제 폐기, 폐기 불명 사용 불가. CP-15 포함하되 H02/E07/E08 미결 유지. 기존 H6/H7 경계 유지.",
+      "status": "necessity_review_candidate_not_adopted",
+      "links": []
+    },
+    {
+      "id": "CP-15",
+      "title": "재인증 및 접근 종료",
+      "disposition": "merge",
+      "decision_dependencies": [
+        "D02",
+        "D06",
+        "D08"
+      ],
+      "interfaces": [],
+      "placement": "CP-14에 H02/E07/E08 연결. 새 인증/공식 위임 및 수락 후 계속은 근거·합의 전 HOLD. 기존 H6 직접 인증 유지. 종료 목표 자동 재개 금지. 상태/동작 정의 원본 유지.",
+      "status": "necessity_review_candidate_not_adopted",
+      "links": [
+        "CP-14",
+        "CP-02",
+        "CP-06",
+        "CP-07"
+      ]
+    },
+    {
+      "id": "CP-16",
+      "title": "운영 확인·품질·개선",
+      "disposition": "reference",
+      "decision_dependencies": [
+        "D07",
+        "D08"
+      ],
+      "interfaces": [],
+      "placement": "SV-O-001~004 및 EP12 참조. 비민감 최소 기록, 안전 우선, 정상 업무 관리자 강제 개입 금지. H05 실제 권한/채널/임계치/보존/활성 미결. SV-W08 최종 검토 대기.",
+      "status": "necessity_review_candidate_not_adopted",
+      "links": []
+    },
+    {
+      "id": "CP-17",
+      "title": "제공·실행·변경 거버넌스",
+      "disposition": "reference",
+      "decision_dependencies": [
+        "D01",
+        "D04"
+      ],
+      "interfaces": [],
+      "placement": "CURRENT/Phase/TASK/IF와 공통 검토 기준선에 연결. 요청 기반 외부 조회 및 P2 비활성은 범위 정본, 실제 지원/허용은 CP-13/14 및 D04 참조. 단계 제약을 영구 서비스 정책으로 바꾸지 않음.",
+      "status": "necessity_review_candidate_not_adopted",
+      "links": [
+        "CP-13",
+        "CP-14"
+      ]
+    }
+  ],
+  "pending": [
+    {
+      "id": "H01",
+      "topic": "내부 재시도 허용목록·횟수·타임아웃",
+      "owners": "R03·R01",
+      "original_status": "상세 정책; 기본 비활성",
+      "priority": "상세 위임·조건부",
+      "decisions": [
+        "D06",
+        "D07"
+      ],
+      "policies": [
+        "CP-03"
+      ],
+      "ifs": [
+        "IF-05",
+        "IF-08"
+      ],
+      "blocking": "자동 내부 재시도 활성화만",
+      "safe": "기본 자동 재시도 0, 동일 외부 효과 자동 재실행 금지. 최초 수행·안전 읽기/정리는 별개.",
+      "next": "R03이 실패 위치/외부 효과 없음/승인 불변 조건을 구분, 허용목록·횟수·타임아웃은 상세. 새 활성화는 R01 판단."
+    },
+    {
+      "id": "H02",
+      "topic": "새 외부 인증/공식 위임, 외부 접근 종료",
+      "owners": "R05·R03·R01",
+      "original_status": "지원·권한 근거 및 보안; 복귀 후 외부 구간 HOLD",
+      "priority": "공통 경계 확인·외부 HOLD",
+      "decisions": [
+        "D02",
+        "D04",
+        "D06",
+        "D08"
+      ],
+      "policies": [
+        "CP-13",
+        "CP-14",
+        "CP-15"
+      ],
+      "ifs": [
+        "IF-04",
+        "IF-05",
+        "IF-06",
+        "IF-08"
+      ],
+      "blocking": "SNS 인증 상태 재사용·재인증·공식 위임·세션 종료 관련 외부 경로",
+      "safe": "사용자 직접 인증, 플랫폼별 관리 권한·업무 승인·세션 격리, grant 비노출 유지. SNS 공유는 사용자 명시 승인 필요 방향이지만 플랫폼 허용/보안/실제 지원 전 비활성.",
+      "next": "R01·R05·R03·R04가 승인 범위/철회/만료/실제 권한 상실과 뷰어 종료 구별. 사용자 승인만으로 공유를 허용하지 않음."
+    },
+    {
+      "id": "H03",
+      "topic": "수락 전 승인 철회",
+      "owners": "R03·R04·R01",
+      "original_status": "일반 실행 취소 아님",
+      "priority": "조건부 확인",
+      "decisions": [
+        "D06"
+      ],
+      "policies": [
+        "CP-06"
+      ],
+      "ifs": [
+        "IF-01",
+        "IF-05"
+      ],
+      "blocking": "별도 승인 대기 단계에서의 철회 UX/API만",
+      "safe": "수락 전 명시 승인 및 범위 검증, 수락 후 일반 취소·변경·자동 재개 없음.",
+      "next": "R03/R04가 독립 승인 대기 단계 실제 필요·존재를 제시할 때만 R01 판단. 없으면 기존 수락 경계 적용."
+    },
+    {
+      "id": "H04",
+      "topic": "진행 업무와 삭제 충돌·보존/파기·정리 순서",
+      "owners": "R02·R03·R01",
+      "original_status": "논리 정책/DB 영향, 인증 실제 폐기 유지",
+      "priority": "최우선 공통 판단",
+      "decisions": [
+        "D02",
+        "D03",
+        "D06",
+        "D07",
+        "D08"
+      ],
+      "policies": [
+        "CP-11",
+        "CP-12",
+        "CP-14"
+      ],
+      "ifs": [
+        "IF-01",
+        "IF-02",
+        "IF-05",
+        "IF-06",
+        "IF-08"
+      ],
+      "blocking": "진행 업무와 삭제 충돌, 참조 정리·보존/물리 파기 및 이에 종속된 DB/API/UI 완료 판정",
+      "safe": "내부 삭제와 외부 삭제/연결 해제 구별; 실제 권한 상실 즉시 해당 접근/효과 차단; 인증 비밀 실제 폐기; 불명/지연 효과 근거 보호. 전체 과거 레슨 본문 미누적. 30일 잠정 계약 일반화 금지.",
+      "next": "R01이 CP-11 삭제 수락/신규 사용 제한/완료 경계를 먼저 결정하고 CP-12 보존 목적·최소 항목·파기 조건·책임을 결정; R02/R03과 참조·지연 효과·법적 근거 및 상세 기간/백업 검토."
+    },
+    {
+      "id": "H05",
+      "topic": "운영 알림 채널/임계치/보존",
+      "owners": "R01·R03",
+      "original_status": "자동 알림 비활성",
+      "priority": "SV/운영 상세 위임",
+      "decisions": [
+        "D07",
+        "D08"
+      ],
+      "policies": [
+        "CP-16"
+      ],
+      "ifs": [
+        "IF-08"
+      ],
+      "blocking": "자동 운영 알림·운영 접근 활성화만",
+      "safe": "SV-W07/EP12 참조, 비민감 최소 기록, 일반 사용자 업무 관리자 개입 강제 없음; 알림 비활성.",
+      "next": "SV-W08 검토 및 R01/R03 역할·채널·임계치·보존 결정. 기존 SV ID 보존."
+    },
+    {
+      "id": "H06",
+      "topic": "무변경 완료·실제 플랫폼 효과·허용·읽기 경로",
+      "owners": "R05·R02·R03·R04",
+      "original_status": "기능 존재≠효과≠대행 가능. 미검증 목표 활성 금지",
+      "priority": "공통 판정 확인·플랫폼 HOLD",
+      "decisions": [
+        "D04",
+        "D05",
+        "D06",
+        "D07"
+      ],
+      "policies": [
+        "CP-05",
+        "CP-07",
+        "CP-08",
+        "CP-02"
+      ],
+      "ifs": [
+        "IF-03",
+        "IF-04",
+        "IF-05",
+        "IF-08"
+      ],
+      "blocking": "무변경 완료 및 실제 플랫폼 효과·지원·대행 허용·독립 readback이 미검증된 목표",
+      "safe": "기능 존재/대행 허용/실행/확인 별개. 목표의 정확 효과 증거만 완료. 상품 존재·승인 전만으로 이번 크몽 접수 확정 금지. 불명 유지, 동일 효과 추가 쓰기 금지.",
+      "next": "R01은 무변경·부분효과·불명 판정 원칙만, R05/R02/R03/R04는 목표별 증거/직접 제출/실제 경로를 검증. 내부 no_change 계약과 외부 무변경 구별."
+    },
+    {
+      "id": "H07",
+      "topic": "DB/ERD·API/Port/UI 및 기존 계약 영향",
+      "owners": "R02·R03·R04·R05",
+      "original_status": "담당 설계와 교차 검토; 전체 조합 독립 검증 미완료",
+      "priority": "통합 검증 게이트",
+      "decisions": [
+        "D01",
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "D06",
+        "D07",
+        "D08"
+      ],
+      "policies": [
+        "CP-17"
+      ],
+      "ifs": [
+        "IF-01",
+        "IF-02",
+        "IF-03",
+        "IF-04",
+        "IF-05",
+        "IF-06",
+        "IF-07",
+        "IF-08"
+      ],
+      "blocking": "미합의 IF에 실제 의존하는 구현/최종 상세 설계",
+      "safe": "다른 독립 상세 설계 병행; 미응답·mock 통과·R05 의견 대리 ACK 금지.",
+      "next": "제공자와 모든 영향 소비자 직접 합의·고정 근거/시험 확인. 공통 반증만 R01 환류. R05 외부 HOLD 유지."
+    }
+  ],
+  "interfaces": [
+    {
+      "id": "IF-01",
+      "title": "UI–API",
+      "provider": "R03",
+      "consumers": "R04",
+      "exchange": "사용자 행동 ID·대상·의도·입력→요청/응답·상태/오류·후속 조건",
+      "gate": "제공자·영향 소비자 직접 합의, 기존 증거와 고정 입력/출력·오류·정상/불명 시험 확인",
+      "status": "segment_agreement_verify",
+      "policies": [
+        "CP-02",
+        "CP-04",
+        "CP-06",
+        "CP-07",
+        "CP-11",
+        "CP-13"
+      ],
+      "holds": [
+        "H03",
+        "H04",
+        "H07"
+      ]
+    },
+    {
+      "id": "IF-02",
+      "title": "API–DB",
+      "provider": "R02",
+      "consumers": "R03",
+      "exchange": "owner/lesson/revision/edit/job/goal/attempt/observation ID·정본·조회/쓰기 효과",
+      "gate": "제공자·영향 소비자 직접 합의, 기존 증거와 고정 입력/출력·오류·정상/불명 시험 확인",
+      "status": "segment_agreement_verify",
+      "policies": [
+        "CP-02",
+        "CP-06",
+        "CP-07",
+        "CP-10",
+        "CP-11",
+        "CP-12",
+        "CP-13"
+      ],
+      "holds": [
+        "H04",
+        "H07"
+      ]
+    },
+    {
+      "id": "IF-03",
+      "title": "정보 준비–API",
+      "provider": "R02",
+      "consumers": "R03",
+      "exchange": "확정 revision+scope+규칙→입력안/근거/누락·충돌·대안",
+      "gate": "제공자·영향 소비자 직접 합의, 기존 증거와 고정 입력/출력·오류·정상/불명 시험 확인",
+      "status": "segment_agreement_verify",
+      "policies": [
+        "CP-06",
+        "CP-10"
+      ],
+      "holds": [
+        "H06",
+        "H07"
+      ]
+    },
+    {
+      "id": "IF-04",
+      "title": "플랫폼 규격–데이터",
+      "provider": "R05",
+      "consumers": "R02",
+      "exchange": "대상 subtype/공식 필드/필수 조건/공유 영향/지원·허용·완료 근거",
+      "gate": "제공자·영향 소비자 직접 합의, 기존 증거와 고정 입력/출력·오류·정상/불명 시험 확인",
+      "status": "external_hold",
+      "policies": [
+        "CP-10",
+        "CP-11",
+        "CP-13"
+      ],
+      "holds": [
+        "H02",
+        "H06",
+        "H07"
+      ]
+    },
+    {
+      "id": "IF-05",
+      "title": "Coordinator–실행기",
+      "provider": "R05",
+      "consumers": "R03",
+      "exchange": "수락 목표+고정 입력+접근/효과 예약→attempt·관측·오류·정리 근거",
+      "gate": "제공자·영향 소비자 직접 합의, 기존 증거와 고정 입력/출력·오류·정상/불명 시험 확인",
+      "status": "external_hold",
+      "policies": [
+        "CP-02",
+        "CP-03",
+        "CP-04",
+        "CP-06",
+        "CP-07",
+        "CP-11",
+        "CP-12",
+        "CP-13",
+        "CP-14"
+      ],
+      "holds": [
+        "H01",
+        "H02",
+        "H03",
+        "H04",
+        "H06",
+        "H07"
+      ]
+    },
+    {
+      "id": "IF-06",
+      "title": "인증 뷰어–UI/API",
+      "provider": "R05",
+      "consumers": "R04,R03",
+      "exchange": "직접 인증 조건, viewer mount/event 및 서버 상태",
+      "gate": "제공자·영향 소비자 직접 합의, 기존 증거와 고정 입력/출력·오류·정상/불명 시험 확인",
+      "status": "external_hold",
+      "policies": [
+        "CP-13",
+        "CP-14"
+      ],
+      "holds": [
+        "H02",
+        "H04",
+        "H07"
+      ]
+    },
+    {
+      "id": "IF-07",
+      "title": "필드–UI",
+      "provider": "R02",
+      "consumers": "R04",
+      "exchange": "필드 의미·필수/조건·단위·권리·변경 범위→입력/표시",
+      "gate": "제공자·영향 소비자 직접 합의, 기존 증거와 고정 입력/출력·오류·정상/불명 시험 확인",
+      "status": "segment_agreement_verify",
+      "policies": [
+        "CP-06",
+        "CP-10"
+      ],
+      "holds": [
+        "H07"
+      ]
+    },
+    {
+      "id": "IF-08",
+      "title": "오류·복구·P2 확장",
+      "provider": "R03",
+      "consumers": "R02,R04,R05",
+      "exchange": "스토리 확정 후 정확 오류/대상/결과/복구 조건 및 책임",
+      "gate": "제공자·영향 소비자 직접 합의, 기존 증거와 고정 입력/출력·오류·정상/불명 시험 확인",
+      "status": "segment_agreement_verify",
+      "external_segment": "외부 구간 HOLD",
+      "policies": [
+        "CP-02",
+        "CP-03",
+        "CP-04",
+        "CP-07",
+        "CP-11",
+        "CP-12",
+        "CP-14"
+      ],
+      "holds": [
+        "H01",
+        "H02",
+        "H04",
+        "H05",
+        "H06",
+        "H07"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "topic": "서로 다른 D namespace",
+      "source": "11/30 baseline D02/D09 vs 12/1 D02/D03; necessity review X01 계승",
+      "impact": "기존 TASK/IF의 D ID를 날짜 없는 동일 결정으로 해석하면 잘못된 범위 적용",
+      "resolution": "기존 11/30 D/I 참조를 역사로 유지, 12/1 D는 predecision-register 기준으로 한정. ADR-004 우선."
+    },
+    {
+      "topic": "전체 확정 버전 보존 문구",
+      "source": "TASK-060 배정 scope의 전체 버전 기본/최신+이전5 fallback 및 R02 main의 불변 revision 참조 vs ADR-004/D03",
+      "impact": "레슨 저장·이력 UI·DB FK·업무 증거 보존",
+      "resolution": "세 저장본과 승인/업무 최소 기록으로 의미 대조. revision 식별/동시성 유지 가능하나 전체 본문 누적은 별도 승인 없이 적용 금지. R02/R03/R04 소비자 대조 및 R01 판단; migration 미승인."
+    },
+    {
+      "topic": "정책 필요성 검토와 보완 적용 분리",
+      "source": "common-policy-necessity-review PV01~08 보완 미적용",
+      "impact": "통합/참조 분류만으로 정책 결함 해소나 H01~07 해제를 선언할 위험",
+      "resolution": "PV08까지 실제 소비 원장/설계에서 필요한 규칙·상태·판정만 연결하고 대표 반례 재검증. 사건 원문 복제 금지."
+    },
+    {
+      "topic": "검토 기준선과 현재 팀 상세 자료",
+      "source": "d218884 고정 검토 pin 및 R05 HOLD, 이후 R02 main 변경",
+      "impact": "기존 팀원 검토를 새 후보에 무조건 승계하거나 최신 작성본을 최종 ACK로 오인",
+      "resolution": "핀을 유지해 원 검토 재현, 변경 영향만 별도 대조 및 직접 ACK. 설계 작성/검증/채택/구현 활성 별도."
+    },
+    {
+      "topic": "사용자 스토리의 외부 기존 초안 제출",
+      "source": "SC03 관련 지원 업무 및 D07 크몽/탈잉 심사 제출; R04 협의 의제",
+      "impact": "새 상품 등록과 기존 외부 임시저장 상품의 제출에서 대상·효과·확인 경로가 다를 수 있음",
+      "resolution": "R04·R05 기존 스토리/목표를 비교해 구별이 필요할 때만 공통 사용자 목적·동작 보완. 실제 허용/실행은 H06 HOLD."
+    }
+  ],
+  "closeout_sequence": [
+    {
+      "stage": "공통 판단 보완",
+      "requires": "D01~D08 방향, W03~05 후보, CP 필요성/의미 검토",
+      "output": "H04 우선: 삭제·보존 경계; H02/H06 공통 조건; H01/H03/H05 위임·비활성 조건; PV01~08 실제 규칙/상태/판정 연결",
+      "done": "판단 주체·정확 조건·영향 범위·보류 범위 구별, 기존 권위 및 사용자 승인 경계 유지"
+    },
+    {
+      "stage": "공통 내부 통합 검증",
+      "requires": "잔여 공통 판단의 결정/명시 HOLD",
+      "output": "범위↔용어↔동작↔스토리↔상태↔정책의 양방향 추적 및 충돌 대조",
+      "done": "구별 불가·영향 모호성·논리 모순/누락이 남지 않음 또는 정확 영향 HOLD. 실제 상세 수치/물리 구현을 요구하지 않음"
+    },
+    {
+      "stage": "공통 기준선 확정",
+      "requires": "R01 공통 변경 판단, 필요한 팀원 영향 검토",
+      "output": "승인 commit, 범위 및 공통 규칙, 적용/미결/HOLD, 변경 영향",
+      "done": "기존 공동 검토 pin 보존, R01 명시 승인, 필요한 소비자 검토/ACK. 최종 공통 승인과 전체 상세 통합 완료 구별"
+    },
+    {
+      "stage": "담당 상세 설계 통합",
+      "requires": "공통 확정 부분+해당 IF 합의; 초안/독립 영역 병행 가능",
+      "output": "R02 DB/정보, R03 상태/API, R04 흐름/UI, R05 실행/보안 교차 검증 및 기존 성과 재사용",
+      "done": "IF-01~08 단위 검증, 충돌/미확인 범위만 HOLD; TASK-058 완료 의존 TASK-060~063 유지"
+    },
+    {
+      "stage": "제품 검증·구현 재개 판단",
+      "requires": "해당 영역 확정 계약/시험/기존 구현 영향 검증, 별도 승인",
+      "output": "12/2 필수 구간 검토, 12/3 이후 승인된 mock 구현 재개 조건 및 2트랙 동기화",
+      "done": "명시 승인 구간·ref·IF·시험·HOLD 기록. 날짜/설계 초안은 승인 아님. 실제 외부 실행/P2 비활성."
+    }
+  ],
+  "validation": {
+    "checks": [
+      {
+        "id": "D dependency",
+        "result": "PASS",
+        "detail": "D01~08 원장 직접 선행 참조와 영향 대상 존재·순환 없음"
+      },
+      {
+        "id": "W order",
+        "result": "PASS",
+        "detail": "W01~07 통합 검토 순서의 참조 및 순환 없음; 담당 착수의 강제 순서 아님"
+      },
+      {
+        "id": "CP coverage",
+        "result": "PASS",
+        "detail": "17/17 정책 필요성 분류 보존, 참조 검증"
+      },
+      {
+        "id": "H coverage",
+        "result": "PASS",
+        "detail": "H01~07 정확 차단·안전 기본값·담당 판단 연결"
+      },
+      {
+        "id": "IF coverage",
+        "result": "PASS",
+        "detail": "IF-01~08 공급자·소비자·정책·보류 참조 확인"
+      },
+      {
+        "id": "PV/EP preservation",
+        "result": "PASS",
+        "detail": "PV01~08 및 EP01~12 기존 보존 위치 모두 참조; 적용 완료 아님"
+      },
+      {
+        "id": "authority",
+        "result": "PASS",
+        "detail": "브랜치 방향·검토 pin·정책 채택 대기 구별"
+      },
+      {
+        "id": "external holds",
+        "result": "PASS",
+        "detail": "외부 IF의 보류 분리"
+      }
+    ],
+    "limits": [
+      "구조 검사와 원본 직접 의존·정책 위치·책임 대조 및 대표 의미 경계 검토. 전체 176 흐름/349 행·팀원 최신 상세 전수 검증 아님.",
+      "PV 보완 적용, H 해소 및 최종 기준선 확정 아님. R05 대리 ACK 없음.",
+      "법적 보존 기간 검증, 실제 제품/플랫폼 실행, 공식 CI/project_docs 미수행. main 및 타 owner 원본 변경 없음."
+    ]
+  }
+}
