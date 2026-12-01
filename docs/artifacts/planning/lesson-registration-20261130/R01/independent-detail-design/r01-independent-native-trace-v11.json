@@ -38,7 +38,8 @@
         "A-011"
       ],
       "acceptance": "허용된 계정 정보만 조회/변경하며 account_id 및 인증 수단을 임의 변경하지 않는다.",
-      "external_goal_refs": []
+      "external_goal_refs": [],
+      "scenario_note": "A05 stable account ID/allowed settings; provider-approved profile read/change separate from O06; A-011..013 profile field contract HOLD, not falsely covered by settings patch."
     },
     {
       "id": "US04",
@@ -52,7 +53,8 @@
         "A-004"
       ],
       "acceptance": "본인 검증 후 인증 수단을 복구하며 기존 인증 성공이나 세션 재활성화를 단정하지 않는다.",
-      "external_goal_refs": []
+      "external_goal_refs": [],
+      "scenario_note": "A03 verified recovery effect only; A02 separate login, never same session revival. Provider method HOLD."
     },
     {
       "id": "US05",
@@ -64,7 +66,8 @@
         "A-017"
       ],
       "acceptance": "정확 자체 세션을 사용 불가로 만들며 외부 등록물 및 다른 세션에 암묵적으로 영향을 주지 않는다.",
-      "external_goal_refs": []
+      "external_goal_refs": [],
+      "scenario_note": "A04 confirmed exact OWN invalidation, independent conditional N18/K-034/K-035 cleanup; unknown not 204."
     },
     {
       "id": "US06",
@@ -448,7 +451,8 @@
       "route_refs": [
         "A05",
         "A06",
-        "W05"
+        "W05",
+        "A15"
       ],
       "client_action_refs": [
         "N26",
@@ -457,7 +461,7 @@
       ],
       "acceptance": "정확 계정 설정 조회·변경과 저장 결과를 제공하며 필요한 명시 승인은 생략하지 않는다.",
       "external_goal_refs": [],
-      "scenario_note": "A05/A06 preview_enabled, separate display only."
+      "scenario_note": "A05 current effective value; A06 exact ACCOUNT_SETTINGS_UPDATE receipt; A15 same command result; W05/W04 review and approval still mandatory."
     },
     {
       "id": "US28",
@@ -1206,7 +1210,8 @@
       "route_refs": [
         "A05",
         "A06",
-        "W05"
+        "W05",
+        "A15"
       ]
     },
     {
@@ -1707,7 +1712,8 @@
         "A30",
         "A33",
         "A34",
-        "W03"
+        "W03",
+        "A15"
       ],
       "stories": [
         "US03",
@@ -1974,7 +1980,8 @@
         "사용자",
         "요청",
         "자체 계정 정보 변경"
-      ]
+      ],
+      "note": "A06 settings-only current schema cannot express profile fields; route intended, not active support. HOLD profile change."
     },
     {
       "id": "A-012",
@@ -2002,7 +2009,8 @@
         "자체 시스템",
         "변경",
         "자체 계정 정보"
-      ]
+      ],
+      "note": "Provider-approved mutable fields, verification/commit proof and explicit schema HOLD."
     },
     {
       "id": "A-014",
@@ -2174,7 +2182,8 @@
         "자체 시스템",
         "제공",
         "미리보기 설정 저장 결과"
-      ]
+      ],
+      "note": "Exact receipt outcome + separate A05 current effective value; A15 result lookup if lost."
     },
     {
       "id": "B-001",
@@ -8218,5 +8227,6 @@
     "A-001 request, A-002 validation, A-003 exact account create, A-101 result presentation; no implicit A-006.",
     "A-004 request, A-005 authentication result, A-006 actual session establishment, A-008 per-operation permission, A-007 scoped refusal/unconfirmed.",
     "AM04 reject vs unknown and AM06 no reactivation retained; U02 reviews recovery/logout."
-  ]
+  ],
+  "own_account_settings_recovery_logout": "r01-independent-purpose-first-v11.json#own_account_settings_recovery_logout"
 }
