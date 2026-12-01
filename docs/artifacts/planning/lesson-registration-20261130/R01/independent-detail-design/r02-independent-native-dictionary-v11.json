@@ -1398,7 +1398,7 @@
           "allowed_values": "integer 1..9007199254740991; lossless JSON number in candidate; server-managed generation/number; no wrap",
           "sample": 1,
           "default_or_generation": "none; supplied by authorized writer",
-          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "change_contract": "server unique stable access_id per context generation; never reactivate invalidated generation; grant refresh rotates separate one-use capability, no session extension",
           "constraints": [
             "CHECK (generation > 0)",
             "CHECK (generation >= 0)",
@@ -1433,7 +1433,7 @@
           "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
           "constraints": [],
           "schema_ref": null,
-          "condition": "required for management effects; match expected if given",
+          "condition": "optional if independent identity proof before link; required exact linked-account reference where applicable management scope; match expected/explicit selection, verified platform/environment, not invented",
           "basis": "D01~D12; common and R02 detailed contracts"
         },
         {
@@ -1447,16 +1447,18 @@
             "goals": [
               {
                 "work_id": "00000000-0000-4000-8000-000000000006",
-                "goal_id": "00000000-0000-4000-8000-000000000007"
+                "goal_id": "00000000-0000-4000-8000-000000000007",
+                "selection_change_no": 0
               }
             ],
             "target_ids": [
               "00000000-0000-4000-8000-000000000005"
             ],
-            "sharing_consent": false
+            "sharing_consent": false,
+            "auth_phase": "HUMAN"
           },
           "default_or_generation": "none; supplied by authorized writer",
-          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "change_contract": "authorized exact current scope/auth_phase and verified work-goal pair/selection/permission evidence; no silent retarget, no grant or credential; SNS HOLD",
           "constraints": [
             "CHECK (jsonb_typeof(scope) = 'object')"
           ],
@@ -1476,7 +1478,7 @@
           ],
           "sample": "UNUSABLE",
           "default_or_generation": "none; supplied by authorized writer",
-          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "change_contract": "null until actual session acquired; actual NEW -> USABLE/UNUSABLE; USABLE -> UNUSABLE only, never reactivate; exact scope/expiry/permission and qualified evidence; access availability separately derived",
           "constraints": [
             "CHECK (session_usage IN ('USABLE', 'UNUSABLE'))"
           ],
@@ -1509,7 +1511,7 @@
           "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
           "constraints": [],
           "schema_ref": null,
-          "condition": null,
+          "condition": "required for actual invalidation/expiry/revoke/close and before required cleanup; may exist without actual session if runtime fenced",
           "basis": "D01~D12; common and R02 detailed contracts"
         },
         {
@@ -1528,7 +1530,7 @@
             "CHECK (cleanup_state IN ('PENDING', 'DISPOSED'))"
           ],
           "schema_ref": null,
-          "condition": "null if no cleanup required; not inferred from block",
+          "condition": "null until actual cleanup need; required PENDING when blocked and disposal needed, even if no session ever acquired; failed/unknown stays PENDING; DISPOSED only exact proof",
           "basis": "D01~D12; common and R02 detailed contracts"
         },
         {
@@ -1542,7 +1544,7 @@
           "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
           "constraints": [],
           "schema_ref": null,
-          "condition": "required if DISPOSED",
+          "condition": "required only qualified DISPOSED evidence; no false disposal from logical block",
           "basis": "D01~D12; common and R02 detailed contracts"
         }
       ],
@@ -1556,7 +1558,8 @@
         "FOREIGN KEY (owner_id, verified_account_id) REFERENCES external_accounts(owner_id, external_account_id)",
         "CHECK (cleanup_state <> 'DISPOSED' OR cleanup_evidence_id IS NOT NULL)",
         "CHECK (blocked_at IS NULL OR session_usage IS DISTINCT FROM 'USABLE')",
-        "UNIQUE (owner_id, environment, platform_id, context_key, generation)"
+        "UNIQUE (owner_id, environment, platform_id, context_key, generation)",
+        "CHECK (cleanup_state IS NULL OR (blocked_at IS NOT NULL AND session_usage IS DISTINCT FROM 'USABLE'))"
       ],
       "indexes": [
         {
@@ -1571,12 +1574,12 @@
         "read_profile": "current context/gen and expiry; independent cleanup lookup",
         "write_profile": "auth, block/expire/dispose independently of work",
         "change_characteristics": "old gen never reusable; no durable secret; no browser IO locks",
-        "load_considerations": "critical CAS and cleanup query separate from work payload",
+        "load_considerations": "critical CAS and cleanup query separate from work payload; stored-only status avoids runtime keepalive; scoped auth transitions/receipt and nonsecret proof only, no grant per poll; test runtime/DB fence and retention",
         "measurement_status": "hypothesis_not_measured"
       },
       "separation_reason": "기존 R02 독립 접근 수명·폐기 계약 재사용. actual session in isolated runtime",
       "lifecycle": "metadata allocated → actual session if created → blocked/expired → verified disposal; no implied restoration",
-      "retention": "minimum metadata until cleanup/evidence purpose ends; never credentials/cookies/grants"
+      "retention": "minimum metadata until cleanup/evidence purpose ends; never credentials/cookies/grants; exact needed nonsecret access generation/cleanup proof; never retain credentials; H02/H04 actual disposal/retention pending"
     },
     {
       "name": "command_records",
