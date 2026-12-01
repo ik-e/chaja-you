@@ -1349,7 +1349,9 @@
           "format": "date-time"
         }
       ],
-      "conditions": [],
+      "conditions": [
+        "U05: valid explicit CREATE/FROM_DRAFT/UPDATE_CONTENT; actual changed normalized typed content increments row latest_change_no and sets confirmed_at; confirmed equal-content no-change keeps content/revision/time. No DRAFT/APPLIED or accepted-input mutation."
+      ],
       "sample": {
         "content": {
           "schema_version": "v2",
@@ -3591,7 +3593,8 @@
         "Command scope resolved server-side; owner/kind/key/digest exact before replay or write. Scope/receipt refs checked per command.",
         "ACCOUNT_SETTINGS_UPDATE exact OWNER account (row owner_id), no fabricated lesson/work/target/access; same key/digest replay before mutation.",
         "DRAFT_SAVE exact OWNER/lesson candidate + save_token (command_records.request_key); digest includes mode, trigger, base revision, generation, edit_id, content and rebase. CREATE vs UPDATE never inferred from absence.",
-        "MATERIAL_ACQUIRE exact owner/request_key and verified digest of ordered manifest and binary digests; MATERIAL_RIGHTS_CHECK exact owner/material_id/explicit assertion; no raw bytes or secret. Separate operations."
+        "MATERIAL_ACQUIRE exact owner/request_key and verified digest of ordered manifest and binary digests; MATERIAL_RIGHTS_CHECK exact owner/material_id/explicit assertion; no raw bytes or secret. Separate operations.",
+        "LATEST_COMMIT and DRAFT_DISCARD exact owner/lesson (candidate only for first CREATE), key/digest includes mode and selected basis/content when supplied, or exact edit/generation for discard. No fabricated DRAFT dependency when explicit direct content uses current latest/blank basis. Exact copy mutation fence only for conflicting writes."
       ],
       "sample": {
         "action": "WORK_CREATE"
@@ -3818,7 +3821,7 @@
           "range": "non-nil UUID",
           "sample": "00000000-0000-4000-8000-000000000014",
           "requiredness": "optional_or_conditional",
-          "condition": "required on COMMITTED DRAFT_SAVE",
+          "condition": "required committed DRAFT_SAVE/DRAFT_DISCARD; discarded incarnation in discard receipt, not current edit",
           "change_contract": "immutable exact saved incarnation"
         },
         {
@@ -3828,7 +3831,7 @@
           "range": "true/false",
           "sample": true,
           "requiredness": "optional_or_conditional",
-          "condition": "required on COMMITTED DRAFT_SAVE",
+          "condition": "required committed DRAFT_SAVE/LATEST_COMMIT/DRAFT_DISCARD; discard actual change true",
           "change_contract": "immutable actual write vs confirmed no-change"
         },
         {
@@ -3874,7 +3877,8 @@
         "Kind derived from command_records.command_kind. Required refs per ScopedReceipt conditions. verdict maps uppercase row state; confirmed_at/command_id/kind derive columns. Never store grant, current access/work projection.",
         "ACCOUNT_SETTINGS_UPDATE immutable confirmed command verdict/evidence only; current account setting through A05. No receipt settings snapshot or fake lesson/work/target.",
         "DRAFT_SAVE committed requires lesson_id, edit_id, positive draft_generation, changed, evidence_id. No full body or mutable current draft. Evidence locator is exact existing qualified commit record, not redundant full history; optional minimal history only when justified. Keep proof while unresolved/needed.",
-        "U04 MATERIAL_ACQUIRE committed receipt exact ordered material_ids and evidence; MATERIAL_RIGHTS_CHECK exact one material ID and rights_state at check. COMMITTED command != CONFIRMED rights. No current projection, raw byte data or duplicate body."
+        "U04 MATERIAL_ACQUIRE committed receipt exact ordered material_ids and evidence; MATERIAL_RIGHTS_CHECK exact one material ID and rights_state at check. COMMITTED command != CONFIRMED rights. No current projection, raw byte data or duplicate body.",
+        "LATEST_COMMIT committed: lesson_id, positive latest_change_no, draft_generation observed at commit, changed; DRAFT_DISCARD committed: lesson_id, discarded edit_id, positive resulting draft_generation, changed=true. Immutable prior proof; current A09/A10 separate. For rejected storage command require resolution with actual rejection or qualified noncommit proof; no full body."
       ],
       "sample": {
         "verdict": "COMMITTED",
@@ -4358,7 +4362,9 @@
           "format": "uuid"
         }
       ],
-      "conditions": [],
+      "conditions": [
+        "U05: command exact verdict independent of occurrence response; known commit/no-change from scoped receipt; rejected row resolution distinguishes actual rejection, verified failure/no-commit, and reconciled absence. Replay/key conflict/transport error cannot change prior terminal result. Unknown scope only fences conflicting write."
+      ],
       "sample": {
         "verdict": "RESERVED"
       }
@@ -6464,7 +6470,8 @@
         "never full previous lesson content",
         "APPLY_OBSERVATION COMMITTED or NO_CHANGE only: owner/lesson/target/binding scope; exact qualified observation refs and binding proof in proof_ids; actual changed paths only; NO_CHANGE=[]; same transaction as current APPLIED patch; no history timestamp used alone",
         "ACCOUNT_SETTINGS_UPDATE: exact changed /settings/<allowed key> paths if needed; owner scope + correlation.command_id; NO_CHANGE=[]; commit and receipt atomic; no credential/profile payload or full settings history.",
-        "DRAFT_SAVE exact changed paths only when separate evidence needed; no duplicated full save receipt or body; same transaction where necessary. Actual change vs confirmed no-change independent from response delivery."
+        "DRAFT_SAVE exact changed paths only when separate evidence needed; no duplicated full save receipt or body; same transaction where necessary. Actual change vs confirmed no-change independent from response delivery.",
+        "U05: LATEST_COMMIT changed path /copies/LATEST or confirmed NO_CHANGE=[]; DRAFT_DISCARD exact /copies/DRAFT and generation/token change. Minimal exact evidence only when needed, not full previous copy."
       ],
       "sample": {
         "action": "COMMIT_LESSON",
@@ -6916,7 +6923,8 @@
           "meaning": "거부 이유",
           "range": [
             "REJECTED",
-            "NO_COMMIT_PROVEN"
+            "NO_COMMIT_PROVEN",
+            "FAILED_NO_COMMIT"
           ],
           "sample": "REJECTED",
           "requiredness": "required",
@@ -6925,7 +6933,8 @@
           "basis": "v0.6 + DC/APV/CV candidate",
           "enum": [
             "REJECTED",
-            "NO_COMMIT_PROVEN"
+            "NO_COMMIT_PROVEN",
+            "FAILED_NO_COMMIT"
           ]
         },
         {
@@ -6945,7 +6954,8 @@
         }
       ],
       "conditions": [
-        "NO_COMMIT_PROVEN nonempty exact absence + no-late-commit proof; reserved stays unresolved otherwise"
+        "NO_COMMIT_PROVEN nonempty exact absence + no-late-commit proof; reserved stays unresolved otherwise",
+        "U05: REJECTED = proven rejection; FAILED_NO_COMMIT = actual processing failure plus qualified no-effect/no-late-commit proof; NO_COMMIT_PROVEN = prior uncertainty resolved by qualified exact absence/no-late-commit proof. Both proof variants require nonempty exact proof_refs. RESERVED remains unresolved otherwise. No new command authorized by missing/expired result alone."
       ],
       "sample": {
         "kind": "REJECTED",
