@@ -173,7 +173,7 @@
           "allowed_values": "UUID; non-nil; stable exact identifier",
           "sample": "00000000-0000-4000-8000-000000000002",
           "default_or_generation": "none; supplied by authorized writer",
-          "change_contract": "immutable; remains when copies empty",
+          "change_contract": "immutable; preallocated candidate not persisted/existence; first valid DRAFT or direct explicit LATEST with owner/copy/receipt atomic; never reuse retired identity; retained when copies empty",
           "constraints": [],
           "schema_ref": null,
           "condition": null,
@@ -250,7 +250,7 @@
             }
           },
           "default_or_generation": "'{}'::jsonb",
-          "change_contract": "owner save DRAFT; explicit commit LATEST; exact confirmed observation APPLIED; patch current locked row, never whole stale document",
+          "change_contract": "owner save DRAFT; explicit commit LATEST; exact confirmed observation APPLIED; patch current locked row, never whole stale document; exact first copy only; no empty first row; no automatic merge/rebase, preserve independent other paths",
           "constraints": [
             "CHECK ((copies - ARRAY['DRAFT','LATEST','APPLIED']::text[]) = '{}'::jsonb)",
             "CHECK (NOT (copies ? 'DRAFT') OR jsonb_typeof(copies->'DRAFT') = 'object')",
@@ -271,7 +271,7 @@
           "allowed_values": "integer 0..9007199254740991; lossless JSON number in candidate; server-managed generation/number; no wrap",
           "sample": 2,
           "default_or_generation": "0",
-          "change_contract": "rotate on actual draft write/discard; not on repeat/no-op",
+          "change_contract": "positive when DRAFT present; retained monotonic across discard/new incarnation; increment only actual scoped change/discard; no-change/replay no rotation",
           "constraints": [
             "CHECK (draft_generation >= 0)",
             "CHECK (draft_generation <= 9007199254740991)"
@@ -288,7 +288,7 @@
           "allowed_values": "opaque exact Unicode string length 1..64 code points; no UUID or trim normalization; NULL if absent",
           "sample": "save-attempt-a",
           "default_or_generation": "none; supplied by authorized writer",
-          "change_contract": "atomic with current edit content/generation; compare exact raw token, no full command receipt; different attempt token not proof of save",
+          "change_contract": "atomic with actual current DRAFT change; absent iff no DRAFT; no-change preserves token; current locator only, historical proof from existing DRAFT_SAVE receipt",
           "constraints": [
             "CHECK NULL or char_length 1..64"
           ],
@@ -369,7 +369,8 @@
         "UNIQUE (owner_id, lesson_id)",
         "FOREIGN KEY (owner_id) REFERENCES accounts(account_id)",
         "CHECK (NOT (copies ? 'LATEST') OR latest_change_no > 0)",
-        "CHECK (last_save_token IS NULL OR copies ? 'DRAFT')"
+        "CHECK ((last_save_token IS NOT NULL) = (copies ? 'DRAFT'))",
+        "CHECK (NOT (copies ? 'DRAFT') OR draft_generation > 0)"
       ],
       "indexes": [
         {
@@ -384,12 +385,12 @@
         "read_profile": "list narrow projection; detail by owner/id; exact path reverse queries only when required",
         "write_profile": "autosave high, explicit commit and readback occasional; no history body accumulation",
         "change_characteristics": "DRAFT/LATEST/APPLIED same row lock; patch only respective paths; draft generation and latest change independently checked",
-        "load_considerations": "JSONB rewrite/TOAST/WAL, list projection, row lock wait; compare separate columns same row if measured material",
+        "load_considerations": "JSONB rewrite/TOAST/WAL, list projection, row lock wait; compare separate columns same row if measured material; DRAFT_SAVE minimum receipt per distinct accepted save, no duplicate old body; measure autosave frequency, receipt WAL/storage/expiry and contention before acceptance",
         "measurement_status": "hypothesis_not_measured"
       },
       "separation_reason": "D12 A selected; no separate copy/profile/version tables",
       "lifecycle": "first valid save → active even empty copies; explicit delete distinct from draft discard",
-      "retention": "active data purge by scope, protect accepted inputs and history independently; H04"
+      "retention": "active data purge by scope, protect accepted inputs and history independently; H04; unresolved save/non-reuse proof H04/CP-12, no arbitrary new expiry"
     },
     {
       "name": "materials",
@@ -1632,7 +1633,8 @@
             "LESSON_RETIRE",
             "ACCOUNT_RETIRE",
             "ACCESS_REVOKE",
-            "ACCOUNT_SETTINGS_UPDATE"
+            "ACCOUNT_SETTINGS_UPDATE",
+            "DRAFT_SAVE"
           ],
           "sample": "LATEST_COMMIT",
           "default_or_generation": "none; supplied by authorized writer",
