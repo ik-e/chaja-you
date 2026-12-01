@@ -100,12 +100,12 @@
           "allowed_values": "object; schema settings; unknown fields rejected unless defined dynamic map",
           "sample": {},
           "default_or_generation": "'{}'::jsonb",
-          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "change_contract": "Exact ACTIVE owner, explicit allowed preference patch, preserve unmentioned keys; default preview=true; OV07 held local restore; atomic existing ACCOUNT_SETTINGS_UPDATE receipt. Profile/issuer/subject/credential not settings.",
           "constraints": [
             "CHECK (jsonb_typeof(settings) = 'object')"
           ],
           "schema_ref": "settings",
-          "condition": "empty object means no explicit settings",
+          "condition": "empty object => effective preview_enabled=true, local_restore_enabled=false; no explicitly stored preferences",
           "basis": "D01~D12; common and R02 detailed contracts",
           "validation_ref": "#/$defs/Store_settings"
         },
@@ -1631,9 +1631,10 @@
             "TARGET_UNLINK",
             "LESSON_RETIRE",
             "ACCOUNT_RETIRE",
-            "ACCESS_REVOKE"
+            "ACCESS_REVOKE",
+            "ACCOUNT_SETTINGS_UPDATE"
           ],
-          "sample": "COMMIT_LESSON",
+          "sample": "LATEST_COMMIT",
           "default_or_generation": "none; supplied by authorized writer",
           "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
           "constraints": [
