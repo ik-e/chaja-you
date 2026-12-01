@@ -321,7 +321,7 @@
           "allowed_values": "object; schema shared_links; unknown fields rejected unless defined dynamic map",
           "sample": {},
           "default_or_generation": "'{}'::jsonb",
-          "change_contract": "verified explicit relation/guard update; no inference by title",
+          "change_contract": "verified explicit relation/guard update; no inference by title; U07 exact shared target per-lesson binding scope/token, explicit qualified rule; no auto propagation or identity-only link",
           "constraints": [
             "CHECK (jsonb_typeof(shared_target_links) = 'object')"
           ],
@@ -710,7 +710,7 @@
           ],
           "sample": "LINKED",
           "default_or_generation": "none; supplied by authorized writer",
-          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "change_contract": "explicit verified exact canonical relation; reuse same owner row, candidate single active owner constraint; global prior unresolved claims protect, no foreign disclosure or implicit auth/target link",
           "constraints": [
             "CHECK (link_state IN ('LINKED', 'UNLINKED'))"
           ],
@@ -726,7 +726,7 @@
           "allowed_values": "UUID; non-nil; stable exact identifier",
           "sample": "00000000-0000-4000-8000-000000000021",
           "default_or_generation": "none; supplied by authorized writer",
-          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "change_contract": "qualified exact current provider identity evidence; no inference from authentication or user display name",
           "constraints": [],
           "schema_ref": null,
           "condition": null,
@@ -791,7 +791,7 @@
         "read_profile": "owner list, exact canonical lookup across owners for fence",
         "write_profile": "rare connect/disconnect; critical rights changes",
         "change_characteristics": "canonical key lock independent of owner; old anchors not auto-deleted",
-        "load_considerations": "partial uniqueness and cross-owner claim lookup under stable canonical lock",
+        "load_considerations": "partial uniqueness and cross-owner claim lookup under stable canonical lock; canonical claim lock across owner anchors and protected unresolved evidence; exact current projection no provider read",
         "measurement_status": "hypothesis_not_measured"
       },
       "separation_reason": "정규 계정/연결 독립과 global fence; no credential/session payload",
@@ -877,7 +877,7 @@
           "allowed_values": "nonempty exact UTF-8 string; normalized only by documented contract",
           "sample": "mock-product-v1",
           "default_or_generation": "none; supplied by authorized writer",
-          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "change_contract": "immutable verified namespace covers required canonical parent/account scope according to provider identity rule; ambiguous or cyclic parent blocked, no invented normalization",
           "constraints": [
             "CHECK (btrim(identity_namespace) <> '')"
           ],
@@ -909,7 +909,7 @@
           "allowed_values": "UUID; non-nil; stable exact identifier",
           "sample": null,
           "default_or_generation": "none; supplied by authorized writer",
-          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "change_contract": "verified exact same-owner/account/platform/env parent identity, immutable unless separately approved identity rule; acyclic full chain; no guessed parent",
           "constraints": [],
           "schema_ref": null,
           "condition": "required when native namespace or rule requires parent; no cycle",
@@ -926,7 +926,7 @@
           ],
           "sample": "LESSON_EXCLUSIVE",
           "default_or_generation": "none; supplied by authorized writer",
-          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "change_contract": "server-derived verified rule (exclusive/shared); no client-chosen broad sharing; unverified rule blocked",
           "constraints": [
             "CHECK (management_scope IN ('LESSON_EXCLUSIVE', 'ACCOUNT_SHARED'))"
           ],
@@ -942,7 +942,7 @@
           "allowed_values": "UUID; non-nil; stable exact identifier",
           "sample": "00000000-0000-4000-8000-000000000002",
           "default_or_generation": "none; supplied by authorized writer",
-          "change_contract": "exact binding CAS and event atomic; late result cannot overwrite unlink",
+          "change_contract": "exclusive current binding only; null for verified unbound identity or shared; no link from discovery or work selection; protect existing exact relationship",
           "constraints": [],
           "schema_ref": null,
           "condition": "only LESSON_EXCLUSIVE, null if unlinked; shared profile not exclusive",
@@ -956,7 +956,7 @@
           "allowed_values": "UUID; non-nil; stable exact identifier",
           "sample": "00000000-0000-4000-8000-000000000012",
           "default_or_generation": "none; supplied by authorized writer",
-          "change_contract": "change only actual authorized binding transition",
+          "change_contract": "exclusive actual binding incarnation when lesson_id present; identity-only row token is not an active binding; shared per-lesson token authority in shared_target_links; rotate on exact reattach, no duplicate",
           "constraints": [],
           "schema_ref": null,
           "condition": null,
@@ -1003,7 +1003,7 @@
         "read_profile": "exact identity/parent/binding; reverse lookup by lesson",
         "write_profile": "rare verified create/binding; late completion protected",
         "change_characteristics": "shared impact separately verified; no implicit multi-lesson exclusive binding",
-        "load_considerations": "canonical namespace and binding CAS; parent traversal, cycle test",
+        "load_considerations": "canonical namespace and binding CAS; parent traversal, cycle test; identity-only anchors on explicit managed work selection only; canonical and parent verification; exact shared-map inverse lookup and lock/load test before final acceptance",
         "measurement_status": "hypothesis_not_measured"
       },
       "separation_reason": "정확 외부 식별/관계·공유 영향/업무 참조. 프로필 본문 레슨별 보존",
