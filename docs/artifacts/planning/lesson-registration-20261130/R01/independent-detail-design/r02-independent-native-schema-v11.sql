@@ -30,7 +30,8 @@ CREATE TABLE lessons (
   UNIQUE (owner_id, lesson_id),
   FOREIGN KEY (owner_id) REFERENCES accounts(account_id),
   CHECK (NOT (copies ? 'LATEST') OR latest_change_no > 0),
-  CHECK (last_save_token IS NULL OR copies ? 'DRAFT')
+  CHECK ((last_save_token IS NOT NULL) = (copies ? 'DRAFT')),
+  CHECK (NOT (copies ? 'DRAFT') OR draft_generation > 0)
 );
 CREATE INDEX lessons_owner_updated_idx ON lessons (owner_id, updated_at DESC, lesson_id DESC) WHERE lifecycle = 'ACTIVE';
 
