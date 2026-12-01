@@ -1,0 +1,783 @@
+{
+  "id": "R01-INDEPENDENT-DATA-CONTRACT-V0.5",
+  "status": "candidate_only_not_applied_to_ddl_or_wire",
+  "base": "5ef43477644694f07a9285c60eec3d4970416114",
+  "sources": [
+    {
+      "path": "docs/members/R03/workspace/test/2026-11-30_R03_IF-03_예시.json",
+      "ref": "1320738c8188bf25bbeb98041234998a46eb290c",
+      "blob": "f1a7711fc676c835c526ebd493725b543c6242f8"
+    },
+    {
+      "path": "docs/members/R03/workspace/test/2026-11-30_R03_openapi.json",
+      "ref": "1320738c8188bf25bbeb98041234998a46eb290c",
+      "blob": "8b8a62ef259cac23df8207c0060c5e97b78c235d"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-nine-json-schemas.json",
+      "ref": "5ef43477644694f07a9285c60eec3d4970416114",
+      "blob": "33c62763b85a9c66d15efa9a5a74e055e1d87595"
+    }
+  ],
+  "tables": [
+    "accounts",
+    "lessons",
+    "materials",
+    "external_accounts",
+    "external_targets",
+    "works",
+    "access_contexts",
+    "command_records",
+    "history"
+  ],
+  "groups": [
+    {
+      "id": "DC01",
+      "name": "편집 문맥과 저장",
+      "tc": [
+        "TC01",
+        "TC02",
+        "TC03"
+      ],
+      "storage": "lessons.copies.DRAFT; draft_generation; last_save_token; latest_change_no",
+      "rule": "DRAFT.edit_id만 추가. 0/NULL·세대·토큰은 기존 물리 표현에서 투영. 같은 문맥과 CAS; 폐기 뒤 새 edit_id, 세대 재사용 금지. 동일 내용 no-op은 기존 제안 응답 유지, 자동 DRAFT 폐기 금지(확정 시 정리 계약 직접 합의 별도).",
+      "hold": "기존 편집본/서버 확인값 보전; 로컬 복구 및 명시 임시저장 영수증 활성 HOLD."
+    },
+    {
+      "id": "DC02",
+      "name": "준비값·I2 원본 계약",
+      "tc": [
+        "TC04",
+        "TC05"
+      ],
+      "storage": "works.preparation[goal]; works.accepted_inputs[goal]",
+      "rule": "I2 원본 형식을 canonical로 저장/참조, 의미 값은 정확 projection. 정확 source_id/profile_ref/lesson_revision/prep_generation/input_digest와 output ready/values/facts/provenance/issues. 수락 시 승인에 필요한 불변 내용과 wire 근거 고정. 원문 전체 중복 금지; mutable latest 참조 금지.",
+      "hold": "H4/H5 pair 및 기존 계약 변경 승인 전 유지; 영향 기반 검증 대안 별도. 실제 native 제약/60분 지원 HOLD."
+    },
+    {
+      "id": "DC03",
+      "name": "목표별 수락과 기존 ID",
+      "tc": [
+        "TC06"
+      ],
+      "storage": "works.accepted_at; accepted_inputs; current_state; selection; history",
+      "rule": "works.accepted_at은 최초 수락 시각 후보(기존 nullable 제약 유지). accepted_inputs 각 goal에 admission 및 frozen target/query/operation/approval/basis, opaque registration_id/source_id 및 goal별 accepted_at; job ID·registration revision·H8 progress 원천은 current_state. 수락 goal만 결과/실행 단위. 미수락 selection 변경과 이미 수락된 goal 불변 분리.",
+      "hold": "기존 H1~H9 저장/라우트 유지. 기존 sources의 raw_text/assets, 등록/job identity 및 legacy reference의 무손실 이관은 별도; 후보 DB에 raw 전체본 복제하지 않음."
+    },
+    {
+      "id": "DC04",
+      "name": "명령 영수증·불명",
+      "tc": [
+        "TC07"
+      ],
+      "storage": "command_records; history",
+      "rule": "기존 owner+kind+key·digest·expires_at 유지. receipt의 resolution/effect proof, 확정/거부 payload를 기존 wire 형태로 투영. no_commit_proven은 실제 미반영 및 늦은 커밋 불가 입증 후에만. reserved는 만료/재예약 금지; 기한 도달은 정리와 독립 410, lesson_id 미포함.",
+      "hold": "30일은 기존 영수증 합의 범위 후보. 일반 보존 기간·법적 조건 HOLD. 자동/명시 draft receipt 미합의."
+    },
+    {
+      "id": "DC05",
+      "name": "정확 증거·환경",
+      "tc": [
+        "TC08",
+        "TC12",
+        "TC15"
+      ],
+      "storage": "history.source; scope; correlation; proof_ids",
+      "rule": "source.environment을 명시(MOCK/ACTUAL/INTERNAL), source.kind와 독립. qualification은 별도 검증 사건과 범위/목적/검증자·규칙/시간 및 proof refs. 사용자 진술 단독은 충분하지 않음; 독립 검증한 사용자 제공 근거는 허용 후보. 동일 범위·환경·owner 확인, 무순환 증거 graph. 이벤트와 현재 판정 분리.",
+      "hold": "실제 검증자 권위·증거 원천·보존/삭제 상세 및 SV 활성 HOLD; 로그에 비밀/본문 불필요 복사 금지."
+    },
+    {
+      "id": "DC06",
+      "name": "반영본·역사 연결",
+      "tc": [
+        "TC08"
+      ],
+      "storage": "lessons.copies.APPLIED.targets[target]; external_targets; history",
+      "rule": "active scope와 historical binding token/evidence를 구별. 확인 필드의 observation ref로 work/goal/attempt/basis/native path/value/time 귀속을 유도; 실제 필요한 참조만 추가. 최신/과거 확인 필드 혼합 시 RegisteredTarget 단일 revision/time으로 투영 불가, 계약 조정 HOLD. 연결 해제 후 최소 근거는 history 보전, 활성 APPLIED에 과거값 부활 금지.",
+      "hold": "같은 외부 공유 프로필도 레슨별 확인값 독립. 현재 연결 아님을 표시. 이전 관측 시의 연결 증거 없이 복사 금지."
+    },
+    {
+      "id": "DC07",
+      "name": "목표 결과·진행·조회",
+      "tc": [
+        "TC09"
+      ],
+      "storage": "works.current_state; history",
+      "rule": "ST03 5값 그대로. 미수락/진행/종료 결과 분리; FAILED를 NOT_REACHED로 축약 금지. H8 current_step/completed_steps/total_steps 유지. last_observed_at, can_check_observation, 대표 blocking issue는 정확 관측·권한·허용 및 I2 issue 정렬 규칙에서 파생.",
+      "hold": "새 enum·UI/응답 개편은 IF 합의 전 HOLD; 기존 wire에서 무손실 불가 시 명시적 conflict, 가짜 성공 금지."
+    },
+    {
+      "id": "DC08",
+      "name": "삭제·정리·보존",
+      "tc": [
+        "TC10",
+        "TC15"
+      ],
+      "storage": "accounts.deletion_gate; lessons.deletion_gate; materials.cleanup; access_contexts; history",
+      "rule": "impact_ref/affected_refs/blockers와 검증 시점/수락 및 완료 증거 연결; 충돌 새 수락 제한과 실제 권한 상실 별도. 필요 reference anchor 유지 또는 승인된 최소화 이관, 무단 cascade 금지. logical deletion vs physical purge/backup 별개.",
+      "hold": "일반 삭제·외부 삭제·연결 해제 독립; H04 보존/법적 조건 및 실제 purge HOLD."
+    },
+    {
+      "id": "DC09",
+      "name": "정확 효과·claim·fence",
+      "tc": [
+        "TC11",
+        "TC12"
+      ],
+      "storage": "works.accepted_inputs.effect_plan; current_state.effects/dispatches; history",
+      "rule": "effect UUID와 안정 logical effect key(환경/정규 계정/정확 대상·부모·effect·업무별 의미 키) 구별. required flag/선행/분쟁, canonical claims 겹침 판정. confirmed와 proven absent는 release 이후에도 구별; same confirmed/unknown effect 새 예약 금지. 새 합법 효과는 정확 다른 의미 및 독립 안전 확인. permit/lease/generation/unknown-first fence durable metadata, 비밀값 제외.",
+      "hold": "전역 lock order·alias/NEW/quota 세부·native 허용 미검증은 HOLD. PG 동시성/worker recovery 미검증."
+    },
+    {
+      "id": "DC10",
+      "name": "계정·권한·접근·폐기",
+      "tc": [
+        "TC13"
+      ],
+      "storage": "access_contexts.scope; cleanup_state; history",
+      "rule": "계정 확인 matched/mismatched/unverified, 작업 권한 granted/denied/unverified/not_applicable을 세대별 exact work/goal/target/path/effect에 결합. 차단과 실제 폐기 판정 독립; 실패/미시작은 cleanup event로 구별(ST16 유지). verified ID 후보 구별. SNS 정확 동의 범위·목적·기간·정책·환경 + 허용·격리·별도 활성 필요.",
+      "hold": "H6 grant memory only, URL/log 금지. 모든 실제 쓰기 및 SNS 공유 기존 HOLD."
+    },
+    {
+      "id": "DC11",
+      "name": "대행/직접 안내",
+      "tc": [
+        "TC14"
+      ],
+      "storage": "works.preparation; selection; history",
+      "rule": "지원/허용/권한/실행 경로 독립. 직접 안내 결과/next_action는 업무 목표 완료 아님; 기존 외부 초안 SUBMIT만, 자동 CREATE/SAVE 금지. 구조화 reason과 검증 근거 저장, 사용자 표현 파생.",
+      "hold": "외부 실제 지원/권한 미확인, 직접 안내도 확인된 절차만."
+    },
+    {
+      "id": "DC12",
+      "name": "운영 평가 및 이관 게이트",
+      "tc": [
+        "TC15",
+        "TC16"
+      ],
+      "storage": "history; 기존 SV·WIRE·제품 저장소",
+      "rule": "모의/실제/내부 환경 및 목적/관측 자격/consent/manifest ref 유지, 운영 최소 근거와 사용자 부담 측정 분리. history 독립 수명 유지. 기존 schema/DDL/제품·실제 수용시험 변경 없음.",
+      "hold": "실제 PostgreSQL/동시성/부하/이관/HTTP/UI/직접 ACK 및 법적·SV 활성 HOLD."
+    }
+  ],
+  "field_delta_candidates": [
+    {
+      "group": "DC01",
+      "location": "draft_copy",
+      "name": "edit_id",
+      "type": "uuid",
+      "required": "DRAFT 존재 시 required",
+      "meaning": "새 편집 문맥에서 새 서버 UUID",
+      "sample": "00000000-0000-4000-8000-000000000101",
+      "change": "authorized scoped transaction; frozen fields immutable after acceptance where relevant"
+    },
+    {
+      "group": "DC02",
+      "location": "preparation / accepted_input",
+      "name": "i2_basis",
+      "type": "object",
+      "required": "정보 준비 의존 목표 required",
+      "meaning": "source_id:string, profile_ref:{platform,object_kind,version,digest,environment}, lesson_revision:int>=1 when applicable, prep_generation:int>=1, input_digest:sha256; 정확 원본 계약, READ는 다른 요청 근거",
+      "sample": {
+        "registration_id": "reg-a",
+        "lesson_id": "0d6f6f0e-2c4b-4c43-9b1e-6a1f3a0c5e21",
+        "lesson_revision": 4,
+        "prep_generation": 1,
+        "profile_ref": {
+          "platform": "kmong",
+          "object_kind": "service_listing",
+          "version": "mock.v2",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "environment": "mock"
+        },
+        "input_digest": "d9053c27eed7ac9ca1d30b9448fb08f54e519917a00daf460e8237d6d113d6bb"
+      },
+      "change": "authorized scoped transaction; frozen fields immutable after acceptance where relevant"
+    },
+    {
+      "group": "DC02",
+      "location": "preparation / accepted_input",
+      "name": "i2_output",
+      "type": "versioned I2 object or immutable ref",
+      "required": "I2 결과 재현/승인 근거 필요 시 required",
+      "meaning": "ready:boolean, values:object, facts:array, provenance:array, issues:array; 실제 wire schema 적용; 수락 후 필요한 정보 불변, 중복 저장 금지",
+      "sample": {
+        "ready": false,
+        "values": {},
+        "facts": [],
+        "provenance": [],
+        "issues": [
+          {
+            "issue_id": "missing-1",
+            "field": "/title",
+            "code": "missing",
+            "message": "합성 필수 입력 누락",
+            "blocking": true
+          }
+        ]
+      },
+      "change": "authorized scoped transaction; frozen fields immutable after acceptance where relevant"
+    },
+    {
+      "group": "DC03",
+      "location": "accepted_input",
+      "name": "admission",
+      "type": "object",
+      "required": "goal 수락 시 required",
+      "meaning": "accepted_at:UTC timestamp, evidence_id:uuid, selection_snapshot:typed exact goal spec, registration_id:opaque string, source_id:opaque string when applicable; approved/read request basis",
+      "sample": {
+        "accepted_at": "2026-12-01T09:02:00Z",
+        "evidence_id": "00000000-0000-4000-8000-000000000102",
+        "registration_id": "reg-a",
+        "selection_snapshot": {
+          "operation": "READ",
+          "target": {
+            "kind": "EXISTING",
+            "target_id": "T1",
+            "path": "/listing"
+          }
+        }
+      },
+      "change": "immutable after goal admission"
+    },
+    {
+      "group": "DC03",
+      "location": "goal_state",
+      "name": "legacy_projection",
+      "type": "object",
+      "required": "기존 등록/job 경로 해당 시 required",
+      "meaning": "registration_revision:integer>=0 (기존 규격), job_id:opaque string when exists, progress exact H8 fields; registration_id admission으로 참조",
+      "sample": {
+        "registration_revision": 2,
+        "job_id": "job-a",
+        "progress": {
+          "current_step": "VERIFY",
+          "completed_steps": 2,
+          "total_steps": 3
+        }
+      },
+      "change": "authorized scoped transaction; frozen fields immutable after acceptance where relevant"
+    },
+    {
+      "group": "DC04",
+      "location": "receipt / command history",
+      "name": "resolution_proof_refs",
+      "type": "array<uuid>",
+      "required": "no_commit_proven 시 required",
+      "meaning": "내부 미발생·지연 커밋 불가의 각각 적격 근거; 같은 증거가 두 사실을 증명할 수 있어도 의미는 분리",
+      "sample": [
+        "00000000-0000-4000-8000-000000000103",
+        "00000000-0000-4000-8000-000000000104"
+      ],
+      "change": "authorized scoped transaction; frozen fields immutable after acceptance where relevant"
+    },
+    {
+      "group": "DC05",
+      "location": "record_source",
+      "name": "environment",
+      "type": "enum",
+      "required": "관련 기록 required",
+      "meaning": "MOCK/ACTUAL/INTERNAL; source kind 별개, INTERNAL은 ACTUAL 효과 증명으로 자동 인정 안 함",
+      "sample": "MOCK",
+      "change": "append only proof; never overwrite"
+    },
+    {
+      "group": "DC05",
+      "location": "history qualification record (existing history; proposed facts extension)",
+      "name": "qualification",
+      "type": "object",
+      "required": "확정 근거로 쓰는 사건에 연결 required",
+      "meaning": "verifier_ref, policy_ref, checked_at, verdict, scope, proof_ids, evidence role; trusted verifier writes, not user assertion",
+      "sample": {
+        "verifier_ref": "mock-verifier",
+        "policy_ref": "mock-v1",
+        "checked_at": "2026-12-01T09:04:00Z",
+        "verdict": "QUALIFIED",
+        "role": "OBSERVATION"
+      },
+      "change": "append only proof; never overwrite"
+    },
+    {
+      "group": "DC06",
+      "location": "applied_target",
+      "name": "binding_ref",
+      "type": "uuid",
+      "required": "활성 APPLIED 정확 관리 관계 required",
+      "meaning": "검증된 binding event의 identity; 과거 관리 종료는 history 근거로 보전",
+      "sample": "00000000-0000-4000-8000-000000000105",
+      "change": "only exact confirmed scope; historical evidence immutable"
+    },
+    {
+      "group": "DC06",
+      "location": "confirmed_fact / observation scope",
+      "name": "binding_token",
+      "type": "uuid",
+      "required": "관리 연결에 귀속된 확인 필드 required",
+      "meaning": "관측 당시 정확 binding incarnation; 현재 연결과 구별",
+      "sample": "00000000-0000-4000-8000-000000000106",
+      "change": "only exact confirmed scope; historical evidence immutable"
+    },
+    {
+      "group": "DC08",
+      "location": "deletion_gate",
+      "name": "impact_basis",
+      "type": "object",
+      "required": "삭제 수락 판단 전 required",
+      "meaning": "impact_ref:uuid, affected_refs:typed locators, blockers:typed refs, assessed_at:timestamp, acceptance/cleanup refs optional only when occurred",
+      "sample": {
+        "impact_ref": "00000000-0000-4000-8000-000000000107",
+        "affected_refs": [],
+        "blockers": [],
+        "assessed_at": "2026-12-01T09:00:00Z"
+      },
+      "change": "authorized scoped transaction; frozen fields immutable after acceptance where relevant"
+    },
+    {
+      "group": "DC09",
+      "location": "effect_plan",
+      "name": "logical_effect_key",
+      "type": "string",
+      "required": "effect required",
+      "meaning": "canonical domain key from verified env/account/target or NEW alias/exact effect/scope/intention version, never request_key alone",
+      "sample": "MOCK|account-1|product-1|SUBMIT|approved-payload-1",
+      "change": "authorized scoped transaction; frozen fields immutable after acceptance where relevant"
+    },
+    {
+      "group": "DC09",
+      "location": "effect_plan",
+      "name": "required",
+      "type": "boolean",
+      "required": "effect required",
+      "meaning": "goal completion requires all required effects, independent optional effects",
+      "sample": true,
+      "change": "authorized scoped transaction; frozen fields immutable after acceptance where relevant"
+    },
+    {
+      "group": "DC09",
+      "location": "effect_state",
+      "name": "effect_assessment",
+      "type": "object",
+      "required": "effect 판정 시 required",
+      "meaning": "NOT_ATTEMPTED/CONFIRMED/PROVEN_ABSENT/UNKNOWN/DISPUTED; qualified proof refs; PROVEN_ABSENT requires absence and no-late-effect proof; goal ST03 remains separate",
+      "sample": {
+        "verdict": "UNKNOWN",
+        "reason": "CALL_BOUNDARY_UNCERTAIN",
+        "proof_refs": []
+      },
+      "change": "authorized scoped transaction; frozen fields immutable after acceptance where relevant"
+    },
+    {
+      "group": "DC09",
+      "location": "dispatch",
+      "name": "execution_guard",
+      "type": "object",
+      "required": "managed write before call required",
+      "meaning": "lease_ref, access_generation, permit_ref (opaque non-secret identity), consumed boolean, durable fence_ref, plan digest; actual runtime capability memory-only",
+      "sample": {
+        "lease_ref": "lease-1",
+        "access_generation": 1,
+        "permit_ref": "permit-id-1",
+        "consumed": false,
+        "fence_ref": "fence-1",
+        "plan_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "change": "authorized scoped transaction; frozen fields immutable after acceptance where relevant"
+    },
+    {
+      "group": "DC10",
+      "location": "access_scope",
+      "name": "account_check",
+      "type": "object",
+      "required": "external context assessment required",
+      "meaning": "verdict matched/mismatched/unverified; exact expected/verified account and current generation evidence",
+      "sample": {
+        "verdict": "matched",
+        "generation": 1,
+        "evidence_id": "00000000-0000-4000-8000-000000000108"
+      },
+      "change": "authorized scoped transaction; frozen fields immutable after acceptance where relevant"
+    },
+    {
+      "group": "DC10",
+      "location": "access_scope.goals[]",
+      "name": "permission",
+      "type": "object",
+      "required": "exact work/goal access decision required",
+      "meaning": "verdict granted/denied/unverified/not_applicable; target/path/effect IDs, generation, evidence, expiry. No implicit permission from login",
+      "sample": {
+        "verdict": "unverified",
+        "generation": 1,
+        "target_ids": [],
+        "effect_ids": []
+      },
+      "change": "authorized scoped transaction; frozen fields immutable after acceptance where relevant"
+    },
+    {
+      "group": "DC10",
+      "location": "access_scope",
+      "name": "sns_consent_ref",
+      "type": "uuid",
+      "required": "SNS candidate only",
+      "meaning": "exact signed user decision scope ref incl owner/accounts/platforms/work/goal/purpose/validity/policy/environment. existing HOLD",
+      "sample": "00000000-0000-4000-8000-000000000109",
+      "change": "authorized scoped transaction; frozen fields immutable after acceptance where relevant"
+    },
+    {
+      "group": "DC11",
+      "location": "preparation / selection",
+      "name": "route_basis",
+      "type": "object",
+      "required": "supported route decision required",
+      "meaning": "route SYSTEM/DIRECT/HELD, support/permission/allowance refs and structured reason; guide evidence not effect completion",
+      "sample": {
+        "route": "HELD",
+        "reason_code": "WORK_PERMISSION_UNVERIFIED"
+      },
+      "change": "authorized scoped transaction; frozen fields immutable after acceptance where relevant"
+    }
+  ],
+  "coverage": [
+    {
+      "id": "C01",
+      "pass": true
+    },
+    {
+      "id": "C02",
+      "pass": true
+    },
+    {
+      "id": "C03",
+      "pass": true
+    }
+  ],
+  "verification": {
+    "cases": 42,
+    "passed": 42,
+    "results": [
+      {
+        "id": "V01",
+        "name": "verified user-supplied observation in synthetic scope",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "id": "V02",
+        "name": "mere user report not a qualified observation",
+        "actual": false,
+        "expected": false,
+        "pass": true
+      },
+      {
+        "id": "V03",
+        "name": "mock observation cannot prove ACTUAL",
+        "actual": false,
+        "expected": false,
+        "pass": true
+      },
+      {
+        "id": "V04",
+        "name": "wrong exact target",
+        "actual": false,
+        "expected": false,
+        "pass": true
+      },
+      {
+        "id": "V05",
+        "name": "wrong attempt cannot confirm effect",
+        "actual": false,
+        "expected": false,
+        "pass": true
+      },
+      {
+        "id": "V06",
+        "name": "exact attempt linked in mock",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "id": "V07",
+        "name": "cycle in proof graph",
+        "actual": false,
+        "expected": false,
+        "pass": true
+      },
+      {
+        "id": "V08",
+        "name": "exact verified access",
+        "actual": "ALLOW_MOCK_MODEL",
+        "expected": "ALLOW_MOCK_MODEL",
+        "pass": true
+      },
+      {
+        "id": "V09",
+        "name": "same account no current-generation permission",
+        "actual": "BLOCK",
+        "expected": "BLOCK",
+        "pass": true
+      },
+      {
+        "id": "V10",
+        "name": "login not permission",
+        "actual": "BLOCK",
+        "expected": "BLOCK",
+        "pass": true
+      },
+      {
+        "id": "V11",
+        "name": "blocked context invalidates permission",
+        "actual": "BLOCK",
+        "expected": "BLOCK",
+        "pass": true
+      },
+      {
+        "id": "V12",
+        "name": "SNS feature inactive even with consent candidate",
+        "actual": "HOLD_SNS",
+        "expected": "HOLD_SNS",
+        "pass": true
+      },
+      {
+        "id": "V13",
+        "name": "historically linked observation retained but not active",
+        "actual": "HISTORY_ONLY",
+        "expected": "HISTORY_ONLY",
+        "pass": true
+      },
+      {
+        "id": "V14",
+        "name": "never linked lesson rejected",
+        "actual": "REJECT",
+        "expected": "REJECT",
+        "pass": true
+      },
+      {
+        "id": "V15",
+        "name": "late observation after detach rejected for prior binding",
+        "actual": "REJECT",
+        "expected": "REJECT",
+        "pass": true
+      },
+      {
+        "id": "V16",
+        "name": "active exact link",
+        "actual": "ACTIVE_APPLIED",
+        "expected": "ACTIVE_APPLIED",
+        "pass": true
+      },
+      {
+        "id": "V17",
+        "name": "mixed per-field provenance not collapsed",
+        "actual": "HOLD_LOSSY_WIRE",
+        "expected": "HOLD_LOSSY_WIRE",
+        "pass": true
+      },
+      {
+        "id": "V18",
+        "name": "homogeneous provenance candidate",
+        "actual": "HOMOGENEOUS_CANDIDATE",
+        "expected": "HOMOGENEOUS_CANDIDATE",
+        "pass": true
+      },
+      {
+        "id": "V19",
+        "name": "confirmed same logical effect blocked after claim release",
+        "actual": "BLOCK",
+        "expected": "BLOCK",
+        "pass": true
+      },
+      {
+        "id": "V20",
+        "name": "unknown overlapping effect blocks another key",
+        "actual": "BLOCK",
+        "expected": "BLOCK",
+        "pass": true
+      },
+      {
+        "id": "V21",
+        "name": "new independent legitimate effect allowed in model",
+        "actual": "ALLOW_MOCK_MODEL",
+        "expected": "ALLOW_MOCK_MODEL",
+        "pass": true
+      },
+      {
+        "id": "V22",
+        "name": "absence without no-late proof blocks new admission",
+        "actual": "BLOCK",
+        "expected": "BLOCK",
+        "pass": true
+      },
+      {
+        "id": "V23",
+        "name": "proven absence and no late effect plus fresh admission",
+        "actual": "ALLOW_MOCK_MODEL",
+        "expected": "ALLOW_MOCK_MODEL",
+        "pass": true
+      },
+      {
+        "id": "V24",
+        "name": "same admission never redispatch",
+        "actual": "BLOCK",
+        "expected": "BLOCK",
+        "pass": true
+      },
+      {
+        "id": "V25",
+        "name": "unverified alias or quota scope holds",
+        "actual": "HOLD",
+        "expected": "HOLD",
+        "pass": true
+      },
+      {
+        "id": "V26",
+        "name": "old edit incarnation cannot overwrite recreated draft",
+        "actual": "CONFLICT",
+        "expected": "CONFLICT",
+        "pass": true
+      },
+      {
+        "id": "V27",
+        "name": "same generation+1 content replay no extra write",
+        "actual": "REPLAY_VALUE",
+        "expected": "REPLAY_VALUE",
+        "pass": true
+      },
+      {
+        "id": "V28",
+        "name": "current edit generation exact",
+        "actual": "SAVE",
+        "expected": "SAVE",
+        "pass": true
+      },
+      {
+        "id": "V29",
+        "name": "partial admissions preserve first time and own timestamps",
+        "actual": [
+          "T1",
+          "T1",
+          "T2"
+        ],
+        "expected": [
+          "T1",
+          "T1",
+          "T2"
+        ],
+        "pass": true
+      },
+      {
+        "id": "V30",
+        "name": "accepted goal cannot replace frozen input by replay",
+        "actual": {
+          "title": "one"
+        },
+        "expected": {
+          "title": "one"
+        },
+        "pass": true
+      },
+      {
+        "id": "I01",
+        "name": "exact pinned R03 IF-03 sample roundtrip A",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "id": "I02",
+        "name": "exact pinned R03 IF-03 sample roundtrip B",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "id": "I03",
+        "name": "missing provenance is not lossless",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "id": "I04",
+        "name": "stale I2 response generation rejected",
+        "actual": false,
+        "expected": false,
+        "pass": true
+      },
+      {
+        "id": "I05",
+        "name": "profile digest mismatch rejected",
+        "actual": false,
+        "expected": false,
+        "pass": true
+      },
+      {
+        "id": "I06",
+        "name": "synthetic price unit/period/participant values preserved, not provider support",
+        "actual": {
+          "amount_vat_included_krw": 200000,
+          "minutes_per_session": 60,
+          "sessions": 4,
+          "period": "month",
+          "participant_count": 1
+        },
+        "expected": {
+          "amount_vat_included_krw": 200000,
+          "minutes_per_session": 60,
+          "sessions": 4,
+          "period": "month",
+          "participant_count": 1
+        },
+        "pass": true
+      },
+      {
+        "id": "W01",
+        "name": "Draft required fields preserved as projection requirements",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "id": "W02",
+        "name": "expired receipt excludes lesson_id",
+        "actual": false,
+        "expected": false,
+        "pass": true
+      },
+      {
+        "id": "W03",
+        "name": "RegisteredTarget legacy single revision limitation",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "id": "W04",
+        "name": "current API cannot flatten FAILED to NOT_REACHED",
+        "actual": false,
+        "expected": false,
+        "pass": true
+      },
+      {
+        "id": "W05",
+        "name": "expiry before cleanup returns 410",
+        "actual": "410",
+        "expected": "410",
+        "pass": true
+      },
+      {
+        "id": "W06",
+        "name": "unresolved reserved never expires to new command",
+        "actual": "202",
+        "expected": "202",
+        "pass": true
+      }
+    ]
+  },
+  "limits": [
+    "Overlay candidate, not full replacement dictionary/DDL. Actual typed payload/schema enforcement and migration remain untested.",
+    "Mock model verifies selected rules, not actual authority, temporal concurrency, existing 6 full fixture replay or native provider behavior. v0.2 original fixture results retained separately.",
+    "Legacy SourceView exact retention/migration, H4/H5 and RegisteredTarget/FAILED wire decisions require direct agreement; no silent replacement or field activation.",
+    "No PostgreSQL/runtime/product or IF ACK; no external effects or SVN/SNS activation. Actual retention and legal terms HOLD."
+  ]
+}
