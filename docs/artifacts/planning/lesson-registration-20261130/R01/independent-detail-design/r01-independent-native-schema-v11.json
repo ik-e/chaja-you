@@ -15841,9 +15841,6 @@
     "DirectStep": {
       "type": "object",
       "properties": {
-        "effect_id": {
-          "$ref": "#/$defs/UUID"
-        },
         "guide": {
           "$ref": "#/$defs/VerifiedGuide"
         },
@@ -15858,10 +15855,18 @@
         },
         "permit_evidence_id": {
           "$ref": "#/$defs/UUID"
+        },
+        "effect_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UUID"
+          },
+          "minItems": 1,
+          "uniqueItems": true
         }
       },
       "required": [
-        "effect_id",
+        "effect_ids",
         "guide",
         "state"
       ],
@@ -18173,7 +18178,45 @@
         "verdict",
         "claim_resolutions"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "attempt_verdict": {
+                "enum": [
+                  "ATTEMPTED",
+                  "UNKNOWN"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "attempt_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "UNKNOWN"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "claim_state": {
+                "const": "UNRESOLVED"
+              }
+            },
+            "required": [
+              "evidence_id"
+            ]
+          }
+        }
+      ]
     },
     "Store_dispatch": {
       "type": "object",
@@ -18201,7 +18244,8 @@
           "items": {
             "$ref": "#/$defs/UUID"
           },
-          "minItems": 0
+          "minItems": 0,
+          "uniqueItems": true
         },
         "sequence_no": {
           "type": "integer",
@@ -18225,7 +18269,141 @@
         "sequence_no",
         "evidence_id"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "WRITE"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "access_id",
+              "execution_guard"
+            ],
+            "properties": {
+              "effect_ids": {
+                "minItems": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "effect_ids": {
+                "maxItems": 0
+              }
+            },
+            "not": {
+              "required": [
+                "execution_guard"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "RESERVED"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "started_at"
+              ]
+            },
+            "properties": {
+              "execution_guard": {
+                "properties": {
+                  "consumed": {
+                    "const": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "STARTED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "started_at"
+            ],
+            "properties": {
+              "execution_guard": {
+                "properties": {
+                  "consumed": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "execution_guard"
+            ],
+            "properties": {
+              "execution_guard": {
+                "properties": {
+                  "consumed": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "started_at"
+            ],
+            "properties": {
+              "state": {
+                "enum": [
+                  "STARTED",
+                  "ENDED"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "execution_guard"
+            ],
+            "properties": {
+              "execution_guard": {
+                "properties": {
+                  "consumed": {
+                    "const": false
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "started_at"
+              ]
+            }
+          }
+        }
+      ]
     },
     "Store_goal_state": {
       "type": "object",
@@ -19099,7 +19277,8 @@
           "items": {
             "$ref": "#/$defs/UUID"
           },
-          "minItems": 0
+          "minItems": 0,
+          "uniqueItems": true
         },
         "duration_ms": {
           "type": "integer",
@@ -19109,13 +19288,65 @@
         "reason_code": {
           "type": "string",
           "minLength": 1
+        },
+        "attempt_verdict": {
+          "type": "string",
+          "enum": [
+            "NOT_ATTEMPTED",
+            "ATTEMPTED",
+            "UNKNOWN"
+          ]
         }
       },
       "required": [
         "kind",
         "stage"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "WRITE"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "effect_ids"
+            ],
+            "properties": {
+              "effect_ids": {
+                "minItems": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "effect_ids": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "stage": {
+                "const": "RESERVED"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "attempt_verdict"
+              ]
+            }
+          }
+        }
+      ]
     },
     "Store_facts_QUERY": {
       "type": "object",
@@ -21122,7 +21353,7 @@
           "minLength": 1
         },
         "plan_digest": {
-          "type": "string"
+          "$ref": "#/$defs/Digest"
         }
       },
       "required": [

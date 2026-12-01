@@ -3018,7 +3018,8 @@
       "conditions": [
         "UNKNOWN requires UNRESOLVED; do not release on timeout or receipt only; no effect key reuse",
         "effect key references exact immutable accepted_inputs[goal].effect_plan; compare effective claims using original and verified alias resolutions across all owners; absent/ambiguous alias cannot permit new conflicting write",
-        "U10 initial admission RESERVED/NOT_ATTEMPTED/UNDETERMINED, no attempt_id, assessment, or claim resolution; exact admission evidence separately retained; U11 actual dispatch/fence."
+        "U10 initial admission RESERVED/NOT_ATTEMPTED/UNDETERMINED, no attempt_id, assessment, or claim resolution; exact admission evidence separately retained; U11 actual dispatch/fence.",
+        "U11 consumed may-send: unproven attempt UNKNOWN, exact attempt_id, claim UNRESOLVED before I/O; only exact actual proof N12 ATTEMPTED, exact nonreach+no-delayed-effect proof may resolve UNKNOWN->NOT_ATTEMPTED; no downgrade ATTEMPTED/replay/timeout release. ATTEMPTED/UNKNOWN requires attempt_id; verdict UNKNOWN requires UNRESOLVED and exact judgment evidence. U12 release/judgment."
       ],
       "sample": {
         "claim_state": "RESERVED",
@@ -3051,7 +3052,7 @@
         },
         {
           "name": "state",
-          "meaning": "실행 경계",
+          "meaning": "RESERVED allocation; STARTED durable may-send fence, not actual external attempt proof; ENDED dispatch fence retained until safe retirement",
           "requiredness": "required",
           "condition": "optional unless stated",
           "change_contract": "authorized scoped change; schema applies at every write",
@@ -3072,7 +3073,7 @@
           "name": "access_id",
           "meaning": "검증 접근 문맥",
           "requiredness": "optional_or_conditional",
-          "condition": "required for managed write",
+          "condition": "required WRITE/protected READ; optional only verified permission-free public READ",
           "change_contract": "authorized scoped change; schema applies at every write",
           "type": "string",
           "range": "UUID; exact non-nil identity",
@@ -3083,10 +3084,10 @@
           "name": "effect_ids",
           "meaning": "연관 효과 ID set",
           "requiredness": "required",
-          "condition": "nonempty exact effect ID set for WRITE; empty for incidental READ; active fence must point to fixed plan",
+          "condition": "WRITE exact nonempty unique same-performer frozen effect IDs of one verified native action; READ empty",
           "change_contract": "authorized scoped change; schema applies at every write",
           "type": "array",
-          "range": "ordered unless explicitly a set; length >= 0",
+          "range": "unique exact IDs; no hidden side effects",
           "sample": [],
           "items": {
             "type": "string",
@@ -3094,7 +3095,8 @@
             "sample": "00000000-0000-4000-8000-000000000011",
             "format": "uuid"
           },
-          "minItems": 0
+          "minItems": 0,
+          "uniqueItems": true
         },
         {
           "name": "sequence_no",
@@ -3110,9 +3112,9 @@
         },
         {
           "name": "started_at",
-          "meaning": "실제 시작 경계",
+          "meaning": "durable possible external send/handoff boundary time, not actual attempt",
           "requiredness": "optional_or_conditional",
-          "condition": "optional unless stated",
+          "condition": "required STARTED or consumed WRITE; absent RESERVED/unconsumed WRITE",
           "change_contract": "authorized scoped change; schema applies at every write",
           "type": "string",
           "range": "RFC3339 UTC time; finite",
@@ -3144,14 +3146,15 @@
             "plan_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
           },
           "requiredness": "optional_or_conditional",
-          "condition": "required before any managed external write",
+          "condition": "required WRITE; forbidden READ; consumed=false before fence, true after one-shot may-send authorization",
           "change_contract": "authorized scoped writer, immutable for accepted/history evidence; no arbitrary client assertion",
           "basis": "v0.6 + DC/APV/CV candidate",
           "ref": "execution_guard"
         }
       ],
       "conditions": [
-        "STARTED cannot be replayed; public read may be no access; terminal attempt history before removal"
+        "STARTED cannot be replayed; public read may be no access; terminal attempt history before removal",
+        "U11 WRITE exact nonempty unique approved same-performer bundle, access_id and guard; READ empty/no write guard. STARTED durable consume-before-send fence, not actual attempt. Never replay consumed; actual attempt/nonreach evidence separate; ENDED dispatch not goal ENDED."
       ],
       "sample": {
         "kind": "READ",
@@ -3320,7 +3323,8 @@
         "keys effects = accepted effect_plan keys while retained; query result != observed facts; derive mutation goal attempt verdict from effect/attempt evidence; result judgment uses all required effects",
         "Terminal judgment may update only with independently qualified new exact evidence; phase ENDED remains, no replay or reopening.",
         "Only ENDED UNKNOWN may be rejudged to CONFIRMED/FAILED/NOT_REACHED with new qualified exact evidence; other confirmed terminal facts/results unchanged. READ attempt/outcome persisted independently; accepted READ effects map empty.",
-        "U10: exact accepted key equality; mutation effect map keys same frozen plan, initial claim_state RESERVED, attempt NOT_ATTEMPTED/verdict UNDETERMINED, no dispatch/attempt. READ query_result UNDETERMINED + attempt NOT_ATTEMPTED, effects empty; no result evidence until appropriate judgment; H-001 separate."
+        "U10: exact accepted key equality; mutation effect map keys same frozen plan, initial claim_state RESERVED, attempt NOT_ATTEMPTED/verdict UNDETERMINED, no dispatch/attempt. READ query_result UNDETERMINED + attempt NOT_ATTEMPTED, effects empty; no result evidence until appropriate judgment; H-001 separate.",
+        "U11 H-001 phase only, fresh frozen-scope gate. WRITE only EXECUTING; accepted READ query attempt independent; verification READ no mutation attempt change. H-028 precise stop and H-029 VERIFYING after no further effects/safe confirmation allowed; no writes VERIFYING/ENDED. Result UNDETERMINED until J-004 U12."
       ],
       "sample": {
         "phase": "ENDED",
@@ -4657,7 +4661,7 @@
           "name": "effect_ids",
           "meaning": "정확 효과",
           "requiredness": "optional_or_conditional",
-          "condition": "optional unless stated",
+          "condition": "WRITE required nonempty unique exact bundle; READ absent/empty",
           "change_contract": "authorized scoped change; schema applies at every write",
           "type": "array",
           "range": "ordered unless explicitly a set; length >= 0",
@@ -4668,7 +4672,8 @@
             "sample": "00000000-0000-4000-8000-000000000011",
             "format": "uuid"
           },
-          "minItems": 0
+          "minItems": 0,
+          "uniqueItems": true
         },
         {
           "name": "duration_ms",
@@ -4692,9 +4697,30 @@
           "range": "nonempty UTF-8; platform limits only from versioned verified rules",
           "sample": "mock-choice-1",
           "minLength": 1
+        },
+        {
+          "name": "attempt_verdict",
+          "meaning": "N12 ST02 qualified actual attempt/nonreach/unknown judgment; independent of dispatch stage",
+          "requiredness": "optional_or_conditional",
+          "condition": "required only when recording actual N12 judgment; absent reservation and bare may-send allocation, not inferred from stage; exact correlation and supporting proof_ids, accepted goal/effect scope",
+          "change_contract": "trusted append only, qualified judgment; preserve prior proof",
+          "type": "string",
+          "range": [
+            "NOT_ATTEMPTED",
+            "ATTEMPTED",
+            "UNKNOWN"
+          ],
+          "sample": "UNKNOWN",
+          "enum": [
+            "NOT_ATTEMPTED",
+            "ATTEMPTED",
+            "UNKNOWN"
+          ]
         }
       ],
-      "conditions": [],
+      "conditions": [
+        "U11 exact work_id/goal_id and correlation.attempt_id mandatory accepted dispatch; exact WRITE bundle (scope.effect_id only single, no fake effect for bundle/READ). RESERVED/STARTED allocation/may-send not actual H-002 proof; distinct attempt_verdict only N12 judgment with exact proof_ids/authority, no raw response/secret. If compound effects have differing actual boundary evidence, record exact subset verdict separately, not blanket inference."
+      ],
       "sample": {
         "kind": "READ",
         "stage": "RESERVED"
@@ -6221,7 +6247,8 @@
       ],
       "conditions": [
         "exact effect keys, prior dependency acyclic, no changed plan after acceptance; existing binding token checked before admission/start; canonical scope/quotas verified",
-        "Pinned in exact review scope; exclusive SYSTEM or DIRECT; DIRECT guide alone is not accepted/executed; authorize exact direct effect only after fence; no automatic duplicate dispatch."
+        "Pinned in exact review scope; exclusive SYSTEM or DIRECT; DIRECT guide alone is not accepted/executed; authorize exact direct effect only after fence; no automatic duplicate dispatch.",
+        "U11 verified native request may implement multiple semantic effects; exact set/performer, side effects, scope, dependencies and all claims checked together. No arbitrary grouping or one-call-per-semantic-row. Qualified new-slot alias proof without plan rewrite."
       ],
       "sample": {
         "kind": "CREATE",
@@ -6817,7 +6844,8 @@
         }
       ],
       "conditions": [
-        "scope effect ID and exact work/goal required; no raw external response"
+        "scope effect ID and exact work/goal required; no raw external response",
+        "U11 exact individual effect records may share attempt_id of verified compound dispatch; STARTED durable fence not attempt/completion proof; UNRESOLVED retains claim."
       ],
       "sample": {
         "transition": "RESERVED",
@@ -7381,7 +7409,7 @@
         {
           "name": "consumed",
           "type": "boolean",
-          "meaning": "실제 승인된 호출 소비",
+          "meaning": "durable may-send authorization consumed once; not actual attempt or result",
           "range": "true or false",
           "sample": false,
           "requiredness": "required",
@@ -7410,11 +7438,13 @@
           "requiredness": "required",
           "condition": "always unless stated",
           "change_contract": "authorized scoped writer, immutable for accepted/history evidence; no arbitrary client assertion",
-          "basis": "v0.6 + DC/APV/CV candidate"
+          "basis": "v0.6 + DC/APV/CV candidate",
+          "format": "digest"
         }
       ],
       "conditions": [
-        "same atomic admission/fence and one-shot consume; stale lease/gen/plan reject; unknown-first before dispatch; no raw runtime tokens; actual provider HOLD"
+        "same atomic admission/fence and one-shot consume; stale lease/gen/plan reject; unknown-first before dispatch; no raw runtime tokens; actual provider HOLD",
+        "U11 bind exact owner/env/platform/work/goal/attempt/effect bundle, current access scope/gen, lease/fence and plan digest; atomically consume once before egress. Runtime one-shot and revocation actual HOLD; timeout not safe release."
       ],
       "sample": {
         "lease_ref": "lease-a",

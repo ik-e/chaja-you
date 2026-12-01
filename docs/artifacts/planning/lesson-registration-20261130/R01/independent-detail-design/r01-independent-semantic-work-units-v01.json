@@ -7335,7 +7335,715 @@
         "W05-Q03",
         "W05-Q04"
       ],
-      "status": "NOT_STARTED"
+      "status": "DESIGN_REVIEW_COMPLETE_CONDITIONAL_IMPLEMENTATION",
+      "review": {
+        "unit": "U11",
+        "base": "748ca7eeb3d618a17fc63af8713050b71f474ddf",
+        "source": {
+          "stories": [
+            "US31",
+            "US32",
+            "US33",
+            "US34",
+            "US35",
+            "US36"
+          ],
+          "actions": [
+            "C-003",
+            "C-004",
+            "C-005",
+            "C-006",
+            "C-007",
+            "C-009",
+            "C-010",
+            "C-013",
+            "N22-P",
+            "N22-R",
+            "N22-O",
+            "D-001",
+            "D-004",
+            "D-007",
+            "D-024",
+            "E-001",
+            "E-007",
+            "E-009",
+            "E-010",
+            "E-011",
+            "N06",
+            "E-101",
+            "G-008",
+            "G-009",
+            "G-010",
+            "G-012",
+            "G-014",
+            "G-015",
+            "G-016",
+            "G-017",
+            "G-021",
+            "G-022",
+            "G-101",
+            "H-001",
+            "H-002",
+            "H-003",
+            "H-004",
+            "H-005",
+            "H-006",
+            "H-007",
+            "H-008",
+            "H-009",
+            "H-010",
+            "H-011",
+            "H-012",
+            "H-013",
+            "H-014",
+            "H-015",
+            "H-016",
+            "H-017",
+            "H-018",
+            "H-021",
+            "H-022",
+            "H-023",
+            "H-024",
+            "H-026",
+            "H-027",
+            "H-028",
+            "H-029",
+            "N20-S",
+            "N21",
+            "M-001",
+            "M-002",
+            "I-001",
+            "I-002",
+            "I-003",
+            "I-005",
+            "I-006",
+            "I-007",
+            "I-014",
+            "I-017",
+            "I-018",
+            "I-019",
+            "I-020",
+            "I-023",
+            "I-026",
+            "I-027",
+            "N12",
+            "I-101",
+            "I-102",
+            "N20-Q",
+            "J-004",
+            "J-005",
+            "J-006",
+            "J-007",
+            "D-002",
+            "I-004",
+            "I-008",
+            "I-010",
+            "I-011",
+            "I-012",
+            "I-013",
+            "I-009",
+            "I-015",
+            "I-016",
+            "XQ06-01",
+            "XQ06-02",
+            "XQ06-03",
+            "XQ06-04",
+            "W05-Q01",
+            "W05-Q02",
+            "W05-Q03",
+            "W05-Q04"
+          ],
+          "state": [
+            "ST01:H-001/H-029/J-004",
+            "ST02:N12",
+            "ST04:I-002/I-005"
+          ],
+          "policies": [
+            "CP-02",
+            "CP-04",
+            "CP-05",
+            "CP-06",
+            "CP-07",
+            "CP-13",
+            "CP-14",
+            "CP-17"
+          ],
+          "errors": [
+            "EP02",
+            "EP03",
+            "EP07",
+            "EP08",
+            "EP10"
+          ],
+          "amendments": [
+            "AM01",
+            "AM02",
+            "AM03",
+            "AM05",
+            "AM07",
+            "INT-03",
+            "INT-04"
+          ]
+        },
+        "findings": [
+          {
+            "id": "U11-F1",
+            "issue": "WRITE dispatch accepted empty/duplicate IDs, missing access/guard, ambiguous may-send vs actual attempt and weak digest.",
+            "fix": "Tighten exact bundle/time/guard/consume and unknown-first; distinct N12 attempt_verdict in existing ATTEMPT history only with exact proof; no new table/column."
+          },
+          {
+            "id": "U11-F2",
+            "issue": "DirectStep singular effect_id insufficient for native compound effects.",
+            "fix": "Replace with unique nonempty effect_ids and exact exclusive one-shot fence; stored W05 only; uncontrolled official guide not proof or enforced one-shot."
+          },
+          {
+            "id": "U11-F3",
+            "issue": "Native side effects/prerequisites/identity, independent READ and exact affected stop/continue insufficiently bound to TX03A/I4/AC08.",
+            "fix": "Frozen approved scope and fresh safety, actual verified one-call boundary, exact claim/permission, no automatic replay, U12 result and APPLIED handoff."
+          },
+          {
+            "id": "U11-F4",
+            "issue": "Fresh owner gate must not imply unrelated OWN session must stay live after work admission.",
+            "fix": "Active owner and actual execution authority for internal action; current OWN required for protected user requests/direct interaction, unrelated logout not cancellation."
+          }
+        ],
+        "changes": [
+          "r01-independent-purpose-first-v11.json",
+          "r02-independent-native-structures-v11.json",
+          "r01-independent-native-schema-v11.json",
+          "r01-independent-native-trace-v11.json",
+          "r02-independent-native-dictionary-v11.json"
+        ],
+        "shared_impacts": [
+          "U06 exact access generation/permission/revocation and exclusive control; H02 inactive; own logout alone no unrelated work cancel.",
+          "U07 canonical target/new slot/parent and binding proof, no response-inferred identity.",
+          "U09 frozen actual values/material representation, no LATEST rebase.",
+          "U10 immutable acceptance and frozen performer, no dispatch at admission.",
+          "U12 exact causal attempt/query/observation/effect/goal result, APPLIED, claim release/nonreach/no-delayed-effect proof and partial effects.",
+          "U13 actual revoke/cleanup independent and unresolved fence protection.",
+          "U14 minimal correlated history/error projections; U15 current overall schema and earlier fixtures recheck."
+        ],
+        "validation": {
+          "method": "Previous turn's final 120/120 selected JS subset schema and illustrative guard/boundary/N12/continuation checks executed before creation of these exact five blobs; this turn independently checked pinned sources and trace. First guide mock omitted required step; corrected. Second run 228/229 due U10 wording assertion, replaced by exact unchanged contract comparison. Bulk connector call limit split before publishing. Not official schema validator, actual PG/HTTP/browser/runtime/product/security/provider tests.",
+          "prior_selected": {
+            "passed": 120,
+            "total": 120,
+            "artifact_blobs": {
+              "r01-independent-purpose-first-v11.json": "fa697877dbbbd46da7b5ea90deb0b65dbd1e4167",
+              "r02-independent-native-structures-v11.json": "65708e64b4bd5e7ef68a30a77de6c143a4c6e075",
+              "r01-independent-native-schema-v11.json": "778bf6e81004105b8ae2635895d41a41c00e4d29",
+              "r01-independent-native-trace-v11.json": "d77f9fc32d342f327c9e5f229395a725155037eb",
+              "r02-independent-native-dictionary-v11.json": "d04bcccba9b9364d36c1399690fc927f97124330"
+            }
+          },
+          "tests": [
+            {
+              "id": "pinned story",
+              "pass": true
+            },
+            {
+              "id": "pinned state",
+              "pass": true
+            },
+            {
+              "id": "pinned policy",
+              "pass": true
+            },
+            {
+              "id": "pinned errors",
+              "pass": true
+            },
+            {
+              "id": "pinned concepts",
+              "pass": true
+            },
+            {
+              "id": "source/trace C-003",
+              "pass": true
+            },
+            {
+              "id": "source/trace C-004",
+              "pass": true
+            },
+            {
+              "id": "source/trace C-005",
+              "pass": true
+            },
+            {
+              "id": "source/trace C-006",
+              "pass": true
+            },
+            {
+              "id": "source/trace C-007",
+              "pass": true
+            },
+            {
+              "id": "source/trace C-009",
+              "pass": true
+            },
+            {
+              "id": "source/trace C-010",
+              "pass": true
+            },
+            {
+              "id": "source/trace C-013",
+              "pass": true
+            },
+            {
+              "id": "source/trace N22-P",
+              "pass": true
+            },
+            {
+              "id": "source/trace N22-R",
+              "pass": true
+            },
+            {
+              "id": "source/trace N22-O",
+              "pass": true
+            },
+            {
+              "id": "source/trace D-001",
+              "pass": true
+            },
+            {
+              "id": "source/trace D-004",
+              "pass": true
+            },
+            {
+              "id": "source/trace D-007",
+              "pass": true
+            },
+            {
+              "id": "source/trace D-024",
+              "pass": true
+            },
+            {
+              "id": "source/trace E-001",
+              "pass": true
+            },
+            {
+              "id": "source/trace E-007",
+              "pass": true
+            },
+            {
+              "id": "source/trace E-009",
+              "pass": true
+            },
+            {
+              "id": "source/trace E-010",
+              "pass": true
+            },
+            {
+              "id": "source/trace E-011",
+              "pass": true
+            },
+            {
+              "id": "source/trace N06",
+              "pass": true
+            },
+            {
+              "id": "source/trace E-101",
+              "pass": true
+            },
+            {
+              "id": "source/trace G-008",
+              "pass": true
+            },
+            {
+              "id": "source/trace G-009",
+              "pass": true
+            },
+            {
+              "id": "source/trace G-010",
+              "pass": true
+            },
+            {
+              "id": "source/trace G-012",
+              "pass": true
+            },
+            {
+              "id": "source/trace G-014",
+              "pass": true
+            },
+            {
+              "id": "source/trace G-015",
+              "pass": true
+            },
+            {
+              "id": "source/trace G-016",
+              "pass": true
+            },
+            {
+              "id": "source/trace G-017",
+              "pass": true
+            },
+            {
+              "id": "source/trace G-021",
+              "pass": true
+            },
+            {
+              "id": "source/trace G-022",
+              "pass": true
+            },
+            {
+              "id": "source/trace G-101",
+              "pass": true
+            },
+            {
+              "id": "source/trace H-001",
+              "pass": true
+            },
+            {
+              "id": "source/trace H-002",
+              "pass": true
+            },
+            {
+              "id": "source/trace H-003",
+              "pass": true
+            },
+            {
+              "id": "source/trace H-004",
+              "pass": true
+            },
+            {
+              "id": "source/trace H-005",
+              "pass": true
+            },
+            {
+              "id": "source/trace H-006",
+              "pass": true
+            },
+            {
+              "id": "source/trace H-007",
+              "pass": true
+            },
+            {
+              "id": "source/trace H-008",
+              "pass": true
+            },
+            {
+              "id": "source/trace H-009",
+              "pass": true
+            },
+            {
+              "id": "source/trace H-010",
+              "pass": true
+            },
+            {
+              "id": "source/trace H-011",
+              "pass": true
+            },
+            {
+              "id": "source/trace H-012",
+              "pass": true
+            },
+            {
+              "id": "source/trace H-013",
+              "pass": true
+            },
+            {
+              "id": "source/trace H-014",
+              "pass": true
+            },
+            {
+              "id": "source/trace H-015",
+              "pass": true
+            },
+            {
+              "id": "source/trace H-016",
+              "pass": true
+            },
+            {
+              "id": "source/trace H-017",
+              "pass": true
+            },
+            {
+              "id": "source/trace H-018",
+              "pass": true
+            },
+            {
+              "id": "source/trace H-021",
+              "pass": true
+            },
+            {
+              "id": "source/trace H-022",
+              "pass": true
+            },
+            {
+              "id": "source/trace H-023",
+              "pass": true
+            },
+            {
+              "id": "source/trace H-024",
+              "pass": true
+            },
+            {
+              "id": "source/trace H-026",
+              "pass": true
+            },
+            {
+              "id": "source/trace H-027",
+              "pass": true
+            },
+            {
+              "id": "source/trace H-028",
+              "pass": true
+            },
+            {
+              "id": "source/trace H-029",
+              "pass": true
+            },
+            {
+              "id": "source/trace N20-S",
+              "pass": true
+            },
+            {
+              "id": "source/trace N21",
+              "pass": true
+            },
+            {
+              "id": "source/trace M-001",
+              "pass": true
+            },
+            {
+              "id": "source/trace M-002",
+              "pass": true
+            },
+            {
+              "id": "source/trace I-001",
+              "pass": true
+            },
+            {
+              "id": "source/trace I-002",
+              "pass": true
+            },
+            {
+              "id": "source/trace I-003",
+              "pass": true
+            },
+            {
+              "id": "source/trace I-005",
+              "pass": true
+            },
+            {
+              "id": "source/trace I-006",
+              "pass": true
+            },
+            {
+              "id": "source/trace I-007",
+              "pass": true
+            },
+            {
+              "id": "source/trace I-014",
+              "pass": true
+            },
+            {
+              "id": "source/trace I-017",
+              "pass": true
+            },
+            {
+              "id": "source/trace I-018",
+              "pass": true
+            },
+            {
+              "id": "source/trace I-019",
+              "pass": true
+            },
+            {
+              "id": "source/trace I-020",
+              "pass": true
+            },
+            {
+              "id": "source/trace I-023",
+              "pass": true
+            },
+            {
+              "id": "source/trace I-026",
+              "pass": true
+            },
+            {
+              "id": "source/trace I-027",
+              "pass": true
+            },
+            {
+              "id": "source/trace N12",
+              "pass": true
+            },
+            {
+              "id": "source/trace I-101",
+              "pass": true
+            },
+            {
+              "id": "source/trace I-102",
+              "pass": true
+            },
+            {
+              "id": "source/trace N20-Q",
+              "pass": true
+            },
+            {
+              "id": "source/trace J-004",
+              "pass": true
+            },
+            {
+              "id": "source/trace J-005",
+              "pass": true
+            },
+            {
+              "id": "source/trace J-006",
+              "pass": true
+            },
+            {
+              "id": "source/trace J-007",
+              "pass": true
+            },
+            {
+              "id": "source/trace D-002",
+              "pass": true
+            },
+            {
+              "id": "source/trace I-004",
+              "pass": true
+            },
+            {
+              "id": "source/trace I-008",
+              "pass": true
+            },
+            {
+              "id": "source/trace I-010",
+              "pass": true
+            },
+            {
+              "id": "source/trace I-011",
+              "pass": true
+            },
+            {
+              "id": "source/trace I-012",
+              "pass": true
+            },
+            {
+              "id": "source/trace I-013",
+              "pass": true
+            },
+            {
+              "id": "source/trace I-009",
+              "pass": true
+            },
+            {
+              "id": "source/trace I-015",
+              "pass": true
+            },
+            {
+              "id": "source/trace I-016",
+              "pass": true
+            },
+            {
+              "id": "source/trace XQ06-01",
+              "pass": true
+            },
+            {
+              "id": "source/trace XQ06-02",
+              "pass": true
+            },
+            {
+              "id": "source/trace XQ06-03",
+              "pass": true
+            },
+            {
+              "id": "source/trace XQ06-04",
+              "pass": true
+            },
+            {
+              "id": "source/trace W05-Q01",
+              "pass": true
+            },
+            {
+              "id": "source/trace W05-Q02",
+              "pass": true
+            },
+            {
+              "id": "source/trace W05-Q03",
+              "pass": true
+            },
+            {
+              "id": "source/trace W05-Q04",
+              "pass": true
+            },
+            {
+              "id": "story US31",
+              "pass": true
+            },
+            {
+              "id": "story US32",
+              "pass": true
+            },
+            {
+              "id": "story US33",
+              "pass": true
+            },
+            {
+              "id": "story US34",
+              "pass": true
+            },
+            {
+              "id": "story US35",
+              "pass": true
+            },
+            {
+              "id": "story US36",
+              "pass": true
+            },
+            {
+              "id": "source compound request",
+              "pass": true
+            },
+            {
+              "id": "34 platform goals held",
+              "pass": true
+            },
+            {
+              "id": "state H-001 ACCEPTED",
+              "pass": true
+            },
+            {
+              "id": "state H-029 EXECUTING",
+              "pass": true
+            },
+            {
+              "id": "state N12 NOT_ATTEMPTED",
+              "pass": true
+            },
+            {
+              "id": "state N12 UNKNOWN",
+              "pass": true
+            },
+            {
+              "id": "CP04 precise continuation",
+              "pass": true
+            },
+            {
+              "id": "CP02 delayed effect",
+              "pass": true
+            },
+            {
+              "id": "EP07 no replay",
+              "pass": true
+            },
+            {
+              "id": "CP14 own logout separate",
+              "pass": true
+            }
+          ],
+          "passed": 124,
+          "total": 124,
+          "remaining": [
+            "Actual verified native effect boundaries and side effects, dependency/identity, material representation, support/allowance, readback and direct path for 34+8 goals HOLD H06 and IF-04/05/06/08.",
+            "Actual PG transaction and concurrency, runtime one-shot/egress/IPC/revocation/late effect and controlled direct tests not executed; H02 continuation inactive.",
+            "DirectStep effect_ids and conditional history ATTEMPT.attempt_verdict candidate changes only; official full schema validator, prior fixtures, actual HTTP/UI and direct IF U15 recheck.",
+            "U12 exact results/APPLIED and claim release; U13 cleanup; U14 error/retention; U15 integrated current validation and active index."
+          ]
+        }
+      }
     },
     {
       "id": "U12",
@@ -7595,7 +8303,7 @@
     "actions": 349,
     "assignment": "Primary story grouping; actions with multiple story references are intentionally shared, not duplicated implementations. On each unit, distinguish its exact action responsibility and shared dependencies. No story/action dropped; all common actions without a story link, if any, are checked in U15."
   },
-  "current": "U11",
-  "next": "U12",
+  "current": "U12",
+  "next": "U13",
   "limits": "Work units chosen by assistant for bounded context; not canonical domain decomposition. Existing v0.11 remains candidate, active index unchanged. No external execution or team adoption."
 }
