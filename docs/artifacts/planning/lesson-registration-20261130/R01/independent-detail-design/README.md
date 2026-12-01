@@ -1,9 +1,8 @@
 # R01 독립 상세 설계 — 현재 설계 탐색
 
-**현재 유효 독립 보완 기준: v0.6 (2026-12-01)** — [최소 구조 및 결정 재분류](R01-INDEPENDENT-SIMPLIFICATION-V06.md) · [정형 우선 적용 원장](r01-independent-baseline-v06.json) · [선택 검증 결과](r01-v06-simplification-results.json).
-- 공통 기준선 및 D01~D12 유지. v0.6은 APPLIED/DC06 및 관련 history/consumer 계약의 우선 적용 후보; 이전 파일은 고정 증거로 보존. 물리 통합 스키마/PG 검증 미완료.
-- [독립 DB v0.4](R02-NINE-FINAL-REVIEW.md) · [팀 대조](R02-NINE-TEAM-INTEGRATION-REVIEW.md) · [서비스 처리 상세 v0.2](R03-INDEPENDENT-SERVICE-PROCESS-DETAIL.md) · [데이터 계약 v0.5](R02-DATA-CONTRACT-V05.md) · [외부 연동 v0.1](R05-INDEPENDENT-EXTERNAL-INTEGRATION.md).
-- 다음 작업: 독립 API 설계 → UI/UX → 아키텍처 → 운영·평가 연결 → 독립 자체 통합·물리 검증 → 팀 비교/최종 통합/구현 준비. 정책 결정은 기존 기준으로 해결 불가하고 유의미한 대안 차이가 있는 경우만. 모든 실제 외부 실행 HOLD.
+**현재 독립 검토 기준 v0.8 (2026-12-02)** — [활성 설계 인덱스](r01-independent-active-design-index-v08.json) · [기획·기능·구조 재검증](R01-INDEPENDENT-PURPOSE-FUNCTION-STRUCTURE-AUDIT-V01.md) · [RQ01~03 통합 보완](R01-INDEPENDENT-INTEGRATED-FUNCTION-CONTRACT-V01.md) · [공유 스키마](r01-integrated-function-schema-v01.json).
+- 기획 및 공통 기준선 우선, v0.6 의미 보완·API v0.2·물리 v0.7·FV/CV 이후 RQ01~03 국소 계약을 공통 참조. 기존 파일은 기록. 실제 H1~H9 기존 wire 및 store 보존. 후보일 뿐 팀 채택·실제 실행/구현 승인 아님.
+- [종합 검토 기록](R01-INDEPENDENT-FINAL-REVIEW-V01.md) · [API 상세](R03-INDEPENDENT-API-DETAIL-V02.md) · [물리 후보](R02-INDEPENDENT-PHYSICAL-V07.md). RQ04~08 보완 및 실제 IF/검증 남음. API/DB 개수 미확정, 모든 실제 외부 실행 HOLD.
 
 ---
 
