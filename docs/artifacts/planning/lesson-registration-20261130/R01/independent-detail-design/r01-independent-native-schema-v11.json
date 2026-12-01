@@ -4808,6 +4808,15 @@
             "LINKED",
             "UNLINKED"
           ]
+        },
+        "management_scope": {
+          "enum": [
+            "LESSON_EXCLUSIVE",
+            "ACCOUNT_SHARED"
+          ]
+        },
+        "scope_path": {
+          "$ref": "#/$defs/Pointer"
         }
       },
       "required": [
@@ -4818,9 +4827,12 @@
         "facts",
         "binding_token",
         "external_account_id",
-        "account_link_state"
+        "account_link_state",
+        "management_scope",
+        "scope_path"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Current binding projection, even if no confirmed facts. Shared token/path from exact per-lesson map; exclusive scope from verified rule/target identity. No current provider state inferred."
     },
     "AppliedProjectionV09": {
       "type": "object",
@@ -9305,7 +9317,7 @@
         "goals": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/GoalIntent"
+            "$ref": "#/$defs/GoalIntentInput"
           },
           "minItems": 1
         },
@@ -9330,7 +9342,7 @@
               "const": "ADD"
             },
             "intent": {
-              "$ref": "#/$defs/GoalIntent"
+              "$ref": "#/$defs/GoalIntentInput"
             }
           },
           "required": [
@@ -9349,7 +9361,7 @@
               "$ref": "#/$defs/UUID"
             },
             "intent": {
-              "$ref": "#/$defs/GoalIntent"
+              "$ref": "#/$defs/GoalIntentInput"
             },
             "answers": {
               "$ref": "#/$defs/InputFields"
@@ -12380,6 +12392,12 @@
         },
         "access": {
           "$ref": "#/$defs/AccessProjection"
+        },
+        "account_hint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Qualified safe display hint, not native identity or current permission."
         }
       },
       "required": [
@@ -12389,7 +12407,8 @@
         "link_state",
         "identity_evidence_id"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Stored account relation and optional exact scope access projection only; absent access is not evidence of no session."
     },
     "ExternalAccountList": {
       "type": "object",
@@ -12571,16 +12590,26 @@
         },
         "request_key": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "maxLength": 256
         },
         "approved": {
           "const": true
+        },
+        "scope_path": {
+          "$ref": "#/$defs/Pointer"
+        },
+        "impact_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
         }
       },
       "required": [
         "identity_scope",
         "request_key",
-        "approved"
+        "approved",
+        "scope_path"
       ],
       "additionalProperties": false,
       "oneOf": [
@@ -12604,7 +12633,8 @@
             ]
           }
         }
-      ]
+      ],
+      "description": "Explicit exact owned lesson/target/scope. Server derives shared/exclusive classification; impact_ref required when verified actual affected shared relationship scope needs review; no client authority."
     },
     "LinkView": {
       "type": "object",
@@ -12707,16 +12737,108 @@
           "$ref": "#/$defs/DiscoveryScope"
         },
         "request": {
-          "allOf": [
+          "type": "object",
+          "properties": {
+            "query": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/QuerySpec"
+                },
+                {
+                  "properties": {
+                    "purpose": {
+                      "const": "DISCOVERY"
+                    }
+                  }
+                }
+              ]
+            },
+            "target_id": {
+              "$ref": "#/$defs/UUID"
+            },
+            "candidate_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "additionalProperties": false,
+          "anyOf": [
             {
-              "$ref": "#/$defs/QueryRequest"
+              "required": [
+                "target_id"
+              ]
+            },
+            {
+              "properties": {
+                "query": {
+                  "required": [
+                    "locator"
+                  ]
+                }
+              }
+            },
+            {
+              "properties": {
+                "query": {
+                  "required": [
+                    "collection_key"
+                  ]
+                }
+              }
             },
             {
               "properties": {
                 "query": {
                   "properties": {
                     "purpose": {
-                      "const": "DISCOVERY"
+                      "const": "EFFECT"
+                    }
+                  },
+                  "required": [
+                    "purpose",
+                    "prior_effect"
+                  ]
+                }
+              }
+            },
+            {
+              "required": [
+                "candidate_ref"
+              ]
+            }
+          ],
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "candidate_ref"
+                ]
+              },
+              "then": {
+                "not": {
+                  "required": [
+                    "target_id"
+                  ]
+                },
+                "properties": {
+                  "query": {
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "locator"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "collection_key"
+                          ]
+                        }
+                      ]
                     }
                   }
                 }
@@ -12726,7 +12848,8 @@
         },
         "request_key": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "maxLength": 256
         }
       },
       "required": [
@@ -12734,7 +12857,8 @@
         "request",
         "request_key"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Explicit scoped discovery. Candidate_ref is exact prior authorized candidate for detail read; never authority or arbitrary URL. Verified path/filter/coverage rules enforced by gateway."
     },
     "DiscoveryCandidate": {
       "type": "object",
@@ -12748,7 +12872,8 @@
           "enum": [
             "UNVERIFIED",
             "MATCHED",
-            "MISMATCHED"
+            "MISMATCHED",
+            "NOT_SPECIFIED"
           ]
         },
         "evidence_refs": {
@@ -12764,43 +12889,81 @@
         },
         "identity_evidence_id": {
           "$ref": "#/$defs/UUID"
+        },
+        "identity_status": {
+          "enum": [
+            "VERIFIED",
+            "UNVERIFIED"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "PRODUCT",
+            "CLASS",
+            "SERVICE_RELATION",
+            "FIELD_RELATION",
+            "PROFILE",
+            "POST",
+            "CHILD_ITEM"
+          ]
+        },
+        "display_label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "account_hint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "management_permission": {
+          "enum": [
+            "GRANTED",
+            "DENIED",
+            "UNVERIFIED",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "permission_evidence_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "management_scope": {
+          "enum": [
+            "LESSON_EXCLUSIVE",
+            "ACCOUNT_SHARED"
+          ]
+        },
+        "scope_path": {
+          "$ref": "#/$defs/Pointer"
+        },
+        "link_impact_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
         }
       },
       "required": [
         "candidate_ref",
         "identity_check",
-        "evidence_refs"
+        "evidence_refs",
+        "identity_status",
+        "management_permission"
       ],
       "additionalProperties": false,
       "allOf": [
         {
           "if": {
-            "required": [
-              "target_id"
-            ]
-          },
-          "then": {
             "properties": {
-              "identity_check": {
-                "const": "MATCHED"
-              },
-              "evidence_refs": {
-                "minItems": 1
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "identity_check": {
-                "const": "MATCHED"
+              "identity_status": {
+                "const": "VERIFIED"
               }
             }
           },
           "then": {
             "required": [
-              "identity_evidence_id"
+              "identity_evidence_id",
+              "kind"
             ],
             "properties": {
               "evidence_refs": {
@@ -12809,14 +12972,104 @@
             }
           },
           "else": {
+            "properties": {
+              "identity_check": {
+                "const": "UNVERIFIED"
+              },
+              "management_permission": {
+                "enum": [
+                  "UNVERIFIED",
+                  "NOT_APPLICABLE"
+                ]
+              }
+            },
             "not": {
-              "required": [
-                "identity_evidence_id"
+              "anyOf": [
+                {
+                  "required": [
+                    "identity_evidence_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "target_id"
+                  ]
+                }
               ]
             }
           }
+        },
+        {
+          "if": {
+            "required": [
+              "target_id"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identity_status": {
+                "const": "VERIFIED"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "management_permission": {
+                "enum": [
+                  "GRANTED",
+                  "DENIED"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "permission_evidence_id"
+            ],
+            "properties": {
+              "identity_status": {
+                "const": "VERIFIED"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "identity_check": {
+                "const": "MISMATCHED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "management_permission": {
+                "enum": [
+                  "DENIED",
+                  "UNVERIFIED",
+                  "NOT_APPLICABLE"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "link_impact_ref"
+            ]
+          },
+          "then": {
+            "required": [
+              "scope_path",
+              "management_scope"
+            ]
+          }
         }
-      ]
+      ],
+      "description": "Exact prior scoped candidate; independent qualified identity, expected-account/target comparison, and management permission. Display fields non-authoritative; NOT_APPLICABLE public read not management. Candidate may be verified without internal target_id; no hidden link."
     },
     "DiscoveryView": {
       "type": "object",
@@ -12868,13 +13121,21 @@
               }
             }
           ]
+        },
+        "coverage": {
+          "enum": [
+            "COMPLETE",
+            "PARTIAL",
+            "UNKNOWN"
+          ]
         }
       },
       "required": [
         "scope",
         "receipt",
         "candidates",
-        "command_receipt"
+        "command_receipt",
+        "coverage"
       ],
       "additionalProperties": false,
       "allOf": [
@@ -12903,11 +13164,15 @@
               },
               "import_candidates": {
                 "maxItems": 0
+              },
+              "coverage": {
+                "const": "UNKNOWN"
               }
             }
           }
         }
-      ]
+      ],
+      "description": "Coverage is exact requested list/detail scope, not global provider absence. Query receipt/ref and command receipt match; no fake empty complete on failure or projection loss."
     },
     "HistoryQuery": {
       "type": "object",
@@ -13546,6 +13811,12 @@
         },
         "identity_evidence_id": {
           "$ref": "#/$defs/UUID"
+        },
+        "source_query_ref": {
+          "$ref": "#/$defs/UUID"
+        },
+        "platform_id": {
+          "$ref": "#/$defs/Platform"
         }
       },
       "required": [
@@ -13553,7 +13824,9 @@
         "input",
         "source_fact",
         "mapping_rule_ref",
-        "environment"
+        "environment",
+        "source_query_ref",
+        "platform_id"
       ],
       "additionalProperties": false,
       "allOf": [
@@ -13567,6 +13840,734 @@
               }
             }
           }
+        },
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "field_key": {
+                  "const": "instructor.display_name"
+                },
+                "input": {
+                  "type": "object",
+                  "properties": {
+                    "instructor.display_name": {
+                      "type": "object",
+                      "properties": {
+                        "presence": {
+                          "const": "VALUE"
+                        },
+                        "value": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "presence",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "instructor.display_name"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "field_key": {
+                  "const": "instructor.summary"
+                },
+                "input": {
+                  "type": "object",
+                  "properties": {
+                    "instructor.summary": {
+                      "type": "object",
+                      "properties": {
+                        "presence": {
+                          "const": "VALUE"
+                        },
+                        "value": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "presence",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "instructor.summary"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "field_key": {
+                  "const": "instructor.introduction"
+                },
+                "input": {
+                  "type": "object",
+                  "properties": {
+                    "instructor.introduction": {
+                      "type": "object",
+                      "properties": {
+                        "presence": {
+                          "const": "VALUE"
+                        },
+                        "value": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "presence",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "instructor.introduction"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "field_key": {
+                  "const": "instructor.credentials"
+                },
+                "input": {
+                  "type": "object",
+                  "properties": {
+                    "instructor.credentials": {
+                      "type": "object",
+                      "properties": {
+                        "presence": {
+                          "const": "VALUE"
+                        },
+                        "value": {
+                          "type": "array",
+                          "minItems": 0,
+                          "items": {
+                            "$ref": "#/$defs/Catalog_credential"
+                          }
+                        }
+                      },
+                      "required": [
+                        "presence",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "instructor.credentials"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "field_key": {
+                  "const": "instructor.location"
+                },
+                "input": {
+                  "type": "object",
+                  "properties": {
+                    "instructor.location": {
+                      "type": "object",
+                      "properties": {
+                        "presence": {
+                          "const": "VALUE"
+                        },
+                        "value": {
+                          "$ref": "#/$defs/Catalog_location"
+                        }
+                      },
+                      "required": [
+                        "presence",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "instructor.location"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "field_key": {
+                  "const": "instructor.contacts"
+                },
+                "input": {
+                  "type": "object",
+                  "properties": {
+                    "instructor.contacts": {
+                      "type": "object",
+                      "properties": {
+                        "presence": {
+                          "const": "VALUE"
+                        },
+                        "value": {
+                          "type": "array",
+                          "minItems": 0,
+                          "items": {
+                            "$ref": "#/$defs/Catalog_contact"
+                          }
+                        }
+                      },
+                      "required": [
+                        "presence",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "instructor.contacts"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "field_key": {
+                  "const": "instructor.service_description"
+                },
+                "input": {
+                  "type": "object",
+                  "properties": {
+                    "instructor.service_description": {
+                      "type": "object",
+                      "properties": {
+                        "presence": {
+                          "const": "VALUE"
+                        },
+                        "value": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "presence",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "instructor.service_description"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "field_key": {
+                  "const": "lesson.title"
+                },
+                "input": {
+                  "type": "object",
+                  "properties": {
+                    "lesson.title": {
+                      "type": "object",
+                      "properties": {
+                        "presence": {
+                          "const": "VALUE"
+                        },
+                        "value": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "presence",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "lesson.title"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "field_key": {
+                  "const": "lesson.summary"
+                },
+                "input": {
+                  "type": "object",
+                  "properties": {
+                    "lesson.summary": {
+                      "type": "object",
+                      "properties": {
+                        "presence": {
+                          "const": "VALUE"
+                        },
+                        "value": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "presence",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "lesson.summary"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "field_key": {
+                  "const": "lesson.description"
+                },
+                "input": {
+                  "type": "object",
+                  "properties": {
+                    "lesson.description": {
+                      "type": "object",
+                      "properties": {
+                        "presence": {
+                          "const": "VALUE"
+                        },
+                        "value": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "presence",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "lesson.description"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "field_key": {
+                  "const": "lesson.audience"
+                },
+                "input": {
+                  "type": "object",
+                  "properties": {
+                    "lesson.audience": {
+                      "type": "object",
+                      "properties": {
+                        "presence": {
+                          "const": "VALUE"
+                        },
+                        "value": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "presence",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "lesson.audience"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "field_key": {
+                  "const": "lesson.procedure"
+                },
+                "input": {
+                  "type": "object",
+                  "properties": {
+                    "lesson.procedure": {
+                      "type": "object",
+                      "properties": {
+                        "presence": {
+                          "const": "VALUE"
+                        },
+                        "value": {
+                          "type": "array",
+                          "minItems": 0,
+                          "items": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        }
+                      },
+                      "required": [
+                        "presence",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "lesson.procedure"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "field_key": {
+                  "const": "lesson.client_preparation"
+                },
+                "input": {
+                  "type": "object",
+                  "properties": {
+                    "lesson.client_preparation": {
+                      "type": "object",
+                      "properties": {
+                        "presence": {
+                          "const": "VALUE"
+                        },
+                        "value": {
+                          "type": "array",
+                          "minItems": 0,
+                          "items": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        }
+                      },
+                      "required": [
+                        "presence",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "lesson.client_preparation"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "field_key": {
+                  "const": "lesson.content_items"
+                },
+                "input": {
+                  "type": "object",
+                  "properties": {
+                    "lesson.content_items": {
+                      "type": "object",
+                      "properties": {
+                        "presence": {
+                          "const": "VALUE"
+                        },
+                        "value": {
+                          "type": "array",
+                          "minItems": 0,
+                          "items": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        }
+                      },
+                      "required": [
+                        "presence",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "lesson.content_items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "field_key": {
+                  "const": "lesson.preparations"
+                },
+                "input": {
+                  "type": "object",
+                  "properties": {
+                    "lesson.preparations": {
+                      "type": "object",
+                      "properties": {
+                        "presence": {
+                          "const": "VALUE"
+                        },
+                        "value": {
+                          "type": "array",
+                          "minItems": 0,
+                          "items": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        }
+                      },
+                      "required": [
+                        "presence",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "lesson.preparations"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "field_key": {
+                  "const": "lesson.curriculum"
+                },
+                "input": {
+                  "type": "object",
+                  "properties": {
+                    "lesson.curriculum": {
+                      "type": "object",
+                      "properties": {
+                        "presence": {
+                          "const": "VALUE"
+                        },
+                        "value": {
+                          "type": "array",
+                          "minItems": 0,
+                          "items": {
+                            "$ref": "#/$defs/Catalog_curriculum_item"
+                          }
+                        }
+                      },
+                      "required": [
+                        "presence",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "lesson.curriculum"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "field_key": {
+                  "const": "lesson.price"
+                },
+                "input": {
+                  "type": "object",
+                  "properties": {
+                    "lesson.price": {
+                      "type": "object",
+                      "properties": {
+                        "presence": {
+                          "const": "VALUE"
+                        },
+                        "value": {
+                          "$ref": "#/$defs/Catalog_price"
+                        }
+                      },
+                      "required": [
+                        "presence",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "lesson.price"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "field_key": {
+                  "const": "lesson.delivery"
+                },
+                "input": {
+                  "type": "object",
+                  "properties": {
+                    "lesson.delivery": {
+                      "type": "object",
+                      "properties": {
+                        "presence": {
+                          "const": "VALUE"
+                        },
+                        "value": {
+                          "$ref": "#/$defs/Catalog_delivery"
+                        }
+                      },
+                      "required": [
+                        "presence",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "lesson.delivery"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "field_key": {
+                  "const": "lesson.locations"
+                },
+                "input": {
+                  "type": "object",
+                  "properties": {
+                    "lesson.locations": {
+                      "type": "object",
+                      "properties": {
+                        "presence": {
+                          "const": "VALUE"
+                        },
+                        "value": {
+                          "type": "array",
+                          "minItems": 0,
+                          "items": {
+                            "$ref": "#/$defs/Catalog_location"
+                          }
+                        }
+                      },
+                      "required": [
+                        "presence",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "lesson.locations"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "field_key": {
+                  "const": "lesson.contacts"
+                },
+                "input": {
+                  "type": "object",
+                  "properties": {
+                    "lesson.contacts": {
+                      "type": "object",
+                      "properties": {
+                        "presence": {
+                          "const": "VALUE"
+                        },
+                        "value": {
+                          "type": "array",
+                          "minItems": 0,
+                          "items": {
+                            "$ref": "#/$defs/Catalog_contact"
+                          }
+                        }
+                      },
+                      "required": [
+                        "presence",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "lesson.contacts"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "field_key": {
+                  "const": "lesson.materials"
+                },
+                "input": {
+                  "type": "object",
+                  "properties": {
+                    "lesson.materials": {
+                      "type": "object",
+                      "properties": {
+                        "presence": {
+                          "const": "VALUE"
+                        },
+                        "value": {
+                          "type": "array",
+                          "minItems": 0,
+                          "items": {
+                            "$ref": "#/$defs/Catalog_material_ref"
+                          }
+                        }
+                      },
+                      "required": [
+                        "presence",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "lesson.materials"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
         }
       ],
       "oneOf": [
@@ -13590,7 +14591,8 @@
             ]
           }
         }
-      ]
+      ],
+      "description": "Exactly one typed VALUE matches field_key, qualified PRESENT source_fact and exact query/platform/environment/identity/mapping rule and use permission. No CLEAR from absence, raw archive, automatic save or link."
     },
     "NotAcceptedGoal": {
       "type": "object",
@@ -14009,6 +15011,39 @@
               }
             }
           ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_receipt": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/ScopedReceipt"
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "const": "TARGET_DISCOVERY"
+                    },
+                    "state": {
+                      "const": "COMMITTED"
+                    }
+                  }
+                }
+              ]
+            },
+            "projection_unavailable": {
+              "enum": [
+                "EVIDENCE_UNAVAILABLE",
+                "CURRENT_ACCESS_UNAVAILABLE"
+              ]
+            }
+          },
+          "required": [
+            "command_receipt",
+            "projection_unavailable"
+          ],
+          "additionalProperties": false
         }
       ]
     },
@@ -15373,7 +16408,38 @@
         "kind",
         "path"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "EXISTING"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "target_id"
+            ],
+            "not": {
+              "required": [
+                "new_slot"
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "new_slot"
+            ],
+            "not": {
+              "required": [
+                "target_id"
+              ]
+            }
+          }
+        }
+      ]
     },
     "Store_goal_selection": {
       "type": "object",
@@ -16500,13 +17566,47 @@
         },
         "query": {
           "$ref": "#/$defs/Store_query_spec"
+        },
+        "coverage": {
+          "enum": [
+            "COMPLETE",
+            "PARTIAL",
+            "UNKNOWN"
+          ]
         }
       },
       "required": [
         "query_result",
         "route"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "coverage"
+            ],
+            "properties": {
+              "query_result": {
+                "enum": [
+                  "UNDETERMINED",
+                  "BLOCKED",
+                  "ERROR",
+                  "UNKNOWN",
+                  "NOT_REACHED"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coverage": {
+                "const": "UNKNOWN"
+              }
+            }
+          }
+        }
+      ]
     },
     "Store_facts_OBSERVATION": {
       "type": "object",
@@ -17322,7 +18422,8 @@
         "link_state",
         "binding_token"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Exact per-lesson current binding incarnation and qualified evidence; identity-only row no binding. Account-link history uses account identity/command proof, not invented target token."
     },
     "Store_facts_ACCESS": {
       "type": "object",
@@ -17812,6 +18913,26 @@
             "UNKNOWN",
             "REJECTED"
           ]
+        },
+        "target_kind": {
+          "enum": [
+            "PRODUCT",
+            "CLASS",
+            "SERVICE_RELATION",
+            "FIELD_RELATION",
+            "PROFILE",
+            "POST",
+            "CHILD_ITEM"
+          ]
+        },
+        "target_identity_scope": {
+          "enum": [
+            "MANAGED_ACCOUNT",
+            "PUBLIC"
+          ]
+        },
+        "parent_identity_evidence_id": {
+          "$ref": "#/$defs/UUID"
         }
       },
       "required": [
@@ -17833,6 +18954,22 @@
               "namespace",
               "native_key"
             ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "native_key"
+                  ]
+                },
+                {
+                  "required": [
+                    "canonical_account_ref"
+                  ]
+                }
+              ]
+            }
           }
         },
         {
@@ -17848,11 +18985,69 @@
           },
           "then": {
             "required": [
-              "canonical_account_ref"
+              "target_kind",
+              "target_identity_scope"
+            ],
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "target_identity_scope": {
+                      "const": "MANAGED_ACCOUNT"
+                    }
+                  },
+                  "required": [
+                    "target_identity_scope"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "canonical_account_ref"
+                  ]
+                },
+                "else": {
+                  "not": {
+                    "required": [
+                      "canonical_account_ref"
+                    ]
+                  }
+                }
+              }
             ]
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "identity_kind": {
+                "const": "ACCOUNT"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "target_kind"
+                  ]
+                },
+                {
+                  "required": [
+                    "target_identity_scope"
+                  ]
+                },
+                {
+                  "required": [
+                    "parent_identity_evidence_id"
+                  ]
+                }
+              ]
+            }
+          }
         }
-      ]
+      ],
+      "description": "Verified exact platform/env namespace/native identity, target kind, required parent/account proof per verified rule; PUBLIC identity not managed account or permission; no fake key on uncertainty."
     },
     "Store_facts_MUTATION": {
       "type": "object",
@@ -18992,6 +20187,179 @@
         }
       ],
       "description": "Immutable receipt vs authorized current view vs fresh grant; grant only fresh successful OPEN/REFRESH (not replay), exact owner/access generation/origin/expiry. STATUS no command, grant or provider I/O."
+    },
+    "GoalIntentInput": {
+      "type": "object",
+      "properties": {
+        "platform_id": {
+          "$ref": "#/$defs/Platform"
+        },
+        "goal_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operation": {
+          "type": "string",
+          "enum": [
+            "REGISTER",
+            "UPDATE",
+            "DELETE",
+            "READ"
+          ]
+        },
+        "external_account_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "target": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/TargetSpec"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "EXISTING"
+                },
+                "verified_candidate_ref": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "identity_scope": {
+                  "$ref": "#/$defs/IdentityScope"
+                },
+                "path": {
+                  "$ref": "#/$defs/Pointer"
+                }
+              },
+              "required": [
+                "kind",
+                "verified_candidate_ref",
+                "identity_scope",
+                "path"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "query": {
+          "$ref": "#/$defs/QuerySpec"
+        }
+      },
+      "required": [
+        "platform_id",
+        "goal_key",
+        "operation"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "READ"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "query"
+            ],
+            "properties": {
+              "query": {
+                "properties": {
+                  "purpose": {
+                    "type": "string",
+                    "enum": [
+                      "STATUS",
+                      "EFFECT"
+                    ]
+                  }
+                }
+              },
+              "target": {
+                "properties": {
+                  "kind": {
+                    "const": "EXISTING"
+                  }
+                }
+              }
+            },
+            "anyOf": [
+              {
+                "required": [
+                  "target"
+                ]
+              },
+              {
+                "properties": {
+                  "query": {
+                    "required": [
+                      "locator"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "query": {
+                    "required": [
+                      "collection_key"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "query": {
+                    "properties": {
+                      "purpose": {
+                        "const": "EFFECT"
+                      }
+                    },
+                    "required": [
+                      "purpose",
+                      "prior_effect"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "else": {
+            "required": [
+              "target"
+            ],
+            "not": {
+              "required": [
+                "query"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "DELETE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "target": {
+                "properties": {
+                  "kind": {
+                    "const": "EXISTING"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "description": "Request-only exact existing candidate or canonical target; server normalizes qualified managed candidate to canonical EXISTING target ID without implicit management link. Canonical stored/response GoalIntent unchanged."
     }
   }
 }
