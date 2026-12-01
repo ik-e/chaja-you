@@ -2150,7 +2150,8 @@
           "enum": [
             "MATCHED",
             "MISMATCHED",
-            "UNVERIFIED"
+            "UNVERIFIED",
+            "NOT_SPECIFIED"
           ]
         },
         "permission": {
@@ -2174,7 +2175,24 @@
           "enum": [
             "NOT_STARTED",
             "PENDING",
-            "DISPOSED",
+            "DISPOSED"
+          ]
+        },
+        "session_usage": {
+          "anyOf": [
+            {
+              "enum": [
+                "USABLE",
+                "UNUSABLE"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cleanup_issue": {
+          "enum": [
             "FAILED",
             "UNKNOWN"
           ]
@@ -2225,6 +2243,16 @@
                   "required": [
                     "cleanup"
                   ]
+                },
+                {
+                  "required": [
+                    "session_usage"
+                  ]
+                },
+                {
+                  "required": [
+                    "cleanup_issue"
+                  ]
                 }
               ]
             }
@@ -2241,7 +2269,8 @@
                 "account_check",
                 "permission",
                 "access_block",
-                "cleanup"
+                "cleanup",
+                "session_usage"
               ]
             },
             "else": {
@@ -2276,6 +2305,16 @@
                     "required": [
                       "cleanup"
                     ]
+                  },
+                  {
+                    "required": [
+                      "session_usage"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "cleanup_issue"
+                    ]
                   }
                 ]
               }
@@ -2297,11 +2336,15 @@
               "account_check",
               "permission",
               "access_block",
-              "cleanup"
+              "cleanup",
+              "session_usage"
             ],
             "properties": {
               "account_check": {
-                "const": "MATCHED"
+                "enum": [
+                  "MATCHED",
+                  "NOT_SPECIFIED"
+                ]
               },
               "permission": {
                 "type": "string",
@@ -2315,11 +2358,92 @@
               },
               "cleanup": {
                 "const": "NOT_STARTED"
+              },
+              "session_usage": {
+                "const": "USABLE"
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "availability": {
+                "const": "USABLE"
+              },
+              "account_check": {
+                "const": "NOT_SPECIFIED"
+              }
+            },
+            "required": [
+              "account_check"
+            ]
+          },
+          "then": {
+            "properties": {
+              "permission": {
+                "const": "NOT_APPLICABLE"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "cleanup": {
+                "enum": [
+                  "PENDING",
+                  "DISPOSED"
+                ]
+              }
+            },
+            "required": [
+              "cleanup"
+            ]
+          },
+          "then": {
+            "properties": {
+              "access_block": {
+                "const": "BLOCKED"
+              },
+              "session_usage": {
+                "anyOf": [
+                  {
+                    "const": "UNUSABLE"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "availability": {
+                "enum": [
+                  "UNUSABLE",
+                  "UNVERIFIED"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "cleanup_issue"
+            ]
+          },
+          "then": {
+            "properties": {
+              "cleanup": {
+                "const": "PENDING"
+              }
+            },
+            "required": [
+              "cleanup"
+            ]
+          }
         }
-      ]
+      ],
+      "description": "Availability is exact requested path/scope, not global permission. session_usage null means no actual session yet; auth-only NOT_APPLICABLE never grants management. NOT_STARTED maps absent cleanup obligation/status, not proof of no required disposal. FAILED/UNKNOWN cleanup issue remains PENDING. Current authorization/expiry/identity/rule proof semantic gateway."
     },
     "ObservationProjection": {
       "type": "object",
@@ -9572,7 +9696,8 @@
             },
             "request_key": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "maxLength": 256
             }
           },
           "required": [
@@ -9603,7 +9728,8 @@
             },
             "request_key": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "maxLength": 256
             }
           },
           "required": [
@@ -9636,7 +9762,8 @@
           ],
           "additionalProperties": false
         }
-      ]
+      ],
+      "description": "Existing auth actions; server derives scope/owner and phase; STATUS read-only. H02 SNS/new auth/official delegation not enabled. No credentials or arbitrary external URL."
     },
     "AuthView": {
       "type": "object",
@@ -9660,9 +9787,6 @@
             "CLOSED"
           ]
         },
-        "grant": {
-          "$ref": "#/$defs/ViewerGrant"
-        },
         "verified_account_id": {
           "$ref": "#/$defs/UUID"
         },
@@ -9675,6 +9799,12 @@
         },
         "identity_evidence_id": {
           "$ref": "#/$defs/UUID"
+        },
+        "account_hint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Safe authorized masked/verified display hint, not stable identity or secret."
         }
       },
       "required": [
@@ -9689,23 +9819,6 @@
           "if": {
             "properties": {
               "state": {
-                "const": "HUMAN"
-              }
-            }
-          },
-          "then": {},
-          "else": {
-            "not": {
-              "required": [
-                "grant"
-              ]
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "state": {
                 "const": "VERIFIED"
               }
             }
@@ -9716,7 +9829,8 @@
             ]
           }
         }
-      ]
+      ],
+      "description": "Current stored authorized auth phase; VERIFIED means independent authentication/identity proof, not automatic session availability, permission, link or work approval. Access projection same access_id/generation. No transient grant."
     },
     "Progress": {
       "type": "object",
@@ -10202,7 +10316,8 @@
         "generation",
         "expires_at"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Opaque one-use memory-only capability, bound server-side to exact owner/current access_id/generation/allowed origin and expiry; fresh rotation revokes prior grant; no URL/log/receipt/storage; no automatic work permission."
     },
     "ReviewEffect": {
       "type": "object",
@@ -15812,7 +15927,8 @@
           "items": {
             "$ref": "#/$defs/UUID"
           },
-          "minItems": 0
+          "minItems": 0,
+          "uniqueItems": true
         },
         "sharing_consent": {
           "type": "boolean"
@@ -15832,15 +15948,66 @@
         },
         "sns_consent_ref": {
           "$ref": "#/$defs/UUID"
+        },
+        "auth_phase": {
+          "type": "string",
+          "enum": [
+            "HUMAN",
+            "VERIFYING",
+            "VERIFIED",
+            "BLOCKED",
+            "UNKNOWN",
+            "CLOSED"
+          ]
         }
       },
       "required": [
         "purpose",
         "target_ids",
         "sharing_consent",
-        "goals"
+        "goals",
+        "auth_phase"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "sharing_consent": {
+                "const": true
+              }
+            },
+            "required": [
+              "sharing_consent"
+            ]
+          },
+          "then": {
+            "required": [
+              "consent_evidence_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "purpose": {
+                "const": "ACCOUNT_LINK"
+              }
+            },
+            "required": [
+              "purpose"
+            ]
+          },
+          "then": {
+            "properties": {
+              "goals": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ],
+      "description": "Current nonsecret auth/control phase independently of actual session_usage, permission, cleanup. Exact work-goal pairs and selected preparation version, no fake work for auth-only. SNS sharing evidence candidate only; no activation."
     },
     "Store_command_scope": {
       "type": "object",
@@ -15900,7 +16067,8 @@
       "required": [
         "action"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "For AUTH_* exact owner, kind, key, input digest and resolved account-only or work-goal/selection scope or exact access_id/generation. No credential/grant/secret."
     },
     "Store_receipt": {
       "type": "object",
@@ -17081,7 +17249,27 @@
         "verdict",
         "target_kind"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "DISPOSED"
+              }
+            },
+            "required": [
+              "verdict"
+            ]
+          },
+          "then": {
+            "required": [
+              "evidence_id",
+              "verification_ref"
+            ]
+          }
+        }
+      ]
     },
     "Store_facts_RETENTION": {
       "type": "object",
@@ -17146,7 +17334,8 @@
             "BLOCKED",
             "EXPIRED",
             "REJECTED",
-            "UNKNOWN"
+            "UNKNOWN",
+            "ADDITIONAL_AUTH_REQUIRED"
           ]
         },
         "generation": {
@@ -17166,14 +17355,47 @@
             "A-005",
             "A-006",
             "A-008",
-            "A-018"
+            "A-018",
+            "E-006",
+            "N06",
+            "E-007",
+            "E-101",
+            "E-010",
+            "K-030"
           ]
         }
       },
       "required": [
         "verdict"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action_code": {
+                "enum": [
+                  "E-006",
+                  "N06",
+                  "E-007",
+                  "E-101",
+                  "E-010",
+                  "K-030"
+                ]
+              }
+            },
+            "required": [
+              "action_code"
+            ]
+          },
+          "then": {
+            "required": [
+              "generation"
+            ]
+          }
+        }
+      ],
+      "description": "Action identifies independently observed auth result/actual session issue/isolation/usability/permission/invalidation; ADDITIONAL_AUTH_REQUIRED only exact auth attempt, never own session or success. Nonsecret exact attempt/access scope and proof."
     },
     "Store_record_facts": {
       "anyOf": [
@@ -17544,13 +17766,23 @@
         },
         "permission": {
           "$ref": "#/$defs/Store_goal_permission"
+        },
+        "selection_change_no": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "prep_token": {
+          "$ref": "#/$defs/UUID"
         }
       },
       "required": [
         "work_id",
-        "goal_id"
+        "goal_id",
+        "selection_change_no"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Exact work+goal pair and prestart selection version (accepted frozen basis thereafter); prep_token where applicable. No cross-product or scope widening."
     },
     "Store_facts_IDENTITY": {
       "type": "object",
@@ -17911,12 +18143,13 @@
           "enum": [
             "matched",
             "mismatched",
-            "unverified"
+            "unverified",
+            "not_specified"
           ]
         },
         "generation": {
           "type": "integer",
-          "minimum": 0,
+          "minimum": 1,
           "maximum": 9007199254740991
         },
         "evidence_id": {
@@ -17927,7 +18160,31 @@
         "verdict",
         "generation"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "enum": [
+                  "matched",
+                  "mismatched",
+                  "not_specified"
+                ]
+              }
+            },
+            "required": [
+              "verdict"
+            ]
+          },
+          "then": {
+            "required": [
+              "evidence_id"
+            ]
+          }
+        }
+      ],
+      "description": "Definitive match/mismatch or verified observed candidate with no expected selection requires exact identity proof; same access generation, owner/platform/environment. NOT_SPECIFIED not work authority."
     },
     "Store_goal_permission": {
       "type": "object",
@@ -17943,20 +18200,22 @@
         },
         "generation": {
           "type": "integer",
-          "minimum": 0,
+          "minimum": 1,
           "maximum": 9007199254740991
         },
         "target_ids": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/UUID"
-          }
+          },
+          "uniqueItems": true
         },
         "effect_ids": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/UUID"
-          }
+          },
+          "uniqueItems": true
         },
         "evidence_id": {
           "$ref": "#/$defs/UUID"
@@ -17971,7 +18230,30 @@
         "target_ids",
         "effect_ids"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "enum": [
+                  "granted",
+                  "denied"
+                ]
+              }
+            },
+            "required": [
+              "verdict"
+            ]
+          },
+          "then": {
+            "required": [
+              "evidence_id"
+            ]
+          }
+        }
+      ],
+      "description": "Exact work-goal/operation/target/effect/rule/identity/generation and validity proof. NOT_APPLICABLE cannot authorize a work-goal effect; auth-only has no goal permission rows."
     },
     "Store_execution_guard": {
       "type": "object",
@@ -18463,6 +18745,253 @@
           "$ref": "#/$defs/Pending"
         }
       ]
+    },
+    "AuthResponse": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "const": "STATUS"
+            },
+            "current": {
+              "$ref": "#/$defs/AuthView"
+            }
+          },
+          "required": [
+            "action",
+            "current"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "const": "OPEN"
+            },
+            "receipt": {
+              "oneOf": [
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/ScopedReceipt"
+                    },
+                    {
+                      "properties": {
+                        "kind": {
+                          "const": "AUTH_OPEN"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/Pending"
+                }
+              ]
+            },
+            "current": {
+              "$ref": "#/$defs/AuthView"
+            },
+            "grant": {
+              "$ref": "#/$defs/ViewerGrant"
+            }
+          },
+          "required": [
+            "action",
+            "receipt"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "grant"
+                ]
+              },
+              "then": {
+                "required": [
+                  "current"
+                ],
+                "properties": {
+                  "receipt": {
+                    "properties": {
+                      "state": {
+                        "const": "COMMITTED"
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ]
+                  },
+                  "current": {
+                    "properties": {
+                      "state": {
+                        "const": "HUMAN"
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "const": "FINISH"
+            },
+            "receipt": {
+              "oneOf": [
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/ScopedReceipt"
+                    },
+                    {
+                      "properties": {
+                        "kind": {
+                          "const": "AUTH_FINISH"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/Pending"
+                }
+              ]
+            },
+            "current": {
+              "$ref": "#/$defs/AuthView"
+            }
+          },
+          "required": [
+            "action",
+            "receipt"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "const": "REFRESH"
+            },
+            "receipt": {
+              "oneOf": [
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/ScopedReceipt"
+                    },
+                    {
+                      "properties": {
+                        "kind": {
+                          "const": "AUTH_REFRESH"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/Pending"
+                }
+              ]
+            },
+            "current": {
+              "$ref": "#/$defs/AuthView"
+            },
+            "grant": {
+              "$ref": "#/$defs/ViewerGrant"
+            }
+          },
+          "required": [
+            "action",
+            "receipt"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "grant"
+                ]
+              },
+              "then": {
+                "required": [
+                  "current"
+                ],
+                "properties": {
+                  "receipt": {
+                    "properties": {
+                      "state": {
+                        "const": "COMMITTED"
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ]
+                  },
+                  "current": {
+                    "properties": {
+                      "state": {
+                        "const": "HUMAN"
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "const": "CLOSE"
+            },
+            "receipt": {
+              "oneOf": [
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/ScopedReceipt"
+                    },
+                    {
+                      "properties": {
+                        "kind": {
+                          "const": "AUTH_CLOSE"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/Pending"
+                }
+              ]
+            },
+            "current": {
+              "$ref": "#/$defs/AuthView"
+            }
+          },
+          "required": [
+            "action",
+            "receipt"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "description": "Immutable receipt vs authorized current view vs fresh grant; grant only fresh successful OPEN/REFRESH (not replay), exact owner/access generation/origin/expiry. STATUS no command, grant or provider I/O."
     }
   }
 }
