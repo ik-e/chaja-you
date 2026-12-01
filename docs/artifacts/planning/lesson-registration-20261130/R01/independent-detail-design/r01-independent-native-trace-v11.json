@@ -192,20 +192,22 @@
       ],
       "acceptance": "선택한 정확 LATEST를 교체하며 승인·외부 실행과는 별개이고 기존 APPLIED 및 수락 입력을 변경하지 않는다.",
       "external_goal_refs": [],
-      "scenario_note": "A12 CREATE direct first LATEST supported; FROM_DRAFT exact existing basis; U05 continuation."
+      "scenario_note": "A12 CREATE/FROM_DRAFT/UPDATE_CONTENT exact explicit latest commit, no forced intermediate draft or auto discard; changed/no-change receipt vs A09 current; external approval separate."
     },
     {
       "id": "US13",
       "title": "편집본 삭제",
       "route_refs": [
         "A13",
-        "A10"
+        "A10",
+        "A15"
       ],
       "client_action_refs": [
         "B-031"
       ],
       "acceptance": "정확 DRAFT만 논리 삭제하며 LATEST/APPLIED 및 레슨 자체를 보존한다.",
-      "external_goal_refs": []
+      "external_goal_refs": [],
+      "scenario_note": "A13 exact DRAFT_DISCARD and A15 prior receipt; A10 current independent; protect new draft and other copies/lesson/material refs."
     },
     {
       "id": "US14",
@@ -215,7 +217,8 @@
         "A09",
         "A11",
         "A12",
-        "A15"
+        "A15",
+        "A13"
       ],
       "client_action_refs": [
         "B-026",
@@ -224,7 +227,8 @@
         "B-022"
       ],
       "acceptance": "정확 명령과 현재 값/변경 기준을 확인하고 동일 명령의 중복 쓰기를 막는다. 새 저장은 새 명시 요청·검증으로만 수행한다.",
-      "external_goal_refs": []
+      "external_goal_refs": [],
+      "scenario_note": "A11/A12/A13 exact receipts, A15 current command result vs A09/A10 current copies; known rejection/failure/no-effect/unknown distinct; explicit new basis after actual conflict, newer unsaved input protected; OV07 HOLD."
     },
     {
       "id": "US15",
@@ -1048,7 +1052,8 @@
       ],
       "route_refs": [
         "A13",
-        "A10"
+        "A10",
+        "A15"
       ]
     },
     {
@@ -1061,7 +1066,8 @@
         "A09",
         "A11",
         "A12",
-        "A15"
+        "A15",
+        "A13"
       ]
     },
     {
@@ -2602,7 +2608,8 @@
         "사용자",
         "요청",
         "최신본 확정 저장"
-      ]
+      ],
+      "note": "Explicit A12 selected exact latest save, CREATE/FROM_DRAFT/UPDATE_CONTENT; no mandatory A11 or implied approval."
     },
     {
       "id": "B-023",
@@ -2623,7 +2630,7 @@
         "저장",
         "최신본"
       ],
-      "note": "B15 direct first LATEST via A12 CREATE; no forced DRAFT; U05 remaining detailed semantics."
+      "note": "Only LATEST actual change/no-change, refs and immutable receipt; keep DRAFT/APPLIED/accepted input."
     },
     {
       "id": "B-024",
@@ -2686,7 +2693,8 @@
         "사용자",
         "요청",
         "저장 결과 확인"
-      ]
+      ],
+      "note": "A15 exact DRAFT_SAVE/LATEST_COMMIT/DRAFT_DISCARD command result and safe A09/A10 current views."
     },
     {
       "id": "B-027",
@@ -2704,7 +2712,7 @@
         "조회",
         "기존 내부 저장 명령의 처리 결과"
       ],
-      "note": "A15 exact DRAFT_SAVE or LATEST_COMMIT receipt independent of A10/A09 current views; no write."
+      "note": "Historical exact receipt independent of current copies; missing/expired not no-effect proof."
     },
     {
       "id": "B-028",
@@ -2777,7 +2785,8 @@
         "사용자",
         "요청",
         "편집본 삭제"
-      ]
+      ],
+      "note": "Explicit A13 exact selected edit/generation + request_key."
     },
     {
       "id": "B-032",
@@ -2791,7 +2800,8 @@
         "자체 시스템",
         "논리 삭제",
         "편집본"
-      ]
+      ],
+      "note": "Exact DRAFT logical removal, token cleared, generation increment, other references protected; no physical purge."
     },
     {
       "id": "B-033",
@@ -2805,7 +2815,8 @@
         "자체 시스템",
         "제공",
         "편집본 삭제 결과"
-      ]
+      ],
+      "note": "A13/A15 exact previous discard result vs A10 current presence; never infer old success from absence."
     },
     {
       "id": "N01",
@@ -4817,7 +4828,8 @@
         "자체 시스템",
         "제공",
         "동일 명령의 기존 처리 결과"
-      ]
+      ],
+      "note": "Same exact key+digest replay before stale current data; no new mutation."
     },
     {
       "id": "G-024",
@@ -4832,7 +4844,8 @@
         "자체 시스템",
         "거부",
         "동일 식별자의 상이한 요청"
-      ]
+      ],
+      "note": "Same key different digest rejects new occurrence only, no mutation of old command/result."
     },
     {
       "id": "G-101",
@@ -7667,7 +7680,8 @@
         "자체 시스템",
         "ACT.REJECT",
         "자체 객체 변경 명령의 거부 또는 처리 불명"
-      ]
+      ],
+      "note": "Actual rejection, verified processing failure/noncommit, reconciled no-effect or unresolved result, not inferred from transport."
     },
     {
       "id": "W05-Q06",
@@ -7685,7 +7699,8 @@
         "자체 시스템",
         "ACT.PROVIDE",
         "정확 저장·삭제·해제 명령 결과"
-      ]
+      ],
+      "note": "Exact command result separate from current authorized view and response delivery."
     },
     {
       "id": "W05-Q07",
@@ -7706,7 +7721,8 @@
         "자체 시스템",
         "ACT.RECORD",
         "정확 내부 명령 처리 결과 및 근거"
-      ]
+      ],
+      "note": "Immutable terminal scoped evidence and independent occurrence/response; no contradictory overwrite."
     }
   ],
   "contract_links": [
@@ -8260,5 +8276,6 @@
   ],
   "own_account_settings_recovery_logout": "r01-independent-purpose-first-v11.json#own_account_settings_recovery_logout",
   "lesson_identity_edit_boundary": "r01-independent-purpose-first-v11.json#lesson_identity_edit_boundary",
-  "lesson_information_material_boundary": "r01-independent-purpose-first-v11.json#lesson_information_material_boundary"
+  "lesson_information_material_boundary": "r01-independent-purpose-first-v11.json#lesson_information_material_boundary",
+  "latest_commit_discard_reconciliation": "r01-independent-purpose-first-v11.json#latest_commit_discard_reconciliation"
 }
