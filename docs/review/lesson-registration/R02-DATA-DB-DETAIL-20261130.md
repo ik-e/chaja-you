@@ -6,24 +6,58 @@
 
 ## 관계도
 
+기존 후보의 물리 관계도입니다. 11/30 오후 회의의 사용자 저장본 구조와 R01 결정 대기 항목은 문서 끝에 기록했습니다.
+
 ```mermaid
 erDiagram
-  users ||--o{ sources : owns
-  sources ||--o{ source_revisions : confirms
-  sources o|--o{ source_edits : edits
-  users ||--o{ source_edits : owns
-  sources ||--o{ platform_objects : links
-  sources ||--o{ work_requests : requests
-  work_requests ||--o{ work_targets : contains
-  work_targets ||--o{ attempts : attempts
-  work_targets ||--o{ effects : effects
+  users ||--o{ sources : "owner_id"
+  sources ||--o{ assets : "source_id"
+  users ||--o{ platform_accounts : "owner_id"
+  platform_accounts ||--o{ platform_objects : "account_id"
+  platform_objects o|--o{ platform_objects : "parent_id"
+  sources o|--o{ platform_objects : "source_id"
+  users ||--o{ work_requests : "owner_id"
+  sources o|--o{ work_requests : "source_id"
+  work_requests ||--o{ work_targets : "request_id"
+  platform_accounts o|--o{ work_targets : "account_id"
+  platform_objects o|--o{ work_targets : "object_id"
+  work_targets o|--o{ work_targets : "prior_target_id"
+  users ||--o{ commands : "owner_id"
+  sources o|--o{ commands : "source_id"
+  work_requests o|--o{ commands : "work_request_id"
+  users ||--o{ access_contexts : "owner_id"
+  work_targets o|--o{ access_contexts : "target_id"
+  platform_accounts o|--o{ access_contexts : "expected_account_id"
+  platform_accounts o|--o{ access_contexts : "verified_account_id"
+  work_targets o|--o{ attempts : "target_id"
+  access_contexts ||--o{ attempts : "access_id"
+  platform_objects o|--o{ attempts : "object_id"
+  work_targets ||--o{ effects : "target_id"
+  attempts o|--o{ effects : "attempt_id"
+  effects o|--o{ effects : "prior_effect_id"
+  platform_objects o|--o{ effects : "object_id"
+  users ||--o{ history : "owner_id"
+  work_targets o|--o{ history : "target_id"
+  attempts o|--o{ history : "attempt_id"
+  effects o|--o{ history : "effect_id"
+  platform_objects o|--o{ history : "object_id"
+  access_contexts o|--o{ history : "access_id"
+  commands o|--o{ history : "command_id"
+  sources o|--o{ history : "source_id"
+  platform_accounts o|--o{ history : "account_id"
+  platform_objects o|--o{ history : "related_object_id"
+  sources ||--o{ source_edits : "source_id"
+  users ||--o{ source_edits : "owner_id"
+  sources ||--o| source_revisions : "source_id unique"
+  commands ||--o| source_revisions : "command_id (unique)"
+  source_revisions o|--o{ sources : "(id, revision) latest"
 ```
 
 ## 신규 데이터 사전
 
 ### source_revisions
 
-확정 저장본 전체 보존
+레슨당 최신 확정본 최대 한 건
 
 | 필드 | 타입 | NULL | 의미 |
 |---|---|---|---|
@@ -33,11 +67,11 @@ erDiagram
 | confirmed_at | timestamptz | False | DB에서 기록한 확정 시각 |
 | command_id | uuid | False | 확정을 만든 commands.id |
 
-- PRIMARY KEY(source_id,revision)
+- PRIMARY KEY(source_id)
 - UNIQUE(command_id)
 - CHECK(revision > 0)
 - content는 JSON object
-- 일반 Store는 UPDATE/DELETE 불가. 권리 삭제는 별도 maintenance 경계
+- 확정 저장 트랜잭션에서 최신 행을 교체합니다.
 
 ### source_edits
 
@@ -47,22 +81,22 @@ erDiagram
 |---|---|---|---|
 | id | uuid | False | 편집 세션 ID |
 | owner_id | uuid | False | users.id |
-| source_id | uuid | True | 신규 확정 전 null |
+| source_id | uuid | False | 첫 임시저장부터 sources.id 참조 |
 | base_revision | integer | True | 기존 레슨 편집의 시작 확정본 |
 | generation | bigint | False | 수정 시 CAS에 사용하는 양수 세대 |
 | content | jsonb | False | 검증 전 입력과 자료 참조 |
-| state | text | False | open/committed/discarded |
+| state | text | False | open/saved/discarded |
 | updated_at | timestamptz | False | 최근 임시저장 |
 | committed_source_id | uuid | True | 확정 성공 결과 |
 | committed_revision | integer | True | 확정 성공 결과 |
 
 - PRIMARY KEY(id)
-- source_id/base_revision은 둘 다 null 또는 둘 다 값
-- FOREIGN KEY(source_id,base_revision) REFERENCES source_revisions
-- 기존 source당 open 편집 1개 partial UNIQUE
-- 신규 편집은 edit id별로 구분
+- source_id는 필수, base_revision은 미확정일 때 NULL
+- base_revision은 동시성 검사에 사용하는 번호입니다. 과거 본문 FK는 두지 않습니다.
+- 레슨당 open 편집 1개 partial UNIQUE
+- 첫 임시저장과 레슨 ID 확정은 한 트랜잭션
 - owner와 source 소유자 일치 Store 검증
-- committed이면 결과 source/revision 필수
+- saved이면 결과 source/revision 필수
 
 ## 기존 12개 테이블 필드
 
@@ -87,8 +121,8 @@ erDiagram
 | id | uuid | False | — |
 | owner_id | uuid | False | users |
 | content | jsonb | True | — |
-| revision | integer | False | — |
-| draft | jsonb | True | — |
+| revision | integer | True | 확정 전 NULL, 이후 같은 레슨의 확정 버전 참조 |
+| last_generation | bigint | False | 초안 세대 단조 증가 |
 | state | text | False | — |
 | updated_at | timestamptz | False | — |
 
@@ -185,14 +219,15 @@ erDiagram
 | owner_id | uuid | False | users |
 | kind | text | False | — |
 | request_key | text | False | — |
-| request_digest | text | False | — |
+| request_digest | text | True | — |
 | state | text | False | — |
-| receipt | jsonb | True | — |
+| receipt_ref | jsonb | True | — |
 | created_at | timestamptz | False | — |
-| resolved_at | timestamptz | True | — |
+| confirmed_at | timestamptz | True | — |
+| expires_at | timestamptz | True | — |
 | source_id | uuid | True | sources |
 | work_request_id | uuid | True | work_requests |
-| scope | jsonb | False | — |
+| scope | jsonb | True | — |
 
 ### access_contexts
 
@@ -208,7 +243,7 @@ erDiagram
 | verified_account_id | uuid | True | platform_accounts |
 | purpose | text | False | — |
 | state | text | False | — |
-| scope | jsonb | False | — |
+| scope | jsonb | True | — |
 | expires_at | timestamptz | False | — |
 | blocked_at | timestamptz | True | — |
 | cleanup | jsonb | False | — |
@@ -228,7 +263,7 @@ erDiagram
 | object_id | uuid | True | platform_objects |
 | kind | text | False | — |
 | purpose_key | text | False | — |
-| scope | jsonb | False | — |
+| scope | jsonb | True | — |
 | sequence_no | bigint | True | — |
 | state | text | False | — |
 | requested_at | timestamptz | False | — |
@@ -298,8 +333,8 @@ erDiagram
 1. V5.3 TX00 잠금 순서 재사용, 관련 source/edit/command 키를 사전 확보
 2. 명령 영수증 우선 조회, 편집 owner/state/generation와 source 기준 revision 대조
 3. 필수값·자료 권리·참조를 검증
-4. 신규는 source 안정 ID 생성, 기존은 revision+1 생성
-5. source_revisions 삽입과 sources 최신 content/revision 및 edit committed 결과를 원자 기록
+4. 첫 임시저장에 확보한 레슨 ID에 revision 1 또는 기존 revision+1 저장
+5. 최신 확정본 한 행 교체와 sources 최신 포인터 및 edit saved 결과를 원자 기록
 6. 미수락 작업 중 영향 있는 준비값만 stale 표시, 수락된 승인값 보존
 7. 명령 receipt 기록 후 commit
 
@@ -327,7 +362,7 @@ retired와 물리 삭제 완료를 구분. 보존 기간 미결정은 완료 처
 ## 이관 및 되돌리기
 
 1. 기존 sources의 owner·revision·content를 검증하고 현재 확인된 확정본만 source_revisions에 seed한다. 과거 버전이 없으면 복원 불가로 표시한다.
-2. 기존 sources.draft의 generation·owner·기준본이 확인되면 source_edits로 이관한다. 근거가 모호한 초안은 격리하고 덮어쓰지 않는다.
+2. 현행 SQLite sources에는 draft 컬럼이 없으므로 이 컬럼에서 초안을 이관하는 단계는 적용 대상에서 제외합니다.
 3. 기존 sources.content/revision은 호환 읽기용 최신 투영으로 유지한다. 새 source_revisions와 같은 트랜잭션에서만 갱신한다.
 4. 기존 작업의 source_revision이 seed에 없으면 과거 승인 snapshot과 해당 참조를 보존하고 legacy_unresolved로 기록한다. 과거 revision FK를 일괄 강제하지 않는다.
 5. 이관 전후 source별 소유자·최신 payload·revision·활성 편집·작업 승인값·미해결 효과 개수를 대조한다. 누락 또는 모순이면 해당 묶음 전환을 보류한다.
@@ -346,7 +381,7 @@ retired와 물리 삭제 완료를 구분. 보존 기간 미결정은 완료 처
 
 ## 보존과 협의
 
-- 전체 확정 버전 기본 보존, 법적·권리 삭제 우선
+- 최신 확정본 한 건 유지. 작업 입력과 실제 반영 근거는 업무 기록으로 관리.
 - 자료 파일 중복 제거는 owner 범위 안에서 digest로 검토. 다른 사용자의 자료 존재 노출 금지
 - 명령 키 보존 기간과 삭제 봉쇄 조건은 R03/R01 협의
 - 비밀번호·OTP·인증 토큰 원문은 DB·history·JSON에 저장하지 않음
@@ -359,7 +394,7 @@ retired와 물리 삭제 완료를 구분. 보존 기간 미결정은 완료 처
 
 | ID | 시작 상태 | 행동 | 기대 결과 |
 |---|---|---|---|
-| DB-01 | source revision=3, 두 편집 모두 base=3 | 동시에 확정 저장 | 한 건 revision=4, 다른 건 conflict. 실패한 초안 보존 |
+| DB-01 | revision=3, 열린 초안 1개, 두 요청이 같은 기준 버전·초안 세대를 사용 | 서로 다른 명령 키로 동시에 확정 | revision=4 및 확정 영수증 각 1개. 다른 요청은 409 STALE_REVISION. 두 번째 초안 생성 없음. |
 | DB-02 | 확정 commit 후 응답 유실 | 같은 key/digest 재요청 | 기존 revision 및 receipt 반환, 새 revision 없음 |
 | DB-03 | generation=5 편집에 generation=4 추출 응답 | 늦은 응답 저장 | 현재 초안 유지, stale 응답 폐기 |
 | DB-04 | 수락된 target는 revision=2 고정 | source revision=3 확정 | 수락 plan=2 유지, 미수락 영향 target만 stale |
@@ -406,3 +441,199 @@ retired와 물리 삭제 완료를 구분. 보존 기간 미결정은 완료 처
 R03의 11:22 코드 대조를 R02가 schema.sql, db.py, coordinator_store.py, errors.py에서 재확인했습니다. 현행 SQLite jobs의 UNIQUE(owner_ref, request_key)와 request_digest 비교 패턴, BEGIN IMMEDIATE 트랜잭션 경계는 재사용 후보입니다. 레슨별 확정 버전 테이블과 (lesson_id, revision) 유일 제약, 편집 초안과 draft_generation, 영수증 30일/410 및 만료 키 최소 기록, conflicts 다중 필드 응답은 신규 구현입니다. 현행 sources는 불변 삽입 자료이며 앞서 참조한 V5.3의 sources.content/revision/draft는 제품 코드의 컬럼이 아닙니다. 현행 AppError는 current_revision 한 값만 제공합니다.
 
 R04의 버전 번호 표시·초안 세대별 conflicts 비교·410 만료 화면은 새 DB/API 응답이 나온 뒤 구현할 항목으로 협의 대기합니다. 기존 request_key 조회 패턴을 이용한 결과 확인 화면은 R03 API 계약에 맞춰 별도 검토할 수 있습니다.
+
+## R03 구현 인계
+
+논리 sources, source_edits, source_revisions, commands는 SQLite lessons, lesson_edits, lesson_revisions, commands에 대응합니다. 기존 제품 sources는 원문입니다. 첫 임시저장에서 레슨 행과 초안을 원자 생성합니다. 최신 확정 포인터의 DB NULL은 Draft.base_revision API 0에 대응합니다. 첫 확정은 revision 1이며 (source_id, revision)이 유일합니다. last_generation은 단조 증가하고 열린 초안은 레슨당 한 건입니다.
+
+- UNIQUE(owner_id,kind,request_key). 상태는 reserved/committed/rejected/expired.
+- reserved만 confirmed_at/expires_at NULL. 나머지는 두 시각 필수, expires_at=confirmed_at+30일.
+- request_digest는 expired에서만 NULL. receipt_ref는 committed/rejected에서 값 필수, reserved/expired는 NULL.
+- scope/source_id는 선택값이며 expired에서 NULL. 정리 후 키·상태 및 created_at/confirmed_at/expires_at 유지.
+- expires_at <= now 즉시 조회·재전송에 410, 추가 쓰기 0회. 정리와 재전송을 같은 키의 트랜잭션 경계에서 조정. reserved는 지연 커밋 위험이 해소될 때까지 보존.
+
+**R03 결정 반영** — R03 수용(46c5359): 호출자가 신규 시도마다 소문자 UUID 1개 생성, 재전송에 재사용. 첫 임시저장 커밋에서 소유권 확정. 동일 키·다른 입력은 409 IDEMPOTENCY_CONFLICT, 내 기존 레슨 0/0은 409 STALE_REVISION, 타 소유자 ID는 존재를 노출하지 않는 404.
+
+**검증 인계**
+
+- 커밋 전 실패: latest=3, 초안 복구 가능, revision 4 및 확정 receipt 각 0
+- 커밋 후 응답 유실: 같은 키로 revision 4 receipt 반환, 각각 1개
+- 만료 경계와 정리·재전송 경합에서 410 및 쓰기 0
+- 첫 초안 안정 ID 및 열린 초안 1건
+- 실제 충돌 필드만 반환
+- 목표 1개=등록 1건, A 성공 유지·B 불명만 조회
+
+**R04 14:39 동의** — H8 우선 확인 후 미접수 시 동일 키로 조회·복구합니다. 202의 화면 대기 종료 후 수동 조회를 제공하며 새 키 자동 재시도는 막습니다. 등록별 마지막 결과를 유지하고 불명 등록만 조회합니다. IF-07 P04·P05·P06에 동의했고, 이력 열람의 1차 포함 여부는 R01 D09에 따릅니다. 확정 버전·상세 충돌·410·집계 화면 구현은 API 계약 확정 및 R01 구현 재개 승인 대기입니다.
+
+R03 OpenAPI 결정: Receipt.confirmed_at 필수, 재조회 시 최초값 유지. STALE_REVISION.has_open_draft 필수, 소유권 검사 후 같은 잠금에서 산출. 410은 kind/expires_at 제공, lesson_id 항상 생략. 집계 판정 confirmed/unknown/not_reached. 수락 1건 이상이며 모두 종료일 때만 all_accepted_terminal=true.
+
+## 등록과 레슨 확정 버전 연결 제안
+
+- 제품 등록에는 두 값이 함께 존재하거나 둘 다 NULL. 새 레슨 기반 등록은 둘 다 필수.
+- (lesson_id,lesson_revision) 복합 FK로 해당 레슨의 확정 버전 참조. 인증 owner 일치 확인.
+- 등록 생성 시 준비에 사용한 확정 버전을 고정. 최신 버전과 달라져도 기존 등록 결과의 기준은 보존. 새 입력 승인은 새 준비 및 등록 경로 사용.
+- 레거시 등록은 근거가 있는 경우에만 연결. 기존 H1 source_id는 원문 관계로 유지.
+
+owner+lesson_id로 등록 조회. 등록 단위 결과 유지. 미수락 목표는 종료 수 제외. R03과 컬럼·인계 시점을 협의합니다.
+
+**R02 공통 기준 제안 이력** — 첫 임시저장에서는 ID와 초안을 확보하고 버전 1 확정 전 레슨 목록·확정본 조회에서 제외하는 해석을 추천합니다. 내부 초안 저장·조회 ACT의 추가, AX04에서 예약·영수증 만료와 미반영 입증의 구분, ER-06에 410과 최신 레슨 확인을 추가하는 R03 제안에 동의합니다.
+
+## 후속 회신 반영
+
+R03은 등록의 레슨 연결과 API lesson_revision의 의미를 확인했습니다. lesson_revision은 준비에 사용한 확정 버전이며 registrations.revision은 등록 자체의 변경 번호입니다. 복합 참조와 기존 등록 이관 규칙은 R02 추천안으로 유지합니다. UUID 형식 불일치는 400입니다. 집계는 수락·실행 중·종료·미수락을 구분하고 종료된 수락 목표만 판정 수에 포함합니다. R01의 15:37 회신을 아래에 반영했습니다.
+
+**등록 연결 합의** — R03 결정 b940e67을 반영했습니다. SQLite에서는 두 컬럼을 1회 이관하고 트리거로 함께 설정·같은 소유자·확정 버전 참조·수락 후 불변을 보장합니다. H4는 최신 확정 버전을 받으며 H5에서 수락 전 최신본으로 바꾸면 다시 준비합니다. H7은 최신 버전을 승인 범위와 함께 고정합니다. 레슨 확정 저장에서 등록을 갱신하지 않고 조회에서 구버전 여부를 비교합니다. 연결 근거가 없는 기존 등록은 H8·H9 조회를 유지합니다.
+
+**IF-03 합의** — 대표 보류 사유는 blocking 이슈 중 하나를 기존 Issue.code와 Issue.field로 제공합니다. 가격 단위 누락은 missing과 해당 필드의 JSON Pointer로 표현하며 준비 결과에는 전체 이슈를 유지합니다. R03 기본 순서는 unsupported → permission_denied → rights_unknown → missing → invalid → conflict → rule_unverified → model_unavailable입니다. 화면 문구·순서는 아래 R04 합의를 따릅니다. 묶음 조회는 LessonRegistrationSummary와 LessonRegistrationItem 이름을 사용합니다.
+
+**R02 후속 추천** — 공통 입력에 두 필드를 추가하는 안은 R02·R04 합의를 기록한 뒤 R01 경로로 인계합니다. IF-03 결정까지 확정 버전이 참조하는 기존 SourceView를 준비 입력으로 유지하는 안을 추천합니다.
+
+**R01 공통 기준 회신** — 첫 임시저장에서 ID 확보와 초안을, 버전 1에서 확정 레슨 생성을 구분하는 방향을 조건부 수용했습니다. 내부 초안 동작은 기존 TERM-DELTA 후보를 재사용합니다. AX04의 처리·반영 판정·보존 및 조회 상태는 분리하고 현재 물리 설계는 공통 정규화까지 잠정 유지합니다. 410·최신 조회·30일·ER-06 연결은 합의 기반 잠정 계약으로 관리합니다. TASK-050은 보류하고 TASK-061 상세 설계와 협의를 진행합니다. 12/2 설계 검토 후 확정된 범위부터 구현 재개를 판단합니다.
+
+**R03 15:45 후속** — H4·H5 필드 추가에 API 제공자가 동의했습니다. R04 의견 기록 뒤 R01 절차로 넘깁니다. 동일 보류 코드는 플랫폼 프로필의 필드 순서를 따릅니다. 최종 화면 문구·표시 순서는 아래 R04 합의를 따릅니다. 첫 임시저장에서 서버가 발급한 edit_id를 Draft 응답에 담고 요청 경로는 lesson_id를 유지합니다.
+
+**R02 동일 내용 저장 추천안** — 소유권과 버전·초안 세대 검사 후 같은 트랜잭션에서 의미 있는 정규화 콘텐츠와 자료 참조를 최신 확정본에 비교합니다. 같으면 422 VALIDATION_FAILED를 기록하고 초안은 open으로 유지합니다. 동일 키에는 저장된 오류를 반환합니다. 공통 합의 대기입니다.
+
+**R01 15:48 후속** — 레슨별 전체 등록 이력과 현재 업무의 완료 집계를 구분합니다. R02는 현재 업무에 명시된 목표 집합만 완료 판정에 사용하는 안을 추천합니다. 대표 보류 사유는 기존 코드·필드·발생 조건을 활용하고 책임 주체별 다음 행동은 R03·R04와 설계합니다. 공통 기준은 HRESP-20261130-04를 따릅니다. 신규 화면과 제품 마이그레이션은 재개 승인 대기입니다.
+
+**16:07 R03 후속 반영** — Issue.field와 hold_reason_field는 실제 계약 필드의 JSON Pointer를 사용합니다. 예시는 /title과 /packages/0/period입니다. PrepareInput·Preparation의 공통 형식을 유지하고, Store가 레슨 버전·프로필·준비 세대·입력 digest를 기록해 늦은 불일치 결과를 제외합니다. H4·H5 공통 입력 변경은 R01에게 전달됐으며 R04 화면 동작과 R01 반영은 대기입니다. 동일 내용 확정 저장은 아래 R03 수용 계약을 따르며 화면 동작은 협의 중입니다.
+
+**R03 16:17 저장 계약 수용** — 동일 키와 소유권을 확인하고 기준 버전·초안 세대를 검사한 뒤 최신 확정본과 비교합니다. 객체 키 순서는 정렬하고 배열 순서와 자료 참조는 유지하며 시스템 값은 제외합니다. 최초 확정에는 비교를 적용하지 않습니다. 동일하면 새 버전 없이 422 VALIDATION_FAILED와 reason=no_change를 반환하고 열린 초안을 유지하며 명령을 rejected로 기록합니다. 동일 키에는 기존 응답을 재반환합니다. R03 재검증 명세 HV-25·26과 연결하며 화면 문구는 아래 R04 합의를 따르며 제품 실행 검증은 대기입니다. 근거는 R03 커밋 2da3d0d입니다.
+
+## 멘토링 검토 사례 — 월 4회 20만 원 크몽 재준비
+
+[크몽 입력 확인 자료](../../artifacts/planning/lesson-registration-20261126/R02/kmong-user-confirmation.json)의 등록 화면 관찰과 합성 예시를 연결했습니다. 합성 레슨의 이전 가격은 24만 원이며 등록안은 수락 전입니다. 외부 제출·심사·실제 반영은 검증하지 않았습니다. “월 4회”는 강사의 수업 설명입니다. 크몽 작성안의 가격 단위는 VAT 포함 패키지 전체 금액이고, 작업 기간의 공식 의미는 미확인입니다.
+
+| 사용자 행동 | 입력 근거·예시 | DB·API 흐름 | 오류 화면·복구 |
+|---|---|---|---|
+| 강사가 레슨 가격을 월 4회 총 20만 원으로 수정하고 임시저장한다 | 합성 예시: 60분×4회, 200000 KRW(VAT 포함), 이전 총액 240000원 | saveDraft → source_edits.content, generation 증가. 최신 확정본 revision 3 유지 | 충돌이면 409와 실제 conflicts를 표시하고 입력 보존 |
+| 강사가 수정한 초안을 확정한다 | 가격 단위 package, 횟수 4, 회당 60분 | commitLesson → source_revisions r4, sources.revision=4, 초안 saved, commands 영수증 원자 커밋 | 동일 내용이면 422 no_change 및 초안 유지. 응답 단절은 동일 키 조회 |
+| 강사가 수락 전 크몽 등록안에서 최신 레슨 버전을 골라 다시 준비한다 | 크몽 R02 관찰 기록: VAT 포함 패키지 총액, 1회 시간, 레슨 횟수. 50000원은 환산값 | H5에 lesson_id+lesson_revision=4를 넘기는 제안. 이전 준비 결과 무효화. 기존 SourceView로 IF-03 실행 후 준비 기준과 준비 세대 기록 | 기간의 의미·가격 단위 등 누락/미확인은 보류. 대표 사유와 실제 JSON Pointer의 필드에 다음 행동 표시 |
+| 강사가 새 크몽 작성안을 검토한다 | 합성 STANDARD: 총액 200000원, 4회, 60분. 작업 기간 30일·수정 0회는 예시 선택값 | Preparation.ready는 준비 완료. H7 수락 시에만 최신성 재검사·버전 고정. 예시는 준비 검토에서 종료 | 구버전이면 재준비 안내. 접수·공개·승인은 독립 관측 전 미확인 |
+
+### ERD 제약
+
+- 레슨당 열린 초안 최대 1건. 초안은 첫 임시저장부터 레슨 참조.
+- 최신 포인터와 초안의 기준·확정 포인터는 같은 레슨 버전에 한정.
+- 명령 한 건은 확정 버전 최대 하나. 승인된 작업의 준비 기준 버전은 고정.
+- 등록 제품 관계는 SQLite 트리거와 Store로 검증. 논리 그림의 업무 연결을 단일 FK로 가정하지 않음.
+
+### 14개 테이블 유지·통합 기준
+
+독립 식별·참조·유일성·수명주기·동시 쓰기·조회가 필요한 데이터는 관계로 유지. 부속 데이터의 구조가 가변적이고 독립 참조나 제약이 없으면 JSONB를 검토. 통합 전 조회 계획, 제약, 이관, 충돌 및 보존 효과 비교.
+
+| 관계 | R02 판단 |
+|---|---|
+| users | 유지. 인증 주체와 레슨·외부 계정의 소유권 기준. |
+| sources | 유지. 안정 ID와 최신 포인터를 관리하는 행이며 확정본과 쓰기 주기가 다름. |
+| assets | 유지. 여러 버전의 자료 참조와 권리·삭제를 독립 처리. |
+| platform_accounts | 유지. 계정 소유자와 권한 범위의 기준. |
+| platform_objects | 유지. 실제 외부 등록물 ID·부모·연결을 저장. 작성안은 work_targets의 JSONB에 유지. |
+| work_requests | 유지. 여러 목표와 승인 범위의 부모. 모든 요청이 1목표라는 계약과 기존 이관 근거가 생기면 targets 통합 검토. |
+| work_targets | 유지. 목표별 준비 버전·승인·부분 성공을 분리. 플랫폼별 입력만 JSONB. |
+| commands | 유지. 명령 키 유일성과 30일 영수증·만료 키 보존 주기. |
+| access_contexts | 유지. 검증 계정·접근 범위·세션 정리가 실행과 별도 수명주기를 가짐. |
+| attempts | 유지. 목표당 재시도와 독립 관측을 구분. |
+| effects | 유지. 외부 반영 판정과 재쓰기 차단을 시도 상태와 분리. |
+| history | 유지. 관측·판정 근거를 시간순으로 조회. 객체별 이력의 동일 조회 및 보존 조건이 검증되면 이력 표현 간소화 검토. |
+| source_revisions | 유지 후보. 최신 확정본 한 행만 교체하고 레슨 행과 통합 가능성을 검토. |
+| source_edits | 유지. 가변 초안·세대·열린 초안 유일성을 독립 관리. 동등한 제약과 이관을 입증할 경우에만 레슨 행에 편집 데이터 통합 검토. |
+
+## R04 화면 합의와 공통 계약 대기
+
+[R04 회신](../../artifacts/planning/lesson-registration-20261126/R04/r03-r02-followup-response-20261130.json) · 출처 커밋 990c1c8.
+
+### H5 재준비
+
+- 준비 화면(SCR-022)에 '준비 기준: 버전 N' 표시. 최신 확정본이 N보다 크면 '최신 버전 M이 있습니다' 배너
+- [최신 버전으로 다시 준비] 단일 동작: 확인 대화상자에서 '이 목표의 이전 준비 결과와 승인 입력은 무효가 됩니다' 고지 후 H5 PreparationEdit에 lesson_id·lesson_revision=M을 함께 전송
+- 버전만 바꾸고 재준비하지 않는 중간 상태는 화면에 두지 않음
+- 목표별(등록 1건) 단위로 동작. 다른 목표의 준비 결과는 유지
+- 이미 수락되어 실행 중·종료된 등록은 버전 변경 대상에서 제외
+
+H4·H5는 두 선택 필드를 함께 전달하는 안에 R03·R04가 동의했습니다. 한 쪽만 제공하면 400인 조건을 공통 스키마와 API에 반영하는 결정은 R01 대기입니다.
+
+### 보류 사유
+
+- 목록(묶음 카드)은 대표 사유 1건 + 다음 행동, 준비 상세(SCR-022)는 전체 blocking issue 유지(R02 안 동의)
+- 사유 유형 간 순서는 R03 기본안 그대로 수용: unsupported → permission_denied → rights_unknown → missing → invalid → conflict → rule_unverified → model_unavailable
+- 같은 코드가 여러 필드면 플랫폼 프로필 입력 순서(R03·R02 결정) 수용
+- 문구는 code 문구 + field 라벨을 조합. field는 JSON Pointer 원문을 화면 라벨 매핑표로 변환하고, 매핑 없는 포인터는 '입력 항목 확인 필요' + [자세히 보기]로 표시(원문 포인터 노출 금지)
+- hold_reason_field=null이면 field 라벨 없이 code 문구만 표시
+
+| 코드 | 문구 | 다음 행동 |
+|---|---|---|
+| unsupported | 이 플랫폼에서는 지원하지 않는 등록입니다 | 대상에서 제외 / 직접 작성안 받기 |
+| permission_denied | 플랫폼 계정 권한이 확인되지 않았습니다 | 계정 연결 다시 확인 |
+| rights_unknown | {field} 자료의 사용 권리가 확인되지 않았습니다 | 권리 확인 후 다시 준비 |
+| missing | {field}을(를) 입력해야 합니다 | 원본에서 {field} 보완 |
+| invalid | {field} 값이 플랫폼 기준에 맞지 않습니다 | {field} 수정 |
+| conflict | {field} 값이 다른 입력과 충돌합니다 | 충돌 값 선택 |
+| rule_unverified | {field}에 대한 플랫폼 규칙이 아직 확인되지 않았습니다 | 확인 대기(직접 작성안 가능) |
+| model_unavailable | 자동 변환을 잠시 사용할 수 없습니다 | 다시 준비 / 직접 입력 |
+
+### 동일 내용 저장
+
+확정 저장 결과로 422 reason=no_change를 받으면 오류색이 아닌 안내 토스트 '변경 사항이 없습니다. 현재 확정본(버전 N)과 같습니다' 표시, 입력·열린 초안 유지, 편집 화면에 그대로 머묾. 같은 키 재전송도 같은 안내(HV-25). 첨부 순서만 바꾼 경우는 새 버전 저장 완료로 표시(HV-26).
+
+## 11/30 오후 회의 후속 — 레슨별 세 저장본
+
+| 저장본 | 개수 | 갱신 기준 |
+|---|---|---|
+| 임시저장본 | 레슨당 최대 1건 | 편집 복구용. 미완성 입력 허용. |
+| 최신본 | 레슨당 최대 1건 | 강사의 명시적 확정 저장으로 갱신. 첫 확정 전 없음. 외부 등록 여부와 독립. |
+| 등록본 | 레슨당 최대 1건 | 플랫폼별 실제 반영이 확인된 값을 내부에서 구분. 미등록 레슨은 없음. |
+
+- 공통 입력과 플랫폼별 입력을 구분하고 해당 플랫폼에 적용될 값을 계산한다.
+- 등록본 갱신은 해당 플랫폼의 실제 반영 확인 후 적용한다. 준비·제출·실패·불명으로 등록본을 덮어쓰지 않는다.
+- 최신본에서 해당 플랫폼에 적용될 값과 등록본 내 같은 플랫폼의 확인값을 비교한다.
+
+**회의와 R02 의견을 적용한 설계 기준**
+
+- **D02 보존 범위** — 확정 저장 시 최신본 한 건을 교체하고 과거 확정본 본문은 쌓지 않습니다. 열린 초안의 기준 번호는 충돌 검사용이며, 수락한 작업의 입력과 실제 반영 근거는 업무 기록에 보존합니다. 등록본 한 건은 레슨 단위로 관리하며 내부의 플랫폼별 실제 확인값만 갱신합니다.
+- **H4·H5 공통 입력** — 기존 호출은 두 값 모두 생략할 수 있습니다. 레슨 기반 요청은 lesson_id와 lesson_revision을 함께 사용하고 한쪽만 제공하면 400입니다. 최신 확정본인지 검증하고, H5에서 버전을 바꾸면 해당 목표만 다시 준비합니다. H7에서 수락한 기준 버전은 고정합니다.
+
+R02 설계는 오후 회의와 사용자 지시에 따른 최신본 한 건 기준입니다. 공통 계약 채택과 제품 적용은 별도입니다. 물리 정리와 제품 이관은 승인 대기이며 임시저장 기간과 자동저장 방식은 후속 설계 항목입니다.
+
+종전 등록 복합 참조는 이 기준의 설계에서 레슨 ID 참조와 준비·수락 시 최신 버전 검증으로 조정합니다. 수락 후에는 작업 입력과 기준 번호를 고정합니다. 제품의 기존 복합 FK·트리거 설계 변경은 후속 인계 대상입니다.
+
+## PR #70 병합 이후 인계
+
+팀 회의는 레슨별 세 저장본과 최신 확정본 교체를 정했습니다. R03 후속 설계 b65f817은 반영 확인 대상만 등록본에 반영합니다. 준비·제출·실패·불명 동안 마지막 확인값을 유지합니다.
+
+- **등록본 구현 추천안** — 레슨별 논리 등록본을 SQLite lesson_registered_values(lesson_id, target_key)의 대상별 확인값으로 표현합니다. 수락 입력·기준 버전·관측 근거를 연결합니다. 반영 확인에 사용한 수락 입력과 외부에서 직접 읽은 게시값은 출처를 구분합니다.
+- **자동저장 추천안** — 반복 자동저장에는 세대 비교를 사용합니다. 현재 세대와 같으면 저장, 직전 세대의 동일 내용 재전송은 쓰기 없이 응답, 나머지는 409입니다. 동일 내용은 객체 키 순서를 정규화하고 배열 순서와 자료 참조를 비교합니다. 영수증 생략의 명시 임시저장 적용 범위는 R03 협의 중입니다.
+- **복원 화면 추천안** — 로컬과 서버를 비교하고 양쪽이 바뀌면 사용자가 선택합니다. 확정 직전에는 대기 자동저장을 마쳐 최신 세대로 확정합니다. 같은 기기 복구와 다른 기기의 서버 저장 기준, 저장 간격·로컬 사본 폐기는 R04 협의 중입니다.
+- **공통 기준 추천안** — D02·I05·보존 규칙·D09는 ADR-004를 따릅니다. 자동저장 세부 동작과 물리 표현은 협의 중입니다.
+
+제품 호출과 이관에 적용할 조건은 후속 합의와 검증에 연결합니다.
+
+## 12/1 ADR-004와 공동 검토 결과
+
+ADR-004는 편집본·최신본·반영본을 레슨별 최대 한 개의 논리적 데이터 집합으로 확정했습니다. 기존 등록본이라는 용어는 반영본에 대응합니다. 과거 확정본 본문은 누적하지 않으며 수락 입력·실행 기준 번호·명령·결과·관측 근거는 업무 기록에 둡니다. D02/I05의 전량 보존과 이전 5개 대안은 대체됐고 D09 일반 과거 버전 목록·본문 조회는 필수 범위에서 제외됐습니다. 편집 저장은 최신본과 반영본을 바꾸지 않으며 접수·실패·불명은 해당 대상의 마지막 확인값을 유지합니다.
+
+[ADR-004](../../adr/ADR-004_레슨_3종_관리.md) · [공동 검토 기준선](https://github.com/ik-e/chaja-you/commit/d218884134d937098aca07cf7160090b44b0297d) · [PR #69](https://github.com/ik-e/chaja-you/pull/69)
+
+TASK-060 R02 핵심 경로 표본 검토의 종합 판정은 **HOLD**입니다. 세 저장본·승인·관측의 의미는 수용하고, 공동 범위 변경과 상세 구현 조건은 아래에 기록합니다.
+
+| 기준 | 판정 | 근거와 처리 |
+|---|---|---|
+| C03 / IF-02 | ACK | 레슨 ID와 저장본 종류로 최대 한 개씩 구별. 편집 저장·확정·외부 반영 각각 독립. 승인 입력과 업무 근거는 별도 보존. |
+| C04 / IF-02·03 | HOLD | 최신본 준비와 수락 입력 고정 동의. H4/H5 두 필드 공통 스키마 채택은 R01 대기. |
+| C05 / IF-08 | ACK | 응답 유실 시 명령 상태 조회. 외부 접수·승인·공개, 미확인·부재·실패를 별도 관측 값으로 구별. |
+| C06 / IF-02 | ACK | 내부 관리 종료, 연결 해제, 외부 삭제는 별도 효과. |
+| C07 / IF-07·08 | HOLD | 초안 세대 비교, 로컬과 서버 복원, 과거 본문 없이 이전 승인 추적의 상세 검증이 필요. 자동 저장은 외부 동작의 재실행과 구분. |
+| C08 / IF-04 | HOLD | 크몽 정확 대상 및 공유 프로필 영향, 대행 허용, 독립 읽기 근거에 R05 협의 필요. 승인/공개 추론 금지. |
+| C03 / D02·I05·D09 | CHANGE_REQUEST | ADR-004와 충돌하는 예전 ALL_COMMITTED/일반 과거 버전 조회 참조만 새 보존 기준으로 정렬. R01 공통 정규화 항목. |
+
+## 크몽 IF-04 — 임시저장 서비스의 심사 제출
+
+- **사용자 행동** — 강사가 기존 임시저장 서비스 한 건의 제출 내용과 대상을 확인하고 심사 제출을 승인합니다. 인증이 필요하면 강사가 크몽에서 직접 인증합니다.
+- **대상·공유 영향** — 검증된 외부 계정과 기존 임시저장 상품의 정확한 식별자. 제목은 보조 표시. 정확한 식별 방법은 R05 확인 대기. 상품 입력 변경과 전문가 공용 프로필 변경을 분리. 공유 영향이 불명확하거나 승인 범위를 넘으면 보류.
+- **입력 예시** — 총액 20만 원·4회·60분의 합성 작성안을 사용합니다. 실제 제출 여부나 허용 근거는 별도로 확인합니다.
+- **관찰 근거** — 사용자 확인 자료에서 최종 체크·제출 완료 화면·승인 대기 안내 기록.
+- **접수 관측과 화면** — 동일 계정·동일 대상의 승인 대기 또는 실제 접수 기록을 독립 조회하고 관측 시각·근거를 연결. 정확 경로와 식별 가능성은 R05 확인. 화면에서는 심사 접수·승인·공개를 각각 표시합니다. 접수 확인으로 승인·공개·실제 공개 반영값을 판정하지 않음. 접수만으로 반영본 갱신 금지.
+- **응답 유실** — 응답 단절 시 미확인으로 유지. 승인 범위 안에서 허용된 조회 경로만 안내. 재제출 금지 및 대상 확인 불가 시 보류. 안내 문구는 “심사 접수 여부를 아직 확인하지 못했습니다”를 제안합니다.
+- **인계** — R05 IF-04 실제 대상·공유 영향·관측 근거. R03 IF-05/08 및 R04 IF-06/08에서 승인·결과 확인 화면과 연결.
+
+[크몽 입력 확인 원본](../../artifacts/planning/lesson-registration-20261126/R02/kmong-user-confirmation.json)

@@ -29,6 +29,7 @@ error = json.loads(source("error"))
 delta = source("term_delta")
 api = json.loads(source("openapi"))
 tests = source("tests")
+r04 = source("r04_svo")
 act = json.loads(subprocess.run(
     ["git", "show", "4e9e007:docs/artifacts/planning/lesson-registration-20261126/integrated/subject-normalization-v0.8/term-action-contracts-v1.2.json"],
     capture_output=True, check=True, cwd=HERE).stdout.decode("utf-8"))
@@ -36,6 +37,7 @@ act = json.loads(subprocess.run(
 known = {
     "features": {f["feature_id"] for f in r03["feature_coverage"]},
     "user_stories": {s["story_id"] for s in r03["user_stories"]},
+    "r04_svo": set(re.findall(r"^\| `(R04-SVO-\d+)` \|", r04, re.M)),
     "v31_nodes": {n["id"] for n in v31["nodes"]},
     "works": {w["id"] for w in work["works"]},
     "transitions": {t["id"] for t in state["transitions"]},
@@ -64,7 +66,7 @@ for op in sorted(known["operations"] - covered_ops):
     problems.append(f"reverse: operation {op} not traced")
 for hv in sorted(known["tests"] - covered_tests, key=lambda x: (x[:2], int(x[3:]))):
     problems.append(f"reverse: test {hv} not traced")
-no_story = [r["id"] for r in TRACE["rows"] if not r["user_stories"]]
+no_story = [r["id"] for r in TRACE["rows"] if not r["user_stories"] and not r.get("r04_svo")]
 no_test = [r["id"] for r in TRACE["rows"] if not r["tests"]]
 
 for p in problems:
