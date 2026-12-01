@@ -8115,7 +8115,526 @@
         "I-015",
         "I-016"
       ],
-      "status": "NOT_STARTED"
+      "status": "DESIGN_REVIEW_COMPLETE_CONDITIONAL_IMPLEMENTATION",
+      "review": {
+        "unit": "U12",
+        "base": "ecb77a542d49ce2eb7afbdce9ccd9c83cef54125",
+        "source": {
+          "stories": [
+            "US37",
+            "US38",
+            "US39",
+            "US42"
+          ],
+          "actions": [
+            "A-008",
+            "H-019",
+            "H-020",
+            "H-025",
+            "H-027",
+            "H-029",
+            "I-002",
+            "I-003",
+            "I-005",
+            "I-006",
+            "I-007",
+            "I-014",
+            "I-017",
+            "I-018",
+            "I-019",
+            "I-021",
+            "I-023",
+            "I-024",
+            "I-025",
+            "I-027",
+            "N12",
+            "I-102",
+            "I-103",
+            "J-001",
+            "J-002",
+            "J-003",
+            "J-004",
+            "J-005",
+            "J-006",
+            "J-007",
+            "J-010",
+            "J-011",
+            "J-017",
+            "N13",
+            "N14",
+            "J-015",
+            "J-016",
+            "I-008",
+            "I-010",
+            "I-011",
+            "I-012",
+            "I-013",
+            "I-009",
+            "I-015",
+            "I-016"
+          ],
+          "state": [
+            "ST01",
+            "ST02",
+            "ST03",
+            "ST04",
+            "ST05",
+            "ST06",
+            "ST08",
+            "ST13",
+            "ST14"
+          ],
+          "policies": [
+            "CP02",
+            "CP04",
+            "CP07",
+            "CP10",
+            "CP11",
+            "CP13",
+            "CP17"
+          ],
+          "errors": [
+            "EP07",
+            "EP08"
+          ],
+          "amendments": [
+            "AM01",
+            "AM03",
+            "AM05",
+            "AM07",
+            "AM08",
+            "INT03",
+            "INT04",
+            "INT05"
+          ]
+        },
+        "findings": [
+          {
+            "id": "U12-F1",
+            "issue": "조회 응답과 독립 확인 사실 및 실제 대상 부재의 혼동 위험",
+            "fix": "obs.existence PRESENT true / ABSENT no value; qualified observation exact query/source/time/proof; failed query cannot produce new qualified facts or effect assessment; local missing observation distinct from provider absence."
+          },
+          {
+            "id": "U12-F2",
+            "issue": "동일 값 반복 확인과 지연 관측, 관계 범위 및 순서 불명에 따른 반영본 갱신 위험",
+            "fix": "Per-fact anchor_ref identifies exact immutable qualification; derive source/time/order through anchor, exact scope and verified ordering; retire only confirmed absent exact scope; no implicit unlink or shared fanout."
+          },
+          {
+            "id": "U12-F3",
+            "issue": "시도·개별 효과·목표 결과·종료와 재시도 권한 혼동 위험",
+            "fix": "Independent outcomes and causal evidence; terminal predicates for accepted goals, partial effects retained; ENDED/ended_at immutable with UNKNOWN-only qualified rejudgment; separate claim release proof, no replay."
+          },
+          {
+            "id": "U12-F4",
+            "issue": "원래 READ의 UNKNOWN 확인 과정에서 가짜 effect 식별 또는 새로운 조회의 성공을 원래 목표 성공으로 간주할 위험",
+            "fix": "Explicit independent READ with prior_query_ref or prior mutation triple; only proof of original goal resolves original result."
+          },
+          {
+            "id": "U12-F5",
+            "issue": "현재 확인값·과거 판정·집계 대상이 조회 화면에서 혼동될 위험",
+            "fix": "Stored-only typed scope/history; separate outcome, observation, current APPLIED and evidence, full accepted-goal population; no vacuous completion, no live progress after ENDED."
+          }
+        ],
+        "changes": [
+          "r01-independent-native-schema-v11.json",
+          "r02-independent-native-structures-v11.json",
+          "r02-independent-native-dictionary-v11.json",
+          "r01-independent-purpose-first-v11.json",
+          "r01-independent-native-trace-v11.json"
+        ],
+        "shared_impacts": [
+          "U13: exact absence retires only affected active APPLIED scope; explicit unlink/deletion/revocation and retirement proof retention remain separate.",
+          "U14: typed minimum immutable evidence; reconcile historical judgment and current observation, unknown reasons and follow-up references; no raw provider secret.",
+          "U15: final active index/README, full official schema validation and complete cross-unit regression, structural necessity and human review; actual provider, transaction, HTTP/UI/IF verification remains separate."
+        ],
+        "validation": {
+          "method": "Fetched exact staged Git blobs. Executed V8 selected JSON Schema subset fixture checks, illustrative semantic decision models and structural/trace checks; not actual PostgreSQL/provider/HTTP/UI execution or full official JSON Schema validation. Initial draft script syntax/type setup errors corrected before tested blobs; no branch changes during those attempts.",
+          "artifact_blobs": {
+            "r01-independent-native-schema-v11.json": "7f9b00d123cd6e08dca07caab9d7d69024111d3c",
+            "r02-independent-native-structures-v11.json": "52832156d59dbf00b5835f9d0db8fec2d5f53d87",
+            "r02-independent-native-dictionary-v11.json": "27a432a9c4a155b75197769f890212a18ed6dafb",
+            "r01-independent-purpose-first-v11.json": "5fa4aabbfa97d6aefa3ef13dde39ef299cfaa01a",
+            "r01-independent-native-trace-v11.json": "26c21613a523b32e0fed734d34c369a298e49df2"
+          },
+          "tests": [
+            {
+              "id": "existence present",
+              "pass": true
+            },
+            {
+              "id": "false not absence",
+              "pass": true
+            },
+            {
+              "id": "exact existence absence",
+              "pass": true
+            },
+            {
+              "id": "absence inapplicable",
+              "pass": true
+            },
+            {
+              "id": "qualified missing time",
+              "pass": true
+            },
+            {
+              "id": "qualified missing source",
+              "pass": true
+            },
+            {
+              "id": "qualified missing proof",
+              "pass": true
+            },
+            {
+              "id": "zero retained",
+              "pass": true
+            },
+            {
+              "id": "title false invalid",
+              "pass": true
+            },
+            {
+              "id": "APPLIED anchor",
+              "pass": true
+            },
+            {
+              "id": "APPLIED no anchor",
+              "pass": true
+            },
+            {
+              "id": "field absent with anchor",
+              "pass": true
+            },
+            {
+              "id": "field absent value forbidden",
+              "pass": true
+            },
+            {
+              "id": "existence absence not active fact",
+              "pass": true
+            },
+            {
+              "id": "existence present stored",
+              "pass": true
+            },
+            {
+              "id": "APPLIED shape sample",
+              "pass": true
+            },
+            {
+              "id": "confirmed fact source",
+              "pass": true
+            },
+            {
+              "id": "confirmed missing source",
+              "pass": true
+            },
+            {
+              "id": "causal assessment",
+              "pass": true
+            },
+            {
+              "id": "causal no proof",
+              "pass": true
+            },
+            {
+              "id": "unknown reason",
+              "pass": true
+            },
+            {
+              "id": "unknown missing reason",
+              "pass": true
+            },
+            {
+              "id": "query returned without effect assessment",
+              "pass": true
+            },
+            {
+              "id": "query with effect assessment",
+              "pass": true
+            },
+            {
+              "id": "failed query no qualified facts",
+              "pass": true
+            },
+            {
+              "id": "failed query empty facts",
+              "pass": true
+            },
+            {
+              "id": "failed query no new effect assessment",
+              "pass": true
+            },
+            {
+              "id": "status no prior effect",
+              "pass": true
+            },
+            {
+              "id": "effect result exact assessment",
+              "pass": true
+            },
+            {
+              "id": "effect result missing assessment",
+              "pass": true
+            },
+            {
+              "id": "effect confirmed not attempted contradiction",
+              "pass": true
+            },
+            {
+              "id": "effect UNKNOWN separate attempt",
+              "pass": true
+            },
+            {
+              "id": "effect failure not confirmed assessment",
+              "pass": true
+            },
+            {
+              "id": "unknown fence held",
+              "pass": true
+            },
+            {
+              "id": "unknown release rejected",
+              "pass": true
+            },
+            {
+              "id": "admission effect sample",
+              "pass": true
+            },
+            {
+              "id": "ended READ sample",
+              "pass": true
+            },
+            {
+              "id": "ENDED query not unjudged",
+              "pass": true
+            },
+            {
+              "id": "zero not complete",
+              "pass": true
+            },
+            {
+              "id": "vacuous success rejected",
+              "pass": true
+            },
+            {
+              "id": "prior READ ref",
+              "pass": true
+            },
+            {
+              "id": "discovery no prior READ",
+              "pass": true
+            },
+            {
+              "id": "prior READ store schema",
+              "pass": true
+            },
+            {
+              "id": "UNKNOWN rejudgment",
+              "pass": true
+            },
+            {
+              "id": "confirmed prior immutable",
+              "pass": true
+            },
+            {
+              "id": "unresolved UNKNOWN no transition",
+              "pass": true
+            },
+            {
+              "id": "terminal evidence required",
+              "pass": true
+            },
+            {
+              "id": "history typed query",
+              "pass": true
+            },
+            {
+              "id": "history prior effect missing",
+              "pass": true
+            },
+            {
+              "id": "history missing typed detail",
+              "pass": true
+            },
+            {
+              "id": "history cross-kind fields rejected",
+              "pass": true
+            },
+            {
+              "id": "all local refs resolve",
+              "pass": true
+            },
+            {
+              "id": "U12 exact action coverage",
+              "pass": true
+            },
+            {
+              "id": "U12 no extra action",
+              "pass": true
+            },
+            {
+              "id": "same physical/API/UI counts",
+              "pass": true
+            },
+            {
+              "id": "same story and action trace",
+              "pass": true
+            },
+            {
+              "id": "newer same value new anchor",
+              "pass": true
+            },
+            {
+              "id": "same anchor replay",
+              "pass": true
+            },
+            {
+              "id": "late older evidence",
+              "pass": true
+            },
+            {
+              "id": "equal order conflict",
+              "pass": true
+            },
+            {
+              "id": "incomparable order",
+              "pass": true
+            },
+            {
+              "id": "other binding",
+              "pass": true
+            },
+            {
+              "id": "shared other lesson",
+              "pass": true
+            },
+            {
+              "id": "other env",
+              "pass": true
+            },
+            {
+              "id": "error cannot clear",
+              "pass": true
+            },
+            {
+              "id": "unqualified cannot clear",
+              "pass": true
+            },
+            {
+              "id": "string qualification invalid",
+              "pass": true
+            },
+            {
+              "id": "field absent not retirement",
+              "pass": true
+            },
+            {
+              "id": "exact target absence retires",
+              "pass": true
+            },
+            {
+              "id": "late pre-retirement no resurrection",
+              "pass": true
+            },
+            {
+              "id": "preaccept no result",
+              "pass": true
+            },
+            {
+              "id": "running partial no result",
+              "pass": true
+            },
+            {
+              "id": "all required causal effects",
+              "pass": true
+            },
+            {
+              "id": "partial effect unknown",
+              "pass": true
+            },
+            {
+              "id": "partial effect proven unmet",
+              "pass": true
+            },
+            {
+              "id": "partial effect not nonreach",
+              "pass": true
+            },
+            {
+              "id": "all nonreach proved",
+              "pass": true
+            },
+            {
+              "id": "no-change held",
+              "pass": true
+            },
+            {
+              "id": "read returned alone",
+              "pass": true
+            },
+            {
+              "id": "qualified complete read",
+              "pass": true
+            },
+            {
+              "id": "rejudgment preserves ended_at",
+              "pass": true
+            },
+            {
+              "id": "new snapshot not historical proof",
+              "pass": true
+            },
+            {
+              "id": "confirmed submission not changed by rejection",
+              "pass": true
+            },
+            {
+              "id": "insufficient evidence remains UNKNOWN",
+              "pass": true
+            },
+            {
+              "id": "full goal aggregate not effect count",
+              "pass": true
+            },
+            {
+              "id": "no accepted not all complete",
+              "pass": true
+            },
+            {
+              "id": "duplicate goal rejected",
+              "pass": true
+            },
+            {
+              "id": "qualified safe release",
+              "pass": true
+            },
+            {
+              "id": "late possible fence",
+              "pass": true
+            },
+            {
+              "id": "unresolved attempt fence",
+              "pass": true
+            },
+            {
+              "id": "terminal alone no release",
+              "pass": true
+            },
+            {
+              "id": "claim overlap no release",
+              "pass": true
+            }
+          ],
+          "passed": 92,
+          "total": 92,
+          "remaining": [
+            "Full official JSON Schema and cross-unit fixture rerun at U15.",
+            "Actual PostgreSQL transaction/concurrency, independent provider proof and ordering, HTTP/UI and IF checks not executed.",
+            "U13 deletion/revoke/cleanup and U14 error/history; retention/actual execution holds remain."
+          ]
+        }
+      }
     },
     {
       "id": "U13",
@@ -8303,7 +8822,7 @@
     "actions": 349,
     "assignment": "Primary story grouping; actions with multiple story references are intentionally shared, not duplicated implementations. On each unit, distinguish its exact action responsibility and shared dependencies. No story/action dropped; all common actions without a story link, if any, are checked in U15."
   },
-  "current": "U12",
-  "next": "U13",
+  "current": "U13",
+  "next": "U14",
   "limits": "Work units chosen by assistant for bounded context; not canonical domain decomposition. Existing v0.11 remains candidate, active index unchanged. No external execution or team adoption."
 }

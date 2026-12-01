@@ -250,7 +250,7 @@
             }
           },
           "default_or_generation": "'{}'::jsonb",
-          "change_contract": "owner save DRAFT; explicit commit LATEST; exact confirmed observation APPLIED; patch current locked row, never whole stale document; exact first copy only; no empty first row; no automatic merge/rebase, preserve independent other paths; U05 direct explicit latest write or exact DRAFT discard, no automatic other copy change.",
+          "change_contract": "owner save DRAFT; explicit commit LATEST; exact confirmed observation APPLIED; patch current locked row, never whole stale document; exact first copy only; no empty first row; no automatic merge/rebase, preserve independent other paths; U05 direct explicit latest write or exact DRAFT discard, no automatic other copy change.; U12 exact per-field APPLIED anchor replacement only with qualified newer order/current binding; I-023 retirement, other copies/lessons unchanged.",
           "constraints": [
             "CHECK ((copies - ARRAY['DRAFT','LATEST','APPLIED']::text[]) = '{}'::jsonb)",
             "CHECK (NOT (copies ? 'DRAFT') OR jsonb_typeof(copies->'DRAFT') = 'object')",
@@ -2086,7 +2086,8 @@
         "record_id"
       ],
       "relationships_and_constraints": [
-        "CHECK ((scope_kind = 'OWNER') = (owner_ref IS NOT NULL))"
+        "CHECK ((scope_kind = 'OWNER') = (owner_ref IS NOT NULL))",
+        "U12 exact QUERY/OBSERVATION/QUALIFICATION proof chain, original UNKNOWN judgment link and I-023 scoped retirement. Protect active APPLIED anchors, retirement proof and unresolved effect refs from normal purge. Actual H04/PG/privileges/load pending."
       ],
       "indexes": [
         {
@@ -2110,7 +2111,7 @@
       ],
       "workload": {
         "data_volume": "H sum intake + outcomes + necessary evidence + incident/measurement; grows with events and retention",
-        "read_profile": "exact proof ID, authorized owner/kind/time, incident and occurrence correlation lookup",
+        "read_profile": "exact proof ID, authorized owner/kind/time, incident and occurrence correlation lookup; direct current anchor_ref lookup to qualified observation/query, exact scope retirement lookup. Actual index/load measurement pending.",
         "write_profile": "append-dominant; controlled minimize/purge only, not ordinary UPDATE",
         "change_characteristics": "no parent FK cascade; business atomic evidence vs pre-effect fence; independent missingness",
         "load_considerations": "log volume/WAL/index retention cost; typed correlation expression index only when actual query warrants",
@@ -2144,7 +2145,9 @@
     "U08 exact work selection and actual route eligibility server-validated; generic support view not permission. Multi-lesson selection independent work groups, no new relation; preaccept end not accepted outcome, one admission set per work.",
     "U09 exact verified field requirements/precedence/guarded price and compact provenance within existing preparation/accepted_inputs JSONB; no duplicate values or archive; explicit reuse through existing copy-save CAS/receipt; source/rule/rights/impact recheck before admission.",
     "U10: no works.approval in default same-transaction explicit approval/admission; history APPROVAL/CONSENT + accepted_inputs.approved_scope_ref suffice. H03 separate waiting stage inactive, no speculative storage. One works.accepted_at for same atomic admitted set, per-goal admission evidence only.",
-    "U11 atomically fence exact one-shot dispatch and all canonical claims before external I/O; READ no write guard, DirectStep stored bundle only; actual attempt independent of consume (ATTEMPT.attempt_verdict only N12). No replay/timeout release. Real PG/IPC/egress HOLD."
+    "U11 atomically fence exact one-shot dispatch and all canonical claims before external I/O; READ no write guard, DirectStep stored bundle only; actual attempt independent of consume (ATTEMPT.attempt_verdict only N12). No replay/timeout release. Real PG/IPC/egress HOLD.",
+    "U12 APPLIED one exact qualification anchor per fact, no duplicate time/order/binding; exact scope/order under TX04A. I-023 retirement proof blocks stale resurrection; no implicit unlink, shared fanout or other copy change. No new SQL column/index/table.",
+    "U12 J-004 atomic terminal judgment and J-017 original ENDED UNKNOWN only; exact causal evidence and separate safe claim release; query outcome, fact, goal result and current state distinct."
   ],
   "holds": [
     "Actual PostgreSQL DDL, restricted writer privileges, typed validation and lock/load NOT_RUN.",
