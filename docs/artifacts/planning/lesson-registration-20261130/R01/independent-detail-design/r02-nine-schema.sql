@@ -1,5 +1,5 @@
 -- R01 nine relation design candidate; not a product migration; MOCK only.
--- Conditional JSONB and cross-row constraints require restricted transactional writer, not enforced by these CHECKs alone.
+-- Cross-row/typed JSONB constraints require verified restricted transaction gateway.
 BEGIN;
 CREATE TABLE accounts (
   account_id uuid NOT NULL,
@@ -45,7 +45,9 @@ CREATE TABLE materials (
   created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (material_id),
   UNIQUE (owner_id, material_id),
-  FOREIGN KEY (owner_id) REFERENCES accounts(account_id)
+  FOREIGN KEY (owner_id) REFERENCES accounts(account_id),
+  CHECK ((storage_state = 'AVAILABLE') = (cleanup IS NULL)),
+  CHECK (storage_state <> 'DISPOSED' OR (cleanup ? 'evidence_id'))
 );
 CREATE INDEX materials_owner_digest_idx ON materials (owner_id, digest);
 
@@ -133,12 +135,12 @@ CREATE TABLE access_contexts (
   cleanup_evidence_id uuid,
   PRIMARY KEY (access_id),
   UNIQUE (owner_id, access_id),
-  UNIQUE (owner_id, context_key, generation),
   FOREIGN KEY (owner_id) REFERENCES accounts(account_id),
   FOREIGN KEY (owner_id, expected_account_id) REFERENCES external_accounts(owner_id, external_account_id),
   FOREIGN KEY (owner_id, verified_account_id) REFERENCES external_accounts(owner_id, external_account_id),
   CHECK (cleanup_state <> 'DISPOSED' OR cleanup_evidence_id IS NOT NULL),
-  CHECK (blocked_at IS NULL OR session_usage IS DISTINCT FROM 'USABLE')
+  CHECK (blocked_at IS NULL OR session_usage IS DISTINCT FROM 'USABLE'),
+  UNIQUE (owner_id, environment, platform_id, context_key, generation)
 );
 CREATE INDEX access_contexts_cleanup_idx ON access_contexts (owner_id, expires_at) WHERE cleanup_state = 'PENDING' OR session_usage = 'USABLE';
 
@@ -169,7 +171,7 @@ CREATE TABLE history (
   record_id uuid NOT NULL,
   scope_kind text NOT NULL CHECK (scope_kind IN ('OWNER', 'SERVICE', 'PRE_ACCOUNT')),
   owner_ref uuid,
-  record_kind text NOT NULL CHECK (record_kind IN ('INTAKE', 'COMMAND', 'PREPARATION', 'APPROVAL', 'ACCEPTANCE', 'ATTEMPT', 'QUERY', 'OBSERVATION', 'JUDGMENT', 'ERROR', 'INCIDENT', 'ACTION', 'MEASUREMENT', 'CLEANUP', 'RETENTION', 'BINDING', 'ACCESS')),
+  record_kind text NOT NULL CHECK (record_kind IN ('INTAKE', 'COMMAND', 'PREPARATION', 'APPROVAL', 'ACCEPTANCE', 'ATTEMPT', 'QUERY', 'OBSERVATION', 'JUDGMENT', 'ERROR', 'INCIDENT', 'ACTION', 'MEASUREMENT', 'CLEANUP', 'RETENTION', 'BINDING', 'ACCESS', 'IDENTITY', 'MUTATION', 'RESPONSE', 'EFFECT', 'OPPORTUNITY', 'CONSENT')),
   occurred_at timestamptz,
   recorded_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
   source jsonb NOT NULL CHECK (jsonb_typeof(source) = 'object'),

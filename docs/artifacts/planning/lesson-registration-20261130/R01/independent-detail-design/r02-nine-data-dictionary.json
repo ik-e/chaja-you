@@ -3,7 +3,7 @@
   "date": "2026-12-01",
   "owner": "R01",
   "task_ref": "TASK-058",
-  "status": "nine_relation_physical_candidate_typed_dictionary",
+  "status": "nine_relation_candidate_semantic_remediation_pending_validation",
   "authority": {
     "ref": "4a9161320b7f3b6d2613f380cc29d0852205f135",
     "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-minimality-review.json"
@@ -610,7 +610,7 @@
             "CHECK (jsonb_typeof(cleanup) = 'object')"
           ],
           "schema_ref": "cleanup",
-          "condition": null,
+          "condition": "required RETIRING/DISPOSED; absent AVAILABLE; actual disposal evidence required DISPOSED",
           "basis": "D01~D12; common and R02 detailed contracts"
         },
         {
@@ -633,7 +633,9 @@
       ],
       "relationships_and_constraints": [
         "UNIQUE (owner_id, material_id)",
-        "FOREIGN KEY (owner_id) REFERENCES accounts(account_id)"
+        "FOREIGN KEY (owner_id) REFERENCES accounts(account_id)",
+        "CHECK ((storage_state = 'AVAILABLE') = (cleanup IS NULL))",
+        "CHECK (storage_state <> 'DISPOSED' OR (cleanup ? 'evidence_id'))"
       ],
       "indexes": [
         {
@@ -788,7 +790,7 @@
           "requiredness": "required",
           "meaning": "검증된 정확 identity evidence history ID",
           "allowed_values": "UUID; non-nil; stable exact identifier",
-          "sample": "00000000-0000-4000-8000-000000000011",
+          "sample": "00000000-0000-4000-8000-000000000021",
           "default_or_generation": "none; supplied by authorized writer",
           "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
           "constraints": [],
@@ -1031,7 +1033,7 @@
           "requiredness": "required",
           "meaning": "정확 identity proof",
           "allowed_values": "UUID; non-nil; stable exact identifier",
-          "sample": "00000000-0000-4000-8000-000000000011",
+          "sample": "00000000-0000-4000-8000-000000000022",
           "default_or_generation": "none; supplied by authorized writer",
           "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
           "constraints": [],
@@ -1112,7 +1114,7 @@
           "requiredness": "nullable_or_conditional",
           "meaning": "레슨 기반 요청의 안정 참조",
           "allowed_values": "UUID; non-nil; stable exact identifier",
-          "sample": null,
+          "sample": "00000000-0000-4000-8000-000000000002",
           "default_or_generation": "none; supplied by authorized writer",
           "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
           "constraints": [],
@@ -1173,7 +1175,7 @@
           "name": "accepted_at",
           "type": "timestamptz",
           "requiredness": "nullable_or_conditional",
-          "meaning": "명령 수락 시각; 미수락 null",
+          "meaning": "한 요청의 정확 수락 집합 원자 확정 시각; 개별 목표 수락 시각 중복 저장 안 함",
           "allowed_values": "finite UTC instant; original event time distinct from ingest time",
           "sample": "2026-12-01T09:00:00Z",
           "default_or_generation": "none; supplied by authorized writer",
@@ -1194,11 +1196,15 @@
               "platform_id": "PL01",
               "goal_key": "PL01-Q01",
               "operation": "READ",
+              "external_account_id": "00000000-0000-4000-8000-000000000004",
               "target": {
-                "kind": "PUBLIC_UNBOUND",
-                "locator": "https://example.invalid/lesson",
-                "path": "/listing",
-                "operation": "READ"
+                "kind": "EXISTING",
+                "target_id": "00000000-0000-4000-8000-000000000005",
+                "path": "/listing"
+              },
+              "query": {
+                "route": "MANAGEMENT",
+                "path": "/listing"
               },
               "disposition": "ACCEPTED"
             }
@@ -1248,21 +1254,16 @@
           "name": "accepted_inputs",
           "type": "jsonb",
           "requiredness": "nullable_or_conditional",
-          "meaning": "수락된 목표별 불변 입력; 키 집합이 수락 집합",
+          "meaning": "수락 목표별 실제 값·효과 계획·동의; 고정 입력 및 수락 집합 정본",
           "allowed_values": "typed object/map accepted_inputs",
           "sample": {
             "00000000-0000-4000-8000-000000000007": {
               "rule_ref": "mock-rule-v1",
-              "apply_values": {
-                "lesson.title": {
-                  "presence": "VALUE",
-                  "value": "보컬 레슨"
-                }
-              },
-              "material_refs": [],
+              "apply_values": {},
               "shared_impact": [],
               "prep_token": "00000000-0000-4000-8000-000000000016",
-              "accepted_at": "2026-12-01T09:00:00Z"
+              "effect_plan": {},
+              "consents": []
             }
           },
           "default_or_generation": "none; supplied by authorized writer",
@@ -1278,7 +1279,7 @@
           "name": "current_state",
           "type": "jsonb",
           "requiredness": "required",
-          "meaning": "목표별 현재 상태·미해결 효과 및 dispatch",
+          "meaning": "목표·효과·현재 dispatch/claim 상태; 효과 계획은 accepted_inputs 참조",
           "allowed_values": "typed object/map current_state",
           "sample": {
             "00000000-0000-4000-8000-000000000007": {
@@ -1286,8 +1287,10 @@
               "result": "CONFIRMED",
               "effects": {},
               "dispatches": {},
-              "ended_at": "2026-12-01T09:00:00Z",
-              "result_evidence_id": "00000000-0000-4000-8000-000000000011"
+              "ended_at": "2026-12-01T09:05:00Z",
+              "result_evidence_id": "00000000-0000-4000-8000-000000000025",
+              "query_result": "RETURNED",
+              "attempt_verdict": "ATTEMPTED"
             }
           },
           "default_or_generation": "'{}'::jsonb",
@@ -1305,7 +1308,7 @@
           "requiredness": "required",
           "meaning": "최근 실제 업무 상태 변경",
           "allowed_values": "finite UTC instant; not CAS",
-          "sample": "2026-12-01T09:00:00Z",
+          "sample": "2026-12-01T09:05:00Z",
           "default_or_generation": "CURRENT_TIMESTAMP",
           "change_contract": "authorized scoped update; immutable identity and accepted input",
           "constraints": [],
@@ -1338,7 +1341,7 @@
         "read_profile": "owner work list narrow, detail exact work/goal; global active/unknown claim lookup across canonical identities",
         "write_profile": "preaccept selection/preparation; atomic accepted input; frequent per-goal state patches; append history",
         "change_characteristics": "same row locks; cold accepted_inputs unchanged; active state bounded by required effects, no whole stale document writes",
-        "load_considerations": "actual JSONB hot rewrite/WAL/TOAST/lock contention and global exact claim scans; compare 10 effect split if measured",
+        "load_considerations": "actual JSONB hot rewrite/WAL/TOAST/lock contention and global exact claim scans; compare 10 effect split if measured; immutable effect plan and typed ref scans; no duplicate hot copy of effect plan",
         "measurement_status": "hypothesis_not_measured"
       },
       "separation_reason": "request/goal/attempt/effect logical semantics preserved by keyed maps and history, reference replay 18/18; no separate physical relation unless proven necessary",
@@ -1425,7 +1428,7 @@
           "name": "context_key",
           "type": "text",
           "requiredness": "required",
-          "meaning": "안정 논리 접근 문맥 식별",
+          "meaning": "환경·플랫폼·소유자 범위의 논리 접근 문맥 키",
           "allowed_values": "nonempty exact UTF-8 string; normalized only by documented contract",
           "sample": "mock-context-1",
           "default_or_generation": "none; supplied by authorized writer",
@@ -1486,15 +1489,15 @@
           "name": "scope",
           "type": "jsonb",
           "requiredness": "required",
-          "meaning": "접근 목적/허용 목표·대상·기간·동의 범위",
+          "meaning": "검증 목적·업무/개별 목표 쌍·대상·기간/동의 범위",
           "allowed_values": "object; schema access_scope; unknown fields rejected unless defined dynamic map",
           "sample": {
             "purpose": "MANAGEMENT_READ",
-            "work_ids": [
-              "00000000-0000-4000-8000-000000000006"
-            ],
-            "goal_ids": [
-              "00000000-0000-4000-8000-000000000007"
+            "goals": [
+              {
+                "work_id": "00000000-0000-4000-8000-000000000006",
+                "goal_id": "00000000-0000-4000-8000-000000000007"
+              }
             ],
             "target_ids": [
               "00000000-0000-4000-8000-000000000005"
@@ -1582,7 +1585,7 @@
           "requiredness": "nullable_or_conditional",
           "meaning": "실제 폐기 증거",
           "allowed_values": "UUID; non-nil; stable exact identifier",
-          "sample": "00000000-0000-4000-8000-000000000011",
+          "sample": "00000000-0000-4000-8000-000000000023",
           "default_or_generation": "none; supplied by authorized writer",
           "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
           "constraints": [],
@@ -1596,12 +1599,12 @@
       ],
       "relationships_and_constraints": [
         "UNIQUE (owner_id, access_id)",
-        "UNIQUE (owner_id, context_key, generation)",
         "FOREIGN KEY (owner_id) REFERENCES accounts(account_id)",
         "FOREIGN KEY (owner_id, expected_account_id) REFERENCES external_accounts(owner_id, external_account_id)",
         "FOREIGN KEY (owner_id, verified_account_id) REFERENCES external_accounts(owner_id, external_account_id)",
         "CHECK (cleanup_state <> 'DISPOSED' OR cleanup_evidence_id IS NOT NULL)",
-        "CHECK (blocked_at IS NULL OR session_usage IS DISTINCT FROM 'USABLE')"
+        "CHECK (blocked_at IS NULL OR session_usage IS DISTINCT FROM 'USABLE')",
+        "UNIQUE (owner_id, environment, platform_id, context_key, generation)"
       ],
       "indexes": [
         {
@@ -1755,7 +1758,7 @@
             "verdict": "COMMITTED",
             "lesson_id": "00000000-0000-4000-8000-000000000002",
             "latest_change_no": 1,
-            "evidence_id": "00000000-0000-4000-8000-000000000011"
+            "evidence_id": "00000000-0000-4000-8000-000000000024"
           },
           "default_or_generation": "none; supplied by authorized writer",
           "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
@@ -1916,13 +1919,19 @@
             "CLEANUP",
             "RETENTION",
             "BINDING",
-            "ACCESS"
+            "ACCESS",
+            "IDENTITY",
+            "MUTATION",
+            "RESPONSE",
+            "EFFECT",
+            "OPPORTUNITY",
+            "CONSENT"
           ],
           "sample": "OBSERVATION",
           "default_or_generation": "none; supplied by authorized writer",
           "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
           "constraints": [
-            "CHECK (record_kind IN ('INTAKE', 'COMMAND', 'PREPARATION', 'APPROVAL', 'ACCEPTANCE', 'ATTEMPT', 'QUERY', 'OBSERVATION', 'JUDGMENT', 'ERROR', 'INCIDENT', 'ACTION', 'MEASUREMENT', 'CLEANUP', 'RETENTION', 'BINDING', 'ACCESS'))"
+            "CHECK (record_kind IN ('INTAKE', 'COMMAND', 'PREPARATION', 'APPROVAL', 'ACCEPTANCE', 'ATTEMPT', 'QUERY', 'OBSERVATION', 'JUDGMENT', 'ERROR', 'INCIDENT', 'ACTION', 'MEASUREMENT', 'CLEANUP', 'RETENTION', 'BINDING', 'ACCESS', 'IDENTITY', 'MUTATION', 'RESPONSE', 'EFFECT', 'OPPORTUNITY', 'CONSENT'))"
           ],
           "schema_ref": null,
           "condition": null,
@@ -1985,7 +1994,9 @@
           "sample": {
             "lesson_id": "00000000-0000-4000-8000-000000000002",
             "target_id": "00000000-0000-4000-8000-000000000005",
-            "work_id": "00000000-0000-4000-8000-000000000007"
+            "work_id": "00000000-0000-4000-8000-000000000006",
+            "goal_id": "00000000-0000-4000-8000-000000000007",
+            "path": "/listing/title"
           },
           "default_or_generation": "none; supplied by authorized writer",
           "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
@@ -2154,10 +2165,11 @@
     "Atomic explicit commit checks expected draft generation and base latest change; preserve APPLIED; close or retain DRAFT by adopted exact save contract, currently R02 closed-on-success candidate; no-change 422 candidate; last-save-token recovery without repeated draft receipt candidate.",
     "All history writes typed, allowlisted and append-only in normal role, transactional effect evidence or durable outbox; no active parent FK cascade. Separate privileged retention path required. Service incidents/intake possible without account. Unknown/missing explicit. Real monitoring/evaluation HOLD.",
     "SQL constraints shown are structural subset. Cross-row JSON schemas, scope/permission, immutability, cycles, claim predicate, access context generation, history proof/retention and command identity enforced by restricted transaction gateway; implementation and database privilege proof pending.",
-    "works: selection keys exactly selected goals; acceptance locks current work/owner/necessary canonical scopes and validates selected/approved/accepted exact sets; accepted_inputs keys equal ACCEPTED dispositions and current_state keys; zero accepted not accepted; held/excluded separate. Frozen input/selection, past attempt and judgment evidence in history; current dispatch/effect fence stays until safely resolved.",
     "All mutable work patches use current locked row and exact goal/effect paths. Global canonical account lock keys acquired in deterministic order before owner/work locks; query all relevant active/unresolved claims including inactive prior owner rows, parent/child/NEW slot/quota. Do not filter by current owner alone. Exact predicate and performance pending real DB tests; no copied claim index as authority.",
-    "Access scope uses exact work/goal IDs via typed JSON and transaction validation, never a singular work_id FK implying only one work. Runtime secret excluded. Cleanup pending survives work end/deletion and restart.",
-    "History field catalog extends PREPARATION/ACCEPTANCE/QUERY/ACCESS; independent occurrence/manifest/measurement/incident/cleanup. Business state transition + required evidence atomic, external pre-effect fence durable; no log-only current state."
+    "History field catalog extends PREPARATION/ACCEPTANCE/QUERY/ACCESS; independent occurrence/manifest/measurement/incident/cleanup. Business state transition + required evidence atomic, external pre-effect fence durable; no log-only current state.",
+    "works acceptance: accepted_inputs keys = selection ACCEPTED keys = current_state keys; immutable selection and exact plan/values/consent; goal effect state keys correspond to effect_plan; no accepted_at duplication; material refs derived from actual input paths; read route separate V12 from V03 target. Exact canonical approval covers actual affected plan, binding guard, values and shared effects.",
+    "Access scope contains exact (work_id,goal_id) pairs, not independent ID sets. Identity proof, generation, account/platform/environment and expiry required before effects; cleanup proof independent. Pending cleanup blocks purge.",
+    "history records distinguish actual request occurrences, response delivery, independent opportunity, identity, effect, judgment and cleanup; per-kind scope/proof typed and purpose-limited; never duplicate full input or raw secret payload."
   ],
   "holds": [
     "H4/H5 external API pair and no-op/auto-save contract final adoption unresolved; do not change existing WIRE",
@@ -2196,5 +2208,55 @@
   "prior_model": {
     "ref": "0efa196c46c6561d60df75a77b4bac97aad9035f",
     "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-physical-data-dictionary.json"
-  }
+  },
+  "semantic_repairs": [
+    {
+      "id": "V01",
+      "issue": "가격 부분 입력",
+      "fix": "가격 3개 항목을 독립 선택값으로; 외부 준비 필수와 내부 저장 유효성 분리",
+      "status": "remediated_in_candidate_validation_pending"
+    },
+    {
+      "id": "V02",
+      "issue": "V03/V12 혼동 및 중복 operation",
+      "fix": "PUBLIC_UNBOUND 제거, query_spec 분리; target_spec은 EXISTING/NEW만, 업무 operation 정본은 selection",
+      "status": "remediated_in_candidate_validation_pending"
+    },
+    {
+      "id": "V03",
+      "issue": "수락 이후 효과 계획 고정 미흡",
+      "fix": "accepted_inputs.effect_plan/consents 고정, current_state에는 참조 및 변화만; 승인 scope 및 binding guard",
+      "status": "remediated_in_candidate_validation_pending"
+    },
+    {
+      "id": "V04",
+      "issue": "관측 자료와 실제 입력 혼용",
+      "fix": "observed_media/observed_credential 구별, 서비스 표시 목록 및 회차 표시 별도, 조건부 전제 판정",
+      "status": "remediated_in_candidate_validation_pending"
+    },
+    {
+      "id": "V05",
+      "issue": "운영 기록 종류/근거 부족",
+      "fix": "IDENTITY/MUTATION/RESPONSE/EFFECT/OPPORTUNITY/CONSENT 유형 추가, 정확 발생·기회·판정·증거",
+      "status": "remediated_in_candidate_validation_pending"
+    },
+    {
+      "id": "V06",
+      "issue": "업무 접근 범위 결합 오류 위험",
+      "fix": "정확 work/goal 쌍, 계정·환경·플랫폼/세대 분리",
+      "status": "remediated_in_candidate_validation_pending"
+    },
+    {
+      "id": "V07",
+      "issue": "중복 정보",
+      "fix": "accepted_at 내부 중복, material_refs 재복제, 효과 계획 hot copy, cleanup.state, 포트폴리오 캡션 독립 중복 제거",
+      "status": "remediated_in_candidate_validation_pending"
+    },
+    {
+      "id": "V08",
+      "issue": "Sample 간 참조 의미 불일치",
+      "fix": "합성 관리 READ fixture, 계정·대상·폐기·명령·관측·판정별 별도 증거 ID",
+      "status": "remediated_in_candidate_validation_pending"
+    }
+  ]
 }
