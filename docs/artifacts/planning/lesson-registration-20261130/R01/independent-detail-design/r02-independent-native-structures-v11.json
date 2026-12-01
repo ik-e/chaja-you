@@ -10,9 +10,9 @@
     "Dynamic APPLIED map uses exact canonical JSON Pointer then exact observation field key. Raw observations use catalog scalar/object type, not VALUE wrapper. Observed raw value may not contain internal material_id; observed_media and observed_credential are separate. Exact proof/rights/field rules require writer and actual provider verification.",
     "All concrete sample fields are illustrative synthetic values. For generic catalog_value sample the chosen field is lesson.title (input) or obs.title (observation); map keys determine actual type. Examples do not establish provider support.",
     "v0.6 supersedes retired confirmed_fact/observation_pointer; no per-field timestamps/refs in APPLIED.",
-    "pinned_schema_ref/pinned_items preserve exact existing definitions by ref; type samples for unresolved provider-specific shapes are explicitly not complete positive fixtures.",
     "Record source environment and qualification records are explicit; no infer actual proof from source.kind.",
-    "Named native_schema_ref resolves to #/$defs in r01-independent-native-schema-v11.json; cross-field and business validation required. No legacy schema fallback."
+    "Named native_schema_ref resolves to #/$defs in r01-independent-native-schema-v11.json; cross-field and business validation required. No legacy schema fallback.",
+    "Native_schema_ref field or object uses one active native schema. Synthetic placeholder samples are documentation references only, not valid positive fixtures; row sample uses concrete referenced schema sample. Settings schema_version v1 remains separate from lesson_content v2."
   ],
   "schemas": {
     "material_ref": {
@@ -113,7 +113,8 @@
         }
       ],
       "conditions": [
-        "exactly one material_id/public_url; owner and rights verified; no auto-import observed media"
+        "exactly one material_id/public_url; owner and rights verified; no auto-import observed media",
+        "Exactly one material_id or public_url; scope/rights evidence validated before use."
       ],
       "sample": {
         "material_id": "00000000-0000-4000-8000-000000000003",
@@ -2037,7 +2038,7 @@
           "name": "target",
           "meaning": "정확 대상/조회 지정",
           "requiredness": "optional_or_conditional",
-          "condition": "required mutation; optional READ when exact query scope is otherwise provided",
+          "condition": "required mutation; READ exact EXISTING or exact locator/collection or prior effect; no NEW for READ",
           "change_contract": "authorized scoped change; schema applies at every write",
           "type": "ref",
           "ref": "target_spec",
@@ -2134,7 +2135,8 @@
       ],
       "conditions": [
         "mutation requires exact target; READ requires query and exact target or collection/locator; no target type PUBLIC_UNBOUND; verified account and scope before managed acceptance; HELD/EXCLUDED reason required",
-        "Frozen accepted selection canonical; DISCOVERY not accepted, no fake target/account when exact public read permitted."
+        "Frozen accepted selection canonical; DISCOVERY not accepted, no fake target/account when exact public read permitted.",
+        "EFFECT with exact canonical work/goal/effect may have no target_id/locator when prior effect was targetless; resolve only authorized prior effect."
       ],
       "sample": {
         "platform_id": "PL01",
@@ -2255,7 +2257,7 @@
           "name": "rule_ref",
           "meaning": "고정 규칙/evidence revision",
           "requiredness": "required",
-          "condition": "optional unless stated",
+          "condition": "required applicable exact versioned goal rule, even no information",
           "change_contract": "authorized scoped change; schema applies at every write",
           "type": "string",
           "range": "nonempty UTF-8; platform limits only from versioned verified rules",
@@ -2263,36 +2265,15 @@
           "minLength": 1
         },
         {
-          "name": "input_change_no",
-          "meaning": "필요한 최신 변경 식별",
-          "requiredness": "optional_or_conditional",
-          "condition": "when actual relevant LATEST basis; derive from i2_basis if redundant; no legacy requirement",
-          "change_contract": "authorized scoped change; schema applies at every write",
-          "type": "integer",
-          "range": "safe integer 0..9007199254740991 in JSON; no rounding",
-          "sample": 1,
-          "minimum": 0,
-          "maximum": 9007199254740991
-        },
-        {
           "name": "apply_values",
           "meaning": "업무 실제 적용 입력",
           "requiredness": "required",
           "condition": "optional unless stated",
           "change_contract": "authorized scoped change; schema applies at every write",
-          "type": "map",
-          "range": "keys input_field_key; each value typed; unknown keys rejected when catalogued",
+          "type": "native_schema_ref",
+          "range": "closed typed final fields; only VALUE/CLEAR; no PATCH",
           "sample": {},
-          "key": "input_field_key",
-          "value": {
-            "type": "catalog_value",
-            "domain": "input",
-            "range": "typed by catalog field key; exact presence; no arbitrary extra values",
-            "sample": {
-              "presence": "VALUE",
-              "value": "보컬 레슨"
-            }
-          }
+          "ref": "InputFields"
         },
         {
           "name": "issues",
@@ -2340,13 +2321,11 @@
           "condition": "optional unless stated",
           "change_contract": "authorized scoped change; schema applies at every write",
           "type": "array",
-          "range": "ordered unless explicitly a set; length >= 0",
+          "range": "exact typed affected resources",
           "sample": [],
           "items": {
-            "type": "string",
-            "range": "UUID; exact non-nil identity",
-            "sample": "00000000-0000-4000-8000-000000000011",
-            "format": "uuid"
+            "type": "ref",
+            "ref": "impact_locator"
           },
           "minItems": 0
         },
@@ -2426,7 +2405,8 @@
       ],
       "conditions": [
         "all actual material references are canonical inside typed apply_values, including work-specific material roles; derive ref protection from those values, no duplicate material_refs array",
-        "FC06: accepted inputs contain final typed values; never PATCH, only exact frozen selection + admission; remove accepted goal preparation atomically."
+        "FC06: accepted inputs contain final typed values; never PATCH, only exact frozen selection + admission; remove accepted goal preparation atomically.",
+        "ReviewView derived from same canonical final values and effect_plan; server computes review digests. Keep only minimum provenance to explain actual approval; never assume raw text reconstruction."
       ],
       "sample": {
         "rule_ref": "mock-rule-v1",
@@ -2481,7 +2461,10 @@
       "range": "named native JSON schema and semantic gateway conditions",
       "sample": {
         "00000000-0000-4000-8000-000000000007": "00000000-0000-4000-8000-000000000040"
-      }
+      },
+      "conditions": [
+        "goal UUID -> immutable APPROVAL history record reference; no duplicate approval content; if same transaction W04 approval evidence directly frozen, no pending pointer necessary."
+      ]
     },
     "accepted_input": {
       "type": "object",
@@ -2505,19 +2488,10 @@
           "requiredness": "required",
           "condition": "optional unless stated",
           "change_contract": "authorized scoped change; schema applies at every write",
-          "type": "map",
-          "range": "keys input_field_key; each value typed; unknown keys rejected when catalogued",
+          "type": "native_schema_ref",
+          "range": "closed typed final fields; only VALUE/CLEAR; no PATCH",
           "sample": {},
-          "key": "input_field_key",
-          "value": {
-            "type": "catalog_value",
-            "domain": "input",
-            "range": "typed by catalog field key; exact presence; no arbitrary extra values",
-            "sample": {
-              "presence": "VALUE",
-              "value": "보컬 레슨"
-            }
-          }
+          "ref": "InputFields"
         },
         {
           "name": "shared_impact",
@@ -2526,13 +2500,11 @@
           "condition": "optional unless stated",
           "change_contract": "authorized scoped change; schema applies at every write",
           "type": "array",
-          "range": "ordered unless explicitly a set; length >= 0",
+          "range": "exact typed affected resources",
           "sample": [],
           "items": {
-            "type": "string",
-            "range": "UUID; exact non-nil identity",
-            "sample": "00000000-0000-4000-8000-000000000011",
-            "format": "uuid"
+            "type": "ref",
+            "ref": "impact_locator"
           },
           "minItems": 0
         },
@@ -2640,7 +2612,9 @@
         "exact accepted input only; no mutable latest pointer",
         "all actual material references are canonical inside typed apply_values, including work-specific material roles; derive ref protection from those values, no duplicate material_refs array",
         "per-goal admission.accepted_at; works.accepted_at first accepted, not all goal times; freeze exact goal basis",
-        "FC06: accepted inputs contain final typed values; never PATCH, only exact frozen selection + admission; remove accepted goal preparation atomically."
+        "FC06: accepted inputs contain final typed values; never PATCH, only exact frozen selection + admission; remove accepted goal preparation atomically.",
+        "ReviewView derived from same canonical final values and effect_plan; server computes review digests. Keep only minimum provenance to explain actual approval; never assume raw text reconstruction.",
+        "Mutation approved_scope_ref required and valid evidence; READ no mutation approval or planned effects; non-information mutation may not have prep_token or i2_basis."
       ],
       "sample": {
         "rule_ref": "mock-rule-v1",
@@ -3308,7 +3282,8 @@
       ],
       "conditions": [
         "goal result from all required effects/query, not one attempt; ENDED may be rejudged with new evidence; no forced successful aggregation",
-        "keys effects = accepted effect_plan keys while retained; query result != observed facts; derive mutation goal attempt verdict from effect/attempt evidence; result judgment uses all required effects"
+        "keys effects = accepted effect_plan keys while retained; query result != observed facts; derive mutation goal attempt verdict from effect/attempt evidence; result judgment uses all required effects",
+        "Terminal judgment may update only with independently qualified new exact evidence; phase ENDED remains, no replay or reopening."
       ],
       "sample": {
         "phase": "ENDED",
@@ -4433,12 +4408,13 @@
             ]
           },
           "requiredness": "optional_or_conditional",
-          "condition": "required if no exact immutable query reference; QUERY event proof links exact scope",
+          "condition": "required if no exact frozen query reference; purpose and prior effect must be reconstructable without guess",
           "change_contract": "typed scope; no secret; no duplicate frozen query"
         }
       ],
       "conditions": [
-        "Query purpose/request derive from exact frozen selection or store minimal query for discovery/readback. query_ref=record_id; environment/time from existing history; separate from ST06."
+        "Query purpose/request derive from exact frozen selection or store minimal query for discovery/readback. query_ref=record_id; environment/time from existing history; separate from ST06.",
+        "For independent manual status/effect/discovery purposes only; INTERNAL history for own reads can be recorded under separate relevant event kind, not external query."
       ],
       "sample": {
         "query_result": "RETURNED",
@@ -5774,7 +5750,7 @@
           "name": "logical_effect_key",
           "type": "string",
           "meaning": "canonical effect key independent of request_key",
-          "range": "nonempty UTF-8 exact opaque/registry string; pinned range if legacy",
+          "range": "nonempty UTF-8 exact opaque/registry string",
           "sample": "MOCK|account-a|target-a|SUBMIT|scope-a",
           "requiredness": "required",
           "condition": "always unless stated",
@@ -6582,7 +6558,7 @@
           "name": "reason_code",
           "type": "string",
           "meaning": "보류 또는 판단 이유",
-          "range": "nonempty UTF-8 exact opaque/registry string; pinned range if legacy",
+          "range": "nonempty UTF-8 exact opaque/registry string",
           "sample": "WORK_PERMISSION_UNVERIFIED",
           "requiredness": "optional_or_conditional",
           "condition": "required HELD",
@@ -6598,7 +6574,8 @@
         "route": "HELD",
         "support_refs": [],
         "allowance_refs": [],
-        "permission_refs": []
+        "permission_refs": [],
+        "reason_code": "WORK_PERMISSION_UNVERIFIED"
       }
     },
     "receipt_resolution": {
@@ -6821,7 +6798,7 @@
           "name": "lease_ref",
           "type": "string",
           "meaning": "nonsecret worker lease identity",
-          "range": "nonempty UTF-8 exact opaque/registry string; pinned range if legacy",
+          "range": "nonempty UTF-8 exact opaque/registry string",
           "sample": "lease-a",
           "requiredness": "required",
           "condition": "always unless stated",
@@ -6846,7 +6823,7 @@
           "name": "permit_ref",
           "type": "string",
           "meaning": "nonsecret permit identity, never capability",
-          "range": "nonempty UTF-8 exact opaque/registry string; pinned range if legacy",
+          "range": "nonempty UTF-8 exact opaque/registry string",
           "sample": "permit-a",
           "requiredness": "required",
           "condition": "always unless stated",
@@ -6869,7 +6846,7 @@
           "name": "fence_ref",
           "type": "string",
           "meaning": "durable fence identity",
-          "range": "nonempty UTF-8 exact opaque/registry string; pinned range if legacy",
+          "range": "nonempty UTF-8 exact opaque/registry string",
           "sample": "fence-a",
           "requiredness": "required",
           "condition": "always unless stated",
@@ -6934,7 +6911,7 @@
           "name": "reason",
           "type": "string",
           "meaning": "정확 판단 이유",
-          "range": "nonempty UTF-8 exact opaque/registry string; pinned range if legacy",
+          "range": "nonempty UTF-8 exact opaque/registry string",
           "sample": "CALL_BOUNDARY_UNCERTAIN",
           "requiredness": "optional_or_conditional",
           "condition": "required unknown/disputed",
@@ -6976,7 +6953,7 @@
           "type": "string",
           "meaning": "검증 가능한 영향 참조",
           "range": "nonempty opaque signed/verified impact reference",
-          "sample": "00000000-0000-4000-8000-000000000030",
+          "sample": "impact-a",
           "requiredness": "required",
           "condition": "always unless stated",
           "change_contract": "authorized scoped writer, immutable for accepted/history evidence; no arbitrary client assertion",
@@ -7044,7 +7021,7 @@
           "name": "domain_ref",
           "type": "string",
           "meaning": "same owner/binding/path/field ordering domain",
-          "range": "nonempty UTF-8 exact opaque/registry string; pinned range if legacy",
+          "range": "nonempty UTF-8 exact opaque/registry string",
           "sample": "mock-order-title",
           "requiredness": "required",
           "condition": "always unless stated",
@@ -7056,7 +7033,7 @@
           "name": "rule_ref",
           "type": "string",
           "meaning": "비교 규칙 revision",
-          "range": "nonempty UTF-8 exact opaque/registry string; pinned range if legacy",
+          "range": "nonempty UTF-8 exact opaque/registry string",
           "sample": "mock-order-v1",
           "requiredness": "required",
           "condition": "always unless stated",
@@ -7108,7 +7085,7 @@
           "name": "verifier_ref",
           "type": "string",
           "meaning": "인가된 독립 검증 책임",
-          "range": "nonempty UTF-8 exact opaque/registry string; pinned range if legacy",
+          "range": "nonempty UTF-8 exact opaque/registry string",
           "sample": "mock-verifier",
           "requiredness": "required",
           "condition": "always unless stated",
@@ -7120,7 +7097,7 @@
           "name": "policy_ref",
           "type": "string",
           "meaning": "검증 규칙/버전",
-          "range": "nonempty UTF-8 exact opaque/registry string; pinned range if legacy",
+          "range": "nonempty UTF-8 exact opaque/registry string",
           "sample": "mock-policy-v1",
           "requiredness": "required",
           "condition": "always unless stated",
@@ -7230,7 +7207,7 @@
           "name": "manifest_revision",
           "type": "string",
           "meaning": "고정 manifest version",
-          "range": "nonempty UTF-8 exact opaque/registry string; pinned range if legacy",
+          "range": "nonempty UTF-8 exact opaque/registry string",
           "sample": "mock-manifest-v1",
           "requiredness": "required",
           "condition": "always unless stated",
@@ -7242,7 +7219,7 @@
           "name": "build_ref",
           "type": "string",
           "meaning": "검증 빌드",
-          "range": "nonempty UTF-8 exact opaque/registry string; pinned range if legacy",
+          "range": "nonempty UTF-8 exact opaque/registry string",
           "sample": "mock-build",
           "requiredness": "required",
           "condition": "always unless stated",
@@ -7254,7 +7231,7 @@
           "name": "contract_ref",
           "type": "string",
           "meaning": "고정 계약 version",
-          "range": "nonempty UTF-8 exact opaque/registry string; pinned range if legacy",
+          "range": "nonempty UTF-8 exact opaque/registry string",
           "sample": "mock-contract",
           "requiredness": "required",
           "condition": "always unless stated",
@@ -7266,7 +7243,7 @@
           "name": "instrument_ref",
           "type": "string",
           "meaning": "계측 version",
-          "range": "nonempty UTF-8 exact opaque/registry string; pinned range if legacy",
+          "range": "nonempty UTF-8 exact opaque/registry string",
           "sample": "mock-instrument",
           "requiredness": "required",
           "condition": "always unless stated",
@@ -7278,7 +7255,7 @@
           "name": "scenario_ref",
           "type": "string",
           "meaning": "정확 scenario/stage reference",
-          "range": "nonempty UTF-8 exact opaque/registry string; pinned range if legacy",
+          "range": "nonempty UTF-8 exact opaque/registry string",
           "sample": "mock-scenario-v1",
           "requiredness": "required",
           "condition": "always unless stated",
@@ -7299,86 +7276,13 @@
       }
     },
     "impact_locator": {
-      "type": "object",
-      "meaning": "typed exact affected resource",
-      "additional_properties": false,
-      "fields": [
-        {
-          "name": "kind",
-          "type": "string",
-          "meaning": "영향 대상 종류",
-          "range": [
-            "ACCOUNT",
-            "LESSON",
-            "DRAFT",
-            "WORK",
-            "GOAL",
-            "EXTERNAL_ACCOUNT",
-            "TARGET",
-            "BINDING",
-            "ACCESS",
-            "MATERIAL",
-            "EFFECT"
-          ],
-          "enum": [
-            "ACCOUNT",
-            "LESSON",
-            "DRAFT",
-            "WORK",
-            "GOAL",
-            "EXTERNAL_ACCOUNT",
-            "TARGET",
-            "BINDING",
-            "ACCESS",
-            "MATERIAL",
-            "EFFECT"
-          ],
-          "requiredness": "required",
-          "condition": "always",
-          "sample": "WORK",
-          "change_contract": "exact action scope"
-        },
-        {
-          "name": "ref",
-          "type": "string",
-          "format": "uuid",
-          "meaning": "정확 native resource id",
-          "range": "non-nil UUID",
-          "requiredness": "required",
-          "condition": "always",
-          "sample": "00000000-0000-4000-8000-000000000006",
-          "change_contract": "owner-scoped exact reference"
-        },
-        {
-          "name": "work_id",
-          "type": "string",
-          "format": "uuid",
-          "meaning": "goal/effect parent work",
-          "range": "non-nil UUID",
-          "requiredness": "optional_or_conditional",
-          "condition": "required for GOAL/EFFECT",
-          "sample": "00000000-0000-4000-8000-000000000006",
-          "change_contract": "exact parent"
-        },
-        {
-          "name": "goal_id",
-          "type": "string",
-          "format": "uuid",
-          "meaning": "effect parent goal",
-          "range": "non-nil UUID",
-          "requiredness": "optional_or_conditional",
-          "condition": "required for EFFECT",
-          "sample": "00000000-0000-4000-8000-000000000007",
-          "change_contract": "exact parent"
-        }
-      ],
+      "type": "native_schema_ref",
+      "ref": "ImpactLocator",
+      "meaning": "exact typed impact resource, including binding scope and goal/effect parents",
       "sample": {
         "kind": "WORK",
         "ref": "00000000-0000-4000-8000-000000000006"
-      },
-      "conditions": [
-        "distinct resource kind and exact parent scope; BINDING exact token with scoped target/lesson in enclosing impact; never infer effect from generic ID"
-      ]
+      }
     }
   },
   "field_catalog": {
@@ -7942,7 +7846,7 @@
       "change_contract": "DRAFT/LATEST explicit scoped input; APPLIED only independent exact observation if applicable"
     },
     "platform.question_choices": {
-      "key": "verified_question_id",
+      "key": "platform.question_choices",
       "meaning": "검증 질문 ID별 복수 선택값",
       "type": "map",
       "range": "keys verified_question_id; each value typed; unknown keys rejected when catalogued",
@@ -8482,7 +8386,7 @@
       "change_contract": "DRAFT/LATEST explicit scoped input; APPLIED only independent exact observation if applicable"
     },
     "obs.statistics": {
-      "key": "approved_metric_key",
+      "key": "obs.statistics",
       "meaning": "명시 승인 범위의 통계; 범위 외 기본 제외",
       "type": "map",
       "range": "keys approved_metric_key; each value typed; unknown keys rejected when catalogued",
@@ -8588,7 +8492,7 @@
     }
   },
   "sources": {
-    "field_catalog": "r02-physical-v07-json-schemas.json (meaning only)",
+    "field_catalog": "r02-physical-v07-json-schemas.json (semantic history, not active contract)",
     "native_exchange": "r01-independent-native-schema-v11.json"
   }
 }
