@@ -8727,7 +8727,1320 @@
         "W05-Q06",
         "W05-Q07"
       ],
-      "status": "NOT_STARTED"
+      "status": "DESIGN_REVIEW_COMPLETE_CONDITIONAL_IMPLEMENTATION",
+      "review": {
+        "unit": "U13",
+        "base": "922fae7f9ed84f7758af83a60b01fa5f3121de37",
+        "source": {
+          "stories": [
+            "US45",
+            "US46",
+            "US47",
+            "US48"
+          ],
+          "actions": [
+            "E-013",
+            "E-014",
+            "E-015",
+            "E-016",
+            "E-017",
+            "E-021",
+            "F-014",
+            "F-015",
+            "F-016",
+            "F-017",
+            "I-019",
+            "I-023",
+            "N12",
+            "J-004",
+            "K-001",
+            "K-002",
+            "K-003",
+            "K-004",
+            "K-005",
+            "K-006",
+            "K-007",
+            "K-008",
+            "K-009",
+            "K-010",
+            "K-011",
+            "K-012",
+            "K-013",
+            "K-014",
+            "K-015",
+            "K-016",
+            "K-017",
+            "K-018",
+            "K-019",
+            "K-020",
+            "K-021",
+            "K-022",
+            "K-023",
+            "K-024",
+            "K-025",
+            "K-026",
+            "K-027",
+            "K-028",
+            "K-029",
+            "K-030",
+            "K-031",
+            "K-032",
+            "K-033",
+            "K-034",
+            "K-035",
+            "K-037",
+            "K-044",
+            "K-101",
+            "K-102",
+            "N16",
+            "N17",
+            "W05-Q05",
+            "W05-Q06",
+            "W05-Q07"
+          ],
+          "state": [
+            "ST01",
+            "ST02",
+            "ST03",
+            "ST11",
+            "ST12",
+            "ST13",
+            "ST14",
+            "ST15",
+            "ST16"
+          ],
+          "policies": [
+            "CP-02",
+            "CP-04",
+            "CP-06",
+            "CP-11",
+            "CP-12",
+            "CP-13",
+            "CP-14",
+            "CP-17"
+          ],
+          "errors": [
+            "EP07",
+            "EP08",
+            "EP11",
+            "EP12"
+          ],
+          "amendments": [
+            "AM04",
+            "AM06",
+            "AM08",
+            "INT-01",
+            "INT-02",
+            "INT-03",
+            "IV01"
+          ]
+        },
+        "findings": [
+          {
+            "id": "U13-F1",
+            "issue": "기존 삭제 제한 컬럼과 명령 예약이 중복되고 계정/레슨만 별도 제한을 갖는 문제",
+            "fix": "Use existing exact confirmed RESERVED command scope as single pre-admission restriction for all four internal retirement/unlink operations, atomically serialize with admission; terminal known rejection closes own restriction, uncertainty remains. Remove accounts.deletion_gate and lessons.deletion_gate; keep external_accounts.access_restriction for actual account-wide security independently."
+          },
+          {
+            "id": "U13-F2",
+            "issue": "삭제 영향·수락·정리 완료·물리 파기 혼동 및 동일 영향 참조의 다른 대상 재사용 위험",
+            "fix": "Typed operation/root/incarnation impact and scoped blockers; verify exact authorized impact again under shared lock; COMMITTED retirement means DELETING acceptance only, A26 minimal current lesson status; no post-account-loss generic result lookup; final closure separately qualified."
+          },
+          {
+            "id": "U13-F3",
+            "issue": "연결 해제/접근 철회/외부 삭제 및 다른 공유 참조의 영향 혼동",
+            "fix": "Exact account unlink preserves target links/APPLIED; target unlink retires exact binding/APPLIED only; fresh qualified reattach gets new token; actual rights loss immediate exact generation fence with in-flight unknown protection. Shared unchanged material/identity alone not actual incompatibility."
+          },
+          {
+            "id": "U13-F4",
+            "issue": "진행 업무/자료·증거 참조와 논리 삭제·물리 폐기 간 보호 경계 부족",
+            "fix": "K-025 applies before all four acceptance boundaries; existing accepted work immutable, safe end/proof protection before retirement. Preserve unresolved claim/receipt/active anchor and protected shared references; actual disposal proof exact generation/reservation; H04 physical retention/legal/backup conditions still held."
+          }
+        ],
+        "changes": [
+          "r01-independent-native-schema-v11.json",
+          "r02-independent-native-structures-v11.json",
+          "r02-independent-native-dictionary-v11.json",
+          "r02-independent-native-schema-v11.sql",
+          "r01-independent-purpose-first-v11.json",
+          "r01-independent-native-trace-v11.json"
+        ],
+        "structure": {
+          "relations_before": 9,
+          "relations_after": 9,
+          "columns_before": 99,
+          "columns_after": 97,
+          "removed": [
+            "accounts.deletion_gate",
+            "lessons.deletion_gate"
+          ],
+          "routes": 40,
+          "logical_screens": 8,
+          "logical_components": 11,
+          "stories": 48,
+          "actions": 349
+        },
+        "shared_impacts": [
+          "TX01A/B, TX02A/B, TX03A, TX04A share exact current authority, retirement conflict and reference protections; actual security fence independent.",
+          "U14 exact error and evidence projection, minimum operational records and retention purposes; no automatic monitoring or post-loss disclosure.",
+          "U15 full schema/fixture/DDL/contract regression, current human review and index update. Earlier summary counts are historical and not final active schema counts."
+        ],
+        "validation": {
+          "method": "Executed selected JSON Schema subset fixtures, structural comparison of exact staged blobs, pinned common source checks, illustrative sequential decision models, then refined actual affected-resource conflict checks and unchanged structural shapes. No official full validator, SQL execution, actual concurrent locking, IPC/runtime/HTTP/UI/provider or actual deletion. Model tests demonstrate selected contract cases only.",
+          "artifact_blobs": {
+            "r01-independent-native-schema-v11.json": "d09bbabcde5143faaab2bf88f84c738626e11f7a",
+            "r02-independent-native-structures-v11.json": "f968672a810f1093d60d0b36d7bcb1e6e89847fd",
+            "r02-independent-native-dictionary-v11.json": "c6ae2127b733b6b76ee2f5a78fa0b2cb56f96d08",
+            "r02-independent-native-schema-v11.sql": "f8e56f26d15a13b3a734b1083d37a2ae4c2b1677",
+            "r01-independent-purpose-first-v11.json": "cdd061ed3c3ab5506d9fd380f97ecb878ea8824d",
+            "r01-independent-native-trace-v11.json": "5e1b4b8ba483be51c2ec89f7c1d41a2935643c94"
+          },
+          "groups": [
+            {
+              "group": "schema_and_structure",
+              "passed": 99,
+              "total": 99,
+              "basis": "Selected JSON Schema keyword subset and exact staged structural comparison. Final shared-reference refinement changes only guard/conditions/constraint prose; its unchanged shape checks recorded below."
+            },
+            {
+              "group": "common_source",
+              "passed": 11,
+              "total": 11
+            },
+            {
+              "group": "illustrative_decision_model",
+              "passed": 89,
+              "total": 89,
+              "basis": "Illustrative sequential transition cases, not a concurrency implementation. Initial root-overlap model did not distinguish unaffected shared material sufficiently; narrower actual-incompatibility model and explicit shared cases below supersede its overlap predicate."
+            },
+            {
+              "group": "shared_scope_refinement",
+              "passed": 23,
+              "total": 23
+            }
+          ],
+          "tests": [
+            {
+              "id": "locator lesson",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "locator account",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "locator external account",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "locator target",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "locator binding",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "locator draft",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "locator access",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "locator effect",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "binding no incarnation target",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "binding no scope",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "access no generation",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "access invalid generation",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "draft no generation",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "draft no lesson",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "effect no goal",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "effect no work",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "latest no revision",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "latest exact revision",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "impact exact operation LESSON_RETIRE",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "impact exact operation ACCOUNT_RETIRE",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "impact exact operation ACCOUNT_UNLINK",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "impact exact operation TARGET_UNLINK",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "impact exact operation EXTERNAL_DELETE",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "impact wrong operation root",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "impact missing operation",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "impact missing verified ref",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "impact empty reference",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "typed blocker reason",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "blocker no reason",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "legacy bare blocker disallowed",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "A26 active impact",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "A26 wrong operation",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "A26 deleting status",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "A26 deleting reason missing",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "A26 deleted minimal",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "A26 no deleted content",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "stored command LESSON_RETIRE",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "command LESSON_RETIRE missing lesson_id",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "command LESSON_RETIRE missing impact",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "stored command ACCOUNT_RETIRE",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "command ACCOUNT_RETIRE missing impact",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "stored command ACCOUNT_UNLINK",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "command ACCOUNT_UNLINK missing external_account_id",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "command ACCOUNT_UNLINK missing impact",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "stored command TARGET_UNLINK",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "command TARGET_UNLINK missing lesson_id",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "command TARGET_UNLINK missing impact",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "stored command ACCESS_REVOKE",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "command ACCESS_REVOKE missing access_id",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "account retire no fake lesson",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "target unlink exact token",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "target unlink exact scope",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "revoke no impact token",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "other command no deletion impact",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "approved immutable impact evidence",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "committed without impact evidence",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "committed wrong operation",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "committed with blockers",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "reject not approved evidence",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "other mutation unchanged",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "retire committed receipt",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "no invented final lifecycle in receipt",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "retire reject needs resolution",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "retire rejected proof",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "cleanup disposed proof",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "cleanup no verification",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "cleanup unknown needs reason",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "cleanup unknown separate",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "retention hold reason",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "retention hold no reason",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "purge no evidence",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "purge typed evidence shape only",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "actual account restriction sample",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "actual restriction no account scope",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "restriction not deletion impact",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "impact basis sample",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "U12 APPLIED anchor preserved",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "U12 APPLIED no anchor still invalid",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "all local refs resolve",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "all dictionary storage schema refs resolve",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "all dictionary validation refs resolve",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "U13 exact 58 action coverage",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "U13 no extra actions",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "U13 no duplicate action",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "all source action IDs unchanged",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "same story counts",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "same route identities and paths",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "same component/screen counts",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "physical 9 tables 97 columns",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "only two removed SQL lines",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "only intended redundant fields removed",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "no added column",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "no legacy Store_deletion_gate",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "actual access restriction remains",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "current A26 typed response",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "U12 purpose boundary unchanged",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "U12 trace boundary unchanged",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "U13 all trace routes present",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "U13 all trace actions present",
+              "group": "schema_and_structure",
+              "pass": true
+            },
+            {
+              "id": "pinned common baseline",
+              "group": "common_source",
+              "pass": true
+            },
+            {
+              "id": "pinned common story",
+              "group": "common_source",
+              "pass": true
+            },
+            {
+              "id": "pinned common state",
+              "group": "common_source",
+              "pass": true
+            },
+            {
+              "id": "pinned common concepts",
+              "group": "common_source",
+              "pass": true
+            },
+            {
+              "id": "pinned common errors",
+              "group": "common_source",
+              "pass": true
+            },
+            {
+              "id": "pinned common policy",
+              "group": "common_source",
+              "pass": true
+            },
+            {
+              "id": "all U13 original source actions",
+              "group": "common_source",
+              "pass": true
+            },
+            {
+              "id": "pinned integration repair IV01",
+              "group": "common_source",
+              "pass": true
+            },
+            {
+              "id": "pre-admission gate in all four common sequences",
+              "group": "common_source",
+              "pass": true
+            },
+            {
+              "id": "common policy authority exists",
+              "group": "common_source",
+              "pass": true
+            },
+            {
+              "id": "logical closure state transitions present",
+              "group": "common_source",
+              "pass": true
+            },
+            {
+              "id": "preview creates no fence",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "admit after preview",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "unconfirmed deletion no reservation",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "invalid impact no reservation",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "no fence on invalid request",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "delete first reserve",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "conflicting new admission blocked",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "unrelated same owner admission",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "other owner not blocked",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "same key pending replay",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "different digest same key conflict",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "uncertain processing retains fence",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "uncertain no second admission",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "safe internal acceptance",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "lifecycle before cleanup",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "after accepted reservation closed lifecycle blocks",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "same key terminal replay",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "replay only one internal effect",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "admission first ordinary delete rejected",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "ordinary deletion does not cancel existing",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "rejected no lifecycle effect",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "known rejection no longer fence",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "ENDED without reference protection insufficient",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "safe ended and protected allows new explicit request",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "changed impact no silent scope expansion",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "rejected old key remains terminal",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "other overlapping reservation blocker",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "only own fence removed",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "remaining overlapping fence still blocks",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "exclude own reservation on safe decision",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "link end blocks later bound admission",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "account pending blocks all exact owner new work",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "other owner unaffected",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "account acceptance",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "account new OWN use denied",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "affected unaccepted preparation can end",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "affected prep no accepted outcome",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "unrelated prep preserved",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "qualified complete logical retirement",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "required closure unknown copiesAbsent",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "required closure unknown relationsEnded",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "required closure unknown refsProtected",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "required closure unknown requiredSecurity",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "required closure unknown proof",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "no leap ACTIVE to DELETED",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "deleted not reactivated",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "account unlink preserves bindings",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "account unlink preserves APPLIED",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "account unlink no external delete",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "account unlink dependent access fence",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "unrelated access untouched",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "exact target unlink only one binding",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "shared other APPLIED retained",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "target unlink leaves external object",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "fresh token reattach",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "relink no old APPLIED restore",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "stale token reattach denied",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "no intent no reattach",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "no verification no reattach",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "actual revoke immediate fence",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "inflight no inferred absence",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "no-session runtime still pending",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "no sensitive runtime no invented disposal",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "qualified exact disposal",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "stale generation proof rejected",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "no actual proof remains pending",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "unqualified proof remains pending",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "disposed does not reopen",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "material reference protects DRAFT",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "material reference protects LATEST",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "material reference protects OTHER_LESSON",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "material reference protects ACCEPTED_FROZEN",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "material reference protects ACTIVE_PROOF",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "material reference protects UNRESOLVED_CLAIM",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "material reference protects LEGAL_HOLD",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "H04 hold does not activate purge",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "eligible retiring reservation",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "new reference to RETIRING blocked",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "actual material disposal evidence",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "stale material reservation",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "unknown physical cleanup",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "active exact newer observation",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "no late APPLIED resurrection retired lesson",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "no late APPLIED resurrection unlinked binding",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "old binding cannot apply on fresh incarnation",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "authorized active owner receipt lookup",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "deleting account no postloss generic result",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "receipt key not foreign authorization",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "deleted account no general receipt",
+              "group": "illustrative_decision_model",
+              "pass": true
+            },
+            {
+              "id": "same lesson conflicts",
+              "group": "shared_scope_refinement",
+              "pass": true
+            },
+            {
+              "id": "retained shared material not conflict",
+              "group": "shared_scope_refinement",
+              "pass": true
+            },
+            {
+              "id": "other binding on shared target not conflict",
+              "group": "shared_scope_refinement",
+              "pass": true
+            },
+            {
+              "id": "exact selected binding conflicts",
+              "group": "shared_scope_refinement",
+              "pass": true
+            },
+            {
+              "id": "shared effect touches retiring binding",
+              "group": "shared_scope_refinement",
+              "pass": true
+            },
+            {
+              "id": "shared impact on other unaffected relation",
+              "group": "shared_scope_refinement",
+              "pass": true
+            },
+            {
+              "id": "unlinked account denies first dependent goal",
+              "group": "shared_scope_refinement",
+              "pass": true
+            },
+            {
+              "id": "unlinked account denies second dependent goal",
+              "group": "shared_scope_refinement",
+              "pass": true
+            },
+            {
+              "id": "same native identity other owner not alone overlap",
+              "group": "shared_scope_refinement",
+              "pass": true
+            },
+            {
+              "id": "unrelated account unaffected",
+              "group": "shared_scope_refinement",
+              "pass": true
+            },
+            {
+              "id": "uncertain possible exact overlap blocked",
+              "group": "shared_scope_refinement",
+              "pass": true
+            },
+            {
+              "id": "unknown unrelated possible scope not blanket block",
+              "group": "shared_scope_refinement",
+              "pass": true
+            },
+            {
+              "id": "known rejected reservation not gate",
+              "group": "shared_scope_refinement",
+              "pass": true
+            },
+            {
+              "id": "committed receipt not live gate",
+              "group": "shared_scope_refinement",
+              "pass": true
+            },
+            {
+              "id": "no confirmation no gate",
+              "group": "shared_scope_refinement",
+              "pass": true
+            },
+            {
+              "id": "owner retirement blocks own unrelated goal",
+              "group": "shared_scope_refinement",
+              "pass": true
+            },
+            {
+              "id": "owner retirement other owner unaffected",
+              "group": "shared_scope_refinement",
+              "pass": true
+            },
+            {
+              "id": "actual material destruction separate incompatible operation",
+              "group": "shared_scope_refinement",
+              "pass": true
+            },
+            {
+              "id": "shared refinement leaves route identities",
+              "group": "shared_scope_refinement",
+              "pass": true
+            },
+            {
+              "id": "shared refinement leaves storage field shapes",
+              "group": "shared_scope_refinement",
+              "pass": true
+            },
+            {
+              "id": "shared refinement leaves dictionary column shapes",
+              "group": "shared_scope_refinement",
+              "pass": true
+            },
+            {
+              "id": "shared refinement leaves physical count",
+              "group": "shared_scope_refinement",
+              "pass": true
+            },
+            {
+              "id": "shared refinement represented in TX05A and W04",
+              "group": "shared_scope_refinement",
+              "pass": true
+            }
+          ],
+          "passed": 222,
+          "total": 222,
+          "remaining": [
+            "H04 exact closure/retention/physical purge, legal/backup conditions and safe post-OWN-loss result path remain conditional; no actual policy activation.",
+            "Actual PostgreSQL locking/concurrency, reference graph/load, restricted gateway and cleanup/IPC proof pending.",
+            "H06 platform permission, actual provider revoke and external delete execution HOLD.",
+            "U14 typed error/history and follow-up; U15 full official schema/previous unit regression and update active index/human review."
+          ]
+        }
+      }
     },
     {
       "id": "U14",
@@ -8822,7 +10135,7 @@
     "actions": 349,
     "assignment": "Primary story grouping; actions with multiple story references are intentionally shared, not duplicated implementations. On each unit, distinguish its exact action responsibility and shared dependencies. No story/action dropped; all common actions without a story link, if any, are checked in U15."
   },
-  "current": "U13",
-  "next": "U14",
+  "current": "U14",
+  "next": "U15",
   "limits": "Work units chosen by assistant for bounded context; not canonical domain decomposition. Existing v0.11 remains candidate, active index unchanged. No external execution or team adoption."
 }

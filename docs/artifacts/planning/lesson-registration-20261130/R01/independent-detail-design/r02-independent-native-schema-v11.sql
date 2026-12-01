@@ -9,7 +9,6 @@ CREATE TABLE accounts (
   subject text NOT NULL CHECK (btrim(subject) <> ''),
   lifecycle text NOT NULL CHECK (lifecycle IN ('ACTIVE', 'DELETING', 'DELETED')),
   settings jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(settings) = 'object'),
-  deletion_gate jsonb CHECK (jsonb_typeof(deletion_gate) = 'object'),
   created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (account_id),
   UNIQUE (issuer, subject)
@@ -24,7 +23,6 @@ CREATE TABLE lessons (
   last_save_token text CHECK (last_save_token IS NULL OR char_length(last_save_token) BETWEEN 1 AND 64),
   latest_change_no bigint NOT NULL DEFAULT 0 CHECK (latest_change_no >= 0) CHECK (latest_change_no <= 9007199254740991),
   shared_target_links jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(shared_target_links) = 'object'),
-  deletion_gate jsonb CHECK (jsonb_typeof(deletion_gate) = 'object'),
   updated_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (lesson_id),
   UNIQUE (owner_id, lesson_id),

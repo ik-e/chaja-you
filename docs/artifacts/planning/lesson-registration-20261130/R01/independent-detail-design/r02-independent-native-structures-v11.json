@@ -1637,93 +1637,6 @@
       ],
       "sample": {}
     },
-    "deletion_gate": {
-      "type": "object",
-      "meaning": "정확 신규 수락 제한과 cleanup 범위",
-      "additional_properties": false,
-      "fields": [
-        {
-          "name": "gate_id",
-          "meaning": "제한 사건 ID",
-          "requiredness": "required",
-          "condition": "optional unless stated",
-          "change_contract": "authorized scoped change; schema applies at every write",
-          "type": "string",
-          "range": "UUID; exact non-nil identity",
-          "sample": "00000000-0000-4000-8000-000000000011",
-          "format": "uuid"
-        },
-        {
-          "name": "scope",
-          "meaning": "정확 영향",
-          "requiredness": "required",
-          "condition": "optional unless stated",
-          "change_contract": "authorized scoped change; schema applies at every write",
-          "type": "ref",
-          "ref": "record_scope",
-          "range": "defined record_scope",
-          "sample": {}
-        },
-        {
-          "name": "reason_code",
-          "meaning": "검증 제한 사유",
-          "requiredness": "required",
-          "condition": "optional unless stated",
-          "change_contract": "authorized scoped change; schema applies at every write",
-          "type": "string",
-          "range": "nonempty UTF-8; platform limits only from versioned verified rules",
-          "sample": "mock-choice-1",
-          "minLength": 1
-        },
-        {
-          "name": "evidence_id",
-          "meaning": "결정 근거",
-          "requiredness": "required",
-          "condition": "optional unless stated",
-          "change_contract": "authorized scoped change; schema applies at every write",
-          "type": "string",
-          "range": "UUID; exact non-nil identity",
-          "sample": "00000000-0000-4000-8000-000000000011",
-          "format": "uuid"
-        },
-        {
-          "name": "created_at",
-          "meaning": "제한 시작",
-          "requiredness": "required",
-          "condition": "optional unless stated",
-          "change_contract": "authorized scoped change; schema applies at every write",
-          "type": "string",
-          "range": "RFC3339 UTC time; finite",
-          "sample": "2026-12-01T09:00:00Z",
-          "format": "date-time"
-        },
-        {
-          "name": "impact_basis",
-          "type": "ref",
-          "meaning": "실제 삭제 영향",
-          "range": "defined impact_basis",
-          "sample": {
-            "impact_ref": "00000000-0000-4000-8000-000000000030",
-            "affected_refs": [],
-            "assessed_at": "2026-12-01T09:00:00Z",
-            "blockers": []
-          },
-          "requiredness": "optional_or_conditional",
-          "condition": "required before admitted deletion",
-          "change_contract": "authorized scoped writer, immutable for accepted/history evidence; no arbitrary client assertion",
-          "basis": "v0.6 + DC/APV/CV candidate",
-          "ref": "impact_basis"
-        }
-      ],
-      "conditions": [],
-      "sample": {
-        "gate_id": "00000000-0000-4000-8000-000000000011",
-        "scope": {},
-        "reason_code": "mock-choice-1",
-        "evidence_id": "00000000-0000-4000-8000-000000000011",
-        "created_at": "2026-12-01T09:00:00Z"
-      }
-    },
     "cleanup": {
       "type": "object",
       "meaning": "실제 파기 예약 및 확인 근거",
@@ -1764,7 +1677,8 @@
         }
       ],
       "conditions": [
-        "materials.storage_state is authority; cleanup present RETIRING/DISPOSED, independent DISPOSED proof required; absence of proof never disposed"
+        "materials.storage_state is authority; cleanup present RETIRING/DISPOSED, independent DISPOSED proof required; absence of proof never disposed",
+        "U13: Material AVAILABLE -> RETIRING reserve under exact reference lock only when no protected current/frozen/retention refs and policy permits. No new refs while retiring. Actual bytes disposal outside lock; exact reservation proof rechecked before DISPOSED; failed/unknown stays RETIRING; no unverified rollback or speculative purge."
       ],
       "sample": {
         "reservation_id": "00000000-0000-4000-8000-000000000011"
@@ -1907,7 +1821,8 @@
       ],
       "conditions": [
         "Account unlink only changes account link/affected access; no automatic lesson binding or APPLIED removal. Exact lesson-target unlink only removes its own management binding/current APPLIED; independent history protected.",
-        "U07: shared only verified rule/path and exact explicit lesson relation; current binding token per lesson/target; no inferred multi-lesson permission or fanout. On new incarnation rotate token; same exact active relation no duplicate. Exact current scope projection A18."
+        "U07: shared only verified rule/path and exact explicit lesson relation; current binding token per lesson/target; no inferred multi-lesson permission or fanout. On new incarnation rotate token; same exact active relation no duplicate. Exact current scope projection A18.",
+        "U13: Exact approved TARGET_UNLINK or upper accepted retirement only: close selected binding, preserve other lesson scopes, record old token and I-023 retirement evidence; no auto external delete. Reattach same canonical target only with fresh explicit qualified intent/proof, new token; never resurrect old APPLIED from historical anchor."
       ],
       "sample": {
         "link_state": "LINKED",
@@ -3583,7 +3498,7 @@
           "name": "scope_path",
           "meaning": "세부 범위",
           "requiredness": "optional_or_conditional",
-          "condition": "optional unless stated",
+          "condition": "required TARGET_UNLINK, server-derived exact current binding scope; otherwise only per-kind authorized scope",
           "change_contract": "authorized scoped change; schema applies at every write",
           "type": "string",
           "range": "canonical JSON Pointer; exact segment, no substring equality",
@@ -3678,6 +3593,16 @@
           "requiredness": "optional_or_conditional",
           "condition": "required MATERIAL_RIGHTS_CHECK; no invented pre-acquisition target for MATERIAL_ACQUIRE",
           "change_contract": "trusted exact owner/material scope"
+        },
+        {
+          "name": "impact_ref",
+          "type": "string",
+          "range": "nonempty verified opaque impact reference",
+          "sample": "mock-impact-a",
+          "meaning": "명시 승인한 정확 삭제/해제 영향 참조",
+          "requiredness": "optional_or_conditional",
+          "condition": "required LESSON_RETIRE, ACCOUNT_RETIRE, ACCOUNT_UNLINK, TARGET_UNLINK only",
+          "change_contract": "exact confirmed scope in reserved command; same immutable request digest; no raw snapshot"
         }
       ],
       "conditions": [
@@ -3687,7 +3612,10 @@
         "MATERIAL_ACQUIRE exact owner/request_key and verified digest of ordered manifest and binary digests; MATERIAL_RIGHTS_CHECK exact owner/material_id/explicit assertion; no raw bytes or secret. Separate operations.",
         "LATEST_COMMIT and DRAFT_DISCARD exact owner/lesson (candidate only for first CREATE), key/digest includes mode and selected basis/content when supplied, or exact edit/generation for discard. No fabricated DRAFT dependency when explicit direct content uses current latest/blank basis. Exact copy mutation fence only for conflicting writes.",
         "U06 AUTH_* command exact owner/kind/key/digest + actual scoped account-only or exact work/goal selection, or access_id/generation. No grant or secret; STATUS not command.",
-        "U07 ACCOUNT_LINK/TARGET_LINK exact verified canonical account/target and explicit scope/identity proof; TARGET_DISCOVERY exact owner/query/selection/route/locator or scoped candidate, current authorization; no raw provider payload or credential."
+        "U07 ACCOUNT_LINK/TARGET_LINK exact verified canonical account/target and explicit scope/identity proof; TARGET_DISCOVERY exact owner/query/selection/route/locator or scoped candidate, current authorization; no raw provider payload or credential.",
+        "U13: Existing RESERVED command exact confirmed root is sole pre-admission fence for four retirement/unlink commands. Account_retire owner_id only; lesson/target/binding/account required per kind. Validate impact before reserve, verify dependencies again under canonical then owner locks; invalid/no intent GET never creates fence. Known rejection closes only own reservation; unresolved retains exact fence. No extra deletion_gate fields; accepted account/lesson lifecycle and ended link authority separate.",
+        "U13 exact per-kind retirement/unlink/revoke scope matches Store_command_scope. Exclude own reservation when evaluating conflict; other overlapping confirmed retirement/unlink or unresolved conflicting command remains protected, no unrelated block.",
+        "U13 Conflict is actual incompatibility, not any shared reference: resolve the exact resource/path/incarnation whose use or mutation would be invalidated, ended, denied or destructively changed by the confirmed operation, and the accepted/new goal's required resources/effects (including approved shared impact). Merely referencing the same material, identity or target while removing only a different lesson's link/reference does not conflict if its continued validity/access and proof are protected. Material retirement is separate and requires all protected references absent; unknown actual overlap blocks only the possible affected scope. Do not reserve or lock other owner/lesson work merely because a common material or canonical identity is present."
       ],
       "sample": {
         "action": "WORK_CREATE"
@@ -3975,7 +3903,8 @@
         "U06 AUTH_* immutable committed access_id/generation and evidence only; current auth/identity/permission/cleanup W03 STATUS; grant transient fresh response only, never in receipt/replay.",
         "U07 TARGET_DISCOVERY committed query_ref references exact history outcome/coverage, not query success; projection may be unavailable, no duplicated full snapshot. ACCOUNT_LINK/TARGET_LINK exact resulting immutable refs; A19/A18 current separate.",
         "U08: WORK_CREATE/EDIT prior receipt has work_id/selection_change_no/evidence and no accepted_goal_ids/not_accepted; current projection separately authorized, explicit unavailable allowed. No acceptance/result or full snapshot.",
-        "U10: WORK_ACCEPT evaluated COMMITTED exact disjoint exhaustive requested subset; zero accepted allowed, no accepted_at/input/state created. Command-level REJECTED no accepted/not_accepted partition; same-key prior receipt before stale; unique by goal ID, not object equality. No external success or current projection."
+        "U10: WORK_ACCEPT evaluated COMMITTED exact disjoint exhaustive requested subset; zero accepted allowed, no accepted_at/input/state created. Command-level REJECTED no accepted/not_accepted partition; same-key prior receipt before stale; unique by goal ID, not object equality. No external success or current projection.",
+        "U13: COMMITTED retirement means DELETING acceptance, not final closure/purge. Unlink exact relation ended; revoke exact access fence, not disposal. Reference exact accepted impact via evidence_id; do not copy impact/current status. REJECTED with actual rejection or qualified noncommit resolution; unresolved RESERVED only for actual uncertain processing, not normal blocker queue. Post-account-loss lookup not authorized."
       ],
       "sample": {
         "verdict": "COMMITTED",
@@ -4224,7 +4153,8 @@
         }
       ],
       "conditions": [
-        "For exact OWN session ACCESS evidence, own_session_ref is a non-secret audit locator; never an external access_id or raw bearer. Scope may include actual protected resource references on A-008. Exact request occurrence/evidence conveys operation; no mandatory additional operation field or event per read."
+        "For exact OWN session ACCESS evidence, own_session_ref is a non-secret audit locator; never an external access_id or raw bearer. Scope may include actual protected resource references on A-008. Exact request occurrence/evidence conveys operation; no mandatory additional operation field or event per read.",
+        "U13: Exact K-101 copy path /copies/DRAFT|LATEST|APPLIED, K-102 reference removal scope, K-044 lifecycle/cleanup and command correlation; no fabricated child approval under upper authorized retirement. Preserve exact minimum anchors and unresolved effect proofs."
       ],
       "sample": {}
     },
@@ -5492,7 +5422,8 @@
         "DISPOSED requires independently verified proof, pending/unknown not proof of disposal",
         "DISPOSED requires verification_ref plus exact scope; attempt completion by itself insufficient",
         "U02 OWN: when disposal required, exact OWNER scope.own_session_ref (nonsecret, no external access_id), PENDING until actual qualified verification_ref and proof for DISPOSED. Logout invalidation alone not disposal evidence.",
-        "U06: exact unique external access_id/generation scope and platform/env/owner; block immediately, PENDING if required incl pre-session sensitive runtime; unknown/failed attempt remains PENDING. DISPOSED only actual independent proof/evidence_id and verification_ref; no inference from viewer detach, own logout, provider logout or logical close."
+        "U06: exact unique external access_id/generation scope and platform/env/owner; block immediately, PENDING if required incl pre-session sensitive runtime; unknown/failed attempt remains PENDING. DISPOSED only actual independent proof/evidence_id and verification_ref; no inference from viewer detach, own logout, provider logout or logical close.",
+        "U13: Exact service-side disposal only, target/access generation/own_session or material cleanup reservation from immutable correlated proof. UNKNOWN/BLOCKED needs reason; pending state remains. Official provider revoke request and external outcome separate, H06 HOLD. No false disposal based on logout, detach, access block, no response or other-generation proof."
       ],
       "sample": {
         "target_kind": "SESSION",
@@ -5561,10 +5492,13 @@
           "minLength": 1
         }
       ],
-      "conditions": [],
+      "conditions": [
+        "U13: MINIMIZED/PURGED requires exact evidence and approved policy/verified references/purpose/legal/backup conditions; HELD/UNKNOWN reason. H04 details still HOLD; no purge from elapsed time or logical deletion alone. Keep active anchors, unresolved claims/receipts, cleanup and dependent minimum proof; no complete old body archive."
+      ],
       "sample": {
         "verdict": "HELD",
-        "policy_ref": "mock-choice-1"
+        "policy_ref": "H04-PENDING",
+        "reason_code": "REFERENCED_PROOF"
       }
     },
     "facts_BINDING": {
@@ -5614,7 +5548,8 @@
       ],
       "conditions": [
         "Explicit verified candidate ref may establish exact external_targets identity and lesson link in same TX03A/TX05A after current evidence/owner/account/generation checks. No discovery candidate grants authority.",
-        "U07 explicit exact lesson-target scope and current qualified managed identity/permission/impact. Exclusive lesson_id relation or shared per-lesson map, not target identity-only row. Reattach new exact token; other bindings and APPLIED unaffected by link."
+        "U07 explicit exact lesson-target scope and current qualified managed identity/permission/impact. Exclusive lesson_id relation or shared per-lesson map, not target identity-only row. Reattach new exact token; other bindings and APPLIED unaffected by link.",
+        "U13: Record exact lesson/target/binding incarnation and command/upper retirement ref in proof. Account unlink does not change target binding. Preserve identity-only rows only as needed by protected claims/proofs and retention; no foreign owner disclosure."
       ],
       "sample": {
         "link_state": "LINKED",
@@ -5712,7 +5647,8 @@
         "OWN recorded ACCESS: action_code A-005 verifies attempt (correlation.attempt_id); A-006 records actual session issue (scope.own_session_ref); A-008 exact access check when evidence needed; A-018 exact session invalidation. Use distinct record_id/time/proof_ids; no secret and no implied change across these actions. PRE_ACCOUNT may lack owner_ref; no fabricated session or account. Ordinary allowed reads do not require new permanent event per read.",
         "U01 OWN evidence: A-005 exact attempt correlation and VERIFIED/REJECTED/UNKNOWN auth outcome (not session state); A-006 actual session issue proof, OWNER + own_session_ref, never from an A-005 success alone; A-008 exact occurrence and operation/target/scope evidence when recorded, no new state by check alone. A-018 exact invalidation, reviewed in U02. Own-session event must not include external access_id. AM06 no reuse of UNUSABLE identity.",
         "U02 A-018: exact known OWN invalidation or already unusable distinct; no new ST15 transition for no-change. ACCESS evidence not cleanup proof; no raw token or unrelated session effects.",
-        "U06 external ACCESS action_code E-006 exact auth attempt (correlation.attempt_id), N06 actual acquired session, E-007 isolation, E-101 usability, E-010 scoped permission, K-030 invalidation; exact access_id/platform/env/positive generation and qualified evidence; no raw secrets or fabricated actual session. Additional challenge only auth-attempt result, not success."
+        "U06 external ACCESS action_code E-006 exact auth attempt (correlation.attempt_id), N06 actual acquired session, E-007 isolation, E-101 usability, E-010 scoped permission, K-030 invalidation; exact access_id/platform/env/positive generation and qualified evidence; no raw secrets or fabricated actual session. Additional challenge only auth-attempt result, not success.",
+        "U13: U13 K-030 exact generation immediate actual affected access fence, no unrelated session or global block. K-027 own deletion invalidation distinct from ordinary logout; no old access restoration."
       ],
       "sample": {
         "verdict": "VERIFIED"
@@ -6720,6 +6656,27 @@
           "range": "nonempty UTF-8; verified catalog only where required",
           "sample": "mock-code",
           "minLength": 1
+        },
+        {
+          "name": "impact_basis",
+          "type": "ref",
+          "ref": "impact_basis",
+          "meaning": "정확 승인된 삭제/해제 영향 근거",
+          "range": "defined impact_basis",
+          "sample": {
+            "impact_ref": "mock-impact-a",
+            "operation": "LESSON_RETIRE",
+            "subject": {
+              "kind": "LESSON",
+              "ref": "00000000-0000-4000-8000-000000000011"
+            },
+            "affected_refs": [],
+            "blockers": [],
+            "assessed_at": "2026-12-02T00:00:00Z"
+          },
+          "requiredness": "optional_or_conditional",
+          "condition": "required committed LESSON_RETIRE/ACCOUNT_RETIRE/ACCOUNT_UNLINK/TARGET_UNLINK only, no blocker",
+          "change_contract": "immutable minimal approved impact; existing history, no duplicate current gate/receipt snapshot"
         }
       ],
       "conditions": [
@@ -6727,7 +6684,9 @@
         "APPLY_OBSERVATION COMMITTED or NO_CHANGE only: owner/lesson/target/binding scope; exact qualified observation refs and binding proof in proof_ids; actual changed paths only; NO_CHANGE=[]; same transaction as current APPLIED patch; no history timestamp used alone",
         "ACCOUNT_SETTINGS_UPDATE: exact changed /settings/<allowed key> paths if needed; owner scope + correlation.command_id; NO_CHANGE=[]; commit and receipt atomic; no credential/profile payload or full settings history.",
         "DRAFT_SAVE exact changed paths only when separate evidence needed; no duplicated full save receipt or body; same transaction where necessary. Actual change vs confirmed no-change independent from response delivery.",
-        "U05: LATEST_COMMIT changed path /copies/LATEST or confirmed NO_CHANGE=[]; DRAFT_DISCARD exact /copies/DRAFT and generation/token change. Minimal exact evidence only when needed, not full previous copy."
+        "U05: LATEST_COMMIT changed path /copies/LATEST or confirmed NO_CHANGE=[]; DRAFT_DISCARD exact /copies/DRAFT and generation/token change. Minimal exact evidence only when needed, not full previous copy.",
+        "U13: Exact four retirement/unlink acceptance uses impact_basis and matching action/command_id/scope/explicit approval evidence. Separate K-006/N16 closure evidence, actual I-023 active scope retirement and access cleanup. No full old lesson content.",
+        "U13 committed action and impact_basis.operation equal; exact command scope/root/incarnation and accepted proof, blockers empty. Current state not inferred from history alone."
       ],
       "sample": {
         "action": "COMMIT_LESSON",
@@ -7582,15 +7541,15 @@
           "name": "blockers",
           "type": "array",
           "meaning": "차단 근거",
-          "range": "exact typed impact_locator array",
+          "range": "exact typed ImpactBlocker array; each resource + reason_code",
           "sample": [],
           "requiredness": "required",
           "condition": "always unless stated",
           "change_contract": "authorized scoped writer, immutable for accepted/history evidence; no arbitrary client assertion",
           "basis": "v0.6 + DC/APV/CV candidate",
           "items": {
-            "type": "ref",
-            "ref": "impact_locator"
+            "type": "native_schema_ref",
+            "ref": "ImpactBlocker"
           }
         },
         {
@@ -7604,13 +7563,43 @@
           "change_contract": "authorized scoped writer, immutable for accepted/history evidence; no arbitrary client assertion",
           "basis": "v0.6 + DC/APV/CV candidate",
           "format": "date-time"
+        },
+        {
+          "name": "operation",
+          "meaning": "정확 승인된 삭제/해제 업무 구분",
+          "type": "native_schema_ref",
+          "ref": "ImpactOperation",
+          "range": "native ImpactOperation enum",
+          "sample": "LESSON_RETIRE",
+          "requiredness": "required",
+          "condition": "exact operation and root",
+          "change_contract": "immutable accepted impact evidence"
+        },
+        {
+          "name": "subject",
+          "meaning": "정확 승인된 대상/관계",
+          "type": "ref",
+          "ref": "impact_locator",
+          "range": "typed exact resource",
+          "sample": {
+            "kind": "LESSON",
+            "ref": "00000000-0000-4000-8000-000000000011"
+          },
+          "requiredness": "required",
+          "condition": "match operation, owner, route and exact incarnation",
+          "change_contract": "immutable accepted impact evidence"
         }
       ],
       "conditions": [
-        "re-evaluate under exact locks; read-only impact API may derive token; retain only accepted deletion evidence; cleanup separate"
+        "U13 current re-evaluation under exact shared locks; no persisted impact snapshot from GET. Store exact authorized accepted impact once in MUTATION evidence, not a live gate; blockers empty when admitted. Approved scope + refs, no old body, cleanup separate."
       ],
       "sample": {
-        "impact_ref": "impact-a",
+        "impact_ref": "mock-impact-a",
+        "operation": "LESSON_RETIRE",
+        "subject": {
+          "kind": "LESSON",
+          "ref": "00000000-0000-4000-8000-000000000011"
+        },
         "affected_refs": [],
         "blockers": [],
         "assessed_at": "2026-12-02T00:00:00Z"
@@ -7884,7 +7873,7 @@
     "impact_locator": {
       "type": "native_schema_ref",
       "ref": "ImpactLocator",
-      "meaning": "exact typed impact resource, including binding scope and goal/effect parents",
+      "meaning": "exact typed impact resource, including binding scope and goal/effect parents; U13 BINDING ref=token+lesson/target/path, ACCESS ref+generation, DRAFT ref=edit_id+lesson/generation, LATEST ref=lesson_id+revision, APPLIED ref=lesson_id, COMMAND ref=command_id. Exact scope and normalization by gateway.",
       "sample": {
         "kind": "WORK",
         "ref": "00000000-0000-4000-8000-000000000006"
@@ -7901,6 +7890,82 @@
             "source_path": "/common/lesson.title"
           }
         ]
+      }
+    },
+    "access_restriction": {
+      "type": "object",
+      "meaning": "실제 외부 계정 범위 권한/보안 제한 (삭제 명령의 사전 충돌 제한과 독립)",
+      "additional_properties": false,
+      "fields": [
+        {
+          "name": "gate_id",
+          "meaning": "제한 사건 ID",
+          "requiredness": "required",
+          "condition": "optional unless stated",
+          "change_contract": "authorized scoped change; schema applies at every write",
+          "type": "string",
+          "range": "UUID; exact non-nil identity",
+          "sample": "00000000-0000-4000-8000-000000000011",
+          "format": "uuid"
+        },
+        {
+          "name": "scope",
+          "meaning": "정확 영향",
+          "requiredness": "required",
+          "condition": "exact independently verified external_account_id and current account-wide issue; no broad restriction for per-generation issue",
+          "change_contract": "authorized scoped change; schema applies at every write",
+          "type": "ref",
+          "ref": "record_scope",
+          "range": "defined record_scope",
+          "sample": {
+            "external_account_id": "00000000-0000-4000-8000-000000000011"
+          }
+        },
+        {
+          "name": "reason_code",
+          "meaning": "검증 제한 사유",
+          "requiredness": "required",
+          "condition": "optional unless stated",
+          "change_contract": "authorized scoped change; schema applies at every write",
+          "type": "string",
+          "range": "nonempty UTF-8; platform limits only from versioned verified rules",
+          "sample": "mock-choice-1",
+          "minLength": 1
+        },
+        {
+          "name": "evidence_id",
+          "meaning": "결정 근거",
+          "requiredness": "required",
+          "condition": "optional unless stated",
+          "change_contract": "authorized scoped change; schema applies at every write",
+          "type": "string",
+          "range": "UUID; exact non-nil identity",
+          "sample": "00000000-0000-4000-8000-000000000011",
+          "format": "uuid"
+        },
+        {
+          "name": "created_at",
+          "meaning": "제한 시작",
+          "requiredness": "required",
+          "condition": "optional unless stated",
+          "change_contract": "authorized scoped change; schema applies at every write",
+          "type": "string",
+          "range": "RFC3339 UTC time; finite",
+          "sample": "2026-12-01T09:00:00Z",
+          "format": "date-time"
+        }
+      ],
+      "conditions": [
+        "U13 actual verified account-wide permission/security restriction; exact owner/account/platform/env, evidence and time. Independent from link and pre-admission deletion reservations. No session-level blanket block. Clear only current proof of restored safety, never relink or rejected command alone."
+      ],
+      "sample": {
+        "gate_id": "00000000-0000-4000-8000-000000000011",
+        "scope": {
+          "external_account_id": "00000000-0000-4000-8000-000000000011"
+        },
+        "reason_code": "ACCOUNT_PERMISSION_LOST",
+        "evidence_id": "00000000-0000-4000-8000-000000000011",
+        "created_at": "2026-12-02T00:00:00Z"
       }
     }
   },

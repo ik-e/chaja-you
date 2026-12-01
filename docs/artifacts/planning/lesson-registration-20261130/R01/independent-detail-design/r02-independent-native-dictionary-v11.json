@@ -110,23 +110,6 @@
           "validation_ref": "#/$defs/Store_settings"
         },
         {
-          "name": "deletion_gate",
-          "type": "jsonb",
-          "requiredness": "nullable_or_conditional",
-          "meaning": "삭제 수락 전 정확한 충돌 범위 제한·근거",
-          "allowed_values": "object; schema deletion_gate; unknown fields rejected unless defined dynamic map",
-          "sample": null,
-          "default_or_generation": "none; supplied by authorized writer",
-          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
-          "constraints": [
-            "CHECK (jsonb_typeof(deletion_gate) = 'object')"
-          ],
-          "schema_ref": "deletion_gate",
-          "condition": "present only when active restriction required",
-          "basis": "D01~D12; common and R02 detailed contracts",
-          "validation_ref": "#/$defs/Store_deletion_gate"
-        },
-        {
           "name": "created_at",
           "type": "timestamptz",
           "requiredness": "required",
@@ -145,19 +128,20 @@
         "account_id"
       ],
       "relationships_and_constraints": [
-        "UNIQUE (issuer, subject)"
+        "UNIQUE (issuer, subject)",
+        "U13: pre-admission conflict derives from exact confirmed RESERVED retirement/unlink command under owner/canonical lock; no duplicated gate column. DELETING/DELETED authoritative after acceptance. DELETED only after required logical closure independently evidenced, not physical purge."
       ],
       "indexes": [],
       "workload": {
         "data_volume": "A active + purpose-limited anchors",
         "read_profile": "every authenticated transaction uses PK; list only own",
-        "write_profile": "rare account/settings/gate/lifecycle changes",
+        "write_profile": "rare account/settings/lifecycle changes; retirement reservation in command_records",
         "change_characteristics": "stable identity; short owner lock for own-data changes",
         "load_considerations": "avoid lock across external IO; measure same-owner concurrency",
         "measurement_status": "hypothesis_not_measured"
       },
       "separation_reason": "계정 자체 독립 생애주기 및 소유 FK 필요; own provider owns credential verifier and OWN session, not access_contexts; exact owner guard for all protected data.",
-      "lifecycle": "verified create → active → deleting → deleted; actual rights loss restricts immediately",
+      "lifecycle": "verified create → active → deleting → deleted; actual rights loss restricts immediately; U13 DELETING blocks normal OWN immediately; N16 only after K-028 exact logical closure. No post-account-loss generic result lookup.",
       "retention": "no unnecessary authentication identifiers after purpose ends; safe references and legal H04"
     },
     {
@@ -331,23 +315,6 @@
           "validation_ref": "#/$defs/Store_shared_links"
         },
         {
-          "name": "deletion_gate",
-          "type": "jsonb",
-          "requiredness": "nullable_or_conditional",
-          "meaning": "수락 전 충돌 제한 및 정리 근거",
-          "allowed_values": "object; schema deletion_gate; unknown fields rejected unless defined dynamic map",
-          "sample": null,
-          "default_or_generation": "none; supplied by authorized writer",
-          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
-          "constraints": [
-            "CHECK (jsonb_typeof(deletion_gate) = 'object')"
-          ],
-          "schema_ref": "deletion_gate",
-          "condition": null,
-          "basis": "D01~D12; common and R02 detailed contracts",
-          "validation_ref": "#/$defs/Store_deletion_gate"
-        },
-        {
           "name": "updated_at",
           "type": "timestamptz",
           "requiredness": "required",
@@ -370,7 +337,8 @@
         "FOREIGN KEY (owner_id) REFERENCES accounts(account_id)",
         "CHECK (NOT (copies ? 'LATEST') OR latest_change_no > 0)",
         "CHECK ((last_save_token IS NOT NULL) = (copies ? 'DRAFT'))",
-        "CHECK (NOT (copies ? 'DRAFT') OR draft_generation > 0)"
+        "CHECK (NOT (copies ? 'DRAFT') OR draft_generation > 0)",
+        "U13: pre-admission conflict derives from exact confirmed RESERVED retirement/unlink command under owner/canonical lock; no duplicated gate column. DELETING/DELETED authoritative after acceptance. DELETED only after required logical closure independently evidenced, not physical purge."
       ],
       "indexes": [
         {
@@ -389,7 +357,7 @@
         "measurement_status": "hypothesis_not_measured"
       },
       "separation_reason": "D12 A selected; no separate copy/profile/version tables",
-      "lifecycle": "first valid save → active even empty copies; explicit delete distinct from draft discard",
+      "lifecycle": "first valid save → active even empty copies; explicit delete distinct from draft discard; U13 ACTIVE→DELETING at exact accepted retirement; DELETED only proven required logical cleanup; remove each DRAFT/LATEST/APPLIED and selected bindings after protection; no external delete.",
       "retention": "active data purge by scope, protect accepted inputs and history independently; H04; unresolved save/non-reuse proof H04/CP-12, no arbitrary new expiry"
     },
     {
@@ -569,7 +537,8 @@
         "UNIQUE (owner_id, material_id)",
         "FOREIGN KEY (owner_id) REFERENCES accounts(account_id)",
         "CHECK ((storage_state = 'AVAILABLE') = (cleanup IS NULL))",
-        "CHECK (storage_state <> 'DISPOSED' OR (cleanup ? 'evidence_id'))"
+        "CHECK (storage_state <> 'DISPOSED' OR (cleanup ? 'evidence_id'))",
+        "U13 RETIRING only after exact current DRAFT/LATEST/other lesson/frozen accepted and protected proof/retention references verified absent or safely handled under reference locks; no new refs to RETIRING; bytes disposal outside lock; exact reservation/proof before DISPOSED; physical policy H04."
       ],
       "indexes": [
         {
@@ -736,18 +705,18 @@
           "name": "access_restriction",
           "type": "jsonb",
           "requiredness": "nullable_or_conditional",
-          "meaning": "권리 상실/정리 범위",
-          "allowed_values": "object; schema deletion_gate; unknown fields rejected unless defined dynamic map",
+          "meaning": "실제 외부 계정 단위 권한/보안 제한",
+          "allowed_values": "object; schema access_restriction; exact verified account-wide issue; no pending deletion command data",
           "sample": null,
           "default_or_generation": "none; supplied by authorized writer",
-          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "change_contract": "exact qualified safety proof; independent of link_state and deletion reservation; clear only current qualified restored safety",
           "constraints": [
             "CHECK (jsonb_typeof(access_restriction) = 'object')"
           ],
-          "schema_ref": "deletion_gate",
-          "condition": null,
+          "schema_ref": "access_restriction",
+          "condition": "only actual verified account-wide restriction; per-generation restriction in access_contexts",
           "basis": "D01~D12; common and R02 detailed contracts",
-          "validation_ref": "#/$defs/Store_deletion_gate"
+          "validation_ref": "#/$defs/Store_access_restriction"
         },
         {
           "name": "updated_at",
@@ -795,7 +764,7 @@
         "measurement_status": "hypothesis_not_measured"
       },
       "separation_reason": "정규 계정/연결 독립과 global fence; no credential/session payload",
-      "lifecycle": "verified link/unlink/relink guarded; actual external feature remains HOLD",
+      "lifecycle": "verified link/unlink/relink guarded; actual external feature remains HOLD; U13 exact unlink preserves target binding and APPLIED, block dependent access; new relink requires qualified identity/permission and no protected conflicting claims; old generations never reused.",
       "retention": "retain minimal inactive anchors while unknown effects/claims or proof needed; no raw secrets"
     },
     {
@@ -1007,7 +976,7 @@
         "measurement_status": "hypothesis_not_measured"
       },
       "separation_reason": "정확 외부 식별/관계·공유 영향/업무 참조. 프로필 본문 레슨별 보존",
-      "lifecycle": "verified anchor creation; binding independent of external existence and APPLIED",
+      "lifecycle": "verified anchor creation; binding independent of external existence and APPLIED; U13 target unlink removes only exact lesson relationship (exclusive lesson_id cleared, shared exact per-lesson map), old binding token evidence retained; other bindings/external object unchanged; new explicit link rotates token.",
       "retention": "do not purge while proof/claim/retained linkage needs identity"
     },
     {
@@ -1541,7 +1510,9 @@
         "CHECK (cleanup_state <> 'DISPOSED' OR cleanup_evidence_id IS NOT NULL)",
         "CHECK (blocked_at IS NULL OR session_usage IS DISTINCT FROM 'USABLE')",
         "UNIQUE (owner_id, environment, platform_id, context_key, generation)",
-        "CHECK (cleanup_state IS NULL OR (blocked_at IS NOT NULL AND session_usage IS DISTINCT FROM 'USABLE'))"
+        "CHECK (cleanup_state IS NULL OR (blocked_at IS NOT NULL AND session_usage IS DISTINCT FROM 'USABLE'))",
+        "U13 exact affected generation block and permit/viewer fence atomic before any further external effect; cleanup PENDING when sensitive runtime exists (even no session), DISPOSED only exact independent actual proof; current authorization lost => no user lookup; no resurrection or blanket unrelated cleanup.",
+        "U13 fence unused permits; already crossed/in-flight external effects remain separate qualified judgments and unresolved claims, not rolled back or inferred absent."
       ],
       "indexes": [
         {
@@ -1785,7 +1756,10 @@
         "CHECK ((state = 'expired') = (request_digest IS NULL))",
         "CHECK (state <> 'expired' OR (target_scope IS NULL AND expires_at IS NOT NULL))",
         "CHECK (state <> 'reserved' OR expires_at IS NULL)",
-        "CHECK (expires_at IS NULL OR (confirmed_at IS NOT NULL AND expires_at >= confirmed_at))"
+        "CHECK (expires_at IS NULL OR (confirmed_at IS NOT NULL AND expires_at >= confirmed_at))",
+        "U13 confirmed exact RESERVED LESSON_RETIRE/ACCOUNT_RETIRE/ACCOUNT_UNLINK/TARGET_UNLINK scope + impact_ref is sole durable pre-admission restriction; same-key replay before stale, no generic pending queue, terminal rejection removes only own reservation fence, no timeout release. Current lifecycle/link after accepted transaction independent. W04 evaluates exact overlap under same locks.",
+        "U13 exclude only own exact current reservation during K-025; other overlapping confirmed reservations and unresolved conflicting writes checked under same lock. Known noncommit terminal decision frees only that reservation, never physical/effect claims.",
+        "U13 Conflict is actual incompatibility, not any shared reference: resolve the exact resource/path/incarnation whose use or mutation would be invalidated, ended, denied or destructively changed by the confirmed operation, and the accepted/new goal's required resources/effects (including approved shared impact). Merely referencing the same material, identity or target while removing only a different lesson's link/reference does not conflict if its continued validity/access and proof are protected. Material retirement is separate and requires all protected references absent; unknown actual overlap blocks only the possible affected scope. Do not reserve or lock other owner/lesson work merely because a common material or canonical identity is present."
       ],
       "indexes": [
         {
@@ -1797,7 +1771,7 @@
       ],
       "workload": {
         "data_volume": "Ccmd accepted/rejected/reserved commands requiring independent recovery; auto-save can use last token not receipt per adopted scope",
-        "read_profile": "exact owner/kind/key lookup; expiry",
+        "read_profile": "exact owner/kind/key lookup; expiry; exact owner/kind/state and target_scope overlap for confirmed retirement/unlink reservations; existing owner/kind key index first; measure before new index.",
         "write_profile": "reserve then atomic effect+result; actual retries no duplicate record; occurrence logged separately",
         "change_characteristics": "same key different semantics conflict; unknown expiry cannot authorize new write",
         "load_considerations": "append and indexed expiry; no full payload duplication; high-frequency draft receipt omission conditional",
@@ -2087,7 +2061,8 @@
       ],
       "relationships_and_constraints": [
         "CHECK ((scope_kind = 'OWNER') = (owner_ref IS NOT NULL))",
-        "U12 exact QUERY/OBSERVATION/QUALIFICATION proof chain, original UNKNOWN judgment link and I-023 scoped retirement. Protect active APPLIED anchors, retirement proof and unresolved effect refs from normal purge. Actual H04/PG/privileges/load pending."
+        "U12 exact QUERY/OBSERVATION/QUALIFICATION proof chain, original UNKNOWN judgment link and I-023 scoped retirement. Protect active APPLIED anchors, retirement proof and unresolved effect refs from normal purge. Actual H04/PG/privileges/load pending.",
+        "U13 exact approved impact once in MUTATION history, logical closure vs disposal separate, protect unresolved receipt/effect/claim, active APPLIED anchors, scoped retirement and required minimum proof across inactive objects. H04 actual policy/physical purge pending."
       ],
       "indexes": [
         {
@@ -2147,7 +2122,9 @@
     "U10: no works.approval in default same-transaction explicit approval/admission; history APPROVAL/CONSENT + accepted_inputs.approved_scope_ref suffice. H03 separate waiting stage inactive, no speculative storage. One works.accepted_at for same atomic admitted set, per-goal admission evidence only.",
     "U11 atomically fence exact one-shot dispatch and all canonical claims before external I/O; READ no write guard, DirectStep stored bundle only; actual attempt independent of consume (ATTEMPT.attempt_verdict only N12). No replay/timeout release. Real PG/IPC/egress HOLD.",
     "U12 APPLIED one exact qualification anchor per fact, no duplicate time/order/binding; exact scope/order under TX04A. I-023 retirement proof blocks stale resurrection; no implicit unlink, shared fanout or other copy change. No new SQL column/index/table.",
-    "U12 J-004 atomic terminal judgment and J-017 original ENDED UNKNOWN only; exact causal evidence and separate safe claim release; query outcome, fact, goal result and current state distinct."
+    "U12 J-004 atomic terminal judgment and J-017 original ENDED UNKNOWN only; exact causal evidence and separate safe claim release; query outcome, fact, goal result and current state distinct.",
+    "U13 remove two redundant accounts/lessons.deletion_gate columns; existing command_records RESERVED exact confirmed scope is single preadmission restriction for account/lesson retirement and both unlinks. Under shared canonical/owner locks admission and deletion serialize; read-only preview no gate; known rejection clears only own gate, unknown remains fenced. Accepted lifecycle or link state and actual safety restriction independent.",
+    "U13 exact account/lesson deletion closure proof only, no external cascade, logical cleanup vs physical purge independent; direct permission loss blocks affected scope immediately independent of conflict. External account actual access_restriction independent of deletion confirmation. Preserve current/frozen reference and unresolved proof; no H04 duration or purge activation."
   ],
   "holds": [
     "Actual PostgreSQL DDL, restricted writer privileges, typed validation and lock/load NOT_RUN.",

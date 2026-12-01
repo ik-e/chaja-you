@@ -10236,7 +10236,7 @@
           }
         }
       ],
-      "description": "Current stored authorized auth phase; VERIFIED means independent authentication/identity proof, not automatic session availability, permission, link or work approval. Access projection same access_id/generation. No transient grant."
+      "description": "Current stored authorized auth phase; VERIFIED means independent authentication/identity proof, not automatic session availability, permission, link or work approval. Access projection same access_id/generation. No transient grant.; U13: U13: exact blocked generation cannot restore USABLE or grant; AUTH STATUS stored only for still-authorized owner, never after account access loss; cleanup current proof separate."
     },
     "Progress": {
       "type": "object",
@@ -11093,7 +11093,10 @@
             "BINDING",
             "ACCESS",
             "MATERIAL",
-            "EFFECT"
+            "EFFECT",
+            "LATEST",
+            "APPLIED",
+            "COMMAND"
           ]
         },
         "ref": {
@@ -11110,6 +11113,19 @@
         },
         "target_id": {
           "$ref": "#/$defs/UUID"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "scope_path": {
+          "$ref": "#/$defs/Pointer"
         }
       },
       "required": [
@@ -11163,8 +11179,68 @@
               "target_id"
             ]
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "ACCESS"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "generation"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "DRAFT"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "lesson_id",
+              "generation"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "LATEST"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "revision"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "BINDING"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "lesson_id",
+              "target_id",
+              "scope_path"
+            ]
+          }
         }
-      ]
+      ],
+      "description": "U13; U13: Exact resource identity; GOAL ref=goal_id plus work_id, EFFECT ref=effect_id plus work/goal, BINDING ref=binding_token plus lesson/target/path, ACCESS ref=access_id plus generation, DRAFT ref=edit_id plus lesson/generation, LATEST ref=lesson_id plus revision, APPLIED ref=lesson_id (whole copy) or exact BINDING scope for partial retirement, COMMAND ref=command_id. No invented identity, foreign disclosure, or duplicate normalized resource; gateway validates each kind's exact fields and cross-row scope. Affected reference does not imply physical purge.; U13 qualified identity and canonical path must remain the same as the selected resource; typed shape alone does not verify ownership or actual dependency."
     },
     "ImpactView": {
       "type": "object",
@@ -11184,18 +11260,129 @@
         "blockers": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/ImpactLocator"
+            "$ref": "#/$defs/ImpactBlocker"
           },
           "minItems": 0,
           "uniqueItems": true
+        },
+        "operation": {
+          "$ref": "#/$defs/ImpactOperation"
+        },
+        "subject": {
+          "$ref": "#/$defs/ImpactLocator"
         }
       },
       "required": [
         "impact_ref",
         "affected_refs",
-        "blockers"
+        "blockers",
+        "operation",
+        "subject"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "LESSON_RETIRE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "subject": {
+                "properties": {
+                  "kind": {
+                    "const": "LESSON"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "ACCOUNT_RETIRE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "subject": {
+                "properties": {
+                  "kind": {
+                    "const": "ACCOUNT"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "ACCOUNT_UNLINK"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "subject": {
+                "properties": {
+                  "kind": {
+                    "const": "EXTERNAL_ACCOUNT"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "TARGET_UNLINK"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "subject": {
+                "properties": {
+                  "kind": {
+                    "const": "BINDING"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "EXTERNAL_DELETE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "subject": {
+                "properties": {
+                  "kind": {
+                    "const": "TARGET"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "description": "U13; U13: Read-only current owned exact operation and root subject; no reservation, restriction, authority, external I/O or deletion. impact_ref verified server token binds owner, operation, exact root/incarnation, normalized affected effects/references, displayed blocker reasons, material/dependency/rule basis; re-evaluate under shared lock before confirmation effect. Internal retirement/unlink leaves external objects, physical purge separate. EXTERNAL_DELETE is separate work approval through W04, not an internal retirement."
     },
     "ReviewConsent": {
       "type": "object",
@@ -13371,9 +13558,33 @@
               }
             ]
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "ACCOUNT_UNLINK",
+                  "TARGET_UNLINK",
+                  "LESSON_RETIRE",
+                  "ACCOUNT_RETIRE",
+                  "ACCESS_REVOKE"
+                ]
+              },
+              "state": {
+                "const": "REJECTED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "resolution",
+              "reason_code"
+            ]
+          }
         }
       ],
-      "description": "U10 WORK_ACCEPT COMMITTED = evaluated exact requested partition (zero/partial/full acceptance), unique IDs and disjoint exhaustive requested subset by gateway; no goal success. Command-level REJECTED no partition. Receipt immutable, not current status or delivery."
+      "description": "U10 WORK_ACCEPT COMMITTED = evaluated exact requested partition (zero/partial/full acceptance), unique IDs and disjoint exhaustive requested subset by gateway; no goal success. Command-level REJECTED no partition. Receipt immutable, not current status or delivery.; U13: LESSON_RETIRE/ACCOUNT_RETIRE COMMITTED means deletion ACCEPTED (DELETING boundary), not final DELETED or physical purge. ACCOUNT_UNLINK/TARGET_UNLINK COMMITTED means exact logical relation ended, not provider deletion or disposal. ACCESS_REVOKE COMMITTED means exact access fence accepted; PENDING/DISPOSED from current proof separately. Evidence_id links exact approved impact/decision. Terminal replay cannot change outcome; blocked business request REJECTED with proven no commit, not RESERVED; unresolved processing stays RESERVED. No new access after account deletion."
     },
     "Pending": {
       "type": "object",
@@ -13805,7 +14016,8 @@
         "impact_ref",
         "approved"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "U13; U13: Exact verified owner/operation/root/incarnation and current impact_ref + explicit approved=true; same-key/digest prior receipt before stale checks. No auto-reaccept if impact/dependencies changed; no external delete. A31 impact_ref cannot authorize internal retirement/unlink."
     },
     "LessonRetireRequest": {
       "type": "object",
@@ -13834,7 +14046,8 @@
         "approved",
         "base_revision"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "U13; U13: Exact verified owner/operation/root/incarnation and current impact_ref + explicit approved=true; same-key/digest prior receipt before stale checks. No auto-reaccept if impact/dependencies changed; no external delete. A31 impact_ref cannot authorize internal retirement/unlink."
     },
     "TargetUnlinkRequest": {
       "type": "object",
@@ -13861,7 +14074,8 @@
         "approved",
         "binding_token"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "U13; U13: Exact verified owner/operation/root/incarnation and current impact_ref + explicit approved=true; same-key/digest prior receipt before stale checks. No auto-reaccept if impact/dependencies changed; no external delete. A31 impact_ref cannot authorize internal retirement/unlink."
     },
     "TargetLinkRequest": {
       "type": "object",
@@ -13995,7 +14209,8 @@
         "generation",
         "request_key"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "U13; U13: Exact own access_id/generation safety revocation, no deletion impact confirmation gate and no general cancel. Block affected runtime before further effect; physical disposal separately proven."
     },
     "RevokeResult": {
       "oneOf": [
@@ -14016,7 +14231,8 @@
         {
           "$ref": "#/$defs/Pending"
         }
-      ]
+      ],
+      "description": "U13; U13: Receipt confirms fence, not local or provider disposal. Exact current cleanup via authorized W03 STATUS; no grant or reexecution."
     },
     "DiscoveryRequest": {
       "type": "object",
@@ -18027,38 +18243,6 @@
       "required": [],
       "additionalProperties": false
     },
-    "Store_deletion_gate": {
-      "type": "object",
-      "properties": {
-        "gate_id": {
-          "$ref": "#/$defs/UUID"
-        },
-        "scope": {
-          "$ref": "#/$defs/Store_record_scope"
-        },
-        "reason_code": {
-          "type": "string",
-          "minLength": 1
-        },
-        "evidence_id": {
-          "$ref": "#/$defs/UUID"
-        },
-        "created_at": {
-          "$ref": "#/$defs/Timestamp"
-        },
-        "impact_basis": {
-          "$ref": "#/$defs/Store_impact_basis"
-        }
-      },
-      "required": [
-        "gate_id",
-        "scope",
-        "reason_code",
-        "evidence_id",
-        "created_at"
-      ],
-      "additionalProperties": false
-    },
     "Store_cleanup": {
       "type": "object",
       "properties": {
@@ -19849,13 +20033,408 @@
         },
         "material_id": {
           "$ref": "#/$defs/UUID"
+        },
+        "impact_ref": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "required": [
         "action"
       ],
       "additionalProperties": false,
-      "description": "For AUTH_* exact owner, kind, key, input digest and resolved account-only or work-goal/selection scope or exact access_id/generation. No credential/grant/secret."
+      "description": "For AUTH_* exact owner, kind, key, input digest and resolved account-only or work-goal/selection scope or exact access_id/generation. No credential/grant/secret.; U13: Confirmed internal retirement/unlink uses exact target_scope + impact_ref in existing RESERVED command as sole pre-admission conflict fence, owner row from command owner_id. ACCOUNT_RETIRE has no fake child scope. Reserve only after valid explicit authorized confirmation of exact root/current impact, derive dependency conflict under common canonical/owner locks. No fence from read-only impact or rejected invalid request. Known blocked/stale/rejected command closes only own reservation atomically; unresolved processing remains reserved and blocks exact conflicts. Active lifecycle/relation and actual security fence independent; no new gate table/column.; U13 exact target unlink scope_path server-derived from bound approved relation (not client free input), account-wide retirement stores no fabricated child refs. Exact scope checked before durable reservation.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "LESSON_RETIRE"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "lesson_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "ACCOUNT_RETIRE"
+              }
+            }
+          },
+          "then": {
+            "required": []
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "ACCOUNT_UNLINK"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "external_account_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "TARGET_UNLINK"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "lesson_id",
+              "target_id",
+              "binding_token"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "ACCESS_REVOKE"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "access_id",
+              "generation"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "ACCOUNT_UNLINK",
+                  "TARGET_UNLINK",
+                  "LESSON_RETIRE",
+                  "ACCOUNT_RETIRE"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "impact_ref"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "impact_ref"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "LESSON_RETIRE"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "lesson_id"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "work_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "target_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "scope_path"
+                  ]
+                },
+                {
+                  "required": [
+                    "external_account_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "access_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "binding_token"
+                  ]
+                },
+                {
+                  "required": [
+                    "platform_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "environment"
+                  ]
+                },
+                {
+                  "required": [
+                    "generation"
+                  ]
+                },
+                {
+                  "required": [
+                    "material_id"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "ACCOUNT_RETIRE"
+              }
+            }
+          },
+          "then": {
+            "required": [],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "lesson_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "work_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "target_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "scope_path"
+                  ]
+                },
+                {
+                  "required": [
+                    "external_account_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "access_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "binding_token"
+                  ]
+                },
+                {
+                  "required": [
+                    "platform_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "environment"
+                  ]
+                },
+                {
+                  "required": [
+                    "generation"
+                  ]
+                },
+                {
+                  "required": [
+                    "material_id"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "ACCOUNT_UNLINK"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "external_account_id"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "lesson_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "work_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "target_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "scope_path"
+                  ]
+                },
+                {
+                  "required": [
+                    "access_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "binding_token"
+                  ]
+                },
+                {
+                  "required": [
+                    "generation"
+                  ]
+                },
+                {
+                  "required": [
+                    "material_id"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "TARGET_UNLINK"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "lesson_id",
+              "target_id",
+              "binding_token",
+              "scope_path"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "work_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "access_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "generation"
+                  ]
+                },
+                {
+                  "required": [
+                    "material_id"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "ACCESS_REVOKE"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "access_id",
+              "generation"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "lesson_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "work_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "target_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "scope_path"
+                  ]
+                },
+                {
+                  "required": [
+                    "binding_token"
+                  ]
+                },
+                {
+                  "required": [
+                    "material_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "impact_ref"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
     },
     "Store_receipt": {
       "type": "object",
@@ -19959,7 +20538,7 @@
         "evidence_id"
       ],
       "additionalProperties": false,
-      "description": "Wire projection uses kind from command row; per-kind required fields and resolution conditions enforced by gateway. Old receipt never current copy or response delivery. U10 per-kind WORK_ACCEPT evaluated COMMITTED exact nonempty requested partition, zero accepted allowed; command-level REJECTED no partition, gateway validates kind and unique/disjoint exhaustive IDs."
+      "description": "Wire projection uses kind from command row; per-kind required fields and resolution conditions enforced by gateway. Old receipt never current copy or response delivery. U10 per-kind WORK_ACCEPT evaluated COMMITTED exact nonempty requested partition, zero accepted allowed; command-level REJECTED no partition, gateway validates kind and unique/disjoint exhaustive IDs.; U13: Per-kind U13 receipt semantics same as ScopedReceipt, exact impact evidence via evidence_id and minimal scope, no duplicate current lifecycle/cleanup/affected-ref snapshot."
     },
     "Store_record_source": {
       "type": "object",
@@ -21396,8 +21975,26 @@
               "verification_ref"
             ]
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "enum": [
+                  "UNKNOWN",
+                  "BLOCKED"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reason_code"
+            ]
+          }
         }
-      ]
+      ],
+      "description": "U13; U13: Exact target scope and access generation/own_session or material reservation from immutable correlated proof; service-side actual disposal only. K-030 access block not disposal; PENDING retained on unknown/error. K-032 provider-side revoke request and K-033 actual effect recorded separately, official allowed path HOLD. No provider effect from local disposal or vice versa. Stale generation proof cannot close another cleanup; DISPOSED immutable for that exact instance.; U13 exact access_id is unique immutable generation anchor; validate generation against scope and immutable ACCESS proof. If retained identity insufficient, keep PENDING, never qualify another instance."
     },
     "Store_facts_RETENTION": {
       "type": "object",
@@ -21427,7 +22024,44 @@
         "verdict",
         "policy_ref"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "enum": [
+                  "MINIMIZED",
+                  "PURGED"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "evidence_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "enum": [
+                  "HELD",
+                  "UNKNOWN"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reason_code"
+            ]
+          }
+        }
+      ],
+      "description": "U13; U13: H04 physical retention/minimization/purge policy HOLD; require approved exact data purpose, references/proof/claim and applicable legal/backup conditions, verified independent physical result. HELD/UNKNOWN reason; pseudonym alone not anonymization. No generic expiry/automatic purge from logical deletion. Active and unresolved evidence protection."
     },
     "Store_facts_BINDING": {
       "type": "object",
@@ -22113,6 +22747,9 @@
         "reason_code": {
           "type": "string",
           "minLength": 1
+        },
+        "impact_basis": {
+          "$ref": "#/$defs/Store_impact_basis"
         }
       },
       "required": [
@@ -22120,7 +22757,140 @@
         "verdict",
         "changed_paths"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "ACCOUNT_UNLINK",
+                  "TARGET_UNLINK",
+                  "LESSON_RETIRE",
+                  "ACCOUNT_RETIRE"
+                ]
+              },
+              "verdict": {
+                "const": "COMMITTED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "impact_basis"
+            ],
+            "properties": {
+              "impact_basis": {
+                "properties": {
+                  "blockers": {
+                    "maxItems": 0
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "required": [
+                "impact_basis"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "LESSON_RETIRE"
+              },
+              "verdict": {
+                "const": "COMMITTED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "impact_basis": {
+                "properties": {
+                  "operation": {
+                    "const": "LESSON_RETIRE"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "ACCOUNT_RETIRE"
+              },
+              "verdict": {
+                "const": "COMMITTED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "impact_basis": {
+                "properties": {
+                  "operation": {
+                    "const": "ACCOUNT_RETIRE"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "ACCOUNT_UNLINK"
+              },
+              "verdict": {
+                "const": "COMMITTED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "impact_basis": {
+                "properties": {
+                  "operation": {
+                    "const": "ACCOUNT_UNLINK"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "TARGET_UNLINK"
+              },
+              "verdict": {
+                "const": "COMMITTED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "impact_basis": {
+                "properties": {
+                  "operation": {
+                    "const": "TARGET_UNLINK"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "description": "U13; U13: Exact four retirement/unlink command acceptances require immutable approved impact basis, scope and correlation.command_id, proof of safe prerequisite/explicit confirmation. Actual final logical deletion separately K-006/N16 with exact closure proof; I-023 retirement evidence independent. No effect/cleanup result or full old body."
     },
     "Store_facts_RESPONSE": {
       "type": "object",
@@ -22617,19 +23387,30 @@
       "type": "object",
       "properties": {
         "impact_ref": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
         "affected_refs": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/Store_impact_locator"
-          }
+            "$ref": "#/$defs/ImpactLocator"
+          },
+          "minItems": 0,
+          "uniqueItems": true
         },
         "blockers": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/Store_impact_locator"
-          }
+            "$ref": "#/$defs/ImpactBlocker"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "operation": {
+          "$ref": "#/$defs/ImpactOperation"
+        },
+        "subject": {
+          "$ref": "#/$defs/ImpactLocator"
         },
         "assessed_at": {
           "$ref": "#/$defs/Timestamp"
@@ -22639,9 +23420,114 @@
         "impact_ref",
         "affected_refs",
         "blockers",
+        "operation",
+        "subject",
         "assessed_at"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "LESSON_RETIRE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "subject": {
+                "properties": {
+                  "kind": {
+                    "const": "LESSON"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "ACCOUNT_RETIRE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "subject": {
+                "properties": {
+                  "kind": {
+                    "const": "ACCOUNT"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "ACCOUNT_UNLINK"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "subject": {
+                "properties": {
+                  "kind": {
+                    "const": "EXTERNAL_ACCOUNT"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "TARGET_UNLINK"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "subject": {
+                "properties": {
+                  "kind": {
+                    "const": "BINDING"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "EXTERNAL_DELETE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "subject": {
+                "properties": {
+                  "kind": {
+                    "const": "TARGET"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "description": "U13; U13: Read-only current owned exact operation and root subject; no reservation, restriction, authority, external I/O or deletion. impact_ref verified server token binds owner, operation, exact root/incarnation, normalized affected effects/references, displayed blocker reasons, material/dependency/rule basis; re-evaluate under shared lock before confirmation effect. Internal retirement/unlink leaves external objects, physical purge separate. EXTERNAL_DELETE is separate work approval through W04, not an internal retirement.; U13: Persist the exact approved impact once as needed in immutable accepted MUTATION evidence, not a second live gate; blockers empty at successful safe admission. No old full source values."
     },
     "Store_verified_order_basis": {
       "type": "object",
@@ -23678,6 +24564,133 @@
         "revision"
       ],
       "additionalProperties": false
+    },
+    "ImpactOperation": {
+      "enum": [
+        "LESSON_RETIRE",
+        "ACCOUNT_RETIRE",
+        "ACCOUNT_UNLINK",
+        "TARGET_UNLINK",
+        "EXTERNAL_DELETE"
+      ]
+    },
+    "ImpactBlocker": {
+      "type": "object",
+      "properties": {
+        "resource": {
+          "$ref": "#/$defs/ImpactLocator"
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "resource",
+        "reason_code"
+      ],
+      "additionalProperties": false
+    },
+    "LessonRetirementStatus": {
+      "type": "object",
+      "properties": {
+        "lesson_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "lifecycle": {
+          "enum": [
+            "DELETING",
+            "DELETED"
+          ]
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "lesson_id",
+        "lifecycle"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "lifecycle": {
+                "const": "DELETING"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reason_code"
+            ]
+          }
+        }
+      ],
+      "description": "U13; U13: Minimal current logical state for exact previously owned lesson, active current OWN required. No deleted content, impact approval, external deletion or physical disposal assertion. Missing/purged record not proof; unauthorized/unknown distinct."
+    },
+    "LessonDeletionView": {
+      "oneOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ImpactView"
+            },
+            {
+              "properties": {
+                "operation": {
+                  "const": "LESSON_RETIRE"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "$ref": "#/$defs/LessonRetirementStatus"
+        }
+      ],
+      "description": "U13; U13: A26 returns active impact or current deleting/deleted status; no new route and no normal lesson read of inactive content."
+    },
+    "Store_access_restriction": {
+      "type": "object",
+      "properties": {
+        "gate_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "scope": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Store_record_scope"
+            },
+            {
+              "required": [
+                "external_account_id"
+              ]
+            }
+          ]
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "created_at": {
+          "$ref": "#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "gate_id",
+        "scope",
+        "reason_code",
+        "evidence_id",
+        "created_at"
+      ],
+      "additionalProperties": false,
+      "description": "Actual verified external account-level permission/security restriction independent of LINKED/UNLINKED, access generation and deletion command reservations. Exact owner/account/platform/env scope and verified reason/evidence; only account-wide issue may restrict entire account. Clear only independent current proof of restored safety; relink or command rejection alone never clears; no grant or credentials. Session-specific issue belongs in access_contexts."
     }
   }
 }
