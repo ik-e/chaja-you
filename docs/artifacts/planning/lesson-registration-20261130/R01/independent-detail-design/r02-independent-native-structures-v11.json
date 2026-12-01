@@ -4022,6 +4022,18 @@
             "PL06",
             "PL07"
           ]
+        },
+        {
+          "name": "own_session_ref",
+          "meaning": "정확 OWN 세션의 비밀 아닌 감사용 식별 참조",
+          "type": "string",
+          "range": "opaque 1..256 chars; not bearer credential",
+          "sample": "own-session-audit-1",
+          "requiredness": "optional_or_conditional",
+          "condition": "only when exact OWN session evidence required; distinct from external access_id",
+          "change_contract": "trusted non-secret scoped evidence only",
+          "minLength": 1,
+          "maxLength": 256
         }
       ],
       "conditions": [],
@@ -5411,9 +5423,27 @@
           "range": "UUID; exact non-nil identity",
           "sample": "00000000-0000-4000-8000-000000000011",
           "format": "uuid"
+        },
+        {
+          "name": "action_code",
+          "meaning": "공통 원자 동작 ID; 자체 인증/세션/권한 사건을 구별",
+          "type": "string",
+          "range": "A-005/A-006/A-008/A-018",
+          "sample": "A-005",
+          "requiredness": "optional_or_conditional",
+          "condition": "required for recorded OWN access evidence; external evidence retains existing scope",
+          "change_contract": "trusted non-secret scoped evidence only",
+          "enum": [
+            "A-005",
+            "A-006",
+            "A-008",
+            "A-018"
+          ]
         }
       ],
-      "conditions": [],
+      "conditions": [
+        "OWN recorded ACCESS: action_code A-005 verifies attempt (correlation.attempt_id); A-006 records actual session issue (scope.own_session_ref); A-008 exact access check when evidence needed; A-018 exact session invalidation. Use distinct record_id/time/proof_ids; no secret and no implied change across these actions. PRE_ACCOUNT may lack owner_ref; no fabricated session or account. Ordinary allowed reads do not require new permanent event per read."
+      ],
       "sample": {
         "verdict": "VERIFIED"
       }
