@@ -1,7 +1,7 @@
 {
   "id": "R01-INDEPENDENT-DETAIL-DESIGN-20261201",
   "kind": "independent_detail_design_candidate",
-  "status": "r02_d01_d05_direction_confirmed_logical_detail_pending",
+  "status": "r02_storage_reuse_direction_confirmed_d06_d09_detail_proposed",
   "owner": "R01",
   "task_ref": "TASK-058",
   "branch": "r01/independent-detail-design-20261201",
@@ -405,11 +405,11 @@
     }
   ],
   "open": [
-    "공통 강사 정보가 여러 레슨에서 재사용될 때 단일 공유 저장/복사/선택 참조 중 최소 구조 및 변경 영향",
-    "레슨 3종 내 강사 정보의 적용 의미, 명시 저장 및 공유값 변경 범위",
-    "최신본의 부분 확정 허용 조건 및 업무별 필수값/미확인 처리",
-    "정확 외부 프로필/대상 식별 및 독립 관측, 실제 지원·허용 HOLD",
-    "D06~D12 사용자 판단 및 물리 설계"
+    "R02-D06~D09 구체 권장안 사용자 판단 (위 확정 방향과 구별)",
+    "강사 정보 재사용의 복사/선택 참조 방식 및 공유 관측 저장 위치",
+    "정보 그룹 후보의 정확 필드·입력/관측/규칙 구별, 조건별 검증 및 플랫폼별 미확인",
+    "D10 변경 식별/동시성, D11 보존/삭제, D12 물리 구조",
+    "실제 외부 대상 식별·지원/허용·독립 관측 HOLD"
   ],
   "checks_planned": [
     {
@@ -431,11 +431,345 @@
     {
       "case": "승인 후 강사 정보 수정",
       "expected": "기존 수락 입력 불변"
+    },
+    {
+      "case": "불완전하지만 유효한 최신본으로 독립 업무 준비",
+      "expected": "선택 업무 조건만 검증; 부족한 다른 플랫폼은 차단하지 않음"
+    },
+    {
+      "case": "레슨 A 강사 정보 변경",
+      "expected": "레슨 B/외부 프로필/수락된 업무 자동 변경 없음"
+    },
+    {
+      "case": "가격 환산의 의미 불일치",
+      "expected": "사용자 확인/보완; 자동 환산 확정 금지"
+    },
+    {
+      "case": "외부 심사 접수 및 부분 관측",
+      "expected": "접수와 반영 구별; 확인 범위만 갱신"
     }
   ],
   "limits": [
     "설계 방향만 승인. 실제 실행/구현/마이그레이션/팀원 ACK/main 병합 미승인",
     "플랫폼 조사 원문은 읽었으나 실제 외부 기능/허용/완료 증거 미검증",
     "공식 project_docs 및 제품 검증 미수행"
+  ],
+  "prior_revision": {
+    "commit": "ab140a3123929cfabcece3088126ed15cd67a2f9",
+    "status": "r02_d01_d05_direction_confirmed_logical_detail_pending"
+  },
+  "approved_refinements": [
+    {
+      "decision_id": "R02-D03",
+      "topic": "불완전한 최신본 허용",
+      "direction": "유효한 내부 레슨의 명시 확정 저장은 모든 플랫폼 요건의 충족을 요구하지 않음. 입력값의 의미/형식 유효성과 업무별 필수값 충족을 분리. 작성 중 불완전 입력은 편집본에 보존.",
+      "authority": {
+        "role": "R01",
+        "date": "2026-12-01",
+        "ref": "docs/human/responses/HRESP-20261201-03_independent-r02-storage-and-preparation-direction.md",
+        "scope": "independent_branch_only"
+      }
+    },
+    {
+      "decision_id": "R02-D04",
+      "topic": "강사 정보 재사용",
+      "direction": "기존 레슨의 입력 정보를 새 레슨 등에서 재사용할 수 있게 함. 별도 공통 강사 관리 강제 없음. 재사용 원본의 물리 위치/복사 또는 참조 방식은 후속 판단.",
+      "authority": {
+        "role": "R01",
+        "date": "2026-12-01",
+        "ref": "docs/human/responses/HRESP-20261201-03_independent-r02-storage-and-preparation-direction.md",
+        "scope": "independent_branch_only"
+      }
+    },
+    {
+      "decision_id": "R02-D04",
+      "topic": "변경 영향",
+      "direction": "한 레슨의 강사 정보 수정만으로 다른 레슨 또는 외부 프로필을 자동 변경하지 않음.",
+      "authority": {
+        "role": "R01",
+        "date": "2026-12-01",
+        "ref": "docs/human/responses/HRESP-20261201-03_independent-r02-storage-and-preparation-direction.md",
+        "scope": "independent_branch_only"
+      }
+    },
+    {
+      "decision_id": "R02-D07",
+      "topic": "업무별 필수값 검증",
+      "direction": "선택한 플랫폼/대상/업무에 필요한 정보만 검증. 다른 독립 업무의 부족 정보로 차단하지 않음.",
+      "authority": {
+        "role": "R01",
+        "date": "2026-12-01",
+        "ref": "docs/human/responses/HRESP-20261201-03_independent-r02-storage-and-preparation-direction.md",
+        "scope": "independent_branch_only"
+      }
+    },
+    {
+      "decision_id": "R02-D06",
+      "topic": "규칙과 사용자 정보",
+      "direction": "플랫폼별 업무 및 입력 규칙과 사용자 작성 정보를 논리 구별. 별도 테이블 강제 없음.",
+      "authority": {
+        "role": "R01",
+        "date": "2026-12-01",
+        "ref": "docs/human/responses/HRESP-20261201-03_independent-r02-storage-and-preparation-direction.md",
+        "scope": "independent_branch_only"
+      }
+    },
+    {
+      "decision_id": "R02-D07",
+      "topic": "정보 변환",
+      "direction": "의미가 동일한 값은 재사용, 필요한 변환만 수행. 의미 보존 여부 확인, 불확실한 값의 자동 확정 금지.",
+      "authority": {
+        "role": "R01",
+        "date": "2026-12-01",
+        "ref": "docs/human/responses/HRESP-20261201-03_independent-r02-storage-and-preparation-direction.md",
+        "scope": "independent_branch_only"
+      }
+    },
+    {
+      "decision_id": "R02-D04-1",
+      "topic": "선행 프로필 업무",
+      "direction": "기존 유효 프로필이 필요한 조건을 충족하면 생략, 미충족 시 정확한 선행 업무만 지원/안내. 실제 지원/권한은 HOLD.",
+      "authority": {
+        "role": "R01",
+        "date": "2026-12-01",
+        "ref": "docs/human/responses/HRESP-20261201-03_independent-r02-storage-and-preparation-direction.md",
+        "scope": "independent_branch_only"
+      }
+    }
+  ],
+  "next_decision_proposals": [
+    {
+      "id": "R02-D06",
+      "question": "플랫폼 업무 규칙을 어떤 단위와 방식으로 관리할 것인가?",
+      "alternatives": [
+        "하나의 전 플랫폼 통합 필수값 정의",
+        "플랫폼마다 모든 규칙을 독립 구현",
+        "공통 의미 검증 + 플랫폼/대상/업무별 차이 규칙"
+      ],
+      "recommendation": "공통 의미/형식 검증은 재사용하고 플랫폼·대상 종류·업무별 필수값, 조건부 입력, 값 범위, 권한/지원, 완료 근거는 별도 규칙으로 구별. 상대적으로 고정된 규칙은 구조화 설정/코드로 관리 후보, DB 기반 편집/이력은 실제 필요성 확인 전 도입하지 않음. 조사 시점/출처/확인 수준과 적용 규칙 식별 근거 유지; 범용 rule engine이나 규칙 전용 DB 선결정 금지.",
+      "basis": [
+        "S01",
+        "S02",
+        "P1A",
+        "P1B",
+        "P2A",
+        "P2B",
+        "P3B",
+        "P4A",
+        "P5B",
+        "P6B",
+        "P7B"
+      ],
+      "examples": [
+        "크몽 이미지 수량/크기와 조건부 지역",
+        "탈잉 시간당 요금·회차별 소개",
+        "숨고 제공 서비스별 질문 선택",
+        "힙합LE 게재 제한은 기산점 미확인"
+      ],
+      "open": "실제 규칙 저장 형식, 수정 빈도, 판정 권위, 정확 필수 여부/서버 제약은 후속. 실제 지원/대행 허용 미확인."
+    },
+    {
+      "id": "R02-D07",
+      "question": "통합 레슨 입력에서 외부 업무에 필요한 값을 어떤 방식으로 구성하고 재사용할 것인가?",
+      "alternatives": [
+        "플랫폼별 전체 입력안을 항상 영구 저장",
+        "공통 입력에 외부 규칙을 덮어씀",
+        "선택 업무 시 필요한 값만 구성하고 명시한 보완만 재사용"
+      ],
+      "recommendation": "기존 레슨의 강사 정보 재사용은 우선 사용자가 선택해 필요한 내용을 새 편집본으로 복사/적용하는 후보(별도 공통 원본 관리 또는 동적 상속 기본 없음). 저장본 내부의 공통값과 명시적 플랫폼/대상별 차이, 현재 업무 지정값을 이용해 선택 업무에 필요한 값만 구성. 미입력/명시 제거/0·false/불명·불충족 구별. 동일 의미는 그대로, 의미 보존이 확인되는 변환만 자동화. 값 부족/의미 불명은 필요한 항목만 보완. 업무에서만 쓸 값과 이후 재사용할 저장값은 명시 구별. 준비 결과의 별도 영구 저장은 재개/검증 필요성 확인 전 강제하지 않음.",
+      "basis": [
+        "S01",
+        "S02",
+        "S03",
+        "P1A",
+        "P2A",
+        "P3B",
+        "P5A"
+      ],
+      "examples": [
+        "크몽 총액·회당 시간·횟수, 탈잉 시간당 가격×시간×횟수: 실제 총액/시간 조건이 같을 때만 환산",
+        "프로필 소개를 레슨 본문에서 재사용하되 외부 프로필 변경은 별개 승인",
+        "조회/삭제에서는 전체 등록 입력안 구성 불필요"
+      ],
+      "open": "복사 방식은 이번 신규 제안; 물리 자료 참조와 저장 실패 복귀 및 동시성 후속."
+    },
+    {
+      "id": "R02-D08",
+      "question": "업무 관련 데이터는 무엇을 언제 저장해야 하는가?",
+      "alternatives": [
+        "모든 레슨 및 준비 단계 전체를 영구 스냅샷",
+        "현재 최신본 참조만 보존",
+        "필요한 진행 정보와 수락된 적용값/승인 범위/결과 근거만 보존"
+      ],
+      "recommendation": "준비 중 데이터는 업무 재개/오류 보존 등 필요한 범위만 저장하고 파생 미리보기는 재생성 가능 시 저장하지 않음. 수락 시 정확 소유자·업무/대상·적용값/자료의 불변 내용 또는 참조·승인과 범위·적용된 규칙/검증의 필요한 근거를 고정. 이후 최신본 변경의 영향 없음. 업무별 진행/시도/결과/관측/명령 재확인 근거는 의미 구별, 가능한 한 같은 업무 데이터에 포함. 매 동작 전체 레슨 스냅샷이나 네 번째 저장본 불필요.",
+      "basis": [
+        "S01",
+        "S03",
+        "S06"
+      ],
+      "examples": [
+        "확정 가격 변경 후에도 기존 수락 업무의 승인 금액 고정",
+        "외부 쓰기 결과 불명 시 근거와 대상 보존, 자동 재쓰기 금지"
+      ],
+      "open": "세부 데이터 영속 범위/필드/키/영수증과 보존 기간은 D10~D12; 실제 구현 미승인."
+    },
+    {
+      "id": "R02-D09",
+      "question": "외부에 반영된 정보와 업무 결과를 어떻게 최소 관리할 것인가?",
+      "alternatives": [
+        "승인 입력이나 제출 성공값을 반영본에 그대로 복사",
+        "매 외부 조회 전체 저장본 교체",
+        "정확 대상별 실제 관측된 범위만 갱신"
+      ],
+      "recommendation": "반영본은 정확 외부 대상·확인 범위별 마지막 확인된 값과 출처/시각을 표현. 업무 결과와 외부 상태·확인된 내용 독립. 확인된 필드만 갱신, 미관측·실패·접수만으로 이전 확인값 변경 금지. 공유 프로필 관측은 동일 외부 대상 사실을 논리적으로 한 번만 유지하고 관련 레슨에서 참조/표현하는 후보(독립 관리 UI/테이블 강제 없음). 공통값/대상별 실제 반영값 비교 결과와 집계는 도출 가능하면 저장하지 않음. 공유 프로필의 새 관측을 여러 레슨 최신본의 수정으로 취급 금지.",
+      "basis": [
+        "S01",
+        "S03",
+        "P1B",
+        "P2A",
+        "P3B",
+        "P4A"
+      ],
+      "examples": [
+        "크몽 심사 접수는 공개 반영 확정 아님",
+        "숨고 공유 프로필 한 건 변경 확인 시 해당 프로필의 관측값만 갱신",
+        "부분 조회에서 확인되지 않은 기존 값 보호"
+      ],
+      "open": "공유 관측 저장 위치, 대상 안정 ID/정확 관측 근거, 삭제 시 반영 사실 표현은 후속. 실제 외부 목표 HOLD."
+    }
+  ],
+  "information_group_candidates": [
+    {
+      "id": "R02-INFO-F01",
+      "name": "강사 식별·활동명/소개",
+      "scope": "강사/레슨 통합 입력",
+      "source_refs": [
+        "P4A:PP-F02/PP-F12",
+        "P2A:/output/objects_and_relations/0",
+        "P3B:PL03-F02"
+      ],
+      "status": "observed_group_candidate_not_required_field_schema"
+    },
+    {
+      "id": "R02-INFO-F02",
+      "name": "학력·경력·교육 및 공개 가능한 자격 정보",
+      "scope": "강사 정보, 순서/복수 가능",
+      "source_refs": [
+        "P4B:PL04-F04~07",
+        "P3B:PL03-F08",
+        "P2A:/output/objects_and_relations/3"
+      ],
+      "status": "observed_group_candidate_not_required_field_schema"
+    },
+    {
+      "id": "R02-INFO-F03",
+      "name": "과목·제목·카테고리",
+      "scope": "레슨, 플랫폼별 분류 선택",
+      "source_refs": [
+        "P1A:/output/fields",
+        "P2B:PL02-F07~08",
+        "P5B:PL05-F13/21",
+        "P6B:PL06-F08/10",
+        "P7B:PL07-F02/05"
+      ],
+      "status": "observed_group_candidate_not_required_field_schema"
+    },
+    {
+      "id": "R02-INFO-F04",
+      "name": "레슨 설명·요약·대상·커리큘럼·절차·준비사항",
+      "scope": "레슨, 회차/대상별 내용",
+      "source_refs": [
+        "P1B:PL01-F03/23/24/30~32",
+        "P2B:PL02-F10~14",
+        "P4A:/output/fields",
+        "P5B:PL05-F22",
+        "P6B:PL06-F09",
+        "P7B:PL07-F07"
+      ],
+      "status": "observed_group_candidate_not_required_field_schema"
+    },
+    {
+      "id": "R02-INFO-F05",
+      "name": "가격·단위·통화·적용 범위/패키지/시간·횟수",
+      "scope": "레슨, 반복 가격 조건 및 플랫폼별 차이; 총액/세금 의미 구별",
+      "source_refs": [
+        "P1B:PL01-F04~12",
+        "P2B:PL02-F16~18",
+        "P2A:/output/duration_price_user_recollection",
+        "P5B:PL05-F18",
+        "P7B:PL07-F04"
+      ],
+      "status": "observed_group_candidate_not_required_field_schema"
+    },
+    {
+      "id": "R02-INFO-F06",
+      "name": "모집 형태·참여인원·방식·수업 목적/대상 조건",
+      "scope": "레슨/플랫폼 매칭 설정",
+      "source_refs": [
+        "P1B:PL01-F22",
+        "P2B:PL02-F15",
+        "P3B:PL03-F16~21"
+      ],
+      "status": "observed_group_candidate_not_required_field_schema"
+    },
+    {
+      "id": "R02-INFO-F07",
+      "name": "지역·주소·이동 가능 범위·온라인/오프라인",
+      "scope": "강사/레슨/플랫폼별 적용 범위 구별, 공개 권리 확인",
+      "source_refs": [
+        "P1A:/output/fields",
+        "P1B:PL01-F25",
+        "P3B:PL03-F03~04",
+        "P5B:PL05-F14~15"
+      ],
+      "status": "observed_group_candidate_not_required_field_schema"
+    },
+    {
+      "id": "R02-INFO-F08",
+      "name": "프로필 사진·대표/상세 이미지·영상·포트폴리오·회차 자료",
+      "scope": "자료 참조와 용도/공개 범위",
+      "source_refs": [
+        "P1B:PL01-F26~28",
+        "P2B:PL02-F09/14/21",
+        "P3B:PL03-F01/08",
+        "P4B:PL04-F01",
+        "P5B:PL05-F19~20",
+        "P6A:/output/fields"
+      ],
+      "status": "observed_group_candidate_not_required_field_schema"
+    },
+    {
+      "id": "R02-INFO-F09",
+      "name": "홈페이지·연락 정보·기타 채널 링크",
+      "scope": "선택 플랫폼 허용 및 사용자 명시 공개 조건; 불필요한 개인 정보 미수집",
+      "source_refs": [
+        "P5B:PL05-F16~17",
+        "P5A:/output/fields"
+      ],
+      "status": "observed_group_candidate_not_required_field_schema"
+    },
+    {
+      "id": "R02-INFO-F10",
+      "name": "키워드·공지·게시 옵션·플랫폼 고유 항목",
+      "scope": "플랫폼/대상별 값; 정책 확인",
+      "source_refs": [
+        "P1B:PL01-F29~31",
+        "P2B:PL02-F19~22",
+        "P6B:PL06-F11",
+        "P7B:PL07-F06"
+      ],
+      "status": "observed_group_candidate_not_required_field_schema"
+    },
+    {
+      "id": "R02-INFO-F11",
+      "name": "대표 서비스·분야·프로필 선행 조건",
+      "scope": "공유 외부 대상 및 업무 범위, 입력값과 선행 상태 구별",
+      "source_refs": [
+        "P1B:PL01-F15",
+        "P3B:PL03-F05~06/13~15",
+        "P4B:/relationships"
+      ],
+      "status": "observed_group_candidate_not_required_field_schema"
+    }
   ]
 }
