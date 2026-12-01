@@ -48,7 +48,7 @@
           "allowed_values": "nonempty exact UTF-8 string; normalized only by documented contract",
           "sample": "mock-auth",
           "default_or_generation": "none; supplied by authorized writer",
-          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "change_contract": "stable verified own provider issuer, not user-editable; provider change/rebinding separate verified recovery decision",
           "constraints": [
             "CHECK (btrim(issuer) <> '')"
           ],
@@ -64,7 +64,7 @@
           "allowed_values": "nonempty exact UTF-8 string; normalized only by documented contract",
           "sample": "synthetic-subject-1",
           "default_or_generation": "none; supplied by authorized writer",
-          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "change_contract": "stable verified own provider subject bound to exact account; never inferred from user text or changed by settings",
           "constraints": [
             "CHECK (btrim(subject) <> '')"
           ],
@@ -156,7 +156,7 @@
         "load_considerations": "avoid lock across external IO; measure same-owner concurrency",
         "measurement_status": "hypothesis_not_measured"
       },
-      "separation_reason": "계정 자체 독립 생애주기 및 소유 FK 필요",
+      "separation_reason": "계정 자체 독립 생애주기 및 소유 FK 필요; own provider owns credential verifier and OWN session, not access_contexts; exact owner guard for all protected data.",
       "lifecycle": "verified create → active → deleting → deleted; actual rights loss restricts immediately",
       "retention": "no unnecessary authentication identifiers after purpose ends; safe references and legal H04"
     },
