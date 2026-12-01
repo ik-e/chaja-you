@@ -2696,7 +2696,7 @@
       "id": "W06",
       "output": "정책 및 논리 DB·ERD",
       "done_when": "상태/동작 계약의 미결 해소, 7개 플랫폼 표현 가능성 및 데이터 제약 검증",
-      "status": "common_policy_directions_approved_branch_only_integration_and_db_review_pending",
+      "status": "common_policy_and_internal_integration_review_remediated_branch_only_final_baseline_pending",
       "artifacts": {
         "platform_evidence": {
           "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w06-platform-work-evidence.json",
@@ -2719,8 +2719,8 @@
           "ref": "same_commit"
         }
       },
-      "next": "공통 설계 내부 통합 검증 및 변경 영향 확인; R02 논리 DB/ERD 상세 검토와 IF 합의 병행. H01~07 잔여 상세·외부·법적 근거는 영향 범위 HOLD. 최종 공통 기준선 별도 확정.",
-      "limits": "공통 판단 기준 승인·원장 적용. 상세 DB/API/UI, 전체 의미 전수 검증, 팀원 ACK·실제 지원/실행·법적 근거·최종 기준선 미확정.",
+      "next": "R01 공통 기준선 검토 및 필요한 영향 소비자 확인. R02 논리 DB/ERD 및 상세 IF 통합 병행. 외부·법적·활성 미결은 범위별 HOLD 유지.",
+      "limits": "공통 판단·내부 연결 검증 및 보완 완료(브랜치 한정). 349개 모든 자연어 조건/조합의 완전성 증명, DB/API/UI 구현, 팀원 ACK·법적 근거·실제 외부 지원/실행·최종 기준선 미확정.",
       "common_policy": {
         "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/common-policy-ledger.json",
         "approval": {
@@ -2736,6 +2736,94 @@
         "referenced": 4,
         "ep_path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w06-error-response-policy.json",
         "overlay_path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-w06-policy-overlay.json"
+      },
+      "internal_integration_review": {
+        "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/common-design-internal-integration-review.json",
+        "human_review": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/COMMON-DESIGN-INTERNAL-INTEGRATION-REVIEW.md",
+        "status": "internal_integration_review_remediated_recheck_passed_final_review_pending",
+        "source_ref": "cb4760becfba52909744de4bce2a217c1c80dbe7",
+        "verified_ref": "40650bcd9f656d68365439a77b2dccd3d3607c63",
+        "findings": 7,
+        "checks": 14,
+        "reference_cases": 45,
+        "readback_recheck": {
+          "checks": [
+            {
+              "id": "R01",
+              "name": "고정 입력 원장 불변",
+              "pass": true,
+              "detail": "10개 기존 원장 blob 동일"
+            },
+            {
+              "id": "R02",
+              "name": "동작 계보",
+              "pass": true,
+              "detail": "314 기본/349 검토행"
+            },
+            {
+              "id": "R03",
+              "name": "개념·관계·상태 전이",
+              "pass": true,
+              "detail": "48 개념/38 관계/16 축/50 값/62 전이"
+            },
+            {
+              "id": "R04",
+              "name": "외부 실제 상태 주체",
+              "pass": true,
+              "detail": "외부 실제 상태 변경과 내부 관측 분리"
+            },
+            {
+              "id": "R05",
+              "name": "흐름과 목적 연결",
+              "pass": true,
+              "detail": "176 흐름/247 관계/246 단계/48 목적"
+            },
+            {
+              "id": "R06",
+              "name": "특수화 참조",
+              "pass": true,
+              "detail": "W05-FQ01~06 정의 확인"
+            },
+            {
+              "id": "R07",
+              "name": "정책 및 적용 범위",
+              "pass": true,
+              "detail": "CP/EP/PV 참조 및 EP01 구별"
+            },
+            {
+              "id": "R08",
+              "name": "IV01~07 실제 적용 대상",
+              "pass": true,
+              "detail": "보완 규칙 실재 및 참조 확인"
+            },
+            {
+              "id": "R09",
+              "name": "삭제/해제 사전 순서",
+              "pass": true,
+              "detail": "사전 평가 및 신규 수락 충돌 검사"
+            },
+            {
+              "id": "R10",
+              "name": "인증/목표/상태 활성 제한",
+              "pass": true,
+              "detail": "기존 34 목표·조건부 인증 2개·신규 상태/목표 미활성"
+            },
+            {
+              "id": "R11",
+              "name": "저장된 참조 모형 재실행",
+              "pass": true,
+              "detail": "45/45, 실제 제품/자연어 전체 의미 검증 아님"
+            }
+          ],
+          "reference_cases_passed": 45,
+          "reference_cases_total": 45,
+          "scope": "저장 결과 조회, 동일 입력 축약 참조모형 재실행 및 원장 참조 재검증"
+        },
+        "limits": [
+          "전수 ID/구조/연결 검사와 위 7개 경계의 의미 검토 및 45개 축약 참조모형 반례 판정. 349개 모든 자연어 조건·동작 조합의 독립 의미 완전성/도달성 검증을 의미하지 않는다.",
+          "대표 모형은 정책의 해석을 확인하며 제품 구현이나 동시성/보안/브라우저/실제 플랫폼/법적 검증을 대체하지 않는다.",
+          "고정 공동 검토 pin 및 기존 원본의 이력을 보존하고 기존 overlay의 정확 적용 뷰에 보완; 이전 검토 보고의 상태는 역사적으로 유지. 최신 팀원 세부 계약/소비자 ACK 미검증; 공식 CI/project_docs 미수행."
+        ]
       }
     },
     {
