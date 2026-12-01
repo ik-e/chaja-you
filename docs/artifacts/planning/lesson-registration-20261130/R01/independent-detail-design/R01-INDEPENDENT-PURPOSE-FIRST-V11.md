@@ -1,5 +1,7 @@
 # 독립 상세 설계 목적 우선 재보완 v0.11 (2026-12-02)
 
+> 역사적 v0.11 중간 검토 기록. 최신 검토·수치·완료 상태는 [최종 검토본](R01-INDEPENDENT-FINAL-DESIGN-V11.md) 및 [활성 인덱스](r01-independent-active-design-index-v11.json) 우선.
+
 기준 `398415431fc5430c2dea7ddc80cf100717a00264`. 기존 구현 호환을 독립 설계의 필수 조건으로 적용한 RQ07 기준 오류 수정. [독립 정본 계약](r01-independent-purpose-first-v11.json), [DDL](r02-independent-native-schema-v11.sql), [컬럼 사전](r02-independent-native-dictionary-v11.json), [구조 사전](r02-independent-native-structures-v11.json), [교환 스키마](r01-independent-native-schema-v11.json), [추적 뷰](r01-independent-native-trace-v11.json), [전환 경계](R01-INDEPENDENT-TRANSITION-BOUNDARY-V11.md), [선택 검증](r01-independent-purpose-first-results-v11.json).
 
 ## 설계 원칙
