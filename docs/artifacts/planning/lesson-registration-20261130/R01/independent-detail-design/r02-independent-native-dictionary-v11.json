@@ -550,9 +550,9 @@
       ],
       "workload": {
         "data_volume": "M current/retained immutable files, binary outside DB",
-        "read_profile": "exact ref and owner digest lookup; reference reverse query at retirement; legacy source material refs resolve by material PK and verified legacy alias",
+        "read_profile": "Exact owned material reference/digest, current independently qualified rights and reverse reference query before retirement; no native legacy alias.",
         "write_profile": "create and rights/cleanup rare; bytes not overwritten",
-        "change_characteristics": "immutable bytes; same-owner transaction gate protects reference/retirement; historical legacy rights projection immutable; current use checks fresh rights",
+        "change_characteristics": "Immutable private bytes; same-owner guard protects reference/retirement; fresh exact rights, necessary prior proof; transition separate.",
         "load_considerations": "object-store capacity separate from DB; JSON reference scan and rights enforcement; exact batch acquisition/rights check receipts and staging/orphan cleanup; measure binary size, WAL, safe locks and per-file UX",
         "measurement_status": "hypothesis_not_measured"
       },
@@ -1238,11 +1238,11 @@
         }
       ],
       "workload": {
-        "data_volume": "W requests; goals bounded by actual selection, current effects/dispatches only; immutable inputs separate; no history growth inside works; legacy-only compatibility map separate from new goal state, no duplicate authoritative payload",
+        "data_volume": "W requests; goals/effects/dispatches bounded by exact selection and required effects; frozen accepted inputs separate; no prior whole preparation or legacy payload. Necessary history only.",
         "read_profile": "owner work list narrow, detail exact work/goal; global active/unknown claim lookup across canonical identities",
         "write_profile": "preaccept selection/preparation; atomic accepted input; frequent per-goal state patches; append history",
         "change_characteristics": "same row locks; cold accepted_inputs unchanged; active state bounded by required effects, no whole stale document writes",
-        "load_considerations": "actual JSONB hot rewrite/WAL/TOAST/lock contention and global exact claim scans; compare 10 effect split if measured; immutable effect plan and typed ref scans; no duplicate hot copy of effect plan; test exact opaque registration lookup across works and legacy mapping; separate registration relation if constraints/load cannot be verified",
+        "load_considerations": "Measure JSONB hot rewrite/WAL/TOAST/row contention and global canonical claim scans; immutable effect plan, typed ref scans. Split hot effect relation/add index only when actual constraints/load justify; no legacy registration table as native requirement.",
         "measurement_status": "hypothesis_not_measured"
       },
       "separation_reason": "Independent work and frozen goals, keyed maps and history; no separate goal/effect relation absent integrity/load evidence.",
@@ -1610,7 +1610,7 @@
           "type": "text",
           "requiredness": "required",
           "meaning": "호출자 멱등 키",
-          "allowed_values": "opaque exact non-secret per-kind key: DRAFT_SAVE save_token 1..64 Unicode scalar values; LATEST_COMMIT/DRAFT_DISCARD and other current named candidate contracts 1..256 where schema permits; no trim/case normalization; legacy/new UUID restriction only for explicitly agreed contract. Reversible URI path encoding for A15; gateway checks exact value.",
+          "allowed_values": "Opaque exact nonsecret key: DRAFT_SAVE 1..64 Unicode scalar values, other current requests 1..256; reject whitespace-only/invalid transport without normalization. Reversible URI encoding for A15; gateway verifies exact key.",
           "sample": "00000000-0000-4000-8000-000000000014",
           "default_or_generation": "none; supplied by authorized writer",
           "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
@@ -1770,11 +1770,11 @@
         }
       ],
       "workload": {
-        "data_volume": "Ccmd accepted/rejected/reserved commands requiring independent recovery; auto-save can use last token not receipt per adopted scope",
+        "data_volume": "Exact accepted/rejected/reserved commands requiring independent recovery; every distinct accepted DRAFT_SAVE minimum receipt per U05; same-key replay no new logical command.",
         "read_profile": "exact owner/kind/key lookup; expiry; exact owner/kind/state and target_scope overlap for confirmed retirement/unlink reservations; existing owner/kind key index first; measure before new index.",
         "write_profile": "reserve then atomic effect+result; actual retries no duplicate record; occurrence logged separately",
         "change_characteristics": "same key different semantics conflict; unknown expiry cannot authorize new write",
-        "load_considerations": "append and indexed expiry; no full payload duplication; high-frequency draft receipt omission conditional",
+        "load_considerations": "Append/indexed expiry, minimum receipt, no full payload duplication. Measure autosave receipt volume/WAL/lock; do not omit receipt or release unresolved fence without approved equivalent safety.",
         "measurement_status": "hypothesis_not_measured"
       },
       "separation_reason": "내부 쓰기/일괄 수락 영수증·중복 방지의 독립 수명; no duplicate per-work payload",
@@ -2125,7 +2125,8 @@
     "U12 APPLIED one exact qualification anchor per fact, no duplicate time/order/binding; exact scope/order under TX04A. I-023 retirement proof blocks stale resurrection; no implicit unlink, shared fanout or other copy change. No new SQL column/index/table.",
     "U12 J-004 atomic terminal judgment and J-017 original ENDED UNKNOWN only; exact causal evidence and separate safe claim release; query outcome, fact, goal result and current state distinct.",
     "U13 remove two redundant accounts/lessons.deletion_gate columns; existing command_records RESERVED exact confirmed scope is single preadmission restriction for account/lesson retirement and both unlinks. Under shared canonical/owner locks admission and deletion serialize; read-only preview no gate; known rejection clears only own gate, unknown remains fenced. Accepted lifecycle or link state and actual safety restriction independent.",
-    "U13 exact account/lesson deletion closure proof only, no external cascade, logical cleanup vs physical purge independent; direct permission loss blocks affected scope immediately independent of conflict. External account actual access_restriction independent of deletion confirmation. Preserve current/frozen reference and unresolved proof; no H04 duration or purge activation."
+    "U13 exact account/lesson deletion closure proof only, no external cascade, logical cleanup vs physical purge independent; direct permission loss blocks affected scope immediately independent of conflict. External account actual access_restriction independent of deletion confirmation. Preserve current/frozen reference and unresolved proof; no H04 duration or purge activation.",
+    "U15 native excludes legacy aliases and whole historical lesson; transition separate. Exact minimum distinct accepted DRAFT_SAVE receipt per U05, no normalization. Prior QUERY and MEASUREMENT typed scope enforced by gateway; actual PG/load pending."
   ],
   "holds": [
     "Actual PostgreSQL DDL, restricted writer privileges, typed validation and lock/load NOT_RUN.",

@@ -16,7 +16,8 @@
     "Closed native CommandKind; generated Store_ shapes in native schema derive from dictionary. Cross-field/business gateway rules remain independently mandatory.",
     "U09 PreparationOrigins shared native schema only; exact same semantic keys as actual apply_values, source/qualified evidence context validated by gateway; no new relation or raw values. field_requirements derived from exact registry only.",
     "U10 one admission timestamp works.accepted_at, exact goal admission proof ref; no pending approval storage in base path, H03 held. Comparison/preview derived; accepted immutable input/consent/approval and minimal decision receipt only.",
-    "U14 ERROR event includes exact stage, applied existing policy IDs, confirmed and possible affected goals; source/proof preserves revision. Existing history kinds and refs only; scoped user projection derives from immutable records, no second current error/incident store, no automatic retry/alerts."
+    "U14 ERROR event includes exact stage, applied existing policy IDs, confirmed and possible affected goals; source/proof preserves revision. Existing history kinds and refs only; scoped user projection derives from immutable records, no second current error/incident store, no automatic retry/alerts.",
+    "U15 versioned metric ref, OBSERVED unit/value, nonobserved reason/no value; independent scope/proof gate. Targetless exact prior_query_ref STATUS and bounded W01/W02/W04 request keys."
   ],
   "schemas": {
     "material_ref": {
@@ -5352,9 +5353,10 @@
           "condition": "optional unless stated",
           "change_contract": "authorized scoped change; schema applies at every write",
           "type": "string",
-          "range": "nonempty UTF-8; platform limits only from versioned verified rules",
-          "sample": "mock-choice-1",
-          "minLength": 1
+          "range": "versioned SV-M-NNN@revision; exact pinned metric and revision checked by gateway",
+          "sample": "SV-M-055@1",
+          "minLength": 1,
+          "pattern": "^SV-M-[0-9]{3}@[1-9][0-9]*$"
         },
         {
           "name": "state",
@@ -5392,7 +5394,7 @@
           "name": "value_decimal",
           "meaning": "정확 수치 decimal string; no floating rounding",
           "requiredness": "optional_or_conditional",
-          "condition": "required OBSERVED",
+          "condition": "required OBSERVED; forbidden otherwise",
           "change_contract": "authorized scoped change; schema applies at every write",
           "type": "string",
           "range": "signed canonical decimal",
@@ -5444,7 +5446,7 @@
           "name": "reason_code",
           "meaning": "구조화 원인 분류",
           "requiredness": "optional_or_conditional",
-          "condition": "optional unless stated",
+          "condition": "required when MISSING/NOT_APPLICABLE/CONFLICT",
           "change_contract": "authorized scoped change; schema applies at every write",
           "type": "string",
           "range": "nonempty UTF-8; platform limits only from versioned verified rules",
@@ -5454,10 +5456,11 @@
       ],
       "conditions": [
         "OBSERVED requires value_decimal and unit, non-observed forbids numeric value; independent opportunity_id required; cost uses explicit rate/allocation where applicable; user-bound time not inferred",
-        "metric_ref versioned exact; correlation manifest_id + opportunity_id + evaluation_basis; approved independent evidence only; missing stays missing"
+        "metric_ref versioned exact; correlation manifest_id + opportunity_id + evaluation_basis; approved independent evidence only; missing stays missing",
+        "U15 exact definition/applicability/unit/independent manifest verified before observation; actual collection inactive."
       ],
       "sample": {
-        "metric_ref": "SV-M-055:mock",
+        "metric_ref": "SV-M-055@1",
         "state": "OBSERVED",
         "unit": "ms",
         "value_decimal": "5",
@@ -6178,7 +6181,7 @@
     "query_spec": {
       "type": "native_schema_ref",
       "ref": "QuerySpec",
-      "meaning": "정확 목적/경로/이전 업무·목표·효과 참조; U12 optional prior_query_ref for explicit follow-up of exact original accepted ENDED UNKNOWN READ, no fictitious effect ID",
+      "meaning": "정확 목적/경로/이전 업무·목표·효과 참조; U12 optional prior_query_ref for explicit follow-up of exact original accepted ENDED UNKNOWN READ, no fictitious effect ID; U15 STATUS targetless resolution via exact prior_query_ref; EFFECT requires exact prior mutation effect.",
       "requiredness": "as referenced",
       "range": "named native JSON schema and semantic gateway conditions; verified scope/authority, distinct new query/outcome, no DISCOVERY/preview; original-query-specific new evidence only for changing prior result",
       "sample": {

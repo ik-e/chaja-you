@@ -796,7 +796,7 @@
           }
         }
       ],
-      "description": "OFFICIAL_PREVIEW only DISCOVERY support read internally on explicit current preparation; zero-mutation verified route, exact prep/scope and permissions, actual HOLD. Never accepted READ/EFFECT or A22 target discovery.; U12: prior_query_ref only explicit STATUS/EFFECT follow-up of original accepted ENDED UNKNOWN READ; exact original query scope/owner/env, new read independent. No fictitious mutation effect or original result rewrite from a new snapshot."
+      "description": "OFFICIAL_PREVIEW only DISCOVERY support read internally on explicit current preparation; zero-mutation verified route, exact prep/scope and permissions, actual HOLD. Never accepted READ/EFFECT or A22 target discovery.; U12: prior_query_ref only explicit STATUS/EFFECT follow-up of original accepted ENDED UNKNOWN READ; exact original query scope/owner/env, new read independent. No fictitious mutation effect or original result rewrite from a new snapshot. U15 STATUS follow-up may use prior_query_ref as sole scope anchor without fake target/locator/collection. Exact original accepted ENDED UNKNOWN READ owner/platform/environment/scope/path verified by gateway; fresh occurrence. EFFECT always exact prior_effect and may additionally reference original effect-specific READ. No DISCOVERY."
     },
     "QueryRequest": {
       "type": "object",
@@ -850,6 +850,24 @@
               ]
             }
           }
+        },
+        {
+          "properties": {
+            "query": {
+              "properties": {
+                "purpose": {
+                  "const": "STATUS"
+                }
+              },
+              "required": [
+                "purpose",
+                "prior_query_ref"
+              ]
+            }
+          },
+          "required": [
+            "query"
+          ]
         }
       ]
     },
@@ -9581,6 +9599,24 @@
                     ]
                   }
                 }
+              },
+              {
+                "properties": {
+                  "query": {
+                    "properties": {
+                      "purpose": {
+                        "const": "STATUS"
+                      }
+                    },
+                    "required": [
+                      "purpose",
+                      "prior_query_ref"
+                    ]
+                  }
+                },
+                "required": [
+                  "query"
+                ]
               }
             ]
           },
@@ -9635,7 +9671,9 @@
         },
         "request_key": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "maxLength": 256,
+          "description": "Exact opaque nonsecret key 1..256 Unicode scalar values; no trim/case normalization, whitespace-only/invalid transport rejected by gateway; A15 same kind/key addressable."
         }
       },
       "required": [
@@ -9898,7 +9936,9 @@
         },
         "request_key": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "maxLength": 256,
+          "description": "Exact opaque nonsecret key 1..256 Unicode scalar values; no trim/case normalization, whitespace-only/invalid transport rejected by gateway; A15 same kind/key addressable."
         }
       },
       "required": [
@@ -10022,7 +10062,9 @@
         },
         "request_key": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "maxLength": 256,
+          "description": "Exact opaque nonsecret key 1..256 Unicode scalar values; no trim/case normalization, whitespace-only/invalid transport rejected by gateway; A15 same kind/key addressable."
         }
       },
       "required": [
@@ -15316,6 +15358,9 @@
               }
             }
           ]
+        },
+        "prior_query_ref": {
+          "$ref": "#/$defs/UUID"
         }
       },
       "required": [
@@ -15744,9 +15789,36 @@
               ]
             }
           }
+        },
+        {
+          "if": {
+            "required": [
+              "prior_query_ref"
+            ]
+          },
+          "then": {
+            "required": [
+              "query_receipt"
+            ],
+            "properties": {
+              "record_kind": {
+                "const": "QUERY"
+              },
+              "query_receipt": {
+                "properties": {
+                  "purpose": {
+                    "enum": [
+                      "STATUS",
+                      "EFFECT"
+                    ]
+                  }
+                }
+              }
+            }
+          }
         }
       ],
-      "description": "U12: Authorized exact work/goal/effect and linked proof only; minimal typed source/time/query scope/observation/judgment/effect/attempt/qualification. Query receipt.query_ref=record_id, observation query_ref exact prior QUERY; no raw payload/secret or unrelated scope. Original event, not current rewritten judgment. Historical qualification projections must identify exact proof and time; if required evidence is no longer available, report explicit unavailable/retention instead of fabricating a typed event. General history policy U14. U14: User-visible exact permitted historical event, not raw storage. APPROVAL/ACCEPTANCE/COMMAND/RESPONSE/ERROR/ACTION/CLEANUP/RETENTION have typed safe projections. Derive filtered goal membership from actual historical record, never from current state or title. Include only accessible exact proof refs, no request_key/digest/prep secret, credentials, full lesson archive, raw diagnostics, other owner or global incident/evaluation records. Missing necessary historical fact or redacted proof reported via HistoryView.coverage, not invented event or current outcome."
+      "description": "U12: Authorized exact work/goal/effect and linked proof only; minimal typed source/time/query scope/observation/judgment/effect/attempt/qualification. Query receipt.query_ref=record_id, observation query_ref exact prior QUERY; no raw payload/secret or unrelated scope. Original event, not current rewritten judgment. Historical qualification projections must identify exact proof and time; if required evidence is no longer available, report explicit unavailable/retention instead of fabricating a typed event. General history policy U14. U14: User-visible exact permitted historical event, not raw storage. APPROVAL/ACCEPTANCE/COMMAND/RESPONSE/ERROR/ACTION/CLEANUP/RETENTION have typed safe projections. Derive filtered goal membership from actual historical record, never from current state or title. Include only accessible exact proof refs, no request_key/digest/prep secret, credentials, full lesson archive, raw diagnostics, other owner or global incident/evaluation records. Missing necessary historical fact or redacted proof reported via HistoryView.coverage, not invented event or current outcome. U15 optional prior_query_ref only from exact authorized retained query and original READ scope; new record_id separate, no fabricated correlation."
     },
     "HistoryView": {
       "type": "object",
@@ -22569,7 +22641,8 @@
       "properties": {
         "metric_ref": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "^SV-M-[0-9]{3}@[1-9][0-9]*$"
         },
         "state": {
           "type": "string",
@@ -22613,7 +22686,38 @@
         "metric_ref",
         "state"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "OBSERVED"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "required": [
+              "unit",
+              "value_decimal"
+            ]
+          },
+          "else": {
+            "required": [
+              "reason_code"
+            ],
+            "not": {
+              "required": [
+                "value_decimal"
+              ]
+            }
+          }
+        }
+      ],
+      "description": "U15 STV03 exact pinned metric ID/revision/unit/type and independent opportunity/manifest/evaluation_basis, source/environment/qualification, instrument/build/window/scope verified by gateway. OBSERVED qualified numeric value only; missing/not applicable/conflict never numeric zero. Raw qualitative/user research separate approved artifact, no actual telemetry/alert activation."
     },
     "Store_facts_CLEANUP": {
       "type": "object",
@@ -24998,6 +25102,24 @@
                     ]
                   }
                 }
+              },
+              {
+                "properties": {
+                  "query": {
+                    "properties": {
+                      "purpose": {
+                        "const": "STATUS"
+                      }
+                    },
+                    "required": [
+                      "purpose",
+                      "prior_query_ref"
+                    ]
+                  }
+                },
+                "required": [
+                  "query"
+                ]
               }
             ]
           },

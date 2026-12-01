@@ -1,6 +1,6 @@
 {
   "id": "R01-INDEPENDENT-OPERATIONS-EVALUATION-INTEGRATION-V0.1",
-  "status": "design_integration_only_no_evaluation_or_activation",
+  "status": "DESIGN_LINKED_TO_CURRENT_NATIVE_CANDIDATE_NOT_EVALUATED_OR_ENABLED",
   "base": "498942e1661dc95216c8e5141bf8ec16e8b501e7",
   "sv_baseline": {
     "ref": "42c56c7d5496827255a506c631eb690194c8a4b9",
@@ -4811,31 +4811,31 @@
       "name": "요청·응답·수락·효과",
       "existing": "history INTAKE/RESPONSE/COMMAND/ACCEPTANCE/ATTEMPT/EFFECT/QUERY/OBSERVATION/JUDGMENT + works/command_records",
       "contract": "occurrence_id(실제 호출)와 request key(논리 명령), goal/opportunity/attempt/effect 독립. 정확 join과 중복/누락/환경·build 차이 검증. API 응답 전달 != 업무 성공. H8 저장 GET polling은 외부 조회·사용자 직접 확인 행동 아님.",
-      "gap": "정확 occurrence→opportunity/goal/attempt mapping, per-goal admission, source.environment 및 qualification DC05 필요; v0.6 anchor 이관 HOLD.",
+      "gap": "Exact independent opportunity/occurrence→goal/attempt/effect correlation, accepted vs ended, environment/build/qualification and actual evidence/IF pending. Native prior_query_ref and exact scope now specified; receipt and response separate.",
       "status": "REUSE_WITH_GAPS"
     },
     {
       "id": "STV03",
       "name": "정량 계측",
       "existing": "history MEASUREMENT, RESPONSE.duration_ms, ATTEMPT.duration_ms; correlation.opportunity_id/manifest_id",
-      "contract": "metric_ref exact versioned SV ref (e.g. SV-M-055@1); source.component/revision + manifest instrument/build/environment; existing facts decimal unit/state, duration_kind, rate/allocation refs; no numeric value on missing/not applicable/conflict. monotonic process duration, exact boundary/role and window fixed in manifest. derive aggregate from raw accepted observations, no extra materialized aggregate default. Existing RESPONSE/ATTEMPT reused if exact; do not duplicate.",
-      "gap": "legacy plain metric_ref must be resolved to exact revision; source.environment per DC05; observation interval/monotonic clock continuity and unit checks, independent cost/availability manifest required; if insufficient leave missing. User intervals and qualitative raw data not stored here.",
+      "contract": "metric_ref exact versioned SV ref (e.g. SV-M-055@1); source.component/revision + manifest instrument/build/environment; existing facts decimal unit/state, duration_kind, rate/allocation refs; no numeric value on missing/not applicable/conflict. monotonic process duration, exact boundary/role and window fixed in manifest. derive aggregate from raw accepted observations, no extra materialized aggregate default. Existing RESPONSE/ATTEMPT reused if exact; do not duplicate. U15 native MEASUREMENT versioned metric_ref, observed unit/value, nonobserved reason/no value. Pinned definition and independent manifest verified at gateway.",
+      "gap": "Actual independent manifest/access, monotonic clock, unit/evidence qualification, cost/allocation/availability and instrument/cohort unverified; no numbers assumed.",
       "status": "REUSE_WITH_TYPED_REFERENCE_REVIEW"
     },
     {
       "id": "STV04",
       "name": "연결·자료·정리·반영",
-      "existing": "history BINDING/ACCESS/IDENTITY/CONSENT/MUTATION/CLEANUP/RETENTION, v0.6 current facts and proof_ids",
+      "existing": "history BINDING/ACCESS/IDENTITY/CONSENT/MUTATION/CLEANUP/RETENTION, native lessons APPLIED anchors and proof_ids",
       "contract": "same-transaction minimal APPLY_OBSERVATION proof anchor, precise relation/generation/current or historical scope, right and cleanup evidence. No repeated metadata per APPLIED fact or entire old lesson.",
-      "gap": "실제 독립 proof source, v0.6 migration/PG concurrency/retention and rights validation pending.",
+      "gap": "Actual independent proof, PG concurrency/rights/retention and transition pending.",
       "status": "REUSE_WITH_GAPS"
     },
     {
       "id": "STV05",
       "name": "운영 사건과 조치",
       "existing": "history ERROR/INCIDENT/ACTION/CLEANUP/RETENTION + correlation.incident_id/prior_record_id + proof_ids",
-      "contract": "INCIDENT append state/reason/classification/versioned policy; exact impact scope and refs across records, ACTION requested/done/failed/unknown and proof; resolution/reverification referenced, exact close time from verified resolution event. If safety action occurred record independently of incident categorization. Ordinary EP error does not force incident. No duplicate incident table, no new admin route.",
-      "gap": "INCIDENT current facts schema lacks structured cross-scope impact/remaining risk/reopen decision. Reuse linked exact scope ACTION/error/proof events where sufficient; define bounded typed delta only if query/retention test proves insufficiency. No automatic reopen or alerts.",
+      "contract": "INCIDENT append state/reason/classification/versioned policy; exact impact scope and refs across records, ACTION requested/done/failed/unknown and proof; resolution/reverification referenced, exact close time from verified resolution event. If safety action occurred record independently of incident categorization. Ordinary EP error does not force incident. No duplicate incident table, no new admin route. U14 ERROR exact stage/policy/confirmed and possible goal sets; typed authorized A25, distinct incident/action/cleanup/proof. No duplicate error/incident state.",
+      "gap": "Actual occurrence dedup, proof graph, privacy/retention and operator workflow/channel/threshold HOLD.",
       "status": "REUSE_WITH_GAPS"
     },
     {
@@ -5396,7 +5396,7 @@
     "alerts": "위험 사건은 즉시 보호 및 필요한 운영 확인 기록(알림 채널과 관계없이 보호). EP12 기준의 미해결/반복 장애·안전 정리 미확인·운영 개입 필요에만 운영 확인. 통상 정보 보완·개별 업무 오류에 별도 관리자 승인/알림 강제 없음. 현재 자동 알림 활성 0, 수신자/채널/임계치/재통지·중복 억제/보존/운영 권한은 H05 및 관련 owner 합의 전 미설정.",
     "owner": "기존 작업 책임 영역을 참고하여 R01이 해당 owner와 조정하는 후보만 명시. R02 정보/저장, R03 조정·내부 처리·관측, R04 이용 경험·화면, R05 외부 업무/인증·runtime; 실제 운영 담당/수신자/재개 권한 배정 및 근무/응답 시간 약속 아님. 정상 사용자 업무의 관리자 개입 없음.",
     "slo": "SV-G-055/057/058만 일반 내부 운영 SLO 후보. 승인된 범위·분자/분모·정상/오류/unknown/결측 규칙·창·최소 기회·목표·근거·검토 주기·대응/알림 조건을 사전 확정한 후 필요시 활성화. 목표 null 동안 burn rate·SLO 미달 판정/알림 없음. 안전/권한 불변 조건 오류 예산 금지. 일반 SLO의 오류 예산은 승인된 정의/유효 기회에만 적용; 알려진 필수 위반이나 결측을 정상으로 변환 금지.",
-    "records": "기존 오류/운영·평가 기록 재사용. 추가 DB·로그/알림 인프라를 강제하지 않는다. 운영 사건은 비민감 식별자와 기준/metric/goal·정책 revision, 관측 사실/근거, 영향 범위·조치·미확인 및 상태, 담당 영역, 해결/재검증 근거, 필요한 권한 있는 재개 결정 및 종료 시점만 연결. 사건별 중복 알림 정책은 H05. GitHub에는 정본·합성/비식별 요약만; 실제 민감 자료는 별도 승인된 제한 저장소.",
+    "records": "기존 오류/운영·평가 기록 재사용. 추가 DB·로그/알림 인프라를 강제하지 않는다. 운영 사건은 비민감 식별자와 기준/metric/goal·정책 revision, 관측 사실/근거, 영향 범위·조치·미확인 및 상태, 담당 영역, 해결/재검증 근거, 필요한 권한 있는 재개 결정 및 종료 시점만 연결. 사건별 중복 알림 정책은 H05. GitHub에는 정본·합성/비식별 요약만; 실제 민감 자료는 별도 승인된 제한 저장소. U14/U15 native typed history/correlation/proof, explicit retained coverage and stage/impact; no raw incident/metrics in user history.",
     "closure": "업무 결과·운영 조치·제공 경로 정상화는 서로 별도 기록. 보호/보류는 필수 증거/권한 복구 및 필요한 재검증과 별도 재개 승인 전 유지. 종료된 업무 자동 재개/rollback/재실행 금지. 확인된 과거 결과 덮어쓰기 금지. 개선은 변경 revision과 비교 재측정으로 확인.",
     "input_validation": "통합 참조 분류의 사실별 실제 boolean 또는 미제공만 허용. 문자열/숫자를 사실로 간주하지 않으며 잘못된 입력은 검증 오류. 독립 확인된 안전 위반/위험의 보호 의무는 입력 오류로 지우지 않는다. 분류 함수는 조치 실행 권한 아님."
   },
@@ -5744,5 +5744,12 @@
     "Evidence trace is design linkage; no actual required-case manifest approval, collection, user pilot, evaluation result, SLO, alert, or live platform execution. No new measurement criteria or target values.",
     "Existing 9-table history schema is candidate, not actual fully enforced storage; exact versioned refs, independent manifest, source/env/qualification, incident joins, v0.6 migration, privacy/retention and load require verification. No production schema or new endpoint applied.",
     "Actual evidence sufficiency/independent qualification is not established by synthetic flags; selected V8 checks of integration and pinned SV functions only. No PG/HTTP/browser/load/CI/product gate/actual team ACK."
-  ]
+  ],
+  "native_candidate_ref": "r01-independent-purpose-first-v11.json#value_evaluation_boundary",
+  "native_contract_ref": {
+    "schema": "r01-independent-native-schema-v11.json",
+    "structures": "r02-independent-native-structures-v11.json",
+    "trace": "r01-independent-native-trace-v11.json",
+    "unit": "U15"
+  }
 }

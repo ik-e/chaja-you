@@ -58,8 +58,10 @@
       "status": "DESIGN_CANDIDATE",
       "input": "WorkCreate",
       "output": "WorkCommandView",
-      "guard": "Server resolves goal key and rule/profile; optional exact owned LATEST only for information-dependent goal; explicit READ STATUS/EFFECT query; no arbitrary provider URL; no external effect/acceptance; no required lesson for target-only work.; reserve/replay WORK_CREATE command before state effects; current_work is separate current projection, not immutable historical receipt.; WORK_CREATE receipt before stale validation; current access/work/link projections separate.; U04: I2 exact applicable field resolution only; explicit work > exact verified target override > platform default > common; CLEAR stops, missing inherits; price PATCH only on exact lower scoped matching currency/basis; mismatch/partial unresolved, never silent fallback/conversion. U09 completes exact preparation.; U07: explicit existing verified managed candidate input normalized to canonical target identity under exact scope guard and TX02A/TX03A; if absent establish only verified unbound identity/required parent anchor using existing account row. No implicit management link or APPLIED. Public allowed read uses locator/collection without fabricated account/target. U08 validates support and selection.; U08: one lesson context or target-only work, explicitly chosen exact goals only; UI groups multi-lesson selection into independent W01 keys/receipts, no persisted batch or cross-work atomicity. Validate registry goal_key/platform/operation/target/query path and scope; missing required LATEST blocks affected readiness, no fake lesson/form for unrelated work. Business held reasons scoped per goal; no O39/O48/result or external effect. Same-key replay returns immutable receipt and authorized current view or explicit projection unavailable.; U09: I1 exact verified goal rules/field applicability and I2 only exact relevant confirmed LATEST when information required; typed source precedence and exact provenance/field requirements, independent ready/eligible. Missing rule/source or unverified meaning/rights blocks affected only; no fake data or save.; U10: derive expected review and precise comparison only from exact qualified corresponding facts, label last confirmed vs current vs none; no preview side-effect, no implicit approval or provider read on GET. Optional verified official preview remains H06 HOLD.; U12: J-015 explicit fresh READ for original ENDED UNKNOWN only when requesting resolution: exact canonical prior effect triple (may be targetless) or prior_query_ref for original accepted READ; exact scope/owner/environment/new query and verified support/permission. If prior READ has no exact query record, never fabricate it; offer independent safe read without attributing old result. No mutation plan/re-admission/original execution. New status-only inquiry separate.; U13: Check exact confirmed RESERVED retirement/unlink scope and current lifecycle/link/ref gates before creating or changing affected preparation/new references; only affected candidates held/invalidated, no fake results. Read-only impact alone no restriction; preserve unaffected work and approved inputs.; U14: J-019 explicit new exact selected scope only, no automatic repeat or original ENDED reopen; check prior same canonical effect, partial effects and independently qualified no further/delayed effect before new write, fresh current rule/rights/scope and required LATEST; exact new key. Simple read failure alone does not create a write fence. No old approval/permit reuse.",
+      "guard": "Server resolves goal key and rule/profile; optional exact owned LATEST only for information-dependent goal; explicit READ STATUS/EFFECT query; no arbitrary provider URL; no external effect/acceptance; no required lesson for target-only work.; reserve/replay WORK_CREATE command before state effects; current_work is separate current projection, not immutable historical receipt.; WORK_CREATE receipt before stale validation; current access/work/link projections separate.; U04: I2 exact applicable field resolution only; explicit work > exact verified target override > platform default > common; CLEAR stops, missing inherits; price PATCH only on exact lower scoped matching currency/basis; mismatch/partial unresolved, never silent fallback/conversion. U09 completes exact preparation.; U07: explicit existing verified managed candidate input normalized to canonical target identity under exact scope guard and TX02A/TX03A; if absent establish only verified unbound identity/required parent anchor using existing account row. No implicit management link or APPLIED. Public allowed read uses locator/collection without fabricated account/target. U08 validates support and selection.; U08: one lesson context or target-only work, explicitly chosen exact goals only; UI groups multi-lesson selection into independent W01 keys/receipts, no persisted batch or cross-work atomicity. Validate registry goal_key/platform/operation/target/query path and scope; missing required LATEST blocks affected readiness, no fake lesson/form for unrelated work. Business held reasons scoped per goal; no O39/O48/result or external effect. Same-key replay returns immutable receipt and authorized current view or explicit projection unavailable.; U09: I1 exact verified goal rules/field applicability and I2 only exact relevant confirmed LATEST when information required; typed source precedence and exact provenance/field requirements, independent ready/eligible. Missing rule/source or unverified meaning/rights blocks affected only; no fake data or save.; U10: derive expected review and precise comparison only from exact qualified corresponding facts, label last confirmed vs current vs none; no preview side-effect, no implicit approval or provider read on GET. Optional verified official preview remains H06 HOLD.; U12: J-015 explicit fresh READ for original ENDED UNKNOWN only when requesting resolution: exact canonical prior effect triple (may be targetless) or prior_query_ref for original accepted READ; exact scope/owner/environment/new query and verified support/permission. If prior READ has no exact query record, never fabricate it; offer independent safe read without attributing old result. No mutation plan/re-admission/original execution. New status-only inquiry separate.; U13: Check exact confirmed RESERVED retirement/unlink scope and current lifecycle/link/ref gates before creating or changing affected preparation/new references; only affected candidates held/invalidated, no fake results. Read-only impact alone no restriction; preserve unaffected work and approved inputs.; U14: J-019 explicit new exact selected scope only, no automatic repeat or original ENDED reopen; check prior same canonical effect, partial effects and independently qualified no further/delayed effect before new write, fresh current rule/rights/scope and required LATEST; exact new key. Simple read failure alone does not create a write fence. No old approval/permit reuse.; U15: STATUS follow-up may carry only prior_query_ref; derive original exact accepted UNKNOWN READ scope; no fabricated target/effect. EFFECT still exact prior mutation effect.; U15: Exact nonsecret request key 1..256, same key retrievable via A15, no normalization.",
       "providers": [
+        "AC02",
+        "AC03",
         "AC04",
         "AC05",
         "AC07"
@@ -80,7 +82,8 @@
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
       },
-      "command_kind": "WORK_CREATE"
+      "command_kind": "WORK_CREATE",
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "W02",
@@ -118,8 +121,10 @@
       "status": "DESIGN_CANDIDATE",
       "input": "WorkEdit",
       "output": "WorkCommandView",
-      "guard": "Exact selection_change_no, goal IDs and current prep context; only unaccepted goals; exact affected revalidation/approval invalidation; accepted scope frozen; never modifies LATEST implicitly.; ADD only before admission; existing unaccepted PREPARING candidate changed independently before admission; no enlargement of admitted set. Explicitly revalidate on source LATEST changes only affected values; no artificial input reentry.; explicit REPREPARE or END_PREPARATION for exact unaccepted PREPARING only. User disposition SELECTED/EXCLUDED; HELD server-only. Inherit_fields removes work-only overrides; disjoint from answers keys. Exact typed verified alternatives, no silent LATEST write. WORK_EDIT receipt before stale CAS.; WORK_EDIT receipt before stale validation; current access/work/link projections separate.; U04: changed candidate/work answer only exact unaccepted scope; revalidate affected requirements/rights/rules, no implicit lesson save or accepted input modification.; U05: explicit latest save/receipt separate from work-only edit; confirmed current A09 LATEST and exact affected values/rules/rights/impact revalidation only for unaccepted scope; no-change/irrelevant revision change not blanket invalidation.; U06: account selection/reconfirmation uses exact verified account and current unaccepted selection; never retarget previous access generation to different account/goal/permission. Revalidate affected access and review; if new auth necessary H02 held.; U07: same verified candidate selection normalization as W01 only exact unaccepted scope; no retarget accepted inputs, auto-link, auto-match or external effect. Check exact canonical duplicate/unresolved effects independently of similar titles.; U08: ADD/CHANGE/DISPOSITION/REPREPARE before first admission only, exact unaccepted PREPARING. EXCLUDED selection separate from final END_PREPARATION; terminal when explicitly ended or confirmed no viable preparation (not mere uncertainty). ENDED immutable, reason retained, no eligible live basis/token. After accepted_at set only exact remaining unaccepted end/cleanup, new execution uses new W01; accepted set never enlarged. Same-key prior receipt before CAS; no result/attempt or implicit save. Current projection independent.; U09: answer/inherit/alternative CHANGE requires exact current prep_token + selection CAS and current goal scope; alternative_ref only with token (no arbitrary patch/intent), resolve verified currently offered patch server-side, guidance-only alternative cannot be applied. Manual answers explicit typed relevant keys; inherit removes override, CLEAR suppresses lower source; changed scope cannot auto-transfer old answers. Decline locally/no auto exclude. Recompute affected fields/dependencies; material changes invalidate affected review only. No automatic save; reuse explicitly A11/A12.; U10: material scope/value/rule/rights/impact changes invalidate only affected live review basis; decline/exclude/reprepare before admission only. Optional G-004 official preview on explicit preparation/repreparation current token, DISCOVERY/OFFICIAL_PREVIEW internal scoped read only, no provider I/O in TX02A, actual HOLD. No separate durable approval map.; U13: Check exact confirmed RESERVED retirement/unlink scope and current lifecycle/link/ref gates before creating or changing affected preparation/new references; only affected candidates held/invalidated, no fake results. Read-only impact alone no restriction; preserve unaffected work and approved inputs.; U14: Follow-up new candidate only; same exact prior command replay separate. Affected work revalidation and current scope; do not reopen ended or change frozen accepted input.",
+      "guard": "Exact selection_change_no, goal IDs and current prep context; only unaccepted goals; exact affected revalidation/approval invalidation; accepted scope frozen; never modifies LATEST implicitly.; ADD only before admission; existing unaccepted PREPARING candidate changed independently before admission; no enlargement of admitted set. Explicitly revalidate on source LATEST changes only affected values; no artificial input reentry.; explicit REPREPARE or END_PREPARATION for exact unaccepted PREPARING only. User disposition SELECTED/EXCLUDED; HELD server-only. Inherit_fields removes work-only overrides; disjoint from answers keys. Exact typed verified alternatives, no silent LATEST write. WORK_EDIT receipt before stale CAS.; WORK_EDIT receipt before stale validation; current access/work/link projections separate.; U04: changed candidate/work answer only exact unaccepted scope; revalidate affected requirements/rights/rules, no implicit lesson save or accepted input modification.; U05: explicit latest save/receipt separate from work-only edit; confirmed current A09 LATEST and exact affected values/rules/rights/impact revalidation only for unaccepted scope; no-change/irrelevant revision change not blanket invalidation.; U06: account selection/reconfirmation uses exact verified account and current unaccepted selection; never retarget previous access generation to different account/goal/permission. Revalidate affected access and review; if new auth necessary H02 held.; U07: same verified candidate selection normalization as W01 only exact unaccepted scope; no retarget accepted inputs, auto-link, auto-match or external effect. Check exact canonical duplicate/unresolved effects independently of similar titles.; U08: ADD/CHANGE/DISPOSITION/REPREPARE before first admission only, exact unaccepted PREPARING. EXCLUDED selection separate from final END_PREPARATION; terminal when explicitly ended or confirmed no viable preparation (not mere uncertainty). ENDED immutable, reason retained, no eligible live basis/token. After accepted_at set only exact remaining unaccepted end/cleanup, new execution uses new W01; accepted set never enlarged. Same-key prior receipt before CAS; no result/attempt or implicit save. Current projection independent.; U09: answer/inherit/alternative CHANGE requires exact current prep_token + selection CAS and current goal scope; alternative_ref only with token (no arbitrary patch/intent), resolve verified currently offered patch server-side, guidance-only alternative cannot be applied. Manual answers explicit typed relevant keys; inherit removes override, CLEAR suppresses lower source; changed scope cannot auto-transfer old answers. Decline locally/no auto exclude. Recompute affected fields/dependencies; material changes invalidate affected review only. No automatic save; reuse explicitly A11/A12.; U10: material scope/value/rule/rights/impact changes invalidate only affected live review basis; decline/exclude/reprepare before admission only. Optional G-004 official preview on explicit preparation/repreparation current token, DISCOVERY/OFFICIAL_PREVIEW internal scoped read only, no provider I/O in TX02A, actual HOLD. No separate durable approval map.; U13: Check exact confirmed RESERVED retirement/unlink scope and current lifecycle/link/ref gates before creating or changing affected preparation/new references; only affected candidates held/invalidated, no fake results. Read-only impact alone no restriction; preserve unaffected work and approved inputs.; U14: Follow-up new candidate only; same exact prior command replay separate. Affected work revalidation and current scope; do not reopen ended or change frozen accepted input.; U15: Exact nonsecret request key 1..256, same key retrievable via A15, no normalization.",
       "providers": [
+        "AC02",
+        "AC03",
         "AC04",
         "AC05",
         "AC07"
@@ -139,7 +144,8 @@
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
       },
-      "command_kind": "WORK_EDIT"
+      "command_kind": "WORK_EDIT",
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "W03",
@@ -161,7 +167,8 @@
       "consumers": [
         "UI05",
         "UI08",
-        "UIX01"
+        "UIX01",
+        "UI07"
       ],
       "transaction": "TX03A",
       "contract_source": "r01-independent-native-schema-v11.json",
@@ -171,6 +178,8 @@
       "output": "AuthResponse",
       "guard": "Account-link-only or exact work/goal scope; no fake work for auth-only; exact current access_id/generation for finish/refresh/close; same-origin memory-only viewer grant only open/refresh; current owner/platform/env and verified permissions; viewer close vs actual revoke separate; no business acceptance.; grant only OPEN/REFRESH while HUMAN, expiry+generation+owner+single-use verified; FINISH/CLOSE never grant; verified account independent from work permission and disposal; no auth-only work row.; verification may produce authorized identity evidence without external account link; A20 explicit link separately. Replay never reissues consumed grant: return safe current state, explicit REFRESH with exact current generation only under approved conditions; no secret in command receipt/history.; STATUS stored-only exact authorized access/generation including auth-only blocked/PENDING cleanup; no grant or external I/O; verification may precede link.; U06: E-001 verified public read needs no access row; explicit ACCOUNT_LINK auth-only or exact current unaccepted WORK_GOAL. Persist exact nonsecret auth_phase in current scope; derive current view, no client phase. OPEN new valid prestart context generation, HUMAN only confirmed exclusive viewer control. REFRESH exact current HUMAN rotates one-use grant, invalidates prior without extending session. FINISH exact HUMAN fences human input/grants BEFORE VERIFYING independent identity/session/target/permission; CLOSE prestart only exact fence/block; viewer detach/grant expiry != CLOSE; actual auth timeout closes/fences or UNKNOWN if unconfirmed. STATUS exact stored current state only, no provider I/O/grant/keepalive. Account NOT_SPECIFIED only independently identified candidate without expected comparison; auth-only restricted USABLE NOT_APPLICABLE never effect permission. Wrong/unknown account or goal permission blocks affected effect; no fake linked ID; user selection A20/W02 separately. Use existing AUTH_* exact command receipt before stale; 200 terminal receipt + optional current view, 202 reserved; fresh transient grant only on successful new OPEN/REFRESH HUMAN; replay never grant or repeat runtime effects. All protected use current OWN owner and exact access generation/expiry/scope; grant same-origin memory only, never URL/log/DB. H02/SNS/re-auth/official delegation/actual runtime remain HOLD.; U13: No new OPEN/REFRESH/FINISH/protected use for conflicting confirmed retire/unlink reservation as applicable or accepted inactive scope; existing accepted work may only follow frozen safe scope until actual authorization lost or scoped stop, not new effects through revoked access. Actual rights loss fences immediately independent of pending deletion. STATUS stored only under current OWN; blocked/expired old generation never reused; new auth new generation only with current valid scope, H02/H06.",
       "providers": [
+        "AC02",
+        "AC03",
         "AC07",
         "AC08"
       ],
@@ -201,7 +210,8 @@
         "AUTH_FINISH",
         "AUTH_REFRESH",
         "AUTH_CLOSE"
-      ]
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "W04",
@@ -232,8 +242,12 @@
       "status": "DESIGN_CANDIDATE",
       "input": "AcceptRequest",
       "output": "AcceptanceResult",
-      "guard": "Exact goals and reviewed per-goal basis; server-side current permission, approval+effect scope for mutation; explicit query only for READ; idempotency before stale check; atomically freeze selection, move prepared values, record evidence/state/receipt; partial goal acceptance with exact per-goal outcome; no repeated effects; actual HOLD.; READ_REQUEST cannot include mutation approval; mutation scope true and exact review digest required, information approval true and exact info digest/token only if applicable, all required consents exact; review values/effects rendered before click. Default no separate durable approval wait; same TX02B records explicit approval and acceptance. Separate approval stage/withdrawal H03 remains HOLD.; immutable WORK_ACCEPT receipt includes accepted_goal_ids + not_accepted reason per goal, exact requested partition. Same receipt returned by A15 after response loss, current progress only W05. Server derives effect performer and required consent; DIRECT handoff and effect fence only after accepted scope and exact permission.; WORK_ACCEPT receipt before stale validation; current access/work/link projections separate.; U02-05: preference or absent separate screen never substitutes for review or explicit applicable approval; no accepted scope change.; U05: if admission depends on preceding LATEST save, require confirmed current basis and affected review/approval; save success itself not admission, no accepted-input rewrite.; U06: authenticated/linked/account candidate or auth-only NOT_APPLICABLE not management permission; exact current goal/target/operation/expiry permission and matching scope required independently of applicable approval. Public allowed read only verified NOT_REQUIRED; no effect until exact gates.; U08 handoff: first actual admission atomically sets accepted_at and freezes exact accepted set; no later enlargement/re-admission in same work. Remaining unaccepted not results; new intended execution uses new W01. U10 verifies per-work explicit selection/approval and partial outcomes across UI-grouped work requests.; U09 handoff: verify exact current confirmed LATEST when required and compare material relevant values/rule/rights/impact/approval scope under current source fence; unrelated revision not automatic reapproval; stale unresolved basis blocks affected admission. Freeze final typed inputs, relevant origin/evidence and source basis only, not mutable answers/full source. U10 final admission review.; U10: exact unique requested goal IDs, current selected unaccepted PREPARING and explicit applicable approval/read. Scope digest exact actor/work/goal/environment/target/effects/performer/impact/rule/consent requirements; info digest exact relevant final typed values/paths/media/rights/provenance, separate. No-info mutation scope approval only; READ_REQUEST exact selected query/version no mutation approval. Exact current source/access/rights/deletion/claim and shared dependencies checked under deterministic lock. Well-formed evaluated zero/partial/full admission COMMITTED receipt exact disjoint exhaustive requested partition; zero leaves accepted_at null, no accepted input/result. Command-level REJECTED no partition; same-key replay before stale. Nonempty first admission freezes accepted set once, per-goal evidence and exact initial RESERVED/NOT_ATTEMPTED/UNDETERMINED effects or READ query/attempt; no dispatch/attempt or provider I/O. No pending approval column/duplicate accepted timestamp. UI one explicit grouped click per captured work/goal bases and stable keys; per-work decision not cross-work atomicity. No actual external effect activation; H-001 rechecks frozen input safety without rebasing.; U11 effect plan/performer immutable, verified compound action allowed; no dispatch or new approval on already accepted scope.; U12: Admit explicit follow-up READ as independent work with frozen exact query, no mutation approval or old claim reopening; repeat exact prior-scope validation and current allowed read, H06 HOLD. Unknown write fence does not forbid independently safe reads.; U13: K-025/G-016/G-017/G-021 shared conflict gate: lock canonical accounts before owner/affected rows; resolve exact full dependency overlap with confirmed RESERVED retirement/unlink commands including account, lesson, external account, binding incarnation, material and effect scopes; block conflicting new admission only, evaluate independent candidates; no rejection based on unrelated pending command. After accepted retirement lifecycle/link authority prevents conflicting use. Same transaction checks actual security restriction/access permission and unresolved write claims separately.; U13 Conflict is actual incompatibility, not any shared reference: resolve the exact resource/path/incarnation whose use or mutation would be invalidated, ended, denied or destructively changed by the confirmed operation, and the accepted/new goal's required resources/effects (including approved shared impact). Merely referencing the same material, identity or target while removing only a different lesson's link/reference does not conflict if its continued validity/access and proof are protected. Material retirement is separate and requires all protected references absent; unknown actual overlap blocks only the possible affected scope. Do not reserve or lock other owner/lesson work merely because a common material or canonical identity is present.; U14: J-020 recheck exact newly selected goals, prior unresolved/partial and actual affected scope, current permission/rights/support, applicable new approval or exact READ intent; no auto acceptance from prior result or incident resolution.",
+      "guard": "Exact goals and reviewed per-goal basis; server-side current permission, approval+effect scope for mutation; explicit query only for READ; idempotency before stale check; atomically freeze selection, move prepared values, record evidence/state/receipt; partial goal acceptance with exact per-goal outcome; no repeated effects; actual HOLD.; READ_REQUEST cannot include mutation approval; mutation scope true and exact review digest required, information approval true and exact info digest/token only if applicable, all required consents exact; review values/effects rendered before click. Default no separate durable approval wait; same TX02B records explicit approval and acceptance. Separate approval stage/withdrawal H03 remains HOLD.; immutable WORK_ACCEPT receipt includes accepted_goal_ids + not_accepted reason per goal, exact requested partition. Same receipt returned by A15 after response loss, current progress only W05. Server derives effect performer and required consent; DIRECT handoff and effect fence only after accepted scope and exact permission.; WORK_ACCEPT receipt before stale validation; current access/work/link projections separate.; U02-05: preference or absent separate screen never substitutes for review or explicit applicable approval; no accepted scope change.; U05: if admission depends on preceding LATEST save, require confirmed current basis and affected review/approval; save success itself not admission, no accepted-input rewrite.; U06: authenticated/linked/account candidate or auth-only NOT_APPLICABLE not management permission; exact current goal/target/operation/expiry permission and matching scope required independently of applicable approval. Public allowed read only verified NOT_REQUIRED; no effect until exact gates.; U08 handoff: first actual admission atomically sets accepted_at and freezes exact accepted set; no later enlargement/re-admission in same work. Remaining unaccepted not results; new intended execution uses new W01. U10 verifies per-work explicit selection/approval and partial outcomes across UI-grouped work requests.; U09 handoff: verify exact current confirmed LATEST when required and compare material relevant values/rule/rights/impact/approval scope under current source fence; unrelated revision not automatic reapproval; stale unresolved basis blocks affected admission. Freeze final typed inputs, relevant origin/evidence and source basis only, not mutable answers/full source. U10 final admission review.; U10: exact unique requested goal IDs, current selected unaccepted PREPARING and explicit applicable approval/read. Scope digest exact actor/work/goal/environment/target/effects/performer/impact/rule/consent requirements; info digest exact relevant final typed values/paths/media/rights/provenance, separate. No-info mutation scope approval only; READ_REQUEST exact selected query/version no mutation approval. Exact current source/access/rights/deletion/claim and shared dependencies checked under deterministic lock. Well-formed evaluated zero/partial/full admission COMMITTED receipt exact disjoint exhaustive requested partition; zero leaves accepted_at null, no accepted input/result. Command-level REJECTED no partition; same-key replay before stale. Nonempty first admission freezes accepted set once, per-goal evidence and exact initial RESERVED/NOT_ATTEMPTED/UNDETERMINED effects or READ query/attempt; no dispatch/attempt or provider I/O. No pending approval column/duplicate accepted timestamp. UI one explicit grouped click per captured work/goal bases and stable keys; per-work decision not cross-work atomicity. No actual external effect activation; H-001 rechecks frozen input safety without rebasing.; U11 effect plan/performer immutable, verified compound action allowed; no dispatch or new approval on already accepted scope.; U12: Admit explicit follow-up READ as independent work with frozen exact query, no mutation approval or old claim reopening; repeat exact prior-scope validation and current allowed read, H06 HOLD. Unknown write fence does not forbid independently safe reads.; U13: K-025/G-016/G-017/G-021 shared conflict gate: lock canonical accounts before owner/affected rows; resolve exact full dependency overlap with confirmed RESERVED retirement/unlink commands including account, lesson, external account, binding incarnation, material and effect scopes; block conflicting new admission only, evaluate independent candidates; no rejection based on unrelated pending command. After accepted retirement lifecycle/link authority prevents conflicting use. Same transaction checks actual security restriction/access permission and unresolved write claims separately.; U13 Conflict is actual incompatibility, not any shared reference: resolve the exact resource/path/incarnation whose use or mutation would be invalidated, ended, denied or destructively changed by the confirmed operation, and the accepted/new goal's required resources/effects (including approved shared impact). Merely referencing the same material, identity or target while removing only a different lesson's link/reference does not conflict if its continued validity/access and proof are protected. Material retirement is separate and requires all protected references absent; unknown actual overlap blocks only the possible affected scope. Do not reserve or lock other owner/lesson work merely because a common material or canonical identity is present.; U14: J-020 recheck exact newly selected goals, prior unresolved/partial and actual affected scope, current permission/rights/support, applicable new approval or exact READ intent; no auto acceptance from prior result or incident resolution.; U15: Exact nonsecret request key 1..256, same key retrievable via A15, no normalization.",
       "providers": [
+        "AC02",
+        "AC03",
+        "AC04",
+        "AC06",
         "AC07",
         "AC08"
       ],
@@ -252,7 +266,8 @@
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
       },
-      "command_kind": "WORK_ACCEPT"
+      "command_kind": "WORK_ACCEPT",
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "W05",
@@ -300,6 +315,8 @@
       "output": "WorkView",
       "guard": "No external calls; unaccepted vs accepted phase/result, effect/access/query distinct. Return exact progress only when known for applicable goal; no fake target or result. FC02 target-less prior effect resolved by work/goal/effect.; for accepted READ expose independent attempt and query outcome; exact guide/direct step and import candidates derived only from qualified allowed evidence; stored GET never issues permit or initiates provider call. AVAILABLE direct step reflects previously committed exclusive permit/fence, no duplicate system execution.; U02-05: preference presentation only, use current A05 setting; required review values/effects/scope/impact remain; no inferred approval.; U07: stored-only authorized import candidates derived from exact qualified PRESENT source facts/identity/query and mapping rule; no external read, implicit edit/save/link or APPLIED from import.; U08: preaccept HELD/EXCLUDED/ENDED reason and verified guide only; readiness independent of route eligibility. No result, execution progress, effect or live approval/token after preaccept ENDED. Stored view never dispatches provider or direct step from guide.; U09: derive current authorized review field_requirements, selected typed values and compact origin/qualified proof from exact preparation; mark unknown applicability/blocked issue explicitly. Stored-only GET cannot claim stale ready/approval basis after current source/rules/rights change unless verified equivalence; suppress stale live basis and indicate scoped reprepare; no writes or provider query.; U10: comparison baseline LAST_CONFIRMED/CURRENT_QUALIFIED/NONE per field, exact qualified path/unit/proof, NEW no prior, UNKNOWN reason; expected vs verified official read-only preview token/proof distinct, stale or unqualified official fallback EXPECTED; preview preference not review bypass. Accepted frozen review historical only, eligible=false/no live basis; no provider call, approval or mutation.; U11 direct_step.effect_ids exact unique nonempty already committed dispatch bundle, same frozen DIRECT performer. AVAILABLE only existing valid controlled single-use gate + permit_evidence_id, no new permit or external call on GET; WAITING/OBSERVATION_REQUIRED/BLOCKED from exact evidence. No uncontrolled one-shot assertion. Show scoped safety stop/unknown and qualified progress, no completion inferred.; U12: Stored-only goal/effect/query/access and result evidence: accepted mutation shows every exact planned effect including partial/UNKNOWN, READ independent attempt/outcome. ENDED no live progress/direct step; historical terminal proof and current observation separate. Scoped next action, exact accessible references only; query-derived effect optional, original outcome unchanged until J-017. No auto polling external provider (internal status polling only).; U13: Current owner and exact active/authorized scope required for ordinary read/write; accepted account retirement denies general OWN use/recovery, no post-loss result lookup. Retained proof not active access. A15 authorized historical receipt for exact command distinct from current state; A26 only minimal exact lesson retirement state where owner remains active. Scope-specific reads not automatically blocked by unrelated pending deletion.; U14: Derive current relevant scoped problem_records from existing ERROR evidence, current safe next_action from actual guards/EP, not from old error alone. Keep preparation issue, response, admitted result, later observation, access and cleanup separate; unknown/partial preserved. No new action/permit, external query or retry on GET.",
       "providers": [
+        "AC02",
+        "AC03",
         "AC07"
       ],
       "request": {
@@ -315,7 +332,8 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "W06",
@@ -340,6 +358,8 @@
       "output": "WorkPage",
       "guard": "Exact scope, stable created_at DESC/work_id DESC ordering; no external call; A17 complete-scope counts independent of page.; U12: Full exact per-work counts, stored only; zero admitted is not all complete; page order is not external observation order. List never triggers confirmation query.; U13: Current owner and exact active/authorized scope required for ordinary read/write; accepted account retirement denies general OWN use/recovery, no post-loss result lookup. Retained proof not active access. A15 authorized historical receipt for exact command distinct from current state; A26 only minimal exact lesson retirement state where owner remains active. Scope-specific reads not automatically blocked by unrelated pending deletion.",
       "providers": [
+        "AC02",
+        "AC03",
         "AC07"
       ],
       "request": {
@@ -355,7 +375,8 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A01",
@@ -388,7 +409,12 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "providers": [
+        "AC02",
+        "AC07"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A02",
@@ -422,7 +448,12 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "providers": [
+        "AC02",
+        "AC07"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A03",
@@ -455,7 +486,12 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "providers": [
+        "AC02",
+        "AC07"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A04",
@@ -488,7 +524,12 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "providers": [
+        "AC02",
+        "AC07"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A05",
@@ -502,7 +543,8 @@
         "US29"
       ],
       "consumers": [
-        "UI08"
+        "UI08",
+        "UI05"
       ],
       "transaction": "read",
       "contract_source": "r01-independent-native-schema-v11.json",
@@ -524,7 +566,12 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "providers": [
+        "AC02",
+        "AC07"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A06",
@@ -559,7 +606,13 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "providers": [
+        "AC02",
+        "AC03",
+        "AC07"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A07",
@@ -594,7 +647,13 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "providers": [
+        "AC02",
+        "AC03",
+        "AC07"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A09",
@@ -635,7 +694,13 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "providers": [
+        "AC02",
+        "AC03",
+        "AC07"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A10",
@@ -677,7 +742,13 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "providers": [
+        "AC02",
+        "AC03",
+        "AC07"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A11",
@@ -721,7 +792,13 @@
         "error_schema": "DraftSaveError",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
       },
-      "command_kind": "DRAFT_SAVE"
+      "command_kind": "DRAFT_SAVE",
+      "providers": [
+        "AC02",
+        "AC03",
+        "AC07"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A12",
@@ -764,7 +841,13 @@
         "error_schema": "DraftSaveError",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
       },
-      "command_kind": "LATEST_COMMIT"
+      "command_kind": "LATEST_COMMIT",
+      "providers": [
+        "AC02",
+        "AC03",
+        "AC07"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A13",
@@ -802,7 +885,13 @@
         "error_schema": "DraftSaveError",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
       },
-      "command_kind": "DRAFT_DISCARD"
+      "command_kind": "DRAFT_DISCARD",
+      "providers": [
+        "AC02",
+        "AC03",
+        "AC07"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A14",
@@ -838,7 +927,15 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "providers": [
+        "AC02",
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC10"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A15",
@@ -874,7 +971,8 @@
         "UIX03",
         "UI08",
         "UIX01",
-        "UI03"
+        "UI03",
+        "UI06"
       ],
       "transaction": "read",
       "contract_source": "r01-independent-native-schema-v11.json",
@@ -898,7 +996,13 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "providers": [
+        "AC02",
+        "AC03",
+        "AC07"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A16",
@@ -936,7 +1040,12 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "providers": [
+        "AC02",
+        "AC04"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A17",
@@ -976,7 +1085,13 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "providers": [
+        "AC02",
+        "AC03",
+        "AC07"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A18",
@@ -1017,7 +1132,13 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "providers": [
+        "AC02",
+        "AC03",
+        "AC07"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A19",
@@ -1053,7 +1174,13 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "providers": [
+        "AC02",
+        "AC03",
+        "AC07"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A20",
@@ -1092,7 +1219,14 @@
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
       },
-      "command_kind": "ACCOUNT_LINK"
+      "command_kind": "ACCOUNT_LINK",
+      "providers": [
+        "AC02",
+        "AC03",
+        "AC06",
+        "AC07"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A21",
@@ -1105,7 +1239,9 @@
       ],
       "consumers": [
         "UI08",
-        "UIX03"
+        "UIX03",
+        "UI03",
+        "UI05"
       ],
       "transaction": "TX05A",
       "contract_source": "r01-independent-native-schema-v11.json",
@@ -1129,7 +1265,13 @@
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
       },
-      "command_kind": "ACCOUNT_UNLINK"
+      "command_kind": "ACCOUNT_UNLINK",
+      "providers": [
+        "AC02",
+        "AC03",
+        "AC07"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A22",
@@ -1170,7 +1312,16 @@
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
       },
-      "command_kind": "TARGET_DISCOVERY"
+      "command_kind": "TARGET_DISCOVERY",
+      "providers": [
+        "AC02",
+        "AC03",
+        "AC04",
+        "AC06",
+        "AC07",
+        "AC08"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A23",
@@ -1209,7 +1360,14 @@
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
       },
-      "command_kind": "TARGET_LINK"
+      "command_kind": "TARGET_LINK",
+      "providers": [
+        "AC02",
+        "AC03",
+        "AC06",
+        "AC07"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A24",
@@ -1223,7 +1381,8 @@
       "consumers": [
         "UI03",
         "UI08",
-        "UIX03"
+        "UIX03",
+        "UI05"
       ],
       "transaction": "TX05A",
       "contract_source": "r01-independent-native-schema-v11.json",
@@ -1247,7 +1406,13 @@
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
       },
-      "command_kind": "TARGET_UNLINK"
+      "command_kind": "TARGET_UNLINK",
+      "providers": [
+        "AC02",
+        "AC03",
+        "AC07"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A25",
@@ -1270,7 +1435,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "HistoryQuery",
       "output": "HistoryView",
-      "guard": "Stored only; exact evidence/proof scope; no raw secret, no complete old lesson archive.; U12: Authorized exact work/goal/effect plus relevant linked proof; immutable typed source/time/query scope/observation/attempt/effect/judgment/qualification only. No raw payload/credentials/unrelated scope. J-017 append prior UNKNOWN and new judgment; preserve ended_at. Missing retained evidence explicit, not current result. No external IO.; U13: Current owner and exact active/authorized scope required for ordinary read/write; accepted account retirement denies general OWN use/recovery, no post-loss result lookup. Retained proof not active access. A15 authorized historical receipt for exact command distinct from current state; A26 only minimal exact lesson retirement state where owner remains active. Scope-specific reads not automatically blocked by unrelated pending deletion.; U14: Current verified OWN owner and exact historical work/goal/effect membership and purpose, include only authorized compatible linked proof; typed safe HistoryItem projections; no raw incident, metrics, secrets, key or prior lesson body. Exact scoped cursor (recorded_at DESC, record_id DESC), coverage RETAINED_ONLY/PARTIAL/UNAVAILABLE distinct from page and current result. Read error is Problem, not empty. N14 safe qualified currently allowed locator only, no provider call.",
+      "guard": "Stored only; exact evidence/proof scope; no raw secret, no complete old lesson archive.; U12: Authorized exact work/goal/effect plus relevant linked proof; immutable typed source/time/query scope/observation/attempt/effect/judgment/qualification only. No raw payload/credentials/unrelated scope. J-017 append prior UNKNOWN and new judgment; preserve ended_at. Missing retained evidence explicit, not current result. No external IO.; U13: Current owner and exact active/authorized scope required for ordinary read/write; accepted account retirement denies general OWN use/recovery, no post-loss result lookup. Retained proof not active access. A15 authorized historical receipt for exact command distinct from current state; A26 only minimal exact lesson retirement state where owner remains active. Scope-specific reads not automatically blocked by unrelated pending deletion.; U14: Current verified OWN owner and exact historical work/goal/effect membership and purpose, include only authorized compatible linked proof; typed safe HistoryItem projections; no raw incident, metrics, secrets, key or prior lesson body. Exact scoped cursor (recorded_at DESC, record_id DESC), coverage RETAINED_ONLY/PARTIAL/UNAVAILABLE distinct from page and current result. Read error is Problem, not empty. N14 safe qualified currently allowed locator only, no provider call.; U15: Project safe prior_query_ref for exact correlated QUERY only where retained and authorized.",
       "request": {
         "path": "A25Path",
         "query": "HistoryQuery",
@@ -1284,7 +1449,13 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "providers": [
+        "AC02",
+        "AC03",
+        "AC07"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A26",
@@ -1318,7 +1489,13 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "providers": [
+        "AC02",
+        "AC03",
+        "AC07"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A27",
@@ -1354,7 +1531,13 @@
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
       },
-      "command_kind": "LESSON_RETIRE"
+      "command_kind": "LESSON_RETIRE",
+      "providers": [
+        "AC02",
+        "AC03",
+        "AC07"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A28",
@@ -1388,7 +1571,13 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "providers": [
+        "AC02",
+        "AC03",
+        "AC07"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A29",
@@ -1424,7 +1613,13 @@
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
       },
-      "command_kind": "ACCOUNT_RETIRE"
+      "command_kind": "ACCOUNT_RETIRE",
+      "providers": [
+        "AC02",
+        "AC03",
+        "AC07"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A30",
@@ -1461,7 +1656,14 @@
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
       },
-      "command_kind": "ACCESS_REVOKE"
+      "command_kind": "ACCESS_REVOKE",
+      "providers": [
+        "AC02",
+        "AC03",
+        "AC07",
+        "AC08"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A31",
@@ -1496,7 +1698,13 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "providers": [
+        "AC02",
+        "AC03",
+        "AC07"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A32",
@@ -1535,7 +1743,13 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "providers": [
+        "AC02",
+        "AC03",
+        "AC07"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A33",
@@ -1548,7 +1762,9 @@
       ],
       "consumers": [
         "UI08",
-        "UIX03"
+        "UIX03",
+        "UI03",
+        "UI05"
       ],
       "transaction": "read",
       "contract_source": "r01-independent-native-schema-v11.json",
@@ -1570,7 +1786,13 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "providers": [
+        "AC02",
+        "AC03",
+        "AC07"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A34",
@@ -1584,7 +1806,8 @@
       "consumers": [
         "UI03",
         "UI08",
-        "UIX03"
+        "UIX03",
+        "UI05"
       ],
       "transaction": "read",
       "contract_source": "r01-independent-native-schema-v11.json",
@@ -1606,7 +1829,13 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "providers": [
+        "AC02",
+        "AC03",
+        "AC07"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     },
     {
       "id": "A35",
@@ -1640,7 +1869,13 @@
         ],
         "error_schema": "Problem",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "providers": [
+        "AC02",
+        "AC05",
+        "AC07"
+      ],
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
     }
   ],
   "transactions": [
@@ -4578,5 +4813,108 @@
       "U13 deletion/access/cleanup independent; retain protected proof, ordinary OWN access ends; no broad blocking by shared reference.",
       "U15 evaluate retained evidence sufficiency and SV-W07/W08, exact trace/schema and structural checks; no policy activation."
     ]
+  },
+  "value_evaluation_boundary": {
+    "unit": "U15",
+    "current": "r01-independent-operations-evaluation-v01.json",
+    "authority": "Pinned SV V0.3/V0.2.1/V0.3.1 and W07, unchanged definitions",
+    "criteria": [
+      "SV-C-038",
+      "SV-C-039",
+      "SV-C-040",
+      "SV-C-041",
+      "SV-C-042",
+      "SV-C-043",
+      "SV-C-044"
+    ],
+    "metric_count": 71,
+    "required_conditions": 30,
+    "numeric_targets": [
+      {
+        "id": "SV-G-006",
+        "value": null,
+        "enabled": false
+      },
+      {
+        "id": "SV-G-025",
+        "value": null,
+        "enabled": false
+      },
+      {
+        "id": "SV-G-055",
+        "value": null,
+        "enabled": false
+      },
+      {
+        "id": "SV-G-057",
+        "value": null,
+        "enabled": false
+      },
+      {
+        "id": "SV-G-058",
+        "value": null,
+        "enabled": false
+      },
+      {
+        "id": "SV-G-068",
+        "value": null,
+        "enabled": false
+      }
+    ],
+    "response_modes": [
+      {
+        "id": "SV-O-001",
+        "enabled": false
+      },
+      {
+        "id": "SV-O-002",
+        "enabled": false
+      },
+      {
+        "id": "SV-O-003",
+        "enabled": false
+      },
+      {
+        "id": "SV-O-004",
+        "enabled": false
+      }
+    ],
+    "rule": "Independently enumerate whole assigned/eligible opportunity cohort, preserve all attempts/outcomes/missing/nonadmission; paired equal-completion time conditional only; quantitative and qualitative, mandatory safety/accuracy not offset. No actual collection/approval/target or alert. Existing native history and approved separate research artifact only."
+  },
+  "u15_repair": {
+    "base": "c176368a4c6a1319ca94f61371748b415094cdf2",
+    "findings": [
+      {
+        "id": "U15-F01",
+        "issue": "Nine screen consumers and two navigational story contexts not reciprocal; three structured-input actions lacked SVO; most A-routes lacked explicit provider responsibility.",
+        "fix": "Reconcile existing screen/panel consumers, exact SVO and existing provider responsibilities; no extra screen/route or mandatory call."
+      },
+      {
+        "id": "U15-F02",
+        "issue": "Targetless STATUS follow-up of original accepted ENDED UNKNOWN READ could not satisfy GoalIntent/GoalIntentInput/QueryRequest; history omitted prior_query_ref.",
+        "fix": "Allow exact prior_query_ref as sole STATUS scope anchor; EFFECT retains exact prior mutation effect, DISCOVERY forbids correlation. New read distinct, gateway verifies exact original scope and owner."
+      },
+      {
+        "id": "U15-F03",
+        "issue": "W01/W02/W04 request_key allowed values longer than A15 receipt path.",
+        "fix": "Same existing 1..256 opaque key bound; DRAFT_SAVE 1..64 unchanged; no normalization."
+      },
+      {
+        "id": "U15-F04",
+        "issue": "MEASUREMENT allowed OBSERVED without numeric value/unit and missing/nonapplicable with fabricated value.",
+        "fix": "Versioned SV-M-ID@revision; OBSERVED needs unit/value, others no value and require reason. Exact manifest/evidence checks separate, no real collection."
+      },
+      {
+        "id": "U15-F05",
+        "issue": "Data dictionary retained legacy source/registration aliases and draft receipt omission wording.",
+        "fix": "Remove stale native-only descriptions, maintain exact U05 receipt and separate legacy transition; 9/97 unchanged."
+      },
+      {
+        "id": "U15-F06",
+        "issue": "Earlier final index/summary obsolete and SV mapping cited older physical candidate; 26 actions outside U01..14 need explicit disposition.",
+        "fix": "Current source index/human review in final step; rebind native evidence contract and preserve held/excluded actions, no activation."
+      }
+    ],
+    "status": "REPAIRS_APPLIED_PENDING_CURRENT_GLOBAL_RECHECK"
   }
 }
