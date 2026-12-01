@@ -143,6 +143,7 @@ CREATE TABLE access_contexts (
   FOREIGN KEY (owner_id, verified_account_id) REFERENCES external_accounts(owner_id, external_account_id),
   CHECK (cleanup_state <> 'DISPOSED' OR cleanup_evidence_id IS NOT NULL),
   CHECK (blocked_at IS NULL OR session_usage IS DISTINCT FROM 'USABLE'),
+  CHECK (cleanup_state IS NULL OR (blocked_at IS NOT NULL AND session_usage IS DISTINCT FROM 'USABLE')),
   UNIQUE (owner_id, environment, platform_id, context_key, generation)
 );
 CREATE INDEX access_contexts_cleanup_idx ON access_contexts (owner_id, expires_at) WHERE cleanup_state = 'PENDING' OR session_usage = 'USABLE';
