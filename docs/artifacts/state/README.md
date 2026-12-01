@@ -8,4 +8,11 @@
 
 [이전 TASK-001~021 종료 정산](legacy_task_closeout_20261118.json) · [원문 불변 스냅샷 목록](../../archive/2026-11-18-task-closeout/manifest.json)에서 과거 결과와 인계 사유를 확인합니다. 이전 TASK의 canonical 상태는 역사적 기록이므로 현재 실행 목록으로 취급하지 않습니다.
 
+## 운영 사건 기록
+
+상세 원본은 원인 분석·유사 오류 판단·근거 확인 시 선택적으로 조회합니다. 현행 상태에는 미해결 영향만, 관련 규칙에는 필요한 교정 기준만 반영합니다. 이 목록은 활성 TASK나 기본 읽기 목록이 아닙니다.
+
+- [OPS-20261126-MERGE-01](merge-review-20261126.json): 병합 판단 및 권한 확인 오류. 현행 규칙은 AGENTS.md에 반영.
+- [OPS-20261201-TASK-01](task-identity-review-20261201.json): TASK ID 중복 및 교정 대상 오판. 현행 규칙은 TASK.md에 반영.
+
 [AI 산출물 목차](../README.md)
