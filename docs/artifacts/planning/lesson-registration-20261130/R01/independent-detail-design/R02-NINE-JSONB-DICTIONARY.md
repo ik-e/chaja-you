@@ -1,4 +1,4 @@
-# JSONB 내부 데이터 사전 v0.3
+# JSONB 내부 데이터 사전 v0.4
 
 [정형 원본](r02-nine-json-schemas.json) · [조사 그룹 대조](r02-nine-platform-trace.json) · [합성 행 예시](r02-nine-fixture.json)
 
@@ -7,8 +7,9 @@ object closed fields; ref named schema; map typed dynamic keys; array; scalar; c
 - All field entries include type, range, sample, requiredness, meaning, change; reference example points to named schema, composed concrete samples validated in separate fixture.
 - Common/override catalog keyed by semantic fields; unknown provider enum/length/requiredness is not invented. Group-level fields vs exact native controls still need R02/R05 verification. Domain input and observation distinct, history never raw body/secret.
 - JSON field presence UNSET = absent; CLEAR explicitly removes, VALUE including 0/false valid where typed. No untyped arbitrary values. APPLIED observation values validated by catalog, field+target+scope evidence.
-- Dynamic key patterns UUID, platform IDs, verified question or catalog keys; observed_scope_field_key may be exact canonical scope + catalog key (separate path validated by gateway).
 - Reference examples are separate typed field samples; row fixture carries exact cross-table proof IDs. No actual support/official limit inferred.
+- Dynamic APPLIED map uses exact canonical JSON Pointer then exact observation field key. Raw observations use catalog scalar/object type, not VALUE wrapper. Observed raw value may not contain internal material_id; observed_media and observed_credential are separate. Exact proof/rights/field rules require writer and actual provider verification.
+- All concrete sample fields are illustrative synthetic values. For generic catalog_value sample the chosen field is lesson.title (input) or obs.title (observation); map keys determine actual type. Examples do not establish provider support.
 
 ## material_ref
 
@@ -51,7 +52,7 @@ object closed fields; ref named schema; map typed dynamic keys; array; scalar; c
 | key | string | required; optional unless stated | 패키지 식별 | nonempty UTF-8; platform limits only from versioned verified rules | `mock-choice-1` | authorized scoped change; schema applies at every write |
 | title | string | optional_or_conditional; optional unless stated | 단계명 | nonempty UTF-8; platform limits only from versioned verified rules | `기본` | authorized scoped change; schema applies at every write |
 | description | string | optional_or_conditional; optional unless stated | 제공 설명 | nonempty UTF-8; platform limits only from versioned verified rules | `예시` | authorized scoped change; schema applies at every write |
-| price | ref:price | optional_or_conditional; optional unless stated | 패키지 금액/단위 | defined price | `{"schema_example":"price"}` | authorized scoped change; schema applies at every write |
+| price | ref:price | optional_or_conditional; optional unless stated | 패키지 금액/단위 | defined price | `{"amount":200000,"currency":"KRW","basis":"PACKAGE","sessions":4,"minutes_per_session":60}` | authorized scoped change; schema applies at every write |
 | work_days | integer | optional_or_conditional; optional unless stated | 작업일 수 | safe integer 1..9007199254740991 in JSON; no rounding | `3` | authorized scoped change; schema applies at every write |
 | revision_count | integer | optional_or_conditional; optional unless stated | 수정 횟수; 0 가능 | safe integer 0..9007199254740991 in JSON; no rounding | `0` | authorized scoped change; schema applies at every write |
 | inclusions | array<string> | optional_or_conditional; optional unless stated | 포함 항목의 정확 선택 코드 | ordered unless explicitly a set; length >= 0 | `[]` | authorized scoped change; schema applies at every write |
@@ -69,7 +70,7 @@ object closed fields; ref named schema; map typed dynamic keys; array; scalar; c
 | title | string | optional_or_conditional; optional unless stated | 맞춤 옵션 설명 | nonempty UTF-8; platform limits only from versioned verified rules | `예시` | authorized scoped change; schema applies at every write |
 | quantity | integer | optional_or_conditional; optional unless stated | 옵션 수량 | safe integer 1..9007199254740991 in JSON; no rounding | `1` | authorized scoped change; schema applies at every write |
 | unit | string | optional_or_conditional; optional unless stated | 옵션 수량 단위 | ["MINUTE","SESSION","DAY","HOUR","COUNT","NONE"] | `MINUTE` | authorized scoped change; schema applies at every write |
-| price | ref:price | optional_or_conditional; optional unless stated | 추가 금액 | defined price | `{"schema_example":"price"}` | authorized scoped change; schema applies at every write |
+| price | ref:price | optional_or_conditional; optional unless stated | 추가 금액 | defined price | `{"amount":200000,"currency":"KRW","basis":"PACKAGE","sessions":4,"minutes_per_session":60}` | authorized scoped change; schema applies at every write |
 
 - conditional required fields from verified rule; no unit default
 
@@ -176,8 +177,8 @@ object closed fields; ref named schema; map typed dynamic keys; array; scalar; c
 |---|---|---|---|---|---|---|
 | title | string | optional_or_conditional; optional unless stated | 채널명 | nonempty UTF-8; platform limits only from versioned verified rules | `예시` | authorized scoped change; schema applies at every write |
 | search_terms | array<string> | optional_or_conditional; optional unless stated | 검색어 | ordered unless explicitly a set; length >= 0 | `[]` | authorized scoped change; schema applies at every write |
-| location | ref:location | optional_or_conditional; optional unless stated | 위치 | defined location | `{"schema_example":"location"}` | authorized scoped change; schema applies at every write |
-| background | ref:material_ref | optional_or_conditional; optional unless stated | 배경 자료 | defined material_ref | `{"schema_example":"material_ref"}` | authorized scoped change; schema applies at every write |
+| location | ref:location | optional_or_conditional; optional unless stated | 위치 | defined location | `{}` | authorized scoped change; schema applies at every write |
+| background | ref:material_ref | optional_or_conditional; optional unless stated | 배경 자료 | defined material_ref | `{"material_id":"00000000-0000-4000-8000-000000000003","role":"LISTING_MAIN","position":0}` | authorized scoped change; schema applies at every write |
 | visibility | boolean | optional_or_conditional; optional unless stated | 공개 여부 | true or false | `false` | authorized scoped change; schema applies at every write |
 
 
@@ -216,7 +217,7 @@ object closed fields; ref named schema; map typed dynamic keys; array; scalar; c
 | 필드 | 타입 | 필수/조건 | 의미 | 범위 | Sample | 변경 |
 |---|---|---|---|---|---|---|
 | verdict | string | required; optional unless stated | 독립 확인 상태 | ["PRESENT","ABSENT"] | `PRESENT` | authorized scoped change; schema applies at every write |
-| value | catalog_value | optional_or_conditional; required PRESENT only; absent ABSENT | 정확 field key로 타입 검증된 확인값 | typed by catalog field key; exact presence; no arbitrary extra values | `{"presence":"VALUE","value":"보컬 레슨"}` | authorized scoped change; schema applies at every write |
+| value | catalog_value | optional_or_conditional; required PRESENT only; absent ABSENT | 정확 field key로 타입 검증된 확인값 | typed by catalog field key; exact presence; no arbitrary extra values | `보컬 레슨` | authorized scoped change; schema applies at every write |
 | evidence_id | string | required; optional unless stated | 적격 history 관측 증거 | UUID; exact non-nil identity | `00000000-0000-4000-8000-000000000011` | authorized scoped change; schema applies at every write |
 | confirmed_at | string | required; optional unless stated | 실제 관측 확인 시각 | RFC3339 UTC time; finite | `2026-12-01T09:00:00Z` | authorized scoped change; schema applies at every write |
 | order_ref | string | required; optional unless stated | 관측 선후 판정 근거; timestamp alone insufficient | nonempty UTF-8; platform limits only from versioned verified rules | `mock-ordered-evidence` | authorized scoped change; schema applies at every write |
@@ -242,20 +243,20 @@ object closed fields; ref named schema; map typed dynamic keys; array; scalar; c
 
 | 필드 | 타입 | 필수/조건 | 의미 | 범위 | Sample | 변경 |
 |---|---|---|---|---|---|---|
-| last_confirmed | ref:confirmed_fact | optional_or_conditional; optional unless stated | 마지막 독립 확인 사실 | defined confirmed_fact | `{"schema_example":"confirmed_fact"}` | authorized scoped change; schema applies at every write |
-| last_observation | ref:observation_pointer | optional_or_conditional; optional unless stated | 최근 관측/불명 | defined observation_pointer | `{"schema_example":"observation_pointer"}` | authorized scoped change; schema applies at every write |
+| last_confirmed | ref:confirmed_fact | optional_or_conditional; optional unless stated | 마지막 독립 확인 사실 | defined confirmed_fact | `{"verdict":"PRESENT","value":"보컬 레슨","evidence_id":"00000000-0000-4000-8000-000000000011","confirmed_at":"2026-12-01T09:03:00Z","order_ref":"mock-ordered-evidence"}` | authorized scoped change; schema applies at every write |
+| last_observation | ref:observation_pointer | optional_or_conditional; optional unless stated | 최근 관측/불명 | defined observation_pointer | `{"applicability":"APPLICABLE","verdict":"PRESENT","evidence_id":"00000000-0000-4000-8000-000000000011","observed_at":"2026-12-01T09:03:00Z"}` | authorized scoped change; schema applies at every write |
 
 - at least one; exact field catalog key and observation scope; no guess
 
 ## applied_target
 
-레슨별 정확 외부 대상·범위의 관측값
+레슨별 외부 대상의 정확 관측 범위/필드별 확인 및 마지막 관측
 
 | 필드 | 타입 | 필수/조건 | 의미 | 범위 | Sample | 변경 |
 |---|---|---|---|---|---|---|
-| facts | map<observed_scope_field_key, ref:applied_fact> | required; optional unless stated | field key -> fact; target scope distinguished by exact path/namespace | keys observed_scope_field_key; each value typed; unknown keys rejected when catalogued | `{}` | authorized scoped change; schema applies at every write |
+| facts | map<json_pointer, map<observed_field_key, ref:applied_fact>> | required; optional unless stated | field key -> fact; target scope distinguished by exact path/namespace | exact canonical JSON Pointer -> observation field map; target identity separate | `{}` | authorized scoped change; schema applies at every write |
 
-
+- canonical exact path then field key; no duplicate composite string encoding; independent target/path/field evidence for last_confirmed; no observed local material_id
 
 ## draft_copy
 
@@ -263,7 +264,7 @@ object closed fields; ref named schema; map typed dynamic keys; array; scalar; c
 
 | 필드 | 타입 | 필수/조건 | 의미 | 범위 | Sample | 변경 |
 |---|---|---|---|---|---|---|
-| content | ref:lesson_content | required; optional unless stated | 현재 편집 내용 | defined lesson_content | `{"schema_example":"lesson_content"}` | authorized scoped change; schema applies at every write |
+| content | ref:lesson_content | required; optional unless stated | 현재 편집 내용 | defined lesson_content | `{"schema_version":"v1","common":{"instructor.display_name":{"presence":"VALUE","value":"예시 강사"},"lesson.title":{"presence":"VALUE","value":"보컬 레슨"},"lesson.price":{"presence":"VALUE","value":{"amount":200000,"currency":"KRW","basis":"PACKAGE","sessions":4,"minutes_per_session":60}},"lesson.materials":{"presence":"VALUE","value":[{"material_id":"00000000-0000-4000-8000-000000000003","role":"LISTING_MAIN","position":0}]}},"overrides":{}}` | authorized scoped change; schema applies at every write |
 | base_latest_change_no | integer | optional_or_conditional; when based on LATEST | 편집 시작 기준 최신 변경값 | safe integer 0..9007199254740991 in JSON; no rounding | `1` | authorized scoped change; schema applies at every write |
 | saved_at | string | required; optional unless stated | 최근 정확 저장 시각 | RFC3339 UTC time; finite | `2026-12-01T09:00:00Z` | authorized scoped change; schema applies at every write |
 
@@ -275,7 +276,7 @@ object closed fields; ref named schema; map typed dynamic keys; array; scalar; c
 
 | 필드 | 타입 | 필수/조건 | 의미 | 범위 | Sample | 변경 |
 |---|---|---|---|---|---|---|
-| content | ref:lesson_content | required; optional unless stated | 확정 내용 | defined lesson_content | `{"schema_example":"lesson_content"}` | authorized scoped change; schema applies at every write |
+| content | ref:lesson_content | required; optional unless stated | 확정 내용 | defined lesson_content | `{"schema_version":"v1","common":{"instructor.display_name":{"presence":"VALUE","value":"예시 강사"},"lesson.title":{"presence":"VALUE","value":"보컬 레슨"},"lesson.price":{"presence":"VALUE","value":{"amount":200000,"currency":"KRW","basis":"PACKAGE","sessions":4,"minutes_per_session":60}},"lesson.materials":{"presence":"VALUE","value":[{"material_id":"00000000-0000-4000-8000-000000000003","role":"LISTING_MAIN","position":0}]}},"overrides":{}}` | authorized scoped change; schema applies at every write |
 | confirmed_at | string | required; optional unless stated | 확정 시각 | RFC3339 UTC time; finite | `2026-12-01T09:00:00Z` | authorized scoped change; schema applies at every write |
 
 
@@ -296,9 +297,9 @@ object closed fields; ref named schema; map typed dynamic keys; array; scalar; c
 
 | 필드 | 타입 | 필수/조건 | 의미 | 범위 | Sample | 변경 |
 |---|---|---|---|---|---|---|
-| DRAFT | ref:draft_copy | optional_or_conditional; optional unless stated | 편집본 | defined draft_copy | `{"schema_example":"draft_copy"}` | authorized scoped change; schema applies at every write |
-| LATEST | ref:latest_copy | optional_or_conditional; optional unless stated | 명시 확정 최신본 | defined latest_copy | `{"schema_example":"latest_copy"}` | authorized scoped change; schema applies at every write |
-| APPLIED | ref:applied_copy | optional_or_conditional; optional unless stated | 외부 반영본 | defined applied_copy | `{"schema_example":"applied_copy"}` | authorized scoped change; schema applies at every write |
+| DRAFT | ref:draft_copy | optional_or_conditional; optional unless stated | 편집본 | defined draft_copy | `{"content":{"schema_version":"v1","common":{"instructor.display_name":{"presence":"VALUE","value":"예시 강사"},"lesson.title":{"presence":"VALUE","value":"보컬 레슨"},"lesson.price":{"presence":"VALUE","value":{"amount":200000,"currency":"KRW","basis":"PACKAGE","sessions":4,"minutes_per_session":60}},"lesson.materials":{"presence":"VALUE","value":[{"material_id":"00000000-0000-4000-8000-000000000003","role":"LISTING_MAIN","position":0}]}},"overrides":{}},"base_latest_change_no":1,"saved_at":"2026-12-01T09:01:00Z"}` | authorized scoped change; schema applies at every write |
+| LATEST | ref:latest_copy | optional_or_conditional; optional unless stated | 명시 확정 최신본 | defined latest_copy | `{"content":{"schema_version":"v1","common":{"instructor.display_name":{"presence":"VALUE","value":"예시 강사"},"lesson.title":{"presence":"VALUE","value":"보컬 레슨"},"lesson.price":{"presence":"VALUE","value":{"amount":200000,"currency":"KRW","basis":"PACKAGE","sessions":4,"minutes_per_session":60}},"lesson.materials":{"presence":"VALUE","value":[{"material_id":"00000000-0000-4000-8000-000000000003","role":"LISTING_MAIN","position":0}]}},"overrides":{}},"confirmed_at":"2026-12-01T09:00:00Z"}` | authorized scoped change; schema applies at every write |
+| APPLIED | ref:applied_copy | optional_or_conditional; optional unless stated | 외부 반영본 | defined applied_copy | `{"targets":{"00000000-0000-4000-8000-000000000005":{"facts":{"/listing/title":{"obs.title":{"last_confirmed":{"verdict":"PRESENT","value":"보컬 레슨","evidence_id":"00000000-0000-4000-8000-000000000011","confirmed_at":"2026-12-01T09:03:00Z","order_ref":"mock-ordered-evidence"}}}}}}}` | authorized scoped change; schema applies at every write |
 
 - keys at most three; empty copies valid; no old bodies; APPLIED only verified observations
 
@@ -320,7 +321,7 @@ object closed fields; ref named schema; map typed dynamic keys; array; scalar; c
 | 필드 | 타입 | 필수/조건 | 의미 | 범위 | Sample | 변경 |
 |---|---|---|---|---|---|---|
 | gate_id | string | required; optional unless stated | 제한 사건 ID | UUID; exact non-nil identity | `00000000-0000-4000-8000-000000000011` | authorized scoped change; schema applies at every write |
-| scope | ref:record_scope | required; optional unless stated | 정확 영향 | defined record_scope | `{"schema_example":"record_scope"}` | authorized scoped change; schema applies at every write |
+| scope | ref:record_scope | required; optional unless stated | 정확 영향 | defined record_scope | `{}` | authorized scoped change; schema applies at every write |
 | reason_code | string | required; optional unless stated | 검증 제한 사유 | nonempty UTF-8; platform limits only from versioned verified rules | `mock-choice-1` | authorized scoped change; schema applies at every write |
 | evidence_id | string | required; optional unless stated | 결정 근거 | UUID; exact non-nil identity | `00000000-0000-4000-8000-000000000011` | authorized scoped change; schema applies at every write |
 | created_at | string | required; optional unless stated | 제한 시작 | RFC3339 UTC time; finite | `2026-12-01T09:00:00Z` | authorized scoped change; schema applies at every write |
@@ -396,10 +397,10 @@ object closed fields; ref named schema; map typed dynamic keys; array; scalar; c
 | goal_key | string | required; optional unless stated | 공통 세부 목표/명시 조건부 목표 | nonempty UTF-8; platform limits only from versioned verified rules | `mock-choice-1` | authorized scoped change; schema applies at every write |
 | operation | string | required; optional unless stated | 업무 종류 | ["REGISTER","UPDATE","DELETE","READ"] | `REGISTER` | authorized scoped change; schema applies at every write |
 | external_account_id | string | optional_or_conditional; required for management route when known; verify owner | 검증 계정 | UUID; exact non-nil identity | `00000000-0000-4000-8000-000000000011` | authorized scoped change; schema applies at every write |
-| target | ref:target_spec | optional_or_conditional; required mutation; optional READ when exact query scope is otherwise provided | 정확 대상/조회 지정 | defined target_spec | `{"schema_example":"target_spec"}` | authorized scoped change; schema applies at every write |
+| target | ref:target_spec | optional_or_conditional; required mutation; optional READ when exact query scope is otherwise provided | 정확 대상/조회 지정 | defined target_spec | `{"kind":"EXISTING","target_id":"00000000-0000-4000-8000-000000000005","path":"/listing"}` | authorized scoped change; schema applies at every write |
 | disposition | string | required; optional unless stated | 선택/보류/제외/수락 | ["SELECTED","HELD","EXCLUDED","ACCEPTED"] | `SELECTED` | authorized scoped change; schema applies at every write |
 | reason_code | string | optional_or_conditional; required HELD/EXCLUDED | 보류/제외 이유 | nonempty UTF-8; platform limits only from versioned verified rules | `mock-choice-1` | authorized scoped change; schema applies at every write |
-| query | ref:query_spec | optional_or_conditional; required READ; forbidden for mutation | READ의 정확 조회 경로 및 범위 | defined query_spec | `{"schema_example":"query_spec"}` | authorized scoped write; no implicit value |
+| query | ref:query_spec | optional_or_conditional; required READ; forbidden for mutation | READ의 정확 조회 경로 및 범위 | defined query_spec | `{"route":"PUBLIC","locator":"https://example.invalid/lesson","path":"/listing"}` | authorized scoped write; no implicit value |
 
 - mutation requires exact target; READ requires query and exact target or collection/locator; no target type PUBLIC_UNBOUND; verified account and scope before managed acceptance; HELD/EXCLUDED reason required
 
@@ -407,7 +408,7 @@ object closed fields; ref named schema; map typed dynamic keys; array; scalar; c
 
 선택 목표 ID별 정본; 선택 확정 이후 정확 집합 동결
 
-타입: map<uuid, ref:goal_selection>. 범위: keys uuid; each value typed; unknown keys rejected when catalogued. Sample: `{}`.
+타입: map<uuid, ref:goal_selection>. 범위: keys uuid; each value typed; unknown keys rejected when catalogued. Sample: `{"00000000-0000-4000-8000-000000000007":{"platform_id":"PL01","goal_key":"PL01-Q01","operation":"READ","external_account_id":"00000000-0000-4000-8000-000000000004","target":{"kind":"EXISTING","target_id":"00000000-0000-4000-8000-000000000005","path":"/listing"},"query":{"route":"MANAGEMENT","path":"/listing"},"disposition":"ACCEPTED"}}`.
 
 ## issue
 
@@ -485,7 +486,7 @@ object closed fields; ref named schema; map typed dynamic keys; array; scalar; c
 
 키 집합 자체가 수락 목표 집합 정본; 별도 accepted_set 저장 금지
 
-타입: map<uuid, ref:accepted_input>. 범위: keys uuid; each value typed; unknown keys rejected when catalogued. Sample: `{}`.
+타입: map<uuid, ref:accepted_input>. 범위: keys uuid; each value typed; unknown keys rejected when catalogued. Sample: `{"00000000-0000-4000-8000-000000000007":{"rule_ref":"mock-rule-v1","apply_values":{},"shared_impact":[],"prep_token":"00000000-0000-4000-8000-000000000016","effect_plan":{},"consents":[]}}`.
 
 ## canonical_account
 
@@ -507,7 +508,7 @@ object closed fields; ref named schema; map typed dynamic keys; array; scalar; c
 | 필드 | 타입 | 필수/조건 | 의미 | 범위 | Sample | 변경 |
 |---|---|---|---|---|---|---|
 | kind | string | required; optional unless stated | 효과 경합 종류 | ["TARGET_SCOPE","NEW_SLOT","QUOTA"] | `TARGET_SCOPE` | authorized scoped change; schema applies at every write |
-| account | ref:canonical_account | required; optional unless stated | 정규 계정 | defined canonical_account | `{"schema_example":"canonical_account"}` | authorized scoped change; schema applies at every write |
+| account | ref:canonical_account | required; optional unless stated | 정규 계정 | defined canonical_account | `{"environment":"MOCK","platform_id":"PL01","namespace":"mock-choice-1","native_key":"mock-choice-1"}` | authorized scoped change; schema applies at every write |
 | segments | array<string> | optional_or_conditional; required TARGET_SCOPE/NEW_SLOT | exact scope segments (not string prefix) | ordered unless explicitly a set; length >= 0 | `[]` | authorized scoped change; schema applies at every write |
 | quota_bucket | string | optional_or_conditional; required QUOTA | 검증 한도/기간 범위 | nonempty UTF-8; platform limits only from versioned verified rules | `mock-choice-1` | authorized scoped change; schema applies at every write |
 | units | integer | optional_or_conditional; required QUOTA | 예약 단위 수 | safe integer 1..9007199254740991 in JSON; no rounding | `1` | authorized scoped change; schema applies at every write |
@@ -570,7 +571,7 @@ object closed fields; ref named schema; map typed dynamic keys; array; scalar; c
 
 수락 목표의 현재 상태; keys exactly accepted_inputs keys
 
-타입: map<uuid, ref:goal_state>. 범위: keys uuid; each value typed; unknown keys rejected when catalogued. Sample: `{}`.
+타입: map<uuid, ref:goal_state>. 범위: keys uuid; each value typed; unknown keys rejected when catalogued. Sample: `{"00000000-0000-4000-8000-000000000007":{"phase":"ENDED","result":"CONFIRMED","effects":{},"dispatches":{},"ended_at":"2026-12-01T09:04:00Z","result_evidence_id":"00000000-0000-4000-8000-000000000025","query_result":"RETURNED","attempt_verdict":"ATTEMPTED"}}`.
 
 ## access_scope
 
@@ -763,7 +764,7 @@ history OBSERVATION 형식
 | applicability | string | required; optional unless stated | ST05 | ["APPLICABLE","NOT_APPLICABLE","UNKNOWN"] | `APPLICABLE` | authorized scoped change; schema applies at every write |
 | verdict | string | required; optional unless stated | ST06 | ["NOT_CHECKED","PRESENT","ABSENT","UNKNOWN"] | `NOT_CHECKED` | authorized scoped change; schema applies at every write |
 | field_key | string | required; optional unless stated | exact catalog field key | nonempty UTF-8; platform limits only from versioned verified rules | `mock-choice-1` | authorized scoped change; schema applies at every write |
-| value | catalog_value | optional_or_conditional; required PRESENT, forbidden otherwise | typed by field_key | typed by catalog field key; exact presence; no arbitrary extra values | `{"presence":"VALUE","value":"보컬 레슨"}` | authorized scoped change; schema applies at every write |
+| value | catalog_value | optional_or_conditional; required PRESENT, forbidden otherwise | typed by field_key | typed by catalog field key; exact presence; no arbitrary extra values | `보컬 레슨` | authorized scoped change; schema applies at every write |
 | order_ref | string | optional_or_conditional; optional unless stated | 정확 관측 선후 근거 | nonempty UTF-8; platform limits only from versioned verified rules | `mock-choice-1` | authorized scoped change; schema applies at every write |
 | query_result | string | optional_or_conditional; optional unless stated | ST04 | ["UNDETERMINED","RETURNED","BLOCKED","ERROR","UNKNOWN","NOT_REACHED"] | `UNDETERMINED` | authorized scoped change; schema applies at every write |
 
@@ -850,8 +851,10 @@ history CLEANUP 형식
 | target_kind | string | required; optional unless stated | 정확 정리 대상 종류 | nonempty UTF-8; platform limits only from versioned verified rules | `mock-choice-1` | authorized scoped change; schema applies at every write |
 | evidence_id | string | optional_or_conditional; optional unless stated | 정확 증거 | UUID; exact non-nil identity | `00000000-0000-4000-8000-000000000011` | authorized scoped change; schema applies at every write |
 | reason_code | string | optional_or_conditional; optional unless stated | 구조화 원인 분류 | nonempty UTF-8; platform limits only from versioned verified rules | `mock-choice-1` | authorized scoped change; schema applies at every write |
+| verification_ref | string | optional_or_conditional; required DISPOSED; pending/unknown may omit | 실제 파기를 독립 확인한 최소 검증 근거 locator; 비밀/원문 없음 | approved non-sensitive proof reference | `mock:runtime-disposal-check:positive` | immutable observation; no inference from access block or attempt completion |
 
 - DISPOSED requires independently verified proof, pending/unknown not proof of disposal
+- DISPOSED requires verification_ref plus exact scope; attempt completion by itself insufficient
 
 ## facts_RETENTION
 
@@ -953,7 +956,7 @@ record_kind selects exact allowed facts schema; no raw request/response
 | 필드 | 타입 | 필수/조건 | 의미 | 범위 | Sample | 변경 |
 |---|---|---|---|---|---|---|
 | curriculum_position | integer | required; optional unless stated | 정확 커리큘럼 순서 | safe integer 0..9007199254740991 | `0` | authorized scoped write; no implicit value |
-| price | ref:price | required; optional unless stated | 해당 가격 및 시간 | defined price | `{"schema_example":"price"}` | authorized scoped write; no implicit value |
+| price | ref:price | required; optional unless stated | 해당 가격 및 시간 | defined price | `{"amount":200000,"currency":"KRW","basis":"PACKAGE","sessions":4,"minutes_per_session":60}` | authorized scoped write; no implicit value |
 
 - reference exact existing curriculum item; no inferred conversion
 
@@ -1005,7 +1008,7 @@ record_kind selects exact allowed facts schema; no raw request/response
 | 필드 | 타입 | 필수/조건 | 의미 | 범위 | Sample | 변경 |
 |---|---|---|---|---|---|---|
 | kind | string | required; optional unless stated | 외부 효과 V11 | ["CREATE","ADD_RELATION","SAVE","SUBMIT","WITHDRAW","PUBLISH","BUMP","DELETE","ACTIVATE","SET_PRIMARY","UPLOAD"] | `CREATE` | authorized scoped change; schema applies at every write |
-| scope | ref:target_spec | required; optional unless stated | 고정 정확 효과 대상 | defined target_spec | `{"schema_example":"target_spec"}` | authorized scoped write; no implicit value |
+| scope | ref:target_spec | required; optional unless stated | 고정 정확 효과 대상 | defined target_spec | `{"kind":"EXISTING","target_id":"00000000-0000-4000-8000-000000000005","path":"/listing"}` | authorized scoped write; no implicit value |
 | claims | array<ref:claim> | required; optional unless stated | 고정 전역 경합 범위 | ordered; set only where explicitly stated | `[]` | authorized scoped write; no implicit value |
 | binding_token | string | optional_or_conditional; when management binding is required | 승인 대상의 관리 연결 guard | non-nil UUID | `00000000-0000-4000-8000-000000000011` | authorized scoped write; no implicit value |
 | prior_effect_id | string | optional_or_conditional; optional unless stated | 선행 효과 ID | non-nil UUID | `00000000-0000-4000-8000-000000000011` | authorized scoped write; no implicit value |
@@ -1137,7 +1140,7 @@ record_kind selects exact allowed facts schema; no raw request/response
 | instructor.summary | 한 줄 소개 | string | nonempty UTF-8; platform limits only from versioned verified rules | `예시` | COMMON_OR_OVERRIDE; optional in lesson; platform-required only by verified rule |
 | instructor.introduction | 강사 소개 | string | nonempty UTF-8; platform limits only from versioned verified rules | `예시` | COMMON_OR_OVERRIDE; optional in lesson; platform-required only by verified rule |
 | instructor.credentials | 공개 이력 | array<ref:credential> | ordered unless explicitly a set; length >= 0 | `[]` | COMMON_OR_OVERRIDE; optional in lesson; platform-required only by verified rule |
-| instructor.location | 강사 활동 위치 | ref:location | defined location | `{"schema_example":"location"}` | COMMON_OR_OVERRIDE; optional in lesson; platform-required only by verified rule |
+| instructor.location | 강사 활동 위치 | ref:location | defined location | `{}` | COMMON_OR_OVERRIDE; optional in lesson; platform-required only by verified rule |
 | instructor.contacts | 강사 링크/연락 | array<ref:contact> | ordered unless explicitly a set; length >= 0 | `[]` | COMMON_OR_OVERRIDE; optional in lesson; platform-required only by verified rule |
 | instructor.service_description | 강사/공유 프로필 제공 설명 | string | nonempty UTF-8; platform limits only from versioned verified rules | `예시` | COMMON_OR_OVERRIDE; optional in lesson; platform-required only by verified rule |
 | lesson.title | 레슨 제목 | string | nonempty UTF-8; platform limits only from versioned verified rules | `보컬 레슨` | COMMON_OR_OVERRIDE; optional in lesson; platform-required only by verified rule |
@@ -1149,8 +1152,8 @@ record_kind selects exact allowed facts schema; no raw request/response
 | lesson.content_items | 제공 내용 | array<string> | ordered unless explicitly a set; length >= 0 | `[]` | COMMON_OR_OVERRIDE; optional in lesson; platform-required only by verified rule |
 | lesson.preparations | 준비물 | array<string> | ordered unless explicitly a set; length >= 0 | `[]` | COMMON_OR_OVERRIDE; optional in lesson; platform-required only by verified rule |
 | lesson.curriculum | 순서 있는 커리큘럼 | array<ref:curriculum_item> | ordered unless explicitly a set; length >= 0 | `[]` | COMMON_OR_OVERRIDE; optional in lesson; platform-required only by verified rule |
-| lesson.price | 가격 및 단위 | ref:price | defined price | `{"schema_example":"price"}` | COMMON_OR_OVERRIDE; optional in lesson; platform-required only by verified rule |
-| lesson.delivery | 모집/인원/방식 | ref:delivery | defined delivery | `{"schema_example":"delivery"}` | COMMON_OR_OVERRIDE; optional in lesson; platform-required only by verified rule |
+| lesson.price | 가격 및 단위 | ref:price | defined price | `{"amount":200000,"currency":"KRW","basis":"PACKAGE","sessions":4,"minutes_per_session":60}` | COMMON_OR_OVERRIDE; optional in lesson; platform-required only by verified rule |
+| lesson.delivery | 모집/인원/방식 | ref:delivery | defined delivery | `{}` | COMMON_OR_OVERRIDE; optional in lesson; platform-required only by verified rule |
 | lesson.locations | 레슨 위치 | array<ref:location> | ordered unless explicitly a set; length >= 0 | `[]` | COMMON_OR_OVERRIDE; optional in lesson; platform-required only by verified rule |
 | lesson.contacts | 레슨 링크/연락 | array<ref:contact> | ordered unless explicitly a set; length >= 0 | `[]` | COMMON_OR_OVERRIDE; optional in lesson; platform-required only by verified rule |
 | lesson.materials | 용도별 자료 | array<ref:material_ref> | ordered unless explicitly a set; length >= 0 | `[]` | COMMON_OR_OVERRIDE; optional in lesson; platform-required only by verified rule |
@@ -1164,7 +1167,7 @@ record_kind selects exact allowed facts schema; no raw request/response
 | platform.operation_mode | 운영 방식 코드 | string | nonempty UTF-8; platform limits only from versioned verified rules | `mock-choice-1` | PLATFORM_OR_TARGET_ONLY; optional in lesson; platform-required only by verified rule |
 | platform.approval_message | 승인 메시지 | string | nonempty UTF-8; platform limits only from versioned verified rules | `예시` | PLATFORM_OR_TARGET_ONLY; optional in lesson; platform-required only by verified rule |
 | platform.notice | 공지사항 | string | nonempty UTF-8; platform limits only from versioned verified rules | `예시` | PLATFORM_OR_TARGET_ONLY; optional in lesson; platform-required only by verified rule |
-| platform.tutor_channel | 튜터 채널 입력 | ref:tutor_channel | defined tutor_channel | `{"schema_example":"tutor_channel"}` | PLATFORM_OR_TARGET_ONLY; optional in lesson; platform-required only by verified rule |
+| platform.tutor_channel | 튜터 채널 입력 | ref:tutor_channel | defined tutor_channel | `{}` | PLATFORM_OR_TARGET_ONLY; optional in lesson; platform-required only by verified rule |
 | platform.contact_hours | 연락 가능 시간 | array<ref:time_range> | ordered unless explicitly a set; length >= 0 | `[]` | PLATFORM_OR_TARGET_ONLY; optional in lesson; platform-required only by verified rule |
 | platform.staff_count | 직원 수 | integer | safe integer 0..9007199254740991 in JSON; no rounding | `1` | PLATFORM_OR_TARGET_ONLY; optional in lesson; platform-required only by verified rule |
 | platform.service_kind | 제공 서비스 종류 코드 | string | nonempty UTF-8; platform limits only from versioned verified rules | `mock-choice-1` | PLATFORM_OR_TARGET_ONLY; optional in lesson; platform-required only by verified rule |
@@ -1190,7 +1193,7 @@ record_kind selects exact allowed facts schema; no raw request/response
 | obs.rejection_reason | 검증 반려 분류; raw provider response 금지 | string | nonempty UTF-8; platform limits only from versioned verified rules | `mock-choice-1` | EXACT_VERIFIED_TARGET_ONLY; optional in lesson; platform-required only by verified rule |
 | obs.visibility | 노출 상태 ST09 | string | ["VISIBLE","NOT_VISIBLE"] | `VISIBLE` | EXACT_VERIFIED_TARGET_ONLY; optional in lesson; platform-required only by verified rule |
 | obs.operation | 운영 상태 ST10 | string | ["ACTIVE","INACTIVE"] | `ACTIVE` | EXACT_VERIFIED_TARGET_ONLY; optional in lesson; platform-required only by verified rule |
-| obs.price | 표시 가격/단위 | ref:observed_price | defined observed_price | `{"schema_example":"observed_price"}` | EXACT_VERIFIED_TARGET_ONLY; optional in lesson; platform-required only by verified rule |
+| obs.price | 표시 가격/단위 | ref:observed_price | defined observed_price | `{"display":"200,000원"}` | EXACT_VERIFIED_TARGET_ONLY; optional in lesson; platform-required only by verified rule |
 | obs.operation_mode | 운영 방식 관측 코드 | string | nonempty UTF-8; platform limits only from versioned verified rules | `mock-choice-1` | EXACT_VERIFIED_TARGET_ONLY; optional in lesson; platform-required only by verified rule |
 | obs.profile_summary | 프로필 한 줄 소개 | string | nonempty UTF-8; platform limits only from versioned verified rules | `예시` | EXACT_VERIFIED_TARGET_ONLY; optional in lesson; platform-required only by verified rule |
 | obs.media | 관측 자료; 자동 원문 가져오기 금지 | array<ref:observed_media> | ordered; set only where explicitly stated | `[]` | EXACT_VERIFIED_TARGET_ONLY; optional in lesson; platform-required only by verified rule |
@@ -1210,7 +1213,7 @@ record_kind selects exact allowed facts schema; no raw request/response
 | approved_metric_key | 명시 승인 범위의 통계; 범위 외 기본 제외 | map<approved_metric_key, integer> | keys approved_metric_key; each value typed; unknown keys rejected when catalogued | `{}` | EXACT_VERIFIED_TARGET_ONLY; optional in lesson; platform-required only by verified rule |
 | obs.session_count | 외부에 표시된 회차 수 | integer | safe integer 1..9007199254740991 | `4` | EXACT_VERIFIED_TARGET_ONLY; only when applicable exact observation; never inferred |
 | obs.service_names | 표시된 서비스명 목록; 관계 ID로 추론하지 않음 | array<string> | ordered; set only where explicitly stated | `[]` | EXACT_VERIFIED_TARGET_ONLY; only when applicable exact observation; never inferred |
-| obs.prerequisite | 외부 회원/정산/인증 등의 준비 조건 판정만 | ref:prerequisite | defined prerequisite | `{"schema_example":"prerequisite"}` | EXACT_VERIFIED_TARGET_ONLY; only when applicable exact observation; never inferred |
+| obs.prerequisite | 외부 회원/정산/인증 등의 준비 조건 판정만 | ref:prerequisite | defined prerequisite | `{"kind":"MEMBER_TYPE","verdict":"SATISFIED","evidence_id":"00000000-0000-4000-8000-000000000011"}` | EXACT_VERIFIED_TARGET_ONLY; only when applicable exact observation; never inferred |
 | platform.curriculum_packages | 커리큘럼별 가격/시간 묶음 | array<ref:curriculum_package> | ordered; set only where explicitly stated | `[]` | PLATFORM_OR_TARGET_ONLY; optional in lesson; platform-specific required only by verified rule |
 | platform.portfolio_items | 포트폴리오 항목별 자료와 설명 | array<ref:portfolio_item> | ordered; set only where explicitly stated | `[]` | PLATFORM_OR_TARGET_ONLY; optional in lesson; platform-specific required only by verified rule |
 

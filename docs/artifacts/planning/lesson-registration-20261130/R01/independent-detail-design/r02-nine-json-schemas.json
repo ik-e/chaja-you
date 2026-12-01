@@ -1,13 +1,14 @@
 {
   "id": "R01-R02-NINE-JSONB-DICTIONARY-V0.2",
-  "status": "typed_candidate_semantic_remediation_pending_validation",
+  "status": "typed_candidate_v04_validation_pending",
   "type_system": "object closed fields; ref named schema; map typed dynamic keys; array; scalar; catalog_value typed by exact catalog key; record_facts variant by record_kind; conditions must be enforced by transaction gateway",
   "schema_rules": [
     "All field entries include type, range, sample, requiredness, meaning, change; reference example points to named schema, composed concrete samples validated in separate fixture.",
     "Common/override catalog keyed by semantic fields; unknown provider enum/length/requiredness is not invented. Group-level fields vs exact native controls still need R02/R05 verification. Domain input and observation distinct, history never raw body/secret.",
     "JSON field presence UNSET = absent; CLEAR explicitly removes, VALUE including 0/false valid where typed. No untyped arbitrary values. APPLIED observation values validated by catalog, field+target+scope evidence.",
-    "Dynamic key patterns UUID, platform IDs, verified question or catalog keys; observed_scope_field_key may be exact canonical scope + catalog key (separate path validated by gateway).",
-    "Reference examples are separate typed field samples; row fixture carries exact cross-table proof IDs. No actual support/official limit inferred."
+    "Reference examples are separate typed field samples; row fixture carries exact cross-table proof IDs. No actual support/official limit inferred.",
+    "Dynamic APPLIED map uses exact canonical JSON Pointer then exact observation field key. Raw observations use catalog scalar/object type, not VALUE wrapper. Observed raw value may not contain internal material_id; observed_media and observed_credential are separate. Exact proof/rights/field rules require writer and actual provider verification.",
+    "All concrete sample fields are illustrative synthetic values. For generic catalog_value sample the chosen field is lesson.title (input) or obs.title (observation); map keys determine actual type. Examples do not establish provider support."
   ],
   "schemas": {
     "material_ref": {
@@ -109,7 +110,12 @@
       ],
       "conditions": [
         "exactly one material_id/public_url; owner and rights verified; no auto-import observed media"
-      ]
+      ],
+      "sample": {
+        "material_id": "00000000-0000-4000-8000-000000000003",
+        "role": "LISTING_MAIN",
+        "position": 0
+      }
     },
     "price": {
       "type": "object",
@@ -224,7 +230,14 @@
       "conditions": [
         "UNSPECIFIED permits internal draft/latest storage but never assumed conversion; verified platform rules before prepare",
         "partial object allowed, but no implicit currency/basis/amount; prepare must validate exact required values before price conversion; no empty object interpreted as confirmed price"
-      ]
+      ],
+      "sample": {
+        "amount": 200000,
+        "currency": "KRW",
+        "basis": "PACKAGE",
+        "sessions": 4,
+        "minutes_per_session": 60
+      }
     },
     "package": {
       "type": "object",
@@ -274,7 +287,11 @@
           "ref": "price",
           "range": "defined price",
           "sample": {
-            "schema_example": "price"
+            "amount": 200000,
+            "currency": "KRW",
+            "basis": "PACKAGE",
+            "sessions": 4,
+            "minutes_per_session": 60
           }
         },
         {
@@ -340,7 +357,10 @@
       ],
       "conditions": [
         "no provider limits inferred"
-      ]
+      ],
+      "sample": {
+        "key": "mock-choice-1"
+      }
     },
     "add_option": {
       "type": "object",
@@ -432,13 +452,20 @@
           "ref": "price",
           "range": "defined price",
           "sample": {
-            "schema_example": "price"
+            "amount": 200000,
+            "currency": "KRW",
+            "basis": "PACKAGE",
+            "sessions": 4,
+            "minutes_per_session": 60
           }
         }
       ],
       "conditions": [
         "conditional required fields from verified rule; no unit default"
-      ]
+      ],
+      "sample": {
+        "kind": "FAST_WORK"
+      }
     },
     "credential": {
       "type": "object",
@@ -525,7 +552,11 @@
       ],
       "conditions": [
         "identity documents and payout secrets excluded"
-      ]
+      ],
+      "sample": {
+        "kind": "SECONDARY_EDUCATION",
+        "label": "예시"
+      }
     },
     "curriculum_item": {
       "type": "object",
@@ -598,7 +629,11 @@
           "minItems": 0
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "position": 0,
+        "title": "예시"
+      }
     },
     "location": {
       "type": "object",
@@ -684,7 +719,8 @@
       ],
       "conditions": [
         "no automatic publication or inferred address"
-      ]
+      ],
+      "sample": {}
     },
     "delivery": {
       "type": "object",
@@ -751,7 +787,8 @@
       ],
       "conditions": [
         "min<=max when both; provider code set verified separately"
-      ]
+      ],
+      "sample": {}
     },
     "qa": {
       "type": "object",
@@ -794,7 +831,8 @@
       ],
       "conditions": [
         "fixed questions use verified ID; no empty invented answer"
-      ]
+      ],
+      "sample": {}
     },
     "time_range": {
       "type": "object",
@@ -848,7 +886,10 @@
       ],
       "conditions": [
         "valid timezone, times and interval checked by rule; no schedule creation"
-      ]
+      ],
+      "sample": {
+        "timezone": "Asia/Seoul"
+      }
     },
     "contact": {
       "type": "object",
@@ -911,7 +952,11 @@
           "format": "uuid"
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "kind": "WEBSITE",
+        "value": "synthetic-contact"
+      }
     },
     "tutor_channel": {
       "type": "object",
@@ -955,9 +1000,7 @@
           "type": "ref",
           "ref": "location",
           "range": "defined location",
-          "sample": {
-            "schema_example": "location"
-          }
+          "sample": {}
         },
         {
           "name": "background",
@@ -969,7 +1012,9 @@
           "ref": "material_ref",
           "range": "defined material_ref",
           "sample": {
-            "schema_example": "material_ref"
+            "material_id": "00000000-0000-4000-8000-000000000003",
+            "role": "LISTING_MAIN",
+            "position": 0
           }
         },
         {
@@ -983,7 +1028,8 @@
           "sample": false
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {}
     },
     "observed_price": {
       "type": "object",
@@ -1066,7 +1112,10 @@
       ],
       "conditions": [
         "unknown basis is UNSPECIFIED or absent; no inference"
-      ]
+      ],
+      "sample": {
+        "display": "200,000원"
+      }
     },
     "lesson_content": {
       "type": "object",
@@ -1149,7 +1198,41 @@
       "conditions": [
         "absent key = UNSET; VALUE with typed value; CLEAR without value, distinct from 0/false; no JSON null for field value; no platform observation as input; verify scope and rule",
         "A VALUE replaces the exact catalog field at its specified scope; no silent recursive merge of partially provided objects. Distinct subfields may be complemented only by explicit documented preparation rule and user verification."
-      ]
+      ],
+      "sample": {
+        "schema_version": "v1",
+        "common": {
+          "instructor.display_name": {
+            "presence": "VALUE",
+            "value": "예시 강사"
+          },
+          "lesson.title": {
+            "presence": "VALUE",
+            "value": "보컬 레슨"
+          },
+          "lesson.price": {
+            "presence": "VALUE",
+            "value": {
+              "amount": 200000,
+              "currency": "KRW",
+              "basis": "PACKAGE",
+              "sessions": 4,
+              "minutes_per_session": 60
+            }
+          },
+          "lesson.materials": {
+            "presence": "VALUE",
+            "value": [
+              {
+                "material_id": "00000000-0000-4000-8000-000000000003",
+                "role": "LISTING_MAIN",
+                "position": 0
+              }
+            ]
+          }
+        },
+        "overrides": {}
+      }
     },
     "confirmed_fact": {
       "type": "object",
@@ -1182,10 +1265,7 @@
           "type": "catalog_value",
           "domain": "observed_raw",
           "range": "typed by catalog field key; exact presence; no arbitrary extra values",
-          "sample": {
-            "presence": "VALUE",
-            "value": "보컬 레슨"
-          }
+          "sample": "보컬 레슨"
         },
         {
           "name": "evidence_id",
@@ -1221,7 +1301,14 @@
           "minLength": 1
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "verdict": "PRESENT",
+        "value": "보컬 레슨",
+        "evidence_id": "00000000-0000-4000-8000-000000000011",
+        "confirmed_at": "2026-12-01T09:03:00Z",
+        "order_ref": "mock-ordered-evidence"
+      }
     },
     "observation_pointer": {
       "type": "object",
@@ -1291,7 +1378,13 @@
           "format": "date-time"
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "applicability": "APPLICABLE",
+        "verdict": "PRESENT",
+        "evidence_id": "00000000-0000-4000-8000-000000000011",
+        "observed_at": "2026-12-01T09:03:00Z"
+      }
     },
     "applied_fact": {
       "type": "object",
@@ -1308,7 +1401,11 @@
           "ref": "confirmed_fact",
           "range": "defined confirmed_fact",
           "sample": {
-            "schema_example": "confirmed_fact"
+            "verdict": "PRESENT",
+            "value": "보컬 레슨",
+            "evidence_id": "00000000-0000-4000-8000-000000000011",
+            "confirmed_at": "2026-12-01T09:03:00Z",
+            "order_ref": "mock-ordered-evidence"
           }
         },
         {
@@ -1321,17 +1418,29 @@
           "ref": "observation_pointer",
           "range": "defined observation_pointer",
           "sample": {
-            "schema_example": "observation_pointer"
+            "applicability": "APPLICABLE",
+            "verdict": "PRESENT",
+            "evidence_id": "00000000-0000-4000-8000-000000000011",
+            "observed_at": "2026-12-01T09:03:00Z"
           }
         }
       ],
       "conditions": [
         "at least one; exact field catalog key and observation scope; no guess"
-      ]
+      ],
+      "sample": {
+        "last_confirmed": {
+          "verdict": "PRESENT",
+          "value": "보컬 레슨",
+          "evidence_id": "00000000-0000-4000-8000-000000000011",
+          "confirmed_at": "2026-12-01T09:03:00Z",
+          "order_ref": "mock-ordered-evidence"
+        }
+      }
     },
     "applied_target": {
       "type": "object",
-      "meaning": "레슨별 정확 외부 대상·범위의 관측값",
+      "meaning": "레슨별 외부 대상의 정확 관측 범위/필드별 확인 및 마지막 관측",
       "additional_properties": false,
       "fields": [
         {
@@ -1341,20 +1450,43 @@
           "condition": "optional unless stated",
           "change_contract": "authorized scoped change; schema applies at every write",
           "type": "map",
-          "range": "keys observed_scope_field_key; each value typed; unknown keys rejected when catalogued",
+          "range": "exact canonical JSON Pointer -> observation field map; target identity separate",
           "sample": {},
-          "key": "observed_scope_field_key",
+          "key": "json_pointer",
           "value": {
-            "type": "ref",
-            "ref": "applied_fact",
-            "range": "defined applied_fact",
-            "sample": {
-              "schema_example": "applied_fact"
-            }
+            "type": "map",
+            "key": "observed_field_key",
+            "value": {
+              "type": "ref",
+              "ref": "applied_fact",
+              "range": "defined applied_fact",
+              "sample": {
+                "schema_example": "applied_fact"
+              }
+            },
+            "range": "exact catalog observation key -> applied_fact",
+            "sample": {}
           }
         }
       ],
-      "conditions": []
+      "conditions": [
+        "canonical exact path then field key; no duplicate composite string encoding; independent target/path/field evidence for last_confirmed; no observed local material_id"
+      ],
+      "sample": {
+        "facts": {
+          "/listing/title": {
+            "obs.title": {
+              "last_confirmed": {
+                "verdict": "PRESENT",
+                "value": "보컬 레슨",
+                "evidence_id": "00000000-0000-4000-8000-000000000011",
+                "confirmed_at": "2026-12-01T09:03:00Z",
+                "order_ref": "mock-ordered-evidence"
+              }
+            }
+          }
+        }
+      }
     },
     "draft_copy": {
       "type": "object",
@@ -1371,7 +1503,38 @@
           "ref": "lesson_content",
           "range": "defined lesson_content",
           "sample": {
-            "schema_example": "lesson_content"
+            "schema_version": "v1",
+            "common": {
+              "instructor.display_name": {
+                "presence": "VALUE",
+                "value": "예시 강사"
+              },
+              "lesson.title": {
+                "presence": "VALUE",
+                "value": "보컬 레슨"
+              },
+              "lesson.price": {
+                "presence": "VALUE",
+                "value": {
+                  "amount": 200000,
+                  "currency": "KRW",
+                  "basis": "PACKAGE",
+                  "sessions": 4,
+                  "minutes_per_session": 60
+                }
+              },
+              "lesson.materials": {
+                "presence": "VALUE",
+                "value": [
+                  {
+                    "material_id": "00000000-0000-4000-8000-000000000003",
+                    "role": "LISTING_MAIN",
+                    "position": 0
+                  }
+                ]
+              }
+            },
+            "overrides": {}
           }
         },
         {
@@ -1398,7 +1561,45 @@
           "format": "date-time"
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "content": {
+          "schema_version": "v1",
+          "common": {
+            "instructor.display_name": {
+              "presence": "VALUE",
+              "value": "예시 강사"
+            },
+            "lesson.title": {
+              "presence": "VALUE",
+              "value": "보컬 레슨"
+            },
+            "lesson.price": {
+              "presence": "VALUE",
+              "value": {
+                "amount": 200000,
+                "currency": "KRW",
+                "basis": "PACKAGE",
+                "sessions": 4,
+                "minutes_per_session": 60
+              }
+            },
+            "lesson.materials": {
+              "presence": "VALUE",
+              "value": [
+                {
+                  "material_id": "00000000-0000-4000-8000-000000000003",
+                  "role": "LISTING_MAIN",
+                  "position": 0
+                }
+              ]
+            }
+          },
+          "overrides": {}
+        },
+        "base_latest_change_no": 1,
+        "saved_at": "2026-12-01T09:01:00Z"
+      }
     },
     "latest_copy": {
       "type": "object",
@@ -1415,7 +1616,38 @@
           "ref": "lesson_content",
           "range": "defined lesson_content",
           "sample": {
-            "schema_example": "lesson_content"
+            "schema_version": "v1",
+            "common": {
+              "instructor.display_name": {
+                "presence": "VALUE",
+                "value": "예시 강사"
+              },
+              "lesson.title": {
+                "presence": "VALUE",
+                "value": "보컬 레슨"
+              },
+              "lesson.price": {
+                "presence": "VALUE",
+                "value": {
+                  "amount": 200000,
+                  "currency": "KRW",
+                  "basis": "PACKAGE",
+                  "sessions": 4,
+                  "minutes_per_session": 60
+                }
+              },
+              "lesson.materials": {
+                "presence": "VALUE",
+                "value": [
+                  {
+                    "material_id": "00000000-0000-4000-8000-000000000003",
+                    "role": "LISTING_MAIN",
+                    "position": 0
+                  }
+                ]
+              }
+            },
+            "overrides": {}
           }
         },
         {
@@ -1430,7 +1662,44 @@
           "format": "date-time"
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "content": {
+          "schema_version": "v1",
+          "common": {
+            "instructor.display_name": {
+              "presence": "VALUE",
+              "value": "예시 강사"
+            },
+            "lesson.title": {
+              "presence": "VALUE",
+              "value": "보컬 레슨"
+            },
+            "lesson.price": {
+              "presence": "VALUE",
+              "value": {
+                "amount": 200000,
+                "currency": "KRW",
+                "basis": "PACKAGE",
+                "sessions": 4,
+                "minutes_per_session": 60
+              }
+            },
+            "lesson.materials": {
+              "presence": "VALUE",
+              "value": [
+                {
+                  "material_id": "00000000-0000-4000-8000-000000000003",
+                  "role": "LISTING_MAIN",
+                  "position": 0
+                }
+              ]
+            }
+          },
+          "overrides": {}
+        },
+        "confirmed_at": "2026-12-01T09:00:00Z"
+      }
     },
     "applied_copy": {
       "type": "object",
@@ -1457,7 +1726,26 @@
           }
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "targets": {
+          "00000000-0000-4000-8000-000000000005": {
+            "facts": {
+              "/listing/title": {
+                "obs.title": {
+                  "last_confirmed": {
+                    "verdict": "PRESENT",
+                    "value": "보컬 레슨",
+                    "evidence_id": "00000000-0000-4000-8000-000000000011",
+                    "confirmed_at": "2026-12-01T09:03:00Z",
+                    "order_ref": "mock-ordered-evidence"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "lesson_copies": {
       "type": "object",
@@ -1474,7 +1762,42 @@
           "ref": "draft_copy",
           "range": "defined draft_copy",
           "sample": {
-            "schema_example": "draft_copy"
+            "content": {
+              "schema_version": "v1",
+              "common": {
+                "instructor.display_name": {
+                  "presence": "VALUE",
+                  "value": "예시 강사"
+                },
+                "lesson.title": {
+                  "presence": "VALUE",
+                  "value": "보컬 레슨"
+                },
+                "lesson.price": {
+                  "presence": "VALUE",
+                  "value": {
+                    "amount": 200000,
+                    "currency": "KRW",
+                    "basis": "PACKAGE",
+                    "sessions": 4,
+                    "minutes_per_session": 60
+                  }
+                },
+                "lesson.materials": {
+                  "presence": "VALUE",
+                  "value": [
+                    {
+                      "material_id": "00000000-0000-4000-8000-000000000003",
+                      "role": "LISTING_MAIN",
+                      "position": 0
+                    }
+                  ]
+                }
+              },
+              "overrides": {}
+            },
+            "base_latest_change_no": 1,
+            "saved_at": "2026-12-01T09:01:00Z"
           }
         },
         {
@@ -1487,7 +1810,41 @@
           "ref": "latest_copy",
           "range": "defined latest_copy",
           "sample": {
-            "schema_example": "latest_copy"
+            "content": {
+              "schema_version": "v1",
+              "common": {
+                "instructor.display_name": {
+                  "presence": "VALUE",
+                  "value": "예시 강사"
+                },
+                "lesson.title": {
+                  "presence": "VALUE",
+                  "value": "보컬 레슨"
+                },
+                "lesson.price": {
+                  "presence": "VALUE",
+                  "value": {
+                    "amount": 200000,
+                    "currency": "KRW",
+                    "basis": "PACKAGE",
+                    "sessions": 4,
+                    "minutes_per_session": 60
+                  }
+                },
+                "lesson.materials": {
+                  "presence": "VALUE",
+                  "value": [
+                    {
+                      "material_id": "00000000-0000-4000-8000-000000000003",
+                      "role": "LISTING_MAIN",
+                      "position": 0
+                    }
+                  ]
+                }
+              },
+              "overrides": {}
+            },
+            "confirmed_at": "2026-12-01T09:00:00Z"
           }
         },
         {
@@ -1500,13 +1857,125 @@
           "ref": "applied_copy",
           "range": "defined applied_copy",
           "sample": {
-            "schema_example": "applied_copy"
+            "targets": {
+              "00000000-0000-4000-8000-000000000005": {
+                "facts": {
+                  "/listing/title": {
+                    "obs.title": {
+                      "last_confirmed": {
+                        "verdict": "PRESENT",
+                        "value": "보컬 레슨",
+                        "evidence_id": "00000000-0000-4000-8000-000000000011",
+                        "confirmed_at": "2026-12-01T09:03:00Z",
+                        "order_ref": "mock-ordered-evidence"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       ],
       "conditions": [
         "keys at most three; empty copies valid; no old bodies; APPLIED only verified observations"
-      ]
+      ],
+      "sample": {
+        "DRAFT": {
+          "content": {
+            "schema_version": "v1",
+            "common": {
+              "instructor.display_name": {
+                "presence": "VALUE",
+                "value": "예시 강사"
+              },
+              "lesson.title": {
+                "presence": "VALUE",
+                "value": "보컬 레슨"
+              },
+              "lesson.price": {
+                "presence": "VALUE",
+                "value": {
+                  "amount": 200000,
+                  "currency": "KRW",
+                  "basis": "PACKAGE",
+                  "sessions": 4,
+                  "minutes_per_session": 60
+                }
+              },
+              "lesson.materials": {
+                "presence": "VALUE",
+                "value": [
+                  {
+                    "material_id": "00000000-0000-4000-8000-000000000003",
+                    "role": "LISTING_MAIN",
+                    "position": 0
+                  }
+                ]
+              }
+            },
+            "overrides": {}
+          },
+          "base_latest_change_no": 1,
+          "saved_at": "2026-12-01T09:01:00Z"
+        },
+        "LATEST": {
+          "content": {
+            "schema_version": "v1",
+            "common": {
+              "instructor.display_name": {
+                "presence": "VALUE",
+                "value": "예시 강사"
+              },
+              "lesson.title": {
+                "presence": "VALUE",
+                "value": "보컬 레슨"
+              },
+              "lesson.price": {
+                "presence": "VALUE",
+                "value": {
+                  "amount": 200000,
+                  "currency": "KRW",
+                  "basis": "PACKAGE",
+                  "sessions": 4,
+                  "minutes_per_session": 60
+                }
+              },
+              "lesson.materials": {
+                "presence": "VALUE",
+                "value": [
+                  {
+                    "material_id": "00000000-0000-4000-8000-000000000003",
+                    "role": "LISTING_MAIN",
+                    "position": 0
+                  }
+                ]
+              }
+            },
+            "overrides": {}
+          },
+          "confirmed_at": "2026-12-01T09:00:00Z"
+        },
+        "APPLIED": {
+          "targets": {
+            "00000000-0000-4000-8000-000000000005": {
+              "facts": {
+                "/listing/title": {
+                  "obs.title": {
+                    "last_confirmed": {
+                      "verdict": "PRESENT",
+                      "value": "보컬 레슨",
+                      "evidence_id": "00000000-0000-4000-8000-000000000011",
+                      "confirmed_at": "2026-12-01T09:03:00Z",
+                      "order_ref": "mock-ordered-evidence"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "settings": {
       "type": "object",
@@ -1541,7 +2010,8 @@
       ],
       "conditions": [
         "OV07 HOLD until safe/feasible verified; default server restore"
-      ]
+      ],
+      "sample": {}
     },
     "deletion_gate": {
       "type": "object",
@@ -1568,9 +2038,7 @@
           "type": "ref",
           "ref": "record_scope",
           "range": "defined record_scope",
-          "sample": {
-            "schema_example": "record_scope"
-          }
+          "sample": {}
         },
         {
           "name": "reason_code",
@@ -1606,7 +2074,14 @@
           "format": "date-time"
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "gate_id": "00000000-0000-4000-8000-000000000011",
+        "scope": {},
+        "reason_code": "mock-choice-1",
+        "evidence_id": "00000000-0000-4000-8000-000000000011",
+        "created_at": "2026-12-01T09:00:00Z"
+      }
     },
     "cleanup": {
       "type": "object",
@@ -1649,7 +2124,10 @@
       ],
       "conditions": [
         "materials.storage_state is authority; cleanup present RETIRING/DISPOSED, independent DISPOSED proof required; absence of proof never disposed"
-      ]
+      ],
+      "sample": {
+        "reservation_id": "00000000-0000-4000-8000-000000000011"
+      }
     },
     "media_meta": {
       "type": "object",
@@ -1723,7 +2201,10 @@
           "format": "uuid"
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "rights_state": "NEEDS_CONFIRMATION"
+      }
     },
     "shared_link": {
       "type": "object",
@@ -1781,7 +2262,13 @@
           "format": "uuid"
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "link_state": "LINKED",
+        "binding_token": "00000000-0000-4000-8000-000000000011",
+        "scope": "/lesson/title",
+        "evidence_id": "00000000-0000-4000-8000-000000000011"
+      }
     },
     "shared_links": {
       "type": "map",
@@ -1867,7 +2354,12 @@
       ],
       "conditions": [
         "EXISTING requires target_id and forbids new_slot; NEW requires new_slot and forbids target_id; parent only when required/verified; exact field path and scope"
-      ]
+      ],
+      "sample": {
+        "kind": "EXISTING",
+        "target_id": "00000000-0000-4000-8000-000000000005",
+        "path": "/listing"
+      }
     },
     "goal_selection": {
       "type": "object",
@@ -1954,7 +2446,9 @@
           "ref": "target_spec",
           "range": "defined target_spec",
           "sample": {
-            "schema_example": "target_spec"
+            "kind": "EXISTING",
+            "target_id": "00000000-0000-4000-8000-000000000005",
+            "path": "/listing"
           }
         },
         {
@@ -1999,18 +2493,53 @@
           "ref": "query_spec",
           "range": "defined query_spec",
           "sample": {
-            "schema_example": "query_spec"
+            "route": "PUBLIC",
+            "locator": "https://example.invalid/lesson",
+            "path": "/listing"
           }
         }
       ],
       "conditions": [
         "mutation requires exact target; READ requires query and exact target or collection/locator; no target type PUBLIC_UNBOUND; verified account and scope before managed acceptance; HELD/EXCLUDED reason required"
-      ]
+      ],
+      "sample": {
+        "platform_id": "PL01",
+        "goal_key": "PL01-Q01",
+        "operation": "READ",
+        "external_account_id": "00000000-0000-4000-8000-000000000004",
+        "target": {
+          "kind": "EXISTING",
+          "target_id": "00000000-0000-4000-8000-000000000005",
+          "path": "/listing"
+        },
+        "query": {
+          "route": "MANAGEMENT",
+          "path": "/listing"
+        },
+        "disposition": "ACCEPTED"
+      }
     },
     "selection": {
       "type": "map",
       "range": "keys uuid; each value typed; unknown keys rejected when catalogued",
-      "sample": {},
+      "sample": {
+        "00000000-0000-4000-8000-000000000007": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-Q01",
+          "operation": "READ",
+          "external_account_id": "00000000-0000-4000-8000-000000000004",
+          "target": {
+            "kind": "EXISTING",
+            "target_id": "00000000-0000-4000-8000-000000000005",
+            "path": "/listing"
+          },
+          "query": {
+            "route": "MANAGEMENT",
+            "path": "/listing"
+          },
+          "disposition": "ACCEPTED"
+        }
+      },
       "key": "uuid",
       "value": {
         "type": "ref",
@@ -2071,7 +2600,11 @@
           "format": "uuid"
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "code": "mock-choice-1",
+        "blocking": false
+      }
     },
     "preparation": {
       "type": "object",
@@ -2229,7 +2762,23 @@
       ],
       "conditions": [
         "all actual material references are canonical inside typed apply_values, including work-specific material roles; derive ref protection from those values, no duplicate material_refs array"
-      ]
+      ],
+      "sample": {
+        "rule_ref": "mock-rule-v1",
+        "apply_values": {
+          "lesson.title": {
+            "presence": "VALUE",
+            "value": "보컬 레슨"
+          }
+        },
+        "issues": [],
+        "ready": true,
+        "eligible": false,
+        "shared_impact": [],
+        "prep_token": "00000000-0000-4000-8000-000000000016",
+        "effect_plan": {},
+        "consents": []
+      }
     },
     "preparations": {
       "type": "map",
@@ -2344,7 +2893,20 @@
       ],
       "conditions": [
         "write acceptance requires exact applicable information and scope; explicit consent not implied by authentication"
-      ]
+      ],
+      "sample": {
+        "selection_change_no": 1,
+        "information_goal_ids": [
+          "00000000-0000-4000-8000-000000000007"
+        ],
+        "scope_goal_ids": [
+          "00000000-0000-4000-8000-000000000007"
+        ],
+        "info_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "evidence_id": "00000000-0000-4000-8000-000000000040",
+        "approved_at": "2026-12-01T09:01:00Z"
+      }
     },
     "accepted_input": {
       "type": "object",
@@ -2464,12 +3026,29 @@
         "exact accepted input only; no mutable latest pointer",
         "all actual material references are canonical inside typed apply_values, including work-specific material roles; derive ref protection from those values, no duplicate material_refs array",
         "accepted_at is the parent works.accepted_at; one atomic admission; selection and effect_plan immutable; accepted key set is authoritative"
-      ]
+      ],
+      "sample": {
+        "rule_ref": "mock-rule-v1",
+        "apply_values": {},
+        "shared_impact": [],
+        "prep_token": "00000000-0000-4000-8000-000000000016",
+        "effect_plan": {},
+        "consents": []
+      }
     },
     "accepted_inputs": {
       "type": "map",
       "range": "keys uuid; each value typed; unknown keys rejected when catalogued",
-      "sample": {},
+      "sample": {
+        "00000000-0000-4000-8000-000000000007": {
+          "rule_ref": "mock-rule-v1",
+          "apply_values": {},
+          "shared_impact": [],
+          "prep_token": "00000000-0000-4000-8000-000000000016",
+          "effect_plan": {},
+          "consents": []
+        }
+      },
       "key": "uuid",
       "value": {
         "type": "ref",
@@ -2553,7 +3132,13 @@
           "minLength": 1
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "environment": "MOCK",
+        "platform_id": "PL01",
+        "namespace": "mock-choice-1",
+        "native_key": "mock-choice-1"
+      }
     },
     "claim": {
       "type": "object",
@@ -2589,7 +3174,10 @@
           "ref": "canonical_account",
           "range": "defined canonical_account",
           "sample": {
-            "schema_example": "canonical_account"
+            "environment": "MOCK",
+            "platform_id": "PL01",
+            "namespace": "mock-choice-1",
+            "native_key": "mock-choice-1"
           }
         },
         {
@@ -2657,7 +3245,21 @@
       ],
       "conditions": [
         "canonical lock across owners; unknown scope or quota HOLD; alias/parent overlap and all claims atomic"
-      ]
+      ],
+      "sample": {
+        "kind": "TARGET_SCOPE",
+        "account": {
+          "environment": "MOCK",
+          "platform_id": "PL01",
+          "namespace": "mock-account-v1",
+          "native_key": "synthetic-account-1"
+        },
+        "segments": [
+          "listing",
+          "synthetic-product-1"
+        ],
+        "rule_ref": "mock-rule-v1"
+      }
     },
     "effect_state": {
       "type": "object",
@@ -2772,7 +3374,13 @@
       "conditions": [
         "UNKNOWN requires UNRESOLVED; do not release on timeout or receipt only; no effect key reuse",
         "effect key references exact immutable accepted_inputs[goal].effect_plan; compare effective claims using original and verified alias resolutions across all owners; absent/ambiguous alias cannot permit new conflicting write"
-      ]
+      ],
+      "sample": {
+        "claim_state": "RESERVED",
+        "attempt_verdict": "NOT_ATTEMPTED",
+        "verdict": "UNDETERMINED",
+        "claim_resolutions": []
+      }
     },
     "dispatch": {
       "type": "object",
@@ -2880,7 +3488,14 @@
       ],
       "conditions": [
         "STARTED cannot be replayed; public read may be no access; terminal attempt history before removal"
-      ]
+      ],
+      "sample": {
+        "kind": "READ",
+        "state": "RESERVED",
+        "effect_ids": [],
+        "sequence_no": 1,
+        "evidence_id": "00000000-0000-4000-8000-000000000028"
+      }
     },
     "goal_state": {
       "type": "object",
@@ -3039,12 +3654,33 @@
       "conditions": [
         "goal result from all required effects/query, not one attempt; ENDED may be rejudged with new evidence; no forced successful aggregation",
         "keys effects = accepted effect_plan keys while retained; query result != observed facts; derive mutation goal attempt verdict from effect/attempt evidence; result judgment uses all required effects"
-      ]
+      ],
+      "sample": {
+        "phase": "ENDED",
+        "result": "CONFIRMED",
+        "effects": {},
+        "dispatches": {},
+        "ended_at": "2026-12-01T09:04:00Z",
+        "result_evidence_id": "00000000-0000-4000-8000-000000000025",
+        "query_result": "RETURNED",
+        "attempt_verdict": "ATTEMPTED"
+      }
     },
     "current_state": {
       "type": "map",
       "range": "keys uuid; each value typed; unknown keys rejected when catalogued",
-      "sample": {},
+      "sample": {
+        "00000000-0000-4000-8000-000000000007": {
+          "phase": "ENDED",
+          "result": "CONFIRMED",
+          "effects": {},
+          "dispatches": {},
+          "ended_at": "2026-12-01T09:04:00Z",
+          "result_evidence_id": "00000000-0000-4000-8000-000000000025",
+          "query_result": "RETURNED",
+          "attempt_verdict": "ATTEMPTED"
+        }
+      },
       "key": "uuid",
       "value": {
         "type": "ref",
@@ -3132,7 +3768,20 @@
       ],
       "conditions": [
         "pair binding avoids independent work_ids/goal_ids cross product; exact platform/account/environment verification; consent true needs proof, actual reuse HOLD"
-      ]
+      ],
+      "sample": {
+        "purpose": "MANAGEMENT_READ",
+        "goals": [
+          {
+            "work_id": "00000000-0000-4000-8000-000000000006",
+            "goal_id": "00000000-0000-4000-8000-000000000007"
+          }
+        ],
+        "target_ids": [
+          "00000000-0000-4000-8000-000000000005"
+        ],
+        "sharing_consent": false
+      }
     },
     "command_scope": {
       "type": "object",
@@ -3195,7 +3844,10 @@
           "format": "pointer"
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "action": "mock-choice-1"
+      }
     },
     "receipt": {
       "type": "object",
@@ -3305,7 +3957,13 @@
           "format": "uuid"
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "verdict": "COMMITTED",
+        "lesson_id": "00000000-0000-4000-8000-000000000002",
+        "latest_change_no": 1,
+        "evidence_id": "00000000-0000-4000-8000-000000000024"
+      }
     },
     "record_source": {
       "type": "object",
@@ -3360,7 +4018,12 @@
           "minLength": 1
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "kind": "OFFICIAL_RULE",
+        "component": "mock-choice-1",
+        "revision": "mock-choice-1"
+      }
     },
     "record_scope": {
       "type": "object",
@@ -3478,7 +4141,8 @@
           "minLength": 1
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {}
     },
     "correlation": {
       "type": "object",
@@ -3574,7 +4238,8 @@
           "minLength": 1
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {}
     },
     "facts_INTAKE": {
       "type": "object",
@@ -3631,7 +4296,11 @@
       ],
       "conditions": [
         "correlation.occurrence_id required; same request key separate occurrences"
-      ]
+      ],
+      "sample": {
+        "route": "OWN_REQUEST",
+        "operation": "mock-choice-1"
+      }
     },
     "facts_COMMAND": {
       "type": "object",
@@ -3688,7 +4357,10 @@
           "format": "uuid"
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "verdict": "RESERVED"
+      }
     },
     "facts_PREPARATION": {
       "type": "object",
@@ -3746,7 +4418,13 @@
           "minItems": 0
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "ready": false,
+        "eligible": false,
+        "rule_ref": "mock-choice-1",
+        "issues": []
+      }
     },
     "facts_APPROVAL": {
       "type": "object",
@@ -3812,7 +4490,10 @@
           "minLength": 1
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "verdict": "APPROVED"
+      }
     },
     "facts_ACCEPTANCE": {
       "type": "object",
@@ -3884,7 +4565,16 @@
           "minLength": 1
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "verdict": "ACCEPTED",
+        "selected_goal_ids": [
+          "00000000-0000-4000-8000-000000000007"
+        ],
+        "accepted_goal_ids": [
+          "00000000-0000-4000-8000-000000000007"
+        ]
+      }
     },
     "facts_ATTEMPT": {
       "type": "object",
@@ -3970,7 +4660,11 @@
           "minLength": 1
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "kind": "READ",
+        "stage": "RESERVED"
+      }
     },
     "facts_QUERY": {
       "type": "object",
@@ -4035,7 +4729,11 @@
           "minLength": 1
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "query_result": "RETURNED",
+        "route": "MANAGEMENT"
+      }
     },
     "facts_OBSERVATION": {
       "type": "object",
@@ -4102,10 +4800,7 @@
           "type": "catalog_value",
           "domain": "observed_raw",
           "range": "typed by catalog field key; exact presence; no arbitrary extra values",
-          "sample": {
-            "presence": "VALUE",
-            "value": "보컬 레슨"
-          }
+          "sample": "보컬 레슨"
         },
         {
           "name": "order_ref",
@@ -4146,7 +4841,15 @@
       ],
       "conditions": [
         "PRESENT requires applicable exact typed value; ABSENT/UNKNOWN/NOT_CHECKED forbid value; positive/negative confirmed facts require exact source/scope and evidence; timestamp alone insufficient"
-      ]
+      ],
+      "sample": {
+        "applicability": "APPLICABLE",
+        "verdict": "PRESENT",
+        "field_key": "obs.title",
+        "value": "보컬 레슨",
+        "order_ref": "mock-observation-1",
+        "query_result": "RETURNED"
+      }
     },
     "facts_JUDGMENT": {
       "type": "object",
@@ -4222,7 +4925,11 @@
           "format": "uuid"
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "verdict": "CONFIRMED",
+        "evidence_id": "00000000-0000-4000-8000-000000000011"
+      }
     },
     "facts_ERROR": {
       "type": "object",
@@ -4297,7 +5004,12 @@
           "minLength": 1
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "error_code": "mock-choice-1",
+        "cause_certainty": "CONFIRMED",
+        "affected_goal_ids": []
+      }
     },
     "facts_INCIDENT": {
       "type": "object",
@@ -4370,7 +5082,12 @@
           "minLength": 1
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "state": "OPEN",
+        "classification": "mock-choice-1",
+        "policy_ref": "mock-choice-1"
+      }
     },
     "facts_ACTION": {
       "type": "object",
@@ -4432,7 +5149,11 @@
           "minLength": 1
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "action_code": "mock-choice-1",
+        "verdict": "REQUESTED"
+      }
     },
     "facts_MEASUREMENT": {
       "type": "object",
@@ -4548,7 +5269,14 @@
       ],
       "conditions": [
         "OBSERVED requires value_decimal and unit, non-observed forbids numeric value; independent opportunity_id required; cost uses explicit rate/allocation where applicable; user-bound time not inferred"
-      ]
+      ],
+      "sample": {
+        "metric_ref": "SV-M-055:mock",
+        "state": "OBSERVED",
+        "unit": "ms",
+        "value_decimal": "5",
+        "duration_kind": "INTERNAL"
+      }
     },
     "facts_CLEANUP": {
       "type": "object",
@@ -4608,11 +5336,29 @@
           "range": "nonempty UTF-8; platform limits only from versioned verified rules",
           "sample": "mock-choice-1",
           "minLength": 1
+        },
+        {
+          "name": "verification_ref",
+          "meaning": "실제 파기를 독립 확인한 최소 검증 근거 locator; 비밀/원문 없음",
+          "requiredness": "optional_or_conditional",
+          "condition": "required DISPOSED; pending/unknown may omit",
+          "change_contract": "immutable observation; no inference from access block or attempt completion",
+          "type": "string",
+          "range": "approved non-sensitive proof reference",
+          "minLength": 1,
+          "sample": "mock:runtime-disposal-check:positive"
         }
       ],
       "conditions": [
-        "DISPOSED requires independently verified proof, pending/unknown not proof of disposal"
-      ]
+        "DISPOSED requires independently verified proof, pending/unknown not proof of disposal",
+        "DISPOSED requires verification_ref plus exact scope; attempt completion by itself insufficient"
+      ],
+      "sample": {
+        "target_kind": "SESSION",
+        "verdict": "DISPOSED",
+        "evidence_id": "00000000-0000-4000-8000-000000000029",
+        "verification_ref": "mock:runtime-disposal-check:positive"
+      }
     },
     "facts_RETENTION": {
       "type": "object",
@@ -4674,7 +5420,11 @@
           "minLength": 1
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "verdict": "HELD",
+        "policy_ref": "mock-choice-1"
+      }
     },
     "facts_BINDING": {
       "type": "object",
@@ -4721,7 +5471,11 @@
           "format": "uuid"
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "link_state": "LINKED",
+        "binding_token": "00000000-0000-4000-8000-000000000011"
+      }
     },
     "facts_ACCESS": {
       "type": "object",
@@ -4786,7 +5540,10 @@
           "format": "uuid"
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "verdict": "VERIFIED"
+      }
     },
     "record_facts": {
       "type": "variant",
@@ -4816,7 +5573,16 @@
         "EFFECT": "facts_EFFECT",
         "OPPORTUNITY": "facts_OPPORTUNITY",
         "CONSENT": "facts_CONSENT"
-      }
+      },
+      "sample": {
+        "applicability": "APPLICABLE",
+        "verdict": "PRESENT",
+        "field_key": "obs.title",
+        "value": "보컬 레슨",
+        "order_ref": "mock-observation-1",
+        "query_result": "RETURNED"
+      },
+      "sample_discriminator": "OBSERVATION"
     },
     "observed_media": {
       "type": "object",
@@ -4906,7 +5672,11 @@
       ],
       "conditions": [
         "at least exact display_ref or verified public_url or independently observed existence at exact field scope; no import or rights inference"
-      ]
+      ],
+      "sample": {
+        "role": "THUMBNAIL",
+        "display_ref": "mock-thumbnail"
+      }
     },
     "prerequisite": {
       "type": "object",
@@ -4978,7 +5748,12 @@
           "format": "uuid"
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "kind": "MEMBER_TYPE",
+        "verdict": "SATISFIED",
+        "evidence_id": "00000000-0000-4000-8000-000000000011"
+      }
     },
     "curriculum_package": {
       "type": "object",
@@ -5007,13 +5782,27 @@
           "ref": "price",
           "range": "defined price",
           "sample": {
-            "schema_example": "price"
+            "amount": 200000,
+            "currency": "KRW",
+            "basis": "PACKAGE",
+            "sessions": 4,
+            "minutes_per_session": 60
           }
         }
       ],
       "conditions": [
         "reference exact existing curriculum item; no inferred conversion"
-      ]
+      ],
+      "sample": {
+        "curriculum_position": 0,
+        "price": {
+          "amount": 200000,
+          "currency": "KRW",
+          "basis": "PACKAGE",
+          "sessions": 4,
+          "minutes_per_session": 60
+        }
+      }
     },
     "portfolio_item": {
       "type": "object",
@@ -5063,7 +5852,11 @@
           "minLength": 1
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "position": 0,
+        "materials": []
+      }
     },
     "observed_credential": {
       "type": "object",
@@ -5148,7 +5941,11 @@
           "minItems": 0
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "kind": "SECONDARY_EDUCATION",
+        "label": "mock-code"
+      }
     },
     "query_spec": {
       "type": "object",
@@ -5246,7 +6043,12 @@
       ],
       "conditions": [
         "READ requires exact target or query locator/collection; PUBLIC may have no verified account or target; no inferred ownership; ad-hoc query need not persist a work"
-      ]
+      ],
+      "sample": {
+        "route": "PUBLIC",
+        "locator": "https://example.invalid/lesson",
+        "path": "/listing"
+      }
     },
     "effect_plan": {
       "type": "object",
@@ -5298,7 +6100,9 @@
           "ref": "target_spec",
           "range": "defined target_spec",
           "sample": {
-            "schema_example": "target_spec"
+            "kind": "EXISTING",
+            "target_id": "00000000-0000-4000-8000-000000000005",
+            "path": "/listing"
           }
         },
         {
@@ -5345,7 +6149,16 @@
       ],
       "conditions": [
         "exact effect keys, prior dependency acyclic, no changed plan after acceptance; existing binding token checked before admission/start; canonical scope/quotas verified"
-      ]
+      ],
+      "sample": {
+        "kind": "CREATE",
+        "scope": {
+          "kind": "EXISTING",
+          "target_id": "00000000-0000-4000-8000-000000000005",
+          "path": "/listing"
+        },
+        "claims": []
+      }
     },
     "consent": {
       "type": "object",
@@ -5409,7 +6222,13 @@
       ],
       "conditions": [
         "authentication is not consent; no auto-agree; require correct scope at effect"
-      ]
+      ],
+      "sample": {
+        "kind": "PLATFORM_TERMS",
+        "scope_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "policy_ref": "mock-code",
+        "evidence_id": "00000000-0000-4000-8000-000000000011"
+      }
     },
     "claim_resolution": {
       "type": "object",
@@ -5459,7 +6278,12 @@
       ],
       "conditions": [
         "original claim remains until safe release; uncertain alias HOLD"
-      ]
+      ],
+      "sample": {
+        "claim_index": 0,
+        "resolved_segments": [],
+        "evidence_id": "00000000-0000-4000-8000-000000000011"
+      }
     },
     "access_goal": {
       "type": "object",
@@ -5489,7 +6313,11 @@
           "format": "uuid"
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "work_id": "00000000-0000-4000-8000-000000000011",
+        "goal_id": "00000000-0000-4000-8000-000000000011"
+      }
     },
     "facts_IDENTITY": {
       "type": "object",
@@ -5568,7 +6396,14 @@
       ],
       "conditions": [
         "verified proof exact scope and identity; no guessed identity or display name"
-      ]
+      ],
+      "sample": {
+        "identity_kind": "ACCOUNT",
+        "namespace": "mock-account-v1",
+        "native_key": "synthetic-account-1",
+        "canonical_account_ref": "00000000-0000-4000-8000-000000000004",
+        "verdict": "VERIFIED"
+      }
     },
     "facts_MUTATION": {
       "type": "object",
@@ -5662,7 +6497,15 @@
       ],
       "conditions": [
         "never full previous lesson content"
-      ]
+      ],
+      "sample": {
+        "action": "COMMIT_LESSON",
+        "verdict": "COMMITTED",
+        "changed_paths": [
+          "/copies/LATEST"
+        ],
+        "latest_change_no": 1
+      }
     },
     "facts_RESPONSE": {
       "type": "object",
@@ -5714,7 +6557,10 @@
       ],
       "conditions": [
         "correlation.occurrence_id required; result not inferred from delivery"
-      ]
+      ],
+      "sample": {
+        "verdict": "DELIVERED"
+      }
     },
     "facts_EFFECT": {
       "type": "object",
@@ -5792,7 +6638,12 @@
       ],
       "conditions": [
         "scope effect ID and exact work/goal required; no raw external response"
-      ]
+      ],
+      "sample": {
+        "transition": "RESERVED",
+        "verdict": "UNDETERMINED",
+        "plan_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
     },
     "facts_OPPORTUNITY": {
       "type": "object",
@@ -5873,7 +6724,12 @@
       ],
       "conditions": [
         "correlation.opportunity_id and independent manifest reference required; no automatic probe or SV activation"
-      ]
+      ],
+      "sample": {
+        "kind": "APPROVED_MEASUREMENT",
+        "state": "ELIGIBLE",
+        "definition_ref": "mock-manifest-v1"
+      }
     },
     "facts_CONSENT": {
       "type": "object",
@@ -5945,7 +6801,13 @@
           "format": "digest"
         }
       ],
-      "conditions": []
+      "conditions": [],
+      "sample": {
+        "kind": "PLATFORM_TERMS",
+        "verdict": "GRANTED",
+        "policy_ref": "mock-code",
+        "scope_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
     }
   },
   "field_catalog": {
@@ -6011,9 +6873,7 @@
       "type": "ref",
       "ref": "location",
       "range": "defined location",
-      "sample": {
-        "schema_example": "location"
-      },
+      "sample": {},
       "domain": "input",
       "scope": "COMMON_OR_OVERRIDE",
       "requiredness": "optional in lesson; platform-required only by verified rule",
@@ -6198,7 +7058,11 @@
       "ref": "price",
       "range": "defined price",
       "sample": {
-        "schema_example": "price"
+        "amount": 200000,
+        "currency": "KRW",
+        "basis": "PACKAGE",
+        "sessions": 4,
+        "minutes_per_session": 60
       },
       "domain": "input",
       "scope": "COMMON_OR_OVERRIDE",
@@ -6211,9 +7075,7 @@
       "type": "ref",
       "ref": "delivery",
       "range": "defined delivery",
-      "sample": {
-        "schema_example": "delivery"
-      },
+      "sample": {},
       "domain": "input",
       "scope": "COMMON_OR_OVERRIDE",
       "requiredness": "optional in lesson; platform-required only by verified rule",
@@ -6457,9 +7319,7 @@
       "type": "ref",
       "ref": "tutor_channel",
       "range": "defined tutor_channel",
-      "sample": {
-        "schema_example": "tutor_channel"
-      },
+      "sample": {},
       "domain": "input",
       "scope": "PLATFORM_OR_TARGET_ONLY",
       "requiredness": "optional in lesson; platform-required only by verified rule",
@@ -6814,7 +7674,7 @@
       "ref": "observed_price",
       "range": "defined observed_price",
       "sample": {
-        "schema_example": "observed_price"
+        "display": "200,000원"
       },
       "domain": "observation",
       "scope": "EXACT_VERIFIED_TARGET_ONLY",
@@ -7106,7 +7966,9 @@
       "ref": "prerequisite",
       "range": "defined prerequisite",
       "sample": {
-        "schema_example": "prerequisite"
+        "kind": "MEMBER_TYPE",
+        "verdict": "SATISFIED",
+        "evidence_id": "00000000-0000-4000-8000-000000000011"
       },
       "domain": "observation",
       "scope": "EXACT_VERIFIED_TARGET_ONLY",

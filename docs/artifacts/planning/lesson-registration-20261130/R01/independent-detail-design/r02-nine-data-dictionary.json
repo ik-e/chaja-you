@@ -3,7 +3,7 @@
   "date": "2026-12-01",
   "owner": "R01",
   "task_ref": "TASK-058",
-  "status": "nine_relation_candidate_semantic_remediation_pending_validation",
+  "status": "nine_relation_candidate_v04_validation_pending",
   "authority": {
     "ref": "4a9161320b7f3b6d2613f380cc29d0852205f135",
     "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-minimality-review.json"
@@ -267,7 +267,7 @@
                 "overrides": {}
               },
               "base_latest_change_no": 1,
-              "saved_at": "2026-12-01T09:00:00Z"
+              "saved_at": "2026-12-01T09:01:00Z"
             },
             "LATEST": {
               "content": {
@@ -310,13 +310,15 @@
               "targets": {
                 "00000000-0000-4000-8000-000000000005": {
                   "facts": {
-                    "obs.title": {
-                      "last_confirmed": {
-                        "verdict": "PRESENT",
-                        "value": "보컬 레슨",
-                        "evidence_id": "00000000-0000-4000-8000-000000000011",
-                        "confirmed_at": "2026-12-01T09:00:00Z",
-                        "order_ref": "mock-ordered-evidence"
+                    "/listing/title": {
+                      "obs.title": {
+                        "last_confirmed": {
+                          "verdict": "PRESENT",
+                          "value": "보컬 레슨",
+                          "evidence_id": "00000000-0000-4000-8000-000000000011",
+                          "confirmed_at": "2026-12-01T09:03:00Z",
+                          "order_ref": "mock-ordered-evidence"
+                        }
                       }
                     }
                   }
@@ -342,12 +344,13 @@
           "type": "bigint",
           "requiredness": "required",
           "meaning": "편집본 CAS 세대; 삭제/재생성 시에도 증가",
-          "allowed_values": "integer 0..9223372036854775807; increment only, never wrap",
+          "allowed_values": "integer 0..9007199254740991; lossless JSON number in candidate; server-managed generation/number; no wrap",
           "sample": 2,
           "default_or_generation": "0",
           "change_contract": "rotate on actual draft write/discard; not on repeat/no-op",
           "constraints": [
-            "CHECK (draft_generation >= 0)"
+            "CHECK (draft_generation >= 0)",
+            "CHECK (draft_generation <= 9007199254740991)"
           ],
           "schema_ref": null,
           "condition": null,
@@ -372,12 +375,13 @@
           "type": "bigint",
           "requiredness": "required",
           "meaning": "최신본 변경 식별 번호; 과거 본문 버전 테이블 아님",
-          "allowed_values": "integer 0..9223372036854775807; increment only, never wrap",
+          "allowed_values": "integer 0..9007199254740991; lossless JSON number in candidate; server-managed generation/number; no wrap",
           "sample": 1,
           "default_or_generation": "0",
           "change_contract": "increment on actual explicit latest change; no wrap; exact API exposure HOLD",
           "constraints": [
-            "CHECK (latest_change_no >= 0)"
+            "CHECK (latest_change_no >= 0)",
+            "CHECK (latest_change_no <= 9007199254740991)"
           ],
           "schema_ref": null,
           "condition": null,
@@ -546,12 +550,13 @@
           "type": "bigint",
           "requiredness": "required",
           "meaning": "파일 바이트 수",
-          "allowed_values": "integer 0..9223372036854775807; increment only, never wrap",
+          "allowed_values": "integer 0..9007199254740991; lossless JSON number in candidate; immutable verified byte count, provider limit separately verified",
           "sample": 120000,
           "default_or_generation": "none; supplied by authorized writer",
           "change_contract": "immutable; actual upload limits per rule",
           "constraints": [
-            "CHECK (size_bytes >= 0)"
+            "CHECK (size_bytes >= 0)",
+            "CHECK (size_bytes <= 9007199254740991)"
           ],
           "schema_ref": null,
           "condition": null,
@@ -1146,12 +1151,13 @@
           "type": "bigint",
           "requiredness": "required",
           "meaning": "선택 집합 변경 식별",
-          "allowed_values": "integer 0..9223372036854775807; increment only, never wrap",
+          "allowed_values": "integer 0..9007199254740991; lossless JSON number in candidate; server-managed generation/number; no wrap",
           "sample": 1,
           "default_or_generation": "0",
           "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
           "constraints": [
-            "CHECK (selection_change_no >= 0)"
+            "CHECK (selection_change_no >= 0)",
+            "CHECK (selection_change_no <= 9007199254740991)"
           ],
           "schema_ref": null,
           "condition": null,
@@ -1177,7 +1183,7 @@
           "requiredness": "nullable_or_conditional",
           "meaning": "한 요청의 정확 수락 집합 원자 확정 시각; 개별 목표 수락 시각 중복 저장 안 함",
           "allowed_values": "finite UTC instant; original event time distinct from ingest time",
-          "sample": "2026-12-01T09:00:00Z",
+          "sample": "2026-12-01T09:02:00Z",
           "default_or_generation": "none; supplied by authorized writer",
           "change_contract": "set once when exact accepted set committed",
           "constraints": [],
@@ -1287,7 +1293,7 @@
               "result": "CONFIRMED",
               "effects": {},
               "dispatches": {},
-              "ended_at": "2026-12-01T09:05:00Z",
+              "ended_at": "2026-12-01T09:04:00Z",
               "result_evidence_id": "00000000-0000-4000-8000-000000000025",
               "query_result": "RETURNED",
               "attempt_verdict": "ATTEMPTED"
@@ -1308,7 +1314,7 @@
           "requiredness": "required",
           "meaning": "최근 실제 업무 상태 변경",
           "allowed_values": "finite UTC instant; not CAS",
-          "sample": "2026-12-01T09:05:00Z",
+          "sample": "2026-12-01T09:04:00Z",
           "default_or_generation": "CURRENT_TIMESTAMP",
           "change_contract": "authorized scoped update; immutable identity and accepted input",
           "constraints": [],
@@ -1445,13 +1451,14 @@
           "type": "bigint",
           "requiredness": "required",
           "meaning": "동일 문맥 generation; 이전 재활성화 금지",
-          "allowed_values": "integer 0..9223372036854775807; increment only, never wrap",
+          "allowed_values": "integer 1..9007199254740991; lossless JSON number in candidate; server-managed generation/number; no wrap",
           "sample": 1,
           "default_or_generation": "none; supplied by authorized writer",
           "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
           "constraints": [
             "CHECK (generation > 0)",
-            "CHECK (generation >= 0)"
+            "CHECK (generation >= 0)",
+            "CHECK (generation <= 9007199254740991)"
           ],
           "schema_ref": null,
           "condition": null,
@@ -1943,7 +1950,7 @@
           "requiredness": "nullable_or_conditional",
           "meaning": "검증 사건/관측 시각; 불명 null",
           "allowed_values": "finite UTC instant; original event time distinct from ingest time",
-          "sample": "2026-12-01T09:00:00Z",
+          "sample": "2026-12-01T09:03:00Z",
           "default_or_generation": "none; supplied by authorized writer",
           "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
           "constraints": [],
@@ -2055,7 +2062,10 @@
           "requiredness": "required",
           "meaning": "적격 불변 history 증거 참조 배열",
           "allowed_values": "UUID array; no null/duplicates/cycles; compatible exact scope; transaction validation",
-          "sample": [],
+          "sample": [
+            "00000000-0000-4000-8000-000000000030",
+            "00000000-0000-4000-8000-000000000022"
+          ],
           "default_or_generation": "ARRAY[]::uuid[]",
           "change_contract": "immutable after insert except approved minimization/purge",
           "constraints": [],
@@ -2169,7 +2179,9 @@
     "History field catalog extends PREPARATION/ACCEPTANCE/QUERY/ACCESS; independent occurrence/manifest/measurement/incident/cleanup. Business state transition + required evidence atomic, external pre-effect fence durable; no log-only current state.",
     "works acceptance: accepted_inputs keys = selection ACCEPTED keys = current_state keys; immutable selection and exact plan/values/consent; goal effect state keys correspond to effect_plan; no accepted_at duplication; material refs derived from actual input paths; read route separate V12 from V03 target. Exact canonical approval covers actual affected plan, binding guard, values and shared effects.",
     "Access scope contains exact (work_id,goal_id) pairs, not independent ID sets. Identity proof, generation, account/platform/environment and expiry required before effects; cleanup proof independent. Pending cleanup blocks purge.",
-    "history records distinguish actual request occurrences, response delivery, independent opportunity, identity, effect, judgment and cleanup; per-kind scope/proof typed and purpose-limited; never duplicate full input or raw secret payload."
+    "history records distinguish actual request occurrences, response delivery, independent opportunity, identity, effect, judgment and cleanup; per-kind scope/proof typed and purpose-limited; never duplicate full input or raw secret payload.",
+    "Physical candidate bigint values exposed as JSON numeric fields must be lossless (safe integer max 9007199254740991); counter exhaustion requires explicit new contract, never wrap. Existing WIRE adoption remains HOLD.",
+    "APPLIED exact target UUID -> facts[canonical JSON Pointer][catalog field key]; known fact proof must match owner, target, path, key, value and qualified observation; no stale arrival implies newer observation."
   ],
   "holds": [
     "H4/H5 external API pair and no-op/auto-save contract final adoption unresolved; do not change existing WIRE",
@@ -2257,6 +2269,38 @@
       "issue": "Sample 간 참조 의미 불일치",
       "fix": "합성 관리 READ fixture, 계정·대상·폐기·명령·관측·판정별 별도 증거 ID",
       "status": "remediated_in_candidate_validation_pending"
+    }
+  ],
+  "semantic_validation_repairs": [
+    {
+      "id": "PV01",
+      "finding": "APPLIED의 관측 범위+항목 키 형식이 추상적이고 같은 대상의 복수 범위를 구별하는 규칙이 불명확",
+      "repair": "facts를 정확 JSON Pointer → 관측 필드키 → applied_fact로 구성; 관측 증거의 target/path/field/value를 대조"
+    },
+    {
+      "id": "PV02",
+      "finding": "ref형 Sample의 일부가 schema_example 기호이고 raw 관측값 Sample이 작성값 wrapper와 혼용",
+      "repair": "정의된 모든 구조의 구체 예시 생성 및 검사; raw 관측값과 VALUE/CLEAR 구별; observed 자료에서 내부 material_id 불허"
+    },
+    {
+      "id": "PV03",
+      "finding": "DISPOSED의 합성 근거가 조회 시도 종료만 가리킴",
+      "repair": "실제 파기 확인을 나타내는 비민감 검증 근거 참조 별도 명시; 합성 증거임을 유지"
+    },
+    {
+      "id": "PV04",
+      "finding": "스토리와 목표 추적 원장이 제거된 work_items 이름을 계속 가리킴",
+      "repair": "9개 설계용 별도 추적 원장 생성; 기존 원장 보존, works의 정확 내부 위치와 history/access_contexts로 연결"
+    },
+    {
+      "id": "PV05",
+      "finding": "BIGINT 카운터와 JSON 숫자의 표현 범위가 다름",
+      "repair": "JSON 숫자 경로의 안전 정수 범위를 후보 제약으로 통일; 카운터 overflow/wrap 금지; 기존 WIRE 변경은 별도 HOLD"
+    },
+    {
+      "id": "PV06",
+      "finding": "현재 업무 및 동의/접근/측정의 조건이 prose만 존재",
+      "repair": "스키마 및 행 fixture를 직접 검사하는 재현 가능한 검증기 작성, 거부 사례와 정확 증거 연결 검사"
     }
   ]
 }
