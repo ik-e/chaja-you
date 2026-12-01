@@ -1587,10 +1587,21 @@
           "type": "boolean",
           "range": "true or false",
           "sample": false
+        },
+        {
+          "name": "preview_enabled",
+          "type": "boolean",
+          "meaning": "별도 미리보기 표시 설정, 기본 true; 승인 검토 불변",
+          "range": "true or false",
+          "sample": true,
+          "condition": "optional; absent=true",
+          "requiredness": "optional_or_conditional",
+          "change_contract": "exact authorized scoped write; no inferred authority"
         }
       ],
       "conditions": [
-        "OV07 HOLD until safe/feasible verified; default server restore"
+        "OV07 HOLD until safe/feasible verified; default server restore",
+        "False only removes separate preview presentation; review values, effect/impact and explicit approvals cannot be skipped."
       ],
       "sample": {}
     },
@@ -1860,7 +1871,9 @@
           "format": "uuid"
         }
       ],
-      "conditions": [],
+      "conditions": [
+        "Account unlink only changes account link/affected access; no automatic lesson binding or APPLIED removal. Exact lesson-target unlink only removes its own management binding/current APPLIED; independent history protected."
+      ],
       "sample": {
         "link_state": "LINKED",
         "binding_token": "00000000-0000-4000-8000-000000000011",
@@ -2136,7 +2149,8 @@
       "conditions": [
         "mutation requires exact target; READ requires query and exact target or collection/locator; no target type PUBLIC_UNBOUND; verified account and scope before managed acceptance; HELD/EXCLUDED reason required",
         "Frozen accepted selection canonical; DISCOVERY not accepted, no fake target/account when exact public read permitted.",
-        "EFFECT with exact canonical work/goal/effect may have no target_id/locator when prior effect was targetless; resolve only authorized prior effect."
+        "EFFECT with exact canonical work/goal/effect may have no target_id/locator when prior effect was targetless; resolve only authorized prior effect.",
+        "User can explicitly exclude/select/reprepare or end unaccepted PREPARING only; HELD server-derived; preaccept ENDED immutable, no result; new request for later work."
       ],
       "sample": {
         "platform_id": "PL01",
@@ -2194,58 +2208,12 @@
       "meaning": "선택 목표 ID별 정본; 선택 확정 이후 정확 집합 동결"
     },
     "issue": {
-      "type": "object",
-      "meaning": "검증/보완 문제",
-      "additional_properties": false,
-      "fields": [
-        {
-          "name": "code",
-          "meaning": "구조화 오류 코드/EP 참조",
-          "requiredness": "required",
-          "condition": "optional unless stated",
-          "change_contract": "authorized scoped change; schema applies at every write",
-          "type": "string",
-          "range": "nonempty UTF-8; platform limits only from versioned verified rules",
-          "sample": "mock-choice-1",
-          "minLength": 1
-        },
-        {
-          "name": "field_path",
-          "meaning": "정확 입력 위치",
-          "requiredness": "optional_or_conditional",
-          "condition": "optional unless stated",
-          "change_contract": "authorized scoped change; schema applies at every write",
-          "type": "string",
-          "range": "canonical JSON Pointer; exact segment, no substring equality",
-          "sample": "/lesson/title",
-          "format": "pointer"
-        },
-        {
-          "name": "blocking",
-          "meaning": "해당 목표 차단 여부",
-          "requiredness": "required",
-          "condition": "optional unless stated",
-          "change_contract": "authorized scoped change; schema applies at every write",
-          "type": "boolean",
-          "range": "true or false",
-          "sample": false
-        },
-        {
-          "name": "evidence_id",
-          "meaning": "검증 근거",
-          "requiredness": "optional_or_conditional",
-          "condition": "optional unless stated",
-          "change_contract": "authorized scoped change; schema applies at every write",
-          "type": "string",
-          "range": "UUID; exact non-nil identity",
-          "sample": "00000000-0000-4000-8000-000000000011",
-          "format": "uuid"
-        }
-      ],
-      "conditions": [],
+      "type": "native_schema_ref",
+      "ref": "PreparationIssue",
+      "meaning": "정확 부족/충돌 및 검증된 대안",
       "sample": {
-        "code": "mock-choice-1",
-        "blocking": false
+        "code": "MISSING_PRICE",
+        "blocking": true
       }
     },
     "preparation": {
@@ -2316,7 +2284,7 @@
         },
         {
           "name": "shared_impact",
-          "meaning": "정확 영향 target UUID set",
+          "meaning": "정확 형식의 영향 자원 참조",
           "requiredness": "required",
           "condition": "optional unless stated",
           "change_contract": "authorized scoped change; schema applies at every write",
@@ -2363,7 +2331,7 @@
           "name": "consents",
           "meaning": "특정 약관/공개/공유 영향의 별도 증거",
           "requiredness": "required",
-          "condition": "optional unless stated",
+          "condition": "only evidence of actual existing explicit consent; required consent choices derived from pinned rule/plan, never fabricate evidence",
           "change_contract": "authorized scoped write; no implicit value",
           "type": "array",
           "range": "ordered; set only where explicitly stated",
@@ -2401,12 +2369,24 @@
           "change_contract": "authorized scoped writer, immutable for accepted/history evidence; no arbitrary client assertion",
           "basis": "v0.6 + DC/APV/CV candidate",
           "ref": "i2_basis"
+        },
+        {
+          "name": "answers",
+          "type": "native_schema_ref",
+          "meaning": "현재 목표의 명시 업무 전용 보완값; LATEST를 변경하지 않음",
+          "range": "InputFields (VALUE/CLEAR only)",
+          "sample": {},
+          "condition": "only when work-specific override supplied",
+          "requiredness": "optional_or_conditional",
+          "change_contract": "exact authorized scoped write; no inferred authority",
+          "ref": "InputFields"
         }
       ],
       "conditions": [
         "all actual material references are canonical inside typed apply_values, including work-specific material roles; derive ref protection from those values, no duplicate material_refs array",
         "FC06: accepted inputs contain final typed values; never PATCH, only exact frozen selection + admission; remove accepted goal preparation atomically.",
-        "ReviewView derived from same canonical final values and effect_plan; server computes review digests. Keep only minimum provenance to explain actual approval; never assume raw text reconstruction."
+        "ReviewView derived from same canonical final values and effect_plan; server computes review digests. Keep only minimum provenance to explain actual approval; never assume raw text reconstruction.",
+        "Compose latest common + exact platform + exact binding + work-specific answers; deleting an answers key inherits lower scope, CLEAR removes; no write to LATEST. Reprepare exact unaccepted goal retains answers until explicit change or scope/rule invalidates them. Never auto transfer from different target."
       ],
       "sample": {
         "rule_ref": "mock-rule-v1",
@@ -2614,7 +2594,8 @@
         "per-goal admission.accepted_at; works.accepted_at first accepted, not all goal times; freeze exact goal basis",
         "FC06: accepted inputs contain final typed values; never PATCH, only exact frozen selection + admission; remove accepted goal preparation atomically.",
         "ReviewView derived from same canonical final values and effect_plan; server computes review digests. Keep only minimum provenance to explain actual approval; never assume raw text reconstruction.",
-        "Mutation approved_scope_ref required and valid evidence; READ no mutation approval or planned effects; non-information mutation may not have prep_token or i2_basis."
+        "Mutation approved_scope_ref required and valid evidence; READ no mutation approval or planned effects; non-information mutation may not have prep_token or i2_basis.",
+        "Only frozen final apply_values/effect plan and needed approval proof; do not copy preparation.answers or raw source. Approved digest includes exact performer, scope, consent requirements."
       ],
       "sample": {
         "rule_ref": "mock-rule-v1",
@@ -3283,7 +3264,8 @@
       "conditions": [
         "goal result from all required effects/query, not one attempt; ENDED may be rejudged with new evidence; no forced successful aggregation",
         "keys effects = accepted effect_plan keys while retained; query result != observed facts; derive mutation goal attempt verdict from effect/attempt evidence; result judgment uses all required effects",
-        "Terminal judgment may update only with independently qualified new exact evidence; phase ENDED remains, no replay or reopening."
+        "Terminal judgment may update only with independently qualified new exact evidence; phase ENDED remains, no replay or reopening.",
+        "Only ENDED UNKNOWN may be rejudged to CONFIRMED/FAILED/NOT_REACHED with new qualified exact evidence; other confirmed terminal facts/results unchanged. READ attempt/outcome persisted independently; accepted READ effects map empty."
       ],
       "sample": {
         "phase": "ENDED",
@@ -3424,7 +3406,8 @@
         }
       ],
       "conditions": [
-        "pair binding avoids independent work_ids/goal_ids cross product; exact platform/account/environment verification; consent true needs proof, actual reuse HOLD"
+        "pair binding avoids independent work_ids/goal_ids cross product; exact platform/account/environment verification; consent true needs proof, actual reuse HOLD",
+        "Independent account-link scope may have no work/goal or linked external account yet; verified identity evidence in history; do not infer binding/permission. NOT_APPLICABLE work permission only exact auth-only scope."
       ],
       "sample": {
         "purpose": "MANAGEMENT_READ",
@@ -3627,9 +3610,46 @@
           "change_contract": "authorized scoped writer, immutable for accepted/history evidence; no arbitrary client assertion",
           "basis": "v0.6 + DC/APV/CV candidate",
           "ref": "receipt_resolution"
+        },
+        {
+          "name": "not_accepted",
+          "type": "array",
+          "meaning": "정확 수락 명령의 미수락 목표와 당시 이유",
+          "range": "NotAcceptedGoal[]",
+          "sample": [],
+          "condition": "required WORK_ACCEPT",
+          "requiredness": "optional_or_conditional",
+          "change_contract": "exact authorized scoped write; no inferred authority",
+          "items": {
+            "type": "native_schema_ref",
+            "ref": "NotAcceptedGoal"
+          }
+        },
+        {
+          "name": "selection_change_no",
+          "type": "integer",
+          "meaning": "업무 생성/변경 명령의 당시 확정 번호",
+          "range": "safe integer 0..9007199254740991",
+          "sample": 1,
+          "condition": "required committed WORK_CREATE/WORK_EDIT",
+          "requiredness": "optional_or_conditional",
+          "change_contract": "exact authorized scoped write; no inferred authority"
+        },
+        {
+          "name": "query_ref",
+          "type": "string",
+          "meaning": "명시 지원 조회의 정확 저장 query record 참조",
+          "range": "non-nil UUID",
+          "sample": "00000000-0000-4000-8000-000000000031",
+          "condition": "when recorded exact discovery command",
+          "requiredness": "optional_or_conditional",
+          "change_contract": "exact authorized scoped write; no inferred authority",
+          "format": "uuid"
         }
       ],
-      "conditions": [],
+      "conditions": [
+        "WORK_ACCEPT receipt stores work_id, accepted_goal_ids and not_accepted exact per-goal reason once; disjoint exhaustive requested goal set. History acceptance event references command_id and exact selected/accepted sets; reasons derived from receipt, not mutable goal status. Protect receipt as long as dependent evidence/unknown effects require it. WORK_CREATE/EDIT stores work_id and selection_change_no; return current_work separately, do not persist second full snapshot."
+      ],
       "sample": {
         "verdict": "COMMITTED",
         "lesson_id": "00000000-0000-4000-8000-000000000002",
@@ -4233,7 +4253,9 @@
           "minLength": 1
         }
       ],
-      "conditions": [],
+      "conditions": [
+        "Exact command_id in history.correlation; exact selected/accepted sets; per-goal nonaccepted reasons from immutable command receipt. No inferred accepted effect from COMMITTED receipt."
+      ],
       "sample": {
         "verdict": "ACCEPTED",
         "selected_goal_ids": [
@@ -4414,7 +4436,8 @@
       ],
       "conditions": [
         "Query purpose/request derive from exact frozen selection or store minimal query for discovery/readback. query_ref=record_id; environment/time from existing history; separate from ST06.",
-        "For independent manual status/effect/discovery purposes only; INTERNAL history for own reads can be recorded under separate relevant event kind, not external query."
+        "For independent manual status/effect/discovery purposes only; INTERNAL history for own reads can be recorded under separate relevant event kind, not external query.",
+        "Standalone discovery uses exact owner/platform/env/account/access scope when applicable; no work_id invented; use record_id as query_ref. Qualified identity/observation facts link exact scope; no raw payload."
       ],
       "sample": {
         "query_result": "RETURNED",
@@ -5159,7 +5182,9 @@
           "format": "uuid"
         }
       ],
-      "conditions": [],
+      "conditions": [
+        "Explicit verified candidate ref may establish exact external_targets identity and lesson link in same TX03A/TX05A after current evidence/owner/account/generation checks. No discovery candidate grants authority."
+      ],
       "sample": {
         "link_state": "LINKED",
         "binding_token": "00000000-0000-4000-8000-000000000011"
@@ -5768,10 +5793,25 @@
           "condition": "always unless stated",
           "change_contract": "authorized scoped writer, immutable for accepted/history evidence; no arbitrary client assertion",
           "basis": "v0.6 + DC/APV/CV candidate"
+        },
+        {
+          "name": "performer",
+          "type": "string",
+          "meaning": "동일 효과에 대한 배타적 수행 주체",
+          "range": "SYSTEM or DIRECT",
+          "sample": "SYSTEM",
+          "condition": "always",
+          "requiredness": "required",
+          "change_contract": "exact authorized scoped write; no inferred authority",
+          "enum": [
+            "SYSTEM",
+            "DIRECT"
+          ]
         }
       ],
       "conditions": [
-        "exact effect keys, prior dependency acyclic, no changed plan after acceptance; existing binding token checked before admission/start; canonical scope/quotas verified"
+        "exact effect keys, prior dependency acyclic, no changed plan after acceptance; existing binding token checked before admission/start; canonical scope/quotas verified",
+        "Pinned in exact review scope; exclusive SYSTEM or DIRECT; DIRECT guide alone is not accepted/executed; authorize exact direct effect only after fence; no automatic duplicate dispatch."
       ],
       "sample": {
         "kind": "CREATE",
@@ -5782,7 +5822,8 @@
         },
         "claims": [],
         "logical_effect_key": "MOCK|account-a|target-a|SUBMIT|scope-a",
-        "required": true
+        "required": true,
+        "performer": "SYSTEM"
       }
     },
     "consent": {
