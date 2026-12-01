@@ -1,0 +1,714 @@
+{
+  "id": "R01-ARCHITECTURE-V01-VERIFICATION",
+  "status": "selected_abstract_model_checks",
+  "base": "ae667898bb0b0756ce033e3d74ab566f166fa7a3",
+  "structure": [
+    {
+      "id": "S01",
+      "pass": true
+    },
+    {
+      "id": "S02",
+      "pass": true
+    },
+    {
+      "id": "S03",
+      "pass": true
+    },
+    {
+      "id": "S04",
+      "pass": true
+    },
+    {
+      "id": "S05",
+      "pass": true
+    },
+    {
+      "id": "S06",
+      "pass": true
+    }
+  ],
+  "total": 51,
+  "passed": 51,
+  "results": [
+    {
+      "id": "C01",
+      "name": "unique logical component ids",
+      "actual": 11,
+      "expected": 11,
+      "pass": true
+    },
+    {
+      "id": "C02",
+      "name": "all edges use exact boundaries",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "C03",
+      "name": "43 route ownership and no GET runtime calls",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "C04",
+      "name": "12 service and 8 external responsibilities",
+      "actual": [
+        12,
+        8
+      ],
+      "expected": [
+        12,
+        8
+      ],
+      "pass": true
+    },
+    {
+      "id": "C05",
+      "name": "responsibility refs valid",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "C06",
+      "name": "I1-I5, RT01-04 and 7 TX preserved",
+      "actual": [
+        5,
+        4,
+        7
+      ],
+      "expected": [
+        5,
+        4,
+        7
+      ],
+      "pass": true
+    },
+    {
+      "id": "C07",
+      "name": "all TX use single STORE writer",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "C08",
+      "name": "all eight UI gaps assigned without false closure",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "C09",
+      "name": "existing PD/IB direction refs preserved",
+      "actual": [
+        8,
+        5
+      ],
+      "expected": [
+        8,
+        5
+      ],
+      "pass": true
+    },
+    {
+      "id": "C10",
+      "name": "PG target not declared adopted",
+      "actual": "CANDIDATE_PHYSICAL_HOLD",
+      "expected": "CANDIDATE_PHYSICAL_HOLD",
+      "pass": true
+    },
+    {
+      "id": "V01",
+      "name": "normal mock one dispatch",
+      "actual": 1,
+      "expected": 1,
+      "pass": true
+    },
+    {
+      "id": "V02",
+      "name": "same permit cannot dispatch twice",
+      "actual": 1,
+      "expected": 1,
+      "pass": true
+    },
+    {
+      "id": "V03",
+      "name": "fence before reserve prevents dispatch",
+      "actual": 0,
+      "expected": 0,
+      "pass": true
+    },
+    {
+      "id": "V04",
+      "name": "fence after reserve before dispatch prevents start",
+      "actual": 0,
+      "expected": 0,
+      "pass": true
+    },
+    {
+      "id": "V05",
+      "name": "already started effect not rolled back by fence",
+      "actual": [
+        1,
+        true,
+        true
+      ],
+      "expected": [
+        1,
+        true,
+        true
+      ],
+      "pass": true
+    },
+    {
+      "id": "V06",
+      "name": "DB loss before dispatch fails closed",
+      "actual": 0,
+      "expected": 0,
+      "pass": true
+    },
+    {
+      "id": "V07",
+      "name": "actual env no accepted external call",
+      "actual": 0,
+      "expected": 0,
+      "pass": true
+    },
+    {
+      "id": "V08",
+      "name": "human viewer gate excludes acceptance before finish",
+      "actual": 0,
+      "expected": 0,
+      "pass": true
+    },
+    {
+      "id": "V09",
+      "name": "viewer detach does not cancel accepted job",
+      "actual": 1,
+      "expected": 1,
+      "pass": true
+    },
+    {
+      "id": "V10",
+      "name": "revoke blocks permit, not proves disposal",
+      "actual": [
+        0,
+        true,
+        false
+      ],
+      "expected": [
+        0,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "V11",
+      "name": "proof required for disposal",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "V12",
+      "name": "crash after intent even before call -> UNKNOWN",
+      "actual": "UNKNOWN",
+      "expected": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "id": "V13",
+      "name": "crash after actual call -> UNKNOWN, no redispatch",
+      "actual": [
+        "UNKNOWN",
+        1
+      ],
+      "expected": [
+        "UNKNOWN",
+        1
+      ],
+      "pass": true
+    },
+    {
+      "id": "V14",
+      "name": "no admitted intent is only not-reached candidate",
+      "actual": "NOT_REACHED_CANDIDATE",
+      "expected": "NOT_REACHED_CANDIDATE",
+      "pass": true
+    },
+    {
+      "id": "V15",
+      "name": "late read does not reopen ended job",
+      "actual": [
+        "CONFIRMED",
+        true,
+        1
+      ],
+      "expected": [
+        "CONFIRMED",
+        true,
+        1
+      ],
+      "pass": true
+    },
+    {
+      "id": "R01",
+      "name": "abstract broker ordering dispatch→fence→revoke→db_loss",
+      "actual": [
+        1,
+        true,
+        true,
+        false
+      ],
+      "expected": [
+        1,
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "R02",
+      "name": "abstract broker ordering dispatch→fence→db_loss→revoke",
+      "actual": [
+        1,
+        true,
+        true,
+        false
+      ],
+      "expected": [
+        1,
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "R03",
+      "name": "abstract broker ordering dispatch→revoke→fence→db_loss",
+      "actual": [
+        1,
+        true,
+        true,
+        false
+      ],
+      "expected": [
+        1,
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "R04",
+      "name": "abstract broker ordering dispatch→revoke→db_loss→fence",
+      "actual": [
+        1,
+        true,
+        true,
+        false
+      ],
+      "expected": [
+        1,
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "R05",
+      "name": "abstract broker ordering dispatch→db_loss→fence→revoke",
+      "actual": [
+        1,
+        true,
+        true,
+        false
+      ],
+      "expected": [
+        1,
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "R06",
+      "name": "abstract broker ordering dispatch→db_loss→revoke→fence",
+      "actual": [
+        1,
+        true,
+        true,
+        false
+      ],
+      "expected": [
+        1,
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "R07",
+      "name": "abstract broker ordering fence→dispatch→revoke→db_loss",
+      "actual": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "expected": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "R08",
+      "name": "abstract broker ordering fence→dispatch→db_loss→revoke",
+      "actual": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "expected": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "R09",
+      "name": "abstract broker ordering fence→revoke→dispatch→db_loss",
+      "actual": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "expected": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "R10",
+      "name": "abstract broker ordering fence→revoke→db_loss→dispatch",
+      "actual": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "expected": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "R11",
+      "name": "abstract broker ordering fence→db_loss→dispatch→revoke",
+      "actual": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "expected": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "R12",
+      "name": "abstract broker ordering fence→db_loss→revoke→dispatch",
+      "actual": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "expected": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "R13",
+      "name": "abstract broker ordering revoke→dispatch→fence→db_loss",
+      "actual": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "expected": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "R14",
+      "name": "abstract broker ordering revoke→dispatch→db_loss→fence",
+      "actual": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "expected": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "R15",
+      "name": "abstract broker ordering revoke→fence→dispatch→db_loss",
+      "actual": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "expected": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "R16",
+      "name": "abstract broker ordering revoke→fence→db_loss→dispatch",
+      "actual": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "expected": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "R17",
+      "name": "abstract broker ordering revoke→db_loss→dispatch→fence",
+      "actual": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "expected": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "R18",
+      "name": "abstract broker ordering revoke→db_loss→fence→dispatch",
+      "actual": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "expected": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "R19",
+      "name": "abstract broker ordering db_loss→dispatch→fence→revoke",
+      "actual": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "expected": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "R20",
+      "name": "abstract broker ordering db_loss→dispatch→revoke→fence",
+      "actual": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "expected": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "R21",
+      "name": "abstract broker ordering db_loss→fence→dispatch→revoke",
+      "actual": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "expected": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "R22",
+      "name": "abstract broker ordering db_loss→fence→revoke→dispatch",
+      "actual": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "expected": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "R23",
+      "name": "abstract broker ordering db_loss→revoke→dispatch→fence",
+      "actual": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "expected": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "R24",
+      "name": "abstract broker ordering db_loss→revoke→fence→dispatch",
+      "actual": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "expected": [
+        0,
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "V16",
+      "name": "canonical lock ordering stable",
+      "actual": [
+        "acctA",
+        "acctB"
+      ],
+      "expected": [
+        "acctA",
+        "acctB"
+      ],
+      "pass": true
+    },
+    {
+      "id": "V17",
+      "name": "scoped logical patch preserves other copies",
+      "actual": {
+        "DRAFT": {
+          "title": "edit"
+        },
+        "LATEST": {
+          "title": "saved"
+        },
+        "APPLIED": {
+          "target": "new"
+        }
+      },
+      "expected": {
+        "DRAFT": {
+          "title": "edit"
+        },
+        "LATEST": {
+          "title": "saved"
+        },
+        "APPLIED": {
+          "target": "new"
+        }
+      },
+      "pass": true
+    }
+  ],
+  "limits": [
+    "Logical architecture and selected synthetic guard/ordering model; no actual deployment, browser, HTTP, DB, PG lock, multi-process, security/penetration, migration, load or team IF ACK. Existing historical SQLite/runtime evidence not rerun.",
+    "Actual auth-only interface, group/selection, view schema, source migration, exact disposal/retention and PG physical design remain open. SQLite mock baseline preserved, PostgreSQL target not adopted. No new hosting/provider/limits or implementation assignments.",
+    "All 34 actual platform goals HOLD; actual read/write/credential acquisition prohibited pending independent support/allowance/security verification. Existing 22 product acceptance gates not rerun. No automatic authenticated monitoring.",
+    "24 permutations abstract serialized broker events, not actual concurrency, OS isolation or DB lock proof; qualified_read assumes already qualified proof; no actual effect or network call."
+  ]
+}
