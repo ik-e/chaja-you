@@ -1,0 +1,1728 @@
+{
+  "id": "R01-INDEPENDENT-PURPOSE-FIRST-V11",
+  "base": "398415431fc5430c2dea7ddc80cf100717a00264",
+  "status": "INDEPENDENT_DESIGN_CANDIDATE",
+  "priority": "Planning purpose, common C01~08 and approved D01~12 first. FC01~07 semantic protections remain. Historical API/implementation compatibility is not independent necessity. Existing team/common contracts unchanged outside this candidate.",
+  "counts": {
+    "relations": 9,
+    "columns": 100,
+    "routes": 40,
+    "logical_ui_contexts": 8,
+    "panels": 4,
+    "logical_components": 11,
+    "minimum_proven": false
+  },
+  "active_files": {
+    "ddl": "r02-independent-native-schema-v11.sql",
+    "dictionary": "r02-independent-native-dictionary-v11.json",
+    "structures": "r02-independent-native-structures-v11.json",
+    "exchange": "r01-independent-native-schema-v11.json",
+    "trace": "r01-independent-native-trace-v11.json"
+  },
+  "routes": [
+    {
+      "id": "W01",
+      "method": "POST",
+      "path": "/v1/works",
+      "purpose": "업무 요청 및 목표 선택·준비 생성",
+      "stories": [
+        "US16",
+        "US17",
+        "US18",
+        "US22",
+        "US26",
+        "US31",
+        "US32",
+        "US33",
+        "US34",
+        "US35",
+        "US42",
+        "US43"
+      ],
+      "consumers": [
+        "UI03",
+        "UI04",
+        "UI05",
+        "UI07"
+      ],
+      "transaction": "TX02A",
+      "contract_source": "native_contract",
+      "necessity": "Creates/selects preaccept work, not acceptance; FC01/02 expanded LATEST/query variants; cannot merge with H7 without losing review and approval.",
+      "status": "DESIGN_CANDIDATE",
+      "input": "WorkCreate",
+      "output": "WorkView",
+      "guard": "Server resolves goal key and rule/profile; optional exact owned LATEST only for information-dependent goal; explicit READ STATUS/EFFECT query; no arbitrary provider URL; no external effect/acceptance; no required lesson for target-only work.",
+      "providers": [
+        "AC04",
+        "AC05",
+        "AC07"
+      ]
+    },
+    {
+      "id": "W02",
+      "method": "PATCH",
+      "path": "/v1/works/{work_id}",
+      "purpose": "미수락 목표 선택·준비 변경",
+      "stories": [
+        "US16",
+        "US17",
+        "US18",
+        "US19",
+        "US20",
+        "US21",
+        "US22",
+        "US24",
+        "US29",
+        "US31",
+        "US32",
+        "US33",
+        "US34",
+        "US35",
+        "US42",
+        "US43"
+      ],
+      "consumers": [
+        "UI04",
+        "UI05"
+      ],
+      "transaction": "TX02A",
+      "contract_source": "native_contract",
+      "necessity": "Updates unaccepted exact preparation and preserves frozen accepted goal; not LATEST write; same PREP as H4.",
+      "status": "DESIGN_CANDIDATE",
+      "input": "WorkEdit",
+      "output": "WorkView",
+      "guard": "Exact selection_change_no, goal IDs and current prep context; only unaccepted goals; exact affected revalidation/approval invalidation; accepted scope frozen; never modifies LATEST implicitly.",
+      "providers": [
+        "AC04",
+        "AC05",
+        "AC07"
+      ]
+    },
+    {
+      "id": "W03",
+      "method": "POST",
+      "path": "/v1/access-contexts/authentication",
+      "purpose": "외부 인증 및 접근 문맥 처리",
+      "stories": [
+        "US22",
+        "US23",
+        "US24",
+        "US31",
+        "US32",
+        "US33",
+        "US34",
+        "US35",
+        "US42",
+        "US48"
+      ],
+      "consumers": [
+        "UI05",
+        "UI08",
+        "UIX01"
+      ],
+      "transaction": "TX03A",
+      "contract_source": "native_contract",
+      "necessity": "Explicit authentication/finish/refresh/close and viewer server state; independent access/approval; no secret persistence.",
+      "status": "DESIGN_CANDIDATE",
+      "input": "AuthRequest",
+      "output": "AuthView",
+      "guard": "Account-link-only or exact work/goal scope; no fake work for auth-only; exact current access_id/generation for finish/refresh/close; same-origin memory-only viewer grant only open/refresh; current owner/platform/env and verified permissions; viewer close vs actual revoke separate; no business acceptance.",
+      "providers": [
+        "AC07",
+        "AC08"
+      ]
+    },
+    {
+      "id": "W04",
+      "method": "POST",
+      "path": "/v1/works/{work_id}/acceptance",
+      "purpose": "명시 업무 수락",
+      "stories": [
+        "US29",
+        "US30",
+        "US31",
+        "US32",
+        "US33",
+        "US34",
+        "US35",
+        "US36",
+        "US42",
+        "US43"
+      ],
+      "consumers": [
+        "UI05",
+        "UI07",
+        "UIX03"
+      ],
+      "transaction": "TX02B",
+      "contract_source": "native_contract",
+      "necessity": "Explicit per-goal acceptance boundary and receipt, separate from mutable preparation; FC06 atomic move; external delete/read convenience adapter only.",
+      "status": "DESIGN_CANDIDATE",
+      "input": "AcceptRequest",
+      "output": "AcceptanceView",
+      "guard": "Exact goals and reviewed per-goal basis; server-side current permission, approval+effect scope for mutation; explicit query only for READ; idempotency before stale check; atomically freeze selection, move prepared values, record evidence/state/receipt; partial goal acceptance with exact per-goal outcome; no repeated effects; actual HOLD.",
+      "providers": [
+        "AC07",
+        "AC08"
+      ]
+    },
+    {
+      "id": "W05",
+      "method": "GET",
+      "path": "/v1/works/{work_id}",
+      "purpose": "저장된 업무 상세·진행·결과 조회",
+      "stories": [
+        "US15",
+        "US19",
+        "US21",
+        "US26",
+        "US27",
+        "US28",
+        "US29",
+        "US30",
+        "US31",
+        "US32",
+        "US33",
+        "US34",
+        "US35",
+        "US36",
+        "US37",
+        "US38",
+        "US40",
+        "US41",
+        "US42",
+        "US43",
+        "US44",
+        "US18"
+      ],
+      "consumers": [
+        "UI05",
+        "UI06",
+        "UI07",
+        "UIX04"
+      ],
+      "transaction": "read",
+      "contract_source": "native_contract",
+      "necessity": "Stored exact work detail/progress/receipt; FC02/03/06 separate query/effect/access and no external query.",
+      "status": "DESIGN_CANDIDATE",
+      "input": "exact owned work_id; optional exact goal selector and stored evidence scope",
+      "output": "WorkView",
+      "guard": "No external calls; unaccepted vs accepted phase/result, effect/access/query distinct. Return exact progress only when known for applicable goal; no fake target or result. FC02 target-less prior effect resolved by work/goal/effect.",
+      "providers": [
+        "AC07"
+      ]
+    },
+    {
+      "id": "W06",
+      "method": "GET",
+      "path": "/v1/works",
+      "purpose": "저장된 업무 목록",
+      "stories": [
+        "US16",
+        "US37"
+      ],
+      "consumers": [
+        "UI03",
+        "UI06",
+        "UI07"
+      ],
+      "transaction": "read",
+      "contract_source": "native_contract",
+      "necessity": "Owner-wide work list/pagination; share underlying query with A17 but not page-only aggregate or new lesson context by inference.",
+      "status": "DESIGN_CANDIDATE",
+      "input": "owner-bound page; optional lesson_id, phase filters",
+      "output": "WorkPage",
+      "guard": "Exact scope, stable created_at DESC/work_id DESC ordering; no external call; A17 complete-scope counts independent of page.",
+      "providers": [
+        "AC07"
+      ]
+    },
+    {
+      "id": "A01",
+      "method": "POST",
+      "path": "/v1/accounts",
+      "purpose": "자체 계정 생성",
+      "stories": [
+        "US01"
+      ],
+      "consumers": [
+        "UI01"
+      ],
+      "transaction": "TX01A",
+      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "necessity": "Own account creation; independent from session issue, no implicit existing identity takeover.",
+      "status": "DESIGN_CANDIDATE",
+      "input": [
+        {
+          "name": "account_input",
+          "type": "object",
+          "required": true,
+          "meaning": "가입에 필요한 식별/연락 정보; actual auth provider decides fields",
+          "sample": {
+            "login_identifier": "synthetic@example.invalid"
+          }
+        },
+        {
+          "name": "verification_proof",
+          "type": "SecretProof",
+          "required": true,
+          "meaning": "verified signup proof; raw secret never logged",
+          "sample": "<synthetic-secret-proof>"
+        }
+      ],
+      "output": "AccountView",
+      "guard": "public signup only; verified identity, uniqueness, rate limit; credential provider actual schema HOLD"
+    },
+    {
+      "id": "A02",
+      "method": "POST",
+      "path": "/v1/sessions",
+      "purpose": "자체 로그인",
+      "stories": [
+        "US02",
+        "US04"
+      ],
+      "consumers": [
+        "UI01"
+      ],
+      "transaction": "TX01A",
+      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "necessity": "Own login/session establishment; no credential reset or external authentication.",
+      "status": "DESIGN_CANDIDATE",
+      "input": [
+        {
+          "name": "login_identifier",
+          "type": "string",
+          "required": true,
+          "meaning": "own account authentication identifier",
+          "sample": "synthetic@example.invalid"
+        },
+        {
+          "name": "proof",
+          "type": "SecretProof",
+          "required": true,
+          "meaning": "verified authentication exchange",
+          "sample": "<synthetic-secret-proof>"
+        }
+      ],
+      "output": "OwnSessionView (secure transport; no raw secret in body/log)",
+      "guard": "actual credential provider; session isolated from external authentication; rate limit"
+    },
+    {
+      "id": "A03",
+      "method": "POST",
+      "path": "/v1/account-recovery",
+      "purpose": "자체 접근 복구",
+      "stories": [
+        "US04"
+      ],
+      "consumers": [
+        "UI01"
+      ],
+      "transaction": "TX01A",
+      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "necessity": "Own access recovery; different verification/proof and rate limits from normal login.",
+      "status": "DESIGN_CANDIDATE",
+      "input": [
+        {
+          "name": "stage",
+          "type": "enum",
+          "required": true,
+          "meaning": "REQUEST / VERIFY / COMPLETE",
+          "sample": "REQUEST"
+        },
+        {
+          "name": "login_identifier",
+          "type": "string",
+          "required": "REQUEST only",
+          "meaning": "recover own identity",
+          "sample": "synthetic@example.invalid"
+        },
+        {
+          "name": "challenge_ref",
+          "type": "OpaqueId",
+          "required": "VERIFY/COMPLETE",
+          "meaning": "server-issued exact recovery challenge",
+          "sample": "reg-a"
+        },
+        {
+          "name": "proof",
+          "type": "SecretProof",
+          "required": "as provider requires",
+          "meaning": "verify recovery and reset without logging raw",
+          "sample": "<synthetic-secret-proof>"
+        }
+      ],
+      "output": "RecoveryView (stage and nonsecret challenge ref only)",
+      "guard": "anti-enumeration; separate one-time challenge; completion does not silently authenticate; provider details HOLD"
+    },
+    {
+      "id": "A04",
+      "method": "DELETE",
+      "path": "/v1/sessions/current",
+      "purpose": "현재 자체 세션 로그아웃",
+      "stories": [
+        "US05"
+      ],
+      "consumers": [
+        "UI08"
+      ],
+      "transaction": "TX01A",
+      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "necessity": "Current own session termination only; no account/lesson/external deletion.",
+      "status": "DESIGN_CANDIDATE",
+      "input": [],
+      "output": "204 no body",
+      "guard": "exact own session, invalidate access; not external target delete or other sessions"
+    },
+    {
+      "id": "A05",
+      "method": "GET",
+      "path": "/v1/account",
+      "purpose": "자체 계정·이용 설정 조회",
+      "stories": [
+        "US03",
+        "US27"
+      ],
+      "consumers": [
+        "UI08"
+      ],
+      "transaction": "read",
+      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "necessity": "Stored account/settings read; must not mutate or reveal secrets.",
+      "status": "DESIGN_CANDIDATE",
+      "input": [],
+      "output": "AccountView",
+      "guard": "owner only; whitelisted profile/preferences, no credentials"
+    },
+    {
+      "id": "A06",
+      "method": "PATCH",
+      "path": "/v1/account",
+      "purpose": "자체 계정·이용 설정 변경",
+      "stories": [
+        "US03",
+        "US27"
+      ],
+      "consumers": [
+        "UI08"
+      ],
+      "transaction": "TX01A",
+      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "necessity": "Explicit account/settings change and validation; not recovery or own retirement.",
+      "status": "DESIGN_CANDIDATE",
+      "input": [
+        {
+          "name": "patch",
+          "type": "object",
+          "required": true,
+          "meaning": "whitelisted own profile/preferences; exact present fields only",
+          "sample": {
+            "settings": {
+              "preview_enabled": true
+            }
+          }
+        },
+        {
+          "name": "expected_change",
+          "type": "Counter",
+          "required": "only when actual competing updates require",
+          "meaning": "conditional guard",
+          "sample": 3
+        }
+      ],
+      "output": "AccountView",
+      "guard": "owner; explicit allowed fields; no account identity/credential overwrite; preview not approval"
+    },
+    {
+      "id": "A07",
+      "method": "GET",
+      "path": "/v1/lessons",
+      "purpose": "활성 레슨 통합 목록",
+      "stories": [
+        "US07",
+        "US08",
+        "US11"
+      ],
+      "consumers": [
+        "UI02"
+      ],
+      "transaction": "read",
+      "contract_source": "native_contract",
+      "necessity": "One typed list projection for all active lesson IDs, LATEST or open DRAFT filter; FC07 candidate version. Preserve old latest-only response/cursor.",
+      "status": "DESIGN_CANDIDATE",
+      "input": "LessonListQueryV10",
+      "output": "LessonListV10",
+      "guard": "FC07 ALL/LATEST/DRAFT, active owned row including empty; exact copy existence, filter-scoped cursor, no external access."
+    },
+    {
+      "id": "A09",
+      "method": "GET",
+      "path": "/v1/lessons/{lesson_id}",
+      "purpose": "정확 레슨 존재 및 최신본 조회",
+      "stories": [
+        "US07",
+        "US08",
+        "US11",
+        "US14"
+      ],
+      "consumers": [
+        "UI03",
+        "UI04",
+        "UI05",
+        "UIX02"
+      ],
+      "transaction": "read",
+      "contract_source": "native_contract",
+      "necessity": "Exact LATEST read (",
+      "status": "DESIGN_CANDIDATE",
+      "input": "owned lesson_id; optional include_latest boolean (default true for details)",
+      "output": "LessonDetail",
+      "guard": "Owned ACTIVE even if copies empty; latest content only if present and requested; no fabricated value; no DRAFT content or APPLIED facts by default; exact 404 only missing/foreign/inactive."
+    },
+    {
+      "id": "A10",
+      "method": "GET",
+      "path": "/v1/lessons/{lesson_id}/draft",
+      "purpose": "편집본 및 편집 기준 조회",
+      "stories": [
+        "US07",
+        "US08",
+        "US10",
+        "US11",
+        "US14",
+        "US13"
+      ],
+      "consumers": [
+        "UI03",
+        "UI04",
+        "UIX02"
+      ],
+      "transaction": "read",
+      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "necessity": "Exact DRAFT basis, generation and edit incarnation; owned empty lesson supports new editing.",
+      "status": "DESIGN_CANDIDATE",
+      "input": [
+        {
+          "name": "lesson_id",
+          "type": "UUID",
+          "required": true,
+          "meaning": "path; owned exact lesson",
+          "sample": "00000000-0000-4000-8000-000000000101"
+        }
+      ],
+      "output": "Draft",
+      "guard": "owner; when no open draft, basis and edit_id=null distinguished from stored DRAFT; draft-only legal"
+    },
+    {
+      "id": "A11",
+      "method": "PUT",
+      "path": "/v1/lessons/{lesson_id}/draft",
+      "purpose": "자동·명시 임시저장",
+      "stories": [
+        "US06",
+        "US08",
+        "US09",
+        "US10",
+        "US14",
+        "US20",
+        "US26",
+        "US18"
+      ],
+      "consumers": [
+        "UI04",
+        "UI05",
+        "UIX02"
+      ],
+      "transaction": "TX01B",
+      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "necessity": "First valid save or exact CAS update to DRAFT; no separate source object or implicit latest.",
+      "status": "DESIGN_CANDIDATE",
+      "input": [
+        {
+          "name": "lesson_id",
+          "type": "UUID",
+          "required": true,
+          "meaning": "path; first valid save may reserve caller-proposed UUID after owner check",
+          "sample": "00000000-0000-4000-8000-000000000101"
+        },
+        {
+          "name": "base_revision",
+          "type": "Counter",
+          "required": true,
+          "meaning": "0 if no LATEST",
+          "sample": 3
+        },
+        {
+          "name": "draft_generation",
+          "type": "Counter",
+          "required": true,
+          "meaning": "current generation; never reused",
+          "sample": 3
+        },
+        {
+          "name": "content",
+          "type": "Content",
+          "required": true,
+          "meaning": "typed possibly incomplete DRAFT",
+          "sample": {
+            "schema_version": "v1",
+            "common": {
+              "lesson.title": {
+                "presence": "VALUE",
+                "value": "보컬 레슨"
+              }
+            },
+            "overrides": {}
+          }
+        },
+        {
+          "name": "save_token",
+          "type": "OpaqueId",
+          "required": false,
+          "meaning": "client save attempt; R03 max length 64; not a receipt",
+          "sample": "reg-a"
+        },
+        {
+          "name": "edit_id",
+          "type": "OpaqueId",
+          "required": "candidate guard if current DRAFT exists",
+          "meaning": "exact current edit incarnation; legacy pair/generation sufficient only if proven; additive contract HOLD",
+          "sample": "reg-a"
+        }
+      ],
+      "output": "Draft",
+      "guard": "owner + exact generation/base/current edit; same gen+1 normalized same content replay no extra write (only valid same incarnation); protect newer local edits; no silent LATEST commit"
+    },
+    {
+      "id": "A12",
+      "method": "POST",
+      "path": "/v1/lessons/{lesson_id}/latest",
+      "purpose": "명시 최신본 확정 저장",
+      "stories": [
+        "US06",
+        "US09",
+        "US12",
+        "US14",
+        "US17",
+        "US20",
+        "US26"
+      ],
+      "consumers": [
+        "UI04",
+        "UI05",
+        "UIX02"
+      ],
+      "transaction": "TX01B",
+      "contract_source": "native_contract",
+      "necessity": "Explicit LATEST commit and command receipt; not every autosave, no external effect.",
+      "status": "DESIGN_CANDIDATE",
+      "input": "existing exact draft generation/edit_id/base latest CAS and request key",
+      "output": "ScopedReceipt/Pending",
+      "guard": "Explicit commit not version archive; exact receipt and rights validation; no automatic external change; no blanket DRAFT deletion."
+    },
+    {
+      "id": "A13",
+      "method": "DELETE",
+      "path": "/v1/lessons/{lesson_id}/draft",
+      "purpose": "정확 편집본 폐기",
+      "stories": [
+        "US13"
+      ],
+      "consumers": [
+        "UI03",
+        "UI04",
+        "UIX03"
+      ],
+      "transaction": "TX01B",
+      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "necessity": "Exact DRAFT discard, preserves active lesson even if copies empty; no deletion of LATEST/APPLIED or external target.",
+      "status": "DESIGN_CANDIDATE",
+      "input": [
+        {
+          "name": "lesson_id",
+          "type": "UUID",
+          "required": true,
+          "meaning": "path",
+          "sample": "00000000-0000-4000-8000-000000000101"
+        },
+        {
+          "name": "draft_generation",
+          "type": "Counter",
+          "required": true,
+          "meaning": "query exact generation",
+          "sample": 3
+        },
+        {
+          "name": "edit_id",
+          "type": "OpaqueId",
+          "required": true,
+          "meaning": "query exact edit incarnation",
+          "sample": "reg-a"
+        }
+      ],
+      "output": "204 no body",
+      "guard": "owner; exact DRAFT only; same request after verified disposal may return 204 if no newer edit; if new edit stale 409; no automatic LATEST/APPLIED/lesson delete; no DELETE body"
+    },
+    {
+      "id": "A14",
+      "method": "POST",
+      "path": "/v1/materials",
+      "purpose": "레슨에서 사용할 자료 등록",
+      "stories": [
+        "US09",
+        "US06"
+      ],
+      "consumers": [
+        "UI04"
+      ],
+      "transaction": "TX01B",
+      "contract_source": "native material_id and media_meta; no SourceView",
+      "necessity": "Independent material upload and immutable private material reference before any lesson; owner/byte/type/rights guards.",
+      "status": "DESIGN_CANDIDATE",
+      "input": [
+        {
+          "name": "manifest",
+          "type": "object",
+          "required": true,
+          "meaning": "multipart exact part names, MIME, size, digest/rights claims; actual byte validation",
+          "sample": {
+            "part_name": "image1",
+            "rights_confirmed": true
+          }
+        },
+        {
+          "name": "binary_parts",
+          "type": "multipart bytes",
+          "required": true,
+          "meaning": "exact declared parts; limits by existing verified asset rules",
+          "sample": "synthetic-image"
+        }
+      ],
+      "output": "MaterialRef[]",
+      "guard": "owner; verify bytes/type/rights; immutable reference; no full SourceView or extra lesson version; removing reference does not imply asset purge"
+    },
+    {
+      "id": "A15",
+      "method": "GET",
+      "path": "/v1/commands/{kind}/{request_key}",
+      "purpose": "내부 명령 결과 확인",
+      "stories": [
+        "US10",
+        "US12",
+        "US14",
+        "US20",
+        "US30",
+        "US45"
+      ],
+      "consumers": [
+        "UI04",
+        "UI05",
+        "UI07",
+        "UIX02",
+        "UIX03"
+      ],
+      "transaction": "read",
+      "contract_source": "native command receipt; opaque key scoped by owner/kind; expired not no-effect",
+      "necessity": "Receipt lookup by exact owner/kind/key; 404/410 not proof of non-effect; no write or replay.",
+      "status": "DESIGN_CANDIDATE",
+      "input": [
+        {
+          "name": "kind",
+          "type": "string",
+          "required": true,
+          "meaning": "path exact existing command kind",
+          "sample": "lesson.commit"
+        },
+        {
+          "name": "request_key",
+          "type": "RequestKey",
+          "required": true,
+          "meaning": "path; authenticated owner only",
+          "sample": "save-27"
+        }
+      ],
+      "output": "Receipt / Pending / Resolution / ExpiredReceipt",
+      "guard": "404 not proof of no commit; reserved 202; expiry independent of cleanup; 410 no lesson_id; no external query or reexecution"
+    },
+    {
+      "id": "A16",
+      "method": "GET",
+      "path": "/v1/platforms",
+      "purpose": "플랫폼별 지원 업무 및 제약 조회",
+      "stories": [
+        "US15",
+        "US16",
+        "US44",
+        "US41"
+      ],
+      "consumers": [
+        "UI05",
+        "UI06",
+        "UI07"
+      ],
+      "transaction": "read",
+      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "necessity": "Stored capability/rule evidence independent of lesson/work; reuse registry, no authenticated provider poll.",
+      "status": "DESIGN_CANDIDATE",
+      "input": [
+        {
+          "name": "platform",
+          "type": "string",
+          "required": false,
+          "meaning": "optional exact selector; known registry; no arbitrary network",
+          "sample": "kmong"
+        }
+      ],
+      "output": "PlatformCapabilityView[]",
+      "guard": "pinned rule registry; capability/support/allowance/permission separate; all actual goals HOLD; guide may be included if verified"
+    },
+    {
+      "id": "A17",
+      "method": "GET",
+      "path": "/v1/lessons/{lesson_id}/registration-summary",
+      "purpose": "레슨별 업무 결과 요약",
+      "stories": [
+        "US37",
+        "US38",
+        "US39",
+        "US41",
+        "US43",
+        "US30"
+      ],
+      "consumers": [
+        "UI03",
+        "UI06",
+        "UI07"
+      ],
+      "transaction": "read",
+      "contract_source": "native_contract",
+      "necessity": "Lesson-scoped complete-scope goal aggregate and per-goal page; H9 owner list insufficient, share work query. No aggregate table.",
+      "status": "DESIGN_CANDIDATE",
+      "input": "owned lesson_id; bounded page and exact summary scope",
+      "output": "GoalSummary",
+      "guard": "FC03 complete declared scope, ended accepted counts only; failed/unknown/not_reached separate; no aggregate table."
+    },
+    {
+      "id": "A18",
+      "method": "GET",
+      "path": "/v1/lessons/{lesson_id}/registered",
+      "purpose": "레슨별 마지막 독립 확인값",
+      "stories": [
+        "US07",
+        "US39",
+        "US40"
+      ],
+      "consumers": [
+        "UI03",
+        "UI07",
+        "UIX04"
+      ],
+      "transaction": "read",
+      "contract_source": "native_contract",
+      "necessity": "Current bound per-lesson confirmed facts and FC05 advisory; independent from LATEST and latest query attempt; lazy projection no extra external read.",
+      "status": "DESIGN_CANDIDATE",
+      "input": "owned lesson_id; optional authorized evidence projection",
+      "output": "AppliedProjectionV09",
+      "guard": "FC03/05 exact binding/field/time and advisory only; no automatic fanout or provider read."
+    },
+    {
+      "id": "A19",
+      "method": "GET",
+      "path": "/v1/external-accounts",
+      "purpose": "자체 계정의 외부 연결 목록",
+      "stories": [
+        "US23",
+        "US46"
+      ],
+      "consumers": [
+        "UI03",
+        "UI05",
+        "UI08"
+      ],
+      "transaction": "read",
+      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "necessity": "Own external account list and link states separate from own account/target; reuse stored account query.",
+      "status": "DESIGN_CANDIDATE",
+      "input": [
+        {
+          "name": "page",
+          "type": "Page",
+          "required": false,
+          "meaning": "owner-scoped, platform filter allowed",
+          "sample": {
+            "limit": 20
+          }
+        }
+      ],
+      "output": "ExternalAccountList",
+      "guard": "internal stored verified identity/link state only, no new login"
+    },
+    {
+      "id": "A20",
+      "method": "POST",
+      "path": "/v1/external-accounts",
+      "purpose": "검증된 외부 계정 연결",
+      "stories": [
+        "US23",
+        "US46"
+      ],
+      "consumers": [
+        "UI05",
+        "UI08",
+        "UIX01"
+      ],
+      "transaction": "TX03A",
+      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "necessity": "Verified external account link; proof/owner/environment/canonical identity and actual HOLD; not H6 authentication itself.",
+      "status": "DESIGN_CANDIDATE",
+      "input": [
+        {
+          "name": "request_key",
+          "type": "RequestKey",
+          "required": true,
+          "meaning": "exact internal relation mutation",
+          "sample": "save-27"
+        },
+        {
+          "name": "identity_scope",
+          "type": "IdentityScope",
+          "required": true,
+          "meaning": "verified access generation + account identity; server derived proof",
+          "sample": {
+            "access_id": "access-a",
+            "session_generation": 1,
+            "external_account_id": "account-a",
+            "target_id": "target-a"
+          }
+        },
+        {
+          "name": "approved",
+          "type": "boolean",
+          "required": true,
+          "meaning": "explicit exact link intention",
+          "sample": true
+        }
+      ],
+      "output": "ExternalAccountView or Pending",
+      "guard": "owner, exact verified identity and current permission to link; session != relation; duplicate account binding protection; actual external prerequisites HOLD"
+    },
+    {
+      "id": "A21",
+      "method": "POST",
+      "path": "/v1/external-accounts/{account_id}/disconnection",
+      "purpose": "외부 계정 연결 해제",
+      "stories": [
+        "US46",
+        "US47"
+      ],
+      "consumers": [
+        "UI08",
+        "UIX03"
+      ],
+      "transaction": "TX05A",
+      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "necessity": "Disconnect external account, exact affected binding/access/work scope; not external delete or own logout.",
+      "status": "DESIGN_CANDIDATE",
+      "input": [
+        {
+          "name": "account_id",
+          "type": "OpaqueId",
+          "required": true,
+          "meaning": "path exact verified link",
+          "sample": "reg-a"
+        },
+        {
+          "name": "request_key",
+          "type": "RequestKey",
+          "required": true,
+          "meaning": "internal mutation",
+          "sample": "save-27"
+        },
+        {
+          "name": "impact_ref",
+          "type": "OpaqueId",
+          "required": true,
+          "meaning": "exact scope and consequence from stored assessment",
+          "sample": "reg-a"
+        },
+        {
+          "name": "approved",
+          "type": "boolean",
+          "required": true,
+          "meaning": "explicit scope",
+          "sample": true
+        }
+      ],
+      "output": "Receipt / Pending + access cleanup state",
+      "guard": "owner; recheck affected links/works; no external object delete; immediate actual rights loss handled independently; H04"
+    },
+    {
+      "id": "A22",
+      "method": "POST",
+      "path": "/v1/works/{work_id}/target-discovery",
+      "purpose": "준비 중 명시적 대상 탐색",
+      "stories": [
+        "US24",
+        "US25",
+        "US26"
+      ],
+      "consumers": [
+        "UI05"
+      ],
+      "transaction": "TX03A/TX04A",
+      "contract_source": "native_contract",
+      "necessity": "Explicit support DISCOVERY, not accepted READ/STATUS/EFFECT or stored GET; FC02 exact purpose and no write.",
+      "status": "DESIGN_CANDIDATE",
+      "input": "owned work_id + exact unaccepted goal_id, selection_change_no, QueryRequest(DISCOVERY), request key when needed",
+      "output": "authorized DiscoveryProjection + QueryReceipt when recorded",
+      "guard": "No accepted READ or mutation; exact scope rights/account/environment; no arbitrary URL, no inferred target."
+    },
+    {
+      "id": "A23",
+      "method": "POST",
+      "path": "/v1/lessons/{lesson_id}/targets",
+      "purpose": "정확 외부 등록물과 레슨 연결",
+      "stories": [
+        "US25",
+        "US46"
+      ],
+      "consumers": [
+        "UI03",
+        "UI05",
+        "UI08"
+      ],
+      "transaction": "TX03A",
+      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "necessity": "Exact lesson-target association with independently verified identity and binding; no external registration.",
+      "status": "DESIGN_CANDIDATE",
+      "input": [
+        {
+          "name": "lesson_id",
+          "type": "UUID",
+          "required": true,
+          "meaning": "path",
+          "sample": "00000000-0000-4000-8000-000000000101"
+        },
+        {
+          "name": "target_id",
+          "type": "OpaqueId",
+          "required": true,
+          "meaning": "verified target; not search candidate",
+          "sample": "reg-a"
+        },
+        {
+          "name": "request_key",
+          "type": "RequestKey",
+          "required": true,
+          "meaning": "link command",
+          "sample": "save-27"
+        },
+        {
+          "name": "identity_scope",
+          "type": "IdentityScope",
+          "required": true,
+          "meaning": "verified exact scope and binding evidence",
+          "sample": {
+            "access_id": "access-a",
+            "session_generation": 1,
+            "external_account_id": "account-a",
+            "target_id": "target-a"
+          }
+        },
+        {
+          "name": "approved",
+          "type": "boolean",
+          "required": true,
+          "meaning": "explicit link intent",
+          "sample": true
+        }
+      ],
+      "output": "LinkView or Pending",
+      "guard": "owner + verified target/account + shared scope; exclusive vs shared exact binding; not external change, not APPLIED update; reattach new binding incarnation"
+    },
+    {
+      "id": "A24",
+      "method": "POST",
+      "path": "/v1/lessons/{lesson_id}/targets/{target_id}/disconnection",
+      "purpose": "레슨과 외부 대상 연결 해제",
+      "stories": [
+        "US46",
+        "US47"
+      ],
+      "consumers": [
+        "UI03",
+        "UI08",
+        "UIX03"
+      ],
+      "transaction": "TX05A",
+      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "necessity": "Disconnect exact lesson-target binding only; other links/external object remain.",
+      "status": "DESIGN_CANDIDATE",
+      "input": [
+        {
+          "name": "lesson_id",
+          "type": "UUID",
+          "required": true,
+          "meaning": "path",
+          "sample": "00000000-0000-4000-8000-000000000101"
+        },
+        {
+          "name": "target_id",
+          "type": "OpaqueId",
+          "required": true,
+          "meaning": "path",
+          "sample": "reg-a"
+        },
+        {
+          "name": "binding_token",
+          "type": "OpaqueId",
+          "required": true,
+          "meaning": "exact current nonsecret incarnation guard",
+          "sample": "reg-a"
+        },
+        {
+          "name": "request_key",
+          "type": "RequestKey",
+          "required": true,
+          "meaning": "link termination",
+          "sample": "save-27"
+        },
+        {
+          "name": "impact_ref",
+          "type": "OpaqueId",
+          "required": true,
+          "meaning": "exact affected scope",
+          "sample": "reg-a"
+        },
+        {
+          "name": "approved",
+          "type": "boolean",
+          "required": true,
+          "meaning": "explicit",
+          "sample": true
+        }
+      ],
+      "output": "Receipt / Pending",
+      "guard": "owner; affected active work and protection; remove current APPLIED only for exact binding; preserve history; no external deletion"
+    },
+    {
+      "id": "A25",
+      "method": "GET",
+      "path": "/v1/works/{work_id}/history",
+      "purpose": "업무 관련 이력·근거 조회",
+      "stories": [
+        "US38",
+        "US40",
+        "US41",
+        "US42"
+      ],
+      "consumers": [
+        "UI07",
+        "UIX04"
+      ],
+      "transaction": "read",
+      "contract_source": "native_contract",
+      "necessity": "Paged restricted historical evidence by work; share history reader with A18/A32 but raw events and current facts differ.",
+      "status": "DESIGN_CANDIDATE",
+      "input": "owned work_id; bounded page; optional exact goal_id/effect_id",
+      "output": "authorized HistoryProjection",
+      "guard": "Stored only; exact evidence/proof scope; no raw secret, no complete old lesson archive."
+    },
+    {
+      "id": "A26",
+      "method": "GET",
+      "path": "/v1/lessons/{lesson_id}/deletion-impact",
+      "purpose": "레슨 관리 종료 영향 조회",
+      "stories": [
+        "US45"
+      ],
+      "consumers": [
+        "UI03",
+        "UIX03"
+      ],
+      "transaction": "read",
+      "contract_source": "single typed impact evaluator with distinct operation, exact affected resources, authorization and recheck",
+      "necessity": "Preview internal lesson retirement, external objects remain; shared typed impact evaluator.",
+      "status": "DESIGN_CANDIDATE",
+      "input": [
+        {
+          "name": "lesson_id",
+          "type": "UUID",
+          "required": true,
+          "meaning": "path",
+          "sample": "00000000-0000-4000-8000-000000000101"
+        }
+      ],
+      "output": "Impact",
+      "guard": "owner; internal read; external objects remain unless independently deleted; exact current affected refs/blockers"
+    },
+    {
+      "id": "A27",
+      "method": "POST",
+      "path": "/v1/lessons/{lesson_id}/retirement",
+      "purpose": "레슨 관리 종료",
+      "stories": [
+        "US45"
+      ],
+      "consumers": [
+        "UI03",
+        "UIX03"
+      ],
+      "transaction": "TX05A",
+      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "necessity": "Internal lesson retirement (H04), scoped impact revalidation; not draft discard or external deletion.",
+      "status": "DESIGN_CANDIDATE",
+      "input": [
+        {
+          "name": "lesson_id",
+          "type": "UUID",
+          "required": true,
+          "meaning": "path",
+          "sample": "00000000-0000-4000-8000-000000000101"
+        },
+        {
+          "name": "request_key",
+          "type": "RequestKey",
+          "required": true,
+          "meaning": "internal delete command",
+          "sample": "save-27"
+        },
+        {
+          "name": "base_revision",
+          "type": "Counter",
+          "required": true,
+          "meaning": "legacy latest basis, 0 valid if none",
+          "sample": 3
+        },
+        {
+          "name": "impact_ref",
+          "type": "OpaqueId",
+          "required": true,
+          "meaning": "current exact impact",
+          "sample": "reg-a"
+        },
+        {
+          "name": "approved",
+          "type": "boolean",
+          "required": true,
+          "meaning": "explicit approved true",
+          "sample": true
+        }
+      ],
+      "output": "Receipt / Pending",
+      "guard": "owner; recheck exact impact, collision restrictions and existing work safety; only logical delete after required cleanup; no cascade/external delete; H04"
+    },
+    {
+      "id": "A28",
+      "method": "GET",
+      "path": "/v1/account/deletion-impact",
+      "purpose": "자체 계정 삭제 영향 조회",
+      "stories": [
+        "US47"
+      ],
+      "consumers": [
+        "UI08",
+        "UIX03"
+      ],
+      "transaction": "read",
+      "contract_source": "single typed impact evaluator with distinct operation, exact affected resources, authorization and recheck",
+      "necessity": "Own account retirement impact, recent own auth as needed; shared impact evaluator with separate permission and scope.",
+      "status": "DESIGN_CANDIDATE",
+      "input": [],
+      "output": "Impact",
+      "guard": "owner and recent verified own authentication as needed; exact owned objects/access/history scope"
+    },
+    {
+      "id": "A29",
+      "method": "POST",
+      "path": "/v1/account/retirement",
+      "purpose": "자체 계정 삭제 요청",
+      "stories": [
+        "US47"
+      ],
+      "consumers": [
+        "UI08",
+        "UIX03"
+      ],
+      "transaction": "TX05A",
+      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "necessity": "Own account retirement and access loss/cleanup; not session logout or external disconnect.",
+      "status": "DESIGN_CANDIDATE",
+      "input": [
+        {
+          "name": "request_key",
+          "type": "RequestKey",
+          "required": true,
+          "meaning": "owner-scoped delete command",
+          "sample": "save-27"
+        },
+        {
+          "name": "impact_ref",
+          "type": "OpaqueId",
+          "required": true,
+          "meaning": "exact fresh impact",
+          "sample": "reg-a"
+        },
+        {
+          "name": "approved",
+          "type": "boolean",
+          "required": true,
+          "meaning": "explicit true",
+          "sample": true
+        }
+      ],
+      "output": "Receipt / Pending (no reactivation for receipt)",
+      "guard": "owner + verified own identity; revalidate impact; disable access on accepted deletion; cleanup separate; after loss of access no unowned lookup; safe recovery/receipt projection H04"
+    },
+    {
+      "id": "A30",
+      "method": "POST",
+      "path": "/v1/access-contexts/{access_id}/revocations",
+      "purpose": "정확 외부 접근 철회",
+      "stories": [
+        "US48"
+      ],
+      "consumers": [
+        "UI07",
+        "UI08",
+        "UIX03"
+      ],
+      "transaction": "TX05A/TX03A",
+      "contract_source": "existing independent A-route semantic input/output only; use native exact identity/content types; not legacy schema requirement",
+      "necessity": "Revoke exact access generation/context; not account unlink or close viewer; separate permission loss.",
+      "status": "DESIGN_CANDIDATE",
+      "input": [
+        {
+          "name": "access_id",
+          "type": "OpaqueId",
+          "required": true,
+          "meaning": "path nonsecret identity",
+          "sample": "reg-a"
+        },
+        {
+          "name": "session_generation",
+          "type": "Counter",
+          "required": true,
+          "meaning": "exact current generation",
+          "sample": 3
+        },
+        {
+          "name": "request_key",
+          "type": "RequestKey",
+          "required": true,
+          "meaning": "internal revoke command",
+          "sample": "save-27"
+        }
+      ],
+      "output": "AccessView / Pending",
+      "guard": "owner; immediately block further affected access/permits; actual disposal separate; not general cancellation or rollback; H6 prestart close unchanged; external server revoke actual allowed route HOLD"
+    },
+    {
+      "id": "A31",
+      "method": "GET",
+      "path": "/v1/targets/{target_id}/deletion-impact",
+      "purpose": "외부 대상 삭제 영향 조회",
+      "stories": [
+        "US33"
+      ],
+      "consumers": [
+        "UI03",
+        "UI05",
+        "UIX03"
+      ],
+      "transaction": "read",
+      "contract_source": "single typed impact evaluator with distinct operation, exact affected resources, authorization and recheck",
+      "necessity": "External deletion impact, exact target/shared scope, no write or network; must not reuse lesson retirement impact.",
+      "status": "DESIGN_CANDIDATE",
+      "input": [
+        {
+          "name": "target_id",
+          "type": "OpaqueId",
+          "required": true,
+          "meaning": "path exact verified target",
+          "sample": "reg-a"
+        }
+      ],
+      "output": "Impact",
+      "guard": "owner; internal stored scope only; if fresh external fact needed separate permitted support query A22; no mutation; shared scope"
+    },
+    {
+      "id": "A32",
+      "method": "GET",
+      "path": "/v1/targets/{target_id}/observations/latest",
+      "purpose": "정확 대상의 저장 관측 조회",
+      "stories": [
+        "US34",
+        "US38",
+        "US39",
+        "US42"
+      ],
+      "consumers": [
+        "UI03",
+        "UI05",
+        "UI07",
+        "UIX04"
+      ],
+      "transaction": "read",
+      "contract_source": "native_contract",
+      "necessity": "Stored exact query receipt, purpose/effect/access/proof distinct from APPLIED; FC02 targetless effect via H8/A25; shared history reader.",
+      "status": "DESIGN_CANDIDATE",
+      "input": "owned target_id + explicit purpose STATUS/EFFECT + canonical PriorEffect if EFFECT; exact paths",
+      "output": "ObservationProjection",
+      "guard": "Stored only; exact target and query context; targetless effect W05/A25; no external read."
+    },
+    {
+      "id": "A33",
+      "method": "GET",
+      "path": "/v1/external-accounts/{account_id}/disconnection-impact",
+      "purpose": "외부 계정 연결 해제 영향 확인",
+      "stories": [
+        "US46",
+        "US47"
+      ],
+      "consumers": [
+        "UI08",
+        "UIX03"
+      ],
+      "transaction": "read",
+      "contract_source": "single typed impact evaluator with distinct operation, exact affected resources, authorization and recheck",
+      "necessity": "External account disconnect impact (related links, access, works), no external login; separate scope.",
+      "status": "DESIGN_CANDIDATE",
+      "input": [
+        {
+          "name": "account_id",
+          "type": "OpaqueId",
+          "required": true,
+          "meaning": "path exact current relation",
+          "sample": "reg-a"
+        }
+      ],
+      "output": "Impact",
+      "guard": "owner; read stored exact affected scope; no external login"
+    },
+    {
+      "id": "A34",
+      "method": "GET",
+      "path": "/v1/lessons/{lesson_id}/targets/{target_id}/disconnection-impact",
+      "purpose": "레슨과 외부 대상 연결 해제 영향 확인",
+      "stories": [
+        "US46",
+        "US47"
+      ],
+      "consumers": [
+        "UI03",
+        "UI08",
+        "UIX03"
+      ],
+      "transaction": "read",
+      "contract_source": "single typed impact evaluator with distinct operation, exact affected resources, authorization and recheck",
+      "necessity": "Exact lesson-target binding disconnect impact; cannot widen to whole external account or actual object delete.",
+      "status": "DESIGN_CANDIDATE",
+      "input": [
+        {
+          "name": "lesson_id",
+          "type": "UUID",
+          "required": true,
+          "meaning": "path",
+          "sample": "00000000-0000-4000-8000-000000000101"
+        },
+        {
+          "name": "target_id",
+          "type": "OpaqueId",
+          "required": true,
+          "meaning": "path",
+          "sample": "reg-a"
+        }
+      ],
+      "output": "Impact",
+      "guard": "owner; exact binding and related active work; no external change"
+    },
+    {
+      "id": "A35",
+      "method": "POST",
+      "path": "/v1/lesson-structure",
+      "purpose": "플랫폼 선택 전 정보 후보 구조화",
+      "stories": [
+        "US18"
+      ],
+      "consumers": [
+        "UI04",
+        "UI05"
+      ],
+      "transaction": "no durable write",
+      "contract_source": "native_contract",
+      "necessity": "Only when user chooses server-assisted unstructured input; before any platform/lesson persistence. H1/H4/A11 not interchangeable without needless durable write or platform selection. No mandatory extra call/screen/table.",
+      "status": "DESIGN_CANDIDATE",
+      "input": "StructureRequest",
+      "output": "StructureResponse",
+      "guard": "Optional stateless computation; A14 material refs when needed; no source ID, no lesson/work create, no automatic save; explicit selection by user."
+    }
+  ],
+  "transactions": [
+    {
+      "id": "TX01A",
+      "name": "자체 계정 및 설정",
+      "actions": [
+        "A-003",
+        "A-006",
+        "A-018"
+      ],
+      "tables": [
+        "accounts",
+        "history"
+      ],
+      "atomic": "정확 주체 및 자체 인증, 대상 세션/설정; 외부 비밀 저장 금지",
+      "gaps": "자체 인증 제공자·세션 세부"
+    },
+    {
+      "id": "TX01B",
+      "name": "저장본·자료 참조·명령",
+      "actions": [
+        "B-020",
+        "B-021",
+        "B-023",
+        "B-032",
+        "W05-Q07"
+      ],
+      "tables": [
+        "lessons",
+        "materials",
+        "command_records",
+        "history"
+      ],
+      "atomic": "소유·생애주기·edit_id/CAS·정확 본/참조·영수증 원자성; B-023 자체로 DRAFT 자동 삭제 금지",
+      "gaps": "edit_id, 동시 참조/락, 영수증 투영"
+    },
+    {
+      "id": "TX02A",
+      "name": "준비·승인",
+      "actions": [
+        "D-002",
+        "G-012",
+        "G-016",
+        "G-017",
+        "W05-Q01"
+      ],
+      "tables": [
+        "works",
+        "lessons",
+        "materials",
+        "history"
+      ],
+      "atomic": "정확 적용값·대상·규칙/출처·권리·효과 승인; 순수 조회는 요청 범위, 변경 승인·LATEST 불필요",
+      "gaps": "I2 무손실, H4/H5 기존 계약 유지·대안 채택 HOLD"
+    },
+    {
+      "id": "TX02B",
+      "name": "개별 목표 수락",
+      "actions": [
+        "G-021",
+        "G-022",
+        "W05-Q07"
+      ],
+      "tables": [
+        "works",
+        "command_records",
+        "lessons",
+        "materials",
+        "history",
+        "external_accounts",
+        "external_targets",
+        "access_contexts"
+      ],
+      "atomic": "삭제 gate·정확 목표·승인/명시 조회·고정 입력·ST01/02/03 초기화·영수증; 일부 수락 지원",
+      "gaps": "목표별 admission, legacy source/registration/job/revision/H8"
+    },
+    {
+      "id": "TX03A",
+      "name": "인증·효과 전 실행 보호",
+      "actions": [
+        "E-101",
+        "H-001",
+        "H-005",
+        "N12"
+      ],
+      "tables": [
+        "external_accounts",
+        "external_targets",
+        "access_contexts",
+        "works",
+        "history",
+        "lessons",
+        "command_records"
+      ],
+      "atomic": "정확 계정·권한·세대·범위·lease·durable fence·one-shot permit; 외부 호출 중 DB lock 금지",
+      "gaps": "scope proof·global claim·effect key·lease/permit; SNS/실제 외부 HOLD"
+    },
+    {
+      "id": "TX04A",
+      "name": "관측·판정·반영",
+      "actions": [
+        "I-002",
+        "I-005",
+        "I-021",
+        "I-023",
+        "J-004",
+        "J-017"
+      ],
+      "tables": [
+        "works",
+        "lessons",
+        "external_targets",
+        "history",
+        "command_records"
+      ],
+      "atomic": "정확 범위/환경/시점/귀속·독립 근거와 현재/역사 연결 구별; 종료 결과·phase 정합, ENDED 불변",
+      "gaps": "증거 자격·역사 연결·활성 APPLIED, FAILED/NOT_REACHED 투영"
+    },
+    {
+      "id": "TX05A",
+      "name": "삭제·정리",
+      "actions": [
+        "K-025",
+        "K-005",
+        "K-006",
+        "K-023",
+        "N16",
+        "K-030",
+        "K-034",
+        "K-101"
+      ],
+      "tables": [
+        "accounts",
+        "lessons",
+        "materials",
+        "access_contexts",
+        "external_accounts",
+        "external_targets",
+        "works",
+        "history",
+        "command_records"
+      ],
+      "atomic": "영향 gate와 신규 수락 경합·기존 업무 안전 종료·참조 보호; 권한 상실 즉시 차단; 정리 전 DELETING",
+      "gaps": "impact/affected refs/blockers·anchor·보존/백업·실제 파기"
+    }
+  ],
+  "components": [
+    {
+      "id": "AC01",
+      "name": "Web UI / VIEWER client",
+      "authority": "no canonical state; local unsaved edit only; no external credential collection",
+      "placement": "user browser",
+      "rule": "UI and memory-only viewer, no source UI"
+    },
+    {
+      "id": "AC02",
+      "name": "HTTP / own identity / composition",
+      "authority": "authenticated caller and exact input; no effect completion authority",
+      "placement": "application process",
+      "rule": "native route/schema and own owner boundary"
+    },
+    {
+      "id": "AC03",
+      "name": "CO / work and lesson application",
+      "authority": "CO authorizes state transitions; STORE makes them durable",
+      "placement": "application process",
+      "rule": "work/goal coordinator; no source-derived registration authority"
+    },
+    {
+      "id": "AC04",
+      "name": "KNOW / profile registry",
+      "authority": "pinned registry and rules; no automatic actual activation",
+      "placement": "application process",
+      "rule": "immutable goal/profile/rules registry; no rule DB"
+    },
+    {
+      "id": "AC05",
+      "name": "PREP / data preparation",
+      "authority": "deterministic typed validation and candidate facts, not approval/actual fact",
+      "placement": "application process; optional approved model provider bridge",
+      "rule": "A35 transient candidates and I2 latest composition; typed values"
+    },
+    {
+      "id": "AC06",
+      "name": "RESULT / qualified evidence evaluation",
+      "authority": "pure evaluator proposes result, not writer",
+      "placement": "application process",
+      "rule": "evidence evaluation, independent result axes"
+    },
+    {
+      "id": "AC07",
+      "name": "STORE / restricted transaction gateway",
+      "authority": "atomic commits and conditional guards, no browser execution",
+      "placement": "application process + database connection",
+      "rule": "nine native relations, atomic CAS/receipt/claim/evidence"
+    },
+    {
+      "id": "AC08",
+      "name": "EXEC / runtime facade and dispatch broker",
+      "authority": "scoped runtime context, permit and observation; no lifecycle writer outside STORE",
+      "placement": "application-side runtime facade, isolated execution boundary",
+      "rule": "auth-only or exact work/goal; permit/fence"
+    },
+    {
+      "id": "AC09",
+      "name": "Isolated remote browser / platform adapters",
+      "authority": "trusted operation observation subject to qualification; no product state authority",
+      "placement": "isolated runtime; actual HOLD",
+      "rule": "provider native operations with exact verified scope"
+    },
+    {
+      "id": "AC10",
+      "name": "Durable relational store and private material bytes",
+      "authority": "persist approved scoped data/evidence via STORE, no client/public direct access",
+      "placement": "nine domain relation candidate + private material bytes",
+      "rule": "no legacy storage assumed in new domain"
+    },
+    {
+      "id": "AC11",
+      "name": "Operations / evidence / bounded housekeeping",
+      "authority": "operational record and exact allowed safety transition requests; no automatic business effects",
+      "placement": "application internal responsibility; no separate new service assumed",
+      "rule": "history and safety housekeeping; no monitoring or new admin service"
+    }
+  ],
+  "ports": [
+    {
+      "id": "I1",
+      "input": "platform_id + goal_key + operation",
+      "output": "immutable ProfileIdentity and applicable exact manifest/rule references; support/allowance separate"
+    },
+    {
+      "id": "I2",
+      "input": "exact owned LATEST + LatestBasis, selected goal and typed work-specific answers only if information needed; A35 StructureRequest separate transient function within PREP",
+      "output": "resolved InputFields, issues, rule ref and needed provenance; comparison from existing confirmed fact; no mandatory source ID"
+    },
+    {
+      "id": "I3",
+      "input": "AuthRequest from W03",
+      "output": "AuthView + trusted runtime-only access context/permission evidence; no raw credential or grant stored"
+    },
+    {
+      "id": "I4",
+      "input": "frozen selection/work/goal and accepted_inputs, exact effect/QuerySpec and scoped permission/permit; A22 discovery separate support read",
+      "output": "qualified scoped observation/effect evidence and errors; no lifecycle writer"
+    },
+    {
+      "id": "I5",
+      "input": "exact accepted frozen scope + trusted evidence refs and comparison rule",
+      "output": "proposed goal/effect/query judgment and exact APPLIED patch; only AC03/AC07 commits"
+    }
+  ],
+  "invariants": [
+    "Only three lesson logical copies; first valid save establishes identity; empty active lesson visible and editable.",
+    "A35 optional ephemeral input; selected typed facts persist via A11/A12, no raw source archive by default. TEXT offsets are UI candidate review context only; retained proof describes actual selected/corrected value and needed material/reference, not unsupported reconstruction of raw text.",
+    "Information-dependent mutation needs exact confirmed LATEST and resolved applicable values; not all READ/DELETE/no-content operations need lesson or LATEST. Server decides goal requirements via registry.",
+    "FC04 explicit price PATCH only in stored lesson override; execution uses resolved VALUE/CLEAR; no whole group duplication or implicit unit conversion.",
+    "FC05 per-lesson APPLIED independent; same shared external target advisory only, no fanout/automatic monitoring.",
+    "FC06 independent frozen selection and accepted inputs by goal, atomic move, approval proof, current state and receipt; no historical source/snapshot; accepted phase/result distinct; precise canonical prior effect triple.",
+    "FC07 A07 sole filtered list, A09 owned presence+optional exact latest; no additional alias route required in independent design.",
+    "Exact account/target/access/claim/consent/evidence and no blind replay or real provider activation; H01~07 remain."
+  ],
+  "remaining": [
+    "Detailed interface negotiation and actual full schema/semantic validation; selected native H-function replacements do not approve actual wire.",
+    "RQ08 planning/function/end-to-end/actual readiness and value validation remains open; actual 34+8 goals HOLD."
+  ],
+  "transition": "R01-INDEPENDENT-TRANSITION-BOUNDARY-V11.md; not part of independent product necessity. No old API removal, physical migration or product change."
+}
