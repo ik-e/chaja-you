@@ -250,7 +250,7 @@
             }
           },
           "default_or_generation": "'{}'::jsonb",
-          "change_contract": "owner save DRAFT; explicit commit LATEST; exact confirmed observation APPLIED; patch current locked row, never whole stale document; exact first copy only; no empty first row; no automatic merge/rebase, preserve independent other paths",
+          "change_contract": "owner save DRAFT; explicit commit LATEST; exact confirmed observation APPLIED; patch current locked row, never whole stale document; exact first copy only; no empty first row; no automatic merge/rebase, preserve independent other paths; U05 direct explicit latest write or exact DRAFT discard, no automatic other copy change.",
           "constraints": [
             "CHECK ((copies - ARRAY['DRAFT','LATEST','APPLIED']::text[]) = '{}'::jsonb)",
             "CHECK (NOT (copies ? 'DRAFT') OR jsonb_typeof(copies->'DRAFT') = 'object')",
@@ -304,7 +304,7 @@
           "allowed_values": "integer 0..9007199254740991; lossless JSON number in candidate; server-managed generation/number; no wrap",
           "sample": 1,
           "default_or_generation": "0",
-          "change_contract": "increment on actual explicit latest change; no wrap; exact API exposure HOLD",
+          "change_contract": "increment on actual explicit LATEST content change only (initial valid LATEST becomes positive); no-change/replay preserve revision and confirmed_at; DRAFT/APPLIED mutation independent",
           "constraints": [
             "CHECK (latest_change_no >= 0)",
             "CHECK (latest_change_no <= 9007199254740991)"
@@ -1636,7 +1636,8 @@
             "ACCOUNT_SETTINGS_UPDATE",
             "DRAFT_SAVE",
             "MATERIAL_ACQUIRE",
-            "MATERIAL_RIGHTS_CHECK"
+            "MATERIAL_RIGHTS_CHECK",
+            "DRAFT_DISCARD"
           ],
           "sample": "LATEST_COMMIT",
           "default_or_generation": "none; supplied by authorized writer",
@@ -1653,7 +1654,7 @@
           "type": "text",
           "requiredness": "required",
           "meaning": "호출자 멱등 키",
-          "allowed_values": "new route lowercase UUID; legacy nonempty key only where compatible; not auth secret",
+          "allowed_values": "opaque exact non-secret per-kind key: DRAFT_SAVE save_token 1..64 Unicode scalar values; LATEST_COMMIT/DRAFT_DISCARD and other current named candidate contracts 1..256 where schema permits; no trim/case normalization; legacy/new UUID restriction only for explicitly agreed contract. Reversible URI path encoding for A15; gateway checks exact value.",
           "sample": "00000000-0000-4000-8000-000000000014",
           "default_or_generation": "none; supplied by authorized writer",
           "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
@@ -1701,7 +1702,7 @@
             "expired -> expires_at present and scope/digest/receipt minimized"
           ],
           "schema_ref": null,
-          "condition": "reserved cannot expire; rejected receipt explicitly distinguishes no_commit_proven when qualified proof exists",
+          "condition": "reserved cannot expire; terminal rejected row stores exact semantic resolution (actual rejection, FAILED_NO_COMMIT, NO_COMMIT_PROVEN) and required proof; no inferred failure or absence from transport/404/410.",
           "basis": "D01~D12; common and R02 detailed contracts"
         },
         {
@@ -1819,7 +1820,7 @@
       },
       "separation_reason": "내부 쓰기/일괄 수락 영수증·중복 방지의 독립 수명; no duplicate per-work payload",
       "lifecycle": "reserved → committed/rejected → expired minimized; unresolved reservation held",
-      "retention": "Exact unresolved command reservations and needed proof protected; expiry duration H04/policy pending; never invent universal 30d."
+      "retention": "Exact unresolved command reservations and needed proof protected; expiry duration H04/policy pending; never invent universal 30d.; U05 retain unresolved/needed proof and exact non-reuse fence, no blanket duration adopted; prior result independent of current copy."
     },
     {
       "name": "history",
