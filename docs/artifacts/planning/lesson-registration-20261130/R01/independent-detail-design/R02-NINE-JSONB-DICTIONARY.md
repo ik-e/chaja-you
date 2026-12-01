@@ -220,7 +220,7 @@ object closed fields; ref named schema; map typed dynamic keys; array; scalar; c
 | value | catalog_value | optional_or_conditional; required PRESENT only; absent ABSENT | 정확 field key로 타입 검증된 확인값 | typed by catalog field key; exact presence; no arbitrary extra values | `보컬 레슨` | authorized scoped change; schema applies at every write |
 | evidence_id | string | required; optional unless stated | 적격 history 관측 증거 | UUID; exact non-nil identity | `00000000-0000-4000-8000-000000000011` | authorized scoped change; schema applies at every write |
 | confirmed_at | string | required; optional unless stated | 실제 관측 확인 시각 | RFC3339 UTC time; finite | `2026-12-01T09:00:00Z` | authorized scoped change; schema applies at every write |
-| order_ref | string | required; optional unless stated | 관측 선후 판정 근거; timestamp alone insufficient | nonempty UTF-8; platform limits only from versioned verified rules | `mock-ordered-evidence` | authorized scoped change; schema applies at every write |
+| order_ref | string | required; optional unless stated | 관측 선후 판정 근거; timestamp alone insufficient | nonempty UTF-8; platform limits only from versioned verified rules | `mock-observation-1` | authorized scoped change; schema applies at every write |
 
 
 
@@ -243,7 +243,7 @@ object closed fields; ref named schema; map typed dynamic keys; array; scalar; c
 
 | 필드 | 타입 | 필수/조건 | 의미 | 범위 | Sample | 변경 |
 |---|---|---|---|---|---|---|
-| last_confirmed | ref:confirmed_fact | optional_or_conditional; optional unless stated | 마지막 독립 확인 사실 | defined confirmed_fact | `{"verdict":"PRESENT","value":"보컬 레슨","evidence_id":"00000000-0000-4000-8000-000000000011","confirmed_at":"2026-12-01T09:03:00Z","order_ref":"mock-ordered-evidence"}` | authorized scoped change; schema applies at every write |
+| last_confirmed | ref:confirmed_fact | optional_or_conditional; optional unless stated | 마지막 독립 확인 사실 | defined confirmed_fact | `{"verdict":"PRESENT","value":"보컬 레슨","evidence_id":"00000000-0000-4000-8000-000000000011","confirmed_at":"2026-12-01T09:03:00Z","order_ref":"mock-observation-1"}` | authorized scoped change; schema applies at every write |
 | last_observation | ref:observation_pointer | optional_or_conditional; optional unless stated | 최근 관측/불명 | defined observation_pointer | `{"applicability":"APPLICABLE","verdict":"PRESENT","evidence_id":"00000000-0000-4000-8000-000000000011","observed_at":"2026-12-01T09:03:00Z"}` | authorized scoped change; schema applies at every write |
 
 - at least one; exact field catalog key and observation scope; no guess
@@ -299,7 +299,7 @@ object closed fields; ref named schema; map typed dynamic keys; array; scalar; c
 |---|---|---|---|---|---|---|
 | DRAFT | ref:draft_copy | optional_or_conditional; optional unless stated | 편집본 | defined draft_copy | `{"content":{"schema_version":"v1","common":{"instructor.display_name":{"presence":"VALUE","value":"예시 강사"},"lesson.title":{"presence":"VALUE","value":"보컬 레슨"},"lesson.price":{"presence":"VALUE","value":{"amount":200000,"currency":"KRW","basis":"PACKAGE","sessions":4,"minutes_per_session":60}},"lesson.materials":{"presence":"VALUE","value":[{"material_id":"00000000-0000-4000-8000-000000000003","role":"LISTING_MAIN","position":0}]}},"overrides":{}},"base_latest_change_no":1,"saved_at":"2026-12-01T09:01:00Z"}` | authorized scoped change; schema applies at every write |
 | LATEST | ref:latest_copy | optional_or_conditional; optional unless stated | 명시 확정 최신본 | defined latest_copy | `{"content":{"schema_version":"v1","common":{"instructor.display_name":{"presence":"VALUE","value":"예시 강사"},"lesson.title":{"presence":"VALUE","value":"보컬 레슨"},"lesson.price":{"presence":"VALUE","value":{"amount":200000,"currency":"KRW","basis":"PACKAGE","sessions":4,"minutes_per_session":60}},"lesson.materials":{"presence":"VALUE","value":[{"material_id":"00000000-0000-4000-8000-000000000003","role":"LISTING_MAIN","position":0}]}},"overrides":{}},"confirmed_at":"2026-12-01T09:00:00Z"}` | authorized scoped change; schema applies at every write |
-| APPLIED | ref:applied_copy | optional_or_conditional; optional unless stated | 외부 반영본 | defined applied_copy | `{"targets":{"00000000-0000-4000-8000-000000000005":{"facts":{"/listing/title":{"obs.title":{"last_confirmed":{"verdict":"PRESENT","value":"보컬 레슨","evidence_id":"00000000-0000-4000-8000-000000000011","confirmed_at":"2026-12-01T09:03:00Z","order_ref":"mock-ordered-evidence"}}}}}}}` | authorized scoped change; schema applies at every write |
+| APPLIED | ref:applied_copy | optional_or_conditional; optional unless stated | 외부 반영본 | defined applied_copy | `{"targets":{"00000000-0000-4000-8000-000000000005":{"facts":{"/listing/title":{"obs.title":{"last_confirmed":{"verdict":"PRESENT","value":"보컬 레슨","evidence_id":"00000000-0000-4000-8000-000000000011","confirmed_at":"2026-12-01T09:03:00Z","order_ref":"mock-observation-1"}}}}}}}` | authorized scoped change; schema applies at every write |
 
 - keys at most three; empty copies valid; no old bodies; APPLIED only verified observations
 

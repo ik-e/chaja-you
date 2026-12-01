@@ -1,7 +1,7 @@
 {
   "id": "R02-NINE-PHYSICAL-VALIDATION-V0.4",
   "basis": "bfd16dcba0ab65b8eb551acb939dfa417231037c",
-  "status": "PARTIAL_FAIL",
+  "status": "DESIGN_SAMPLE_AND_SELECTED_CONDITIONAL_PASS_DB_HOLD",
   "initial_failures": [
     {
       "id": "DB-FIXTURE",
@@ -32,7 +32,9 @@
     }
   ],
   "repairs": [
-    "APPLIED sample proof order ref matches history"
+    "APPLIED sample proof order ref matches history",
+    "Missing current goal state explicitly rejected rather than test exception",
+    "Synchronize concrete APPLIED sample order references with fixture evidence"
   ],
   "result": {
     "counts": {
@@ -43,18 +45,8 @@
       "rows": 19
     },
     "total": 691,
-    "passed": 690,
-    "failures": [
-      {
-        "id": "R09-accepted-key-mismatch",
-        "scope": "snapshot condition",
-        "expect": "REJECT",
-        "pass": false,
-        "errors": [
-          "TEST_EXCEPTION: Cannot read properties of undefined (reading 'effects')"
-        ]
-      }
-    ],
+    "passed": 691,
+    "failures": [],
     "tests": [
       {
         "id": "SC-material_ref",
@@ -4879,9 +4871,10 @@
         "id": "R09-accepted-key-mismatch",
         "scope": "snapshot condition",
         "expect": "REJECT",
-        "pass": false,
+        "pass": true,
         "errors": [
-          "TEST_EXCEPTION: Cannot read properties of undefined (reading 'effects')"
+          "accepted key set",
+          "accepted goal current state missing"
         ]
       },
       {
@@ -4986,5 +4979,6 @@
     "split": "18/18",
     "mutants": "16/16",
     "basis": "previous turn rerun from same repo scripts; not rerun in this tool call"
-  }
+  },
+  "validation_commit_basis": "2deb3037a8ce6b46cf218612aedb66bcdd3d9451"
 }
