@@ -11231,8 +11231,77 @@
             "content"
           ],
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "const": "UPDATE_CONTENT"
+            },
+            "request_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "base_revision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "content": {
+              "$ref": "#/$defs/LessonContent"
+            },
+            "draft_generation": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "edit_id": {
+              "$ref": "#/$defs/UUID"
+            },
+            "rebase": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "mode",
+            "request_key",
+            "base_revision",
+            "content"
+          ],
+          "additionalProperties": false,
+          "dependentRequired": {
+            "draft_generation": [
+              "edit_id"
+            ],
+            "edit_id": [
+              "draft_generation"
+            ]
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "rebase": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "rebase"
+                ]
+              },
+              "then": {
+                "required": [
+                  "draft_generation",
+                  "edit_id"
+                ]
+              }
+            }
+          ],
+          "description": "No draft pair means selected current LATEST/blank editing basis, independent of DRAFT. Pair means exact selected DRAFT basis; rebase=true only resolved explicit selection of current latest when actual stale draft conflict."
         }
-      ]
+      ],
+      "description": "Explicit LATEST only; direct update no mandatory intermediate draft. Exact selected input and verified basis; no automatic draft disposal or external approval."
     },
     "DraftDiscard": {
       "type": "object",
@@ -11244,11 +11313,17 @@
         },
         "edit_id": {
           "$ref": "#/$defs/UUID"
+        },
+        "request_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
         }
       },
       "required": [
         "draft_generation",
-        "edit_id"
+        "edit_id",
+        "request_key"
       ],
       "additionalProperties": false
     },
@@ -11391,7 +11466,8 @@
           "type": "string",
           "enum": [
             "REJECTED",
-            "NO_COMMIT_PROVEN"
+            "NO_COMMIT_PROVEN",
+            "FAILED_NO_COMMIT"
           ]
         },
         "proof_refs": {
@@ -11413,9 +11489,15 @@
           "if": {
             "properties": {
               "kind": {
-                "const": "NO_COMMIT_PROVEN"
+                "enum": [
+                  "NO_COMMIT_PROVEN",
+                  "FAILED_NO_COMMIT"
+                ]
               }
-            }
+            },
+            "required": [
+              "kind"
+            ]
           },
           "then": {
             "properties": {
@@ -11560,8 +11642,16 @@
             "required": [
               "lesson_id",
               "latest_change_no",
-              "draft_generation"
-            ]
+              "draft_generation",
+              "changed"
+            ],
+            "properties": {
+              "latest_change_no": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            }
           }
         },
         {
@@ -11921,6 +12011,57 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "DRAFT_DISCARD"
+              },
+              "state": {
+                "const": "COMMITTED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "lesson_id",
+              "edit_id",
+              "draft_generation",
+              "changed"
+            ],
+            "properties": {
+              "draft_generation": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "changed": {
+                "const": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "DRAFT_SAVE",
+                  "LATEST_COMMIT",
+                  "DRAFT_DISCARD"
+                ]
+              },
+              "state": {
+                "const": "REJECTED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "resolution"
+            ]
+          }
         }
       ]
     },
@@ -11938,7 +12079,8 @@
         "command_id",
         "state"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Durable reservation unresolved, not terminal commit or rejection and not a delivery guarantee."
     },
     "ExpiredReceipt": {
       "type": "object",
@@ -13724,7 +13866,8 @@
         "ACCOUNT_SETTINGS_UPDATE",
         "DRAFT_SAVE",
         "MATERIAL_ACQUIRE",
-        "MATERIAL_RIGHTS_CHECK"
+        "MATERIAL_RIGHTS_CHECK",
+        "DRAFT_DISCARD"
       ]
     },
     "DiscoveryResult": {
@@ -15858,7 +16001,8 @@
         "verdict",
         "evidence_id"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Wire projection uses kind from command row; per-kind required fields and resolution conditions enforced by gateway. Old receipt never current copy or response delivery."
     },
     "Store_record_source": {
       "type": "object",
@@ -17717,21 +17861,47 @@
           "type": "string",
           "enum": [
             "REJECTED",
-            "NO_COMMIT_PROVEN"
+            "NO_COMMIT_PROVEN",
+            "FAILED_NO_COMMIT"
           ]
         },
         "proof_refs": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/UUID"
-          }
+          },
+          "uniqueItems": true
         }
       },
       "required": [
         "kind",
         "proof_refs"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "NO_COMMIT_PROVEN",
+                  "FAILED_NO_COMMIT"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "proof_refs": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
     },
     "Store_account_check": {
       "type": "object",
@@ -18164,7 +18334,8 @@
             }
           }
         }
-      ]
+      ],
+      "description": "Exact authorized current owned ACTIVE lesson basis only; used for draft save, latest commit, discard. Not historical receipt; no foreign/inactive object disclosure."
     },
     "DraftSaveError": {
       "oneOf": [
@@ -18187,7 +18358,8 @@
         {
           "$ref": "#/$defs/DraftBasisConflict"
         }
-      ]
+      ],
+      "description": "Scoped storage write error (A11/A12/A13). Typed current basis conflict or safe generic Problem; command key conflict distinct from basis conflict; consult exact A15 result when uncertain."
     },
     "MaterialCommandResult": {
       "type": "object",
@@ -18247,6 +18419,48 @@
               ]
             }
           }
+        }
+      ]
+    },
+    "LatestCommitResult": {
+      "oneOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ScopedReceipt"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "const": "LATEST_COMMIT"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "$ref": "#/$defs/Pending"
+        }
+      ]
+    },
+    "DraftDiscardResult": {
+      "oneOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ScopedReceipt"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "const": "DRAFT_DISCARD"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "$ref": "#/$defs/Pending"
         }
       ]
     }
