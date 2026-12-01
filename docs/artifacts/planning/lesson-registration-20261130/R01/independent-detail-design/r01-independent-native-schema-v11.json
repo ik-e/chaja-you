@@ -10702,7 +10702,9 @@
           "type": "boolean"
         }
       },
-      "required": [],
+      "required": [
+        "preview_enabled"
+      ],
       "additionalProperties": false
     },
     "AccountView": {
@@ -10820,34 +10822,74 @@
       "additionalProperties": false
     },
     "RecoveryView": {
-      "type": "object",
-      "properties": {
-        "stage": {
-          "type": "string",
-          "enum": [
-            "REQUEST",
-            "VERIFY",
-            "COMPLETE"
-          ]
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "stage": {
+              "const": "REQUEST"
+            }
+          },
+          "required": [
+            "stage"
+          ],
+          "additionalProperties": false
         },
-        "challenge_ref": {
-          "type": "string",
-          "minLength": 1
+        {
+          "type": "object",
+          "properties": {
+            "stage": {
+              "const": "VERIFY"
+            },
+            "challenge_ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "stage",
+            "challenge_ref"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "stage": {
+              "const": "COMPLETE"
+            }
+          },
+          "required": [
+            "stage"
+          ],
+          "additionalProperties": false
         }
-      },
-      "required": [
-        "stage"
-      ],
-      "additionalProperties": false
+      ]
     },
     "SettingsPatch": {
       "type": "object",
       "properties": {
+        "request_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
         "patch": {
-          "$ref": "#/$defs/Settings"
+          "type": "object",
+          "properties": {
+            "preview_enabled": {
+              "type": "boolean"
+            },
+            "local_restore_enabled": {
+              "type": "boolean"
+            }
+          },
+          "minProperties": 1,
+          "additionalProperties": false
         }
       },
       "required": [
+        "request_key",
         "patch"
       ],
       "additionalProperties": false
@@ -13428,7 +13470,8 @@
         "TARGET_UNLINK",
         "LESSON_RETIRE",
         "ACCOUNT_RETIRE",
-        "ACCESS_REVOKE"
+        "ACCESS_REVOKE",
+        "ACCOUNT_SETTINGS_UPDATE"
       ]
     },
     "DiscoveryResult": {
@@ -17650,6 +17693,27 @@
     },
     "Store_impact_locator": {
       "$ref": "#/$defs/ImpactLocator"
+    },
+    "SettingsUpdateResult": {
+      "oneOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ScopedReceipt"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "const": "ACCOUNT_SETTINGS_UPDATE"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "$ref": "#/$defs/Pending"
+        }
+      ]
     }
   }
 }
