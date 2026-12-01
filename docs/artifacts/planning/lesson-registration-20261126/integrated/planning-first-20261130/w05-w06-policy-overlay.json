@@ -1,6 +1,6 @@
 {
   "id": "W05-W06-SEMANTIC-POLICY-OVERLAY-20261201",
-  "status": "review_candidate_not_product_activation",
+  "status": "approved_common_policy_application_branch_only_consumer_review_pending",
   "source_refs": [
     {
       "path": "w05-flow-dependencies.json",
@@ -42,6 +42,12 @@
       "target": "W05 user journey v3 / EP01~12 / R02 mapping",
       "rule": "v3 시간 순서/권한/결과/부분 효과/삭제/후속 조회 의미 보완과 정책 정확 영향 경계 적용. 기존 W05 원장은 보존하고 정확 세부 효과 후보는 미검증 유지.",
       "scope": "review candidate; no product activation"
+    },
+    {
+      "id": "OV05",
+      "target": "CP-02/03/04/06/07/10/11/12/13/14; EP01~12; PV01~08 연결 상태·흐름·스토리",
+      "rule": "이번 승인 공통 판단은 common-policy-ledger.json의 유지 항목 및 참조 정본, w06-error-response-policy.json의 현재 적용 문구를 사용. PV별 정확 상태/동작·스토리·흐름 참조는 ledger.semantic_application. 기존 OV01~04 및 AM/INT의 의미 유지; 세부 미결은 H01~07 최신 처리 범위. 무변경·재인증/인증 공유의 공통 조건 확정은 플랫폼별 허용/활성 아님. 신규 enum/업무/저장본을 강제하지 않는다.",
+      "scope": "공통 설계 브랜치 적용; W05 원장 소비자별 충돌/도달성 및 상세 IF 검증 대기"
     }
   ],
   "story_checks": {
@@ -69,10 +75,10 @@
     "unlabelled": []
   },
   "remaining": [
-    "W05 176개 흐름·349개 동작의 전수 의미 검증 및 상호 영향 검토",
-    "W06 구체 정책·데이터 모델/ERD",
-    "팀원 계약 영향 및 승인",
-    "실제 플랫폼 검증"
+    "공통 설계 내부 통합 검증(범위/용어/동작/스토리/상태/정책 연결 및 영향 대조), 전체 176 흐름·349 행의 독립 전수 검증 미완료",
+    "R02 논리 DB/ERD·담당 상세 IF 합의·기존 계약 영향",
+    "H01~07의 상세/법적/외부 증거 및 활성 조건",
+    "실제 플랫폼/제품 검증 별도"
   ],
   "semantic_review": {
     "path": "w05-w06-semantic-review.json",
@@ -81,6 +87,27 @@
     "tests": {
       "passed": 28,
       "total": 28
+    }
+  },
+  "common_policy_application": {
+    "path": "common-policy-ledger.json",
+    "status": "approved_common_policy_direction_branch_only",
+    "semantic_refs": [
+      "PV01",
+      "PV02",
+      "PV03",
+      "PV04",
+      "PV05",
+      "PV06",
+      "PV07",
+      "PV08"
+    ],
+    "approval": {
+      "date": "2026-12-01",
+      "authority": "R01",
+      "source": "대화: 남은 공통 정책 권장안 제시 후 R01이 '권장대로 진행하면 될 것 같아' 승인",
+      "scope": "TASK-058 설계 브랜치의 공통 판단 기준. 상세 구현·최종 공동 기준선·실제 외부 실행·법적 보존 조건·main 병합 승인 아님.",
+      "prior_ref": "61139b9970578a1919f777204806ec9cf812bf4f"
     }
   }
 }
