@@ -98,10 +98,7 @@
           "requiredness": "required",
           "meaning": "승인된 이용 설정만",
           "allowed_values": "object; schema settings; unknown fields rejected unless defined dynamic map",
-          "sample": {
-            "schema_version": "v1",
-            "preview_enabled": true
-          },
+          "sample": {},
           "default_or_generation": "'{}'::jsonb",
           "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
           "constraints": [
@@ -293,7 +290,7 @@
             "CHECK NULL or char_length 1..64"
           ],
           "schema_ref": null,
-          "condition": "last successfully stored open draft token when provided; clear only according to exact saved edit contract",
+          "condition": "required whenever DRAFT exists; exact successful save token; absent with DRAFT absent; gateway enforces",
           "basis": "D01~D12; common and R02 detailed contracts"
         },
         {
@@ -485,7 +482,7 @@
             "CHECK (size_bytes <= 9007199254740991)"
           ],
           "schema_ref": null,
-          "condition": null,
+          "condition": "positive for usable material, invalid zero-byte rejected at ingress",
           "basis": "D01~D12; common and R02 detailed contracts"
         },
         {
@@ -1604,7 +1601,24 @@
           "type": "text",
           "requiredness": "required",
           "meaning": "정확 내부 명령 종류",
-          "allowed_values": "nonempty exact UTF-8 string; normalized only by documented contract",
+          "allowed_values": [
+            "LATEST_COMMIT",
+            "WORK_CREATE",
+            "WORK_EDIT",
+            "WORK_ACCEPT",
+            "AUTH_OPEN",
+            "AUTH_FINISH",
+            "AUTH_REFRESH",
+            "AUTH_CLOSE",
+            "ACCOUNT_LINK",
+            "ACCOUNT_UNLINK",
+            "TARGET_DISCOVERY",
+            "TARGET_LINK",
+            "TARGET_UNLINK",
+            "LESSON_RETIRE",
+            "ACCOUNT_RETIRE",
+            "ACCESS_REVOKE"
+          ],
           "sample": "COMMIT_LESSON",
           "default_or_generation": "none; supplied by authorized writer",
           "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
@@ -1678,7 +1692,7 @@
           "meaning": "명령 대상과 범위",
           "allowed_values": "object; schema command_scope; unknown fields rejected unless defined dynamic map",
           "sample": {
-            "action": "mock-choice-1"
+            "action": "WORK_CREATE"
           },
           "default_or_generation": "none; supplied by authorized writer",
           "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
@@ -2114,7 +2128,8 @@
     "APPLIED exact target UUID -> facts[canonical JSON Pointer][catalog field key]; known fact proof must match owner, target, path, key, value and qualified observation; no stale arrival implies newer observation.",
     "restricted transaction gateway: no ordinary direct DML. JSON/array cross-row refs, canonical claims, exact history order/qualification and no-secret rules need actual privilege/transaction proof.",
     "Independent native work/goal/effect IDs; accepted input references frozen selection and per-goal immutable approval; no historical source/registration alias required. FC01~07 remain.",
-    "RQ08: explicit preaccept reprepare/terminate/override removal, immutable receipt before stale check, exact discovery and direct route, no auto account unlink cascade. Current state is not historical command receipt."
+    "RQ08: explicit preaccept reprepare/terminate/override removal, immutable receipt before stale check, exact discovery and direct route, no auto account unlink cascade. Current state is not historical command receipt.",
+    "Exact command kind, immutable receipt projection; independent proof before link; open DRAFT requires save token; positive usable material."
   ],
   "holds": [
     "Actual PostgreSQL DDL, restricted writer privileges, typed validation and lock/load NOT_RUN.",
