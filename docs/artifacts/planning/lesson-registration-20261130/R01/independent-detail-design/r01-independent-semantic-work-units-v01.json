@@ -4552,7 +4552,652 @@
         "M-003",
         "D-002"
       ],
-      "status": "NOT_STARTED"
+      "status": "DESIGN_REVIEW_COMPLETE_CONDITIONAL_IMPLEMENTATION",
+      "review": {
+        "unit": "U08",
+        "base": "7c7759e2c9d18fcb53f6379dbe5515009824be33",
+        "source": {
+          "stories": [
+            "US15",
+            "US16",
+            "US21",
+            "US44"
+          ],
+          "actions": [
+            "C-001",
+            "C-002",
+            "C-003",
+            "C-004",
+            "C-005",
+            "C-006",
+            "C-007",
+            "C-008",
+            "C-009",
+            "C-010",
+            "C-011",
+            "C-012",
+            "C-013",
+            "C-014",
+            "C-101",
+            "D-001",
+            "D-004",
+            "D-007",
+            "D-024",
+            "N04",
+            "F-011",
+            "J-012",
+            "J-013",
+            "J-014",
+            "N23",
+            "M-003",
+            "D-002"
+          ],
+          "flows": [
+            "C01",
+            "C02",
+            "C03",
+            "C04",
+            "C05",
+            "C06",
+            "C10",
+            "D12",
+            "J18"
+          ],
+          "state": [
+            "ST01:C-009",
+            "ST01:C-014"
+          ],
+          "authority": [
+            "AM01",
+            "AM04",
+            "C02",
+            "C03",
+            "C04",
+            "C05",
+            "C07",
+            "C08",
+            "CP-02",
+            "CP-04",
+            "CP-05",
+            "CP-06",
+            "CP-10",
+            "CP-13",
+            "CP-14",
+            "CP-17",
+            "EP02",
+            "EP04",
+            "EP08",
+            "EP10",
+            "H06"
+          ]
+        },
+        "findings": [
+          {
+            "id": "U08-F1",
+            "issue": "A16 generic projection could report account permission GRANTED/DENIED and lacked feature evidence, pinned rule, scope/prerequisite/unknown reason.",
+            "fix": "Separate derived catalog evidence, operation/scope and actual support/allowance; generic permission HOLD or verified permission-free read. No persistent field."
+          },
+          {
+            "id": "U08-F2",
+            "issue": "C-007 multi-lesson selection versus one lesson_id per work and exact per-goal rules/selection not explicit.",
+            "fix": "Group independent existing W01 by exact context in UI, no batch table, no forced lesson for target-only. U10 cross-work approval and partial outcomes recheck."
+          },
+          {
+            "id": "U08-F3",
+            "issue": "Preaccept phase/selection constraints and final end, held/ready/eligible and one-time admission boundary insufficiently bound.",
+            "fix": "Strengthen existing selection and projection schemas, terminal without result/attempt, exact reprepare or new W01, no extension of accepted set."
+          },
+          {
+            "id": "U08-F4",
+            "issue": "Guide/route evidence and held scope could be confused with active direct execution/authority; missing proof reason needed.",
+            "fix": "Qualified exact route and guide, support/allowance/current permission independent, reason without unverified steps, no executable direct step before admission."
+          },
+          {
+            "id": "U08-F5",
+            "issue": "Committed WORK_CREATE/EDIT replay required current projection even when unavailable and receipt could carry acceptance IDs.",
+            "fix": "Prior receipt and current authorized view or explicit unavailable; reuse A15; no accepted IDs/result from preparation."
+          }
+        ],
+        "changes": [
+          "r01-independent-purpose-first-v11.json",
+          "r01-independent-native-schema-v11.json",
+          "r02-independent-native-structures-v11.json",
+          "r02-independent-native-dictionary-v11.json",
+          "r01-independent-native-trace-v11.json"
+        ],
+        "shared_impacts": [
+          "U09 resolve information-required, applicable rules/values, exact readiness and changed answers; no DRAFT or blanket invalidation; held route independent.",
+          "U10 one admission per work, exact selected subset and approval/explicit read; multi-work explicit selection can be coordinated by UI, per-work results/keys and no all-or-nothing guarantee; verify final acceptance UX/contract before closing U10.",
+          "U11 actual direct/system performer, effect permits, exact unresolved effect/claim checks; guide never effect or permission, H06 stays HOLD.",
+          "U12/U14 only accepted goals have attempt/result, preaccept HELD/EXCLUDED/ENDED reason not result; preserve command result/current view separation; U13 exact access/material cleanup when preparation ends, H04 retention pending.",
+          "U15 recheck common actions/route/schema/data/UI consistency, actual platform evidence/IF/full schema/PG/HTTP/UI/UX tests not yet run."
+        ],
+        "validation": {
+          "method": "Executed selected JS subset checks against amended native schema and real dictionary samples, synthetic lifecycle/route models and source action/count/prior boundary checks. Not full Draft 2020-12 validation, actual registry/provider, PG/HTTP/browser or product testing; model outputs express design expectation, not runtime proof.",
+          "tests": [
+            {
+              "id": "catalog function observed but actual held",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "catalog unknown reason required",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "catalog cannot grant account",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "catalog cannot deny account",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "mutation no permission-free catalog",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "public read projection shape",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "missing feature evidence rejected",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "verified partial guide",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "no fabricated empty verified guide",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "preaccept selection shape",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "preaccept phase required",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "held reason required",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "excluded reason required",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "exclusion may remain preparing",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "ended cannot selected",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "ended with reason",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "accepted no preaccept phase",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "accepted frozen selection",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "delete NEW rejected",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "mutation query rejected",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "explicit read shape",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "discovery not accepted READ intent",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "read without scope rejected",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "held evidence may unavailable",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "held reason required",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "system missing support/allowance",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "direct qualified path shape",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "held goal no result",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "preaccept result forbidden",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "held ready independent",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "held not eligible",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "ended preaccept no result",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "ended no live token",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "ended cannot SELECTED",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "prior receipt and newer projection distinct",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "committed projection unavailable explicit",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "receipt alone not current assertion",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "two projection alternatives rejected",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "prepare receipt no accepted IDs",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "user cannot send HELD",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "user selection intent",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "explicit final end intent",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "explicit reprepare intent",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "model explicit exclude",
+              "expected": "PREPARING_EXCLUDED",
+              "actual": "PREPARING_EXCLUDED",
+              "pass": true
+            },
+            {
+              "id": "model end",
+              "expected": "ENDED_NO_RESULT",
+              "actual": "ENDED_NO_RESULT",
+              "pass": true
+            },
+            {
+              "id": "model unknown not terminal",
+              "expected": "PREPARING_HELD",
+              "actual": "PREPARING_HELD",
+              "pass": true
+            },
+            {
+              "id": "model confirmed impossible",
+              "expected": "ENDED_NO_RESULT",
+              "actual": "ENDED_NO_RESULT",
+              "pass": true
+            },
+            {
+              "id": "model reprepare ended",
+              "expected": "BLOCKED",
+              "actual": "BLOCKED",
+              "pass": true
+            },
+            {
+              "id": "model no accepted edit",
+              "expected": "BLOCKED",
+              "actual": "BLOCKED",
+              "pass": true
+            },
+            {
+              "id": "model no second admission preparation",
+              "expected": "NEW_WORK_REQUIRED",
+              "actual": "NEW_WORK_REQUIRED",
+              "pass": true
+            },
+            {
+              "id": "model remaining unaccepted end",
+              "expected": "ENDED_NO_RESULT",
+              "actual": "ENDED_NO_RESULT",
+              "pass": true
+            },
+            {
+              "id": "model stale scope",
+              "expected": "BLOCKED",
+              "actual": "BLOCKED",
+              "pass": true
+            },
+            {
+              "id": "model actual remains hold",
+              "expected": {
+                "route": "HELD",
+                "ready": true,
+                "eligible": false
+              },
+              "actual": {
+                "route": "HELD",
+                "ready": true,
+                "eligible": false
+              },
+              "pass": true
+            },
+            {
+              "id": "model function support alone",
+              "expected": {
+                "route": "HELD",
+                "ready": true,
+                "eligible": false
+              },
+              "actual": {
+                "route": "HELD",
+                "ready": true,
+                "eligible": false
+              },
+              "pass": true
+            },
+            {
+              "id": "model permission separate",
+              "expected": {
+                "route": "HELD",
+                "ready": true,
+                "eligible": false
+              },
+              "actual": {
+                "route": "HELD",
+                "ready": true,
+                "eligible": false
+              },
+              "pass": true
+            },
+            {
+              "id": "model qualified direct not delegation",
+              "expected": {
+                "route": "DIRECT",
+                "ready": true,
+                "eligible": true
+              },
+              "actual": {
+                "route": "DIRECT",
+                "ready": true,
+                "eligible": true
+              },
+              "pass": true
+            },
+            {
+              "id": "model guide without permission",
+              "expected": {
+                "route": "HELD",
+                "ready": true,
+                "eligible": false
+              },
+              "actual": {
+                "route": "HELD",
+                "ready": true,
+                "eligible": false
+              },
+              "pass": true
+            },
+            {
+              "id": "model unknown public path",
+              "expected": {
+                "route": "HELD",
+                "ready": true,
+                "eligible": false
+              },
+              "actual": {
+                "route": "HELD",
+                "ready": true,
+                "eligible": false
+              },
+              "pass": true
+            },
+            {
+              "id": "model verified safe read independent",
+              "expected": {
+                "route": "SYSTEM",
+                "ready": true,
+                "eligible": true
+              },
+              "actual": {
+                "route": "SYSTEM",
+                "ready": true,
+                "eligible": true
+              },
+              "pass": true
+            },
+            {
+              "id": "model unknown exact write",
+              "expected": {
+                "route": "HELD",
+                "ready": true,
+                "eligible": false
+              },
+              "actual": {
+                "route": "HELD",
+                "ready": true,
+                "eligible": false
+              },
+              "pass": true
+            },
+            {
+              "id": "model excluded independent",
+              "expected": {
+                "route": "SYSTEM",
+                "ready": true,
+                "eligible": false
+              },
+              "actual": {
+                "route": "SYSTEM",
+                "ready": true,
+                "eligible": false
+              },
+              "pass": true
+            },
+            {
+              "id": "model info readiness separate",
+              "expected": {
+                "route": "SYSTEM",
+                "ready": false,
+                "eligible": true
+              },
+              "actual": {
+                "route": "SYSTEM",
+                "ready": false,
+                "eligible": true
+              },
+              "pass": true
+            },
+            {
+              "id": "all U08 action refs preserved",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "all 349 trace actions retained",
+              "expected": 349,
+              "actual": 349,
+              "pass": true
+            },
+            {
+              "id": "all 48 stories retained",
+              "expected": 48,
+              "actual": 48,
+              "pass": true
+            },
+            {
+              "id": "unchanged relation/route/UI counts",
+              "expected": [
+                9,
+                40,
+                8,
+                4,
+                11
+              ],
+              "actual": [
+                9,
+                40,
+                8,
+                4,
+                11
+              ],
+              "pass": true
+            },
+            {
+              "id": "existing U07 boundary retained",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "all prior unit reviews retained",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "native storage sample accepted",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "native held sample",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            }
+          ],
+          "passed": 70,
+          "total": 70,
+          "remaining": [
+            "Actual platform rule evidence, supported/delegation/direct route and permission verification for 34+8 goals, actual external operations HOLD; H06/IF remain.",
+            "Multi-lesson grouping and one-admission-per-work are independent candidate interpretations of C-007 and existing accepted_at; U10 must verify exact batch approval, partial outcomes, UX and interface agreements; no all-or-nothing guarantee introduced.",
+            "Actual PG/CAS, command replay after access loss, schema validator/HTTP and UI tests not executed; actual retention and cleanup U13/H04, active index U15.",
+            "U09 current information preparation and exact rule mapping; U10 admission, U11/12 execution/results, U14 operations and U15 integrated review."
+          ]
+        }
+      }
     },
     {
       "id": "U09",
@@ -5075,7 +5720,7 @@
     "actions": 349,
     "assignment": "Primary story grouping; actions with multiple story references are intentionally shared, not duplicated implementations. On each unit, distinguish its exact action responsibility and shared dependencies. No story/action dropped; all common actions without a story link, if any, are checked in U15."
   },
-  "current": "U08",
-  "next": "U09",
+  "current": "U09",
+  "next": "U10",
   "limits": "Work units chosen by assistant for bounded context; not canonical domain decomposition. Existing v0.11 remains candidate, active index unchanged. No external execution or team adoption."
 }

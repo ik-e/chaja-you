@@ -1054,7 +1054,7 @@
           "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
           "constraints": [],
           "schema_ref": null,
-          "condition": "null for legitimate non-lesson request/public inquiry",
+          "condition": "one exact owned lesson context for information-dependent goal; null permitted for legitimate target-only/public work. Multi-lesson UI groups independent work requests; no batch row.",
           "basis": "D01~D12; common and R02 detailed contracts"
         },
         {
@@ -1084,7 +1084,7 @@
           "allowed_values": "integer 0..9007199254740991; lossless JSON number in candidate; server-managed generation/number; no wrap",
           "sample": 1,
           "default_or_generation": "0",
-          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "change_contract": "server-managed exact selection CAS; actual change only; same command replay before CAS; atomic selection/receipt",
           "constraints": [
             "CHECK (selection_change_no >= 0)",
             "CHECK (selection_change_no <= 9007199254740991)"
@@ -1115,7 +1115,7 @@
           "allowed_values": "finite UTC instant; original event time distinct from ingest time",
           "sample": "2026-12-01T09:02:00Z",
           "default_or_generation": "none; supplied by authorized writer",
-          "change_contract": "set once when exact accepted set committed",
+          "change_contract": "set once at first exact admission; no later addition/admission in same work; remaining unaccepted no result; later execution new work",
           "constraints": [],
           "schema_ref": null,
           "condition": null,
@@ -1149,7 +1149,7 @@
             }
           },
           "default_or_generation": "'{}'::jsonb",
-          "change_contract": "authorized scoped update; immutable identity and accepted input",
+          "change_contract": "exact unaccepted PREPARING changes before admission; after set-once accepted_at only exact unaccepted end/cleanup; accepted and preaccept ENDED immutable. Exact reason/phase, no result/attempt for unaccepted.",
           "constraints": [
             "CHECK (jsonb_typeof(selection) = 'object')"
           ],
@@ -1166,7 +1166,7 @@
           "allowed_values": "typed object/map preparations",
           "sample": {},
           "default_or_generation": "'{}'::jsonb",
-          "change_contract": "authorized scoped update; immutable identity and accepted input",
+          "change_contract": "exact current scope only; eligibility independent of readiness; on preaccept terminal remove live basis/token/approval and retain minimal needed proof/ref protection under H04; no implicit save or accepted rewrite",
           "constraints": [
             "CHECK (jsonb_typeof(preparation) = 'object')"
           ],
@@ -1276,7 +1276,8 @@
         "FOREIGN KEY (owner_id, lesson_id) REFERENCES lessons(owner_id, lesson_id)",
         "CHECK ((accepted_at IS NULL) = (accepted_inputs IS NULL))",
         "CHECK (accepted_inputs IS NULL OR accepted_inputs <> '{}'::jsonb)",
-        "CHECK (accepted_at IS NOT NULL OR current_state = '{}'::jsonb)"
+        "CHECK (accepted_at IS NOT NULL OR current_state = '{}'::jsonb)",
+        "Semantic gateway U08: exact registry goal/owner/target and per-goal scope; nonaccepted selection PREPARING/ENDED; ENDED requires HELD/EXCLUDED reason and no live basis/approval/token; accepted set immutable, no current_state/accepted_inputs for unaccepted; no external I/O within TX02A."
       ],
       "indexes": [
         {
@@ -2158,7 +2159,8 @@
     "restricted transaction gateway: no ordinary direct DML. JSON/array cross-row refs, canonical claims, exact history order/qualification and no-secret rules need actual privilege/transaction proof.",
     "Independent native work/goal/effect IDs; accepted input references frozen selection and per-goal immutable approval; no historical source/registration alias required. FC01~07 remain.",
     "RQ08: explicit preaccept reprepare/terminate/override removal, immutable receipt before stale check, exact discovery and direct route, no auto account unlink cascade. Current state is not historical command receipt.",
-    "Exact command kind, immutable receipt projection; independent proof before link; open DRAFT requires save token; positive usable material."
+    "Exact command kind, immutable receipt projection; independent proof before link; open DRAFT requires save token; positive usable material.",
+    "U08 exact work selection and actual route eligibility server-validated; generic support view not permission. Multi-lesson selection independent work groups, no new relation; preaccept end not accepted outcome, one admission set per work."
   ],
   "holds": [
     "Actual PostgreSQL DDL, restricted writer privileges, typed validation and lock/load NOT_RUN.",

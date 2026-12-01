@@ -9331,7 +9331,8 @@
         "goals",
         "request_key"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "One exact lesson context or target-only context, explicit goals only. For multi-lesson selection UI issues independent explicitly grouped requests, each with stable key, no persisted batch or global atomicity. Required LATEST only for information-dependent goal."
     },
     "GoalEdit": {
       "oneOf": [
@@ -9526,7 +9527,8 @@
         "edits",
         "request_key"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Only exact unaccepted PREPARING scope before first admission; after admission remaining unaccepted may end/cleanup only. Selection exclusion vs final end independent. Exact CAS and affected basis; replay prior receipt before stale check; no accepted or ENDED reopen."
     },
     "AcceptGoal": {
       "oneOf": [
@@ -10114,6 +10116,116 @@
             "not": {
               "required": [
                 "direct_step"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "route": {
+                "const": "HELD"
+              }
+            },
+            "required": [
+              "route"
+            ]
+          },
+          "then": {
+            "required": [
+              "reason_code"
+            ],
+            "properties": {
+              "review": {
+                "properties": {
+                  "eligible": {
+                    "const": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "item": {
+                "properties": {
+                  "accepted": {
+                    "const": false
+                  }
+                }
+              },
+              "disposition": {
+                "enum": [
+                  "HELD",
+                  "EXCLUDED"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "review": {
+                "properties": {
+                  "eligible": {
+                    "const": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "item": {
+                "properties": {
+                  "accepted": {
+                    "const": false
+                  },
+                  "phase": {
+                    "const": "ENDED"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reason_code"
+            ],
+            "properties": {
+              "disposition": {
+                "enum": [
+                  "HELD",
+                  "EXCLUDED"
+                ]
+              },
+              "review": {
+                "properties": {
+                  "eligible": {
+                    "const": false
+                  }
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "basis"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "prep_token"
+                  ]
+                }
               ]
             }
           }
@@ -12189,6 +12301,34 @@
               "resolution"
             ]
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "WORK_CREATE",
+                  "WORK_EDIT"
+                ]
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "accepted_goal_ids"
+                  ]
+                },
+                {
+                  "required": [
+                    "not_accepted"
+                  ]
+                }
+              ]
+            }
+          }
         }
       ]
     },
@@ -12306,11 +12446,8 @@
           ]
         },
         "permission": {
-          "type": "string",
           "enum": [
             "HOLD",
-            "GRANTED",
-            "DENIED",
             "NOT_APPLICABLE"
           ]
         },
@@ -12320,6 +12457,51 @@
         },
         "guide": {
           "$ref": "#/$defs/VerifiedGuide"
+        },
+        "operation": {
+          "enum": [
+            "REGISTER",
+            "UPDATE",
+            "DELETE",
+            "READ"
+          ]
+        },
+        "goal_description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rule_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "function_evidence": {
+          "enum": [
+            "VERIFIED_PRESENT",
+            "VERIFIED_ABSENT",
+            "UNVERIFIED"
+          ]
+        },
+        "prerequisites": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "unverified_scope": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "required": [
@@ -12327,9 +12509,72 @@
         "goal_key",
         "support",
         "allowance",
-        "permission"
+        "permission",
+        "operation",
+        "goal_description",
+        "rule_ref",
+        "function_evidence",
+        "prerequisites",
+        "unverified_scope"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "anyOf": [
+              {
+                "properties": {
+                  "support": {
+                    "enum": [
+                      "HOLD",
+                      "UNSUPPORTED"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "allowance": {
+                    "enum": [
+                      "HOLD",
+                      "DENIED"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "function_evidence": {
+                    "const": "UNVERIFIED"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "reason_code"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "permission": {
+                "const": "NOT_APPLICABLE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "operation": {
+                "const": "READ"
+              }
+            }
+          }
+        }
+      ],
+      "description": "Derived registry view only; rule_ref exact pinned registry entry; goal_description logical scope/effect, not proof; prerequisites verified labels, unverified_scope explicit. function_evidence independent of product support and delegation allowance; permission HOLD unless verified permission-free public READ. No account-specific grant/denial here. guide only verified steps; reason without guide when unverified. All actual external execution gates HOLD."
     },
     "CapabilityList": {
       "type": "array",
@@ -14641,6 +14886,12 @@
         },
         "current_work": {
           "$ref": "#/$defs/WorkView"
+        },
+        "projection_unavailable": {
+          "enum": [
+            "CURRENT_WORK_UNAVAILABLE",
+            "CURRENT_ACCESS_UNAVAILABLE"
+          ]
         }
       },
       "required": [
@@ -14664,9 +14915,47 @@
             }
           },
           "then": {
-            "required": [
-              "current_work"
+            "oneOf": [
+              {
+                "required": [
+                  "current_work"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "projection_unavailable"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "projection_unavailable"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "current_work"
+                      ]
+                    }
+                  ]
+                }
+              }
             ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "projection_unavailable"
+                  ]
+                }
+              ]
+            }
           }
         },
         {
@@ -14686,13 +14975,18 @@
           },
           "then": {
             "not": {
-              "required": [
-                "current_work"
+              "anyOf": [
+                {
+                  "required": [
+                    "current_work"
+                  ]
+                }
               ]
             }
           }
         }
-      ]
+      ],
+      "description": "Immutable prior WORK_CREATE/EDIT receipt is independent of currently authorized projection. Committed result may be returned with explicit projection_unavailable; no re-execution or current assertion. Pending not commit."
     },
     "DiscoveryScope": {
       "oneOf": [
@@ -14886,7 +15180,8 @@
         "steps",
         "unverified_scope"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Derived exact rule/goal scoped official verified steps only; unverified_scope identifies what is not confirmed. Omit guide if no steps verified; reason/unknown scope still visible from capability or work issues. Guide not permission, accepted direct_step, or completion."
     },
     "DirectStep": {
       "type": "object",
@@ -16508,7 +16803,182 @@
         "operation",
         "disposition"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "disposition": {
+                "const": "ACCEPTED"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "preaccept_phase"
+                  ]
+                }
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "preaccept_phase"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "disposition": {
+                "enum": [
+                  "HELD",
+                  "EXCLUDED"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reason_code"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "preaccept_phase"
+            ],
+            "properties": {
+              "preaccept_phase": {
+                "const": "ENDED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "disposition": {
+                "enum": [
+                  "HELD",
+                  "EXCLUDED"
+                ]
+              }
+            },
+            "required": [
+              "reason_code"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "READ"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "query"
+            ],
+            "properties": {
+              "query": {
+                "properties": {
+                  "purpose": {
+                    "enum": [
+                      "STATUS",
+                      "EFFECT"
+                    ]
+                  }
+                }
+              },
+              "target": {
+                "properties": {
+                  "kind": {
+                    "const": "EXISTING"
+                  }
+                }
+              }
+            },
+            "anyOf": [
+              {
+                "required": [
+                  "target"
+                ]
+              },
+              {
+                "properties": {
+                  "query": {
+                    "required": [
+                      "locator"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "query": {
+                    "required": [
+                      "collection_key"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "query": {
+                    "required": [
+                      "prior_effect"
+                    ],
+                    "properties": {
+                      "purpose": {
+                        "const": "EFFECT"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "else": {
+            "required": [
+              "target"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "query"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "DELETE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "target": {
+                "properties": {
+                  "kind": {
+                    "const": "EXISTING"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "Store_selection": {
       "type": "object",
@@ -19279,7 +19749,34 @@
         "allowance_refs",
         "permission_refs"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "route": {
+                "const": "HELD"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reason_code"
+            ]
+          },
+          "else": {
+            "properties": {
+              "support_refs": {
+                "minItems": 1
+              },
+              "allowance_refs": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ],
+      "description": "Current exact server-qualified route basis; nonheld requires support and path-allowance evidence; DIRECT means official direct route, not delegation allowance. Protected route also requires exact current permission evidence; verified permission-free public read only exception. Actual gates HOLD. No duplicated authority."
     },
     "Store_receipt_resolution": {
       "type": "object",
@@ -20359,7 +20856,7 @@
           }
         }
       ],
-      "description": "Request-only exact existing candidate or canonical target; server normalizes qualified managed candidate to canonical EXISTING target ID without implicit management link. Canonical stored/response GoalIntent unchanged."
+      "description": "Request-only exact existing candidate or canonical target; server normalizes qualified managed candidate to canonical EXISTING target ID without implicit management link. Canonical stored/response GoalIntent unchanged. U08: exact goal_key/platform/operation/target kind/required parent/query paths are server registry gates; no client-supplied route eligibility, approval or support."
     }
   }
 }

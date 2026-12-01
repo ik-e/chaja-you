@@ -2084,7 +2084,7 @@
           "meaning": "선택/보류/제외/수락",
           "requiredness": "required",
           "condition": "optional unless stated",
-          "change_contract": "authorized scoped change; schema applies at every write",
+          "change_contract": "user SELECTED/EXCLUDED intent only, HELD derived; exact final end records HELD/EXCLUDED reason; ACCEPTED only atomic admission",
           "type": "string",
           "range": [
             "SELECTED",
@@ -2104,7 +2104,7 @@
           "name": "reason_code",
           "meaning": "보류/제외 이유",
           "requiredness": "optional_or_conditional",
-          "condition": "required HELD/EXCLUDED",
+          "condition": "required HELD/EXCLUDED and all preaccept ENDED",
           "change_contract": "authorized scoped change; schema applies at every write",
           "type": "string",
           "range": "nonempty UTF-8; platform limits only from versioned verified rules",
@@ -2158,7 +2158,7 @@
             "ENDED"
           ],
           "requiredness": "optional_or_conditional",
-          "condition": "required before admission; absent on ACCEPTED",
+          "condition": "required for every unaccepted candidate; absent for ACCEPTED; ENDED immutable and only HELD/EXCLUDED with reason",
           "sample": "PREPARING",
           "change_contract": "atomic admission removes field; accepted phase lives in current_state"
         }
@@ -2167,7 +2167,8 @@
         "mutation requires exact target; READ requires query and exact target or collection/locator; no target type PUBLIC_UNBOUND; verified account and scope before managed acceptance; HELD/EXCLUDED reason required",
         "Frozen accepted selection canonical; DISCOVERY not accepted, no fake target/account when exact public read permitted.",
         "EFFECT with exact canonical work/goal/effect may have no target_id/locator when prior effect was targetless; resolve only authorized prior effect.",
-        "User can explicitly exclude/select/reprepare or end unaccepted PREPARING only; HELD server-derived; preaccept ENDED immutable, no result; new request for later work."
+        "User can explicitly exclude/select/reprepare or end unaccepted PREPARING only; HELD server-derived; preaccept ENDED immutable, no result; new request for later work.",
+        "U08: before admission preaccept_phase required; ACCEPTED omits it. HELD/EXCLUDED require exact reason; ENDED only HELD/EXCLUDED with reason, immutable and no live preparation/approval/token. READ STATUS/EFFECT only and exact target/locator/collection/prior effect; DELETE EXISTING; no fabricated account/target. One admitted set per work; after first admission only remaining unaccepted exact end/cleanup, new execution new work."
       ],
       "sample": {
         "platform_id": "PL01",
@@ -2403,7 +2404,8 @@
         "all actual material references are canonical inside typed apply_values, including work-specific material roles; derive ref protection from those values, no duplicate material_refs array",
         "FC06: accepted inputs contain final typed values; never PATCH, only exact frozen selection + admission; remove accepted goal preparation atomically.",
         "ReviewView derived from same canonical final values and effect_plan; server computes review digests. Keep only minimum provenance to explain actual approval; never assume raw text reconstruction.",
-        "Compose latest common + exact platform + exact binding + work-specific answers; deleting an answers key inherits lower scope, CLEAR removes; no write to LATEST. Reprepare exact unaccepted goal retains answers until explicit change or scope/rule invalidates them. Never auto transfer from different target."
+        "Compose latest common + exact platform + exact binding + work-specific answers; deleting an answers key inherits lower scope, CLEAR removes; no write to LATEST. Reprepare exact unaccepted goal retains answers until explicit change or scope/rule invalidates them. Never auto transfer from different target.",
+        "U08: eligible false for HELD/EXCLUDED/ENDED or unverified actual route, independent of information ready. C-014 terminal closes live preparation/token/approval; preserve only minimal necessary reason/evidence and reference protection until safe cleanup/retention (H04). Exact changed scope only; no transfer of old answers to a different target. Reprepare PREPARING before admission only."
       ],
       "sample": {
         "rule_ref": "mock-rule-v1",
@@ -3912,7 +3914,8 @@
         "U04 MATERIAL_ACQUIRE committed receipt exact ordered material_ids and evidence; MATERIAL_RIGHTS_CHECK exact one material ID and rights_state at check. COMMITTED command != CONFIRMED rights. No current projection, raw byte data or duplicate body.",
         "LATEST_COMMIT committed: lesson_id, positive latest_change_no, draft_generation observed at commit, changed; DRAFT_DISCARD committed: lesson_id, discarded edit_id, positive resulting draft_generation, changed=true. Immutable prior proof; current A09/A10 separate. For rejected storage command require resolution with actual rejection or qualified noncommit proof; no full body.",
         "U06 AUTH_* immutable committed access_id/generation and evidence only; current auth/identity/permission/cleanup W03 STATUS; grant transient fresh response only, never in receipt/replay.",
-        "U07 TARGET_DISCOVERY committed query_ref references exact history outcome/coverage, not query success; projection may be unavailable, no duplicated full snapshot. ACCOUNT_LINK/TARGET_LINK exact resulting immutable refs; A19/A18 current separate."
+        "U07 TARGET_DISCOVERY committed query_ref references exact history outcome/coverage, not query success; projection may be unavailable, no duplicated full snapshot. ACCOUNT_LINK/TARGET_LINK exact resulting immutable refs; A19/A18 current separate.",
+        "U08: WORK_CREATE/EDIT prior receipt has work_id/selection_change_no/evidence and no accepted_goal_ids/not_accepted; current projection separately authorized, explicit unavailable allowed. No acceptance/result or full snapshot."
       ],
       "sample": {
         "verdict": "COMMITTED",
@@ -6999,7 +7002,7 @@
           "range": "ordered or exact set as specified, typed uuid",
           "sample": [],
           "requiredness": "required",
-          "condition": "always unless stated",
+          "condition": "nonempty qualified exact evidence for nonheld route; may be empty if HELD and unavailable",
           "change_contract": "authorized scoped writer, immutable for accepted/history evidence; no arbitrary client assertion",
           "basis": "v0.6 + DC/APV/CV candidate",
           "items": {
@@ -7014,7 +7017,7 @@
           "range": "ordered or exact set as specified, typed uuid",
           "sample": [],
           "requiredness": "required",
-          "condition": "always unless stated",
+          "condition": "nonempty qualified exact evidence for nonheld route; may be empty if HELD and unavailable",
           "change_contract": "authorized scoped writer, immutable for accepted/history evidence; no arbitrary client assertion",
           "basis": "v0.6 + DC/APV/CV candidate",
           "items": {
@@ -7029,7 +7032,7 @@
           "range": "ordered or exact set as specified, typed uuid",
           "sample": [],
           "requiredness": "required",
-          "condition": "always unless stated",
+          "condition": "qualified exact current scope evidence required for protected route; verified permission-free READ may omit evidence list entries; no permission inferred from catalog",
           "change_contract": "authorized scoped writer, immutable for accepted/history evidence; no arbitrary client assertion",
           "basis": "v0.6 + DC/APV/CV candidate",
           "items": {
@@ -7051,7 +7054,8 @@
         }
       ],
       "conditions": [
-        "actual all HOLD; DIRECT guide != accepted effect; one canonical route basis only, selection if no preparation; otherwise reference canonical preparation, not duplicate"
+        "actual all HOLD; DIRECT guide != accepted effect; one canonical route basis only, selection if no preparation; otherwise reference canonical preparation, not duplicate",
+        "U08: HELD requires exact reason. SYSTEM requires qualified actual support and delegation allowance; DIRECT requires qualified official direct path; nonheld support_refs and allowance_refs nonempty. Protected scope requires exact current permission evidence; public verified permission-free READ exception. Unknown distinct from denial. Route is not information readiness or approval; actual external gates HOLD."
       ],
       "sample": {
         "route": "HELD",

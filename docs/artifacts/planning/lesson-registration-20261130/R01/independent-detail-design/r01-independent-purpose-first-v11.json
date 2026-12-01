@@ -41,13 +41,15 @@
         "US34",
         "US35",
         "US42",
-        "US43"
+        "US43",
+        "US21"
       ],
       "consumers": [
         "UI03",
         "UI04",
         "UI05",
-        "UI07"
+        "UI07",
+        "UI06"
       ],
       "transaction": "TX02A",
       "contract_source": "r01-independent-native-schema-v11.json",
@@ -55,7 +57,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "WorkCreate",
       "output": "WorkCommandView",
-      "guard": "Server resolves goal key and rule/profile; optional exact owned LATEST only for information-dependent goal; explicit READ STATUS/EFFECT query; no arbitrary provider URL; no external effect/acceptance; no required lesson for target-only work.; reserve/replay WORK_CREATE command before state effects; current_work is separate current projection, not immutable historical receipt.; WORK_CREATE receipt before stale validation; current access/work/link projections separate.; U04: I2 exact applicable field resolution only; explicit work > exact verified target override > platform default > common; CLEAR stops, missing inherits; price PATCH only on exact lower scoped matching currency/basis; mismatch/partial unresolved, never silent fallback/conversion. U09 completes exact preparation.; U07: explicit existing verified managed candidate input normalized to canonical target identity under exact scope guard and TX02A/TX03A; if absent establish only verified unbound identity/required parent anchor using existing account row. No implicit management link or APPLIED. Public allowed read uses locator/collection without fabricated account/target. U08 validates support and selection.",
+      "guard": "Server resolves goal key and rule/profile; optional exact owned LATEST only for information-dependent goal; explicit READ STATUS/EFFECT query; no arbitrary provider URL; no external effect/acceptance; no required lesson for target-only work.; reserve/replay WORK_CREATE command before state effects; current_work is separate current projection, not immutable historical receipt.; WORK_CREATE receipt before stale validation; current access/work/link projections separate.; U04: I2 exact applicable field resolution only; explicit work > exact verified target override > platform default > common; CLEAR stops, missing inherits; price PATCH only on exact lower scoped matching currency/basis; mismatch/partial unresolved, never silent fallback/conversion. U09 completes exact preparation.; U07: explicit existing verified managed candidate input normalized to canonical target identity under exact scope guard and TX02A/TX03A; if absent establish only verified unbound identity/required parent anchor using existing account row. No implicit management link or APPLIED. Public allowed read uses locator/collection without fabricated account/target. U08 validates support and selection.; U08: one lesson context or target-only work, explicitly chosen exact goals only; UI groups multi-lesson selection into independent W01 keys/receipts, no persisted batch or cross-work atomicity. Validate registry goal_key/platform/operation/target/query path and scope; missing required LATEST blocks affected readiness, no fake lesson/form for unrelated work. Business held reasons scoped per goal; no O39/O48/result or external effect. Same-key replay returns immutable receipt and authorized current view or explicit projection unavailable.",
       "providers": [
         "AC04",
         "AC05",
@@ -104,7 +106,9 @@
       ],
       "consumers": [
         "UI04",
-        "UI05"
+        "UI05",
+        "UI06",
+        "UI07"
       ],
       "transaction": "TX02A",
       "contract_source": "r01-independent-native-schema-v11.json",
@@ -112,7 +116,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "WorkEdit",
       "output": "WorkCommandView",
-      "guard": "Exact selection_change_no, goal IDs and current prep context; only unaccepted goals; exact affected revalidation/approval invalidation; accepted scope frozen; never modifies LATEST implicitly.; ADD only under existing allowed unaccepted selection lifecycle, no enlargement of admitted set; existing nonaccepted goal can be changed independently. Explicitly revalidate on source LATEST changes only affected values; no artificial input reentry.; explicit REPREPARE or END_PREPARATION for exact unaccepted PREPARING only. User disposition SELECTED/EXCLUDED; HELD server-only. Inherit_fields removes work-only overrides; disjoint from answer_patch keys. Exact typed verified alternatives, no silent LATEST write. WORK_EDIT receipt before stale CAS.; WORK_EDIT receipt before stale validation; current access/work/link projections separate.; U04: changed candidate/work answer only exact unaccepted scope; revalidate affected requirements/rights/rules, no implicit lesson save or accepted input modification.; U05: explicit latest save/receipt separate from work-only edit; confirmed current A09 LATEST and exact affected values/rules/rights/impact revalidation only for unaccepted scope; no-change/irrelevant revision change not blanket invalidation.; U06: account selection/reconfirmation uses exact verified account and current unaccepted selection; never retarget previous access generation to different account/goal/permission. Revalidate affected access and review; if new auth necessary H02 held.; U07: same verified candidate selection normalization as W01 only exact unaccepted scope; no retarget accepted inputs, auto-link, auto-match or external effect. Check exact canonical duplicate/unresolved effects independently of similar titles.",
+      "guard": "Exact selection_change_no, goal IDs and current prep context; only unaccepted goals; exact affected revalidation/approval invalidation; accepted scope frozen; never modifies LATEST implicitly.; ADD only before admission; existing unaccepted PREPARING candidate changed independently before admission; no enlargement of admitted set. Explicitly revalidate on source LATEST changes only affected values; no artificial input reentry.; explicit REPREPARE or END_PREPARATION for exact unaccepted PREPARING only. User disposition SELECTED/EXCLUDED; HELD server-only. Inherit_fields removes work-only overrides; disjoint from answer_patch keys. Exact typed verified alternatives, no silent LATEST write. WORK_EDIT receipt before stale CAS.; WORK_EDIT receipt before stale validation; current access/work/link projections separate.; U04: changed candidate/work answer only exact unaccepted scope; revalidate affected requirements/rights/rules, no implicit lesson save or accepted input modification.; U05: explicit latest save/receipt separate from work-only edit; confirmed current A09 LATEST and exact affected values/rules/rights/impact revalidation only for unaccepted scope; no-change/irrelevant revision change not blanket invalidation.; U06: account selection/reconfirmation uses exact verified account and current unaccepted selection; never retarget previous access generation to different account/goal/permission. Revalidate affected access and review; if new auth necessary H02 held.; U07: same verified candidate selection normalization as W01 only exact unaccepted scope; no retarget accepted inputs, auto-link, auto-match or external effect. Check exact canonical duplicate/unresolved effects independently of similar titles.; U08: ADD/CHANGE/DISPOSITION/REPREPARE before first admission only, exact unaccepted PREPARING. EXCLUDED selection separate from final END_PREPARATION; terminal when explicitly ended or confirmed no viable preparation (not mere uncertainty). ENDED immutable, reason retained, no eligible live basis/token. After accepted_at set only exact remaining unaccepted end/cleanup, new execution uses new W01; accepted set never enlarged. Same-key prior receipt before CAS; no result/attempt or implicit save. Current projection independent.",
       "providers": [
         "AC04",
         "AC05",
@@ -225,7 +229,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "AcceptRequest",
       "output": "AcceptanceResult",
-      "guard": "Exact goals and reviewed per-goal basis; server-side current permission, approval+effect scope for mutation; explicit query only for READ; idempotency before stale check; atomically freeze selection, move prepared values, record evidence/state/receipt; partial goal acceptance with exact per-goal outcome; no repeated effects; actual HOLD.; READ_REQUEST cannot include mutation approval; mutation scope true and exact review digest required, information approval true and exact info digest/token only if applicable, all required consents exact; review values/effects rendered before click. Default no separate durable approval wait; same TX02B records explicit approval and acceptance. Separate approval stage/withdrawal H03 remains HOLD.; immutable WORK_ACCEPT receipt includes accepted_goal_ids + not_accepted reason per goal, exact requested partition. Same receipt returned by A15 after response loss, current progress only W05. Server derives effect performer and required consent; DIRECT handoff and effect fence only after accepted scope and exact permission.; WORK_ACCEPT receipt before stale validation; current access/work/link projections separate.; U02-05: preference or absent separate screen never substitutes for review or explicit applicable approval; no accepted scope change.; U05: if admission depends on preceding LATEST save, require confirmed current basis and affected review/approval; save success itself not admission, no accepted-input rewrite.; U06: authenticated/linked/account candidate or auth-only NOT_APPLICABLE not management permission; exact current goal/target/operation/expiry permission and matching scope required independently of applicable approval. Public allowed read only verified NOT_REQUIRED; no effect until exact gates.",
+      "guard": "Exact goals and reviewed per-goal basis; server-side current permission, approval+effect scope for mutation; explicit query only for READ; idempotency before stale check; atomically freeze selection, move prepared values, record evidence/state/receipt; partial goal acceptance with exact per-goal outcome; no repeated effects; actual HOLD.; READ_REQUEST cannot include mutation approval; mutation scope true and exact review digest required, information approval true and exact info digest/token only if applicable, all required consents exact; review values/effects rendered before click. Default no separate durable approval wait; same TX02B records explicit approval and acceptance. Separate approval stage/withdrawal H03 remains HOLD.; immutable WORK_ACCEPT receipt includes accepted_goal_ids + not_accepted reason per goal, exact requested partition. Same receipt returned by A15 after response loss, current progress only W05. Server derives effect performer and required consent; DIRECT handoff and effect fence only after accepted scope and exact permission.; WORK_ACCEPT receipt before stale validation; current access/work/link projections separate.; U02-05: preference or absent separate screen never substitutes for review or explicit applicable approval; no accepted scope change.; U05: if admission depends on preceding LATEST save, require confirmed current basis and affected review/approval; save success itself not admission, no accepted-input rewrite.; U06: authenticated/linked/account candidate or auth-only NOT_APPLICABLE not management permission; exact current goal/target/operation/expiry permission and matching scope required independently of applicable approval. Public allowed read only verified NOT_REQUIRED; no effect until exact gates.; U08 handoff: first actual admission atomically sets accepted_at and freezes exact accepted set; no later enlargement/re-admission in same work. Remaining unaccepted not results; new intended execution uses new W01. U10 verifies per-work explicit selection/approval and partial outcomes across UI-grouped work requests.",
       "providers": [
         "AC07",
         "AC08"
@@ -274,7 +278,8 @@
         "US42",
         "US43",
         "US44",
-        "US18"
+        "US18",
+        "US16"
       ],
       "consumers": [
         "UI05",
@@ -288,7 +293,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "WorkDetailQuery",
       "output": "WorkView",
-      "guard": "No external calls; unaccepted vs accepted phase/result, effect/access/query distinct. Return exact progress only when known for applicable goal; no fake target or result. FC02 target-less prior effect resolved by work/goal/effect.; for accepted READ expose independent attempt and query outcome; exact guide/direct step and import candidates derived only from qualified allowed evidence; stored GET never issues permit or initiates provider call. AVAILABLE direct step reflects previously committed exclusive permit/fence, no duplicate system execution.; U02-05: preference presentation only, use current A05 setting; required review values/effects/scope/impact remain; no inferred approval.; U07: stored-only authorized import candidates derived from exact qualified PRESENT source facts/identity/query and mapping rule; no external read, implicit edit/save/link or APPLIED from import.",
+      "guard": "No external calls; unaccepted vs accepted phase/result, effect/access/query distinct. Return exact progress only when known for applicable goal; no fake target or result. FC02 target-less prior effect resolved by work/goal/effect.; for accepted READ expose independent attempt and query outcome; exact guide/direct step and import candidates derived only from qualified allowed evidence; stored GET never issues permit or initiates provider call. AVAILABLE direct step reflects previously committed exclusive permit/fence, no duplicate system execution.; U02-05: preference presentation only, use current A05 setting; required review values/effects/scope/impact remain; no inferred approval.; U07: stored-only authorized import candidates derived from exact qualified PRESENT source facts/identity/query and mapping rule; no external read, implicit edit/save/link or APPLIED from import.; U08: preaccept HELD/EXCLUDED/ENDED reason and verified guide only; readiness independent of route eligibility. No result, execution progress, effect or live approval/token after preaccept ENDED. Stored view never dispatches provider or direct step from guide.",
       "providers": [
         "AC07"
       ],
@@ -842,7 +847,9 @@
         "US23",
         "US24",
         "US25",
-        "US26"
+        "US26",
+        "US16",
+        "US21"
       ],
       "consumers": [
         "UI04",
@@ -900,7 +907,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "CapabilityQuery",
       "output": "CapabilityList",
-      "guard": "pinned rule registry; capability/support/allowance/permission separate; all actual goals HOLD; guide may be included if verified; verified guide only, source rule/procedure and unverified scope explicit; guide not completed effect or permission.",
+      "guard": "pinned rule registry; capability/support/allowance/permission separate; all actual goals HOLD; guide may be included if verified; verified guide only, source rule/procedure and unverified scope explicit; guide not completed effect or permission.; U08: generic catalog projection exact registry goal/operation/scope, rule_ref, separate feature evidence/support/system delegation and permission, verified prerequisite labels and explicit unverified scope/reason. Permission HOLD unless verified permission-free public READ; no individual GRANTED/DENIED. Known guide only, no unverified steps; no provider poll or authority, actual gates HOLD.",
       "request": {
         "path": null,
         "query": "CapabilityQuery",
@@ -1116,7 +1123,8 @@
       "stories": [
         "US24",
         "US25",
-        "US26"
+        "US26",
+        "US16"
       ],
       "consumers": [
         "UI05",
@@ -1130,7 +1138,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "DiscoveryRequest",
       "output": "DiscoveryResult",
-      "guard": "Explicit scoped support read only; WORK_GOAL exact unaccepted goal/selection version or STANDALONE verified account/public scope without work creation. Owner/platform/env/access/generation/rights exact; no external writes; no accepted goal, no inferred target. Verified candidate/identity proof or scoped import candidates from qualified facts only. request_key dedupes exact explicit discovery; actual HOLD.; exact TARGET_DISCOVERY receipt/query_ref, replay authorized projection from qualified history, no provider call on replay.; TARGET_DISCOVERY receipt before stale validation; current access/work/link projections separate.; U06: public verified allowed scoped READ can have NOT_REQUIRED, no auth context; otherwise exact current own/access/goal or standalone account/target permission, no auth-only permission bypass.; U07: explicit permitted DISCOVERY list/detail by exact target/collection/public locator or prior scoped candidate_ref; no fake target/account/work for public read, verify parsed allowlisted path and no credentials. Candidate display hints not identity, verified identity vs expected comparison vs management permission separate; exact kind/required parent/account namespace proof. N09 permitted minimum clue/evidence only, no raw secret or user assertion as permission. Returned coverage COMPLETE/PARTIAL/UNKNOWN independent of outcome; failed/unknown no candidates, not empty complete. Exact existing receipt/query_ref, authorized reconstruction from retained minimal evidence, projection unavailable explicit with receipt; never rerun provider on same key. Import typed one selected VALUE from qualified PRESENT source only, exact source query/platform/env/rule/use rights. No link/copy/effect write.",
+      "guard": "Explicit scoped support read only; WORK_GOAL exact unaccepted goal/selection version or STANDALONE verified account/public scope without work creation. Owner/platform/env/access/generation/rights exact; no external writes; no accepted goal, no inferred target. Verified candidate/identity proof or scoped import candidates from qualified facts only. request_key dedupes exact explicit discovery; actual HOLD.; exact TARGET_DISCOVERY receipt/query_ref, replay authorized projection from qualified history, no provider call on replay.; TARGET_DISCOVERY receipt before stale validation; current access/work/link projections separate.; U06: public verified allowed scoped READ can have NOT_REQUIRED, no auth context; otherwise exact current own/access/goal or standalone account/target permission, no auth-only permission bypass.; U07: explicit permitted DISCOVERY list/detail by exact target/collection/public locator or prior scoped candidate_ref; no fake target/account/work for public read, verify parsed allowlisted path and no credentials. Candidate display hints not identity, verified identity vs expected comparison vs management permission separate; exact kind/required parent/account namespace proof. N09 permitted minimum clue/evidence only, no raw secret or user assertion as permission. Returned coverage COMPLETE/PARTIAL/UNKNOWN independent of outcome; failed/unknown no candidates, not empty complete. Exact existing receipt/query_ref, authorized reconstruction from retained minimal evidence, projection unavailable explicit with receipt; never rerun provider on same key. Import typed one selected VALUE from qualified PRESENT source only, exact source query/platform/env/rule/use rights. No link/copy/effect write.; U08: discovery before admission or standalone support read is distinct from explicit READ goal (AM01); exact unsupported/unknown path is held, no discovery-based approval, no fabricated accepted goal.",
       "request": {
         "path": null,
         "query": null,
@@ -1694,7 +1702,11 @@
         "G-012",
         "G-016",
         "G-017",
-        "W05-Q01"
+        "W05-Q01",
+        "C-009",
+        "C-010",
+        "C-014",
+        "N04"
       ],
       "tables": [
         "works",
@@ -1706,7 +1718,7 @@
         "external_targets",
         "access_contexts"
       ],
-      "atomic": "정확 적용값·대상·규칙/출처·권리·효과 승인; 순수 조회는 요청 범위, 변경 승인·LATEST 불필요; WORK_CREATE/EDIT receipt and exact scope CAS atomic, dedupe before stale. U07: W01/W02 exact explicitly selected verified managed candidate normalized to existing canonical ID; verified account/parent/claim guard and identity-only target establishment if needed atomic with selection/receipt; no implicit management link; no provider I/O.",
+      "atomic": "정확 적용값·대상·규칙/출처·권리·효과 승인; 순수 조회는 요청 범위, 변경 승인·LATEST 불필요; WORK_CREATE/EDIT receipt and exact scope CAS atomic, dedupe before stale. U07: W01/W02 exact explicitly selected verified managed candidate normalized to existing canonical ID; verified account/parent/claim guard and identity-only target establishment if needed atomic with selection/receipt; no implicit management link; no provider I/O.; U08: exact server goal/scope/route and owner, selection CAS, unaccepted PREPARING only; final PREPARING→ENDED with reason and inactive preparation/approval, exact current selection and receipt atomic. Commit no accepted goal/attempt/result; no provider I/O. UI groups independent lesson contexts, no persisted aggregate.",
       "gaps": "I2 무손실, H4/H5 기존 계약 유지·대안 채택 HOLD"
     },
     {
@@ -1727,7 +1739,7 @@
         "external_targets",
         "access_contexts"
       ],
-      "atomic": "삭제 gate·정확 목표·승인/명시 조회·고정 입력·ST01/02/03 초기화·영수증; 일부 수락 지원; immutable WORK_ACCEPT decision exact partition/reasons and per-goal approval; W04/A15 same receipt.",
+      "atomic": "삭제 gate·정확 목표·승인/명시 조회·고정 입력·ST01/02/03 초기화·영수증; 일부 수락 지원; immutable WORK_ACCEPT decision exact partition/reasons and per-goal approval; W04/A15 same receipt.; U08: one set-once accepted_at, no later extension; no result/attempt for remaining unaccepted candidates; exact new W01 required for later execution.",
       "gaps": "목표별 admission, legacy source/registration/job/revision/H8"
     },
     {
@@ -1824,7 +1836,7 @@
       "name": "Web UI / VIEWER client",
       "authority": "no canonical state; local unsaved edit only; no external credential collection",
       "placement": "user browser",
-      "rule": "UI and memory-only viewer, no source UI U03: transient candidate ID and unsaved edit distinct from persisted lesson; exact receipt/current basis, preserve newer local edit; no mandatory normal-flow selection. U04: exact local field/path editing; candidate response current snapshot match, no auto application; manual entry independent. U05: explicit selected latest save/discard, prior receipt vs current view vs newer unsaved input separate; no extra save/choice, OV07 HOLD. U06: viewer only same-origin mount(container, grant, onEvent)/dispose, ready/error/disconnected; grant in memory, detach not CLOSE; STATUS and exact receipt independent. U07: candidate display/selection and import exact editor fields only; actual save separate."
+      "rule": "UI and memory-only viewer, no source UI U03: transient candidate ID and unsaved edit distinct from persisted lesson; exact receipt/current basis, preserve newer local edit; no mandatory normal-flow selection. U04: exact local field/path editing; candidate response current snapshot match, no auto application; manual entry independent. U05: explicit selected latest save/discard, prior receipt vs current view vs newer unsaved input separate; no extra save/choice, OV07 HOLD. U06: viewer only same-origin mount(container, grant, onEvent)/dispose, ready/error/disconnected; grant in memory, detach not CLOSE; STATUS and exact receipt independent. U07: candidate display/selection and import exact editor fields only; actual save separate.; U08 explicit per-lesson/target-only goal grouping and exact per-work receipt/current projection; no extra UI selection step, guide and unavailable scope explicit."
     },
     {
       "id": "AC02",
@@ -1838,35 +1850,35 @@
       "name": "CO / work and lesson application",
       "authority": "CO authorizes state transitions; STORE makes them durable",
       "placement": "application process",
-      "rule": "work/goal coordinator; no source-derived registration authority U06: exact auth need, scope, selection, phase and evidence gate; never auto link/admit. U07: explicit canonical account/target relationship and work target selection separate; derive scope and check affected claims."
+      "rule": "work/goal coordinator; no source-derived registration authority U06: exact auth need, scope, selection, phase and evidence gate; never auto link/admit. U07: explicit canonical account/target relationship and work target selection separate; derive scope and check affected claims.; U08 exact goal and scope, selection/terminal boundaries, one admission set and independent candidates; no authority from registry or guide."
     },
     {
       "id": "AC04",
       "name": "KNOW / profile registry",
       "authority": "pinned registry and rules; no automatic actual activation",
       "placement": "application process",
-      "rule": "immutable goal/profile/rules registry; no rule DB U07: verified provider identity namespace includes required parent/account, safe query route and typed import rule; shared scope per verified rule."
+      "rule": "immutable goal/profile/rules registry; no rule DB U07: verified provider identity namespace includes required parent/account, safe query route and typed import rule; shared scope per verified rule.; U08 function existence, support, delegation allowance, prerequisites, rule source and unknown scope separate; no account permission from generic catalog."
     },
     {
       "id": "AC05",
       "name": "PREP / data preparation",
       "authority": "deterministic typed validation and candidate facts, not approval/actual fact",
       "placement": "application process; optional approved model provider bridge",
-      "rule": "A35 transient candidates and I2 latest composition; typed values U04: typed scope/value and qualified origin validation, optional A35 only when needed; deterministic price conversion only from complete verified basis, no invented values."
+      "rule": "A35 transient candidates and I2 latest composition; typed values U04: typed scope/value and qualified origin validation, optional A35 only when needed; deterministic price conversion only from complete verified basis, no invented values.; U08 exact goal rule and only required information; readiness and eligibility independent; no forced LATEST for target-only/no-information work."
     },
     {
       "id": "AC06",
       "name": "RESULT / qualified evidence evaluation",
       "authority": "pure evaluator proposes result, not writer",
       "placement": "application process",
-      "rule": "evidence evaluation, independent result axes U06: distinguish qualified auth outcome, identity, session, permission and cleanup; not infer authority from receipt or user assertion. U07: identity/management permission/query outcome/coverage and source fact qualifications independent."
+      "rule": "evidence evaluation, independent result axes U06: distinguish qualified auth outcome, identity, session, permission and cleanup; not infer authority from receipt or user assertion. U07: identity/management permission/query outcome/coverage and source fact qualifications independent.; U08 qualify exact route evidence and reason; verified guide not effect evidence."
     },
     {
       "id": "AC07",
       "name": "STORE / restricted transaction gateway",
       "authority": "atomic commits and conditional guards, no browser execution",
       "placement": "application process + database connection",
-      "rule": "nine native relations, atomic CAS/receipt/claim/evidence; verify trusted owner/scope and ACTIVE account at commit, no client-supplied owner; provider I/O outside DB transaction.; exact ACTIVE owner scope protected through commit; external revocation concurrency enforcement remains actual integration gate. U02 account settings only exact active owner, scoped patch and receipt in same transaction; unknown response not proof of no commit. U03: exact active owner, first copy/candidate/non-reuse atomic creation and scoped copy CAS+receipt; no stale whole row writes. U04: atomic scoped material metadata/command receipts and copy reference checks; qualified rights evidence separate; no storage-provider atomicity claim. U05: exact latest/discard receipt with scoped mutation, noncommit proof and affected command fence; immutable results distinct from delivery/current projection. U06: current auth_phase and independent session_usage/cleanup; exact command receipt and affected scope, no provider I/O under DB lock, no secret persistence. U07: canonical identity-only row vs exclusive/shared binding and token, minimal receipt/proof atomic; no implicit APPLIED."
+      "rule": "nine native relations, atomic CAS/receipt/claim/evidence; verify trusted owner/scope and ACTIVE account at commit, no client-supplied owner; provider I/O outside DB transaction.; exact ACTIVE owner scope protected through commit; external revocation concurrency enforcement remains actual integration gate. U02 account settings only exact active owner, scoped patch and receipt in same transaction; unknown response not proof of no commit. U03: exact active owner, first copy/candidate/non-reuse atomic creation and scoped copy CAS+receipt; no stale whole row writes. U04: atomic scoped material metadata/command receipts and copy reference checks; qualified rights evidence separate; no storage-provider atomicity claim. U05: exact latest/discard receipt with scoped mutation, noncommit proof and affected command fence; immutable results distinct from delivery/current projection. U06: current auth_phase and independent session_usage/cleanup; exact command receipt and affected scope, no provider I/O under DB lock, no secret persistence. U07: canonical identity-only row vs exclusive/shared binding and token, minimal receipt/proof atomic; no implicit APPLIED.; U08 exact PREPARING transitions and command receipt before stale CAS; no admitted result from preaccept; current projection reauthorized separately."
     },
     {
       "id": "AC08",
@@ -1943,7 +1955,8 @@
     "U04: unset/inherit, CLEAR and VALUE distinct, no implicit price units or unverified target; material acquisition, reference, internal-use qualification and external publication independent; A35 optional transient grounded candidates; no raw source archive.",
     "U05: direct explicit latest save and exact discard available without forced DRAFT write; LATEST/DRAFT independent; prior command receipt separate from current data and delivery; no unknown conflicting mutation, no blanket block, no unsupported local restore.",
     "U06: public allowed read, auth attempt, actual session, account identity/selection/link, scoped permission, approval, viewer grant/control and cleanup distinct; no grant on replay/status; no SNS activation or UNUSABLE reuse; exact affected safety fence.",
-    "U07: qualified external identity, account link, exact lesson management binding, work selection, observation and import independent. No discovery-created row, implicit link or APPLIED; explicit work selection may establish verified identity-only anchor. Candidate/current proof and command receipt separate; public identity no management authority."
+    "U07: qualified external identity, account link, exact lesson management binding, work selection, observation and import independent. No discovery-created row, implicit link or APPLIED; explicit work selection may establish verified identity-only anchor. Candidate/current proof and command receipt separate; public identity no management authority.",
+    "U08: generic capability lookup never grants current permission; actual external execution HOLD; exact selected goal group, route evidence/eligibility and information readiness independent. Preaccept end is terminal without goal result or attempt; one admission set per work; guide not permission/effect; receipt not current projection."
   ],
   "remaining": [
     "Official Draft 2020-12 validator/meta-schema and exhaustive semantic cases not executed",
@@ -3522,6 +3535,171 @@
       "U11/U12 actual external effect and independent qualified observation; APPLIED only exact current binding/field, no fanout or import-triggered patch.",
       "U13/U14 exact unlink/retire/token/proof and canonical cross-owner unresolved effects protection; retention and safe candidate re-projection.",
       "U15 actual platform/IF/SQL concurrency and query/import UX; update final index/summary; single-owner/shared policy candidate not team adoption."
+    ]
+  },
+  "work_selection_support_guide_boundary": {
+    "unit": "U08",
+    "authority": "Pinned US15/16/21/44 and 27 related action refs; O20/24/25/26/42, ST01, AM01/AM04, C02~05/C07/C08, CP-02/04/05/06/10/13/14/17, EP02/04/08/10; U05~U07 shared guards. No new common policy/activation.",
+    "bindings": [
+      {
+        "id": "U08-01",
+        "source": [
+          "US15",
+          "C-001",
+          "C-002",
+          "C-010",
+          "C-011",
+          "C-101",
+          "O20",
+          "O26",
+          "C08",
+          "CP-05",
+          "CP-13",
+          "EP02",
+          "H06"
+        ],
+        "condition": "Exact versioned registry goal_key + platform + operation + target/effect/path scope; read available qualified source and distinguish source absence, unsupported and actual not verified.",
+        "effect": "A16 projects logical goal description/operation, pinned rule locator, feature evidence, verified prerequisites and explicit unverified scope, support and system-delegation allowance separately. Generic registry query has no exact current account/target/access so permission HOLD (NOT_APPLICABLE only verified permission-free public read); never grant or deny an individual's permission here. Function existence survey evidence is not actual product support; actual 34+8 external execution gates remain HOLD. Unknown is not false/absent. No provider poll or rule DB; if registry read fails return exact read error, not empty confirmed catalog.",
+        "non_effect": "No authority, execution, acceptance, monitoring, fake unsupported result, or automatic route activation.",
+        "api": [
+          "A16"
+        ]
+      },
+      {
+        "id": "U08-02",
+        "source": [
+          "US16",
+          "C-003",
+          "C-004",
+          "C-005",
+          "C-006",
+          "C-007",
+          "C-009",
+          "C-013",
+          "F-011",
+          "D-002",
+          "O24",
+          "O25",
+          "O26",
+          "ST01",
+          "AM01",
+          "C02",
+          "C03",
+          "C04",
+          "CP-06",
+          "CP-10",
+          "CP-13"
+        ],
+        "condition": "Explicit selection and exact owned lesson when applicable; verified target or NEW scope or exact permitted read scope; rule resolves actual goal/operation/effect, parent/account/namespace; distinct request identity per exact group.",
+        "effect": "UI retains explicit lesson/platform/account/target/goal associations; one W01 work for one exact lesson context, or target-only context without lesson_id; multi-lesson selection grouped into independent works (no persisted batch entity, extra user selection or cross-work atomicity claim). Each exact group has its own key/receipt and outcome. Server validates goal key/operation/platform/target compatibility and current owner and canonical scope; do not expand one chosen goal to all applicable platforms/targets. Information-dependent mutations use current confirmed LATEST, no DRAFT; missing/stale latest blocks only relevant preparation/readiness, no forced lesson/form for READ/DELETE/no-information effect. A22 DISCOVERY remains explicit preaccept/support query (AM01), not accepted READ. Unknown canonical target or incompatible scope is blocked, no fabricated identity; U07 verified candidate can normalize only after exact verification. Duplicate NEW/existing effects checked by canonical scope and prior unresolved writes, not title similarity. Separate selected candidate, preparation, support/route and admission.",
+        "non_effect": "No implicit binding, APPLIED, external mutation, accepted inputs, result/attempt, or inferred approval. No fake lesson/account for target-only public path.",
+        "api": [
+          "W01",
+          "W02",
+          "A22",
+          "A09",
+          "A16"
+        ]
+      },
+      {
+        "id": "U08-03",
+        "source": [
+          "US16",
+          "US21",
+          "C-008",
+          "C-009",
+          "C-010",
+          "C-011",
+          "C-012",
+          "C-014",
+          "N04",
+          "ST01",
+          "C04",
+          "C05",
+          "CP-02",
+          "CP-04",
+          "CP-06",
+          "EP02",
+          "EP08"
+        ],
+        "condition": "Exact current own scope, work/goal identity, request_key/digest, selection_change_no and applicable prep_token; unaccepted PREPARING; same verified command replay before stale check.",
+        "effect": "W02 ADD/CHANGE/DISPOSITION/REPREPARE affect only explicitly named unaccepted candidates before admission; DISPOSITION EXCLUDED changes selection, not necessarily terminal. Explicit final removal/end or confirmed preparation impossible (not merely unknown or remediable) uses C-014 PREPARING→ENDED, retains precise EXCLUDED/HELD reason, no live preparation eligibility/token/review approval. No HELD input; server re-evaluates SELECTED request, and HELD may remain. Reprepare on exact unaccepted PREPARING uses current verified rule/input/rights and invalidates affected basis only; retains applicable work-only answers per U04/U05, no automatic transfer on target change. ENDED never reopens; explicit new work when later eligible. One work admission fixes accepted set (existing accepted_at set once); after admission only exact end/cleanup of remaining unaccepted candidates, new intended execution uses new W01. Preserve already accepted/frozen inputs and independent other work. Unknown prior write blocks corresponding new write only; safe permitted read separate. CP-04 exact influence check; no blanket reject of independent candidates for business support issues; structural/ownership/command conflict safely rejects affected request before unauthorized write.",
+        "non_effect": "No cancellation/restart of accepted work, no O39/O48/goal result from exclusion/end or preparation failure; no external replay, hidden auto retry or save.",
+        "api": [
+          "W02",
+          "W01",
+          "W05",
+          "A15"
+        ]
+      },
+      {
+        "id": "U08-04",
+        "source": [
+          "US15",
+          "US16",
+          "US44",
+          "C-010",
+          "C-011",
+          "D-001",
+          "D-004",
+          "D-007",
+          "D-024",
+          "C-101",
+          "N23",
+          "J-012",
+          "J-013",
+          "J-014",
+          "M-003",
+          "CP-04",
+          "CP-05",
+          "CP-10",
+          "CP-13",
+          "EP02",
+          "EP10",
+          "H06"
+        ],
+        "condition": "Exact goal and scope, current qualified rule/evidence, independent support/allowance/permission, applicable information/rights/prerequisites and user-safe display.",
+        "effect": "Server derives route basis SYSTEM/DIRECT/HELD and reason/evidence, never client assertions. SYSTEM requires verified actual support and delegation allowed; DIRECT requires verified official direct path and its conditions, not system delegation. Both require exact current permission where applicable; public permitted read uses verified NOT_REQUIRED, no grant. All actual external effect activation HOLD. Ready information and eligible route/admission separate; ready may be true while held, never mark eligible for held/excluded/ended preaccept candidate. Guide from exact verified source, verified steps/required inputs and explicit missing scope; when no steps verified omit guide and show reason/unverified scope only. A16 generic and W05 exact authorized stored projection reuse same registry and available facts; guide viewing/confirmation or actual direct action not proof of effects or permission; no executable direct_step before admission/permit (U11). No forced user choice or additional step for ordinary path.",
+        "non_effect": "No invented instructions, completion, user permission, bypass, provider call in A16/W05, or guide-only fake job/goal.",
+        "api": [
+          "A16",
+          "W05",
+          "W01",
+          "W02"
+        ]
+      },
+      {
+        "id": "U08-05",
+        "source": [
+          "US16",
+          "US21",
+          "C-008",
+          "C-013",
+          "N04",
+          "C07",
+          "CP-02",
+          "EP04",
+          "EP08",
+          "AM04"
+        ],
+        "condition": "Exact authorized owner+kind+work/group+request_key/digest; compare same command before current CAS; commit/qualified noncommit proof or reserved unresolved status.",
+        "effect": "WORK_CREATE/EDIT receipt identifies prior work and committed selection_change_no, never accepted_goal_ids/not_accepted or full current projection. Current W05 projection independent; if unavailable on committed replay return receipt and explicit projection_unavailable, do not invent current state or rerun. A15 exact outcome, pending not success, same key different digest conflict, exact unresolved writes fenced. Selection, actual changed version, minimal reason/evidence and receipt atomic under TX02A; no provider I/O in transaction.",
+        "non_effect": "No accepted result from HTTP success, no new command effect on replay, no duplicate selection snapshot, no current state disclosed without current authorization.",
+        "api": [
+          "W01",
+          "W02",
+          "A15",
+          "W05"
+        ]
+      }
+    ],
+    "ownership": "AC01 explicit selection/guide presentation and grouped request keys; AC04 registry exact rule/source, AC05 scoped preparation/validation, AC03 authorizes exact selection/transition, AC06 qualified evidence, AC07 atomic selection/receipt and read projection. No new component, relation, endpoint, UI context or persisted batch.",
+    "handoff": [
+      "U09 resolve information-required, applicable rules/values, exact readiness and changed answers; no DRAFT or blanket invalidation; held route independent.",
+      "U10 one admission per work, exact selected subset and approval/explicit read; multi-work explicit selection can be coordinated by UI, per-work results/keys and no all-or-nothing guarantee; verify final acceptance UX/contract before closing U10.",
+      "U11 actual direct/system performer, effect permits, exact unresolved effect/claim checks; guide never effect or permission, H06 stays HOLD.",
+      "U12/U14 only accepted goals have attempt/result, preaccept HELD/EXCLUDED/ENDED reason not result; preserve command result/current view separation; U13 exact access/material cleanup when preparation ends, H04 retention pending.",
+      "U15 recheck common actions/route/schema/data/UI consistency, actual platform evidence/IF/full schema/PG/HTTP/UI/UX tests not yet run."
     ]
   }
 }
