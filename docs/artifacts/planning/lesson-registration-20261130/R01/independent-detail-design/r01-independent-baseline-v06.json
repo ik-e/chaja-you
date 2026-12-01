@@ -1,0 +1,706 @@
+{
+  "id": "R01-INDEPENDENT-BASELINE-V0.6",
+  "status": "active_independent_design_candidate_not_adopted_physical_schema",
+  "base": "34df220ba6b288bf6007d89cdbbbefd0fe027e98",
+  "source_refs": {
+    "oldDB": {
+      "path": "r02-nine-json-schemas.json",
+      "ref": "34df220ba6b288bf6007d89cdbbbefd0fe027e98"
+    },
+    "oldFixture": {
+      "path": "r02-nine-fixture.json",
+      "ref": "34df220ba6b288bf6007d89cdbbbefd0fe027e98"
+    },
+    "oldDC": {
+      "path": "r02-data-contract-v05.json",
+      "ref": "34df220ba6b288bf6007d89cdbbbefd0fe027e98"
+    },
+    "oldSP": {
+      "path": "r03-independent-service-process-detail.json",
+      "ref": "34df220ba6b288bf6007d89cdbbbefd0fe027e98"
+    },
+    "oldEX": {
+      "path": "r05-independent-external-integration.json",
+      "ref": "34df220ba6b288bf6007d89cdbbbefd0fe027e98"
+    }
+  },
+  "decision_gate": {
+    "required": [
+      "not_resolvable_from_existing_decisions_or_intent",
+      "not_resolvable_by_research_or_logic_or_technical_verification",
+      "multiple_valid_options",
+      "material_difference_in_service_value_scope_ux_risk_or_major_resources"
+    ],
+    "all_required": true,
+    "other_classifications": [
+      "existing_decision",
+      "detail_design",
+      "research_validation",
+      "interface_coordination"
+    ],
+    "result": "no new immediate policy decision identified; D-A01 later product scope"
+  },
+  "decisions": [
+    {
+      "id": "S01",
+      "prior": "D-A01",
+      "classification": "PRODUCT_SCOPE_LATER",
+      "rule": "공통 34개 설계 추적 유지; 실제 지원/허용/구현 가능성 및 MVP 우선순위 검증 뒤 별도 제품 범위 판단",
+      "basis": "C01 C08 H06",
+      "action": "no change"
+    },
+    {
+      "id": "S02",
+      "prior": "D-A02",
+      "classification": "EXISTING_DECISION_AND_IF",
+      "rule": "D10/C04 실제 적용값·정확 범위·권한/규칙 영향 기준 적용; 수락 이후 불변; 기존 H4/H5 wire pair 유지, 정확 계약 차이만 IF 검토",
+      "basis": "D10 C04 DC02 DC03",
+      "action": "no new policy; no unapproved legacy wire change"
+    },
+    {
+      "id": "S03",
+      "prior": "D-A03",
+      "classification": "EXISTING_DECISION_APPLIED",
+      "rule": "D09/D12 연결된 대상별 현재 확인 정보만 저장; 관측 이력·확인 시점·순서·근거는 history; 별도 필드 관리 생애주기·버전 금지",
+      "basis": "D09 D12 DC06",
+      "action": "replace APPLIED nested candidate, remove v0.5 duplicate binding fields"
+    },
+    {
+      "id": "S04",
+      "prior": "D-A04",
+      "classification": "EXISTING_CONDITIONAL_POLICY",
+      "rule": "C05/C08 H06 무변경 판단 조건 유지. 상태 충족/행위 발생 구별, actual activation HOLD",
+      "basis": "C05 C08 H06",
+      "action": "no new policy"
+    },
+    {
+      "id": "S05",
+      "prior": "D-A05",
+      "classification": "EXISTING_POLICY",
+      "rule": "직접 안내를 대행과 같은 업무의 대체 지원으로 구별. 정확 검증된 절차/결과 관측; 미수락 안내와 수락 효과 분리, 안내 자체 성공 집계 금지",
+      "basis": "C01 C04 C08 DC11",
+      "action": "no extra service"
+    },
+    {
+      "id": "S06",
+      "prior": "D-A06",
+      "classification": "EXISTING_POLICY",
+      "rule": "업무 목적/영향/필수 확인 범위만 관측, 추가 조회는 명시 요청, H8 persisted GET only; 인증 모니터링 금지",
+      "basis": "C01 C05 C08 EX06",
+      "action": "no broad read"
+    },
+    {
+      "id": "S07",
+      "prior": "D-A07",
+      "classification": "DETAIL_IF_COORDINATION",
+      "rule": "내부 물리 구조 때문에 wire 변경 금지; 기존 의미를 보존할 수 없는 RegisteredTarget/FAILED 등의 정확 차이만 API에서 비교·직접 합의",
+      "basis": "H07 DC07 TC08 TC09",
+      "action": "no new policy"
+    }
+  ],
+  "audit": [
+    {
+      "id": "M01",
+      "area": "반영본",
+      "judgment": "CHANGE",
+      "rule": "last_confirmed wrapper, last_observation pointer 및 per-field evidence_id/confirmed_at/order_ref는 history에서 파생. APPLIED 값·명시 부재만 유지. v0.5 applied_target.binding_ref 삭제; binding_token은 기존 연결 정본 및 history scope에만.",
+      "basis": "D09 D12 DC06 EX06 EX07",
+      "remaining": "필드별 최신 적용 근거 검색/보존·원자성 확인 필요"
+    },
+    {
+      "id": "M02",
+      "area": "준비/승인 정보",
+      "judgment": "REUSE_AND_BOUND",
+      "rule": "I2 native canonical 또는 불변 참조 하나; apply_values 의미 projection, 미리보기/전체 레슨 복제 금지. 준비 중은 재개/오류 보호에 필요한 범위만; 수락 근거 정확 고정.",
+      "basis": "D07 D08 DC02 DC03",
+      "remaining": "기존 SourceView 및 정확 I2 wire 이관 검증 필요"
+    },
+    {
+      "id": "M03",
+      "area": "목표별 수락 및 legacy identity",
+      "judgment": "RETAIN",
+      "rule": "per-goal admission과 기존 registration/job identity는 독립 수락/기존 API 복구에 필요. work parent accepted_at은 first accepted_at 파생 가능; 기존 물리 후보 유지, 새 권위 값으로 사용 금지. aggregate count/step UI를 별도 정본으로 중복 저장 금지.",
+      "basis": "D08 DC03 DC07",
+      "remaining": "wire/DB 변경은 API 상세 결정"
+    },
+    {
+      "id": "M04",
+      "area": "계정·대상 연결",
+      "judgment": "RETAIN",
+      "rule": "현재 연결 정본 external_targets.lesson_id 또는 shared_target_links만; APPLIED에서 연결 상태/토큰/검증 참조 중복 금지. 역사 binding 근거 기존 history. 같은 공유 대상 레슨별 정보 독립.",
+      "basis": "D05 D09 DC06 DC10",
+      "remaining": "역사적 token/범위 자격 확인 필수"
+    },
+    {
+      "id": "M05",
+      "area": "외부 효과 및 권한",
+      "judgment": "RETAIN_NEEDED",
+      "rule": "goal/effect/attempt/claim/lease/permission 개념은 혼동 방지·멱등·보안용; 새 table/service 강제 금지. existing H6 grant 및 비밀 메모리, claims/permission/current guard만 필요한 저장; evidence history.",
+      "basis": "DC09 DC10 EX03 EX05",
+      "remaining": "실제 PG 경합/런타임 검증"
+    },
+    {
+      "id": "M06",
+      "area": "운영 기록·조회 모델",
+      "judgment": "REUSE_AND_BOUND",
+      "rule": "원 사건/판정 기록 보존; 최신 상태/뷰·집계는 필요한 정본에서 파생. 근거 자격·환경·범위는 독립 검증에 필요한 경우 history에만 저장, raw 로그/비밀/전체 본문 복제 금지.",
+      "basis": "DC05 DC12 SV C05",
+      "remaining": "보존/권리/비용/실측 미확정"
+    },
+    {
+      "id": "M07",
+      "area": "자료/규칙/직접 안내",
+      "judgment": "REUSE_AND_BOUND",
+      "rule": "자료 참조/권리와 고정 profile registry 재사용. 별도 rule DB, 강사 원본, direct guidance 서비스, 추가 논리 저장본 금지. 준비값·안내 결과 재생성 가능 시 저장 안 함.",
+      "basis": "D04 D06 D07 DC11 EX01 EX02",
+      "remaining": "native 규칙 및 실제 support/allowance HOLD"
+    },
+    {
+      "id": "M08",
+      "area": "삭제·정리",
+      "judgment": "RETAIN_NEEDED",
+      "rule": "삭제 영향/권한 상실/실제 폐기/참조 보호는 독립 의미. 기존 deletion_gate/cleanup/history 활용; 별도 recycle bin/full snapshot 금지. 저장 이력 삭제는 증거 보호 및 법적 기준 이후.",
+      "basis": "D11 DC08 DC12",
+      "remaining": "H04/PG/법적 검증 대기"
+    }
+  ],
+  "active_schema_delta": {
+    "schemas_replace": {
+      "applied_fact": {
+        "type": "object",
+        "meaning": "연결된 외부 대상의 해당 정확 관측 범위에 마지막 확인된 현재 정보; 확인 이력/순서는 history에서 관리",
+        "additional_properties": false,
+        "fields": [
+          {
+            "name": "verdict",
+            "meaning": "독립 확인 상태",
+            "requiredness": "required",
+            "condition": "optional unless stated",
+            "change_contract": "authorized scoped change; schema applies at every write",
+            "type": "string",
+            "range": [
+              "PRESENT",
+              "ABSENT"
+            ],
+            "sample": "PRESENT",
+            "enum": [
+              "PRESENT",
+              "ABSENT"
+            ]
+          },
+          {
+            "name": "value",
+            "meaning": "정확 field key로 타입 검증된 확인값",
+            "requiredness": "optional_or_conditional",
+            "condition": "required PRESENT only; absent ABSENT",
+            "change_contract": "authorized scoped change; schema applies at every write",
+            "type": "catalog_value",
+            "domain": "observed_raw",
+            "range": "typed by catalog field key; exact presence; no arbitrary extra values",
+            "sample": "보컬 레슨"
+          }
+        ],
+        "conditions": [
+          "PRESENT requires exact typed value (0/false/empty allowed when native catalog permits); ABSENT forbids value; unknown/unobserved not stored as confirmed fact; absent map key is not proof of ABSENT; no per-field history, timestamp, order, binding or evidence fields"
+        ],
+        "sample": {
+          "verdict": "PRESENT",
+          "value": "보컬 레슨"
+        }
+      },
+      "applied_target": {
+        "type": "object",
+        "meaning": "연결된 외부 등록물별 현재 확인 정보; 연결 정본은 기존 external_targets.lesson_id 또는 lessons.shared_target_links",
+        "additional_properties": false,
+        "fields": [
+          {
+            "name": "facts",
+            "meaning": "field key -> fact; target scope distinguished by exact path/namespace",
+            "requiredness": "required",
+            "condition": "optional unless stated",
+            "change_contract": "authorized scoped change; schema applies at every write",
+            "type": "map",
+            "range": "exact canonical JSON Pointer -> observation field map; target identity separate",
+            "sample": {},
+            "key": "json_pointer",
+            "value": {
+              "type": "map",
+              "key": "observed_field_key",
+              "value": {
+                "type": "ref",
+                "ref": "applied_fact",
+                "range": "defined applied_fact",
+                "sample": {
+                  "schema_example": "applied_fact"
+                }
+              },
+              "range": "exact observation field key -> current applied_fact",
+              "sample": {}
+            }
+          }
+        ],
+        "conditions": [
+          "exact verified target/path/field; current facts only; no target-level duplicate binding_ref; no observed local material_id; absent key != verified absent"
+        ],
+        "sample": {
+          "facts": {
+            "/listing/title": {
+              "obs.title": {
+                "verdict": "PRESENT",
+                "value": "보컬 레슨"
+              }
+            }
+          }
+        }
+      },
+      "applied_copy": {
+        "type": "object",
+        "meaning": "정확 대상별 확인값",
+        "additional_properties": false,
+        "fields": [
+          {
+            "name": "targets",
+            "meaning": "verified target UUID -> facts",
+            "requiredness": "required",
+            "condition": "optional unless stated",
+            "change_contract": "authorized scoped change; schema applies at every write",
+            "type": "map",
+            "range": "keys uuid; each value typed; unknown keys rejected when catalogued",
+            "sample": {},
+            "key": "uuid",
+            "value": {
+              "type": "ref",
+              "ref": "applied_target",
+              "range": "defined applied_target",
+              "sample": {
+                "schema_example": "applied_target"
+              }
+            }
+          }
+        ],
+        "conditions": [
+          "exact linked targets only; no empty target generated by failed observation; if no confirmed facts and no meaningful APPLIED content omit copy; current connection exists independently; confirmed ABSENT is meaningful fact"
+        ],
+        "sample": {
+          "targets": {
+            "00000000-0000-4000-8000-000000000005": {
+              "facts": {
+                "/listing/title": {
+                  "obs.title": {
+                    "verdict": "PRESENT",
+                    "value": "보컬 레슨"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "lesson_copies": {
+        "type": "object",
+        "meaning": "3종 current copy; 없는 본은 key absent",
+        "additional_properties": false,
+        "fields": [
+          {
+            "name": "DRAFT",
+            "meaning": "편집본",
+            "requiredness": "optional_or_conditional",
+            "condition": "optional unless stated",
+            "change_contract": "authorized scoped change; schema applies at every write",
+            "type": "ref",
+            "ref": "draft_copy",
+            "range": "defined draft_copy",
+            "sample": {
+              "content": {
+                "schema_version": "v1",
+                "common": {
+                  "instructor.display_name": {
+                    "presence": "VALUE",
+                    "value": "예시 강사"
+                  },
+                  "lesson.title": {
+                    "presence": "VALUE",
+                    "value": "보컬 레슨"
+                  },
+                  "lesson.price": {
+                    "presence": "VALUE",
+                    "value": {
+                      "amount": 200000,
+                      "currency": "KRW",
+                      "basis": "PACKAGE",
+                      "sessions": 4,
+                      "minutes_per_session": 60
+                    }
+                  },
+                  "lesson.materials": {
+                    "presence": "VALUE",
+                    "value": [
+                      {
+                        "material_id": "00000000-0000-4000-8000-000000000003",
+                        "role": "LISTING_MAIN",
+                        "position": 0
+                      }
+                    ]
+                  }
+                },
+                "overrides": {}
+              },
+              "base_latest_change_no": 1,
+              "saved_at": "2026-12-01T09:01:00Z"
+            }
+          },
+          {
+            "name": "LATEST",
+            "meaning": "명시 확정 최신본",
+            "requiredness": "optional_or_conditional",
+            "condition": "optional unless stated",
+            "change_contract": "authorized scoped change; schema applies at every write",
+            "type": "ref",
+            "ref": "latest_copy",
+            "range": "defined latest_copy",
+            "sample": {
+              "content": {
+                "schema_version": "v1",
+                "common": {
+                  "instructor.display_name": {
+                    "presence": "VALUE",
+                    "value": "예시 강사"
+                  },
+                  "lesson.title": {
+                    "presence": "VALUE",
+                    "value": "보컬 레슨"
+                  },
+                  "lesson.price": {
+                    "presence": "VALUE",
+                    "value": {
+                      "amount": 200000,
+                      "currency": "KRW",
+                      "basis": "PACKAGE",
+                      "sessions": 4,
+                      "minutes_per_session": 60
+                    }
+                  },
+                  "lesson.materials": {
+                    "presence": "VALUE",
+                    "value": [
+                      {
+                        "material_id": "00000000-0000-4000-8000-000000000003",
+                        "role": "LISTING_MAIN",
+                        "position": 0
+                      }
+                    ]
+                  }
+                },
+                "overrides": {}
+              },
+              "confirmed_at": "2026-12-01T09:00:00Z"
+            }
+          },
+          {
+            "name": "APPLIED",
+            "meaning": "외부 반영본",
+            "requiredness": "optional_or_conditional",
+            "condition": "optional unless stated",
+            "change_contract": "authorized scoped change; schema applies at every write",
+            "type": "ref",
+            "ref": "applied_copy",
+            "range": "defined applied_copy",
+            "sample": {
+              "targets": {
+                "00000000-0000-4000-8000-000000000005": {
+                  "facts": {
+                    "/listing/title": {
+                      "obs.title": {
+                        "verdict": "PRESENT",
+                        "value": "보컬 레슨"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "conditions": [
+          "keys at most three; empty copies valid; no old bodies; APPLIED only verified observations"
+        ],
+        "sample": {
+          "DRAFT": {
+            "content": {
+              "schema_version": "v1",
+              "common": {
+                "instructor.display_name": {
+                  "presence": "VALUE",
+                  "value": "예시 강사"
+                },
+                "lesson.title": {
+                  "presence": "VALUE",
+                  "value": "보컬 레슨"
+                },
+                "lesson.price": {
+                  "presence": "VALUE",
+                  "value": {
+                    "amount": 200000,
+                    "currency": "KRW",
+                    "basis": "PACKAGE",
+                    "sessions": 4,
+                    "minutes_per_session": 60
+                  }
+                },
+                "lesson.materials": {
+                  "presence": "VALUE",
+                  "value": [
+                    {
+                      "material_id": "00000000-0000-4000-8000-000000000003",
+                      "role": "LISTING_MAIN",
+                      "position": 0
+                    }
+                  ]
+                }
+              },
+              "overrides": {}
+            },
+            "base_latest_change_no": 1,
+            "saved_at": "2026-12-01T09:01:00Z"
+          },
+          "LATEST": {
+            "content": {
+              "schema_version": "v1",
+              "common": {
+                "instructor.display_name": {
+                  "presence": "VALUE",
+                  "value": "예시 강사"
+                },
+                "lesson.title": {
+                  "presence": "VALUE",
+                  "value": "보컬 레슨"
+                },
+                "lesson.price": {
+                  "presence": "VALUE",
+                  "value": {
+                    "amount": 200000,
+                    "currency": "KRW",
+                    "basis": "PACKAGE",
+                    "sessions": 4,
+                    "minutes_per_session": 60
+                  }
+                },
+                "lesson.materials": {
+                  "presence": "VALUE",
+                  "value": [
+                    {
+                      "material_id": "00000000-0000-4000-8000-000000000003",
+                      "role": "LISTING_MAIN",
+                      "position": 0
+                    }
+                  ]
+                }
+              },
+              "overrides": {}
+            },
+            "confirmed_at": "2026-12-01T09:00:00Z"
+          },
+          "APPLIED": {
+            "targets": {
+              "00000000-0000-4000-8000-000000000005": {
+                "facts": {
+                  "/listing/title": {
+                    "obs.title": {
+                      "verdict": "PRESENT",
+                      "value": "보컬 레슨"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "record_scope": {
+        "type": "object",
+        "meaning": "정확 기록 대상; active FK 아닌 보존 참조",
+        "additional_properties": false,
+        "fields": [
+          {
+            "name": "lesson_id",
+            "meaning": "관련 정확 lesson_id",
+            "requiredness": "optional_or_conditional",
+            "condition": "optional unless stated",
+            "change_contract": "authorized scoped change; schema applies at every write",
+            "type": "string",
+            "range": "UUID; exact non-nil identity",
+            "sample": "00000000-0000-4000-8000-000000000011",
+            "format": "uuid"
+          },
+          {
+            "name": "target_id",
+            "meaning": "관련 정확 target_id",
+            "requiredness": "optional_or_conditional",
+            "condition": "optional unless stated",
+            "change_contract": "authorized scoped change; schema applies at every write",
+            "type": "string",
+            "range": "UUID; exact non-nil identity",
+            "sample": "00000000-0000-4000-8000-000000000011",
+            "format": "uuid"
+          },
+          {
+            "name": "work_id",
+            "meaning": "관련 정확 work_id",
+            "requiredness": "optional_or_conditional",
+            "condition": "optional unless stated",
+            "change_contract": "authorized scoped change; schema applies at every write",
+            "type": "string",
+            "range": "UUID; exact non-nil identity",
+            "sample": "00000000-0000-4000-8000-000000000011",
+            "format": "uuid"
+          },
+          {
+            "name": "goal_id",
+            "meaning": "관련 정확 goal_id",
+            "requiredness": "optional_or_conditional",
+            "condition": "optional unless stated",
+            "change_contract": "authorized scoped change; schema applies at every write",
+            "type": "string",
+            "range": "UUID; exact non-nil identity",
+            "sample": "00000000-0000-4000-8000-000000000011",
+            "format": "uuid"
+          },
+          {
+            "name": "effect_id",
+            "meaning": "관련 정확 effect_id",
+            "requiredness": "optional_or_conditional",
+            "condition": "optional unless stated",
+            "change_contract": "authorized scoped change; schema applies at every write",
+            "type": "string",
+            "range": "UUID; exact non-nil identity",
+            "sample": "00000000-0000-4000-8000-000000000011",
+            "format": "uuid"
+          },
+          {
+            "name": "access_id",
+            "meaning": "관련 정확 access_id",
+            "requiredness": "optional_or_conditional",
+            "condition": "optional unless stated",
+            "change_contract": "authorized scoped change; schema applies at every write",
+            "type": "string",
+            "range": "UUID; exact non-nil identity",
+            "sample": "00000000-0000-4000-8000-000000000011",
+            "format": "uuid"
+          },
+          {
+            "name": "material_id",
+            "meaning": "관련 정확 material_id",
+            "requiredness": "optional_or_conditional",
+            "condition": "optional unless stated",
+            "change_contract": "authorized scoped change; schema applies at every write",
+            "type": "string",
+            "range": "UUID; exact non-nil identity",
+            "sample": "00000000-0000-4000-8000-000000000011",
+            "format": "uuid"
+          },
+          {
+            "name": "external_account_id",
+            "meaning": "관련 정확 external_account_id",
+            "requiredness": "optional_or_conditional",
+            "condition": "optional unless stated",
+            "change_contract": "authorized scoped change; schema applies at every write",
+            "type": "string",
+            "range": "UUID; exact non-nil identity",
+            "sample": "00000000-0000-4000-8000-000000000011",
+            "format": "uuid"
+          },
+          {
+            "name": "path",
+            "meaning": "정확 범위",
+            "requiredness": "optional_or_conditional",
+            "condition": "optional unless stated",
+            "change_contract": "authorized scoped change; schema applies at every write",
+            "type": "string",
+            "range": "canonical JSON Pointer; exact segment, no substring equality",
+            "sample": "/lesson/title",
+            "format": "pointer"
+          },
+          {
+            "name": "service_component",
+            "meaning": "서비스 영향 범위",
+            "requiredness": "optional_or_conditional",
+            "condition": "optional unless stated",
+            "change_contract": "authorized scoped change; schema applies at every write",
+            "type": "string",
+            "range": "nonempty UTF-8; platform limits only from versioned verified rules",
+            "sample": "mock-choice-1",
+            "minLength": 1
+          },
+          {
+            "name": "binding_token",
+            "meaning": "관측/반영 사건의 당시 검증된 관리 연결 incarnation; history only; 현재 연결 정본과 대조",
+            "requiredness": "optional_or_conditional",
+            "condition": "required for management binding observation/application/link events when exact incarnation needed",
+            "change_contract": "immutable historical scope; no secret",
+            "type": "string",
+            "range": "non-nil UUID; exact binding token",
+            "sample": "00000000-0000-4000-8000-000000000012",
+            "format": "uuid"
+          }
+        ],
+        "conditions": [],
+        "sample": {}
+      }
+    },
+    "schemas_retire_for_applied": [
+      "confirmed_fact",
+      "observation_pointer"
+    ],
+    "note": "only APPLIED usage retired; old v0.4 schemas retained as historical pinned input; no table/DDL change; if another reference exists, retire only when no consumer",
+    "facts_mutation_contract": {
+      "action": "APPLY_OBSERVATION",
+      "verdict": [
+        "COMMITTED",
+        "NO_CHANGE"
+      ],
+      "scope": "owner_ref + lesson_id + target_id + binding_token; one exact current binding per batch",
+      "changed_paths": "actual changed APPLIED fact JSON pointers; NO_CHANGE=[]; no duplicate full values",
+      "proof_ids": "exact qualified OBSERVATION refs and necessary binding proof; refs may cover more than changed_paths for verified same-value newer anchors; at least one observation; only atomic committed application event counts as accepted projection anchor",
+      "transaction": "lock lesson/target binding and history-anchor mutation scope; compare qualified previous applied anchor per path+field and binding; append mutation in same commit as value patch; no external network inside transaction",
+      "lookup": "query actual committed application event for owner, lesson, target, binding and exact observation path+field via proof_ids. Do not choose last recorded_at/occurred_at alone. No current state from failed/unapplied observations.",
+      "index_candidate": "partial expression index on history owner_ref, scope->>'lesson_id', scope->>'target_id', scope->>'binding_token', recorded_at DESC for MUTATION/APPLY_OBSERVATION; use proof_ids referenced observations to find exact field. Add only after measured query/load; no claimed performance."
+    }
+  },
+  "consumer_overrides": [
+    {
+      "source": "r02-data-contract-v05.json",
+      "selector": "groups[DC06]",
+      "replacement": "current linked target facts only; exact applied anchor and historical link from history; no duplicated field/target metadata; mixed RegisteredTarget wire still incompatible",
+      "remove_field_candidates": [
+        "applied_target.binding_ref",
+        "confirmed_fact.binding_token"
+      ],
+      "retain_field_candidate": "history.record_scope.binding_token only when needed"
+    },
+    {
+      "source": "r03-independent-service-process.json / r03-independent-service-process-detail.json",
+      "selector": "TX04/TX04A + I-021 / SP10",
+      "replacement": "qualified observation -> scoped current fact patch + same-transaction history MUTATION; derive last observation/qualification/order/when from history; preserve DRAFT/LATEST and other targets; no per-field independent lifecycle"
+    },
+    {
+      "source": "r05-independent-external-integration.json",
+      "selector": "EX06 EX07 / P01-P10",
+      "replacement": "current fact values only; qualification, attempts, ordering, binding and evidence in existing history; exact effect completion gates unchanged"
+    },
+    {
+      "source": "r02-nine-team-integration-review.json / R02-NINE-TEAM-INTEGRATION-REVIEW.md",
+      "selector": "TC08",
+      "replacement": "existing RegisteredTarget mixed provenance remains wire mismatch. Do not add field-level version fields to storage to satisfy legacy response. Resolve through projection/contract coordination."
+    },
+    {
+      "source": "r02-nine-data-dictionary.json / r02-nine-schema.sql",
+      "selector": "lessons.copies APPLIED; history.scope; history.facts_MUTATION",
+      "replacement": "v0.6 nested schemas above; existing nine relations and SQL column count unchanged. Full consolidated data dictionary/SQL validator pending API and final physical design."
+    }
+  ],
+  "limits": [
+    "v0.6 is active independent overlay for downstream design, not approved physical DB schema. Old v0.4/v0.5 fixture and checks immutable.",
+    "Actual historical fixture lacks binding-at-observation and atomic APPLIED application anchor, so migration is HOLD, not assumed from current link. Synthetic positive cases add explicitly labelled simulated binding/qualification/commit events.",
+    "No PG, actual data migration, load, complete native/typed validation, product/HTTP/browser, or direct team ACK. All actual external goals HOLD."
+  ]
+}
