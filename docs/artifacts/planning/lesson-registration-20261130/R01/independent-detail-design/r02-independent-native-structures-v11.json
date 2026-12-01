@@ -4036,7 +4036,9 @@
           "maxLength": 256
         }
       ],
-      "conditions": [],
+      "conditions": [
+        "For exact OWN session ACCESS evidence, own_session_ref is a non-secret audit locator; never an external access_id or raw bearer. Scope may include actual protected resource references on A-008. Exact request occurrence/evidence conveys operation; no mandatory additional operation field or event per read."
+      ],
       "sample": {}
     },
     "correlation": {
@@ -5442,7 +5444,8 @@
         }
       ],
       "conditions": [
-        "OWN recorded ACCESS: action_code A-005 verifies attempt (correlation.attempt_id); A-006 records actual session issue (scope.own_session_ref); A-008 exact access check when evidence needed; A-018 exact session invalidation. Use distinct record_id/time/proof_ids; no secret and no implied change across these actions. PRE_ACCOUNT may lack owner_ref; no fabricated session or account. Ordinary allowed reads do not require new permanent event per read."
+        "OWN recorded ACCESS: action_code A-005 verifies attempt (correlation.attempt_id); A-006 records actual session issue (scope.own_session_ref); A-008 exact access check when evidence needed; A-018 exact session invalidation. Use distinct record_id/time/proof_ids; no secret and no implied change across these actions. PRE_ACCOUNT may lack owner_ref; no fabricated session or account. Ordinary allowed reads do not require new permanent event per read.",
+        "U01 OWN evidence: A-005 exact attempt correlation and VERIFIED/REJECTED/UNKNOWN auth outcome (not session state); A-006 actual session issue proof, OWNER + own_session_ref, never from an A-005 success alone; A-008 exact occurrence and operation/target/scope evidence when recorded, no new state by check alone. A-018 exact invalidation, reviewed in U02. Own-session event must not include external access_id. AM06 no reuse of UNUSABLE identity."
       ],
       "sample": {
         "verdict": "VERIFIED"
