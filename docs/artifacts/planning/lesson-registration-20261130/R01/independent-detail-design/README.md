@@ -1,8 +1,8 @@
 # R01 독립 상세 설계 — 현재 설계 탐색
 
-**현재 독립 검토 기준 v0.8 (2026-12-02)** — [활성 설계 인덱스](r01-independent-active-design-index-v08.json) · [기획·기능·구조 재검증](R01-INDEPENDENT-PURPOSE-FUNCTION-STRUCTURE-AUDIT-V01.md) · [RQ01~03 통합 보완](R01-INDEPENDENT-INTEGRATED-FUNCTION-CONTRACT-V01.md) · [공유 스키마](r01-integrated-function-schema-v01.json).
-- 기획 및 공통 기준선 우선, v0.6 의미 보완·API v0.2·물리 v0.7·FV/CV 이후 RQ01~03 국소 계약을 공통 참조. 기존 파일은 기록. 실제 H1~H9 기존 wire 및 store 보존. 후보일 뿐 팀 채택·실제 실행/구현 승인 아님.
-- [종합 검토 기록](R01-INDEPENDENT-FINAL-REVIEW-V01.md) · [API 상세](R03-INDEPENDENT-API-DETAIL-V02.md) · [물리 후보](R02-INDEPENDENT-PHYSICAL-V07.md). RQ04~08 보완 및 실제 IF/검증 남음. API/DB 개수 미확정, 모든 실제 외부 실행 HOLD.
+**현재 독립 검토 기준 v0.9 (2026-12-02)** — [활성 설계 인덱스](r01-independent-active-design-index-v09.json) · [기획·기능·구조 재검증](R01-INDEPENDENT-PURPOSE-FUNCTION-STRUCTURE-AUDIT-V01.md) · [RQ01~03 통합 보완](R01-INDEPENDENT-INTEGRATED-FUNCTION-CONTRACT-V01.md) · [RQ04~06 통합 보완](R01-INDEPENDENT-DATA-CONSOLIDATION-V01.md).
+- [공유 스키마 v0.8](r01-integrated-function-schema-v01.json) + [v0.9 명시 delta](r01-independent-data-consolidation-schema-v01.json). C01~08, D01~12 및 기존 H1~H9 wire/store 우선, 기존 기록 보존. FC01~06은 단일 후보 변경 집합; 개별 채택 금지.
+- [종합 검토 기록](R01-INDEPENDENT-FINAL-REVIEW-V01.md) · [API 상세](R03-INDEPENDENT-API-DETAIL-V02.md) · [물리 후보](R02-INDEPENDENT-PHYSICAL-V07.md) · [RQ04~06 선택 검사 결과](r01-independent-data-consolidation-results-v01.json) 60/60. 실제 PG/HTTP/browser/전체 schema validator/직접 IF/외부·사용자 가치 미검증. RQ07~08 남음. API/DB 개수 미확정, 모든 실제 외부 실행 HOLD. 팀 채택·실행 승인 아님.
 
 ---
 
