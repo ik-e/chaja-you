@@ -2301,7 +2301,11 @@
                 "const": "MATCHED"
               },
               "permission": {
-                "const": "GRANTED"
+                "type": "string",
+                "enum": [
+                  "GRANTED",
+                  "NOT_APPLICABLE"
+                ]
               },
               "access_block": {
                 "const": "UNBLOCKED"
@@ -3364,9 +3368,6 @@
         "prep_token": {
           "$ref": "#/$defs/UUID"
         },
-        "target_id": {
-          "$ref": "#/$defs/UUID"
-        },
         "binding_token": {
           "$ref": "#/$defs/UUID"
         },
@@ -3384,16 +3385,56 @@
           },
           "minItems": 0,
           "uniqueItems": true
+        },
+        "target": {
+          "$ref": "#/$defs/TargetSpec"
         }
       },
       "required": [
         "prep_token",
-        "target_id",
-        "binding_token",
         "items",
-        "shared_impact_refs"
+        "shared_impact_refs",
+        "target"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "target": {
+                "properties": {
+                  "kind": {
+                    "const": "NEW"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "binding_token"
+              ]
+            },
+            "properties": {
+              "items": {
+                "items": {
+                  "properties": {
+                    "change": {
+                      "const": "UNKNOWN"
+                    }
+                  },
+                  "not": {
+                    "required": [
+                      "before"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "GoalItem": {
       "type": "object",
@@ -9135,6 +9176,62 @@
             },
             "prep_token": {
               "$ref": "#/$defs/UUID"
+            },
+            "inherit_fields": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "instructor.display_name",
+                  "instructor.summary",
+                  "instructor.introduction",
+                  "instructor.credentials",
+                  "instructor.location",
+                  "instructor.contacts",
+                  "instructor.service_description",
+                  "lesson.title",
+                  "lesson.summary",
+                  "lesson.description",
+                  "lesson.audience",
+                  "lesson.procedure",
+                  "lesson.client_preparation",
+                  "lesson.content_items",
+                  "lesson.preparations",
+                  "lesson.curriculum",
+                  "lesson.price",
+                  "lesson.delivery",
+                  "lesson.locations",
+                  "lesson.contacts",
+                  "lesson.materials",
+                  "platform.category",
+                  "platform.packages",
+                  "platform.package_options",
+                  "platform.keywords",
+                  "platform.qa",
+                  "platform.pre_work_questions",
+                  "platform.time_ranges",
+                  "platform.operation_mode",
+                  "platform.approval_message",
+                  "platform.notice",
+                  "platform.tutor_channel",
+                  "platform.contact_hours",
+                  "platform.staff_count",
+                  "platform.service_kind",
+                  "platform.question_choices",
+                  "platform.profile_title",
+                  "platform.price_history_visible",
+                  "platform.verified_age_visible",
+                  "platform.field_kind",
+                  "platform.notification",
+                  "platform.search_visible",
+                  "platform.trackback",
+                  "platform.publication",
+                  "platform.curriculum_packages",
+                  "platform.portfolio_items"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
             }
           },
           "required": [
@@ -9152,6 +9249,11 @@
               "required": [
                 "answers"
               ]
+            },
+            {
+              "required": [
+                "inherit_fields"
+              ]
             }
           ]
         },
@@ -9168,7 +9270,6 @@
               "type": "string",
               "enum": [
                 "SELECTED",
-                "HELD",
                 "EXCLUDED"
               ]
             },
@@ -9180,6 +9281,29 @@
             "action",
             "goal_id",
             "disposition"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "REPREPARE",
+                "END_PREPARATION"
+              ]
+            },
+            "goal_id": {
+              "$ref": "#/$defs/UUID"
+            },
+            "prep_token": {
+              "$ref": "#/$defs/UUID"
+            }
+          },
+          "required": [
+            "action",
+            "goal_id"
           ],
           "additionalProperties": false
         }
@@ -9470,6 +9594,9 @@
         "reason_code": {
           "type": "string",
           "minLength": 1
+        },
+        "identity_evidence_id": {
+          "$ref": "#/$defs/UUID"
         }
       },
       "required": [
@@ -9495,6 +9622,20 @@
                 "grant"
               ]
             }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "VERIFIED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "identity_evidence_id"
+            ]
           }
         }
       ]
@@ -9595,30 +9736,29 @@
         "issues": {
           "type": "array",
           "items": {
-            "type": "object",
-            "properties": {
-              "code": {
-                "type": "string",
-                "minLength": 1
-              },
-              "field_path": {
-                "$ref": "#/$defs/Pointer"
-              },
-              "blocking": {
-                "type": "boolean"
-              }
-            },
-            "required": [
-              "code",
-              "blocking"
-            ],
-            "additionalProperties": false
+            "$ref": "#/$defs/PreparationIssue"
           },
           "minItems": 0
         },
         "next_action": {
           "type": "string",
           "minLength": 1
+        },
+        "import_candidates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ImportCandidate"
+          },
+          "minItems": 0
+        },
+        "guide": {
+          "$ref": "#/$defs/VerifiedGuide"
+        },
+        "direct_step": {
+          "$ref": "#/$defs/DirectStep"
+        },
+        "read_execution": {
+          "$ref": "#/$defs/ReadExecution"
         }
       },
       "required": [
@@ -9670,6 +9810,11 @@
                   "required": [
                     "effects"
                   ]
+                },
+                {
+                  "required": [
+                    "direct_step"
+                  ]
                 }
               ]
             }
@@ -9690,6 +9835,63 @@
             "required": [
               "reason_code"
             ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "intent": {
+                "properties": {
+                  "operation": {
+                    "const": "READ"
+                  }
+                }
+              },
+              "item": {
+                "properties": {
+                  "accepted": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "read_execution"
+            ],
+            "not": {
+              "required": [
+                "effects"
+              ]
+            }
+          },
+          "else": {
+            "not": {
+              "required": [
+                "read_execution"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "intent": {
+                "properties": {
+                  "operation": {
+                    "const": "READ"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "direct_step"
+              ]
+            }
           }
         }
       ]
@@ -9771,61 +9973,6 @@
       },
       "required": [
         "items"
-      ],
-      "additionalProperties": false
-    },
-    "AcceptanceView": {
-      "type": "object",
-      "properties": {
-        "work_id": {
-          "$ref": "#/$defs/UUID"
-        },
-        "command_id": {
-          "$ref": "#/$defs/UUID"
-        },
-        "accepted_goal_ids": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/UUID"
-          },
-          "minItems": 0,
-          "uniqueItems": true
-        },
-        "not_accepted": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "goal_id": {
-                "$ref": "#/$defs/UUID"
-              },
-              "reason_code": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
-            "required": [
-              "goal_id",
-              "reason_code"
-            ],
-            "additionalProperties": false
-          },
-          "minItems": 0
-        },
-        "goals": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/GoalItem"
-          },
-          "minItems": 0
-        }
-      },
-      "required": [
-        "work_id",
-        "command_id",
-        "accepted_goal_ids",
-        "not_accepted",
-        "goals"
       ],
       "additionalProperties": false
     },
@@ -9986,13 +10133,21 @@
         },
         "required": {
           "type": "boolean"
+        },
+        "performer": {
+          "type": "string",
+          "enum": [
+            "SYSTEM",
+            "DIRECT"
+          ]
         }
       },
       "required": [
         "effect_id",
         "kind",
         "scope",
-        "required"
+        "required",
+        "performer"
       ],
       "additionalProperties": false
     },
@@ -10452,6 +10607,9 @@
           "const": "v1"
         },
         "local_restore_enabled": {
+          "type": "boolean"
+        },
+        "preview_enabled": {
           "type": "boolean"
         }
       },
@@ -11038,6 +11196,22 @@
         },
         "access": {
           "$ref": "#/$defs/AccessProjection"
+        },
+        "not_accepted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NotAcceptedGoal"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "selection_change_no": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "query_ref": {
+          "$ref": "#/$defs/UUID"
         }
       },
       "required": [
@@ -11047,7 +11221,46 @@
         "confirmed_at",
         "evidence_id"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "WORK_ACCEPT"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "work_id",
+              "accepted_goal_ids",
+              "not_accepted"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "WORK_CREATE",
+                  "WORK_EDIT"
+                ]
+              },
+              "state": {
+                "const": "COMMITTED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "work_id",
+              "selection_change_no"
+            ]
+          }
+        }
+      ]
     },
     "Pending": {
       "type": "object",
@@ -11107,7 +11320,18 @@
     "AcceptanceResult": {
       "oneOf": [
         {
-          "$ref": "#/$defs/AcceptanceView"
+          "allOf": [
+            {
+              "$ref": "#/$defs/ScopedReceipt"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "const": "WORK_ACCEPT"
+                }
+              }
+            }
+          ]
         },
         {
           "$ref": "#/$defs/Pending"
@@ -11162,6 +11386,9 @@
         "guide_ref": {
           "type": "string",
           "minLength": 1
+        },
+        "guide": {
+          "$ref": "#/$defs/VerifiedGuide"
         }
       },
       "required": [
@@ -11405,25 +11632,49 @@
         "target_id": {
           "$ref": "#/$defs/UUID"
         },
+        "verified_candidate_ref": {
+          "type": "string",
+          "minLength": 1
+        },
         "identity_scope": {
           "$ref": "#/$defs/IdentityScope"
         },
         "request_key": {
           "type": "string",
-          "minLength": 1,
-          "maxLength": 256
+          "minLength": 1
         },
         "approved": {
           "const": true
         }
       },
       "required": [
-        "target_id",
         "identity_scope",
         "request_key",
         "approved"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "target_id"
+          ],
+          "not": {
+            "required": [
+              "verified_candidate_ref"
+            ]
+          }
+        },
+        {
+          "required": [
+            "verified_candidate_ref"
+          ],
+          "not": {
+            "required": [
+              "target_id"
+            ]
+          }
+        }
+      ]
     },
     "LinkView": {
       "type": "object",
@@ -11500,13 +11751,8 @@
     "DiscoveryRequest": {
       "type": "object",
       "properties": {
-        "goal_id": {
-          "$ref": "#/$defs/UUID"
-        },
-        "expected_selection_change_no": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9007199254740991
+        "scope": {
+          "$ref": "#/$defs/DiscoveryScope"
         },
         "request": {
           "allOf": [
@@ -11528,13 +11774,11 @@
         },
         "request_key": {
           "type": "string",
-          "minLength": 1,
-          "maxLength": 256
+          "minLength": 1
         }
       },
       "required": [
-        "goal_id",
-        "expected_selection_change_no",
+        "scope",
         "request",
         "request_key"
       ],
@@ -11565,6 +11809,9 @@
         },
         "target_id": {
           "$ref": "#/$defs/UUID"
+        },
+        "identity_evidence_id": {
+          "$ref": "#/$defs/UUID"
         }
       },
       "required": [
@@ -11590,17 +11837,40 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "identity_check": {
+                "const": "MATCHED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "identity_evidence_id"
+            ],
+            "properties": {
+              "evidence_refs": {
+                "minItems": 1
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "required": [
+                "identity_evidence_id"
+              ]
+            }
+          }
         }
       ]
     },
     "DiscoveryView": {
       "type": "object",
       "properties": {
-        "work_id": {
-          "$ref": "#/$defs/UUID"
-        },
-        "goal_id": {
-          "$ref": "#/$defs/UUID"
+        "scope": {
+          "$ref": "#/$defs/DiscoveryScope"
         },
         "receipt": {
           "allOf": [
@@ -11622,11 +11892,17 @@
             "$ref": "#/$defs/DiscoveryCandidate"
           },
           "minItems": 0
+        },
+        "import_candidates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ImportCandidate"
+          },
+          "minItems": 0
         }
       },
       "required": [
-        "work_id",
-        "goal_id",
+        "scope",
         "receipt",
         "candidates"
       ],
@@ -11653,6 +11929,9 @@
           "then": {
             "properties": {
               "candidates": {
+                "maxItems": 0
+              },
+              "import_candidates": {
                 "maxItems": 0
               }
             }
@@ -12017,18 +12296,6 @@
       ],
       "additionalProperties": false
     },
-    "A22Path": {
-      "type": "object",
-      "properties": {
-        "work_id": {
-          "$ref": "#/$defs/UUID"
-        }
-      },
-      "required": [
-        "work_id"
-      ],
-      "additionalProperties": false
-    },
     "A23Path": {
       "type": "object",
       "properties": {
@@ -12154,6 +12421,489 @@
       "required": [
         "lesson_id",
         "target_id"
+      ],
+      "additionalProperties": false
+    },
+    "IssueAlternative": {
+      "type": "object",
+      "properties": {
+        "alternative_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "answer_patch": {
+          "$ref": "#/$defs/InputFields"
+        },
+        "rule_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "alternative_ref",
+        "label",
+        "rule_ref"
+      ],
+      "additionalProperties": false
+    },
+    "PreparationIssue": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "field_path": {
+          "$ref": "#/$defs/Pointer"
+        },
+        "field_key": {
+          "type": "string",
+          "enum": [
+            "instructor.display_name",
+            "instructor.summary",
+            "instructor.introduction",
+            "instructor.credentials",
+            "instructor.location",
+            "instructor.contacts",
+            "instructor.service_description",
+            "lesson.title",
+            "lesson.summary",
+            "lesson.description",
+            "lesson.audience",
+            "lesson.procedure",
+            "lesson.client_preparation",
+            "lesson.content_items",
+            "lesson.preparations",
+            "lesson.curriculum",
+            "lesson.price",
+            "lesson.delivery",
+            "lesson.locations",
+            "lesson.contacts",
+            "lesson.materials",
+            "platform.category",
+            "platform.packages",
+            "platform.package_options",
+            "platform.keywords",
+            "platform.qa",
+            "platform.pre_work_questions",
+            "platform.time_ranges",
+            "platform.operation_mode",
+            "platform.approval_message",
+            "platform.notice",
+            "platform.tutor_channel",
+            "platform.contact_hours",
+            "platform.staff_count",
+            "platform.service_kind",
+            "platform.question_choices",
+            "platform.profile_title",
+            "platform.price_history_visible",
+            "platform.verified_age_visible",
+            "platform.field_kind",
+            "platform.notification",
+            "platform.search_visible",
+            "platform.trackback",
+            "platform.publication",
+            "platform.curriculum_packages",
+            "platform.portfolio_items"
+          ]
+        },
+        "blocking": {
+          "type": "boolean"
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IssueAlternative"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "code",
+        "blocking"
+      ],
+      "additionalProperties": false
+    },
+    "ImportCandidate": {
+      "type": "object",
+      "properties": {
+        "field_key": {
+          "type": "string",
+          "enum": [
+            "instructor.display_name",
+            "instructor.summary",
+            "instructor.introduction",
+            "instructor.credentials",
+            "instructor.location",
+            "instructor.contacts",
+            "instructor.service_description",
+            "lesson.title",
+            "lesson.summary",
+            "lesson.description",
+            "lesson.audience",
+            "lesson.procedure",
+            "lesson.client_preparation",
+            "lesson.content_items",
+            "lesson.preparations",
+            "lesson.curriculum",
+            "lesson.price",
+            "lesson.delivery",
+            "lesson.locations",
+            "lesson.contacts",
+            "lesson.materials"
+          ]
+        },
+        "input": {
+          "$ref": "#/$defs/InputFields"
+        },
+        "source_fact": {
+          "$ref": "#/$defs/ConfirmedFact"
+        },
+        "mapping_rule_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "environment": {
+          "$ref": "#/$defs/Environment"
+        }
+      },
+      "required": [
+        "field_key",
+        "input",
+        "source_fact",
+        "mapping_rule_ref",
+        "environment"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "properties": {
+            "source_fact": {
+              "properties": {
+                "verdict": {
+                  "const": "PRESENT"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NotAcceptedGoal": {
+      "type": "object",
+      "properties": {
+        "goal_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "goal_id",
+        "reason_code"
+      ],
+      "additionalProperties": false
+    },
+    "WorkCommandView": {
+      "type": "object",
+      "properties": {
+        "receipt": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ScopedReceipt"
+            },
+            {
+              "$ref": "#/$defs/Pending"
+            }
+          ]
+        },
+        "current_work": {
+          "$ref": "#/$defs/WorkView"
+        }
+      },
+      "required": [
+        "receipt"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "receipt": {
+                "properties": {
+                  "state": {
+                    "const": "COMMITTED"
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "current_work"
+            ]
+          }
+        }
+      ]
+    },
+    "DiscoveryScope": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "WORK_GOAL"
+            },
+            "work_id": {
+              "$ref": "#/$defs/UUID"
+            },
+            "goal_id": {
+              "$ref": "#/$defs/UUID"
+            },
+            "expected_selection_change_no": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "kind",
+            "work_id",
+            "goal_id",
+            "expected_selection_change_no"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "STANDALONE"
+            },
+            "platform_id": {
+              "$ref": "#/$defs/Platform"
+            },
+            "environment": {
+              "$ref": "#/$defs/Environment"
+            },
+            "external_account_id": {
+              "$ref": "#/$defs/UUID"
+            },
+            "access_id": {
+              "$ref": "#/$defs/UUID"
+            },
+            "generation": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "kind",
+            "platform_id",
+            "environment"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "VerifiedGuide": {
+      "type": "object",
+      "properties": {
+        "guide_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rule_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required_inputs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "instructor.display_name",
+              "instructor.summary",
+              "instructor.introduction",
+              "instructor.credentials",
+              "instructor.location",
+              "instructor.contacts",
+              "instructor.service_description",
+              "lesson.title",
+              "lesson.summary",
+              "lesson.description",
+              "lesson.audience",
+              "lesson.procedure",
+              "lesson.client_preparation",
+              "lesson.content_items",
+              "lesson.preparations",
+              "lesson.curriculum",
+              "lesson.price",
+              "lesson.delivery",
+              "lesson.locations",
+              "lesson.contacts",
+              "lesson.materials",
+              "platform.category",
+              "platform.packages",
+              "platform.package_options",
+              "platform.keywords",
+              "platform.qa",
+              "platform.pre_work_questions",
+              "platform.time_ranges",
+              "platform.operation_mode",
+              "platform.approval_message",
+              "platform.notice",
+              "platform.tutor_channel",
+              "platform.contact_hours",
+              "platform.staff_count",
+              "platform.service_kind",
+              "platform.question_choices",
+              "platform.profile_title",
+              "platform.price_history_visible",
+              "platform.verified_age_visible",
+              "platform.field_kind",
+              "platform.notification",
+              "platform.search_visible",
+              "platform.trackback",
+              "platform.publication",
+              "platform.curriculum_packages",
+              "platform.portfolio_items"
+            ]
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "step_key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "instruction": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "step_key",
+              "instruction"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "unverified_scope": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "guide_ref",
+        "rule_ref",
+        "reason_code",
+        "required_inputs",
+        "steps",
+        "unverified_scope"
+      ],
+      "additionalProperties": false
+    },
+    "DirectStep": {
+      "type": "object",
+      "properties": {
+        "effect_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "guide": {
+          "$ref": "#/$defs/VerifiedGuide"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "WAITING",
+            "AVAILABLE",
+            "OBSERVATION_REQUIRED",
+            "BLOCKED"
+          ]
+        },
+        "permit_evidence_id": {
+          "$ref": "#/$defs/UUID"
+        }
+      },
+      "required": [
+        "effect_id",
+        "guide",
+        "state"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "AVAILABLE"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "permit_evidence_id"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "permit_evidence_id"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "ReadExecution": {
+      "type": "object",
+      "properties": {
+        "attempt": {
+          "type": "string",
+          "enum": [
+            "NOT_ATTEMPTED",
+            "ATTEMPTED",
+            "UNKNOWN"
+          ]
+        },
+        "outcome": {
+          "$ref": "#/$defs/QueryOutcome"
+        }
+      },
+      "required": [
+        "attempt",
+        "outcome"
       ],
       "additionalProperties": false
     }
