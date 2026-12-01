@@ -3,7 +3,8 @@
 ## 현재 검토 및 작업 기준 (V0.3 · 2026-12-01)
 
 - **[서비스 기준 V0.3 — 7개 상위 기준](16-SERVICE-CRITERIA-V0.3.md)** / [정형 정본](service-criteria-v0.3.json): 현재 기준, 세부 평가·수용·개선 방향 및 기존 상세 참조. SV-W07/08의 기준선.
-- [운영 기준 및 대응 정책 V0.3](17-SV-W07-OPERATIONS.md) / [정형 원본](operations-v0.3.json): 4개 공통 대응, 기존 EP/OP와 6개 목표 연결; 실제 운영/알림 비활성. SV-W08 통합 검증 대기.
+- [운영 기준 및 대응 정책 V0.3](17-SV-W07-OPERATIONS.md) / [정형 원본](operations-v0.3.json): 4개 공통 대응, 기존 EP/OP와 6개 목표 연결; 실제 운영/알림 비활성. SV-W08 통합 검토 후보 완료.
+- **[최종 서비스 기준 통합 검토 V0.3](18-SERVICE-CRITERIA-FINAL-REVIEW.md)**: 7개 기준·6개 목표 후보·4개 대응, 통합 적용과 검증 및 잔여 의무. R01 채택 검토 대기. [검증기](validate-service-criteria-v0.3.mjs).
 - [현재 설계 계획 및 작업 기록](08-SERVICE-CRITERIA-DESIGN-PLAN.md): 승인/후속 검증 상태.
 - 상세 참조: [가치 모델](09-SV-W02-VALUE-MODEL.md), [기존 상세 기준](10-SV-W03-W04-CRITERIA.md), [측정 명세](12-SV-W05-MEASUREMENT.md), [수용 설계](14-SV-W06-ACCEPTANCE.md), [판정 검증](15-SV-W06-DECISION-REVIEW.md). V0.3에서 상위 지위와 목표 후보 재분류, 이전 원본/ID/상태 소급 변경 금지.
 - 기존 30개 직접 필수 조건 및 실행 제약/제품 gate 22개 유지. 실제 목표값·운영/실행/출시 승인 없음.
