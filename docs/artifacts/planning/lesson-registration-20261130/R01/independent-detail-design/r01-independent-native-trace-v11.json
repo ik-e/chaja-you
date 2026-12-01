@@ -84,7 +84,8 @@
         "B-022"
       ],
       "acceptance": "작성 중인 문맥의 정확 필드를 입력하며 명시 저장 전 최신본을 확정하지 않는다.",
-      "external_goal_refs": []
+      "external_goal_refs": [],
+      "scenario_note": "Before first save transient edit; A11 CREATE or A12 CREATE direct first explicit latest; no forced draft."
     },
     {
       "id": "US07",
@@ -100,7 +101,8 @@
         "B-009"
       ],
       "acceptance": "정확 레슨/저장본/범위의 값과 부재·불명·조회 오류를 구별한다.",
-      "external_goal_refs": []
+      "external_goal_refs": [],
+      "scenario_note": "ALL active incl empty; A09 exact flags/optional latest, A10 exact draft, A18 has_applied independent of managed bindings."
     },
     {
       "id": "US08",
@@ -153,7 +155,8 @@
         "B-026"
       ],
       "acceptance": "최초 저장은 레슨 식별 성립과 정합하고 DRAFT만 저장한다. 자동저장과 명시저장 결과를 구별하며 LATEST/APPLIED는 불변이다.",
-      "external_goal_refs": []
+      "external_goal_refs": [],
+      "scenario_note": "A11 exact immutable DRAFT_SAVE receipt and optional current_draft; A15 lookup by save_token; A10 current independently; trigger AUTO/EXPLICIT shared effect."
     },
     {
       "id": "US11",
@@ -170,7 +173,8 @@
         "B-009"
       ],
       "acceptance": "정확 유효 편집본과 기준을 선택해 복귀하며 이전 전체 이력이나 미저장 로컬 복구를 강제하지 않는다.",
-      "external_goal_refs": []
+      "external_goal_refs": [],
+      "scenario_note": "A07 DRAFT filter, A10 exact current stored draft and saved base/current latest; no-open basis not invented copy; stale explicit choice only."
     },
     {
       "id": "US12",
@@ -184,7 +188,8 @@
         "B-026"
       ],
       "acceptance": "선택한 정확 LATEST를 교체하며 승인·외부 실행과는 별개이고 기존 APPLIED 및 수락 입력을 변경하지 않는다.",
-      "external_goal_refs": []
+      "external_goal_refs": [],
+      "scenario_note": "A12 CREATE direct first LATEST supported; FROM_DRAFT exact existing basis; U05 continuation."
     },
     {
       "id": "US13",
@@ -2368,7 +2373,8 @@
         "자체 시스템",
         "제공",
         "저장본 조회 결과"
-      ]
+      ],
+      "note": "A07/A09/A10/A18 distinguish absent logical copy, omitted content and failed read."
     },
     {
       "id": "B-012",
@@ -2537,7 +2543,8 @@
         "자체 시스템",
         "생성",
         "최초 저장의 레슨 식별 및 소유 관계"
-      ]
+      ],
+      "note": "A11 CREATE DRAFT or A12 CREATE direct LATEST, candidate identity not persisted before validated atomic first copy; owner from verified session, no resurrection."
     },
     {
       "id": "B-021",
@@ -2555,7 +2562,8 @@
         "자체 시스템",
         "저장",
         "편집본"
-      ]
+      ],
+      "note": "A11 CREATE/UPDATE exact scoped CAS and DRAFT_SAVE receipt; preserve LATEST/APPLIED."
     },
     {
       "id": "B-022",
@@ -2601,7 +2609,8 @@
         "자체 시스템",
         "저장",
         "최신본"
-      ]
+      ],
+      "note": "B15 direct first LATEST via A12 CREATE; no forced DRAFT; U05 remaining detailed semantics."
     },
     {
       "id": "B-024",
@@ -2681,7 +2690,8 @@
         "자체 시스템",
         "조회",
         "기존 내부 저장 명령의 처리 결과"
-      ]
+      ],
+      "note": "A15 exact DRAFT_SAVE or LATEST_COMMIT receipt independent of A10/A09 current views; no write."
     },
     {
       "id": "B-028",
@@ -2702,7 +2712,8 @@
         "사용자",
         "선택",
         "편집 기준 정보"
-      ]
+      ],
+      "note": "A10 saved base vs current latest; explicit reselection/rebase only on conflict; no normal extra choice or auto-merge."
     },
     {
       "id": "B-029",
@@ -2845,7 +2856,8 @@
         "자체 시스템",
         "저장",
         "자동 임시저장의 편집본"
-      ]
+      ],
+      "note": "Reuse same A11 contract with AUTO trigger; no extra route or separate storage copy."
     },
     {
       "id": "C-001",
@@ -8228,5 +8240,6 @@
     "A-004 request, A-005 authentication result, A-006 actual session establishment, A-008 per-operation permission, A-007 scoped refusal/unconfirmed.",
     "AM04 reject vs unknown and AM06 no reactivation retained; U02 reviews recovery/logout."
   ],
-  "own_account_settings_recovery_logout": "r01-independent-purpose-first-v11.json#own_account_settings_recovery_logout"
+  "own_account_settings_recovery_logout": "r01-independent-purpose-first-v11.json#own_account_settings_recovery_logout",
+  "lesson_identity_edit_boundary": "r01-independent-purpose-first-v11.json#lesson_identity_edit_boundary"
 }
