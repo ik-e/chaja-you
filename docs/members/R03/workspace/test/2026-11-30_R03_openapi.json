@@ -161,7 +161,7 @@
     "/v1/lessons/{lesson_id}/draft": {
       "put": {
         "operationId": "saveDraft",
-        "summary": "현재 초안 저장. 새 레슨은 호출자가 만든 UUID lesson_id와 base_revision=0, draft_generation=0으로 호출. 같은 키 재전송은 같은 결과, 같은 키 다른 내용은 409 IDEMPOTENCY_CONFLICT, 이미 있는 내 레슨에 0/0이면 409 STALE_REVISION, 다른 소유자의 ID면 404(존재 비노출, 새 UUID 생성)",
+        "summary": "현재 초안 저장. 새 레슨은 호출자가 만든 UUID lesson_id와 base_revision=0, draft_generation=0으로 호출. 같은 키 재전송은 같은 결과, 같은 키 다른 내용은 409 IDEMPOTENCY_CONFLICT, 이미 있는 내 레슨에 0/0이면 409 STALE_REVISION, 다른 소유자의 ID면 404(존재 비노출, 새 UUID 생성) 응답 유실 규칙: 서버 세대가 요청 세대+1이고 정규화한 내용이 같으면 추가 쓰기 없이 현재 초안을 200으로 반환한다. 세대가 다르고 내용도 다르면 409 STALE_REVISION(conflicts는 draft_generation의 expected/current)이며 서버 초안은 바뀌지 않는다.",
         "parameters": [
           {
             "in": "path",
@@ -193,6 +193,12 @@
                   "content": {
                     "type": "object",
                     "description": "원문·첨부 참조·정규 사실. 필드 구조는 R02 레슨 콘텐츠 계약을 따른다."
+                  },
+                  "save_token": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "description": "클라이언트가 저장 시도마다 만드는 식별값. 영수증이 아니며 초안에 마지막 값 하나만 남는다. 응답이 끊긴 뒤 재조회한 초안이 내 이전 저장인지 다른 화면의 저장인지 구분하는 데만 쓴다."
                   }
                 },
                 "required": [
@@ -1605,6 +1611,15 @@
             ],
             "minLength": 1,
             "description": "편집 객체 ID(TERM-DELTA OBJ.NEW_EDIT/OBJ.EXISTING_EDIT의 owner+edit_id). 서버가 첫 임시저장에서 발급. 열린 초안이 없을 때의 편집 기준 응답에서는 null"
+          },
+          "save_token": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "클라이언트가 저장 시도마다 만드는 식별값. 영수증이 아니며 초안에 마지막 값 하나만 남는다. 응답이 끊긴 뒤 재조회한 초안이 내 이전 저장인지 다른 화면의 저장인지 구분하는 데만 쓴다."
           }
         },
         "required": [
@@ -1612,7 +1627,8 @@
           "base_revision",
           "draft_generation",
           "content",
-          "edit_id"
+          "edit_id",
+          "save_token"
         ],
         "additionalProperties": false
       },
