@@ -13,3 +13,5 @@ R01 지시: 기존 팀원의 작업과 TASK를 연결하고 관리 체계 변경
 - R01의 기존 PR69에서 TASK 원장·인계·Phase/프로젝션 오류를 보완한다. 기존 PR66은 현행 운영 상태를 덮어쓰지 않도록 R01이 향후 설계 자료만 선별 통합한다. 다른 팀원 PR/브랜치 수정 없음.
 
 [이전 지시](HRESP-20261130-01_parallel-detail-design-assignment.md) · [인계 원장](../../artifacts/state/design-task-handoff-20261130.json) · [PR69](https://github.com/ik-e/chaja-you/pull/69).
+
+> **2026-12-01 식별자 정정:** 당시 R02 배정 `TASK-060`은 main의 R01 회의록 TASK-060과 충돌하여 동일 작업을 `TASK-064`로 이동한다. 당시 사용자 의도·담당·범위·목표일 및 근거는 유지하며 새 작업 배정이 아니다. [현행 인계 원장](../../artifacts/state/design-task-handoff-20261130.json).

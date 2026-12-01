@@ -1,5 +1,7 @@
 # 현행 설계와 공식 제출 문서 연결 · 2026-11-26 근거 / 2026-11-30 운영 갱신
 
+> **현행 보존 기준:** [ADR-004](https://github.com/ik-e/chaja-you/blob/b1f3d9f1d2213b0ba957663b901774818c1dac97/docs/adr/ADR-004_%EB%A0%88%EC%8A%A8_3%EC%A2%85_%EA%B4%80%EB%A6%AC.md)가 11/30 착수 기준의 D02/I05 전체 확정본 보존(ALL_COMMITTED 및 이전 5개 대안)과 D09 일반 과거 버전 조회의 필수 후보를 대체한다. 12/1 선행 결정 D02는 다른 namespace이다. 편집본·최신본·반영본의 독립 관리, 승인 고정 입력/명령·결과·관측 근거 별도 보존을 적용한다. 아래 과거 설계는 원문/추적용이고 현재 계약 채택이나 물리 이관을 의미하지 않는다.
+
 기준 main `366cea92a497ff68176107766b1314ab75d5c59f` 및 R01 후속 검토. [현행 설계](CURRENT-DESIGN.md) · [시스템 구조 요약](SYSTEM-OVERVIEW.md) · [구조화 매핑](../../deliverables/lesson-registration-20261125.json) · [16개 공식 산출물 레지스트리](../../deliverables/registry.json). 별도 설계 정본이 아니라 현행 원본→제출용 뷰/실제 산출물의 연결. 문서별 원본·상태는 구조화 매핑에서 확인한다.
 
 | 산출물 | 가이드 마감 | 현재 경로 | 준비 상태 |
@@ -27,6 +29,6 @@
 
 **갱신 원칙:** [R01 핵심 Pain 우선·일일 조정](../../human/responses/HRESP-20261125-06_pain-first-rolling-plan.md). 제품 문제 해결 우선, 교육 요구를 가치에 기여하는 기술/추가 기능으로 충족. 매일 진행·잔여 공수·가용성·막힘 확인, 영향 문서만 동기화. 정본과 제출 준비 상태를 동시에 수정하되 과거 파일 보존. 제품 범위/공통 안전 계약/배정은 별도 판단 없이 변경하지 않는다.
 
-**현행 실제 작업:** [PHASE-20261130-01](../../human/phase-intents/PHASE-20261130-01.md) 및 [R01 4주차 운영 의도](../../human/responses/HRESP-20261130-03_week4_design_to_implementation.md) · TASK-058/060~063 기준. 12/2 구현 필수 설계 검토, 12/3 승인 영역 mock 구현 및 잔여 보완 목표; R05 부재 구간 잠정. 2트랙과 발표 준비 병행. [API·DB 피드백 설계 입력](../../artifacts/planning/lesson-registration-20261126/instructor-api-db-design-inputs.json), PostgreSQL 목표 및 이전 mock 기준 이관 계획. 제출 후보의 상세 예시/제안은 새 설계 채택/구현 완료가 아니다. 048~054는 현재 보류, R01의 구간별 명시적 재개 결정 전 자동 활성화 금지.
+**현행 실제 작업:** [PHASE-20261130-01](../../human/phase-intents/PHASE-20261130-01.md) 및 [R01 4주차 운영 의도](../../human/responses/HRESP-20261130-03_week4_design_to_implementation.md) · TASK-058/061~064 기준. 12/2 구현 필수 설계 검토, 12/3 승인 영역 mock 구현 및 잔여 보완 목표; R05 부재 구간 잠정. 2트랙과 발표 준비 병행. [API·DB 피드백 설계 입력](../../artifacts/planning/lesson-registration-20261126/instructor-api-db-design-inputs.json), PostgreSQL 목표 및 이전 mock 기준 이관 계획. 제출 후보의 상세 예시/제안은 새 설계 채택/구현 완료가 아니다. 048~054는 현재 보류, R01의 구간별 명시적 재개 결정 전 자동 활성화 금지.
 
 **제출용 프로젝션 원본:** [S1.0](../../artifacts/planning/lesson-registration-20261126/submission-review-source.json). 실제 작업의 설계 권위는 기존 Phase/TASK에 유지한다. 원본 갱신 후 기존 tools/project_docs.py로 재생성한다.

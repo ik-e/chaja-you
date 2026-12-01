@@ -1,6 +1,6 @@
 # 11/26 · 사용자 스토리 및 7개 플랫폼 독립 조사
 
-> **현행 운영:** 이 문서의 11/26 독립 조사·R01 단독 DB 설계는 이전 단계 이력/입력이다. 현재 [PHASE-20261130-01](../../../human/phase-intents/PHASE-20261130-01.md) 및 [R01 주간 운영 개정](../../../human/responses/HRESP-20261130-03_week4_design_to_implementation.md), [활성 TASK](../../../../CURRENT.md)를 따른다. TASK-058/060~063의 기존 자료 참조·상세 설계, 12/2 구현 필수 검토·12/3 승인 영역 mock 구현 목표. 아래 과거 지시는 신규 실행 배정이 아니다.
+> **현행 운영:** 이 문서의 11/26 독립 조사·R01 단독 DB 설계는 이전 단계 이력/입력이다. 현재 [PHASE-20261130-01](../../../human/phase-intents/PHASE-20261130-01.md) 및 [R01 주간 운영 개정](../../../human/responses/HRESP-20261130-03_week4_design_to_implementation.md), [활성 TASK](../../../../CURRENT.md)를 따른다. TASK-058/061~064의 기존 자료 참조·상세 설계, 12/2 구현 필수 검토·12/3 승인 영역 mock 구현 목표. 아래 과거 지시는 신규 실행 배정이 아니다.
 
 
 **공통 기준:** [기획안 V1.2](../lesson-registration-20261123/proposal-v1.2.md) · [구조화 작업 계약](work-contract.json) · [R01 의도](../../../human/INTENT.md#intent-design-003--사용자-문제와-가치-중심의-기획설계-판단-우선순위) · [당시 단계](../../../human/phase-intents/PHASE-20261126-01.md)

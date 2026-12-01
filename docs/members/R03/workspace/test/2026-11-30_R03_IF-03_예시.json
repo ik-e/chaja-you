@@ -1,0 +1,514 @@
+{
+  "id": "R03-IF03-EXAMPLE-20261130",
+  "contract": "IF-03 정보 준비 ↔ API (provider R02, consumer R03)",
+  "rules": [
+    "I2 PrepareInput·Preparation은 공통 계약 data-schema-v4.1 그대로 쓴다(필드 추가 없음).",
+    "어느 레슨 버전·프로필·준비 세대로 준비했는지는 R03 Store가 등록 행에 기록한다(store_basis).",
+    "Preparation.ready는 '정보 준비 완료 = 승인 검토 가능'이다. 실행 승인 가능은 RegistrationView.review 존재로, 실제 실행 가능은 H7 수락 재검사로 따로 판단한다.",
+    "늦게 도착한 I2 응답은 등록의 현재 prep_generation·input_digest와 다르면 버린다(ER-10).",
+    "대표 보류 사유는 blocking issue 중 정해진 순서로 1개 고른다. 같은 코드면 프로필 필드 순서(도착 순서)를 따른다. 전체 issue는 i2_output에 남는다.",
+    "Issue.field는 JSON 포인터(예: /title)다. 앞서 설명에 쓴 price.unit은 예시 표기였다."
+  ],
+  "goals": [
+    {
+      "goal": "A",
+      "replay_case": "kmong/I2",
+      "i2_input": {
+        "source_id": "source-kmong",
+        "profile_ref": {
+          "platform": "kmong",
+          "object_kind": "service_listing",
+          "version": "mock.v2",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "environment": "mock"
+        },
+        "answers": [],
+        "note": "전체 PrepareInput은 replay fixture와 같다"
+      },
+      "i2_output": {
+        "ready": true,
+        "values": {
+          "title": "합성 음악 레슨 안내 제목",
+          "category_path": [
+            "lesson",
+            "music",
+            "vocal_mock"
+          ],
+          "description": "합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. ",
+          "recruitment": "individual",
+          "delivery": "offline",
+          "region": {
+            "region_key": "mock_region",
+            "district_key": "mock_district",
+            "detail_address": "합성 작업실 주소",
+            "public_scope_confirmed": true
+          },
+          "main_images": [
+            {
+              "asset_id": "synthetic-image",
+              "digest": "845c28a150885b6b3c3318a0dc2ed38c49bbcdce57bc2146d2d2e459e39b19e7",
+              "mime": "image/png",
+              "bytes": 118,
+              "width": 652,
+              "height": 488,
+              "rights_confirmed": true
+            }
+          ],
+          "process": "합성 수업 절차 안내입니다. 합성 수업 절차 안내입니다. 합성 수업 절차 안내입니다. 합성 수업 절차 안내입니다. 합성 수업 절차 안내입니다. 합성 수업 절차 안내입니다. ",
+          "preparation": "필수 준비물은 없습니다. 참고곡은 선택입니다. 필수 준비물은 없습니다. 참고곡은 선택입니다. 필수 준비물은 없습니다. 참고곡은 선택입니다. 필수 준비물은 없습니다. 참고곡은 선택입니다. ",
+          "packages": [
+            {
+              "tier": "STANDARD",
+              "title": "합성 요금제 0",
+              "description": "합성 요금제 설명",
+              "amount_vat_included_krw": 250000,
+              "work_days": 14,
+              "revision_count": 0,
+              "minutes_per_session": 90,
+              "sessions": 4,
+              "period": "month"
+            },
+            {
+              "tier": "DELUXE",
+              "title": "합성 요금제 1",
+              "description": "합성 요금제 설명",
+              "amount_vat_included_krw": 400000,
+              "work_days": 14,
+              "revision_count": 0,
+              "minutes_per_session": 180,
+              "sessions": 4,
+              "period": "month"
+            },
+            {
+              "tier": "PREMIUM",
+              "title": "합성 요금제 2",
+              "description": "합성 요금제 설명",
+              "amount_vat_included_krw": 500000,
+              "work_days": 14,
+              "revision_count": 0,
+              "minutes_per_session": 270,
+              "sessions": 4,
+              "period": "month"
+            }
+          ]
+        },
+        "facts": [
+          {
+            "fact_id": "fact-title",
+            "path": "fixture.title",
+            "value": "합성 음악 레슨 안내 제목",
+            "origin": {
+              "kind": "source",
+              "ref": "source-kmong",
+              "locator": "synthetic input title"
+            }
+          },
+          {
+            "fact_id": "fact-category_path",
+            "path": "fixture.category_path",
+            "value": [
+              "lesson",
+              "music",
+              "vocal_mock"
+            ],
+            "origin": {
+              "kind": "source",
+              "ref": "source-kmong",
+              "locator": "synthetic input category_path"
+            }
+          },
+          {
+            "fact_id": "fact-description",
+            "path": "fixture.description",
+            "value": "합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. ",
+            "origin": {
+              "kind": "source",
+              "ref": "source-kmong",
+              "locator": "synthetic input description"
+            }
+          },
+          {
+            "fact_id": "fact-recruitment",
+            "path": "fixture.recruitment",
+            "value": "individual",
+            "origin": {
+              "kind": "source",
+              "ref": "source-kmong",
+              "locator": "synthetic input recruitment"
+            }
+          },
+          {
+            "fact_id": "fact-delivery",
+            "path": "fixture.delivery",
+            "value": "offline",
+            "origin": {
+              "kind": "source",
+              "ref": "source-kmong",
+              "locator": "synthetic input delivery"
+            }
+          },
+          {
+            "fact_id": "fact-region",
+            "path": "fixture.region",
+            "value": {
+              "region_key": "mock_region",
+              "district_key": "mock_district",
+              "detail_address": "합성 작업실 주소",
+              "public_scope_confirmed": true
+            },
+            "origin": {
+              "kind": "source",
+              "ref": "source-kmong",
+              "locator": "synthetic input region"
+            }
+          },
+          {
+            "fact_id": "fact-main_images",
+            "path": "fixture.main_images",
+            "value": [
+              {
+                "asset_id": "synthetic-image",
+                "digest": "845c28a150885b6b3c3318a0dc2ed38c49bbcdce57bc2146d2d2e459e39b19e7",
+                "mime": "image/png",
+                "bytes": 118,
+                "width": 652,
+                "height": 488,
+                "rights_confirmed": true
+              }
+            ],
+            "origin": {
+              "kind": "source",
+              "ref": "source-kmong",
+              "locator": "synthetic input main_images"
+            }
+          },
+          {
+            "fact_id": "fact-process",
+            "path": "fixture.process",
+            "value": "합성 수업 절차 안내입니다. 합성 수업 절차 안내입니다. 합성 수업 절차 안내입니다. 합성 수업 절차 안내입니다. 합성 수업 절차 안내입니다. 합성 수업 절차 안내입니다. ",
+            "origin": {
+              "kind": "source",
+              "ref": "source-kmong",
+              "locator": "synthetic input process"
+            }
+          },
+          {
+            "fact_id": "fact-preparation",
+            "path": "fixture.preparation",
+            "value": "필수 준비물은 없습니다. 참고곡은 선택입니다. 필수 준비물은 없습니다. 참고곡은 선택입니다. 필수 준비물은 없습니다. 참고곡은 선택입니다. 필수 준비물은 없습니다. 참고곡은 선택입니다. ",
+            "origin": {
+              "kind": "source",
+              "ref": "source-kmong",
+              "locator": "synthetic input preparation"
+            }
+          },
+          {
+            "fact_id": "package-0",
+            "path": "lesson.package",
+            "value": {
+              "package_id": "p0",
+              "minutes_per_session": 90,
+              "sessions_per_period": 4,
+              "period": "month",
+              "total_price_krw": 250000,
+              "vat_basis": "included"
+            },
+            "origin": {
+              "kind": "source",
+              "ref": "source-kmong",
+              "locator": "synthetic package 0"
+            }
+          },
+          {
+            "fact_id": "option-0",
+            "path": "lesson.package_options",
+            "value": {
+              "tier": "STANDARD",
+              "title": "합성 요금제 0",
+              "description": "합성 요금제 설명",
+              "work_days": 14,
+              "revision_count": 0
+            },
+            "origin": {
+              "kind": "source",
+              "ref": "source-kmong",
+              "locator": "synthetic options 0"
+            }
+          },
+          {
+            "fact_id": "package-1",
+            "path": "lesson.package",
+            "value": {
+              "package_id": "p1",
+              "minutes_per_session": 180,
+              "sessions_per_period": 4,
+              "period": "month",
+              "total_price_krw": 400000,
+              "vat_basis": "included"
+            },
+            "origin": {
+              "kind": "source",
+              "ref": "source-kmong",
+              "locator": "synthetic package 1"
+            }
+          },
+          {
+            "fact_id": "option-1",
+            "path": "lesson.package_options",
+            "value": {
+              "tier": "DELUXE",
+              "title": "합성 요금제 1",
+              "description": "합성 요금제 설명",
+              "work_days": 14,
+              "revision_count": 0
+            },
+            "origin": {
+              "kind": "source",
+              "ref": "source-kmong",
+              "locator": "synthetic options 1"
+            }
+          },
+          {
+            "fact_id": "package-2",
+            "path": "lesson.package",
+            "value": {
+              "package_id": "p2",
+              "minutes_per_session": 270,
+              "sessions_per_period": 4,
+              "period": "month",
+              "total_price_krw": 500000,
+              "vat_basis": "included"
+            },
+            "origin": {
+              "kind": "source",
+              "ref": "source-kmong",
+              "locator": "synthetic package 2"
+            }
+          },
+          {
+            "fact_id": "option-2",
+            "path": "lesson.package_options",
+            "value": {
+              "tier": "PREMIUM",
+              "title": "합성 요금제 2",
+              "description": "합성 요금제 설명",
+              "work_days": 14,
+              "revision_count": 0
+            },
+            "origin": {
+              "kind": "source",
+              "ref": "source-kmong",
+              "locator": "synthetic options 2"
+            }
+          }
+        ],
+        "issues": [],
+        "provenance": [
+          {
+            "field": "/title",
+            "kind": "direct",
+            "fact_refs": [
+              "fact-title"
+            ]
+          },
+          {
+            "field": "/category_path",
+            "kind": "direct",
+            "fact_refs": [
+              "fact-category_path"
+            ]
+          },
+          {
+            "field": "/description",
+            "kind": "direct",
+            "fact_refs": [
+              "fact-description"
+            ]
+          },
+          {
+            "field": "/recruitment",
+            "kind": "direct",
+            "fact_refs": [
+              "fact-recruitment"
+            ]
+          },
+          {
+            "field": "/delivery",
+            "kind": "direct",
+            "fact_refs": [
+              "fact-delivery"
+            ]
+          },
+          {
+            "field": "/region",
+            "kind": "direct",
+            "fact_refs": [
+              "fact-region"
+            ]
+          },
+          {
+            "field": "/main_images",
+            "kind": "direct",
+            "fact_refs": [
+              "fact-main_images"
+            ]
+          },
+          {
+            "field": "/process",
+            "kind": "direct",
+            "fact_refs": [
+              "fact-process"
+            ]
+          },
+          {
+            "field": "/preparation",
+            "kind": "direct",
+            "fact_refs": [
+              "fact-preparation"
+            ]
+          },
+          {
+            "field": "/packages/0",
+            "kind": "direct",
+            "fact_refs": [
+              "package-0",
+              "option-0"
+            ]
+          },
+          {
+            "field": "/packages/1",
+            "kind": "direct",
+            "fact_refs": [
+              "package-1",
+              "option-1"
+            ]
+          },
+          {
+            "field": "/packages/2",
+            "kind": "direct",
+            "fact_refs": [
+              "package-2",
+              "option-2"
+            ]
+          }
+        ]
+      },
+      "store_basis": {
+        "registration_id": "reg-a",
+        "lesson_id": "0d6f6f0e-2c4b-4c43-9b1e-6a1f3a0c5e21",
+        "lesson_revision": 4,
+        "prep_generation": 1,
+        "profile_ref": {
+          "platform": "kmong",
+          "object_kind": "service_listing",
+          "version": "mock.v2",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "environment": "mock"
+        },
+        "input_digest": "d9053c27eed7ac9ca1d30b9448fb08f54e519917a00daf460e8237d6d113d6bb"
+      },
+      "api_summary_item": {
+        "registration_id": "reg-a",
+        "lesson_revision": 4,
+        "platform": "kmong",
+        "object_kind": "service_listing",
+        "acceptance_state": "not_accepted",
+        "hold_reason_code": null,
+        "hold_reason_field": null,
+        "job_state": null,
+        "goal_verdict": null,
+        "last_observed_at": null,
+        "can_check_observation": false
+      },
+      "meaning": {
+        "information_ready": true,
+        "approval_review_possible": "ready=true이고 인증 verified·신규 대상·지원 대상이면 RegistrationView.review가 생긴다",
+        "acceptance": "H7 수락 시 lesson_revision이 최신인지, review digest와 scope가 같은지 다시 확인한다"
+      }
+    },
+    {
+      "goal": "B",
+      "replay_case": "kmong/I2-missing",
+      "i2_input": {
+        "source_id": "source-kmong",
+        "profile_ref": {
+          "platform": "kmong",
+          "object_kind": "service_listing",
+          "version": "mock.v2",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "environment": "mock"
+        },
+        "answers": [],
+        "note": "전체 PrepareInput은 replay fixture와 같다"
+      },
+      "i2_output": {
+        "ready": false,
+        "values": {},
+        "facts": [],
+        "provenance": [],
+        "issues": [
+          {
+            "issue_id": "missing-1",
+            "field": "/title",
+            "code": "missing",
+            "message": "합성 필수 입력 누락",
+            "blocking": true
+          }
+        ]
+      },
+      "store_basis": {
+        "registration_id": "reg-b",
+        "lesson_id": "0d6f6f0e-2c4b-4c43-9b1e-6a1f3a0c5e21",
+        "lesson_revision": 4,
+        "prep_generation": 1,
+        "profile_ref": {
+          "platform": "kmong",
+          "object_kind": "service_listing",
+          "version": "mock.v2",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "environment": "mock"
+        },
+        "input_digest": "80df432ef5c9de308e76eef46653526ccf11996b745b6572a17de4838cfd7f45"
+      },
+      "api_summary_item": {
+        "registration_id": "reg-b",
+        "lesson_revision": 4,
+        "platform": "kmong",
+        "object_kind": "service_listing",
+        "acceptance_state": "not_accepted",
+        "hold_reason_code": "missing",
+        "hold_reason_field": "/title",
+        "job_state": null,
+        "goal_verdict": null,
+        "last_observed_at": null,
+        "can_check_observation": false
+      },
+      "meaning": {
+        "information_ready": false,
+        "approval_review_possible": "ready=true이고 인증 verified·신규 대상·지원 대상이면 RegistrationView.review가 생긴다",
+        "acceptance": "H7 수락 시 lesson_revision이 최신인지, review digest와 scope가 같은지 다시 확인한다"
+      }
+    }
+  ],
+  "stale_example": {
+    "case": "B 보완 후 다시 준비(prep_generation 2) 중에 1세대 응답이 늦게 도착",
+    "current": {
+      "prep_generation": 2
+    },
+    "late_response_basis": {
+      "registration_id": "reg-b",
+      "lesson_id": "0d6f6f0e-2c4b-4c43-9b1e-6a1f3a0c5e21",
+      "lesson_revision": 4,
+      "prep_generation": 1,
+      "profile_ref": {
+        "platform": "kmong",
+        "object_kind": "service_listing",
+        "version": "mock.v2",
+        "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "environment": "mock"
+      },
+      "input_digest": "80df432ef5c9de308e76eef46653526ccf11996b745b6572a17de4838cfd7f45"
+    },
+    "store_action": "폐기, 등록 상태 변경 없음"
+  }
+}
