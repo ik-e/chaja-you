@@ -3418,24 +3418,52 @@
           "change_contract": "authorized scoped writer, immutable for accepted/history evidence; no arbitrary client assertion",
           "basis": "v0.6 + DC/APV/CV candidate",
           "format": "uuid"
+        },
+        {
+          "name": "auth_phase",
+          "type": "string",
+          "enum": [
+            "HUMAN",
+            "VERIFYING",
+            "VERIFIED",
+            "BLOCKED",
+            "UNKNOWN",
+            "CLOSED"
+          ],
+          "range": [
+            "HUMAN",
+            "VERIFYING",
+            "VERIFIED",
+            "BLOCKED",
+            "UNKNOWN",
+            "CLOSED"
+          ],
+          "meaning": "현재 인증·뷰어 제어 절차의 비밀 없는 상태; 실제 세션/권한/폐기와 독립",
+          "sample": "HUMAN",
+          "requiredness": "required",
+          "condition": "server-confirmed exact current phase",
+          "change_contract": "authorized scoped transition; HUMAN only exclusive control proof, VERIFYING after fence; verified auth not execution authority"
         }
       ],
       "conditions": [
         "pair binding avoids independent work_ids/goal_ids cross product; exact platform/account/environment verification; consent true needs proof, actual reuse HOLD",
-        "Independent account-link scope may have no work/goal or linked external account yet; verified identity evidence in history; do not infer binding/permission. NOT_APPLICABLE work permission only exact auth-only scope."
+        "Independent account-link scope may have no work/goal or linked external account yet; verified identity evidence in history; do not infer binding/permission. NOT_APPLICABLE work permission only exact auth-only scope.",
+        "U06: current auth_phase is only server-confirmed nonsecret control/auth progress, STATUS stored-only; no grant or runtime secret. Work scope exact pair/selection version/prep token; auth-only goals empty. SNS sharing true requires exact consent proof, actual reuse inactive H02; no cross-scope use."
       ],
       "sample": {
         "purpose": "MANAGEMENT_READ",
         "goals": [
           {
             "work_id": "00000000-0000-4000-8000-000000000006",
-            "goal_id": "00000000-0000-4000-8000-000000000007"
+            "goal_id": "00000000-0000-4000-8000-000000000007",
+            "selection_change_no": 0
           }
         ],
         "target_ids": [
           "00000000-0000-4000-8000-000000000005"
         ],
-        "sharing_consent": false
+        "sharing_consent": false,
+        "auth_phase": "HUMAN"
       }
     },
     "command_scope": {
@@ -3594,7 +3622,8 @@
         "ACCOUNT_SETTINGS_UPDATE exact OWNER account (row owner_id), no fabricated lesson/work/target/access; same key/digest replay before mutation.",
         "DRAFT_SAVE exact OWNER/lesson candidate + save_token (command_records.request_key); digest includes mode, trigger, base revision, generation, edit_id, content and rebase. CREATE vs UPDATE never inferred from absence.",
         "MATERIAL_ACQUIRE exact owner/request_key and verified digest of ordered manifest and binary digests; MATERIAL_RIGHTS_CHECK exact owner/material_id/explicit assertion; no raw bytes or secret. Separate operations.",
-        "LATEST_COMMIT and DRAFT_DISCARD exact owner/lesson (candidate only for first CREATE), key/digest includes mode and selected basis/content when supplied, or exact edit/generation for discard. No fabricated DRAFT dependency when explicit direct content uses current latest/blank basis. Exact copy mutation fence only for conflicting writes."
+        "LATEST_COMMIT and DRAFT_DISCARD exact owner/lesson (candidate only for first CREATE), key/digest includes mode and selected basis/content when supplied, or exact edit/generation for discard. No fabricated DRAFT dependency when explicit direct content uses current latest/blank basis. Exact copy mutation fence only for conflicting writes.",
+        "U06 AUTH_* command exact owner/kind/key/digest + actual scoped account-only or exact work/goal selection, or access_id/generation. No grant or secret; STATUS not command."
       ],
       "sample": {
         "action": "WORK_CREATE"
@@ -3878,7 +3907,8 @@
         "ACCOUNT_SETTINGS_UPDATE immutable confirmed command verdict/evidence only; current account setting through A05. No receipt settings snapshot or fake lesson/work/target.",
         "DRAFT_SAVE committed requires lesson_id, edit_id, positive draft_generation, changed, evidence_id. No full body or mutable current draft. Evidence locator is exact existing qualified commit record, not redundant full history; optional minimal history only when justified. Keep proof while unresolved/needed.",
         "U04 MATERIAL_ACQUIRE committed receipt exact ordered material_ids and evidence; MATERIAL_RIGHTS_CHECK exact one material ID and rights_state at check. COMMITTED command != CONFIRMED rights. No current projection, raw byte data or duplicate body.",
-        "LATEST_COMMIT committed: lesson_id, positive latest_change_no, draft_generation observed at commit, changed; DRAFT_DISCARD committed: lesson_id, discarded edit_id, positive resulting draft_generation, changed=true. Immutable prior proof; current A09/A10 separate. For rejected storage command require resolution with actual rejection or qualified noncommit proof; no full body."
+        "LATEST_COMMIT committed: lesson_id, positive latest_change_no, draft_generation observed at commit, changed; DRAFT_DISCARD committed: lesson_id, discarded edit_id, positive resulting draft_generation, changed=true. Immutable prior proof; current A09/A10 separate. For rejected storage command require resolution with actual rejection or qualified noncommit proof; no full body.",
+        "U06 AUTH_* immutable committed access_id/generation and evidence only; current auth/identity/permission/cleanup W03 STATUS; grant transient fresh response only, never in receipt/replay."
       ],
       "sample": {
         "verdict": "COMMITTED",
@@ -5329,7 +5359,8 @@
       "conditions": [
         "DISPOSED requires independently verified proof, pending/unknown not proof of disposal",
         "DISPOSED requires verification_ref plus exact scope; attempt completion by itself insufficient",
-        "U02 OWN: when disposal required, exact OWNER scope.own_session_ref (nonsecret, no external access_id), PENDING until actual qualified verification_ref and proof for DISPOSED. Logout invalidation alone not disposal evidence."
+        "U02 OWN: when disposal required, exact OWNER scope.own_session_ref (nonsecret, no external access_id), PENDING until actual qualified verification_ref and proof for DISPOSED. Logout invalidation alone not disposal evidence.",
+        "U06: exact unique external access_id/generation scope and platform/env/owner; block immediately, PENDING if required incl pre-session sensitive runtime; unknown/failed attempt remains PENDING. DISPOSED only actual independent proof/evidence_id and verification_ref; no inference from viewer detach, own logout, provider logout or logical close."
       ],
       "sample": {
         "target_kind": "SESSION",
@@ -5474,7 +5505,8 @@
             "BLOCKED",
             "EXPIRED",
             "REJECTED",
-            "UNKNOWN"
+            "UNKNOWN",
+            "ADDITIONAL_AUTH_REQUIRED"
           ],
           "sample": "VERIFIED",
           "enum": [
@@ -5482,7 +5514,8 @@
             "BLOCKED",
             "EXPIRED",
             "REJECTED",
-            "UNKNOWN"
+            "UNKNOWN",
+            "ADDITIONAL_AUTH_REQUIRED"
           ]
         },
         {
@@ -5523,7 +5556,7 @@
           "name": "action_code",
           "meaning": "공통 원자 동작 ID; 자체 인증/세션/권한 사건을 구별",
           "type": "string",
-          "range": "A-005/A-006/A-008/A-018",
+          "range": "A-005/A-006/A-008/A-018 or E-006/N06/E-007/E-101/E-010/K-030",
           "sample": "A-005",
           "requiredness": "optional_or_conditional",
           "condition": "required for recorded OWN access evidence; external evidence retains existing scope",
@@ -5532,14 +5565,21 @@
             "A-005",
             "A-006",
             "A-008",
-            "A-018"
+            "A-018",
+            "E-006",
+            "N06",
+            "E-007",
+            "E-101",
+            "E-010",
+            "K-030"
           ]
         }
       ],
       "conditions": [
         "OWN recorded ACCESS: action_code A-005 verifies attempt (correlation.attempt_id); A-006 records actual session issue (scope.own_session_ref); A-008 exact access check when evidence needed; A-018 exact session invalidation. Use distinct record_id/time/proof_ids; no secret and no implied change across these actions. PRE_ACCOUNT may lack owner_ref; no fabricated session or account. Ordinary allowed reads do not require new permanent event per read.",
         "U01 OWN evidence: A-005 exact attempt correlation and VERIFIED/REJECTED/UNKNOWN auth outcome (not session state); A-006 actual session issue proof, OWNER + own_session_ref, never from an A-005 success alone; A-008 exact occurrence and operation/target/scope evidence when recorded, no new state by check alone. A-018 exact invalidation, reviewed in U02. Own-session event must not include external access_id. AM06 no reuse of UNUSABLE identity.",
-        "U02 A-018: exact known OWN invalidation or already unusable distinct; no new ST15 transition for no-change. ACCESS evidence not cleanup proof; no raw token or unrelated session effects."
+        "U02 A-018: exact known OWN invalidation or already unusable distinct; no new ST15 transition for no-change. ACCESS evidence not cleanup proof; no raw token or unrelated session effects.",
+        "U06 external ACCESS action_code E-006 exact auth attempt (correlation.attempt_id), N06 actual acquired session, E-007 isolation, E-101 usability, E-010 scoped permission, K-030 invalidation; exact access_id/platform/env/positive generation and qualified evidence; no raw secrets or fabricated actual session. Additional challenge only auth-attempt result, not success."
       ],
       "sample": {
         "verdict": "VERIFIED"
@@ -6281,12 +6321,38 @@
           "change_contract": "authorized scoped writer, immutable for accepted/history evidence; no arbitrary client assertion",
           "basis": "v0.6 + DC/APV/CV candidate",
           "ref": "goal_permission"
+        },
+        {
+          "name": "selection_change_no",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "range": "safe integer 0..9007199254740991",
+          "meaning": "정확 선택 변경 기준",
+          "sample": 0,
+          "requiredness": "required",
+          "condition": "exact current selection at auth OPEN; frozen admission scope thereafter",
+          "change_contract": "no silent retarget"
+        },
+        {
+          "name": "prep_token",
+          "type": "string",
+          "format": "uuid",
+          "range": "non-nil UUID",
+          "meaning": "해당 준비 기준",
+          "sample": "00000000-0000-4000-8000-000000000015",
+          "requiredness": "optional_or_conditional",
+          "condition": "where applicable exact prep basis",
+          "change_contract": "scope revalidation on actual change"
         }
       ],
-      "conditions": [],
+      "conditions": [
+        "U06: exact owned work/goal pair, selection version and applicable preparation basis; duplicate pair or cross-product forbidden; no SNS scope expansion. Validate current goal and account/target/permission at use."
+      ],
       "sample": {
         "work_id": "00000000-0000-4000-8000-000000000011",
-        "goal_id": "00000000-0000-4000-8000-000000000011"
+        "goal_id": "00000000-0000-4000-8000-000000000011",
+        "selection_change_no": 0
       }
     },
     "facts_IDENTITY": {
@@ -6778,7 +6844,8 @@
         }
       ],
       "conditions": [
-        "U04: material-use assertion records exact material scope, digest/purpose/rule scope and USER_REPORT source where necessary; does not by itself prove qualified rights. Existing OTHER_VERIFIED + policy_ref distinguishes internal use from PUBLICATION; external scope revalidated."
+        "U04: material-use assertion records exact material scope, digest/purpose/rule scope and USER_REPORT source where necessary; does not by itself prove qualified rights. Existing OTHER_VERIFIED + policy_ref distinguishes internal use from PUBLICATION; external scope revalidated.",
+        "U06: SNS_REUSE exact same-owner consent purpose/platform/account/work scope and period, independent provider allowed path/security/permission/support and IF; withdrawn/expired access fenced. H02 inactive; no authority from consent alone."
       ],
       "sample": {
         "kind": "PLATFORM_TERMS",
@@ -6974,7 +7041,8 @@
           "range": [
             "matched",
             "mismatched",
-            "unverified"
+            "unverified",
+            "not_specified"
           ],
           "sample": "unverified",
           "requiredness": "required",
@@ -6984,20 +7052,21 @@
           "enum": [
             "matched",
             "mismatched",
-            "unverified"
+            "unverified",
+            "not_specified"
           ]
         },
         {
           "name": "generation",
           "type": "integer",
           "meaning": "검증 당시 세대",
-          "range": "safe integer 0..9007199254740991",
+          "range": "positive safe integer 1..9007199254740991",
           "sample": 1,
           "requiredness": "required",
           "condition": "always unless stated",
           "change_contract": "authorized scoped writer, immutable for accepted/history evidence; no arbitrary client assertion",
           "basis": "v0.6 + DC/APV/CV candidate",
-          "minimum": 0,
+          "minimum": 1,
           "maximum": 9007199254740991
         },
         {
@@ -7007,14 +7076,15 @@
           "range": "non-nil UUID",
           "sample": "00000000-0000-4000-8000-000000000022",
           "requiredness": "optional_or_conditional",
-          "condition": "required matched/mismatched",
+          "condition": "required matched/mismatched/not_specified; verified observed identity evidence, no fake account",
           "change_contract": "authorized scoped writer, immutable for accepted/history evidence; no arbitrary client assertion",
           "basis": "v0.6 + DC/APV/CV candidate",
           "format": "uuid"
         }
       ],
       "conditions": [
-        "expected/verified account from access_contexts exact; same generation and env; no account permission implied"
+        "expected/verified account from access_contexts exact; same generation and env; no account permission implied",
+        "U06: NOT_SPECIFIED independently identified candidate without expected comparison; never management authority; exact generation/platform/env/owner proof."
       ],
       "sample": {
         "verdict": "unverified",
@@ -7052,13 +7122,13 @@
           "name": "generation",
           "type": "integer",
           "meaning": "접근 세대",
-          "range": "safe integer 0..9007199254740991",
+          "range": "positive safe integer 1..9007199254740991",
           "sample": 1,
           "requiredness": "required",
           "condition": "always unless stated",
           "change_contract": "authorized scoped writer, immutable for accepted/history evidence; no arbitrary client assertion",
           "basis": "v0.6 + DC/APV/CV candidate",
-          "minimum": 0,
+          "minimum": 1,
           "maximum": 9007199254740991
         },
         {
@@ -7117,7 +7187,8 @@
         }
       ],
       "conditions": [
-        "exact work+goal pair (access_goal), path/effect scope from immutable accepted input; grants require exact proof; no SNS reuse activation"
+        "exact work+goal pair (access_goal), path/effect scope from immutable accepted input; grants require exact proof; no SNS reuse activation",
+        "U06: granted/denied requires exact qualified evidence; current positive generation, exact target/effect/operation and validity. No work effect from NOT_APPLICABLE, no broad account permission inference."
       ],
       "sample": {
         "verdict": "unverified",
