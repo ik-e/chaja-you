@@ -493,7 +493,477 @@
         "K-035",
         "N18"
       ],
-      "status": "NOT_STARTED"
+      "status": "DESIGN_REVIEW_COMPLETE_CONDITIONAL_IMPLEMENTATION",
+      "review": {
+        "unit": "U02",
+        "base": "78c6bf3975c76e0e433bf65d7196fed9747e4ed8",
+        "source": {
+          "common": [
+            "C02",
+            "C04",
+            "C06",
+            "C07"
+          ],
+          "stories": [
+            "US03",
+            "US04",
+            "US05",
+            "US27"
+          ],
+          "actions": [
+            "A-004",
+            "A-005",
+            "A-006",
+            "A-007",
+            "A-008",
+            "A-009",
+            "A-010",
+            "A-011",
+            "A-012",
+            "A-013",
+            "A-014",
+            "A-015",
+            "A-016",
+            "A-017",
+            "A-018",
+            "A-019",
+            "A-020",
+            "A-021",
+            "N26",
+            "A-101",
+            "A-102",
+            "G-003",
+            "G-005",
+            "G-006",
+            "G-013",
+            "K-034",
+            "K-035",
+            "N18"
+          ],
+          "state": [
+            "ST15:A-018",
+            "ST16:N18/K-034",
+            "AM04",
+            "AM06"
+          ],
+          "policy": [
+            "CP-06",
+            "CP-13",
+            "CP-14",
+            "EP03",
+            "EP11"
+          ]
+        },
+        "findings": [
+          {
+            "id": "U02-F1",
+            "issue": "US03 profile change mapped to settings-only A06; provider profile capability unverified.",
+            "fix": "Mark profile changes conditional, no invented fields; preserve identity/credential boundary."
+          },
+          {
+            "id": "U02-F2",
+            "issue": "Recovery stage insufficient to distinguish acknowledgement, verification and credential effect.",
+            "fix": "A03 gate and distinct stages; no implicit login/replay."
+          },
+          {
+            "id": "U02-F3",
+            "issue": "A04 204 did not require proven invalidation and independent ST16 cleanup.",
+            "fix": "Exact invalidation proof, no unrelated effects; existing ACCESS/CLEANUP conditional."
+          },
+          {
+            "id": "U02-F4",
+            "issue": "A06 response confused current values with prior command result; client could patch schema_version and held local restore.",
+            "fix": "Existing command_records ACCOUNT_SETTINGS_UPDATE + A15 receipt and A05 effective projection; whitelist patch and atomic receipt."
+          },
+          {
+            "id": "U02-F5",
+            "issue": "Preview preference needs downstream review boundary.",
+            "fix": "W05/W04 guard and U10 handoff."
+          }
+        ],
+        "changes": [
+          "r01-independent-purpose-first-v11.json",
+          "r01-independent-native-schema-v11.json",
+          "r02-independent-native-structures-v11.json",
+          "r02-independent-native-dictionary-v11.json",
+          "r01-independent-native-trace-v11.json"
+        ],
+        "shared_impacts": [
+          "U01 same session/owner invariant preserved; A01 AccountView effective preview default has no implicit login.",
+          "U03/U06 protected requests including viewer honor exact current OWN access; logout not external revoke.",
+          "U10 current setting presentation only; exact reviewed values and approval unchanged.",
+          "U13/U14 same session cleanup proof and purpose-limited evidence; no inferred disposal or unrelated cleanup."
+        ],
+        "validation": {
+          "method": "Selected JS guard and state models plus candidate source/schema/storage/trace checks executed in tool; not official JSON Schema, provider, SQL, HTTP or browser tests. Tests express design intent, not product behavior. First run had incorrect expected field name/stage comparison, corrected; no product failure inferred.",
+          "tests": [
+            {
+              "id": "U02-01 positive guard",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "U02-01 missing protected_access_verified",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U02-01 missing exact_active_owner",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U02-01 missing allowed_information_scope",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U02-02 positive guard",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "U02-02 missing explicit_recovery",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U02-02 missing exact_recovery_challenge",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U02-02 missing verified_owner_proof",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U02-02 missing recovery_allowed",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U02-02 missing active_exact_account",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U02-02 missing valid_new_credential_binding",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U02-02 missing provider_effect_confirmed",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U02-03 positive guard",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "U02-03 missing exact_own_session",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U02-03 missing explicit_logout",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U02-03 missing access_invalidation_confirmed",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U02-04 positive guard",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "U02-04 missing protected_access_verified",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U02-04 missing exact_active_owner",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U02-04 missing explicit_allowed_patch",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U02-04 missing valid_setting_value",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U02-04 missing exact_command_scope",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U02-04 missing confirmed_commit",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U02-05 positive guard",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "U02-05 missing review_values_and_scope_available",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U02-05 missing effect_and_impact_visible",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U02-05 missing required_approval_preserved",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "settings default",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "partial patch preserves other key",
+              "expected": {
+                "verdict": "COMMITTED",
+                "current": {
+                  "local_restore_enabled": false,
+                  "preview_enabled": false
+                }
+              },
+              "actual": {
+                "verdict": "COMMITTED",
+                "current": {
+                  "local_restore_enabled": false,
+                  "preview_enabled": false
+                }
+              },
+              "pass": true
+            },
+            {
+              "id": "settings schema metadata rejected",
+              "expected": "REJECTED",
+              "actual": "REJECTED",
+              "pass": true
+            },
+            {
+              "id": "identity rejected",
+              "expected": "REJECTED",
+              "actual": "REJECTED",
+              "pass": true
+            },
+            {
+              "id": "held local restore rejected",
+              "expected": "REJECTED",
+              "actual": "REJECTED",
+              "pass": true
+            },
+            {
+              "id": "invalid setting rejected",
+              "expected": "REJECTED",
+              "actual": "REJECTED",
+              "pass": true
+            },
+            {
+              "id": "same key same digest replay",
+              "expected": "COMMITTED",
+              "actual": "COMMITTED",
+              "pass": true
+            },
+            {
+              "id": "same key different digest",
+              "expected": "CONFLICT",
+              "actual": "CONFLICT",
+              "pass": true
+            },
+            {
+              "id": "missing commit not success",
+              "expected": "UNKNOWN",
+              "actual": "UNKNOWN",
+              "pass": true
+            },
+            {
+              "id": "pending receipt stays pending",
+              "expected": "RESERVED",
+              "actual": "RESERVED",
+              "pass": true
+            },
+            {
+              "id": "confirmed logout pending disposal",
+              "expected": {
+                "response": 204,
+                "usable": false,
+                "disposal": "PENDING",
+                "otherSession": "UNCHANGED",
+                "externalWork": "UNCHANGED"
+              },
+              "actual": {
+                "response": 204,
+                "usable": false,
+                "disposal": "PENDING",
+                "otherSession": "UNCHANGED",
+                "externalWork": "UNCHANGED"
+              },
+              "pass": true
+            },
+            {
+              "id": "unconfirmed logout not success",
+              "expected": "UNKNOWN",
+              "actual": "UNKNOWN",
+              "pass": true
+            },
+            {
+              "id": "actual disposal qualified",
+              "expected": "DISPOSED",
+              "actual": "DISPOSED",
+              "pass": true
+            },
+            {
+              "id": "no disposal requirement",
+              "expected": null,
+              "actual": null,
+              "pass": true
+            },
+            {
+              "id": "request not completion",
+              "expected": "REQUEST",
+              "actual": "REQUEST",
+              "pass": true
+            },
+            {
+              "id": "verify not completion",
+              "expected": [
+                "VERIFY",
+                "COMPLETE"
+              ],
+              "actual": [
+                "VERIFY",
+                "COMPLETE"
+              ],
+              "pass": true
+            },
+            {
+              "id": "settings projection explicit",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "storage remains optional",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "settings command catalog consistent",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "receipt reuses existing A15",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "U01 bindings preserved",
+              "expected": 4,
+              "actual": 4,
+              "pass": true
+            },
+            {
+              "id": "U02 action coverage",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "U02 bindings preserve core actions",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "counts unchanged",
+              "expected": "{\"relations\":9,\"columns\":100,\"routes\":40,\"logical_ui_contexts\":8,\"panels\":4,\"logical_components\":11,\"minimum_proven\":false,\"exchange_contracts\":40}",
+              "actual": "{\"relations\":9,\"columns\":100,\"routes\":40,\"logical_ui_contexts\":8,\"panels\":4,\"logical_components\":11,\"minimum_proven\":false,\"exchange_contracts\":40}",
+              "pass": true
+            },
+            {
+              "id": "actual counts",
+              "expected": [
+                9,
+                100,
+                40,
+                8,
+                4,
+                11
+              ],
+              "actual": [
+                9,
+                100,
+                40,
+                8,
+                4,
+                11
+              ],
+              "pass": true
+            }
+          ],
+          "passed": 52,
+          "total": 52,
+          "remaining": [
+            "US03 provider-owned profile whitelist, explicit read/update representation and proof conditional, not completed product contract.",
+            "Own provider selection, exact recovery challenge/credential replacement and reconciliation, session revocation enforcement.",
+            "Actual concurrent PostgreSQL transactions, HTTP statuses/schema validator, logout transport and cleanup proof tests; IF agreements and H04/OV07 remain.",
+            "U10 review/approval and U13/U14 exact cleanup/retention downstream recheck."
+          ]
+        }
+      }
     },
     {
       "id": "U03",
@@ -1343,7 +1813,7 @@
     "actions": 349,
     "assignment": "Primary story grouping; actions with multiple story references are intentionally shared, not duplicated implementations. On each unit, distinguish its exact action responsibility and shared dependencies. No story/action dropped; all common actions without a story link, if any, are checked in U15."
   },
-  "current": "U02",
-  "next": "U03",
+  "current": "U03",
+  "next": "U04",
   "limits": "Work units chosen by assistant for bounded context; not canonical domain decomposition. Existing v0.11 remains candidate, active index unchanged. No external execution or team adoption."
 }
