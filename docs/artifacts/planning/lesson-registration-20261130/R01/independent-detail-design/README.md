@@ -1,8 +1,13 @@
 # R01 독립 상세 설계 — 현재 설계 탐색
 
-**현재 독립 검토 기준 v0.10 (2026-12-02)** — [활성 설계 인덱스](r01-independent-active-design-index-v10.json) · [기획·기능·구조 재검증](R01-INDEPENDENT-PURPOSE-FUNCTION-STRUCTURE-AUDIT-V01.md) · [RQ01~03 통합 보완](R01-INDEPENDENT-INTEGRATED-FUNCTION-CONTRACT-V01.md) · [RQ04~06 통합 보완](R01-INDEPENDENT-DATA-CONSOLIDATION-V01.md) · [RQ07 필요성·최소성 검증](R01-INDEPENDENT-MINIMALITY-V01.md).
-- [공유 스키마 v0.8](r01-integrated-function-schema-v01.json) + [v0.9 delta](r01-independent-data-consolidation-schema-v01.json) + [v0.10 FC07 delta](r01-independent-minimality-schema-v01.json). C01~08, D01~12 및 기존 H1~H9 wire/store 우선; 기존 A07/A08/A09 응답 유지. FC01~07 단일 후보 변경 집합, 개별 채택 금지.
-- [종합 검토 기록](R01-INDEPENDENT-FINAL-REVIEW-V01.md) · [API 상세](R03-INDEPENDENT-API-DETAIL-V02.md) · [물리 후보](R02-INDEPENDENT-PHYSICAL-V07.md) · [RQ04~06 결과](r01-independent-data-consolidation-results-v01.json) 60/60 · [RQ07 결과](r01-independent-minimality-results-v01.json) 288/288. 실제 PG/HTTP/browser/전체 schema validator/직접 IF/외부·사용자 가치 미검증. RQ08 남음. 44 route catalog (43 canonical expanded candidates + A08 compatibility alias candidate), 9 domain + 1 compatibility relation candidate, 11 FK alternative; 실제 API/DB 최소 개수 미확정, 모든 실제 외부 실행 HOLD. 팀 채택·실행 승인 아님.
+**현재 독립 검토 기준 v0.11 (2026-12-02) — 독립 설계 검토 완료, 팀 통합 검증 대기.**
+
+[최종 사람 검토본](R01-INDEPENDENT-FINAL-DESIGN-V11.md) · [활성 정본 인덱스](r01-independent-active-design-index-v11.json) · [단일 독립 계약](r01-independent-purpose-first-v11.json) · [작업 원장](r01-independent-semantic-work-units-v01.json).
+
+- 데이터: [DDL](r02-independent-native-schema-v11.sql) · [컬럼 사전](r02-independent-native-dictionary-v11.json) · [저장 구조 사전](r02-independent-native-structures-v11.json).
+- 계약·연결: [교환 스키마](r01-independent-native-schema-v11.json) · [스토리/행동/UI 추적](r01-independent-native-trace-v11.json) · [가치·운영](r01-independent-operations-evaluation-v01.json) · [이관 경계](R01-INDEPENDENT-TRANSITION-BOUNDARY-V11.md).
+- 검증: [결과](r01-independent-final-validation-v11.json) 1,286/1,286 · [재실행 코드](r01-independent-u15-final-check.cjs). 9개 관계, 97개 컬럼, 40개 API 후보, 8 UI 문맥, 4 공통 영역, 11 논리 책임. 실제 제품 시험 0/22 실행, 실제 외부 34+8 HOLD, IF 직접 합의 대기. 최소성 증명/구현 승인 아님.
+- [v0.10 인덱스](r01-independent-active-design-index-v10.json) 및 이전 문서는 역사적 근거이며 최신 독립 상세 계약으로 사용하지 않는다. 아래 결정 원장은 기존 승인 방향의 기록이다.
 
 ---
 
