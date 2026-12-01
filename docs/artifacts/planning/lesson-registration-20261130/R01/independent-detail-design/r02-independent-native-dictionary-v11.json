@@ -479,16 +479,16 @@
           "type": "bigint",
           "requiredness": "required",
           "meaning": "파일 바이트 수",
-          "allowed_values": "integer 0..9007199254740991; lossless JSON number in candidate; immutable verified byte count, provider limit separately verified",
+          "allowed_values": "integer 1..9007199254740991; immutable verified positive byte count; provider limit separate",
           "sample": 120000,
           "default_or_generation": "none; supplied by authorized writer",
           "change_contract": "immutable; actual upload limits per rule",
           "constraints": [
-            "CHECK (size_bytes >= 0)",
+            "CHECK (size_bytes > 0)",
             "CHECK (size_bytes <= 9007199254740991)"
           ],
           "schema_ref": null,
-          "condition": "positive for usable material, invalid zero-byte rejected at ingress",
+          "condition": "positive verified bytes for all newly acquired material; no zero byte accepted",
           "basis": "D01~D12; common and R02 detailed contracts"
         },
         {
@@ -501,7 +501,7 @@
             "rights_state": "NEEDS_CONFIRMATION"
           },
           "default_or_generation": "none; supplied by authorized writer",
-          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "change_contract": "server-verified MIME/metadata; exact qualified internal rights evidence for CONFIRMED, separate from assertion/publication; owner-scoped rights check does not overwrite immutable bytes.",
           "constraints": [
             "CHECK (jsonb_typeof(media_meta) = 'object')"
           ],
@@ -522,7 +522,7 @@
           ],
           "sample": "AVAILABLE",
           "default_or_generation": "none; supplied by authorized writer",
-          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "change_contract": "AVAILABLE only after durable verified bytes and committed metadata/receipt; RETIRING/DISPOSED independently verified, no reference removal => automatic purge.",
           "constraints": [
             "CHECK (storage_state IN ('AVAILABLE', 'RETIRING', 'DISPOSED'))"
           ],
@@ -584,12 +584,12 @@
         "read_profile": "exact ref and owner digest lookup; reference reverse query at retirement; legacy source material refs resolve by material PK and verified legacy alias",
         "write_profile": "create and rights/cleanup rare; bytes not overwritten",
         "change_characteristics": "immutable bytes; same-owner transaction gate protects reference/retirement; historical legacy rights projection immutable; current use checks fresh rights",
-        "load_considerations": "object-store capacity separate from DB; JSON reference scan and rights enforcement",
+        "load_considerations": "object-store capacity separate from DB; JSON reference scan and rights enforcement; exact batch acquisition/rights check receipts and staging/orphan cleanup; measure binary size, WAL, safe locks and per-file UX",
         "measurement_status": "hypothesis_not_measured"
       },
       "separation_reason": "Independent immutable material metadata and reusable owned references; private bytes, independent disposal.",
       "lifecycle": "available → retiring reservation → verified disposed; unknown stays retiring",
-      "retention": "Protect current/frozen material references, independent rights and cleanup evidence; purpose-bound H04."
+      "retention": "Protect current/frozen material references, independent rights and cleanup evidence; purpose-bound H04.; staged orphan and current owned referenced bytes separate, no blind cleanup or new arbitrary retention period"
     },
     {
       "name": "external_accounts",
@@ -1634,7 +1634,9 @@
             "ACCOUNT_RETIRE",
             "ACCESS_REVOKE",
             "ACCOUNT_SETTINGS_UPDATE",
-            "DRAFT_SAVE"
+            "DRAFT_SAVE",
+            "MATERIAL_ACQUIRE",
+            "MATERIAL_RIGHTS_CHECK"
           ],
           "sample": "LATEST_COMMIT",
           "default_or_generation": "none; supplied by authorized writer",
