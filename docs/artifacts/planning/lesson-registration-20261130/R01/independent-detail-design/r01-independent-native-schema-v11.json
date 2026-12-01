@@ -194,7 +194,8 @@
           ],
           "additionalProperties": false
         }
-      ]
+      ],
+      "description": "TEXT uses Unicode scalar offsets [start,end) into exact original text, runtime bounds and factual support mandatory. MATERIAL exact submitted authorized immutable material_id and verified region_ref, not guessed."
     },
     "StructuredCandidate": {
       "type": "object",
@@ -567,7 +568,8 @@
             "field_key"
           ]
         }
-      ]
+      ],
+      "description": "Typed proposed value with qualified source origins; not user-confirmed, not a persisted fact, no external approval. Conflicting alternatives require exact user selection/correction."
     },
     "StructureIssue": {
       "type": "object",
@@ -647,7 +649,8 @@
         "candidates",
         "issues"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Response belongs only to exact request input_token and server-calculated input_digest over exact original text and submitted immutable material identities/digests; current editor snapshot must match. Issues and alternative candidates are non-authoritative."
     },
     "PriorEffect": {
       "type": "object",
@@ -4540,7 +4543,8 @@
         "basis_guard",
         "fields"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Stored override only; apply to exact next-lower resolved price with matching currency and basis; mismatch/unresolved is an issue, never fallback or infer units."
     },
     "PriceOverride": {
       "oneOf": [
@@ -8910,7 +8914,8 @@
         "common",
         "overrides"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Full selected copy, absent key/inherit distinct from CLEAR and VALUE. Common and platform/target overrides resolved only on exact verified scope. Gateway validates target binding, nested catalog semantics and owned material refs."
     },
     "LatestContent": {
       "type": "object",
@@ -11248,39 +11253,78 @@
       "additionalProperties": false
     },
     "MaterialManifest": {
-      "type": "object",
-      "properties": {
-        "parts": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "part_name": {
-                "type": "string",
-                "minLength": 1
-              },
-              "media_type": {
-                "type": "string",
-                "minLength": 1
-              },
-              "rights_confirmed": {
-                "type": "boolean"
-              }
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "ACQUIRE"
             },
-            "required": [
-              "part_name",
-              "media_type",
-              "rights_confirmed"
-            ],
-            "additionalProperties": false
+            "request_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "parts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "part_name": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                  },
+                  "media_type": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "rights_confirmed": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "part_name",
+                  "media_type"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            }
           },
-          "minItems": 1
+          "required": [
+            "operation",
+            "request_key",
+            "parts"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "CONFIRM_RIGHTS"
+            },
+            "request_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "material_id": {
+              "$ref": "#/$defs/UUID"
+            },
+            "rights_confirmed": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "operation",
+            "request_key",
+            "material_id",
+            "rights_confirmed"
+          ],
+          "additionalProperties": false
         }
-      },
-      "required": [
-        "parts"
-      ],
-      "additionalProperties": false
+      ]
     },
     "MaterialView": {
       "type": "object",
@@ -11474,6 +11518,22 @@
         },
         "changed": {
           "type": "boolean"
+        },
+        "material_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UUID"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "rights_state": {
+          "type": "string",
+          "enum": [
+            "NEEDS_CONFIRMATION",
+            "CONFIRMED",
+            "DENIED"
+          ]
         }
       },
       "required": [
@@ -11807,6 +11867,57 @@
                 "type": "integer",
                 "minimum": 1,
                 "maximum": 9007199254740991
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "MATERIAL_ACQUIRE"
+              },
+              "state": {
+                "const": "COMMITTED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "material_ids"
+            ],
+            "not": {
+              "required": [
+                "rights_state"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "MATERIAL_RIGHTS_CHECK"
+              },
+              "state": {
+                "const": "COMMITTED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "material_ids",
+              "rights_state"
+            ],
+            "properties": {
+              "material_ids": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/UUID"
+                },
+                "minItems": 1,
+                "uniqueItems": true,
+                "maxItems": 1
               }
             }
           }
@@ -13611,7 +13722,9 @@
         "ACCOUNT_RETIRE",
         "ACCESS_REVOKE",
         "ACCOUNT_SETTINGS_UPDATE",
-        "DRAFT_SAVE"
+        "DRAFT_SAVE",
+        "MATERIAL_ACQUIRE",
+        "MATERIAL_RIGHTS_CHECK"
       ]
     },
     "DiscoveryResult": {
@@ -13683,7 +13796,29 @@
         "role",
         "position"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "material_id"
+          ],
+          "not": {
+            "required": [
+              "public_url"
+            ]
+          }
+        },
+        {
+          "required": [
+            "public_url"
+          ],
+          "not": {
+            "required": [
+              "material_id"
+            ]
+          }
+        }
+      ]
     },
     "Store_price": {
       "type": "object",
@@ -14894,7 +15029,26 @@
       "required": [
         "rights_state"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "rights_state": {
+                "const": "CONFIRMED"
+              }
+            },
+            "required": [
+              "rights_state"
+            ]
+          },
+          "then": {
+            "required": [
+              "rights_evidence_id"
+            ]
+          }
+        }
+      ]
     },
     "Store_shared_link": {
       "type": "object",
@@ -15595,6 +15749,9 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 9007199254740991
+        },
+        "material_id": {
+          "$ref": "#/$defs/UUID"
         }
       },
       "required": [
@@ -15679,6 +15836,22 @@
         },
         "changed": {
           "type": "boolean"
+        },
+        "material_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UUID"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "rights_state": {
+          "type": "string",
+          "enum": [
+            "NEEDS_CONFIRMATION",
+            "CONFIRMED",
+            "DENIED"
+          ]
         }
       },
       "required": [
@@ -18013,6 +18186,67 @@
         },
         {
           "$ref": "#/$defs/DraftBasisConflict"
+        }
+      ]
+    },
+    "MaterialCommandResult": {
+      "type": "object",
+      "properties": {
+        "receipt": {
+          "oneOf": [
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/ScopedReceipt"
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "MATERIAL_ACQUIRE",
+                        "MATERIAL_RIGHTS_CHECK"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "$ref": "#/$defs/Pending"
+            }
+          ]
+        },
+        "current_materials": {
+          "$ref": "#/$defs/MaterialList"
+        }
+      },
+      "required": [
+        "receipt"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "receipt": {
+                "properties": {
+                  "state": {
+                    "const": "COMMITTED"
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "required": [
+                "current_materials"
+              ]
+            }
+          }
         }
       ]
     }
