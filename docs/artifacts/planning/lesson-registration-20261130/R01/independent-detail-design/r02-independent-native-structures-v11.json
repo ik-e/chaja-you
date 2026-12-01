@@ -1887,7 +1887,8 @@
         }
       ],
       "conditions": [
-        "Account unlink only changes account link/affected access; no automatic lesson binding or APPLIED removal. Exact lesson-target unlink only removes its own management binding/current APPLIED; independent history protected."
+        "Account unlink only changes account link/affected access; no automatic lesson binding or APPLIED removal. Exact lesson-target unlink only removes its own management binding/current APPLIED; independent history protected.",
+        "U07: shared only verified rule/path and exact explicit lesson relation; current binding token per lesson/target; no inferred multi-lesson permission or fanout. On new incarnation rotate token; same exact active relation no duplicate. Exact current scope projection A18."
       ],
       "sample": {
         "link_state": "LINKED",
@@ -1979,7 +1980,8 @@
         }
       ],
       "conditions": [
-        "EXISTING requires target_id and forbids new_slot; NEW requires new_slot and forbids target_id; parent only when required/verified; exact field path and scope"
+        "EXISTING requires target_id and forbids new_slot; NEW requires new_slot and forbids target_id; parent only when required/verified; exact field path and scope",
+        "U07 request-only verified candidate normalized to canonical target_id before storing selection; identity-only row distinct from lesson link. Stored EXISTING/NEW exact xor, public read locator/collection separate; no ephemeral candidate authority."
       ],
       "sample": {
         "kind": "EXISTING",
@@ -3623,7 +3625,8 @@
         "DRAFT_SAVE exact OWNER/lesson candidate + save_token (command_records.request_key); digest includes mode, trigger, base revision, generation, edit_id, content and rebase. CREATE vs UPDATE never inferred from absence.",
         "MATERIAL_ACQUIRE exact owner/request_key and verified digest of ordered manifest and binary digests; MATERIAL_RIGHTS_CHECK exact owner/material_id/explicit assertion; no raw bytes or secret. Separate operations.",
         "LATEST_COMMIT and DRAFT_DISCARD exact owner/lesson (candidate only for first CREATE), key/digest includes mode and selected basis/content when supplied, or exact edit/generation for discard. No fabricated DRAFT dependency when explicit direct content uses current latest/blank basis. Exact copy mutation fence only for conflicting writes.",
-        "U06 AUTH_* command exact owner/kind/key/digest + actual scoped account-only or exact work/goal selection, or access_id/generation. No grant or secret; STATUS not command."
+        "U06 AUTH_* command exact owner/kind/key/digest + actual scoped account-only or exact work/goal selection, or access_id/generation. No grant or secret; STATUS not command.",
+        "U07 ACCOUNT_LINK/TARGET_LINK exact verified canonical account/target and explicit scope/identity proof; TARGET_DISCOVERY exact owner/query/selection/route/locator or scoped candidate, current authorization; no raw provider payload or credential."
       ],
       "sample": {
         "action": "WORK_CREATE"
@@ -3908,7 +3911,8 @@
         "DRAFT_SAVE committed requires lesson_id, edit_id, positive draft_generation, changed, evidence_id. No full body or mutable current draft. Evidence locator is exact existing qualified commit record, not redundant full history; optional minimal history only when justified. Keep proof while unresolved/needed.",
         "U04 MATERIAL_ACQUIRE committed receipt exact ordered material_ids and evidence; MATERIAL_RIGHTS_CHECK exact one material ID and rights_state at check. COMMITTED command != CONFIRMED rights. No current projection, raw byte data or duplicate body.",
         "LATEST_COMMIT committed: lesson_id, positive latest_change_no, draft_generation observed at commit, changed; DRAFT_DISCARD committed: lesson_id, discarded edit_id, positive resulting draft_generation, changed=true. Immutable prior proof; current A09/A10 separate. For rejected storage command require resolution with actual rejection or qualified noncommit proof; no full body.",
-        "U06 AUTH_* immutable committed access_id/generation and evidence only; current auth/identity/permission/cleanup W03 STATUS; grant transient fresh response only, never in receipt/replay."
+        "U06 AUTH_* immutable committed access_id/generation and evidence only; current auth/identity/permission/cleanup W03 STATUS; grant transient fresh response only, never in receipt/replay.",
+        "U07 TARGET_DISCOVERY committed query_ref references exact history outcome/coverage, not query success; projection may be unavailable, no duplicated full snapshot. ACCOUNT_LINK/TARGET_LINK exact resulting immutable refs; A19/A18 current separate."
       ],
       "sample": {
         "verdict": "COMMITTED",
@@ -4727,13 +4731,33 @@
           "requiredness": "optional_or_conditional",
           "condition": "required if no exact frozen query reference; purpose and prior effect must be reconstructable without guess",
           "change_contract": "typed scope; no secret; no duplicate frozen query"
+        },
+        {
+          "name": "coverage",
+          "type": "string",
+          "enum": [
+            "COMPLETE",
+            "PARTIAL",
+            "UNKNOWN"
+          ],
+          "range": [
+            "COMPLETE",
+            "PARTIAL",
+            "UNKNOWN"
+          ],
+          "meaning": "정확 조회 요청 범위의 확인 범위",
+          "sample": "COMPLETE",
+          "requiredness": "optional_or_conditional",
+          "condition": "required DISCOVERY result, nonreturned => UNKNOWN",
+          "change_contract": "immutable exact query outcome coverage"
         }
       ],
       "conditions": [
         "Query purpose/request derive from exact frozen selection or store minimal query for discovery/readback. query_ref=record_id; environment/time from existing history; separate from ST06.",
         "For independent manual status/effect/discovery purposes only; INTERNAL history for own reads can be recorded under separate relevant event kind, not external query.",
         "Standalone discovery uses exact owner/platform/env/account/access scope when applicable; no work_id invented; use record_id as query_ref. Qualified identity/observation facts link exact scope; no raw payload.",
-        "Exact platform in record_scope.platform_id for standalone; environment from source, generation from verified access scope/proof. Receipt references history, no duplicate discovery payload."
+        "Exact platform in record_scope.platform_id for standalone; environment from source, generation from verified access scope/proof. Receipt references history, no duplicate discovery payload.",
+        "U07 DISCOVERY exact candidate/identity/permission/observation anchors, query outcome separate from coverage; nonreturned UNKNOWN coverage; no fake empty complete. Re-project only from exact retained qualified evidence and current authorization, no provider replay; unavailable projection separate from immutable receipt."
       ],
       "sample": {
         "query_result": "RETURNED",
@@ -4846,7 +4870,8 @@
       ],
       "conditions": [
         "PRESENT requires applicable exact typed value; ABSENT/UNKNOWN/NOT_CHECKED forbid value; positive/negative confirmed facts require exact source/scope and evidence; timestamp alone insufficient",
-        "for APPLIED require exact returned/applicable observation, separately qualified same environment and historical binding scope; unknown/error/not-applicable no overwrite; source order comparison independent"
+        "for APPLIED require exact returned/applicable observation, separately qualified same environment and historical binding scope; unknown/error/not-applicable no overwrite; source order comparison independent",
+        "U07 import only qualified returned PRESENT exact source field/path/identity/query/env and mapping rule. Import not APPLIED patch or permission; no unknown/absent auto-clear. Current binding qualification for APPLIED separate U12."
       ],
       "sample": {
         "applicability": "APPLICABLE",
@@ -5481,7 +5506,8 @@
         }
       ],
       "conditions": [
-        "Explicit verified candidate ref may establish exact external_targets identity and lesson link in same TX03A/TX05A after current evidence/owner/account/generation checks. No discovery candidate grants authority."
+        "Explicit verified candidate ref may establish exact external_targets identity and lesson link in same TX03A/TX05A after current evidence/owner/account/generation checks. No discovery candidate grants authority.",
+        "U07 explicit exact lesson-target scope and current qualified managed identity/permission/impact. Exclusive lesson_id relation or shared per-lesson map, not target identity-only row. Reattach new exact token; other bindings and APPLIED unaffected by link."
       ],
       "sample": {
         "link_state": "LINKED",
@@ -6403,7 +6429,7 @@
           "name": "canonical_account_ref",
           "meaning": "정확 검증 외부 계정 anchor",
           "requiredness": "optional_or_conditional",
-          "condition": "required verified managed TARGET identity; ACCOUNT may precede link",
+          "condition": "required VERIFIED TARGET with MANAGED_ACCOUNT identity scope; forbidden PUBLIC target; ACCOUNT may precede link",
           "change_contract": "authorized scoped write; no implicit value",
           "type": "string",
           "range": "non-nil UUID",
@@ -6428,11 +6454,67 @@
             "UNKNOWN",
             "REJECTED"
           ]
+        },
+        {
+          "name": "target_kind",
+          "type": "string",
+          "enum": [
+            "PRODUCT",
+            "CLASS",
+            "SERVICE_RELATION",
+            "FIELD_RELATION",
+            "PROFILE",
+            "POST",
+            "CHILD_ITEM"
+          ],
+          "range": [
+            "PRODUCT",
+            "CLASS",
+            "SERVICE_RELATION",
+            "FIELD_RELATION",
+            "PROFILE",
+            "POST",
+            "CHILD_ITEM"
+          ],
+          "meaning": "외부 대상의 검증된 종류",
+          "sample": "PRODUCT",
+          "requiredness": "optional_or_conditional",
+          "condition": "required verified TARGET, forbidden ACCOUNT",
+          "change_contract": "exact verified provider kind"
+        },
+        {
+          "name": "target_identity_scope",
+          "type": "string",
+          "enum": [
+            "MANAGED_ACCOUNT",
+            "PUBLIC"
+          ],
+          "range": [
+            "MANAGED_ACCOUNT",
+            "PUBLIC"
+          ],
+          "meaning": "대상 식별 근거 범위; 관리 권한과 독립",
+          "sample": "MANAGED_ACCOUNT",
+          "requiredness": "optional_or_conditional",
+          "condition": "required verified TARGET, forbidden ACCOUNT",
+          "change_contract": "verified exact evidence scope"
+        },
+        {
+          "name": "parent_identity_evidence_id",
+          "type": "string",
+          "format": "uuid",
+          "range": "non-nil UUID",
+          "meaning": "필요한 상위 대상의 검증 근거",
+          "sample": "00000000-0000-4000-8000-000000000011",
+          "requiredness": "optional_or_conditional",
+          "condition": "required when verified provider identity rule includes parent",
+          "change_contract": "exact same-platform/env/account parent evidence"
         }
       ],
       "conditions": [
         "verified proof exact scope and identity; no guessed identity or display name",
-        "Verified platform/env + namespace/native_key; independent account proof before link; managed target requires exact verified owning account. Identity proof is not permission or link."
+        "Verified platform/env + namespace/native_key; independent account proof before link; managed target requires exact verified owning account. Identity proof is not permission or link.",
+        "U07: public exact identity can be verified without fabricated account/target row, no management authority; managed exact canonical account/target kind/namespace/native key and required parent proof. Unknown/rejected no invented native key. Namespace includes parent/account scope when required by verified rule; ambiguous/cyclic parent rejected."
       ],
       "sample": {
         "identity_kind": "ACCOUNT",
