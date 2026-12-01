@@ -112,7 +112,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "WorkEdit",
       "output": "WorkCommandView",
-      "guard": "Exact selection_change_no, goal IDs and current prep context; only unaccepted goals; exact affected revalidation/approval invalidation; accepted scope frozen; never modifies LATEST implicitly.; ADD only under existing allowed unaccepted selection lifecycle, no enlargement of admitted set; existing nonaccepted goal can be changed independently. Explicitly revalidate on source LATEST changes only affected values; no artificial input reentry.; explicit REPREPARE or END_PREPARATION for exact unaccepted PREPARING only. User disposition SELECTED/EXCLUDED; HELD server-only. Inherit_fields removes work-only overrides; disjoint from answer_patch keys. Exact typed verified alternatives, no silent LATEST write. WORK_EDIT receipt before stale CAS.; WORK_EDIT receipt before stale validation; current access/work/link projections separate.; U04: changed candidate/work answer only exact unaccepted scope; revalidate affected requirements/rights/rules, no implicit lesson save or accepted input modification.",
+      "guard": "Exact selection_change_no, goal IDs and current prep context; only unaccepted goals; exact affected revalidation/approval invalidation; accepted scope frozen; never modifies LATEST implicitly.; ADD only under existing allowed unaccepted selection lifecycle, no enlargement of admitted set; existing nonaccepted goal can be changed independently. Explicitly revalidate on source LATEST changes only affected values; no artificial input reentry.; explicit REPREPARE or END_PREPARATION for exact unaccepted PREPARING only. User disposition SELECTED/EXCLUDED; HELD server-only. Inherit_fields removes work-only overrides; disjoint from answer_patch keys. Exact typed verified alternatives, no silent LATEST write. WORK_EDIT receipt before stale CAS.; WORK_EDIT receipt before stale validation; current access/work/link projections separate.; U04: changed candidate/work answer only exact unaccepted scope; revalidate affected requirements/rights/rules, no implicit lesson save or accepted input modification.; U05: explicit latest save/receipt separate from work-only edit; confirmed current A09 LATEST and exact affected values/rules/rights/impact revalidation only for unaccepted scope; no-change/irrelevant revision change not blanket invalidation.",
       "providers": [
         "AC04",
         "AC05",
@@ -218,7 +218,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "AcceptRequest",
       "output": "AcceptanceResult",
-      "guard": "Exact goals and reviewed per-goal basis; server-side current permission, approval+effect scope for mutation; explicit query only for READ; idempotency before stale check; atomically freeze selection, move prepared values, record evidence/state/receipt; partial goal acceptance with exact per-goal outcome; no repeated effects; actual HOLD.; READ_REQUEST cannot include mutation approval; mutation scope true and exact review digest required, information approval true and exact info digest/token only if applicable, all required consents exact; review values/effects rendered before click. Default no separate durable approval wait; same TX02B records explicit approval and acceptance. Separate approval stage/withdrawal H03 remains HOLD.; immutable WORK_ACCEPT receipt includes accepted_goal_ids + not_accepted reason per goal, exact requested partition. Same receipt returned by A15 after response loss, current progress only W05. Server derives effect performer and required consent; DIRECT handoff and effect fence only after accepted scope and exact permission.; WORK_ACCEPT receipt before stale validation; current access/work/link projections separate.; U02-05: preference or absent separate screen never substitutes for review or explicit applicable approval; no accepted scope change.",
+      "guard": "Exact goals and reviewed per-goal basis; server-side current permission, approval+effect scope for mutation; explicit query only for READ; idempotency before stale check; atomically freeze selection, move prepared values, record evidence/state/receipt; partial goal acceptance with exact per-goal outcome; no repeated effects; actual HOLD.; READ_REQUEST cannot include mutation approval; mutation scope true and exact review digest required, information approval true and exact info digest/token only if applicable, all required consents exact; review values/effects rendered before click. Default no separate durable approval wait; same TX02B records explicit approval and acceptance. Separate approval stage/withdrawal H03 remains HOLD.; immutable WORK_ACCEPT receipt includes accepted_goal_ids + not_accepted reason per goal, exact requested partition. Same receipt returned by A15 after response loss, current progress only W05. Server derives effect performer and required consent; DIRECT handoff and effect fence only after accepted scope and exact permission.; WORK_ACCEPT receipt before stale validation; current access/work/link projections separate.; U02-05: preference or absent separate screen never substitutes for review or explicit applicable approval; no accepted scope change.; U05: if admission depends on preceding LATEST save, require confirmed current basis and affected review/approval; save success itself not admission, no accepted-input rewrite.",
       "providers": [
         "AC07",
         "AC08"
@@ -639,7 +639,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "A10Path",
       "output": "Draft",
-      "guard": "owner; when no open draft, basis and edit_id=null distinguished from stored DRAFT; draft-only legal; no-open-edit basis contains no invented content, exact retained generation and base revision; no latest read side effect.; U03-02/03: current_latest_revision separately projected from current row; base_revision is stored DRAFT base if open, current latest revision if absent (0 only never confirmed latest). No-open keeps generation, null edit/token, no content. Existing stale DRAFT readable, not silently rebased; only actual conflict requires explicit choice. No write.",
+      "guard": "owner; when no open draft, basis and edit_id=null distinguished from stored DRAFT; draft-only legal; no-open-edit basis contains no invented content, exact retained generation and base revision; no latest read side effect.; U03-02/03: current_latest_revision separately projected from current row; base_revision is stored DRAFT base if open, current latest revision if absent (0 only never confirmed latest). No-open keeps generation, null edit/token, no content. Existing stale DRAFT readable, not silently rebased; only actual conflict requires explicit choice. No write.; U05: current view not old command proof; after latest commit preserve stored DRAFT basis, show current LATEST independently. No unnecessary choice when exact content is equivalent and no actual conflict.",
       "request": {
         "path": "A10Path",
         "query": null,
@@ -681,7 +681,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "DraftSave",
       "output": "DraftSaveResult",
-      "guard": "owner + exact generation/base/current edit; same gen+1 normalized same content replay no extra write (only valid same incarnation); protect newer local edits; no silent LATEST commit; edit_id=null only new edit under current exact generation/base and no open edit; on replay exact generation/incarnation/save token/content; no foreign row disclosure.; mandatory save_token, exact token/content/generation replay; if newer generation and cannot prove result, conflict/unknown and protect local edit.; U03: explicit CREATE or UPDATE; CREATE exact stable unused candidate UUID with base/generation=0, edit_id=null, first valid save + ACTIVE/owner/DRAFT in same transaction; UPDATE never creates missing/inactive row. Trusted owner/current permission and current row/candidate lock, non-reuse/retirement fence; exact generation/edit and latest basis; if open draft base stale, explicit rebase=true with current verified revision and user selection, no automatic merge. DRAFT_SAVE uses existing command_records with save_token as request_key; exact digest includes all scoped inputs, replay before stale, same key other content conflict, pending/expired unknown not new write. 200 exact immutable receipt, optional separate current_draft only if current owner/ACTIVE; 202 reserved. Same actual value/basis distinct valid save may confirm changed=false without rotating generation/token. Store changed=true only actual write; latest/applied untouched. Exact owned active basis conflict typed has_open_draft/current generation/latest revision; no foreign disclosure. Trigger AUTO/EXPLICIT same effect, no external-required completeness on valid draft.; U04: exact catalog key/scope and VALUE/CLEAR/absent semantics; retain unedited fields in current full-copy payload; target override requires exact verified owned lesson/target/platform binding. Validate partial typed data and internal material/use scope, not external form completeness. Lock and protect other copy/work references; reject unqualified refs without mutating valid copy.",
+      "guard": "U03: explicit CREATE or UPDATE; CREATE exact stable unused candidate UUID with base/generation=0, edit_id=null, first valid save + ACTIVE/owner/DRAFT in same transaction; UPDATE never creates missing/inactive row. Trusted owner/current permission and current row/candidate lock, non-reuse/retirement fence; exact generation/edit and latest basis; if open draft base stale, explicit rebase=true with current verified revision and user selection, no automatic merge. DRAFT_SAVE uses existing command_records with save_token as request_key; exact digest includes all scoped inputs, replay before stale, same key other content conflict, pending/expired unknown not new write. 200 exact immutable receipt, optional separate current_draft only if current owner/ACTIVE; 202 reserved. Same actual value/basis distinct valid save may confirm changed=false without rotating generation/token. Store changed=true only actual write; latest/applied untouched. Exact owned active basis conflict typed has_open_draft/current generation/latest revision; no foreign disclosure. Trigger AUTO/EXPLICIT same effect, no external-required completeness on valid draft.; U04: exact catalog key/scope and VALUE/CLEAR/absent semantics; retain unedited fields in current full-copy payload; target override requires exact verified owned lesson/target/platform binding. Validate partial typed data and internal material/use scope, not external form completeness. Lock and protect other copy/work references; reject unqualified refs without mutating valid copy.; U05: exact receipt is authority for old command, not current last_save_token or generation inference. Reserved/unknown fence exact conflicting write; known outcome/current basis separate. No auto replay/new key. Use shared typed basis conflict and resolved noncommit distinction.",
       "request": {
         "path": "A11Path",
         "query": null,
@@ -723,8 +723,8 @@
       "necessity": "Explicit LATEST commit and command receipt; not every autosave, no external effect.",
       "status": "DESIGN_CANDIDATE",
       "input": "LatestCommit",
-      "output": "CommandWriteResult",
-      "guard": "Explicit commit not version archive; exact receipt and rights validation; no automatic external change; no blanket DRAFT deletion.; LATEST_COMMIT receipt before stale validation; current access/work/link projections separate.; U03-01/B15: CREATE variant accepts exact first valid explicit latest content, no prior DRAFT required, same unused candidate UUID/owner/non-reuse/collision fence and atomic LATEST+ACTIVE+receipt; generation remains 0, no invented DRAFT/APPLIED. FROM_DRAFT preserves existing exact basis/edit guard. U05 completes remaining latest commit and discard paths.; U04: same typed catalog/role/reference validation as A11 on selected exact input; no external completeness or publication approval inferred from internal save; U05 completes explicit save semantics.",
+      "output": "LatestCommitResult",
+      "guard": "Explicit commit not version archive; exact receipt and rights validation; no automatic external change; no blanket DRAFT deletion.; LATEST_COMMIT receipt before stale validation; current access/work/link projections separate.; U03-01/B15: CREATE variant accepts exact first valid explicit latest content, no prior DRAFT required, same unused candidate UUID/owner/non-reuse/collision fence and atomic LATEST+ACTIVE+receipt; generation remains 0, no invented DRAFT/APPLIED. FROM_DRAFT preserves existing exact basis/edit guard. U05 completes remaining latest commit and discard paths.; U04: same typed catalog/role/reference validation as A11 on selected exact input; no external completeness or publication approval inferred from internal save; U05 completes explicit save semantics.; U05: CREATE first valid LATEST; FROM_DRAFT exact stored selected basis; UPDATE_CONTENT current explicit typed editing input for existing lesson, no mandatory intermediate DRAFT. Require current LATEST revision and exact DRAFT generation/edit_id only when selected input depends on DRAFT; stale selected DRAFT basis requires explicit resolved selection, no silent merge. FROM_DRAFT stale but exact equality with current LATEST may confirm no-change without extra choice; other stale basis conflict. Under owner/current scope lock actual LATEST change increments revision; equal after validation no-change. DRAFT/base/generation, APPLIED and accepted work untouched. Exact LATEST_COMMIT receipt (changed + committed revision + observed draft generation at commit), current A09 separately. Use typed current basis conflict only on verified owned ACTIVE row. Save intent not approval, dependent work follows only verified current LATEST and applicable review.",
       "request": {
         "path": "A12Path",
         "query": null,
@@ -732,12 +732,12 @@
         "body_format": "json"
       },
       "response": {
-        "success_schema": "CommandWriteResult",
+        "success_schema": "LatestCommitResult",
         "success_status": [
           200,
           202
         ],
-        "error_schema": "Problem",
+        "error_schema": "DraftSaveError",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
       },
       "command_kind": "LATEST_COMMIT"
@@ -748,7 +748,8 @@
       "path": "/v1/lessons/{lesson_id}/draft",
       "purpose": "정확 편집본 폐기",
       "stories": [
-        "US13"
+        "US13",
+        "US14"
       ],
       "consumers": [
         "UI03",
@@ -760,8 +761,8 @@
       "necessity": "Exact DRAFT discard, preserves active lesson even if copies empty; no deletion of LATEST/APPLIED or external target.",
       "status": "DESIGN_CANDIDATE",
       "input": "DraftDiscard",
-      "output": "204",
-      "guard": "owner; exact DRAFT only; same request after verified disposal may return 204 if no newer edit; if new edit stale 409; no automatic LATEST/APPLIED/lesson delete; no DELETE body; U03: retained generation survives discard; clear last_save_token atomically with removing DRAFT; cannot revive old incarnation; preserve prior DRAFT_SAVE receipt while required. U05 verifies exact discard outcome.",
+      "output": "DraftDiscardResult",
+      "guard": "U05: explicit exact owned ACTIVE DRAFT discard; exact generation/edit_id and applicable reference protection; DRAFT_DISCARD command key/digest reserve/replay before stale check, same key different input conflict. Actual discard removes only DRAFT key/ref, clears last_save_token, increments retained generation once. Exact immutable receipt identifies discarded edit and resulting generation; A10 separately current draft. Replay after new edit returns prior receipt and never deletes new edit; new command with absent/stale target rejects, not inferred success. No LATEST/APPLIED/lesson/work/physical deletion. Unknown blocks only exact conflicting writes until resolution. DELETE query, no request body.",
       "request": {
         "path": "A13Path",
         "query": "DraftDiscard",
@@ -769,13 +770,15 @@
         "body_format": null
       },
       "response": {
-        "success_schema": null,
+        "success_schema": "DraftDiscardResult",
         "success_status": [
-          204
+          200,
+          202
         ],
-        "error_schema": "Problem",
+        "error_schema": "DraftSaveError",
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
-      }
+      },
+      "command_kind": "DRAFT_DISCARD"
     },
     {
       "id": "A14",
@@ -826,7 +829,8 @@
         "US30",
         "US45",
         "US27",
-        "US09"
+        "US09",
+        "US13"
       ],
       "consumers": [
         "UI04",
@@ -842,7 +846,7 @@
       "status": "DESIGN_CANDIDATE",
       "input": "A15Path",
       "output": "CommandResult",
-      "guard": "404 not proof of no commit; reserved 202; expiry independent of cleanup; 410 no lesson_id; no external query or reexecution; same immutable WORK_ACCEPT decision and WORK_CREATE/EDIT receipt, no current progress snapshot or auth grant persisted.; U02-04: ACCOUNT_SETTINGS_UPDATE receipt only exact current OWN owner; separate A05 current account projection; no reexecution or inferred current setting.; U03-04 DRAFT_SAVE exact owner/kind/save_token receipt; current DRAFT independently A10. Prior result retained while unresolved/needed; lookup/replay never recreates deleted lesson, expired/missing not proof of no effect.; U04: MATERIAL_ACQUIRE/MATERIAL_RIGHTS_CHECK exact OWNER command result; current material/rights state independent; no blob read, upload or reexecution.",
+      "guard": "404 not proof of no commit; reserved 202; expiry independent of cleanup; 410 no lesson_id; no external query or reexecution; same immutable WORK_ACCEPT decision and WORK_CREATE/EDIT receipt, no current progress snapshot or auth grant persisted.; U02-04: ACCOUNT_SETTINGS_UPDATE receipt only exact current OWN owner; separate A05 current account projection; no reexecution or inferred current setting.; U03-04 DRAFT_SAVE exact owner/kind/save_token receipt; current DRAFT independently A10. Prior result retained while unresolved/needed; lookup/replay never recreates deleted lesson, expired/missing not proof of no effect.; U04: MATERIAL_ACQUIRE/MATERIAL_RIGHTS_CHECK exact OWNER command result; current material/rights state independent; no blob read, upload or reexecution.; U05: DRAFT_DISCARD lookup same immutable receipt. For storage commands confirmed success vs verified rejection vs FAILED_NO_COMMIT vs NO_COMMIT_PROVEN separate; RESERVED only unresolved reservation, 404/410/failed read not no-effect proof. Exact owner/key and kind; no reexecution; current A09/A10 independent. No expired/unresolved record falsely authorizes new write.",
       "request": {
         "path": "A15Path",
         "query": null,
@@ -1644,7 +1648,14 @@
         "N01",
         "B-004",
         "B-005",
-        "B-006"
+        "B-006",
+        "B-022",
+        "B-031",
+        "B-033",
+        "G-023",
+        "G-024",
+        "W05-Q05",
+        "W05-Q06"
       ],
       "tables": [
         "lessons",
@@ -1652,8 +1663,8 @@
         "command_records",
         "history"
       ],
-      "atomic": "소유·생애주기·edit_id/CAS·정확 본/참조·영수증 원자성; B-023 자체로 DRAFT 자동 삭제 금지 U03: reserve/serialize exact candidate ID and DRAFT_SAVE/LATEST_COMMIT, commit first copy+owner+receipt together; patch exact copy, preserve all other copies and refs; actual generation increments only on changes/discard; verified no-change receipt no copy change. No provider I/O. Unknown/delayed exact write fenced before new conflicting write. U04: A14 staged durable private bytes separate from atomic metadata+receipt, rights check qualified evidence separate from assertion; scoped reference changes lock current owned AVAILABLE refs and protect other copies/accepted work. No cross-store atomicity or inferred physical purge.",
-      "gaps": "edit_id, 동시 참조/락, 영수증 투영"
+      "atomic": "소유·생애주기·edit_id/CAS·정확 본/참조·영수증 원자성; B-023 자체로 DRAFT 자동 삭제 금지 U03: reserve/serialize exact candidate ID and DRAFT_SAVE/LATEST_COMMIT, commit first copy+owner+receipt together; patch exact copy, preserve all other copies and refs; actual generation increments only on changes/discard; verified no-change receipt no copy change. No provider I/O. Unknown/delayed exact write fenced before new conflicting write. U04: A14 staged durable private bytes separate from atomic metadata+receipt, rights check qualified evidence separate from assertion; scoped reference changes lock current owned AVAILABLE refs and protect other copies/accepted work. No cross-store atomicity or inferred physical purge. U05: exact first/direct/existing latest commit or exact draft discard + receipt atomic with applicable refs; mutate only selected copy, preserve other copies and accepted inputs. Reserve/resolve exact conflicting commands across required basis dependencies, no global fence or provider I/O. Actual DB/lock/fault implementation remains test gate.",
+      "gaps": "Actual PG concurrency/locking, exact no-late-commit proof, receipt projection/retention and HTTP/IF validation; design semantics U03–U05 bound."
     },
     {
       "id": "TX02A",
@@ -1772,7 +1783,7 @@
       "name": "Web UI / VIEWER client",
       "authority": "no canonical state; local unsaved edit only; no external credential collection",
       "placement": "user browser",
-      "rule": "UI and memory-only viewer, no source UI U03: transient candidate ID and unsaved edit distinct from persisted lesson; exact receipt/current basis, preserve newer local edit; no mandatory normal-flow selection. U04: exact local field/path editing; candidate response current snapshot match, no auto application; manual entry independent."
+      "rule": "UI and memory-only viewer, no source UI U03: transient candidate ID and unsaved edit distinct from persisted lesson; exact receipt/current basis, preserve newer local edit; no mandatory normal-flow selection. U04: exact local field/path editing; candidate response current snapshot match, no auto application; manual entry independent. U05: explicit selected latest save/discard, prior receipt vs current view vs newer unsaved input separate; no extra save/choice, OV07 HOLD."
     },
     {
       "id": "AC02",
@@ -1814,7 +1825,7 @@
       "name": "STORE / restricted transaction gateway",
       "authority": "atomic commits and conditional guards, no browser execution",
       "placement": "application process + database connection",
-      "rule": "nine native relations, atomic CAS/receipt/claim/evidence; verify trusted owner/scope and ACTIVE account at commit, no client-supplied owner; provider I/O outside DB transaction.; exact ACTIVE owner scope protected through commit; external revocation concurrency enforcement remains actual integration gate. U02 account settings only exact active owner, scoped patch and receipt in same transaction; unknown response not proof of no commit. U03: exact active owner, first copy/candidate/non-reuse atomic creation and scoped copy CAS+receipt; no stale whole row writes. U04: atomic scoped material metadata/command receipts and copy reference checks; qualified rights evidence separate; no storage-provider atomicity claim."
+      "rule": "nine native relations, atomic CAS/receipt/claim/evidence; verify trusted owner/scope and ACTIVE account at commit, no client-supplied owner; provider I/O outside DB transaction.; exact ACTIVE owner scope protected through commit; external revocation concurrency enforcement remains actual integration gate. U02 account settings only exact active owner, scoped patch and receipt in same transaction; unknown response not proof of no commit. U03: exact active owner, first copy/candidate/non-reuse atomic creation and scoped copy CAS+receipt; no stale whole row writes. U04: atomic scoped material metadata/command receipts and copy reference checks; qualified rights evidence separate; no storage-provider atomicity claim. U05: exact latest/discard receipt with scoped mutation, noncommit proof and affected command fence; immutable results distinct from delivery/current projection."
     },
     {
       "id": "AC08",
@@ -1888,7 +1899,8 @@
     "Final auth evidence independent of linked account, standalone scope platform explicit; immutable exact command receipt, W03 STATUS stored only; managed binding independent of confirmed facts.",
     "U02: OWN recovery, exact logout, cleanup, account profile and preference distinct; settings exact receipt/current projection separate; no preview-based approval bypass.",
     "U03: candidate identity not persisted until valid DRAFT or explicit LATEST first save; no implicit create on update; exact receipt separate from current copy; stale draft base readable but needs explicit reselection before conflicting write; absence/read failure separate.",
-    "U04: unset/inherit, CLEAR and VALUE distinct, no implicit price units or unverified target; material acquisition, reference, internal-use qualification and external publication independent; A35 optional transient grounded candidates; no raw source archive."
+    "U04: unset/inherit, CLEAR and VALUE distinct, no implicit price units or unverified target; material acquisition, reference, internal-use qualification and external publication independent; A35 optional transient grounded candidates; no raw source archive.",
+    "U05: direct explicit latest save and exact discard available without forced DRAFT write; LATEST/DRAFT independent; prior command receipt separate from current data and delivery; no unknown conflicting mutation, no blanket block, no unsupported local restore."
   ],
   "remaining": [
     "Official Draft 2020-12 validator/meta-schema and exhaustive semantic cases not executed",
@@ -2921,6 +2933,166 @@
       "U09 precedence, PATCH guard, work-only answers, exact applicable required fields, source/provenance/rights and revalidation; U10 final planned values and exact consent/approval.",
       "U11/12 actual platform upload and readback independent from internal A14 and rights check; no inferred applied fact.",
       "U13/14 protect all active references, orphan staging and actual cleanup independent; qualified consent/evidence and immutable receipt minimal; U15 measure upload and structure usefulness/cost."
+    ]
+  },
+  "latest_commit_discard_reconciliation": {
+    "unit": "U05",
+    "authority": "US12–14; B14–21/G11–12; ST12/ST13; ADR-004; C03/04/06/07; CP-02/06/09/10/12; EP04/05/08; AM04; SC01/OV07; prior U01–04. No new service policy.",
+    "bindings": [
+      {
+        "id": "U05-01",
+        "source": [
+          "US12",
+          "B14",
+          "B15",
+          "A-008",
+          "B-019",
+          "B-020",
+          "B-022",
+          "B-023",
+          "B-029",
+          "B-030",
+          "O07",
+          "O08",
+          "O09",
+          "ST12",
+          "ST13",
+          "C03",
+          "CP-09"
+        ],
+        "condition": "Exact active owner, explicit save intent, selected valid typed input, current latest basis and any actually used DRAFT generation/incarnation, applicable references protected; no unresolved conflicting command.",
+        "effect": "A12 CREATE atomic first LATEST as U03; FROM_DRAFT explicitly selects exact stored DRAFT; UPDATE_CONTENT explicitly commits current typed editing input to an existing lesson without mandatory intermediate DRAFT save. For UPDATE_CONTENT with no DRAFT basis use current LATEST or blank basis only; if selected input is based on DRAFT include exact generation and edit_id. If draft base differs from current LATEST, require actual conflict resolution/current verified basis selection for direct update; FROM_DRAFT may confirm no-change when exact selected content equals current LATEST, otherwise stale basis requires resolution. Actual LATEST content change increments latest_change_no and updates confirmed_at; equal content after validation is confirmed no-change with existing revision. Atomic exact LATEST path, refs and command receipt; no DRAFT content/base/generation, APPLIED, other lessons, accepted inputs or external effect changed. Partial typed valid content allowed; provider-required completeness belongs to preparation.",
+        "non_effect": "Internal save is not external approval or execution; same UI click may express both separate intents with ordered confirmed save and separate applicable review/approval/admission. No implicit draft deletion or rewrite, mandatory extra save, archive or forced extra choice.",
+        "api": [
+          "A12",
+          "A09",
+          "A10"
+        ]
+      },
+      {
+        "id": "U05-02",
+        "source": [
+          "US13",
+          "B20",
+          "B-031",
+          "B-032",
+          "B-033",
+          "A-008",
+          "O08",
+          "O12",
+          "ST13",
+          "C06",
+          "CP-12"
+        ],
+        "condition": "Explicit discard, exact active owner and existing DRAFT generation/edit_id, protected refs, no unresolved conflicting command.",
+        "effect": "A13 only removes selected DRAFT key/references, clears current last_save_token and increments retained draft_generation once; LATEST/APPLIED/lesson unchanged, physical bytes not purged. Reuse existing command_records DRAFT_DISCARD + A15 for exact immutable result; same key/digest replay returns original receipt even if new DRAFT since created; new key with stale/absent target cannot report discard success by inference. No new operation on replay. Return actual command result separately from A10 current presence.",
+        "non_effect": "No full lesson retirement, physical purge, accepted-work input change, unrelated draft removal or resurrection; no extra user confirmation beyond applicable explicit discard intent.",
+        "api": [
+          "A13",
+          "A15",
+          "A10"
+        ]
+      },
+      {
+        "id": "U05-03",
+        "source": [
+          "US14",
+          "B17",
+          "B18",
+          "B19",
+          "G11",
+          "G12",
+          "B-018",
+          "B-019",
+          "B-021",
+          "B-024",
+          "B-025",
+          "B-026",
+          "B-027",
+          "B-028",
+          "G-023",
+          "G-024",
+          "W05-Q05",
+          "W05-Q06",
+          "W05-Q07",
+          "O23",
+          "C07",
+          "CP-02",
+          "EP04",
+          "EP08",
+          "AM04"
+        ],
+        "condition": "Authenticated exact owner+kind+key and normalized exact request digest; qualified current commit or no-effect/no-late proof before final verdict.",
+        "effect": "For A11/A12/A13 reserve exact scoped command, replay prior same-digest immutable receipt before current stale checks; different digest conflict cannot change old result. Current projections A09/A10 independent. COMMITTED (changed/no-change) -> service success; REJECTED with resolution REJECTED -> actual rejection; FAILED_NO_COMMIT -> verified processing failure and no possible late commit; NO_COMMIT_PROVEN -> prior uncertainty resolved as exact absence/no late commit. RESERVED is unresolved reservation, not proof of failure, success or even prior HTTP delivery. 404/410/transport failure do not establish no effect. Existing unresolved exact conflicting writes fenced until known result and allowed new intent/basis, or qualified non-effect/no-late proof; no global block or blind new key. A15 lookup and allowed reads independent, no reexecution. Record exact command verdict and response delivery separately; never overwrite confirmed result with later transport failure/key conflict. Only authorized current exact owner receives current projections; non-disclosing missing/foreign/inactive access.",
+        "non_effect": "No automatic retry or new command on unknown. Safe unrelated operations permitted if required authority/independent scope verified. Known successful command replay never rolls back later data.",
+        "api": [
+          "A11",
+          "A12",
+          "A13",
+          "A15"
+        ]
+      },
+      {
+        "id": "U05-04",
+        "source": [
+          "US14",
+          "B-024",
+          "B-026",
+          "B-027",
+          "B-028",
+          "SC01",
+          "OV07",
+          "C03",
+          "C07",
+          "EP04",
+          "EP08"
+        ],
+        "condition": "Exact current owner/edit context, actual current basis and exact prior receipt evidence, explicit choice only when real conflict.",
+        "effect": "UI distinguishes own submitted input, confirmed historical result, current server DRAFT/LATEST and newer unsaved input. Preserve newer unsaved edits on response/replay/conflict; normal save continues without extra selection. Where same device recovery is supported later: same owner/context only, server-only change uses current server, local-only change with valid exact basis may recover, both different changes require understandable choice, neither changed no extra action. Recovered input not proof of server save or approval. Clear only exact corresponding confirmed/discarded local snapshot, not newer editing; access loss/logout cleanup separate. OV07 remains disabled pending safe feasible and convenience non-regression verification.",
+        "non_effect": "No forced local restore, fourth stored copy, cross-device unsaved restore, automatic merge, auto overwrite, implied approval or unsupported activation.",
+        "api": [
+          "A09",
+          "A10",
+          "A11",
+          "A12",
+          "A13",
+          "A15"
+        ]
+      },
+      {
+        "id": "U05-05",
+        "source": [
+          "US12",
+          "US14",
+          "B-023",
+          "B-024",
+          "D-002",
+          "D-004",
+          "G-023",
+          "G-024",
+          "C04",
+          "CP-06",
+          "CP-10",
+          "EP05"
+        ],
+        "condition": "Confirmed current LATEST basis for information-dependent preparation; exact actual affected planned values/rules/rights/impact rechecked before admission.",
+        "effect": "After confirmed latest save, use A09 actual current LATEST rather than receipt as current data; revalidate only affected unaccepted work. No-change or irrelevant LATEST change does not alone invalidate unrelated review; compare exact values/scope/rules/permission. Confirmed accepted inputs remain frozen; save failure/unknown blocks only dependent subsequent admission. A13 discard does not invalidate already accepted input or independent LATEST basis. U09/U10 complete actual work prep/admission.",
+        "non_effect": "No automatic external effect, accepted-input rewrite, blanket approval invalidation, or required LATEST for content-independent read/delete.",
+        "api": [
+          "A12",
+          "W01",
+          "W02",
+          "W04",
+          "W05"
+        ]
+      }
+    ],
+    "handoff": [
+      "U03/U04 exact copy CAS, scoped fields/refs and first-save creation fence remain; UPDATE_CONTENT adds no stored copy.",
+      "U06 access checks must preserve command outcome/transport/actual permission and cleanup independence.",
+      "U08–U10 only affected unaccepted scope revalidated; actual current LATEST and review/admission independent; no implied approval.",
+      "U12–U14 prior result/current projection, exact scope fence, disposal/retention and response evidence separation; no broad new write block.",
+      "U15 verify all shared schemas, direct IF agreement, PostgreSQL/CAS/HTTP and product UX, receipt load and held local recovery."
     ]
   }
 }
