@@ -1,5 +1,7 @@
 # 14 · SV-W06 서비스 수용 조건 및 목표 설계 V0.2
 
+> 2026-12-01 후속 보완: [V0.3.1 검증 보완](19-SV-VERIFICATION-FOLLOWUP.md)이 현재 적용·판정 규칙이다. 이전 검수 수치는 당시 이력이며 현재 검증 결과와 구별한다.
+
 - 2026-12-01 · R01/TASK-058 · 설계 후보. 실제 평가/출시 승인 아님.
 - 기준 [37개](criteria-v0.2.json), 측정 [71개](measurement-v0.2.json), [기획 V1.2 §12](https://github.com/ik-e/chaja-you/blob/47eb15f9af23171cecc22175a17048b2d31324b3/docs/artifacts/planning/lesson-registration-20261123/proposal-v1.2.md), [기존 검수](07-SEMANTIC-REVIEW.md). 정형 원본 [acceptance-v0.2.json](acceptance-v0.2.json).
 - 신규 SV-G-001~071 목표/조건 연결, SV-P-01~05 판정 목적; SV-C/M 기존 ID 유지. 구조 구별을 위해 선택한 식별자이며 신규 운영 인프라 아님.
@@ -164,3 +166,6 @@
 기준/metric/goal revision, 평가 목적/단계, 지원 범위, 대상/목표/fixture·build, 기대 조건(개별 assertion), 적용/비적용 이유·보류 사유, 필수 증거/목록과 coverage, 관측 창, 의도/배정/적격/수락/종료의 독립 모집단, 비교 조건, 목표/판정 revision을 사전 고정. W05 matrix는 적용 후보이지 실행 시험 명세/권한 아님.
 
 종합 판정/논리 반례는 [SV-W06 판정 검증](15-SV-W06-DECISION-REVIEW.md). 실제 적용 목표/증거/실행은 후속. W07 운영 기준 및 대응 정책 진행 가능.
+
+
+현재 통합 판정은 V0.3.1을 따른다. SV-G-023/031은 측정 적용/참조 보완에 따른 rev2이며 기존 기대 조건과 목표값은 변경하지 않았다. V0.2 참조 판정 함수는 당시 논리 검토 이력이다.

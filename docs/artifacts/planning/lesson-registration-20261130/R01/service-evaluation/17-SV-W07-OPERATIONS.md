@@ -1,5 +1,7 @@
 # 17 · SV-W07 운영 기준 및 대응 정책 V0.3
 
+> 2026-12-01 후속 보완: [V0.3.1 검증 보완](19-SV-VERIFICATION-FOLLOWUP.md)이 현재 적용·판정 규칙이다. 이전 검수 수치는 당시 이력이며 현재 검증 결과와 구별한다.
+
 **R01 · 2026-12-01 · TASK-058 · 운영 대응 설계 채택 (실제 활성화 없음).**
 
 [서비스 기준 V0.3](16-SERVICE-CRITERIA-V0.3.md)의 7개 기준을 유지한다. 기준별 관리자 기능/경보를 만들지 않고 필요한 공통 대응 4가지로 연결한다. [정형 원본](operations-v0.3.json), [기존 OP-01~07](05-OPERATIONS.md), [공통 EP01~12 검토안](https://github.com/ik-e/chaja-you/blob/d218884134d937098aca07cf7160090b44b0297d/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/W06-PLATFORM-ERROR-POLICY-REVIEW.md)을 참고한다. 기존 업무 오류 처리/공통 합의 상태와 실행 제약은 변경하지 않는다.
@@ -107,3 +109,6 @@ SV-G-055/057/058만 일반 내부 운영 SLO 후보. 승인된 범위·분자/�
 - SV-W08 통합 설계 검증 및 R01 채택 완료. [최종 통합 검토](18-SERVICE-CRITERIA-FINAL-REVIEW.md)의 실제 검증/미결 의무 유지.
 
 실제 제품/사용자/운영 시험, CI, 자동 알림 및 실제 운영 SLO 승인 없음. SV-W09 미착수/별도 승인 대기. 기존 공통 설계/팀원/TASK/main/제품 코드 및 mock-only/P2 비활성 불변.
+
+
+현재 참조 분류는 사실별 실제 boolean 또는 미제공만 허용한다. 잘못된 입력은 검증 오류이며 신규 대응 유형이 아니다. 독립 확인된 안전 위험의 보호 의무는 입력 오류로 지우지 않는다. 실제 조치 권한은 기존 정책을 따른다.
