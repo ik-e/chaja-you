@@ -1,0 +1,812 @@
+{
+  "schema": 1,
+  "project": "chaja-you/R04",
+  "revision": 1,
+  "updatedAt": "2026-12-01T12:00:00.000Z",
+  "note": "AI 오피스 「시퀀스다이어그램」 원본 형식. R04 레슨 등록 지원 시퀀스(제안). 오피스 프로젝트 planning/sequence-diagrams.json으로 가져올 수 있다.",
+  "diagrams": [
+    {
+      "id": "SEQ-001",
+      "title": "편집본 자동저장·복원·확정",
+      "category": "레슨 작성",
+      "lead": "이 기기 작성분과 서버 편집본의 세대를 비교해 복원하고, 세대 비교 저장·충돌·응답 유실·확정 저장 순서를 보인다.",
+      "participants": [
+        {
+          "id": "p1",
+          "label": "강사",
+          "group": "client",
+          "kind": "actor"
+        },
+        {
+          "id": "p2",
+          "label": "차자유 웹 화면",
+          "group": "client",
+          "kind": "participant"
+        },
+        {
+          "id": "p3",
+          "label": "이 기기 저장소",
+          "group": "client",
+          "kind": "database"
+        },
+        {
+          "id": "p4",
+          "label": "차자유 API 서버",
+          "group": "server",
+          "kind": "participant"
+        },
+        {
+          "id": "p5",
+          "label": "차자유 DB",
+          "group": "server",
+          "kind": "database"
+        }
+      ],
+      "messages": [
+        {
+          "from": "p1",
+          "to": "p2",
+          "label": "편집 화면 열기",
+          "kind": "call",
+          "note": ""
+        },
+        {
+          "from": "p2",
+          "to": "p3",
+          "label": "이 기기 작성분 읽기",
+          "kind": "call",
+          "note": "{lesson_id}"
+        },
+        {
+          "from": "p3",
+          "to": "p2",
+          "label": "작성분·세대",
+          "kind": "reply",
+          "note": "{local_generation}"
+        },
+        {
+          "from": "p2",
+          "to": "p4",
+          "label": "편집본 조회",
+          "kind": "call",
+          "note": "GET /v1/lessons/{lesson_id}/draft"
+        },
+        {
+          "from": "p4",
+          "to": "p5",
+          "label": "편집본 조회",
+          "kind": "call",
+          "note": ""
+        },
+        {
+          "from": "p5",
+          "to": "p4",
+          "label": "편집본",
+          "kind": "reply",
+          "note": ""
+        },
+        {
+          "from": "p4",
+          "to": "p2",
+          "label": "편집본·세대",
+          "kind": "reply",
+          "note": "{draft_generation}"
+        },
+        {
+          "from": "p2",
+          "to": "p2",
+          "label": "마지막 동기 세대 대비 변경 판정",
+          "kind": "call",
+          "note": "다른 기기는 서버 편집본을 연다"
+        },
+        {
+          "from": "p2",
+          "to": "p1",
+          "label": "복원 선택 화면 표시 (둘 다 바뀜)",
+          "kind": "reply",
+          "note": "자동 병합 없음",
+          "flow": "exception"
+        },
+        {
+          "from": "p1",
+          "to": "p2",
+          "label": "이어 쓸 내용 선택",
+          "kind": "call",
+          "note": "",
+          "flow": "exception"
+        },
+        {
+          "from": "p1",
+          "to": "p2",
+          "label": "레슨 정보 입력",
+          "kind": "call",
+          "note": ""
+        },
+        {
+          "from": "p2",
+          "to": "p3",
+          "label": "작성분 즉시 기록",
+          "kind": "call",
+          "note": "레슨 입력값만"
+        },
+        {
+          "from": "p2",
+          "to": "p4",
+          "label": "편집본 저장 요청 (자동저장)",
+          "kind": "call",
+          "note": "PUT /v1/lessons/{lesson_id}/draft {expected_generation, request_key} · 입력 정지 3초·최대 30초(제안)",
+          "flow": "loop"
+        },
+        {
+          "from": "p4",
+          "to": "p5",
+          "label": "세대 비교 후 편집본 적재",
+          "kind": "call",
+          "note": "최신본·반영본 불변",
+          "flow": "loop"
+        },
+        {
+          "from": "p5",
+          "to": "p4",
+          "label": "적재 결과",
+          "kind": "reply",
+          "note": "",
+          "flow": "loop"
+        },
+        {
+          "from": "p4",
+          "to": "p2",
+          "label": "저장 확인",
+          "kind": "reply",
+          "note": "{draft_generation}+1",
+          "flow": "loop"
+        },
+        {
+          "from": "p2",
+          "to": "p3",
+          "label": "같은 세대 작성분 정리",
+          "kind": "call",
+          "note": "",
+          "flow": "loop"
+        },
+        {
+          "from": "p4",
+          "to": "p2",
+          "label": "저장 충돌 (409)",
+          "kind": "reply",
+          "note": "다른 곳에서 먼저 저장",
+          "flow": "error"
+        },
+        {
+          "from": "p2",
+          "to": "p1",
+          "label": "복원 선택 화면 다시 표시",
+          "kind": "reply",
+          "note": "",
+          "flow": "error"
+        },
+        {
+          "from": "p2",
+          "to": "p4",
+          "label": "같은 request_key로 결과 조회 (응답 끊김)",
+          "kind": "call",
+          "note": "새 키·자동 재전송 금지",
+          "flow": "exception"
+        },
+        {
+          "from": "p4",
+          "to": "p2",
+          "label": "기존 처리 결과",
+          "kind": "reply",
+          "note": "",
+          "flow": "exception"
+        },
+        {
+          "from": "p1",
+          "to": "p2",
+          "label": "확정 저장 Tap",
+          "kind": "call",
+          "note": ""
+        },
+        {
+          "from": "p2",
+          "to": "p4",
+          "label": "대기 자동저장 완료 후 확정 요청",
+          "kind": "call",
+          "note": ""
+        },
+        {
+          "from": "p4",
+          "to": "p5",
+          "label": "최신본 확정 적재",
+          "kind": "call",
+          "note": "{lesson_revision}+1"
+        },
+        {
+          "from": "p5",
+          "to": "p4",
+          "label": "적재 결과",
+          "kind": "reply",
+          "note": ""
+        },
+        {
+          "from": "p4",
+          "to": "p2",
+          "label": "확정 결과",
+          "kind": "reply",
+          "note": "최신본 v{n}"
+        }
+      ],
+      "mermaid": ""
+    },
+    {
+      "id": "SEQ-002",
+      "title": "플랫폼 로그인·세션 인계",
+      "category": "플랫폼 연결",
+      "lead": "로그인 방식을 판정하고 격리 원격 브라우저에서 강사가 직접 로그인한 세션을 계정 확인 후 작업 1건에 묶는다. SNS 묶음은 같은 작업 안에서 SNS 세션을 이어 쓴다(잠정).",
+      "participants": [
+        {
+          "id": "p1",
+          "label": "강사",
+          "group": "client",
+          "kind": "actor"
+        },
+        {
+          "id": "p2",
+          "label": "차자유 웹 화면",
+          "group": "client",
+          "kind": "participant"
+        },
+        {
+          "id": "p3",
+          "label": "원격 브라우저 뷰어",
+          "group": "client",
+          "kind": "participant"
+        },
+        {
+          "id": "p4",
+          "label": "차자유 API 서버",
+          "group": "server",
+          "kind": "participant"
+        },
+        {
+          "id": "p5",
+          "label": "세션 관리 런타임",
+          "group": "server",
+          "kind": "participant"
+        },
+        {
+          "id": "p6",
+          "label": "외부 플랫폼·SNS",
+          "group": "server",
+          "kind": "participant"
+        },
+        {
+          "id": "p7",
+          "label": "차자유 DB",
+          "group": "server",
+          "kind": "database"
+        }
+      ],
+      "messages": [
+        {
+          "from": "p1",
+          "to": "p2",
+          "label": "등록할 플랫폼 선택",
+          "kind": "call",
+          "note": ""
+        },
+        {
+          "from": "p2",
+          "to": "p4",
+          "label": "로그인 방식 조회",
+          "kind": "call",
+          "note": "{platforms}"
+        },
+        {
+          "from": "p4",
+          "to": "p4",
+          "label": "지원 목록 판정 (지원/보류/차단)",
+          "kind": "call",
+          "note": "SNS 묶음 크몽·탈잉·숨고 · ID/PW 뮬·힙합플레이야·프람피 · 힙합LE 직접 제출"
+        },
+        {
+          "from": "p4",
+          "to": "p2",
+          "label": "플랫폼별 로그인 방식",
+          "kind": "reply",
+          "note": ""
+        },
+        {
+          "from": "p2",
+          "to": "p4",
+          "label": "세션 열기",
+          "kind": "call",
+          "note": "POST /v1/registrations/{id}/authentication {open}"
+        },
+        {
+          "from": "p4",
+          "to": "p5",
+          "label": "격리 원격 브라우저 생성",
+          "kind": "call",
+          "note": "작업 1건에 묶음 · 녹화·기록·AI 접근 차단"
+        },
+        {
+          "from": "p5",
+          "to": "p4",
+          "label": "뷰어 연결 정보",
+          "kind": "reply",
+          "note": "동일 출처 인메모리 grant"
+        },
+        {
+          "from": "p4",
+          "to": "p2",
+          "label": "뷰어 연결 정보",
+          "kind": "reply",
+          "note": ""
+        },
+        {
+          "from": "p2",
+          "to": "p3",
+          "label": "뷰어 열기 (플랫폼 화면 띠 표시)",
+          "kind": "call",
+          "note": ""
+        },
+        {
+          "from": "p1",
+          "to": "p3",
+          "label": "SNS 또는 사이트 ID/PW 직접 로그인",
+          "kind": "call",
+          "note": "차자유는 비밀번호·인증번호 미수집"
+        },
+        {
+          "from": "p3",
+          "to": "p6",
+          "label": "로그인 요청 (원격 브라우저 안)",
+          "kind": "call",
+          "note": ""
+        },
+        {
+          "from": "p6",
+          "to": "p3",
+          "label": "로그인 결과",
+          "kind": "reply",
+          "note": ""
+        },
+        {
+          "from": "p1",
+          "to": "p2",
+          "label": "인증 완료 Tap",
+          "kind": "call",
+          "note": ""
+        },
+        {
+          "from": "p2",
+          "to": "p4",
+          "label": "인증 완료",
+          "kind": "call",
+          "note": "{finish}"
+        },
+        {
+          "from": "p4",
+          "to": "p5",
+          "label": "강사 입력 잠금·계정 확인",
+          "kind": "call",
+          "note": ""
+        },
+        {
+          "from": "p5",
+          "to": "p6",
+          "label": "계정 정보 읽기",
+          "kind": "call",
+          "note": ""
+        },
+        {
+          "from": "p6",
+          "to": "p5",
+          "label": "계정 식별 정보",
+          "kind": "reply",
+          "note": ""
+        },
+        {
+          "from": "p5",
+          "to": "p4",
+          "label": "계정·플랫폼 일치 결과",
+          "kind": "reply",
+          "note": ""
+        },
+        {
+          "from": "p4",
+          "to": "p7",
+          "label": "세션-작업 바인딩 기록",
+          "kind": "call",
+          "note": "계정 식별 정보만, 비밀값 미저장"
+        },
+        {
+          "from": "p4",
+          "to": "p2",
+          "label": "계정 확인 요청",
+          "kind": "reply",
+          "note": "{account_label}"
+        },
+        {
+          "from": "p1",
+          "to": "p2",
+          "label": "이 계정으로 진행",
+          "kind": "call",
+          "note": ""
+        },
+        {
+          "from": "p2",
+          "to": "p4",
+          "label": "다음 SNS 플랫폼 연결",
+          "kind": "call",
+          "note": "SNS 세션 재사용, R05·R01 확인 전 잠정",
+          "flow": "loop"
+        },
+        {
+          "from": "p5",
+          "to": "p6",
+          "label": "SNS로 계속",
+          "kind": "call",
+          "note": "",
+          "flow": "loop"
+        },
+        {
+          "from": "p6",
+          "to": "p5",
+          "label": "플랫폼 로그인 결과",
+          "kind": "reply",
+          "note": "",
+          "flow": "loop"
+        },
+        {
+          "from": "p4",
+          "to": "p2",
+          "label": "다음 플랫폼 계정 확인 요청",
+          "kind": "reply",
+          "note": "",
+          "flow": "loop"
+        },
+        {
+          "from": "p5",
+          "to": "p4",
+          "label": "계정 불일치",
+          "kind": "reply",
+          "note": "",
+          "flow": "error"
+        },
+        {
+          "from": "p4",
+          "to": "p5",
+          "label": "세션 폐기",
+          "kind": "call",
+          "note": "",
+          "flow": "error"
+        },
+        {
+          "from": "p4",
+          "to": "p2",
+          "label": "다시 로그인 안내",
+          "kind": "reply",
+          "note": "",
+          "flow": "error"
+        },
+        {
+          "from": "p1",
+          "to": "p2",
+          "label": "인증 취소",
+          "kind": "call",
+          "note": "",
+          "flow": "exception"
+        },
+        {
+          "from": "p2",
+          "to": "p4",
+          "label": "세션 닫기",
+          "kind": "call",
+          "note": "{close}",
+          "flow": "exception"
+        },
+        {
+          "from": "p4",
+          "to": "p5",
+          "label": "세션·임시 자료 폐기",
+          "kind": "call",
+          "note": "외부 효과 없음",
+          "flow": "exception"
+        }
+      ],
+      "mermaid": ""
+    },
+    {
+      "id": "SEQ-003",
+      "title": "크몽 임시저장 상품 심사 제출",
+      "category": "외부 업무",
+      "lead": "검토안 승인 → 수락 → 크몽 제출 → 접수 관측 순서와, 수락 응답 유실·외부 응답 유실 시 재제출 없이 확인만 하는 경로를 보인다.",
+      "participants": [
+        {
+          "id": "p1",
+          "label": "강사",
+          "group": "client",
+          "kind": "actor"
+        },
+        {
+          "id": "p2",
+          "label": "차자유 웹 화면",
+          "group": "client",
+          "kind": "participant"
+        },
+        {
+          "id": "p3",
+          "label": "차자유 API 서버",
+          "group": "server",
+          "kind": "participant"
+        },
+        {
+          "id": "p4",
+          "label": "크몽 등록 모듈",
+          "group": "server",
+          "kind": "participant"
+        },
+        {
+          "id": "p5",
+          "label": "세션 관리 런타임",
+          "group": "server",
+          "kind": "participant"
+        },
+        {
+          "id": "p6",
+          "label": "크몽",
+          "group": "server",
+          "kind": "participant"
+        },
+        {
+          "id": "p7",
+          "label": "차자유 DB",
+          "group": "server",
+          "kind": "database"
+        }
+      ],
+      "messages": [
+        {
+          "from": "p1",
+          "to": "p2",
+          "label": "제출할 상품 선택",
+          "kind": "call",
+          "note": "{target_id}"
+        },
+        {
+          "from": "p2",
+          "to": "p3",
+          "label": "검토안 요청",
+          "kind": "call",
+          "note": ""
+        },
+        {
+          "from": "p3",
+          "to": "p7",
+          "label": "최신본·대상 조회",
+          "kind": "call",
+          "note": "{lesson_revision}"
+        },
+        {
+          "from": "p7",
+          "to": "p3",
+          "label": "최신본·대상",
+          "kind": "reply",
+          "note": ""
+        },
+        {
+          "from": "p3",
+          "to": "p3",
+          "label": "검토안 구성",
+          "kind": "call",
+          "note": "review_digest · 공용 프로필 영향"
+        },
+        {
+          "from": "p3",
+          "to": "p2",
+          "label": "검토안",
+          "kind": "reply",
+          "note": "「심사에 제출합니다(승인·공개 아님)」"
+        },
+        {
+          "from": "p1",
+          "to": "p2",
+          "label": "확인 체크 후 심사 제출 승인",
+          "kind": "call",
+          "note": ""
+        },
+        {
+          "from": "p2",
+          "to": "p3",
+          "label": "실행 요청",
+          "kind": "call",
+          "note": "POST /v1/registrations/{id}/start {expected_revision, review_digest, approved, request_key}"
+        },
+        {
+          "from": "p3",
+          "to": "p3",
+          "label": "기준 버전·승인·중복 위험 검증",
+          "kind": "call",
+          "note": ""
+        },
+        {
+          "from": "p3",
+          "to": "p2",
+          "label": "재검토 필요 (409)",
+          "kind": "reply",
+          "note": "",
+          "flow": "error"
+        },
+        {
+          "from": "p3",
+          "to": "p7",
+          "label": "수락 기록·입력 고정",
+          "kind": "call",
+          "note": ""
+        },
+        {
+          "from": "p3",
+          "to": "p2",
+          "label": "수락",
+          "kind": "reply",
+          "note": ""
+        },
+        {
+          "from": "p2",
+          "to": "p3",
+          "label": "수락 여부 조회 (응답 끊김)",
+          "kind": "call",
+          "note": "GET /v1/registrations/{id}, 같은 request_key",
+          "flow": "exception"
+        },
+        {
+          "from": "p3",
+          "to": "p2",
+          "label": "기존 수락 결과",
+          "kind": "reply",
+          "note": "",
+          "flow": "exception"
+        },
+        {
+          "from": "p3",
+          "to": "p4",
+          "label": "제출 실행 (고정 입력)",
+          "kind": "call",
+          "note": ""
+        },
+        {
+          "from": "p4",
+          "to": "p5",
+          "label": "세션 독점 사용",
+          "kind": "call",
+          "note": ""
+        },
+        {
+          "from": "p5",
+          "to": "p6",
+          "label": "임시저장 상품 심사 제출 (1회)",
+          "kind": "call",
+          "note": ""
+        },
+        {
+          "from": "p6",
+          "to": "p5",
+          "label": "제출 응답",
+          "kind": "reply",
+          "note": ""
+        },
+        {
+          "from": "p5",
+          "to": "p4",
+          "label": "제출 응답",
+          "kind": "reply",
+          "note": ""
+        },
+        {
+          "from": "p4",
+          "to": "p3",
+          "label": "시도 결과",
+          "kind": "reply",
+          "note": ""
+        },
+        {
+          "from": "p4",
+          "to": "p3",
+          "label": "응답 끊김: 결과 불명",
+          "kind": "reply",
+          "note": "",
+          "flow": "error"
+        },
+        {
+          "from": "p3",
+          "to": "p7",
+          "label": "시도 기록 (불명)",
+          "kind": "call",
+          "note": "",
+          "flow": "error"
+        },
+        {
+          "from": "p3",
+          "to": "p2",
+          "label": "접수 여부 미확인 표시",
+          "kind": "reply",
+          "note": "재제출 버튼 없음, 이유 한 줄 표시",
+          "flow": "error"
+        },
+        {
+          "from": "p1",
+          "to": "p2",
+          "label": "접수 여부 확인 Tap",
+          "kind": "call",
+          "note": "허용된 확인 경로가 있을 때만",
+          "flow": "loop"
+        },
+        {
+          "from": "p2",
+          "to": "p3",
+          "label": "관측 요청",
+          "kind": "call",
+          "note": "POST /v1/targets/{target_id}/observations",
+          "flow": "loop"
+        },
+        {
+          "from": "p3",
+          "to": "p4",
+          "label": "접수 상태 읽기",
+          "kind": "call",
+          "note": "",
+          "flow": "loop"
+        },
+        {
+          "from": "p4",
+          "to": "p6",
+          "label": "승인 대기 상태 조회",
+          "kind": "call",
+          "note": "정확 경로 R05 확인 대기",
+          "flow": "loop"
+        },
+        {
+          "from": "p6",
+          "to": "p4",
+          "label": "조회 결과",
+          "kind": "reply",
+          "note": "",
+          "flow": "loop"
+        },
+        {
+          "from": "p4",
+          "to": "p3",
+          "label": "관측 결과",
+          "kind": "reply",
+          "note": "",
+          "flow": "loop"
+        },
+        {
+          "from": "p3",
+          "to": "p7",
+          "label": "관측 기록",
+          "kind": "call",
+          "note": "심사 접수 {관측 시각·근거}, 반영본 불변"
+        },
+        {
+          "from": "p3",
+          "to": "p2",
+          "label": "심사 접수됨",
+          "kind": "reply",
+          "note": "심사 결과·공개는 아직 확인 전"
+        },
+        {
+          "from": "p3",
+          "to": "p5",
+          "label": "세션 폐기",
+          "kind": "call",
+          "note": ""
+        }
+      ],
+      "mermaid": ""
+    }
+  ]
+}
