@@ -8,7 +8,7 @@
 
 ## 물리 구조
 
-9개 관계(100개 컬럼 후보). legacy_sources와 materials.legacy_asset_id/legacy_rights_confirmed, works.legacy_contexts 삭제(독립 후보 DDL/사전에서만). 기존 TXL01 제거(독립 흐름에 없음); 신규 원본 객체·이력·참조용 별도 테이블 없음. 자료 원문 필요 시 private bytes/materials와 레슨 및 고정 적용값 참조, 권리·정리 독립. 승인/수락 및 현재 반영 근거는 history와 기존 works/lessons로 보전. 실제 보존/파기 H04 및 데이터 실사 미확정. 아홉 관계 필요성 후보는 RQ07 검토 유지, 실제 최소성/성능/PG/권한 시험 대기.
+9개 관계(99개 컬럼 후보, U10 반영). legacy_sources와 materials.legacy_asset_id/legacy_rights_confirmed, works.legacy_contexts 삭제(독립 후보 DDL/사전에서만). 기존 TXL01 제거(독립 흐름에 없음); 신규 원본 객체·이력·참조용 별도 테이블 없음. 자료 원문 필요 시 private bytes/materials와 레슨 및 고정 적용값 참조, 권리·정리 독립. 승인/수락 및 현재 반영 근거는 history와 기존 works/lessons로 보전. 실제 보존/파기 H04 및 데이터 실사 미확정. 아홉 관계 필요성 후보는 RQ07 검토 유지, 실제 최소성/성능/PG/권한 시험 대기.
 
 ## API/교환 계약
 
@@ -19,4 +19,6 @@
 - FC04 가격 부분 차이 및 FC05 공유 재확인 안내, FC06 수락 원자 이동/승인 근거, FC07 빈 활성 레슨 관리 모두 유지. native prior effect는 work/goal/effect 정확 ID만 사용.
 - UI/서비스/아키텍처/운영/외부 연동의 사용자 업무와 논리 책임 유지. 단일 업무 pipeline, 자료/영향 평가/조회 내부 재사용. 8 논리 UI 문맥/4 공통 영역/11 책임, 새 서비스 없음.
 
-실제 PG/HTTP/browser/전체 JSON schema/직접 IF/제품·서비스 가치 시험 미실행. 기존 브랜치/기획/공통 정책/제품 불변. RQ08 종합 검증 다음.
+U10: 기본 명시 승인과 수락은 동일 TX02B, 별도 승인 대기 H03 비활성. works.approval 제거, 수락 시각은 works.accepted_at 한 곳; 목표별 근거는 history 및 기존 accepted_inputs 참조. 0건/부분/전체 수락 판단 영수증과 외부 업무 결과 독립. 기존 작업 원장 U01~U10 및 후속 U11~U15 참고. 과거 RQ08/선택 검증 결과는 각 기준 커밋의 기록이며 현재 전체 재검증 아님.
+
+실제 PG/HTTP/browser/전체 JSON schema/직접 IF/제품·서비스 가치 시험 미실행. 기존 팀 공통/기획/제품 불변. 최종 정본·사람 검토 문서 및 전체 재검증은 U15.

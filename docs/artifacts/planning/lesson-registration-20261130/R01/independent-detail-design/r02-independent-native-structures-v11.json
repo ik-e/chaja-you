@@ -14,7 +14,8 @@
     "Named native_schema_ref resolves to #/$defs in r01-independent-native-schema-v11.json; cross-field and business validation required. No legacy schema fallback.",
     "Native_schema_ref field or object uses one active native schema. Synthetic placeholder samples are documentation references only, not valid positive fixtures; row sample uses concrete referenced schema sample. Settings schema_version v1 remains separate from lesson_content v2.",
     "Closed native CommandKind; generated Store_ shapes in native schema derive from dictionary. Cross-field/business gateway rules remain independently mandatory.",
-    "U09 PreparationOrigins shared native schema only; exact same semantic keys as actual apply_values, source/qualified evidence context validated by gateway; no new relation or raw values. field_requirements derived from exact registry only."
+    "U09 PreparationOrigins shared native schema only; exact same semantic keys as actual apply_values, source/qualified evidence context validated by gateway; no new relation or raw values. field_requirements derived from exact registry only.",
+    "U10 one admission timestamp works.accepted_at, exact goal admission proof ref; no pending approval storage in base path, H03 held. Comparison/preview derived; accepted immutable input/consent/approval and minimal decision receipt only."
   ],
   "schemas": {
     "material_ref": {
@@ -2482,19 +2483,6 @@
       },
       "meaning": "목표별 현재 준비; 수락 전 필요한 범위만"
     },
-    "approval": {
-      "type": "native_schema_ref",
-      "ref": "ApprovalRefs",
-      "meaning": "미수락 승인 목표별 불변 history APPROVAL 근거 참조",
-      "requiredness": "as referenced",
-      "range": "named native JSON schema and semantic gateway conditions",
-      "sample": {
-        "00000000-0000-4000-8000-000000000007": "00000000-0000-4000-8000-000000000040"
-      },
-      "conditions": [
-        "goal UUID -> immutable APPROVAL history record reference; no duplicate approval content; if same transaction W04 approval evidence directly frozen, no pending pointer necessary."
-      ]
-    },
     "accepted_input": {
       "type": "object",
       "meaning": "수락된 목표의 실제 불변 입력",
@@ -2627,7 +2615,6 @@
           "meaning": "per-goal durable acceptance",
           "range": "defined admission",
           "sample": {
-            "accepted_at": "2026-12-02T00:00:00Z",
             "evidence_id": "00000000-0000-4000-8000-000000000021"
           },
           "requiredness": "required",
@@ -2658,12 +2645,12 @@
       "conditions": [
         "exact accepted input only; no mutable latest pointer",
         "all actual material references are canonical inside typed apply_values, including work-specific material roles; derive ref protection from those values, no duplicate material_refs array",
-        "per-goal admission.accepted_at; works.accepted_at first accepted, not all goal times; freeze exact goal basis",
         "FC06: accepted inputs contain final typed values; never PATCH, only exact frozen selection + admission; remove accepted goal preparation atomically.",
         "ReviewView derived from same canonical final values and effect_plan; server computes review digests. Keep only minimum provenance to explain actual approval; never assume raw text reconstruction.",
         "Mutation approved_scope_ref required and valid evidence; READ no mutation approval or planned effects; non-information mutation may not have prep_token or i2_basis.",
         "Only frozen final apply_values/effect plan and needed approval proof; do not copy preparation.answers or raw source. Approved digest includes exact performer, scope, consent requirements.",
-        "U09: when apply_values nonempty require exact provenance keys and prep_token; i2_basis implies token; information-dependent ready/admission requires qualified exact confirmed LATEST basis; no fake source for information-free goal. Origin locators refer to exact prepared scope, not mutable latest pointer; retain actual relevant proof only, no raw answers/source archive."
+        "U09: when apply_values nonempty require exact provenance keys and prep_token; i2_basis implies token; information-dependent ready/admission requires qualified exact confirmed LATEST basis; no fake source for information-free goal. Origin locators refer to exact prepared scope, not mutable latest pointer; retain actual relevant proof only, no raw answers/source archive.",
+        "U10: one nonempty atomic accepted set per work; admission.evidence_id exact goal acceptance proof, time only works.accepted_at. Mutation nonempty plan with required effect + exact approval, applicable consent and conditional information basis; READ no mutation plan/approval/consents or lesson info. Accepted values/provenance immutable."
       ],
       "sample": {
         "rule_ref": "mock-rule-v1",
@@ -2672,7 +2659,6 @@
         "effect_plan": {},
         "consents": [],
         "admission": {
-          "accepted_at": "2026-12-02T00:00:00Z",
           "evidence_id": "00000000-0000-4000-8000-000000000021"
         }
       }
@@ -2688,7 +2674,6 @@
           "effect_plan": {},
           "consents": [],
           "admission": {
-            "accepted_at": "2026-12-02T00:00:00Z",
             "evidence_id": "00000000-0000-4000-8000-000000000021"
           }
         }
@@ -3032,7 +3017,8 @@
       ],
       "conditions": [
         "UNKNOWN requires UNRESOLVED; do not release on timeout or receipt only; no effect key reuse",
-        "effect key references exact immutable accepted_inputs[goal].effect_plan; compare effective claims using original and verified alias resolutions across all owners; absent/ambiguous alias cannot permit new conflicting write"
+        "effect key references exact immutable accepted_inputs[goal].effect_plan; compare effective claims using original and verified alias resolutions across all owners; absent/ambiguous alias cannot permit new conflicting write",
+        "U10 initial admission RESERVED/NOT_ATTEMPTED/UNDETERMINED, no attempt_id, assessment, or claim resolution; exact admission evidence separately retained; U11 actual dispatch/fence."
       ],
       "sample": {
         "claim_state": "RESERVED",
@@ -3333,7 +3319,8 @@
         "goal result from all required effects/query, not one attempt; ENDED may be rejudged with new evidence; no forced successful aggregation",
         "keys effects = accepted effect_plan keys while retained; query result != observed facts; derive mutation goal attempt verdict from effect/attempt evidence; result judgment uses all required effects",
         "Terminal judgment may update only with independently qualified new exact evidence; phase ENDED remains, no replay or reopening.",
-        "Only ENDED UNKNOWN may be rejudged to CONFIRMED/FAILED/NOT_REACHED with new qualified exact evidence; other confirmed terminal facts/results unchanged. READ attempt/outcome persisted independently; accepted READ effects map empty."
+        "Only ENDED UNKNOWN may be rejudged to CONFIRMED/FAILED/NOT_REACHED with new qualified exact evidence; other confirmed terminal facts/results unchanged. READ attempt/outcome persisted independently; accepted READ effects map empty.",
+        "U10: exact accepted key equality; mutation effect map keys same frozen plan, initial claim_state RESERVED, attempt NOT_ATTEMPTED/verdict UNDETERMINED, no dispatch/attempt. READ query_result UNDETERMINED + attempt NOT_ATTEMPTED, effects empty; no result evidence until appropriate judgment; H-001 separate."
       ],
       "sample": {
         "phase": "ENDED",
@@ -3731,7 +3718,7 @@
           "name": "accepted_goal_ids",
           "meaning": "정확 수락 목표 ID set",
           "requiredness": "optional_or_conditional",
-          "condition": "optional unless stated",
+          "condition": "required evaluated COMMITTED WORK_ACCEPT only; command-level rejected no partition; unique exact requested goal IDs",
           "change_contract": "authorized scoped change; schema applies at every write",
           "type": "array",
           "range": "ordered unless explicitly a set; length >= 0",
@@ -3811,7 +3798,7 @@
           "meaning": "정확 수락 명령의 미수락 목표와 당시 이유",
           "range": "NotAcceptedGoal[]",
           "sample": [],
-          "condition": "required WORK_ACCEPT",
+          "condition": "required evaluated COMMITTED WORK_ACCEPT only; command-level rejected no partition; unique exact requested goal IDs",
           "requiredness": "optional_or_conditional",
           "change_contract": "exact authorized scoped write; no inferred authority",
           "items": {
@@ -3964,7 +3951,8 @@
         "LATEST_COMMIT committed: lesson_id, positive latest_change_no, draft_generation observed at commit, changed; DRAFT_DISCARD committed: lesson_id, discarded edit_id, positive resulting draft_generation, changed=true. Immutable prior proof; current A09/A10 separate. For rejected storage command require resolution with actual rejection or qualified noncommit proof; no full body.",
         "U06 AUTH_* immutable committed access_id/generation and evidence only; current auth/identity/permission/cleanup W03 STATUS; grant transient fresh response only, never in receipt/replay.",
         "U07 TARGET_DISCOVERY committed query_ref references exact history outcome/coverage, not query success; projection may be unavailable, no duplicated full snapshot. ACCOUNT_LINK/TARGET_LINK exact resulting immutable refs; A19/A18 current separate.",
-        "U08: WORK_CREATE/EDIT prior receipt has work_id/selection_change_no/evidence and no accepted_goal_ids/not_accepted; current projection separately authorized, explicit unavailable allowed. No acceptance/result or full snapshot."
+        "U08: WORK_CREATE/EDIT prior receipt has work_id/selection_change_no/evidence and no accepted_goal_ids/not_accepted; current projection separately authorized, explicit unavailable allowed. No acceptance/result or full snapshot.",
+        "U10: WORK_ACCEPT evaluated COMMITTED exact disjoint exhaustive requested subset; zero accepted allowed, no accepted_at/input/state created. Command-level REJECTED no accepted/not_accepted partition; same-key prior receipt before stale; unique by goal ID, not object equality. No external success or current projection."
       ],
       "sample": {
         "verdict": "COMMITTED",
@@ -4522,7 +4510,7 @@
     "facts_APPROVAL": {
       "type": "native_schema_ref",
       "ref": "ApprovalRecord",
-      "meaning": "불변 목표별 승인 근거/무효화 사건",
+      "meaning": "불변 목표별 승인 근거/무효화 사건; U10 기본 경로 수락과 동일 TX02B, 승인 대기 포인터 없음",
       "requiredness": "as referenced",
       "range": "named native JSON schema and semantic gateway conditions",
       "sample": {
@@ -4565,15 +4553,18 @@
           "condition": "optional unless stated",
           "change_contract": "authorized scoped change; schema applies at every write",
           "type": "array",
-          "range": "ordered unless explicitly a set; length >= 0",
-          "sample": [],
+          "range": "exact unique UUID set",
+          "sample": [
+            "00000000-0000-4000-8000-000000000007"
+          ],
           "items": {
             "type": "string",
             "range": "UUID; exact non-nil identity",
             "sample": "00000000-0000-4000-8000-000000000011",
             "format": "uuid"
           },
-          "minItems": 0
+          "minItems": 1,
+          "uniqueItems": true
         },
         {
           "name": "accepted_goal_ids",
@@ -4582,7 +4573,7 @@
           "condition": "optional unless stated",
           "change_contract": "authorized scoped change; schema applies at every write",
           "type": "array",
-          "range": "ordered unless explicitly a set; length >= 0",
+          "range": "exact unique UUID set",
           "sample": [],
           "items": {
             "type": "string",
@@ -4590,7 +4581,8 @@
             "sample": "00000000-0000-4000-8000-000000000011",
             "format": "uuid"
           },
-          "minItems": 0
+          "minItems": 0,
+          "uniqueItems": true
         },
         {
           "name": "reason_code",
@@ -4605,7 +4597,8 @@
         }
       ],
       "conditions": [
-        "Exact command_id in history.correlation; exact selected/accepted sets; per-goal nonaccepted reasons from immutable command receipt. No inferred accepted effect from COMMITTED receipt."
+        "Exact command_id in history.correlation; exact selected/accepted sets; per-goal nonaccepted reasons from immutable command receipt. No inferred accepted effect from COMMITTED receipt.",
+        "U10 exact unique selected/accepted sets; ACCEPTED nonempty, REJECTED evaluated zero, UNKNOWN no accepted assertion; selected nonempty for decision, exact command correlation and reasons once in receipt."
       ],
       "sample": {
         "verdict": "ACCEPTED",
@@ -4802,6 +4795,17 @@
           "requiredness": "optional_or_conditional",
           "condition": "required DISCOVERY result, nonreturned => UNKNOWN",
           "change_contract": "immutable exact query outcome coverage"
+        },
+        {
+          "name": "preview_prep_token",
+          "type": "string",
+          "format": "uuid",
+          "meaning": "공식 무변경 미리보기의 정확 준비 문맥",
+          "requiredness": "optional_or_conditional",
+          "condition": "required only OFFICIAL_PREVIEW; exact work/goal/command and verified rule/path and current preparation proof",
+          "range": "non-nil UUID",
+          "sample": "00000000-0000-4000-8000-000000000016",
+          "change_contract": "immutable exact preview query record only; no raw preview body or APPLIED"
         }
       ],
       "conditions": [
@@ -4809,7 +4813,8 @@
         "For independent manual status/effect/discovery purposes only; INTERNAL history for own reads can be recorded under separate relevant event kind, not external query.",
         "Standalone discovery uses exact owner/platform/env/account/access scope when applicable; no work_id invented; use record_id as query_ref. Qualified identity/observation facts link exact scope; no raw payload.",
         "Exact platform in record_scope.platform_id for standalone; environment from source, generation from verified access scope/proof. Receipt references history, no duplicate discovery payload.",
-        "U07 DISCOVERY exact candidate/identity/permission/observation anchors, query outcome separate from coverage; nonreturned UNKNOWN coverage; no fake empty complete. Re-project only from exact retained qualified evidence and current authorization, no provider replay; unavailable projection separate from immutable receipt."
+        "U07 DISCOVERY exact candidate/identity/permission/observation anchors, query outcome separate from coverage; nonreturned UNKNOWN coverage; no fake empty complete. Re-project only from exact retained qualified evidence and current authorization, no provider replay; unavailable projection separate from immutable receipt.",
+        "U10: OFFICIAL_PREVIEW uses DISCOVERY purpose, internal explicit preparation request only; exact preview_prep_token, work/goal, command, source/rule/path and qualified returned representation proof. Actual HOLD; no provider mutation, no observation/APPLIED or accepted READ; stale proof never official current."
       ],
       "sample": {
         "query_result": "RETURNED",
@@ -7011,11 +7016,10 @@
     "admission": {
       "type": "native_schema_ref",
       "ref": "AdmissionV09",
-      "meaning": "목표별 원자 수락 근거; 선택 정보는 동일 goal key",
+      "meaning": "목표별 정확 원자 수락 근거 참조; 수락 시각은 works.accepted_at 한 곳",
       "requiredness": "as referenced",
       "range": "named native JSON schema and semantic gateway conditions",
       "sample": {
-        "accepted_at": "2026-12-02T00:00:00Z",
         "evidence_id": "00000000-0000-4000-8000-000000000021"
       }
     },

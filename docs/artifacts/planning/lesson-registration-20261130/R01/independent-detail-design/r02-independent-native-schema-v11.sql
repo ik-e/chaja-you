@@ -107,7 +107,6 @@ CREATE TABLE works (
   accepted_at timestamptz,
   selection jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(selection) = 'object'),
   preparation jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(preparation) = 'object'),
-  approval jsonb CHECK (jsonb_typeof(approval) = 'object'),
   accepted_inputs jsonb CHECK (jsonb_typeof(accepted_inputs) = 'object'),
   current_state jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(current_state) = 'object'),
   updated_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,

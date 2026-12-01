@@ -1111,14 +1111,14 @@
           "name": "accepted_at",
           "type": "timestamptz",
           "requiredness": "nullable_or_conditional",
-          "meaning": "한 요청의 정확 수락 집합 원자 확정 시각; 개별 목표 수락 시각 중복 저장 안 함",
+          "meaning": "한 요청의 정확 비어 있지 않은 수락 집합 원자 확정 시각; 목표별 중복 저장 없음",
           "allowed_values": "finite UTC instant; original event time distinct from ingest time",
           "sample": "2026-12-01T09:02:00Z",
           "default_or_generation": "none; supplied by authorized writer",
           "change_contract": "set once at first exact admission; no later addition/admission in same work; remaining unaccepted no result; later execution new work",
           "constraints": [],
           "schema_ref": null,
-          "condition": null,
+          "condition": "null until first nonempty accepted set; evaluated zero accepted leaves null; one immutable admission time",
           "basis": "D01~D12; common and R02 detailed contracts"
         },
         {
@@ -1176,26 +1176,6 @@
           "validation_ref": "#/$defs/Store_preparations"
         },
         {
-          "name": "approval",
-          "type": "jsonb",
-          "requiredness": "nullable_or_conditional",
-          "meaning": "수락 전 목표별 승인 근거 참조 map",
-          "allowed_values": "goal UUID -> immutable approval history record UUID",
-          "sample": {
-            "00000000-0000-4000-8000-000000000007": "00000000-0000-4000-8000-000000000040"
-          },
-          "default_or_generation": "none; supplied by authorized writer",
-          "change_contract": "authorized scoped update; immutable identity and accepted input; U09 invalidate only material affected exact review/approval scope, preserve unrelated valid basis; actual admission gate U10",
-          "constraints": [
-            "CHECK (jsonb_typeof(approval) = 'object')"
-          ],
-          "schema_ref": "approval",
-          "condition": "mutation acceptance needs exact approval; READ may have null",
-          "basis": "D08/D10/D12; R02 comparison; 9 relation review",
-          "range": "goal UUID -> immutable history APPROVAL record UUID; only unaccepted approved goals",
-          "validation_ref": "#/$defs/Store_approval"
-        },
-        {
           "name": "accepted_inputs",
           "type": "jsonb",
           "requiredness": "nullable_or_conditional",
@@ -1209,13 +1189,12 @@
               "effect_plan": {},
               "consents": [],
               "admission": {
-                "accepted_at": "2026-12-02T00:00:00Z",
                 "evidence_id": "00000000-0000-4000-8000-000000000021"
               }
             }
           },
           "default_or_generation": "none; supplied by authorized writer",
-          "change_contract": "set atomically once; controlled retention only; U09 freeze actual final typed values and relevant origin/qualified proof/i2_basis, no mutable answers or old copy body",
+          "change_contract": "set atomically once; controlled retention only; U09 freeze actual final typed values and relevant origin/qualified proof/i2_basis, no mutable answers or old copy body; U10 exact admitted goal keys equal ACCEPTED selection/current_state, historical approval and consent evidence, admission.evidence_id only; time in works.accepted_at",
           "constraints": [
             "CHECK (jsonb_typeof(accepted_inputs) = 'object')"
           ],
@@ -1243,7 +1222,7 @@
             }
           },
           "default_or_generation": "'{}'::jsonb",
-          "change_contract": "current row lock and exact path patch; append evidence atomically",
+          "change_contract": "current row lock and exact path patch; append evidence atomically; U10 atomic initial ACCEPTED/UNDETERMINED and per-effect RESERVED/NOT_ATTEMPTED/UNDETERMINED or READ query/attempt, no dispatch/attempt record at admission",
           "constraints": [
             "CHECK (jsonb_typeof(current_state) = 'object')"
           ],
@@ -1278,7 +1257,8 @@
         "CHECK (accepted_inputs IS NULL OR accepted_inputs <> '{}'::jsonb)",
         "CHECK (accepted_at IS NOT NULL OR current_state = '{}'::jsonb)",
         "Semantic gateway U08: exact registry goal/owner/target and per-goal scope; nonaccepted selection PREPARING/ENDED; ENDED requires HELD/EXCLUDED reason and no live basis/approval/token; accepted set immutable, no current_state/accepted_inputs for unaccepted; no external I/O within TX02A.",
-        "U09 semantic gateway: apply_values/provenance exact key and scope correspondence; exact current prep/source/CAS/material references, ready/eligible blocking gates independent. Preserve current and accepted refs; no provider I/O or implicit lesson save."
+        "U09 semantic gateway: apply_values/provenance exact key and scope correspondence; exact current prep/source/CAS/material references, ready/eligible blocking gates independent. Preserve current and accepted refs; no provider I/O or implicit lesson save.",
+        "U10: exact unique nonempty admitted set iff accepted_at nonnull; admitted goal keys equal frozen selection/current_state, all effect keys equal immutable plan, read query pair separate. No pending approval map; immutable APPROVAL/CONSENT/ACCEPTANCE history and frozen evidence refs. Zero accepted decision receipt only. Semantic gateway enforcement pending actual tests."
       ],
       "indexes": [
         {
@@ -2147,7 +2127,7 @@
     "All owner-scoped references are checked server-side from authenticated principal; owner cannot be user-selected. Composite FK where relational; JSON references/proof IDs validated in same guarded transaction, not PostgreSQL FK.",
     "Internal writes lock owner row first then exact lesson/request/material/receipt scope in stable order. External canonical locks acquired before owner rows where both needed, deterministic canonical account sorted order; avoid acquiring canonical lock after owner lock. Global canonical lock across old owner links/claims; no DB lock across browser IO. Actual lock protocol test pending.",
     "Exact effect reservation before external boundary, durable claim fence and unknown evidence; no actual external execution. Canonical identity namespace and exact parent/NEW/claim overlap proof required.",
-    "Atomic explicit commit checks expected draft generation and base latest change; preserve APPLIED; close or retain DRAFT by adopted exact save contract, currently R02 closed-on-success candidate; no-change 422 candidate; last-save-token recovery without repeated draft receipt candidate.",
+    "U05 current exact explicit save contract supersedes earlier closed-on-success/422/last-token-only candidates: A11/A12 exact scoped CAS and immutable receipt, no-change confirmed changed=false, DRAFT/APPLIED independent, current view separate.",
     "All history writes typed, allowlisted and append-only in normal role, transactional effect evidence or durable outbox; no active parent FK cascade. Separate privileged retention path required. Service incidents/intake possible without account. Unknown/missing explicit. Real monitoring/evaluation HOLD.",
     "SQL constraints shown are structural subset. Cross-row JSON schemas, scope/permission, immutability, cycles, claim predicate, access context generation, history proof/retention and command identity enforced by restricted transaction gateway; implementation and database privilege proof pending.",
     "All mutable work patches use current locked row and exact goal/effect paths. Global canonical account lock keys acquired in deterministic order before owner/work locks; query all relevant active/unresolved claims including inactive prior owner rows, parent/child/NEW slot/quota. Do not filter by current owner alone. Exact predicate and performance pending real DB tests; no copied claim index as authority.",
@@ -2162,7 +2142,8 @@
     "RQ08: explicit preaccept reprepare/terminate/override removal, immutable receipt before stale check, exact discovery and direct route, no auto account unlink cascade. Current state is not historical command receipt.",
     "Exact command kind, immutable receipt projection; independent proof before link; open DRAFT requires save token; positive usable material.",
     "U08 exact work selection and actual route eligibility server-validated; generic support view not permission. Multi-lesson selection independent work groups, no new relation; preaccept end not accepted outcome, one admission set per work.",
-    "U09 exact verified field requirements/precedence/guarded price and compact provenance within existing preparation/accepted_inputs JSONB; no duplicate values or archive; explicit reuse through existing copy-save CAS/receipt; source/rule/rights/impact recheck before admission."
+    "U09 exact verified field requirements/precedence/guarded price and compact provenance within existing preparation/accepted_inputs JSONB; no duplicate values or archive; explicit reuse through existing copy-save CAS/receipt; source/rule/rights/impact recheck before admission.",
+    "U10: no works.approval in default same-transaction explicit approval/admission; history APPROVAL/CONSENT + accepted_inputs.approved_scope_ref suffice. H03 separate waiting stage inactive, no speculative storage. One works.accepted_at for same atomic admitted set, per-goal admission evidence only."
   ],
   "holds": [
     "Actual PostgreSQL DDL, restricted writer privileges, typed validation and lock/load NOT_RUN.",

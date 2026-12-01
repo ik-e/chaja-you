@@ -746,8 +746,34 @@
               ]
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "route": {
+                "const": "OFFICIAL_PREVIEW"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "purpose": {
+                "const": "DISCOVERY"
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "prior_effect"
+                  ]
+                }
+              ]
+            }
+          }
         }
-      ]
+      ],
+      "description": "OFFICIAL_PREVIEW only DISCOVERY support read internally on explicit current preparation; zero-mutation verified route, exact prep/scope and permissions, actual HOLD. Never accepted READ/EFFECT or A22 target discovery."
     },
     "QueryRequest": {
       "type": "object",
@@ -3456,11 +3482,19 @@
         "reason_code": {
           "type": "string",
           "minLength": 1
+        },
+        "before_kind": {
+          "enum": [
+            "LAST_CONFIRMED",
+            "CURRENT_QUALIFIED",
+            "NONE"
+          ]
         }
       },
       "required": [
         "after",
-        "change"
+        "change",
+        "before_kind"
       ],
       "additionalProperties": false,
       "allOf": [
@@ -3486,8 +3520,44 @@
               "reason_code"
             ]
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "before_kind": {
+                "const": "NONE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "change": {
+                "const": "UNKNOWN"
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "before"
+                  ]
+                },
+                {
+                  "required": [
+                    "comparison_rule_ref"
+                  ]
+                }
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "before"
+            ]
+          }
         }
-      ]
+      ],
+      "description": "Exact same semantic field/path/target and qualified comparison rule. LAST_CONFIRMED is historical with time/proof; CURRENT_QUALIFIED needs independent current scope and sufficient evidence. NONE has no fabricated before. SAME never implies current state or no-change completion."
     },
     "ComparisonProjection": {
       "type": "object",
@@ -3549,6 +3619,9 @@
                   "properties": {
                     "change": {
                       "const": "UNKNOWN"
+                    },
+                    "before_kind": {
+                      "const": "NONE"
                     }
                   },
                   "not": {
@@ -3561,7 +3634,8 @@
             }
           }
         }
-      ]
+      ],
+      "description": "Exact current preparation token and target scope; optional binding_token only exact verified current binding. Per-item last/current/none explicit; NEW no prior (reason NEW_SCOPE); shared_impact_refs correspond to exact typed ReviewView impacts; no current state/permission implied."
     },
     "GoalItem": {
       "type": "object",
@@ -4880,7 +4954,32 @@
       "required": [
         "scope_digest"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "info_digest"
+                ]
+              },
+              {
+                "required": [
+                  "prep_token"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "info_digest",
+              "prep_token"
+            ]
+          }
+        }
+      ],
+      "description": "Exact server-derived scope digest; information digest and prep_token jointly required only for information-dependent mutation, scope-only excludes both. Material approval scope and proof exact; no secrets or irrelevant revision alone."
     },
     "ApprovalEvidence": {
       "type": "object",
@@ -4903,23 +5002,21 @@
         "verdict",
         "goal_basis"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Immutable exact APPROVED history proof for admitted mutation goals only in default same TX02B; goal_basis references exact server verified scope and conditional paired information digest/token. No separate pending approval; consent evidence exact independently linked."
     },
     "AdmissionV09": {
       "type": "object",
       "properties": {
-        "accepted_at": {
-          "$ref": "#/$defs/Timestamp"
-        },
         "evidence_id": {
           "$ref": "#/$defs/UUID"
         }
       },
       "required": [
-        "accepted_at",
         "evidence_id"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Exact immutable acceptance evidence for goal; one transaction time in works.accepted_at, no duplicate per-goal timestamp."
     },
     "LessonListQueryV10": {
       "type": "object",
@@ -9613,7 +9710,8 @@
             "goal_id",
             "intent"
           ],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "Explicit exact read request from current selected query and expected selection version; no mutation approval, info/consent/permission assertion or route substitution."
         },
         {
           "type": "object",
@@ -9671,13 +9769,23 @@
               },
               "else": {
                 "not": {
-                  "required": [
-                    "review_info_digest"
+                  "anyOf": [
+                    {
+                      "required": [
+                        "review_info_digest"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "prep_token"
+                      ]
+                    }
                   ]
                 }
               }
             }
-          ]
+          ],
+          "description": "Explicit scope approval; information-dependent mutation separately approves information and exact digest/token, no-info excludes all information fields. Consent set exact server-derived requirement, unique by kind/policy/scope. No client proof of permission."
         }
       ]
     },
@@ -9694,7 +9802,8 @@
           "items": {
             "$ref": "#/$defs/AcceptGoal"
           },
-          "minItems": 1
+          "minItems": 1,
+          "uniqueItems": true
         },
         "request_key": {
           "type": "string",
@@ -9706,7 +9815,8 @@
         "goals",
         "request_key"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Exact explicit requested subset; unique goal_id by gateway even if JSON objects differ; one work, current selection CAS; no implicit SELECTED all. Exact request digest includes scope and complete selected intents/approval and consent, stable per explicit user request; same-key receipt before stale."
     },
     "AuthScope": {
       "oneOf": [
@@ -10376,6 +10486,66 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "item": {
+                "properties": {
+                  "accepted": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "review": {
+                "properties": {
+                  "eligible": {
+                    "const": false
+                  }
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "basis"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "intent": {
+                "properties": {
+                  "operation": {
+                    "const": "READ"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "review": {
+                "properties": {
+                  "scope_approval_required": {
+                    "const": false
+                  },
+                  "information_required": {
+                    "const": false
+                  }
+                }
+              }
+            }
+          }
         }
       ]
     },
@@ -10458,15 +10628,6 @@
         "items"
       ],
       "additionalProperties": false
-    },
-    "ApprovalRefs": {
-      "type": "object",
-      "propertyNames": {
-        "$ref": "#/$defs/UUID"
-      },
-      "additionalProperties": {
-        "$ref": "#/$defs/UUID"
-      }
     },
     "ProfileIdentity": {
       "type": "object",
@@ -10799,7 +10960,32 @@
       "required": [
         "scope_digest"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "info_digest"
+                ]
+              },
+              {
+                "required": [
+                  "prep_token"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "info_digest",
+              "prep_token"
+            ]
+          }
+        }
+      ],
+      "description": "Exact server-derived scope digest; information digest and prep_token jointly required only for information-dependent mutation, scope-only excludes both. Material approval scope and proof exact; no secrets or irrelevant revision alone."
     },
     "ConsentApproval": {
       "type": "object",
@@ -10980,6 +11166,9 @@
                 "properties": {
                   "query_outcome": {
                     "const": "RETURNED"
+                  },
+                  "purpose": {
+                    "const": "DISCOVERY"
                   }
                 }
               }
@@ -11077,9 +11266,121 @@
               ]
             }
           }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "properties": {
+                  "ready": {
+                    "const": false
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "eligible": {
+                    "const": false
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "scope_approval_required": {
+                    "const": false
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "basis"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scope_approval_required": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "information_required": {
+                "const": false
+              },
+              "values": {
+                "type": "array",
+                "maxItems": 0
+              },
+              "effects": {
+                "type": "array",
+                "maxItems": 0
+              },
+              "consents": {
+                "type": "array",
+                "maxItems": 0
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "latest_basis"
+                  ]
+                },
+                {
+                  "required": [
+                    "provenance"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "basis"
+            ],
+            "properties": {
+              "information_required": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "info_digest"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "prep_token"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
         }
       ],
-      "description": "Derived projection of canonical preparation/accepted values, source and verified exact rule. For information-required ready=true require verified requirements and source basis; unresolved conditional rule/required fact is not ready. Current stale basis not shown as valid; no GET mutation. Keys/paths/value origins and semantic requirements checked by gateway."
+      "description": "Derived projection of canonical preparation/accepted values, source and verified exact rule. For information-required ready=true require verified requirements and source basis; unresolved conditional rule/required fact is not ready. Current stale basis not shown as valid; no GET mutation. Keys/paths/value origins and semantic requirements checked by gateway. U10 live basis only ready+eligible mutation; no-info scope-only, READ exact query request without mutation approval. Accepted review historical, no live basis. OFFICIAL_READ_ONLY requires qualified exact DISCOVERY/OFFICIAL_PREVIEW returned proof for current preparation (HOLD); preview preference removes separate presentation only."
     },
     "EffectResult": {
       "type": "object",
@@ -12577,8 +12878,67 @@
               ]
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "WORK_ACCEPT"
+              },
+              "state": {
+                "const": "REJECTED"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "accepted_goal_ids"
+                  ]
+                },
+                {
+                  "required": [
+                    "not_accepted"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "WORK_ACCEPT"
+              },
+              "state": {
+                "const": "COMMITTED"
+              }
+            }
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "accepted_goal_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "not_accepted": {
+                    "minItems": 1
+                  }
+                }
+              }
+            ]
+          }
         }
-      ]
+      ],
+      "description": "U10 WORK_ACCEPT COMMITTED = evaluated exact requested partition (zero/partial/full acceptance), unique IDs and disjoint exhaustive requested subset by gateway; no goal success. Command-level REJECTED no partition. Receipt immutable, not current status or delivery."
     },
     "Pending": {
       "type": "object",
@@ -13241,6 +13601,16 @@
                   "properties": {
                     "purpose": {
                       "const": "DISCOVERY"
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "route": {
+                      "enum": [
+                        "MANAGEMENT",
+                        "PUBLIC"
+                      ]
                     }
                   }
                 }
@@ -17492,9 +17862,6 @@
         "$ref": "#/$defs/Store_preparation"
       }
     },
-    "Store_approval": {
-      "$ref": "#/$defs/ApprovalRefs"
-    },
     "Store_accepted_input": {
       "type": "object",
       "properties": {
@@ -17597,9 +17964,67 @@
               "prep_token"
             ]
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "effect_plan": {
+                "type": "object",
+                "minProperties": 1
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "approved_scope_ref"
+            ],
+            "properties": {
+              "effect_plan": {
+                "additionalProperties": {
+                  "$ref": "#/$defs/Store_effect_plan"
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "apply_values": {
+                "type": "object",
+                "maxProperties": 0
+              },
+              "consents": {
+                "type": "array",
+                "maxItems": 0
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "approved_scope_ref"
+                  ]
+                },
+                {
+                  "required": [
+                    "i2_basis"
+                  ]
+                },
+                {
+                  "required": [
+                    "prep_token"
+                  ]
+                },
+                {
+                  "required": [
+                    "provenance"
+                  ]
+                }
+              ]
+            }
+          }
         }
       ],
-      "description": "U09 exact applied keys and origin keys match; only needed source locators/qualified evidence, not raw values. Information-dependent goal requires current qualified LATEST basis before readiness/admission; no-info no fabricated source/token. Gateway validates exact goal and scope."
+      "description": "U09 exact applied keys and origin keys match; only needed source locators/qualified evidence, not raw values. Information-dependent goal requires current qualified LATEST basis before readiness/admission; no-info no fabricated source/token. Gateway validates exact goal and scope. U10 mutation nonempty required effect plan and exact approval evidence, read no mutation plan/values/consents/source; gateway requires at least one required effect, exact scope/rule/consent and immutable accepted key sets. Admission evidence ref only, common work timestamp."
     },
     "Store_accepted_inputs": {
       "type": "object",
@@ -17912,8 +18337,117 @@
               ]
             }
           }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "query_result"
+                ]
+              },
+              {
+                "required": [
+                  "attempt_verdict"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "query_result",
+              "attempt_verdict"
+            ],
+            "properties": {
+              "effects": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "effects": {
+                "type": "object",
+                "minProperties": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "phase": {
+                "const": "ACCEPTED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "dispatches": {
+                "type": "object",
+                "maxProperties": 0
+              },
+              "query_result": {
+                "const": "UNDETERMINED"
+              },
+              "attempt_verdict": {
+                "const": "NOT_ATTEMPTED"
+              },
+              "effects": {
+                "additionalProperties": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/Store_effect_state"
+                    },
+                    {
+                      "properties": {
+                        "claim_state": {
+                          "const": "RESERVED"
+                        },
+                        "attempt_verdict": {
+                          "const": "NOT_ATTEMPTED"
+                        },
+                        "verdict": {
+                          "const": "UNDETERMINED"
+                        },
+                        "claim_resolutions": {
+                          "type": "array",
+                          "maxItems": 0
+                        }
+                      },
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "attempt_id"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "effect_assessment"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "result_evidence_id"
+                  ]
+                }
+              ]
+            }
+          }
         }
-      ]
+      ],
+      "description": "Exact accepted goal state; mutation keys equal frozen plan, READ query and attempt pair and empty effects. At acceptance initial NOT_ATTEMPTED/UNDETERMINED and RESERVED claims, no dispatch/attempt; evidence of admission separate. U11 controls actual start and effects, U12 judgment."
     },
     "Store_current_state": {
       "type": "object",
@@ -18100,7 +18634,8 @@
           "items": {
             "$ref": "#/$defs/UUID"
           },
-          "minItems": 0
+          "minItems": 0,
+          "uniqueItems": true
         },
         "latest_change_no": {
           "type": "integer",
@@ -18126,7 +18661,8 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/NotAcceptedGoal"
-          }
+          },
+          "uniqueItems": true
         },
         "selection_change_no": {
           "type": "integer"
@@ -18179,7 +18715,7 @@
         "evidence_id"
       ],
       "additionalProperties": false,
-      "description": "Wire projection uses kind from command row; per-kind required fields and resolution conditions enforced by gateway. Old receipt never current copy or response delivery."
+      "description": "Wire projection uses kind from command row; per-kind required fields and resolution conditions enforced by gateway. Old receipt never current copy or response delivery. U10 per-kind WORK_ACCEPT evaluated COMMITTED exact nonempty requested partition, zero accepted allowed; command-level REJECTED no partition, gateway validates kind and unique/disjoint exhaustive IDs."
     },
     "Store_record_source": {
       "type": "object",
@@ -18490,14 +19026,16 @@
           "items": {
             "$ref": "#/$defs/UUID"
           },
-          "minItems": 0
+          "minItems": 1,
+          "uniqueItems": true
         },
         "accepted_goal_ids": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/UUID"
           },
-          "minItems": 0
+          "minItems": 0,
+          "uniqueItems": true
         },
         "reason_code": {
           "type": "string",
@@ -18509,7 +19047,33 @@
         "selected_goal_ids",
         "accepted_goal_ids"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "ACCEPTED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "accepted_goal_ids": {
+                "minItems": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "accepted_goal_ids": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ],
+      "description": "Exact evaluated requested/accepted sets and command correlation; ACCEPTED nonempty, REJECTED evaluated zero, UNKNOWN no accepted assertion. Per-goal reasons derived from immutable receipt; no external result. Command-level reject may be command evidence only."
     },
     "Store_facts_ATTEMPT": {
       "type": "object",
@@ -18588,6 +19152,9 @@
             "PARTIAL",
             "UNKNOWN"
           ]
+        },
+        "preview_prep_token": {
+          "$ref": "#/$defs/UUID"
         }
       },
       "required": [
@@ -18620,8 +19187,47 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "route": {
+                "const": "OFFICIAL_PREVIEW"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "preview_prep_token",
+              "query"
+            ],
+            "properties": {
+              "query": {
+                "properties": {
+                  "purpose": {
+                    "const": "DISCOVERY"
+                  },
+                  "route": {
+                    "const": "OFFICIAL_PREVIEW"
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "preview_prep_token"
+                  ]
+                }
+              ]
+            }
+          }
         }
-      ]
+      ],
+      "description": "For OFFICIAL_PREVIEW require exact current work/goal, preview_prep_token, command correlation, rule/source and qualified zero-mutation path/returned representation proof in history; no raw preview body, no APPLIED observation or accepted READ."
     },
     "Store_facts_OBSERVATION": {
       "type": "object",

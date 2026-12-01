@@ -6296,7 +6296,916 @@
         "G-020",
         "W05-Q07"
       ],
-      "status": "NOT_STARTED"
+      "status": "DESIGN_REVIEW_COMPLETE_CONDITIONAL_IMPLEMENTATION",
+      "review": {
+        "unit": "U10",
+        "base": "af303199a88f91d23f0607852fdbe56451fa5516",
+        "source": {
+          "stories": [
+            "US28",
+            "US29",
+            "US30"
+          ],
+          "actions": [
+            "C-009",
+            "C-013",
+            "C-014",
+            "D-001",
+            "D-004",
+            "D-007",
+            "D-024",
+            "N04",
+            "E-013",
+            "E-021",
+            "G-001",
+            "G-002",
+            "G-003",
+            "G-004",
+            "G-005",
+            "G-006",
+            "G-007",
+            "G-008",
+            "G-009",
+            "G-010",
+            "G-011",
+            "G-012",
+            "G-013",
+            "G-014",
+            "G-015",
+            "G-016",
+            "G-017",
+            "G-018",
+            "G-019",
+            "G-021",
+            "G-022",
+            "G-023",
+            "G-024",
+            "G-101",
+            "N11",
+            "H-001",
+            "I-025",
+            "D-002",
+            "G-020",
+            "W05-Q07"
+          ],
+          "flows": [
+            "G01",
+            "G02",
+            "G03",
+            "G04",
+            "G05",
+            "G06",
+            "G07",
+            "G08",
+            "G09",
+            "G10",
+            "G11",
+            "G12",
+            "H01",
+            "I13"
+          ],
+          "state": [
+            "ST01:G-021/H-001",
+            "ST02:G-021",
+            "ST03:G-021"
+          ],
+          "authority": [
+            "AM01",
+            "AM03",
+            "AM04",
+            "INT-01",
+            "INT-02",
+            "INT-04",
+            "C02",
+            "C03",
+            "C04",
+            "C05",
+            "C06",
+            "C07",
+            "C08",
+            "CP-02",
+            "CP-04",
+            "CP-05",
+            "CP-06",
+            "CP-07",
+            "CP-10",
+            "CP-13",
+            "CP-14",
+            "EP04",
+            "EP05",
+            "EP08",
+            "H03",
+            "H06",
+            "FC05",
+            "FC06"
+          ]
+        },
+        "findings": [
+          {
+            "id": "U10-F1",
+            "issue": "Comparison SAME/DIFFERENT did not distinguish last confirmed vs current fact; official preview lacked exact no-mutation support read and current proof correlation.",
+            "fix": "Per-item before_kind and exact mapping/unknown, internal DISCOVERY/OFFICIAL_PREVIEW token-qualified path only, no A22/accepted READ or actual activation."
+          },
+          {
+            "id": "U10-F2",
+            "issue": "Approval digest coverage, conditional paired info approval and live vs frozen review were incomplete.",
+            "fix": "Exact scope and info digest semantics, no stray token, READ explicit scope without mutation approval; accepted/blocked no live basis; preview preference presentation only."
+          },
+          {
+            "id": "U10-F3",
+            "issue": "Default same-transaction approval had unused pending works.approval and redundant per-goal admission.accepted_at; prior common dictionary contradicted U05 save policy.",
+            "fix": "Remove pending column in independent DDL/dictionary/native shape, preserve APPROVAL/CONSENT history and frozen approved_scope_ref, single works.accepted_at, per-goal evidence. Replace obsolete save wording with already-decided U05 contract. H03 separate stage held."
+          },
+          {
+            "id": "U10-F4",
+            "issue": "Evaluated zero admission vs command-level rejection, partition uniqueness, exact batch groups and frozen admitted set not fully bound.",
+            "fix": "Exact unique requested subset, evaluated zero/partial/full COMMITTED partition, zero no accepted state; command-level REJECTED no partition, stable per-work receipts and no global atomicity."
+          },
+          {
+            "id": "U10-F5",
+            "issue": "Initial ST01/02/03 and accepted effect/query state not tightly constrained, execution start could be confused with admission or current LATEST rebase.",
+            "fix": "Exact accepted key/effect-plan correspondence and initial RESERVED/NOT_ATTEMPTED/UNDETERMINED or READ query pair, no dispatch/attempt; H-001 fresh safety checks against frozen inputs only."
+          }
+        ],
+        "changes": [
+          "r01-independent-purpose-first-v11.json",
+          "r01-independent-native-schema-v11.json",
+          "r02-independent-native-structures-v11.json",
+          "r02-independent-native-dictionary-v11.json",
+          "r01-independent-native-trace-v11.json",
+          "r02-independent-native-schema-v11.sql",
+          "R01-INDEPENDENT-PURPOSE-FIRST-V11.md"
+        ],
+        "shared_impacts": [
+          "U11 subdivide execution into start/performer/permit, mutation effect, read/direct, duplicate/rights loss/fault; preserve exact initial claim/state, never rebase accepted input, actual support HOLD. Recheck H-001 actual gate and proof of attempt vs dispatch.",
+          "U12 goal result/observation and comparison last/current basis independent; only accepted goals have result/attempt, no-change HOLD; receipt COMMITTED does not establish external effect.",
+          "U13/U14 retention of minimal approval/consent/admission/receipt and frozen references; no pending approval column, no per-goal duplicate acceptance timestamp, no raw preview/credentials; unresolved command evidence protected under H04.",
+          "U15 rerun earlier fixtures on current exchange schemas (including U08/09), official Draft 2020-12, structural count/SQL, exact current contract and cross-work/claim UX/IF. Active index and missing final human review document still to consolidate."
+        ],
+        "validation": {
+          "method": "Executed selected local JS subset schema checks against amended definitions and current dictionary fixtures, synthetic admission/partition/start gates, prior U09 fixture/regression and DDL exact line/count/reference checks. Not official JSON Schema validation, actual PostgreSQL execution/transactions, concurrency, real provider/preview, HTTP/browser or product tests. No runtime proof or team adoption.",
+          "tests": [
+            {
+              "id": "read request no approval",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "read cannot carry mutation approval",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "scope only mutation",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "scope approval true required",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "scope only no stray token",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "information distinct approval",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "information missing token",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "information missing digest",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "info digest no approval",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "pair review basis",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "no orphan review token",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "no orphan approval digest",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "explicit mixed selected request",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "no empty request",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "identical duplicate goal schema",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "partial evaluated receipt",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "full evaluated receipt",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "zero evaluated receipt",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "empty evaluated partition rejected",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "partition required",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "command-level rejected",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "command rejected cannot carry accepted IDs",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "reservation unresolved",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "A15 same immutable acceptance receipt shape",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "historical comparison labeled",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "qualified current comparison labeled",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "comparison no prior explicit unknown",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "none cannot SAME",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "none cannot fake prior",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "historical needs actual before",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "comparison baseline kind required",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "new scope no prior",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "new scope cannot historical before",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "internal official preview query shape",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "no accepted status using preview",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "official preview query history exact token",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "preview query missing token",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "preview query wrong route",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "nonpreview cannot carry preview token",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "scope only live basis",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "scope only no information token",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "blocked no live basis",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "blocked historical projection",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "read no mutation basis",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "read cannot carry mutation basis",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U09 ready relevant source info review",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "info review requires digest/token",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "qualified official preview projection shape only",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "official preview cannot be fabricated without query",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "official preview must returned",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "expected preview no official proof field",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "accepted read sample with single timestamp authority",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "nested duplicate acceptance time rejected",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "accepted mutation exact approval ref",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "mutation cannot omit approval ref",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "read cannot have mutation approval",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "read cannot have mutable info",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "initial accepted effect no attempt",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "initial accepted read no attempt",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "initial accepted cannot claim confirmed",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "initial accepted cannot attempt",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "initial accepted cannot have attempt id",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "read query attempt pair required",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "read cannot have mutation effects",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "initial read cannot RETURNED",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "empty goal state cannot invent unit",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "later ended read sample preserved",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "nonempty acceptance record",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "zero evaluated rejection history",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "accepted history must nonempty",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "partition exact mixed",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "partition duplicate across sets",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "partition unrequested",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "duplicate goal with different payload gateway",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "model mixed partial",
+              "expected": {
+                "accepted": [
+                  "a"
+                ],
+                "blocked": [
+                  "b"
+                ],
+                "accepted_at": true
+              },
+              "actual": {
+                "accepted": [
+                  "a"
+                ],
+                "blocked": [
+                  "b"
+                ],
+                "accepted_at": true
+              },
+              "pass": true
+            },
+            {
+              "id": "model zero evaluated",
+              "expected": {
+                "accepted": [],
+                "blocked": [
+                  "a"
+                ],
+                "accepted_at": false
+              },
+              "actual": {
+                "accepted": [],
+                "blocked": [
+                  "a"
+                ],
+                "accepted_at": false
+              },
+              "pass": true
+            },
+            {
+              "id": "model actual HOLD",
+              "expected": {
+                "accepted": [],
+                "blocked": [
+                  "a"
+                ],
+                "accepted_at": false
+              },
+              "actual": {
+                "accepted": [],
+                "blocked": [
+                  "a"
+                ],
+                "accepted_at": false
+              },
+              "pass": true
+            },
+            {
+              "id": "model no info approval",
+              "expected": {
+                "accepted": [],
+                "blocked": [
+                  "a"
+                ],
+                "accepted_at": false
+              },
+              "actual": {
+                "accepted": [],
+                "blocked": [
+                  "a"
+                ],
+                "accepted_at": false
+              },
+              "pass": true
+            },
+            {
+              "id": "model no info scope-only",
+              "expected": {
+                "accepted": [
+                  "a"
+                ],
+                "blocked": [],
+                "accepted_at": true
+              },
+              "actual": {
+                "accepted": [
+                  "a"
+                ],
+                "blocked": [],
+                "accepted_at": true
+              },
+              "pass": true
+            },
+            {
+              "id": "model read no mutation approval",
+              "expected": {
+                "accepted": [
+                  "a"
+                ],
+                "blocked": [],
+                "accepted_at": true
+              },
+              "actual": {
+                "accepted": [
+                  "a"
+                ],
+                "blocked": [],
+                "accepted_at": true
+              },
+              "pass": true
+            },
+            {
+              "id": "model unverified shared impact",
+              "expected": {
+                "accepted": [],
+                "blocked": [
+                  "a"
+                ],
+                "accepted_at": false
+              },
+              "actual": {
+                "accepted": [],
+                "blocked": [
+                  "a"
+                ],
+                "accepted_at": false
+              },
+              "pass": true
+            },
+            {
+              "id": "model claim conflict",
+              "expected": {
+                "accepted": [],
+                "blocked": [
+                  "a"
+                ],
+                "accepted_at": false
+              },
+              "actual": {
+                "accepted": [],
+                "blocked": [
+                  "a"
+                ],
+                "accepted_at": false
+              },
+              "pass": true
+            },
+            {
+              "id": "model unselected",
+              "expected": {
+                "accepted": [],
+                "blocked": [
+                  "a"
+                ],
+                "accepted_at": false
+              },
+              "actual": {
+                "accepted": [],
+                "blocked": [
+                  "a"
+                ],
+                "accepted_at": false
+              },
+              "pass": true
+            },
+            {
+              "id": "model same key before stale",
+              "expected": "REPLAY",
+              "actual": "REPLAY",
+              "pass": true
+            },
+            {
+              "id": "model different digest",
+              "expected": "KEY_CONFLICT",
+              "actual": "KEY_CONFLICT",
+              "pass": true
+            },
+            {
+              "id": "model reserved replay",
+              "expected": "RESERVED",
+              "actual": "RESERVED",
+              "pass": true
+            },
+            {
+              "id": "model unknown conflicting request",
+              "expected": "EXACT_UNRESOLVED",
+              "actual": "EXACT_UNRESOLVED",
+              "pass": true
+            },
+            {
+              "id": "model new admission already admitted",
+              "expected": "REJECTED",
+              "actual": "REJECTED",
+              "pass": true
+            },
+            {
+              "id": "model stale selection",
+              "expected": "REJECTED",
+              "actual": "REJECTED",
+              "pass": true
+            },
+            {
+              "id": "model unrelated latest change not rebase",
+              "expected": "START_FROZEN",
+              "actual": "START_FROZEN",
+              "pass": true
+            },
+            {
+              "id": "model permission loss blocks",
+              "expected": "BLOCK_NO_REBASE",
+              "actual": "BLOCK_NO_REBASE",
+              "pass": true
+            },
+            {
+              "id": "model actual rights/scope change blocks",
+              "expected": "BLOCK_NO_REBASE",
+              "actual": "BLOCK_NO_REBASE",
+              "pass": true
+            },
+            {
+              "id": "prior U09 boundary unchanged",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "prior nine review records unchanged",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "all U10 action refs",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "all 349 actions",
+              "expected": 349,
+              "actual": 349,
+              "pass": true
+            },
+            {
+              "id": "all 48 stories",
+              "expected": 48,
+              "actual": 48,
+              "pass": true
+            },
+            {
+              "id": "candidate counts",
+              "expected": [
+                9,
+                99,
+                40,
+                8,
+                4,
+                11
+              ],
+              "actual": [
+                9,
+                99,
+                40,
+                8,
+                4,
+                11
+              ],
+              "pass": true
+            },
+            {
+              "id": "approval column absent in DDL/dictionary/schema",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "DDL change only removed column",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "admission single timestamp structure",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "all accepted examples have no redundant time",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "no unresolved local native schema refs",
+              "expected": [],
+              "actual": [],
+              "pass": true
+            },
+            {
+              "id": "U09 existing preparation sample still valid",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            }
+          ],
+          "passed": 104,
+          "total": 104,
+          "remaining": [
+            "Actual platform rule/permission/claim, official read-only preview/no-effect and representation proof, provider/consumer IF and actual browser/HTTP tests remain HOLD. No real external operation.",
+            "Single nonempty admission set per independent work and zero evaluated COMMITTED decision are candidate interpretations of existing aggregate/receipt; grouped approval UI/per-work partial outcomes and canonical shared conflict arbitration require direct IF/UX/PG tests. No all-or-nothing batch promise.",
+            "DDL removes one unused pending approval column; physical migration not performed, historical tests/counts refer to earlier commits; H03 may require redesign only if separate waiting stage proven. Nested admission time removed; approval/consent/acceptance proof retention H04/U13/U14. Current final human review file named in active_files not yet present; U15 consolidate rather than create duplicate.",
+            "Official Draft 2020-12 validation and full earlier fixture rerun, actual PostgreSQL atomicity/claims/receipt fault/load, UI/UX and service value tests pending. U11/U12 start/effect/observation, U13/U14 operations, U15 final review."
+          ]
+        }
+      }
     },
     {
       "id": "U11",
@@ -6686,7 +7595,7 @@
     "actions": 349,
     "assignment": "Primary story grouping; actions with multiple story references are intentionally shared, not duplicated implementations. On each unit, distinguish its exact action responsibility and shared dependencies. No story/action dropped; all common actions without a story link, if any, are checked in U15."
   },
-  "current": "U10",
-  "next": "U11",
+  "current": "U11",
+  "next": "U12",
   "limits": "Work units chosen by assistant for bounded context; not canonical domain decomposition. Existing v0.11 remains candidate, active index unchanged. No external execution or team adoption."
 }
