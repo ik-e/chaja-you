@@ -65,3 +65,27 @@ REPRESENTABLE은 저장 위치가 표현 가능하다는 뜻이며 보존/원자
 - 기존 제품/업무 저장 구조와 운영 기록의 정본·파생 참조를 구별. 업무 성공률·SLO·사용자 가치 평가 활성화 아님.
 - 실제 검증 필요: actual DB transaction rollback and failure injection, concurrency and crash recovery; separate ingress/manifest coverage and missingness, outage/clock semantics; secret canary and authorization isolation across writer/read/export/backup/diagnostics; retention/cleanup including account deletion, command expiry, evidence dependency, backups and redaction; load/size/retention cost and indexing; existing infrastructure comparison; H04/H05 + R03/R05 interface agreement.
 - H04/H05 보존 기간/법적 근거/권한/알림 미정. SV-W09 실제 평가 미착수. 기존 7개 모델 및 main/팀원 설계 변경 없음.
+
+## 참조 모형 검증 결과
+
+- 가상 기록 보존/정합성 14/14 통과; 결함 대안 5/5 탐지.
+- [실행 코드](r02-operating-record-replay.js) · [결과](r02-operating-record-replay-results.json)
+
+| ID | 사례 | 결과 |
+| --- | --- | --- |
+| LG01 | request occurrence distinct from same-key receipt | PASS |
+| LG02 | failed/unaccepted request without work | PASS |
+| LG03 | state change and record rollback together | PASS |
+| LG04 | logical delete preserves necessary evidence | PASS |
+| LG05 | prior UNKNOWN preserved after rejudgment | PASS |
+| LG06 | receipt removal does not purge intake or necessary proof | PASS |
+| LG07 | ownerless incident and separate recovery | PASS |
+| LG08 | missing observation does not count as good | PASS |
+| LG09 | no raw secret or arbitrary field | PASS |
+| LG10 | same event replay idempotent, conflicting event refused | PASS |
+| LG11 | purpose hold prevents purge, eligible event can purge | PASS |
+| LG12 | cross-owner and service record read refused | PASS |
+| LG13 | pre-effect reservation survives unknown post-effect evidence | PASS |
+| LG14 | actual disposal proof distinct from usage restriction | PASS |
+
+실제 DB, 영속 로그 수집·원자성·장애 복구, 권한/보존/파기, 성능 및 실제 서비스 검증 아님. 운영 기록 독립 저장 후보 및 물리 테이블 추가는 사용자 판단 전 미채택.
