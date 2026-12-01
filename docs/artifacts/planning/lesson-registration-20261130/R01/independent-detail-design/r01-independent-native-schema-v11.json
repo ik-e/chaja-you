@@ -13457,6 +13457,4186 @@
           ]
         }
       ]
+    },
+    "Store_material_ref": {
+      "type": "object",
+      "properties": {
+        "material_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "public_url": {
+          "$ref": "#/$defs/PublicLocator"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "PROFILE",
+            "LISTING_MAIN",
+            "LISTING_DETAIL",
+            "THUMBNAIL",
+            "BODY_IMAGE",
+            "VIDEO",
+            "PORTFOLIO",
+            "CREDENTIAL_PROOF",
+            "CURRICULUM",
+            "BACKGROUND",
+            "OTHER_VERIFIED"
+          ]
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1
+        },
+        "publication_evidence_id": {
+          "$ref": "#/$defs/UUID"
+        }
+      },
+      "required": [
+        "role",
+        "position"
+      ],
+      "additionalProperties": false
+    },
+    "Store_price": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "KRW"
+          ]
+        },
+        "basis": {
+          "type": "string",
+          "enum": [
+            "PACKAGE",
+            "PER_SESSION",
+            "PER_HOUR",
+            "OTHER_VERIFIED",
+            "UNSPECIFIED"
+          ]
+        },
+        "sessions": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "minutes_per_session": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "tax": {
+          "type": "string",
+          "enum": [
+            "INCLUDED",
+            "EXCLUDED",
+            "UNKNOWN"
+          ]
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Store_package": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "price": {
+          "$ref": "#/$defs/Store_price"
+        },
+        "work_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "revision_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "inclusions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Store_add_option"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "key"
+      ],
+      "additionalProperties": false
+    },
+    "Store_add_option": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "FAST_WORK",
+            "ADDITIONAL_REVISION",
+            "EXTRA_SESSION_MINUTES",
+            "EXTRA_SESSION_COUNT",
+            "MATERIAL_COST",
+            "ROOM_HOURS",
+            "CUSTOM"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "MINUTE",
+            "SESSION",
+            "DAY",
+            "HOUR",
+            "COUNT",
+            "NONE"
+          ]
+        },
+        "price": {
+          "$ref": "#/$defs/Store_price"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "Store_credential": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "SECONDARY_EDUCATION",
+            "EDUCATION",
+            "TRAINING",
+            "EXPERIENCE",
+            "QUALIFICATION",
+            "OTHER_VERIFIED"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "organization": {
+          "type": "string",
+          "minLength": 1
+        },
+        "period": {
+          "type": "string",
+          "minLength": 1
+        },
+        "proof_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Store_material_ref"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "kind",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "Store_curriculum_item": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "materials": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Store_material_ref"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "position",
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "Store_location": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "ONLINE",
+            "OFFLINE",
+            "BOTH",
+            "OTHER_VERIFIED"
+          ]
+        },
+        "region": {
+          "type": "string",
+          "minLength": 1
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1
+        },
+        "address": {
+          "type": "string",
+          "minLength": 1
+        },
+        "radius_m": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "publish_address": {
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Store_delivery": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recruitment": {
+          "type": "string",
+          "minLength": 1
+        },
+        "participants_min": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "participants_max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Store_qa": {
+      "type": "object",
+      "properties": {
+        "question_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1
+        },
+        "answer": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Store_time_range": {
+      "type": "object",
+      "properties": {
+        "day": {
+          "type": "string",
+          "minLength": 1
+        },
+        "start": {
+          "type": "string",
+          "minLength": 1
+        },
+        "end": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "timezone"
+      ],
+      "additionalProperties": false
+    },
+    "Store_contact": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "WEBSITE",
+            "PHONE",
+            "FAX",
+            "SOCIAL",
+            "OTHER_VERIFIED"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "publish": {
+          "type": "boolean"
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/UUID"
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "Store_tutor_channel": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "search_terms": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "location": {
+          "$ref": "#/$defs/Store_location"
+        },
+        "background": {
+          "$ref": "#/$defs/Store_material_ref"
+        },
+        "visibility": {
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Store_observed_price": {
+      "type": "object",
+      "properties": {
+        "display": {
+          "type": "string",
+          "minLength": 1
+        },
+        "amount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "KRW"
+          ]
+        },
+        "basis": {
+          "type": "string",
+          "enum": [
+            "PACKAGE",
+            "PER_SESSION",
+            "PER_HOUR",
+            "OTHER_VERIFIED",
+            "UNSPECIFIED"
+          ]
+        },
+        "sessions": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "display"
+      ],
+      "additionalProperties": false
+    },
+    "Store_lesson_content": {
+      "$ref": "#/$defs/LessonContent"
+    },
+    "Store_applied_fact": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "PRESENT",
+            "ABSENT"
+          ]
+        },
+        "value": {}
+      },
+      "required": [
+        "verdict"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "PRESENT"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "value"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "value"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "Store_applied_target": {
+      "type": "object",
+      "properties": {
+        "facts": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Pointer"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "obs.title": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.author": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.native_id": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.locator": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "$ref": "#/$defs/PublicLocator"
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.created_at": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "$ref": "#/$defs/Timestamp"
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.modified_at": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "$ref": "#/$defs/Timestamp"
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.draft_at": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "$ref": "#/$defs/Timestamp"
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.expiry_remaining": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.submission": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "enum": [
+                          "NOT_SUBMITTED",
+                          "SUBMITTED",
+                          "WITHDRAWN"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.review": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "enum": [
+                          "PENDING",
+                          "APPROVED",
+                          "REJECTED"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.rejection_reason": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.visibility": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "enum": [
+                          "VISIBLE",
+                          "NOT_VISIBLE"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.operation": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "enum": [
+                          "ACTIVE",
+                          "INACTIVE"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.price": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "$ref": "#/$defs/Catalog_observed_price"
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.operation_mode": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.profile_summary": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.media": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "type": "array",
+                        "minItems": 0,
+                        "items": {
+                          "$ref": "#/$defs/Catalog_observed_media"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.region": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.radius_m": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.service_relations": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "type": "array",
+                        "minItems": 0,
+                        "items": {
+                          "$ref": "#/$defs/UUID"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.service_display_name": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.service_description": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.credentials": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "type": "array",
+                        "minItems": 0,
+                        "items": {
+                          "$ref": "#/$defs/Catalog_observed_credential"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.qa": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "type": "array",
+                        "minItems": 0,
+                        "items": {
+                          "$ref": "#/$defs/Catalog_qa"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.completeness": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.settings_state": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.registration_step": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.category": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "type": "array",
+                        "minItems": 0,
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.description": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.review_request_url": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "$ref": "#/$defs/PublicLocator"
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.statistics": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.session_count": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.service_names": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "type": "array",
+                        "minItems": 0,
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "obs.prerequisite": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/Store_applied_fact"
+                  },
+                  {
+                    "properties": {
+                      "value": {
+                        "$ref": "#/$defs/Catalog_prerequisite"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "facts"
+      ],
+      "additionalProperties": false
+    },
+    "Store_draft_copy": {
+      "type": "object",
+      "properties": {
+        "content": {
+          "$ref": "#/$defs/Store_lesson_content"
+        },
+        "base_latest_change_no": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "saved_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "edit_id": {
+          "$ref": "#/$defs/UUID"
+        }
+      },
+      "required": [
+        "content",
+        "base_latest_change_no",
+        "saved_at",
+        "edit_id"
+      ],
+      "additionalProperties": false
+    },
+    "Store_latest_copy": {
+      "type": "object",
+      "properties": {
+        "content": {
+          "$ref": "#/$defs/Store_lesson_content"
+        },
+        "confirmed_at": {
+          "$ref": "#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "content",
+        "confirmed_at"
+      ],
+      "additionalProperties": false
+    },
+    "Store_applied_copy": {
+      "type": "object",
+      "properties": {
+        "targets": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/UUID"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/Store_applied_target"
+          }
+        }
+      },
+      "required": [
+        "targets"
+      ],
+      "additionalProperties": false
+    },
+    "Store_lesson_copies": {
+      "type": "object",
+      "properties": {
+        "DRAFT": {
+          "$ref": "#/$defs/Store_draft_copy"
+        },
+        "LATEST": {
+          "$ref": "#/$defs/Store_latest_copy"
+        },
+        "APPLIED": {
+          "$ref": "#/$defs/Store_applied_copy"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Store_settings": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "v1"
+          ]
+        },
+        "local_restore_enabled": {
+          "type": "boolean"
+        },
+        "preview_enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Store_deletion_gate": {
+      "type": "object",
+      "properties": {
+        "gate_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "scope": {
+          "$ref": "#/$defs/Store_record_scope"
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "created_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "impact_basis": {
+          "$ref": "#/$defs/Store_impact_basis"
+        }
+      },
+      "required": [
+        "gate_id",
+        "scope",
+        "reason_code",
+        "evidence_id",
+        "created_at"
+      ],
+      "additionalProperties": false
+    },
+    "Store_cleanup": {
+      "type": "object",
+      "properties": {
+        "reservation_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "checked_at": {
+          "$ref": "#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "reservation_id"
+      ],
+      "additionalProperties": false
+    },
+    "Store_media_meta": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "rights_state": {
+          "type": "string",
+          "enum": [
+            "NEEDS_CONFIRMATION",
+            "CONFIRMED",
+            "DENIED"
+          ]
+        },
+        "rights_evidence_id": {
+          "$ref": "#/$defs/UUID"
+        }
+      },
+      "required": [
+        "rights_state"
+      ],
+      "additionalProperties": false
+    },
+    "Store_shared_link": {
+      "type": "object",
+      "properties": {
+        "link_state": {
+          "type": "string",
+          "enum": [
+            "LINKED",
+            "UNLINKED"
+          ]
+        },
+        "binding_token": {
+          "$ref": "#/$defs/UUID"
+        },
+        "scope": {
+          "$ref": "#/$defs/Pointer"
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/UUID"
+        }
+      },
+      "required": [
+        "link_state",
+        "binding_token",
+        "scope",
+        "evidence_id"
+      ],
+      "additionalProperties": false
+    },
+    "Store_shared_links": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/UUID"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/Store_shared_link"
+      }
+    },
+    "Store_target_spec": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "EXISTING",
+            "NEW"
+          ]
+        },
+        "target_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "parent_target_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "new_slot": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "$ref": "#/$defs/Pointer"
+        }
+      },
+      "required": [
+        "kind",
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "Store_goal_selection": {
+      "type": "object",
+      "properties": {
+        "platform_id": {
+          "type": "string",
+          "enum": [
+            "PL01",
+            "PL02",
+            "PL03",
+            "PL04",
+            "PL05",
+            "PL06",
+            "PL07"
+          ]
+        },
+        "goal_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operation": {
+          "type": "string",
+          "enum": [
+            "REGISTER",
+            "UPDATE",
+            "DELETE",
+            "READ"
+          ]
+        },
+        "external_account_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "target": {
+          "$ref": "#/$defs/Store_target_spec"
+        },
+        "disposition": {
+          "type": "string",
+          "enum": [
+            "SELECTED",
+            "HELD",
+            "EXCLUDED",
+            "ACCEPTED"
+          ]
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "query": {
+          "$ref": "#/$defs/Store_query_spec"
+        },
+        "route_basis": {
+          "$ref": "#/$defs/Store_route_basis"
+        },
+        "preaccept_phase": {
+          "type": "string",
+          "enum": [
+            "PREPARING",
+            "ENDED"
+          ]
+        }
+      },
+      "required": [
+        "platform_id",
+        "goal_key",
+        "operation",
+        "disposition"
+      ],
+      "additionalProperties": false
+    },
+    "Store_selection": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/UUID"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/Store_goal_selection"
+      }
+    },
+    "Store_issue": {
+      "$ref": "#/$defs/PreparationIssue"
+    },
+    "Store_preparation": {
+      "type": "object",
+      "properties": {
+        "rule_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "apply_values": {
+          "$ref": "#/$defs/InputFields"
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Store_issue"
+          },
+          "minItems": 0
+        },
+        "ready": {
+          "type": "boolean"
+        },
+        "eligible": {
+          "type": "boolean"
+        },
+        "shared_impact": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Store_impact_locator"
+          },
+          "minItems": 0
+        },
+        "prep_token": {
+          "$ref": "#/$defs/UUID"
+        },
+        "effect_plan": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/UUID"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/Store_effect_plan"
+          }
+        },
+        "consents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Store_consent"
+          },
+          "minItems": 0
+        },
+        "i2_basis": {
+          "$ref": "#/$defs/Store_i2_basis"
+        },
+        "answers": {
+          "$ref": "#/$defs/InputFields"
+        }
+      },
+      "required": [
+        "rule_ref",
+        "apply_values",
+        "issues",
+        "ready",
+        "eligible",
+        "shared_impact",
+        "effect_plan",
+        "consents"
+      ],
+      "additionalProperties": false
+    },
+    "Store_preparations": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/UUID"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/Store_preparation"
+      }
+    },
+    "Store_approval": {
+      "$ref": "#/$defs/ApprovalRefs"
+    },
+    "Store_accepted_input": {
+      "type": "object",
+      "properties": {
+        "rule_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "apply_values": {
+          "$ref": "#/$defs/InputFields"
+        },
+        "shared_impact": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Store_impact_locator"
+          },
+          "minItems": 0
+        },
+        "prep_token": {
+          "$ref": "#/$defs/UUID"
+        },
+        "approved_scope_ref": {
+          "$ref": "#/$defs/UUID"
+        },
+        "effect_plan": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/UUID"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/Store_effect_plan"
+          }
+        },
+        "consents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Store_consent"
+          },
+          "minItems": 0
+        },
+        "i2_basis": {
+          "$ref": "#/$defs/Store_i2_basis"
+        },
+        "admission": {
+          "$ref": "#/$defs/Store_admission"
+        }
+      },
+      "required": [
+        "rule_ref",
+        "apply_values",
+        "shared_impact",
+        "effect_plan",
+        "consents",
+        "admission"
+      ],
+      "additionalProperties": false
+    },
+    "Store_accepted_inputs": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/UUID"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/Store_accepted_input"
+      }
+    },
+    "Store_canonical_account": {
+      "type": "object",
+      "properties": {
+        "environment": {
+          "type": "string",
+          "enum": [
+            "MOCK",
+            "ACTUAL"
+          ]
+        },
+        "platform_id": {
+          "type": "string",
+          "enum": [
+            "PL01",
+            "PL02",
+            "PL03",
+            "PL04",
+            "PL05",
+            "PL06",
+            "PL07"
+          ]
+        },
+        "namespace": {
+          "type": "string",
+          "minLength": 1
+        },
+        "native_key": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "environment",
+        "platform_id",
+        "namespace",
+        "native_key"
+      ],
+      "additionalProperties": false
+    },
+    "Store_claim": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "TARGET_SCOPE",
+            "NEW_SLOT",
+            "QUOTA"
+          ]
+        },
+        "account": {
+          "$ref": "#/$defs/Store_canonical_account"
+        },
+        "segments": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "quota_bucket": {
+          "type": "string",
+          "minLength": 1
+        },
+        "units": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "rule_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "alias_evidence_id": {
+          "$ref": "#/$defs/UUID"
+        }
+      },
+      "required": [
+        "kind",
+        "account",
+        "rule_ref"
+      ],
+      "additionalProperties": false
+    },
+    "Store_effect_state": {
+      "type": "object",
+      "properties": {
+        "claim_state": {
+          "type": "string",
+          "enum": [
+            "RESERVED",
+            "ACTIVE",
+            "UNRESOLVED",
+            "RELEASED"
+          ]
+        },
+        "attempt_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "attempt_verdict": {
+          "type": "string",
+          "enum": [
+            "NOT_ATTEMPTED",
+            "ATTEMPTED",
+            "UNKNOWN"
+          ]
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "UNDETERMINED",
+            "CONFIRMED",
+            "FAILED",
+            "UNKNOWN",
+            "NOT_REACHED"
+          ]
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "claim_resolutions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Store_claim_resolution"
+          },
+          "minItems": 0
+        },
+        "effect_assessment": {
+          "$ref": "#/$defs/Store_effect_assessment"
+        }
+      },
+      "required": [
+        "claim_state",
+        "attempt_verdict",
+        "verdict",
+        "claim_resolutions"
+      ],
+      "additionalProperties": false
+    },
+    "Store_dispatch": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "READ",
+            "WRITE"
+          ]
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "RESERVED",
+            "STARTED",
+            "ENDED"
+          ]
+        },
+        "access_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "effect_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UUID"
+          },
+          "minItems": 0
+        },
+        "sequence_no": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "started_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "execution_guard": {
+          "$ref": "#/$defs/Store_execution_guard"
+        }
+      },
+      "required": [
+        "kind",
+        "state",
+        "effect_ids",
+        "sequence_no",
+        "evidence_id"
+      ],
+      "additionalProperties": false
+    },
+    "Store_goal_state": {
+      "type": "object",
+      "properties": {
+        "phase": {
+          "type": "string",
+          "enum": [
+            "ACCEPTED",
+            "EXECUTING",
+            "VERIFYING",
+            "ENDED"
+          ]
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "UNDETERMINED",
+            "CONFIRMED",
+            "FAILED",
+            "UNKNOWN",
+            "NOT_REACHED"
+          ]
+        },
+        "effects": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/UUID"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/Store_effect_state"
+          }
+        },
+        "dispatches": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/UUID"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/Store_dispatch"
+          }
+        },
+        "ended_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "result_evidence_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "query_result": {
+          "type": "string",
+          "enum": [
+            "UNDETERMINED",
+            "RETURNED",
+            "BLOCKED",
+            "ERROR",
+            "UNKNOWN",
+            "NOT_REACHED"
+          ]
+        },
+        "attempt_verdict": {
+          "type": "string",
+          "enum": [
+            "NOT_ATTEMPTED",
+            "ATTEMPTED",
+            "UNKNOWN"
+          ]
+        }
+      },
+      "required": [
+        "phase",
+        "result",
+        "effects",
+        "dispatches"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "phase": {
+                "const": "ENDED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "ended_at",
+              "result_evidence_id"
+            ],
+            "properties": {
+              "result": {
+                "enum": [
+                  "CONFIRMED",
+                  "FAILED",
+                  "UNKNOWN",
+                  "NOT_REACHED"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "result": {
+                "const": "UNDETERMINED"
+              }
+            },
+            "not": {
+              "required": [
+                "ended_at"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "Store_current_state": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/UUID"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/Store_goal_state"
+      }
+    },
+    "Store_access_scope": {
+      "type": "object",
+      "properties": {
+        "purpose": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UUID"
+          },
+          "minItems": 0
+        },
+        "sharing_consent": {
+          "type": "boolean"
+        },
+        "consent_evidence_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "goals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Store_access_goal"
+          },
+          "minItems": 0
+        },
+        "account_check": {
+          "$ref": "#/$defs/Store_account_check"
+        },
+        "sns_consent_ref": {
+          "$ref": "#/$defs/UUID"
+        }
+      },
+      "required": [
+        "purpose",
+        "target_ids",
+        "sharing_consent",
+        "goals"
+      ],
+      "additionalProperties": false
+    },
+    "Store_command_scope": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/CommandKind"
+        },
+        "lesson_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "work_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "target_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "scope_path": {
+          "$ref": "#/$defs/Pointer"
+        },
+        "external_account_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "access_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "binding_token": {
+          "$ref": "#/$defs/UUID"
+        },
+        "platform_id": {
+          "type": "string",
+          "enum": [
+            "PL01",
+            "PL02",
+            "PL03",
+            "PL04",
+            "PL05",
+            "PL06",
+            "PL07"
+          ]
+        },
+        "environment": {
+          "type": "string",
+          "enum": [
+            "MOCK",
+            "ACTUAL"
+          ]
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": false
+    },
+    "Store_receipt": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "COMMITTED",
+            "REJECTED"
+          ]
+        },
+        "lesson_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "work_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "accepted_goal_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UUID"
+          },
+          "minItems": 0
+        },
+        "latest_change_no": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "draft_generation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "resolution": {
+          "$ref": "#/$defs/Store_receipt_resolution"
+        },
+        "not_accepted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NotAcceptedGoal"
+          }
+        },
+        "selection_change_no": {
+          "type": "integer"
+        },
+        "query_ref": {
+          "$ref": "#/$defs/UUID"
+        },
+        "external_account_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "access_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "binding_token": {
+          "$ref": "#/$defs/UUID"
+        },
+        "target_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "verdict",
+        "evidence_id"
+      ],
+      "additionalProperties": false
+    },
+    "Store_record_source": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "OFFICIAL_RULE",
+            "UI_OBSERVATION",
+            "USER_REPORT",
+            "MOCK",
+            "ACTUAL_EFFECT",
+            "INTERNAL_RECORD"
+          ]
+        },
+        "component": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "environment": {
+          "type": "string",
+          "enum": [
+            "MOCK",
+            "ACTUAL",
+            "INTERNAL"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "component",
+        "revision",
+        "environment"
+      ],
+      "additionalProperties": false
+    },
+    "Store_record_scope": {
+      "type": "object",
+      "properties": {
+        "lesson_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "target_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "work_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "goal_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "effect_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "access_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "material_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "external_account_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "path": {
+          "$ref": "#/$defs/Pointer"
+        },
+        "service_component": {
+          "type": "string",
+          "minLength": 1
+        },
+        "binding_token": {
+          "$ref": "#/$defs/UUID"
+        },
+        "platform_id": {
+          "type": "string",
+          "enum": [
+            "PL01",
+            "PL02",
+            "PL03",
+            "PL04",
+            "PL05",
+            "PL06",
+            "PL07"
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Store_correlation": {
+      "type": "object",
+      "properties": {
+        "occurrence_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "opportunity_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "attempt_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "command_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "incident_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "prior_record_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "manifest_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "request_key_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evaluation_basis": {
+          "$ref": "#/$defs/Store_evaluation_basis"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Store_facts_INTAKE": {
+      "type": "object",
+      "properties": {
+        "route": {
+          "type": "string",
+          "enum": [
+            "OWN_REQUEST",
+            "INTERNAL_REQUEST",
+            "EXTERNAL_REQUEST"
+          ]
+        },
+        "operation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "goal_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UUID"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "route",
+        "operation"
+      ],
+      "additionalProperties": false
+    },
+    "Store_facts_COMMAND": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "RESERVED",
+            "COMMITTED",
+            "REJECTED",
+            "REPLAY",
+            "CONFLICT",
+            "UNKNOWN",
+            "EXPIRED"
+          ]
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/UUID"
+        }
+      },
+      "required": [
+        "verdict"
+      ],
+      "additionalProperties": false
+    },
+    "Store_facts_PREPARATION": {
+      "type": "object",
+      "properties": {
+        "ready": {
+          "type": "boolean"
+        },
+        "eligible": {
+          "type": "boolean"
+        },
+        "rule_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Store_issue"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "ready",
+        "eligible",
+        "rule_ref",
+        "issues"
+      ],
+      "additionalProperties": false
+    },
+    "Store_facts_APPROVAL": {
+      "$ref": "#/$defs/ApprovalRecord"
+    },
+    "Store_facts_ACCEPTANCE": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "ACCEPTED",
+            "REJECTED",
+            "UNKNOWN"
+          ]
+        },
+        "selected_goal_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UUID"
+          },
+          "minItems": 0
+        },
+        "accepted_goal_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UUID"
+          },
+          "minItems": 0
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "verdict",
+        "selected_goal_ids",
+        "accepted_goal_ids"
+      ],
+      "additionalProperties": false
+    },
+    "Store_facts_ATTEMPT": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "READ",
+            "WRITE"
+          ]
+        },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "RESERVED",
+            "STARTED",
+            "ENDED",
+            "UNKNOWN"
+          ]
+        },
+        "effect_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UUID"
+          },
+          "minItems": 0
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "kind",
+        "stage"
+      ],
+      "additionalProperties": false
+    },
+    "Store_facts_QUERY": {
+      "type": "object",
+      "properties": {
+        "query_result": {
+          "type": "string",
+          "enum": [
+            "UNDETERMINED",
+            "RETURNED",
+            "BLOCKED",
+            "ERROR",
+            "UNKNOWN",
+            "NOT_REACHED"
+          ]
+        },
+        "route": {
+          "type": "string",
+          "enum": [
+            "MANAGEMENT",
+            "PUBLIC",
+            "OFFICIAL_PREVIEW"
+          ]
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "query": {
+          "$ref": "#/$defs/Store_query_spec"
+        }
+      },
+      "required": [
+        "query_result",
+        "route"
+      ],
+      "additionalProperties": false
+    },
+    "Store_facts_OBSERVATION": {
+      "type": "object",
+      "properties": {
+        "applicability": {
+          "type": "string",
+          "enum": [
+            "APPLICABLE",
+            "NOT_APPLICABLE",
+            "UNKNOWN"
+          ]
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "NOT_CHECKED",
+            "PRESENT",
+            "ABSENT",
+            "UNKNOWN"
+          ]
+        },
+        "field_key": {
+          "enum": [
+            "obs.title",
+            "obs.author",
+            "obs.native_id",
+            "obs.locator",
+            "obs.created_at",
+            "obs.modified_at",
+            "obs.draft_at",
+            "obs.expiry_remaining",
+            "obs.submission",
+            "obs.review",
+            "obs.rejection_reason",
+            "obs.visibility",
+            "obs.operation",
+            "obs.price",
+            "obs.operation_mode",
+            "obs.profile_summary",
+            "obs.media",
+            "obs.region",
+            "obs.radius_m",
+            "obs.service_relations",
+            "obs.service_display_name",
+            "obs.service_description",
+            "obs.credentials",
+            "obs.qa",
+            "obs.completeness",
+            "obs.settings_state",
+            "obs.registration_step",
+            "obs.category",
+            "obs.description",
+            "obs.review_request_url",
+            "obs.statistics",
+            "obs.session_count",
+            "obs.service_names",
+            "obs.prerequisite"
+          ]
+        },
+        "value": {},
+        "order_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "query_result": {
+          "type": "string",
+          "enum": [
+            "UNDETERMINED",
+            "RETURNED",
+            "BLOCKED",
+            "ERROR",
+            "UNKNOWN",
+            "NOT_REACHED"
+          ]
+        }
+      },
+      "required": [
+        "applicability",
+        "verdict",
+        "field_key"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "PRESENT"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "applicability": {
+                "const": "APPLICABLE"
+              }
+            },
+            "oneOf": [
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.title"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.author"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.native_id"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.locator"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/PublicLocator"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.created_at"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/Timestamp"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.modified_at"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/Timestamp"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.draft_at"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/Timestamp"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.expiry_remaining"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.submission"
+                  },
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "NOT_SUBMITTED",
+                      "SUBMITTED",
+                      "WITHDRAWN"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.review"
+                  },
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "PENDING",
+                      "APPROVED",
+                      "REJECTED"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.rejection_reason"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.visibility"
+                  },
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "VISIBLE",
+                      "NOT_VISIBLE"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.operation"
+                  },
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "ACTIVE",
+                      "INACTIVE"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.price"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/Catalog_observed_price"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.operation_mode"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.profile_summary"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.media"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "$ref": "#/$defs/Catalog_observed_media"
+                    }
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.region"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.radius_m"
+                  },
+                  "value": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.service_relations"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "$ref": "#/$defs/UUID"
+                    }
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.service_display_name"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.service_description"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.credentials"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "$ref": "#/$defs/Catalog_observed_credential"
+                    }
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.qa"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "$ref": "#/$defs/Catalog_qa"
+                    }
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.completeness"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.settings_state"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.registration_step"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.category"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.description"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.review_request_url"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/PublicLocator"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.statistics"
+                  },
+                  "value": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.session_count"
+                  },
+                  "value": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.service_names"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.prerequisite"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/Catalog_prerequisite"
+                  }
+                }
+              }
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "value"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "Store_facts_JUDGMENT": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "UNDETERMINED",
+            "CONFIRMED",
+            "FAILED",
+            "UNKNOWN",
+            "NOT_REACHED"
+          ]
+        },
+        "prior_verdict": {
+          "type": "string",
+          "enum": [
+            "UNDETERMINED",
+            "CONFIRMED",
+            "FAILED",
+            "UNKNOWN",
+            "NOT_REACHED"
+          ]
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/UUID"
+        }
+      },
+      "required": [
+        "verdict"
+      ],
+      "additionalProperties": false
+    },
+    "Store_facts_ERROR": {
+      "type": "object",
+      "properties": {
+        "error_code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cause_certainty": {
+          "type": "string",
+          "enum": [
+            "CONFIRMED",
+            "UNKNOWN"
+          ]
+        },
+        "affected_goal_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UUID"
+          },
+          "minItems": 0
+        },
+        "action_code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "error_code",
+        "cause_certainty",
+        "affected_goal_ids"
+      ],
+      "additionalProperties": false
+    },
+    "Store_facts_INCIDENT": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "OPEN",
+            "MITIGATED",
+            "RESOLVED",
+            "UNKNOWN"
+          ]
+        },
+        "classification": {
+          "type": "string",
+          "minLength": 1
+        },
+        "policy_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "responsibility": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "state",
+        "classification",
+        "policy_ref"
+      ],
+      "additionalProperties": false
+    },
+    "Store_facts_ACTION": {
+      "type": "object",
+      "properties": {
+        "action_code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "REQUESTED",
+            "DONE",
+            "FAILED",
+            "UNKNOWN"
+          ]
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "action_code",
+        "verdict"
+      ],
+      "additionalProperties": false
+    },
+    "Store_facts_MEASUREMENT": {
+      "type": "object",
+      "properties": {
+        "metric_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "OBSERVED",
+            "MISSING",
+            "NOT_APPLICABLE",
+            "CONFLICT"
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value_decimal": {
+          "type": "string",
+          "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$"
+        },
+        "duration_kind": {
+          "type": "string",
+          "enum": [
+            "INTERNAL",
+            "USER_BOUND",
+            "EXTERNAL_WAIT"
+          ]
+        },
+        "rate_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "allocation_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "metric_ref",
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "Store_facts_CLEANUP": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "PENDING",
+            "DISPOSED",
+            "UNKNOWN",
+            "BLOCKED"
+          ]
+        },
+        "target_kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verification_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "verdict",
+        "target_kind"
+      ],
+      "additionalProperties": false
+    },
+    "Store_facts_RETENTION": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "HELD",
+            "MINIMIZED",
+            "PURGED",
+            "UNKNOWN"
+          ]
+        },
+        "policy_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "verdict",
+        "policy_ref"
+      ],
+      "additionalProperties": false
+    },
+    "Store_facts_BINDING": {
+      "type": "object",
+      "properties": {
+        "link_state": {
+          "type": "string",
+          "enum": [
+            "LINKED",
+            "UNLINKED"
+          ]
+        },
+        "binding_token": {
+          "$ref": "#/$defs/UUID"
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/UUID"
+        }
+      },
+      "required": [
+        "link_state",
+        "binding_token"
+      ],
+      "additionalProperties": false
+    },
+    "Store_facts_ACCESS": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "VERIFIED",
+            "BLOCKED",
+            "EXPIRED",
+            "REJECTED",
+            "UNKNOWN"
+          ]
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/UUID"
+        }
+      },
+      "required": [
+        "verdict"
+      ],
+      "additionalProperties": false
+    },
+    "Store_record_facts": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Store_facts_INTAKE"
+        },
+        {
+          "$ref": "#/$defs/Store_facts_COMMAND"
+        },
+        {
+          "$ref": "#/$defs/Store_facts_PREPARATION"
+        },
+        {
+          "$ref": "#/$defs/Store_facts_APPROVAL"
+        },
+        {
+          "$ref": "#/$defs/Store_facts_ACCEPTANCE"
+        },
+        {
+          "$ref": "#/$defs/Store_facts_ATTEMPT"
+        },
+        {
+          "$ref": "#/$defs/Store_facts_QUERY"
+        },
+        {
+          "$ref": "#/$defs/Store_facts_OBSERVATION"
+        },
+        {
+          "$ref": "#/$defs/Store_facts_JUDGMENT"
+        },
+        {
+          "$ref": "#/$defs/Store_facts_ERROR"
+        },
+        {
+          "$ref": "#/$defs/Store_facts_INCIDENT"
+        },
+        {
+          "$ref": "#/$defs/Store_facts_ACTION"
+        },
+        {
+          "$ref": "#/$defs/Store_facts_MEASUREMENT"
+        },
+        {
+          "$ref": "#/$defs/Store_facts_CLEANUP"
+        },
+        {
+          "$ref": "#/$defs/Store_facts_RETENTION"
+        },
+        {
+          "$ref": "#/$defs/Store_facts_BINDING"
+        },
+        {
+          "$ref": "#/$defs/Store_facts_ACCESS"
+        },
+        {
+          "$ref": "#/$defs/Store_facts_IDENTITY"
+        },
+        {
+          "$ref": "#/$defs/Store_facts_MUTATION"
+        },
+        {
+          "$ref": "#/$defs/Store_facts_RESPONSE"
+        },
+        {
+          "$ref": "#/$defs/Store_facts_EFFECT"
+        },
+        {
+          "$ref": "#/$defs/Store_facts_OPPORTUNITY"
+        },
+        {
+          "$ref": "#/$defs/Store_facts_CONSENT"
+        },
+        {
+          "$ref": "#/$defs/Store_facts_QUALIFICATION"
+        }
+      ]
+    },
+    "Store_observed_media": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": [
+            "PROFILE",
+            "LISTING_MAIN",
+            "LISTING_DETAIL",
+            "THUMBNAIL",
+            "BODY_IMAGE",
+            "VIDEO",
+            "PORTFOLIO",
+            "CREDENTIAL_PROOF",
+            "CURRICULUM",
+            "BACKGROUND",
+            "OTHER_VERIFIED"
+          ]
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "public_url": {
+          "$ref": "#/$defs/PublicLocator"
+        },
+        "display_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "role"
+      ],
+      "additionalProperties": false
+    },
+    "Store_prerequisite": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "MEMBER_TYPE",
+            "EXPERT_PROFILE",
+            "VERIFICATION",
+            "SETTLEMENT",
+            "OTHER_VERIFIED"
+          ]
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "SATISFIED",
+            "NOT_SATISFIED",
+            "UNKNOWN"
+          ]
+        },
+        "display_code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/UUID"
+        }
+      },
+      "required": [
+        "kind",
+        "verdict",
+        "evidence_id"
+      ],
+      "additionalProperties": false
+    },
+    "Store_curriculum_package": {
+      "type": "object",
+      "properties": {
+        "curriculum_position": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "price": {
+          "$ref": "#/$defs/Store_price"
+        }
+      },
+      "required": [
+        "curriculum_position",
+        "price"
+      ],
+      "additionalProperties": false
+    },
+    "Store_portfolio_item": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "materials": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Store_material_ref"
+          },
+          "minItems": 0
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "position",
+        "materials"
+      ],
+      "additionalProperties": false
+    },
+    "Store_observed_credential": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "SECONDARY_EDUCATION",
+            "EDUCATION",
+            "TRAINING",
+            "EXPERIENCE",
+            "QUALIFICATION",
+            "OTHER_VERIFIED"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "organization": {
+          "type": "string",
+          "minLength": 1
+        },
+        "period": {
+          "type": "string",
+          "minLength": 1
+        },
+        "proof_display": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Store_observed_media"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "kind",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "Store_query_spec": {
+      "$ref": "#/$defs/QuerySpec"
+    },
+    "Store_effect_plan": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "CREATE",
+            "ADD_RELATION",
+            "SAVE",
+            "SUBMIT",
+            "WITHDRAW",
+            "PUBLISH",
+            "BUMP",
+            "DELETE",
+            "ACTIVATE",
+            "SET_PRIMARY",
+            "UPLOAD"
+          ]
+        },
+        "scope": {
+          "$ref": "#/$defs/Store_target_spec"
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Store_claim"
+          },
+          "minItems": 0
+        },
+        "binding_token": {
+          "$ref": "#/$defs/UUID"
+        },
+        "prior_effect_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "logical_effect_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "performer": {
+          "type": "string",
+          "enum": [
+            "SYSTEM",
+            "DIRECT"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "scope",
+        "claims",
+        "logical_effect_key",
+        "required",
+        "performer"
+      ],
+      "additionalProperties": false
+    },
+    "Store_consent": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "PLATFORM_TERMS",
+            "PUBLICATION",
+            "SHARED_EFFECT",
+            "OTHER_VERIFIED"
+          ]
+        },
+        "scope_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "policy_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/UUID"
+        }
+      },
+      "required": [
+        "kind",
+        "scope_digest",
+        "policy_ref",
+        "evidence_id"
+      ],
+      "additionalProperties": false
+    },
+    "Store_claim_resolution": {
+      "type": "object",
+      "properties": {
+        "claim_index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "resolved_segments": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/UUID"
+        }
+      },
+      "required": [
+        "claim_index",
+        "resolved_segments",
+        "evidence_id"
+      ],
+      "additionalProperties": false
+    },
+    "Store_access_goal": {
+      "type": "object",
+      "properties": {
+        "work_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "goal_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "permission": {
+          "$ref": "#/$defs/Store_goal_permission"
+        }
+      },
+      "required": [
+        "work_id",
+        "goal_id"
+      ],
+      "additionalProperties": false
+    },
+    "Store_facts_IDENTITY": {
+      "type": "object",
+      "properties": {
+        "identity_kind": {
+          "type": "string",
+          "enum": [
+            "ACCOUNT",
+            "TARGET"
+          ]
+        },
+        "namespace": {
+          "type": "string",
+          "minLength": 1
+        },
+        "native_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "canonical_account_ref": {
+          "$ref": "#/$defs/UUID"
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "VERIFIED",
+            "UNKNOWN",
+            "REJECTED"
+          ]
+        }
+      },
+      "required": [
+        "identity_kind",
+        "verdict"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "VERIFIED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "namespace",
+              "native_key"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "identity_kind": {
+                "const": "TARGET"
+              },
+              "verdict": {
+                "const": "VERIFIED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "canonical_account_ref"
+            ]
+          }
+        }
+      ]
+    },
+    "Store_facts_MUTATION": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "COMMITTED",
+            "REJECTED",
+            "UNKNOWN",
+            "NO_CHANGE"
+          ]
+        },
+        "changed_paths": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Pointer"
+          },
+          "minItems": 0
+        },
+        "draft_generation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "latest_change_no": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "action",
+        "verdict",
+        "changed_paths"
+      ],
+      "additionalProperties": false
+    },
+    "Store_facts_RESPONSE": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "DELIVERED",
+            "FAILED",
+            "UNKNOWN"
+          ]
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "verdict"
+      ],
+      "additionalProperties": false
+    },
+    "Store_facts_EFFECT": {
+      "type": "object",
+      "properties": {
+        "transition": {
+          "type": "string",
+          "enum": [
+            "RESERVED",
+            "STARTED",
+            "UNRESOLVED",
+            "RELEASED",
+            "REJUDGED"
+          ]
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "UNDETERMINED",
+            "CONFIRMED",
+            "FAILED",
+            "UNKNOWN",
+            "NOT_REACHED"
+          ]
+        },
+        "plan_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "transition",
+        "verdict",
+        "plan_digest"
+      ],
+      "additionalProperties": false
+    },
+    "Store_facts_OPPORTUNITY": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "REQUEST",
+            "APPROVED_MEASUREMENT",
+            "SCHEDULED_PROBE"
+          ]
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "ELIGIBLE",
+            "NOT_APPLICABLE",
+            "UNKNOWN"
+          ]
+        },
+        "definition_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "kind",
+        "state",
+        "definition_ref"
+      ],
+      "additionalProperties": false
+    },
+    "Store_facts_CONSENT": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "PLATFORM_TERMS",
+            "PUBLICATION",
+            "SHARED_EFFECT",
+            "SNS_REUSE",
+            "OTHER_VERIFIED"
+          ]
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "GRANTED",
+            "WITHDRAWN",
+            "REJECTED"
+          ]
+        },
+        "policy_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope_digest": {
+          "$ref": "#/$defs/Digest"
+        }
+      },
+      "required": [
+        "kind",
+        "verdict",
+        "policy_ref",
+        "scope_digest"
+      ],
+      "additionalProperties": false
+    },
+    "Store_i2_basis": {
+      "$ref": "#/$defs/LatestBasis"
+    },
+    "Store_admission": {
+      "$ref": "#/$defs/AdmissionV09"
+    },
+    "Store_route_basis": {
+      "type": "object",
+      "properties": {
+        "route": {
+          "type": "string",
+          "enum": [
+            "SYSTEM",
+            "DIRECT",
+            "HELD"
+          ]
+        },
+        "support_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UUID"
+          }
+        },
+        "allowance_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UUID"
+          }
+        },
+        "permission_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UUID"
+          }
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "route",
+        "support_refs",
+        "allowance_refs",
+        "permission_refs"
+      ],
+      "additionalProperties": false
+    },
+    "Store_receipt_resolution": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "REJECTED",
+            "NO_COMMIT_PROVEN"
+          ]
+        },
+        "proof_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UUID"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "proof_refs"
+      ],
+      "additionalProperties": false
+    },
+    "Store_account_check": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "matched",
+            "mismatched",
+            "unverified"
+          ]
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/UUID"
+        }
+      },
+      "required": [
+        "verdict",
+        "generation"
+      ],
+      "additionalProperties": false
+    },
+    "Store_goal_permission": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "granted",
+            "denied",
+            "unverified",
+            "not_applicable"
+          ]
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "target_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UUID"
+          }
+        },
+        "effect_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UUID"
+          }
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "verdict",
+        "generation",
+        "target_ids",
+        "effect_ids"
+      ],
+      "additionalProperties": false
+    },
+    "Store_execution_guard": {
+      "type": "object",
+      "properties": {
+        "lease_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "access_generation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "permit_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "consumed": {
+          "type": "boolean"
+        },
+        "fence_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "plan_digest": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "lease_ref",
+        "access_generation",
+        "permit_ref",
+        "consumed",
+        "fence_ref",
+        "plan_digest"
+      ],
+      "additionalProperties": false
+    },
+    "Store_effect_assessment": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "NOT_ATTEMPTED",
+            "CONFIRMED",
+            "PROVEN_ABSENT",
+            "UNKNOWN",
+            "DISPUTED"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "proof_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UUID"
+          }
+        }
+      },
+      "required": [
+        "verdict",
+        "proof_refs"
+      ],
+      "additionalProperties": false
+    },
+    "Store_impact_basis": {
+      "type": "object",
+      "properties": {
+        "impact_ref": {
+          "type": "string"
+        },
+        "affected_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Store_impact_locator"
+          }
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Store_impact_locator"
+          }
+        },
+        "assessed_at": {
+          "$ref": "#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "impact_ref",
+        "affected_refs",
+        "blockers",
+        "assessed_at"
+      ],
+      "additionalProperties": false
+    },
+    "Store_verified_order_basis": {
+      "type": "object",
+      "properties": {
+        "domain_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rule_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sequence_no": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "domain_ref",
+        "rule_ref",
+        "sequence_no"
+      ],
+      "additionalProperties": false
+    },
+    "Store_facts_QUALIFICATION": {
+      "type": "object",
+      "properties": {
+        "subject_record_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "verifier_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "policy_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "checked_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "QUALIFIED",
+            "UNQUALIFIED",
+            "UNKNOWN"
+          ]
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "OBSERVATION",
+            "IDENTITY",
+            "BINDING",
+            "EFFECT",
+            "PERMISSION",
+            "RETENTION",
+            "CLEANUP",
+            "MEASUREMENT",
+            "ABSENCE"
+          ]
+        },
+        "order_basis": {
+          "$ref": "#/$defs/Store_verified_order_basis"
+        }
+      },
+      "required": [
+        "subject_record_id",
+        "verifier_ref",
+        "policy_ref",
+        "checked_at",
+        "verdict",
+        "role"
+      ],
+      "additionalProperties": false
+    },
+    "Store_evaluation_basis": {
+      "type": "object",
+      "properties": {
+        "manifest_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "build_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contract_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "instrument_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scenario_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "manifest_revision",
+        "build_ref",
+        "contract_ref",
+        "instrument_ref",
+        "scenario_ref"
+      ],
+      "additionalProperties": false
+    },
+    "Store_impact_locator": {
+      "$ref": "#/$defs/ImpactLocator"
     }
   }
 }
