@@ -1,0 +1,441 @@
+{
+  "id": "R01-INDEPENDENT-DETAIL-DESIGN-20261201",
+  "kind": "independent_detail_design_candidate",
+  "status": "r02_d01_d05_direction_confirmed_logical_detail_pending",
+  "owner": "R01",
+  "task_ref": "TASK-058",
+  "branch": "r01/independent-detail-design-20261201",
+  "base_commit": "f81071636b6286626008cae1ea73b17fbfd559d8",
+  "phase_intent_ref": "docs/human/phase-intents/PHASE-20261130-01.md",
+  "phase_note": "Intended phase exists on PR69 branch, base CURRENT and TASK-058 still refer to PHASE-20261126-01. No execution or promotion; reconcile at integration.",
+  "authority_ref": "docs/human/responses/HRESP-20261201-02_independent-detail-design-lesson-input.md",
+  "purpose": "기획/공통/조사에서 독립 상세 설계 도출 후 팀원 설계와 비교, 필요한 부분만 개선",
+  "method": [
+    "기존 상세 설계 결론을 입력으로 사용하지 않음; 조사 사실 및 검증된 제약만 사용",
+    "중요한 구조 판단의 근거·대안·선택·한계 기록",
+    "R02 논리→R04 흐름/R05 외부→R03 시스템→물리 DB/API/UI→기존 상세 비교",
+    "기존 TASK 및 담당자 작업 병행, 독립 설계로 대체하지 않음"
+  ],
+  "sources": [
+    {
+      "id": "S01",
+      "ref": "f81071636b6286626008cae1ea73b17fbfd559d8",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/COMMON-DESIGN-BASELINE.md"
+    },
+    {
+      "id": "S02",
+      "ref": "f81071636b6286626008cae1ea73b17fbfd559d8",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/predecision-register.json"
+    },
+    {
+      "id": "S03",
+      "ref": "f81071636b6286626008cae1ea73b17fbfd559d8",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w04-semantic-concepts.json"
+    },
+    {
+      "id": "S04",
+      "ref": "f81071636b6286626008cae1ea73b17fbfd559d8",
+      "path": "docs/artifacts/planning/lesson-registration-20261123/proposal-v1.2.json",
+      "status": "historical proposal input; adopted common baseline overrides conflicts"
+    },
+    {
+      "id": "S05",
+      "ref": "42c56c7d5496827255a506c631eb690194c8a4b9",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/service-criteria-v0.3.json"
+    },
+    {
+      "id": "S06",
+      "ref": "c1b5b4ef940bef551d3e42e534d60498b45ba014",
+      "path": "docs/adr/ADR-004_레슨_3종_관리.md"
+    },
+    {
+      "id": "S07",
+      "ref": "97df57ab15777272eb66e1f37dbbb3257bda3d4b",
+      "path": "docs/human/phase-intents/PHASE-20261130-01.md"
+    },
+    {
+      "id": "P1A",
+      "ref": "f81071636b6286626008cae1ea73b17fbfd559d8",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R02/kmong-user-confirmation.json"
+    },
+    {
+      "id": "P1B",
+      "ref": "f81071636b6286626008cae1ea73b17fbfd559d8",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R05/kmong-db-research.json"
+    },
+    {
+      "id": "P2A",
+      "ref": "f81071636b6286626008cae1ea73b17fbfd559d8",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R02/taling-user-confirmation.json"
+    },
+    {
+      "id": "P2B",
+      "ref": "f81071636b6286626008cae1ea73b17fbfd559d8",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R05/taling-db-research.json"
+    },
+    {
+      "id": "P3A",
+      "ref": "f81071636b6286626008cae1ea73b17fbfd559d8",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R02/soomgo-user-confirmation.json"
+    },
+    {
+      "id": "P3B",
+      "ref": "f81071636b6286626008cae1ea73b17fbfd559d8",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R05/soomgo-db-research.json"
+    },
+    {
+      "id": "P4A",
+      "ref": "f81071636b6286626008cae1ea73b17fbfd559d8",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R02/prompie-user-confirmation.json"
+    },
+    {
+      "id": "P4B",
+      "ref": "f81071636b6286626008cae1ea73b17fbfd559d8",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R05/prompie-db-research.json"
+    },
+    {
+      "id": "P5A",
+      "ref": "f81071636b6286626008cae1ea73b17fbfd559d8",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R02/mule-user-confirmation.json"
+    },
+    {
+      "id": "P5B",
+      "ref": "f81071636b6286626008cae1ea73b17fbfd559d8",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R05/mule-db-research.json"
+    },
+    {
+      "id": "P6A",
+      "ref": "f81071636b6286626008cae1ea73b17fbfd559d8",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R02/hiphopplaya-user-confirmation.json"
+    },
+    {
+      "id": "P6B",
+      "ref": "f81071636b6286626008cae1ea73b17fbfd559d8",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R05/hiphopplaya-db-research.json"
+    },
+    {
+      "id": "P7A",
+      "ref": "f81071636b6286626008cae1ea73b17fbfd559d8",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R02/hiphople-user-confirmation.json"
+    },
+    {
+      "id": "P7B",
+      "ref": "f81071636b6286626008cae1ea73b17fbfd559d8",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R05/hiphople-db-research.json"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "R02-D01",
+      "topic": "관리 단위",
+      "status": "approved_direction",
+      "direction": "독립 식별·생애주기·참조가 필요한 정보만 독립 관리. 화면·테이블과 논리 객체를 동일시하지 않음.",
+      "evidence": [
+        "S01",
+        "S03"
+      ],
+      "authority": {
+        "role": "R01",
+        "date": "2026-12-01",
+        "ref": "docs/human/responses/HRESP-20261201-02_independent-detail-design-lesson-input.md",
+        "scope": "independent_branch_only"
+      }
+    },
+    {
+      "id": "R02-D02",
+      "topic": "레슨 저장본",
+      "status": "approved_direction",
+      "direction": "lesson_id + copy_kind(DRAFT/LATEST/APPLIED). 반영본은 정확 외부 대상별 확인 범위 구별. 저장본 분류를 위한 revision 및 별도 포인터를 전제하지 않음.",
+      "evidence": [
+        "S01",
+        "S03",
+        "S06"
+      ],
+      "authority": {
+        "role": "R01",
+        "date": "2026-12-01",
+        "ref": "docs/human/responses/HRESP-20261201-02_independent-detail-design-lesson-input.md",
+        "scope": "independent_branch_only"
+      }
+    },
+    {
+      "id": "R02-D03",
+      "topic": "정보 구성",
+      "status": "approved_direction",
+      "direction": "레슨 작성에서 강사 정보·레슨 정보·플랫폼/대상별 적용값을 함께 구성. 의미 및 적용 범위만 구별. 불완전 작성 저장 허용, 외부 업무는 명시 확정 정보와 필요한 업무 보완을 사용.",
+      "evidence": [
+        "S01",
+        "S02",
+        "S04"
+      ],
+      "authority": {
+        "role": "R01",
+        "date": "2026-12-01",
+        "ref": "docs/human/responses/HRESP-20261201-02_independent-detail-design-lesson-input.md",
+        "scope": "independent_branch_only"
+      }
+    },
+    {
+      "id": "R02-D04",
+      "topic": "강사 정보 및 자료",
+      "status": "approved_direction",
+      "direction": "별도 공통 강사 정보 관리 기능/전용 인터페이스/전용 테이블을 기본 필수로 두지 않음. 하나의 작성 흐름에서 강사 소개·경력·자료를 포함. 공통 재사용, 자료 참조, 공유 영향 및 권리 조건은 구별. 별도 공유 원본의 저장 위치/참조 방식은 미결.",
+      "evidence": [
+        "S01",
+        "S02",
+        "P1B",
+        "P2A",
+        "P3B",
+        "P4A"
+      ],
+      "authority": {
+        "role": "R01",
+        "date": "2026-12-01",
+        "ref": "docs/human/responses/HRESP-20261201-02_independent-detail-design-lesson-input.md",
+        "scope": "independent_branch_only"
+      }
+    },
+    {
+      "id": "R02-D04-1",
+      "topic": "외부 공유 프로필",
+      "status": "approved_direction",
+      "direction": "외부 프로필과 개별 레슨 등록물의 효과·대상·공유 범위를 독립 식별. 레슨 입력과 함께 준비할 수 있어도 외부 프로필 수정 자동 포함 금지. 이미 있는 유효 프로필은 불필요한 재등록 금지.",
+      "evidence": [
+        "S01",
+        "P1B",
+        "P2A",
+        "P3A",
+        "P4A"
+      ],
+      "authority": {
+        "role": "R01",
+        "date": "2026-12-01",
+        "ref": "docs/human/responses/HRESP-20261201-02_independent-detail-design-lesson-input.md",
+        "scope": "independent_branch_only"
+      }
+    },
+    {
+      "id": "R02-D04-2",
+      "topic": "자료",
+      "status": "approved_direction",
+      "direction": "자료 원문과 사용처·공개/증빙 용도를 구별하고 필요한 재사용/참조만 지원. 독립 전용 관리 화면 및 테이블은 선결정하지 않음.",
+      "evidence": [
+        "S01",
+        "S03"
+      ],
+      "authority": {
+        "role": "R01",
+        "date": "2026-12-01",
+        "ref": "docs/human/responses/HRESP-20261201-02_independent-detail-design-lesson-input.md",
+        "scope": "independent_branch_only"
+      }
+    },
+    {
+      "id": "R02-D05",
+      "topic": "외부 대상 연결",
+      "status": "approved_direction",
+      "direction": "레슨 ID와 검증된 외부 계정/대상 종류/정확 대상/필요 상위 범위 구별. 표시명은 식별 근거 아님.",
+      "evidence": [
+        "S01",
+        "S03",
+        "P1B",
+        "P2B",
+        "P3B",
+        "P4B",
+        "P5B",
+        "P6B",
+        "P7B"
+      ],
+      "authority": {
+        "role": "R01",
+        "date": "2026-12-01",
+        "ref": "docs/human/responses/HRESP-20261201-02_independent-detail-design-lesson-input.md",
+        "scope": "independent_branch_only"
+      }
+    },
+    {
+      "id": "R02-D06",
+      "topic": "플랫폼 규칙",
+      "status": "proposal",
+      "direction": "사용자 데이터와 규칙을 의미상 분리. 플랫폼·대상·업무별 실제 제약 및 출처를 관리하고 DB 저장/규칙 버전은 필요성 검증 후 선택.",
+      "evidence": [
+        "S01"
+      ],
+      "authority": null
+    },
+    {
+      "id": "R02-D07",
+      "topic": "정보 준비",
+      "status": "proposal",
+      "direction": "선택 업무에 필요한 정보만 구성·검증. 업무 지정값 > 플랫폼별 적용값 > 공통값. 불명값 임의 생성 금지. 미입력과 명시 제거 구별.",
+      "evidence": [
+        "S01",
+        "S02"
+      ],
+      "authority": null
+    },
+    {
+      "id": "R02-D08",
+      "topic": "업무 데이터",
+      "status": "proposal",
+      "direction": "수락된 정확 적용값/자료 참조/범위/승인 근거 고정. 과거 전체 레슨 본문 누적 금지.",
+      "evidence": [
+        "S01",
+        "S06"
+      ],
+      "authority": null
+    },
+    {
+      "id": "R02-D09",
+      "topic": "반영 정보",
+      "status": "proposal",
+      "direction": "정확 대상별 마지막 독립 확인값 관리. 공유 프로필은 같은 사실을 여러 레슨에 복제하지 않는 방안 검토. 접수만으로 반영 변경 금지.",
+      "evidence": [
+        "S01",
+        "S03"
+      ],
+      "authority": null
+    },
+    {
+      "id": "R02-D10",
+      "topic": "정합성",
+      "status": "proposal",
+      "direction": "동시 쓰기·늦은 응답·중복 명령·승인 입력 변경 사례로 최소 제어값 도출. revision/digest/세대의 저장 및 API 필요성 별도 비교.",
+      "evidence": [
+        "S01",
+        "S06"
+      ],
+      "authority": null
+    },
+    {
+      "id": "R02-D11",
+      "topic": "삭제·보존",
+      "status": "proposal",
+      "direction": "활성 데이터와 필요한 업무/법적 근거, 참조 제거와 실제 파기 구별. 기간 미확정.",
+      "evidence": [
+        "S01"
+      ],
+      "authority": null
+    },
+    {
+      "id": "R02-D12",
+      "topic": "물리 저장",
+      "status": "proposal",
+      "direction": "논리 관계·제약·조회·쓰기 경합에 따라 JSONB/컬럼/테이블 선택. 수·기술값 선결정 금지.",
+      "evidence": [
+        "S01",
+        "S03"
+      ],
+      "authority": null
+    }
+  ],
+  "profile_evidence": [
+    {
+      "platform": "크몽",
+      "finding": "전문가 프로필과 상품 구별; 1:N 후보, 정확 권한/ID 미확인",
+      "refs": [
+        "P1A",
+        "P1B"
+      ]
+    },
+    {
+      "platform": "탈잉",
+      "finding": "튜터 소개·이력 여러 클래스 공유, 증빙 개별 승인",
+      "refs": [
+        "P2A",
+        "P2B"
+      ]
+    },
+    {
+      "platform": "숨고",
+      "finding": "고수 프로필과 제공 서비스 별도 목록",
+      "refs": [
+        "P3A",
+        "P3B"
+      ]
+    },
+    {
+      "platform": "프람피",
+      "finding": "전문가 프로필과 분야별 소개/커리큘럼/비용 구별",
+      "refs": [
+        "P4A",
+        "P4B"
+      ]
+    },
+    {
+      "platform": "뮬",
+      "finding": "게시물 및 작성자 표시 확인; 별도 강사 프로필 관리 필요성 미확인",
+      "refs": [
+        "P5A",
+        "P5B"
+      ]
+    },
+    {
+      "platform": "힙합플레이야",
+      "finding": "게시물 및 작성자 표시 확인; 별도 강사 프로필 관리 필요성 미확인",
+      "refs": [
+        "P6A",
+        "P6B"
+      ]
+    },
+    {
+      "platform": "힙합LE",
+      "finding": "게시물 및 작성자 표시 확인; 별도 강사 프로필 관리 필요성 미확인",
+      "refs": [
+        "P7A",
+        "P7B"
+      ]
+    }
+  ],
+  "alternatives": [
+    {
+      "name": "모든 정보를 독립 프로필/레슨 관리로 분리",
+      "verdict": "not_default",
+      "reason": "별도 입력/관리 부담, 실제 독립 수요 미확인"
+    },
+    {
+      "name": "모든 정보를 구별 없이 레슨에 혼합",
+      "verdict": "reject",
+      "reason": "공유 외부 대상/권한/적용 범위 및 정보 의미 혼동"
+    },
+    {
+      "name": "레슨 중심 통합 입력, 논리적 범위 구별",
+      "verdict": "selected",
+      "reason": "사용 편의 및 업무별 정보 재사용, 외부 공유 효과 분리 가능"
+    }
+  ],
+  "open": [
+    "공통 강사 정보가 여러 레슨에서 재사용될 때 단일 공유 저장/복사/선택 참조 중 최소 구조 및 변경 영향",
+    "레슨 3종 내 강사 정보의 적용 의미, 명시 저장 및 공유값 변경 범위",
+    "최신본의 부분 확정 허용 조건 및 업무별 필수값/미확인 처리",
+    "정확 외부 프로필/대상 식별 및 독립 관측, 실제 지원·허용 HOLD",
+    "D06~D12 사용자 판단 및 물리 설계"
+  ],
+  "checks_planned": [
+    {
+      "case": "프로필 미완성 레슨 임시저장",
+      "expected": "DRAFT 저장 가능; LATEST/APPLIED 불변"
+    },
+    {
+      "case": "게시판 업무에 충분한 입력, 별도 프로필 불완전",
+      "expected": "해당 업무 조건만 판정; 다른 플랫폼 부족값이 독립 업무를 차단하지 않음"
+    },
+    {
+      "case": "공유 프로필 수정 필요",
+      "expected": "정확 공유 대상/영향/승인 별도, 레슨 등록만으로 자동 외부 수정 금지"
+    },
+    {
+      "case": "같은 프로필 두 레슨 사용",
+      "expected": "공유값 재사용/충돌/명시 적용 및 승인 근거 보호; 물리 선택 후 검증"
+    },
+    {
+      "case": "승인 후 강사 정보 수정",
+      "expected": "기존 수락 입력 불변"
+    }
+  ],
+  "limits": [
+    "설계 방향만 승인. 실제 실행/구현/마이그레이션/팀원 ACK/main 병합 미승인",
+    "플랫폼 조사 원문은 읽었으나 실제 외부 기능/허용/완료 증거 미검증",
+    "공식 project_docs 및 제품 검증 미수행"
+  ]
+}
