@@ -1,0 +1,5902 @@
+{
+  "id": "R01-INDEPENDENT-NATIVE-TRACE-V11",
+  "base": "398415431fc5430c2dea7ddc80cf100717a00264",
+  "api_stories": [
+    {
+      "id": "US01",
+      "title": "자체 계정 가입",
+      "route_refs": [
+        "A01"
+      ],
+      "client_action_refs": [
+        "A-001"
+      ],
+      "acceptance": "유효 가입 검증 후 정확 계정과 인증 수단이 성립하고, 거부·불명 시 성공 계정을 생성하지 않는다.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US02",
+      "title": "자체 로그인과 접근",
+      "route_refs": [
+        "A02"
+      ],
+      "client_action_refs": [
+        "A-004"
+      ],
+      "acceptance": "정확 계정에 대한 사용 가능한 자체 세션과 접근 범위를 확인하고, 타인 접근은 차단한다.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US03",
+      "title": "계정 정보 확인 및 변경",
+      "route_refs": [
+        "A05",
+        "A06"
+      ],
+      "client_action_refs": [
+        "A-009",
+        "A-011"
+      ],
+      "acceptance": "허용된 계정 정보만 조회/변경하며 account_id 및 인증 수단을 임의 변경하지 않는다.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US04",
+      "title": "접근 복구",
+      "route_refs": [
+        "A03",
+        "A02"
+      ],
+      "client_action_refs": [
+        "A-014",
+        "A-004"
+      ],
+      "acceptance": "본인 검증 후 인증 수단을 복구하며 기존 인증 성공이나 세션 재활성화를 단정하지 않는다.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US05",
+      "title": "로그아웃",
+      "route_refs": [
+        "A04"
+      ],
+      "client_action_refs": [
+        "A-017"
+      ],
+      "acceptance": "정확 자체 세션을 사용 불가로 만들며 외부 등록물 및 다른 세션에 암묵적으로 영향을 주지 않는다.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US06",
+      "title": "레슨 신규 작성",
+      "route_refs": [
+        "A11",
+        "A12",
+        "A14"
+      ],
+      "client_action_refs": [
+        "B-001",
+        "B-002",
+        "B-018",
+        "B-022"
+      ],
+      "acceptance": "작성 중인 문맥의 정확 필드를 입력하며 명시 저장 전 최신본을 확정하지 않는다.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US07",
+      "title": "레슨과 저장본 조회",
+      "route_refs": [
+        "A07",
+        "A09",
+        "A10",
+        "A18"
+      ],
+      "client_action_refs": [
+        "B-007",
+        "B-009"
+      ],
+      "acceptance": "정확 레슨/저장본/범위의 값과 부재·불명·조회 오류를 구별한다.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US08",
+      "title": "공통 및 플랫폼별 정보 편집",
+      "route_refs": [
+        "A09",
+        "A10",
+        "A11",
+        "A07"
+      ],
+      "client_action_refs": [
+        "B-012",
+        "B-013",
+        "B-014",
+        "B-007",
+        "B-009"
+      ],
+      "acceptance": "정확 편집 문맥·항목·범위만 변화하며 명시 제거와 미입력을 구별한다.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US09",
+      "title": "자료 관리",
+      "route_refs": [
+        "A14",
+        "A11",
+        "A12"
+      ],
+      "client_action_refs": [
+        "B-002",
+        "B-005",
+        "B-015",
+        "B-016",
+        "B-018",
+        "B-022"
+      ],
+      "acceptance": "자료와 참조를 구별하고 권리·규격·보호 참조 조건을 검증하며 타 저장본/원문을 임의 삭제하지 않는다.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US10",
+      "title": "편집본 임시저장",
+      "route_refs": [
+        "A11",
+        "A10",
+        "A15"
+      ],
+      "client_action_refs": [
+        "B-018",
+        "B-026"
+      ],
+      "acceptance": "최초 저장은 레슨 식별 성립과 정합하고 DRAFT만 저장한다. 자동저장과 명시저장 결과를 구별하며 LATEST/APPLIED는 불변이다.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US11",
+      "title": "저장된 편집본 복귀",
+      "route_refs": [
+        "A07",
+        "A10",
+        "A09"
+      ],
+      "client_action_refs": [
+        "B-101",
+        "B-028",
+        "B-007",
+        "B-009"
+      ],
+      "acceptance": "정확 유효 편집본과 기준을 선택해 복귀하며 이전 전체 이력이나 미저장 로컬 복구를 강제하지 않는다.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US12",
+      "title": "최신본 확정 저장",
+      "route_refs": [
+        "A12",
+        "A15"
+      ],
+      "client_action_refs": [
+        "B-022",
+        "B-026"
+      ],
+      "acceptance": "선택한 정확 LATEST를 교체하며 승인·외부 실행과는 별개이고 기존 APPLIED 및 수락 입력을 변경하지 않는다.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US13",
+      "title": "편집본 삭제",
+      "route_refs": [
+        "A13",
+        "A10"
+      ],
+      "client_action_refs": [
+        "B-031"
+      ],
+      "acceptance": "정확 DRAFT만 논리 삭제하며 LATEST/APPLIED 및 레슨 자체를 보존한다.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US14",
+      "title": "저장 충돌 및 결과 불명 해결",
+      "route_refs": [
+        "A10",
+        "A09",
+        "A11",
+        "A12",
+        "A15"
+      ],
+      "client_action_refs": [
+        "B-026",
+        "B-028",
+        "B-018",
+        "B-022"
+      ],
+      "acceptance": "정확 명령과 현재 값/변경 기준을 확인하고 동일 명령의 중복 쓰기를 막는다. 새 저장은 새 명시 요청·검증으로만 수행한다.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US15",
+      "title": "플랫폼 지원 업무 확인",
+      "route_refs": [
+        "A16",
+        "W05"
+      ],
+      "client_action_refs": [
+        "C-001",
+        "N23"
+      ],
+      "acceptance": "관련 목표·지원/허용·선행 조건 및 미확인을 구별 제공하고 불가능한 대행을 성공으로 표시하지 않는다.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US16",
+      "title": "개별·일괄 업무 선택",
+      "route_refs": [
+        "A16",
+        "W01",
+        "W02",
+        "W06"
+      ],
+      "client_action_refs": [
+        "C-003",
+        "C-004",
+        "C-005",
+        "C-006",
+        "C-007",
+        "C-013",
+        "C-012",
+        "C-008",
+        "C-001"
+      ],
+      "acceptance": "대상·목표별 준비 단위가 성립하고 미수락 후보 제외·변경·준비 종료를 구별한다. 수락 결과는 생성하지 않는다.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US17",
+      "title": "플랫폼별 정보 준비",
+      "route_refs": [
+        "W01",
+        "W02",
+        "A12"
+      ],
+      "client_action_refs": [
+        "C-003",
+        "C-004",
+        "C-005",
+        "C-006",
+        "C-007",
+        "C-013",
+        "B-022"
+      ],
+      "acceptance": "정보 필요 업무는 확정 LATEST 기준으로 정확 필드/자료 및 출처를 구성하고 의미 보존 변환과 규칙 검증을 수행한다. 저장본 자체는 불변이다.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US18",
+      "title": "자유형식 정보 구조화·정정",
+      "route_refs": [
+        "A35",
+        "W01",
+        "W02",
+        "A11",
+        "W05"
+      ],
+      "client_action_refs": [
+        "N02",
+        "N03",
+        "B-001"
+      ],
+      "acceptance": "추출이 필요한 경우에만 후보와 근거를 제시하고 명시 정정 후 영향 범위를 재검증한다. 근거 없는 사실은 생성하지 않는다.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US19",
+      "title": "부족 정보와 제약 보완",
+      "route_refs": [
+        "W02",
+        "W05"
+      ],
+      "client_action_refs": [
+        "D-015",
+        "D-018",
+        "D-019",
+        "C-012"
+      ],
+      "acceptance": "정확 부족 항목·사유·대안을 확인하고 선택값을 재검증한다. 해결 불가/거절은 영향 목표만 준비 차단한다.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US20",
+      "title": "보완 정보 재사용",
+      "route_refs": [
+        "W02",
+        "A11",
+        "A12",
+        "A15"
+      ],
+      "client_action_refs": [
+        "D-021",
+        "B-018",
+        "B-022",
+        "B-026"
+      ],
+      "acceptance": "업무에만 사용하거나 명시 선택한 DRAFT/LATEST에 저장하며 타 범위 자동 변경 금지.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US21",
+      "title": "정보 준비 다시 요청",
+      "route_refs": [
+        "W02",
+        "W05"
+      ],
+      "client_action_refs": [
+        "N04",
+        "C-013",
+        "C-003",
+        "C-004",
+        "C-005",
+        "C-006",
+        "C-007"
+      ],
+      "acceptance": "정확 새 준비 요청과 검증, 종료된 외부 실행의 재개가 아님.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US22",
+      "title": "외부 플랫폼 인증 및 권한 확인",
+      "route_refs": [
+        "W03",
+        "W01",
+        "W02"
+      ],
+      "client_action_refs": [
+        "E-003",
+        "E-005",
+        "E-012",
+        "N07",
+        "C-003",
+        "C-004",
+        "C-005",
+        "C-006",
+        "C-007",
+        "C-013"
+      ],
+      "acceptance": "공개 무인증 조회와 인증 필요 경로를 구별하고 실제 임시 세션·정확 계정·권한을 확인한다. 불충족/불명은 효과 차단, 비밀 보존 금지.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US23",
+      "title": "외부 계정 연결 및 조회",
+      "route_refs": [
+        "A19",
+        "A20",
+        "W03"
+      ],
+      "client_action_refs": [
+        "E-014",
+        "E-018"
+      ],
+      "acceptance": "명시적 연결과 인증 세션을 구별하고 정확 계정 관계만 관리한다. 조회만으로 외부 로그인 또는 연결 성립을 강제하지 않는다.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US24",
+      "title": "기존 외부 등록물 탐색·식별",
+      "route_refs": [
+        "A22",
+        "W03",
+        "W02"
+      ],
+      "client_action_refs": [
+        "F-001",
+        "F-005",
+        "F-006",
+        "F-013",
+        "N09",
+        "N08"
+      ],
+      "acceptance": "목록/직접 단서를 정확 대상과 권한 근거로 확인한다. 유사 제목 또는 사용자 진술만으로 대상/권한을 확정하지 않는다.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US25",
+      "title": "외부 등록물 관리 연결",
+      "route_refs": [
+        "A23",
+        "A22"
+      ],
+      "client_action_refs": [
+        "F-014",
+        "F-005",
+        "F-006"
+      ],
+      "acceptance": "명시적 정확 레슨-외부 대상 연결을 검증해 성립시키며 외부 변경 및 반영값 확인과 독립이다.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US26",
+      "title": "외부 정보 가져오기",
+      "route_refs": [
+        "A22",
+        "W01",
+        "W05",
+        "A11",
+        "A12"
+      ],
+      "client_action_refs": [
+        "F-018",
+        "F-021",
+        "F-019",
+        "F-005",
+        "F-006",
+        "B-001",
+        "B-022"
+      ],
+      "acceptance": "확인된 출처와 명시 선택 필드만 편집 문맥에 적용한다. 최신본 저장은 별도, 외부 대상 변경 없음.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US27",
+      "title": "미리보기 이용 설정",
+      "route_refs": [
+        "A05",
+        "A06",
+        "W05"
+      ],
+      "client_action_refs": [
+        "N26",
+        "A-019",
+        "G-006"
+      ],
+      "acceptance": "정확 계정 설정 조회·변경과 저장 결과를 제공하며 필요한 명시 승인은 생략하지 않는다.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US28",
+      "title": "적용 예정 정보와 영향 확인",
+      "route_refs": [
+        "W05"
+      ],
+      "client_action_refs": [
+        "G-006"
+      ],
+      "acceptance": "예상 표현과 실제 외부 변경 없는 공식 미리보기를 구별한다. 변경·승인·실행은 자동 발생하지 않는다.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US29",
+      "title": "정보·실행 범위 승인",
+      "route_refs": [
+        "W02",
+        "W05",
+        "W04"
+      ],
+      "client_action_refs": [
+        "G-009",
+        "G-010",
+        "G-011",
+        "G-007",
+        "G-020",
+        "N04",
+        "C-013"
+      ],
+      "acceptance": "정보가 필요한 효과에만 정보 승인, 변경에는 정확 범위 승인. 실질 변경 시 재검증·재승인하고 수락 이후 고정값을 교체하지 않는다.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US30",
+      "title": "개별·일괄 업무 실행 요청 및 수락 확인",
+      "route_refs": [
+        "W04",
+        "W05",
+        "A15",
+        "A17"
+      ],
+      "client_action_refs": [
+        "G-101",
+        "G-009",
+        "G-010"
+      ],
+      "acceptance": "명시 요청의 필요한 검증 후 정확 개별 목표만 수락한다. 동일 명령 결과 재사용/충돌 거부, 고정 근거 및 실행 단위 초기화, 시작 직전 조건 재검증.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US31",
+      "title": "신규 외부 레슨 등록 대행",
+      "route_refs": [
+        "W01",
+        "W02",
+        "W03",
+        "W04",
+        "W05"
+      ],
+      "client_action_refs": [
+        "C-003",
+        "C-004",
+        "C-005",
+        "C-006",
+        "C-007",
+        "C-013",
+        "G-009",
+        "G-010",
+        "G-101",
+        "H-013",
+        "J-007"
+      ],
+      "acceptance": "정확 승인 효과만 수행한다. 신규 생성과 관계 추가, 저장·제출·공개는 플랫폼 목표별로 구별하며 신규 대상 대응 근거를 포함해 완료 판정한다.",
+      "external_goal_refs": [
+        "PL01-R01",
+        "PL02-R01",
+        "PL03-R01",
+        "PL04-R01",
+        "PL05-R01",
+        "PL06-R01",
+        "PL07-R01"
+      ]
+    },
+    {
+      "id": "US32",
+      "title": "외부 레슨 정보 수정·노출 갱신",
+      "route_refs": [
+        "W01",
+        "W02",
+        "W03",
+        "W04",
+        "W05"
+      ],
+      "client_action_refs": [
+        "C-003",
+        "C-004",
+        "C-005",
+        "C-006",
+        "C-007",
+        "C-013",
+        "G-009",
+        "G-010",
+        "G-101",
+        "H-013"
+      ],
+      "acceptance": "저장/재제출/공개 반영/동일 게시물 노출 갱신을 정확 목표별로 구별하고 관련 없는 대상 및 신규 생성은 금지한다.",
+      "external_goal_refs": [
+        "PL01-U01",
+        "PL01-U02",
+        "PL01-U03",
+        "PL02-U01",
+        "PL02-U02",
+        "PL02-U03",
+        "PL03-U01",
+        "PL04-U01",
+        "PL05-U01",
+        "PL05-U02",
+        "PL05-U03",
+        "PL06-U01",
+        "PL07-U01"
+      ]
+    },
+    {
+      "id": "US33",
+      "title": "외부 레슨 삭제 대행",
+      "route_refs": [
+        "A31",
+        "W01",
+        "W02",
+        "W03",
+        "W04",
+        "W05"
+      ],
+      "client_action_refs": [
+        "C-003",
+        "C-004",
+        "C-005",
+        "C-006",
+        "C-007",
+        "C-013",
+        "G-009",
+        "G-010",
+        "G-101",
+        "H-013"
+      ],
+      "acceptance": "삭제 효과 명시 승인 후 정확 대상의 실제 삭제/부재와 업무 인과를 확인한다. 내부 레슨·관리 관계·다른 반영 범위를 자동 삭제하지 않는다.",
+      "external_goal_refs": [
+        "PL01-D01",
+        "PL02-D01",
+        "PL03-D01",
+        "PL04-D01",
+        "PL05-D01",
+        "PL06-D01",
+        "PL07-D01"
+      ]
+    },
+    {
+      "id": "US34",
+      "title": "외부 등록물 정보 조회",
+      "route_refs": [
+        "W01",
+        "W02",
+        "W03",
+        "W04",
+        "W05",
+        "A32"
+      ],
+      "client_action_refs": [
+        "I-001",
+        "G-101"
+      ],
+      "acceptance": "명시 조회 목표의 정확 요청/범위 고정 및 수락과 사전 지원 조회를 구별한다. 변경 승인이나 LATEST 없이 허용 조회 가능, 부재/비적용/불명/부분 확인 구분.",
+      "external_goal_refs": [
+        "PL01-Q01",
+        "PL02-Q01",
+        "PL03-Q01",
+        "PL04-Q01",
+        "PL05-Q01",
+        "PL06-Q01",
+        "PL07-Q01"
+      ]
+    },
+    {
+      "id": "US35",
+      "title": "등록 관련 추가 외부 업무",
+      "route_refs": [
+        "W01",
+        "W02",
+        "W03",
+        "W04",
+        "W05"
+      ],
+      "client_action_refs": [
+        "N22-P",
+        "N22-R",
+        "N22-O",
+        "N20-S",
+        "N21",
+        "N20-Q",
+        "C-003",
+        "C-004",
+        "C-005",
+        "C-006",
+        "C-007",
+        "C-013",
+        "G-009",
+        "G-010",
+        "G-101",
+        "H-013"
+      ],
+      "acceptance": "정확 목적별 효과/조회와 승인·완료 조건을 구별하며 내부 DRAFT/실행 취소와 혼동하지 않는다. 실제 지원 미확인, 임의 수행 금지.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US36",
+      "title": "필수 사용자 직접 수행",
+      "route_refs": [
+        "W04",
+        "W05"
+      ],
+      "client_action_refs": [
+        "H-013",
+        "G-101"
+      ],
+      "acceptance": "직접 수행과 자체 시스템 수행은 동일 효과의 대체 경로이며 중복 실행 금지. 인증 입력/업무 효과와 결과 확인은 분리한다.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US37",
+      "title": "업무 진행 확인",
+      "route_refs": [
+        "W05",
+        "W06",
+        "A17"
+      ],
+      "client_action_refs": [
+        "J-001"
+      ],
+      "acceptance": "정확 수락 업무 단계·개별 목표 결과·필요 조치를 구별하며 조회가 외부 실행을 유발하지 않는다.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US38",
+      "title": "업무 결과 및 확인 근거",
+      "route_refs": [
+        "W05",
+        "A17",
+        "A25",
+        "A32"
+      ],
+      "client_action_refs": [
+        "J-007",
+        "N13",
+        "N14"
+      ],
+      "acceptance": "응답·시도·실제 효과·완료를 구별하고 정확 목표별 근거에 따라 종료한다. 종료 수락 목표만 집계, 진행·미수락 별도. 심사 등 외부 후속 사건 자동 모니터링 없음.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US39",
+      "title": "통합 관리 및 반영 정보 확인",
+      "route_refs": [
+        "A17",
+        "A18",
+        "A32"
+      ],
+      "client_action_refs": [
+        "J-010"
+      ],
+      "acceptance": "독립 확인된 정확 대상별 APPLIED만 갱신하고 오래되거나 상충·불명인 조회는 기존 확인값을 보호한다. 현재 확인 여부/시점 구별.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US40",
+      "title": "업무 운영 기록 확인",
+      "route_refs": [
+        "A25",
+        "W05",
+        "A18"
+      ],
+      "client_action_refs": [
+        "J-008",
+        "N13",
+        "N14"
+      ],
+      "acceptance": "허용된 비민감 업무 근거를 기록·제공하며 과거 전체 레슨 사본 또는 인증 비밀을 요구하지 않는다.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US41",
+      "title": "업무 오류 및 중복 위험 확인",
+      "route_refs": [
+        "W05",
+        "A17",
+        "A25",
+        "A16"
+      ],
+      "client_action_refs": [
+        "J-014",
+        "J-007",
+        "N23"
+      ],
+      "acceptance": "정확 영향 효과를 차단하고 확인된 값과 결과를 보존한다. 불명 효과 중복 변경 금지, 계속/재시도 정책 미결.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US42",
+      "title": "종료 결과 미확인 해소",
+      "route_refs": [
+        "W01",
+        "W02",
+        "W03",
+        "W04",
+        "W05",
+        "A25",
+        "A32"
+      ],
+      "client_action_refs": [
+        "J-015",
+        "J-007"
+      ],
+      "acceptance": "새 조회 및 근거에 따라 원래 UNKNOWN만 해소하며 ENDED 유지. 근거 부족이면 UNKNOWN 유지, 기존 효과 재실행 없음.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US43",
+      "title": "후속 업무 요청",
+      "route_refs": [
+        "W01",
+        "W02",
+        "W04",
+        "W05",
+        "A17"
+      ],
+      "client_action_refs": [
+        "N15",
+        "J-019",
+        "C-003",
+        "C-004",
+        "C-005",
+        "C-006",
+        "C-007",
+        "C-013",
+        "G-101"
+      ],
+      "acceptance": "새 정확 목표·대상에 대해 준비와 승인·수락을 새로 검증한다. 기존 성공 목표 자동 반복 또는 불명 효과 재쓰기 금지.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US44",
+      "title": "대행 불가 직접 절차 안내",
+      "route_refs": [
+        "A16",
+        "W05"
+      ],
+      "client_action_refs": [
+        "N23",
+        "J-014"
+      ],
+      "acceptance": "정확 불가/보류 이유와 확인된 절차·필요 정보·미확인 범위를 제공한다. 실제 대행 완료나 권한 부여 아님.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US45",
+      "title": "레슨 삭제",
+      "route_refs": [
+        "A26",
+        "A27",
+        "A15"
+      ],
+      "client_action_refs": [
+        "K-001",
+        "K-004"
+      ],
+      "acceptance": "정확 레슨 삭제 영향과 외부 등록물 잔존을 확인하고 필요한 하위 정리 완료 후 논리 삭제한다. 외부 삭제와 실제 파기 독립.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US46",
+      "title": "외부 연결 해제·재연결",
+      "route_refs": [
+        "A19",
+        "A20",
+        "A33",
+        "A21",
+        "A23",
+        "A34",
+        "A24"
+      ],
+      "client_action_refs": [
+        "K-010",
+        "K-013",
+        "K-017",
+        "E-014",
+        "F-014"
+      ],
+      "acceptance": "정확 연결만 종료하고 관련 범위·세션/반영 정보를 정리한다. 재연결은 새 명시 의사와 현재 증거, 외부 대상 자체 삭제 없음.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US47",
+      "title": "자체 계정 삭제",
+      "route_refs": [
+        "A28",
+        "A29",
+        "A33",
+        "A21",
+        "A34",
+        "A24"
+      ],
+      "client_action_refs": [
+        "K-019",
+        "K-022",
+        "K-010",
+        "K-013"
+      ],
+      "acceptance": "명시 삭제 수락 후 접근을 차단하고 필요한 소유 객체/참조 정리 확인 시 논리 삭제를 확정한다. 보존/파기 정책과 외부 삭제 별도.",
+      "external_goal_refs": []
+    },
+    {
+      "id": "US48",
+      "title": "외부 접근 철회 및 세션 폐기",
+      "route_refs": [
+        "A30",
+        "W03"
+      ],
+      "client_action_refs": [
+        "N17"
+      ],
+      "acceptance": "정확 세션을 사용 불가로 만든 뒤 실제 비밀 폐기를 확인한다. 외부 서버 철회는 공식 허용 경로만, 사용 차단만으로 폐기 성공 처리 금지.",
+      "external_goal_refs": []
+    }
+  ],
+  "ui_stories": [
+    {
+      "id": "US01",
+      "screen_refs": [
+        "UI01"
+      ],
+      "route_refs": [
+        "A01"
+      ]
+    },
+    {
+      "id": "US02",
+      "screen_refs": [
+        "UI01"
+      ],
+      "route_refs": [
+        "A02"
+      ]
+    },
+    {
+      "id": "US03",
+      "screen_refs": [
+        "UI08"
+      ],
+      "route_refs": [
+        "A05",
+        "A06"
+      ]
+    },
+    {
+      "id": "US04",
+      "screen_refs": [
+        "UI01"
+      ],
+      "route_refs": [
+        "A03",
+        "A02"
+      ]
+    },
+    {
+      "id": "US05",
+      "screen_refs": [
+        "UI08"
+      ],
+      "route_refs": [
+        "A04"
+      ]
+    },
+    {
+      "id": "US06",
+      "screen_refs": [
+        "UI04"
+      ],
+      "route_refs": [
+        "A11",
+        "A12",
+        "A14"
+      ]
+    },
+    {
+      "id": "US07",
+      "screen_refs": [
+        "UI02",
+        "UI03"
+      ],
+      "route_refs": [
+        "A07",
+        "A09",
+        "A10",
+        "A18"
+      ]
+    },
+    {
+      "id": "US08",
+      "screen_refs": [
+        "UI03",
+        "UI04",
+        "UI02"
+      ],
+      "route_refs": [
+        "A09",
+        "A10",
+        "A11",
+        "A07"
+      ]
+    },
+    {
+      "id": "US09",
+      "screen_refs": [
+        "UI04"
+      ],
+      "route_refs": [
+        "A14",
+        "A11",
+        "A12"
+      ]
+    },
+    {
+      "id": "US10",
+      "screen_refs": [
+        "UI04"
+      ],
+      "route_refs": [
+        "A11",
+        "A10",
+        "A15"
+      ]
+    },
+    {
+      "id": "US11",
+      "screen_refs": [
+        "UI02",
+        "UI04"
+      ],
+      "route_refs": [
+        "A07",
+        "A10",
+        "A09"
+      ]
+    },
+    {
+      "id": "US12",
+      "screen_refs": [
+        "UI04"
+      ],
+      "route_refs": [
+        "A12",
+        "A15"
+      ]
+    },
+    {
+      "id": "US13",
+      "screen_refs": [
+        "UI03",
+        "UI04"
+      ],
+      "route_refs": [
+        "A13",
+        "A10"
+      ]
+    },
+    {
+      "id": "US14",
+      "screen_refs": [
+        "UI04"
+      ],
+      "route_refs": [
+        "A10",
+        "A09",
+        "A11",
+        "A12",
+        "A15"
+      ]
+    },
+    {
+      "id": "US15",
+      "screen_refs": [
+        "UI05"
+      ],
+      "route_refs": [
+        "A16",
+        "W05"
+      ]
+    },
+    {
+      "id": "US16",
+      "screen_refs": [
+        "UI02",
+        "UI03",
+        "UI05",
+        "UI06"
+      ],
+      "route_refs": [
+        "A16",
+        "W01",
+        "W02",
+        "W06"
+      ]
+    },
+    {
+      "id": "US17",
+      "screen_refs": [
+        "UI05"
+      ],
+      "route_refs": [
+        "W01",
+        "W02",
+        "A12"
+      ]
+    },
+    {
+      "id": "US18",
+      "screen_refs": [
+        "UI04",
+        "UI05"
+      ],
+      "route_refs": [
+        "A35",
+        "W01",
+        "W02",
+        "A11",
+        "W05"
+      ]
+    },
+    {
+      "id": "US19",
+      "screen_refs": [
+        "UI05"
+      ],
+      "route_refs": [
+        "W02",
+        "W05"
+      ]
+    },
+    {
+      "id": "US20",
+      "screen_refs": [
+        "UI04",
+        "UI05"
+      ],
+      "route_refs": [
+        "W02",
+        "A11",
+        "A12",
+        "A15"
+      ]
+    },
+    {
+      "id": "US21",
+      "screen_refs": [
+        "UI05",
+        "UI06"
+      ],
+      "route_refs": [
+        "W02",
+        "W05"
+      ]
+    },
+    {
+      "id": "US22",
+      "screen_refs": [
+        "UI05",
+        "UI08"
+      ],
+      "route_refs": [
+        "W03",
+        "W01",
+        "W02"
+      ]
+    },
+    {
+      "id": "US23",
+      "screen_refs": [
+        "UI03",
+        "UI05",
+        "UI08"
+      ],
+      "route_refs": [
+        "A19",
+        "A20",
+        "W03"
+      ]
+    },
+    {
+      "id": "US24",
+      "screen_refs": [
+        "UI05"
+      ],
+      "route_refs": [
+        "A22",
+        "W03",
+        "W02"
+      ]
+    },
+    {
+      "id": "US25",
+      "screen_refs": [
+        "UI03",
+        "UI05",
+        "UI08"
+      ],
+      "route_refs": [
+        "A23",
+        "A22"
+      ]
+    },
+    {
+      "id": "US26",
+      "screen_refs": [
+        "UI03",
+        "UI04",
+        "UI05"
+      ],
+      "route_refs": [
+        "A22",
+        "W01",
+        "W05",
+        "A11",
+        "A12"
+      ]
+    },
+    {
+      "id": "US27",
+      "screen_refs": [
+        "UI08",
+        "UI05"
+      ],
+      "route_refs": [
+        "A05",
+        "A06",
+        "W05"
+      ]
+    },
+    {
+      "id": "US28",
+      "screen_refs": [
+        "UI05"
+      ],
+      "route_refs": [
+        "W05"
+      ]
+    },
+    {
+      "id": "US29",
+      "screen_refs": [
+        "UI05"
+      ],
+      "route_refs": [
+        "W02",
+        "W05",
+        "W04"
+      ]
+    },
+    {
+      "id": "US30",
+      "screen_refs": [
+        "UI05",
+        "UI06",
+        "UI07"
+      ],
+      "route_refs": [
+        "W04",
+        "W05",
+        "A15",
+        "A17"
+      ]
+    },
+    {
+      "id": "US31",
+      "screen_refs": [
+        "UI05",
+        "UI07"
+      ],
+      "route_refs": [
+        "W01",
+        "W02",
+        "W03",
+        "W04",
+        "W05"
+      ]
+    },
+    {
+      "id": "US32",
+      "screen_refs": [
+        "UI05",
+        "UI07"
+      ],
+      "route_refs": [
+        "W01",
+        "W02",
+        "W03",
+        "W04",
+        "W05"
+      ]
+    },
+    {
+      "id": "US33",
+      "screen_refs": [
+        "UI03",
+        "UI05",
+        "UI07"
+      ],
+      "route_refs": [
+        "A31",
+        "W01",
+        "W02",
+        "W03",
+        "W04",
+        "W05"
+      ]
+    },
+    {
+      "id": "US34",
+      "screen_refs": [
+        "UI03",
+        "UI05",
+        "UI07"
+      ],
+      "route_refs": [
+        "W01",
+        "W02",
+        "W03",
+        "W04",
+        "W05",
+        "A32"
+      ]
+    },
+    {
+      "id": "US35",
+      "screen_refs": [
+        "UI05",
+        "UI07"
+      ],
+      "route_refs": [
+        "W01",
+        "W02",
+        "W03",
+        "W04",
+        "W05"
+      ]
+    },
+    {
+      "id": "US36",
+      "screen_refs": [
+        "UI05",
+        "UI07"
+      ],
+      "route_refs": [
+        "W04",
+        "W05"
+      ]
+    },
+    {
+      "id": "US37",
+      "screen_refs": [
+        "UI06",
+        "UI07"
+      ],
+      "route_refs": [
+        "W05",
+        "W06",
+        "A17"
+      ]
+    },
+    {
+      "id": "US38",
+      "screen_refs": [
+        "UI06",
+        "UI07"
+      ],
+      "route_refs": [
+        "W05",
+        "A17",
+        "A25",
+        "A32"
+      ]
+    },
+    {
+      "id": "US39",
+      "screen_refs": [
+        "UI02",
+        "UI03",
+        "UI07"
+      ],
+      "route_refs": [
+        "A17",
+        "A18",
+        "A32"
+      ]
+    },
+    {
+      "id": "US40",
+      "screen_refs": [
+        "UI03",
+        "UI07"
+      ],
+      "route_refs": [
+        "A25",
+        "W05",
+        "A18"
+      ]
+    },
+    {
+      "id": "US41",
+      "screen_refs": [
+        "UI05",
+        "UI06",
+        "UI07"
+      ],
+      "route_refs": [
+        "W05",
+        "A17",
+        "A25",
+        "A16"
+      ]
+    },
+    {
+      "id": "US42",
+      "screen_refs": [
+        "UI05",
+        "UI07"
+      ],
+      "route_refs": [
+        "W01",
+        "W02",
+        "W03",
+        "W04",
+        "W05",
+        "A25",
+        "A32"
+      ]
+    },
+    {
+      "id": "US43",
+      "screen_refs": [
+        "UI03",
+        "UI05",
+        "UI06",
+        "UI07"
+      ],
+      "route_refs": [
+        "W01",
+        "W02",
+        "W04",
+        "W05",
+        "A17"
+      ]
+    },
+    {
+      "id": "US44",
+      "screen_refs": [
+        "UI05",
+        "UI06",
+        "UI07"
+      ],
+      "route_refs": [
+        "A16",
+        "W05"
+      ]
+    },
+    {
+      "id": "US45",
+      "screen_refs": [
+        "UI03"
+      ],
+      "route_refs": [
+        "A26",
+        "A27",
+        "A15"
+      ]
+    },
+    {
+      "id": "US46",
+      "screen_refs": [
+        "UI03",
+        "UI05",
+        "UI08"
+      ],
+      "route_refs": [
+        "A19",
+        "A20",
+        "A33",
+        "A21",
+        "A23",
+        "A34",
+        "A24"
+      ]
+    },
+    {
+      "id": "US47",
+      "screen_refs": [
+        "UI08"
+      ],
+      "route_refs": [
+        "A28",
+        "A29",
+        "A33",
+        "A21",
+        "A34",
+        "A24"
+      ]
+    },
+    {
+      "id": "US48",
+      "screen_refs": [
+        "UI07",
+        "UI08"
+      ],
+      "route_refs": [
+        "A30",
+        "W03"
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "id": "UI01",
+      "name": "자체 인증",
+      "routes": [
+        "A01",
+        "A02",
+        "A03"
+      ],
+      "stories": [
+        "US01",
+        "US02",
+        "US04"
+      ]
+    },
+    {
+      "id": "UI02",
+      "name": "내 레슨 목록",
+      "routes": [
+        "A07"
+      ],
+      "stories": [
+        "US07",
+        "US11",
+        "US16",
+        "US39"
+      ]
+    },
+    {
+      "id": "UI03",
+      "name": "레슨 상세",
+      "routes": [
+        "A09",
+        "A10",
+        "A13",
+        "A17",
+        "A18",
+        "A19",
+        "A23",
+        "A24",
+        "A26",
+        "A27",
+        "A31",
+        "A32",
+        "A34",
+        "W01",
+        "W06"
+      ],
+      "stories": [
+        "US07",
+        "US08",
+        "US13",
+        "US16",
+        "US23",
+        "US25",
+        "US26",
+        "US33",
+        "US34",
+        "US39",
+        "US40",
+        "US43",
+        "US45",
+        "US46"
+      ]
+    },
+    {
+      "id": "UI04",
+      "name": "레슨 작성·편집",
+      "routes": [
+        "A09",
+        "A10",
+        "A11",
+        "A12",
+        "A13",
+        "A14",
+        "A15",
+        "A35",
+        "W01",
+        "W02"
+      ],
+      "stories": [
+        "US06",
+        "US08",
+        "US09",
+        "US10",
+        "US11",
+        "US12",
+        "US13",
+        "US14",
+        "US18",
+        "US20",
+        "US26"
+      ]
+    },
+    {
+      "id": "UI05",
+      "name": "외부 업무 준비 공간",
+      "routes": [
+        "A09",
+        "A11",
+        "A12",
+        "A15",
+        "A16",
+        "A19",
+        "A20",
+        "A22",
+        "A23",
+        "A31",
+        "A32",
+        "A35",
+        "W01",
+        "W02",
+        "W03",
+        "W04",
+        "W05"
+      ],
+      "stories": [
+        "US15",
+        "US16",
+        "US17",
+        "US18",
+        "US19",
+        "US20",
+        "US21",
+        "US22",
+        "US23",
+        "US24",
+        "US25",
+        "US26",
+        "US28",
+        "US29",
+        "US30",
+        "US31",
+        "US32",
+        "US33",
+        "US34",
+        "US35",
+        "US36",
+        "US41",
+        "US42",
+        "US43",
+        "US44",
+        "US46"
+      ]
+    },
+    {
+      "id": "UI06",
+      "name": "외부 업무 목록",
+      "routes": [
+        "W06",
+        "W05",
+        "A17",
+        "A16"
+      ],
+      "stories": [
+        "US16",
+        "US21",
+        "US30",
+        "US37",
+        "US38",
+        "US41",
+        "US43",
+        "US44"
+      ]
+    },
+    {
+      "id": "UI07",
+      "name": "업무 진행·결과 상세",
+      "routes": [
+        "W05",
+        "W06",
+        "A15",
+        "A17",
+        "A18",
+        "A25",
+        "A30",
+        "A32",
+        "A16",
+        "W01",
+        "W04"
+      ],
+      "stories": [
+        "US30",
+        "US31",
+        "US32",
+        "US33",
+        "US34",
+        "US35",
+        "US36",
+        "US37",
+        "US38",
+        "US39",
+        "US40",
+        "US41",
+        "US42",
+        "US43",
+        "US44",
+        "US48"
+      ]
+    },
+    {
+      "id": "UI08",
+      "name": "설정·연결 관리",
+      "routes": [
+        "A04",
+        "A05",
+        "A06",
+        "A19",
+        "A20",
+        "A21",
+        "A23",
+        "A24",
+        "A28",
+        "A29",
+        "A30",
+        "A33",
+        "A34",
+        "W03"
+      ],
+      "stories": [
+        "US03",
+        "US05",
+        "US22",
+        "US23",
+        "US25",
+        "US27",
+        "US46",
+        "US47",
+        "US48"
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "id": "UIX01",
+      "parents": [
+        "UI05",
+        "UI08"
+      ],
+      "routes": [
+        "W03",
+        "A20"
+      ]
+    },
+    {
+      "id": "UIX02",
+      "parents": [
+        "UI04",
+        "UI05"
+      ],
+      "routes": [
+        "A09",
+        "A10",
+        "A11",
+        "A12",
+        "A15"
+      ]
+    },
+    {
+      "id": "UIX03",
+      "parents": [
+        "UI03",
+        "UI04",
+        "UI05",
+        "UI07",
+        "UI08"
+      ],
+      "routes": [
+        "A13",
+        "A21",
+        "A24",
+        "A26",
+        "A27",
+        "A28",
+        "A29",
+        "A30",
+        "A31",
+        "A33",
+        "A34",
+        "W04"
+      ]
+    },
+    {
+      "id": "UIX04",
+      "parents": [
+        "UI03",
+        "UI05",
+        "UI07"
+      ],
+      "routes": [
+        "A18",
+        "A25",
+        "A32",
+        "W05"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "A-001",
+      "stories": [
+        "US01"
+      ],
+      "screens": [
+        "UI01"
+      ],
+      "api_refs": [
+        "A01"
+      ]
+    },
+    {
+      "id": "A-002",
+      "stories": [
+        "US01"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "A-003",
+      "stories": [
+        "US01"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "A-004",
+      "stories": [
+        "US02",
+        "US04"
+      ],
+      "screens": [
+        "UI01"
+      ],
+      "api_refs": [
+        "A02"
+      ]
+    },
+    {
+      "id": "A-005",
+      "stories": [
+        "US02",
+        "US04"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "A-006",
+      "stories": [
+        "US02",
+        "US04"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "A-007",
+      "stories": [
+        "US01",
+        "US02",
+        "US03",
+        "US04"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "A-008",
+      "stories": [
+        "US01",
+        "US02",
+        "US03",
+        "US07",
+        "US08",
+        "US11",
+        "US13",
+        "US23",
+        "US27",
+        "US37",
+        "US39",
+        "US40"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "A-009",
+      "stories": [
+        "US03"
+      ],
+      "screens": [
+        "UI08"
+      ],
+      "api_refs": [
+        "A05"
+      ]
+    },
+    {
+      "id": "A-010",
+      "stories": [
+        "US03"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "A-011",
+      "stories": [
+        "US03"
+      ],
+      "screens": [
+        "UI08"
+      ],
+      "api_refs": [
+        "A06"
+      ]
+    },
+    {
+      "id": "A-012",
+      "stories": [
+        "US03"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "A-013",
+      "stories": [
+        "US03"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "A-014",
+      "stories": [
+        "US04"
+      ],
+      "screens": [
+        "UI01"
+      ],
+      "api_refs": [
+        "A03"
+      ]
+    },
+    {
+      "id": "A-015",
+      "stories": [
+        "US04"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "A-016",
+      "stories": [
+        "US04"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "A-017",
+      "stories": [
+        "US05"
+      ],
+      "screens": [
+        "UI08"
+      ],
+      "api_refs": [
+        "A04"
+      ]
+    },
+    {
+      "id": "A-018",
+      "stories": [
+        "US05"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "A-019",
+      "stories": [
+        "US27"
+      ],
+      "screens": [
+        "UI08"
+      ],
+      "api_refs": [
+        "A06"
+      ]
+    },
+    {
+      "id": "A-020",
+      "stories": [
+        "US27"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "A-021",
+      "stories": [
+        "US27"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "N26",
+      "stories": [
+        "US27"
+      ],
+      "screens": [
+        "UI08"
+      ],
+      "api_refs": [
+        "A05"
+      ]
+    },
+    {
+      "id": "A-101",
+      "stories": [
+        "US01",
+        "US03",
+        "US04"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "A-102",
+      "stories": [
+        "US27"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "B-001",
+      "stories": [
+        "US06",
+        "US18",
+        "US26"
+      ],
+      "screens": [
+        "UI04",
+        "UI05",
+        "UI03"
+      ],
+      "api_refs": [
+        "A11",
+        "A12"
+      ]
+    },
+    {
+      "id": "B-002",
+      "stories": [
+        "US06",
+        "US09"
+      ],
+      "screens": [
+        "UI04"
+      ],
+      "api_refs": [
+        "A14",
+        "A11"
+      ]
+    },
+    {
+      "id": "B-004",
+      "stories": [
+        "US06",
+        "US09"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "B-005",
+      "stories": [
+        "US09"
+      ],
+      "screens": [
+        "UI04"
+      ],
+      "api_refs": [
+        "A14"
+      ]
+    },
+    {
+      "id": "B-006",
+      "stories": [
+        "US06",
+        "US09"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "B-007",
+      "stories": [
+        "US07",
+        "US08",
+        "US11"
+      ],
+      "screens": [
+        "UI02",
+        "UI03",
+        "UI04"
+      ],
+      "api_refs": [
+        "A07"
+      ]
+    },
+    {
+      "id": "B-008",
+      "stories": [
+        "US07",
+        "US08",
+        "US11"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "B-009",
+      "stories": [
+        "US07",
+        "US08",
+        "US11"
+      ],
+      "screens": [
+        "UI02",
+        "UI03",
+        "UI04"
+      ],
+      "api_refs": [
+        "A09",
+        "A10",
+        "A18"
+      ]
+    },
+    {
+      "id": "B-010",
+      "stories": [
+        "US07",
+        "US08",
+        "US11"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "B-011",
+      "stories": [
+        "US07",
+        "US08",
+        "US11"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "B-012",
+      "stories": [
+        "US08"
+      ],
+      "screens": [
+        "UI03",
+        "UI04"
+      ],
+      "api_refs": [
+        "A11"
+      ]
+    },
+    {
+      "id": "B-013",
+      "stories": [
+        "US08"
+      ],
+      "screens": [
+        "UI03",
+        "UI04"
+      ],
+      "api_refs": [
+        "A11"
+      ]
+    },
+    {
+      "id": "B-014",
+      "stories": [
+        "US08"
+      ],
+      "screens": [
+        "UI03",
+        "UI04"
+      ],
+      "api_refs": [
+        "A11"
+      ]
+    },
+    {
+      "id": "B-015",
+      "stories": [
+        "US09"
+      ],
+      "screens": [
+        "UI04"
+      ],
+      "api_refs": [
+        "A11"
+      ]
+    },
+    {
+      "id": "B-016",
+      "stories": [
+        "US09"
+      ],
+      "screens": [
+        "UI04"
+      ],
+      "api_refs": [
+        "A11"
+      ]
+    },
+    {
+      "id": "B-017",
+      "stories": [
+        "US08"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "B-018",
+      "stories": [
+        "US06",
+        "US09",
+        "US10",
+        "US14",
+        "US20"
+      ],
+      "screens": [
+        "UI04",
+        "UI05"
+      ],
+      "api_refs": [
+        "A11"
+      ]
+    },
+    {
+      "id": "B-019",
+      "stories": [
+        "US06",
+        "US08",
+        "US09",
+        "US10",
+        "US12",
+        "US14",
+        "US17",
+        "US20",
+        "US26"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "B-020",
+      "stories": [
+        "US06",
+        "US10",
+        "US12",
+        "US26"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "B-021",
+      "stories": [
+        "US06",
+        "US09",
+        "US10",
+        "US14",
+        "US20"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "B-022",
+      "stories": [
+        "US06",
+        "US09",
+        "US12",
+        "US14",
+        "US17",
+        "US20",
+        "US26"
+      ],
+      "screens": [
+        "UI04",
+        "UI05",
+        "UI03"
+      ],
+      "api_refs": [
+        "A12"
+      ]
+    },
+    {
+      "id": "B-023",
+      "stories": [
+        "US06",
+        "US09",
+        "US12",
+        "US14",
+        "US17",
+        "US20",
+        "US26"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "B-024",
+      "stories": [
+        "US06",
+        "US09",
+        "US10",
+        "US12",
+        "US13",
+        "US14",
+        "US17",
+        "US20",
+        "US26"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "B-025",
+      "stories": [
+        "US10",
+        "US12",
+        "US13",
+        "US14",
+        "US20"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "B-026",
+      "stories": [
+        "US10",
+        "US12",
+        "US14",
+        "US20"
+      ],
+      "screens": [
+        "UI04",
+        "UI05"
+      ],
+      "api_refs": [
+        "A10",
+        "A15"
+      ]
+    },
+    {
+      "id": "B-027",
+      "stories": [
+        "US10",
+        "US12",
+        "US14",
+        "US20"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "B-028",
+      "stories": [
+        "US11",
+        "US14"
+      ],
+      "screens": [
+        "UI02",
+        "UI04"
+      ],
+      "api_refs": [
+        "A09",
+        "A10"
+      ]
+    },
+    {
+      "id": "B-029",
+      "stories": [
+        "US09",
+        "US10",
+        "US12"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "B-030",
+      "stories": [
+        "US09",
+        "US10",
+        "US12"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "B-031",
+      "stories": [
+        "US13"
+      ],
+      "screens": [
+        "UI03",
+        "UI04"
+      ],
+      "api_refs": [
+        "A13"
+      ]
+    },
+    {
+      "id": "B-032",
+      "stories": [
+        "US13"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "B-033",
+      "stories": [
+        "US13"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "N01",
+      "stories": [
+        "US06",
+        "US09"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "B-101",
+      "stories": [
+        "US11"
+      ],
+      "screens": [
+        "UI02",
+        "UI04"
+      ],
+      "api_refs": [
+        "A07",
+        "A10"
+      ]
+    },
+    {
+      "id": "B-102",
+      "stories": [
+        "US11"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "B-103",
+      "stories": [
+        "US08",
+        "US10"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "C-001",
+      "stories": [
+        "US15",
+        "US16"
+      ],
+      "screens": [
+        "UI05",
+        "UI02",
+        "UI03",
+        "UI06"
+      ],
+      "api_refs": [
+        "A16"
+      ]
+    },
+    {
+      "id": "C-002",
+      "stories": [
+        "US15",
+        "US16"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "C-003",
+      "stories": [
+        "US16",
+        "US17",
+        "US21",
+        "US22",
+        "US31",
+        "US32",
+        "US33",
+        "US35",
+        "US43"
+      ],
+      "screens": [
+        "UI02",
+        "UI03",
+        "UI05",
+        "UI06",
+        "UI08",
+        "UI07"
+      ],
+      "api_refs": [
+        "W01",
+        "W02"
+      ]
+    },
+    {
+      "id": "C-004",
+      "stories": [
+        "US16",
+        "US17",
+        "US21",
+        "US22",
+        "US31",
+        "US32",
+        "US33",
+        "US35",
+        "US43"
+      ],
+      "screens": [
+        "UI02",
+        "UI03",
+        "UI05",
+        "UI06",
+        "UI08",
+        "UI07"
+      ],
+      "api_refs": [
+        "W01",
+        "W02"
+      ]
+    },
+    {
+      "id": "C-005",
+      "stories": [
+        "US16",
+        "US17",
+        "US21",
+        "US22",
+        "US31",
+        "US32",
+        "US33",
+        "US35",
+        "US43"
+      ],
+      "screens": [
+        "UI02",
+        "UI03",
+        "UI05",
+        "UI06",
+        "UI08",
+        "UI07"
+      ],
+      "api_refs": [
+        "W01",
+        "W02"
+      ]
+    },
+    {
+      "id": "C-006",
+      "stories": [
+        "US16",
+        "US17",
+        "US21",
+        "US22",
+        "US31",
+        "US32",
+        "US33",
+        "US35",
+        "US43"
+      ],
+      "screens": [
+        "UI02",
+        "UI03",
+        "UI05",
+        "UI06",
+        "UI08",
+        "UI07"
+      ],
+      "api_refs": [
+        "W01",
+        "W02"
+      ]
+    },
+    {
+      "id": "C-007",
+      "stories": [
+        "US16",
+        "US17",
+        "US21",
+        "US22",
+        "US31",
+        "US32",
+        "US33",
+        "US35",
+        "US43"
+      ],
+      "screens": [
+        "UI02",
+        "UI03",
+        "UI05",
+        "UI06",
+        "UI08",
+        "UI07"
+      ],
+      "api_refs": [
+        "W01",
+        "W02"
+      ]
+    },
+    {
+      "id": "C-008",
+      "stories": [
+        "US16"
+      ],
+      "screens": [
+        "UI02",
+        "UI03",
+        "UI05",
+        "UI06"
+      ],
+      "api_refs": [
+        "W02"
+      ]
+    },
+    {
+      "id": "C-009",
+      "stories": [
+        "US16",
+        "US17",
+        "US21",
+        "US22",
+        "US29",
+        "US31",
+        "US32",
+        "US33",
+        "US35",
+        "US43"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "C-010",
+      "stories": [
+        "US16",
+        "US17",
+        "US21",
+        "US22",
+        "US31",
+        "US32",
+        "US33",
+        "US35",
+        "US43"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "C-011",
+      "stories": [
+        "US15",
+        "US16",
+        "US44"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "C-012",
+      "stories": [
+        "US16",
+        "US19"
+      ],
+      "screens": [
+        "UI02",
+        "UI03",
+        "UI05",
+        "UI06"
+      ],
+      "api_refs": [
+        "W02"
+      ]
+    },
+    {
+      "id": "C-013",
+      "stories": [
+        "US16",
+        "US17",
+        "US21",
+        "US22",
+        "US29",
+        "US31",
+        "US32",
+        "US33",
+        "US35",
+        "US43"
+      ],
+      "screens": [
+        "UI02",
+        "UI03",
+        "UI05",
+        "UI06",
+        "UI08",
+        "UI07"
+      ],
+      "api_refs": [
+        "W01",
+        "W02"
+      ]
+    },
+    {
+      "id": "C-014",
+      "stories": [
+        "US16",
+        "US19",
+        "US30"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "C-101",
+      "stories": [
+        "US15",
+        "US44"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "N22-P",
+      "stories": [
+        "US35"
+      ],
+      "screens": [
+        "UI05",
+        "UI07"
+      ],
+      "api_refs": [
+        "W01",
+        "W02"
+      ]
+    },
+    {
+      "id": "N22-R",
+      "stories": [
+        "US35"
+      ],
+      "screens": [
+        "UI05",
+        "UI07"
+      ],
+      "api_refs": [
+        "W01",
+        "W02"
+      ]
+    },
+    {
+      "id": "N22-O",
+      "stories": [
+        "US35"
+      ],
+      "screens": [
+        "UI05",
+        "UI07"
+      ],
+      "api_refs": [
+        "W01",
+        "W02"
+      ]
+    },
+    {
+      "id": "D-001",
+      "stories": [
+        "US17",
+        "US18",
+        "US19",
+        "US21",
+        "US28",
+        "US29",
+        "US31",
+        "US32",
+        "US35"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "D-003",
+      "stories": [
+        "US18"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "D-004",
+      "stories": [
+        "US17",
+        "US18",
+        "US19",
+        "US21",
+        "US28",
+        "US29",
+        "US31",
+        "US32",
+        "US35"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "D-005",
+      "stories": [
+        "US17"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "D-006",
+      "stories": [
+        "US17"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "D-007",
+      "stories": [
+        "US17",
+        "US18",
+        "US19",
+        "US21",
+        "US28",
+        "US29",
+        "US31",
+        "US32",
+        "US35"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "D-013",
+      "stories": [
+        "US19"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "D-014",
+      "stories": [
+        "US19"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "D-015",
+      "stories": [
+        "US19"
+      ],
+      "screens": [
+        "UI05"
+      ],
+      "api_refs": [
+        "W02"
+      ]
+    },
+    {
+      "id": "D-016",
+      "stories": [
+        "US17"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "D-017",
+      "stories": [
+        "US19"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "D-018",
+      "stories": [
+        "US19"
+      ],
+      "screens": [
+        "UI05"
+      ],
+      "api_refs": [
+        "W02"
+      ]
+    },
+    {
+      "id": "D-019",
+      "stories": [
+        "US19"
+      ],
+      "screens": [
+        "UI05"
+      ],
+      "api_refs": [
+        "W02"
+      ]
+    },
+    {
+      "id": "D-020",
+      "stories": [
+        "US17",
+        "US18",
+        "US19"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "D-021",
+      "stories": [
+        "US20"
+      ],
+      "screens": [
+        "UI04",
+        "UI05"
+      ],
+      "api_refs": [
+        "A11",
+        "A12",
+        "W02"
+      ]
+    },
+    {
+      "id": "D-022",
+      "stories": [
+        "US20"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "D-024",
+      "stories": [
+        "US17",
+        "US18",
+        "US19",
+        "US21",
+        "US28",
+        "US29",
+        "US31",
+        "US32",
+        "US35"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "D-025",
+      "stories": [
+        "US19"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "N02",
+      "stories": [
+        "US18"
+      ],
+      "screens": [
+        "UI04",
+        "UI05"
+      ],
+      "api_refs": [
+        "W05"
+      ]
+    },
+    {
+      "id": "N03",
+      "stories": [
+        "US18"
+      ],
+      "screens": [
+        "UI04",
+        "UI05"
+      ],
+      "api_refs": [
+        "W02",
+        "A11"
+      ]
+    },
+    {
+      "id": "N04",
+      "stories": [
+        "US21",
+        "US29"
+      ],
+      "screens": [
+        "UI05",
+        "UI06"
+      ],
+      "api_refs": [
+        "W02"
+      ]
+    },
+    {
+      "id": "D-101",
+      "stories": [
+        "US17"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "E-001",
+      "stories": [
+        "US22",
+        "US24",
+        "US34"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "E-002",
+      "stories": [
+        "US22"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "E-003",
+      "stories": [
+        "US22"
+      ],
+      "screens": [
+        "UI05",
+        "UI08"
+      ],
+      "api_refs": [
+        "W03"
+      ]
+    },
+    {
+      "id": "E-004",
+      "stories": [
+        "US22"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "E-005",
+      "stories": [
+        "US22"
+      ],
+      "screens": [
+        "UI05",
+        "UI08"
+      ],
+      "api_refs": [
+        "W03"
+      ]
+    },
+    {
+      "id": "E-006",
+      "stories": [
+        "US22"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "E-007",
+      "stories": [
+        "US22",
+        "US23",
+        "US24",
+        "US34"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "E-009",
+      "stories": [
+        "US22",
+        "US23",
+        "US24",
+        "US34"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "E-010",
+      "stories": [
+        "US22",
+        "US23",
+        "US24",
+        "US34"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "E-011",
+      "stories": [
+        "US22",
+        "US23",
+        "US24",
+        "US34"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "E-012",
+      "stories": [
+        "US22"
+      ],
+      "screens": [
+        "UI05",
+        "UI08"
+      ],
+      "api_refs": [
+        "W03",
+        "W02"
+      ]
+    },
+    {
+      "id": "E-013",
+      "stories": [
+        "US22",
+        "US30",
+        "US48"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "E-014",
+      "stories": [
+        "US23",
+        "US46"
+      ],
+      "screens": [
+        "UI03",
+        "UI05",
+        "UI08"
+      ],
+      "api_refs": [
+        "A20"
+      ]
+    },
+    {
+      "id": "E-015",
+      "stories": [
+        "US23",
+        "US46"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "E-016",
+      "stories": [
+        "US23",
+        "US46"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "E-017",
+      "stories": [
+        "US23",
+        "US46"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "E-018",
+      "stories": [
+        "US23"
+      ],
+      "screens": [
+        "UI03",
+        "UI05",
+        "UI08"
+      ],
+      "api_refs": [
+        "A19"
+      ]
+    },
+    {
+      "id": "E-019",
+      "stories": [
+        "US23"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "E-020",
+      "stories": [],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "E-021",
+      "stories": [
+        "US22",
+        "US30",
+        "US48"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "E-022",
+      "stories": [],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "N06",
+      "stories": [
+        "US22",
+        "US23",
+        "US24",
+        "US34"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "E-101",
+      "stories": [
+        "US22",
+        "US23",
+        "US24",
+        "US34"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "N07",
+      "stories": [
+        "US22"
+      ],
+      "screens": [
+        "UI05",
+        "UI08"
+      ],
+      "api_refs": [
+        "W03"
+      ]
+    },
+    {
+      "id": "F-003",
+      "stories": [
+        "US24"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "F-004",
+      "stories": [
+        "US24"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "F-005",
+      "stories": [
+        "US24",
+        "US25",
+        "US26"
+      ],
+      "screens": [
+        "UI05",
+        "UI03",
+        "UI08",
+        "UI04"
+      ],
+      "api_refs": [
+        "A22",
+        "W02"
+      ]
+    },
+    {
+      "id": "F-006",
+      "stories": [
+        "US24",
+        "US25",
+        "US26"
+      ],
+      "screens": [
+        "UI05",
+        "UI03",
+        "UI08",
+        "UI04"
+      ],
+      "api_refs": [
+        "A22",
+        "W02"
+      ]
+    },
+    {
+      "id": "F-008",
+      "stories": [
+        "US24",
+        "US25",
+        "US26"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "F-009",
+      "stories": [
+        "US24",
+        "US25",
+        "US26"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "F-010",
+      "stories": [
+        "US24",
+        "US25",
+        "US26"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "F-011",
+      "stories": [
+        "US16",
+        "US24",
+        "US25"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "F-012",
+      "stories": [
+        "US24"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "F-013",
+      "stories": [
+        "US24"
+      ],
+      "screens": [
+        "UI05"
+      ],
+      "api_refs": [
+        "W02"
+      ]
+    },
+    {
+      "id": "F-014",
+      "stories": [
+        "US25",
+        "US46"
+      ],
+      "screens": [
+        "UI03",
+        "UI05",
+        "UI08"
+      ],
+      "api_refs": [
+        "A23"
+      ]
+    },
+    {
+      "id": "F-015",
+      "stories": [
+        "US25",
+        "US46"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "F-016",
+      "stories": [
+        "US25",
+        "US46"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "F-017",
+      "stories": [
+        "US25",
+        "US46"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "F-018",
+      "stories": [
+        "US26"
+      ],
+      "screens": [
+        "UI03",
+        "UI04",
+        "UI05"
+      ],
+      "api_refs": [
+        "A22",
+        "W05",
+        "A11"
+      ]
+    },
+    {
+      "id": "F-019",
+      "stories": [
+        "US26"
+      ],
+      "screens": [
+        "UI03",
+        "UI04",
+        "UI05"
+      ],
+      "api_refs": [
+        "A22",
+        "W05",
+        "A11"
+      ]
+    },
+    {
+      "id": "F-020",
+      "stories": [
+        "US26"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "F-021",
+      "stories": [
+        "US26"
+      ],
+      "screens": [
+        "UI03",
+        "UI04",
+        "UI05"
+      ],
+      "api_refs": [
+        "A11"
+      ]
+    },
+    {
+      "id": "F-023",
+      "stories": [
+        "US25"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "N08",
+      "stories": [
+        "US24"
+      ],
+      "screens": [
+        "UI05"
+      ],
+      "api_refs": [
+        "W02"
+      ]
+    },
+    {
+      "id": "N09",
+      "stories": [
+        "US24"
+      ],
+      "screens": [
+        "UI05"
+      ],
+      "api_refs": [
+        "A22",
+        "W03"
+      ]
+    },
+    {
+      "id": "G-001",
+      "stories": [
+        "US28",
+        "US29"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "G-002",
+      "stories": [
+        "US28",
+        "US29"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "G-003",
+      "stories": [
+        "US27",
+        "US28"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "G-004",
+      "stories": [
+        "US28"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "G-005",
+      "stories": [
+        "US27",
+        "US28"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "G-006",
+      "stories": [
+        "US27",
+        "US28"
+      ],
+      "screens": [
+        "UI08",
+        "UI05"
+      ],
+      "api_refs": [
+        "W05"
+      ]
+    },
+    {
+      "id": "G-007",
+      "stories": [
+        "US29"
+      ],
+      "screens": [
+        "UI05"
+      ],
+      "api_refs": [
+        "W02"
+      ]
+    },
+    {
+      "id": "G-008",
+      "stories": [
+        "US29",
+        "US30",
+        "US31",
+        "US32",
+        "US33",
+        "US35"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "G-009",
+      "stories": [
+        "US29",
+        "US30",
+        "US31",
+        "US32",
+        "US33",
+        "US35"
+      ],
+      "screens": [
+        "UI05",
+        "UI06",
+        "UI07",
+        "UI03"
+      ],
+      "api_refs": [
+        "W04"
+      ]
+    },
+    {
+      "id": "G-010",
+      "stories": [
+        "US29",
+        "US30",
+        "US31",
+        "US32",
+        "US33",
+        "US35"
+      ],
+      "screens": [
+        "UI05",
+        "UI06",
+        "UI07",
+        "UI03"
+      ],
+      "api_refs": [
+        "W04"
+      ]
+    },
+    {
+      "id": "G-011",
+      "stories": [
+        "US29"
+      ],
+      "screens": [
+        "UI05"
+      ],
+      "api_refs": [
+        "W02"
+      ]
+    },
+    {
+      "id": "G-012",
+      "stories": [
+        "US29",
+        "US30",
+        "US31",
+        "US32",
+        "US33",
+        "US35"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "G-013",
+      "stories": [
+        "US27",
+        "US28"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "G-014",
+      "stories": [
+        "US29",
+        "US30",
+        "US33"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "G-015",
+      "stories": [
+        "US30",
+        "US34",
+        "US35"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "G-016",
+      "stories": [
+        "US30",
+        "US31",
+        "US32",
+        "US33",
+        "US34",
+        "US35",
+        "US36",
+        "US43"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "G-017",
+      "stories": [
+        "US30",
+        "US31",
+        "US32",
+        "US33",
+        "US34",
+        "US35",
+        "US36",
+        "US43"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "G-018",
+      "stories": [
+        "US30"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "G-019",
+      "stories": [
+        "US29"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "G-021",
+      "stories": [
+        "US30",
+        "US31",
+        "US32",
+        "US33",
+        "US34",
+        "US35",
+        "US36",
+        "US43"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "G-022",
+      "stories": [
+        "US30",
+        "US31",
+        "US32",
+        "US33",
+        "US34",
+        "US35",
+        "US36",
+        "US43"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "G-023",
+      "stories": [
+        "US14",
+        "US30"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "G-024",
+      "stories": [
+        "US14",
+        "US30"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "G-101",
+      "stories": [
+        "US30",
+        "US31",
+        "US32",
+        "US33",
+        "US34",
+        "US35",
+        "US36",
+        "US43"
+      ],
+      "screens": [
+        "UI05",
+        "UI06",
+        "UI07",
+        "UI03"
+      ],
+      "api_refs": [
+        "W04"
+      ]
+    },
+    {
+      "id": "N10",
+      "stories": [],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "N11",
+      "stories": [
+        "US29"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "H-001",
+      "stories": [
+        "US30",
+        "US31",
+        "US32",
+        "US33",
+        "US34",
+        "US35",
+        "US36"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "H-002",
+      "stories": [
+        "US31",
+        "US32",
+        "US33",
+        "US35",
+        "US36"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "H-003",
+      "stories": [
+        "US31",
+        "US32"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "H-004",
+      "stories": [
+        "US31",
+        "US32"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "H-005",
+      "stories": [
+        "US31",
+        "US35"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "H-006",
+      "stories": [
+        "US31"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "H-007",
+      "stories": [
+        "US31",
+        "US32",
+        "US35"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "H-008",
+      "stories": [
+        "US31",
+        "US32"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "H-009",
+      "stories": [
+        "US31"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "H-010",
+      "stories": [
+        "US32"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "H-011",
+      "stories": [
+        "US33"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "H-012",
+      "stories": [
+        "US31",
+        "US32",
+        "US33",
+        "US35",
+        "US36"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "H-013",
+      "stories": [
+        "US31",
+        "US32",
+        "US33",
+        "US35",
+        "US36"
+      ],
+      "screens": [
+        "UI05",
+        "UI07",
+        "UI03"
+      ],
+      "api_refs": [
+        "W04",
+        "W05"
+      ]
+    },
+    {
+      "id": "H-014",
+      "stories": [
+        "US31",
+        "US32"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "H-015",
+      "stories": [
+        "US31"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "H-016",
+      "stories": [
+        "US31"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "H-017",
+      "stories": [
+        "US31",
+        "US32",
+        "US35"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "H-018",
+      "stories": [
+        "US31",
+        "US32"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "H-019",
+      "stories": [
+        "US38"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "H-020",
+      "stories": [
+        "US38"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "H-021",
+      "stories": [
+        "US31",
+        "US32",
+        "US35"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "H-022",
+      "stories": [
+        "US31",
+        "US32",
+        "US35"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "H-023",
+      "stories": [
+        "US32"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "H-024",
+      "stories": [
+        "US33"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "H-025",
+      "stories": [
+        "US38"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "H-026",
+      "stories": [
+        "US31",
+        "US32"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "H-027",
+      "stories": [
+        "US31",
+        "US38"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "H-028",
+      "stories": [
+        "US31",
+        "US41"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "H-029",
+      "stories": [
+        "US31",
+        "US38"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "N20-S",
+      "stories": [
+        "US35"
+      ],
+      "screens": [
+        "UI05",
+        "UI07"
+      ],
+      "api_refs": [
+        "W01",
+        "W02",
+        "W04"
+      ]
+    },
+    {
+      "id": "N21",
+      "stories": [
+        "US35"
+      ],
+      "screens": [
+        "UI05",
+        "UI07"
+      ],
+      "api_refs": [
+        "W01",
+        "W02",
+        "W04"
+      ]
+    },
+    {
+      "id": "M-001",
+      "stories": [
+        "US35"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "M-002",
+      "stories": [
+        "US35"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "I-001",
+      "stories": [
+        "US34"
+      ],
+      "screens": [
+        "UI03",
+        "UI05",
+        "UI07"
+      ],
+      "api_refs": [
+        "W01",
+        "W04"
+      ]
+    },
+    {
+      "id": "I-002",
+      "stories": [
+        "US24",
+        "US25",
+        "US26",
+        "US34",
+        "US35",
+        "US42"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "I-003",
+      "stories": [
+        "US34",
+        "US35",
+        "US38",
+        "US42"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "I-005",
+      "stories": [
+        "US34",
+        "US35",
+        "US38",
+        "US42"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "I-006",
+      "stories": [
+        "US33",
+        "US34",
+        "US35",
+        "US38",
+        "US39",
+        "US42"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "I-007",
+      "stories": [
+        "US33",
+        "US34",
+        "US35",
+        "US38",
+        "US39",
+        "US42"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "I-014",
+      "stories": [
+        "US31",
+        "US32",
+        "US38"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "I-017",
+      "stories": [
+        "US31",
+        "US32",
+        "US33",
+        "US35",
+        "US36",
+        "US38",
+        "US42"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "I-018",
+      "stories": [
+        "US33",
+        "US34",
+        "US35",
+        "US38",
+        "US39",
+        "US42"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "I-019",
+      "stories": [
+        "US31",
+        "US32",
+        "US33",
+        "US34",
+        "US35",
+        "US36",
+        "US38",
+        "US41",
+        "US48"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "I-020",
+      "stories": [
+        "US31"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "I-021",
+      "stories": [
+        "US39"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "I-023",
+      "stories": [
+        "US33",
+        "US39",
+        "US45",
+        "US46"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "I-024",
+      "stories": [
+        "US39"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "I-025",
+      "stories": [
+        "US28",
+        "US39"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "I-026",
+      "stories": [
+        "US34"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "I-027",
+      "stories": [
+        "US24",
+        "US34",
+        "US39",
+        "US42"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "N12",
+      "stories": [
+        "US31",
+        "US32",
+        "US33",
+        "US34",
+        "US35",
+        "US36",
+        "US38",
+        "US41",
+        "US42",
+        "US48"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "I-101",
+      "stories": [
+        "US34"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "I-102",
+      "stories": [
+        "US31",
+        "US32",
+        "US33",
+        "US35",
+        "US36",
+        "US38",
+        "US42"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "I-103",
+      "stories": [
+        "US38"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "N20-Q",
+      "stories": [
+        "US35"
+      ],
+      "screens": [
+        "UI05",
+        "UI07"
+      ],
+      "api_refs": [
+        "W01",
+        "W04"
+      ]
+    },
+    {
+      "id": "J-001",
+      "stories": [
+        "US37"
+      ],
+      "screens": [
+        "UI06",
+        "UI07"
+      ],
+      "api_refs": [
+        "W05",
+        "A17"
+      ]
+    },
+    {
+      "id": "J-002",
+      "stories": [
+        "US37"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "J-003",
+      "stories": [
+        "US37",
+        "US38",
+        "US40"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "J-004",
+      "stories": [
+        "US31",
+        "US32",
+        "US33",
+        "US34",
+        "US35",
+        "US36",
+        "US38",
+        "US41",
+        "US48"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "J-005",
+      "stories": [
+        "US31",
+        "US38",
+        "US41",
+        "US42"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "J-006",
+      "stories": [
+        "US31",
+        "US38",
+        "US41",
+        "US42"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "J-007",
+      "stories": [
+        "US31",
+        "US38",
+        "US41",
+        "US42"
+      ],
+      "screens": [
+        "UI05",
+        "UI07",
+        "UI06"
+      ],
+      "api_refs": [
+        "W05",
+        "A17"
+      ]
+    },
+    {
+      "id": "J-008",
+      "stories": [
+        "US40"
+      ],
+      "screens": [
+        "UI03",
+        "UI07"
+      ],
+      "api_refs": [
+        "A25"
+      ]
+    },
+    {
+      "id": "J-009",
+      "stories": [
+        "US40"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "J-010",
+      "stories": [
+        "US39"
+      ],
+      "screens": [
+        "UI02",
+        "UI03",
+        "UI07"
+      ],
+      "api_refs": [
+        "A18",
+        "A17"
+      ]
+    },
+    {
+      "id": "J-011",
+      "stories": [
+        "US39"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "J-012",
+      "stories": [
+        "US41",
+        "US44"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "J-013",
+      "stories": [
+        "US41",
+        "US44"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "J-014",
+      "stories": [
+        "US41",
+        "US44"
+      ],
+      "screens": [
+        "UI05",
+        "UI06",
+        "UI07"
+      ],
+      "api_refs": [
+        "W05",
+        "A25"
+      ]
+    },
+    {
+      "id": "J-017",
+      "stories": [
+        "US42"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "J-018",
+      "stories": [
+        "US41",
+        "US43"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "J-019",
+      "stories": [
+        "US43"
+      ],
+      "screens": [
+        "UI03",
+        "UI05",
+        "UI06",
+        "UI07"
+      ],
+      "api_refs": [
+        "W01",
+        "W02",
+        "W04"
+      ]
+    },
+    {
+      "id": "J-020",
+      "stories": [
+        "US43"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "J-021",
+      "stories": [],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "J-022",
+      "stories": [],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "J-023",
+      "stories": [],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "J-025",
+      "stories": [],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "N13",
+      "stories": [
+        "US38",
+        "US40"
+      ],
+      "screens": [
+        "UI06",
+        "UI07",
+        "UI03"
+      ],
+      "api_refs": [
+        "A25",
+        "W05"
+      ]
+    },
+    {
+      "id": "N14",
+      "stories": [
+        "US38",
+        "US40"
+      ],
+      "screens": [
+        "UI06",
+        "UI07",
+        "UI03"
+      ],
+      "api_refs": [
+        "W05",
+        "A25"
+      ]
+    },
+    {
+      "id": "N15",
+      "stories": [
+        "US43"
+      ],
+      "screens": [
+        "UI03",
+        "UI05",
+        "UI06",
+        "UI07"
+      ],
+      "api_refs": [
+        "W01",
+        "W02"
+      ]
+    },
+    {
+      "id": "N23",
+      "stories": [
+        "US15",
+        "US41",
+        "US44"
+      ],
+      "screens": [
+        "UI05",
+        "UI06",
+        "UI07"
+      ],
+      "api_refs": [
+        "A16",
+        "W05"
+      ]
+    },
+    {
+      "id": "M-003",
+      "stories": [
+        "US15",
+        "US41",
+        "US44"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-001",
+      "stories": [
+        "US45"
+      ],
+      "screens": [
+        "UI03"
+      ],
+      "api_refs": [
+        "A26",
+        "A27"
+      ]
+    },
+    {
+      "id": "K-002",
+      "stories": [
+        "US45"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-003",
+      "stories": [
+        "US45"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-004",
+      "stories": [
+        "US45"
+      ],
+      "screens": [
+        "UI03"
+      ],
+      "api_refs": [
+        "A26",
+        "A27"
+      ]
+    },
+    {
+      "id": "K-005",
+      "stories": [
+        "US45"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-006",
+      "stories": [
+        "US45",
+        "US47"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-007",
+      "stories": [
+        "US45",
+        "US47"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-008",
+      "stories": [
+        "US45",
+        "US47"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-009",
+      "stories": [
+        "US45",
+        "US47"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-010",
+      "stories": [
+        "US46",
+        "US47"
+      ],
+      "screens": [
+        "UI03",
+        "UI05",
+        "UI08"
+      ],
+      "api_refs": [
+        "A33",
+        "A21"
+      ]
+    },
+    {
+      "id": "K-011",
+      "stories": [
+        "US46",
+        "US47"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-012",
+      "stories": [
+        "US46",
+        "US47"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-013",
+      "stories": [
+        "US46",
+        "US47"
+      ],
+      "screens": [
+        "UI03",
+        "UI05",
+        "UI08"
+      ],
+      "api_refs": [
+        "A34",
+        "A24"
+      ]
+    },
+    {
+      "id": "K-014",
+      "stories": [
+        "US46",
+        "US47"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-015",
+      "stories": [
+        "US46",
+        "US47"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-016",
+      "stories": [
+        "US46",
+        "US47"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-017",
+      "stories": [
+        "US46"
+      ],
+      "screens": [
+        "UI03",
+        "UI05",
+        "UI08"
+      ],
+      "api_refs": [
+        "A20",
+        "A23"
+      ]
+    },
+    {
+      "id": "K-018",
+      "stories": [
+        "US46"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-019",
+      "stories": [
+        "US47"
+      ],
+      "screens": [
+        "UI08"
+      ],
+      "api_refs": [
+        "A28",
+        "A29"
+      ]
+    },
+    {
+      "id": "K-020",
+      "stories": [
+        "US47"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-021",
+      "stories": [
+        "US47"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-022",
+      "stories": [
+        "US47"
+      ],
+      "screens": [
+        "UI08"
+      ],
+      "api_refs": [
+        "A28",
+        "A29"
+      ]
+    },
+    {
+      "id": "K-023",
+      "stories": [
+        "US47"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-024",
+      "stories": [
+        "US45",
+        "US47"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-025",
+      "stories": [
+        "US45",
+        "US47"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-026",
+      "stories": [
+        "US47"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-027",
+      "stories": [
+        "US47"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-028",
+      "stories": [
+        "US47"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-029",
+      "stories": [
+        "US47"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-030",
+      "stories": [
+        "US22",
+        "US46",
+        "US47",
+        "US48"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-031",
+      "stories": [
+        "US22",
+        "US46",
+        "US47",
+        "US48"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-032",
+      "stories": [
+        "US48"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-033",
+      "stories": [
+        "US48"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-034",
+      "stories": [
+        "US05",
+        "US22",
+        "US46",
+        "US47",
+        "US48"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-035",
+      "stories": [
+        "US05",
+        "US22",
+        "US46",
+        "US47",
+        "US48"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-037",
+      "stories": [
+        "US45",
+        "US47"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-038",
+      "stories": [],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-039",
+      "stories": [],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-040",
+      "stories": [],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-043",
+      "stories": [],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-044",
+      "stories": [
+        "US45",
+        "US47"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-101",
+      "stories": [
+        "US45",
+        "US47"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "K-102",
+      "stories": [
+        "US45",
+        "US47"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "N16",
+      "stories": [
+        "US47"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "N17",
+      "stories": [
+        "US48"
+      ],
+      "screens": [
+        "UI07",
+        "UI08"
+      ],
+      "api_refs": [
+        "A30"
+      ]
+    },
+    {
+      "id": "N18",
+      "stories": [
+        "US05"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "N19",
+      "stories": [],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "L-001",
+      "stories": [],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "L-002",
+      "stories": [],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "L-003",
+      "stories": [],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "L-004",
+      "stories": [],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "L-005",
+      "stories": [],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "L-006",
+      "stories": [],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "L-007",
+      "stories": [],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "L-008",
+      "stories": [],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "L-009",
+      "stories": [],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "L-010",
+      "stories": [],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "N24",
+      "stories": [],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "N25",
+      "stories": [],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "B-104",
+      "stories": [],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "B-105",
+      "stories": [],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "D-002",
+      "stories": [
+        "US17",
+        "US18",
+        "US19",
+        "US21",
+        "US28",
+        "US29",
+        "US31",
+        "US32",
+        "US35"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "B-003",
+      "stories": [
+        "US06",
+        "US18",
+        "US26"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "F-022",
+      "stories": [
+        "US26"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "D-008",
+      "stories": [
+        "US17"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "D-009",
+      "stories": [
+        "US17"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "D-010",
+      "stories": [
+        "US17"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "D-011",
+      "stories": [
+        "US17"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "D-012",
+      "stories": [
+        "US17"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "D-023",
+      "stories": [
+        "US17",
+        "US18",
+        "US19"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "G-020",
+      "stories": [
+        "US29"
+      ],
+      "screens": [
+        "UI05"
+      ],
+      "api_refs": [
+        "W04"
+      ]
+    },
+    {
+      "id": "F-001",
+      "stories": [
+        "US24"
+      ],
+      "screens": [
+        "UI05"
+      ],
+      "api_refs": [
+        "A22"
+      ]
+    },
+    {
+      "id": "J-015",
+      "stories": [
+        "US42"
+      ],
+      "screens": [
+        "UI05",
+        "UI07"
+      ],
+      "api_refs": [
+        "W01",
+        "W04"
+      ]
+    },
+    {
+      "id": "F-002",
+      "stories": [
+        "US24"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "F-007",
+      "stories": [
+        "US24",
+        "US25",
+        "US26"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "I-004",
+      "stories": [
+        "US34"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "J-016",
+      "stories": [
+        "US42"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "I-008",
+      "stories": [
+        "US34",
+        "US38",
+        "US39"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "I-010",
+      "stories": [
+        "US34",
+        "US38",
+        "US39"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "I-011",
+      "stories": [
+        "US34",
+        "US38",
+        "US39"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "I-012",
+      "stories": [
+        "US34",
+        "US38",
+        "US39"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "I-013",
+      "stories": [
+        "US34",
+        "US38",
+        "US39"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "I-009",
+      "stories": [
+        "US31",
+        "US32",
+        "US33",
+        "US38"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "I-015",
+      "stories": [
+        "US31",
+        "US32",
+        "US33",
+        "US38"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "I-016",
+      "stories": [
+        "US31",
+        "US32",
+        "US33",
+        "US38"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "XQ06-01",
+      "stories": [
+        "US35"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "XQ06-02",
+      "stories": [
+        "US35"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "XQ06-03",
+      "stories": [
+        "US31"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "XQ06-04",
+      "stories": [
+        "US35"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "W05-Q01",
+      "stories": [
+        "US34",
+        "US35"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "W05-Q02",
+      "stories": [
+        "US35"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "W05-Q03",
+      "stories": [
+        "US35"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "W05-Q04",
+      "stories": [
+        "US35"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "W05-Q05",
+      "stories": [
+        "US13",
+        "US14",
+        "US45",
+        "US46",
+        "US47"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "W05-Q06",
+      "stories": [
+        "US13",
+        "US14",
+        "US45",
+        "US46",
+        "US47"
+      ],
+      "screens": [],
+      "api_refs": []
+    },
+    {
+      "id": "W05-Q07",
+      "stories": [
+        "US10",
+        "US12",
+        "US13",
+        "US14",
+        "US30",
+        "US45",
+        "US46",
+        "US47"
+      ],
+      "screens": [],
+      "api_refs": []
+    }
+  ],
+  "contract_links": [
+    {
+      "id": "FC01",
+      "refs": {
+        "types": [
+          "StructureRequest",
+          "StructureResponse",
+          "StructuredCandidate",
+          "SourceOrigin"
+        ],
+        "stories": [
+          "US06",
+          "US08",
+          "US10",
+          "US12",
+          "US18",
+          "US17",
+          "US19",
+          "US20"
+        ],
+        "features": [
+          "F01",
+          "F02",
+          "F03",
+          "F04",
+          "F05",
+          "F08",
+          "F09",
+          "F10"
+        ],
+        "actions": [
+          "D-003",
+          "N02",
+          "N03",
+          "D-002",
+          "D-004",
+          "D-007",
+          "B-020",
+          "B-023"
+        ],
+        "objects": [
+          "O10",
+          "O28",
+          "O42",
+          "O43"
+        ],
+        "screens": [
+          "UI04",
+          "UI05"
+        ],
+        "journeys": [
+          "JY01",
+          "JY03",
+          "JY04"
+        ],
+        "routes": [
+          "A35",
+          "A11",
+          "A12",
+          "W01",
+          "W02",
+          "W05"
+        ],
+        "components": [
+          "AC01",
+          "AC02",
+          "AC03",
+          "AC05",
+          "AC07"
+        ],
+        "ports": [
+          "I2"
+        ],
+        "external": [
+          "EX02"
+        ],
+        "transactions": [
+          "TX01B",
+          "TX02A",
+          "TX02B"
+        ],
+        "interfaces": [
+          "IF-01",
+          "IF-02",
+          "IF-03",
+          "IF-04",
+          "IF-07",
+          "IF-08"
+        ],
+        "metrics": [
+          "SV-M-010"
+        ]
+      }
+    },
+    {
+      "id": "FC02",
+      "refs": {
+        "types": [
+          "PriorEffect",
+          "QuerySpec",
+          "QueryRequest",
+          "QueryReceipt",
+          "ObservationFact",
+          "EffectProjection",
+          "AccessProjection",
+          "ObservationProjection"
+        ],
+        "stories": [
+          "US24",
+          "US25",
+          "US26",
+          "US34",
+          "US38",
+          "US39",
+          "US42"
+        ],
+        "features": [
+          "F14",
+          "F22",
+          "F23",
+          "F25",
+          "F26",
+          "F27",
+          "F28",
+          "F29"
+        ],
+        "actions": [
+          "F-002",
+          "I-001",
+          "I-002",
+          "I-003",
+          "I-004",
+          "I-005",
+          "I-006",
+          "I-007",
+          "I-018",
+          "I-021",
+          "J-017",
+          "J-018"
+        ],
+        "objects": [
+          "O26",
+          "O37",
+          "O38",
+          "O39",
+          "O43",
+          "O48"
+        ],
+        "screens": [
+          "UI03",
+          "UI05",
+          "UI07",
+          "UIX04"
+        ],
+        "journeys": [
+          "JY05",
+          "JY07",
+          "JY08"
+        ],
+        "routes": [
+          "W01",
+          "W02",
+          "W04",
+          "W05",
+          "A22",
+          "A25",
+          "A32"
+        ],
+        "components": [
+          "AC01",
+          "AC02",
+          "AC03",
+          "AC06",
+          "AC07",
+          "AC08",
+          "AC09"
+        ],
+        "ports": [
+          "I4",
+          "I5"
+        ],
+        "external": [
+          "EX06",
+          "EX07"
+        ],
+        "transactions": [
+          "TX02A",
+          "TX02B",
+          "TX03A",
+          "TX04A"
+        ],
+        "interfaces": [
+          "IF-01",
+          "IF-02",
+          "IF-04",
+          "IF-05",
+          "IF-07",
+          "IF-08"
+        ],
+        "metrics": [
+          "SV-M-015"
+        ]
+      }
+    },
+    {
+      "id": "FC03",
+      "refs": {
+        "types": [
+          "PlannedValue",
+          "ComparisonItem",
+          "ComparisonProjection",
+          "ConfirmedFact",
+          "AppliedTargetView",
+          "AppliedProjection",
+          "GoalItem",
+          "GoalSummary",
+          "ObservationProjection"
+        ],
+        "stories": [
+          "US28",
+          "US29",
+          "US32",
+          "US33",
+          "US38",
+          "US39",
+          "US40",
+          "US41",
+          "US42",
+          "US43"
+        ],
+        "features": [
+          "F14",
+          "F15",
+          "F16",
+          "F22",
+          "F23",
+          "F24",
+          "F25",
+          "F28",
+          "F29"
+        ],
+        "actions": [
+          "G-001",
+          "G-002",
+          "G-003",
+          "G-012",
+          "I-021",
+          "I-024",
+          "J-004",
+          "J-017"
+        ],
+        "objects": [
+          "O28",
+          "O31",
+          "O34",
+          "O38",
+          "O39",
+          "O42",
+          "O43"
+        ],
+        "screens": [
+          "UI03",
+          "UI05",
+          "UI06",
+          "UI07",
+          "UIX04"
+        ],
+        "journeys": [
+          "JY06",
+          "JY07",
+          "JY08"
+        ],
+        "routes": [
+          "W01",
+          "W02",
+          "W04",
+          "W05",
+          "A17",
+          "A18",
+          "A25",
+          "A32"
+        ],
+        "components": [
+          "AC01",
+          "AC02",
+          "AC03",
+          "AC05",
+          "AC06",
+          "AC07"
+        ],
+        "ports": [
+          "I2",
+          "I5"
+        ],
+        "external": [
+          "EX02",
+          "EX06",
+          "EX07"
+        ],
+        "transactions": [
+          "TX02A",
+          "TX02B",
+          "TX04A"
+        ],
+        "interfaces": [
+          "IF-01",
+          "IF-02",
+          "IF-03",
+          "IF-04",
+          "IF-05",
+          "IF-07",
+          "IF-08"
+        ],
+        "metrics": [
+          "SV-M-010",
+          "SV-M-015"
+        ]
+      }
+    }
+  ]
+}
