@@ -1,0 +1,197 @@
+{
+  "id": "R02-INDEPENDENT-REFERENCE-REPLAY-20261201",
+  "status": "reference_model_pass_runtime_hold",
+  "model_ref": {
+    "ref": "0a9e6af1abf71d620dacccb6bcea8402b30167c6",
+    "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-independent-data-model.json"
+  },
+  "script": "r02-reference-replay.js",
+  "execution": "executed in isolated JavaScript during authoring; Node-compatible replay",
+  "results": {
+    "cases": [
+      {
+        "id": "R01",
+        "refs": [
+          "Q10-01"
+        ],
+        "name": "two drafts with same base: one success",
+        "pass": true
+      },
+      {
+        "id": "R02",
+        "refs": [
+          "Q10-02"
+        ],
+        "name": "lost receipt and late replay protect new draft",
+        "pass": true
+      },
+      {
+        "id": "R03",
+        "refs": [
+          "Q10-03"
+        ],
+        "name": "unrelated platform change does not invalidate accepted scope",
+        "pass": true
+      },
+      {
+        "id": "R04",
+        "refs": [
+          "Q10-04"
+        ],
+        "name": "material change requires reapproval, accepted input immutable",
+        "pass": true
+      },
+      {
+        "id": "R05",
+        "refs": [
+          "Q10-05"
+        ],
+        "name": "shared external target conflict and independent target",
+        "pass": true
+      },
+      {
+        "id": "R06",
+        "refs": [
+          "Q10-06"
+        ],
+        "name": "partial evidence, stale and unordered reads, exact absence",
+        "pass": true
+      },
+      {
+        "id": "R07",
+        "refs": [
+          "Q11-01",
+          "Q12-03",
+          "Q12-04"
+        ],
+        "name": "discard, unlink, delete preserve correct independent identity",
+        "pass": true
+      },
+      {
+        "id": "R08",
+        "refs": [
+          "Q11-02"
+        ],
+        "name": "shared refs and accepted input protect file, lost rights block effect",
+        "pass": true
+      },
+      {
+        "id": "R09",
+        "refs": [
+          "Q12-01",
+          "Q12-03"
+        ],
+        "name": "first save identity, repeat receipt, empty copies, ABA protection",
+        "pass": true
+      },
+      {
+        "id": "R10",
+        "refs": [
+          "Q12-02"
+        ],
+        "name": "reverse reference lookup and retirement reservation",
+        "pass": true
+      },
+      {
+        "id": "R11",
+        "refs": [
+          "Q12-04"
+        ],
+        "name": "wrong owner target/material blocked",
+        "pass": true
+      },
+      {
+        "id": "R12",
+        "refs": [
+          "Q12-05"
+        ],
+        "name": "both serialized interleavings of draft save and applied patch",
+        "pass": true
+      },
+      {
+        "id": "R13",
+        "refs": [
+          "Q12-06"
+        ],
+        "name": "delete gate blocks accept/commit; account gate blocks new writes",
+        "pass": true
+      },
+      {
+        "id": "R14",
+        "refs": [
+          "V01"
+        ],
+        "name": "public read does not create managed identity/connection",
+        "pass": true
+      },
+      {
+        "id": "R15",
+        "refs": [
+          "V02"
+        ],
+        "name": "approval is not acceptance",
+        "pass": true
+      },
+      {
+        "id": "R16",
+        "refs": [
+          "V05",
+          "Q10-02"
+        ],
+        "name": "atomic rollback of write and receipt",
+        "pass": true
+      },
+      {
+        "id": "R17",
+        "refs": [
+          "V04"
+        ],
+        "name": "unlinked lesson keeps last observation without update",
+        "pass": true
+      }
+    ],
+    "mutants": [
+      {
+        "id": "M01",
+        "name": "stale whole-copy write loses other copy",
+        "detected": true,
+        "assertion": "APPLIED lost"
+      },
+      {
+        "id": "M02",
+        "name": "latest pointer used as accepted input",
+        "detected": true,
+        "assertion": "accepted input changed"
+      },
+      {
+        "id": "M03",
+        "name": "unsafe file retirement ignores live ref",
+        "detected": true,
+        "assertion": "live reference to disposed file"
+      },
+      {
+        "id": "M04",
+        "name": "duplicate effect keyed by lesson instead of external target",
+        "detected": true,
+        "assertion": "same external effect admitted twice"
+      },
+      {
+        "id": "M05",
+        "name": "older observation overwrites newer",
+        "detected": true,
+        "assertion": "confirmed newer observation lost"
+      }
+    ],
+    "passed": 17,
+    "total": 17,
+    "detected": 5,
+    "mutant_total": 5,
+    "scope": "single-process reference transition model; sequential interleavings and synthetic exact target/field order, not PostgreSQL transaction isolation, real auth/provider, UI/API, or actual business verification"
+  },
+  "limits": [
+    "Owner transaction simulated by rollback and ordered operations, no real parallel DB locks, no FK/JSONB/Gin performance, no PostgreSQL installed.",
+    "Target conflict fixture exact same target only; parent/NEW scope overlap, multi-account/cross-owner identities remain HOLD.",
+    "Deletion, approval, references and rights model abstract; actual async cleanup, DB failure recovery, observed-order evidence, full 14-case semantics, runtime and API integration require separate tests.",
+    "Mutation cases are targeted unsafe alternatives, not product mutation testing."
+  ]
+}
