@@ -1015,7 +1015,606 @@
         "B-003",
         "W05-Q07"
       ],
-      "status": "NOT_STARTED"
+      "status": "DESIGN_REVIEW_COMPLETE_CONDITIONAL_IMPLEMENTATION",
+      "review": {
+        "unit": "U03",
+        "base": "a9af79097c2697cc061b1fc8b42dcc659c3e3a42",
+        "source": {
+          "authority": [
+            "ADR-004",
+            "C03",
+            "C06",
+            "C07",
+            "CP-02",
+            "CP-09",
+            "CP-10",
+            "CP-12",
+            "EP04",
+            "EP08",
+            "AM04",
+            "OV07"
+          ],
+          "stories": [
+            "US06",
+            "US07",
+            "US10",
+            "US11"
+          ],
+          "actions": [
+            "A-008",
+            "B-001",
+            "B-002",
+            "B-004",
+            "B-006",
+            "B-007",
+            "B-008",
+            "B-009",
+            "B-010",
+            "B-011",
+            "B-018",
+            "B-019",
+            "B-020",
+            "B-021",
+            "B-022",
+            "B-023",
+            "B-024",
+            "B-025",
+            "B-026",
+            "B-027",
+            "B-028",
+            "B-029",
+            "B-030",
+            "N01",
+            "B-101",
+            "B-102",
+            "B-103",
+            "B-003",
+            "W05-Q07"
+          ],
+          "state": [
+            "ST12:B-020",
+            "ST13:B-021/B-023",
+            "ST13:B-032"
+          ],
+          "flows": [
+            "B09",
+            "B10",
+            "B11",
+            "B12",
+            "B13",
+            "B14",
+            "B15",
+            "B16",
+            "B17",
+            "B18",
+            "B19"
+          ]
+        },
+        "findings": [
+          {
+            "id": "U03-F1",
+            "issue": "First-save A11 path lacked explicit create/update identity and non-reuse fence; A12 could not express direct first latest B15.",
+            "fix": "Explicit CREATE/UPDATE and A12 CREATE, first copy/owner/receipt atomic; no forced draft or blank row."
+          },
+          {
+            "id": "U03-F2",
+            "issue": "A10 draft base and current latest revision not simultaneously distinguishable; stale rebase ambiguous.",
+            "fix": "Separate projection and explicit rebase only after actual conflict; no-open not copy."
+          },
+          {
+            "id": "U03-F3",
+            "issue": "last_save_token only current; prior exact save cannot be confirmed after later generation; same-content different command confused.",
+            "fix": "Existing DRAFT_SAVE receipt and A15 lookup, no historic body; separate current A10, no-change vs actual write."
+          },
+          {
+            "id": "U03-F4",
+            "issue": "Draft presence/token SQL constraint one-way, positive generation and conflict projection missing.",
+            "fix": "Strengthen existing checks; exact owner-safe conflict projection."
+          },
+          {
+            "id": "U03-F5",
+            "issue": "List/copy read errors and APPLIED presence vs bindings not explicit enough.",
+            "fix": "A07/A09/A10/A18 exact read/absence guards, has_applied projection."
+          }
+        ],
+        "changes": [
+          "r01-independent-purpose-first-v11.json",
+          "r01-independent-native-schema-v11.json",
+          "r02-independent-native-structures-v11.json",
+          "r02-independent-native-dictionary-v11.json",
+          "r01-independent-native-trace-v11.json",
+          "r02-independent-native-schema-v11.sql"
+        ],
+        "shared_impacts": [
+          "U01/U02 verified OWN session/active owner at read and commit; logout only affects own access; OV07 remains disabled.",
+          "U04 validate field/material content and exact references, no external-required field check on incomplete draft; no fourth copy.",
+          "U05 A12 supports direct first LATEST CREATE; verify normal explicit commit with exact selected basis and DRAFT discard independent; reuse same identity creation fence and receipt rules.",
+          "U07/U08/U09/U10 no DRAFT as external input; only confirmed LATEST where information required; APPLIED and target binding separate.",
+          "U12 A18 has_applied independent of targets and current external observations; only exact qualified observations patch APPLIED.",
+          "U13/U14/U15 retired candidate non-reuse and unresolved evidence protection; no automatic physical purge; measure autosave command record volume and single-row lock load; preserve current receipt vs historical evidence."
+        ],
+        "validation": {
+          "method": "Selected JS guard and state models, actual candidate schema/DDL/dictionary/trace consistency checks; not official schema validator, real SQL, HTTP or browser/product tests. Model deliberately tests current receipt vs current copy; no proof of runtime atomicity.",
+          "tests": [
+            {
+              "id": "U03-01 positive",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "U03-01 without verified_active_owner",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U03-01 without explicit_create_intent",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U03-01 without fresh_candidate_identity",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U03-01 without valid_first_save",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U03-01 without no_unresolved_conflicting_creation",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U03-01 without atomic_first_copy_and_owner",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U03-02 positive",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "U03-02 without verified_current_own_permission",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U03-02 without exact_active_owner",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U03-02 without requested_copy_scope",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U03-02 without read_success",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U03-03 positive",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "U03-03 without verified_active_owner",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U03-03 without valid_save_intent_and_content",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U03-03 without exact_draft_generation",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U03-03 without exact_open_edit_incarnation",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U03-03 without verified_latest_basis",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U03-03 without authorized_material_refs",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U03-04 positive",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "U03-04 without exact_owner_kind_key",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U03-04 without same_normalized_request_digest",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U03-04 without qualified_receipt",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U03-05 positive",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "U03-05 without exact_edit_context",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U03-05 without qualified_owned_material_refs",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "U03-05 without scoped_copy_save",
+              "expected": false,
+              "actual": false,
+              "pass": true
+            },
+            {
+              "id": "first DRAFT atomic",
+              "expected": [
+                "COMMITTED",
+                1,
+                0,
+                [
+                  "DRAFT"
+                ]
+              ],
+              "actual": [
+                "COMMITTED",
+                1,
+                0,
+                [
+                  "DRAFT"
+                ]
+              ],
+              "pass": true
+            },
+            {
+              "id": "invalid first no row",
+              "expected": null,
+              "actual": null,
+              "pass": true
+            },
+            {
+              "id": "UPDATE absent never creates",
+              "expected": "404",
+              "actual": "404",
+              "pass": true
+            },
+            {
+              "id": "CREATE existing denied",
+              "expected": "REJECTED",
+              "actual": "REJECTED",
+              "pass": true
+            },
+            {
+              "id": "retired candidate denied",
+              "expected": "REJECTED",
+              "actual": "REJECTED",
+              "pass": true
+            },
+            {
+              "id": "foreign read",
+              "expected": "404",
+              "actual": "404",
+              "pass": true
+            },
+            {
+              "id": "empty active no draft view",
+              "expected": {
+                "base_revision": 0,
+                "current_latest_revision": 0,
+                "draft_generation": 0,
+                "edit_id": null,
+                "save_token": null
+              },
+              "actual": {
+                "base_revision": 0,
+                "current_latest_revision": 0,
+                "draft_generation": 0,
+                "edit_id": null,
+                "save_token": null
+              },
+              "pass": true
+            },
+            {
+              "id": "saved draft basis vs latest",
+              "expected": [
+                0,
+                2
+              ],
+              "actual": [
+                0,
+                2
+              ],
+              "pass": true
+            },
+            {
+              "id": "stale basis no explicit rebase",
+              "expected": "BASIS_CONFLICT",
+              "actual": "BASIS_CONFLICT",
+              "pass": true
+            },
+            {
+              "id": "explicit rebase preserves other copies",
+              "expected": [
+                "COMMITTED",
+                2,
+                2,
+                {
+                  "content": "new"
+                },
+                {
+                  "facts": 1
+                }
+              ],
+              "actual": [
+                "COMMITTED",
+                2,
+                2,
+                {
+                  "content": "new"
+                },
+                {
+                  "facts": 1
+                }
+              ],
+              "pass": true
+            },
+            {
+              "id": "old generation rejected",
+              "expected": "BASIS_CONFLICT",
+              "actual": "BASIS_CONFLICT",
+              "pass": true
+            },
+            {
+              "id": "old command replay no row change",
+              "expected": {
+                "owner": "u",
+                "lifecycle": "ACTIVE",
+                "generation": 2,
+                "latest": 2,
+                "copies": {
+                  "DRAFT": {
+                    "base": 2,
+                    "edit": "00000000-0000-4000-8000-000000000014",
+                    "content": "edited"
+                  },
+                  "LATEST": {
+                    "content": "new"
+                  },
+                  "APPLIED": {
+                    "facts": 1
+                  }
+                },
+                "token": "t2"
+              },
+              "actual": {
+                "owner": "u",
+                "lifecycle": "ACTIVE",
+                "generation": 2,
+                "latest": 2,
+                "copies": {
+                  "DRAFT": {
+                    "base": 2,
+                    "edit": "00000000-0000-4000-8000-000000000014",
+                    "content": "edited"
+                  },
+                  "LATEST": {
+                    "content": "new"
+                  },
+                  "APPLIED": {
+                    "facts": 1
+                  }
+                },
+                "token": "t2"
+              },
+              "pass": true
+            },
+            {
+              "id": "same token different content",
+              "expected": "KEY_CONFLICT",
+              "actual": "KEY_CONFLICT",
+              "pass": true
+            },
+            {
+              "id": "new same content no generation rotation",
+              "expected": [
+                "COMMITTED",
+                false,
+                2,
+                "t2"
+              ],
+              "actual": [
+                "COMMITTED",
+                false,
+                2,
+                "t2"
+              ],
+              "pass": true
+            },
+            {
+              "id": "first explicit latest independent",
+              "expected": [
+                "CREATE",
+                [
+                  "mode",
+                  "request_key",
+                  "content"
+                ]
+              ],
+              "actual": [
+                "CREATE",
+                [
+                  "mode",
+                  "request_key",
+                  "content"
+                ]
+              ],
+              "pass": true
+            },
+            {
+              "id": "empty ALL list visible",
+              "expected": 1,
+              "actual": 1,
+              "pass": true
+            },
+            {
+              "id": "empty DRAFT list excluded",
+              "expected": 0,
+              "actual": 0,
+              "pass": true
+            },
+            {
+              "id": "exact schema receipt fields",
+              "expected": [
+                "lesson_id",
+                "edit_id",
+                "draft_generation",
+                "changed"
+              ],
+              "actual": [
+                "lesson_id",
+                "edit_id",
+                "draft_generation",
+                "changed"
+              ],
+              "pass": true
+            },
+            {
+              "id": "receipt storage aligned",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "kind catalog aligned",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "A11 typed conflict required",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "applied presence explicit",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "DDL/dictionary same checks",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "prior U01 intact",
+              "expected": "{\"unit\":\"U01\",\"authority\":\"Common O01/O02/O03/O04/O05/O23/O29; C02/C07, US01/02, A-001..008/A-101, ST11/ST15, EP01/03. No own provider choice approved.\",\"ownership\":{\"O01\":\"accounts.account_id, lifecycle, verified issuer+stable subject; AC07 only writer\",\"O02\":\"credential verifier binding owned by selected own authentication provider; accounts issuer+subject reference, never raw credentials\",\"O03\":\"provider exact attempt outcome; minimum safe history evidence only as needed\",\"O04\":\"OWN session lifecycle/expiry exact provider-owned, distinct from EXTERNAL_WORK access_contexts; no duplicate session DB\",\"O05\":\"server-side current exact authorized scope from trusted identity and permission checks, not inferred from O03 or client\",\"O23\":\"qualified signup effect/reconciliation using provider attempt/commit evidence; existing history with PRE_ACCOUNT/OWNER as appropriate; no fake owner or full payload\"},\"provider_contract\":{\"responsibility\":\"logical interface within AC02; provider technology and credential/recovery protocol remain conditional\",\"verify\":\"trusted verified issuer+subject+attempt scope/outcome, verified binding; untrusted proof is transient and never authority by itself\",\"issue\":\"exact actual OWN session with current usability/expiry/account and non-secret audit ref only if needed; issuance conditional on successful auth and active account/access\",\"validate\":\"exact current session, subject/account, permission scope and expiry; reject unknown or revoked\",\"security\":\"no external access context, raw proof, credential verifier, token, cookie, session bearer or recovery challenge in lesson/history/command receipt; owner ID from trusted server session\",\"reconcile\":\"Existing issuer+subject uniqueness identifies the account, not the same signup command. Only trusted attempt/commit correlation proves exact replay. Provider capability for proof, safe credential-binding recovery, current own permission and revocation required; no automatic retry.\",\"transport\":\"Provider-selected secure session transport (e.g. protected cookie) is implementation-conditional; OwnSessionView is a non-secret projection, not a session credential. Do not mandate a particular library or additional user step. Signup success and session issuance are distinct effects; no implicit issuance in A01.\",\"recording\":\"Use PRE_ACCOUNT without owner for unresolved signup/attempt only if necessary; OWNER for verified account. Existing history correlation.attempt_id binds A-005, own_session_ref and exact scope bind A-006/A-018, A-008 record when needed binds exact request occurrence + operation/target/scope via approved request/record evidence. Do not mix OWN session and external access_id in the same OWN evidence event. Retain necessary proof only; no raw token or new row per allowed read.\"},\"bindings\":[{\"id\":\"U01-01\",\"source\":[\"C02\",\"A-001\",\"A-002\",\"A-003\",\"ST11\",\"US01\",\"O01\",\"O02\",\"O23\",\"O29\"],\"required\":[\"explicit_signup\",\"signup_validation_pass\",\"verified_own_identity\",\"credential_bound\",\"identity_unique\"],\"effect\":[\"accounts.create_ACTIVE_once\",\"auth_provider.bind_verified_credential\",\"history.qualified_signup_result\"],\"forbidden\":[\"OWN_session_implicit\",\"external_accounts.write\",\"access_contexts.write\",\"lesson.write\"],\"api\":[\"A01\"],\"transaction\":\"TX01A\",\"evidence\":\"Exact verified issuer/subject, explicit signup and provider-bound attempt, account commit proof; unique identity under TX01A. Provider I/O outside DB. Reuse a confirmed result only for the exact same verified signup attempt; different signup for existing identity must not create or assert new account creation. If either binding or commit outcome is unknown, deny success and protected access until reconciled with trusted proof. Do not assume rollback or repeat a provider mutation because response was lost; no invented account or pre-account FK.\",\"success_condition\":\"A01 success requires both trusted credential binding and confirmed exact account commit. Commit confirmation is an outcome, not a precondition to account creation.\"},{\"id\":\"U01-02\",\"source\":[\"C02\",\"A-004\",\"A-005\",\"A-006\",\"ST15\",\"US02\",\"O03\",\"O04\",\"O05\"],\"required\":[\"auth_succeeded\",\"exact_account_active\",\"own_permission_verified\",\"actual_own_session_established\",\"post_issue_account_and_permission_recheck\"],\"effect\":[\"auth_provider.issue_exact_OWN_session\",\"OWN_ST15_USABLE\",\"history.qualified_session_evidence\"],\"forbidden\":[\"accounts.create\",\"external_session_create\",\"external_permission_grant\",\"work_accept\"],\"api\":[\"A02\"],\"transaction\":\"TX01A\",\"evidence\":\"Verified attempt outcome (A-005) independent of actual session issue (A-006). Server-owned actual OWN session handle, scope, expiry from provider; no client-supplied identity accepted, no bearer secret in response/history. AM06: an UNUSABLE OWN session never becomes USABLE again; new verified authentication establishes a distinct session. Recheck current account/access after provider session issuance before returning success; if lifecycle/permission changed, deny successful return and invalidate only the newly issued session if established; uncertain invalidation remains an operational concern, not proof of disposal. No long DB transaction across provider I/O.\"},{\"id\":\"U01-03\",\"source\":[\"C02\",\"A-008\",\"O05\",\"EP03\",\"US02\"],\"required\":[\"actual_own_session_usable\",\"exact_account_active\",\"owner_scope_match\",\"operation_scope_allowed\",\"current_permission_verified\"],\"effect\":[\"permit_exact_requested_operation\"],\"forbidden\":[\"implicit_foreign_access\",\"external_access_grant\",\"mutation_by_validation\"],\"api\":[\"all protected native routes\"],\"transaction\":\"precondition at AC02/AC07\",\"evidence\":\"Check exact server session and current permission before read or mutation; trusted owner derived from session; atomic recheck for protected writes and lifecycle race, no reliance on client owner_id. Access rejection/unconfirmed denies only exact operation; general success of auth does not authorize every operation. AM06 and CP-13/14: stale, expired, revoked or unknown authorization fails closed at every protected operation. Request exact operation/target/scope and current account are checked by AC02/AC07. For a protected write the lifecycle and owner guard must survive until commit. Actual provider revocation/concurrency enforcement strategy remains an implementation gate; do not claim atomicity across external provider and DB.\"},{\"id\":\"U01-04\",\"source\":[\"C07\",\"A-007\",\"A-101\",\"US01\",\"US02\",\"EP01\",\"EP03\",\"O23\",\"O42\"],\"required\":[\"verified_exact_result_scope\"],\"effect\":[\"provide_exact_known_result\"],\"forbidden\":[\"invent_account\",\"invent_session\",\"expose_account_existence_to_unverified\",\"blind_repeat_write\"],\"api\":[\"A01\",\"A02\"],\"transaction\":\"read confirmed proof; no implicit replay\",\"evidence\":\"Unknown response or incomplete provider/DB result is not a failure or permission. Return scoped generic problem if unverified, after verified identity allow safe login/reconciliation without duplicate signup. No automatic retry. Error presentation distinguishes known reject from unavailable/unconfirmed while avoiding account enumeration.\",\"outcomes\":{\"CONFIRMED\":\"Only provide known result of the exact verified request; AccountView or OwnSessionView only on the corresponding success condition. For login, a historical auth success is not a current usable session.\",\"REJECTED\":\"Known refusal; no newly authorized account/session mutation. Generic safe Problem for unverified callers.\",\"UNKNOWN\":\"Result cannot be established; no success, no blind repeat, no assumption that nothing committed. Safe reconciliation after trusted verification; do not reveal existence or detailed distinctions that enable enumeration.\"}}],\"conditional\":\"Provider-specific sign-up challenge, secret transport, session implementation, recovery and retirement gates are not resolved here. Exact policy for own session disposal U02/U13. Existing H01~07 untouched.\",\"boundary_handoffs\":{\"U02\":[\"Verified account identity and own session are independent; recovery success never implies a login.\",\"Only the exact OWN session is invalidated by logout; AM06 forbids reactivating it; disposal distinct and policy pending.\",\"A05/A06 user settings/profile whitelist and persistence verification still to review.\"],\"U03_U14\":[\"Every protected request derives owner from current verified OWN session and validates operation/target scope.\",\"Foreign, inactive, expired, revoked and unknown permission deny exact protected operation; do not infer external authorization.\"],\"U06\":[\"External auth attempt/session/permission and actual access_contexts remain independent from OWN.\"],\"U13\":[\"Account retirement and actual cleanup must preserve separate state; no revival or unsafe success.\"],\"U14\":[\"Use existing minimum event and proof model, exact identity/access scopes; no extra permanent logging of every read.\"]}}",
+              "actual": "{\"unit\":\"U01\",\"authority\":\"Common O01/O02/O03/O04/O05/O23/O29; C02/C07, US01/02, A-001..008/A-101, ST11/ST15, EP01/03. No own provider choice approved.\",\"ownership\":{\"O01\":\"accounts.account_id, lifecycle, verified issuer+stable subject; AC07 only writer\",\"O02\":\"credential verifier binding owned by selected own authentication provider; accounts issuer+subject reference, never raw credentials\",\"O03\":\"provider exact attempt outcome; minimum safe history evidence only as needed\",\"O04\":\"OWN session lifecycle/expiry exact provider-owned, distinct from EXTERNAL_WORK access_contexts; no duplicate session DB\",\"O05\":\"server-side current exact authorized scope from trusted identity and permission checks, not inferred from O03 or client\",\"O23\":\"qualified signup effect/reconciliation using provider attempt/commit evidence; existing history with PRE_ACCOUNT/OWNER as appropriate; no fake owner or full payload\"},\"provider_contract\":{\"responsibility\":\"logical interface within AC02; provider technology and credential/recovery protocol remain conditional\",\"verify\":\"trusted verified issuer+subject+attempt scope/outcome, verified binding; untrusted proof is transient and never authority by itself\",\"issue\":\"exact actual OWN session with current usability/expiry/account and non-secret audit ref only if needed; issuance conditional on successful auth and active account/access\",\"validate\":\"exact current session, subject/account, permission scope and expiry; reject unknown or revoked\",\"security\":\"no external access context, raw proof, credential verifier, token, cookie, session bearer or recovery challenge in lesson/history/command receipt; owner ID from trusted server session\",\"reconcile\":\"Existing issuer+subject uniqueness identifies the account, not the same signup command. Only trusted attempt/commit correlation proves exact replay. Provider capability for proof, safe credential-binding recovery, current own permission and revocation required; no automatic retry.\",\"transport\":\"Provider-selected secure session transport (e.g. protected cookie) is implementation-conditional; OwnSessionView is a non-secret projection, not a session credential. Do not mandate a particular library or additional user step. Signup success and session issuance are distinct effects; no implicit issuance in A01.\",\"recording\":\"Use PRE_ACCOUNT without owner for unresolved signup/attempt only if necessary; OWNER for verified account. Existing history correlation.attempt_id binds A-005, own_session_ref and exact scope bind A-006/A-018, A-008 record when needed binds exact request occurrence + operation/target/scope via approved request/record evidence. Do not mix OWN session and external access_id in the same OWN evidence event. Retain necessary proof only; no raw token or new row per allowed read.\"},\"bindings\":[{\"id\":\"U01-01\",\"source\":[\"C02\",\"A-001\",\"A-002\",\"A-003\",\"ST11\",\"US01\",\"O01\",\"O02\",\"O23\",\"O29\"],\"required\":[\"explicit_signup\",\"signup_validation_pass\",\"verified_own_identity\",\"credential_bound\",\"identity_unique\"],\"effect\":[\"accounts.create_ACTIVE_once\",\"auth_provider.bind_verified_credential\",\"history.qualified_signup_result\"],\"forbidden\":[\"OWN_session_implicit\",\"external_accounts.write\",\"access_contexts.write\",\"lesson.write\"],\"api\":[\"A01\"],\"transaction\":\"TX01A\",\"evidence\":\"Exact verified issuer/subject, explicit signup and provider-bound attempt, account commit proof; unique identity under TX01A. Provider I/O outside DB. Reuse a confirmed result only for the exact same verified signup attempt; different signup for existing identity must not create or assert new account creation. If either binding or commit outcome is unknown, deny success and protected access until reconciled with trusted proof. Do not assume rollback or repeat a provider mutation because response was lost; no invented account or pre-account FK.\",\"success_condition\":\"A01 success requires both trusted credential binding and confirmed exact account commit. Commit confirmation is an outcome, not a precondition to account creation.\"},{\"id\":\"U01-02\",\"source\":[\"C02\",\"A-004\",\"A-005\",\"A-006\",\"ST15\",\"US02\",\"O03\",\"O04\",\"O05\"],\"required\":[\"auth_succeeded\",\"exact_account_active\",\"own_permission_verified\",\"actual_own_session_established\",\"post_issue_account_and_permission_recheck\"],\"effect\":[\"auth_provider.issue_exact_OWN_session\",\"OWN_ST15_USABLE\",\"history.qualified_session_evidence\"],\"forbidden\":[\"accounts.create\",\"external_session_create\",\"external_permission_grant\",\"work_accept\"],\"api\":[\"A02\"],\"transaction\":\"TX01A\",\"evidence\":\"Verified attempt outcome (A-005) independent of actual session issue (A-006). Server-owned actual OWN session handle, scope, expiry from provider; no client-supplied identity accepted, no bearer secret in response/history. AM06: an UNUSABLE OWN session never becomes USABLE again; new verified authentication establishes a distinct session. Recheck current account/access after provider session issuance before returning success; if lifecycle/permission changed, deny successful return and invalidate only the newly issued session if established; uncertain invalidation remains an operational concern, not proof of disposal. No long DB transaction across provider I/O.\"},{\"id\":\"U01-03\",\"source\":[\"C02\",\"A-008\",\"O05\",\"EP03\",\"US02\"],\"required\":[\"actual_own_session_usable\",\"exact_account_active\",\"owner_scope_match\",\"operation_scope_allowed\",\"current_permission_verified\"],\"effect\":[\"permit_exact_requested_operation\"],\"forbidden\":[\"implicit_foreign_access\",\"external_access_grant\",\"mutation_by_validation\"],\"api\":[\"all protected native routes\"],\"transaction\":\"precondition at AC02/AC07\",\"evidence\":\"Check exact server session and current permission before read or mutation; trusted owner derived from session; atomic recheck for protected writes and lifecycle race, no reliance on client owner_id. Access rejection/unconfirmed denies only exact operation; general success of auth does not authorize every operation. AM06 and CP-13/14: stale, expired, revoked or unknown authorization fails closed at every protected operation. Request exact operation/target/scope and current account are checked by AC02/AC07. For a protected write the lifecycle and owner guard must survive until commit. Actual provider revocation/concurrency enforcement strategy remains an implementation gate; do not claim atomicity across external provider and DB.\"},{\"id\":\"U01-04\",\"source\":[\"C07\",\"A-007\",\"A-101\",\"US01\",\"US02\",\"EP01\",\"EP03\",\"O23\",\"O42\"],\"required\":[\"verified_exact_result_scope\"],\"effect\":[\"provide_exact_known_result\"],\"forbidden\":[\"invent_account\",\"invent_session\",\"expose_account_existence_to_unverified\",\"blind_repeat_write\"],\"api\":[\"A01\",\"A02\"],\"transaction\":\"read confirmed proof; no implicit replay\",\"evidence\":\"Unknown response or incomplete provider/DB result is not a failure or permission. Return scoped generic problem if unverified, after verified identity allow safe login/reconciliation without duplicate signup. No automatic retry. Error presentation distinguishes known reject from unavailable/unconfirmed while avoiding account enumeration.\",\"outcomes\":{\"CONFIRMED\":\"Only provide known result of the exact verified request; AccountView or OwnSessionView only on the corresponding success condition. For login, a historical auth success is not a current usable session.\",\"REJECTED\":\"Known refusal; no newly authorized account/session mutation. Generic safe Problem for unverified callers.\",\"UNKNOWN\":\"Result cannot be established; no success, no blind repeat, no assumption that nothing committed. Safe reconciliation after trusted verification; do not reveal existence or detailed distinctions that enable enumeration.\"}}],\"conditional\":\"Provider-specific sign-up challenge, secret transport, session implementation, recovery and retirement gates are not resolved here. Exact policy for own session disposal U02/U13. Existing H01~07 untouched.\",\"boundary_handoffs\":{\"U02\":[\"Verified account identity and own session are independent; recovery success never implies a login.\",\"Only the exact OWN session is invalidated by logout; AM06 forbids reactivating it; disposal distinct and policy pending.\",\"A05/A06 user settings/profile whitelist and persistence verification still to review.\"],\"U03_U14\":[\"Every protected request derives owner from current verified OWN session and validates operation/target scope.\",\"Foreign, inactive, expired, revoked and unknown permission deny exact protected operation; do not infer external authorization.\"],\"U06\":[\"External auth attempt/session/permission and actual access_contexts remain independent from OWN.\"],\"U13\":[\"Account retirement and actual cleanup must preserve separate state; no revival or unsafe success.\"],\"U14\":[\"Use existing minimum event and proof model, exact identity/access scopes; no extra permanent logging of every read.\"]}}",
+              "pass": true
+            },
+            {
+              "id": "prior U02 intact",
+              "expected": "{\"unit\":\"U02\",\"authority\":\"Pinned common US03/04/05/27, C02/C04/C06/C07, O01/O02/O03/O04/O05/O06/O23/O29/O42/O45, ST15/ST16, AM04/AM06, CP-13/14, EP01/03/11. No new policy or provider selection.\",\"bindings\":[{\"id\":\"U02-01\",\"source\":[\"US03\",\"A-009\",\"A-010\",\"A-011\",\"A-012\",\"A-013\",\"A-101\",\"O01\",\"O05\",\"C02\",\"EP03\"],\"required\":[\"protected_access_verified\",\"exact_active_owner\",\"allowed_information_scope\"],\"effect\":\"A05 returns current permitted nonsecret account information. Account ID stable; allowed provider-owned profile fields/read and write adapter conditional on provider/approved whitelist, validation and required reauthentication.\",\"forbidden\":[\"credential_or_secret_projection\",\"account_id_or_issuer_subject_overwrite\",\"unapproved_profile_field\",\"external_approval_change\"],\"api\":[\"A05\",\"A06\"],\"conditional\":\"US03 A-011..013 profile changes (not O06) remain HOLD until field/authority/proof, explicit input and projection contract verified. Do not report US03 full functionality or silently treat preferences as profile.\"},{\"id\":\"U02-02\",\"source\":[\"US04\",\"A-014\",\"A-015\",\"A-016\",\"A-101\",\"A-004\",\"A-005\",\"A-006\",\"O02\",\"O03\",\"O23\",\"EP03\",\"AM04\",\"AM06\"],\"required\":[\"explicit_recovery\",\"exact_recovery_challenge\",\"verified_owner_proof\",\"recovery_allowed\",\"active_exact_account\",\"valid_new_credential_binding\",\"provider_effect_confirmed\"],\"effect\":\"Only exact provider-owned credential recovery after verification; successful COMPLETE confirmed effect, not login. REQUEST generic/non-enumerating; VERIFY qualifies exact proof, never confirms replacement. Challenge single-use for mutation, bound to identity/purpose/expiry; provider-hosted change or trusted effect proof, details HOLD.\",\"forbidden\":[\"implicit_login\",\"reactivate_old_session\",\"change_account_id\",\"external_access_grant\",\"repeat_unknown_credential_write\",\"enumerate_account\"],\"api\":[\"A03\"],\"conditional\":\"Provider, credential binding, challenge delivery/transport, current session revocation rules and exact effect reconciliation HOLD. Reject/unknown safe generic Problem; no successful COMPLETE without proof. New login separately A02; actual rights loss blocks affected sessions.\"},{\"id\":\"U02-03\",\"source\":[\"US05\",\"A-017\",\"A-018\",\"N18\",\"K-034\",\"K-035\",\"O04\",\"O45\",\"ST15\",\"ST16\",\"CP-14\",\"EP11\",\"AM06\"],\"required\":[\"exact_own_session\",\"explicit_logout\",\"access_invalidation_confirmed\"],\"effect\":\"A04 204 only when exact presented OWN session known UNUSABLE (already unusable exact session no-change). Block further access immediately; clear local session transport. Unconfirmed invalidation: fail closed and safe non-success/unknown; never infer global revoke. Disposal when required independently PENDING then DISPOSED only on qualified exact proof.\",\"forbidden\":[\"unrelated_own_sessions_change\",\"external_session_implicit_disposal\",\"work_cancel\",\"external_delete\",\"unverified_disposed\",\"reactivate_same_session\"],\"api\":[\"A04\"],\"conditional\":\"Provider revocation enforcement, actual cleanup material/verification and detailed H04/AM06 policy conditional. No mandatory external cleanup on own logout; affected actual permission loss separately CP-14. No access after invalidation including viewer/control requiring OWN authorization.\"},{\"id\":\"U02-04\",\"source\":[\"US27\",\"N26\",\"A-019\",\"A-020\",\"A-021\",\"A-102\",\"O06\",\"O23\",\"C04\",\"C07\",\"AM04\"],\"required\":[\"protected_access_verified\",\"exact_active_owner\",\"explicit_allowed_patch\",\"valid_setting_value\",\"exact_command_scope\",\"confirmed_commit\"],\"effect\":\"A05 projects effective preview_enabled (default true); A06 changes only requested allowed preference. Existing command_records exact owner/kind/key/digest reserve/replay and same-transaction settings update + qualified receipt. Known receipt immutable; current setting separately A05. No-change only for exact command and current validated value. Unknown response: A15 exact receipt lookup, current value alone cannot prove old command. Do not resubmit unknown command with new key or overwrite later changes.\",\"forbidden\":[\"write_schema_version_from_client\",\"enable_unverified_local_restore\",\"replace_unmentioned_settings\",\"modify_identity_or_credential\",\"approve_external_work\"],\"api\":[\"A05\",\"A06\",\"A15\"]},{\"id\":\"U02-05\",\"source\":[\"US27\",\"US28\",\"G-003\",\"G-005\",\"G-006\",\"G-013\",\"C04\",\"CP-06\"],\"required\":[\"review_values_and_scope_available\",\"effect_and_impact_visible\",\"required_approval_preserved\"],\"effect\":\"preview_enabled false may omit separate preview presentation only; actual planned values, scope, effects, impact and required explicit approval remain. Keep presentation if needed for understanding/verification. Next review presentation only, not approval or effect; no retroactive accepted work changes.\",\"forbidden\":[\"skip_required_review\",\"skip_required_approval\",\"invalidate_or_change_accepted_scope\",\"auto_submit\"],\"api\":[\"W05\",\"W04\"],\"conditional\":\"U10 verifies actual review/approval schema/flow. UI05 consumes current setting without storing it as approval evidence.\"}],\"provider_authority\":\"AC02 owns provider integration and verified profile projection. Provider owns credential verifier and OWN session lifecycle, not external access_contexts. A06 active contract settings only; do not offer unimplemented profile edits.\",\"evidence\":\"Existing command_records exact settings command; existing history MUTATION for exact changed paths and proof when necessary; ACCESS for exact OWN session invalidation; CLEANUP separate if required with scope.own_session_ref, no bearer, no external access_id; no row per allowed read. Settings receipt not current setting.\",\"handoff\":[\"U01 same session/owner invariant preserved; A01 AccountView effective preview default has no implicit login.\",\"U03/U06 protected requests including viewer honor exact current OWN access; logout not external revoke.\",\"U10 current setting presentation only; exact reviewed values and approval unchanged.\",\"U13/U14 same session cleanup proof and purpose-limited evidence; no inferred disposal or unrelated cleanup.\"]}",
+              "actual": "{\"unit\":\"U02\",\"authority\":\"Pinned common US03/04/05/27, C02/C04/C06/C07, O01/O02/O03/O04/O05/O06/O23/O29/O42/O45, ST15/ST16, AM04/AM06, CP-13/14, EP01/03/11. No new policy or provider selection.\",\"bindings\":[{\"id\":\"U02-01\",\"source\":[\"US03\",\"A-009\",\"A-010\",\"A-011\",\"A-012\",\"A-013\",\"A-101\",\"O01\",\"O05\",\"C02\",\"EP03\"],\"required\":[\"protected_access_verified\",\"exact_active_owner\",\"allowed_information_scope\"],\"effect\":\"A05 returns current permitted nonsecret account information. Account ID stable; allowed provider-owned profile fields/read and write adapter conditional on provider/approved whitelist, validation and required reauthentication.\",\"forbidden\":[\"credential_or_secret_projection\",\"account_id_or_issuer_subject_overwrite\",\"unapproved_profile_field\",\"external_approval_change\"],\"api\":[\"A05\",\"A06\"],\"conditional\":\"US03 A-011..013 profile changes (not O06) remain HOLD until field/authority/proof, explicit input and projection contract verified. Do not report US03 full functionality or silently treat preferences as profile.\"},{\"id\":\"U02-02\",\"source\":[\"US04\",\"A-014\",\"A-015\",\"A-016\",\"A-101\",\"A-004\",\"A-005\",\"A-006\",\"O02\",\"O03\",\"O23\",\"EP03\",\"AM04\",\"AM06\"],\"required\":[\"explicit_recovery\",\"exact_recovery_challenge\",\"verified_owner_proof\",\"recovery_allowed\",\"active_exact_account\",\"valid_new_credential_binding\",\"provider_effect_confirmed\"],\"effect\":\"Only exact provider-owned credential recovery after verification; successful COMPLETE confirmed effect, not login. REQUEST generic/non-enumerating; VERIFY qualifies exact proof, never confirms replacement. Challenge single-use for mutation, bound to identity/purpose/expiry; provider-hosted change or trusted effect proof, details HOLD.\",\"forbidden\":[\"implicit_login\",\"reactivate_old_session\",\"change_account_id\",\"external_access_grant\",\"repeat_unknown_credential_write\",\"enumerate_account\"],\"api\":[\"A03\"],\"conditional\":\"Provider, credential binding, challenge delivery/transport, current session revocation rules and exact effect reconciliation HOLD. Reject/unknown safe generic Problem; no successful COMPLETE without proof. New login separately A02; actual rights loss blocks affected sessions.\"},{\"id\":\"U02-03\",\"source\":[\"US05\",\"A-017\",\"A-018\",\"N18\",\"K-034\",\"K-035\",\"O04\",\"O45\",\"ST15\",\"ST16\",\"CP-14\",\"EP11\",\"AM06\"],\"required\":[\"exact_own_session\",\"explicit_logout\",\"access_invalidation_confirmed\"],\"effect\":\"A04 204 only when exact presented OWN session known UNUSABLE (already unusable exact session no-change). Block further access immediately; clear local session transport. Unconfirmed invalidation: fail closed and safe non-success/unknown; never infer global revoke. Disposal when required independently PENDING then DISPOSED only on qualified exact proof.\",\"forbidden\":[\"unrelated_own_sessions_change\",\"external_session_implicit_disposal\",\"work_cancel\",\"external_delete\",\"unverified_disposed\",\"reactivate_same_session\"],\"api\":[\"A04\"],\"conditional\":\"Provider revocation enforcement, actual cleanup material/verification and detailed H04/AM06 policy conditional. No mandatory external cleanup on own logout; affected actual permission loss separately CP-14. No access after invalidation including viewer/control requiring OWN authorization.\"},{\"id\":\"U02-04\",\"source\":[\"US27\",\"N26\",\"A-019\",\"A-020\",\"A-021\",\"A-102\",\"O06\",\"O23\",\"C04\",\"C07\",\"AM04\"],\"required\":[\"protected_access_verified\",\"exact_active_owner\",\"explicit_allowed_patch\",\"valid_setting_value\",\"exact_command_scope\",\"confirmed_commit\"],\"effect\":\"A05 projects effective preview_enabled (default true); A06 changes only requested allowed preference. Existing command_records exact owner/kind/key/digest reserve/replay and same-transaction settings update + qualified receipt. Known receipt immutable; current setting separately A05. No-change only for exact command and current validated value. Unknown response: A15 exact receipt lookup, current value alone cannot prove old command. Do not resubmit unknown command with new key or overwrite later changes.\",\"forbidden\":[\"write_schema_version_from_client\",\"enable_unverified_local_restore\",\"replace_unmentioned_settings\",\"modify_identity_or_credential\",\"approve_external_work\"],\"api\":[\"A05\",\"A06\",\"A15\"]},{\"id\":\"U02-05\",\"source\":[\"US27\",\"US28\",\"G-003\",\"G-005\",\"G-006\",\"G-013\",\"C04\",\"CP-06\"],\"required\":[\"review_values_and_scope_available\",\"effect_and_impact_visible\",\"required_approval_preserved\"],\"effect\":\"preview_enabled false may omit separate preview presentation only; actual planned values, scope, effects, impact and required explicit approval remain. Keep presentation if needed for understanding/verification. Next review presentation only, not approval or effect; no retroactive accepted work changes.\",\"forbidden\":[\"skip_required_review\",\"skip_required_approval\",\"invalidate_or_change_accepted_scope\",\"auto_submit\"],\"api\":[\"W05\",\"W04\"],\"conditional\":\"U10 verifies actual review/approval schema/flow. UI05 consumes current setting without storing it as approval evidence.\"}],\"provider_authority\":\"AC02 owns provider integration and verified profile projection. Provider owns credential verifier and OWN session lifecycle, not external access_contexts. A06 active contract settings only; do not offer unimplemented profile edits.\",\"evidence\":\"Existing command_records exact settings command; existing history MUTATION for exact changed paths and proof when necessary; ACCESS for exact OWN session invalidation; CLEANUP separate if required with scope.own_session_ref, no bearer, no external access_id; no row per allowed read. Settings receipt not current setting.\",\"handoff\":[\"U01 same session/owner invariant preserved; A01 AccountView effective preview default has no implicit login.\",\"U03/U06 protected requests including viewer honor exact current OWN access; logout not external revoke.\",\"U10 current setting presentation only; exact reviewed values and approval unchanged.\",\"U13/U14 same session cleanup proof and purpose-limited evidence; no inferred disposal or unrelated cleanup.\"]}",
+              "pass": true
+            },
+            {
+              "id": "all U03 actions present",
+              "expected": true,
+              "actual": true,
+              "pass": true
+            },
+            {
+              "id": "counts unchanged",
+              "expected": "{\"relations\":9,\"columns\":100,\"routes\":40,\"logical_ui_contexts\":8,\"panels\":4,\"logical_components\":11,\"minimum_proven\":false,\"exchange_contracts\":40}",
+              "actual": "{\"relations\":9,\"columns\":100,\"routes\":40,\"logical_ui_contexts\":8,\"panels\":4,\"logical_components\":11,\"minimum_proven\":false,\"exchange_contracts\":40}",
+              "pass": true
+            },
+            {
+              "id": "physical/logical counts unchanged",
+              "expected": [
+                9,
+                100,
+                40,
+                8,
+                4,
+                11
+              ],
+              "actual": [
+                9,
+                100,
+                40,
+                8,
+                4,
+                11
+              ],
+              "pass": true
+            }
+          ],
+          "passed": 55,
+          "total": 55,
+          "remaining": [
+            "Actual PostgreSQL DDL, per-candidate serialization/non-reuse under hard purge, concurrent CAS and commit/receipt atomicity not run; H04 retention/purge unresolved.",
+            "DRAFT_SAVE receipt volume/retention/load, autosave cadence and exact secure local recovery (OV07 HOLD). Do not generalize 30-day receipt policy.",
+            "U04 content/material validation, U05 full explicit latest and discard (direct first variant fixed here), U12 applied qualification, U13/U14/U15 shared impacts.",
+            "Official Draft 2020-12 schema validation, HTTP/UI/product integration, provider/IF agreement not run."
+          ]
+        }
+      }
     },
     {
       "id": "U04",
@@ -1813,7 +2412,7 @@
     "actions": 349,
     "assignment": "Primary story grouping; actions with multiple story references are intentionally shared, not duplicated implementations. On each unit, distinguish its exact action responsibility and shared dependencies. No story/action dropped; all common actions without a story link, if any, are checked in U15."
   },
-  "current": "U03",
-  "next": "U04",
+  "current": "U04",
+  "next": "U05",
   "limits": "Work units chosen by assistant for bounded context; not canonical domain decomposition. Existing v0.11 remains candidate, active index unchanged. No external execution or team adoption."
 }
