@@ -1,0 +1,12 @@
+# 개발환경 준비 진입점 (R01)
+2026-12-02 / 준비용, 팀 확인 대기. 최종 상세 설계 및 실제 구현 승인 아님.
+- [기존 자산 조사](ASSET-REVIEW-20261202.md) / [전수 목록](ASSET-INVENTORY-20261202.json)
+- [개발환경 준비 범위](WORKSPACE-PREP-20261202.md)
+- [담당별 참조/경로/계약 지도](DEVELOPER-REFERENCE-MAP.md) / [AI 원장](DEVELOPER-REFERENCE-MAP.json)
+- [공통 로컬 구축 안내](LOCAL-SETUP.md) / [환경 확인 원장](LOCAL-READINESS.json)
+- [R01 공통 환경·통합](R01-LOCAL-GUIDE.md)
+- [R02 데이터·정보 준비](R02-LOCAL-GUIDE.md)
+- [R03 API·시스템 동작·저장](R03-LOCAL-GUIDE.md)
+- [R04 UI/UX·숨고](R04-LOCAL-GUIDE.md)
+- [R05 원격 Runtime·크몽](R05-LOCAL-GUIDE.md)
+기술 선정은 각 구현자. 기존 제품 기준 16b76dc3ca432bae8c6b8a740b9efd4212a5c6b8, 최신 설계 후보 c17e86a284bee63359a9d93ca31f20847675749c. 실제 로컬 확인/팀 ACK/최종 설계·구현 배정/기준선 배포는 미완료. main, 제품 코드 및 CI 미변경.
