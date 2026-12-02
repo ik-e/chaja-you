@@ -111,3 +111,5 @@ if __name__=="__main__":
     main()
 
 # Archive refresh requested 2026-11-24 (KST); run existing verified snapshot workflow.
+
+# Archive refresh requested 2026-12-02 (KST); run existing verified snapshot workflow.
