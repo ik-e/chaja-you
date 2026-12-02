@@ -40,9 +40,9 @@ def local_link(path, label, output):
 
 def header(title, sources, output):
     links = " · ".join(local_link(path, "원본", output) for path in sources)
-    if output == "docs/review/README.md":
+    if output in ("CURRENT.md", "docs/review/README.md"):
         # Keep full provenance in the generated comment, not in the reader\'s first view.
-        links = local_link(STATE, "상태 원본", output) + " 및 아래 작업별 결과·근거"
+        links = local_link(STATE, "상태 원본", output) + " 및 본문의 TASK·검증 근거"
     return [
         f"# {title}",
         "",
@@ -778,7 +778,21 @@ def apply_reference_navigation(outputs, state):
 
     lines = header("현재 서비스 평가 기준", [STATE, SPEC], "EVAL.md")
     lines.extend(["## 레슨 등록 지원 서비스", "",
-                  "서비스 가치·품질의 설계 기준과 실제 실행·평가 근거를 구별한다. 정량 목표값이나 운영 활성화, 제품 수용을 추정하지 않는다.", ""])
+                  "서비스 가치·품질의 설계 기준과 실제 실행·평가 근거를 구별한다. 정량 목표값이나 운영 활성화, 제품 수용을 추정하지 않는다.", "",
+                  "아래는 채택된 상위 서비스 기준의 정의와 평가 방향이다. 구체 판정에는 V0.3.1 보완 규칙을 적용한다.", ""])
+    evaluation_pin = next(item for item in entries["evaluation"].get("related", [])
+                          if item["path"].endswith("/service-criteria-v0.3.json"))
+    evaluation_spec = json.loads(read_pinned_text(evaluation_pin))
+    lines.extend(table(["기준", "의미", "평가 방법"],
+                       [(c["id"] + " · " + c["name"], c["definition"], c["measurement"])
+                        for c in evaluation_spec["service_criteria"]]))
+    lines.extend(["## 판정 원칙", "",
+                  "- 전체 목표 달성과 정확성·안전성을 유지한 상태에서 기존 직접 업무와 비교하며, 동일 완료 일부 사례의 절감만으로 전체 가치를 판정하지 않는다.",
+                  "- 평가 전에 적용 범위·필수 조건·필요 증거를 검토한다. 누락·중복·불명·비적용 선언만으로 통과하지 않으며 확인된 필수 위반은 다른 성과나 결측으로 상쇄하지 않는다.",
+                  "- 부분 기술 수용과 전체 제품 수용, 실제 사용자 가치 및 운영 성과를 구별한다. 전체 제품 수용은 동일 후보의 22개 기존 gate와 적용 필수 조건의 충분한 근거가 필요하다.", "",
+                  "수치 목표 후보: " + " · ".join(c["name"] for c in evaluation_spec["numeric_target_candidates"])
+                  + ". 후보는 승인된 목표값이나 실제 측정 결과가 아니다.", "",
+                  "## 상세 근거 (필요할 때)", ""])
     lines.extend(summary(["evaluation", "detail_review"]))
     lines.extend(["실제 결과는 해당 TASK·실행/평가 원본에 기록한다. [CURRENT](CURRENT.md)에서 현행 적용 상태를 확인한다.", "",
                   "## 이전 제품 평가 (이력)", "",
@@ -1036,10 +1050,15 @@ def build():
             "",
             "## 확정한 방향",
             "",
+            "아래는 시점별 누적 결정이다. 현재 적용 여부는 위 현행 작업 참조와 활성 Phase를 우선 확인한다.",
+            "",
+            "<details>",
+            "<summary>확정 방향과 선행 결정의 누적 기록</summary>",
+            "",
         ]
     )
     lines.extend("- " + item for item in state["confirmed"])
-    lines.extend(["", "## 우선 작업", ""])
+    lines.extend(["", "</details>", "", "## 우선 작업", ""])
     lines.extend(
         f"{index}. {item}" for index, item in enumerate(state["priorities"], 1)
     )
@@ -1131,30 +1150,15 @@ def build():
         [
             f"기준일 {state['as_of']}. 작업 담당자는 원본의 결과와 근거를 갱신하고 이 화면을 재생성합니다.",
             "",
-            "## 현재 적용 의도",
-            "",
-            local_link(state["active_phase_intent_ref"], state["active_phase_intent_id"], output),
+            "작업 결과·검증·미확인을 검토하는 화면입니다. 공통 결정 요청·배정·우선순위는 "
+            + local_link("CURRENT.md", "현재 운영 상태", output)
+            + "에 한 번만 표시합니다. TASK 원본 결과가 미기록이어도 "
+            + local_link("docs/members/README.md", "담당자별 최신 작업 기록", output)
+            + "에는 별도 진행 근거가 있을 수 있습니다.",
             "",
             "## 현재 확인할 내용",
             "",
             state["review_summary"],
-            "",
-            "## 결정 요청",
-            "",
-        ]
-    )
-    for item in state["decisions_needed"]:
-        lines.extend([f"- **{item['question']}** — {item['evidence_needed']}"])
-    lines.extend(["", "## 현재 활성 작업", ""])
-    lines.extend(
-        table(
-            ["작업", "할 일", "담당", "내부 목표일", "선행 작업", "구분", "상태"],
-            task_rows(active_tasks, output),
-        )
-    )
-    lines.extend(
-        [
-            "담당·목표일은 제안입니다. 선행 결과를 기다리는 동안 기존 자료로 초안을 작성하고 완료 전에 결과를 반영합니다.",
             "",
             "## 작업 결과",
             "",
@@ -1194,7 +1198,7 @@ def build():
                 for item in result["uncertainties"] + result["decision_requests"]
             )
             lines.append("")
-    lines.extend(["## 이전 작업 정산/근거", "", local_link(closeout_path, "이전 21개 TASK 종료 사유·후속 작업", output) + " · " + local_link(manifest_path, "불변 원본 매니페스트", output), "", "TASK-001~021은 2026-11-18 이후 신규 실행에서 제외되었지만, 당시 상태와 산출물은 수정되지 않았습니다.", "", "## 평가 결과", ""])
+    lines.extend(["<details>", "<summary>이전 작업 정산·평가 원장 (선택 열람)</summary>", "", "## 이전 작업 정산/근거", "", local_link(closeout_path, "이전 21개 TASK 종료 사유·후속 작업", output) + " · " + local_link(manifest_path, "불변 원본 매니페스트", output), "", "TASK-001~021은 2026-11-18 이후 신규 실행에서 제외되었지만, 당시 상태와 산출물은 수정되지 않았습니다.", "", "## 평가 결과", ""])
     lines.extend(
         table(
             ["사례", "판정", "상세 근거"],
@@ -1206,7 +1210,7 @@ def build():
     )
     if not evaluations:
         lines.extend(["실행 평가 결과 미기록.", ""])
-    lines.append(local_link("docs/submissions/README.md", "필수 제출물 상태", output))
+    lines.extend(["</details>", "", local_link("docs/submissions/README.md", "필수 제출물 상태", output)])
     outputs[output] = "\n".join(lines).rstrip() + "\n"
 
     output = "docs/submissions/README.md"
