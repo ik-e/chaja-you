@@ -99,3 +99,47 @@ def register_lesson_v03_routes(app, api, *, owner, read_json):
                 raise AppError("INVALID_REQUEST", "명령 키를 확인해 주세요.")
             return api.command_result(identity, kind, query["request_key"])
         return await run(handler)
+
+
+def register_work_routes(app, works, *, owner, read_json):
+    """W01, W02, W05, W06 (preparation only)."""
+    async def run(handler):
+        try:
+            body, status = await run_in_threadpool(handler)
+        except AppError as exc:
+            return _problem(exc)
+        return JSONResponse(body, status_code=status)
+
+    @app.post("/v1/works")
+    async def create_work(request: Request):
+        identity = await owner(request)
+        body = await read_json(request)
+        return await run(lambda: works.create_work(identity, body))
+
+    @app.patch("/v1/works/{work_id}")
+    async def edit_work(work_id: str, request: Request):
+        identity = await owner(request)
+        body = await read_json(request)
+        return await run(lambda: works.edit_work(identity, work_id, body))
+
+    @app.get("/v1/works/{work_id}")
+    async def get_work(work_id: str, request: Request):
+        identity = await owner(request)
+
+        def handler():
+            query = _single_query(request, {"goal_id"})
+            return works.get_work(identity, work_id, query.get("goal_id")), 200
+        return await run(handler)
+
+    @app.get("/v1/works")
+    async def list_works(request: Request):
+        identity = await owner(request)
+
+        def handler():
+            query = _single_query(request, {"limit", "cursor", "lesson_id", "phase"})
+            if "limit" in query:
+                if not query["limit"].isascii() or not query["limit"].isdecimal():
+                    raise AppError("INVALID_REQUEST", "목록 개수를 확인해 주세요.")
+                query["limit"] = int(query["limit"])
+            return works.list_works(identity, query), 200
+        return await run(handler)
