@@ -1,7 +1,11 @@
-# 입출력·데이터 변환 계약 보완 V0.2 — 통합 검토 진입점
+# 입출력·데이터 변환 계약 보완 — 통합 검토 진입점
 
-2026-12-03 · R01 · TASK-058. **보완 검토 산출물 정리 완료 / 후보 / 공유 계약 채택 아님**.
+2026-12-03 · R01 · TASK-058. **V0.3 관계 보완 후보 / 제한 검증 완료 / 공유 계약 채택 아님**.
 기준 [RB-03 상세 설계](https://github.com/ik-e/chaja-you/blob/d81081486b7f14b277c367d5b1fdac882022b247/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/README.md). [정형 통합 원장](io-supplement-index-v02.json)은 선택 참조·담당자 검토·원본 pin·검증 범위의 단일 진입점이다. 기존 CURRENT, 채택 공통 정책, RB-03 및 승인된 독립 구현 범위를 우선한다.
+
+## 현재 후보 (V0.3)
+
+[관계 보완 설명](RELATION-REPAIR-V03.md) · [13개 관계 원장](relation-contract-v03.json) · [V0.3 shape](internal-io-v03.schema.json) · [검증](relation-validation-v03.json). V0.2 감사 10건에 대한 후보 보완을 작성하고 제한 검사를 실행했다. 아래 V0.2 자료는 이전 근거이며 최신 후보는 V0.3 관계/shape를 함께 읽는다. 기존 RB-03, 공통 정책, 승인된 범위 우선. 실제 resolver/동시성/전수 의미/IF 합의 및 최종 채택 미완료.
 
 ## 목적
 
@@ -18,7 +22,7 @@
 | 연결 보장·누락·구조 필요성은? | [합성 검토](COMPOSITION-REVIEW.md) · [정형 원장](composition-review-v01.json) |
 | 어떤 검증을 실행했고 무엇이 남았나? | [검증 기록 및 담당자별 선택 검토](io-supplement-index-v02.json) |
 
-V0.1 스키마, [V0.1 내부 설명](INTERNAL-IO.md), 각 단계 시험/검증 기록은 당시 결과·비교 근거로 보존한다. 최신 **후보**는 V0.2 shape + 기존 의미 원장 + 합성 변경 원장으로 읽는다. 과거 문서의 "다음 작업"은 당시 상태다. 최신 후보를 기존 공유 타입으로 자동 교체하지 않는다.
+V0.1 스키마, [V0.1 내부 설명](INTERNAL-IO.md), 각 단계 시험/검증 기록은 당시 결과·비교 근거로 보존한다. 이전 **V0.2 후보**는 V0.2 shape + 기존 의미 원장 + 합성 변경 원장으로 읽는다. 과거 문서의 "다음 작업"은 당시 상태다. 최신 후보를 기존 공유 타입으로 자동 교체하지 않는다.
 
 ## 전체 연결
 
