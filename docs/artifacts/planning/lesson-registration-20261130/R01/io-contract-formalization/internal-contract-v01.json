@@ -1,0 +1,1681 @@
+{
+  "schema_version": 1,
+  "id": "R01-INTERNAL-IO-FORMALIZATION-V01",
+  "kind": "design_review",
+  "status": "CANDIDATE_TYPED_ENVELOPES_NOT_SHARED_CONTRACT_APPROVAL",
+  "date": "2026-12-03",
+  "owner": "R01",
+  "task_ref": "TASK-058",
+  "base_review": "f043ed9c8101d820a02d2aee85a7624a68b3dc21",
+  "base_rb03": "d81081486b7f14b277c367d5b1fdac882022b247",
+  "sources": {
+    "contract": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/contract-v03.json",
+      "ref": "d81081486b7f14b277c367d5b1fdac882022b247",
+      "blob": "1e0a129e95b4fcf3caf5c8433143e339503eacd0"
+    },
+    "exchange": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/exchange-v03.json",
+      "ref": "d81081486b7f14b277c367d5b1fdac882022b247",
+      "blob": "69d749e6a46e54244c3461a6e1d8306b81df94b1"
+    },
+    "io": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/io-model-v01.json",
+      "ref": "f043ed9c8101d820a02d2aee85a7624a68b3dc21",
+      "blob": "d465a16b7b330bbc6caa4d7f4df1f085989cfb33"
+    },
+    "lineage": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/data-lineage-v01.json",
+      "ref": "f043ed9c8101d820a02d2aee85a7624a68b3dc21",
+      "blob": "f864f7e4dcb91f878631fd8ff054ad22622704cd"
+    }
+  },
+  "schema_ref": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/internal-io-v01.schema.json",
+  "authority": "Existing RB-03 and common policy prevail. Proposed logical shapes are not new wire endpoints, storage records, framework, permissions or direct owner ACK.",
+  "units": [
+    {
+      "id": "I1",
+      "purpose": "규칙·지원 근거 선택",
+      "requester": "AC03",
+      "provider": "AC04",
+      "input_schema": "I1Request",
+      "output_schema": "I1Response",
+      "transient_refs": [
+        "T03"
+      ],
+      "flow_refs": [
+        "LF-F03"
+      ],
+      "interfaces": [
+        "IF-04",
+        "IF-03"
+      ],
+      "preconditions": "exact platform/goal/operation/environment and pinned rule",
+      "postconditions": "immutable manifest/rule/condition/completion refs; support/allowance separate",
+      "effects": "no account permission, provider I/O or durable write",
+      "errors": "unknown rule unresolved; known HOLD remains held",
+      "refs": [
+        {
+          "source": "contract",
+          "pointer": "/ports/0"
+        },
+        {
+          "source": "contract",
+          "pointer": "/external_contract_integration"
+        }
+      ],
+      "status": "CANDIDATE_OWNER_REVIEW_PENDING"
+    },
+    {
+      "id": "I2",
+      "purpose": "정보 준비 및 의미 보존",
+      "requester": "AC03",
+      "provider": "AC05",
+      "input_schema": "I2Request",
+      "output_schema": "I2Response",
+      "transient_refs": [
+        "T03",
+        "T04",
+        "T13"
+      ],
+      "flow_refs": [
+        "LF-F03"
+      ],
+      "interfaces": [
+        "IF-03",
+        "IF-04",
+        "IF-07"
+      ],
+      "preconditions": "current exact selection/I1 rule; necessary owned confirmed LATEST, current answers/alternative and rights",
+      "postconditions": "canonical typed values/origins/requirements/scoped issues, separate ready and eligible; optional derived review",
+      "effects": "no durable write or approval; AC03/07 recheck before commit",
+      "errors": "work > exact target > platform > common; absent inherits, CLEAR stops, invalid selected value cannot fallback; PATCH exact lower currency/basis; unknown applicability unresolved; no fake LATEST",
+      "refs": [
+        {
+          "source": "contract",
+          "pointer": "/ports/1"
+        },
+        {
+          "source": "contract",
+          "pointer": "/information_preparation_and_reuse_boundary"
+        },
+        {
+          "source": "contract",
+          "pointer": "/application_comparison_approval_admission_boundary"
+        }
+      ],
+      "status": "CANDIDATE_OWNER_REVIEW_PENDING"
+    },
+    {
+      "id": "I2-REVIEW",
+      "purpose": "현재 검토/비교 표현",
+      "requester": "AC03",
+      "provider": "AC05",
+      "input_schema": "ReviewRequest",
+      "output_schema": "ReviewResponse",
+      "transient_refs": [
+        "T04"
+      ],
+      "flow_refs": [
+        "LF-F03",
+        "LF-F04"
+      ],
+      "interfaces": [
+        "IF-03",
+        "IF-07",
+        "IF-01"
+      ],
+      "preconditions": "exact current values, plan, consent and applicable qualified comparison/preview",
+      "postconditions": "derived ReviewView; live basis only applicable ready+eligible mutation; accepted history distinct",
+      "effects": "no separate persisted copy, approval or provider mutation",
+      "errors": "stale current proof not verified; preview preference no approval bypass; not mandatory separate call",
+      "refs": [
+        {
+          "source": "contract",
+          "pointer": "/ports/1"
+        },
+        {
+          "source": "contract",
+          "pointer": "/application_comparison_approval_admission_boundary"
+        }
+      ],
+      "status": "CANDIDATE_OWNER_REVIEW_PENDING"
+    },
+    {
+      "id": "I3",
+      "purpose": "외부 인증 및 저장 조회",
+      "requester": "AC03",
+      "provider": "AC08",
+      "input_schema": "I3Request",
+      "output_schema": "I3Response",
+      "transient_refs": [
+        "T06",
+        "T07",
+        "T11"
+      ],
+      "flow_refs": [
+        "LF-F05"
+      ],
+      "interfaces": [
+        "IF-06"
+      ],
+      "preconditions": "verified current OWN; exact scope/command or STATUS; replay first",
+      "postconditions": "existing AuthResponse; original receipt, current view, fresh transient grant separate",
+      "effects": "STATUS stored-only through AC03/07, no runtime; actual auth command through existing TX03A; H6 unchanged",
+      "errors": "fresh grant only new OPEN/REFRESH HUMAN; no replay grant, identity/session/permission/link/cleanup independent",
+      "refs": [
+        {
+          "source": "contract",
+          "pointer": "/ports/2"
+        },
+        {
+          "source": "contract",
+          "pointer": "/external_auth_access_boundary"
+        },
+        {
+          "source": "contract",
+          "pointer": "/transaction_verification/matrix/4"
+        }
+      ],
+      "status": "CANDIDATE_OWNER_REVIEW_PENDING"
+    },
+    {
+      "id": "I3-RUNTIME",
+      "purpose": "인증 실행 관측",
+      "requester": "AC03/AC08",
+      "provider": "AC08/AC09",
+      "input_schema": "RuntimeAuthRequest",
+      "output_schema": "RuntimeAuthResponse",
+      "transient_refs": [
+        "T06",
+        "T07"
+      ],
+      "flow_refs": [
+        "LF-F05"
+      ],
+      "interfaces": [
+        "IF-05",
+        "IF-06"
+      ],
+      "preconditions": "exact access/generation and fresh authorized command, never STATUS",
+      "postconditions": "nonsecret scoped auth/identity/cleanup evidence candidate",
+      "effects": "no durable state or grant writer; AC06/07 qualify and record; actual HOLD",
+      "errors": "no reactivation; unknown cleanup pending; auth-only not management authority",
+      "refs": [
+        {
+          "source": "contract",
+          "pointer": "/ports/2"
+        },
+        {
+          "source": "contract",
+          "pointer": "/external_auth_access_boundary"
+        },
+        {
+          "source": "contract",
+          "pointer": "/transaction_verification/matrix/4"
+        }
+      ],
+      "status": "CANDIDATE_OWNER_REVIEW_PENDING"
+    },
+    {
+      "id": "I4",
+      "purpose": "외부 실행 및 독립 읽기",
+      "requester": "AC03",
+      "provider": "AC08/AC09",
+      "input_schema": "I4Request",
+      "output_schema": "I4Response",
+      "transient_refs": [
+        "T08",
+        "T09",
+        "T12",
+        "T13"
+      ],
+      "flow_refs": [
+        "LF-F06",
+        "LF-F09"
+      ],
+      "interfaces": [
+        "IF-04",
+        "IF-05",
+        "IF-08"
+      ],
+      "preconditions": "exact accepted frozen write bundle and current permission/consumed fence; read, discovery and preview distinct authorized scope",
+      "postconditions": "actual attempt/evidence or query processing/observation candidates; match request variant/scope",
+      "effects": "possible external effect only authorized verified boundary; no result/claim writer; no actual activation",
+      "errors": "STARTED != attempted; no blind replay/rebase; unknown retained; RETURNED requires ATTEMPTED; NOT_REACHED positive proof",
+      "refs": [
+        {
+          "source": "contract",
+          "pointer": "/ports/3"
+        },
+        {
+          "source": "contract",
+          "pointer": "/external_effect_read_direct_execution_boundary"
+        },
+        {
+          "source": "contract",
+          "pointer": "/external_contract_integration"
+        }
+      ],
+      "status": "CANDIDATE_OWNER_REVIEW_PENDING"
+    },
+    {
+      "id": "I5",
+      "purpose": "결과·반영·claim 후보",
+      "requester": "AC03",
+      "provider": "AC06",
+      "input_schema": "I5Request",
+      "output_schema": "I5Response",
+      "transient_refs": [
+        "T09",
+        "T10"
+      ],
+      "flow_refs": [
+        "LF-F07"
+      ],
+      "interfaces": [
+        "IF-05",
+        "IF-08"
+      ],
+      "preconditions": "exact original accepted goal, prior state, frozen completion and independent qualified causal/order proof",
+      "postconditions": "proposed goal/effect/query, exact APPLIED and separate claim release candidate",
+      "effects": "no writer, provider query or replay; only AC03/07 TX04A commit",
+      "errors": "known terminal immutable; CONFIRMED all required proof; positive nonreach; partial effects and unresolved claims protected; retired evidence historical",
+      "refs": [
+        {
+          "source": "contract",
+          "pointer": "/ports/4"
+        },
+        {
+          "source": "contract",
+          "pointer": "/result_observation_applied_boundary"
+        },
+        {
+          "source": "contract",
+          "pointer": "/transaction_verification/matrix/5"
+        }
+      ],
+      "status": "CANDIDATE_OWNER_REVIEW_PENDING"
+    },
+    {
+      "id": "S-DRAFT",
+      "purpose": "편집본 저장",
+      "requester": "AC03",
+      "provider": "AC07",
+      "input_schema": "DraftTxRequest",
+      "output_schema": "DraftTxResponse",
+      "transient_refs": [
+        "T02",
+        "T11"
+      ],
+      "flow_refs": [
+        "LF-F02"
+      ],
+      "interfaces": [
+        "IF-02",
+        "IF-01"
+      ],
+      "preconditions": "exact owner/candidate/edit/generation/latest basis, material rights and command digest; replay first",
+      "postconditions": "existing immutable receipt and optional separate current draft, conflict/pending",
+      "effects": "TX01B selected DRAFT/metadata and receipt/history; first identity atomic; no provider I/O",
+      "errors": "no stale merge; LATEST/APPLIED unchanged; legacy NULL first valid token actual change; unknown not no commit",
+      "refs": [
+        {
+          "source": "contract",
+          "pointer": "/routes/15"
+        },
+        {
+          "source": "contract",
+          "pointer": "/transaction_verification/matrix/1"
+        },
+        {
+          "source": "contract",
+          "pointer": "/lesson_identity_edit_boundary"
+        }
+      ],
+      "status": "CANDIDATE_OWNER_REVIEW_PENDING"
+    },
+    {
+      "id": "S-ADMIT",
+      "purpose": "업무 수락 원자 확정",
+      "requester": "AC03",
+      "provider": "AC07",
+      "input_schema": "AdmissionTxRequest",
+      "output_schema": "AdmissionTxResponse",
+      "transient_refs": [
+        "T04",
+        "T05",
+        "T11"
+      ],
+      "flow_refs": [
+        "LF-F04"
+      ],
+      "interfaces": [
+        "IF-02",
+        "IF-03",
+        "IF-05"
+      ],
+      "preconditions": "exact request/CAS/review and explicit applicable approval, current authority/rights/claims/retirement",
+      "postconditions": "immutable exact accepted partition and initial state only when nonempty",
+      "effects": "TX02B atomic freeze; no egress or actual attempt",
+      "errors": "no accepted append/rebase; stale scoped rejection; receipt replay first",
+      "refs": [
+        {
+          "source": "contract",
+          "pointer": "/routes/3"
+        },
+        {
+          "source": "contract",
+          "pointer": "/transaction_verification/matrix/3"
+        },
+        {
+          "source": "contract",
+          "pointer": "/application_comparison_approval_admission_boundary"
+        }
+      ],
+      "status": "CANDIDATE_OWNER_REVIEW_PENDING"
+    },
+    {
+      "id": "S-FENCE",
+      "purpose": "실행 보호 예약·소비",
+      "requester": "AC03/AC08",
+      "provider": "AC07",
+      "input_schema": "DispatchFenceRequest",
+      "output_schema": "DispatchFenceResponse",
+      "transient_refs": [
+        "T08"
+      ],
+      "flow_refs": [
+        "LF-F06"
+      ],
+      "interfaces": [
+        "IF-02",
+        "IF-05"
+      ],
+      "preconditions": "frozen exact bundle, live permission/lease/gen/digest and canonical claims",
+      "postconditions": "durable reserved or consumed dispatch; unknown not permission",
+      "effects": "TX03A atomic consume and UNKNOWN-first protection; no provider I/O in lock",
+      "errors": "one-shot; reserve/consume before possible egress, actual attempt separate; current revoke/retire race guard",
+      "refs": [
+        {
+          "source": "contract",
+          "pointer": "/transaction_verification/matrix/4"
+        },
+        {
+          "source": "contract",
+          "pointer": "/external_effect_read_direct_execution_boundary"
+        }
+      ],
+      "status": "CANDIDATE_OWNER_REVIEW_PENDING"
+    },
+    {
+      "id": "S-SETTLE",
+      "purpose": "판정 후보의 조건부 확정",
+      "requester": "AC03",
+      "provider": "AC07",
+      "input_schema": "SettlementTxRequest",
+      "output_schema": "SettlementTxResponse",
+      "transient_refs": [
+        "T09",
+        "T10"
+      ],
+      "flow_refs": [
+        "LF-F07"
+      ],
+      "interfaces": [
+        "IF-02",
+        "IF-05",
+        "IF-08"
+      ],
+      "preconditions": "exact proposal and current scope/binding/prior/evidence/claim under lock",
+      "postconditions": "committed or no change with proof, rejection/unknown",
+      "effects": "TX04A scoped evidence/effect/state/APPLIED patch only; no provider I/O",
+      "errors": "older/equal conflict/incomparable observations preserve current; no blanket claim release",
+      "refs": [
+        {
+          "source": "contract",
+          "pointer": "/transaction_verification/matrix/5"
+        },
+        {
+          "source": "contract",
+          "pointer": "/result_observation_applied_boundary"
+        }
+      ],
+      "status": "CANDIDATE_OWNER_REVIEW_PENDING"
+    },
+    {
+      "id": "S-RETIRE",
+      "purpose": "관리 종료·관계 해제·철회",
+      "requester": "AC03",
+      "provider": "AC07",
+      "input_schema": "RetirementTxRequest",
+      "output_schema": "RetirementTxResponse",
+      "transient_refs": [
+        "T14",
+        "T11"
+      ],
+      "flow_refs": [
+        "LF-F11"
+      ],
+      "interfaces": [
+        "IF-02",
+        "IF-08",
+        "IF-06"
+      ],
+      "preconditions": "exact approved root/impact, actual current dependencies; security revoke separate",
+      "postconditions": "existing kind-specific receipt/result; actual disposal independent",
+      "effects": "TX05A root lifecycle/relation/access fence and needed exact changes, applicable TX03A",
+      "errors": "no cascade purge, external delete or blanket cancellation; existing accepted work independently guarded; H04/H06",
+      "refs": [
+        {
+          "source": "contract",
+          "pointer": "/transaction_verification/matrix/6"
+        },
+        {
+          "source": "contract",
+          "pointer": "/deletion_access_cleanup_boundary"
+        }
+      ],
+      "status": "CANDIDATE_OWNER_REVIEW_PENDING"
+    },
+    {
+      "id": "S-READ",
+      "purpose": "저장 조회 및 영수증",
+      "requester": "AC02/AC03",
+      "provider": "AC07",
+      "input_schema": "StoreReadRequest",
+      "output_schema": "StoreReadResponse",
+      "transient_refs": [
+        "T11"
+      ],
+      "flow_refs": [
+        "LF-F08"
+      ],
+      "interfaces": [
+        "IF-02",
+        "IF-01"
+      ],
+      "preconditions": "exact authorized current owner/scope and route query",
+      "postconditions": "existing route-correlated projection or typed error; old receipt separate current",
+      "effects": "no mutation or provider I/O; W03 STATUS separate",
+      "errors": "404/410/delivery failure not no effect; combined A15 kind/key constraint rechecked",
+      "refs": [
+        {
+          "source": "contract",
+          "pointer": "/routes/19"
+        },
+        {
+          "source": "contract",
+          "pointer": "/routes/4"
+        },
+        {
+          "source": "contract",
+          "pointer": "/component_integration"
+        }
+      ],
+      "status": "CANDIDATE_OWNER_REVIEW_PENDING"
+    }
+  ],
+  "transformations": [
+    {
+      "id": "L2-01",
+      "parent": "A35",
+      "name": "정보 추출/구조화",
+      "owner": "AC05",
+      "input_schema": "StructureRequest",
+      "output_schema": "StructureResponse",
+      "guarantee": "typed grounded candidates; no automatic save",
+      "transient_refs": [
+        "T01"
+      ],
+      "status": "LOGICAL_TRANSFORM_NOT_CODE_MODULE"
+    },
+    {
+      "id": "L2-02",
+      "parent": "I1",
+      "name": "규칙 선택",
+      "owner": "AC04",
+      "input_schema": "I1Request",
+      "output_schema": "I1Response",
+      "guarantee": "exact pinned applicable rule; support/allowance separate",
+      "transient_refs": [
+        "T03"
+      ],
+      "status": "LOGICAL_TRANSFORM_NOT_CODE_MODULE"
+    },
+    {
+      "id": "L2-03",
+      "parent": "I2",
+      "name": "우선순위 및 값 해석",
+      "owner": "AC05",
+      "input_schema": "I2Request",
+      "output_schema": "PreparedValues",
+      "guarantee": "absent/CLEAR/PATCH/units/origin preserved",
+      "transient_refs": [
+        "T03",
+        "T04"
+      ],
+      "status": "LOGICAL_TRANSFORM_NOT_CODE_MODULE"
+    },
+    {
+      "id": "L2-04",
+      "parent": "I2",
+      "name": "필수·조건·권리 검증",
+      "owner": "AC05/AC06",
+      "input_schema": "I2Request",
+      "output_schema": "PreparedValues",
+      "guarantee": "scoped issues; independent ready/eligible",
+      "transient_refs": [
+        "T04",
+        "T13"
+      ],
+      "status": "LOGICAL_TRANSFORM_NOT_CODE_MODULE"
+    },
+    {
+      "id": "L2-05",
+      "parent": "I2-REVIEW",
+      "name": "비교·검토안 구성",
+      "owner": "AC05/AC03",
+      "input_schema": "ReviewRequest",
+      "output_schema": "ReviewResponse",
+      "guarantee": "exact values, effects/impact/consents; no approval",
+      "transient_refs": [
+        "T04",
+        "T05"
+      ],
+      "status": "LOGICAL_TRANSFORM_NOT_CODE_MODULE"
+    },
+    {
+      "id": "L2-06",
+      "parent": "I3-RUNTIME",
+      "name": "인증 실행과 적격 근거",
+      "owner": "AC08/AC06",
+      "input_schema": "RuntimeAuthRequest",
+      "output_schema": "RuntimeAuthResponse",
+      "guarantee": "actual identity/access/cleanup independent",
+      "transient_refs": [
+        "T06",
+        "T07"
+      ],
+      "status": "LOGICAL_TRANSFORM_NOT_CODE_MODULE"
+    },
+    {
+      "id": "L2-07",
+      "parent": "S-ADMIT",
+      "name": "승인된 입력 고정",
+      "owner": "AC03/AC07",
+      "input_schema": "AdmissionTxRequest",
+      "output_schema": "AdmissionTxResponse",
+      "guarantee": "accepted partition and receipt, no egress",
+      "transient_refs": [
+        "T04",
+        "T05"
+      ],
+      "status": "LOGICAL_TRANSFORM_NOT_CODE_MODULE"
+    },
+    {
+      "id": "L2-08",
+      "parent": "S-FENCE",
+      "name": "외부 경계 사전 보호",
+      "owner": "AC03/AC07",
+      "input_schema": "DispatchFenceRequest",
+      "output_schema": "DispatchFenceResponse",
+      "guarantee": "consume before actual egress; unknown no permit",
+      "transient_refs": [
+        "T08"
+      ],
+      "status": "LOGICAL_TRANSFORM_NOT_CODE_MODULE"
+    },
+    {
+      "id": "L2-09",
+      "parent": "I4",
+      "name": "실행 및 독립 관측",
+      "owner": "AC08/AC09",
+      "input_schema": "I4Request",
+      "output_schema": "I4Response",
+      "guarantee": "four variants; actual attempt/evidence separate",
+      "transient_refs": [
+        "T08",
+        "T09"
+      ],
+      "status": "LOGICAL_TRANSFORM_NOT_CODE_MODULE"
+    },
+    {
+      "id": "L2-10",
+      "parent": "I5",
+      "name": "근거 적격성 및 완료 평가",
+      "owner": "AC06",
+      "input_schema": "I5Request",
+      "output_schema": "I5Response",
+      "guarantee": "exact causal/order/predicates; uncertainty preserved",
+      "transient_refs": [
+        "T09",
+        "T10"
+      ],
+      "status": "LOGICAL_TRANSFORM_NOT_CODE_MODULE"
+    },
+    {
+      "id": "L2-11",
+      "parent": "S-SETTLE",
+      "name": "반영·claim 후보 확정",
+      "owner": "AC03/AC07",
+      "input_schema": "SettlementTxRequest",
+      "output_schema": "SettlementTxResponse",
+      "guarantee": "conditional scoped commit only",
+      "transient_refs": [
+        "T10"
+      ],
+      "status": "LOGICAL_TRANSFORM_NOT_CODE_MODULE"
+    },
+    {
+      "id": "L2-12",
+      "parent": "S-DRAFT",
+      "name": "편집본 저장·과거 결과 확인",
+      "owner": "AC03/AC07",
+      "input_schema": "DraftTxRequest",
+      "output_schema": "DraftTxResponse",
+      "guarantee": "CAS/immutable receipt/current view separation",
+      "transient_refs": [
+        "T02",
+        "T11"
+      ],
+      "status": "LOGICAL_TRANSFORM_NOT_CODE_MODULE"
+    },
+    {
+      "id": "L2-13",
+      "parent": "S-RETIRE",
+      "name": "관리 종료 및 안전 정리",
+      "owner": "AC03/AC07/AC11",
+      "input_schema": "RetirementTxRequest",
+      "output_schema": "RetirementTxResponse",
+      "guarantee": "exact root, no blanket purge; disposal proof separate",
+      "transient_refs": [
+        "T14"
+      ],
+      "status": "LOGICAL_TRANSFORM_NOT_CODE_MODULE"
+    },
+    {
+      "id": "L2-14",
+      "parent": "S-READ",
+      "name": "저장 프로젝션",
+      "owner": "AC02/AC03/AC07",
+      "input_schema": "StoreReadRequest",
+      "output_schema": "StoreReadResponse",
+      "guarantee": "stored read only and scope authorization",
+      "transient_refs": [
+        "T11"
+      ],
+      "status": "LOGICAL_TRANSFORM_NOT_CODE_MODULE"
+    }
+  ],
+  "semantic_obligations": [
+    {
+      "id": "X01",
+      "scope": "I1",
+      "rule": "key/profile/capability/rule identity match; trusted immutable dereference, HOLD not activation",
+      "status": "SEMANTIC_OBLIGATION_NOT_PRODUCT_PROOF"
+    },
+    {
+      "id": "X02",
+      "scope": "I2",
+      "rule": "scope/owner/rule exact, required LATEST absent cannot ready; NOT_REQUIRED no fake basis; provenance keys match values; blocking gate dimensions independent",
+      "status": "SEMANTIC_OBLIGATION_NOT_PRODUCT_PROOF"
+    },
+    {
+      "id": "X03",
+      "scope": "I2-REVIEW",
+      "rule": "derive actual values and comparison from exact preparation; current live review only when ready/eligible, explicit approval separate",
+      "status": "SEMANTIC_OBLIGATION_NOT_PRODUCT_PROOF"
+    },
+    {
+      "id": "X04",
+      "scope": "I3",
+      "rule": "STATUS stored only, fresh grant only new OPEN/REFRESH HUMAN not replay; exact generation/origin/expiry; actual cleanup separately proven",
+      "status": "SEMANTIC_OBLIGATION_NOT_PRODUCT_PROOF"
+    },
+    {
+      "id": "X05",
+      "scope": "I4",
+      "rule": "write consumed exact effect bundle, permission/access/generation/digest/claim/lease and exclusive runtime rechecked at actual egress; no DIRECT actual",
+      "status": "SEMANTIC_OBLIGATION_NOT_PRODUCT_PROOF"
+    },
+    {
+      "id": "X06",
+      "scope": "I4",
+      "rule": "read route/purpose/occurrence/scope must match; PUBLIC independently allowed; OFFICIAL_PREVIEW current prep zero mutation, no APPLIED",
+      "status": "SEMANTIC_OBLIGATION_NOT_PRODUCT_PROOF"
+    },
+    {
+      "id": "X07",
+      "scope": "I4",
+      "rule": "actual query attempt/outcome/receipt match, exact qualified evidence; response alone not result",
+      "status": "SEMANTIC_OBLIGATION_NOT_PRODUCT_PROOF"
+    },
+    {
+      "id": "X08",
+      "scope": "I5",
+      "rule": "all required causal predicates; effect matches frozen plan; original ENDED UNKNOWN-only goal rejudgment; no new external action",
+      "status": "SEMANTIC_OBLIGATION_NOT_PRODUCT_PROOF"
+    },
+    {
+      "id": "X09",
+      "scope": "I5/S-SETTLE",
+      "rule": "APPLIED exact current binding/path/key/newer qualified anchor; retire only exact proven scope; claim release exact causal/no-delayed-effect and separate from new write",
+      "status": "SEMANTIC_OBLIGATION_NOT_PRODUCT_PROOF"
+    },
+    {
+      "id": "X10",
+      "scope": "S-DRAFT",
+      "rule": "exact key/digest replay before stale, atomic scoped save/receipt, legacy token exception, other copies unchanged",
+      "status": "SEMANTIC_OBLIGATION_NOT_PRODUCT_PROOF"
+    },
+    {
+      "id": "X11",
+      "scope": "S-ADMIT/S-FENCE",
+      "rule": "admission set once with no attempt; durable consume before possible send; unknown does not authorize egress",
+      "status": "SEMANTIC_OBLIGATION_NOT_PRODUCT_PROOF"
+    },
+    {
+      "id": "X12",
+      "scope": "S-READ/S-RETIRE",
+      "rule": "no write from stored read; precise logical closure vs physical disposal, no blanket cancellation; combined A15 key constraint",
+      "status": "SEMANTIC_OBLIGATION_NOT_PRODUCT_PROOF"
+    }
+  ],
+  "route_reuse": [
+    {
+      "id": "W01",
+      "transaction": "TX02A",
+      "request": {
+        "path": null,
+        "query": null,
+        "body": "WorkCreate",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "WorkCommandView",
+        "success_status": [
+          201,
+          200,
+          202
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/0",
+      "coverage": "EXISTING_ROUTE_SCHEMA_ACTION_LEVEL_MAPPING_PENDING"
+    },
+    {
+      "id": "W02",
+      "transaction": "TX02A",
+      "request": {
+        "path": "W02Path",
+        "query": null,
+        "body": "WorkEdit",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "WorkCommandView",
+        "success_status": [
+          200,
+          202
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/1",
+      "coverage": "EXISTING_ROUTE_SCHEMA_ACTION_LEVEL_MAPPING_PENDING"
+    },
+    {
+      "id": "W03",
+      "transaction": "TX03A",
+      "request": {
+        "path": null,
+        "query": null,
+        "body": "AuthRequest",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "AuthResponse",
+        "success_status": [
+          200,
+          202
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "STATUS 200 current stored-only view; commands 200 exact terminal receipt or 202 RESERVED, scoped non-success Problem; transient grant only fresh OPEN/REFRESH. Legacy H6 wire untouched."
+      },
+      "source_ref": "/routes/2",
+      "coverage": "EXISTING_AUTH_CONTRACT"
+    },
+    {
+      "id": "W04",
+      "transaction": "TX02B",
+      "request": {
+        "path": "W04Path",
+        "query": null,
+        "body": "AcceptRequest",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "AcceptanceResult",
+        "success_status": [
+          200,
+          202
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/3",
+      "coverage": "REPRESENTATIVE_TX_CANDIDATE"
+    },
+    {
+      "id": "W05",
+      "transaction": "read",
+      "request": {
+        "path": "W05Path",
+        "query": "WorkDetailQuery",
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "WorkView",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/4",
+      "coverage": "STORED_READ_CANDIDATE"
+    },
+    {
+      "id": "W06",
+      "transaction": "read",
+      "request": {
+        "path": null,
+        "query": "WorkPageQuery",
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "WorkPage",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/5",
+      "coverage": "STORED_READ_CANDIDATE"
+    },
+    {
+      "id": "A01",
+      "transaction": "TX01A",
+      "request": {
+        "path": null,
+        "query": null,
+        "body": "SignupRequest",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "AccountView",
+        "success_status": [
+          201
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/6",
+      "coverage": "EXISTING_ROUTE_SCHEMA_ACTION_LEVEL_MAPPING_PENDING"
+    },
+    {
+      "id": "A02",
+      "transaction": "TX01A",
+      "request": {
+        "path": null,
+        "query": null,
+        "body": "LoginRequest",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "OwnSessionView",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/7",
+      "coverage": "EXISTING_ROUTE_SCHEMA_ACTION_LEVEL_MAPPING_PENDING"
+    },
+    {
+      "id": "A03",
+      "transaction": "TX01A",
+      "request": {
+        "path": null,
+        "query": null,
+        "body": "RecoveryRequest",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "RecoveryView",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/8",
+      "coverage": "EXISTING_ROUTE_SCHEMA_ACTION_LEVEL_MAPPING_PENDING"
+    },
+    {
+      "id": "A04",
+      "transaction": "TX01A",
+      "request": {
+        "path": null,
+        "query": null,
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": null,
+        "success_status": [
+          204
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/9",
+      "coverage": "EXISTING_ROUTE_SCHEMA_ACTION_LEVEL_MAPPING_PENDING"
+    },
+    {
+      "id": "A05",
+      "transaction": "read",
+      "request": {
+        "path": null,
+        "query": null,
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "AccountView",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/10",
+      "coverage": "STORED_READ_CANDIDATE"
+    },
+    {
+      "id": "A06",
+      "transaction": "TX01A",
+      "request": {
+        "path": null,
+        "query": null,
+        "body": "SettingsPatch",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "SettingsUpdateResult",
+        "success_status": [
+          200,
+          202
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/11",
+      "coverage": "EXISTING_ROUTE_SCHEMA_ACTION_LEVEL_MAPPING_PENDING"
+    },
+    {
+      "id": "A07",
+      "transaction": "read",
+      "request": {
+        "path": null,
+        "query": "LessonListQueryV10",
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "LessonListV10",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/12",
+      "coverage": "STORED_READ_CANDIDATE"
+    },
+    {
+      "id": "A09",
+      "transaction": "read",
+      "request": {
+        "path": "A09Path",
+        "query": "LessonDetailQuery",
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "LessonDetail",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/13",
+      "coverage": "STORED_READ_CANDIDATE"
+    },
+    {
+      "id": "A10",
+      "transaction": "read",
+      "request": {
+        "path": "A10Path",
+        "query": null,
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "DraftRead",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/14",
+      "coverage": "STORED_READ_CANDIDATE"
+    },
+    {
+      "id": "A11",
+      "transaction": "TX01B",
+      "request": {
+        "path": "A11Path",
+        "query": null,
+        "body": "DraftSave",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "DraftSaveResult",
+        "success_status": [
+          200,
+          202
+        ],
+        "error_schema": "DraftSaveError",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/15",
+      "coverage": "REPRESENTATIVE_TX_CANDIDATE"
+    },
+    {
+      "id": "A12",
+      "transaction": "TX01B",
+      "request": {
+        "path": "A12Path",
+        "query": null,
+        "body": "LatestCommit",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "LatestCommitResult",
+        "success_status": [
+          200,
+          202
+        ],
+        "error_schema": "DraftSaveError",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/16",
+      "coverage": "EXISTING_ROUTE_SCHEMA_ACTION_LEVEL_MAPPING_PENDING"
+    },
+    {
+      "id": "A13",
+      "transaction": "TX01B",
+      "request": {
+        "path": "A13Path",
+        "query": "DraftDiscard",
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "DraftDiscardResult",
+        "success_status": [
+          200,
+          202
+        ],
+        "error_schema": "DraftSaveError",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/17",
+      "coverage": "EXISTING_ROUTE_SCHEMA_ACTION_LEVEL_MAPPING_PENDING"
+    },
+    {
+      "id": "A14",
+      "transaction": "TX01B",
+      "request": {
+        "path": null,
+        "query": null,
+        "body": "MaterialManifest",
+        "body_format": "multipart manifest + exact binary parts for ACQUIRE; metadata-only manifest for CONFIRM_RIGHTS"
+      },
+      "response": {
+        "success_schema": "MaterialCommandResult",
+        "success_status": [
+          200,
+          201,
+          202
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/18",
+      "coverage": "EXISTING_ROUTE_SCHEMA_ACTION_LEVEL_MAPPING_PENDING"
+    },
+    {
+      "id": "A15",
+      "transaction": "read",
+      "request": {
+        "path": "A15Path",
+        "query": "A15Query",
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "CommandResult",
+        "success_status": [
+          200,
+          202,
+          410
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/19",
+      "coverage": "STORED_READ_CANDIDATE"
+    },
+    {
+      "id": "A16",
+      "transaction": "read",
+      "request": {
+        "path": null,
+        "query": "CapabilityQuery",
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "CapabilityList",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/20",
+      "coverage": "STORED_READ_CANDIDATE"
+    },
+    {
+      "id": "A17",
+      "transaction": "read",
+      "request": {
+        "path": "A17Path",
+        "query": "LessonGoalSummaryQuery",
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "GoalSummary",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/21",
+      "coverage": "STORED_READ_CANDIDATE"
+    },
+    {
+      "id": "A18",
+      "transaction": "read",
+      "request": {
+        "path": "A18Path",
+        "query": "AppliedQuery",
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "AppliedProjectionV09",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/22",
+      "coverage": "STORED_READ_CANDIDATE"
+    },
+    {
+      "id": "A19",
+      "transaction": "read",
+      "request": {
+        "path": null,
+        "query": "ExternalAccountQuery",
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "ExternalAccountList",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/23",
+      "coverage": "STORED_READ_CANDIDATE"
+    },
+    {
+      "id": "A20",
+      "transaction": "TX03A",
+      "request": {
+        "path": null,
+        "query": null,
+        "body": "LinkAccountRequest",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "LinkAccountResult",
+        "success_status": [
+          200,
+          201,
+          202
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/24",
+      "coverage": "EXISTING_ROUTE_SCHEMA_ACTION_LEVEL_MAPPING_PENDING"
+    },
+    {
+      "id": "A21",
+      "transaction": "TX05A",
+      "request": {
+        "path": "A21Path",
+        "query": null,
+        "body": "ImpactApproval",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "AccountUnlinkResult",
+        "success_status": [
+          200,
+          202
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/25",
+      "coverage": "REPRESENTATIVE_TX_CANDIDATE"
+    },
+    {
+      "id": "A22",
+      "transaction": "TX03A/TX04A",
+      "request": {
+        "path": null,
+        "query": null,
+        "body": "DiscoveryRequest",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "DiscoveryResult",
+        "success_status": [
+          200,
+          202
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/26",
+      "coverage": "EXISTING_ROUTE_SCHEMA_ACTION_LEVEL_MAPPING_PENDING"
+    },
+    {
+      "id": "A23",
+      "transaction": "TX03A",
+      "request": {
+        "path": "A23Path",
+        "query": null,
+        "body": "TargetLinkRequest",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "LinkResult",
+        "success_status": [
+          200,
+          201,
+          202
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/27",
+      "coverage": "EXISTING_ROUTE_SCHEMA_ACTION_LEVEL_MAPPING_PENDING"
+    },
+    {
+      "id": "A24",
+      "transaction": "TX05A",
+      "request": {
+        "path": "A24Path",
+        "query": null,
+        "body": "TargetUnlinkRequest",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "TargetUnlinkResult",
+        "success_status": [
+          200,
+          202
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/28",
+      "coverage": "REPRESENTATIVE_TX_CANDIDATE"
+    },
+    {
+      "id": "A25",
+      "transaction": "read",
+      "request": {
+        "path": "A25Path",
+        "query": "HistoryQuery",
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "HistoryView",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/29",
+      "coverage": "STORED_READ_CANDIDATE"
+    },
+    {
+      "id": "A26",
+      "transaction": "read",
+      "request": {
+        "path": "A26Path",
+        "query": null,
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "LessonDeletionView",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/30",
+      "coverage": "STORED_READ_CANDIDATE"
+    },
+    {
+      "id": "A27",
+      "transaction": "TX05A",
+      "request": {
+        "path": "A27Path",
+        "query": null,
+        "body": "LessonRetireRequest",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "LessonRetireResult",
+        "success_status": [
+          200,
+          202
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/31",
+      "coverage": "REPRESENTATIVE_TX_CANDIDATE"
+    },
+    {
+      "id": "A28",
+      "transaction": "read",
+      "request": {
+        "path": null,
+        "query": null,
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "AccountRetireImpactView",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/32",
+      "coverage": "STORED_READ_CANDIDATE"
+    },
+    {
+      "id": "A29",
+      "transaction": "TX05A",
+      "request": {
+        "path": null,
+        "query": null,
+        "body": "ImpactApproval",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "AccountRetireResult",
+        "success_status": [
+          200,
+          202
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/33",
+      "coverage": "REPRESENTATIVE_TX_CANDIDATE"
+    },
+    {
+      "id": "A30",
+      "transaction": "TX05A/TX03A",
+      "request": {
+        "path": "A30Path",
+        "query": null,
+        "body": "RevokeRequest",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "RevokeResult",
+        "success_status": [
+          200,
+          202
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/34",
+      "coverage": "REPRESENTATIVE_TX_CANDIDATE"
+    },
+    {
+      "id": "A31",
+      "transaction": "read",
+      "request": {
+        "path": "A31Path",
+        "query": null,
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "ExternalDeleteImpactView",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/35",
+      "coverage": "STORED_READ_CANDIDATE"
+    },
+    {
+      "id": "A32",
+      "transaction": "read",
+      "request": {
+        "path": "A32Path",
+        "query": "StoredObservationQuery",
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "ObservationProjection",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/36",
+      "coverage": "STORED_READ_CANDIDATE"
+    },
+    {
+      "id": "A33",
+      "transaction": "read",
+      "request": {
+        "path": "A33Path",
+        "query": null,
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "AccountUnlinkImpactView",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/37",
+      "coverage": "STORED_READ_CANDIDATE"
+    },
+    {
+      "id": "A34",
+      "transaction": "read",
+      "request": {
+        "path": "A34Path",
+        "query": null,
+        "body": null,
+        "body_format": null
+      },
+      "response": {
+        "success_schema": "TargetUnlinkImpactView",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/38",
+      "coverage": "STORED_READ_CANDIDATE"
+    },
+    {
+      "id": "A35",
+      "transaction": "no durable write",
+      "request": {
+        "path": null,
+        "query": null,
+        "body": "StructureRequest",
+        "body_format": "json"
+      },
+      "response": {
+        "success_schema": "StructureResponse",
+        "success_status": [
+          200
+        ],
+        "error_schema": "Problem",
+        "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+      },
+      "source_ref": "/routes/39",
+      "coverage": "PURE_EXISTING_SCHEMA"
+    }
+  ],
+  "transactions": [
+    {
+      "id": "TX01A",
+      "source_ref": "/transaction_verification/matrix/0",
+      "read_set": "accounts; exact command_records key for A06; applicable history/proof",
+      "write_set": "accounts only actual creation/allowed settings change; command_records for A06; qualified history",
+      "serialization": "issuer/subject unique create; owner lifecycle + exact command key; no provider I/O under lock",
+      "cases": "signup response loss; login issuance vs account retirement; settings same key vs different digest",
+      "status": "EXISTING_MATRIX_NOT_ACTION_LEVEL_PROOF"
+    },
+    {
+      "id": "TX01B",
+      "source_ref": "/transaction_verification/matrix/1",
+      "read_set": "exact lesson/copy/generation/base; material refs and rights/custody when used; owner lifecycle; command key; protected refs",
+      "write_set": "lessons selected slot/CAS only OR materials exact acquisition/rights rows; command_records; applicable history",
+      "serialization": "exact owner/lesson and applicable referenced material; same-key serialized, replay before stale; staged blob outside DB",
+      "cases": "legacy NULL first token; same content/different key; response lost; latest leaves draft; old discard after new edit; material ref vs retirement",
+      "status": "EXISTING_MATRIX_NOT_ACTION_LEVEL_PROOF"
+    },
+    {
+      "id": "TX02A",
+      "source_ref": "/transaction_verification/matrix/2",
+      "read_set": "exact work/selection and affected sources, rules, identity/link/access/rights/claim only as relevant; command key",
+      "write_set": "works selection/preparation; optional verified identity-only external_targets on W01/W02; command_records and qualified history",
+      "serialization": "exact work CAS and affected owner/lesson/canonical scope; expensive pure evaluation outside lock then recheck",
+      "cases": "stale prep; source changes; overlapping unlink; target identity-only not implicit link",
+      "status": "EXISTING_MATRIX_NOT_ACTION_LEVEL_PROOF"
+    },
+    {
+      "id": "TX02B",
+      "source_ref": "/transaction_verification/matrix/3",
+      "read_set": "work selection/review basis, exact accepted partition; current owner/lesson, applicable source/material, target/identity/access/claim and confirmed retirement reservation",
+      "write_set": "works set-once accepted_at, accepted_inputs/current_state; command_records; exact decision/history",
+      "serialization": "same owner/lesson/canonical lock as TX05A; exact key first; no egress or provider I/O",
+      "cases": "retire-first/admission-first; zero/partial/full partition; same-key replay; stale impact; unrelated shared material",
+      "status": "EXISTING_MATRIX_NOT_ACTION_LEVEL_PROOF"
+    },
+    {
+      "id": "TX03A",
+      "source_ref": "/transaction_verification/matrix/4",
+      "read_set": "exact owner, access generation/expiry/scope, current verified identity/permission, relevant work/target/claim and command record",
+      "write_set": "access_contexts exact state/scope; external_accounts/targets/lessons binding only applicable explicit command; works scoped fence/permit; command_records/history",
+      "serialization": "exact context/canonical effect locks, generation and consume-before-send; runtime outside DB lock",
+      "cases": "old grant/replay; revoke vs consume; crash before/after egress; wrong account; no auth-only fake work",
+      "status": "EXISTING_MATRIX_NOT_ACTION_LEVEL_PROOF"
+    },
+    {
+      "id": "TX04A",
+      "source_ref": "/transaction_verification/matrix/5",
+      "read_set": "exact prior goal/effect/query and causal evidence, current canonical binding, owner/permission, unresolved claim",
+      "write_set": "history exact evidence; works current_state; lessons APPLIED or external_targets only eligible exact scope; command_records when applicable discovery",
+      "serialization": "exact goal/effect/binding serialize; no provider I/O under lock; retain protected unknown",
+      "cases": "partial field observations; older evidence; wrong target; unknown vs failed; late confirmation; no unrelated overwrite",
+      "status": "EXISTING_MATRIX_NOT_ACTION_LEVEL_PROOF"
+    },
+    {
+      "id": "TX05A",
+      "source_ref": "/transaction_verification/matrix/6",
+      "read_set": "exact approved root/impact/current owner and applicable dependent refs, accepted works, reservations/access and proof; not all descendants",
+      "write_set": "only exact root lifecycle/relation/access fence, conditional necessary dependent updates; command_records/history; no blanket deletion",
+      "serialization": "canonical/owner/exact affected lock order shared with conflicting TX; security revoke immediate and independent",
+      "cases": "stale impact; shared relation preserved; existing accepted work remains; physical cleanup unproven; revoke before egress",
+      "status": "EXISTING_MATRIX_NOT_ACTION_LEVEL_PROOF"
+    }
+  ],
+  "open_items": [
+    "Immutable rule/proof ref resolver and exact I2 origins/price/material semantic predicates; actual I1~I5 owner-reviewed internal boundaries.",
+    "Actual H6 runtime/access/egress and evidence qualification; all actual platform/controlled DIRECT HOLD.",
+    "Precise field/action read/write/lock sets for all nonrepresentative store paths, exact permission and idempotency/retirement races; actual PG/HTTP/UI/runtime tests.",
+    "Full standard JSON Schema validation, exact semantic composition, remaining direct IF ACK. No code or existing baseline change."
+  ]
+}
