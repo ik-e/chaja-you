@@ -1,0 +1,101 @@
+{
+  "id": "DEV-INTEGRATION-ENV-20261202",
+  "status": "COMMON_PREPARATION_RULES_DOCUMENTED",
+  "authority": "R01 request 2026-12-02: organize only recommended ENV-01~03 and common environment rules; implementers decide technical details.",
+  "references": {
+    "workspace": "DEVELOPER-REFERENCE-MAP.json",
+    "local": "LOCAL-SETUP.md",
+    "owner_boundaries": "DEV-OPERATING-BOUNDARIES.md",
+    "deployment": "DEPLOYMENT-DIRECTION.json",
+    "design_candidate": "c17e86a284bee63359a9d93ca31f20847675749c"
+  },
+  "rules": [
+    {
+      "id": "ENV-01",
+      "title": "Integrated execution",
+      "owner": "R01 coordinates; each component owner provides own run boundary",
+      "principles": [
+        "One documented integrated entry point at product/lesson-registration/ (existing dev.py is legacy, not a new integrated runner); script, compose or documented commands selected after implementation plans.",
+        "Explicit configuration, startup dependencies, readiness, shutdown and disposable test reset; verify same approved commit and contract, no fallback to success.",
+        "Use current package ownership and I1~I5/IF-01~08; no mandatory new service/container split or directory.",
+        "Independent fixtures/stubs explicit per contract; provider/consumer agree on meaning, owner chooses tool; integration uses actual internal modules plus explicit external mocks while HOLD."
+      ]
+    },
+    {
+      "id": "ENV-02",
+      "title": "Environment and data separation",
+      "owner": "Each owner isolates local resources; R01 isolates integration/deployment",
+      "environments": [
+        {
+          "id": "local-independent",
+          "purpose": "individual development",
+          "code": "owner working commit",
+          "data": "private synthetic isolated per checkout",
+          "external": "MOCK"
+        },
+        {
+          "id": "local-integration",
+          "purpose": "cross-owner verification",
+          "code": "same integration candidate",
+          "data": "dedicated synthetic DB/files/profiles",
+          "external": "MOCK"
+        },
+        {
+          "id": "test-vm",
+          "purpose": "deployment verification",
+          "code": "exact verified candidate",
+          "data": "test-only DB/files/credentials",
+          "external": "MOCK by default; actual only with separate approval and evidence"
+        },
+        {
+          "id": "production",
+          "purpose": "service operation",
+          "code": "approved release",
+          "data": "production-only separated resources",
+          "external": "ACTUAL only for specifically authorized paths after HOLD release; otherwise unavailable"
+        }
+      ],
+      "principles": [
+        "Deployment environment and domain environment ACTUAL/MOCK are different dimensions; do not infer actual permission from runtime location or reuse mock evidence as actual.",
+        "Separate DB, material storage, credentials/config, browser profile/session, logs and transient data. No production data or actual auth session in dev/test; no shared mutable test state across packages without explicit integration scope.",
+        "Use existing .venv/.local and .env rules; no mandatory new config format, directory or cloud service. Secret values out of repository/logs; actual provider auth material is transient, no persistent cookie/grant/session capture.",
+        "Common dependency/config/fixture changes follow existing owner agreements, no new approval gate. No implicit actual fallback."
+      ]
+    },
+    {
+      "id": "ENV-03",
+      "title": "Implementation-to-deployment handoff",
+      "owner": "Implementation owner provides applicable facts in existing PLAN/README; R01 composes and deploys",
+      "fields": [
+        "source commit/artifact and run cwd",
+        "runtime/tool versions and build/install/initialization",
+        "start/readiness/stop and dependent services",
+        "config keys (required/default mock, never secret value)",
+        "ports/protocol/origin and connection boundaries",
+        "database schema/migration/seed and private persistent/transient locations, disposable reset only",
+        "explicit mock/provider selection, safety and cleanup behavior",
+        "observed resource requirements if available, verification commands/results/limits"
+      ],
+      "principles": [
+        "Reuse existing PLAN and local readiness records, no new mandatory per-owner document or checklist gate.",
+        "Only relevant fields; not applicable may be marked. No fixed AWS or Docker design required by owner.",
+        "R01 chooses deployment structure after plans and measurements, owns VM and AWS deployment."
+      ]
+    }
+  ],
+  "debug": {
+    "policy": "Use existing scoped identifiers only as applicable, e.g. work_id, target_id, command_id, record_id, environment; request_key is idempotency data, not generic log ID; log only safe authorized correlation refs, redact sensitive keys/payloads. No new request-ID requirement, logging library or data schema. Diagnostic logs distinct from authoritative history/receipts, no effect/retry or claim release inferred. H04/H05 still pending.",
+    "source": "dictionary-v03.json and contract-v03.json AC11/U14"
+  },
+  "pending": [
+    "Actual integrated entry implementation and verification",
+    "Owner plan/local verification and DB ownership R02/R03",
+    "Final design, IF ACK, new TASK and common implementation baseline",
+    "ENV-04 VM inspection; ENV-05~07 deployment design and recovery",
+    "Actual external HOLD"
+  ],
+  "limits": [
+    "Documentation only; no code, deploy files, CI, task, dependency, AWS resource, VM access, or actual test changes.",
+    "No additional central technology choice, environment provisioning or approval gate."
+  ]
+}

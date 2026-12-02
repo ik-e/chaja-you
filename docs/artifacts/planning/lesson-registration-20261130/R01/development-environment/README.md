@@ -19,3 +19,6 @@
 
 ## 배포 환경 방향 (잠정)
 [배포 환경 권장안](DEPLOYMENT-DIRECTION.md) · [구조화 기록](DEPLOYMENT-DIRECTION.json). R01 배포 담당, 강사 제공 SSH VM 테스트, AWS 운영 목표. Docker/EC2/RDS/ECR/IAM/Secrets 등은 구현 및 검증 결과에 따라 조정할 권장 후보이며 확정 설계나 구현 제약이 아니다.
+
+## 통합 개발환경 공통 준비 (ENV-01~03)
+[통합 실행·환경별 분리·배포 연결 기준](INTEGRATION-ENVIRONMENT.md) · [구조화 기록](INTEGRATION-ENVIRONMENT.json). 권장 공통 준비만 정리 완료. 구현자 기술 선택 자율, 실제 로컬/통합 실행 및 배포는 후속 확인.
