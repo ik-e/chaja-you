@@ -353,3 +353,15 @@ uv run --locked --python 3.12 python dev.py test r03-app    # independent bootst
 - 시험: PostgreSQL에서 서비스·HTTP 11건 추가, 응답은 WorkCommandView·WorkView·WorkPage·Problem 스키마로 검증. 기존 `dev.py test r03-app` 272건 중 1건(SQLite 동시 확정 시험)이 부하에서 한 번 실패했고 단독 3회 재실행은 통과했다. 이번 변경과 무관한 기존 코드의 타이밍 불안정으로 보며 삭제 대상이다.
 - 미완: ReviewView의 승인 기준(basis)·출처(provenance)는 R02 응답을 그대로 저장한다. 플랫폼·목표 목록 조회 전용 API는 계약의 40개 경로에 없어 만들지 않았다. 외부 계정·대상 소유권 검증은 존재·연결 상태·환경·플랫폼 일치만 확인하며 정확 대상(EXISTING target) 검증은 6단계(A19~A24)에서 한다.
 - 재현: `uv run --locked --python 3.12 --group app --with 'psycopg[binary]==3.2.10' --with jsonschema python product/lesson-registration/tests/modules/app/postgres/test_works.py -v`
+
+## 2026-12-02 · 5단계 업무 승인 및 수락 (W04)
+
+고정 설계 RB-03 d81081486b7f14b277c367d5b1fdac882022b247. 새 코드는 PostgreSQL만 사용한다.
+
+- 구현: `PgWorks.accept_work`(`store/pg_works.py`), `POST /v1/works/{work_id}/acceptance`(200·202). 영수증 WORK_ACCEPT는 수락·미수락 목표와 사유를 정확히 나눠 저장한다(AcceptanceResult는 영수증 본문 그대로).
+- 승인 기준(`review.basis`)은 서버가 계산한다. scope_digest는 업무·환경·목표·의도·규칙·효과·공유 영향·동의 요건의 정규 JSON sha256이고, 정보가 필요한 목표만 info_digest(최종 답변·계획 값·LATEST 번호)와 prep_token이 붙는다. R02가 반환한 review에 승인 기준을 덧붙이는 위치는 R03이다.
+- 목표 단위 판정(사유 코드): GOAL_NOT_SELECTED, APPROVAL_KIND_MISMATCH, NOT_READY, NOT_ELIGIBLE, LATEST_CHANGED, ACCOUNT_UNAVAILABLE, NOT_APPROVABLE, REVIEW_CHANGED, CONSENT_MISMATCH. 한 목표의 사유가 다른 목표 수락을 막지 않는다. 0건 수락도 정상 커밋 영수증이며 accepted_at과 입력 고정은 일어나지 않고 업무는 계속 수정할 수 있다.
+- 첫 수락이 있으면 accepted_at 설정, accepted_inputs(의도·규칙·답변·값·효과·동의·digest) 고정, current_state(효과 NOT_ATTEMPTED/UNDETERMINED 또는 READ NOT_ATTEMPTED/UNDETERMINED), 목표별 history ACCEPTANCE 기록, selection_change_no +1을 한 트랜잭션에서 한다. 수락된 업무는 확대·재수락·수정할 수 없고(INVALID_PHASE) 남은 목표는 NEW_WORK_REQUIRED이며 승인 기준과 prep_token이 없다.
+- 잠금 순서(R02 IF 협의용): 계정 공유 잠금 → 명령 기록 행 → 외부 계정 공유 잠금 확인 → 레슨 행(FOR UPDATE) → 업무 행(FOR UPDATE). 4단계 W02도 같은 순서로 바꿨다(기존에는 업무 → 레슨). 관리 종료(8단계)도 레슨을 먼저 잠가야 한다.
+- 시험(PostgreSQL 14.24): 전체·부분·0건 수락, 정보 목표의 info digest·LATEST 변경, READ_REQUEST와 종류 불일치, 요청 검증·소유자 격리·CAS, 같은 키 6개 동시 요청 1회 반영, 다른 키 4개 경합 시 1건만 수락, 레슨을 잠근 관리 종료가 커밋되기 전까지 수락이 대기하다 INVALID_PHASE로 거절됨, HTTP 왕복. 응답은 AcceptanceResult·WorkView·Problem 스키마로 검증. 기존 272건과 3단계·4단계 시험도 통과.
+- 미완: 승인 후 실행 허가·인증 확인(권한, 접근 만료)은 6단계. A15가 WORK_ACCEPT를 조회하는 기능은 아직 없다(A15는 3단계 명령 3종만). 다음 단계에서 추가한다. 실제 승인 후 분리 승인 단계(H03)는 설계상 HOLD.

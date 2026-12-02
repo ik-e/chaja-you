@@ -122,6 +122,12 @@ def register_work_routes(app, works, *, owner, read_json):
         body = await read_json(request)
         return await run(lambda: works.edit_work(identity, work_id, body))
 
+    @app.post("/v1/works/{work_id}/acceptance")
+    async def accept_work(work_id: str, request: Request):
+        identity = await owner(request)
+        body = await read_json(request)
+        return await run(lambda: works.accept_work(identity, work_id, body))
+
     @app.get("/v1/works/{work_id}")
     async def get_work(work_id: str, request: Request):
         identity = await owner(request)
