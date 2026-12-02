@@ -16,3 +16,6 @@
 
 ## 개발 운영 결정 범위
 [책임·공유 계약·우선순위 규칙](DEV-OPERATING-BOUNDARIES.md) · [AI용 원장](DEV-OPERATING-BOUNDARIES.json). R01은 책임 경계와 공유 계약 관리 및 공통 우선순위 규칙을 정리한다. 구현 계획·세부 방법은 담당자 자율, 협의 불가 시 R01 조정. 기존 협업 규칙 유지.
+
+## 배포 환경 방향 (잠정)
+[배포 환경 권장안](DEPLOYMENT-DIRECTION.md) · [구조화 기록](DEPLOYMENT-DIRECTION.json). R01 배포 담당, 강사 제공 SSH VM 테스트, AWS 운영 목표. Docker/EC2/RDS/ECR/IAM/Secrets 등은 구현 및 검증 결과에 따라 조정할 권장 후보이며 확정 설계나 구현 제약이 아니다.

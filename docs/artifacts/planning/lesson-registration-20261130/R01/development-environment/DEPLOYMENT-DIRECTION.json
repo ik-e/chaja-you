@@ -1,0 +1,45 @@
+{
+  "id": "DEPLOYMENT-DIRECTION-20261202",
+  "status": "PROVISIONAL_RECOMMENDATION",
+  "date": "2026-12-02",
+  "authority": "R01 conversation: AWS deployment configuration is a temporary recommendation, subject to implementation results",
+  "decided_context": {
+    "deployment_owner": "R01",
+    "test_environment": "instructor-provided SSH-accessible VM; OS, capacity, permissions and connectivity not yet inspected",
+    "production_target": "AWS (planned destination; service topology not finalized)",
+    "database_direction": "PostgreSQL, existing design direction"
+  },
+  "candidate": {
+    "packaging": "Docker",
+    "initial_orchestration": "Docker Compose",
+    "compute": "EC2",
+    "database": "RDS PostgreSQL",
+    "image_registry": "ECR",
+    "identity": "IAM",
+    "secrets": "Secrets Manager",
+    "material_storage": "private S3 if appropriate",
+    "network": "VPC/security groups and HTTPS/WSS entry",
+    "operations": "CloudWatch / Systems Manager as needed",
+    "browser_runtime": "separate isolated execution boundary; EC2 or ECS/Fargate only after feasibility and security tests",
+    "test_db": "disposable PostgreSQL; container candidate if VM supports it",
+    "artifact": "same tested image digest across environments where feasible"
+  },
+  "change_triggers": [
+    "implementer plans and measured resource requirements",
+    "instructor VM capability",
+    "integration and container compatibility",
+    "runtime security and session isolation",
+    "cost and operational complexity"
+  ],
+  "implementation_boundary": "Do not require AWS-specific implementation, ECS, IaC, Dockerfile, service separation or new directory structure before owner plans and deployment contract are reviewed. Keep existing approved contracts and security conditions; external execution remains HOLD.",
+  "pending": [
+    "ENV-01 integrated execution entry and structure",
+    "ENV-02 environment configuration/data separation",
+    "ENV-03 deployment handoff contract",
+    "ENV-04 instructor VM inspection",
+    "ENV-05~07 test/production deployment details, update and recovery"
+  ],
+  "limits": [
+    "No AWS resources created, VM accessed, pricing checked, production topology approved, code/lock/CI/TASK changed, or external execution authorized."
+  ]
+}
