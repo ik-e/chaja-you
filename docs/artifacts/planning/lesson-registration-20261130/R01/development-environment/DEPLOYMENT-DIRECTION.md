@@ -1,31 +1,17 @@
-# 배포 환경 방향 — 잠정 권장안
-2026-12-02 / R01 / DEPLOYMENT-DIRECTION-20261202
-**PROVISIONAL_RECOMMENDATION**. AWS 구성은 구현 결과에 따라 변경 가능하며 확정 물리 설계가 아니다.
+# 배포 환경 기본 방향 — 공통 기준 확정
 
-## 확인된 전제
-- 배포 담당: R01.
-- 테스트 배포: 강사 제공 SSH 접속 가능 VM. OS/자원/설치 권한/네트워크는 실제 접속 후 확인.
-- 실제 배포 목표: AWS. 세부 서비스 구성은 잠정 후보.
-- PostgreSQL 방향 및 기존 승인된 보안·계약·실행 제한 유지.
+2026-12-02 / R01 / DEPLOYMENT_DEFAULTS_FIXED_DETAILS_PENDING. [현행 기준](DEV-BASELINE-20261202.md). R01 배포 담당, 강사 SSH VM 테스트, AWS 운영 목표. Docker를 기본 패키징 방식으로 정하고 다음 초기 운영 구성을 기본으로 사용한다. 실제 인프라의 용량/비용/구성 확정이나 생성은 아님.
 
-## 잠정 권장 구성
-| 영역 | 후보 |
+| 영역 | 기준 |
 |---|---|
-| 패키징/실행 | Docker / 초기 Docker Compose |
-| AWS 컴퓨팅 | EC2 |
-| DB | RDS PostgreSQL |
+| 테스트 | 강사 제공 SSH VM, VM 지원 시 Docker/Compose + 테스트 전용 PostgreSQL, MOCK 기본 |
+| 서버 패키징 | Docker; 가능하면 동일 검증 이미지 digest, 설정·DB·자료·비밀 분리 |
+| 초기 AWS 실행 | EC2 + Docker Compose (ECS/EKS 초기 필수 아님) |
+| DB | RDS PostgreSQL, R02/R03 공통 버전·driver·이관 협의 |
 | 이미지 | ECR |
-| 접근 권한/비밀 | IAM / Secrets Manager |
-| 자료 | 필요시 Private S3 |
-| 네트워크 | VPC / Security Group / HTTPS·WSS 진입점 |
-| 운영 | 필요시 CloudWatch / Systems Manager |
-| 원격 실행 | 별도 격리 경계. EC2 또는 ECS/Fargate 등은 호환성과 격리 검증 후 선택 |
-| 테스트 VM | VM 지원 시 Docker 기반 합성 시험, disposable PostgreSQL |
-가능한 경우 동일 검증 이미지 digest와 환경별 설정을 사용하되 필수 구현 방식으로 고정하지 않는다. 서비스 수·인스턴스·비용·IaC·배포 경로는 미확정.
+| 권한·비밀 | IAM 최소 권한 / Secrets Manager; 실제 외부 인증 비밀은 임시 사용 후 폐기, 영구 Secrets 저장으로 대체 금지 |
+| 네트워크 | VPC/Security Group, HTTPS/WSS 진입점 |
+| 선택 | private S3 자료 저장 필요 시; CloudWatch/Systems Manager 운영 필요 시 |
+| 원격 실행 | 독립 세션 격리·접근 차단·폐기·자원 한계 검증; R01/R05 배치 세부 협의 |
 
-## 적용 경계와 후속 판단
-구현자는 담당 기술과 내부 구조를 독립적으로 계획한다. 특정 AWS 서비스에 직접 의존하는 구현, 컨테이너 분할, Dockerfile/배포 디렉터리 신설을 현재 요구하지 않는다. R01은 실행·설정·포트·저장·초기화·정상 확인·종료 등 배포에 필요한 접점만 관련 owner와 협의한다.
-실제 구현 계획과 통합 결과, 자원 요구량, VM 환경, 브라우저 세션 격리 및 비밀 보호, 비용/운영 부담을 근거로 재검토한다. 기존 승인 정책과 외부 실행 HOLD는 유지. 운영 환경은 검증된 접근 권한·격리·폐기 조건을 충족해야 한다.
-
-ENV-01~03 공통 기준은 [통합 개발환경 및 배포 연결 기준](INTEGRATION-ENVIRONMENT.md)에 정리했다. 실제 실행 구성과 검증은 대기. ENV-04~07 VM 조사 및 테스트/실제 배포·갱신·복구 상세 설계는 후속. 현재 AWS 리소스 생성, VM 접속, 비용 검증, 배포·구현 승인 없음.
-[구조화 기록](DEPLOYMENT-DIRECTION.json) · [개발 운영 경계](DEV-OPERATING-BOUNDARIES.md).
+구현자의 내부 기술/구조는 자율. 특정 AWS SDK, ECS/Fargate, IaC, 컨테이너 분할, 신규 디렉터리는 강제하지 않음. R01은 실행·설정·포트·저장·초기화·정상 확인·종료 등 배포 접점만 협의. VM 접속 후 OS/자원/권한/네트워크 점검, 실제 통합 결과·비용·용량·region·네트워크 상세·인증 격리·배포 갱신/복구 설계 후 확정. ENV-04~07 및 실제 시험 미실행. AWS 리소스 생성, 비용 승인, 외부 실행 승인 없음. [구조화 기록](DEPLOYMENT-DIRECTION.json).

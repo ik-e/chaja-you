@@ -1,4 +1,7 @@
 # 공통 로컬 개발환경 구축 안내
+
+> **현행 공통 기준:** [DEV-BASELINE-20261202](DEV-BASELINE-20261202.md). RB-03 고정 설계와 코드 출발점, 개발·배포 기본 방향은 이 기준을 우선한다. 아래의 기존 자산·실행 예시 및 과거 검증 기록은 재현 근거이며 신규 제품 실행 승인이나 검증 완료를 뜻하지 않는다.
+
 2026-12-02 / DEV-LOCAL-READINESS-20261202 / **준비용 · 실제 설치/실행 미검증**
 [개발 참조 지도](DEVELOPER-REFERENCE-MAP.md) · [준비 범위](WORKSPACE-PREP-20261202.md) · [환경 확인 원장](LOCAL-READINESS.json).
 R01 지시대로 신규 라이브러리/프레임워크/실행 기술은 담당 구현자가 PLAN에서 선택. 아래 기존 명령은 이전 자산을 재현하는 방법이며 신규 stack 확정 또는 제품 개발 승인 아님.
@@ -9,7 +12,7 @@ R01 지시대로 신규 라이브러리/프레임워크/실행 기술은 담당 
 3. 아래 명령은 현재 저장소 루트에서 실행. 이미 존재하는 경로는 재사용 전 HEAD/상태를 확인하고, 이름 충돌이면 새 이름 사용. 참조 worktree는 쓰지 않는다는 규칙이지 OS 강제 read-only는 아님.
 ```sh
 git fetch origin
-git worktree add --detach ../chaja-you-design c17e86a284bee63359a9d93ca31f20847675749c
+git worktree add --detach ../chaja-you-design d81081486b7f14b277c367d5b1fdac882022b247
 git worktree add --detach ../chaja-you-base 16b76dc3ca432bae8c6b8a740b9efd4212a5c6b8
 ```
 기존 구현 branch-specific 자산은 해당 담당자만 필요 시 추가:
@@ -18,7 +21,7 @@ git worktree add --detach ../chaja-you-app-ref d36ef0255e653824f21695e70aa13b523
 git worktree add --detach ../chaja-you-remote-ref cdaf044604c27256e55b25b2396e4171029322d1
 git worktree add --detach ../chaja-you-kmong-ref 52fe04091c4586f1e9aaa00058849b115bf9a39d
 ```
-세 종류: design=검토 후보 참조, base/role ref=이전 제품 재현, work=최종 승인/배정 후 새 구현. 실제 새 구현 시작 SHA가 확정되기 전에는 branch 생성 명령의 placeholder를 실행하지 않는다. 신규 구현용 공통 SHA에서 owner별 별도 branch/worktree, 기존 owner branch 강제 갱신 없음.
+세 종류: design=RB-03 고정 참조, base/role ref=이전 제품 재현, work=활성 TASK 배정 후 새 구현. 공통 코드 출발점은 `61c99e845dde2aaa299dbdbe5577b478bc75c3e0` (기존 제품 167개 blob 일치). 새 구현은 활성 TASK/권한이 확인된 후 위 공통 코드 출발점에서 owner별 branch/worktree를 만들거나 기존 branch의 안전한 이관을 협의한다. 기존 owner branch 강제 갱신 없음. 현행 CURRENT/TASK를 먼저 확인하며 보류 TASK 자동 활성화 금지.
 
 ## 2. 기존 로컬 환경 재현
 대상 checkout의 `product/lesson-registration/`로 이동(저장소 루트의 별도 pyproject 사용 금지). 기존 Git, uv, Python 3.12 전제. 버전과 운영체제는 본인 PC에서 기록. uv/Python 미설치 시 담당자가 설치 절차를 작성. Windows PowerShell과 POSIX shell 모두 아래 실행 명령 사용 가능하나 설치/브라우저 시스템 의존성은 개별 검증 필요.
