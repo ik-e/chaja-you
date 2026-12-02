@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "id": "R03-R02-THREE-CASES-20261202",
+  "kind": "document",
+  "status": "실행 완료; 모의 검증",
+  "owner": "R03",
+  "date": "2026-12-02",
+  "source_request": "R02 일반 채널 2026-12-02 12:32 KST의 세 검증 요청",
+  "code_branch": "r03/lesson-draft-api",
+  "baseline_design_commit": "8d9c667bc293058574bb0aa99f102aa0408d56e4",
+  "environment": "Windows Python; 임시 SQLite; 합성 레슨·계정·외부 업무; 모의 크몽 준비 프로필",
+  "cases": [
+    {
+      "id": "R02-1",
+      "question": "20만 원 저장 응답 유실 후 다른 창이 22만 원을 저장하면 첫 요청 재전송에 과거 처리 여부와 현재값을 함께 알려주는가?",
+      "steps": ["세대 0에서 token first로 20만 원 저장", "세대 1에서 token second로 22만 원 저장", "세대 0과 token first로 20만 원 재전송", "현재 초안 조회"],
+      "observed": "재전송은 STALE_REVISION, expected=0/current=2, has_open_draft=true. 현재 초안 조회는 세대 2와 22만 원을 반환. 재전송 응답에는 첫 20만 원 요청의 과거 성공 사실이나 영수증이 없다.",
+      "result": "v0.3의 과거 명령과 현재 상태 구분 요구 미충족",
+      "code_evidence": "product/lesson-registration/src/lesson_registration/app/lessons.py save_draft: 현재 세대+내용 일치일 때만 재전송 성공으로 추정하며 과거 token 영수증 조회 없음",
+      "followup": "R02/R03가 A11/A15의 정확 key·digest·receipt와 현재 초안 동시 표기 범위를 합의한 뒤 실제 HTTP/DB 응답 유실 및 두 창 경합으로 재검증"
+    },
+    {
+      "id": "R02-2",
+      "question": "관리 종료 뒤 새 저장을 막고 기존 수락 업무 결과를 조회하며 기록별 파기 조건을 구별하는가?",
+      "steps": ["확정본과 수락된 실행 중 크몽 업무 1건을 합성 주입", "영향 조회 후 관리 종료", "새 초안 저장", "업무 결과 요약 조회", "보존 대기 시작 시도"],
+      "observed": "종료는 DELETING, 새 저장은 INVALID_PHASE, 합성 수락 업무 1건은 요약에서 running=1로 조회됨. 보존 대기는 해당 업무가 실행 중이므로 false. 제품에는 실제 레슨·등록 연결이 없어 업무 목록은 테스트 주입값이다.",
+      "result": "새 작업 차단과 주입된 기존 업무 조회는 모의 통과; 항목별 보존·파기 계약은 미충족",
+      "code_evidence": "product/lesson-registration/src/lesson_registration/app/lessons.py retire/close_retention_wait/purge_retired: 일괄 30일 타이머와 drafts/revisions/applied 일괄 삭제",
+      "followup": "R01·R02와 실제 필요 자료별 보존/파기 권한·시점을 정하고, 실제 업무 연결 및 종료 후 결과 조회를 검증"
+    },
+    {
+      "id": "R02-3",
+      "question": "월 4회·회당 60분·총 20만 원의 크몽 준비 중단 시 서버가 정확한 입력칸을 가리키고 화면이 60분을 유지하는가?",
+      "steps": ["모의 크몽 유효 준비값의 첫 패키지에 sessions=4, minutes_per_session=60, amount_vat_included_krw=200000 적용", "PreparationProvider.prepare 호출", "현재 웹 prepare 화면과 연결 코드 확인"],
+      "observed": "ready=false이고 첫 패키지 값은 60분·4회·20만 원으로 보존됨. issue는 blocking invalid이지만 field=/packages로만 반환되어 /packages/0/minutes_per_session을 지목하지 못함. 현재 웹 prepare 화면은 숨고 DAW·목적·건반·진행 방식 입력과 일반 이슈 문구만 갖고 있어 이 크몽 입력칸 옆 안내는 확인할 수 없음.",
+      "result": "입력값 보존은 모의 통과; 정확 필드 안내와 브라우저 표시 미충족",
+      "code_evidence": "product/lesson-registration/src/lesson_registration/preparation/provider.py 모의 선택 조건 검사; product/lesson-registration/web/components/prepare.html",
+      "followup": "서버 issue를 패키지 인덱스와 minutes_per_session 필드로 연결하고 R04 화면에서 60분 유지·인접 안내를 실제 브라우저로 검증. 회당 5만 원은 20만 원/4회의 계산값으로 구별"
+    }
+  ],
+  "existing_suite": {
+    "command": "python -m unittest tests.modules.app.test_l1_lesson_draft tests.modules.app.test_l5_lesson_retire tests.modules.preparation.test_provider -q",
+    "observed": "57 tests, 1 failure",
+    "failure": "test_r03_nested_edit_without_parent_answer_stays_blocked: packages 값이 없어야 한다는 기존 기대와 실제 값 보존 동작 충돌. 이 시험은 위 60분 사례와 별도이며 기존 기대의 최신 계약 적합성을 재확인해야 한다."
+  },
+  "limits": ["실제 PostgreSQL, 전체 HTTP 흐름, 브라우저 조작, 외부 크몽 실행은 수행하지 않음", "R02 제안의 항목별 법적 보존 기간이나 실제 파기 정책은 이 모의 실행으로 결정할 수 없음"]
+}
