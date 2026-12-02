@@ -1358,9 +1358,308 @@
     {
       "id": "R01-I05",
       "name": "서비스 가치 및 평가 설계 검증",
-      "state": "NOT_STARTED_IN_THIS_LEDGER",
-      "scope": "독립안 및 관련 팀원안/공통 정책에 적용",
-      "results": []
+      "state": "R01_VALUE_EVALUATION_DESIGN_REVIEW_COMPLETE_WITH_EVIDENCE_GATES",
+      "scope": "기획 P01~03 및 기존 SV V0.3.1/measurement V0.2.1/운영 V0.3 기준에 대해 독립안과 R02~05 고정 설계의 가치 기여/저해 및 측정·증거·운영 가능성 검토. 실제 평가/운영/제품/외부 실행 및 신규 목표 승인 아님.",
+      "results": [
+        {
+          "id": "VE01",
+          "result": "PASS_SCOPED",
+          "expected": "SV 정본/독립안의 7개 기준, 71개 측정 항목, 30개 필수 적용 조건, 실제 측정/운영 제한 유지",
+          "observed": "18/18 직접 정적 대조 통과. 7개 원본 필드 완전 일치, 71 ID/revision/name/type/unit/scenario/stage/limit/evidence 및 role 일치. 필수 30 exact set(고정 metric_roles.old_goal_ref로 연결), 16 evidence group partition, 18 scenario IDs, 6 stages, 1616 matrix rows, 22 gate IDs, 4 response definitions 유지. 모든 측정 status NOT_EVALUATED. 6 numeric target 및 3 SLI target null/disabled."
+        },
+        {
+          "id": "VE02",
+          "result": "PASS_SCOPED_WITH_FOLLOWUP",
+          "expected": "P01~03 감소와 7개 기준이 양쪽 설계의 실제 기능/업무 경로에 연결",
+          "observed": "criteria_review 및 team_review에 대상별 기여/저해·평가 방법 기록. R03·R05 명시 7개 관측 계획 확인. R02·R04 담당 사례와 설계상의 연결을 R01이 평가; 해당 고정 문서에서 신규 기준선 전체 7개 직접 판정 확인 못함. 개인 작업 완료나 새 ACK 아님."
+        },
+        {
+          "id": "VE03",
+          "result": "PASS_SCOPED_WITH_GATES",
+          "expected": "동일 업무 목적 및 초기 조건에서 순 사용자 부담 비교, 실제 업무 전 과정과 체감/이해",
+          "observed": "SV-M006/008, EV02~04는 능동+구속대기+후속, 동등 완료쌍 및 전체 시도, 사용자 경험 독립. A 기존 직접 방식(기존 원고/도구 포함) vs C 기본. B1/B2 실제 대안일 때만; D 회귀. R02 정확 준비/충돌, R03 재입력/중복, R04 로그인/UX, R05 직접 제출 전 과정은 증거 후보. 로그인 횟수·클릭·서버 시간/모의 test count만으로 순 부담 성과 주장 금지. AR-D01 해결을 위한 최소 기록과 실제 복원/검수 부담·원가를 함께 검토."
+        },
+        {
+          "id": "VE04",
+          "result": "FOLLOWUP_EVIDENCE_CONTRACT",
+          "expected": "사용자 전체 의도/배정 목표 분모와 종료 수락 목표 분모 비혼재",
+          "observed": "독립 SV-M025/026, EV05/STV01/02 및 R05 전체 목표 계획은 대응. R03의 SV039 관측은 이번 수락 목표 범위로 한정, legacy A17/H8 summary는 서비스 가치 전체 분모 아님. 독립 기회 목록에서 미수락/이탈/직접 경로/업무 미생성까지 exact as-of join 및 실제 확인 근거의 연결은 미검증. 기존 STV01/02 gap을 통합 IF 및 평가 인계로 연결.",
+          "finding": "VE-D01"
+        },
+        {
+          "id": "VE05",
+          "result": "PASS_SCOPED_WITH_GATES",
+          "expected": "정확성/안전 독립 필수 조건과 결과의 관측, 조회 불명/차단은 성공 아님",
+          "observed": "SV041/042, 30 필수 조건의 개별 기대/금지, R02 합성 20만원/4회/60분 사례, R03 기존 transaction/unknown fence tests, R04 표시 구분, R05 exact target/permission/effect/independent readback. 현재 실제 PG/runtime/provider/제품 gate 미검증. 실패·권한 위반을 시간/완료율로 상쇄 금지. 필수 위반은 증거 누락/HOLD 선언으로 지우지 않음. PS/DM/AR 발견 연계."
+        },
+        {
+          "id": "VE06",
+          "result": "PASS_SCOPED_WITH_GATES",
+          "expected": "정량·정성 근거의 정의와 서비스 신뢰성/지속 가능성, cost population",
+          "observed": "EV13/15/16: monotonic internal duration vs user-bound/external wait; 전체 독립 intake/기회, timeout/unknown/missing; 정확 완료당 원가에 전체 시도 실제 발생비용 포함, 분모 0 null; 제품 로그만으로 사용자 시간/안전 검증 금지. R03 장시간 예약/정리 지연, R05 수동 지원·플랫폼 변화/비용, R02 가격/저장 예제; 실제 부하·비용·가용성·운영 임계치 미측정."
+        },
+        {
+          "id": "VE07",
+          "result": "FOLLOWUP_EVIDENCE_CONTRACT",
+          "expected": "평가 증거 및 운영 정보의 최소 구조·실제 적용성",
+          "observed": "STV01~06: history typed record kinds/works/command_records, separate approved research artifact. facts_MEASUREMENT exact metric_ref revision, OBSERVED decimal+unit vs MISSING/NOT_APPLICABLE/CONFLICT no value, correlation opportunity/manifest/evaluation_basis. 71 metric trace record kinds all valid. 독립 평가 기회·manifest·증거 목록의 실제 조회/권한/보존/검토자·정합성 및 실행 도구 미확정; 현재 schema 참조 존재만으로 실제 증거 충분성 아님. 신규 table/API/service 불필요 기본, 자동 계측·사용자 연구 자료 수집/운영 활성 금지.",
+          "finding": "VE-D01"
+        },
+        {
+          "id": "VE08",
+          "result": "PASS_SCOPED_WITH_HOLDS",
+          "expected": "7개 기준별 미충족 대응과 운영/실행 승인 경계",
+          "observed": "4개 SV-O-001~004 정의 원본 일치 및 enabled=false. 기존 EP 안전 차단/권한 상실/정리의무는 계속 적용; 운영 알림 비활성이라고 보호 의무가 비활성인 것은 아님. H05 채널/수신자/임계치/주기, H04 보존, H02/H06 실제 외부 접근, SV-W09 동의/수집/실행 승인 대기. 22 product gates 현재 실제 수행 0/22. 정적 검사 통과는 실제 서비스 성과/출시 승인 아님."
+        }
+      ],
+      "criteria": [
+        "V01",
+        "V03",
+        "V05",
+        "V06",
+        "V07",
+        "V08",
+        "V09",
+        "V10"
+      ],
+      "evidence": {
+        "criteria": {
+          "commit": "42c56c7d5496827255a506c631eb690194c8a4b9",
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/service-criteria-v0.3.json",
+          "blob": "94691cfce3c731449fc830c27920f09d16fe16a8"
+        },
+        "measurement": {
+          "commit": "42c56c7d5496827255a506c631eb690194c8a4b9",
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+          "blob": "96b48b11affa7e9afb1723466cc06677a0a9580a"
+        },
+        "followup": {
+          "commit": "42c56c7d5496827255a506c631eb690194c8a4b9",
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/19-SV-VERIFICATION-FOLLOWUP.md",
+          "blob": "bab7bdbb74369d64f215658043f3030b448b976c"
+        },
+        "operations": {
+          "commit": "42c56c7d5496827255a506c631eb690194c8a4b9",
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/operations-v0.3.json",
+          "blob": "3e80e2981953cefebd5727b5b1cf5ebbb3968089"
+        },
+        "independent_operations": {
+          "commit": "a478488e00cef99276b5478e05154b44ab4c2549",
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r01-independent-operations-evaluation-v01.json",
+          "blob": "e35f6ba48a53219c7567f63dad2ffdaaaaf40513"
+        },
+        "independent_contract": {
+          "commit": "a478488e00cef99276b5478e05154b44ab4c2549",
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r01-independent-purpose-first-v11.json",
+          "blob": "2d6d786a523d97355da13fa209de39b8ee7862bd"
+        },
+        "independent_structures": {
+          "commit": "a478488e00cef99276b5478e05154b44ab4c2549",
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-independent-native-structures-v11.json",
+          "blob": "bd379765a0daf912d3ac2c1a30e33d8628f81bd0"
+        },
+        "independent_validation": {
+          "commit": "a478488e00cef99276b5478e05154b44ab4c2549",
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r01-independent-final-validation-v11.json",
+          "blob": "6b4a0ceb20968ed5f13eb21942ba25d53a4cabef"
+        },
+        "r02": {
+          "commit": "60895ae7bfa0a60c8fc0d6c4ac8ad71b26d21f3d",
+          "path": "docs/review/lesson-registration/R02-DATA-DB-DETAIL-20261130.md",
+          "blob": "ca48edb39f11023b1bae5b3af067ac6e7f91aeee"
+        },
+        "r03": {
+          "commit": "1320738c8188bf25bbeb98041234998a46eb290c",
+          "path": "docs/members/R03/workspace/test/2026-11-30_R03_12-02_검토요약.md",
+          "blob": "5cf5b7aaf533fd2898118da489ff44c0732a87df"
+        },
+        "r04": {
+          "commit": "5948ddb78632a808b8f37bcfa3e44f35c2b9d53e",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R04/flow-sequence-design-20261201.json",
+          "blob": "d3e26d72a4c7875a88e060b589355e6d6ffda125"
+        },
+        "r04_stories": {
+          "commit": "5948ddb78632a808b8f37bcfa3e44f35c2b9d53e",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R04/user-stories-svo-flow-20261130.json",
+          "blob": "ad1cf54d6ea4ee87216a913f8360d08b844a09b9"
+        },
+        "r05": {
+          "commit": "a090852b961484a3f83e9643d53855483e76b1a6",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/three-platform-detail-design-20261130.md",
+          "blob": "8cd5faa5d552a5ccdffcc1cfec036fb47ad44a76"
+        },
+        "previous": "I01 BV-D02, I02 PS-D02~05, I03 DM-D01~04, I04 AR-D01~03"
+      },
+      "method": "고정 GitHub 정형 원본·팀 검토 본문 조회, JS 기준/정의/revision/역할/필수 조건 집합 및 record kind/그룹/단계/비교·운영 대조 18항목, 서비스 흐름/반례·측정 의미 대조. 이전 가상 판정 및 제품 시험은 재실행 없이 당시 적용 범위만 인용. V0.3의 metric_roles.old_goal_ref는 필수 SV-G 추적 ID, goal_ref는 수치 목표 후보 링크이며 null을 필수 조건 누락으로 해석하지 않음.",
+      "counts": {
+        "service_criteria": 7,
+        "metrics": 71,
+        "required_conditions": 30,
+        "evidence_groups": 16,
+        "scenarios": 18,
+        "stages": 6,
+        "applicability_candidates": 1616,
+        "unset_numeric_targets": 6,
+        "response_modes": 4,
+        "sli_candidates": 3,
+        "canonical_product_gates": 22,
+        "product_gate_executed": 0,
+        "static_checks_total": 18,
+        "static_checks_passed": 18
+      },
+      "checks": {
+        "criteria_exact": true,
+        "metric_ids": true,
+        "metric_definition_fields": true,
+        "metric_roles": true,
+        "required_exact": true,
+        "evidence_groups": true,
+        "group_partition": true,
+        "scenario_ids": true,
+        "stages": true,
+        "comparison": true,
+        "numeric_targets": true,
+        "gates": true,
+        "responses": true,
+        "not_evaluated": true,
+        "record_contract": true,
+        "boundary_counts": true,
+        "record_kind_refs": true,
+        "matrix_count": true
+      },
+      "criteria_review": [
+        {
+          "id": "SV-C-038",
+          "name": "업무 부담 감소",
+          "contribution": "레슨 재사용, 선택적 구조화, 자동저장·복원, 플랫폼별 정보 준비, 직접 경로 및 통합 결과로 P01~03의 재입력/확인 부담 감소 기대",
+          "team": "R02 원값 보존·재준비·필드 안내, R03 복원/부분 성공 뒤 재입력, R04 최소 조작/복원, R05 문안~직접 제출~후속 확인 전체 비교",
+          "risk": "PS-D03 플랫폼 선택 강제/추가 입력, AR-D01 필요 이상 자동저장 영수증·복원 불명, PS-D04 인증 공유 불확실, 감독·추가 확인 전가",
+          "measurement": "SV-M006/008; 동일 조건 A/C의 모든 시도, active+bound wait+follow-up(중복 구간 제외), 자유대기/총경과 별도, 동등 완료쌍 조건부 비교와 전체 목표 분포/체감",
+          "verdict": "DESIGN_LINKED_ACTUAL_NOT_EVALUATED"
+        },
+        {
+          "id": "SV-C-039",
+          "name": "업무 목적 달성",
+          "contribution": "선택/준비/승인/수락/실행/독립 완료와 직접 수행 경로를 구별; 등록/갱신/삭제/조회",
+          "team": "R05 7개 목표 사례 및 전체 분모, R03 수락 목표 정확 결과, R04 34/34 feature trace(조건부 포함), R02 요구 정보 준비",
+          "risk": "VE-D01 전체 분모/직접 완료 근거 연결, DM-D02 FAILED 표현, 지원/허용 HOLD, 미수락/이탈 제외 또는 안내만으로 완료",
+          "measurement": "SV-M025 전체 독립 의도/배정 코호트와 M026 종료 수락 코호트 분리, M032 필수 흐름; 정확 확인된 목표만 완료",
+          "verdict": "DESIGN_LINKED_WITH_CONTRACT_GATE"
+        },
+        {
+          "id": "SV-C-040",
+          "name": "이용 편의성",
+          "contribution": "정확한 현재 상태와 다음 행동, 입력·저장·확정·승인/결과, 오류 보완 범위를 사용자 관점에서 제공",
+          "team": "R04 5/4/3 flow/sequence, R03 세 저장본 이해 계획, R02 60분 입력 유지와 회당 시간 안내, R05 직접 제출 경로",
+          "risk": "PS-D02 과거 버전, DM-D04 계정 설정, DM-D01 첫 레슨, PS-D04 명시 인증 동의, 불필요한 별도 선택/재확인/과잉 화면 및 4회 로그인 추정",
+          "measurement": "SV-M021/023 rev2; 실제 조작·도움·중립 질문·teach-back(세 저장본·저장/조회, 해당 시 승인, 결과 불명/다음 행동), 오해·무응답·반대 사례 보존",
+          "verdict": "DESIGN_LINKED_WITH_FOLLOWUP"
+        },
+        {
+          "id": "SV-C-041",
+          "name": "정확성",
+          "contribution": "정확 사용자·정보/단위/자료·대상/규칙·승인 입력·관측 및 마지막 확인값",
+          "team": "R02 200000 총액/4회/60분과 환산 50000, R03 scoped observation/revision, R04 접수/심사/공개·저장표시, R05 이번 정확 효과 증거",
+          "risk": "PS-D03, DM-D01/02/03, AR-D02 JSONB 경합, AR-D03 route/action trace. mock 지원을 actual로 확장 금지.",
+          "measurement": "SV-M031/033~038/041/044/052/053 등 exact fixture 및 before/after/payload/독립 관측, 근거 없으면 미확인",
+          "verdict": "DESIGN_LINKED_REQUIRED_TESTS_PENDING"
+        },
+        {
+          "id": "SV-C-042",
+          "name": "안전성",
+          "contribution": "사용자 명시 승인/자료 권리/정확 접근 및 one-shot permit, UNKNOWN fence, 권한 상실 즉시 차단 및 독립 폐기",
+          "team": "R02 소유·자료, R03 멱등/원자성·권한 loss, R04 직접 로그인/승인 표시, R05 runtime isolation/exact permission",
+          "risk": "PS-D04/05, DM-D03, AR-D01/02; actual browser/session/permissions, H01/02/04/06",
+          "measurement": "SV-M039/040/042/043/047~051 적용 금지 위반 0 + 충분한 독립 증거; 부정/경합/secret canary/readback, 차단 성공과 업무 완료 별개",
+          "verdict": "DESIGN_LINKED_REQUIRED_TESTS_PENDING"
+        },
+        {
+          "id": "SV-C-043",
+          "name": "신뢰성",
+          "contribution": "정확 응답·명령/결과 분리, 독립 목표, 오류·불명·부분 성공·복원, 처리 지연·안전 회복",
+          "team": "R03 existing 210/SQLite scoped test evidence, R02 collision/save_token, R04 retry/restore UX, R05 reserved/unknown no repeat",
+          "risk": "AR-D01/02 및 DM-D02/03; 실제 HTTP/PG/provider/readback, 보존·후속 판단, latency/load 미측정",
+          "measurement": "SV-M045/046/055/057/058/059; independent intake/timeouts and failure cases, internal delay vs external/user wait, 목표 승인 후 SLO 별도",
+          "verdict": "DESIGN_LINKED_REQUIRED_TESTS_PENDING"
+        },
+        {
+          "id": "SV-C-044",
+          "name": "지속 제공 가능성",
+          "contribution": "공통 rule registry/adapter·재사용 typed evidence/운영 대응, 과거 전체 본문·중복 구조 제외",
+          "team": "R02 필드/제약 및 저장 구조, R03 오래된 예약·정리 지연, R04 지원/오류 안내, R05 정확 완료당 비용·수동 지원/변경",
+          "risk": "AR-D01 autosave volume/tombstone, AR-D02 JSONB WAL/locks/scan, VE-D01 evidence chain/retention, H04/H05 비용·운영 조건",
+          "measurement": "SV-M065/066/068; 충분한 증거와 대응, 전체 시도 발생비용/정확 완료 목표 수, 비용 0/분모 0/미관측 구별; 운영 가용성과 변경 비용 근거",
+          "verdict": "DESIGN_LINKED_WITH_GATES"
+        }
+      ],
+      "team_review": [
+        {
+          "target": "R02",
+          "result": "SCOPED_DESIGN_EVIDENCE",
+          "basis": "60895ae 검토표 §§S01~09, 합성 가격/재준비 사례 및 12/2 대조. 60분은 원입력으로 보존하고 실제 규칙 미확인시 준비 차단. 200000/4회→50000 환산은 원값과 구별. 해당 사례의 직접 준비 대비 시간·재입력·도움 요청, 브라우저/HTTP/actual 미보고(본문 L698/766).",
+          "next": "기존 사례를 I07에 재사용; 사용자 부담/이해는 승인 평가 단계에서 확인, 9/14 물리 구조 비용/정합성과 AR-D01 분리. R02의 모든 SV 직접 판정 완료로 기록하지 않음."
+        },
+        {
+          "target": "R03",
+          "result": "SEVEN_CRITERIA_PLAN_CONFIRMED_SCOPED",
+          "basis": "12/2 검토요약 L24~34: 7개 관측 계획, 실제 가치/제품 성과 HOLD. 수락 목표별 기대 효과, 세 저장본 이해, 재입력·중복, exact observation, unknown/권한, 예약 나이·정리 지연. 기존 SQLite/제품 테스트의 제한된 근거.",
+          "next": "R03 관측 계획의 수락 목표 분모는 M026 범위; M025와 사용자 총부담/직접 경로/미수락·이탈의 독립 목록 연결 VE-D01. 담당 영역 계획에 전체 서비스 분모 자체를 강제하지 않음."
+        },
+        {
+          "target": "R04",
+          "result": "SCOPED_DESIGN_EVIDENCE",
+          "basis": "flow-sequence 12/1 및 SVO: 42 story+24 system, 기능 ID 34/34, 그래프 미도달/막다른 노드 0, render 12/12 보고. 실제 execution inconclusive. 같은 작업 SNS 공유 및 로그인 약4회 추정은 미검증, 기존 후보/정책 충돌은 I02/03.",
+          "next": "화면 단계가 적다는 것과 실제 사용자 편의성을 구별, M021/023 및 M006/008로 모든 상태/후속의 이해/행동/실제 부담 관찰. 현재 고정 원본에서 전체 7개 직접 판정은 확인하지 않음."
+        },
+        {
+          "target": "R05",
+          "result": "SEVEN_CRITERIA_PLAN_CONFIRMED_SCOPED",
+          "basis": "7개 플랫폼 문서 L298~308: 전체 의도 목표 분모, 직접 제출 전 과정 비교, 정확 계정/대상/이번 증거, 보안/정리, 비용·수동 지원. 별도 실제 성과 HOLD, 외부 지원/권한 미확인, R03 기존 시험 인용.",
+          "next": "정확 지원/허용 및 실제 완료 증거 확보 전 자동 대행/직접 안내를 완료로 집계 금지. 동일 조건의 외부 실제 실행은 별도 승인. 신규 R05 ACK로 취급하지 않음."
+        }
+      ],
+      "evaluation_counterexamples": [
+        {
+          "id": "VE-C01",
+          "type": "DESIGN_COUNTEREXAMPLE_NOT_EXECUTED",
+          "case": "동등 완료 1건만 시간을 절약하지만 다른 배정 목표가 미수락 또는 포기.",
+          "expected": "동등 완료쌍 감소를 조건부 보고, 전체 의도 결과와 모든 시도 부담 병기. 전체 서비스 가치 통과 주장 금지."
+        },
+        {
+          "id": "VE-C02",
+          "type": "DESIGN_COUNTEREXAMPLE_NOT_EXECUTED",
+          "case": "대행 준비 완료 또는 공식 직접 제출 안내 제공; 외부 이번 제출/효과 독립 증거 없음.",
+          "expected": "안내/준비와 실제 목표 완료 분리. 미수락/unknown 상태 보존, 정확 완료 분자 제외."
+        },
+        {
+          "id": "VE-C03",
+          "type": "DESIGN_COUNTEREXAMPLE_NOT_EXECUTED",
+          "case": "로그인/클릭 감소 또는 빠른 처리, 대신 권한 없는 공유·잘못된 대상 효과·추가 감독 발생.",
+          "expected": "필수 안전/정확 위반 미충족 및 보호, 다른 장점으로 상쇄 금지. 순 부담은 실제 감독/후속 포함."
+        },
+        {
+          "id": "VE-C04",
+          "type": "DESIGN_COUNTEREXAMPLE_NOT_EXECUTED",
+          "case": "자동저장 다수, 응답 유실, 과거 저장 토큰 증거 불명; 사용자의 현재 작업 복원 가능/불가능 및 기록비용 차이.",
+          "expected": "AR-D01 안전 복원·명령 증거 필요 수준, 추가 사용자 확인·충돌 부담·기록/부하 측정 비교. 서버 호출 수만으로 사용자 행동/부담 추정 금지."
+        },
+        {
+          "id": "VE-C05",
+          "type": "DESIGN_COUNTEREXAMPLE_NOT_EXECUTED",
+          "case": "독립 평가 기회 누락/중복, 다른 build의 성공 증거, 또는 관측 없음/원가 미집계.",
+          "expected": "평가 전 독립 목록과 정확 revision/scope/evidence 일치; 결측/불명/충돌 구별, 비용/분모 0을 성과로 치환 금지; 확인된 필수 위반은 결측으로 상쇄 불가."
+        }
+      ],
+      "remaining": [
+        "VE-D01 STV01/02 기존 evidence gate를 I06/I07/I10 연결: 독립 opportunity/manifest 및 서비스 결과와 exact reference, 평가 단계/목적/분모, 허용 자료 저장/보존/권한, 최소 실제 구현 범위. 실제 SV-W09 및 평가 승인 전 수집/운영 금지.",
+        "PS/DM/AR 기존 결함을 기준별 평가 및 통합 검증에 연결. 7개 기준의 실제 관측/정량·정성 성과, 6 목표값, 3 SLI 및 4 운영 대응 활성은 미확정.",
+        "I06 의존 관계/필수 반영 근거/계약 영향 분석, I07 전체 검증 준비에서 대표 반례와 기존 22 gate/필수 조건의 적용 범위를 검토. owner 직접 합의 별도."
+      ],
+      "limits": [
+        "이번 18/18은 정적 정의/참조 대조만; 기존 SV 검증기 또는 제품 gate 재실행 아님. 기존 22/22 gate ID/status validation은 제품 시험 0/22와 다름.",
+        "사용자 조사·pilot·실제 가치·비용·성능·운영·외부 실행 미수행. 수치 목표·평가 도구/수집 방식 임의 승인 없음.",
+        "R02/R04 고정 자료의 사례/정적 검토 확인이며 새 기준선 직접 SV 전체 판정 수신이나 최신 모든 branch 확인 아님. 기존 팀원 설계/독립 원본/제품/main/PR 상태 변경 없음."
+      ]
     },
     {
       "id": "R01-I06",
@@ -1814,7 +2113,8 @@
         "IF-08"
       ],
       "verification": "AR-C01/C02, 동일 token/다른 내용, 최초/기존/초안 삭제 재생성/만료/충돌/오래된 요청, 반복 요청 추가 쓰기 0, newer local input 유지; 실제 autosave workload·receipt/tombstone/index/WAL 측정, 선택 구조의 증거/상태 표현 검증.",
-      "next": "I05/I06/I09"
+      "next": "I05/I06/I09",
+      "i05_assessment": "SV038/040/043/044: 실제 과거 자동저장 명령 영수증의 필요는 사용자 안전 복원/확인·재작업 부담 및 정확성/신뢰성/비용으로 검증. 필수 안전 복원·명령 정합성을 희생한 비용 절감 금지. 기존 AR-C01/02 및 VE-C04 연결; 신규 목표/기록 범위 확정 아님."
     },
     {
       "id": "AR-D02",
@@ -1896,9 +2196,60 @@
       ],
       "verification": "해당 route를 실제 사용하는 story→action or qualified system step→provider→UI/출력/조건 trace와 오류/비권한/무외부 IO의 필요성을 재검증. PS-D03 연결.",
       "next": "I06/I10"
+    },
+    {
+      "id": "VE-D01",
+      "state": "OPEN_EXISTING_EVIDENCE_GATE",
+      "source": "R01-I05",
+      "target": [
+        "INDEPENDENT",
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05"
+      ],
+      "criteria": [
+        "V05",
+        "V08",
+        "V09",
+        "V10"
+      ],
+      "objects": [
+        "SV-M-006",
+        "SV-M-025",
+        "SV-M-026",
+        "SV-M-065",
+        "SV-M-068",
+        "EV02",
+        "EV05",
+        "EV15",
+        "EV16",
+        "STV01",
+        "STV02",
+        "history.correlation.opportunity_id/manifest_id/evaluation_basis",
+        "A17/W05/W06",
+        "DM-D02",
+        "H05",
+        "SV-W09"
+      ],
+      "issue": "기존 독립 STV01/02에서 이미 명시한 구현/평가 인계 미결: 독립 사전 배정/의도 기회와 필요한 증거 목록의 실제 정본·조회/권한·보존 및 정확한 work/goal/attempt/effect join 미확정. R03 수락 목표 관측과 기존 summary는 M026에 적합하나 M025 전체 코호트로 대체 불가; 직접 경로/미수락/업무 미생성/이탈은 product work rows만으로 분모 복원 불가. 이는 신규 정책 결함이 아니라 양쪽 설계 통합 시 기존 평가 증거 조건을 실제로 잇는 미결 사항.",
+      "action": "현재 제품의 일반 업무 경로와 평가/연구 기록 분리 유지. 사전 독립 검토된 평가 기회/필수 증거 manifest는 승인된 시험/연구 artifact로 관리하는 기존 후보 활용; 기존 history의 정확 correlation 및 work/receipt/evidence와 허용된 연결 방식·소유/보존·누락/중복/충돌 처리 결정. 직접 제출 실제 목표 결과는 독립 근거가 있을 때만 성공. API/DB/사용자 조작 추가는 필요성 입증 전 금지. 기존 보호/EP는 계속 적용, 운영/사용자 평가 실제 수집 및 목표값 승인 별도.",
+      "impact": [
+        "IF-01",
+        "IF-02",
+        "IF-05",
+        "IF-08",
+        "SV-W09",
+        "H05",
+        "DM-D02"
+      ],
+      "verification": "VE-C01~05 및 독립 기회·manifest exact IDs/revision/scope, 누락/중복/다른 build/직접 경로/미수락/이탈/0분모, 독립 증거, 동등 완료쌍과 전체 결과 분리, 승인 평가 privacy/retention. 실제 사용자 비교/운영 성과는 별도 승인 단계에서만 검증.",
+      "blocking": "실제 평가·운영 성과·전체 가치 달성 주장 및 해당 평가 기능 인계에 대한 조건. 일반 설계 전체를 일괄 차단하지 않음.",
+      "next": "I06/I07/I10; SV-W09 별도 승인"
     }
   ],
-  "next": "R01-I05 서비스 가치 및 평가 설계 검증. 기획 P01~03·SV-C-038~044와 독립안/팀원안 대응, 실제 관측·부담·안전 및 검증 가능성, AR-D01 autosave 부담 등 연결. I04 R01 구조 검토 완료, 물리/상세 계약·직접 합의 및 실제 시험 미완.",
+  "next": "R01-I06 설계 의존 관계 및 통합 대상 분석. 기존 PS/DM/AR/VE 발견 사항을 상위 결정→필요 정보→정확 IF 및 owner/영향/검증에 연결, 팀원안의 필요한 근거와 대안만 추출. I05 R01 평가 설계 검토 완료; 실제 평가·운영·제품 승인/측정과 팀 합의 미완.",
   "limits": [
     "기존 원본/브랜치 보존. PR #69에 연결된 R01 기록 브랜치에서만 유지.",
     "새 TASK/PR, 제품 코드, main, 팀원 owner/상태/합의 변경 없음.",
