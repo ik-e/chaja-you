@@ -394,3 +394,17 @@ uv run --locked --python 3.12 python dev.py test r03-app    # independent bootst
 - A25: 업무 범위의 저장된 이력만, `recorded_at DESC, record_id DESC` 정렬과 범위에 묶인 커서, coverage RETAINED_ONLY. 내부 선점 ID 등 내부 값은 노출하지 않는다.
 - 시험(PostgreSQL 14.24): 신규 14건(확정·실패·미도달, 부분 효과, 모순 제안 5종 거절, 불명 재실행 차단과 UNKNOWN 전용 재판정, 중단 복구, 필드·대상별 반영 보존, 타 계정·미연결 대상 거절, 관리 종료 레슨, 집계·페이지·이력·소유자 격리, HTTP 3종). 응답은 WorkView·GoalSummary·AppliedProjectionV09·HistoryView 스키마로 검증했다. 기존 272건과 앞 단계 시험도 통과.
 - 미완: A32(대상별 저장 관측 조회)와 A18의 locator·공유 주의사항 등 일부 선택 필드는 하지 않았다. A15의 AUTH_*·WORK_ACCEPT·WORK_* 영수증 조회도 아직 없다. 실제 R05·R02 판정 모듈 연결과 증거 자격(qualification) 검증 규칙은 합의가 필요하다. 같은 효과의 중복 요청 위험(DUPLICATE_RISK) 검사는 정확 대상 관리(A19~A24)와 함께 해야 한다.
+
+## 2026-12-02 · 8단계 레슨 관리 종료 (A26, A27, A30)
+
+고정 설계 RB-03 d81081486b7f14b277c367d5b1fdac882022b247. 새 코드는 PostgreSQL만 사용하고 기존 SQLite 코드는 건드리지 않는다.
+
+- 구현: `store/pg_retire.py`(PgRetire: deletion_impact, retire, revoke, settle_lesson), `create_app(..., retire_v03=PgRetire)`의 `GET /v1/lessons/{id}/deletion-impact`(A26), `POST /v1/lessons/{id}/retirement`(A27), `POST /v1/access-contexts/{id}/revocations`(A30). A15는 WORK_CREATE·WORK_EDIT·WORK_ACCEPT·AUTH_*·LESSON_RETIRE·ACCESS_REVOKE 영수증도 조회한다(소유자+종류+원본 키).
+- 논리 종료와 물리 파기 분리: 종료는 `lessons.lifecycle`만 바꾼다. 저장본·초안·반영값·연결 대상·수락 업무 증거·이력은 지우지 않고 외부 객체도 건드리지 않는다. 종료된 레슨은 일반 조회·저장·준비·수락·새 인증에서 막힌다. 물리 파기는 8단계 범위 밖이다.
+- 상태 전이: 수락된 업무에 끝나지 않은 목표가 있으면 ACTIVE→DELETING, 없으면 바로 DELETED. DELETING은 마지막 수락 목표가 판정으로 끝나는 같은 트랜잭션에서 DELETED로 정리된다(`settle_lesson`, 판정 커밋에서 호출). 수락된 업무는 취소하지 않고 고정 범위와 현재 권한으로 계속 진행하며 결과·증거는 유지된다. 반영값은 비활성 레슨에 새로 쓰지 않는다.
+- 미수락 준비는 종료 승인 시 끝난다: 준비 중 목표는 ENDED(PREPARATION_ENDED), 이 업무들의 미수락 인증은 차단(reason LESSON_RETIRED, 정리 PENDING).
+- A26: ACTIVE 레슨은 impact_ref와 affected_refs(LATEST, DRAFT, APPLIED, WORK, GOAL, 미해결 EFFECT, 차단되지 않은 ACCESS, 독점 BINDING)를 반환하고 blockers는 비어 있다(수락 업무 자체는 blocker가 아니다). DELETING·DELETED 레슨은 최소 상태만 반환한다. 읽기 전용이며 예약·차단·외부 호출이 없다. impact_ref는 소유자·레슨·정확 참조 목록의 SHA-256으로, 승인 시 잠금 안에서 다시 계산해 다르면 APPROVAL_INVALID로 거절한다. 공유 대상(다른 레슨 연결)은 영향 목록에 들어가지 않고 다른 레슨은 그대로다.
+- A27: 영수증 우선(같은 키 재전송은 원본 영수증), 다른 입력은 IDEMPOTENCY_CONFLICT. 레슨 행 FOR UPDATE에서 상태·base_revision·impact_ref를 검증한다. 수락(W04)과 같은 잠금(레슨 → 업무)을 쓰므로 동시에 오면 한쪽만 이긴다: 수락이 먼저면 종료는 APPROVAL_INVALID, 종료가 먼저면 수락은 INVALID_PHASE.
+- A30: 안전 차단이라 레슨 잠금을 잡지 않는다. 접근 행만 잠가 즉시 BLOCKED, 세션 없음, 정리 PENDING. 영수증은 차단만 증명하고 정리·외부 로그아웃은 증명하지 않는다. 이후 실행은 AUTH_REQUIRED로 보류된다.
+- 시험(PostgreSQL 14.24): 신규 11건(영향 목록, 즉시 종료·차단·영수증 재전송, 수락 업무 진행과 DELETING→DELETED 정리, DELETING 중 실행, 오래된 영향·잘못된 요청·소유자 격리, 공유·타 레슨 보호와 비삭제, 수락과 종료 경합, 레슨 잠금 중에도 완료되는 접근 차단, HTTP). 응답은 ImpactView·LessonDeletionView·LessonRetireResult·RevokeResult·CommandResult 스키마로 검증했다. 기존 272건과 앞 단계 시험도 통과.
+- 미완: 계정 삭제(A28·A29), 대상 연결 해제(A31 영향·TARGET_UNLINK), 물리 파기, A32. 종료 시 자료 참조(MATERIAL) 정리는 자료(A14)가 아직 없어 하지 않았다. 일괄 30일 파기 정책 제거(OG-D4)는 새 PostgreSQL 경로에서 구조적으로 충족된다(만료 일정·일괄 삭제 없음). 기존 SQLite `lessons.py`의 30일 파기 코드는 유지한다.

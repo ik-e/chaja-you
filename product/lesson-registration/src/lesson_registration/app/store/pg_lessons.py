@@ -213,7 +213,8 @@ class PgLessons:
 
     def command_result(self, owner, kind, request_key):
         """A15: exact owner/kind/key receipt. Returns (body, http_status). No write, no replay."""
-        kinds = {"LATEST_COMMIT", "DRAFT_SAVE", "DRAFT_DISCARD"}
+        kinds = {"LATEST_COMMIT", "DRAFT_SAVE", "DRAFT_DISCARD", "WORK_CREATE", "WORK_EDIT", "WORK_ACCEPT",
+                 "AUTH_OPEN", "AUTH_FINISH", "AUTH_REFRESH", "AUTH_CLOSE", "LESSON_RETIRE", "ACCESS_REVOKE"}
         if kind not in kinds:
             raise AppError("INVALID_REQUEST", "명령 종류를 확인해 주세요.")
         _key(request_key, 64 if kind == "DRAFT_SAVE" else 256)

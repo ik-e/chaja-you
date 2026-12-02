@@ -155,6 +155,37 @@ def register_result_routes(app, result, *, owner):
             _single_query(request, {"limit", "cursor", "goal_id", "effect_id"}), "limit")))
 
 
+def register_retire_routes(app, retire, *, owner, read_json):
+    """A26 impact, A27 lesson retirement, A30 access revocation."""
+    async def run(handler):
+        try:
+            body, status = await run_in_threadpool(handler)
+        except AppError as exc:
+            return _problem(exc)
+        return JSONResponse(body, status_code=status)
+
+    @app.get("/v1/lessons/{lesson_id}/deletion-impact")
+    async def deletion_impact(lesson_id: str, request: Request):
+        identity = await owner(request)
+
+        def handler():
+            _single_query(request, set())
+            return retire.deletion_impact(identity, lesson_id), 200
+        return await run(handler)
+
+    @app.post("/v1/lessons/{lesson_id}/retirement")
+    async def retirement(lesson_id: str, request: Request):
+        identity = await owner(request)
+        body = await read_json(request)
+        return await run(lambda: retire.retire(identity, lesson_id, body))
+
+    @app.post("/v1/access-contexts/{access_id}/revocations")
+    async def revocation(access_id: str, request: Request):
+        identity = await owner(request)
+        body = await read_json(request)
+        return await run(lambda: retire.revoke(identity, access_id, body))
+
+
 def register_work_routes(app, works, *, owner, read_json):
     """W01, W02, W05, W06 (preparation only)."""
     async def run(handler):

@@ -285,7 +285,9 @@ class AcceptTests(unittest.TestCase):
             "expected_selection_change_no": 1, "request_key": "h2", "goals": [approve(g)]})
         self.assertEqual(again.json()["command_id"], r.json()["command_id"])
         looked = self.client.get("/v1/commands/WORK_ACCEPT?request_key=h2", headers=headers)
-        self.assertEqual(looked.status_code, 400)  # A15 kinds beyond stage 3 are not served yet
+        self.assertEqual(looked.status_code, 200)  # A15 serves the immutable WORK_ACCEPT receipt
+        self.assertEqual(looked.json()["command_id"], r.json()["command_id"])
+        self.check("CommandResult", looked.json())
         bad = self.client.post(f"/v1/works/{work_id}/acceptance", headers=headers, json={
             "expected_selection_change_no": 2, "request_key": "h3", "goals": [approve(g)]})
         self.assertEqual((bad.status_code, bad.json()["code"]), (409, "INVALID_PHASE"))

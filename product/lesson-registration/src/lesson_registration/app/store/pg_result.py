@@ -22,6 +22,7 @@ from uuid import UUID, uuid4
 from psycopg.types.json import Jsonb
 
 from ..errors import AppError
+from .pg_retire import settle_lesson
 from .pg_works import _owner_uuid, _shape, _uuid, write_history
 
 _RESULT = {"CONFIRMED": "CONFIRMED", "PROVEN_ABSENT": "FAILED", "NOT_ATTEMPTED": "NOT_REACHED",
@@ -102,6 +103,8 @@ class PgResult:
             state[goal_id] = new
             conn.execute("UPDATE works SET current_state=%s,updated_at=CURRENT_TIMESTAMP WHERE work_id=%s",
                          (Jsonb(state), work_id))
+            if lesson is not None:
+                settle_lesson(conn, owner, lesson["lesson_id"])  # DELETING -> DELETED when nothing is unfinished
             judgment = {"verdict": new["result"]}
             if rejudge:
                 judgment["prior_verdict"] = "UNKNOWN"
@@ -287,7 +290,7 @@ class PgResult:
             owner = self.store.require_owner(conn, owner)
             lesson = conn.execute("SELECT lifecycle FROM lessons WHERE owner_id=%s AND lesson_id=%s",
                                   (owner, lesson_id)).fetchone()
-            if lesson is None or lesson["lifecycle"] == "DELETED":
+            if lesson is None:  # retained results of a retired (even DELETED) lesson stay readable to its owner
                 raise AppError("NOT_FOUND", "레슨을 찾을 수 없습니다.")
             works = conn.execute("SELECT work_id,selection,current_state FROM works WHERE owner_id=%s AND "
                                  "lesson_id=%s AND environment=%s ORDER BY work_id",
