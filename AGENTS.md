@@ -13,6 +13,7 @@
 - AI의 새 작업·조사·계획·실행·평가 결과 정본은 `docs/artifacts/`의 JSON 원본에 ID·상태·입력·출력·근거·검증을 구조화합니다. 기존 `docs/research/`와 `docs/members/*/workspace/`는 이관 전 기록·참고 자료이며, 사람이 별도로 요청하지 않는 한 새 AI 정본을 만들지 않습니다. 도구 출력은 필요한 원래 형식으로 연결합니다.
 - 미확정 아이디어·가설·대안은 `docs/artifacts/candidates/`에 둘 수 있습니다. Candidate는 현재 기준이 아니며 일반 작업 시작 시 기본 컨텍스트로 전부 읽지 않습니다. TASK가 후보를 명시적으로 참조하거나 아이데이션·대안 비교·재검토가 목적일 때만 필요한 후보를 읽고, 근거와 사람 결정 없이 Design·Spec·ADR·Task·State로 자동 승격하지 않습니다.
 - 팀원의 가공 전 아이디어는 `docs/ideas/`에 남길 수 있습니다. AI가 이를 Candidate로 정리할 때는 제안자를 바꾸거나 지우지 않고 `proposed_by`와 `source_idea_refs`를 보존하며, 비슷한 제안은 하나의 Candidate로 병합할 수 있습니다. Idea Inbox 자체는 현재 기준이나 작업 지시가 아닙니다.
+- 사람용 프로젝션은 [INTENT-OPS-003](docs/human/INTENT.md#intent-ops-003--사람의-주의-집중) 및 [문서 관리 규칙](docs/문서_관리_규칙.md#사람용-프로젝션-관리)을 따릅니다. [사람 작업 공간](docs/human/README.md)에서 목적별 기존 대표 문서를 확인하고, 새로운 중복 요약 대신 기존 문서를 갱신합니다. 필요한 배경·판단·한계를 한 문서에서 이해할 수 있게 하고 상세 계약·검증·과거 자료는 선택 참조로 연결합니다. 공식 제출물과 사람/owner 원본은 보존합니다.
 - 사람이 보는 [검토 화면](docs/review/README.md)과 [필수 제출물](docs/submissions/README.md)은 원본에서 생성합니다. 원본 수정 후 `uv run --no-project python tools/project_docs.py`를 실행하고 `--check`로 최신 여부를 확인합니다.
 - 중요한 결정은 [ADR](docs/adr/README.md)에 근거·결정권자·사람 권위 입력 경로와 재검토 조건을 남깁니다. AI의 제안과 권한 있는 담당자의 결정을 구분합니다.
 - `docs/human/responses/`에 새 응답이 있으면 대상 ID를 확인해 관련 ADR·state·spec·task에 반영하고 응답 경로를 근거로 남깁니다. 응답 원문은 적용 후에도 삭제하거나 의미를 바꾸지 않습니다.

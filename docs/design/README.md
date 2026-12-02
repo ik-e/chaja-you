@@ -2,6 +2,8 @@
 
 ## 현재 레슨 등록 지원 서비스
 
+사람이 전체 설계의 목적과 사용자 경험·데이터 구조를 검토할 때는 [사용자 스토리·DB 통합 검토본](https://github.com/ik-e/chaja-you/blob/fb4068205369052c9bbf1c1c8860543475ccb761/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/MENTORING-DESIGN-BRIEF-20261202.md)을 먼저 읽는다. 아래는 구현·추적·이전 설계의 상세 참고 경로이며 일반 검토의 필수 순서가 아니다.
+
 최신 공통 설계·통합 상세 검토 기준선과 개발 참조는 [CURRENT의 현행 작업 참조](../../CURRENT.md#현행-작업-참조)를 우선 확인한다. 아래 11/24~26 생성 인덱스는 기존 설계와 제품 재현·영향 분석의 연결이며 최신 RB-03 계약을 대체하지 않는다. 공식 통합 및 최종 승인 대기.
 
 - [기존 설계 기준 · 사람용](lesson-registration/CURRENT-DESIGN.md)

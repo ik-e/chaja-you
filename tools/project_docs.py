@@ -40,6 +40,9 @@ def local_link(path, label, output):
 
 def header(title, sources, output):
     links = " · ".join(local_link(path, "원본", output) for path in sources)
+    if output == "docs/review/README.md":
+        # Keep full provenance in the generated comment, not in the reader\'s first view.
+        links = local_link(STATE, "상태 원본", output) + " 및 아래 작업별 결과·근거"
     return [
         f"# {title}",
         "",
