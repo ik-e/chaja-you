@@ -129,3 +129,38 @@ R02의 14:48 제안(자동저장과 명시적 임시저장은 같은 경로, 영
 2. 재실행 단위: 제품은 `absent` 이후 같은 대상·단계의 효과 키를 새 수락 작업에서 다시 예약한다. 우리 4-2는 "새 승인·새 작업"으로 표현을 맞췄다.
 
 **실행 확인:** 기존 `r03-app` 시험 210건이 통과했다(코드 수정 없음). 관련 시험은 `test_lost_after_effect_keeps_unknown_and_never_redispatches`, `test_worker_crash_then_recover_stops_and_keeps_unknown`, `test_after_unknown_stop_no_new_effect_by_any_key`다. 제품에는 `AccessState`(계정·권한·차단·폐기)와 `EvidenceBinding` 필드가 아직 없다. 이 두 가지는 구현 차이로 남는다.
+
+## 7. 독립 설계 v0.11 대조 반영 (12/02, R01 독립안 기준)
+
+R01의 독립 설계 v0.11과 기준선 v1.0을 R03 설계와 대조했다. 아래는 독립안을 따라 반영한 것과 독립안도 조건부·보류로 둔 것의 구분이다. 독립안은 팀 합의 전 후보이고, 이 반영은 R03 설계 문서와 OpenAPI의 변경이다.
+
+### 7-1. 목표 판정 `failed` 추가 (반영 완료)
+- 공통 설계의 목표 달성 결과(ST03)는 `UNDETERMINED·CONFIRMED·FAILED·UNKNOWN·NOT_REACHED`다(W04 의미 보완 검토). R03의 `goal_verdict`·`verdict_counts`는 `FAILED`를 빠뜨리고 3종이었다. 공통 설계 값의 누락이므로 보완한다.
+- `goal_verdict`는 `confirmed·unknown·not_reached·failed`이고, 종료 전(`UNDETERMINED`)은 `null`이다. `verdict_counts`에 `failed`를 추가했다.
+- 판정 기준: `confirmed`는 필요한 증거 충족. `failed`는 시도했고 독립 관측으로 미달성이 입증됨. `not_reached`는 시도하지 않았거나 부분 효과도 없음이 입증됨. 근거가 부족하면 `unknown`이며 `failed`·`not_reached`로 승격하지 않는다. 실패를 불명이나 미도달로 합치지 않는다.
+- 제품 계약의 `goal_verdict`는 아직 3종이라 제품 쪽 변경이 필요한 구현 차이다. R05가 `failed`의 증거가 될 관측을 제시하기 전에는 실제로 `failed`로 판정되는 경우가 거의 없다.
+- 검증: [요약 모형](r03_goal_summary_probe.py) 10건 통과. 판정별 수가 종료된 수락 목표의 실제 판정과 같은지까지 확인하도록 불변식을 강화했고, `failed`를 `unknown`으로 집계한 요약은 거부된다.
+
+### 7-2. 공통 상태 축과 R03 필드 대응 (초안)
+공통 설계의 상태 축(ST01~ST16, W04)과 R03 필드를 대조했다. 이름과 값 정의를 원문에서 확인한 대응이다.
+
+| 공통 상태 축 | R03 필드 | 대응과 차이 |
+|---|---|---|
+| ST01 `work_phase` PREPARING·ACCEPTED·EXECUTING·VERIFYING·ENDED | `acceptance_state`·`job_state` | 미수락=PREPARING, `active`·`stopping`=EXECUTING, `done`·`stopped`=ENDED. ACCEPTED·VERIFYING은 R03에 별도 값이 없다. |
+| ST02 `attempt_status` NOT_ATTEMPTED·ATTEMPTED·UNKNOWN | `Snapshot.effect` | `not_attempted`=NOT_ATTEMPTED. R03 `effect`는 시도 여부와 관측 결과를 한 값으로 합쳤다. |
+| ST03 `goal_result` | `goal_verdict` | 7-1에서 일치시켰다. |
+| ST04 `query_result` UNDETERMINED·RETURNED·BLOCKED·ERROR·UNKNOWN·NOT_REACHED | `unknown_reason=lookup_failed`, 관측 요청 Job | 조회 처리 결과를 별도 값으로 전달하지 않는다. BLOCKED·ERROR를 구분하지 못한다(차이). |
+| ST05 `applicability` | 없음 | R03 `Snapshot`에 적용 가능성 값이 없다(차이). |
+| ST06 `observation_status` NOT_CHECKED·PRESENT·ABSENT·UNKNOWN | `effect`의 `confirmed`·`none_confirmed`·`unknown` | `confirmed`≈PRESENT, `none_confirmed`≈ABSENT. |
+| ST07 `external_submission` | `effect_kind=submitted` | 접수 효과. WITHDRAWN(철회)에 해당하는 값은 없다. |
+| ST08 `external_review` PENDING·APPROVED·REJECTED | 없음 | 심사 결과를 효과로 전달하지 않는다(차이). R05는 승인·공개를 접수와 별도 결과로 본다. |
+| ST09 `external_visibility` | `effect_kind=published` | 노출 효과. |
+| ST10 `external_operation` ACTIVE·INACTIVE | 없음 | 활성 여부 값이 없다(차이). |
+| ST15 `session_usability`·ST16 `session_disposal` | `access_block`·`session_revoke` | `blocked`=UNUSABLE. `session_revoke`의 `confirmed`·`pending`=DISPOSED·PENDING이고 R03은 `failed`·`not_started`를 더 가진다. |
+
+`effect_kind`의 `added`·`refreshed`·`saved`에는 대응하는 공통 상태가 없어 R03이 추가한 구분이다. 차이 4건(ST04 BLOCKED·ERROR, ST05, ST08, ST10)은 R05·R04와 필요성을 확인한 뒤 보완 여부를 정한다. 독립안이 효과 판정에 둔 "분쟁"(상충 증거)도 R03은 별도 값이 없고 `unknown`으로 처리한다.
+
+### 7-3. 독립안도 조건부·보류로 둔 항목 (변경하지 않음)
+- **`edit_id`**: 독립안은 세대 번호가 단조 증가하면 재생성된 편집 문맥을 보호하고, 요청에 `edit_id`를 넣는 것은 필요할 때만 통합 후에 정한다고 했다. R03은 세대 번호를 재사용하지 않으므로 요청에 넣지 않는다. 서버가 발급하는 `Draft.edit_id`는 응답에 유지한다.
+- **초안 폐기 API(독립안 A13)**: 독립안의 후보이며 R03 15개에 없다. R04 화면에 폐기 동작이 있을 때 둔다. 그 전까지 보류한다.
+- **독립안 API 43개 중 R03 15개 외 나머지**(계정·세션·자료·외부 계정·연결·삭제 등): 독립안도 상당수를 provider·실제 계약 미확정으로 둔다. 필요성(기준선 V03)을 기능별로 따져 필수·보류·제외로 나누는 것은 별도 작업이다.

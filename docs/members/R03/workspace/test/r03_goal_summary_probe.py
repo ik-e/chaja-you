@@ -18,7 +18,7 @@ def item(rid, accepted, job_state=None, verdict=None, hold=None, field=None):
 def summarize(items):
     acc = [i for i in items if i["acceptance_state"] == "accepted"]
     term = [i for i in acc if i["job_state"] in TERMINAL]
-    counts = {"confirmed": 0, "unknown": 0, "not_reached": 0}
+    counts = {"confirmed": 0, "unknown": 0, "not_reached": 0, "failed": 0}
     for i in term:
         counts[i["goal_verdict"]] += 1  # 종료된 수락 목표만 센다.
     return {"accepted_count": len(acc),
@@ -39,6 +39,8 @@ def invariants(body):
     ok = s["accepted_count"] == len(acc) and s["not_accepted_count"] == len(items) - len(acc)
     ok &= s["all_accepted_terminal"] == (len(acc) >= 1 and s["terminal_count"] == len(acc))
     ok &= sum(s["verdict_counts"].values()) == s["terminal_count"]
+    for verdict in ("confirmed", "unknown", "not_reached", "failed"):  # 판정별 수가 종료된 수락 목표의 실제 판정과 같아야 한다.
+        ok &= s["verdict_counts"][verdict] == sum(1 for i in acc if i["job_state"] in TERMINAL and i["goal_verdict"] == verdict)
     ok &= all(i["job_state"] is None and i["goal_verdict"] is None for i in items if i["acceptance_state"] == "not_accepted")
     ok &= all(i["hold_reason_code"] for i in items if i["acceptance_state"] == "not_accepted")
     return ok
@@ -76,7 +78,7 @@ items = [item("A", True, "done", "confirmed"), item("B", False, hold="missing", 
 b = doc(items); ok &= check("3 A만 수락·종료, B 보류", b)
 s = b["summary"]
 assert (s["accepted_count"], s["terminal_count"], s["all_accepted_terminal"]) == (1, 1, True)
-assert s["verdict_counts"] == {"confirmed": 1, "unknown": 0, "not_reached": 0} and s["not_accepted_count"] == 1
+assert s["verdict_counts"] == {"confirmed": 1, "unknown": 0, "not_reached": 0, "failed": 0} and s["not_accepted_count"] == 1
 assert executor_calls(items) == 1
 
 # 4) A 종료·불명, B 보류: 종료지만 성공 표시 아님
@@ -89,6 +91,12 @@ items = [item("A", True, "done", "confirmed"), item("B", True, "active", None)]
 b = doc(items); ok &= check("5 둘 다 수락·하나만 종료", b)
 assert b["summary"]["all_accepted_terminal"] is False
 
+# 5-1) 시도했고 미달성이 입증된 목표는 failed로 따로 센다(불명·미도달과 합치지 않는다)
+items = [item("A", True, "stopped", "failed"), item("B", True, "stopped", "unknown"), item("C", True, "stopped", "not_reached")]
+b = doc(items); ok &= check("5-1 failed·unknown·not_reached 분리 집계", b)
+assert b["summary"]["verdict_counts"] == {"confirmed": 0, "unknown": 1, "not_reached": 1, "failed": 1}
+assert b["summary"]["all_accepted_terminal"] is True
+
 # 거부돼야 하는 요약
 bad = doc([item("A", False, hold="missing", field="/x")], summarize([item("A", True, "done", "confirmed")]))
 ok &= check("6 수락 0개인데 종료·성공으로 표시(거부)", bad, expect_valid=False)
@@ -97,4 +105,8 @@ bad["summary"]["verdict_counts"]["not_reached"] = 1
 ok &= check("7 보류 목표를 판정 수에 포함(거부)", bad, expect_valid=False)
 bad = doc([item("A", False, "active", None, hold="missing", field="/x")])
 ok &= check("8 미수락 목표에 실행 상태(거부)", bad, expect_valid=False)
+bad = doc([item("A", True, "stopped", "failed")])
+bad["summary"]["verdict_counts"]["failed"] = 0
+bad["summary"]["verdict_counts"]["unknown"] = 1
+ok &= check("9 failed를 unknown으로 집계(거부)", bad, expect_valid=False)
 raise SystemExit(0 if ok else 1)

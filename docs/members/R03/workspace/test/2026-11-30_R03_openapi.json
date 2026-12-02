@@ -2078,12 +2078,17 @@
                   "not_reached": {
                     "type": "integer",
                     "minimum": 0
+                  },
+                  "failed": {
+                    "type": "integer",
+                    "minimum": 0
                   }
                 },
                 "required": [
                   "confirmed",
                   "unknown",
-                  "not_reached"
+                  "not_reached",
+                  "failed"
                 ],
                 "additionalProperties": false
               }
@@ -2182,8 +2187,10 @@
               "confirmed",
               "unknown",
               "not_reached",
+              "failed",
               null
-            ]
+            ],
+            "description": "종료된 수락 목표의 판정. confirmed=필요한 증거 충족, failed=시도했고 독립 관측으로 미달성이 입증됨, not_reached=시도하지 않았거나 부분 효과도 없음이 입증됨, unknown=근거 부족(failed·not_reached로 승격하지 않는다). 독립 설계 v0.11 A17 FAILED 분리 수용."
           },
           "last_observed_at": {
             "type": [
