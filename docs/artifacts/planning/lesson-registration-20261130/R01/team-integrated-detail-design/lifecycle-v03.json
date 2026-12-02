@@ -1,0 +1,1078 @@
+{
+  "id": "R01-LIFECYCLE-DECISIONS-V03",
+  "date": "2026-12-02",
+  "status": "R01_APPROVED_POLICY_TEAM_DETAIL_CANDIDATE",
+  "decision_source": "R01 user approved recommended LC-01~05 after 48-object review; exact user confirmation in conversation. Do not infer D05 product result change approval.",
+  "decisions": [
+    {
+      "id": "LC-01",
+      "decision": "논리 삭제 우선; 객체별 생애주기와 실제 동작을 구별. 모든 객체에 삭제 상태/API를 강제하지 않음."
+    },
+    {
+      "id": "LC-02",
+      "decision": "레슨 삭제는 해당 레슨의 관리 종료. 갱신은 동일 레슨의 정보 변경이며 별도 과거본 삭제 아님. 일반 목록과 신규 사용 차단."
+    },
+    {
+      "id": "LC-03",
+      "decision": "상위 관리 종료만으로 저장본·자료·관계·외부 대상을 일괄 삭제/해제하지 않음. 실제 필요하고 정확히 확인된 하위 처리만 수행."
+    },
+    {
+      "id": "LC-04",
+      "decision": "수락된 기존 업무와 승인 입력·결과·근거·미해결 안전 보호는 독립. 실제 권한과 정확 기존 승인 범위 내 처리 및 결과 확인 유지."
+    },
+    {
+      "id": "LC-05",
+      "decision": "물리 폐기는 필요성/의무가 확인된 경우만. 그 대상의 보존/파기 조건 별도 정의. 레슨 삭제 후 일괄 30일 보존·파기 정책 미채택. 외부 인증 비밀 폐기 및 법적/개인정보 의무 별도."
+    }
+  ],
+  "policy": [
+    {
+      "id": "CP-11",
+      "category": "데이터 관리",
+      "title": "삭제·연결·자료 보호",
+      "principle": "CP-11 / LC-01–04 approved R01. LESSON_RETIRE: 현재 정확 owner/impact/revision/명시 승인과 보호 조건을 canonical→owner→정확 대상 잠금에서 재검증. 확인된 RESERVED만 실제 경합 신규 사용을 제한; GET/미승인 요청은 차단하지 않음. 기존 수락 업무 자체는 affected_refs이지 blocker 아님. 고정 승인 입력·필요 참조·실제 권한의 독립 처리가 가능하면 K-005/K-024와 관리 종료를 원자 수락. 실제 불가/충돌/기준 변경은 해당 범위 거절 또는 보류; 불명 명령 fence 유지. 계정 삭제/연결 해제 별도. 레슨 관리 종료: LC-02/03/04. 원자적으로 관리 종료 조건을 충족하면 K-005/K-024/K-008/K-006을 TX05A 동일 커밋에서 처리하여 ACTIVE→DELETED; 실제로 필요한 논리 정리가 남을 때만 DELETING 후 확인하여 DELETED. 신규 저장·준비·변경 수락·일반 관리·새 연결/자료 참조 차단. 기존 저장본·관리 연결·자료 참조는 부모가 비활성이므로 일반 사용 불가이며 원래 사실/값/토큰을 일률 제거하지 않는다. 정확 필요·의존성이 확인된 하위 처리만 조건부 수행. 기존 수락 업무는 고정 승인 범위와 실제 현재 권한·안전·permit·claim으로만 진행, 권한 상실 즉시 차단. 기존 업무 결과와 관측 근거 유지, 외부 삭제·물리 파기·복구 독립. 레슨 자체 재활성화 미지원. 일반 이용 가능성은 부모 계정 ACTIVE, 레슨 ACTIVE, 정확 ST13 저장본 존재/ST14 해당 관계 존재, 실제 권한 등 각 해당 조건의 합성 판단. ST13은 레슨별 저장 슬롯의 유효 존재, ST14는 명시 관계 자체의 존재·종료를 나타내며 부모 비활성으로 각각 ABSENT/UNLINKED를 자동 기록하지 않는다. 종료 레슨의 보존된 연결/반영값은 일반 관리에 노출·활용하지 않음. 다른 활성 레슨에 독점 대상을 연결할 때는 정확 이전 관리 관계 종료/보호 참조/현재 권한을 검증하고 명시 연결로 새 incarnation을 생성; 암묵 재배정·옛 반영값 재사용 금지. 공유 대상의 다른 활성 관계 불변.",
+      "status": "R01_APPROVED_LC_SCOPE_TEAM_INTEGRATION_BRANCH",
+      "anchors": "12/1 D08/C06; EP11/H04/K08; I06",
+      "source_ids": [
+        "S01",
+        "S02",
+        "S04",
+        "S05",
+        "S06",
+        "S07",
+        "S10",
+        "S11",
+        "S13",
+        "S15",
+        "S21"
+      ],
+      "owners": "R02·R03·R04·R05",
+      "delegated": "충돌·잠금·정리 순서·UI; 기존 active_registration blocker 활용",
+      "disposition": "retain",
+      "links": [],
+      "approved_scope": "공통 판단 및 영향 범위; 담당 상세·HOLD 별도"
+    },
+    {
+      "id": "CP-12",
+      "category": "데이터 관리",
+      "title": "보존 및 파기",
+      "principle": "CP-12 / LC-05 approved R01. LC-05 / CP-12: 논리 삭제는 파기 의무나 보존 만료를 자동 발생시키지 않는다. 레슨 결과의 일괄 30일 정책 미채택. 실제 물리 폐기가 필요한 데이터별로 처리 목적, 권리·법적 의무, 유효/보호 참조, 백업, 보안, 미해결 효과/명령·키와 근거를 평가하여 필요한 범위·기간·접근·파기 검증 조건을 확정한다. 정당한 필요가 끝난 개인정보·자료를 무기한 유지하지 않음. 승인 입력/결과/확인 근거와 정확 claim을 임의 파기 금지; 필요하면 독립적으로 성립하는 최소 근거를 보호하고 불가피한 근거 소실은 확인 불가로 표시, 이전과 같은 증명 또는 재실행 허가로 간주하지 않음. 직접 확인 안내는 실제 결과/claim 해제 근거가 아님. 기존 CP-14 인증 비밀 즉시 차단 및 실제 폐기 유지; 기존 명령 영수증/만료키 계약은 해당 계약에만 적용. 일반 물리 폐기 활성화 H04 HOLD; 법/백업/권리 세부 정책 별도.",
+      "status": "R01_APPROVED_LC_SCOPE_TEAM_INTEGRATION_BRANCH",
+      "anchors": "ADR-004; 12/1 D08; H04/K13~16; R03-06",
+      "source_ids": [
+        "S02",
+        "S05",
+        "S08",
+        "S09",
+        "S10",
+        "S11",
+        "S14",
+        "S22"
+      ],
+      "owners": "R01·R02·R03",
+      "delegated": "목적·기간·법적 근거·백업·키 종료조건; 30일/만료키 잠정 계약 유지",
+      "disposition": "retain",
+      "links": [],
+      "approved_scope": "공통 판단 및 영향 범위; 담당 상세·HOLD 별도"
+    },
+    {
+      "id": "CP-14",
+      "category": "인증·보안",
+      "title": "외부 인증 및 세션 생애주기",
+      "principle": "외부 플랫폼 인증은 사용자 직접 인증 원칙. SNS 인증 상태 재사용은 사용자가 정확 공유 범위에 명시 승인하고 플랫폼별 허용 경로·보안·격리·최소 접근·실제 지원이 검증된 경우에만 허용 후보; 조건 확인 및 상세 IF 합의 전 비활성(H02). 플랫폼별 관리 권한과 개별 변경 업무 승인은 독립 검증; 인증 공유 승인으로 플랫폼 접근/외부 변경을 묵시 허용하지 않음. 기존 H6 open/refresh/finish/close 및 H7/H8 경계 유지. 임시 업무 세션/인증 capability와 뷰어 연결/Grant, 자체 인증/외부 인증, 업무 승인 및 실행 상태를 구별. 외부 비밀번호/OTP/쿠키·토큰 비밀 원문을 레슨 데이터/로그/영구 저장으로 수집·노출하지 않으며 grant URL/로그 금지. 실제 권한 상실·업무 세션 만료/종료 시 해당 접근·추가 외부 효과 즉시 차단하고 필요한 비밀/접근 자료 실제 폐기. 폐기 불명은 UNUSABLE 및 PENDING 유지; 사용 차단만으로 DISPOSED 아님. 뷰어 분리/Grant 만료·자체 로그아웃만으로 무관한 세션 폐기/업무 취소/외부 삭제를 추정하지 않음. 필요한 직접 재인증은 기존 허용 경계에서 사용자에게 요청; 새 인증 시점(E07), 공식 위임(E08), 수락 후 동일 업무 계속은 근거·합의 전 HOLD, 종료된 업무 자동 재개 금지. SNS 재사용은 동일 사용자의 정확 명시 승인 목적·플랫폼/계정·업무 범위 및 승인 기간 안에서만 조건부. 다른 사용자·무단 다른 계정/업무·업무 종료 후 장기 유지 금지. 기존 D02 임시 업무 범위/폐기 조건 유지.",
+      "status": "approved_common_policy_direction_branch_only",
+      "anchors": "C02/C06; D02/D08; EP03/11; I12/I13; H02",
+      "source_ids": [
+        "S01",
+        "S02",
+        "S04",
+        "S07",
+        "S17",
+        "S18",
+        "S19",
+        "S21"
+      ],
+      "owners": "R03·R04·R05",
+      "delegated": "세션 시간·전송·grant/owner/generation 기존 세부 계약 유지",
+      "disposition": "retain",
+      "links": [],
+      "approved_scope": "공통 판단 및 영향 범위; 담당 상세·HOLD 별도"
+    }
+  ],
+  "scope": "LC applies as binding R01 policy in integration candidate; original common policy outside affected scope unchanged, earlier integration-v01 and v02 historical. Actual legal/privacy/backup/purge support and team direct IF remain HOLD. No main merge.",
+  "sources": [
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/contract-v02.json",
+      "ref": "a86b79929c2bcbdaffffc5e6979973b6073157c3"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/semantics-v02.json",
+      "ref": "a86b79929c2bcbdaffffc5e6979973b6073157c3"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/trace-v02.json",
+      "ref": "a86b79929c2bcbdaffffc5e6979973b6073157c3"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/integration-v01.json",
+      "ref": "a7d972f"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w04-semantic-concepts.json",
+      "ref": "a478488e00cef99276b5478e05154b44ab4c2549"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/common-policy-ledger.json",
+      "ref": "a478488e00cef99276b5478e05154b44ab4c2549"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-independent-native-dictionary-v11.json",
+      "ref": "a478488e00cef99276b5478e05154b44ab4c2549"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r01-independent-native-schema-v11.json",
+      "ref": "a478488e00cef99276b5478e05154b44ab4c2549"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-independent-native-schema-v11.sql",
+      "ref": "a478488e00cef99276b5478e05154b44ab4c2549"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r03-independent-service-process-detail.json",
+      "ref": "a478488e00cef99276b5478e05154b44ab4c2549"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/R04-INTERACTION-CHECKLIST.md",
+      "ref": "a86b79929c2bcbdaffffc5e6979973b6073157c3"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-state-transition-ledger.json",
+      "ref": "a478488e00cef99276b5478e05154b44ab4c2549"
+    }
+  ],
+  "objects": [
+    {
+      "id": "O01",
+      "name": "자체 계정",
+      "kind": "entity",
+      "lifecycle": "가입→이용→이용 종료",
+      "disposition": "논리 삭제; 실제 자체 권한 종료; 필요한 개인 정보 별도 폐기",
+      "state_axes": [
+        "ST11"
+      ],
+      "action_refs": [
+        "K-023",
+        "K-027",
+        "K-028",
+        "N16"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O02",
+      "name": "자체 인증 수단",
+      "kind": "value",
+      "lifecycle": "설정→교체→효력 종료",
+      "disposition": "무효화/필요 비밀 폐기",
+      "state_axes": [],
+      "action_refs": [
+        "A-016",
+        "N18"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O03",
+      "name": "인증 시도",
+      "kind": "record",
+      "lifecycle": "인증 시도→결과 기록",
+      "disposition": "기록 유지, 목적별 폐기",
+      "state_axes": [],
+      "action_refs": [
+        "A-005",
+        "K-043"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O04",
+      "name": "인증 세션",
+      "kind": "entity",
+      "lifecycle": "생성→사용→사용 불가→필요 실제 폐기",
+      "disposition": "CP-14 즉시 차단/비밀 폐기",
+      "state_axes": [
+        "ST15",
+        "ST16"
+      ],
+      "action_refs": [
+        "A-018",
+        "K-030",
+        "K-031",
+        "K-034"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O05",
+      "name": "접근 권한",
+      "kind": "value",
+      "lifecycle": "부여·확인→철회·무효화",
+      "disposition": "효력 종료, 근거 보호",
+      "state_axes": [],
+      "action_refs": [
+        "K-024",
+        "K-027",
+        "N17"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O06",
+      "name": "이용 설정",
+      "kind": "value",
+      "lifecycle": "설정→갱신·초기화",
+      "disposition": "값 변경, 삭제 상태 없음",
+      "state_axes": [],
+      "action_refs": [
+        "A-020"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O07",
+      "name": "레슨",
+      "kind": "entity",
+      "lifecycle": "최초 저장→갱신→관리 종료",
+      "disposition": "논리 삭제, 일반 사용 차단; 원자 DELETED 기본",
+      "state_axes": [
+        "ST12"
+      ],
+      "action_refs": [
+        "B-020",
+        "K-005",
+        "K-006",
+        "K-024"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O08",
+      "name": "저장본",
+      "kind": "entity_slot",
+      "lifecycle": "슬롯 생성→갱신→유효성 종료",
+      "disposition": "DRAFT 취소 가능, LATEST 독립 삭제 불필요, APPLIED 정확 범위 종료; 부모 종료 자동 삭제 아님",
+      "state_axes": [
+        "ST13"
+      ],
+      "action_refs": [
+        "B-021",
+        "B-023",
+        "B-032",
+        "I-021",
+        "I-023",
+        "K-101"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O09",
+      "name": "편집 문맥",
+      "kind": "transient",
+      "lifecycle": "편집→저장/취소",
+      "disposition": "임시 문맥 종료",
+      "state_axes": [],
+      "action_refs": [
+        "B-017",
+        "B-021",
+        "B-032"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O10",
+      "name": "레슨 정보 항목",
+      "kind": "value",
+      "lifecycle": "입력→갱신/값 제거",
+      "disposition": "필드 제거만",
+      "state_axes": [],
+      "action_refs": [
+        "B-014",
+        "B-017"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O11",
+      "name": "자료",
+      "kind": "entity",
+      "lifecycle": "자료 확보→사용→필요 종료",
+      "disposition": "정확 필요/참조/권리 확인 후만 실제 폐기",
+      "state_axes": [],
+      "action_refs": [
+        "N01",
+        "K-037",
+        "K-038",
+        "K-039",
+        "K-040"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O12",
+      "name": "자료 참조",
+      "kind": "relation",
+      "lifecycle": "연결→교체/제거",
+      "disposition": "참조 종료, 자료 삭제 아님",
+      "state_axes": [],
+      "action_refs": [
+        "B-015",
+        "B-016",
+        "K-102"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O13",
+      "name": "외부 플랫폼",
+      "kind": "entity",
+      "lifecycle": "지원 범위 정의→개정/지원 종료",
+      "disposition": "식별 근거 유지, 지원 종료",
+      "state_axes": [],
+      "action_refs": [
+        "C-010",
+        "D-101"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O14",
+      "name": "외부 계정",
+      "kind": "entity",
+      "lifecycle": "외부 계정 식별→권한 검증",
+      "disposition": "외부 실계정 삭제하지 않음",
+      "state_axes": [],
+      "action_refs": [
+        "E-009",
+        "E-010",
+        "K-012"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O15",
+      "name": "외부 관리 대상",
+      "kind": "entity",
+      "lifecycle": "외부 대상 생성/식별→갱신→실제 부재 관측",
+      "disposition": "별도 승인 외부 삭제, H06",
+      "state_axes": [
+        "ST05",
+        "ST06",
+        "ST09",
+        "ST10"
+      ],
+      "action_refs": [
+        "H-011",
+        "H-024",
+        "I-016"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O16",
+      "name": "외부 계정 연결",
+      "kind": "relation",
+      "lifecycle": "명시 연결→해제/재연결",
+      "disposition": "정확 관계 종료; 계정 삭제 아님",
+      "state_axes": [
+        "ST14"
+      ],
+      "action_refs": [
+        "E-016",
+        "K-012",
+        "K-017"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O17",
+      "name": "레슨 관리 연결",
+      "kind": "relation",
+      "lifecycle": "명시 연결→해제/재연결",
+      "disposition": "정확 관계 종료; 부모 종료 시 일반 사용 불가, 자동 해제 아님",
+      "state_axes": [
+        "ST14"
+      ],
+      "action_refs": [
+        "F-016",
+        "K-007",
+        "K-015",
+        "K-017"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O18",
+      "name": "반영 항목 집합",
+      "kind": "value",
+      "lifecycle": "확인→갱신→정확 관리 범위 종료",
+      "disposition": "기존 확인 근거 보호",
+      "state_axes": [
+        "ST13"
+      ],
+      "action_refs": [
+        "I-021",
+        "I-023"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O19",
+      "name": "외부 대상 지정",
+      "kind": "value",
+      "lifecycle": "대상 지정→정정/종료",
+      "disposition": "지정값 정리, 외부 삭제 아님",
+      "state_axes": [],
+      "action_refs": [
+        "F-005",
+        "N08"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O20",
+      "name": "플랫폼 업무 규칙",
+      "kind": "value",
+      "lifecycle": "규칙 정의→개정/적용 종료",
+      "disposition": "과거 적용 근거 유지",
+      "state_axes": [],
+      "action_refs": [
+        "D-101"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O21",
+      "name": "외부 제출 건",
+      "kind": "entity",
+      "lifecycle": "제출→심사/철회",
+      "disposition": "철회와 삭제/공개/운영 구별",
+      "state_axes": [
+        "ST07",
+        "ST08"
+      ],
+      "action_refs": [
+        "H-018",
+        "N21",
+        "M-001",
+        "XQ06-01"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O22",
+      "name": "요청",
+      "kind": "record",
+      "lifecycle": "요청→처리",
+      "disposition": "요청 사실 보존, 멱등",
+      "state_axes": [],
+      "action_refs": [
+        "G-023",
+        "G-024"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O23",
+      "name": "명령 처리 기록",
+      "kind": "record",
+      "lifecycle": "예약→결과 확정→조건부 최소화",
+      "disposition": "명령 키·근거 보호; 별도 계약",
+      "state_axes": [],
+      "action_refs": [
+        "W05-Q07",
+        "G-023"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O24",
+      "name": "업무 선택 집합",
+      "kind": "value",
+      "lifecycle": "선택→변경/제외→확정",
+      "disposition": "미수락 후보 제거",
+      "state_axes": [],
+      "action_refs": [
+        "C-008",
+        "C-012"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O25",
+      "name": "개별 업무",
+      "kind": "entity",
+      "lifecycle": "준비→수락→실행/확인→종료",
+      "disposition": "종료 업무 유지, 재개 없음",
+      "state_axes": [
+        "ST01"
+      ],
+      "action_refs": [
+        "C-014",
+        "H-001",
+        "J-004"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O26",
+      "name": "업무 목표",
+      "kind": "value",
+      "lifecycle": "목표 지정→수락→판정",
+      "disposition": "결과와 효과 근거 보호",
+      "state_axes": [
+        "ST03"
+      ],
+      "action_refs": [
+        "G-021",
+        "I-019",
+        "J-004"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O27",
+      "name": "일괄 요청",
+      "kind": "record",
+      "lifecycle": "일괄 구성→수락→집계",
+      "disposition": "요청 사실 유지, 새 전체 상태 강제 없음",
+      "state_axes": [],
+      "action_refs": [
+        "J-005",
+        "J-006"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O28",
+      "name": "업무 준비 정보",
+      "kind": "value",
+      "lifecycle": "준비→갱신→수락/종료",
+      "disposition": "불필요 임시 정보 정리, 고정 입력과 구별",
+      "state_axes": [],
+      "action_refs": [
+        "D-004",
+        "D-020",
+        "C-014"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O29",
+      "name": "검증 결과",
+      "kind": "record",
+      "lifecycle": "검증→결과→후속 검증",
+      "disposition": "기존 결과 유지, 새 기준 재검증",
+      "state_axes": [],
+      "action_refs": [
+        "D-007",
+        "K-037"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O30",
+      "name": "보완안",
+      "kind": "value",
+      "lifecycle": "후보 생성→선택/거절",
+      "disposition": "임시 후보 정리",
+      "state_axes": [],
+      "action_refs": [
+        "D-018",
+        "D-019"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O31",
+      "name": "비교 결과",
+      "kind": "view",
+      "lifecycle": "비교→재계산",
+      "disposition": "파생 뷰, 독립 삭제 없음",
+      "state_axes": [],
+      "action_refs": [
+        "G-001",
+        "I-025"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O32",
+      "name": "미리보기",
+      "kind": "view",
+      "lifecycle": "미리보기→재생성",
+      "disposition": "파생 정보 정리",
+      "state_axes": [],
+      "action_refs": [
+        "G-003",
+        "G-005"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O33",
+      "name": "승인",
+      "kind": "record",
+      "lifecycle": "승인→효력 확인/무효화",
+      "disposition": "사실 유지; 명시 철회 정책 HOLD",
+      "state_axes": [],
+      "action_refs": [
+        "G-009",
+        "N10",
+        "N11"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O34",
+      "name": "실행 근거",
+      "kind": "record",
+      "lifecycle": "수락 시 고정→참조",
+      "disposition": "임의 변경/삭제 금지, 별도 폐기 필요성 검토",
+      "state_axes": [],
+      "action_refs": [
+        "G-012",
+        "G-022"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O35",
+      "name": "실행 시도",
+      "kind": "record",
+      "lifecycle": "시도→기록",
+      "disposition": "시도 사실 보호",
+      "state_axes": [
+        "ST02"
+      ],
+      "action_refs": [
+        "H-002",
+        "N12"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O36",
+      "name": "외부 처리 응답",
+      "kind": "record",
+      "lifecycle": "응답→필요 사실 기록",
+      "disposition": "비밀/원문 불필요 저장 금지",
+      "state_axes": [],
+      "action_refs": [
+        "H-027"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O37",
+      "name": "조회 처리",
+      "kind": "record",
+      "lifecycle": "조회→처리 결과",
+      "disposition": "새 조회로 이전 사실 덮어쓰기 금지",
+      "state_axes": [
+        "ST04"
+      ],
+      "action_refs": [
+        "I-005"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O38",
+      "name": "관측 사실",
+      "kind": "record",
+      "lifecycle": "관측→기록→후속 관측",
+      "disposition": "확인값/시점과 실제 존재 독립",
+      "state_axes": [
+        "ST05",
+        "ST06"
+      ],
+      "action_refs": [
+        "I-007",
+        "I-018"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O39",
+      "name": "업무 결과",
+      "kind": "record",
+      "lifecycle": "판정→필요 후속 판정",
+      "disposition": "원래 UNKNOWN 해소만; 기존 근거 보호",
+      "state_axes": [
+        "ST03"
+      ],
+      "action_refs": [
+        "J-004",
+        "J-017"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O40",
+      "name": "운영 기록",
+      "kind": "record",
+      "lifecycle": "운영 기록→활용→필요 정리",
+      "disposition": "별도 목적별 정책 H04/H05",
+      "state_axes": [],
+      "action_refs": [
+        "J-003",
+        "K-043",
+        "K-044"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O41",
+      "name": "문제",
+      "kind": "record",
+      "lifecycle": "문제 발생→확인→대응",
+      "disposition": "해결과 기록 삭제 독립",
+      "state_axes": [],
+      "action_refs": [
+        "J-012",
+        "J-013"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O42",
+      "name": "제공 정보",
+      "kind": "view",
+      "lifecycle": "구성→표시/재구성",
+      "disposition": "파생 뷰, 독립 삭제 없음",
+      "state_axes": [],
+      "action_refs": [
+        "J-002",
+        "J-006"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O43",
+      "name": "증거",
+      "kind": "value",
+      "lifecycle": "확보→검증→참조",
+      "disposition": "유효 근거 보호; 불가피 소실 명시",
+      "state_axes": [],
+      "action_refs": [
+        "I-017",
+        "K-037"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O44",
+      "name": "정리 대상 지정",
+      "kind": "value",
+      "lifecycle": "정리 지정→검증→처리",
+      "disposition": "필요한 정리 근거 유지",
+      "state_axes": [],
+      "action_refs": [
+        "K-002",
+        "K-025",
+        "K-038"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O45",
+      "name": "정리 처리 기록",
+      "kind": "record",
+      "lifecycle": "정리→결과 검증",
+      "disposition": "정리 사실/실제 결과 유지",
+      "state_axes": [],
+      "action_refs": [
+        "K-040",
+        "K-044"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O46",
+      "name": "모니터링 설정",
+      "kind": "value",
+      "lifecycle": "조건부 설정→갱신/해제",
+      "disposition": "기능 HOLD",
+      "state_axes": [],
+      "action_refs": [
+        "L-001",
+        "L-005"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O47",
+      "name": "모니터링 처리",
+      "kind": "record",
+      "lifecycle": "조건부 시작→관측→종료",
+      "disposition": "기능 HOLD, 인증 폐기 별도",
+      "state_axes": [],
+      "action_refs": [
+        "L-009",
+        "L-010"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    },
+    {
+      "id": "O48",
+      "name": "목표 실행 단위",
+      "kind": "value",
+      "lifecycle": "효과 확정→시도/확인→종료",
+      "disposition": "미해결 claim/근거 보호, 재실행 금지",
+      "state_axes": [
+        "ST02"
+      ],
+      "action_refs": [
+        "N12",
+        "I-103",
+        "J-018"
+      ],
+      "purge_rule": "LC-05 purpose/necessity/rights/reference/proof; only specific approved physical disposal; CP-14 secret exception."
+    }
+  ],
+  "derived_gate": "일반 이용 가능성은 부모 계정 ACTIVE, 레슨 ACTIVE, 정확 ST13 저장본 존재/ST14 해당 관계 존재, 실제 권한 등 각 해당 조건의 합성 판단. ST13은 레슨별 저장 슬롯의 유효 존재, ST14는 명시 관계 자체의 존재·종료를 나타내며 부모 비활성으로 각각 ABSENT/UNLINKED를 자동 기록하지 않는다. 종료 레슨의 보존된 연결/반영값은 일반 관리에 노출·활용하지 않음. 다른 활성 레슨에 독점 대상을 연결할 때는 정확 이전 관리 관계 종료/보호 참조/현재 권한을 검증하고 명시 연결로 새 incarnation을 생성; 암묵 재배정·옛 반영값 재사용 금지. 공유 대상의 다른 활성 관계 불변.",
+  "team_disposition": [
+    {
+      "role": "R02/R03",
+      "accepted": "new use blocked, existing work/results/evidence protected",
+      "not_adopted": "blanket lesson 30-day retention and purge/DELETED at expiry",
+      "followup": "IF-02/08 exact implementation and data-specific policy only"
+    },
+    {
+      "role": "R04",
+      "followup": "UI-17–19,25–28 actual verification; no fake physical purge or forced intermediate state"
+    },
+    {
+      "role": "R05",
+      "followup": "actual external delete/claim/rights and CP-14 unchanged, H06"
+    }
+  ],
+  "data": {
+    "relations": 9,
+    "columns": 97,
+    "ddl": "https://github.com/ik-e/chaja-you/blob/a478488e00cef99276b5478e05154b44ab4c2549/docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-independent-native-schema-v11.sql",
+    "physical_delta": "none; previous proposed uncommitted safety_anchors 98th column and timer withdrawn; no new mandatory index/table. Need measure reverse lookup/load before any index change.",
+    "dictionary": "dictionary-v03.json",
+    "exchange": "exchange-v03.json",
+    "constraints": "Parent ACTIVE composed with stored slot/link states; exact canonical lock/target scope, reference protection and owner checks at restricted gateway. No DELETED=>empty copies constraint. DDL actual PostgreSQL not run."
+  },
+  "verification": {
+    "scope": "Selected synthetic JS semantics and reference/structural checks, NOT product/API/SQL/browser/platform or exhaustive verification.",
+    "model": {
+      "passed": 18,
+      "total": 18,
+      "cases": [
+        {
+          "id": "R01",
+          "actual": "DELETED",
+          "expected": "DELETED",
+          "pass": true
+        },
+        {
+          "id": "R02",
+          "actual": "DELETING",
+          "expected": "DELETING",
+          "pass": true
+        },
+        {
+          "id": "R03",
+          "actual": "HOLD",
+          "expected": "HOLD",
+          "pass": true
+        },
+        {
+          "id": "R04",
+          "actual": "HOLD",
+          "expected": "HOLD",
+          "pass": true
+        },
+        {
+          "id": "R05",
+          "actual": "REJECT",
+          "expected": "REJECT",
+          "pass": true
+        },
+        {
+          "id": "R06",
+          "actual": false,
+          "expected": false,
+          "pass": true
+        },
+        {
+          "id": "R07",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "id": "R08",
+          "actual": "{\"lifecycle\":\"DELETED\",\"copies\":{\"LATEST\":200000,\"APPLIED\":240000},\"links\":[\"A\"],\"refs\":[\"M\"]}",
+          "expected": "{\"lifecycle\":\"DELETED\",\"copies\":{\"LATEST\":200000,\"APPLIED\":240000},\"links\":[\"A\"],\"refs\":[\"M\"]}",
+          "pass": true
+        },
+        {
+          "id": "P01",
+          "actual": false,
+          "expected": false,
+          "pass": true
+        },
+        {
+          "id": "P02",
+          "actual": false,
+          "expected": false,
+          "pass": true
+        },
+        {
+          "id": "P03",
+          "actual": false,
+          "expected": false,
+          "pass": true
+        },
+        {
+          "id": "P04",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "id": "P05",
+          "actual": false,
+          "expected": false,
+          "pass": true
+        },
+        {
+          "id": "W01",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        },
+        {
+          "id": "W02",
+          "actual": false,
+          "expected": false,
+          "pass": true
+        },
+        {
+          "id": "W03",
+          "actual": false,
+          "expected": false,
+          "pass": true
+        },
+        {
+          "id": "B01",
+          "actual": false,
+          "expected": false,
+          "pass": true
+        },
+        {
+          "id": "B02",
+          "actual": true,
+          "expected": true,
+          "pass": true
+        }
+      ]
+    },
+    "structural": {
+      "passed": 20,
+      "total": 20,
+      "cases": [
+        {
+          "id": "C01",
+          "pass": true
+        },
+        {
+          "id": "C02",
+          "pass": true
+        },
+        {
+          "id": "C03",
+          "pass": true
+        },
+        {
+          "id": "C04",
+          "pass": true
+        },
+        {
+          "id": "C05",
+          "pass": true
+        },
+        {
+          "id": "C06",
+          "pass": true
+        },
+        {
+          "id": "C07",
+          "pass": true
+        },
+        {
+          "id": "C08",
+          "pass": true
+        },
+        {
+          "id": "C09",
+          "pass": true
+        },
+        {
+          "id": "C10",
+          "pass": true
+        },
+        {
+          "id": "C11",
+          "pass": true
+        },
+        {
+          "id": "C12",
+          "pass": true
+        },
+        {
+          "id": "C13",
+          "pass": true
+        },
+        {
+          "id": "C14",
+          "pass": true
+        },
+        {
+          "id": "C15",
+          "pass": true
+        },
+        {
+          "id": "C16",
+          "pass": true
+        },
+        {
+          "id": "C17",
+          "pass": true
+        },
+        {
+          "id": "C18",
+          "pass": true
+        },
+        {
+          "id": "C19",
+          "pass": true
+        },
+        {
+          "id": "C20",
+          "pass": true
+        }
+      ]
+    },
+    "prior": "v0.2 65/65 and R02 26/26 not rerun; superseded v0.1/v0.2 timer-specific cases not active."
+  },
+  "remaining": [
+    "Actual data-specific physical purge / privacy / legal / backup / proof-gap and safe minimal evidence policy H04/H05; no blanket approval.",
+    "IF-02/04/05/08 exact binding/ownership/active gate and physical concurrency/migration; IF-01/07 UI; IF-06 access; direct ACK pending.",
+    "Full schema validation, complete trace, actual PG/HTTP/browser/provider tests not run; R04 results pending. D05 product result contract approval not inferred."
+  ]
+}
