@@ -103,3 +103,12 @@ ACTIVE는 현행 조회·작업에 필요한 문서라는 의미이며 제품 �
 - 동일 blob의 서로 다른 경로 묶음 77개, Markdown 포함 18개. 원본 보존·재현·owner 책임을 고려하여 자동 삭제하지 않는다. 정확한 경로는 정형 목록 human_projection_followup에 기록.
 - [프로젝션 개선 커밋](https://github.com/ik-e/chaja-you/commit/cc84e64f2bbae28bb2a1fdf6570bfb3707072c78): CURRENT/review의 공통 목록 중복 제거, EVAL에서 현행 7개 기준 직접 생성, 개발 안내에서 역할별 선택. 팀원 기록 및 설계 계약 변경 없음.
 - 의미상 중복 본문과 역참조 전체 판정은 남아 있다. 생성기 실행 검증은 별도 확인한다.
+
+## 12/2 통합 정산 — 최신 멘토링 구성 반영
+
+- [main 2c8f7f7](https://github.com/ik-e/chaja-you/commit/2c8f7f77aeff22cabd3d65ed1702da521a55f833) 기준 기존 8개 scope 및 후속 추가 경로 1,485 버전 행, main 문서 경로 1,129개. 이전 후속 목록 대비 변경 37개, 추가 1개(12/2 중간발표 강사 가이드), 누락 0. 이전 분류와 관측값은 보존한다. 위의 통합 검토본 대표 지정은 당시 구성으로 보존하고 아래 최신 구성으로 대체한다.
+- [PR #74](https://github.com/ik-e/chaja-you/pull/74)~[#78](https://github.com/ik-e/chaja-you/pull/78) main 통합. [#78 문서 검사](https://github.com/ik-e/chaja-you/actions/runs/46871470694) 46개 진입점·상대 링크 667개·고정 참조 47개·누락 0개·11 tests PASS; [공통 회귀 검사](https://github.com/ik-e/chaja-you/actions/runs/46871470525) PASS. 전체 문서의 의미·anchor·외부 URL까지 검증한 것은 아니다.
+- [현재 목적별 멘토링 인덱스](https://github.com/ik-e/chaja-you/blob/e59198d980195e12c8a0f92e7cb8666a72ee28bc/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/README.md): 별도 묶음 24개(대표 3, 안내 1, 제출·발표 2, 스토리 상세 1, DB 상세 13, 정형 원장 3, 이전 통합 요약 이력 1). 다른 scope 기획안 V1.2 포함 총 4개 현재 공유 문서 보호. Notion은 맥락·피드백, GitHub는 고정 목적별 검토본. 이전 통합 요약은 이력이며 필수 열람 아님. 설계·실행·공식 제출 승인 변경 없음.
+- [#77 참조 조사](https://github.com/ik-e/chaja-you/actions/runs/46851074578): 후보 54개 중 literal 경로/파일명 참조 53개, 나머지 1개도 이전 제출 README의 고유 맥락 보존. 논리 아카이브 44개, 미채택 후보 10개 기존 경로 유지. 당시 동일 blob 77묶음(마크다운 18묶음) 보존. 실제 이동/삭제 없음. 무참조 증명 아님.
+- 브랜치 82개 관측, R01 main 조상 종료 후보 10개, 분기된 기존 HEAD 보존 4개. 세부 목록 정형 원장 closeout_20261202. 다른 owner·고정 참조·미확인 브랜치 보존. 원격 삭제 및 태그 생성 미실행. 새 정산 PR은 생성하지 않으며 의미 변경 없는 문서 정리는 기존 AGENTS 원칙으로 처리한다.
+- 정리 작업의 남은 범위: 채택된 현행 설계/개발 자료의 main 배치 및 관리 경계 검토, 최신 실행 근거와 운영 상태 동기화, 공식 제출·발표 자료 보완(별도 과제), 종료 브랜치 실제 정리(도구 제약). 팀원/미병합 원본과 Notion 유지. 모든 문서 의미상 중복·모든 외부 링크 및 미커밋 자료를 검증한 것은 아니다.
