@@ -132,3 +132,11 @@ def register_lesson_routes(app, lessons, *, owner, read_json) -> None:
                 impact_ref=ref))
             return JSONResponse(receipt, headers={"Cache-Control": "no-store"})
         return await run(handler)
+
+    @app.get("/v1/lessons/{lesson_id}/registration-summary")
+    async def registration_summary(lesson_id: str, request: Request):
+        async def handler():
+            identity = await owner(request)
+            body = await run_in_threadpool(lessons.registration_summary, identity, _lesson_id(lesson_id))
+            return JSONResponse(body, headers={"Cache-Control": "no-store"})
+        return await run(handler)

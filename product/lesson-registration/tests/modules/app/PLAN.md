@@ -294,3 +294,10 @@ uv run --locked --python 3.12 python dev.py test r03-app    # independent bootst
 - 시험(6건 추가): 토큰 필수·경계(0, 65자, 숫자), 토큰 없는 예전 초안 조회와 다음 저장, 닫힌 초안의 충돌 응답(서비스·HTTP), 상품 둘의 값 분리, 다른 계정 거절·빈 상품/계정 거절. 시험을 먼저 고쳐 실패를 확인한 뒤 구현했다. 변이 3가지(`has_open_draft` 고정, 토큰 검사 제거, 상품 구분 제거)가 모두 감지됐다.
 - 결과: `dev.py test r03-app` 264건 통과(기존 210 + 신규 54), `check-changes r03-app --base df007a9` 통과. 합성 데이터·임시 SQLite 기준이다.
 - 미확인: 한 레슨에 연결된 상품 둘의 연결·해제(`targets` 경로) 자체는 아직 없고, 이 조각은 반영본 저장의 구분만 다룬다. R04 화면의 닫힌 초안 안내 표시는 R04 검증 대기다.
+
+### L8 목표 묶음 요약 — 12/02 일곱 번째 구현 조각
+- 구현: `LessonDrafts.registration_summary`와 `GET /v1/lessons/{id}/registration-summary`(`Problem` 오류 모양). 제품에는 레슨과 등록을 잇는 연결이 없어 목표 목록은 `registration_items` 훅(항목이 `LessonRegistrationItem` 모양)으로 주입받고, 요약 계산(수락·진행·종료·미수락 수, 판정 4종 집계, `all_accepted_terminal`)과 응답은 서비스가 맡는다. 어제 모형(`r03_goal_summary_probe.py`)의 규칙을 서비스로 옮겼다.
+- 규칙: 수락된 목표가 하나도 없으면 종료로 보지 않는다. 종료된 수락 목표만 판정 수에 센다(`confirmed·unknown·not_reached·failed`). 미수락 목표는 진행·종료·판정 어디에도 넣지 않는다. 미수락 목표에 실행 상태·판정이 있거나, 종료됐는데 판정이 없거나, 수락됐는데 실행 상태가 없으면 잘못된 요약 대신 `RUNTIME_ERROR`(503)로 거절한다. 삭제 접수(`DELETING`) 뒤에도 결과 확인을 위해 요약이 보이고, 정리(`DELETED`) 뒤에는 `NOT_FOUND`다.
+- 시험 9건: 서비스 6건(`test_l7_registration_summary.py`: 수락 0개, 일부 수락, 진행 중과 판정 4종, 불일치 5종 거절, 다른 소유자·없는 레슨, 삭제 접수와 정리 뒤) + HTTP 3건(`test_l8_summary_http.py`: 200·404·400·401, 서버 불일치 503). 시험을 먼저 쓰고 기능이 없어 실패하는 것을 확인했다(서비스 훅 없음, 라우트 없음). 서비스 6건 중 후반 3건은 같이 만든 구현이 이미 만족해 처음부터 통과했고, 변이 4가지(빈 묶음을 종료로 셈, `failed`를 `unknown`에 합침, 미수락을 수락에 셈, 판정 없는 종료 허용)가 모두 감지됐다. 응답 3종 시나리오(수락 0개, 일부 수락, 판정 4종)를 R03 OpenAPI의 `LessonRegistrationSummary` 스키마로 판정해 모두 일치했다.
+- 결과: `dev.py test r03-app` 272건 통과(기존 210 + 신규 62), `check-changes r03-app --base df007a9` 통과.
+- 미확인: 제품의 실제 등록 상태(`RegistrationView`)를 이 항목으로 옮기는 변환은 없다(연결이 생길 때 필요). 제품 `goal_verdict`는 `failed`가 없어 R01의 제품 계약 변경 승인 전에는 `failed` 목표가 제품에서 나올 수 없다. 페이지 나눔은 명세에 없다.

@@ -157,9 +157,12 @@ class StaleDraft(AppError):
 
 
 class LessonDrafts:
-    def __init__(self, store: Store, clock: Clock, *, active_registrations=None) -> None:
+    def __init__(self, store: Store, clock: Clock, *, active_registrations=None, registration_items=None) -> None:
         self.store = store
         self.clock = clock
+        # (owner, lesson_id) -> LessonRegistrationItem dicts, one per goal. The product has no lesson-to-registration
+        # link yet, so the goal list is injected.
+        self._registration_items = registration_items or (lambda owner, lesson_id: [])
         # (owner, lesson_id) -> registration ids that were accepted and have not ended yet
         self._active_registrations = active_registrations or (lambda owner, lesson_id: [])
         with self.store.connect() as conn:
@@ -504,3 +507,34 @@ class LessonDrafts:
                              (now, row["lesson_id"]))
                 purged += 1
         return purged
+
+    def registration_summary(self, owner: str, lesson_id: str) -> dict:
+        """The goals of one lesson with counts. Only terminal accepted goals have a verdict; unaccepted goals
+        are never counted as running, terminal or judged. An empty or all-unaccepted bundle is not finished."""
+        with self.store.connect() as conn:
+            _require_lesson(conn, owner, lesson_id)  # visible while DELETING: results stay checkable
+            latest = conn.execute("SELECT revision FROM lesson_revisions WHERE lesson_id=?", (lesson_id,)).fetchone()
+        items = self._registration_items(owner, lesson_id)
+        counts = {"confirmed": 0, "unknown": 0, "not_reached": 0, "failed": 0}
+        accepted = running = terminal = 0
+        for item in items:
+            if item["acceptance_state"] == "not_accepted":
+                if item["job_state"] is not None or item["goal_verdict"] is not None:
+                    raise AppError("RUNTIME_ERROR", "an unaccepted goal cannot have a run state or verdict")
+                continue
+            accepted += 1
+            if item["job_state"] in ("active", "stopping"):
+                running += 1
+            elif item["job_state"] in ("done", "stopped"):
+                if item["goal_verdict"] not in counts:
+                    raise AppError("RUNTIME_ERROR", "a finished goal must carry a verdict")
+                terminal += 1
+                counts[item["goal_verdict"]] += 1
+            else:
+                raise AppError("RUNTIME_ERROR", "an accepted goal must have a run state")
+        return {"lesson_id": lesson_id, "latest_revision": latest["revision"] if latest else 0,
+                "summary": {"accepted_count": accepted, "running_count": running, "terminal_count": terminal,
+                            "not_accepted_count": len(items) - accepted,
+                            "all_accepted_terminal": accepted >= 1 and terminal == accepted,
+                            "verdict_counts": counts},
+                "items": items}
