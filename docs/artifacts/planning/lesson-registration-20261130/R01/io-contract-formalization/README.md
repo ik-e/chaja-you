@@ -1,7 +1,11 @@
 # 입출력·데이터 변환 계약 보완 — 통합 검토 진입점
 
-2026-12-03 · R01 · TASK-058. **V0.3 관계 보완 후보 / 제한 검증 완료 / 공유 계약 채택 아님**.
+2026-12-03 · R01 · TASK-058. **V0.3 독립 감사 CHANGE_REQUIRED / 공유 계약 채택 아님**.
 기준 [RB-03 상세 설계](https://github.com/ik-e/chaja-you/blob/d81081486b7f14b277c367d5b1fdac882022b247/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/README.md). [정형 통합 원장](io-supplement-index-v02.json)은 선택 참조·담당자 검토·원본 pin·검증 범위의 단일 진입점이다. 기존 CURRENT, 채택 공통 정책, RB-03 및 승인된 독립 구현 범위를 우선한다.
+
+## 최신 독립 합성 감사
+
+[독립 감사 보고](COMPOSITION-AUDIT-V03.md) · [정형 감사](composition-audit-v03.json) · [재현 입력](composition-audit-fixtures-v03.json). **CHANGE_REQUIRED_BEFORE_ADOPTION**. 기존 V0.3 제한 검사는 재실행 통과했으나 신규 22개 반례에서 관계/후행 상태/검증 범위가 부족함을 확인. 기존 후보를 그대로 채택하지 않는다. RB-03 및 승인된 구현 범위는 불변. 아래 V0.3 산출물은 검토 대상이다.
 
 ## 현재 후보 (V0.3)
 
