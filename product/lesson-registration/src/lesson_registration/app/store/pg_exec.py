@@ -80,9 +80,10 @@ class PgExecution:
                         raise AppError("ACCOUNT_MISMATCH", "인증된 계정이 선택한 계정과 다릅니다.")
                     access = {"access_id": str(row["access_id"]), "generation": row["generation"]}
                 except AppError as exc:  # held, not failed: nothing was sent and the goal stays acceptable
-                    state[goal_id] = {**current, "held_reason": exc.code}
-                    conn.execute("UPDATE works SET current_state=%s,updated_at=CURRENT_TIMESTAMP WHERE work_id=%s",
-                                 (Jsonb(state), work_id))
+                    if current.get("held_reason") != exc.code:  # a worker retries every tick: write only a change
+                        state[goal_id] = {**current, "held_reason": exc.code}
+                        conn.execute("UPDATE works SET current_state=%s,updated_at=CURRENT_TIMESTAMP "
+                                     "WHERE work_id=%s", (Jsonb(state), work_id))
                     return {"status": "HELD", "reason": exc.code}
             attempt_id = str(uuid4())
             now = conn.execute("SELECT CURRENT_TIMESTAMP AS now").fetchone()["now"]

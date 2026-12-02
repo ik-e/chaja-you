@@ -254,6 +254,8 @@ class PgAuth:
                     raise AppError("INVALID_PHASE", "사용자 인증 단계가 아닙니다.")
                 request = {"access_id": str(access_id), "generation": generation,
                            "platform_id": row["platform_id"], "environment": row["environment"],
+                           "expected_account_id": None if row["expected_account_id"] is None else str(
+                               row["expected_account_id"]),
                            "scope": {k: v for k, v in row["scope"].items() if k != "grant_hash"}}
             verified = self.runtime.verify(request)  # identity/session/permission check, outside any lock
             if verified.get("outcome") not in ("VERIFIED", "BLOCKED", "UNKNOWN"):
