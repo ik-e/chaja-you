@@ -24,7 +24,7 @@ CREATE TABLE lessons (
   lifecycle text NOT NULL CHECK (lifecycle IN ('ACTIVE', 'DELETING', 'DELETED')),
   copies jsonb NOT NULL DEFAULT '{}'::jsonb CHECK ((copies - ARRAY['DRAFT','LATEST','APPLIED']::text[]) = '{}'::jsonb) CHECK (NOT (copies ? 'DRAFT') OR jsonb_typeof(copies->'DRAFT') = 'object') CHECK (NOT (copies ? 'LATEST') OR jsonb_typeof(copies->'LATEST') = 'object') CHECK (NOT (copies ? 'APPLIED') OR jsonb_typeof(copies->'APPLIED') = 'object') CHECK (jsonb_typeof(copies) = 'object'),
   draft_generation bigint NOT NULL DEFAULT 0 CHECK (draft_generation >= 0) CHECK (draft_generation <= 9007199254740991),
-  last_save_token text CHECK (last_save_token IS NULL OR char_length(last_save_token) BETWEEN 1 AND 64),
+  last_save_token text CHECK (last_save_token IS NULL OR (char_length(last_save_token) BETWEEN 1 AND 64 AND btrim(last_save_token, U&'\0009\000A\000B\000C\000D\0020\0085\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000') <> '')),
   latest_change_no bigint NOT NULL DEFAULT 0 CHECK (latest_change_no >= 0) CHECK (latest_change_no <= 9007199254740991),
   shared_target_links jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(shared_target_links) = 'object'),
   updated_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -144,6 +144,7 @@ CREATE TABLE access_contexts (
   FOREIGN KEY (owner_id, verified_account_id) REFERENCES external_accounts(owner_id, external_account_id),
   CHECK (cleanup_state <> 'DISPOSED' OR cleanup_evidence_id IS NOT NULL),
   CHECK (blocked_at IS NULL OR session_usage IS DISTINCT FROM 'USABLE'),
+  CHECK ((scope->>'auth_phase') NOT IN ('CLOSED','BLOCKED') OR (blocked_at IS NOT NULL AND session_usage IS DISTINCT FROM 'USABLE')),
   CHECK (cleanup_state IS NULL OR (blocked_at IS NOT NULL AND session_usage IS DISTINCT FROM 'USABLE')),
   UNIQUE (owner_id, environment, platform_id, context_key, generation)
 );
@@ -153,7 +154,7 @@ CREATE TABLE command_records (
   command_id uuid NOT NULL,
   owner_id uuid NOT NULL,
   command_kind text NOT NULL CHECK (btrim(command_kind) <> ''),
-  request_key text NOT NULL CHECK (btrim(request_key) <> ''),
+  request_key text NOT NULL CHECK (btrim(request_key, U&'\0009\000A\000B\000C\000D\0020\0085\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000') <> '') CHECK (char_length(request_key) BETWEEN 1 AND CASE WHEN command_kind = 'DRAFT_SAVE' THEN 64 ELSE 256 END),
   request_digest text CHECK (request_digest ~ '^[0-9a-f]{64}$') CHECK (btrim(request_digest) <> ''),
   state text NOT NULL CHECK (state IN ('reserved', 'committed', 'rejected', 'expired')),
   target_scope jsonb CHECK (jsonb_typeof(target_scope) = 'object'),

@@ -4017,6 +4017,9 @@
         "scope_ref": {
           "type": "string",
           "minLength": 1
+        },
+        "environment": {
+          "$ref": "#/$defs/Environment"
         }
       },
       "required": [
@@ -4027,7 +4030,8 @@
         "all_accepted_terminal",
         "verdict_counts",
         "items",
-        "scope_ref"
+        "scope_ref",
+        "environment"
       ],
       "additionalProperties": false,
       "allOf": [
@@ -9783,10 +9787,7 @@
           "minItems": 1
         },
         "request_key": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256,
-          "description": "Exact opaque nonsecret key 1..256 Unicode scalar values; no trim/case normalization, whitespace-only/invalid transport rejected by gateway; A15 same kind/key addressable."
+          "$ref": "#/$defs/CommandRequestKey"
         }
       },
       "required": [
@@ -10048,10 +10049,7 @@
           "minItems": 1
         },
         "request_key": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256,
-          "description": "Exact opaque nonsecret key 1..256 Unicode scalar values; no trim/case normalization, whitespace-only/invalid transport rejected by gateway; A15 same kind/key addressable."
+          "$ref": "#/$defs/CommandRequestKey"
         }
       },
       "required": [
@@ -10174,10 +10172,7 @@
           "uniqueItems": true
         },
         "request_key": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256,
-          "description": "Exact opaque nonsecret key 1..256 Unicode scalar values; no trim/case normalization, whitespace-only/invalid transport rejected by gateway; A15 same kind/key addressable."
+          "$ref": "#/$defs/CommandRequestKey"
         }
       },
       "required": [
@@ -10256,9 +10251,7 @@
               "$ref": "#/$defs/AuthScope"
             },
             "request_key": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 256
+              "$ref": "#/$defs/CommandRequestKey"
             }
           },
           "required": [
@@ -10288,9 +10281,7 @@
               "maximum": 9007199254740991
             },
             "request_key": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 256
+              "$ref": "#/$defs/CommandRequestKey"
             }
           },
           "required": [
@@ -10388,6 +10379,51 @@
             "required": [
               "identity_evidence_id"
             ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "CLOSED",
+                  "BLOCKED"
+                ]
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "access": {
+                "required": [
+                  "access_id",
+                  "generation",
+                  "access_block",
+                  "session_usage"
+                ],
+                "properties": {
+                  "availability": {
+                    "const": "UNUSABLE"
+                  },
+                  "access_block": {
+                    "const": "BLOCKED"
+                  },
+                  "session_usage": {
+                    "anyOf": [
+                      {
+                        "const": "UNUSABLE"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
           }
         }
       ],
@@ -11074,6 +11110,56 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "item": {
+                "properties": {
+                  "phase": {
+                    "const": "ACCEPTED"
+                  }
+                },
+                "required": [
+                  "phase"
+                ]
+              }
+            },
+            "required": [
+              "item"
+            ]
+          },
+          "then": {
+            "properties": {
+              "read_execution": {
+                "properties": {
+                  "attempt": {
+                    "const": "NOT_ATTEMPTED"
+                  },
+                  "outcome": {
+                    "const": "UNDETERMINED"
+                  }
+                }
+              },
+              "effects": {
+                "items": {
+                  "properties": {
+                    "attempt": {
+                      "const": "NOT_ATTEMPTED"
+                    },
+                    "result": {
+                      "const": "UNDETERMINED"
+                    }
+                  },
+                  "not": {
+                    "required": [
+                      "assessment"
+                    ]
+                  }
+                }
+              }
+            }
+          }
         }
       ],
       "description": "U12; U12: All exact accepted plan effects; live progress known steps only, historical result separate from access and current observation. U14: Optional problem_records derives only current relevant unresolved/affected qualified error events from retained history (safe per-goal projection); historical errors separately A25, preparation issues remain separate. No second stored error state. Current outcome/observation/access/cleanup and historical error cause independent. EX-01: accepted READ CONFIRMED requires attempted returned query and all requested qualified facts; NOT_REACHED requires exact nonreach. Stored terminal/result/attempt pairs projected consistently; not an inference from shape alone."
@@ -11109,7 +11195,89 @@
         "selection_change_no",
         "goals"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "goals": {
+                "contains": {
+                  "properties": {
+                    "item": {
+                      "properties": {
+                        "accepted": {
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "accepted"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "item"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "goals"
+            ]
+          },
+          "then": {
+            "properties": {
+              "goals": {
+                "items": {
+                  "if": {
+                    "properties": {
+                      "item": {
+                        "properties": {
+                          "accepted": {
+                            "const": false
+                          }
+                        },
+                        "required": [
+                          "accepted"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "item"
+                    ]
+                  },
+                  "then": {
+                    "required": [
+                      "next_action"
+                    ],
+                    "properties": {
+                      "review": {
+                        "properties": {
+                          "eligible": {
+                            "const": false
+                          }
+                        },
+                        "not": {
+                          "required": [
+                            "basis"
+                          ]
+                        }
+                      },
+                      "next_action": {
+                        "enum": [
+                          "NEW_WORK_REQUIRED",
+                          "HOLD",
+                          "NO_ACTION"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "description": "Exact persisted accepted_at governs unaccepted remainder even with filtered goals; no live approval basis, next_action NEW_WORK_REQUIRED/HOLD/NO_ACTION; old work end/cleanup only."
     },
     "WorkListItem": {
       "type": "object",
@@ -12353,6 +12521,119 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "accepted_count": {
+                "minimum": 1
+              },
+              "running_count": {
+                "const": 0
+              }
+            },
+            "required": [
+              "accepted_count",
+              "running_count"
+            ]
+          },
+          "then": {
+            "properties": {
+              "all_accepted_terminal": {
+                "const": true
+              },
+              "terminal_count": {
+                "minimum": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "all_accepted_terminal": {
+                "const": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "terminal_count": {
+                "const": 0
+              }
+            },
+            "required": [
+              "terminal_count"
+            ]
+          },
+          "then": {
+            "properties": {
+              "verdict_counts": {
+                "properties": {
+                  "confirmed": {
+                    "const": 0
+                  },
+                  "failed": {
+                    "const": 0
+                  },
+                  "unknown": {
+                    "const": 0
+                  },
+                  "not_reached": {
+                    "const": 0
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "verdict_counts": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "confirmed": {
+                        "minimum": 1
+                      }
+                    },
+                    "required": [
+                      "confirmed"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "failed": {
+                        "minimum": 1
+                      }
+                    },
+                    "required": [
+                      "failed"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "unknown": {
+                        "minimum": 1
+                      }
+                    },
+                    "required": [
+                      "unknown"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "not_reached": {
+                        "minimum": 1
+                      }
+                    },
+                    "required": [
+                      "not_reached"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
         }
       ],
       "description": "U12; U12: Full exact authorized population before page; accepted=running+terminal, terminal=sum verdicts; not accepted separate; all_accepted_terminal iff accepted>0 && running=0; exact unique work/goal."
@@ -12538,9 +12819,7 @@
       "type": "object",
       "properties": {
         "request_key": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256
+          "$ref": "#/$defs/CommandRequestKey"
         },
         "patch": {
           "type": "object",
@@ -12658,9 +12937,7 @@
         "save_token": {
           "anyOf": [
             {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64
+              "$ref": "#/$defs/DraftSaveToken"
             },
             {
               "type": "null"
@@ -12717,9 +12994,7 @@
                 "maximum": 9007199254740991
               },
               "save_token": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 64
+                "$ref": "#/$defs/DraftSaveToken"
               }
             }
           }
@@ -12744,9 +13019,7 @@
           "$ref": "#/$defs/LessonContent"
         },
         "save_token": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 64
+          "$ref": "#/$defs/DraftSaveToken"
         },
         "edit_id": {
           "anyOf": [
@@ -12840,9 +13113,7 @@
           "type": "object",
           "properties": {
             "request_key": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 256
+              "$ref": "#/$defs/CommandRequestKey"
             },
             "base_revision": {
               "type": "integer",
@@ -12877,9 +13148,7 @@
               "const": "CREATE"
             },
             "request_key": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 256
+              "$ref": "#/$defs/CommandRequestKey"
             },
             "content": {
               "$ref": "#/$defs/LessonContent"
@@ -12899,9 +13168,7 @@
               "const": "UPDATE_CONTENT"
             },
             "request_key": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 256
+              "$ref": "#/$defs/CommandRequestKey"
             },
             "base_revision": {
               "type": "integer",
@@ -12975,9 +13242,7 @@
           "$ref": "#/$defs/UUID"
         },
         "request_key": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256
+          "$ref": "#/$defs/CommandRequestKey"
         }
       },
       "required": [
@@ -12996,9 +13261,7 @@
               "const": "ACQUIRE"
             },
             "request_key": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 256
+              "$ref": "#/$defs/CommandRequestKey"
             },
             "parts": {
               "type": "array",
@@ -13040,9 +13303,7 @@
               "const": "CONFIRM_RIGHTS"
             },
             "request_key": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 256
+              "$ref": "#/$defs/CommandRequestKey"
             },
             "material_id": {
               "$ref": "#/$defs/UUID"
@@ -14206,9 +14467,7 @@
       "type": "object",
       "properties": {
         "request_key": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256
+          "$ref": "#/$defs/CommandRequestKey"
         },
         "identity_scope": {
           "$ref": "#/$defs/IdentityScope"
@@ -14249,9 +14508,7 @@
       "type": "object",
       "properties": {
         "request_key": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256
+          "$ref": "#/$defs/CommandRequestKey"
         },
         "impact_ref": {
           "type": "string",
@@ -14273,9 +14530,7 @@
       "type": "object",
       "properties": {
         "request_key": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256
+          "$ref": "#/$defs/CommandRequestKey"
         },
         "impact_ref": {
           "type": "string",
@@ -14303,9 +14558,7 @@
       "type": "object",
       "properties": {
         "request_key": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256
+          "$ref": "#/$defs/CommandRequestKey"
         },
         "impact_ref": {
           "type": "string",
@@ -14341,9 +14594,7 @@
           "$ref": "#/$defs/IdentityScope"
         },
         "request_key": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256
+          "$ref": "#/$defs/CommandRequestKey"
         },
         "approved": {
           "const": true
@@ -14450,9 +14701,7 @@
           "maximum": 9007199254740991
         },
         "request_key": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256
+          "$ref": "#/$defs/CommandRequestKey"
         }
       },
       "required": [
@@ -14611,9 +14860,7 @@
           ]
         },
         "request_key": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256
+          "$ref": "#/$defs/CommandRequestKey"
         }
       },
       "required": [
@@ -16269,9 +16516,7 @@
           "$ref": "#/$defs/CommandKind"
         },
         "request_key": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256
+          "$ref": "#/$defs/CommandRequestKey"
         }
       },
       "required": [
@@ -19586,6 +19831,24 @@
                     }
                   }
                 }
+              },
+              {
+                "properties": {
+                  "query": {
+                    "properties": {
+                      "purpose": {
+                        "const": "STATUS"
+                      }
+                    },
+                    "required": [
+                      "purpose",
+                      "prior_query_ref"
+                    ]
+                  }
+                },
+                "required": [
+                  "query"
+                ]
               }
             ]
           },
@@ -20712,6 +20975,19 @@
               "effects": {
                 "type": "object",
                 "maxProperties": 0
+              },
+              "dispatches": {
+                "type": "object",
+                "additionalProperties": {
+                  "properties": {
+                    "kind": {
+                      "const": "READ"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                }
               }
             }
           },
@@ -25899,9 +26175,7 @@
         "save_token": {
           "anyOf": [
             {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64
+              "$ref": "#/$defs/DraftSaveToken"
             },
             {
               "type": "null"
@@ -26110,6 +26384,47 @@
         }
       ],
       "description": "Exact TARGET_UNLINK stored-only impact for this route. The subject kind follows ImpactView; owner, path and actual affected scope are checked by the gateway."
+    },
+    "CommandRequestKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "[^\\u0009-\\u000D\\u0020\\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000]",
+      "not": {
+        "pattern": "[\\u0000\\uD800-\\uDFFF]"
+      },
+      "description": "Exact opaque nonsecret Unicode scalar key; no normalization; gateway verifies reversible transport."
+    },
+    "DraftSaveToken": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/CommandRequestKey"
+        },
+        {
+          "maxLength": 64
+        }
+      ]
+    },
+    "LessonGoalSummaryQuery": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "environment": {
+          "$ref": "#/$defs/Environment",
+          "default": "ACTUAL"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
     }
   }
 }

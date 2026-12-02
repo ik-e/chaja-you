@@ -274,9 +274,9 @@
           "allowed_values": "opaque exact Unicode string length 1..64 code points; no normalization; NULL if no DRAFT or verified controlled legacy import",
           "sample": "save-attempt-a",
           "default_or_generation": "none; supplied by authorized writer",
-          "change_contract": "Atomic actual current DRAFT change; first valid save of imported open NULL draft establishes actual token and increments generation once even if content/basis equal, changed=true, same edit_id, receipt atomic. After token established no-change preserves token. No direct writes, fabricated old token, or NULL introduction by normal saves; historical proof only exact receipt.",
+          "change_contract": "Atomic actual current DRAFT change; first valid save of imported open NULL draft establishes actual token and increments generation once even if content/basis equal, changed=true, same edit_id, receipt atomic. After token established no-change preserves token. No direct writes, fabricated old token, or NULL introduction by normal saves; historical proof only exact receipt.; Shared exact nonblank scalar token; legacy NULL exception unchanged.",
           "constraints": [
-            "CHECK NULL or char_length 1..64"
+            "NULL or 1..64 nonblank Unicode scalar key, explicit White_Space set"
           ],
           "schema_ref": null,
           "condition": "No DRAFT => NULL (DDL). Open DRAFT => non-null on normal saves; verified controlled legacy migration may import NULL until first valid save. Gateway and restricted privileges mandatory; strict native constraint can be reinstated only after verified zero legacy rows and import closed.",
@@ -1042,7 +1042,7 @@
           ],
           "sample": "MOCK",
           "default_or_generation": "none; supplied by authorized writer",
-          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition; A17 one environment, ACTUAL default, cursor scope bound.",
           "constraints": [
             "CHECK (environment IN ('MOCK', 'ACTUAL'))"
           ],
@@ -1089,7 +1089,7 @@
           "allowed_values": "finite UTC instant; original event time distinct from ingest time",
           "sample": "2026-12-01T09:02:00Z",
           "default_or_generation": "none; supplied by authorized writer",
-          "change_contract": "set once at first exact admission; no later addition/admission in same work; remaining unaccepted no result; later execution new work",
+          "change_contract": "set once at first exact admission; no later addition/admission in same work; remaining unaccepted no result; later execution new work; Filtered unaccepted remainder eligibility derived from persisted accepted_at.",
           "constraints": [],
           "schema_ref": null,
           "condition": "null until first nonempty accepted set; evaluated zero accepted leaves null; one immutable admission time",
@@ -1196,7 +1196,7 @@
             }
           },
           "default_or_generation": "'{}'::jsonb",
-          "change_contract": "current row lock and exact path patch; append evidence atomically; U10 atomic initial ACCEPTED/UNDETERMINED and per-effect RESERVED/NOT_ATTEMPTED/UNDETERMINED or READ query/attempt, no dispatch/attempt record at admission; U11 TX03A exact scoped start, reserve/consume before possible send, attempt correlation and UNKNOWN-first claim fence; N12 qualified history attempt_verdict only, READ independent, H-028 scoped stop and H-029 no writes from VERIFYING. No provider I/O under lock or replay. EX-01: accepted READ RETURNED requires ATTEMPTED; NOT_REACHED query requires positive NOT_ATTEMPTED; CONFIRMED READ requires ATTEMPTED+RETURNED and all exact completion predicates; NOT_REACHED goal requires positive nonreach. BLOCKED/ERROR/UNKNOWN do not alone prove nonreach; prior result and observation separate. Active exchange Store_goal_state cross-field conditions supersede weaker pinned structures descriptions.",
+          "change_contract": "current row lock and exact path patch; append evidence atomically; U10 atomic initial ACCEPTED/UNDETERMINED and per-effect RESERVED/NOT_ATTEMPTED/UNDETERMINED or READ query/attempt, no dispatch/attempt record at admission; U11 TX03A exact scoped start, reserve/consume before possible send, attempt correlation and UNKNOWN-first claim fence; N12 qualified history attempt_verdict only, READ independent, H-028 scoped stop and H-029 no writes from VERIFYING. No provider I/O under lock or replay. EX-01: accepted READ RETURNED requires ATTEMPTED; NOT_REACHED query requires positive NOT_ATTEMPTED; CONFIRMED READ requires ATTEMPTED+RETURNED and all exact completion predicates; NOT_REACHED goal requires positive nonreach. BLOCKED/ERROR/UNKNOWN do not alone prove nonreach; prior result and observation separate. Active exchange Store_goal_state cross-field conditions supersede weaker pinned structures descriptions.; READ goal dispatch READ only; exact frozen operation gateway.",
           "constraints": [
             "CHECK (jsonb_typeof(current_state) = 'object')"
           ],
@@ -1464,7 +1464,7 @@
           "allowed_values": "finite UTC instant; original event time distinct from ingest time",
           "sample": "2026-12-01T09:05:00Z",
           "default_or_generation": "none; supplied by authorized writer",
-          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition; CLOSED/BLOCKED requires blocked_at and no USABLE session; cleanup separate.",
           "constraints": [],
           "schema_ref": null,
           "condition": "required for actual invalidation/expiry/revoke/close and before required cleanup; may exist without actual session if runtime fenced",
@@ -1618,9 +1618,10 @@
           "allowed_values": "Opaque exact nonsecret key: DRAFT_SAVE 1..64 Unicode scalar values, other current requests 1..256; reject whitespace-only/invalid transport without normalization. Reversible URI encoding for A15; gateway verifies exact key.",
           "sample": "00000000-0000-4000-8000-000000000014",
           "default_or_generation": "none; supplied by authorized writer",
-          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition",
+          "change_contract": "table write contract; immutable identity, otherwise scoped validated transition; Exact scalar nonblank, no normalization, reversible transport before reservation; no silent legacy rewrite.",
           "constraints": [
-            "CHECK (btrim(request_key) <> '')"
+            "nonblank explicit Unicode White_Space set",
+            "1..64 DRAFT_SAVE, 1..256 otherwise"
           ],
           "schema_ref": null,
           "condition": null,
