@@ -9,7 +9,7 @@
 
 ## 현재 확인할 내용
 
-11/30 기존 배정 및 인계 기록을 반영: TASK-058/060~063 활성 설계, 048~054 구현 보류, 055~057/059 입력 인계. R02 TASK-060 원본 유지, 후행 R01 회의록 완료 결과 TASK-064 정정(원본 의미 보존). 12/2 RB-03 및 개발 참조 확인, R03 공식 validator 191/191 보고(원실행 기록 미확인) 및 별도 로컬 MOCK 10단계 서버·인계 준비 보고 연결, 직접 IF 합의·최종 승인·실제 제품 수용 대기. 신규 구현 재개/외부 실행 승인 아님. 12/3 main 기존 SQLite 동시 확정 시험 실패 1건은 제품 검증 이슈로 별도 확인한다. 팀원 실제 진행은 담당자 직접 보고와 정본 TASK 상태를 구분해 확인한다. 멘토링·제출 준비 별도 연결. 배정 정정 및 팀원 결과의 원본은 보존; 팀 전체 구현 재개 승인 아님. 활성 TASK별 기존 배정/현행 적용 기준 및 보존 의무를 WORK-CONTEXT에 연결했다. 실제 담당 진행 보고와 공식 제출 접수는 별도 확인한다.
+11/30 기존 배정 및 인계 기록을 반영: TASK-058/060~063 활성 설계, 048~054 구현 보류, 055~057/059 입력 인계. R02 TASK-060 원본 유지, 후행 R01 회의록 완료 결과 TASK-064 정정(원본 의미 보존). 12/2 RB-03 및 개발 참조 확인, R03 공식 validator 191/191 보고(원실행 기록 미확인) 및 별도 로컬 MOCK 10단계 서버·인계 준비 보고 연결, 직접 IF 합의·최종 승인·실제 제품 수용 대기. 신규 구현 재개/외부 실행 승인 아님. 12/3 main 기존 SQLite 동시 확정 시험 실패 후 c76399c의 공통 CI 통과를 확인했다. 간헐 실패 원인은 별도 확인한다. 팀원 실제 진행은 담당자 직접 보고와 정본 TASK 상태를 구분해 확인한다. 멘토링·제출 준비 별도 연결. 배정 정정 및 팀원 결과의 원본은 보존; 팀 전체 구현 재개 승인 아님. 활성 TASK별 기존 배정/현행 적용 기준 및 보존 의무를 WORK-CONTEXT에 연결했다. 실제 담당 진행 보고와 공식 제출 접수는 별도 확인한다. 문서 정리 완료 및 유지 관리 전환 승인: c76399c의 문서 CI 36개 회귀 시험, 715개 상대/41개 고정 참조 누락 0개, 56개 프로젝션 통과. 담당자 공지·직접 보고 수신은 별도 확인.
 
 ## 작업 결과
 
@@ -17,7 +17,7 @@
 
 [작업과 상세 산출물](../artifacts/tasks/TASK-058.json)
 
-11/30 착수 이력: R01 브랜치에서 V3.1-R4 및 DB/용어 후보를 바탕으로 공통 설계 착수 패키지 작성. 1123 동작·155 정의·330 사용자 행동·58 신규 후보 조회 및 검토 분류, 변경 용어 15개·동작 24개·불변 조건 16개·대표 흐름 7개·IF 8개·플랫폼 65행·배정안 작성. 개별 의미 검증·팀 ACK·실제 실행 미완료. 기존 팀원 작업과 신규 TASK 연결 및 재작성/브랜치 이동 금지 정책을 기록. R02 PR68 상세 설계(19 시험 시나리오 후보) 및 기존 자료는 참조로 재사용. 12/3 후속: 12/1 공통 설계·RB-03·SV·개발/멘토링 참조 연결, 현행 작업별 필수/조건부/선택 정보 범위 및 부분 추출, 팀원 직접 진행 보고, 과거 배정과 현행 적용 범위 구분 및 논리 보관 방침을 반영했다. e0b43e7의 문서 CI는 56개 프로젝션·711개 상대 참조·40개 고정 참조·31개 회귀 시험 통과. 새 교정 커밋 검증은 별도이며 전체 의미 검증·직접 IF ACK·제품/외부 수용 완료 아님.
+11/30 착수 이력: R01 브랜치에서 V3.1-R4 및 DB/용어 후보를 바탕으로 공통 설계 착수 패키지 작성. 1123 동작·155 정의·330 사용자 행동·58 신규 후보 조회 및 검토 분류, 변경 용어 15개·동작 24개·불변 조건 16개·대표 흐름 7개·IF 8개·플랫폼 65행·배정안 작성. 개별 의미 검증·팀 ACK·실제 실행 미완료. 기존 팀원 작업과 신규 TASK 연결 및 재작성/브랜치 이동 금지 정책을 기록. R02 PR68 상세 설계(19 시험 시나리오 후보) 및 기존 자료는 참조로 재사용. 12/3 후속: 12/1 공통 설계·RB-03·SV·개발/멘토링 참조 연결, 현행 작업별 필수/조건부/선택 정보 범위 및 부분 추출, 팀원 직접 진행 보고, 과거 배정과 현행 적용 범위 구분 및 논리 보관 방침을 반영했다. e0b43e7의 문서 CI는 56개 프로젝션·711개 상대 참조·40개 고정 참조·31개 회귀 시험 통과. 최종 교정 c76399c 문서 CI 36/36, 상대 참조 715개·고정 참조 41개 누락 0, 프로젝션 56개 통과 및 공통 CI 통과를 확인했다. R01 승인으로 문서 전수 정리·분류는 종료하고 유지 관리로 전환한다. 전체 설계 의미·직접 IF ACK·제품/외부 수용 완료 아님.
 
 검증과 근거
 
@@ -28,7 +28,7 @@
 - 이전 구현 Phase 참조 오류 및 프로젝션 재검증 · inconclusive
 - R03 공통 의미 4건 정규화·IF 정합성 및 최종 오류 정책 검증 · inconclusive
 - e0b43e7 문서 연결·프로젝션·작업/보고 회귀 · pass
-- 12/3 최신 정보 동기화·보관 경계 추가 교정 CI · inconclusive
+- 12/3 최신 정보 동기화·보관 경계 추가 교정 CI · pass
 - 실제 R03/R02/R04/R05 제품 연동 및 기존 동시 저장 실패 원인 · inconclusive
 - [11/30 R01 지시](../human/responses/HRESP-20261130-01_parallel-detail-design-assignment.md)
 - [기존 TASK 인계](../artifacts/state/design-task-handoff-20261130.json)
@@ -37,6 +37,7 @@
 - [12/3 R01 정보 동기화 및 팀원 보고 지시](../human/responses/HRESP-20261203-01_document-context-and-owner-progress.md)
 - [현행 작업 정보 선택 및 적용 원장](../design/lesson-registration/WORK-CONTEXT.json)
 - [팀원별 직접 진행 보고](../members/README.md)
+- [R01 문서 정리 종료·유지 관리 전환 승인](../human/responses/HRESP-20261203-02_document-maintenance-transition.md)
 - [공통 기준·결정 및 논리 흐름](https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/common-design-baseline.json)
 - [기존 개별 후보 검토 분배](https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/term-review-assignments.json)
 - [검증 및 미결정](https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/VERIFICATION-AND-OPEN.md)
@@ -47,14 +48,16 @@
 - [12/3 문서·담당 보고·프로젝션 검사 통과(e0b43e7)](https://github.com/ik-e/chaja-you/actions/runs/46995998069)
 - [12/2 R03 10단계 로컬 MOCK 인계 보고(담당자 보고)](https://github.com/ik-e/chaja-you/blob/285c2b59514b543cecadf2b420150bc907bbe9b1/docs/artifacts/runs/R03-DEV-STAGE10-20261202.json)
 - [12/3 별도 제품 통합 CI 실패 근거](https://github.com/ik-e/chaja-you/actions/runs/46993954327)
+- [12/3 문서 정리 최종 검증(c76399c)](https://github.com/ik-e/chaja-you/actions/runs/46996720198)
+- [12/3 공통 검증 및 제품 회귀 통과(c76399c)](https://github.com/ik-e/chaja-you/actions/runs/46996720146)
 
 남은 불확실성과 결정 요청
 
 - 전체 계약 의미·직접 IF ACK·최종 상세 승인 및 실제 제품 수용은 별도 확인. 초기 11/30 수치·검토 기록은 이전 근거로 보존.
 - 팀원의 실제 진행 보고·가용성·공식 TASK 결과는 각 owner가 갱신. R03 로컬 MOCK 보고는 팀 전체 구현 재개 승인 아님.
 - 기존 PR66·PR69와 과거 운영 사건/검사 원본은 보존; 현행 영향만 적용.
-- 기존 SQLite 동시 저장 시험 실패 원인 및 R02/R04/R05 실제 연동·Docker/VM/AWS 미검증.
-- 새 교정 커밋의 CI 및 현재 설계의 의미적 충분성/실제 읽기 강제 여부는 별도 확인.
+- 기존 SQLite 동시 저장 실패 후 최신 공통 CI 통과, 간헐 실패 원인 및 R02/R04/R05 실제 연동·Docker/VM/AWS는 미확인.
+- 현재 설계의 의미적 충분성·실제 읽기 강제 여부 및 담당자 직접 보고 활용/공지 수신은 별도 확인.
 - 공통 범위/의미/불변 변화는 R01 결정, 세부 IF 직접 합의. ADR-004 세 저장본 확정; 일반 과거 확정본 누적/조회 제외. 외부 지원/허용·P2 별도.
 - 영역별 READY/CONDITIONAL/HOLD와 실제 재개 대상·revision·승인 범위의 R01 판단 필요.
 - R03 공동 PostgreSQL 버전/드라이버·운영 인증/TLS·컨테이너 구성 및 잔여 경로/오류 정책 검토.
