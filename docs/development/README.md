@@ -17,12 +17,14 @@ GitHub 코드·문서 작업과 변경 통합 시 아래 **현행 운영 기준*
 
 ## 현행 개발 참조
 
+[main 개발 기준 원본](../artifacts/planning/lesson-registration-20261130/R01/development-environment/README.md)에서 공통 구축·담당별 자료를 직접 읽을 수 있다. 고정 원본은 [작업 기준 원장](../design/lesson-registration/WORKING-BASELINE-20261202.json)의 ref/blob과 실행 경계를 유지한다.
+
 | 목적 | 먼저 확인할 문서 |
 | --- | --- |
-| 개발 기준 및 공통 경계 | [DEV-BASELINE](https://github.com/ik-e/chaja-you/blob/fb4068205369052c9bbf1c1c8860543475ccb761/docs/artifacts/planning/lesson-registration-20261130/R01/development-environment/DEV-BASELINE-20261202.md) |
-| 공통 로컬 구축 | [LOCAL-SETUP](https://github.com/ik-e/chaja-you/blob/fb4068205369052c9bbf1c1c8860543475ccb761/docs/artifacts/planning/lesson-registration-20261130/R01/development-environment/LOCAL-SETUP.md) |
-| 자신의 구현 영역 | [R01](https://github.com/ik-e/chaja-you/blob/fb4068205369052c9bbf1c1c8860543475ccb761/docs/artifacts/planning/lesson-registration-20261130/R01/development-environment/R01-LOCAL-GUIDE.md) · [R02](https://github.com/ik-e/chaja-you/blob/fb4068205369052c9bbf1c1c8860543475ccb761/docs/artifacts/planning/lesson-registration-20261130/R01/development-environment/R02-LOCAL-GUIDE.md) · [R03](https://github.com/ik-e/chaja-you/blob/fb4068205369052c9bbf1c1c8860543475ccb761/docs/artifacts/planning/lesson-registration-20261130/R01/development-environment/R03-LOCAL-GUIDE.md) · [R04](https://github.com/ik-e/chaja-you/blob/fb4068205369052c9bbf1c1c8860543475ccb761/docs/artifacts/planning/lesson-registration-20261130/R01/development-environment/R04-LOCAL-GUIDE.md) · [R05](https://github.com/ik-e/chaja-you/blob/fb4068205369052c9bbf1c1c8860543475ccb761/docs/artifacts/planning/lesson-registration-20261130/R01/development-environment/R05-LOCAL-GUIDE.md) 중 해당 담당만 |
-| 정확한 파일·경로·참조 검증 | [개발 참조 지도](https://github.com/ik-e/chaja-you/blob/fb4068205369052c9bbf1c1c8860543475ccb761/docs/artifacts/planning/lesson-registration-20261130/R01/development-environment/DEVELOPER-REFERENCE-MAP.md) (선택 상세 자료) |
+| 개발 기준 및 공통 경계 | [DEV-BASELINE](../artifacts/planning/lesson-registration-20261130/R01/development-environment/DEV-BASELINE-20261202.md) |
+| 공통 로컬 구축 | [LOCAL-SETUP](../artifacts/planning/lesson-registration-20261130/R01/development-environment/LOCAL-SETUP.md) |
+| 자신의 구현 영역 | [R01](../artifacts/planning/lesson-registration-20261130/R01/development-environment/R01-LOCAL-GUIDE.md) · [R02](../artifacts/planning/lesson-registration-20261130/R01/development-environment/R02-LOCAL-GUIDE.md) · [R03](../artifacts/planning/lesson-registration-20261130/R01/development-environment/R03-LOCAL-GUIDE.md) · [R04](../artifacts/planning/lesson-registration-20261130/R01/development-environment/R04-LOCAL-GUIDE.md) · [R05](../artifacts/planning/lesson-registration-20261130/R01/development-environment/R05-LOCAL-GUIDE.md) 중 해당 담당만 |
+| 정확한 파일·경로·참조 검증 | [개발 참조 지도](../artifacts/planning/lesson-registration-20261130/R01/development-environment/DEVELOPER-REFERENCE-MAP.md) (선택 상세 자료) |
 
 공통 개발 기준 및 필요한 역할별 절차만 확인한다. 다른 담당 안내, 전체 경로 지도, 환경 인계 당시의 보고서는 일반 선행 읽기 대상이 아니다. 기존 기준의 정확한 적용·실행 권한은 CURRENT를 따른다.
 

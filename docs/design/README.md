@@ -6,15 +6,17 @@
 
 ## 현행 설계 작업에 사용하는 자료
 
+현행 설계·개발·멘토링 준비 원본은 `main`의 원래 경로에 배치했다. [작업 기준 원장](lesson-registration/WORKING-BASELINE-20261202.json)에서 정확한 고정 ref/blob과 현행·근거·이력의 역할을 확인한다. 고정 원본의 작성 당시 브랜치·검증 상태는 소급 수정하지 않는다. 아래 로컬 경로는 해당 원본을 읽기 위한 것이며 최종 승인 및 실행 제한을 변경하지 않는다. [이전 설계 보관](../archive/design-history-20261202/README.md)은 재현·비교용이다.
+
 설계 시작 시 [CURRENT의 현행 작업 참조](../../CURRENT.md#현행-작업-참조)를 우선한다. 검토 기준의 고정, 정책 채택, 세부 계약 합의, 구현 재개, 실제 외부 실행 및 제품 수용은 별개다.
 
 | 설계 영역 | 사용 기준 | 적용 범위 |
 | --- | --- | --- |
-| 기획·요구사항 | [기획 V1.2](https://github.com/ik-e/chaja-you/blob/61c99e845dde2aaa299dbdbe5577b478bc75c3e0/docs/artifacts/planning/lesson-registration-20261123/proposal-v1.2.json) | 후속 설계 입력, 실제 제품 범위 승인 별도 |
-| 공통 정책·용어·동작·흐름·상태 | [공통 설계 기준선](https://github.com/ik-e/chaja-you/blob/f81071636b6286626008cae1ea73b17fbfd559d8/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/common-design-baseline.json) | 12/1 채택 범위; catalog의 고정 원본과 보완 우선순위 적용 |
-| 상세 API·DB·UI·업무·생애주기 | [RB-03 검토 공지](https://github.com/ik-e/chaja-you/blob/a1272285c29429baedf79b68e34603fff342dfe8/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/TEAM-REVIEW-BASELINE-20261202-03.md) · [고정 상세 설계](https://github.com/ik-e/chaja-you/blob/d81081486b7f14b277c367d5b1fdac882022b247/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/README.md) | DEV-BASELINE의 11개 pin; 최종 상세 승인·직접 IF 합의 별도 |
-| 가치·품질·수용·운영 설계 | [서비스 평가 V0.3.1](https://github.com/ik-e/chaja-you/blob/42c56c7d5496827255a506c631eb690194c8a4b9/docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/README.md) | 채택된 설계 기준과 상세 판정 규칙; 실측/운영 승인 별도 |
-| 개발 환경·구현 경계 | [DEV-BASELINE](https://github.com/ik-e/chaja-you/blob/9c5bdf4e57cfa9e477020c156086f816bd608e3d/docs/artifacts/planning/lesson-registration-20261130/R01/development-environment/DEV-BASELINE-20261202.json) | 고정 개발 참조; 실행 승인이나 실제 배포 아님 |
+| 기획·요구사항 | [기획 V1.2](../artifacts/planning/lesson-registration-20261123/proposal-v1.2.json) | 후속 설계 입력, 실제 제품 범위 승인 별도 |
+| 공통 정책·용어·동작·흐름·상태 | [공통 설계 기준선](../artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/common-design-baseline.json) | 12/1 채택 범위; catalog의 고정 원본과 보완 우선순위 적용 |
+| 상세 API·DB·UI·업무·생애주기 | [RB-03 검토 공지](../artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/TEAM-REVIEW-BASELINE-20261202-03.md) · [고정 상세 설계](../artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/README.md) | DEV-BASELINE의 11개 pin; 최종 상세 승인·직접 IF 합의 별도 |
+| 가치·품질·수용·운영 설계 | [서비스 평가 V0.3.1](../artifacts/planning/lesson-registration-20261130/R01/service-evaluation/README.md) | 채택된 설계 기준과 상세 판정 규칙; 실측/운영 승인 별도 |
+| 개발 환경·구현 경계 | [DEV-BASELINE](../artifacts/planning/lesson-registration-20261130/R01/development-environment/DEV-BASELINE-20261202.json) | 고정 개발 참조; 실행 승인이나 실제 배포 아님 |
 
 필요한 상세 영역만 선택한다.
 

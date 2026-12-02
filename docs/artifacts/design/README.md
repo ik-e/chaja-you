@@ -2,7 +2,7 @@
 
 ## 현행 설계에서 사용하는 자료
 
-[설계 문서 진입점](../../design/README.md)은 현재 사용 기준과 이전 설계의 참조 역할을 구분한다. 정확한 기획·공통·상세·평가·개발 기준의 고정 revision과 적용 상태는 [CURRENT의 현행 작업 참조](../../../CURRENT.md#현행-작업-참조) 및 각 원본의 catalog/DEV-BASELINE pin을 따른다. 현재 설계 파일의 실제 보관 경로가 planning 또는 별도 브랜치일 수 있으며, 이 디렉터리에 있다는 이유만으로 현행 설계가 되는 것은 아니다.
+[설계 문서 진입점](../../design/README.md)은 현재 사용 기준과 이전 설계의 참조 역할을 구분한다. 정확한 기획·공통·상세·평가·개발 기준의 고정 revision과 적용 상태는 [CURRENT의 현행 작업 참조](../../../CURRENT.md#현행-작업-참조) 및 각 원본의 catalog/DEV-BASELINE pin을 따른다. 현재 설계 파일은 main의 원래 경로(planning 포함)에 배치했으며 [현행 작업 기준 원장](../../design/lesson-registration/WORKING-BASELINE-20261202.json)의 고정 ref/blob과 사용 역할을 따른다. 이 디렉터리에 있다는 이유만으로 현행 설계가 되는 것은 아니다. [이전 설계 보관](../../archive/design-history-20261202/README.md)은 재현·비교용이다.
 
 ## 이전 설계와 재사용 근거
 
