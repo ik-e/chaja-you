@@ -67,6 +67,7 @@
         "AC03",
         "AC04",
         "AC05",
+        "AC06",
         "AC07"
       ],
       "request": {
@@ -86,7 +87,7 @@
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
       },
       "command_kind": "WORK_CREATE",
-      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock. CI-01: Qualify applicable source/rights/comparison and prior-effect evidence; do not call provider during preparation."
     },
     {
       "id": "W02",
@@ -130,6 +131,7 @@
         "AC03",
         "AC04",
         "AC05",
+        "AC06",
         "AC07"
       ],
       "request": {
@@ -148,7 +150,7 @@
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
       },
       "command_kind": "WORK_EDIT",
-      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock. CI-01: Qualify affected source/rights/comparison/alternative evidence; no provider effect or accepted input rewrite."
     },
     {
       "id": "W03",
@@ -183,6 +185,7 @@
       "providers": [
         "AC02",
         "AC03",
+        "AC06",
         "AC07",
         "AC08"
       ],
@@ -214,7 +217,7 @@
         "AUTH_REFRESH",
         "AUTH_CLOSE"
       ],
-      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock. CI-01: Qualify actual auth/identity/permission/cleanup observations when applicable. STATUS stored-only: AC02/03/07, no AC08 runtime call or grant; no new proof."
     },
     {
       "id": "W04",
@@ -250,6 +253,7 @@
         "AC02",
         "AC03",
         "AC04",
+        "AC05",
         "AC06",
         "AC07",
         "AC08"
@@ -270,7 +274,7 @@
         "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
       },
       "command_kind": "WORK_ACCEPT",
-      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock. CI-01: When information is required, validate canonical current review and relevant digest via I2; no-information/READ has no forced PREP. AC08 provides current scope/fence facts only; no dispatch or provider I/O on acceptance."
     },
     {
       "id": "W05",
@@ -801,9 +805,10 @@
       "providers": [
         "AC02",
         "AC03",
+        "AC05",
         "AC07"
       ],
-      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock. CI-01: Validate exact typed content/scope/material references; AC03 authorizes, AC07 rechecks owner/basis and atomically commits; no separate PREP record or model call."
     },
     {
       "id": "A12",
@@ -850,9 +855,10 @@
       "providers": [
         "AC02",
         "AC03",
+        "AC05",
         "AC07"
       ],
-      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock. CI-01: Validate exact selected typed content/scope/material references; AC03 authorizes, AC07 rechecks owner/basis and atomically commits; no forced intermediate DRAFT or model call."
     },
     {
       "id": "A13",
@@ -1229,10 +1235,11 @@
       "providers": [
         "AC02",
         "AC03",
+        "AC04",
         "AC06",
         "AC07"
       ],
-      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock. CI-01: Use pinned verified account identity namespace/rule and exact scope; AC06 independently qualifies evidence, no new provider call or implicit management permission."
     },
     {
       "id": "A21",
@@ -1275,9 +1282,10 @@
       "providers": [
         "AC02",
         "AC03",
-        "AC07"
+        "AC07",
+        "AC08"
       ],
-      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock. CI-01: Only exact dependent access/permit runtime fence when needed after authorized logical unlink or actual rights loss; no provider logout/delete, unrelated scope or proof of disposal. Durable gate precedes additional egress; cleanup outside DB lock."
     },
     {
       "id": "A22",
@@ -1370,10 +1378,11 @@
       "providers": [
         "AC02",
         "AC03",
+        "AC04",
         "AC06",
         "AC07"
       ],
-      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock. CI-01: Use verified identity/parent/management scope rule; AC06 independently qualifies current permission/evidence; explicit binding only."
     },
     {
       "id": "A24",
@@ -1624,9 +1633,10 @@
       "providers": [
         "AC02",
         "AC03",
-        "AC07"
+        "AC07",
+        "AC08"
       ],
-      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock. CI-01: Only exact dependent external access/permit runtime restriction as needed; OWN invalidation is AC02/07, no provider logout/delete or physical purge. Cleanup outside DB lock."
     },
     {
       "id": "A30",
@@ -4938,5 +4948,158 @@
       }
     ],
     "status": "REPAIRS_APPLIED_PENDING_CURRENT_GLOBAL_RECHECK"
+  },
+  "component_integration": {
+    "id": "CI-01",
+    "basis": "Existing AC01-11, I1-5, U01-U15, IF-01-08; R01 component review after DR/RC repair. No new component/service, policy, port, data store or endpoint.",
+    "provider_semantics": "routes.providers are applicable logical participants, not a mandatory call sequence, permission grant, network service or exhaustive transitive closure. Stored projections use stored qualified facts; no external calls or durable writes from GET or W03 STATUS. Validation/evaluation uses exact approved scope; runtime and material I/O outside DB locks.",
+    "authority": [
+      {
+        "component": "AC01",
+        "owns": "Transient UI edit/selection, explicit user intent and viewer presentation",
+        "not": "Canonical data, credentials, effect proof"
+      },
+      {
+        "component": "AC02",
+        "owns": "HTTP and verified current OWN identity, safe projection and composition",
+        "not": "Business effect decision or durable mutation bypass"
+      },
+      {
+        "component": "AC03",
+        "owns": "Business operation authorization, coordination and exact transition decision",
+        "not": "Direct DB DML or unqualified provider effect"
+      },
+      {
+        "component": "AC04",
+        "owns": "Pinned provider capability/field/identity/effect rules",
+        "not": "Actual account permission or proof"
+      },
+      {
+        "component": "AC05",
+        "owns": "Typed validation, I2 canonical preparation and transient candidates",
+        "not": "Durable save, consent or actual result"
+      },
+      {
+        "component": "AC06",
+        "owns": "Pure evidence qualification and I5 proposed judgment/patch",
+        "not": "Lifecycle/APPLIED writer, runtime or replay"
+      },
+      {
+        "component": "AC07",
+        "owns": "Sole restricted durable transaction gateway, exact guards/CAS/receipts/claims/evidence",
+        "not": "Provider I/O under lock or runtime authority"
+      },
+      {
+        "component": "AC08",
+        "owns": "Exact runtime access/permit/control, dispatch and scoped evidence; coordinates through AC03/07 for durable decisions",
+        "not": "Canonical state write or implicit execution"
+      },
+      {
+        "component": "AC09",
+        "owns": "Isolated verified native operation and observations",
+        "not": "Product DB writer or final outcome authority"
+      },
+      {
+        "component": "AC10",
+        "owns": "Durable relational storage and authorized immutable bytes",
+        "not": "Domain authorization or public access"
+      },
+      {
+        "component": "AC11",
+        "owns": "Bounded operations/evidence and allowed safety requests through existing authority",
+        "not": "Direct DML, new admin service, automatic monitoring or business effect"
+      }
+    ],
+    "ports": [
+      {
+        "id": "I1",
+        "requester": "AC03",
+        "provider": "AC04",
+        "note": "Pinned applicable rule; AC05 receives exact I1 basis, no independent rule authority."
+      },
+      {
+        "id": "I2",
+        "requester": "AC03",
+        "provider": "AC05",
+        "note": "Information-required typed basis, validation/review; pure work before lock permitted with recheck."
+      },
+      {
+        "id": "I3",
+        "requester": "AC03",
+        "provider": "AC08",
+        "note": "Runtime auth operation only when applicable; AC06 qualification, AC07 durable receipt; STATUS stored-only, not runtime call."
+      },
+      {
+        "id": "I4",
+        "requester": "AC03",
+        "provider": "AC08",
+        "delegated": "AC09",
+        "note": "Exact authorized dispatch/READ, consumed permit before egress where applicable; evidence returns for qualification; actual HOLD."
+      },
+      {
+        "id": "I5",
+        "requester": "AC03",
+        "provider": "AC06",
+        "note": "Proposed judgment/patch only; AC03 authorizes, AC07 commits via TX04A."
+      }
+    ],
+    "boundaries": [
+      {
+        "from": "AC01",
+        "to": [
+          "AC02"
+        ],
+        "rule": "Same-origin HTTP/viewer handshake through verified OWN; memory-only grant, no direct store/provider access."
+      },
+      {
+        "from": "AC02",
+        "to": [
+          "AC03",
+          "AC04",
+          "AC05",
+          "AC07"
+        ],
+        "rule": "Route-specific composition; A16 rule projection, A35 transient preparation, OWN operations. No bypass of coordinator for business writes."
+      },
+      {
+        "from": "AC03",
+        "to": [
+          "AC04",
+          "AC05",
+          "AC06",
+          "AC07",
+          "AC08"
+        ],
+        "rule": "Authorized per-operation calls and data passed by exact scope; not every call mandatory."
+      },
+      {
+        "from": "AC07",
+        "to": [
+          "AC10"
+        ],
+        "rule": "Sole relational write gate and scoped reads; material stage/verify/dispose outside DB lock, no cross-store atomicity claim."
+      },
+      {
+        "from": "AC08",
+        "to": [
+          "AC09"
+        ],
+        "rule": "Scoped isolated execution. Reserve/consume via AC03/07 before egress; evidence returned to AC03/06/07; no provider-initiated state write."
+      },
+      {
+        "from": "AC11",
+        "to": [
+          "AC03"
+        ],
+        "rule": "Permitted exact safety/cleanup requests; use existing AC07 history writer. No bypass."
+      }
+    ],
+    "note": "Directional logical responsibility handoffs, not final language/package dependency DAG. Callback/evidence return is not separate authority. No additional network layer; same application placement remains. AC08 fence must be enforced at actual egress, not just eventual event delivery. R02/R03/R04/R05 IF direct ACK and product tests pending.",
+    "remaining": [
+      "AT06 action-level read/write/lock sets and fault tests",
+      "AT08 receipt mapping and discriminator enforcement",
+      "DR/RC migration, race and persisted population tests",
+      "Actual runtime/viewer proof H06 and direct ACK; no activation"
+    ]
   }
 }
