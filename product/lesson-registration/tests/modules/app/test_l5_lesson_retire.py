@@ -11,7 +11,8 @@ from lesson_registration.app.store import Store
 from support import FixedClock, temp_db
 
 OWNER = "owner-a"
-TARGET = dict(platform="kmong", object_kind="service_listing", registration_id="reg-1")
+TARGET = dict(platform="kmong", object_kind="service_listing", registration_id="reg-1",
+              target_id="kmong-product-1", account_ref="account-1")
 
 
 class LessonRetireTests(unittest.TestCase):
@@ -46,7 +47,7 @@ class LessonRetireTests(unittest.TestCase):
         self.assertCountEqual(impact["affected_refs"], [
             {"kind": "active_registration", "ref": "reg-1"},
             {"kind": "open_draft", "ref": self.drafts.get_draft(OWNER, lesson_id)["edit_id"]},
-            {"kind": "external_post", "ref": "kmong:service_listing:reg-1"}])
+            {"kind": "external_post", "ref": "kmong:service_listing:kmong-product-1"}])
         receipt = self.drafts.retire(OWNER, lesson_id, request_key="del-1", base_revision=1,
                                      impact_ref=impact["impact_ref"])
         self.assertEqual((receipt["state"], receipt["lesson_id"]), ("retired", lesson_id))

@@ -34,11 +34,13 @@ CREATE TABLE IF NOT EXISTS lesson_applied (
     owner_ref       TEXT NOT NULL,
     platform        TEXT NOT NULL,
     object_kind     TEXT NOT NULL,
+    target_id       TEXT NOT NULL,
+    account_ref     TEXT NOT NULL,
     registration_id TEXT NOT NULL,
     lesson_revision INTEGER NOT NULL,
     values_json     TEXT NOT NULL,
     confirmed_at    TEXT NOT NULL,
-    PRIMARY KEY (lesson_id, platform, object_kind)
+    PRIMARY KEY (lesson_id, platform, object_kind, target_id)
 );
 CREATE TABLE IF NOT EXISTS lesson_lifecycle (
     lesson_id            TEXT PRIMARY KEY,
@@ -164,7 +166,9 @@ class LessonDrafts:
             conn.executescript(LESSON_SCHEMA)
 
     def save_draft(self, owner: str, lesson_id: str, *, base_revision: int, draft_generation: int,
-                   content: dict, save_token: str | None) -> dict:
+                   content: dict, save_token: str) -> dict:
+        if not isinstance(save_token, str) or not 1 <= len(save_token) <= 64:
+            raise AppError("INVALID_REQUEST", "save_token of 1 to 64 characters is required")  # old drafts stay readable
         with self.store.connect() as conn, tx(conn):
             row = conn.execute("SELECT * FROM lesson_drafts WHERE lesson_id=?", (lesson_id,)).fetchone()
             generation = draft_generation + 1
@@ -176,7 +180,7 @@ class LessonDrafts:
                     return _view(row)  # saved already, only the response was lost: no further write
                 if row["draft_generation"] != draft_generation:
                     raise StaleDraft([{"field": "draft_generation", "expected": draft_generation,
-                                       "current": row["draft_generation"]}], has_open_draft=True)
+                                       "current": row["draft_generation"]}], has_open_draft=bool(row["is_open"]))
                 edit_id = row["edit_id"] if row["is_open"] else new_id("edit")  # a closed draft starts a new edit
                 conn.execute(
                     "UPDATE lesson_drafts SET base_revision=?, draft_generation=?, content_json=?, edit_id=?,"
@@ -360,19 +364,28 @@ class LessonDrafts:
                 (self.clock.now(),)).rowcount
 
     def record_applied(self, owner: str, lesson_id: str, *, platform: str, object_kind: str, registration_id: str,
-                       lesson_revision: int, confirmed_values: dict, complete: bool) -> dict:
-        """Record what an independent observation confirmed on the platform (never the draft or latest copy)."""
+                       target_id: str, account_ref: str, lesson_revision: int, confirmed_values: dict,
+                       complete: bool) -> dict:
+        """Record what an independent observation confirmed on one exact product of one verified account.
+
+        Never the draft or latest copy. Two products of the same kind on one lesson keep separate values.
+        """
+        if not target_id or not account_ref:
+            raise AppError("INVALID_REQUEST", "the exact product and account are required")
         now = self.clock.now()
         with self.store.connect() as conn, tx(conn):
             _require_lesson(conn, owner, lesson_id)
-            row = conn.execute("SELECT * FROM lesson_applied WHERE lesson_id=? AND platform=? AND object_kind=?",
-                               (lesson_id, platform, object_kind)).fetchone()
+            row = conn.execute("SELECT * FROM lesson_applied WHERE lesson_id=? AND platform=? AND object_kind=?"
+                               " AND target_id=?", (lesson_id, platform, object_kind, target_id)).fetchone()
+            if row is not None and row["account_ref"] != account_ref:
+                raise AppError("ACCOUNT_MISMATCH", "the product is bound to another verified account")
             if row is None:
                 values, revision = dict(confirmed_values), lesson_revision
                 conn.execute(
-                    "INSERT INTO lesson_applied(lesson_id, owner_ref, platform, object_kind, registration_id,"
-                    " lesson_revision, values_json, confirmed_at) VALUES (?,?,?,?,?,?,?,?)",
-                    (lesson_id, owner, platform, object_kind, registration_id, revision, _normalize(values), now))
+                    "INSERT INTO lesson_applied(lesson_id, owner_ref, platform, object_kind, target_id, account_ref,"
+                    " registration_id, lesson_revision, values_json, confirmed_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                    (lesson_id, owner, platform, object_kind, target_id, account_ref, registration_id, revision,
+                     _normalize(values), now))
             else:
                 values = {**json.loads(row["values_json"]), **confirmed_values}  # only confirmed fields change
                 # the recorded revision moves only when every prepared field was confirmed: a partial
@@ -380,17 +393,19 @@ class LessonDrafts:
                 revision = lesson_revision if complete else row["lesson_revision"]
                 conn.execute(
                     "UPDATE lesson_applied SET registration_id=?, lesson_revision=?, values_json=?, confirmed_at=?"
-                    " WHERE lesson_id=? AND platform=? AND object_kind=?",
-                    (registration_id, revision, _normalize(values), now, lesson_id, platform, object_kind))
-        return {"platform": platform, "object_kind": object_kind, "registration_id": registration_id,
-                "lesson_revision": revision, "values": values, "confirmed_at": now}
+                    " WHERE lesson_id=? AND platform=? AND object_kind=? AND target_id=?",
+                    (registration_id, revision, _normalize(values), now, lesson_id, platform, object_kind, target_id))
+        return {"platform": platform, "object_kind": object_kind, "target_id": target_id, "account_ref": account_ref,
+                "registration_id": registration_id, "lesson_revision": revision, "values": values,
+                "confirmed_at": now}
 
     def get_applied(self, owner: str, lesson_id: str) -> list[dict]:
         with self.store.connect() as conn:
             _require_lesson(conn, owner, lesson_id)
             rows = conn.execute("SELECT * FROM lesson_applied WHERE lesson_id=? AND owner_ref=?"
-                                " ORDER BY platform, object_kind", (lesson_id, owner)).fetchall()
-        return [{"platform": r["platform"], "object_kind": r["object_kind"], "registration_id": r["registration_id"],
+                                " ORDER BY platform, object_kind, target_id", (lesson_id, owner)).fetchall()
+        return [{"platform": r["platform"], "object_kind": r["object_kind"], "target_id": r["target_id"],
+                 "account_ref": r["account_ref"], "registration_id": r["registration_id"],
                  "lesson_revision": r["lesson_revision"], "values": json.loads(r["values_json"]),
                  "confirmed_at": r["confirmed_at"]} for r in rows]
 
@@ -407,10 +422,9 @@ class LessonDrafts:
         refs = [{"kind": "active_registration", "ref": ref} for ref in self._active_registrations(owner, lesson_id)]
         if draft["is_open"]:
             refs.append({"kind": "open_draft", "ref": draft["edit_id"]})
-        for row in conn.execute("SELECT * FROM lesson_applied WHERE lesson_id=? ORDER BY platform, object_kind",
-                                (lesson_id,)):
-            refs.append({"kind": "external_post",
-                         "ref": f"{row['platform']}:{row['object_kind']}:{row['registration_id']}"})
+        for row in conn.execute("SELECT * FROM lesson_applied WHERE lesson_id=?"
+                                " ORDER BY platform, object_kind, target_id", (lesson_id,)):
+            refs.append({"kind": "external_post", "ref": f"{row['platform']}:{row['object_kind']}:{row['target_id']}"})
         state = {"revision": latest["revision"] if latest else 0, "generation": draft["draft_generation"],
                  "refs": sorted(f"{r['kind']}={r['ref']}" for r in refs)}
         return {"impact_ref": digest(state), "blockers": [], "affected_refs": refs}

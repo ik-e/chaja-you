@@ -38,10 +38,10 @@ def _int(value, minimum=0) -> int:
 
 def _draft_input(data: dict) -> dict:
     allowed = {"base_revision", "draft_generation", "content", "save_token"}
-    if set(data) - allowed or not {"base_revision", "draft_generation", "content"} <= set(data):
+    if set(data) - allowed or not allowed <= set(data):  # every field, the token included, is required
         raise invalid()
-    token = data.get("save_token")
-    if token is not None and (not isinstance(token, str) or not 1 <= len(token) <= 64):
+    token = data["save_token"]
+    if not isinstance(token, str) or not 1 <= len(token) <= 64:
         raise invalid()
     if not isinstance(data["content"], dict):
         raise invalid()

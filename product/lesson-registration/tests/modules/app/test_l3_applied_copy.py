@@ -13,7 +13,8 @@ from lesson_registration.app.store import Store
 from support import FixedClock, temp_db
 
 OWNER = "owner-a"
-TARGET = dict(platform="kmong", object_kind="service_listing", registration_id="reg-1")
+TARGET = dict(platform="kmong", object_kind="service_listing", registration_id="reg-1",
+              target_id="kmong-product-1", account_ref="account-1")
 
 
 class AppliedCopyTests(unittest.TestCase):
@@ -112,6 +113,37 @@ class AppliedCopyTests(unittest.TestCase):
         applied = self.drafts.get_applied(OWNER, lesson_id)[0]  # the platform copy kept its confirmed price
         self.assertEqual((applied["lesson_revision"], applied["values"]),
                          (1, {"total": 240000, "status": f"s-{rounds - 1}"}))
+
+    def test_two_products_of_the_same_kind_keep_separate_applied_values(self):
+        lesson_id = self.confirmed_lesson(240000)
+        second = {**TARGET, "target_id": "kmong-product-2", "registration_id": "reg-2"}
+        self.drafts.record_applied(OWNER, lesson_id, lesson_revision=1,
+                                   confirmed_values={"total": 240000, "status": "draft"}, complete=True, **TARGET)
+        self.drafts.record_applied(OWNER, lesson_id, lesson_revision=1,
+                                   confirmed_values={"total": 150000, "status": "draft"}, complete=True, **second)
+        # only the second product is confirmed to be submitted
+        self.drafts.record_applied(OWNER, lesson_id, lesson_revision=1, confirmed_values={"status": "submitted"},
+                                   complete=False, **second)
+        applied = {row["target_id"]: row for row in self.drafts.get_applied(OWNER, lesson_id)}
+        self.assertEqual(set(applied), {"kmong-product-1", "kmong-product-2"})
+        self.assertEqual(applied["kmong-product-1"]["values"], {"total": 240000, "status": "draft"})
+        self.assertEqual(applied["kmong-product-2"]["values"], {"total": 150000, "status": "submitted"})
+        self.assertEqual(applied["kmong-product-2"]["account_ref"], "account-1")
+
+    def test_the_same_product_under_another_account_is_refused(self):
+        lesson_id = self.confirmed_lesson()
+        self.drafts.record_applied(OWNER, lesson_id, lesson_revision=1, confirmed_values={"total": 240000},
+                                   complete=True, **TARGET)
+        with self.assertRaises(AppError) as caught:
+            self.drafts.record_applied(OWNER, lesson_id, lesson_revision=1, confirmed_values={"total": 1},
+                                       complete=True, **{**TARGET, "account_ref": "account-2"})
+        self.assertEqual(caught.exception.code, "ACCOUNT_MISMATCH")
+        self.assertEqual(self.drafts.get_applied(OWNER, lesson_id)[0]["values"], {"total": 240000})
+        for field in ("target_id", "account_ref"):  # an exact product and account are required
+            with self.assertRaises(AppError) as caught:
+                self.drafts.record_applied(OWNER, lesson_id, lesson_revision=1, confirmed_values={"x": 1},
+                                           complete=True, **{**TARGET, field: ""})
+            self.assertEqual(caught.exception.code, "INVALID_REQUEST")
 
 
 if __name__ == "__main__":

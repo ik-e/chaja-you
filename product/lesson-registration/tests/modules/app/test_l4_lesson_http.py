@@ -66,7 +66,9 @@ class LessonHttpTests(unittest.TestCase):
                       "content": {}}, {"base_revision": True, "draft_generation": 0, "content": {}},
                       {"base_revision": 0, "draft_generation": 0, "content": [], "save_token": "x"},
                       {"base_revision": 0, "draft_generation": 0, "content": {}, "save_token": "x" * 65},
-                      {"base_revision": 0, "draft_generation": 0, "content": {}, "edit_id": "e-1"}]
+                      {"base_revision": 0, "draft_generation": 0, "content": {}, "edit_id": "e-1"},
+                      {"base_revision": 0, "draft_generation": 0, "content": {}},  # token is required
+                      {"base_revision": 0, "draft_generation": 0, "content": {}, "save_token": ""}]
         with running(self.app()) as client:
             for body in bad_bodies:
                 response = client.put(f"/v1/lessons/{lesson_id}/draft", json=body)
@@ -84,7 +86,8 @@ class LessonHttpTests(unittest.TestCase):
             foreign = client.get(f"/v1/lessons/{lesson_id}/draft", headers={"X-Mock-Owner": "owner-b"})
             self.assertEqual((foreign.status_code, foreign.json()["code"]), (404, "NOT_FOUND"))
             foreign_put = client.put(f"/v1/lessons/{lesson_id}/draft", headers={"X-Mock-Owner": "owner-b"},
-                                     json={"base_revision": 0, "draft_generation": 1, "content": {}})
+                                     json={"base_revision": 0, "draft_generation": 1, "content": {},
+                                           "save_token": "t-x"})
             self.assertEqual(foreign_put.status_code, 404)
 
     def post(self, client, lesson_id, key="save-1", base=0, generation=1):
@@ -154,6 +157,18 @@ class LessonHttpTests(unittest.TestCase):
                     "code": "COMMAND_RECEIPT_EXPIRED", "message": response.json()["message"],
                     "kind": "lesson.commit", "expires_at": "2026-12-25T00:02:00Z"})
                 self.assertTrue(response.json()["message"])
+
+    def test_a_stale_save_on_a_closed_draft_answers_has_open_draft_false(self):
+        lesson_id = str(uuid.uuid4())
+        with running(self.app()) as client:
+            self.put(client, lesson_id)  # one window saves generation 1
+            self.assertEqual(self.post(client, lesson_id).status_code, 201)  # and confirms: the draft closes
+            old_window = self.put(client, lesson_id, generation=0, token="t-2",
+                                  content={"packages": [{"total_price_krw": 220000}]})
+            self.assertEqual(old_window.status_code, 409, old_window.text)
+            self.assertIs(old_window.json()["has_open_draft"], False)  # nothing for the teacher to reopen
+            self.assertEqual(old_window.json()["conflicts"],
+                             [{"field": "draft_generation", "expected": 0, "current": 1}])
 
 
 if __name__ == "__main__":

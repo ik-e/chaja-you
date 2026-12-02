@@ -158,6 +158,39 @@ class LessonDraftTests(unittest.TestCase):
         again = LessonDrafts(Store(self.path), self.clock).get_lesson(OWNER, lesson_id)
         self.assertEqual(again["content"], lesson)
 
+    def test_a_new_save_requires_a_token_of_1_to_64_characters(self):
+        for bad in (None, "", "x" * 65, 7):
+            with self.assertRaises(AppError) as caught:
+                self.drafts.save_draft(OWNER, new_lesson_id(), base_revision=0, draft_generation=0,
+                                       content={"total": 1}, save_token=bad)
+            self.assertEqual(caught.exception.code, "INVALID_REQUEST", bad)
+        lesson_id = new_lesson_id()  # nothing was written by the refused attempts
+        self.drafts.save_draft(OWNER, lesson_id, base_revision=0, draft_generation=0, content={"total": 1},
+                               save_token="x" * 64)
+
+    def test_a_draft_saved_before_tokens_were_required_stays_readable_and_gets_one_on_the_next_save(self):
+        lesson_id = new_lesson_id()
+        self.drafts.save_draft(OWNER, lesson_id, base_revision=0, draft_generation=0,
+                               content={"total": 240000}, save_token="t-1")
+        with self.drafts.store.connect() as conn:  # an older record without the token
+            conn.execute("UPDATE lesson_drafts SET save_token=NULL WHERE lesson_id=?", (lesson_id,))
+        self.assertIsNone(self.drafts.get_draft(OWNER, lesson_id)["save_token"])  # still opens
+        nxt = self.drafts.save_draft(OWNER, lesson_id, base_revision=0, draft_generation=1,
+                                     content={"total": 200000}, save_token="t-2")
+        self.assertEqual((nxt["draft_generation"], nxt["save_token"]), (2, "t-2"))
+
+    def test_a_stale_save_on_a_closed_draft_reports_that_no_draft_is_open(self):
+        lesson_id = new_lesson_id()
+        self.drafts.save_draft(OWNER, lesson_id, base_revision=0, draft_generation=0,
+                               content={"total": 240000}, save_token="t-1")
+        self.drafts.confirm(OWNER, lesson_id, request_key="save-1", base_revision=0, draft_generation=1)  # closes it
+        with self.assertRaises(AppError) as caught:  # an old window still holds generation 0
+            self.drafts.save_draft(OWNER, lesson_id, base_revision=0, draft_generation=0,
+                                   content={"total": 220000}, save_token="t-3")
+        self.assertEqual(caught.exception.code, "STALE_REVISION")
+        self.assertEqual(caught.exception.conflicts, [{"field": "draft_generation", "expected": 0, "current": 1}])
+        self.assertIs(caught.exception.has_open_draft, False)  # nothing for the teacher to restore
+
 
 if __name__ == "__main__":
     unittest.main()
