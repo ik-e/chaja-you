@@ -4,6 +4,8 @@
 
 [current.json](current.json)의 `active_phase_intent_ref`는 [현재 단계 의도](../../human/phase-intents/README.md)를 가리킵니다. 이전 찾아you 제품·WBS의 실제 실행은 보류 중이며 공식 제출에 필요한 잠정안만 유지합니다.
 
+`reference_navigation`은 확인된 후속 원본의 고정 commit/path/blob 및 적용 상태를 담는 탐색 정보다. 활성 Phase/TASK와 독립이며 새 업무 배정이나 승인으로 해석하지 않는다. [CURRENT](../../../CURRENT.md), PROJECT, EVAL의 참조 요약은 이 필드에서 생성한다. 고정 참조를 변경할 때 실제 파일과 blob을 확인한다.
+
 [current.json](current.json)의 우선순위·결정 요청·제출물 상태를 작업 담당자와 R01이 갱신한다. [CURRENT](../../../CURRENT.md), [검토 화면](../../review/README.md), [제출물 목록](../../submissions/README.md)은 이 데이터에서 생성된다.
 
 [이전 TASK-001~021 종료 정산](legacy_task_closeout_20261118.json) · [원문 불변 스냅샷 목록](../../archive/2026-11-18-task-closeout/manifest.json)에서 과거 결과와 인계 사유를 확인합니다. 이전 TASK의 canonical 상태는 역사적 기록이므로 현재 실행 목록으로 취급하지 않습니다.

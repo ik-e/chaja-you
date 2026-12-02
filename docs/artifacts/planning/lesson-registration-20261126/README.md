@@ -1,6 +1,6 @@
 # 11/26 · 사용자 스토리 및 7개 플랫폼 독립 조사
 
-**공통 기준:** [기획안 V1.2](../lesson-registration-20261123/proposal-v1.2.md) · [구조화 작업 계약](work-contract.json) · [R01 의도](../../human/INTENT.md#intent-design-003--사용자-문제와-가치-중심의-기획설계-판단-우선순위) · [현재 단계](../../human/phase-intents/PHASE-20261126-01.md)
+**공통 기준:** [기획안 V1.2](../lesson-registration-20261123/proposal-v1.2.md) · [구조화 작업 계약](work-contract.json) · [R01 의도](../../../human/INTENT.md#intent-design-003--사용자-문제와-가치-중심의-기획설계-판단-우선순위) · [당시 단계](../../../human/phase-intents/PHASE-20261126-01.md)
 
 ## 담당자 및 독립 작업 공간
 

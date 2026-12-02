@@ -639,6 +639,73 @@ def validate_lesson_design_sources():
     return {ROOT / path for path in actual if path.endswith(".json")}
 
 
+def apply_reference_navigation(outputs, state):
+    """Project fixed, observed navigation without changing execution authority."""
+    navigation = state.get("reference_navigation")
+    if navigation is None:
+        return
+    require(navigation, ["observed_at", "operational_main_ref", "product_title",
+                         "product_summary", "notice", "sources"], "reference_navigation")
+    if not re.fullmatch(r"[0-9a-f]{40}", navigation["operational_main_ref"]):
+        raise ValueError("reference_navigation: invalid operational main SHA")
+    entries = {}
+    for item in navigation["sources"]:
+        require(item, ["role", "title", "commit", "path", "blob", "status"],
+                "reference_navigation source")
+        if (item["role"] in entries
+                or not all(re.fullmatch(r"[0-9a-f]{40}", item[key]) for key in ("commit", "blob"))
+                or not re.fullmatch(r"docs/[A-Za-z0-9_./-]+", item["path"])
+                or ".." in item["path"].split("/")
+                or not item["title"] or not item["status"]):
+            raise ValueError("reference_navigation: invalid or duplicate source")
+        entries[item["role"]] = item
+    required = {"planning", "assignment", "common_design", "evaluation",
+                "detail_review", "development", "submission", "independent_history"}
+    if set(entries) != required:
+        raise ValueError("reference_navigation: missing or unexpected source role")
+
+    def reference_rows(roles):
+        for role in roles:
+            item = entries[role]
+            url = "https://github.com/ik-e/chaja-you/blob/" + item["commit"] + "/" + item["path"]
+            yield (f"[{item['title']}]({url})", item["status"])
+
+    def summary(roles):
+        return table(["참조", "적용 상태"], reference_rows(roles))
+
+    lines = ["## 현행 작업 참조", "",
+             f"관찰일 {navigation['observed_at']}. {navigation['notice']}", ""]
+    lines.extend(summary([r for r in entries if r != "independent_history"]))
+    lines.extend(["비교 근거 (필요시): " +
+                  next(reference_rows(["independent_history"]))[0], "",
+                  "## main에 마지막 반영된 운영 상태", ""])
+    old = outputs["CURRENT.md"]
+    anchor = "\n기준일 "
+    if anchor not in old:
+        raise ValueError("reference_navigation: CURRENT rendering boundary missing")
+    outputs["CURRENT.md"] = old.replace(anchor, "\n" + "\n".join(lines) + "\n기준일 ", 1)
+
+    legacy = "https://github.com/ik-e/chaja-you/blob/" + navigation["operational_main_ref"] + "/"
+    lines = header("찾아you 프로젝트 기준", [STATE, PROJECT], "PROJECT.md")
+    lines.extend([f"## 현재 제품 — {navigation['product_title']}", "",
+                  navigation["product_summary"], "",
+                  "실제 업무·범위·승인 상태는 [CURRENT](CURRENT.md)에서 확인한다. 아래 참조는 새 결정 또는 실행 승인이 아니다.", ""])
+    lines.extend(summary(["planning", "common_design"]))
+    lines.extend(["## 이전 제품 기준 (이력)", "",
+                  f"[이전 PROJECT 프로젝션]({legacy}PROJECT.md) · [이전 목표 원본](docs/artifacts/state/project.json). 운영 원칙은 [사람의 장기 의도](docs/human/INTENT.md) 및 [팀 헌장](docs/charter/팀_헌장.md)을 따른다.", "",
+                  "[CURRENT](CURRENT.md) · [EVAL](EVAL.md) · [TASK](TASK.md) · [ADR](docs/adr/README.md)"])
+    outputs["PROJECT.md"] = "\n".join(lines).rstrip() + "\n"
+
+    lines = header("현재 서비스 평가 기준", [STATE, SPEC], "EVAL.md")
+    lines.extend(["## 레슨 등록 지원 서비스", "",
+                  "서비스 가치·품질의 설계 기준과 실제 실행·평가 근거를 구별한다. 정량 목표값이나 운영 활성화, 제품 수용을 추정하지 않는다.", ""])
+    lines.extend(summary(["evaluation", "detail_review"]))
+    lines.extend(["실제 결과는 해당 TASK·실행/평가 원본에 기록한다. [CURRENT](CURRENT.md)에서 현행 적용 상태를 확인한다.", "",
+                  "## 이전 제품 평가 (이력)", "",
+                  f"[집중 앱 평가 프로젝션]({legacy}EVAL.md) · [이전 평가 명세](docs/artifacts/specs/focus_apps.json). 현재 레슨 서비스의 시험 기준으로 자동 적용하지 않는다."])
+    outputs["EVAL.md"] = "\n".join(lines).rstrip() + "\n"
+
+
 def build():
     specialized = validate_lesson_design_sources()
     paths = sorted(path for path in ARTIFACTS.rglob("*.json") if path not in specialized) + sorted(
@@ -1137,6 +1204,7 @@ def build():
                 )
                 lines.append("")
             outputs[output] = "\n".join(lines).rstrip() + "\n"
+    apply_reference_navigation(outputs, state)
     return outputs
 
 
