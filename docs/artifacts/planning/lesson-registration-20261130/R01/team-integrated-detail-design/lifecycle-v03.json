@@ -47,7 +47,7 @@
         "S21"
       ],
       "owners": "R02·R03·R04·R05",
-      "delegated": "충돌·잠금·정리 순서·UI; 기존 active_registration blocker 활용",
+      "delegated": "충돌·잠금·정리 순서·UI; 기존 수락 업무는 affected_refs, 업무 자체를 blocker로 삼지 않음. 실제 보호·권한·충돌 조건만 판단.",
       "disposition": "retain",
       "links": [],
       "approved_scope": "공통 판단 및 영향 범위; 담당 상세·HOLD 별도"
@@ -70,7 +70,7 @@
         "S22"
       ],
       "owners": "R01·R02·R03",
-      "delegated": "목적·기간·법적 근거·백업·키 종료조건; 30일/만료키 잠정 계약 유지",
+      "delegated": "데이터별 목적·필요·법적 근거·백업·권리·근거 보호·파기 조건. 기존 명령 영수증 및 만료키 정책은 해당 계약에만 적용; 레슨 일괄 30일 보존/파기 미채택.",
       "disposition": "retain",
       "links": [],
       "approved_scope": "공통 판단 및 영향 범위; 담당 상세·HOLD 별도"
@@ -860,8 +860,8 @@
   "data": {
     "relations": 9,
     "columns": 97,
-    "ddl": "https://github.com/ik-e/chaja-you/blob/a478488e00cef99276b5478e05154b44ab4c2549/docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-independent-native-schema-v11.sql",
-    "physical_delta": "none; previous proposed uncommitted safety_anchors 98th column and timer withdrawn; no new mandatory index/table. Need measure reverse lookup/load before any index change.",
+    "ddl": "native-schema-v03.sql",
+    "physical_delta": "Relative to pinned independent v0.11: DR-01/02 changes one draft-token CHECK for controlled verified legacy import; 9 relations/97 columns and no additional index/table. Native write invariant remains restricted gateway. No blanket retention timer or safety_anchors column. Actual migration/PG unverified.",
     "dictionary": "dictionary-v03.json",
     "exchange": "exchange-v03.json",
     "constraints": "Parent ACTIVE composed with stored slot/link states; exact canonical lock/target scope, reference protection and owner checks at restricted gateway. No DELETED=>empty copies constraint. DDL actual PostgreSQL not run."

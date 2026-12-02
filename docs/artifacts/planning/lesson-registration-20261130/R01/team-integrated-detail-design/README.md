@@ -1,6 +1,6 @@
 # 팀 통합 상세 설계 v0.3 — 생애주기 정책 확정 반영
 
-2026-12-02 / R01. 사용자 승인 LC-01~05 반영. **정책 확정, 상세 통합 작업 후보.** main/제품 코드 미변경, 팀 직접 IF ACK 및 실제 검증 대기.
+2026-12-02 / R01. 사용자 승인 LC-01~05 반영. **정책 확정, R01 종합 정적 검토를 마친 상세 통합 후보. 최종 검토 및 팀 계약 합의 대기.** main/제품 코드 미변경, 팀 직접 IF ACK 및 실제 검증 대기.
 
 ## 결정
 
@@ -34,3 +34,7 @@ R02/R03의 신규 업무 차단·기존 결과 확인 의견 수용. 레슨 일�
 ## 통합 검증 기록
 
 [컴포넌트 CI-01](COMPONENT-INTEGRATION-REVIEW-20261202.md) · [스토리·흐름 SF-01](STORY-FLOW-INTEGRATION-REVIEW-20261202.md) · [외부 계약 EX-01~03](EXTERNAL-CONTRACT-INTEGRATION-REVIEW-20261202.md) · [집중 합성 검사](check-v03-external.cjs). 활성 Store_goal_state의 READ 교차 조건이 독립 구조의 약한 설명보다 우선. 34+8 외부 목표 모두 HOLD, 실제 시험 및 IF 직접 ACK 미완료.
+
+## 최종 검토 진입점
+
+[OVERALL-INTEGRATION-REVIEW-20261202.md](OVERALL-INTEGRATION-REVIEW-20261202.md) — 기획 F01~29 / RQ01~08, 논리 구조, 실제 구현 차이 및 확정 수용 조건. V0.3 활성 파일 목록이 유일한 통합 상세 후보이다. [integration-v01.json](integration-v01.json)은 초기 의견·근거 보존용 역사 원장(그 안의 active/holds/next는 당시 기준), v0.1/v0.2 및 고정 독립 v0.11은 역사/원본 추적용. 운영 평가 기준은 고정 v0.11의 평가 원장과 U15를 재사용한다. R01 정적 검토와 실제 제품 수용, 팀 합의, main 통합, 출시 승인은 독립이다. 실제 34+8 목표 HOLD. 20개 종합 검사 통과; 제품 전체 검증 아님.
