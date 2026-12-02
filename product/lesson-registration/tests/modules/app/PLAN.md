@@ -301,3 +301,14 @@ uv run --locked --python 3.12 python dev.py test r03-app    # independent bootst
 - 시험 9건: 서비스 6건(`test_l7_registration_summary.py`: 수락 0개, 일부 수락, 진행 중과 판정 4종, 불일치 5종 거절, 다른 소유자·없는 레슨, 삭제 접수와 정리 뒤) + HTTP 3건(`test_l8_summary_http.py`: 200·404·400·401, 서버 불일치 503). 시험을 먼저 쓰고 기능이 없어 실패하는 것을 확인했다(서비스 훅 없음, 라우트 없음). 서비스 6건 중 후반 3건은 같이 만든 구현이 이미 만족해 처음부터 통과했고, 변이 4가지(빈 묶음을 종료로 셈, `failed`를 `unknown`에 합침, 미수락을 수락에 셈, 판정 없는 종료 허용)가 모두 감지됐다. 응답 3종 시나리오(수락 0개, 일부 수락, 판정 4종)를 R03 OpenAPI의 `LessonRegistrationSummary` 스키마로 판정해 모두 일치했다.
 - 결과: `dev.py test r03-app` 272건 통과(기존 210 + 신규 62), `check-changes r03-app --base df007a9` 통과.
 - 미확인: 제품의 실제 등록 상태(`RegistrationView`)를 이 항목으로 옮기는 변환은 없다(연결이 생길 때 필요). 제품 `goal_verdict`는 `failed`가 없어 R01의 제품 계약 변경 승인 전에는 `failed` 목표가 제품에서 나올 수 없다. 페이지 나눔은 명세에 없다.
+
+## 2026-12-02 신규 개발 로드맵 · 1단계 개발환경 준비
+
+- 작업 목적: R01이 안내한 RB-20261202-03 및 DEV-BASELINE-20261202를 후속 기준으로 삼아, 실제 기능 수정 전에 R03 브랜치의 로컬 MOCK 개발환경과 기존 실행 가능 상태를 확인한다. CURRENT의 활성 Phase는 여전히 PHASE-20261126-01이고 새 구현 TASK는 이 checkout에 활성화되지 않았으므로 2단계 기능 코드는 시작하지 않는다.
+- 브랜치: `r03/dev-baseline-20261202`를 `r03/lesson-draft-api`의 `1eaeba82`에서 생성. 공통 제품 기준 `61c99e845dde2aaa299dbdbe5577b478bc75c3e0`은 조상 커밋으로 포함. 기존 미추적 `R03-RB-20261202-03-validator.md`는 보존했다.
+- 기준선 확인: RB-20261202-03의 설계 커밋 `d81081486b7f14b277c367d5b1fdac882022b247`과 191/191 PASS는 별도 검증 기록에 있다. 이번 1단계는 그 설계 검증을 재실행한 것이 아니다. DEV-BASELINE-20261202라는 이름의 별도 기준 파일은 현재 checkout에서 찾지 못했고, 제품 기준 SHA는 사용자 전달값으로 확인했다.
+- 도구: Windows 11, Python 3.12.7, uv 0.13.1 확인. `uv sync --locked --python 3.12 --group app --group verification` 성공. 이 명령으로 현재 `.venv`에서 미선택 remote 그룹 의존성은 제거됐으므로 R05 remote 시험에는 해당 그룹을 다시 선택해야 한다.
+- PostgreSQL: 로컬 `postgresql-x64-14` 서비스 실행, `psql 14.24`, `pg_isready -h localhost -p 5432`는 accepting connections. 인증 접속·전용 DB·스키마 9테이블/97컬럼 적용은 아직 수행하지 않았으며 2단계 검증 항목이다.
+- 기존 실행: `dev.py doctor` 통과, `dev.py smoke`의 7개 bootstrap replay 통과, `dev.py test r03-app` 272건 통과. `dev.py serve api --port 8765` 기동 후 MOCK 헤더를 넣은 `GET /v1/sources`는 HTTP 200 및 합성 원본 1건을 반환했다. 서버는 확인 후 종료했다. 이는 제품 전체 수용 시험이나 외부 플랫폼 실험이 아니다.
+- 다음 구현 순서(제안): 2단계에서 실제 PostgreSQL 접속/트랜잭션/공통 오류/영수증 기반을 먼저 만들고, 3단계에서 레슨 저장·조회·확정·폐기를 연결한다. 이후 R02 준비, 승인/수락, R05 MOCK 실행, 결과/복구, 관리 종료, R02·R04·R05 통합, R01 배포 인계 순서로 진행한다. 각 단계는 해당 활성 TASK와 담당 인터페이스를 확인하고 시작한다.
+- 1단계 판정: 로컬 MOCK 개발환경 준비 및 기존 서버/시험 실행 확인 완료. PostgreSQL 제품 저장 기반과 신규 기능 구현은 미착수.
