@@ -215,5 +215,102 @@ class LiveReadingRoutesTests(unittest.TestCase):
         }, ensure_ascii=False), flush=True)
 
 
+    def test_design_history_reference_diagnostic(self):
+        """Conservative read-only diagnostic, not a deletion or adoption gate."""
+        root = Path(__file__).resolve().parents[1]
+        placement = json.loads((root / "docs/design/lesson-registration/WORKING-BASELINE-20261202.json")
+                               .read_text(encoding="utf-8"))
+        archive = json.loads((root / "docs/archive/design-history-20261202/manifest.json")
+                             .read_text(encoding="utf-8"))
+        current = {x["path"]: x["role"] for x in placement["working"]}
+        history = {x["path"] for x in placement["working"] if x["role"] == "HISTORY"}
+        previous = {x["path"] for x in archive["retained_prior_archive_candidates"]}
+        candidates = history | previous
+        # Explicitly exclude only classification ledgers from reference evidence.
+        ledgers = {"docs/design/lesson-registration/WORKING-BASELINE-20261202.json",
+                   "docs/archive/design-history-20261202/manifest.json",
+                   "docs/review/DOCUMENT-INVENTORY-20261202.md",
+                   "docs/review/document-inventory-20261202.json"}
+        tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode("utf-8")
+        basename_groups = {}
+        for name in tracked.rstrip("\0").split("\0"):
+            basename_groups.setdefault(posixpath.basename(name), []).append(name)
+        hits = {p: {"local_link": set(), "full_path": set(), "unique_basename": set(),
+                    "ambiguous_basename": set(), "pinned_link": set(),
+                    "historical_source": set(), "tool_or_code": set()} for p in sorted(candidates)}
+        scanned, skipped = 0, 0
+        for name in tracked.rstrip("\0").split("\0"):
+            if name in ledgers:
+                continue
+            try:
+                source = (root / name).read_text(encoding="utf-8")
+            except (OSError, UnicodeError):
+                skipped += 1
+                continue
+            if "\0" in source:
+                skipped += 1
+                continue
+            scanned += 1
+            old_source = name in candidates or name.startswith("docs/archive/")
+            code = name.startswith(("tools/", ".github/", "product/", "prototype/")) and name.endswith(
+                (".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".sh", ".yml", ".yaml", ".sql"))
+            # Markdown links can resolve a sibling without spelling the full path.
+            # Immutable GitHub links are provenance rather than live path dependencies.
+            for match in re.finditer(r"\]\(([^)\n]+)\)", source):
+                raw = match.group(1).strip()
+                if raw.startswith("<") and raw.endswith(">"):
+                    raw = raw[1:-1]
+                try:
+                    url = urlsplit(raw)
+                except ValueError:
+                    continue
+                if url.netloc == "github.com":
+                    pin = re.fullmatch(r"/ik-e/chaja-you/(?:blob|tree)/([0-9a-f]{40})/(.+)", url.path)
+                    if pin and unquote(pin.group(2)) in hits:
+                        hits[unquote(pin.group(2))]["pinned_link"].add(name)
+                    continue
+                if url.scheme or url.netloc or not url.path:
+                    continue
+                path = unquote(url.path)
+                target = (path.lstrip("/") if path.startswith("/") else
+                          posixpath.normpath(posixpath.join(posixpath.dirname(name), path)))
+                if target in hits and target != name:
+                    hits[target]["historical_source" if old_source else "local_link"].add(name)
+            for path in candidates:
+                if path == name:
+                    continue
+                basename = posixpath.basename(path)
+                if path in source:
+                    kind = "full_path"
+                elif basename == "README.md" or basename not in source:
+                    continue
+                else:
+                    # Filename-only mentions can be ambiguous, even when currently unique.
+                    kind = "unique_basename" if len(basename_groups.get(basename, [])) == 1 else "ambiguous_basename"
+                if old_source:
+                    hits[path]["historical_source"].add(name)
+                else:
+                    hits[path][kind].add(name)
+                    if code:
+                        hits[path]["tool_or_code"].add(name)
+        def summarize(path):
+            categories = hits[path]
+            return {
+                "path": path,
+                "group": "new_group_history" if path in history else "previous_archive_candidate",
+                "counts": {k: len(v) for k, v in categories.items()},
+                "examples": {k: sorted(v)[:4] for k, v in categories.items() if v},
+            }
+        print("design-history-reference-diagnostic: " + json.dumps({
+            "candidates": len(candidates), "new_group_history": len(history),
+            "previous_archive_candidates": len(previous),
+            "tracked_utf8_files": scanned, "skipped_non_text": skipped,
+            "rows": [summarize(p) for p in sorted(candidates)],
+            "limits": "literal and Markdown path diagnostic; dynamic references, directory links, owner usage and unmerged branches are not proved absent",
+        }, ensure_ascii=False), flush=True)
+        self.assertEqual(len(history), len([x for x in placement["working"] if x["role"] == "HISTORY"]))
+        self.assertEqual(len(previous), len(archive["retained_prior_archive_candidates"]))
+
+
 if __name__ == "__main__":
     unittest.main()
