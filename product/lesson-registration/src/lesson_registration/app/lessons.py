@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS commands (
     created_at     TEXT NOT NULL,
     confirmed_at   TEXT,
     expires_at     TEXT,
+    lease_until    TEXT,
     UNIQUE (owner_ref, kind, request_key)
 );
 """
@@ -56,12 +57,17 @@ def _view(row) -> dict:
 
 
 RECEIPT_DAYS = 30
+RESERVATION_LEASE_SECONDS = 60  # R03 provisional: how long a reservation is treated as in progress
 _TIME = "%Y-%m-%dT%H:%M:%SZ"
 
 
 def _expires_at(confirmed_at: str) -> str:
     moment = datetime.strptime(confirmed_at, _TIME).replace(tzinfo=timezone.utc)
     return (moment + timedelta(days=RECEIPT_DAYS)).strftime(_TIME)
+
+
+def _after_seconds(moment: str, seconds: int) -> str:
+    return (datetime.strptime(moment, _TIME).replace(tzinfo=timezone.utc) + timedelta(seconds=seconds)).strftime(_TIME)
 
 
 class ReceiptExpired(Exception):
@@ -146,6 +152,22 @@ class LessonDrafts:
 
     def confirm(self, owner: str, lesson_id: str, *, request_key: str, base_revision: int,
                 draft_generation: int) -> dict:
+        """Reserve the command, then commit the version in a second transaction.
+
+        Returns the receipt (state ``committed``), or ``{"state": "reserved", ...}`` while another
+        holder's reservation is still within its lease (HTTP 202 later).
+        """
+        reservation = self.reserve_confirm(owner, lesson_id, request_key=request_key,
+                                           base_revision=base_revision, draft_generation=draft_generation)
+        if reservation["outcome"] == "replay":
+            return reservation["receipt"]
+        if reservation["outcome"] == "pending":
+            return {"command_id": reservation["command_id"], "state": "reserved"}
+        return self.commit_confirm(reservation)
+
+    def reserve_confirm(self, owner: str, lesson_id: str, *, request_key: str, base_revision: int,
+                        draft_generation: int) -> dict:
+        """Step 1: commit a reservation for the command key (or find the existing record)."""
         now = self.clock.now()
         request_digest = digest({"kind": "revision", "lesson_id": lesson_id, "base_revision": base_revision,
                                  "draft_generation": draft_generation})
@@ -153,16 +175,61 @@ class LessonDrafts:
             prior = conn.execute("SELECT * FROM commands WHERE owner_ref=? AND kind='revision' AND request_key=?",
                                  (owner, request_key)).fetchone()
             if prior is not None:
-                if prior["state"] == "expired" or now >= prior["expires_at"]:
+                if prior["state"] == "expired" or (prior["expires_at"] and now >= prior["expires_at"]):
                     raise ReceiptExpired()  # before the digest check: an expired key answers 410 for any content
                 if prior["request_digest"] != request_digest:
                     raise AppError("IDEMPOTENCY_CONFLICT", "request_key reused with a different request")
-                return json.loads(prior["receipt_json"])
+                if prior["state"] == "committed":
+                    return {"outcome": "replay", "receipt": json.loads(prior["receipt_json"])}
+                if now < prior["lease_until"]:
+                    return {"outcome": "pending", "command_id": prior["command_id"]}
+                conn.execute("UPDATE commands SET lease_until=? WHERE command_id=? AND state='reserved'",
+                             (_after_seconds(now, RESERVATION_LEASE_SECONDS), prior["command_id"]))  # take over
+                command_id = prior["command_id"]
+            else:
+                if conn.execute("SELECT 1 FROM lesson_drafts WHERE lesson_id=? AND owner_ref=?",
+                                (lesson_id, owner)).fetchone() is None:
+                    raise AppError("NOT_FOUND", "lesson not found")  # nothing is reserved for an impossible request
+                command_id = new_id("command")
+                conn.execute(
+                    "INSERT INTO commands(command_id, owner_ref, kind, request_key, request_digest, state,"
+                    " created_at, lease_until) VALUES (?,?,?,?,?,?,?,?)",
+                    (command_id, owner, "revision", request_key, request_digest, "reserved", now,
+                     _after_seconds(now, RESERVATION_LEASE_SECONDS)))
+        return {"outcome": "reserved", "command_id": command_id, "owner": owner, "lesson_id": lesson_id,
+                "base_revision": base_revision, "draft_generation": draft_generation}
+
+    def commit_confirm(self, reservation: dict) -> dict:
+        """Step 2: re-check the reservation, versions and generation, then write everything atomically."""
+        try:
+            return self._commit(reservation)
+        except Exception:
+            self._release(reservation["command_id"])  # best effort; a crashed holder leaves it to the lease
+            raise
+
+    def _release(self, command_id: str) -> None:
+        try:
+            with self.store.connect() as conn, tx(conn):
+                conn.execute("DELETE FROM commands WHERE command_id=? AND state='reserved'", (command_id,))
+        except Exception:
+            pass
+
+    def _commit(self, reservation: dict) -> dict:
+        owner, lesson_id = reservation["owner"], reservation["lesson_id"]
+        base_revision, draft_generation = reservation["base_revision"], reservation["draft_generation"]
+        now = self.clock.now()
+        with self.store.connect() as conn, tx(conn):
+            command = conn.execute("SELECT * FROM commands WHERE command_id=?",
+                                   (reservation["command_id"],)).fetchone()
+            if command is None:
+                raise AppError("INVALID_PHASE", "reservation was released")
+            if command["state"] == "committed":
+                return json.loads(command["receipt_json"])  # another holder already committed it
             draft = conn.execute("SELECT * FROM lesson_drafts WHERE lesson_id=? AND owner_ref=?",
                                  (lesson_id, owner)).fetchone()
             if draft is None:
                 raise AppError("NOT_FOUND", "lesson not found")
-            latest = conn.execute("SELECT revision FROM lesson_revisions WHERE lesson_id=?", (lesson_id,)).fetchone()
+            latest = conn.execute("SELECT * FROM lesson_revisions WHERE lesson_id=?", (lesson_id,)).fetchone()
             current_revision = latest["revision"] if latest else 0
             conflicts = []
             if base_revision != current_revision:
@@ -174,9 +241,7 @@ class LessonDrafts:
                 raise StaleDraft(conflicts, has_open_draft=bool(draft["is_open"]))
             if not draft["is_open"]:
                 raise ConfirmRejected("no open draft to confirm")
-            current = conn.execute("SELECT content_json FROM lesson_revisions WHERE lesson_id=?",
-                                   (lesson_id,)).fetchone()
-            if current is not None and current["content_json"] == draft["content_json"]:
+            if latest is not None and latest["content_json"] == draft["content_json"]:
                 raise ConfirmRejected("draft equals the latest copy", reason="no_change")
             revision = base_revision + 1
             conn.execute(
@@ -185,13 +250,12 @@ class LessonDrafts:
                 " content_json=excluded.content_json, confirmed_at=excluded.confirmed_at",
                 (lesson_id, owner, revision, draft["content_json"], now))
             conn.execute("UPDATE lesson_drafts SET is_open=0, updated_at=? WHERE lesson_id=?", (now, lesson_id))
-            command_id = new_id("command")
-            receipt = {"command_id": command_id, "state": "committed", "lesson_id": lesson_id, "revision": revision}
+            receipt = {"command_id": reservation["command_id"], "state": "committed", "lesson_id": lesson_id,
+                       "revision": revision}
             conn.execute(
-                "INSERT INTO commands(command_id, owner_ref, kind, request_key, request_digest, state, receipt_json,"
-                " created_at, confirmed_at, expires_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
-                (command_id, owner, "revision", request_key, request_digest, "committed", json.dumps(receipt), now, now,
-                 _expires_at(now)))
+                "UPDATE commands SET state='committed', receipt_json=?, confirmed_at=?, expires_at=?, lease_until=NULL"
+                " WHERE command_id=? AND state='reserved'",
+                (json.dumps(receipt), now, _expires_at(now), reservation["command_id"]))
         return receipt
 
     def get_lesson(self, owner: str, lesson_id: str) -> dict:
@@ -209,8 +273,10 @@ class LessonDrafts:
                                (owner, kind, request_key)).fetchone()
         if row is None:
             raise AppError("NOT_FOUND", "command not found")  # not proof that nothing was committed
-        if row["state"] == "expired" or self.clock.now() >= row["expires_at"]:
+        if row["state"] == "expired" or (row["expires_at"] and self.clock.now() >= row["expires_at"]):
             raise ReceiptExpired()
+        if row["state"] == "reserved":
+            return {"command_id": row["command_id"], "state": "reserved"}
         return json.loads(row["receipt_json"])
 
     def expire_receipts(self) -> int:

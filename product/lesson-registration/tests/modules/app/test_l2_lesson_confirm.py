@@ -111,7 +111,8 @@ class LessonConfirmTests(unittest.TestCase):
     FAIL_POINTS = {
         "latest copy write": "CREATE TRIGGER boom BEFORE UPDATE ON lesson_revisions BEGIN SELECT RAISE(ABORT, 'boom'); END",
         "open draft close": "CREATE TRIGGER boom BEFORE UPDATE OF is_open ON lesson_drafts BEGIN SELECT RAISE(ABORT, 'boom'); END",
-        "receipt write": "CREATE TRIGGER boom BEFORE INSERT ON commands BEGIN SELECT RAISE(ABORT, 'boom'); END",
+        "reservation write": "CREATE TRIGGER boom BEFORE INSERT ON commands BEGIN SELECT RAISE(ABORT, 'boom'); END",
+        "receipt write": "CREATE TRIGGER boom BEFORE UPDATE ON commands BEGIN SELECT RAISE(ABORT, 'boom'); END",
     }
 
     def test_failure_before_commit_leaves_the_latest_copy_and_open_draft_and_allows_the_same_key_retry(self):
@@ -203,6 +204,76 @@ class LessonConfirmTests(unittest.TestCase):
         self.assertEqual(results[0], results[1])  # both callers see the same receipt
         self.assertEqual(self.drafts.get_lesson(OWNER, lesson_id)["revision"], 1)
         self.assertEqual(self.count("commands"), 1)
+
+    # --- 202 reserved: the reservation is committed first, the version is written in a second transaction ---
+
+    def crashed_holder(self, lesson_id, key="save-1", base=0, generation=1):
+        """A worker that reserved the command and died before committing the version."""
+        return self.drafts.reserve_confirm(OWNER, lesson_id, request_key=key, base_revision=base,
+                                           draft_generation=generation)
+
+    def test_same_key_while_a_reservation_is_held_answers_pending_and_writes_nothing(self):
+        lesson_id = self.draft()
+        held = self.crashed_holder(lesson_id)
+        self.assertEqual(held["outcome"], "reserved")
+        pending = self.drafts.confirm(OWNER, lesson_id, request_key="save-1", base_revision=0, draft_generation=1)
+        self.assertEqual((pending["state"], pending["command_id"]), ("reserved", held["command_id"]))
+        self.assertEqual(self.drafts.command_result(OWNER, "revision", "save-1")["state"], "reserved")
+        with self.assertRaises(AppError):  # no version exists yet
+            self.drafts.get_lesson(OWNER, lesson_id)
+        self.assertEqual(self.count("commands"), 1)
+
+    def test_after_the_lease_the_same_key_takes_over_and_commits_once(self):
+        lesson_id = self.draft()
+        self.crashed_holder(lesson_id)
+        self.clock.value = "2026-11-25T00:02:00Z"  # past the 60 second lease
+        receipt = self.drafts.confirm(OWNER, lesson_id, request_key="save-1", base_revision=0, draft_generation=1)
+        self.assertEqual((receipt["state"], receipt["revision"]), ("committed", 1))
+        self.assertEqual(self.count("commands"), 1)
+
+    def test_a_slow_holder_that_commits_after_a_takeover_gets_the_same_receipt(self):
+        lesson_id = self.draft()
+        slow = self.crashed_holder(lesson_id)
+        self.clock.value = "2026-11-25T00:02:00Z"
+        taken = self.drafts.confirm(OWNER, lesson_id, request_key="save-1", base_revision=0, draft_generation=1)
+        late = self.drafts.commit_confirm(slow)
+        self.assertEqual(late, taken)
+        self.assertEqual(self.drafts.get_lesson(OWNER, lesson_id)["revision"], 1)  # no second version
+        self.assertEqual(self.count("commands"), 1)
+
+    def test_a_different_request_on_a_reserved_key_is_an_idempotency_conflict(self):
+        lesson_id = self.draft()
+        self.crashed_holder(lesson_id)
+        with self.assertRaises(AppError) as caught:
+            self.drafts.confirm(OWNER, lesson_id, request_key="save-1", base_revision=0, draft_generation=2)
+        self.assertEqual(caught.exception.code, "IDEMPOTENCY_CONFLICT")
+
+    def test_an_unfinished_reservation_is_kept_far_beyond_the_receipt_period(self):
+        lesson_id = self.draft()
+        held = self.crashed_holder(lesson_id)
+        self.clock.value = "2027-03-01T00:00:00Z"  # months later
+        self.assertEqual(self.drafts.expire_receipts(), 0)
+        self.assertEqual(self.drafts.command_result(OWNER, "revision", "save-1")["command_id"], held["command_id"])
+        receipt = self.drafts.confirm(OWNER, lesson_id, request_key="save-1", base_revision=0, draft_generation=1)
+        self.assertEqual(receipt["revision"], 1)  # an unresolved reservation never answers 410
+
+    def test_commit_failure_that_cannot_even_release_the_reservation_recovers_after_the_lease(self):
+        lesson_id = self.draft()
+        with self.drafts.store.connect() as conn:  # the commit fails, and so does the release (a crashed worker)
+            conn.execute("CREATE TRIGGER boom BEFORE UPDATE ON commands BEGIN SELECT RAISE(ABORT, 'boom'); END")
+            conn.execute("CREATE TRIGGER boom2 BEFORE DELETE ON commands BEGIN SELECT RAISE(ABORT, 'boom'); END")
+        with self.assertRaises(Exception):
+            self.drafts.confirm(OWNER, lesson_id, request_key="save-1", base_revision=0, draft_generation=1)
+        with self.drafts.store.connect() as conn:
+            conn.execute("DROP TRIGGER boom")
+            conn.execute("DROP TRIGGER boom2")
+        self.assertEqual(self.drafts.confirm(OWNER, lesson_id, request_key="save-1", base_revision=0,
+                                             draft_generation=1)["state"], "reserved")  # still within the lease
+        with self.assertRaises(AppError):
+            self.drafts.get_lesson(OWNER, lesson_id)  # nothing was half applied
+        self.clock.value = "2026-11-25T00:02:00Z"
+        self.assertEqual(self.drafts.confirm(OWNER, lesson_id, request_key="save-1", base_revision=0,
+                                             draft_generation=1)["revision"], 1)
 
 
 if __name__ == "__main__":
