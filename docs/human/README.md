@@ -9,7 +9,7 @@
 | 프로젝트의 목표·범위 | [프로젝트 기준](../../PROJECT.md) |
 | 현재 진행 상황·우선순위·실행 경계·공통 결정 요청 | [현재 상태](../../CURRENT.md) |
 | 팀의 작업 결과·실패·검증·작업별 판단 요청 | [프로젝트 검토 화면](../review/README.md) |
-| 이번 멘토·팀 설계 검토 | [사용자 스토리·DB 통합 검토본](https://github.com/ik-e/chaja-you/blob/fb4068205369052c9bbf1c1c8860543475ccb761/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/MENTORING-DESIGN-BRIEF-20261202.md) |
+| 이번 멘토·팀 설계 검토 | [목적별 멘토링 자료](https://github.com/ik-e/chaja-you/blob/e59198d980195e12c8a0f92e7cb8666a72ee28bc/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/README.md) — 기획·플랫폼 분석·사용자 스토리·DB 검토 중 필요한 항목 선택 |
 | 공식 과제 준비·제출 확인 | [제출물 상태](../submissions/README.md) |
 | 중간 발표 준비 | [중간 발표 준비안](https://github.com/ik-e/chaja-you/blob/fb4068205369052c9bbf1c1c8860543475ccb761/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/MIDTERM-PREPARATION-20261202.md) |
 | 제품 가치·평가 기준 | [서비스 평가 기준](../../EVAL.md) |
