@@ -10,7 +10,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.responses import JSONResponse
 
 from ..errors import AppError
-from ..lessons import COMMIT_KIND, ReceiptExpired
+from ..lessons import COMMIT_KIND, RETIRE_KIND, ReceiptExpired
 from .parsing import invalid
 
 _LESSON_ID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
@@ -102,9 +102,33 @@ def register_lesson_routes(app, lessons, *, owner, read_json) -> None:
     async def command(kind: str, request_key: str, request: Request):
         async def handler():
             identity = await owner(request)
-            if kind != COMMIT_KIND or not 1 <= len(request_key) <= 128:
+            if kind not in (COMMIT_KIND, RETIRE_KIND) or not 1 <= len(request_key) <= 128:
                 raise AppError("NOT_FOUND", "command not found")
             result = await run_in_threadpool(lessons.command_result, identity, kind, request_key)
             return JSONResponse(result, status_code=202 if result["state"] == "reserved" else 200,
                                 headers={"Cache-Control": "no-store"})
+        return await run(handler)
+
+    @app.get("/v1/lessons/{lesson_id}/deletion-impact")
+    async def deletion_impact(lesson_id: str, request: Request):
+        async def handler():
+            identity = await owner(request)
+            impact = await run_in_threadpool(lessons.deletion_impact, identity, _lesson_id(lesson_id))
+            return JSONResponse(impact, headers={"Cache-Control": "no-store"})
+        return await run(handler)
+
+    @app.post("/v1/lessons/{lesson_id}/retirement")
+    async def retirement(lesson_id: str, request: Request):
+        async def handler():
+            identity = await owner(request)
+            data = await read_json(request)
+            if set(data) != {"request_key", "base_revision", "impact_ref", "approved"} or data["approved"] is not True:
+                raise invalid()
+            key, ref = data["request_key"], data["impact_ref"]
+            if not isinstance(key, str) or not 1 <= len(key) <= 128 or not isinstance(ref, str) or not ref:
+                raise invalid()
+            receipt = await run_in_threadpool(lambda: lessons.retire(
+                identity, _lesson_id(lesson_id), request_key=key, base_revision=_int(data["base_revision"]),
+                impact_ref=ref))
+            return JSONResponse(receipt, headers={"Cache-Control": "no-store"})
         return await run(handler)

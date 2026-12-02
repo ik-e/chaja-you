@@ -280,3 +280,9 @@ uv run --locked --python 3.12 python dev.py test r03-app    # independent bootst
 - 시험 `tests/modules/app/test_l5_lesson_retire.py` 6건: 새 작업 차단과 결과 확인 유지, 재전송·충돌·30일 만료, 영향 변경·오래된 버전 거절, 예약된 확정의 커밋 차단, 다른 소유자, 보존 기간(1년 뒤에도 열린 결과가 있으면 유지, 30일 정각에 정리). 처음 시험에서 `retire`가 `base_revision`을 검사하지 않는 결함을 발견해 고쳤다. 변이 3가지(게이트 제거, 30일 무시, 영향 확인 생략)가 모두 감지됐다.
 - 결과: `dev.py test r03-app` 255건 통과(기존 210 + L1 9 + L2 18 + L3 4 + L4 8 + L5 6), `check-changes r03-app --base df007a9` 통과. 합성 데이터·임시 SQLite 기준이다.
 - 미구현·미확인: 레슨과 등록을 잇는 실제 연결이 제품에 없어 진행 중인 등록은 주입 가능한 훅(`active_registrations`)으로 받는다. 결과 미확인 업무가 "확인했거나 강사에게 직접 확인을 안내한 시점"을 훅이 어떻게 알려줄지는 통합 때 정한다. HTTP 경로(`GET deletion-impact`, `POST retirement`)와 정리 작업을 주기적으로 돌리는 스케줄러는 없다.
+
+### L6 삭제 요청 HTTP 경로 — 12/02 여섯 번째 구현 조각
+- 경로: `GET /v1/lessons/{id}/deletion-impact`(200), `POST /v1/lessons/{id}/retirement`(200, 재전송도 200, `approved`는 정확히 `true`), `GET /v1/commands/lesson.retire/{key}`. 오류는 L4와 같은 `Problem` 모양이다(409 `APPROVAL_INVALID`·`STALE_REVISION`·`INVALID_PHASE`, 410, 404). `blockers`는 항상 빈 배열이다.
+- 시험 `tests/modules/app/test_l6_lesson_retire_http.py` 3건(실제 loopback HTTP): 진행 중 등록이 있어도 접수되고 새 저장이 막힘, 잘못된 본문 5종·영향 변경·오래된 버전 거절, 다른 소유자 404와 30일 뒤 `410`. 3건은 라우트가 없어 실패하는 것을 먼저 확인했다. 시험이 서비스의 `retire`에 만료 검사가 빠진 것을 드러내 고쳤다(만료 키가 영수증을 다시 돌려주던 결함). 이 검사를 빼는 변이에서 시험이 실패한다. 응답 본문은 R03 OpenAPI의 `Impact`·`Retired`·`Problem`·`ExpiredReceipt` 스키마로 판정해 모두 일치했다.
+- 결과: `dev.py test r03-app` 258건 통과(기존 210 + L1 9 + L2 18 + L3 4 + L4 8 + L5 6 + L6 3), `check-changes r03-app --base df007a9` 통과.
+- 미구현·미확인: 반영본 조회 HTTP, 정리 작업의 주기 실행, 레슨과 등록의 실제 연결, 브라우저·실제 인증.

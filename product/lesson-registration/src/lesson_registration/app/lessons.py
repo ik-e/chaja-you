@@ -423,6 +423,8 @@ class LessonDrafts:
             prior = conn.execute("SELECT * FROM commands WHERE owner_ref=? AND kind=? AND request_key=?",
                                  (owner, RETIRE_KIND, request_key)).fetchone()
             if prior is not None:
+                if prior["state"] == "expired" or (prior["expires_at"] and now >= prior["expires_at"]):
+                    raise ReceiptExpired(RETIRE_KIND, prior["expires_at"])  # any content: the used key answers 410
                 if prior["request_digest"] != request_digest:
                     raise AppError("IDEMPOTENCY_CONFLICT", "request_key reused with a different request")
                 return json.loads(prior["receipt_json"])
