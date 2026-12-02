@@ -1,0 +1,524 @@
+{
+  "schema_version": 1,
+  "id": "R01-IO-SUPPLEMENT-INDEX-V02",
+  "kind": "design_review",
+  "status": "REVIEW_PACKAGE_COMPLETE_CANDIDATE_NOT_ADOPTED",
+  "date": "2026-12-03",
+  "owner": "R01",
+  "task_ref": "TASK-058",
+  "phase_ref": "docs/human/phase-intents/PHASE-20261130-01.md",
+  "authority": {
+    "request": "R01 대화 지시: 모든 변화를 데이터 입출력 흐름으로 설명, 전체/컴포넌트/내부 처리 계약을 보완하고 합성·필요성 검토 후 통합",
+    "scope": "입출력 설계 보완 검토의 정리·보존·선택 참조. 팀 공통 계약 채택이나 신규 구현 승인이 아님.",
+    "precedence": "현재 사람 승인 및 CURRENT/활성 Phase/TASK → 채택 공통 정책/LC → RB-03 고정 계약/변경 의미 → 본 보완 후보. 충돌 시 정본 우선, 후보를 임의 실행하지 않음.",
+    "unchanged": [
+      "RB-03 및 DEV-BASELINE pin, 정책/기획/제품/API/DB/owner 원본",
+      "기존 활성 TASK/직접 IF ACK, 승인된 독립 범위",
+      "H02/H04/H06/P2 및 실제 실행·제품 수용·보존 승인"
+    ],
+    "main_observed": "71b7fcfaf481e1bc673ab195a49d770bf5f3d7b9",
+    "rb03": "d81081486b7f14b277c367d5b1fdac882022b247"
+  },
+  "reading_order": [
+    {
+      "purpose": "사람 검토/진입점",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/README.md",
+      "role": "CURRENT_ENTRY_FOR_REVIEW_PACKAGE"
+    },
+    {
+      "purpose": "전체 시스템 및 기존 경계",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/io-model-v01.json",
+      "ref": "70507cec06e85180c8ccfb628e7370f10a6fa93d",
+      "blob": "d465a16b7b330bbc6caa4d7f4df1f085989cfb33",
+      "role": "REVIEW_FOUNDATION",
+      "sections": [
+        "method",
+        "system",
+        "inventory"
+      ]
+    },
+    {
+      "purpose": "데이터 생성/변환/저장/소멸",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/data-lineage-v01.json",
+      "ref": "70507cec06e85180c8ccfb628e7370f10a6fa93d",
+      "blob": "f864f7e4dcb91f878631fd8ff054ad22622704cd",
+      "role": "REVIEW_FOUNDATION",
+      "sections": [
+        "field_groups",
+        "fields",
+        "payload_semantic_groups",
+        "transient_data",
+        "transformations",
+        "open_items"
+      ]
+    },
+    {
+      "purpose": "내부 계약 의미와 기존 책임",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/internal-contract-v01.json",
+      "ref": "70507cec06e85180c8ccfb628e7370f10a6fa93d",
+      "blob": "ba7ad8e73c3471db1949a9fe4db137c1bb2ff61f",
+      "role": "BASE_MEANING_REVIEW_WITH_V02_OVERLAY",
+      "sections": [
+        "units",
+        "transformations",
+        "semantic_obligations",
+        "transactions"
+      ]
+    },
+    {
+      "purpose": "V0.2 형식 우선 후보",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/internal-io-v02.schema.json",
+      "ref": "70507cec06e85180c8ccfb628e7370f10a6fa93d",
+      "blob": "66b60cd5bb8a7869112be89390a8b526015ae610",
+      "role": "LATEST_SHAPE_CANDIDATE"
+    },
+    {
+      "purpose": "V0.2 의미 변경·연결 의무 및 필요성",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/composition-review-v01.json",
+      "ref": "70507cec06e85180c8ccfb628e7370f10a6fa93d",
+      "blob": "e2ab7f2f45f338c8b18de544164aa9d9e7fc1146",
+      "role": "LATEST_COMPOSITION_OVERLAY",
+      "sections": [
+        "bridges",
+        "findings",
+        "necessity",
+        "remaining"
+      ]
+    },
+    {
+      "purpose": "V0.1 shape historical only",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/internal-io-v01.schema.json",
+      "ref": "70507cec06e85180c8ccfb628e7370f10a6fa93d",
+      "blob": "49ab7c9611f224a78f9b6f00dd4fbf6d19720bf0",
+      "role": "HISTORICAL_COMPARISON_ONLY"
+    }
+  ],
+  "version_resolution": {
+    "candidate_shape": "internal-io-v02.schema.json",
+    "base_semantics": "internal-contract-v01.json",
+    "overlay": "composition-review-v01.json",
+    "rule": "V0.1 정형 계약은 명시 V0.2 변경점과 함께 읽는다. 특히 I4 5개 변형, discovery rule/권한·단일 query, occurrence, ALREADY_CONSUMED 및 source equivalence를 V0.2/합성 원장이 보완. V0.1 schema 및 검사 기록은 당시 재현용. 어느 버전도 RB-03 대체 아님."
+  },
+  "implementation_guidance": [
+    "L0/L1 계약으로 관측 가능한 변화, 데이터 의미, 제공자/소비자와 보장 명확화. L2 분해·알고리즘·자료구조는 owner 자율.",
+    "공유 IF 변경은 provider와 모든 영향 consumer 직접 합의. DTO shape가 permission, actual proof 또는 durable write 권한이 아님.",
+    "기존 타입 재사용; 후보 envelope는 물리 서비스/함수/복제 저장을 강제하지 않음. AC03 권한/AC07 durable writer, AC06 순수 판정, AC08/09 실제 효과 분리.",
+    "DRAFT/LATEST/APPLIED, fixed accepted values, historical receipt/current state, auth/permission/cleanup, attempt/response/observation/judgment 의미 구별. 실제 외부 미확인 유지.",
+    "실제 필요성을 입증하기 전 테이블/필드/API/컴포넌트 변경 없음. 필드 최소성 및 per-action write/lock 검증 대기."
+  ],
+  "owner_review": [
+    {
+      "id": "R-IO-01",
+      "findings": [
+        "G-C01",
+        "G-C06"
+      ],
+      "interfaces": [
+        "IF-05",
+        "IF-08"
+      ],
+      "owners": [
+        "R03",
+        "R05"
+      ],
+      "scope": "수락 변경 업무의 독립 확인 READ, fresh consume/역사 결과 분리, 실제 egress one-shot/권한 재검증",
+      "acceptance": "정확 frozen scope/READ dispatch/attempt proof; 중복 consume/응답 유실/권한 상실에서 재전송 없음; mock 및 실제 경계 별도.",
+      "status": "OPTIONAL_TARGETED_REVIEW_NO_ACK_OR_NEW_TASK",
+      "existing_tasks": [
+        "TASK-061",
+        "TASK-063"
+      ]
+    },
+    {
+      "id": "R-IO-02",
+      "findings": [
+        "G-C02"
+      ],
+      "interfaces": [
+        "IF-04",
+        "IF-05"
+      ],
+      "owners": [
+        "R02",
+        "R03",
+        "R05"
+      ],
+      "scope": "독립 탐색 규칙 및 정확 public/protected scope, 단일 query",
+      "acceptance": "업무나 가짜 effect 없이 허용된 탐색 표현, 실제 관리권한과 공개 읽기 분리; 탐색은 연결/등록 아님.",
+      "status": "OPTIONAL_TARGETED_REVIEW_NO_ACK_OR_NEW_TASK",
+      "existing_tasks": [
+        "TASK-060",
+        "TASK-061",
+        "TASK-063"
+      ]
+    },
+    {
+      "id": "R-IO-03",
+      "findings": [
+        "G-C03",
+        "G-C04"
+      ],
+      "interfaces": [
+        "IF-03",
+        "IF-04",
+        "IF-07",
+        "IF-01",
+        "IF-05"
+      ],
+      "owners": [
+        "R02",
+        "R03",
+        "R04",
+        "R05"
+      ],
+      "scope": "정확 준비값과 검토/승인 조합, 원래 basis 보존 및 영향받은 범위만 재검증",
+      "acceptance": "기존 rule/values/provenance/effect/consent/impact 연결; 관련 없는 revision 변경만으로 재승인 강제 금지, 관련 변경/근거 부족은 차단; 실제 UI 경로 별도.",
+      "status": "OPTIONAL_TARGETED_REVIEW_NO_ACK_OR_NEW_TASK",
+      "existing_tasks": [
+        "TASK-060",
+        "TASK-061",
+        "TASK-062",
+        "TASK-063"
+      ]
+    },
+    {
+      "id": "R-IO-04",
+      "findings": [
+        "G-C05",
+        "G-C07"
+      ],
+      "interfaces": [
+        "IF-02",
+        "IF-03",
+        "IF-04",
+        "IF-05",
+        "IF-08"
+      ],
+      "owners": [
+        "R02",
+        "R03",
+        "R05"
+      ],
+      "scope": "근거 occurrence와 독립 적격, exact binding/path/order 및 claim 처리; 자료 실제 표현과 권리",
+      "acceptance": "근거 후보가 바로 권한/확정값이 아님; 실제 exact resolver, 필요한 자료/derivative 및 잠금 범위; APPLIED/claim/결과 구분.",
+      "status": "OPTIONAL_TARGETED_REVIEW_NO_ACK_OR_NEW_TASK",
+      "existing_tasks": [
+        "TASK-060",
+        "TASK-061",
+        "TASK-063"
+      ]
+    },
+    {
+      "id": "R-IO-05",
+      "findings": [],
+      "interfaces": [
+        "IF-02",
+        "IF-01",
+        "IF-06",
+        "IF-08"
+      ],
+      "owners": [
+        "R02",
+        "R03",
+        "R04",
+        "R05"
+      ],
+      "scope": "실제 field read/write/lock 집합, UI/local/viewer, cleanup 및 불명·재시도; 기존 RB-03 추가 근거",
+      "acceptance": "동시성/장애/표준 schema/실제 mock 계약 시험 및 필요한 직접 IF ACK; H04/H06, P2 및 실제 제품 별도.",
+      "status": "OPTIONAL_TARGETED_REVIEW_NO_ACK_OR_NEW_TASK",
+      "existing_tasks": [
+        "TASK-060",
+        "TASK-061",
+        "TASK-062",
+        "TASK-063"
+      ]
+    }
+  ],
+  "verification": {
+    "records": [
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/validation-v01.json",
+        "ref": "70507cec06e85180c8ccfb628e7370f10a6fa93d",
+        "blob": "e6f1a0a439203b20802d4a508f5e679edb529a26",
+        "role": "RECORDED_LIMITED_VALIDATION",
+        "id": "R01-IO-CONTRACT-V01-STRUCTURAL-REVIEW",
+        "status": "PASS_STRUCTURAL_SCOPE_ONLY",
+        "counts": {
+          "routes": 40,
+          "ports": 5,
+          "interfaces": 8,
+          "components": 11,
+          "tables": 9,
+          "fields": 97,
+          "transactions": 7,
+          "features": 29,
+          "flows": 12,
+          "pilots": 3,
+          "fixture_specs": 12,
+          "composition_obligations": 9
+        }
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/lineage-validation-v01.json",
+        "ref": "70507cec06e85180c8ccfb628e7370f10a6fa93d",
+        "blob": "065ba3bd769c5c18418cddf43ef9cc97f8eeff91",
+        "role": "RECORDED_LIMITED_VALIDATION",
+        "id": "R01-DATA-LINEAGE-V01-VALIDATION",
+        "status": "PASS_STRUCTURAL_SCOPE_ONLY",
+        "counts": {
+          "fields": 97,
+          "field_groups": 40,
+          "json_roots": 17,
+          "reachable_schema_definitions": 127,
+          "property_declarations": 1336,
+          "payload_semantic_groups": 19,
+          "history_event_kinds": 24,
+          "lifecycle_objects": 48,
+          "transient_data": 14,
+          "transformations": 12,
+          "open_items": 6
+        }
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/internal-io-validation-v01.json",
+        "ref": "70507cec06e85180c8ccfb628e7370f10a6fa93d",
+        "blob": "2e68223484b5ba2518e6a6e131d13463cf27d754",
+        "role": "RECORDED_LIMITED_VALIDATION",
+        "id": "R01-INTERNAL-IO-V01-VALIDATION",
+        "status": "PASS_TARGETED_SHAPE_AND_GUARD_EXAMPLES_ONLY",
+        "counts": {
+          "ports": 5,
+          "logical_boundaries": 13,
+          "logical_transforms": 14,
+          "schema_definitions": 52,
+          "api_refs": 40,
+          "transactions": 7,
+          "fixture_cases": 35,
+          "shape_negatives": 13,
+          "semantic_negatives": 10,
+          "semantic_obligations": 12
+        }
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/composition-validation-v01.json",
+        "ref": "70507cec06e85180c8ccfb628e7370f10a6fa93d",
+        "blob": "6b8170d9b1d487e721194fec1e378200448bd612",
+        "role": "RECORDED_LIMITED_VALIDATION",
+        "id": "R01-IO-COMPOSITION-V01-VALIDATION",
+        "status": "PASS_TARGETED_COMPOSITION_REVIEW_ONLY",
+        "counts": {
+          "bridges": 16,
+          "findings": 7,
+          "necessity": 11,
+          "stories": 48,
+          "actions": 349,
+          "actions_without_http": 260,
+          "fields": 97,
+          "schema_v01": 52,
+          "schema_v02": 56,
+          "counterexamples": 14,
+          "prior_shape_regression": 35,
+          "reference_scenarios": 30
+        }
+      }
+    ],
+    "source_matches": [
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/contract-v03.json",
+        "ref": "d81081486b7f14b277c367d5b1fdac882022b247",
+        "blob": "1e0a129e95b4fcf3caf5c8433143e339503eacd0",
+        "main_blob": "1e0a129e95b4fcf3caf5c8433143e339503eacd0",
+        "match": true
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/exchange-v03.json",
+        "ref": "d81081486b7f14b277c367d5b1fdac882022b247",
+        "blob": "69d749e6a46e54244c3461a6e1d8306b81df94b1",
+        "main_blob": "69d749e6a46e54244c3461a6e1d8306b81df94b1",
+        "match": true
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/dictionary-v03.json",
+        "ref": "d81081486b7f14b277c367d5b1fdac882022b247",
+        "blob": "eba33e4c1947bde336f16e3fdfa8d237da88eef1",
+        "main_blob": "eba33e4c1947bde336f16e3fdfa8d237da88eef1",
+        "match": true
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/trace-v03.json",
+        "ref": "d81081486b7f14b277c367d5b1fdac882022b247",
+        "blob": "48595615f71a2741699150e180dca4744f90cd99",
+        "main_blob": "48595615f71a2741699150e180dca4744f90cd99",
+        "match": true
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/common-design-baseline.json",
+        "ref": "f81071636b6286626008cae1ea73b17fbfd559d8",
+        "blob": "804f20270501cc87f18393b250ba8428e76fd2bb",
+        "main_blob": "804f20270501cc87f18393b250ba8428e76fd2bb",
+        "match": true
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261123/proposal-v1.2.json",
+        "ref": "61c99e845dde2aaa299dbdbe5577b478bc75c3e0",
+        "blob": "d3cac078a8e0d1898e0e249e670327497c657b07",
+        "main_blob": "d3cac078a8e0d1898e0e249e670327497c657b07",
+        "match": true
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/lifecycle-v03.json",
+        "ref": "d81081486b7f14b277c367d5b1fdac882022b247",
+        "blob": "a74ea4dcd232d5cef3d7857ee4185d2a461a87a8",
+        "main_blob": "a74ea4dcd232d5cef3d7857ee4185d2a461a87a8",
+        "match": true
+      },
+      {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/native-schema-v03.sql",
+        "ref": "d81081486b7f14b277c367d5b1fdac882022b247",
+        "blob": "94860a93cd69205efbcd85cc5fa0b9bb14bd004e",
+        "main_blob": "94860a93cd69205efbcd85cc5fa0b9bb14bd004e",
+        "match": true
+      }
+    ],
+    "limits": [
+      "기존 검사 결과 그대로 인용; 본 통합 단계에서 의미/제품 시험 재실행하지 않음.",
+      "이전 V0.1 테스트와 V0.2 shape 회귀는 별개. 제한된 JS 검사와 합성 모델만 실행, 표준 JSON Schema 및 실제 PG/HTTP/UI/runtime/provider 검증 미실행.",
+      "49개/기타 개별 참조 수치를 제품 수용 지표로 합산하지 않음. 직접 IF ACK·실제 action-level field/lock proof 별도."
+    ],
+    "integration_checks": [
+      {
+        "id": "IN01",
+        "pass": true,
+        "detail": "모든 확인된 상위 source blob은 현재 main과 일치"
+      },
+      {
+        "id": "IN02",
+        "pass": true,
+        "detail": "선택 자료 고정 참조"
+      },
+      {
+        "id": "IN03",
+        "pass": true,
+        "detail": "7개 발견사항과 기존 IF 연결"
+      },
+      {
+        "id": "IN04",
+        "pass": true,
+        "detail": "기존 제한 검증 기록 재현, 승인 아님"
+      },
+      {
+        "id": "IN05",
+        "pass": true,
+        "detail": "기존 증거 파일 보존, 기존 README는 고정 커밋 보존"
+      }
+    ]
+  },
+  "completion": {
+    "completed": "R01 요청 7단계 보완 검토 산출물 통합 완료 후보",
+    "remaining": "기존 TASK의 담당자 선택 검토/합의와 실제 검증, 물리 최소성 및 안전 경계; 별도 새 TASK/일괄 게이트 생성 안 함",
+    "project_task_status": "TASK-058 전체 완료로 변경하지 않음"
+  },
+  "sources_preserved": [
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/COMPOSITION-REVIEW.md",
+      "ref": "70507cec06e85180c8ccfb628e7370f10a6fa93d",
+      "blob": "eed36e679238970bd4e167588fc7823a171b8595"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/DATA-LINEAGE.md",
+      "ref": "70507cec06e85180c8ccfb628e7370f10a6fa93d",
+      "blob": "387b305fd35a302e3d5745009facff424e7d75e4"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/INTERNAL-IO.md",
+      "ref": "70507cec06e85180c8ccfb628e7370f10a6fa93d",
+      "blob": "1c00b420e137b7155f61d6eaa7ae0530a27dac6b"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/composition-fixtures-v01.json",
+      "ref": "70507cec06e85180c8ccfb628e7370f10a6fa93d",
+      "blob": "c923a8176710a18aa15b9972fffb5b8ea95247d4"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/composition-review-v01.json",
+      "ref": "70507cec06e85180c8ccfb628e7370f10a6fa93d",
+      "blob": "e2ab7f2f45f338c8b18de544164aa9d9e7fc1146"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/composition-validation-v01.json",
+      "ref": "70507cec06e85180c8ccfb628e7370f10a6fa93d",
+      "blob": "6b8170d9b1d487e721194fec1e378200448bd612"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/data-lineage-v01.json",
+      "ref": "70507cec06e85180c8ccfb628e7370f10a6fa93d",
+      "blob": "f864f7e4dcb91f878631fd8ff054ad22622704cd"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/internal-contract-v01.json",
+      "ref": "70507cec06e85180c8ccfb628e7370f10a6fa93d",
+      "blob": "ba7ad8e73c3471db1949a9fe4db137c1bb2ff61f"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/internal-io-fixtures-v01.json",
+      "ref": "70507cec06e85180c8ccfb628e7370f10a6fa93d",
+      "blob": "5141a1fae6696b36acce231e4cbfb2479fbbf3e7"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/internal-io-v01.schema.json",
+      "ref": "70507cec06e85180c8ccfb628e7370f10a6fa93d",
+      "blob": "49ab7c9611f224a78f9b6f00dd4fbf6d19720bf0"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/internal-io-v02.schema.json",
+      "ref": "70507cec06e85180c8ccfb628e7370f10a6fa93d",
+      "blob": "66b60cd5bb8a7869112be89390a8b526015ae610"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/internal-io-validation-v01.json",
+      "ref": "70507cec06e85180c8ccfb628e7370f10a6fa93d",
+      "blob": "2e68223484b5ba2518e6a6e131d13463cf27d754"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/io-model-v01.json",
+      "ref": "70507cec06e85180c8ccfb628e7370f10a6fa93d",
+      "blob": "d465a16b7b330bbc6caa4d7f4df1f085989cfb33"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/lineage-validation-v01.json",
+      "ref": "70507cec06e85180c8ccfb628e7370f10a6fa93d",
+      "blob": "065ba3bd769c5c18418cddf43ef9cc97f8eeff91"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/validation-v01.json",
+      "ref": "70507cec06e85180c8ccfb628e7370f10a6fa93d",
+      "blob": "e6f1a0a439203b20802d4a508f5e679edb529a26"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/verify-composition.cjs",
+      "ref": "70507cec06e85180c8ccfb628e7370f10a6fa93d",
+      "blob": "b501373cf635d72c77e691a0c0325dfc724020b1"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/verify-internal-io.cjs",
+      "ref": "70507cec06e85180c8ccfb628e7370f10a6fa93d",
+      "blob": "7971424f458a48bc029539d3b87ad4ba366c8bda"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/verify-inventory.cjs",
+      "ref": "70507cec06e85180c8ccfb628e7370f10a6fa93d",
+      "blob": "0e72bf9801c2d351cc4698dcdebefef61104a83f"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/verify-lineage.cjs",
+      "ref": "70507cec06e85180c8ccfb628e7370f10a6fa93d",
+      "blob": "b6da749362f06df155904c5a4d93cf9d96c5fef8"
+    }
+  ],
+  "not_in_scope": [
+    "기존 공유 계약 변경 확정",
+    "Notion/멘토 공유 및 공식 제출",
+    "팀원 배정/실행 범위 변경",
+    "실제 플랫폼 호출/보안 활성화/물리 폐기"
+  ]
+}
