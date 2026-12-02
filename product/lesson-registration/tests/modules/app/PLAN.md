@@ -271,3 +271,12 @@ uv run --locked --python 3.12 python dev.py test r03-app    # independent bootst
 - 시험: `tests/modules/app/test_l4_lesson_http.py` 8건(실제 loopback HTTP). 확정 쪽 4건은 라우트가 없어 실패하는 것을 먼저 확인했고, 초안 쪽 4건은 한 번에 만든 구현이 이미 만족해 처음부터 통과했다. 감지력: 충돌 항목을 지우는 변이와 재전송을 201로 보고하는 변이가 모두 감지됐다.
 - 미확인: 브라우저 화면, 실제 인증(`X-Mock-Owner`는 합성 개발용), 본문 크기·형식 오류의 세부 상태 코드, 반영본·삭제의 HTTP.
 - 실행 기록(12/02): `dev.py test r03-app` 249건(기존 210 + L1 9 + L2 18 + L3 4 + L4 8) 연속 3회 통과, `check-changes r03-app --base df007a9` 통과. 이 구현 직후 첫 전체 실행은 한 번 실패했으나(실패한 시험 이름을 남기지 못함) 이후 3회 재실행에서 재현되지 않았다. 원인은 미확인이며, 같은 증상이 다시 나오면 실패 시험부터 기록한다.
+
+### L5 삭제 요청과 `DELETING` 게이트 — 12/02 다섯 번째 구현 조각 (R02 안건 2 수용, 계약서 8장)
+
+- 목적: 삭제 요청을 접수하면 새 작업은 즉시 막고, 이미 수락된 작업의 결과는 계속 확인·보완할 수 있게 하며, 30일 보존 뒤 정리한다.
+- 구현(`app/lessons.py`): `deletion_impact`, `retire`, `close_retention_wait`, `purge_retired`. 새 테이블 `lesson_lifecycle`(없으면 ACTIVE, `DELETING`, `DELETED`). 영향 기준 `impact_ref`는 확정 버전·초안 세대·열린 초안·외부 게시 참조·진행 중 등록의 요약값이다.
+- **R03 결정:** (1) 진행 중인 등록은 더 이상 삭제를 거절하는 사유(`blockers`)가 아니라 영향받는 대상(`affected_refs`)이다. 기존 OpenAPI `Impact` 설명("active_registration이 있으면 관리 종료 불가")은 이 결정과 충돌해 고친다. (2) 삭제를 접수하면 열린 초안은 닫히고 레슨 본문·초안 조회는 `NOT_FOUND`가 된다. 반영본·명령 조회·늦은 관측 기록은 계속 허용한다. (3) 새 저장·확정·예약된 확정의 커밋은 `INVALID_PHASE`로 막는다. 다른 소유자에게는 `INVALID_PHASE`가 아니라 항상 `NOT_FOUND`다(존재 비노출). (4) 30일은 `close_retention_wait`가 호출될 때부터 센다. 진행 중이거나 결과가 열려 있는 등록이 하나라도 있으면 시작하지 않는다. 정리(`purge_retired`)는 초안·최신본·반영본을 지우고 `DELETED`로 바꾸며, 사용한 키 기록은 남긴다.
+- 시험 `tests/modules/app/test_l5_lesson_retire.py` 6건: 새 작업 차단과 결과 확인 유지, 재전송·충돌·30일 만료, 영향 변경·오래된 버전 거절, 예약된 확정의 커밋 차단, 다른 소유자, 보존 기간(1년 뒤에도 열린 결과가 있으면 유지, 30일 정각에 정리). 처음 시험에서 `retire`가 `base_revision`을 검사하지 않는 결함을 발견해 고쳤다. 변이 3가지(게이트 제거, 30일 무시, 영향 확인 생략)가 모두 감지됐다.
+- 결과: `dev.py test r03-app` 255건 통과(기존 210 + L1 9 + L2 18 + L3 4 + L4 8 + L5 6), `check-changes r03-app --base df007a9` 통과. 합성 데이터·임시 SQLite 기준이다.
+- 미구현·미확인: 레슨과 등록을 잇는 실제 연결이 제품에 없어 진행 중인 등록은 주입 가능한 훅(`active_registrations`)으로 받는다. 결과 미확인 업무가 "확인했거나 강사에게 직접 확인을 안내한 시점"을 훅이 어떻게 알려줄지는 통합 때 정한다. HTTP 경로(`GET deletion-impact`, `POST retirement`)와 정리 작업을 주기적으로 돌리는 스케줄러는 없다.

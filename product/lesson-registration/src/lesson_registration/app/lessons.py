@@ -40,6 +40,14 @@ CREATE TABLE IF NOT EXISTS lesson_applied (
     confirmed_at    TEXT NOT NULL,
     PRIMARY KEY (lesson_id, platform, object_kind)
 );
+CREATE TABLE IF NOT EXISTS lesson_lifecycle (
+    lesson_id            TEXT PRIMARY KEY,
+    owner_ref            TEXT NOT NULL,
+    state                TEXT NOT NULL,
+    retire_requested_at  TEXT NOT NULL,
+    retention_started_at TEXT,
+    deleted_at           TEXT
+);
 CREATE TABLE IF NOT EXISTS commands (
     command_id     TEXT PRIMARY KEY,
     owner_ref      TEXT NOT NULL,
@@ -68,6 +76,7 @@ def _view(row) -> dict:
 
 
 RECEIPT_DAYS = 30
+RETIRE_KIND = "lesson.retire"
 COMMIT_KIND = "lesson.commit"  # command kind of a confirm (matches the OpenAPI ExpiredReceipt.kind enum)
 RESERVATION_LEASE_SECONDS = 60  # R03 provisional: how long a reservation is treated as in progress
 _TIME = "%Y-%m-%dT%H:%M:%SZ"
@@ -106,10 +115,30 @@ class ConfirmRejected(AppError):
         self.reason = reason
 
 
+def _lifecycle(conn, lesson_id: str):
+    return conn.execute("SELECT * FROM lesson_lifecycle WHERE lesson_id=?", (lesson_id,)).fetchone()
+
+
+def _ensure_active(conn, lesson_id: str) -> None:
+    """Gate for new work: a lesson that is being deleted accepts no new save, confirm or registration."""
+    row = _lifecycle(conn, lesson_id)
+    if row is not None:
+        raise AppError("INVALID_PHASE", "lesson is being deleted")
+
+
+def _ensure_visible(conn, lesson_id: str) -> None:
+    """The lesson body and draft disappear from the owner's view as soon as deletion is requested."""
+    if _lifecycle(conn, lesson_id) is not None:
+        raise AppError("NOT_FOUND", "lesson not found")
+
+
 def _require_lesson(conn, owner: str, lesson_id: str) -> None:
     """A lesson exists for its owner only; any other caller gets the same answer as for a missing id."""
     if conn.execute("SELECT 1 FROM lesson_drafts WHERE lesson_id=? AND owner_ref=?", (lesson_id, owner)).fetchone() is None:
         raise AppError("NOT_FOUND", "lesson not found")
+    row = _lifecycle(conn, lesson_id)
+    if row is not None and row["state"] == "DELETED":
+        raise AppError("NOT_FOUND", "lesson not found")  # results stay checkable until the retention ends
 
 
 class StaleDraft(AppError):
@@ -126,9 +155,11 @@ class StaleDraft(AppError):
 
 
 class LessonDrafts:
-    def __init__(self, store: Store, clock: Clock) -> None:
+    def __init__(self, store: Store, clock: Clock, *, active_registrations=None) -> None:
         self.store = store
         self.clock = clock
+        # (owner, lesson_id) -> registration ids that were accepted and have not ended yet
+        self._active_registrations = active_registrations or (lambda owner, lesson_id: [])
         with self.store.connect() as conn:
             conn.executescript(LESSON_SCHEMA)
 
@@ -140,6 +171,7 @@ class LessonDrafts:
             if row is not None:
                 if row["owner_ref"] != owner:
                     raise AppError("NOT_FOUND", "lesson not found")  # same answer as a missing id: no existence leak
+                _ensure_active(conn, lesson_id)
                 if row["is_open"] and row["draft_generation"] == generation and row["content_json"] == _normalize(content):
                     return _view(row)  # saved already, only the response was lost: no further write
                 if row["draft_generation"] != draft_generation:
@@ -168,6 +200,7 @@ class LessonDrafts:
             row = conn.execute("SELECT * FROM lesson_drafts WHERE lesson_id=?", (lesson_id,)).fetchone()
             if row is None or row["owner_ref"] != owner:
                 raise AppError("NOT_FOUND", "lesson not found")
+            _ensure_visible(conn, lesson_id)
             if row["is_open"]:
                 return _view(row)
             latest = conn.execute("SELECT * FROM lesson_revisions WHERE lesson_id=?", (lesson_id,)).fetchone()
@@ -218,6 +251,7 @@ class LessonDrafts:
                     return {"outcome": "replay", "receipt": json.loads(prior["receipt_json"])}
                 if now < prior["lease_until"]:
                     return {"outcome": "pending", "command_id": prior["command_id"]}
+                _ensure_active(conn, lesson_id)
                 conn.execute("UPDATE commands SET lease_until=? WHERE command_id=? AND state='reserved'",
                              (_after_seconds(now, RESERVATION_LEASE_SECONDS), prior["command_id"]))  # take over
                 command_id = prior["command_id"]
@@ -225,6 +259,7 @@ class LessonDrafts:
                 if conn.execute("SELECT 1 FROM lesson_drafts WHERE lesson_id=? AND owner_ref=?",
                                 (lesson_id, owner)).fetchone() is None:
                     raise AppError("NOT_FOUND", "lesson not found")  # nothing is reserved for an impossible request
+                _ensure_active(conn, lesson_id)
                 command_id = new_id("command")
                 conn.execute(
                     "INSERT INTO commands(command_id, owner_ref, kind, request_key, request_digest, state,"
@@ -264,6 +299,7 @@ class LessonDrafts:
                                  (lesson_id, owner)).fetchone()
             if draft is None:
                 raise AppError("NOT_FOUND", "lesson not found")
+            _ensure_active(conn, lesson_id)
             latest = conn.execute("SELECT * FROM lesson_revisions WHERE lesson_id=?", (lesson_id,)).fetchone()
             current_revision = latest["revision"] if latest else 0
             conflicts = []
@@ -297,6 +333,8 @@ class LessonDrafts:
         with self.store.connect() as conn:
             row = conn.execute("SELECT * FROM lesson_revisions WHERE lesson_id=? AND owner_ref=?",
                                (lesson_id, owner)).fetchone()
+            if row is not None:
+                _ensure_visible(conn, lesson_id)
         if row is None:
             raise AppError("NOT_FOUND", "lesson not found")
         return {"lesson_id": lesson_id, "revision": row["revision"], "content": json.loads(row["content_json"])}
@@ -355,3 +393,98 @@ class LessonDrafts:
         return [{"platform": r["platform"], "object_kind": r["object_kind"], "registration_id": r["registration_id"],
                  "lesson_revision": r["lesson_revision"], "values": json.loads(r["values_json"]),
                  "confirmed_at": r["confirmed_at"]} for r in rows]
+
+    def deletion_impact(self, owner: str, lesson_id: str) -> dict:
+        """What a deletion request touches. Accepted work in progress is listed, it no longer refuses the request."""
+        with self.store.connect() as conn:
+            _require_lesson(conn, owner, lesson_id)
+            _ensure_visible(conn, lesson_id)
+            return self._impact(conn, owner, lesson_id)
+
+    def _impact(self, conn, owner: str, lesson_id: str) -> dict:
+        draft = conn.execute("SELECT * FROM lesson_drafts WHERE lesson_id=?", (lesson_id,)).fetchone()
+        latest = conn.execute("SELECT revision FROM lesson_revisions WHERE lesson_id=?", (lesson_id,)).fetchone()
+        refs = [{"kind": "active_registration", "ref": ref} for ref in self._active_registrations(owner, lesson_id)]
+        if draft["is_open"]:
+            refs.append({"kind": "open_draft", "ref": draft["edit_id"]})
+        for row in conn.execute("SELECT * FROM lesson_applied WHERE lesson_id=? ORDER BY platform, object_kind",
+                                (lesson_id,)):
+            refs.append({"kind": "external_post",
+                         "ref": f"{row['platform']}:{row['object_kind']}:{row['registration_id']}"})
+        state = {"revision": latest["revision"] if latest else 0, "generation": draft["draft_generation"],
+                 "refs": sorted(f"{r['kind']}={r['ref']}" for r in refs)}
+        return {"impact_ref": digest(state), "blockers": [], "affected_refs": refs}
+
+    def retire(self, owner: str, lesson_id: str, *, request_key: str, base_revision: int, impact_ref: str) -> dict:
+        now = self.clock.now()
+        request_digest = digest({"kind": RETIRE_KIND, "lesson_id": lesson_id, "base_revision": base_revision,
+                                 "impact_ref": impact_ref})
+        with self.store.connect() as conn, tx(conn):
+            prior = conn.execute("SELECT * FROM commands WHERE owner_ref=? AND kind=? AND request_key=?",
+                                 (owner, RETIRE_KIND, request_key)).fetchone()
+            if prior is not None:
+                if prior["request_digest"] != request_digest:
+                    raise AppError("IDEMPOTENCY_CONFLICT", "request_key reused with a different request")
+                return json.loads(prior["receipt_json"])
+            _require_lesson(conn, owner, lesson_id)
+            _ensure_active(conn, lesson_id)
+            latest = conn.execute("SELECT revision FROM lesson_revisions WHERE lesson_id=?", (lesson_id,)).fetchone()
+            current_revision = latest["revision"] if latest else 0
+            if base_revision != current_revision:
+                raise StaleDraft([{"field": "base_revision", "expected": base_revision, "current": current_revision}],
+                                 has_open_draft=bool(conn.execute("SELECT is_open FROM lesson_drafts WHERE lesson_id=?",
+                                                                  (lesson_id,)).fetchone()["is_open"]))
+            impact = self._impact(conn, owner, lesson_id)
+            if impact["impact_ref"] != impact_ref:
+                raise AppError("APPROVAL_INVALID", "the deletion impact changed; review it again")
+            conn.execute("INSERT INTO lesson_lifecycle(lesson_id, owner_ref, state, retire_requested_at)"
+                         " VALUES (?,?,?,?)", (lesson_id, owner, "DELETING", now))
+            conn.execute("UPDATE lesson_drafts SET is_open=0, updated_at=? WHERE lesson_id=?", (now, lesson_id))
+            command_id = new_id("command")
+            receipt = {"command_id": command_id, "lesson_id": lesson_id, "state": "retired"}
+            conn.execute(
+                "INSERT INTO commands(command_id, owner_ref, kind, request_key, request_digest, state, receipt_json,"
+                " created_at, confirmed_at, expires_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                (command_id, owner, RETIRE_KIND, request_key, request_digest, "committed", json.dumps(receipt), now,
+                 now, _expires_at(now)))
+        return receipt
+
+    def close_retention_wait(self, owner: str, lesson_id: str) -> bool:
+        """Start the 30-day retention count once every accepted work has ended and no result is left open.
+
+        ``active_registrations`` must list work that is still running or whose result is unknown and has not been
+        confirmed or handed back to the teacher. While it is not empty nothing is counted. Returns whether the count
+        is running.
+        """
+        now = self.clock.now()
+        with self.store.connect() as conn, tx(conn):
+            row = _lifecycle(conn, lesson_id)
+            if row is None or row["owner_ref"] != owner:
+                raise AppError("NOT_FOUND", "lesson not found")
+            if self._active_registrations(owner, lesson_id):
+                return False
+            if row["retention_started_at"] is None:
+                conn.execute("UPDATE lesson_lifecycle SET retention_started_at=? WHERE lesson_id=?", (now, lesson_id))
+            return True
+
+    def purge_retired(self) -> int:
+        """End of retention: delete the drafts, latest copy and applied copy of lessons whose 30 days have passed.
+
+        The lesson becomes DELETED. Used-key records in ``commands`` are kept (they follow the receipt policy).
+        """
+        now = self.clock.now()
+        purged = 0
+        with self.store.connect() as conn, tx(conn):
+            due = conn.execute("SELECT lesson_id FROM lesson_lifecycle WHERE state='DELETING'"
+                               " AND retention_started_at IS NOT NULL").fetchall()
+            for row in due:
+                started = conn.execute("SELECT retention_started_at FROM lesson_lifecycle WHERE lesson_id=?",
+                                       (row["lesson_id"],)).fetchone()["retention_started_at"]
+                if now < _expires_at(started):
+                    continue
+                for table in ("lesson_drafts", "lesson_revisions", "lesson_applied"):
+                    conn.execute(f"DELETE FROM {table} WHERE lesson_id=?", (row["lesson_id"],))
+                conn.execute("UPDATE lesson_lifecycle SET state='DELETED', deleted_at=? WHERE lesson_id=?",
+                             (now, row["lesson_id"]))
+                purged += 1
+        return purged
