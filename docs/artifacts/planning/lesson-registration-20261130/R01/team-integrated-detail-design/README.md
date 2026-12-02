@@ -17,12 +17,16 @@ R02/R03의 신규 업무 차단·기존 결과 확인 의견 수용. 레슨 일�
 - 레슨 ACTIVE → DELETED 기본(정확 수락 및 논리 종료 조건 동일 TX05A); 실제 필요한 미완료 논리 작업만 DELETING 경유. K-101/K-007/K-102는 독립 필요 확인 시 조건부, K02는 미완료일 때만. 하위 데이터·관계 일괄 제거 금지.
 - ST13/ST14 자체 존재/관계 상태와 부모 ACTIVE에 따른 일반 이용 가능성 분리; 실제 이용은 합성 게이트. 기존 연결 보존은 새 관계 권한이 아니다. 독점 대상 재연결 시 정확 이전 종료/참조 보호/새 명시 연결·token; 다른 레슨·외부 대상 불변.
 - 기존 수락 업무의 고정 범위·근거·미해결 claim 보호, 실제 권한 상실 즉시 차단. 근거 파기 필요 시 판단 한계 명시. 물리 폐기는 필요한 대상별 별도 정책 H04. 레슨 복구 기능 추가 안 함.
-- 물리 후보 9관계/97컬럼, 40논리 API, 7TX, 16상태축/62전이 항목 유지. 미커밋 98번째 컬럼 safety_anchors와 타이머 제안 철회. DDL v0.11 유지, dictionary/exchange 설명/계약 갱신. 수량이 최소임을 입증하지 않음.
+- 물리 후보 9관계/97컬럼, 40논리 API, 7TX, 16상태축/62전이 항목 유지. 미커밋 98번째 컬럼 safety_anchors와 타이머 제안 철회. DDL v0.11 기반 통합 후보에 DR-01/02 CHECK 1개 변경, dictionary/exchange 및 계약 동기화. 수량이 최소임을 입증하지 않음.
 
 ## 활성 파일
 
-[정책·48개 객체 생애주기·판단·검증 원장](lifecycle-v03.json) · [스토리/동작/상태/흐름](semantics-v03.json) · [논리 계약](contract-v03.json) · [추적](trace-v03.json) · [물리 데이터 사전](dictionary-v03.json) · [교환 스키마](exchange-v03.json) · [R04 28장면](R04-INTERACTION-CHECKLIST.md) · [고정 DDL](https://github.com/ik-e/chaja-you/blob/a478488e00cef99276b5478e05154b44ab4c2549/docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-independent-native-schema-v11.sql)
+[정책·48개 객체 생애주기·판단·검증 원장](lifecycle-v03.json) · [스토리/동작/상태/흐름](semantics-v03.json) · [논리 계약](contract-v03.json) · [추적](trace-v03.json) · [물리 데이터 사전](dictionary-v03.json) · [교환 스키마](exchange-v03.json) · [R04 28장면](R04-INTERACTION-CHECKLIST.md) · [활성 통합 DDL](native-schema-v03.sql)
 
 ## 검증 및 잔여
 
 이번 선택 의미 모형 18/18, 구조/참조 검사 20/20 실행 통과. 48개 객체·기존 action/axis refs, 9/97 DDL/사전 일치, 조건부 정리·직접 종료, 보호·파기 구분. 실제 PG/HTTP/browser/provider, 공식 전체 JSON Schema/모든 경로 검증 미실행. 기존 R02 26건/v0.2 65건 재실행 아님. 다음 API/TX/컴포넌트 계약과 실제 저장·권한/동시성·R04 화면 확인. 데이터별 폐기 조건 H04, H06 실제 외부, IF 직접 ACK 대기. LC 승인으로 D05 제품 계약 변경 승인까지 추정하지 않음.
+
+## DR/RC 집중 보완
+
+[초안·종료/수락 경합·집계 검증 원장](DRAFT-RETIREMENT-REPAIR-20261202.md) · [합성 계약 회귀 검사](check-v03-draft.cjs). DR-01/02 A10 legacy NULL read와 A11 엄격한 저장/응답 분리, 첫 실제 유효 저장(동일 내용 포함) 토큰·세대·영수증 원자 확립. 통제된 이관만 NULL 열린 DRAFT 허용; DB CHECK는 닫힌 초안의 토큰을 금지, 정상 쓰기 불변식은 제한된 gateway가 강제. RC-01~03 실제 DB·API·UI·업무 연결 시험 미완료. 제품 소스 및 main 미변경.

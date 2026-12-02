@@ -9,7 +9,7 @@
     "status": "independent candidate"
   },
   "inputs": {
-    "ddl": "https://github.com/ik-e/chaja-you/blob/a478488e00cef99276b5478e05154b44ab4c2549/docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-independent-native-schema-v11.sql",
+    "ddl": "native-schema-v03.sql",
     "structures": "https://github.com/ik-e/chaja-you/blob/a478488e00cef99276b5478e05154b44ab4c2549/docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-independent-native-structures-v11.json",
     "exchange": "exchange-v03.json",
     "contract": "contract-v03.json"
@@ -20,7 +20,7 @@
     "legacy_compatibility_included": false,
     "minimum_proven": false,
     "columns": 97,
-    "decision": "No additional retention/safety column or relation justified by LC approval. Prior uncommitted 98-column candidate abandoned."
+    "decision": "No additional retention/safety column or relation justified by LC approval. Prior uncommitted 98-column candidate abandoned. DR-01/02: one CHECK loosened for controlled legacy NULL migration, native write invariant enforced by restricted gateway; no legacy-only column/table, no change in counts."
   },
   "tables": [
     {
@@ -257,7 +257,7 @@
           "allowed_values": "integer 0..9007199254740991; lossless JSON number in candidate; server-managed generation/number; no wrap",
           "sample": 2,
           "default_or_generation": "0",
-          "change_contract": "positive when DRAFT present; retained monotonic across discard/new incarnation; increment only actual scoped change/discard; no-change/replay no rotation",
+          "change_contract": "positive when DRAFT present; retained monotonic across discard/new incarnation; increment only actual scoped change/discard; no-change/replay no rotation; first valid legacy NULL token establishment is actual metadata change, one increment; replay/stale/failed no increment.",
           "constraints": [
             "CHECK (draft_generation >= 0)",
             "CHECK (draft_generation <= 9007199254740991)"
@@ -271,15 +271,15 @@
           "type": "text",
           "requiredness": "nullable_or_conditional",
           "meaning": "최근 실제 편집 저장 요청 식별; 영수증과 구별",
-          "allowed_values": "opaque exact Unicode string length 1..64 code points; no UUID or trim normalization; NULL if absent",
+          "allowed_values": "opaque exact Unicode string length 1..64 code points; no normalization; NULL if no DRAFT or verified controlled legacy import",
           "sample": "save-attempt-a",
           "default_or_generation": "none; supplied by authorized writer",
-          "change_contract": "atomic with actual current DRAFT change; absent iff no DRAFT; no-change preserves token; current locator only, historical proof from existing DRAFT_SAVE receipt",
+          "change_contract": "Atomic actual current DRAFT change; first valid save of imported open NULL draft establishes actual token and increments generation once even if content/basis equal, changed=true, same edit_id, receipt atomic. After token established no-change preserves token. No direct writes, fabricated old token, or NULL introduction by normal saves; historical proof only exact receipt.",
           "constraints": [
             "CHECK NULL or char_length 1..64"
           ],
           "schema_ref": null,
-          "condition": "required whenever DRAFT exists; exact successful save token; absent with DRAFT absent; gateway enforces",
+          "condition": "No DRAFT => NULL (DDL). Open DRAFT => non-null on normal saves; verified controlled legacy migration may import NULL until first valid save. Gateway and restricted privileges mandatory; strict native constraint can be reinstated only after verified zero legacy rows and import closed.",
           "basis": "D01~D12; common and R02 detailed contracts"
         },
         {
@@ -338,7 +338,7 @@
         "UNIQUE (owner_id, lesson_id)",
         "FOREIGN KEY (owner_id) REFERENCES accounts(account_id)",
         "CHECK (NOT (copies ? 'LATEST') OR latest_change_no > 0)",
-        "CHECK ((last_save_token IS NOT NULL) = (copies ? 'DRAFT'))",
+        "CHECK ((copies ? 'DRAFT') OR last_save_token IS NULL)",
         "CHECK (NOT (copies ? 'DRAFT') OR draft_generation > 0)",
         "U13: pre-admission conflict derives from exact confirmed RESERVED retirement/unlink command under owner/canonical lock; no duplicated gate column. DELETING/DELETED authoritative after acceptance. DELETED only after required logical closure independently evidenced, not physical purge.",
         "레슨 관리 종료: LC-02/03/04. 원자적으로 관리 종료 조건을 충족하면 K-005/K-024/K-008/K-006을 TX05A 동일 커밋에서 처리하여 ACTIVE→DELETED; 실제로 필요한 논리 정리가 남을 때만 DELETING 후 확인하여 DELETED. 신규 저장·준비·변경 수락·일반 관리·새 연결/자료 참조 차단. 기존 저장본·관리 연결·자료 참조는 부모가 비활성이므로 일반 사용 불가이며 원래 사실/값/토큰을 일률 제거하지 않는다. 정확 필요·의존성이 확인된 하위 처리만 조건부 수행. 기존 수락 업무는 고정 승인 범위와 실제 현재 권한·안전·permit·claim으로만 진행, 권한 상실 즉시 차단. 기존 업무 결과와 관측 근거 유지, 외부 삭제·물리 파기·복구 독립. 레슨 자체 재활성화 미지원.",
@@ -2122,7 +2122,7 @@
     "restricted transaction gateway: no ordinary direct DML. JSON/array cross-row refs, canonical claims, exact history order/qualification and no-secret rules need actual privilege/transaction proof.",
     "Independent native work/goal/effect IDs; accepted input references frozen selection and per-goal immutable approval; no historical source/registration alias required. FC01~07 remain.",
     "RQ08: explicit preaccept reprepare/terminate/override removal, immutable receipt before stale check, exact discovery and direct route, no auto account unlink cascade. Current state is not historical command receipt.",
-    "Exact command kind, immutable receipt projection; independent proof before link; open DRAFT requires save token; positive usable material.",
+    "Exact command kind, immutable receipt projection; independent proof before link; new/normal saved open DRAFT requires save token; controlled verified legacy NULL import is the sole exception; positive usable material.",
     "U08 exact work selection and actual route eligibility server-validated; generic support view not permission. Multi-lesson selection independent work groups, no new relation; preaccept end not accepted outcome, one admission set per work.",
     "U09 exact verified field requirements/precedence/guarded price and compact provenance within existing preparation/accepted_inputs JSONB; no duplicate values or archive; explicit reuse through existing copy-save CAS/receipt; source/rule/rights/impact recheck before admission.",
     "U10: no works.approval in default same-transaction explicit approval/admission; history APPROVAL/CONSENT + accepted_inputs.approved_scope_ref suffice. H03 separate waiting stage inactive, no speculative storage. One works.accepted_at for same atomic admitted set, per-goal admission evidence only.",
@@ -2133,7 +2133,8 @@
     "CP-11 / LC-01–04 approved R01. LESSON_RETIRE: 현재 정확 owner/impact/revision/명시 승인과 보호 조건을 canonical→owner→정확 대상 잠금에서 재검증. 확인된 RESERVED만 실제 경합 신규 사용을 제한; GET/미승인 요청은 차단하지 않음. 기존 수락 업무 자체는 affected_refs이지 blocker 아님. 고정 승인 입력·필요 참조·실제 권한의 독립 처리가 가능하면 K-005/K-024와 관리 종료를 원자 수락. 실제 불가/충돌/기준 변경은 해당 범위 거절 또는 보류; 불명 명령 fence 유지. 계정 삭제/연결 해제 별도. 레슨 관리 종료: LC-02/03/04. 원자적으로 관리 종료 조건을 충족하면 K-005/K-024/K-008/K-006을 TX05A 동일 커밋에서 처리하여 ACTIVE→DELETED; 실제로 필요한 논리 정리가 남을 때만 DELETING 후 확인하여 DELETED. 신규 저장·준비·변경 수락·일반 관리·새 연결/자료 참조 차단. 기존 저장본·관리 연결·자료 참조는 부모가 비활성이므로 일반 사용 불가이며 원래 사실/값/토큰을 일률 제거하지 않는다. 정확 필요·의존성이 확인된 하위 처리만 조건부 수행. 기존 수락 업무는 고정 승인 범위와 실제 현재 권한·안전·permit·claim으로만 진행, 권한 상실 즉시 차단. 기존 업무 결과와 관측 근거 유지, 외부 삭제·물리 파기·복구 독립. 레슨 자체 재활성화 미지원. 일반 이용 가능성은 부모 계정 ACTIVE, 레슨 ACTIVE, 정확 ST13 저장본 존재/ST14 해당 관계 존재, 실제 권한 등 각 해당 조건의 합성 판단. ST13은 레슨별 저장 슬롯의 유효 존재, ST14는 명시 관계 자체의 존재·종료를 나타내며 부모 비활성으로 각각 ABSENT/UNLINKED를 자동 기록하지 않는다. 종료 레슨의 보존된 연결/반영값은 일반 관리에 노출·활용하지 않음. 다른 활성 레슨에 독점 대상을 연결할 때는 정확 이전 관리 관계 종료/보호 참조/현재 권한을 검증하고 명시 연결로 새 incarnation을 생성; 암묵 재배정·옛 반영값 재사용 금지. 공유 대상의 다른 활성 관계 불변. CP-12 / LC-05 approved R01. LC-05 / CP-12: 논리 삭제는 파기 의무나 보존 만료를 자동 발생시키지 않는다. 레슨 결과의 일괄 30일 정책 미채택. 실제 물리 폐기가 필요한 데이터별로 처리 목적, 권리·법적 의무, 유효/보호 참조, 백업, 보안, 미해결 효과/명령·키와 근거를 평가하여 필요한 범위·기간·접근·파기 검증 조건을 확정한다. 정당한 필요가 끝난 개인정보·자료를 무기한 유지하지 않음. 승인 입력/결과/확인 근거와 정확 claim을 임의 파기 금지; 필요하면 독립적으로 성립하는 최소 근거를 보호하고 불가피한 근거 소실은 확인 불가로 표시, 이전과 같은 증명 또는 재실행 허가로 간주하지 않음. 직접 확인 안내는 실제 결과/claim 해제 근거가 아님. 기존 CP-14 인증 비밀 즉시 차단 및 실제 폐기 유지; 기존 명령 영수증/만료키 계약은 해당 계약에만 적용. 일반 물리 폐기 활성화 H04 HOLD; 법/백업/권리 세부 정책 별도.",
     "U15 native excludes legacy aliases and whole historical lesson; transition separate. Exact minimum distinct accepted DRAFT_SAVE receipt per U05, no normalization. Prior QUERY and MEASUREMENT typed scope enforced by gateway; actual PG/load pending.",
     "일반 이용 가능성은 부모 계정 ACTIVE, 레슨 ACTIVE, 정확 ST13 저장본 존재/ST14 해당 관계 존재, 실제 권한 등 각 해당 조건의 합성 판단. ST13은 레슨별 저장 슬롯의 유효 존재, ST14는 명시 관계 자체의 존재·종료를 나타내며 부모 비활성으로 각각 ABSENT/UNLINKED를 자동 기록하지 않는다. 종료 레슨의 보존된 연결/반영값은 일반 관리에 노출·활용하지 않음. 다른 활성 레슨에 독점 대상을 연결할 때는 정확 이전 관리 관계 종료/보호 참조/현재 권한을 검증하고 명시 연결로 새 incarnation을 생성; 암묵 재배정·옛 반영값 재사용 금지. 공유 대상의 다른 활성 관계 불변.",
-    "LC-05 / CP-12: 논리 삭제는 파기 의무나 보존 만료를 자동 발생시키지 않는다. 레슨 결과의 일괄 30일 정책 미채택. 실제 물리 폐기가 필요한 데이터별로 처리 목적, 권리·법적 의무, 유효/보호 참조, 백업, 보안, 미해결 효과/명령·키와 근거를 평가하여 필요한 범위·기간·접근·파기 검증 조건을 확정한다. 정당한 필요가 끝난 개인정보·자료를 무기한 유지하지 않음. 승인 입력/결과/확인 근거와 정확 claim을 임의 파기 금지; 필요하면 독립적으로 성립하는 최소 근거를 보호하고 불가피한 근거 소실은 확인 불가로 표시, 이전과 같은 증명 또는 재실행 허가로 간주하지 않음. 직접 확인 안내는 실제 결과/claim 해제 근거가 아님. 기존 CP-14 인증 비밀 즉시 차단 및 실제 폐기 유지; 기존 명령 영수증/만료키 계약은 해당 계약에만 적용. 일반 물리 폐기 활성화 H04 HOLD; 법/백업/권리 세부 정책 별도."
+    "LC-05 / CP-12: 논리 삭제는 파기 의무나 보존 만료를 자동 발생시키지 않는다. 레슨 결과의 일괄 30일 정책 미채택. 실제 물리 폐기가 필요한 데이터별로 처리 목적, 권리·법적 의무, 유효/보호 참조, 백업, 보안, 미해결 효과/명령·키와 근거를 평가하여 필요한 범위·기간·접근·파기 검증 조건을 확정한다. 정당한 필요가 끝난 개인정보·자료를 무기한 유지하지 않음. 승인 입력/결과/확인 근거와 정확 claim을 임의 파기 금지; 필요하면 독립적으로 성립하는 최소 근거를 보호하고 불가피한 근거 소실은 확인 불가로 표시, 이전과 같은 증명 또는 재실행 허가로 간주하지 않음. 직접 확인 안내는 실제 결과/claim 해제 근거가 아님. 기존 CP-14 인증 비밀 즉시 차단 및 실제 폐기 유지; 기존 명령 영수증/만료키 계약은 해당 계약에만 적용. 일반 물리 폐기 활성화 H04 HOLD; 법/백업/권리 세부 정책 별도.",
+    "DR-01/02: verified legacy import is controlled, not ordinary API; no fabricated token or arbitrary NULL native draft. Gate normal writes and enforce no token regression; validate migration provenance and restrict direct DML. Restore stronger CHECK only when no legacy NULL remains and import is closed."
   ],
   "holds": [
     "Actual PostgreSQL DDL, restricted writer privileges, typed validation and lock/load NOT_RUN.",
