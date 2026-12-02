@@ -24,6 +24,8 @@ jobs:
         run: python -m unittest discover -s tools -p test_reference_navigation.py -v
       - name: Validate task-scoped working context
         run: python tools/work_context.py --check
+      - name: Test selective reading and explicit reuse
+        run: python -m unittest discover -s tools -p test_work_context.py -v
       - name: Validate canonical artifacts and projections
         run: python tools/project_docs.py --check
       - name: Check Markdown range syntax in submission and current design

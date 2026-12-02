@@ -15,11 +15,11 @@
   "policy": {
     "navigation_only": true,
     "execution_authority": "CURRENT의 활성 Phase/TASK 및 권한 있는 사람의 승인만 실행 허용을 정한다. RB-03·DEV-BASELINE 참조는 구현 재개, 외부 실행, IF ACK, 제품 수용 또는 최종 승인이 아니다.",
-    "startup": "현재 상태·실제 활성 Phase·해당 TASK/intent, 공통 및 해당 TASK 필수 입력의 관련 항목만 기본 열람한다. 다른 TASK·담당 안내·전체 catalog·이력·제출 자료를 자동 확장하지 않는다.",
-    "precedence": "현행 채택 정책과 명시 승인 범위가 이전 후보·역사 문구보다 우선한다. 충돌 시 CURRENT와 사람 결정 및 고정 원본 적용 역할을 대조하고 owner/R01에 확인한다. TASK 목적·책임·완료 조건은 임의 변경하지 않는다.",
-    "legacy_inputs": "기존 TASK inputs/references, prior_task_refs, existing_work_refs는 배정 당시 출처 및 선택 근거이다. 아래 지정된 현행 필수 입력 외에는 근거·영향·미충족 의무 확인 시 필요한 부분만 조회한다. 원본 및 기존 의무는 폐기하지 않는다.",
+    "startup": "현재 상태·실제 활성 Phase·해당 TASK/intent, 공통 및 해당 TASK 필수 입력의 관련 항목만 기본 열람한다. 다른 TASK·담당 안내·전체 catalog·이력·제출 자료를 자동 확장하지 않는다. 원본의 sections가 지정된 경우 필요한 JSON 항목만 --extract SOURCE로 추출하고, 원래 역사 문서 전체를 기본 컨텍스트로 사용하지 않는다. required_when=true인 그룹은 해당 질문을 처리할 때 필요한 조건부 필수 입력이다.",
+    "precedence": "현행 채택 정책과 명시 승인 범위가 이전 후보·역사 문구보다 우선한다. 충돌 시 CURRENT와 사람 결정 및 고정 원본 적용 역할을 대조하고 owner/R01에 확인한다. TASK 목적·책임·완료 조건은 임의 변경하지 않는다. RB-03이 명시적으로 재사용하는 고정 독립 원본은 지정된 적용 항목만 사용하며 이전 상태·저장 스키마·wire·실행 권한은 제외한다. semantics-v03은 전체 의미 원장이 아니라 변경분이므로 정확한 원래 ID를 확인해야 한다.",
+    "legacy_inputs": "기존 TASK inputs/references, prior_task_refs, existing_work_refs는 배정 당시 출처 및 선택 근거이다. 아래 지정된 현행 필수 입력 외에는 근거·영향·미충족 의무 확인 시 필요한 부분만 조회한다. 원본 및 기존 의무는 폐기하지 않는다. Phase/TASK/intent의 원래 배정 경로와 고정 문서의 당시 NOT_RUN·미병합 표기는 현재 상태가 아니다. 현재 적용 기준은 state 및 현행 pin의 역할로 확인한다.",
     "maintenance": "활성 Phase/TASK, 채택 baseline, 의존 변경 시 원장을 CURRENT와 함께 검토한다. 새 활성 TASK에는 필수·선택 입력을 지정하며 미등록/불일치 시 이전 자료 자동 탐색 대신 작업 경계를 확인한다. 사람/owner 원본과 고정 pin은 별도 근거 없이 변경하지 않는다.",
-    "archive": "docs/archive/, 미채택 후보, 이전 설계, 조사·회의 원문은 명시적 비교·근거·원인 분석 시에만 조회한다. 명시 유지된 기존 불변조건은 현행 계약 및 catalog 지정 역할만 사용한다."
+    "archive": "docs/archive/, 미채택 후보, 이전 설계, 조사·회의 원문은 명시적 비교·근거·원인 분석 시에만 조회한다. 명시 유지된 기존 불변조건은 현행 계약 및 catalog 지정 역할만 사용한다. archive 원본은 별도 분류에서 선택할 수 있지만 기본 필수 입력으로 승격하지 않는다. archive 참조는 조사·비교 근거이며 현행 채택 계약을 대신하지 않는다."
   },
   "live_common": [
     "AGENTS.md",
@@ -34,7 +34,9 @@
     "policy",
     "copies",
     "interfaces",
-    "review"
+    "review",
+    "assignment",
+    "evaluation"
   ],
   "sources": {
     "planning": {
@@ -70,7 +72,7 @@
     "review": {
       "source": "state",
       "key": "detail_review",
-      "purpose": "RB-03 검토 지정 및 승인·실행 제한"
+      "purpose": "RB-03 검토 지정 및 승인·실행 제한. 문서의 당시 NOT_RUN/ACK는 고정 이력이며 현재 보고 상태는 current.json의 reference_navigation을 확인한다."
     },
     "contract": {
       "source": "placement",
@@ -85,7 +87,7 @@
     "semantics": {
       "source": "placement",
       "key": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/semantics-v03.json",
-      "purpose": "사용자·시스템 동작·상태·흐름"
+      "purpose": "사용자·시스템 동작·상태·흐름. 변경분 중심 원장이므로 변경되지 않은 정확 항목은 process/stories/flows/states 등의 원래 고정 출처를 선택한다."
     },
     "trace": {
       "source": "placement",
@@ -140,17 +142,17 @@
     "flows": {
       "source": "catalog",
       "key": "J04",
-      "purpose": "흐름 의존 상세"
+      "purpose": "변경되지 않은 기본 흐름의 정확 ID·전제/순서. v03 변경분 우선."
     },
     "states": {
       "source": "catalog",
       "key": "J05",
-      "purpose": "상태 전이 상세"
+      "purpose": "변경되지 않은 기본 상태 전이. v03 변경분 우선."
     },
     "stories": {
       "source": "catalog",
       "key": "J06",
-      "purpose": "사용자 스토리 원장"
+      "purpose": "semantics-v03가 변경하지 않은 기본 사용자 스토리의 정확 ID·SVO·조건. v03 변경분 우선."
     },
     "amendments": {
       "source": "catalog",
@@ -170,7 +172,7 @@
     "platform_evidence": {
       "source": "catalog",
       "key": "J10",
-      "purpose": "플랫폼별 근거와 미확인; 활성화 아님"
+      "purpose": "7개 플랫폼 4업무 기능 근거; 필드별 규격 원장 아님. 실행 승인 아님."
     },
     "error_policy": {
       "source": "catalog",
@@ -190,7 +192,7 @@
     "legacy_wire": {
       "source": "catalog",
       "key": "WIRE",
-      "purpose": "명시 유지된 H6/H8 등 조건·이전 코드 대조"
+      "purpose": "명시 유지된 H6/H8 등 조건만 대조. 기존 API 전체 또는 구현 방향 승격 금지."
     },
     "legacy_ib": {
       "source": "catalog",
@@ -256,6 +258,137 @@
       "source": "placement",
       "key": "docs/artifacts/planning/lesson-registration-20261130/R01/development-environment/R05-LOCAL-GUIDE.md",
       "purpose": "R05 역할 기술·경로·재현 절차만; 당시 Phase/TASK는 이력"
+    },
+    "structures": {
+      "source": "placement",
+      "key": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-independent-native-structures-v11.json",
+      "purpose": "RB-03 명시 참조: 필드 의미·유형·공통/고유·정보 준비의 설명 자료만. Store_*와 dictionary가 저장 계약 우선.",
+      "sections": [
+        "field_catalog"
+      ],
+      "reuse_authority": {
+        "source": "contract",
+        "pointer": [
+          "active_files",
+          "structures"
+        ],
+        "match": "url"
+      }
+    },
+    "process": {
+      "source": "placement",
+      "key": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r03-independent-service-process-detail.json",
+      "purpose": "semantics-v03가 변경하지 않은 정확 동작·전이·객체·업무 경계의 기준. 변경 항목은 v03과 공통 정책 우선.",
+      "sections": [
+        "objects",
+        "actions",
+        "transitions",
+        "transaction_boundaries",
+        "shared_hold_flows",
+        "overlay_precedence"
+      ],
+      "reuse_authority": {
+        "source": "semantics",
+        "pointer": [
+          "source",
+          1
+        ],
+        "match": "pin"
+      }
+    },
+    "external_registry": {
+      "source": "placement",
+      "key": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r05-independent-external-integration.json",
+      "purpose": "RB-03의 명시 목표·규칙·증거 predicate 등록부. 실제 지원/위임/실행 전부 HOLD. 기존 wire는 자동 적용하지 않음.",
+      "sections": [
+        "goals",
+        "platforms",
+        "supplemental",
+        "predicates",
+        "common_overlay",
+        "holds",
+        "field_trace_counts"
+      ],
+      "reuse_authority": {
+        "source": "contract",
+        "pointer": [
+          "external_contract_integration",
+          "authority",
+          "registry"
+        ],
+        "match": "url"
+      }
+    },
+    "ops_evaluation": {
+      "source": "placement",
+      "key": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r01-independent-operations-evaluation-v01.json",
+      "purpose": "U15 명시 재사용 평가·운영 기준의 관측/시험/필수 조건. 실제 측정·목표·운영 활성화 아님.",
+      "sections": [
+        "service_criteria",
+        "metric_trace",
+        "evidence_groups",
+        "scenarios",
+        "matrix",
+        "storage_contracts",
+        "numeric_targets",
+        "response_modes",
+        "operation_rules",
+        "product_gate_ids"
+      ],
+      "reuse_authority": {
+        "source": "contract",
+        "pointer": [
+          "value_evaluation_boundary",
+          "current"
+        ],
+        "match": "basename"
+      }
+    },
+    "purpose_base": {
+      "source": "placement",
+      "key": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r01-independent-purpose-first-v11.json",
+      "purpose": "trace-v03의 named boundary 원래 의미 확인. 바뀌지 않은 해당 항목만; RB-03 우선."
+    },
+    "native_trace": {
+      "source": "placement",
+      "key": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r01-independent-native-trace-v11.json",
+      "purpose": "semantics-v03 명시 기존 trace; 변경되지 않은 관련 ID만 비교."
+    },
+    "native_semantics": {
+      "source": "placement",
+      "key": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r01-independent-native-schema-v11.json",
+      "purpose": "semantics-v03 명시 원본; 의미 변경 범위 확인만, 저장/wire는 v03 우선."
+    },
+    "transition_history": {
+      "source": "placement",
+      "key": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/R01-INDEPENDENT-TRANSITION-BOUNDARY-V11.md",
+      "purpose": "기존 구현·이관 영향 확인만; 현재 실행/이관 승인 아님."
+    },
+    "platform_field_trace": {
+      "source": "archive",
+      "key": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-nine-platform-trace.json",
+      "purpose": "R05 registry의 원래 필드 조사 추적 근거. 기존 9개 플랫폼 중 현행 7개 그룹만 조회; 보고된 필수값은 현재 native validation 또는 지원 확정이 아님.",
+      "sections": [
+        "rows"
+      ],
+      "row_filter": {
+        "section": "rows",
+        "field": "platform",
+        "values": [
+          "kmong",
+          "taling",
+          "soomgo",
+          "prompie",
+          "mule",
+          "hiphopplaya",
+          "hiphople"
+        ]
+      }
+    },
+    "assignment": {
+      "source": "catalog",
+      "key": "ASSIGN",
+      "purpose": "12/1 R01 전원 통합 검토 배정: 공통·본인 상세·IF·SV 4개 범위 모두; 현재 단계/승인/ACK는 CURRENT 우선."
     }
   },
   "tasks": {
@@ -271,7 +404,6 @@
         "ddl",
         "lifecycle",
         "ui",
-        "evaluation",
         "error_policy"
       ],
       "optional": [
@@ -280,12 +412,8 @@
             "concepts",
             "definitions",
             "actions",
-            "flows",
-            "states",
-            "stories",
             "amendments",
-            "refinements",
-            "overlay"
+            "refinements"
           ],
           "when": "공통 의미·추적 근거 또는 충돌 확인"
         },
@@ -322,6 +450,42 @@
             "submission"
           ],
           "when": "멘토링·발표·공식 제출 준비"
+        },
+        {
+          "ids": [
+            "process",
+            "stories",
+            "flows",
+            "states",
+            "overlay",
+            "native_trace",
+            "native_semantics",
+            "purpose_base"
+          ],
+          "when": "semantics-v03 변경분 외 정확한 원래 동작·스토리·흐름·상태·boundary 판단",
+          "required_when": true
+        },
+        {
+          "ids": [
+            "structures",
+            "external_registry",
+            "platform_field_trace"
+          ],
+          "when": "필드 카탈로그·외부 목표/제약 및 조사 추적 검토",
+          "required_when": true
+        },
+        {
+          "ids": [
+            "ops_evaluation"
+          ],
+          "when": "U15 운영·측정·수용 조건 검토",
+          "required_when": true
+        },
+        {
+          "ids": [
+            "transition_history"
+          ],
+          "when": "기존 구현 이관 영향 확인"
         }
       ]
     },
@@ -333,7 +497,8 @@
         "ddl",
         "exchange",
         "contract",
-        "lifecycle"
+        "lifecycle",
+        "structures"
       ],
       "optional": [
         {
@@ -350,7 +515,6 @@
         },
         {
           "ids": [
-            "platform_evidence",
             "platform_goals"
           ],
           "when": "정보 준비 필수/조건부 필드와 플랫폼 제약 확인"
@@ -360,7 +524,6 @@
             "error_policy",
             "validator",
             "fixtures",
-            "evaluation",
             "measurement"
           ],
           "when": "정보 준비 오류·DB/교환 검증 및 자기 성찰 시험 기준 확인"
@@ -372,6 +535,40 @@
             "local_R02"
           ],
           "when": "개발 준비·이전 구현 재현"
+        },
+        {
+          "ids": [
+            "platform_evidence",
+            "platform_field_trace",
+            "external_registry"
+          ],
+          "when": "플랫폼별 정보 준비 필수/조건부 규격·정확 목표 및 출처 검토; 미확인 native 조건은 HOLD",
+          "required_when": true
+        },
+        {
+          "ids": [
+            "process",
+            "stories",
+            "flows",
+            "states",
+            "purpose_base"
+          ],
+          "when": "데이터 및 정보 준비와 사용자 동작·생애주기·IF 의미 연결",
+          "required_when": true
+        },
+        {
+          "ids": [
+            "evaluation_checks",
+            "ops_evaluation"
+          ],
+          "when": "SV 필수 조건·측정 및 운영 데이터 영향 검토",
+          "required_when": true
+        },
+        {
+          "ids": [
+            "transition_history"
+          ],
+          "when": "기존 DB/구현 이관 영향 확인"
         }
       ],
       "superseded": "기존 TASK 원문에 남은 전체 확정 버전 보존 및 최신+이전5 fallback은 ADR-004의 세 저장본 정책과 RB-03 생애주기로 대체된 후보이며 현행 구현 지시가 아니다."
@@ -385,7 +582,8 @@
         "semantics",
         "lifecycle",
         "trace",
-        "error_policy"
+        "error_policy",
+        "process"
       ],
       "optional": [
         {
@@ -400,11 +598,8 @@
             "concepts",
             "definitions",
             "actions",
-            "flows",
-            "states",
             "amendments",
-            "refinements",
-            "overlay"
+            "refinements"
           ],
           "when": "세부 상태/동작 의미 추적"
         },
@@ -412,7 +607,6 @@
           "ids": [
             "validator",
             "fixtures",
-            "evaluation",
             "evaluation_checks"
           ],
           "when": "스키마·제품 시험 및 수용 검토"
@@ -435,6 +629,41 @@
             "integration"
           ],
           "when": "개발 준비·기존 mock 재현"
+        },
+        {
+          "ids": [
+            "stories",
+            "flows",
+            "states",
+            "overlay",
+            "purpose_base",
+            "native_trace",
+            "native_semantics"
+          ],
+          "when": "semantics-v03 변경분 외 정확 스토리/흐름/상태·boundary 확인",
+          "required_when": true
+        },
+        {
+          "ids": [
+            "external_registry",
+            "structures"
+          ],
+          "when": "I1~I5 목표/증거 및 정보 준비 field semantics 확인",
+          "required_when": true
+        },
+        {
+          "ids": [
+            "measurement",
+            "ops_evaluation"
+          ],
+          "when": "수용·계측·운영 조건 설계 검토",
+          "required_when": true
+        },
+        {
+          "ids": [
+            "transition_history"
+          ],
+          "when": "기존 API/제품 이관 영향 확인"
         }
       ]
     },
@@ -446,20 +675,17 @@
         "semantics",
         "contract",
         "exchange",
-        "trace"
+        "trace",
+        "stories"
       ],
       "optional": [
         {
           "ids": [
-            "stories",
             "actions",
-            "flows",
-            "states",
             "concepts",
             "definitions",
             "amendments",
-            "refinements",
-            "overlay"
+            "refinements"
           ],
           "when": "사용자 행동·흐름 원장 및 누락/변경 검토"
         },
@@ -481,7 +707,6 @@
         },
         {
           "ids": [
-            "evaluation",
             "evaluation_checks",
             "validator",
             "fixtures"
@@ -495,6 +720,34 @@
             "local_R04"
           ],
           "when": "개발 준비·기존 UI/숨고 재현"
+        },
+        {
+          "ids": [
+            "process",
+            "flows",
+            "states",
+            "overlay",
+            "purpose_base",
+            "native_trace"
+          ],
+          "when": "기본 스토리와 변경분의 정확 SVO/흐름/전이/화면 의미 대조",
+          "required_when": true
+        },
+        {
+          "ids": [
+            "structures",
+            "external_registry"
+          ],
+          "when": "정보 입력·필수 필드·권한/외부 효과별 화면 판단",
+          "required_when": true
+        },
+        {
+          "ids": [
+            "measurement",
+            "ops_evaluation"
+          ],
+          "when": "UX 부담 감소·정확성 및 필수 수용 조건 검토",
+          "required_when": true
         }
       ]
     },
@@ -508,18 +761,16 @@
         "lifecycle",
         "platform_evidence",
         "platform_goals",
-        "error_policy"
+        "error_policy",
+        "external_registry"
       ],
       "optional": [
         {
           "ids": [
             "trace",
             "actions",
-            "flows",
-            "states",
             "amendments",
-            "refinements",
-            "overlay"
+            "refinements"
           ],
           "when": "외부 업무·효과·관측 연결 및 변경 검토"
         },
@@ -543,7 +794,6 @@
           "ids": [
             "validator",
             "fixtures",
-            "evaluation",
             "evaluation_checks"
           ],
           "when": "계약·실행·수용 검증"
@@ -556,8 +806,57 @@
             "integration"
           ],
           "when": "개발 준비·기존 runtime/크몽 재현"
+        },
+        {
+          "ids": [
+            "process",
+            "stories",
+            "flows",
+            "states",
+            "overlay",
+            "purpose_base"
+          ],
+          "when": "외부 동작·효과/관측의 원래 사용자 목적·전이·업무 흐름 확인",
+          "required_when": true
+        },
+        {
+          "ids": [
+            "structures",
+            "platform_field_trace"
+          ],
+          "when": "목표별 정보 요구·필드 의미·규격 조사 추적; 지원 및 native 검증은 별도",
+          "required_when": true
+        },
+        {
+          "ids": [
+            "measurement",
+            "ops_evaluation"
+          ],
+          "when": "외부 증거·비용/안전·운영 평가 조건 검토",
+          "required_when": true
         }
       ]
     }
+  },
+  "audit": {
+    "date": "2026-12-03",
+    "base": "09100e046fa2635851cd5737871445080340e814",
+    "previous_ci": {
+      "project_docs_check": "PASS",
+      "r01_common_review_check": "PASS",
+      "lesson_product_bootstrap_check": "PASS"
+    },
+    "findings": [
+      "12/1 배정 및 공통 roles/service_criteria에서 전원 SV-C-038~044 검토 요구 확인: evaluation 및 assignment 공통 필수로 조정.",
+      "RB-03 semantics-v03은 30 story/52 action/27 flow/21 transition 변경 항목을 담으며 전체 독립 의미 원장이 아님. 명시 재사용 process 및 기본 stories를 역할별 연결하고 변경분 외 의존은 조건부 필수로 분리.",
+      "RB-03 active_files.structures는 설명 field_catalog만 사용; 외부 registry는 목표/증거 후보 권위, 실제 전부 HOLD. U15 명시 운영 평가와 기존 의미 원본은 선택 범위만 연결.",
+      "J01/J03/J04/J05/J06/J09의 common catalog blob이 독립 원본 a478488의 동일 경로 blob과 일치함을 대조.",
+      "R02 필드 조사 추적은 9개 원본 중 현재 7개만 추출, native field/현행 실제 조건 확인 아님.",
+      "원본 Phase/TASK 및 고정 설계, owner 브랜치와 실행 승인 변경 없음."
+    ],
+    "limits": [
+      "문서 선택·고정 참조·의미적 필요성의 정적 검토. 실제 팀원 AI 읽기 로그·전체 사용자 행동/제품/외부 실행 검증 아님.",
+      "플랫폼 native 필드, 최신 조사 값, 실제 업무 지원/허용·직접 IF ACK 미확인 유지. 원래 요구·근거를 전수 재검증한 것은 아님."
+    ]
   }
 }

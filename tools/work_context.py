@@ -14,7 +14,7 @@ ALLOWED_PLACEMENT = {"CURRENT_COMMON", "CURRENT_DETAIL", "CURRENT_REVIEW",
 ALLOWED_CATALOG = {"approved_scope", "approved_common_judgment", "binding_main_decision",
                    "interface_map_and_holds", "approved_common_error_judgment",
                    "evidence_not_activation", "platform_goal_evidence_reference",
-                   "adopted_design_not_evaluated"}
+                   "adopted_design_not_evaluated", "assignment_authority_not_ack"}
 ALLOWED_STATE = {"planning", "detail_review"}
 
 
@@ -60,7 +60,11 @@ def resolve_registry():
          "active task coverage drift")
     need(all(cfg["baseline"][k] == placement["sources"][k]
              for k in ("common", "detail", "review", "dev")), "placement baseline drift")
-    maps = {"state": unique_map(state["reference_navigation"]["sources"], "role"),
+    # Archive manifest metadata is routing only; no archive document body is
+    # opened during default task selection.
+    archive = load(placement["archive_manifest"])
+    maps = {"archive": unique_map(archive["archive"], "source_path"),
+            "state": unique_map(state["reference_navigation"]["sources"], "role"),
             "placement": unique_map(placement["working"], "path"),
             "catalog": unique_map(placement["common_catalog"], "id")}
     need(maps["state"]["common_design"]["commit"] == cfg["baseline"]["common"]
@@ -73,8 +77,14 @@ def resolve_registry():
         kind, key = spec["source"], spec["key"]
         need(kind in maps and key in maps[kind], f"unknown source: {source_id}")
         row = maps[kind][key]
-        path, ref, blob = row["path"], row.get("ref", row.get("commit")), row["blob"]
+        local_path = row["path"]
+        path = row["source_path"] if kind == "archive" else local_path
+        ref, blob = row.get("ref", row.get("commit")), row["blob"]
         safe_path(path)
+        safe_path(local_path)
+        if kind == "archive":
+            need(row["role"] == "HISTORY" and local_path.startswith("docs/archive/"),
+                 f"invalid archive source: {source_id}")
         need(re.fullmatch("[0-9a-f]{40}", ref or "") and re.fullmatch("[0-9a-f]{40}", blob),
              f"invalid pin: {source_id}")
         if kind == "placement" and row["role"] == "CURRENT_DETAIL":
@@ -83,26 +93,86 @@ def resolve_registry():
                  f"detail pin drift: {source_id}")
         resolved[source_id] = {"id": source_id, "path": path, "ref": ref, "blob": blob,
                                "role": row["role"], "purpose": spec["purpose"],
-                               "source_kind": kind, "source_key": key}
+                               "source_kind": kind, "source_key": key,
+                               "local_path": local_path}
+        for k in ("sections", "row_filter", "reuse_authority"):
+            if k in spec:
+                resolved[source_id][k] = spec[k]
+        if kind == "placement" and row["role"] == "REUSED_SOURCE" and "reuse_authority" in spec:
+            need(bool(spec.get("sections")), f"reused slice not specified: {source_id}")
     return cfg, state, resolved
 
 
 def verify_source(row, *, check_pin=False):
     path, ref, blob = row["path"], row["ref"], row["blob"]
-    target = safe_path(path)
+    local_path = row.get("local_path", path)
+    target = safe_path(local_path)
     local_match = target.is_file() and git("hash-object", str(target)) == blob
-    if row["source_kind"] == "placement":
+    if row["source_kind"] in {"placement", "archive"}:
         need(local_match, f"materialized source drift: {row['id']}")
     if check_pin or not local_match:
         need(git("rev-parse", f"{ref}:{path}") == blob, f"fixed blob drift: {row['id']}")
         need(git("cat-file", "-t", blob) == "blob", f"not a blob: {row['id']}")
-    return {**row, "read": path if local_match else f"git show {ref}:{path}"}
+    return {**row, "read": local_path if local_match else f"git show {ref}:{path}"}
+
+
+def read_source_json(row):
+    verified = verify_source(row)
+    read = verified["read"]
+    if read.startswith("git show "):
+        return json.loads(git("show", f"{row['ref']}:{row['path']}"))
+    return json.loads(safe_path(read).read_text(encoding="utf-8"))
+
+
+def validate_reuse_authority(row, resolved):
+    rule = row.get("reuse_authority")
+    need(isinstance(rule, dict) and row.get("sections"), f"missing reuse authority: {row['id']}")
+    authority = resolved[rule["source"]]
+    need(authority["source_kind"] == "placement" and authority["role"] == "CURRENT_DETAIL",
+         f"noncurrent reuse authority: {row['id']}")
+    value = read_source_json(authority)
+    for key in rule["pointer"]:
+        value = value[key]
+    mode = rule["match"]
+    if mode == "url":
+        matches = value == f"https://github.com/ik-e/chaja-you/blob/{row['ref']}/{row['path']}"
+    elif mode == "pin":
+        matches = isinstance(value, dict) and value.get("path") == row["path"] and value.get("ref") == row["ref"]
+    elif mode == "basename":
+        matches = value == Path(row["path"]).name
+    else:
+        matches = False
+    need(matches, f"reuse authority mismatch: {row['id']}")
+
+
+def extract_sections(row):
+    """Return only declared keys; never fall back to an entire historical document."""
+    sections = row.get("sections")
+    need(isinstance(sections, list) and sections and all(isinstance(k, str) for k in sections)
+         and len(set(sections)) == len(sections), f"no valid extraction sections: {row['id']}")
+    data = read_source_json(row)
+    need(isinstance(data, dict) and all(k in data for k in sections),
+         f"extraction section missing: {row['id']}")
+    selected = {k: data[k] for k in sections}
+    rule = row.get("row_filter")
+    if rule:
+        key = rule["section"]
+        need(key in selected and isinstance(selected[key], list)
+             and isinstance(rule["values"], list) and bool(rule["values"]),
+             f"invalid row filter: {row['id']}")
+        need(all(isinstance(x, dict) and rule["field"] in x for x in selected[key]),
+             f"missing row field: {row['id']}")
+        selected[key] = [x for x in selected[key] if x[rule["field"]] in rule["values"]]
+        need(bool(selected[key]), f"empty filtered section: {row['id']}")
+    return selected
 
 
 def validate_default(row):
     kind, role = row["source_kind"], row["role"]
     need(default_path(row["path"]), f"historical default: {row['id']}")
     allowed = ((kind == "placement" and role in ALLOWED_PLACEMENT)
+               or (kind == "placement" and role == "REUSED_SOURCE"
+                   and row.get("sections") and row.get("reuse_authority"))
                or (kind == "catalog" and role in ALLOWED_CATALOG)
                or (kind == "state" and row["source_key"] in ALLOWED_STATE))
     need(allowed, f"unapproved default role: {row['id']}")
@@ -157,15 +227,22 @@ def main():
     group.add_argument("--check", action="store_true")
     parser.add_argument("--source", action="append", default=[], help="select a named optional source")
     parser.add_argument("--include-optional", action="store_true", help="list all optional paths; not default reading")
+    parser.add_argument("--extract", metavar="SOURCE", help="read only the declared JSON sections of one authorized source")
     args = parser.parse_args()
-    if args.check and (args.source or args.include_optional):
-        parser.error("optional selection requires --task")
+    if args.check and (args.source or args.include_optional or args.extract):
+        parser.error("optional selection or extraction requires --task")
+    if args.extract and (args.source or args.include_optional):
+        parser.error("--extract selects one source; do not combine it with optional listing")
     try:
         cfg, state, resolved = resolve_registry()
         if args.check:
             results = [task_context(i, cfg, state, resolved, check=True) for i in state["active_task_ids"]]
             for row in resolved.values():
                 verify_source(row, check_pin=True)
+                if row.get("reuse_authority"):
+                    validate_reuse_authority(row, resolved)
+                if row.get("sections"):
+                    extract_sections(row)
             print(json.dumps({"phase": cfg["phase_ref"], "task_count": len(results),
                               "source_count": len(resolved),
                               "per_task": [{"task": r["task"], "live": len(r["live_required"]),
@@ -174,6 +251,16 @@ def main():
                                             "on_demand": sum(len(g["ids"]) for g in r["optional_triggers"]),
                                             "preserved_inputs": r["legacy_inputs"]["input_count"]}
                                            for r in results]}, ensure_ascii=False, indent=2))
+        elif args.extract:
+            ctx = task_context(args.task, cfg, state, resolved, check=True)
+            allowed = {r["id"] for r in ctx["common_required"] + ctx["task_required"]}
+            allowed.update(i for g in ctx["optional_triggers"] for i in g["ids"])
+            need(args.extract in allowed, f"source outside task context: {args.extract}")
+            row = resolved[args.extract]
+            if row.get("reuse_authority"):
+                validate_reuse_authority(row, resolved)
+            print(json.dumps({"task": args.task, "source": verify_source(row),
+                              "selected": extract_sections(row)}, ensure_ascii=False, indent=2))
         else:
             print(json.dumps(task_context(args.task, cfg, state, resolved,
                                           select=args.source, include_optional=args.include_optional),

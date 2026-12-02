@@ -4,6 +4,8 @@ AI는 [장기 의도](docs/human/INTENT.md)와 [현재 단계 의도](docs/human
 
 현재 활성 TASK의 기본 열람 범위는 [작업 정보 선택 원장](docs/design/lesson-registration/WORK-CONTEXT.json)으로 선별한다. `python tools/work_context.py --task TASK-XXX`를 실행하거나 해당 원장의 공통/담당 항목만 읽는다. 기존 inputs/references는 출처 보존이며 자동 전수 열람하지 않는다. 새 활성 TASK 또는 기준 변경 시 owner/R01이 필수·선택 참조를 함께 확인한다. 권위 충돌은 기록·협의하고 실행 허용/목적/책임/완료 조건은 별도 변경하지 않는다.
 
+부분 재사용 자료는 `--extract SOURCE`로 지정된 항목만 추출한다. `required_when`으로 표시된 참조는 해당 판단에 필요한 조건부 필수 입력이며, 나머지는 선택 근거다. 현행 변경분과 명시 재사용 원래 항목을 구분하고 과거 문서 전체·이전 저장/wire·당시 상태·승인을 자동 적용하지 않는다. 현재 실행 권한이나 TASK 의무를 바꾸지 않는다.
+
 | 필드 | 작업에 담을 내용 |
 |---|---|
 | question · goal | 답할 질문과 이 답으로 내릴 결정 |

@@ -5,9 +5,10 @@
 이 저장소는 공개된 팀 공동 작업 공간입니다. 작업 시작 시 [현행 작업 정보 선택 원장](docs/design/lesson-registration/WORK-CONTEXT.json)을 사용한다. 전체 README·산출물·과거 설계 탐색은 기본 절차가 아니다. 공개 저장소 보안 규칙은 항상 적용한다.
 
 - **현재 작업 입력 선택:** [INTENT](docs/human/INTENT.md), [CURRENT 상태 원본](docs/artifacts/state/current.json)의 활성 Phase/TASK 및 보류 범위, 실제 대상 [TASK 계약](TASK.md)·정본·intent를 먼저 확인한다. `python tools/work_context.py --task TASK-XXX`로 해당 TASK의 공통/필수 참조와 선택 근거를 구분한다(로컬 도구가 없으면 원장을 직접 읽는다). 필수 참조의 관련 계약·ID만 읽고 선택 근거는 필요한 경우 `--source`로 지정한다. PROJECT/EVAL·다른 TASK·전체 카탈로그·이전 원본은 기본 입력이 아니다. 미등록/불일치 시 현행 상태와 owner/R01에게 경계를 확인한다.
+- **재사용 원본의 부분 접근:** `sections`가 지정된 자료는 `python tools/work_context.py --task TASK-XXX --extract SOURCE`로 적용 항목만 조회한다. `required_when`은 해당 판단 시 필수, 다른 선택 자료는 필요할 때만 조회한다. RB-03의 의미 원장은 변경분이므로 변경되지 않은 정확 원래 ID도 확인한다. 명시 재사용된 독립 자료의 과거 상태·저장 스키마·wire는 자동 적용하지 않는다. 고정 문서의 당시 상태와 실제 현재 상태를 구분하며 전체 원장·참조 링크를 재귀적으로 읽지 않는다.
 - [CURRENT의 현행 작업 참조](CURRENT.md#현행-작업-참조)는 기준의 권위·적용 상태를 확인하는 곳이다. [작업 정보 선택 원장](docs/design/lesson-registration/WORK-CONTEXT.json)이 작업별 기본 열람 범위를 정한다. 기존 TASK inputs/references와 고정 문서의 과거 Phase/TASK 문구는 출처·영향 분석용이며 기본 전수 열람 또는 실행 지시가 아니다. 현재 채택 정책과 충돌하는 과거 요구는 구현하지 않고 적용 범위를 owner/R01에게 확인한다. 참조 지정은 활성화나 승인과 다르다.
 - 기획·설계·개발 범위·작업 배분·검토의 판단 우선순위는 [INTENT-DESIGN-003](docs/human/INTENT.md#intent-design-003--사용자-문제와-가치-중심의-기획설계-판단-우선순위)을 따른다. 타깃 사용자 → Pain → 문제 정의·원인 → 핵심 피처 → 문제 해결·가치·BM, 이후 사용자 스토리(범위 결정) → DB → API·프로토콜을 기준으로 판단한다. 기타 조사·설계·검증 체계는 이 흐름을 보완하며, 하위 단계의 반증은 상위 단계의 재검토 근거로 반환한다. 이 판단 기준은 현행 실행 권한이나 검토 중인 기획안의 채택 상태를 자동으로 변경하지 않는다.
-- 활성 TASK의 `phase_intent_ref`가 CURRENT의 `active_phase_intent_ref`와 일치하는지 확인합니다. 다르면 실행 전에 상태 충돌로 보고합니다. 적용 단계는 이전 문서의 고정 날짜가 아니라 CURRENT의 포인터로 판정합니다. 현재 단계의 범위와 금지는 CURRENT 및 active_phase_intent_ref로만 판정합니다. [현행 설계](docs/design/README.md)와 [main 작업 기준 원장](docs/design/lesson-registration/WORKING-BASELINE-20261202.json)을 확인하되, 채택 자체를 신규 TASK 또는 실서비스 실행 승인으로 해석하지 않습니다.
+- 활성 TASK의 `phase_intent_ref`가 CURRENT의 `active_phase_intent_ref`와 일치하는지 확인합니다. 다르면 실행 전에 상태 충돌로 보고합니다. 적용 단계는 이전 문서의 고정 날짜가 아니라 CURRENT의 포인터로 판정합니다. 현재 단계의 범위와 금지는 CURRENT 및 active_phase_intent_ref로만 판정합니다. 선택 도구로 필요한 현행 설계 참조만 확인하되, 채택 자체를 신규 TASK 또는 실서비스 실행 승인으로 해석하지 않습니다.
 - 대상 TASK에 `intent_ref`가 있으면 그 직접 참조만 확인하고, 이후 해당 TASK에 선택된 계약·평가 자료의 관련 부분을 확인한다. 작업 시작 시 현재 작업 목적을 상위 의도와 TASK 의도에 맞춰 한 문장으로 재진술하고, 상위 의도와 충돌하는 해석이나 요구가 있으면 조용히 덮어쓰지 말고 불확실성·결정 요청으로 올립니다.
 - 사람의 장기 의도는 [INTENT](docs/human/INTENT.md), 특정 판단·피드백은 [사람 응답](docs/human/responses/README.md)에서 확인합니다. 사람 입력은 AI가 임의로 수정하지 않습니다. TASK intent는 목적·우선순위·범위 경계에 대한 사람 권위 입력이며 조사 결과나 외부 사실을 대신하지 않습니다. 근거가 intent의 가정과 충돌하면 숨기지 말고 결과의 불확실성·결정 요청에 기록합니다. intent와 다른 결론도 근거가 있으면 제안할 수 있으며, task intent 자체를 프로젝트 확정 결정으로 승격하지 않습니다.
 - AI의 새 작업·조사·계획·실행·평가 결과 정본은 `docs/artifacts/`의 JSON 원본에 ID·상태·입력·출력·근거·검증을 구조화합니다. 기존 `docs/research/`와 `docs/members/*/workspace/`는 이관 전 기록·참고 자료이며, 사람이 별도로 요청하지 않는 한 새 AI 정본을 만들지 않습니다. 도구 출력은 필요한 원래 형식으로 연결합니다.
@@ -18,8 +19,8 @@
 - 중요한 결정은 [ADR](docs/adr/README.md)에 근거·결정권자·사람 권위 입력 경로와 재검토 조건을 남깁니다. AI의 제안과 권한 있는 담당자의 결정을 구분합니다.
 - `docs/human/responses/`에 새 응답이 있으면 대상 ID를 확인해 관련 ADR·state·spec·task에 반영하고 응답 경로를 근거로 남깁니다. 응답 원문은 적용 후에도 삭제하거나 의미를 바꾸지 않습니다.
 - 이전 TASK 정산 전에는 `CURRENT.active_task_ids`와 `legacy_task_closeout_ref`를 확인한다. 과거 TASK의 `할 일/진행 중/막힘`을 신규 실행 지시로 취급하지 않는다. 과거 판단의 근거는 [정산 원장](docs/artifacts/state/legacy_task_closeout_20261118.json)과 [불변 manifest](docs/archive/2026-11-18-task-closeout/manifest.json)의 source commit/blob SHA로 조회하며, 새 증거가 나오면 당시 스냅샷을 수정하지 않는다.
-- 팀원 일일 상태는 `docs/members/Rxx/daily/`의 가장 최근 날짜 문서를 확인합니다. 관련된 팀원의 기록만 읽습니다.
-- 회의·조사·설계 기록은 `docs/meetings/`, `docs/research/`, `docs/design/`의 라우트에서 찾습니다.
+- 팀원 진행 상태가 해당 작업의 판단에 필요한 경우에만 `docs/members/Rxx/daily/`에서 관련 담당자의 최신 기록을 확인합니다.
+- 회의·조사·설계 원문은 현재 판단에 필요한 근거가 부족하거나 명시적으로 비교할 때만 관련 경로에서 조회합니다.
 - 작업에 적용되는 요구사항과 완료 조건을 확인합니다. 요구사항 ID가 있는 작업은 결과에 해당 ID와 실제 검증 내용을 연결합니다.
 - TASK 내부 구현·테스트·검증은 해당 owner의 책임 범위에서 진행합니다. 다른 TASK가 의존하는 인터페이스·상태·계약 변경은 관련 owner와 확인하고, 제품 범위·Must/Done·공통 구조·해결되지 않는 cross-task 충돌만 R01 결정 대상으로 올립니다. 모든 변경에 R01 검토를 요구하지 않습니다.
 - `main`은 통합된 현재 상태로 취급합니다. 의미 있는 기능·공유 계약 변경은 기본적으로 TASK 단위 branch와 PR을 거치고, 의미가 바뀌지 않는 단순 오탈자·프로젝션 갱신에는 과도한 절차를 강제하지 않습니다. GitHub에는 지속 상태·결정·계약·검증 결과를 남기고 일시적 runtime 상태는 섞지 않습니다.

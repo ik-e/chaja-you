@@ -1,0 +1,84 @@
+"""Task reading boundaries, explicit reuse and selective extraction on live pins."""
+import copy
+import unittest
+
+import work_context as wc
+
+
+class WorkContextTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.cfg, cls.state, cls.resolved = wc.resolve_registry()
+
+    def test_assignment_and_sv_required_for_all_active_owners(self):
+        for task in self.state["active_task_ids"]:
+            with self.subTest(task=task):
+                ctx = wc.task_context(task, self.cfg, self.state, self.resolved, check=True)
+                ids = {r["id"] for r in ctx["common_required"]}
+                self.assertTrue({"assignment", "evaluation"} <= ids)
+                self.assertEqual(ctx["selected_optional"], [])
+
+    def test_reused_required_sections_are_explicit_and_authorized(self):
+        for task, source in (("TASK-060", "structures"), ("TASK-061", "process"),
+                             ("TASK-063", "external_registry")):
+            ctx = wc.task_context(task, self.cfg, self.state, self.resolved, check=True)
+            self.assertIn(source, {r["id"] for r in ctx["task_required"]})
+            row = self.resolved[source]
+            self.assertEqual(row["role"], "REUSED_SOURCE")
+            wc.validate_reuse_authority(row, self.resolved)
+
+    def test_no_old_archive_as_default(self):
+        with self.assertRaises(ValueError):
+            wc.validate_default(self.resolved["platform_field_trace"])
+        with self.assertRaises(ValueError):
+            wc.validate_default(self.resolved["legacy_wire"])
+
+    def test_no_undeclared_historical_reuse(self):
+        row = copy.deepcopy(self.resolved["structures"])
+        del row["reuse_authority"]
+        with self.assertRaises(ValueError):
+            wc.validate_default(row)
+
+    def test_wrong_authority_pointer_rejected(self):
+        row = copy.deepcopy(self.resolved["structures"])
+        row["reuse_authority"]["pointer"] = ["active_files", "exchange"]
+        with self.assertRaises(ValueError):
+            wc.validate_reuse_authority(row, self.resolved)
+
+    def test_inactive_or_other_role_source_rejected(self):
+        with self.assertRaises(ValueError):
+            wc.task_context("TASK-050", self.cfg, self.state, self.resolved, check=True)
+        with self.assertRaises(ValueError):
+            wc.task_context("TASK-060", self.cfg, self.state, self.resolved,
+                            select=["local_R05"], check=True)
+
+    def test_structures_extract_only_field_catalog(self):
+        result = wc.extract_sections(self.resolved["structures"])
+        self.assertEqual(set(result), {"field_catalog"})
+        self.assertIn("lesson.title", result["field_catalog"])
+        self.assertNotIn("schemas", result)
+
+    def test_archive_trace_only_seven_current_platforms(self):
+        row = self.resolved["platform_field_trace"]
+        result = wc.extract_sections(row)
+        self.assertEqual(set(result), {"rows"})
+        self.assertEqual({r["platform"] for r in result["rows"]},
+                         set(row["row_filter"]["values"]))
+        self.assertLess(len(result["rows"]), 243)
+
+    def test_registry_extract_excludes_legacy_wire(self):
+        result = wc.extract_sections(self.resolved["external_registry"])
+        self.assertEqual(len(result["goals"]), 34)
+        self.assertEqual(len(result["supplemental"]), 8)
+        self.assertNotIn("existing_wire", result)
+        self.assertTrue(all(g["actual_support"] == "HOLD" for g in result["goals"]))
+
+    def test_missing_extraction_sections_do_not_fall_back(self):
+        row = copy.deepcopy(self.resolved["structures"])
+        row["sections"] = ["not_a_real_section"]
+        with self.assertRaises(ValueError):
+            wc.extract_sections(row)
+
+
+if __name__ == "__main__":
+    unittest.main()
