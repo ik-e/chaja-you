@@ -912,9 +912,448 @@
     {
       "id": "R01-I04",
       "name": "논리 아키텍처·책임 구조 검증",
-      "state": "NOT_STARTED_IN_THIS_LEDGER",
-      "scope": "독립안 및 관련 팀원안/공통 정책에 적용",
-      "results": []
+      "state": "R01_ARCHITECTURE_REVIEW_COMPLETE_WITH_PHYSICAL_AND_CONTRACT_GATES",
+      "scope": "독립 v0.11 논리 책임/데이터 관계/API·UI/트랜잭션의 존재 필요·권한 및 정본 검토, R02~05 고정 팀원안 및 기존 구현 대조. 물리 선택·직접 IF 합의는 미결. 세부 구현 알고리즘·코드 구조는 위임.",
+      "results": [
+        {
+          "id": "AR01",
+          "result": "PASS_SCOPED",
+          "expected": "기획/공통 의미를 실현하는 논리 책임의 필요성과 경계",
+          "observed": "AC01~11 각각 삭제 시 잃는 책임을 component_review로 기록. 논리 역할이지 11 서비스/프로세스/배포 단위 아님. AC02~07 및 11은 동일 앱 내부 역할로 구현 가능, AC08 앱측 facade와 AC09 실제 격리 boundary 분리. 현재 검토 범위에서 불필요한 독립 기능/서비스 추가 필요 없음."
+        },
+        {
+          "id": "AR02",
+          "result": "PASS_SCOPED",
+          "expected": "권한·정본·상태 변경 및 처리 책임 비중복",
+          "observed": "AC03 업무 상태 전이 판단, AC07 scoped guard 및 원자 커밋, AC06 평가 후보만, AC08/09 runtime/observations 및 즉시 접근 차단 책임만, AC11 기존 안전 처리 요청 및 운영 근거. AC02 current OWN authority와 commit recheck, AC04 rule vs permission, AC05 후보/검증 vs 사용자 승인. 실제 provider/DB의 원자성은 주장하지 않음."
+        },
+        {
+          "id": "AR03",
+          "result": "PASS_SCOPED",
+          "expected": "9 관계·97 컬럼 사전과 DDL 구조 일치 및 관계별 이유",
+          "observed": "SQL CREATE TABLE 9개 및 97 컬럼의 이름·순서가 사전과 일치. 업무 소유·자료·외부 대상·접근·명령·이력 등 독립 수명 필요. 사전의 9개 workload 모두 hypothesis_not_measured. JSONB 깊은 참조/유일성/동시성은 DB 제약 이름 일치로 보장되지 않음."
+        },
+        {
+          "id": "AR04",
+          "result": "FOLLOWUP_PHYSICAL_CHOICE",
+          "expected": "R02 14 관계 vs 독립 9 관계: 동일 의미 및 제약/부하/전환 반례로 필요 구조 결정",
+          "observed": "R02 60895ae의 제안과 일치: 9관계 구조 후보, 분리한 5관계의 정보/제약/사례 재사용. 3본 동일 row와 works goal/effect/dispatch map의 nested 참조/경합, cross-owner 동일 canonical claim, 공유 대상/자료 역참조 및 보존은 실제 시험 필요. 9개가 물리적으로 최적이라는 판정 없음.",
+          "finding": "AR-D02"
+        },
+        {
+          "id": "AR05",
+          "result": "FOLLOWUP_CONTRACT",
+          "expected": "자동/명시 임시저장의 필요 복구 보장과 비용 최소화",
+          "observed": "A11/DRAFT_SAVE는 token 및 별도 command receipt per distinct accepted save, R03 §5는 last save_token/generation만과 응답 유실 재조회, 명시 임시저장 receipt 미합의. 동일 current content만으로 exact own prior command 증명 불가. 독립안은 old exact receipt 복구 가능하지만 새 자동저장별 durable row/index/WAL/만료키 비용 증가. 요구되는 복구 수준·키 범위·기록 목적 먼저 확정, CP02 안전 손실 없는 최소 구조 채택.",
+          "finding": "AR-D01"
+        },
+        {
+          "id": "AR06",
+          "result": "PASS_SCOPED_WITH_TRACE_REPAIR",
+          "expected": "40 논리 API의 기능 필요와 연결, 실제 호출 단위와 정보 의미 구별",
+          "observed": "40/40 고유 route 및 method+path, 필요성/스토리 및 provider/consumer 참조 유효, 모두 UI에 연결. 156 action→route 참조 유효. A31/A32/A35는 story/UI 연결 있으나 atomic action.api_refs 직접 없음. 해당 동작과 호출 조건 연결 필요; 신규 사용자 동작이나 화면 강제 아님. 40개의 HTTP endpoint를 반드시 별도로 만들 필요 없음. 읽기 구현 공유, 공통 endpoint 가능하나 정확 범위/권한/오류·독립 효과 유지.",
+          "finding": "AR-D03"
+        },
+        {
+          "id": "AR07",
+          "result": "PASS_SCOPED",
+          "expected": "8 UI contexts+4 panels 필요성 및 데이터 권한 경계",
+          "observed": "UI01~08 로그인/목록/상세/편집/준비/업무 목록/결과/설정이라는 독립 목적. UIX01~04 재사용 영역은 독립 화면 또는 강제 단계 아님. R04 기존 상세 분기·화면 정보를 가져오되 D09/불필요한 승인을 제외, 같은 기능 흐름에서 화면 합치기 가능. UI 권위는 입력/표현, 완료/실패/저장 판정은 서버 authoritative. DM/PS 발견 연계."
+        },
+        {
+          "id": "AR08",
+          "result": "PASS_SCOPED_WITH_GATE",
+          "expected": "7 트랜잭션 책임 및 외부 IO 경계, 양쪽 구현 재사용",
+          "observed": "7 transaction의 table refs 모두 유효. TX01A/B/02A/B/03A/04A/05A는 논리 원자성 묶음이지 고정 7 DB 함수. R03 기존 H7 accept→reserve→dispatch permit, external I/O 밖, UNKNOWN fence와 재개 금지 재사용 후보; R03 실제코드 보고상 remote placeholder라 R05 실제 구현 통합 미검증. TX02B/03A/05A 같은 canonical/owner lock order 실제 PostgreSQL 검증 필요."
+        },
+        {
+          "id": "AR09",
+          "result": "FOLLOWUP_TRANSITION",
+          "expected": "기존 H1~H9·registration 중심 계약을 새 의미와 혼재하지 않음",
+          "observed": "전환 문서 기준 H1~3↔A35/A14/A11/A12/A07/A09/A10, H4~5↔W01/02, H6↔W03, H7↔W04, H8~9↔W05/06, A08↔A07 DRAFT. R03 기존 jobs·revision·single registration 구현은 전환 증거, 신규 범위 전체의 구현 보장 아님. R04 기존 목표당 카드와 R05 exact goal/effect evidence를 lossless map. DM-D02/03 및 H04/H07 해소 전 구형 계약/원본 폐기 금지."
+        },
+        {
+          "id": "AR10",
+          "result": "PASS_SCOPED_WITH_HOLDS",
+          "expected": "구조 단순성 및 보류 기능으로 인한 과잉 저장/서비스 방지",
+          "observed": "native alias 전용 관계/전체 과거 body/aggregate table/별도 ops records, 자동 monitor/alert/새 auth provider 선택을 필요로 간주하지 않음. H01~07/HOLD01과 DM-D04 유지. 신규 정본에 필요한 최소 업무 증거 및 선택/승인·결과 구분만, 나머지 상세 구현 위임."
+        }
+      ],
+      "criteria": [
+        "V01",
+        "V02",
+        "V03",
+        "V04",
+        "V05",
+        "V06",
+        "V07",
+        "V09",
+        "V10"
+      ],
+      "evidence": {
+        "contract": {
+          "commit": "a478488e00cef99276b5478e05154b44ab4c2549",
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r01-independent-purpose-first-v11.json",
+          "blob": "2d6d786a523d97355da13fa209de39b8ee7862bd"
+        },
+        "trace": {
+          "commit": "a478488e00cef99276b5478e05154b44ab4c2549",
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r01-independent-native-trace-v11.json",
+          "blob": "74b2a6f823834edbb6592db7bbcfed1c27340dc7"
+        },
+        "dictionary": {
+          "commit": "a478488e00cef99276b5478e05154b44ab4c2549",
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-independent-native-dictionary-v11.json",
+          "blob": "cc6ca392d73e0bb40f31e6c1f56ec24c0f57f033"
+        },
+        "ddl": {
+          "commit": "a478488e00cef99276b5478e05154b44ab4c2549",
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-independent-native-schema-v11.sql",
+          "blob": "f8e56f26d15a13b3a734b1083d37a2ae4c2b1677"
+        },
+        "transition": {
+          "commit": "a478488e00cef99276b5478e05154b44ab4c2549",
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/R01-INDEPENDENT-TRANSITION-BOUNDARY-V11.md"
+        },
+        "r02": {
+          "commit": "60895ae7bfa0a60c8fc0d6c4ac8ad71b26d21f3d",
+          "path": "docs/review/lesson-registration/R02-DATA-DB-DETAIL-20261130.md",
+          "blob": "ca48edb39f11023b1bae5b3af067ac6e7f91aeee"
+        },
+        "r03_store": {
+          "commit": "1320738c8188bf25bbeb98041234998a46eb290c",
+          "path": "docs/members/R03/workspace/test/2026-11-30_R03_API_Store_port_계약.md",
+          "blob": "11acd9f90e7085ec6055c6e67163ee7fc6834aed"
+        },
+        "r03_code_review": {
+          "commit": "1320738c8188bf25bbeb98041234998a46eb290c",
+          "path": "docs/members/R03/workspace/test/2026-11-30_R03_실제코드_대조.md",
+          "blob": "2b3b9038ec4e69fce04bbccd54b2e6c928bc501a"
+        },
+        "r04": {
+          "commit": "5948ddb78632a808b8f37bcfa3e44f35c2b9d53e",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R04/flow-sequence-design-20261201.json",
+          "blob": "d3e26d72a4c7875a88e060b589355e6d6ffda125"
+        },
+        "r05": {
+          "commit": "a090852b961484a3f83e9643d53855483e76b1a6",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/R05/three-platform-detail-design-20261130.json",
+          "blob": "b4dde5954191538668649cfd54e4fe52b54c1efd"
+        },
+        "common": "I01~I03 governing policy, ADR-004, semantic and state references; I02.team_review.sources"
+      },
+      "method": "고정 GitHub 원본 직접 조회, route/provider/consumer/story/UI/transaction 참조 집합 검사, SQL CREATE TABLE 컬럼명·순서와 사전 직접 대조, 역할·제거 반례·쓰기 권한 및 팀 대안 비교. 기존 시험의 범위만 재사용. SQL 실행·공식 CI·실제 부하·제품 통합 시험은 수행하지 않음.",
+      "counts": {
+        "logical_components": 11,
+        "ports": 5,
+        "relations": 9,
+        "columns": 97,
+        "route_count": 40,
+        "ui_contexts": 8,
+        "shared_panels": 4,
+        "transactions": 7,
+        "action_route_ref_occurrences": 156,
+        "route_referenced_by_atomic_actions": 37,
+        "route_story_and_ui_only": 3,
+        "static_checks_passed": 11,
+        "static_checks_total": 11
+      },
+      "checks": {
+        "route_ids_unique": true,
+        "method_paths_unique": true,
+        "route_necessity_and_story": true,
+        "route_provider_refs": true,
+        "route_consumer_refs": true,
+        "ui_route_coverage": true,
+        "route_story_forward": true,
+        "action_route_refs": true,
+        "tx_table_refs": true,
+        "ddl_dictionary_names": true,
+        "all_table_load_hypotheses": true
+      },
+      "component_review": [
+        [
+          "AC01",
+          "사용자 입력·화면/뷰어",
+          "사용자 직접 인증/작성/승인·결과 표현 필요; 서버 완료 판정 권한 없음",
+          "R04 UI/viewer; 8 context+4 reusable, 화면/모듈 수 위임"
+        ],
+        [
+          "AC02",
+          "HTTP·자체 인증",
+          "정확 owner/scope/current permission 검증·안전 요청 경계; UI 입력만 신뢰하면 타인 접근",
+          "R03 API/own provider; auth provider 선택 및 profile 허용 필드 별도"
+        ],
+        [
+          "AC03",
+          "업무·레슨 조정",
+          "정확 scope·현재 조건과 결과 판단/승인/수락/삭제 상태 전이 결정; runtime/STORE 임의 판단 방지",
+          "R03 coordinator; 모듈 경계"
+        ],
+        [
+          "AC04",
+          "규칙·플랫폼 명세",
+          "플랫폼별 필드/지원/허용·정확 목표 조건의 유일한 버전 규칙; 준비/실행에 복사한 정책 혼재 방지",
+          "R02/R05 조사 근거로 구성; 별도 DB/서버 불필요"
+        ],
+        [
+          "AC05",
+          "정보 준비",
+          "타입·단위·출처·권리·적용값 후보, 사용자 승인과 구별; 수동 경로 유지",
+          "R02 PREP 및 필요 시 A35; 내부 라이브러리 가능"
+        ],
+        [
+          "AC06",
+          "독립 근거 평가",
+          "응답 성공≠효과 확인; 정확 시도/관측/목표 판정 후보, AC03/07만 commit",
+          "R03/R05 근거·검증 규칙; 순수 함수/모듈 가능"
+        ],
+        [
+          "AC07",
+          "제한된 트랜잭션",
+          "소유/권한·CAS·유일성·참조·원자 증거 및 receipt; 상태 정본 단일 변경 경계",
+          "R03 Store/R02 DB; 모든 쓰기 guard, provider IO 금지"
+        ],
+        [
+          "AC08",
+          "실행·런타임 facade",
+          "exact permit/fence/generation·handoff·접근 즉시 차단·실제 관측; 외부 call의 비원자성 경계",
+          "R03 gateway와 R05 contract; app-side facade"
+        ],
+        [
+          "AC09",
+          "격리 브라우저·adapter",
+          "사용자 직접 외부 인증·정확 native effect/readback 격리; 사용자 간 비밀·권한 차단",
+          "R05 runtime; 실제 HOLD; adapter별 독립 배포 강제 아님"
+        ],
+        [
+          "AC10",
+          "내구 저장·자료 bytes",
+          "업무/근거 지속 및 자료 private ownership, binary 보관/파기 구별",
+          "R02 DB/object storage; 실제 물리 선택 위임"
+        ],
+        [
+          "AC11",
+          "운영 근거·제한 정리",
+          "불명/권한 종료/자료 정리 및 관측 근거를 안전하게 유지; 업무 결과/claim 직접 변경 금지",
+          "R01/R03/R05; AC03/07 경로 사용, 별도 신규 서비스·자동 alert 없음"
+        ]
+      ],
+      "relation_review": [
+        [
+          "accounts",
+          6,
+          "users",
+          "소유/자체 계정 생애주기·issuer/subject 유일성",
+          "유지 후보; OWN provider credential/session 별개"
+        ],
+        [
+          "lessons",
+          9,
+          "sources + source_revisions + source_edits",
+          "안정 lesson_id, 3본 독립·세대/최신본·scope",
+          "통합 후보; JSONB path CAS, 첫 저장/빈 ACTIVE/참조와 hot write 검증"
+        ],
+        [
+          "materials",
+          10,
+          "assets",
+          "독립 파일/권리/소유/실제 파기 및 공유 참조",
+          "유지 후보; binary 외부, 역참조/정리 경합"
+        ],
+        [
+          "external_accounts",
+          10,
+          "platform_accounts",
+          "정확 외부 계정 및 관리 관계, canonical identity/fence",
+          "유지 후보; 다른 owner·환경·link와 권한 분리"
+        ],
+        [
+          "external_targets",
+          11,
+          "platform_objects",
+          "native ID/parent·정확 관리 대상·공유/전용 binding",
+          "유지 후보; 공유 역참조 및 binding token 검증"
+        ],
+        [
+          "works",
+          12,
+          "work_requests + work_targets + attempts + effects",
+          "수락 집합·고정 입력·개별 목표/효과·시도·결과",
+          "통합 후보; 분리와 동일 integrity/claim/동시성·조회 성능 검증"
+        ],
+        [
+          "access_contexts",
+          14,
+          "access_contexts",
+          "독립 auth/권한·세대/폐기, 비밀 제외",
+          "유지 후보; 실제 runtime fence/cleanup 별도"
+        ],
+        [
+          "command_records",
+          11,
+          "commands",
+          "독립 요청 키·내용 충돌·영수증·예약/만료",
+          "유지 후보; 자동저장까지 기록하는 범위 AR-D01"
+        ],
+        [
+          "history",
+          14,
+          "history",
+          "정확 사건/관측/판정/근거 및 보존",
+          "유지 후보; append-only 일반, 실제 파기/권리/최소화, no duplicate operation log"
+        ]
+      ],
+      "route_review": {
+        "groups": [
+          [
+            "자체 계정",
+            [
+              "A01",
+              "A02",
+              "A03",
+              "A04",
+              "A05",
+              "A06"
+            ]
+          ],
+          [
+            "레슨/자료/구조화",
+            [
+              "A07",
+              "A09",
+              "A10",
+              "A11",
+              "A12",
+              "A13",
+              "A14",
+              "A35"
+            ]
+          ],
+          [
+            "업무 선택/준비/승인/진행",
+            [
+              "W01",
+              "W02",
+              "W03",
+              "W04",
+              "W05",
+              "W06",
+              "A16"
+            ]
+          ],
+          [
+            "결과 및 영수증/이력",
+            [
+              "A15",
+              "A17",
+              "A18",
+              "A25",
+              "A32"
+            ]
+          ],
+          [
+            "외부 계정/대상 관리",
+            [
+              "A19",
+              "A20",
+              "A21",
+              "A22",
+              "A23",
+              "A24",
+              "A30"
+            ]
+          ],
+          [
+            "영향 조회/관리 종료",
+            [
+              "A26",
+              "A27",
+              "A28",
+              "A29",
+              "A31",
+              "A33",
+              "A34"
+            ]
+          ]
+        ],
+        "candidates": "A07 filters absorb A08 draft list without separate native endpoint; W05/W06/A17 share query, A18/A25/A32 share evidence read but last applied vs query vs history distinct; A26/A28/A31/A33/A34 share impact engine, scope/approval distinct; W01/W02 preparation reused; API operation grouping/transport implementation delegated if meanings, auth/error/response exact. A35 optional without creating lesson/work; no new raw source table. UI paths are not physical route count targets.",
+        "trace_gap": [
+          "A31",
+          "A32",
+          "A35"
+        ]
+      },
+      "comparison_cases": [
+        {
+          "id": "AR-C01",
+          "type": "STATIC_COUNTEREXAMPLE",
+          "case": "T1/g=5 draft save X→g6 response lost; another editor T2 saves Y→g7; retry/read T1.",
+          "independent": "exact T1 receipt lookup proves past commit, current draft separate; no overwrite",
+          "team": "last token T2/current Y cannot prove T1 exact commit; stale CAS rejects and preserves user input; current conflict not proof no commit",
+          "required": "Never repeat stale write, never falsely claim exact receipt; decide whether prior exact auto-save receipt necessary or safe current-state recovery sufficient. CP02 exact known same-key same-content and different-content conflict preserve; explicit save/confirmation vs autosave review."
+        },
+        {
+          "id": "AR-C02",
+          "type": "STATIC_COUNTEREXAMPLE",
+          "case": "different editor writes identical X while T1 response uncertain; current generation = requested+1, content X, last token T2",
+          "independent": "distinguishes actual T1 receipt or lack thereof, current data matching independently",
+          "team": "R03 rule returns 200 current draft when content matches; can assert current X present, cannot assert T1 caused commit without matching proof",
+          "required": "UI distinguishes current content safe vs exact command outcome where needed, no extra write. Known same token different body conflict."
+        },
+        {
+          "id": "AR-C03",
+          "type": "DESIGN_GATE",
+          "case": "draft and APPLIED update overlapping same lesson; new material ref vs retire, exact owner/current binding",
+          "required": "Both independent patches preserved, no stale whole-row overwrite or dangling nested refs; commit either exact valid or reject, old proofs protected; compare row merge and split relations under same lock/constraint."
+        },
+        {
+          "id": "AR-C04",
+          "type": "DESIGN_GATE",
+          "case": "different works/owners same canonical external identity+target+effect, one effect UNKNOWN, concurrent admission/revocation",
+          "required": "Global exact conflicting claim fence despite owner-specific work maps, active/unresolved proof cannot be released by timeout; unrelated scopes independent. Compare JSONB scan+canonical lock vs relational uniqueness under actual PostgreSQL."
+        },
+        {
+          "id": "AR-C05",
+          "type": "DESIGN_GATE",
+          "case": "two accepted goals in same work, concurrent attempt/result/query and one partial effect; original accepted inputs frozen",
+          "required": "No lost update, duplicate dispatch or proof/claim release; exact effect and goal result independent; correct aggregate. Compare hot JSONB WAL/lock and split tables."
+        },
+        {
+          "id": "AR-C06",
+          "type": "DESIGN_GATE",
+          "case": "delete or disconnect racing accept and material acquisition; actual permission loss; response unknown",
+          "required": "H04/CP11/12: exact protected references, restriction, accepted/logical/physical states, immediate actual access block, no external cascade; test rollback and proof retention. No deletion/purge approval."
+        }
+      ],
+      "team_assessment": [
+        [
+          "R02",
+          "60895ae conditionally supports 9 relation candidate; bring actual field/constraint/price/retention tests, separate physical decision. Existing null draft token only migration candidate, not native weaken."
+        ],
+        [
+          "R03",
+          "Existing coordinator, Store, one-shot permit/unknown fence and code reports are useful. Legacy registration per goal and H routes adapt/verify without native duplication. Receipt/goal state/retire semantics open."
+        ],
+        [
+          "R04",
+          "Detailed normal/error/restore and exact goal cards reusable. Merge screens by user purpose; 8 contexts are not exact screen count. PS/DM trace and result/receipt distinctions must carry."
+        ],
+        [
+          "R05",
+          "Interface IF04/05/06/08 and scoped external runtime/evidence proposals; exact identity, permit, no direct state writer. Actual provider authorization/readback and viewer/runtime integration HOLD."
+        ]
+      ],
+      "remaining": [
+        "AR-D01 autosave evidence scope and load; AR-D02 9 vs14 physical selection and integrity/load gates; AR-D03 direct action trace repair",
+        "DM/PS existing issues and H01~07/HOLD01 preserved; direct contracts and team approval pending",
+        "I05 service criteria verification; I06 actual dependency/necessary evidence/contract impact; I07 integrated cases; I08/09 owner responses/decisions"
+      ],
+      "limits": [
+        "No actual PostgreSQL DDL execution, EXPLAIN, concurrency, WAL/TOAST/load, full schema validator, HTTP/browser/provider, or official CI in this unit; existing SQLite tests are scoped evidence only.",
+        "No global minimality proof for 9 tables/97 columns, 40 routes/11 logical components; no physical deployment choice approved.",
+        "PR #69 most recent checked reply R02 7330767249; R03/R04/R05 newer direct agreement not inferred. No team source, independent frozen candidate or product code changed."
+      ]
     },
     {
       "id": "R01-I05",
@@ -1336,9 +1775,130 @@
       "action": "현재 계정 정책과 사용자 필요에 맞춰 실제 관리 가능한 최소 자체 계정 정보/설정 및 권한/검증 조건을 정하고 양쪽 계약·사용자 흐름 연결. credential/profile/settings/external identity/approval 구별. 공급자 세부 구현은 위임, 신규 계정 정보/화면·사용자 단계 강제 금지. 미리보기 표시 생략만 가능, 필요 검토/명시 승인 유지.",
       "verification": "정보/설정 조회·명시 허용 수정, 미지원/권한상실·오류, credential 및 외부 업무 권한 불변, preview false에서도 승인/효과 범위 확인. 해당 범위 미확정이면 READY에 포함하지 않음.",
       "next": "I04/I06/I09"
+    },
+    {
+      "id": "AR-D01",
+      "state": "OPEN_DESIGN_CHOICE",
+      "source": "R01-I04",
+      "target": [
+        "INDEPENDENT",
+        "R02",
+        "R03",
+        "R04"
+      ],
+      "criteria": [
+        "V02",
+        "V03",
+        "V04",
+        "V05",
+        "V08",
+        "V09",
+        "V10"
+      ],
+      "objects": [
+        "A11",
+        "A15",
+        "DRAFT_SAVE",
+        "last_save_token",
+        "draft_generation",
+        "command_records",
+        "CP-02",
+        "ADR-004"
+      ],
+      "issue": "독립안은 매 distinct accepted DRAFT_SAVE의 exact command receipt/예약/만료를 요구, R03 §5/R02는 last token+generation로 현재 초안 복원(명시 임시저장 receipt 미합의). 전자는 old exact outcome을 보존하지만 고빈도 자동저장 명령/만료키/WAL 비용; 후자는 후속 저장/동일 값 타 편집으로 과거 정확 명령 입증 한계. 같은 content는 exact command proof 아님. 새 기능/테이블 요구가 아니라 필요한 보장 수준의 차이.",
+      "action": "자동저장에는 현재 안전한 편집 복원 이상의 과거 영수증이 실제 필요한지 검토하고, 필요한 경우에만 기존 command_records 사용. 세대/CAS·exact token/digest·동일 키 다른 내용 충돌·불명/재전송 안전을 약화하지 않는 최소 기록 선택. 명시 확정 저장 및 수락의 기존 receipt 유지. 자동/명시 임시저장 효과 동일; 상세 recovery UI/보존·만료키/이관 합의. 기존 nullable token은 전환용 후보, native 신규 규칙 약화 금지.",
+      "impact": [
+        "IF-01",
+        "IF-02",
+        "IF-07",
+        "IF-08"
+      ],
+      "verification": "AR-C01/C02, 동일 token/다른 내용, 최초/기존/초안 삭제 재생성/만료/충돌/오래된 요청, 반복 요청 추가 쓰기 0, newer local input 유지; 실제 autosave workload·receipt/tombstone/index/WAL 측정, 선택 구조의 증거/상태 표현 검증.",
+      "next": "I05/I06/I09"
+    },
+    {
+      "id": "AR-D02",
+      "state": "OPEN_PHYSICAL_GATE",
+      "source": "R01-I04",
+      "target": [
+        "INDEPENDENT",
+        "R02",
+        "R03"
+      ],
+      "criteria": [
+        "V03",
+        "V04",
+        "V05",
+        "V07",
+        "V09",
+        "V10"
+      ],
+      "objects": [
+        "lessons.copies",
+        "works.selection/preparation/accepted_inputs/current_state",
+        "external_targets",
+        "materials",
+        "canonical claim",
+        "TX01B/TX02B/TX03A/TX04A/TX05A",
+        "R02 14 relation candidate"
+      ],
+      "issue": "9 관계 구조는 논리적 수명·필요 역할을 수용하고 DDL 이름/컬럼 검증 통과. 그러나 SQL DDL은 nested JSONB 관계/정확 경합/참조의 일부를 gateway에 위임. 분리안보다 구조 전체가 간단하고 안전하다는 증거는 아직 없음. 동일 row hot write 및 글로벌 claim/공유 참조가 실제 물리 선택을 좌우.",
+      "action": "9 관계를 현재 통합 후보로 유지. AR-C03~06 같은 조건으로 9/14(필요한 중간 대안 포함) 실제 제약·경합·부하·전환 시험. 공통 canonical→owner lock 및 exact patch/evidence guards; nested FK/uniqueness/lookup·proof 보호 불충족 시 해당 관계/필드만 필요한 수준으로 분리/인덱싱. 개수만으로 선택하지 않음. 보안·정확성 실패를 처리량으로 상쇄 금지.",
+      "impact": [
+        "IF-02",
+        "IF-03",
+        "IF-04",
+        "IF-05",
+        "IF-08",
+        "H04",
+        "H07"
+      ],
+      "verification": "동일 fixture의 first draft/latest/3본/소유/권리, shared parent 및 cross-owner UNKNOWN, simultaneous per-goal patch/admission/retire, accepted proof immutable, nonlost refs; 실제 PG DDL/rollback/locks/EXPLAIN/WAL/TOAST 및 기존 전환. 제품 실행 승인 별도.",
+      "next": "I06/I07/I09"
+    },
+    {
+      "id": "AR-D03",
+      "state": "OPEN_TRACE_REPAIR",
+      "source": "R01-I04",
+      "target": [
+        "INDEPENDENT",
+        "R03",
+        "R04",
+        "R02"
+      ],
+      "criteria": [
+        "V02",
+        "V03",
+        "V05",
+        "V09"
+      ],
+      "objects": [
+        "A31",
+        "A32",
+        "A35",
+        "US33",
+        "US34",
+        "US38",
+        "US39",
+        "US42",
+        "US18",
+        "N02",
+        "N03",
+        "PS-D03"
+      ],
+      "issue": "독립안 40/40 API는 story/UI에 연결되고 모든 action.api_refs는 유효하나 3 API가 action.api_refs에서 미참조. A31 외부 삭제 영향, A32 저장 관측, A35 선택적 구조화의 정확 요청/처리 및 UI 소비 조건 추적 보완 필요. 기능 자체 누락으로 판정하지 않음.",
+      "action": "기존 동작/복합 흐름 또는 시스템 호출에 정확 연결; A35는 기존 B-001/N02/N03 및 선택적 PREP 호출(사용자가 직접 새 버튼/원자 동작을 반드시 추가할 필요 없음). A31/32는 각 정확 영향/저장 조회의 기존 행위·조건·별도 외부 쓰기/조회 금지와 연결. 근거 없는 새 route/action 추가 금지.",
+      "impact": [
+        "IF-01",
+        "IF-03",
+        "IF-07",
+        "IF-08"
+      ],
+      "verification": "해당 route를 실제 사용하는 story→action or qualified system step→provider→UI/출력/조건 trace와 오류/비권한/무외부 IO의 필요성을 재검증. PS-D03 연결.",
+      "next": "I06/I10"
     }
   ],
-  "next": "R01-I04 논리 아키텍처·책임 구조 검증. 양쪽 설계의 컴포넌트/테이블/API/화면 필요성·권한·정본·상태 변경 책임과 경합·전환을 판단, 기존 PS/DM 발견 사항 연결. I03 R01 범위 완료, 팀원 변경 및 직접 합의/실제 구현 별도.",
+  "next": "R01-I05 서비스 가치 및 평가 설계 검증. 기획 P01~03·SV-C-038~044와 독립안/팀원안 대응, 실제 관측·부담·안전 및 검증 가능성, AR-D01 autosave 부담 등 연결. I04 R01 구조 검토 완료, 물리/상세 계약·직접 합의 및 실제 시험 미완.",
   "limits": [
     "기존 원본/브랜치 보존. PR #69에 연결된 R01 기록 브랜치에서만 유지.",
     "새 TASK/PR, 제품 코드, main, 팀원 owner/상태/합의 변경 없음.",
