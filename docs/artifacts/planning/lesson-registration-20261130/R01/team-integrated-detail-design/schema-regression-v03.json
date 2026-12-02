@@ -3129,6 +3129,285 @@
         "environment": "MIXED"
       },
       "valid": false
+    },
+    {
+      "id": "RB IF05 read dispatch",
+      "schema": "Store_goal_state",
+      "value": {
+        "phase": "EXECUTING",
+        "result": "UNDETERMINED",
+        "effects": {},
+        "dispatches": {
+          "00000000-0000-4000-8000-000000000018": {
+            "kind": "READ",
+            "state": "RESERVED",
+            "effect_ids": [],
+            "sequence_no": 1,
+            "evidence_id": "00000000-0000-4000-8000-000000000017"
+          }
+        },
+        "attempt_verdict": "NOT_ATTEMPTED",
+        "query_result": "UNDETERMINED"
+      },
+      "valid": true
+    },
+    {
+      "id": "RB IF05 write dispatch in READ",
+      "schema": "Store_goal_state",
+      "value": {
+        "phase": "EXECUTING",
+        "result": "UNDETERMINED",
+        "effects": {},
+        "dispatches": {
+          "00000000-0000-4000-8000-000000000018": {
+            "kind": "WRITE",
+            "state": "RESERVED",
+            "access_id": "00000000-0000-4000-8000-000000000017",
+            "effect_ids": [
+              "00000000-0000-4000-8000-000000000017"
+            ],
+            "sequence_no": 1,
+            "evidence_id": "00000000-0000-4000-8000-000000000017",
+            "execution_guard": {
+              "lease_ref": "l",
+              "access_generation": 1,
+              "permit_ref": "p",
+              "consumed": false,
+              "fence_ref": "f",
+              "plan_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        },
+        "attempt_verdict": "NOT_ATTEMPTED",
+        "query_result": "UNDETERMINED"
+      },
+      "valid": false
+    },
+    {
+      "id": "RB IF05 standalone write",
+      "schema": "Store_dispatch",
+      "value": {
+        "kind": "WRITE",
+        "state": "RESERVED",
+        "access_id": "00000000-0000-4000-8000-000000000017",
+        "effect_ids": [
+          "00000000-0000-4000-8000-000000000017"
+        ],
+        "sequence_no": 1,
+        "evidence_id": "00000000-0000-4000-8000-000000000017",
+        "execution_guard": {
+          "lease_ref": "l",
+          "access_generation": 1,
+          "permit_ref": "p",
+          "consumed": false,
+          "fence_ref": "f",
+          "plan_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "RB006 partial safe",
+      "schema": "WorkView",
+      "value": {
+        "work_id": "00000000-0000-4000-8000-000000000017",
+        "environment": "MOCK",
+        "selection_change_no": 1,
+        "goals": [
+          {
+            "item": {
+              "work_id": "00000000-0000-4000-8000-000000000017",
+              "goal_id": "00000000-0000-4000-8000-000000000018",
+              "phase": "ACCEPTED",
+              "accepted": true,
+              "result": "UNDETERMINED"
+            },
+            "intent": {
+              "platform_id": "PL01",
+              "goal_key": "PL01-Q01",
+              "operation": "READ",
+              "query": {
+                "purpose": "STATUS",
+                "route": "MANAGEMENT",
+                "paths": [
+                  "/listing"
+                ],
+                "collection_key": "mock-list"
+              }
+            },
+            "disposition": "ACCEPTED",
+            "access": {
+              "availability": "NOT_REQUIRED"
+            },
+            "read_execution": {
+              "attempt": "NOT_ATTEMPTED",
+              "outcome": "UNDETERMINED"
+            }
+          },
+          {
+            "item": {
+              "work_id": "00000000-0000-4000-8000-000000000017",
+              "goal_id": "00000000-0000-4000-8000-000000000017",
+              "phase": "PREPARING",
+              "accepted": false
+            },
+            "intent": {
+              "platform_id": "PL01",
+              "goal_key": "PL01-Q01",
+              "operation": "READ",
+              "query": {
+                "purpose": "STATUS",
+                "route": "MANAGEMENT",
+                "paths": [
+                  "/listing"
+                ],
+                "collection_key": "mock-list"
+              }
+            },
+            "disposition": "SELECTED",
+            "access": {
+              "availability": "NOT_REQUIRED"
+            },
+            "next_action": "NEW_WORK_REQUIRED"
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "id": "RB006 missing action",
+      "schema": "WorkView",
+      "value": {
+        "work_id": "00000000-0000-4000-8000-000000000017",
+        "environment": "MOCK",
+        "selection_change_no": 1,
+        "goals": [
+          {
+            "item": {
+              "work_id": "00000000-0000-4000-8000-000000000017",
+              "goal_id": "00000000-0000-4000-8000-000000000018",
+              "phase": "ACCEPTED",
+              "accepted": true,
+              "result": "UNDETERMINED"
+            },
+            "intent": {
+              "platform_id": "PL01",
+              "goal_key": "PL01-Q01",
+              "operation": "READ",
+              "query": {
+                "purpose": "STATUS",
+                "route": "MANAGEMENT",
+                "paths": [
+                  "/listing"
+                ],
+                "collection_key": "mock-list"
+              }
+            },
+            "disposition": "ACCEPTED",
+            "access": {
+              "availability": "NOT_REQUIRED"
+            },
+            "read_execution": {
+              "attempt": "NOT_ATTEMPTED",
+              "outcome": "UNDETERMINED"
+            }
+          },
+          {
+            "item": {
+              "work_id": "00000000-0000-4000-8000-000000000017",
+              "goal_id": "00000000-0000-4000-8000-000000000017",
+              "phase": "PREPARING",
+              "accepted": false
+            },
+            "intent": {
+              "platform_id": "PL01",
+              "goal_key": "PL01-Q01",
+              "operation": "READ",
+              "query": {
+                "purpose": "STATUS",
+                "route": "MANAGEMENT",
+                "paths": [
+                  "/listing"
+                ],
+                "collection_key": "mock-list"
+              }
+            },
+            "disposition": "SELECTED",
+            "access": {
+              "availability": "NOT_REQUIRED"
+            }
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "id": "RB006 old action",
+      "schema": "WorkView",
+      "value": {
+        "work_id": "00000000-0000-4000-8000-000000000017",
+        "environment": "MOCK",
+        "selection_change_no": 1,
+        "goals": [
+          {
+            "item": {
+              "work_id": "00000000-0000-4000-8000-000000000017",
+              "goal_id": "00000000-0000-4000-8000-000000000018",
+              "phase": "ACCEPTED",
+              "accepted": true,
+              "result": "UNDETERMINED"
+            },
+            "intent": {
+              "platform_id": "PL01",
+              "goal_key": "PL01-Q01",
+              "operation": "READ",
+              "query": {
+                "purpose": "STATUS",
+                "route": "MANAGEMENT",
+                "paths": [
+                  "/listing"
+                ],
+                "collection_key": "mock-list"
+              }
+            },
+            "disposition": "ACCEPTED",
+            "access": {
+              "availability": "NOT_REQUIRED"
+            },
+            "read_execution": {
+              "attempt": "NOT_ATTEMPTED",
+              "outcome": "UNDETERMINED"
+            }
+          },
+          {
+            "item": {
+              "work_id": "00000000-0000-4000-8000-000000000017",
+              "goal_id": "00000000-0000-4000-8000-000000000017",
+              "phase": "PREPARING",
+              "accepted": false
+            },
+            "intent": {
+              "platform_id": "PL01",
+              "goal_key": "PL01-Q01",
+              "operation": "READ",
+              "query": {
+                "purpose": "STATUS",
+                "route": "MANAGEMENT",
+                "paths": [
+                  "/listing"
+                ],
+                "collection_key": "mock-list"
+              }
+            },
+            "disposition": "SELECTED",
+            "access": {
+              "availability": "NOT_REQUIRED"
+            },
+            "next_action": "REPREPARE"
+          }
+        ]
+      },
+      "valid": false
     }
   ]
 }
