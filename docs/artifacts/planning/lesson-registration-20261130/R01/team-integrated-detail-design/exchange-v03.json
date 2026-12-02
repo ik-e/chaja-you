@@ -4068,9 +4068,122 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "accepted_count": {
+                "minimum": 1
+              },
+              "running_count": {
+                "const": 0
+              }
+            },
+            "required": [
+              "accepted_count",
+              "running_count"
+            ]
+          },
+          "then": {
+            "properties": {
+              "all_accepted_terminal": {
+                "const": true
+              },
+              "terminal_count": {
+                "minimum": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "all_accepted_terminal": {
+                "const": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "terminal_count": {
+                "const": 0
+              }
+            },
+            "required": [
+              "terminal_count"
+            ]
+          },
+          "then": {
+            "properties": {
+              "verdict_counts": {
+                "properties": {
+                  "confirmed": {
+                    "const": 0
+                  },
+                  "failed": {
+                    "const": 0
+                  },
+                  "unknown": {
+                    "const": 0
+                  },
+                  "not_reached": {
+                    "const": 0
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "verdict_counts": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "confirmed": {
+                        "minimum": 1
+                      }
+                    },
+                    "required": [
+                      "confirmed"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "failed": {
+                        "minimum": 1
+                      }
+                    },
+                    "required": [
+                      "failed"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "unknown": {
+                        "minimum": 1
+                      }
+                    },
+                    "required": [
+                      "unknown"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "not_reached": {
+                        "minimum": 1
+                      }
+                    },
+                    "required": [
+                      "not_reached"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
         }
       ],
-      "description": "U12; U12: Full exact authorized population before page; accepted=running+terminal, terminal=sum verdicts; not accepted separate; all_accepted_terminal iff accepted>0 && running=0; exact unique work/goal."
+      "description": "U12; U12: Full exact authorized population before page; accepted=running+terminal, terminal=sum verdicts; not accepted separate; all_accepted_terminal iff accepted>0 && running=0; exact unique work/goal.; SC-02: Enforce expressible zero/nonzero and all_accepted_terminal conditions; exact accepted=running+terminal, terminal=sum verdicts and complete population are gateway checks, not schema arithmetic."
     },
     "Catalog_credential": {
       "type": "object",
@@ -21429,7 +21542,9 @@
           "uniqueItems": true
         },
         "selection_change_no": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
         },
         "query_ref": {
           "$ref": "#/$defs/UUID"
@@ -21479,7 +21594,26 @@
         "evidence_id"
       ],
       "additionalProperties": false,
-      "description": "Wire projection uses kind from command row; per-kind required fields and resolution conditions enforced by gateway. Old receipt never current copy or response delivery. U10 per-kind WORK_ACCEPT evaluated COMMITTED exact nonempty requested partition, zero accepted allowed; command-level REJECTED no partition, gateway validates kind and unique/disjoint exhaustive IDs.; U13: Per-kind U13 receipt semantics same as ScopedReceipt, exact impact evidence via evidence_id and minimal scope, no duplicate current lifecycle/cleanup/affected-ref snapshot."
+      "description": "Wire projection uses kind from command row; per-kind required fields and resolution conditions enforced by gateway. Old receipt never current copy or response delivery. U10 per-kind WORK_ACCEPT evaluated COMMITTED exact nonempty requested partition, zero accepted allowed; command-level REJECTED no partition, gateway validates kind and unique/disjoint exhaustive IDs.; U13: Per-kind U13 receipt semantics same as ScopedReceipt, exact impact evidence via evidence_id and minimal scope, no duplicate current lifecycle/cleanup/affected-ref snapshot.; SC-03: Stored selection_change_no matches wire nonnegative safe integer; rejected receipt always contains reason_code. Per-kind required references and row/receipt consistency remain gateway checks.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "REJECTED"
+              }
+            },
+            "required": [
+              "verdict"
+            ]
+          },
+          "then": {
+            "required": [
+              "reason_code"
+            ]
+          }
+        }
+      ]
     },
     "Store_record_source": {
       "type": "object",
@@ -25916,6 +26050,66 @@
         }
       ],
       "description": "Exact ACCOUNT_RETIRE terminal receipt or unresolved reservation. Same wire fields; no current state or external effect inferred."
+    },
+    "AccountRetireImpactView": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ImpactView"
+        },
+        {
+          "properties": {
+            "operation": {
+              "const": "ACCOUNT_RETIRE"
+            }
+          }
+        }
+      ],
+      "description": "Exact ACCOUNT_RETIRE stored-only impact for this route. The subject kind follows ImpactView; owner, path and actual affected scope are checked by the gateway."
+    },
+    "ExternalDeleteImpactView": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ImpactView"
+        },
+        {
+          "properties": {
+            "operation": {
+              "const": "EXTERNAL_DELETE"
+            }
+          }
+        }
+      ],
+      "description": "Exact EXTERNAL_DELETE stored-only impact for this route. The subject kind follows ImpactView; owner, path and actual affected scope are checked by the gateway."
+    },
+    "AccountUnlinkImpactView": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ImpactView"
+        },
+        {
+          "properties": {
+            "operation": {
+              "const": "ACCOUNT_UNLINK"
+            }
+          }
+        }
+      ],
+      "description": "Exact ACCOUNT_UNLINK stored-only impact for this route. The subject kind follows ImpactView; owner, path and actual affected scope are checked by the gateway."
+    },
+    "TargetUnlinkImpactView": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ImpactView"
+        },
+        {
+          "properties": {
+            "operation": {
+              "const": "TARGET_UNLINK"
+            }
+          }
+        }
+      ],
+      "description": "Exact TARGET_UNLINK stored-only impact for this route. The subject kind follows ImpactView; owner, path and actual affected scope are checked by the gateway."
     }
   }
 }

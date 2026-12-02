@@ -1703,7 +1703,7 @@
             "CHECK (jsonb_typeof(receipt) = 'object')"
           ],
           "schema_ref": "receipt",
-          "condition": "required committed/rejected; absent reserved/expired",
+          "condition": "required committed/rejected; absent reserved/expired; selection_change_no if present is nonnegative safe integer; rejected receipt requires reason_code, exact kind/row and conditional projection rules still enforced by gateway.",
           "basis": "D01~D12; common and R02 detailed contracts",
           "validation_ref": "#/$defs/Store_receipt"
         },

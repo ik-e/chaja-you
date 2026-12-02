@@ -1584,7 +1584,7 @@
       "necessity": "Own account retirement impact, recent own auth as needed; shared impact evaluator with separate permission and scope.",
       "status": "DESIGN_CANDIDATE",
       "input": "none",
-      "output": "ImpactView",
+      "output": "AccountRetireImpactView",
       "guard": "owner and recent verified own authentication as needed; exact owned objects/access/history scope; U13: Owner-authorized stored-only evaluation of exact operation/root, current binding incarnation and scope, relevant accepted/unaccepted work, material and evidence dependencies, active/unknown command/effect and access references. Return ImpactView with verified opaque impact_ref, normalized affected refs and scoped blocker reasons; no durable reservation, no mutation, no new provider read or proof of provider absence. Foreign scope non-disclosing.; U13: ACCOUNT_RETIRE root exact own account; current verified OWN required. No generic post-retirement status or access recovery. Account deletion delivery/status after OWN loss H04 HOLD; never reopen account or expose via receipt key.",
       "request": {
         "path": null,
@@ -1593,7 +1593,7 @@
         "body_format": null
       },
       "response": {
-        "success_schema": "ImpactView",
+        "success_schema": "AccountRetireImpactView",
         "success_status": [
           200
         ],
@@ -1712,7 +1712,7 @@
       "necessity": "External deletion impact, exact target/shared scope, no write or network; must not reuse lesson retirement impact.",
       "status": "DESIGN_CANDIDATE",
       "input": "A31Path",
-      "output": "ImpactView",
+      "output": "ExternalDeleteImpactView",
       "guard": "owner; internal stored scope only; if fresh external fact needed separate permitted support query A22; no mutation; shared scope; U11 stored impact only, not approval/execution; recheck exact impact/binding before DELETE.; U13: Owner-authorized stored-only evaluation of exact operation/root, current binding incarnation and scope, relevant accepted/unaccepted work, material and evidence dependencies, active/unknown command/effect and access references. Return ImpactView with verified opaque impact_ref, normalized affected refs and scoped blocker reasons; no durable reservation, no mutation, no new provider read or proof of provider absence. Foreign scope non-disclosing.; U13: EXTERNAL_DELETE impact is advisory for exact external target/effects/affected relations and separate W01/W04 explicit external work; no internal unlink, retirement, provider call or delete authorization by GET. If actual current rule/permission/scope unverified, HOLD.",
       "request": {
         "path": "A31Path",
@@ -1721,7 +1721,7 @@
         "body_format": null
       },
       "response": {
-        "success_schema": "ImpactView",
+        "success_schema": "ExternalDeleteImpactView",
         "success_status": [
           200
         ],
@@ -1800,7 +1800,7 @@
       "necessity": "External account disconnect impact (related links, access, works), no external login; separate scope.",
       "status": "DESIGN_CANDIDATE",
       "input": "A33Path",
-      "output": "ImpactView",
+      "output": "AccountUnlinkImpactView",
       "guard": "owner; read stored exact affected scope; no external login; U13: Owner-authorized stored-only evaluation of exact operation/root, current binding incarnation and scope, relevant accepted/unaccepted work, material and evidence dependencies, active/unknown command/effect and access references. Return ImpactView with verified opaque impact_ref, normalized affected refs and scoped blocker reasons; no durable reservation, no mutation, no new provider read or proof of provider absence. Foreign scope non-disclosing.; U13: ACCOUNT_UNLINK root exact external account; list dependent accesses and work, preserve lesson-target management and APPLIED; do not imply external account deletion.",
       "request": {
         "path": "A33Path",
@@ -1809,7 +1809,7 @@
         "body_format": null
       },
       "response": {
-        "success_schema": "ImpactView",
+        "success_schema": "AccountUnlinkImpactView",
         "success_status": [
           200
         ],
@@ -1843,7 +1843,7 @@
       "necessity": "Exact lesson-target binding disconnect impact; cannot widen to whole external account or actual object delete.",
       "status": "DESIGN_CANDIDATE",
       "input": "A34Path",
-      "output": "ImpactView",
+      "output": "TargetUnlinkImpactView",
       "guard": "owner; exact binding and related active work; no external change; U13: Owner-authorized stored-only evaluation of exact operation/root, current binding incarnation and scope, relevant accepted/unaccepted work, material and evidence dependencies, active/unknown command/effect and access references. Return ImpactView with verified opaque impact_ref, normalized affected refs and scoped blocker reasons; no durable reservation, no mutation, no new provider read or proof of provider absence. Foreign scope non-disclosing.; U13: TARGET_UNLINK root exact lesson/target/binding_token/scope_path, not other shared lesson or target identity; preserve external object and unrelated scopes.",
       "request": {
         "path": "A34Path",
@@ -1852,7 +1852,7 @@
         "body_format": null
       },
       "response": {
-        "success_schema": "ImpactView",
+        "success_schema": "TargetUnlinkImpactView",
         "success_status": [
           200
         ],
@@ -5742,5 +5742,33 @@
       }
     ],
     "remaining": "R02/R03 exact action-level query/row locks, gateway privileges, SQL/HTTP race/fault/rollback/load and R04 UI verification; real execution not claimed."
+  },
+  "schema_review": {
+    "id": "SC-01~03",
+    "basis": "c86d4e0824b57cf3d79991b8c33ad1a446a4cfd2",
+    "status": "STRUCTURAL_AND_FOCUSED_INSTANCE_REVIEW_OFFICIAL_EXECUTION_PENDING",
+    "route_impact_schemas": {
+      "A28": [
+        "AccountRetireImpactView",
+        "ACCOUNT_RETIRE"
+      ],
+      "A31": [
+        "ExternalDeleteImpactView",
+        "EXTERNAL_DELETE"
+      ],
+      "A33": [
+        "AccountUnlinkImpactView",
+        "ACCOUNT_UNLINK"
+      ],
+      "A34": [
+        "TargetUnlinkImpactView",
+        "TARGET_UNLINK"
+      ]
+    },
+    "summary": "GoalSummary enforce representable zero/nonzero and completion conditions; gateway checks exact arithmetic/complete authorized population.",
+    "receipt": "Store_receipt selection_change_no bounds and rejected reason_code aligned with ScopedReceipt. No new data fields.",
+    "replay": "validate-v03.py",
+    "record": "SCHEMA-CONTRACT-REVIEW-20261202.md",
+    "remaining": "Official Draft 2020-12 full repository execution, actual HTTP/PG/gateway/IF acceptance still pending."
   }
 }

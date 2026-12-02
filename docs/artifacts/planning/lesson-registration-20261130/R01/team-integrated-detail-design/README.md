@@ -42,3 +42,7 @@ R02/R03의 신규 업무 차단·기존 결과 확인 의견 수용. 레슨 일�
 ## 트랜잭션·영수증 상세 검토
 
 [AT06/AT08 검토 및 수용 시험](TRANSACTION-RECEIPT-REVIEW-20261202.md) — 7 TX 조건부 경계, 21종 명령/경로/키/영수증 매핑, A21/A24/A27/A29 명령 종류별 응답 계약 및 A15 DRAFT_SAVE 키 제한 보완. 실제 action-level SQL 잠금/권한/경합·fault/HTTP/UI·IF 합의는 미완료. 활성 v0.3 contract/exchange만 갱신, 구조 수량 유지.
+
+## 전체 스키마 계약 검토
+
+[SC-01~03 검토](SCHEMA-CONTRACT-REVIEW-20261202.md) · [공식 validator 실행기](validate-v03.py) · [회귀 fixtures](schema-regression-v03.json). 활성 v0.3 전체 정의/참조/40 API와 저장 필드 샘플 구조 검토, 영향 조회 discriminator·집계·저장 영수증 조건 보완. 공식 라이브러리의 실제 저장소 전체 실행 및 제품 수용은 아직 미실행.
