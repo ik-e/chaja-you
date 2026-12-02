@@ -31,6 +31,7 @@ class LessonConfirmTests(unittest.TestCase):
         receipt = self.drafts.confirm(OWNER, lesson_id, request_key="save-1", base_revision=0, draft_generation=1)
         self.assertEqual((receipt["state"], receipt["lesson_id"], receipt["revision"]),
                          ("committed", lesson_id, 1))
+        self.assertEqual(receipt["confirmed_at"], "2026-11-25T00:00:00Z")
         self.assertTrue(receipt["command_id"])
         latest = self.drafts.get_lesson(OWNER, lesson_id)
         self.assertEqual((latest["revision"], latest["content"]), (1, {"total": 200000}))
@@ -147,16 +148,18 @@ class LessonConfirmTests(unittest.TestCase):
         self.clock.value = "2026-12-24T23:59:59Z"  # one second before day 30
         self.assertEqual(self.drafts.confirm(OWNER, lesson_id, request_key="save-1", base_revision=0,
                                              draft_generation=1), receipt)
-        self.assertEqual(self.drafts.command_result(OWNER, "revision", "save-1"), receipt)
+        self.assertEqual(self.drafts.command_result(OWNER, "lesson.commit", "save-1"), receipt)
         revisions_before, commands_before = self.count("lesson_revisions"), self.count("commands")
         self.clock.value = "2026-12-25T00:00:00Z"  # day 30 boundary, cleanup has not run
-        for call in (lambda: self.drafts.command_result(OWNER, "revision", "save-1"),
+        for call in (lambda: self.drafts.command_result(OWNER, "lesson.commit", "save-1"),
                      lambda: self.drafts.confirm(OWNER, lesson_id, request_key="save-1", base_revision=0,
                                                  draft_generation=1)):
             with self.assertRaises(ReceiptExpired) as caught:
                 call()
             self.assertEqual(caught.exception.code, "COMMAND_RECEIPT_EXPIRED")
             self.assertEqual(caught.exception.status, 410)
+            self.assertEqual((caught.exception.kind, caught.exception.expires_at),
+                             ("lesson.commit", "2026-12-25T00:00:00Z"))
         self.drafts.expire_receipts()  # cleanup runs afterwards: still 410, the used key is still recognised
         self.clock.value = "2026-12-26T00:00:00Z"
         with self.assertRaises(ReceiptExpired):
@@ -218,7 +221,7 @@ class LessonConfirmTests(unittest.TestCase):
         self.assertEqual(held["outcome"], "reserved")
         pending = self.drafts.confirm(OWNER, lesson_id, request_key="save-1", base_revision=0, draft_generation=1)
         self.assertEqual((pending["state"], pending["command_id"]), ("reserved", held["command_id"]))
-        self.assertEqual(self.drafts.command_result(OWNER, "revision", "save-1")["state"], "reserved")
+        self.assertEqual(self.drafts.command_result(OWNER, "lesson.commit", "save-1")["state"], "reserved")
         with self.assertRaises(AppError):  # no version exists yet
             self.drafts.get_lesson(OWNER, lesson_id)
         self.assertEqual(self.count("commands"), 1)
@@ -253,7 +256,7 @@ class LessonConfirmTests(unittest.TestCase):
         held = self.crashed_holder(lesson_id)
         self.clock.value = "2027-03-01T00:00:00Z"  # months later
         self.assertEqual(self.drafts.expire_receipts(), 0)
-        self.assertEqual(self.drafts.command_result(OWNER, "revision", "save-1")["command_id"], held["command_id"])
+        self.assertEqual(self.drafts.command_result(OWNER, "lesson.commit", "save-1")["command_id"], held["command_id"])
         receipt = self.drafts.confirm(OWNER, lesson_id, request_key="save-1", base_revision=0, draft_generation=1)
         self.assertEqual(receipt["revision"], 1)  # an unresolved reservation never answers 410
 

@@ -262,3 +262,12 @@ uv run --locked --python 3.12 python dev.py test r03-app    # independent bootst
 - 구현(`app/lessons.py`): `record_applied`, `get_applied`, 새 테이블 `lesson_applied`(레슨·플랫폼·대상 종류별 한 행). 확인된 필드만 병합하고(필드 단위), 기록하는 `lesson_revision`은 준비한 필드가 모두 확인된 경우(`complete=True`)에만 바뀐다. 부분 확인(예: 접수만 확인)이 이전의 미확인 값에 새 버전을 붙이지 않게 한 R03 결정이다.
 - 시험 `tests/modules/app/test_l3_applied_copy.py` 4건: 확정 20만 원과 반영본 24만 원이 함께 보인다, 부분 확인은 확인된 필드만 바꾸고 반영 버전을 유지한다, 다른 소유자·없는 레슨은 같은 `NOT_FOUND`, 초안 저장 20회와 반영 갱신 20회를 동시에 돌려도 세 값이 각자 유지된다. 처음 두 시험은 기능이 없어 실패하는 것을 먼저 확인했다. 동시 갱신 시험은 저장 위치가 분리돼 있어 처음부터 통과했고, 반영 갱신이 초안을 덮는 변이와 확정이 반영본을 지우는 변이 두 가지에서 모두 실패해 감지력을 확인했다.
 - 미구현·미확인: 반영본을 만드는 실제 관측·판정 연결(R05 증거, `EvidenceBinding` 검증)은 아직 없다. 지금은 확인된 값이 주어졌다고 가정하고 저장·병합만 한다. 중첩 필드는 최상위 키 단위로 교체한다. HTTP 경로, 삭제(`DELETING`) 게이트는 다음 조각이다.
+
+### L4 레슨 HTTP 경로 — 12/02 네 번째 구현 조각 (옵션 B)
+
+- 결정(R03): 새 레슨 API는 공통 `Error`(닫힌 계약)를 건드리지 않고 **별도 오류 모양 `Problem`**(`code`·`message`와 필요할 때만 `conflicts`·`has_open_draft`·`reason`·`kind`·`expires_at`)을 쓴다. H1~H9는 그대로 `Error`를 쓴다. 기존 210개 시험이 그대로 통과해야 이 약속이 지켜진 것이다.
+- 구현: `app/http/lessons.py`, `create_app(..., lessons=None)`으로 선택 연결. 경로: `PUT·GET /v1/lessons/{id}/draft`, `GET /v1/lessons/{id}`, `POST /v1/lessons/{id}/revisions`(201 첫 성공·200 재전송·202 진행 중), `GET /v1/commands/lesson.commit/{key}`(200·202·410). 반영본 HTTP 경로와 삭제 경로는 없다.
+- 명세 일치: 응답 본문을 R03 OpenAPI의 `Draft`·`Lesson`·`Receipt`·`Pending`·`Problem`·`ExpiredReceipt` 스키마로 판정하는 임시 점검(저장소 밖)에서 처음에 2곳이 어긋났다. `Receipt.confirmed_at`(재조회에도 최초 값)과 `ExpiredReceipt.kind`·`expires_at`이다. 구현을 명세에 맞췄고 12건이 모두 통과했다. 명령 종류는 `lesson.commit`으로 통일했다.
+- 시험: `tests/modules/app/test_l4_lesson_http.py` 8건(실제 loopback HTTP). 확정 쪽 4건은 라우트가 없어 실패하는 것을 먼저 확인했고, 초안 쪽 4건은 한 번에 만든 구현이 이미 만족해 처음부터 통과했다. 감지력: 충돌 항목을 지우는 변이와 재전송을 201로 보고하는 변이가 모두 감지됐다.
+- 미확인: 브라우저 화면, 실제 인증(`X-Mock-Owner`는 합성 개발용), 본문 크기·형식 오류의 세부 상태 코드, 반영본·삭제의 HTTP.
+- 실행 기록(12/02): `dev.py test r03-app` 249건(기존 210 + L1 9 + L2 18 + L3 4 + L4 8) 연속 3회 통과, `check-changes r03-app --base df007a9` 통과. 이 구현 직후 첫 전체 실행은 한 번 실패했으나(실패한 시험 이름을 남기지 못함) 이후 3회 재실행에서 재현되지 않았다. 원인은 미확인이며, 같은 증상이 다시 나오면 실패 시험부터 기록한다.

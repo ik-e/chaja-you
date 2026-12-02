@@ -13,7 +13,7 @@ from .parsing import invalid, json_object, source_parts
 
 
 def create_app(coordinator, *, owner_resolver=None, dev_owner_header=False,
-               allowed_origins=(), max_body_bytes=16 * 1024 * 1024):
+               allowed_origins=(), max_body_bytes=16 * 1024 * 1024, lessons=None):
     """Create one ASGI app per DB. owner_resolver(Request)->str is trusted sync code.
 
     dev_owner_header explicitly enables X-Mock-Owner on loopback only. It is
@@ -163,5 +163,9 @@ def create_app(coordinator, *, owner_resolver=None, dev_owner_header=False,
     @app.get("/v1/registrations")
     async def list_registrations(request: Request):
         return await respond(coordinator.list_registrations, "RegistrationList", await owner(request), query(request))
+
+    if lessons is not None:  # lesson routes answer with their own Problem shape; H1-H9 keep ``Error``
+        from .lessons import register_lesson_routes
+        register_lesson_routes(app, lessons, owner=owner, read_json=body)
 
     return app
