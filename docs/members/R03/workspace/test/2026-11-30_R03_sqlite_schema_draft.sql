@@ -80,7 +80,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS lesson_edits_one_open ON lesson_edits(lesson_i
 -- Latest committed copy (최근 저장본): at most one row per lesson (11/30 team meeting, R02 PR #70).
 -- Each commit replaces the row and the revision number keeps increasing; past contents are not
 -- kept. Accepted registrations keep their own frozen input in jobs.accepted_scope (I07).
--- NOTE: conflicts with common baseline D02/I05 (all revisions kept) until R01 updates it.
+-- ADR-004 supersedes the historical full-content retention rule in D02/I05.
 -- source_id optionally points at the existing immutable raw-text row.
 CREATE TABLE IF NOT EXISTS lesson_revisions (
     lesson_id    TEXT PRIMARY KEY REFERENCES lessons(lesson_id),
@@ -92,9 +92,9 @@ CREATE TABLE IF NOT EXISTS lesson_revisions (
 );
 
 -- Registered copy (등록본): one per lesson, holding the confirmed values per external target.
--- A target entry is written only when that target's effect is confirmed (goal_verdict confirmed);
--- preparation, submission, failure or unknown never overwrite it. values_json is the accepted
--- input that was confirmed (jobs.accepted_scope values), not an external readback (R05 scope).
+-- Update only fields supported by independent evidence for this account, object and attempt.
+-- A receipt for submission alone cannot confirm publication or all values in accepted_scope.
+-- Keep earlier confirmed values for unobserved fields. Evidence binding is pending IF-05/08.
 CREATE TABLE IF NOT EXISTS lesson_registered_values (
     lesson_id        TEXT NOT NULL REFERENCES lessons(lesson_id),
     target_key       TEXT NOT NULL,

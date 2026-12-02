@@ -222,3 +222,259 @@ uv run --locked --python 3.12 python dev.py test r03-app    # independent bootst
 - [구조화 검증 정본](../../../../../docs/artifacts/runs/TASK-050-s8-http-20261125.json): 입력·기대/관측·명령·코드 SHA256·미확인 범위. [TASK 결과](../../../../../docs/artifacts/tasks/TASK-050.json)는 진행 중이며 완료로 표시하지 않는다.
 - 진입점: `lesson_registration.app.http.create_app(coordinator, ...)`, `lesson_registration.app.service.serve(coordinator, ...)`. 세부 인증·multipart·수명/종료 제한은 SPEC S8 참조.
 - [FastAPI lifespan 문서](https://fastapi.tiangolo.com/advanced/events/)의 시작/종료 수명 모델을 적용했다. UI/viewer·실제 provider·22개 gate는 후속 통합에서 확인한다.
+
+### L1 레슨 초안 저장·조회 — 12/02 첫 구현 조각 (브랜치 `r03/lesson-draft-api`)
+
+- 목적: R03 설계(12/02 계약서 5장)의 임시저장 규칙을 서비스/Store 계층에서 먼저 구현한다. 영수증 없이 초안 세대로 판정하고, 확정 저장·HTTP·요약 API는 다음 조각이다.
+- 기준: `r03/product-app` `df007a9` 위 작업. H1~H9의 pinned 스키마(`schema.sql`)와 공통 `Error` 계약은 변경하지 않았다. 새 테이블 `lesson_drafts`는 `app/lessons.py`가 자체로 만든다. 새 테이블 구조는 R02 DB 확정 전 임시 SQLite 스키마다.
+- 대안과 근거: HTTP까지 한 번에 하지 않은 이유는 닫힌 `Error` 계약에 `conflicts`·`has_open_draft`를 싣는 일이 공통 계약 변경이라 R01 영향 협의가 필요해서다. 서비스 계층은 `StaleDraft(AppError)`가 이 필드를 들고 있고, HTTP 매핑은 계약 협의 뒤에 붙인다.
+- 구현: `LessonDrafts.save_draft/get_draft`. 같은 세대면 저장하고 세대+1, 세대+1이면서 정규화한 내용이 같으면 추가 쓰기 없이 현재 초안(응답 유실 재생), 그 밖은 `StaleDraft`(충돌 항목 `draft_generation`의 expected/current, `has_open_draft`). 다른 소유자와 없는 ID는 같은 `NOT_FOUND`.
+- 시험: `tests/modules/app/test_l1_lesson_draft.py` 8건을 시험 먼저 작성해 실패를 확인한 뒤 구현했다(RED 확인: 모듈 없음, 행 갱신 없음, 22만 원 덮어쓰기, 존재 노출). 경합 시험(두 화면 동시 저장)과 재생 시험 중 일부는 기존 규칙으로 처음부터 통과했다. 경합 시험은 잠금을 약하게 바꾼 변이(`BEGIN DEFERRED`)에서 10회 중 3회 실패해 감지력을 확인했다.
+- 결과: `uv run --locked --group app --group verification python dev.py test r03-app` 218건 통과(기존 210 + 신규 8), `check-changes r03-app --base df007a9` 통과. 합성 데이터와 임시 SQLite 기준이며 실제 제품 통합 성공이 아니다.
+- 미구현·미확인: `base_revision` 충돌(확정 저장 조각 이후), `save_token` 영수증 구분 로직, HTTP 경로, 새 테이블의 R02 합의, 기존 `edit_id` 재생성 규칙.
+
+### L2 레슨 확정 저장·명령 영수증 — 12/02 두 번째 구현 조각 (브랜치 `r03/lesson-draft-api`)
+
+- 목적: R03 설계(계약서 1·4·5장)의 확정 저장을 서비스/Store 계층에서 구현한다. 레슨당 최신본 한 건 교체(ADR-004), 명령 영수증, 30일 만료, 원자 저장.
+- 구현(`app/lessons.py`): `confirm`, `get_lesson`, `command_result`, `expire_receipts`. 새 테이블 `lesson_revisions`(레슨당 한 행), `commands`(`(owner, kind, request_key)` 유일, 상태·영수증·`expires_at` = 확정 시각 + 30일). `lesson_drafts.is_open`으로 확정 후 초안을 정리하되 생성한 세대는 재사용하지 않는다. 열린 초안이 없을 때 조회는 편집 기준(`edit_id`=null, 최신본 내용)을 돌려준다.
+- 규칙: 같은 키·같은 요청은 기존 영수증, 같은 키 다른 요청은 `IDEMPOTENCY_CONFLICT`. 기준 버전·초안 세대가 어긋나면 어긋난 항목을 모두 담은 `StaleDraft`, 이때 쓰기 0회. 열린 초안 없음·최신본과 동일 내용은 `ConfirmRejected`(`VALIDATION_FAILED`, 후자는 `reason=no_change`). 만료 경계(30일 정각)부터 정리 전후 모두 `ReceiptExpired`(410, `lesson_id` 없음)이고 추가 쓰기 0회이며, 정리 뒤에도 사용한 키 행은 남는다.
+- 시험: `tests/modules/app/test_l2_lesson_confirm.py` 12건을 시험 먼저 작성했다. 실제 결함 3건을 실패로 확인했다: 오래된 확정이 조용히 커밋됨, 닫힌 초안으로 확정이 한 번 더 통과해 버전 2 생성, 동일 내용 확정이 통과. 커밋 전 실패는 SQLite 트리거로 최신본 쓰기·초안 정리·영수증 쓰기 세 지점에서 각각 주입했고(코드에 시험용 훅 없음), 모두 롤백되고 같은 키 재시도가 성공한다. 이 원자성 시험은 트랜잭션을 제거한 변이에서 실패해 감지력을 확인했다. 원자성·동시 확정(같은 키 두 스레드) 시험은 기존 `BEGIN IMMEDIATE` 때문에 처음부터 통과했다.
+- 결과: `dev.py test r03-app` 230건 통과(기존 210 + L1 8 + L2 12), `check-changes r03-app --base df007a9` 통과. 합성 데이터·임시 SQLite 기준이며 실제 제품 통합 성공이 아니다.
+- 미구현·미확인: HTTP 경로와 `Error` 계약의 `conflicts` 전달, 영수증 만료 정리 작업의 주기, 새 테이블의 R02 합의. 아래 `202 reserved` 항을 참조.
+
+#### L2-b `202 reserved` — 예약 선행 커밋과 임대 (12/02)
+
+- `confirm`을 두 트랜잭션으로 나눴다. `reserve_confirm`이 명령 예약(상태 `reserved`, 임대 `lease_until` = 예약 시각 + 60초)을 먼저 커밋하고, `commit_confirm`이 예약·버전·초안 세대를 다시 검사한 뒤 최신본 교체·초안 정리·영수증 확정을 한 트랜잭션으로 커밋한다.
+- **R03 임시 결정(설계에 없던 부분):** 같은 키가 임대 안에 다시 오면 `202 reserved`(진행 중), 임대가 끝나면 이어받아 확정한다. 늦게 커밋하는 이전 처리자는 이미 커밋된 영수증을 받고 두 번째 버전은 만들지 않는다. 임대 길이 60초는 임시값이며 R02·R05와 맞춘다.
+- 확정 단계가 실패하면 자기 예약을 삭제하려 시도한다(결정적 거절·롤백 모두). 삭제까지 실패한 처리자는 예약이 남고 임대가 끝나면 같은 키가 이어받는다. 해결되지 않은 예약은 30일 영수증 만료와 정리 대상이 아니라 계속 보존하며 `410`을 주지 않는다.
+- 시험(12건 추가·수정): 임대 중 `202`·쓰기 0회, 임대 후 이어받기, 늦은 처리자 같은 영수증, 예약된 키에 다른 요청은 `IDEMPOTENCY_CONFLICT`, 오래된 예약 보존, 예약 쓰기·영수증 쓰기 실패 주입, 예약 정리까지 실패. 임대를 0초로 바꾼 변이(2건 모두 실패)와 트랜잭션 제거 변이로 감지력을 확인했다. 5건은 `reserve_confirm`이 없어 실패하는 것을 먼저 확인했고, 나머지 두 건은 구현과 함께 통과했다.
+- 결과: `dev.py test r03-app` 236건 통과(기존 210 + L1 8 + L2 18), `check-changes r03-app --base df007a9` 통과. 합성 데이터·임시 SQLite 기준이다.
+- 미확인: 서로 다른 프로세스가 동시에 이어받는 경합 시험은 없다(같은 임대 갱신 UPDATE가 `BEGIN IMMEDIATE`로 직렬화되는 것에 의존). 실제 시계 차이와 임대 길이의 적정성은 미검증이다.
+
+#### L1-b 회당 60분 보존 시험 (12/02, R02 #협의하자 요청 3번)
+
+- `test_sixty_minutes_per_session_survives_save_reopen_and_confirm_unchanged`: 월 4회·회당 60분·총 20만 원 내용을 임시저장하고, 같은 파일을 새 서비스로 다시 열어 조회하고, 확정한 뒤 최신본 조회까지 60분이 그대로인지 확인한다. 처음부터 통과했다(저장 계층이 값을 바꾸지 않음). 저장 단계에서 60을 90으로 바꾸는 변이에서는 실패해 감지력을 확인했다.
+- 범위 밖·미확인: 크몽 작성안 준비 단계에서 "회당 수업 시간"을 항목으로 짚어 알려주는 것은 R05 프로필·R02 준비 모듈 쪽이며 이 시험의 대상이 아니다. 현재 서버는 `/packages` 전체만 가리킨다.
+
+### L3 반영본(applied copy) — 12/02 세 번째 구현 조각 (R02 #협의하자 안건 1 검증)
+
+- 목적: 작성 중인 초안, 마지막 확정 최신본, 플랫폼에서 확인된 반영본이 서로 덮이지 않고 독립적으로 갱신되는지 검증한다(R02 안건 1: v0.11 채택 전 검증).
+- 구현(`app/lessons.py`): `record_applied`, `get_applied`, 새 테이블 `lesson_applied`(레슨·플랫폼·대상 종류별 한 행). 확인된 필드만 병합하고(필드 단위), 기록하는 `lesson_revision`은 준비한 필드가 모두 확인된 경우(`complete=True`)에만 바뀐다. 부분 확인(예: 접수만 확인)이 이전의 미확인 값에 새 버전을 붙이지 않게 한 R03 결정이다.
+- 시험 `tests/modules/app/test_l3_applied_copy.py` 4건: 확정 20만 원과 반영본 24만 원이 함께 보인다, 부분 확인은 확인된 필드만 바꾸고 반영 버전을 유지한다, 다른 소유자·없는 레슨은 같은 `NOT_FOUND`, 초안 저장 20회와 반영 갱신 20회를 동시에 돌려도 세 값이 각자 유지된다. 처음 두 시험은 기능이 없어 실패하는 것을 먼저 확인했다. 동시 갱신 시험은 저장 위치가 분리돼 있어 처음부터 통과했고, 반영 갱신이 초안을 덮는 변이와 확정이 반영본을 지우는 변이 두 가지에서 모두 실패해 감지력을 확인했다.
+- 미구현·미확인: 반영본을 만드는 실제 관측·판정 연결(R05 증거, `EvidenceBinding` 검증)은 아직 없다. 지금은 확인된 값이 주어졌다고 가정하고 저장·병합만 한다. 중첩 필드는 최상위 키 단위로 교체한다. HTTP 경로, 삭제(`DELETING`) 게이트는 다음 조각이다.
+
+### L4 레슨 HTTP 경로 — 12/02 네 번째 구현 조각 (옵션 B)
+
+- 결정(R03): 새 레슨 API는 공통 `Error`(닫힌 계약)를 건드리지 않고 **별도 오류 모양 `Problem`**(`code`·`message`와 필요할 때만 `conflicts`·`has_open_draft`·`reason`·`kind`·`expires_at`)을 쓴다. H1~H9는 그대로 `Error`를 쓴다. 기존 210개 시험이 그대로 통과해야 이 약속이 지켜진 것이다.
+- 구현: `app/http/lessons.py`, `create_app(..., lessons=None)`으로 선택 연결. 경로: `PUT·GET /v1/lessons/{id}/draft`, `GET /v1/lessons/{id}`, `POST /v1/lessons/{id}/revisions`(201 첫 성공·200 재전송·202 진행 중), `GET /v1/commands/lesson.commit/{key}`(200·202·410). 반영본 HTTP 경로와 삭제 경로는 없다.
+- 명세 일치: 응답 본문을 R03 OpenAPI의 `Draft`·`Lesson`·`Receipt`·`Pending`·`Problem`·`ExpiredReceipt` 스키마로 판정하는 임시 점검(저장소 밖)에서 처음에 2곳이 어긋났다. `Receipt.confirmed_at`(재조회에도 최초 값)과 `ExpiredReceipt.kind`·`expires_at`이다. 구현을 명세에 맞췄고 12건이 모두 통과했다. 명령 종류는 `lesson.commit`으로 통일했다.
+- 시험: `tests/modules/app/test_l4_lesson_http.py` 8건(실제 loopback HTTP). 확정 쪽 4건은 라우트가 없어 실패하는 것을 먼저 확인했고, 초안 쪽 4건은 한 번에 만든 구현이 이미 만족해 처음부터 통과했다. 감지력: 충돌 항목을 지우는 변이와 재전송을 201로 보고하는 변이가 모두 감지됐다.
+- 미확인: 브라우저 화면, 실제 인증(`X-Mock-Owner`는 합성 개발용), 본문 크기·형식 오류의 세부 상태 코드, 반영본·삭제의 HTTP.
+- 실행 기록(12/02): `dev.py test r03-app` 249건(기존 210 + L1 9 + L2 18 + L3 4 + L4 8) 연속 3회 통과, `check-changes r03-app --base df007a9` 통과. 이 구현 직후 첫 전체 실행은 한 번 실패했으나(실패한 시험 이름을 남기지 못함) 이후 3회 재실행에서 재현되지 않았다. 원인은 미확인이며, 같은 증상이 다시 나오면 실패 시험부터 기록한다.
+
+### L5 삭제 요청과 `DELETING` 게이트 — 12/02 다섯 번째 구현 조각 (R02 안건 2 수용, 계약서 8장)
+
+- 목적: 삭제 요청을 접수하면 새 작업은 즉시 막고, 이미 수락된 작업의 결과는 계속 확인·보완할 수 있게 하며, 30일 보존 뒤 정리한다.
+- 구현(`app/lessons.py`): `deletion_impact`, `retire`, `close_retention_wait`, `purge_retired`. 새 테이블 `lesson_lifecycle`(없으면 ACTIVE, `DELETING`, `DELETED`). 영향 기준 `impact_ref`는 확정 버전·초안 세대·열린 초안·외부 게시 참조·진행 중 등록의 요약값이다.
+- **R03 결정:** (1) 진행 중인 등록은 더 이상 삭제를 거절하는 사유(`blockers`)가 아니라 영향받는 대상(`affected_refs`)이다. 기존 OpenAPI `Impact` 설명("active_registration이 있으면 관리 종료 불가")은 이 결정과 충돌해 고친다. (2) 삭제를 접수하면 열린 초안은 닫히고 레슨 본문·초안 조회는 `NOT_FOUND`가 된다. 반영본·명령 조회·늦은 관측 기록은 계속 허용한다. (3) 새 저장·확정·예약된 확정의 커밋은 `INVALID_PHASE`로 막는다. 다른 소유자에게는 `INVALID_PHASE`가 아니라 항상 `NOT_FOUND`다(존재 비노출). (4) 30일은 `close_retention_wait`가 호출될 때부터 센다. 진행 중이거나 결과가 열려 있는 등록이 하나라도 있으면 시작하지 않는다. 정리(`purge_retired`)는 초안·최신본·반영본을 지우고 `DELETED`로 바꾸며, 사용한 키 기록은 남긴다.
+- 시험 `tests/modules/app/test_l5_lesson_retire.py` 6건: 새 작업 차단과 결과 확인 유지, 재전송·충돌·30일 만료, 영향 변경·오래된 버전 거절, 예약된 확정의 커밋 차단, 다른 소유자, 보존 기간(1년 뒤에도 열린 결과가 있으면 유지, 30일 정각에 정리). 처음 시험에서 `retire`가 `base_revision`을 검사하지 않는 결함을 발견해 고쳤다. 변이 3가지(게이트 제거, 30일 무시, 영향 확인 생략)가 모두 감지됐다.
+- 결과: `dev.py test r03-app` 255건 통과(기존 210 + L1 9 + L2 18 + L3 4 + L4 8 + L5 6), `check-changes r03-app --base df007a9` 통과. 합성 데이터·임시 SQLite 기준이다.
+- 미구현·미확인: 레슨과 등록을 잇는 실제 연결이 제품에 없어 진행 중인 등록은 주입 가능한 훅(`active_registrations`)으로 받는다. 결과 미확인 업무가 "확인했거나 강사에게 직접 확인을 안내한 시점"을 훅이 어떻게 알려줄지는 통합 때 정한다. HTTP 경로(`GET deletion-impact`, `POST retirement`)와 정리 작업을 주기적으로 돌리는 스케줄러는 없다.
+
+### L6 삭제 요청 HTTP 경로 — 12/02 여섯 번째 구현 조각
+- 경로: `GET /v1/lessons/{id}/deletion-impact`(200), `POST /v1/lessons/{id}/retirement`(200, 재전송도 200, `approved`는 정확히 `true`), `GET /v1/commands/lesson.retire/{key}`. 오류는 L4와 같은 `Problem` 모양이다(409 `APPROVAL_INVALID`·`STALE_REVISION`·`INVALID_PHASE`, 410, 404). `blockers`는 항상 빈 배열이다.
+- 시험 `tests/modules/app/test_l6_lesson_retire_http.py` 3건(실제 loopback HTTP): 진행 중 등록이 있어도 접수되고 새 저장이 막힘, 잘못된 본문 5종·영향 변경·오래된 버전 거절, 다른 소유자 404와 30일 뒤 `410`. 3건은 라우트가 없어 실패하는 것을 먼저 확인했다. 시험이 서비스의 `retire`에 만료 검사가 빠진 것을 드러내 고쳤다(만료 키가 영수증을 다시 돌려주던 결함). 이 검사를 빼는 변이에서 시험이 실패한다. 응답 본문은 R03 OpenAPI의 `Impact`·`Retired`·`Problem`·`ExpiredReceipt` 스키마로 판정해 모두 일치했다.
+- 결과: `dev.py test r03-app` 258건 통과(기존 210 + L1 9 + L2 18 + L3 4 + L4 8 + L5 6 + L6 3), `check-changes r03-app --base df007a9` 통과.
+- 미구현·미확인: 반영본 조회 HTTP, 정리 작업의 주기 실행, 레슨과 등록의 실제 연결, 브라우저·실제 인증.
+
+### L7 R02 TASK-060 차이 3건 반영 — 12/02 (R02가 R03 임시 SQLite를 검증용으로 수용하며 통합 전에 맞출 것으로 기록한 항목)
+- **저장 토큰:** 새로 저장할 때 `save_token`(1~64자)을 필수로 받는다(서비스 `INVALID_REQUEST`, HTTP `400`). 예전 초안(토큰 없음)은 그대로 읽히고 다음 저장이 성공할 때 채워진다.
+- **닫힌 초안의 충돌 응답:** `has_open_draft`를 `true`로 고정해 둔 것은 결함이었다. 초안의 실제 열림 여부를 그대로 보낸다. 확정으로 닫힌 초안에 오래된 창이 저장하면 `has_open_draft=false`다.
+- **같은 종류 상품이 둘:** 반영본을 `레슨·플랫폼·종류`가 아니라 정확한 상품(`target_id`)과 검증된 계정(`account_ref`)으로 구분한다. `target_id`·`account_ref`는 필수이고, 같은 상품이 다른 계정으로 오면 `ACCOUNT_MISMATCH`로 거절한다. 삭제 영향의 외부 게시 참조도 상품 단위(`플랫폼:종류:target_id`)가 됐다.
+- 시험(6건 추가): 토큰 필수·경계(0, 65자, 숫자), 토큰 없는 예전 초안 조회와 다음 저장, 닫힌 초안의 충돌 응답(서비스·HTTP), 상품 둘의 값 분리, 다른 계정 거절·빈 상품/계정 거절. 시험을 먼저 고쳐 실패를 확인한 뒤 구현했다. 변이 3가지(`has_open_draft` 고정, 토큰 검사 제거, 상품 구분 제거)가 모두 감지됐다.
+- 결과: `dev.py test r03-app` 264건 통과(기존 210 + 신규 54), `check-changes r03-app --base df007a9` 통과. 합성 데이터·임시 SQLite 기준이다.
+- 미확인: 한 레슨에 연결된 상품 둘의 연결·해제(`targets` 경로) 자체는 아직 없고, 이 조각은 반영본 저장의 구분만 다룬다. R04 화면의 닫힌 초안 안내 표시는 R04 검증 대기다.
+
+### L8 목표 묶음 요약 — 12/02 일곱 번째 구현 조각
+- 구현: `LessonDrafts.registration_summary`와 `GET /v1/lessons/{id}/registration-summary`(`Problem` 오류 모양). 제품에는 레슨과 등록을 잇는 연결이 없어 목표 목록은 `registration_items` 훅(항목이 `LessonRegistrationItem` 모양)으로 주입받고, 요약 계산(수락·진행·종료·미수락 수, 판정 4종 집계, `all_accepted_terminal`)과 응답은 서비스가 맡는다. 어제 모형(`r03_goal_summary_probe.py`)의 규칙을 서비스로 옮겼다.
+- 규칙: 수락된 목표가 하나도 없으면 종료로 보지 않는다. 종료된 수락 목표만 판정 수에 센다(`confirmed·unknown·not_reached·failed`). 미수락 목표는 진행·종료·판정 어디에도 넣지 않는다. 미수락 목표에 실행 상태·판정이 있거나, 종료됐는데 판정이 없거나, 수락됐는데 실행 상태가 없으면 잘못된 요약 대신 `RUNTIME_ERROR`(503)로 거절한다. 삭제 접수(`DELETING`) 뒤에도 결과 확인을 위해 요약이 보이고, 정리(`DELETED`) 뒤에는 `NOT_FOUND`다.
+- 시험 9건: 서비스 6건(`test_l7_registration_summary.py`: 수락 0개, 일부 수락, 진행 중과 판정 4종, 불일치 5종 거절, 다른 소유자·없는 레슨, 삭제 접수와 정리 뒤) + HTTP 3건(`test_l8_summary_http.py`: 200·404·400·401, 서버 불일치 503). 시험을 먼저 쓰고 기능이 없어 실패하는 것을 확인했다(서비스 훅 없음, 라우트 없음). 서비스 6건 중 후반 3건은 같이 만든 구현이 이미 만족해 처음부터 통과했고, 변이 4가지(빈 묶음을 종료로 셈, `failed`를 `unknown`에 합침, 미수락을 수락에 셈, 판정 없는 종료 허용)가 모두 감지됐다. 응답 3종 시나리오(수락 0개, 일부 수락, 판정 4종)를 R03 OpenAPI의 `LessonRegistrationSummary` 스키마로 판정해 모두 일치했다.
+- 결과: `dev.py test r03-app` 272건 통과(기존 210 + 신규 62), `check-changes r03-app --base df007a9` 통과.
+- 미확인: 제품의 실제 등록 상태(`RegistrationView`)를 이 항목으로 옮기는 변환은 없다(연결이 생길 때 필요). 제품 `goal_verdict`는 `failed`가 없어 R01의 제품 계약 변경 승인 전에는 `failed` 목표가 제품에서 나올 수 없다. 페이지 나눔은 명세에 없다.
+
+## 2026-12-02 신규 개발 로드맵 · 1단계 개발환경 준비
+
+- 작업 목적: R01이 안내한 RB-20261202-03 및 DEV-BASELINE-20261202를 후속 기준으로 삼아, 실제 기능 수정 전에 R03 브랜치의 로컬 MOCK 개발환경과 기존 실행 가능 상태를 확인한다. CURRENT의 활성 Phase는 여전히 PHASE-20261126-01이고 새 구현 TASK는 이 checkout에 활성화되지 않았으므로 2단계 기능 코드는 시작하지 않는다.
+- 브랜치: `r03/dev-baseline-20261202`를 `r03/lesson-draft-api`의 `1eaeba82`에서 생성. 공통 제품 기준 `61c99e845dde2aaa299dbdbe5577b478bc75c3e0`은 조상 커밋으로 포함. 기존 미추적 `R03-RB-20261202-03-validator.md`는 보존했다.
+- 기준선 확인: RB-20261202-03의 설계 커밋 `d81081486b7f14b277c367d5b1fdac882022b247`과 191/191 PASS는 별도 검증 기록에 있다. 이번 1단계는 그 설계 검증을 재실행한 것이 아니다. DEV-BASELINE-20261202라는 이름의 별도 기준 파일은 현재 checkout에서 찾지 못했고, 제품 기준 SHA는 사용자 전달값으로 확인했다.
+- 도구: Windows 11, Python 3.12.7, uv 0.13.1 확인. `uv sync --locked --python 3.12 --group app --group verification` 성공. 이 명령으로 현재 `.venv`에서 미선택 remote 그룹 의존성은 제거됐으므로 R05 remote 시험에는 해당 그룹을 다시 선택해야 한다.
+- PostgreSQL: 로컬 `postgresql-x64-14` 서비스 실행, `psql 14.24`, `pg_isready -h localhost -p 5432`는 accepting connections. 인증 접속·전용 DB·스키마 9테이블/97컬럼 적용은 아직 수행하지 않았으며 2단계 검증 항목이다.
+- 기존 실행: `dev.py doctor` 통과, `dev.py smoke`의 7개 bootstrap replay 통과, `dev.py test r03-app` 272건 통과. `dev.py serve api --port 8765` 기동 후 MOCK 헤더를 넣은 `GET /v1/sources`는 HTTP 200 및 합성 원본 1건을 반환했다. 서버는 확인 후 종료했다. 이는 제품 전체 수용 시험이나 외부 플랫폼 실험이 아니다.
+- 다음 구현 순서(제안): 2단계에서 실제 PostgreSQL 접속/트랜잭션/공통 오류/영수증 기반을 먼저 만들고, 3단계에서 레슨 저장·조회·확정·폐기를 연결한다. 이후 R02 준비, 승인/수락, R05 MOCK 실행, 결과/복구, 관리 종료, R02·R04·R05 통합, R01 배포 인계 순서로 진행한다. 각 단계는 해당 활성 TASK와 담당 인터페이스를 확인하고 시작한다.
+- 1단계 판정: 로컬 MOCK 개발환경 준비 및 기존 서버/시험 실행 확인 완료. PostgreSQL 제품 저장 기반과 신규 기능 구현은 미착수.
+
+## 2026-12-02 · 2단계 PostgreSQL 저장 기반
+
+사용자가 현재 지시로 R03 로컬 MOCK 구현 착수를 허용했다. 고정 설계는 RB-03 d81081486b7f14b277c367d5b1fdac882022b247이다.
+
+- 구현 진입점은 app/store/postgres.py의 PostgresStore이다. 고정 DDL을 적용한 DB의 DSN을 전달한다. transaction()이 연결·commit/rollback·잠금 제한시간을 관리하고 DB 예외를 AppError로 변환한다.
+- execute_command()는 신뢰된 인증 소유자·종류·원본 키·입력·대상 범위를 받는다. DB 전용 callback과 영수증을 같은 트랜잭션에 저장한다. 현재 권한 확인 후 과거 영수증을 먼저 찾고 새 명령에만 callback의 자원 상태 검사를 수행한다. callback의 commit과 외부 I/O는 금지한다.
+- require_lesson()은 소유자 조건과 행 잠금을 적용한다. command_result()는 소유자별 영수증을 조회한다. 현재값은 별도 자원 조회로 받는다.
+- psycopg[binary]==3.2.10을 R03 로컬 시험 의존성으로 선택하고 PostgreSQL 14.24에서 검증했다. 팀 공통 버전·driver 채택은 R02 협의 항목이다.
+- 저장소 루트 재현 명령은 `uv run --no-project --python 3.12 --with 'psycopg[binary]==3.2.10' python product/lesson-registration/tests/modules/app/postgres/test_foundation.py -v`이다. PG_BIN으로 PostgreSQL bin 경로를 지정할 수 있다. 시험은 임시 DB와 임의 loopback 포트를 만들고 종료 시 정리한다.
+- 실제 PostgreSQL 시험 9건 통과. 고정 DDL 9테이블/97컬럼, 데이터와 예약 rollback, 6개 동시 요청의 1회 반영, 과거 영수증/현재값 독립, 다른 입력 충돌, 소유권 격리, 원본 키 및 길이, 권한 철회, expired/reserved 재실행 차단을 확인했다.
+- 3단계는 레슨 API에 PostgresStore를 연결하고 응답을 RB-03 exchange에 대조한다. 현재 반환값은 내부 저장 결과이며 HTTP 변환은 각 API에서 담당한다.
+
+## 2026-12-02 · 3단계 레슨 관리 API (A07, A09~A13, A15)
+
+고정 설계 RB-03 d81081486b7f14b277c367d5b1fdac882022b247. 사용자 지시로 로컬 MOCK 구현을 이어 진행했다.
+
+- 구현: `app/store/pg_lessons.py`(PgLessons: list_lessons, get_lesson, read_draft, save_draft, commit_latest, discard_draft, command_result), `app/http/lessons_v03.py`(7개 경로), `create_app(..., lessons_v03=PgLessons)`로만 연결한다. 기존 SQLite `lessons=` 경로와 함께 쓰면 오류다.
+- `lessons.copies` 내부 형태는 R03 선택이다. DRAFT={edit_id, base_revision, content}, LATEST={content}이며 LATEST 번호는 `latest_change_no`다. DDL은 키 이름만 고정한다.
+- `execute_command(stamp=True)`가 영수증에 command_id·kind·state·confirmed_at·evidence_id를 붙이고 expires_at(30일)을 설정한다. 거절은 전체 rollback이라 키를 소비하지 않는다.
+- OG-D1: 재전송은 저장된 과거 영수증을 반환하고 현재 초안은 A10으로 따로 읽는다. 20만 원 저장 후 다른 창 22만 원 저장, 첫 요청 재전송 시 영수증(세대 1)과 현재 초안(22만 원)이 분리됨을 시험했다.
+- OG-D2: 최신본 확정은 초안을 닫지 않고, 초안 폐기는 LATEST를 건드리지 않는다. 폐기 영수증 재전송은 새 편집을 지우지 않는다.
+- 충돌은 DRAFT_BASIS_CONFLICT(has_open_draft·edit_id·draft_generation·current_latest_revision)로 반환한다. 기존 H1-H9 상태표(errors.STATUS)는 고정 시험 때문에 수정하지 않고 하위 클래스가 409를 가진다.
+- 시험: PostgreSQL 14.24에서 서비스 11건, HTTP 3건 추가(스키마 `exchange-v03.json`의 DraftSaveResult·DraftRead·LatestCommitResult·DraftDiscardResult·CommandResult·LessonDetail·LessonListV10·DraftSaveError·Problem으로 응답 검증). 기존 `dev.py test r03-app` 272건 통과.
+- 스키마 검증으로 목록 요약의 title 누락을 찾아 수정했다.
+- 미완: LessonContent 카탈로그 의미 검증(필드별 자료 참조·소유 확인)은 서버에서 최상위 형태만 검사한다. A11 trigger(AUTO/EXPLICIT) 별도 효과 없음. 레슨 관리 종료(LESSON_RETIRE) 연동은 8단계. A15는 LATEST_COMMIT·DRAFT_SAVE·DRAFT_DISCARD만 지원한다. 실제 HTTP 프록시·브라우저 왕복과 R04 연동은 남아 있다.
+- 재현: `uv run --locked --python 3.12 --group app --with 'psycopg[binary]==3.2.10' --with jsonschema python product/lesson-registration/tests/modules/app/postgres/test_http.py -v` 및 `test_lessons.py`(위와 같되 `--no-project`).
+
+## 2026-12-02 · 4단계 업무 준비 (W01, W02, W05, W06)
+
+고정 설계 RB-03 d81081486b7f14b277c367d5b1fdac882022b247. 사용자 결정: 새 코드는 PostgreSQL만 사용하고, 기존 SQLite 코드는 삭제하지 않고 PostgreSQL 코드로 대체만 한다(타 담당자 시험 3건이 이 코드를 import한다).
+
+- 구현: `app/store/pg_works.py`(PgWorks: create_work, edit_work, get_work, list_works), `http/lessons_v03.py`의 `register_work_routes`, `create_app(..., works_v03=PgWorks)`.
+- R02 연결 지점은 주입 포트 두 개다. `registry.resolve(platform_id, goal_key, operation)`(I1, 미지원은 UNSUPPORTED_TARGET)와 `preparer.prepare({intent, rule, latest, answers, prep_token, alternative_ref})`(I2)이며 둘 다 외부 호출이 없다. 시험은 MOCK 구현을 쓴다. R02의 실제 모듈 연결은 R02와 포트 형태 합의가 필요하다.
+- 준비 계산은 DB 잠금 밖에서 하고, 트랜잭션에서 LATEST 번호와 selection_change_no CAS를 다시 확인한다. 재전송은 준비를 다시 실행하지 않고 저장된 영수증을 반환한다.
+- 원본 입력 보존: 사용자의 work-only 답변은 준비 결과와 따로 `works.selection`에 저장하고 후속 수정에서 병합한다. 명시한 inherit_fields만 제거한다(기존 코드에서 확인된 입력 제거 문제 대응).
+- 정보가 필요한 목표에 LATEST가 없으면 요청 전체를 거절하지 않고 해당 목표에 LATEST_REQUIRED 차단 이슈를 둔다. 미지원 목표·없는 레슨·관리 종료 레슨은 아무것도 만들지 않는다.
+- ENDED 목표는 재준비·수정할 수 없고 준비 토큰이 없다. 수락된 업무(accepted_at)는 이 단계에서 수정하지 않는다(5단계).
+- 시험: PostgreSQL에서 서비스·HTTP 11건 추가, 응답은 WorkCommandView·WorkView·WorkPage·Problem 스키마로 검증. 기존 `dev.py test r03-app` 272건 중 1건(SQLite 동시 확정 시험)이 부하에서 한 번 실패했고 단독 3회 재실행은 통과했다. 이번 변경과 무관한 기존 코드의 타이밍 불안정으로 본다.
+- 미완: ReviewView의 승인 기준(basis)·출처(provenance)는 R02 응답을 그대로 저장한다. 플랫폼·목표 목록 조회 전용 API는 계약의 40개 경로에 없어 만들지 않았다. 외부 계정·대상 소유권 검증은 존재·연결 상태·환경·플랫폼 일치만 확인하며 정확 대상(EXISTING target) 검증은 6단계(A19~A24)에서 한다.
+- 재현: `uv run --locked --python 3.12 --group app --with 'psycopg[binary]==3.2.10' --with jsonschema python product/lesson-registration/tests/modules/app/postgres/test_works.py -v`
+
+## 2026-12-02 · 5단계 업무 승인 및 수락 (W04)
+
+고정 설계 RB-03 d81081486b7f14b277c367d5b1fdac882022b247. 새 코드는 PostgreSQL만 사용한다.
+
+- 구현: `PgWorks.accept_work`(`store/pg_works.py`), `POST /v1/works/{work_id}/acceptance`(200·202). 영수증 WORK_ACCEPT는 수락·미수락 목표와 사유를 정확히 나눠 저장한다(AcceptanceResult는 영수증 본문 그대로).
+- 승인 기준(`review.basis`)은 서버가 계산한다. scope_digest는 업무·환경·목표·의도·규칙·효과·공유 영향·동의 요건의 정규 JSON sha256이고, 정보가 필요한 목표만 info_digest(최종 답변·계획 값·LATEST 번호)와 prep_token이 붙는다. R02가 반환한 review에 승인 기준을 덧붙이는 위치는 R03이다.
+- 목표 단위 판정(사유 코드): GOAL_NOT_SELECTED, APPROVAL_KIND_MISMATCH, NOT_READY, NOT_ELIGIBLE, LATEST_CHANGED, ACCOUNT_UNAVAILABLE, NOT_APPROVABLE, REVIEW_CHANGED, CONSENT_MISMATCH. 한 목표의 사유가 다른 목표 수락을 막지 않는다. 0건 수락도 정상 커밋 영수증이며 accepted_at과 입력 고정은 일어나지 않고 업무는 계속 수정할 수 있다.
+- 첫 수락이 있으면 accepted_at 설정, accepted_inputs(의도·규칙·답변·값·효과·동의·digest) 고정, current_state(효과 NOT_ATTEMPTED/UNDETERMINED 또는 READ NOT_ATTEMPTED/UNDETERMINED), 목표별 history ACCEPTANCE 기록, selection_change_no +1을 한 트랜잭션에서 한다. 수락된 업무는 확대·재수락·수정할 수 없고(INVALID_PHASE) 남은 목표는 NEW_WORK_REQUIRED이며 승인 기준과 prep_token이 없다.
+- 잠금 순서(R02 IF 협의용): 계정 공유 잠금 → 명령 기록 행 → 외부 계정 공유 잠금 확인 → 레슨 행(FOR UPDATE) → 업무 행(FOR UPDATE). 4단계 W02도 같은 순서로 바꿨다(기존에는 업무 → 레슨). 관리 종료(8단계)도 레슨을 먼저 잠가야 한다.
+- 시험(PostgreSQL 14.24): 전체·부분·0건 수락, 정보 목표의 info digest·LATEST 변경, READ_REQUEST와 종류 불일치, 요청 검증·소유자 격리·CAS, 같은 키 6개 동시 요청 1회 반영, 다른 키 4개 경합 시 1건만 수락, 레슨을 잠근 관리 종료가 커밋되기 전까지 수락이 대기하다 INVALID_PHASE로 거절됨, HTTP 왕복. 응답은 AcceptanceResult·WorkView·Problem 스키마로 검증. 기존 272건과 3단계·4단계 시험도 통과.
+- 미완: 승인 후 실행 허가·인증 확인(권한, 접근 만료)은 6단계. A15가 WORK_ACCEPT를 조회하는 기능은 아직 없다(A15는 3단계 명령 3종만). 다음 단계에서 추가한다. 실제 승인 후 분리 승인 단계(H03)는 설계상 HOLD.
+
+## 2026-12-02 · 6단계 업무 실행 및 인증 (W03, 실행기)
+
+고정 설계 RB-03 d81081486b7f14b277c367d5b1fdac882022b247. 새 코드는 PostgreSQL만 사용하고 기존 SQLite 코드는 건드리지 않는다. R05 실제 모듈은 아직 없어 MOCK 포트로 구현했다(`remote/README.md`: 구현 미배정).
+
+- 인증: `store/pg_auth.py`(PgAuth), `POST /v1/access-contexts/authentication`(OPEN·FINISH·REFRESH·CLOSE·STATUS). `access_contexts`에 generation·phase(scope.auth_phase)·만료·차단·정리 상태를 저장한다. 세션 15분, 뷰어 grant 5분. grant는 OPEN·REFRESH 신규 성공에서만 한 번 반환하고 DB에는 SHA-256만 저장한다. 영수증·이력·재전송 응답에는 grant가 없다. STATUS는 저장값만 읽고 R05를 호출하지 않는다.
+- R05 포트(I3, 주입): `runtime.open(request)`, `runtime.verify(request)`. 둘 다 DB 트랜잭션 밖에서 호출하고 트랜잭션에서는 정확한 access_id·generation에 결과만 기록한다. 인증 성공(VERIFIED)은 계정 일치와 권한을 따로 판정한다. 기대 계정이 다르면 BLOCKED(ACCOUNT_MISMATCH). 인증 전용(ACCOUNT_LINK) 접근은 항상 permission NOT_APPLICABLE이라 변경 실행 권한이 되지 않는다. READ 목표는 GRANTED 없이 NOT_APPLICABLE로 허용한다.
+- 새 OPEN은 같은 컨텍스트의 이전 generation을 CLOSED로 차단하고 새 generation을 만든다. 차단·만료·닫힘 generation은 복구하지 않는다. 관리 종료(DELETING) 레슨은 새 OPEN·FINISH·REFRESH를 막고 CLOSE는 허용한다. 수락된 업무에는 WORK_GOAL 인증을 새로 열 수 없다.
+- 접근 철회: `PgAuth.revoke(owner, access_id)` 즉시 BLOCKED. 대기 중인 다른 명령과 무관하다. 외부 철회 API(A31 등)는 8단계에서 연결한다.
+- 실행: `store/pg_exec.py`(PgExecution.dispatch)는 내부 작업자 서비스이고 클라이언트 경로가 없다. 목표마다 (1) 별도 트랜잭션에서 접근·권한을 다시 확인하고 목표를 EXECUTING으로 선점(attempt UNKNOWN, claim_id)한 뒤 (2) 잠금 밖에서 실행기(I4, 주입 MOCK)를 호출하고 (3) 별도 트랜잭션에서 정확한 claim_id만 VERIFYING으로 기록한다. 선점은 목표당 한 번이라 동시 실행·재실행이 없다. 선점 뒤 실패나 예외는 attempt UNKNOWN으로 남고 다시 실행하지 않는다.
+- 접근이 없거나 만료·철회됐거나 변경 권한이 DENIED면 목표를 소모하지 않고 ACCEPTED로 두며 held_reason(AUTH_REQUIRED, PERMISSION_DENIED)을 기록한다. 이후 새로 인증하면 같은 목표를 실행할 수 있다. 조회(READ)와 변경(EFFECT)은 요청 종류가 다르다.
+- 잠금 순서는 5단계와 같다(계정 → 명령 → 레슨 → 업무 → 접근 행). 실행은 업무 행만 잠근다.
+- 시험(PostgreSQL 14.24): 인증 7건, 실행 7건, HTTP 1건 추가(AuthResponse·WorkView·Problem 스키마 검증). 4개 동시 dispatch에서 실행기 호출 1회. 기존 272건과 앞 단계 시험 통과.
+- 미완: 결과 판정(성공·실패·부분 효과·결과 불명), 오류 이력, 불명 상태 자동 재실행 차단 정책은 7단계. 선점 후 작업자 중단 시 EXECUTING 복구 정책(UNKNOWN 판정)은 7단계. 실행기 호출 직전 접근 재확인과 세션 만료 중간 처리는 R05 모듈 연결 때 정한다. A15의 AUTH_*·WORK_ACCEPT 조회는 아직 없다.
+
+## 2026-12-02 · 7단계 결과 확인 및 복구 (A17, A18, A25, 판정)
+
+고정 설계 RB-03 d81081486b7f14b277c367d5b1fdac882022b247. 새 코드는 PostgreSQL만 사용하고 기존 SQLite 코드는 건드리지 않는다.
+
+- 구현: `store/pg_result.py`(PgResult: judge, rejudge, recover_interrupted, work_summary, history, applied), `create_app(..., result_v03=PgResult)`의 `GET /v1/lessons/{id}/work-summary`(A17), `/applied`(A18), `GET /v1/works/{id}/history`(A25). 공용 이력 기록 함수 `write_history`(pg_works)로 5·6단계 기록도 A25 형태로 맞췄다(수락 이력에 source·acceptance_event 추가).
+- 판정 포트(I5, 주입 MOCK): `evaluator.evaluate(...)`가 목표·효과별 판정과 반영값을 제안만 하고, R03이 효과별 판정에서 목표 결과를 다시 계산해 일치하지 않으면 거절한다(RUNTIME_ERROR, 아무것도 기록하지 않음). 규칙: 모든 효과를 정확히 한 번씩 다뤄야 한다. CONFIRMED·PROVEN_ABSENT·NOT_ATTEMPTED에는 근거(proof_refs)가 필요하다. UNKNOWN·DISPUTED에는 사유가 필요하다. NOT_REACHED는 실행기가 시도하지 않았다고 기록한 효과에만 허용한다(시도 불명이면 거절, 부재를 도달 불가로 추정하지 않는다). 시도하지 않은 효과를 실패로 판정할 수 없다.
+- 결과 규칙: 효과가 하나라도 UNKNOWN이면 목표 UNKNOWN, 모두 CONFIRMED면 CONFIRMED, 모두 NOT_REACHED면 NOT_REACHED, 그 밖(일부만 이뤄진 부분 효과)은 FAILED이며 확정된 효과와 그 반영값은 유지한다. 부분 효과는 별도 목표로 세지 않는다.
+- OG-D3 필드별 확인 근거: `lessons.copies.APPLIED.targets[target_id].facts[field_key]`에 값·anchor_ref·확인 시각·출처·업무·목표·레슨 번호를 필드마다 저장한다. 한 대상이나 한 필드의 확인은 다른 대상·필드를 덮지 않는다. CONFIRMED 효과의 값만 반영하고, 계정이 다른 대상·레슨에 연결되지 않은 대상(독점 또는 공유 링크)은 거절한다. 관리 종료(DELETING) 레슨에는 반영하지 않고(applied_skipped) 판정 기록은 남긴다. A18은 활성 레슨만 반환한다.
+- 결과 불명: UNKNOWN으로 끝난 목표는 재실행되지 않는다(선점은 한 번). `rejudge`는 UNKNOWN 목표에만 허용되고 이전 판정은 이력에 남기며(prior_verdict) ended_at은 보존된다. 확정 결과는 다시 판정하지 않는다.
+- 작업자 중단 복구: 선점 시각(claimed_at)이 기준 시간(기본 300초)보다 오래된 EXECUTING 목표를 `recover_interrupted`가 시도 불명(UNKNOWN) VERIFYING으로 바꾸고 ERROR 이력을 남긴다. 다시 실행하지 않는다.
+- A17: 레슨·환경의 선언된 수락 목표 전체에서 running(수락·실행·검증 중)·terminal(확정·실패·불명·미도달)·not_accepted를 센다. accepted=terminal+running, all_accepted_terminal은 수락이 1건 이상이고 실행 중이 없을 때만 참이다. 미수락 목표는 결과가 아니다. 관리 종료·DELETING 레슨의 보존 결과도 읽을 수 있다. scope_ref는 전체 대상 목록의 해시이고 커서는 같은 범위에서만 유효하다.
+- A25: 업무 범위의 저장된 이력만, `recorded_at DESC, record_id DESC` 정렬과 범위에 묶인 커서, coverage RETAINED_ONLY. 내부 선점 ID 등 내부 값은 노출하지 않는다.
+- 시험(PostgreSQL 14.24): 신규 14건(확정·실패·미도달, 부분 효과, 모순 제안 5종 거절, 불명 재실행 차단과 UNKNOWN 전용 재판정, 중단 복구, 필드·대상별 반영 보존, 타 계정·미연결 대상 거절, 관리 종료 레슨, 집계·페이지·이력·소유자 격리, HTTP 3종). 응답은 WorkView·GoalSummary·AppliedProjectionV09·HistoryView 스키마로 검증했다. 기존 272건과 앞 단계 시험도 통과.
+- 미완: A32(대상별 저장 관측 조회)와 A18의 locator·공유 주의사항 등 일부 선택 필드는 하지 않았다. A15의 AUTH_*·WORK_ACCEPT·WORK_* 영수증 조회도 아직 없다. 실제 R05·R02 판정 모듈 연결과 증거 자격(qualification) 검증 규칙은 합의가 필요하다. 같은 효과의 중복 요청 위험(DUPLICATE_RISK) 검사는 정확 대상 관리(A19~A24)와 함께 해야 한다.
+
+## 2026-12-02 · 8단계 레슨 관리 종료 (A26, A27, A30)
+
+고정 설계 RB-03 d81081486b7f14b277c367d5b1fdac882022b247. 새 코드는 PostgreSQL만 사용하고 기존 SQLite 코드는 건드리지 않는다.
+
+- 구현: `store/pg_retire.py`(PgRetire: deletion_impact, retire, revoke, settle_lesson), `create_app(..., retire_v03=PgRetire)`의 `GET /v1/lessons/{id}/deletion-impact`(A26), `POST /v1/lessons/{id}/retirement`(A27), `POST /v1/access-contexts/{id}/revocations`(A30). A15는 WORK_CREATE·WORK_EDIT·WORK_ACCEPT·AUTH_*·LESSON_RETIRE·ACCESS_REVOKE 영수증도 조회한다(소유자+종류+원본 키).
+- 논리 종료와 물리 파기 분리: 종료는 `lessons.lifecycle`만 바꾼다. 저장본·초안·반영값·연결 대상·수락 업무 증거·이력은 지우지 않고 외부 객체도 건드리지 않는다. 종료된 레슨은 일반 조회·저장·준비·수락·새 인증에서 막힌다. 물리 파기는 8단계 범위 밖이다.
+- 상태 전이: 수락된 업무에 끝나지 않은 목표가 있으면 ACTIVE→DELETING, 없으면 바로 DELETED. DELETING은 마지막 수락 목표가 판정으로 끝나는 같은 트랜잭션에서 DELETED로 정리된다(`settle_lesson`, 판정 커밋에서 호출). 수락된 업무는 취소하지 않고 고정 범위와 현재 권한으로 계속 진행하며 결과·증거는 유지된다. 반영값은 비활성 레슨에 새로 쓰지 않는다.
+- 미수락 준비는 종료 승인 시 끝난다: 준비 중 목표는 ENDED(PREPARATION_ENDED), 이 업무들의 미수락 인증은 차단(reason LESSON_RETIRED, 정리 PENDING).
+- A26: ACTIVE 레슨은 impact_ref와 affected_refs(LATEST, DRAFT, APPLIED, WORK, GOAL, 미해결 EFFECT, 차단되지 않은 ACCESS, 독점 BINDING)를 반환하고 blockers는 비어 있다(수락 업무 자체는 blocker가 아니다). DELETING·DELETED 레슨은 최소 상태만 반환한다. 읽기 전용이며 예약·차단·외부 호출이 없다. impact_ref는 소유자·레슨·정확 참조 목록의 SHA-256으로, 승인 시 잠금 안에서 다시 계산해 다르면 APPROVAL_INVALID로 거절한다. 공유 대상(다른 레슨 연결)은 영향 목록에 들어가지 않고 다른 레슨은 그대로다.
+- A27: 영수증 우선(같은 키 재전송은 원본 영수증), 다른 입력은 IDEMPOTENCY_CONFLICT. 레슨 행 FOR UPDATE에서 상태·base_revision·impact_ref를 검증한다. 수락(W04)과 같은 잠금(레슨 → 업무)을 쓰므로 동시에 오면 한쪽만 이긴다: 수락이 먼저면 종료는 APPROVAL_INVALID, 종료가 먼저면 수락은 INVALID_PHASE.
+- A30: 안전 차단이라 레슨 잠금을 잡지 않는다. 접근 행만 잠가 즉시 BLOCKED, 세션 없음, 정리 PENDING. 영수증은 차단만 증명하고 정리·외부 로그아웃은 증명하지 않는다. 이후 실행은 AUTH_REQUIRED로 보류된다.
+- 시험(PostgreSQL 14.24): 신규 11건(영향 목록, 즉시 종료·차단·영수증 재전송, 수락 업무 진행과 DELETING→DELETED 정리, DELETING 중 실행, 오래된 영향·잘못된 요청·소유자 격리, 공유·타 레슨 보호와 비삭제, 수락과 종료 경합, 레슨 잠금 중에도 완료되는 접근 차단, HTTP). 응답은 ImpactView·LessonDeletionView·LessonRetireResult·RevokeResult·CommandResult 스키마로 검증했다. 기존 272건과 앞 단계 시험도 통과.
+- 미완: 계정 삭제(A28·A29), 대상 연결 해제(A31 영향·TARGET_UNLINK), 물리 파기, A32. 종료 시 자료 참조(MATERIAL) 정리는 자료(A14)가 아직 없어 하지 않았다. 일괄 30일 파기 정책 제거(OG-D4)는 새 PostgreSQL 경로에서 구조적으로 충족된다(만료 일정·일괄 삭제 없음). 기존 SQLite `lessons.py`의 30일 파기 코드는 유지한다.
+
+## 2026-12-02 · 9단계 통합 시험
+
+고정 설계 RB-03 d81081486b7f14b277c367d5b1fdac882022b247. 새 코드는 PostgreSQL만 사용하고 기존 SQLite 코드는 건드리지 않는다. 한 서버에 R03의 모든 PostgreSQL 경로(레슨 A07·A09~A13·A15, 업무 W01~W06, 인증 W03, 결과 A17·A18·A25, 종료 A26·A27·A30)를 묶고 실제 HTTP 요청으로 시험했다. 정보 준비(R02)·원격 실행·인증(R05)·결과 판정은 아직 MOCK 포트이고 R04 화면은 이 시험에 포함하지 않았다.
+
+- 전체 사용자 흐름(HTTP): 레슨 초안 저장·재저장 → 최신본 확정 → 목록·상세 → 두 플랫폼 목표 업무 생성(정보 필요 목표는 필드 오류 이슈, 입력 보존) → 답변 수정 → 목표별 인증(OPEN·FINISH) → 승인·수락(정보 digest 포함) → 응답 유실 후 재요청(같은 영수증, 이중 수락 없음) → 실행(목표당 1회) → 한 건 확정·한 건 불명 판정과 집계·이력 → 불명 목표 재실행 차단과 UNKNOWN 전용 재판정 → 관리 종료(조회 가능·일반 사용 차단·삭제 없음) → 모든 명령 영수증 조회 → 다른 소유자 접근 404. 응답은 exchange-v03 스키마로 검증했다.
+- A15 키: `..`, `.`, `a+b`, `100%`, 공백 포함·앞뒤 공백, 한글, `a/b`, `q?x=1&y=2`, `%2F`, 256자 키가 HTTP 쿼리로 정확히 왕복한다(자르기·정규화·대소문자 변환 없음, 근접 키는 별개). 반복·누락 파라미터는 400. 프록시를 거친 실제 왕복은 아직 검증하지 못했다(TestClient 기준).
+- 동시성: 서로 다른 사용자 8명이 전체 흐름을 병렬 실행해 각자의 업무·집계만 보고 실행기 호출 8회·시도 ID 8개(교차 없음). 같은 레슨 초안에 8개 동시 저장 시 1건만 세대를 올리고 7건은 DRAFT_BASIS_CONFLICT.
+- 장애: 작업 실패 시 데이터와 명령 예약이 함께 롤백되어 키가 다시 쓰인다. DB 접속 불가 시 API는 503 RUNTIME_ERROR(Problem)이며 접속 정보를 노출하지 않는다. 새 서버 인스턴스(재시작)가 같은 DB의 업무·영수증을 그대로 이어받는다.
+- R05 IF-06 조건 중 지금 확인 가능한 것: 계정 일치+권한 미확인이면 접근이 사용 가능으로 표시되지 않고 실행기 호출 0건·목표 ACCEPTED 유지. 차단+정리 PENDING에서는 반복 dispatch도 접근을 복구하지 못하고 REFRESH도 거절. 실행 중(선점 뒤) 철회해도 시도는 UNKNOWN으로 남고 판정은 UNKNOWN이며, 시도가 시작된 효과를 NOT_ATTEMPTED(미도달)로 재판정할 수 없다.
+- 회귀: PostgreSQL 시험 모듈 8개 전체와 기존 `dev.py test r03-app` 272건 통과. 기존 SQLite 동시 확정 시험(`test_l2_lesson_confirm`의 동시 확정)은 전체 실행 중 3회(4단계 1, 9단계 1 포함) 간헐 실패했고 단독 반복·전체 재실행에서는 통과한다. 이번 단계 코드가 SQLite 코드를 바꾸지 않았다.
+- 미검증·남은 것: R02·R04·R05 실제 모듈 연동, 실제 프록시·브라우저 왕복, R05 정리 결과 기록(`DISPOSED`·cleanup_issue)과 전송 직전 접근 재확인 방식(R05와 합의), 선점 후 보류(직접 제출 안내)된 목표의 종료 경로, A28·A29·A31·A32·물리 파기.
+
+## 2026-12-02 · R02 공동 검증 항목 대조(RB-03 이관 책임)
+
+R02의 공동 검증 6개 항목 중 R03 PostgreSQL 시험으로 이미 확인된 것과 추가한 것: (1) 빈 DB 고정 DDL 적용(9테이블·97컬럼) 확인됨 — `test_foundation`. (2) 토큰 없는 기존 열린 초안 읽기와 다음 저장 — 추가(`test_lessons`): A10은 save_token=null과 실제 내용을 그대로 반환하고, 충돌·오래된 저장은 토큰을 만들지 않으며(DR-02), 첫 유효 저장은 내용이 같아도 changed=true·같은 edit_id·세대 +1로 실제 토큰을 만들고 이후 같은 저장은 no-change, 확정 저장은 열린 초안의 토큰을 만들거나 바꾸지 않는다. (3) 응답 유실 뒤 정확 키 재조회와 현재 초안 분리 — 확인됨(3단계, 9단계). (4) 두 세션 이상의 동시 변경에서 유실·중복 방지 — 확인됨(같은 키 6개, 다른 키 4개, 같은 초안 8개 동시 저장). (5) 다중 대상의 동일 잠금 순서 — 미확정: 현재 순서는 계정 → 명령 기록 → 외부 계정 → 레슨 → 업무이고 여러 대상을 한 번에 잠그는 경로(다중 레슨 수락 등)는 담당자 합의 전까지 만들지 않았다. (6) 관리 종료 후 보호 참조 유지 — 확인됨(8단계: 공유·타 레슨 대상, 연결 행, 저장본, 이력 유지).
+
+## 2026-12-02 · R03 결정 사항(R05 IF-06, R02 IF-03/04/07 합의 항목)
+
+합의가 필요하던 항목을 R03이 정하고 구현했다. 상대 담당자에게는 이 결정을 전달하며, 이견이 있을 때만 조정한다. 아래는 MOCK 포트 기준이고 R05·R02 실제 모듈 연동은 미검증이다.
+
+1. 접근 정보는 네 축을 분리한다(새 상태를 만들지 않는다): 계정 확인(account_check), 작업 권한(permission), 접근 차단(access_block), 정리 상태(cleanup, cleanup_issue). 한 축의 값이 다른 축을 바꾸지 않는다.
+2. 정리 결과 보고(R05→R03): `PgAuth.record_cleanup(owner, access_id, generation, outcome, evidence_id)`. outcome은 PENDING·FAILED·UNKNOWN·DISPOSED. DISPOSED는 근거 ID가 반드시 필요하고 최종이며(이후 변경 거절, 같은 근거의 재보고는 허용), 다른 결과에는 근거를 둘 수 없다. FAILED·UNKNOWN은 cleanup=PENDING과 cleanup_issue로 노출된다. 차단되지 않은 접근에는 기록할 수 없다. 정리 보고는 차단·만료를 풀지 못하며 새 인증(새 세대)만 접근을 다시 연다. R05 종료 응답은 {closed, cleanup: PENDING|DISPOSED|FAILED|UNKNOWN, evidence_id}를 담아야 한다.
+3. 전송 직전 접근 확인: 실행기는 요청의 `permit_check()`를 실제 전송 직전에 호출한다. 통과하면 그 순간 접근이 사용 가능하고(변경은 권한 GRANTED 포함) 통과 뒤 철회는 전송 중 효과로 불명을 유지한다. 거절(AUTH_REQUIRED·PERMISSION_DENIED)되면 전송하지 않고 보고 {attempted:false, outcome:NOT_REACHED}를 반환해야 하며, 그러면 시도 기록은 NOT_ATTEMPTED가 되어 미도달 판정이 가능하다. 보고 없이 끝나거나 예외가 나면 시도 불명(UNKNOWN)이다. 직접 접근 점검용 `PgAuth.verify_permit(owner, access_id, generation, effect=)`도 있다.
+4. 보류된 목표의 종료: 인증 없음·권한 거부로 보류(ACCEPTED)된 목표는 강사가 직접 제출을 택하거나 포기하면 `PgResult.end_held(owner, work_id, goal_id, reason)`(DIRECT_SUBMISSION_CHOSEN·USER_GAVE_UP)로 미도달(NOT_REACHED)로 끝낸다. 선점된 적이 없어야 하며 선택 기록(ACTION 이력)이 근거가 된다. 이미 실행이 시작됐거나 끝난 목표는 이렇게 끝낼 수 없다. 마지막 수락 목표를 이렇게 끝내면 DELETING 레슨이 DELETED로 정리된다. 직접 제출 안내 문구와 화면 단계(direct_step)는 R05·R04가 정하고 R03은 next_action(보류 사유 코드)만 노출한다. 클라이언트 경로는 계약에 없어 서비스 메서드로만 제공한다.
+5. 잠금 순서(R02): 항상 계정(공유) → 명령 기록 → 외부 계정(id 오름차순) → 레슨(id 오름차순) → 업무(id 오름차순) → 접근 행(id 오름차순) → 외부 대상(id 오름차순). 같은 종류를 여러 개 잠그면 id 오름차순으로만 잠근다. 현재 다중 행 잠금 경로는 관리 종료의 미수락 업무 잠금(업무 id 순)뿐이다. 안전 차단(A30)은 접근 행만 잠가 레슨을 기다리지 않는다. 새 다중 대상 경로는 이 순서를 따라야 한다.
+6. 마이그레이션: R02가 파일을 관리하고 R03은 고정 DDL을 수정 없이 Store에 적용한다. 파일 경로는 신규 TASK 배정 뒤 맞춘다. 공동 로컬 시험은 PostgreSQL 14.24·psycopg 3.2.10, 배포용 버전은 검증 뒤 R01과 확정한다.
+- 시험: PostgreSQL 신규 10건(정리 보고 2, 전송 직전 확인 3, 보류 목표 종료 3, 중단 복구 이력 스키마, 반대 순서 동시 요청 교착 없음). 기존 272건과 앞 단계 시험 통과.
+- 임시 값: 중단 복구 오류 이력의 policy_refs는 EP01로 두었다(R01의 오류 정책 매핑 확정 전).
+
+## 2026-12-02 · R05 IF-06 추가 의견(화면 닫기와 접근 철회) 대응
+
+R03 결정과 변경(MOCK 포트 기준, R05 실제 모듈 연동은 미검증):
+
+- 화면 닫기와 접근 철회를 서버에서 분리한다. R03은 뷰어 연결 상태를 저장하지 않고 수락된 업무의 실행은 화면과 무관하게 서버가 진행한다. 화면이 닫혀도 진행 상태는 W05(phase·effects), A17(running), A25(이력)로 언제든 다시 볼 수 있다.
+- 결함 수정: 인증 `CLOSE`가 수락된 목표의 접근에도 적용되어 접근을 차단하고 실행을 보류시킬 수 있었다(확인 시험으로 재현). 계약은 CLOSE를 시작 전 닫기로 한정하므로, 수락된 목표가 쓰는 접근에 대한 CLOSE는 INVALID_PHASE로 거절한다(접근 변화 없음). 수락 전 인증(준비 단계)의 CLOSE는 그대로 허용한다. 화면 닫기·뷰어 분리·grant 만료는 CLOSE로 연결하지 않는다. 중단하려면 A30 접근 철회만 쓴다.
+- 접근 철회 시점: 철회가 커밋되는 즉시(레슨 잠금을 기다리지 않음) 이후 선점과 전송 직전 확인(`permit_check`)이 모두 거절된다. 같은 접근을 쓰는 다른 목표는 소모되지 않고 보류(AUTH_REQUIRED)되며, 다른 접근을 쓰는 목표는 계속 진행한다.
+- 이미 전송된 외부 요청: 취소·롤백하지 않는다. 시도(attempt)와 결과는 R05 보고와 판정 증거로만 정해지며, 철회가 결과를 확정하거나 미도달로 바꾸지 않는다. 전송 직전에 거절돼 보내지 않은 경우만 미도달(시도 안 함 기록)이다.
+- 세션 정리는 별도 상태(cleanup, cleanup_issue)로 보고·조회한다.
+- 시험(PostgreSQL) 신규 3건: 수락된 목표의 CLOSE 거절·접근 유지·실행 중 진행 상태 조회, 수락 전 CLOSE 허용, 철회 뒤 다른 목표 보류와 이미 전송된 목표의 시도 유지. 기존 272건과 앞 단계 시험 통과.
+
+## 2026-12-02 · 10단계 배포 인계
+
+고정 설계 RB-03 d81081486b7f14b277c367d5b1fdac882022b247. 새 코드는 PostgreSQL만 사용하고 기존 SQLite 코드는 건드리지 않는다. 실행·설정·R01 연결 점검표는 `DEPLOY-PG.md`에 있다.
+
+- 실행 진입점: `app/pg_serve.py`(`python -m lesson_registration.app.pg_serve`). 환경 변수로만 설정하고 mock 환경·loopback 바인딩만 허용하며 연결 문자열을 출력하지 않는다. `/healthz`. 기존 H1-H9 경로는 404(SQLite 코드를 쓰지 않음).
+- 작업자: `store/pg_worker.py`. 지금까지 시험에서만 호출하던 중단 복구·실행(dispatch)·판정(judge)을 서버가 주기적으로 자동 호출한다. 같은 선점·claim_id 규칙이라 여러 번·여러 서버가 호출해도 이중 실행이 없다. 한 업무의 실패가 다른 업무를 막지 않는다. 보류 사유는 바뀔 때만 기록해 반복 쓰기를 없앴다.
+- MOCK 포트: `app/mock_ports.py`(정보 준비·인증·실행·판정의 결정적 MOCK). 실제 모듈은 `build_services(...)` 인자로 주입한다. 인증 확인 요청에 기대 계정 ID(expected_account_id)를 추가했다.
+- 관리 도구: `app/pg_admin.py`(`check`, `apply-ddl`). 빈 DB에만 적용하고 기존 테이블이 있으면 아무것도 바꾸지 않는다. 9테이블·97컬럼을 확인한다. 마이그레이션 파일은 R02가 관리하고 R03이 적용한다.
+- 시험: `postgres/test_deploy.py` 7건(실제 서버 프로세스·실제 소켓: 레슨 입력→업무→인증→수락→작업자 자동 실행·판정→집계·이력→재시작 뒤 상태 유지와 이중 실행 없음→관리 종료, 관리 도구 적용·거절, 안전하지 않은 설정 5종 거절과 비밀 비노출, 기존 경로 404, 작업자 반복 실행), `postgres/run_all.py`(11개 모듈 일괄). 11개 모듈 전체와 기존 272건 통과.
+- 인증 한계: 운영용 인증이 없다(합성 헤더, loopback 전용). 다른 호스트·외부 공개는 소유자 확인 방식과 TLS 결정 뒤에 가능하다.
+- 검증하지 못한 것: Docker 이미지·Compose(이 PC에 Docker 없음), SSH VM·AWS, 프록시를 거친 왕복, R04 화면, R02·R05 실제 모듈. 공유 `pyproject.toml`·`uv.lock`에는 psycopg를 넣지 않았다(R01·R02와 공통 채택 후 갱신).
+
+## 2026-12-02 · R05 IF-06 통합 시험 조건(R05 모듈 연결 시)
+
+R05가 R03 결정에 동의했다(R05 보고). R05는 `permit_check()` 거절 시 `attempted:false, outcome:NOT_REACHED` 보고, 정리 결과와 근거 ID의 별도 전달, 화면 닫기와 A30 철회 분리를 반영하기로 했다. 아래는 R05 모듈을 연결할 때 같은 기대 결과로 확인할 조건이다. "R03 MOCK" 열은 이미 통과한 `postgres/test_agreements.py`·`test_integration.py`의 시험이다.
+
+| # | 조건 | R05 모듈 연결 시 기대 결과 | R03 MOCK 시험 |
+|---|---|---|---|
+| 1 | 화면 닫기·뷰어 분리(수락 후) | 수락된 작업이 계속 진행. 인증 CLOSE를 보내지 않으며 보내면 INVALID_PHASE로 거절되고 접근은 유지. 닫힌 동안에도 업무 상세에서 진행 단계·시도 상태를 읽을 수 있음 | `test_closing_the_screen_does_not_stop_accepted_work_but_revoking_does` |
+| 2 | 시작 전 종료(수락 전 인증) | CLOSE가 접근을 닫고 정리 대기. 새 인증은 새 세대로만 열림 | `test_unaccepted_authentication_can_still_be_closed`, `test_close_then_new_generation_blocks_the_old_one` |
+| 3 | 전송 전 철회 | 선점 뒤 철회되면 `permit_check()` 거절, R05는 전송 없이 `attempted:false, outcome:NOT_REACHED` 보고, 시도 기록 NOT_ATTEMPTED, 미도달 판정 가능 | `test_access_revoked_after_the_claim_but_before_sending_is_not_reached` |
+| 4 | 전송 후 철회 | 이미 보낸 요청은 취소·롤백하지 않음. 시도 불명(UNKNOWN), 결과 미확정(UNDETERMINED), 근거가 있을 때만 확정. 시작된 효과를 미도달로 바꿀 수 없음 | `test_revocation_during_an_in_flight_effect_leaves_the_attempt_unknown`, `test_revocation_stops_further_goals_but_not_the_one_already_sent` |
+| 5 | 철회 범위 | 철회한 접근을 쓰는 다른 목표는 소모되지 않고 보류(AUTH_REQUIRED), 다른 접근의 목표는 계속 진행 | `test_revocation_stops_further_goals_but_not_the_one_already_sent` |
+| 6 | 계정 일치 + 권한 미확인 | account_check=MATCHED, permission=UNVERIFIED로 따로 표시, 실행기 호출 0건, 목표 ACCEPTED 보류 | `test_account_matched_but_permission_unverified_holds_without_calling_the_executor` |
+| 7 | 보류된 목표의 직접 제출 | 직접 제출·포기를 택하면 선택 기록(ACTION)을 근거로 NOT_REACHED. 이미 선점된 목표는 INVALID_PHASE | `test_held_goal_ends_as_not_reached_when_the_instructor_submits_directly`, `test_a_claimed_goal_can_never_be_ended_as_not_reached` |
+| 8 | 정리 결과 보고 | 대기·실패·불명·완료를 보고. 완료는 근거 ID 필수·최종. 어떤 정리 결과도 차단을 풀지 못함 | `test_cleanup_report_never_reopens_a_blocked_access`, `test_cleanup_report_validation_and_scope` |
+| 9 | 전송 직전 확인 누락 | `permit_check()`를 호출하지 않거나 예외가 나면 시도 불명, 절대 미도달이 아님 | `test_executor_failure_leaves_unknown_and_is_never_retried`(test_exec) |
+
+요청할 입력: 실행 보고 `{attempted, outcome: RETURNED|NOT_REACHED|ERROR|UNKNOWN, evidence_ref}`, 종료 응답 `{closed, cleanup: 대기|완료|실패|불명, evidence_id}`. R03에서 읽을 값: 업무 상세의 시도 상태·결과, 이력의 시도 기록, 접근 상태 네 축과 정리 이슈. 실제 모듈로 새로 확인할 것: MOCK의 `permit_check()`는 R03 함수를 직접 호출하므로, 실제 R05의 호출 주체·시점이 같은지 확인한다. 프록시를 거친 HTTP 왕복·실제 브라우저 세션 정리·R04 화면 표시는 R03 단독으로 시험할 수 없다.

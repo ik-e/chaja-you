@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "kind": "document",
+  "id": "R03-DEV-STAGE3-20261202",
+  "owner": "R03",
+  "status": "로컬 MOCK 레슨 관리 API 구현 및 PostgreSQL·HTTP 시험 완료",
+  "authorization": "사용자 현재 지시로 R03 로컬 MOCK 구현 착수 허용",
+  "design_commit": "d81081486b7f14b277c367d5b1fdac882022b247",
+  "implementation": [
+    "product/lesson-registration/src/lesson_registration/app/store/pg_lessons.py",
+    "product/lesson-registration/src/lesson_registration/app/http/lessons_v03.py"
+  ],
+  "tests": [
+    "product/lesson-registration/tests/modules/app/postgres/test_lessons.py",
+    "product/lesson-registration/tests/modules/app/postgres/test_http.py"
+  ],
+  "environment": {"driver": "psycopg[binary] 3.2.10", "postgresql": "14.24", "python": "3.12"},
+  "verification": [
+    "A07·A09·A10·A11·A12·A13·A15 서비스 시험 11건과 HTTP 왕복 3건 통과",
+    "응답을 exchange-v03.json 스키마로 검증",
+    "저장 응답 유실 후 다른 창 저장: 과거 영수증과 현재 초안 분리 (OG-D1)",
+    "최신본 확정과 초안 폐기 분리 (OG-D2)",
+    "6개 동시 동일 저장 요청 1회 반영, 소유자 격리, 거절 시 키 미소비",
+    "기존 dev.py test r03-app 272건 통과"
+  ],
+  "remaining": [
+    "LessonContent 카탈로그 의미 검증과 자료 참조 확인",
+    "레슨 관리 종료 연동(8단계)",
+    "R04 화면 연동 및 실제 HTTP 프록시·브라우저 왕복",
+    "A15 다른 명령 종류 지원은 해당 단계에서 추가"
+  ]
+}
