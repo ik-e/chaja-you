@@ -89,6 +89,72 @@ class AgreementTests(unittest.TestCase):
             self.auth.record_cleanup(other, access["access_id"], access["generation"], "FAILED")
         self.assertEqual(ctx.exception.code, "NOT_FOUND")
 
+    # ---- closing a screen is not a revocation (R05) ----
+    def test_closing_the_screen_does_not_stop_accepted_work_but_revoking_does(self):
+        work_id, goal_id, access = self.accepted()
+        for _ in range(2):  # the screen-close request, even repeated, is refused for an accepted goal
+            with self.assertRaises(AppError) as ctx:
+                self.exact("CLOSE", access)
+            self.assertEqual(ctx.exception.code, "INVALID_PHASE")
+        self.assertEqual(self.status(access)["availability"], "USABLE")  # nothing changed
+        self.executor.gate = threading.Event()
+        self.addCleanup(lambda: setattr(self.executor, "gate", None))
+        worker = threading.Thread(target=lambda: self.exec.dispatch(self.owner, work_id))
+        worker.start()
+        for _ in range(100):
+            if self.executor.calls:
+                break
+            threading.Event().wait(0.05)
+        # while it runs the instructor is away: the state is readable whenever they come back
+        mid = self.works.get_work(self.owner, work_id)["goals"][0]
+        self.assertEqual((mid["item"]["phase"], mid["effects"][0]["attempt"]), ("EXECUTING", "UNKNOWN"))
+        self.assertEqual(self.result.work_summary(self.owner, self.lesson)["running_count"], 1)
+        self.executor.gate.set()
+        worker.join(10)
+        self.assertEqual(self.works.get_work(self.owner, work_id)["goals"][0]["item"]["phase"], "VERIFYING")
+
+    def test_unaccepted_authentication_can_still_be_closed(self):
+        work_id, g, access = self.verified_work()  # authenticated, not accepted: this is the pre-start case
+        closed, _ = self.exact("CLOSE", access)
+        self.assertEqual(closed["current"]["state"], "CLOSED")
+
+    def test_revocation_stops_further_goals_but_not_the_one_already_sent(self):
+        second = {**__import__("test_accept").goal("soomgo.list", "PL02"), "external_account_id": str(self.account)}
+        self.runtime.result = {**self.runtime.result}
+        self.evaluator.reset()
+        work_id, first, access = self.verified_work()
+        other_id, other_goal, other_access = self.verified_work(second)
+        self.accept(work_id, first)
+        self.accept(other_id, other_goal)
+        started = threading.Event()
+        release = threading.Event()
+
+        def slow(request):
+            started.set()
+            release.wait(10)
+            return {"attempted": True, "outcome": "RETURNED"}
+
+        self.executor.execute = slow
+        self.addCleanup(lambda: self.executor.__dict__.pop("execute", None))
+        worker = threading.Thread(target=lambda: self.exec.dispatch(self.owner, work_id))
+        worker.start()
+        started.wait(5)
+        self.retire.revoke(self.owner, access["access_id"], {"generation": access["generation"],
+                                                            "request_key": "rv"})  # revoke the first access mid-run
+        release.set()
+        worker.join(10)
+        self.assertEqual(self.works.get_work(self.owner, work_id)["goals"][0]["effects"][0]["attempt"], "ATTEMPTED")
+        self.assertEqual(self.works.get_work(self.owner, work_id)["goals"][0]["item"]["result"], "UNDETERMINED")
+        self.executor.__dict__.pop("execute", None)
+        self.executor.calls.clear()
+        # the revoked access starts nothing new, while another goal with its own access still runs
+        self.assertEqual(self.exec.dispatch(self.owner, other_id)[0]["status"], "EXECUTED")
+        held_work, held_goal, held_access = self.verified_work()
+        self.accept(held_work, held_goal)
+        self.retire.revoke(self.owner, held_access["access_id"], {"generation": held_access["generation"],
+                                                                  "request_key": "rv2"})
+        self.assertEqual(self.exec.dispatch(self.owner, held_work)[0]["reason"], "AUTH_REQUIRED")
+
     # ---- pre-send permit check (R05) ----
     def test_permit_check_before_sending(self):
         work_id, goal_id, access = self.accepted()

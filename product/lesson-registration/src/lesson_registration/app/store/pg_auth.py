@@ -271,6 +271,9 @@ class PgAuth:
             if action == "CLOSE":
                 if phase in ("CLOSED", "BLOCKED") or row["blocked_at"] is not None:
                     raise AppError("INVALID_PHASE", "이미 닫힌 인증입니다.")
+                if self._used_by_accepted_goal(conn, owner, row["scope"]):
+                    # closing a screen is not a revocation: accepted work keeps its access until A30 revokes it
+                    raise AppError("INVALID_PHASE", "수락된 업무의 접근은 닫을 수 없습니다. 중단하려면 접근을 철회해 주세요.")
                 scope.update(auth_phase="CLOSED", grant_hash=None)
                 conn.execute("UPDATE access_contexts SET scope=%s,blocked_at=CURRENT_TIMESTAMP,session_usage=NULL,"
                              "cleanup_state='PENDING' WHERE access_id=%s", (Jsonb(scope), access_id))
@@ -290,6 +293,15 @@ class PgAuth:
         outcome = self.store.execute_command(owner, kind, key, body, {"access_id": str(access_id)},
                                              operation, stamp=True)
         return self._respond(outcome, action, owner, grant=issued or None)
+
+    @staticmethod
+    def _used_by_accepted_goal(conn, owner, scope):
+        """True when the access belongs to a goal that has already been accepted (CLOSE is pre-start only)."""
+        if scope.get("purpose") != "WORK_GOAL":
+            return False
+        work = conn.execute("SELECT current_state FROM works WHERE owner_id=%s AND work_id=%s",
+                            (owner, scope["work_id"])).fetchone()
+        return work is not None and scope["goal_id"] in work["current_state"]
 
     def _finish(self, conn, owner, row, scope, verified):
         """Record the independent verification: identity, session and goal permission are separate facts."""
