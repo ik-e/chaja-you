@@ -727,7 +727,7 @@
             }
           },
           "409": {
-            "description": "버전·세대·키·승인 범위 충돌",
+            "description": "버전·키·영향 범위 충돌(STALE_REVISION, IDEMPOTENCY_CONFLICT, APPROVAL_INVALID) 또는 이미 삭제 요청이 접수된 레슨의 새 작업(INVALID_PHASE)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1762,7 +1762,7 @@
       },
       "Impact": {
         "type": "object",
-        "description": "blockers가 1개 이상이면 관리 종료 불가(409 INVALID_PHASE). affected_refs는 종료와 함께 처리되는 대상의 안내용",
+        "description": "blockers는 호환을 위해 남긴 필드이며 12/02 R02 안건 2 수용 이후 항상 빈 배열이다. 진행 중인 등록(active_registration)은 삭제를 거절하는 사유가 아니라 affected_refs로 안내한다(요청을 접수하면 새 작업만 막고 결과 확인은 유지, 30일 보존). affected_refs: active_registration은 결과 확인·보완이 계속된다 / unaccepted_registration은 조회는 유지되지만 수락할 수 없게 된다 / open_draft는 닫혀 보이지 않게 된다 / external_post는 삭제되지 않는다(외부 공고 삭제는 별도 기능). impact_ref는 영향이 달라졌는지 확인하는 값이며 달라졌으면 409 APPROVAL_INVALID로 다시 검토한다.",
         "properties": {
           "impact_ref": {
             "type": "string",
@@ -2350,7 +2350,8 @@
               "unaccepted_registration",
               "open_draft",
               "external_post"
-            ]
+            ],
+            "description": "active_registration: 수락 후 아직 종료되지 않았거나 결과가 열려 있는 등록. 삭제를 막지 않는다."
           },
           "ref": {
             "type": "string",
