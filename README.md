@@ -6,7 +6,7 @@
 | --- | --- |
 | 프로젝트를 이해하거나 검토·피드백하기 | [사람 작업 공간](docs/human/README.md) — 목적별 대표 문서 |
 | 현재 개발 기준·실행 범위 확인하기 | [CURRENT](CURRENT.md#현행-작업-참조) — 기획·설계·평가·개발·제출의 고정 참조 및 적용 상태 |
-| AI·팀원 작업 시작하기 | [AGENTS](AGENTS.md) · [TASK](TASK.md) — 작업 규칙 및 계약 |
+| AI·팀원 작업 시작하기 | [AGENTS](AGENTS.md) · [TASK](TASK.md) · [작업 정보 선택 원장](docs/design/lesson-registration/WORK-CONTEXT.json) — 활성 작업에 필요한 정보만 |
 
 [전체 문서 안내](docs/README.md)는 운영·구현·상세 근거를 찾기 위한 목차입니다. 모든 문서를 순서대로 읽을 필요는 없습니다. 현행 설계 참조와 main의 마지막 운영 반영 상태, 실제 외부 실행 및 최종 승인은 구별합니다.
 

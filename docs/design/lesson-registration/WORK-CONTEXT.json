@@ -1,0 +1,563 @@
+{
+  "schema_version": 1,
+  "id": "WORK-CONTEXT",
+  "owner": "R01",
+  "purpose": "필요한 현행 정보만 기본 열람하고 과거 자료와 팀원 원본은 근거 추적용으로 유지",
+  "state_path": "docs/artifacts/state/current.json",
+  "placement_path": "docs/design/lesson-registration/WORKING-BASELINE-20261202.json",
+  "phase_ref": "docs/human/phase-intents/PHASE-20261130-01.md",
+  "baseline": {
+    "common": "f81071636b6286626008cae1ea73b17fbfd559d8",
+    "detail": "d81081486b7f14b277c367d5b1fdac882022b247",
+    "review": "a1272285c29429baedf79b68e34603fff342dfe8",
+    "dev": "9c5bdf4e57cfa9e477020c156086f816bd608e3d"
+  },
+  "policy": {
+    "navigation_only": true,
+    "execution_authority": "CURRENT의 활성 Phase/TASK 및 권한 있는 사람의 승인만 실행 허용을 정한다. RB-03·DEV-BASELINE 참조는 구현 재개, 외부 실행, IF ACK, 제품 수용 또는 최종 승인이 아니다.",
+    "startup": "현재 상태·실제 활성 Phase·해당 TASK/intent, 공통 및 해당 TASK 필수 입력의 관련 항목만 기본 열람한다. 다른 TASK·담당 안내·전체 catalog·이력·제출 자료를 자동 확장하지 않는다.",
+    "precedence": "현행 채택 정책과 명시 승인 범위가 이전 후보·역사 문구보다 우선한다. 충돌 시 CURRENT와 사람 결정 및 고정 원본 적용 역할을 대조하고 owner/R01에 확인한다. TASK 목적·책임·완료 조건은 임의 변경하지 않는다.",
+    "legacy_inputs": "기존 TASK inputs/references, prior_task_refs, existing_work_refs는 배정 당시 출처 및 선택 근거이다. 아래 지정된 현행 필수 입력 외에는 근거·영향·미충족 의무 확인 시 필요한 부분만 조회한다. 원본 및 기존 의무는 폐기하지 않는다.",
+    "maintenance": "활성 Phase/TASK, 채택 baseline, 의존 변경 시 원장을 CURRENT와 함께 검토한다. 새 활성 TASK에는 필수·선택 입력을 지정하며 미등록/불일치 시 이전 자료 자동 탐색 대신 작업 경계를 확인한다. 사람/owner 원본과 고정 pin은 별도 근거 없이 변경하지 않는다.",
+    "archive": "docs/archive/, 미채택 후보, 이전 설계, 조사·회의 원문은 명시적 비교·근거·원인 분석 시에만 조회한다. 명시 유지된 기존 불변조건은 현행 계약 및 catalog 지정 역할만 사용한다."
+  },
+  "live_common": [
+    "AGENTS.md",
+    "docs/human/INTENT.md",
+    "docs/artifacts/state/current.json",
+    "TASK.md"
+  ],
+  "common_required": [
+    "planning",
+    "common",
+    "scope",
+    "policy",
+    "copies",
+    "interfaces",
+    "review"
+  ],
+  "sources": {
+    "planning": {
+      "source": "state",
+      "key": "planning",
+      "purpose": "V1.2 기획 목적·핵심 가치·설계 범위; 기능 승인과 구별"
+    },
+    "common": {
+      "source": "placement",
+      "key": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/common-design-baseline.json",
+      "purpose": "12/1 채택 공통 정책 및 catalog 적용 우선순위"
+    },
+    "scope": {
+      "source": "catalog",
+      "key": "SC",
+      "purpose": "채택 서비스 동작 범위"
+    },
+    "policy": {
+      "source": "catalog",
+      "key": "CP",
+      "purpose": "채택 공통 정책 및 제약"
+    },
+    "copies": {
+      "source": "catalog",
+      "key": "ADR-JSON",
+      "purpose": "편집본·최신본·반영본; 이전 전체 버전 보존안 대체"
+    },
+    "interfaces": {
+      "source": "catalog",
+      "key": "IF",
+      "purpose": "IF 의존·HOLD; 직접 ACK 별도"
+    },
+    "review": {
+      "source": "state",
+      "key": "detail_review",
+      "purpose": "RB-03 검토 지정 및 승인·실행 제한"
+    },
+    "contract": {
+      "source": "placement",
+      "key": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/contract-v03.json",
+      "purpose": "논리 API·컴포넌트 책임·업무 포트"
+    },
+    "exchange": {
+      "source": "placement",
+      "key": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/exchange-v03.json",
+      "purpose": "요청·응답 및 교환 제약"
+    },
+    "semantics": {
+      "source": "placement",
+      "key": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/semantics-v03.json",
+      "purpose": "사용자·시스템 동작·상태·흐름"
+    },
+    "trace": {
+      "source": "placement",
+      "key": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/trace-v03.json",
+      "purpose": "기획·행동·계약·검증 연결"
+    },
+    "dictionary": {
+      "source": "placement",
+      "key": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/dictionary-v03.json",
+      "purpose": "DB 필드·타입·의미·제약"
+    },
+    "ddl": {
+      "source": "placement",
+      "key": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/native-schema-v03.sql",
+      "purpose": "PostgreSQL 물리 후보"
+    },
+    "lifecycle": {
+      "source": "placement",
+      "key": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/lifecycle-v03.json",
+      "purpose": "객체 생애주기·삭제·보존·보호"
+    },
+    "ui": {
+      "source": "placement",
+      "key": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/R04-INTERACTION-CHECKLIST.md",
+      "purpose": "UI 상호작용·오류·복원·표시"
+    },
+    "validator": {
+      "source": "placement",
+      "key": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/validate-v03.py",
+      "purpose": "RB-03 정형 계약 검증 실행기"
+    },
+    "fixtures": {
+      "source": "placement",
+      "key": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/schema-regression-v03.json",
+      "purpose": "RB-03 회귀 시험 입력·기대 결과"
+    },
+    "concepts": {
+      "source": "catalog",
+      "key": "J01",
+      "purpose": "정규화 용어 의미"
+    },
+    "definitions": {
+      "source": "catalog",
+      "key": "J02",
+      "purpose": "정의·구별 의미"
+    },
+    "actions": {
+      "source": "catalog",
+      "key": "J03",
+      "purpose": "서비스 동작 상세"
+    },
+    "flows": {
+      "source": "catalog",
+      "key": "J04",
+      "purpose": "흐름 의존 상세"
+    },
+    "states": {
+      "source": "catalog",
+      "key": "J05",
+      "purpose": "상태 전이 상세"
+    },
+    "stories": {
+      "source": "catalog",
+      "key": "J06",
+      "purpose": "사용자 스토리 원장"
+    },
+    "amendments": {
+      "source": "catalog",
+      "key": "J07",
+      "purpose": "의미 변경사항"
+    },
+    "refinements": {
+      "source": "catalog",
+      "key": "J08",
+      "purpose": "통합 보완 변경"
+    },
+    "overlay": {
+      "source": "catalog",
+      "key": "J09",
+      "purpose": "현재 정책 적용 보완"
+    },
+    "platform_evidence": {
+      "source": "catalog",
+      "key": "J10",
+      "purpose": "플랫폼별 근거와 미확인; 활성화 아님"
+    },
+    "error_policy": {
+      "source": "catalog",
+      "key": "J11",
+      "purpose": "채택 공통 오류 판단"
+    },
+    "platform_goals": {
+      "source": "catalog",
+      "key": "J16",
+      "purpose": "플랫폼별 완료 관측 근거; 실행 승인 아님"
+    },
+    "legacy_invariants": {
+      "source": "catalog",
+      "key": "A-LEGACY",
+      "purpose": "명시 유지된 기존 방향만 대조"
+    },
+    "legacy_wire": {
+      "source": "catalog",
+      "key": "WIRE",
+      "purpose": "명시 유지된 H6/H8 등 조건·이전 코드 대조"
+    },
+    "legacy_ib": {
+      "source": "catalog",
+      "key": "IB",
+      "purpose": "이전 구현 계약 비교; 신규 승인 아님"
+    },
+    "evaluation": {
+      "source": "catalog",
+      "key": "SV",
+      "purpose": "서비스 가치·품질 판정 설계"
+    },
+    "measurement": {
+      "source": "catalog",
+      "key": "SV-M",
+      "purpose": "측정 방법과 관측 정의"
+    },
+    "evaluation_checks": {
+      "source": "catalog",
+      "key": "SV-V",
+      "purpose": "평가 보완 검증 조건"
+    },
+    "development": {
+      "source": "state",
+      "key": "development",
+      "purpose": "DEV-BASELINE 개발 참조; 구현·배포 승인 아님"
+    },
+    "local_setup": {
+      "source": "placement",
+      "key": "docs/artifacts/planning/lesson-registration-20261130/R01/development-environment/LOCAL-SETUP.md",
+      "purpose": "로컬 환경 준비·재현; 당시 상태 포인터 사용 금지"
+    },
+    "integration": {
+      "source": "placement",
+      "key": "docs/artifacts/planning/lesson-registration-20261130/R01/development-environment/INTEGRATION-ENVIRONMENT.json",
+      "purpose": "통합 환경·실행 경계"
+    },
+    "submission": {
+      "source": "state",
+      "key": "submission",
+      "purpose": "멘토링·공식 제출 준비 시에만 목적별 대표 문서"
+    },
+    "local_R01": {
+      "source": "placement",
+      "key": "docs/artifacts/planning/lesson-registration-20261130/R01/development-environment/R01-LOCAL-GUIDE.md",
+      "purpose": "R01 역할 기술·경로·재현 절차만; 당시 Phase/TASK는 이력"
+    },
+    "local_R02": {
+      "source": "placement",
+      "key": "docs/artifacts/planning/lesson-registration-20261130/R01/development-environment/R02-LOCAL-GUIDE.md",
+      "purpose": "R02 역할 기술·경로·재현 절차만; 당시 Phase/TASK는 이력"
+    },
+    "local_R03": {
+      "source": "placement",
+      "key": "docs/artifacts/planning/lesson-registration-20261130/R01/development-environment/R03-LOCAL-GUIDE.md",
+      "purpose": "R03 역할 기술·경로·재현 절차만; 당시 Phase/TASK는 이력"
+    },
+    "local_R04": {
+      "source": "placement",
+      "key": "docs/artifacts/planning/lesson-registration-20261130/R01/development-environment/R04-LOCAL-GUIDE.md",
+      "purpose": "R04 역할 기술·경로·재현 절차만; 당시 Phase/TASK는 이력"
+    },
+    "local_R05": {
+      "source": "placement",
+      "key": "docs/artifacts/planning/lesson-registration-20261130/R01/development-environment/R05-LOCAL-GUIDE.md",
+      "purpose": "R05 역할 기술·경로·재현 절차만; 당시 Phase/TASK는 이력"
+    }
+  },
+  "tasks": {
+    "TASK-058": {
+      "owner": "R01",
+      "purpose": "공통 의미·설계 통합 및 검증",
+      "required": [
+        "contract",
+        "exchange",
+        "semantics",
+        "trace",
+        "dictionary",
+        "ddl",
+        "lifecycle",
+        "ui",
+        "evaluation",
+        "error_policy"
+      ],
+      "optional": [
+        {
+          "ids": [
+            "concepts",
+            "definitions",
+            "actions",
+            "flows",
+            "states",
+            "stories",
+            "amendments",
+            "refinements",
+            "overlay"
+          ],
+          "when": "공통 의미·추적 근거 또는 충돌 확인"
+        },
+        {
+          "ids": [
+            "validator",
+            "fixtures",
+            "measurement",
+            "evaluation_checks"
+          ],
+          "when": "검증·평가 실행 또는 수용 기준 검토"
+        },
+        {
+          "ids": [
+            "platform_evidence",
+            "platform_goals",
+            "legacy_invariants",
+            "legacy_wire",
+            "legacy_ib"
+          ],
+          "when": "외부 효과·기존 계약 영향 확인"
+        },
+        {
+          "ids": [
+            "development",
+            "local_setup",
+            "local_R01",
+            "integration"
+          ],
+          "when": "승인된 개발 준비·통합 검토"
+        },
+        {
+          "ids": [
+            "submission"
+          ],
+          "when": "멘토링·발표·공식 제출 준비"
+        }
+      ]
+    },
+    "TASK-060": {
+      "owner": "R02",
+      "purpose": "데이터·DB·정보 준비",
+      "required": [
+        "dictionary",
+        "ddl",
+        "exchange",
+        "contract",
+        "lifecycle"
+      ],
+      "optional": [
+        {
+          "ids": [
+            "concepts",
+            "definitions",
+            "amendments",
+            "refinements",
+            "overlay",
+            "semantics",
+            "trace"
+          ],
+          "when": "데이터 의미·행동·계약 연결 및 변경 검토"
+        },
+        {
+          "ids": [
+            "platform_evidence",
+            "platform_goals"
+          ],
+          "when": "정보 준비 필수/조건부 필드와 플랫폼 제약 확인"
+        },
+        {
+          "ids": [
+            "error_policy",
+            "validator",
+            "fixtures",
+            "evaluation",
+            "measurement"
+          ],
+          "when": "정보 준비 오류·DB/교환 검증 및 자기 성찰 시험 기준 확인"
+        },
+        {
+          "ids": [
+            "development",
+            "local_setup",
+            "local_R02"
+          ],
+          "when": "개발 준비·이전 구현 재현"
+        }
+      ],
+      "superseded": "기존 TASK 원문에 남은 전체 확정 버전 보존 및 최신+이전5 fallback은 ADR-004의 세 저장본 정책과 RB-03 생애주기로 대체된 후보이며 현행 구현 지시가 아니다."
+    },
+    "TASK-061": {
+      "owner": "R03",
+      "purpose": "시스템 업무·상태·API·오류 대응",
+      "required": [
+        "contract",
+        "exchange",
+        "semantics",
+        "lifecycle",
+        "trace",
+        "error_policy"
+      ],
+      "optional": [
+        {
+          "ids": [
+            "dictionary",
+            "ddl"
+          ],
+          "when": "저장·트랜잭션·원자성·DB 경계 확인"
+        },
+        {
+          "ids": [
+            "concepts",
+            "definitions",
+            "actions",
+            "flows",
+            "states",
+            "amendments",
+            "refinements",
+            "overlay"
+          ],
+          "when": "세부 상태/동작 의미 추적"
+        },
+        {
+          "ids": [
+            "validator",
+            "fixtures",
+            "evaluation",
+            "evaluation_checks"
+          ],
+          "when": "스키마·제품 시험 및 수용 검토"
+        },
+        {
+          "ids": [
+            "legacy_invariants",
+            "legacy_wire",
+            "legacy_ib",
+            "platform_evidence",
+            "platform_goals"
+          ],
+          "when": "보존 불변조건·외부 실행·기존 계약 영향 확인"
+        },
+        {
+          "ids": [
+            "development",
+            "local_setup",
+            "local_R03",
+            "integration"
+          ],
+          "when": "개발 준비·기존 mock 재현"
+        }
+      ]
+    },
+    "TASK-062": {
+      "owner": "R04",
+      "purpose": "사용자 스토리·흐름·UI",
+      "required": [
+        "ui",
+        "semantics",
+        "contract",
+        "exchange",
+        "trace"
+      ],
+      "optional": [
+        {
+          "ids": [
+            "stories",
+            "actions",
+            "flows",
+            "states",
+            "concepts",
+            "definitions",
+            "amendments",
+            "refinements",
+            "overlay"
+          ],
+          "when": "사용자 행동·흐름 원장 및 누락/변경 검토"
+        },
+        {
+          "ids": [
+            "lifecycle",
+            "dictionary",
+            "error_policy"
+          ],
+          "when": "초안·삭제·오류·화면 데이터 제약"
+        },
+        {
+          "ids": [
+            "platform_evidence",
+            "platform_goals",
+            "legacy_wire"
+          ],
+          "when": "플랫폼 화면·Viewer 영향 확인"
+        },
+        {
+          "ids": [
+            "evaluation",
+            "evaluation_checks",
+            "validator",
+            "fixtures"
+          ],
+          "when": "화면 수용·계약 검증"
+        },
+        {
+          "ids": [
+            "development",
+            "local_setup",
+            "local_R04"
+          ],
+          "when": "개발 준비·기존 UI/숨고 재현"
+        }
+      ]
+    },
+    "TASK-063": {
+      "owner": "R05",
+      "purpose": "외부 플랫폼 업무·실행·인증/보안",
+      "required": [
+        "contract",
+        "exchange",
+        "semantics",
+        "lifecycle",
+        "platform_evidence",
+        "platform_goals",
+        "error_policy"
+      ],
+      "optional": [
+        {
+          "ids": [
+            "trace",
+            "actions",
+            "flows",
+            "states",
+            "amendments",
+            "refinements",
+            "overlay"
+          ],
+          "when": "외부 업무·효과·관측 연결 및 변경 검토"
+        },
+        {
+          "ids": [
+            "legacy_invariants",
+            "legacy_wire",
+            "legacy_ib"
+          ],
+          "when": "명시 유지 인증·Viewer·실행 불변조건 및 기존 코드 비교"
+        },
+        {
+          "ids": [
+            "dictionary",
+            "ddl",
+            "ui"
+          ],
+          "when": "저장·인증 폐기·UI/Viewer 경계 교차 검토"
+        },
+        {
+          "ids": [
+            "validator",
+            "fixtures",
+            "evaluation",
+            "evaluation_checks"
+          ],
+          "when": "계약·실행·수용 검증"
+        },
+        {
+          "ids": [
+            "development",
+            "local_setup",
+            "local_R05",
+            "integration"
+          ],
+          "when": "개발 준비·기존 runtime/크몽 재현"
+        }
+      ]
+    }
+  }
+}

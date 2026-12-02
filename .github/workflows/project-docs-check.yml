@@ -22,6 +22,8 @@ jobs:
         run: python -m py_compile tools/project_docs.py
       - name: Test immutable reference verification
         run: python -m unittest discover -s tools -p test_reference_navigation.py -v
+      - name: Validate task-scoped working context
+        run: python tools/work_context.py --check
       - name: Validate canonical artifacts and projections
         run: python tools/project_docs.py --check
       - name: Check Markdown range syntax in submission and current design

@@ -1,19 +1,9 @@
 # 제품 작업 지침 (사람/AI 공통)
-상위 AGENTS.md와 CURRENT, 활성 Phase, 본인 TASK를 먼저 확인한다. [현행 AI 설계 인덱스](../../docs/design/lesson-registration/CURRENT-DESIGN.json)에서 적용 계층/결정/근거를 확인한 뒤 WORKSPACE.json에서 package ID·owner·paths·acceptance를 읽고 고정 설계 원본을 확인한다. 현재 배정 TASK와 활성 Phase를 확인한다. 담당자 확인 전 실행 결과를 주장하지 않는다.
-작업 시작: 활성화 기준 커밋에서 TASK의 자기 브랜치 checkout; python dev.py doctor; python dev.py test <package>. 자신의 PLAN.md에 목적, 세부 설계, 대안/근거, 작은 구현 순서·검증·완료 조건을 기록한다. 국소 결정은 담당자 자율. 공통 계약/의존성/다른 영역 변경은 영향과 대안을 R01에게 제시한다.
-R01은 계약·통합만 담당, 플랫폼 구현 금지. 실제 플랫폼 로그인/등록·자격증명 금지. 합성 replay 결과는 실제 구현 통과가 아니다. 결과에는 명령, commit, 입력, 기대/관측, pass/fail/incomplete를 기록. AI는 미배정 TASK를 활성화하지 않는다.
 
-TASK 결과 정본은 담당자가 별도 문서 갱신으로 관리하며 제품 전용 branch의 check-changes 검사에는 포함하지 않는다.
+상위 [AGENTS](../../AGENTS.md), [CURRENT](../../CURRENT.md#현행-작업-참조), 실제 활성 Phase 및 본인 TASK/intent를 먼저 확인한다. [작업 정보 선택 원장](../../docs/design/lesson-registration/WORK-CONTEXT.json) 또는 저장소 루트에서 `python tools/work_context.py --task TASK-XXX`로 해당 작업의 공통/필수 계약과 선택 근거를 구분한다. RB-03·DEV-BASELINE의 적용 상태와 현재 승인된 모의 작업 범위만 사용하며, 기준 참조를 신규 실행 승인으로 해석하지 않는다. 다른 담당/전체 설계·과거 문서를 기본 열람하지 않는다.
 
-## 승인된 공통 구현 경계
+작업이 승인된 경우에만 담당 branch·경로·PLAN·설치/시험 절차를 확인한다. TASK 목적·소유 범위 내 국소 결정은 owner 자율이며, 공통 계약/공유 의존성/다른 영역 변경은 영향·대안을 관련 owner와 협의한다. R01은 공통 계약·통합 책임이며 플랫폼 구현을 대신하지 않는다. 실제 플랫폼 로그인/등록·자격증명·외부 효과는 현재 금지. 합성 replay·모의 결과는 실제 제품 통과가 아니다. 결과에는 명령·commit·입력·기대/관측·pass/fail/incomplete를 기록한다. 미배정 TASK 활성화 및 다른 owner 원본 변경 금지.
 
-[공통 구현 계약](contracts/README.md), [구조화 결정](contracts/IMPLEMENTATION-BINDING.json), [검증 근거](evidence/common-contract-ci-20261125.json)를 확인한다. IB-01~05 방향은 R01 승인, 세부 provider/transport/launch/stack은 담당자 확인 후 공통 변경으로 조정. main의 승인된 공통 변경을 자기 브랜치에 병합하고 해당 공통 기준 SHA를 기록하여 `check-changes --base`에 사용한다. 타 담당 영역 변경 및 무단 shared dependency 추가 금지. 10개 공통 시험/72개 합성 payload는 실제 제품 통과가 아니다.
+## 이전 구현 재현과 영향 비교 (선택)
 
-현행 설계 적용 범위와 독립 검증은 [기준선 정책](../../docs/design/lesson-registration/BASELINE-POLICY.md), [검증 안내](../../docs/design/lesson-registration/VALIDATION.md) 참조. 과거 설계는 이력 전용이다.
-
-## 공통 물리 방향 및 갱신
-[PD-01~08](contracts/PHYSICAL-BINDING.json)과 [README의 기준선 갱신 절차](README.md#공통-기준선-갱신-확인-2026-11-25)를 확인한다. 방향 채택과 정확한 lock/세부 계약/제품 검증은 구분한다. owner 합의 전 기존 Protocol과 pinned schema를 유지하며 독립 fake로 진행. 적용한 main SHA 및 자신의 검증 결과를 PLAN에 기록한다.
-
-세부 공동 경계는 [INTERFACE-REVIEW](contracts/INTERFACE-REVIEW.md)에 따라 관련 담당자와 자신의 PLAN에서 확인한다. server digest primitive 및 golden vectors를 공유하며 scope/slot/readback은 구현·검증 책임에 맞춰 결정한다.
-
-공통 초기 product lock은 [물리 기술 CI](evidence/physical-ci-20261125.json) 기반이다. 실제 실행은 제품 README의 해당 dependency group 설치/시험 명령 사용. 최초 적용 SHA와 독립 시험 결과를 PLAN에 남긴다. 후보 pyproject는 역사 기록이며 현재 제품 lock을 바꾸지 않는다.
+[기존 제품 작업 공간](README.md), [11/25 이전 공동 개발 기준](contracts/CURRENT-BASELINE.md), [기존 계약](contracts/README.md), [이전 설계 인덱스](../../docs/design/lesson-registration/CURRENT-DESIGN.json), [WORKSPACE](WORKSPACE.json) 및 기존 `dev.py`는 이전 코드 재현 또는 명시 재사용 경계 검토 시에만 필요한 부분을 사용한다. 당시 AGENTS·IB/PD·H1~H9·pinned schema는 현재 계약의 명시 보존 범위만 대조한다. 이전 SQLite 및 실행 명령을 신규 PostgreSQL 계약으로 자동 적용하지 않는다. 이전 원문은 [고정 원본](https://github.com/ik-e/chaja-you/blob/1e99a71ec565d25beaab57a0958f02df21651cf6/product/lesson-registration/AGENTS.md)에 보존한다.

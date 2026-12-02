@@ -2,6 +2,8 @@
 
 **사람이 읽을 문서는 [사람 작업 공간](human/README.md)에서 목적에 맞게 하나를 선택한다.** 현재 적용 범위·우선순위·작업 및 고정 기준은 [CURRENT](../CURRENT.md#현행-작업-참조)에서 확인한다. 아래는 추가 자료가 필요한 경우에만 사용하는 경로다.
 
+**작업자는** [현행 작업 정보 선택 원장](design/lesson-registration/WORK-CONTEXT.json)의 공통·해당 TASK 필수 참조만 기본으로 사용한다. `python tools/work_context.py --task TASK-XXX`로 정확한 원본과 선택 근거를 구분한다. 아래 목차와 과거 원문은 선택 탐색용이다.
+
 ## 운영과 참고 자료
 
 | 필요한 작업 | 관련 경로 |

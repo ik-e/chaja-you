@@ -4,6 +4,8 @@
 
 **사람 검토:** [목적별 멘토링 자료](https://github.com/ik-e/chaja-you/blob/e59198d980195e12c8a0f92e7cb8666a72ee28bc/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/README.md)에서 기획, 플랫폼 분석, 사용자 스토리, DB 설계의 현재 공유 버전을 선택한다. Notion은 프로젝트 맥락·진행 상황·검토 질문 및 의견 교환 공간이다. 이전 통합 검토본은 이력이며 필수 선행 읽기가 아니다.
 
+**작업 시작:** [작업 정보 선택 원장](lesson-registration/WORK-CONTEXT.json)에서 공통 및 자기 TASK의 필수 입력만 선택한다. 아래 전체 설계 영역과 고정 근거는 목적에 맞는 추가 자료이며 일괄 선행 열람 대상이 아니다.
+
 ## 현행 설계 작업에 사용하는 자료
 
 현행 설계·개발·멘토링 준비 원본은 `main`의 원래 경로에 배치했다. [작업 기준 원장](lesson-registration/WORKING-BASELINE-20261202.json)에서 정확한 고정 ref/blob과 현행·근거·이력의 역할을 확인한다. 고정 원본의 작성 당시 브랜치·검증 상태는 소급 수정하지 않는다. 아래 로컬 경로는 해당 원본을 읽기 위한 것이며 최종 승인 및 실행 제한을 변경하지 않는다. [이전 설계 보관](../archive/design-history-20261202/README.md)은 재현·비교용이다.
