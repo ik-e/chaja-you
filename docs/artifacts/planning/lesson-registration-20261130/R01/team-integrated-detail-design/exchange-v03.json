@@ -10890,9 +10890,80 @@
               ]
             }
           }
+        },
+        {
+          "if": {
+            "required": [
+              "read_execution"
+            ],
+            "properties": {
+              "item": {
+                "properties": {
+                  "accepted": {
+                    "const": true
+                  },
+                  "result": {
+                    "const": "CONFIRMED"
+                  }
+                },
+                "required": [
+                  "accepted",
+                  "result"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "read_execution": {
+                "properties": {
+                  "attempt": {
+                    "const": "ATTEMPTED"
+                  },
+                  "outcome": {
+                    "const": "RETURNED"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "read_execution"
+            ],
+            "properties": {
+              "item": {
+                "properties": {
+                  "accepted": {
+                    "const": true
+                  },
+                  "result": {
+                    "const": "NOT_REACHED"
+                  }
+                },
+                "required": [
+                  "accepted",
+                  "result"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "read_execution": {
+                "properties": {
+                  "attempt": {
+                    "const": "NOT_ATTEMPTED"
+                  }
+                }
+              }
+            }
+          }
         }
       ],
-      "description": "U12; U12: All exact accepted plan effects; live progress known steps only, historical result separate from access and current observation. U14: Optional problem_records derives only current relevant unresolved/affected qualified error events from retained history (safe per-goal projection); historical errors separately A25, preparation issues remain separate. No second stored error state. Current outcome/observation/access/cleanup and historical error cause independent."
+      "description": "U12; U12: All exact accepted plan effects; live progress known steps only, historical result separate from access and current observation. U14: Optional problem_records derives only current relevant unresolved/affected qualified error events from retained history (safe per-goal projection); historical errors separately A25, preparation issues remain separate. No second stored error state. Current outcome/observation/access/cleanup and historical error cause independent. EX-01: accepted READ CONFIRMED requires attempted returned query and all requested qualified facts; NOT_REACHED requires exact nonreach. Stored terminal/result/attempt pairs projected consistently; not an inference from shape alone."
     },
     "WorkView": {
       "type": "object",
@@ -17654,7 +17725,54 @@
         "attempt",
         "outcome"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "outcome"
+            ],
+            "properties": {
+              "outcome": {
+                "const": "RETURNED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "attempt"
+            ],
+            "properties": {
+              "attempt": {
+                "const": "ATTEMPTED"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "outcome"
+            ],
+            "properties": {
+              "outcome": {
+                "const": "NOT_REACHED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "attempt"
+            ],
+            "properties": {
+              "attempt": {
+                "const": "NOT_ATTEMPTED"
+              }
+            }
+          }
+        }
+      ],
+      "description": "EX-01: ST02 actual attempt and ST04 query outcome independent facts, but RETURNED requires qualified actual query attempt, NOT_REACHED requires positive nonreach proof. BLOCKED/ERROR/UNKNOWN do not alone prove attempt or nonreach; UNDETERMINED may coexist with pre-egress UNKNOWN. A returned query is not itself goal completion."
     },
     "CommandKind": {
       "type": "string",
@@ -20589,9 +20707,94 @@
               ]
             }
           }
+        },
+        {
+          "if": {
+            "required": [
+              "query_result"
+            ],
+            "properties": {
+              "query_result": {
+                "const": "RETURNED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "attempt_verdict"
+            ],
+            "properties": {
+              "attempt_verdict": {
+                "const": "ATTEMPTED"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "query_result"
+            ],
+            "properties": {
+              "query_result": {
+                "const": "NOT_REACHED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "attempt_verdict"
+            ],
+            "properties": {
+              "attempt_verdict": {
+                "const": "NOT_ATTEMPTED"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "query_result"
+            ],
+            "properties": {
+              "result": {
+                "const": "CONFIRMED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "query_result": {
+                "const": "RETURNED"
+              },
+              "attempt_verdict": {
+                "const": "ATTEMPTED"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "query_result"
+            ],
+            "properties": {
+              "result": {
+                "const": "NOT_REACHED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "attempt_verdict": {
+                "const": "NOT_ATTEMPTED"
+              }
+            }
+          }
         }
       ],
-      "description": "Exact accepted goal state; mutation keys equal frozen plan, READ query and attempt pair and empty effects. At acceptance initial NOT_ATTEMPTED/UNDETERMINED and RESERVED claims, no dispatch/attempt; evidence of admission separate. U11 controls actual start and effects, U12 judgment."
+      "description": "Exact accepted goal state; mutation keys equal frozen plan, READ query and attempt pair and empty effects. At acceptance initial NOT_ATTEMPTED/UNDETERMINED and RESERVED claims, no dispatch/attempt; evidence of admission separate. U11 controls actual start and effects, U12 judgment. EX-01: READ pair/goal constraints in this active Store_ schema override pinned descriptive shape; positive exact proof remains mandatory at TX04A, query return alone cannot prove completion."
     },
     "Store_current_state": {
       "type": "object",

@@ -30,3 +30,7 @@ R02/R03의 신규 업무 차단·기존 결과 확인 의견 수용. 레슨 일�
 ## DR/RC 집중 보완
 
 [초안·종료/수락 경합·집계 검증 원장](DRAFT-RETIREMENT-REPAIR-20261202.md) · [합성 계약 회귀 검사](check-v03-draft.cjs). DR-01/02 A10 legacy NULL read와 A11 엄격한 저장/응답 분리, 첫 실제 유효 저장(동일 내용 포함) 토큰·세대·영수증 원자 확립. 통제된 이관만 NULL 열린 DRAFT 허용; DB CHECK는 닫힌 초안의 토큰을 금지, 정상 쓰기 불변식은 제한된 gateway가 강제. RC-01~03 실제 DB·API·UI·업무 연결 시험 미완료. 제품 소스 및 main 미변경.
+
+## 통합 검증 기록
+
+[컴포넌트 CI-01](COMPONENT-INTEGRATION-REVIEW-20261202.md) · [스토리·흐름 SF-01](STORY-FLOW-INTEGRATION-REVIEW-20261202.md) · [외부 계약 EX-01~03](EXTERNAL-CONTRACT-INTEGRATION-REVIEW-20261202.md) · [집중 합성 검사](check-v03-external.cjs). 활성 Store_goal_state의 READ 교차 조건이 독립 구조의 약한 설명보다 우선. 34+8 외부 목표 모두 HOLD, 실제 시험 및 IF 직접 ACK 미완료.
