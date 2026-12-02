@@ -232,3 +232,12 @@ uv run --locked --python 3.12 python dev.py test r03-app    # independent bootst
 - 시험: `tests/modules/app/test_l1_lesson_draft.py` 8건을 시험 먼저 작성해 실패를 확인한 뒤 구현했다(RED 확인: 모듈 없음, 행 갱신 없음, 22만 원 덮어쓰기, 존재 노출). 경합 시험(두 화면 동시 저장)과 재생 시험 중 일부는 기존 규칙으로 처음부터 통과했다. 경합 시험은 잠금을 약하게 바꾼 변이(`BEGIN DEFERRED`)에서 10회 중 3회 실패해 감지력을 확인했다.
 - 결과: `uv run --locked --group app --group verification python dev.py test r03-app` 218건 통과(기존 210 + 신규 8), `check-changes r03-app --base df007a9` 통과. 합성 데이터와 임시 SQLite 기준이며 실제 제품 통합 성공이 아니다.
 - 미구현·미확인: `base_revision` 충돌(확정 저장 조각 이후), `save_token` 영수증 구분 로직, HTTP 경로, 새 테이블의 R02 합의, 기존 `edit_id` 재생성 규칙.
+
+### L2 레슨 확정 저장·명령 영수증 — 12/02 두 번째 구현 조각 (브랜치 `r03/lesson-draft-api`)
+
+- 목적: R03 설계(계약서 1·4·5장)의 확정 저장을 서비스/Store 계층에서 구현한다. 레슨당 최신본 한 건 교체(ADR-004), 명령 영수증, 30일 만료, 원자 저장.
+- 구현(`app/lessons.py`): `confirm`, `get_lesson`, `command_result`, `expire_receipts`. 새 테이블 `lesson_revisions`(레슨당 한 행), `commands`(`(owner, kind, request_key)` 유일, 상태·영수증·`expires_at` = 확정 시각 + 30일). `lesson_drafts.is_open`으로 확정 후 초안을 정리하되 생성한 세대는 재사용하지 않는다. 열린 초안이 없을 때 조회는 편집 기준(`edit_id`=null, 최신본 내용)을 돌려준다.
+- 규칙: 같은 키·같은 요청은 기존 영수증, 같은 키 다른 요청은 `IDEMPOTENCY_CONFLICT`. 기준 버전·초안 세대가 어긋나면 어긋난 항목을 모두 담은 `StaleDraft`, 이때 쓰기 0회. 열린 초안 없음·최신본과 동일 내용은 `ConfirmRejected`(`VALIDATION_FAILED`, 후자는 `reason=no_change`). 만료 경계(30일 정각)부터 정리 전후 모두 `ReceiptExpired`(410, `lesson_id` 없음)이고 추가 쓰기 0회이며, 정리 뒤에도 사용한 키 행은 남는다.
+- 시험: `tests/modules/app/test_l2_lesson_confirm.py` 12건을 시험 먼저 작성했다. 실제 결함 3건을 실패로 확인했다: 오래된 확정이 조용히 커밋됨, 닫힌 초안으로 확정이 한 번 더 통과해 버전 2 생성, 동일 내용 확정이 통과. 커밋 전 실패는 SQLite 트리거로 최신본 쓰기·초안 정리·영수증 쓰기 세 지점에서 각각 주입했고(코드에 시험용 훅 없음), 모두 롤백되고 같은 키 재시도가 성공한다. 이 원자성 시험은 트랜잭션을 제거한 변이에서 실패해 감지력을 확인했다. 원자성·동시 확정(같은 키 두 스레드) 시험은 기존 `BEGIN IMMEDIATE` 때문에 처음부터 통과했다.
+- 결과: `dev.py test r03-app` 230건 통과(기존 210 + L1 8 + L2 12), `check-changes r03-app --base df007a9` 통과. 합성 데이터·임시 SQLite 기준이며 실제 제품 통합 성공이 아니다.
+- 미구현·미확인: `202 reserved`(명령 예약을 먼저 커밋하는 2단계 흐름과 진행 중 조회)는 아직 없다. 지금 확정은 한 트랜잭션이며 영수증이 커밋과 함께 생긴다. 응답 유실 시 같은 키 재시도로 영수증을 복구한다. HTTP 경로와 `Error` 계약의 `conflicts` 전달, 영수증 만료 후 정리 작업의 주기, 새 테이블의 R02 합의, 기존 DB에 `is_open` 컬럼이 없던 임시 스키마 마이그레이션(이 브랜치의 신규 테이블이라 필요 없음).

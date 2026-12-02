@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime, timedelta, timezone
 
 from .errors import AppError
-from .ids import new_id
+from .ids import digest, new_id
 from .ports import Clock
 from .store.db import Store, tx
 
@@ -18,7 +19,28 @@ CREATE TABLE IF NOT EXISTS lesson_drafts (
     content_json     TEXT NOT NULL,
     edit_id          TEXT NOT NULL,
     save_token       TEXT,
+    is_open          INTEGER NOT NULL DEFAULT 1,
     updated_at       TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS lesson_revisions (
+    lesson_id    TEXT PRIMARY KEY,
+    owner_ref    TEXT NOT NULL,
+    revision     INTEGER NOT NULL,
+    content_json TEXT NOT NULL,
+    confirmed_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS commands (
+    command_id     TEXT PRIMARY KEY,
+    owner_ref      TEXT NOT NULL,
+    kind           TEXT NOT NULL,
+    request_key    TEXT NOT NULL,
+    request_digest TEXT NOT NULL,
+    state          TEXT NOT NULL,
+    receipt_json   TEXT,
+    created_at     TEXT NOT NULL,
+    confirmed_at   TEXT,
+    expires_at     TEXT,
+    UNIQUE (owner_ref, kind, request_key)
 );
 """
 
@@ -31,6 +53,33 @@ def _view(row) -> dict:
     return {"lesson_id": row["lesson_id"], "base_revision": row["base_revision"],
             "draft_generation": row["draft_generation"], "content": json.loads(row["content_json"]),
             "edit_id": row["edit_id"], "save_token": row["save_token"]}
+
+
+RECEIPT_DAYS = 30
+_TIME = "%Y-%m-%dT%H:%M:%SZ"
+
+
+def _expires_at(confirmed_at: str) -> str:
+    moment = datetime.strptime(confirmed_at, _TIME).replace(tzinfo=timezone.utc)
+    return (moment + timedelta(days=RECEIPT_DAYS)).strftime(_TIME)
+
+
+class ReceiptExpired(Exception):
+    """410 COMMAND_RECEIPT_EXPIRED: the used key is still recognised, the receipt is not served again.
+
+    Deliberately carries no lesson_id or revision. Nothing is written when this is raised.
+    """
+
+    code = "COMMAND_RECEIPT_EXPIRED"
+    status = 410
+
+
+class ConfirmRejected(AppError):
+    """422 VALIDATION_FAILED for a confirm that cannot create a version (``reason`` tells why)."""
+
+    def __init__(self, message: str, reason: str | None = None) -> None:
+        super().__init__("VALIDATION_FAILED", message)
+        self.reason = reason
 
 
 class StaleDraft(AppError):
@@ -61,18 +110,19 @@ class LessonDrafts:
             if row is not None:
                 if row["owner_ref"] != owner:
                     raise AppError("NOT_FOUND", "lesson not found")  # same answer as a missing id: no existence leak
-                if row["draft_generation"] == generation and row["content_json"] == _normalize(content):
+                if row["is_open"] and row["draft_generation"] == generation and row["content_json"] == _normalize(content):
                     return _view(row)  # saved already, only the response was lost: no further write
                 if row["draft_generation"] != draft_generation:
                     raise StaleDraft([{"field": "draft_generation", "expected": draft_generation,
                                        "current": row["draft_generation"]}], has_open_draft=True)
+                edit_id = row["edit_id"] if row["is_open"] else new_id("edit")  # a closed draft starts a new edit
                 conn.execute(
-                    "UPDATE lesson_drafts SET draft_generation=?, content_json=?, save_token=?, updated_at=?"
-                    " WHERE lesson_id=?",
-                    (generation, _normalize(content), save_token, self.clock.now(), lesson_id),
+                    "UPDATE lesson_drafts SET base_revision=?, draft_generation=?, content_json=?, edit_id=?,"
+                    " save_token=?, is_open=1, updated_at=? WHERE lesson_id=?",
+                    (base_revision, generation, _normalize(content), edit_id, save_token, self.clock.now(), lesson_id),
                 )
                 return {"lesson_id": lesson_id, "base_revision": base_revision, "draft_generation": generation,
-                        "content": content, "edit_id": row["edit_id"], "save_token": save_token}
+                        "content": content, "edit_id": edit_id, "save_token": save_token}
             edit_id = new_id("edit")
             conn.execute(
                 "INSERT INTO lesson_drafts(lesson_id, owner_ref, base_revision, draft_generation, content_json,"
@@ -86,6 +136,86 @@ class LessonDrafts:
     def get_draft(self, owner: str, lesson_id: str) -> dict:
         with self.store.connect() as conn:
             row = conn.execute("SELECT * FROM lesson_drafts WHERE lesson_id=?", (lesson_id,)).fetchone()
-        if row is None or row["owner_ref"] != owner:
+            if row is None or row["owner_ref"] != owner:
+                raise AppError("NOT_FOUND", "lesson not found")
+            if row["is_open"]:
+                return _view(row)
+            latest = conn.execute("SELECT * FROM lesson_revisions WHERE lesson_id=?", (lesson_id,)).fetchone()
+        return {"lesson_id": lesson_id, "base_revision": latest["revision"], "draft_generation": row["draft_generation"],
+                "content": json.loads(latest["content_json"]), "edit_id": None, "save_token": None}
+
+    def confirm(self, owner: str, lesson_id: str, *, request_key: str, base_revision: int,
+                draft_generation: int) -> dict:
+        now = self.clock.now()
+        request_digest = digest({"kind": "revision", "lesson_id": lesson_id, "base_revision": base_revision,
+                                 "draft_generation": draft_generation})
+        with self.store.connect() as conn, tx(conn):
+            prior = conn.execute("SELECT * FROM commands WHERE owner_ref=? AND kind='revision' AND request_key=?",
+                                 (owner, request_key)).fetchone()
+            if prior is not None:
+                if prior["state"] == "expired" or now >= prior["expires_at"]:
+                    raise ReceiptExpired()  # before the digest check: an expired key answers 410 for any content
+                if prior["request_digest"] != request_digest:
+                    raise AppError("IDEMPOTENCY_CONFLICT", "request_key reused with a different request")
+                return json.loads(prior["receipt_json"])
+            draft = conn.execute("SELECT * FROM lesson_drafts WHERE lesson_id=? AND owner_ref=?",
+                                 (lesson_id, owner)).fetchone()
+            if draft is None:
+                raise AppError("NOT_FOUND", "lesson not found")
+            latest = conn.execute("SELECT revision FROM lesson_revisions WHERE lesson_id=?", (lesson_id,)).fetchone()
+            current_revision = latest["revision"] if latest else 0
+            conflicts = []
+            if base_revision != current_revision:
+                conflicts.append({"field": "base_revision", "expected": base_revision, "current": current_revision})
+            if draft_generation != draft["draft_generation"]:
+                conflicts.append({"field": "draft_generation", "expected": draft_generation,
+                                  "current": draft["draft_generation"]})
+            if conflicts:
+                raise StaleDraft(conflicts, has_open_draft=bool(draft["is_open"]))
+            if not draft["is_open"]:
+                raise ConfirmRejected("no open draft to confirm")
+            current = conn.execute("SELECT content_json FROM lesson_revisions WHERE lesson_id=?",
+                                   (lesson_id,)).fetchone()
+            if current is not None and current["content_json"] == draft["content_json"]:
+                raise ConfirmRejected("draft equals the latest copy", reason="no_change")
+            revision = base_revision + 1
+            conn.execute(
+                "INSERT INTO lesson_revisions(lesson_id, owner_ref, revision, content_json, confirmed_at)"
+                " VALUES (?,?,?,?,?) ON CONFLICT(lesson_id) DO UPDATE SET revision=excluded.revision,"
+                " content_json=excluded.content_json, confirmed_at=excluded.confirmed_at",
+                (lesson_id, owner, revision, draft["content_json"], now))
+            conn.execute("UPDATE lesson_drafts SET is_open=0, updated_at=? WHERE lesson_id=?", (now, lesson_id))
+            command_id = new_id("command")
+            receipt = {"command_id": command_id, "state": "committed", "lesson_id": lesson_id, "revision": revision}
+            conn.execute(
+                "INSERT INTO commands(command_id, owner_ref, kind, request_key, request_digest, state, receipt_json,"
+                " created_at, confirmed_at, expires_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                (command_id, owner, "revision", request_key, request_digest, "committed", json.dumps(receipt), now, now,
+                 _expires_at(now)))
+        return receipt
+
+    def get_lesson(self, owner: str, lesson_id: str) -> dict:
+        with self.store.connect() as conn:
+            row = conn.execute("SELECT * FROM lesson_revisions WHERE lesson_id=? AND owner_ref=?",
+                               (lesson_id, owner)).fetchone()
+        if row is None:
             raise AppError("NOT_FOUND", "lesson not found")
-        return _view(row)
+        return {"lesson_id": lesson_id, "revision": row["revision"], "content": json.loads(row["content_json"])}
+
+    def command_result(self, owner: str, kind: str, request_key: str) -> dict:
+        """Stored result of a command by key. Read only: no re-execution and no write."""
+        with self.store.connect() as conn:
+            row = conn.execute("SELECT * FROM commands WHERE owner_ref=? AND kind=? AND request_key=?",
+                               (owner, kind, request_key)).fetchone()
+        if row is None:
+            raise AppError("NOT_FOUND", "command not found")  # not proof that nothing was committed
+        if row["state"] == "expired" or self.clock.now() >= row["expires_at"]:
+            raise ReceiptExpired()
+        return json.loads(row["receipt_json"])
+
+    def expire_receipts(self) -> int:
+        """Cleanup: drop receipts that are past expiry but keep the minimal used-key record."""
+        with self.store.connect() as conn, tx(conn):
+            return conn.execute(
+                "UPDATE commands SET state='expired', receipt_json=NULL WHERE state='committed' AND expires_at<=?",
+                (self.clock.now(),)).rowcount
