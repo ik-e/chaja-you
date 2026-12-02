@@ -59,3 +59,7 @@ R01은 시스템/공유 경계와 충돌 조정; R02~R05는 각 내부 처리 �
 ## 확인된 검증 범위
 
 구조 검사 20/20, 결함 주입 5/5 통과. 고정 원본과 main의 6개 blob 일치 확인. Node 재실행: 저장소 루트에서 `node docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/verify-inventory.cjs`. 이 기록은 도구 내 동일 검사 함수 실행 결과이며 Node CLI 실제 실행·실제 제품 검증은 아니다. 12개 시험 사례의 실제 의미/DB/HTTP/브라우저 시험은 미실행. 추가 형식화·검증 필요 항목 9건은 정형 원장에 OPEN으로 기록. 기존 RB-03 validator 결과를 본 작업의 성과로 재계상하지 않는다.
+
+## 후속 작업
+
+- [데이터 생애주기 및 전달·변환 원장 V0.1](DATA-LINEAGE.md) — 97개 물리 컬럼의 후보 lineage 및 중첩 저장 스키마/48 생애주기 객체·임시 전달 데이터 색인. 구조 검증과 실제 의미/권한 검증을 구별한다.
