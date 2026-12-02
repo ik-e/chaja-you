@@ -29,6 +29,17 @@ CREATE TABLE IF NOT EXISTS lesson_revisions (
     content_json TEXT NOT NULL,
     confirmed_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS lesson_applied (
+    lesson_id       TEXT NOT NULL,
+    owner_ref       TEXT NOT NULL,
+    platform        TEXT NOT NULL,
+    object_kind     TEXT NOT NULL,
+    registration_id TEXT NOT NULL,
+    lesson_revision INTEGER NOT NULL,
+    values_json     TEXT NOT NULL,
+    confirmed_at    TEXT NOT NULL,
+    PRIMARY KEY (lesson_id, platform, object_kind)
+);
 CREATE TABLE IF NOT EXISTS commands (
     command_id     TEXT PRIMARY KEY,
     owner_ref      TEXT NOT NULL,
@@ -86,6 +97,12 @@ class ConfirmRejected(AppError):
     def __init__(self, message: str, reason: str | None = None) -> None:
         super().__init__("VALIDATION_FAILED", message)
         self.reason = reason
+
+
+def _require_lesson(conn, owner: str, lesson_id: str) -> None:
+    """A lesson exists for its owner only; any other caller gets the same answer as for a missing id."""
+    if conn.execute("SELECT 1 FROM lesson_drafts WHERE lesson_id=? AND owner_ref=?", (lesson_id, owner)).fetchone() is None:
+        raise AppError("NOT_FOUND", "lesson not found")
 
 
 class StaleDraft(AppError):
@@ -285,3 +302,38 @@ class LessonDrafts:
             return conn.execute(
                 "UPDATE commands SET state='expired', receipt_json=NULL WHERE state='committed' AND expires_at<=?",
                 (self.clock.now(),)).rowcount
+
+    def record_applied(self, owner: str, lesson_id: str, *, platform: str, object_kind: str, registration_id: str,
+                       lesson_revision: int, confirmed_values: dict, complete: bool) -> dict:
+        """Record what an independent observation confirmed on the platform (never the draft or latest copy)."""
+        now = self.clock.now()
+        with self.store.connect() as conn, tx(conn):
+            _require_lesson(conn, owner, lesson_id)
+            row = conn.execute("SELECT * FROM lesson_applied WHERE lesson_id=? AND platform=? AND object_kind=?",
+                               (lesson_id, platform, object_kind)).fetchone()
+            if row is None:
+                values, revision = dict(confirmed_values), lesson_revision
+                conn.execute(
+                    "INSERT INTO lesson_applied(lesson_id, owner_ref, platform, object_kind, registration_id,"
+                    " lesson_revision, values_json, confirmed_at) VALUES (?,?,?,?,?,?,?,?)",
+                    (lesson_id, owner, platform, object_kind, registration_id, revision, _normalize(values), now))
+            else:
+                values = {**json.loads(row["values_json"]), **confirmed_values}  # only confirmed fields change
+                # the recorded revision moves only when every prepared field was confirmed: a partial
+                # confirmation must not claim that older, unconfirmed values belong to the newer revision
+                revision = lesson_revision if complete else row["lesson_revision"]
+                conn.execute(
+                    "UPDATE lesson_applied SET registration_id=?, lesson_revision=?, values_json=?, confirmed_at=?"
+                    " WHERE lesson_id=? AND platform=? AND object_kind=?",
+                    (registration_id, revision, _normalize(values), now, lesson_id, platform, object_kind))
+        return {"platform": platform, "object_kind": object_kind, "registration_id": registration_id,
+                "lesson_revision": revision, "values": values, "confirmed_at": now}
+
+    def get_applied(self, owner: str, lesson_id: str) -> list[dict]:
+        with self.store.connect() as conn:
+            _require_lesson(conn, owner, lesson_id)
+            rows = conn.execute("SELECT * FROM lesson_applied WHERE lesson_id=? AND owner_ref=?"
+                                " ORDER BY platform, object_kind", (lesson_id, owner)).fetchall()
+        return [{"platform": r["platform"], "object_kind": r["object_kind"], "registration_id": r["registration_id"],
+                 "lesson_revision": r["lesson_revision"], "values": json.loads(r["values_json"]),
+                 "confirmed_at": r["confirmed_at"]} for r in rows]
