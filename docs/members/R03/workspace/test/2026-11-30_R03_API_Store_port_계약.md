@@ -66,7 +66,7 @@ R05의 7개 플랫폼 통합 검토 요청에 대해 R03이 먼저 정한 구조
 **처리 순서:** 계정 일치 → 작업 권한 → 외부 쓰기 → effect 판정 → 종료 시 접근 차단 → 세션 폐기.
 
 ### 4-1. 완료 증거 (IF-05·08)
-- 목표별로 `effect_kind`(`submitted`·`saved`·`published`·`added`·`refreshed`)를 구분한다. `added`는 기존 프로필·목록에 대상이 새로 생긴 것(숨고 서비스, 프람피 분야), `refreshed`는 기존 게시물의 노출 갱신(뮬 최신글 올리기)이다. 접수 `confirmed`가 승인·공개를 뜻하지 않고 추가가 설정 저장을 뜻하지 않는다. 반영본은 `confirmed`인 필드만 갱신한다.
+- 목표별로 `effect_kind`(`submitted`·`saved`·`published`·`added`·`refreshed`·`approved`·`activated`)를 구분한다. `approved`·`activated`는 12/02 R05 의견으로 추가했다(9장). `added`는 기존 프로필·목록에 대상이 새로 생긴 것(숨고 서비스, 프람피 분야), `refreshed`는 기존 게시물의 노출 갱신(뮬 최신글 올리기)이다. 접수 `confirmed`가 승인·공개를 뜻하지 않고 추가가 설정 저장을 뜻하지 않는다. 반영본은 `confirmed`인 필드만 갱신한다.
 - R05 답변(12/01)의 플랫폼별 증거 후보는 `EvidenceBinding.source`로 담는다: 크몽·탈잉은 접수 알림·심사 이력, 숨고는 등록 목록 전후 대조(설정 저장은 별도), 프람피는 저장값 재확인, 뮬·힙합플레이야는 새 게시물 ID와 상세 화면, 힙합LE는 직접 제출이며 게시 증거가 있을 때만 확인한다. 7곳 모두 `work_permission=granted`의 독립 근거는 아직 없어 외부 쓰기는 직접 제출 안내로 전환된다. 조회 기한·횟수는 미정이며, 미정인 동안에도 `none_confirmed` 자동 승격 없이 직접 확인 안내를 유지한다.
 - `confirmed`는 검증된 외부 계정 참조, 정확한 대상 ID, 이번 시도와의 연결(`attempt_linked`)을 모두 가진 독립 관측이 있을 때만 가능하다. 목록 표시·임시저장 표시·기존 유사 글·이전 심사 이력·같은 이름의 행은 관측으로 남기되 `attempt_linked=false`이고 판정은 `unknown`이다.
 - `none_confirmed`는 허용된 조회에서 미발생을 입증했을 때만 쓴다. 근거 없이 `unknown`을 바꾸지 않는다.
@@ -153,9 +153,9 @@ R01의 독립 설계 v0.11과 기준선 v1.0을 R03 설계와 대조했다. 아�
 | ST05 `applicability` | 없음 | R03 `Snapshot`에 적용 가능성 값이 없다(차이). |
 | ST06 `observation_status` NOT_CHECKED·PRESENT·ABSENT·UNKNOWN | `effect`의 `confirmed`·`none_confirmed`·`unknown` | `confirmed`≈PRESENT, `none_confirmed`≈ABSENT. |
 | ST07 `external_submission` | `effect_kind=submitted` | 접수 효과. WITHDRAWN(철회)에 해당하는 값은 없다. |
-| ST08 `external_review` PENDING·APPROVED·REJECTED | 없음 | 심사 결과를 효과로 전달하지 않는다(차이). R05는 승인·공개를 접수와 별도 결과로 본다. |
+| ST08 `external_review` PENDING·APPROVED·REJECTED | `effect_kind=approved` (12/02 추가) | 승인 확인만 효과로 전달한다. 반려·대기는 별도 값 없이 `unknown`·`none_confirmed`로 표현한다. |
 | ST09 `external_visibility` | `effect_kind=published` | 노출 효과. |
-| ST10 `external_operation` ACTIVE·INACTIVE | 없음 | 활성 여부 값이 없다(차이). |
+| ST10 `external_operation` ACTIVE·INACTIVE | `effect_kind=activated` (12/02 추가) | 외부에서 실제로 신청·이용 가능한 상태(탈잉 신청 가능)를 전달한다. |
 | ST15 `session_usability`·ST16 `session_disposal` | `access_block`·`session_revoke` | `blocked`=UNUSABLE. `session_revoke`의 `confirmed`·`pending`=DISPOSED·PENDING이고 R03은 `failed`·`not_started`를 더 가진다. |
 
 `effect_kind`의 `added`·`refreshed`·`saved`에는 대응하는 공통 상태가 없어 R03이 추가한 구분이다. 차이 4건(ST04 BLOCKED·ERROR, ST05, ST08, ST10)은 R05·R04와 필요성을 확인한 뒤 보완 여부를 정한다. 독립안이 효과 판정에 둔 "분쟁"(상충 증거)도 R03은 별도 값이 없고 `unknown`으로 처리한다.
@@ -164,3 +164,37 @@ R01의 독립 설계 v0.11과 기준선 v1.0을 R03 설계와 대조했다. 아�
 - **`edit_id`**: 독립안은 세대 번호가 단조 증가하면 재생성된 편집 문맥을 보호하고, 요청에 `edit_id`를 넣는 것은 필요할 때만 통합 후에 정한다고 했다. R03은 세대 번호를 재사용하지 않으므로 요청에 넣지 않는다. 서버가 발급하는 `Draft.edit_id`는 응답에 유지한다.
 - **초안 폐기 API(독립안 A13)**: 독립안의 후보이며 R03 15개에 없다. R04 화면에 폐기 동작이 있을 때 둔다. 그 전까지 보류한다.
 - **독립안 API 43개 중 R03 15개 외 나머지**(계정·세션·자료·외부 계정·연결·삭제 등): 독립안도 상당수를 provider·실제 계약 미확정으로 둔다. 필요성(기준선 V03)을 기능별로 따져 필수·보류·제외로 나누는 것은 별도 작업이다.
+
+## 8. 진행 중인 작업이 있는 레슨의 삭제 기준 (12/02, R02 #협의하자 안건 2 수용·확정)
+
+R02의 추천(삭제 요청이 들어오면 새 작업부터 막고, 결과 확인에 필요한 정보만 정해진 기간 남긴다)을 수용하고, R03이 아래처럼 확정한다. 기존 FLO-02의 "진행 업무가 있으면 삭제 보류" 표현은 이 방식으로 대체한다.
+
+- **요청 접수:** 삭제(관리 종료) 요청은 영향 확인과 승인이 맞으면 접수한다. 접수 즉시 레슨 상태가 `ACTIVE`에서 `DELETING`이 된다(공통 설계 ST12).
+- **새 작업 차단:** `DELETING`이면 새 임시저장·확정 저장·재준비·등록 수락을 `INVALID_PHASE`로 거절한다. 조회와 이미 수락된 업무의 진행·종료·결과 보완(늦은 증거 반영)은 막지 않는다. 외부 플랫폼의 등록물은 삭제하지 않는다.
+- **보존할 정보:** 결과 확인에 필요한 것만 남긴다. 수락된 업무의 승인 입력 고정본, 결과와 증거 참조, 반영본의 확인된 값, 사용한 키 기록이다. 편집본과 사용하지 않는 자료 참조는 목록에서 즉시 제외하고 보존 기간이 끝날 때 파기한다.
+- **보존 기간:** 수락된 모든 업무가 종료된 시점부터 **30일**(영수증 보존과 같은 기준)이다. 결과가 `unknown`으로 남아 있으면 그 판정이 해소되거나 강사 직접 확인 안내로 전환된 뒤부터 30일을 센다. 미확정 업무가 남아 있는 동안은 기간을 세지 않는다.
+- **기간이 끝나면:** 레슨이 `DELETED`가 되고 위 정보를 파기한다. 사용한 키의 최소 기록은 같은 주체가 키를 다시 보낼 수 있는 동안 유지한다(4장 결정과 동일).
+- **조회 범위:** 접수 즉시 레슨 본문·편집본 조회는 `NOT_FOUND`가 된다(목록 제외). 반영본, 명령 결과 조회(`lesson.commit`·`lesson.retire`), 이미 수락된 업무의 늦은 관측 기록은 허용한다. 다른 소유자는 항상 `NOT_FOUND`다(존재 비노출).
+- **영향 확인:** 진행 중인 등록은 삭제를 거절하는 사유(`blockers`)가 아니라 영향받는 대상(`affected_refs`)이다. 영향 참조(`impact_ref`)와 기준 버전이 달라졌으면 접수하지 않는다(`APPROVAL_INVALID`·`STALE_REVISION`). OpenAPI `Impact` 설명을 이에 맞게 고쳤다.
+- **상태(12/02):** R03 설계 확정. 서비스 계층 구현과 시험은 `r03/lesson-draft-api` 브랜치(`006ee0c`)에 있다. `DELETING` 게이트, 30일 보존 계산, 정리를 구현했고 HTTP 경로, 레슨과 등록의 실제 연결, 정리 스케줄러는 없다.
+
+## 9. R05 12/02 통합 의견 대조와 R03 결정
+
+R05의 통합 설계 의견(독립 설계 v0.11 채택 동의, 네 가지 연결안)을 R03 설계와 대조했다. 아래는 R03이 확정한 내용이다.
+
+### 9-1. 플랫폼별 완료 기준 — `effect_kind`를 확장한다
+- 크몽·탈잉은 접수(`submitted`), 승인(`approved`), 공개(`published`)를 각각 따로 전달한다. 탈잉의 일정 등록은 `added`, 신청 가능 여부는 `activated`로 전달한다. 12/01 대응표에서 "추가하지 않음"으로 둔 ST08(심사)·ST10(활성)을 R05의 요청으로 `approved`·`activated`로 추가한다. 증거 규칙은 그대로라서 독립 관측으로 이번 시도와 연결되기 전에는 `unknown`이다.
+- 숨고·프람피는 추가(`added`)와 세부 저장(`saved`)을, 뮬은 신규 게시(`published`)와 최신글 올리기(`refreshed`)를 각각 따로 전달한다.
+- **목표 롤업 규칙:** 목표가 여러 효과를 요청했다면 요청한 효과가 각각 `confirmed`일 때만 목표가 `confirmed`다. 요청한 효과 중 하나라도 시도 후 미발생이 입증되면 `failed`, 아무 것도 시도하지 않았으면 `not_reached`, 그 밖에는 `unknown`이며 승격하지 않는다. 예: 숨고 추가만 확인되고 설정 저장이 불명이면 전체 완료가 아니다.
+- 검증: [플랫폼 증거 모형](r03_platform_evidence_probe.py) 사례 22건(롤업 6건 + 효과 종류 판정 16건, 이 중 거부가 기대값인 2건 포함) 통과. 롤업 규칙은 이 모형에서 시험과 함께 정의한 것이며 제품 코드에는 아직 없다(제품 `goal_verdict` 판정은 `confirmed·unknown·not_reached` 3종).
+
+### 9-2. 직접 제출 화면의 문안 준비와 외부 결과
+- 문안 준비 완료는 준비 결과(`ready=true`)이고, 외부 접수·저장·게시는 `effect`다. 둘은 별개 필드이므로 R03 전달 구조는 변경이 없다. 문안은 준비됐지만 제출 전이면 `effect=not_attempted`로 전달된다. 표시 문구는 R04 몫이다.
+
+### 9-3. 상품 식별·작업 권한·접근 종료
+- 변경 없음. 계정 확인(`account_check`)과 작업 권한(`work_permission`), 접근 차단(`access_block`)과 세션 폐기(`session_revoke`)를 따로 전달하는 `AccessState`(4장)가 R05가 요청한 구분을 이미 담는다. 상품 번호가 후보인지 검증된 ID인지는 IF-04(R02·R05) 계약이며 R03은 `EvidenceBinding.target_id`가 검증된 ID일 때만 `confirmed`로 인정한다.
+
+### 9-4. 회당 60분 보존과 안내 항목
+- 저장한 레슨을 다시 불러와도 60분이 그대로 남는 것은 12/02에 서비스 계층 시험으로 확인했다(`r03-app` L1-b).
+- 준비가 멈출 때 서버가 돌려줄 항목은 R03이 다음 기준으로 확정한다. `field`는 `/packages/{index}/minutes_per_session`, `code`는 `invalid`, `blocking`은 `true`, `message`는 "회당 수업 시간을 확인해 주세요."다. 공통 계약의 `Issue.field`는 길이 1~256의 문자열이라 중첩 포인터가 이미 허용되므로 계약 변경은 없다.
+- 현재 제품은 `/packages` 전체와 "모의 플랫폼의 선택 조건을 확인해 주세요."만 돌려준다. 이 이슈는 R02의 준비 모듈(`preparation/provider.py`)이 만들며, 검사 반복문이 어느 키가 벗어났는지(`package_rules`)를 이미 알고 있어 필드와 문구만 위 기준으로 바꾸면 된다. R03은 이 이슈를 가공 없이 전달·보존한다. 이 변경은 R02 경로라 R03이 직접 고치지 않고 R02에게 기준을 전달한다.
