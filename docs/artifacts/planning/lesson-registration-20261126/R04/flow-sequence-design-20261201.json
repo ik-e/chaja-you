@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "id": "R04-FLOW-SEQUENCE-DESIGN-20261201",
+  "kind": "planning.flow_design",
+  "status": "proposed",
+  "owner": "R04",
+  "task_id": "TASK-062",
+  "date": "2026-12-01",
+  "version": "v1.0",
+  "change_history": [
+    {
+      "version": "v1.0",
+      "date": "2026-12-01",
+      "summary": "12/1 협의(AG-01~07) 반영 사용자 흐름 5·처리 흐름 4·시퀀스 3 최초 작성(마이 AI 오피스 작성 규칙 준수)"
+    }
+  ],
+  "title": "레슨 등록 지원 사용자 흐름·처리 흐름·시퀀스 다이어그램",
+  "purpose_restatement": "강사가 레슨 작성·복원, 플랫폼 로그인(SNS 1회+사이트 팝업), 크몽 심사 제출, 결과 확인을 인증·승인·결과가 구별되는 최소 조작으로 수행하도록 화면·처리·호출 순서를 설계한다.",
+  "authoring_rules": {
+    "service_flow": "마이 AI 오피스 「사용자 흐름도 작성 규칙」(기호 6·연결선 6)",
+    "process_flow": "「처리 흐름도 작성 규칙」(기호 9·연결선 6)",
+    "sequence": "「시퀀스다이어그램 작성 규칙」(영역·호출·응답·자기 호출·메모·순번·오류 break·예외 opt·루프 loop·필수 값 { })"
+  },
+  "agreements": [
+    {
+      "id": "AG-01",
+      "summary": "크몽 로그인과 제출 승인 화면 분리",
+      "source": "R02 IF-06 · R04-KMONG-SUBMIT-RESTORE-20261201"
+    },
+    {
+      "id": "AG-02",
+      "summary": "응답 끊김 시 재제출 없이 확인, 수락 불명/외부 접수 불명 문구 분리",
+      "source": "R02 IF-08 · R04 회신"
+    },
+    {
+      "id": "AG-03",
+      "summary": "심사 접수·심사 결과·공개 줄 분리, 접수로 반영본 불변",
+      "source": "R02 · ADR-004"
+    },
+    {
+      "id": "AG-04",
+      "summary": "같은 기기 양쪽 변경 시 선택, 다른 기기는 서버 저장본, 자동 병합 없음",
+      "source": "팀 복원 화면 추천안"
+    },
+    {
+      "id": "AG-05",
+      "summary": "직접 인증 후 세션 인계·작업 1건 바인딩·승인 후 실행·결과 조회 우선·세션 폐기",
+      "source": "R04-PLATFORM-LOGIN-INTERFACE-SUMMARY-20261201 (CS-04·DIR-01)"
+    },
+    {
+      "id": "AG-06",
+      "summary": "SNS 가능 사이트(크몽·탈잉·숨고) SNS 1회, ID/PW 사이트(뮬·힙합플레이야·프람피) 사이트 로그인 팝업 직접 입력, 약 4회",
+      "source": "팀 추가 협의 2026-12-01"
+    },
+    {
+      "id": "AG-07",
+      "summary": "운영사 허용 전 직접 제출, 힙합LE 직접 제출만",
+      "source": "R04-PLATFORM-LOGIN-INTERFACE-SUMMARY-20261201"
+    }
+  ],
+  "tensions": [
+    {
+      "id": "TN-01",
+      "between": [
+        "AG-05",
+        "AG-06"
+      ],
+      "issue": "SNS 1회 로그인은 원격 브라우저 안 SNS 세션 공유가 필요해 플랫폼별 격리·작업 1건 바인딩과 충돌 가능. 원격 브라우저 SNS 동작도 미확인",
+      "provisional": "같은 강사·같은 작업 묶음 안에서만 SNS 세션 재사용, 작업 종료 시 함께 폐기. 불가 시 개별 로그인(최대 6회)",
+      "decide": "R05 확인 후 R01"
+    }
+  ],
+  "outputs": [
+    {
+      "ref": "docs/members/R04/workspace/2026-12-01_R04_레슨등록지원_사용자흐름설계.md",
+      "office_source": "docs/members/R04/workspace/ai-office/service-flows.json",
+      "items": [
+        {
+          "id": "SFL-001",
+          "title": "레슨 작성·임시저장·초안 복원"
+        },
+        {
+          "id": "SFL-002",
+          "title": "플랫폼 로그인 연결 (SNS 1회 + 사이트 팝업)"
+        },
+        {
+          "id": "SFL-003",
+          "title": "크몽 임시저장 상품 심사 제출"
+        },
+        {
+          "id": "SFL-004",
+          "title": "등록 결과·상태 확인과 후속 대응"
+        },
+        {
+          "id": "SFL-005",
+          "title": "직접 제출 경로 (운영사 허용 전 · 힙합LE)"
+        }
+      ]
+    },
+    {
+      "ref": "docs/members/R04/workspace/2026-12-01_R04_레슨등록지원_처리흐름설계.md",
+      "office_source": "docs/members/R04/workspace/ai-office/user-flows.json",
+      "items": [
+        {
+          "id": "UFL-001",
+          "title": "편집본 자동저장·복원·확정 처리"
+        },
+        {
+          "id": "UFL-002",
+          "title": "플랫폼 로그인·세션 인계 처리"
+        },
+        {
+          "id": "UFL-003",
+          "title": "크몽 심사 제출 처리 (승인·수락·실행·관측)"
+        },
+        {
+          "id": "UFL-004",
+          "title": "결과·상태 확인 처리"
+        }
+      ]
+    },
+    {
+      "ref": "docs/members/R04/workspace/2026-12-01_R04_레슨등록지원_시퀀스다이어그램.md",
+      "office_source": "docs/members/R04/workspace/ai-office/sequence-diagrams.json",
+      "items": [
+        {
+          "id": "SEQ-001",
+          "title": "편집본 자동저장·복원·확정"
+        },
+        {
+          "id": "SEQ-002",
+          "title": "플랫폼 로그인·세션 인계"
+        },
+        {
+          "id": "SEQ-003",
+          "title": "크몽 임시저장 상품 심사 제출"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "method": [
+      "마이 AI 오피스 검증기 service-flows.cjs·user-flows.cjs·sequence-diagrams.cjs validate() 통과",
+      "오피스 Mermaid 생성기(toMermaid)로 다이어그램 생성",
+      "오피스 번들 Mermaid 12.3.0 헤드리스 Chrome 렌더링 12/12 성공",
+      "그래프 도달성 점검: 미도달 0, 막다른 노드 0",
+      "인용 SCR·SVO ID 실재 확인"
+    ],
+    "status": "inconclusive_for_execution"
+  },
+  "open_decisions": [
+    {
+      "id": "OD-01",
+      "owner": "R05·R01",
+      "question": "SNS 세션 재사용·원격 브라우저 SNS 동작"
+    },
+    {
+      "id": "OD-02",
+      "owner": "R05",
+      "question": "대행 제출 허용·크몽 식별자·접수 조회 경로·직접 최종 클릭"
+    },
+    {
+      "id": "OD-03",
+      "owner": "R02·R03",
+      "question": "자동저장 간격·이 기기 작성분 폐기 시점"
+    },
+    {
+      "id": "OD-04",
+      "owner": "R01",
+      "question": "기존 외부 임시저장 상품 심사 제출의 별도 Case 여부"
+    }
+  ],
+  "boundaries": [
+    "mock-only",
+    "실제 플랫폼 로그인·제출·조회 없음",
+    "제품 코드·다른 owner 원본 변경 없음",
+    "마이 AI 오피스 프로젝트 폴더에는 쓰지 않음(가져오기용 원본만 저장소에 보관)"
+  ]
+}

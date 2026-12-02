@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "id": "R04-FOLLOWUP-R03-R02-20261130",
+  "kind": "planning.interface_reply",
+  "status": "proposed",
+  "owner": "R04",
+  "date": "2026-11-30",
+  "version": "v1.0",
+  "change_history": [
+    {
+      "version": "v1.0",
+      "date": "2026-11-30",
+      "summary": "R03 G1·G7·신규 API 2건·hold_reason_field 요청과 R02 H5·보류 사유·동일 내용 저장 요청에 대한 R04 회신 최초 작성"
+    }
+  ],
+  "title": "R03·R02 11/30 후속 요청에 대한 R04 회신 (G1·G7·listLessons·retirement·hold_reason·H5·no-op)",
+  "purpose_restatement": "INTENT-DESIGN-003 사용자 흐름 기준으로, R03 양방향 추적 공백(G1·G7)과 2단계 구현 선행 조건(R04 ACK) 및 R02 PR #70 화면 의견 요청에 대해 R04 화면 흐름 입장을 회신한다. 제품 코드는 수정하지 않는다.",
+  "decision_authority": {
+    "r04_positions": "R04 화면 흐름 의견(제안). 공유 계약·범위 확정은 R01",
+    "human_input": "R04 담당자 선택(2026-11-30 세션): G7 1차 포함, 나머지 전부 ACK + 화면 조건"
+  },
+  "inputs": [
+    {
+      "path": "docs/members/R03/workspace/test/2026-11-30_R03_양방향_추적.md",
+      "note": "T-01·T-02·T-05·T-06·T-07, G1·G6·G7"
+    },
+    {
+      "path": "docs/members/R03/workspace/test/2026-11-30_R03_openapi.json",
+      "note": "saveDraft·readDraft·listLessons·assessRetirement·retireLesson·assessExternalDeletion·acceptExternalDeletion, LessonRegistrationItem.hold_reason_code/field"
+    },
+    {
+      "path": "docs/members/R03/workspace/test/2026-11-30_R03_HTTP_재검증_명세.md",
+      "note": "HV-24·25·26, RV-01~14"
+    },
+    {
+      "path": "docs/members/R03/workspace/test/2026-11-30_R03_R02-R04_교차검토.md",
+      "note": "보류 사유 R03 기본 순서안, R02 8차 회신(PR #70 f3111d3)"
+    },
+    {
+      "path": "docs/members/R03/workspace/test/2026-11-30_R03_12-02_검토요약.md",
+      "note": "TASK-050 재개 1·2단계 범위"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R04/user-stories-svo-flow-20261130.json",
+      "note": "R04-SVO-07·08·14·15·19"
+    }
+  ],
+  "replies": [
+    {
+      "id": "R04-REPLY-G1",
+      "to": "R03",
+      "topic": "D03·D04 사용자 스토리 공백",
+      "verdict": "RESOLVED_BY_EXISTING_STORY",
+      "mapping": [
+        {
+          "user_action": "레슨 내용을 임시저장한다(신규·기존 편집)",
+          "story": "R04-SVO-07",
+          "act": "ACT.CD_REQUEST_INTERNAL_DRAFT_SAVE",
+          "operation": "saveDraft",
+          "trace_row": "T-01"
+        },
+        {
+          "user_action": "재접속 후 임시저장한 편집으로 돌아온다",
+          "story": "R04-SVO-08",
+          "act": "ACT.CD_REQUEST_INTERNAL_DRAFT_READ",
+          "operation": "readDraft",
+          "trace_row": "T-02"
+        },
+        {
+          "user_action": "외부 공고 삭제를 요청한다",
+          "story": "R04-SVO-19",
+          "act": "ACT.CD_REQUEST_EXTERNAL_DELETE",
+          "operation": "assessExternalDeletion → acceptExternalDeletion",
+          "trace_row": "T-07",
+          "note": "R05 확인 전 잠정·mock-only"
+        }
+      ],
+      "note": "R03-US-101·102(외부 플랫폼 임시저장)와 섞지 않는다는 R03 판단에 동의. 내부 삭제(관리 종료)는 R04-SVO-15, 연결 해제는 R04-SVO-16으로 외부 공고 삭제와 분리되어 있다."
+    },
+    {
+      "id": "R04-REPLY-G7",
+      "to": "R03·R01",
+      "topic": "확정 전 새 레슨 초안의 다른 기기 복귀",
+      "verdict": "NEEDED_IN_P1",
+      "user_value": "강사가 휴대폰에서 시작한 새 레슨을 PC에서 이어 쓰는 경우, 첫 확정 전이라는 이유로 작성분이 보이지 않으면 중복 작성이나 작성분 유실로 오인한다.",
+      "screen_flow": [
+        "홈/레슨 목록(H, SCR-001) 상단에 '작성 중인 새 레슨' 구역을 확정 레슨 목록과 분리해 표시",
+        "항목 선택 → readDraft로 편집 복귀(R04-SVO-08)",
+        "항목별 [초안 폐기]는 확인 후 ACT.REQUEST_LESSON_EDIT_DISCARD",
+        "확정 레슨 목록·레슨 수·등록 대상 선택에는 섞지 않음(버전 없는 레슨으로 등록 준비 불가)"
+      ],
+      "minimum_fields_requested": [
+        "lesson_id",
+        "draft_generation",
+        "updated_at",
+        "title(또는 화면 표시용 제목 미리보기, 미입력 시 null)"
+      ],
+      "contract_proposal": "R04 권장: 기존 LessonListItem(latest_revision≥1) 의미는 유지하고, 확정 전 초안은 별도 목록 응답(또는 별도 구역)으로 분리. ACT는 ACT.CD_REQUEST_INTERNAL_DRAFT_READ 계열에 '목록에서 선택' 단계를 포함하는 안을 권장하되, 별도 동작 정의 여부는 R01 판단.",
+      "decision_request": {
+        "owner": "R01",
+        "question": "G7 다른 기기 복귀를 1차에 포함할지, 포함 시 ACT를 DRAFT_READ 계열에 넣을지 별도 동작으로 정의할지",
+        "scope_impact": "R03 2단계(레슨 목록)에 초안 목록 응답·시험 추가"
+      }
+    },
+    {
+      "id": "R04-REPLY-API-LIST",
+      "to": "R03",
+      "topic": "GET /v1/lessons (listLessons)",
+      "verdict": "ACK_WITH_CONDITION",
+      "screen": "SCR-001 홈/레슨 목록. 최근 갱신 순, cursor 기반 [더 보기]. has_open_draft=true면 '작성 중 초안 있음' 배지 + [편집 이어가기]",
+      "conditions": [
+        "목록 카드 표시를 위해 title(또는 표시용 제목) 필드 추가 요청. 없으면 항목마다 readLesson을 호출해야 함",
+        "빈 목록이면 [새 레슨 만들기] 안내",
+        "G7 초안 목록은 이 응답과 분리(R04-REPLY-G7)"
+      ]
+    },
+    {
+      "id": "R04-REPLY-API-RETIRE",
+      "to": "R03",
+      "topic": "assessRetirement → retireLesson (내부 관리 종료)",
+      "verdict": "ACK_WITH_CONDITION",
+      "screen_flow": [
+        "레슨 상세 [관리 종료] → 영향 조회·확인 모달(SCR-014) 표시",
+        "blockers(진행 중 등록) ≥1이면 [관리 종료] 비활성 + 진행 중 등록 목록과 '완료 또는 중지 후 다시 시도' 안내",
+        "affected_refs는 유형별로 표시: 미수락 등록(함께 정리됨), 열린 초안(폐기됨), 연결된 외부 게시물(삭제되지 않음, 외부 공고 삭제는 별도 기능)",
+        "[관리 종료] 확인 시 approved=true·impact_ref·base_revision 전송, 성공 시 목록으로 복귀하고 '확정 버전은 보존됩니다' 안내",
+        "409 APPROVAL_INVALID(RV-06)·409 STALE_REVISION(RV-05)은 '영향이 바뀌었습니다' 후 영향 재조회",
+        "409 INVALID_PHASE(RV-07·12) 사유 표시, 404는 '레슨을 찾을 수 없음'",
+        "5xx·응답 단절은 같은 request_key로 readCommand(kind=lesson.retire) 확인, 새 키 자동 재전송 금지(RV-10·14)"
+      ],
+      "conditions": [
+        "화면 문구에서 '삭제' 대신 '관리 종료'를 사용해 외부 공고 삭제(R04-SVO-19)와 혼동 방지",
+        "affected_refs 문자열에서 유형을 구별할 수 있도록 접두어 규칙 또는 kind 필드 명시 요청"
+      ]
+    },
+    {
+      "id": "R04-REPLY-HOLD",
+      "to": "R03·R02",
+      "topic": "hold_reason_code + hold_reason_field(JSON Pointer) 표시",
+      "verdict": "ACK",
+      "rules": [
+        "목록(묶음 카드)은 대표 사유 1건 + 다음 행동, 준비 상세(SCR-022)는 전체 blocking issue 유지(R02 안 동의)",
+        "사유 유형 간 순서는 R03 기본안 그대로 수용: unsupported → permission_denied → rights_unknown → missing → invalid → conflict → rule_unverified → model_unavailable",
+        "같은 코드가 여러 필드면 플랫폼 프로필 입력 순서(R03·R02 결정) 수용",
+        "문구는 code 문구 + field 라벨을 조합. field는 JSON Pointer 원문을 화면 라벨 매핑표로 변환하고, 매핑 없는 포인터는 '입력 항목 확인 필요' + [자세히 보기]로 표시(원문 포인터 노출 금지)",
+        "hold_reason_field=null이면 field 라벨 없이 code 문구만 표시"
+      ],
+      "code_copy": {
+        "unsupported": {
+          "text": "이 플랫폼에서는 지원하지 않는 등록입니다",
+          "next_action": "대상에서 제외 / 직접 작성안 받기"
+        },
+        "permission_denied": {
+          "text": "플랫폼 계정 권한이 확인되지 않았습니다",
+          "next_action": "계정 연결 다시 확인"
+        },
+        "rights_unknown": {
+          "text": "{field} 자료의 사용 권리가 확인되지 않았습니다",
+          "next_action": "권리 확인 후 다시 준비"
+        },
+        "missing": {
+          "text": "{field}을(를) 입력해야 합니다",
+          "next_action": "원본에서 {field} 보완"
+        },
+        "invalid": {
+          "text": "{field} 값이 플랫폼 기준에 맞지 않습니다",
+          "next_action": "{field} 수정"
+        },
+        "conflict": {
+          "text": "{field} 값이 다른 입력과 충돌합니다",
+          "next_action": "충돌 값 선택"
+        },
+        "rule_unverified": {
+          "text": "{field}에 대한 플랫폼 규칙이 아직 확인되지 않았습니다",
+          "next_action": "확인 대기(직접 작성안 가능)"
+        },
+        "model_unavailable": {
+          "text": "자동 변환을 잠시 사용할 수 없습니다",
+          "next_action": "다시 준비 / 직접 입력"
+        }
+      },
+      "field_label_examples": {
+        "/title": "레슨 제목",
+        "/description": "레슨 소개"
+      },
+      "correction": "R04 협의안의 예시 hold_reason_code 'MISSING_PRICE_UNIT'은 계약 enum이 아니므로 code='missing', hold_reason_field='/title' 예시로 정정함(ui-api-boundary-design-20261130.json v1.1)."
+    },
+    {
+      "id": "R04-REPLY-H5",
+      "to": "R02·R01",
+      "topic": "H4·H5 lesson_id·lesson_revision 선택 필드와 H5 버전 변경 흐름",
+      "verdict": "ACK_WITH_SCREEN_FLOW",
+      "screen_flow": [
+        "준비 화면(SCR-022)에 '준비 기준: 버전 N' 표시. 최신 확정본이 N보다 크면 '최신 버전 M이 있습니다' 배너",
+        "[최신 버전으로 다시 준비] 단일 동작: 확인 대화상자에서 '이 목표의 이전 준비 결과와 승인 입력은 무효가 됩니다' 고지 후 H5 PreparationEdit에 lesson_id·lesson_revision=M을 함께 전송",
+        "버전만 바꾸고 재준비하지 않는 중간 상태는 화면에 두지 않음",
+        "목표별(등록 1건) 단위로 동작. 다른 목표의 준비 결과는 유지",
+        "이미 수락되어 실행 중·종료된 등록은 버전 변경 대상에서 제외"
+      ],
+      "contract_note": "레슨 기반 요청에서 두 값의 동시 제공 조건을 공통 계약에 포함하는 R02 안에 동의(한쪽만 오면 400)."
+    },
+    {
+      "id": "R04-REPLY-NOOP",
+      "to": "R02·R03",
+      "topic": "B.SAVE_EXISTING 동일 내용 확정 저장(422 reason=no_change)",
+      "verdict": "ACK",
+      "screen": "확정 저장 결과로 422 reason=no_change를 받으면 오류색이 아닌 안내 토스트 '변경 사항이 없습니다. 현재 확정본(버전 N)과 같습니다' 표시, 입력·열린 초안 유지, 편집 화면에 그대로 머묾. 같은 키 재전송도 같은 안내(HV-25). 첨부 순서만 바꾼 경우는 새 버전 저장 완료로 표시(HV-26).",
+      "closes": "R03 추적 G6의 'R04 문구 확인'"
+    }
+  ],
+  "outputs": [
+    "docs/artifacts/planning/lesson-registration-20261126/R04/r03-r02-followup-response-20261130.json",
+    "docs/members/R04/workspace/2026-11-30_R04_R03R02_후속요청_회신_G1G7_API_ACK.md"
+  ],
+  "verification": {
+    "method": "R03 OpenAPI operationId·스키마 필드, HTTP 재검증 명세 RV/HV ID, R04 SVO 정본 스토리 ID를 스크립트로 대조",
+    "result": "pass",
+    "checks": {
+      "operations_missing": [],
+      "hold_codes_unmapped": [],
+      "stories_missing": [],
+      "test_ids_missing": []
+    }
+  },
+  "open_decisions": [
+    {
+      "id": "R04-REPLY-G7",
+      "owner": "R01"
+    },
+    {
+      "id": "H4·H5 공통 입력 변경",
+      "owner": "R01"
+    }
+  ],
+  "boundaries": "제품 코드(product/lesson-registration/web/) 미수정. 외부 공고 삭제는 R05 복귀 전 mock-only."
+}
