@@ -13,7 +13,7 @@ from .parsing import invalid, json_object, source_parts
 
 
 def create_app(coordinator, *, owner_resolver=None, dev_owner_header=False,
-               allowed_origins=(), max_body_bytes=16 * 1024 * 1024, lessons=None, lessons_v03=None, works_v03=None, auth_v03=None):
+               allowed_origins=(), max_body_bytes=16 * 1024 * 1024, lessons=None, lessons_v03=None, works_v03=None, auth_v03=None, result_v03=None):
     """Create one ASGI app per DB. owner_resolver(Request)->str is trusted sync code.
 
     dev_owner_header explicitly enables X-Mock-Owner on loopback only. It is
@@ -179,5 +179,8 @@ def create_app(coordinator, *, owner_resolver=None, dev_owner_header=False,
     if auth_v03 is not None:  # RB-03 PostgreSQL authentication routes (W03)
         from .lessons_v03 import register_auth_routes
         register_auth_routes(app, auth_v03, owner=owner, read_json=body)
+    if result_v03 is not None:  # RB-03 PostgreSQL result reads (A17, A18, A25)
+        from .lessons_v03 import register_result_routes
+        register_result_routes(app, result_v03, owner=owner)
 
     return app

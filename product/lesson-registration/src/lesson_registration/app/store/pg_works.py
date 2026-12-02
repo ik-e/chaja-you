@@ -40,6 +40,17 @@ def _owner_uuid(owner):
         raise AppError("UNAUTHENTICATED", "사용자 인증을 확인해 주세요.") from None
 
 
+def write_history(conn, owner, kind, work_id, goal_id, view, proofs=()):
+    """Append one typed, safe history record. ``view`` holds exactly the HistoryItem fields A25 may show."""
+    conn.execute(
+        "INSERT INTO history(record_id,scope_kind,owner_ref,record_kind,source,scope,facts,proof_ids,"
+        "retention_class,retention_policy_ref) VALUES (%s,'OWNER',%s,%s,%s,%s,%s,%s::uuid[],'WORK_EVIDENCE',"
+        "'R03-MOCK-WORK-EVIDENCE')",
+        (uuid4(), owner, kind, Jsonb({"environment": "INTERNAL"}),
+         Jsonb({"work_id": work_id, **({"goal_id": goal_id} if goal_id else {})}),
+         Jsonb({"view": view}), [str(p) for p in proofs]))
+
+
 def _shape(body, allowed, required=()):
     if not isinstance(body, dict) or set(body) - allowed or any(k not in body for k in required):
         raise AppError("INVALID_REQUEST", "요청 형식을 확인해 주세요.")
@@ -402,13 +413,13 @@ class PgWorks:
         ended = goal["phase"] == "ENDED"
         intent = goal["intent"]
         phase = (state or {}).get("phase", goal["phase"])
-        accepted = phase in ("ACCEPTED", "EXECUTING", "VERIFYING")
+        accepted = state is not None
         view = {"item": {"work_id": work_id, "goal_id": goal["goal_id"], "phase": phase,
                          "accepted": accepted},
                 "intent": intent, "disposition": goal["disposition"],
                 "access": {"availability": "UNVERIFIED" if "external_account_id" in intent else "NOT_REQUIRED"}}
         if accepted:
-            view["item"]["result"] = "UNDETERMINED"
+            view["item"]["result"] = state.get("result", "UNDETERMINED")
             for key in ("effects", "read_execution"):
                 if key in (state or {}):
                     view[key] = state[key]
@@ -553,13 +564,9 @@ class PgWorks:
                         for _ in prep["review"]["effects"] or [None]]
                 goal["phase"], goal["disposition"] = "ACCEPTED", "ACCEPTED"
                 goal["prep"] = {"answers": prep["answers"], "frozen": True}
-                conn.execute(
-                    "INSERT INTO history(record_id,scope_kind,owner_ref,record_kind,source,scope,facts,"
-                    "retention_class,retention_policy_ref) VALUES (%s,'OWNER',%s,'ACCEPTANCE',%s,%s,%s,"
-                    "'WORK_EVIDENCE','R03-MOCK-WORK-EVIDENCE')",
-                    (uuid4(), owner, Jsonb({"environment": "INTERNAL"}),
-                     Jsonb({"work_id": work_id, "goal_id": goal["goal_id"]}),
-                     Jsonb({"scope_digest": frozen[goal["goal_id"]]["scope_digest"]})))
+                write_history(conn, owner, "ACCEPTANCE", work_id, goal["goal_id"], {
+                    "source": {"kind": "INTERNAL_RECORD", "environment": "INTERNAL", "revision": "r03-stage5"},
+                    "acceptance_event": {"decisions": [{"goal_id": goal["goal_id"], "decision": "ACCEPTED"}]}})
             receipt["selection_change_no"] = row["selection_change_no"] + 1
             conn.execute(
                 "UPDATE works SET selection=%s,selection_change_no=%s,accepted_at=CURRENT_TIMESTAMP,"

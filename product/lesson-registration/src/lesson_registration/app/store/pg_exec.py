@@ -17,7 +17,9 @@ from uuid import uuid4
 from psycopg.types.json import Jsonb
 
 from ..errors import AppError
-from .pg_works import _owner_uuid, _uuid
+from .pg_works import _owner_uuid, _uuid, write_history
+
+_SOURCE = {"kind": "INTERNAL_RECORD", "environment": "INTERNAL", "revision": "r03-stage6"}
 
 _OUTCOMES = {"RETURNED", "NOT_REACHED", "ERROR", "UNKNOWN"}
 
@@ -83,8 +85,10 @@ class PgExecution:
                                  (Jsonb(state), work_id))
                     return {"status": "HELD", "reason": exc.code}
             attempt_id = str(uuid4())
+            now = conn.execute("SELECT CURRENT_TIMESTAMP AS now").fetchone()["now"]
             new = {**{k: v for k, v in current.items() if k != "held_reason"},
-                   "phase": "EXECUTING", "claim_id": attempt_id}
+                   "phase": "EXECUTING", "claim_id": attempt_id,
+                   "claimed_at": now.isoformat().replace("+00:00", "Z")}
             if read:
                 new["read_execution"] = {"attempt": "UNKNOWN", "outcome": "UNDETERMINED"}
             else:
@@ -92,7 +96,9 @@ class PgExecution:
             state[goal_id] = new
             conn.execute("UPDATE works SET current_state=%s,updated_at=CURRENT_TIMESTAMP WHERE work_id=%s",
                          (Jsonb(state), work_id))
-            self._history(conn, owner, "ATTEMPT", work_id, goal_id, {"attempt_id": attempt_id, "claim": True})
+            write_history(conn, owner, "ATTEMPT", work_id, goal_id, {
+                "source": _SOURCE, "attempt_event": {"kind": "READ" if read else "WRITE", "stage": "STARTED",
+                                                     "attempt_verdict": "UNKNOWN"}})
             request = {"kind": "READ" if read else "EFFECT", "environment": work["environment"],
                        "platform_id": intent["platform_id"], "goal_key": intent["goal_key"],
                        "operation": intent["operation"], "attempt_id": attempt_id, "access": access,
@@ -124,13 +130,9 @@ class PgExecution:
             state[goal_id] = new
             conn.execute("UPDATE works SET current_state=%s,updated_at=CURRENT_TIMESTAMP WHERE work_id=%s",
                          (Jsonb(state), work_id))
-            self._history(conn, owner, "ATTEMPT", work_id, goal_id,
-                          {"attempt_id": attempt_id, "outcome": report["outcome"], "attempted": attempted})
-
-    @staticmethod
-    def _history(conn, owner, kind, work_id, goal_id, facts):
-        conn.execute(
-            "INSERT INTO history(record_id,scope_kind,owner_ref,record_kind,source,scope,facts,retention_class,"
-            "retention_policy_ref) VALUES (%s,'OWNER',%s,%s,%s,%s,%s,'WORK_EVIDENCE','R03-MOCK-WORK-EVIDENCE')",
-            (uuid4(), owner, kind, Jsonb({"environment": "INTERNAL"}),
-             Jsonb({"work_id": work_id, "goal_id": goal_id}), Jsonb(facts)))
+            write_history(conn, owner, "ATTEMPT", work_id, goal_id, {
+                "source": _SOURCE, "attempt_event": {
+                    "kind": "READ" if "read_execution" in current else "WRITE",
+                    "stage": "ENDED" if attempted else "UNKNOWN",
+                    "attempt_verdict": "ATTEMPTED" if attempted else (
+                        "NOT_ATTEMPTED" if report["outcome"] == "NOT_REACHED" else "UNKNOWN")}})

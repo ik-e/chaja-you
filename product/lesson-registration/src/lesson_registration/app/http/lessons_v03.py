@@ -114,6 +114,47 @@ def register_auth_routes(app, auth, *, owner, read_json):
         return JSONResponse(payload, status_code=status)
 
 
+def register_result_routes(app, result, *, owner):
+    """A17 work summary, A18 applied values, A25 work history. Stored data only, no external calls."""
+    async def run(handler):
+        try:
+            body = await run_in_threadpool(handler)
+        except AppError as exc:
+            return _problem(exc)
+        return JSONResponse(body, status_code=200)
+
+    def numbers(query, *names):
+        for name in names:
+            if name in query:
+                if not query[name].isascii() or not query[name].isdecimal():
+                    raise AppError("INVALID_REQUEST", "목록 개수를 확인해 주세요.")
+                query[name] = int(query[name])
+        return query
+
+    @app.get("/v1/lessons/{lesson_id}/work-summary")
+    async def work_summary(lesson_id: str, request: Request):
+        identity = await owner(request)
+        return await run(lambda: result.work_summary(
+            identity, lesson_id, numbers(_single_query(request, {"limit", "cursor"}), "limit")))
+
+    @app.get("/v1/lessons/{lesson_id}/applied")
+    async def applied(lesson_id: str, request: Request):
+        identity = await owner(request)
+
+        def handler():
+            query = _single_query(request, {"include_evidence"})
+            if query.get("include_evidence", "false") not in ("true", "false"):
+                raise AppError("INVALID_REQUEST", "요청 형식을 확인해 주세요.")
+            return result.applied(identity, lesson_id, {k: v == "true" for k, v in query.items()})
+        return await run(handler)
+
+    @app.get("/v1/works/{work_id}/history")
+    async def history(work_id: str, request: Request):
+        identity = await owner(request)
+        return await run(lambda: result.history(identity, work_id, numbers(
+            _single_query(request, {"limit", "cursor", "goal_id", "effect_id"}), "limit")))
+
+
 def register_work_routes(app, works, *, owner, read_json):
     """W01, W02, W05, W06 (preparation only)."""
     async def run(handler):

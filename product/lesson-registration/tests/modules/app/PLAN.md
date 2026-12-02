@@ -379,3 +379,18 @@ uv run --locked --python 3.12 python dev.py test r03-app    # independent bootst
 - 잠금 순서는 5단계와 같다(계정 → 명령 → 레슨 → 업무 → 접근 행). 실행은 업무 행만 잠근다.
 - 시험(PostgreSQL 14.24): 인증 7건, 실행 7건, HTTP 1건 추가(AuthResponse·WorkView·Problem 스키마 검증). 4개 동시 dispatch에서 실행기 호출 1회. 기존 272건과 앞 단계 시험 통과.
 - 미완: 결과 판정(성공·실패·부분 효과·결과 불명), 오류 이력, 불명 상태 자동 재실행 차단 정책은 7단계. 선점 후 작업자 중단 시 EXECUTING 복구 정책(UNKNOWN 판정)은 7단계. 실행기 호출 직전 접근 재확인과 세션 만료 중간 처리는 R05 모듈 연결 때 정한다. A15의 AUTH_*·WORK_ACCEPT 조회는 아직 없다.
+
+## 2026-12-02 · 7단계 결과 확인 및 복구 (A17, A18, A25, 판정)
+
+고정 설계 RB-03 d81081486b7f14b277c367d5b1fdac882022b247. 새 코드는 PostgreSQL만 사용하고 기존 SQLite 코드는 건드리지 않는다.
+
+- 구현: `store/pg_result.py`(PgResult: judge, rejudge, recover_interrupted, work_summary, history, applied), `create_app(..., result_v03=PgResult)`의 `GET /v1/lessons/{id}/work-summary`(A17), `/applied`(A18), `GET /v1/works/{id}/history`(A25). 공용 이력 기록 함수 `write_history`(pg_works)로 5·6단계 기록도 A25 형태로 맞췄다(수락 이력에 source·acceptance_event 추가).
+- 판정 포트(I5, 주입 MOCK): `evaluator.evaluate(...)`가 목표·효과별 판정과 반영값을 제안만 하고, R03이 효과별 판정에서 목표 결과를 다시 계산해 일치하지 않으면 거절한다(RUNTIME_ERROR, 아무것도 기록하지 않음). 규칙: 모든 효과를 정확히 한 번씩 다뤄야 한다. CONFIRMED·PROVEN_ABSENT·NOT_ATTEMPTED에는 근거(proof_refs)가 필요하다. UNKNOWN·DISPUTED에는 사유가 필요하다. NOT_REACHED는 실행기가 시도하지 않았다고 기록한 효과에만 허용한다(시도 불명이면 거절, 부재를 도달 불가로 추정하지 않는다). 시도하지 않은 효과를 실패로 판정할 수 없다.
+- 결과 규칙: 효과가 하나라도 UNKNOWN이면 목표 UNKNOWN, 모두 CONFIRMED면 CONFIRMED, 모두 NOT_REACHED면 NOT_REACHED, 그 밖(일부만 이뤄진 부분 효과)은 FAILED이며 확정된 효과와 그 반영값은 유지한다. 부분 효과는 별도 목표로 세지 않는다.
+- OG-D3 필드별 확인 근거: `lessons.copies.APPLIED.targets[target_id].facts[field_key]`에 값·anchor_ref·확인 시각·출처·업무·목표·레슨 번호를 필드마다 저장한다. 한 대상이나 한 필드의 확인은 다른 대상·필드를 덮지 않는다. CONFIRMED 효과의 값만 반영하고, 계정이 다른 대상·레슨에 연결되지 않은 대상(독점 또는 공유 링크)은 거절한다. 관리 종료(DELETING) 레슨에는 반영하지 않고(applied_skipped) 판정 기록은 남긴다. A18은 활성 레슨만 반환한다.
+- 결과 불명: UNKNOWN으로 끝난 목표는 재실행되지 않는다(선점은 한 번). `rejudge`는 UNKNOWN 목표에만 허용되고 이전 판정은 이력에 남기며(prior_verdict) ended_at은 보존된다. 확정 결과는 다시 판정하지 않는다.
+- 작업자 중단 복구: 선점 시각(claimed_at)이 기준 시간(기본 300초)보다 오래된 EXECUTING 목표를 `recover_interrupted`가 시도 불명(UNKNOWN) VERIFYING으로 바꾸고 ERROR 이력을 남긴다. 다시 실행하지 않는다.
+- A17: 레슨·환경의 선언된 수락 목표 전체에서 running(수락·실행·검증 중)·terminal(확정·실패·불명·미도달)·not_accepted를 센다. accepted=terminal+running, all_accepted_terminal은 수락이 1건 이상이고 실행 중이 없을 때만 참이다. 미수락 목표는 결과가 아니다. 관리 종료·DELETING 레슨의 보존 결과도 읽을 수 있다. scope_ref는 전체 대상 목록의 해시이고 커서는 같은 범위에서만 유효하다.
+- A25: 업무 범위의 저장된 이력만, `recorded_at DESC, record_id DESC` 정렬과 범위에 묶인 커서, coverage RETAINED_ONLY. 내부 선점 ID 등 내부 값은 노출하지 않는다.
+- 시험(PostgreSQL 14.24): 신규 14건(확정·실패·미도달, 부분 효과, 모순 제안 5종 거절, 불명 재실행 차단과 UNKNOWN 전용 재판정, 중단 복구, 필드·대상별 반영 보존, 타 계정·미연결 대상 거절, 관리 종료 레슨, 집계·페이지·이력·소유자 격리, HTTP 3종). 응답은 WorkView·GoalSummary·AppliedProjectionV09·HistoryView 스키마로 검증했다. 기존 272건과 앞 단계 시험도 통과.
+- 미완: A32(대상별 저장 관측 조회)와 A18의 locator·공유 주의사항 등 일부 선택 필드는 하지 않았다. A15의 AUTH_*·WORK_ACCEPT·WORK_* 영수증 조회도 아직 없다. 실제 R05·R02 판정 모듈 연결과 증거 자격(qualification) 검증 규칙은 합의가 필요하다. 같은 효과의 중복 요청 위험(DUPLICATE_RISK) 검사는 정확 대상 관리(A19~A24)와 함께 해야 한다.
