@@ -782,6 +782,18 @@ def apply_reference_navigation(outputs, state):
                   f"[집중 앱 평가 프로젝션]({legacy}EVAL.md) · [이전 평가 명세](docs/artifacts/specs/focus_apps.json). 현재 레슨 서비스의 시험 기준으로 자동 적용하지 않는다."])
     outputs["EVAL.md"] = "\n".join(lines).rstrip() + "\n"
 
+    submission_output = "docs/submissions/README.md"
+    submission_note = (
+        "**최신 준비 자료:** " + pinned_link(entries["submission"]) +
+        ". 아래 표는 기존 제출 원장의 마지막 기록이며 최신 작성·검토·공식 접수를 자동 판정하지 않는다."
+    )
+    submission_anchor = "\n| 마감 | 제출물 | 준비 상태 | 제출 상태 | 파일 |"
+    if submission_anchor not in outputs[submission_output]:
+        raise ValueError("reference_navigation: submission rendering boundary missing")
+    outputs[submission_output] = outputs[submission_output].replace(
+        submission_anchor, "\n" + submission_note + "\n\n| 마감 | 제출물 | 준비 상태 | 제출 상태 | 파일 |", 1
+    )
+
 
 def build():
     specialized = validate_lesson_design_sources()
