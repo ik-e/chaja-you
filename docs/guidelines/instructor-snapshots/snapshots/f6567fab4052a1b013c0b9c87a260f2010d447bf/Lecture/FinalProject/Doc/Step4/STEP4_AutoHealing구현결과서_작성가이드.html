@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STEP 4 ③ Auto-Healing 구현 결과서 — 작성 가이드</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>:root{
+  --navy:#14213D;
+  --ink:#1F2A44;
+  --body:#4A5568;
+  --light:#F7F8F5;
+  --paper:#FDFDFB;
+  --line:#D9DEE5;
+  --teal:#17736A;
+  --teal-lt:#5CC2B5;
+  --teal-soft:#E3F1EE;
+  --amber:#A4541A;
+  --amber-soft:#FBEFE3;
+  --codebg:#0F1A30;
+  --codefg:#CFE8E4;
+  --on-dark:#F2F4EF;
+  --on-dark-body:#BFD8D5;
+}
+section{padding:128px;background:var(--light);color:var(--ink);font-family:'Noto Sans KR',Arial,sans-serif;display:flex;flex-direction:column}
+section.dark{background:var(--navy);color:var(--on-dark)}
+.eyebrow{font-size:24px;font-weight:700;color:var(--teal);letter-spacing:0.04em;margin:0 0 16px}
+.dark .eyebrow{color:var(--teal-lt)}
+h1{font-size:80px;font-weight:900;line-height:1.2;margin:0;color:var(--navy)}
+.dark h1{color:var(--on-dark)}
+h2{font-size:56px;font-weight:700;line-height:1.25;margin:0 0 48px;color:var(--navy)}
+.dark h2{color:var(--on-dark)}
+.lead{font-size:32px;line-height:1.5;color:var(--body);margin:0}
+.dark .lead{color:var(--on-dark-body)}
+.small{font-size:24px;line-height:1.5;color:var(--body);margin:0}
+.dark .small{color:var(--on-dark-body)}
+.mono{font-family:'JetBrains Mono','Courier New',monospace}
+
+/* cover */
+.cover-bar{width:120px;height:10px;background:var(--teal-lt);margin:0 0 40px}
+.cover-body{display:flex;flex-direction:column;justify-content:center;flex:1;gap:32px}
+
+/* statement cards on dark */
+.trio{display:flex;gap:32px;margin-top:24px}
+.trio-c{flex:1;background:#1C2B4D;border-top:6px solid var(--teal-lt);border-radius:12px;padding:40px 40px 48px}
+.trio-t{font-size:32px;font-weight:700;color:var(--on-dark);margin:0 0 16px}
+.trio-p{font-size:28px;line-height:1.55;color:var(--on-dark-body);margin:0}
+.trio-c{display:flex;flex-direction:column}
+.trio-s{font-size:24px;line-height:1.5;font-weight:700;color:var(--teal-lt);margin:auto 0 8px;padding-top:28px;border-top:1px solid #34456B}
+.trio-l{font-size:24px;line-height:1.7;font-weight:500;color:var(--on-dark);margin:0}
+.trio{flex:1;margin-bottom:24px}
+
+/* three-stage flow */
+.stages{display:flex;gap:24px;align-items:stretch}
+.stage{flex:1;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:32px}
+.stage-n{font-size:24px;font-weight:700;color:var(--teal);margin:0 0 8px}
+.stage-t{font-size:32px;font-weight:700;color:var(--navy);margin:0 0 16px}
+.stage-p{font-size:24px;line-height:1.55;color:var(--body);margin:0}
+.stage-arrow{font-size:32px;color:var(--teal);align-self:center;margin:0}
+.callout{margin-top:40px;background:var(--teal-soft);border-left:6px solid var(--teal);padding:24px 32px;border-radius:8px}
+.callout-p{font-size:28px;line-height:1.5;color:var(--ink);margin:0}
+
+/* 12-tile map */
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.tile{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:22px 24px}
+.tile-n{font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;font-weight:600;color:var(--teal);margin:0}
+.tile-t{font-size:28px;font-weight:700;color:var(--navy);margin:4px 0 6px}
+.tile-q{font-size:24px;line-height:1.4;color:var(--body);margin:0}
+
+/* how-to template: two columns */
+.cols{display:flex;gap:64px;flex:1}
+.col-l{width:860px;display:flex;flex-direction:column;gap:28px}
+.col-r{width:740px;display:flex;flex-direction:column;gap:16px}
+.label{font-size:24px;font-weight:700;color:var(--teal);margin:0}
+.must{font-size:26px;line-height:1.5;color:var(--ink);margin:0;padding-left:36px}
+.must li{margin-bottom:12px}
+.warn{background:var(--amber-soft);border-left:6px solid var(--amber);padding:24px 32px;border-radius:8px}
+.warn-t{font-size:24px;font-weight:700;color:var(--amber);margin:0 0 8px}
+.warn-p{font-size:24px;line-height:1.5;color:var(--ink);margin:0}
+.mock{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px}
+.mock-t{font-size:24px;font-weight:700;color:var(--navy);margin:0}
+
+/* tables */
+table.tbl{border-collapse:collapse;width:100%;font-size:24px}
+.tbl th{background:var(--navy);color:var(--on-dark);text-align:left;padding:12px 16px;font-weight:700}
+.tbl td{padding:12px 16px;border-bottom:1px solid var(--line);color:var(--ink);vertical-align:top;line-height:1.4}
+
+.tbl .nw{white-space:nowrap}
+
+/* code */
+.code{font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;line-height:1.5;background:var(--codebg);color:var(--codefg);padding:24px 28px;border-radius:12px;margin:0}
+
+/* mini diagram */
+.node{background:var(--teal-soft);border:2px solid var(--teal);border-radius:10px;padding:12px 14px;font-size:24px;font-weight:700;color:var(--navy);text-align:center}
+.node.sup{background:var(--navy);color:var(--on-dark);border-color:var(--navy)}
+.node.ext{background:var(--paper);border:2px dashed #8A94A6;font-weight:500}
+.arrow{font-size:24px;color:var(--body);text-align:center;margin:0}
+.row{display:flex;gap:12px}
+.row .node{flex:1}
+
+/* numbered steps */
+.steps{display:flex;flex-direction:column;gap:10px}
+.step{display:flex;gap:16px;align-items:center}
+.step-n{width:44px;height:44px;border-radius:22px;background:var(--navy);color:var(--on-dark);font-size:24px;font-weight:700;text-align:center;line-height:44px;margin:0}
+.step-p{font-size:24px;line-height:1.4;color:var(--ink);margin:0}
+.step-p .mono{color:var(--teal);font-size:24px}
+
+/* principle cards */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:28px 32px}
+.card-n{font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;font-weight:600;color:var(--teal);margin:0 0 6px}
+.card-t{font-size:28px;font-weight:700;color:var(--navy);margin:0 0 10px;line-height:1.35}
+.card-p{font-size:24px;line-height:1.5;color:var(--body);margin:0}
+
+/* before / after */
+.ba{display:flex;gap:48px;flex:1}
+.ba-col{flex:1;display:flex;flex-direction:column;gap:20px}
+.ba-tag{font-size:24px;font-weight:700;margin:0}
+.ba-tag.bad{color:var(--amber)}
+.ba-tag.good{color:var(--teal)}
+.slide-mock{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:32px;display:flex;flex-direction:column;gap:16px}
+.slide-mock.bad{border-color:var(--amber)}
+.slide-mock.good{border-color:var(--teal)}
+.sm-title{font-size:32px;font-weight:700;color:var(--navy);margin:0;line-height:1.35}
+.sm-p{font-size:24px;line-height:1.5;color:var(--body);margin:0}
+.why{font-size:24px;line-height:1.5;color:var(--ink);margin:0}
+
+/* checklist */
+.checks{display:flex;gap:64px}
+.check-col{flex:1;font-size:28px;line-height:1.5;color:var(--ink);margin:0;padding-left:48px}
+.check-col li{margin-bottom:20px}
+
+/* end */
+.next{display:flex;gap:32px;margin-top:48px}
+.next-c{flex:1;border:2px solid var(--teal-lt);border-radius:16px;padding:32px}
+.next-t{font-size:32px;font-weight:700;color:var(--on-dark);margin:0 0 12px}
+.next-p{font-size:24px;line-height:1.55;color:var(--on-dark-body);margin:0}
+.trio.four .trio-c{padding:36px 32px 40px}
+.trio.four .trio-p{font-size:26px}
+</style>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#2B3348}
+section{width:1920px;height:1080px;overflow:hidden;position:relative}
+section, section *{font-family:'Noto Sans KR','Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+.mono, .code, .tile-n, .card-n, .mono *{font-family:'JetBrains Mono','Noto Sans Mono','Courier New','Noto Sans CJK KR',monospace !important}
+ul,ol{margin-top:0}
+.stage{position:relative}
+.slide-wrap{margin:0 auto 24px;box-shadow:0 6px 24px rgba(0,0,0,.35);overflow:hidden}
+.slide-wrap > .scaler{transform-origin:0 0;width:1920px;height:1080px}
+.bar{color:#F2F4EF;font:500 15px 'Noto Sans KR','Noto Sans CJK KR',sans-serif;padding:16px 24px;text-align:center}
+.num{color:#BFD8D5;font:13px 'Noto Sans KR','Noto Sans CJK KR',sans-serif;text-align:center;margin:-16px 0 24px}
+@media print{
+  @page{size:1920px 1080px;margin:0}
+  html,body{background:none}
+  .bar,.num{display:none}
+  .slide-wrap{margin:0;box-shadow:none;width:1920px!important;height:1080px!important;page-break-after:always;break-after:page}
+  .slide-wrap > .scaler{transform:none!important}
+}
+</style>
+</head><body>
+<div class="bar">STEP 4 ③ Auto-Healing 구현 결과서 — 작성 가이드 · 인쇄(Ctrl/Cmd+P) 시 한 장에 슬라이드 하나로 출력됩니다</div>
+<div class="slide-wrap"><div class="scaler"><section id="cover" class="dark">
+<div class="cover-body">
+<div class="cover-bar"></div>
+<p class="eyebrow">최종 프로젝트 · STEP 4 산출물 ③</p>
+<h1>Auto-Healing 구현 결과서<br>잘 작성하는 법</h1>
+<p class="lead">예시 목차 7개 절별 작성법 · 필수 요소 · 흔한 실수 · 제출 전 체크리스트</p>
+<p class="small">예시는 1팀 InfraCare AI(교육용 가상 샘플) 기준입니다. 예시의 수치는 모두 가상이며, 결과서에는 직접 측정한 값만 씁니다.</p>
+</div>
+
+</section></div></div><p class="num">1 / 16</p><div class="slide-wrap"><div class="scaler"><section id="why" class="dark">
+<p class="eyebrow">이 결과서가 증명해야 하는 것</p>
+<h2>“자동 복구가 된다”가 아니라, 일부러 고장 내고<br>몇 번 중 몇 번을 몇 초 만에 고쳤는지 보여주는 문서</h2>
+<div class="trio">
+<div class="trio-c"><p class="trio-t">무엇을 고치나</p><p class="trio-p">장애 유형별 감지 기준, 자동 조치, 끝내는 조건</p><p class="trio-s">답하는 절</p><p class="trio-l">1 유형별 복구 절차<br>5 복구 정책</p></div>
+<div class="trio-c"><p class="trio-t">어떻게 시험했나</p><p class="trio-p">무엇을 몇 번 어떻게 고장 냈고, 시간을 어떻게 쟀나</p><p class="trio-s">답하는 절</p><p class="trio-l">2 장애 주입 조건<br>6 장애 주입 시험</p></div>
+<div class="trio-c"><p class="trio-t">얼마나 잘 고쳤나</p><p class="trio-p">성공률과 감지 · 복구 시간, 그 계산식과 원본 증빙</p><p class="trio-s">답하는 절</p><p class="trio-l">3 장애별 측정 결과<br>4 산식 및 로그<br>7 결과 및 증빙</p></div>
+</div>
+
+</section></div></div><p class="num">2 / 16</p><div class="slide-wrap"><div class="scaler"><section id="eval">
+<p class="eyebrow">평가 관점</p>
+<h2>복구는 시연과 수치, 그리고 로그로 증명합니다</h2>
+<div class="stages">
+<div class="stage"><p class="stage-n">1 · 설계</p><p class="stage-t">정해 둔 정책</p><p class="stage-p">장애 유형별 감지 기준, 자동 조치, 재시도 한도, 사람 이관 조건</p></div>
+<p class="stage-arrow">→</p>
+<div class="stage"><p class="stage-n">2 · 구현</p><p class="stage-t">돌아가는 장치</p><p class="stage-p">감지 · 조치 코드와 장애 주입 스크립트가 저장소에 있고 다시 돌릴 수 있음</p></div>
+<p class="stage-arrow">→</p>
+<div class="stage"><p class="stage-n">3 · 검증</p><p class="stage-t">측정한 결과</p><p class="stage-p">유형별 성공률과 시간, 원본 로그, 모니터링 화면, 실패 사례의 처리</p></div>
+</div>
+<div class="callout"><p class="callout-p">매니저 가이드가 꼽은 평가 포인트 중 하나가 <b>복구 시연과 수치 · 로그</b>입니다. 시연 한 번과 표 하나로는 부족합니다.</p></div>
+
+</section></div></div><p class="num">3 / 16</p><div class="slide-wrap"><div class="scaler"><section id="structure">
+<p class="eyebrow">장표 구성 · 예시 문서 09번 목차</p>
+<h2>목차 7개 절을 순서 그대로, 한 절에 한 장씩</h2>
+<div class="grid4">
+<div class="tile"><p class="tile-n">1</p><p class="tile-t">유형별 복구 절차</p><p class="tile-q">무엇을 어떻게 고치나?</p></div>
+<div class="tile"><p class="tile-n">2</p><p class="tile-t">장애 주입 조건</p><p class="tile-q">어떻게 고장 내고 쟀나?</p></div>
+<div class="tile"><p class="tile-n">3</p><p class="tile-t">장애별 측정 결과</p><p class="tile-q">몇 번 중 몇 번, 몇 초?</p></div>
+<div class="tile"><p class="tile-n">4</p><p class="tile-t">산식 및 로그</p><p class="tile-q">숫자를 어떻게 계산했나?</p></div>
+<div class="tile"><p class="tile-n">5</p><p class="tile-t">복구 정책</p><p class="tile-q">어떤 규칙으로 움직이나?</p></div>
+<div class="tile"><p class="tile-n">6</p><p class="tile-t">장애 주입 시험</p><p class="tile-q">대표 사례는 어땠나?</p></div>
+<div class="tile"><p class="tile-n">7</p><p class="tile-t">결과 및 증빙</p><p class="tile-q">결론과 근거 파일은?</p></div>
+</div>
+<p class="small" style="margin-top:28px">표지와 마무리 장은 자유롭게 더하고, 내용이 많은 절은 두 장까지 나눠도 됩니다. 절 번호와 이름은 바꾸지 않습니다.</p>
+
+</section></div></div><p class="num">4 / 16</p><div class="slide-wrap"><div class="scaler"><section id="h1">
+<p class="eyebrow">1절 · 유형별 복구 절차</p>
+<h2>장애 유형마다 감지 기준 · 조치 · 끝을 한 줄로 씁니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>우리 서비스의 장애 유형 3개 이상</li>
+<li>감지 기준은 숫자로 (몇 회, 몇 초)</li>
+<li>자동 조치와 사람 승인이 필요한지</li>
+<li>종료 · 폴백: 실패하면 어디로 넘기나</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">“장애 시 자동 복구” 한 줄 · 감지 기준이 “느려지면”</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">1팀 예시 (가상)</p>
+<table class="tbl">
+<tr><th>장애</th><th>감지 기준</th><th>자동 조치</th><th>종료 · 폴백</th></tr>
+<tr><td>헬스체크 실패</td><td>3회 연속 5xx</td><td>승인 후 재시작</td><td>재검증 실패 시 이관</td></tr>
+<tr><td>API 타임아웃</td><td>10초 초과 3회</td><td>재연결 2회</td><td>대체 경로 전환</td></tr>
+<tr><td>프로세스 다운</td><td>미응답</td><td>승인 후 재시작 1회</td><td>실패 시 수동 점검</td></tr>
+</table>
+</div>
+</div>
+</div>
+
+</section></div></div><p class="num">5 / 16</p><div class="slide-wrap"><div class="scaler"><section id="h2">
+<p class="eyebrow">2절 · 장애 주입 조건</p>
+<h2>어떻게 고장 냈고 시간을 어떻게 쟀는지 먼저 정합니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>대상 · 유형 · 횟수 (예: 서비스 3종 × 유형별 10회)</li>
+<li>주입 방법: 어떤 스크립트나 명령으로</li>
+<li>시각 정의 4개와 정상 판정 기준</li>
+<li>감지 시간 = ② − ①, 복구 시간 = ④ − ③</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">한두 번 해 보고 결과서 작성 · 시각 정의 없이 “약 30초”</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">1팀 예시의 시각 정의</p>
+<div class="steps">
+<div class="step"><p class="step-n">1</p><p class="step-p">감지 시작 = 첫 실패 이벤트 시각</p></div>
+<div class="step"><p class="step-n">2</p><p class="step-p">감지 완료 = 경보 생성 시각</p></div>
+<div class="step"><p class="step-n">3</p><p class="step-p">복구 시작 = 자동 조치 시작 시각</p></div>
+<div class="step"><p class="step-n">4</p><p class="step-p">복구 완료 = 정상 헬스체크 2회 연속 통과 시각</p></div>
+</div>
+</div>
+</div>
+</div>
+
+</section></div></div><p class="num">6 / 16</p><div class="slide-wrap"><div class="scaler"><section id="h3">
+<p class="eyebrow">3절 · 장애별 측정 결과</p>
+<h2>유형별 시도 · 성공 · 시간을 실측값으로 채웁니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>유형별 시도 · 성공 · 평균 감지 · 평균 복구</li>
+<li>합계 · 평균 행</li>
+<li>실패 건의 원인 한 줄씩</li>
+<li>평균과 함께 가장 오래 걸린 값도 권장</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">예시의 가상 수치를 그대로 씀 · 실패 건을 빼고 성공률 계산</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">작성 틀 (직접 측정 후 기입)</p>
+<table class="tbl">
+<tr><th>유형</th><th class="nw">시도</th><th class="nw">성공</th><th>평균 감지(초)</th><th>평균 복구(초)</th></tr>
+<tr><td>[유형 1]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td></tr>
+<tr><td>[유형 2]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td></tr>
+<tr><td>[유형 3]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td></tr>
+<tr><td><b>합계 · 평균</b></td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td></tr>
+</table>
+<p class="small"><b>실패 원인:</b> [유형 2] 2건 — [원인 한 줄]</p>
+</div>
+</div>
+</div>
+
+</section></div></div><p class="num">7 / 16</p><div class="slide-wrap"><div class="scaler"><section id="h4">
+<p class="eyebrow">4절 · 산식 및 로그</p>
+<h2>숫자마다 계산식과 원본 로그 한 줄을 붙입니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>성공률 · 평균 감지 · 평균 복구의 계산식</li>
+<li>분모가 무엇인지 (전체 주입 수 / 성공 건수)</li>
+<li>계산에 쓴 원본 로그 예시</li>
+<li>로그 이벤트가 2절의 시각 정의와 대응</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">분모를 밝히지 않음 · 로그 없이 표만 제시</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">계산식과 로그 형식 예 (가상)</p>
+<p class="code">성공률 = 성공 / 전체 주입 × 100<br>평균 복구 = Σ(④ − ③) / 성공 건수<br><br>inc-001 first_failure&nbsp;&nbsp;10:00:00 ①<br>inc-001 alert_created&nbsp;&nbsp;10:00:08 ②<br>inc-001 action_started 10:00:12 ③<br>inc-001 healthy_x2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;10:00:42 ④</p>
+<p class="small">로그 이벤트 이름에 2절의 ①~④를 그대로 대응시킵니다.</p>
+</div>
+</div>
+</div>
+
+</section></div></div><p class="num">8 / 16</p><div class="slide-wrap"><div class="scaler"><section id="h5">
+<p class="eyebrow">5절 · 복구 정책</p>
+<h2>정책의 숫자는 1절과 협업 설계서의 숫자와 같아야 합니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>장애 유형 · 감지 조건 · 자동 조치 · 종료 조건</li>
+<li>재시도 방식과 횟수 (예: 지수 백오프 2회)</li>
+<li>위험 조치는 보안 문서 9절의 승인 관문을 거침</li>
+<li>1절과 차이: 5절은 운영 규칙 그 자체</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">1절과 5절의 감지 기준이 다름 — 예시 문서에도 있는 실수입니다</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">1팀 예시 (가상)</p>
+<table class="tbl">
+<tr><th>장애</th><th>감지 조건</th><th>자동 조치</th><th>종료 조건</th></tr>
+<tr><td>API 타임아웃</td><td>5초 내 응답 없음</td><td>지수 백오프 2회 재시도</td><td>정상 응답 또는 실패</td></tr>
+<tr><td>프로세스 오류</td><td>헬스체크 실패</td><td>승인 후 재시작</td><td>헬스체크 200</td></tr>
+<tr><td>LLM 공급자 오류</td><td>호출 실패 2회</td><td>대체 모델로 전환</td><td>응답 정상화</td></tr>
+</table>
+<p class="small"><b>불일치 예:</b> 1절은 “10초 초과 3회”, 5절은 “5초 내 응답 없음”</p>
+</div>
+</div>
+</div>
+
+</section></div></div><p class="num">9 / 16</p><div class="slide-wrap"><div class="scaler"><section id="h6">
+<p class="eyebrow">6절 · 장애 주입 시험</p>
+<h2>대표 사례는 주입 방법부터 판정까지 한 줄씩 보여줍니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>TC (AH-xx) · 주입 방법 · 복구 결과 · 소요 시간 · 판정</li>
+<li>자동 복구에 실패해 안전하게 멈춘 사례도 1건</li>
+<li>3절 통계와 같은 실험에서 고른 사례</li>
+<li>3절과 차이: 6절은 통계가 아니라 대표 사례</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">성공 사례만 · 3절과 다른 실험의 숫자를 섞음</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">작성 틀 (직접 실행 후 기입)</p>
+<table class="tbl">
+<tr><th class="nw">TC</th><th>주입 방법</th><th>복구 결과</th><th class="nw">시간</th><th class="nw">판정</th></tr>
+<tr><td class="nw">AH-01</td><td>API 응답 6초 지연</td><td>[ ]</td><td class="nw">[ ]</td><td class="nw">[ ]</td></tr>
+<tr><td class="nw">AH-02</td><td>서비스 프로세스 종료</td><td>[ ]</td><td class="nw">[ ]</td><td class="nw">[ ]</td></tr>
+<tr><td class="nw">AH-03</td><td>대체 모델도 장애</td><td>[ ]</td><td class="nw">[ ]</td><td class="nw">[ ]</td></tr>
+</table>
+<p class="small">AH-03처럼 사람에게 넘긴 사례는 “안전 종료”로 판정합니다.</p>
+</div>
+</div>
+</div>
+
+</section></div></div><p class="num">10 / 16</p><div class="slide-wrap"><div class="scaler"><section id="h7">
+<p class="eyebrow">7절 · 결과 및 증빙</p>
+<h2>결론 숫자 하나마다 증빙 파일 하나를 연결합니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>최종 성공률 · 평균 복구 시간과 그 기준</li>
+<li>원본 로그 · 모니터링 화면 · 주입 스크립트 링크</li>
+<li>사람에게 넘긴 건수와 이유 (한계)</li>
+<li>발표 시연 장면과 같은 시나리오</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">기준이 다른 숫자를 설명 없이 나란히 씀 (예시 문서의 86.7%와 66.7%)</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">작성 틀 (파일 이름은 예시)</p>
+<table class="tbl">
+<tr><th>주장</th><th>증빙</th></tr>
+<tr><td>성공률 [ ]% ([ ]/[ ]건)</td><td class="mono">logs/injection.jsonl</td></tr>
+<tr><td>평균 복구 [ ]초</td><td>모니터링 화면 캡처</td></tr>
+<tr><td>재현 방법</td><td class="mono">scripts/inject_faults.py</td></tr>
+<tr><td>사람 이관 [ ]건</td><td>이관 기록 · 사유</td></tr>
+</table>
+</div>
+</div>
+</div>
+
+</section></div></div><p class="num">11 / 16</p><div class="slide-wrap"><div class="scaler"><section id="before-after">
+<p class="eyebrow">고치기 전 · 고친 후</p>
+<h2>같은 내용, 다른 장표</h2>
+<div class="ba">
+<div class="ba-col">
+<p class="ba-tag bad">고치기 전</p>
+<div class="slide-mock bad">
+<p class="sm-title">Auto-Healing 결과</p>
+<p class="sm-p">· 장애 발생 시 자동으로 복구됨<br>· 복구 성공률이 높음<br>· 빠르게 복구됨<br>· 안정적인 서비스 운영 가능</p>
+</div>
+<p class="why">몇 번을 시험했는지, 무엇이 높고 빠른지, 근거가 어디 있는지 알 수 없습니다.</p>
+</div>
+<div class="ba-col">
+<p class="ba-tag good">고친 후</p>
+<div class="slide-mock good">
+<p class="sm-title">타임아웃 10회 주입 중 8회 자동 복구, 2회는 사람에게 이관 (가상)</p>
+<table class="tbl">
+<tr><th>유형</th><th class="nw">성공</th><th>평균 복구</th><th>증빙</th></tr>
+<tr><td>API 타임아웃</td><td class="nw">8 / 10</td><td>41초</td><td class="mono">logs/…</td></tr>
+<tr><td>프로세스 다운</td><td class="nw">9 / 10</td><td>29초</td><td class="mono">logs/…</td></tr>
+</table>
+</div>
+<p class="why">제목이 결론이고, 표의 마지막 열이 원본으로 이어집니다.</p>
+</div>
+</div>
+
+</section></div></div><p class="num">12 / 16</p><div class="slide-wrap"><div class="scaler"><section id="adapt">
+<p class="eyebrow">우리 팀 주제로 바꿔 쓰기</p>
+<h2>1팀 예시는 뼈대만 가져오고, 고장과 조치는 우리 것으로 바꿉니다</h2>
+<table class="tbl">
+<tr><th>1팀 예시</th><th>우리 팀에서 정할 것</th><th>바꾸는 예</th></tr>
+<tr><td>헬스체크 실패 · 타임아웃 · 프로세스 다운</td><td>우리 서비스의 “고장” 3가지 이상</td><td>외부 API 오류, 응답 지연, 데이터 누락</td></tr>
+<tr><td>재시작 · 재연결</td><td>우리 서비스의 자동 조치</td><td>대체 API 호출, 캐시 응답, 재배정</td></tr>
+<tr><td>헬스체크 2회 연속 통과</td><td>“고쳐졌다”의 판정 기준</td><td>정상 응답 3회 연속, 오류율 기준 이하</td></tr>
+<tr><td>프로세스 종료, 응답 지연</td><td>장애를 일부러 만드는 방법</td><td>모의 API 오류 응답, 지연 주입, 컨테이너 중지</td></tr>
+<tr><td>수동 점검 · 이관</td><td>사람에게 넘기는 방법</td><td>운영자 알림, 상담원 연결</td></tr>
+</table>
+<div class="callout"><p class="callout-p"><b>유지할 공통 흐름:</b> 감지 → 자동 조치 → 재검증 → 종료, 재시도 초과 시 사람 이관</p></div>
+
+</section></div></div><p class="num">13 / 16</p><div class="slide-wrap"><div class="scaler"><section id="code-match">
+<p class="eyebrow">숫자를 스크립트로 만들기</p>
+<h2>결과서의 숫자는 손으로 세지 말고 스크립트가 만들게 합니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">저장소에 있어야 할 네 가지</p>
+<ul class="must">
+<li>장애 주입 스크립트 (유형 · 횟수 인자)</li>
+<li>①~④ 이벤트 시각을 남기는 로그 코드</li>
+<li>로그에서 3절 표를 만드는 집계 스크립트</li>
+<li>결과서 표 = 집계 스크립트의 출력</li>
+</ul>
+<div class="callout"><p class="callout-p">코딩 에이전트에게 스크립트를 맡겨도 좋습니다. 다만 시각 정의와 분모는 팀이 정하고 확인합니다.</p></div>
+</div>
+<div class="col-r">
+<p class="code">for i in range(10):<br>&nbsp;&nbsp;&nbsp;&nbsp;inject("api_timeout", delay=6)<br>&nbsp;&nbsp;&nbsp;&nbsp;ev = wait_events(incident_id)<br>&nbsp;&nbsp;&nbsp;&nbsp;rows.append(ev)<br><br>ok = [r for r in rows if r.healthy_x2]<br>rate = len(ok) / len(rows) * 100<br>recover = mean(r.healthy_x2 - r.action_started<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;for r in ok)</p>
+<p class="small">설명용 의사 코드입니다. 함수 이름은 팀 코드에 맞춥니다.</p>
+</div>
+</div>
+
+</section></div></div><p class="num">14 / 16</p><div class="slide-wrap"><div class="scaler"><section id="checklist">
+<p class="eyebrow">제출 전 체크리스트</p>
+<h2>목차 7개 절과 전체 점검 세 가지를 확인합니다</h2>
+<div class="checks">
+<ol class="check-col">
+<li>장애 유형마다 감지 기준이 숫자로 있다</li>
+<li>주입 횟수 · 방법 · 시각 정의가 있다</li>
+<li>모든 수치가 직접 측정한 값이다</li>
+<li>계산식마다 분모가 밝혀져 있다</li>
+<li>1절과 5절의 숫자가 같다</li>
+</ol>
+<ol class="check-col" start="6">
+<li>안전 종료 사례가 포함되어 있다</li>
+<li>결론 숫자마다 증빙 파일이 연결된다</li>
+<li>재시도 숫자가 협업 설계서와 같다</li>
+<li>위험 조치가 보안 문서의 승인 관문을 거친다</li>
+<li>주입 · 집계 스크립트로 다시 돌릴 수 있다</li>
+</ol>
+</div>
+
+</section></div></div><p class="num">15 / 16</p><div class="slide-wrap"><div class="scaler"><section id="end" class="dark">
+<p class="eyebrow">앞뒤 산출물과의 연결</p>
+<h2>STEP 4 세 문서는 하나의 이야기로 이어집니다</h2>
+<div class="next">
+<div class="next-c"><p class="next-t">← ① 협업 아키텍처 설계서</p><p class="next-p">5절 실패 · 폴백 정책의 재시도 숫자를 여기서 실제로 주입하고 측정합니다.</p></div>
+<div class="next-c"><p class="next-t">← ② AI 보안 가드레일 문서</p><p class="next-p">재시작 같은 위험 조치는 9절 승인 관문을 거쳐야 합니다.</p></div>
+<div class="next-c"><p class="next-t">통합 테스트 결과서 →</p><p class="next-p">AH-xx TC가 같은 incident_id로 API · Tool · 화면과 함께 연계 증빙이 됩니다.</p></div>
+</div>
+<p class="lead" style="margin-top:56px">설계서에 적은 숫자를 여기서 측정합니다. 측정할 수 없으면 아직 결과가 아닙니다.</p>
+
+</section></div></div><p class="num">16 / 16</p>
+
+<script>
+function fit(){
+  var w=Math.min(window.innerWidth-48,1600);
+  var s=w/1920;
+  document.querySelectorAll('.slide-wrap').forEach(function(el){
+    el.style.width=w+'px'; el.style.height=(1080*s)+'px';
+    el.firstElementChild.style.transform='scale('+s+')';
+  });
+}
+window.addEventListener('resize',fit); window.addEventListener('load',fit); fit();
+</script>
+
+</body></html>

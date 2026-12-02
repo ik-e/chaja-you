@@ -32,3 +32,14 @@ GitHub Action [archive-full-instructor-finalproject.yml](../../../.github/workfl
 - 이전 원본 `f074d8f2698728102a40fba6d0bacb7b4e702ea3` 대비 22개에서 39개 파일로 증가. 신규 17개(가이드 8종의 HTML/PDF와 목차 1개), 경로 이동 6개(기존 문서 3종의 HTML/PDF), 내용 변경 0개, 실제 삭제 0개(SHA-256 비교).
 - 신규: Step2 설계-동작 연결, API 서버·백그라운드 워커; Step3 모델·도구·서비스 평가, 단일 에이전트 상태전이 그래프, 자기성찰 테스트 결과서; Step5 CI/CD; CodingAgent A2UI, AI 에이전트 금지사항.
 - [원본 수집 및 검증 실행](https://github.com/ik-e/chaja-you/actions/runs/45350802771) 성공. R01 요청에 따라 PR 없이 main에 원본과 보존 안내만 반영. 기존 기획·설계·TASK·WBS 및 기술 선택은 변경하지 않음.
+
+## 2026-12-02 동기화
+
+- 최신 원본: [`f6567fab4052a1b013c0b9c87a260f2010d447bf`](https://gt.isitsoft.kr/publicproj/aio-01d4-stu/src/commit/f6567fab4052a1b013c0b9c87a260f2010d447bf/Lecture/FinalProject)
+- [전체 원본 스냅샷](snapshots/f6567fab4052a1b013c0b9c87a260f2010d447bf/Lecture/FinalProject/) · [무결성 manifest](snapshots/f6567fab4052a1b013c0b9c87a260f2010d447bf/manifest.json)
+- 원본 수집 시점: 2026-12-02 14:43:24 KST. 전체 45개 파일, 19,750,585 bytes(별도 manifest 제외).
+- 직전 원본 `299a7016748aab57c2de9f03fd38a8b09df4c07e` 대비 39개에서 45개로 증가. 신규 8개, 내용 수정 4개, 원본 경로 삭제 2개, 동일 SHA-256 기반 경로 이동 0개, 변경 없는 파일 33개.
+- 신규(Step4, 각 HTML/PDF): AI 보안 가드레일 설계문서 작성 가이드, AutoHealing 구현결과서 작성 가이드, 협업 아키텍처 설계서 PPT 작성 가이드, 중간발표 시연준비문서 가이드.
+- 수정(Step3, 각 HTML/PDF): 단일에이전트 상태전이그래프 설계서 가이드, 자기성찰 테스트결과서 가이드.
+- 원본에서 삭제(Step4, HTML/PDF): 멀티에이전트 AutoHealing 적용가이드. 이전 스냅샷은 그대로 유지한다.
+- [원본 수집 및 SHA-256 검증 실행](https://github.com/ik-e/chaja-you/actions/runs/46819165052) 성공. 검증된 수집 브랜치의 스냅샷 Git tree를 그대로 main에 추가한다. R01 요청에 따른 원본 보존만 수행하며, 기존 기획·설계·TASK·WBS와 기술 선택을 변경하지 않는다.
