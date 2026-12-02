@@ -145,6 +145,19 @@ class LessonDraftTests(unittest.TestCase):
         self.assertEqual(saved["save_token"], winners[0])
         self.assertEqual(saved["content"], {"total": 200000 if winners[0] == "A" else 220000})
 
+    def test_sixty_minutes_per_session_survives_save_reopen_and_confirm_unchanged(self):
+        lesson = {"title": "보컬 레슨", "packages": [{"total_price_krw": 200000, "sessions": 4,
+                                                      "minutes_per_session": 60, "period": "month"}]}
+        lesson_id = new_lesson_id()
+        self.drafts.save_draft(OWNER, lesson_id, base_revision=0, draft_generation=0, content=lesson, save_token="t-1")
+        reopened = LessonDrafts(Store(self.path), self.clock)  # a fresh service over the same file, like a new visit
+        draft = reopened.get_draft(OWNER, lesson_id)
+        self.assertEqual(draft["content"], lesson)
+        self.assertEqual(draft["content"]["packages"][0]["minutes_per_session"], 60)  # kept as typed, not rounded to 90
+        reopened.confirm(OWNER, lesson_id, request_key="save-1", base_revision=0, draft_generation=1)
+        again = LessonDrafts(Store(self.path), self.clock).get_lesson(OWNER, lesson_id)
+        self.assertEqual(again["content"], lesson)
+
 
 if __name__ == "__main__":
     unittest.main()
