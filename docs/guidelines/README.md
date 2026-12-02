@@ -11,6 +11,8 @@
 - Notion 자료 제목과 접근 방법은 [Notion 원문 참고](Notion_원문_링크.md)를 참고합니다. 비공개 URL은 문서에 포함하지 않습니다.
 - [Notion 최종 프로젝트 가이드 — 2026-12-02 별도 원문 보존](notion-snapshots/2026-12-02/README.md): R01 요청에 따른 브라우저 본문 스냅샷. 기존 Gitea 보존과 구분하며 권한 및 보존 범위의 제약은 해당 README에 명시합니다.
 
+- [중간발표회 공식 안내 — Discord 공지·Notion 지침 및 평가 기준 (2026-12-02)](midterm-presentation-2026-12-02.md)
+
 ## 팀 적용
 
 - 제출물 형식·파일명·제출 방식·작성 Q&A는 `OUTPUT-GUIDE.md`와 FinalProject 최신 원문을 우선 확인합니다.
