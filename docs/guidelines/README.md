@@ -9,6 +9,7 @@
 - [OUTPUT-GUIDE.md](https://gt.isitsoft.kr/publicproj/aio-01d4-stu/src/branch/main/Lecture/FinalProject/OUTPUT-GUIDE.md)
 - [Gitea FinalProject Doc](https://gt.isitsoft.kr/publicproj/aio-01d4-stu/src/branch/main/Lecture/FinalProject/Doc)
 - Notion 자료 제목과 접근 방법은 [Notion 원문 참고](Notion_원문_링크.md)를 참고합니다. 비공개 URL은 문서에 포함하지 않습니다.
+- [Notion 최종 프로젝트 가이드 — 2026-12-02 별도 원문 보존](notion-snapshots/2026-12-02/README.md): R01 요청에 따른 브라우저 본문 스냅샷. 기존 Gitea 보존과 구분하며 권한 및 보존 범위의 제약은 해당 README에 명시합니다.
 
 ## 팀 적용
 
