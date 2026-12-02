@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "kind": "document",
+  "id": "R03-DEV-STAGE9-20261202",
+  "owner": "R03",
+  "status": "R03 PostgreSQL API 통합 시험 완료(MOCK 포트 기준), 타 담당자 실제 모듈 연동은 미검증",
+  "authorization": "사용자 현재 지시로 R03 로컬 MOCK 구현 허용",
+  "design_commit": "d81081486b7f14b277c367d5b1fdac882022b247",
+  "decision": "새 코드는 PostgreSQL만 사용. 기존 SQLite 코드는 건드리지 않음",
+  "tests": ["product/lesson-registration/tests/modules/app/postgres/test_integration.py"],
+  "environment": {"driver": "psycopg[binary] 3.2.10", "postgresql": "14.24", "python": "3.12"},
+  "scope": "한 서버에 R03 전체 PostgreSQL 경로를 묶고 HTTP로 시험. R02 정보 준비, R05 인증·실행, 결과 판정은 MOCK 포트. R04 화면은 제외",
+  "verification": [
+    "전체 사용자 흐름(레슨 저장·확정 → 업무 → 인증 → 수락 → 실행 → 판정 → 종료)과 모든 명령 영수증 조회를 스키마로 검증",
+    "A15 특수 키(.., ., +, %, 공백, 한글, /, ?, %2F, 256자)가 쿼리로 정확히 왕복, 근접 키는 별개",
+    "사용자 8명 병렬 전체 흐름에서 교차 없음, 동일 초안 8개 동시 저장에서 1건만 성공",
+    "작업 실패 시 데이터·예약 동시 롤백, DB 접속 불가 시 503 Problem, 재시작 후 상태 유지",
+    "R05 IF-06 조건: 권한 미확인 보류(실행기 0회), 정리 대기 중 차단 유지, 실행 중 철회는 UNKNOWN 유지",
+    "PostgreSQL 시험 8개 모듈 전체와 기존 272건 통과(기존 SQLite 동시 확정 시험은 간헐 실패, 재실행 통과)"
+  ],
+  "known_flaky_legacy_test": "tests/modules/app/test_l2_lesson_confirm.py 동시 확정 시험(기존 SQLite 코드)",
+  "remaining": [
+    "R02·R04·R05 실제 모듈 연동",
+    "실제 프록시·브라우저 왕복",
+    "R05 정리 결과 기록과 전송 직전 접근 재확인 방식 합의",
+    "보류된 목표의 종료 경로, A28·A29·A31·A32, 물리 파기"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "kind": "document",
+  "id": "R03-DEV-STAGE7-20261202",
+  "owner": "R03",
+  "status": "로컬 MOCK 결과 판정·복구·조회 구현 및 PostgreSQL 시험 완료",
+  "authorization": "사용자 현재 지시로 R03 로컬 MOCK 구현 허용",
+  "design_commit": "d81081486b7f14b277c367d5b1fdac882022b247",
+  "decision": "새 코드는 PostgreSQL만 사용. 기존 SQLite 코드는 건드리지 않음",
+  "implementation": [
+    "product/lesson-registration/src/lesson_registration/app/store/pg_result.py",
+    "product/lesson-registration/src/lesson_registration/app/store/pg_works.py",
+    "product/lesson-registration/src/lesson_registration/app/store/pg_exec.py",
+    "product/lesson-registration/src/lesson_registration/app/http/lessons_v03.py"
+  ],
+  "tests": ["product/lesson-registration/tests/modules/app/postgres/test_result.py"],
+  "environment": {"driver": "psycopg[binary] 3.2.10", "postgresql": "14.24", "python": "3.12"},
+  "ports": "판정 포트 I5는 주입 MOCK. R03이 효과별 판정에서 목표 결과를 다시 계산하고 모순 제안을 거절",
+  "verification": [
+    "확정·실패·미도달·부분 효과·불명 결과와 5종 모순 제안 거절(거절 시 기록 없음)",
+    "UNKNOWN 목표는 재실행되지 않고 UNKNOWN 전용 재판정만 허용, 이전 판정은 이력에 보존",
+    "작업자 중단 선점이 UNKNOWN 시도로 복구되고 재실행되지 않음",
+    "OG-D3: 대상별·필드별 확인 값 보존, 타 계정·미연결 대상·미확정 효과 거절, 관리 종료 레슨에는 반영하지 않음",
+    "A17 집계(running·terminal·not_accepted·scope_ref·커서), A25 이력(정렬·커서·coverage), A18 반영값을 스키마로 검증",
+    "기존 dev.py test r03-app 272건과 앞 단계 PostgreSQL 시험 통과"
+  ],
+  "remaining": [
+    "A32 대상별 저장 관측 조회",
+    "A15의 AUTH_*·WORK_* 명령 영수증 조회",
+    "실제 R05·R02 판정 모듈 연결과 증거 자격 규칙 합의",
+    "DUPLICATE_RISK 검사(정확 대상 관리 A19~A24와 함께)"
+  ]
+}

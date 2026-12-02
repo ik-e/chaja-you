@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "kind": "document",
+  "id": "R03-DEV-STAGE2-PREFLIGHT-20261202",
+  "owner": "R03",
+  "status": "준비 시험 완료, 제품 구현 대기",
+  "input": {
+    "main": "61c99e84",
+    "design": "d81081486b7f14b277c367d5b1fdac882022b247",
+    "environment_ref": "71f966eb:docs/artifacts/planning/lesson-registration-20261130/R01/development-environment/DEV-BASELINE-20261202.md"
+  },
+  "verification": [
+    "독립 PostgreSQL 14 임시 클러스터에서 SCRAM 인증 후 고정 native-schema-v03.sql 적용 및 COMMIT 성공",
+    "public 스키마에서 테이블 9개, 컬럼 97개 조회",
+    "합성 계정 INSERT 후 트랜잭션 내 1건, ROLLBACK 후 0건 확인"
+  ],
+  "pending": [
+    "R03 구현 TASK 활성화",
+    "R02와 DB 주요 버전·드라이버·이관 및 잠금 책임 확인",
+    "제품 연결 모듈·권한·오류 처리·명령 영수증 및 중복 요청 검증"
+  ],
+  "implementation_plan": [
+    {
+      "area": "DB 연결",
+      "source": "app/store/db.py",
+      "action": "PostgreSQL connection lifecycle와 고정 RB-03 스키마 검증 경로 준비",
+      "acceptance": "인증 접속, 정상 종료, 실패 시 연결 반환, 비밀값 오류 출력 방지"
+    },
+    {
+      "area": "트랜잭션",
+      "source": "app/store/db.py 및 atomic.py",
+      "action": "BEGIN IMMEDIATE 전역 쓰기 직렬화를 동작별 행 잠금·유일성 제약·CAS로 전환",
+      "acceptance": "부분 실패 rollback, 동일 키 동시 요청 1회 반영, 독립 사용자 작업 동시 처리"
+    },
+    {
+      "area": "소유권",
+      "source": "accounts/lessons.owner_id 및 복합 FK",
+      "action": "인증된 소유자로 조회와 변경을 제한하고 실제 자원 소유자를 재검증",
+      "acceptance": "타 소유자 조회·변경 거절, 존재 정보 비노출"
+    },
+    {
+      "area": "명령 영수증",
+      "source": "command_records",
+      "action": "owner_id/command_kind/request_key 유일키와 digest, scope, 상태를 같은 트랜잭션에서 처리",
+      "acceptance": "같은 키·같은 입력 재조회, 다른 입력 충돌, reserved/expired/committed 구분, 현재 상태와 과거 영수증 분리"
+    },
+    {
+      "area": "HTTP 오류",
+      "source": "app/errors.py 및 app/http/api.py",
+      "action": "RB-03 exchange의 Problem과 각 API 오류 계약에 맞춰 DB 실패를 매핑",
+      "acceptance": "예외 정보 비노출, 정상·충돌·권한·재시도 응답을 고정 스키마로 검증"
+    }
+  ]
+}

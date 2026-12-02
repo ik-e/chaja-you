@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "kind": "document",
+  "id": "R03-DEV-STAGE5-20261202",
+  "owner": "R03",
+  "status": "로컬 MOCK 업무 수락 API 구현 및 PostgreSQL 시험 완료",
+  "authorization": "사용자 현재 지시로 R03 로컬 MOCK 구현 허용",
+  "design_commit": "d81081486b7f14b277c367d5b1fdac882022b247",
+  "implementation": [
+    "product/lesson-registration/src/lesson_registration/app/store/pg_works.py",
+    "product/lesson-registration/src/lesson_registration/app/http/lessons_v03.py"
+  ],
+  "tests": ["product/lesson-registration/tests/modules/app/postgres/test_accept.py"],
+  "environment": {"driver": "psycopg[binary] 3.2.10", "postgresql": "14.24", "python": "3.12"},
+  "lock_order": "accounts(share) -> command_records -> external_accounts(share) -> lessons(update) -> works(update)",
+  "verification": [
+    "W04 시험 11건 통과(전체·부분·0건 수락, digest·동의·LATEST 변경 거절, 중복 수락 방지, HTTP 왕복)",
+    "같은 키 6개 동시 요청과 다른 키 4개 경합에서 수락 1회, 기록 1건",
+    "관리 종료가 레슨 잠금을 쥔 동안 수락이 대기하고 종료 커밋 뒤 INVALID_PHASE로 거절",
+    "응답을 exchange-v03.json 스키마로 검증",
+    "기존 dev.py test r03-app 272건과 3·4단계 PostgreSQL 시험 통과"
+  ],
+  "remaining": [
+    "인증·접근 권한·만료 확인(6단계)",
+    "A15의 WORK_ACCEPT 등 추가 명령 종류 조회",
+    "승인 기준에 대한 R02 review 형태 합의",
+    "관리 종료(8단계)에서 같은 잠금 순서 적용"
+  ]
+}

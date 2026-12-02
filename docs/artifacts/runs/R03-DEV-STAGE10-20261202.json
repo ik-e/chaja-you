@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "kind": "document",
+  "id": "R03-DEV-STAGE10-20261202",
+  "owner": "R03",
+  "status": "R03 PostgreSQL 서버 실행·인계 준비 완료(MOCK, 로컬), Docker·VM·AWS 미검증",
+  "authorization": "사용자 현재 지시로 R03 로컬 MOCK 구현 허용",
+  "design_commit": "d81081486b7f14b277c367d5b1fdac882022b247",
+  "decision": "새 코드는 PostgreSQL만 사용. 기존 SQLite 코드는 건드리지 않음",
+  "implementation": [
+    "product/lesson-registration/src/lesson_registration/app/pg_serve.py",
+    "product/lesson-registration/src/lesson_registration/app/pg_admin.py",
+    "product/lesson-registration/src/lesson_registration/app/mock_ports.py",
+    "product/lesson-registration/src/lesson_registration/app/store/pg_worker.py"
+  ],
+  "docs": ["product/lesson-registration/tests/modules/app/DEPLOY-PG.md"],
+  "tests": [
+    "product/lesson-registration/tests/modules/app/postgres/test_deploy.py",
+    "product/lesson-registration/tests/modules/app/postgres/run_all.py"
+  ],
+  "environment": {"driver": "psycopg[binary] 3.2.10", "postgresql": "14.24", "python": "3.12", "os": "Windows 11"},
+  "verification": [
+    "실제 서버 프로세스·실제 소켓으로 레슨 입력부터 관리 종료까지 흐름, 작업자의 자동 실행·판정",
+    "서버 재시작 뒤 상태 유지, 같은 영수증 재생, 실행 기록 중복 없음",
+    "관리 도구: 9테이블·97컬럼 확인, 빈 DB에만 DDL 적용, 기존 테이블이 있으면 변경 없이 실패",
+    "안전하지 않은 설정(비 loopback 바인딩, 비 mock 환경, 잘못된 포트·주기, DSN 없음) 거절과 비밀 비노출",
+    "PostgreSQL 시험 모듈 11개 전체와 기존 dev.py test r03-app 272건 통과"
+  ],
+  "not_verified": [
+    "Docker 이미지·Compose (이 PC에 Docker 없음)",
+    "SSH VM·AWS(EC2·RDS) 환경",
+    "프록시를 거친 HTTP 왕복, R04 화면 연동",
+    "R02·R05 실제 모듈 연동, PostgreSQL 14.24 외 버전"
+  ],
+  "open_for_r01": [
+    "공통 PostgreSQL 버전·psycopg 채택과 pyproject·uv.lock 갱신",
+    "운영용 소유자 확인(owner_resolver)과 TLS: 현재는 loopback 합성 헤더만 지원",
+    "컨테이너에서 화면·프록시와 같은 네임스페이스에 둘지 결정"
+  ]
+}
