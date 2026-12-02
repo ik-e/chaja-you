@@ -1,0 +1,1034 @@
+{
+  "id": "R01-TEAM-INTEGRATION-V01",
+  "date": "2026-12-02",
+  "owner": "R01",
+  "tasks": [
+    "TASK-058",
+    "TASK-060",
+    "TASK-061",
+    "TASK-062",
+    "TASK-063"
+  ],
+  "status": "WORKING_CANDIDATE_FIRST_INTEGRATION_NOT_FINAL_ACK",
+  "cutoff": {
+    "channel": "https://discord.com/channels/1569523449833984111/1570326935706533999",
+    "from": "2026-12-02 10:00 KST inclusive",
+    "planned": "11:00 KST",
+    "actual": "R01 user instructed stop collecting and start integration; wall-clock cutoff not independently asserted",
+    "last_visible": "10:37 KST",
+    "observed_messages": 7,
+    "other_channel": "O08 user provided; no direct channel/time verification",
+    "late": "Do not treat missing reply as ACK. Record material defect/change separately; no global wait."
+  },
+  "precedence": "Approved planning/common sources first; CP-07/11/12 below are working amendments in scope; materialized contract-v01.json is the current integration candidate; unaffected v0.11 DDL/dictionary/structures/exchange/trace remain pinned, not final integrated validation. Old v0.11 and team originals historical/trace; actual implementation not changed. No new product activation, direct IF ACK or main merge.",
+  "sources": {
+    "main": "ebda9e8da1259146d1c9010070a581795c770fb0",
+    "review_baseline": "https://github.com/ik-e/chaja-you/blob/f54cd10d611807655bf80db56d42ed73a6a5a332/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/INTEGRATED-DESIGN-REVIEW-BASELINE-20261202-V1.md",
+    "v11": "a478488e00cef99276b5478e05154b44ab4c2549",
+    "active_index": "https://github.com/ik-e/chaja-you/blob/a478488e00cef99276b5478e05154b44ab4c2549/docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r01-independent-active-design-index-v11.json",
+    "common_policy": "https://github.com/ik-e/chaja-you/blob/a478488e00cef99276b5478e05154b44ab4c2549/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/common-policy-ledger.json",
+    "R02": "https://github.com/ik-e/chaja-you/blob/60895ae/docs/review/lesson-registration/R02-DATA-DB-DETAIL-20261130.md",
+    "R03": "https://github.com/ik-e/chaja-you/blob/f7e080f9ff3823c1c58eea21714ac17cd3a77f2e/docs/members/R03/workspace/test/2026-11-30_R03_API_Store_port_계약.md",
+    "R03_HTTP": "https://github.com/ik-e/chaja-you/commit/967810207c46a20fa4312dd503438f6d82951e97",
+    "R03_applied": "https://github.com/ik-e/chaja-you/commit/a6e554e1e4908a079e54f668ad79ad122fab42fe",
+    "R04": "https://github.com/ik-e/chaja-you/blob/4d0d0f90256d6faa236586c56f2595d85181d00d/docs/members/R04/workspace/2026-12-01_R04_크몽심사제출_복원결과화면_흐름설계_및_공통설계검토.md",
+    "R05": "https://github.com/ik-e/chaja-you/blob/a090852b961484a3f83e9643d53855483e76b1a6/docs/artifacts/planning/lesson-registration-20261126/R05/three-platform-detail-design-20261130.md",
+    "PR": "https://github.com/ik-e/chaja-you/pull/69"
+  },
+  "opinions": [
+    {
+      "id": "O01",
+      "at": "10:00",
+      "role": "R02",
+      "summary": "세 저장본 독립 물리 검증, 삭제 신규 차단·보존, 60분 보존/필드 안내, 두 창 20/22만원 비교",
+      "source": "Discord #협의하자; PR69 R02 60895ae",
+      "topics": [
+        "T01",
+        "T02",
+        "T03",
+        "T04"
+      ]
+    },
+    {
+      "id": "O02",
+      "at": "10:12",
+      "role": "R03",
+      "summary": "분리 SQLite 저장본 동시 갱신 20+20/결함주입, DELETING/30일 제안",
+      "topics": [
+        "T01",
+        "T02"
+      ]
+    },
+    {
+      "id": "O03",
+      "at": "10:13",
+      "role": "R05",
+      "summary": "v0.11 기반 동의, 7개 목표/직접 제출/ID·권한·정리/60분",
+      "topics": [
+        "T03",
+        "T05",
+        "T06",
+        "T07",
+        "T08"
+      ]
+    },
+    {
+      "id": "O04",
+      "at": "10:21",
+      "role": "R02",
+      "summary": "신규 작업 즉시 차단·기존 결과 확인, 30일 시작·최소 항목 R01 공통 결정 요청",
+      "topics": [
+        "T02"
+      ]
+    },
+    {
+      "id": "O05",
+      "at": "10:25",
+      "role": "R03",
+      "summary": "30일 시작·보존 목록·DELETED 만료·최소 키 예외",
+      "topics": [
+        "T02"
+      ]
+    },
+    {
+      "id": "O06",
+      "at": "10:29 (10:30 수정)",
+      "role": "R03",
+      "summary": "approved/activated, 롤업 모형 22건, 회당 시간 필드 확정",
+      "topics": [
+        "T03",
+        "T05",
+        "T06",
+        "T07",
+        "T08"
+      ]
+    },
+    {
+      "id": "O07",
+      "at": "10:37",
+      "role": "R04",
+      "summary": "17시 흐름·처리·시퀀스·브라우저 산출물 갱신 예정, 체크리스트 요청; v0.11 직접 ACK로 간주 안 함",
+      "topics": [
+        "T03",
+        "T04",
+        "T06",
+        "T07",
+        "T08"
+      ]
+    },
+    {
+      "id": "O08",
+      "at": "별도 채널 사용자 전달 (정확 시각 미확인)",
+      "role": "R03",
+      "summary": "ST03 failed 제품 승인, H1~H9 유지·별도 Problem, save_token 64자/임시 구조, 60분 경로, AccessState/EvidenceBinding, 실제 레슨-등록 FK 없음/주입 훅, 합성 SQLite 검증",
+      "topics": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T07",
+        "T08"
+      ]
+    }
+  ],
+  "policy_changes": [
+    {
+      "id": "CP-07",
+      "status": "WORKING_AMENDMENT",
+      "principle": "CP-07 / ST03: accepted goal only. Before ENDED: UNDETERMINED. For terminal mutation, all required predicates and exact qualified causal effects confirmed => CONFIRMED; actual attempt and at least one required terminal unmet predicate independently proven (including exact nonoccurrence and no delayed effect where required) => FAILED, even if another required effect remains UNKNOWN; retain those unresolved claims separately. NOT_REACHED only with positive nonreach/no partial effect proof for the entire requested effect scope. Otherwise UNKNOWN. READ has independent exact query and completion/terminal nonachievement proof; no-change completion remains HOLD. No target status, button click, guide, or receipt substitutes for the actual requested effect. ST07/08/09/10 separate; approved=qualified obs.review APPROVED, activated=qualified obs.operation ACTIVE, not platform approval or activation command authority. Aggregate only ended accepted goals, all_accepted_terminal iff accepted_count>0 and running_count=0. Preserve partial effects, never reopen or auto replay; late proof updates exact observation/effect and only qualifies original terminal UNKNOWN for result amendment.",
+      "source": [
+        "O03",
+        "O06",
+        "O08"
+      ]
+    },
+    {
+      "id": "CP-11",
+      "status": "WORKING_AMENDMENT",
+      "principle": "CP-11 / LESSON_RETIRE only: valid exact owner/impact/version/explicit approval and same canonical/owner/lesson locks as admission. Existing active accepted work is affected_refs, not a blocker by itself. A confirmed reservation fences competing new use; reject stale/unsafe/unapproved requests without mutation; processing unknown keeps own exact fence. Before COMMITTED acceptance protect immutable approved input and necessary refs, not require accepted work to end. Atomic ACTIVE→DELETING + receipt + prohibition of new draft/latest/reprepare/ordinary management/admission or new material references for that lesson; only affected unaccepted candidates end/invalidate. Existing accepted work may finish under original frozen scope and unchanged authority/security/permit/claim checks; actual loss of rights blocks precise effects immediately. No new scope, retry, session extension or external delete. Stored authorized result/history/receipt reads and qualified exact original result verification remain allowed. DELETED requires safe logical closure (no in-flight use requiring active lesson; exact refs and retained evidence protected; verified logical cleanup), not 30-day expiry or physical disposal. Account retirement, unlink and external delete retain their separate existing rules.",
+      "source": [
+        "O01",
+        "O02",
+        "O04",
+        "O05",
+        "O08"
+      ]
+    },
+    {
+      "id": "CP-12",
+      "status": "WORKING_AMENDMENT",
+      "principle": "CP-12 / lesson retirement result-check retention candidate: 30 days (30*24 hours UTC) from max(valid retirement acceptance, all affected accepted goal safe termination, every unresolved original effect result resolution OR recorded delivery of exact permitted direct-confirmation guidance). No accepted work => acceptance. If any required accepted work/verification is still open or exact handoff not established, no start. Direct guide delivery is not result confirmation, not authorization or fence release. Retain minimum frozen approved inputs, exact owner/work/goal/effect/target and field-level last-confirmed value, result and correlated evidence refs, necessary material/claim and command key records. Retire ordinary lesson body/draft and unused material refs from access immediately; do not retain whole historical copies; prune unneeded data safely, at latest ordinary expiry where no protection reason. At expiry, recheck exact refs, unresolved/delayed effect fences, replay window, ownership, legal/backup/security obligations; purge only eligible information with actual disposal proof. Protect minimal canonical effect/command keys even across new request keys while risk persists; documented justification and periodic reassessment, no unrestricted indefinite full-body retention. Physical purge not enabled by candidate; authentication credentials/session follow CP-14 immediate fence/disposal, not 30-day retention. Ordinary active owner may read retained work/history by exact scope only, not restore retired lesson or grant post-account-retirement access.",
+      "source": [
+        "O01",
+        "O02",
+        "O04",
+        "O05",
+        "O08"
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "id": "T01",
+      "title": "3종 저장/실제 관계",
+      "decision": "KEEP + VERIFY",
+      "owners": [
+        "R02",
+        "R03"
+      ],
+      "refs": [
+        "ADR-004",
+        "CP-10",
+        "A11",
+        "A12",
+        "A18",
+        "TX01B",
+        "TX04A",
+        "IF-02"
+      ],
+      "rule": "v0.11 9관계 후보, lessons.copies 독립 key patch; exact owner/target/binding/field anchors, same row CAS under lock. works(owner_id,lesson_id) FK as canonical association; no hook or migration-only table as product authority. R03 separated SQLite table tests are reused cases, not PG proof. Physical selection only after concurrency, refs, load and migration.",
+      "gate": "PG exact-row test, target scope and field provenance, FK/transition verification"
+    },
+    {
+      "id": "T02",
+      "title": "삭제 및 30일 보존",
+      "decision": "AMEND",
+      "owners": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05"
+      ],
+      "refs": [
+        "CP-11",
+        "CP-12",
+        "A26",
+        "A27",
+        "TX05A",
+        "TX04A",
+        "IF-02",
+        "IF-08"
+      ],
+      "rule": "Adopt safe new-use block and 30-day default as working policy; preserve original work and proof, separate logical DELETED from purge; protect unresolved effect/key. R03 proposed DELETED at 30 days; working candidate differs and requires direct confirmation. No proof of legal suitability.",
+      "gate": "R01 final policy signoff, R02/R03 ref/lock and retention implementation, R04 result path, R05 exact safe verification, law/backup review"
+    },
+    {
+      "id": "T03",
+      "title": "준비 필드/원본 보존",
+      "decision": "AMEND",
+      "owners": [
+        "R02",
+        "R03",
+        "R04",
+        "R05"
+      ],
+      "refs": [
+        "CP-10",
+        "U09-03",
+        "IF-03",
+        "IF-04",
+        "IF-07"
+      ],
+      "rule": "R03 legacy Issue field concrete /packages/0/minutes_per_session, code invalid, blocking true, message 회당 수업 시간을 확인해 주세요.; native field_path same, field_key platform.packages, gate INFORMATION. 60 remains, 200000 total, 50000 derived only. No change of shared Error/H1–H9. Mock constraint only.",
+      "gate": "R02 prepare change, R03 pass-through, R04 browser; actual platform 60 validity HOLD"
+    },
+    {
+      "id": "T04",
+      "title": "초안 충돌/복원/키",
+      "decision": "KEEP + AMEND ADAPTER",
+      "owners": [
+        "R02",
+        "R03",
+        "R04"
+      ],
+      "refs": [
+        "A10",
+        "A11",
+        "A12",
+        "A13",
+        "A15",
+        "TX01B",
+        "IF-01",
+        "IF-02",
+        "IF-07"
+      ],
+      "rule": "Native nonempty opaque save_token 1–64, last_save_token iff DRAFT, same transaction content/gen/token; clear on discard. Existing command_records exact request receipt authority, not same body, do not silently rotate token/generation on no-change. R03 legacy no-receipt semantics and legacy null migration separate. Exact DraftBasisConflict to STALE_REVISION Problem(conflicts,has_open_draft), re-read current basis before rebase, keep local 220000 and server 200000, explicit select, no auto merge. R04 3s/30s and local deletion after logout/success proposed, HOLD01 not activated.",
+      "gate": "IF direct token/receipt and edit_id monotonicity, migration, PG/HTTP/browser; no new table for compatibility"
+    },
+    {
+      "id": "T05",
+      "title": "플랫폼 목표/롤업",
+      "decision": "AMEND",
+      "owners": [
+        "R02",
+        "R03",
+        "R04",
+        "R05"
+      ],
+      "refs": [
+        "CP-07",
+        "ST02",
+        "ST03",
+        "ST07",
+        "ST08",
+        "ST09",
+        "ST10",
+        "U12",
+        "IF-04",
+        "IF-05",
+        "IF-08"
+      ],
+      "rule": "ST03 FAILED already in v0.11; product three-state change required. Rollup CP-07; approved/activated report observations, no new executable platform approval effect; ACTIVATE only actual explicitly authorized provider action. Preserve 34+8, SX02 exact external draft submit is conditional HOLD. 7 platform effects mapped to existing goals; new approval/publication/dates/operation status separate.",
+      "gate": "R03 product contract diff and regression authorization; exact provider proof/allowed path HOLD"
+    },
+    {
+      "id": "T06",
+      "title": "직접 제출/표시",
+      "decision": "KEEP + AMEND",
+      "owners": [
+        "R03",
+        "R04",
+        "R05"
+      ],
+      "refs": [
+        "U08",
+        "U11",
+        "U12",
+        "W05",
+        "IF-01",
+        "IF-05",
+        "IF-08"
+      ],
+      "rule": "Ready is not acceptance, attempt or result; guide click not evidence; unaccepted no ST03 result, zero accepted not terminal, partially accepted count separate. Verified direct guide only; external action and exact proof distinct, uncontrolled user action not system one-shot guarantee.",
+      "gate": "UI/HTTP and allowed direct path, no external action activation"
+    },
+    {
+      "id": "T07",
+      "title": "외부 권한/증거/정리",
+      "decision": "KEEP + MAP",
+      "owners": [
+        "R02",
+        "R03",
+        "R04",
+        "R05"
+      ],
+      "refs": [
+        "U06",
+        "U07",
+        "U11",
+        "U12",
+        "IF-04",
+        "IF-05",
+        "IF-06"
+      ],
+      "rule": "Native AccessProjection/EvidenceBinding correspondences not new persisted copies. Candidate id never target authority; exact owner/environment/account/native target/binding+work/goal/effect/attempt and observed field/order/proof. Access block separate from usability and cleanup; failed revoke => PENDING with cleanup_issue FAILED, not DISPOSED. No credential in payload, no unauthorized session reuse.",
+      "gate": "R05 platform proof and real runtime, R03 product implementation, R04 UI; H02/H06/H07 remain"
+    },
+    {
+      "id": "T08",
+      "title": "오류/미확인/전환",
+      "decision": "KEEP + AMEND",
+      "owners": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05"
+      ],
+      "refs": [
+        "CP-02",
+        "CP-03",
+        "CP-07",
+        "U14",
+        "IF-08"
+      ],
+      "rule": "H1–H9 and closed common Error preserved, lesson-specific Problem only. Internal acceptance uncertain vs external effect unknown vs query failure separate. Exact durable reservation before write, no automatic replay; delayed proof only exact, fresh write only verified absence/no delay + new approval/acceptance. Keep rejected/approval_invalid blockers distinct, not blanket empty impact blockers for other operations.",
+      "gate": "Product diff, exact backward compatibility, IF direct ACK, tests"
+    }
+  ],
+  "platform_map": [
+    [
+      "PL01",
+      "크몽",
+      "SUBMIT and required saved field proof; obs.review/visibility distinct; SX02 HOLD"
+    ],
+    [
+      "PL02",
+      "탈잉",
+      "SUBMIT, approval/publication, schedule child ADD_RELATION, obs.operation independent"
+    ],
+    [
+      "PL03",
+      "숨고",
+      "ADD_RELATION and SAVE separate; shared profile safety"
+    ],
+    [
+      "PL04",
+      "프람피",
+      "ADD_RELATION and SAVE separate; exact field relation"
+    ],
+    [
+      "PL05",
+      "뮬",
+      "new POST/PUBLISH vs same-post BUMP; bump HOLD"
+    ],
+    [
+      "PL06",
+      "힙합플레이야",
+      "exact new post id and actual publication"
+    ],
+    [
+      "PL07",
+      "힙합LE",
+      "direct guide only where verified; actual posting proof independent"
+    ]
+  ],
+  "interfaces": [
+    {
+      "id": "IF-01",
+      "provider": "R03",
+      "consumers": [
+        "R04"
+      ],
+      "topics": [
+        "T04",
+        "T06",
+        "T08"
+      ],
+      "contract": "H1–H9 unchanged; Problem/draft/current read + receipt; ST03/zero accepted/partial outcome, direct and cleanup display",
+      "status": "DIRECT_ACK_PENDING"
+    },
+    {
+      "id": "IF-02",
+      "provider": "R02",
+      "consumers": [
+        "R03"
+      ],
+      "topics": [
+        "T01",
+        "T02",
+        "T04"
+      ],
+      "contract": "owner lesson-work FK, same-row key patch, CAS, retirement/admission race and protected refs; token/command migration",
+      "status": "DIRECT_ACK_PENDING"
+    },
+    {
+      "id": "IF-03",
+      "provider": "R02",
+      "consumers": [
+        "R03"
+      ],
+      "topics": [
+        "T03"
+      ],
+      "contract": "source+rule+typed values/provenance, concrete field issue mapping and no overwrite",
+      "status": "DIRECT_ACK_PENDING"
+    },
+    {
+      "id": "IF-04",
+      "provider": "R05",
+      "consumers": [
+        "R02"
+      ],
+      "topics": [
+        "T03",
+        "T05",
+        "T07"
+      ],
+      "contract": "7 exact targets, native field/semantic units and allowed evidence; candidate vs verified",
+      "status": "DIRECT_ACK_PENDING"
+    },
+    {
+      "id": "IF-05",
+      "provider": "R05",
+      "consumers": [
+        "R03"
+      ],
+      "topics": [
+        "T05",
+        "T06",
+        "T07",
+        "T08"
+      ],
+      "contract": "exact frozen effects/attempt/proof, observed ST08/ST10 vs command, unknown fence/partial",
+      "status": "DIRECT_ACK_PENDING"
+    },
+    {
+      "id": "IF-06",
+      "provider": "R05",
+      "consumers": [
+        "R03",
+        "R04"
+      ],
+      "topics": [
+        "T07"
+      ],
+      "contract": "account, permission, current generation, block/disposal, viewer same-origin/secret boundary",
+      "status": "DIRECT_ACK_PENDING"
+    },
+    {
+      "id": "IF-07",
+      "provider": "R02",
+      "consumers": [
+        "R04"
+      ],
+      "topics": [
+        "T03",
+        "T04"
+      ],
+      "contract": "60min retained, inline field, current vs local 20/22, exact token/selection",
+      "status": "DIRECT_ACK_PENDING"
+    },
+    {
+      "id": "IF-08",
+      "provider": "R03",
+      "consumers": [
+        "R02",
+        "R04",
+        "R05"
+      ],
+      "topics": [
+        "T02",
+        "T05",
+        "T06",
+        "T08"
+      ],
+      "contract": "terminal ST03 4 states, historical read, evidence/unknown/no replay and retirement retention",
+      "status": "DIRECT_ACK_PENDING"
+    }
+  ],
+  "implementation_gaps": [
+    "Existing product goal_verdict 3-state to 4 terminal states incl failed; no actual product change here",
+    "Legacy Issue→native PreparationIssue and message catalog/field alignment; H1–H9 and shared Error unchanged",
+    "R03 separate temporary tables, hook for lesson-registration; actual candidate works.lesson_id association, v0.11 DDL/JSON patch and PG lock/load validation pending",
+    "R03 AccessState/EvidenceBinding missing in product; exact proof/rights fields and read limits pending",
+    "R03 OpenAPI Impact blockers property legacy text conflict; active work not blocker but actual unsafe dependency still blocker; harmonize with native ImpactView",
+    "R03 old no-receipt autosave vs v0.11 exact immutable receipt; equal body not command proof; direct IF and migration decision pending",
+    "R04 browser interaction/prototype not yet supplied"
+  ],
+  "active": {
+    "contract": "contract-v01.json",
+    "unchanged_source": {
+      "contract": "r01-independent-purpose-first-v11.json",
+      "ddl": "r02-independent-native-schema-v11.sql",
+      "dictionary": "r02-independent-native-dictionary-v11.json",
+      "structures": "r02-independent-native-structures-v11.json",
+      "exchange": "r01-independent-native-schema-v11.json",
+      "trace": "r01-independent-native-trace-v11.json",
+      "operations": "r01-independent-operations-evaluation-v01.json",
+      "human_review": "R01-INDEPENDENT-FINAL-DESIGN-V11.md",
+      "validation": "r01-independent-final-validation-v11.json",
+      "replay": "r01-independent-u15-final-check.cjs",
+      "work_units": "r01-independent-semantic-work-units-v01.json",
+      "transition": "R01-INDEPENDENT-TRANSITION-BOUNDARY-V11.md"
+    },
+    "source_commit": "a478488e00cef99276b5478e05154b44ab4c2549",
+    "materialization": "Exact v0.11 source loaded and targeted guard/binding/transaction/metadata replacements applied; source trace and physical enforcement not regenerated; no final consolidated schema claim.",
+    "patched_paths": [
+      "/id",
+      "/base",
+      "/status",
+      "/active_files",
+      "/remaining",
+      "/validation",
+      "/deletion_access_cleanup_boundary/bindings/conflict",
+      "/deletion_access_cleanup_boundary/bindings/lesson",
+      "/deletion_access_cleanup_boundary/bindings/retention",
+      "/deletion_access_cleanup_boundary/bindings/impact",
+      "/routes/31/guard",
+      "/routes/30/guard",
+      "/transactions/6/atomic",
+      "/routes/0/guard",
+      "/routes/1/guard",
+      "/routes/3/guard",
+      "/routes/15/guard",
+      "/routes/16/guard",
+      "/routes/17/guard",
+      "/routes/4/guard",
+      "/routes/5/guard",
+      "/routes/21/guard",
+      "/routes/29/guard",
+      "/routes/19/guard",
+      "/routes/22/guard",
+      "/transactions/5/atomic",
+      "/transactions/4/atomic",
+      "/result_observation_applied_boundary/bindings/result",
+      "/result_observation_applied_boundary/bindings/claim_release",
+      "/external_effect_read_direct_execution_boundary/bindings/0/effect",
+      "/information_preparation_and_reuse_boundary/bindings/2/effect",
+      "/error_followup_operations_boundary/bindings/unknown",
+      "/error_followup_operations_boundary/bindings/history",
+      "/error_followup_operations_boundary/bindings/followup"
+    ],
+    "counts": {
+      "relations": 9,
+      "columns": 97,
+      "routes": 40,
+      "logical_ui_contexts": 8,
+      "panels": 4,
+      "logical_components": 11,
+      "minimum_proven": false,
+      "exchange_contracts": 40
+    }
+  },
+  "holds": {
+    "H01": "auto retry inactive",
+    "H02": "SNS/re-auth/actual access and session disposal evidence",
+    "H03": "withdrawal UX/API conditional",
+    "H04": "CP-11/12 candidate; final R01 acceptance + direct IF, legal/backup/actual purge/PG HOLD",
+    "H05": "operations alerts/access/retention HOLD",
+    "H06": "all external 34+8 actual support/allowance/readback + no-change HOLD",
+    "H07": "all eight IF direct ACK/actual tests pending",
+    "HOLD01": "conditional local recovery inactive"
+  },
+  "verification": {
+    "scope": "Executed in connector JS against pinned source; selected semantic pure-function cases and structural reference checks only; no SQL concurrency/HTTP/browser/provider/production tests. Independent prior 1286/1286 not rerun.",
+    "model": {
+      "total": 46,
+      "passed": 46,
+      "results": [
+        {
+          "id": "R01",
+          "fn": "rollup",
+          "expected": "CONFIRMED",
+          "actual": "CONFIRMED",
+          "pass": true
+        },
+        {
+          "id": "R02",
+          "fn": "rollup",
+          "expected": "UNKNOWN",
+          "actual": "UNKNOWN",
+          "pass": true
+        },
+        {
+          "id": "R03",
+          "fn": "rollup",
+          "expected": "FAILED",
+          "actual": "FAILED",
+          "pass": true
+        },
+        {
+          "id": "R04",
+          "fn": "rollup",
+          "expected": "NOT_REACHED",
+          "actual": "NOT_REACHED",
+          "pass": true
+        },
+        {
+          "id": "R05",
+          "fn": "rollup",
+          "expected": "UNKNOWN",
+          "actual": "UNKNOWN",
+          "pass": true
+        },
+        {
+          "id": "R06",
+          "fn": "rollup",
+          "expected": "UNKNOWN",
+          "actual": "UNKNOWN",
+          "pass": true
+        },
+        {
+          "id": "R07",
+          "fn": "rollup",
+          "expected": null,
+          "actual": null,
+          "pass": true
+        },
+        {
+          "id": "R08",
+          "fn": "rollup",
+          "expected": "UNDETERMINED",
+          "actual": "UNDETERMINED",
+          "pass": true
+        },
+        {
+          "id": "R09",
+          "fn": "rollup",
+          "expected": "UNKNOWN",
+          "actual": "UNKNOWN",
+          "pass": true
+        },
+        {
+          "id": "R10",
+          "fn": "rollup",
+          "expected": "UNKNOWN",
+          "actual": "UNKNOWN",
+          "pass": true
+        },
+        {
+          "id": "R11",
+          "fn": "rollup",
+          "expected": "CONFIRMED",
+          "actual": "CONFIRMED",
+          "pass": true
+        },
+        {
+          "id": "R12",
+          "fn": "rollup",
+          "expected": "UNKNOWN",
+          "actual": "UNKNOWN",
+          "pass": true
+        },
+        {
+          "id": "R13",
+          "fn": "rollup",
+          "expected": "CONFIRMED",
+          "actual": "CONFIRMED",
+          "pass": true
+        },
+        {
+          "id": "D01",
+          "fn": "clock",
+          "expected": 10,
+          "actual": 10,
+          "pass": true
+        },
+        {
+          "id": "D02",
+          "fn": "clock",
+          "expected": 10,
+          "actual": 10,
+          "pass": true
+        },
+        {
+          "id": "D03",
+          "fn": "clock",
+          "expected": 12,
+          "actual": 12,
+          "pass": true
+        },
+        {
+          "id": "D04",
+          "fn": "clock",
+          "expected": null,
+          "actual": null,
+          "pass": true
+        },
+        {
+          "id": "D05",
+          "fn": "clock",
+          "expected": 17,
+          "actual": 17,
+          "pass": true
+        },
+        {
+          "id": "D06",
+          "fn": "clock",
+          "expected": null,
+          "actual": null,
+          "pass": true
+        },
+        {
+          "id": "D07",
+          "fn": "clock",
+          "expected": 20,
+          "actual": 20,
+          "pass": true
+        },
+        {
+          "id": "D08",
+          "fn": "purge",
+          "expected": false,
+          "actual": false,
+          "pass": true
+        },
+        {
+          "id": "D09",
+          "fn": "purge",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "id": "D10",
+          "fn": "purge",
+          "expected": false,
+          "actual": false,
+          "pass": true
+        },
+        {
+          "id": "D11",
+          "fn": "purge",
+          "expected": false,
+          "actual": false,
+          "pass": true
+        },
+        {
+          "id": "D12",
+          "fn": "purge",
+          "expected": false,
+          "actual": false,
+          "pass": true
+        },
+        {
+          "id": "D13",
+          "fn": "purge",
+          "expected": false,
+          "actual": false,
+          "pass": true
+        },
+        {
+          "id": "D14",
+          "fn": "retirement",
+          "expected": "DELETING",
+          "actual": "DELETING",
+          "pass": true
+        },
+        {
+          "id": "D15",
+          "fn": "retirement",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "pass": true
+        },
+        {
+          "id": "D16",
+          "fn": "retirement",
+          "expected": "HOLD",
+          "actual": "HOLD",
+          "pass": true
+        },
+        {
+          "id": "S01",
+          "fn": "saveOutcome",
+          "expected": "REPLAY",
+          "actual": "REPLAY",
+          "pass": true
+        },
+        {
+          "id": "S02",
+          "fn": "saveOutcome",
+          "expected": "CONFLICT",
+          "actual": "CONFLICT",
+          "pass": true
+        },
+        {
+          "id": "S03",
+          "fn": "saveOutcome",
+          "expected": "NO_CHANGE",
+          "actual": "NO_CHANGE",
+          "pass": true
+        },
+        {
+          "id": "S04",
+          "fn": "saveOutcome",
+          "expected": "CONFLICT",
+          "actual": "CONFLICT",
+          "pass": true
+        },
+        {
+          "id": "S05",
+          "fn": "saveOutcome",
+          "expected": "CONFLICT",
+          "actual": "CONFLICT",
+          "pass": true
+        },
+        {
+          "id": "S06",
+          "fn": "saveOutcome",
+          "expected": "WRITE",
+          "actual": "WRITE",
+          "pass": true
+        },
+        {
+          "id": "S07",
+          "fn": "saveOutcome",
+          "expected": "WAIT_RESULT",
+          "actual": "WAIT_RESULT",
+          "pass": true
+        },
+        {
+          "id": "A01",
+          "fn": "updateFact",
+          "expected": {
+            "price": 240000,
+            "status": "submitted"
+          },
+          "actual": {
+            "price": 240000,
+            "status": "submitted"
+          },
+          "pass": true
+        },
+        {
+          "id": "A02",
+          "fn": "updateFact",
+          "expected": {
+            "price": 240000,
+            "status": "draft"
+          },
+          "actual": {
+            "price": 240000,
+            "status": "draft"
+          },
+          "pass": true
+        },
+        {
+          "id": "A03",
+          "fn": "updateFact",
+          "expected": {
+            "price": 240000,
+            "status": "draft"
+          },
+          "actual": {
+            "price": 240000,
+            "status": "draft"
+          },
+          "pass": true
+        },
+        {
+          "id": "A04",
+          "fn": "updateFact",
+          "expected": {
+            "price": 240000,
+            "status": "draft"
+          },
+          "actual": {
+            "price": 240000,
+            "status": "draft"
+          },
+          "pass": true
+        },
+        {
+          "id": "A05",
+          "fn": "updateFact",
+          "expected": {
+            "price": 240000,
+            "status": "draft"
+          },
+          "actual": {
+            "price": 240000,
+            "status": "draft"
+          },
+          "pass": true
+        },
+        {
+          "id": "X01",
+          "fn": "canWrite",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "id": "X02",
+          "fn": "canWrite",
+          "expected": false,
+          "actual": false,
+          "pass": true
+        },
+        {
+          "id": "X03",
+          "fn": "canWrite",
+          "expected": false,
+          "actual": false,
+          "pass": true
+        },
+        {
+          "id": "X04",
+          "fn": "canWrite",
+          "expected": false,
+          "actual": false,
+          "pass": true
+        },
+        {
+          "id": "X05",
+          "fn": "canWrite",
+          "expected": false,
+          "actual": false,
+          "pass": true
+        }
+      ],
+      "replay": "check-v01.cjs",
+      "cli": "not independently run"
+    },
+    "structural": {
+      "total": 18,
+      "passed": 18,
+      "results": [
+        {
+          "id": "ST01",
+          "pass": true
+        },
+        {
+          "id": "ST02",
+          "pass": true
+        },
+        {
+          "id": "ST03",
+          "pass": true
+        },
+        {
+          "id": "ST04",
+          "pass": true
+        },
+        {
+          "id": "ST05",
+          "pass": true
+        },
+        {
+          "id": "ST06",
+          "pass": true
+        },
+        {
+          "id": "ST07",
+          "pass": true
+        },
+        {
+          "id": "ST08",
+          "pass": true
+        },
+        {
+          "id": "ST09",
+          "pass": true
+        },
+        {
+          "id": "ST10",
+          "pass": true
+        },
+        {
+          "id": "ST11",
+          "pass": true
+        },
+        {
+          "id": "ST12",
+          "pass": true
+        },
+        {
+          "id": "ST13",
+          "pass": true
+        },
+        {
+          "id": "ST14",
+          "pass": true
+        },
+        {
+          "id": "ST15",
+          "pass": true
+        },
+        {
+          "id": "ST16",
+          "pass": true
+        },
+        {
+          "id": "ST17",
+          "pass": true
+        },
+        {
+          "id": "ST18",
+          "pass": true
+        }
+      ]
+    },
+    "product_gate": "0 newly executed; independent 0/22 historical. R03 22 rollup model and SQLite/HTTP reported or code-inspected, not relabeled as integrated tests."
+  },
+  "next": [
+    "R02/R03 same-row PG/transaction, retained reference and migration validation",
+    "Update common state/behavior/trace and full schema with exact candidate policy; direct ACK on IF-02/03/04 then IF-01/07/05/06/08",
+    "R04 17:00 artifact review using checklist; run browser only after supplied",
+    "Final V01–V10 and actual product tests separately; no blanket approval"
+  ]
+}
