@@ -13,11 +13,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Immutable reference pins may be on retained branches.
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Compile projection tool
         run: python -m py_compile tools/project_docs.py
+      - name: Test immutable reference verification
+        run: python -m unittest discover -s tools -p test_reference_navigation.py -v
       - name: Validate canonical artifacts and projections
         run: python tools/project_docs.py --check
       - name: Check Markdown range syntax in submission and current design

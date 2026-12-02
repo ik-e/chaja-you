@@ -639,6 +639,65 @@ def validate_lesson_design_sources():
     return {ROOT / path for path in actual if path.endswith(".json")}
 
 
+def verify_git_pin(item):
+    """Check the exact committed blob, never the working-tree copy."""
+    require(item, ["commit", "path", "blob"], "reference pin")
+    if (not all(isinstance(item[key], str) and re.fullmatch(r"[0-9a-f]{40}", item[key])
+                for key in ("commit", "blob"))
+            or not isinstance(item["path"], str)
+            or not re.fullmatch(r"docs/[A-Za-z0-9_./-]+", item["path"])
+            or any(part in ("", ".", "..") for part in item["path"].split("/"))):
+        raise ValueError("reference_navigation: invalid pin")
+    target = item["commit"] + ":" + item["path"]
+    try:
+        commit_type = subprocess.check_output(
+            ["git", "cat-file", "-t", item["commit"]], cwd=ROOT,
+            text=True, encoding="ascii", stderr=subprocess.DEVNULL,
+        ).strip()
+        if commit_type != "commit":
+            raise ValueError(f"reference_navigation: expected commit {item['commit']}")
+        actual = subprocess.check_output(
+            ["git", "rev-parse", "--verify", target], cwd=ROOT,
+            text=True, encoding="ascii", stderr=subprocess.DEVNULL,
+        ).strip()
+        object_type = subprocess.check_output(
+            ["git", "cat-file", "-t", actual], cwd=ROOT,
+            text=True, encoding="ascii", stderr=subprocess.DEVNULL,
+        ).strip()
+    except subprocess.CalledProcessError as exc:
+        raise ValueError(
+            f"reference_navigation: missing pinned object {target}; fetch retained refs/history"
+        ) from exc
+    if actual != item["blob"]:
+        raise ValueError(f"reference_navigation: blob mismatch {target}")
+    if object_type != "blob":
+        raise ValueError(f"reference_navigation: expected blob {target}")
+
+
+def read_pinned_text(item):
+    verify_git_pin(item)
+    return subprocess.check_output(
+        ["git", "cat-file", "blob", item["blob"]], cwd=ROOT, encoding="utf-8"
+    )
+
+
+def verify_development_design_links(entries):
+    """Check the existing development manifest instead of duplicating its pins."""
+    development = json.loads(read_pinned_text(entries["development"]))
+    design = development["design"]
+    sha, path, pins = design["sha"], design["path"], design["pins"]
+    if not pins or len({pin["path"] for pin in pins}) != len(pins):
+        raise ValueError("reference_navigation: empty or duplicate development design pins")
+    for pin in pins:
+        if pin["ref"] != sha or not pin["path"].startswith(path):
+            raise ValueError("reference_navigation: mixed development design baseline")
+        verify_git_pin({"commit": pin["ref"], "path": pin["path"], "blob": pin["blob"]})
+    review = read_pinned_text(entries["detail_review"])
+    submission = read_pinned_text(entries["submission"])
+    if sha not in review or sha not in submission or design["review_baseline"] not in review:
+        raise ValueError("reference_navigation: design/development/submission baseline mismatch")
+
+
 def apply_reference_navigation(outputs, state):
     """Project fixed, observed navigation without changing execution authority."""
     navigation = state.get("reference_navigation")
@@ -658,11 +717,17 @@ def apply_reference_navigation(outputs, state):
                 or ".." in item["path"].split("/")
                 or not item["title"] or not item["status"]):
             raise ValueError("reference_navigation: invalid or duplicate source")
+        verify_git_pin(item)
+        for related in item.get("related", []):
+            require(related, ["title"], "related reference")
+            verify_git_pin(related)
         entries[item["role"]] = item
     required = {"planning", "assignment", "common_design", "evaluation",
                 "detail_review", "development", "submission", "independent_history"}
     if set(entries) != required:
         raise ValueError("reference_navigation: missing or unexpected source role")
+
+    verify_development_design_links(entries)
 
     def reference_rows(roles):
         for role in roles:
