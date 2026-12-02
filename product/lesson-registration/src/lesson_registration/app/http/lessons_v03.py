@@ -101,6 +101,19 @@ def register_lesson_v03_routes(app, api, *, owner, read_json):
         return await run(handler)
 
 
+def register_auth_routes(app, auth, *, owner, read_json):
+    """W03: one POST for OPEN, FINISH, REFRESH, CLOSE and STATUS (STATUS is stored-only, no I/O)."""
+    @app.post("/v1/access-contexts/authentication")
+    async def authenticate(request: Request):
+        identity = await owner(request)
+        body = await read_json(request)
+        try:
+            payload, status = await run_in_threadpool(lambda: auth.authenticate(identity, body))
+        except AppError as exc:
+            return _problem(exc)
+        return JSONResponse(payload, status_code=status)
+
+
 def register_work_routes(app, works, *, owner, read_json):
     """W01, W02, W05, W06 (preparation only)."""
     async def run(handler):

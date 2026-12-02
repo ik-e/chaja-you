@@ -401,8 +401,9 @@ class PgWorks:
     def _goal_view(self, work_id, goal, frozen=False, state=None):
         ended = goal["phase"] == "ENDED"
         intent = goal["intent"]
-        accepted = goal["phase"] == "ACCEPTED"
-        view = {"item": {"work_id": work_id, "goal_id": goal["goal_id"], "phase": goal["phase"],
+        phase = (state or {}).get("phase", goal["phase"])
+        accepted = phase in ("ACCEPTED", "EXECUTING", "VERIFYING")
+        view = {"item": {"work_id": work_id, "goal_id": goal["goal_id"], "phase": phase,
                          "accepted": accepted},
                 "intent": intent, "disposition": goal["disposition"],
                 "access": {"availability": "UNVERIFIED" if "external_account_id" in intent else "NOT_REQUIRED"}}
@@ -411,6 +412,8 @@ class PgWorks:
             for key in ("effects", "read_execution"):
                 if key in (state or {}):
                     view[key] = state[key]
+            if (state or {}).get("held_reason"):
+                view["next_action"] = state["held_reason"]
             return view
         if goal["disposition"] == "EXCLUDED":
             view["reason_code"] = "PREPARATION_ENDED" if ended else "USER_EXCLUDED"

@@ -56,7 +56,7 @@ def goal(goal_key="soomgo.list", platform="PL02", operation="REGISTER"):
     base = {"platform_id": platform, "goal_key": goal_key, "operation": operation}
     if operation == "READ":
         return {**base, "query": {"purpose": "STATUS", "route": "PUBLIC", "paths": ["/x"],
-                                  "locator": {"kind": "URL", "value": "https://example.invalid/x"}}}
+                                  "locator": "https://example.invalid/x"}}
     return {**base, "target": {"kind": "NEW", "new_slot": "main", "path": "/product"}}
 
 

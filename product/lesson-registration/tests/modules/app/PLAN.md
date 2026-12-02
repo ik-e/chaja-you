@@ -365,3 +365,17 @@ uv run --locked --python 3.12 python dev.py test r03-app    # independent bootst
 - 잠금 순서(R02 IF 협의용): 계정 공유 잠금 → 명령 기록 행 → 외부 계정 공유 잠금 확인 → 레슨 행(FOR UPDATE) → 업무 행(FOR UPDATE). 4단계 W02도 같은 순서로 바꿨다(기존에는 업무 → 레슨). 관리 종료(8단계)도 레슨을 먼저 잠가야 한다.
 - 시험(PostgreSQL 14.24): 전체·부분·0건 수락, 정보 목표의 info digest·LATEST 변경, READ_REQUEST와 종류 불일치, 요청 검증·소유자 격리·CAS, 같은 키 6개 동시 요청 1회 반영, 다른 키 4개 경합 시 1건만 수락, 레슨을 잠근 관리 종료가 커밋되기 전까지 수락이 대기하다 INVALID_PHASE로 거절됨, HTTP 왕복. 응답은 AcceptanceResult·WorkView·Problem 스키마로 검증. 기존 272건과 3단계·4단계 시험도 통과.
 - 미완: 승인 후 실행 허가·인증 확인(권한, 접근 만료)은 6단계. A15가 WORK_ACCEPT를 조회하는 기능은 아직 없다(A15는 3단계 명령 3종만). 다음 단계에서 추가한다. 실제 승인 후 분리 승인 단계(H03)는 설계상 HOLD.
+
+## 2026-12-02 · 6단계 업무 실행 및 인증 (W03, 실행기)
+
+고정 설계 RB-03 d81081486b7f14b277c367d5b1fdac882022b247. 새 코드는 PostgreSQL만 사용하고 기존 SQLite 코드는 건드리지 않는다. R05 실제 모듈은 아직 없어 MOCK 포트로 구현했다(`remote/README.md`: 구현 미배정).
+
+- 인증: `store/pg_auth.py`(PgAuth), `POST /v1/access-contexts/authentication`(OPEN·FINISH·REFRESH·CLOSE·STATUS). `access_contexts`에 generation·phase(scope.auth_phase)·만료·차단·정리 상태를 저장한다. 세션 15분, 뷰어 grant 5분. grant는 OPEN·REFRESH 신규 성공에서만 한 번 반환하고 DB에는 SHA-256만 저장한다. 영수증·이력·재전송 응답에는 grant가 없다. STATUS는 저장값만 읽고 R05를 호출하지 않는다.
+- R05 포트(I3, 주입): `runtime.open(request)`, `runtime.verify(request)`. 둘 다 DB 트랜잭션 밖에서 호출하고 트랜잭션에서는 정확한 access_id·generation에 결과만 기록한다. 인증 성공(VERIFIED)은 계정 일치와 권한을 따로 판정한다. 기대 계정이 다르면 BLOCKED(ACCOUNT_MISMATCH). 인증 전용(ACCOUNT_LINK) 접근은 항상 permission NOT_APPLICABLE이라 변경 실행 권한이 되지 않는다. READ 목표는 GRANTED 없이 NOT_APPLICABLE로 허용한다.
+- 새 OPEN은 같은 컨텍스트의 이전 generation을 CLOSED로 차단하고 새 generation을 만든다. 차단·만료·닫힘 generation은 복구하지 않는다. 관리 종료(DELETING) 레슨은 새 OPEN·FINISH·REFRESH를 막고 CLOSE는 허용한다. 수락된 업무에는 WORK_GOAL 인증을 새로 열 수 없다.
+- 접근 철회: `PgAuth.revoke(owner, access_id)` 즉시 BLOCKED. 대기 중인 다른 명령과 무관하다. 외부 철회 API(A31 등)는 8단계에서 연결한다.
+- 실행: `store/pg_exec.py`(PgExecution.dispatch)는 내부 작업자 서비스이고 클라이언트 경로가 없다. 목표마다 (1) 별도 트랜잭션에서 접근·권한을 다시 확인하고 목표를 EXECUTING으로 선점(attempt UNKNOWN, claim_id)한 뒤 (2) 잠금 밖에서 실행기(I4, 주입 MOCK)를 호출하고 (3) 별도 트랜잭션에서 정확한 claim_id만 VERIFYING으로 기록한다. 선점은 목표당 한 번이라 동시 실행·재실행이 없다. 선점 뒤 실패나 예외는 attempt UNKNOWN으로 남고 다시 실행하지 않는다.
+- 접근이 없거나 만료·철회됐거나 변경 권한이 DENIED면 목표를 소모하지 않고 ACCEPTED로 두며 held_reason(AUTH_REQUIRED, PERMISSION_DENIED)을 기록한다. 이후 새로 인증하면 같은 목표를 실행할 수 있다. 조회(READ)와 변경(EFFECT)은 요청 종류가 다르다.
+- 잠금 순서는 5단계와 같다(계정 → 명령 → 레슨 → 업무 → 접근 행). 실행은 업무 행만 잠근다.
+- 시험(PostgreSQL 14.24): 인증 7건, 실행 7건, HTTP 1건 추가(AuthResponse·WorkView·Problem 스키마 검증). 4개 동시 dispatch에서 실행기 호출 1회. 기존 272건과 앞 단계 시험 통과.
+- 미완: 결과 판정(성공·실패·부분 효과·결과 불명), 오류 이력, 불명 상태 자동 재실행 차단 정책은 7단계. 선점 후 작업자 중단 시 EXECUTING 복구 정책(UNKNOWN 판정)은 7단계. 실행기 호출 직전 접근 재확인과 세션 만료 중간 처리는 R05 모듈 연결 때 정한다. A15의 AUTH_*·WORK_ACCEPT 조회는 아직 없다.
