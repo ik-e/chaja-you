@@ -312,3 +312,15 @@ uv run --locked --python 3.12 python dev.py test r03-app    # independent bootst
 - 기존 실행: `dev.py doctor` 통과, `dev.py smoke`의 7개 bootstrap replay 통과, `dev.py test r03-app` 272건 통과. `dev.py serve api --port 8765` 기동 후 MOCK 헤더를 넣은 `GET /v1/sources`는 HTTP 200 및 합성 원본 1건을 반환했다. 서버는 확인 후 종료했다. 이는 제품 전체 수용 시험이나 외부 플랫폼 실험이 아니다.
 - 다음 구현 순서(제안): 2단계에서 실제 PostgreSQL 접속/트랜잭션/공통 오류/영수증 기반을 먼저 만들고, 3단계에서 레슨 저장·조회·확정·폐기를 연결한다. 이후 R02 준비, 승인/수락, R05 MOCK 실행, 결과/복구, 관리 종료, R02·R04·R05 통합, R01 배포 인계 순서로 진행한다. 각 단계는 해당 활성 TASK와 담당 인터페이스를 확인하고 시작한다.
 - 1단계 판정: 로컬 MOCK 개발환경 준비 및 기존 서버/시험 실행 확인 완료. PostgreSQL 제품 저장 기반과 신규 기능 구현은 미착수.
+
+## 2026-12-02 · 2단계 PostgreSQL 저장 기반
+
+사용자가 현재 지시로 R03 로컬 MOCK 구현 착수를 허용했다. 고정 설계는 RB-03 d81081486b7f14b277c367d5b1fdac882022b247이다.
+
+- 구현 진입점은 app/store/postgres.py의 PostgresStore이다. 고정 DDL을 적용한 DB의 DSN을 전달한다. transaction()이 연결·commit/rollback·잠금 제한시간을 관리하고 DB 예외를 AppError로 변환한다.
+- execute_command()는 신뢰된 인증 소유자·종류·원본 키·입력·대상 범위를 받는다. DB 전용 callback과 영수증을 같은 트랜잭션에 저장한다. 현재 권한 확인 후 과거 영수증을 먼저 찾고 새 명령에만 callback의 자원 상태 검사를 수행한다. callback의 commit과 외부 I/O는 금지한다.
+- require_lesson()은 소유자 조건과 행 잠금을 적용한다. command_result()는 소유자별 영수증을 조회한다. 현재값은 별도 자원 조회로 받는다.
+- psycopg[binary]==3.2.10을 R03 로컬 시험 의존성으로 선택하고 PostgreSQL 14.24에서 검증했다. 팀 공통 버전·driver 채택은 R02 협의 항목이다.
+- 저장소 루트 재현 명령은 `uv run --no-project --python 3.12 --with 'psycopg[binary]==3.2.10' python product/lesson-registration/tests/modules/app/postgres/test_foundation.py -v`이다. PG_BIN으로 PostgreSQL bin 경로를 지정할 수 있다. 시험은 임시 DB와 임의 loopback 포트를 만들고 종료 시 정리한다.
+- 실제 PostgreSQL 시험 9건 통과. 고정 DDL 9테이블/97컬럼, 데이터와 예약 rollback, 6개 동시 요청의 1회 반영, 과거 영수증/현재값 독립, 다른 입력 충돌, 소유권 격리, 원본 키 및 길이, 권한 철회, expired/reserved 재실행 차단을 확인했다.
+- 3단계는 레슨 API에 PostgresStore를 연결하고 응답을 RB-03 exchange에 대조한다. 현재 반환값은 내부 저장 결과이며 HTTP 변환은 각 API에서 담당한다.
