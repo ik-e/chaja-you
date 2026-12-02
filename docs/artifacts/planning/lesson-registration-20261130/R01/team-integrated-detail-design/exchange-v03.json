@@ -16514,38 +16514,13 @@
       "properties": {
         "kind": {
           "$ref": "#/$defs/CommandKind"
-        },
-        "request_key": {
-          "$ref": "#/$defs/CommandRequestKey"
         }
       },
       "required": [
-        "kind",
-        "request_key"
+        "kind"
       ],
       "additionalProperties": false,
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "kind": {
-                "const": "DRAFT_SAVE"
-              }
-            },
-            "required": [
-              "kind"
-            ]
-          },
-          "then": {
-            "properties": {
-              "request_key": {
-                "maxLength": 64
-              }
-            }
-          }
-        }
-      ],
-      "description": "Exact owner/kind/key lookup; DRAFT_SAVE uses original 1..64 save_token; other command keys 1..256. Gateway rejects whitespace-only/invalid transport without normalization."
+      "description": "A15 HTTP path only: exact supported command kind."
     },
     "A17Path": {
       "type": "object",
@@ -26425,6 +26400,57 @@
       },
       "required": [],
       "additionalProperties": false
+    },
+    "A15Query": {
+      "type": "object",
+      "properties": {
+        "request_key": {
+          "$ref": "#/$defs/CommandRequestKey"
+        }
+      },
+      "required": [
+        "request_key"
+      ],
+      "additionalProperties": false,
+      "description": "A15 required single query parameter; decode UTF-8 percent-encoded form exactly once, without normalization. Validate combined A15Request before lookup."
+    },
+    "A15Request": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/CommandKind"
+        },
+        "request_key": {
+          "$ref": "#/$defs/CommandRequestKey"
+        }
+      },
+      "required": [
+        "kind",
+        "request_key"
+      ],
+      "additionalProperties": false,
+      "description": "A15 decoded combined path and query input: exact owner/kind/key lookup. DRAFT_SAVE original 1..64 save_token, other kinds 1..256.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "DRAFT_SAVE"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "request_key": {
+                "maxLength": 64
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

@@ -46,3 +46,7 @@ R02/R03의 신규 업무 차단·기존 결과 확인 의견 수용. 레슨 일�
 ## 전체 스키마 계약 검토
 
 [SC-01~03 검토](SCHEMA-CONTRACT-REVIEW-20261202.md) · [공식 validator 실행기](validate-v03.py) · [회귀 fixtures](schema-regression-v03.json). 활성 v0.3 전체 정의/참조/40 API와 저장 필드 샘플 구조 검토, 영향 조회 discriminator·집계·저장 영수증 조건 보완. 공식 라이브러리의 실제 저장소 전체 실행 및 제품 수용은 아직 미실행.
+
+## RB-03 명령 영수증 조회 보완
+
+[검토 의견 수신·결함 및 검증 기록](reviews-20261202/R01-R03-R05-REVIEW-INTAKE-RB02.md). A15 `GET /v1/commands/{kind}?request_key=...`; `A15Path` + `A15Query` → `A15Request` 통합 검증(64/256). 명령·영수증·DB·권한·상태·HOLD 정책 불변. RB-02 158/158 공식 PASS는 기존 SHA에 한정; RB-03 공식 실행과 실제 HTTP 수용 및 IF 합의 별도. 신규 고정 SHA는 별도 공지 원장으로 지정.

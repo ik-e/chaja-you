@@ -1,5 +1,7 @@
 # 구현 전환 검토안 — R01 / RB-20261202-01
 
+> RB-03 보완: M05/A15의 활성 HTTP 계약은 `GET /v1/commands/{kind}?request_key=...`. path/query 통합 64/256 검증 및 exact UTF-8 round trip, duplicate/invalid query 차단, 조회 무부작용과 same-key/digest replay 시험을 포함한다. [근거](R01-R03-R05-REVIEW-INTAKE-RB02.md). 기존 제품 비교 근거·D05 승인 조건·HOLD는 유지.
+
 2026-12-02. 고정 설계 `8d9c667bc293058574bb0aa99f102aa0408d56e4`. **DRAFT_FOR_TEAM_REVIEW / NO_PRODUCT_CHANGE / NO_TASK_ASSIGNMENT**.
 목적: 기존 제품의 검증된 부분을 재사용하되 실제 계약 차이를 구별. 40 API를 작업 그룹으로 나눈 것은 전환 매핑이지 40개 신규 HTTP 구현 의무 또는 기존 API 폐기 승인 아님. 실제 구현·이관·실외부 실행은 별도 승인/수용.
 

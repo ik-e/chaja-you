@@ -1,5 +1,7 @@
 # 팀 통합 상세 설계 — 검토용 기준선 및 병렬 검증 운영
 
+> **역사 기록:** 아래는 RB-20261202-01의 원래 지침이다. RB-02 공지 SHA와 A15 수정 근거는 [R03/R05 수신 기록](reviews-20261202/R01-R03-R05-REVIEW-INTAKE-RB02.md)을 따른다. 기존 기록의 SHA/판정은 소급 변경하지 않는다.
+
 2026-12-02 / R01 / RB-20261202-01
 **REVIEW_BASELINE_FIXED / FINAL_DESIGN_NOT_APPROVED / TEAM_ACK_PENDING**
 
