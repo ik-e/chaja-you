@@ -96,3 +96,10 @@ ACTIVE는 현행 조회·작업에 필요한 문서라는 의미이며 제품 �
 **대표 문서/경로 정리:** [사람 작업 공간](../human/README.md)을 목적별 진입점으로 사용한다. 일반 프로젝트 목적/현황/결정 요청/평가/제출은 PROJECT·CURRENT·review·EVAL·submissions의 기존 문서를 유지하고, 멘토와 팀 설계 일반 검토는 [통합 검토본](https://github.com/ik-e/chaja-you/blob/fb4068205369052c9bbf1c1c8860543475ccb761/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/MENTORING-DESIGN-BRIEF-20261202.md) 하나를 대표로 한다. 중간발표·공식 제출은 별도 목적에 맞는 자료를 사용한다. 사용자 스토리 전체 상세본, 176개 흐름, DB 상세·JSONB 사전·검증 원장 등은 선택 자료로 유지한다. 이전 설계 인덱스는 재현·영향 분석 경로로 구별한다. 생성형 팀 검토 화면 첫머리의 개별 원본 링크 나열은 숨은 출처 주석과 본문 작업별 링크로 대체한다.
 
 **보존 및 한계:** owner/사람 입력·공식 제출·계약·검증 원본의 내용과 경로 및 기존 상태는 보존한다. 개별 중복 본문/역참조 전수 판정, 전체 미병합 브랜치 및 미커밋 파일, 실제 삭제·이동·생성기 실행은 이번 재분류만으로 완료되지 않는다. 후속 정리는 대표 문서의 중복 범위와 생성·역참조 의존성이 확인된 경우에 한해 진행하며, AI용 정본 또는 고유 근거를 삭제하지 않는다.
+
+### 중복 내용 확인 및 현행 진입점 보완 (후속)
+
+- [main 3ebba77](https://github.com/ik-e/chaja-you/commit/3ebba775a377d1a1c81f8d757c004e3e76789c43) 기준 추가 문서 13개, 변경 6개를 대조. 총 1483 버전 행.
+- 동일 blob의 서로 다른 경로 묶음 77개, Markdown 포함 18개. 원본 보존·재현·owner 책임을 고려하여 자동 삭제하지 않는다. 정확한 경로는 정형 목록 human_projection_followup에 기록.
+- [프로젝션 개선 커밋](https://github.com/ik-e/chaja-you/commit/cc84e64f2bbae28bb2a1fdf6570bfb3707072c78): CURRENT/review의 공통 목록 중복 제거, EVAL에서 현행 7개 기준 직접 생성, 개발 안내에서 역할별 선택. 팀원 기록 및 설계 계약 변경 없음.
+- 의미상 중복 본문과 역참조 전체 판정은 남아 있다. 생성기 실행 검증은 별도 확인한다.
