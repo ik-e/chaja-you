@@ -5,29 +5,29 @@
 
 ## 현행 작업 참조
 
-관찰일 2026-12-02. 고정 참조는 현재 확인된 기획·설계·개발 준비·제출 작업의 탐색 기준이다. 활성 Phase/TASK는 아래 운영 상태를 따른다. RB-03 공식 검증·직접 IF ACK·최종 승인 대기. 참조 지정만으로 TASK 재개·실제 플랫폼 실행·제출 완료를 허용하지 않는다.
+관찰일 2026-12-02. 고정 참조는 현재 확인된 기획·설계·개발 준비·제출 작업의 탐색 기준이다. 활성 Phase/TASK는 아래 운영 상태를 따른다. R03의 RB-03 공식 검사 191/191 보고 및 별도 로컬 MOCK 진행 근거를 연결한다. 원실행 기록·직접 IF ACK·최종 승인 및 실제 허용 범위는 별도 확인하며 참조 지정만으로 TASK 재개·실제 플랫폼 실행·제출 완료를 허용하지 않는다.
 
 | 참조 | 적용 상태 |
 | --- | --- |
 | [기획 V1.2](https://github.com/ik-e/chaja-you/blob/61c99e845dde2aaa299dbdbe5577b478bc75c3e0/docs/artifacts/planning/lesson-registration-20261123/proposal-v1.2.json) | 후속 설계 기준; 원문 후보 상태 보존, 기능·실서비스 승인 별도 |
-| [단계·TASK 배정 인계](https://github.com/ik-e/chaja-you/blob/c5a278059cfef20d30b2b8f7ef54630f7a1c4832/docs/artifacts/state/design-task-handoff-20261130.json) | 기존 배정 및 식별자 정정 근거; 운영 정본에 선별 반영, main 병합·신규 CI 확인 별도 |
+| [단계·TASK 배정 인계](https://github.com/ik-e/chaja-you/blob/c5a278059cfef20d30b2b8f7ef54630f7a1c4832/docs/artifacts/state/design-task-handoff-20261130.json) | 기존 배정 및 식별자 정정 근거; 활성 TASK는 운영 정본을 따름 |
 | [공통 설계 12/1](https://github.com/ik-e/chaja-you/blob/f81071636b6286626008cae1ea73b17fbfd559d8/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/common-design-baseline.json) | R01 설계 브랜치 채택; main 동기화·상세 계약 별도 |
-| [서비스 가치·평가 V0.3.1](https://github.com/ik-e/chaja-you/blob/42c56c7d5496827255a506c631eb690194c8a4b9/docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/README.md) | 평가 설계 기준; 실측·목표값·운영 활성화 별도 |
-| [통합 상세 설계 RB-03](https://github.com/ik-e/chaja-you/blob/a1272285c29429baedf79b68e34603fff342dfe8/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/TEAM-REVIEW-BASELINE-20261202-03.md) | 고정 설계 d810814; 공식 validator·직접 IF ACK·최종 승인 대기 |
-| [개발환경 DEV-BASELINE](https://github.com/ik-e/chaja-you/blob/dd04d8252a3048557dae76988ab5c9d418143d92/docs/artifacts/planning/lesson-registration-20261130/R01/development-environment/DEV-BASELINE-20261202.json) | 개발 참조 확정; 신규 TASK 활성화·실행·배포 승인 아님 |
-| [멘토링·제출물 준비](https://github.com/ik-e/chaja-you/blob/dd04d8252a3048557dae76988ab5c9d418143d92/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/README.md) | RB-03 기반 검토용; 공식 제출·접수·제품 검증 아님 |
+| [서비스 가치·평가 V0.3.1](https://github.com/ik-e/chaja-you/blob/42c56c7d5496827255a506c631eb690194c8a4b9/docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/README.md) · [정형 평가 기준](https://github.com/ik-e/chaja-you/blob/42c56c7d5496827255a506c631eb690194c8a4b9/docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/service-criteria-v0.3.json) · [V0.3.1 검증 보완](https://github.com/ik-e/chaja-you/blob/42c56c7d5496827255a506c631eb690194c8a4b9/docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/19-SV-VERIFICATION-FOLLOWUP.md) | 평가 설계 기준; 실측·목표값·운영 활성화 별도 |
+| [통합 상세 설계 RB-03](https://github.com/ik-e/chaja-you/blob/a1272285c29429baedf79b68e34603fff342dfe8/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/TEAM-REVIEW-BASELINE-20261202-03.md) · [고정 설계 정본](https://github.com/ik-e/chaja-you/blob/d81081486b7f14b277c367d5b1fdac882022b247/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/README.md) | 고정 설계 d810814; R03 공식 validator 191/191 보고, 원실행 기록·직접 IF ACK·최종 승인 별도 확인 |
+| [개발환경 DEV-BASELINE](https://github.com/ik-e/chaja-you/blob/9c5bdf4e57cfa9e477020c156086f816bd608e3d/docs/artifacts/planning/lesson-registration-20261130/R01/development-environment/DEV-BASELINE-20261202.json) · [R03 환경 및 검사 보고](https://github.com/ik-e/chaja-you/blob/9c056bade639bd469806dbfdfafedc336a8a4f9d/docs/artifacts/runs/R03-DEV-STAGE1-20261202.json) · [R03 7단계 로컬 MOCK 결과](https://github.com/ik-e/chaja-you/blob/9c056bade639bd469806dbfdfafedc336a8a4f9d/docs/artifacts/runs/R03-DEV-STAGE7-20261202.json) | 개발 참조 확정; 신규 TASK 활성화·실행·배포 승인 아님 |
+| [멘토링·제출물 준비](https://github.com/ik-e/chaja-you/blob/9c5bdf4e57cfa9e477020c156086f816bd608e3d/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/README.md) | RB-03 기반 검토용; 공식 제출·접수·제품 검증 아님 |
 
 비교 근거 (필요시): [독립 상세 설계 V0.11](https://github.com/ik-e/chaja-you/blob/a478488e00cef99276b5478e05154b44ab4c2549/docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r01-independent-final-review-index-v01.json)
 
 ## 운영 상태
 
-기준일 2026-12-02 · 11/30~12/4 공통·상세 설계 및 조건부 mock 구현 전환 주간. 12/2 RB-03 검토 기준선과 개발 참조 지정, 최종 상세 승인·공식 validator·직접 IF 합의 대기. 신규 구현 재개는 별도 승인; 실제 외부 실행 금지·2차 비활성. 멘토링·제출 준비 병행.
+기준일 2026-12-02 · 11/30~12/4 공통·상세 설계 및 조건부 mock 구현 전환 주간. 12/2 RB-03 검토 기준선과 개발 참조 지정, 최종 상세 승인·직접 IF 합의 및 공식 validator 원실행 근거 확인 대기. 신규 구현 재개는 별도 승인; 실제 외부 실행 금지·2차 비활성. 멘토링·제출 준비 병행.
 
 ## 현재 적용 의도
 
 [PHASE-20261130-01](docs/human/phase-intents/PHASE-20261130-01.md)
 
-- 실제 제품: 기존 main 제품 구현 및 독립 검증은 재현·참고 기준으로 보존. DEV-BASELINE의 167개 공통 코드 blob 기준과 RB-03의 11개 설계 pin 확인. 실제 RB-03 HTTP/PG/UI/외부 수용 검증 및 각 owner의 현행 결과는 별도 근거 확인; mock-only, 외부 HOLD.
+- 실제 제품: 기존 main 제품 및 독립 검증은 재현·참고 기준. DEV-BASELINE 공통 코드 167개와 RB-03 설계 11개 pin 확인. R03 로컬 MOCK PostgreSQL 기반 결과 판정·복구·조회까지 7단계 시험 및 기존 272건 회귀 시험 통과 보고. RB-03 공식 validator 191/191 별도 기록 언급 확인; 원실행 기록 및 실제 승인 범위 별도 확인. 전체 HTTP/PG/UI/외부 수용 완료 아님. 외부 HOLD.
 - 이전 기획·WBS: 기존 찾아you 기획서·APP-A/C·WBS 및 과거 구현 일정은 실제 개발 실행 보류
 - 제출 문서: 이전 찾아you 및 11/26 S1.0 제출 프로젝션은 당시 이력·기존 제출 대응으로 보존. 최신 멘토링·제출 준비는 현행 작업 참조를 확인. 실제 작성·검토·공식 접수·검증은 별도.
 
@@ -53,10 +53,10 @@
 
 1. TASK-058 R01 공통 기준·용어·변경·의존 관리, 12/2 구현 필수 통합 검토 및 영역별 재개 판단, 12/4 잔여 검토.
 2. TASK-060 R02 데이터/DB/정보 준비; 12/2 구현 필수 계약·자기 성찰 시험 조건 인계, 12/4 부재 전 잔여 인계 목표; 관계형/JSONB 비교는 설계 후보.
-3. TASK-061 R03 시스템 업무·API/상태·오류/복구·시험 설계; R02/R04 직접 협의, 12/2 구현 필수 교차 검토, 12/4 잔여 보완.
+3. TASK-061 R03 시스템 업무·API/상태·오류/복구·시험 설계; 직접 IF 협의 및 기존 로컬 MOCK 진행 근거 확인, 잔여 계약·검증 보완.
 4. TASK-062 R04 사용자 스토리/흐름/UI; 12/1 핵심 인계, 12/2 구현 필수 교차 검토, 12/4 잔여 보완 목표.
 5. TASK-063 R05 외부 플랫폼·실행·인증/보안; 실제 지원·허용 및 외부 IF 미합의는 HOLD, 가용성과 구체적 인계는 owner 근거에서 확인.
-6. TASK-048~054 현재 구현 보류; 12/2 R01 재개 판단 후 12/3 승인된 영역만 별도 활성화하여 mock 구현·검증. 055~057/059 입력 인계·상태 보존. 12/8 mock MVP 및 1/4 목표 유지. 실제 로그인·자동화/외부 실행/인증정보 취급 및 P2 활성화 금지.
+6. TASK-048~054 공통 활성 목록에서 구현 보류; 12/2 R01 재개 판단 후 12/3 승인된 영역만 별도 활성화하여 mock 구현·검증. 055~057/059 입력 인계·상태 보존. R03 별도 로컬 MOCK 착수 보고는 해당 권한·범위를 별도 확인. 12/8 mock MVP 및 1/4 목표 유지. 실제 로그인·자동화/외부 실행/인증정보 취급 및 P2 활성화 금지.
 7. 기존 팀원 작업은 신규 TASK에서 참조·연속 보완한다. R02 PR68 기존 상세안/DB-01~19, R03 TASK-059 및 기존 API, R04 기존 화면/조사, R05 기존 조사/미병합 Runtime·Adapter는 재작성하지 않는다. 관련 근거/남은 의무는 인계 원장 참조.
 8. 작업용 정본과 제출용 2트랙 유지: DLV-01~05 보완/공식 접수 확인, DLV-06 실제 자기 성찰 시험 근거·12/4 결과서 목표, DLV-13 주초 발표 준비·12/4 초안·12/8 발표 목표. 실제 시험·접수 상태 별도.
 

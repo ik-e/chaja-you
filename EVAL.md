@@ -9,8 +9,8 @@
 
 | 참조 | 적용 상태 |
 | --- | --- |
-| [서비스 가치·평가 V0.3.1](https://github.com/ik-e/chaja-you/blob/42c56c7d5496827255a506c631eb690194c8a4b9/docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/README.md) | 평가 설계 기준; 실측·목표값·운영 활성화 별도 |
-| [통합 상세 설계 RB-03](https://github.com/ik-e/chaja-you/blob/a1272285c29429baedf79b68e34603fff342dfe8/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/TEAM-REVIEW-BASELINE-20261202-03.md) | 고정 설계 d810814; 공식 validator·직접 IF ACK·최종 승인 대기 |
+| [서비스 가치·평가 V0.3.1](https://github.com/ik-e/chaja-you/blob/42c56c7d5496827255a506c631eb690194c8a4b9/docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/README.md) · [정형 평가 기준](https://github.com/ik-e/chaja-you/blob/42c56c7d5496827255a506c631eb690194c8a4b9/docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/service-criteria-v0.3.json) · [V0.3.1 검증 보완](https://github.com/ik-e/chaja-you/blob/42c56c7d5496827255a506c631eb690194c8a4b9/docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/19-SV-VERIFICATION-FOLLOWUP.md) | 평가 설계 기준; 실측·목표값·운영 활성화 별도 |
+| [통합 상세 설계 RB-03](https://github.com/ik-e/chaja-you/blob/a1272285c29429baedf79b68e34603fff342dfe8/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/TEAM-REVIEW-BASELINE-20261202-03.md) · [고정 설계 정본](https://github.com/ik-e/chaja-you/blob/d81081486b7f14b277c367d5b1fdac882022b247/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/README.md) | 고정 설계 d810814; R03 공식 validator 191/191 보고, 원실행 기록·직접 IF ACK·최종 승인 별도 확인 |
 
 실제 결과는 해당 TASK·실행/평가 원본에 기록한다. [CURRENT](CURRENT.md)에서 현행 적용 상태를 확인한다.
 

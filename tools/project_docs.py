@@ -696,6 +696,7 @@ def verify_development_design_links(entries):
     submission = read_pinned_text(entries["submission"])
     if sha not in review or sha not in submission or design["review_baseline"] not in review:
         raise ValueError("reference_navigation: design/development/submission baseline mismatch")
+    return design
 
 
 def apply_reference_navigation(outputs, state):
@@ -727,13 +728,24 @@ def apply_reference_navigation(outputs, state):
     if set(entries) != required:
         raise ValueError("reference_navigation: missing or unexpected source role")
 
-    verify_development_design_links(entries)
+    design = verify_development_design_links(entries)
+    design_index = next(
+        ({"title": "고정 설계 정본", "commit": p["ref"], "path": p["path"]}
+         for p in design["pins"] if p["path"] == design["path"] + "README.md"),
+        None,
+    )
+
+    def pinned_link(item):
+        url = "https://github.com/ik-e/chaja-you/blob/" + item["commit"] + "/" + item["path"]
+        return f"[{item['title']}]({url})"
 
     def reference_rows(roles):
         for role in roles:
             item = entries[role]
-            url = "https://github.com/ik-e/chaja-you/blob/" + item["commit"] + "/" + item["path"]
-            yield (f"[{item['title']}]({url})", item["status"])
+            related = list(item.get("related", []))
+            if role == "detail_review" and design_index is not None:
+                related.append(design_index)
+            yield (" · ".join(pinned_link(x) for x in [item, *related]), item["status"])
 
     def summary(roles):
         return table(["참조", "적용 상태"], reference_rows(roles))
