@@ -7,8 +7,8 @@
 | 확인하거나 판단할 목적 | 먼저 읽을 대표 문서 |
 |---|---|
 | 프로젝트의 목표·범위 | [프로젝트 기준](../../PROJECT.md) |
-| 현재 진행 상황·우선순위·실행 경계 | [현재 상태](../../CURRENT.md) |
-| 팀의 작업 결과·실패·결정 요청 | [프로젝트 검토 화면](../review/README.md) |
+| 현재 진행 상황·우선순위·실행 경계·공통 결정 요청 | [현재 상태](../../CURRENT.md) |
+| 팀의 작업 결과·실패·검증·작업별 판단 요청 | [프로젝트 검토 화면](../review/README.md) |
 | 이번 멘토·팀 설계 검토 | [사용자 스토리·DB 통합 검토본](https://github.com/ik-e/chaja-you/blob/fb4068205369052c9bbf1c1c8860543475ccb761/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/MENTORING-DESIGN-BRIEF-20261202.md) |
 | 공식 과제 준비·제출 확인 | [제출물 상태](../submissions/README.md) |
 | 중간 발표 준비 | [중간 발표 준비안](https://github.com/ik-e/chaja-you/blob/fb4068205369052c9bbf1c1c8860543475ccb761/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/MIDTERM-PREPARATION-20261202.md) |
