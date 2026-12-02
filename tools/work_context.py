@@ -63,6 +63,12 @@ def resolve_registry():
     # Archive manifest metadata is routing only; no archive document body is
     # opened during default task selection.
     archive = load(placement["archive_manifest"])
+    cfg["_protected_history_paths"] = sorted({
+        row["path"] for key in ("retained_prior_archive_candidates", "retained_group_history")
+        for row in archive[key]
+    })
+    need(safe_path(cfg["application_authority_ref"]).is_file(),
+         "missing application authority")
     maps = {"archive": unique_map(archive["archive"], "source_path"),
             "state": unique_map(state["reference_navigation"]["sources"], "role"),
             "placement": unique_map(placement["working"], "path"),
@@ -71,6 +77,11 @@ def resolve_registry():
          and maps["state"]["detail_review"]["commit"] == cfg["baseline"]["review"]
          and maps["state"]["development"]["commit"] == cfg["baseline"]["dev"],
          "CURRENT/placement revision mismatch")
+    current = state["common_design_baseline_ref"]
+    nav_common = maps["state"]["common_design"]
+    expected_url = f"https://github.com/ik-e/chaja-you/blob/{nav_common['commit']}/{nav_common['path']}"
+    need(current["commit"] == cfg["baseline"]["common"] and current["url"] == expected_url,
+         "CURRENT common baseline authority drift")
     detail_pins = unique_map(placement["detail_pins"], "path")
     resolved = {}
     for source_id, spec in cfg["sources"].items():
@@ -167,7 +178,9 @@ def extract_sections(row):
     return selected
 
 
-def validate_default(row):
+def validate_default(row, protected_paths=()):
+    need(row["path"] not in protected_paths and row.get("local_path") not in protected_paths,
+         f"in-place history is not a default input: {row['id']}")
     kind, role = row["source_kind"], row["role"]
     need(default_path(row["path"]), f"historical default: {row['id']}")
     allowed = ((kind == "placement" and role in ALLOWED_PLACEMENT)
@@ -176,6 +189,14 @@ def validate_default(row):
                or (kind == "catalog" and role in ALLOWED_CATALOG)
                or (kind == "state" and row["source_key"] in ALLOWED_STATE))
     need(allowed, f"unapproved default role: {row['id']}")
+
+
+def reading_route(task_id, row):
+    verified = verify_source(row)
+    if row.get("sections"):
+        return {**verified, "read": f"python tools/work_context.py --task {task_id} --extract {row['id']}",
+                "read_scope": "declared_sections"}
+    return {**verified, "read_scope": "relevant_items_only"}
 
 
 def task_context(task_id, cfg, state, resolved, *, select=(), include_optional=False,
@@ -193,16 +214,29 @@ def task_context(task_id, cfg, state, resolved, *, select=(), include_optional=F
     need(len(set(ids)) == len(ids) and all(i in resolved for i in ids),
          f"duplicate/unknown reading source: {task_id}")
     need(set(select) <= set(optional), "selected source is not optional for this task")
+    protected_paths = set(cfg["_protected_history_paths"])
     for source_id in common + required:
-        validate_default(resolved[source_id])
+        validate_default(resolved[source_id], protected_paths)
+    application = item["application"]
+    need(all(isinstance(application[k], str) and application[k].strip()
+             for k in ("historical", "effective", "preserve"))
+         and bool(application["source_ids"])
+         and set(application["source_ids"]) <= set(ids),
+         f"missing/outside-task application evidence: {task_id}")
+    old_baseline = (task.get("traceability") or {}).get("common_baseline_url")
+    current_baseline = state["common_design_baseline_ref"]["url"]
+    need(old_baseline in (current_baseline, cfg["assignment_baseline_ref"]),
+         f"unknown task assignment baseline: {task_id}; confirm owner/R01")
+    baseline_role = ("current" if old_baseline == current_baseline
+                     else "historical_assignment")
     for group in item["optional"]:
         need(group["when"].strip(), f"optional source without trigger: {task_id}")
     live = list(dict.fromkeys(cfg["live_common"] + [cfg["phase_ref"], path]
                               + ([task["intent_ref"]] if task.get("intent_ref") else [])))
     for p in live:
-        need(default_path(p) and safe_path(p).is_file(), f"invalid live input: {p}")
+        need(p not in protected_paths and default_path(p) and safe_path(p).is_file(), f"invalid live input: {p}")
     # No file body or optional source hash is read for normal default selection.
-    mandatory = {i: resolved[i] if check else verify_source(resolved[i])
+    mandatory = {i: resolved[i] if check else reading_route(task_id, resolved[i])
                  for i in common + required}
     return {"task": task_id, "owner": item["owner"], "purpose": item["purpose"],
             "authority": cfg["policy"]["execution_authority"],
@@ -212,8 +246,10 @@ def task_context(task_id, cfg, state, resolved, *, select=(), include_optional=F
             "common_required": [mandatory[i] for i in common],
             "task_required": [mandatory[i] for i in required],
             "optional_triggers": item["optional"],
-            "selected_optional": [verify_source(resolved[i]) for i in optional
+            "selected_optional": [reading_route(task_id, resolved[i]) for i in optional
                                   if not check and (include_optional or i in select)],
+            "application": {**application, "assignment_baseline_role": baseline_role,
+                            "current_baseline": current_baseline},
             "superseded": item.get("superseded"),
             "legacy_inputs": {"path": path, "input_count": len(task["inputs"]),
                               "reference_count": len(task["references"]),

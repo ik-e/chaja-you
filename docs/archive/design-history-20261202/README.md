@@ -12,3 +12,7 @@
 ## 12/2 참조 검토 후속
 
 [참조 검증 CI](https://github.com/ik-e/chaja-you/actions/runs/46876365938)에서 70개 후보를 조사했다. 4개를 정확한 원본 blob으로 이동했고 66개(현행 묶음 내부 이전 자료 22개, 기존 보관 후보 44개)는 원래 경로를 보호한다. 이는 삭제나 재채택 판단이 아니다. 자세한 경로별 관측값·원본 revision·이동 경로는 manifest의 relocation_review에 보존한다.
+
+## 12/3 논리 보관 우선 확정
+
+[R01 지시](../../human/responses/HRESP-20261203-01_document-context-and-owner-progress.md)에 따라 잔여 66개 자료의 추가 물리 이동을 문서 정리 완료 조건에서 제외한다. 기존 경로를 유지하되 현행 작업의 기본 입력에서 제외한다. [작업별 정보 선택 원장](../../design/lesson-registration/WORK-CONTEXT.json)의 활성 TASK 5개 필수·선택 참조와 보관 경로의 교집합은 각각 0개(12/3 검토)이다. 실제 정보 혼입이나 안전한 정리 필요가 확인된 경우만 의존성·owner 확인 후 이동한다. 원본·고정 참조·기존 승인 상태는 변경하지 않는다.

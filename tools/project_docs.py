@@ -898,12 +898,46 @@ def apply_reference_navigation(outputs, state):
         "**최신 준비 자료:** " + pinned_link(entries["submission"]) +
         ". 아래 표는 기존 제출 원장의 마지막 기록이며 최신 작성·검토·공식 접수를 자동 판정하지 않는다."
     )
+    refresh = state.get("submission_refresh")
+    if refresh:
+        plan = refresh["plan"]
+        verify_git_pin(plan)
+        if plan["commit"] != entries["submission"]["commit"]:
+            raise ValueError("submission refresh plan/mentor baseline mismatch")
+        submission_note = (
+            "**최신 준비 자료:** " + pinned_link(entries["submission"]) +
+            ". " + pinned_link(plan) + "의 12/2 관측과 현행 설계·작업 보고에 맞추어 준비 상태를 구분한다. 기존 파일은 이전 제출본일 수 있으며 최신 작성·검토·공식 접수 완료를 자동 판정하지 않는다."
+        )
     submission_anchor = "\n| 마감 | 제출물 | 준비 상태 | 제출 상태 | 파일 |"
     if submission_anchor not in outputs[submission_output]:
         raise ValueError("reference_navigation: submission rendering boundary missing")
     outputs[submission_output] = outputs[submission_output].replace(
         submission_anchor, "\n" + submission_note + "\n\n| 마감 | 제출물 | 준비 상태 | 제출 상태 | 파일 |", 1
     )
+
+
+def validate_response_identities(state):
+    """Preserve historical colliding filenames, reject any new ambiguous ID."""
+    config = state["human_input"]
+    directory = ROOT / config["responses_dir"]
+    if not directory.is_dir():
+        raise ValueError("human response directory missing")
+    groups = {}
+    for path in sorted(directory.glob("HRESP-*.md")):
+        match = re.match(r"(HRESP-\d{8}-\d+)(?:_|\.md$)", path.name)
+        if not match:
+            raise ValueError(f"invalid human response filename: {path.name}")
+        groups.setdefault(match.group(1), []).append(path.relative_to(ROOT).as_posix())
+    actual = {key: sorted(paths) for key, paths in groups.items() if len(paths) > 1}
+    known = {key: sorted(paths) for key, paths in config.get("legacy_response_id_collisions", {}).items()}
+    if actual != known:
+        raise ValueError("human response ID collision drift; confirm unique new IDs or explicit historical mapping")
+    for item in state.get("confirmed_provenance", []):
+        source_id = item["source_id"]
+        source_ref = item["source_ref"]
+        if source_id.startswith("HRESP-") and source_ref not in groups.get(source_id, []):
+            raise ValueError(f"human response identity/provenance mismatch: {source_id} {source_ref}")
+    return actual
 
 
 def build():
@@ -917,6 +951,7 @@ def build():
     }
     validate(sources)
     state = sources[STATE]
+    validate_response_identities(state)
     project = sources[PROJECT]
     spec = sources[SPEC]
     require(

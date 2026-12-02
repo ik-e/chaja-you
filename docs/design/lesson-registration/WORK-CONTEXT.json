@@ -17,9 +17,9 @@
     "execution_authority": "CURRENT의 활성 Phase/TASK 및 권한 있는 사람의 승인만 실행 허용을 정한다. RB-03·DEV-BASELINE 참조는 구현 재개, 외부 실행, IF ACK, 제품 수용 또는 최종 승인이 아니다.",
     "startup": "현재 상태·실제 활성 Phase·해당 TASK/intent, 공통 및 해당 TASK 필수 입력의 관련 항목만 기본 열람한다. 다른 TASK·담당 안내·전체 catalog·이력·제출 자료를 자동 확장하지 않는다. 원본의 sections가 지정된 경우 필요한 JSON 항목만 --extract SOURCE로 추출하고, 원래 역사 문서 전체를 기본 컨텍스트로 사용하지 않는다. required_when=true인 그룹은 해당 질문을 처리할 때 필요한 조건부 필수 입력이다.",
     "precedence": "현행 채택 정책과 명시 승인 범위가 이전 후보·역사 문구보다 우선한다. 충돌 시 CURRENT와 사람 결정 및 고정 원본 적용 역할을 대조하고 owner/R01에 확인한다. TASK 목적·책임·완료 조건은 임의 변경하지 않는다. RB-03이 명시적으로 재사용하는 고정 독립 원본은 지정된 적용 항목만 사용하며 이전 상태·저장 스키마·wire·실행 권한은 제외한다. semantics-v03은 전체 의미 원장이 아니라 변경분이므로 정확한 원래 ID를 확인해야 한다.",
-    "legacy_inputs": "기존 TASK inputs/references, prior_task_refs, existing_work_refs는 배정 당시 출처 및 선택 근거이다. 아래 지정된 현행 필수 입력 외에는 근거·영향·미충족 의무 확인 시 필요한 부분만 조회한다. 원본 및 기존 의무는 폐기하지 않는다. Phase/TASK/intent의 원래 배정 경로와 고정 문서의 당시 NOT_RUN·미병합 표기는 현재 상태가 아니다. 현재 적용 기준은 state 및 현행 pin의 역할로 확인한다.",
+    "legacy_inputs": "기존 TASK inputs/references, prior_task_refs, existing_work_refs는 배정 당시 출처 및 선택 근거이다. 아래 지정된 현행 필수 입력 외에는 근거·영향·미충족 의무 확인 시 필요한 부분만 조회한다. 원본 및 기존 의무는 폐기하지 않는다. Phase/TASK/intent의 원래 배정 경로와 고정 문서의 당시 NOT_RUN·미병합 표기는 현재 상태가 아니다. 현재 적용 기준은 state 및 현행 pin의 역할로 확인한다. TASK traceability.common_baseline_url이 11/30 배정 pin이면 배정 당시 근거로만 사용한다. 아래 application은 기존 책임/완료 조건을 현행 채택 계약으로 해석하는 공통 적용 안내이며 원본 owner 의무의 폐기나 별도 승인이 아니다.",
     "maintenance": "활성 Phase/TASK, 채택 baseline, 의존 변경 시 원장을 CURRENT와 함께 검토한다. 새 활성 TASK에는 필수·선택 입력을 지정하며 미등록/불일치 시 이전 자료 자동 탐색 대신 작업 경계를 확인한다. 사람/owner 원본과 고정 pin은 별도 근거 없이 변경하지 않는다.",
-    "archive": "docs/archive/, 미채택 후보, 이전 설계, 조사·회의 원문은 명시적 비교·근거·원인 분석 시에만 조회한다. 명시 유지된 기존 불변조건은 현행 계약 및 catalog 지정 역할만 사용한다. archive 원본은 별도 분류에서 선택할 수 있지만 기본 필수 입력으로 승격하지 않는다. archive 참조는 조사·비교 근거이며 현행 채택 계약을 대신하지 않는다."
+    "archive": "docs/archive/, 미채택 후보, 이전 설계, 조사·회의 원문은 명시적 비교·근거·원인 분석 시에만 조회한다. 명시 유지된 기존 불변조건은 현행 계약 및 catalog 지정 역할만 사용한다. archive 원본은 별도 분류에서 선택할 수 있지만 기본 필수 입력으로 승격하지 않는다. archive 참조는 조사·비교 근거이며 현행 채택 계약을 대신하지 않는다. R01 12/3 승인: 기존 경로를 보호하는 역사 자료의 추가 물리 이동은 완료 조건이 아니다. 실제 불필요 정보 유입 또는 안전한 정리 필요가 확인될 때만 의존성·owner 확인 후 이동한다."
   },
   "live_common": [
     "AGENTS.md",
@@ -487,7 +487,20 @@
           ],
           "when": "기존 구현 이관 영향 확인"
         }
-      ]
+      ],
+      "application": {
+        "historical": "11/30 초기 D/I/TERM 후보, 1123 계약·기존 DB/스토리 수량, 이전 착수 검사 및 PR 상태",
+        "effective": "12/1 채택 공통 기준·ADR-004·RB-03·SV V0.3.1을 통합 검토 기준으로 사용. 원래 산출물 수량은 진척/완료 기준이 아니다.",
+        "preserve": "I1~I4 추적·의미 검증·직접 IF 합의·검토 및 실행 재개 판단은 유지. 제품/외부 수용 별도.",
+        "source_ids": [
+          "common",
+          "copies",
+          "review",
+          "evaluation",
+          "trace",
+          "contract"
+        ]
+      }
     },
     "TASK-060": {
       "owner": "R02",
@@ -571,7 +584,20 @@
           "when": "기존 DB/구현 이관 영향 확인"
         }
       ],
-      "superseded": "기존 TASK 원문에 남은 전체 확정 버전 보존 및 최신+이전5 fallback은 ADR-004의 세 저장본 정책과 RB-03 생애주기로 대체된 후보이며 현행 구현 지시가 아니다."
+      "superseded": "기존 TASK 원문에 남은 전체 확정 버전 보존 및 최신+이전5 fallback은 ADR-004의 세 저장본 정책과 RB-03 생애주기로 대체된 후보이며 현행 구현 지시가 아니다.",
+      "application": {
+        "historical": "전체 확정본 누적, 최신+이전5 fallback, 이전 70필드/404값/19관계 및 V5.1/V5.3",
+        "effective": "ADR-004 편집본/최신본/외부 반영 확인값과 승인 입력·명령/근거 보존, RB-03 9관계·97컬럼 PostgreSQL 후보 및 정보 준비 필드 규격을 사용. D1의 확정 버전 불변성은 승인 고정 입력·명령 영수증과 최신본 참조의 정확성으로 검토하며 과거 본문 누적을 요구하지 않음. 일반 30일 일괄 물리 폐기는 현행 계약 아님.",
+        "preserve": "D1~D3 원자성·동시성·관계 제약·권리/보존·필드 근거·이관 영향·IF 합의는 유지. 미확인 native 조건/실제 이관 별도.",
+        "source_ids": [
+          "copies",
+          "dictionary",
+          "ddl",
+          "exchange",
+          "lifecycle",
+          "structures"
+        ]
+      }
     },
     "TASK-061": {
       "owner": "R03",
@@ -665,7 +691,20 @@
           ],
           "when": "기존 API/제품 이관 영향 확인"
         }
-      ]
+      ],
+      "application": {
+        "historical": "11/30 기존 36업무/17상태 축, H1~H9/I3/I4/Store 등의 전체 이전 API·SQLite 구현",
+        "effective": "RB-03의 API·교환·의미·생애주기 및 명시 유지 불변조건을 적용. A11/A15 과거 명령 결과와 현재 초안 분리, 명령 키/권한·오류·정리 조건은 현행 계약. 이전 API/SQLite는 영향 및 재현 근거.",
+        "preserve": "S1~S3 동작·상태·입출력·멱등/권한·직접 IF 합의·오류/복구 검증 및 mock-only 권한 유지. 로컬 보고는 승인/완료 아님.",
+        "source_ids": [
+          "contract",
+          "exchange",
+          "semantics",
+          "lifecycle",
+          "process",
+          "error_policy"
+        ]
+      }
     },
     "TASK-062": {
       "owner": "R04",
@@ -749,7 +788,19 @@
           "when": "UX 부담 감소·정확성 및 필수 수용 조건 검토",
           "required_when": true
         }
-      ]
+      ],
+      "application": {
+        "historical": "초기 330 행동·V3.1-R4 42노드/113edge, 일반 과거 확정본 조회 UX 후보",
+        "effective": "현행 스토리와 RB-03 UI/의미/교환 계약, 세 저장본 관리. 일반 과거 본문 조회 후보 제외; 승인 입력·작업 결과·관측 근거 조회와 초안 복원·정확 필드 오류 등은 유지.",
+        "preserve": "U1~U3 사용자/시스템 구별·화면 정보/행동·정상/오류·결과 및 관련 owner IF 합의 유지.",
+        "source_ids": [
+          "copies",
+          "ui",
+          "stories",
+          "semantics",
+          "exchange"
+        ]
+      }
     },
     "TASK-063": {
       "owner": "R05",
@@ -835,7 +886,20 @@
           "when": "외부 증거·비용/안전·운영 평가 조건 검토",
           "required_when": true
         }
-      ]
+      ],
+      "application": {
+        "historical": "초기 65 설계 행, 이전 Runtime/Adapter 및 부재 시점 상태",
+        "effective": "7플랫폼 현행 목표 registry 34개 및 조건부 8개, 실제 지원·실행은 HOLD. 외부 업무 목적/관측 결과/실제 효과, 권한·정리·직접 제출/외부 실행을 구별. 이전 실행 계약은 명시 보존 불변조건과 영향에 한정.",
+        "preserve": "P1~P3 플랫폼 근거·조건·외부 효과/정확 대상·세션/인증·실패/불명 및 직접 IF 합의 유지. 부재/가용성은 owner 최신 보고로 확인하고 대리 ACK 금지.",
+        "source_ids": [
+          "external_registry",
+          "platform_evidence",
+          "platform_goals",
+          "contract",
+          "exchange",
+          "lifecycle"
+        ]
+      }
     }
   },
   "audit": {
@@ -881,6 +945,77 @@
         "hiphople": 14
       },
       "correction": "원본 행 수와 플랫폼 분포 일치 검사 및 합성 범위 외 행 삽입 시 제외 검사. 검증 완화 또는 원본 변경 아님."
+    },
+    "closeout": {
+      "date": "2026-12-03",
+      "observed_commit": "e0b43e702bb2ebde03d43444fa72288cbd6e320c",
+      "authority_ref": "docs/human/responses/HRESP-20261203-01_document-context-and-owner-progress.md",
+      "archive_disposition": {
+        "relocated_exact_blobs": 4,
+        "retained_history": 66,
+        "default_overlap": 0,
+        "optional_overlap": 0,
+        "decision": "KEEP_LOGICAL_ARCHIVE_REFERENCE_PROTECTED"
+      },
+      "active_tasks": [
+        {
+          "id": "TASK-058",
+          "required": 18,
+          "conditional": 12,
+          "optional": 20,
+          "default_overlap": 0,
+          "optional_overlap": 0
+        },
+        {
+          "id": "TASK-060",
+          "required": 15,
+          "conditional": 10,
+          "optional": 16,
+          "default_overlap": 0,
+          "optional_overlap": 0
+        },
+        {
+          "id": "TASK-061",
+          "required": 16,
+          "conditional": 11,
+          "optional": 20,
+          "default_overlap": 0,
+          "optional_overlap": 0
+        },
+        {
+          "id": "TASK-062",
+          "required": 15,
+          "conditional": 10,
+          "optional": 17,
+          "default_overlap": 0,
+          "optional_overlap": 0
+        },
+        {
+          "id": "TASK-063",
+          "required": 17,
+          "conditional": 10,
+          "optional": 17,
+          "default_overlap": 0,
+          "optional_overlap": 0
+        }
+      ],
+      "observed_ci": {
+        "project_docs": {
+          "run": 46995998069,
+          "conclusion": "PASS",
+          "member_reports": 5,
+          "member_tests": 6,
+          "navigation_tests": 15,
+          "context_tests": 10,
+          "relative_links": 711,
+          "fixed_paths": 40,
+          "projections": 56,
+          "missing": 0
+        }
+      },
+      "limits": "정적 참조·정형 추출·회귀 검증. 실제 모든 AI 읽기 강제나 전체 제품/외부 실행/승인을 보장하지 않는다. 팀원 보고·원본 상태·직접 ACK는 담당자가 갱신한다."
     }
-  }
+  },
+  "assignment_baseline_ref": "https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/common-design-baseline.json",
+  "application_authority_ref": "docs/human/responses/HRESP-20261203-01_document-context-and-owner-progress.md"
 }

@@ -87,6 +87,46 @@ class WorkContextTests(unittest.TestCase):
         self.assertNotIn("existing_wire", result)
         self.assertTrue(all(g["actual_support"] == "HOLD" for g in result["goals"]))
 
+    def test_in_place_history_not_in_default_routes(self):
+        protected = set(self.cfg["_protected_history_paths"])
+        self.assertTrue(protected)
+        for task in self.state["active_task_ids"]:
+            ctx = wc.task_context(task, self.cfg, self.state, self.resolved, check=True)
+            paths = set(ctx["live_required"])
+            for row in ctx["common_required"] + ctx["task_required"]:
+                paths.update((row["path"], row.get("local_path")))
+            self.assertFalse(paths & protected)
+        row = copy.deepcopy(self.resolved["planning"])
+        row["path"] = sorted(protected)[0]
+        with self.assertRaisesRegex(ValueError, "in-place history"):
+            wc.validate_default(row, protected)
+
+    def test_actual_default_selection_only_checks_mandatory_sources(self):
+        for task in self.state["active_task_ids"]:
+            with self.subTest(task=task):
+                with patch.object(wc, "verify_source", wraps=wc.verify_source) as verify:
+                    ctx = wc.task_context(task, self.cfg, self.state, self.resolved)
+                expected = {r["id"] for r in ctx["common_required"] + ctx["task_required"]}
+                self.assertEqual({call.args[0]["id"] for call in verify.call_args_list}, expected)
+                self.assertEqual(ctx["selected_optional"], [])
+                for row in ctx["common_required"] + ctx["task_required"]:
+                    if row.get("sections"):
+                        self.assertEqual(row["read_scope"], "declared_sections")
+                        self.assertEqual(row["read"], f"python tools/work_context.py --task {task} --extract {row['id']}")
+
+    def test_each_task_has_effective_application_and_authority(self):
+        for task in self.state["active_task_ids"]:
+            ctx = wc.task_context(task, self.cfg, self.state, self.resolved, check=True)
+            self.assertIn(ctx["application"]["assignment_baseline_role"],
+                          ("historical_assignment", "current"))
+            self.assertEqual(ctx["application"]["current_baseline"],
+                             self.state["common_design_baseline_ref"]["url"])
+            self.assertTrue(ctx["application"]["preserve"])
+        cfg = copy.deepcopy(self.cfg)
+        cfg["tasks"]["TASK-060"]["application"]["source_ids"] = ["local_R05"]
+        with self.assertRaisesRegex(ValueError, "application evidence"):
+            wc.task_context("TASK-060", cfg, self.state, self.resolved, check=True)
+
     def test_missing_extraction_sections_do_not_fall_back(self):
         row = copy.deepcopy(self.resolved["structures"])
         row["sections"] = ["not_a_real_section"]

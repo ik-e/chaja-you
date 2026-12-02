@@ -59,6 +59,28 @@ class ReferenceNavigationTests(unittest.TestCase):
             ("submission", "docs/submission.md"),
         )}
 
+    def test_historical_response_collisions_use_exact_paths(self):
+        first = "docs/human/responses/HRESP-20261201-01_first.md"
+        second = "docs/human/responses/HRESP-20261201-01_second.md"
+        for path in (first, second):
+            self.write(path, "# Historical input")
+        state = {"human_input": {"responses_dir": "docs/human/responses",
+                                 "legacy_response_id_collisions": {"HRESP-20261201-01": [first, second]}},
+                 "confirmed_provenance": [{"source_id": "HRESP-20261201-01", "source_ref": second}]}
+        self.assertEqual(project_docs.validate_response_identities(state),
+                         {"HRESP-20261201-01": [first, second]})
+        self.write("docs/human/responses/HRESP-20261201-01_new.md", "# New duplicate")
+        with self.assertRaisesRegex(ValueError, "collision drift"):
+            project_docs.validate_response_identities(state)
+
+    def test_response_provenance_requires_matching_full_path(self):
+        path = "docs/human/responses/HRESP-20261203-01_input.md"
+        self.write(path, "# Input")
+        state = {"human_input": {"responses_dir": "docs/human/responses"},
+                 "confirmed_provenance": [{"source_id": "HRESP-20261203-02", "source_ref": path}]}
+        with self.assertRaisesRegex(ValueError, "identity/provenance mismatch"):
+            project_docs.validate_response_identities(state)
+
     def test_pin_uses_commit_not_checkout(self):
         self.write("docs/design/contract.json", '{"different":true}')
         project_docs.verify_git_pin(self.design_pin)
