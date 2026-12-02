@@ -1,12 +1,14 @@
 # R05 개발환경 안내 — 원격 Runtime·크몽
+
+> [현행 공통 개발 기준](DEV-BASELINE-20261202.md) 우선. RB-03의 변경 영향 및 미합의 IF 확인, 현재 Phase/TASK·소유 경계 준수. 기존 재현 명령은 구 제품용이며 실제 로컬 PASS 또는 신규 구현 승인 아님.
 2026-12-02 / **준비용, 구현자 PLAN 및 로컬 검증 대기**. 신규 기술 선택은 담당자. [공통 구축 절차](LOCAL-SETUP.md) · [전체 참조/경로 지도](DEVELOPER-REFERENCE-MAP.md) · [환경 확인 원장](LOCAL-READINESS.json).
 ## 1. 참조
-기존 main 16b76dc3ca432bae8c6b8a740b9efd4212a5c6b8; 최신 상세 설계 후보 c17e86a284bee63359a9d93ca31f20847675749c. [AGENTS](https://github.com/ik-e/chaja-you/blob/16b76dc3ca432bae8c6b8a740b9efd4212a5c6b8/AGENTS.md) 및 활성 Phase/TASK 확인. 아래 파일은 해당 역할 우선 순위; 최종 설계 승인/새 TASK 아님.
-- [contract-v03.json](https://github.com/ik-e/chaja-you/blob/c17e86a284bee63359a9d93ca31f20847675749c/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/contract-v03.json)
-- [exchange-v03.json](https://github.com/ik-e/chaja-you/blob/c17e86a284bee63359a9d93ca31f20847675749c/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/exchange-v03.json)
-- [semantics-v03.json](https://github.com/ik-e/chaja-you/blob/c17e86a284bee63359a9d93ca31f20847675749c/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/semantics-v03.json)
-- [lifecycle-v03.json](https://github.com/ik-e/chaja-you/blob/c17e86a284bee63359a9d93ca31f20847675749c/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/lifecycle-v03.json)
-- [trace-v03.json](https://github.com/ik-e/chaja-you/blob/c17e86a284bee63359a9d93ca31f20847675749c/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/trace-v03.json)
+기존 main 16b76dc3ca432bae8c6b8a740b9efd4212a5c6b8; 고정 상세 설계 기준 (RB-03) d81081486b7f14b277c367d5b1fdac882022b247. [AGENTS](https://github.com/ik-e/chaja-you/blob/16b76dc3ca432bae8c6b8a740b9efd4212a5c6b8/AGENTS.md) 및 활성 Phase/TASK 확인. 아래 파일은 해당 역할 우선 순위; 최종 설계 승인/새 TASK 아님. 공통 코드 출발점 `61c99e845dde2aaa299dbdbe5577b478bc75c3e0`; 기존 main/source ref는 재현 근거.
+- [contract-v03.json](https://github.com/ik-e/chaja-you/blob/d81081486b7f14b277c367d5b1fdac882022b247/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/contract-v03.json)
+- [exchange-v03.json](https://github.com/ik-e/chaja-you/blob/d81081486b7f14b277c367d5b1fdac882022b247/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/exchange-v03.json)
+- [semantics-v03.json](https://github.com/ik-e/chaja-you/blob/d81081486b7f14b277c367d5b1fdac882022b247/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/semantics-v03.json)
+- [lifecycle-v03.json](https://github.com/ik-e/chaja-you/blob/d81081486b7f14b277c367d5b1fdac882022b247/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/lifecycle-v03.json)
+- [trace-v03.json](https://github.com/ik-e/chaja-you/blob/d81081486b7f14b277c367d5b1fdac882022b247/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/trace-v03.json)
 기존 참고 구현·실험:
 - [src/lesson_registration/remote/runtime.py](https://github.com/ik-e/chaja-you/blob/cdaf044604c27256e55b25b2396e4171029322d1/product/lesson-registration/src/lesson_registration/remote/runtime.py) — RemoteRuntime 인증·실행
 - [src/lesson_registration/remote/gateway.py](https://github.com/ik-e/chaja-you/blob/cdaf044604c27256e55b25b2396e4171029322d1/product/lesson-registration/src/lesson_registration/remote/gateway.py) — ExecutionGateway/BoundGateway
