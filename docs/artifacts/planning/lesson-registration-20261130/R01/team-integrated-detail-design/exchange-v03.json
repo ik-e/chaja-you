@@ -16165,7 +16165,29 @@
         "kind",
         "request_key"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "DRAFT_SAVE"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "request_key": {
+                "maxLength": 64
+              }
+            }
+          }
+        }
+      ],
+      "description": "Exact owner/kind/key lookup; DRAFT_SAVE uses original 1..64 save_token; other command keys 1..256. Gateway rejects whitespace-only/invalid transport without normalization."
     },
     "A17Path": {
       "type": "object",
@@ -25806,6 +25828,94 @@
         }
       ],
       "description": "A10 authorized ACTIVE lesson current view only. Open edit_id with save_token=null denotes verified imported legacy DRAFT with unknown past token; positive generation and actual content required. Closed edit_id=null requires null token and no content. Do not synthesize token or mutate on read. Non-null token remains 1..64 characters."
+    },
+    "AccountUnlinkResult": {
+      "oneOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ScopedReceipt"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "const": "ACCOUNT_UNLINK"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "$ref": "#/$defs/Pending"
+        }
+      ],
+      "description": "Exact ACCOUNT_UNLINK terminal receipt or unresolved reservation. Same wire fields; no current state or external effect inferred."
+    },
+    "TargetUnlinkResult": {
+      "oneOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ScopedReceipt"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "const": "TARGET_UNLINK"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "$ref": "#/$defs/Pending"
+        }
+      ],
+      "description": "Exact TARGET_UNLINK terminal receipt or unresolved reservation. Same wire fields; no current state or external effect inferred."
+    },
+    "LessonRetireResult": {
+      "oneOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ScopedReceipt"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "const": "LESSON_RETIRE"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "$ref": "#/$defs/Pending"
+        }
+      ],
+      "description": "Exact LESSON_RETIRE terminal receipt or unresolved reservation. Same wire fields; no current state or external effect inferred."
+    },
+    "AccountRetireResult": {
+      "oneOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ScopedReceipt"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "const": "ACCOUNT_RETIRE"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "$ref": "#/$defs/Pending"
+        }
+      ],
+      "description": "Exact ACCOUNT_RETIRE terminal receipt or unresolved reservation. Same wire fields; no current state or external effect inferred."
     }
   }
 }

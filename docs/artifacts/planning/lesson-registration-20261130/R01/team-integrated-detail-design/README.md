@@ -38,3 +38,7 @@ R02/R03의 신규 업무 차단·기존 결과 확인 의견 수용. 레슨 일�
 ## 최종 검토 진입점
 
 [OVERALL-INTEGRATION-REVIEW-20261202.md](OVERALL-INTEGRATION-REVIEW-20261202.md) — 기획 F01~29 / RQ01~08, 논리 구조, 실제 구현 차이 및 확정 수용 조건. V0.3 활성 파일 목록이 유일한 통합 상세 후보이다. [integration-v01.json](integration-v01.json)은 초기 의견·근거 보존용 역사 원장(그 안의 active/holds/next는 당시 기준), v0.1/v0.2 및 고정 독립 v0.11은 역사/원본 추적용. 운영 평가 기준은 고정 v0.11의 평가 원장과 U15를 재사용한다. R01 정적 검토와 실제 제품 수용, 팀 합의, main 통합, 출시 승인은 독립이다. 실제 34+8 목표 HOLD. 20개 종합 검사 통과; 제품 전체 검증 아님.
+
+## 트랜잭션·영수증 상세 검토
+
+[AT06/AT08 검토 및 수용 시험](TRANSACTION-RECEIPT-REVIEW-20261202.md) — 7 TX 조건부 경계, 21종 명령/경로/키/영수증 매핑, A21/A24/A27/A29 명령 종류별 응답 계약 및 A15 DRAFT_SAVE 키 제한 보완. 실제 action-level SQL 잠금/권한/경합·fault/HTTP/UI·IF 합의는 미완료. 활성 v0.3 contract/exchange만 갱신, 구조 수량 유지.

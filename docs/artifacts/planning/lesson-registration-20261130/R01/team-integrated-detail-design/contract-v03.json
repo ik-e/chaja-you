@@ -217,7 +217,14 @@
         "AUTH_REFRESH",
         "AUTH_CLOSE"
       ],
-      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock. CI-01: Qualify actual auth/identity/permission/cleanup observations when applicable. STATUS stored-only: AC02/03/07, no AC08 runtime call or grant; no new proof."
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock. CI-01: Qualify actual auth/identity/permission/cleanup observations when applicable. STATUS stored-only: AC02/03/07, no AC08 runtime call or grant; no new proof.",
+      "command_kinds_by_variant": {
+        "OPEN": "AUTH_OPEN",
+        "FINISH": "AUTH_FINISH",
+        "REFRESH": "AUTH_REFRESH",
+        "CLOSE": "AUTH_CLOSE",
+        "STATUS": null
+      }
     },
     {
       "id": "W04",
@@ -621,7 +628,8 @@
         "AC03",
         "AC07"
       ],
-      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock.",
+      "command_kind": "ACCOUNT_SETTINGS_UPDATE"
     },
     {
       "id": "A07",
@@ -946,7 +954,11 @@
         "AC07",
         "AC10"
       ],
-      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock."
+      "provider_scope": "Existing logical responsibilities only: AC02 HTTP/OWN, AC03 coordination as applicable, AC07 scoped durable writer/read. Not mandatory sequential calls. Provider IO only explicit qualified path, never stored GET or DB lock.",
+      "command_kinds_by_variant": {
+        "ACQUIRE": "MATERIAL_ACQUIRE",
+        "CONFIRM_RIGHTS": "MATERIAL_RIGHTS_CHECK"
+      }
     },
     {
       "id": "A15",
@@ -1261,7 +1273,7 @@
       "necessity": "Disconnect external account, exact affected binding/access/work scope; not external delete or own logout.",
       "status": "DESIGN_CANDIDATE",
       "input": "ImpactApproval",
-      "output": "CommandWriteResult",
+      "output": "AccountUnlinkResult",
       "guard": "owner; recheck affected links/works; no external object delete; immediate actual rights loss handled independently; H04; C06 account disconnect alone must preserve other management bindings and last-confirmed APPLIED; exact access blocking separate, not external delete.; ACCOUNT_UNLINK receipt before stale validation; current access/work/link projections separate.; U13: Exact explicit approved=true, command kind/owner/key/digest/operation/root/incarnation and verified current impact_ref. Replay existing authorized receipt before stale current checks; different payload conflict; no new effects. Under canonical then owner locks, reserve exact confirmed command only (RESERVED scope + impact_ref), sole durable preadmission conflict fence; re-evaluate dependencies and current impact before acceptance with same lock order as W04/TX02B. GET or unconfirmed/invalid request no fence. If known blocker, stale basis or failed condition, prove no commit and terminal REJECTED; remove only own reservation restriction by terminal state; unresolved processing remains RESERVED, no auto replay, elapsed-time release or general waiting/cancel feature. Before accepting, safe end of conflicting accepted work and necessary reference protection must be confirmed; mere phase ENDED not proof of reference safety. Unknown effects retain minimum exact claims/proof without forcing global block or physical destruction; unknown/no safe order holds exact action. Only affected unaccepted PREPARING candidates invalidate/end under existing rules after accepted operation; never rewrite accepted input or old result. Receipt effect is atomic with actual internal change, not response delivery, external effect or final cleanup.; U13: ACCOUNT_UNLINK commits exact LINKED→UNLINKED, closes/fences dependent accesses and permits only as scoped; no target binding or APPLIED removal, no external account deletion; preserve canonical identity and unresolved claims. Physical disposal separate. Re-link fresh A20 proof; actual account-wide safety restriction independent and not cleared by unlink/relink.",
       "request": {
         "path": "A21Path",
@@ -1270,7 +1282,7 @@
         "body_format": "json"
       },
       "response": {
-        "success_schema": "CommandWriteResult",
+        "success_schema": "AccountUnlinkResult",
         "success_status": [
           200,
           202
@@ -1404,7 +1416,7 @@
       "necessity": "Disconnect exact lesson-target binding only; other links/external object remain.",
       "status": "DESIGN_CANDIDATE",
       "input": "TargetUnlinkRequest",
-      "output": "CommandWriteResult",
+      "output": "TargetUnlinkResult",
       "guard": "owner; affected active work and protection; remove current APPLIED only for exact binding; preserve history; no external deletion; TARGET_UNLINK receipt before stale validation; current access/work/link projections separate.; U13: Exact explicit approved=true, command kind/owner/key/digest/operation/root/incarnation and verified current impact_ref. Replay existing authorized receipt before stale current checks; different payload conflict; no new effects. Under canonical then owner locks, reserve exact confirmed command only (RESERVED scope + impact_ref), sole durable preadmission conflict fence; re-evaluate dependencies and current impact before acceptance with same lock order as W04/TX02B. GET or unconfirmed/invalid request no fence. If known blocker, stale basis or failed condition, prove no commit and terminal REJECTED; remove only own reservation restriction by terminal state; unresolved processing remains RESERVED, no auto replay, elapsed-time release or general waiting/cancel feature. Before accepting, safe end of conflicting accepted work and necessary reference protection must be confirmed; mere phase ENDED not proof of reference safety. Unknown effects retain minimum exact claims/proof without forcing global block or physical destruction; unknown/no safe order holds exact action. Only affected unaccepted PREPARING candidates invalidate/end under existing rules after accepted operation; never rewrite accepted input or old result. Receipt effect is atomic with actual internal change, not response delivery, external effect or final cleanup.; U13: TARGET_UNLINK requires exact current token and scope; exclusive clear only this lesson_id; shared end only selected lesson map entry. Same transaction retire exact APPLIED scope by I-023 (logical removal with old token proof), other copies and bindings unchanged, external object unchanged. Fresh reattach A23 rotates token and cannot resurrect old APPLIED.; LC-02/03: 일반 이용 가능성은 부모 계정 ACTIVE, 레슨 ACTIVE, 정확 ST13 저장본 존재/ST14 해당 관계 존재, 실제 권한 등 각 해당 조건의 합성 판단. ST13은 레슨별 저장 슬롯의 유효 존재, ST14는 명시 관계 자체의 존재·종료를 나타내며 부모 비활성으로 각각 ABSENT/UNLINKED를 자동 기록하지 않는다. 종료 레슨의 보존된 연결/반영값은 일반 관리에 노출·활용하지 않음. 다른 활성 레슨에 독점 대상을 연결할 때는 정확 이전 관리 관계 종료/보호 참조/현재 권한을 검증하고 명시 연결로 새 incarnation을 생성; 암묵 재배정·옛 반영값 재사용 금지. 공유 대상의 다른 활성 관계 불변.",
       "request": {
         "path": "A24Path",
@@ -1413,7 +1425,7 @@
         "body_format": "json"
       },
       "response": {
-        "success_schema": "CommandWriteResult",
+        "success_schema": "TargetUnlinkResult",
         "success_status": [
           200,
           202
@@ -1530,7 +1542,7 @@
       "necessity": "Internal lesson retirement (H04), scoped impact revalidation; not draft discard or external deletion.",
       "status": "DESIGN_CANDIDATE",
       "input": "LessonRetireRequest",
-      "output": "CommandWriteResult",
+      "output": "LessonRetireResult",
       "guard": "owner; exact LESSON_RETIRE. LESSON_RETIRE: 현재 정확 owner/impact/revision/명시 승인과 보호 조건을 canonical→owner→정확 대상 잠금에서 재검증. 확인된 RESERVED만 실제 경합 신규 사용을 제한; GET/미승인 요청은 차단하지 않음. 기존 수락 업무 자체는 affected_refs이지 blocker 아님. 고정 승인 입력·필요 참조·실제 권한의 독립 처리가 가능하면 K-005/K-024와 관리 종료를 원자 수락. 실제 불가/충돌/기준 변경은 해당 범위 거절 또는 보류; 불명 명령 fence 유지. 계정 삭제/연결 해제 별도. Same key/digest authorized original receipt before stale check; different digest conflict. Exact confirmed RESERVED sole durable preadmission fence under shared canonical/owner/lesson locks; revalidate impact, actual refs/permissions and other reservations; known noncommit REJECTED clears own fence, uncertainty retains it; no auto replay/timeout release. 레슨 관리 종료: LC-02/03/04. 원자적으로 관리 종료 조건을 충족하면 K-005/K-024/K-008/K-006을 TX05A 동일 커밋에서 처리하여 ACTIVE→DELETED; 실제로 필요한 논리 정리가 남을 때만 DELETING 후 확인하여 DELETED. 신규 저장·준비·변경 수락·일반 관리·새 연결/자료 참조 차단. 기존 저장본·관리 연결·자료 참조는 부모가 비활성이므로 일반 사용 불가이며 원래 사실/값/토큰을 일률 제거하지 않는다. 정확 필요·의존성이 확인된 하위 처리만 조건부 수행. 기존 수락 업무는 고정 승인 범위와 실제 현재 권한·안전·permit·claim으로만 진행, 권한 상실 즉시 차단. 기존 업무 결과와 관측 근거 유지, 외부 삭제·물리 파기·복구 독립. 레슨 자체 재활성화 미지원. 일반 이용 가능성은 부모 계정 ACTIVE, 레슨 ACTIVE, 정확 ST13 저장본 존재/ST14 해당 관계 존재, 실제 권한 등 각 해당 조건의 합성 판단. ST13은 레슨별 저장 슬롯의 유효 존재, ST14는 명시 관계 자체의 존재·종료를 나타내며 부모 비활성으로 각각 ABSENT/UNLINKED를 자동 기록하지 않는다. 종료 레슨의 보존된 연결/반영값은 일반 관리에 노출·활용하지 않음. 다른 활성 레슨에 독점 대상을 연결할 때는 정확 이전 관리 관계 종료/보호 참조/현재 권한을 검증하고 명시 연결로 새 incarnation을 생성; 암묵 재배정·옛 반영값 재사용 금지. 공유 대상의 다른 활성 관계 불변. COMMITTED receipt proves accepted exact logical change, not delivery/provider deletion/physical purge. A26 exact current minimal lifecycle, A15 original receipt; do not infer DELETING vs DELETED from receipt alone.; RC-01/02: serialize against TX02B using same owner/lesson and applicable canonical lock order. If a new accepted work changed displayed affected scope, reject stale impact and require fresh approval; never cancel accepted work or purge its evidence.",
       "request": {
         "path": "A27Path",
@@ -1539,7 +1551,7 @@
         "body_format": "json"
       },
       "response": {
-        "success_schema": "CommandWriteResult",
+        "success_schema": "LessonRetireResult",
         "success_status": [
           200,
           202
@@ -1612,7 +1624,7 @@
       "necessity": "Own account retirement and access loss/cleanup; not session logout or external disconnect.",
       "status": "DESIGN_CANDIDATE",
       "input": "ImpactApproval",
-      "output": "CommandWriteResult",
+      "output": "AccountRetireResult",
       "guard": "owner + verified own identity; revalidate impact; disable access on accepted deletion; cleanup separate; after loss of access no unowned lookup; safe recovery/receipt projection H04; exact scope H04 before acceptance; never authorize post-account-loss arbitrary receipt lookup.; ACCOUNT_RETIRE receipt before stale validation; current access/work/link projections separate.; U13: Exact explicit approved=true, command kind/owner/key/digest/operation/root/incarnation and verified current impact_ref. Replay existing authorized receipt before stale current checks; different payload conflict; no new effects. Under canonical then owner locks, reserve exact confirmed command only (RESERVED scope + impact_ref), sole durable preadmission conflict fence; re-evaluate dependencies and current impact before acceptance with same lock order as W04/TX02B. GET or unconfirmed/invalid request no fence. If known blocker, stale basis or failed condition, prove no commit and terminal REJECTED; remove only own reservation restriction by terminal state; unresolved processing remains RESERVED, no auto replay, elapsed-time release or general waiting/cancel feature. Before accepting, safe end of conflicting accepted work and necessary reference protection must be confirmed; mere phase ENDED not proof of reference safety. Unknown effects retain minimum exact claims/proof without forcing global block or physical destruction; unknown/no safe order holds exact action. Only affected unaccepted PREPARING candidates invalidate/end under existing rules after accepted operation; never rewrite accepted input or old result. Receipt effect is atomic with actual internal change, not response delivery, external effect or final cleanup.; U13: ACCOUNT_RETIRE COMMITTED is K-023 ACTIVE→DELETING plus K-024/K-027 normal OWN access invalidation and exact dependent access restriction. Exact upper authorization suffices for owned child logical cleanup, no per-child confirmations; K-026 invokes lesson/link/reference cleanup; K-028 required closure proof before N16 DELETED. Same initiating response only if safely authorized to finish original request; once OWN lost no general A05/A15/A28 access, no token-based public receipt or re-login. Separate post-loss result/recovery path and exact retention/physical policy HOLD H04.",
       "request": {
         "path": null,
@@ -1621,7 +1633,7 @@
         "body_format": "json"
       },
       "response": {
-        "success_schema": "CommandWriteResult",
+        "success_schema": "AccountRetireResult",
         "success_status": [
           200,
           202
@@ -2357,7 +2369,8 @@
     "R04 UI-17/18/23 etc browser + actual contract evidence not confirmed at checked branch tip 27fc6e6; do not infer time-based completion.",
     "Physical DDL 9 relations/97 columns and 40 logical routes preserved as candidates, no minimum proof",
     "R01 LC-01–05 approved; no generic 30-day retention/purge timer or extra safety-only field. Actual required physical disposal, legal/backup, PG/HTTP/browser/full schema and IF agreement HOLD. Retain 9 relations/97 columns candidate.",
-    "OG-01~05 acceptance gates in OVERALL-INTEGRATION-REVIEW-20261202.md: team direct IF ACK, contract/product transition, actual tests and value measurement separate from logical design review. No main merge or release approval inferred."
+    "OG-01~05 acceptance gates in OVERALL-INTEGRATION-REVIEW-20261202.md: team direct IF ACK, contract/product transition, actual tests and value measurement separate from logical design review. No main merge or release approval inferred.",
+    "AT06/AT08 design map in TRANSACTION-RECEIPT-REVIEW-20261202.md and contract metadata; actual action-level SQL lock sets, receipt mapping, discriminator and fault tests still pending."
   ],
   "transition": "R01-INDEPENDENT-TRANSITION-BOUNDARY-V11.md; not part of independent product necessity. No old API removal, physical migration or product change.",
   "validation": {
@@ -5403,5 +5416,331 @@
     "remaining": [
       "Direct ACK IF-04/05/06/08, actual product Store/HTTP/runtime/browser and provider evidence not run; H02/H06 remain HOLD."
     ]
+  },
+  "command_receipt_integration": {
+    "id": "AT08-DESIGN",
+    "basis": "8d42b4a26359464f4a4ae97585fcd293c2327fa2",
+    "status": "DESIGN_MAPPING_CHECKED_ACTUAL_GATEWAY_PENDING",
+    "mapping": [
+      {
+        "kind": "WORK_CREATE",
+        "route": "W01",
+        "variant": null,
+        "key": "body.request_key",
+        "tx": "TX02A",
+        "response": "WorkCommandView",
+        "committed_required_refs": [
+          "work_id",
+          "selection_change_no"
+        ]
+      },
+      {
+        "kind": "WORK_EDIT",
+        "route": "W02",
+        "variant": null,
+        "key": "body.request_key",
+        "tx": "TX02A",
+        "response": "WorkCommandView",
+        "committed_required_refs": [
+          "work_id",
+          "selection_change_no"
+        ]
+      },
+      {
+        "kind": "AUTH_OPEN",
+        "route": "W03",
+        "variant": "OPEN",
+        "key": "body.request_key",
+        "tx": "TX03A",
+        "response": "AuthResponse",
+        "committed_required_refs": [
+          "access_id",
+          "generation"
+        ]
+      },
+      {
+        "kind": "AUTH_FINISH",
+        "route": "W03",
+        "variant": "FINISH",
+        "key": "body.request_key",
+        "tx": "TX03A",
+        "response": "AuthResponse",
+        "committed_required_refs": [
+          "access_id",
+          "generation"
+        ]
+      },
+      {
+        "kind": "AUTH_REFRESH",
+        "route": "W03",
+        "variant": "REFRESH",
+        "key": "body.request_key",
+        "tx": "TX03A",
+        "response": "AuthResponse",
+        "committed_required_refs": [
+          "access_id",
+          "generation"
+        ]
+      },
+      {
+        "kind": "AUTH_CLOSE",
+        "route": "W03",
+        "variant": "CLOSE",
+        "key": "body.request_key",
+        "tx": "TX03A",
+        "response": "AuthResponse",
+        "committed_required_refs": [
+          "access_id",
+          "generation"
+        ]
+      },
+      {
+        "kind": "WORK_ACCEPT",
+        "route": "W04",
+        "variant": null,
+        "key": "body.request_key",
+        "tx": "TX02B",
+        "response": "AcceptanceResult",
+        "committed_required_refs": []
+      },
+      {
+        "kind": "ACCOUNT_SETTINGS_UPDATE",
+        "route": "A06",
+        "variant": null,
+        "key": "body.request_key",
+        "tx": "TX01A",
+        "response": "SettingsUpdateResult",
+        "committed_required_refs": []
+      },
+      {
+        "kind": "DRAFT_SAVE",
+        "route": "A11",
+        "variant": null,
+        "key": "body.save_token",
+        "tx": "TX01B",
+        "response": "DraftSaveResult",
+        "committed_required_refs": [
+          "lesson_id",
+          "edit_id",
+          "draft_generation",
+          "changed"
+        ]
+      },
+      {
+        "kind": "LATEST_COMMIT",
+        "route": "A12",
+        "variant": null,
+        "key": "body.request_key",
+        "tx": "TX01B",
+        "response": "LatestCommitResult",
+        "committed_required_refs": [
+          "lesson_id",
+          "latest_change_no",
+          "draft_generation",
+          "changed"
+        ]
+      },
+      {
+        "kind": "DRAFT_DISCARD",
+        "route": "A13",
+        "variant": null,
+        "key": "query.request_key",
+        "tx": "TX01B",
+        "response": "DraftDiscardResult",
+        "committed_required_refs": [
+          "lesson_id",
+          "edit_id",
+          "draft_generation",
+          "changed"
+        ]
+      },
+      {
+        "kind": "MATERIAL_ACQUIRE",
+        "route": "A14",
+        "variant": "ACQUIRE",
+        "key": "body.request_key",
+        "tx": "TX01B",
+        "response": "MaterialCommandResult",
+        "committed_required_refs": [
+          "material_ids"
+        ]
+      },
+      {
+        "kind": "MATERIAL_RIGHTS_CHECK",
+        "route": "A14",
+        "variant": "CONFIRM_RIGHTS",
+        "key": "body.request_key",
+        "tx": "TX01B",
+        "response": "MaterialCommandResult",
+        "committed_required_refs": [
+          "material_ids",
+          "rights_state"
+        ]
+      },
+      {
+        "kind": "ACCOUNT_LINK",
+        "route": "A20",
+        "variant": null,
+        "key": "body.request_key",
+        "tx": "TX03A",
+        "response": "LinkAccountResult",
+        "committed_required_refs": [
+          "external_account_id"
+        ]
+      },
+      {
+        "kind": "ACCOUNT_UNLINK",
+        "route": "A21",
+        "variant": null,
+        "key": "body.request_key",
+        "tx": "TX05A",
+        "response": "AccountUnlinkResult",
+        "committed_required_refs": [
+          "external_account_id"
+        ]
+      },
+      {
+        "kind": "TARGET_DISCOVERY",
+        "route": "A22",
+        "variant": null,
+        "key": "body.request_key",
+        "tx": "TX03A/TX04A",
+        "response": "DiscoveryResult",
+        "committed_required_refs": [
+          "query_ref"
+        ]
+      },
+      {
+        "kind": "TARGET_LINK",
+        "route": "A23",
+        "variant": null,
+        "key": "body.request_key",
+        "tx": "TX03A",
+        "response": "LinkResult",
+        "committed_required_refs": [
+          "lesson_id",
+          "target_id",
+          "binding_token"
+        ]
+      },
+      {
+        "kind": "TARGET_UNLINK",
+        "route": "A24",
+        "variant": null,
+        "key": "body.request_key",
+        "tx": "TX05A",
+        "response": "TargetUnlinkResult",
+        "committed_required_refs": [
+          "lesson_id",
+          "target_id",
+          "binding_token"
+        ]
+      },
+      {
+        "kind": "LESSON_RETIRE",
+        "route": "A27",
+        "variant": null,
+        "key": "body.request_key",
+        "tx": "TX05A",
+        "response": "LessonRetireResult",
+        "committed_required_refs": [
+          "lesson_id"
+        ]
+      },
+      {
+        "kind": "ACCOUNT_RETIRE",
+        "route": "A29",
+        "variant": null,
+        "key": "body.request_key",
+        "tx": "TX05A",
+        "response": "AccountRetireResult",
+        "committed_required_refs": []
+      },
+      {
+        "kind": "ACCESS_REVOKE",
+        "route": "A30",
+        "variant": null,
+        "key": "body.request_key",
+        "tx": "TX05A/TX03A",
+        "response": "RevokeResult",
+        "committed_required_refs": [
+          "access_id",
+          "generation"
+        ]
+      }
+    ],
+    "noncommands": [
+      "W03 STATUS: stored read only; no key/reservation",
+      "A01/A02/A03/A04: OWN provider-bound identity/session/credential operation; exact proof and reconciliation, not invented owner-scoped A15 kind",
+      "A35: stateless computation, no durable command"
+    ],
+    "projection": "command_records.command_id -> command_id; command_kind -> kind; state committed/rejected -> uppercase state; confirmed_at -> confirmed_at; receipt.verdict must equal state; receipt.evidence_id and applicable immutable fields -> same-named wire fields; never copy verdict as extra field. RESERVED -> Pending only (command_id/state); EXPIRED -> ExpiredReceipt only via A15. Owner, kind, key, digest, scope and evidence checked by AC07 before projection. No runtime grant/current state in receipt.",
+    "gateway": "Exact row kind and action must agree; validate applicable scope/receipt refs, forbidden unrelated refs and required per-kind fields, exact request digest/partition and evidence. Same key/digest replay before stale only within current authorized read scope. Missing/expired/read failure not no-commit; unresolved never expires. No new DB relation or field.",
+    "remaining": "Real PG/HTTP, route-specific discriminator, stored-to-wire mapping and exact key transport, race/fault tests, retention policy and IF ACK pending."
+  },
+  "transaction_verification": {
+    "id": "AT06-DESIGN",
+    "basis": "8d42b4a26359464f4a4ae97585fcd293c2327fa2",
+    "status": "CONDITIONAL_LOGICAL_BOUNDARY_MAPPED_REAL_DB_NOT_RUN",
+    "rule": "Listed tables are possible participants, not mandatory reads/writes/locks. Exact access paths and lock sets depend on operation and affected resources; no provider/runtime I/O inside DB transaction, no global or cross-owner locks. AC07 only durable writer. Scope below is design acceptance guide, not PostgreSQL implementation.",
+    "matrix": [
+      {
+        "tx": "TX01A",
+        "purpose": "Own account create/settings vs separate provider outcomes",
+        "reads": "accounts; exact command_records key for A06; applicable history/proof",
+        "writes": "accounts only actual creation/allowed settings change; command_records for A06; qualified history",
+        "serialization": "issuer/subject unique create; owner lifecycle + exact command key; no provider I/O under lock",
+        "cases": "signup response loss; login issuance vs account retirement; settings same key vs different digest"
+      },
+      {
+        "tx": "TX01B",
+        "purpose": "Draft/latest/discard/material",
+        "reads": "exact lesson/copy/generation/base; material refs and rights/custody when used; owner lifecycle; command key; protected refs",
+        "writes": "lessons selected slot/CAS only OR materials exact acquisition/rights rows; command_records; applicable history",
+        "serialization": "exact owner/lesson and applicable referenced material; same-key serialized, replay before stale; staged blob outside DB",
+        "cases": "legacy NULL first token; same content/different key; response lost; latest leaves draft; old discard after new edit; material ref vs retirement"
+      },
+      {
+        "tx": "TX02A",
+        "purpose": "Work create/edit/preparation",
+        "reads": "exact work/selection and affected sources, rules, identity/link/access/rights/claim only as relevant; command key",
+        "writes": "works selection/preparation; optional verified identity-only external_targets on W01/W02; command_records and qualified history",
+        "serialization": "exact work CAS and affected owner/lesson/canonical scope; expensive pure evaluation outside lock then recheck",
+        "cases": "stale prep; source changes; overlapping unlink; target identity-only not implicit link"
+      },
+      {
+        "tx": "TX02B",
+        "purpose": "Exact admission",
+        "reads": "work selection/review basis, exact accepted partition; current owner/lesson, applicable source/material, target/identity/access/claim and confirmed retirement reservation",
+        "writes": "works set-once accepted_at, accepted_inputs/current_state; command_records; exact decision/history",
+        "serialization": "same owner/lesson/canonical lock as TX05A; exact key first; no egress or provider I/O",
+        "cases": "retire-first/admission-first; zero/partial/full partition; same-key replay; stale impact; unrelated shared material"
+      },
+      {
+        "tx": "TX03A",
+        "purpose": "External auth/identity/binding/permit fence",
+        "reads": "exact owner, access generation/expiry/scope, current verified identity/permission, relevant work/target/claim and command record",
+        "writes": "access_contexts exact state/scope; external_accounts/targets/lessons binding only applicable explicit command; works scoped fence/permit; command_records/history",
+        "serialization": "exact context/canonical effect locks, generation and consume-before-send; runtime outside DB lock",
+        "cases": "old grant/replay; revoke vs consume; crash before/after egress; wrong account; no auth-only fake work"
+      },
+      {
+        "tx": "TX04A",
+        "purpose": "Observation and evidence settlement",
+        "reads": "exact prior goal/effect/query and causal evidence, current canonical binding, owner/permission, unresolved claim",
+        "writes": "history exact evidence; works current_state; lessons APPLIED or external_targets only eligible exact scope; command_records when applicable discovery",
+        "serialization": "exact goal/effect/binding serialize; no provider I/O under lock; retain protected unknown",
+        "cases": "partial field observations; older evidence; wrong target; unknown vs failed; late confirmation; no unrelated overwrite"
+      },
+      {
+        "tx": "TX05A",
+        "purpose": "Logical retirement/unlink/revoke",
+        "reads": "exact approved root/impact/current owner and applicable dependent refs, accepted works, reservations/access and proof; not all descendants",
+        "writes": "only exact root lifecycle/relation/access fence, conditional necessary dependent updates; command_records/history; no blanket deletion",
+        "serialization": "canonical/owner/exact affected lock order shared with conflicting TX; security revoke immediate and independent",
+        "cases": "stale impact; shared relation preserved; existing accepted work remains; physical cleanup unproven; revoke before egress"
+      }
+    ],
+    "remaining": "R02/R03 exact action-level query/row locks, gateway privileges, SQL/HTTP race/fault/rollback/load and R04 UI verification; real execution not claimed."
   }
 }
