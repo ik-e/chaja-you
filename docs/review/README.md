@@ -49,15 +49,18 @@ R01 브랜치에서 V3.1-R4 및 DB/용어 후보를 바탕으로 공통 설계 �
 - 제품 구현 및 실제 외부 실행 · inconclusive
 - 기존 결과와 신규 TASK 인계 연결 및 R02 PR68 근거 · pass
 - 이전 구현 Phase 참조 오류 및 프로젝션 재검증 · inconclusive
+- R03 공통 의미 4건 정규화·IF 정합성 및 최종 오류 정책 검증 · inconclusive
 - [11/30 R01 지시](../human/responses/HRESP-20261130-01_parallel-detail-design-assignment.md)
 - [기존 TASK 인계](../artifacts/state/design-task-handoff-20261130.json)
 - [기존 산출물 재사용 및 관리 변경 최소화 R01 지시](../human/responses/HRESP-20261130-02_reuse-team-work-and-task-handoff.md)
+- [R01 R03 검토 판단 및 후속 검증 의무](../human/responses/HRESP-20261130-04_r03-design-review.md)
 - [공통 기준·결정 및 논리 흐름](https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/common-design-baseline.json)
 - [기존 개별 후보 검토 분배](https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/term-review-assignments.json)
 - [검증 및 미결정](https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/VERIFICATION-AND-OPEN.md)
 - [팀원 검토·부재 배정](https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/KICKOFF-REVIEW-AND-ASSIGNMENTS.md)
 - [R02 최신 PR68 상세 설계 후보(고정)](https://github.com/ik-e/chaja-you/blob/4016c9085698a92a9e8d228df47ad3501d72c259/docs/artifacts/research/R02_DATA_DB_DETAIL_20261130.json)
 - [기존 PR69 공통 검증 실패 기록](https://github.com/ik-e/chaja-you/actions/runs/46335529047)
+- [R03 공통 기준·의미 영향 4건](https://github.com/ik-e/chaja-you/blob/39ff229543757a1cd9f2e4e1c4dd51a7b50d6a03/docs/members/R03/workspace/test/2026-11-30_R03_공통기준_검토.md)
 
 남은 불확실성과 결정 요청
 
@@ -69,6 +72,7 @@ R01 브랜치에서 V3.1-R4 및 DB/용어 후보를 바탕으로 공통 설계 �
 - 공통 범위/의미/불변 변화만 R01 결정, 세부 IF 양자 합의.
 - 전체 보존 대안 필요성·이력 UX 및 외부 지원/허용·P2 조건 검토.
 - 12/2 영역별 READY/CONDITIONAL/HOLD와 실제 재개 대상·revision·승인 범위를 R01 판단으로 기록; 아직 구현 승인 아님.
+- R03 11/30 공통 의미 4건을 G1~G6 검증 사례로 사용. 레슨 ID/편집/임시저장·명령/결과 상태는 최종 의미 검증 후 확정; ER/보존은 잠정 계약 및 후속 정책 검토.
 
 ### TASK-060 · 할 일
 
