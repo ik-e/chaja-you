@@ -172,6 +172,47 @@ class LessonTests(unittest.TestCase):
         self.assertEqual(sum(1 for r in results if r[0]["receipt"]["changed"]), 6)
         self.assertEqual(self.api.read_draft(self.owner, self.lesson)["draft_generation"], 2)
 
+    def legacy_open_draft(self, generation=3):
+        """A verified imported open draft: positive generation, real content, no save token (DR-01)."""
+        edit = str(uuid4())
+        with self.store.transaction() as conn:
+            conn.execute(
+                "INSERT INTO lessons(lesson_id,owner_id,lifecycle,copies,draft_generation,last_save_token) "
+                "VALUES (%s,%s,'ACTIVE',%s,%s,NULL)", (self.lesson, self.owner, __import__("psycopg").types.json.Jsonb(
+                    {"DRAFT": {"edit_id": edit, "base_revision": 0, "content": content(200000)}}), generation))
+        return edit
+
+    def test_legacy_draft_without_token_is_readable_and_normalised_only_by_a_valid_save(self):
+        edit = self.legacy_open_draft()
+        draft = self.api.read_draft(self.owner, self.lesson)
+        self.assertEqual((draft["edit_id"], draft["save_token"], draft["draft_generation"]), (edit, None, 3))
+        self.assertEqual(draft["content"], content(200000))
+        self.assertEqual(self.api.get_lesson(self.owner, self.lesson)["copies"]["draft"], True)
+        # a stale or conflicting save never normalises the token (DR-02)
+        with self.assertRaises(AppError) as ctx:
+            self.api.save_draft(self.owner, self.lesson, save(gen=2, edit=edit, token="n0"))
+        self.assertEqual(ctx.exception.code, "DRAFT_BASIS_CONFLICT")
+        self.assertIsNone(self.api.read_draft(self.owner, self.lesson)["save_token"])
+        # the first valid save with identical content still establishes a real token: changed=true, one increment
+        body, _ = self.api.save_draft(self.owner, self.lesson, save(gen=3, edit=edit, token="n1", price=200000))
+        self.assertEqual((body["receipt"]["changed"], body["receipt"]["draft_generation"],
+                          body["receipt"]["edit_id"]), (True, 4, edit))
+        self.assertEqual(body["current_draft"]["save_token"], "n1")  # strict Draft only now that a token exists
+        # from then on an equal save is a no-change
+        same, _ = self.api.save_draft(self.owner, self.lesson, save(gen=4, edit=edit, token="n2", price=200000))
+        self.assertEqual((same["receipt"]["changed"], same["receipt"]["draft_generation"]), (False, 4))
+        self.assertEqual(self.api.read_draft(self.owner, self.lesson)["save_token"], "n1")
+
+    def test_legacy_draft_replay_and_commit_do_not_invent_a_token(self):
+        edit = self.legacy_open_draft(generation=1)
+        receipt, _ = self.api.commit_latest(self.owner, self.lesson, {
+            "mode": "FROM_DRAFT", "request_key": "c1", "base_revision": 0, "draft_generation": 1, "edit_id": edit})
+        self.assertEqual((receipt["latest_change_no"], receipt["draft_generation"]), (1, 1))
+        draft = self.api.read_draft(self.owner, self.lesson)  # confirming never rewrites the open draft
+        self.assertEqual((draft["edit_id"], draft["save_token"]), (edit, None))
+        with self.assertRaises(AppError):  # no old receipt is inferred for a token that never existed
+            self.api.command_result(self.owner, "DRAFT_SAVE", "never-used")
+
     def test_retired_lesson_blocks_new_save_but_old_receipt_readable(self):
         self.create()
         with self.store.transaction() as conn:
