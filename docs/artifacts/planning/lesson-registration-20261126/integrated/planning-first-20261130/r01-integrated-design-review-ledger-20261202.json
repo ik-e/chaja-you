@@ -553,9 +553,361 @@
     {
       "id": "R01-I03",
       "name": "공통 정책·도메인 의미 검증",
-      "state": "NOT_STARTED_IN_THIS_LEDGER",
-      "scope": "독립안 및 관련 팀원안/공통 정책에 적용",
-      "results": []
+      "state": "R01_SEMANTIC_REVIEW_COMPLETE_WITH_OPEN_INTEGRATION_ITEMS",
+      "scope": "공통 CP-01~17, ADR-004/D/SC와 J01/J03/J05/J06/overlay/EP 정본 적용. 독립 v0.11 의미/참조 및 상태 표현 전수 정적 대조 + 팀원 고정 자료의 영향 있는 의미/정책 경계 대조. 담당자 상세 스키마·모든 경로 검증 및 제품 실행 미완.",
+      "results": [
+        {
+          "id": "DM01",
+          "result": "PASS_SCOPED",
+          "expected": "개념/관계/상태 축/동작 원본 참조의 유일성 및 유효성",
+          "observed": "48 개념·38 관계 유일, 양끝 개념 유효, 16 축 ID 유일, 62 전이의 action 및 from/to 상태 유효(NEW는 초기화 표식), 48 story ID 존재. 10개 직접 검사 항목 모두 true; 관계/상태 전이 구현 의미 전수 실행 아님."
+        },
+        {
+          "id": "DM02",
+          "result": "PASS_SCOPED",
+          "expected": "349개 공통 action_review와 독립 trace의 ID/SVO/스토리 집합 일치",
+          "observed": "349/349 완전 일치, 누락/추가/SVO/스토리 차이 0. I02 314는 base action이고 349는 확장·세분화 포함 현행 공통 action_review, 독립안의 임의 신규 기능 35개라는 해석 금지."
+        },
+        {
+          "id": "DM03",
+          "result": "PASS_SCOPED",
+          "expected": "16 상태 축의 독립된 의미/표현 보존",
+          "observed": "아래 state_mapping 16개. ST01 PREPARING은 수락 전 선택 상태/규칙에서 유도, 수락 후 goal_state.phase; ST13은 copy presence, ST14 관리 관계; OWN provider 상태 구현과 모든 전이/권한의 실제 시험은 별도."
+        },
+        {
+          "id": "DM04",
+          "result": "PASS_WITH_CLARIFICATION",
+          "expected": "보류 목록 집계의 적용 범위 구별 및 폐기 안전 조건",
+          "observed": "PS-D01 24 unlinked HOLD와 2 story-linked HOLD 정확 집합 차이. 모든 HOLD 26 api_refs=empty; B-104/B-105 각각 1. K-032 및 N18 활성화 없음. 종전 final-validation conditional_actions의 26은 unlinked HOLD24+conditional1+excluded1 검증 범위. 전체 trace 모드 집계는 HOLD26+conditional1+excluded1=28. 기록 해석 보완, 원본 수정은 통합 정본 갱신 때 반영.",
+          "finding": "PS-D01"
+        },
+        {
+          "id": "DM05",
+          "result": "CHANGE_REQUEST_SCOPED",
+          "expected": "레슨 생성·저장본·과거본·조회 의미 일치",
+          "observed": "R02 후속 sources.revision 조건은 첫 임시저장부터 레슨 존재. 독립 U03/B-020은 최초 유효 DRAFT 또는 LATEST 동일 논리 커밋에서 ACTIVE. R03 고정 요약의 잠정 OBJ.LESSON version1 생성과 의미 충돌, R04 과거 버전 열람 후보 잔존. 조회 필터 및 ID 예약을 실제 객체 생성과 혼동 금지.",
+          "findings": [
+            "PS-D02",
+            "DM-D01"
+          ]
+        },
+        {
+          "id": "DM06",
+          "result": "CHANGE_REQUEST_SCOPED",
+          "expected": "수락·진행·시도·종료 결과·조회·관측·외부 상태 의미 비손실",
+          "observed": "독립 goal_state와 R05의 정확 효과·증거 및 R04 화면 분리는 현행 원칙 대응. R03 LessonRegistrationItem.goal_verdict/summary.verdict_counts의 legacy 3종에 FAILED 독립 표현 없음. retireLesson/Retired의 단일 retired와 공통 ST12 DELETING/DELETED 차이. legacy 표현 자체 제거가 아니라 손실 없는 계약/소비자 구별 필요.",
+          "findings": [
+            "DM-D02",
+            "DM-D03"
+          ]
+        },
+        {
+          "id": "DM07",
+          "result": "FOLLOWUP_CONTRACT",
+          "expected": "정확 사용자/객체·명시 권한·인증·승인·세션 상태 및 별도 범위",
+          "observed": "R03 AccessState와 R05 auth 규칙은 계정 확인/권한/접근 차단/폐기 분리. R04 SNS 잠정 제안에는 CP-14 정확 승인·기간 분기 추가 필요. R03 account_check legacy 값에 expected 없음의 verified identity candidate 별도 표현 미확인; A20 외부 계정 연결과 W03 권한 부여는 독립. H02 실제 경로/지원 HOLD.",
+          "findings": [
+            "PS-D04",
+            "PS-D05"
+          ]
+        },
+        {
+          "id": "DM08",
+          "result": "FOLLOWUP_CONTRACT",
+          "expected": "정확 출처·정보 구조화/변환·값 설정/제거/미입력·검증·승인/반영 구별",
+          "observed": "R02 PREP 원래 단위/규칙/출처 및 R04 IF07-01 set/clear/0, 독립 A35/U04/U09는 동일 의미 대응. 플랫폼 선택 전 호출/편집 연결 미확정(PS-D03), 저장본별 참조·타입·원자성은 I04/I06. 조건 미확인 시 실제 외부 영향 없음.",
+          "finding": "PS-D03"
+        },
+        {
+          "id": "DM09",
+          "result": "HOLD_SCOPED",
+          "expected": "내부 관리 종료·계정 삭제/권리·보존/정리와 외부 효과를 구별",
+          "observed": "CP-11/12·H04, 독립 U13, R02 60895ae 충돌/보존 제안, R03 retire 및 R04 SVO40/41 대조. 신규 이용 제한·정확 명시 의사·안전 종료/참조 보호·논리 정리·필요한 파기와 실제 권한 상실 즉시 차단을 보존. 물리 기간/법적/실제 적용 및 팀 계약은 미결.",
+          "findings": [
+            "PS-D05",
+            "DM-D03"
+          ]
+        },
+        {
+          "id": "DM10",
+          "result": "FOLLOWUP_CONTRACT",
+          "expected": "승인된 자체 계정 정보 확인/변경과 이용 설정의 구별, 미리보기 생략≠승인 생략",
+          "observed": "공통 A-009~013/US03 base; 독립 U02-01 및 A05/A06은 profile 변경 필드/권한/증거 HOLD, 설정 변경만 활성 후보. R04 SVO 원본에 명시 독립 profile 변경 및 preview 설정 경로를 확인하지 못함. 기존 계정 필드/지원 여부를 확인 후 최소 계약 결정; 모든 프로필 필드 구현/인증 공급자 선택 강제 아님.",
+          "finding": "DM-D04"
+        },
+        {
+          "id": "DM11",
+          "result": "PASS_SCOPED_WITH_HOLDS",
+          "expected": "승인 철회·자동 재시도·무변경 외부 완료·운영/자동 모니터링의 미결 범위 보존",
+          "observed": "H01~07 및 HOLD01 유지. R04 SVO30 preaccept 승인 철회는 H03 별도 승인 대기 단계 필요성 확인 전 활성 아님. R03 내부 no_change 계약은 외부 상태 충족형 no-op과 독립. R05 실제 34+8, P2, SV 운영 자동 알림 비활성. CP-17 승인 경계 유지."
+        }
+      ],
+      "criteria": [
+        "V01",
+        "V02",
+        "V03",
+        "V04",
+        "V05",
+        "V06",
+        "V07",
+        "V09",
+        "V10"
+      ],
+      "evidence": {
+        "concepts": {
+          "commit": "cb4760becfba52909744de4bce2a217c1c80dbe7",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w04-semantic-concepts.json",
+          "blob": "c259f57ba237f8c6a4b84d446e0d41244dfd8099"
+        },
+        "actions": {
+          "commit": "cb4760becfba52909744de4bce2a217c1c80dbe7",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-service-action-ledger.json",
+          "blob": "4f4eb4a1399bde7507f730e8bd1c90b81e399c7f"
+        },
+        "transitions": {
+          "commit": "cb4760becfba52909744de4bce2a217c1c80dbe7",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-state-transition-ledger.json",
+          "blob": "9f836a66478256955fa29889e4f65f248f1dc5f4"
+        },
+        "stories": {
+          "commit": "cb4760becfba52909744de4bce2a217c1c80dbe7",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-user-stories.json",
+          "blob": "d4e41db3112a3f2e8cd453b7a0684be60e3c8713"
+        },
+        "overlay": {
+          "commit": "86dcbd6f0ae0f8a1380a6c22cd1fe1e60022a73e",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-w06-policy-overlay.json",
+          "blob": "7bac1bbde1964a8d6ca94a0dcf474592445f2d77"
+        },
+        "errors": {
+          "commit": "86dcbd6f0ae0f8a1380a6c22cd1fe1e60022a73e",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w06-error-response-policy.json",
+          "blob": "71c8fa00fd1417956d304dee6ad67933687ede3c"
+        },
+        "independent_contract": {
+          "commit": "a478488e00cef99276b5478e05154b44ab4c2549",
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r01-independent-purpose-first-v11.json",
+          "blob": "2d6d786a523d97355da13fa209de39b8ee7862bd"
+        },
+        "independent_trace": {
+          "commit": "a478488e00cef99276b5478e05154b44ab4c2549",
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r01-independent-native-trace-v11.json",
+          "blob": "74b2a6f823834edbb6592db7bbcfed1c27340dc7"
+        },
+        "independent_validation": {
+          "commit": "a478488e00cef99276b5478e05154b44ab4c2549",
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r01-independent-final-validation-v11.json",
+          "blob": "6b4a0ceb20968ed5f13eb21942ba25d53a4cabef"
+        },
+        "dictionary": {
+          "commit": "a478488e00cef99276b5478e05154b44ab4c2549",
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-independent-native-dictionary-v11.json",
+          "blob": "cc6ca392d73e0bb40f31e6c1f56ec24c0f57f033"
+        },
+        "structures": {
+          "commit": "a478488e00cef99276b5478e05154b44ab4c2549",
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-independent-native-structures-v11.json",
+          "blob": "bd379765a0daf912d3ac2c1a30e33d8628f81bd0"
+        },
+        "exchange": {
+          "commit": "a478488e00cef99276b5478e05154b44ab4c2549",
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r01-independent-native-schema-v11.json",
+          "blob": "fa4d107a5428512d6625f532c39ea579b586c301"
+        },
+        "teams": "I02.team_review.sources (same fixed inputs and R02 60895ae delta; no new team ACK inferred)"
+      },
+      "method": "GitHub 고정 원본 직접 조회; JS 집합/정의/참조/enum 대조, 원본 조건과 실제 계약 guard/schema/후속 제안 의미 검토. 표기된 기존 시험 범위만 재사용, 공식 CI/제품 실행 새 수행 없음.",
+      "counts": {
+        "actors": 3,
+        "concepts": 48,
+        "relations": 38,
+        "axes": 16,
+        "transitions": 62,
+        "stories": 48,
+        "action_review": 349,
+        "identical_action_svo_and_story_sets": 349,
+        "static_reference_checks_passed": 10,
+        "static_reference_checks_total": 10,
+        "hold_mode_total": 26,
+        "hold_without_story": 24,
+        "hold_with_story": 2,
+        "conditional_local_recovery": 1,
+        "excluded": 1
+      },
+      "reference_checks": {
+        "concept_ids_unique": true,
+        "relation_ids_unique": true,
+        "relation_endpoints_valid": true,
+        "state_axes_unique": true,
+        "all_state_actions_values_valid": true,
+        "all_source_stories_present": true,
+        "story_action_link_equality": true,
+        "unlinked_hold_exact_set": true,
+        "linked_hold_no_api": true,
+        "all_hold_no_api": true
+      },
+      "state_mapping": [
+        [
+          "ST01",
+          "PREPARING은 selection/수락 전 경계 U08; 수락 후 goal_state.phase ACCEPTED/EXECUTING/VERIFYING/ENDED",
+          "표현값 대응. 미수락 종료와 수락 종료/판정 분리"
+        ],
+        [
+          "ST02",
+          "effect_state.attempt_verdict 및 READ goal_state.attempt_verdict",
+          "NOT_ATTEMPTED/ATTEMPTED/UNKNOWN"
+        ],
+        [
+          "ST03",
+          "goal_state.result",
+          "UNDETERMINED/CONFIRMED/FAILED/UNKNOWN/NOT_REACHED; R03 legacy FAILED 표현 미확인"
+        ],
+        [
+          "ST04",
+          "QueryOutcome / goal_state.query_result",
+          "UNDETERMINED/RETURNED/BLOCKED/ERROR/UNKNOWN/NOT_REACHED"
+        ],
+        [
+          "ST05",
+          "Applicability / facts_OBSERVATION.applicability",
+          "APPLICABLE/NOT_APPLICABLE/UNKNOWN"
+        ],
+        [
+          "ST06",
+          "Presence / facts_OBSERVATION.verdict",
+          "NOT_CHECKED/PRESENT/ABSENT/UNKNOWN"
+        ],
+        [
+          "ST07",
+          "obs.submission",
+          "NOT_SUBMITTED/SUBMITTED/WITHDRAWN"
+        ],
+        [
+          "ST08",
+          "obs.review",
+          "PENDING/APPROVED/REJECTED"
+        ],
+        [
+          "ST09",
+          "obs.visibility",
+          "VISIBLE/NOT_VISIBLE"
+        ],
+        [
+          "ST10",
+          "obs.operation",
+          "ACTIVE/INACTIVE"
+        ],
+        [
+          "ST11",
+          "accounts.lifecycle",
+          "ACTIVE/DELETING/DELETED"
+        ],
+        [
+          "ST12",
+          "lessons.lifecycle",
+          "ACTIVE/DELETING/DELETED; R03 retired 단일 값은 의미 대조 필요"
+        ],
+        [
+          "ST13",
+          "lesson_copies key 존재 / CopyPresence boolean",
+          "PRESENT/ABSENT; 누락·조회 오류 별개, 가짜 본 생성 금지"
+        ],
+        [
+          "ST14",
+          "external_accounts.link_state/shared_link 및 정확 exclusive 관계",
+          "LINKED/UNLINKED; 관계별 독립"
+        ],
+        [
+          "ST15",
+          "access_contexts.session_usage; OWN provider U01/U02",
+          "USABLE/UNUSABLE; 미생성 null, 접근 fence/권한과 구별"
+        ],
+        [
+          "ST16",
+          "access_contexts.cleanup_state; OWN cleanup 증거 U02",
+          "PENDING/DISPOSED; 의무 없음과 미확인 구별, 실제 파기 증거 요구"
+        ]
+      ],
+      "policy_application": [
+        [
+          "CP-01/04",
+          "정확 영향/부분 효과·정상 정보 보호",
+          "U10~14; R02 충돌 입력 보존, R03 목표별 결과, R04 독립 카드, R05 영향 독립성 확인. 미합의 계속 정책 H01/H06."
+        ],
+        [
+          "CP-02/03",
+          "정확 명령/동일 효과/불명/안전 내부 재시도",
+          "R03 같은 키/digest, R02 세대/save_token, U11 fence, R05 reserved/unknown. 자동 0회. 자동저장 별도 command receipt 필요성 I04/06에서 동일 반례 대조."
+        ],
+        [
+          "CP-05/17",
+          "지원/허용/실행/완료 및 구현 승인",
+          "I02 범위 보존, R05 실제 HOLD와 R04 직접 경로, W01/W04/A16 gate, H07 직접 합의 미완."
+        ],
+        [
+          "CP-06",
+          "승인·수락·미리보기",
+          "U10, R03 H7, R04 SVO28~31/Q1, R05 exact scope; H03 별도 철회 단계 미채택."
+        ],
+        [
+          "CP-07/08",
+          "목표 완료·조회·관측·후속",
+          "U12 및 R05 7개 사례; legacy 3 verdict 보완 DM-D02; 내부 no_change/외부 no-op 구별."
+        ],
+        [
+          "CP-09/10",
+          "세 저장본·정보 정확성",
+          "ADR-004, U03~05/U09, R02 12/2, R03 Store, R04 과거 버전 후보 PS-D02/구조화 PS-D03, DM-D01; 로컬 복구 조건부 HOLD01."
+        ],
+        [
+          "CP-11/12",
+          "삭제·연결·보존·파기",
+          "U13/U14, R02 후속, R03 retire, R04 SVO40/41, R05 cleanup. H04 세부 조건/실제 법적 기간 미결; PS-D05/DM-D03."
+        ],
+        [
+          "CP-13/14/15",
+          "주체·소유·권한·인증·접근 종료",
+          "U01/U06, R03 AccessState, R05 auth flow, R04 SNS 명시 승인 보완 PS-D04, PS-D01 계정/외부 세션 폐기 경계."
+        ],
+        [
+          "CP-16",
+          "운영·품질·개선",
+          "U14/operations 및 SV 정본; H05 실제 알림/운영 활성 미결, I05 평가 설계 상세."
+        ]
+      ],
+      "team_notes": [
+        {
+          "target": "R02",
+          "verdict": "SCOPED_COMPATIBLE_FOLLOWUP",
+          "basis": "ADR-004/first draft lesson existence, unit/source, scope-specific APPLIED, 60895ae 9관계 조건부. 보존 목적 및 autosave receipt/토큰·세대는 구조와 상세 계약 검증. 과거 14관계 후보의 물리 구조를 공통 의미로 취급하지 않음."
+        },
+        {
+          "target": "R03",
+          "verdict": "CHANGE_REQUEST_SCOPED",
+          "basis": "trace T01~12, OpenAPI 15 operations, Store 후속; latest 교체 및 확인 필드만 반영 유지. 첫 저장/legacy verdict/retired 의미 차이 DM-D01~03. 기존 210/35/5 등의 실제 코드/모형 결과를 v0.11 검증으로 확장 금지."
+        },
+        {
+          "target": "R04",
+          "verdict": "CHANGE_REQUEST_SCOPED",
+          "basis": "42 SVO/24 system/IF01·07/12-1 flows. 전후·명령/수락 불명·접수·승인·공개 분리 및 사용자 입력 보호 유지. PS-D02~05, DM-D04와 H03/로컬/SNS 조건을 현행 활성 흐름에서 구별. 화면 개수 강제 없음."
+        },
+        {
+          "target": "R05",
+          "verdict": "SCOPED_COMPATIBLE_HOLD",
+          "basis": "exact account/permission, attempt/target/effect evidence, 7 representative cases, actual external HOLD, direct guidance. SNS 승인·provider revoke·개별 목표 readback/증거 확인 전 활성화 금지; 관련 IF 합의 필요."
+        }
+      ],
+      "remaining": [
+        "PS-D02/03/04/05 및 DM-D01~04 담당자 보완/영향 대조, PS-D01 명시 보완은 통합 정본에 반영",
+        "H01~07/HOLD01 미결 유지; 외부 지원/정책/기간·실제 PostgreSQL/API/browser/provider 시험 별도",
+        "I04에서 컴포넌트·DB/API 구조의 의미별 필요성과 정본 소유 책임 대조, I06에서 exact IF/전환 mapping 및 재검증",
+        "새 owner 직접 합의 수신/확정은 I08/09; 팀원 원본 수정·새 실행 승인 없음"
+      ],
+      "limits": [
+        "16개 값/표현 및 62개 원본 참조의 검증이지 모든 상태 조합의 동적 적합성 증명 아님",
+        "모든 48 객체/38 관계의 물리 표현 및 FK/JSONB 경합 검증은 I04/I06; 신규 전체 CI 미실행",
+        "정책 상위 의미에서 현재 변경해야 할 근거는 없음. 후보 보완과 승인/실제 구현은 별개."
+      ]
     },
     {
       "id": "R01-I04",
@@ -640,7 +992,7 @@
     },
     {
       "id": "PS-D01",
-      "state": "OPEN",
+      "state": "CLARIFIED_SCOPE_COUNT",
       "source": "R01-I02",
       "criteria": [
         "V02",
@@ -667,7 +1019,21 @@
       "action": "I03에서 의미와 조건, 구현 상세 보류 범위 대조 후 정당한 trace/검증 목록 정정 권고 및 영향 재검증. 기존 승인된 필요 정리 의무를 누락하거나 임의 활성화 금지.",
       "blocking": "검토 기록/정확한 조건 일치 전 해당 계약 검증 완료로 간주하지 않음; 전체 검토를 일괄 차단하지 않음",
       "verification": "두 목록의 정확 적용 집합/제외 사유, 관련 정책과 정상·불명·권한 상실 시나리오 대조. 이번 수정/재검증 아직 미수행.",
-      "next": "R01-I03"
+      "next": "R01-I03",
+      "resolution": {
+        "basis": "J06.action_review 및 독립 trace/final-validation 정확 집합 대조. 24개 unlinked HOLD 목록 일치, K-032 US48 및 N18 US05는 기존 스토리 연결 HOLD_INTERNAL, 모두 직접 API 없음. 이전 문구 전체 HOLD24로 읽으면 잘못됨.",
+        "counts": {
+          "hold_unlinked": 24,
+          "hold_linked": 2,
+          "hold_total": 26,
+          "conditional_local_recovery": 1,
+          "excluded": 1,
+          "trace_conditional_or_hold_or_excluded_total": 28,
+          "original_validation_selected_subset_total": 26
+        },
+        "conditions": "K-032 외부 서버측 세션 철회는 공식 지원·허용·정확 세션/권한·필요 확인 시만(H02/H06); K-031 서비스 측 실제 비밀 폐기는 별개. N18 정확 OWN 자료 정리 필요 조건/세부 정책 H04, A-018 즉시 사용 차단은 기본; ST16 PENDING when required, K-034 qualified actual disposal만 DISPOSED. 미생성/불필요/미확인 구별. 접근 무효화·로그아웃을 실제 폐기로 등치 금지.",
+        "verification": "unlinked HOLD exact set true; 2 linked HOLD no API true; all 26 HOLD no API true. 원본 정본은 frozen, 본 원장 해석 정정으로 검토 결함 해소; 통합 정본 집계 표현 갱신 남음."
+      }
     },
     {
       "id": "PS-D02",
@@ -700,7 +1066,8 @@
       ],
       "action": "과거 후보는 이력 보존하되 활성/필수 목록과 구현 범위에서 제외; SVO10은 명시 최신본 교체 및 승인 업무 고정 입력 보존으로 정렬. 다시 정책을 결정하지 않는다. 기존 UI 산출물 변경은 담당자 합의 후.",
       "verification": "일반 과거본문 경로 없음, 최신본 및 고정 승인 입력/업무 이력 유지, 영향 API/DB/UI 참조 검사.",
-      "next": "R01-I03"
+      "next": "I03 resolved policy interpretation; I06/I09 owner change and verification",
+      "i03_assessment": "CP-09/12, ADR-004 및 R02 최신 §12/1·R03 Store 최신본 교체와 R04 SVO10/13·IF07-01의 구 정책 차이 확인. 새로운 범위 결정 아님. 담당자 활성 스토리/화면/계약 정렬 필요."
     },
     {
       "id": "PS-D03",
@@ -737,7 +1104,8 @@
       ],
       "action": "독립안 A35의 플랫폼 중립 선택적 구조화·수동 입력 경로를 후보로 제시. 기존 정보 준비 기능의 재사용 가능성과 필수 입력/출처/권리/후보·편집 연결 확인. 편집→확정→복수 플랫폼 준비에서 불필요한 재입력·업무 선택 강제·원본 자동 변경 금지. 신규 API 자체를 필수 수량으로 확정하지 않음.",
       "verification": "플랫폼 미선택 자유형식/자료→근거 있는 후보→선택/수정→명시 확정; 구조화 실패 수동 경로 및 두 플랫폼 공통 사실 재사용. 정확한 소비자/제공자 확인.",
-      "next": "R01-I03/I06"
+      "next": "I04/I06",
+      "i03_assessment": "공통 F03/US18 및 A35 U04 선택적 구조화, R04 SVO04와 기존 IF03 PREP의 정확 호출 차이 확인. 원본 선택 전 별도 업무/플랫폼 강제 금지. 기존 호출 재사용 가능성/데이터 권리·근거 계약 I04/I06."
     },
     {
       "id": "PS-D04",
@@ -773,7 +1141,8 @@
       ],
       "action": "현행 CP-14에 따라 정확 사용자·목적·플랫폼/계정/업무·기간의 명시 승인 및 허용/격리/최소접근/지원·종료 검증 전 SNS 공유 비활성. 미승인/미지원 시 허용 개별 인증 또는 직접 경로. 업무 실행 승인 별개. 4회/6회 추정은 측정값 또는 확정 목표 아님.",
       "verification": "명시 승인 없음·범위 초과·만료·권한 상실·타 계정·공유 불가 반례 및 UI/서버 접근 차단과 폐기 독립 확인.",
-      "next": "R01-I03/I06"
+      "next": "I06/IF06, H02",
+      "i03_assessment": "현행 CP-14/H02 명시 범위·기간 승인 + 실제 허용/지원/격리 검증 전 비활성. R05 auth rule 독립성 유지. R04 잠정 SFL002/UFL002/SEQ002에 승인 및 불가 분기 필요. 실제 지원 없으면 독립 인증/직접 제출."
     },
     {
       "id": "PS-D05",
@@ -812,10 +1181,164 @@
       ],
       "action": "독립 US47/48 및 현행 CP-11/12/14 기준으로 대상별 요청·영향 확인·명시 승인·접근 제한·논리 삭제·실제 정리 상태를 구별; H04의 미결 범위 유지. 별도 화면/추가 확인 단계 강제가 아니라 의미와 필요한 실제 행동만 분리.",
       "verification": "로그아웃/계정 삭제/권리 자료 삭제/연결 해제/권한 상실이 서로 다른 정확 효과를 갖고 외부 등록물의 암묵 삭제나 부당한 영수증 접근이 없음.",
-      "next": "R01-I03"
+      "next": "I06/I09",
+      "i03_assessment": "CP-11/12/14 및 ST11/14/15/16, US47/48, U13 A28/29/30/A21/A24 조건으로 의미 확정. R04 SVO40/41에 독립 효과/권한 및 완료 표시 필요, H04 유지."
+    },
+    {
+      "id": "DM-D01",
+      "state": "OPEN",
+      "source": "R01-I03",
+      "target": [
+        "R03",
+        "R02",
+        "R04"
+      ],
+      "criteria": [
+        "V02",
+        "V04",
+        "V05"
+      ],
+      "objects": [
+        "O07",
+        "O08",
+        "O09",
+        "B-020",
+        "B-021",
+        "B-023",
+        "ST12",
+        "U03-01",
+        "R03 검토 요약 §3"
+      ],
+      "issue": "현행 공통 O07/B-020 최초 유효 저장(편집본 또는 최신본)과 레슨 ACTIVE/소유 관계 원자 생성. 독립안 U03-01과 R02 sources.revision 조건은 대응. R03 요약 §3 잠정 '첫 임시저장=ID 예약+편집 생성, OBJ.LESSON 버전1에서 생성' 및 기존 목록 필터 해석과 충돌 가능. 이전 결정/legacy 용어에 기인, 새 사용자 결정 필요 여부는 공통 원본과 실제 적용 범위 대조 후 판단.",
+      "impact": [
+        "IF-01",
+        "IF-02",
+        "IF-07",
+        "R02",
+        "R03",
+        "R04"
+      ],
+      "action": "저장 전 ID 후보/실제 레슨 존재/각 저장본 존재/목록 필터 분리. 첫 유효 저장과 레슨 생성 동일 논리 커밋; 최신본 없어도 레슨 존재. 목록에서 최신본만 선택 조회하는 UX는 필터로 가능. 구 OBJ/legacy 표현을 새 의미로 정렬할 때 실제 구현 전환 별도.",
+      "verification": "첫 자동/명시 DRAFT 저장 성공·실패·응답 유실, 최초 직접 LATEST, 초안 삭제 후 빈 ACTIVE, 재접속/타 기기 저장된 초안, 미생성/소유/목록 필터. 후보 ID만으로 조회·권한·레슨 생성 금지.",
+      "next": "I04/I06"
+    },
+    {
+      "id": "DM-D02",
+      "state": "OPEN",
+      "source": "R01-I03",
+      "target": [
+        "R03",
+        "R04",
+        "R02",
+        "R05"
+      ],
+      "criteria": [
+        "V02",
+        "V05",
+        "V06",
+        "V09"
+      ],
+      "objects": [
+        "ST02",
+        "ST03",
+        "ST04",
+        "LessonRegistrationItem.goal_verdict",
+        "LessonRegistrationSummary.summary.verdict_counts",
+        "R04 결과 카드"
+      ],
+      "issue": "공통 ST03 및 독립 goal_state.result는 CONFIRMED/FAILED/UNKNOWN/NOT_REACHED와 UNDETERMINED. R03 pinned OpenAPI의 goal_verdict enum/aggregate는 confirmed/unknown/not_reached만(+null per item); proven FAILED 별도 의미 전달·집계가 해당 필드에서 불가능. 다른 기존 필드/호환 projection의 손실 없는 표현 증거 필요. 이전 계약 자체의 오류 또는 구현 부재를 단정하지 않음.",
+      "impact": [
+        "IF-01",
+        "IF-05",
+        "IF-08",
+        "R02",
+        "R03",
+        "R04",
+        "R05"
+      ],
+      "action": "실제 terminal FAILED(충분한 시도 및 목표 미달 근거), UNKNOWN(불명), NOT_REACHED(미도달), 미수락, 종료 전 미판정, 확인된 부분 효과 및 조회 실패/외부 심사 반려를 구별하고 필요한 화면/집계에 전달. legacy H8/H9와 새 표현의 lossless map 또는 신규 후보 범위로 검증. 실패를 unknown/not_reached로 임의 매핑 금지.",
+      "verification": "4 terminal 각각, 미수락/진행/부분 성공 및 늦은 정확 근거로 UNKNOWN만 재판정. 집계 분모는 종료된 수락 목표; 정확 실패·불명 후속 및 last-confirmed 보존.",
+      "next": "I06/IF01/05/08"
+    },
+    {
+      "id": "DM-D03",
+      "state": "OPEN_HOLD",
+      "source": "R01-I03",
+      "target": [
+        "R02",
+        "R03",
+        "R04"
+      ],
+      "criteria": [
+        "V02",
+        "V04",
+        "V05",
+        "V06"
+      ],
+      "objects": [
+        "ST11",
+        "ST12",
+        "K-005",
+        "K-006",
+        "K-023",
+        "N16",
+        "Retired",
+        "retireLesson",
+        "A26/A27/A28/A29",
+        "H04"
+      ],
+      "issue": "R03 pinned retireLesson 설명 managed→retired/Retired.state=retired 및 R04 SVO15 관리 종료 표기는 삭제 수락·신규 이용 제한·필수 논리 정리 완료를 단일 상태로 표현할 가능성. CP-11/ST12는 ACTIVE→DELETING(수락)→DELETED(필수 정리 확인); 실제 물리 파기·외부 삭제 별개. 현행 legacy 명령 receipt를 완료 상태로 해석하면 충돌. 물리 보존/진행 업무 충돌 H04는 별도.",
+      "impact": [
+        "IF-01",
+        "IF-02",
+        "IF-05",
+        "IF-06",
+        "IF-08"
+      ],
+      "action": "retired는 기존 외부 응답/관리 종료 projection의 의미가 입증되는 범위에서만 재사용; 불완전 정리 완료를 DELETED로 표시 금지. 수락 영수증과 현재 논리 상태/정리 근거를 분리하여 제공. 기존 정보 보존은 CP-12의 정확 필요/권리 조건에 따라 제한, 무기한 전체본문 보존 금지. 담당자 상세 조건 회의 결정.",
+      "verification": "진행/불명 작업, 미수락 준비, 확인된 요청 거절, 안전 참조, 정확 권한 상실 즉시 차단, 삭제 수락/정리 지연/완료/물리 파기, 외부 등록물 불변. H04 해제 조건 충족 전 관련 적용 HOLD.",
+      "next": "I04/I06/I09"
+    },
+    {
+      "id": "DM-D04",
+      "state": "OPEN_DETAIL",
+      "source": "R01-I03",
+      "target": [
+        "INDEPENDENT",
+        "R03",
+        "R04",
+        "R02"
+      ],
+      "criteria": [
+        "V01",
+        "V02",
+        "V05",
+        "V07"
+      ],
+      "objects": [
+        "O01",
+        "O06",
+        "A-009~013",
+        "A-019~021",
+        "US03",
+        "US27",
+        "A05/A06",
+        "U02-01/04/05"
+      ],
+      "issue": "공통 자체 계정 관리/이용 설정은 base design. 독립안 U02-01은 profile 변경의 관리 가능 필드/권한/정확 증거를 조건부로 남기고 A06 설정만 지원 후보; 팀원 R04 SVO 원본에서 명시 계정 정보 변경·preview setting 사용자 경로를 확인하지 못함. 기본 범위의 상위 의미는 정의됐으나 해당 기능의 정확 제공 경계/구현 인계 불완전. 기존 자료에서 확인한 범위만, 전체 팀 설계 부재 단정 금지.",
+      "impact": [
+        "IF-01",
+        "IF-02",
+        "R02",
+        "R03",
+        "R04"
+      ],
+      "action": "현재 계정 정책과 사용자 필요에 맞춰 실제 관리 가능한 최소 자체 계정 정보/설정 및 권한/검증 조건을 정하고 양쪽 계약·사용자 흐름 연결. credential/profile/settings/external identity/approval 구별. 공급자 세부 구현은 위임, 신규 계정 정보/화면·사용자 단계 강제 금지. 미리보기 표시 생략만 가능, 필요 검토/명시 승인 유지.",
+      "verification": "정보/설정 조회·명시 허용 수정, 미지원/권한상실·오류, credential 및 외부 업무 권한 불변, preview false에서도 승인/효과 범위 확인. 해당 범위 미확정이면 READY에 포함하지 않음.",
+      "next": "I04/I06/I09"
     }
   ],
-  "next": "R01-I03 공통 정책·도메인 의미 검증: 양쪽 설계안 및 현행 CP/ADR/상태·동작 원본 대조, PS-D01~05 해결/영향 기록. I02의 R01 범위 검토 완료이나 팀 직접 합의, 세부 설계 및 실제 실행 미완.",
+  "next": "R01-I04 논리 아키텍처·책임 구조 검증. 양쪽 설계의 컴포넌트/테이블/API/화면 필요성·권한·정본·상태 변경 책임과 경합·전환을 판단, 기존 PS/DM 발견 사항 연결. I03 R01 범위 완료, 팀원 변경 및 직접 합의/실제 구현 별도.",
   "limits": [
     "기존 원본/브랜치 보존. PR #69에 연결된 R01 기록 브랜치에서만 유지.",
     "새 TASK/PR, 제품 코드, main, 팀원 owner/상태/합의 변경 없음.",
