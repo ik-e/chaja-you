@@ -133,3 +133,9 @@ ACTIVE는 현행 조회·작업에 필요한 문서라는 의미이며 제품 �
 - [현행 작업 배치 원장](../design/lesson-registration/WORKING-BASELINE-20261202.json): 공통·RB-03·서비스 평가·개발·멘토링 및 12개 재사용 자료를 원래 경로에 배치(209개); 상세 pin 11개 원본 동일. 기존 main 경로 보존.
 - [설계 이력 보관](../archive/design-history-20261202/README.md) / [원장](../archive/design-history-20261202/manifest.json): 독립 설계 139개 정확한 원본 사본 및 공통 결정 원장의 대체 revision 1개. 독립안 중 127개는 현행 경로에 추가하지 않음. 기존 44개 논리 보관 후보 및 26개 현행 묶음 안의 이전 자료는 참조 보호 때문에 경로 유지. 승인·TASK·제품 코드·Notion 및 다른 담당 branch 미변경.
 - 첫 배치 commit [69dd46a](https://github.com/ik-e/chaja-you/commit/69dd46ad42675fcaf64015fe21ef270a1d1506aa)의 문서 CI는 native design JSON을 기존 generic artifact envelope로 검사하여 실패. 정형 원본의 필드/내용을 변경하거나 전체 경로를 검사에서 제외하지 않고, 기존 설계 검증 방식처럼 배치 원장에 등재된 정확한 source commit/blob 및 working/archived 파일을 별도 검증하는 경계를 추가. 미등재 AI 산출물에 대한 기존 검사는 유지. 실제 제품 검증과 최종 승인과는 별개.
+
+## 12/2 후속 — 과거 자료 참조 검토 및 선별 이동
+
+- [기준 commit cde27c5](https://github.com/ik-e/chaja-you/commit/cde27c5e6525126d6d85e21c1052090213fe14e5) [문서 검사](https://github.com/ik-e/chaja-you/actions/runs/46876365938) PASS: 46개 진입점, 상대 링크 692개, 고정 참조 39개, 누락 0개, 15 tests, 생성 문서 56개 최신. 직전 [문서 CI](https://github.com/ik-e/chaja-you/actions/runs/46875573477) 및 [공통 회귀 CI](https://github.com/ik-e/chaja-you/actions/runs/46875573423) 모두 PASS.
+- UTF-8 1,591개 추적 파일 조사(비텍스트 79개 제외, 분류 원장 제외). 70개 후보 중 새 현행 묶음 이력 26개, 기존 보관 후보 44개. 현행 묶음의 이전 공통 설계 후보 2개 및 이전 상세 회귀 스크립트 2개는 비이력 문서·코드의 literal 참조 0건 및 현행 catalog/detail pin 미포함 확인 후 exact blob 이동. 4개 이전 경로 제거, 원본 ref와 archive 경로 보존. 66개는 참조 보호. 구체적인 파일별 검사 수치와 사유는 [보관 원장](../archive/design-history-20261202/manifest.json)의 relocation_review에 보존한다.
+- 실제 동적 참조, 전체 미병합 branch·로컬 미커밋 작업·owner 사용이 없는 것까지 증명하지 않으므로 다른 66개를 추가 이동하지 않는다. 기존 코드/생성기·팀원 기록·고정 승인·Notion 미변경. 물리적 분리 후 설계 참조 경로 205개 유지.

@@ -225,7 +225,9 @@ class LiveReadingRoutesTests(unittest.TestCase):
         current = {x["path"]: x["role"] for x in placement["working"]}
         history = {x["path"] for x in placement["working"] if x["role"] == "HISTORY"}
         previous = {x["path"] for x in archive["retained_prior_archive_candidates"]}
-        candidates = history | previous
+        relocated = {x["source_path"] for x in archive["archive"]
+                     if x.get("disposition") == "RELOCATED_FROM_WORKING_PATH"}
+        candidates = history | previous | relocated
         # Explicitly exclude only classification ledgers from reference evidence.
         ledgers = {"docs/design/lesson-registration/WORKING-BASELINE-20261202.json",
                    "docs/archive/design-history-20261202/manifest.json",
@@ -297,19 +299,22 @@ class LiveReadingRoutesTests(unittest.TestCase):
             categories = hits[path]
             return {
                 "path": path,
-                "group": "new_group_history" if path in history else "previous_archive_candidate",
+                "group": ("relocated_history" if path in relocated else
+                          "new_group_history" if path in history else "previous_archive_candidate"),
                 "counts": {k: len(v) for k, v in categories.items()},
                 "examples": {k: sorted(v)[:4] for k, v in categories.items() if v},
             }
         print("design-history-reference-diagnostic: " + json.dumps({
             "candidates": len(candidates), "new_group_history": len(history),
-            "previous_archive_candidates": len(previous),
+            "previous_archive_candidates": len(previous), "relocated_history": len(relocated),
             "tracked_utf8_files": scanned, "skipped_non_text": skipped,
             "rows": [summarize(p) for p in sorted(candidates)],
             "limits": "literal and Markdown path diagnostic; dynamic references, directory links, owner usage and unmerged branches are not proved absent",
         }, ensure_ascii=False), flush=True)
         self.assertEqual(len(history), len([x for x in placement["working"] if x["role"] == "HISTORY"]))
         self.assertEqual(len(previous), len(archive["retained_prior_archive_candidates"]))
+        self.assertFalse(relocated & (history | previous))
+        self.assertFalse([p for p in relocated if (root / p).exists()])
 
 
 if __name__ == "__main__":

@@ -757,6 +757,10 @@ def validate_working_design_sources():
             raise ValueError(f"invalid or duplicate archived design path: {path}")
         verify_materialized_blob(item, item["source_path"])
         archived.add(path)
+        if item.get("disposition") == "RELOCATED_FROM_WORKING_PATH":
+            source_path = item["source_path"]
+            if source_path in by_path or (ROOT / source_path).exists():
+                raise ValueError(f"relocated history still present in working path: {source_path}")
     actual_archive = {
         path.relative_to(ROOT).as_posix()
         for path in (ROOT / archive_root).rglob("*") if path.is_file()
