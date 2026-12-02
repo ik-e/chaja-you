@@ -678,7 +678,7 @@ def apply_reference_navigation(outputs, state):
     lines.extend(summary([r for r in entries if r != "independent_history"]))
     lines.extend(["비교 근거 (필요시): " +
                   next(reference_rows(["independent_history"]))[0], "",
-                  "## main에 마지막 반영된 운영 상태", ""])
+                  "## 운영 상태", ""])
     old = outputs["CURRENT.md"]
     anchor = "\n기준일 "
     if anchor not in old:
