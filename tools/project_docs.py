@@ -677,6 +677,96 @@ def verify_git_pin(item):
         raise ValueError(f"reference_navigation: expected blob {target}")
 
 
+
+def verify_materialized_blob(item, source_path=None):
+    """Verify an unchanged local copy against its exact historical Git source."""
+    require(item, ["path", "ref", "blob"], "materialized design source")
+    path = item["path"]
+    if (not isinstance(path, str)
+            or not re.fullmatch(r"docs/[A-Za-z0-9_./-]+", path)
+            or any(part in ("", ".", "..") for part in path.split("/"))):
+        raise ValueError("materialized design source: invalid local path")
+    verify_git_pin({"commit": item["ref"], "path": source_path or path,
+                    "blob": item["blob"]})
+    if not (ROOT / path).is_file():
+        raise ValueError(f"materialized design source missing: {path}")
+    actual = subprocess.check_output(
+        ["git", "hash-object", f"--path={path}", str(ROOT / path)],
+        cwd=ROOT, text=True, encoding="ascii"
+    ).strip()
+    if actual != item["blob"]:
+        raise ValueError(f"materialized design blob mismatch: {path}")
+    if path.endswith(".json"):
+        read_json(path)
+    return ROOT / path
+
+
+def validate_working_design_sources():
+    """Validate the materialized design/reference archive without treating its
+    native schemas, review records or fixtures as generic TASK/state envelopes.
+    Only explicitly inventoried, byte-identical files get this separate route.
+    Unlisted artifacts remain subject to the original generic validation.
+    """
+    manifest_path = "docs/design/lesson-registration/WORKING-BASELINE-20261202.json"
+    if not (ROOT / manifest_path).is_file():
+        return set()
+    manifest = read_json(manifest_path)
+    archive_path = "docs/archive/design-history-20261202/manifest.json"
+    if (manifest.get("schema_version") != 1
+            or manifest.get("id") != "MAIN-WORKING-DESIGN-20261202"
+            or manifest.get("archive_manifest") != archive_path):
+        raise ValueError("invalid working design placement manifest")
+    r01 = "docs/artifacts/planning/lesson-registration-20261130/R01/"
+    prefixes = {
+        "common": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/",
+        "review": r01 + "team-integrated-detail-design/",
+        "evaluation": r01 + "service-evaluation/",
+        "dev": r01 + "development-environment/",
+        "mentor": r01 + "submission-and-mentoring/",
+        "independent_reference": r01 + "independent-detail-design/",
+    }
+    by_path = {}
+    for item in manifest["working"]:
+        require(item, ["group", "path", "ref", "blob", "role"], "working design entry")
+        path = item["path"]
+        prefix = prefixes.get(item["group"])
+        if not prefix or not path.startswith(prefix) or path in by_path:
+            raise ValueError(f"invalid or duplicate working design path: {path}")
+        verify_materialized_blob(item)
+        by_path[path] = item
+    if not by_path:
+        raise ValueError("empty working design placement manifest")
+    dev_path = prefixes["dev"] + "DEV-BASELINE-20261202.json"
+    expected = read_json(dev_path)["design"]["pins"]
+    if not expected or expected != manifest["detail_pins"]:
+        raise ValueError("materialized detailed design pins differ from DEV-BASELINE")
+    for pin in expected:
+        item = by_path.get(pin["path"], {})
+        if item.get("blob") != pin["blob"] or item.get("ref") != pin["ref"]:
+            raise ValueError(f"materialized detail pin mismatch: {pin['path']}")
+    archive = read_json(archive_path)
+    if (archive.get("schema_version") != 1
+            or archive.get("id") != "DESIGN-HISTORY-20261202"):
+        raise ValueError("invalid design history archive manifest")
+    archive_root = "docs/archive/design-history-20261202/"
+    archived = set()
+    for item in archive["archive"]:
+        require(item, ["path", "source_path", "ref", "blob"], "archived design entry")
+        path = item["path"]
+        if not path.startswith(archive_root) or path in archived:
+            raise ValueError(f"invalid or duplicate archived design path: {path}")
+        verify_materialized_blob(item, item["source_path"])
+        archived.add(path)
+    actual_archive = {
+        path.relative_to(ROOT).as_posix()
+        for path in (ROOT / archive_root).rglob("*") if path.is_file()
+    }
+    if actual_archive != archived | {archive_root + "README.md", archive_path}:
+        raise ValueError("design history archive inventory differs")
+    return {ROOT / path for path in by_path if path.endswith(".json")}
+
+
+
 def read_pinned_text(item):
     verify_git_pin(item)
     return subprocess.check_output(
@@ -813,7 +903,7 @@ def apply_reference_navigation(outputs, state):
 
 
 def build():
-    specialized = validate_lesson_design_sources()
+    specialized = validate_lesson_design_sources() | validate_working_design_sources()
     paths = sorted(path for path in ARTIFACTS.rglob("*.json") if path not in specialized) + sorted(
         (ROOT / "docs/adr").glob("ADR-*.json")
     )

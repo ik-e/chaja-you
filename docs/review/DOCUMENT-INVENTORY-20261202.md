@@ -127,3 +127,9 @@ ACTIVE는 현행 조회·작업에 필요한 문서라는 의미이며 제품 �
 | 11/24–26 이전 설계 | A1–A4, H6/H8 등 명시 유지된 조건·기존 구현 비교만 | 99개 이전 설계 원본과 21개 이전 설계 뷰의 경로 보존; CURRENT-DESIGN 파일명 호환 유지, 제목과 생성기에서 이력 명시 |
 
 상세 역할별 분류는 정형 원장의 기존 row 인덱스 및 정확한 pin으로 조회한다. 독립안 파일명 참조는 직접 이름의 확인이며 전체 의존성 폐쇄나 승인 입증이 아니다. 새 설계 기준·제품 코드·TASK·Notion 공유 자료 수정 없음. 이번 단계는 논리적인 구분이며 물리 이동·삭제·설계 브랜치 일괄 병합 없음.
+
+## 12/2 후속 — 현행 원본 main 배치 및 설계 이력 보관
+
+- [현행 작업 배치 원장](../design/lesson-registration/WORKING-BASELINE-20261202.json): 공통·RB-03·서비스 평가·개발·멘토링 및 12개 재사용 자료를 원래 경로에 배치(209개); 상세 pin 11개 원본 동일. 기존 main 경로 보존.
+- [설계 이력 보관](../archive/design-history-20261202/README.md) / [원장](../archive/design-history-20261202/manifest.json): 독립 설계 139개 정확한 원본 사본 및 공통 결정 원장의 대체 revision 1개. 독립안 중 127개는 현행 경로에 추가하지 않음. 기존 44개 논리 보관 후보 및 26개 현행 묶음 안의 이전 자료는 참조 보호 때문에 경로 유지. 승인·TASK·제품 코드·Notion 및 다른 담당 branch 미변경.
+- 첫 배치 commit [69dd46a](https://github.com/ik-e/chaja-you/commit/69dd46ad42675fcaf64015fe21ef270a1d1506aa)의 문서 CI는 native design JSON을 기존 generic artifact envelope로 검사하여 실패. 정형 원본의 필드/내용을 변경하거나 전체 경로를 검사에서 제외하지 않고, 기존 설계 검증 방식처럼 배치 원장에 등재된 정확한 source commit/blob 및 working/archived 파일을 별도 검증하는 경계를 추가. 미등재 AI 산출물에 대한 기존 검사는 유지. 실제 제품 검증과 최종 승인과는 별개.

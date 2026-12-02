@@ -63,6 +63,25 @@ class ReferenceNavigationTests(unittest.TestCase):
         self.write("docs/design/contract.json", '{"different":true}')
         project_docs.verify_git_pin(self.design_pin)
 
+    def test_materialized_design_blob_matches_source(self):
+        item = {"path": self.design_pin["path"], "ref": self.design_sha,
+                "blob": self.design_pin["blob"]}
+        self.assertEqual(project_docs.verify_materialized_blob(item),
+                         self.root / item["path"])
+
+    def test_materialized_design_blob_rejects_checkout_change(self):
+        item = {"path": self.design_pin["path"], "ref": self.design_sha,
+                "blob": self.design_pin["blob"]}
+        self.write(item["path"], '{"changed":true}')
+        with self.assertRaisesRegex(ValueError, "materialized design blob mismatch"):
+            project_docs.verify_materialized_blob(item)
+
+    def test_materialized_design_blob_rejects_path_traversal(self):
+        item = {"path": "docs/../outside.json", "ref": self.design_sha,
+                "blob": self.design_pin["blob"]}
+        with self.assertRaisesRegex(ValueError, "invalid local path"):
+            project_docs.verify_materialized_blob(item)
+
     def test_wrong_blob(self):
         with self.assertRaisesRegex(ValueError, "blob mismatch"):
             project_docs.verify_git_pin({**self.design_pin, "blob": "0" * 40})
