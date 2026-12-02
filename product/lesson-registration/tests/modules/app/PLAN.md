@@ -460,3 +460,21 @@ R03 결정과 변경(MOCK 포트 기준, R05 실제 모듈 연동은 미검증):
 - 시험: `postgres/test_deploy.py` 7건(실제 서버 프로세스·실제 소켓: 레슨 입력→업무→인증→수락→작업자 자동 실행·판정→집계·이력→재시작 뒤 상태 유지와 이중 실행 없음→관리 종료, 관리 도구 적용·거절, 안전하지 않은 설정 5종 거절과 비밀 비노출, 기존 경로 404, 작업자 반복 실행), `postgres/run_all.py`(11개 모듈 일괄). 11개 모듈 전체와 기존 272건 통과.
 - 인증 한계: 운영용 인증이 없다(합성 헤더, loopback 전용). 다른 호스트·외부 공개는 소유자 확인 방식과 TLS 결정 뒤에 가능하다.
 - 검증하지 못한 것: Docker 이미지·Compose(이 PC에 Docker 없음), SSH VM·AWS, 프록시를 거친 왕복, R04 화면, R02·R05 실제 모듈. 공유 `pyproject.toml`·`uv.lock`에는 psycopg를 넣지 않았다(R01·R02와 공통 채택 후 갱신).
+
+## 2026-12-02 · R05 IF-06 통합 시험 조건(R05 모듈 연결 시)
+
+R05가 R03 결정에 동의했다(R05 보고). R05는 `permit_check()` 거절 시 `attempted:false, outcome:NOT_REACHED` 보고, 정리 결과와 근거 ID의 별도 전달, 화면 닫기와 A30 철회 분리를 반영하기로 했다. 아래는 R05 모듈을 연결할 때 같은 기대 결과로 확인할 조건이다. "R03 MOCK" 열은 이미 통과한 `postgres/test_agreements.py`·`test_integration.py`의 시험이다.
+
+| # | 조건 | R05 모듈 연결 시 기대 결과 | R03 MOCK 시험 |
+|---|---|---|---|
+| 1 | 화면 닫기·뷰어 분리(수락 후) | 수락된 작업이 계속 진행. 인증 CLOSE를 보내지 않으며 보내면 INVALID_PHASE로 거절되고 접근은 유지. 닫힌 동안에도 업무 상세에서 진행 단계·시도 상태를 읽을 수 있음 | `test_closing_the_screen_does_not_stop_accepted_work_but_revoking_does` |
+| 2 | 시작 전 종료(수락 전 인증) | CLOSE가 접근을 닫고 정리 대기. 새 인증은 새 세대로만 열림 | `test_unaccepted_authentication_can_still_be_closed`, `test_close_then_new_generation_blocks_the_old_one` |
+| 3 | 전송 전 철회 | 선점 뒤 철회되면 `permit_check()` 거절, R05는 전송 없이 `attempted:false, outcome:NOT_REACHED` 보고, 시도 기록 NOT_ATTEMPTED, 미도달 판정 가능 | `test_access_revoked_after_the_claim_but_before_sending_is_not_reached` |
+| 4 | 전송 후 철회 | 이미 보낸 요청은 취소·롤백하지 않음. 시도 불명(UNKNOWN), 결과 미확정(UNDETERMINED), 근거가 있을 때만 확정. 시작된 효과를 미도달로 바꿀 수 없음 | `test_revocation_during_an_in_flight_effect_leaves_the_attempt_unknown`, `test_revocation_stops_further_goals_but_not_the_one_already_sent` |
+| 5 | 철회 범위 | 철회한 접근을 쓰는 다른 목표는 소모되지 않고 보류(AUTH_REQUIRED), 다른 접근의 목표는 계속 진행 | `test_revocation_stops_further_goals_but_not_the_one_already_sent` |
+| 6 | 계정 일치 + 권한 미확인 | account_check=MATCHED, permission=UNVERIFIED로 따로 표시, 실행기 호출 0건, 목표 ACCEPTED 보류 | `test_account_matched_but_permission_unverified_holds_without_calling_the_executor` |
+| 7 | 보류된 목표의 직접 제출 | 직접 제출·포기를 택하면 선택 기록(ACTION)을 근거로 NOT_REACHED. 이미 선점된 목표는 INVALID_PHASE | `test_held_goal_ends_as_not_reached_when_the_instructor_submits_directly`, `test_a_claimed_goal_can_never_be_ended_as_not_reached` |
+| 8 | 정리 결과 보고 | 대기·실패·불명·완료를 보고. 완료는 근거 ID 필수·최종. 어떤 정리 결과도 차단을 풀지 못함 | `test_cleanup_report_never_reopens_a_blocked_access`, `test_cleanup_report_validation_and_scope` |
+| 9 | 전송 직전 확인 누락 | `permit_check()`를 호출하지 않거나 예외가 나면 시도 불명, 절대 미도달이 아님 | `test_executor_failure_leaves_unknown_and_is_never_retried`(test_exec) |
+
+요청할 입력: 실행 보고 `{attempted, outcome: RETURNED|NOT_REACHED|ERROR|UNKNOWN, evidence_ref}`, 종료 응답 `{closed, cleanup: 대기|완료|실패|불명, evidence_id}`. R03에서 읽을 값: 업무 상세의 시도 상태·결과, 이력의 시도 기록, 접근 상태 네 축과 정리 이슈. 실제 모듈로 새로 확인할 것: MOCK의 `permit_check()`는 R03 함수를 직접 호출하므로, 실제 R05의 호출 주체·시점이 같은지 확인한다. 프록시를 거친 HTTP 왕복·실제 브라우저 세션 정리·R04 화면 표시는 R03 단독으로 시험할 수 없다.
