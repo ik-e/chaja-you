@@ -1,6 +1,8 @@
 """Task reading boundaries, explicit reuse and selective extraction on live pins."""
 import copy
 import unittest
+from collections import Counter
+from unittest.mock import patch
 
 import work_context as wc
 
@@ -64,7 +66,19 @@ class WorkContextTests(unittest.TestCase):
         self.assertEqual(set(result), {"rows"})
         self.assertEqual({r["platform"] for r in result["rows"]},
                          set(row["row_filter"]["values"]))
-        self.assertLess(len(result["rows"]), 243)
+        # The pinned trace's filename is historical; its actual rows already
+        # cover precisely the seven active platform groups. Do not infer nine.
+        self.assertEqual(Counter(r["platform"] for r in result["rows"]), {
+            "kmong": 63, "taling": 44, "soomgo": 29, "prompie": 35,
+            "mule": 40, "hiphopplaya": 18, "hiphople": 14,
+        })
+        # Prove the filter excludes unrelated rows with a separate negative input.
+        original = wc.read_source_json(row)
+        contaminated = {**original, "rows": original["rows"] + [
+            {"platform": "out_of_scope", "label": "synthetic exclusion test"}
+        ]}
+        with patch.object(wc, "read_source_json", return_value=contaminated):
+            self.assertEqual(wc.extract_sections(row), result)
 
     def test_registry_extract_excludes_legacy_wire(self):
         result = wc.extract_sections(self.resolved["external_registry"])

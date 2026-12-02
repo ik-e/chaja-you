@@ -367,7 +367,7 @@
     "platform_field_trace": {
       "source": "archive",
       "key": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-nine-platform-trace.json",
-      "purpose": "R05 registry의 원래 필드 조사 추적 근거. 기존 9개 플랫폼 중 현행 7개 그룹만 조회; 보고된 필수값은 현재 native validation 또는 지원 확정이 아님.",
+      "purpose": "R05 registry의 원래 필드 조사 추적 근거. 고정 원본의 역사적 파일명은 nine-platform이나 실제 243개 행은 현행 7개 플랫폼뿐이다. 현재 플랫폼 필터를 유지하며 보고된 필수값은 native validation/지원 확정 아님.",
       "sections": [
         "rows"
       ],
@@ -851,7 +851,7 @@
       "RB-03 semantics-v03은 30 story/52 action/27 flow/21 transition 변경 항목을 담으며 전체 독립 의미 원장이 아님. 명시 재사용 process 및 기본 stories를 역할별 연결하고 변경분 외 의존은 조건부 필수로 분리.",
       "RB-03 active_files.structures는 설명 field_catalog만 사용; 외부 registry는 목표/증거 후보 권위, 실제 전부 HOLD. U15 명시 운영 평가와 기존 의미 원본은 선택 범위만 연결.",
       "J01/J03/J04/J05/J06/J09의 common catalog blob이 독립 원본 a478488의 동일 경로 blob과 일치함을 대조.",
-      "R02 필드 조사 추적은 9개 원본 중 현재 7개만 추출, native field/현행 실제 조건 확인 아님.",
+      "R02 필드 조사 추적 고정 원본의 실제 243개 행은 현행 7개 플랫폼만 포함한다. 필터는 제외 대상이 추가된 경우에도 작동해야 하며 원본 행 수 감소를 강제하지 않는다.",
       "원본 Phase/TASK 및 고정 설계, owner 브랜치와 실행 승인 변경 없음."
     ],
     "limits": [
@@ -865,6 +865,22 @@
       "job": 143864429921,
       "diagnostic": "unapproved default role: stories",
       "correction": "J06 catalog base_semantic_source → identical CURRENT_COMMON materialized path; same blob d4e41db3112a3f2e8cd453b7a0684be60e3c8713; historical role allowlist unchanged"
+    },
+    "trace_correction": {
+      "observed_commit": "71b7fcfaf481e1bc673ab195a49d770bf5f3d7b9",
+      "ci_run": 46993388770,
+      "job": 143866138803,
+      "diagnostic": "test_archive_trace_only_seven_current_platforms: 243 not less than 243",
+      "actual_counts": {
+        "kmong": 63,
+        "taling": 44,
+        "soomgo": 29,
+        "prompie": 35,
+        "mule": 40,
+        "hiphopplaya": 18,
+        "hiphople": 14
+      },
+      "correction": "원본 행 수와 플랫폼 분포 일치 검사 및 합성 범위 외 행 삽입 시 제외 검사. 검증 완화 또는 원본 변경 아님."
     }
   }
 }
