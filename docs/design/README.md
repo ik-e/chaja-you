@@ -2,7 +2,7 @@
 
 ## 현재 레슨 등록 지원 서비스
 
-**일반 검토:** [사용자 스토리·DB 통합 검토본](https://github.com/ik-e/chaja-you/blob/fb4068205369052c9bbf1c1c8860543475ccb761/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/MENTORING-DESIGN-BRIEF-20261202.md) 하나에서 기획 배경·대표 사용자 흐름·DB 구조·검토 질문을 확인한다.
+**사람 검토:** [목적별 멘토링 자료](https://github.com/ik-e/chaja-you/blob/e59198d980195e12c8a0f92e7cb8666a72ee28bc/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/README.md)에서 기획, 플랫폼 분석, 사용자 스토리, DB 설계의 현재 공유 버전을 선택한다. Notion은 프로젝트 맥락·진행 상황·검토 질문 및 의견 교환 공간이다. 이전 통합 검토본은 이력이며 필수 선행 읽기가 아니다.
 
 **구현·정밀 검토:** [CURRENT의 현행 작업 참조](../../CURRENT.md#현행-작업-참조)에서 최신 고정 설계와 개발 기준 및 적용 범위를 확인한다. 필요한 영역만 선택한다.
 

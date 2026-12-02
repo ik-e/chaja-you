@@ -5,7 +5,7 @@
 
 이 문서는 실제 제출 파일 저장소가 아니라 단계별 제출 준비·제출 상태 인덱스입니다. 실제 제출 파일은 docs/stepN/에 둡니다. 마감은 팀 헌장과 확인된 안내를 따르며, 실제 제출 상태는 별도 확인합니다.
 
-**최신 준비 자료:** [목적별 멘토링·제출 준비](https://github.com/ik-e/chaja-you/blob/fb4068205369052c9bbf1c1c8860543475ccb761/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/README.md). 아래 표는 기존 제출 원장의 마지막 기록이며 최신 작성·검토·공식 접수를 자동 판정하지 않는다.
+**최신 준비 자료:** [목적별 멘토링·제출 준비](https://github.com/ik-e/chaja-you/blob/e59198d980195e12c8a0f92e7cb8666a72ee28bc/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/README.md). 아래 표는 기존 제출 원장의 마지막 기록이며 최신 작성·검토·공식 접수를 자동 판정하지 않는다.
 
 | 마감 | 제출물 | 준비 상태 | 제출 상태 | 파일 |
 | --- | --- | --- | --- | --- |
