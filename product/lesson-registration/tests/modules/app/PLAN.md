@@ -222,3 +222,13 @@ uv run --locked --python 3.12 python dev.py test r03-app    # independent bootst
 - [구조화 검증 정본](../../../../../docs/artifacts/runs/TASK-050-s8-http-20261125.json): 입력·기대/관측·명령·코드 SHA256·미확인 범위. [TASK 결과](../../../../../docs/artifacts/tasks/TASK-050.json)는 진행 중이며 완료로 표시하지 않는다.
 - 진입점: `lesson_registration.app.http.create_app(coordinator, ...)`, `lesson_registration.app.service.serve(coordinator, ...)`. 세부 인증·multipart·수명/종료 제한은 SPEC S8 참조.
 - [FastAPI lifespan 문서](https://fastapi.tiangolo.com/advanced/events/)의 시작/종료 수명 모델을 적용했다. UI/viewer·실제 provider·22개 gate는 후속 통합에서 확인한다.
+
+### L1 레슨 초안 저장·조회 — 12/02 첫 구현 조각 (브랜치 `r03/lesson-draft-api`)
+
+- 목적: R03 설계(12/02 계약서 5장)의 임시저장 규칙을 서비스/Store 계층에서 먼저 구현한다. 영수증 없이 초안 세대로 판정하고, 확정 저장·HTTP·요약 API는 다음 조각이다.
+- 기준: `r03/product-app` `df007a9` 위 작업. H1~H9의 pinned 스키마(`schema.sql`)와 공통 `Error` 계약은 변경하지 않았다. 새 테이블 `lesson_drafts`는 `app/lessons.py`가 자체로 만든다. 새 테이블 구조는 R02 DB 확정 전 임시 SQLite 스키마다.
+- 대안과 근거: HTTP까지 한 번에 하지 않은 이유는 닫힌 `Error` 계약에 `conflicts`·`has_open_draft`를 싣는 일이 공통 계약 변경이라 R01 영향 협의가 필요해서다. 서비스 계층은 `StaleDraft(AppError)`가 이 필드를 들고 있고, HTTP 매핑은 계약 협의 뒤에 붙인다.
+- 구현: `LessonDrafts.save_draft/get_draft`. 같은 세대면 저장하고 세대+1, 세대+1이면서 정규화한 내용이 같으면 추가 쓰기 없이 현재 초안(응답 유실 재생), 그 밖은 `StaleDraft`(충돌 항목 `draft_generation`의 expected/current, `has_open_draft`). 다른 소유자와 없는 ID는 같은 `NOT_FOUND`.
+- 시험: `tests/modules/app/test_l1_lesson_draft.py` 8건을 시험 먼저 작성해 실패를 확인한 뒤 구현했다(RED 확인: 모듈 없음, 행 갱신 없음, 22만 원 덮어쓰기, 존재 노출). 경합 시험(두 화면 동시 저장)과 재생 시험 중 일부는 기존 규칙으로 처음부터 통과했다. 경합 시험은 잠금을 약하게 바꾼 변이(`BEGIN DEFERRED`)에서 10회 중 3회 실패해 감지력을 확인했다.
+- 결과: `uv run --locked --group app --group verification python dev.py test r03-app` 218건 통과(기존 210 + 신규 8), `check-changes r03-app --base df007a9` 통과. 합성 데이터와 임시 SQLite 기준이며 실제 제품 통합 성공이 아니다.
+- 미구현·미확인: `base_revision` 충돌(확정 저장 조각 이후), `save_token` 영수증 구분 로직, HTTP 경로, 새 테이블의 R02 합의, 기존 `edit_id` 재생성 규칙.
