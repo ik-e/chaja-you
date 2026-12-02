@@ -2,11 +2,19 @@
 
 이 디렉터리는 사람이 프로젝트의 방향을 정하고 AI 결과에 의도·판단·피드백을 남기는 권위 입력 공간입니다.
 
-## 사람이 읽는 화면
+## 사람이 읽는 화면 — 목적에 맞는 문서 하나부터
 
-- [프로젝트 검토 화면](../review/README.md): AI 작업 결과, 검증, 불확실성, 결정 요청을 압축해서 봅니다.
-- [필수 제출물](../submissions/README.md): 기획서·WBS·발표 등 사람에게 전달할 프로젝션을 확인합니다.
-- [현재 상태](../../CURRENT.md): 현재 범위·우선순위·열린 결정을 빠르게 확인합니다.
+| 확인하거나 판단할 목적 | 먼저 읽을 대표 문서 |
+|---|---|
+| 프로젝트의 목표·범위 | [프로젝트 기준](../../PROJECT.md) |
+| 현재 진행 상황·우선순위·실행 경계 | [현재 상태](../../CURRENT.md) |
+| 팀의 작업 결과·실패·결정 요청 | [프로젝트 검토 화면](../review/README.md) |
+| 이번 멘토·팀 설계 검토 | [사용자 스토리·DB 통합 검토본](https://github.com/ik-e/chaja-you/blob/fb4068205369052c9bbf1c1c8860543475ccb761/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/MENTORING-DESIGN-BRIEF-20261202.md) |
+| 공식 과제 준비·제출 확인 | [제출물 상태](../submissions/README.md) |
+| 중간 발표 준비 | [중간 발표 준비안](https://github.com/ik-e/chaja-you/blob/fb4068205369052c9bbf1c1c8860543475ccb761/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/MIDTERM-PREPARATION-20261202.md) |
+| 제품 가치·평가 기준 | [서비스 평가 기준](../../EVAL.md) |
+
+모든 문서를 순차적으로 읽는 목록이 아니다. 해당 목적에 맞는 대표 문서부터 읽고, 정밀 검토가 필요할 때만 본문에 연결된 원본·상세 사전·전체 흐름·검증 기록을 확인한다. [현행 설계와 개발 참조](../../CURRENT.md#현행-작업-참조)는 구현 담당자용 기준이며 사람 검토본과 역할이 다르다. 과거 기준 및 기존 제출 이력은 당시 의미를 유지한다.
 
 ## 사람이 쓰는 입력
 
