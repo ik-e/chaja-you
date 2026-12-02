@@ -1,0 +1,423 @@
+{
+  "id": "R01-IMPLEMENTATION-READINESS-20261202",
+  "date": "2026-12-02",
+  "owner": "R01",
+  "status": "INDEPENDENT_PREPARATION_COMPLETE_ACTIVATION_PENDING",
+  "authority": "R01 user confirmed Discord handoff delivered and requested independent preparation before team replies; no unilateral ACK or actual execution",
+  "inputs": {
+    "main": "61c99e845dde2aaa299dbdbe5577b478bc75c3e0",
+    "design_baseline": "RB-20261202-03",
+    "design_sha": "d81081486b7f14b277c367d5b1fdac882022b247",
+    "review_head": "a1272285c29429baedf79b68e34603fff342dfe8",
+    "dev_baseline": "DEV-BASELINE-20261202",
+    "dev_sha": "154b5b8d869407e541df402b25cefc9e944319bf",
+    "existing_phase": "PHASE-20261126-01",
+    "active_tasks": [
+      "TASK-055",
+      "TASK-056",
+      "TASK-057",
+      "TASK-058",
+      "TASK-059"
+    ],
+    "previous_implementation": "TASK-048~054 HELD",
+    "proposal": "docs/artifacts/planning/lesson-registration-20261123/proposal-v1.2.md"
+  },
+  "delivery": {
+    "discord": "SENT_USER_REPORTED",
+    "receipt": "PENDING",
+    "scope": "No assistant send or participant receipt verified."
+  },
+  "transition": {
+    "status": "READY_FOR_RECONCILIATION_NOT_ACTIVE",
+    "phase_intent": "candidate mock implementation/integration phase; do not assign a canonical ID or change CURRENT until direct gates and TASK registry check",
+    "closeout": [
+      {
+        "id": "TASK-055",
+        "role": "R02",
+        "scope": "independent platform/story input",
+        "carry": "data rules and preparation; retain unverified platform evidence",
+        "status": "REVIEW_OR_CLOSEOUT_PENDING; original TASK unchanged"
+      },
+      {
+        "id": "TASK-056",
+        "role": "R04",
+        "scope": "independent platform/story input",
+        "carry": "UI and Soomgo input; unverified field evidence remains",
+        "status": "REVIEW_OR_CLOSEOUT_PENDING; original TASK unchanged"
+      },
+      {
+        "id": "TASK-057",
+        "role": "R05",
+        "scope": "independent platform/story input",
+        "carry": "runtime/Kmong and external HOLD; independent evidence remains",
+        "status": "REVIEW_OR_CLOSEOUT_PENDING; original TASK unchanged"
+      },
+      {
+        "id": "TASK-058",
+        "role": "R01",
+        "scope": "integrated design and DB",
+        "carry": "RB-03 produced; formal validator/direct ACK still open; final closure pending",
+        "status": "REVIEW_OR_CLOSEOUT_PENDING; original TASK unchanged"
+      },
+      {
+        "id": "TASK-059",
+        "role": "R03",
+        "scope": "independent story input",
+        "carry": "API/store and story coverage; owner closure and acceptance pending",
+        "status": "REVIEW_OR_CLOSEOUT_PENDING; original TASK unchanged"
+      }
+    ],
+    "next_packages": [
+      {
+        "legacy_task": "TASK-048",
+        "package": "common",
+        "owner": "R01",
+        "scope": "common contract pins, integration/test/deploy R01",
+        "disposition": "successor or explicitly reconciled existing assignment after phase activation; preserve previous owner/result and unresolved obligations",
+        "task_id": null
+      },
+      {
+        "legacy_task": "TASK-049",
+        "package": "r02-preparation",
+        "owner": "R02",
+        "scope": "data preparation + data rules R02, PG boundary with R03",
+        "disposition": "successor or explicitly reconciled existing assignment after phase activation; preserve previous owner/result and unresolved obligations",
+        "task_id": null
+      },
+      {
+        "legacy_task": "TASK-050",
+        "package": "r03-app",
+        "owner": "R03",
+        "scope": "app/API/PG store R03, owner agreement",
+        "disposition": "successor or explicitly reconciled existing assignment after phase activation; preserve previous owner/result and unresolved obligations",
+        "task_id": null
+      },
+      {
+        "legacy_task": "TASK-051",
+        "package": "r04-web",
+        "owner": "R04",
+        "scope": "UI/Viewer consumer R04",
+        "disposition": "successor or explicitly reconciled existing assignment after phase activation; preserve previous owner/result and unresolved obligations",
+        "task_id": null
+      },
+      {
+        "legacy_task": "TASK-052",
+        "package": "r04-soomgo",
+        "owner": "R04",
+        "scope": "Soomgo mock adapter R04",
+        "disposition": "successor or explicitly reconciled existing assignment after phase activation; preserve previous owner/result and unresolved obligations",
+        "task_id": null
+      },
+      {
+        "legacy_task": "TASK-053",
+        "package": "r05-remote",
+        "owner": "R05",
+        "scope": "remote runtime R05",
+        "disposition": "successor or explicitly reconciled existing assignment after phase activation; preserve previous owner/result and unresolved obligations",
+        "task_id": null
+      },
+      {
+        "legacy_task": "TASK-054",
+        "package": "r05-kmong",
+        "owner": "R05",
+        "scope": "Kmong mock adapter R05",
+        "disposition": "successor or explicitly reconciled existing assignment after phase activation; preserve previous owner/result and unresolved obligations",
+        "task_id": null
+      }
+    ],
+    "activation": [
+      "check official RB03 validation and resolve blockers/affected IF direct ACK; R01 approves design",
+      "reconcile previous owner TASK closeout and outstanding duties; check main/open PRs/active branches/reservations before new ID assignment",
+      "create/update phase intent, TASK registrations and current.json coherently; regenerate/check projections using tools/project_docs.py",
+      "merge only agreed R01 common preparation into main with explicit legacy vs RB03 contract switch and applicable owner agreement; do not force-update branches"
+    ],
+    "actual_activation": false
+  },
+  "product_preparation": {
+    "path": "product/lesson-registration/",
+    "checker": "contracts/check_rb03.py",
+    "synthetic_self_test": "evidence/check_rb03_synthetic.py",
+    "legacy_pins": 4,
+    "design_pins": 11,
+    "old_runtime_pins_unchanged": true,
+    "legacy_runner_unchanged": true,
+    "old_fixture_stub_ci_unchanged": true,
+    "scope": "Opt-in read-only design pin verification; not new provider signatures or runtime contract adoption."
+  },
+  "mvp": {
+    "target_2026_12_08": "Preserve existing Kmong first-registration target. Mock-first vertical slice must prove product connection independently; actual first-registration HOLD unless verified permission and independent actual receipt; no substitution of existing draft submission.",
+    "target_2027_01_04": "Preserve existing final target; plan second platform reuse (Soomgo first candidate, actual feasibility and scope pending) and representative update/combined status, proposal V1.2 requires multi-platform value. Do not commit dates or scope reductions without owner estimates.",
+    "acceptance_cases": [
+      {
+        "id": "M1",
+        "stage": "own and lesson",
+        "routes": [
+          "A01",
+          "A02",
+          "A07",
+          "A09",
+          "A10",
+          "A11",
+          "A12",
+          "A13",
+          "A14",
+          "A15"
+        ],
+        "roles": [
+          "R02",
+          "R03",
+          "R04"
+        ],
+        "ifs": [
+          "IF-01",
+          "IF-02",
+          "IF-07",
+          "IF-08"
+        ],
+        "scenario": "Own account and original lesson creation, draft and explicit latest, independent discard and restore; same key/digest after response loss, distinct key or digest, legacy NULL token, owner and CAS. No duplicate write, stale overwrite or unintended draft close.",
+        "acceptance": "Actual PG + HTTP + browser: exact persisted latest/draft/receipt and UI, wrong owner/stale blocked; A15 original special Unicode key exact, repeated/malformed rejected, RESERVED not success. No inferred external applied value."
+      },
+      {
+        "id": "M2",
+        "stage": "prepare and compare",
+        "routes": [
+          "A16",
+          "A35",
+          "W01",
+          "W02",
+          "A09",
+          "A14"
+        ],
+        "roles": [
+          "R02",
+          "R03",
+          "R04",
+          "R05"
+        ],
+        "ifs": [
+          "IF-01",
+          "IF-02",
+          "IF-03",
+          "IF-04",
+          "IF-07"
+        ],
+        "scenario": "Reuse explicit latest and material, prepare a MOCK Kmong listing from one lesson; expose required missing data, provenance, price units and conflicts. Second platform fixture may reuse source without rewriting; no actual model call.",
+        "acceptance": "Exact field provenance and validated values; missing/uncertain fields block applicable admission or guide, 60min/price input preserved; only selected work/target/override changes; old replay shape not evidence."
+      },
+      {
+        "id": "M3",
+        "stage": "external access",
+        "routes": [
+          "W03",
+          "A19",
+          "A20",
+          "A22",
+          "A23",
+          "A30"
+        ],
+        "roles": [
+          "R03",
+          "R04",
+          "R05"
+        ],
+        "ifs": [
+          "IF-01",
+          "IF-02",
+          "IF-04",
+          "IF-05",
+          "IF-06"
+        ],
+        "scenario": "User authenticates on isolated synthetic platform via remote viewer, verify account and target or new target path; verify generation/authority and cleanup independently.",
+        "acceptance": "Correct owner/generation/scope, same-origin viewer, no secret persisted, blocked wrong account/unverified permission, old viewer input denied; no external actual calls, cleanup status explicit."
+      },
+      {
+        "id": "M4",
+        "stage": "review and acceptance",
+        "routes": [
+          "W01",
+          "W02",
+          "W04",
+          "A15",
+          "W05"
+        ],
+        "roles": [
+          "R02",
+          "R03",
+          "R04",
+          "R05"
+        ],
+        "ifs": [
+          "IF-01",
+          "IF-02",
+          "IF-03",
+          "IF-05",
+          "IF-06",
+          "IF-08"
+        ],
+        "scenario": "Preview and explicit approval of exact snapshot, selected authorized mock CREATE path only; duplicate admission, zero/partial/full, wrong revision and stale auth.",
+        "acceptance": "Exact immutable approval, one admitted effect per authorized scope, no approval reuse/extra effect; zero not completed and remainder not silently accepted; no new effect on replay."
+      },
+      {
+        "id": "M5",
+        "stage": "synthetic creation and observation",
+        "routes": [
+          "W04",
+          "W05",
+          "W06",
+          "A17",
+          "A18",
+          "A25",
+          "A32"
+        ],
+        "roles": [
+          "R02",
+          "R03",
+          "R04",
+          "R05"
+        ],
+        "ifs": [
+          "IF-01",
+          "IF-02",
+          "IF-04",
+          "IF-05",
+          "IF-06",
+          "IF-08"
+        ],
+        "scenario": "Create a new synthetic Kmong listing, independent post-submit readback links exact new synthetic target to this command; distinguish submission accepted/review approved/public. Separate existing-draft submission case.",
+        "acceptance": "Observed exact MOCK receipt and field evidence stored, current/applied independent, no effect asserted from transport or input copy, stored GET no provider call. No ACTUAL or real MVP claim."
+      },
+      {
+        "id": "M6",
+        "stage": "failure and reconciliation",
+        "routes": [
+          "A15",
+          "W05",
+          "W06",
+          "A17",
+          "A18",
+          "A25",
+          "A32"
+        ],
+        "roles": [
+          "R02",
+          "R03",
+          "R04",
+          "R05"
+        ],
+        "ifs": [
+          "IF-01",
+          "IF-02",
+          "IF-05",
+          "IF-06",
+          "IF-08"
+        ],
+        "scenario": "Lose HTTP response after commit and external mock submit response, known failure/unknown/not_reached, late evidence; concurrent request and restarted app.",
+        "acceptance": "Internal receipt versus external result independent, no second write/submission, preserved UNKNOWN/claim, exact later authorized observation only; UI action guide not completion."
+      },
+      {
+        "id": "M7",
+        "stage": "lifecycle and isolation",
+        "routes": [
+          "A26",
+          "A27",
+          "A10",
+          "A11",
+          "A15",
+          "W04",
+          "W05",
+          "A17",
+          "A30"
+        ],
+        "roles": [
+          "R02",
+          "R03",
+          "R04",
+          "R05"
+        ],
+        "ifs": [
+          "IF-01",
+          "IF-02",
+          "IF-05",
+          "IF-06",
+          "IF-08"
+        ],
+        "scenario": "Retire lesson vs work admission race; existing result/history; scope and environment isolation; runtime access revoke and session disposal.",
+        "acceptance": "Retire-first blocks new work, accept-first retains exact existing evidence/protection; no automatic physical purge, no secret/session leakage; no cross-owner or mock-to-actual promotion."
+      },
+      {
+        "id": "M8",
+        "stage": "user value and release distinction",
+        "routes": [
+          "A09",
+          "A16",
+          "W05",
+          "W06",
+          "A17",
+          "A18"
+        ],
+        "roles": [
+          "R01",
+          "R02",
+          "R03",
+          "R04",
+          "R05"
+        ],
+        "ifs": [
+          "IF-01",
+          "IF-02",
+          "IF-08"
+        ],
+        "scenario": "Compare manual task and assisted task on the same synthetic lesson and goal; repeat original for second mock platform if independently supportable.",
+        "acceptance": "Record active user time, re-entry/corrections, completion evidence, uncertainty, execution cost if measured; no invented threshold or real user/value claim. Actual first registration separately requires provider authorization and independent actual evidence."
+      }
+    ],
+    "estimate": "No new person-day commitments, route subset not authorization to skip remaining design."
+  },
+  "environment": {
+    "local_probe": {
+      "git": "2.47.3",
+      "python": "3.13.5",
+      "uv": "0.10.0",
+      "jsonschema": "4.26.0",
+      "fastapi": "0.128.2",
+      "starlette": "0.50.0",
+      "httpx": "0.28.1",
+      "playwright": "1.57.0",
+      "psycopg": "NOT_INSTALLED",
+      "docker": "NOT_FOUND",
+      "psql": "NOT_FOUND",
+      "git_remote": "FAIL DNS: Could not resolve host github.com",
+      "product_install": "NOT_RUN",
+      "actual_product_tests": "NOT_RUN",
+      "official_rb03": "NOT_RUN",
+      "checker_synthetic": "6/6 PASS",
+      "checker_blob_expected": "4487c33004201c79eb675667c74d647f70bc53fa",
+      "selftest_blob_expected": "18748921255197eee4080d3fe2318fbb56654d4b",
+      "prior_a15_synthetic_rerun": "113 assertions PASS; prior reconstructed mock, no product"
+    }
+  },
+  "vm": {
+    "status": "AWAITING_ACCESS",
+    "probe": "Read-only OS/CPU/memory/disk/container tools/permissions/network prerequisites; no installs before inspection",
+    "actual": "NOT_RUN"
+  },
+  "aws": {
+    "status": "DEFAULTS_ONLY_DETAIL_PENDING",
+    "base": "EC2/Compose + RDS PostgreSQL + ECR + IAM/Secrets Manager; VPC/SG/HTTPS/WSS",
+    "gates": [
+      "measure runtime resources/isolated browser capacity",
+      "agree PG major, migration, data persistence and backup/restore",
+      "confirm test VM and region, network, security, image digests, startup/readiness/rollback, cost before provisioning"
+    ],
+    "actual": "NOT_RUN"
+  },
+  "holds": [
+    "mock-only external and paid model HOLD",
+    "H04/H05/H06 and 34+8 actual goals HOLD",
+    "final design approval, actual integration, team ACK and local setup not completed"
+  ],
+  "limits": [
+    "No main/current.json/phase/TASK mutations; no new TASK IDs; no owner paths changed.",
+    "No deployment resource or secret changes, no live platform login, no actual product test or full validator execution."
+  ]
+}

@@ -1,5 +1,7 @@
 # 제품 작업 공간 · TASK 배정 완료
 
+> **RB-03 전환 준비 브랜치:** [신규 설계 고정 pin 확인](contracts/RB03-PREPARATION.md). 아래 문서는 이전 제품 재현용이며 CURRENT/TASK 보류와 기존 실행 제한 유지. 공통 계약/실행 전환은 최종 승인 및 관련 owner 확인 이후.
+
 R01은 공통 계약·개발 환경·통합만 담당한다. 플랫폼별 실행기는 R04(숨고), R05(크몽) 담당으로 별도 TASK 배정. R05 수신과 공수 추정은 확인했으며 다른 담당자의 수신·착수 및 가용성과 세부 일정은 협의한다. [활성 단계](../../docs/human/phase-intents/PHASE-20261125-01.md) · [배정 근거](../../docs/human/responses/HRESP-20261125-01_product-task-assignment.md) · [bootstrap CI](https://github.com/ik-e/chaja-you/actions/runs/45525881756).
 
 - [현행 설계 기준](../../docs/design/lesson-registration/CURRENT-DESIGN.md) · [AI 현행 인덱스](../../docs/design/lesson-registration/CURRENT-DESIGN.json) · [채택 전 고정 검토 스냅샷](https://github.com/ik-e/chaja-you/blob/d68406b895b344819eb7ed6c3524167789bfdb84/docs/design/lesson-registration/README.md)
