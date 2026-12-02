@@ -1173,6 +1173,14 @@ def build():
             task_rows(active_tasks, output),
         )
     )
+    progress = state.get("team_progress")
+    if progress:
+        require(progress, ["authority_ref", "index_ref", "mode", "owners", "record_pattern"], "team_progress")
+        if (progress["mode"] != "OWNER_REPORT_ONLY"
+                or not (ROOT / progress["authority_ref"]).is_file()
+                or not (ROOT / progress["index_ref"]).is_file()):
+            raise ValueError("invalid owner progress route")
+        lines.extend(["**팀원 직접 진행 보고:** " + local_link(progress["index_ref"], "담당자별 최신 상태 및 보고 방법", output) + ". 공식 TASK 상태와 별개이며, 미보고는 진행하지 않았다는 뜻이 아니다. 각 owner는 자신의 파일만 갱신한다.", ""])
     lines.extend(["## 이전 TASK · 정산 이력", "", f"과거 {len(historical_tasks)}개 TASK의 당시 상태와 결과는 원본에서 보존하며 새 실행 업무에서 제외합니다.", "", local_link(closeout_path, "TASK별 사유·후속 작업 원장", output) + " · " + local_link(manifest_path, "당시 원문 Git blob 보존", output), ""])
     lines.extend(
         [

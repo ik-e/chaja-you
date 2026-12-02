@@ -19,7 +19,7 @@
 - 중요한 결정은 [ADR](docs/adr/README.md)에 근거·결정권자·사람 권위 입력 경로와 재검토 조건을 남깁니다. AI의 제안과 권한 있는 담당자의 결정을 구분합니다.
 - `docs/human/responses/`에 새 응답이 있으면 대상 ID를 확인해 관련 ADR·state·spec·task에 반영하고 응답 경로를 근거로 남깁니다. 응답 원문은 적용 후에도 삭제하거나 의미를 바꾸지 않습니다.
 - 이전 TASK 정산 전에는 `CURRENT.active_task_ids`와 `legacy_task_closeout_ref`를 확인한다. 과거 TASK의 `할 일/진행 중/막힘`을 신규 실행 지시로 취급하지 않는다. 과거 판단의 근거는 [정산 원장](docs/artifacts/state/legacy_task_closeout_20261118.json)과 [불변 manifest](docs/archive/2026-11-18-task-closeout/manifest.json)의 source commit/blob SHA로 조회하며, 새 증거가 나오면 당시 스냅샷을 수정하지 않는다.
-- 팀원 진행 상태가 해당 작업의 판단에 필요한 경우에만 `docs/members/Rxx/daily/`에서 관련 담당자의 최신 기록을 확인합니다.
+- 팀원은 [최신 직접 진행 보고](docs/members/README.md)의 자기 `docs/members/Rxx/progress.json`만 갱신합니다. `python tools/member_status.py --owner Rxx`로 관련 담당자 보고를 선택 조회하고 상세 근거가 필요할 때만 daily/TASK/실행 기록을 확인합니다. 보고는 공식 TASK 상태·실행 승인·완료와 별개입니다. 타 owner 보고 또는 TASK 원본을 대리 수정하지 않습니다.
 - 회의·조사·설계 원문은 현재 판단에 필요한 근거가 부족하거나 명시적으로 비교할 때만 관련 경로에서 조회합니다.
 - 작업에 적용되는 요구사항과 완료 조건을 확인합니다. 요구사항 ID가 있는 작업은 결과에 해당 ID와 실제 검증 내용을 연결합니다.
 - TASK 내부 구현·테스트·검증은 해당 owner의 책임 범위에서 진행합니다. 다른 TASK가 의존하는 인터페이스·상태·계약 변경은 관련 owner와 확인하고, 제품 범위·Must/Done·공통 구조·해결되지 않는 cross-task 충돌만 R01 결정 대상으로 올립니다. 모든 변경에 R01 검토를 요구하지 않습니다.

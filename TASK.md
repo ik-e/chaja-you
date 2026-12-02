@@ -21,6 +21,8 @@ AI는 [장기 의도](docs/human/INTENT.md)와 [현재 단계 의도](docs/human
 | submission_ids · required_for_submission | 연결할 제출물 ID와 제출 준비에 필요한 작업인지 여부 |
 | result | summary, claims, evidence, verification, uncertainties, decision_requests |
 
+[담당자별 최신 진행 보고](docs/members/README.md)는 owner가 진행 중인 작업·다음 작업·막힘을 직접 표시하는 별도 입력이다. 공식 TASK 상태나 권한을 바꾸지 않으며, owner는 자기 보고 파일만 갱신한다. 실제 결과·완료 조건은 기존 TASK 원본에 기록한다.
+
 canonical TASK 원본은 한 시점에 한 명의 책임자만 직접 수정한다. 기본 책임자는 `owner`이며, 다른 팀원은 근거·차이·수정 제안을 자신의 작업 기록에 남기고 owner가 정본에 반영한다. 다른 TASK가 전제로 사용할 의미·인터페이스·상태·완료 조건만 담당자 간 합의 대상으로 두고, 제품 범위·필수 요구사항·완료 기준을 바꾸는 충돌은 R01 결정으로 올린다. 세부 기준은 [문서와 산출물 관리 규칙](docs/문서_관리_규칙.md#협의정본-수정커밋-규칙)을 따른다.
 
 새 TASK는 가능한 범위에서 `traceability`로 상위 Intent·Design Hypothesis·Requirement·Evaluation을 연결한다. 모든 참조를 반드시 채우는 것이 목적이 아니라, **왜 이 작업이 존재하고 어떤 가설·요구사항을 검증하는지 실제로 추적할 가치가 있는 관계만 기록**한다. 기존 TASK 전체를 소급 마이그레이션하지 않는다.

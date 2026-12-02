@@ -3,7 +3,7 @@
   "id": "STATE-001",
   "kind": "state",
   "status": "운영 중",
-  "as_of": "2026-12-02",
+  "as_of": "2026-12-03",
   "scope": "11/30~12/4 공통·상세 설계 및 조건부 mock 구현 전환 주간. 12/2 RB-03 검토 기준선과 개발 참조 지정, 최종 상세 승인·직접 IF 합의 및 공식 validator 원실행 근거 확인 대기. 신규 구현 재개는 별도 승인; 실제 외부 실행 금지·2차 비활성. 멘토링·제출 준비 병행.",
   "confirmed": [
     "기획서는 서비스 개요부터 사용자·Pain·원인·핵심 기능·가치·비즈니스 모델·요구사항·기술 제약·MVP·검증까지 12항목을 갖추며, 실제 가치와 설계 입력의 연결을 설명해야 한다.",
@@ -20,12 +20,13 @@
     "R01 11/26 오후: R03 TASK-059 사용자 스토리 독립 도출·누락 검토 추가 배정. 기존 3인 전체 플랫폼 조사와 R01 통합 책임·mock-only·이전 구현 보류 유지; 오후 1차 인계, 수신/착수 미확인.",
     "R01 11/30 아침 당시: 1차 레슨 공고 통합 관리·당시 전체 확정 버전 보존 기본(아래 ADR-004로 대체)·외부 삭제·조건부 자동/수강 신청 조회를 공통 기준에 반영하고 R02~R05 상세 설계 배정. R05 부재 중 담당 유지, 구현/실행 및 P2 활성 별도.",
     "R01 11/30: 12/2 구현 필수 설계 기준선 확보·12/3 승인 구간부터 mock 구현 및 잔여 설계 보완 병행 목표, 작업용/제출용 2트랙 지속 갱신, 12/4 자기 성찰 결과서·발표 초안 목표. 현재 구현 재개 및 실제 실행 승인은 별도.",
-    "ADR-004 확정: 레슨별 편집본·최신본·외부 반영 확인값의 세 종류를 관리한다. 과거 확정본 전체 본문 누적 및 일반 과거 버전 조회 후보는 제외하고 승인 입력·명령·결과·관측 근거는 별도 보존한다."
+    "ADR-004 확정: 레슨별 편집본·최신본·외부 반영 확인값의 세 종류를 관리한다. 과거 확정본 전체 본문 누적 및 일반 과거 버전 조회 후보는 제외하고 승인 입력·명령·결과·관측 근거는 별도 보존한다.",
+    "R01 12/3: 현재 적용 정보와 과거 근거를 분리하고 팀원은 자신의 최신 진행·다음 작업·막힘·근거를 직접 갱신한다. 진행 보고는 TASK 정본 상태·설계 승인·실행 권한과 별개이며 다른 owner 원본을 대리 갱신하지 않는다."
   ],
   "priorities": [
     "TASK-058 R01 공통 기준·용어·변경·의존 관리, 12/2 구현 필수 통합 검토 및 영역별 재개 판단, 12/4 잔여 검토.",
     "TASK-060 R02 데이터/DB/정보 준비; 12/2 구현 필수 계약·자기 성찰 시험 조건 인계, 12/4 부재 전 잔여 인계 목표; 관계형/JSONB 비교는 설계 후보.",
-    "TASK-061 R03 시스템 업무·API/상태·오류/복구·시험 설계; 직접 IF 협의 및 기존 로컬 MOCK 진행 근거 확인, 잔여 계약·검증 보완.",
+    "TASK-061 R03 시스템 업무·API/상태·오류/복구·시험 설계; 10단계 로컬 MOCK 인계 준비 보고와 공동 버전·드라이버·인증/TLS·컨테이너 결정 요청 확인, 직접 IF 합의·실제 모듈 연동 및 잔여 검증 별도.",
     "TASK-062 R04 사용자 스토리/흐름/UI; 12/1 핵심 인계, 12/2 구현 필수 교차 검토, 12/4 잔여 보완 목표.",
     "TASK-063 R05 외부 플랫폼·실행·인증/보안; 실제 지원·허용 및 외부 IF 미합의는 HOLD, 가용성과 구체적 인계는 owner 근거에서 확인.",
     "TASK-048~054 공통 활성 목록에서 구현 보류; 12/2 R01 재개 판단 후 12/3 승인된 영역만 별도 활성화하여 mock 구현·검증. 055~057/059 입력 인계·상태 보존. R03 별도 로컬 MOCK 착수 보고는 해당 권한·범위를 별도 확인. 12/8 mock MVP 및 1/4 목표 유지. 실제 로그인·자동화/외부 실행/인증정보 취급 및 P2 활성화 금지.",
@@ -70,7 +71,7 @@
       "evidence_needed": "범위·용어·데이터/상태·IF 제공자/소비자 ACK·시험 조건·기존 코드 영향·담당 가용성/잔여 공수·미충족 사유"
     }
   ],
-  "review_summary": "11/30 기존 배정 및 인계 기록을 반영: TASK-058/060~063 활성 설계, 048~054 구현 보류, 055~057/059 입력 인계. R02 TASK-060 원본 유지, 후행 R01 회의록 완료 결과 TASK-064 정정(원본 의미 보존). 12/2 RB-03 및 개발 참조 확인, R03 공식 validator 191/191 보고(원실행 기록 미확인) 및 별도 로컬 MOCK 9단계 진행 근거 연결, 직접 IF 합의·최종 승인·실제 제품 수용 대기. 신규 구현 재개/외부 실행 승인 아님. 팀원 결과·가용성은 해당 owner의 최신 근거에서 확인. 멘토링·제출 준비 별도 연결. 배정 정정 및 팀원 결과의 원본은 보존; 팀 전체 구현 재개 승인 아님.",
+  "review_summary": "11/30 기존 배정 및 인계 기록을 반영: TASK-058/060~063 활성 설계, 048~054 구현 보류, 055~057/059 입력 인계. R02 TASK-060 원본 유지, 후행 R01 회의록 완료 결과 TASK-064 정정(원본 의미 보존). 12/2 RB-03 및 개발 참조 확인, R03 공식 validator 191/191 보고(원실행 기록 미확인) 및 별도 로컬 MOCK 10단계 서버·인계 준비 보고 연결, 직접 IF 합의·최종 승인·실제 제품 수용 대기. 신규 구현 재개/외부 실행 승인 아님. 12/3 main 기존 SQLite 동시 확정 시험 실패 1건은 제품 검증 이슈로 별도 확인한다. 팀원 실제 진행은 담당자 직접 보고와 정본 TASK 상태를 구분해 확인한다. 멘토링·제출 준비 별도 연결. 배정 정정 및 팀원 결과의 원본은 보존; 팀 전체 구현 재개 승인 아님.",
   "deliverables": [
     {
       "id": "SUB-01",
@@ -485,6 +486,15 @@
     },
     {
       "path": "docs/human/responses/HRESP-20261130-05_lesson-three-copies.md"
+    },
+    {
+      "path": "docs/human/responses/HRESP-20261203-01_document-context-and-owner-progress.md"
+    },
+    {
+      "path": "docs/members/README.md"
+    },
+    {
+      "path": "docs/artifacts/runs/R03-DEV-STAGE10-20261202.json"
     }
   ],
   "submission_plan": {
@@ -609,6 +619,12 @@
       "authority": "human",
       "source_ref": "docs/human/responses/HRESP-20261130-05_lesson-three-copies.md",
       "source_id": "HRESP-20261130-05"
+    },
+    {
+      "text": "R01 12/3: 현재 적용 정보와 과거 근거를 분리하고 팀원은 자신의 최신 진행·다음 작업·막힘·근거를 직접 갱신한다. 진행 보고는 TASK 정본 상태·설계 승인·실행 권한과 별개이며 다른 owner 원본을 대리 갱신하지 않는다.",
+      "authority": "human",
+      "source_ref": "docs/human/responses/HRESP-20261203-01_document-context-and-owner-progress.md",
+      "source_id": "HRESP-20261203-01"
     }
   ],
   "human_input": {
@@ -626,7 +642,7 @@
   "inactive_historical_task_range": "TASK-001~032 (이전 단계 기록 보존, 신규 배정 제외; 001~021 기존 정산, 022~032 신규 정산 참조); TASK-043~047 이전 단계 보존",
   "active_phase_intent_ref": "docs/human/phase-intents/PHASE-20261130-01.md",
   "active_phase_intent_id": "PHASE-20261130-01",
-  "current_product_status": "기존 main 제품 및 독립 검증은 재현·참고 기준. DEV-BASELINE 공통 코드 167개와 RB-03 설계 11개 pin 확인. R03 로컬 MOCK PostgreSQL API 9단계 통합 시험 및 기존 272건 회귀 시험 통과 보고(기존 SQLite 동시 확정 시험 간헐 실패 후 재실행 통과); R02/R04/R05 실제 모듈 연동 미검증. RB-03 공식 validator 191/191 별도 기록 언급 확인; 원실행 기록 및 실제 승인 범위 별도 확인. 전체 HTTP/PG/UI/외부 수용 완료 아님. 외부 HOLD.",
+  "current_product_status": "기존 main 제품 및 독립 검증은 재현·참고 기준. DEV-BASELINE 공통 코드 167개와 RB-03 설계 11개 pin 확인. R03 PostgreSQL 14.24 로컬 MOCK 10단계 서버 실행·인계 준비, PostgreSQL 시험 모듈 11개 및 기존 272건 회귀 통과 보고. Docker·VM·AWS·실제 R02/R04/R05 연동은 미검증, 공통 버전·드라이버·운영 인증/TLS 및 컨테이너 구성 결정 대기. 12/3 main 통합 CI에서는 기존 SQLite 동시 확정 저장 시험 1건 실패(예약/확정 응답 불일치); 간헐 실패의 담당자 보고와 별개로 원인 미확정. RB-03 공식 validator 191/191 보고의 원실행 기록 확인 및 직접 IF ACK·최종 승인 별도. 팀 전체 구현 재개·제품 수용·외부 실행은 승인되지 않음.",
   "legacy_execution_status": "기존 찾아you 기획서·APP-A/C·WBS 및 과거 구현 일정은 실제 개발 실행 보류",
   "legacy_submission_use": "이전 찾아you 및 11/26 S1.0 제출 프로젝션은 당시 이력·기존 제출 대응으로 보존. 최신 멘토링·제출 준비는 현행 작업 참조를 확인. 실제 작성·검토·공식 접수·검증은 별도.",
   "current_baseline_lifecycle": {
@@ -634,7 +650,10 @@
     "previous_plan_and_wbs": "이전 찾아you 구현 보류",
     "previous_plan_and_wbs_submission_use": "기존 제출용 잠정 문서만 유지",
     "future_after_offline": "독립 모듈 검토·실제 구현 후 통합 수용 시험 및 live 별도 판단",
-    "phase_ref": "docs/human/phase-intents/PHASE-20261125-01.md"
+    "phase_ref": "docs/human/phase-intents/PHASE-20261125-01.md",
+    "status": "HISTORICAL_SNAPSHOT",
+    "as_of": "2026-11-25",
+    "usage": "이전 제품 기준의 전환 이력. 현재 Phase/실행 권한은 active_phase_intent_ref 및 active_task_ids를 따른다. 이 객체의 phase_ref는 당시 참조이며 현행 포인터가 아니다."
   },
   "legacy_task_closeout_ref": "docs/artifacts/state/legacy_task_closeout_20261118.json",
   "legacy_evidence_manifest_ref": "docs/archive/2026-11-18-task-closeout/manifest.json",
@@ -670,15 +689,15 @@
   "common_design_baseline_ref": {
     "url": "https://github.com/ik-e/chaja-you/blob/f81071636b6286626008cae1ea73b17fbfd559d8/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/common-design-baseline.json",
     "commit": "f81071636b6286626008cae1ea73b17fbfd559d8",
-    "status": "R01 설계 브랜치 채택; 상세 계약·실행 승인 별도"
+    "status": "R01 채택 원본 main 배치(고정 pin 유지); 상세 계약·실행 승인 별도"
   },
   "detail_design_reuse_authority_ref": "docs/human/responses/HRESP-20261130-02_reuse-team-work-and-task-handoff.md",
   "reference_navigation": {
-    "observed_at": "2026-12-02",
+    "observed_at": "2026-12-03",
     "operational_main_ref": "61c99e845dde2aaa299dbdbe5577b478bc75c3e0",
     "product_title": "음악 레슨 강사 다중 플랫폼 등록·관리 지원 서비스",
     "product_summary": "개인 음악 레슨 강사가 같은 레슨 정보를 여러 플랫폼에서 준비·등록·수정·갱신·확인하는 반복 업무 부담을 줄이는 것이 기획 목적이다. 기존 크몽 우선 MVP 및 7개 플랫폼 조사 범위를 따르며 실제 지원 범위와 실행 허용은 별도 근거·승인에 따른다.",
-    "notice": "고정 참조는 현재 확인된 기획·설계·개발 준비·제출 작업의 탐색 기준이다. 현행 원본의 main 배치와 보관 역할은 [작업 기준 원장](docs/design/lesson-registration/WORKING-BASELINE-20261202.json)에서 확인한다. 활성 Phase/TASK는 아래 운영 상태를 따른다. R03의 RB-03 공식 검사 191/191 보고 및 별도 로컬 MOCK 진행 근거를 연결한다. 원실행 기록·직접 IF ACK·최종 승인 및 실제 허용 범위는 별도 확인하며 참조 지정만으로 TASK 재개·실제 플랫폼 실행·제출 완료를 허용하지 않는다.",
+    "notice": "고정 참조는 현재 확인된 기획·설계·개발 준비·제출 작업의 탐색 기준이다. 현행 원본의 main 배치와 보관 역할은 [작업 기준 원장](docs/design/lesson-registration/WORKING-BASELINE-20261202.json)에서 확인한다. 활성 Phase/TASK는 아래 운영 상태를 따른다. [작업별 정보 선택 원장](docs/design/lesson-registration/WORK-CONTEXT.json)은 필수/조건부/선택 입력을 구분한다. R03의 RB-03 공식 검사 191/191 보고 및 별도 로컬 MOCK 10단계 인계 준비 보고를 연결한다. 원실행 기록·직접 IF ACK·최종 승인 및 실제 허용 범위는 별도 확인하며 참조 지정만으로 TASK 재개·실제 플랫폼 실행·제출 완료를 허용하지 않는다.",
     "sources": [
       {
         "role": "planning",
@@ -753,6 +772,12 @@
             "commit": "bde39d6a9293e16c7934b783028a7af1215bc962",
             "path": "docs/artifacts/runs/R03-DEV-STAGE9-20261202.json",
             "blob": "9f9c6be875725afbb629bb28c2085c9d2fbe1881"
+          },
+          {
+            "title": "R03 10단계 로컬 서버·인계 준비 보고",
+            "commit": "285c2b59514b543cecadf2b420150bc907bbe9b1",
+            "path": "docs/artifacts/runs/R03-DEV-STAGE10-20261202.json",
+            "blob": "6fba76885f9dc10097b29facb1eefa2338e375a5"
           }
         ]
       },
@@ -773,5 +798,19 @@
         "status": "통합 비교·재사용 근거; 필요할 때만 조회"
       }
     ]
+  },
+  "team_progress": {
+    "authority_ref": "docs/human/responses/HRESP-20261203-01_document-context-and-owner-progress.md",
+    "index_ref": "docs/members/README.md",
+    "mode": "OWNER_REPORT_ONLY",
+    "record_pattern": "docs/members/Rxx/progress.json",
+    "owners": [
+      "R01",
+      "R02",
+      "R03",
+      "R04",
+      "R05"
+    ],
+    "policy": "각 owner의 progress.json은 최신 진행 보고만 보존하고 일일 기록과 결과 정본은 별도 유지. 집계는 current.json의 활성 배정과 TASK 상태를 읽기 전용으로 연결하며 owner의 실제 진행·미보고와 공식 상태/권한을 구분한다. 다른 owner의 보고를 대리 작성하지 않는다."
   }
 }
