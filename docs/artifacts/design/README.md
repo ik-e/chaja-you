@@ -1,14 +1,16 @@
 # 설계 정본 공간
 
-## 현재 제품의 설계 탐색
+## 현행 설계에서 사용하는 자료
 
-- [CURRENT의 현행 작업 참조](../../../CURRENT.md#현행-작업-참조): 최신 공통·통합 상세 설계 및 정확한 원본 revision과 적용 경계.
-- [사람용 설계 진입점](../../design/README.md): 일반 설계 검토와 선택 상세 자료를 구별.
-- 이전 [AI 인덱스](../../design/lesson-registration/CURRENT-DESIGN.json) · [사람용 설계 기준](../../design/lesson-registration/CURRENT-DESIGN.md) · [논리 채택 기록](lesson-registration-20261124/adoption-20261125.json) · [공통 구현 결정](../../../product/lesson-registration/contracts/IMPLEMENTATION-BINDING.json)은 11/24~26 설계 및 구현의 재현·비교 근거다. 최신 RB-03 계약을 대체하지 않는다.
+[설계 문서 진입점](../../design/README.md)은 현재 사용 기준과 이전 설계의 참조 역할을 구분한다. 정확한 기획·공통·상세·평가·개발 기준의 고정 revision과 적용 상태는 [CURRENT의 현행 작업 참조](../../../CURRENT.md#현행-작업-참조) 및 각 원본의 catalog/DEV-BASELINE pin을 따른다. 현재 설계 파일의 실제 보관 경로가 planning 또는 별도 브랜치일 수 있으며, 이 디렉터리에 있다는 이유만으로 현행 설계가 되는 것은 아니다.
 
-이 디렉터리는 찾아you의 설계를 **상위 가설 → 하위 검증 설계** 관계로 관리하는 AI 정본 공간이다.
+## 이전 설계와 재사용 근거
 
-## 설계 계층
+- `lesson-registration-20261124/` 및 [이전 구현 기준선 인덱스](../../design/lesson-registration/CURRENT-DESIGN.json)는 11/24–26 설계·기존 구현의 추적 및 재현용이다. 명시 유지된 승인과 불변조건은 현재 공통 기준의 catalog에 따라 선별 참조한다.
+- [이전 Target Design 가설](target_design.json) 및 [사람용 표현](../../design/TARGET-DESIGN.md)은 이전 상위 시스템 가설과 검증의 이력이다. 현재 레슨 등록 제품 계약을 대체하지 않는다.
+- 독립 설계·이전 기준선·미채택 후보와 현행 설계의 구분은 [기존 조사 원장](../../review/DOCUMENT-INVENTORY-20261202.md)을 따른다. 경로·고정 원본과 이전 도구 의존을 보존한다.
+
+## 설계 계층 (기존 방법론 및 이력 참조)
 
 1. **Human Intent** — `docs/human/INTENT.md`
    - 장기 목적, 가치, 제약, 결정 권한.
@@ -38,4 +40,4 @@
 
 상위에서 필요한 **능력과 질문은 top-down**으로 유지하고, 구체 구조의 공통화와 일반화는 **실제 도메인 구현과 평가에서 bottom-up**으로 확인한다.
 
-사람용 Target Design은 `docs/design/TARGET-DESIGN.md`로 프로젝션한다. 사람이 수정 의견을 내면 먼저 정본 또는 Intent/ADR에 반영한 뒤 다시 생성한다.
+이전 사람용 Target Design은 `docs/design/TARGET-DESIGN.md`로 프로젝션한다. 사람이 수정 의견을 내면 먼저 정본 또는 Intent/ADR에 반영한 뒤 다시 생성한다.
