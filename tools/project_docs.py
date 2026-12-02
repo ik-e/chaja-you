@@ -639,6 +639,162 @@ def validate_lesson_design_sources():
     return {ROOT / path for path in actual if path.endswith(".json")}
 
 
+def verify_git_pin(item):
+    """Check the exact committed blob, never the working-tree copy."""
+    require(item, ["commit", "path", "blob"], "reference pin")
+    if (not all(isinstance(item[key], str) and re.fullmatch(r"[0-9a-f]{40}", item[key])
+                for key in ("commit", "blob"))
+            or not isinstance(item["path"], str)
+            or not re.fullmatch(r"docs/[A-Za-z0-9_./-]+", item["path"])
+            or any(part in ("", ".", "..") for part in item["path"].split("/"))):
+        raise ValueError("reference_navigation: invalid pin")
+    target = item["commit"] + ":" + item["path"]
+    try:
+        commit_type = subprocess.check_output(
+            ["git", "cat-file", "-t", item["commit"]], cwd=ROOT,
+            text=True, encoding="ascii", stderr=subprocess.DEVNULL,
+        ).strip()
+        if commit_type != "commit":
+            raise ValueError(f"reference_navigation: expected commit {item['commit']}")
+        actual = subprocess.check_output(
+            ["git", "rev-parse", "--verify", target], cwd=ROOT,
+            text=True, encoding="ascii", stderr=subprocess.DEVNULL,
+        ).strip()
+        object_type = subprocess.check_output(
+            ["git", "cat-file", "-t", actual], cwd=ROOT,
+            text=True, encoding="ascii", stderr=subprocess.DEVNULL,
+        ).strip()
+    except subprocess.CalledProcessError as exc:
+        raise ValueError(
+            f"reference_navigation: missing pinned object {target}; fetch retained refs/history"
+        ) from exc
+    if actual != item["blob"]:
+        raise ValueError(f"reference_navigation: blob mismatch {target}")
+    if object_type != "blob":
+        raise ValueError(f"reference_navigation: expected blob {target}")
+
+
+def read_pinned_text(item):
+    verify_git_pin(item)
+    return subprocess.check_output(
+        ["git", "cat-file", "blob", item["blob"]], cwd=ROOT, encoding="utf-8"
+    )
+
+
+def verify_development_design_links(entries):
+    """Check the existing development manifest instead of duplicating its pins."""
+    development = json.loads(read_pinned_text(entries["development"]))
+    design = development["design"]
+    sha, path, pins = design["sha"], design["path"], design["pins"]
+    if not pins or len({pin["path"] for pin in pins}) != len(pins):
+        raise ValueError("reference_navigation: empty or duplicate development design pins")
+    for pin in pins:
+        if pin["ref"] != sha or not pin["path"].startswith(path):
+            raise ValueError("reference_navigation: mixed development design baseline")
+        verify_git_pin({"commit": pin["ref"], "path": pin["path"], "blob": pin["blob"]})
+    review = read_pinned_text(entries["detail_review"])
+    submission = read_pinned_text(entries["submission"])
+    if sha not in review or sha not in submission or design["review_baseline"] not in review:
+        raise ValueError("reference_navigation: design/development/submission baseline mismatch")
+    return design
+
+
+def apply_reference_navigation(outputs, state):
+    """Project fixed, observed navigation without changing execution authority."""
+    navigation = state.get("reference_navigation")
+    if navigation is None:
+        return
+    require(navigation, ["observed_at", "operational_main_ref", "product_title",
+                         "product_summary", "notice", "sources"], "reference_navigation")
+    if not re.fullmatch(r"[0-9a-f]{40}", navigation["operational_main_ref"]):
+        raise ValueError("reference_navigation: invalid operational main SHA")
+    entries = {}
+    for item in navigation["sources"]:
+        require(item, ["role", "title", "commit", "path", "blob", "status"],
+                "reference_navigation source")
+        if (item["role"] in entries
+                or not all(re.fullmatch(r"[0-9a-f]{40}", item[key]) for key in ("commit", "blob"))
+                or not re.fullmatch(r"docs/[A-Za-z0-9_./-]+", item["path"])
+                or ".." in item["path"].split("/")
+                or not item["title"] or not item["status"]):
+            raise ValueError("reference_navigation: invalid or duplicate source")
+        verify_git_pin(item)
+        for related in item.get("related", []):
+            require(related, ["title"], "related reference")
+            verify_git_pin(related)
+        entries[item["role"]] = item
+    required = {"planning", "assignment", "common_design", "evaluation",
+                "detail_review", "development", "submission", "independent_history"}
+    if set(entries) != required:
+        raise ValueError("reference_navigation: missing or unexpected source role")
+
+    design = verify_development_design_links(entries)
+    design_index = next(
+        ({"title": "고정 설계 정본", "commit": p["ref"], "path": p["path"]}
+         for p in design["pins"] if p["path"] == design["path"] + "README.md"),
+        None,
+    )
+
+    def pinned_link(item):
+        url = "https://github.com/ik-e/chaja-you/blob/" + item["commit"] + "/" + item["path"]
+        return f"[{item['title']}]({url})"
+
+    def reference_rows(roles):
+        for role in roles:
+            item = entries[role]
+            related = list(item.get("related", []))
+            if role == "detail_review" and design_index is not None:
+                related.append(design_index)
+            yield (" · ".join(pinned_link(x) for x in [item, *related]), item["status"])
+
+    def summary(roles):
+        return table(["참조", "적용 상태"], reference_rows(roles))
+
+    lines = ["## 현행 작업 참조", "",
+             f"관찰일 {navigation['observed_at']}. {navigation['notice']}", ""]
+    lines.extend(summary([r for r in entries if r != "independent_history"]))
+    lines.extend(["비교 근거 (필요시): " +
+                  next(reference_rows(["independent_history"]))[0], "",
+                  "## 운영 상태", ""])
+    old = outputs["CURRENT.md"]
+    anchor = "\n기준일 "
+    if anchor not in old:
+        raise ValueError("reference_navigation: CURRENT rendering boundary missing")
+    outputs["CURRENT.md"] = old.replace(anchor, "\n" + "\n".join(lines) + "\n기준일 ", 1)
+
+    legacy = "https://github.com/ik-e/chaja-you/blob/" + navigation["operational_main_ref"] + "/"
+    lines = header("찾아you 프로젝트 기준", [STATE, PROJECT], "PROJECT.md")
+    lines.extend([f"## 현재 제품 — {navigation['product_title']}", "",
+                  navigation["product_summary"], "",
+                  "실제 업무·범위·승인 상태는 [CURRENT](CURRENT.md)에서 확인한다. 아래 참조는 새 결정 또는 실행 승인이 아니다.", ""])
+    lines.extend(summary(["planning", "common_design"]))
+    lines.extend(["## 이전 제품 기준 (이력)", "",
+                  f"[이전 PROJECT 프로젝션]({legacy}PROJECT.md) · [이전 목표 원본](docs/artifacts/state/project.json). 운영 원칙은 [사람의 장기 의도](docs/human/INTENT.md) 및 [팀 헌장](docs/charter/팀_헌장.md)을 따른다.", "",
+                  "[CURRENT](CURRENT.md) · [EVAL](EVAL.md) · [TASK](TASK.md) · [ADR](docs/adr/README.md)"])
+    outputs["PROJECT.md"] = "\n".join(lines).rstrip() + "\n"
+
+    lines = header("현재 서비스 평가 기준", [STATE, SPEC], "EVAL.md")
+    lines.extend(["## 레슨 등록 지원 서비스", "",
+                  "서비스 가치·품질의 설계 기준과 실제 실행·평가 근거를 구별한다. 정량 목표값이나 운영 활성화, 제품 수용을 추정하지 않는다.", ""])
+    lines.extend(summary(["evaluation", "detail_review"]))
+    lines.extend(["실제 결과는 해당 TASK·실행/평가 원본에 기록한다. [CURRENT](CURRENT.md)에서 현행 적용 상태를 확인한다.", "",
+                  "## 이전 제품 평가 (이력)", "",
+                  f"[집중 앱 평가 프로젝션]({legacy}EVAL.md) · [이전 평가 명세](docs/artifacts/specs/focus_apps.json). 현재 레슨 서비스의 시험 기준으로 자동 적용하지 않는다."])
+    outputs["EVAL.md"] = "\n".join(lines).rstrip() + "\n"
+
+    submission_output = "docs/submissions/README.md"
+    submission_note = (
+        "**최신 준비 자료:** " + pinned_link(entries["submission"]) +
+        ". 아래 표는 기존 제출 원장의 마지막 기록이며 최신 작성·검토·공식 접수를 자동 판정하지 않는다."
+    )
+    submission_anchor = "\n| 마감 | 제출물 | 준비 상태 | 제출 상태 | 파일 |"
+    if submission_anchor not in outputs[submission_output]:
+        raise ValueError("reference_navigation: submission rendering boundary missing")
+    outputs[submission_output] = outputs[submission_output].replace(
+        submission_anchor, "\n" + submission_note + "\n\n| 마감 | 제출물 | 준비 상태 | 제출 상태 | 파일 |", 1
+    )
+
+
 def build():
     specialized = validate_lesson_design_sources()
     paths = sorted(path for path in ARTIFACTS.rglob("*.json") if path not in specialized) + sorted(
@@ -1137,6 +1293,7 @@ def build():
                 )
                 lines.append("")
             outputs[output] = "\n".join(lines).rstrip() + "\n"
+    apply_reference_navigation(outputs, state)
     return outputs
 
 

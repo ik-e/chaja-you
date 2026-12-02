@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "kind": "document",
+  "id": "R03-DEV-STAGE6-20261202",
+  "owner": "R03",
+  "status": "로컬 MOCK 인증·실행 구현 및 PostgreSQL 시험 완료",
+  "authorization": "사용자 현재 지시로 R03 로컬 MOCK 구현 허용",
+  "design_commit": "d81081486b7f14b277c367d5b1fdac882022b247",
+  "decision": "새 코드는 PostgreSQL만 사용. 기존 SQLite 코드는 건드리지 않음",
+  "implementation": [
+    "product/lesson-registration/src/lesson_registration/app/store/pg_auth.py",
+    "product/lesson-registration/src/lesson_registration/app/store/pg_exec.py",
+    "product/lesson-registration/src/lesson_registration/app/http/lessons_v03.py"
+  ],
+  "tests": ["product/lesson-registration/tests/modules/app/postgres/test_exec.py"],
+  "environment": {"driver": "psycopg[binary] 3.2.10", "postgresql": "14.24", "python": "3.12"},
+  "ports": "R05 실제 모듈 미배정: I3(runtime.open/verify)와 I4(executor.execute)를 주입 MOCK으로 시험",
+  "verification": [
+    "W03 OPEN·REFRESH·FINISH·CLOSE·STATUS와 HTTP 왕복을 AuthResponse 스키마로 검증",
+    "grant는 한 번만 반환되고 저장·영수증에 평문이 없음, 재전송에 grant 없음, STATUS는 R05 미호출",
+    "계정 불일치 BLOCKED, 만료·닫힘·차단 generation 복구 불가, 관리 종료 레슨은 OPEN·FINISH 거절",
+    "목표당 선점 1회: 4개 동시 dispatch에서 실행기 호출 1회, 실행기 예외는 attempt UNKNOWN으로 남고 재실행 없음",
+    "접근 없음·철회·만료·권한 DENIED는 목표를 소모하지 않고 held_reason 기록",
+    "조회와 변경 요청 종류 분리, 인증 전용 접근은 변경 권한이 아님",
+    "기존 dev.py test r03-app 272건과 앞 단계 PostgreSQL 시험 통과"
+  ],
+  "remaining": [
+    "결과 판정·부분 효과·결과 불명 처리·오류 이력(7단계)",
+    "선점 후 작업자 중단 복구 정책(7단계)",
+    "R05 실제 모듈 연결과 실행기 호출 직전 접근 재확인",
+    "A15의 AUTH_*·WORK_ACCEPT 조회"
+  ]
+}

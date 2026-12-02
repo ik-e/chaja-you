@@ -6,15 +6,15 @@
 
 ## 현재 단계 및 활성 작업
 
-[PHASE-20261126-01](../../human/phase-intents/PHASE-20261126-01.md) · [실제 작업 상태](../../../CURRENT.md)
+[PHASE-20261130-01](../../human/phase-intents/PHASE-20261130-01.md) · [실제 작업 상태](../../../CURRENT.md)
 
 | TASK | 담당 | 작업 |
 | --- | --- | --- |
-| [TASK-055](../../artifacts/tasks/TASK-055.json) | R02 | 전체 사용자 스토리 및 7개 플랫폼 독립 조사 (R02) |
-| [TASK-056](../../artifacts/tasks/TASK-056.json) | R04 | 전체 사용자 스토리 및 7개 플랫폼 독립 조사 (R04) |
-| [TASK-057](../../artifacts/tasks/TASK-057.json) | R05 | 전체 사용자 스토리 및 7개 플랫폼 독립 조사 (R05) |
-| [TASK-058](../../artifacts/tasks/TASK-058.json) | R01 | 통합 사용자 스토리·서비스 범위 확정 및 DB 설계 |
-| [TASK-059](../../artifacts/tasks/TASK-059.json) | R03 | 사용자 스토리 독립 도출 및 누락 검토 (R03) |
+| [TASK-058](../../artifacts/tasks/TASK-058.json) | R01 | 공통 설계 기준·용어·상세 설계 통합 및 검증 |
+| [TASK-060](../../artifacts/tasks/TASK-060.json) | R02 | 데이터·DB·정보 준비 상세 설계 |
+| [TASK-061](../../artifacts/tasks/TASK-061.json) | R03 | 시스템 업무·상태·API 및 오류 대응 상세 설계 |
+| [TASK-062](../../artifacts/tasks/TASK-062.json) | R04 | 사용자 스토리·사용자 흐름·UI 상세 설계 |
+| [TASK-063](../../artifacts/tasks/TASK-063.json) | R05 | 외부 플랫폼 업무·실행·인증/보안 상세 설계 |
 
 이전 구현 기준선은 참고·이력 및 영향 검토용으로 보존하며 현재 실행 배정으로 사용하지 않는다. 아래 요구사항/결정/시험/패키지의 연결은 기존 기준선에 대한 추적이다.
 

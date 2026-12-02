@@ -1,9 +1,9 @@
 # 기획 → 시스템 설계 통합 정보 모델
 
-**현행 레슨 등록 서비스:** [16개 제출물별 현재 경로·준비 상태](../design/lesson-registration/CURRENT-DOCUMENTS.md) · [구조화 매핑](lesson-registration-20261125.json) · [제출 상태](../submissions/README.md). 아래는 11/19 정보 모델/프로젝션 체계 제안이며 현재 제품 설계 정본이 아니다.
+**현행 레슨 등록 서비스:** [제출 상태 및 최신 준비 자료](../submissions/README.md) · [현행 작업 참조](../../CURRENT.md#현행-작업-참조). [11/26 제출 연결 기록](../design/lesson-registration/CURRENT-DOCUMENTS.md)과 [당시 구조화 매핑](lesson-registration-20261125.json)은 이전 제출 후보의 근거로 보존한다. 아래는 11/19 정보 모델/프로젝션 체계 제안이며 현재 제품 설계 정본이 아니다.
 
 > **상태: R01 검토용 설계 초안 · 2026-11-19.** 사용자 문제와 제품 요구에서 시스템·컴포넌트·데이터·API·UI·보안·배포로 점진적으로 구체화합니다. **검증·테스트 설계는 모든 수준에 포함**되며, 실제 시험 수행 결과는 별도로 관리합니다.
-> [현재 Phase Intent](../human/phase-intents/PHASE-20261118-01.md)와 기존 GitHub 정보 정본은 변경하지 않습니다. 미선정 제품·미실행 테스트를 확정/성공으로 오해하지 않습니다.
+> [당시 Phase Intent](../human/phase-intents/PHASE-20261118-01.md)와 기존 GitHub 정보 정본은 변경하지 않습니다. 미선정 제품·미실행 테스트를 확정/성공으로 오해하지 않습니다.
 
 ## 기획·설계 정보 모델을 읽는 순서
 

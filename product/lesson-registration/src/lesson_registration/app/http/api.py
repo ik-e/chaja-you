@@ -13,7 +13,7 @@ from .parsing import invalid, json_object, source_parts
 
 
 def create_app(coordinator, *, owner_resolver=None, dev_owner_header=False,
-               allowed_origins=(), max_body_bytes=16 * 1024 * 1024):
+               allowed_origins=(), max_body_bytes=16 * 1024 * 1024, lessons=None, lessons_v03=None, works_v03=None, auth_v03=None, result_v03=None, retire_v03=None):
     """Create one ASGI app per DB. owner_resolver(Request)->str is trusted sync code.
 
     dev_owner_header explicitly enables X-Mock-Owner on loopback only. It is
@@ -53,7 +53,7 @@ def create_app(coordinator, *, owner_resolver=None, dev_owner_header=False,
             return error_response(AppError("PERMISSION_DENIED", "개발 인증은 loopback 전용입니다."))
         if request.method == "OPTIONS" and origin is not None:
             response = JSONResponse(None, status_code=200)
-            response.headers["Access-Control-Allow-Methods"] = "GET, POST, PATCH"
+            response.headers["Access-Control-Allow-Methods"] = "GET, POST, PATCH, PUT, DELETE"
             response.headers["Access-Control-Allow-Headers"] = "Content-Type, X-Mock-Owner"
         else:
             try:
@@ -163,5 +163,27 @@ def create_app(coordinator, *, owner_resolver=None, dev_owner_header=False,
     @app.get("/v1/registrations")
     async def list_registrations(request: Request):
         return await respond(coordinator.list_registrations, "RegistrationList", await owner(request), query(request))
+
+    if lessons is not None:  # lesson routes answer with their own Problem shape; H1-H9 keep ``Error``
+        from .lessons import register_lesson_routes
+        register_lesson_routes(app, lessons, owner=owner, read_json=body)
+
+    if lessons_v03 is not None:  # RB-03 PostgreSQL lesson routes; do not combine with the legacy ``lessons``
+        if lessons is not None:
+            raise ValueError("choose one lesson route set")
+        from .lessons_v03 import register_lesson_v03_routes
+        register_lesson_v03_routes(app, lessons_v03, owner=owner, read_json=body)
+    if works_v03 is not None:  # RB-03 PostgreSQL work preparation routes (W01, W02, W05, W06)
+        from .lessons_v03 import register_work_routes
+        register_work_routes(app, works_v03, owner=owner, read_json=body)
+    if auth_v03 is not None:  # RB-03 PostgreSQL authentication routes (W03)
+        from .lessons_v03 import register_auth_routes
+        register_auth_routes(app, auth_v03, owner=owner, read_json=body)
+    if result_v03 is not None:  # RB-03 PostgreSQL result reads (A17, A18, A25)
+        from .lessons_v03 import register_result_routes
+        register_result_routes(app, result_v03, owner=owner)
+    if retire_v03 is not None:  # RB-03 PostgreSQL lesson retirement and revocation (A26, A27, A30)
+        from .lessons_v03 import register_retire_routes
+        register_retire_routes(app, retire_v03, owner=owner, read_json=body)
 
     return app

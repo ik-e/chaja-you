@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "kind": "document",
+  "id": "R03-DEV-STAGE4-20261202",
+  "owner": "R03",
+  "status": "로컬 MOCK 업무 준비 API 구현 및 PostgreSQL 시험 완료",
+  "authorization": "사용자 현재 지시로 R03 로컬 MOCK 구현 허용",
+  "design_commit": "d81081486b7f14b277c367d5b1fdac882022b247",
+  "decision": "새 코드는 PostgreSQL만 사용. 기존 SQLite 코드는 삭제하지 않고 PostgreSQL 코드로 대체만 함",
+  "implementation": [
+    "product/lesson-registration/src/lesson_registration/app/store/pg_works.py",
+    "product/lesson-registration/src/lesson_registration/app/http/lessons_v03.py"
+  ],
+  "tests": ["product/lesson-registration/tests/modules/app/postgres/test_works.py"],
+  "environment": {"driver": "psycopg[binary] 3.2.10", "postgresql": "14.24", "python": "3.12"},
+  "verification": [
+    "W01·W02·W05·W06 서비스 및 HTTP 시험 11건 통과, 응답을 exchange-v03.json 스키마로 검증",
+    "재전송 시 준비 재실행 없이 저장 영수증 반환, 선택 CAS와 준비 토큰 불일치 거절",
+    "사용자 답변은 후속 수정에서 보존되고 inherit_fields만 제거",
+    "정보 필요 목표에 LATEST가 없으면 목표 단위 차단 이슈, 미지원 목표는 아무것도 생성하지 않음",
+    "6개 동시 동일 생성 요청이 업무 1건만 생성",
+    "기존 dev.py test r03-app 272건 중 SQLite 동시 확정 시험 1건이 1회 실패, 단독 3회 통과(기존 코드의 타이밍 불안정)"
+  ],
+  "remaining": [
+    "R02 실제 정보 준비 모듈과 포트(I1·I2) 형태 합의 및 연결",
+    "EXISTING 대상 소유권 검증(6단계)",
+    "수락·승인(5단계)",
+    "기존 SQLite 코드는 유지(삭제하지 않음)"
+  ]
+}

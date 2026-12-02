@@ -3,8 +3,8 @@
   "id": "STATE-001",
   "kind": "state",
   "status": "운영 중",
-  "as_of": "2026-11-26",
-  "scope": "기획 V1.2를 후속 설계 기준으로 채택. 전체 사용자 스토리와 7개 플랫폼 독립 조사, 서비스 기능 범위 확정 및 DB 설계 우선. 실제 플랫폼 실행 금지 및 기존 mock 구현 보존.",
+  "as_of": "2026-12-02",
+  "scope": "11/30~12/4 공통·상세 설계 및 조건부 mock 구현 전환 주간. 12/2 RB-03 검토 기준선과 개발 참조 지정, 최종 상세 승인·직접 IF 합의 및 공식 validator 원실행 근거 확인 대기. 신규 구현 재개는 별도 승인; 실제 외부 실행 금지·2차 비활성. 멘토링·제출 준비 병행.",
   "confirmed": [
     "기획서는 서비스 개요부터 사용자·Pain·원인·핵심 기능·가치·비즈니스 모델·요구사항·기술 제약·MVP·검증까지 12항목을 갖추며, 실제 가치와 설계 입력의 연결을 설명해야 한다.",
     "R02~R05 개인 산출물과 TASK 결과는 각 담당자가 관리하고, R01이 공통 기획 원본에 통합한다.",
@@ -17,13 +17,20 @@
     "R01이 IB-01~05 공통 구현 방향을 수용했다. 초기 공통 구현 경계는 공동 개발에 사용하되 담당자 확인이 필요한 세부 서명·실행 기술·공수 및 실제 제품 검증은 별도로 결정한다.",
     "R01이 PD-01~08 공통 물리 방향 수용 및 검증된 초기 공통 환경·기준선 공유와 WBS 재구성을 지시했다. 담당자별 세부 계약 및 실제 제품 검증·일정 확정은 별도.",
     "R01 11/26: V1.2를 후속 설계 기준으로 사용하되 가설·조건부 확장·MVP·실제 지원/실행은 별도 판단. R02·R04·R05 각각 전체 사용자 스토리와 7개 플랫폼 독립 조사; R01 통합·서비스 범위 결정·DB 설계. INTENT-DESIGN-003 우선.",
-    "R01 11/26 오후: R03 TASK-059 사용자 스토리 독립 도출·누락 검토 추가 배정. 기존 3인 전체 플랫폼 조사와 R01 통합 책임·mock-only·이전 구현 보류 유지; 오후 1차 인계, 수신/착수 미확인."
+    "R01 11/26 오후: R03 TASK-059 사용자 스토리 독립 도출·누락 검토 추가 배정. 기존 3인 전체 플랫폼 조사와 R01 통합 책임·mock-only·이전 구현 보류 유지; 오후 1차 인계, 수신/착수 미확인.",
+    "R01 11/30 아침 당시: 1차 레슨 공고 통합 관리·당시 전체 확정 버전 보존 기본(아래 ADR-004로 대체)·외부 삭제·조건부 자동/수강 신청 조회를 공통 기준에 반영하고 R02~R05 상세 설계 배정. R05 부재 중 담당 유지, 구현/실행 및 P2 활성 별도.",
+    "R01 11/30: 12/2 구현 필수 설계 기준선 확보·12/3 승인 구간부터 mock 구현 및 잔여 설계 보완 병행 목표, 작업용/제출용 2트랙 지속 갱신, 12/4 자기 성찰 결과서·발표 초안 목표. 현재 구현 재개 및 실제 실행 승인은 별도.",
+    "ADR-004 확정: 레슨별 편집본·최신본·외부 반영 확인값의 세 종류를 관리한다. 과거 확정본 전체 본문 누적 및 일반 과거 버전 조회 후보는 제외하고 승인 입력·명령·결과·관측 근거는 별도 보존한다."
   ],
   "priorities": [
-    "TASK-055 R02 / TASK-056 R04 / TASK-057 R05: 각각 전체 F01~F29, E01~E05 조건부 및 PL01~PL07 전부 독립 조사. 공통 계약·독립 원본·근거/미확인 준수.",
-    "TASK-059 R03: 오후 사용자 스토리 독립 도출 및 정상·오류·예외·반복 분기·누락 검토. 별도 플랫폼 전수 조사 제외; 오늘 1차 인계, 미검토 근거 표시.",
-    "TASK-058 R01: 기존 세 결과와 R03 스토리 검토 비교·통합, 사용자 스토리 및 서비스 범위 결정 후 논리 DB·ERD·스키마 설계; 7개 수용 가능성, 기존 DB/API/코드 영향 및 API·프로토콜 입력 확인.",
-    "기존 TASK-048~054 신규 구현 일시 보류, 상태·증거·미충족 의무 보존; 새 설계에 따라 영향/재개 판단. 12/8 mock MVP·1/4 최종 목표는 재평가 전 유지. 실제 플랫폼 로그인/등록/자동화 및 인증정보 수집 금지."
+    "TASK-058 R01 공통 기준·용어·변경·의존 관리, 12/2 구현 필수 통합 검토 및 영역별 재개 판단, 12/4 잔여 검토.",
+    "TASK-060 R02 데이터/DB/정보 준비; 12/2 구현 필수 계약·자기 성찰 시험 조건 인계, 12/4 부재 전 잔여 인계 목표; 관계형/JSONB 비교는 설계 후보.",
+    "TASK-061 R03 시스템 업무·API/상태·오류/복구·시험 설계; 직접 IF 협의 및 기존 로컬 MOCK 진행 근거 확인, 잔여 계약·검증 보완.",
+    "TASK-062 R04 사용자 스토리/흐름/UI; 12/1 핵심 인계, 12/2 구현 필수 교차 검토, 12/4 잔여 보완 목표.",
+    "TASK-063 R05 외부 플랫폼·실행·인증/보안; 실제 지원·허용 및 외부 IF 미합의는 HOLD, 가용성과 구체적 인계는 owner 근거에서 확인.",
+    "TASK-048~054 공통 활성 목록에서 구현 보류; 12/2 R01 재개 판단 후 12/3 승인된 영역만 별도 활성화하여 mock 구현·검증. 055~057/059 입력 인계·상태 보존. R03 별도 로컬 MOCK 착수 보고는 해당 권한·범위를 별도 확인. 12/8 mock MVP 및 1/4 목표 유지. 실제 로그인·자동화/외부 실행/인증정보 취급 및 P2 활성화 금지.",
+    "기존 팀원 작업은 신규 TASK에서 참조·연속 보완한다. R02 PR68 기존 상세안/DB-01~19, R03 TASK-059 및 기존 API, R04 기존 화면/조사, R05 기존 조사/미병합 Runtime·Adapter는 재작성하지 않는다. 관련 근거/남은 의무는 인계 원장 참조.",
+    "작업용 정본과 제출용 2트랙 유지: DLV-01~05 보완/공식 접수 확인, DLV-06 실제 자기 성찰 시험 근거·12/4 결과서 목표, DLV-13 주초 발표 준비·12/4 초안·12/8 발표 목표. 실제 시험·접수 상태 별도."
   ],
   "decisions_needed": [
     {
@@ -43,9 +50,27 @@
       "question": "실제 플랫폼 실행이 허용되고 사용자 가치가 검증되는가?",
       "action": "별도 권한/보안/실측 근거와 R01 승인 전 mock-only 유지",
       "evidence_needed": "운영사 허용, 실제 보안·가치·비용 및 수용 시험"
+    },
+    {
+      "id": "OPEN-20261130-01",
+      "question": "공통 용어·불변 조건 및 상세 IF가 정합하는가?",
+      "action": "담당별 검토·직접 합의; 공통 충돌만 R01 결정",
+      "evidence_needed": "정확 ID/변경·보류/ACK/시험 및 의미 검증 근거"
+    },
+    {
+      "id": "OPEN-20261130-02",
+      "question": "3종 관리의 보존·폐기 조건 및 외부 삭제/조건부 조회 실제 지원은?",
+      "action": "ADR-004 확정 범위 유지, 데이터별 보존·폐기 및 R05 외부 근거 확인; fallback/P2 별도 승인",
+      "evidence_needed": "비용·권리/보존, 공식 허용/정확 대상/효과/세션·개인정보 근거"
+    },
+    {
+      "id": "OPEN-20261130-03",
+      "question": "12/2 구현 필수 설계 기준선 및 구간별 재개 조건을 충족하는가?",
+      "action": "R01이 READY/CONDITIONAL/HOLD 및 승인 대상 TASK/범위/revision을 기록하고 그 이후에만 활성 TASK와 Phase를 동기화; 독립 구간만 재개, 미합의/외부 실행은 보류",
+      "evidence_needed": "범위·용어·데이터/상태·IF 제공자/소비자 ACK·시험 조건·기존 코드 영향·담당 가용성/잔여 공수·미충족 사유"
     }
   ],
-  "review_summary": "11/26 V1.2 기반 TASK-055~059 활성. R02 크몽 보완·추가 조사, R04/R05 조사 원본 main 반영(검토 중; 최종 수용·서비스 범위 확정 아님), R01 통합 초안은 승인 전. R03 오후 사용자 스토리 작업 배정 완료, 수신·착수 미확인. 담당자 원본·TASK·브랜치 유지, 기존 구현 보류·mock-only 유지. 12/1 운영 미해결: R02 TASK-060 유지 및 R01 회의록 TASK-064 정정은 [PR #69](https://github.com/ik-e/chaja-you/pull/69)에 반영; main의 식별자 동기화·공식 문서 검사 확인 필요.",
+  "review_summary": "11/30 기존 배정 및 인계 기록을 반영: TASK-058/060~063 활성 설계, 048~054 구현 보류, 055~057/059 입력 인계. R02 TASK-060 원본 유지, 후행 R01 회의록 완료 결과 TASK-064 정정(원본 의미 보존). 12/2 RB-03 및 개발 참조 확인, R03 공식 validator 191/191 보고(원실행 기록 미확인) 및 별도 로컬 MOCK 9단계 진행 근거 연결, 직접 IF 합의·최종 승인·실제 제품 수용 대기. 신규 구현 재개/외부 실행 승인 아님. 팀원 결과·가용성은 해당 owner의 최신 근거에서 확인. 멘토링·제출 준비 별도 연결. 배정 정정 및 팀원 결과의 원본은 보존; 팀 전체 구현 재개 승인 아님.",
   "deliverables": [
     {
       "id": "SUB-01",
@@ -386,10 +411,80 @@
       "path": "docs/artifacts/tasks/TASK-058.json"
     },
     {
+      "path": "docs/artifacts/state/merge-review-20261126.json"
+    },
+    {
       "path": "docs/human/responses/HRESP-20261126-04_merge-judgment-correction.md"
     },
     {
+      "path": "docs/human/responses/HRESP-20261130-01_parallel-detail-design-assignment.md"
+    },
+    {
+      "path": "docs/human/phase-intents/PHASE-20261130-01.md"
+    },
+    {
+      "path": "docs/artifacts/state/design-task-handoff-20261130.json"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/COMMON-DESIGN-BASELINE.md",
+      "label": "COMMON-DESIGN-BASELINE.md"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/TERM-DELTA.md",
+      "label": "TERM-DELTA.md"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/TEAM-HANDOFF.md",
+      "label": "TEAM-HANDOFF.md"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/VERIFICATION-AND-OPEN.md",
+      "label": "VERIFICATION-AND-OPEN.md"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/KICKOFF-REVIEW-AND-ASSIGNMENTS.md",
+      "label": "KICKOFF-REVIEW-AND-ASSIGNMENTS.md"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/common-design-baseline.json",
+      "label": "common-design-baseline.json"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/term-review-assignments.json",
+      "label": "term-review-assignments.json"
+    },
+    {
+      "path": "docs/artifacts/tasks/TASK-060.json"
+    },
+    {
+      "path": "docs/artifacts/tasks/TASK-061.json"
+    },
+    {
+      "path": "docs/artifacts/tasks/TASK-062.json"
+    },
+    {
+      "path": "docs/artifacts/tasks/TASK-063.json"
+    },
+    {
+      "path": "docs/human/responses/HRESP-20261130-02_reuse-team-work-and-task-handoff.md"
+    },
+    {
+      "path": "docs/human/responses/HRESP-20261130-03_week4_design_to_implementation.md"
+    },
+    {
       "path": "docs/artifacts/state/task-identity-review-20261201.json"
+    },
+    {
+      "path": "docs/artifacts/tasks/TASK-064.json"
+    },
+    {
+      "path": "docs/human/responses/HRESP-20261201-01_integrated-design-review-assignment.md"
+    },
+    {
+      "path": "docs/adr/ADR-004_레슨_3종_관리.json"
+    },
+    {
+      "path": "docs/human/responses/HRESP-20261130-05_lesson-three-copies.md"
     }
   ],
   "submission_plan": {
@@ -496,6 +591,24 @@
       "authority": "human",
       "source_ref": "docs/human/responses/HRESP-20261126-03_r03-afternoon-user-story-assignment.md",
       "source_id": "HRESP-20261126-03"
+    },
+    {
+      "text": "R01 11/30 아침 당시: 1차 레슨 공고 통합 관리·당시 전체 확정 버전 보존 기본(아래 ADR-004로 대체)·외부 삭제·조건부 자동/수강 신청 조회를 공통 기준에 반영하고 R02~R05 상세 설계 배정. R05 부재 중 담당 유지, 구현/실행 및 P2 활성 별도.",
+      "authority": "human",
+      "source_ref": "docs/human/responses/HRESP-20261130-01_parallel-detail-design-assignment.md",
+      "source_id": "HRESP-20261130-01"
+    },
+    {
+      "text": "R01 11/30: 12/2 구현 필수 설계 기준선 확보·12/3 승인 구간부터 mock 구현 및 잔여 설계 보완 병행 목표, 작업용/제출용 2트랙 지속 갱신, 12/4 자기 성찰 결과서·발표 초안 목표. 현재 구현 재개 및 실제 실행 승인은 별도.",
+      "authority": "human",
+      "source_ref": "docs/human/responses/HRESP-20261130-03_week4_design_to_implementation.md",
+      "source_id": "HRESP-20261130-03"
+    },
+    {
+      "text": "ADR-004 확정: 레슨별 편집본·최신본·외부 반영 확인값의 세 종류를 관리한다. 과거 확정본 전체 본문 누적 및 일반 과거 버전 조회 후보는 제외하고 승인 입력·명령·결과·관측 근거는 별도 보존한다.",
+      "authority": "human",
+      "source_ref": "docs/human/responses/HRESP-20261130-05_lesson-three-copies.md",
+      "source_id": "HRESP-20261130-05"
     }
   ],
   "human_input": {
@@ -504,18 +617,18 @@
   },
   "operating_transition_ref": "docs/artifacts/state/transition-20261118.json",
   "active_task_ids": [
-    "TASK-055",
-    "TASK-056",
-    "TASK-057",
     "TASK-058",
-    "TASK-059"
+    "TASK-060",
+    "TASK-061",
+    "TASK-062",
+    "TASK-063"
   ],
   "inactive_historical_task_range": "TASK-001~032 (이전 단계 기록 보존, 신규 배정 제외; 001~021 기존 정산, 022~032 신규 정산 참조); TASK-043~047 이전 단계 보존",
-  "active_phase_intent_ref": "docs/human/phase-intents/PHASE-20261126-01.md",
-  "active_phase_intent_id": "PHASE-20261126-01",
-  "current_product_status": "공통 환경·R03 합성 API main, R02 실제 모델 초기 비교 보고/PR51·52 검토, R04 UI 개선 9·숨고 6 CI, R05 실제 Runtime/크몽 조합 독립 CI 30/37. R03 실제 App 조립 주도, D01~D06·실제 UI/I2/숨고 연결 미완료. 22 gate preflight 통과, full 0/22. mock-only.",
+  "active_phase_intent_ref": "docs/human/phase-intents/PHASE-20261130-01.md",
+  "active_phase_intent_id": "PHASE-20261130-01",
+  "current_product_status": "기존 main 제품 및 독립 검증은 재현·참고 기준. DEV-BASELINE 공통 코드 167개와 RB-03 설계 11개 pin 확인. R03 로컬 MOCK PostgreSQL API 9단계 통합 시험 및 기존 272건 회귀 시험 통과 보고(기존 SQLite 동시 확정 시험 간헐 실패 후 재실행 통과); R02/R04/R05 실제 모듈 연동 미검증. RB-03 공식 validator 191/191 별도 기록 언급 확인; 원실행 기록 및 실제 승인 범위 별도 확인. 전체 HTTP/PG/UI/외부 수용 완료 아님. 외부 HOLD.",
   "legacy_execution_status": "기존 찾아you 기획서·APP-A/C·WBS 및 과거 구현 일정은 실제 개발 실행 보류",
-  "legacy_submission_use": "이전 찾아you와 11/23 후보는 이력·당시 제출 대응 자료로만 보존. 11/25 현행 레슨 등록 설계와 Step1~4 후보는 docs/design/lesson-registration/CURRENT-DOCUMENTS.md 기준; 실제 구현/시험/제출은 별도 확인",
+  "legacy_submission_use": "이전 찾아you 및 11/26 S1.0 제출 프로젝션은 당시 이력·기존 제출 대응으로 보존. 최신 멘토링·제출 준비는 현행 작업 참조를 확인. 실제 작성·검토·공식 접수·검증은 별도.",
   "current_baseline_lifecycle": {
     "product_selection": "레슨 등록 논리 설계 채택·mock 개발",
     "previous_plan_and_wbs": "이전 찾아you 구현 보류",
@@ -543,10 +656,122 @@
     "TASK-051",
     "TASK-052",
     "TASK-053",
-    "TASK-054"
+    "TASK-054",
+    "TASK-055",
+    "TASK-056",
+    "TASK-057",
+    "TASK-059"
   ],
-  "previous_phase_task_status_policy": "TASK-028~032의 당시 상태·결과를 보존하고 신규 실행 의무로 자동 해석하지 않는다. TASK-033~042는 미채택/미병합 제안으로 별도 정산한다. TASK-043~047 원본 상태·결과 보존, 신규 실행 제외; 개별 미충족 의무는 후속 TASK 및 R01 검토와 연결, 완료 소급 없음. TASK-048~054는 원본 상태·구현·검증·남은 의무를 보존하고 11/26 설계 우선 단계에서 신규 실행 보류. R01이 새 서비스 범위 및 설계 영향 검토 후 재개 판단; 완료·취소 아님.",
+  "previous_phase_task_status_policy": "TASK-028~032의 당시 상태·결과를 보존하고 신규 실행 의무로 자동 해석하지 않는다. TASK-033~042는 미채택/미병합 제안으로 별도 정산한다. TASK-043~047 원본 상태·결과 보존, 신규 실행 제외; 개별 미충족 의무는 후속 TASK 및 R01 검토와 연결, 완료 소급 없음. TASK-048~054는 원본 상태·구현·검증·남은 의무를 보존하고 11/26 설계 우선 단계에서 신규 실행 보류. R01이 새 서비스 범위 및 설계 영향 검토 후 재개 판단; 완료·취소 아님. 11/30 TASK-055~057/059 독립 조사·스토리 입력과 기존 상태·미충족 의무를 인계 원장에 보존; 신규 실행 제외. TASK-058 연속 개정. 11/30 R01 추가 지시: 이전 독립 조사 비활성화는 기존 성과의 검토·필요 보완 중단이 아니다. 신규 TASK에서 동일 owner의 기존 경로와 결과를 참조·계속 활용하며 재작성·이동·새 PR 강제 금지. 4주차 의도에 따라 12/2 중간 검토에서 R01이 구간별 재개 승인하고 활성 포인터를 동기화한 뒤 12/3부터 해당 mock 구현만 진행; 현재 비활성 유지.",
   "task_closeout_ref": "docs/artifacts/state/task_closeout_20261124.json",
   "task_closeout_view_ref": "docs/artifacts/state/TASK-CLOSEOUT-20261124.md",
-  "task_reconciliation_ref": "docs/human/responses/HRESP-20261124-03_task-reconciliation.md"
+  "task_reconciliation_ref": "docs/human/responses/HRESP-20261124-03_task-reconciliation.md",
+  "detail_design_handoff_ref": "docs/artifacts/state/design-task-handoff-20261130.json",
+  "common_design_baseline_ref": {
+    "url": "https://github.com/ik-e/chaja-you/blob/f81071636b6286626008cae1ea73b17fbfd559d8/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/common-design-baseline.json",
+    "commit": "f81071636b6286626008cae1ea73b17fbfd559d8",
+    "status": "R01 설계 브랜치 채택; 상세 계약·실행 승인 별도"
+  },
+  "detail_design_reuse_authority_ref": "docs/human/responses/HRESP-20261130-02_reuse-team-work-and-task-handoff.md",
+  "reference_navigation": {
+    "observed_at": "2026-12-02",
+    "operational_main_ref": "61c99e845dde2aaa299dbdbe5577b478bc75c3e0",
+    "product_title": "음악 레슨 강사 다중 플랫폼 등록·관리 지원 서비스",
+    "product_summary": "개인 음악 레슨 강사가 같은 레슨 정보를 여러 플랫폼에서 준비·등록·수정·갱신·확인하는 반복 업무 부담을 줄이는 것이 기획 목적이다. 기존 크몽 우선 MVP 및 7개 플랫폼 조사 범위를 따르며 실제 지원 범위와 실행 허용은 별도 근거·승인에 따른다.",
+    "notice": "고정 참조는 현재 확인된 기획·설계·개발 준비·제출 작업의 탐색 기준이다. 활성 Phase/TASK는 아래 운영 상태를 따른다. R03의 RB-03 공식 검사 191/191 보고 및 별도 로컬 MOCK 진행 근거를 연결한다. 원실행 기록·직접 IF ACK·최종 승인 및 실제 허용 범위는 별도 확인하며 참조 지정만으로 TASK 재개·실제 플랫폼 실행·제출 완료를 허용하지 않는다.",
+    "sources": [
+      {
+        "role": "planning",
+        "title": "기획 V1.2",
+        "commit": "61c99e845dde2aaa299dbdbe5577b478bc75c3e0",
+        "path": "docs/artifacts/planning/lesson-registration-20261123/proposal-v1.2.json",
+        "blob": "d3cac078a8e0d1898e0e249e670327497c657b07",
+        "status": "후속 설계 기준; 원문 후보 상태 보존, 기능·실서비스 승인 별도"
+      },
+      {
+        "role": "assignment",
+        "title": "단계·TASK 배정 인계",
+        "commit": "c5a278059cfef20d30b2b8f7ef54630f7a1c4832",
+        "path": "docs/artifacts/state/design-task-handoff-20261130.json",
+        "blob": "9ce9ae9103f926a2235b75aaf98c075cc74ad9a6",
+        "status": "기존 배정 및 식별자 정정 근거; 활성 TASK는 운영 정본을 따름"
+      },
+      {
+        "role": "common_design",
+        "title": "공통 설계 12/1",
+        "commit": "f81071636b6286626008cae1ea73b17fbfd559d8",
+        "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/common-design-baseline.json",
+        "blob": "804f20270501cc87f18393b250ba8428e76fd2bb",
+        "status": "R01 설계 브랜치 채택; main 동기화·상세 계약 별도"
+      },
+      {
+        "role": "evaluation",
+        "title": "서비스 가치·평가 V0.3.1",
+        "commit": "42c56c7d5496827255a506c631eb690194c8a4b9",
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/README.md",
+        "blob": "a04b699d2cf767655862fab8e38401084622f4be",
+        "status": "평가 설계 기준; 실측·목표값·운영 활성화 별도",
+        "related": [
+          {
+            "title": "정형 평가 기준",
+            "commit": "42c56c7d5496827255a506c631eb690194c8a4b9",
+            "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/service-criteria-v0.3.json",
+            "blob": "94691cfce3c731449fc830c27920f09d16fe16a8"
+          },
+          {
+            "title": "V0.3.1 검증 보완",
+            "commit": "42c56c7d5496827255a506c631eb690194c8a4b9",
+            "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/19-SV-VERIFICATION-FOLLOWUP.md",
+            "blob": "bab7bdbb74369d64f215658043f3030b448b976c"
+          }
+        ]
+      },
+      {
+        "role": "detail_review",
+        "title": "통합 상세 설계 RB-03",
+        "commit": "a1272285c29429baedf79b68e34603fff342dfe8",
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/TEAM-REVIEW-BASELINE-20261202-03.md",
+        "blob": "aaf9c9b18eb65ba664952d572445d323a409deda",
+        "status": "고정 설계 d810814; R03 공식 validator 191/191 보고, 원실행 기록·직접 IF ACK·최종 승인 별도 확인"
+      },
+      {
+        "role": "development",
+        "title": "개발환경 DEV-BASELINE",
+        "commit": "9c5bdf4e57cfa9e477020c156086f816bd608e3d",
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/development-environment/DEV-BASELINE-20261202.json",
+        "blob": "76c749e39eae7d70f60e7b320e6f1393b0beed06",
+        "status": "개발 참조 확정; 신규 TASK 활성화·실행·배포 승인 아님",
+        "related": [
+          {
+            "title": "R03 환경 및 검사 보고",
+            "commit": "9c056bade639bd469806dbfdfafedc336a8a4f9d",
+            "path": "docs/artifacts/runs/R03-DEV-STAGE1-20261202.json",
+            "blob": "ec07141cbd8759b3ad03b428fb47017f14f83041"
+          },
+          {
+            "title": "R03 9단계 로컬 MOCK 결과",
+            "commit": "bde39d6a9293e16c7934b783028a7af1215bc962",
+            "path": "docs/artifacts/runs/R03-DEV-STAGE9-20261202.json",
+            "blob": "9f9c6be875725afbb629bb28c2085c9d2fbe1881"
+          }
+        ]
+      },
+      {
+        "role": "submission",
+        "title": "멘토링·제출물 준비",
+        "commit": "9c5bdf4e57cfa9e477020c156086f816bd608e3d",
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/README.md",
+        "blob": "63e565ae0e8b184147499ac304f578512318bbf9",
+        "status": "RB-03 기반 검토용; 공식 제출·접수·제품 검증 아님"
+      },
+      {
+        "role": "independent_history",
+        "title": "독립 상세 설계 V0.11",
+        "commit": "a478488e00cef99276b5478e05154b44ab4c2549",
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r01-independent-final-review-index-v01.json",
+        "blob": "980404fbabda19521ab68f3c11c6f9e086c8a763",
+        "status": "통합 비교·재사용 근거; 필요할 때만 조회"
+      }
+    ]
+  }
 }

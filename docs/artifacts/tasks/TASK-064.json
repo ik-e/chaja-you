@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "id": "TASK-064",
+  "kind": "task",
+  "status": "완료",
+  "owner": "R01",
+  "suggested_owner": null,
+  "due": null,
+  "depends_on": [],
+  "submission_ids": [],
+  "required_for_submission": false,
+  "updated_at": "2026-11-30",
+  "title": "Discord 회의록 대조 및 누락 기록 반영",
+  "question": "봇이 읽을 수 있는 Discord #회의록 기록 중 GitHub main에 빠진 내용이나 로컬 원본 보관 누락이 있는가?",
+  "goal": "접근 가능한 회의록 범위를 main의 공개 참고 요약과 대조하고, 빠진 기록을 권한·화자·결정 상태를 단정하지 않는 요약으로 보강하며 원본은 로컬에 보존한다.",
+  "inputs": [
+    "docs/discord/Discord_읽기_검색_도구.md",
+    "docs/artifacts/meetings/README.md",
+    "docs/meetings/README.md",
+    "docs/meetings/originals/README.md",
+    "docs/human/phase-intents/PHASE-20261126-01.md",
+    "docs/artifacts/meetings/MEET-20261125-01.json"
+  ],
+  "scope": [
+    "읽기 전용 봇이 조회할 수 있는 #회의록의 활성/공개 보관 스레드만 대조; 비공개·삭제 자료의 존재나 내용은 추정하지 않음.",
+    "원본 메시지와 첨부 바이트는 로컬 전용 보관에 두고 공개 저장소에는 요약만 기록.",
+    "게시글·요약 PDF의 ‘합의/결정’ 표기를 권한 있는 결정으로 승격하지 않음.",
+    "현재 Phase/TASK와 충돌하는 제품 범위, 로그인, 게시, 자동화 허용을 회의 자료만으로 변경하지 않음."
+  ],
+  "outputs": [
+    "docs/artifacts/meetings/MEET-20261126-01.json",
+    "docs/artifacts/meetings/MEET-20261127-01.json",
+    "docs/artifacts/meetings/MEET-20261127-02.json",
+    "docs/artifacts/meetings/MEET-20261128-01.json",
+    "docs/artifacts/meetings/MEET-20261130-01.json",
+    "docs/artifacts/meetings/MEET-20261130-02.json",
+    "docs/meetings/README.md",
+    "docs/meetings/originals/README.md",
+    "docs/meetings/originals/discord/ (local-only; ignored)",
+    "docs/meetings/reviews/MEET-20261126-01.md",
+    "docs/meetings/reviews/MEET-20261127-01.md",
+    "docs/meetings/reviews/MEET-20261127-02.md",
+    "docs/meetings/reviews/MEET-20261128-01.md",
+    "docs/meetings/reviews/MEET-20261130-01.md",
+    "docs/meetings/reviews/MEET-20261130-02.md",
+    "docs/artifacts/meetings/README.md",
+    "docs/artifacts/tasks/TASK-064.json",
+    "docs/artifacts/meetings/MEET-20261125-01.json",
+    "docs/meetings/reviews/MEET-20261125-01.md"
+  ],
+  "acceptance": [
+    "봇이 현재 볼 수 있는 스레드·메시지·첨부 범위를 확인하고 기존 main 기록과 대조한다.",
+    "새로 확인된 회의는 날짜/시간 순서의 공개 참고 JSON·Markdown으로 정리하고 화자·결정권자 미확인과 미검증 내용을 표시한다.",
+    "Discord 원본 메시지/첨부와 이동된 11/18 메시지는 로컬 보관에 두고 공개 커밋에 원문·첨부·연락처·비공개 URL을 포함하지 않는다.",
+    "원본을 기준으로 생성한 문서와 전체 project_docs --check가 최신이다."
+  ],
+  "verification": [
+    "접근 가능한 #회의록의 현재 스레드/메시지/첨부 수와 로컬 원본 manifest·파일 해시 대조",
+    "새 회의 요약 JSON을 문서 렌더러로 투영하고 source/projection 일치 확인",
+    "공개 변경분에서 이메일·전화번호·Discord permalink/초대 URL 및 raw attachment 포함 여부 점검",
+    "프로젝트 문서 생성 및 --check 실행"
+  ],
+  "references": [
+    {
+      "path": "docs/discord/Discord_읽기_검색_도구.md"
+    },
+    {
+      "path": "docs/meetings/originals/README.md"
+    },
+    {
+      "path": "docs/artifacts/meetings/README.md"
+    },
+    {
+      "path": "docs/human/phase-intents/PHASE-20261126-01.md"
+    }
+  ],
+  "result": {
+    "summary": "11/30 기준 공개·활성 #회의록 23개 스레드, 28개 메시지, 12개 첨부를 대조했다. 11/25 기존 멘토링 요약의 Discord 첨부는 기존 PDF와 SHA-256이 일치했다. 11/26, 11/27 2건, 11/28 멘토링, 11/30 2건을 공개 참고 요약으로 추가하고 11/18 이동 메시지를 로컬 원본에 연결했다. 원문·첨부는 Git 제외 로컬 보관에 유지했고 `project_docs.py` 생성 및 `--check`도 통과했다.",
+    "claims": [
+      {
+        "id": "C060-1",
+        "text": "현재 봇이 볼 수 있는 공개/활성 #회의록 범위는 23 threads, 28 messages, 12 attachments로 대조했다. 비공개·삭제 기록은 범위 밖이다.",
+        "status": "확인",
+        "evidence_ids": [
+          "E060-1",
+          "E060-2"
+        ]
+      },
+      {
+        "id": "C060-2",
+        "text": "새 요약 6건과 기존 11/25 자료의 Discord 출처 확인을 공개 목록에 반영했다.",
+        "status": "확인",
+        "evidence_ids": [
+          "E060-3",
+          "E060-4"
+        ]
+      },
+      {
+        "id": "C060-3",
+        "text": "회의 원문과 첨부는 로컬 보관, 공개용 산출물은 참고 요약으로 제한했다. 발언자·권한·합의는 미확인으로 표시했다.",
+        "status": "확인",
+        "evidence_ids": [
+          "E060-2",
+          "E060-4"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E060-1",
+        "label": "Discord 읽기 도구 및 조회 범위",
+        "path": "docs/discord/Discord_읽기_검색_도구.md"
+      },
+      {
+        "id": "E060-2",
+        "label": "로컬 원본 보관 안내와 확인 시점",
+        "path": "docs/meetings/originals/README.md"
+      },
+      {
+        "id": "E060-3",
+        "label": "회의 원본 JSON 인덱스",
+        "path": "docs/artifacts/meetings/README.md"
+      },
+      {
+        "id": "E060-4",
+        "label": "공개 검토 요약 목록",
+        "path": "docs/meetings/README.md"
+      },
+      {
+        "id": "E060-5",
+        "label": "11월 30일 오후 회의 공개 요약과 게시글 대조 기록",
+        "path": "docs/artifacts/meetings/MEET-20261130-02.json"
+      },
+      {
+        "id": "E060-6",
+        "label": "project_docs generation and --check projection output",
+        "path": "docs/review/README.md"
+      }
+    ],
+    "verification": [
+      {
+        "criterion": "공개 원본 보관 안내·조회 범위와 11월 30일 오후 회의 요약의 게시글 대조 기록 확인",
+        "verdict": "pass",
+        "evidence_ids": [
+          "E060-2",
+          "E060-5"
+        ]
+      },
+      {
+        "criterion": "새 meeting source JSON과 review projection 정합성",
+        "verdict": "pass",
+        "evidence_ids": [
+          "E060-3",
+          "E060-4"
+        ]
+      },
+      {
+        "criterion": "speaker/authority/consensus uncertainty and public data safety",
+        "verdict": "pass",
+        "evidence_ids": [
+          "E060-4"
+        ]
+      },
+      {
+        "criterion": "전체 project_docs 생성 및 --check",
+        "verdict": "pass",
+        "evidence_ids": [
+          "E060-6"
+        ]
+      }
+    ],
+    "uncertainties": [
+      "봇이 접근할 수 없는 비공개·삭제 스레드/메시지와 원음성은 확인하지 못했다.",
+      "게시 요약의 발언자, 회의 시각, 권한 있는 합의 여부는 별도 확인하지 않았다.",
+      "로컬 원문 매니페스트와 파일 SHA는 로컬 기록에 보관되며 공개 체크아웃에서 재검증할 수 없다."
+    ],
+    "decision_requests": [],
+    "baseline_commit": "168f8a2bdc001af86d6ca5b42e3471f9f3e2167f"
+  },
+  "traceability": {
+    "intent_refs": [
+      "docs/human/INTENT.md",
+      "docs/human/phase-intents/PHASE-20261126-01.md"
+    ],
+    "design_refs": [],
+    "requirement_refs": [],
+    "evaluation_refs": []
+  },
+  "validation_plan": {
+    "question": "접근 가능한 공개 회의 자료를 빠짐없이 로컬에 보존하고, 기존 기준과 충돌하지 않는 공개 참고 요약으로 반영했는가?",
+    "observables": [
+      "visible forum thread/message/attachment counts",
+      "raw message/attachment files and SHA-256",
+      "JSON-to-Markdown projection equality",
+      "public contact/private URL/raw attachment scan",
+      "project_docs --check"
+    ],
+    "success_condition": "현재 봇 가시 범위에 새 요약과 로컬 원본이 연결되고 전체 문서 검사 통과",
+    "unknown_condition": "비공개·삭제된 자료 및 발언·결정 권한은 미확인으로 기록"
+  },
+  "phase_intent_ref": "docs/human/phase-intents/PHASE-20261126-01.md",
+  "intent_ref": null,
+  "registration_authority_ref": null,
+  "assignment_mode": "self_directed",
+  "assignment_status": "사용자 요청에 따른 R01 자기 주도 작업; 수행 후 사후 등록, 시작/완료 시각 소급 없음.",
+  "workspace_path": "docs/meetings/",
+  "owned_paths": [
+    "docs/artifacts/meetings/MEET-20261126-01.json",
+    "docs/artifacts/meetings/MEET-20261127-01.json",
+    "docs/artifacts/meetings/MEET-20261127-02.json",
+    "docs/artifacts/meetings/MEET-20261128-01.json",
+    "docs/artifacts/meetings/MEET-20261130-01.json",
+    "docs/artifacts/meetings/MEET-20261130-02.json",
+    "docs/artifacts/meetings/README.md",
+    "docs/meetings/README.md",
+    "docs/meetings/originals/README.md",
+    "docs/artifacts/tasks/TASK-064.json",
+    "docs/artifacts/meetings/MEET-20261125-01.json",
+    "docs/meetings/reviews/MEET-20261125-01.md"
+  ]
+}
