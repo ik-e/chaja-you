@@ -424,3 +424,16 @@ uv run --locked --python 3.12 python dev.py test r03-app    # independent bootst
 ## 2026-12-02 · R02 공동 검증 항목 대조(RB-03 이관 책임)
 
 R02의 공동 검증 6개 항목 중 R03 PostgreSQL 시험으로 이미 확인된 것과 추가한 것: (1) 빈 DB 고정 DDL 적용(9테이블·97컬럼) 확인됨 — `test_foundation`. (2) 토큰 없는 기존 열린 초안 읽기와 다음 저장 — 추가(`test_lessons`): A10은 save_token=null과 실제 내용을 그대로 반환하고, 충돌·오래된 저장은 토큰을 만들지 않으며(DR-02), 첫 유효 저장은 내용이 같아도 changed=true·같은 edit_id·세대 +1로 실제 토큰을 만들고 이후 같은 저장은 no-change, 확정 저장은 열린 초안의 토큰을 만들거나 바꾸지 않는다. (3) 응답 유실 뒤 정확 키 재조회와 현재 초안 분리 — 확인됨(3단계, 9단계). (4) 두 세션 이상의 동시 변경에서 유실·중복 방지 — 확인됨(같은 키 6개, 다른 키 4개, 같은 초안 8개 동시 저장). (5) 다중 대상의 동일 잠금 순서 — 미확정: 현재 순서는 계정 → 명령 기록 → 외부 계정 → 레슨 → 업무이고 여러 대상을 한 번에 잠그는 경로(다중 레슨 수락 등)는 담당자 합의 전까지 만들지 않았다. (6) 관리 종료 후 보호 참조 유지 — 확인됨(8단계: 공유·타 레슨 대상, 연결 행, 저장본, 이력 유지).
+
+## 2026-12-02 · R03 결정 사항(R05 IF-06, R02 IF-03/04/07 합의 항목)
+
+합의가 필요하던 항목을 R03이 정하고 구현했다. 상대 담당자에게는 이 결정을 전달하며, 이견이 있을 때만 조정한다. 아래는 MOCK 포트 기준이고 R05·R02 실제 모듈 연동은 미검증이다.
+
+1. 접근 정보는 네 축을 분리한다(새 상태를 만들지 않는다): 계정 확인(account_check), 작업 권한(permission), 접근 차단(access_block), 정리 상태(cleanup, cleanup_issue). 한 축의 값이 다른 축을 바꾸지 않는다.
+2. 정리 결과 보고(R05→R03): `PgAuth.record_cleanup(owner, access_id, generation, outcome, evidence_id)`. outcome은 PENDING·FAILED·UNKNOWN·DISPOSED. DISPOSED는 근거 ID가 반드시 필요하고 최종이며(이후 변경 거절, 같은 근거의 재보고는 허용), 다른 결과에는 근거를 둘 수 없다. FAILED·UNKNOWN은 cleanup=PENDING과 cleanup_issue로 노출된다. 차단되지 않은 접근에는 기록할 수 없다. 정리 보고는 차단·만료를 풀지 못하며 새 인증(새 세대)만 접근을 다시 연다. R05 종료 응답은 {closed, cleanup: PENDING|DISPOSED|FAILED|UNKNOWN, evidence_id}를 담아야 한다.
+3. 전송 직전 접근 확인: 실행기는 요청의 `permit_check()`를 실제 전송 직전에 호출한다. 통과하면 그 순간 접근이 사용 가능하고(변경은 권한 GRANTED 포함) 통과 뒤 철회는 전송 중 효과로 불명을 유지한다. 거절(AUTH_REQUIRED·PERMISSION_DENIED)되면 전송하지 않고 보고 {attempted:false, outcome:NOT_REACHED}를 반환해야 하며, 그러면 시도 기록은 NOT_ATTEMPTED가 되어 미도달 판정이 가능하다. 보고 없이 끝나거나 예외가 나면 시도 불명(UNKNOWN)이다. 직접 접근 점검용 `PgAuth.verify_permit(owner, access_id, generation, effect=)`도 있다.
+4. 보류된 목표의 종료: 인증 없음·권한 거부로 보류(ACCEPTED)된 목표는 강사가 직접 제출을 택하거나 포기하면 `PgResult.end_held(owner, work_id, goal_id, reason)`(DIRECT_SUBMISSION_CHOSEN·USER_GAVE_UP)로 미도달(NOT_REACHED)로 끝낸다. 선점된 적이 없어야 하며 선택 기록(ACTION 이력)이 근거가 된다. 이미 실행이 시작됐거나 끝난 목표는 이렇게 끝낼 수 없다. 마지막 수락 목표를 이렇게 끝내면 DELETING 레슨이 DELETED로 정리된다. 직접 제출 안내 문구와 화면 단계(direct_step)는 R05·R04가 정하고 R03은 next_action(보류 사유 코드)만 노출한다. 클라이언트 경로는 계약에 없어 서비스 메서드로만 제공한다.
+5. 잠금 순서(R02): 항상 계정(공유) → 명령 기록 → 외부 계정(id 오름차순) → 레슨(id 오름차순) → 업무(id 오름차순) → 접근 행(id 오름차순) → 외부 대상(id 오름차순). 같은 종류를 여러 개 잠그면 id 오름차순으로만 잠근다. 현재 다중 행 잠금 경로는 관리 종료의 미수락 업무 잠금(업무 id 순)뿐이다. 안전 차단(A30)은 접근 행만 잠가 레슨을 기다리지 않는다. 새 다중 대상 경로는 이 순서를 따라야 한다.
+6. 마이그레이션: R02가 파일을 관리하고 R03은 고정 DDL을 수정 없이 Store에 적용한다. 파일 경로는 신규 TASK 배정 뒤 맞춘다. 공동 로컬 시험은 PostgreSQL 14.24·psycopg 3.2.10, 배포용 버전은 검증 뒤 R01과 확정한다.
+- 시험: PostgreSQL 신규 10건(정리 보고 2, 전송 직전 확인 3, 보류 목표 종료 3, 중단 복구 이력 스키마, 반대 순서 동시 요청 교착 없음). 기존 272건과 앞 단계 시험 통과.
+- 임시 값: 중단 복구 오류 이력의 policy_refs는 EP01로 두었다(R01의 오류 정책 매핑 확정 전).

@@ -55,6 +55,8 @@ class PgAuth:
                   "access_block": "BLOCKED" if blocked else "UNBLOCKED",
                   "cleanup": row["cleanup_state"] or "NOT_STARTED",
                   "session_usage": "UNUSABLE" if expired and row["session_usage"] == "USABLE" else row["session_usage"]}
+        if row["cleanup_state"] == "PENDING" and scope.get("cleanup_issue") in ("FAILED", "UNKNOWN"):
+            access["cleanup_issue"] = scope["cleanup_issue"]
         view = {"access_id": str(row["access_id"]), "generation": row["generation"], "state": phase,
                 "access": access}
         if row["verified_account_id"] is not None:
@@ -354,6 +356,60 @@ class PgAuth:
         if access["availability"] != "USABLE":
             raise AppError("AUTH_REQUIRED", "인증이 만료됐거나 사용할 수 없습니다.")
         return row
+
+    def record_cleanup(self, owner, access_id, generation, outcome, evidence_id=None):
+        """R05 reports what became of the session cleanup of a BLOCKED access. Never changes the block.
+
+        outcome DISPOSED needs a proof (evidence_id) and is final; PENDING, FAILED and UNKNOWN keep the cleanup
+        open (FAILED and UNKNOWN are shown as ``cleanup_issue``). Reporting cleanup can never make a blocked or
+        expired access usable again.
+        """
+        owner, access_id = _owner_uuid(owner), _uuid(access_id, "access_id")
+        generation = _int(generation, 1)
+        if outcome not in ("PENDING", "DISPOSED", "FAILED", "UNKNOWN"):
+            raise AppError("INVALID_REQUEST", "정리 결과를 확인해 주세요.")
+        proof = _uuid(evidence_id, "evidence_id") if evidence_id is not None else None
+        if (outcome == "DISPOSED") != (proof is not None):
+            raise AppError("INVALID_REQUEST", "정리 완료에는 근거가 필요하고, 다른 결과에는 근거를 둘 수 없습니다.")
+        with self.store.transaction() as conn:
+            self.store.require_owner(conn, owner)
+            row = self._row(conn, owner, access_id, generation, lock=True)
+            if row["blocked_at"] is None:
+                raise AppError("INVALID_PHASE", "차단되지 않은 접근은 정리 결과를 기록할 수 없습니다.")
+            if row["cleanup_state"] == "DISPOSED":
+                if outcome == "DISPOSED" and str(row["cleanup_evidence_id"]) == proof:
+                    return self._view(row, self._now(conn))  # same report again
+                raise AppError("INVALID_PHASE", "이미 정리가 끝난 접근입니다.")
+            scope = {k: v for k, v in row["scope"].items() if k != "cleanup_issue"}
+            if outcome in ("FAILED", "UNKNOWN"):
+                scope["cleanup_issue"] = outcome
+            conn.execute("UPDATE access_contexts SET scope=%s,cleanup_state=%s,cleanup_evidence_id=%s "
+                         "WHERE access_id=%s", (Jsonb(scope), "DISPOSED" if outcome == "DISPOSED" else "PENDING",
+                                                proof, access_id))
+            return self._view(self._row(conn, owner, access_id, generation), self._now(conn))
+
+    def verify_permit(self, owner, access_id, generation, *, effect):
+        """Read-only check R05 makes immediately before it sends. Raises when the access may no longer be used.
+
+        Passing proves only that the access was usable at this instant; a revocation right after the check is
+        an in-flight effect and stays UNKNOWN.
+        """
+        owner, access_id, generation = _owner_uuid(owner), _uuid(access_id, "access_id"), _int(generation, 1)
+        with self.store.transaction() as conn:
+            self.store.require_owner(conn, owner)
+            row = conn.execute("SELECT * FROM access_contexts WHERE owner_id=%s AND access_id=%s AND "
+                               "generation=%s FOR SHARE", (owner, access_id, generation)).fetchone()
+            if row is None:
+                raise AppError("NOT_FOUND", "접근 정보를 찾을 수 없습니다.")
+            access = self._view(row, self._now(conn))["access"]
+            live = (row["scope"]["auth_phase"] == "VERIFIED" and access["session_usage"] == "USABLE"
+                    and access["access_block"] == "UNBLOCKED"
+                    and access["account_check"] in ("MATCHED", "NOT_SPECIFIED"))
+            if live and effect and access["permission"] != "GRANTED":
+                raise AppError("PERMISSION_DENIED", "이 작업을 실행할 권한이 확인되지 않았습니다.")
+            if access["availability"] != "USABLE":
+                raise AppError("AUTH_REQUIRED", "인증이 만료됐거나 사용할 수 없습니다.")
+            return {"permitted": True, "access_id": str(access_id), "generation": generation}
 
     def revoke(self, owner, access_id, reason_code="ACCESS_REVOKED"):
         """Immediate fence for lost rights, independent of any pending command. Idempotent."""

@@ -29,6 +29,7 @@ _RESULT = {"CONFIRMED": "CONFIRMED", "PROVEN_ABSENT": "FAILED", "NOT_ATTEMPTED":
            "UNKNOWN": "UNKNOWN", "DISPUTED": "UNKNOWN"}
 _SOURCE = {"kind": "INTERNAL_RECORD", "environment": "INTERNAL", "revision": "r03-stage7"}
 _RUNNING = ("ACCEPTED", "EXECUTING", "VERIFYING")
+_ERROR_POLICY = "EP01"  # provisional: the error-policy mapping for interrupted workers is not fixed by R01 yet
 
 
 def derive_verdict(effect_verdicts):
@@ -247,6 +248,55 @@ class PgResult:
         return {"lesson_id": str(lesson_id), "latest_revision": lesson["latest_change_no"], "targets": targets,
                 "has_applied": "APPLIED" in lesson["copies"]}
 
+    # ---- ending a held goal ----------------------------------------------
+    def end_held(self, owner, work_id, goal_id, reason_code):
+        """End an accepted goal that was never claimed (held for authentication or permission) as NOT_REACHED.
+
+        Used when the instructor submits directly or gives up. Nothing was ever sent, so the goal's attempt is
+        NOT_ATTEMPTED; the recorded choice is the proof. A goal that has been claimed can never be ended here.
+        """
+        if reason_code not in ("DIRECT_SUBMISSION_CHOSEN", "USER_GAVE_UP"):
+            raise AppError("INVALID_REQUEST", "종료 사유를 확인해 주세요.")
+        owner, work_id, goal_id = _owner_uuid(owner), _uuid(work_id, "work_id"), str(_uuid(goal_id, "goal_id"))
+        with self.store.transaction() as conn:
+            self.store.require_owner(conn, owner)
+            head = conn.execute("SELECT lesson_id FROM works WHERE owner_id=%s AND work_id=%s",
+                                (owner, work_id)).fetchone()
+            if head is None:
+                raise AppError("NOT_FOUND", "업무를 찾을 수 없습니다.")
+            if head["lesson_id"] is not None:  # lesson first, then work
+                self.store.require_lesson(conn, owner, head["lesson_id"])
+            work = conn.execute("SELECT * FROM works WHERE owner_id=%s AND work_id=%s FOR UPDATE",
+                                (owner, work_id)).fetchone()
+            state = dict(work["current_state"])
+            current = state.get(goal_id)
+            if current is None:
+                raise AppError("NOT_FOUND", "수락된 목표를 찾을 수 없습니다.")
+            if current["phase"] != "ACCEPTED" or "claim_id" in current:
+                raise AppError("INVALID_PHASE", "이미 실행이 시작됐거나 끝난 목표는 이렇게 끝낼 수 없습니다.")
+            action = write_history(conn, owner, "ACTION", work_id, goal_id, {
+                "source": _SOURCE, "action_event": {"action_code": reason_code, "verdict": "DONE"}})
+            now = conn.execute("SELECT CURRENT_TIMESTAMP AS now").fetchone()["now"]
+            new = {k: v for k, v in current.items() if k != "held_reason"}
+            if "read_execution" in current:
+                new["read_execution"] = {"attempt": "NOT_ATTEMPTED", "outcome": "NOT_REACHED"}
+            else:
+                new["effects"] = [{"effect_id": e["effect_id"], "attempt": "NOT_ATTEMPTED", "result": "NOT_REACHED",
+                                   "assessment": {"prior_effect": {"kind": "CANONICAL", "work_id": work_id,
+                                                                   "goal_id": goal_id, "effect_id": e["effect_id"]},
+                                                  "verdict": "NOT_ATTEMPTED", "proof_refs": [action],
+                                                  "reason_code": reason_code}} for e in current["effects"]]
+            new.update(phase="ENDED", result="NOT_REACHED", judgments=1,
+                       ended_at=now.isoformat().replace("+00:00", "Z"))
+            state[goal_id] = new
+            conn.execute("UPDATE works SET current_state=%s,updated_at=CURRENT_TIMESTAMP WHERE work_id=%s",
+                         (Jsonb(state), work_id))
+            write_history(conn, owner, "JUDGMENT", work_id, goal_id,
+                          {"source": _SOURCE, "judgment": {"verdict": "NOT_REACHED"}}, proofs=[action])
+            if head["lesson_id"] is not None:
+                settle_lesson(conn, owner, head["lesson_id"])
+            return {"goal_id": goal_id, "status": "ENDED", "verdict": "NOT_REACHED"}
+
     # ---- recovery -------------------------------------------------------
     def recover_interrupted(self, owner, work_id, older_than_seconds=300):
         """A claimed goal whose worker stopped before recording becomes an UNKNOWN attempt (never re-executed)."""
@@ -271,7 +321,10 @@ class PgResult:
                                   "report": {"outcome": "UNKNOWN", "evidence_ref": None,
                                              "reason": "WORKER_INTERRUPTED"}}
                 write_history(conn, owner, "ERROR", work_id, goal_id, {
-                    "source": _SOURCE, "reason_code": "WORKER_INTERRUPTED"})
+                    "source": _SOURCE, "reason_code": "WORKER_INTERRUPTED", "error_event": {
+                        "error_code": "WORKER_INTERRUPTED", "cause_certainty": "UNKNOWN", "stage": "EXECUTION",
+                        "affected_goal_ids": [], "possible_goal_ids": [goal_id],
+                        "policy_refs": [_ERROR_POLICY]}})
                 recovered.append(goal_id)
             if recovered:
                 conn.execute("UPDATE works SET current_state=%s,updated_at=CURRENT_TIMESTAMP WHERE work_id=%s",

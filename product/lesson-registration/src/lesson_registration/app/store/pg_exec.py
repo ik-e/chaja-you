@@ -99,12 +99,16 @@ class PgExecution:
             write_history(conn, owner, "ATTEMPT", work_id, goal_id, {
                 "source": _SOURCE, "attempt_event": {"kind": "READ" if read else "WRITE", "stage": "STARTED",
                                                      "attempt_verdict": "UNKNOWN"}})
+            check = None
+            if access is not None:
+                def check(owner=owner, access=access, effect=not read):
+                    return self.auth.verify_permit(owner, access["access_id"], access["generation"], effect=effect)
             request = {"kind": "READ" if read else "EFFECT", "environment": work["environment"],
                        "platform_id": intent["platform_id"], "goal_key": intent["goal_key"],
                        "operation": intent["operation"], "attempt_id": attempt_id, "access": access,
                        "frozen": {"intent": intent, "scope_digest": frozen["scope_digest"],
                                   "values": frozen["values"], "effects": frozen["effects"],
-                                  "answers": frozen["answers"]}}
+                                  "answers": frozen["answers"]}, "permit_check": check}
             return {"status": "CLAIMED", "request": request}
 
     def _record(self, owner, work_id, goal_id, attempt_id, report):

@@ -42,13 +42,15 @@ def _owner_uuid(owner):
 
 def write_history(conn, owner, kind, work_id, goal_id, view, proofs=()):
     """Append one typed, safe history record. ``view`` holds exactly the HistoryItem fields A25 may show."""
+    record_id = uuid4()
     conn.execute(
         "INSERT INTO history(record_id,scope_kind,owner_ref,record_kind,source,scope,facts,proof_ids,"
         "retention_class,retention_policy_ref) VALUES (%s,'OWNER',%s,%s,%s,%s,%s,%s::uuid[],'WORK_EVIDENCE',"
         "'R03-MOCK-WORK-EVIDENCE')",
-        (uuid4(), owner, kind, Jsonb({"environment": "INTERNAL"}),
+        (record_id, owner, kind, Jsonb({"environment": "INTERNAL"}),
          Jsonb({"work_id": work_id, **({"goal_id": goal_id} if goal_id else {})}),
          Jsonb({"view": view}), [str(p) for p in proofs]))
+    return str(record_id)
 
 
 def _shape(body, allowed, required=()):
