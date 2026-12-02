@@ -159,10 +159,10 @@ Current exact offered alternative, qualified rule and exact goal/issue/prep toke
 
 | Key / 항목 | 내용(의미) | 필수 여부 | Value 타입 | 값·범위·제약 | Sample (JSON 값) |
 |---|---|---|---|---|---|
-| `alternative_ref` | 원본 별도 설명 없음 — alternative_ref / 아래 활성 구조 참조 | 필수 | string | 최소 길이 1 | `"x"` |
+| `alternative_ref` | 현재 준비/목표/문제에 묶인 제안 대안 식별자 | 필수 | string | 최소 길이 1 | `"x"` |
 | `label` | 원본 별도 설명 없음 — label / 아래 활성 구조 참조 | 필수 | string | 최소 길이 1 | `"x"` |
-| `answer_patch` | 원본 별도 설명 없음 — answer_patch / 아래 활성 구조 참조 | 선택/조건부 | [InputFields](DB-JSON-06-RB03.md#schema-inputfields) | 참조 [InputFields](DB-JSON-06-RB03.md#schema-inputfields); 최소 키 1 | 직접 예시 없음(활성 분기/참조 예시로 확인) |
-| `rule_ref` | 원본 별도 설명 없음 — rule_ref / 아래 활성 구조 참조 | 필수 | string | 최소 길이 1 | `"x"` |
+| `answer_patch` | 선택 대안에 대응하는 비어 있지 않은 입력값 패치(없으면 안내만) | 선택/조건부 | [InputFields](DB-JSON-06-RB03.md#schema-inputfields) | 참조 [InputFields](DB-JSON-06-RB03.md#schema-inputfields); 최소 키 1 | `{"lesson.title":{"presence":"VALUE","value":"보컬 레슨"}}` |
+| `rule_ref` | 해당 대안의 검증된 규칙 참조 | 필수 | string | 최소 길이 1 | `"x"` |
 
 **구조 예시 (합성; 해당 정의 subset 통과):**
 

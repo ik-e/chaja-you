@@ -71,5 +71,5 @@
 ## 검증과 해석
 
 - 활성 정의에서 재귀 참조 누락 0, 17 root 모두 연결, 전개 정의 127개. SQL NULL 제외 15개 root 샘플은 사용된 키워드의 자체 subset 검사 통과. 2개 SQL NULL은 JSON Schema에 null로 넣어 검증하지 않음.
-- 정의 단위 합성 전체 sample 127개, 미확보 0개; 키/동적값/분기 예시 659/660개. 복합 조건 및 sample 생성 실패 1개는 해당 문서에 표시하며 활성 원문/기존 fixture가 우선. 이는 공식 Draft 2020-12 결과나 제품 수용 판정이 아니다.
+- 정의 단위 합성 전체 sample 127개, 미확보 0개; 키/동적값/분기 예시 660/660개. IssueAlternative.answer_patch는 활성 InputFields의 VALUE 분기와 최소 키 조건에 직접 대조하여 예시를 보완. 활성 원문/기존 fixture가 우선. 이는 공식 Draft 2020-12 결과나 제품 수용 판정이 아니다.
 - 예시의 의미상 실제 권리·외부 효과·실제 FK 정합성은 증명하지 않는다. JSON 내부 참조·owner·상태 전이·정확 명령/근거 및 lifecycle은 제한된 트랜잭션 gateway에서 추가 검증. DDL의 JSON object CHECK만으로 충분하다고 주장하지 않는다.
