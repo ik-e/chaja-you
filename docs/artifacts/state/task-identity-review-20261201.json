@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "OPS-20261201-TASK-01",
   "kind": "document",
-  "status": "사건 확인 · 정정 원본 선별 반영(PR74) · main 동기화 및 공식 검사 대기",
+  "status": "정정 main 통합 및 공식 검사 완료 · 사건 이력 보존",
   "owner": "R01",
   "title": "R01 지원 AI의 TASK 식별자 중복 등록 및 교정 판단 오류",
   "date": "2026-12-01",
@@ -85,11 +85,11 @@
     "observed": [
       "PR69에 동일 파일명/ID 충돌 발생.",
       "정정 커밋에서 R02 원본 blob ab8e1edf17859b5cc1d023da0e2b091ba452ca36 복원. R01 완료 결과와 C060/E060 지역 증거 ID 유지, 자기 파일 경로와 TASK ID만 정정.",
-      "PR71 및 팀원 산출물, 공통 검토 기준선, 담당자 범위·목표일 보존."
+      "PR71 및 팀원 산출물, 공통 검토 기준선, 담당자 범위·목표일 보존.",
+      "PR74 병합 b9e7735 및 main CI 3개 통과. R02 TASK-060과 R01 TASK-064 정정 통합 완료."
     ],
     "unknown": [
-      "팀원 로컬 미커밋 작업·수신·추가 영향 미확인.",
-      "PR74 공식 검사 및 main 동기화 미확인."
+      "팀원 로컬 미커밋 작업·수신·추가 영향 미확인."
     ]
   },
   "evidence": [
@@ -137,6 +137,26 @@
       "id": "E09",
       "url": "https://github.com/ik-e/chaja-you/pull/74",
       "note": "현재 main에서 시작한 정보 체계 정상화 PR; R02 060·R01 064 기존 정정 원본 선별 적용"
+    },
+    {
+      "id": "E10",
+      "url": "https://github.com/ik-e/chaja-you/commit/b9e7735fdd473565fbc9cad67e706652681612a1",
+      "note": "정정 main 병합"
+    },
+    {
+      "id": "E11",
+      "url": "https://github.com/ik-e/chaja-you/actions/runs/46838452930",
+      "note": "main 공식 정본·프로젝션 검사 통과"
+    },
+    {
+      "id": "E12",
+      "url": "https://github.com/ik-e/chaja-you/actions/runs/46838452827",
+      "note": "main 공통 검토·기존 제품 회귀 통과"
+    },
+    {
+      "id": "E13",
+      "url": "https://github.com/ik-e/chaja-you/actions/runs/46838452798",
+      "note": "main 제품 bootstrap 검사 통과"
     }
   ],
   "disposition": [
@@ -157,8 +177,8 @@
     },
     {
       "target": "PR69",
-      "action": "기존 PR 유지",
-      "reason": "정정·검증 확인과 설계 채택 분리"
+      "action": "운영 정산은 PR74에서 통합; 잔여 이력은 보관 ref에 연결",
+      "reason": "배정 정정과 이전 설계 채택 분리; 원본 보존"
     }
   ],
   "corrective_principles": [
@@ -182,7 +202,7 @@
   },
   "followup": {
     "owner": "R01",
-    "status": "PR69 기존 정정 원본을 PR74에 선별 반영. main 병합 및 공식 검사 확인 전.",
+    "status": "PR74에서 정정 원본 선별 통합, main 공식 검사 완료. 개별 팀원 로컬 작업 및 수신은 추정하지 않음.",
     "review": "정정 통합·검증 후 현행 영향 제거. 팀원 재작업 요구 없음."
   },
   "references": [
