@@ -342,7 +342,7 @@ uv run --locked --python 3.12 python dev.py test r03-app    # independent bootst
 
 ## 2026-12-02 · 4단계 업무 준비 (W01, W02, W05, W06)
 
-고정 설계 RB-03 d81081486b7f14b277c367d5b1fdac882022b247. 사용자 결정: 새 코드는 PostgreSQL만 사용하고, 기존 SQLite 코드 삭제는 5~7단계에서 PostgreSQL로 교체한 뒤 진행한다(타 담당자 시험 3건이 이 코드를 import한다).
+고정 설계 RB-03 d81081486b7f14b277c367d5b1fdac882022b247. 사용자 결정: 새 코드는 PostgreSQL만 사용하고, 기존 SQLite 코드는 삭제하지 않고 PostgreSQL 코드로 대체만 한다(타 담당자 시험 3건이 이 코드를 import한다).
 
 - 구현: `app/store/pg_works.py`(PgWorks: create_work, edit_work, get_work, list_works), `http/lessons_v03.py`의 `register_work_routes`, `create_app(..., works_v03=PgWorks)`.
 - R02 연결 지점은 주입 포트 두 개다. `registry.resolve(platform_id, goal_key, operation)`(I1, 미지원은 UNSUPPORTED_TARGET)와 `preparer.prepare({intent, rule, latest, answers, prep_token, alternative_ref})`(I2)이며 둘 다 외부 호출이 없다. 시험은 MOCK 구현을 쓴다. R02의 실제 모듈 연결은 R02와 포트 형태 합의가 필요하다.
@@ -350,7 +350,7 @@ uv run --locked --python 3.12 python dev.py test r03-app    # independent bootst
 - 원본 입력 보존: 사용자의 work-only 답변은 준비 결과와 따로 `works.selection`에 저장하고 후속 수정에서 병합한다. 명시한 inherit_fields만 제거한다(기존 코드에서 확인된 입력 제거 문제 대응).
 - 정보가 필요한 목표에 LATEST가 없으면 요청 전체를 거절하지 않고 해당 목표에 LATEST_REQUIRED 차단 이슈를 둔다. 미지원 목표·없는 레슨·관리 종료 레슨은 아무것도 만들지 않는다.
 - ENDED 목표는 재준비·수정할 수 없고 준비 토큰이 없다. 수락된 업무(accepted_at)는 이 단계에서 수정하지 않는다(5단계).
-- 시험: PostgreSQL에서 서비스·HTTP 11건 추가, 응답은 WorkCommandView·WorkView·WorkPage·Problem 스키마로 검증. 기존 `dev.py test r03-app` 272건 중 1건(SQLite 동시 확정 시험)이 부하에서 한 번 실패했고 단독 3회 재실행은 통과했다. 이번 변경과 무관한 기존 코드의 타이밍 불안정으로 보며 삭제 대상이다.
+- 시험: PostgreSQL에서 서비스·HTTP 11건 추가, 응답은 WorkCommandView·WorkView·WorkPage·Problem 스키마로 검증. 기존 `dev.py test r03-app` 272건 중 1건(SQLite 동시 확정 시험)이 부하에서 한 번 실패했고 단독 3회 재실행은 통과했다. 이번 변경과 무관한 기존 코드의 타이밍 불안정으로 본다.
 - 미완: ReviewView의 승인 기준(basis)·출처(provenance)는 R02 응답을 그대로 저장한다. 플랫폼·목표 목록 조회 전용 API는 계약의 40개 경로에 없어 만들지 않았다. 외부 계정·대상 소유권 검증은 존재·연결 상태·환경·플랫폼 일치만 확인하며 정확 대상(EXISTING target) 검증은 6단계(A19~A24)에서 한다.
 - 재현: `uv run --locked --python 3.12 --group app --with 'psycopg[binary]==3.2.10' --with jsonschema python product/lesson-registration/tests/modules/app/postgres/test_works.py -v`
 
