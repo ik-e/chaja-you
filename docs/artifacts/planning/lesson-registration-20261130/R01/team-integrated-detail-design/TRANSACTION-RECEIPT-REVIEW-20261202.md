@@ -66,3 +66,8 @@ R02/R03: 동작별 실제 SQL read/write/row lock 집합, 정확 key/digest/rece
 - A27 exact terminal kind and pending branch
 - A29 exact terminal kind and pending branch
 공식 JSON Schema 전체 평가, 실제 DB/HTTP/browser/provider, SQL lock set 및 제품 수용 시험은 미실행. 새 물리 관계/컬럼/경로 없음(9/97, 40, 7 TX). 제품/main 미변경.
+
+## 커밋 후 재조회 검증
+582ddac791cc1739f0881ba81b7cc14a5913fff0의 실제 GitHub contract/exchange 및 기록 재조회. 21종/7TX 매핑과 브랜치 head 확인. 좁은 JSON Schema 키워드 평가기: 4×4 terminal receipt 교차 입력 16건(정확 종류 4 허용, 다른 종류 12 거절), 각 경로 Pending 4건, A15 DRAFT_SAVE 64/65 및 WORK_CREATE 256/257 경계 4건, 총 24/24 통과. format 및 전체 JSON Schema 구현/제품 시험 아님. 이 결과는 앞 13개 정적 검사와 별개.
+
+팀 tip 재확인: R02 `2ae86c2`, R03 `d36ef02`, R04 `27fc6e6`, R05 설계 `a090852b`; main `16b76dc`는 가이드 원문 보존 변경. 기존 종합 검토 근거와 비교했으며 직접 IF ACK 또는 실제 수용 완료를 이 기록만으로 추정하지 않음.
