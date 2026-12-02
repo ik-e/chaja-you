@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>중간 발표 시연 준비 문서 작성 가이드</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --ink:#161a33; --muted:#5b6175; --soft:#8a8fa3; --line:#e7e4f0;
+  --p:#6d3fe0; --p2:#8b5cf6; --pl:#f4f0ff; --pll:#faf8ff;
+  --g:#14915a; --gl:#e8f7ef; --r:#d63c3c; --rl:#fdeeee; --o:#e08a1e; --ol:#fff5e6;
+  --b:#2563eb; --z:1;
+  --sans:"Pretendard","Pretendard Variable","Apple SD Gothic Neo","Noto Sans CJK KR","Noto Sans KR","Malgun Gothic",sans-serif;
+  --mono:"JetBrains Mono","D2Coding","SF Mono",Menlo,Consolas,"Noto Sans Mono CJK KR",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--sans);color:var(--ink);background:#e9e8ef;-webkit-print-color-adjust:exact;print-color-adjust:exact;word-break:keep-all}
+.deck{display:flex;flex-direction:column;align-items:center;gap:24px;padding:24px 0}
+.slide{width:960px;height:540px;position:relative;overflow:hidden;background:#fff;padding:32px 48px 0;box-shadow:0 6px 24px rgba(22,26,51,.12);zoom:var(--z)}
+.kicker{font-size:11px;font-weight:700;color:var(--p);letter-spacing:.14em}
+h2{font-size:25px;line-height:1.25;margin:6px 0 4px;font-weight:800;letter-spacing:-.02em}
+.lead{font-size:12.5px;color:var(--muted);margin:0 0 14px;line-height:1.5}
+.foot{position:absolute;left:48px;right:48px;bottom:16px;display:flex;justify-content:space-between;font-size:10px;color:var(--soft)}
+.ref{position:absolute;left:48px;right:48px;bottom:38px;font-size:10px;color:var(--muted);line-height:1.5}
+.ref b{color:var(--b);font-weight:600}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
+.card h4{margin:0 0 7px;font-size:13px;font-weight:800}
+.tip{background:var(--pl);border-left:4px solid var(--p2);border-radius:8px;padding:9px 14px;font-size:12px;line-height:1.55}
+.tip .tag{display:inline-block;background:#fff;color:var(--p);font-weight:800;font-size:10.5px;border-radius:4px;padding:1px 6px;margin-right:6px}
+.warn{background:var(--ol);border-left-color:var(--o)}
+.warn .tag{color:var(--o)}
+ul.dot{margin:0;padding:0;list-style:none}
+ul.dot li{position:relative;padding-left:14px;font-size:12px;line-height:1.55;margin:3px 0}
+ul.dot li::before{content:"";position:absolute;left:2px;top:7px;width:5px;height:5px;border-radius:50%;background:var(--p2)}
+ul.dot.chk li{padding-left:0}ul.dot.chk li::before{display:none}
+ul.dot.g li::before{background:var(--g)} ul.dot.r li::before{background:var(--r)}
+table.t{width:100%;border-collapse:collapse;font-size:11.5px}
+table.t th{background:#f3f2f8;text-align:left;padding:6px 10px;font-weight:700;color:#2b2f48}
+table.t td{padding:5px 10px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.45}
+.mono,code{font-family:var(--mono);font-size:.94em}
+code{background:#f3f2f8;border-radius:4px;padding:0 4px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--pl);color:var(--p)}
+.pill.g{background:var(--gl);color:var(--g)}.pill.r{background:var(--rl);color:var(--r)}.pill.o{background:var(--ol);color:var(--o)}
+.num{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--p);color:#fff;font-size:11px;font-weight:800;flex:none}
+.small{font-size:11px;color:var(--muted)}
+.muted{color:var(--muted)}
+.hl{background:linear-gradient(transparent 58%,#e6dcff 58%);font-weight:700}
+pre.code{margin:0;background:#171a2e;color:#e6e6f0;border-radius:10px;padding:12px 14px;font-family:var(--mono);font-size:10.4px;line-height:1.55;white-space:pre;overflow:hidden}
+pre.code .c{color:#8a90b0}.code .k{color:#c3a6ff}.code .s{color:#9ee6b8}.code .f{color:#ffd28a}
+/* cover */
+.cover{background:linear-gradient(135deg,#1b2038 0%,#2a2350 55%,#4a2a86 100%);color:#fff;padding:52px 64px}
+.cover .kicker{color:#c8b6ff}
+.cover h1{font-size:40px;line-height:1.28;margin:58px 0 18px;font-weight:800;letter-spacing:-.02em}
+.cover .sub{font-size:16px;line-height:1.7;color:#e6e1fa}
+.cover .meta{position:absolute;left:64px;bottom:44px;font-size:11.5px;line-height:1.7;color:#cfc8ea}
+.cover .pg{position:absolute;right:48px;bottom:20px;font-size:10px;color:#a9a2c8}
+/* section slide */
+.sec{background:linear-gradient(135deg,#1b2038 0%,#2e2556 60%,#4a2a86 100%);color:#fff;padding:0 64px;display:flex;flex-direction:column;justify-content:center}
+.sec .kicker{color:#c8b6ff}
+.sec h2{font-size:32px;color:#fff;margin:12px 0 10px}
+.sec p{color:#ddd6f6;font-size:14px;line-height:1.7;margin:0}
+.sec .foot{color:#a9a2c8}
+/* timeline */
+.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tl .card{padding:11px 12px}
+.tl .when{font-size:10.5px;font-weight:700;color:var(--soft)}
+.tl .what{font-size:13.5px;font-weight:800;margin:4px 0 3px}
+.tl .card.on{border:2px solid var(--p2);background:var(--pll)}
+.tl .card.on .when{color:var(--p)}
+/* trace */
+table.trace td{font-size:11px;padding:4px 9px}
+table.trace td.n{font-family:var(--mono);font-weight:700;color:var(--p)}
+table.trace tr.bad td{background:#fff8f0}
+table.trace tr.end td{background:var(--gl)}
+
+/* ===== slideshow mode ===== */
+body.show{background:#0f1020;overflow:hidden}
+body.show .deck{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:0;gap:0}
+body.show .slide{display:none;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+body.show .slide.active{display:block;animation:fadein .25s ease}
+body.show .slide.sec.active{display:flex}
+@keyframes fadein{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}
+.nav{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:none;align-items:center;gap:6px;background:rgba(22,24,44,.88);color:#e6e1fa;border-radius:999px;padding:6px 10px;font:600 12px var(--sans);z-index:10;transition:opacity .3s;backdrop-filter:blur(6px)}
+body.show .nav{display:flex}
+body.show.idle .nav{opacity:0}
+.nav button{all:unset;cursor:pointer;padding:4px 9px;border-radius:999px;font-size:13px;line-height:1}
+.nav button:hover{background:rgba(255,255,255,.14)}
+.nav .cnt{min-width:58px;text-align:center;font-variant-numeric:tabular-nums}
+.bar{position:fixed;left:0;top:0;height:3px;background:linear-gradient(90deg,#8b5cf6,#c3a6ff);z-index:10;display:none;transition:width .25s}
+body.show .bar{display:block}
+.help{position:fixed;inset:0;background:rgba(10,10,25,.72);display:none;align-items:center;justify-content:center;z-index:20}
+.help.on{display:flex}
+.help .box{background:#fff;color:var(--ink);border-radius:14px;padding:22px 26px;font:13px/1.9 var(--sans);min-width:320px}
+.help kbd{font-family:var(--mono);background:#f3f2f8;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:11.5px}
+.scrollbtn{position:fixed;right:16px;top:14px;z-index:10;all:unset;cursor:pointer;background:#2a2350;color:#fff;font:600 12px var(--sans);padding:7px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+body.show .scrollbtn{display:none}
+
+@media print{
+  .nav,.bar,.help,.scrollbtn{display:none!important}
+  body.show{overflow:visible}
+  body.show .deck{position:static;display:block}
+  body.show .slide{display:block!important;animation:none}
+  body.show .slide.sec{display:flex!important}
+  body{background:none}
+  .deck{padding:0;gap:0;display:block}
+  .slide{box-shadow:none;zoom:1;page-break-after:always;break-after:page}
+  @page{size:960px 540px;margin:0}
+}
+</style>
+</head>
+<body>
+<div class="deck">
+<!-- 01 COVER -->
+<section class="slide cover">
+  <div class="kicker">최종 프로젝트 · 중간 발표 · 12/08 (화)</div>
+  <h1>중간 발표<br>시연 준비 문서</h1>
+  <div class="sub">사용자 흐름 한 건을 정하고, 어디까지 실제로 되는지<br>여섯 칸으로 미리 적어 두는 방법</div>
+  <div class="meta">설명 15분 + 팀 작성 15분 · 순서표가 이미 있는 팀은 기존 문서에 보완 · 사례는 교육용 가상 예시<br>AI 애플리케이션 개발 과정 · 최종 프로젝트 중간 발표 준비 자료</div>
+  <div class="pg">01 / 17</div>
+</section>
+
+<!-- 02 AGENDA -->
+<section class="slide">
+  <div class="kicker">00 · 오늘의 흐름</div>
+  <h2>여섯 칸만 적으면 시연 준비가 끝난다</h2>
+  <p class="lead">새 산출물을 하나 더 만드는 게 아니라, 발표 당일 흔들리지 않도록 <b>이미 한 일을 한 장으로 정리</b>하는 문서입니다.</p>
+  <div class="grid g3" style="margin-top:4px">
+    <div class="card"><span class="num">1</span> <b style="font-size:13px">사용자 흐름 한 건</b><div class="small" style="margin-top:6px;line-height:1.5">무엇을 처음부터 끝까지 보여 주나</div></div>
+    <div class="card"><span class="num">2</span> <b style="font-size:13px">완료 기준</b><div class="small" style="margin-top:6px;line-height:1.5">무엇이 화면에 보이면 “됐다”고 말하나</div></div>
+    <div class="card"><span class="num">3</span> <b style="font-size:13px">실행 커밋 · 환경</b><div class="small" style="margin-top:6px;line-height:1.5">어떤 코드를 어디서 돌리나</div></div>
+    <div class="card"><span class="num">4</span> <b style="font-size:13px">실제 · 모의 구간</b><div class="small" style="margin-top:6px;line-height:1.5">어디까지 진짜이고 어디가 대역인가</div></div>
+    <div class="card"><span class="num">5</span> <b style="font-size:13px">실패 시 대체 장면</b><div class="small" style="margin-top:6px;line-height:1.5">멈추면 무엇을 대신 보여 주나</div></div>
+    <div class="card"><span class="num">6</span> <b style="font-size:13px">마지막 리허설 결과</b><div class="small" style="margin-top:6px;line-height:1.5">발표와 같은 조건에서 몇 번 성공했나</div></div>
+  </div>
+  <div class="card" style="margin-top:14px;background:var(--pll);display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center">
+    <div style="font-size:13px;font-weight:800;color:var(--p)">+ 꼭 나눠 적기</div>
+    <div style="font-size:12.5px;line-height:1.6"><b>첫 시연에서 확인한 범위</b>와 <b>제품 MVP 전체의 완료 여부</b>는 다른 질문입니다. 둘을 나눠 적으면 “다 됐나요?”라는 질문에 정확하게 답할 수 있습니다. (04 · 09장)</div>
+  </div>
+  <div class="foot"><span>중간 발표 시연 준비 문서 · 최종 프로젝트</span><span>02 / 17</span></div>
+</section>
+
+<!-- 03 WHERE -->
+<section class="slide">
+  <div class="kicker">01 · 이 문서의 자리</div>
+  <h2>중간 발표는 “핵심 기능 하나가 안정적으로 도는가”를 본다</h2>
+  <p class="lead">지금까지 쓴 설계서 · 결과서는 <b>무엇을 만들었나</b>, 이 문서는 <b>그중 무엇을 어떻게 보여 주나</b>입니다.</p>
+  <div class="tl">
+    <div class="card"><div class="when">STEP3 · 11/27</div><div class="what">상태 전이 그래프 설계서</div><div class="small">에이전트 흐름</div></div>
+    <div class="card"><div class="when">STEP3 · 12/04</div><div class="what">자기 성찰 테스트 결과서</div><div class="small">보정 루프 시험</div></div>
+    <div class="card on"><div class="when">12/08 (화) ← 이번</div><div class="what">중간 발표</div><div class="small">시연 준비 문서로 대비</div></div>
+    <div class="card"><div class="when">STEP4 · 12/11 이후</div><div class="what">협업 · Auto-Healing</div><div class="small">MVP 나머지</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h4>중간 발표에서 보는 것</h4><ul class="dot"><li>기획 · 구현 · 기술 · 발표 역량 (중간 · 최종 공통)</li><li><b>현실적인 계획</b> — 남은 기간에 무엇을 끝낼지</li><li><b>핵심 기능 1개 이상의 안정적인 시연</b></li></ul></div>
+    <div class="card"><h4>이 문서가 막아 주는 것</h4><ul class="dot"><li>당일 서버 · 키 · 네트워크 문제로 시연 중단</li><li>모의 데이터를 실제처럼 말해 신뢰를 잃는 일</li><li>“어디까지 됐나요?”에 답이 흐려지는 일</li></ul></div>
+  </div>
+  <div class="tip" style="margin-top:12px"><span class="tag">범위</span>발표 시간 · 배점은 매니저 안내를 따릅니다. 이 자료는 원문에 없는 배점이나 새 공식 제출물을 추가하지 않습니다.</div>
+  <div class="ref">근거: <b>매니저 공통 가이드 1.3</b>(발표 평가 — 중간에는 현실적인 계획과 핵심 기능 1개 이상의 안정적인 시연) · 실제 일정은 대시보드 기준</div>
+  <div class="foot"><span>중간 발표 시연 준비 문서 · 최종 프로젝트</span><span>03 / 17</span></div>
+</section>
+
+<!-- 04 SCOPE vs MVP -->
+<section class="slide">
+  <div class="kicker">02 · 가장 중요한 구분</div>
+  <h2>“시연에서 확인한 것”과 “MVP가 다 된 것”은 다르다</h2>
+  <p class="lead">모델하우스 한 칸을 보여 줬다고 아파트 단지가 완공된 것은 아닙니다. 둘 다 사실대로, <b>따로</b> 적습니다.</p>
+  <div class="grid g2">
+    <div class="card" style="background:var(--pll);border-color:#d9ccff">
+      <span class="pill">첫 시연에서 확인한 범위</span>
+      <h4 style="margin-top:8px">“오늘 이 흐름은 끝까지 됩니다”</h4>
+      <ul class="dot"><li>사용자 흐름 <b>한 건</b>의 단계들</li><li>발표와 같은 커밋 · 환경에서 리허설로 확인</li><li>실제 구간과 모의 구간이 표시됨</li></ul>
+      <div class="small" style="margin-top:8px">질문: <b>“지금 보신 것 중 무엇이 진짜인가?”</b></div>
+    </div>
+    <div class="card" style="background:#f8fdfa;border-color:#bfe6d2">
+      <span class="pill g">제품 MVP 전체의 완료 여부</span>
+      <h4 style="margin-top:8px">“전체 계획 중 여기까지 왔습니다”</h4>
+      <ul class="dot g"><li>기획서의 MVP 기능 <b>전체 목록</b></li><li>기능마다 완료 · 부분 · 미착수</li><li>남은 기능은 언제 · 누가 끝내나</li></ul>
+      <div class="small" style="margin-top:8px">질문: <b>“최종까지 무엇이 남았나?”</b></div>
+    </div>
+  </div>
+  <table class="t" style="margin-top:14px">
+    <tr><th style="width:45%">흐린 말</th><th>나눠 쓴 말 (가상 예시)</th></tr>
+    <tr><td style="color:var(--r)">“MVP 거의 완성했습니다.”</td><td style="color:var(--g)">“로그인 → 장애 선택 → AI 진단 → 근거 확인 흐름 1건을 배포 서버에서 확인했습니다. MVP 기능 7개 중 3개 완료, 2개 부분, 2개 미착수입니다.”</td></tr>
+    <tr><td style="color:var(--r)">“자동 복구도 됩니다.”</td><td style="color:var(--g)">“복구 승인 화면까지 있고, 실제 재시작은 모의 응답입니다. 실제 연동은 12/18 목표입니다.”</td></tr>
+  </table>
+  <div class="foot"><span>중간 발표 시연 준비 문서 · 최종 프로젝트</span><span>04 / 17</span></div>
+</section>
+
+<!-- 05 SIX CELLS -->
+<section class="slide">
+  <div class="kicker">03 · 여섯 칸 한눈에</div>
+  <h2>칸마다 한두 줄이면 충분하다</h2>
+  <p class="lead">길게 쓰는 문서가 아닙니다. 발표 전날 팀원 누구나 이 한 장을 보고 같은 시연을 재현할 수 있으면 됩니다.</p>
+  <table class="t">
+    <tr><th style="width:36px">칸</th><th style="width:140px">이름</th><th style="width:250px">답할 질문</th><th>다 쓴 모습 (가상 예시)</th></tr>
+    <tr><td><b>1</b></td><td>사용자 흐름 한 건</td><td>누가, 무엇을 위해, 어떤 순서로?</td><td>운영자가 장애 INC-104를 골라 AI 진단 근거를 확인 (5단계)</td></tr>
+    <tr><td><b>2</b></td><td>완료 기준</td><td>단계마다 무엇이 보이면 성공?</td><td>④ 진단 결과에 근거 로그 ID 1개 이상 표시</td></tr>
+    <tr><td><b>3</b></td><td>실행 커밋 · 환경</td><td>어떤 코드를, 어디서, 어떤 설정으로?</td><td><code>demo-1208</code> 태그 · <code>a1b2c3d</code> · EC2 · 이미지 VERSION 261207-1530</td></tr>
+    <tr><td><b>4</b></td><td>실제 · 모의 구간</td><td>단계마다 진짜인가, 대역인가?</td><td>LLM 호출 실제 / 장애 데이터 · 로그 조회 Tool 모의</td></tr>
+    <tr><td><b>5</b></td><td>실패 시 대체 장면</td><td>어디서 멈추면 무엇을 보여 주나?</td><td>진단 30초 무응답 → 리허설 녹화 영상 02:10 지점</td></tr>
+    <tr><td><b>6</b></td><td>마지막 리허설 결과</td><td>같은 조건에서 몇 번 중 몇 번?</td><td>12/07 · 3회 중 3회 성공 · 시연 4분 50초</td></tr>
+    <tr style="background:var(--pll)"><td><b>+</b></td><td>범위 vs MVP</td><td>시연 범위와 전체 진척을 나눠서</td><td>시연 확인 4개 기능 / MVP 7개 중 완료 3 · 부분 2 · 미착수 2</td></tr>
+  </table>
+  <div class="tip" style="margin-top:12px"><span class="tag">쓰는 순서</span>1 → 2 (무엇을 보여 줄지) → 4 → 5 (어디가 약한지) → 3 (코드 고정) → 리허설 → 6. 리허설은 3을 고정한 <b>뒤에</b> 합니다.</div>
+  <div class="foot"><span>중간 발표 시연 준비 문서 · 최종 프로젝트</span><span>05 / 17</span></div>
+</section>
+
+<!-- 06 SECTION -->
+<section class="slide sec">
+  <div class="kicker">PART 2 · 칸 채우기</div>
+  <h2>무엇을 보여 주고, 어떻게 무너지지 않게 하나</h2>
+  <p>예시는 지난 자료와 같은 <b>교육용 예시(기업용 인프라 장애 진단 · 가상)</b>입니다.<br>팀은 자기 주제의 흐름과 값으로 바꿔 적습니다.</p>
+  <div class="foot"><span>중간 발표 시연 준비 문서 · 최종 프로젝트</span><span>06 / 17</span></div>
+</section>
+
+<!-- 07 FLOW -->
+<section class="slide">
+  <div class="kicker">04 · 1칸 사용자 흐름 한 건</div>
+  <h2>기능 투어가 아니라, 한 사람의 한 가지 일을 끝까지</h2>
+  <p class="lead">“로그인 화면, 목록 화면, 설정 화면…”을 차례로 보여 주는 대신, <b>한 사용자가 한 가지 목적을 이루는 과정</b>을 처음부터 끝까지 보여 줍니다.</p>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:4px">
+    <div class="card" style="padding:10px"><span class="num">1</span><div style="font-weight:800;font-size:12.5px;margin:6px 0 3px">운영자 로그인</div><div class="small">UI-01</div></div>
+    <div class="card" style="padding:10px"><span class="num">2</span><div style="font-weight:800;font-size:12.5px;margin:6px 0 3px">장애 INC-104 선택</div><div class="small">UI-02 대시보드</div></div>
+    <div class="card" style="padding:10px"><span class="num">3</span><div style="font-weight:800;font-size:12.5px;margin:6px 0 3px">AI 진단 실행</div><div class="small">UI-03 스트리밍</div></div>
+    <div class="card" style="padding:10px"><span class="num">4</span><div style="font-weight:800;font-size:12.5px;margin:6px 0 3px">진단 근거 확인</div><div class="small">근거 로그 · 보정 1회</div></div>
+    <div class="card" style="padding:10px"><span class="num">5</span><div style="font-weight:800;font-size:12.5px;margin:6px 0 3px">결과 저장 · 이력</div><div class="small">UI-05 작업 이력</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h4>흐름을 고르는 기준</h4><ul class="dot"><li>기획서의 <b>핵심 사용자 문제</b>를 푸는 흐름인가</li><li>입력부터 결과까지 <b>끊기지 않고</b> 이어지는가</li><li>리허설에서 <b>여러 번 연속 성공</b>했는가</li><li>3~5분 안에 보여 줄 수 있는 길이인가</li></ul></div>
+    <div class="card"><h4>한 줄로 적는 틀</h4>
+      <div style="font-size:12px;line-height:1.7;background:#f6f5fb;border-radius:8px;padding:9px 11px">“<b>[누가]</b>가 <b>[무엇을 위해]</b> <b>[입력]</b>을 넣으면, <b>[에이전트가 하는 일]</b>을 거쳐 <b>[결과]</b>를 받는다.”</div>
+      <div class="small" style="margin-top:8px;line-height:1.55">예: 운영자가 장애 원인을 알기 위해 INC-104를 고르면, 진단 에이전트가 로그를 조회 · 검증해 근거 있는 원인 후보를 보여 준다.</div>
+    </div>
+  </div>
+  <div class="tip" style="margin-top:12px"><span class="tag">팁</span>흐름은 <b>한 건</b>이 원칙입니다. 시간이 남으면 보여 줄 “보너스 장면”은 따로 적되, 리허설에서 성공한 것만 넣습니다.</div>
+  <div class="ref">참고: <b>주요 산출물 문서 10</b>(시연 시나리오 · 화면 ID 예시) · 화면 ID는 팀 화면 명세와 같은 번호를 씁니다.</div>
+  <div class="foot"><span>중간 발표 시연 준비 문서 · 최종 프로젝트</span><span>07 / 17</span></div>
+</section>
+
+<!-- 08 DONE CRITERIA -->
+<section class="slide">
+  <div class="kicker">05 · 2칸 완료 기준</div>
+  <h2>“됐다”를 화면에 보이는 것으로 정한다</h2>
+  <p class="lead">완료 기준은 보는 사람이 <b>눈으로 확인할 수 있는 것</b>이어야 합니다. “정상 동작”은 기준이 아니고, “근거 로그 ID가 표시된다”가 기준입니다.</p>
+  <table class="t">
+    <tr><th style="width:40px">단계</th><th style="width:170px">흐름</th><th>성공으로 보는 것 (화면 · 로그)</th><th style="width:170px">확인 방법</th></tr>
+    <tr><td><b>1</b></td><td>운영자 로그인</td><td>대시보드로 이동, 우측 상단에 운영자 이름 표시</td><td>화면</td></tr>
+    <tr><td><b>2</b></td><td>장애 INC-104 선택</td><td>상세에 장애 ID · 발생 시각 · 현재 상태 표시</td><td>화면</td></tr>
+    <tr><td><b>3</b></td><td>AI 진단 실행</td><td>10초 안에 첫 스트리밍 글자, 노드 진행 표시가 바뀜</td><td>화면 + 스톱워치</td></tr>
+    <tr><td><b>4</b></td><td>진단 근거 확인</td><td>원인 후보 · 신뢰도 · <b>근거 로그 ID 1개 이상</b>, 보정 횟수 표시</td><td>화면 + 추적 ID</td></tr>
+    <tr><td><b>5</b></td><td>결과 저장 · 이력</td><td>작업 이력에 같은 장애 ID로 1건 추가</td><td>화면 + DB 조회</td></tr>
+  </table>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h4>좋은 완료 기준의 조건</h4><ul class="dot"><li><b>관찰 가능</b> — 화면이나 로그에 보인다</li><li><b>하나의 답</b> — 된 것 / 안 된 것이 갈린다</li><li><b>시간이 있다면 숫자</b> — “빠르게” 대신 “10초 안”</li></ul></div>
+    <div class="tip" style="display:flex;align-items:center"><div><span class="tag">연결</span>4단계 기준은 지난주 <b>자기 성찰 결과서</b>의 합격 기준(근거 포함)과 같은 말로 씁니다. 문서끼리 기준이 다르면 질문을 받습니다.</div></div>
+  </div>
+  <div class="foot"><span>중간 발표 시연 준비 문서 · 최종 프로젝트</span><span>08 / 17</span></div>
+</section>
+
+<!-- 09 SCOPE TABLE -->
+<section class="slide">
+  <div class="kicker">06 · 범위 vs MVP 표</div>
+  <h2>기능 목록 하나에 두 개의 열을 붙인다</h2>
+  <p class="lead">기획서의 MVP 기능 목록을 그대로 가져와 <b>“첫 시연에서 확인”</b>과 <b>“MVP 상태”</b> 열을 따로 채웁니다. 한 표로 두 질문에 답할 수 있습니다.</p>
+  <div style="display:grid;grid-template-columns:1.45fr 1fr;gap:14px">
+    <table class="t">
+      <tr><th>MVP 기능 (기획서)</th><th style="background:#ebe4ff;width:92px">첫 시연 확인</th><th style="background:#dff3e8;width:84px">MVP 상태</th><th>남은 일 · 목표</th></tr>
+      <tr><td>로그인 · JWT 세션</td><td style="background:var(--pll)">✓ 실제</td><td><span class="pill g">완료</span></td><td class="small">—</td></tr>
+      <tr><td>장애 목록 · 상세</td><td style="background:var(--pll)">✓ 모의 데이터</td><td><span class="pill g">완료</span></td><td class="small">실제 수집 연동 12/18</td></tr>
+      <tr><td>AI 진단 (단일 에이전트)</td><td style="background:var(--pll)">✓ 실제 LLM</td><td><span class="pill g">완료</span></td><td class="small">—</td></tr>
+      <tr><td>자기 성찰 루프</td><td style="background:var(--pll)">✓ 1회 보정</td><td><span class="pill o">부분</span></td><td class="small">상한 도달 이관 화면</td></tr>
+      <tr><td>스트리밍 진행 표시</td><td style="background:var(--pll)">— (시연 외)</td><td><span class="pill o">부분</span></td><td class="small">노드별 상태 표시</td></tr>
+      <tr><td>복구 승인 · 실행 (협업)</td><td style="background:var(--pll)">—</td><td><span class="pill r">미착수</span></td><td class="small">STEP4 12/11~</td></tr>
+      <tr><td>Auto-Healing · 배포 자동화</td><td style="background:var(--pll)">—</td><td><span class="pill r">미착수</span></td><td class="small">STEP4~5</td></tr>
+    </table>
+    <div>
+      <div class="card">
+        <h4>두 숫자를 따로 말한다 (가상)</h4>
+        <div class="small" style="margin:6px 0 4px">첫 시연에서 확인한 기능</div>
+        <div style="display:flex;height:22px;border-radius:6px;overflow:hidden;font-size:10.5px;font-weight:700;color:#fff;line-height:22px;text-align:center"><div style="flex:4;background:#6d3fe0">시연 확인 4</div><div style="flex:3;background:#c9c4dc;color:#4b5070">시연 밖 3</div></div>
+        <div class="small" style="margin:10px 0 4px">MVP 전체 진척 (7개)</div>
+        <div style="display:flex;height:22px;border-radius:6px;overflow:hidden;font-size:10.5px;font-weight:700;color:#fff;line-height:22px;text-align:center"><div style="flex:3;background:#14915a">완료 3</div><div style="flex:2;background:#e08a1e">부분 2</div><div style="flex:2;background:#d63c3c">미착수 2</div></div>
+      </div>
+      <div class="tip warn" style="margin-top:10px"><span class="tag">주의</span>“시연 확인 ✓”이어도 <b>MVP 상태는 부분</b>일 수 있습니다 (자기 성찰 루프). 보여 준 경로만 됐고, 다른 경로(상한 도달)는 아직이기 때문입니다.</div>
+    </div>
+  </div>
+  <div class="foot"><span>중간 발표 시연 준비 문서 · 최종 프로젝트</span><span>09 / 17</span></div>
+</section>
+
+<!-- 10 COMMIT ENV -->
+<section class="slide">
+  <div class="kicker">07 · 3칸 실행 커밋 · 환경</div>
+  <h2>“어제는 됐는데요”를 막는 다섯 줄</h2>
+  <p class="lead">시연은 <b>특정 커밋을 특정 환경에서</b> 돌린 결과입니다. 그 조합을 적어 두고, 리허설 뒤에는 바꾸지 않습니다.</p>
+  <div style="display:grid;grid-template-columns:1fr 1.05fr;gap:14px">
+    <table class="t">
+      <tr><th style="width:96px">항목</th><th>적는 값 (가상 예시)</th></tr>
+      <tr><td><b>커밋</b></td><td><code>a1b2c3d</code> · 태그 <code>demo-1208</code> · 브랜치 main</td></tr>
+      <tr><td><b>실행 위치</b></td><td>AWS EC2 1대 (팀 VM) · 접속 주소 (팀 URL)</td></tr>
+      <tr><td><b>이미지</b></td><td><code>t1-be</code> · <code>t1-agents</code> VERSION <code>261207-1530</code></td></tr>
+      <tr><td><b>설정</b></td><td><code>.env</code> 키 <b>이름만</b> (LLM_API_KEY, DB_URL …) · 값은 적지 않음</td></tr>
+      <tr><td><b>모델 · 데이터</b></td><td>LLM 모델명 · 버전, 프롬프트 v1.2, 시드 데이터 장애 30건</td></tr>
+      <tr><td><b>발표 장비</b></td><td>강의실 노트북 · 브라우저 · 네트워크 (강의실 Wi-Fi / 핫스폿)</td></tr>
+    </table>
+    <div>
+      <div class="small" style="font-weight:700;margin-bottom:5px">값을 확인하고 고정하는 명령 (예시)</div>
+<pre class="code" style="font-size:10.4px"><span class="c"># 지금 돌고 있는 코드가 어느 커밋인가</span>
+git rev-parse --short HEAD
+
+<span class="c"># 시연 커밋에 이름표 붙이기 → 저장소에 올리기</span>
+git tag demo-1208
+git push origin demo-1208
+
+<span class="c"># 서버에서 돌고 있는 이미지 버전</span>
+cat docker/images/*/VERSION
+docker compose -f docker/compose/compose.yml ps</pre>
+      <div class="tip" style="margin-top:10px"><span class="tag">코드 동결</span>마지막 리허설에 쓴 커밋을 태그로 고정합니다. 그 뒤 고칠 게 생기면 <b>고친 다음 리허설을 다시</b> 합니다.</div>
+    </div>
+  </div>
+  <div class="tip warn" style="margin-top:12px"><span class="tag">보안</span>문서 · 화면 공유 · 터미널에 API 키나 비밀번호가 보이지 않게 합니다. 시연 전 브라우저 자동 완성 · 열린 탭도 정리하세요.</div>
+  <div class="foot"><span>중간 발표 시연 준비 문서 · 최종 프로젝트</span><span>10 / 17</span></div>
+</section>
+
+<!-- 11 REAL MOCK -->
+<section class="slide">
+  <div class="kicker">08 · 4칸 실제 · 모의 구간</div>
+  <h2>어디까지 진짜인지 먼저 말하면 신뢰가 올라간다</h2>
+  <p class="lead">중간 발표에서 모의 구간이 있는 건 자연스럽습니다. 문제는 모의를 <b>실제처럼 말하는 것</b>입니다. 단계마다 실제 · 모의 · 녹화를 표시합니다.</p>
+  <table class="t">
+    <tr><th style="width:40px">단계</th><th style="width:150px">흐름</th><th style="width:300px">구간</th><th>모의라면, 무엇을 대신 썼나</th></tr>
+    <tr><td><b>1</b></td><td>로그인</td><td><span class="pill g">실제</span> Supabase Auth · JWT</td><td class="small">—</td></tr>
+    <tr><td><b>2</b></td><td>장애 선택</td><td><span class="pill">실제 API</span> + <span class="pill o">모의 데이터</span></td><td class="small">실제 인프라가 아닌 시드 장애 30건</td></tr>
+    <tr><td><b>3</b></td><td>AI 진단</td><td><span class="pill g">실제</span> LLM 호출 · 워커 실행</td><td class="small">—</td></tr>
+    <tr><td><b>3-1</b></td><td>로그 조회 Tool</td><td><span class="pill o">모의</span> 고정 응답 Tool 서버</td><td class="small">미리 만든 로그 120줄을 돌려주는 mock</td></tr>
+    <tr><td><b>4</b></td><td>근거 확인</td><td><span class="pill g">실제</span> 검증 함수 · 보정 루프</td><td class="small">—</td></tr>
+    <tr><td><b>5</b></td><td>이력 저장</td><td><span class="pill g">실제</span> DB 저장</td><td class="small">—</td></tr>
+  </table>
+  <div class="grid g3" style="margin-top:14px">
+    <div class="card"><h4>화면에도 표시</h4><div class="small" style="line-height:1.55">모의 구간 화면에 작은 <span class="pill o">MOCK</span> 배지나 설명 한 줄을 둡니다. 말로 놓쳐도 화면이 대신 말해 줍니다.</div></div>
+    <div class="card"><h4>말할 한 문장</h4><div class="small" style="line-height:1.55">“여기 로그 조회는 고정 응답을 씁니다. 실제 수집 연동은 12/18 목표입니다.”</div></div>
+    <div class="card"><h4>모의를 줄이는 순서</h4><div class="small" style="line-height:1.55">핵심 기능(에이전트 판단)을 실제로 먼저, 주변(데이터 수집 · 외부 연동)은 그다음에 바꿉니다.</div></div>
+  </div>
+  <div class="foot"><span>중간 발표 시연 준비 문서 · 최종 프로젝트</span><span>11 / 17</span></div>
+</section>
+
+<!-- 12 FALLBACK -->
+<section class="slide">
+  <div class="kicker">09 · 5칸 실패 시 대체 장면</div>
+  <h2>멈출 곳을 미리 알면, 멈춰도 발표는 이어진다</h2>
+  <p class="lead">약한 지점마다 <b>무엇을 대신 보여 줄지, 어떻게 넘어갈지, 무엇이라고 말할지</b>를 적습니다. 전환은 30초 안이 목표입니다.</p>
+  <table class="t">
+    <tr><th style="width:150px">멈출 수 있는 곳</th><th style="width:130px">판단 기준</th><th style="width:210px">대체 장면</th><th>말할 한 문장</th></tr>
+    <tr><td>서버 접속 불가</td><td>주소 열리지 않음</td><td>로컬 노트북의 같은 커밋 실행</td><td class="small">“같은 커밋을 로컬에서 이어 보여 드리겠습니다.”</td></tr>
+    <tr><td>AI 진단 무응답</td><td>30초 동안 첫 글자 없음</td><td>리허설 <b>녹화 영상</b> 02:10 지점</td><td class="small">“12/07 리허설 녹화로 이어 가겠습니다.”</td></tr>
+    <tr><td>LLM 키 · 한도 오류</td><td>오류 화면</td><td>미리 실행해 둔 INC-101 결과 화면</td><td class="small">“미리 실행한 결과 화면입니다.”</td></tr>
+    <tr><td>네트워크 끊김</td><td>모든 요청 실패</td><td>핫스폿 전환 → 안 되면 캡처 슬라이드</td><td class="small">“화면 캡처로 단계를 설명드리겠습니다.”</td></tr>
+  </table>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h4>미리 준비해 둘 것</h4><ul class="dot"><li>마지막 리허설의 <b>녹화 영상</b> (단계별 시각 메모)</li><li>단계별 <b>화면 캡처</b> 슬라이드</li><li>미리 실행해 둔 결과 1건 (다른 장애 ID)</li><li>로컬에서 같은 커밋이 도는 노트북</li></ul></div>
+    <div class="tip warn" style="display:flex;align-items:center"><div><span class="tag">정직하게</span>대체 장면도 <b>“녹화입니다 / 미리 실행한 결과입니다”</b>라고 말합니다. 대체 장면을 실시간처럼 보여 주면 4칸(실제 · 모의)에 적은 내용과 어긋납니다.</div></div>
+  </div>
+  <div class="foot"><span>중간 발표 시연 준비 문서 · 최종 프로젝트</span><span>12 / 17</span></div>
+</section>
+
+<!-- 13 REHEARSAL -->
+<section class="slide">
+  <div class="kicker">10 · 6칸 마지막 리허설 결과</div>
+  <h2>발표와 같은 조건에서 몇 번 중 몇 번 됐나</h2>
+  <p class="lead">리허설은 “해 봤다”가 아니라 <b>3칸의 커밋 · 환경 그대로</b> 돌린 결과입니다. 마지막 회차 기준으로 적고, 실패한 회차도 지우지 않습니다.</p>
+  <div style="display:grid;grid-template-columns:1fr 1.1fr;gap:14px">
+    <table class="t">
+      <tr><th style="width:100px">항목</th><th>기록 (가상 예시)</th></tr>
+      <tr><td><b>일시</b></td><td>12/07 (월) 16:00</td></tr>
+      <tr><td><b>커밋 · 환경</b></td><td><code>demo-1208</code> · EC2 · 강의실 노트북 · 강의실 Wi-Fi</td></tr>
+      <tr><td><b>회차 결과</b></td><td>3회 중 3회 성공 (그 전 리허설 2회 중 1회 실패)</td></tr>
+      <tr><td><b>시연 시간</b></td><td>4분 50초 (가장 긴 단계: 3 진단 40초)</td></tr>
+      <tr><td><b>대체 장면</b></td><td>영상 전환 1회 연습, 22초 걸림</td></tr>
+      <tr><td><b>진행 · 기록</b></td><td>시연자 A · 해설 B · 시간 확인 C</td></tr>
+    </table>
+    <div>
+      <table class="t" style="font-size:11px">
+        <tr><th>발견한 문제</th><th>조치</th><th>다시 확인</th></tr>
+        <tr><td>진단 첫 응답 18초</td><td>발표 직전 다른 장애로 1건 미리 실행</td><td>12/07 · 7초 ✓</td></tr>
+        <tr><td>로그인 후 이전 세션 남음</td><td>시연 계정 로그아웃 순서 추가</td><td>12/07 ✓</td></tr>
+        <tr><td>MOCK 배지 안 보임</td><td>글자 크기 확대</td><td>12/07 ✓</td></tr>
+      </table>
+      <div class="tip" style="margin-top:10px"><span class="tag">규칙</span>마지막 리허설 <b>뒤에 커밋 · 환경이 바뀌면</b> 그 리허설은 무효입니다. 다시 한 번 돌리고 이 칸을 고칩니다.</div>
+      <div class="small" style="margin-top:8px;line-height:1.5">가능하면 발표 장소 · 장비 · 네트워크에서 한 번은 돌립니다. 집에서 된 것과 강의실에서 되는 것은 다릅니다.</div>
+    </div>
+  </div>
+  <div class="foot"><span>중간 발표 시연 준비 문서 · 최종 프로젝트</span><span>13 / 17</span></div>
+</section>
+
+<!-- 14 EXISTING RUN SHEET -->
+<section class="slide">
+  <div class="kicker">11 · 순서표가 이미 있는 팀</div>
+  <h2>새로 쓰지 말고, 기존 순서표에 열과 머리 · 꼬리를 덧붙인다</h2>
+  <p class="lead">리허설 문서처럼 시연 순서표가 이미 있는 팀은 그 문서가 1칸입니다. 아래처럼 <b>빠진 항목만 보완</b>합니다.</p>
+  <div class="card" style="padding:10px 12px;background:#fbfbfd">
+    <div style="font-size:11px;font-weight:800;color:var(--p);margin-bottom:6px">머리에 추가 → 3칸 실행 커밋 · 환경 (5~6줄)</div>
+    <table class="t" style="font-size:11px">
+      <tr><th style="background:#eceaf2;color:#6b7086">순서</th><th style="background:#eceaf2;color:#6b7086">장면 · 화면</th><th style="background:#eceaf2;color:#6b7086">담당 · 말할 내용</th><th style="background:#eceaf2;color:#6b7086">시간</th><th style="background:#ebe4ff">완료 기준 <span class="pill">2칸</span></th><th style="background:#ebe4ff">실제 · 모의 <span class="pill">4칸</span></th><th style="background:#ebe4ff">멈추면 <span class="pill">5칸</span></th></tr>
+      <tr><td class="muted">1</td><td class="muted">(기존 내용)</td><td class="muted">(기존 내용)</td><td class="muted">(기존)</td><td style="background:var(--pll)">화면에 보일 것</td><td style="background:var(--pll)">실제 / 모의</td><td style="background:var(--pll)">대체 장면</td></tr>
+      <tr><td class="muted">2</td><td class="muted">…</td><td class="muted">…</td><td class="muted">…</td><td style="background:var(--pll)">…</td><td style="background:var(--pll)">…</td><td style="background:var(--pll)">…</td></tr>
+    </table>
+    <div style="font-size:11px;font-weight:800;color:var(--p);margin-top:8px">꼬리에 추가 → 6칸 마지막 리허설 결과 + 범위 vs MVP 표</div>
+  </div>
+  <div class="grid g3" style="margin-top:12px">
+    <div class="card"><h4>그대로 두는 것</h4><div class="small" style="line-height:1.55">순서 · 장면 · 담당 · 시간 등 이미 적은 열. 순서표를 다시 쓰지 않습니다.</div></div>
+    <div class="card"><h4>덧붙이는 것</h4><div class="small" style="line-height:1.55">완료 기준 · 실제/모의 · 대체 장면 세 열, 머리의 커밋 · 환경, 꼬리의 리허설 결과.</div></div>
+    <div class="card"><h4>함께 점검할 것</h4><div class="small" style="line-height:1.55">순서표의 “흐름”이 <b>한 건</b>으로 이어지는지. 기능 투어라면 한 건으로 줄입니다.</div></div>
+  </div>
+  <div class="foot"><span>중간 발표 시연 준비 문서 · 최종 프로젝트</span><span>14 / 17</span></div>
+</section>
+
+<!-- 15 TEMPLATE -->
+<section class="slide">
+  <div class="kicker">12 · 한 장 양식</div>
+  <h2>이 칸을 그대로 옮겨 적으면 된다</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;font-size:11.2px;line-height:1.5">
+    <div class="card" style="padding:9px 12px"><b>① 사용자 흐름 한 건</b><div class="muted">[누가]가 [목적]으로 [입력]을 넣으면 [결과]를 받는다<br>단계: 1 ____ → 2 ____ → 3 ____ → 4 ____ → 5 ____</div></div>
+    <div class="card" style="padding:9px 12px"><b>② 완료 기준</b><div class="muted">단계마다: 화면 · 로그에 [무엇]이 보이면 성공<br>시간 기준이 있으면 숫자로 (예: 10초 안)</div></div>
+    <div class="card" style="padding:9px 12px"><b>③ 실행 커밋 · 환경</b><div class="muted">커밋 ____ · 태그 ____ · 실행 위치 ____<br>이미지 VERSION ____ · .env 키 이름 ____ · 발표 장비 ____</div></div>
+    <div class="card" style="padding:9px 12px"><b>④ 실제 · 모의 구간</b><div class="muted">단계별: 실제 / 모의(무엇으로 대신) / 녹화<br>모의 구간 화면 표시: 예 / 아니오</div></div>
+    <div class="card" style="padding:9px 12px"><b>⑤ 실패 시 대체 장면</b><div class="muted">멈출 곳 · 판단 기준 · 대체 장면 · 말할 한 문장<br>영상 파일 위치 ____ · 전환 연습 시간 ____초</div></div>
+    <div class="card" style="padding:9px 12px"><b>⑥ 마지막 리허설 결과</b><div class="muted">일시 ____ · 같은 커밋 · 환경 예/아니오 · __회 중 __회 성공<br>시연 시간 ____ · 발견 문제 → 조치 → 다시 확인</div></div>
+  </div>
+  <div class="card" style="margin-top:10px;padding:9px 12px;background:var(--pll);font-size:11.2px;line-height:1.5"><b>+ 첫 시연 확인 범위 vs MVP 전체</b><div class="muted">MVP 기능 목록 (기획서 그대로) | 첫 시연 확인 (✓ 실제 / ✓ 모의 / —) | MVP 상태 (완료 · 부분 · 미착수) | 남은 일 · 목표일<br>요약 한 줄: “시연에서 __개 기능 확인 / MVP __개 중 완료 __ · 부분 __ · 미착수 __”</div></div>
+  <div class="tip" style="margin-top:10px"><span class="tag">분량</span>한 페이지가 목표입니다. 길어지면 ①의 단계를 줄이세요. 이 양식은 학습용 정리 틀이며 새 공식 제출물이 아닙니다.</div>
+  <div class="foot"><span>중간 발표 시연 준비 문서 · 최종 프로젝트</span><span>15 / 17</span></div>
+</section>
+
+<!-- 16 MISTAKES -->
+<section class="slide">
+  <div class="kicker">13 · 흔한 실수</div>
+  <h2>시연이 무너지는 이유는 대부분 준비 문서에 이미 보인다</h2>
+  <table class="t" style="margin-top:10px">
+    <tr><th style="width:330px">흔한 실수</th><th>이렇게 고친다</th><th style="width:60px">칸</th></tr>
+    <tr><td>기능을 하나씩 다 보여 주는 투어</td><td>한 사용자의 한 가지 일을 끝까지 한 건</td><td>1</td></tr>
+    <tr><td>“잘 동작합니다”가 완료 기준</td><td>화면 · 로그에 보이는 것과 숫자로</td><td>2</td></tr>
+    <tr><td>발표 전날 밤 마지막 커밋</td><td>리허설한 커밋을 태그로 고정, 바꾸면 다시 리허설</td><td>3 · 6</td></tr>
+    <tr><td>API 키가 화면 · 문서에 노출</td><td>키 이름만 적고, 시연 화면 · 탭 정리</td><td>3</td></tr>
+    <tr><td>모의 데이터를 실제처럼 설명</td><td>단계별 실제 · 모의 표시, 화면 배지</td><td>4</td></tr>
+    <tr><td>멈추면 그 자리에서 디버깅 시작</td><td>판단 기준(30초)이 지나면 대체 장면으로</td><td>5</td></tr>
+    <tr><td>녹화 영상을 실시간처럼 보여 줌</td><td>“녹화입니다”라고 말한다</td><td>4 · 5</td></tr>
+    <tr><td>집에서만 리허설</td><td>발표 장비 · 네트워크로 한 번 이상</td><td>6</td></tr>
+    <tr><td>“MVP 거의 완성”</td><td>시연 확인 범위와 MVP 상태를 나눠 숫자로</td><td>+</td></tr>
+  </table>
+  <div class="foot"><span>중간 발표 시연 준비 문서 · 최종 프로젝트</span><span>16 / 17</span></div>
+</section>
+
+<!-- 17 TEAM + CHECK -->
+<section class="slide">
+  <div class="kicker">14 · 팀 작성 15분 · 발표 전 점검</div>
+  <h2>오늘 초안을 쓰고, 리허설 뒤에 6칸을 채운다</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px">
+    <div class="card" style="background:var(--pll)"><h4>팀 작성 순서 (15분)</h4>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;line-height:1.45">
+        <div style="display:flex;gap:8px"><span class="num">1</span><span>보여 줄 사용자 흐름 한 건을 정한다 (순서표가 있으면 그것)</span></div>
+        <div style="display:flex;gap:8px"><span class="num">2</span><span>단계마다 완료 기준과 실제 · 모의를 적는다</span></div>
+        <div style="display:flex;gap:8px"><span class="num">3</span><span>가장 약한 단계 두 곳의 대체 장면을 정한다</span></div>
+        <div style="display:flex;gap:8px"><span class="num">4</span><span>MVP 기능 목록에 “시연 확인 · MVP 상태” 열을 채운다</span></div>
+        <div style="display:flex;gap:8px"><span class="num">5</span><span>리허설 일정과 사용할 커밋 · 장비를 정한다</span></div>
+      </div>
+    </div>
+    <div class="card"><h4>발표 전 점검</h4>
+      <ul class="dot chk" style="font-size:11.8px;line-height:1.8">
+        <li>☐ 흐름이 한 건이고, 단계마다 완료 기준이 있다</li>
+        <li>☐ 커밋 태그 · 환경 · 이미지 버전이 적혀 있다</li>
+        <li>☐ 모의 구간이 문서와 화면에 표시된다</li>
+        <li>☐ 녹화 영상 · 캡처가 발표 장비에 있다</li>
+        <li>☐ 마지막 리허설 뒤 코드 · 환경이 바뀌지 않았다</li>
+        <li>☐ 시연 범위와 MVP 상태를 나눠 말할 수 있다</li>
+        <li>☐ 화면에 API 키 · 비밀번호 · 개인정보가 없다</li>
+      </ul>
+    </div>
+  </div>
+  <div class="tip" style="margin-top:12px">학습용 안내입니다. 새 공식 제출물이나 마감을 추가하지 않습니다. 발표 시간 · 순서 · 제출 요건은 매니저 안내와 대시보드를 따릅니다.</div>
+  <div class="ref">이어서: 12/11 협업 아키텍처 설계서 · 중간 발표 피드백은 범위 vs MVP 표의 “남은 일”에 반영</div>
+  <div class="foot"><span>중간 발표 시연 준비 문서 · 최종 프로젝트</span><span>17 / 17</span></div>
+</section>
+
+</div>
+
+<div class="bar" id="bar"></div>
+<div class="nav" id="nav">
+  <button id="bFirst" title="처음 (Home)">⏮</button>
+  <button id="bPrev" title="이전 (←)">◀</button>
+  <span class="cnt" id="cnt">1 / 17</span>
+  <button id="bNext" title="다음 (→)">▶</button>
+  <button id="bFull" title="전체 화면 (F)">⛶</button>
+  <button id="bGrid" title="스크롤 보기 (Esc)">☰</button>
+  <button id="bHelp" title="단축키 (?)">?</button>
+</div>
+<button class="scrollbtn" id="bShow">▶ 슬라이드 쇼</button>
+<div class="help" id="help"><div class="box">
+  <b style="font-size:15px">단축키</b><br>
+  <kbd>→</kbd> <kbd>Space</kbd> <kbd>PageDown</kbd> 다음 &nbsp; <kbd>←</kbd> <kbd>PageUp</kbd> 이전<br>
+  <kbd>Home</kbd> 처음 &nbsp; <kbd>End</kbd> 마지막 &nbsp; 숫자 + <kbd>Enter</kbd> 해당 장으로<br>
+  <kbd>F</kbd> 전체 화면 &nbsp; <kbd>Esc</kbd> 스크롤 보기 ↔ 슬라이드 쇼<br>
+  화면 오른쪽/왼쪽 클릭 · 스와이프로도 넘길 수 있습니다.<br>
+  <span class="small">인쇄(Ctrl/⌘+P)하면 17장이 모두 PDF로 나옵니다.</span>
+</div></div>
+<script>
+(function(){
+  var B=document.body, S=[].slice.call(document.querySelectorAll('.slide')), n=S.length, i=0, buf='', t;
+  var $=function(id){return document.getElementById(id)};
+  function fit(){
+    var z = B.classList.contains('show')
+      ? Math.min((innerWidth-32)/960,(innerHeight-32)/540)
+      : Math.min(1,(innerWidth-24)/960);
+    document.documentElement.style.setProperty('--z', z);
+  }
+  function go(k){
+    i=Math.max(0,Math.min(n-1,k));
+    S.forEach(function(s,j){s.classList.toggle('active',j===i)});
+    $('cnt').textContent=(i+1)+' / '+n;
+    $('bar').style.width=((i+1)/n*100)+'%';
+    if(B.classList.contains('show')) history.replaceState(null,'','#'+(i+1));
+  }
+  function show(on){
+    B.classList.toggle('show',on);
+    if(on){go(i)} else {history.replaceState(null,'',location.pathname); S[i].scrollIntoView({block:'center'})}
+    fit();
+  }
+  function full(){
+    if(!document.fullscreenElement){(document.documentElement.requestFullscreen||function(){}).call(document.documentElement); if(!B.classList.contains('show')) show(true);}
+    else document.exitFullscreen();
+  }
+  function poke(){B.classList.remove('idle');clearTimeout(t);t=setTimeout(function(){B.classList.add('idle')},2500)}
+  addEventListener('keydown',function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey) return;
+    var k=e.key;
+    if(k==='?'){ $('help').classList.toggle('on'); return; }
+    if($('help').classList.contains('on')&&k==='Escape'){ $('help').classList.remove('on'); return; }
+    if(k==='f'||k==='F'){ full(); return; }
+    if(k==='Escape'){ show(!B.classList.contains('show')); return; }
+    if(!B.classList.contains('show')) return;
+    if(/^[0-9]$/.test(k)){ buf+=k; return; }
+    if(k==='Enter'&&buf){ go(parseInt(buf,10)-1); buf=''; return; }
+    buf='';
+    if(['ArrowRight','ArrowDown','PageDown',' '].indexOf(k)>=0){e.preventDefault();go(i+1)}
+    else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].indexOf(k)>=0){e.preventDefault();go(i-1)}
+    else if(k==='Home') go(0); else if(k==='End') go(n-1);
+    poke();
+  });
+  document.querySelector('.deck').addEventListener('click',function(e){
+    if(!B.classList.contains('show')){ var s=e.target.closest('.slide'); if(s){ i=S.indexOf(s); } return; }
+    if(e.target.closest('a,button')) return;
+    go(e.clientX > innerWidth/3 ? i+1 : i-1);
+  });
+  var x0=null;
+  addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+  addEventListener('touchend',function(e){ if(x0===null||!B.classList.contains('show'))return; var dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>40) go(dx<0?i+1:i-1); x0=null; },{passive:true});
+  addEventListener('mousemove',function(){ if(B.classList.contains('show')) poke(); });
+  $('bFirst').onclick=function(){go(0)}; $('bPrev').onclick=function(){go(i-1)}; $('bNext').onclick=function(){go(i+1)};
+  $('bFull').onclick=full; $('bGrid').onclick=function(){show(false)}; $('bHelp').onclick=function(){$('help').classList.add('on')};
+  $('bShow').onclick=function(){show(true)};
+  $('help').onclick=function(){this.classList.remove('on')};
+  addEventListener('resize',fit);
+  addEventListener('beforeprint',function(){document.documentElement.style.setProperty('--z',1)});
+  addEventListener('afterprint',fit);
+  var h=parseInt((location.hash||'').slice(1),10);
+  i = h>0 ? h-1 : 0;
+  show(true); poke();
+})();
+</script>
+</body>
+</html>
