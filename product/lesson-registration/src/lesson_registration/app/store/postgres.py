@@ -82,12 +82,15 @@ class PostgresStore:
                 raise AppError("NOT_FOUND", "명령 기록을 찾을 수 없습니다.")
             return row
 
-    def execute_command(self, owner, kind, key, payload, scope, operation):
+    def execute_command(self, owner, kind, key, payload, scope, operation, *, stamp=False,
+                        receipt_days=30):
         """Atomically commit one database operation and its historical receipt.
 
         Replays return stored results before invoking resource/version checks in
         operation. Reserved and expired records are returned without execution.
         Current authorization is checked on every call, including replays.
+        With stamp=True the stored receipt also carries command_id, kind, state,
+        confirmed_at and evidence_id (v0.3 ScopedReceipt) and expires_at is set.
         """
         kind, key = command_identity(kind, key)
         if not isinstance(payload, dict) or not isinstance(scope, dict):
@@ -118,9 +121,17 @@ class PostgresStore:
             receipt = operation(conn)
             if not isinstance(receipt, dict):
                 raise ValueError("command operation must return a receipt object")
+            expires = "NULL"
+            if stamp:
+                now = conn.execute("SELECT CURRENT_TIMESTAMP AS now").fetchone()["now"]
+                receipt = {"command_id": str(row["command_id"]), "kind": kind,
+                           "state": "COMMITTED",
+                           "confirmed_at": now.isoformat().replace("+00:00", "Z"),
+                           "evidence_id": str(uuid4()), **receipt}
+                expires = "CURRENT_TIMESTAMP + make_interval(days => %d)" % int(receipt_days)
             conn.execute(
                 "UPDATE command_records SET state='committed',receipt=%s,"
-                "confirmed_at=CURRENT_TIMESTAMP WHERE command_id=%s",
+                "confirmed_at=CURRENT_TIMESTAMP,expires_at=" + expires + " WHERE command_id=%s",
                 (Jsonb(receipt), row["command_id"]),
             )
             return {"state": "committed", "receipt": receipt,

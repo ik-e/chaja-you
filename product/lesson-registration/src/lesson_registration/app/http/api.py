@@ -13,7 +13,7 @@ from .parsing import invalid, json_object, source_parts
 
 
 def create_app(coordinator, *, owner_resolver=None, dev_owner_header=False,
-               allowed_origins=(), max_body_bytes=16 * 1024 * 1024, lessons=None):
+               allowed_origins=(), max_body_bytes=16 * 1024 * 1024, lessons=None, lessons_v03=None):
     """Create one ASGI app per DB. owner_resolver(Request)->str is trusted sync code.
 
     dev_owner_header explicitly enables X-Mock-Owner on loopback only. It is
@@ -53,7 +53,7 @@ def create_app(coordinator, *, owner_resolver=None, dev_owner_header=False,
             return error_response(AppError("PERMISSION_DENIED", "개발 인증은 loopback 전용입니다."))
         if request.method == "OPTIONS" and origin is not None:
             response = JSONResponse(None, status_code=200)
-            response.headers["Access-Control-Allow-Methods"] = "GET, POST, PATCH"
+            response.headers["Access-Control-Allow-Methods"] = "GET, POST, PATCH, PUT, DELETE"
             response.headers["Access-Control-Allow-Headers"] = "Content-Type, X-Mock-Owner"
         else:
             try:
@@ -167,5 +167,11 @@ def create_app(coordinator, *, owner_resolver=None, dev_owner_header=False,
     if lessons is not None:  # lesson routes answer with their own Problem shape; H1-H9 keep ``Error``
         from .lessons import register_lesson_routes
         register_lesson_routes(app, lessons, owner=owner, read_json=body)
+
+    if lessons_v03 is not None:  # RB-03 PostgreSQL lesson routes; do not combine with the legacy ``lessons``
+        if lessons is not None:
+            raise ValueError("choose one lesson route set")
+        from .lessons_v03 import register_lesson_v03_routes
+        register_lesson_v03_routes(app, lessons_v03, owner=owner, read_json=body)
 
     return app

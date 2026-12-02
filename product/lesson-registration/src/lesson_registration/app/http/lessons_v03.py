@@ -1,0 +1,101 @@
+"""RB-03 lesson routes A07, A09-A13, A15 over ``PgLessons``. Mock-only composition."""
+from fastapi import Request
+from starlette.concurrency import run_in_threadpool
+from starlette.responses import JSONResponse
+from urllib.parse import parse_qsl
+
+from ..errors import AppError
+
+
+def _problem(exc):
+    return JSONResponse(exc.to_view(), status_code=exc.status, headers={"Cache-Control": "no-store"})
+
+
+def _single_query(request, allowed):
+    """Reject repeated or unexpected parameters; values are decoded once by the server."""
+    try:
+        pairs = parse_qsl(request.url.query, keep_blank_values=True, strict_parsing=bool(request.url.query),
+                          errors="strict")
+    except (ValueError, UnicodeDecodeError):
+        raise AppError("INVALID_REQUEST", "요청 형식을 확인해 주세요.") from None
+    result = {}
+    for key, value in pairs:
+        if key not in allowed or key in result:
+            raise AppError("INVALID_REQUEST", "요청 형식을 확인해 주세요.")
+        result[key] = value
+    return result
+
+
+def register_lesson_v03_routes(app, api, *, owner, read_json):
+    async def run(handler):
+        try:
+            body, status = await run_in_threadpool(handler)
+        except AppError as exc:
+            return _problem(exc)
+        return JSONResponse(body, status_code=status)
+
+    @app.get("/v1/lessons")
+    async def list_lessons(request: Request):
+        identity = await owner(request)
+
+        def handler():
+            query = _single_query(request, {"view", "limit", "cursor"})
+            if "limit" in query:
+                if not query["limit"].isascii() or not query["limit"].isdecimal():
+                    raise AppError("INVALID_REQUEST", "목록 개수를 확인해 주세요.")
+                query["limit"] = int(query["limit"])
+            return api.list_lessons(identity, query), 200
+        return await run(handler)
+
+    @app.get("/v1/lessons/{lesson_id}")
+    async def get_lesson(lesson_id: str, request: Request):
+        identity = await owner(request)
+
+        def handler():
+            query = _single_query(request, {"include_latest"})
+            flag = query.get("include_latest", "false")
+            if flag not in ("true", "false"):
+                raise AppError("INVALID_REQUEST", "요청 형식을 확인해 주세요.")
+            return api.get_lesson(identity, lesson_id, flag == "true"), 200
+        return await run(handler)
+
+    @app.get("/v1/lessons/{lesson_id}/draft")
+    async def read_draft(lesson_id: str, request: Request):
+        identity = await owner(request)
+        return await run(lambda: (api.read_draft(identity, lesson_id), 200))
+
+    @app.put("/v1/lessons/{lesson_id}/draft")
+    async def save_draft(lesson_id: str, request: Request):
+        identity = await owner(request)
+        body = await read_json(request)
+        return await run(lambda: api.save_draft(identity, lesson_id, body))
+
+    @app.post("/v1/lessons/{lesson_id}/latest")
+    async def commit_latest(lesson_id: str, request: Request):
+        identity = await owner(request)
+        body = await read_json(request)
+        return await run(lambda: api.commit_latest(identity, lesson_id, body))
+
+    @app.delete("/v1/lessons/{lesson_id}/draft")
+    async def discard_draft(lesson_id: str, request: Request):
+        identity = await owner(request)
+
+        def handler():
+            query = _single_query(request, {"draft_generation", "edit_id", "request_key"})
+            generation = query.get("draft_generation", "")
+            if not generation.isascii() or not generation.isdecimal():
+                raise AppError("INVALID_REQUEST", "삭제 기준을 확인해 주세요.")
+            body = {**query, "draft_generation": int(generation)}
+            return api.discard_draft(identity, lesson_id, body)
+        return await run(handler)
+
+    @app.get("/v1/commands/{kind}")
+    async def command_result(kind: str, request: Request):
+        identity = await owner(request)
+
+        def handler():
+            query = _single_query(request, {"request_key"})
+            if "request_key" not in query:
+                raise AppError("INVALID_REQUEST", "명령 키를 확인해 주세요.")
+            return api.command_result(identity, kind, query["request_key"])
+        return await run(handler)

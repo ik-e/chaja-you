@@ -324,3 +324,18 @@ uv run --locked --python 3.12 python dev.py test r03-app    # independent bootst
 - 저장소 루트 재현 명령은 `uv run --no-project --python 3.12 --with 'psycopg[binary]==3.2.10' python product/lesson-registration/tests/modules/app/postgres/test_foundation.py -v`이다. PG_BIN으로 PostgreSQL bin 경로를 지정할 수 있다. 시험은 임시 DB와 임의 loopback 포트를 만들고 종료 시 정리한다.
 - 실제 PostgreSQL 시험 9건 통과. 고정 DDL 9테이블/97컬럼, 데이터와 예약 rollback, 6개 동시 요청의 1회 반영, 과거 영수증/현재값 독립, 다른 입력 충돌, 소유권 격리, 원본 키 및 길이, 권한 철회, expired/reserved 재실행 차단을 확인했다.
 - 3단계는 레슨 API에 PostgresStore를 연결하고 응답을 RB-03 exchange에 대조한다. 현재 반환값은 내부 저장 결과이며 HTTP 변환은 각 API에서 담당한다.
+
+## 2026-12-02 · 3단계 레슨 관리 API (A07, A09~A13, A15)
+
+고정 설계 RB-03 d81081486b7f14b277c367d5b1fdac882022b247. 사용자 지시로 로컬 MOCK 구현을 이어 진행했다.
+
+- 구현: `app/store/pg_lessons.py`(PgLessons: list_lessons, get_lesson, read_draft, save_draft, commit_latest, discard_draft, command_result), `app/http/lessons_v03.py`(7개 경로), `create_app(..., lessons_v03=PgLessons)`로만 연결한다. 기존 SQLite `lessons=` 경로와 함께 쓰면 오류다.
+- `lessons.copies` 내부 형태는 R03 선택이다. DRAFT={edit_id, base_revision, content}, LATEST={content}이며 LATEST 번호는 `latest_change_no`다. DDL은 키 이름만 고정한다.
+- `execute_command(stamp=True)`가 영수증에 command_id·kind·state·confirmed_at·evidence_id를 붙이고 expires_at(30일)을 설정한다. 거절은 전체 rollback이라 키를 소비하지 않는다.
+- OG-D1: 재전송은 저장된 과거 영수증을 반환하고 현재 초안은 A10으로 따로 읽는다. 20만 원 저장 후 다른 창 22만 원 저장, 첫 요청 재전송 시 영수증(세대 1)과 현재 초안(22만 원)이 분리됨을 시험했다.
+- OG-D2: 최신본 확정은 초안을 닫지 않고, 초안 폐기는 LATEST를 건드리지 않는다. 폐기 영수증 재전송은 새 편집을 지우지 않는다.
+- 충돌은 DRAFT_BASIS_CONFLICT(has_open_draft·edit_id·draft_generation·current_latest_revision)로 반환한다. 기존 H1-H9 상태표(errors.STATUS)는 고정 시험 때문에 수정하지 않고 하위 클래스가 409를 가진다.
+- 시험: PostgreSQL 14.24에서 서비스 11건, HTTP 3건 추가(스키마 `exchange-v03.json`의 DraftSaveResult·DraftRead·LatestCommitResult·DraftDiscardResult·CommandResult·LessonDetail·LessonListV10·DraftSaveError·Problem으로 응답 검증). 기존 `dev.py test r03-app` 272건 통과.
+- 스키마 검증으로 목록 요약의 title 누락을 찾아 수정했다.
+- 미완: LessonContent 카탈로그 의미 검증(필드별 자료 참조·소유 확인)은 서버에서 최상위 형태만 검사한다. A11 trigger(AUTO/EXPLICIT) 별도 효과 없음. 레슨 관리 종료(LESSON_RETIRE) 연동은 8단계. A15는 LATEST_COMMIT·DRAFT_SAVE·DRAFT_DISCARD만 지원한다. 실제 HTTP 프록시·브라우저 왕복과 R04 연동은 남아 있다.
+- 재현: `uv run --locked --python 3.12 --group app --with 'psycopg[binary]==3.2.10' --with jsonschema python product/lesson-registration/tests/modules/app/postgres/test_http.py -v` 및 `test_lessons.py`(위와 같되 `--no-project`).
