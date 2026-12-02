@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "id": "SE-VALIDATION-20261130",
+  "kind": "document",
+  "status": "DRAFT_R01_REVIEW_REQUIRED",
+  "version": "0.1",
+  "owner": "R01",
+  "task_ref": "TASK-058",
+  "phase_ref": "PHASE-20261130-01",
+  "date": "2026-11-30",
+  "title": "평가 체계 초기 구조 검증 및 미결정",
+  "source_revision": "c6ee49eed55f3c4f26253b9082465a3ffb33295f",
+  "execution": "Code Mode JavaScript에서 작성된 자료 구조의 실제 정적 검사와 결함 주입 실행; repository 공식 Python/Node 검증·제품 시험·실사용자 평가·실제 외부 실행 미실행.",
+  "counts": {
+    "sources_internal": 10,
+    "sources_external": 12,
+    "values": 10,
+    "criteria": 24,
+    "scenarios": 11,
+    "operations": 7,
+    "features": 34
+  },
+  "checks": [
+    {
+      "id": "unique_ids",
+      "pass": true
+    },
+    {
+      "id": "value_links",
+      "pass": true
+    },
+    {
+      "id": "feature_trace",
+      "pass": true
+    },
+    {
+      "id": "source_links",
+      "pass": true
+    },
+    {
+      "id": "common_refs",
+      "pass": true
+    },
+    {
+      "id": "test_refs",
+      "pass": true
+    },
+    {
+      "id": "meaning_and_measure",
+      "pass": true
+    },
+    {
+      "id": "scenario_links",
+      "pass": true
+    },
+    {
+      "id": "operation_links",
+      "pass": true
+    },
+    {
+      "id": "no_fabricated_targets",
+      "pass": true
+    },
+    {
+      "id": "guard_and_unknown",
+      "pass": true
+    },
+    {
+      "id": "scope_hold",
+      "pass": true
+    },
+    {
+      "id": "no_result_claim",
+      "pass": true
+    }
+  ],
+  "injections": [
+    {
+      "id": "duplicate_criterion",
+      "expected": "unique_ids",
+      "detected": true
+    },
+    {
+      "id": "dangling_value",
+      "expected": "value_links",
+      "detected": true
+    },
+    {
+      "id": "missing_feature",
+      "expected": "feature_trace",
+      "detected": true
+    },
+    {
+      "id": "bad_source",
+      "expected": "source_links",
+      "detected": true
+    },
+    {
+      "id": "bad_invariant_ref",
+      "expected": "common_refs",
+      "detected": true
+    },
+    {
+      "id": "bad_test_ref",
+      "expected": "test_refs",
+      "detected": true
+    },
+    {
+      "id": "no_meaning",
+      "expected": "meaning_and_measure",
+      "detected": true
+    },
+    {
+      "id": "scenario_dangling",
+      "expected": "scenario_links",
+      "detected": true
+    },
+    {
+      "id": "ops_dangling",
+      "expected": "operation_links",
+      "detected": true
+    },
+    {
+      "id": "invented_target",
+      "expected": "no_fabricated_targets",
+      "detected": true
+    },
+    {
+      "id": "guard_missing",
+      "expected": "guard_and_unknown",
+      "detected": true
+    },
+    {
+      "id": "p2_active",
+      "expected": "scope_hold",
+      "detected": true
+    },
+    {
+      "id": "fake_result",
+      "expected": "no_result_claim",
+      "detected": true
+    }
+  ],
+  "semantic_review": {
+    "status": "PENDING_R01_AND_IMPACTED_OWNERS",
+    "requirements": [
+      "가치 가설의 타당성/누락/반례 의미 검토",
+      "정량 단위·측정 지점·분모·기간 및 실제 자료 존재 검증",
+      "정성 질문의 편향/이해도·독립 코딩 pilot",
+      "비교 조건 동등성·학습효과·안전 보류의 공정성",
+      "기존 22개 시험 및 신규 D04/P2 구간 의미 매핑",
+      "운영 임계값·수집 최소화·권한 및 대응 실제 가능성 검토",
+      "용어 정규화 완료 후 정확 행위/객체/관측 상태 연결"
+    ]
+  },
+  "open_decisions": [
+    {
+      "id": "OPEN-01",
+      "question": "가치 가설 및 평가 영역 채택 범위",
+      "recommendation": "초안 전수 검토 후 승인",
+      "owner": "R01"
+    },
+    {
+      "id": "OPEN-02",
+      "question": "초기 pilot 대상·표본·업무/대안 설정",
+      "recommendation": "3~5명 측정 절차 탐색 제안, 실제 동의·조건 별도",
+      "owner": "R01"
+    },
+    {
+      "id": "OPEN-03",
+      "question": "시간 절감·완료·비용의 합격 목표",
+      "recommendation": "실측 기준선과 사용자 중요 차이 확보 후 사전 승인",
+      "owner": "R01"
+    },
+    {
+      "id": "OPEN-04",
+      "question": "관측 계약·로그·비식별 수집/보존",
+      "recommendation": "용어 및 IF 합의 후 필요한 최소 신호",
+      "owner": "R01+affected owners"
+    },
+    {
+      "id": "OPEN-05",
+      "question": "운영 기간/최소 표본/SLO/알림 책임",
+      "recommendation": "운영 가능성/실측 후 승인; 안전 제약 보존",
+      "owner": "R01+affected owners"
+    },
+    {
+      "id": "OPEN-06",
+      "question": "TASK-058 및 생성 인덱스 연결",
+      "recommendation": "병행 용어 작업과 충돌 방지 위해 새 하위 디렉터리만 추가; 기존 TASK 원본/공식 프로젝션 통합은 독립 문서 검토 후",
+      "owner": "R01"
+    }
+  ],
+  "conclusion": "구조 검사 범위 내 PASS 여부만 기록. 의미·측정 타당성/제품 가치/운영 가능성은 미확인. 승인 기준이나 구현 재개 결정 아님."
+}

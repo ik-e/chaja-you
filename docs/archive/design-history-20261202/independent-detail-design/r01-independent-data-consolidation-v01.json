@@ -1,0 +1,306 @@
+{
+  "id": "R01-INDEPENDENT-DATA-CONSOLIDATION-V01",
+  "base": "a7399360000594c6c6105e67edda3144e081c111",
+  "date": "2026-12-02",
+  "status": "INDEPENDENT_CANDIDATE_NOT_TEAM_ADOPTED",
+  "precedence": [
+    "Approved C01~08 and D01~12, H1~H9 legacy wire/legacy store first",
+    "v0.8 FC01~03 + this delta only at explicitly named expanded candidate locations; other v0.7/FV/CV remains",
+    "No adoption/migration or activation independently; actual IF acknowledgement required"
+  ],
+  "schema": "r01-independent-data-consolidation-schema-v01.json",
+  "base_schema": "r01-integrated-function-schema-v01.json",
+  "sources": [
+    "r02-physical-v07-json-schemas.json",
+    "r02-physical-v07-plan.json",
+    "r03-independent-api-detail-v02.json",
+    "r01-integrated-function-contract-v01.json",
+    "r01-independent-final-review-overlay-v01.json",
+    "r01-independent-purpose-audit-v01.json"
+  ],
+  "changes": [
+    {
+      "id": "FC04",
+      "rq": "RQ04",
+      "decision": "Explicit typed partial price override in expanded lesson_content v2 only; preserve field catalog and full VALUE/CLEAR semantics; other fields remain whole-field.",
+      "storage": [
+        {
+          "at": "lessons.copies.DRAFT/LATEST.content",
+          "change": "schema_version v2 for newly negotiated expanded writes. common lesson.price uses PriceEdit only. overrides[platform][PLATFORM or exact authorized target].lesson.price uses PriceOverride. Other v1 field shapes unchanged. No physical columns; never rewrite old v1 VALUE as PATCH.",
+          "sample": {
+            "schema_version": "v2",
+            "common": {
+              "lesson.price": {
+                "presence": "VALUE",
+                "value": {
+                  "amount": 150000,
+                  "currency": "KRW",
+                  "basis": "PACKAGE",
+                  "sessions": 6,
+                  "minutes_per_session": 120
+                }
+              }
+            },
+            "overrides": {
+              "PL01": {
+                "PLATFORM": {
+                  "lesson.price": {
+                    "presence": "PATCH",
+                    "basis_guard": {
+                      "currency": "KRW",
+                      "basis": "PACKAGE"
+                    },
+                    "fields": {
+                      "amount": {
+                        "presence": "VALUE",
+                        "value": 180000
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "at": "works.preparation.apply_values / accepted_inputs.apply_values",
+          "change": "Only final VALUE/CLEAR after deterministic resolution. No PATCH in external inputs, PlannedValue, I2, accepted basis, history observation or APPLIED."
+        }
+      ],
+      "resolution": [
+        "Common → platform → exact authorized target; no other target/owner/environment fallback. Per level UNSET (missing key) inherits; CLEAR explicitly removes and never falls back; VALUE replaces whole group; PATCH only approved subfields and guard against resolved base.",
+        "PATCH requires a resolved VALUE with matching verified currency and basis. Cannot patch currency/basis; changing either requires explicit whole VALUE with coherent applicable monetary fields. If base absent/cleared/unknown/guard differs, return scoped issue and no price conversion/affected goal acceptance. No implicit rounding, exchange or conversion. For OTHER_VERIFIED, provider-specific semantic unit identity must be separately verified; PATCH blocked unless unambiguous exact unit identity is verified at every layer; no blanket equivalence.",
+        "PATCH VALUE 0 valid; CLEAR subfield deletes it, unset patch key inherits. Explicit delete of override entry returns inheritance; distinct from CLEAR. No arbitrary deep merges or positional array merge.",
+        "Validate composed price using exact target rule and full price semantics (currency/basis/amount plus relevant sessions/minutes/tax); incomplete internal DRAFT/LATEST permitted, only affected information-dependent goals block on required missing/ambiguous values. Changed inherited relevant terms are reflected in re-preparation/review and exact affected approval digest; unrelated scope unchanged. Accepted inputs never change.",
+        "Only RQ04 price grouping has demonstrated independent subfield reuse. Other grouped fields/arrays remain whole replace until separately justified."
+      ],
+      "links": [
+        {
+          "provider": "R04 UI04",
+          "exchange": "optional PriceOverride edit + provenance from FC01; existing A11/A12",
+          "consumer": "R03 AC03 → R02 TX01B",
+          "rule": "show inherited and explicit price terms; use existing edit/confirm; schema negotiation only; no second save"
+        },
+        {
+          "provider": "R02 AC05",
+          "exchange": "resolved full typed price + scoped issue + exact origin for each used term",
+          "consumer": "R03 I2/TX02A and R04 UI05",
+          "rule": "derive from exact LATEST and selected scope; do not force reinput/LLM extraction; existing PlannedValue/ComparisonItem unchanged"
+        },
+        {
+          "provider": "R03 TX02B",
+          "exchange": "final approved values + existing effect scope",
+          "consumer": "R05 I4/EX06",
+          "rule": "never send PATCH; actual native rule/consent HOLD"
+        },
+        {
+          "provider": "R03 AC07",
+          "exchange": "existing qualified observation and confirmed comparison",
+          "consumer": "R04 UI03/UI07; R01 SV",
+          "rule": "APPLIED never inherits LATEST; price comparison same meaning only"
+        }
+      ],
+      "transactions": [
+        "TX01B",
+        "TX02A",
+        "TX02B",
+        "TX04A"
+      ],
+      "interfaces": [
+        "IF-01",
+        "IF-02",
+        "IF-03",
+        "IF-04",
+        "IF-05",
+        "IF-07",
+        "IF-08"
+      ],
+      "stories": [
+        "US08",
+        "US17",
+        "US18",
+        "US20"
+      ],
+      "gates": [
+        "Exact A11/A12 v1/v2 negotiated roundtrip and old wire compatibility",
+        "Seven-platform semantic/conditional price field mappings and rights",
+        "Actual PG JSON validation and compare/accept race"
+      ]
+    },
+    {
+      "id": "FC05",
+      "rq": "RQ05",
+      "decision": "Keep approved D09 and D12 per-lesson APPLIED as independent last-confirmed facts; no shared canonical fact table or automatic fanout. Derived advisory only; do not reinterpret another lesson's observation as this lesson's confirmation.",
+      "storage": [
+        {
+          "at": "lessons.copies.APPLIED / lessons.shared_target_links / external_targets / history",
+          "change": "No schema/column change. Exact owner/account/canonical target/environment/binding/path/field and committed qualification anchor retained. Join exact current link and authorized observations in existing history; use verified_order_basis, never timestamp alone. No cached shared facts, new table or background read."
+        }
+      ],
+      "resolution": [
+        "Own confirmation only from exact current binding incarnation and qualified APPLY_OBSERVATION COMMITTED or NO_CHANGE anchor. Exact scope and current access checked; no old binding resurfacing on re-link.",
+        "If authorized same-owner same account/environment exact shared target/path/field other current binding has provably newer committed qualified DIFFERENT observation, derive NEWER_QUALIFIED_DIFFERENT advisory for own retained fact. Use verified order comparability, not observation timestamp or arrival order. If comparable exact potentially conflicting evidence exists but order/anchor completeness is insufficient, derive ORDER_OR_EVIDENCE_UNRESOLVED only if permitted. Same value, unrelated scope, no permission, stale binding, MOCK/ACTUAL mismatch or unqualified read => no cross-binding advisory. Never expose other lesson ID/value/record/secret. Absence of advisory does not prove current value.",
+        "Projection retains own fact/time unchanged and last query receipt independent; missing own fact remains unconfirmed. A18 stored GET no external calls. Advisory not observation/state axis/effect verdict and cannot change accepted input or success.",
+        "Any user explicitly requesting fresh confirmation uses existing FC02 STATUS (or EFFECT for exact prior effect). Only authorized independently qualified observation may update the exact bound APPLIED in TX04A. Detach/delete one lesson removes its access without deleting other link; external shared delete/change continues to require scoped approval."
+      ],
+      "links": [
+        {
+          "provider": "R02 AC07 TX04A",
+          "exchange": "existing ConfirmedFact + current binding/qualified evidence",
+          "consumer": "R03 AC03",
+          "rule": "derive AppliedProjectionV09 and shared_attention; no new storage or shared value transfer"
+        },
+        {
+          "provider": "R03 A18",
+          "exchange": "AppliedProjectionV09 (negotiated extension)",
+          "consumer": "R04 UI03/UI07/UIX04",
+          "rule": "display '내 레슨에서 마지막 확인된 값' + when advisory, recheck guidance; legacy v0.8 output unchanged"
+        },
+        {
+          "provider": "R03 H4/H5 + FC03",
+          "exchange": "existing ComparisonProjection / shared_impact_refs",
+          "consumer": "R04 UI05",
+          "rule": "own prior fact still historical; if advisory relevant mark comparison UNKNOWN with reason unless exact current comparison evidence; no other lesson value substituted; exact impact approval unchanged"
+        },
+        {
+          "provider": "R04 UI07",
+          "exchange": "existing FC02 QueryRequest STATUS or exact EFFECT",
+          "consumer": "R03 I4 → R05 EX06 → TX04A",
+          "rule": "explicit read only; no auto refresh/write"
+        }
+      ],
+      "transactions": [
+        "TX02A",
+        "TX02B",
+        "TX04A"
+      ],
+      "interfaces": [
+        "IF-01",
+        "IF-02",
+        "IF-04",
+        "IF-05",
+        "IF-07",
+        "IF-08"
+      ],
+      "stories": [
+        "US28",
+        "US38",
+        "US39",
+        "US42"
+      ],
+      "gates": [
+        "Real provider verified ordering and exact scope authorization",
+        "PG joined history query and retention/index burden; no leak via advisory",
+        "Shared-link unlink/relink/concurrent update/actual readback and UI comparison test"
+      ]
+    },
+    {
+      "id": "FC06",
+      "rq": "RQ06",
+      "decision": "Single authoritative selection per goal, atomic move of necessary prepared input into accepted_inputs, immutable per-goal approval evidence and no duplicate snapshot for expanded candidate. Retain legacy snapshots until verified migration.",
+      "storage": [
+        {
+          "at": "works.selection[goal]",
+          "change": "Before acceptance mutable only that goal; on acceptance set disposition ACCEPTED and freeze exact selected goal including FC02 QuerySpec/route_basis, account/target/operation/scope. Never overwrite or delete accepted entry while dependent evidence/command requires it. admission references same goal by parent work_id+goal map key; no duplicate selection_snapshot for expanded candidate."
+        },
+        {
+          "at": "works.preparation[goal] → works.accepted_inputs[goal]",
+          "change": "Atomic move rule_ref, final apply_values, shared_impact, prep_token (when required), effect_plan, consents, i2_basis and needed immutable provenance; retain exact approved_scope_ref, AdmissionV09. Remove ONLY accepted goal preparation after durable move, not other candidates. No extra accepted source/lesson copy. i2_output expanded optional immutable ref only when pinned consumer/required evidence cannot be reconstructed from final values + basis + necessary proof; prove reconstruction before removing existing full output. Old wire reconstruction remains legacy boundary, no lossy migration."
+        },
+        {
+          "at": "history.facts_APPROVAL",
+          "change": "Add expanded ApprovalEvidence variant: exact goal_basis map (scope_digest, info_digest and prep_token conditionally); history.record_id is evidence_ref, existing owner/work/environment scope and time. Store immutable at approval. Existing legacy facts retained. Invalidation as new event; never mutate historical approval. Digests canonically calculated per goal from resolved actual values and exact selection/effects/rules/consents/binding; digest not substitute for retained exact input."
+        },
+        {
+          "at": "works.approval",
+          "change": "Expanded current per-goal evidence_ref map only for unaccepted approved goals; preserve legacy aggregate shape only in existing wire/legacy store. After admission remove current pointer for accepted goal; accepted approved_scope_ref resolves immutable history + map goal key. No copied goal digest/payload. Partial acceptance verifies own exact basis, unaffected by other unaccepted goal edits; if approval changed relevant scope invalidate affected goal and request fresh explicit approval."
+        },
+        {
+          "at": "works.accepted_inputs[goal].admission",
+          "change": "AdmissionV09 accepted_at and evidence_id. Parent goal key resolves frozen selection. Legacy registration_id/source_id/selection_snapshot remain legacy variant only. Existing acceptance history and command receipt retained. Actual receipt result may be reconstructed only when exact compatible shape verified."
+        },
+        {
+          "at": "works.accepted_inputs[goal].prep_token",
+          "change": "Required for actual prepared info or bound preparation context, optional for direct exact READ/DELETE without preparation; no invented token/source/latest. READ needs exact query and no mutation approval/effect_plan; DELETE still exact target/effect scope approval, consent/impact if applicable, no fabricated registration fields. Empty typed apply_values is not a prepared form."
+        }
+      ],
+      "resolution": [
+        "TX02B under work/goal + required owner/binding/claims guard: resolve and compare exact current approved per-goal basis, relevant LATEST/price/permissions, route rules; freeze selection; atomically move data and insert admission/accepted goal state + history + command receipt; clear only corresponding prep/current approval. All-or-none for each accepted goal and existing command receipt semantics; selected-but-not-accepted goals retain independent preparation/disposition; no result until accepted.",
+        "Existing acceptance idempotency: same owner/scope/key/digest yields same receipt, different digest conflict; lost response never re-admit or repeat effects. Subsequent latest/other-goal updates cannot change frozen accepted goal. Concurrent accepted-goal editing rejected. No external I/O in DB transaction.",
+        "R05 I4 reads frozen selected goal and accepted_inputs together via exact work/goal and admission ref; never live LATEST/prep; accepted query for FC02 STATUS/EFFECT persists once; execution/readback history references exact goal/effect/query as applicable. History queries and FC03 review remain valid: accepted display from frozen basis, pending display from preparation; not both.",
+        "Retain immutable proof, approved values, material references/rights and command receipt as long as required by existing H04/retention/active dependencies. Pending deletion/retention HOLD; no new retention period or full preparation archive. Pruning after actual dependency/retention gate; legacy reconstruction test before migration."
+      ],
+      "links": [
+        {
+          "provider": "R04 UI05",
+          "exchange": "existing H4/H5 prepared review and explicit approval / FC03 comparison",
+          "consumer": "R03 AC03 → R02 TX02A",
+          "rule": "same approval interaction; per-goal basis stored internally, no extra screen"
+        },
+        {
+          "provider": "R03 AC03 H7",
+          "exchange": "exact goal set and current basis; approved_scope_ref",
+          "consumer": "R02 AC07 TX02B",
+          "rule": "atomic per-goal move/freeze+receipt; legacy H7 unchanged"
+        },
+        {
+          "provider": "R02 TX02B",
+          "exchange": "frozen selection + accepted inputs by work/goal",
+          "consumer": "R03 I4, R05 EX06",
+          "rule": "FC04 final values and FC02 exact query, not mutable prep/latest"
+        },
+        {
+          "provider": "R02 AC07/history",
+          "exchange": "existing H8/A25/A17 GoalItem and query/effect evidence",
+          "consumer": "R03/R04 UI06/UI07/R01 SV",
+          "rule": "accepted end results only; frozen input reconstructable; no duplicate log or misleading counts"
+        }
+      ],
+      "transactions": [
+        "TX02A",
+        "TX02B",
+        "TX03A",
+        "TX04A"
+      ],
+      "interfaces": [
+        "IF-01",
+        "IF-02",
+        "IF-03",
+        "IF-05",
+        "IF-07",
+        "IF-08"
+      ],
+      "stories": [
+        "US17",
+        "US20",
+        "US24",
+        "US25",
+        "US26",
+        "US28",
+        "US29",
+        "US32",
+        "US33",
+        "US42"
+      ],
+      "gates": [
+        "PG transaction, lock/claim, partial acceptance/idempotency crash injection",
+        "Exact approved values/evidence reconstruction and H1~H9 legacy roundtrip; safe migration",
+        "Concurrent other-goal edit/latest edit and actual I4/API/browser integration"
+      ]
+    }
+  ],
+  "remaining": [
+    "RQ07 prove actual API/relationship minimality and compatibility",
+    "RQ08 actual scenario/product/value gates",
+    "FC04~06 schema-level shape and chosen semantic model only; dynamic gateway validation, full schema validation and IF remain unverified"
+  ],
+  "no_change": [
+    "C01~08,D01~12",
+    "H1~H9 wire and legacy store",
+    "3 lesson logical copies",
+    "10 relation candidate / 11 alternative unchanged",
+    "43 existing API + A35 candidate unchanged",
+    "8 logical screens / 11 logical components unchanged",
+    "34+8 actual HOLD; no automatic monitoring/retry/notification or new external effect"
+  ]
+}

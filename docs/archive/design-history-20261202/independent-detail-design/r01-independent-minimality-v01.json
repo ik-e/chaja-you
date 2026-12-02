@@ -1,0 +1,1494 @@
+{
+  "id": "R01-INDEPENDENT-MINIMALITY-V01",
+  "date": "2026-12-02",
+  "base": "e22040a5878e5ba8547873716e4c023cd2f08489",
+  "status": "INDEPENDENT_CANDIDATE_NOT_TEAM_ADOPTED",
+  "schema": "r01-independent-minimality-schema-v01.json",
+  "sources": [
+    "r01-independent-active-design-index-v09.json",
+    "r03-independent-api-detail-v02.json",
+    "r04-independent-ui-ux-v01.json",
+    "r01-independent-architecture-v01.json",
+    "r02-physical-v07-data-dictionary.json",
+    "r02-physical-v07-plan.json",
+    "r01-integrated-function-trace-v01.json",
+    "r01-independent-data-consolidation-v01.json",
+    "docs/members/R03/workspace/test/2026-11-30_R03_openapi.json @1320738c8188bf25bbeb98041234998a46eb290c"
+  ],
+  "objective": "Minimum independent responsibilities for actual planned function and value; remove needless duplication without weakening identity, authority, state, proof, legacy compatibility or user convenience. Counts are candidates, not success criterion.",
+  "counts": {
+    "legacy_pinned": 9,
+    "prior_routes": 43,
+    "additional_candidate": 1,
+    "candidate_catalog": 44,
+    "expanded_canonical_candidate": 43,
+    "compatibility_alias_candidate": 1,
+    "domain_relations": 9,
+    "compatibility_relation_candidate": 1,
+    "consolidated_relation_candidate": 10,
+    "ordered_ref_alternative": 11,
+    "logical_ui_contexts": 8,
+    "shared_panels": 4,
+    "logical_responsibilities": 11,
+    "new_service_count": 0,
+    "actual_deployment_route_or_table_count": "UNDECIDED"
+  },
+  "fc07": {
+    "finding": "Pinned R03 LessonList only LATEST; LessonDraftList only new open DRAFT. D12 keeps active row after last draft discarded; old two lists exclude empty active row and APPLIED-only row. A09 pinned returns 404 when no latest; no explicit expanded owned-presence path. Cannot treat 404 as deletion or make retained lesson inaccessible. A07/A08 are same row query with distinct old projections/cursors.",
+    "decision": "One expanded A07 list by explicit ALL/LATEST/DRAFT view; A08 legacy alias candidate only, do not remove or change old response. ALL includes every active owned lesson, including draft-only, APPLIED-only and empty after discard; do not precreate rows simply by opening editor. UI shows no saved latest/draft truthfully and permits re-edit/explicit retirement on valid owned row. Latest and draft flags are existence only; APPLIED flag does not imply all confirmed or current.",
+    "wire": [
+      {
+        "at": "A07",
+        "expanded_input": "LessonListQueryV10",
+        "expanded_output": "LessonListV10",
+        "rule": "negotiated version only; default old R03 A07 unchanged. ALL includes owned active row; LATEST filter copies.LATEST exists; DRAFT filter copies.DRAFT exists (existing and new); mutually overlapping filters allowed, no duplicates within page. Project exact latest/draft metadata only, no content/secret. title from corresponding exact saved copy, null if absent; current draft title never replaces latest title. updated_at from row. Sort stable updated_at DESC then lesson_id DESC; owner+view+version+cursor purpose scoped, no old cursor accepted on new version. No external access."
+      },
+      {
+        "at": "A08",
+        "rule": "keep pinned old LessonDraftList shape/cursor/default and only no-LATEST open DRAFT; reuse single query predicate & separate legacy projector, old latest list only existing LATEST. New UI02 calls A07 ALL/DRAFT; A08 no new independent implementation or user step; no deletion until direct IF + exact legacy read/cursor tests and approval."
+      },
+      {
+        "at": "A09",
+        "expanded_output": "LessonPresenceViewV10 plus conditional existing exact LATEST payload (same authoritative content type, referenced not duplicated)",
+        "rule": "Explicit negotiated metadata mode for owned active row; distinct from old latest-only GET (404 without LATEST). New mode returns exact copy presence even empty; conditional latest detail read uses existing A09 latest contract under relevant FC04 v1/v2 negotiation. No fabricated content/revision; no new endpoint. Old 404 alone not evidence of nonexistent owned lesson; foreign/retired/missing remains safe 404."
+      },
+      {
+        "at": "A10/A11/A12/A13",
+        "rule": "Open existing empty row through exact A10 basis/generation (no open edit ID, base 0 if no latest); valid A11 creates first active lesson only if nonexistent caller UUID with owner check and correct initial generation; existing empty uses retained generation and explicit new edit, no new lesson identity. A13 deletes only exact draft; after discard query A07/A09 still finds active row. A12 unchanged."
+      },
+      {
+        "at": "A18/A17/A26/A27",
+        "rule": "A18 remains per-binding applied projection, not presence. A17 independent full-scope counts. Existing exact retirement path works with empty owned lesson; H04 held. No new list-specific mutation."
+      }
+    ],
+    "trace": [
+      {
+        "story": "US07",
+        "action": "B-007",
+        "screen": "UI02/UI03",
+        "route": "A07 ALL + A09 metadata",
+        "reason": "exact presence, including active empty after discard"
+      },
+      {
+        "story": "US11",
+        "action": "B-101",
+        "screen": "UI02/UI04",
+        "route": "A07 DRAFT → A10",
+        "reason": "all open drafts, exact edit resume; A08 old only"
+      },
+      {
+        "story": "US06",
+        "screen": "UI04",
+        "route": "A11 → A12",
+        "reason": "first save only; no new create endpoint"
+      },
+      {
+        "story": "US13",
+        "screen": "UI03/UI04",
+        "route": "A13 → A07/A09/A10",
+        "reason": "draft discard does not delete lesson"
+      },
+      {
+        "story": "US45",
+        "screen": "UI03/UIX03",
+        "route": "A26 → A27",
+        "reason": "owned empty lesson manageable; actual H04 remains"
+      }
+    ],
+    "links": [
+      "UI02/UI03 → AC02 → AC03 → AC07 read-only owner query → lessons",
+      "UI04 → A10/A11/A12/A13 → TX01B → lessons/materials/history/command_records as existing",
+      "A18/FC05 separate fact projection; FC04 content unchanged; FC06 frozen accepted goals unaffected",
+      "IF-01,IF-02,IF-07,IF-08 explicit expanded negotiation; no old wire or schema migration assumed"
+    ],
+    "conditions": [
+      "Do not claim zero extra HTTP calls in product; new UI can use one list request instead of two when both scopes needed; actual paging, title, accessibility and timing need measurement.",
+      "A09 presence metadata optional view; use lazy exact LATEST detail as needed; no unconditional fetch of large DRAFT/APPLIED/history.",
+      "No new table/column/content-copy/state axis, screen, service or mandatory user action. No old route removed."
+    ]
+  },
+  "route_review": [
+    {
+      "id": "H1",
+      "method": "POST",
+      "path": "/v1/sources",
+      "source_status": "PRESERVE_PINNED_WIRE",
+      "stories": [
+        "US18"
+      ],
+      "consumers": [
+        "UI04",
+        "UI05"
+      ],
+      "transaction": "LEGACY_SOURCE_WRITE_UNRESOLVED",
+      "disposition": "LEGACY_WIRE",
+      "necessity_or_merge": "Immutable source ID, ordered asset refs, old H4/H5 depend on source; share material ingestion with A14, never force new source for expanded LATEST."
+    },
+    {
+      "id": "H2",
+      "method": "GET",
+      "path": "/v1/sources",
+      "source_status": "PRESERVE_PINNED_WIRE",
+      "stories": [],
+      "consumers": [],
+      "transaction": "read/legacy",
+      "disposition": "LEGACY_WIRE",
+      "necessity_or_merge": "Pinned independent source list and owner cursor; no new UI requirement but old consumer remains."
+    },
+    {
+      "id": "H3",
+      "method": "GET",
+      "path": "/v1/sources/{id}",
+      "source_status": "PRESERVE_PINNED_WIRE",
+      "stories": [],
+      "consumers": [],
+      "transaction": "read/legacy",
+      "disposition": "LEGACY_WIRE",
+      "necessity_or_merge": "Pinned exact independent source detail; cannot derive from mutable current lesson."
+    },
+    {
+      "id": "H4",
+      "method": "POST",
+      "path": "/v1/registrations",
+      "source_status": "PRESERVE_PINNED_WIRE",
+      "stories": [
+        "US16",
+        "US17",
+        "US18",
+        "US22",
+        "US26",
+        "US31",
+        "US32",
+        "US33",
+        "US34",
+        "US35",
+        "US42",
+        "US43"
+      ],
+      "consumers": [
+        "UI03",
+        "UI04",
+        "UI05",
+        "UI07"
+      ],
+      "transaction": "TX02A",
+      "disposition": "LEGACY_PLUS_EXPANDED",
+      "necessity_or_merge": "Creates/selects preaccept work, not acceptance; FC01/02 expanded LATEST/query variants; cannot merge with H7 without losing review and approval."
+    },
+    {
+      "id": "H5",
+      "method": "PATCH",
+      "path": "/v1/registrations/{id}",
+      "source_status": "PRESERVE_PINNED_WIRE",
+      "stories": [
+        "US16",
+        "US17",
+        "US18",
+        "US19",
+        "US20",
+        "US21",
+        "US22",
+        "US24",
+        "US29",
+        "US31",
+        "US32",
+        "US33",
+        "US34",
+        "US35",
+        "US42",
+        "US43"
+      ],
+      "consumers": [
+        "UI04",
+        "UI05"
+      ],
+      "transaction": "TX02A",
+      "disposition": "LEGACY_PLUS_EXPANDED",
+      "necessity_or_merge": "Updates unaccepted exact preparation and preserves frozen accepted goal; not LATEST write; same PREP as H4."
+    },
+    {
+      "id": "H6",
+      "method": "POST",
+      "path": "/v1/registrations/{id}/authentication",
+      "source_status": "PRESERVE_PINNED_WIRE",
+      "stories": [
+        "US22",
+        "US23",
+        "US24",
+        "US31",
+        "US32",
+        "US33",
+        "US34",
+        "US35",
+        "US42",
+        "US48"
+      ],
+      "consumers": [
+        "UI05",
+        "UI08",
+        "UIX01"
+      ],
+      "transaction": "TX03A",
+      "disposition": "LEGACY_PLUS_EXPANDED",
+      "necessity_or_merge": "Explicit authentication/finish/refresh/close and viewer server state; independent access/approval; no secret persistence."
+    },
+    {
+      "id": "H7",
+      "method": "POST",
+      "path": "/v1/registrations/{id}/start",
+      "source_status": "PRESERVE_PINNED_WIRE",
+      "stories": [
+        "US29",
+        "US30",
+        "US31",
+        "US32",
+        "US33",
+        "US34",
+        "US35",
+        "US36",
+        "US42",
+        "US43"
+      ],
+      "consumers": [
+        "UI05",
+        "UI07",
+        "UIX03"
+      ],
+      "transaction": "TX02B",
+      "disposition": "LEGACY_PLUS_EXPANDED",
+      "necessity_or_merge": "Explicit per-goal acceptance boundary and receipt, separate from mutable preparation; FC06 atomic move; external delete/read convenience adapter only."
+    },
+    {
+      "id": "H8",
+      "method": "GET",
+      "path": "/v1/registrations/{id}",
+      "source_status": "PRESERVE_PINNED_WIRE",
+      "stories": [
+        "US15",
+        "US19",
+        "US21",
+        "US26",
+        "US27",
+        "US28",
+        "US29",
+        "US30",
+        "US31",
+        "US32",
+        "US33",
+        "US34",
+        "US35",
+        "US36",
+        "US37",
+        "US38",
+        "US40",
+        "US41",
+        "US42",
+        "US43",
+        "US44",
+        "US18"
+      ],
+      "consumers": [
+        "UI05",
+        "UI06",
+        "UI07",
+        "UIX04"
+      ],
+      "transaction": "read/legacy",
+      "disposition": "LEGACY_PLUS_EXPANDED",
+      "necessity_or_merge": "Stored exact work detail/progress/receipt; FC02/03/06 separate query/effect/access and no external query."
+    },
+    {
+      "id": "H9",
+      "method": "GET",
+      "path": "/v1/registrations",
+      "source_status": "PRESERVE_PINNED_WIRE",
+      "stories": [
+        "US16",
+        "US37"
+      ],
+      "consumers": [
+        "UI03",
+        "UI06",
+        "UI07"
+      ],
+      "transaction": "read/legacy",
+      "disposition": "LEGACY_PLUS_EXPANDED",
+      "necessity_or_merge": "Owner-wide work list/pagination; share underlying query with A17 but not page-only aggregate or new lesson context by inference."
+    },
+    {
+      "id": "A01",
+      "method": "POST",
+      "path": "/v1/accounts",
+      "source_status": "NEW_LOGICAL_CANDIDATE_NOT_ADOPTED",
+      "stories": [
+        "US01"
+      ],
+      "consumers": [
+        "UI01"
+      ],
+      "transaction": "TX01A",
+      "disposition": "DISTINCT",
+      "necessity_or_merge": "Own account creation; independent from session issue, no implicit existing identity takeover."
+    },
+    {
+      "id": "A02",
+      "method": "POST",
+      "path": "/v1/sessions",
+      "source_status": "NEW_LOGICAL_CANDIDATE_NOT_ADOPTED",
+      "stories": [
+        "US02",
+        "US04"
+      ],
+      "consumers": [
+        "UI01"
+      ],
+      "transaction": "TX01A",
+      "disposition": "DISTINCT",
+      "necessity_or_merge": "Own login/session establishment; no credential reset or external authentication."
+    },
+    {
+      "id": "A03",
+      "method": "POST",
+      "path": "/v1/account-recovery",
+      "source_status": "NEW_LOGICAL_CANDIDATE_NOT_ADOPTED",
+      "stories": [
+        "US04"
+      ],
+      "consumers": [
+        "UI01"
+      ],
+      "transaction": "TX01A",
+      "disposition": "DISTINCT",
+      "necessity_or_merge": "Own access recovery; different verification/proof and rate limits from normal login."
+    },
+    {
+      "id": "A04",
+      "method": "DELETE",
+      "path": "/v1/sessions/current",
+      "source_status": "NEW_LOGICAL_CANDIDATE_NOT_ADOPTED",
+      "stories": [
+        "US05"
+      ],
+      "consumers": [
+        "UI08"
+      ],
+      "transaction": "TX01A",
+      "disposition": "DISTINCT",
+      "necessity_or_merge": "Current own session termination only; no account/lesson/external deletion."
+    },
+    {
+      "id": "A05",
+      "method": "GET",
+      "path": "/v1/account",
+      "source_status": "NEW_LOGICAL_CANDIDATE_NOT_ADOPTED",
+      "stories": [
+        "US03",
+        "US27"
+      ],
+      "consumers": [
+        "UI08"
+      ],
+      "transaction": "read",
+      "disposition": "DISTINCT",
+      "necessity_or_merge": "Stored account/settings read; must not mutate or reveal secrets."
+    },
+    {
+      "id": "A06",
+      "method": "PATCH",
+      "path": "/v1/account",
+      "source_status": "NEW_LOGICAL_CANDIDATE_NOT_ADOPTED",
+      "stories": [
+        "US03",
+        "US27"
+      ],
+      "consumers": [
+        "UI08"
+      ],
+      "transaction": "TX01A",
+      "disposition": "DISTINCT",
+      "necessity_or_merge": "Explicit account/settings change and validation; not recovery or own retirement."
+    },
+    {
+      "id": "A07",
+      "method": "GET",
+      "path": "/v1/lessons",
+      "source_status": "REUSE_EXACT_CANDIDATE",
+      "stories": [
+        "US07",
+        "US08"
+      ],
+      "consumers": [
+        "UI02"
+      ],
+      "transaction": "read",
+      "disposition": "CANONICAL_EXPANDED",
+      "necessity_or_merge": "One typed list projection for all active lesson IDs, LATEST or open DRAFT filter; FC07 candidate version. Preserve old latest-only response/cursor."
+    },
+    {
+      "id": "A08",
+      "method": "GET",
+      "path": "/v1/lesson-drafts",
+      "source_status": "REUSE_EXACT_CANDIDATE",
+      "stories": [
+        "US11"
+      ],
+      "consumers": [
+        "UI02"
+      ],
+      "transaction": "read",
+      "disposition": "COMPATIBILITY_ALIAS_CANDIDATE",
+      "necessity_or_merge": "Old new-draft-only view/cursor differs. Expanded UI uses A07 view=DRAFT; derive old A08 through same query and legacy projector, not remove endpoint before verified consumers/migration."
+    },
+    {
+      "id": "A09",
+      "method": "GET",
+      "path": "/v1/lessons/{lesson_id}",
+      "source_status": "REUSE_EXACT_CANDIDATE",
+      "stories": [
+        "US07",
+        "US08",
+        "US11",
+        "US14"
+      ],
+      "consumers": [
+        "UI03",
+        "UI04",
+        "UI05",
+        "UIX02"
+      ],
+      "transaction": "read",
+      "disposition": "DISTINCT",
+      "necessity_or_merge": "Exact LATEST read (legacy 404 absent); FC07 expanded owned lesson presence projection distinguishes empty active row or APPLIED-only from 404. Do not return DRAFT content by default."
+    },
+    {
+      "id": "A10",
+      "method": "GET",
+      "path": "/v1/lessons/{lesson_id}/draft",
+      "source_status": "REUSE_EXACT_CANDIDATE",
+      "stories": [
+        "US07",
+        "US08",
+        "US10",
+        "US11",
+        "US14",
+        "US13"
+      ],
+      "consumers": [
+        "UI03",
+        "UI04",
+        "UIX02"
+      ],
+      "transaction": "read",
+      "disposition": "DISTINCT",
+      "necessity_or_merge": "Edit recovery and exact generation/incarnation/base; no open draft differs from missing lesson. Cannot infer from list or LATEST; existing A10 edit basis reused."
+    },
+    {
+      "id": "A11",
+      "method": "PUT",
+      "path": "/v1/lessons/{lesson_id}/draft",
+      "source_status": "REUSE_SAVE_TOKEN_STRING_GUARD_REVIEW",
+      "stories": [
+        "US06",
+        "US08",
+        "US09",
+        "US10",
+        "US14",
+        "US20",
+        "US26",
+        "US18"
+      ],
+      "consumers": [
+        "UI04",
+        "UI05",
+        "UIX02"
+      ],
+      "transaction": "TX01B",
+      "disposition": "DISTINCT",
+      "necessity_or_merge": "Exact draft save/first valid owned caller UUID, CAS; no implicit LATEST or source; no extra create endpoint."
+    },
+    {
+      "id": "A12",
+      "method": "POST",
+      "path": "/v1/lessons/{lesson_id}/revisions",
+      "source_status": "REUSE_EXACT_CANDIDATE_EDIT_CONTEXT_REVIEW",
+      "stories": [
+        "US06",
+        "US09",
+        "US12",
+        "US14",
+        "US17",
+        "US20",
+        "US26"
+      ],
+      "consumers": [
+        "UI04",
+        "UI05",
+        "UIX02"
+      ],
+      "transaction": "TX01B",
+      "disposition": "DISTINCT",
+      "necessity_or_merge": "Explicit LATEST commit and command receipt; not every autosave, no external effect."
+    },
+    {
+      "id": "A13",
+      "method": "DELETE",
+      "path": "/v1/lessons/{lesson_id}/draft",
+      "source_status": "NEW_LOGICAL_CANDIDATE_NOT_ADOPTED",
+      "stories": [
+        "US13"
+      ],
+      "consumers": [
+        "UI03",
+        "UI04",
+        "UIX03"
+      ],
+      "transaction": "TX01B",
+      "disposition": "DISTINCT",
+      "necessity_or_merge": "Exact DRAFT discard, preserves active lesson even if copies empty; no deletion of LATEST/APPLIED or external target."
+    },
+    {
+      "id": "A14",
+      "method": "POST",
+      "path": "/v1/materials",
+      "source_status": "NEW_LOGICAL_CANDIDATE_NOT_ADOPTED",
+      "stories": [
+        "US09",
+        "US06"
+      ],
+      "consumers": [
+        "UI04"
+      ],
+      "transaction": "TX01B",
+      "disposition": "DISTINCT_SHARED_INTERNAL",
+      "necessity_or_merge": "Material upload before lesson/source exists, immutable rights/bytes ref; share H1 ingress, distinct result/source lifecycle."
+    },
+    {
+      "id": "A15",
+      "method": "GET",
+      "path": "/v1/commands/{kind}/{request_key}",
+      "source_status": "REUSE_EXACT_KINDS_AND_410",
+      "stories": [
+        "US10",
+        "US12",
+        "US14",
+        "US20",
+        "US30",
+        "US45"
+      ],
+      "consumers": [
+        "UI04",
+        "UI05",
+        "UI07",
+        "UIX02",
+        "UIX03"
+      ],
+      "transaction": "read",
+      "disposition": "DISTINCT",
+      "necessity_or_merge": "Receipt lookup by exact owner/kind/key; 404/410 not proof of non-effect; no write or replay."
+    },
+    {
+      "id": "A16",
+      "method": "GET",
+      "path": "/v1/platforms",
+      "source_status": "NEW_LOGICAL_CANDIDATE_NOT_ADOPTED",
+      "stories": [
+        "US15",
+        "US16",
+        "US44",
+        "US41"
+      ],
+      "consumers": [
+        "UI05",
+        "UI06",
+        "UI07"
+      ],
+      "transaction": "read",
+      "disposition": "DISTINCT",
+      "necessity_or_merge": "Stored capability/rule evidence independent of lesson/work; reuse registry, no authenticated provider poll."
+    },
+    {
+      "id": "A17",
+      "method": "GET",
+      "path": "/v1/lessons/{lesson_id}/registration-summary",
+      "source_status": "LOSSLESS_EXTENSION_REQUIRED",
+      "stories": [
+        "US37",
+        "US38",
+        "US39",
+        "US41",
+        "US43",
+        "US30"
+      ],
+      "consumers": [
+        "UI03",
+        "UI06",
+        "UI07"
+      ],
+      "transaction": "read",
+      "disposition": "DISTINCT_SHARED_INTERNAL",
+      "necessity_or_merge": "Lesson-scoped complete-scope goal aggregate and per-goal page; H9 owner list insufficient, share work query. No aggregate table."
+    },
+    {
+      "id": "A18",
+      "method": "GET",
+      "path": "/v1/lessons/{lesson_id}/registered",
+      "source_status": "LOSSLESS_EXTENSION_REQUIRED",
+      "stories": [
+        "US07",
+        "US39",
+        "US40"
+      ],
+      "consumers": [
+        "UI03",
+        "UI07",
+        "UIX04"
+      ],
+      "transaction": "read",
+      "disposition": "DISTINCT_SHARED_INTERNAL",
+      "necessity_or_merge": "Current bound per-lesson confirmed facts and FC05 advisory; independent from LATEST and latest query attempt; lazy projection no extra external read."
+    },
+    {
+      "id": "A19",
+      "method": "GET",
+      "path": "/v1/external-accounts",
+      "source_status": "NEW_LOGICAL_CANDIDATE_NOT_ADOPTED",
+      "stories": [
+        "US23",
+        "US46"
+      ],
+      "consumers": [
+        "UI03",
+        "UI05",
+        "UI08"
+      ],
+      "transaction": "read",
+      "disposition": "DISTINCT",
+      "necessity_or_merge": "Own external account list and link states separate from own account/target; reuse stored account query."
+    },
+    {
+      "id": "A20",
+      "method": "POST",
+      "path": "/v1/external-accounts",
+      "source_status": "NEW_LOGICAL_CANDIDATE_NOT_ADOPTED",
+      "stories": [
+        "US23",
+        "US46"
+      ],
+      "consumers": [
+        "UI05",
+        "UI08",
+        "UIX01"
+      ],
+      "transaction": "TX03A",
+      "disposition": "DISTINCT",
+      "necessity_or_merge": "Verified external account link; proof/owner/environment/canonical identity and actual HOLD; not H6 authentication itself."
+    },
+    {
+      "id": "A21",
+      "method": "POST",
+      "path": "/v1/external-accounts/{account_id}/disconnection",
+      "source_status": "NEW_LOGICAL_CANDIDATE_NOT_ADOPTED",
+      "stories": [
+        "US46",
+        "US47"
+      ],
+      "consumers": [
+        "UI08",
+        "UIX03"
+      ],
+      "transaction": "TX05A",
+      "disposition": "DISTINCT",
+      "necessity_or_merge": "Disconnect external account, exact affected binding/access/work scope; not external delete or own logout."
+    },
+    {
+      "id": "A22",
+      "method": "POST",
+      "path": "/v1/registrations/{id}/target-discovery",
+      "source_status": "NEW_LOGICAL_CANDIDATE_NOT_ADOPTED",
+      "stories": [
+        "US24",
+        "US25",
+        "US26"
+      ],
+      "consumers": [
+        "UI05"
+      ],
+      "transaction": "TX03A/TX04A",
+      "disposition": "DISTINCT",
+      "necessity_or_merge": "Explicit support DISCOVERY, not accepted READ/STATUS/EFFECT or stored GET; FC02 exact purpose and no write."
+    },
+    {
+      "id": "A23",
+      "method": "POST",
+      "path": "/v1/lessons/{lesson_id}/targets",
+      "source_status": "NEW_LOGICAL_CANDIDATE_NOT_ADOPTED",
+      "stories": [
+        "US25",
+        "US46"
+      ],
+      "consumers": [
+        "UI03",
+        "UI05",
+        "UI08"
+      ],
+      "transaction": "TX03A",
+      "disposition": "DISTINCT",
+      "necessity_or_merge": "Exact lesson-target association with independently verified identity and binding; no external registration."
+    },
+    {
+      "id": "A24",
+      "method": "POST",
+      "path": "/v1/lessons/{lesson_id}/targets/{target_id}/disconnection",
+      "source_status": "NEW_LOGICAL_CANDIDATE_NOT_ADOPTED",
+      "stories": [
+        "US46",
+        "US47"
+      ],
+      "consumers": [
+        "UI03",
+        "UI08",
+        "UIX03"
+      ],
+      "transaction": "TX05A",
+      "disposition": "DISTINCT",
+      "necessity_or_merge": "Disconnect exact lesson-target binding only; other links/external object remain."
+    },
+    {
+      "id": "A25",
+      "method": "GET",
+      "path": "/v1/registrations/{id}/history",
+      "source_status": "NEW_LOGICAL_CANDIDATE_NOT_ADOPTED",
+      "stories": [
+        "US38",
+        "US40",
+        "US41",
+        "US42"
+      ],
+      "consumers": [
+        "UI07",
+        "UIX04"
+      ],
+      "transaction": "read",
+      "disposition": "DISTINCT_SHARED_INTERNAL",
+      "necessity_or_merge": "Paged restricted historical evidence by work; share history reader with A18/A32 but raw events and current facts differ."
+    },
+    {
+      "id": "A26",
+      "method": "GET",
+      "path": "/v1/lessons/{lesson_id}/deletion-impact",
+      "source_status": "REUSE_EXACT_CANDIDATE",
+      "stories": [
+        "US45"
+      ],
+      "consumers": [
+        "UI03",
+        "UIX03"
+      ],
+      "transaction": "read",
+      "disposition": "DISTINCT_SHARED_INTERNAL",
+      "necessity_or_merge": "Preview internal lesson retirement, external objects remain; shared typed impact evaluator."
+    },
+    {
+      "id": "A27",
+      "method": "POST",
+      "path": "/v1/lessons/{lesson_id}/retirement",
+      "source_status": "REUSE_EXACT_CANDIDATE",
+      "stories": [
+        "US45"
+      ],
+      "consumers": [
+        "UI03",
+        "UIX03"
+      ],
+      "transaction": "TX05A",
+      "disposition": "DISTINCT",
+      "necessity_or_merge": "Internal lesson retirement (H04), scoped impact revalidation; not draft discard or external deletion."
+    },
+    {
+      "id": "A28",
+      "method": "GET",
+      "path": "/v1/account/deletion-impact",
+      "source_status": "NEW_LOGICAL_CANDIDATE_NOT_ADOPTED",
+      "stories": [
+        "US47"
+      ],
+      "consumers": [
+        "UI08",
+        "UIX03"
+      ],
+      "transaction": "read",
+      "disposition": "DISTINCT_SHARED_INTERNAL",
+      "necessity_or_merge": "Own account retirement impact, recent own auth as needed; shared impact evaluator with separate permission and scope."
+    },
+    {
+      "id": "A29",
+      "method": "POST",
+      "path": "/v1/account/retirement",
+      "source_status": "NEW_LOGICAL_CANDIDATE_NOT_ADOPTED",
+      "stories": [
+        "US47"
+      ],
+      "consumers": [
+        "UI08",
+        "UIX03"
+      ],
+      "transaction": "TX05A",
+      "disposition": "DISTINCT",
+      "necessity_or_merge": "Own account retirement and access loss/cleanup; not session logout or external disconnect."
+    },
+    {
+      "id": "A30",
+      "method": "POST",
+      "path": "/v1/access-contexts/{access_id}/revocations",
+      "source_status": "NEW_LOGICAL_CANDIDATE_NOT_ADOPTED",
+      "stories": [
+        "US48"
+      ],
+      "consumers": [
+        "UI07",
+        "UI08",
+        "UIX03"
+      ],
+      "transaction": "TX05A/TX03A",
+      "disposition": "DISTINCT",
+      "necessity_or_merge": "Revoke exact access generation/context; not account unlink or close viewer; separate permission loss."
+    },
+    {
+      "id": "A31",
+      "method": "GET",
+      "path": "/v1/targets/{target_id}/deletion-impact",
+      "source_status": "REUSE_EXACT_CANDIDATE",
+      "stories": [
+        "US33"
+      ],
+      "consumers": [
+        "UI03",
+        "UI05",
+        "UIX03"
+      ],
+      "transaction": "read",
+      "disposition": "DISTINCT_SHARED_INTERNAL",
+      "necessity_or_merge": "External deletion impact, exact target/shared scope, no write or network; must not reuse lesson retirement impact."
+    },
+    {
+      "id": "A32",
+      "method": "GET",
+      "path": "/v1/targets/{target_id}/observations/latest",
+      "source_status": "LOSSLESS_EXTENSION_REQUIRED",
+      "stories": [
+        "US34",
+        "US38",
+        "US39",
+        "US42"
+      ],
+      "consumers": [
+        "UI03",
+        "UI05",
+        "UI07",
+        "UIX04"
+      ],
+      "transaction": "read",
+      "disposition": "DISTINCT_SHARED_INTERNAL",
+      "necessity_or_merge": "Stored exact query receipt, purpose/effect/access/proof distinct from APPLIED; FC02 targetless effect via H8/A25; shared history reader."
+    },
+    {
+      "id": "A33",
+      "method": "GET",
+      "path": "/v1/external-accounts/{account_id}/disconnection-impact",
+      "source_status": "NEW_LOGICAL_CANDIDATE_NOT_ADOPTED",
+      "stories": [
+        "US46",
+        "US47"
+      ],
+      "consumers": [
+        "UI08",
+        "UIX03"
+      ],
+      "transaction": "read",
+      "disposition": "DISTINCT_SHARED_INTERNAL",
+      "necessity_or_merge": "External account disconnect impact (related links, access, works), no external login; separate scope."
+    },
+    {
+      "id": "A34",
+      "method": "GET",
+      "path": "/v1/lessons/{lesson_id}/targets/{target_id}/disconnection-impact",
+      "source_status": "NEW_LOGICAL_CANDIDATE_NOT_ADOPTED",
+      "stories": [
+        "US46",
+        "US47"
+      ],
+      "consumers": [
+        "UI03",
+        "UI08",
+        "UIX03"
+      ],
+      "transaction": "read",
+      "disposition": "DISTINCT_SHARED_INTERNAL",
+      "necessity_or_merge": "Exact lesson-target binding disconnect impact; cannot widen to whole external account or actual object delete."
+    },
+    {
+      "id": "A35",
+      "method": "POST",
+      "path": "/v1/lesson-structure",
+      "source_status": "NEW_LOGICAL_CANDIDATE_NOT_ADOPTED",
+      "stories": [
+        "US18"
+      ],
+      "consumers": [
+        "UI04"
+      ],
+      "transaction": "no durable write",
+      "disposition": "DISTINCT_OPTIONAL_COMPUTE",
+      "necessity_or_merge": "Only when user chooses server-assisted unstructured input; before any platform/lesson persistence. H1/H4/A11 not interchangeable without needless durable write or platform selection. No mandatory extra call/screen/table."
+    }
+  ],
+  "reuse_groups": [
+    {
+      "id": "MG01",
+      "members": [
+        "A07",
+        "A08"
+      ],
+      "shared": "one owner-scoped lesson collection query with typed filter/projection",
+      "separate": "legacy response and cursor contract; A09/A10 exact detail",
+      "candidate": "A08 adapter-only for expanded UI; no wire deletion"
+    },
+    {
+      "id": "MG02",
+      "members": [
+        "H1",
+        "A14"
+      ],
+      "shared": "validate material manifest/bytes/digest/rights and staged publish",
+      "separate": "H1 independent immutable SourceView; A14 MaterialRef only",
+      "candidate": "share internals, not source forced by expanded material ingestion"
+    },
+    {
+      "id": "MG03",
+      "members": [
+        "A26",
+        "A28",
+        "A31",
+        "A33",
+        "A34"
+      ],
+      "shared": "one pure exact impact evaluator with closed server route-to-kind, owner/scope/typed locators and stable impact digest; TX05A/H7 recheck",
+      "separate": "route-specific authorization/scope and destructive intent; own account deletion vs link/unlink vs external target delete",
+      "candidate": "one internal implementation, keep typed endpoints (not generic user-supplied operation); no persisted preview table"
+    },
+    {
+      "id": "MG04",
+      "members": [
+        "H4",
+        "H5",
+        "H7",
+        "A22"
+      ],
+      "shared": "AC03/AC05 exact goal pipeline, conditional information prep and explicit acceptance; FC01~06",
+      "separate": "mutable preaccept vs frozen accept vs explicit DISCOVERY vs accepted READ; optional external-delete/read team shortcuts adapter only",
+      "candidate": "no per-platform/job/action routes"
+    },
+    {
+      "id": "MG05",
+      "members": [
+        "H9",
+        "A17",
+        "H8",
+        "A18",
+        "A25",
+        "A32"
+      ],
+      "shared": "authorized work/history query and projection helpers; derived counts/facts/anchors",
+      "separate": "scope, paging, evidence and current-vs-historical semantics; no hidden provider call",
+      "candidate": "lazy fetch/present only necessary info; no summary/history duplicate table"
+    },
+    {
+      "id": "MG06",
+      "members": [
+        "A35",
+        "A11",
+        "A12",
+        "H4",
+        "H5"
+      ],
+      "shared": "AC05 field validation and candidate data; FC04 final price composition",
+      "separate": "A35 no durable write/no platform, draft save, explicit latest, platform prep",
+      "candidate": "optional server structure operation retained only when needed; no new standalone service"
+    }
+  ],
+  "table_review": [
+    {
+      "name": "accounts",
+      "role": "자체 이용 계정 식별·소유·권리 제한",
+      "unit": "검증된 자체 계정 1개",
+      "reason": "Owner and account lifecycle/authorization anchor",
+      "removal_or_merge": "Merging into lessons loses account before any lesson and account retirement with multiple/no lessons; keep.",
+      "candidate": "RETAIN_DOMAIN_CANDIDATE",
+      "transactions": [
+        "TX01A",
+        "TX05A",
+        "TXL01"
+      ]
+    },
+    {
+      "name": "lessons",
+      "role": "레슨별 독립 통합 입력과 편집본·최신본·반영본",
+      "unit": "레슨 1개, 저장본은 각 최대 1개",
+      "reason": "One stable lesson row, DRAFT/LATEST/APPLIED independent logical copies",
+      "removal_or_merge": "Separate copy rows or profile/version tables not required unless measured row contention; D12 holds; empty active row remains manageable.",
+      "candidate": "RETAIN_DOMAIN_CANDIDATE",
+      "transactions": [
+        "TX01B",
+        "TX02A",
+        "TX02B",
+        "TX03A",
+        "TX04A",
+        "TX05A"
+      ]
+    },
+    {
+      "name": "materials",
+      "role": "불변 내부 자료 객체와 권리/파기 예약",
+      "unit": "계정 소유의 불변 파일 1개; 외부 URL은 별도 typed ref 가능",
+      "reason": "Independent immutable bytes/rights/reference cleanup, reusable across lesson/work/legacy source",
+      "removal_or_merge": "Embedding into one lesson duplicates bytes or loses cross-lesson references and accepted input protection; keep metadata relation, private bytes outside DB.",
+      "candidate": "RETAIN_DOMAIN_CANDIDATE",
+      "transactions": [
+        "TX01B",
+        "TX02A",
+        "TX02B",
+        "TX05A",
+        "TXL01"
+      ]
+    },
+    {
+      "name": "legacy_sources",
+      "role": "기존 H1~H3 독립 불변 원본 정본과 H4/H5 source_id 참조. 레슨의 네 번째 저장본이나 모든 과거 최신본 아님.",
+      "unit": "one immutable legacy SourceView per source_id; multiple sources independent of lesson; N sources per verified owner",
+      "reason": "Immutable H1~3 source identity/order/H4~5 references independent of lesson; compatibility only",
+      "removal_or_merge": "Nine domain relations + current legacy store sufficient as interim separate boundary; ten consolidated only after exact migration; eleven reference relation if array integrity/load fails. Never infer source from LATEST or duplicate as new lesson version.",
+      "candidate": "CONDITIONAL_COMPATIBILITY_ONLY",
+      "transactions": [
+        "TX02A",
+        "TX02B",
+        "TX05A",
+        "TXL01"
+      ]
+    },
+    {
+      "name": "external_accounts",
+      "role": "검증 외부 계정의 소유별 관리 연결과 전역 정규 식별",
+      "unit": "소유 계정 × 환경 × 플랫폼 × namespace × 검증 외부 계정 1개",
+      "reason": "Independent verified canonical external account identity/link/claim across targets, owners and access contexts",
+      "removal_or_merge": "Embedding under lesson/target cannot safely model link before target, cross-owner canonical claims or unlink scope; keep.",
+      "candidate": "RETAIN_DOMAIN_CANDIDATE",
+      "transactions": [
+        "TX02B",
+        "TX03A",
+        "TX05A"
+      ]
+    },
+    {
+      "name": "external_targets",
+      "role": "정확 외부 대상과 개별 레슨 관리 연결 정본",
+      "unit": "검증 owner-specific 외부 계정 내 정확 대상 1개",
+      "reason": "Exact external object/parent identity, shared target link and collision scope independent of lesson",
+      "removal_or_merge": "Embedding in each lesson duplicates native identity and breaks shared claims; FC05 per-lesson facts independent, no new common APPLIED relation.",
+      "candidate": "RETAIN_DOMAIN_CANDIDATE",
+      "transactions": [
+        "TX02B",
+        "TX03A",
+        "TX04A",
+        "TX05A"
+      ]
+    },
+    {
+      "name": "works",
+      "role": "한 요청의 목표 선택·준비·승인·수락과 목표별 현재 실행/효과 상태 통합",
+      "unit": "하나의 사용자 요청; 내부 UUID별 개별 목표, 현재 effect/dispatch; 과거 사실 history",
+      "reason": "Independent work/goal/accepted basis, current effects and unresolved fences",
+      "removal_or_merge": "Embedding in lesson would block target-only READ/legacy work and lose lifecycle; FC06 minimizes maps; no separate goal/effect table absent proven lock/index/claim need.",
+      "candidate": "RETAIN_DOMAIN_CANDIDATE",
+      "transactions": [
+        "TX02A",
+        "TX02B",
+        "TX03A",
+        "TX04A",
+        "TX05A"
+      ]
+    },
+    {
+      "name": "access_contexts",
+      "role": "접근 문맥 식별·기대/검증 계정·권한·만료·폐기; exact multiple work/goal scopes in scope JSONB",
+      "unit": "인증/접근 문맥의 독립 generation 1개; 비밀 제외",
+      "reason": "Independent auth/access generation, expiration/revocation/disposal before or across work",
+      "removal_or_merge": "Embedding into account/work collapses auth-only scope and actual loss vs cleanup; keep metadata only, secret runtime ephemeral.",
+      "candidate": "RETAIN_DOMAIN_CANDIDATE",
+      "transactions": [
+        "TX02B",
+        "TX03A",
+        "TX05A"
+      ]
+    },
+    {
+      "name": "command_records",
+      "role": "내부 변경/수락 명령의 단일 재확인 영수증",
+      "unit": "owner × command kind × request key 1건; 반복 발생은 history 별도",
+      "reason": "Unique owner/kind/key reservation and durable receipt across work/lesson, including expiry/unknown",
+      "removal_or_merge": "Could physically share typed history table using partial unique index and mutable command row, but breaks current append-only evidence assumptions and requires separate retention/privilege/claim/race tests; no evidence to merge. Keep one receipt relation, no per-work duplicate body.",
+      "candidate": "RETAIN_DOMAIN_CANDIDATE",
+      "transactions": [
+        "TX01B",
+        "TX02B",
+        "TX03A",
+        "TX04A",
+        "TX05A"
+      ]
+    },
+    {
+      "name": "history",
+      "role": "독립 운영 사건·관측·판정·근거·계측 원장; 기존 R02 history 보완",
+      "unit": "독립 기록 사건/관측/판정/기회 1건, append-only 중 정상 처리",
+      "reason": "Independent immutable evidence/operation/measurement lifecycle and authorized lookup, including non-work events",
+      "removal_or_merge": "Embedding in work loses independent ownership/retention and non-work observations; must preserve current APPLIED anchors, approval proof and receipts after active data cleanup. No duplicate operational log table.",
+      "candidate": "RETAIN_DOMAIN_CANDIDATE",
+      "transactions": [
+        "TX01A",
+        "TX01B",
+        "TX02A",
+        "TX02B",
+        "TX03A",
+        "TX04A",
+        "TX05A",
+        "TXL01"
+      ]
+    }
+  ],
+  "storage_alternatives": [
+    {
+      "count": 9,
+      "condition": "legacy store retained separately; does not provide integrated H1/H2/H3 semantics"
+    },
+    {
+      "count": 10,
+      "condition": "legacy_sources + ordered material UUID array; all writer/reference/claim/legacy lookup integrity must pass actual PG and migration, not absolute minimum"
+    },
+    {
+      "count": 11,
+      "condition": "ordered source_material_refs with (owner,source,ord) PK, UNIQUE(source,material), same owner source/material composite FK, ON DELETE RESTRICT; use if gateway enforcement or reverse lookup unsuitable"
+    }
+  ],
+  "ui_review": [
+    {
+      "id": "UI01",
+      "name": "자체 인증",
+      "stories": [
+        "US01",
+        "US02",
+        "US04"
+      ],
+      "reason": "Authentication needed before own functions; login/register/recovery modes share screen shell.",
+      "rendering": "logical context, not standalone mandatory page"
+    },
+    {
+      "id": "UI02",
+      "name": "내 레슨 목록",
+      "stories": [
+        "US07",
+        "US11",
+        "US16",
+        "US39"
+      ],
+      "reason": "Find/resume all managed lessons; A07 combined list, no separate draft page; empty active record remains manageable.",
+      "rendering": "logical context, not standalone mandatory page"
+    },
+    {
+      "id": "UI03",
+      "name": "레슨 상세",
+      "stories": [
+        "US07",
+        "US08",
+        "US13",
+        "US16",
+        "US23",
+        "US25",
+        "US26",
+        "US33",
+        "US34",
+        "US39",
+        "US40",
+        "US43",
+        "US45",
+        "US46"
+      ],
+      "reason": "Lesson details and current confirmed/related work, distinct view state; may share desktop list/detail route shell.",
+      "rendering": "logical context, not standalone mandatory page"
+    },
+    {
+      "id": "UI04",
+      "name": "레슨 작성·편집",
+      "stories": [
+        "US06",
+        "US08",
+        "US09",
+        "US10",
+        "US11",
+        "US12",
+        "US13",
+        "US14",
+        "US18",
+        "US20",
+        "US26"
+      ],
+      "reason": "Editable lesson context with unsaved data, draft/confirm semantics; same editor for new, resume and corrections; no per-platform page.",
+      "rendering": "logical context, not standalone mandatory page"
+    },
+    {
+      "id": "UI05",
+      "name": "외부 업무 준비 공간",
+      "stories": [
+        "US15",
+        "US16",
+        "US17",
+        "US18",
+        "US19",
+        "US20",
+        "US21",
+        "US22",
+        "US23",
+        "US24",
+        "US25",
+        "US26",
+        "US28",
+        "US29",
+        "US30",
+        "US31",
+        "US32",
+        "US33",
+        "US34",
+        "US35",
+        "US36",
+        "US41",
+        "US42",
+        "US43",
+        "US44",
+        "US46"
+      ],
+      "reason": "One preparation/review/approval workspace for selected goals; reuse same forms, auth panel, no per-step page.",
+      "rendering": "logical context, not standalone mandatory page"
+    },
+    {
+      "id": "UI06",
+      "name": "외부 업무 목록",
+      "stories": [
+        "US16",
+        "US21",
+        "US30",
+        "US37",
+        "US38",
+        "US41",
+        "US43",
+        "US44"
+      ],
+      "reason": "Work discovery/list across lessons, independent from lesson list; may share desktop work detail shell.",
+      "rendering": "logical context, not standalone mandatory page"
+    },
+    {
+      "id": "UI07",
+      "name": "업무 진행·결과 상세",
+      "stories": [
+        "US30",
+        "US31",
+        "US32",
+        "US33",
+        "US34",
+        "US35",
+        "US36",
+        "US37",
+        "US38",
+        "US39",
+        "US40",
+        "US41",
+        "US42",
+        "US43",
+        "US44",
+        "US48"
+      ],
+      "reason": "Progress/result/partial/unknown/evidence and followup, separate from preaccept mutable review; panel not mandatory page.",
+      "rendering": "logical context, not standalone mandatory page"
+    },
+    {
+      "id": "UI08",
+      "name": "설정·연결 관리",
+      "stories": [
+        "US03",
+        "US05",
+        "US22",
+        "US23",
+        "US25",
+        "US27",
+        "US46",
+        "US47",
+        "US48"
+      ],
+      "reason": "Own account, external connections/access settings; shared nested panels, no distinct admin screen.",
+      "rendering": "logical context, not standalone mandatory page"
+    }
+  ],
+  "panel_review": [
+    {
+      "id": "UIX01",
+      "parents": [
+        "UI05",
+        "UI08"
+      ],
+      "reason": "One authentication panel shared by UI05/UI08; avoid own credential form or second auth page."
+    },
+    {
+      "id": "UIX02",
+      "parents": [
+        "UI04",
+        "UI05"
+      ],
+      "reason": "Conflict/unknown save panel reused in UI04/UI05; no whole-version browser or independent page."
+    },
+    {
+      "id": "UIX03",
+      "parents": [
+        "UI03",
+        "UI04",
+        "UI05",
+        "UI07",
+        "UI08"
+      ],
+      "reason": "Common impact display with typed action-specific scope/guards; no generic destructive command."
+    },
+    {
+      "id": "UIX04",
+      "parents": [
+        "UI03",
+        "UI05",
+        "UI07"
+      ],
+      "reason": "Expandable qualified evidence/detail panel; no separate history page required, no automatic external read."
+    }
+  ],
+  "architecture_review": [
+    {
+      "id": "AC01",
+      "name": "Web UI / VIEWER client",
+      "place": "user browser",
+      "reason": "UI local state/viewer client; cannot absorb external credential or DB authority. One app UI; no new screen per component.",
+      "authority": "no canonical state; local unsaved edit only; no external credential collection"
+    },
+    {
+      "id": "AC02",
+      "name": "HTTP / own identity / composition",
+      "place": "application process",
+      "reason": "HTTP authenticated transport/owner boundary; can live in same app with AC03, distinct authorization/validation responsibility.",
+      "authority": "authenticated caller and exact input; no effect completion authority"
+    },
+    {
+      "id": "AC03",
+      "name": "CO / work and lesson application",
+      "place": "application process",
+      "reason": "Sole use-case/coordinator transition authority; one pipeline for write/READ/support, no per-platform workflow service.",
+      "authority": "CO authorizes state transitions; STORE makes them durable"
+    },
+    {
+      "id": "AC04",
+      "name": "KNOW / profile registry",
+      "place": "application process",
+      "reason": "Pinned profile/rule registry responsibility, in-process module not service or DB rule engine.",
+      "authority": "pinned registry and rules; no automatic actual activation"
+    },
+    {
+      "id": "AC05",
+      "name": "PREP / data preparation",
+      "place": "application process; optional approved model provider bridge",
+      "reason": "Pure preparation/price resolution/optional structure; in-process module, no new A35 worker service by default.",
+      "authority": "deterministic typed validation and candidate facts, not approval/actual fact"
+    },
+    {
+      "id": "AC06",
+      "name": "RESULT / qualified evidence evaluation",
+      "place": "application process",
+      "reason": "Pure evidence evaluation; never writer. Can be package/function within app; do not bypass independent qualification.",
+      "authority": "pure evaluator proposes result, not writer"
+    },
+    {
+      "id": "AC07",
+      "name": "STORE / restricted transaction gateway",
+      "place": "application process + database connection",
+      "reason": "Restricted transaction gateway and atomic guards; separate authority from CO/adapter, not independent DB microservice.",
+      "authority": "atomic commits and conditional guards, no browser execution"
+    },
+    {
+      "id": "AC08",
+      "name": "EXEC / runtime facade and dispatch broker",
+      "place": "application-side runtime facade, isolated execution boundary",
+      "reason": "Runtime facade/broker, permit/fence/exclusive mode; same app facade with private boundary to isolated runtime, no new generic queue.",
+      "authority": "scoped runtime context, permit and observation; no lifecycle writer outside STORE"
+    },
+    {
+      "id": "AC09",
+      "name": "Isolated remote browser / platform adapters",
+      "place": "mock isolated context; actual candidate isolated process/container per active security context",
+      "reason": "Browser adapter execution isolated from app/users when actual; per-active security context, not shared browser profile; actual HOLD.",
+      "authority": "trusted operation observation subject to qualification; no product state authority"
+    },
+    {
+      "id": "AC10",
+      "name": "Durable relational store and private material bytes",
+      "place": "database / private asset volume or object store",
+      "reason": "Durable storage and private bytes; storage boundary, not application microservice; current legacy store separate.",
+      "authority": "persist approved scoped data/evidence via STORE, no client/public direct access"
+    },
+    {
+      "id": "AC11",
+      "name": "Operations / evidence / bounded housekeeping",
+      "place": "application internal responsibility; no separate new service assumed",
+      "reason": "Operational evidence/housekeeping as internal app responsibility using AC07; no admin UI/alert scheduler/external monitoring service.",
+      "authority": "operational record and exact allowed safety transition requests; no automatic business effects"
+    }
+  ],
+  "deployment": "One modular app with co-located HTTP/CO/KNOW/PREP/RESULT/STORE facade/runtime control/operations; same-origin UI; actual isolated remote runtime process/container and private storage; existing SQLite compatibility retained until migration proven. No new microservices/broker/queue/Redis/K8s/telemetry service required by logical design.",
+  "workload": [
+    {
+      "id": "M07-W01",
+      "scenario": "lesson list all/latest/draft and old projections/cursor",
+      "compare": "two client requests vs one expanded filtered view; owner/page/order/empty cases; response bytes, HTTP count, actual p95; never count single page as full list"
+    },
+    {
+      "id": "M07-W02",
+      "scenario": "five impact queries",
+      "compare": "five implementations vs one typed evaluator; exact different digest/action/refs and permission, stale impact admission rejection; no DB writes or provider IO"
+    },
+    {
+      "id": "M07-W03",
+      "scenario": "9+separate legacy / 10 consolidated / 11 ordered refs",
+      "compare": "PWL01~06 P1~4, exact owner/ref/locking, migration/roundtrip, WAL/TOAST/read p95; no relation count override of safety"
+    },
+    {
+      "id": "M07-W04",
+      "scenario": "actual user's new lesson → one/two platform prep → review",
+      "compare": "explicit text structuring only when needed, no H1 forced, A11/A12 once per intent, no per-platform common reentry; actual screen actions and user time/exception burden RQ08"
+    },
+    {
+      "id": "M07-W05",
+      "scenario": "A18/FC05 shared advisory and FC06 immutable references",
+      "compare": "exact history joins, indexed proof lookup, retained anchor, no copied accepted payload; actual load/retention H04"
+    }
+  ],
+  "remaining": [
+    "RQ08 actual representative user scenarios, full actual IF and verification gates; actual minimum route and relation count remains undecided",
+    "Full JSON Schema Draft 2020-12, PG concurrency/index/DDL/load/legacy migration, actual HTTP/UI/provider and service value NOT_RUN"
+  ],
+  "no_change": [
+    "C01~08/D01~12",
+    "H1~H9 and pinned team old wire untouched",
+    "3 lesson logical copies; FC01~06 semantics",
+    "34+8 actual HOLD; IF-01~08 direct ACK not verified",
+    "main/team branches and product untouched"
+  ]
+}

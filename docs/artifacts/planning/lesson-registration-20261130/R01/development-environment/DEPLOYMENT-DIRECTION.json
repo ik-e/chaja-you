@@ -1,0 +1,45 @@
+{
+  "id": "DEPLOYMENT-DIRECTION-20261202",
+  "status": "DEPLOYMENT_DEFAULTS_FIXED_DETAILS_PENDING",
+  "date": "2026-12-02",
+  "authority": "R01 request 2026-12-02 to fix team development setup; defaults selected, actual topology/sizing/cost and activation remain pending",
+  "decided_context": {
+    "deployment_owner": "R01",
+    "test_environment": "instructor-provided SSH-accessible VM; OS, capacity, permissions and connectivity not yet inspected",
+    "production_target": "AWS",
+    "database_direction": "PostgreSQL, existing design direction"
+  },
+  "change_triggers": [
+    "implementer plans and measured resource requirements",
+    "instructor VM capability",
+    "integration and container compatibility",
+    "runtime security and session isolation",
+    "cost and operational complexity"
+  ],
+  "implementation_boundary": "Docker is the deployment packaging default; no mandate for AWS SDK, ECS, IaC, per-module containers or new directory. R01 coordinates run boundary. No actual external credential persistence; HOLD remains.",
+  "pending": [
+    "ENV-04 instructor VM inspection",
+    "ENV-05~07 test/production deployment details, update and recovery"
+  ],
+  "limits": [
+    "No AWS resources created, VM accessed, cost estimate verified, detailed physical topology approved, code/lock/CI/TASK changed, or external execution authorized."
+  ],
+  "common_preparation_ref": "INTEGRATION-ENVIRONMENT.json",
+  "common_preparation_status": "ENV-01~03 documented; implementation and verification pending",
+  "defaults": {
+    "packaging": "Docker",
+    "initial_orchestration": "Docker Compose on EC2 initially; ECS/EKS not required",
+    "compute": "EC2",
+    "database": "RDS PostgreSQL",
+    "image_registry": "ECR",
+    "identity": "IAM",
+    "secrets": "Secrets Manager",
+    "material_storage": "private S3 if appropriate",
+    "network": "VPC/security groups and HTTPS/WSS entry",
+    "operations": "CloudWatch / Systems Manager as needed",
+    "browser_runtime": "Separate isolated execution boundary; topology after R01/R05 feasibility/security tests",
+    "test_db": "Isolated disposable PostgreSQL on test VM if supported",
+    "artifact": "same tested image digest across environments where feasible"
+  },
+  "baseline": "DEV-BASELINE-20261202.json"
+}

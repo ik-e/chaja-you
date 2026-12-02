@@ -1,0 +1,376 @@
+{
+  "id": "R01-INDEPENDENT-CROSS-VALIDATION-V01",
+  "status": "cross_design_review_and_bounded_corrections_not_final_integration",
+  "base": "8619b18f912572dc20a66b308671e690975cde57",
+  "active_prior": "r01-independent-baseline-v06.json",
+  "source_refs": [
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-user-stories.json",
+      "ref": "8619b18f912572dc20a66b308671e690975cde57",
+      "blob": "d4e41db3112a3f2e8cd453b7a0684be60e3c8713"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-flow-dependencies.json",
+      "ref": "8619b18f912572dc20a66b308671e690975cde57",
+      "blob": "3d7eb0f12082ffd595de0b8c8d194a1292cb3f56"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r03-independent-service-process-detail.json",
+      "ref": "8619b18f912572dc20a66b308671e690975cde57",
+      "blob": "a3fd64357b8dd0f025350d4670fbf4cf7a031f77"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r03-independent-api-v01.json",
+      "ref": "8619b18f912572dc20a66b308671e690975cde57",
+      "blob": "b11b4c61cad8ab116f7f5681588c9331d9173a24"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r04-independent-ui-ux-v01.json",
+      "ref": "8619b18f912572dc20a66b308671e690975cde57",
+      "blob": "062fccb073276bbfeff4928f669870f242ed5518"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r05-independent-external-integration.json",
+      "ref": "8619b18f912572dc20a66b308671e690975cde57",
+      "blob": "d3e04934812b9f510bb8e8633c0aa2c2d65f139c"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r01-independent-architecture-v01.json",
+      "ref": "8619b18f912572dc20a66b308671e690975cde57",
+      "blob": "f8c11922b673a8f2605fbf21b31cb2d674109bfa"
+    }
+  ],
+  "trace_patches": {
+    "story_route_add": [
+      {
+        "story": "US08",
+        "route": "A07",
+        "reason": "기존 레슨 목록에서 정확 레슨 선택(B-007/B-009), 지원 조회"
+      },
+      {
+        "story": "US18",
+        "route": "H8",
+        "reason": "N02 구조화 정보/근거 확인; 기존 준비 응답/저장 view 중 필요한 경우, 외부 재조회 아님"
+      }
+    ],
+    "route_story_add": [
+      {
+        "route": "A14",
+        "story": "US06",
+        "reason": "B-002의 자료 첨부 필요 시"
+      },
+      {
+        "route": "A10",
+        "story": "US13",
+        "reason": "폐기 전 정확 편집 문맥 조회"
+      },
+      {
+        "route": "A11",
+        "story": "US18",
+        "reason": "사용자 선택한 내부 편집 저장만; 자동 확정 아님"
+      },
+      {
+        "route": "A17",
+        "story": "US30",
+        "reason": "수락 집계 확인, 저장 조회"
+      },
+      {
+        "route": "A16",
+        "story": "US41",
+        "reason": "N23 지원/직접 안내의 저장된 지원 정보"
+      }
+    ],
+    "route_story_remove": [
+      {
+        "route": "A15",
+        "story": "US47",
+        "reason": "자체 계정 삭제 후 일반 owner receipt 경로를 약속하지 않음. H04/UG08에 정확 허용된 경우만 별도 상세 조율"
+      }
+    ],
+    "screen_story_add": [
+      {
+        "screen": "UI02",
+        "story": "US08",
+        "reason": "기존 레슨 선택의 지원 진입"
+      },
+      {
+        "screen": "UI05",
+        "story": "US27",
+        "reason": "설정 적용된 미리보기 확인; 별도 단계 강제하지 않음"
+      }
+    ],
+    "panel_route_add": [
+      {
+        "panel": "UIX03",
+        "route": "A15",
+        "reason": "레슨 관리 종료 등 기존 인증이 여전히 유효한 명령의 receipt 조회; 자체 계정 접근 상실 이후 사용 금지"
+      }
+    ],
+    "flow_context": [
+      {
+        "id": "B21",
+        "screens": [
+          "UI04",
+          "UIX02"
+        ],
+        "mode": "CONDITIONAL_LOCAL_RECOVERY_INACTIVE"
+      },
+      {
+        "id": "E07",
+        "screens": [
+          "UI05",
+          "UI08",
+          "UIX01"
+        ],
+        "mode": "HOLD_NO_ACTIVE_CONTROL"
+      },
+      {
+        "id": "E08",
+        "screens": [
+          "UI05",
+          "UI08",
+          "UIX01"
+        ],
+        "mode": "ACTUAL_SUPPORT_HOLD"
+      },
+      {
+        "id": "G13",
+        "screens": [
+          "UI05"
+        ],
+        "mode": "HOLD_NO_ACTIVE_CONTROL"
+      },
+      {
+        "id": "J13",
+        "screens": [
+          "UI07"
+        ],
+        "mode": "HOLD_NO_ACTIVE_CONTROL"
+      },
+      {
+        "id": "J14",
+        "screens": [
+          "UI07"
+        ],
+        "mode": "HOLD_NO_ACTIVE_CONTROL"
+      },
+      {
+        "id": "J15",
+        "screens": [
+          "UI05",
+          "UI07"
+        ],
+        "mode": "HOLD_NO_ACTIVE_CONTROL"
+      },
+      {
+        "id": "J16",
+        "screens": [],
+        "mode": "HOLD_NO_ACTIVE_CONTROL"
+      },
+      {
+        "id": "K13",
+        "screens": [
+          "UIX03"
+        ],
+        "mode": "HOLD_NO_ACTIVE_CONTROL"
+      },
+      {
+        "id": "K14",
+        "screens": [],
+        "mode": "HOLD_NO_ACTIVE_CONTROL"
+      },
+      {
+        "id": "K16",
+        "screens": [
+          "UI07",
+          "UI08",
+          "UIX03"
+        ],
+        "mode": "HOLD_NO_ACTIVE_CONTROL"
+      },
+      {
+        "id": "L01",
+        "screens": [],
+        "mode": "HOLD_NO_ACTIVE_CONTROL"
+      },
+      {
+        "id": "L02",
+        "screens": [],
+        "mode": "HOLD_NO_ACTIVE_CONTROL"
+      },
+      {
+        "id": "L03",
+        "screens": [],
+        "mode": "HOLD_NO_ACTIVE_CONTROL"
+      },
+      {
+        "id": "L04",
+        "screens": [],
+        "mode": "HOLD_NO_ACTIVE_CONTROL"
+      }
+    ],
+    "note": "양방향 연결은 동일 논리 역할과 지원 조회까지 포함, 화면/스토리 당 모든 API 호출 필수 아님. flow_context는 기존 15개 별도 story 없는 조건부/외부/비활성 흐름의 화면 관련 문맥만, 실제 기능·버튼·자동 실행 활성 아님. no independent user action for internal/external fact."
+  },
+  "transaction_patches": [
+    {
+      "id": "TX03A",
+      "add_candidate_tables": [
+        "lessons",
+        "command_records"
+      ],
+      "rule": "A23 공유 대상 레슨 연결 및 A20/A23/A22(실제 command receipt 적용되는 경우) 등 명령의 정확 변경/수락/영수증을 같은 commit으로 연결. lessons는 공유 연결 쓰기 시만, unrelated row lock/write 금지. 별도 A22 observation/receipt transaction boundary 구체화 필요."
+    },
+    {
+      "id": "TX05A",
+      "add_candidate_tables": [
+        "command_records"
+      ],
+      "rule": "A21/A24/A27/A29/A30의 request key 기반 명령 수락/결과와 정확 해당 lifecycle/link/access 변경·history를 원자 연결. cleanup 완료와 명령 수락 별개. 삭제 요청 거부 시 제한 재평가. 외부 계정 연결 해제 자체로 대상 관계나 APPLIED 자동 제거 금지."
+    },
+    {
+      "id": "TX02B",
+      "conditional_read_lock_refs": [
+        "external_accounts",
+        "external_targets",
+        "access_contexts"
+      ],
+      "rule": "수락 시 해당 목표의 권한·정확 계정/대상/부모/공유 영향·현재 세대 및 claim/deletion 보호 근거를 필요한 범위에서 읽고 조건을 동일 원자적 경계에 재검증. 신규 DB 락/쓰기 일괄 강제 아님. 외부 I/O는 트랜잭션 밖. 실제 PG/동시성 HOLD."
+    },
+    {
+      "id": "H1",
+      "tx_class": "LEGACY_SOURCE_WRITE_UNRESOLVED",
+      "rule": "기존 H1은 immutable SourceView 생성 쓰기. read/legacy 표기 제거. AC03→AC07→AC10 private asset 및 기존 source 저장 경계 사용; 9관계 물리 후보에서 canonical immutable SourceView 독립 생애주기 미해결. H2/H3/H4/H5 기존 ID/wire 보전. 새 source snapshot을 history 또는 DRAFT/LATEST/APPLIED에 우회 저장 금지."
+    },
+    {
+      "id": "ARCH-ASSET",
+      "route_refs": [
+        "H1",
+        "A14"
+      ],
+      "rule": "route의 직접 provider AC07 유지, AC10 자료 저장소에 대한 transitive dependency와 권리/bytes 검증을 명시. 새 provider 직접 접근/중복 파일 업로드 아님."
+    }
+  ],
+  "findings": [
+    {
+      "id": "CV01",
+      "kind": "TRACE",
+      "status": "CORRECTED_OVERLAY",
+      "finding": "API↔story 역참조 불일치 7건(스토리→route 5, route→story 2) 및 N02 행동 1건",
+      "resolution": "정확 사용 목적에 따라 7개 추가/1개 제거로 양방향 정합; 추가는 지원 조회 포함. 사용자가 새 정책 판단할 문제 아님.",
+      "refs": "IF-01",
+      "next": "API 상세"
+    },
+    {
+      "id": "CV02",
+      "kind": "TRACE",
+      "status": "CORRECTED_OVERLAY",
+      "finding": "US27 H8 및 US45 A15 화면 소비 문맥 누락; B21/E07/E08 등 15개 흐름은 독립 스토리 없음",
+      "resolution": "UI02/05 story 및 UIX03 A15 정확 소비 보완; 15개 정책/비활성/외부 보류 문맥 명시, 활성화 없음.",
+      "refs": "IF-01/07/08",
+      "next": "API/UI 상세"
+    },
+    {
+      "id": "CV03",
+      "kind": "TRANSACTION",
+      "status": "CORRECTED_DESIGN_NOT_PHYSICAL",
+      "finding": "A20/A23의 명령 key와 공유 연결 변경이 TX03A 후보의 command_records/lessons 범위에 없음; A21/A24/A27/A29/A30의 command_records가 TX05A에서 빠짐",
+      "resolution": "기존 테이블 재사용 및 정확 조건부 범위 보완. 수락/영수증과 변경의 원자적 쓰기·cleanup 별도. TX02B는 정확 외부 계정/대상/접근의 조건부 read/lock. 실 SQL/락/경합 검증 필요.",
+      "refs": "IF-02/05/08 H04",
+      "next": "DB 물리"
+    },
+    {
+      "id": "CV04",
+      "kind": "COMPATIBILITY",
+      "status": "BLOCKER_PHYSICAL",
+      "finding": "H1은 immutable SourceView 생성, H2/H3 독립 목록/조회, H4/H5 source_id 불변 참조 요구. 현 9개 관계 목록에 독립 source canonical 저장소 없음; DC02/03 참조만으로 복원/목록/기존 의미 보장 불가",
+      "resolution": "H1 write로 분류 정정. 기존 저장소·wire 유지하고 현재 9개 테이블만으로 기존 호환 완성 선언 금지. 기존 source 저장 경계 유지/검증된 이관/실제 consumer 필요에 따른 추가 최소 관계 vs 승인된 wire 변경 비교. 전체 old lesson snapshots/history 오용 금지. 팀 직접 합의 후 물리 수 확정.",
+      "refs": "IF-01/02/03/07 H07",
+      "next": "DB/API 상세"
+    },
+    {
+      "id": "CV05",
+      "kind": "COMPATIBILITY",
+      "status": "OPEN_TYPED_CONTRACT",
+      "finding": "H4/H5/H6/H7 기존 registration/source/revision/job/ready, goal query/삭제 확장, auth-only 및 그룹/미수락 종료/직접 경로(UG01/02/03/07); 기존 원본 wire의 exact schema 변경 미합의",
+      "resolution": "기존 default wire와 expanded exact goal/purpose contract 구별. 34 goal operation/target/query/permission/required basis, 8 supplemental HOLD. 새 API 수를 미리 확정하지 않고 공통 책임 재사용; exact request/response/error/condition/normal+negative 사례 보완.",
+      "refs": "IF-01/03/05/06/07/08 H02/H06/H07",
+      "next": "API 상세"
+    },
+    {
+      "id": "CV06",
+      "kind": "COMPATIBILITY",
+      "status": "OPEN_TYPED_CONTRACT",
+      "finding": "A18 mixed RegisteredTarget provenance, legacy FAILED/NOT_REACHED 및 Snapshot 의미 손실(UG05); v0.6 current facts + history proof 필요",
+      "resolution": "값/부재/미확인·별개 관측/효과/goal/access 상태를 lossless response로 투영; 기존 단일 version/time을 발명하지 않음. 버전 계약 조율, history anchor 조회/retention/실제 이관.",
+      "refs": "IF-01/02/05/08 H07",
+      "next": "API/DB 상세"
+    },
+    {
+      "id": "CV07",
+      "kind": "TYPE",
+      "status": "OPEN_TYPED_CONTRACT",
+      "finding": "A11 save_token 기존 opaque string vs 물리 UUID; edit_id 정확 context, 명령 resolution/expired, 일부 대표 응답의 L1 등 UUID/opaque 예시 구별 미완료",
+      "resolution": "full type/required/range/sample, ID alias와 legacy wire/DB round trip; exact save conflict/receipt/410 no lesson_id. UI 정상 경로 추가 확인 강제 금지.",
+      "refs": "IF-01/02/07 H07",
+      "next": "API/DB 상세"
+    },
+    {
+      "id": "CV08",
+      "kind": "LIFECYCLE",
+      "status": "OPEN_HOLD",
+      "finding": "H04 삭제/정리/보존: A29 접근 상실 이후 receipt/status 확인 방법, 정확 cleanup와 보존/파기 미확정; A21 계정 해제와 대상 관리 관계 독립",
+      "resolution": "계정 삭제 후 기존 일반 receipt 조회 약속 제거. 업무 결과·보호·정리 별개, 무단 재인증/접근 금지. 필요한 제한 상태 전달 근거/법적 보존·권한·backup·참조 검증.",
+      "refs": "IF-01/02/05/06/08 H04",
+      "next": "API/DB/보안"
+    },
+    {
+      "id": "CV09",
+      "kind": "EVIDENCE",
+      "status": "OPEN_PHYSICAL",
+      "finding": "v0.4 sample에는 v0.6의 당시 binding 및 committed APPLY_OBSERVATION anchor 부족; DC05 explicit env/qualification 및 DC09/10 정확 guard 후보 미합성",
+      "resolution": "현재 확인값/history 분리 유지; 기존 모형 PASS를 실제 이관/검증으로 사용 금지. 적격 proof chain/current&historical binding, 원자 anchor 및 불명/지연/삭제 경쟁 테스트.",
+      "refs": "IF-02/04/05/08 H04/H06/H07",
+      "next": "DB 물리"
+    },
+    {
+      "id": "CV10",
+      "kind": "MINIMALITY",
+      "status": "OPEN_CONSUMER_REVIEW",
+      "finding": "H1/A14 자료 ingest 중복·UG06, 외부 삭제/조회 별도 R03 convenience routes, 43 후보의 full payload/소비 필요 검증 미완",
+      "resolution": "기존 H1~H9 보전, 공통 ingest/goal pipeline 재사용. 별도 외부 플랫폼 route/불필요 화면/전체 과거 본문/평가 table 금지; 소비자 검증 전 기존 endpoint 삭제 금지.",
+      "refs": "IF-01/02/03/07 H07",
+      "next": "API/DB 상세"
+    },
+    {
+      "id": "CV11",
+      "kind": "EVALUATION",
+      "status": "OPEN_EVIDENCE_CONTRACT",
+      "finding": "SV 71 측정의 실제 독립 기회/manifest·env/revision·정확 사건 결합/권한·retention·계측 경계 미완; 실제 사용자 평가 금지 유지",
+      "resolution": "SV v0.3.1 7/6/30/4 유지. history refs 및 승인 평가 저장소의 exact typed contract, 운영 기록 최소화. 실제 SV-W09/자동 알림 0; 수치값 설정하지 않음.",
+      "refs": "IF-02/08 H05/H07",
+      "next": "DB/검증"
+    },
+    {
+      "id": "CV12",
+      "kind": "TEST_MODEL",
+      "status": "OPEN_REPLAY_SUPPLEMENT",
+      "finding": "기존 선택 모형의 typed guard/관측·코호트 반례가 별도 추가 검증에서 재현됨",
+      "resolution": "기존 모형 결과는 과거 범위 보존. 다음 보완 검증에 strict typed guards 및 부정 입력/독립 evidence 명세 추가. 실제 제품 결함/실제 통과라고 선언 금지.",
+      "refs": "IF-01/02/05/08",
+      "next": "반례 검증"
+    },
+    {
+      "id": "CV13",
+      "kind": "RUNTIME",
+      "status": "OPEN_ACTUAL_VERIFICATION",
+      "finding": "실제 PG JSONB/CAS/lock, 브라우저 dispatch/fence/IPC·OS/egress, 보안, 실제 HTTP/OpenAPI, 22 gate와 직접 ACK 미실행",
+      "resolution": "모형 순서 검사와 실제 경쟁·성능 시험 분리. 실제 허용/지원 확인 전 34 외부 목표 HOLD; PG/부하·이관·운영 보존 실검증, 구현 범위별 gate 준비.",
+      "refs": "IF-01~08 H01~H07",
+      "next": "물리/통합/구현 준비"
+    }
+  ],
+  "decision_gate": {
+    "new_policy_now": false,
+    "note": "기존 정책으로 상세 방향 도출 가능. CV04는 기존 의미의 보존/실제 소비 검증이 선행; 아직 복수 유효 대안의 실제 영향 검증 전 R01 새 결정을 요청하지 않음."
+  }
+}

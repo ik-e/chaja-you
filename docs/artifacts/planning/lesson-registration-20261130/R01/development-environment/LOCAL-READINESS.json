@@ -1,0 +1,341 @@
+{
+  "schema_version": 1,
+  "id": "DEV-LOCAL-READINESS-20261202",
+  "status": "READY_FOR_TEAM_LOCAL_CHECK",
+  "design_candidate": "d81081486b7f14b277c367d5b1fdac882022b247",
+  "main_reference": "16b76dc3ca432bae8c6b8a740b9efd4212a5c6b8",
+  "scope": "Common setup baseline fixed; isolated reproduction and preparation, not new TASK or actual product implementation authorization",
+  "common_required": [
+    "git status --short",
+    "git rev-parse HEAD",
+    "git worktree list",
+    "uv --version (legacy only)",
+    "locked environment install, doctor, package test and cleanup"
+  ],
+  "packages": [
+    {
+      "package": "common",
+      "owner": "R01",
+      "source_ref": "16b76dc3ca432bae8c6b8a740b9efd4212a5c6b8",
+      "owned_paths": [
+        "product/lesson-registration/WORKSPACE.json",
+        "product/lesson-registration/README.md",
+        "product/lesson-registration/dev.py",
+        "product/lesson-registration/pyproject.toml",
+        "product/lesson-registration/uv.lock",
+        "product/lesson-registration/.gitignore",
+        "product/lesson-registration/contracts/",
+        "product/lesson-registration/src/lesson_registration/__init__.py",
+        "product/lesson-registration/src/lesson_registration/composition/",
+        "product/lesson-registration/fixtures/shared/",
+        "product/lesson-registration/tests/contract/",
+        "product/lesson-registration/tests/integration/",
+        "product/lesson-registration/stubs/",
+        "product/lesson-registration/evidence/",
+        "product/lesson-registration/src/lesson_registration/platforms/__init__.py",
+        "product/lesson-registration/AGENTS.md",
+        "product/lesson-registration/WORK-PACKAGES.md"
+      ],
+      "plan_path": "product/lesson-registration/evidence/PLAN.md",
+      "legacy_commands": {
+        "ref": "16b76dc3ca432bae8c6b8a740b9efd4212a5c6b8",
+        "install": "uv sync --locked --python 3.12",
+        "test": "uv run --locked --python 3.12 python dev.py test common",
+        "run": "uv run --locked --python 3.12 python dev.py smoke",
+        "level": "bootstrap only"
+      },
+      "status": "NOT_RUN",
+      "owner_ack": "PENDING",
+      "actual": {
+        "source_sha": null,
+        "os": null,
+        "tools": [],
+        "worktree_root": null,
+        "install": null,
+        "start": null,
+        "stop": null,
+        "test": null,
+        "healthcheck": null,
+        "local_db": null,
+        "ports": null,
+        "temporary_paths": null,
+        "stub_sources": [],
+        "affected_if": [],
+        "shared_changes": [],
+        "evidence": [],
+        "blockers": []
+      }
+    },
+    {
+      "package": "r02-preparation",
+      "owner": "R02",
+      "source_ref": "16b76dc3ca432bae8c6b8a740b9efd4212a5c6b8",
+      "owned_paths": [
+        "product/lesson-registration/src/lesson_registration/preparation/",
+        "product/lesson-registration/fixtures/source/",
+        "product/lesson-registration/tests/modules/preparation/"
+      ],
+      "plan_path": "product/lesson-registration/tests/modules/preparation/PLAN.md",
+      "legacy_commands": {
+        "ref": "16b76dc3ca432bae8c6b8a740b9efd4212a5c6b8",
+        "install": "uv sync --locked --python 3.12",
+        "test": "uv run --locked --python 3.12 python dev.py test r02-preparation",
+        "run": "No standalone server needed for legacy unit tests; fake extractor injected by tests.",
+        "level": "legacy independent module; no paid model"
+      },
+      "status": "NOT_RUN",
+      "owner_ack": "PENDING",
+      "actual": {
+        "source_sha": null,
+        "os": null,
+        "tools": [],
+        "worktree_root": null,
+        "install": null,
+        "start": null,
+        "stop": null,
+        "test": null,
+        "healthcheck": null,
+        "local_db": null,
+        "ports": null,
+        "temporary_paths": null,
+        "stub_sources": [],
+        "affected_if": [],
+        "shared_changes": [],
+        "evidence": [],
+        "blockers": []
+      }
+    },
+    {
+      "package": "r03-app",
+      "owner": "R03",
+      "source_ref": "d36ef0255e653824f21695e70aa13b52346204e8",
+      "owned_paths": [
+        "product/lesson-registration/src/lesson_registration/app/",
+        "product/lesson-registration/tests/modules/app/"
+      ],
+      "plan_path": "product/lesson-registration/tests/modules/app/PLAN.md",
+      "legacy_commands": {
+        "ref": "d36ef0255e653824f21695e70aa13b52346204e8",
+        "install": "uv sync --locked --python 3.12 --group app --group verification",
+        "test": "uv run --locked --python 3.12 --group app --group verification python dev.py test r03-app",
+        "run": "uv run --locked --python 3.12 --group app --group verification python tests/modules/app/mock_server.py --platform kmong --origin http://localhost:5173",
+        "level": "legacy app HTTP/SQLite, synthetic providers; app branch and main each tested separately"
+      },
+      "status": "NOT_RUN",
+      "owner_ack": "PENDING",
+      "actual": {
+        "source_sha": null,
+        "os": null,
+        "tools": [],
+        "worktree_root": null,
+        "install": null,
+        "start": null,
+        "stop": null,
+        "test": null,
+        "healthcheck": null,
+        "local_db": null,
+        "ports": null,
+        "temporary_paths": null,
+        "stub_sources": [],
+        "affected_if": [],
+        "shared_changes": [],
+        "evidence": [],
+        "blockers": []
+      }
+    },
+    {
+      "package": "r04-web",
+      "owner": "R04",
+      "source_ref": "16b76dc3ca432bae8c6b8a740b9efd4212a5c6b8",
+      "owned_paths": [
+        "product/lesson-registration/web/",
+        "product/lesson-registration/tests/modules/web/"
+      ],
+      "plan_path": "product/lesson-registration/tests/modules/web/PLAN.md",
+      "legacy_commands": {
+        "ref": "16b76dc3ca432bae8c6b8a740b9efd4212a5c6b8",
+        "install": "uv sync --locked --python 3.12",
+        "test": "uv run --locked --python 3.12 python dev.py test r04-web",
+        "run": "Existing static view only; actual API base/same-origin proxy and no-success-on-network-error need owner plan.",
+        "level": "legacy unit/markup and client tests; not browser E2E"
+      },
+      "status": "NOT_RUN",
+      "owner_ack": "PENDING",
+      "actual": {
+        "source_sha": null,
+        "os": null,
+        "tools": [],
+        "worktree_root": null,
+        "install": null,
+        "start": null,
+        "stop": null,
+        "test": null,
+        "healthcheck": null,
+        "local_db": null,
+        "ports": null,
+        "temporary_paths": null,
+        "stub_sources": [],
+        "affected_if": [],
+        "shared_changes": [],
+        "evidence": [],
+        "blockers": []
+      }
+    },
+    {
+      "package": "r04-soomgo",
+      "owner": "R04",
+      "source_ref": "16b76dc3ca432bae8c6b8a740b9efd4212a5c6b8",
+      "owned_paths": [
+        "product/lesson-registration/src/lesson_registration/platforms/soomgo/",
+        "product/lesson-registration/fixtures/platforms/soomgo/",
+        "product/lesson-registration/tests/modules/soomgo/"
+      ],
+      "plan_path": "product/lesson-registration/tests/modules/soomgo/PLAN.md",
+      "legacy_commands": {
+        "ref": "16b76dc3ca432bae8c6b8a740b9efd4212a5c6b8",
+        "install": "uv sync --locked --python 3.12",
+        "test": "uv run --locked --python 3.12 python dev.py test r04-soomgo",
+        "run": "Use synthetic gateway and files under fixtures/platforms/soomgo/; not actual site.",
+        "level": "legacy independent adapter"
+      },
+      "status": "NOT_RUN",
+      "owner_ack": "PENDING",
+      "actual": {
+        "source_sha": null,
+        "os": null,
+        "tools": [],
+        "worktree_root": null,
+        "install": null,
+        "start": null,
+        "stop": null,
+        "test": null,
+        "healthcheck": null,
+        "local_db": null,
+        "ports": null,
+        "temporary_paths": null,
+        "stub_sources": [],
+        "affected_if": [],
+        "shared_changes": [],
+        "evidence": [],
+        "blockers": []
+      }
+    },
+    {
+      "package": "r05-remote",
+      "owner": "R05",
+      "source_ref": "cdaf044604c27256e55b25b2396e4171029322d1",
+      "owned_paths": [
+        "product/lesson-registration/src/lesson_registration/remote/",
+        "product/lesson-registration/tests/modules/remote/"
+      ],
+      "plan_path": "product/lesson-registration/tests/modules/remote/PLAN.md",
+      "legacy_commands": {
+        "ref": "cdaf044604c27256e55b25b2396e4171029322d1",
+        "install": "uv sync --locked --python 3.12 --all-groups",
+        "browser": "uv run --locked --python 3.12 --all-groups python -m playwright install chromium",
+        "test": "uv run --locked --python 3.12 --all-groups python dev.py test r05-remote",
+        "run": "uv run --locked --python 3.12 python dev.py serve mock --port 0",
+        "level": "legacy separate runtime branch, browser+mock; neutral bootstrap server is not a full runtime"
+      },
+      "status": "NOT_RUN",
+      "owner_ack": "PENDING",
+      "actual": {
+        "source_sha": null,
+        "os": null,
+        "tools": [],
+        "worktree_root": null,
+        "install": null,
+        "start": null,
+        "stop": null,
+        "test": null,
+        "healthcheck": null,
+        "local_db": null,
+        "ports": null,
+        "temporary_paths": null,
+        "stub_sources": [],
+        "affected_if": [],
+        "shared_changes": [],
+        "evidence": [],
+        "blockers": []
+      }
+    },
+    {
+      "package": "r05-kmong",
+      "owner": "R05",
+      "source_ref": "52fe04091c4586f1e9aaa00058849b115bf9a39d",
+      "owned_paths": [
+        "product/lesson-registration/src/lesson_registration/platforms/kmong/",
+        "product/lesson-registration/fixtures/platforms/kmong/",
+        "product/lesson-registration/tests/modules/kmong/"
+      ],
+      "plan_path": "product/lesson-registration/tests/modules/kmong/PLAN.md",
+      "legacy_commands": {
+        "ref": "52fe04091c4586f1e9aaa00058849b115bf9a39d",
+        "install": "uv sync --locked --python 3.12 --all-groups",
+        "browser": "uv run --locked --python 3.12 --all-groups python -m playwright install chromium",
+        "test": "uv run --locked --python 3.12 --all-groups python dev.py test r05-kmong",
+        "run": "Use adapter-owned fixtures/platforms/kmong/mock_kmong.py via tests; no live site.",
+        "level": "legacy separate adapter branch; cross-branch combination is separate"
+      },
+      "status": "NOT_RUN",
+      "owner_ack": "PENDING",
+      "actual": {
+        "source_sha": null,
+        "os": null,
+        "tools": [],
+        "worktree_root": null,
+        "install": null,
+        "start": null,
+        "stop": null,
+        "test": null,
+        "healthcheck": null,
+        "local_db": null,
+        "ports": null,
+        "temporary_paths": null,
+        "stub_sources": [],
+        "affected_if": [],
+        "shared_changes": [],
+        "evidence": [],
+        "blockers": []
+      }
+    }
+  ],
+  "gates": {
+    "static_command_review": "PASS_STATIC_4_PINNED_LEGACY_SNAPSHOTS",
+    "local_reproduction": "NOT_RUN",
+    "owner_implementation_plan": "PENDING",
+    "design_final_and_task_assignment": "PENDING",
+    "common_baseline_release": "PENDING",
+    "actual_external": "HOLD",
+    "preparation_document_review": "PASS_STATIC_302_REFERENCES_221_LINKS_32_OLD_PIN_CHECKS"
+  },
+  "rules": [
+    "No absolute personal paths, real credentials, grant, cookie, tokens, provider payload or private data in GitHub evidence; local root may be recorded as redacted relative label.",
+    "Owner chooses new stack; list versions, commands, dependencies, config schema, API/port boundaries and tests.",
+    "Do not change current product locks or tracked paths as part of preparation.",
+    "Legacy test PASS proves only that exact legacy snapshot and test scope.",
+    "R04 network fallback mock success is not integration evidence.",
+    "Actual DB setup/ownership R02/R03 and final direct IF ACK pending."
+  ],
+  "review_ref": "ENV-PREP-REVIEW-20261202.json",
+  "handoff_ref": "TEAM-LOCAL-SETUP-HANDOFF.md",
+  "common_code_start": "61c99e845dde2aaa299dbdbe5577b478bc75c3e0",
+  "baseline": "DEV-BASELINE-20261202.json",
+  "r01_preparation_probe": {
+    "ref": "R01-IMPLEMENTATION-READINESS-20261202.md",
+    "scope": "R01 execution container tool probe; not owner PC or product checkout",
+    "git": "2.47.3",
+    "python": "3.13.5",
+    "uv": "0.10.0",
+    "remote": "FAIL_DNS",
+    "docker": "NOT_FOUND",
+    "psql": "NOT_FOUND",
+    "synthetic_checker": "6/6 PASS",
+    "actual_product_install": "NOT_RUN",
+    "official_rb03": "NOT_RUN"
+  },
+  "team_handoff_delivery": {
+    "status": "SENT_USER_REPORTED",
+    "receipt": "PENDING"
+  }
+}

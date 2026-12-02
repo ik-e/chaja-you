@@ -1,0 +1,1184 @@
+{
+  "id": "W05-STATE-TRANSITION-LEDGER-20261201",
+  "status": "logical_transition_mapping_review_candidate",
+  "owner": "R01",
+  "sources": [
+    {
+      "path": "w04-semantic-concepts.json",
+      "blob": "c259f57ba237f8c6a4b84d446e0d41244dfd8099"
+    },
+    {
+      "path": "w04-q06-consolidated.json",
+      "blob": "b036ba35c99f4219b57a1d185c7a0dddb19cec32"
+    },
+    {
+      "path": "w05-semantic-amendments.json",
+      "blob": "b2adcee42117acd90787dc65dae6de1237ef5762"
+    },
+    {
+      "path": "w05-flow-dependencies.json",
+      "blob": "3d7eb0f12082ffd595de0b8c8d194a1292cb3f56"
+    }
+  ],
+  "method": "NEW는 축의 추가 상태값이 아니라 정확 객체/범위 또는 최초 평가 문맥의 미성립 표시. 동일값 유지·재조회·기존 명령 반환은 새 전이가 아님. 모든 조건은 동작 원장과 AM01~08을 함께 적용. 외부 실제 값은 X만 바꾸며 내부는 O38을 관측. 새 관측 기록의 독립 식별 유지. 적용 여부의 시간적 변화는 새 관측 문맥에서 표현하므로 기존 O38 레코드를 덮어쓰지 않는다.",
+  "rows": [
+    {
+      "axis": "ST01",
+      "action": "C-009",
+      "owner": "O25",
+      "from": [
+        "NEW"
+      ],
+      "to": [
+        "PREPARING"
+      ],
+      "condition": "정확 신규 준비 업무",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST01",
+      "action": "C-014",
+      "owner": "O25",
+      "from": [
+        "PREPARING"
+      ],
+      "to": [
+        "ENDED"
+      ],
+      "condition": "미수락 종료; O39/O48 생성 없음",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST01",
+      "action": "G-021",
+      "owner": "O25",
+      "from": [
+        "PREPARING"
+      ],
+      "to": [
+        "ACCEPTED"
+      ],
+      "condition": "정확 수락과 O39/O48 초기화 정합",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST01",
+      "action": "H-001",
+      "owner": "O25",
+      "from": [
+        "ACCEPTED"
+      ],
+      "to": [
+        "EXECUTING"
+      ],
+      "condition": "시작 조건 충족",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST01",
+      "action": "H-029",
+      "owner": "O25",
+      "from": [
+        "EXECUTING"
+      ],
+      "to": [
+        "VERIFYING"
+      ],
+      "condition": "추가 효과 시도 종료",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST01",
+      "action": "J-004",
+      "owner": "O25",
+      "from": [
+        "ACCEPTED",
+        "EXECUTING",
+        "VERIFYING"
+      ],
+      "to": [
+        "ENDED"
+      ],
+      "condition": "수락 목표 종료 판정과 정합",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST02",
+      "action": "G-021",
+      "owner": "O48",
+      "from": [
+        "NEW"
+      ],
+      "to": [
+        "NOT_ATTEMPTED"
+      ],
+      "condition": "신규 수락 실행 단위 및 미도달 근거",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST02",
+      "action": "N12",
+      "owner": "O48",
+      "from": [
+        "NOT_ATTEMPTED",
+        "UNKNOWN"
+      ],
+      "to": [
+        "ATTEMPTED"
+      ],
+      "condition": "실제 시도 경계 입증",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST02",
+      "action": "N12",
+      "owner": "O48",
+      "from": [
+        "NOT_ATTEMPTED"
+      ],
+      "to": [
+        "UNKNOWN"
+      ],
+      "condition": "시도 경계 불명",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST02",
+      "action": "N12",
+      "owner": "O48",
+      "from": [
+        "UNKNOWN"
+      ],
+      "to": [
+        "NOT_ATTEMPTED"
+      ],
+      "condition": "미도달의 충분한 근거",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST03",
+      "action": "G-021",
+      "owner": "O39",
+      "from": [
+        "NEW"
+      ],
+      "to": [
+        "UNDETERMINED"
+      ],
+      "condition": "신규 수락 목표만",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST03",
+      "action": "J-004",
+      "owner": "O39",
+      "from": [
+        "UNDETERMINED"
+      ],
+      "to": [
+        "CONFIRMED",
+        "FAILED",
+        "UNKNOWN",
+        "NOT_REACHED"
+      ],
+      "condition": "수락 목표 종료 및 근거별 판정",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST03",
+      "action": "J-017",
+      "owner": "O39",
+      "from": [
+        "UNKNOWN"
+      ],
+      "to": [
+        "CONFIRMED",
+        "FAILED",
+        "NOT_REACHED"
+      ],
+      "condition": "원래 업무 ENDED 및 새로운 충분한 근거",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST04",
+      "action": "I-002",
+      "owner": "O37",
+      "from": [
+        "NEW"
+      ],
+      "to": [
+        "UNDETERMINED"
+      ],
+      "condition": "정확 신규 조회 식별",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST04",
+      "action": "I-005",
+      "owner": "O37",
+      "from": [
+        "UNDETERMINED"
+      ],
+      "to": [
+        "RETURNED",
+        "BLOCKED",
+        "ERROR",
+        "UNKNOWN",
+        "NOT_REACHED"
+      ],
+      "condition": "정확 조회 종료 증거",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST05",
+      "action": "I-002",
+      "owner": "O38",
+      "from": [
+        "NEW"
+      ],
+      "to": [
+        "UNKNOWN"
+      ],
+      "condition": "새 요청 사실 평가 문맥; 파생 가능",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST05",
+      "action": "I-006",
+      "owner": "O38",
+      "from": [
+        "UNKNOWN"
+      ],
+      "to": [
+        "APPLICABLE",
+        "NOT_APPLICABLE"
+      ],
+      "condition": "정확 규칙/관측 근거; 이전 기록 불변",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST06",
+      "action": "I-002",
+      "owner": "O38",
+      "from": [
+        "NEW"
+      ],
+      "to": [
+        "NOT_CHECKED"
+      ],
+      "condition": "새 요청 사실 초기 표현; 이전 기록 불변",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST06",
+      "action": "I-007",
+      "owner": "O38",
+      "from": [
+        "NOT_CHECKED"
+      ],
+      "to": [
+        "PRESENT",
+        "ABSENT",
+        "UNKNOWN"
+      ],
+      "condition": "정확 적용 및 관측 근거; 적용 불명/비적용에서 값 확정 금지",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST06",
+      "action": "I-008",
+      "owner": "O38",
+      "from": [
+        "NOT_CHECKED"
+      ],
+      "to": [
+        "PRESENT",
+        "ABSENT",
+        "UNKNOWN"
+      ],
+      "condition": "I-007 존재 관측 변형",
+      "actor": "I",
+      "scope": "variant"
+    },
+    {
+      "axis": "ST06",
+      "action": "I-010",
+      "owner": "O38",
+      "from": [
+        "NOT_CHECKED"
+      ],
+      "to": [
+        "PRESENT",
+        "ABSENT",
+        "UNKNOWN"
+      ],
+      "condition": "I-007 제출 관측 변형",
+      "actor": "I",
+      "scope": "variant"
+    },
+    {
+      "axis": "ST06",
+      "action": "I-011",
+      "owner": "O38",
+      "from": [
+        "NOT_CHECKED"
+      ],
+      "to": [
+        "PRESENT",
+        "ABSENT",
+        "UNKNOWN"
+      ],
+      "condition": "I-007 심사 관측 변형",
+      "actor": "I",
+      "scope": "variant"
+    },
+    {
+      "axis": "ST06",
+      "action": "I-012",
+      "owner": "O38",
+      "from": [
+        "NOT_CHECKED"
+      ],
+      "to": [
+        "PRESENT",
+        "ABSENT",
+        "UNKNOWN"
+      ],
+      "condition": "I-007 공개 관측 변형",
+      "actor": "I",
+      "scope": "variant"
+    },
+    {
+      "axis": "ST06",
+      "action": "I-013",
+      "owner": "O38",
+      "from": [
+        "NOT_CHECKED"
+      ],
+      "to": [
+        "PRESENT",
+        "ABSENT",
+        "UNKNOWN"
+      ],
+      "condition": "I-007 운영 관측 변형",
+      "actor": "I",
+      "scope": "variant"
+    },
+    {
+      "axis": "ST07",
+      "action": "XQ06-04",
+      "owner": "O21",
+      "from": [
+        "NEW"
+      ],
+      "to": [
+        "NOT_SUBMITTED"
+      ],
+      "condition": "실제 신규 미제출 외부 초안 성립",
+      "actor": "X",
+      "scope": "external_context"
+    },
+    {
+      "axis": "ST07",
+      "action": "H-018",
+      "owner": "O21",
+      "from": [
+        "NEW",
+        "NOT_SUBMITTED"
+      ],
+      "to": [
+        "SUBMITTED"
+      ],
+      "condition": "실제 정확 제출 성립; NEW는 외부 직접 제출 건 성립",
+      "actor": "X",
+      "scope": "external_context"
+    },
+    {
+      "axis": "ST07",
+      "action": "XQ06-01",
+      "owner": "O21",
+      "from": [
+        "SUBMITTED"
+      ],
+      "to": [
+        "WITHDRAWN"
+      ],
+      "condition": "실제 정확 제출 철회",
+      "actor": "X",
+      "scope": "external_context"
+    },
+    {
+      "axis": "ST08",
+      "action": "H-018",
+      "owner": "O21",
+      "from": [
+        "NEW"
+      ],
+      "to": [
+        "PENDING"
+      ],
+      "condition": "실제 새 심사 범위의 대기 성립",
+      "actor": "X",
+      "scope": "external_context"
+    },
+    {
+      "axis": "ST08",
+      "action": "H-019",
+      "owner": "O21",
+      "from": [
+        "PENDING"
+      ],
+      "to": [
+        "APPROVED"
+      ],
+      "condition": "외부 실제 승인",
+      "actor": "X",
+      "scope": "external_context"
+    },
+    {
+      "axis": "ST08",
+      "action": "H-020",
+      "owner": "O21",
+      "from": [
+        "PENDING"
+      ],
+      "to": [
+        "REJECTED"
+      ],
+      "condition": "외부 실제 반려",
+      "actor": "X",
+      "scope": "external_context"
+    },
+    {
+      "axis": "ST09",
+      "action": "H-021",
+      "owner": "O15",
+      "from": [
+        "NEW",
+        "NOT_VISIBLE"
+      ],
+      "to": [
+        "VISIBLE"
+      ],
+      "condition": "실제 공개 범위 성립",
+      "actor": "X",
+      "scope": "external_context"
+    },
+    {
+      "axis": "ST09",
+      "action": "H-022",
+      "owner": "O15",
+      "from": [
+        "NEW",
+        "NOT_VISIBLE"
+      ],
+      "to": [
+        "VISIBLE"
+      ],
+      "condition": "실제 공개 효과",
+      "actor": "X",
+      "scope": "external_context"
+    },
+    {
+      "axis": "ST09",
+      "action": "H-022",
+      "owner": "O15",
+      "from": [
+        "NEW",
+        "VISIBLE"
+      ],
+      "to": [
+        "NOT_VISIBLE"
+      ],
+      "condition": "실제 비공개 범위 성립/변경",
+      "actor": "X",
+      "scope": "external_context"
+    },
+    {
+      "axis": "ST10",
+      "action": "H-022",
+      "owner": "O15",
+      "from": [
+        "NEW",
+        "INACTIVE"
+      ],
+      "to": [
+        "ACTIVE"
+      ],
+      "condition": "실제 운영 활성",
+      "actor": "X",
+      "scope": "external_context"
+    },
+    {
+      "axis": "ST10",
+      "action": "H-022",
+      "owner": "O15",
+      "from": [
+        "NEW",
+        "ACTIVE"
+      ],
+      "to": [
+        "INACTIVE"
+      ],
+      "condition": "실제 운영 비활성",
+      "actor": "X",
+      "scope": "external_context"
+    },
+    {
+      "axis": "ST11",
+      "action": "A-003",
+      "owner": "O01",
+      "from": [
+        "NEW"
+      ],
+      "to": [
+        "ACTIVE"
+      ],
+      "condition": "정확 신규 계정 생성",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST11",
+      "action": "K-023",
+      "owner": "O01",
+      "from": [
+        "ACTIVE"
+      ],
+      "to": [
+        "DELETING"
+      ],
+      "condition": "정확 삭제 수락",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST11",
+      "action": "N16",
+      "owner": "O01",
+      "from": [
+        "DELETING"
+      ],
+      "to": [
+        "DELETED"
+      ],
+      "condition": "필수 논리 정리 확인",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST12",
+      "action": "B-020",
+      "owner": "O07",
+      "from": [
+        "NEW"
+      ],
+      "to": [
+        "ACTIVE"
+      ],
+      "condition": "최초 저장과 정합",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST12",
+      "action": "K-005",
+      "owner": "O07",
+      "from": [
+        "ACTIVE"
+      ],
+      "to": [
+        "DELETING"
+      ],
+      "condition": "정확 삭제 수락",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST12",
+      "action": "K-006",
+      "owner": "O07",
+      "from": [
+        "DELETING"
+      ],
+      "to": [
+        "DELETED"
+      ],
+      "condition": "필수 논리 정리 확인",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST13",
+      "action": "B-021",
+      "owner": "O08",
+      "from": [
+        "ABSENT",
+        "PRESENT"
+      ],
+      "to": [
+        "PRESENT"
+      ],
+      "condition": "DRAFT만; 자동 B-103 재사용",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST13",
+      "action": "B-023",
+      "owner": "O08",
+      "from": [
+        "ABSENT",
+        "PRESENT"
+      ],
+      "to": [
+        "PRESENT"
+      ],
+      "condition": "LATEST만; 명시 확정",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST13",
+      "action": "B-032",
+      "owner": "O08",
+      "from": [
+        "PRESENT"
+      ],
+      "to": [
+        "ABSENT"
+      ],
+      "condition": "DRAFT만",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST13",
+      "action": "I-021",
+      "owner": "O08",
+      "from": [
+        "ABSENT",
+        "PRESENT"
+      ],
+      "to": [
+        "PRESENT"
+      ],
+      "condition": "APPLIED 실제 확인된 범위; 기존 PRESENT 유지",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST13",
+      "action": "I-023",
+      "owner": "O08",
+      "from": [
+        "PRESENT"
+      ],
+      "to": [
+        "ABSENT"
+      ],
+      "condition": "마지막 활성 APPLIED 범위 종료",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST13",
+      "action": "K-101",
+      "owner": "O08",
+      "from": [
+        "PRESENT"
+      ],
+      "to": [
+        "ABSENT"
+      ],
+      "condition": "삭제 수락된 레슨의 정확 저장본별 필수 조건",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST14",
+      "action": "E-016",
+      "owner": "O16",
+      "from": [
+        "UNLINKED"
+      ],
+      "to": [
+        "LINKED"
+      ],
+      "condition": "정확 계정 연결 검증 및 명시 선택",
+      "actor": "I",
+      "scope": "external_support_unverified"
+    },
+    {
+      "axis": "ST14",
+      "action": "F-016",
+      "owner": "O17",
+      "from": [
+        "UNLINKED"
+      ],
+      "to": [
+        "LINKED"
+      ],
+      "condition": "정확 레슨 관리 관계 검증 및 명시 선택",
+      "actor": "I",
+      "scope": "external_support_unverified"
+    },
+    {
+      "axis": "ST14",
+      "action": "I-020",
+      "owner": "O17",
+      "from": [
+        "UNLINKED"
+      ],
+      "to": [
+        "LINKED"
+      ],
+      "condition": "신규 확인 대상 및 연결 승인",
+      "actor": "I",
+      "scope": "external_support_unverified"
+    },
+    {
+      "axis": "ST14",
+      "action": "K-007",
+      "owner": "O17",
+      "from": [
+        "LINKED"
+      ],
+      "to": [
+        "UNLINKED"
+      ],
+      "condition": "삭제 범위 내 관리 관계 종료",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST14",
+      "action": "K-012",
+      "owner": "O16",
+      "from": [
+        "LINKED"
+      ],
+      "to": [
+        "UNLINKED"
+      ],
+      "condition": "정확 계정 연결 해제",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST14",
+      "action": "K-015",
+      "owner": "O17",
+      "from": [
+        "LINKED"
+      ],
+      "to": [
+        "UNLINKED"
+      ],
+      "condition": "정확 레슨 관리 연결 해제",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST15",
+      "action": "A-006",
+      "owner": "O04",
+      "from": [
+        "NEW"
+      ],
+      "to": [
+        "USABLE"
+      ],
+      "condition": "실제 신규 OWN 세션",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST15",
+      "action": "E-101",
+      "owner": "O04",
+      "from": [
+        "NEW"
+      ],
+      "to": [
+        "USABLE",
+        "UNUSABLE"
+      ],
+      "condition": "실제 신규 EXTERNAL_WORK 세션의 최초 판정",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST15",
+      "action": "E-101",
+      "owner": "O04",
+      "from": [
+        "USABLE"
+      ],
+      "to": [
+        "UNUSABLE"
+      ],
+      "condition": "기존 세션 권한/범위/만료 불충족 또는 불명",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST15",
+      "action": "A-018",
+      "owner": "O04",
+      "from": [
+        "USABLE"
+      ],
+      "to": [
+        "UNUSABLE"
+      ],
+      "condition": "자체 로그아웃/만료/철회",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST15",
+      "action": "K-027",
+      "owner": "O04",
+      "from": [
+        "USABLE"
+      ],
+      "to": [
+        "UNUSABLE"
+      ],
+      "condition": "계정 삭제 수락으로 정확 OWN 접근 종료",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST15",
+      "action": "K-030",
+      "owner": "O04",
+      "from": [
+        "USABLE"
+      ],
+      "to": [
+        "UNUSABLE"
+      ],
+      "condition": "정확 외부 세션 접근 종료",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST16",
+      "action": "K-031",
+      "owner": "O04",
+      "from": [
+        "NEW"
+      ],
+      "to": [
+        "PENDING"
+      ],
+      "condition": "폐기 필요 확정 및 사용 불가 세션",
+      "actor": "I",
+      "scope": "base_design"
+    },
+    {
+      "axis": "ST16",
+      "action": "N18",
+      "owner": "O04",
+      "from": [
+        "NEW"
+      ],
+      "to": [
+        "PENDING"
+      ],
+      "condition": "자체 세션 정리 정책 별도 확정 필요",
+      "actor": "I",
+      "scope": "policy_pending"
+    },
+    {
+      "axis": "ST16",
+      "action": "K-034",
+      "owner": "O04",
+      "from": [
+        "PENDING"
+      ],
+      "to": [
+        "DISPOSED"
+      ],
+      "condition": "실제 폐기 충분한 증거 및 UNUSABLE",
+      "actor": "I",
+      "scope": "base_design"
+    }
+  ],
+  "by_axis": [
+    {
+      "axis": "ST01",
+      "owner": [
+        "O25"
+      ],
+      "values": [
+        "PREPARING",
+        "ACCEPTED",
+        "EXECUTING",
+        "VERIFYING",
+        "ENDED"
+      ],
+      "rows": 6
+    },
+    {
+      "axis": "ST02",
+      "owner": [
+        "O48"
+      ],
+      "values": [
+        "NOT_ATTEMPTED",
+        "ATTEMPTED",
+        "UNKNOWN"
+      ],
+      "rows": 4
+    },
+    {
+      "axis": "ST03",
+      "owner": [
+        "O39"
+      ],
+      "values": [
+        "UNDETERMINED",
+        "CONFIRMED",
+        "FAILED",
+        "UNKNOWN",
+        "NOT_REACHED"
+      ],
+      "rows": 3
+    },
+    {
+      "axis": "ST04",
+      "owner": [
+        "O37"
+      ],
+      "values": [
+        "UNDETERMINED",
+        "RETURNED",
+        "BLOCKED",
+        "ERROR",
+        "UNKNOWN",
+        "NOT_REACHED"
+      ],
+      "rows": 2
+    },
+    {
+      "axis": "ST05",
+      "owner": [
+        "O38"
+      ],
+      "values": [
+        "APPLICABLE",
+        "NOT_APPLICABLE",
+        "UNKNOWN"
+      ],
+      "rows": 2
+    },
+    {
+      "axis": "ST06",
+      "owner": [
+        "O38"
+      ],
+      "values": [
+        "NOT_CHECKED",
+        "PRESENT",
+        "ABSENT",
+        "UNKNOWN"
+      ],
+      "rows": 7
+    },
+    {
+      "axis": "ST07",
+      "owner": [
+        "O21"
+      ],
+      "values": [
+        "NOT_SUBMITTED",
+        "SUBMITTED",
+        "WITHDRAWN"
+      ],
+      "rows": 3
+    },
+    {
+      "axis": "ST08",
+      "owner": [
+        "O21"
+      ],
+      "values": [
+        "PENDING",
+        "APPROVED",
+        "REJECTED"
+      ],
+      "rows": 3
+    },
+    {
+      "axis": "ST09",
+      "owner": [
+        "O15"
+      ],
+      "values": [
+        "VISIBLE",
+        "NOT_VISIBLE"
+      ],
+      "rows": 3
+    },
+    {
+      "axis": "ST10",
+      "owner": [
+        "O15"
+      ],
+      "values": [
+        "ACTIVE",
+        "INACTIVE"
+      ],
+      "rows": 2
+    },
+    {
+      "axis": "ST11",
+      "owner": [
+        "O01"
+      ],
+      "values": [
+        "ACTIVE",
+        "DELETING",
+        "DELETED"
+      ],
+      "rows": 3
+    },
+    {
+      "axis": "ST12",
+      "owner": [
+        "O07"
+      ],
+      "values": [
+        "ACTIVE",
+        "DELETING",
+        "DELETED"
+      ],
+      "rows": 3
+    },
+    {
+      "axis": "ST13",
+      "owner": [
+        "O08"
+      ],
+      "values": [
+        "PRESENT",
+        "ABSENT"
+      ],
+      "rows": 6
+    },
+    {
+      "axis": "ST14",
+      "owner": [
+        "O16",
+        "O17"
+      ],
+      "values": [
+        "LINKED",
+        "UNLINKED"
+      ],
+      "rows": 6
+    },
+    {
+      "axis": "ST15",
+      "owner": [
+        "O04"
+      ],
+      "values": [
+        "USABLE",
+        "UNUSABLE"
+      ],
+      "rows": 6
+    },
+    {
+      "axis": "ST16",
+      "owner": [
+        "O04"
+      ],
+      "values": [
+        "PENDING",
+        "DISPOSED"
+      ],
+      "rows": 3
+    }
+  ],
+  "checks": [
+    {
+      "id": "S01",
+      "name": "16개 축 전체 연결",
+      "pass": true
+    },
+    {
+      "id": "S02",
+      "name": "모든 기존 상태 변화 및 추가 초기화 연결",
+      "pass": true
+    },
+    {
+      "id": "S03",
+      "name": "상태값 및 귀속 유효",
+      "pass": true
+    },
+    {
+      "id": "S04",
+      "name": "외부 실제 상태 변화는 외부 주체만",
+      "pass": true
+    },
+    {
+      "id": "S05",
+      "name": "종료 업무 재진입 금지",
+      "pass": true
+    },
+    {
+      "id": "S06",
+      "name": "시도 확인의 역전 금지",
+      "pass": true
+    },
+    {
+      "id": "S07",
+      "name": "사용 불가 세션 재활성화 금지",
+      "pass": true
+    },
+    {
+      "id": "S08",
+      "name": "실제 폐기 완료 역전 금지",
+      "pass": true
+    },
+    {
+      "id": "S09",
+      "name": "논리 삭제 완료의 임의 복구 금지",
+      "pass": true
+    },
+    {
+      "id": "S10",
+      "name": "미수락 종료와 결과 초기화 분리",
+      "pass": true
+    },
+    {
+      "id": "S11",
+      "name": "조회·관측 결과 이전 기록 덮어쓰기 방지",
+      "pass": true
+    }
+  ],
+  "limits": "구조 및 논리 전이표. 실제 플랫폼 상태 전이 지원, 전체 서비스 경로 도달성, 물리 상태 저장, 정책 미결 및 제품 시험 아님. 외부 NEW는 실제 외부 범위 최초 성립만 의미하며 내부 조회가 실제 상태를 생성하지 않는다. 동일값 유지에 별도 상태 쓰기를 강제하지 않음."
+}

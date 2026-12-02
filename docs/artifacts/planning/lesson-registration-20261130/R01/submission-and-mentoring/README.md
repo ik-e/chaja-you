@@ -1,0 +1,42 @@
+# 12/2 멘토링·제출·중간발표 준비
+
+2026-12-02 · 찾아you · R01. 설계 기준 RB-03 `d81081486b7f14b277c367d5b1fdac882022b247`.
+
+## 현재 멘토링 자료 — 검토 목적별 대표 문서
+
+Notion 멘토님 피드백 공간에서 프로젝트 맥락·진행 상황·검토 질문을 안내하고 의견을 받는다. 아래 네 링크는 현재 Notion에 연결된 정확한 검토 버전이다. 모든 자료를 순서대로 읽거나 별도 통합 검토본을 먼저 읽을 필요가 없다.
+
+| 읽는 목적 | 고정 검토 자료 |
+|---|---|
+| 기획·서비스 요구사항 배경 | [기획안 V1.2](https://github.com/ik-e/chaja-you/blob/61c99e845dde2aaa299dbdbe5577b478bc75c3e0/docs/artifacts/planning/lesson-registration-20261123/proposal-v1.2.md) — 11/26 후속 설계의 기초 및 당시 기획 가설 |
+| 플랫폼 조사·설계 도출 근거 | [7개 플랫폼 통합 분석서](https://github.com/ik-e/chaja-you/blob/4ee0860d3f95736b02dfeb3aad1eb00588e3b344/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/PLATFORM-ANALYSIS-MENTOR-20261202.md) — 공통·고유 정보, 업무·제약, 설계 반영 |
+| 사용자 행동·정상·오류·예외 흐름 검토 | **[사용자 스토리 설계서](https://github.com/ik-e/chaja-you/blob/9c5bdf4e57cfa9e477020c156086f816bd608e3d/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/USER-STORY-MENTOR-RB03.md)** — 14개 이용 상황의 화면·행동별 검토 |
+| 데이터 구조·필드·관계 검토 | **[DB 논리·물리 설계서](https://github.com/ik-e/chaja-you/blob/9c5bdf4e57cfa9e477020c156086f816bd608e3d/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/DB-DESIGN-MENTOR-RB03.md)** — ERD, 9개 테이블·97개 컬럼, 제약·예시·부하 검토 |
+
+Notion의 의견과 팀의 설계 판단·반영 결과는 구분한다. 현재 공유된 고정 문서를 수정하지 않고 후속 변경은 새 검토 revision과 함께 안내한다. 공식 제출·접수, 실행 승인 또는 실제 제품 수용을 의미하지 않는다.
+
+## 별도 작업 목적
+
+| 읽는 목적 | 문서 |
+|---|---|
+| 교육 과제 제출 관리 | [제출물 현행화 계획](SUBMISSION-UPDATE-PLAN-20261202.md) — 작성 당시 제출 상태·보완 우선순위 |
+| 중간 발표 준비 | [중간발표 준비안](MIDTERM-PREPARATION-20261202.md) — 당시 발표 구성 및 시연 기준 |
+
+<details>
+<summary>선택 상세 자료 및 정형 추적 근거</summary>
+
+- [176개 세부 흐름](USER-STORY-FLOWS-RB03.md) · [스토리 추적 원장](USER-STORY-PROJECTION-RB03.json)
+- [JSONB 사전 인덱스](DB-JSON-INDEX-RB03.md) (11개 세부 사전의 진입점) · [필드 카탈로그](DB-FIELD-CATALOG-RB03.md) · [DB 추적 원장](DB-DESIGN-PROJECTION-RB03.json)
+- [준비 작업 원장](SUBMISSION-MENTORING-PREP-20261202.json) — 최초 작성 당시의 계획과 검증 한계. 이후 Notion의 공유 상태·실제 공식 접수를 판정하지 않는다.
+
+</details>
+
+<details>
+<summary>이전 검토 구성 — 비교·이력용</summary>
+
+- [이전 사용자 스토리·DB 통합 검토본](MENTORING-DESIGN-BRIEF-20261202.md) — 이전 내부 요약. 현재 Notion의 기본 검토 문서가 아니며 이전 멘토 의견 분류에 팀의 설계 판단이 포함된 부분은 현재 Notion의 구분을 우선한다.
+- [이전 통합 검토 인덱스 고정본](https://github.com/ik-e/chaja-you/blob/fb4068205369052c9bbf1c1c8860543475ccb761/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/README.md) · [기존 상세 자료 묶음 고정본](https://github.com/ik-e/chaja-you/tree/9c5bdf4e57cfa9e477020c156086f816bd608e3d/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/)
+
+</details>
+
+2026-12-02 동기화: 변경된 Notion 검토 구성 및 신규 플랫폼 통합 분석서를 기존 인덱스에 반영했다. 이미 공유한 네 문서, 상세 자료, 정형 원장, 제출·발표 준비 자료와 설계 계약의 본문은 변경하지 않았다. Notion 페이지 자체의 편집, 전달·피드백 접수·공식 제출 여부의 변경은 이번 작업에 포함하지 않는다.

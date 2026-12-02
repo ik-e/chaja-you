@@ -1,0 +1,637 @@
+{
+  "id": "RB-20261202-01-R01-REPAIR-PROPOSAL",
+  "status": "REVIEW_ONLY_NOT_APPLIED",
+  "baseline": "8d9c667bc293058574bb0aa99f102aa0408d56e4",
+  "file": "exchange-v03.json",
+  "expected_blob": "73c092f21db5e44e6f09449643ffd617bc3835f1",
+  "patch": [
+    {
+      "op": "test",
+      "path": "/$defs/Store_goal_selection/allOf/3/then/anyOf",
+      "value": [
+        {
+          "required": [
+            "target"
+          ]
+        },
+        {
+          "properties": {
+            "query": {
+              "required": [
+                "locator"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "query": {
+              "required": [
+                "collection_key"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "query": {
+              "required": [
+                "prior_effect"
+              ],
+              "properties": {
+                "purpose": {
+                  "const": "EFFECT"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/$defs/Store_goal_selection/allOf/3/then/anyOf/-",
+      "value": {
+        "properties": {
+          "query": {
+            "properties": {
+              "purpose": {
+                "const": "STATUS"
+              }
+            },
+            "required": [
+              "purpose",
+              "prior_query_ref"
+            ]
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "op": "test",
+      "path": "/$defs/GoalCounts/allOf",
+      "value": [
+        {
+          "if": {
+            "properties": {
+              "accepted_count": {
+                "const": 0
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "running_count": {
+                "const": 0
+              },
+              "terminal_count": {
+                "const": 0
+              },
+              "all_accepted_terminal": {
+                "const": false
+              },
+              "verdict_counts": {
+                "properties": {
+                  "confirmed": {
+                    "const": 0
+                  },
+                  "failed": {
+                    "const": 0
+                  },
+                  "unknown": {
+                    "const": 0
+                  },
+                  "not_reached": {
+                    "const": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/$defs/GoalCounts/allOf",
+      "value": [
+        {
+          "if": {
+            "properties": {
+              "accepted_count": {
+                "const": 0
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "running_count": {
+                "const": 0
+              },
+              "terminal_count": {
+                "const": 0
+              },
+              "all_accepted_terminal": {
+                "const": false
+              },
+              "verdict_counts": {
+                "properties": {
+                  "confirmed": {
+                    "const": 0
+                  },
+                  "failed": {
+                    "const": 0
+                  },
+                  "unknown": {
+                    "const": 0
+                  },
+                  "not_reached": {
+                    "const": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "accepted_count": {
+                "minimum": 1
+              },
+              "running_count": {
+                "const": 0
+              }
+            },
+            "required": [
+              "accepted_count",
+              "running_count"
+            ]
+          },
+          "then": {
+            "properties": {
+              "all_accepted_terminal": {
+                "const": true
+              },
+              "terminal_count": {
+                "minimum": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "all_accepted_terminal": {
+                "const": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "terminal_count": {
+                "const": 0
+              }
+            },
+            "required": [
+              "terminal_count"
+            ]
+          },
+          "then": {
+            "properties": {
+              "verdict_counts": {
+                "properties": {
+                  "confirmed": {
+                    "const": 0
+                  },
+                  "failed": {
+                    "const": 0
+                  },
+                  "unknown": {
+                    "const": 0
+                  },
+                  "not_reached": {
+                    "const": 0
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "verdict_counts": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "confirmed": {
+                        "minimum": 1
+                      }
+                    },
+                    "required": [
+                      "confirmed"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "failed": {
+                        "minimum": 1
+                      }
+                    },
+                    "required": [
+                      "failed"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "unknown": {
+                        "minimum": 1
+                      }
+                    },
+                    "required": [
+                      "unknown"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "not_reached": {
+                        "minimum": 1
+                      }
+                    },
+                    "required": [
+                      "not_reached"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "004 valid prior query",
+      "schema": "Store_goal_selection",
+      "value": {
+        "platform_id": "PL01",
+        "goal_key": "PL01-Q01",
+        "operation": "READ",
+        "query": {
+          "purpose": "STATUS",
+          "route": "MANAGEMENT",
+          "paths": [
+            "/listing"
+          ],
+          "prior_query_ref": "00000000-0000-4000-8000-000000000017"
+        },
+        "disposition": "SELECTED",
+        "preaccept_phase": "PREPARING"
+      },
+      "expected_before": false,
+      "expected_after": true,
+      "actual_before": false,
+      "actual_after": true
+    },
+    {
+      "id": "004 missing scope",
+      "schema": "Store_goal_selection",
+      "value": {
+        "platform_id": "PL01",
+        "goal_key": "PL01-Q01",
+        "operation": "READ",
+        "query": {
+          "purpose": "STATUS",
+          "route": "MANAGEMENT",
+          "paths": [
+            "/listing"
+          ]
+        },
+        "disposition": "SELECTED",
+        "preaccept_phase": "PREPARING"
+      },
+      "expected_before": false,
+      "expected_after": false,
+      "actual_before": false,
+      "actual_after": false
+    },
+    {
+      "id": "004 malformed ref",
+      "schema": "Store_goal_selection",
+      "value": {
+        "platform_id": "PL01",
+        "goal_key": "PL01-Q01",
+        "operation": "READ",
+        "query": {
+          "purpose": "STATUS",
+          "route": "MANAGEMENT",
+          "paths": [
+            "/listing"
+          ],
+          "prior_query_ref": "bad"
+        },
+        "disposition": "SELECTED",
+        "preaccept_phase": "PREPARING"
+      },
+      "expected_before": false,
+      "expected_after": false,
+      "actual_before": false,
+      "actual_after": false
+    },
+    {
+      "id": "004 DISCOVERY not admitted",
+      "schema": "Store_goal_selection",
+      "value": {
+        "platform_id": "PL01",
+        "goal_key": "PL01-Q01",
+        "operation": "READ",
+        "query": {
+          "purpose": "DISCOVERY",
+          "route": "MANAGEMENT",
+          "paths": [
+            "/listing"
+          ],
+          "prior_query_ref": "00000000-0000-4000-8000-000000000017"
+        },
+        "disposition": "SELECTED",
+        "preaccept_phase": "PREPARING"
+      },
+      "expected_before": false,
+      "expected_after": false,
+      "actual_before": false,
+      "actual_after": false
+    },
+    {
+      "id": "004 EFFECT missing prior effect",
+      "schema": "Store_goal_selection",
+      "value": {
+        "platform_id": "PL01",
+        "goal_key": "PL01-Q01",
+        "operation": "READ",
+        "query": {
+          "purpose": "EFFECT",
+          "route": "MANAGEMENT",
+          "paths": [
+            "/listing"
+          ],
+          "prior_query_ref": "00000000-0000-4000-8000-000000000017"
+        },
+        "disposition": "SELECTED",
+        "preaccept_phase": "PREPARING"
+      },
+      "expected_before": false,
+      "expected_after": false,
+      "actual_before": false,
+      "actual_after": false
+    },
+    {
+      "id": "004 existing exact target",
+      "schema": "Store_goal_selection",
+      "value": {
+        "platform_id": "PL01",
+        "goal_key": "PL01-Q01",
+        "operation": "READ",
+        "query": {
+          "purpose": "STATUS",
+          "route": "MANAGEMENT",
+          "paths": [
+            "/listing"
+          ],
+          "prior_query_ref": "00000000-0000-4000-8000-000000000017"
+        },
+        "disposition": "SELECTED",
+        "preaccept_phase": "PREPARING",
+        "target": {
+          "kind": "EXISTING",
+          "target_id": "00000000-0000-4000-8000-000000000017",
+          "path": "/listing"
+        }
+      },
+      "expected_before": true,
+      "expected_after": true,
+      "actual_before": true,
+      "actual_after": true
+    },
+    {
+      "id": "004 locator by collection",
+      "schema": "Store_goal_selection",
+      "value": {
+        "platform_id": "PL01",
+        "goal_key": "PL01-Q01",
+        "operation": "READ",
+        "query": {
+          "purpose": "STATUS",
+          "route": "MANAGEMENT",
+          "paths": [
+            "/listing"
+          ],
+          "collection_key": "synthetic"
+        },
+        "disposition": "SELECTED",
+        "preaccept_phase": "PREPARING"
+      },
+      "expected_before": true,
+      "expected_after": true,
+      "actual_before": true,
+      "actual_after": true
+    },
+    {
+      "id": "004 valid prior query accepted selection",
+      "schema": "Store_goal_selection",
+      "value": {
+        "platform_id": "PL01",
+        "goal_key": "PL01-Q01",
+        "operation": "READ",
+        "query": {
+          "purpose": "STATUS",
+          "route": "MANAGEMENT",
+          "paths": [
+            "/listing"
+          ],
+          "prior_query_ref": "00000000-0000-4000-8000-000000000017"
+        },
+        "disposition": "ACCEPTED"
+      },
+      "expected_before": false,
+      "expected_after": true,
+      "actual_before": false,
+      "actual_after": true
+    },
+    {
+      "id": "005 complete",
+      "schema": "GoalCounts",
+      "value": {
+        "accepted_count": 1,
+        "running_count": 0,
+        "terminal_count": 1,
+        "not_accepted_count": 0,
+        "all_accepted_terminal": true,
+        "verdict_counts": {
+          "confirmed": 1,
+          "failed": 0,
+          "unknown": 0,
+          "not_reached": 0
+        }
+      },
+      "expected_before": true,
+      "expected_after": true,
+      "actual_before": true,
+      "actual_after": true
+    },
+    {
+      "id": "005 false completion",
+      "schema": "GoalCounts",
+      "value": {
+        "accepted_count": 1,
+        "running_count": 0,
+        "terminal_count": 1,
+        "not_accepted_count": 0,
+        "all_accepted_terminal": false,
+        "verdict_counts": {
+          "confirmed": 1,
+          "failed": 0,
+          "unknown": 0,
+          "not_reached": 0
+        }
+      },
+      "expected_before": true,
+      "expected_after": false,
+      "actual_before": true,
+      "actual_after": false
+    },
+    {
+      "id": "005 no verdict despite terminal",
+      "schema": "GoalCounts",
+      "value": {
+        "accepted_count": 1,
+        "running_count": 0,
+        "terminal_count": 1,
+        "not_accepted_count": 0,
+        "all_accepted_terminal": true,
+        "verdict_counts": {
+          "confirmed": 0,
+          "failed": 0,
+          "unknown": 0,
+          "not_reached": 0
+        }
+      },
+      "expected_before": true,
+      "expected_after": false,
+      "actual_before": true,
+      "actual_after": false
+    },
+    {
+      "id": "005 running incorrectly complete",
+      "schema": "GoalCounts",
+      "value": {
+        "accepted_count": 1,
+        "running_count": 1,
+        "terminal_count": 0,
+        "not_accepted_count": 0,
+        "all_accepted_terminal": true,
+        "verdict_counts": {
+          "confirmed": 0,
+          "failed": 0,
+          "unknown": 0,
+          "not_reached": 0
+        }
+      },
+      "expected_before": true,
+      "expected_after": false,
+      "actual_before": true,
+      "actual_after": false
+    },
+    {
+      "id": "005 running valid",
+      "schema": "GoalCounts",
+      "value": {
+        "accepted_count": 1,
+        "running_count": 1,
+        "terminal_count": 0,
+        "not_accepted_count": 0,
+        "all_accepted_terminal": false,
+        "verdict_counts": {
+          "confirmed": 0,
+          "failed": 0,
+          "unknown": 0,
+          "not_reached": 0
+        }
+      },
+      "expected_before": true,
+      "expected_after": true,
+      "actual_before": true,
+      "actual_after": true
+    },
+    {
+      "id": "005 zero valid",
+      "schema": "GoalCounts",
+      "value": {
+        "accepted_count": 0,
+        "running_count": 0,
+        "terminal_count": 0,
+        "not_accepted_count": 0,
+        "all_accepted_terminal": false,
+        "verdict_counts": {
+          "confirmed": 0,
+          "failed": 0,
+          "unknown": 0,
+          "not_reached": 0
+        }
+      },
+      "expected_before": true,
+      "expected_after": true,
+      "actual_before": true,
+      "actual_after": true
+    },
+    {
+      "id": "005 zero incorrectly complete",
+      "schema": "GoalCounts",
+      "value": {
+        "accepted_count": 0,
+        "running_count": 0,
+        "terminal_count": 0,
+        "not_accepted_count": 0,
+        "all_accepted_terminal": true,
+        "verdict_counts": {
+          "confirmed": 0,
+          "failed": 0,
+          "unknown": 0,
+          "not_reached": 0
+        }
+      },
+      "expected_before": false,
+      "expected_after": false,
+      "actual_before": false,
+      "actual_after": false
+    },
+    {
+      "id": "005 partial valid",
+      "schema": "GoalCounts",
+      "value": {
+        "accepted_count": 2,
+        "running_count": 1,
+        "terminal_count": 1,
+        "not_accepted_count": 0,
+        "all_accepted_terminal": false,
+        "verdict_counts": {
+          "confirmed": 1,
+          "failed": 0,
+          "unknown": 0,
+          "not_reached": 0
+        }
+      },
+      "expected_before": true,
+      "expected_after": true,
+      "actual_before": true,
+      "actual_after": true
+    }
+  ],
+  "limits": [
+    "Focused JS evaluation of keywords in these instances, not official validator or product run.",
+    "Actual owner/scope/original ENDED UNKNOWN READ and exact aggregate arithmetic/completeness remain gateway conditions.",
+    "Apply only after team consolidation and re-check current blob/tests; no baseline changes."
+  ]
+}

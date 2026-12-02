@@ -1,0 +1,2517 @@
+{
+  "id": "RB-20261202-01-R01-CROSS-VALIDATION",
+  "status": "REVIEW_ONLY_NOT_APPLIED",
+  "baseline": "8d9c667bc293058574bb0aa99f102aa0408d56e4",
+  "schema_blob": "73c092f21db5e44e6f09449643ffd617bc3835f1",
+  "checks": {
+    "stories": 48,
+    "actions": 349,
+    "flows": 176,
+    "flow_links": 247,
+    "transition_rows": 62,
+    "axes": 16,
+    "action_object_state_refs": 1381,
+    "relations": 9,
+    "fields": 97,
+    "routes": 40,
+    "schema_refs": 840,
+    "components": 11,
+    "ports": 5,
+    "stored_get_routes": [
+      "W05",
+      "W06",
+      "A05",
+      "A07",
+      "A09",
+      "A10",
+      "A15",
+      "A16",
+      "A17",
+      "A18",
+      "A19",
+      "A25",
+      "A26",
+      "A28",
+      "A31",
+      "A32",
+      "A33",
+      "A34"
+    ]
+  },
+  "patch": {
+    "finding": "RB-R01-010",
+    "file": "exchange-v03.json",
+    "patch": [
+      {
+        "op": "test",
+        "path": "/$defs/WorkGoalView/allOf",
+        "value": [
+          {
+            "if": {
+              "properties": {
+                "item": {
+                  "properties": {
+                    "accepted": {
+                      "const": true
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "disposition": {
+                  "const": "ACCEPTED"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "disposition": {
+                  "type": "string",
+                  "enum": [
+                    "SELECTED",
+                    "HELD",
+                    "EXCLUDED"
+                  ]
+                }
+              },
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "progress"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "effects"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "direct_step"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "disposition": {
+                  "enum": [
+                    "HELD",
+                    "EXCLUDED"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "reason_code"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "intent": {
+                  "properties": {
+                    "operation": {
+                      "const": "READ"
+                    }
+                  }
+                },
+                "item": {
+                  "properties": {
+                    "accepted": {
+                      "const": true
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "read_execution"
+              ],
+              "not": {
+                "required": [
+                  "effects"
+                ]
+              }
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "read_execution"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "intent": {
+                  "properties": {
+                    "operation": {
+                      "const": "READ"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "not": {
+                "required": [
+                  "direct_step"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "item": {
+                  "properties": {
+                    "phase": {
+                      "const": "ENDED"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "not": {
+                "required": [
+                  "direct_step"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "route": {
+                  "const": "HELD"
+                }
+              },
+              "required": [
+                "route"
+              ]
+            },
+            "then": {
+              "required": [
+                "reason_code"
+              ],
+              "properties": {
+                "review": {
+                  "properties": {
+                    "eligible": {
+                      "const": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "item": {
+                  "properties": {
+                    "accepted": {
+                      "const": false
+                    }
+                  }
+                },
+                "disposition": {
+                  "enum": [
+                    "HELD",
+                    "EXCLUDED"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "review": {
+                  "properties": {
+                    "eligible": {
+                      "const": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "item": {
+                  "properties": {
+                    "accepted": {
+                      "const": false
+                    },
+                    "phase": {
+                      "const": "ENDED"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "reason_code"
+              ],
+              "properties": {
+                "disposition": {
+                  "enum": [
+                    "HELD",
+                    "EXCLUDED"
+                  ]
+                },
+                "review": {
+                  "properties": {
+                    "eligible": {
+                      "const": false
+                    }
+                  },
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "basis"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "prep_token"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "issues": {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "blocking": {
+                        "const": true
+                      },
+                      "gate": {
+                        "enum": [
+                          "INFORMATION",
+                          "BOTH"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "blocking",
+                      "gate"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "issues"
+              ]
+            },
+            "then": {
+              "properties": {
+                "review": {
+                  "properties": {
+                    "ready": {
+                      "const": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "issues": {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "blocking": {
+                        "const": true
+                      },
+                      "gate": {
+                        "enum": [
+                          "ELIGIBILITY",
+                          "BOTH"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "blocking",
+                      "gate"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "issues"
+              ]
+            },
+            "then": {
+              "properties": {
+                "review": {
+                  "properties": {
+                    "eligible": {
+                      "const": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "item": {
+                  "properties": {
+                    "accepted": {
+                      "const": true
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "review": {
+                  "properties": {
+                    "eligible": {
+                      "const": false
+                    }
+                  },
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "basis"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "intent": {
+                  "properties": {
+                    "operation": {
+                      "const": "READ"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "review": {
+                  "properties": {
+                    "scope_approval_required": {
+                      "const": false
+                    },
+                    "information_required": {
+                      "const": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "item": {
+                  "properties": {
+                    "accepted": {
+                      "const": true
+                    }
+                  }
+                },
+                "intent": {
+                  "properties": {
+                    "operation": {
+                      "enum": [
+                        "REGISTER",
+                        "UPDATE",
+                        "DELETE"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "effects"
+              ],
+              "properties": {
+                "effects": {
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "item": {
+                  "properties": {
+                    "phase": {
+                      "const": "ENDED"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "progress"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "direct_step"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "read_execution"
+              ],
+              "properties": {
+                "item": {
+                  "properties": {
+                    "accepted": {
+                      "const": true
+                    },
+                    "result": {
+                      "const": "CONFIRMED"
+                    }
+                  },
+                  "required": [
+                    "accepted",
+                    "result"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "read_execution": {
+                  "properties": {
+                    "attempt": {
+                      "const": "ATTEMPTED"
+                    },
+                    "outcome": {
+                      "const": "RETURNED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "read_execution"
+              ],
+              "properties": {
+                "item": {
+                  "properties": {
+                    "accepted": {
+                      "const": true
+                    },
+                    "result": {
+                      "const": "NOT_REACHED"
+                    }
+                  },
+                  "required": [
+                    "accepted",
+                    "result"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "read_execution": {
+                  "properties": {
+                    "attempt": {
+                      "const": "NOT_ATTEMPTED"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "op": "add",
+        "path": "/$defs/WorkGoalView/allOf/-",
+        "value": {
+          "if": {
+            "properties": {
+              "item": {
+                "properties": {
+                  "phase": {
+                    "const": "ACCEPTED"
+                  }
+                },
+                "required": [
+                  "phase"
+                ]
+              }
+            },
+            "required": [
+              "item"
+            ]
+          },
+          "then": {
+            "properties": {
+              "read_execution": {
+                "properties": {
+                  "attempt": {
+                    "const": "NOT_ATTEMPTED"
+                  },
+                  "outcome": {
+                    "const": "UNDETERMINED"
+                  }
+                }
+              },
+              "effects": {
+                "items": {
+                  "properties": {
+                    "attempt": {
+                      "const": "NOT_ATTEMPTED"
+                    },
+                    "result": {
+                      "const": "UNDETERMINED"
+                    }
+                  },
+                  "not": {
+                    "required": [
+                      "assessment"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "phase_projection_cases": [
+    {
+      "id": "READ-ACCEPTED-NOT_ATTEMPTED-UNDETERMINED",
+      "wire": {
+        "item": {
+          "work_id": "00000000-0000-4000-8000-000000000017",
+          "goal_id": "00000000-0000-4000-8000-000000000018",
+          "phase": "ACCEPTED",
+          "accepted": true,
+          "result": "UNDETERMINED"
+        },
+        "intent": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-Q01",
+          "operation": "READ",
+          "query": {
+            "purpose": "STATUS",
+            "route": "MANAGEMENT",
+            "paths": [
+              "/listing"
+            ],
+            "collection_key": "mock-list"
+          }
+        },
+        "disposition": "ACCEPTED",
+        "access": {
+          "availability": "NOT_REQUIRED"
+        },
+        "read_execution": {
+          "attempt": "NOT_ATTEMPTED",
+          "outcome": "UNDETERMINED"
+        }
+      },
+      "store": {
+        "phase": "ACCEPTED",
+        "result": "UNDETERMINED",
+        "effects": {},
+        "dispatches": {},
+        "attempt_verdict": "NOT_ATTEMPTED",
+        "query_result": "UNDETERMINED"
+      },
+      "baseline_wire": true,
+      "baseline_store": true,
+      "candidate_wire": true
+    },
+    {
+      "id": "READ-ACCEPTED-ATTEMPTED-RETURNED",
+      "wire": {
+        "item": {
+          "work_id": "00000000-0000-4000-8000-000000000017",
+          "goal_id": "00000000-0000-4000-8000-000000000018",
+          "phase": "ACCEPTED",
+          "accepted": true,
+          "result": "UNDETERMINED"
+        },
+        "intent": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-Q01",
+          "operation": "READ",
+          "query": {
+            "purpose": "STATUS",
+            "route": "MANAGEMENT",
+            "paths": [
+              "/listing"
+            ],
+            "collection_key": "mock-list"
+          }
+        },
+        "disposition": "ACCEPTED",
+        "access": {
+          "availability": "NOT_REQUIRED"
+        },
+        "read_execution": {
+          "attempt": "ATTEMPTED",
+          "outcome": "RETURNED"
+        }
+      },
+      "store": {
+        "phase": "ACCEPTED",
+        "result": "UNDETERMINED",
+        "effects": {},
+        "dispatches": {},
+        "attempt_verdict": "ATTEMPTED",
+        "query_result": "RETURNED"
+      },
+      "baseline_wire": true,
+      "baseline_store": false,
+      "candidate_wire": false
+    },
+    {
+      "id": "READ-ACCEPTED-NOT_ATTEMPTED-RETURNED",
+      "wire": {
+        "item": {
+          "work_id": "00000000-0000-4000-8000-000000000017",
+          "goal_id": "00000000-0000-4000-8000-000000000018",
+          "phase": "ACCEPTED",
+          "accepted": true,
+          "result": "UNDETERMINED"
+        },
+        "intent": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-Q01",
+          "operation": "READ",
+          "query": {
+            "purpose": "STATUS",
+            "route": "MANAGEMENT",
+            "paths": [
+              "/listing"
+            ],
+            "collection_key": "mock-list"
+          }
+        },
+        "disposition": "ACCEPTED",
+        "access": {
+          "availability": "NOT_REQUIRED"
+        },
+        "read_execution": {
+          "attempt": "NOT_ATTEMPTED",
+          "outcome": "RETURNED"
+        }
+      },
+      "store": {
+        "phase": "ACCEPTED",
+        "result": "UNDETERMINED",
+        "effects": {},
+        "dispatches": {},
+        "attempt_verdict": "NOT_ATTEMPTED",
+        "query_result": "RETURNED"
+      },
+      "baseline_wire": false,
+      "baseline_store": false,
+      "candidate_wire": false
+    },
+    {
+      "id": "READ-ACCEPTED-UNKNOWN-UNKNOWN",
+      "wire": {
+        "item": {
+          "work_id": "00000000-0000-4000-8000-000000000017",
+          "goal_id": "00000000-0000-4000-8000-000000000018",
+          "phase": "ACCEPTED",
+          "accepted": true,
+          "result": "UNDETERMINED"
+        },
+        "intent": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-Q01",
+          "operation": "READ",
+          "query": {
+            "purpose": "STATUS",
+            "route": "MANAGEMENT",
+            "paths": [
+              "/listing"
+            ],
+            "collection_key": "mock-list"
+          }
+        },
+        "disposition": "ACCEPTED",
+        "access": {
+          "availability": "NOT_REQUIRED"
+        },
+        "read_execution": {
+          "attempt": "UNKNOWN",
+          "outcome": "UNKNOWN"
+        }
+      },
+      "store": {
+        "phase": "ACCEPTED",
+        "result": "UNDETERMINED",
+        "effects": {},
+        "dispatches": {},
+        "attempt_verdict": "UNKNOWN",
+        "query_result": "UNKNOWN"
+      },
+      "baseline_wire": true,
+      "baseline_store": false,
+      "candidate_wire": false
+    },
+    {
+      "id": "READ-ACCEPTED-NOT_ATTEMPTED-NOT_REACHED",
+      "wire": {
+        "item": {
+          "work_id": "00000000-0000-4000-8000-000000000017",
+          "goal_id": "00000000-0000-4000-8000-000000000018",
+          "phase": "ACCEPTED",
+          "accepted": true,
+          "result": "UNDETERMINED"
+        },
+        "intent": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-Q01",
+          "operation": "READ",
+          "query": {
+            "purpose": "STATUS",
+            "route": "MANAGEMENT",
+            "paths": [
+              "/listing"
+            ],
+            "collection_key": "mock-list"
+          }
+        },
+        "disposition": "ACCEPTED",
+        "access": {
+          "availability": "NOT_REQUIRED"
+        },
+        "read_execution": {
+          "attempt": "NOT_ATTEMPTED",
+          "outcome": "NOT_REACHED"
+        }
+      },
+      "store": {
+        "phase": "ACCEPTED",
+        "result": "UNDETERMINED",
+        "effects": {},
+        "dispatches": {},
+        "attempt_verdict": "NOT_ATTEMPTED",
+        "query_result": "NOT_REACHED"
+      },
+      "baseline_wire": true,
+      "baseline_store": false,
+      "candidate_wire": false
+    },
+    {
+      "id": "READ-EXECUTING-NOT_ATTEMPTED-UNDETERMINED",
+      "wire": {
+        "item": {
+          "work_id": "00000000-0000-4000-8000-000000000017",
+          "goal_id": "00000000-0000-4000-8000-000000000018",
+          "phase": "EXECUTING",
+          "accepted": true,
+          "result": "UNDETERMINED"
+        },
+        "intent": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-Q01",
+          "operation": "READ",
+          "query": {
+            "purpose": "STATUS",
+            "route": "MANAGEMENT",
+            "paths": [
+              "/listing"
+            ],
+            "collection_key": "mock-list"
+          }
+        },
+        "disposition": "ACCEPTED",
+        "access": {
+          "availability": "NOT_REQUIRED"
+        },
+        "read_execution": {
+          "attempt": "NOT_ATTEMPTED",
+          "outcome": "UNDETERMINED"
+        }
+      },
+      "store": {
+        "phase": "EXECUTING",
+        "result": "UNDETERMINED",
+        "effects": {},
+        "dispatches": {},
+        "attempt_verdict": "NOT_ATTEMPTED",
+        "query_result": "UNDETERMINED"
+      },
+      "baseline_wire": true,
+      "baseline_store": true,
+      "candidate_wire": true
+    },
+    {
+      "id": "READ-EXECUTING-ATTEMPTED-RETURNED",
+      "wire": {
+        "item": {
+          "work_id": "00000000-0000-4000-8000-000000000017",
+          "goal_id": "00000000-0000-4000-8000-000000000018",
+          "phase": "EXECUTING",
+          "accepted": true,
+          "result": "UNDETERMINED"
+        },
+        "intent": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-Q01",
+          "operation": "READ",
+          "query": {
+            "purpose": "STATUS",
+            "route": "MANAGEMENT",
+            "paths": [
+              "/listing"
+            ],
+            "collection_key": "mock-list"
+          }
+        },
+        "disposition": "ACCEPTED",
+        "access": {
+          "availability": "NOT_REQUIRED"
+        },
+        "read_execution": {
+          "attempt": "ATTEMPTED",
+          "outcome": "RETURNED"
+        }
+      },
+      "store": {
+        "phase": "EXECUTING",
+        "result": "UNDETERMINED",
+        "effects": {},
+        "dispatches": {},
+        "attempt_verdict": "ATTEMPTED",
+        "query_result": "RETURNED"
+      },
+      "baseline_wire": true,
+      "baseline_store": true,
+      "candidate_wire": true
+    },
+    {
+      "id": "READ-EXECUTING-NOT_ATTEMPTED-RETURNED",
+      "wire": {
+        "item": {
+          "work_id": "00000000-0000-4000-8000-000000000017",
+          "goal_id": "00000000-0000-4000-8000-000000000018",
+          "phase": "EXECUTING",
+          "accepted": true,
+          "result": "UNDETERMINED"
+        },
+        "intent": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-Q01",
+          "operation": "READ",
+          "query": {
+            "purpose": "STATUS",
+            "route": "MANAGEMENT",
+            "paths": [
+              "/listing"
+            ],
+            "collection_key": "mock-list"
+          }
+        },
+        "disposition": "ACCEPTED",
+        "access": {
+          "availability": "NOT_REQUIRED"
+        },
+        "read_execution": {
+          "attempt": "NOT_ATTEMPTED",
+          "outcome": "RETURNED"
+        }
+      },
+      "store": {
+        "phase": "EXECUTING",
+        "result": "UNDETERMINED",
+        "effects": {},
+        "dispatches": {},
+        "attempt_verdict": "NOT_ATTEMPTED",
+        "query_result": "RETURNED"
+      },
+      "baseline_wire": false,
+      "baseline_store": false,
+      "candidate_wire": false
+    },
+    {
+      "id": "READ-EXECUTING-UNKNOWN-UNKNOWN",
+      "wire": {
+        "item": {
+          "work_id": "00000000-0000-4000-8000-000000000017",
+          "goal_id": "00000000-0000-4000-8000-000000000018",
+          "phase": "EXECUTING",
+          "accepted": true,
+          "result": "UNDETERMINED"
+        },
+        "intent": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-Q01",
+          "operation": "READ",
+          "query": {
+            "purpose": "STATUS",
+            "route": "MANAGEMENT",
+            "paths": [
+              "/listing"
+            ],
+            "collection_key": "mock-list"
+          }
+        },
+        "disposition": "ACCEPTED",
+        "access": {
+          "availability": "NOT_REQUIRED"
+        },
+        "read_execution": {
+          "attempt": "UNKNOWN",
+          "outcome": "UNKNOWN"
+        }
+      },
+      "store": {
+        "phase": "EXECUTING",
+        "result": "UNDETERMINED",
+        "effects": {},
+        "dispatches": {},
+        "attempt_verdict": "UNKNOWN",
+        "query_result": "UNKNOWN"
+      },
+      "baseline_wire": true,
+      "baseline_store": true,
+      "candidate_wire": true
+    },
+    {
+      "id": "READ-EXECUTING-NOT_ATTEMPTED-NOT_REACHED",
+      "wire": {
+        "item": {
+          "work_id": "00000000-0000-4000-8000-000000000017",
+          "goal_id": "00000000-0000-4000-8000-000000000018",
+          "phase": "EXECUTING",
+          "accepted": true,
+          "result": "UNDETERMINED"
+        },
+        "intent": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-Q01",
+          "operation": "READ",
+          "query": {
+            "purpose": "STATUS",
+            "route": "MANAGEMENT",
+            "paths": [
+              "/listing"
+            ],
+            "collection_key": "mock-list"
+          }
+        },
+        "disposition": "ACCEPTED",
+        "access": {
+          "availability": "NOT_REQUIRED"
+        },
+        "read_execution": {
+          "attempt": "NOT_ATTEMPTED",
+          "outcome": "NOT_REACHED"
+        }
+      },
+      "store": {
+        "phase": "EXECUTING",
+        "result": "UNDETERMINED",
+        "effects": {},
+        "dispatches": {},
+        "attempt_verdict": "NOT_ATTEMPTED",
+        "query_result": "NOT_REACHED"
+      },
+      "baseline_wire": true,
+      "baseline_store": true,
+      "candidate_wire": true
+    },
+    {
+      "id": "READ-VERIFYING-NOT_ATTEMPTED-UNDETERMINED",
+      "wire": {
+        "item": {
+          "work_id": "00000000-0000-4000-8000-000000000017",
+          "goal_id": "00000000-0000-4000-8000-000000000018",
+          "phase": "VERIFYING",
+          "accepted": true,
+          "result": "UNDETERMINED"
+        },
+        "intent": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-Q01",
+          "operation": "READ",
+          "query": {
+            "purpose": "STATUS",
+            "route": "MANAGEMENT",
+            "paths": [
+              "/listing"
+            ],
+            "collection_key": "mock-list"
+          }
+        },
+        "disposition": "ACCEPTED",
+        "access": {
+          "availability": "NOT_REQUIRED"
+        },
+        "read_execution": {
+          "attempt": "NOT_ATTEMPTED",
+          "outcome": "UNDETERMINED"
+        }
+      },
+      "store": {
+        "phase": "VERIFYING",
+        "result": "UNDETERMINED",
+        "effects": {},
+        "dispatches": {},
+        "attempt_verdict": "NOT_ATTEMPTED",
+        "query_result": "UNDETERMINED"
+      },
+      "baseline_wire": true,
+      "baseline_store": true,
+      "candidate_wire": true
+    },
+    {
+      "id": "READ-VERIFYING-ATTEMPTED-RETURNED",
+      "wire": {
+        "item": {
+          "work_id": "00000000-0000-4000-8000-000000000017",
+          "goal_id": "00000000-0000-4000-8000-000000000018",
+          "phase": "VERIFYING",
+          "accepted": true,
+          "result": "UNDETERMINED"
+        },
+        "intent": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-Q01",
+          "operation": "READ",
+          "query": {
+            "purpose": "STATUS",
+            "route": "MANAGEMENT",
+            "paths": [
+              "/listing"
+            ],
+            "collection_key": "mock-list"
+          }
+        },
+        "disposition": "ACCEPTED",
+        "access": {
+          "availability": "NOT_REQUIRED"
+        },
+        "read_execution": {
+          "attempt": "ATTEMPTED",
+          "outcome": "RETURNED"
+        }
+      },
+      "store": {
+        "phase": "VERIFYING",
+        "result": "UNDETERMINED",
+        "effects": {},
+        "dispatches": {},
+        "attempt_verdict": "ATTEMPTED",
+        "query_result": "RETURNED"
+      },
+      "baseline_wire": true,
+      "baseline_store": true,
+      "candidate_wire": true
+    },
+    {
+      "id": "READ-VERIFYING-NOT_ATTEMPTED-RETURNED",
+      "wire": {
+        "item": {
+          "work_id": "00000000-0000-4000-8000-000000000017",
+          "goal_id": "00000000-0000-4000-8000-000000000018",
+          "phase": "VERIFYING",
+          "accepted": true,
+          "result": "UNDETERMINED"
+        },
+        "intent": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-Q01",
+          "operation": "READ",
+          "query": {
+            "purpose": "STATUS",
+            "route": "MANAGEMENT",
+            "paths": [
+              "/listing"
+            ],
+            "collection_key": "mock-list"
+          }
+        },
+        "disposition": "ACCEPTED",
+        "access": {
+          "availability": "NOT_REQUIRED"
+        },
+        "read_execution": {
+          "attempt": "NOT_ATTEMPTED",
+          "outcome": "RETURNED"
+        }
+      },
+      "store": {
+        "phase": "VERIFYING",
+        "result": "UNDETERMINED",
+        "effects": {},
+        "dispatches": {},
+        "attempt_verdict": "NOT_ATTEMPTED",
+        "query_result": "RETURNED"
+      },
+      "baseline_wire": false,
+      "baseline_store": false,
+      "candidate_wire": false
+    },
+    {
+      "id": "READ-VERIFYING-UNKNOWN-UNKNOWN",
+      "wire": {
+        "item": {
+          "work_id": "00000000-0000-4000-8000-000000000017",
+          "goal_id": "00000000-0000-4000-8000-000000000018",
+          "phase": "VERIFYING",
+          "accepted": true,
+          "result": "UNDETERMINED"
+        },
+        "intent": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-Q01",
+          "operation": "READ",
+          "query": {
+            "purpose": "STATUS",
+            "route": "MANAGEMENT",
+            "paths": [
+              "/listing"
+            ],
+            "collection_key": "mock-list"
+          }
+        },
+        "disposition": "ACCEPTED",
+        "access": {
+          "availability": "NOT_REQUIRED"
+        },
+        "read_execution": {
+          "attempt": "UNKNOWN",
+          "outcome": "UNKNOWN"
+        }
+      },
+      "store": {
+        "phase": "VERIFYING",
+        "result": "UNDETERMINED",
+        "effects": {},
+        "dispatches": {},
+        "attempt_verdict": "UNKNOWN",
+        "query_result": "UNKNOWN"
+      },
+      "baseline_wire": true,
+      "baseline_store": true,
+      "candidate_wire": true
+    },
+    {
+      "id": "READ-VERIFYING-NOT_ATTEMPTED-NOT_REACHED",
+      "wire": {
+        "item": {
+          "work_id": "00000000-0000-4000-8000-000000000017",
+          "goal_id": "00000000-0000-4000-8000-000000000018",
+          "phase": "VERIFYING",
+          "accepted": true,
+          "result": "UNDETERMINED"
+        },
+        "intent": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-Q01",
+          "operation": "READ",
+          "query": {
+            "purpose": "STATUS",
+            "route": "MANAGEMENT",
+            "paths": [
+              "/listing"
+            ],
+            "collection_key": "mock-list"
+          }
+        },
+        "disposition": "ACCEPTED",
+        "access": {
+          "availability": "NOT_REQUIRED"
+        },
+        "read_execution": {
+          "attempt": "NOT_ATTEMPTED",
+          "outcome": "NOT_REACHED"
+        }
+      },
+      "store": {
+        "phase": "VERIFYING",
+        "result": "UNDETERMINED",
+        "effects": {},
+        "dispatches": {},
+        "attempt_verdict": "NOT_ATTEMPTED",
+        "query_result": "NOT_REACHED"
+      },
+      "baseline_wire": true,
+      "baseline_store": true,
+      "candidate_wire": true
+    },
+    {
+      "id": "MUTATION-ACCEPTED-INITIAL",
+      "wire": {
+        "item": {
+          "work_id": "00000000-0000-4000-8000-000000000017",
+          "goal_id": "00000000-0000-4000-8000-000000000018",
+          "phase": "ACCEPTED",
+          "accepted": true,
+          "result": "UNDETERMINED"
+        },
+        "intent": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-R01",
+          "operation": "REGISTER",
+          "target": {
+            "kind": "NEW",
+            "new_slot": "synthetic",
+            "path": "/listing"
+          }
+        },
+        "disposition": "ACCEPTED",
+        "access": {
+          "availability": "USABLE",
+          "access_id": "00000000-0000-4000-8000-000000000021",
+          "generation": 1,
+          "account_check": "MATCHED",
+          "permission": "GRANTED",
+          "access_block": "UNBLOCKED",
+          "cleanup": "NOT_STARTED",
+          "session_usage": "USABLE"
+        },
+        "effects": [
+          {
+            "effect_id": "00000000-0000-4000-8000-000000000019",
+            "attempt": "NOT_ATTEMPTED",
+            "result": "UNDETERMINED"
+          }
+        ]
+      },
+      "store": {
+        "phase": "ACCEPTED",
+        "result": "UNDETERMINED",
+        "effects": {
+          "00000000-0000-4000-8000-000000000019": {
+            "claim_state": "RESERVED",
+            "attempt_verdict": "NOT_ATTEMPTED",
+            "verdict": "UNDETERMINED",
+            "claim_resolutions": []
+          }
+        },
+        "dispatches": {}
+      },
+      "baseline_wire": true,
+      "baseline_store": true,
+      "candidate_wire": true
+    },
+    {
+      "id": "MUTATION-ACCEPTED-ATTEMPTED_UNDETERMINED",
+      "wire": {
+        "item": {
+          "work_id": "00000000-0000-4000-8000-000000000017",
+          "goal_id": "00000000-0000-4000-8000-000000000018",
+          "phase": "ACCEPTED",
+          "accepted": true,
+          "result": "UNDETERMINED"
+        },
+        "intent": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-R01",
+          "operation": "REGISTER",
+          "target": {
+            "kind": "NEW",
+            "new_slot": "synthetic",
+            "path": "/listing"
+          }
+        },
+        "disposition": "ACCEPTED",
+        "access": {
+          "availability": "USABLE",
+          "access_id": "00000000-0000-4000-8000-000000000021",
+          "generation": 1,
+          "account_check": "MATCHED",
+          "permission": "GRANTED",
+          "access_block": "UNBLOCKED",
+          "cleanup": "NOT_STARTED",
+          "session_usage": "USABLE"
+        },
+        "effects": [
+          {
+            "effect_id": "00000000-0000-4000-8000-000000000019",
+            "attempt": "ATTEMPTED",
+            "result": "UNDETERMINED"
+          }
+        ]
+      },
+      "store": {
+        "phase": "ACCEPTED",
+        "result": "UNDETERMINED",
+        "effects": {
+          "00000000-0000-4000-8000-000000000019": {
+            "claim_state": "ACTIVE",
+            "attempt_verdict": "ATTEMPTED",
+            "verdict": "UNDETERMINED",
+            "claim_resolutions": [],
+            "attempt_id": "00000000-0000-4000-8000-000000000022"
+          }
+        },
+        "dispatches": {}
+      },
+      "baseline_wire": true,
+      "baseline_store": false,
+      "candidate_wire": false
+    },
+    {
+      "id": "MUTATION-ACCEPTED-CONFIRMED",
+      "wire": {
+        "item": {
+          "work_id": "00000000-0000-4000-8000-000000000017",
+          "goal_id": "00000000-0000-4000-8000-000000000018",
+          "phase": "ACCEPTED",
+          "accepted": true,
+          "result": "UNDETERMINED"
+        },
+        "intent": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-R01",
+          "operation": "REGISTER",
+          "target": {
+            "kind": "NEW",
+            "new_slot": "synthetic",
+            "path": "/listing"
+          }
+        },
+        "disposition": "ACCEPTED",
+        "access": {
+          "availability": "USABLE",
+          "access_id": "00000000-0000-4000-8000-000000000021",
+          "generation": 1,
+          "account_check": "MATCHED",
+          "permission": "GRANTED",
+          "access_block": "UNBLOCKED",
+          "cleanup": "NOT_STARTED",
+          "session_usage": "USABLE"
+        },
+        "effects": [
+          {
+            "effect_id": "00000000-0000-4000-8000-000000000019",
+            "attempt": "ATTEMPTED",
+            "result": "CONFIRMED",
+            "assessment": {
+              "prior_effect": {
+                "kind": "CANONICAL",
+                "work_id": "00000000-0000-4000-8000-000000000017",
+                "goal_id": "00000000-0000-4000-8000-000000000018",
+                "effect_id": "00000000-0000-4000-8000-000000000019"
+              },
+              "verdict": "CONFIRMED",
+              "proof_refs": [
+                "00000000-0000-4000-8000-000000000020"
+              ]
+            }
+          }
+        ]
+      },
+      "store": {
+        "phase": "ACCEPTED",
+        "result": "UNDETERMINED",
+        "effects": {
+          "00000000-0000-4000-8000-000000000019": {
+            "claim_state": "ACTIVE",
+            "attempt_verdict": "ATTEMPTED",
+            "verdict": "CONFIRMED",
+            "claim_resolutions": [],
+            "attempt_id": "00000000-0000-4000-8000-000000000022",
+            "effect_assessment": {
+              "verdict": "CONFIRMED",
+              "proof_refs": [
+                "00000000-0000-4000-8000-000000000020"
+              ]
+            },
+            "evidence_id": "00000000-0000-4000-8000-000000000020"
+          }
+        },
+        "dispatches": {}
+      },
+      "baseline_wire": true,
+      "baseline_store": false,
+      "candidate_wire": false
+    },
+    {
+      "id": "MUTATION-ACCEPTED-UNKNOWN",
+      "wire": {
+        "item": {
+          "work_id": "00000000-0000-4000-8000-000000000017",
+          "goal_id": "00000000-0000-4000-8000-000000000018",
+          "phase": "ACCEPTED",
+          "accepted": true,
+          "result": "UNDETERMINED"
+        },
+        "intent": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-R01",
+          "operation": "REGISTER",
+          "target": {
+            "kind": "NEW",
+            "new_slot": "synthetic",
+            "path": "/listing"
+          }
+        },
+        "disposition": "ACCEPTED",
+        "access": {
+          "availability": "USABLE",
+          "access_id": "00000000-0000-4000-8000-000000000021",
+          "generation": 1,
+          "account_check": "MATCHED",
+          "permission": "GRANTED",
+          "access_block": "UNBLOCKED",
+          "cleanup": "NOT_STARTED",
+          "session_usage": "USABLE"
+        },
+        "effects": [
+          {
+            "effect_id": "00000000-0000-4000-8000-000000000019",
+            "attempt": "UNKNOWN",
+            "result": "UNKNOWN",
+            "assessment": {
+              "prior_effect": {
+                "kind": "CANONICAL",
+                "work_id": "00000000-0000-4000-8000-000000000017",
+                "goal_id": "00000000-0000-4000-8000-000000000018",
+                "effect_id": "00000000-0000-4000-8000-000000000019"
+              },
+              "verdict": "UNKNOWN",
+              "proof_refs": [],
+              "reason_code": "SYNTHETIC_UNKNOWN"
+            }
+          }
+        ]
+      },
+      "store": {
+        "phase": "ACCEPTED",
+        "result": "UNDETERMINED",
+        "effects": {
+          "00000000-0000-4000-8000-000000000019": {
+            "claim_state": "UNRESOLVED",
+            "attempt_verdict": "UNKNOWN",
+            "verdict": "UNKNOWN",
+            "claim_resolutions": [],
+            "attempt_id": "00000000-0000-4000-8000-000000000022",
+            "effect_assessment": {
+              "verdict": "UNKNOWN",
+              "proof_refs": [],
+              "reason": "SYNTHETIC_UNKNOWN"
+            },
+            "evidence_id": "00000000-0000-4000-8000-000000000020"
+          }
+        },
+        "dispatches": {}
+      },
+      "baseline_wire": true,
+      "baseline_store": false,
+      "candidate_wire": false
+    },
+    {
+      "id": "MUTATION-ACCEPTED-NOT_REACHED",
+      "wire": {
+        "item": {
+          "work_id": "00000000-0000-4000-8000-000000000017",
+          "goal_id": "00000000-0000-4000-8000-000000000018",
+          "phase": "ACCEPTED",
+          "accepted": true,
+          "result": "UNDETERMINED"
+        },
+        "intent": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-R01",
+          "operation": "REGISTER",
+          "target": {
+            "kind": "NEW",
+            "new_slot": "synthetic",
+            "path": "/listing"
+          }
+        },
+        "disposition": "ACCEPTED",
+        "access": {
+          "availability": "USABLE",
+          "access_id": "00000000-0000-4000-8000-000000000021",
+          "generation": 1,
+          "account_check": "MATCHED",
+          "permission": "GRANTED",
+          "access_block": "UNBLOCKED",
+          "cleanup": "NOT_STARTED",
+          "session_usage": "USABLE"
+        },
+        "effects": [
+          {
+            "effect_id": "00000000-0000-4000-8000-000000000019",
+            "attempt": "NOT_ATTEMPTED",
+            "result": "NOT_REACHED",
+            "assessment": {
+              "prior_effect": {
+                "kind": "CANONICAL",
+                "work_id": "00000000-0000-4000-8000-000000000017",
+                "goal_id": "00000000-0000-4000-8000-000000000018",
+                "effect_id": "00000000-0000-4000-8000-000000000019"
+              },
+              "verdict": "NOT_ATTEMPTED",
+              "proof_refs": [
+                "00000000-0000-4000-8000-000000000020"
+              ]
+            }
+          }
+        ]
+      },
+      "store": {
+        "phase": "ACCEPTED",
+        "result": "UNDETERMINED",
+        "effects": {
+          "00000000-0000-4000-8000-000000000019": {
+            "claim_state": "RESERVED",
+            "attempt_verdict": "NOT_ATTEMPTED",
+            "verdict": "NOT_REACHED",
+            "claim_resolutions": [],
+            "effect_assessment": {
+              "verdict": "NOT_ATTEMPTED",
+              "proof_refs": [
+                "00000000-0000-4000-8000-000000000020"
+              ]
+            },
+            "evidence_id": "00000000-0000-4000-8000-000000000020"
+          }
+        },
+        "dispatches": {}
+      },
+      "baseline_wire": true,
+      "baseline_store": false,
+      "candidate_wire": false
+    },
+    {
+      "id": "MUTATION-EXECUTING-INITIAL",
+      "wire": {
+        "item": {
+          "work_id": "00000000-0000-4000-8000-000000000017",
+          "goal_id": "00000000-0000-4000-8000-000000000018",
+          "phase": "EXECUTING",
+          "accepted": true,
+          "result": "UNDETERMINED"
+        },
+        "intent": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-R01",
+          "operation": "REGISTER",
+          "target": {
+            "kind": "NEW",
+            "new_slot": "synthetic",
+            "path": "/listing"
+          }
+        },
+        "disposition": "ACCEPTED",
+        "access": {
+          "availability": "USABLE",
+          "access_id": "00000000-0000-4000-8000-000000000021",
+          "generation": 1,
+          "account_check": "MATCHED",
+          "permission": "GRANTED",
+          "access_block": "UNBLOCKED",
+          "cleanup": "NOT_STARTED",
+          "session_usage": "USABLE"
+        },
+        "effects": [
+          {
+            "effect_id": "00000000-0000-4000-8000-000000000019",
+            "attempt": "NOT_ATTEMPTED",
+            "result": "UNDETERMINED"
+          }
+        ]
+      },
+      "store": {
+        "phase": "EXECUTING",
+        "result": "UNDETERMINED",
+        "effects": {
+          "00000000-0000-4000-8000-000000000019": {
+            "claim_state": "RESERVED",
+            "attempt_verdict": "NOT_ATTEMPTED",
+            "verdict": "UNDETERMINED",
+            "claim_resolutions": []
+          }
+        },
+        "dispatches": {}
+      },
+      "baseline_wire": true,
+      "baseline_store": true,
+      "candidate_wire": true
+    },
+    {
+      "id": "MUTATION-EXECUTING-ATTEMPTED_UNDETERMINED",
+      "wire": {
+        "item": {
+          "work_id": "00000000-0000-4000-8000-000000000017",
+          "goal_id": "00000000-0000-4000-8000-000000000018",
+          "phase": "EXECUTING",
+          "accepted": true,
+          "result": "UNDETERMINED"
+        },
+        "intent": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-R01",
+          "operation": "REGISTER",
+          "target": {
+            "kind": "NEW",
+            "new_slot": "synthetic",
+            "path": "/listing"
+          }
+        },
+        "disposition": "ACCEPTED",
+        "access": {
+          "availability": "USABLE",
+          "access_id": "00000000-0000-4000-8000-000000000021",
+          "generation": 1,
+          "account_check": "MATCHED",
+          "permission": "GRANTED",
+          "access_block": "UNBLOCKED",
+          "cleanup": "NOT_STARTED",
+          "session_usage": "USABLE"
+        },
+        "effects": [
+          {
+            "effect_id": "00000000-0000-4000-8000-000000000019",
+            "attempt": "ATTEMPTED",
+            "result": "UNDETERMINED"
+          }
+        ]
+      },
+      "store": {
+        "phase": "EXECUTING",
+        "result": "UNDETERMINED",
+        "effects": {
+          "00000000-0000-4000-8000-000000000019": {
+            "claim_state": "ACTIVE",
+            "attempt_verdict": "ATTEMPTED",
+            "verdict": "UNDETERMINED",
+            "claim_resolutions": [],
+            "attempt_id": "00000000-0000-4000-8000-000000000022"
+          }
+        },
+        "dispatches": {}
+      },
+      "baseline_wire": true,
+      "baseline_store": true,
+      "candidate_wire": true
+    },
+    {
+      "id": "MUTATION-EXECUTING-CONFIRMED",
+      "wire": {
+        "item": {
+          "work_id": "00000000-0000-4000-8000-000000000017",
+          "goal_id": "00000000-0000-4000-8000-000000000018",
+          "phase": "EXECUTING",
+          "accepted": true,
+          "result": "UNDETERMINED"
+        },
+        "intent": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-R01",
+          "operation": "REGISTER",
+          "target": {
+            "kind": "NEW",
+            "new_slot": "synthetic",
+            "path": "/listing"
+          }
+        },
+        "disposition": "ACCEPTED",
+        "access": {
+          "availability": "USABLE",
+          "access_id": "00000000-0000-4000-8000-000000000021",
+          "generation": 1,
+          "account_check": "MATCHED",
+          "permission": "GRANTED",
+          "access_block": "UNBLOCKED",
+          "cleanup": "NOT_STARTED",
+          "session_usage": "USABLE"
+        },
+        "effects": [
+          {
+            "effect_id": "00000000-0000-4000-8000-000000000019",
+            "attempt": "ATTEMPTED",
+            "result": "CONFIRMED",
+            "assessment": {
+              "prior_effect": {
+                "kind": "CANONICAL",
+                "work_id": "00000000-0000-4000-8000-000000000017",
+                "goal_id": "00000000-0000-4000-8000-000000000018",
+                "effect_id": "00000000-0000-4000-8000-000000000019"
+              },
+              "verdict": "CONFIRMED",
+              "proof_refs": [
+                "00000000-0000-4000-8000-000000000020"
+              ]
+            }
+          }
+        ]
+      },
+      "store": {
+        "phase": "EXECUTING",
+        "result": "UNDETERMINED",
+        "effects": {
+          "00000000-0000-4000-8000-000000000019": {
+            "claim_state": "ACTIVE",
+            "attempt_verdict": "ATTEMPTED",
+            "verdict": "CONFIRMED",
+            "claim_resolutions": [],
+            "attempt_id": "00000000-0000-4000-8000-000000000022",
+            "effect_assessment": {
+              "verdict": "CONFIRMED",
+              "proof_refs": [
+                "00000000-0000-4000-8000-000000000020"
+              ]
+            },
+            "evidence_id": "00000000-0000-4000-8000-000000000020"
+          }
+        },
+        "dispatches": {}
+      },
+      "baseline_wire": true,
+      "baseline_store": true,
+      "candidate_wire": true
+    },
+    {
+      "id": "MUTATION-EXECUTING-UNKNOWN",
+      "wire": {
+        "item": {
+          "work_id": "00000000-0000-4000-8000-000000000017",
+          "goal_id": "00000000-0000-4000-8000-000000000018",
+          "phase": "EXECUTING",
+          "accepted": true,
+          "result": "UNDETERMINED"
+        },
+        "intent": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-R01",
+          "operation": "REGISTER",
+          "target": {
+            "kind": "NEW",
+            "new_slot": "synthetic",
+            "path": "/listing"
+          }
+        },
+        "disposition": "ACCEPTED",
+        "access": {
+          "availability": "USABLE",
+          "access_id": "00000000-0000-4000-8000-000000000021",
+          "generation": 1,
+          "account_check": "MATCHED",
+          "permission": "GRANTED",
+          "access_block": "UNBLOCKED",
+          "cleanup": "NOT_STARTED",
+          "session_usage": "USABLE"
+        },
+        "effects": [
+          {
+            "effect_id": "00000000-0000-4000-8000-000000000019",
+            "attempt": "UNKNOWN",
+            "result": "UNKNOWN",
+            "assessment": {
+              "prior_effect": {
+                "kind": "CANONICAL",
+                "work_id": "00000000-0000-4000-8000-000000000017",
+                "goal_id": "00000000-0000-4000-8000-000000000018",
+                "effect_id": "00000000-0000-4000-8000-000000000019"
+              },
+              "verdict": "UNKNOWN",
+              "proof_refs": [],
+              "reason_code": "SYNTHETIC_UNKNOWN"
+            }
+          }
+        ]
+      },
+      "store": {
+        "phase": "EXECUTING",
+        "result": "UNDETERMINED",
+        "effects": {
+          "00000000-0000-4000-8000-000000000019": {
+            "claim_state": "UNRESOLVED",
+            "attempt_verdict": "UNKNOWN",
+            "verdict": "UNKNOWN",
+            "claim_resolutions": [],
+            "attempt_id": "00000000-0000-4000-8000-000000000022",
+            "effect_assessment": {
+              "verdict": "UNKNOWN",
+              "proof_refs": [],
+              "reason": "SYNTHETIC_UNKNOWN"
+            },
+            "evidence_id": "00000000-0000-4000-8000-000000000020"
+          }
+        },
+        "dispatches": {}
+      },
+      "baseline_wire": true,
+      "baseline_store": true,
+      "candidate_wire": true
+    },
+    {
+      "id": "MUTATION-EXECUTING-NOT_REACHED",
+      "wire": {
+        "item": {
+          "work_id": "00000000-0000-4000-8000-000000000017",
+          "goal_id": "00000000-0000-4000-8000-000000000018",
+          "phase": "EXECUTING",
+          "accepted": true,
+          "result": "UNDETERMINED"
+        },
+        "intent": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-R01",
+          "operation": "REGISTER",
+          "target": {
+            "kind": "NEW",
+            "new_slot": "synthetic",
+            "path": "/listing"
+          }
+        },
+        "disposition": "ACCEPTED",
+        "access": {
+          "availability": "USABLE",
+          "access_id": "00000000-0000-4000-8000-000000000021",
+          "generation": 1,
+          "account_check": "MATCHED",
+          "permission": "GRANTED",
+          "access_block": "UNBLOCKED",
+          "cleanup": "NOT_STARTED",
+          "session_usage": "USABLE"
+        },
+        "effects": [
+          {
+            "effect_id": "00000000-0000-4000-8000-000000000019",
+            "attempt": "NOT_ATTEMPTED",
+            "result": "NOT_REACHED",
+            "assessment": {
+              "prior_effect": {
+                "kind": "CANONICAL",
+                "work_id": "00000000-0000-4000-8000-000000000017",
+                "goal_id": "00000000-0000-4000-8000-000000000018",
+                "effect_id": "00000000-0000-4000-8000-000000000019"
+              },
+              "verdict": "NOT_ATTEMPTED",
+              "proof_refs": [
+                "00000000-0000-4000-8000-000000000020"
+              ]
+            }
+          }
+        ]
+      },
+      "store": {
+        "phase": "EXECUTING",
+        "result": "UNDETERMINED",
+        "effects": {
+          "00000000-0000-4000-8000-000000000019": {
+            "claim_state": "RESERVED",
+            "attempt_verdict": "NOT_ATTEMPTED",
+            "verdict": "NOT_REACHED",
+            "claim_resolutions": [],
+            "effect_assessment": {
+              "verdict": "NOT_ATTEMPTED",
+              "proof_refs": [
+                "00000000-0000-4000-8000-000000000020"
+              ]
+            },
+            "evidence_id": "00000000-0000-4000-8000-000000000020"
+          }
+        },
+        "dispatches": {}
+      },
+      "baseline_wire": true,
+      "baseline_store": true,
+      "candidate_wire": true
+    },
+    {
+      "id": "MUTATION-VERIFYING-INITIAL",
+      "wire": {
+        "item": {
+          "work_id": "00000000-0000-4000-8000-000000000017",
+          "goal_id": "00000000-0000-4000-8000-000000000018",
+          "phase": "VERIFYING",
+          "accepted": true,
+          "result": "UNDETERMINED"
+        },
+        "intent": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-R01",
+          "operation": "REGISTER",
+          "target": {
+            "kind": "NEW",
+            "new_slot": "synthetic",
+            "path": "/listing"
+          }
+        },
+        "disposition": "ACCEPTED",
+        "access": {
+          "availability": "USABLE",
+          "access_id": "00000000-0000-4000-8000-000000000021",
+          "generation": 1,
+          "account_check": "MATCHED",
+          "permission": "GRANTED",
+          "access_block": "UNBLOCKED",
+          "cleanup": "NOT_STARTED",
+          "session_usage": "USABLE"
+        },
+        "effects": [
+          {
+            "effect_id": "00000000-0000-4000-8000-000000000019",
+            "attempt": "NOT_ATTEMPTED",
+            "result": "UNDETERMINED"
+          }
+        ]
+      },
+      "store": {
+        "phase": "VERIFYING",
+        "result": "UNDETERMINED",
+        "effects": {
+          "00000000-0000-4000-8000-000000000019": {
+            "claim_state": "RESERVED",
+            "attempt_verdict": "NOT_ATTEMPTED",
+            "verdict": "UNDETERMINED",
+            "claim_resolutions": []
+          }
+        },
+        "dispatches": {}
+      },
+      "baseline_wire": true,
+      "baseline_store": true,
+      "candidate_wire": true
+    },
+    {
+      "id": "MUTATION-VERIFYING-ATTEMPTED_UNDETERMINED",
+      "wire": {
+        "item": {
+          "work_id": "00000000-0000-4000-8000-000000000017",
+          "goal_id": "00000000-0000-4000-8000-000000000018",
+          "phase": "VERIFYING",
+          "accepted": true,
+          "result": "UNDETERMINED"
+        },
+        "intent": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-R01",
+          "operation": "REGISTER",
+          "target": {
+            "kind": "NEW",
+            "new_slot": "synthetic",
+            "path": "/listing"
+          }
+        },
+        "disposition": "ACCEPTED",
+        "access": {
+          "availability": "USABLE",
+          "access_id": "00000000-0000-4000-8000-000000000021",
+          "generation": 1,
+          "account_check": "MATCHED",
+          "permission": "GRANTED",
+          "access_block": "UNBLOCKED",
+          "cleanup": "NOT_STARTED",
+          "session_usage": "USABLE"
+        },
+        "effects": [
+          {
+            "effect_id": "00000000-0000-4000-8000-000000000019",
+            "attempt": "ATTEMPTED",
+            "result": "UNDETERMINED"
+          }
+        ]
+      },
+      "store": {
+        "phase": "VERIFYING",
+        "result": "UNDETERMINED",
+        "effects": {
+          "00000000-0000-4000-8000-000000000019": {
+            "claim_state": "ACTIVE",
+            "attempt_verdict": "ATTEMPTED",
+            "verdict": "UNDETERMINED",
+            "claim_resolutions": [],
+            "attempt_id": "00000000-0000-4000-8000-000000000022"
+          }
+        },
+        "dispatches": {}
+      },
+      "baseline_wire": true,
+      "baseline_store": true,
+      "candidate_wire": true
+    },
+    {
+      "id": "MUTATION-VERIFYING-CONFIRMED",
+      "wire": {
+        "item": {
+          "work_id": "00000000-0000-4000-8000-000000000017",
+          "goal_id": "00000000-0000-4000-8000-000000000018",
+          "phase": "VERIFYING",
+          "accepted": true,
+          "result": "UNDETERMINED"
+        },
+        "intent": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-R01",
+          "operation": "REGISTER",
+          "target": {
+            "kind": "NEW",
+            "new_slot": "synthetic",
+            "path": "/listing"
+          }
+        },
+        "disposition": "ACCEPTED",
+        "access": {
+          "availability": "USABLE",
+          "access_id": "00000000-0000-4000-8000-000000000021",
+          "generation": 1,
+          "account_check": "MATCHED",
+          "permission": "GRANTED",
+          "access_block": "UNBLOCKED",
+          "cleanup": "NOT_STARTED",
+          "session_usage": "USABLE"
+        },
+        "effects": [
+          {
+            "effect_id": "00000000-0000-4000-8000-000000000019",
+            "attempt": "ATTEMPTED",
+            "result": "CONFIRMED",
+            "assessment": {
+              "prior_effect": {
+                "kind": "CANONICAL",
+                "work_id": "00000000-0000-4000-8000-000000000017",
+                "goal_id": "00000000-0000-4000-8000-000000000018",
+                "effect_id": "00000000-0000-4000-8000-000000000019"
+              },
+              "verdict": "CONFIRMED",
+              "proof_refs": [
+                "00000000-0000-4000-8000-000000000020"
+              ]
+            }
+          }
+        ]
+      },
+      "store": {
+        "phase": "VERIFYING",
+        "result": "UNDETERMINED",
+        "effects": {
+          "00000000-0000-4000-8000-000000000019": {
+            "claim_state": "ACTIVE",
+            "attempt_verdict": "ATTEMPTED",
+            "verdict": "CONFIRMED",
+            "claim_resolutions": [],
+            "attempt_id": "00000000-0000-4000-8000-000000000022",
+            "effect_assessment": {
+              "verdict": "CONFIRMED",
+              "proof_refs": [
+                "00000000-0000-4000-8000-000000000020"
+              ]
+            },
+            "evidence_id": "00000000-0000-4000-8000-000000000020"
+          }
+        },
+        "dispatches": {}
+      },
+      "baseline_wire": true,
+      "baseline_store": true,
+      "candidate_wire": true
+    },
+    {
+      "id": "MUTATION-VERIFYING-UNKNOWN",
+      "wire": {
+        "item": {
+          "work_id": "00000000-0000-4000-8000-000000000017",
+          "goal_id": "00000000-0000-4000-8000-000000000018",
+          "phase": "VERIFYING",
+          "accepted": true,
+          "result": "UNDETERMINED"
+        },
+        "intent": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-R01",
+          "operation": "REGISTER",
+          "target": {
+            "kind": "NEW",
+            "new_slot": "synthetic",
+            "path": "/listing"
+          }
+        },
+        "disposition": "ACCEPTED",
+        "access": {
+          "availability": "USABLE",
+          "access_id": "00000000-0000-4000-8000-000000000021",
+          "generation": 1,
+          "account_check": "MATCHED",
+          "permission": "GRANTED",
+          "access_block": "UNBLOCKED",
+          "cleanup": "NOT_STARTED",
+          "session_usage": "USABLE"
+        },
+        "effects": [
+          {
+            "effect_id": "00000000-0000-4000-8000-000000000019",
+            "attempt": "UNKNOWN",
+            "result": "UNKNOWN",
+            "assessment": {
+              "prior_effect": {
+                "kind": "CANONICAL",
+                "work_id": "00000000-0000-4000-8000-000000000017",
+                "goal_id": "00000000-0000-4000-8000-000000000018",
+                "effect_id": "00000000-0000-4000-8000-000000000019"
+              },
+              "verdict": "UNKNOWN",
+              "proof_refs": [],
+              "reason_code": "SYNTHETIC_UNKNOWN"
+            }
+          }
+        ]
+      },
+      "store": {
+        "phase": "VERIFYING",
+        "result": "UNDETERMINED",
+        "effects": {
+          "00000000-0000-4000-8000-000000000019": {
+            "claim_state": "UNRESOLVED",
+            "attempt_verdict": "UNKNOWN",
+            "verdict": "UNKNOWN",
+            "claim_resolutions": [],
+            "attempt_id": "00000000-0000-4000-8000-000000000022",
+            "effect_assessment": {
+              "verdict": "UNKNOWN",
+              "proof_refs": [],
+              "reason": "SYNTHETIC_UNKNOWN"
+            },
+            "evidence_id": "00000000-0000-4000-8000-000000000020"
+          }
+        },
+        "dispatches": {}
+      },
+      "baseline_wire": true,
+      "baseline_store": true,
+      "candidate_wire": true
+    },
+    {
+      "id": "MUTATION-VERIFYING-NOT_REACHED",
+      "wire": {
+        "item": {
+          "work_id": "00000000-0000-4000-8000-000000000017",
+          "goal_id": "00000000-0000-4000-8000-000000000018",
+          "phase": "VERIFYING",
+          "accepted": true,
+          "result": "UNDETERMINED"
+        },
+        "intent": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-R01",
+          "operation": "REGISTER",
+          "target": {
+            "kind": "NEW",
+            "new_slot": "synthetic",
+            "path": "/listing"
+          }
+        },
+        "disposition": "ACCEPTED",
+        "access": {
+          "availability": "USABLE",
+          "access_id": "00000000-0000-4000-8000-000000000021",
+          "generation": 1,
+          "account_check": "MATCHED",
+          "permission": "GRANTED",
+          "access_block": "UNBLOCKED",
+          "cleanup": "NOT_STARTED",
+          "session_usage": "USABLE"
+        },
+        "effects": [
+          {
+            "effect_id": "00000000-0000-4000-8000-000000000019",
+            "attempt": "NOT_ATTEMPTED",
+            "result": "NOT_REACHED",
+            "assessment": {
+              "prior_effect": {
+                "kind": "CANONICAL",
+                "work_id": "00000000-0000-4000-8000-000000000017",
+                "goal_id": "00000000-0000-4000-8000-000000000018",
+                "effect_id": "00000000-0000-4000-8000-000000000019"
+              },
+              "verdict": "NOT_ATTEMPTED",
+              "proof_refs": [
+                "00000000-0000-4000-8000-000000000020"
+              ]
+            }
+          }
+        ]
+      },
+      "store": {
+        "phase": "VERIFYING",
+        "result": "UNDETERMINED",
+        "effects": {
+          "00000000-0000-4000-8000-000000000019": {
+            "claim_state": "RESERVED",
+            "attempt_verdict": "NOT_ATTEMPTED",
+            "verdict": "NOT_REACHED",
+            "claim_resolutions": [],
+            "effect_assessment": {
+              "verdict": "NOT_ATTEMPTED",
+              "proof_refs": [
+                "00000000-0000-4000-8000-000000000020"
+              ]
+            },
+            "evidence_id": "00000000-0000-4000-8000-000000000020"
+          }
+        },
+        "dispatches": {}
+      },
+      "baseline_wire": true,
+      "baseline_store": true,
+      "candidate_wire": true
+    }
+  ],
+  "safety_cases": [
+    {
+      "id": "S01-valid-unaccepted",
+      "def": "GoalItem",
+      "value": {
+        "work_id": "00000000-0000-4000-8000-000000000017",
+        "goal_id": "00000000-0000-4000-8000-000000000018",
+        "phase": "PREPARING",
+        "accepted": false
+      },
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "S02-unaccepted-result",
+      "def": "GoalItem",
+      "value": {
+        "work_id": "00000000-0000-4000-8000-000000000017",
+        "goal_id": "00000000-0000-4000-8000-000000000018",
+        "phase": "ENDED",
+        "accepted": false,
+        "result": "CONFIRMED"
+      },
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "S03-accepted-running-terminal-result",
+      "def": "GoalItem",
+      "value": {
+        "work_id": "00000000-0000-4000-8000-000000000017",
+        "goal_id": "00000000-0000-4000-8000-000000000018",
+        "phase": "EXECUTING",
+        "accepted": true,
+        "result": "CONFIRMED"
+      },
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "S04-accepted-ended-undetermined",
+      "def": "GoalItem",
+      "value": {
+        "work_id": "00000000-0000-4000-8000-000000000017",
+        "goal_id": "00000000-0000-4000-8000-000000000018",
+        "phase": "ENDED",
+        "accepted": true,
+        "result": "UNDETERMINED"
+      },
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "S05-accepted-ended-unknown",
+      "def": "GoalItem",
+      "value": {
+        "work_id": "00000000-0000-4000-8000-000000000017",
+        "goal_id": "00000000-0000-4000-8000-000000000018",
+        "phase": "ENDED",
+        "accepted": true,
+        "result": "UNKNOWN"
+      },
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "S06-valid-access",
+      "def": "AccessProjection",
+      "value": {
+        "availability": "USABLE",
+        "access_id": "00000000-0000-4000-8000-000000000021",
+        "generation": 1,
+        "account_check": "MATCHED",
+        "permission": "GRANTED",
+        "access_block": "UNBLOCKED",
+        "cleanup": "NOT_STARTED",
+        "session_usage": "USABLE"
+      },
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "S07-blocked-but-usable",
+      "def": "AccessProjection",
+      "value": {
+        "availability": "USABLE",
+        "access_id": "00000000-0000-4000-8000-000000000021",
+        "generation": 1,
+        "account_check": "MATCHED",
+        "permission": "GRANTED",
+        "access_block": "BLOCKED",
+        "cleanup": "NOT_STARTED",
+        "session_usage": "USABLE"
+      },
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "S08-cleanup-pending-but-usable",
+      "def": "AccessProjection",
+      "value": {
+        "availability": "USABLE",
+        "access_id": "00000000-0000-4000-8000-000000000021",
+        "generation": 1,
+        "account_check": "MATCHED",
+        "permission": "GRANTED",
+        "access_block": "UNBLOCKED",
+        "cleanup": "PENDING",
+        "session_usage": "USABLE"
+      },
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "S09-denied-but-usable",
+      "def": "AccessProjection",
+      "value": {
+        "availability": "USABLE",
+        "access_id": "00000000-0000-4000-8000-000000000021",
+        "generation": 1,
+        "account_check": "MATCHED",
+        "permission": "DENIED",
+        "access_block": "UNBLOCKED",
+        "cleanup": "NOT_STARTED",
+        "session_usage": "USABLE"
+      },
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "S10-auth-only-granted",
+      "def": "AccessProjection",
+      "value": {
+        "availability": "USABLE",
+        "access_id": "00000000-0000-4000-8000-000000000021",
+        "generation": 1,
+        "account_check": "NOT_SPECIFIED",
+        "permission": "GRANTED",
+        "access_block": "UNBLOCKED",
+        "cleanup": "NOT_STARTED",
+        "session_usage": "USABLE"
+      },
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "S11-no-access-with-grant",
+      "def": "AccessProjection",
+      "value": {
+        "availability": "NOT_REQUIRED",
+        "permission": "GRANTED"
+      },
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "S12-unqualified-unknown-fact",
+      "def": "ObservationFact",
+      "value": {
+        "path": "/title",
+        "field_key": "obs.title",
+        "applicability": "UNKNOWN",
+        "verdict": "UNKNOWN",
+        "qualified": false,
+        "evidence_refs": []
+      },
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "S13-unknown-with-value",
+      "def": "ObservationFact",
+      "value": {
+        "path": "/title",
+        "field_key": "obs.title",
+        "applicability": "UNKNOWN",
+        "verdict": "UNKNOWN",
+        "qualified": false,
+        "evidence_refs": [],
+        "value": "synthetic"
+      },
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "S14-present-without-proof",
+      "def": "ObservationFact",
+      "value": {
+        "path": "/title",
+        "field_key": "obs.title",
+        "applicability": "APPLICABLE",
+        "verdict": "PRESENT",
+        "qualified": true,
+        "evidence_refs": [],
+        "value": "synthetic"
+      },
+      "expected": false,
+      "actual": false
+    }
+  ],
+  "limitations": [
+    "Counts are structural coverage, not total semantic reachability or implementation proof.",
+    "Focused JS evaluator of actual used schema keywords, not official Draft 2020-12 full library; format/persistence/causality/current permission/transport not established.",
+    "Candidate patch reviewed only; baseline immutable; actual PG/HTTP/UI/provider not executed."
+  ]
+}

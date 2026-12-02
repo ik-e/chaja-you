@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:chaja-you:r01:rq07:v1",
+  "title": "FC07 expanded list and exact lesson presence projection (negotiated candidate)",
+  "$defs": {
+    "LessonListQueryV10": {
+      "type": "object",
+      "properties": {
+        "view": {
+          "enum": [
+            "ALL",
+            "LATEST",
+            "DRAFT"
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "view"
+      ],
+      "additionalProperties": false
+    },
+    "CopyPresence": {
+      "type": "object",
+      "properties": {
+        "latest": {
+          "type": "boolean"
+        },
+        "draft": {
+          "type": "boolean"
+        },
+        "applied": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "latest",
+        "draft",
+        "applied"
+      ],
+      "additionalProperties": false
+    },
+    "LatestSummary": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "revision",
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "DraftSummary": {
+      "type": "object",
+      "properties": {
+        "edit_id": {
+          "$ref": "urn:chaja-you:r01:rq01-03:v1#/$defs/OpaqueId"
+        },
+        "draft_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "edit_id",
+        "draft_generation",
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "LessonListItemV10": {
+      "type": "object",
+      "properties": {
+        "lesson_id": {
+          "$ref": "urn:chaja-you:r01:rq01-03:v1#/$defs/UUID"
+        },
+        "updated_at": {
+          "$ref": "urn:chaja-you:r01:rq01-03:v1#/$defs/Timestamp"
+        },
+        "copies": {
+          "$ref": "#/$defs/CopyPresence"
+        },
+        "latest": {
+          "$ref": "#/$defs/LatestSummary"
+        },
+        "draft": {
+          "$ref": "#/$defs/DraftSummary"
+        }
+      },
+      "required": [
+        "lesson_id",
+        "updated_at",
+        "copies"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "copies": {
+                "properties": {
+                  "latest": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "latest"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "latest"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "latest"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "copies": {
+                "properties": {
+                  "draft": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "draft"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "draft"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "draft"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "LessonListV10": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LessonListItemV10"
+          }
+        },
+        "next_cursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "LessonPresenceViewV10": {
+      "type": "object",
+      "properties": {
+        "lesson_id": {
+          "$ref": "urn:chaja-you:r01:rq01-03:v1#/$defs/UUID"
+        },
+        "copies": {
+          "$ref": "#/$defs/CopyPresence"
+        }
+      },
+      "required": [
+        "lesson_id",
+        "copies"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
