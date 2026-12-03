@@ -478,3 +478,14 @@ R05가 R03 결정에 동의했다(R05 보고). R05는 `permit_check()` 거절 �
 | 9 | 전송 직전 확인 누락 | `permit_check()`를 호출하지 않거나 예외가 나면 시도 불명, 절대 미도달이 아님 | `test_executor_failure_leaves_unknown_and_is_never_retried`(test_exec) |
 
 요청할 입력: 실행 보고 `{attempted, outcome: RETURNED|NOT_REACHED|ERROR|UNKNOWN, evidence_ref}`, 종료 응답 `{closed, cleanup: 대기|완료|실패|불명, evidence_id}`. R03에서 읽을 값: 업무 상세의 시도 상태·결과, 이력의 시도 기록, 접근 상태 네 축과 정리 이슈. 실제 모듈로 새로 확인할 것: MOCK의 `permit_check()`는 R03 함수를 직접 호출하므로, 실제 R05의 호출 주체·시점이 같은지 확인한다. 프록시를 거친 HTTP 왕복·실제 브라우저 세션 정리·R04 화면 표시는 R03 단독으로 시험할 수 없다.
+
+## 2026-12-03 · 크몽 최초 등록 통합(R01 HRESP-20261203-03)에서 R03이 한 독립 작업
+
+기준 커밋 `9df0bf03658281855d5cad093c50887fa4ad8c6f`. 새 코드는 PostgreSQL만 사용하고 기존 SQLite 코드는 건드리지 않는다. 모든 결과는 L1(MOCK 포트, 화면 없음)이며 직접 ACK된 연결(L2)과 통합 완료(L3)는 아직 없다. 상세 증거는 `KM-T-EVIDENCE.md`, R04 연결 방법은 `API-MAP-R04.md`(실제 실행으로 생성), 실행은 `DEPLOY-PG.md`.
+
+- R02 어댑터 후보 `app/r02_adapter.py`: R02 `PreparationProvider`를 정보 준비 포트(I2) 뒤에 연결. R03→R02는 레슨 최신본을 줄 단위 텍스트(`source.raw_text`, 값을 만들지 않음)와 사용자 답변(`platform.<키>`→`/<키>`)으로 넘기고, R02→R03은 이슈의 `field`를 `field_path`로 그대로 전달한다. R02 값은 `prepared_values`로 목표에 보관해 승인 정보 digest에 묶고 수락 때 동결해 실행기 요청에 싣는다. 준비 요청에는 레슨 ID와 준비 세대(`prep_generation`)를 추가했고 `latest_basis`를 R03이 만든다. 이슈 형태에는 문구(message)가 없다(스키마가 닫혀 있음): 화면이 `(code, field_path)`로 문구를 정한다. 항목 키는 `/packages`만 매핑했고 나머지는 R02 대응표가 필요하다. R02 ACK 전.
+- R02 PR #79(회당 시간 필드 경로) 제공자로 수동 확인: `field_path=/packages/0/minutes_per_session`, 입력값 60 보존, 준비 불가. 병합 전이라 시험 모음에는 넣지 않았다.
+- 허용 출처: `LR_ALLOWED_ORIGINS`(정확한 출처, `*`·경로 포함·비 loopback http 거절). 허용 출처만 응답 헤더를 받고 다른 출처와 사전 요청은 403, 헤더 없는 요청은 그대로 동작한다.
+- 시험: `postgres/test_r02_adapter.py` 신규, `test_deploy.py` 허용 출처 시험 추가. PostgreSQL 12개 모듈과 기존 272건 통과.
+- 기존 SQLite 동시 확정 시험의 간헐 실패 원인은 시험 가정 오류(두 번째 동시 호출자가 예약 중 202를 받는 것은 정상)이며 약 1.2% 재현, 데이터는 항상 정합. 새 경로는 해당 없음. 상세는 `KM-T-EVIDENCE.md`.
+- 미해결/대기: R02 IF-03 ACK와 항목 키 대응표, R04 IF-01 ACK와 화면 출처, R05 코드 위치와 IF-05/06/08 ACK(`observe` 형태), R01의 공통 PostgreSQL 버전·소유자 확인 방식.

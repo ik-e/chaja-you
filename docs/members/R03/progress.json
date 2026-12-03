@@ -1,7 +1,29 @@
 {
   "schema_version": 1,
   "owner": "R03",
-  "reported_on": null,
-  "origin": null,
-  "work": []
+  "reported_on": "2026-12-03",
+  "origin": "R03 직접 보고",
+  "work": [
+    {
+      "task_id": "TASK-061",
+      "status": "working",
+      "summary": "R03 PostgreSQL 로컬 MOCK 구현(레슨·업무·인증·수락·실행·판정·종료, 서버·작업자)을 재사용해 12/3 크몽 최초 등록 통합을 진행 중이다. R03 영역 독립 시험은 PostgreSQL 모듈 12개와 기존 272건 통과(L1, MOCK 포트 기준). R02 실제 준비 모듈은 어댑터 후보로 연결해 시험했고 R02 ACK 전이다. 직접 ACK된 연결(L2)과 통합 완료(L3)는 아직 달성하지 않았다.",
+      "next": "R02(IF-03)·R04(IF-01)·R05(IF-05/06/08) 직접 ACK를 받는 대로 해당 연결을 시험한다. ACK가 필요 없는 R04용 API 연결표, KM-T 증거표, 허용 출처 설정은 완료했다. R02 PR #79 병합 뒤 회당 시간 경로 시험을 시험 모음에 추가한다.",
+      "blockers": [
+        "R05 실행·인증·크몽 어댑터 코드가 main에 없다(시작 파일만 있음): 실제 연결은 코드 위치와 IF-05/06/08 ACK 대기, 오후까지 없으면 R01 공통 stub으로 시험하고 연결은 BLOCKED",
+        "R02 IF-03 ACK 대기: 준비 입출력과 항목 키 대응표(R02 소유)가 정해져야 어댑터를 확정할 수 있다",
+        "R04 화면이 새 API에 연결되지 않았다(기존 /v1/registrations 사용): IF-01 ACK와 화면 출처 정보 대기",
+        "R01 결정 필요: 공통 PostgreSQL 버전·psycopg 채택, 비 loopback 소유자 확인 방식(현재 합성 헤더·loopback 전용)",
+        "Docker·SSH VM·AWS 시험은 하지 못했다(Docker 없음)"
+      ],
+      "evidence_refs": [
+        "product/lesson-registration/tests/modules/app/KM-T-EVIDENCE.md",
+        "product/lesson-registration/tests/modules/app/API-MAP-R04.md",
+        "product/lesson-registration/tests/modules/app/DEPLOY-PG.md",
+        "product/lesson-registration/tests/modules/app/PLAN.md",
+        "docs/artifacts/runs/R03-DEV-STAGE10-20261202.json",
+        "docs/members/R03/daily/2026-12-03.md"
+      ]
+    }
+  ]
 }
