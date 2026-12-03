@@ -1,0 +1,346 @@
+{
+  "id": "R02-V07-PHYSICAL-REVIEW",
+  "base": "2b513fd1a5641352fb6aab656723848c898a86e0",
+  "status": "candidate_pending_PG_IF_and_migration",
+  "refs": {
+    "ddl": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-nine-schema.sql",
+      "ref": "2b513fd1a5641352fb6aab656723848c898a86e0",
+      "blob": "339222fa211ef082d4e7c0534e9e997debfbd524"
+    },
+    "dict": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-nine-data-dictionary.json",
+      "ref": "2b513fd1a5641352fb6aab656723848c898a86e0",
+      "blob": "89ca953230cd82261fe738e82293ad7887914236"
+    },
+    "schema": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-nine-json-schemas.json",
+      "ref": "2b513fd1a5641352fb6aab656723848c898a86e0",
+      "blob": "33c62763b85a9c66d15efa9a5a74e055e1d87595"
+    },
+    "v06": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r01-independent-baseline-v06.json",
+      "ref": "2b513fd1a5641352fb6aab656723848c898a86e0",
+      "blob": "6592ccd478ade8da4c64c4d3a3e385a4bd3db648"
+    },
+    "dc": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-data-contract-v05.json",
+      "ref": "2b513fd1a5641352fb6aab656723848c898a86e0",
+      "blob": "c9c4d8e6cf6b9e72be43a337214768cce451b247"
+    },
+    "cross": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r01-independent-cross-validation-v01.json",
+      "ref": "2b513fd1a5641352fb6aab656723848c898a86e0",
+      "blob": "acce516cdc99a7b7636567f2d2b90448099cf7b2"
+    },
+    "criteria": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-physical-design-criteria.json",
+      "ref": "2b513fd1a5641352fb6aab656723848c898a86e0",
+      "blob": "a055f752d4ece006c7ad64b9e217d8343c3973d1"
+    },
+    "api": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r03-independent-api-detail-v02.json",
+      "ref": "2b513fd1a5641352fb6aab656723848c898a86e0",
+      "blob": "21903ab373fe88c9cbbcf27793f584bb40368475"
+    },
+    "service": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r03-independent-service-process-detail.json",
+      "ref": "2b513fd1a5641352fb6aab656723848c898a86e0",
+      "blob": "a3fd64357b8dd0f025350d4670fbf4cf7a031f77"
+    },
+    "legacy": {
+      "path": "product/lesson-registration/src/lesson_registration/app/store/schema.sql",
+      "ref": "2b513fd1a5641352fb6aab656723848c898a86e0",
+      "blob": "0443e3ae9614dbcdae268b1b392f445d3d54848b"
+    },
+    "wire": {
+      "path": "docs/artifacts/design/lesson-registration-20261124/data-schema-v4.1.json",
+      "ref": "2b513fd1a5641352fb6aab656723848c898a86e0",
+      "blob": "de6c147216ee68bae75a9d18f9127c327701fa5a"
+    }
+  },
+  "relations": {
+    "preferred_candidate": 10,
+    "domain_count": 9,
+    "compatibility_count": 1,
+    "alternative_count": 11,
+    "existing_legacy_boundary": "retain until approved migration; not a claim that deployment contains only 10 physical tables",
+    "alternatives": [
+      {
+        "count": 9,
+        "condition": "legacy store retained separately; does not provide integrated H1/H2/H3 semantics"
+      },
+      {
+        "count": 10,
+        "condition": "legacy_sources + ordered material UUID array; all writer/reference/claim/legacy lookup integrity must pass actual PG and migration, not absolute minimum"
+      },
+      {
+        "count": 11,
+        "condition": "ordered source_material_refs with (owner,source,ord) PK, UNIQUE(source,material), same owner source/material composite FK, ON DELETE RESTRICT; use if gateway enforcement or reverse lookup unsuitable"
+      }
+    ]
+  },
+  "protocols": {
+    "locks": "discover needed scopes, stable canonical-account/claim keys first sorted across owners; explicit owner lifecycle FOR SHARE for normal ref addition vs FOR UPDATE for retirement; then exact material/source/target/access/work/lesson/command rows in defined stable order; revalidate complete scope/versions under locks, abort conflict before effects if scope changed. Narrow lock only affected rows, no browser/network I/O within DB transaction. Actual PG lock protocol NOT_RUN.",
+    "source": "legacy source_id/asset_id opaque global exact IDs, mapped owners from verified migration manifest; material legacy alias immutable, historical rights separate from current rights, byte metadata and ordered refs exact. Canonical UTC seconds/C sort or preserve original store if roundtrip differs. Preserve cursor signing/owner context or explicit approved invalidation; never fabricate mapping. Restricted writer required for array and works legacy ID logical refs. Legacy sources must not contain arbitrary copies/history; actual data retention H04.",
+    "applied": "Same current verified binding token as exact observation and qualified evidence; compare order only within exact binding/path/field with verified order rule; stale/ambiguous/not-returned/unknown/nonapplicable do not overwrite; new same-value may append NO_CHANGE anchor. Current APPLIED contains only PRESENT(value) or ABSENT; mutation proof_ids and history scope binding preserve provenance. Reject anchor-only or value-only commits; no direct APPLIED write. Retention must protect latest applicable proof and accepted/frozen references; old binding remains history not current.",
+    "command": "exact owner/kind/key, canonical digest before stale, reservation remains no expiry if uncertainty; atomic receipt/result and mutation; no_commit_proven only with exact qualified absence and no late commit. 410 old shape excludes lesson_id, exact old kinds only; new command contracts HOLD.",
+    "claims": "global canonical identity lock even cross owner, expand verified alias/parent/quota before claims; durable reservation, guard lease/generation/permit nonsecret, consumed once and unknown-first before any possible effect. Releasing a confirmed/unknown claim cannot create permission to replay; exact disjoint effect or independent no-effect proof required. PG/IPC/runtime tests pending.",
+    "retention": "protect current/frozen legacy source refs, material refs, history proofs and accepted goal/receipt evidence; history owner ref independent from active FK cascade. Block rights immediately on deletion, cleanup actual proof separate; owner receipt after access loss prohibited, H04 retention/backup/authorization and all actual purge HOLD. No universal full old lesson/history copy.",
+    "evaluation": "manifest + opportunity independent, exact env/build/contract/instrument/scenario/ref/version and typed observation states; history existing kind and proof refs, no new telemetry or aggregate relation, raw research in approved restricted external evaluation storage only; all actual evaluation/alerts HOLD."
+  },
+  "transactions": [
+    {
+      "id": "TX01A",
+      "name": "자체 계정 및 설정",
+      "actions": [
+        "A-003",
+        "A-006",
+        "A-018"
+      ],
+      "tables": [
+        "accounts",
+        "history"
+      ],
+      "atomic": "정확 주체 및 자체 인증, 대상 세션/설정; 외부 비밀 저장 금지",
+      "gaps": "자체 인증 제공자·세션 세부",
+      "v07_rule": "normal owner operations explicit shared owner lifecycle gate; deletion exclusive; auth provider secret storage outside DB"
+    },
+    {
+      "id": "TX01B",
+      "name": "저장본·자료 참조·명령",
+      "actions": [
+        "B-020",
+        "B-021",
+        "B-023",
+        "B-032",
+        "W05-Q07"
+      ],
+      "tables": [
+        "lessons",
+        "materials",
+        "command_records",
+        "history"
+      ],
+      "atomic": "소유·생애주기·edit_id/CAS·정확 본/참조·영수증 원자성; B-023 자체로 DRAFT 자동 삭제 금지",
+      "gaps": "edit_id, 동시 참조/락, 영수증 투영",
+      "v07_rule": "same owner gate, exact lesson CAS, material shared reference locks, explicit latest commit + receipt; save_token opaque; not lock unrelated copies beyond actual row"
+    },
+    {
+      "id": "TX02A",
+      "name": "준비·승인",
+      "actions": [
+        "D-002",
+        "G-012",
+        "G-016",
+        "G-017",
+        "W05-Q01"
+      ],
+      "tables": [
+        "works",
+        "lessons",
+        "materials",
+        "history",
+        "legacy_sources"
+      ],
+      "atomic": "정확 적용값·대상·규칙/출처·권리·효과 승인; 순수 조회는 요청 범위, 변경 승인·LATEST 불필요",
+      "gaps": "I2 무손실, H4/H5 기존 계약 유지·대안 채택 HOLD",
+      "v07_rule": "legacy H4/H5 exact source ref and source retention guard; H4 unsupported does not create accepted goal; no mutable latest reference after admission"
+    },
+    {
+      "id": "TX02B",
+      "name": "개별 목표 수락",
+      "actions": [
+        "G-021",
+        "G-022",
+        "W05-Q07"
+      ],
+      "tables": [
+        "works",
+        "command_records",
+        "lessons",
+        "materials",
+        "history",
+        "external_accounts",
+        "external_targets",
+        "access_contexts",
+        "legacy_sources"
+      ],
+      "atomic": "삭제 gate·정확 목표·승인/명시 조회·고정 입력·ST01/02/03 초기화·영수증; 일부 수락 지원",
+      "gaps": "목표별 admission, legacy source/registration/job/revision/H8",
+      "v07_rule": "conditional exact read/lock only where relevant. global canonical identity/claim scope, then owner lifecycle, exact target/access/lesson/work/material; validate same receipt/admission/immutable plan before dispatch"
+    },
+    {
+      "id": "TX03A",
+      "name": "인증·효과 전 실행 보호",
+      "actions": [
+        "E-101",
+        "H-001",
+        "H-005",
+        "N12"
+      ],
+      "tables": [
+        "external_accounts",
+        "external_targets",
+        "access_contexts",
+        "works",
+        "history",
+        "lessons",
+        "command_records"
+      ],
+      "atomic": "정확 계정·권한·세대·범위·lease·durable fence·one-shot permit; 외부 호출 중 DB lock 금지",
+      "gaps": "scope proof·global claim·effect key·lease/permit; SNS/실제 외부 HOLD",
+      "v07_rule": "A20/A23/A22 where receipt needed; shared link exact lesson only; one-shot permit/lease/gen fence durable; outside transaction browser IO; A22 no accepted goal result"
+    },
+    {
+      "id": "TX04A",
+      "name": "관측·판정·반영",
+      "actions": [
+        "I-002",
+        "I-005",
+        "I-021",
+        "I-023",
+        "J-004",
+        "J-017"
+      ],
+      "tables": [
+        "works",
+        "lessons",
+        "external_targets",
+        "history",
+        "command_records"
+      ],
+      "atomic": "정확 범위/환경/시점/귀속·독립 근거와 현재/역사 연결 구별; 종료 결과·phase 정합, ENDED 불변",
+      "gaps": "증거 자격·역사 연결·활성 APPLIED, FAILED/NOT_REACHED 투영",
+      "v07_rule": "A22 support query observation receipt if applicable; APPLIED update and committed anchor same transaction, current binding verified, qualified proof order compared per field; no unrelated row lock"
+    },
+    {
+      "id": "TX05A",
+      "name": "삭제·정리",
+      "actions": [
+        "K-025",
+        "K-005",
+        "K-006",
+        "K-023",
+        "N16",
+        "K-030",
+        "K-034",
+        "K-101"
+      ],
+      "tables": [
+        "accounts",
+        "lessons",
+        "materials",
+        "access_contexts",
+        "external_accounts",
+        "external_targets",
+        "works",
+        "history",
+        "command_records",
+        "legacy_sources"
+      ],
+      "atomic": "영향 gate와 신규 수락 경합·기존 업무 안전 종료·참조 보호; 권한 상실 즉시 차단; 정리 전 DELETING",
+      "gaps": "impact/affected refs/blockers·anchor·보존/백업·실제 파기",
+      "v07_rule": "conditional source/material protection and cleanup only; A21/A24/A27/A29/A30 exact change + command receipt/anchor; block before cleanup, do not expire unresolved or cascade"
+    },
+    {
+      "id": "TXL01",
+      "name": "기존 불변 원본 H1",
+      "tables": [
+        "accounts",
+        "materials",
+        "legacy_sources",
+        "history"
+      ],
+      "atomic": "owner verified, previous source exact, all material IDs same owner unique ordered and rights valid; new material metadata/source committed together; staged blobs only when bytes verified and cleanup tracked; actual existing store until migration",
+      "gaps": "actual bytes object-store transaction boundary and gateway/PG/owner mapping/cursor proof; not ordinary latest/draft write"
+    }
+  ],
+  "workload": [
+    {
+      "id": "PWL01",
+      "relations": [
+        "lessons"
+      ],
+      "scenario": "DRAFT autosave, LATEST explicit commit, APPLIED patch same row",
+      "synthetic": "copies 8/64/256 KiB; 1/4/16 clients same vs distinct lesson; distinguish DRAFT/LATEST/APPLIED changes",
+      "compare": "copies JSONB vs separate JSONB columns same row only; separate table only measured necessity",
+      "measure": "p50/p95/p99, lock wait, CAS rejects, lost update count, WAL bytes, TOAST and dead tuples"
+    },
+    {
+      "id": "PWL02",
+      "relations": [
+        "lessons",
+        "materials",
+        "legacy_sources"
+      ],
+      "scenario": "source/material/lesson reuse and cleanup",
+      "synthetic": "1/4/20 refs, 100/1000/10000 sources, 1/4/16 clients; purely synthetic not platform bounds",
+      "compare": "array + verified shared/exclusive locks vs 11th ordered reference relation with composite FK; no blind GIN",
+      "measure": "exact owner/retirement races, index/seq scans, query p95, WAL/index size, dangling refs, object bytes separate"
+    },
+    {
+      "id": "PWL03",
+      "relations": [
+        "works",
+        "external_accounts",
+        "external_targets",
+        "access_contexts"
+      ],
+      "scenario": "group selection, accepted goals, concurrent state updates and canonical claims",
+      "synthetic": "1/7/34 synthetic goals per work, 1/4/16 workers same and distinct canonical account",
+      "compare": "keyed maps + global canonical locks vs split claims/effect relation if uniqueness/lookup/load fails",
+      "measure": "global alias/parent conflict, duplicate dispatch count, lock time, scan rows, WAL/TOAST, unknown/release stability"
+    },
+    {
+      "id": "PWL04",
+      "relations": [
+        "command_records",
+        "history"
+      ],
+      "scenario": "receipts, APPLIED anchor and evidence lookup, append and controlled retention",
+      "synthetic": "1k/10k/100k history rows; 1/10/100 proofs per exact binding scope for sensitivity only",
+      "compare": "existing PK/time indexes vs partial expression index for exact APPLY_OBSERVATION anchor; partition only measured",
+      "measure": "proof lookup plans/latency, retention blockers, WAL/dead tuples, history write cost, no missing evidence"
+    },
+    {
+      "id": "PWL05",
+      "relations": [
+        "accounts",
+        "external_accounts",
+        "external_targets",
+        "access_contexts"
+      ],
+      "scenario": "identity/account link/revoke/disconnect and deletion races",
+      "synthetic": "1/4/16 simultaneous connect/disconnect/revoke/scope changes; same vs different owners",
+      "compare": "explicit canonical+owner gate vs narrower verified locks; no lock across provider IO",
+      "measure": "scope conflict, rights race, unauthorized access=0 expectation, cleanup pending correctness, lock throughput"
+    },
+    {
+      "id": "PWL06",
+      "relations": [
+        "legacy_sources",
+        "materials",
+        "works"
+      ],
+      "scenario": "H1/H2/H3/H4/H5 exact legacy projection and migration",
+      "synthetic": "100/1000/10000 sources; page 1/20/100, 1/4/20 refs, texts 1/16/64 KiB; identical timestamps",
+      "compare": "existing normalized SQLite compatibility boundary vs consolidated array candidate vs 11 relation FK alternative",
+      "measure": "roundtrip ID/ordered AssetRef/text/timestamp/cursor/scope, ref isolation/retention, owner lookup, EXPLAIN buffers and relation sizes"
+    }
+  ],
+  "storage_estimates": "Hypotheses only: relation rows driven by A accounts, L lessons, M immutable materials, S legacy source creates, E verified external account relations, T targets, W works, X access gens, C commands, H retained events; S grows by actual H1 count not autosave. Byte estimate sum current JSON bodies + references + history, measure actual pg_total_relation_size/pg_column_size/TOAST/WAL and object storage separately; no production SLA.",
+  "gates": {
+    "P0": "exact pinned schema/static & selected model checks",
+    "P1": "actual PG DDL, constraints/privilege bypass, typed full payload validation, transaction failure injections",
+    "P2": "same-owner/cross-owner/alias/material/source/claim/receipt race and load; actual explain buffers; verify no forbidden effects",
+    "P3": "legacy SQLite export+approved mapping manifest, counts/byte digest/H1~H9 response/cursor/source references exact, interrupted migration/restart, reversible verified cutover; no active work replay",
+    "P4": "H04 retention/backup/cleanup & history anchor and exact IF direct ACK; actual external/HOLD remain unchanged"
+  },
+  "status_limits": [
+    "Actual PostgreSQL server/client binaries unavailable in execution environment, DDL/locks/PG performance NOT_RUN",
+    "Actual production migration, full JSON Schema/HTTP/product/runtime, owner mapping/permissions and IF ACK NOT_RUN",
+    "SQLite experiment is synthetic source projection only; not PostgreSQL or complete H1-H9 test; direct DML bypass counterexample reproduced",
+    "Do not assert 10 is sufficient for legacy migration until gates; actual external and SV inactive"
+  ]
+}

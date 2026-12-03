@@ -1,0 +1,189 @@
+{
+  "id": "R01-INDEPENDENT-ACTIVE-DESIGN-INDEX-V11",
+  "date": "2026-12-02",
+  "base": "12c6e7fbd4a6135f9a92f63ce5a338198a1f08eb",
+  "status": "INDEPENDENT_DESIGN_REVIEW_COMPLETE_TEAM_INTEGRATION_PENDING",
+  "precedence": "Approved planning/common C01–08, D01–12, and SV definitions govern; current independent v0.11 contract, DDL, dictionary, structures, exchange and trace govern candidate detail. Older v0.1–v0.10 material is historical or source trace only. Existing team wire/storage remain unaffected; migration is separate.",
+  "scope": {
+    "relations": 9,
+    "columns": 97,
+    "routes": 40,
+    "logical_ui_contexts": 8,
+    "panels": 4,
+    "logical_components": 11,
+    "minimum_proven": false,
+    "exchange_contracts": 40
+  },
+  "active": {
+    "contract": "r01-independent-purpose-first-v11.json",
+    "ddl": "r02-independent-native-schema-v11.sql",
+    "dictionary": "r02-independent-native-dictionary-v11.json",
+    "structures": "r02-independent-native-structures-v11.json",
+    "exchange": "r01-independent-native-schema-v11.json",
+    "trace": "r01-independent-native-trace-v11.json",
+    "operations": "r01-independent-operations-evaluation-v01.json",
+    "human_review": "R01-INDEPENDENT-FINAL-DESIGN-V11.md",
+    "validation": "r01-independent-final-validation-v11.json",
+    "replay": "r01-independent-u15-final-check.cjs",
+    "work_units": "r01-independent-semantic-work-units-v01.json",
+    "transition": "R01-INDEPENDENT-TRANSITION-BOUNDARY-V11.md"
+  },
+  "source_trace": {
+    "planning": "r01-independent-purpose-audit-v01.json",
+    "state": "r03-independent-service-process-detail.json",
+    "external": "r05-independent-external-integration.json",
+    "rule": "Use for pinned source correspondence, not obsolete route/table design."
+  },
+  "verification": {
+    "base": "12c6e7fbd4a6135f9a92f63ce5a338198a1f08eb",
+    "total": 1286,
+    "passed": 1286,
+    "replay_commit": "8dcffed4594f697d90da31f51f6ec7dd1620fada",
+    "replay_blob": "2ac3773d803debd89f047e693d3304bfec1d2e9a",
+    "execution": "Same check function executed twice against exact source; Git/Node CLI entrypoint not independently run.",
+    "product_gate": "0/22 actual executed"
+  },
+  "common_holds": [
+    {
+      "id": "H01",
+      "topic": "내부 재시도 허용목록·횟수·타임아웃",
+      "owners": "R03·R01",
+      "blocking": "자동 내부 재시도 활성화만",
+      "release_condition": "R03이 실패 위치/외부 효과 없음/승인 불변 조건을 구분, 허용목록·횟수·타임아웃은 상세. 새 활성화는 R01 판단.",
+      "status": "HOLD"
+    },
+    {
+      "id": "H02",
+      "topic": "새 외부 인증/공식 위임, 외부 접근 종료",
+      "owners": "R05·R03·R01",
+      "blocking": "SNS 인증 상태 재사용·재인증·공식 위임·세션 종료 관련 외부 경로",
+      "release_condition": "R01·R05·R03·R04가 승인 범위/철회/만료/실제 권한 상실과 뷰어 종료 구별. 사용자 승인만으로 공유를 허용하지 않음.",
+      "status": "HOLD"
+    },
+    {
+      "id": "H03",
+      "topic": "수락 전 승인 철회",
+      "owners": "R03·R04·R01",
+      "blocking": "별도 승인 대기 단계에서의 철회 UX/API만",
+      "release_condition": "R03/R04가 독립 승인 대기 단계 실제 필요·존재를 제시할 때만 R01 판단. 없으면 기존 수락 경계 적용.",
+      "status": "HOLD"
+    },
+    {
+      "id": "H04",
+      "topic": "진행 업무와 삭제 충돌·보존/파기·정리 순서",
+      "owners": "R02·R03·R01",
+      "blocking": "진행 업무와 삭제 충돌, 참조 정리·보존/물리 파기 및 이에 종속된 DB/API/UI 완료 판정",
+      "release_condition": "R01이 CP-11 삭제 수락/신규 사용 제한/완료 경계를 먼저 결정하고 CP-12 보존 목적·최소 항목·파기 조건·책임을 결정; R02/R03과 참조·지연 효과·법적 근거 및 상세 기간/백업 검토.",
+      "status": "HOLD"
+    },
+    {
+      "id": "H05",
+      "topic": "운영 알림 채널/임계치/보존",
+      "owners": "R01·R03",
+      "blocking": "자동 운영 알림·운영 접근 활성화만",
+      "release_condition": "SV-W08 검토 및 R01/R03 역할·채널·임계치·보존 결정. 기존 SV ID 보존.",
+      "status": "HOLD"
+    },
+    {
+      "id": "H06",
+      "topic": "무변경 완료·실제 플랫폼 효과·허용·읽기 경로",
+      "owners": "R05·R02·R03·R04",
+      "blocking": "무변경 완료 및 실제 플랫폼 효과·지원·대행 허용·독립 readback이 미검증된 목표",
+      "release_condition": "R01은 무변경·부분효과·불명 판정 원칙만, R05/R02/R03/R04는 목표별 증거/직접 제출/실제 경로를 검증. 내부 no_change 계약과 외부 무변경 구별.",
+      "status": "HOLD"
+    },
+    {
+      "id": "H07",
+      "topic": "DB/ERD·API/Port/UI 및 기존 계약 영향",
+      "owners": "R02·R03·R04·R05",
+      "blocking": "미합의 IF에 실제 의존하는 구현/최종 상세 설계",
+      "release_condition": "제공자와 모든 영향 소비자 직접 합의·고정 근거/시험 확인. 공통 반증만 R01 환류. R05 외부 HOLD 유지.",
+      "status": "HOLD"
+    }
+  ],
+  "local_recovery": {
+    "id": "HOLD01",
+    "status": "CONDITIONAL_INACTIVE"
+  },
+  "interfaces": [
+    {
+      "id": "IF-01",
+      "title": "UI–API",
+      "provider": "R03",
+      "consumers": "R04",
+      "exchange": "사용자 행동 ID·대상·의도·입력→요청/응답·상태/오류·후속 조건",
+      "status": "DIRECT_ACK_AND_ACTUAL_TEST_NOT_VERIFIED",
+      "comparison_scope": "UI/API H6/H8, A17/A18/A32, preaccept, save/receipt, local UX"
+    },
+    {
+      "id": "IF-02",
+      "title": "API–DB",
+      "provider": "R02",
+      "consumers": "R03",
+      "exchange": "owner/lesson/revision/edit/job/goal/attempt/observation ID·정본·조회/쓰기 효과",
+      "status": "DIRECT_ACK_AND_ACTUAL_TEST_NOT_VERIFIED",
+      "comparison_scope": "10/11 legacy source refs, exact IDs/CAS/claims/history/atomicity, FV01~03/FV05"
+    },
+    {
+      "id": "IF-03",
+      "title": "정보 준비–API",
+      "provider": "R02",
+      "consumers": "R03",
+      "exchange": "확정 revision+scope+규칙→입력안/근거/누락·충돌·대안",
+      "status": "DIRECT_ACK_AND_ACTUAL_TEST_NOT_VERIFIED",
+      "comparison_scope": "LATEST/I2 exact basis, pinned SourceView/ProfileRef/Preparation, field provenance"
+    },
+    {
+      "id": "IF-04",
+      "title": "플랫폼 규격–데이터",
+      "provider": "R05",
+      "consumers": "R02",
+      "exchange": "대상 subtype/공식 필드/필수 조건/공유 영향/지원·허용·완료 근거",
+      "status": "DIRECT_ACK_AND_ACTUAL_TEST_NOT_VERIFIED",
+      "comparison_scope": "34+8 goals, native identity/parent/effect/fields/rights/proof"
+    },
+    {
+      "id": "IF-05",
+      "title": "Coordinator–실행기",
+      "provider": "R05",
+      "consumers": "R03",
+      "exchange": "수락 목표+고정 입력+접근/효과 예약→attempt·관측·오류·정리 근거",
+      "status": "DIRECT_ACK_AND_ACTUAL_TEST_NOT_VERIFIED",
+      "comparison_scope": "accepted scope, lease/permit/fence, observation/result and legacy job state"
+    },
+    {
+      "id": "IF-06",
+      "title": "인증 뷰어–UI/API",
+      "provider": "R05",
+      "consumers": "R04,R03",
+      "exchange": "직접 인증 조건, viewer mount/event 및 서버 상태",
+      "status": "DIRECT_ACK_AND_ACTUAL_TEST_NOT_VERIFIED",
+      "comparison_scope": "viewer grant memory-only/same-origin, H6, auth-only, revoke/dispose"
+    },
+    {
+      "id": "IF-07",
+      "title": "필드–UI",
+      "provider": "R02",
+      "consumers": "R04",
+      "exchange": "필드 의미·필수/조건·단위·권리·변경 범위→입력/표시",
+      "status": "DIRECT_ACK_AND_ACTUAL_TEST_NOT_VERIFIED",
+      "comparison_scope": "field conditions, presence/absence/unknown, units/rights, draft/local"
+    },
+    {
+      "id": "IF-08",
+      "title": "오류·복구·P2 확장",
+      "provider": "R03",
+      "consumers": "R02,R04,R05",
+      "exchange": "스토리 확정 후 정확 오류/대상/결과/복구 조건 및 책임",
+      "status": "DIRECT_ACK_AND_ACTUAL_TEST_NOT_VERIFIED",
+      "comparison_scope": "error/unknown/partial, no retry, deletion/retention, proof/SV"
+    }
+  ],
+  "remaining": [
+    "Official Draft 2020-12 validator/meta-schema and exhaustive semantic cases not executed",
+    "Actual PostgreSQL constraints, concurrent transactions, load, HTTP and browser not executed",
+    "IF direct acknowledgement, policy holds H01–07, actual platform 34+8 goals and SV pilot pending"
+  ],
+  "decision": "No new product policy, table, endpoint or deployment introduced. All actual external goals 34+8 HOLD. No team adoption, implementation approval or product readiness claim.",
+  "previous_index": "r01-independent-active-design-index-v10.json"
+}

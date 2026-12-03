@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "id": "R01-IO-CONTRACT-V01-STRUCTURAL-REVIEW",
+  "kind": "design_validation",
+  "status": "PASS_STRUCTURAL_SCOPE_ONLY",
+  "date": "2026-12-03",
+  "base_main": "1e99a71ec565d25beaab57a0958f02df21651cf6",
+  "runner": "JS reference/inventory checks executed in connector orchestration; reusable Node verifier stored alongside; no actual product execution",
+  "checks": [
+    {
+      "id": "V01",
+      "verdict": "pass",
+      "detail": "exact route set"
+    },
+    {
+      "id": "V02",
+      "verdict": "pass",
+      "detail": "route signature unchanged"
+    },
+    {
+      "id": "V03",
+      "verdict": "pass",
+      "detail": "route schema names resolve or explicit empty/204"
+    },
+    {
+      "id": "V04",
+      "verdict": "pass",
+      "detail": "ports and existing authority"
+    },
+    {
+      "id": "V05",
+      "verdict": "pass",
+      "detail": "IF identity and authority"
+    },
+    {
+      "id": "V06",
+      "verdict": "pass",
+      "detail": "component inventory and route/port indexes"
+    },
+    {
+      "id": "V07",
+      "verdict": "pass",
+      "detail": "all table/column and transaction membership"
+    },
+    {
+      "id": "V08",
+      "verdict": "pass",
+      "detail": "each route assigned exactly once to a boundary group"
+    },
+    {
+      "id": "V09",
+      "verdict": "pass",
+      "detail": "all F01~29 allocated (not behavior proof)"
+    },
+    {
+      "id": "V10",
+      "verdict": "pass",
+      "detail": "P2 excluded"
+    },
+    {
+      "id": "V11",
+      "verdict": "pass",
+      "detail": "flow schema and boundary/unit references"
+    },
+    {
+      "id": "V12",
+      "verdict": "pass",
+      "detail": "pilot sections and existing schema references"
+    },
+    {
+      "id": "V13",
+      "verdict": "pass",
+      "detail": "pure pilot declares no durable/external writes"
+    },
+    {
+      "id": "V14",
+      "verdict": "pass",
+      "detail": "composition refs and no unearned proof"
+    },
+    {
+      "id": "V15",
+      "verdict": "pass",
+      "detail": "JSON pointer refs resolve"
+    },
+    {
+      "id": "V16",
+      "verdict": "pass",
+      "detail": "observed pin/main blob match (recorded metadata)"
+    },
+    {
+      "id": "V17",
+      "verdict": "pass",
+      "detail": "existing logical handoffs retained"
+    },
+    {
+      "id": "V18",
+      "verdict": "pass",
+      "detail": "transaction index preserved"
+    },
+    {
+      "id": "V19",
+      "verdict": "pass",
+      "detail": "feature trace links reproduce source without claiming completeness"
+    },
+    {
+      "id": "V20",
+      "verdict": "pass",
+      "detail": "IF trace links reproduce source"
+    }
+  ],
+  "negative_controls": [
+    {
+      "id": "missing-route",
+      "expected": "V01",
+      "verdict": "pass"
+    },
+    {
+      "id": "wrong-schema",
+      "expected": "V11",
+      "verdict": "pass"
+    },
+    {
+      "id": "pure-write",
+      "expected": "V13",
+      "verdict": "pass"
+    },
+    {
+      "id": "wrong-owner",
+      "expected": "V04",
+      "verdict": "pass"
+    },
+    {
+      "id": "missing-feature",
+      "expected": "V09",
+      "verdict": "pass"
+    }
+  ],
+  "counts": {
+    "routes": 40,
+    "ports": 5,
+    "interfaces": 8,
+    "components": 11,
+    "tables": 9,
+    "fields": 97,
+    "transactions": 7,
+    "features": 29,
+    "flows": 12,
+    "pilots": 3,
+    "fixture_specs": 12,
+    "composition_obligations": 9
+  },
+  "not_run": [
+    "full JSON Schema instance suite for new internal envelopes (not yet defined)",
+    "semantic predicates/fixture execution, field-level lineage, compositional coverage proof",
+    "actual PG/HTTP/UI/runtime/provider/production, direct IF ACK and product acceptance"
+  ]
+}

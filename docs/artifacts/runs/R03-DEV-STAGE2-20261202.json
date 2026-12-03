@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "kind": "document",
+  "id": "R03-DEV-STAGE2-20261202",
+  "owner": "R03",
+  "status": "로컬 MOCK 저장 기반 구현 및 PostgreSQL 시험 완료",
+  "authorization": "사용자 현재 지시로 R03 로컬 MOCK 구현 착수 허용",
+  "design_commit": "d81081486b7f14b277c367d5b1fdac882022b247",
+  "implementation": "product/lesson-registration/src/lesson_registration/app/store/postgres.py",
+  "tests": "product/lesson-registration/tests/modules/app/postgres/test_foundation.py",
+  "environment": {
+    "driver": "psycopg[binary] 3.2.10",
+    "postgresql": "14.24",
+    "python": "3.12"
+  },
+  "verification": [
+    "독립 임시 DB에서 9개 테이블·97개 컬럼 확인",
+    "9개 시험 통과, 동일 키 6개 동시 요청 중 최초 1회만 반영",
+    "DB 작업과 명령 예약 동시 rollback",
+    "과거 영수증·현재 저장값 구별 및 권한 재확인",
+    "기존 dev.py test r03-app 272건 통과 (119.161초)"
+  ],
+  "remaining": [
+    "3단계 레슨 HTTP/API 연결 및 wire 응답 검증",
+    "R02와 팀 공통 PostgreSQL/driver 선택 협의"
+  ]
+}

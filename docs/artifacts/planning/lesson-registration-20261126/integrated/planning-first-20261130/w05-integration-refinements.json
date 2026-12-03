@@ -1,0 +1,171 @@
+{
+  "id": "W05-INTEGRATION-REFINEMENTS",
+  "status": "logical_review_candidate",
+  "inputs": [
+    {
+      "path": "w05-state-transition-ledger.json",
+      "blob": "9f836a66478256955fa29889e4f65f248f1dc5f4"
+    },
+    {
+      "path": "w05-semantic-amendments.json",
+      "blob": "b2adcee42117acd90787dc65dae6de1237ef5762"
+    },
+    {
+      "path": "w05-flow-dependencies.json",
+      "blob": "3d7eb0f12082ffd595de0b8c8d194a1292cb3f56"
+    },
+    {
+      "path": "w05-service-action-ledger.json",
+      "blob": "4f4eb4a1399bde7507f730e8bd1c90b81e399c7f"
+    },
+    {
+      "path": "w04-semantic-concepts.json",
+      "blob": "c259f57ba237f8c6a4b84d446e0d41244dfd8099"
+    },
+    {
+      "path": "w03-remediated-action-scope.json",
+      "blob": "dcfecb4935b11a27eb5809b84dde1ed8017bb3a6"
+    }
+  ],
+  "refinements": [
+    {
+      "id": "INT-01",
+      "status": "logical_remediation_candidate",
+      "finding": "O23의 저장 성공/수락 결과 산출 경계가 조회 및 반환 동작과 연결되지 않음. 처리 응답 유실과 실제 내부 효과 성공을 혼동할 수 있음.",
+      "refs": [
+        "B-021",
+        "B-023",
+        "B-024",
+        "B-027",
+        "G-021",
+        "G-022",
+        "G-023",
+        "K-005",
+        "K-023",
+        "W05-Q06"
+      ],
+      "resolution": "W05-Q07: 요청의 정확 논리 효과 성공/거부/실패/미확인 근거를 O23.result/result_evidence에 기록. 내부 저장 성공은 해당 저장 효과와 정합; 실행 수락 명령의 성공은 수락 효과만 확인, 외부 목표 달성과 별개. 삭제 수락과 최종 정리 완료는 각각의 근거로 표현. 응답 유실은 response_evidence만 미확인, 이미 확인된 처리 결과 보존. 물리 원자성 구현 후속."
+    },
+    {
+      "id": "INT-02",
+      "status": "logical_remediation_candidate",
+      "finding": "G-024가 동일 식별자의 상이 요청에서 O23.result를 변경하므로 기존 성공 명령의 결과를 거부로 덮어쓸 위험.",
+      "refs": [
+        "G-017",
+        "G-023",
+        "G-024",
+        "B-027",
+        "W05-Q05"
+      ],
+      "resolution": "기존 command_ref 및 고정 payload/result/accepted_evidence 불변. 충돌은 신규 요청 occurrence 또는 별도 거부 증거로 기록/반환. 동일 키·동일 내용은 기존 결과 재사용; 불명 명령도 새 쓰기 허가 아님. 동일 키 다른 내용에 새 명령 식별을 자동 부여하지 않음."
+    },
+    {
+      "id": "INT-03",
+      "status": "logical_remediation_candidate",
+      "finding": "I-021의 APPLIED 갱신 조건과 I-023의 관계 종료 조건이 외부 삭제 결과 및 내부 관계 상태와 구별되어야 함. 삭제 관측이 자동 내부 연결 해제로 오인될 수 있음.",
+      "refs": [
+        "H-011",
+        "I-008",
+        "I-016",
+        "I-023",
+        "K-015",
+        "I-021",
+        "J-004"
+      ],
+      "resolution": "외부 대상 부재가 충분히 확인되면 정확 활성 반영 범위만 종료; O17 해제는 명시 관리 관계 종료 계약/상위 승인된 내부 삭제에 한함. 외부 삭제 성공 자체와 내부 관계 해제를 자동 동일시하지 않음. 삭제 이후 재연결/잔존 참조 처리 정책 W06. 삭제 영향에서 다른 대상의 반영값 보호."
+    },
+    {
+      "id": "INT-04",
+      "status": "logical_remediation_candidate",
+      "finding": "일괄 요청 집계의 목표별 수락 여부, 목표 내 실행 단위별 증거 및 제외·미종료를 같은 성공/실패 분모로 합칠 위험.",
+      "refs": [
+        "G-021",
+        "N12",
+        "I-019",
+        "I-103",
+        "J-004",
+        "J-005",
+        "J-006"
+      ],
+      "resolution": "개별 수락 목표만 O39 생성. 일괄 집계는 수락된 종료 목표 결과별 건수, 진행 수락 목표 및 미수락/제외를 별도. 목표 내부 복수 실행 단위의 성공을 목표 성공 건수로 더하지 않음. 부분 효과는 별도 근거, 충분한 실패 근거 없으면 UNKNOWN."
+    },
+    {
+      "id": "INT-05",
+      "status": "policy_pending_preserved",
+      "finding": "오류 이후 다른 목표를 계속 실행할지, 안전한 내부 재시도·무변경 완료, 삭제와 진행 업무 충돌의 정확 정책은 미결.",
+      "refs": [
+        "J-021",
+        "J-022",
+        "J-023",
+        "K-025",
+        "J-004"
+      ],
+      "resolution": "정책이 필요한 분기는 기본 실행 경로로 확정하지 않음. 안전 차단 및 확인된 효과 보존만 공통 확정. 테스트에서는 해당 정책이 승인되었다고 가정하지 않으며 미결 분기 차단/보류를 확인."
+    }
+  ],
+  "additional_specialization": {
+    "id": "W05-Q07",
+    "parent": "B-024",
+    "actor": "I",
+    "verb_id": "ACT.RECORD",
+    "object": "정확 내부 명령 처리 결과 및 근거",
+    "target": "O23.result",
+    "scope_status": "base_design",
+    "reads": [
+      "O22",
+      "O23",
+      "O43"
+    ],
+    "changes": [
+      {
+        "target": "O23.result",
+        "value": "UNDETERMINED/SUCCEEDED/REJECTED/FAILED/UNKNOWN 중 정확 명령 효과 근거에 따른 판정",
+        "when": "해당 명령 결과의 최초 판정 또는 미확인 해소; 확정 결과를 응답 유실/다른 요청 충돌로 변경하지 않음"
+      },
+      {
+        "target": "O23.result_evidence",
+        "value": "정확 명령 식별·요청 내용·실제 내부 효과 또는 실패/거부/미확인 근거",
+        "when": "해당 결과와 정합"
+      },
+      {
+        "target": "O23.response_evidence",
+        "value": "응답 전달 확인 또는 불명 근거; 처리 결과와 독립",
+        "when": "응답 경계 근거 발생"
+      }
+    ],
+    "guard": "정확 명령 식별 및 실제 효과/처리/응답 근거 확보 또는 불명 확인. 내부 결과 성공과 외부 목표 완료 별개.",
+    "flow_refs": [
+      "B11",
+      "B12",
+      "B13",
+      "B14",
+      "B15",
+      "B17",
+      "B18",
+      "G09",
+      "G11",
+      "G12",
+      "K01",
+      "K02",
+      "K03",
+      "K04",
+      "K06",
+      "K07"
+    ]
+  },
+  "precedence": "INT-01~04 supersede conflicting interpretation in earlier W04/W05 documents for review; INT-05 preserves policy hold. No new scope or state value.",
+  "checks": [
+    {
+      "id": "I01",
+      "pass": true
+    },
+    {
+      "id": "I02",
+      "pass": true
+    },
+    {
+      "id": "I03",
+      "pass": true
+    }
+  ]
+}

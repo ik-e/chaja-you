@@ -1,20 +1,20 @@
-# 레슨 등록 지원 서비스 · 현행 설계 기준
+# 레슨 등록 지원 서비스 · 이전 구현 기준선 추적
 
-> 기존 정본에서 생성한 현재 적용 인덱스. 별도 설계 정본·승인·업무 배정이 아니다.
+> 11/24–26 설계와 구현의 재현·비교용 생성 인덱스. 아래 활성 Phase/TASK 연결만 현재 운영 상태를 나타낸다. 기존 계약·채택 이력은 현행 상세 설계나 실행 승인을 대체하지 않는다. [현행 설계 자료](../README.md)에서 현재 적용 기준을 확인한다. 파일명은 기존 참조 호환을 위해 유지한다.
 
-[AI용 현행 인덱스](CURRENT-DESIGN.json) · [운영 상태](../../../CURRENT.md) · [채택 전 고정 검토 스냅샷](README.md) · [전체 이력](12-HISTORY.md)
+[AI용 이전 구현 인덱스](CURRENT-DESIGN.json) · [운영 상태](../../../CURRENT.md) · [채택 전 고정 검토 스냅샷](README.md) · [전체 이력](12-HISTORY.md)
 
 ## 현재 단계 및 활성 작업
 
-[PHASE-20261126-01](../../human/phase-intents/PHASE-20261126-01.md) · [실제 작업 상태](../../../CURRENT.md)
+[PHASE-20261130-01](../../human/phase-intents/PHASE-20261130-01.md) · [실제 작업 상태](../../../CURRENT.md)
 
 | TASK | 담당 | 작업 |
 | --- | --- | --- |
-| [TASK-055](../../artifacts/tasks/TASK-055.json) | R02 | 전체 사용자 스토리 및 7개 플랫폼 독립 조사 (R02) |
-| [TASK-056](../../artifacts/tasks/TASK-056.json) | R04 | 전체 사용자 스토리 및 7개 플랫폼 독립 조사 (R04) |
-| [TASK-057](../../artifacts/tasks/TASK-057.json) | R05 | 전체 사용자 스토리 및 7개 플랫폼 독립 조사 (R05) |
-| [TASK-058](../../artifacts/tasks/TASK-058.json) | R01 | 통합 사용자 스토리·서비스 범위 확정 및 DB 설계 |
-| [TASK-059](../../artifacts/tasks/TASK-059.json) | R03 | 사용자 스토리 독립 도출 및 누락 검토 (R03) |
+| [TASK-058](../../artifacts/tasks/TASK-058.json) | R01 | 공통 설계 기준·용어·상세 설계 통합 및 검증 |
+| [TASK-060](../../artifacts/tasks/TASK-060.json) | R02 | 데이터·DB·정보 준비 상세 설계 |
+| [TASK-061](../../artifacts/tasks/TASK-061.json) | R03 | 시스템 업무·상태·API 및 오류 대응 상세 설계 |
+| [TASK-062](../../artifacts/tasks/TASK-062.json) | R04 | 사용자 스토리·사용자 흐름·UI 상세 설계 |
+| [TASK-063](../../artifacts/tasks/TASK-063.json) | R05 | 외부 플랫폼 업무·실행·인증/보안 상세 설계 |
 
 이전 구현 기준선은 참고·이력 및 영향 검토용으로 보존하며 현재 실행 배정으로 사용하지 않는다. 아래 요구사항/결정/시험/패키지의 연결은 기존 기준선에 대한 추적이다.
 
@@ -27,7 +27,7 @@
 
 ## 2. 설계 계층
 
-| 계층 | 현행 상태 | 정본 | 읽기 뷰 / 주의 |
+| 계층 | 당시 상태/현행 연결 | 정본 | 읽기 뷰 / 주의 |
 | --- | --- | --- | --- |
 | 상위 의도·목표 | 현재 적용 | [INTENT.md](../../human/INTENT.md) · [PHASE-20261125-01.md](../../human/phase-intents/PHASE-20261125-01.md) · [direction-v0.4.json](../../artifacts/design/lesson-registration-20261124/direction-v0.4.json) · [top-design-v1.json](../../artifacts/design/lesson-registration-20261124/top-design-v1.json) · [top-design-amendment-v1.json](../../artifacts/design/lesson-registration-20261124/top-design-amendment-v1.json) | [01-GOALS.md](01-GOALS.md) — 현재 Phase 우선, A2 오류 전용 중단·mock-only |
 | 제품 요구사항 | 명시 보존 | [implementation-v0.4.json](../../artifacts/design/lesson-registration-20261124/implementation-v0.4.json) `/requirements` · [trace-index-v0.9.json](../../artifacts/design/lesson-registration-20261124/trace-index-v0.9.json) `/requirements` | [01-GOALS.md](01-GOALS.md) — REQ-08 재개 문구는 A2 및 CS-05/06으로 대체. 구 컴포넌트/물리 설계는 이력 |
@@ -60,9 +60,9 @@
 
 ## 4. 결정 추적
 
-과거 CS 원본 상태는 보존하고 채택 기록으로 현행 적용을 판정한다. IB 영향 관계는 기존 계약 탐색용이며 신규 업무·수용 기준·검증 승격이 아니다.
+과거 CS 원본 상태와 당시 채택 기록을 보존한다. 현재 적용은 현행 공통/상세 설계와 명시 유지된 승인 범위를 따른다. IB 영향 관계는 기존 계약 탐색용이며 신규 업무·수용 기준·검증 승격이 아니다.
 
-| 논리 결정 | 현행 적용 | 선행 결정 | 관련 IB | 관련 TASK |
+| 논리 결정 | 당시 적용 | 선행 결정 | 관련 IB | 관련 TASK |
 | --- | --- | --- | --- | --- |
 | [CS-01](../../artifacts/design/lesson-registration-20261124/common-integration-v1.json) `/decisions/0` | 채택 | D1, LD-01, LD-04, DC2 | IB-01 | [TASK-048](../../artifacts/tasks/TASK-048.json) · [TASK-049](../../artifacts/tasks/TASK-049.json) · [TASK-050](../../artifacts/tasks/TASK-050.json) · [TASK-052](../../artifacts/tasks/TASK-052.json) · [TASK-054](../../artifacts/tasks/TASK-054.json) |
 | [CS-02](../../artifacts/design/lesson-registration-20261124/common-integration-v1.json) `/decisions/1` | 채택 | D2, D3, D6, D7, LD-02, LD-05, DC1, DC7 | IB-02 | [TASK-049](../../artifacts/tasks/TASK-049.json) · [TASK-050](../../artifacts/tasks/TASK-050.json) · [TASK-051](../../artifacts/tasks/TASK-051.json) |

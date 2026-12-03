@@ -40,6 +40,9 @@ def local_link(path, label, output):
 
 def header(title, sources, output):
     links = " · ".join(local_link(path, "원본", output) for path in sources)
+    if output in ("CURRENT.md", "docs/review/README.md"):
+        # Keep full provenance in the generated comment, not in the reader\'s first view.
+        links = local_link(STATE, "상태 원본", output) + " 및 본문의 TASK·검증 근거"
     return [
         f"# {title}",
         "",
@@ -599,6 +602,44 @@ def validate(sources):
                 raise ValueError(f"{WBS}: invalid deliverable mapping {deliverable['id']}")
 
 
+def current_lesson_design_inventory(manifest):
+    """Keep the review inventory fixed; resolve only an explicit MOCK profile amendment."""
+    inventory = {entry["path"]: entry["sha"] for entry in manifest["inventory"]}
+    path = "docs/artifacts/design/lesson-registration-20261124/platform-profiles-v2.json"
+    if path not in inventory:
+        raise ValueError("lesson profile missing from review snapshot")
+    workspace = read_json("product/lesson-registration/WORKSPACE.json")
+    pins = [pin for pin in workspace["pins"] if pin["path"] == path]
+    if len(pins) != 1:
+        raise ValueError("lesson profile pin must be unique")
+    pin = pins[0]
+    verify_git_pin(pin)
+    if pin["blob"] == inventory[path]:
+        return inventory
+    authority = pin.get("amendment_ref")
+    if (not isinstance(authority, str)
+            or not re.fullmatch(r"docs/human/responses/[A-Za-z0-9_.-]+\.md", authority)
+            or not (ROOT / authority).is_file()):
+        raise ValueError("lesson profile amendment lacks R01 reference")
+    old_pin = {"commit": manifest["source_commit"], "path": path, "blob": inventory[path]}
+    verify_git_pin(old_pin)
+    original, revised = (json.loads(subprocess.check_output(
+        ["git", "show", item["commit"] + ":" + path], cwd=ROOT, encoding="utf-8"))
+        for item in (old_pin, pin))
+    for document in (original, revised):
+        profiles = [p for p in document["profiles"] if p["platform"] == "kmong" and p["environment"] == "mock"]
+        if len(profiles) != 1:
+            raise ValueError("lesson MOCK profile identity changed")
+        rules = profiles[0]["fixture_rules"]
+        for key in ("minutes", "work_days", "revision_counts", "note"):
+            if key not in rules:
+                raise ValueError("lesson MOCK profile amendment missing rule " + key)
+            del rules[key]
+    if original != revised:
+        raise ValueError("lesson profile amendment exceeds delegated MOCK choices")
+    inventory[path] = pin["blob"]
+    return inventory
+
 def validate_lesson_design_sources():
     """Route the versioned lesson design bundle to its own pinned-source model.
 
@@ -618,7 +659,7 @@ def validate_lesson_design_sources():
             or adoption.get("id") != "LR-ADOPT-20261125"
             or adoption.get("authority") != "R01"):
         raise ValueError("lesson adoption and review snapshot differ")
-    inventory = {entry["path"]: entry["sha"] for entry in manifest["inventory"]}
+    inventory = current_lesson_design_inventory(manifest)
     actual = {path.relative_to(ROOT).as_posix() for path in bundle.rglob("*") if path.is_file()}
     adoption_rel = adoption_path.relative_to(ROOT).as_posix()
     if len(inventory) != len(manifest["inventory"]) or actual != set(inventory) | {adoption_rel}:
@@ -639,8 +680,317 @@ def validate_lesson_design_sources():
     return {ROOT / path for path in actual if path.endswith(".json")}
 
 
+def verify_git_pin(item):
+    """Check the exact committed blob, never the working-tree copy."""
+    require(item, ["commit", "path", "blob"], "reference pin")
+    if (not all(isinstance(item[key], str) and re.fullmatch(r"[0-9a-f]{40}", item[key])
+                for key in ("commit", "blob"))
+            or not isinstance(item["path"], str)
+            or not re.fullmatch(r"docs/[A-Za-z0-9_./-]+", item["path"])
+            or any(part in ("", ".", "..") for part in item["path"].split("/"))):
+        raise ValueError("reference_navigation: invalid pin")
+    target = item["commit"] + ":" + item["path"]
+    try:
+        commit_type = subprocess.check_output(
+            ["git", "cat-file", "-t", item["commit"]], cwd=ROOT,
+            text=True, encoding="ascii", stderr=subprocess.DEVNULL,
+        ).strip()
+        if commit_type != "commit":
+            raise ValueError(f"reference_navigation: expected commit {item['commit']}")
+        actual = subprocess.check_output(
+            ["git", "rev-parse", "--verify", target], cwd=ROOT,
+            text=True, encoding="ascii", stderr=subprocess.DEVNULL,
+        ).strip()
+        object_type = subprocess.check_output(
+            ["git", "cat-file", "-t", actual], cwd=ROOT,
+            text=True, encoding="ascii", stderr=subprocess.DEVNULL,
+        ).strip()
+    except subprocess.CalledProcessError as exc:
+        raise ValueError(
+            f"reference_navigation: missing pinned object {target}; fetch retained refs/history"
+        ) from exc
+    if actual != item["blob"]:
+        raise ValueError(f"reference_navigation: blob mismatch {target}")
+    if object_type != "blob":
+        raise ValueError(f"reference_navigation: expected blob {target}")
+
+
+
+def verify_materialized_blob(item, source_path=None):
+    """Verify an unchanged local copy against its exact historical Git source."""
+    require(item, ["path", "ref", "blob"], "materialized design source")
+    path = item["path"]
+    if (not isinstance(path, str)
+            or not re.fullmatch(r"docs/[A-Za-z0-9_./-]+", path)
+            or any(part in ("", ".", "..") for part in path.split("/"))):
+        raise ValueError("materialized design source: invalid local path")
+    verify_git_pin({"commit": item["ref"], "path": source_path or path,
+                    "blob": item["blob"]})
+    if not (ROOT / path).is_file():
+        raise ValueError(f"materialized design source missing: {path}")
+    actual = subprocess.check_output(
+        ["git", "hash-object", f"--path={path}", str(ROOT / path)],
+        cwd=ROOT, text=True, encoding="ascii"
+    ).strip()
+    if actual != item["blob"]:
+        raise ValueError(f"materialized design blob mismatch: {path}")
+    if path.endswith(".json"):
+        read_json(path)
+    return ROOT / path
+
+
+def validate_working_design_sources():
+    """Validate the materialized design/reference archive without treating its
+    native schemas, review records or fixtures as generic TASK/state envelopes.
+    Only explicitly inventoried, byte-identical files get this separate route.
+    Unlisted artifacts remain subject to the original generic validation.
+    """
+    manifest_path = "docs/design/lesson-registration/WORKING-BASELINE-20261202.json"
+    if not (ROOT / manifest_path).is_file():
+        return set()
+    manifest = read_json(manifest_path)
+    archive_path = "docs/archive/design-history-20261202/manifest.json"
+    if (manifest.get("schema_version") != 1
+            or manifest.get("id") != "MAIN-WORKING-DESIGN-20261202"
+            or manifest.get("archive_manifest") != archive_path):
+        raise ValueError("invalid working design placement manifest")
+    r01 = "docs/artifacts/planning/lesson-registration-20261130/R01/"
+    prefixes = {
+        "common": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/",
+        "review": r01 + "team-integrated-detail-design/",
+        "evaluation": r01 + "service-evaluation/",
+        "dev": r01 + "development-environment/",
+        "mentor": r01 + "submission-and-mentoring/",
+        "independent_reference": r01 + "independent-detail-design/",
+        "io_reference": r01 + "io-contract-formalization/",
+    }
+    by_path = {}
+    for item in manifest["working"]:
+        require(item, ["group", "path", "ref", "blob", "role"], "working design entry")
+        path = item["path"]
+        prefix = prefixes.get(item["group"])
+        if not prefix or not path.startswith(prefix) or path in by_path:
+            raise ValueError(f"invalid or duplicate working design path: {path}")
+        verify_materialized_blob(item)
+        by_path[path] = item
+    if not by_path:
+        raise ValueError("empty working design placement manifest")
+    io_prefix = prefixes["io_reference"]
+    io_rows = {path: row for path, row in by_path.items() if row["group"] == "io_reference"}
+    io_root = ROOT / io_prefix
+    if io_rows or io_root.is_dir():
+        actual_io = {path.relative_to(ROOT).as_posix() for path in io_root.rglob("*") if path.is_file()}
+        if actual_io != set(io_rows) or any(
+            row["role"] != "SUPPORT" or row.get("disposition") != "REFERENCE_ONLY_NOT_ADOPTED"
+            for row in io_rows.values()
+        ):
+            raise ValueError("IO reference inventory/role mismatch")
+    dev_path = prefixes["dev"] + "DEV-BASELINE-20261202.json"
+    expected = read_json(dev_path)["design"]["pins"]
+    if not expected or expected != manifest["detail_pins"]:
+        raise ValueError("materialized detailed design pins differ from DEV-BASELINE")
+    for pin in expected:
+        item = by_path.get(pin["path"], {})
+        if item.get("blob") != pin["blob"] or item.get("ref") != pin["ref"]:
+            raise ValueError(f"materialized detail pin mismatch: {pin['path']}")
+    archive = read_json(archive_path)
+    if (archive.get("schema_version") != 1
+            or archive.get("id") != "DESIGN-HISTORY-20261202"):
+        raise ValueError("invalid design history archive manifest")
+    archive_root = "docs/archive/design-history-20261202/"
+    archived = set()
+    for item in archive["archive"]:
+        require(item, ["path", "source_path", "ref", "blob"], "archived design entry")
+        path = item["path"]
+        if not path.startswith(archive_root) or path in archived:
+            raise ValueError(f"invalid or duplicate archived design path: {path}")
+        verify_materialized_blob(item, item["source_path"])
+        archived.add(path)
+        if item.get("disposition") == "RELOCATED_FROM_WORKING_PATH":
+            source_path = item["source_path"]
+            if source_path in by_path or (ROOT / source_path).exists():
+                raise ValueError(f"relocated history still present in working path: {source_path}")
+    actual_archive = {
+        path.relative_to(ROOT).as_posix()
+        for path in (ROOT / archive_root).rglob("*") if path.is_file()
+    }
+    if actual_archive != archived | {archive_root + "README.md", archive_path}:
+        raise ValueError("design history archive inventory differs")
+    return {ROOT / path for path in by_path if path.endswith(".json")}
+
+
+
+def read_pinned_text(item):
+    verify_git_pin(item)
+    return subprocess.check_output(
+        ["git", "cat-file", "blob", item["blob"]], cwd=ROOT, encoding="utf-8"
+    )
+
+
+def verify_development_design_links(entries):
+    """Check the existing development manifest instead of duplicating its pins."""
+    development = json.loads(read_pinned_text(entries["development"]))
+    design = development["design"]
+    sha, path, pins = design["sha"], design["path"], design["pins"]
+    if not pins or len({pin["path"] for pin in pins}) != len(pins):
+        raise ValueError("reference_navigation: empty or duplicate development design pins")
+    for pin in pins:
+        if pin["ref"] != sha or not pin["path"].startswith(path):
+            raise ValueError("reference_navigation: mixed development design baseline")
+        verify_git_pin({"commit": pin["ref"], "path": pin["path"], "blob": pin["blob"]})
+    review = read_pinned_text(entries["detail_review"])
+    submission = read_pinned_text(entries["submission"])
+    if sha not in review or sha not in submission or design["review_baseline"] not in review:
+        raise ValueError("reference_navigation: design/development/submission baseline mismatch")
+    return design
+
+
+def apply_reference_navigation(outputs, state):
+    """Project fixed, observed navigation without changing execution authority."""
+    navigation = state.get("reference_navigation")
+    if navigation is None:
+        return
+    require(navigation, ["observed_at", "operational_main_ref", "product_title",
+                         "product_summary", "notice", "sources"], "reference_navigation")
+    if not re.fullmatch(r"[0-9a-f]{40}", navigation["operational_main_ref"]):
+        raise ValueError("reference_navigation: invalid operational main SHA")
+    entries = {}
+    for item in navigation["sources"]:
+        require(item, ["role", "title", "commit", "path", "blob", "status"],
+                "reference_navigation source")
+        if (item["role"] in entries
+                or not all(re.fullmatch(r"[0-9a-f]{40}", item[key]) for key in ("commit", "blob"))
+                or not re.fullmatch(r"docs/[A-Za-z0-9_./-]+", item["path"])
+                or ".." in item["path"].split("/")
+                or not item["title"] or not item["status"]):
+            raise ValueError("reference_navigation: invalid or duplicate source")
+        verify_git_pin(item)
+        for related in item.get("related", []):
+            require(related, ["title"], "related reference")
+            verify_git_pin(related)
+        entries[item["role"]] = item
+    required = {"planning", "assignment", "common_design", "evaluation",
+                "detail_review", "development", "submission", "independent_history"}
+    if set(entries) != required:
+        raise ValueError("reference_navigation: missing or unexpected source role")
+
+    design = verify_development_design_links(entries)
+    design_index = next(
+        ({"title": "고정 설계 정본", "commit": p["ref"], "path": p["path"]}
+         for p in design["pins"] if p["path"] == design["path"] + "README.md"),
+        None,
+    )
+
+    def pinned_link(item):
+        url = "https://github.com/ik-e/chaja-you/blob/" + item["commit"] + "/" + item["path"]
+        return f"[{item['title']}]({url})"
+
+    def reference_rows(roles):
+        for role in roles:
+            item = entries[role]
+            related = list(item.get("related", []))
+            if role == "detail_review" and design_index is not None:
+                related.append(design_index)
+            yield (" · ".join(pinned_link(x) for x in [item, *related]), item["status"])
+
+    def summary(roles):
+        return table(["참조", "적용 상태"], reference_rows(roles))
+
+    lines = ["## 현행 작업 참조", "",
+             f"관찰일 {navigation['observed_at']}. {navigation['notice']}", ""]
+    lines.extend(summary([r for r in entries if r != "independent_history"]))
+    lines.extend(["비교 근거 (필요시): " +
+                  next(reference_rows(["independent_history"]))[0], "",
+                  "## 운영 상태", ""])
+    old = outputs["CURRENT.md"]
+    anchor = "\n기준일 "
+    if anchor not in old:
+        raise ValueError("reference_navigation: CURRENT rendering boundary missing")
+    outputs["CURRENT.md"] = old.replace(anchor, "\n" + "\n".join(lines) + "\n기준일 ", 1)
+
+    legacy = "https://github.com/ik-e/chaja-you/blob/" + navigation["operational_main_ref"] + "/"
+    lines = header("찾아you 프로젝트 기준", [STATE, PROJECT], "PROJECT.md")
+    lines.extend([f"## 현재 제품 — {navigation['product_title']}", "",
+                  navigation["product_summary"], "",
+                  "실제 업무·범위·승인 상태는 [CURRENT](CURRENT.md)에서 확인한다. 아래 참조는 새 결정 또는 실행 승인이 아니다.", ""])
+    lines.extend(summary(["planning", "common_design"]))
+    lines.extend(["## 이전 제품 기준 (이력)", "",
+                  f"[이전 PROJECT 프로젝션]({legacy}PROJECT.md) · [이전 목표 원본](docs/artifacts/state/project.json). 운영 원칙은 [사람의 장기 의도](docs/human/INTENT.md) 및 [팀 헌장](docs/charter/팀_헌장.md)을 따른다.", "",
+                  "[CURRENT](CURRENT.md) · [EVAL](EVAL.md) · [TASK](TASK.md) · [ADR](docs/adr/README.md)"])
+    outputs["PROJECT.md"] = "\n".join(lines).rstrip() + "\n"
+
+    lines = header("현재 서비스 평가 기준", [STATE, SPEC], "EVAL.md")
+    lines.extend(["## 레슨 등록 지원 서비스", "",
+                  "서비스 가치·품질의 설계 기준과 실제 실행·평가 근거를 구별한다. 정량 목표값이나 운영 활성화, 제품 수용을 추정하지 않는다.", "",
+                  "아래는 채택된 상위 서비스 기준의 정의와 평가 방향이다. 구체 판정에는 V0.3.1 보완 규칙을 적용한다.", ""])
+    evaluation_pin = next(item for item in entries["evaluation"].get("related", [])
+                          if item["path"].endswith("/service-criteria-v0.3.json"))
+    evaluation_spec = json.loads(read_pinned_text(evaluation_pin))
+    lines.extend(table(["기준", "의미", "평가 방법"],
+                       [(c["id"] + " · " + c["name"], c["definition"], c["measurement"])
+                        for c in evaluation_spec["service_criteria"]]))
+    lines.extend(["## 판정 원칙", "",
+                  "- 전체 목표 달성과 정확성·안전성을 유지한 상태에서 기존 직접 업무와 비교하며, 동일 완료 일부 사례의 절감만으로 전체 가치를 판정하지 않는다.",
+                  "- 평가 전에 적용 범위·필수 조건·필요 증거를 검토한다. 누락·중복·불명·비적용 선언만으로 통과하지 않으며 확인된 필수 위반은 다른 성과나 결측으로 상쇄하지 않는다.",
+                  "- 부분 기술 수용과 전체 제품 수용, 실제 사용자 가치 및 운영 성과를 구별한다. 전체 제품 수용은 동일 후보의 22개 기존 gate와 적용 필수 조건의 충분한 근거가 필요하다.", "",
+                  "수치 목표 후보: " + " · ".join(c["name"] for c in evaluation_spec["numeric_target_candidates"])
+                  + ". 후보는 승인된 목표값이나 실제 측정 결과가 아니다.", "",
+                  "## 상세 근거 (필요할 때)", ""])
+    lines.extend(summary(["evaluation", "detail_review"]))
+    lines.extend(["실제 결과는 해당 TASK·실행/평가 원본에 기록한다. [CURRENT](CURRENT.md)에서 현행 적용 상태를 확인한다.", "",
+                  "## 이전 제품 평가 (이력)", "",
+                  f"[집중 앱 평가 프로젝션]({legacy}EVAL.md) · [이전 평가 명세](docs/artifacts/specs/focus_apps.json). 현재 레슨 서비스의 시험 기준으로 자동 적용하지 않는다."])
+    outputs["EVAL.md"] = "\n".join(lines).rstrip() + "\n"
+
+    submission_output = "docs/submissions/README.md"
+    submission_note = (
+        "**최신 준비 자료:** " + pinned_link(entries["submission"]) +
+        ". 아래 표는 기존 제출 원장의 마지막 기록이며 최신 작성·검토·공식 접수를 자동 판정하지 않는다."
+    )
+    refresh = state.get("submission_refresh")
+    if refresh:
+        plan = refresh["plan"]
+        verify_git_pin(plan)
+        if plan["commit"] != entries["submission"]["commit"]:
+            raise ValueError("submission refresh plan/mentor baseline mismatch")
+        submission_note = (
+            "**최신 준비 자료:** " + pinned_link(entries["submission"]) +
+            ". " + pinned_link(plan) + "의 12/2 관측과 현행 설계·작업 보고에 맞추어 준비 상태를 구분한다. 기존 파일은 이전 제출본일 수 있으며 최신 작성·검토·공식 접수 완료를 자동 판정하지 않는다."
+        )
+    submission_anchor = "\n| 마감 | 제출물 | 준비 상태 | 제출 상태 | 파일 |"
+    if submission_anchor not in outputs[submission_output]:
+        raise ValueError("reference_navigation: submission rendering boundary missing")
+    outputs[submission_output] = outputs[submission_output].replace(
+        submission_anchor, "\n" + submission_note + "\n\n| 마감 | 제출물 | 준비 상태 | 제출 상태 | 파일 |", 1
+    )
+
+
+def validate_response_identities(state):
+    """Preserve historical colliding filenames, reject any new ambiguous ID."""
+    config = state["human_input"]
+    directory = ROOT / config["responses_dir"]
+    if not directory.is_dir():
+        raise ValueError("human response directory missing")
+    groups = {}
+    for path in sorted(directory.glob("HRESP-*.md")):
+        match = re.match(r"(HRESP-\d{8}-\d+)(?:_|\.md$)", path.name)
+        if not match:
+            raise ValueError(f"invalid human response filename: {path.name}")
+        groups.setdefault(match.group(1), []).append(path.relative_to(ROOT).as_posix())
+    actual = {key: sorted(paths) for key, paths in groups.items() if len(paths) > 1}
+    known = {key: sorted(paths) for key, paths in config.get("legacy_response_id_collisions", {}).items()}
+    if actual != known:
+        raise ValueError("human response ID collision drift; confirm unique new IDs or explicit historical mapping")
+    for item in state.get("confirmed_provenance", []):
+        source_id = item["source_id"]
+        source_ref = item["source_ref"]
+        if source_id.startswith("HRESP-") and source_ref not in groups.get(source_id, []):
+            raise ValueError(f"human response identity/provenance mismatch: {source_id} {source_ref}")
+    return actual
+
+
 def build():
-    specialized = validate_lesson_design_sources()
+    specialized = validate_lesson_design_sources() | validate_working_design_sources()
     paths = sorted(path for path in ARTIFACTS.rglob("*.json") if path not in specialized) + sorted(
         (ROOT / "docs/adr").glob("ADR-*.json")
     )
@@ -650,6 +1000,7 @@ def build():
     }
     validate(sources)
     state = sources[STATE]
+    validate_response_identities(state)
     project = sources[PROJECT]
     spec = sources[SPEC]
     require(
@@ -877,10 +1228,15 @@ def build():
             "",
             "## 확정한 방향",
             "",
+            "아래는 시점별 누적 결정이다. 현재 적용 여부는 위 현행 작업 참조와 활성 Phase를 우선 확인한다.",
+            "",
+            "<details>",
+            "<summary>확정 방향과 선행 결정의 누적 기록</summary>",
+            "",
         ]
     )
     lines.extend("- " + item for item in state["confirmed"])
-    lines.extend(["", "## 우선 작업", ""])
+    lines.extend(["", "</details>", "", "## 우선 작업", ""])
     lines.extend(
         f"{index}. {item}" for index, item in enumerate(state["priorities"], 1)
     )
@@ -901,6 +1257,14 @@ def build():
             task_rows(active_tasks, output),
         )
     )
+    progress = state.get("team_progress")
+    if progress:
+        require(progress, ["authority_ref", "index_ref", "mode", "owners", "record_pattern"], "team_progress")
+        if (progress["mode"] != "OWNER_REPORT_ONLY"
+                or not (ROOT / progress["authority_ref"]).is_file()
+                or not (ROOT / progress["index_ref"]).is_file()):
+            raise ValueError("invalid owner progress route")
+        lines.extend(["**팀원 직접 진행 보고:** " + local_link(progress["index_ref"], "담당자별 최신 상태 및 보고 방법", output) + ". 공식 TASK 상태와 별개이며, 미보고는 진행하지 않았다는 뜻이 아니다. 각 owner는 자신의 파일만 갱신한다.", ""])
     lines.extend(["## 이전 TASK · 정산 이력", "", f"과거 {len(historical_tasks)}개 TASK의 당시 상태와 결과는 원본에서 보존하며 새 실행 업무에서 제외합니다.", "", local_link(closeout_path, "TASK별 사유·후속 작업 원장", output) + " · " + local_link(manifest_path, "당시 원문 Git blob 보존", output), ""])
     lines.extend(
         [
@@ -972,30 +1336,15 @@ def build():
         [
             f"기준일 {state['as_of']}. 작업 담당자는 원본의 결과와 근거를 갱신하고 이 화면을 재생성합니다.",
             "",
-            "## 현재 적용 의도",
-            "",
-            local_link(state["active_phase_intent_ref"], state["active_phase_intent_id"], output),
+            "작업 결과·검증·미확인을 검토하는 화면입니다. 공통 결정 요청·배정·우선순위는 "
+            + local_link("CURRENT.md", "현재 운영 상태", output)
+            + "에 한 번만 표시합니다. TASK 원본 결과가 미기록이어도 "
+            + local_link("docs/members/README.md", "담당자별 최신 작업 기록", output)
+            + "에는 별도 진행 근거가 있을 수 있습니다.",
             "",
             "## 현재 확인할 내용",
             "",
             state["review_summary"],
-            "",
-            "## 결정 요청",
-            "",
-        ]
-    )
-    for item in state["decisions_needed"]:
-        lines.extend([f"- **{item['question']}** — {item['evidence_needed']}"])
-    lines.extend(["", "## 현재 활성 작업", ""])
-    lines.extend(
-        table(
-            ["작업", "할 일", "담당", "내부 목표일", "선행 작업", "구분", "상태"],
-            task_rows(active_tasks, output),
-        )
-    )
-    lines.extend(
-        [
-            "담당·목표일은 제안입니다. 선행 결과를 기다리는 동안 기존 자료로 초안을 작성하고 완료 전에 결과를 반영합니다.",
             "",
             "## 작업 결과",
             "",
@@ -1035,7 +1384,7 @@ def build():
                 for item in result["uncertainties"] + result["decision_requests"]
             )
             lines.append("")
-    lines.extend(["## 이전 작업 정산/근거", "", local_link(closeout_path, "이전 21개 TASK 종료 사유·후속 작업", output) + " · " + local_link(manifest_path, "불변 원본 매니페스트", output), "", "TASK-001~021은 2026-11-18 이후 신규 실행에서 제외되었지만, 당시 상태와 산출물은 수정되지 않았습니다.", "", "## 평가 결과", ""])
+    lines.extend(["<details>", "<summary>이전 작업 정산·평가 원장 (선택 열람)</summary>", "", "## 이전 작업 정산/근거", "", local_link(closeout_path, "이전 21개 TASK 종료 사유·후속 작업", output) + " · " + local_link(manifest_path, "불변 원본 매니페스트", output), "", "TASK-001~021은 2026-11-18 이후 신규 실행에서 제외되었지만, 당시 상태와 산출물은 수정되지 않았습니다.", "", "## 평가 결과", ""])
     lines.extend(
         table(
             ["사례", "판정", "상세 근거"],
@@ -1047,8 +1396,23 @@ def build():
     )
     if not evaluations:
         lines.extend(["실행 평가 결과 미기록.", ""])
-    lines.append(local_link("docs/submissions/README.md", "필수 제출물 상태", output))
+    lines.extend(["</details>", "", local_link("docs/submissions/README.md", "필수 제출물 상태", output)])
     outputs[output] = "\n".join(lines).rstrip() + "\n"
+
+    revision = state.get("submission_refresh", {}).get("candidate_revision", {})
+    candidate_docs = revision.get("documents", [])
+    candidate_by_submission = {}
+    for candidate in candidate_docs:
+        candidate_by_submission.setdefault(candidate["submission_id"], []).append(candidate)
+
+    def submission_candidate_links(deliverable, output):
+        candidates = candidate_by_submission.get(deliverable["id"], [])
+        links = [local_link(c["path"], c["title"] + " (개정 후보)", output)
+                 for c in candidates]
+        if deliverable.get("projection"):
+            links.append(local_link(deliverable["projection"],
+                                    "이전 후보" if candidates else "보기", output))
+        return " · ".join(links) if links else "미기록"
 
     output = "docs/submissions/README.md"
     lines = header("필수 제출물 상태", [STATE], output)
@@ -1067,9 +1431,7 @@ def build():
                     d["title"],
                     d["status"],
                     d["submission_status"],
-                    local_link(d["projection"], "보기", output)
-                    if d.get("projection")
-                    else "미기록",
+                    submission_candidate_links(d, output),
                 )
                 for d in state["deliverables"]
             ],
@@ -1099,6 +1461,52 @@ def build():
             if not path.startswith("docs/step2/submission-v1/") or Path(path).name != path.split("/")[-1] or ".." in Path(path).parts:
                 raise ValueError(f"{submission_source}: unexpected attachment path {path}")
             outputs[path] = attachment["text"] if "text" in attachment else json.dumps(attachment["json"], ensure_ascii=False, indent=2) + "\n"
+
+    # RB-03 review revision: separate from historical S1.0 paths.
+    rb03_paths = {
+        "DLV-01": "docs/step1/submission-rb03/기획서_제출본.md",
+        "DLV-02": "docs/step1/submission-rb03/WBS_제출본.md",
+        "DLV-03": "docs/step2/submission-rb03/API_설계_문서.md",
+        "DLV-04": "docs/step2/submission-rb03/데이터베이스_스키마_설계서.md",
+        "DLV-05": "docs/step3/submission-rb03/단일에이전트_상태전이그래프_설계서.md",
+        "DLV-06": "docs/step3/submission-rb03/자기성찰_테스트결과서.md",
+        "DLV-13": "docs/step4/submission-rb03/중간발표_내용초안.md",
+    }
+    rb03_groups = {
+        "STEP1": ["DLV-01","DLV-02"],
+        "STEP2": ["DLV-03","DLV-04"],
+        "STEP3-MIDTERM": ["DLV-05","DLV-06","DLV-13"],
+    }
+    projected_rb03 = {}
+    for group, expected_ids in rb03_groups.items():
+        source = "docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/SUBMISSION-REVIEW-SOURCE-RB03-" + group + ".json"
+        if source not in sources:
+            continue
+        candidate = sources[source]
+        require(candidate, ["basis", "documents", "attachments"], source)
+        if candidate["attachments"] or len(candidate["documents"]) != len(expected_ids):
+            raise ValueError(f"{source}: unexpected document set or attachments")
+        seen = set()
+        for doc in candidate["documents"]:
+            require(doc, ["id", "path", "markdown", "readiness"], source)
+            path = doc["path"]
+            if doc["id"] in seen or doc["id"] not in expected_ids or rb03_paths.get(doc["id"]) != path or path in outputs:
+                raise ValueError(f"{source}: unexpected or duplicate document {path}")
+            seen.add(doc["id"])
+            projected_rb03[doc["id"]] = (path, source)
+            title, body = doc["markdown"].split("\n", 1)
+            outputs[path] = title + "\n\n<!-- Generated by tools/project_docs.py. Source: " + source + " -->\n" + body.lstrip("\n").rstrip() + "\n"
+
+    if candidate_docs:
+        actual_candidates = {}
+        submission_ids = {d["id"] for d in state["deliverables"]}
+        for doc in candidate_docs:
+            require(doc, ["id", "submission_id", "title", "path", "source", "status"], "submission candidate index")
+            if doc["id"] in actual_candidates or doc["submission_id"] not in submission_ids:
+                raise ValueError("submission candidate index: duplicate or unknown ID")
+            actual_candidates[doc["id"]] = (doc["path"], doc["source"])
+        if actual_candidates != projected_rb03:
+            raise ValueError("submission candidate index: mismatch with generated documents")
 
     outputs["docs/design/TARGET-DESIGN.md"] = render_target_design(
         sources[TARGET_DESIGN], TARGET_DESIGN, "docs/design/TARGET-DESIGN.md"
@@ -1137,6 +1545,7 @@ def build():
                 )
                 lines.append("")
             outputs[output] = "\n".join(lines).rstrip() + "\n"
+    apply_reference_navigation(outputs, state)
     return outputs
 
 

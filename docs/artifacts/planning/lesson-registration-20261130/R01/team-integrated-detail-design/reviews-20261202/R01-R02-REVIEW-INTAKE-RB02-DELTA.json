@@ -1,0 +1,94 @@
+{
+  "id": "R01-R02-REVIEW-INTAKE-RB02-DELTA",
+  "date": "2026-12-02",
+  "owner": "R01",
+  "status": "REVIEW_RECORDED_RB03_ACK_PENDING",
+  "authority": "R01 requested record-only incorporation of R02 review; no design or environment baseline change",
+  "source": {
+    "role": "R02",
+    "path": "docs/review/lesson-registration/R02-DATA-DB-DETAIL-20261130.md",
+    "ref": "e3430e6",
+    "blob": "e2c011c756a2652815d3f4f4ba25bbb4c6e9565c",
+    "section": "RB-20261202-02 R02 계약 대조",
+    "url": "https://github.com/ik-e/chaja-you/blob/e3430e6/docs/review/lesson-registration/R02-DATA-DB-DETAIL-20261130.md#rb-20261202-02-r02-계약-대조",
+    "review_baseline": "RB-20261202-02",
+    "review_sha": "c17e86a284bee63359a9d93ca31f20847675749c",
+    "comparison_main": "61c99e845dde2aaa299dbdbe5577b478bc75c3e0",
+    "overall": "CONDITIONAL"
+  },
+  "decision": {
+    "finding": "RB-R03-001",
+    "related": "RB-R01-008",
+    "classification": "ADDITIONAL_REVIEW_EVIDENCE_EXISTING_FIX",
+    "new_defect": false,
+    "design_change": false,
+    "development_environment_change": false,
+    "new_baseline": false,
+    "design_baseline": "RB-20261202-03",
+    "design_sha": "d81081486b7f14b277c367d5b1fdac882022b247",
+    "dev_baseline": "DEV-BASELINE-20261202",
+    "dev_sha": "154b5b8d869407e541df402b25cefc9e944319bf",
+    "reason": "R02 supports existing RB03 query transport, exact decoded key, owner/kind scope. Receipt vs current draft, RESERVED, zero duplicate write and retention are existing design/acceptance requirements, not new structural changes."
+  },
+  "interfaces": [
+    {
+      "id": "IF-02",
+      "role": "R02",
+      "rb02": "CONFLICT",
+      "reason": "RB-R03-001",
+      "rb03": "PENDING_RECONFIRMATION",
+      "condition": "Exact query key round trip, immutable receipt vs A10 current draft, RESERVED and zero duplicate write; R02/R03 joint confirmation."
+    },
+    {
+      "id": "IF-08",
+      "role": "R02",
+      "rb02": "CONFLICT",
+      "reason": "RB-R03-001",
+      "rb03": "PENDING_RECONFIRMATION",
+      "condition": "Exact scoped lookup, special-character actual HTTP and same-key/digest replay without duplicate write; R03/R02/R04/R05 direct confirmation."
+    },
+    {
+      "id": "IF-03",
+      "role": "R02",
+      "rb02": "FINAL_AGREEMENT_PENDING",
+      "rb03": "PENDING_DIRECT_ACK",
+      "condition": "Existing preparation field path (60 min), original input preservation, native platform constraint/field UI contracts; agreement with applicable provider and consumers."
+    },
+    {
+      "id": "IF-04",
+      "role": "R02",
+      "rb02": "FINAL_AGREEMENT_PENDING",
+      "rb03": "PENDING_DIRECT_ACK",
+      "condition": "Existing preparation field path (60 min), original input preservation, native platform constraint/field UI contracts; agreement with applicable provider and consumers."
+    },
+    {
+      "id": "IF-07",
+      "role": "R02",
+      "rb02": "FINAL_AGREEMENT_PENDING",
+      "rb03": "PENDING_DIRECT_ACK",
+      "condition": "Existing preparation field path (60 min), original input preservation, native platform constraint/field UI contracts; agreement with applicable provider and consumers."
+    }
+  ],
+  "existing_transition": [
+    "OG-D1 receipt/current",
+    "OG-D2 latest commit/discard split; RB-R02-005 existing code transition not a new design defect",
+    "OG-D4 LC-05 per-object retention/disposal; legacy 30-day blanket purge not adopted"
+  ],
+  "verification": {
+    "review": "R01 compared R02 source with pinned RB03 contract/exchange and development baseline",
+    "official_rb02": "R03 reported PASS, not R02 independent run",
+    "actual_pg_http_browser": "NOT_RUN",
+    "official_rb03": "NOT_RUN_IN_THIS_INTAKE",
+    "new_test": "NOT_RUN"
+  },
+  "holds": [
+    "H04 physical disposal",
+    "H05 operation",
+    "H06 and actual external execution"
+  ],
+  "limits": [
+    "No new ACK inferred from agreement on fix direction; R04 or other new replies not inferred.",
+    "No design, code, task, deployment, or development baseline change; only R01 review records.",
+    "No Discord delivery or new implementation acceptance asserted."
+  ]
+}

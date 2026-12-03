@@ -1,0 +1,1370 @@
+{
+  "id": "R01-R02-INDEPENDENT-DATA-MODEL-20261201",
+  "status": "revised_minimal_candidate_not_db_verified",
+  "owner": "R01",
+  "task_ref": "TASK-058",
+  "authority_ref": {
+    "ref": "580776653bfb8d3de0799e4f1c6aa71d8899b65e",
+    "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-decision-register.json"
+  },
+  "input_baseline": {
+    "ref": "f81071636b6286626008cae1ea73b17fbfd559d8",
+    "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/common-design-baseline.json"
+  },
+  "principles": [
+    "D01~D12 approved; no R02 implementation used to derive candidate",
+    "single lesson row + typed JSON keys; user-facing unified input",
+    "explicit separation of logical concepts and persistence relations",
+    "foreign keys and uniqueness only where independently required; runtime/derived/config not tables",
+    "all external support/actual execution HOLD"
+  ],
+  "tables": [
+    {
+      "id": "accounts",
+      "pk": [
+        "account_id"
+      ],
+      "columns": [
+        [
+          "account_id",
+          "uuid",
+          "PK"
+        ],
+        [
+          "lifecycle",
+          "text",
+          "ST11"
+        ],
+        [
+          "login_identifier",
+          "text",
+          "verified normalized identifier; UNIQUE as appropriate"
+        ],
+        [
+          "auth_verifier_ref",
+          "text",
+          "own credential verifier or identity-provider reference; not raw secret"
+        ],
+        [
+          "settings",
+          "jsonb",
+          "O06 optional settings"
+        ],
+        [
+          "deletion_gate",
+          "jsonb",
+          "preaccept exact conflicting admission restrictions and cleanup reference; no raw credentials"
+        ]
+      ],
+      "why": "independent account ownership/authentication/lifecycle",
+      "trace": [
+        "O01",
+        "O02",
+        "O06"
+      ]
+    },
+    {
+      "id": "lessons",
+      "pk": [
+        "lesson_id"
+      ],
+      "columns": [
+        [
+          "lesson_id",
+          "uuid",
+          "PK; assigned on first valid save"
+        ],
+        [
+          "owner_id",
+          "uuid",
+          "FK accounts; immutable owner"
+        ],
+        [
+          "lifecycle",
+          "text",
+          "ST12"
+        ],
+        [
+          "copies",
+          "jsonb",
+          "object; keys restricted to DRAFT/LATEST/APPLIED; absent key = absent copy"
+        ],
+        [
+          "draft_token",
+          "uuid",
+          "server CAS; rotates at draft create/update/discard including absent state"
+        ],
+        [
+          "latest_token",
+          "uuid",
+          "server CAS; rotates on confirmed latest change; absent-state token retained"
+        ],
+        [
+          "deletion_gate",
+          "jsonb",
+          "conditional exact conflicting new-acceptance restriction/cleanup reference, independent of lifecycle"
+        ],
+        [
+          "target_links",
+          "jsonb",
+          "canonical map by target_id; link_state and verified scope/evidence, independent from APPLIED"
+        ]
+      ],
+      "why": "approved A: identity survives no copies, one FK anchor, no copy/profile/history table",
+      "trace": [
+        "O07",
+        "O08",
+        "O10",
+        "O18",
+        "O17",
+        "O12"
+      ]
+    },
+    {
+      "id": "materials",
+      "pk": [
+        "material_id"
+      ],
+      "columns": [
+        [
+          "material_id",
+          "uuid",
+          "PK"
+        ],
+        [
+          "owner_id",
+          "uuid",
+          "FK accounts"
+        ],
+        [
+          "blob_ref",
+          "text",
+          "immutable content object locator, private storage"
+        ],
+        [
+          "media_meta",
+          "jsonb",
+          "mime/size/dimensions/rights/purpose as needed"
+        ],
+        [
+          "cleanup",
+          "jsonb",
+          "ACTIVE/retiring reservation and verified disposed/unknown evidence; no refs admitted after retirement begins; exact enum deferred"
+        ]
+      ],
+      "why": "files may be reused, actual destruction requires protection of valid refs, not duplication",
+      "trace": [
+        "O11",
+        "O12"
+      ]
+    },
+    {
+      "id": "external_accounts",
+      "pk": [
+        "external_account_id"
+      ],
+      "columns": [
+        [
+          "external_account_id",
+          "uuid",
+          "PK"
+        ],
+        [
+          "owner_id",
+          "uuid",
+          "FK accounts"
+        ],
+        [
+          "platform_id",
+          "text",
+          "configured platform"
+        ],
+        [
+          "verified_account_key",
+          "text",
+          "verified canonical native identity; UNIQUE platform+key under single owner candidate"
+        ],
+        [
+          "link_state",
+          "text",
+          "ST14 for own↔external relationship"
+        ],
+        [
+          "identity_evidence",
+          "jsonb",
+          "minimum verified identifier/scope; no credentials"
+        ],
+        [
+          "access_restriction",
+          "jsonb",
+          "actual rights loss/cleanup scope as required"
+        ]
+      ],
+      "why": "exact verified external account identity and independently changeable connection; no persistent password/token",
+      "trace": [
+        "O13",
+        "O14",
+        "O16"
+      ]
+    },
+    {
+      "id": "external_targets",
+      "pk": [
+        "target_id"
+      ],
+      "columns": [
+        [
+          "target_id",
+          "uuid",
+          "PK"
+        ],
+        [
+          "external_account_id",
+          "uuid",
+          "FK external_accounts"
+        ],
+        [
+          "kind",
+          "text",
+          "V06"
+        ],
+        [
+          "canonical_native_key",
+          "text",
+          "validated exact native namespace including required parent/account context"
+        ],
+        [
+          "parent_target_id",
+          "uuid",
+          "nullable same-account FK when needed; validate hierarchy"
+        ],
+        [
+          "identity_evidence",
+          "jsonb",
+          "verified source and locator"
+        ],
+        [
+          "owner_id",
+          "uuid",
+          "scope FK to external_accounts; immutable within verified owner-scoped management namespace"
+        ]
+      ],
+      "why": "candidate identity-only stable anchor; canonical verified target namespace and parent, exact work FK, not shared profile value. Public unbound read does not require a target row.",
+      "trace": [
+        "O15"
+      ]
+    },
+    {
+      "id": "work_items",
+      "pk": [
+        "work_id"
+      ],
+      "columns": [
+        [
+          "work_id",
+          "uuid",
+          "PK; candidate then stable accepted reference"
+        ],
+        [
+          "owner_id",
+          "uuid",
+          "FK accounts"
+        ],
+        [
+          "lesson_id",
+          "uuid",
+          "nullable for exact non-lesson account/profile/cleanup/read purpose; verify owner"
+        ],
+        [
+          "request_ref",
+          "uuid",
+          "batch/request correlation; index; no persisted aggregate required"
+        ],
+        [
+          "external_account_id",
+          "uuid",
+          "nullable FK where external"
+        ],
+        [
+          "target_id",
+          "uuid",
+          "nullable FK for verified existing target; candidate NEW stored in target_spec"
+        ],
+        [
+          "target_spec",
+          "jsonb",
+          "EXISTING/NEW plus exact kind/parent/scope; PUBLIC read locator may be unbound; no ownership inference"
+        ],
+        [
+          "goal_key",
+          "text",
+          "exact selected goal"
+        ],
+        [
+          "phase",
+          "text",
+          "ST01"
+        ],
+        [
+          "preparation",
+          "jsonb",
+          "current exact apply values/material refs/rule/rights, necessary issues and preaccept approval; persist only if resume/verification needs"
+        ],
+        [
+          "accepted_input",
+          "jsonb",
+          "null before accept, immutable exact applied values/material refs/approval and scope once accepted"
+        ],
+        [
+          "goal_result",
+          "text",
+          "nullable before acceptance, ST03 thereafter"
+        ],
+        [
+          "effects",
+          "jsonb",
+          "per exact effect key: attempt ST02, reservation, observations, result/unknown evidence; serialized under work row"
+        ],
+        [
+          "evidence",
+          "jsonb",
+          "necessary attempts/queries/submission/observation/issues and cleanup evidence; append only for active evidence, purpose-limited retention"
+        ]
+      ],
+      "why": "fixed accepted inputs independent of changing latest, one goal per work; nested effects initially serialized; no separate preparation/version/approval/preview/status tables",
+      "trace": [
+        "O19",
+        "O24",
+        "O25",
+        "O26",
+        "O27",
+        "O28",
+        "O29",
+        "O30",
+        "O33",
+        "O34",
+        "O35",
+        "O36",
+        "O37",
+        "O38",
+        "O39",
+        "O40",
+        "O41",
+        "O43",
+        "O44",
+        "O45",
+        "O48",
+        "O21",
+        "O12"
+      ]
+    },
+    {
+      "id": "command_records",
+      "pk": [
+        "owner_id",
+        "request_key"
+      ],
+      "columns": [
+        [
+          "owner_id",
+          "uuid",
+          "FK accounts or minimized retained identity under retention policy"
+        ],
+        [
+          "request_key",
+          "text",
+          "owner scoped idempotency key"
+        ],
+        [
+          "action",
+          "text",
+          "exact internal command or evidence-required non-goal query/cleanup"
+        ],
+        [
+          "target_scope",
+          "jsonb",
+          "exact scope and optional work ref"
+        ],
+        [
+          "request_identity",
+          "jsonb",
+          "exact normalized meaning or verified digest, not duplicate full payload; owner scoped"
+        ],
+        [
+          "result",
+          "jsonb",
+          "stable command effect/receipt incl work refs; response delivery independent; no duplicate work input/result"
+        ],
+        [
+          "created_at",
+          "timestamptz",
+          "record creation"
+        ],
+        [
+          "retention_until",
+          "timestamptz",
+          "policy-dependent; no invented duration"
+        ]
+      ],
+      "why": "internal writes independent of work, response-loss recovery; reuse work evidence where sufficient; no generic log table by default",
+      "trace": [
+        "O22",
+        "O23",
+        "O37",
+        "O40",
+        "O41",
+        "O43",
+        "O44",
+        "O45"
+      ]
+    }
+  ],
+  "logical_mapping": [
+    {
+      "id": "O01",
+      "name": "자체 계정",
+      "kind": "entity",
+      "location": "accounts",
+      "storage": "stored"
+    },
+    {
+      "id": "O02",
+      "name": "자체 인증 수단",
+      "kind": "value",
+      "location": "accounts.auth_verifier_ref",
+      "storage": "stored"
+    },
+    {
+      "id": "O03",
+      "name": "인증 시도",
+      "kind": "record",
+      "location": "auth runtime / necessary command_records evidence",
+      "storage": "transient_or_minimal_record"
+    },
+    {
+      "id": "O04",
+      "name": "인증 세션",
+      "kind": "entity",
+      "location": "isolated auth runtime",
+      "storage": "temporary_only"
+    },
+    {
+      "id": "O05",
+      "name": "접근 권한",
+      "kind": "value",
+      "location": "owner/link/accepted scope + runtime authorization",
+      "storage": "derived_and_runtime"
+    },
+    {
+      "id": "O06",
+      "name": "이용 설정",
+      "kind": "value",
+      "location": "accounts.settings",
+      "storage": "stored"
+    },
+    {
+      "id": "O07",
+      "name": "레슨",
+      "kind": "entity",
+      "location": "lessons",
+      "storage": "stored"
+    },
+    {
+      "id": "O08",
+      "name": "저장본",
+      "kind": "entity_slot",
+      "location": "lessons.copies.{DRAFT,LATEST,APPLIED}",
+      "storage": "stored"
+    },
+    {
+      "id": "O09",
+      "name": "편집 문맥",
+      "kind": "transient",
+      "location": "client edit context + DRAFT metadata",
+      "storage": "transient_or_stored"
+    },
+    {
+      "id": "O10",
+      "name": "레슨 정보 항목",
+      "kind": "value",
+      "location": "lessons.copies.DRAFT/LATEST.content",
+      "storage": "stored"
+    },
+    {
+      "id": "O11",
+      "name": "자료",
+      "kind": "entity",
+      "location": "materials",
+      "storage": "stored"
+    },
+    {
+      "id": "O12",
+      "name": "자료 참조",
+      "kind": "relation",
+      "location": "canonical typed refs in lessons.copies DRAFT/LATEST/APPLIED where actually referenced and work_items.preparation/accepted_input; derived reverse lookup",
+      "storage": "nested_relation"
+    },
+    {
+      "id": "O13",
+      "name": "외부 플랫폼",
+      "kind": "entity",
+      "location": "configured platform catalog",
+      "storage": "config"
+    },
+    {
+      "id": "O14",
+      "name": "외부 계정",
+      "kind": "entity",
+      "location": "external_accounts verified identity",
+      "storage": "stored"
+    },
+    {
+      "id": "O15",
+      "name": "외부 관리 대상",
+      "kind": "entity",
+      "location": "external_targets verified identity",
+      "storage": "stored"
+    },
+    {
+      "id": "O16",
+      "name": "외부 계정 연결",
+      "kind": "relation",
+      "location": "external_accounts.link_state",
+      "storage": "relation"
+    },
+    {
+      "id": "O17",
+      "name": "레슨 관리 연결",
+      "kind": "relation",
+      "location": "lessons.target_links[target_id] with link_state and verified scope/evidence",
+      "storage": "nested_relation"
+    },
+    {
+      "id": "O18",
+      "name": "반영 항목 집합",
+      "kind": "value",
+      "location": "lessons.copies.APPLIED.targets",
+      "storage": "stored"
+    },
+    {
+      "id": "O19",
+      "name": "외부 대상 지정",
+      "kind": "value",
+      "location": "work_items.target_spec; exact public read locator may have no management target FK",
+      "storage": "stored_when_needed"
+    },
+    {
+      "id": "O20",
+      "name": "플랫폼 업무 규칙",
+      "kind": "value",
+      "location": "platform rule config/code with evidence",
+      "storage": "config"
+    },
+    {
+      "id": "O21",
+      "name": "외부 제출 건",
+      "kind": "entity",
+      "location": "work_items.evidence/submissions; native submission locator",
+      "storage": "nested_record"
+    },
+    {
+      "id": "O22",
+      "name": "요청",
+      "kind": "record",
+      "location": "command_records or work_items.request_ref",
+      "storage": "record"
+    },
+    {
+      "id": "O23",
+      "name": "명령 처리 기록",
+      "kind": "record",
+      "location": "command_records for independent command effects or exact work receipt when sufficient; single receipt authority per command",
+      "storage": "record"
+    },
+    {
+      "id": "O24",
+      "name": "업무 선택 집합",
+      "kind": "value",
+      "location": "current selection + work_items.request_ref",
+      "storage": "transient_or_relation"
+    },
+    {
+      "id": "O25",
+      "name": "개별 업무",
+      "kind": "entity",
+      "location": "work_items",
+      "storage": "stored"
+    },
+    {
+      "id": "O26",
+      "name": "업무 목표",
+      "kind": "value",
+      "location": "work_items.goal_key + target_spec",
+      "storage": "stored"
+    },
+    {
+      "id": "O27",
+      "name": "일괄 요청",
+      "kind": "record",
+      "location": "work_items.request_ref; command receipt exact accepted set",
+      "storage": "derived_group"
+    },
+    {
+      "id": "O28",
+      "name": "업무 준비 정보",
+      "kind": "value",
+      "location": "work_items.preparation (optional); accepted_input after acceptance",
+      "storage": "transient_or_stored"
+    },
+    {
+      "id": "O29",
+      "name": "검증 결과",
+      "kind": "record",
+      "location": "current validation; necessary rule/evidence in work_items",
+      "storage": "derived_or_record"
+    },
+    {
+      "id": "O30",
+      "name": "보완안",
+      "kind": "value",
+      "location": "preparation issue options",
+      "storage": "transient"
+    },
+    {
+      "id": "O31",
+      "name": "비교 결과",
+      "kind": "view",
+      "location": "compare LATEST-derived target values vs APPLIED",
+      "storage": "derived"
+    },
+    {
+      "id": "O32",
+      "name": "미리보기",
+      "kind": "view",
+      "location": "render prepared values",
+      "storage": "derived"
+    },
+    {
+      "id": "O33",
+      "name": "승인",
+      "kind": "record",
+      "location": "work_items.preparation.current_approval before acceptance; accepted_input.approval immutable after acceptance",
+      "storage": "nested_record"
+    },
+    {
+      "id": "O34",
+      "name": "실행 근거",
+      "kind": "record",
+      "location": "work_items.accepted_input",
+      "storage": "immutable_while_needed"
+    },
+    {
+      "id": "O35",
+      "name": "실행 시도",
+      "kind": "record",
+      "location": "work_items.effects and evidence",
+      "storage": "nested_record"
+    },
+    {
+      "id": "O36",
+      "name": "외부 처리 응답",
+      "kind": "record",
+      "location": "work_items.evidence or command_records.result",
+      "storage": "nested_record"
+    },
+    {
+      "id": "O37",
+      "name": "조회 처리",
+      "kind": "record",
+      "location": "work_items.evidence or command_records.result for necessary non-goal query",
+      "storage": "nested_record"
+    },
+    {
+      "id": "O38",
+      "name": "관측 사실",
+      "kind": "record",
+      "location": "immutable observation evidence in work/command; APPLIED last confirmed field references",
+      "storage": "record_and_projection"
+    },
+    {
+      "id": "O39",
+      "name": "업무 결과",
+      "kind": "record",
+      "location": "work_items.goal_result",
+      "storage": "stored"
+    },
+    {
+      "id": "O40",
+      "name": "운영 기록",
+      "kind": "record",
+      "location": "minimum work/command/cleanup evidence, no generic full log",
+      "storage": "nested_record"
+    },
+    {
+      "id": "O41",
+      "name": "문제",
+      "kind": "record",
+      "location": "work_items.evidence/issues or command_records.result",
+      "storage": "nested_record"
+    },
+    {
+      "id": "O42",
+      "name": "제공 정보",
+      "kind": "view",
+      "location": "derived UI/API view or transient input",
+      "storage": "derived_or_transient"
+    },
+    {
+      "id": "O43",
+      "name": "증거",
+      "kind": "value",
+      "location": "work_items.evidence or command_records.result; source/ref/scope/time",
+      "storage": "nested_record"
+    },
+    {
+      "id": "O44",
+      "name": "정리 대상 지정",
+      "kind": "value",
+      "location": "exact cleanup scope in command_records or accounts/lessons.deletion_gate",
+      "storage": "nested_record"
+    },
+    {
+      "id": "O45",
+      "name": "정리 처리 기록",
+      "kind": "record",
+      "location": "cleanup result command_records/work_items/material cleanup",
+      "storage": "nested_record"
+    },
+    {
+      "id": "O46",
+      "name": "모니터링 설정",
+      "kind": "value",
+      "location": "HOLD, no active storage required",
+      "storage": "disabled"
+    },
+    {
+      "id": "O47",
+      "name": "모니터링 처리",
+      "kind": "record",
+      "location": "HOLD, no active storage required",
+      "storage": "disabled"
+    },
+    {
+      "id": "O48",
+      "name": "목표 실행 단위",
+      "kind": "value",
+      "location": "work_items.effects[effect_key]",
+      "storage": "nested_value"
+    }
+  ],
+  "relationship_mapping": [
+    {
+      "id": "REL01",
+      "name": "소유",
+      "from": "O01",
+      "to": "O07",
+      "implementation": "lessons.owner_id FK"
+    },
+    {
+      "id": "REL02",
+      "name": "저장본 구성",
+      "from": "O07",
+      "to": "O08",
+      "implementation": "copies keys, no fourth kind"
+    },
+    {
+      "id": "REL03",
+      "name": "편집 기준",
+      "from": "O09",
+      "to": "O08",
+      "implementation": "draft base latest token in DRAFT metadata only if editing latest"
+    },
+    {
+      "id": "REL04",
+      "name": "정보 소속",
+      "from": "O08",
+      "to": "O10",
+      "implementation": "content paths in DRAFT/LATEST"
+    },
+    {
+      "id": "REL05",
+      "name": "자료 사용",
+      "from": "O12",
+      "to": "O11",
+      "implementation": "canonical typed refs in copies/work; same-owner validation and reverse query within short owner transaction; no second reference list"
+    },
+    {
+      "id": "REL06",
+      "name": "외부 플랫폼 귀속",
+      "from": "O13",
+      "to": "O14",
+      "implementation": "external_accounts.platform_id config validation"
+    },
+    {
+      "id": "REL07",
+      "name": "대상 귀속",
+      "from": "O13",
+      "to": "O15",
+      "implementation": "external_targets through verified external_account; canonical namespace"
+    },
+    {
+      "id": "REL08",
+      "name": "상위 대상",
+      "from": "O15",
+      "to": "O15",
+      "implementation": "parent_target_id same-account and validated kind"
+    },
+    {
+      "id": "REL09",
+      "name": "외부 계정 관리",
+      "from": "O01",
+      "to": "O14",
+      "implementation": "external_accounts.owner_id/link_state"
+    },
+    {
+      "id": "REL10",
+      "name": "외부 등록물 관리",
+      "from": "O07",
+      "to": "O15",
+      "implementation": "lessons.target_links[target_id] verified scope/link_state; independent of APPLIED"
+    },
+    {
+      "id": "REL11",
+      "name": "대상별 반영 정보",
+      "from": "O08",
+      "to": "O18",
+      "implementation": "APPLIED.targets[target_id].facts[field_scope]"
+    },
+    {
+      "id": "REL12",
+      "name": "반영 대상",
+      "from": "O18",
+      "to": "O15",
+      "implementation": "APPLIED key must refer to exact target and evidence; linked or explicitly retained historical fact; no public unbound read auto-apply"
+    },
+    {
+      "id": "REL13",
+      "name": "인증 대상",
+      "from": "O03",
+      "to": "O01",
+      "implementation": "auth evidence optional account reference"
+    },
+    {
+      "id": "REL14",
+      "name": "세션 권한",
+      "from": "O04",
+      "to": "O05",
+      "implementation": "runtime scope and verified ownership"
+    },
+    {
+      "id": "REL15",
+      "name": "선택 구성",
+      "from": "O24",
+      "to": "O25",
+      "implementation": "selection in request/prep"
+    },
+    {
+      "id": "REL16",
+      "name": "개별 목표",
+      "from": "O25",
+      "to": "O26",
+      "implementation": "one work row exact goal_key"
+    },
+    {
+      "id": "REL17",
+      "name": "일괄 구성",
+      "from": "O27",
+      "to": "O25",
+      "implementation": "request_ref + accepted command result exact work IDs"
+    },
+    {
+      "id": "REL18",
+      "name": "업무 대상",
+      "from": "O25",
+      "to": "O19",
+      "implementation": "target_spec incl exact unbound public read locator or verified target FK"
+    },
+    {
+      "id": "REL19",
+      "name": "준비 정보",
+      "from": "O25",
+      "to": "O28",
+      "implementation": "optional preparation/current"
+    },
+    {
+      "id": "REL20",
+      "name": "승인 범위",
+      "from": "O33",
+      "to": "O25",
+      "implementation": "current approval in preparation, fixed exact approval at accept"
+    },
+    {
+      "id": "REL21",
+      "name": "수락 근거",
+      "from": "O25",
+      "to": "O34",
+      "implementation": "accepted_input fixed"
+    },
+    {
+      "id": "REL22",
+      "name": "효과 구성",
+      "from": "O26",
+      "to": "O48",
+      "implementation": "effects map per work"
+    },
+    {
+      "id": "REL23",
+      "name": "시도 근거",
+      "from": "O35",
+      "to": "O48",
+      "implementation": "effects attempts evidence"
+    },
+    {
+      "id": "REL24",
+      "name": "조회 사실",
+      "from": "O37",
+      "to": "O38",
+      "implementation": "query identity and observation list within work/command evidence"
+    },
+    {
+      "id": "REL25",
+      "name": "관측 대상",
+      "from": "O38",
+      "to": "O15",
+      "implementation": "observation exact canonical target and submission scope"
+    },
+    {
+      "id": "REL26",
+      "name": "제출 대상",
+      "from": "O21",
+      "to": "O15",
+      "implementation": "native submission locator plus target"
+    },
+    {
+      "id": "REL27",
+      "name": "종료 결과",
+      "from": "O25",
+      "to": "O39",
+      "implementation": "goal_result only after accept; final aggregation derived"
+    },
+    {
+      "id": "REL28",
+      "name": "근거 참조",
+      "from": "O40",
+      "to": "O43",
+      "implementation": "evidence ref in work/command"
+    },
+    {
+      "id": "REL29",
+      "name": "문제 영향",
+      "from": "O41",
+      "to": "O25",
+      "implementation": "issue affected target/effect scope"
+    },
+    {
+      "id": "REL30",
+      "name": "요청 처리",
+      "from": "O22",
+      "to": "O23",
+      "implementation": "single owner+request key receipt or work receipt when exact authority sufficient"
+    },
+    {
+      "id": "REL31",
+      "name": "정리 범위",
+      "from": "O44",
+      "to": "O45",
+      "implementation": "owner/lesson deletion gate and cleanup evidence"
+    },
+    {
+      "id": "REL32",
+      "name": "조건부 운영",
+      "from": "O46",
+      "to": "O47",
+      "implementation": "disabled"
+    },
+    {
+      "id": "REL33",
+      "name": "정보 기준",
+      "from": "O28",
+      "to": "O08",
+      "implementation": "prepare from LATEST with actual relevant values; no permanent past revision FK"
+    },
+    {
+      "id": "REL34",
+      "name": "검증 근거",
+      "from": "O29",
+      "to": "O43",
+      "implementation": "rule_ref and evidence in preparation/accepted_input"
+    },
+    {
+      "id": "REL35",
+      "name": "표현의 원천",
+      "from": "O42",
+      "to": "O43",
+      "implementation": "derived view from exact evidence"
+    },
+    {
+      "id": "REL36",
+      "name": "승인 근거와 적용 조건",
+      "from": "O33",
+      "to": "O34",
+      "implementation": "accepted_input approval and exact frozen values"
+    },
+    {
+      "id": "REL37",
+      "name": "검증 입력",
+      "from": "O29",
+      "to": "O20",
+      "implementation": "configured rule and exact validation scope"
+    },
+    {
+      "id": "REL38",
+      "name": "실행 단위의 관측 근거",
+      "from": "O48",
+      "to": "O38",
+      "implementation": "effects observation refs"
+    }
+  ],
+  "state_mapping": [
+    {
+      "id": "ST01",
+      "subject": "개별 선택 업무 후보/수락 업무",
+      "values": [
+        "PREPARING",
+        "ACCEPTED",
+        "EXECUTING",
+        "VERIFYING",
+        "ENDED"
+      ],
+      "location": "work_items.phase"
+    },
+    {
+      "id": "ST02",
+      "subject": "수락된 개별 목표 효과(조회 업무는 조회 실행)",
+      "values": [
+        "NOT_ATTEMPTED",
+        "ATTEMPTED",
+        "UNKNOWN"
+      ],
+      "location": "work_items.effects[effect_key].attempt_verdict"
+    },
+    {
+      "id": "ST03",
+      "subject": "수락된 개별 목표 효과",
+      "values": [
+        "UNDETERMINED",
+        "CONFIRMED",
+        "FAILED",
+        "UNKNOWN",
+        "NOT_REACHED"
+      ],
+      "location": "work_items.goal_result (only accepted goal)"
+    },
+    {
+      "id": "ST04",
+      "subject": "개별 조회/관측 요청 또는 계획된 조회 단위",
+      "values": [
+        "UNDETERMINED",
+        "RETURNED",
+        "BLOCKED",
+        "ERROR",
+        "UNKNOWN",
+        "NOT_REACHED"
+      ],
+      "location": "query evidence result in work/command; no new goal for incidental read"
+    },
+    {
+      "id": "ST05",
+      "subject": "정확 외부 대상의 상태 축/정보 항목",
+      "values": [
+        "APPLICABLE",
+        "NOT_APPLICABLE",
+        "UNKNOWN"
+      ],
+      "location": "observation.applicability"
+    },
+    {
+      "id": "ST06",
+      "subject": "개별 관측 사실(외부 존재, 외부 상태 축, 정보 항목)",
+      "values": [
+        "NOT_CHECKED",
+        "PRESENT",
+        "ABSENT",
+        "UNKNOWN"
+      ],
+      "location": "observation.verdict; NOT_CHECKED may be derived"
+    },
+    {
+      "id": "ST07",
+      "subject": "정확하게 식별된 외부 제출 대상/변경안",
+      "values": [
+        "NOT_SUBMITTED",
+        "SUBMITTED",
+        "WITHDRAWN"
+      ],
+      "location": "submission observation fact value"
+    },
+    {
+      "id": "ST08",
+      "subject": "정확한 외부 심사 제출 건",
+      "values": [
+        "PENDING",
+        "APPROVED",
+        "REJECTED"
+      ],
+      "location": "review observation fact value"
+    },
+    {
+      "id": "ST09",
+      "subject": "정확 외부 대상의 특정 노출 범위",
+      "values": [
+        "VISIBLE",
+        "NOT_VISIBLE"
+      ],
+      "location": "visibility observation fact value"
+    },
+    {
+      "id": "ST10",
+      "subject": "정확 외부 상품/클래스/제공 서비스의 운영·제공 범위",
+      "values": [
+        "ACTIVE",
+        "INACTIVE"
+      ],
+      "location": "operation observation fact value"
+    },
+    {
+      "id": "ST11",
+      "subject": "자체 계정",
+      "values": [
+        "ACTIVE",
+        "DELETING",
+        "DELETED"
+      ],
+      "location": "accounts.lifecycle"
+    },
+    {
+      "id": "ST12",
+      "subject": "레슨",
+      "values": [
+        "ACTIVE",
+        "DELETING",
+        "DELETED"
+      ],
+      "location": "lessons.lifecycle"
+    },
+    {
+      "id": "ST13",
+      "subject": "레슨별 각 저장본",
+      "values": [
+        "PRESENT",
+        "ABSENT"
+      ],
+      "location": "copies key existence, not separate enum stored"
+    },
+    {
+      "id": "ST14",
+      "subject": "외부 계정 및 레슨-외부 대상의 각 관리 관계",
+      "values": [
+        "LINKED",
+        "UNLINKED"
+      ],
+      "location": "external_accounts.link_state / lessons.target_links[target_id].link_state"
+    },
+    {
+      "id": "ST15",
+      "subject": "실제로 생성된 인증 세션",
+      "values": [
+        "USABLE",
+        "UNUSABLE"
+      ],
+      "location": "isolated runtime session usage"
+    },
+    {
+      "id": "ST16",
+      "subject": "폐기 필요가 확정된 인증 세션/작업용 접근 자료",
+      "values": [
+        "PENDING",
+        "DISPOSED"
+      ],
+      "location": "runtime cleanup evidence; no secret stored"
+    }
+  ],
+  "copy_contract": {
+    "DRAFT": {
+      "content": "unified instructor/lesson/material refs/platform overrides; incomplete allowed",
+      "metadata": "draft base_latest_token if based on existing latest; draft token separate, rotates even on absence",
+      "writer": "user or auto-save"
+    },
+    "LATEST": {
+      "content": "explicit confirmed information; valid internal data may be incomplete for external work",
+      "writer": "explicit save; preserves APPLIED; DRAFT removal only if explicit contract and exact saved draft confirmed"
+    },
+    "APPLIED": {
+      "content": "targets map by verified target_id; facts map by exact scope and field; last_confirmed {value or confirmed absence, evidence_ref, confirmed_at}, latest observation {applicability, verdict, observed_at, evidence_ref} if distinct",
+      "writer": "independent observed exact fact only; no approval-to-applied copy"
+    }
+  },
+  "minimality": [
+    {
+      "relation": "accounts",
+      "decision": "retain",
+      "reason": "독립 계정과 소유권/인증/삭제 기준. 모든 소유 데이터의 짧은 직렬화 기준으로도 사용.",
+      "counterpoint": "계정과 레슨 결합 시 복수 레슨에서 소유권 중복, 계정 단독 생애주기 표현 불편."
+    },
+    {
+      "relation": "lessons",
+      "decision": "retain",
+      "reason": "승인된 A안. 안정 ID, 생애주기와 3종 독립 JSON 키.",
+      "counterpoint": "카피/프로필/버전 전용 관계는 제외."
+    },
+    {
+      "relation": "materials",
+      "decision": "retain",
+      "reason": "불변 원문과 소유/삭제 예약, 여러 레슨/업무에서 참조 가능.",
+      "counterpoint": "레슨 내부에 실제 파일 복제 시 비용 및 참조 보호 어려움. 링크만 있는 외부 URL은 원문 테이블 강제하지 않음."
+    },
+    {
+      "relation": "external_accounts",
+      "decision": "retain",
+      "reason": "플랫폼과 검증 계정의 동일성, 별도 연결/권한, 경합 범위. 외부 인증 비밀 저장 안 함.",
+      "counterpoint": "계정 JSON 내 포함도 가능하나 검증된 외부 계정의 UNIQUE/참조 및 독립 연결이 필요한 후보."
+    },
+    {
+      "relation": "external_targets",
+      "decision": "retain_candidate",
+      "reason": "정확 외부 대상의 식별/상위 범위/고유키/권리와 여러 레슨·업무의 안정된 참조. 내용 저장 없음.",
+      "counterpoint": "자연키 반복 또는 외부 계정 내 대상 맵도 가능. 실제 ID/namespace 미확인과 조회/권한/수락 제약을 확인한 뒤 분리 필요성을 재평가."
+    },
+    {
+      "relation": "lesson_targets",
+      "decision": "merge_candidate",
+      "reason": "레슨 자체에 target_links 객체로 관리 관계/증거를 포함. APPLIED와 독립, 대상 ID별 정확 관계.",
+      "counterpoint": "JSONB 참조의 FK 대신 같은 owner 직렬화·소유/대상/관계 검증·보존 계약 필요. 인덱스/역조회/권한 시험 실패 시 관계 테이블 복귀."
+    },
+    {
+      "relation": "work_items",
+      "decision": "retain",
+      "reason": "독립 목표/업무 승인과 수락, 진행 및 관측, 레슨 수정 후에도 고정값 유지.",
+      "counterpoint": "레슨 JSON에 포함하면 독립 조회/수락/보존/비레슨 업무 및 삭제 경합 부담."
+    },
+    {
+      "relation": "command_records",
+      "decision": "retain",
+      "reason": "업무 없는 저장·폐기·연결/삭제 명령 및 중복 방지의 독립 식별과 atomic receipt.",
+      "counterpoint": "모든 내부 저장을 업무로 바꾸거나 레슨 JSON에 무제한 영수증 넣는 방식은 의미/삭제/보존 결합. 업무 기록과 payload 복제 금지."
+    },
+    {
+      "relation": "material_refs",
+      "decision": "merge_candidate",
+      "reason": "자료 사용은 copies와 유효 업무 preparation/accepted_input의 정확 material_refs 목록을 정본으로 유지. 전체 유효 참조를 필요 시 역조회.",
+      "counterpoint": "FK/참조 검사와 파기 예약이 동일 소유자 직렬화 경계에서 수행되어야 함. 성능·권한/직접 쓰기·백업/파기 검증 실패 시 독립 관계로 복귀."
+    }
+  ],
+  "constraints": [
+    "PK lessons.lesson_id, owner stable; copies object only allowed keys; absent is not {}, present object not null",
+    "first valid save creates lesson and initial tokens atomically; DRAFT/LATEST independent; no auto deletion when empty",
+    "DRAFT/LATEST tokens not content history, rotate on meaningful writes and removal; keep absent-state token; comparison+patch in one transaction; on commit check exact draft and latest base if relevant; no-change handling keeps existing common contract until IF decision",
+    "Patch current row in transaction using path-scoped JSONB updates; no full stale copies overwrite; APPLIED update with row lock/current facts and exact scope/order evidence; no APPLIED token by default",
+    "Target identity unique in verified namespace (external_account_id,kind,canonical_native_key); target relation distinct from copy; no native ID guessed; external account unlink does not remove target/last confirmed values",
+    "Never persist external passwords, OTP, cookies/session/Grant secrets; isolated runtime only, disposal evidence without secret; no monitoring activation",
+    "Short owner transaction gate: lock accounts row first for own-data changes, save/accept/link/cleanup reservation and reference changes; verify account lifecycle and exact active gate, then relevant rows in stable order. All mutation paths including cleanup must obey one gateway or equivalent proven DB procedure; rollback all on failure. Do not hold DB locks across browser/file/network I/O. Measure same-owner contention and scope. Actual PostgreSQL locking not tested.",
+    "JSON target_links refs must point to verified same-owner external target/account with permitted scope; existing unlinked historical APPLIED values can remain under retention rule; external target purge blocked while needed links/work/observations exist. No unbounded multi-lesson sharing assumption. Public read may be unbound; do not infer owner or link.",
+    "External effect admission: exact target/parent/NEW candidate scope conflict predicate under owner gate; durable reservation/unknown state before external boundary. Distinct effects allowed when independent; exact rights revalidated at start, loss blocks further effect. Scope ambiguity HOLD; no auto external retry.",
+    "Canonical material refs in each copy and necessary current preparation/accepted input with path/role; verify same owner, existence, usable immutable bytes, publication/approval scope. Reverse query all valid current refs at deletion reservation under same owner lock; reject new refs after reserve; only actual disposal proof clears pending. Use indexed exact predicates, not heuristic string search. No separate duplicated material_refs relation in candidate; DB enforcement/permissions and scan cost must be tested.",
+    "Command record owner+request_key unique and stable semantics; internal effect+receipt atomic. Work payload/result authoritative in work_items. Batch receipt exact work refs and stable outcome. No duplicate work full content in receipt. Unknown or expired receipt cannot authorize replay; actual retention policy HOLD.",
+    "Account/lesson deletion gate scope distinct from lifecycle, exact conflicting new acceptances blocked before deletion acceptance; no new conflicting refs, protect fixed work and actual permission loss immediate. DELETING until required cleanup proof. No auto external deletion. Retained tombstone/evidence only purpose-limited; purge only after safe reference cleanup."
+  ],
+  "verification_scope": {
+    "concepts": 48,
+    "relations": 38,
+    "states": 16,
+    "stories": 48,
+    "platform_work_rows": 28,
+    "goals": 34
+  },
+  "limits": [
+    "7 relations are preferred comparison candidate, not approved physical schema",
+    "JSONB references do not have ordinary FK enforcement: restricted writer gateway + owner-lock transaction required, PostgreSQL proof and performance pending",
+    "External target identity/permissions/support, same-owner concurrency, retention policy, credential provider, interface contracts pending; no real external work",
+    "If reverse lookup or constraints cannot be guaranteed with JSONB, restore only necessary relation tables; independent A lesson row retained"
+  ],
+  "prior_model": {
+    "ref": "304fc64c8e0d09a1b06f02d009e527c538a516b1",
+    "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-independent-data-model.json"
+  },
+  "review_repairs": [
+    {
+      "id": "V01",
+      "finding": "외부 계정 연결 없는 공개 조회에서 external_targets 등록/관리 관계를 요구할 위험",
+      "resolution": "READ의 PUBLIC 경로는 target_spec의 검증된 공개 locator/범위로 수행 가능; target_id/external_account_id nullable. 관리 연결/반영값/소유권 생성 없음. 공개 locator가 실제 정확 관리 대상과 연결되는 것은 별도 증거 및 명시 연결 후.",
+      "refs": [
+        "US24",
+        "US34",
+        "O19",
+        "O37",
+        "C02",
+        "C05"
+      ],
+      "status": "design_corrected"
+    },
+    {
+      "id": "V02",
+      "finding": "승인 근거를 accepted_input에만 두면 수락 전 승인 및 변경 판정 표현 누락",
+      "resolution": "preparation에 현재 실제 적용값, 대상/효과, 규칙/권리 검증, 명시 승인 범위를 보존 가능. 준비 결과/승인 유효 조건이 바뀐 영향 목표만 무효화. 정확 값·범위·조건 비교 및 수락 원자 경계에서 accepted_input 고정, 이후 편집본/최신본과 독립. 순수 조회/내부 저장에 외부 변경 승인 요구 금지.",
+      "refs": [
+        "US28",
+        "US29",
+        "US30",
+        "C04"
+      ],
+      "status": "design_corrected"
+    },
+    {
+      "id": "V03",
+      "finding": "계정 삭제 사전 제한, 자료 파기와 참조 추가/업무 수락의 경합 및 lock order 미정",
+      "resolution": "계정/레슨의 삭제 사전 gate를 정확 범위로 저장. 모든 소유 데이터의 변경/수락/자료 참조 추가·제거/파기 예약은 동일 계정 행의 짧은 DB 직렬화 경계에서 검사와 변경을 한 트랜잭션으로 처리. 외부 I/O 동안 잠금 유지 금지; 실제 권한 상실 즉시 차단, 수락 업무의 필요한 근거 보호, 필수 정리 불명 DELETING 유지. 물리 파일 삭제는 참조 없음 검증→삭제 예약→외부 파일 삭제→정확 완료/불명 확인, 예약된 자료의 새 참조 금지.",
+      "refs": [
+        "US09",
+        "US45",
+        "US47",
+        "US48",
+        "C06",
+        "C07"
+      ],
+      "status": "design_corrected_pending_db_test"
+    },
+    {
+      "id": "V04",
+      "finding": "레슨별 관측값 독립 저장과 실제 공유 외부 대상의 정확 동일성/관계/경합 혼동 가능",
+      "resolution": "외부 정확 대상 식별 anchor는 값의 공유 저장소가 아님. 관리 연결은 lessons.target_links JSONB에서 독립 표현, APPLIED 유무와 독립. 대상 범위/권한/공유 영향 검증 후 연결. 동일한 정확 관측 근거의 범위·순서가 확인된 관련 연결에만 APPLIED 반영 가능. 과거/순서 불명 관측은 확인값 보존. 동일 외부 대상/상위 범위의 겹치는 효과는 경합 차단, 확인 불명 미해소 시 새 쓰기 금지.",
+      "refs": [
+        "US25",
+        "US31",
+        "US39",
+        "US41",
+        "US46",
+        "C02",
+        "C05"
+      ],
+      "status": "design_corrected_pending_db_test"
+    },
+    {
+      "id": "V05",
+      "finding": "내부 명령 영수증과 업무 입력/결과 중복 저장, 동일 키 처리 권위 모호",
+      "resolution": "독립 내부 쓰기/일괄 수락의 owner+request_key command record를 필요한 경우 단일 재확인 원천으로 사용. 업무 자체 정보는 work_items만 보유, 영수증은 명령 효과 및 안정된 결과 참조와 필요한 응답 스냅샷만 보존. 동일 키 상이 의미는 기존 결과 불변. 가입 전 명령은 인증 제공자의 검증된 등록 문맥으로 별도 처리; 미생성 owner FK를 가정하지 않음. 세부 영수증 만료·가입 절차 HOLD.",
+      "refs": [
+        "US01",
+        "US14",
+        "US30",
+        "C07"
+      ],
+      "status": "design_corrected"
+    }
+  ],
+  "validation_status": {
+    "field_group_coverage": 243,
+    "table_candidates": 7,
+    "actual_postgresql": "NOT_RUN",
+    "reference_model": "next"
+  }
+}

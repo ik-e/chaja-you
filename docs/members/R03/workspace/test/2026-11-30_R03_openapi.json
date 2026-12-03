@@ -161,7 +161,7 @@
     "/v1/lessons/{lesson_id}/draft": {
       "put": {
         "operationId": "saveDraft",
-        "summary": "현재 초안 저장. 새 레슨은 호출자가 만든 UUID lesson_id와 base_revision=0, draft_generation=0으로 호출. 같은 키 재전송은 같은 결과, 같은 키 다른 내용은 409 IDEMPOTENCY_CONFLICT, 이미 있는 내 레슨에 0/0이면 409 STALE_REVISION, 다른 소유자의 ID면 404(존재 비노출, 새 UUID 생성)",
+        "summary": "현재 초안 저장. 새 레슨은 호출자가 만든 UUID lesson_id와 base_revision=0, draft_generation=0으로 호출. 같은 키 재전송은 같은 결과, 같은 키 다른 내용은 409 IDEMPOTENCY_CONFLICT, 이미 있는 내 레슨에 0/0이면 409 STALE_REVISION, 다른 소유자의 ID면 404(존재 비노출, 새 UUID 생성) 응답 유실 규칙: 서버 세대가 요청 세대+1이고 정규화한 내용이 같으면 추가 쓰기 없이 현재 초안을 200으로 반환한다. 세대가 다르고 내용도 다르면 409 STALE_REVISION(conflicts는 draft_generation의 expected/current)이며 서버 초안은 바뀌지 않는다.",
         "parameters": [
           {
             "in": "path",
@@ -193,12 +193,19 @@
                   "content": {
                     "type": "object",
                     "description": "원문·첨부 참조·정규 사실. 필드 구조는 R02 레슨 콘텐츠 계약을 따른다."
+                  },
+                  "save_token": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "description": "새로 저장할 때 필수(1~64자). 토큰이 없던 예전 초안은 읽을 수 있고 다음 저장이 성공할 때 채워진다(R02 TASK-060 차이 1 수용)."
                   }
                 },
                 "required": [
                   "base_revision",
                   "draft_generation",
-                  "content"
+                  "content",
+                  "save_token"
                 ],
                 "additionalProperties": false
               }
@@ -721,7 +728,7 @@
             }
           },
           "409": {
-            "description": "버전·세대·키·승인 범위 충돌",
+            "description": "버전·키·영향 범위 충돌(STALE_REVISION, IDEMPOTENCY_CONFLICT, APPROVAL_INVALID) 또는 이미 삭제 요청이 접수된 레슨의 새 작업(INVALID_PHASE)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1526,7 +1533,7 @@
           },
           "has_open_draft": {
             "type": "boolean",
-            "description": "STALE_REVISION 응답 시점에 서버에 열린 초안이 있는지"
+            "description": "STALE_REVISION 응답 시점에 서버에 열린 초안이 있는지. 확정이나 삭제로 닫힌 초안이면 false이며 화면은 복원을 안내하지 않는다(R02 차이 2 수용)."
           },
           "reason": {
             "type": "string",
@@ -1605,6 +1612,15 @@
             ],
             "minLength": 1,
             "description": "편집 객체 ID(TERM-DELTA OBJ.NEW_EDIT/OBJ.EXISTING_EDIT의 owner+edit_id). 서버가 첫 임시저장에서 발급. 열린 초안이 없을 때의 편집 기준 응답에서는 null"
+          },
+          "save_token": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "클라이언트가 저장 시도마다 만드는 식별값. 영수증이 아니며 초안에 마지막 값 하나만 남는다. 응답이 끊긴 뒤 재조회한 초안이 내 이전 저장인지 다른 화면의 저장인지 구분하는 데만 쓴다."
           }
         },
         "required": [
@@ -1612,7 +1628,8 @@
           "base_revision",
           "draft_generation",
           "content",
-          "edit_id"
+          "edit_id",
+          "save_token"
         ],
         "additionalProperties": false
       },
@@ -1746,7 +1763,7 @@
       },
       "Impact": {
         "type": "object",
-        "description": "blockers가 1개 이상이면 관리 종료 불가(409 INVALID_PHASE). affected_refs는 종료와 함께 처리되는 대상의 안내용",
+        "description": "blockers는 호환을 위해 남긴 필드이며 12/02 R02 안건 2 수용 이후 항상 빈 배열이다. 진행 중인 등록(active_registration)은 삭제를 거절하는 사유가 아니라 affected_refs로 안내한다(요청을 접수하면 새 작업만 막고 결과 확인은 유지, 30일 보존). affected_refs: active_registration은 결과 확인·보완이 계속된다 / unaccepted_registration은 조회는 유지되지만 수락할 수 없게 된다 / open_draft는 닫혀 보이지 않게 된다 / external_post는 삭제되지 않는다(외부 공고 삭제는 별도 기능). impact_ref는 영향이 달라졌는지 확인하는 값이며 달라졌으면 409 APPROVAL_INVALID로 다시 검토한다.",
         "properties": {
           "impact_ref": {
             "type": "string",
@@ -1828,15 +1845,159 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          "effect_kind": {
+            "type": "string",
+            "enum": [
+              "submitted",
+              "saved",
+              "published",
+              "added",
+              "refreshed",
+              "approved",
+              "activated"
+            ],
+            "description": "접수(submitted)·승인(approved)·공개(published)·저장(saved)·추가(added)·갱신(refreshed)·신청 가능/운영 중(activated)은 서로 다른 효과다. added는 기존 프로필·목록에 대상이 새로 생긴 것(숨고 서비스, 프람피 분야, 탈잉 일정), refreshed는 기존 게시물의 노출 갱신(뮬 최신글 올리기), approved는 플랫폼 심사 승인, activated는 외부에서 실제로 신청·이용 가능한 상태(탈잉 신청 가능)다. 한 효과의 confirmed가 다른 효과를 뜻하지 않는다(접수≠승인≠공개, 추가≠설정 저장). 목표가 여러 효과를 요청했다면 요청한 효과가 각각 confirmed여야 목표가 confirmed다."
+          },
+          "unknown_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "response_lost",
+              "evidence_insufficient",
+              "lookup_failed",
+              null
+            ],
+            "description": "effect=unknown일 때만 값을 가진다."
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EvidenceBinding"
+            },
+            "description": "observation_refs와 같은 관측을 바인딩 정보와 함께 나타낸다."
+          },
+          "access": {
+            "$ref": "#/components/schemas/AccessState"
+          },
+          "fenced": {
+            "type": "boolean",
+            "description": "effect=unknown인 동안 true. 같은 효과 키의 외부 쓰기·자동 재시도·같은 request_key 재전송이 모두 차단된다. 읽기 조회만 허용."
           }
         },
         "required": [
           "target_id",
           "last_observed_at",
           "effect",
-          "observation_refs"
+          "observation_refs",
+          "effect_kind",
+          "unknown_reason",
+          "evidence",
+          "access",
+          "fenced"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "effect": {
+                  "const": "confirmed"
+                }
+              },
+              "required": [
+                "effect"
+              ]
+            },
+            "then": {
+              "properties": {
+                "evidence": {
+                  "type": "array",
+                  "minItems": 1,
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "attempt_linked": {
+                        "const": true
+                      },
+                      "account_ref": {
+                        "type": "string"
+                      },
+                      "target_id": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "attempt_linked",
+                      "account_ref",
+                      "target_id"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "effect": {
+                  "const": "unknown"
+                }
+              },
+              "required": [
+                "effect"
+              ]
+            },
+            "then": {
+              "properties": {
+                "unknown_reason": {
+                  "type": "string"
+                },
+                "fenced": {
+                  "const": true
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "unknown_reason": {
+                  "type": "null"
+                },
+                "fenced": {
+                  "const": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "access": {
+                  "properties": {
+                    "account_check": {
+                      "const": "mismatched"
+                    }
+                  },
+                  "required": [
+                    "account_check"
+                  ]
+                }
+              },
+              "required": [
+                "access"
+              ]
+            },
+            "then": {
+              "properties": {
+                "effect": {
+                  "const": "not_attempted"
+                }
+              }
+            }
+          }
+        ]
       },
       "ExpiredReceipt": {
         "type": "object",
@@ -1920,12 +2081,17 @@
                   "not_reached": {
                     "type": "integer",
                     "minimum": 0
+                  },
+                  "failed": {
+                    "type": "integer",
+                    "minimum": 0
                   }
                 },
                 "required": [
                   "confirmed",
                   "unknown",
-                  "not_reached"
+                  "not_reached",
+                  "failed"
                 ],
                 "additionalProperties": false
               }
@@ -2024,8 +2190,10 @@
               "confirmed",
               "unknown",
               "not_reached",
+              "failed",
               null
-            ]
+            ],
+            "description": "종료된 수락 목표의 판정. confirmed=필요한 증거 충족, failed=시도했고 독립 관측으로 미달성이 입증됨, not_reached=시도하지 않았거나 부분 효과도 없음이 입증됨, unknown=근거 부족(failed·not_reached로 승격하지 않는다). 독립 설계 v0.11 A17 FAILED 분리 수용."
           },
           "last_observed_at": {
             "type": [
@@ -2183,7 +2351,8 @@
               "unaccepted_registration",
               "open_draft",
               "external_post"
-            ]
+            ],
+            "description": "active_registration: 수락 후 아직 종료되지 않았거나 결과가 열려 있는 등록. 삭제를 막지 않는다."
           },
           "ref": {
             "type": "string",
@@ -2250,6 +2419,16 @@
           "confirmed_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "target_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "같은 계정에서 확인된 정확한 외부 상품·클래스·서비스·게시물 ID. 같은 레슨에 같은 종류 상품이 둘이어도 이 값으로 구분한다(R02 차이 3 수용)"
+          },
+          "account_ref": {
+            "type": "string",
+            "minLength": 1,
+            "description": "검증된 외부 계정 참조. 같은 상품이 다른 계정으로 오면 ACCOUNT_MISMATCH로 거절한다"
           }
         },
         "required": [
@@ -2258,9 +2437,156 @@
           "registration_id",
           "lesson_revision",
           "values",
-          "confirmed_at"
+          "confirmed_at",
+          "target_id",
+          "account_ref"
         ],
         "additionalProperties": false
+      },
+      "EvidenceBinding": {
+        "type": "object",
+        "description": "독립 관측 한 건이 이번 시도의 효과 근거가 되는지 나타낸다. attempt_linked가 true이고 계정·대상이 있어야 confirmed 근거가 된다. 목록 표시·임시저장 표시·기존 유사 글·이전 심사 이력은 false로 남기고 판정은 unknown이다.",
+        "properties": {
+          "observation_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "account_ref": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "description": "검증된 외부 계정 참조"
+          },
+          "target_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "description": "정확한 외부 대상 ID(상품·클래스·서비스·게시물)"
+          },
+          "attempt_linked": {
+            "type": "boolean",
+            "description": "제출 전 기록 대조 또는 이번 요청에 귀속되는 알림으로 이번 시도와 연결됨"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "observation_ref",
+          "account_ref",
+          "target_id",
+          "attempt_linked",
+          "source",
+          "observed_at"
+        ],
+        "additionalProperties": false
+      },
+      "AccessState": {
+        "type": "object",
+        "description": "계정 확인과 작업 권한 확인, 접근 차단과 세션 폐기 확인은 각각 독립된 판정이다. 판정은 세션 세대에 묶이며 세대가 바뀌면 무효다. 비밀값은 담지 않는다.",
+        "properties": {
+          "session_generation": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "account_check": {
+            "type": "string",
+            "enum": [
+              "matched",
+              "mismatched",
+              "unverified"
+            ]
+          },
+          "work_permission": {
+            "type": "string",
+            "enum": [
+              "granted",
+              "denied",
+              "unverified",
+              "not_applicable"
+            ]
+          },
+          "access_block": {
+            "type": "string",
+            "enum": [
+              "blocked",
+              "not_blocked"
+            ]
+          },
+          "session_revoke": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "pending",
+              "failed",
+              "not_started"
+            ]
+          }
+        },
+        "required": [
+          "session_generation",
+          "account_check",
+          "work_permission",
+          "access_block",
+          "session_revoke"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "account_check": {
+                  "const": "mismatched"
+                }
+              },
+              "required": [
+                "account_check"
+              ]
+            },
+            "then": {
+              "properties": {
+                "work_permission": {
+                  "const": "not_applicable"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "session_revoke": {
+                  "enum": [
+                    "confirmed",
+                    "pending",
+                    "failed"
+                  ]
+                }
+              },
+              "required": [
+                "session_revoke"
+              ]
+            },
+            "then": {
+              "properties": {
+                "access_block": {
+                  "const": "blocked"
+                }
+              }
+            }
+          }
+        ]
       }
     }
   }

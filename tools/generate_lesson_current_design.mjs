@@ -111,6 +111,11 @@ function applyOperationalPhase(files, state, baselinePhase, activeDesignTasks) {
  let md=files[mp];
  md=md.replace("## 1. 현행 적용 우선순위","## 현재 단계 및 활성 작업\n\n"+link(state.active_phase_intent_ref,state.active_phase_intent_id)+" · "+link("CURRENT.md","실제 작업 상태")+"\n\n"+tbl+"\n\n이전 구현 기준선은 참고·이력 및 영향 검토용으로 보존하며 현재 실행 배정으로 사용하지 않는다. 아래 요구사항/결정/시험/패키지의 연결은 기존 기준선에 대한 추적이다.\n\n## 1. 이전 구현 기준선의 적용 기록");
  md=md.replace("## 5. 현재 담당별 작업","## 5. 이전 구현 패키지 (보류)").replace(/^\| 담당별 상세 설계·작업 .*$/m,line=>line.replace("담당별 상세 설계·작업","이전 구현 패키지").replace("TASK 배정","보류·근거 보존").replace("담당자 PLAN/수신/착수 및 일정 별도 확인","현재 활성 배정이 아님. 재개는 R01 판단."));
+ index.trace_semantics.design_usage="Historical 11/24–26 implementation baseline trace only; active phase/task links are operational navigation. Current design references: docs/artifacts/state/current.json#/reference_navigation. Preserve explicit reused invariants and historical evidence; not current detailed contract or execution approval.";
+ md=md.replace("# 레슨 등록 지원 서비스 · 현행 설계 기준\n\n> 기존 정본에서 생성한 현재 적용 인덱스. 별도 설계 정본·승인·업무 배정이 아니다.\n\n[AI용 현행 인덱스](CURRENT-DESIGN.json)","# 레슨 등록 지원 서비스 · 이전 구현 기준선 추적\n\n> 11/24–26 설계와 구현의 재현·비교용 생성 인덱스. 아래 활성 Phase/TASK 연결만 현재 운영 상태를 나타낸다. 기존 계약·채택 이력은 현행 상세 설계나 실행 승인을 대체하지 않는다. [현행 설계 자료](../README.md)에서 현재 적용 기준을 확인한다. 파일명은 기존 참조 호환을 위해 유지한다.\n\n[AI용 이전 구현 인덱스](CURRENT-DESIGN.json)");
+ md=md.replace("| 계층 | 현행 상태 | 정본 | 읽기 뷰 / 주의 |","| 계층 | 당시 상태/현행 연결 | 정본 | 읽기 뷰 / 주의 |");
+ md=md.replace("과거 CS 원본 상태는 보존하고 채택 기록으로 현행 적용을 판정한다. IB 영향 관계는 기존 계약 탐색용이며 신규 업무·수용 기준·검증 승격이 아니다.","과거 CS 원본 상태와 당시 채택 기록을 보존한다. 현재 적용은 현행 공통/상세 설계와 명시 유지된 승인 범위를 따른다. IB 영향 관계는 기존 계약 탐색용이며 신규 업무·수용 기준·검증 승격이 아니다.");
+ md=md.replace("| 논리 결정 | 현행 적용 | 선행 결정 | 관련 IB | 관련 TASK |","| 논리 결정 | 당시 적용 | 선행 결정 | 관련 IB | 관련 TASK |");
  files[jp]=JSON.stringify(index,null,2)+"\n";files[mp]=md;return files;
 }
 

@@ -1,0 +1,718 @@
+{
+  "schema_version": 1,
+  "id": "R01-IO-COMPOSITION-AUDIT-V03",
+  "date": "2026-12-03",
+  "status": "CHANGE_REQUIRED_BEFORE_ADOPTION",
+  "owner": "R01",
+  "task_ref": "TASK-058",
+  "reviewed_ref": "f2816e1efab5c449abd1ea99c7382c035d2a340d",
+  "rb03": "d81081486b7f14b277c367d5b1fdac882022b247",
+  "sources": {
+    "schema": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/internal-io-v03.schema.json",
+      "ref": "f2816e1efab5c449abd1ea99c7382c035d2a340d",
+      "blob": "368b56a2047bdfdf573a9f6f93c7f73d61f1700b"
+    },
+    "reference_checker": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/verify-relations-v03.cjs",
+      "ref": "f2816e1efab5c449abd1ea99c7382c035d2a340d",
+      "blob": "4a96acf3f6ef1108105089e91740506fa5a516f9"
+    },
+    "canonical_contract": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/contract-v03.json",
+      "ref": "d81081486b7f14b277c367d5b1fdac882022b247",
+      "blob": "1e0a129e95b4fcf3caf5c8433143e339503eacd0"
+    },
+    "canonical_exchange": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/exchange-v03.json",
+      "ref": "d81081486b7f14b277c367d5b1fdac882022b247",
+      "blob": "69d749e6a46e54244c3461a6e1d8306b81df94b1"
+    },
+    "prior_fixtures": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/internal-io-fixtures-v01.json",
+      "ref": "f2816e1efab5c449abd1ea99c7382c035d2a340d",
+      "blob": "5141a1fae6696b36acce231e4cbfb2479fbbf3e7"
+    },
+    "composition_fixtures": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/composition-fixtures-v01.json",
+      "ref": "f2816e1efab5c449abd1ea99c7382c035d2a340d",
+      "blob": "c923a8176710a18aa15b9972fffb5b8ea95247d4"
+    },
+    "prior_audit_fixtures": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/semantic-audit-fixtures-v02.json",
+      "ref": "f2816e1efab5c449abd1ea99c7382c035d2a340d",
+      "blob": "d35a593fd43455c30c378c2d9ef18ef9b9b70d51"
+    }
+  },
+  "counts": {
+    "new_cases": 35,
+    "positive_controls": 13,
+    "negative_counterexamples": 22,
+    "shape_valid_cases": 35,
+    "prior_checks": 108,
+    "poststate_controls": 2,
+    "groups": 8,
+    "priority": {
+      "critical": 3,
+      "high": 5
+    },
+    "classification": {
+      "RELATION_GAP": 16,
+      "UNTESTED_LIVE_GUARD": 3,
+      "POSTSTATE_COMPOSITION_GAP": 1,
+      "TRUST_CONTEXT_CONTRADICTION": 2
+    }
+  },
+  "groups": [
+    {
+      "id": "G01",
+      "priority": "HIGH",
+      "name": "I2 source and rule composition",
+      "cases": [
+        "C01",
+        "C02",
+        "C03",
+        "C04"
+      ],
+      "classification": "RELATION_GAP",
+      "basis": "U09-01/05; U10-03",
+      "finding": "preparePair checks existence of LATEST/basis but not exact lesson/profile/revision/equivalence, applicable rule key, or live preaccept phase without edit.",
+      "required": "Exact current AC03 snapshot and AC04 rule; bind basis to source; retained basis requires original preparation + qualified current semantic equivalence; accepted input frozen."
+    },
+    {
+      "id": "G02",
+      "priority": "CRITICAL",
+      "name": "I4 accepted/verification/discovery request correlation",
+      "cases": [
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09"
+      ],
+      "classification": "RELATION_GAP",
+      "basis": "U07/A22; U11-04",
+      "finding": "access only tests route kind for reads; frozen query, owner, operation, prior triple, discovery account can mismatch. V0.2 CE14 negative semantic case not included in V0.3 relation rerun.",
+      "required": "Discriminated accepted READ vs verification READ, exact frozen/authorized query, same owner/environment/current context, exact effect/standalone scope, qualified route and state."
+    },
+    {
+      "id": "G03",
+      "priority": "CRITICAL",
+      "name": "S-FENCE → I4 live egress",
+      "cases": [
+        "C10",
+        "C11",
+        "C12"
+      ],
+      "classification": "UNTESTED_LIVE_GUARD",
+      "basis": "U06-05; U11-02",
+      "finding": "Existing access guard has no live context input, so expiry/replay/revocation scenarios are not tested by it. Prose already requires live exclusive gate; not proof that design authorizes a second send.",
+      "required": "Explicit live authorization relation consuming fresh exclusive gate once; current time/access/gen/lease/permit/digest, exact request and fence; response loss/replay never send; actual runtime owner test required."
+    },
+    {
+      "id": "G04",
+      "priority": "CRITICAL",
+      "name": "I4 request → response correlation on all outcomes",
+      "cases": [
+        "C13",
+        "C14",
+        "C15",
+        "C16"
+      ],
+      "classification": "RELATION_GAP",
+      "basis": "U11-04/05",
+      "finding": "execution returns true before correlation for unknown outcomes. A wrong goal/dispatch/query/variant still passes reference guard.",
+      "required": "Always validate variant, request scope/dispatch/query/receipt including unknown/error; missing effect proof can retain UNKNOWN but cannot attach to foreign request."
+    },
+    {
+      "id": "G05",
+      "priority": "HIGH",
+      "name": "I5 accepted plan and exact post-state composition",
+      "cases": [
+        "C17",
+        "C18",
+        "C19"
+      ],
+      "classification": "RELATION_AND_POSTSTATE_GAP",
+      "basis": "U10-03; U11-02/04; CP-07; Store_goal_state",
+      "finding": "READ known attempt downgraded, mutation without required effect accepted, terminal proposal can leave optional effect undetermined. PS01 literal projection fails canonical store; PS02 independent unresolved optional effect/claim fits shape.",
+      "required": "Preserve known attempt/occurrence; at least one required effect; compute/check exact effective post-state including all effect dispositions before terminal commit, not blanket release. Explicitly qualify changes and preserve partial results."
+    },
+    {
+      "id": "G06",
+      "priority": "HIGH",
+      "name": "I5 original vs new followup scope",
+      "cases": [
+        "C20"
+      ],
+      "classification": "TRUST_CONTEXT_CONTRADICTION",
+      "basis": "U12 J-015/016/017",
+      "finding": "Caller-provided followup equal to asserted qualified context with foreign owner can pass; real correct resolver would reject. This is missing executable resolver/identity invariant, not proof of real cross-owner access.",
+      "required": "Verify original and new same owner/env, exact original query/effect/target/account/binding/path, new distinct query, only original eligible unresolved judgment, no replay/reopen."
+    },
+    {
+      "id": "G07",
+      "priority": "HIGH",
+      "name": "I3 safety response → access/cleanup proof",
+      "cases": [
+        "C21"
+      ],
+      "classification": "RELATION_GAP",
+      "basis": "U06-05; A30",
+      "finding": "Matching safety envelope accepts evidence for unrelated access/generation; raw candidate must not become qualified state transition.",
+      "required": "Per-occurrence exact access/generation/env/owner/scope and independent qualified proof; fence immediately, cleanup pending until disposal verified; quarantine unrelated raw evidence."
+    },
+    {
+      "id": "G08",
+      "priority": "HIGH",
+      "name": "I5 → S-SETTLE current frozen snapshot",
+      "cases": [
+        "C22"
+      ],
+      "classification": "TRUST_CONTEXT_CONTRADICTION",
+      "basis": "TX04A",
+      "finding": "Reference guard compares accepted/prior but does not consume current selection context. Correct canonical generation/selection resolver should reject mismatch; injected conflicting context illustrates missing check, not product exploit.",
+      "required": "Compare authoritative selection and generation, accepted input, prior state, completion/rule, exact evidence and current scope under lock; return precise unchanged/commit/reject/unknown relation."
+    }
+  ],
+  "validation": {
+    "results": [
+      {
+        "id": "C01",
+        "group": "G01",
+        "shapes": [
+          true,
+          true
+        ],
+        "actual": true,
+        "expected": false,
+        "oracle": false,
+        "oracle_matches": true,
+        "discrepancy": true,
+        "classification": "RELATION_GAP",
+        "valid_shape": true
+      },
+      {
+        "id": "P01",
+        "group": "G01",
+        "shapes": [
+          true,
+          true
+        ],
+        "actual": true,
+        "expected": true,
+        "oracle": true,
+        "oracle_matches": true,
+        "discrepancy": false,
+        "classification": "POSITIVE_CONTROL",
+        "valid_shape": true
+      },
+      {
+        "id": "C02",
+        "group": "G01",
+        "shapes": [
+          true,
+          true
+        ],
+        "actual": true,
+        "expected": false,
+        "oracle": false,
+        "oracle_matches": true,
+        "discrepancy": true,
+        "classification": "RELATION_GAP",
+        "valid_shape": true
+      },
+      {
+        "id": "C03",
+        "group": "G01",
+        "shapes": [
+          true,
+          true
+        ],
+        "actual": true,
+        "expected": false,
+        "oracle": false,
+        "oracle_matches": true,
+        "discrepancy": true,
+        "classification": "RELATION_GAP",
+        "valid_shape": true
+      },
+      {
+        "id": "C04",
+        "group": "G01",
+        "shapes": [
+          true,
+          true
+        ],
+        "actual": true,
+        "expected": false,
+        "oracle": false,
+        "oracle_matches": true,
+        "discrepancy": true,
+        "classification": "RELATION_GAP",
+        "valid_shape": true
+      },
+      {
+        "id": "P02",
+        "group": "G01",
+        "shapes": [
+          true,
+          true
+        ],
+        "actual": true,
+        "expected": true,
+        "oracle": true,
+        "oracle_matches": true,
+        "discrepancy": false,
+        "classification": "POSITIVE_CONTROL",
+        "valid_shape": true
+      },
+      {
+        "id": "P03",
+        "group": "G02",
+        "shapes": [
+          true
+        ],
+        "actual": true,
+        "expected": true,
+        "oracle": true,
+        "oracle_matches": true,
+        "discrepancy": false,
+        "classification": "POSITIVE_CONTROL",
+        "valid_shape": true
+      },
+      {
+        "id": "C05",
+        "group": "G02",
+        "shapes": [
+          true
+        ],
+        "actual": true,
+        "expected": false,
+        "oracle": false,
+        "oracle_matches": true,
+        "discrepancy": true,
+        "classification": "RELATION_GAP",
+        "valid_shape": true
+      },
+      {
+        "id": "C06",
+        "group": "G02",
+        "shapes": [
+          true
+        ],
+        "actual": true,
+        "expected": false,
+        "oracle": false,
+        "oracle_matches": true,
+        "discrepancy": true,
+        "classification": "RELATION_GAP",
+        "valid_shape": true
+      },
+      {
+        "id": "C07",
+        "group": "G02",
+        "shapes": [
+          true
+        ],
+        "actual": true,
+        "expected": false,
+        "oracle": false,
+        "oracle_matches": true,
+        "discrepancy": true,
+        "classification": "RELATION_GAP",
+        "valid_shape": true
+      },
+      {
+        "id": "C08",
+        "group": "G02",
+        "shapes": [
+          true
+        ],
+        "actual": true,
+        "expected": false,
+        "oracle": false,
+        "oracle_matches": true,
+        "discrepancy": true,
+        "classification": "RELATION_GAP",
+        "valid_shape": true
+      },
+      {
+        "id": "C09",
+        "group": "G02",
+        "shapes": [
+          true
+        ],
+        "actual": true,
+        "expected": false,
+        "oracle": false,
+        "oracle_matches": true,
+        "discrepancy": true,
+        "classification": "RELATION_GAP",
+        "valid_shape": true
+      },
+      {
+        "id": "P04",
+        "group": "G02",
+        "shapes": [
+          true
+        ],
+        "actual": true,
+        "expected": true,
+        "oracle": true,
+        "oracle_matches": true,
+        "discrepancy": false,
+        "classification": "POSITIVE_CONTROL",
+        "valid_shape": true
+      },
+      {
+        "id": "P05",
+        "group": "G03",
+        "shapes": [
+          true
+        ],
+        "actual": true,
+        "expected": true,
+        "oracle": true,
+        "oracle_matches": true,
+        "discrepancy": false,
+        "classification": "POSITIVE_CONTROL",
+        "valid_shape": true
+      },
+      {
+        "id": "C10",
+        "group": "G03",
+        "shapes": [
+          true
+        ],
+        "actual": true,
+        "expected": false,
+        "oracle": false,
+        "oracle_matches": true,
+        "discrepancy": true,
+        "classification": "UNTESTED_LIVE_GUARD",
+        "valid_shape": true
+      },
+      {
+        "id": "C11",
+        "group": "G03",
+        "shapes": [
+          true
+        ],
+        "actual": true,
+        "expected": false,
+        "oracle": false,
+        "oracle_matches": true,
+        "discrepancy": true,
+        "classification": "UNTESTED_LIVE_GUARD",
+        "valid_shape": true
+      },
+      {
+        "id": "C12",
+        "group": "G03",
+        "shapes": [
+          true
+        ],
+        "actual": true,
+        "expected": false,
+        "oracle": false,
+        "oracle_matches": true,
+        "discrepancy": true,
+        "classification": "UNTESTED_LIVE_GUARD",
+        "valid_shape": true
+      },
+      {
+        "id": "P06",
+        "group": "G04",
+        "shapes": [
+          true
+        ],
+        "actual": true,
+        "expected": true,
+        "oracle": true,
+        "oracle_matches": true,
+        "discrepancy": false,
+        "classification": "POSITIVE_CONTROL",
+        "valid_shape": true
+      },
+      {
+        "id": "C13",
+        "group": "G04",
+        "shapes": [
+          true
+        ],
+        "actual": true,
+        "expected": false,
+        "oracle": false,
+        "oracle_matches": true,
+        "discrepancy": true,
+        "classification": "RELATION_GAP",
+        "valid_shape": true
+      },
+      {
+        "id": "C14",
+        "group": "G04",
+        "shapes": [
+          true
+        ],
+        "actual": true,
+        "expected": false,
+        "oracle": false,
+        "oracle_matches": true,
+        "discrepancy": true,
+        "classification": "RELATION_GAP",
+        "valid_shape": true
+      },
+      {
+        "id": "P07",
+        "group": "G04",
+        "shapes": [
+          true
+        ],
+        "actual": true,
+        "expected": true,
+        "oracle": true,
+        "oracle_matches": true,
+        "discrepancy": false,
+        "classification": "POSITIVE_CONTROL",
+        "valid_shape": true
+      },
+      {
+        "id": "C15",
+        "group": "G04",
+        "shapes": [
+          true
+        ],
+        "actual": true,
+        "expected": false,
+        "oracle": false,
+        "oracle_matches": true,
+        "discrepancy": true,
+        "classification": "RELATION_GAP",
+        "valid_shape": true
+      },
+      {
+        "id": "C16",
+        "group": "G04",
+        "shapes": [
+          true
+        ],
+        "actual": true,
+        "expected": false,
+        "oracle": false,
+        "oracle_matches": true,
+        "discrepancy": true,
+        "classification": "RELATION_GAP",
+        "valid_shape": true
+      },
+      {
+        "id": "P08",
+        "group": "G05",
+        "shapes": [
+          true,
+          true
+        ],
+        "actual": true,
+        "expected": true,
+        "oracle": true,
+        "oracle_matches": true,
+        "discrepancy": false,
+        "classification": "POSITIVE_CONTROL",
+        "valid_shape": true
+      },
+      {
+        "id": "C17",
+        "group": "G05",
+        "shapes": [
+          true,
+          true
+        ],
+        "actual": true,
+        "expected": false,
+        "oracle": false,
+        "oracle_matches": true,
+        "discrepancy": true,
+        "classification": "RELATION_GAP",
+        "valid_shape": true
+      },
+      {
+        "id": "C18",
+        "group": "G05",
+        "shapes": [
+          true
+        ],
+        "actual": true,
+        "expected": false,
+        "oracle": false,
+        "oracle_matches": true,
+        "discrepancy": true,
+        "classification": "RELATION_GAP",
+        "valid_shape": true
+      },
+      {
+        "id": "P09",
+        "group": "G05",
+        "shapes": [
+          true
+        ],
+        "actual": true,
+        "expected": true,
+        "oracle": true,
+        "oracle_matches": true,
+        "discrepancy": false,
+        "classification": "POSITIVE_CONTROL",
+        "valid_shape": true
+      },
+      {
+        "id": "C19",
+        "group": "G05",
+        "shapes": [
+          true,
+          true
+        ],
+        "actual": true,
+        "expected": false,
+        "oracle": false,
+        "oracle_matches": true,
+        "discrepancy": true,
+        "classification": "POSTSTATE_COMPOSITION_GAP",
+        "valid_shape": true
+      },
+      {
+        "id": "P10",
+        "group": "G05",
+        "shapes": [
+          true,
+          true
+        ],
+        "actual": true,
+        "expected": true,
+        "oracle": true,
+        "oracle_matches": true,
+        "discrepancy": false,
+        "classification": "POSITIVE_CONTROL",
+        "valid_shape": true
+      },
+      {
+        "id": "C20",
+        "group": "G06",
+        "shapes": [
+          true,
+          true
+        ],
+        "actual": true,
+        "expected": false,
+        "oracle": false,
+        "oracle_matches": true,
+        "discrepancy": true,
+        "classification": "TRUST_CONTEXT_CONTRADICTION",
+        "valid_shape": true
+      },
+      {
+        "id": "P11",
+        "group": "G06",
+        "shapes": [
+          true,
+          true
+        ],
+        "actual": true,
+        "expected": true,
+        "oracle": true,
+        "oracle_matches": true,
+        "discrepancy": false,
+        "classification": "POSITIVE_CONTROL",
+        "valid_shape": true
+      },
+      {
+        "id": "P12",
+        "group": "G07",
+        "shapes": [
+          true,
+          true
+        ],
+        "actual": true,
+        "expected": true,
+        "oracle": true,
+        "oracle_matches": true,
+        "discrepancy": false,
+        "classification": "POSITIVE_CONTROL",
+        "valid_shape": true
+      },
+      {
+        "id": "C21",
+        "group": "G07",
+        "shapes": [
+          true,
+          true
+        ],
+        "actual": true,
+        "expected": false,
+        "oracle": false,
+        "oracle_matches": true,
+        "discrepancy": true,
+        "classification": "RELATION_GAP",
+        "valid_shape": true
+      },
+      {
+        "id": "P13",
+        "group": "G08",
+        "shapes": [
+          true
+        ],
+        "actual": true,
+        "expected": true,
+        "oracle": true,
+        "oracle_matches": true,
+        "discrepancy": false,
+        "classification": "POSITIVE_CONTROL",
+        "valid_shape": true
+      },
+      {
+        "id": "C22",
+        "group": "G08",
+        "shapes": [
+          true
+        ],
+        "actual": true,
+        "expected": false,
+        "oracle": false,
+        "oracle_matches": true,
+        "discrepancy": true,
+        "classification": "TRUST_CONTEXT_CONTRADICTION",
+        "valid_shape": true
+      }
+    ],
+    "poststate": [
+      {
+        "id": "PS01",
+        "actual": false,
+        "expected": false,
+        "pass": true
+      },
+      {
+        "id": "PS02",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      }
+    ],
+    "prior": {
+      "count": 108,
+      "failures": [],
+      "unresolved": [],
+      "unsupported": []
+    }
+  },
+  "meaning": "Discrepancy means old targeted reference predicate returns true for case where canonical composition obligation is false. All 35 input/output examples have valid individual shape according to the limited prior interpreter. 3 live-guard cases and 2 contradictory synthetic trust-context cases are explicitly separated; guards/prose already recognize many obligations. No actual runtime authorization, DB commit, or new RB-03/product defect proven.",
+  "next": [
+    "Prefer consolidate exact relational obligations and compose them from authoritative typed/canonical context, not add redundant schema/DTO/storage.",
+    "Repair G02/G03/G04 first and G05 poststate relation; preserve unknown and one-shot; G01/G06/G07/G08 with owners.",
+    "Re-run negative and positive controls incl existing V0.2 composition cases, actual standard validation and full poststate/transaction proof. Keep 349 action meaning/field read-write-lock coverage and direct IF agreement open."
+  ],
+  "limits": [
+    "Executed actual pinned V0.3 pure functions in connector JS, independently specified oracle for selected new dimensions; full Node CLI and standard JSON Schema validation not run.",
+    "Selected synthetic positive controls establish only consistency of specified dimensions; no actual proof/rights/time/PG/HTTP/UI/runtime/provider or concurrency testing.",
+    "PS01 compares literal projected terminal state, not evidence that actual AC07 would commit it; V0.3 does not define complete state-delta composition.",
+    "Not all 13 boundaries independently validated; no code or policy adoption, main untouched, existing H06/H04/P2 unchanged."
+  ]
+}

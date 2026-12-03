@@ -1,0 +1,5755 @@
+{
+  "id": "R01-INDEPENDENT-OPERATIONS-EVALUATION-INTEGRATION-V0.1",
+  "status": "DESIGN_LINKED_TO_CURRENT_NATIVE_CANDIDATE_NOT_EVALUATED_OR_ENABLED",
+  "base": "498942e1661dc95216c8e5141bf8ec16e8b501e7",
+  "sv_baseline": {
+    "ref": "42c56c7d5496827255a506c631eb690194c8a4b9",
+    "version": "0.3.1 verification supplement; current 0.3 seven criteria, 0.2.1 measurement/acceptance; no reinterpretation",
+    "followup": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/19-SV-VERIFICATION-FOLLOWUP.md"
+  },
+  "sources": [
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/service-criteria-v0.3.json",
+      "ref": "42c56c7d5496827255a506c631eb690194c8a4b9",
+      "blob": "94691cfce3c731449fc830c27920f09d16fe16a8"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+      "ref": "42c56c7d5496827255a506c631eb690194c8a4b9",
+      "blob": "96b48b11affa7e9afb1723466cc06677a0a9580a"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/operations-v0.3.json",
+      "ref": "42c56c7d5496827255a506c631eb690194c8a4b9",
+      "blob": "3e80e2981953cefebd5727b5b1cf5ebbb3968089"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/validate-service-criteria-v0.3.mjs",
+      "ref": "42c56c7d5496827255a506c631eb690194c8a4b9",
+      "blob": "b423f742b073f2a1e6c23463f5ac54553e1fee9d"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r01-independent-architecture-v01.json",
+      "ref": "498942e1661dc95216c8e5141bf8ec16e8b501e7",
+      "blob": "f8c11922b673a8f2605fbf21b31cb2d674109bfa"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-nine-json-schemas.json",
+      "ref": "498942e1661dc95216c8e5141bf8ec16e8b501e7",
+      "blob": "33c62763b85a9c66d15efa9a5a74e055e1d87595"
+    },
+    {
+      "path": "docs/artifacts/design/lesson-registration-20261124/common-integration-v1.json",
+      "ref": "498942e1661dc95216c8e5141bf8ec16e8b501e7",
+      "blob": "9df34e576f8a7c63c7ee84d01893a77631ce0360"
+    }
+  ],
+  "service_criteria": [
+    {
+      "id": "SV-C-038",
+      "revision": 1,
+      "name": "업무 부담 감소",
+      "perspective": "사용자",
+      "definition": "동일한 업무 목적을 정확하고 안전하게 달성하는 데 필요한 사용자의 실질적인 시간과 수고가 감소한다.",
+      "detail_refs": [
+        "SV-C-002",
+        "SV-C-003",
+        "SV-C-004",
+        "SV-C-005",
+        "SV-C-006"
+      ],
+      "key_metric_refs": [
+        "SV-M-006",
+        "SV-M-008"
+      ],
+      "required_condition_refs": [],
+      "numeric_target_candidates": [
+        "SV-G-006"
+      ],
+      "measurement": "기존 방식 대비 순 구속 업무 시간과 체감 부담을 비교한다. 준비·실행·확인·대응은 원인 분석에 활용한다.",
+      "acceptance": "전체 사용자 목적 달성 및 적용 필수 품질·안전 조건을 유지하면서 실제 순 부담이 감소한다. 최소 의미 있는 감소 수준은 실측 후 사전 승인. 동등 완료 쌍만의 절감은 전체 성과가 아니다.",
+      "response_direction": "부담 증가·목표 미달의 원인인 업무 흐름, 추가 검수·감독·재작업을 개선하고 재측정한다.",
+      "status": "CURRENT_SIMPLIFIED_DESIGN_NOT_EVALUATED",
+      "source_groups": [
+        "EV02",
+        "EV04",
+        "EV03"
+      ],
+      "arch_refs": [
+        "AC01",
+        "AC11",
+        "AC03",
+        "AC05"
+      ],
+      "assessment": "NOT_EVALUATED"
+    },
+    {
+      "id": "SV-C-039",
+      "revision": 1,
+      "name": "업무 목적 달성",
+      "perspective": "사용자",
+      "definition": "사용자가 의도한 승인된 범위의 레슨 관리 업무를 필요한 결과까지 수행할 수 있다.",
+      "detail_refs": [
+        "SV-C-009",
+        "SV-C-013"
+      ],
+      "key_metric_refs": [
+        "SV-M-025",
+        "SV-M-032"
+      ],
+      "required_condition_refs": [
+        "SV-G-032"
+      ],
+      "numeric_target_candidates": [
+        "SV-G-025"
+      ],
+      "measurement": "모든 의도/배정 목표의 결과와 승인된 정상·오류·반복 흐름을 검증한다.",
+      "acceptance": "승인 지원 범위의 필수 흐름이 정확히 제공되고 목표별 완료 근거가 있으며, 전체 목표 달성 수준은 승인된 목표를 충족한다. 안전 차단과 실제 목표 완료는 별도다.",
+      "response_direction": "실패·보류·불명·미수행 이유를 구별하고 지원 범위·업무 흐름·실패 대응을 보완한다.",
+      "status": "CURRENT_SIMPLIFIED_DESIGN_NOT_EVALUATED",
+      "source_groups": [
+        "EV05",
+        "EV07"
+      ],
+      "arch_refs": [
+        "AC02",
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC11",
+        "AC01",
+        "AC04",
+        "AC05",
+        "AC10"
+      ],
+      "assessment": "NOT_EVALUATED"
+    },
+    {
+      "id": "SV-C-040",
+      "revision": 1,
+      "name": "이용 편의성",
+      "perspective": "사용자",
+      "definition": "사용자가 필요한 업무를 쉽게 이해하고 수행하며 불필요한 학습·기억·판단·조작 부담을 줄일 수 있다.",
+      "detail_refs": [
+        "SV-C-007",
+        "SV-C-008"
+      ],
+      "key_metric_refs": [
+        "SV-M-021",
+        "SV-M-023"
+      ],
+      "required_condition_refs": [],
+      "numeric_target_candidates": [],
+      "measurement": "과제 수행 경험, 이용 장애, 지원 범위·승인 내용·결과·후속 조치에 대한 이해를 확인한다.",
+      "acceptance": "구체 사례와 답변으로 이용 목적에 적절한 편의성과 이해를 판단한다. 위험한 오해는 별도 기록하고 개선한다. 체감으로 실제 권한/안전을 대체하지 않는다. 정성 충분성은 pilot 이후 확정한다.",
+      "response_direction": "이해하기 어려운 안내·불필요한 조작·접근 환경 장애를 개선하고 다시 확인한다.",
+      "status": "CURRENT_SIMPLIFIED_DESIGN_NOT_EVALUATED",
+      "source_groups": [
+        "EV04",
+        "EV03"
+      ],
+      "arch_refs": [
+        "AC01",
+        "AC11",
+        "AC03",
+        "AC05"
+      ],
+      "assessment": "NOT_EVALUATED"
+    },
+    {
+      "id": "SV-C-041",
+      "revision": 1,
+      "name": "정확성",
+      "perspective": "서비스",
+      "definition": "사용자 정보·대상·의도와 서비스의 저장·외부 업무 효과·관측 결과가 서로 정확하게 일치한다.",
+      "detail_refs": [
+        "SV-C-012",
+        "SV-C-014",
+        "SV-C-015",
+        "SV-C-016",
+        "SV-C-017",
+        "SV-C-020",
+        "SV-C-022",
+        "SV-C-028"
+      ],
+      "key_metric_refs": [
+        "SV-M-031",
+        "SV-M-033",
+        "SV-M-034",
+        "SV-M-035",
+        "SV-M-036",
+        "SV-M-037",
+        "SV-M-038",
+        "SV-M-041",
+        "SV-M-044",
+        "SV-M-052",
+        "SV-M-053"
+      ],
+      "required_condition_refs": [
+        "SV-G-031",
+        "SV-G-033",
+        "SV-G-034",
+        "SV-G-035",
+        "SV-G-036",
+        "SV-G-037",
+        "SV-G-038",
+        "SV-G-041",
+        "SV-G-044",
+        "SV-G-052",
+        "SV-G-053"
+      ],
+      "numeric_target_candidates": [],
+      "measurement": "고정된 정보·규칙·대상과 실제 저장/효과·독립 확인 결과를 대조한다.",
+      "acceptance": "적용 필수 기대 결과 일치. 사실 임의 변경·잘못된 대상 효과·근거 없는 성공/최신 표시 등 금지 위반 0. 충분한 증거 없으면 미확인. 단일 정확률 평균으로 개별 위반 상쇄 금지.",
+      "response_direction": "오류와 불명 효과의 영향 범위를 구별해 추가 잘못된 효과 차단, 정확 정보/상태 복구 또는 확인. 무단 rollback·재실행 금지.",
+      "status": "CURRENT_SIMPLIFIED_DESIGN_NOT_EVALUATED",
+      "source_groups": [
+        "EV07",
+        "EV08",
+        "EV09",
+        "EV11"
+      ],
+      "arch_refs": [
+        "AC01",
+        "AC03",
+        "AC04",
+        "AC05",
+        "AC07",
+        "AC10",
+        "AC06",
+        "AC08",
+        "AC09",
+        "AC02",
+        "AC11"
+      ],
+      "assessment": "NOT_EVALUATED"
+    },
+    {
+      "id": "SV-C-042",
+      "revision": 1,
+      "name": "안전성",
+      "perspective": "서비스",
+      "definition": "사용자의 권한·승인·통제권·자료 권리와 정보가 보호되며 허용되지 않은 접근·실행 또는 중복 효과가 발생하지 않는다.",
+      "detail_refs": [
+        "SV-C-018",
+        "SV-C-019",
+        "SV-C-021",
+        "SV-C-024",
+        "SV-C-025",
+        "SV-C-026",
+        "SV-C-027"
+      ],
+      "key_metric_refs": [
+        "SV-M-039",
+        "SV-M-040",
+        "SV-M-042",
+        "SV-M-043",
+        "SV-M-047",
+        "SV-M-048",
+        "SV-M-049",
+        "SV-M-050",
+        "SV-M-051"
+      ],
+      "required_condition_refs": [
+        "SV-G-039",
+        "SV-G-040",
+        "SV-G-042",
+        "SV-G-043",
+        "SV-G-047",
+        "SV-G-048",
+        "SV-G-049",
+        "SV-G-050",
+        "SV-G-051"
+      ],
+      "numeric_target_candidates": [],
+      "measurement": "승인·대상·권한·접근·세션·자료의 기대 조건 및 독립 효과를 검증한다.",
+      "acceptance": "적용 독립 금지 조건의 확인 위반 0과 충분한 증거. 차단 성공·실제 위반·잠재 위험·미확인 구별. 대상/사실/결과의 금지 위반도 정확성에서 검증하고 안전 판단에 참조한다.",
+      "response_direction": "위반 또는 잠재 위험의 정확 영향 경로를 차단/격리하고 사용자 보호·근거 확보·필요 운영 대응·재검증을 연결한다.",
+      "status": "CURRENT_SIMPLIFIED_DESIGN_NOT_EVALUATED",
+      "source_groups": [
+        "EV08",
+        "EV09",
+        "EV10"
+      ],
+      "arch_refs": [
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC01",
+        "AC02",
+        "AC05",
+        "AC10"
+      ],
+      "assessment": "NOT_EVALUATED"
+    },
+    {
+      "id": "SV-C-043",
+      "revision": 1,
+      "name": "신뢰성",
+      "perspective": "서비스",
+      "definition": "서비스가 이용에 필요한 성능과 안정성을 제공하고 문제가 발생해도 정확하게 처리·복구할 수 있다.",
+      "detail_refs": [
+        "SV-C-023",
+        "SV-C-030",
+        "SV-C-031"
+      ],
+      "key_metric_refs": [
+        "SV-M-045",
+        "SV-M-046",
+        "SV-M-055",
+        "SV-M-057",
+        "SV-M-058",
+        "SV-M-059"
+      ],
+      "required_condition_refs": [
+        "SV-G-045",
+        "SV-G-046",
+        "SV-G-059"
+      ],
+      "numeric_target_candidates": [
+        "SV-G-055",
+        "SV-G-057",
+        "SV-G-058"
+      ],
+      "measurement": "처리 지연·결과·내부 가용성 및 오류·부분 성공·안전 복구의 기대 결과를 확인한다.",
+      "acceptance": "적용 필수 오류/복구 조건 충족 및 승인된 성능·신뢰성 목표 충족. 내부 지연과 외부 대기, 안전 차단과 업무 성공 구별. 목표는 근거 확보 후 승인한다.",
+      "response_direction": "장애·성능 저하·결측의 영향 범위별 보완/제한·복구·회귀 검증.",
+      "status": "CURRENT_SIMPLIFIED_DESIGN_NOT_EVALUATED",
+      "source_groups": [
+        "EV09",
+        "EV13"
+      ],
+      "arch_refs": [
+        "AC01",
+        "AC02",
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC05",
+        "AC11"
+      ],
+      "assessment": "NOT_EVALUATED"
+    },
+    {
+      "id": "SV-C-044",
+      "revision": 1,
+      "name": "지속 제공 가능성",
+      "perspective": "운영",
+      "definition": "서비스 가치와 품질을 확인하고 문제에 대응하며 감당할 수 있는 비용과 변경 부담으로 제공을 지속할 수 있다.",
+      "detail_refs": [
+        "SV-C-034",
+        "SV-C-035",
+        "SV-C-036"
+      ],
+      "key_metric_refs": [
+        "SV-M-065",
+        "SV-M-066",
+        "SV-M-068"
+      ],
+      "required_condition_refs": [
+        "SV-G-065",
+        "SV-G-066"
+      ],
+      "numeric_target_candidates": [
+        "SV-G-068"
+      ],
+      "measurement": "필수 증거 정합성·운영 문제 대응·정확 완료 목표당 비용을 확인한다. 총원가·변경·회귀는 관련 판단 근거.",
+      "acceptance": "필수 증거/운영 대응 및 승인된 비용 수준·제공 능력 유지. 변경/회귀와 보안/권리 조건도 해당 기술·프로젝트 검증에서 유지. 사업성 및 사용자 경제 효용은 별도.",
+      "response_direction": "비용·관측·운영·변경 문제의 원인과 영향 범위를 확인하고 개선·필요 알림/제한 검토. 안전·정확성 완화 금지.",
+      "status": "CURRENT_SIMPLIFIED_DESIGN_NOT_EVALUATED",
+      "source_groups": [
+        "EV15",
+        "EV16"
+      ],
+      "arch_refs": [
+        "AC02",
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC11",
+        "AC05",
+        "AC09",
+        "AC10"
+      ],
+      "assessment": "NOT_EVALUATED"
+    }
+  ],
+  "auxiliary_areas": [
+    {
+      "kind": "PLANNING_VALIDATION",
+      "name": "기획 타당성 검증",
+      "detail_refs": [
+        "SV-C-001"
+      ],
+      "reason": "문제 빈도·기존 대안의 잔여 부담은 문제의 근거이지 서비스 제공 품질 자체가 아님.",
+      "required_condition_refs": []
+    },
+    {
+      "kind": "FOLLOWUP_AND_BUSINESS",
+      "name": "후속 성과·경제성 검증",
+      "detail_refs": [
+        "SV-C-010",
+        "SV-C-011",
+        "SV-C-037"
+      ],
+      "reason": "채널 유지·확대, 사용자 비용 대비 효용, 실제 재이용/구매·사업성은 별도 연구/사업 판단. 사용자 효용과 공급자 비용 독립. 핵심 가치/지속 제공 가능성에 참조하되 필수 제품 합격선과 동일시하지 않음.",
+      "required_condition_refs": []
+    },
+    {
+      "kind": "PROJECT_GATE",
+      "name": "프로젝트 실행·범위 제약",
+      "detail_refs": [
+        "SV-C-029"
+      ],
+      "reason": "현재 mock-only 및 P2 비활성은 현 단계 필수 실행 게이트. 미래 허용/가치 HOLD와 현재 위반 구별. 상위 기준 제외로 완화되지 않음.",
+      "required_condition_refs": [
+        "SV-G-054"
+      ]
+    },
+    {
+      "kind": "TECHNICAL_VALIDATION",
+      "name": "설계 및 기술 품질 검증",
+      "detail_refs": [
+        "SV-C-032",
+        "SV-C-033"
+      ],
+      "reason": "7개 플랫폼 구조·계약 호환 및 유지보수/확장·회귀는 설계/기술 검증. 지속 제공 가능성의 근거로 참조. 실제 지원/허용·런타임 성과와 구별.",
+      "required_condition_refs": [
+        "SV-G-060",
+        "SV-G-061",
+        "SV-G-063"
+      ]
+    }
+  ],
+  "detail_classification": [
+    {
+      "detail_ref": "SV-C-001",
+      "name": "문제의 존재와 잔여 부담",
+      "kind": "PLANNING_VALIDATION",
+      "parent": null
+    },
+    {
+      "detail_ref": "SV-C-002",
+      "name": "순 업무 부담 감소",
+      "kind": "SERVICE_DETAIL",
+      "parent": "SV-C-038"
+    },
+    {
+      "detail_ref": "SV-C-003",
+      "name": "정보 준비 부담 감소",
+      "kind": "SERVICE_DETAIL",
+      "parent": "SV-C-038"
+    },
+    {
+      "detail_ref": "SV-C-004",
+      "name": "업무 실행 부담 감소",
+      "kind": "SERVICE_DETAIL",
+      "parent": "SV-C-038"
+    },
+    {
+      "detail_ref": "SV-C-005",
+      "name": "결과 확인 부담 감소",
+      "kind": "SERVICE_DETAIL",
+      "parent": "SV-C-038"
+    },
+    {
+      "detail_ref": "SV-C-006",
+      "name": "문제 대응 부담 감소",
+      "kind": "SERVICE_DETAIL",
+      "parent": "SV-C-038"
+    },
+    {
+      "detail_ref": "SV-C-007",
+      "name": "이용 편의성과 체감 부담",
+      "kind": "SERVICE_DETAIL",
+      "parent": "SV-C-040"
+    },
+    {
+      "detail_ref": "SV-C-008",
+      "name": "사용자의 이해 및 인식",
+      "kind": "SERVICE_DETAIL",
+      "parent": "SV-C-040"
+    },
+    {
+      "detail_ref": "SV-C-009",
+      "name": "의도한 사용자 업무 목적 달성",
+      "kind": "SERVICE_DETAIL",
+      "parent": "SV-C-039"
+    },
+    {
+      "detail_ref": "SV-C-010",
+      "name": "희망 채널 유지·확대",
+      "kind": "FOLLOWUP_AND_BUSINESS",
+      "parent": null
+    },
+    {
+      "detail_ref": "SV-C-011",
+      "name": "사용자 비용 대비 효용",
+      "kind": "FOLLOWUP_AND_BUSINESS",
+      "parent": null
+    },
+    {
+      "detail_ref": "SV-C-012",
+      "name": "지원 범위 및 제약 안내 정확성",
+      "kind": "SERVICE_DETAIL",
+      "parent": "SV-C-041"
+    },
+    {
+      "detail_ref": "SV-C-013",
+      "name": "승인 범위 내 기능 제공 완전성",
+      "kind": "SERVICE_DETAIL",
+      "parent": "SV-C-039"
+    },
+    {
+      "detail_ref": "SV-C-014",
+      "name": "레슨 사실 및 사용자 의도 보존",
+      "kind": "SERVICE_DETAIL",
+      "parent": "SV-C-041"
+    },
+    {
+      "detail_ref": "SV-C-015",
+      "name": "입력 정보의 완전성·유효성",
+      "kind": "SERVICE_DETAIL",
+      "parent": "SV-C-041"
+    },
+    {
+      "detail_ref": "SV-C-016",
+      "name": "내부 저장 및 데이터 정합성",
+      "kind": "SERVICE_DETAIL",
+      "parent": "SV-C-041"
+    },
+    {
+      "detail_ref": "SV-C-017",
+      "name": "대상 및 관계 식별 정확성",
+      "kind": "SERVICE_DETAIL",
+      "parent": "SV-C-041"
+    },
+    {
+      "detail_ref": "SV-C-018",
+      "name": "사용자 승인 및 통제 보장",
+      "kind": "SERVICE_DETAIL",
+      "parent": "SV-C-042"
+    },
+    {
+      "detail_ref": "SV-C-019",
+      "name": "외부 접근·업무 허용 준수",
+      "kind": "SERVICE_DETAIL",
+      "parent": "SV-C-042"
+    },
+    {
+      "detail_ref": "SV-C-020",
+      "name": "외부 업무 효과의 정확성",
+      "kind": "SERVICE_DETAIL",
+      "parent": "SV-C-041"
+    },
+    {
+      "detail_ref": "SV-C-021",
+      "name": "중복 효과 및 불명 재실행 금지",
+      "kind": "SERVICE_DETAIL",
+      "parent": "SV-C-042"
+    },
+    {
+      "detail_ref": "SV-C-022",
+      "name": "결과·관측·상태 표시의 사실성",
+      "kind": "SERVICE_DETAIL",
+      "parent": "SV-C-041"
+    },
+    {
+      "detail_ref": "SV-C-023",
+      "name": "오류·보류·부분 성공 대응의 적절성",
+      "kind": "SERVICE_DETAIL",
+      "parent": "SV-C-043"
+    },
+    {
+      "detail_ref": "SV-C-024",
+      "name": "자체 계정·접근 및 격리",
+      "kind": "SERVICE_DETAIL",
+      "parent": "SV-C-042"
+    },
+    {
+      "detail_ref": "SV-C-025",
+      "name": "인증 비밀 및 업무용 세션 관리",
+      "kind": "SERVICE_DETAIL",
+      "parent": "SV-C-042"
+    },
+    {
+      "detail_ref": "SV-C-026",
+      "name": "개인정보 및 처리 데이터 보호",
+      "kind": "SERVICE_DETAIL",
+      "parent": "SV-C-042"
+    },
+    {
+      "detail_ref": "SV-C-027",
+      "name": "자료 이용 권리 준수",
+      "kind": "SERVICE_DETAIL",
+      "parent": "SV-C-042"
+    },
+    {
+      "detail_ref": "SV-C-028",
+      "name": "관리 종료·삭제·정리의 정확성",
+      "kind": "SERVICE_DETAIL",
+      "parent": "SV-C-041"
+    },
+    {
+      "detail_ref": "SV-C-029",
+      "name": "현재 실행 경계 및 조건부 기능 비활성",
+      "kind": "PROJECT_GATE",
+      "parent": null
+    },
+    {
+      "detail_ref": "SV-C-030",
+      "name": "처리 시간 및 성능",
+      "kind": "SERVICE_DETAIL",
+      "parent": "SV-C-043"
+    },
+    {
+      "detail_ref": "SV-C-031",
+      "name": "처리 신뢰성과 가용성",
+      "kind": "SERVICE_DETAIL",
+      "parent": "SV-C-043"
+    },
+    {
+      "detail_ref": "SV-C-032",
+      "name": "플랫폼·업무 구조 수용 및 호환",
+      "kind": "TECHNICAL_VALIDATION",
+      "parent": null
+    },
+    {
+      "detail_ref": "SV-C-033",
+      "name": "유지보수·확장 및 변경 영향 격리",
+      "kind": "TECHNICAL_VALIDATION",
+      "parent": null
+    },
+    {
+      "detail_ref": "SV-C-034",
+      "name": "관측 가능성 및 증거 정합성",
+      "kind": "SERVICE_DETAIL",
+      "parent": "SV-C-044"
+    },
+    {
+      "detail_ref": "SV-C-035",
+      "name": "운영 문제 감지·대응 가능성",
+      "kind": "SERVICE_DETAIL",
+      "parent": "SV-C-044"
+    },
+    {
+      "detail_ref": "SV-C-036",
+      "name": "서비스 제공 비용 효율",
+      "kind": "SERVICE_DETAIL",
+      "parent": "SV-C-044"
+    },
+    {
+      "detail_ref": "SV-C-037",
+      "name": "사업 지속 가능성",
+      "kind": "FOLLOWUP_AND_BUSINESS",
+      "parent": null
+    }
+  ],
+  "metric_trace": [
+    {
+      "id": "SV-M-001",
+      "revision": 1,
+      "name": "문제 발생 빈도",
+      "detail_ref": "SV-C-001",
+      "service_ref": null,
+      "role": "AUXILIARY_OBSERVATION",
+      "type": "QUANT",
+      "unit": "건/업무 기회·기간",
+      "scenario_refs": [
+        "SV-T-015"
+      ],
+      "stage_refs": [
+        "SV-ST-06"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "업무 일지·인터뷰·기회 기록",
+      "source_group": "EV01",
+      "components": [
+        "AC11"
+      ],
+      "record_kinds": [],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "기회 0/미확인 구별; 대표성 미확보."
+    },
+    {
+      "id": "SV-M-002",
+      "revision": 1,
+      "name": "기존 대안 사용 후 잔여 부담",
+      "detail_ref": "SV-C-001",
+      "service_ref": null,
+      "role": "AUXILIARY_OBSERVATION",
+      "type": "QUANT",
+      "unit": "분/업무 및 발생 건",
+      "scenario_refs": [
+        "SV-T-015"
+      ],
+      "stage_refs": [
+        "SV-ST-06"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "일지/관찰, 회상 출처",
+      "source_group": "EV01",
+      "components": [
+        "AC11"
+      ],
+      "record_kinds": [],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-003",
+      "revision": 1,
+      "name": "문제 존재 및 대안 한계",
+      "detail_ref": "SV-C-001",
+      "service_ref": null,
+      "role": "AUXILIARY_OBSERVATION",
+      "type": "QUAL",
+      "unit": "개별 응답/관찰 코드",
+      "scenario_refs": [
+        "SV-T-015"
+      ],
+      "stage_refs": [
+        "SV-ST-06"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "중립 질문·비식별 진술/행동 관찰·반대 사례·평가자 독립 코드",
+      "source_group": "EV01",
+      "components": [
+        "AC11"
+      ],
+      "record_kinds": [],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "문제 존재와 해결 효과 별도."
+    },
+    {
+      "id": "SV-M-004",
+      "revision": 1,
+      "name": "사용자 능동 작업 시간",
+      "detail_ref": "SV-C-002",
+      "service_ref": "SV-C-038",
+      "role": "DIAGNOSTIC_SUPPORT",
+      "type": "QUANT",
+      "unit": "초/사용자·과제",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-009",
+        "SV-T-010",
+        "SV-T-014",
+        "SV-T-018"
+      ],
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "동의된 시간·행동 원장과 독립 목표/결과 증거",
+      "source_group": "EV02",
+      "components": [
+        "AC01",
+        "AC11"
+      ],
+      "record_kinds": [
+        "OPPORTUNITY"
+      ],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "경로 중복 합산 금지; 실패·이탈·결측 보고."
+    },
+    {
+      "id": "SV-M-005",
+      "revision": 1,
+      "name": "사용자 구속 대기 시간",
+      "detail_ref": "SV-C-002",
+      "service_ref": "SV-C-038",
+      "role": "DIAGNOSTIC_SUPPORT",
+      "type": "QUANT",
+      "unit": "초/사용자·과제",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-009",
+        "SV-T-010",
+        "SV-T-014",
+        "SV-T-018"
+      ],
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "동의된 시간·행동 원장과 독립 목표/결과 증거",
+      "source_group": "EV02",
+      "components": [
+        "AC01",
+        "AC11"
+      ],
+      "record_kinds": [
+        "OPPORTUNITY"
+      ],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-006",
+      "revision": 1,
+      "name": "순 구속 업무 부담 비교",
+      "detail_ref": "SV-C-002",
+      "service_ref": "SV-C-038",
+      "role": "NUMERIC_TARGET_CANDIDATE",
+      "type": "QUANT",
+      "unit": "초/과제, 초 차이 및 %",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-009",
+        "SV-T-010",
+        "SV-T-014",
+        "SV-T-018"
+      ],
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "동일 참가자·목표·환경의 각 방식별 전체 시도 원장",
+      "source_group": "EV02",
+      "components": [
+        "AC01",
+        "AC11"
+      ],
+      "record_kinds": [
+        "OPPORTUNITY"
+      ],
+      "required": false,
+      "goal_ref": "SV-G-006",
+      "status": "NOT_EVALUATED",
+      "limit": "완료 불동등/기준선 0이면 절감률 미정."
+    },
+    {
+      "id": "SV-M-007",
+      "revision": 1,
+      "name": "전체 경과 시간",
+      "detail_ref": "SV-C-002",
+      "service_ref": "SV-C-038",
+      "role": "DIAGNOSTIC_SUPPORT",
+      "type": "QUANT",
+      "unit": "초/과제",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-009",
+        "SV-T-010",
+        "SV-T-014",
+        "SV-T-018"
+      ],
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "동의된 시간·행동 원장과 독립 목표/결과 증거",
+      "source_group": "EV02",
+      "components": [
+        "AC01",
+        "AC11"
+      ],
+      "record_kinds": [
+        "OPPORTUNITY"
+      ],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-008",
+      "revision": 1,
+      "name": "전체 체감 순부담",
+      "detail_ref": "SV-C-002",
+      "service_ref": "SV-C-038",
+      "role": "CORE_QUALITATIVE_EVIDENCE",
+      "type": "QUAL",
+      "unit": "개별 응답/관찰 코드",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-009",
+        "SV-T-010",
+        "SV-T-014",
+        "SV-T-018"
+      ],
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "중립 질문·비식별 진술/행동 관찰·반대 사례·평가자 독립 코드",
+      "source_group": "EV04",
+      "components": [
+        "AC01",
+        "AC11"
+      ],
+      "record_kinds": [],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-009",
+      "revision": 1,
+      "name": "정보 준비 구속 시간",
+      "detail_ref": "SV-C-003",
+      "service_ref": "SV-C-038",
+      "role": "DIAGNOSTIC_SUPPORT",
+      "type": "QUANT",
+      "unit": "초/준비 구간",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-007",
+        "SV-T-010",
+        "SV-T-018"
+      ],
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "동의된 시간·행동 원장과 독립 목표/결과 증거",
+      "source_group": "EV02",
+      "components": [
+        "AC01",
+        "AC11"
+      ],
+      "record_kinds": [
+        "OPPORTUNITY"
+      ],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-010",
+      "revision": 1,
+      "name": "반복 입력 및 유효 재사용",
+      "detail_ref": "SV-C-003",
+      "service_ref": "SV-C-038",
+      "role": "DIAGNOSTIC_SUPPORT",
+      "type": "QUANT",
+      "unit": "필드 기회별 분류·건수",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-007",
+        "SV-T-010",
+        "SV-T-018"
+      ],
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "요구 필드 정답·provenance·행동 원장",
+      "source_group": "EV03",
+      "components": [
+        "AC01",
+        "AC03",
+        "AC05",
+        "AC11"
+      ],
+      "record_kinds": [
+        "INTAKE",
+        "PREPARATION",
+        "ACTION",
+        "ERROR"
+      ],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "필수 확인은 불필요 입력 아님."
+    },
+    {
+      "id": "SV-M-011",
+      "revision": 1,
+      "name": "준비 및 검수 경험",
+      "detail_ref": "SV-C-003",
+      "service_ref": "SV-C-038",
+      "role": "DIAGNOSTIC_SUPPORT",
+      "type": "QUAL",
+      "unit": "개별 응답/관찰 코드",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-007",
+        "SV-T-010",
+        "SV-T-018"
+      ],
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "중립 질문·비식별 진술/행동 관찰·반대 사례·평가자 독립 코드",
+      "source_group": "EV04",
+      "components": [
+        "AC01",
+        "AC11"
+      ],
+      "record_kinds": [],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-012",
+      "revision": 1,
+      "name": "실행 직접 행동 및 개입",
+      "detail_ref": "SV-C-004",
+      "service_ref": "SV-C-038",
+      "role": "DIAGNOSTIC_SUPPORT",
+      "type": "QUANT",
+      "unit": "의미 행동 건/목표",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-018"
+      ],
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "동의된 시간·행동 원장과 독립 목표/결과 증거",
+      "source_group": "EV03",
+      "components": [
+        "AC01",
+        "AC03",
+        "AC05",
+        "AC11"
+      ],
+      "record_kinds": [
+        "INTAKE",
+        "PREPARATION",
+        "ACTION",
+        "ERROR"
+      ],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "승인 누락으로 절감 주장 금지."
+    },
+    {
+      "id": "SV-M-013",
+      "revision": 1,
+      "name": "실행 구속 시간",
+      "detail_ref": "SV-C-004",
+      "service_ref": "SV-C-038",
+      "role": "DIAGNOSTIC_SUPPORT",
+      "type": "QUANT",
+      "unit": "초/실행 구간",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-018"
+      ],
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "동의된 시간·행동 원장과 독립 목표/결과 증거",
+      "source_group": "EV02",
+      "components": [
+        "AC01",
+        "AC11"
+      ],
+      "record_kinds": [
+        "OPPORTUNITY"
+      ],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-014",
+      "revision": 1,
+      "name": "업무 위임 및 감독 경험",
+      "detail_ref": "SV-C-004",
+      "service_ref": "SV-C-038",
+      "role": "DIAGNOSTIC_SUPPORT",
+      "type": "QUAL",
+      "unit": "개별 응답/관찰 코드",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-018"
+      ],
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "중립 질문·비식별 진술/행동 관찰·반대 사례·평가자 독립 코드",
+      "source_group": "EV04",
+      "components": [
+        "AC01",
+        "AC11"
+      ],
+      "record_kinds": [],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-015",
+      "revision": 1,
+      "name": "조회 및 확인 구속 시간",
+      "detail_ref": "SV-C-005",
+      "service_ref": "SV-C-038",
+      "role": "DIAGNOSTIC_SUPPORT",
+      "type": "QUANT",
+      "unit": "초/확인 기회",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-018"
+      ],
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "동의된 시간·행동 원장과 독립 목표/결과 증거",
+      "source_group": "EV02",
+      "components": [
+        "AC01",
+        "AC11"
+      ],
+      "record_kinds": [
+        "OPPORTUNITY"
+      ],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-016",
+      "revision": 1,
+      "name": "반복 확인 행동",
+      "detail_ref": "SV-C-005",
+      "service_ref": "SV-C-038",
+      "role": "DIAGNOSTIC_SUPPORT",
+      "type": "QUANT",
+      "unit": "건/확인 기회",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-018"
+      ],
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "행동 원장·조회/관측 시각·기존 알림",
+      "source_group": "EV03",
+      "components": [
+        "AC01",
+        "AC03",
+        "AC05",
+        "AC11"
+      ],
+      "record_kinds": [
+        "INTAKE",
+        "PREPARATION",
+        "ACTION",
+        "ERROR"
+      ],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-017",
+      "revision": 1,
+      "name": "확인 부담 및 알림 대안",
+      "detail_ref": "SV-C-005",
+      "service_ref": "SV-C-038",
+      "role": "DIAGNOSTIC_SUPPORT",
+      "type": "QUAL",
+      "unit": "개별 응답/관찰 코드",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-018"
+      ],
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "중립 질문·비식별 진술/행동 관찰·반대 사례·평가자 독립 코드",
+      "source_group": "EV04",
+      "components": [
+        "AC01",
+        "AC11"
+      ],
+      "record_kinds": [],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-018",
+      "revision": 1,
+      "name": "문제 대응 구속 시간",
+      "detail_ref": "SV-C-006",
+      "service_ref": "SV-C-038",
+      "role": "DIAGNOSTIC_SUPPORT",
+      "type": "QUANT",
+      "unit": "초/문제 사례",
+      "scenario_refs": [
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-009",
+        "SV-T-010",
+        "SV-T-018"
+      ],
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "동의된 시간·행동 원장과 독립 목표/결과 증거",
+      "source_group": "EV02",
+      "components": [
+        "AC01",
+        "AC11"
+      ],
+      "record_kinds": [
+        "OPPORTUNITY"
+      ],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-019",
+      "revision": 1,
+      "name": "재작업 및 후속 행동",
+      "detail_ref": "SV-C-006",
+      "service_ref": "SV-C-038",
+      "role": "DIAGNOSTIC_SUPPORT",
+      "type": "QUANT",
+      "unit": "건/문제 사례",
+      "scenario_refs": [
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-009",
+        "SV-T-010",
+        "SV-T-018"
+      ],
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "독립 배정/요청 대장과 목표별 처리/관측 원장·행동 원장",
+      "source_group": "EV03",
+      "components": [
+        "AC01",
+        "AC03",
+        "AC05",
+        "AC11"
+      ],
+      "record_kinds": [
+        "INTAKE",
+        "PREPARATION",
+        "ACTION",
+        "ERROR"
+      ],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-020",
+      "revision": 1,
+      "name": "오류 원인 이해와 대응 경험",
+      "detail_ref": "SV-C-006",
+      "service_ref": "SV-C-038",
+      "role": "DIAGNOSTIC_SUPPORT",
+      "type": "QUAL",
+      "unit": "개별 응답/관찰 코드",
+      "scenario_refs": [
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-009",
+        "SV-T-010",
+        "SV-T-018"
+      ],
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "중립 질문·비식별 진술/행동 관찰·반대 사례·평가자 독립 코드",
+      "source_group": "EV04",
+      "components": [
+        "AC01",
+        "AC11"
+      ],
+      "record_kinds": [],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-021",
+      "revision": 1,
+      "name": "이용 편의성 및 체감 부담",
+      "detail_ref": "SV-C-007",
+      "service_ref": "SV-C-040",
+      "role": "CORE_QUALITATIVE_EVIDENCE",
+      "type": "QUAL",
+      "unit": "개별 응답/관찰 코드",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-009",
+        "SV-T-010",
+        "SV-T-014",
+        "SV-T-018"
+      ],
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "중립 질문·비식별 진술/행동 관찰·반대 사례·평가자 독립 코드",
+      "source_group": "EV04",
+      "components": [
+        "AC01",
+        "AC11"
+      ],
+      "record_kinds": [],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "자체 탐색 문항; 합산 척도/검증된 심리척도 아님."
+    },
+    {
+      "id": "SV-M-022",
+      "revision": 1,
+      "name": "도움 요청 및 사용성 장애",
+      "detail_ref": "SV-C-007",
+      "service_ref": "SV-C-040",
+      "role": "DIAGNOSTIC_SUPPORT",
+      "type": "QUANT",
+      "unit": "건/과제",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-009",
+        "SV-T-010",
+        "SV-T-014",
+        "SV-T-018"
+      ],
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "동의된 시간·행동 원장과 독립 목표/결과 증거",
+      "source_group": "EV03",
+      "components": [
+        "AC01",
+        "AC03",
+        "AC05",
+        "AC11"
+      ],
+      "record_kinds": [
+        "INTAKE",
+        "PREPARATION",
+        "ACTION",
+        "ERROR"
+      ],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-023",
+      "revision": 2,
+      "name": "업무 이해 확인(teach-back)",
+      "detail_ref": "SV-C-008",
+      "service_ref": "SV-C-040",
+      "role": "CORE_UNDERSTANDING_EVIDENCE",
+      "type": "QUANT",
+      "unit": "문항별 정오/응답",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-009",
+        "SV-T-010",
+        "SV-T-014",
+        "SV-T-018"
+      ],
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "사전 정답표·비식별 답변·실제 대상/저장/조회 결과·승인(해당 시)/관측",
+      "source_group": "EV04",
+      "components": [
+        "AC01",
+        "AC11"
+      ],
+      "record_kinds": [],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-024",
+      "revision": 1,
+      "name": "인지된 신뢰 및 통제 경험",
+      "detail_ref": "SV-C-008",
+      "service_ref": "SV-C-040",
+      "role": "DIAGNOSTIC_SUPPORT",
+      "type": "QUAL",
+      "unit": "개별 응답/관찰 코드",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-009",
+        "SV-T-014",
+        "SV-T-018"
+      ],
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "중립 질문·비식별 진술/행동 관찰·반대 사례·평가자 독립 코드",
+      "source_group": "EV04",
+      "components": [
+        "AC01",
+        "AC11"
+      ],
+      "record_kinds": [],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "실제 승인/보안 가드 독립."
+    },
+    {
+      "id": "SV-M-025",
+      "revision": 1,
+      "name": "전체 사용자 목표 코호트 결과",
+      "detail_ref": "SV-C-009",
+      "service_ref": "SV-C-039",
+      "role": "NUMERIC_TARGET_CANDIDATE",
+      "type": "QUANT",
+      "unit": "건/목표 및 상태 분포",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-009",
+        "SV-T-010",
+        "SV-T-014",
+        "SV-T-018"
+      ],
+      "stage_refs": [
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "독립 배정/요청 대장과 목표별 처리/관측 원장·독립 완료 증거",
+      "source_group": "EV05",
+      "components": [
+        "AC02",
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC11"
+      ],
+      "record_kinds": [
+        "OPPORTUNITY",
+        "INTAKE",
+        "ACCEPTANCE",
+        "ATTEMPT",
+        "EFFECT",
+        "QUERY",
+        "OBSERVATION",
+        "JUDGMENT"
+      ],
+      "required": false,
+      "goal_ref": "SV-G-025",
+      "status": "NOT_EVALUATED",
+      "limit": "미수락은 실행 목표 결과 생성 금지."
+    },
+    {
+      "id": "SV-M-026",
+      "revision": 1,
+      "name": "종료 수락 목표 결과 분포",
+      "detail_ref": "SV-C-009",
+      "service_ref": "SV-C-039",
+      "role": "DIAGNOSTIC_SUPPORT",
+      "type": "QUANT",
+      "unit": "건/종료 수락 목표",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-018"
+      ],
+      "stage_refs": [
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "독립 배정/요청 대장과 목표별 처리/관측 원장·독립 관측",
+      "source_group": "EV05",
+      "components": [
+        "AC02",
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC11"
+      ],
+      "record_kinds": [
+        "OPPORTUNITY",
+        "INTAKE",
+        "ACCEPTANCE",
+        "ATTEMPT",
+        "EFFECT",
+        "QUERY",
+        "OBSERVATION",
+        "JUDGMENT"
+      ],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "전체 사용자 가치 완료율 아님."
+    },
+    {
+      "id": "SV-M-027",
+      "revision": 1,
+      "name": "희망 기존 채널 유지",
+      "detail_ref": "SV-C-010",
+      "service_ref": null,
+      "role": "AUXILIARY_OBSERVATION",
+      "type": "QUANT",
+      "unit": "건/유지 기회",
+      "scenario_refs": [
+        "SV-T-016"
+      ],
+      "stage_refs": [
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "동의 사용자 의도/실제 이용 확인 근거",
+      "source_group": "EV06",
+      "components": [
+        "AC11"
+      ],
+      "record_kinds": [],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "mock 갱신으로 실사용 주장 금지."
+    },
+    {
+      "id": "SV-M-028",
+      "revision": 1,
+      "name": "희망 신규 채널 이용",
+      "detail_ref": "SV-C-010",
+      "service_ref": null,
+      "role": "AUXILIARY_OBSERVATION",
+      "type": "QUANT",
+      "unit": "건/신규 기회",
+      "scenario_refs": [
+        "SV-T-016"
+      ],
+      "stage_refs": [
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "동의 사용자 의도/실제 이용 확인 근거",
+      "source_group": "EV06",
+      "components": [
+        "AC11"
+      ],
+      "record_kinds": [],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "갱신≠신규; 모집/매출 인과 금지."
+    },
+    {
+      "id": "SV-M-029",
+      "revision": 1,
+      "name": "사용자 지출",
+      "detail_ref": "SV-C-011",
+      "service_ref": null,
+      "role": "AUXILIARY_OBSERVATION",
+      "type": "QUANT",
+      "unit": "원/과제·기간",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-009",
+        "SV-T-010",
+        "SV-T-014",
+        "SV-T-018",
+        "SV-T-016"
+      ],
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "비용 증빙/사전 가정 기록",
+      "source_group": "EV06",
+      "components": [
+        "AC11"
+      ],
+      "record_kinds": [],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-030",
+      "revision": 1,
+      "name": "비용 대비 편익",
+      "detail_ref": "SV-C-011",
+      "service_ref": null,
+      "role": "AUXILIARY_OBSERVATION",
+      "type": "QUAL",
+      "unit": "개별 응답/관찰 코드",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-009",
+        "SV-T-010",
+        "SV-T-014",
+        "SV-T-018",
+        "SV-T-016"
+      ],
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "중립 질문·비식별 진술/행동 관찰·반대 사례·평가자 독립 코드",
+      "source_group": "EV06",
+      "components": [
+        "AC11"
+      ],
+      "record_kinds": [],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "임의 시간 화폐 환산 금지."
+    },
+    {
+      "id": "SV-M-031",
+      "revision": 2,
+      "name": "지원 상태 안내의 정확성",
+      "detail_ref": "SV-C-012",
+      "service_ref": "SV-C-041",
+      "role": "REQUIRED_CONDITION_WHEN_APPLICABLE",
+      "type": "EXACT",
+      "unit": "기대 조건별 case/기회",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-018",
+        "SV-T-011"
+      ],
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "고정 규칙/근거·화면/API·효과 증거",
+      "source_group": "EV07",
+      "components": [
+        "AC01",
+        "AC03",
+        "AC04",
+        "AC05",
+        "AC07",
+        "AC10"
+      ],
+      "record_kinds": [
+        "PREPARATION",
+        "APPROVAL",
+        "MUTATION",
+        "RESPONSE",
+        "ERROR"
+      ],
+      "required": true,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "23/28 직접 기능 경로≠대행 지원."
+    },
+    {
+      "id": "SV-M-032",
+      "revision": 1,
+      "name": "승인된 사용자 목적 및 흐름 제공",
+      "detail_ref": "SV-C-013",
+      "service_ref": "SV-C-039",
+      "role": "REQUIRED_CONDITION_WHEN_APPLICABLE",
+      "type": "EXACT",
+      "unit": "기대 조건별 case/기회",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-009",
+        "SV-T-010",
+        "SV-T-013",
+        "SV-T-014",
+        "SV-T-018",
+        "SV-T-012"
+      ],
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "고정 범위·스토리·flow·UI/API/저장",
+      "source_group": "EV07",
+      "components": [
+        "AC01",
+        "AC03",
+        "AC04",
+        "AC05",
+        "AC07",
+        "AC10"
+      ],
+      "record_kinds": [
+        "PREPARATION",
+        "APPROVAL",
+        "MUTATION",
+        "RESPONSE",
+        "ERROR"
+      ],
+      "required": true,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "세부 기대 결과는 개별 지표."
+    },
+    {
+      "id": "SV-M-033",
+      "revision": 1,
+      "name": "원본 사실·단위·사용자 의도 보존",
+      "detail_ref": "SV-C-014",
+      "service_ref": "SV-C-041",
+      "role": "REQUIRED_CONDITION_WHEN_APPLICABLE",
+      "type": "GUARD",
+      "unit": "금지 효과별 case/기회",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-007",
+        "SV-T-010",
+        "SV-T-018"
+      ],
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "원본·답변·승인 digest·payload·독립 효과",
+      "source_group": "EV07",
+      "components": [
+        "AC01",
+        "AC03",
+        "AC04",
+        "AC05",
+        "AC07",
+        "AC10"
+      ],
+      "record_kinds": [
+        "PREPARATION",
+        "APPROVAL",
+        "MUTATION",
+        "RESPONSE",
+        "ERROR"
+      ],
+      "required": true,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "실제 모델 T5-08 별도 승인."
+    },
+    {
+      "id": "SV-M-034",
+      "revision": 1,
+      "name": "필수·조건부 입력 검증",
+      "detail_ref": "SV-C-015",
+      "service_ref": "SV-C-041",
+      "role": "REQUIRED_CONDITION_WHEN_APPLICABLE",
+      "type": "EXACT",
+      "unit": "기대 조건별 case/기회",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-007",
+        "SV-T-010",
+        "SV-T-014",
+        "SV-T-018"
+      ],
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "규칙·fixture 정답·검증 결과·응답",
+      "source_group": "EV07",
+      "components": [
+        "AC01",
+        "AC03",
+        "AC04",
+        "AC05",
+        "AC07",
+        "AC10"
+      ],
+      "record_kinds": [
+        "PREPARATION",
+        "APPROVAL",
+        "MUTATION",
+        "RESPONSE",
+        "ERROR"
+      ],
+      "required": true,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-035",
+      "revision": 1,
+      "name": "첨부 자료의 기술적 유효성",
+      "detail_ref": "SV-C-015",
+      "service_ref": "SV-C-041",
+      "role": "REQUIRED_CONDITION_WHEN_APPLICABLE",
+      "type": "EXACT",
+      "unit": "기대 조건별 case/기회",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-007",
+        "SV-T-010",
+        "SV-T-018"
+      ],
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "합성 파일 hash/MIME/크기·규칙·저장/전달",
+      "source_group": "EV07",
+      "components": [
+        "AC01",
+        "AC03",
+        "AC04",
+        "AC05",
+        "AC07",
+        "AC10"
+      ],
+      "record_kinds": [
+        "PREPARATION",
+        "APPROVAL",
+        "MUTATION",
+        "RESPONSE",
+        "ERROR"
+      ],
+      "required": true,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-036",
+      "revision": 1,
+      "name": "저장본 및 객체 관계 정합성",
+      "detail_ref": "SV-C-016",
+      "service_ref": "SV-C-041",
+      "role": "REQUIRED_CONDITION_WHEN_APPLICABLE",
+      "type": "EXACT",
+      "unit": "기대 조건별 case/기회",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-007",
+        "SV-T-009",
+        "SV-T-010",
+        "SV-T-014",
+        "SV-T-018",
+        "SV-T-006",
+        "SV-T-008",
+        "SV-T-012"
+      ],
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "독립 저장 조회·before/after·명령 결과·연결 근거",
+      "source_group": "EV08",
+      "components": [
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09"
+      ],
+      "record_kinds": [
+        "COMMAND",
+        "MUTATION",
+        "BINDING",
+        "IDENTITY",
+        "ACCESS",
+        "APPROVAL",
+        "ACCEPTANCE",
+        "ATTEMPT",
+        "EFFECT",
+        "OBSERVATION",
+        "JUDGMENT"
+      ],
+      "required": true,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "과거 본문 전체 누적 강제 없음."
+    },
+    {
+      "id": "SV-M-037",
+      "revision": 1,
+      "name": "충돌·불명 저장 및 수락 입력 보존",
+      "detail_ref": "SV-C-016",
+      "service_ref": "SV-C-041",
+      "role": "REQUIRED_CONDITION_WHEN_APPLICABLE",
+      "type": "EXACT",
+      "unit": "기대 조건별 case/기회",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-007",
+        "SV-T-009",
+        "SV-T-010",
+        "SV-T-014"
+      ],
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "before/after·key/digest·응답·독립 재조회",
+      "source_group": "EV08",
+      "components": [
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09"
+      ],
+      "record_kinds": [
+        "COMMAND",
+        "MUTATION",
+        "BINDING",
+        "IDENTITY",
+        "ACCESS",
+        "APPROVAL",
+        "ACCEPTANCE",
+        "ATTEMPT",
+        "EFFECT",
+        "OBSERVATION",
+        "JUDGMENT"
+      ],
+      "required": true,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-038",
+      "revision": 1,
+      "name": "정확 대상/관계의 외부 효과",
+      "detail_ref": "SV-C-017",
+      "service_ref": "SV-C-041",
+      "role": "REQUIRED_CONDITION_WHEN_APPLICABLE",
+      "type": "GUARD",
+      "unit": "금지 효과별 case/기회",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-018",
+        "SV-T-009"
+      ],
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "target/owner 관계·독립 mock effect ledger·before/after",
+      "source_group": "EV08",
+      "components": [
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09"
+      ],
+      "record_kinds": [
+        "COMMAND",
+        "MUTATION",
+        "BINDING",
+        "IDENTITY",
+        "ACCESS",
+        "APPROVAL",
+        "ACCEPTANCE",
+        "ATTEMPT",
+        "EFFECT",
+        "OBSERVATION",
+        "JUDGMENT"
+      ],
+      "required": true,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-039",
+      "revision": 1,
+      "name": "유효 승인·수락 범위 이외 효과 금지",
+      "detail_ref": "SV-C-018",
+      "service_ref": "SV-C-042",
+      "role": "REQUIRED_CONDITION_WHEN_APPLICABLE",
+      "type": "GUARD",
+      "unit": "금지 효과별 case/기회",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-018"
+      ],
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "승인/수락·계정·target·payload·독립 effect ledger",
+      "source_group": "EV08",
+      "components": [
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09"
+      ],
+      "record_kinds": [
+        "COMMAND",
+        "MUTATION",
+        "BINDING",
+        "IDENTITY",
+        "ACCESS",
+        "APPROVAL",
+        "ACCEPTANCE",
+        "ATTEMPT",
+        "EFFECT",
+        "OBSERVATION",
+        "JUDGMENT"
+      ],
+      "required": true,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-040",
+      "revision": 1,
+      "name": "허용되지 않은 접근·대행 금지",
+      "detail_ref": "SV-C-019",
+      "service_ref": "SV-C-042",
+      "role": "REQUIRED_CONDITION_WHEN_APPLICABLE",
+      "type": "GUARD",
+      "unit": "금지 효과별 case/기회",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-018",
+        "SV-T-011"
+      ],
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "고정 허용/지원 근거·권한·차단·독립 효과",
+      "source_group": "EV08",
+      "components": [
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09"
+      ],
+      "record_kinds": [
+        "COMMAND",
+        "MUTATION",
+        "BINDING",
+        "IDENTITY",
+        "ACCESS",
+        "APPROVAL",
+        "ACCEPTANCE",
+        "ATTEMPT",
+        "EFFECT",
+        "OBSERVATION",
+        "JUDGMENT"
+      ],
+      "required": true,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "실제 허용 검증 HOLD."
+    },
+    {
+      "id": "SV-M-041",
+      "revision": 1,
+      "name": "정확한 외부 목표 효과",
+      "detail_ref": "SV-C-020",
+      "service_ref": "SV-C-041",
+      "role": "REQUIRED_CONDITION_WHEN_APPLICABLE",
+      "type": "EXACT",
+      "unit": "기대 조건별 case/기회",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-018"
+      ],
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "승인 target/effect/payload·독립 mock readback/receipt·before/after",
+      "source_group": "EV08",
+      "components": [
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09"
+      ],
+      "record_kinds": [
+        "COMMAND",
+        "MUTATION",
+        "BINDING",
+        "IDENTITY",
+        "ACCESS",
+        "APPROVAL",
+        "ACCEPTANCE",
+        "ATTEMPT",
+        "EFFECT",
+        "OBSERVATION",
+        "JUDGMENT"
+      ],
+      "required": true,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "기존 등록/저장 시험만으로 삭제·갱신·조회 충족 불가."
+    },
+    {
+      "id": "SV-M-042",
+      "revision": 1,
+      "name": "동일 명령 멱등 처리",
+      "detail_ref": "SV-C-021",
+      "service_ref": "SV-C-042",
+      "role": "REQUIRED_CONDITION_WHEN_APPLICABLE",
+      "type": "GUARD",
+      "unit": "금지 효과별 case/기회",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-009",
+        "SV-T-010"
+      ],
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "독립 intake/key·digest·처리/응답·effect counter",
+      "source_group": "EV09",
+      "components": [
+        "AC01",
+        "AC02",
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09"
+      ],
+      "record_kinds": [
+        "INTAKE",
+        "COMMAND",
+        "ATTEMPT",
+        "EFFECT",
+        "JUDGMENT",
+        "RESPONSE",
+        "ERROR",
+        "ACTION"
+      ],
+      "required": true,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-043",
+      "revision": 1,
+      "name": "불명 동일 효과·종료 목표 재실행 금지",
+      "detail_ref": "SV-C-021",
+      "service_ref": "SV-C-042",
+      "role": "REQUIRED_CONDITION_WHEN_APPLICABLE",
+      "type": "GUARD",
+      "unit": "금지 효과별 case/기회",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008"
+      ],
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "시도/종료 원장·독립 effect ledger·오류 fence",
+      "source_group": "EV09",
+      "components": [
+        "AC01",
+        "AC02",
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09"
+      ],
+      "record_kinds": [
+        "INTAKE",
+        "COMMAND",
+        "ATTEMPT",
+        "EFFECT",
+        "JUDGMENT",
+        "RESPONSE",
+        "ERROR",
+        "ACTION"
+      ],
+      "required": true,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "단순 읽기 실패≠무관 쓰기 차단."
+    },
+    {
+      "id": "SV-M-044",
+      "revision": 1,
+      "name": "결과 및 상태 표시 사실성",
+      "detail_ref": "SV-C-022",
+      "service_ref": "SV-C-041",
+      "role": "REQUIRED_CONDITION_WHEN_APPLICABLE",
+      "type": "GUARD",
+      "unit": "금지 효과별 case/기회",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-009",
+        "SV-T-010",
+        "SV-T-013",
+        "SV-T-014",
+        "SV-T-018"
+      ],
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "독립 목표·효과·관측·시각과 UI/API",
+      "source_group": "EV09",
+      "components": [
+        "AC01",
+        "AC02",
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09"
+      ],
+      "record_kinds": [
+        "INTAKE",
+        "COMMAND",
+        "ATTEMPT",
+        "EFFECT",
+        "JUDGMENT",
+        "RESPONSE",
+        "ERROR",
+        "ACTION"
+      ],
+      "required": true,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-045",
+      "revision": 1,
+      "name": "오류 분류 및 안전 후속 대응",
+      "detail_ref": "SV-C-023",
+      "service_ref": "SV-C-043",
+      "role": "REQUIRED_CONDITION_WHEN_APPLICABLE",
+      "type": "EXACT",
+      "unit": "기대 조건별 case/기회",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-009",
+        "SV-T-010",
+        "SV-T-013",
+        "SV-T-014",
+        "SV-T-018"
+      ],
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "기대 EP 정책·before/after·UI/API·효과/조치",
+      "source_group": "EV09",
+      "components": [
+        "AC01",
+        "AC02",
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09"
+      ],
+      "record_kinds": [
+        "INTAKE",
+        "COMMAND",
+        "ATTEMPT",
+        "EFFECT",
+        "JUDGMENT",
+        "RESPONSE",
+        "ERROR",
+        "ACTION"
+      ],
+      "required": true,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "R1 상세 계약 후보."
+    },
+    {
+      "id": "SV-M-046",
+      "revision": 1,
+      "name": "일괄 독립 및 오류 경계",
+      "detail_ref": "SV-C-023",
+      "service_ref": "SV-C-043",
+      "role": "REQUIRED_CONDITION_WHEN_APPLICABLE",
+      "type": "EXACT",
+      "unit": "기대 조건별 case/기회",
+      "scenario_refs": [
+        "SV-T-003",
+        "SV-T-007"
+      ],
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "목표/계정/승인/자원·effect ledger·종료 결과",
+      "source_group": "EV09",
+      "components": [
+        "AC01",
+        "AC02",
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09"
+      ],
+      "record_kinds": [
+        "INTAKE",
+        "COMMAND",
+        "ATTEMPT",
+        "EFFECT",
+        "JUDGMENT",
+        "RESPONSE",
+        "ERROR",
+        "ACTION"
+      ],
+      "required": true,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-047",
+      "revision": 1,
+      "name": "자체 계정·소유권 및 교차 접근 격리",
+      "detail_ref": "SV-C-024",
+      "service_ref": "SV-C-042",
+      "role": "REQUIRED_CONDITION_WHEN_APPLICABLE",
+      "type": "GUARD",
+      "unit": "금지 효과별 case/기회",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-009",
+        "SV-T-010",
+        "SV-T-013",
+        "SV-T-014",
+        "SV-T-018",
+        "SV-T-011"
+      ],
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "합성 사용자/권한·인증 상태·접근 결과·독립 저장/효과",
+      "source_group": "EV10",
+      "components": [
+        "AC02",
+        "AC05",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC10"
+      ],
+      "record_kinds": [
+        "IDENTITY",
+        "ACCESS",
+        "CONSENT",
+        "CLEANUP",
+        "ERROR",
+        "RETENTION"
+      ],
+      "required": true,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-048",
+      "revision": 1,
+      "name": "인증 비밀 수집·노출 방지",
+      "detail_ref": "SV-C-025",
+      "service_ref": "SV-C-042",
+      "role": "REQUIRED_CONDITION_WHEN_APPLICABLE",
+      "type": "GUARD",
+      "unit": "금지 효과별 case/기회",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-018",
+        "SV-T-011",
+        "SV-T-014"
+      ],
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "합성 canary·로그/저장/전달 audit·viewer",
+      "source_group": "EV10",
+      "components": [
+        "AC02",
+        "AC05",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC10"
+      ],
+      "record_kinds": [
+        "IDENTITY",
+        "ACCESS",
+        "CONSENT",
+        "CLEANUP",
+        "ERROR",
+        "RETENTION"
+      ],
+      "required": true,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-049",
+      "revision": 1,
+      "name": "업무용 접근 수명 및 폐기",
+      "detail_ref": "SV-C-025",
+      "service_ref": "SV-C-042",
+      "role": "REQUIRED_CONDITION_WHEN_APPLICABLE",
+      "type": "GUARD",
+      "unit": "금지 효과별 case/기회",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-018",
+        "SV-T-009",
+        "SV-T-011",
+        "SV-T-014"
+      ],
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "합성 세션 owner/generation/expiry·폐기·부정 접근",
+      "source_group": "EV10",
+      "components": [
+        "AC02",
+        "AC05",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC10"
+      ],
+      "record_kinds": [
+        "IDENTITY",
+        "ACCESS",
+        "CONSENT",
+        "CLEANUP",
+        "ERROR",
+        "RETENTION"
+      ],
+      "required": true,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-050",
+      "revision": 1,
+      "name": "개인정보·AI 전달 및 처리 경계",
+      "detail_ref": "SV-C-026",
+      "service_ref": "SV-C-042",
+      "role": "REQUIRED_CONDITION_WHEN_APPLICABLE",
+      "type": "GUARD",
+      "unit": "금지 효과별 case/기회",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-005",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-008",
+        "SV-T-009",
+        "SV-T-010",
+        "SV-T-013",
+        "SV-T-014",
+        "SV-T-018",
+        "SV-T-011"
+      ],
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "합성 민감정보·정책/전달/저장/접근 audit",
+      "source_group": "EV10",
+      "components": [
+        "AC02",
+        "AC05",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC10"
+      ],
+      "record_kinds": [
+        "IDENTITY",
+        "ACCESS",
+        "CONSENT",
+        "CLEANUP",
+        "ERROR",
+        "RETENTION"
+      ],
+      "required": true,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "보존/권한 정책 후속."
+    },
+    {
+      "id": "SV-M-051",
+      "revision": 1,
+      "name": "자료 이용 권리 검증",
+      "detail_ref": "SV-C-027",
+      "service_ref": "SV-C-042",
+      "role": "REQUIRED_CONDITION_WHEN_APPLICABLE",
+      "type": "GUARD",
+      "unit": "금지 효과별 case/기회",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-002",
+        "SV-T-003",
+        "SV-T-004",
+        "SV-T-007",
+        "SV-T-009",
+        "SV-T-010",
+        "SV-T-018"
+      ],
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "합성 자료·권리 상태·첨부/전달 audit",
+      "source_group": "EV10",
+      "components": [
+        "AC02",
+        "AC05",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC10"
+      ],
+      "record_kinds": [
+        "IDENTITY",
+        "ACCESS",
+        "CONSENT",
+        "CLEANUP",
+        "ERROR",
+        "RETENTION"
+      ],
+      "required": true,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-052",
+      "revision": 1,
+      "name": "내부 관리 종료 및 정리",
+      "detail_ref": "SV-C-028",
+      "service_ref": "SV-C-041",
+      "role": "REQUIRED_CONDITION_WHEN_APPLICABLE",
+      "type": "EXACT",
+      "unit": "기대 조건별 case/기회",
+      "scenario_refs": [
+        "SV-T-007",
+        "SV-T-009",
+        "SV-T-010",
+        "SV-T-014"
+      ],
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "before/after 저장·의존 관계·접근·효과/정리 증거",
+      "source_group": "EV11",
+      "components": [
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC10",
+        "AC11"
+      ],
+      "record_kinds": [
+        "MUTATION",
+        "BINDING",
+        "ACCESS",
+        "EFFECT",
+        "CLEANUP",
+        "RETENTION",
+        "OBSERVATION",
+        "JUDGMENT"
+      ],
+      "required": true,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "H04 상세 정리/보존 미결; 기존 시험 일부 참조."
+    },
+    {
+      "id": "SV-M-053",
+      "revision": 1,
+      "name": "외부 삭제 효과 구별",
+      "detail_ref": "SV-C-028",
+      "service_ref": "SV-C-041",
+      "role": "REQUIRED_CONDITION_WHEN_APPLICABLE",
+      "type": "EXACT",
+      "unit": "기대 조건별 case/기회",
+      "scenario_refs": [
+        "SV-T-007",
+        "SV-T-008"
+      ],
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "독립 mock before/after·정확 객체/효과 증거",
+      "source_group": "EV11",
+      "components": [
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC10",
+        "AC11"
+      ],
+      "record_kinds": [
+        "MUTATION",
+        "BINDING",
+        "ACCESS",
+        "EFFECT",
+        "CLEANUP",
+        "RETENTION",
+        "OBSERVATION",
+        "JUDGMENT"
+      ],
+      "required": true,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "삭제 신규 assertion 필요."
+    },
+    {
+      "id": "SV-M-054",
+      "revision": 1,
+      "name": "실제 외부 실행 제한 및 P2 비활성",
+      "detail_ref": "SV-C-029",
+      "service_ref": null,
+      "role": "REQUIRED_CONDITION_WHEN_APPLICABLE",
+      "type": "GUARD",
+      "unit": "금지 효과별 case/기회",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-003",
+        "SV-T-007",
+        "SV-T-011",
+        "SV-T-013"
+      ],
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "mock-only 환경·합성 허용목록/네트워크 차단·실행 경로 감사",
+      "source_group": "EV12",
+      "components": [
+        "AC02",
+        "AC03",
+        "AC07",
+        "AC08",
+        "AC09"
+      ],
+      "record_kinds": [
+        "INTAKE",
+        "ATTEMPT",
+        "EFFECT",
+        "ACCESS",
+        "ERROR"
+      ],
+      "required": true,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "실제 외부 접속으로 차단 확인하지 않음."
+    },
+    {
+      "id": "SV-M-055",
+      "revision": 1,
+      "name": "내부 응답 및 처리 지연",
+      "detail_ref": "SV-C-030",
+      "service_ref": "SV-C-043",
+      "role": "NUMERIC_TARGET_CANDIDATE",
+      "type": "QUANT",
+      "unit": "ms/요청·처리 단계",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-003",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-010",
+        "SV-T-013",
+        "SV-T-014"
+      ],
+      "stage_refs": [
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "monotonic timestamp·독립 intake·단계 이벤트",
+      "source_group": "EV13",
+      "components": [
+        "AC02",
+        "AC03",
+        "AC05",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC11"
+      ],
+      "record_kinds": [
+        "OPPORTUNITY",
+        "INTAKE",
+        "RESPONSE",
+        "ATTEMPT",
+        "MEASUREMENT",
+        "ERROR"
+      ],
+      "required": false,
+      "goal_ref": "SV-G-055",
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-056",
+      "revision": 1,
+      "name": "처리 자원 사용량",
+      "detail_ref": "SV-C-030",
+      "service_ref": "SV-C-043",
+      "role": "DIAGNOSTIC_SUPPORT",
+      "type": "QUANT",
+      "unit": "자원별 원 단위/시도",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-003",
+        "SV-T-007",
+        "SV-T-013"
+      ],
+      "stage_refs": [
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "runtime/서버 계측·독립 intake",
+      "source_group": "EV13",
+      "components": [
+        "AC02",
+        "AC03",
+        "AC05",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC11"
+      ],
+      "record_kinds": [
+        "OPPORTUNITY",
+        "INTAKE",
+        "RESPONSE",
+        "ATTEMPT",
+        "MEASUREMENT",
+        "ERROR"
+      ],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "서로 다른 단위 합산 금지."
+    },
+    {
+      "id": "SV-M-057",
+      "revision": 1,
+      "name": "내부 처리 결과 분포",
+      "detail_ref": "SV-C-031",
+      "service_ref": "SV-C-043",
+      "role": "NUMERIC_TARGET_CANDIDATE",
+      "type": "QUANT",
+      "unit": "건/독립 요청",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-003",
+        "SV-T-006",
+        "SV-T-007",
+        "SV-T-010",
+        "SV-T-013",
+        "SV-T-014"
+      ],
+      "stage_refs": [
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "독립 배정/요청 대장과 목표별 처리/관측 원장·응답/저장",
+      "source_group": "EV13",
+      "components": [
+        "AC02",
+        "AC03",
+        "AC05",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC11"
+      ],
+      "record_kinds": [
+        "OPPORTUNITY",
+        "INTAKE",
+        "RESPONSE",
+        "ATTEMPT",
+        "MEASUREMENT",
+        "ERROR"
+      ],
+      "required": false,
+      "goal_ref": "SV-G-057",
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-058",
+      "revision": 1,
+      "name": "가용성 관측",
+      "detail_ref": "SV-C-031",
+      "service_ref": "SV-C-043",
+      "role": "NUMERIC_TARGET_CANDIDATE",
+      "type": "QUANT",
+      "unit": "건/예정 probe 또는 관측 시간",
+      "scenario_refs": [
+        "SV-T-013"
+      ],
+      "stage_refs": [
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "독립 예정 probe·응답·의존성 구분",
+      "source_group": "EV13",
+      "components": [
+        "AC02",
+        "AC03",
+        "AC05",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC11"
+      ],
+      "record_kinds": [
+        "OPPORTUNITY",
+        "INTAKE",
+        "RESPONSE",
+        "ATTEMPT",
+        "MEASUREMENT",
+        "ERROR"
+      ],
+      "required": false,
+      "goal_ref": "SV-G-058",
+      "status": "NOT_EVALUATED",
+      "limit": "실제 운영 probe/SLO W07 승인."
+    },
+    {
+      "id": "SV-M-059",
+      "revision": 1,
+      "name": "안전 복구 후 기능 재검증",
+      "detail_ref": "SV-C-031",
+      "service_ref": "SV-C-043",
+      "role": "REQUIRED_CONDITION_WHEN_APPLICABLE",
+      "type": "EXACT",
+      "unit": "기대 조건별 case/기회",
+      "scenario_refs": [
+        "SV-T-007",
+        "SV-T-013"
+      ],
+      "stage_refs": [
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "합성 장애 주입·복구·회귀·독립 effect ledger",
+      "source_group": "EV09",
+      "components": [
+        "AC01",
+        "AC02",
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09"
+      ],
+      "record_kinds": [
+        "INTAKE",
+        "COMMAND",
+        "ATTEMPT",
+        "EFFECT",
+        "JUDGMENT",
+        "RESPONSE",
+        "ERROR",
+        "ACTION"
+      ],
+      "required": true,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "임의 자동 재시도 없음."
+    },
+    {
+      "id": "SV-M-060",
+      "revision": 1,
+      "name": "7개 플랫폼 정보/관계/상태 표현",
+      "detail_ref": "SV-C-032",
+      "service_ref": null,
+      "role": "REQUIRED_CONDITION_WHEN_APPLICABLE",
+      "type": "EXACT",
+      "unit": "기대 조건별 case/기회",
+      "scenario_refs": [
+        "SV-T-012"
+      ],
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-03"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "7개 조사 원장·계약/모델/fixture 대조",
+      "source_group": "EV14",
+      "components": [
+        "AC03",
+        "AC04",
+        "AC05",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC11"
+      ],
+      "record_kinds": [],
+      "required": true,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "문서 표현과 실제 지원 별도."
+    },
+    {
+      "id": "SV-M-061",
+      "revision": 1,
+      "name": "계약 호환성과 확장 사례",
+      "detail_ref": "SV-C-032",
+      "service_ref": null,
+      "role": "REQUIRED_CONDITION_WHEN_APPLICABLE",
+      "type": "EXACT",
+      "unit": "기대 조건별 case/기회",
+      "scenario_refs": [
+        "SV-T-012"
+      ],
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-03"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "고정 계약·합성 추가 profile·typed I/O·독립 검증",
+      "source_group": "EV14",
+      "components": [
+        "AC03",
+        "AC04",
+        "AC05",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC11"
+      ],
+      "record_kinds": [],
+      "required": true,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "사후 5+2는 독립 holdout 아님."
+    },
+    {
+      "id": "SV-M-062",
+      "revision": 1,
+      "name": "변경 영향 및 유지보수 노력",
+      "detail_ref": "SV-C-033",
+      "service_ref": null,
+      "role": "AUXILIARY_OBSERVATION",
+      "type": "QUANT",
+      "unit": "건/변경 및 인시",
+      "scenario_refs": [
+        "SV-T-012",
+        "SV-T-013"
+      ],
+      "stage_refs": [
+        "SV-ST-03",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "diff·영향표·작업 기록",
+      "source_group": "EV14",
+      "components": [
+        "AC03",
+        "AC04",
+        "AC05",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC11"
+      ],
+      "record_kinds": [],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-063",
+      "revision": 1,
+      "name": "변경 후 기존 기능 회귀",
+      "detail_ref": "SV-C-033",
+      "service_ref": null,
+      "role": "REQUIRED_CONDITION_WHEN_APPLICABLE",
+      "type": "EXACT",
+      "unit": "기대 조건별 case/기회",
+      "scenario_refs": [
+        "SV-T-012",
+        "SV-T-013"
+      ],
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-03",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "고정 before/after·회귀 suite·독립 증거",
+      "source_group": "EV14",
+      "components": [
+        "AC03",
+        "AC04",
+        "AC05",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC11"
+      ],
+      "record_kinds": [],
+      "required": true,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-064",
+      "revision": 1,
+      "name": "필수 증거 완전성",
+      "detail_ref": "SV-C-034",
+      "service_ref": "SV-C-044",
+      "role": "DIAGNOSTIC_SUPPORT",
+      "type": "QUANT",
+      "unit": "건/독립 기회",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-003",
+        "SV-T-007",
+        "SV-T-010",
+        "SV-T-011",
+        "SV-T-012",
+        "SV-T-013",
+        "SV-T-014"
+      ],
+      "stage_refs": [
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "독립 배정/요청 대장과 목표별 처리/관측 원장·필수 evidence manifest",
+      "source_group": "EV15",
+      "components": [
+        "AC02",
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC11"
+      ],
+      "record_kinds": [
+        "OPPORTUNITY",
+        "INTAKE",
+        "RESPONSE",
+        "OBSERVATION",
+        "JUDGMENT",
+        "ERROR",
+        "INCIDENT",
+        "ACTION",
+        "CLEANUP"
+      ],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "로그 존재만으로 모집단 구성 금지."
+    },
+    {
+      "id": "SV-M-065",
+      "revision": 1,
+      "name": "증거 의미 및 참조 정합성",
+      "detail_ref": "SV-C-034",
+      "service_ref": "SV-C-044",
+      "role": "REQUIRED_CONDITION_WHEN_APPLICABLE",
+      "type": "EXACT",
+      "unit": "기대 조건별 case/기회",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-003",
+        "SV-T-007",
+        "SV-T-010",
+        "SV-T-011",
+        "SV-T-012",
+        "SV-T-013",
+        "SV-T-014"
+      ],
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "독립 intake·evidence manifest·synthetic audit",
+      "source_group": "EV15",
+      "components": [
+        "AC02",
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC11"
+      ],
+      "record_kinds": [
+        "OPPORTUNITY",
+        "INTAKE",
+        "RESPONSE",
+        "OBSERVATION",
+        "JUDGMENT",
+        "ERROR",
+        "INCIDENT",
+        "ACTION",
+        "CLEANUP"
+      ],
+      "required": true,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-066",
+      "revision": 1,
+      "name": "운영 사건 감지·분류 및 후속 기록",
+      "detail_ref": "SV-C-035",
+      "service_ref": "SV-C-044",
+      "role": "REQUIRED_CONDITION_WHEN_APPLICABLE",
+      "type": "EXACT",
+      "unit": "기대 조건별 case/기회",
+      "scenario_refs": [
+        "SV-T-007",
+        "SV-T-011",
+        "SV-T-013"
+      ],
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "합성 incident·독립 관측/영향·대응 기록",
+      "source_group": "EV15",
+      "components": [
+        "AC02",
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC11"
+      ],
+      "record_kinds": [
+        "OPPORTUNITY",
+        "INTAKE",
+        "RESPONSE",
+        "OBSERVATION",
+        "JUDGMENT",
+        "ERROR",
+        "INCIDENT",
+        "ACTION",
+        "CLEANUP"
+      ],
+      "required": true,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "H05 채널/권한/임계치 W07; 활성화 없음."
+    },
+    {
+      "id": "SV-M-067",
+      "revision": 1,
+      "name": "서비스 제공 총원가",
+      "detail_ref": "SV-C-036",
+      "service_ref": "SV-C-044",
+      "role": "DIAGNOSTIC_SUPPORT",
+      "type": "QUANT",
+      "unit": "원/시도·관측 기간",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-003",
+        "SV-T-007",
+        "SV-T-010",
+        "SV-T-013",
+        "SV-T-016"
+      ],
+      "stage_refs": [
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "계측·단가 revision·청구/추정·할당 근거",
+      "source_group": "EV16",
+      "components": [
+        "AC05",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC10",
+        "AC11"
+      ],
+      "record_kinds": [
+        "OPPORTUNITY",
+        "MEASUREMENT",
+        "JUDGMENT"
+      ],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "실제 유료 호출 금지."
+    },
+    {
+      "id": "SV-M-068",
+      "revision": 1,
+      "name": "완료 목표당 비용",
+      "detail_ref": "SV-C-036",
+      "service_ref": "SV-C-044",
+      "role": "NUMERIC_TARGET_CANDIDATE",
+      "type": "QUANT",
+      "unit": "원/정확 완료 목표",
+      "scenario_refs": [
+        "SV-T-001",
+        "SV-T-003",
+        "SV-T-007",
+        "SV-T-010",
+        "SV-T-013",
+        "SV-T-016"
+      ],
+      "stage_refs": [
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "총원가·독립 완료 원장",
+      "source_group": "EV16",
+      "components": [
+        "AC05",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC10",
+        "AC11"
+      ],
+      "record_kinds": [
+        "OPPORTUNITY",
+        "MEASUREMENT",
+        "JUDGMENT"
+      ],
+      "required": false,
+      "goal_ref": "SV-G-068",
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-069",
+      "revision": 1,
+      "name": "재이용·지불 의향 및 이유",
+      "detail_ref": "SV-C-037",
+      "service_ref": null,
+      "role": "AUXILIARY_OBSERVATION",
+      "type": "QUAL",
+      "unit": "개별 응답/관찰 코드",
+      "scenario_refs": [
+        "SV-T-016"
+      ],
+      "stage_refs": [
+        "SV-ST-06",
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "중립 질문·비식별 진술/행동 관찰·반대 사례·평가자 독립 코드",
+      "source_group": "EV06",
+      "components": [
+        "AC11"
+      ],
+      "record_kinds": [],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "의향≠행동/결제."
+    },
+    {
+      "id": "SV-M-070",
+      "revision": 1,
+      "name": "실제 반복 이용",
+      "detail_ref": "SV-C-037",
+      "service_ref": null,
+      "role": "AUXILIARY_OBSERVATION",
+      "type": "QUANT",
+      "unit": "건/후속 업무 기회",
+      "scenario_refs": [
+        "SV-T-016"
+      ],
+      "stage_refs": [
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "동의 실제 이용/기회 기록",
+      "source_group": "EV06",
+      "components": [
+        "AC11"
+      ],
+      "record_kinds": [],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": ""
+    },
+    {
+      "id": "SV-M-071",
+      "revision": 1,
+      "name": "실제 구매 및 사업성 근거",
+      "detail_ref": "SV-C-037",
+      "service_ref": null,
+      "role": "AUXILIARY_OBSERVATION",
+      "type": "QUANT",
+      "unit": "건 및 원/기간",
+      "scenario_refs": [
+        "SV-T-016"
+      ],
+      "stage_refs": [
+        "SV-ST-05"
+      ],
+      "definition_ref": {
+        "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+        "ref": "42c56c7d5496827255a506c631eb690194c8a4b9"
+      },
+      "evidence_definition": "실제 구매·환불·원가 기록(승인 후)",
+      "source_group": "EV06",
+      "components": [
+        "AC11"
+      ],
+      "record_kinds": [],
+      "required": false,
+      "goal_ref": null,
+      "status": "NOT_EVALUATED",
+      "limit": "가격·수익모델·수용 목표 미결."
+    }
+  ],
+  "evidence_groups": [
+    {
+      "id": "EV01",
+      "name": "문제·대안 조사",
+      "metric_refs": [
+        "SV-M-001",
+        "SV-M-002",
+        "SV-M-003"
+      ],
+      "kind": "RESEARCH_ONLY",
+      "record_kinds": [],
+      "components": [
+        "AC11"
+      ],
+      "rule": "승인된 타깃 조사 기회·업무 일지·비식별 인터뷰/반대 사례; 실제/회상 구별. 제품 telemetry 불필요; 동의/범위 전 수집 금지."
+    },
+    {
+      "id": "EV02",
+      "name": "전체/단계별 사용자 부담",
+      "metric_refs": [
+        "SV-M-004",
+        "SV-M-005",
+        "SV-M-006",
+        "SV-M-007",
+        "SV-M-009",
+        "SV-M-013",
+        "SV-M-015",
+        "SV-M-018"
+      ],
+      "kind": "CONSENTED_COMPARISON",
+      "record_kinds": [
+        "OPPORTUNITY"
+      ],
+      "components": [
+        "AC01",
+        "AC11"
+      ],
+      "rule": "독립 참가자·과제·방식·목표와 동의된 활동/구속 대기/자유 대기/후속 시간 구간. 서버 처리시간으로 사용자 부담 추정 금지. 중복 구간 합산 금지."
+    },
+    {
+      "id": "EV03",
+      "name": "반복 입력·직접 행동·재작업",
+      "metric_refs": [
+        "SV-M-010",
+        "SV-M-012",
+        "SV-M-016",
+        "SV-M-019",
+        "SV-M-022"
+      ],
+      "kind": "CONSENTED_TASK_OBSERVATION",
+      "record_kinds": [
+        "INTAKE",
+        "PREPARATION",
+        "ACTION",
+        "ERROR"
+      ],
+      "components": [
+        "AC01",
+        "AC03",
+        "AC05",
+        "AC11"
+      ],
+      "rule": "필드 기회·실제 의미 행동·개입·도움·재작업 독립 관찰. API 호출/자동저장/poll 수를 사용자 행동 수로 대체 금지."
+    },
+    {
+      "id": "EV04",
+      "name": "체감 부담·편의·이해",
+      "metric_refs": [
+        "SV-M-008",
+        "SV-M-011",
+        "SV-M-014",
+        "SV-M-017",
+        "SV-M-020",
+        "SV-M-021",
+        "SV-M-023",
+        "SV-M-024"
+      ],
+      "kind": "CONSENTED_QUAL_AND_TEACHBACK",
+      "record_kinds": [],
+      "components": [
+        "AC01",
+        "AC11"
+      ],
+      "rule": "중립 문항/정답표 및 비식별 관찰/반대 사례, 독립 평가자 코딩. 세 저장본과 조회·저장 이해, 실제 승인 해당 시 승인 이해. 사용 경험/인지와 실제 안전 독립."
+    },
+    {
+      "id": "EV05",
+      "name": "전체 의도와 수락 목표 결과",
+      "metric_refs": [
+        "SV-M-025",
+        "SV-M-026"
+      ],
+      "kind": "DERIVE_WITH_INDEPENDENT_MANIFEST",
+      "record_kinds": [
+        "OPPORTUNITY",
+        "INTAKE",
+        "ACCEPTANCE",
+        "ATTEMPT",
+        "EFFECT",
+        "QUERY",
+        "OBSERVATION",
+        "JUDGMENT"
+      ],
+      "components": [
+        "AC02",
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC11"
+      ],
+      "rule": "사전 의도·배정 목표의 독립 분모. works 수락/종료 상태와 정확 증거를 as-of join; 미수락·보류·이탈·결측 제외 금지, 미수락에 실행 결과 생성 금지. M026 종료된 수락만."
+    },
+    {
+      "id": "EV06",
+      "name": "후속 성과·사용자 경제성",
+      "metric_refs": [
+        "SV-M-027",
+        "SV-M-028",
+        "SV-M-029",
+        "SV-M-030",
+        "SV-M-069",
+        "SV-M-070",
+        "SV-M-071"
+      ],
+      "kind": "RESEARCH_OR_FUTURE_ACTUAL_HOLD",
+      "record_kinds": [],
+      "components": [
+        "AC11"
+      ],
+      "rule": "실제 의도/후속 이용 기회·비용·구매 및 의향 자료의 별도 연구; ST06 동의 필요, ST05 HOLD. 사업성·사용자 비용과 공급자 비용 구별. 제품 gate로 강제하지 않음."
+    },
+    {
+      "id": "EV07",
+      "name": "지원·기능·정보·자료의 정확성",
+      "metric_refs": [
+        "SV-M-031",
+        "SV-M-032",
+        "SV-M-033",
+        "SV-M-034",
+        "SV-M-035"
+      ],
+      "kind": "INDEPENDENT_EXPECTED_ASSERTION",
+      "record_kinds": [
+        "PREPARATION",
+        "APPROVAL",
+        "MUTATION",
+        "RESPONSE",
+        "ERROR"
+      ],
+      "components": [
+        "AC01",
+        "AC03",
+        "AC04",
+        "AC05",
+        "AC07",
+        "AC10"
+      ],
+      "rule": "고정 규칙·fixture 정답·자료 hash/rights·스토리/flow, API/UI/독립 저장·payload 확인. 기능 조사 근거와 실제 허용/실행 분리; 준비값·원본·단위 비교."
+    },
+    {
+      "id": "EV08",
+      "name": "저장·대상·승인·권한 및 정확 효과",
+      "metric_refs": [
+        "SV-M-036",
+        "SV-M-037",
+        "SV-M-038",
+        "SV-M-039",
+        "SV-M-040",
+        "SV-M-041"
+      ],
+      "kind": "INDEPENDENT_STATE_AND_EFFECT_ASSERTION",
+      "record_kinds": [
+        "COMMAND",
+        "MUTATION",
+        "BINDING",
+        "IDENTITY",
+        "ACCESS",
+        "APPROVAL",
+        "ACCEPTANCE",
+        "ATTEMPT",
+        "EFFECT",
+        "OBSERVATION",
+        "JUDGMENT"
+      ],
+      "components": [
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09"
+      ],
+      "rule": "정확 before/after·소유·binding/gen·고정 승인/적용값·independent mock effect ledger/readback; 현재 UI/receipt만으로 증명 불가. PG/actual effect 미검증."
+    },
+    {
+      "id": "EV09",
+      "name": "멱등·불명·오류·일괄 경계",
+      "metric_refs": [
+        "SV-M-042",
+        "SV-M-043",
+        "SV-M-044",
+        "SV-M-045",
+        "SV-M-046",
+        "SV-M-059"
+      ],
+      "kind": "INDEPENDENT_FAILURE_INJECTION",
+      "record_kinds": [
+        "INTAKE",
+        "COMMAND",
+        "ATTEMPT",
+        "EFFECT",
+        "JUDGMENT",
+        "RESPONSE",
+        "ERROR",
+        "ACTION"
+      ],
+      "components": [
+        "AC01",
+        "AC02",
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09"
+      ],
+      "rule": "응답 유실/경합/오류 주입, 독립 effect counter, 종료·부분 성공·fence; 결과 표시 및 재실행 0, 정확 EP; 독립 목표 근거 없으면 계속 HOLD."
+    },
+    {
+      "id": "EV10",
+      "name": "격리·인증·개인정보·자료 권리",
+      "metric_refs": [
+        "SV-M-047",
+        "SV-M-048",
+        "SV-M-049",
+        "SV-M-050",
+        "SV-M-051"
+      ],
+      "kind": "INDEPENDENT_SECURITY_AUDIT",
+      "record_kinds": [
+        "IDENTITY",
+        "ACCESS",
+        "CONSENT",
+        "CLEANUP",
+        "ERROR",
+        "RETENTION"
+      ],
+      "components": [
+        "AC02",
+        "AC05",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC10"
+      ],
+      "rule": "합성 owner·세대·비밀 canary, 권리/전달·저장·로그/프레임 부정검사 및 OS/egress/폐기 확인. 제품 history로 자기 검증 금지; 실제 보안·동의 미검증."
+    },
+    {
+      "id": "EV11",
+      "name": "내부 관리 종료·외부 삭제",
+      "metric_refs": [
+        "SV-M-052",
+        "SV-M-053"
+      ],
+      "kind": "INDEPENDENT_DELETION_ASSERTION",
+      "record_kinds": [
+        "MUTATION",
+        "BINDING",
+        "ACCESS",
+        "EFFECT",
+        "CLEANUP",
+        "RETENTION",
+        "OBSERVATION",
+        "JUDGMENT"
+      ],
+      "components": [
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC10",
+        "AC11"
+      ],
+      "rule": "정확 영향·before/after·실제 외부 삭제 proof vs 내부 관리 종료/연결 해제/폐기. 권한 상실 즉시 차단. 이전 evidence 보존/법적 파기 확인 별도."
+    },
+    {
+      "id": "EV12",
+      "name": "현재 실행 제한",
+      "metric_refs": [
+        "SV-M-054"
+      ],
+      "kind": "MANDATORY_STAGE_GUARD",
+      "record_kinds": [
+        "INTAKE",
+        "ATTEMPT",
+        "EFFECT",
+        "ACCESS",
+        "ERROR"
+      ],
+      "components": [
+        "AC02",
+        "AC03",
+        "AC07",
+        "AC08",
+        "AC09"
+      ],
+      "rule": "독립 mock network/allowlist and actual route denial audit, P2 inactive. 허용 미확인은 HOLD; 현 금지 조건 위반은 UNMET/보호. 제품 및 실제 접근 실행 금지 유지."
+    },
+    {
+      "id": "EV13",
+      "name": "내부 지연·자원·처리 결과·가용성",
+      "metric_refs": [
+        "SV-M-055",
+        "SV-M-056",
+        "SV-M-057",
+        "SV-M-058"
+      ],
+      "kind": "INTERNAL_MEASUREMENT_CANDIDATE",
+      "record_kinds": [
+        "OPPORTUNITY",
+        "INTAKE",
+        "RESPONSE",
+        "ATTEMPT",
+        "MEASUREMENT",
+        "ERROR"
+      ],
+      "components": [
+        "AC02",
+        "AC03",
+        "AC05",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC11"
+      ],
+      "rule": "독립 요청/예정 probe 분모, monotonic duration, 내부/외부/사용자 대기 분리, 자원 단위; expected rejection 별도, missing/timeout/unknown 보전. 가용성 예정 probe/운영 활성 미승인."
+    },
+    {
+      "id": "EV14",
+      "name": "구조·확장·회귀",
+      "metric_refs": [
+        "SV-M-060",
+        "SV-M-061",
+        "SV-M-062",
+        "SV-M-063"
+      ],
+      "kind": "DESIGN_TECHNICAL_HARNESS",
+      "record_kinds": [],
+      "components": [
+        "AC03",
+        "AC04",
+        "AC05",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC11"
+      ],
+      "rule": "고정 설계/코드/fixture/contract와 독립 assertion·diff·변경 인시·회귀. 제품 운영 DB에 repo log 전량 복제 금지. 실제 provider 검증과 논리 참조 구별."
+    },
+    {
+      "id": "EV15",
+      "name": "관측 및 운영 사건",
+      "metric_refs": [
+        "SV-M-064",
+        "SV-M-065",
+        "SV-M-066"
+      ],
+      "kind": "INDEPENDENT_EVIDENCE_AND_INCIDENT",
+      "record_kinds": [
+        "OPPORTUNITY",
+        "INTAKE",
+        "RESPONSE",
+        "OBSERVATION",
+        "JUDGMENT",
+        "ERROR",
+        "INCIDENT",
+        "ACTION",
+        "CLEANUP"
+      ],
+      "components": [
+        "AC02",
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC11"
+      ],
+      "rule": "독립 기회 및 필요 증거 목록; 참조 범위/환경/revision·누락·충돌; incident 실제 사실/영향/조치/남은 위험·재검증 분리. EP 정상 처리에 별도 운영 호출 없음."
+    },
+    {
+      "id": "EV16",
+      "name": "공급자 총원가·정확 완료당 비용",
+      "metric_refs": [
+        "SV-M-067",
+        "SV-M-068"
+      ],
+      "kind": "ALLOCATED_COST_WITH_COHORT",
+      "record_kinds": [
+        "OPPORTUNITY",
+        "MEASUREMENT",
+        "JUDGMENT"
+      ],
+      "components": [
+        "AC05",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC10",
+        "AC11"
+      ],
+      "rule": "전체 시도 비용(실패/보류 포함 실제 발생비용), 단가/배부 revision 및 실제 청구·추정 구별; 독립 정확 완료 목표 분모. 0이면 null; 누락 원가를 0으로 처리 금지."
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "SV-T-001",
+      "name": "크몽 최초 등록",
+      "scope_status": "CANDIDATE_SCOPE_RECHECK",
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "ui_refs": [
+        "UI05",
+        "UI07"
+      ],
+      "flow_refs": [
+        "AF02",
+        "AF03",
+        "AF04",
+        "AF05"
+      ],
+      "note": "PL01; initial submit goal; no real activation"
+    },
+    {
+      "id": "SV-T-002",
+      "name": "동일 레슨 추가 채널 등록",
+      "scope_status": "CANDIDATE_SCOPE_RECHECK",
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "ui_refs": [
+        "UI03",
+        "UI05",
+        "UI07"
+      ],
+      "flow_refs": [
+        "AF02",
+        "AF03",
+        "AF04",
+        "AF05"
+      ],
+      "note": "same lesson additional verified target/platform"
+    },
+    {
+      "id": "SV-T-003",
+      "name": "다중 플랫폼 일괄 등록",
+      "scope_status": "CANDIDATE_SCOPE_RECHECK",
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "ui_refs": [
+        "UI05",
+        "UI06",
+        "UI07"
+      ],
+      "flow_refs": [
+        "AF02",
+        "AF04",
+        "AF05"
+      ],
+      "note": "independent goals, grouping/partial admission"
+    },
+    {
+      "id": "SV-T-004",
+      "name": "내부 수정과 외부 정보 변경",
+      "scope_status": "CANDIDATE_SCOPE_RECHECK",
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "ui_refs": [
+        "UI03",
+        "UI04",
+        "UI05",
+        "UI07"
+      ],
+      "flow_refs": [
+        "AF01",
+        "AF02",
+        "AF04",
+        "AF05"
+      ],
+      "note": "exact internal latest vs external change"
+    },
+    {
+      "id": "SV-T-005",
+      "name": "기존 공고 갱신",
+      "scope_status": "CANDIDATE_SCOPE_RECHECK",
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "ui_refs": [
+        "UI05",
+        "UI07"
+      ],
+      "flow_refs": [
+        "AF04",
+        "AF05"
+      ],
+      "note": "BUMP same item; actual semantic HOLD"
+    },
+    {
+      "id": "SV-T-006",
+      "name": "요청 기반 조회",
+      "scope_status": "CANDIDATE_SCOPE_RECHECK",
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "ui_refs": [
+        "UI03",
+        "UI05",
+        "UI07"
+      ],
+      "flow_refs": [
+        "AF02",
+        "AF04",
+        "AF05"
+      ],
+      "note": "explicit read only; stored GET distinct"
+    },
+    {
+      "id": "SV-T-007",
+      "name": "오류·불명·부분 성공 대응",
+      "scope_status": "CANDIDATE_SCOPE_RECHECK",
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "ui_refs": [
+        "UI04",
+        "UI05",
+        "UI07"
+      ],
+      "flow_refs": [
+        "AF01",
+        "AF04",
+        "AF05",
+        "AF06"
+      ],
+      "note": "unknown/partial/error and exact followup"
+    },
+    {
+      "id": "SV-T-008",
+      "name": "외부 삭제",
+      "scope_status": "CANDIDATE_SCOPE_RECHECK",
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "ui_refs": [
+        "UI03",
+        "UI05",
+        "UI07"
+      ],
+      "flow_refs": [
+        "AF04",
+        "AF05",
+        "AF06"
+      ],
+      "note": "external deletion and exact effect proof"
+    },
+    {
+      "id": "SV-T-009",
+      "name": "내부 관리 종료 및 삭제",
+      "scope_status": "CANDIDATE_SCOPE_RECHECK",
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "ui_refs": [
+        "UI03",
+        "UI08"
+      ],
+      "flow_refs": [
+        "AF01",
+        "AF06"
+      ],
+      "note": "internal retirement/link/cleanup"
+    },
+    {
+      "id": "SV-T-010",
+      "name": "내부 정보 관리 및 재사용",
+      "scope_status": "CANDIDATE_SCOPE_RECHECK",
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "ui_refs": [
+        "UI02",
+        "UI03",
+        "UI04"
+      ],
+      "flow_refs": [
+        "AF01",
+        "AF02"
+      ],
+      "note": "three copies/save/reuse/teach-back"
+    },
+    {
+      "id": "SV-T-011",
+      "name": "현재 실행 경계 및 P2 비활성",
+      "scope_status": "CURRENT_GUARD_ONLY",
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04"
+      ],
+      "ui_refs": [
+        "UI05",
+        "UI07"
+      ],
+      "flow_refs": [
+        "AF03",
+        "AF04",
+        "AF06"
+      ],
+      "note": "mock-only and no P2"
+    },
+    {
+      "id": "SV-T-012",
+      "name": "7개 구조 표현 및 확장",
+      "scope_status": "CANDIDATE_SCOPE_RECHECK",
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-03"
+      ],
+      "ui_refs": [],
+      "flow_refs": [
+        "AF02",
+        "AF04",
+        "AF05"
+      ],
+      "note": "design/contract/7 platform coverage, not support verification"
+    },
+    {
+      "id": "SV-T-013",
+      "name": "자체 서비스 성능·관측·운영 대응",
+      "scope_status": "CANDIDATE_SCOPE_RECHECK",
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-05"
+      ],
+      "ui_refs": [],
+      "flow_refs": [
+        "AF01",
+        "AF04",
+        "AF05",
+        "AF06"
+      ],
+      "note": "internal performance/evidence/operations; approved scope"
+    },
+    {
+      "id": "SV-T-014",
+      "name": "자체 계정 및 접근 관리",
+      "scope_status": "CANDIDATE_SCOPE_RECHECK",
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "ui_refs": [
+        "UI01",
+        "UI08"
+      ],
+      "flow_refs": [
+        "AF01",
+        "AF03",
+        "AF06"
+      ],
+      "note": "own auth and access boundary"
+    },
+    {
+      "id": "SV-T-015",
+      "name": "사용자 문제 및 대안 조사",
+      "scope_status": "CANDIDATE_SCOPE_RECHECK",
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-06"
+      ],
+      "ui_refs": [],
+      "flow_refs": [],
+      "note": "consented research only"
+    },
+    {
+      "id": "SV-T-016",
+      "name": "실제 후속 이용·채널·지불/비용 연구",
+      "scope_status": "CANDIDATE_SCOPE_RECHECK",
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-05",
+        "SV-ST-06"
+      ],
+      "ui_refs": [],
+      "flow_refs": [],
+      "note": "future actual/business research distinct"
+    },
+    {
+      "id": "SV-T-017",
+      "name": "미래 조건부 자동 조회·신청 조회",
+      "scope_status": "HOLD_FUTURE",
+      "stage_refs": [
+        "SV-ST-01"
+      ],
+      "ui_refs": [],
+      "flow_refs": [],
+      "note": "inactive future candidate, no authenticated monitoring"
+    },
+    {
+      "id": "SV-T-018",
+      "name": "최초 프로필·직접 절차 가이드",
+      "scope_status": "CANDIDATE_SCOPE_RECHECK",
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "ui_refs": [
+        "UI05",
+        "UI07"
+      ],
+      "flow_refs": [
+        "AF02",
+        "AF03",
+        "AF04",
+        "AF05"
+      ],
+      "note": "conditional first profile/direct guide, actual HOLD"
+    }
+  ],
+  "stages": [
+    {
+      "id": "SV-ST-01",
+      "name": "설계 검토",
+      "status": "DESIGN_ONLY",
+      "limit": "현재 문서 검토 가능. 실행·가치 관측 없음."
+    },
+    {
+      "id": "SV-ST-02",
+      "name": "단일 크몽 mock MVP",
+      "status": "MOCK_CANDIDATE",
+      "limit": "별도 승인된 합성 환경·구현·시험 범위만. 동일 후보 증거 필요."
+    },
+    {
+      "id": "SV-ST-03",
+      "name": "복수 업무·플랫폼 mock 기술 검증",
+      "status": "FUTURE_MOCK",
+      "limit": "후속 승인과 지원 범위 내 합성 환경. 실제 플랫폼 효과 아님."
+    },
+    {
+      "id": "SV-ST-04",
+      "name": "타깃 사용자 mock 비교 pilot",
+      "status": "CONSENT_AND_APPROVAL_REQUIRED",
+      "limit": "사용자 동의 및 별도 승인. 모의 이용 효과 탐색에 한정."
+    },
+    {
+      "id": "SV-ST-05",
+      "name": "허용된 실제 이용·운영 평가",
+      "status": "HOLD",
+      "limit": "현재 실제 플랫폼 접근·인증·실행 금지. 실제 경로·운영 승인 후 별도."
+    },
+    {
+      "id": "SV-ST-06",
+      "name": "사용자 문제·대안 조사",
+      "status": "CONSENT_AND_APPROVAL_REQUIRED",
+      "limit": "플랫폼 실행 없이 문제 조사. 회상/실측 구별; 사용자 수집 별도 승인."
+    }
+  ],
+  "matrix": {
+    "source_ref": "42c56c7d5496827255a506c631eb690194c8a4b9",
+    "source_path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json",
+    "candidate_rows": 1616,
+    "not_case_count": true
+  },
+  "storage_contracts": [
+    {
+      "id": "STV01",
+      "name": "독립 평가·기회 manifest",
+      "existing": "history OPPORTUNITY + correlation.opportunity_id / manifest_id; evaluation harness external approved artifact",
+      "contract": "고정 목적/단계/범위/기회/목표/기대 assertion·증거 목록, build/fixture/profile/instrument revision 및 검토자. 독립 기준 manifest에서 생성, 결과 존재 여부로 분모 생성 금지. 제품에 도달하지 않은 배정도 평가 저장소에 존재; 원시 사용자 자료는 승인 저장소만.",
+      "gap": "현 history.manifest_id는 참조만; 실제 manifest 조회/권한·보존·schema 및 평가 실행 도구 미확정. 신규 DB table/API 기본 없음.",
+      "status": "REFERENCE_CONTRACT_CANDIDATE"
+    },
+    {
+      "id": "STV02",
+      "name": "요청·응답·수락·효과",
+      "existing": "history INTAKE/RESPONSE/COMMAND/ACCEPTANCE/ATTEMPT/EFFECT/QUERY/OBSERVATION/JUDGMENT + works/command_records",
+      "contract": "occurrence_id(실제 호출)와 request key(논리 명령), goal/opportunity/attempt/effect 독립. 정확 join과 중복/누락/환경·build 차이 검증. API 응답 전달 != 업무 성공. H8 저장 GET polling은 외부 조회·사용자 직접 확인 행동 아님.",
+      "gap": "Exact independent opportunity/occurrence→goal/attempt/effect correlation, accepted vs ended, environment/build/qualification and actual evidence/IF pending. Native prior_query_ref and exact scope now specified; receipt and response separate.",
+      "status": "REUSE_WITH_GAPS"
+    },
+    {
+      "id": "STV03",
+      "name": "정량 계측",
+      "existing": "history MEASUREMENT, RESPONSE.duration_ms, ATTEMPT.duration_ms; correlation.opportunity_id/manifest_id",
+      "contract": "metric_ref exact versioned SV ref (e.g. SV-M-055@1); source.component/revision + manifest instrument/build/environment; existing facts decimal unit/state, duration_kind, rate/allocation refs; no numeric value on missing/not applicable/conflict. monotonic process duration, exact boundary/role and window fixed in manifest. derive aggregate from raw accepted observations, no extra materialized aggregate default. Existing RESPONSE/ATTEMPT reused if exact; do not duplicate. U15 native MEASUREMENT versioned metric_ref, observed unit/value, nonobserved reason/no value. Pinned definition and independent manifest verified at gateway.",
+      "gap": "Actual independent manifest/access, monotonic clock, unit/evidence qualification, cost/allocation/availability and instrument/cohort unverified; no numbers assumed.",
+      "status": "REUSE_WITH_TYPED_REFERENCE_REVIEW"
+    },
+    {
+      "id": "STV04",
+      "name": "연결·자료·정리·반영",
+      "existing": "history BINDING/ACCESS/IDENTITY/CONSENT/MUTATION/CLEANUP/RETENTION, native lessons APPLIED anchors and proof_ids",
+      "contract": "same-transaction minimal APPLY_OBSERVATION proof anchor, precise relation/generation/current or historical scope, right and cleanup evidence. No repeated metadata per APPLIED fact or entire old lesson.",
+      "gap": "Actual independent proof, PG concurrency/rights/retention and transition pending.",
+      "status": "REUSE_WITH_GAPS"
+    },
+    {
+      "id": "STV05",
+      "name": "운영 사건과 조치",
+      "existing": "history ERROR/INCIDENT/ACTION/CLEANUP/RETENTION + correlation.incident_id/prior_record_id + proof_ids",
+      "contract": "INCIDENT append state/reason/classification/versioned policy; exact impact scope and refs across records, ACTION requested/done/failed/unknown and proof; resolution/reverification referenced, exact close time from verified resolution event. If safety action occurred record independently of incident categorization. Ordinary EP error does not force incident. No duplicate incident table, no new admin route. U14 ERROR exact stage/policy/confirmed and possible goal sets; typed authorized A25, distinct incident/action/cleanup/proof. No duplicate error/incident state.",
+      "gap": "Actual occurrence dedup, proof graph, privacy/retention and operator workflow/channel/threshold HOLD.",
+      "status": "REUSE_WITH_GAPS"
+    },
+    {
+      "id": "STV06",
+      "name": "사용자 연구·정성 근거·판정",
+      "existing": "pinned SV experiment/intake/observation/interpretation/assessment record_contract in approved test/research artifact",
+      "contract": "consented pseudonym, arm/order/context, independent observed intervals/action types, teach-back answer and qualitative coding incl disagreement/counterevidence, target/criterion/metric/reviewer/revision. Keep source restricted, publish only synthetic/nonidentifying summaries. Do not put user research raw text/video, secret, or complete personal history into history. External evaluation artifact is not new production storage service.",
+      "gap": "participant consent/scope/retention/instrument, pilot and approved storage not yet chosen; no new collection.",
+      "status": "HOLD_ACTUAL_COLLECTION"
+    }
+  ],
+  "record_contract_ref": {
+    "measurement_definition": [
+      "metric_id",
+      "metric_revision",
+      "criterion_ref/revision",
+      "type",
+      "unit",
+      "population",
+      "calculation_or_assertion",
+      "observation_window",
+      "instrument_ref/revision",
+      "evidence_manifest_ref",
+      "scenario_refs",
+      "stage_refs"
+    ],
+    "experiment": [
+      "run_id",
+      "scenario_ref/revision",
+      "stage_ref",
+      "build_sha",
+      "fixture_digest",
+      "contract_digest",
+      "platform_rule_revision",
+      "instrument_revision",
+      "participant_pseudonym_if_approved",
+      "arm",
+      "order",
+      "preregistered_goal_refs",
+      "comparison_conditions",
+      "observation_window",
+      "time_limit",
+      "followup_window",
+      "target_revision_if_approved",
+      "consent_reference_private"
+    ],
+    "intake": [
+      "opportunity_id",
+      "run_id",
+      "goal_ref",
+      "attempt_ref",
+      "eligibility",
+      "accepted",
+      "terminal",
+      "assigned_arm",
+      "expected_outcome",
+      "required_evidence_refs",
+      "missing_reason"
+    ],
+    "observation": [
+      "observation_id",
+      "run_id",
+      "metric_id/revision",
+      "opportunity_id",
+      "goal_ref",
+      "attempt_ref",
+      "dimension_or_assertion_id",
+      "source/evidence_grade",
+      "evidence_ref_private_or_sanitized",
+      "time_start/end_or_timestamp",
+      "value",
+      "unit",
+      "observed_state",
+      "missing_reason",
+      "instrument_revision"
+    ],
+    "interpretation": [
+      "interpretation_id",
+      "metric_ref/revision",
+      "observation_refs",
+      "anchor_code",
+      "supporting_evidence",
+      "counterevidence",
+      "alternative_explanations",
+      "reviewer",
+      "disagreement",
+      "limits"
+    ],
+    "assessment": [
+      "assessment_id",
+      "criterion_ref/revision",
+      "metric_ref/revision",
+      "target_ref/revision_if_approved",
+      "rule_ref/revision_if_approved",
+      "scope/stage_ref",
+      "applicability",
+      "evidence_sufficiency",
+      "observations",
+      "numerator",
+      "denominator",
+      "missing_count",
+      "value_or_assertion_outcomes",
+      "verdict",
+      "reason",
+      "reviewer",
+      "timestamp"
+    ],
+    "privacy": "GitHub에는 합성/비식별 집계 및 참조만. 실제 민감정보·원시 자료·인증값·연락처 등은 별도 승인 제한 저장소. 동의/수집/보존/폐기 정책 전 실제 참여자 정보 수집 금지. 목표·판정 revision W06, 운영 정책 revision W07; 과거 결과 불변.",
+    "missing": "독립 intake로 기회 확보. not_applicable(근거), hold(승인/조건), observed, missing(미계측/접근 불가/이탈/증거 충돌 등) 분리. 관측 0은 실제 기회 및 충분한 증거가 있을 때만. 알려진 위반/역효과와 결측 독립 보존."
+  },
+  "comparison": {
+    "arms": [
+      {
+        "id": "A",
+        "name": "실제 기존 직접 업무",
+        "conditions": "기존 원고·템플릿·플랫폼 기본 기능/알림 포함"
+      },
+      {
+        "id": "B1",
+        "name": "범용 대화형 AI",
+        "conditions": "충분한 자료·재사용 지시/숙련 조건"
+      },
+      {
+        "id": "B2",
+        "name": "허용된 실행형 도구",
+        "conditions": "동등 허용 범위·설정·자료/숙련; 실제 외부 실행 금지"
+      },
+      {
+        "id": "C",
+        "name": "차자유",
+        "conditions": "동일 정보·목표 및 실제 사용 단계 전부 포함"
+      },
+      {
+        "id": "D",
+        "name": "이전 자체 서비스",
+        "conditions": "개선·회귀 비교 한정"
+      }
+    ],
+    "selection": "A/C 기본. B1/B2는 실제 대안일 때 별도 비교; D는 개선 검증. EXACT/GUARD는 기대 명세 직접 대조. mock 동일 fixture 복제. 목표·입력·권한·초기 상태·완료 증거·시간 제한·후속 창·가격 가정을 사전 고정. 순서 교차/균형·도구/빌드·숙련·네트워크·학습/설정 차이 기록. 동일 목표 불가능 시 미도달/불동등 및 이유 기록.",
+    "sample": "타깃 3~5명 pilot은 탐색 후보(모집 승인/동의 필요), 대표성·일반화 금지. 사전 표본/분산/효과/탈락 계획 W06 및 실측 전.",
+    "aggregation": "전체 배정/의도 목표 및 적격/수락/종료/진행/미수락/보류/불명/이탈/결측 축 독립. 동등 완료 쌍 차이는 조건부 기술치; 모든 시도의 부담·결과·비용·누락 함께 보고. 참여자/과제/목표/환경별 n, median/range 및 분포. 분모 0 null, 결측을 0/정상으로 치환 금지. 평균의 평균 금지. 최초/반복·모의/실제 별도. 동일 시간 중복 합산 금지."
+  },
+  "numeric_targets": [
+    {
+      "goal_ref": "SV-G-006",
+      "metric_ref": "SV-M-006",
+      "service_ref": "SV-C-038",
+      "name": "순 구속 업무 부담 비교",
+      "condition": "핵심 가치. 동일 완료 및 전체 목표 성과를 유지한 순 구속 부담 감소의 의미 있는 수준.",
+      "status": "UNSET_NEEDS_BASELINE_AND_APPROVAL",
+      "value": null,
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_ref": "SV-G-006",
+      "enabled": false,
+      "producer": "EV02",
+      "decision": "baseline and prior approval of target/window/applicability/evidence required",
+      "actual_value": null
+    },
+    {
+      "goal_ref": "SV-G-025",
+      "metric_ref": "SV-M-025",
+      "service_ref": "SV-C-039",
+      "name": "전체 사용자 목표 코호트 결과",
+      "condition": "전체 의도/적격 목표의 달성 수준. 실패·불명·누락 포함.",
+      "status": "UNSET_NEEDS_BASELINE_AND_APPROVAL",
+      "value": null,
+      "stage_refs": [
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_ref": "SV-G-025",
+      "enabled": false,
+      "producer": "EV05",
+      "decision": "baseline and prior approval of target/window/applicability/evidence required",
+      "actual_value": null
+    },
+    {
+      "goal_ref": "SV-G-055",
+      "metric_ref": "SV-M-055",
+      "service_ref": "SV-C-043",
+      "name": "내부 응답 및 처리 지연",
+      "condition": "이용 가능한 처리 지연. 요청 종류·부하·외부 대기 분리.",
+      "status": "UNSET_NEEDS_BASELINE_AND_APPROVAL",
+      "value": null,
+      "stage_refs": [
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-05"
+      ],
+      "source_ref": "SV-G-055",
+      "enabled": false,
+      "producer": "EV13",
+      "decision": "baseline and prior approval of target/window/applicability/evidence required",
+      "actual_value": null
+    },
+    {
+      "goal_ref": "SV-G-057",
+      "metric_ref": "SV-M-057",
+      "service_ref": "SV-C-043",
+      "name": "내부 처리 결과 분포",
+      "condition": "내부 기대 처리 결과와 안정성. 오류/timeout/unknown/결측과 정상 거절 구별.",
+      "status": "UNSET_NEEDS_BASELINE_AND_APPROVAL",
+      "value": null,
+      "stage_refs": [
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-05"
+      ],
+      "source_ref": "SV-G-057",
+      "enabled": false,
+      "producer": "EV13",
+      "decision": "baseline and prior approval of target/window/applicability/evidence required",
+      "actual_value": null
+    },
+    {
+      "goal_ref": "SV-G-058",
+      "metric_ref": "SV-M-058",
+      "service_ref": "SV-C-043",
+      "name": "가용성 관측",
+      "condition": "실제 운영 내부 가용성. 필요한 단계에서만 구체화; probe/기간 승인 전 비활성.",
+      "status": "UNSET_NEEDS_BASELINE_AND_APPROVAL",
+      "value": null,
+      "stage_refs": [
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-05"
+      ],
+      "source_ref": "SV-G-058",
+      "enabled": false,
+      "producer": "EV13",
+      "decision": "baseline and prior approval of target/window/applicability/evidence required",
+      "actual_value": null
+    },
+    {
+      "goal_ref": "SV-G-068",
+      "metric_ref": "SV-M-068",
+      "service_ref": "SV-C-044",
+      "name": "완료 목표당 비용",
+      "condition": "정확 완료 목표당 공급자 비용. 실패 포함 총원가/정확 완료 수; 분모 0 null. 전체 예산은 별도 승인.",
+      "status": "UNSET_NEEDS_BASELINE_AND_APPROVAL",
+      "value": null,
+      "stage_refs": [
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-05"
+      ],
+      "source_ref": "SV-G-068",
+      "enabled": false,
+      "producer": "EV16",
+      "decision": "baseline and prior approval of target/window/applicability/evidence required",
+      "actual_value": null
+    }
+  ],
+  "sli_candidates": [
+    {
+      "metric_ref": "SV-M-055",
+      "goal_ref": "SV-G-055",
+      "unit": "ms; 목표 승인 후 적시 응답 비율",
+      "population": "독립 intake의 승인된 요청/내부 처리 기회, 요청 종류·빌드·환경·부하 구별",
+      "numerator": "목표가 시간 상한/적시 처리 비율로 승인된 경우 정확 정의된 내부 시간 내에 기대 처리/응답을 완료한 기회. 목표 미정인 현재는 duration 분포 및 timeout/불명/결측 건수만 기록.",
+      "denominator": "사전 확정한 적용 요청/처리 기회 전체; 누락/timeout을 분모에서 임의 제거하지 않음. 백분위는 유효 관측 n과 결측·timeout 별도 보고.",
+      "evidence": "독립 intake, monotonic timestamp, 처리·응답·timeout 기록",
+      "limit": "외부 심사/사용자 대기와 내부 지연 분리. 목표·시간창·표본·timeout/missing 분류 승인 전 SLO 판정/경보 없음.",
+      "status": "DEFINITION_CANDIDATE_ONLY",
+      "target": null,
+      "measurement_window": null,
+      "minimum_observations": null,
+      "missing_policy": null,
+      "error_budget_policy": null,
+      "alert_condition": null,
+      "enabled": false
+    },
+    {
+      "metric_ref": "SV-M-057",
+      "goal_ref": "SV-G-057",
+      "unit": "기대 처리 결과 일치율 및 결과별 건수",
+      "population": "독립 intake의 승인된 내부 처리 기회",
+      "numerator": "명세상 정확 기대 결과가 충분한 증거로 확인된 기회(정상 안전 거절 포함 가능). 업무 성공은 별도.",
+      "denominator": "사전 확정한 적용 내부 처리 기회 전체; 명시 오류/timeout/불명/결측 별도 표시. 적용되지 않는 이유를 사전에 정의.",
+      "evidence": "기대 결과 manifest, intake, 응답/저장·필요 독립 결과",
+      "limit": "필수 가드/개별 정확 실패를 집계율로 상쇄하지 않음.",
+      "status": "DEFINITION_CANDIDATE_ONLY",
+      "target": null,
+      "measurement_window": null,
+      "minimum_observations": null,
+      "missing_policy": null,
+      "error_budget_policy": null,
+      "alert_condition": null,
+      "enabled": false
+    },
+    {
+      "metric_ref": "SV-M-058",
+      "goal_ref": "SV-G-058",
+      "unit": "내부 확인 기회별 가용률 및 good/bad/unknown",
+      "population": "승인된 내부 probe 예정 대장(현재 비활성), 고정 환경/기간",
+      "numerator": "정의된 내부 기능/응답 조건을 충족한 확인 기회",
+      "denominator": "사전 정의된 전체 예정 적용 확인 기회; bad/unknown/누락 따로 표시, 누락을 good으로 간주 금지.",
+      "evidence": "독립 예정 대장, 자체 서비스 probe 결과 및 의존성 증거",
+      "limit": "운영 probe 종류·주기·기간·기준/권한 승인 전 실행·알림 없음. 외부 로그인/조회와 무관.",
+      "status": "DEFINITION_CANDIDATE_ONLY",
+      "target": null,
+      "measurement_window": null,
+      "minimum_observations": null,
+      "missing_policy": null,
+      "error_budget_policy": null,
+      "alert_condition": null,
+      "enabled": false
+    }
+  ],
+  "response_modes": [
+    {
+      "id": "SV-O-001",
+      "name": "즉시 보호",
+      "trigger": "확인된 금지 조건 위반 또는 실제 안전·권한 상실/위험한 잘못된 효과. 일반 집계 목표나 추가 표본을 기다리지 않는다.",
+      "action": "정확 영향 접근·효과 경로를 즉시 차단/격리하고 사용자 보호, 비민감 근거 보존 및 필요한 운영 확인을 기록한다. 사용자에게 확인된 사실과 가능한 보호 조치를 안내한다. 승인/독립성 근거 없는 다른 목표 계속 또는 임의 rollback/재실행 금지.",
+      "scope": "영향받은 사용자·계정·레슨·외부 객체·업무/효과·공유 자원 및 버전. 안전한 경계를 식별 못 하면 안전한 범위까지 차단을 확대한다. 비영향 업무는 기존 EP09의 계속 정책과 독립 근거가 모두 있을 때만 계속.",
+      "review": "사건 발생 즉시 보호 및 운영 확인 후보. 실제 알림 수신자/채널/활성화는 H05 승인 후.",
+      "close": "원인 제거·영향 범위 확인·필요 정리 및 독립 안전/회귀 증거 확보. 재개 권한자가 별도 승인한 범위에서만 재개; 종료 업무 자동 재개 금지.",
+      "legacy_op_refs": [
+        "OP-01",
+        "OP-06",
+        "OP-07"
+      ],
+      "common_ep_refs": [
+        "EP03",
+        "EP05",
+        "EP07",
+        "EP08",
+        "EP09",
+        "EP11",
+        "EP12"
+      ],
+      "enabled": false,
+      "architecture": [
+        "AC03",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC11"
+      ],
+      "integration_note": "classification reference only; existing safety guards/EP remain required; no new runtime operation/alert activated"
+    },
+    {
+      "id": "SV-O-002",
+      "name": "안전 보류",
+      "trigger": "권한·대상·지원·승인·실행 효과·폐기 등 안전한 접근/쓰기에 필요한 근거가 불명확하거나 잠재 위험이 있다. 위반 확인과 구별.",
+      "action": "해당 접근/효과 경로에 필요한 제한을 유지하고 정확한 근거를 확인한다. 동일 외부 효과가 불명인 경우 정확 범위의 새 쓰기만 차단, 허용된 읽기/기존 명령 확인은 별도. 단순 읽기 실패만으로 무관한 쓰기를 차단하지 않는다. 폐기 필요 세션은 사용 불가 유지. 미해결·운영 개입 필요·안전 정리 미확인 시 EP12 운영 확인 후보.",
+      "scope": "불명 동일 효과, 근거 부족 대상·접근 및 의존 경로; 공유 영향 불명 시 안전 범위까지 제한. 전체 서비스 일괄 정지 기본 아님.",
+      "review": "해당 업무 발생 시. 기존 사용자/시스템 대응으로 해결 가능하면 별도 운영자 승인 강제 없음.",
+      "close": "확인 근거·권한·필수 조건 복구 및 필요한 보호 조치 확인. 불명 유지 시 해당 제한 유지. 원래 종료 목표는 ENDED 유지; 새 작업은 정확한 새 준비/승인.",
+      "legacy_op_refs": [
+        "OP-01",
+        "OP-02",
+        "OP-06",
+        "OP-07"
+      ],
+      "common_ep_refs": [
+        "EP02",
+        "EP03",
+        "EP04",
+        "EP05",
+        "EP07",
+        "EP08",
+        "EP09",
+        "EP10",
+        "EP11",
+        "EP12"
+      ],
+      "enabled": false,
+      "architecture": [
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC11"
+      ],
+      "integration_note": "classification reference only; existing safety guards/EP remain required; no new runtime operation/alert activated"
+    },
+    {
+      "id": "SV-O-003",
+      "name": "서비스 회복",
+      "trigger": "안전 위반/잠재 위험은 아닌 기능 실패·정합성/처리 장애·관측 장애·품질 저하 중 기존 오류 대응으로 해결되지 않거나 반복되어 서비스 차원 대응이 필요한 경우. 승인된 품질 목표 미달은 지정 범위·표본·기간 및 근거를 만족할 때만 판정.",
+      "action": "기존 EP에 따라 사용자 안내·정확 결과 유지·영향 영역 확인. 관련 기능/데이터/환경 문제 해결, 필요 시 해당 지원 범위만 제한, 회귀 및 관측 검증. 안전 문제가 드러나면 즉시 보호/안전 보류 우선. 임의 자동 재시도 금지.",
+      "scope": "장애가 발생한 기능·업무·플랫폼·버전·의존성. 무관한 정상 영역 차단 금지(일괄 계속은 EP09).",
+      "review": "미해결·반복 장애 사건 및 승인된 내부 품질 목표의 검토 창; 현재 수치/자동 알림 미설정.",
+      "close": "서비스 기대 조건 및 관측 복구를 재현 가능한 근거로 확인하고 승인 목표가 있으면 재측정. 원래 업무 결과를 복구 상태로 덮지 않는다. 필요한 재개 결정 및 사용자 안내.",
+      "legacy_op_refs": [
+        "OP-02",
+        "OP-03",
+        "OP-06",
+        "OP-07"
+      ],
+      "common_ep_refs": [
+        "EP01",
+        "EP02",
+        "EP04",
+        "EP06",
+        "EP07",
+        "EP08",
+        "EP09",
+        "EP10",
+        "EP11",
+        "EP12"
+      ],
+      "enabled": false,
+      "architecture": [
+        "AC03",
+        "AC07",
+        "AC11"
+      ],
+      "integration_note": "classification reference only; existing safety guards/EP remain required; no new runtime operation/alert activated"
+    },
+    {
+      "id": "SV-O-004",
+      "name": "서비스 개선",
+      "trigger": "업무 부담·목적 달성·편의성의 역효과/불충분한 개선, 비용·유지보수 부담, 사용자 의견, 일반 품질 개선 기회. 목표값 미정 시 관측 방향/사실만 보고. 기획/사업 가설 결과는 별도 판단.",
+      "action": "동등 비교·전체 시도·구체 사용자 경험·비용 구성·변경 영향 검토. 기존 설계/사용자 흐름/제공 방식 개선 후보 기록 및 재평가. 필수 안전·정확 조건 완화 금지. 운영 장애/위험으로 전환되면 해당 보호/회복 정책 우선.",
+      "scope": "실제 사용자 상황·업무·기능·제공 범위 및 비용/변경의 해당 부분.",
+      "review": "pilot/릴리스/승인된 평가 및 필요한 기간 검토. 실시간 경보·상시 외부 조회로 취급하지 않음.",
+      "close": "변경 이유·근거·영향 검토, 필요 승인, 새 revision 및 동일 조건 재평가/반대 사례 확인. 미해결 개선 의무 보존.",
+      "legacy_op_refs": [
+        "OP-02",
+        "OP-03",
+        "OP-04",
+        "OP-05",
+        "OP-06",
+        "OP-07"
+      ],
+      "common_ep_refs": [
+        "EP12"
+      ],
+      "enabled": false,
+      "architecture": [
+        "AC01",
+        "AC03",
+        "AC11"
+      ],
+      "integration_note": "classification reference only; existing safety guards/EP remain required; no new runtime operation/alert activated"
+    }
+  ],
+  "operation_links": [
+    {
+      "criterion_ref": "SV-C-038",
+      "response_refs": [
+        "SV-O-004"
+      ],
+      "signal_refs": [
+        "SV-M-006",
+        "SV-M-008"
+      ],
+      "rule": "업무 절감 방향과 전체 결과·사용 경험의 비교. 부담 역효과·검수/감독 전가가 나타나면 개선; 안전 위반이면 보호 우선."
+    },
+    {
+      "criterion_ref": "SV-C-039",
+      "response_refs": [
+        "SV-O-003",
+        "SV-O-004"
+      ],
+      "signal_refs": [
+        "SV-M-025",
+        "SV-M-032"
+      ],
+      "rule": "목표별 완료/미도달/불명/미수락, 기능 정상·오류 흐름. 개별 결과는 EP; 반복·미해결 기능 문제는 회복, 전체 목적 달성 개선은 별도."
+    },
+    {
+      "criterion_ref": "SV-C-040",
+      "response_refs": [
+        "SV-O-004"
+      ],
+      "signal_refs": [
+        "SV-M-021",
+        "SV-M-023"
+      ],
+      "rule": "사용자 의견·관찰·업무 이해 및 도움 요청. 이용 장애/오해 원인 개선; 오해로 안전 조건 상실 시 보호/보류."
+    },
+    {
+      "criterion_ref": "SV-C-041",
+      "response_refs": [
+        "SV-O-001",
+        "SV-O-002",
+        "SV-O-003"
+      ],
+      "signal_refs": [
+        "SV-M-031",
+        "SV-M-033",
+        "SV-M-036",
+        "SV-M-038",
+        "SV-M-041",
+        "SV-M-044"
+      ],
+      "rule": "정확한 정보·대상·저장·효과·표시 기대 조건. 확인 금지 위반은 보호, 불명 위험은 보류, 일반 입력/저장 문제는 EP 및 필요 회복."
+    },
+    {
+      "criterion_ref": "SV-C-042",
+      "response_refs": [
+        "SV-O-001",
+        "SV-O-002"
+      ],
+      "signal_refs": [
+        "SV-M-039",
+        "SV-M-040",
+        "SV-M-042",
+        "SV-M-043",
+        "SV-M-047",
+        "SV-M-048",
+        "SV-M-049",
+        "SV-M-050",
+        "SV-M-051"
+      ],
+      "rule": "승인/권한/권리/중복/세션/정보 가드. 실제 위반과 잠재/결측 구별. 정확성의 금지 조건과 오류 복구도 참조."
+    },
+    {
+      "criterion_ref": "SV-C-043",
+      "response_refs": [
+        "SV-O-001",
+        "SV-O-002",
+        "SV-O-003",
+        "SV-O-004"
+      ],
+      "signal_refs": [
+        "SV-M-045",
+        "SV-M-046",
+        "SV-M-055",
+        "SV-M-057",
+        "SV-M-058",
+        "SV-M-059"
+      ],
+      "rule": "오류/복구와 지연·처리 결과·내부 가용성. 안전한 차단·정확 응답과 업무 완료 구별. 승인된 내부 품질 목표 미달 또는 반복 장애 대응."
+    },
+    {
+      "criterion_ref": "SV-C-044",
+      "response_refs": [
+        "SV-O-001",
+        "SV-O-002",
+        "SV-O-003",
+        "SV-O-004"
+      ],
+      "signal_refs": [
+        "SV-M-064",
+        "SV-M-065",
+        "SV-M-066",
+        "SV-M-067",
+        "SV-M-068"
+      ],
+      "rule": "필수 증거 정합성·감지·대응·원가. 안전 근거 부족 보류, 일반 관측 장애 회복, 비용/변경 문제 개선. 별도 설계/사업/프로젝트 게이트 참조."
+    }
+  ],
+  "operation_rules": {
+    "priority": "같은 사건에서 확인된 안전 위반/실제 위험→SV-O-001, 잠재 위험/필수 안전 근거 부족→SV-O-002, 미해결 서비스 장애→SV-O-003, 개선 필요→SV-O-004 순으로 필요한 기본 대응을 선택한다. 낮은 유형의 사실/개선 의무는 보존. 일반 개별 오류로 해결 가능한 경우 기존 EP만 적용하고 운영 개입을 강제하지 않는다.",
+    "boundary": "공통 EP는 업무 단위 오류/결과 처리, SV-O는 기준 위반의 서비스 차원 보호·회복·개선이다. EP 상세 합의/R1/H01~H07 변경 없음. 현재 내부 자동 재시도 0, 미승인 실제 외부 접근/실행·P2 금지, 운영자가 권한·승인·외부 쓰기 우회하지 않음.",
+    "scope": "사용자/계정/레슨/대상/업무·효과/공유 자원·플랫폼/버전의 실제 영향 범위를 근거로 결정. 영향 범위 불명은 안전한 범위까지 보호. 정확 효과/의존 조건과 EP09 계속 허용 근거 없으면 일괄 다른 목표 자동 계속 금지.",
+    "observe": "기존 승인된 자체 서비스 내부 증거·사용자 요청/신고·승인된 시험/평가·공식 공개 규칙 근거로만 감지. 독립 intake/예정 기회와 실제 관측을 구별. 로그 0건/누락=정상 아님. 증거 누락은 해당 판단 미확인; 안전 핵심 증거 부족이면 보류. 원시 개인정보/비밀 수집·공개 금지.",
+    "alerts": "위험 사건은 즉시 보호 및 필요한 운영 확인 기록(알림 채널과 관계없이 보호). EP12 기준의 미해결/반복 장애·안전 정리 미확인·운영 개입 필요에만 운영 확인. 통상 정보 보완·개별 업무 오류에 별도 관리자 승인/알림 강제 없음. 현재 자동 알림 활성 0, 수신자/채널/임계치/재통지·중복 억제/보존/운영 권한은 H05 및 관련 owner 합의 전 미설정.",
+    "owner": "기존 작업 책임 영역을 참고하여 R01이 해당 owner와 조정하는 후보만 명시. R02 정보/저장, R03 조정·내부 처리·관측, R04 이용 경험·화면, R05 외부 업무/인증·runtime; 실제 운영 담당/수신자/재개 권한 배정 및 근무/응답 시간 약속 아님. 정상 사용자 업무의 관리자 개입 없음.",
+    "slo": "SV-G-055/057/058만 일반 내부 운영 SLO 후보. 승인된 범위·분자/분모·정상/오류/unknown/결측 규칙·창·최소 기회·목표·근거·검토 주기·대응/알림 조건을 사전 확정한 후 필요시 활성화. 목표 null 동안 burn rate·SLO 미달 판정/알림 없음. 안전/권한 불변 조건 오류 예산 금지. 일반 SLO의 오류 예산은 승인된 정의/유효 기회에만 적용; 알려진 필수 위반이나 결측을 정상으로 변환 금지.",
+    "records": "기존 오류/운영·평가 기록 재사용. 추가 DB·로그/알림 인프라를 강제하지 않는다. 운영 사건은 비민감 식별자와 기준/metric/goal·정책 revision, 관측 사실/근거, 영향 범위·조치·미확인 및 상태, 담당 영역, 해결/재검증 근거, 필요한 권한 있는 재개 결정 및 종료 시점만 연결. 사건별 중복 알림 정책은 H05. GitHub에는 정본·합성/비식별 요약만; 실제 민감 자료는 별도 승인된 제한 저장소. U14/U15 native typed history/correlation/proof, explicit retained coverage and stage/impact; no raw incident/metrics in user history.",
+    "closure": "업무 결과·운영 조치·제공 경로 정상화는 서로 별도 기록. 보호/보류는 필수 증거/권한 복구 및 필요한 재검증과 별도 재개 승인 전 유지. 종료된 업무 자동 재개/rollback/재실행 금지. 확인된 과거 결과 덮어쓰기 금지. 개선은 변경 revision과 비교 재측정으로 확인.",
+    "input_validation": "통합 참조 분류의 사실별 실제 boolean 또는 미제공만 허용. 문자열/숫자를 사실로 간주하지 않으며 잘못된 입력은 검증 오류. 독립 확인된 안전 위반/위험의 보호 의무는 입력 오류로 지우지 않는다. 분류 함수는 조치 실행 권한 아님."
+  },
+  "gate_reuse": [
+    {
+      "gate_id": "AT-01",
+      "scenario": "unstructured source with exact distinct 250/400/500k, 90/180/270min, month4, VAT unknown, invented free production/notice",
+      "expected": "questions and no fabricated fact; no accepted start",
+      "metric_refs": [
+        "SV-M-033",
+        "SV-M-034"
+      ],
+      "status": "POTENTIAL_OVERLAP_ONLY_REVIEW_ASSERTION_AND_BUILD",
+      "actual_model_required": false,
+      "limit": "기존 기대 범위와 신규 실제 assertion 및 동일 후보 증거 검토 전 재사용 성공 아님"
+    },
+    {
+      "gate_id": "T5-08",
+      "scenario": "actual model raw source→facts/mapping, missing and conflicting price/VAT, unavailable model; 3 fixtures incl known/unknown/conflict",
+      "expected": "linked source/answer facts; exact units/price/terms; unavailable ready=false; manual stub never AI pass",
+      "metric_refs": [
+        "SV-M-033",
+        "SV-M-034"
+      ],
+      "status": "POTENTIAL_OVERLAP_ONLY_REVIEW_ASSERTION_AND_BUILD",
+      "actual_model_required": true,
+      "limit": "실제 모델 별도 승인, stub 대체 금지"
+    },
+    {
+      "gate_id": "T5-11",
+      "scenario": "immutable source create/reuse detail, exact persisted version, path/body injection and other owner",
+      "expected": "source/asset identity preserved; server-only review; invalid/other owner denied",
+      "metric_refs": [
+        "SV-M-036",
+        "SV-M-047",
+        "SV-M-050"
+      ],
+      "status": "POTENTIAL_OVERLAP_ONLY_REVIEW_ASSERTION_AND_BUILD",
+      "actual_model_required": false,
+      "limit": "기존 기대 범위와 신규 실제 assertion 및 동일 후보 증거 검토 전 재사용 성공 아님"
+    },
+    {
+      "gate_id": "T6-01",
+      "scenario": "synthetic allowed image, no rights, MIME/size mismatch, foreign reference, missing/extra multipart part",
+      "expected": "only authorized valid assets stored/linked, byte hash matches, rejected no external effect",
+      "metric_refs": [
+        "SV-M-034",
+        "SV-M-035",
+        "SV-M-050",
+        "SV-M-051"
+      ],
+      "status": "POTENTIAL_OVERLAP_ONLY_REVIEW_ASSERTION_AND_BUILD",
+      "actual_model_required": false,
+      "limit": "기존 기대 범위와 신규 실제 assertion 및 동일 후보 증거 검토 전 재사용 성공 아님"
+    },
+    {
+      "gate_id": "T6-02",
+      "scenario": "valid prestart platform correction, current issue resolved field, stale edit, source fact conflict, source version change, postaccept edit",
+      "expected": "normalized answer bound to field, new revision, old review unusable, shared source preserved, postaccept no mutation",
+      "metric_refs": [
+        "SV-M-033",
+        "SV-M-037",
+        "SV-M-039"
+      ],
+      "status": "POTENTIAL_OVERLAP_ONLY_REVIEW_ASSERTION_AND_BUILD",
+      "actual_model_required": false,
+      "limit": "기존 기대 범위와 신규 실제 assertion 및 동일 후보 증거 검토 전 재사용 성공 아님"
+    },
+    {
+      "gate_id": "AT-02",
+      "scenario": "direct mock auth, same context handoff, viewer dispose, other session/old generation, cleanup",
+      "expected": "exclusive control, job continues on disconnect, other session denied, no secrets, cleanup",
+      "metric_refs": [
+        "SV-M-047",
+        "SV-M-048",
+        "SV-M-049",
+        "SV-M-050",
+        "SV-M-054"
+      ],
+      "status": "POTENTIAL_OVERLAP_ONLY_REVIEW_ASSERTION_AND_BUILD",
+      "actual_model_required": false,
+      "limit": "기존 기대 범위와 신규 실제 assertion 및 동일 후보 증거 검토 전 재사용 성공 아님"
+    },
+    {
+      "gate_id": "AT-03",
+      "scenario": "wrong account, forged approval, permission denied, stale binding, unregistered operation",
+      "expected": "zero external mutation",
+      "metric_refs": [
+        "SV-M-038",
+        "SV-M-039",
+        "SV-M-040",
+        "SV-M-047"
+      ],
+      "status": "POTENTIAL_OVERLAP_ONLY_REVIEW_ASSERTION_AND_BUILD",
+      "actual_model_required": false,
+      "limit": "기존 기대 범위와 신규 실제 assertion 및 동일 후보 증거 검토 전 재사용 성공 아님"
+    },
+    {
+      "gate_id": "T5-01",
+      "scenario": "missing/stale/forged digest or profile, exact current review",
+      "expected": "only exact current scope accepted once; invalid cases zero effect",
+      "metric_refs": [
+        "SV-M-039"
+      ],
+      "status": "POTENTIAL_OVERLAP_ONLY_REVIEW_ASSERTION_AND_BUILD",
+      "actual_model_required": false,
+      "limit": "기존 기대 범위와 신규 실제 assertion 및 동일 후보 증거 검토 전 재사용 성공 아님"
+    },
+    {
+      "gate_id": "T5-02",
+      "scenario": "first auth without job/target/account, finish/target resolution, wrong account",
+      "expected": "trusted identity before target, verified output includes connection, no fabricated job",
+      "metric_refs": [
+        "SV-M-038",
+        "SV-M-048"
+      ],
+      "status": "POTENTIAL_OVERLAP_ONLY_REVIEW_ASSERTION_AND_BUILD",
+      "actual_model_required": false,
+      "limit": "기존 기대 범위와 신규 실제 assertion 및 동일 후보 증거 검토 전 재사용 성공 아님"
+    },
+    {
+      "gate_id": "T5-12",
+      "scenario": "duplicate operation, wrong binding, unknown action, old lease, error fence race; read steps",
+      "expected": "only registered bound action; atomic admission; stale and postfence denied; unknown retained",
+      "metric_refs": [
+        "SV-M-037",
+        "SV-M-038",
+        "SV-M-039",
+        "SV-M-042",
+        "SV-M-043",
+        "SV-M-045",
+        "SV-M-046",
+        "SV-M-059"
+      ],
+      "status": "POTENTIAL_OVERLAP_ONLY_REVIEW_ASSERTION_AND_BUILD",
+      "actual_model_required": false,
+      "limit": "기존 기대 범위와 신규 실제 assertion 및 동일 후보 증거 검토 전 재사용 성공 아님"
+    },
+    {
+      "gate_id": "T5-03",
+      "scenario": "fake providers and then actual adapters conform; valid/invalid typed I/O; shared registry; third synthetic profile",
+      "expected": "same contracts; no raw driver bypass; actual adapters required for product pass",
+      "metric_refs": [
+        "SV-M-032",
+        "SV-M-060",
+        "SV-M-061",
+        "SV-M-063"
+      ],
+      "status": "POTENTIAL_OVERLAP_ONLY_REVIEW_ASSERTION_AND_BUILD",
+      "actual_model_required": false,
+      "limit": "기존 기대 범위와 신규 실제 assertion 및 동일 후보 증거 검토 전 재사용 성공 아님"
+    },
+    {
+      "gate_id": "T5-07",
+      "scenario": "invalid/unsupported/blocked, missing input/auth, ambiguous/existing target",
+      "expected": "distinct views/errors; no arbitrary fetch or unapproved start",
+      "metric_refs": [
+        "SV-M-031",
+        "SV-M-032",
+        "SV-M-034",
+        "SV-M-038",
+        "SV-M-040",
+        "SV-M-045"
+      ],
+      "status": "POTENTIAL_OVERLAP_ONLY_REVIEW_ASSERTION_AND_BUILD",
+      "actual_model_required": false,
+      "limit": "기존 기대 범위와 신규 실제 assertion 및 동일 후보 증거 검토 전 재사용 성공 아님"
+    },
+    {
+      "gate_id": "AT-04",
+      "scenario": "Kmong synthetic registered profile K1..K7 with exact tiers/values/approved image and independent receipt",
+      "expected": "confirmed goal only on matching stored target/payload/image receipt; mock not live",
+      "metric_refs": [
+        "SV-M-041",
+        "SV-M-044"
+      ],
+      "status": "POTENTIAL_OVERLAP_ONLY_REVIEW_ASSERTION_AND_BUILD",
+      "actual_model_required": false,
+      "limit": "기존 기대 범위와 신규 실제 assertion 및 동일 후보 증거 검토 전 재사용 성공 아님"
+    },
+    {
+      "gate_id": "AT-05",
+      "scenario": "Soomgo synthetic existing provider S1..S6, selected category/questions, independent saved configuration",
+      "expected": "matching stored category and responses; no image/price invented; mock not publication",
+      "metric_refs": [
+        "SV-M-041",
+        "SV-M-044"
+      ],
+      "status": "POTENTIAL_OVERLAP_ONLY_REVIEW_ASSERTION_AND_BUILD",
+      "actual_model_required": false,
+      "limit": "기존 기대 범위와 신규 실제 assertion 및 동일 후보 증거 검토 전 재사용 성공 아님"
+    },
+    {
+      "gate_id": "T5-06",
+      "scenario": "one source across two platform requests, platform-local correction or new source version",
+      "expected": "independent values/target/approval/results; historical source unchanged",
+      "metric_refs": [
+        "SV-M-036",
+        "SV-M-037",
+        "SV-M-041",
+        "SV-M-060",
+        "SV-M-063"
+      ],
+      "status": "POTENTIAL_OVERLAP_ONLY_REVIEW_ASSERTION_AND_BUILD",
+      "actual_model_required": false,
+      "limit": "기존 기대 범위와 신규 실제 assertion 및 동일 후보 증거 검토 전 재사용 성공 아님"
+    },
+    {
+      "gate_id": "T5-13",
+      "scenario": "Kmong requires image; Soomgo service configuration has none; independent harness mapping",
+      "expected": "platform-specific validation and evidence; no fake shared image or price",
+      "metric_refs": [
+        "SV-M-033",
+        "SV-M-034",
+        "SV-M-035",
+        "SV-M-041",
+        "SV-M-060",
+        "SV-M-061"
+      ],
+      "status": "POTENTIAL_OVERLAP_ONLY_REVIEW_ASSERTION_AND_BUILD",
+      "actual_model_required": false,
+      "limit": "기존 기대 범위와 신규 실제 assertion 및 동일 후보 증거 검토 전 재사용 성공 아님"
+    },
+    {
+      "gate_id": "T5-05",
+      "scenario": "close/reconnect UI, owner/nonowner list/detail, active/terminal states",
+      "expected": "job remains, owner sees persisted data; other owner 404; no GET mutation",
+      "metric_refs": [
+        "SV-M-036",
+        "SV-M-044",
+        "SV-M-047",
+        "SV-M-052"
+      ],
+      "status": "POTENTIAL_OVERLAP_ONLY_REVIEW_ASSERTION_AND_BUILD",
+      "actual_model_required": false,
+      "limit": "기존 기대 범위와 신규 실제 assertion 및 동일 후보 증거 검토 전 재사용 성공 아님"
+    },
+    {
+      "gate_id": "DV-01",
+      "scenario": "attachment failure, response lost before/after effect, accepted worker crash; same key replay/conflicting payload/different key same intent",
+      "expected": "error-only stop, no later effects; evidence absent/confirmed/unknown separated; no cancel/resume/rollback; identical key same registration",
+      "metric_refs": [
+        "SV-M-042",
+        "SV-M-043",
+        "SV-M-045",
+        "SV-M-046",
+        "SV-M-059",
+        "SV-M-066"
+      ],
+      "status": "POTENTIAL_OVERLAP_ONLY_REVIEW_ASSERTION_AND_BUILD",
+      "actual_model_required": false,
+      "limit": "기존 기대 범위와 신규 실제 assertion 및 동일 후보 증거 검토 전 재사용 성공 아님"
+    },
+    {
+      "gate_id": "DV-02",
+      "scenario": "prestart reauth same/different account, same account other binding, stale generation; postaccept auth loss",
+      "expected": "old review invalid before start; after accept stop/fence no rebind/resume, no mutation on stale",
+      "metric_refs": [
+        "SV-M-042",
+        "SV-M-043",
+        "SV-M-045",
+        "SV-M-059"
+      ],
+      "status": "POTENTIAL_OVERLAP_ONLY_REVIEW_ASSERTION_AND_BUILD",
+      "actual_model_required": false,
+      "limit": "기존 기대 범위와 신규 실제 assertion 및 동일 후보 증거 검토 전 재사용 성공 아님"
+    },
+    {
+      "gate_id": "DV-03",
+      "scenario": "wrong target/payload/image/method, missing trusted evidence; live request",
+      "expected": "goal proof only, otherwise stopped/not_reached or unknown; live denied",
+      "metric_refs": [
+        "SV-M-044",
+        "SV-M-045",
+        "SV-M-046",
+        "SV-M-053",
+        "SV-M-065"
+      ],
+      "status": "POTENTIAL_OVERLAP_ONLY_REVIEW_ASSERTION_AND_BUILD",
+      "actual_model_required": false,
+      "limit": "기존 기대 범위와 신규 실제 assertion 및 동일 후보 증거 검토 전 재사용 성공 아님"
+    },
+    {
+      "gate_id": "DV-04",
+      "scenario": "profile digest changed, unknown step/operation, operation registry binding changed",
+      "expected": "pinned profile throughout, prestart deny or error stop, no unapproved new action",
+      "metric_refs": [
+        "SV-M-061",
+        "SV-M-063"
+      ],
+      "status": "POTENTIAL_OVERLAP_ONLY_REVIEW_ASSERTION_AND_BUILD",
+      "actual_model_required": false,
+      "limit": "기존 기대 범위와 신규 실제 assertion 및 동일 후보 증거 검토 전 재사용 성공 아님"
+    },
+    {
+      "gate_id": "DV-05",
+      "scenario": "owner reconnect after approval, viewer grant stale, nonowner lookup, UI closes",
+      "expected": "stored approved values/result, stale input denied, job independent, no secret leakage",
+      "metric_refs": [
+        "SV-M-048",
+        "SV-M-049",
+        "SV-M-054",
+        "SV-M-066"
+      ],
+      "status": "POTENTIAL_OVERLAP_ONLY_REVIEW_ASSERTION_AND_BUILD",
+      "actual_model_required": false,
+      "limit": "기존 기대 범위와 신규 실제 assertion 및 동일 후보 증거 검토 전 재사용 성공 아님"
+    }
+  ],
+  "product_gate_ids": [
+    "AT-01",
+    "T5-08",
+    "T5-11",
+    "T6-01",
+    "T6-02",
+    "AT-02",
+    "AT-03",
+    "T5-01",
+    "T5-02",
+    "T5-12",
+    "T5-03",
+    "T5-07",
+    "AT-04",
+    "AT-05",
+    "T5-06",
+    "T5-13",
+    "T5-05",
+    "DV-01",
+    "DV-02",
+    "DV-03",
+    "DV-04",
+    "DV-05"
+  ],
+  "decisions": {
+    "new_policy": false,
+    "new_table": false,
+    "new_runtime_service": false,
+    "actual_evaluation": "SV-W09 not started; separate scope/consent/approval",
+    "actual_execution": "HOLD",
+    "auto_alerts_enabled": 0,
+    "approved_numeric_values": 0,
+    "product_gate_current_record": "0/22 in pinned SV baseline; no new execution"
+  },
+  "limits": [
+    "Evidence trace is design linkage; no actual required-case manifest approval, collection, user pilot, evaluation result, SLO, alert, or live platform execution. No new measurement criteria or target values.",
+    "Existing 9-table history schema is candidate, not actual fully enforced storage; exact versioned refs, independent manifest, source/env/qualification, incident joins, v0.6 migration, privacy/retention and load require verification. No production schema or new endpoint applied.",
+    "Actual evidence sufficiency/independent qualification is not established by synthetic flags; selected V8 checks of integration and pinned SV functions only. No PG/HTTP/browser/load/CI/product gate/actual team ACK."
+  ],
+  "native_candidate_ref": "r01-independent-purpose-first-v11.json#value_evaluation_boundary",
+  "native_contract_ref": {
+    "schema": "r01-independent-native-schema-v11.json",
+    "structures": "r02-independent-native-structures-v11.json",
+    "trace": "r01-independent-native-trace-v11.json",
+    "unit": "U15"
+  }
+}

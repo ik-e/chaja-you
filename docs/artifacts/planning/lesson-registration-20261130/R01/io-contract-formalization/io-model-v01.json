@@ -1,0 +1,4587 @@
+{
+  "schema_version": 1,
+  "id": "R01-IO-CONTRACT-FORMALIZATION-V01",
+  "kind": "design_review",
+  "status": "R01_REQUESTED_SUPPLEMENT_CANDIDATE_NOT_SHARED_CONTRACT_APPROVAL",
+  "date": "2026-12-03",
+  "owner": "R01",
+  "task_ref": "TASK-058",
+  "phase_ref": "PHASE-20261130-01",
+  "base_main": "1e99a71ec565d25beaab57a0958f02df21651cf6",
+  "authority": {
+    "request": "R01 요청: 모든 변화를 데이터 입출력 흐름으로 설명하고 전체/컴포넌트/내부 모듈의 입출력·제약을 형식화. 권장 작업 진행 승인.",
+    "precedence": "INTENT-DESIGN-003, adopted common policy, RB-03 pinned source; LC overrides within scope; this review supplements but never overrides",
+    "unchanged": [
+      "기획/범위/정책/공유 계약/최종 상세 승인",
+      "기존 IF 직접 ACK 및 실제 외부/구현 재개 제한",
+      "제품 코드, TASK/Phase/Notion/타 owner 브랜치"
+    ]
+  },
+  "sources": {
+    "contract": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/contract-v03.json",
+      "pin": "d81081486b7f14b277c367d5b1fdac882022b247",
+      "blob": "1e0a129e95b4fcf3caf5c8433143e339503eacd0",
+      "pin_blob": "1e0a129e95b4fcf3caf5c8433143e339503eacd0"
+    },
+    "exchange": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/exchange-v03.json",
+      "pin": "d81081486b7f14b277c367d5b1fdac882022b247",
+      "blob": "69d749e6a46e54244c3461a6e1d8306b81df94b1",
+      "pin_blob": "69d749e6a46e54244c3461a6e1d8306b81df94b1"
+    },
+    "dictionary": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/dictionary-v03.json",
+      "pin": "d81081486b7f14b277c367d5b1fdac882022b247",
+      "blob": "eba33e4c1947bde336f16e3fdfa8d237da88eef1",
+      "pin_blob": "eba33e4c1947bde336f16e3fdfa8d237da88eef1"
+    },
+    "trace": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/trace-v03.json",
+      "pin": "d81081486b7f14b277c367d5b1fdac882022b247",
+      "blob": "48595615f71a2741699150e180dca4744f90cd99",
+      "pin_blob": "48595615f71a2741699150e180dca4744f90cd99"
+    },
+    "common": {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/common-design-baseline.json",
+      "pin": "f81071636b6286626008cae1ea73b17fbfd559d8",
+      "blob": "804f20270501cc87f18393b250ba8428e76fd2bb",
+      "pin_blob": "804f20270501cc87f18393b250ba8428e76fd2bb"
+    },
+    "proposal": {
+      "path": "docs/artifacts/planning/lesson-registration-20261123/proposal-v1.2.json",
+      "pin": "61c99e845dde2aaa299dbdbe5577b478bc75c3e0",
+      "blob": "d3cac078a8e0d1898e0e249e670327497c657b07",
+      "pin_blob": "d3cac078a8e0d1898e0e249e670327497c657b07"
+    }
+  },
+  "method": {
+    "model": "Transition relation (input, pre-state, constraints, environment events) -> allowed outputs, post-state, observed/intended effects; not necessarily deterministic or synchronous.",
+    "levels": [
+      {
+        "id": "L0",
+        "meaning": "service black box; user/provider/system events and observables"
+      },
+      {
+        "id": "L1",
+        "meaning": "component boundaries, producer/consumer and shared guarantees"
+      },
+      {
+        "id": "L2",
+        "meaning": "owner-selected logical transformation/side-effect units, not files/functions"
+      }
+    ],
+    "contract_fields": [
+      "id",
+      "kind",
+      "purpose",
+      "input",
+      "state",
+      "output",
+      "preconditions",
+      "constraints",
+      "postconditions",
+      "effects",
+      "errors",
+      "invariants",
+      "fixtures",
+      "references",
+      "status"
+    ],
+    "rules": [
+      "existing types referenced instead of duplicated; schema fragments != full request/response envelope",
+      "identify absence/null/unknown; identity, authority, units, version, time, provenance, errors, effects and order where meaningful",
+      "pure transforms must not silently mutate state; stateful commands specify reads/writes/atomicity/replay; external steps separate request/actual effect/observation/judgment",
+      "each producer guarantee must satisfy consumer precondition or explicit guard; composition must preserve parent observable behavior and invariants",
+      "owner chooses decomposition, no new service/table/endpoint/type solely for this review",
+      "structural validity != semantic agreement != product test; record limitations and actual observations"
+    ]
+  },
+  "system": {
+    "boundary": "product browser/UI + service + authorized runtime + durable store; user and external platform/identity provider outside; runtime controlled browser part of product only while scoped; actual external data/credentials not owned by product",
+    "external_inputs": [
+      "user intent/typed input/materials/selection/approval",
+      "external auth/identity/permission evidence and qualified provider response/observation",
+      "approved rule and operational configuration revisions",
+      "clock, failure, disconnect, retry/query and other environment events"
+    ],
+    "external_outputs": [
+      "UI views/receipts/explicit error or unknown/next action",
+      "authorized scoped provider requests or direct guide (not proof of completion)",
+      "authorized authentication viewer projection",
+      "qualified audit/operational outputs under policy"
+    ],
+    "internal_state": [
+      "owned accounts/lessons/materials",
+      "works/accepted inputs/state",
+      "external links and access contexts",
+      "command records and history"
+    ],
+    "global_guarantees": [
+      "exact ownership/permission/scope; explicit approval where required",
+      "DRAFT/LATEST/APPLIED separated; freeze accepted scope; no blind repeat; unknown remains unknown",
+      "external execution not guaranteed; independent proof for completion; no unauthorized monitoring/secret retention",
+      "stored-only queries no external calls/durable writes; exceptional authorized command/read paths separate"
+    ],
+    "groups": [
+      {
+        "id": "B01",
+        "name": "자체 계정·설정·접근",
+        "inputs": [
+          "자체 가입·로그인·복구·설정·로그아웃·관리 종료 의사",
+          "인증 제공자의 검증 결과와 현재 권한"
+        ],
+        "outputs": [
+          "계정·자체 세션 또는 거절·불명",
+          "설정 결과·접근 종료·관리 종료 상태"
+        ],
+        "routes": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A28",
+          "A29"
+        ],
+        "features": [],
+        "guard": "인증·실제 권한·DB 기록 분리; 비밀을 제품 로그에 보존하지 않음",
+        "scope": "공통 C02/LC, 지원 기능"
+      },
+      {
+        "id": "B02",
+        "name": "레슨·자료·편집·확정",
+        "inputs": [
+          "자유 입력/자료 또는 typed 편집값",
+          "정확 레슨 식별·편집 기준·사용자 저장/폐기 의사"
+        ],
+        "outputs": [
+          "선택 가능한 정보 후보·근거",
+          "편집본/최신본 조회 및 저장 영수증·충돌"
+        ],
+        "routes": [
+          "A07",
+          "A09",
+          "A10",
+          "A11",
+          "A12",
+          "A13",
+          "A14",
+          "A35"
+        ],
+        "features": [
+          "F01",
+          "F02",
+          "F03",
+          "F04",
+          "F05"
+        ],
+        "guard": "3본 분리; 후보 자동 확정 금지; 실제 외부 효과 없음"
+      },
+      {
+        "id": "B03",
+        "name": "플랫폼 규칙·지원 조회",
+        "inputs": [
+          "플랫폼·업무·대상 조건",
+          "버전이 있는 공식/검증된 규칙과 지원·허용 근거"
+        ],
+        "outputs": [
+          "지원/제약/불확실 및 선택 가능한 목표"
+        ],
+        "routes": [
+          "A16"
+        ],
+        "features": [
+          "F06"
+        ],
+        "ports": [
+          "I1"
+        ],
+        "guard": "조사 사실과 실제 허용·활성 구별, 미확인 HOLD"
+      },
+      {
+        "id": "B04",
+        "name": "목표 선택·정보 준비·비교·승인",
+        "inputs": [
+          "업무 선택 및 정확 scope, 필요한 LATEST",
+          "규칙, 보완 답변, 권리·관측 근거, 명시 승인"
+        ],
+        "outputs": [
+          "준비값·미해결 문제·대안·검토안",
+          "고정된 수락 집합 또는 미수락 사유"
+        ],
+        "routes": [
+          "W01",
+          "W02",
+          "W04"
+        ],
+        "features": [
+          "F07",
+          "F08",
+          "F09",
+          "F10",
+          "F11",
+          "F15",
+          "F16",
+          "F17",
+          "F18",
+          "F26"
+        ],
+        "ports": [
+          "I1",
+          "I2"
+        ],
+        "guard": "ready와 eligible 독립; 고정 승인·수락 원자성; 실제 효과와 수락 분리"
+      },
+      {
+        "id": "B05",
+        "name": "외부 인증·계정·대상 관계",
+        "inputs": [
+          "명시 인증·연결·탐색·해제·철회 의사",
+          "정확 외부 identity/접근·대상 근거 및 환경"
+        ],
+        "outputs": [
+          "인증 상태·제한된 일시 grant, 계정/대상 후보·관계 결과",
+          "정확 철회·해제·권리 상태"
+        ],
+        "routes": [
+          "W03",
+          "A19",
+          "A20",
+          "A21",
+          "A22",
+          "A23",
+          "A24",
+          "A30",
+          "A33",
+          "A34"
+        ],
+        "features": [
+          "F12",
+          "F13",
+          "F14"
+        ],
+        "ports": [
+          "I3",
+          "I4"
+        ],
+        "guard": "사용자 직접 인증, 비밀 미보존, 인증과 업무 권한 별개, 실제 외부 HOLD"
+      },
+      {
+        "id": "B06",
+        "name": "외부 실행·독립 확인·반영",
+        "inputs": [
+          "고정 수락 목표·입력·실행 권한/permit/claim",
+          "외부 응답·독립 관측·검증된 완료 조건"
+        ],
+        "outputs": [
+          "한정된 외부 요청 또는 직접 가이드",
+          "실행·관측·효과 근거, 판정 및 조건부 APPLIED 변경"
+        ],
+        "routes": [],
+        "features": [
+          "F19",
+          "F20",
+          "F21",
+          "F22",
+          "F27"
+        ],
+        "ports": [
+          "I4",
+          "I5"
+        ],
+        "guard": "실제 효과는 외부 환경 의존; 불명은 성공/실패로 추정 금지; 실제 외부 HOLD"
+      },
+      {
+        "id": "B07",
+        "name": "업무·상태·결과·이력 조회 및 후속",
+        "inputs": [
+          "명시 조회·원본 결과 확인 의사",
+          "정확 저장 상태·영수증·관측·이력"
+        ],
+        "outputs": [
+          "업무 목록/상세/상태·반영본·근거·오류/후속 안내",
+          "역사적 영수증과 현재 상태 구분"
+        ],
+        "routes": [
+          "W05",
+          "W06",
+          "A15",
+          "A17",
+          "A18",
+          "A25",
+          "A32"
+        ],
+        "features": [
+          "F23",
+          "F24",
+          "F25",
+          "F28",
+          "F29"
+        ],
+        "ports": [
+          "I5"
+        ],
+        "guard": "저장 조회는 외부 효과/재실행/상태 쓰기 없음; 새 외부 읽기는 별도 승인 경로"
+      },
+      {
+        "id": "B08",
+        "name": "관리 종료·삭제 영향",
+        "inputs": [
+          "정확 대상, 영향 검토, 권한·명시 승인 및 현재 보호 조건"
+        ],
+        "outputs": [
+          "영향 안내 및 논리 관리 종료 결과",
+          "기존 수락/근거 보호, 필요한 후속 정리 근거"
+        ],
+        "routes": [
+          "A26",
+          "A27",
+          "A31"
+        ],
+        "features": [],
+        "guard": "LC-01~05, 외부 삭제는 B04/B06 별도; 일괄 파기 금지, H04/H06 유지"
+      },
+      {
+        "id": "B09",
+        "name": "운영·안전·평가",
+        "inputs": [
+          "관측 가능한 내부 사건·오류·검증 근거",
+          "승인된 운영/평가 규칙"
+        ],
+        "outputs": [
+          "최소 운영 기록·허용된 안전 요청·평가 결과/미확인"
+        ],
+        "routes": [],
+        "features": [
+          "F23",
+          "F29"
+        ],
+        "guard": "새 자동 모니터링/자동 재실행/외부 효과 없음; 실제 측정 별도"
+      }
+    ],
+    "excluded_extensions": [
+      {
+        "id": "E01",
+        "status": "P2_DISABLED_NOT_IN_CURRENT_CONTRACT"
+      },
+      {
+        "id": "E02",
+        "status": "P2_DISABLED_NOT_IN_CURRENT_CONTRACT"
+      },
+      {
+        "id": "E03",
+        "status": "P2_DISABLED_NOT_IN_CURRENT_CONTRACT"
+      },
+      {
+        "id": "E04",
+        "status": "P2_DISABLED_NOT_IN_CURRENT_CONTRACT"
+      },
+      {
+        "id": "E05",
+        "status": "P2_DISABLED_NOT_IN_CURRENT_CONTRACT"
+      }
+    ],
+    "feature_index": [
+      {
+        "id": "F01",
+        "group_refs": [
+          "B02"
+        ],
+        "trace_links": [
+          "FC01"
+        ],
+        "status": "FIRST_PASS_ALLOCATION_NOT_SATISFACTION_PROOF"
+      },
+      {
+        "id": "F02",
+        "group_refs": [
+          "B02"
+        ],
+        "trace_links": [
+          "FC01"
+        ],
+        "status": "FIRST_PASS_ALLOCATION_NOT_SATISFACTION_PROOF"
+      },
+      {
+        "id": "F03",
+        "group_refs": [
+          "B02"
+        ],
+        "trace_links": [
+          "FC01"
+        ],
+        "status": "FIRST_PASS_ALLOCATION_NOT_SATISFACTION_PROOF"
+      },
+      {
+        "id": "F04",
+        "group_refs": [
+          "B02"
+        ],
+        "trace_links": [
+          "FC01"
+        ],
+        "status": "FIRST_PASS_ALLOCATION_NOT_SATISFACTION_PROOF"
+      },
+      {
+        "id": "F05",
+        "group_refs": [
+          "B02"
+        ],
+        "trace_links": [
+          "FC01"
+        ],
+        "status": "FIRST_PASS_ALLOCATION_NOT_SATISFACTION_PROOF"
+      },
+      {
+        "id": "F06",
+        "group_refs": [
+          "B03"
+        ],
+        "trace_links": [],
+        "status": "FIRST_PASS_ALLOCATION_NOT_SATISFACTION_PROOF"
+      },
+      {
+        "id": "F07",
+        "group_refs": [
+          "B04"
+        ],
+        "trace_links": [],
+        "status": "FIRST_PASS_ALLOCATION_NOT_SATISFACTION_PROOF"
+      },
+      {
+        "id": "F08",
+        "group_refs": [
+          "B04"
+        ],
+        "trace_links": [
+          "FC01"
+        ],
+        "status": "FIRST_PASS_ALLOCATION_NOT_SATISFACTION_PROOF"
+      },
+      {
+        "id": "F09",
+        "group_refs": [
+          "B04"
+        ],
+        "trace_links": [
+          "FC01"
+        ],
+        "status": "FIRST_PASS_ALLOCATION_NOT_SATISFACTION_PROOF"
+      },
+      {
+        "id": "F10",
+        "group_refs": [
+          "B04"
+        ],
+        "trace_links": [
+          "FC01"
+        ],
+        "status": "FIRST_PASS_ALLOCATION_NOT_SATISFACTION_PROOF"
+      },
+      {
+        "id": "F11",
+        "group_refs": [
+          "B04"
+        ],
+        "trace_links": [],
+        "status": "FIRST_PASS_ALLOCATION_NOT_SATISFACTION_PROOF"
+      },
+      {
+        "id": "F12",
+        "group_refs": [
+          "B05"
+        ],
+        "trace_links": [],
+        "status": "FIRST_PASS_ALLOCATION_NOT_SATISFACTION_PROOF"
+      },
+      {
+        "id": "F13",
+        "group_refs": [
+          "B05"
+        ],
+        "trace_links": [],
+        "status": "FIRST_PASS_ALLOCATION_NOT_SATISFACTION_PROOF"
+      },
+      {
+        "id": "F14",
+        "group_refs": [
+          "B05"
+        ],
+        "trace_links": [
+          "FC02",
+          "FC03"
+        ],
+        "status": "FIRST_PASS_ALLOCATION_NOT_SATISFACTION_PROOF"
+      },
+      {
+        "id": "F15",
+        "group_refs": [
+          "B04"
+        ],
+        "trace_links": [
+          "FC03"
+        ],
+        "status": "FIRST_PASS_ALLOCATION_NOT_SATISFACTION_PROOF"
+      },
+      {
+        "id": "F16",
+        "group_refs": [
+          "B04"
+        ],
+        "trace_links": [
+          "FC03"
+        ],
+        "status": "FIRST_PASS_ALLOCATION_NOT_SATISFACTION_PROOF"
+      },
+      {
+        "id": "F17",
+        "group_refs": [
+          "B04"
+        ],
+        "trace_links": [],
+        "status": "FIRST_PASS_ALLOCATION_NOT_SATISFACTION_PROOF"
+      },
+      {
+        "id": "F18",
+        "group_refs": [
+          "B04"
+        ],
+        "trace_links": [],
+        "status": "FIRST_PASS_ALLOCATION_NOT_SATISFACTION_PROOF"
+      },
+      {
+        "id": "F19",
+        "group_refs": [
+          "B06"
+        ],
+        "trace_links": [],
+        "status": "FIRST_PASS_ALLOCATION_NOT_SATISFACTION_PROOF"
+      },
+      {
+        "id": "F20",
+        "group_refs": [
+          "B06"
+        ],
+        "trace_links": [],
+        "status": "FIRST_PASS_ALLOCATION_NOT_SATISFACTION_PROOF"
+      },
+      {
+        "id": "F21",
+        "group_refs": [
+          "B06"
+        ],
+        "trace_links": [],
+        "status": "FIRST_PASS_ALLOCATION_NOT_SATISFACTION_PROOF"
+      },
+      {
+        "id": "F22",
+        "group_refs": [
+          "B06"
+        ],
+        "trace_links": [
+          "FC02",
+          "FC03"
+        ],
+        "status": "FIRST_PASS_ALLOCATION_NOT_SATISFACTION_PROOF"
+      },
+      {
+        "id": "F23",
+        "group_refs": [
+          "B07",
+          "B09"
+        ],
+        "trace_links": [
+          "FC02",
+          "FC03"
+        ],
+        "status": "FIRST_PASS_ALLOCATION_NOT_SATISFACTION_PROOF"
+      },
+      {
+        "id": "F24",
+        "group_refs": [
+          "B07"
+        ],
+        "trace_links": [
+          "FC03"
+        ],
+        "status": "FIRST_PASS_ALLOCATION_NOT_SATISFACTION_PROOF"
+      },
+      {
+        "id": "F25",
+        "group_refs": [
+          "B07"
+        ],
+        "trace_links": [
+          "FC02",
+          "FC03"
+        ],
+        "status": "FIRST_PASS_ALLOCATION_NOT_SATISFACTION_PROOF"
+      },
+      {
+        "id": "F26",
+        "group_refs": [
+          "B04"
+        ],
+        "trace_links": [
+          "FC02"
+        ],
+        "status": "FIRST_PASS_ALLOCATION_NOT_SATISFACTION_PROOF"
+      },
+      {
+        "id": "F27",
+        "group_refs": [
+          "B06"
+        ],
+        "trace_links": [
+          "FC02"
+        ],
+        "status": "FIRST_PASS_ALLOCATION_NOT_SATISFACTION_PROOF"
+      },
+      {
+        "id": "F28",
+        "group_refs": [
+          "B07"
+        ],
+        "trace_links": [
+          "FC02",
+          "FC03"
+        ],
+        "status": "FIRST_PASS_ALLOCATION_NOT_SATISFACTION_PROOF"
+      },
+      {
+        "id": "F29",
+        "group_refs": [
+          "B07",
+          "B09"
+        ],
+        "trace_links": [
+          "FC02",
+          "FC03"
+        ],
+        "status": "FIRST_PASS_ALLOCATION_NOT_SATISFACTION_PROOF"
+      }
+    ]
+  },
+  "inventory": {
+    "routes": [
+      {
+        "id": "W01",
+        "group": "B04",
+        "purpose": "업무 요청 및 목표 선택·준비 생성",
+        "method": "POST",
+        "path": "/v1/works",
+        "input": "WorkCreate",
+        "output": "WorkCommandView",
+        "request": {
+          "path": null,
+          "query": null,
+          "body": "WorkCreate",
+          "body_format": "json"
+        },
+        "response": {
+          "success_schema": "WorkCommandView",
+          "success_status": [
+            201,
+            200,
+            202
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "TX02A",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC04",
+          "AC05",
+          "AC06",
+          "AC07"
+        ],
+        "consumers": [
+          "UI03",
+          "UI04",
+          "UI05",
+          "UI07",
+          "UI06"
+        ],
+        "stories": [
+          "US16",
+          "US17",
+          "US18",
+          "US22",
+          "US26",
+          "US31",
+          "US32",
+          "US33",
+          "US34",
+          "US35",
+          "US42",
+          "US43",
+          "US21",
+          "US28"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/0/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/0"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "W02",
+        "group": "B04",
+        "purpose": "미수락 목표 선택·준비 변경",
+        "method": "PATCH",
+        "path": "/v1/works/{work_id}",
+        "input": "WorkEdit",
+        "output": "WorkCommandView",
+        "request": {
+          "path": "W02Path",
+          "query": null,
+          "body": "WorkEdit",
+          "body_format": "json"
+        },
+        "response": {
+          "success_schema": "WorkCommandView",
+          "success_status": [
+            200,
+            202
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "TX02A",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC04",
+          "AC05",
+          "AC06",
+          "AC07"
+        ],
+        "consumers": [
+          "UI04",
+          "UI05",
+          "UI06",
+          "UI07"
+        ],
+        "stories": [
+          "US16",
+          "US17",
+          "US18",
+          "US19",
+          "US20",
+          "US21",
+          "US22",
+          "US24",
+          "US29",
+          "US31",
+          "US32",
+          "US33",
+          "US34",
+          "US35",
+          "US42",
+          "US43",
+          "US28"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/1/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/1"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "W03",
+        "group": "B05",
+        "purpose": "외부 인증 및 접근 문맥 처리",
+        "method": "POST",
+        "path": "/v1/access-contexts/authentication",
+        "input": "AuthRequest",
+        "output": "AuthResponse",
+        "request": {
+          "path": null,
+          "query": null,
+          "body": "AuthRequest",
+          "body_format": "json"
+        },
+        "response": {
+          "success_schema": "AuthResponse",
+          "success_status": [
+            200,
+            202
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "STATUS 200 current stored-only view; commands 200 exact terminal receipt or 202 RESERVED, scoped non-success Problem; transient grant only fresh OPEN/REFRESH. Legacy H6 wire untouched."
+        },
+        "transaction": "TX03A",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC06",
+          "AC07",
+          "AC08"
+        ],
+        "consumers": [
+          "UI05",
+          "UI08",
+          "UIX01",
+          "UI07"
+        ],
+        "stories": [
+          "US22",
+          "US23",
+          "US24",
+          "US31",
+          "US32",
+          "US33",
+          "US34",
+          "US35",
+          "US42",
+          "US48"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/2/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/2"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "W04",
+        "group": "B04",
+        "purpose": "명시 업무 수락",
+        "method": "POST",
+        "path": "/v1/works/{work_id}/acceptance",
+        "input": "AcceptRequest",
+        "output": "AcceptanceResult",
+        "request": {
+          "path": "W04Path",
+          "query": null,
+          "body": "AcceptRequest",
+          "body_format": "json"
+        },
+        "response": {
+          "success_schema": "AcceptanceResult",
+          "success_status": [
+            200,
+            202
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "TX02B",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC04",
+          "AC05",
+          "AC06",
+          "AC07",
+          "AC08"
+        ],
+        "consumers": [
+          "UI05",
+          "UI07",
+          "UIX03",
+          "UI06"
+        ],
+        "stories": [
+          "US29",
+          "US30",
+          "US31",
+          "US32",
+          "US33",
+          "US34",
+          "US35",
+          "US36",
+          "US42",
+          "US43"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/3/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/3"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "W05",
+        "group": "B07",
+        "purpose": "저장된 업무 상세·진행·결과 조회",
+        "method": "GET",
+        "path": "/v1/works/{work_id}",
+        "input": "WorkDetailQuery",
+        "output": "WorkView",
+        "request": {
+          "path": "W05Path",
+          "query": "WorkDetailQuery",
+          "body": null,
+          "body_format": null
+        },
+        "response": {
+          "success_schema": "WorkView",
+          "success_status": [
+            200
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "read",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC07"
+        ],
+        "consumers": [
+          "UI05",
+          "UI06",
+          "UI07",
+          "UIX04"
+        ],
+        "stories": [
+          "US15",
+          "US19",
+          "US21",
+          "US26",
+          "US27",
+          "US28",
+          "US29",
+          "US30",
+          "US31",
+          "US32",
+          "US33",
+          "US34",
+          "US35",
+          "US36",
+          "US37",
+          "US38",
+          "US40",
+          "US41",
+          "US42",
+          "US43",
+          "US44",
+          "US18",
+          "US16",
+          "US17",
+          "US20",
+          "US45"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/4/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/4"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "W06",
+        "group": "B07",
+        "purpose": "저장된 업무 목록",
+        "method": "GET",
+        "path": "/v1/works",
+        "input": "WorkPageQuery",
+        "output": "WorkPage",
+        "request": {
+          "path": null,
+          "query": "WorkPageQuery",
+          "body": null,
+          "body_format": null
+        },
+        "response": {
+          "success_schema": "WorkPage",
+          "success_status": [
+            200
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "read",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC07"
+        ],
+        "consumers": [
+          "UI03",
+          "UI06",
+          "UI07"
+        ],
+        "stories": [
+          "US16",
+          "US37",
+          "US30",
+          "US45"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/5/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/5"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A01",
+        "group": "B01",
+        "purpose": "자체 계정 생성",
+        "method": "POST",
+        "path": "/v1/accounts",
+        "input": "SignupRequest",
+        "output": "AccountView",
+        "request": {
+          "path": null,
+          "query": null,
+          "body": "SignupRequest",
+          "body_format": "json"
+        },
+        "response": {
+          "success_schema": "AccountView",
+          "success_status": [
+            201
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "TX01A",
+        "providers": [
+          "AC02",
+          "AC07"
+        ],
+        "consumers": [
+          "UI01"
+        ],
+        "stories": [
+          "US01"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/6/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/6"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A02",
+        "group": "B01",
+        "purpose": "자체 로그인",
+        "method": "POST",
+        "path": "/v1/sessions",
+        "input": "LoginRequest",
+        "output": "OwnSessionView",
+        "request": {
+          "path": null,
+          "query": null,
+          "body": "LoginRequest",
+          "body_format": "json"
+        },
+        "response": {
+          "success_schema": "OwnSessionView",
+          "success_status": [
+            200
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "TX01A",
+        "providers": [
+          "AC02",
+          "AC07"
+        ],
+        "consumers": [
+          "UI01"
+        ],
+        "stories": [
+          "US02",
+          "US04"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/7/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/7"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A03",
+        "group": "B01",
+        "purpose": "자체 접근 복구",
+        "method": "POST",
+        "path": "/v1/account-recovery",
+        "input": "RecoveryRequest",
+        "output": "RecoveryView",
+        "request": {
+          "path": null,
+          "query": null,
+          "body": "RecoveryRequest",
+          "body_format": "json"
+        },
+        "response": {
+          "success_schema": "RecoveryView",
+          "success_status": [
+            200
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "TX01A",
+        "providers": [
+          "AC02",
+          "AC07"
+        ],
+        "consumers": [
+          "UI01"
+        ],
+        "stories": [
+          "US04"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/8/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/8"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A04",
+        "group": "B01",
+        "purpose": "현재 자체 세션 로그아웃",
+        "method": "DELETE",
+        "path": "/v1/sessions/current",
+        "input": "none",
+        "output": "204",
+        "request": {
+          "path": null,
+          "query": null,
+          "body": null,
+          "body_format": null
+        },
+        "response": {
+          "success_schema": null,
+          "success_status": [
+            204
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "TX01A",
+        "providers": [
+          "AC02",
+          "AC07"
+        ],
+        "consumers": [
+          "UI08"
+        ],
+        "stories": [
+          "US05"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/9/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/9"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A05",
+        "group": "B01",
+        "purpose": "자체 계정·이용 설정 조회",
+        "method": "GET",
+        "path": "/v1/account",
+        "input": "none",
+        "output": "AccountView",
+        "request": {
+          "path": null,
+          "query": null,
+          "body": null,
+          "body_format": null
+        },
+        "response": {
+          "success_schema": "AccountView",
+          "success_status": [
+            200
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "read",
+        "providers": [
+          "AC02",
+          "AC07"
+        ],
+        "consumers": [
+          "UI08",
+          "UI05"
+        ],
+        "stories": [
+          "US03",
+          "US27",
+          "US28",
+          "US29"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/10/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/10"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A06",
+        "group": "B01",
+        "purpose": "자체 계정·이용 설정 변경",
+        "method": "PATCH",
+        "path": "/v1/account",
+        "input": "SettingsPatch",
+        "output": "SettingsUpdateResult",
+        "request": {
+          "path": null,
+          "query": null,
+          "body": "SettingsPatch",
+          "body_format": "json"
+        },
+        "response": {
+          "success_schema": "SettingsUpdateResult",
+          "success_status": [
+            200,
+            202
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "TX01A",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC07"
+        ],
+        "consumers": [
+          "UI08"
+        ],
+        "stories": [
+          "US03",
+          "US27"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/11/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/11"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A07",
+        "group": "B02",
+        "purpose": "활성 레슨 통합 목록",
+        "method": "GET",
+        "path": "/v1/lessons",
+        "input": "LessonListQueryV10",
+        "output": "LessonListV10",
+        "request": {
+          "path": null,
+          "query": "LessonListQueryV10",
+          "body": null,
+          "body_format": null
+        },
+        "response": {
+          "success_schema": "LessonListV10",
+          "success_status": [
+            200
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "read",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC07"
+        ],
+        "consumers": [
+          "UI02"
+        ],
+        "stories": [
+          "US07",
+          "US08",
+          "US11"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/12/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/12"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A09",
+        "group": "B02",
+        "purpose": "정확 레슨 존재 및 최신본 조회",
+        "method": "GET",
+        "path": "/v1/lessons/{lesson_id}",
+        "input": "LessonDetailQuery",
+        "output": "LessonDetail",
+        "request": {
+          "path": "A09Path",
+          "query": "LessonDetailQuery",
+          "body": null,
+          "body_format": null
+        },
+        "response": {
+          "success_schema": "LessonDetail",
+          "success_status": [
+            200
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "read",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC07"
+        ],
+        "consumers": [
+          "UI03",
+          "UI04",
+          "UI05",
+          "UIX02"
+        ],
+        "stories": [
+          "US07",
+          "US08",
+          "US11",
+          "US14",
+          "US17",
+          "US20"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/13/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/13"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A10",
+        "group": "B02",
+        "purpose": "편집본 및 편집 기준 조회",
+        "method": "GET",
+        "path": "/v1/lessons/{lesson_id}/draft",
+        "input": "A10Path",
+        "output": "DraftRead",
+        "request": {
+          "path": "A10Path",
+          "query": null,
+          "body": null,
+          "body_format": null
+        },
+        "response": {
+          "success_schema": "DraftRead",
+          "success_status": [
+            200
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "read",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC07"
+        ],
+        "consumers": [
+          "UI03",
+          "UI04",
+          "UIX02",
+          "UI05"
+        ],
+        "stories": [
+          "US07",
+          "US08",
+          "US10",
+          "US11",
+          "US14",
+          "US13",
+          "US20"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/14/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/14"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A11",
+        "group": "B02",
+        "purpose": "자동·명시 임시저장",
+        "method": "PUT",
+        "path": "/v1/lessons/{lesson_id}/draft",
+        "input": "DraftSave",
+        "output": "DraftSaveResult",
+        "request": {
+          "path": "A11Path",
+          "query": null,
+          "body": "DraftSave",
+          "body_format": "json"
+        },
+        "response": {
+          "success_schema": "DraftSaveResult",
+          "success_status": [
+            200,
+            202
+          ],
+          "error_schema": "DraftSaveError",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "TX01B",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC05",
+          "AC07"
+        ],
+        "consumers": [
+          "UI04",
+          "UI05",
+          "UIX02"
+        ],
+        "stories": [
+          "US06",
+          "US08",
+          "US09",
+          "US10",
+          "US14",
+          "US20",
+          "US26",
+          "US18"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/15/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/15"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A12",
+        "group": "B02",
+        "purpose": "명시 최신본 확정 저장",
+        "method": "POST",
+        "path": "/v1/lessons/{lesson_id}/latest",
+        "input": "LatestCommit",
+        "output": "LatestCommitResult",
+        "request": {
+          "path": "A12Path",
+          "query": null,
+          "body": "LatestCommit",
+          "body_format": "json"
+        },
+        "response": {
+          "success_schema": "LatestCommitResult",
+          "success_status": [
+            200,
+            202
+          ],
+          "error_schema": "DraftSaveError",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "TX01B",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC05",
+          "AC07"
+        ],
+        "consumers": [
+          "UI04",
+          "UI05",
+          "UIX02"
+        ],
+        "stories": [
+          "US06",
+          "US09",
+          "US12",
+          "US14",
+          "US17",
+          "US20",
+          "US26"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/16/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/16"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A13",
+        "group": "B02",
+        "purpose": "정확 편집본 폐기",
+        "method": "DELETE",
+        "path": "/v1/lessons/{lesson_id}/draft",
+        "input": "DraftDiscard",
+        "output": "DraftDiscardResult",
+        "request": {
+          "path": "A13Path",
+          "query": "DraftDiscard",
+          "body": null,
+          "body_format": null
+        },
+        "response": {
+          "success_schema": "DraftDiscardResult",
+          "success_status": [
+            200,
+            202
+          ],
+          "error_schema": "DraftSaveError",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "TX01B",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC07"
+        ],
+        "consumers": [
+          "UI03",
+          "UI04",
+          "UIX03"
+        ],
+        "stories": [
+          "US13",
+          "US14"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/17/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/17"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A14",
+        "group": "B02",
+        "purpose": "레슨 자료 확보 및 필요한 권리 확인",
+        "method": "POST",
+        "path": "/v1/materials",
+        "input": "MaterialManifest",
+        "output": "MaterialCommandResult",
+        "request": {
+          "path": null,
+          "query": null,
+          "body": "MaterialManifest",
+          "body_format": "multipart manifest + exact binary parts for ACQUIRE; metadata-only manifest for CONFIRM_RIGHTS"
+        },
+        "response": {
+          "success_schema": "MaterialCommandResult",
+          "success_status": [
+            200,
+            201,
+            202
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "TX01B",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC06",
+          "AC07",
+          "AC10"
+        ],
+        "consumers": [
+          "UI04"
+        ],
+        "stories": [
+          "US09",
+          "US06"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/18/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/18"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A15",
+        "group": "B07",
+        "purpose": "내부 명령 결과 확인",
+        "method": "GET",
+        "path": "/v1/commands/{kind}",
+        "input": "A15Request",
+        "output": "CommandResult",
+        "request": {
+          "path": "A15Path",
+          "query": "A15Query",
+          "body": null,
+          "body_format": null
+        },
+        "response": {
+          "success_schema": "CommandResult",
+          "success_status": [
+            200,
+            202,
+            410
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "read",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC07"
+        ],
+        "consumers": [
+          "UI04",
+          "UI05",
+          "UI07",
+          "UIX02",
+          "UIX03",
+          "UI08",
+          "UIX01",
+          "UI03",
+          "UI06"
+        ],
+        "stories": [
+          "US10",
+          "US12",
+          "US14",
+          "US20",
+          "US30",
+          "US45",
+          "US27",
+          "US09",
+          "US13",
+          "US22",
+          "US23",
+          "US24",
+          "US25",
+          "US26",
+          "US16",
+          "US21",
+          "US17",
+          "US19",
+          "US29"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/19/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/19"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A16",
+        "group": "B03",
+        "purpose": "플랫폼별 지원 업무 및 제약 조회",
+        "method": "GET",
+        "path": "/v1/platforms",
+        "input": "CapabilityQuery",
+        "output": "CapabilityList",
+        "request": {
+          "path": null,
+          "query": "CapabilityQuery",
+          "body": null,
+          "body_format": null
+        },
+        "response": {
+          "success_schema": "CapabilityList",
+          "success_status": [
+            200
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "read",
+        "providers": [
+          "AC02",
+          "AC04"
+        ],
+        "consumers": [
+          "UI05",
+          "UI06",
+          "UI07"
+        ],
+        "stories": [
+          "US15",
+          "US16",
+          "US44",
+          "US41"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/20/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/20"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A17",
+        "group": "B07",
+        "purpose": "레슨별 업무 결과 요약",
+        "method": "GET",
+        "path": "/v1/lessons/{lesson_id}/work-summary",
+        "input": "PageQuery",
+        "output": "GoalSummary",
+        "request": {
+          "path": "A17Path",
+          "query": "LessonGoalSummaryQuery",
+          "body": null,
+          "body_format": null
+        },
+        "response": {
+          "success_schema": "GoalSummary",
+          "success_status": [
+            200
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "read",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC07"
+        ],
+        "consumers": [
+          "UI03",
+          "UI06",
+          "UI07"
+        ],
+        "stories": [
+          "US37",
+          "US38",
+          "US39",
+          "US41",
+          "US43",
+          "US30",
+          "US45"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/21/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/21"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A18",
+        "group": "B07",
+        "purpose": "레슨별 마지막 독립 확인값",
+        "method": "GET",
+        "path": "/v1/lessons/{lesson_id}/applied",
+        "input": "AppliedQuery",
+        "output": "AppliedProjectionV09",
+        "request": {
+          "path": "A18Path",
+          "query": "AppliedQuery",
+          "body": null,
+          "body_format": null
+        },
+        "response": {
+          "success_schema": "AppliedProjectionV09",
+          "success_status": [
+            200
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "read",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC07"
+        ],
+        "consumers": [
+          "UI03",
+          "UI07",
+          "UIX04",
+          "UI05",
+          "UI08"
+        ],
+        "stories": [
+          "US07",
+          "US39",
+          "US40",
+          "US25",
+          "US28"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/22/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/22"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A19",
+        "group": "B05",
+        "purpose": "자체 계정의 외부 연결 목록",
+        "method": "GET",
+        "path": "/v1/external-accounts",
+        "input": "ExternalAccountQuery",
+        "output": "ExternalAccountList",
+        "request": {
+          "path": null,
+          "query": "ExternalAccountQuery",
+          "body": null,
+          "body_format": null
+        },
+        "response": {
+          "success_schema": "ExternalAccountList",
+          "success_status": [
+            200
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "read",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC07"
+        ],
+        "consumers": [
+          "UI03",
+          "UI05",
+          "UI08"
+        ],
+        "stories": [
+          "US23",
+          "US46"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/23/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/23"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A20",
+        "group": "B05",
+        "purpose": "검증된 외부 계정 연결",
+        "method": "POST",
+        "path": "/v1/external-accounts",
+        "input": "LinkAccountRequest",
+        "output": "LinkAccountResult",
+        "request": {
+          "path": null,
+          "query": null,
+          "body": "LinkAccountRequest",
+          "body_format": "json"
+        },
+        "response": {
+          "success_schema": "LinkAccountResult",
+          "success_status": [
+            200,
+            201,
+            202
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "TX03A",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC04",
+          "AC06",
+          "AC07"
+        ],
+        "consumers": [
+          "UI05",
+          "UI08",
+          "UIX01"
+        ],
+        "stories": [
+          "US23",
+          "US46"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/24/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/24"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A21",
+        "group": "B05",
+        "purpose": "외부 계정 연결 해제",
+        "method": "POST",
+        "path": "/v1/external-accounts/{account_id}/disconnection",
+        "input": "ImpactApproval",
+        "output": "AccountUnlinkResult",
+        "request": {
+          "path": "A21Path",
+          "query": null,
+          "body": "ImpactApproval",
+          "body_format": "json"
+        },
+        "response": {
+          "success_schema": "AccountUnlinkResult",
+          "success_status": [
+            200,
+            202
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "TX05A",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC07",
+          "AC08"
+        ],
+        "consumers": [
+          "UI08",
+          "UIX03",
+          "UI03",
+          "UI05"
+        ],
+        "stories": [
+          "US46",
+          "US47"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/25/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/25"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A22",
+        "group": "B05",
+        "purpose": "준비 중 명시적 대상 탐색",
+        "method": "POST",
+        "path": "/v1/target-discovery",
+        "input": "DiscoveryRequest",
+        "output": "DiscoveryResult",
+        "request": {
+          "path": null,
+          "query": null,
+          "body": "DiscoveryRequest",
+          "body_format": "json"
+        },
+        "response": {
+          "success_schema": "DiscoveryResult",
+          "success_status": [
+            200,
+            202
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "TX03A/TX04A",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC04",
+          "AC06",
+          "AC07",
+          "AC08"
+        ],
+        "consumers": [
+          "UI05",
+          "UI03",
+          "UI04",
+          "UI08"
+        ],
+        "stories": [
+          "US24",
+          "US25",
+          "US26",
+          "US16"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/26/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/26"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A23",
+        "group": "B05",
+        "purpose": "정확 외부 등록물과 레슨 연결",
+        "method": "POST",
+        "path": "/v1/lessons/{lesson_id}/targets",
+        "input": "TargetLinkRequest",
+        "output": "LinkResult",
+        "request": {
+          "path": "A23Path",
+          "query": null,
+          "body": "TargetLinkRequest",
+          "body_format": "json"
+        },
+        "response": {
+          "success_schema": "LinkResult",
+          "success_status": [
+            200,
+            201,
+            202
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "TX03A",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC04",
+          "AC06",
+          "AC07"
+        ],
+        "consumers": [
+          "UI03",
+          "UI05",
+          "UI08"
+        ],
+        "stories": [
+          "US25",
+          "US46"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/27/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/27"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A24",
+        "group": "B05",
+        "purpose": "레슨과 외부 대상 연결 해제",
+        "method": "POST",
+        "path": "/v1/lessons/{lesson_id}/targets/{target_id}/disconnection",
+        "input": "TargetUnlinkRequest",
+        "output": "TargetUnlinkResult",
+        "request": {
+          "path": "A24Path",
+          "query": null,
+          "body": "TargetUnlinkRequest",
+          "body_format": "json"
+        },
+        "response": {
+          "success_schema": "TargetUnlinkResult",
+          "success_status": [
+            200,
+            202
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "TX05A",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC07"
+        ],
+        "consumers": [
+          "UI03",
+          "UI08",
+          "UIX03",
+          "UI05"
+        ],
+        "stories": [
+          "US46",
+          "US47"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/28/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/28"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A25",
+        "group": "B07",
+        "purpose": "업무 관련 이력·근거 조회",
+        "method": "GET",
+        "path": "/v1/works/{work_id}/history",
+        "input": "HistoryQuery",
+        "output": "HistoryView",
+        "request": {
+          "path": "A25Path",
+          "query": "HistoryQuery",
+          "body": null,
+          "body_format": null
+        },
+        "response": {
+          "success_schema": "HistoryView",
+          "success_status": [
+            200
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "read",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC07"
+        ],
+        "consumers": [
+          "UI07",
+          "UIX04"
+        ],
+        "stories": [
+          "US38",
+          "US40",
+          "US41",
+          "US42",
+          "US45"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/29/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/29"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A26",
+        "group": "B08",
+        "purpose": "레슨 관리 종료 영향 조회",
+        "method": "GET",
+        "path": "/v1/lessons/{lesson_id}/deletion-impact",
+        "input": "A26Path",
+        "output": "LessonDeletionView",
+        "request": {
+          "path": "A26Path",
+          "query": null,
+          "body": null,
+          "body_format": null
+        },
+        "response": {
+          "success_schema": "LessonDeletionView",
+          "success_status": [
+            200
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "read",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC07"
+        ],
+        "consumers": [
+          "UI03",
+          "UIX03"
+        ],
+        "stories": [
+          "US45"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/30/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/30"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A27",
+        "group": "B08",
+        "purpose": "레슨 관리 종료",
+        "method": "POST",
+        "path": "/v1/lessons/{lesson_id}/retirement",
+        "input": "LessonRetireRequest",
+        "output": "LessonRetireResult",
+        "request": {
+          "path": "A27Path",
+          "query": null,
+          "body": "LessonRetireRequest",
+          "body_format": "json"
+        },
+        "response": {
+          "success_schema": "LessonRetireResult",
+          "success_status": [
+            200,
+            202
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "TX05A",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC07"
+        ],
+        "consumers": [
+          "UI03",
+          "UIX03"
+        ],
+        "stories": [
+          "US45"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/31/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/31"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A28",
+        "group": "B01",
+        "purpose": "자체 계정 삭제 영향 조회",
+        "method": "GET",
+        "path": "/v1/account/deletion-impact",
+        "input": "none",
+        "output": "AccountRetireImpactView",
+        "request": {
+          "path": null,
+          "query": null,
+          "body": null,
+          "body_format": null
+        },
+        "response": {
+          "success_schema": "AccountRetireImpactView",
+          "success_status": [
+            200
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "read",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC07"
+        ],
+        "consumers": [
+          "UI08",
+          "UIX03"
+        ],
+        "stories": [
+          "US47"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/32/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/32"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A29",
+        "group": "B01",
+        "purpose": "자체 계정 삭제 요청",
+        "method": "POST",
+        "path": "/v1/account/retirement",
+        "input": "ImpactApproval",
+        "output": "AccountRetireResult",
+        "request": {
+          "path": null,
+          "query": null,
+          "body": "ImpactApproval",
+          "body_format": "json"
+        },
+        "response": {
+          "success_schema": "AccountRetireResult",
+          "success_status": [
+            200,
+            202
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "TX05A",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC07",
+          "AC08"
+        ],
+        "consumers": [
+          "UI08",
+          "UIX03"
+        ],
+        "stories": [
+          "US47"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/33/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/33"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A30",
+        "group": "B05",
+        "purpose": "정확 외부 접근 철회",
+        "method": "POST",
+        "path": "/v1/access-contexts/{access_id}/revocations",
+        "input": "RevokeRequest",
+        "output": "RevokeResult",
+        "request": {
+          "path": "A30Path",
+          "query": null,
+          "body": "RevokeRequest",
+          "body_format": "json"
+        },
+        "response": {
+          "success_schema": "RevokeResult",
+          "success_status": [
+            200,
+            202
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "TX05A/TX03A",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC07",
+          "AC08"
+        ],
+        "consumers": [
+          "UI07",
+          "UI08",
+          "UIX03"
+        ],
+        "stories": [
+          "US48"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/34/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/34"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A31",
+        "group": "B08",
+        "purpose": "외부 대상 삭제 영향 조회",
+        "method": "GET",
+        "path": "/v1/targets/{target_id}/deletion-impact",
+        "input": "A31Path",
+        "output": "ExternalDeleteImpactView",
+        "request": {
+          "path": "A31Path",
+          "query": null,
+          "body": null,
+          "body_format": null
+        },
+        "response": {
+          "success_schema": "ExternalDeleteImpactView",
+          "success_status": [
+            200
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "read",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC07"
+        ],
+        "consumers": [
+          "UI03",
+          "UI05",
+          "UIX03"
+        ],
+        "stories": [
+          "US33"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/35/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/35"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A32",
+        "group": "B07",
+        "purpose": "정확 대상의 저장 관측 조회",
+        "method": "GET",
+        "path": "/v1/targets/{target_id}/observations/latest",
+        "input": "StoredObservationQuery",
+        "output": "ObservationProjection",
+        "request": {
+          "path": "A32Path",
+          "query": "StoredObservationQuery",
+          "body": null,
+          "body_format": null
+        },
+        "response": {
+          "success_schema": "ObservationProjection",
+          "success_status": [
+            200
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "read",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC07"
+        ],
+        "consumers": [
+          "UI03",
+          "UI05",
+          "UI07",
+          "UIX04"
+        ],
+        "stories": [
+          "US34",
+          "US38",
+          "US39",
+          "US42"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/36/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/36"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A33",
+        "group": "B05",
+        "purpose": "외부 계정 연결 해제 영향 확인",
+        "method": "GET",
+        "path": "/v1/external-accounts/{account_id}/disconnection-impact",
+        "input": "A33Path",
+        "output": "AccountUnlinkImpactView",
+        "request": {
+          "path": "A33Path",
+          "query": null,
+          "body": null,
+          "body_format": null
+        },
+        "response": {
+          "success_schema": "AccountUnlinkImpactView",
+          "success_status": [
+            200
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "read",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC07"
+        ],
+        "consumers": [
+          "UI08",
+          "UIX03",
+          "UI03",
+          "UI05"
+        ],
+        "stories": [
+          "US46",
+          "US47"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/37/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/37"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A34",
+        "group": "B05",
+        "purpose": "레슨과 외부 대상 연결 해제 영향 확인",
+        "method": "GET",
+        "path": "/v1/lessons/{lesson_id}/targets/{target_id}/disconnection-impact",
+        "input": "A34Path",
+        "output": "TargetUnlinkImpactView",
+        "request": {
+          "path": "A34Path",
+          "query": null,
+          "body": null,
+          "body_format": null
+        },
+        "response": {
+          "success_schema": "TargetUnlinkImpactView",
+          "success_status": [
+            200
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "read",
+        "providers": [
+          "AC02",
+          "AC03",
+          "AC07"
+        ],
+        "consumers": [
+          "UI03",
+          "UI08",
+          "UIX03",
+          "UI05"
+        ],
+        "stories": [
+          "US46",
+          "US47"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/38/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/38"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      },
+      {
+        "id": "A35",
+        "group": "B02",
+        "purpose": "플랫폼 선택 전 정보 후보 구조화",
+        "method": "POST",
+        "path": "/v1/lesson-structure",
+        "input": "StructureRequest",
+        "output": "StructureResponse",
+        "request": {
+          "path": null,
+          "query": null,
+          "body": "StructureRequest",
+          "body_format": "json"
+        },
+        "response": {
+          "success_schema": "StructureResponse",
+          "success_status": [
+            200
+          ],
+          "error_schema": "Problem",
+          "conditional_status": "Exact route guard; accepted effects are represented by durable work/receipt, not transport success."
+        },
+        "transaction": "no durable write",
+        "providers": [
+          "AC02",
+          "AC05",
+          "AC07"
+        ],
+        "consumers": [
+          "UI04",
+          "UI05"
+        ],
+        "stories": [
+          "US18"
+        ],
+        "guard_ref": {
+          "source": "contract",
+          "pointer": "/routes/39/guard"
+        },
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/routes/39"
+        },
+        "shape_status": "EXISTING_WIRE_SCHEMA_OR_EMPTY_TRANSPORT",
+        "semantic_status": "REFERENCED_NOT_REPROVEN"
+      }
+    ],
+    "ports": [
+      {
+        "id": "I1",
+        "requester": "AC03",
+        "provider": "AC04",
+        "delegate": null,
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/ports/0"
+        },
+        "handoff_ref": {
+          "source": "contract",
+          "pointer": "/component_integration/ports/0"
+        },
+        "shape_status": "PARTIAL_EXISTING_TYPES_FULL_PORT_ENVELOPE_NOT_ESTABLISHED",
+        "semantic_status": "REFERENCE_ONLY"
+      },
+      {
+        "id": "I2",
+        "requester": "AC03",
+        "provider": "AC05",
+        "delegate": null,
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/ports/1"
+        },
+        "handoff_ref": {
+          "source": "contract",
+          "pointer": "/component_integration/ports/1"
+        },
+        "shape_status": "PARTIAL_EXISTING_TYPES_FULL_PORT_ENVELOPE_NOT_ESTABLISHED",
+        "semantic_status": "PILOT_CANDIDATE"
+      },
+      {
+        "id": "I3",
+        "requester": "AC03",
+        "provider": "AC08",
+        "delegate": null,
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/ports/2"
+        },
+        "handoff_ref": {
+          "source": "contract",
+          "pointer": "/component_integration/ports/2"
+        },
+        "shape_status": "PARTIAL_EXISTING_TYPES_FULL_PORT_ENVELOPE_NOT_ESTABLISHED",
+        "semantic_status": "REFERENCE_ONLY"
+      },
+      {
+        "id": "I4",
+        "requester": "AC03",
+        "provider": "AC08",
+        "delegate": "AC09",
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/ports/3"
+        },
+        "handoff_ref": {
+          "source": "contract",
+          "pointer": "/component_integration/ports/3"
+        },
+        "shape_status": "PARTIAL_EXISTING_TYPES_FULL_PORT_ENVELOPE_NOT_ESTABLISHED",
+        "semantic_status": "REFERENCE_ONLY"
+      },
+      {
+        "id": "I5",
+        "requester": "AC03",
+        "provider": "AC06",
+        "delegate": null,
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/ports/4"
+        },
+        "handoff_ref": {
+          "source": "contract",
+          "pointer": "/component_integration/ports/4"
+        },
+        "shape_status": "PARTIAL_EXISTING_TYPES_FULL_PORT_ENVELOPE_NOT_ESTABLISHED",
+        "semantic_status": "PILOT_CANDIDATE"
+      }
+    ],
+    "interfaces": [
+      {
+        "id": "IF-01",
+        "title": "UI–API",
+        "provider": "R03",
+        "consumers": "R04",
+        "source_ref": {
+          "source": "common",
+          "pointer": "/interfaces/0"
+        },
+        "related_trace_links": [
+          "FC01",
+          "FC02",
+          "FC03",
+          "FC04",
+          "FC05",
+          "FC06",
+          "FC07"
+        ],
+        "status": "EXISTING_IF_DIRECT_ACK_SEPARATE"
+      },
+      {
+        "id": "IF-02",
+        "title": "API–DB",
+        "provider": "R02",
+        "consumers": "R03",
+        "source_ref": {
+          "source": "common",
+          "pointer": "/interfaces/1"
+        },
+        "related_trace_links": [
+          "FC01",
+          "FC02",
+          "FC03",
+          "FC04",
+          "FC05",
+          "FC06",
+          "FC07"
+        ],
+        "status": "EXISTING_IF_DIRECT_ACK_SEPARATE"
+      },
+      {
+        "id": "IF-03",
+        "title": "정보 준비–API",
+        "provider": "R02",
+        "consumers": "R03",
+        "source_ref": {
+          "source": "common",
+          "pointer": "/interfaces/2"
+        },
+        "related_trace_links": [
+          "FC01",
+          "FC03",
+          "FC04",
+          "FC06"
+        ],
+        "status": "EXISTING_IF_DIRECT_ACK_SEPARATE"
+      },
+      {
+        "id": "IF-04",
+        "title": "플랫폼 규격–데이터",
+        "provider": "R05",
+        "consumers": "R02",
+        "source_ref": {
+          "source": "common",
+          "pointer": "/interfaces/3"
+        },
+        "related_trace_links": [
+          "FC01",
+          "FC02",
+          "FC03",
+          "FC04",
+          "FC05"
+        ],
+        "status": "EXISTING_IF_DIRECT_ACK_SEPARATE"
+      },
+      {
+        "id": "IF-05",
+        "title": "Coordinator–실행기",
+        "provider": "R05",
+        "consumers": "R03",
+        "source_ref": {
+          "source": "common",
+          "pointer": "/interfaces/4"
+        },
+        "related_trace_links": [
+          "FC02",
+          "FC03",
+          "FC04",
+          "FC05",
+          "FC06"
+        ],
+        "status": "EXISTING_IF_DIRECT_ACK_SEPARATE"
+      },
+      {
+        "id": "IF-06",
+        "title": "인증 뷰어–UI/API",
+        "provider": "R05",
+        "consumers": "R04,R03",
+        "source_ref": {
+          "source": "common",
+          "pointer": "/interfaces/5"
+        },
+        "related_trace_links": [],
+        "status": "EXISTING_IF_DIRECT_ACK_SEPARATE"
+      },
+      {
+        "id": "IF-07",
+        "title": "필드–UI",
+        "provider": "R02",
+        "consumers": "R04",
+        "source_ref": {
+          "source": "common",
+          "pointer": "/interfaces/6"
+        },
+        "related_trace_links": [
+          "FC01",
+          "FC02",
+          "FC03",
+          "FC04",
+          "FC05",
+          "FC06",
+          "FC07"
+        ],
+        "status": "EXISTING_IF_DIRECT_ACK_SEPARATE"
+      },
+      {
+        "id": "IF-08",
+        "title": "오류·복구·P2 확장",
+        "provider": "R03",
+        "consumers": "R02,R04,R05",
+        "source_ref": {
+          "source": "common",
+          "pointer": "/interfaces/7"
+        },
+        "related_trace_links": [
+          "FC01",
+          "FC02",
+          "FC03",
+          "FC04",
+          "FC05",
+          "FC06",
+          "FC07"
+        ],
+        "status": "EXISTING_IF_DIRECT_ACK_SEPARATE"
+      }
+    ],
+    "components": [
+      {
+        "id": "AC01",
+        "name": "Web UI / VIEWER client",
+        "authority_ref": {
+          "source": "contract",
+          "pointer": "/components/0"
+        },
+        "route_refs": [],
+        "provided_ports": [],
+        "requested_ports": [],
+        "boundaries": [
+          {
+            "source": "contract",
+            "pointer": "/component_integration/boundaries/0"
+          }
+        ],
+        "coverage": "LOGICAL_INVENTORY_NOT_IMPLEMENTATION_CALL_GRAPH"
+      },
+      {
+        "id": "AC02",
+        "name": "HTTP / own identity / composition",
+        "authority_ref": {
+          "source": "contract",
+          "pointer": "/components/1"
+        },
+        "route_refs": [
+          "W01",
+          "W02",
+          "W03",
+          "W04",
+          "W05",
+          "W06",
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07",
+          "A09",
+          "A10",
+          "A11",
+          "A12",
+          "A13",
+          "A14",
+          "A15",
+          "A16",
+          "A17",
+          "A18",
+          "A19",
+          "A20",
+          "A21",
+          "A22",
+          "A23",
+          "A24",
+          "A25",
+          "A26",
+          "A27",
+          "A28",
+          "A29",
+          "A30",
+          "A31",
+          "A32",
+          "A33",
+          "A34",
+          "A35"
+        ],
+        "provided_ports": [],
+        "requested_ports": [],
+        "boundaries": [
+          {
+            "source": "contract",
+            "pointer": "/component_integration/boundaries/0"
+          },
+          {
+            "source": "contract",
+            "pointer": "/component_integration/boundaries/1"
+          }
+        ],
+        "coverage": "LOGICAL_INVENTORY_NOT_IMPLEMENTATION_CALL_GRAPH"
+      },
+      {
+        "id": "AC03",
+        "name": "CO / work and lesson application",
+        "authority_ref": {
+          "source": "contract",
+          "pointer": "/components/2"
+        },
+        "route_refs": [
+          "W01",
+          "W02",
+          "W03",
+          "W04",
+          "W05",
+          "W06",
+          "A06",
+          "A07",
+          "A09",
+          "A10",
+          "A11",
+          "A12",
+          "A13",
+          "A14",
+          "A15",
+          "A17",
+          "A18",
+          "A19",
+          "A20",
+          "A21",
+          "A22",
+          "A23",
+          "A24",
+          "A25",
+          "A26",
+          "A27",
+          "A28",
+          "A29",
+          "A30",
+          "A31",
+          "A32",
+          "A33",
+          "A34"
+        ],
+        "provided_ports": [],
+        "requested_ports": [
+          "I1",
+          "I2",
+          "I3",
+          "I4",
+          "I5"
+        ],
+        "boundaries": [
+          {
+            "source": "contract",
+            "pointer": "/component_integration/boundaries/1"
+          },
+          {
+            "source": "contract",
+            "pointer": "/component_integration/boundaries/2"
+          },
+          {
+            "source": "contract",
+            "pointer": "/component_integration/boundaries/5"
+          }
+        ],
+        "coverage": "LOGICAL_INVENTORY_NOT_IMPLEMENTATION_CALL_GRAPH"
+      },
+      {
+        "id": "AC04",
+        "name": "KNOW / profile registry",
+        "authority_ref": {
+          "source": "contract",
+          "pointer": "/components/3"
+        },
+        "route_refs": [
+          "W01",
+          "W02",
+          "W04",
+          "A16",
+          "A20",
+          "A22",
+          "A23"
+        ],
+        "provided_ports": [
+          "I1"
+        ],
+        "requested_ports": [],
+        "boundaries": [
+          {
+            "source": "contract",
+            "pointer": "/component_integration/boundaries/1"
+          },
+          {
+            "source": "contract",
+            "pointer": "/component_integration/boundaries/2"
+          }
+        ],
+        "coverage": "LOGICAL_INVENTORY_NOT_IMPLEMENTATION_CALL_GRAPH"
+      },
+      {
+        "id": "AC05",
+        "name": "PREP / data preparation",
+        "authority_ref": {
+          "source": "contract",
+          "pointer": "/components/4"
+        },
+        "route_refs": [
+          "W01",
+          "W02",
+          "W04",
+          "A11",
+          "A12",
+          "A35"
+        ],
+        "provided_ports": [
+          "I2"
+        ],
+        "requested_ports": [],
+        "boundaries": [
+          {
+            "source": "contract",
+            "pointer": "/component_integration/boundaries/1"
+          },
+          {
+            "source": "contract",
+            "pointer": "/component_integration/boundaries/2"
+          }
+        ],
+        "coverage": "LOGICAL_INVENTORY_NOT_IMPLEMENTATION_CALL_GRAPH"
+      },
+      {
+        "id": "AC06",
+        "name": "RESULT / qualified evidence evaluation",
+        "authority_ref": {
+          "source": "contract",
+          "pointer": "/components/5"
+        },
+        "route_refs": [
+          "W01",
+          "W02",
+          "W03",
+          "W04",
+          "A14",
+          "A20",
+          "A22",
+          "A23"
+        ],
+        "provided_ports": [
+          "I5"
+        ],
+        "requested_ports": [],
+        "boundaries": [
+          {
+            "source": "contract",
+            "pointer": "/component_integration/boundaries/2"
+          }
+        ],
+        "coverage": "LOGICAL_INVENTORY_NOT_IMPLEMENTATION_CALL_GRAPH"
+      },
+      {
+        "id": "AC07",
+        "name": "STORE / restricted transaction gateway",
+        "authority_ref": {
+          "source": "contract",
+          "pointer": "/components/6"
+        },
+        "route_refs": [
+          "W01",
+          "W02",
+          "W03",
+          "W04",
+          "W05",
+          "W06",
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07",
+          "A09",
+          "A10",
+          "A11",
+          "A12",
+          "A13",
+          "A14",
+          "A15",
+          "A17",
+          "A18",
+          "A19",
+          "A20",
+          "A21",
+          "A22",
+          "A23",
+          "A24",
+          "A25",
+          "A26",
+          "A27",
+          "A28",
+          "A29",
+          "A30",
+          "A31",
+          "A32",
+          "A33",
+          "A34",
+          "A35"
+        ],
+        "provided_ports": [],
+        "requested_ports": [],
+        "boundaries": [
+          {
+            "source": "contract",
+            "pointer": "/component_integration/boundaries/1"
+          },
+          {
+            "source": "contract",
+            "pointer": "/component_integration/boundaries/2"
+          },
+          {
+            "source": "contract",
+            "pointer": "/component_integration/boundaries/3"
+          }
+        ],
+        "coverage": "LOGICAL_INVENTORY_NOT_IMPLEMENTATION_CALL_GRAPH"
+      },
+      {
+        "id": "AC08",
+        "name": "EXEC / runtime facade and dispatch broker",
+        "authority_ref": {
+          "source": "contract",
+          "pointer": "/components/7"
+        },
+        "route_refs": [
+          "W03",
+          "W04",
+          "A21",
+          "A22",
+          "A29",
+          "A30"
+        ],
+        "provided_ports": [
+          "I3",
+          "I4"
+        ],
+        "requested_ports": [],
+        "boundaries": [
+          {
+            "source": "contract",
+            "pointer": "/component_integration/boundaries/2"
+          },
+          {
+            "source": "contract",
+            "pointer": "/component_integration/boundaries/4"
+          }
+        ],
+        "coverage": "LOGICAL_INVENTORY_NOT_IMPLEMENTATION_CALL_GRAPH"
+      },
+      {
+        "id": "AC09",
+        "name": "Isolated remote browser / platform adapters",
+        "authority_ref": {
+          "source": "contract",
+          "pointer": "/components/8"
+        },
+        "route_refs": [],
+        "provided_ports": [
+          "I4"
+        ],
+        "requested_ports": [],
+        "boundaries": [
+          {
+            "source": "contract",
+            "pointer": "/component_integration/boundaries/4"
+          }
+        ],
+        "coverage": "LOGICAL_INVENTORY_NOT_IMPLEMENTATION_CALL_GRAPH"
+      },
+      {
+        "id": "AC10",
+        "name": "Durable relational store and private material bytes",
+        "authority_ref": {
+          "source": "contract",
+          "pointer": "/components/9"
+        },
+        "route_refs": [
+          "A14"
+        ],
+        "provided_ports": [],
+        "requested_ports": [],
+        "boundaries": [
+          {
+            "source": "contract",
+            "pointer": "/component_integration/boundaries/3"
+          }
+        ],
+        "coverage": "LOGICAL_INVENTORY_NOT_IMPLEMENTATION_CALL_GRAPH"
+      },
+      {
+        "id": "AC11",
+        "name": "Operations / evidence / bounded housekeeping",
+        "authority_ref": {
+          "source": "contract",
+          "pointer": "/components/10"
+        },
+        "route_refs": [],
+        "provided_ports": [],
+        "requested_ports": [],
+        "boundaries": [
+          {
+            "source": "contract",
+            "pointer": "/component_integration/boundaries/5"
+          }
+        ],
+        "coverage": "LOGICAL_INVENTORY_NOT_IMPLEMENTATION_CALL_GRAPH"
+      }
+    ],
+    "storage": [
+      {
+        "table": "accounts",
+        "fields": [
+          "account_id",
+          "issuer",
+          "subject",
+          "lifecycle",
+          "settings",
+          "created_at"
+        ],
+        "transaction_refs": [
+          "TX01A",
+          "TX01B",
+          "TX02A",
+          "TX02B",
+          "TX03A",
+          "TX04A",
+          "TX05A"
+        ],
+        "source_ref": {
+          "source": "dictionary",
+          "pointer": "/tables/0"
+        },
+        "status": "FIELD_INVENTORY_NOT_FIELD_LINEAGE_PROOF"
+      },
+      {
+        "table": "lessons",
+        "fields": [
+          "lesson_id",
+          "owner_id",
+          "lifecycle",
+          "copies",
+          "draft_generation",
+          "last_save_token",
+          "latest_change_no",
+          "shared_target_links",
+          "updated_at"
+        ],
+        "transaction_refs": [
+          "TX01B",
+          "TX02A",
+          "TX02B",
+          "TX03A",
+          "TX04A",
+          "TX05A"
+        ],
+        "source_ref": {
+          "source": "dictionary",
+          "pointer": "/tables/1"
+        },
+        "status": "FIELD_INVENTORY_NOT_FIELD_LINEAGE_PROOF"
+      },
+      {
+        "table": "materials",
+        "fields": [
+          "material_id",
+          "owner_id",
+          "blob_ref",
+          "digest",
+          "media_type",
+          "size_bytes",
+          "media_meta",
+          "storage_state",
+          "cleanup",
+          "created_at"
+        ],
+        "transaction_refs": [
+          "TX01B",
+          "TX02A",
+          "TX02B",
+          "TX05A"
+        ],
+        "source_ref": {
+          "source": "dictionary",
+          "pointer": "/tables/2"
+        },
+        "status": "FIELD_INVENTORY_NOT_FIELD_LINEAGE_PROOF"
+      },
+      {
+        "table": "external_accounts",
+        "fields": [
+          "external_account_id",
+          "owner_id",
+          "platform_id",
+          "environment",
+          "identity_namespace",
+          "native_account_key",
+          "link_state",
+          "identity_evidence_id",
+          "access_restriction",
+          "updated_at"
+        ],
+        "transaction_refs": [
+          "TX02A",
+          "TX02B",
+          "TX03A",
+          "TX04A",
+          "TX05A"
+        ],
+        "source_ref": {
+          "source": "dictionary",
+          "pointer": "/tables/3"
+        },
+        "status": "FIELD_INVENTORY_NOT_FIELD_LINEAGE_PROOF"
+      },
+      {
+        "table": "external_targets",
+        "fields": [
+          "target_id",
+          "owner_id",
+          "external_account_id",
+          "kind",
+          "identity_namespace",
+          "native_object_key",
+          "parent_target_id",
+          "management_scope",
+          "lesson_id",
+          "binding_token",
+          "identity_evidence_id"
+        ],
+        "transaction_refs": [
+          "TX02A",
+          "TX02B",
+          "TX03A",
+          "TX04A",
+          "TX05A"
+        ],
+        "source_ref": {
+          "source": "dictionary",
+          "pointer": "/tables/4"
+        },
+        "status": "FIELD_INVENTORY_NOT_FIELD_LINEAGE_PROOF"
+      },
+      {
+        "table": "works",
+        "fields": [
+          "work_id",
+          "owner_id",
+          "lesson_id",
+          "environment",
+          "selection_change_no",
+          "created_at",
+          "accepted_at",
+          "selection",
+          "preparation",
+          "accepted_inputs",
+          "current_state",
+          "updated_at"
+        ],
+        "transaction_refs": [
+          "TX02A",
+          "TX02B",
+          "TX03A",
+          "TX04A",
+          "TX05A"
+        ],
+        "source_ref": {
+          "source": "dictionary",
+          "pointer": "/tables/5"
+        },
+        "status": "FIELD_INVENTORY_NOT_FIELD_LINEAGE_PROOF"
+      },
+      {
+        "table": "access_contexts",
+        "fields": [
+          "access_id",
+          "owner_id",
+          "platform_id",
+          "environment",
+          "context_key",
+          "generation",
+          "expected_account_id",
+          "verified_account_id",
+          "scope",
+          "session_usage",
+          "expires_at",
+          "blocked_at",
+          "cleanup_state",
+          "cleanup_evidence_id"
+        ],
+        "transaction_refs": [
+          "TX02A",
+          "TX02B",
+          "TX03A",
+          "TX05A"
+        ],
+        "source_ref": {
+          "source": "dictionary",
+          "pointer": "/tables/6"
+        },
+        "status": "FIELD_INVENTORY_NOT_FIELD_LINEAGE_PROOF"
+      },
+      {
+        "table": "command_records",
+        "fields": [
+          "command_id",
+          "owner_id",
+          "command_kind",
+          "request_key",
+          "request_digest",
+          "state",
+          "target_scope",
+          "receipt",
+          "created_at",
+          "confirmed_at",
+          "expires_at"
+        ],
+        "transaction_refs": [
+          "TX01A",
+          "TX01B",
+          "TX02A",
+          "TX02B",
+          "TX03A",
+          "TX04A",
+          "TX05A"
+        ],
+        "source_ref": {
+          "source": "dictionary",
+          "pointer": "/tables/7"
+        },
+        "status": "FIELD_INVENTORY_NOT_FIELD_LINEAGE_PROOF"
+      },
+      {
+        "table": "history",
+        "fields": [
+          "record_id",
+          "scope_kind",
+          "owner_ref",
+          "record_kind",
+          "occurred_at",
+          "recorded_at",
+          "source",
+          "scope",
+          "correlation",
+          "facts",
+          "proof_ids",
+          "retention_class",
+          "retention_policy_ref",
+          "retention_until"
+        ],
+        "transaction_refs": [
+          "TX01A",
+          "TX01B",
+          "TX02A",
+          "TX02B",
+          "TX03A",
+          "TX04A",
+          "TX05A"
+        ],
+        "source_ref": {
+          "source": "dictionary",
+          "pointer": "/tables/8"
+        },
+        "status": "FIELD_INVENTORY_NOT_FIELD_LINEAGE_PROOF"
+      }
+    ],
+    "transactions": [
+      {
+        "id": "TX01A",
+        "tables": [
+          "accounts",
+          "history",
+          "command_records"
+        ],
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/transactions/0"
+        }
+      },
+      {
+        "id": "TX01B",
+        "tables": [
+          "lessons",
+          "materials",
+          "command_records",
+          "history",
+          "accounts"
+        ],
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/transactions/1"
+        }
+      },
+      {
+        "id": "TX02A",
+        "tables": [
+          "works",
+          "lessons",
+          "materials",
+          "history",
+          "command_records",
+          "external_accounts",
+          "external_targets",
+          "access_contexts",
+          "accounts"
+        ],
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/transactions/2"
+        }
+      },
+      {
+        "id": "TX02B",
+        "tables": [
+          "works",
+          "command_records",
+          "lessons",
+          "materials",
+          "history",
+          "external_accounts",
+          "external_targets",
+          "access_contexts",
+          "accounts"
+        ],
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/transactions/3"
+        }
+      },
+      {
+        "id": "TX03A",
+        "tables": [
+          "external_accounts",
+          "external_targets",
+          "access_contexts",
+          "works",
+          "history",
+          "lessons",
+          "command_records",
+          "accounts"
+        ],
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/transactions/4"
+        }
+      },
+      {
+        "id": "TX04A",
+        "tables": [
+          "works",
+          "lessons",
+          "external_targets",
+          "history",
+          "command_records",
+          "accounts",
+          "external_accounts"
+        ],
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/transactions/5"
+        }
+      },
+      {
+        "id": "TX05A",
+        "tables": [
+          "accounts",
+          "lessons",
+          "materials",
+          "access_contexts",
+          "external_accounts",
+          "external_targets",
+          "works",
+          "history",
+          "command_records"
+        ],
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/transactions/6"
+        }
+      }
+    ],
+    "component_handoffs": [
+      {
+        "from": "AC01",
+        "to": [
+          "AC02"
+        ],
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/component_integration/boundaries/0"
+        }
+      },
+      {
+        "from": "AC02",
+        "to": [
+          "AC03",
+          "AC04",
+          "AC05",
+          "AC07"
+        ],
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/component_integration/boundaries/1"
+        }
+      },
+      {
+        "from": "AC03",
+        "to": [
+          "AC04",
+          "AC05",
+          "AC06",
+          "AC07",
+          "AC08"
+        ],
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/component_integration/boundaries/2"
+        }
+      },
+      {
+        "from": "AC07",
+        "to": [
+          "AC10"
+        ],
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/component_integration/boundaries/3"
+        }
+      },
+      {
+        "from": "AC08",
+        "to": [
+          "AC09"
+        ],
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/component_integration/boundaries/4"
+        }
+      },
+      {
+        "from": "AC11",
+        "to": [
+          "AC03"
+        ],
+        "source_ref": {
+          "source": "contract",
+          "pointer": "/component_integration/boundaries/5"
+        }
+      }
+    ]
+  },
+  "flows": [
+    {
+      "id": "D01",
+      "name": "원본 텍스트·자료 후보",
+      "producer": "사용자/AC01, 허용 자료 입력",
+      "consumer": "AC05/A35 또는 수동 편집",
+      "schema_fragments": [
+        "StructureRequest",
+        "StructuredCandidate",
+        "StructureResponse"
+      ],
+      "guard": "입력 스냅샷 일치; 원문 기본 미보존, 후보 자동 저장 없음",
+      "boundaries": [
+        "B02"
+      ],
+      "units": [
+        "A35"
+      ],
+      "status": "FIRST_PASS_LOGICAL_FLOW_NOT_EXHAUSTIVE_LINEAGE"
+    },
+    {
+      "id": "D02",
+      "name": "레슨 편집값과 저장 기준",
+      "producer": "사용자 편집/현재 DRAFT 조회",
+      "consumer": "AC03/AC07 저장·폐기, AC01 복원",
+      "schema_fragments": [
+        "LessonContent",
+        "DraftRead",
+        "DraftSave",
+        "DraftSaveResult"
+      ],
+      "guard": "DRAFT·LATEST·APPLIED 분리; 최초 ID·CAS·영수증; 로컬 미저장과 서버 편집본 구분",
+      "boundaries": [
+        "B02",
+        "B07"
+      ],
+      "units": [
+        "A10",
+        "A11",
+        "A13",
+        "A15"
+      ],
+      "status": "FIRST_PASS_LOGICAL_FLOW_NOT_EXHAUSTIVE_LINEAGE"
+    },
+    {
+      "id": "D03",
+      "name": "확정 레슨과 관련 자료",
+      "producer": "명시 최신본 저장 및 적법 자료 확보",
+      "consumer": "AC05 준비, AC03 수락",
+      "schema_fragments": [
+        "LessonContent",
+        "LatestBasis",
+        "MaterialManifest"
+      ],
+      "guard": "필요할 때만 정확 LATEST; 자료 권리/참조 검증; 기존 승인 입력 불변",
+      "boundaries": [
+        "B02",
+        "B04"
+      ],
+      "units": [
+        "A12",
+        "A14",
+        "I2",
+        "W04"
+      ],
+      "status": "FIRST_PASS_LOGICAL_FLOW_NOT_EXHAUSTIVE_LINEAGE"
+    },
+    {
+      "id": "D04",
+      "name": "플랫폼 규칙·조건·능력",
+      "producer": "AC04 검증된 고정 규칙/외부 근거",
+      "consumer": "AC05 준비·AC03 선택/수락·UI",
+      "schema_fragments": [
+        "ProfileIdentity",
+        "FieldRequirement"
+      ],
+      "guard": "지원·허용·실행 활성 구분; rule identity와 실제 규칙 본문/참조 필요",
+      "boundaries": [
+        "B03",
+        "B04"
+      ],
+      "units": [
+        "A16",
+        "I1",
+        "I2"
+      ],
+      "status": "FIRST_PASS_LOGICAL_FLOW_NOT_EXHAUSTIVE_LINEAGE"
+    },
+    {
+      "id": "D05",
+      "name": "대상·계정·일시 접근",
+      "producer": "사용자 선택/인증, AC08/09 한정 관측",
+      "consumer": "AC03/07 권한·관계/실행 보호",
+      "schema_fragments": [
+        "AuthRequest",
+        "AuthResponse",
+        "AuthScope"
+      ],
+      "guard": "본인 직접 인증, grant 일시성, 계정 연결≠접근≠업무 권한",
+      "boundaries": [
+        "B05",
+        "B06"
+      ],
+      "units": [
+        "W03",
+        "I3",
+        "A20",
+        "A22",
+        "I4"
+      ],
+      "status": "FIRST_PASS_LOGICAL_FLOW_NOT_EXHAUSTIVE_LINEAGE"
+    },
+    {
+      "id": "D06",
+      "name": "업무 선택·준비값·문제",
+      "producer": "W01/W02, I1 및 필요 LATEST·답변",
+      "consumer": "AC05 I2, AC01 검토, AC03 W04",
+      "schema_fragments": [
+        "InputFields",
+        "ReviewView",
+        "PreparationIssue",
+        "LatestBasis"
+      ],
+      "guard": "값 우선순위·CLEAR/absent/PATCH; ready와 eligible 분리; 외부 효과 없음",
+      "boundaries": [
+        "B04"
+      ],
+      "units": [
+        "W01",
+        "W02",
+        "I2",
+        "W04"
+      ],
+      "status": "FIRST_PASS_LOGICAL_FLOW_NOT_EXHAUSTIVE_LINEAGE"
+    },
+    {
+      "id": "D07",
+      "name": "승인/수락된 목표·고정 입력",
+      "producer": "사용자의 정확 명시 승인 및 AC03/07 TX02B",
+      "consumer": "AC08/09 실행·AC06 판정",
+      "schema_fragments": [
+        "ApprovalEvidence",
+        "AcceptRequest",
+        "AcceptanceResult"
+      ],
+      "guard": "수락 시 목표/효과/정보/권한 근거 고정; 수락≠실행; 최신본 변경으로 재기반 금지",
+      "boundaries": [
+        "B04",
+        "B06"
+      ],
+      "units": [
+        "W04",
+        "I4",
+        "I5"
+      ],
+      "status": "FIRST_PASS_LOGICAL_FLOW_NOT_EXHAUSTIVE_LINEAGE"
+    },
+    {
+      "id": "D08",
+      "name": "실행 시도·조회·관측·증거",
+      "producer": "AC08/09 외부 경계의 정확 사건",
+      "consumer": "AC06 I5 판정·AC07 근거 기록",
+      "schema_fragments": [
+        "QuerySpec",
+        "QueryReceipt",
+        "ObservationFact",
+        "EffectResult"
+      ],
+      "guard": "실행 전 permit/claim 안전, 실제 시도와 전송 가능성·응답·관측 별개; 비밀 금지",
+      "boundaries": [
+        "B06",
+        "B07"
+      ],
+      "units": [
+        "I4",
+        "I5",
+        "A25",
+        "A32"
+      ],
+      "status": "FIRST_PASS_LOGICAL_FLOW_NOT_EXHAUSTIVE_LINEAGE"
+    },
+    {
+      "id": "D09",
+      "name": "업무 판정·반영 후보와 기록",
+      "producer": "AC06 I5 제안, AC03/07 조건부 확정",
+      "consumer": "AC01 결과/상태, AC03 후속 검증",
+      "schema_fragments": [
+        "EffectResult",
+        "ObservationProjection",
+        "AppliedProjectionV09"
+      ],
+      "guard": "독립 근거와 정확 범위; APPLIED는 확인값만; unknown 보호, 부분 효과 보존",
+      "boundaries": [
+        "B06",
+        "B07"
+      ],
+      "units": [
+        "I5",
+        "W05",
+        "A18"
+      ],
+      "status": "FIRST_PASS_LOGICAL_FLOW_NOT_EXHAUSTIVE_LINEAGE"
+    },
+    {
+      "id": "D10",
+      "name": "명령 영수증과 현재 프로젝션",
+      "producer": "AC07 exact owner/kind/key, 현재 저장 상태",
+      "consumer": "AC01/02/03 응답·복귀·오류 처리",
+      "schema_fragments": [
+        "CommandResult",
+        "ScopedReceipt",
+        "DraftSaveResult"
+      ],
+      "guard": "역사 영수증≠현재 상태; 조회/재생은 실행 아님; 동일 키 상이 내용 충돌",
+      "boundaries": [
+        "B01",
+        "B02",
+        "B04",
+        "B05",
+        "B07",
+        "B08"
+      ],
+      "units": [
+        "A15",
+        "A11",
+        "W04"
+      ],
+      "status": "FIRST_PASS_LOGICAL_FLOW_NOT_EXHAUSTIVE_LINEAGE"
+    },
+    {
+      "id": "D11",
+      "name": "생애주기·참조·정리 근거",
+      "producer": "명시 관리 종료/철회·실제 권한/참조 상태",
+      "consumer": "AC03/07 정확 gate·AC11 제한 정리",
+      "schema_fragments": [
+        "LessonDeletionView",
+        "LessonRetireRequest",
+        "LessonRetireResult"
+      ],
+      "guard": "상위 관리 종료와 하위 존재/관계 분리, 기존 수락/근거 보호, H04 파기 미정",
+      "boundaries": [
+        "B05",
+        "B08",
+        "B09"
+      ],
+      "units": [
+        "A26",
+        "A27",
+        "A29",
+        "A30"
+      ],
+      "status": "FIRST_PASS_LOGICAL_FLOW_NOT_EXHAUSTIVE_LINEAGE"
+    },
+    {
+      "id": "D12",
+      "name": "운영·오류·측정 근거",
+      "producer": "AC03/07/08/11의 실제 관측 사건",
+      "consumer": "운영 대응·서비스 평가·사용자 안내",
+      "schema_fragments": [
+        "Problem",
+        "HistoryView"
+      ],
+      "guard": "최소 비밀 없는 기록, 실측과 목표 후보 구분, 자동 실행/모니터링 금지",
+      "boundaries": [
+        "B07",
+        "B09"
+      ],
+      "units": [
+        "A25",
+        "W05"
+      ],
+      "status": "FIRST_PASS_LOGICAL_FLOW_NOT_EXHAUSTIVE_LINEAGE"
+    }
+  ],
+  "pilots": [
+    {
+      "id": "I2",
+      "kind": "pure_preparation_candidate",
+      "purpose": "필요한 레슨 정보에 대해 검증된 적용 규칙으로 정확한 준비값·근거·문제를 도출한다.",
+      "input": {
+        "existing_schema_fragments": [
+          "LatestBasis",
+          "ProfileIdentity",
+          "LessonContent",
+          "InputFields",
+          "FieldRequirement"
+        ],
+        "required_context": [
+          "exact selected goal/target and verified I1 rule and scope",
+          "required only: owned confirmed LATEST; exact basis and material refs/rights",
+          "exact current preparation token, typed answers/qualified alternative when applicable",
+          "qualified comparison/impact facts when relevant"
+        ],
+        "unresolved_envelope": [
+          "precise internal goal/rule reference type",
+          "typed answer and provenance bundle transport",
+          "representation of applicable rights and verified rule body"
+        ]
+      },
+      "state": {
+        "reads": [
+          "exact current source and frozen rule snapshot supplied or fenced"
+        ],
+        "writes": []
+      },
+      "output": {
+        "existing_schema_fragments": [
+          "InputFields",
+          "FieldRequirement",
+          "ReviewView",
+          "PreparationIssue",
+          "LatestBasis"
+        ],
+        "semantic": [
+          "resolved typed values and per-field origin/proof",
+          "applicable requirements, readiness and independent eligibility issues",
+          "current review comparison only if qualified"
+        ],
+        "unresolved_envelope": [
+          "single I2 result type, provenance contract and issue cardinality"
+        ]
+      },
+      "preconditions": [
+        "exact goal/scope and verified applicable rule; missing required information becomes explicit issue, not fabricated input",
+        "no LATEST required for information-free goals"
+      ],
+      "constraints": [
+        "work override > exact verified target override > platform default > common",
+        "absent inherits; CLEAR stops; invalid selected value never falls back",
+        "price PATCH only exact lower currency/basis; never invent or silently convert",
+        "unknown applicability remains unresolved; no source/rights inference"
+      ],
+      "postconditions": [
+        "deterministic qualified resolution under same verified inputs/rules; ready does not imply eligible",
+        "exact scoped issues and review basis; all unchanged data remain untouched"
+      ],
+      "effects": {
+        "local": "none by I2; AC03/AC07 perform authorized commits separately",
+        "external": "none"
+      },
+      "errors": [
+        "missing/invalid/unverified input -> scoped PreparationIssue with correct gate",
+        "unverified rule/rights blocks only affected goal; no fabricated failure or permission"
+      ],
+      "invariants": [
+        "no DRAFT/LATEST/APPLIED changes, no approval, no provider I/O, no extra source snapshot",
+        "no stale review treated as current; generation/digest recheck belongs to coordinator/gateway"
+      ],
+      "fixtures": [
+        {
+          "id": "P-I2-01",
+          "given": "common monthly KRW 200000, 4 sessions, 60 minutes; verified exact per-session conversion rule",
+          "expect": "derived KRW 50000 per session; monthly source unchanged; provenance retains inputs; rule qualification required"
+        },
+        {
+          "id": "P-I2-02",
+          "given": "explicit CLEAR at exact work override; common VALUE exists",
+          "expect": "no fallback to common; if required, scoped blocking issue"
+        },
+        {
+          "id": "P-I2-03",
+          "given": "PATCH currency/basis mismatches exact lower VALUE",
+          "expect": "unresolved issue, no implicit conversion/fallback"
+        },
+        {
+          "id": "P-I2-04",
+          "given": "information-free READ with exact qualified scope",
+          "expect": "no fabricated LATEST/preparation requirement"
+        }
+      ],
+      "references": [
+        {
+          "source": "contract",
+          "pointer": "/information_preparation_and_reuse_boundary"
+        },
+        {
+          "source": "contract",
+          "pointer": "/ports/1"
+        }
+      ],
+      "status": "FORMALIZATION_CANDIDATE_SEMANTIC_PREDICATES_AND_ENVELOPE_OWNER_REVIEW_PENDING"
+    },
+    {
+      "id": "I5",
+      "kind": "pure_evidence_judgment_candidate",
+      "purpose": "고정 승인 목표에 대한 정확한 독립 근거를 평가하여 결과·효과·반영 후보를 제안한다.",
+      "input": {
+        "existing_schema_fragments": [
+          "QuerySpec",
+          "QueryReceipt",
+          "ObservationFact",
+          "EffectResult",
+          "ResultEvidenceSource",
+          "ApprovalEvidence"
+        ],
+        "required_context": [
+          "exact accepted frozen work/goal/effect or accepted READ query",
+          "frozen completion predicates and prior judgment",
+          "trusted independent observation, qualification, causal/order and binding scope proof"
+        ],
+        "unresolved_envelope": [
+          "typed frozen completion rule",
+          "exact qualified evidence bundle and prior-state view"
+        ]
+      },
+      "state": {
+        "reads": [
+          "prior goal/effect/query judgment; exact binding and claim evidence supplied"
+        ],
+        "writes": []
+      },
+      "output": {
+        "existing_schema_fragments": [
+          "EffectResult",
+          "EffectVerdict",
+          "ObservationFact",
+          "ObservationProjection"
+        ],
+        "semantic": [
+          "proposed per-goal/effect/query judgment",
+          "exact APPLIED patch proposal and separate claim-release proposal only if proven"
+        ],
+        "unresolved_envelope": [
+          "goal/effect verdict proposal envelope; APPLIED patch/claim-release candidate types"
+        ]
+      },
+      "preconditions": [
+        "exact accepted scope; corroborating evidence required for confirmed outcome; no assumptions from transport status"
+      ],
+      "constraints": [
+        "independence, exact causal scope and requested fact coverage",
+        "reject contradictory query attempt/outcome pairs",
+        "NOT_REACHED requires positive nonreach proof; timeout alone proves neither occurrence nor absence",
+        "UNKNOWN-only original goal rejudgment; known partial effects preserved"
+      ],
+      "postconditions": [
+        "no confirmed effect without sufficient qualified proof",
+        "APPLIED patch contains only exact independently confirmed values and anchor",
+        "claim release is distinct from new-write permission"
+      ],
+      "effects": {
+        "local": "none by I5; AC03 authorizes AC07 TX04A",
+        "external": "none"
+      },
+      "errors": [
+        "insufficient evidence -> unresolved/UNKNOWN as applicable; contradictory evidence rejected or unresolved under rule",
+        "no premature release or result overwrite"
+      ],
+      "invariants": [
+        "no writer, no provider query or replay, no fabricated target/relationship",
+        "one failed effect does not erase confirmed or unresolved sibling effects"
+      ],
+      "fixtures": [
+        {
+          "id": "P-I5-01",
+          "given": "submit response/HTTP success without independent requested completion proof",
+          "expect": "not confirmed; no unqualified APPLIED patch"
+        },
+        {
+          "id": "P-I5-02",
+          "given": "exact independent proof of one effect, another unresolved",
+          "expect": "retain confirmed effect and unresolved claim; no whole-work success inference"
+        },
+        {
+          "id": "P-I5-03",
+          "given": "original ENDED UNKNOWN with exact qualified later READ proof",
+          "expect": "propose original rejudgment only for exact scope; no replay"
+        },
+        {
+          "id": "P-I5-04",
+          "given": "RETURNED query outcome without actual ATTEMPTED evidence",
+          "expect": "reject contradictory pair, no false result"
+        }
+      ],
+      "references": [
+        {
+          "source": "contract",
+          "pointer": "/result_observation_applied_boundary"
+        },
+        {
+          "source": "contract",
+          "pointer": "/ports/4"
+        }
+      ],
+      "status": "FORMALIZATION_CANDIDATE_SEMANTIC_PREDICATES_AND_ENVELOPE_OWNER_REVIEW_PENDING"
+    },
+    {
+      "id": "A11",
+      "kind": "stateful_command_candidate",
+      "purpose": "정확 편집본을 검증하여 원자 저장하고, 정확 명령 결과를 반환한다.",
+      "input": {
+        "existing_schema_fragments": [
+          "A11Path",
+          "DraftSave",
+          "LessonContent",
+          "DraftSaveToken"
+        ],
+        "required_context": [
+          "authenticated exact owner",
+          "current account/lesson lifecycle and candidate identity",
+          "current edit_id, draft_generation, latest basis and exact command key/digest",
+          "applicable rights and material refs"
+        ]
+      },
+      "state": {
+        "reads": [
+          "owner/candidate/lesson and current DRAFT basis",
+          "existing command record, exact relevant references"
+        ],
+        "writes": [
+          "DRAFT/copy metadata only on valid change",
+          "first CREATE may establish lesson identity",
+          "exact command receipt and necessary history under TX01B"
+        ]
+      },
+      "output": {
+        "existing_schema_fragments": [
+          "DraftSaveResult",
+          "DraftSaveError",
+          "DraftBasisConflict",
+          "ScopedReceipt",
+          "Draft"
+        ],
+        "semantic": [
+          "immutable receipt; optional authorized current_draft separate",
+          "202 unresolved reservation; typed conflict/error as specified"
+        ]
+      },
+      "preconditions": [
+        "CREATE unused exact candidate with base=0/generation=0/edit_id=null; UPDATE never creates",
+        "owner and lifecycle/retirement/CAS checks; exact replay check before stale validation"
+      ],
+      "constraints": [
+        "save_token exact 1..64 under CommandRequestKey; no normalization",
+        "same key same digest replay; same key other digest conflict",
+        "first valid legacy NULL token establishment is actual changed=true even when content same",
+        "normal no-change preserves generation/token; external-required completeness not required for valid DRAFT"
+      ],
+      "postconditions": [
+        "valid actual save + applicable generation/token + receipt atomic",
+        "CREATE first identity and DRAFT atomic; invalid/conflict no new save",
+        "return prior immutable receipt separately from current view"
+      ],
+      "effects": {
+        "local": "TX01B authorized scoped writes; read/replay has no new effect",
+        "external": "none"
+      },
+      "errors": [
+        "stale, invalid or unauthorized -> typed error without protected content disclosure",
+        "reserved/unresolved/expired or delivery failure is not proof of no commit; lookup A15, do not blindly repeat"
+      ],
+      "invariants": [
+        "LATEST/APPLIED unchanged; no provider I/O; no extra copy",
+        "receipt cannot be reconstructed by current generation/body equality"
+      ],
+      "fixtures": [
+        {
+          "id": "P-A11-01",
+          "given": "CREATE valid unused candidate and token",
+          "expect": "identity+DRAFT+receipt commit atomically; LATEST/APPLIED unchanged"
+        },
+        {
+          "id": "P-A11-02",
+          "given": "same key/digest after another window saves newer DRAFT",
+          "expect": "old receipt unchanged; current_draft separately authorized/current; no old write"
+        },
+        {
+          "id": "P-A11-03",
+          "given": "same key/different digest",
+          "expect": "conflict, no new effect"
+        },
+        {
+          "id": "P-A11-04",
+          "given": "legacy open DRAFT null token; first valid save identical content",
+          "expect": "token established, generation +1, changed=true and receipt atomic"
+        }
+      ],
+      "references": [
+        {
+          "source": "contract",
+          "pointer": "/routes/15"
+        },
+        {
+          "source": "contract",
+          "pointer": "/transactions/1"
+        },
+        {
+          "source": "exchange",
+          "pointer": "/$defs/DraftSave"
+        },
+        {
+          "source": "exchange",
+          "pointer": "/$defs/DraftSaveResult"
+        }
+      ],
+      "status": "FORMALIZATION_CANDIDATE_EXISTING_WIRE_REUSED_ACTUAL_PG_HTTP_TEST_PENDING"
+    }
+  ],
+  "composition_obligations": [
+    {
+      "id": "C01",
+      "producer": "I1",
+      "consumer": "I2",
+      "obligation": "same exact goal/profile/conditions; verified applicable rule and immutable identity supplied; support/allowance distinct",
+      "status": "PARTIAL: no complete typed envelope"
+    },
+    {
+      "id": "C02",
+      "producer": "A12",
+      "consumer": "I2",
+      "obligation": "only confirmed owned current LATEST and qualified relevant material refs; draft or APPLIED not substitute",
+      "status": "SEMANTIC_CHECK_PENDING"
+    },
+    {
+      "id": "C03",
+      "producer": "I2",
+      "consumer": "W04",
+      "obligation": "same preparation/review basis, ready/eligible and explicit scope/consent; current fence recheck; no approval implied",
+      "status": "SEMANTIC_CHECK_PENDING"
+    },
+    {
+      "id": "C04",
+      "producer": "W04",
+      "consumer": "I4",
+      "obligation": "accepted frozen scope/input, current access and exact exclusive permit/claims as applicable; acceptance alone not dispatch",
+      "status": "HOLD_ACTUAL"
+    },
+    {
+      "id": "C05",
+      "producer": "I4",
+      "consumer": "I5",
+      "obligation": "qualified actual attempt/query/observation evidence, exact requested scope and independent completion predicate; response alone insufficient",
+      "status": "HOLD_ACTUAL"
+    },
+    {
+      "id": "C06",
+      "producer": "I5",
+      "consumer": "TX04A",
+      "obligation": "candidate only, exact durable recheck and authority; commit only qualified patch and preserve sibling/claim state",
+      "status": "SEMANTIC_CHECK_PENDING"
+    },
+    {
+      "id": "C07",
+      "producer": "A11",
+      "consumer": "A15",
+      "obligation": "same exact owner/kind/token and immutable receipt; current projection separately fetched/returned; no reexecution",
+      "status": "SEMANTIC_CHECK_PENDING"
+    },
+    {
+      "id": "C08",
+      "producer": "I3",
+      "consumer": "I4",
+      "obligation": "auth state≠operation permission; exact owner/environment/account/target/scope/generation/expiry/fence",
+      "status": "HOLD_ACTUAL"
+    },
+    {
+      "id": "C09",
+      "producer": "A27",
+      "consumer": "W04",
+      "obligation": "retired lesson cannot receive ordinary new work; prior accepted frozen exact scope remains independently guarded",
+      "status": "SEMANTIC_CHECK_PENDING"
+    }
+  ],
+  "gaps": [
+    {
+      "id": "G01",
+      "scope": "I1~I5",
+      "issue": "Complete typed internal request/return envelope (including ownership, scope, rule identity, precise error variants); existing fragments alone do not establish composition.",
+      "owners": "R02/R03/R05 by IF-03/04/05/06/08",
+      "disposition": "owner review, not blocker for unrelated approved work",
+      "status": "OPEN"
+    },
+    {
+      "id": "G02",
+      "scope": "AC07/AC10, IF-02",
+      "issue": "Per-operation logical read/write sets, CAS/fencing/transaction failure postconditions; table membership is not field lineage.",
+      "owners": "R02/R03",
+      "disposition": "actual action-level PG/fault checks remain",
+      "status": "OPEN"
+    },
+    {
+      "id": "G03",
+      "scope": "AC01/AC02, IF-01/06/07",
+      "issue": "Non-HTTP UI/local state, viewer event and input/response semantics incl stale/unknown/detach; reuse existing H6/H8 pin and R04 owner detail.",
+      "owners": "R03/R04/R05",
+      "disposition": "actual UI/viewer contract and direct ACK pending",
+      "status": "OPEN"
+    },
+    {
+      "id": "G04",
+      "scope": "AC08/09, I3/I4",
+      "issue": "Runtime command/events, actual egress proof and cleanup envelope, exact external request/observations; external boundary is nondeterministic and provider support not verified.",
+      "owners": "R05/R03",
+      "disposition": "H06 HOLD; mock only within separate approval",
+      "status": "OPEN"
+    },
+    {
+      "id": "G05",
+      "scope": "All 97 fields and dynamic JSON payloads",
+      "issue": "Producer, authorized mutator, consumer, conditional retention and source-to-sink transforms per semantic field not yet independently proved; do not infer from DB names.",
+      "owners": "R02/R03 + affected owner",
+      "disposition": "inventory exists, semantic lineage pending",
+      "status": "OPEN"
+    },
+    {
+      "id": "G06",
+      "scope": "I2/I5/A11",
+      "issue": "Executable semantic predicates and positive/negative/fault/concurrency fixtures beyond structural reference checks; current fixtures are specifications only.",
+      "owners": "R02/R03",
+      "disposition": "no implementation PASS claimed",
+      "status": "OPEN"
+    },
+    {
+      "id": "G07",
+      "scope": "L0 and shared contracts",
+      "issue": "Composition proof across normal/error/unknown/async/concurrent paths and exact F/RQ/stories/actions coverage; group/trace index is not proof of sufficiency.",
+      "owners": "R01 + affected owners",
+      "disposition": "next review slice; no blanket implementation gate",
+      "status": "OPEN"
+    },
+    {
+      "id": "G08",
+      "scope": "All component interiors",
+      "issue": "Owner selects logical transforms and module boundaries; only required cross-module contracts and observable effects; no imposed file/class split.",
+      "owners": "R02~R05",
+      "disposition": "do not rewrite owner modules or create universal framework",
+      "status": "OPEN"
+    },
+    {
+      "id": "G09",
+      "scope": "Lifecycle/operations",
+      "issue": "Actual target-specific physical disposal, evidence gaps, service measurement and legal/security policy must use current H04 and SV criteria.",
+      "owners": "R01 + owners",
+      "disposition": "no new retention period or actual activation",
+      "status": "OPEN"
+    }
+  ],
+  "remaining_work": [
+    {
+      "id": "W01",
+      "status": "INITIAL_DONE",
+      "scope": "method and L0 boundary/feature inventory"
+    },
+    {
+      "id": "W02",
+      "status": "INITIAL_DONE",
+      "scope": "40 route/5 port/8 IF/11 component/9 table/97 field/7 TX reference inventory; first-pass semantic flows"
+    },
+    {
+      "id": "W03",
+      "status": "PILOT_DRAFT",
+      "scope": "I2/I5/A11 with semantic pre/post/effects and fixture plans"
+    },
+    {
+      "id": "W04",
+      "status": "OPEN",
+      "scope": "full data lineage and typed I1~I5/AC07/runtime/IF envelopes; owner reviews"
+    },
+    {
+      "id": "W05",
+      "status": "OPEN",
+      "scope": "normal/error/unknown composition and executable semantic/contract tests"
+    },
+    {
+      "id": "W06",
+      "status": "OPEN",
+      "scope": "necessity/simplification and impact-based RB follow-up only on proven conflict"
+    }
+  ]
+}

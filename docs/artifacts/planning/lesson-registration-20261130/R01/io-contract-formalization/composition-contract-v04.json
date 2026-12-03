@@ -1,0 +1,155 @@
+{
+  "id": "R01-IO-COMPOSITION-V04",
+  "date": "2026-12-03",
+  "status": "TARGETED_REPAIR_CANDIDATE_NOT_ADOPTED",
+  "base_rb03": "d81081486b7f14b277c367d5b1fdac882022b247",
+  "base_audit": "6e32480722ba8454bf523e8d8951eedb677b36e5",
+  "task_ref": "TASK-058",
+  "shape": "internal-io-v03.schema.json",
+  "semantics": "relation-contract-v03.json",
+  "authority": "Existing RB-03 first. This is a relational overlay, not a new API, DTO, table, component, execution permission or shared-contract approval.",
+  "model": {
+    "composition": "For each boundary output Y_b and next input X_c, require exact subject/operation/identity and permissible state/proof relation; current authoritative context is resolved by existing owners at the appropriate time. Reject stale/foreign context or keep exact UNKNOWN. Admission, dispatch consume, actual egress, observation, proposal, and commit are distinct.",
+    "trusted_context": "Synthetic context represents facts assumed independently resolved by AC03/04/06/07/08/09. Context equality is necessary but not actual qualification. No caller-supplied booleans grant permission. Reference predicates are partial models; they do not implement resolver, runtime locks or provider truth.",
+    "poststate": "Store_goal_state shape plus explicit pre→post checks are required; scoped reference checks do not model APPLIED/history/claim-index storage or all dispatch transitions. No actual commit or platform effect.",
+    "effect_gate": "One-shot reference event model consumes in RESERVED, makes attempt UNKNOWN and claim UNRESOLVED before egress, fence/expiry/loss closes gate. Serialized real runtime authority must be independently proven."
+  },
+  "rules": [
+    {
+      "id": "G01",
+      "edge": "I1 → I2 → I2-REVIEW / S-ADMIT",
+      "input": "Current scoped source, selection, pinned rule, evaluated candidate; current context independently resolved.",
+      "relation": "Exact owner, work/goal/selection generation, rule key, lesson and profile; unaccepted PREPARING only. Older source basis permitted only on exact verified equivalence with same original basis/token. No fake LATEST; typed rejected result has no promotion.",
+      "post": "Only a candidate; recheck at canonical TX02A/TX02B; no accepted rewrite.",
+      "tests": [
+        "C01-C04",
+        "P01-P02",
+        "X01-X03"
+      ]
+    },
+    {
+      "id": "G02",
+      "edge": "S-ADMIT/I3 → I4",
+      "input": "Exact accepted plan or distinct explicit discovery/preview with qualified current route/access and scope.",
+      "relation": "Accepted READ exact frozen query; verification read exact mutation effect or qualified STATUS scope; standalone discovery exact platform/environment/account/access generation where protected; public needs no fictitious session; WORK_GOAL current scope/selection; official preview exact token/rule and qualified zero mutation. Current scope never inferred from transport.",
+      "post": "Only permitted interaction; no new target/link or authority from read. Preserve H06.",
+      "tests": [
+        "C05-C09",
+        "P03-P04",
+        "X04-X05",
+        "X09-X14"
+      ]
+    },
+    {
+      "id": "G03",
+      "edge": "S-FENCE → I4 actual boundary",
+      "input": "Exact canonical frozen dispatch and current live runtime gate, time, permission, lease/gen/permit/fence/digest.",
+      "relation": "Only newly CONSUMED authorized exclusive gate, EXECUTING, current access, same dispatch and effect bundle, strict before expiry. Runtime owns atomically serialized gate-use vs fence; reject replay or lost gate; cannot infer attempt from consume.",
+      "post": "UNKNOWN-first and unresolved claim; actual send at most once in reference model; revoke after send does not undo external effect. No automatic retry, actual concurrency/owner gate required.",
+      "tests": [
+        "C10-C12",
+        "P05",
+        "X06-X08",
+        "F01-F07"
+      ]
+    },
+    {
+      "id": "G04",
+      "edge": "I4 request → I4 response → AC06 qualification",
+      "input": "Request-derived exact variant/scope/dispatch/query/receipt and raw occurrence candidates.",
+      "relation": "Always check correlation even UNKNOWN/ERROR; proof required for known outcomes; separate raw candidate vs qualified authoritative evidence. Foreign scope is not attached as uncertainty.",
+      "post": "Unqualified raw evidence quarantined from promotion. Preserve uncertainty; no inferred absence.",
+      "tests": [
+        "C13-C16",
+        "P06-P07",
+        "X15-X17"
+      ]
+    },
+    {
+      "id": "G05",
+      "edge": "I5 → S-SETTLE / canonical Store_goal_state",
+      "input": "Exact frozen goal, prior state, independent effects and completion proof; proposal distinct from full poststate.",
+      "relation": "At least one required effect for mutation; known attempt/returned not downgraded. All effects terminal when goal ends; exact scoped delta and canonical shape validated; unmodified effects/dispatches preserved in this scoped subrelation; no new attempt anchor or claim release without exact resolution.",
+      "post": "Terminal result/effect/claim independent; ENDED never reopened; preserve existing ended_at; P10 proposal accepted only, not proof of commit. Full poststate scenario S01 uses prior UNKNOWN attempt anchor; no fabricated dispatch. Existing TX03A separately governs dispatch transition.",
+      "tests": [
+        "C17-C19",
+        "P08-P10",
+        "S01-S08"
+      ]
+    },
+    {
+      "id": "G06",
+      "edge": "New explicit READ → original I5",
+      "input": "Separate new read and original accepted goal; independently qualified original-specific scope and proof.",
+      "relation": "Same owner/env, distinct goal, original ENDED; UNKNOWN READ prior query ref distinct, or exact unresolved mutation prior effect. Exact original target/account/path/binding/query proof resolved by owner, not self-qualification.",
+      "post": "Original terminal known goal immutable, only eligible unresolved effect or original UNKNOWN judgment; no replay/reopen.",
+      "tests": [
+        "C20",
+        "P11",
+        "X18"
+      ]
+    },
+    {
+      "id": "G07",
+      "edge": "I3-RUNTIME safety → AC06/AC07",
+      "input": "Exact current safety trigger, access/gen/owner/platform/environment and evidence.",
+      "relation": "Match envelope plus each access evidence generation/scope; no VERIFIED revival via safety response; A30 exact authorized command; disposal only independently proven, pending otherwise.",
+      "post": "Fence exact scope; no unrelated revoke, rollback or claim release; no new authority.",
+      "tests": [
+        "C21",
+        "P12",
+        "X19-X20"
+      ]
+    },
+    {
+      "id": "G08",
+      "edge": "I5 → S-SETTLE TX04A",
+      "input": "Exact original selection/accepted/prior/completion/evidence and canonical lock-resolved context.",
+      "relation": "Recheck authoritative current scope/selection generation, accepted/prior, authorization and qualified proposal; validate complete candidate poststate before eligible commit.",
+      "post": "No change on invalid/unknown; history receipt separate; actual lock/current binding/order/claim resolution require product proof.",
+      "tests": [
+        "C22",
+        "P13",
+        "X21-X22",
+        "S01-S08"
+      ]
+    }
+  ],
+  "sources": {
+    "audit": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/composition-audit-v03.json",
+      "blob": "ee0f5ea0f1fee69345923d4e85ca73de89a35266"
+    },
+    "fixtures": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/composition-audit-fixtures-v03.json",
+      "blob": "3fd30403f613535deb5a9229575f0147f8161dc6"
+    },
+    "schema": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/internal-io-v03.schema.json",
+      "blob": "368b56a2047bdfdf573a9f6f93c7f73d61f1700b"
+    },
+    "prior_reference": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/verify-relations-v03.cjs",
+      "blob": "4a96acf3f6ef1108105089e91740506fa5a516f9"
+    },
+    "canonical": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/contract-v03.json",
+      "blob": "1e0a129e95b4fcf3caf5c8433143e339503eacd0",
+      "ref": "d81081486b7f14b277c367d5b1fdac882022b247"
+    },
+    "exchange": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/exchange-v03.json",
+      "blob": "69d749e6a46e54244c3461a6e1d8306b81df94b1",
+      "ref": "d81081486b7f14b277c367d5b1fdac882022b247"
+    }
+  },
+  "open": [
+    "Actual resolver/clock/lease/egress/ownership/independent evidence and runtime concurrency, actual PG atomic poststate, APPLIED/current binding/order/claim alias/evidence checks.",
+    "Full standard JSON Schema validation and broader shape/relationship paths (including preview, management discovery, new READ reconciliation).",
+    "Complete semantic mapping of 349 actions and field read/write/lock minimality; no verification by index alone.",
+    "Owner/IF direct ACK and main WORK-CONTEXT integration; no changes to actual HOLD or team work."
+  ],
+  "nonchanges": [
+    "No new schema or storage fields; reuse V0.3 shape and RB-03. No changes to main, product code, RB-03, actual activation, tasks or existing IF."
+  ]
+}

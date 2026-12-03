@@ -1,0 +1,233 @@
+{
+  "id": "DEV-WORKSPACE-PREP-20261202",
+  "status": "PREPARATION_PLAN_ONLY",
+  "authority": "R01 clarification: implementers select technology; R01 prepares references/local setup/physical paths/dependencies",
+  "main": "16b76dc3ca432bae8c6b8a740b9efd4212a5c6b8",
+  "design_candidate": "d81081486b7f14b277c367d5b1fdac882022b247",
+  "design_path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/",
+  "active_phase": "PHASE-20261126-01",
+  "active_tasks": [
+    "TASK-055",
+    "TASK-056",
+    "TASK-057",
+    "TASK-058",
+    "TASK-059"
+  ],
+  "role_design_refs": {
+    "R01": [
+      "README.md",
+      "contract-v03.json",
+      "trace-v03.json",
+      "lifecycle-v03.json",
+      "schema-regression-v03.json"
+    ],
+    "R02": [
+      "dictionary-v03.json",
+      "native-schema-v03.sql",
+      "exchange-v03.json",
+      "contract-v03.json",
+      "lifecycle-v03.json"
+    ],
+    "R03": [
+      "contract-v03.json",
+      "exchange-v03.json",
+      "semantics-v03.json",
+      "trace-v03.json",
+      "dictionary-v03.json",
+      "native-schema-v03.sql"
+    ],
+    "R04": [
+      "R04-INTERACTION-CHECKLIST.md",
+      "trace-v03.json",
+      "contract-v03.json",
+      "exchange-v03.json",
+      "semantics-v03.json"
+    ],
+    "R05": [
+      "contract-v03.json",
+      "exchange-v03.json",
+      "semantics-v03.json",
+      "lifecycle-v03.json",
+      "trace-v03.json"
+    ]
+  },
+  "existing_packages": [
+    {
+      "id": "common",
+      "owner": "R01",
+      "paths": [
+        "product/lesson-registration/WORKSPACE.json",
+        "product/lesson-registration/README.md",
+        "product/lesson-registration/dev.py",
+        "product/lesson-registration/pyproject.toml",
+        "product/lesson-registration/uv.lock",
+        "product/lesson-registration/.gitignore",
+        "product/lesson-registration/contracts/",
+        "product/lesson-registration/src/lesson_registration/__init__.py",
+        "product/lesson-registration/src/lesson_registration/composition/",
+        "product/lesson-registration/fixtures/shared/",
+        "product/lesson-registration/tests/contract/",
+        "product/lesson-registration/tests/integration/",
+        "product/lesson-registration/stubs/",
+        "product/lesson-registration/evidence/",
+        "product/lesson-registration/src/lesson_registration/platforms/__init__.py",
+        "product/lesson-registration/AGENTS.md",
+        "product/lesson-registration/WORK-PACKAGES.md"
+      ],
+      "plan": "product/lesson-registration/evidence/PLAN.md",
+      "tests": "product/lesson-registration/tests/contract",
+      "legacy_branch": "r01/product-integration"
+    },
+    {
+      "id": "r02-preparation",
+      "owner": "R02",
+      "paths": [
+        "product/lesson-registration/src/lesson_registration/preparation/",
+        "product/lesson-registration/fixtures/source/",
+        "product/lesson-registration/tests/modules/preparation/"
+      ],
+      "plan": "product/lesson-registration/tests/modules/preparation/PLAN.md",
+      "tests": "product/lesson-registration/tests/modules/preparation",
+      "legacy_branch": "r02/product-preparation"
+    },
+    {
+      "id": "r03-app",
+      "owner": "R03",
+      "paths": [
+        "product/lesson-registration/src/lesson_registration/app/",
+        "product/lesson-registration/tests/modules/app/"
+      ],
+      "plan": "product/lesson-registration/tests/modules/app/PLAN.md",
+      "tests": "product/lesson-registration/tests/modules/app",
+      "legacy_branch": "r03/product-app"
+    },
+    {
+      "id": "r04-web",
+      "owner": "R04",
+      "paths": [
+        "product/lesson-registration/web/",
+        "product/lesson-registration/tests/modules/web/"
+      ],
+      "plan": "product/lesson-registration/tests/modules/web/PLAN.md",
+      "tests": "product/lesson-registration/tests/modules/web",
+      "legacy_branch": "r04/product-web"
+    },
+    {
+      "id": "r04-soomgo",
+      "owner": "R04",
+      "paths": [
+        "product/lesson-registration/src/lesson_registration/platforms/soomgo/",
+        "product/lesson-registration/fixtures/platforms/soomgo/",
+        "product/lesson-registration/tests/modules/soomgo/"
+      ],
+      "plan": "product/lesson-registration/tests/modules/soomgo/PLAN.md",
+      "tests": "product/lesson-registration/tests/modules/soomgo",
+      "legacy_branch": "r04/product-soomgo"
+    },
+    {
+      "id": "r05-remote",
+      "owner": "R05",
+      "paths": [
+        "product/lesson-registration/src/lesson_registration/remote/",
+        "product/lesson-registration/tests/modules/remote/"
+      ],
+      "plan": "product/lesson-registration/tests/modules/remote/PLAN.md",
+      "tests": "product/lesson-registration/tests/modules/remote",
+      "legacy_branch": "r05/product-remote"
+    },
+    {
+      "id": "r05-kmong",
+      "owner": "R05",
+      "paths": [
+        "product/lesson-registration/src/lesson_registration/platforms/kmong/",
+        "product/lesson-registration/fixtures/platforms/kmong/",
+        "product/lesson-registration/tests/modules/kmong/"
+      ],
+      "plan": "product/lesson-registration/tests/modules/kmong/PLAN.md",
+      "tests": "product/lesson-registration/tests/modules/kmong",
+      "legacy_branch": "r05/product-kmong"
+    }
+  ],
+  "interfaces": [
+    {
+      "id": "IF-01",
+      "provider": "R03",
+      "consumer": "R04",
+      "scope": "HTTP API, 오류, 영수증/현재값, 결과",
+      "ack": "pending"
+    },
+    {
+      "id": "IF-02",
+      "provider": "R02",
+      "consumer": "R03",
+      "scope": "DB 구조·제약·저장·종료",
+      "ack": "pending"
+    },
+    {
+      "id": "IF-03",
+      "provider": "R02",
+      "consumer": "R03",
+      "scope": "정보 준비, 출처, 필드, 오류",
+      "ack": "pending"
+    },
+    {
+      "id": "IF-04",
+      "provider": "R05",
+      "consumer": "R02",
+      "scope": "외부 대상, 플랫폼 규칙, 증거",
+      "ack": "pending"
+    },
+    {
+      "id": "IF-05",
+      "provider": "R05",
+      "consumer": "R03",
+      "scope": "실행·READ/WRITE·효과·관측",
+      "ack": "pending"
+    },
+    {
+      "id": "IF-06",
+      "provider": "R05",
+      "consumer": "R03/R04",
+      "scope": "인증·Viewer·세대·폐기",
+      "ack": "pending"
+    },
+    {
+      "id": "IF-07",
+      "provider": "R02",
+      "consumer": "R04",
+      "scope": "입력 보존·보완·비교",
+      "ack": "pending"
+    },
+    {
+      "id": "IF-08",
+      "provider": "R03",
+      "consumer": "R02/R04/R05",
+      "scope": "결과·근거·후속 조회·집계",
+      "ack": "pending"
+    }
+  ],
+  "local_layout_candidate": {
+    "reference": "chaja-you-design",
+    "legacy": "chaja-you-base",
+    "implementation": "chaja-you-work-<package> (after approval)",
+    "local_only": [
+      ".venv/",
+      ".local/"
+    ],
+    "candidate_subpaths": [
+      ".local/config/",
+      ".local/db/",
+      ".local/logs/",
+      ".local/browser/"
+    ]
+  },
+  "limitations": [
+    "No technology selection, code, lock, CI or task changes.",
+    "Actual local setup not run.",
+    "DB implementation path ownership requires R02/R03 agreement; existing R03 app/store path retained until approval.",
+    "Design candidate not final. No live external or paid API.",
+    "Path map read from existing WORKSPACE; not full file-by-file verification."
+  ],
+  "common_code_start": "61c99e845dde2aaa299dbdbe5577b478bc75c3e0",
+  "baseline": "DEV-BASELINE-20261202.json"
+}

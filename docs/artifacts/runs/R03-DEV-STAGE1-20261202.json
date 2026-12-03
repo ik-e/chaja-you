@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "id": "R03-DEV-STAGE1-20261202",
+  "kind": "document",
+  "status": "1단계 로컬 개발환경 준비 확인 완료; 신규 구현 미착수",
+  "owner": "R03",
+  "date": "2026-12-02",
+  "purpose": "확정 설계 이후 R03 개발을 시작하기 전에 기존 MOCK 제품과 로컬 도구가 정상 실행되는지 확인한다.",
+  "input": {
+    "design_baseline": "RB-20261202-03",
+    "design_commit": "d81081486b7f14b277c367d5b1fdac882022b247",
+    "development_baseline": "DEV-BASELINE-20261202",
+    "product_baseline_commit": "61c99e845dde2aaa299dbdbe5577b478bc75c3e0",
+    "branch": "r03/dev-baseline-20261202",
+    "branch_start": "1eaeba82f8ebf33dcffce5e98359e3772f581cd8",
+    "phase_intent_ref": "docs/human/phase-intents/PHASE-20261126-01.md"
+  },
+  "output": {
+    "platform": "Windows 11",
+    "python": "3.12.7",
+    "uv": "0.13.1",
+    "postgresql": "service postgresql-x64-14 running; psql 14.24; localhost:5432 accepting connections",
+    "existing_server": "MOCK API started on loopback and GET /v1/sources with a synthetic owner returned HTTP 200 and one synthetic source",
+    "plan": "product/lesson-registration/tests/modules/app/PLAN.md"
+  },
+  "verification": [
+    {"check": "Git baseline ancestry", "observed": "61c99e845dde2aaa299dbdbe5577b478bc75c3e0 is an ancestor of the branch", "verdict": "pass"},
+    {"check": "uv sync --locked --python 3.12 --group app --group verification", "observed": "resolved 26 packages", "verdict": "pass"},
+    {"check": "dev.py doctor", "observed": "source pins, ownership and synthetic image passed", "verdict": "pass"},
+    {"check": "dev.py smoke", "observed": "seven independent bootstrap replays passed", "verdict": "pass"},
+    {"check": "dev.py test r03-app", "observed": "272 tests in 65.015 seconds; OK", "verdict": "pass"},
+    {"check": "local API GET /v1/sources", "observed": "HTTP 200 using X-Mock-Owner; one synthetic source", "verdict": "pass"},
+    {"check": "pg_isready localhost:5432", "observed": "accepting connections", "verdict": "pass"}
+  ],
+  "limits": [
+    "PostgreSQL 인증 접속, 전용 DB, 트랜잭션 및 9개 테이블/97개 컬럼 적용은 2단계에서 검증한다.",
+    "RB-20261202-03의 191/191 공식 validator 결과는 별도 기록이며 이번 환경 확인에서 재실행하지 않았다.",
+    "현재 checkout에 DEV-BASELINE-20261202라는 별도 파일은 없다. 제품 SHA는 전달받은 기준과 Git 포함 관계로 확인했다.",
+    "새 구현 TASK가 현재 상태 원본에 활성화되지 않아 기능 코드는 변경하지 않았다.",
+    "실제 외부 플랫폼 접근 및 실행은 수행하지 않았다."
+  ]
+}

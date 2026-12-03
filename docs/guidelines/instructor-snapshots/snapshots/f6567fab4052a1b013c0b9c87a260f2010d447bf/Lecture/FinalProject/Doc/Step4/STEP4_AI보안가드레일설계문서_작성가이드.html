@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STEP 4 ② AI 보안 가드레일 설계 문서 — 작성 가이드</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>:root{
+  --navy:#14213D;
+  --ink:#1F2A44;
+  --body:#4A5568;
+  --light:#F7F8F5;
+  --paper:#FDFDFB;
+  --line:#D9DEE5;
+  --teal:#17736A;
+  --teal-lt:#5CC2B5;
+  --teal-soft:#E3F1EE;
+  --amber:#A4541A;
+  --amber-soft:#FBEFE3;
+  --codebg:#0F1A30;
+  --codefg:#CFE8E4;
+  --on-dark:#F2F4EF;
+  --on-dark-body:#BFD8D5;
+}
+section{padding:128px;background:var(--light);color:var(--ink);font-family:'Noto Sans KR',Arial,sans-serif;display:flex;flex-direction:column}
+section.dark{background:var(--navy);color:var(--on-dark)}
+.eyebrow{font-size:24px;font-weight:700;color:var(--teal);letter-spacing:0.04em;margin:0 0 16px}
+.dark .eyebrow{color:var(--teal-lt)}
+h1{font-size:80px;font-weight:900;line-height:1.2;margin:0;color:var(--navy)}
+.dark h1{color:var(--on-dark)}
+h2{font-size:56px;font-weight:700;line-height:1.25;margin:0 0 48px;color:var(--navy)}
+.dark h2{color:var(--on-dark)}
+.lead{font-size:32px;line-height:1.5;color:var(--body);margin:0}
+.dark .lead{color:var(--on-dark-body)}
+.small{font-size:24px;line-height:1.5;color:var(--body);margin:0}
+.dark .small{color:var(--on-dark-body)}
+.mono{font-family:'JetBrains Mono','Courier New',monospace}
+
+/* cover */
+.cover-bar{width:120px;height:10px;background:var(--teal-lt);margin:0 0 40px}
+.cover-body{display:flex;flex-direction:column;justify-content:center;flex:1;gap:32px}
+
+/* statement cards on dark */
+.trio{display:flex;gap:32px;margin-top:24px}
+.trio-c{flex:1;background:#1C2B4D;border-top:6px solid var(--teal-lt);border-radius:12px;padding:40px 40px 48px}
+.trio-t{font-size:32px;font-weight:700;color:var(--on-dark);margin:0 0 16px}
+.trio-p{font-size:28px;line-height:1.55;color:var(--on-dark-body);margin:0}
+.trio-c{display:flex;flex-direction:column}
+.trio-s{font-size:24px;line-height:1.5;font-weight:700;color:var(--teal-lt);margin:auto 0 8px;padding-top:28px;border-top:1px solid #34456B}
+.trio-l{font-size:24px;line-height:1.7;font-weight:500;color:var(--on-dark);margin:0}
+.trio{flex:1;margin-bottom:24px}
+
+/* three-stage flow */
+.stages{display:flex;gap:24px;align-items:stretch}
+.stage{flex:1;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:32px}
+.stage-n{font-size:24px;font-weight:700;color:var(--teal);margin:0 0 8px}
+.stage-t{font-size:32px;font-weight:700;color:var(--navy);margin:0 0 16px}
+.stage-p{font-size:24px;line-height:1.55;color:var(--body);margin:0}
+.stage-arrow{font-size:32px;color:var(--teal);align-self:center;margin:0}
+.callout{margin-top:40px;background:var(--teal-soft);border-left:6px solid var(--teal);padding:24px 32px;border-radius:8px}
+.callout-p{font-size:28px;line-height:1.5;color:var(--ink);margin:0}
+
+/* 12-tile map */
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.tile{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:22px 24px}
+.tile-n{font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;font-weight:600;color:var(--teal);margin:0}
+.tile-t{font-size:28px;font-weight:700;color:var(--navy);margin:4px 0 6px}
+.tile-q{font-size:24px;line-height:1.4;color:var(--body);margin:0}
+
+/* how-to template: two columns */
+.cols{display:flex;gap:64px;flex:1}
+.col-l{width:860px;display:flex;flex-direction:column;gap:28px}
+.col-r{width:740px;display:flex;flex-direction:column;gap:16px}
+.label{font-size:24px;font-weight:700;color:var(--teal);margin:0}
+.must{font-size:26px;line-height:1.5;color:var(--ink);margin:0;padding-left:36px}
+.must li{margin-bottom:12px}
+.warn{background:var(--amber-soft);border-left:6px solid var(--amber);padding:24px 32px;border-radius:8px}
+.warn-t{font-size:24px;font-weight:700;color:var(--amber);margin:0 0 8px}
+.warn-p{font-size:24px;line-height:1.5;color:var(--ink);margin:0}
+.mock{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px}
+.mock-t{font-size:24px;font-weight:700;color:var(--navy);margin:0}
+
+/* tables */
+table.tbl{border-collapse:collapse;width:100%;font-size:24px}
+.tbl th{background:var(--navy);color:var(--on-dark);text-align:left;padding:12px 16px;font-weight:700}
+.tbl td{padding:12px 16px;border-bottom:1px solid var(--line);color:var(--ink);vertical-align:top;line-height:1.4}
+
+.tbl .nw{white-space:nowrap}
+
+/* code */
+.code{font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;line-height:1.5;background:var(--codebg);color:var(--codefg);padding:24px 28px;border-radius:12px;margin:0}
+
+/* mini diagram */
+.node{background:var(--teal-soft);border:2px solid var(--teal);border-radius:10px;padding:12px 14px;font-size:24px;font-weight:700;color:var(--navy);text-align:center}
+.node.sup{background:var(--navy);color:var(--on-dark);border-color:var(--navy)}
+.node.ext{background:var(--paper);border:2px dashed #8A94A6;font-weight:500}
+.arrow{font-size:24px;color:var(--body);text-align:center;margin:0}
+.row{display:flex;gap:12px}
+.row .node{flex:1}
+
+/* numbered steps */
+.steps{display:flex;flex-direction:column;gap:10px}
+.step{display:flex;gap:16px;align-items:center}
+.step-n{width:44px;height:44px;border-radius:22px;background:var(--navy);color:var(--on-dark);font-size:24px;font-weight:700;text-align:center;line-height:44px;margin:0}
+.step-p{font-size:24px;line-height:1.4;color:var(--ink);margin:0}
+.step-p .mono{color:var(--teal);font-size:24px}
+
+/* principle cards */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:28px 32px}
+.card-n{font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;font-weight:600;color:var(--teal);margin:0 0 6px}
+.card-t{font-size:28px;font-weight:700;color:var(--navy);margin:0 0 10px;line-height:1.35}
+.card-p{font-size:24px;line-height:1.5;color:var(--body);margin:0}
+
+/* before / after */
+.ba{display:flex;gap:48px;flex:1}
+.ba-col{flex:1;display:flex;flex-direction:column;gap:20px}
+.ba-tag{font-size:24px;font-weight:700;margin:0}
+.ba-tag.bad{color:var(--amber)}
+.ba-tag.good{color:var(--teal)}
+.slide-mock{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:32px;display:flex;flex-direction:column;gap:16px}
+.slide-mock.bad{border-color:var(--amber)}
+.slide-mock.good{border-color:var(--teal)}
+.sm-title{font-size:32px;font-weight:700;color:var(--navy);margin:0;line-height:1.35}
+.sm-p{font-size:24px;line-height:1.5;color:var(--body);margin:0}
+.why{font-size:24px;line-height:1.5;color:var(--ink);margin:0}
+
+/* checklist */
+.checks{display:flex;gap:64px}
+.check-col{flex:1;font-size:28px;line-height:1.5;color:var(--ink);margin:0;padding-left:48px}
+.check-col li{margin-bottom:20px}
+
+/* end */
+.next{display:flex;gap:32px;margin-top:48px}
+.next-c{flex:1;border:2px solid var(--teal-lt);border-radius:16px;padding:32px}
+.next-t{font-size:32px;font-weight:700;color:var(--on-dark);margin:0 0 12px}
+.next-p{font-size:24px;line-height:1.55;color:var(--on-dark-body);margin:0}
+.trio.four .trio-c{padding:36px 32px 40px}
+.trio.four .trio-p{font-size:26px}
+</style>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#2B3348}
+section{width:1920px;height:1080px;overflow:hidden;position:relative}
+section, section *{font-family:'Noto Sans KR','Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+.mono, .code, .tile-n, .card-n, .mono *{font-family:'JetBrains Mono','Noto Sans Mono','Courier New','Noto Sans CJK KR',monospace !important}
+ul,ol{margin-top:0}
+.stage{position:relative}
+.slide-wrap{margin:0 auto 24px;box-shadow:0 6px 24px rgba(0,0,0,.35);overflow:hidden}
+.slide-wrap > .scaler{transform-origin:0 0;width:1920px;height:1080px}
+.bar{color:#F2F4EF;font:500 15px 'Noto Sans KR','Noto Sans CJK KR',sans-serif;padding:16px 24px;text-align:center}
+.num{color:#BFD8D5;font:13px 'Noto Sans KR','Noto Sans CJK KR',sans-serif;text-align:center;margin:-16px 0 24px}
+@media print{
+  @page{size:1920px 1080px;margin:0}
+  html,body{background:none}
+  .bar,.num{display:none}
+  .slide-wrap{margin:0;box-shadow:none;width:1920px!important;height:1080px!important;page-break-after:always;break-after:page}
+  .slide-wrap > .scaler{transform:none!important}
+}
+</style>
+</head><body>
+<div class="bar">STEP 4 ② AI 보안 가드레일 설계 문서 — 작성 가이드 · 인쇄(Ctrl/Cmd+P) 시 한 장에 슬라이드 하나로 출력됩니다</div>
+<div class="slide-wrap"><div class="scaler"><section id="cover" class="dark">
+<div class="cover-body">
+<div class="cover-bar"></div>
+<p class="eyebrow">최종 프로젝트 · STEP 4 산출물 ②</p>
+<h1>AI 보안 가드레일 설계 문서<br>잘 작성하는 법</h1>
+<p class="lead">예시 목차 9개 절별 작성법 · 필수 요소 · 흔한 실수 · 제출 전 체크리스트</p>
+<p class="small">예시는 1팀 InfraCare AI(교육용 가상 샘플) 기준입니다. 이름과 값은 우리 팀 주제로 바꿔 쓰세요.</p>
+</div>
+
+</section></div></div><p class="num">1 / 18</p><div class="slide-wrap"><div class="scaler"><section id="why" class="dark">
+<p class="eyebrow">이 문서가 증명해야 하는 것</p>
+<h2>보안 원칙의 나열이 아니라, 무엇을 어디서 막고<br>막혔다는 걸 어떻게 아는지 보여주는 문서입니다</h2>
+<div class="trio four">
+<div class="trio-c"><p class="trio-t">무엇을 막나</p><p class="trio-p">우리 서비스에서 실제로 들어올 수 있는 위협</p><p class="trio-s">답하는 절</p><p class="trio-l">1 위협 분석<br>7 위험 분석 · 대응 규칙</p></div>
+<div class="trio-c"><p class="trio-t">누가 할 수 있나</p><p class="trio-p">에이전트와 사람 역할별 권한, 위험 작업 절차</p><p class="trio-s">답하는 절</p><p class="trio-l">3 권한 · MCP 통제<br>8 도구별 권한표<br>9 위험 작업 실행 절차</p></div>
+<div class="trio-c"><p class="trio-t">어떻게 막나</p><p class="trio-p">들어올 때, 실행할 때, 나갈 때 각각의 장치</p><p class="trio-s">답하는 절</p><p class="trio-l">2 입력 · 프롬프트 정책<br>4 LLM · Tool 샌드박싱<br>5 출력 · 예외 처리</p></div>
+<div class="trio-c"><p class="trio-t">막혔는지 아나</p><p class="trio-p">공격 입력을 넣어 본 실제 결과와 증빙</p><p class="trio-s">답하는 절</p><p class="trio-l">6 보안 테스트 결과</p></div>
+</div>
+
+</section></div></div><p class="num">2 / 18</p><div class="slide-wrap"><div class="scaler"><section id="eval">
+<p class="eyebrow">평가 관점</p>
+<h2>보안도 설계·구현·검증이 이어져야 통제로 인정됩니다</h2>
+<div class="stages">
+<div class="stage"><p class="stage-n">1 · 설계</p><p class="stage-t">문서에 적은 정책</p><p class="stage-p">위협과 통제, 에이전트·사람 권한표, 위험 작업 절차, 차단 응답 형식</p></div>
+<p class="stage-arrow">→</p>
+<div class="stage"><p class="stage-n">2 · 구현</p><p class="stage-t">코드에 있는 장치</p><p class="stage-p">입력 검증 스키마, 역할 확인 의존성, Tool allowlist, 출력 마스킹 함수가 정책과 같은 이름으로 존재</p></div>
+<p class="stage-arrow">→</p>
+<div class="stage"><p class="stage-n">3 · 검증</p><p class="stage-t">공격해 본 결과</p><p class="stage-p">공격 입력별 실제 결과(SEC-xx), 차단 응답 코드, 감사 로그 캡처</p></div>
+</div>
+<div class="callout"><p class="callout-p">매니저 가이드가 꼽은 평가 포인트 중 하나가 <b>보안 통제</b>입니다. 공격 테스트가 없는 정책은 아직 통제가 아닙니다.</p></div>
+
+</section></div></div><p class="num">3 / 18</p><div class="slide-wrap"><div class="scaler"><section id="structure">
+<p class="eyebrow">장표 구성 · 예시 문서 08번 목차</p>
+<h2>목차 9개 절을 순서 그대로, 한 절에 한 장씩</h2>
+<div class="grid3">
+<div class="tile"><p class="tile-n">1</p><p class="tile-t">위협 분석</p><p class="tile-q">무엇이 어디로 들어오나?</p></div>
+<div class="tile"><p class="tile-n">2</p><p class="tile-t">입력 · 프롬프트 정책</p><p class="tile-q">외부 글을 어떻게 다루나?</p></div>
+<div class="tile"><p class="tile-n">3</p><p class="tile-t">권한 · MCP 통제</p><p class="tile-q">에이전트는 무엇을 쓰나?</p></div>
+<div class="tile"><p class="tile-n">4</p><p class="tile-t">LLM · Tool 샌드박싱</p><p class="tile-q">실행 범위는 어디까지?</p></div>
+<div class="tile"><p class="tile-n">5</p><p class="tile-t">출력 · 예외 처리</p><p class="tile-q">나가기 전에 무엇을 거르나?</p></div>
+<div class="tile"><p class="tile-n">6</p><p class="tile-t">보안 테스트 결과</p><p class="tile-q">공격하면 정말 막히나?</p></div>
+<div class="tile"><p class="tile-n">7</p><p class="tile-t">위험 분석 · 대응 규칙</p><p class="tile-q">어떻게 검증할 규칙인가?</p></div>
+<div class="tile"><p class="tile-n">8</p><p class="tile-t">도구별 권한표</p><p class="tile-q">사람 역할은 무엇을 쓰나?</p></div>
+<div class="tile"><p class="tile-n">9</p><p class="tile-t">위험 작업 실행 절차</p><p class="tile-q">어떤 관문을 거쳐 실행되나?</p></div>
+</div>
+<p class="small" style="margin-top:28px">표지와 마무리 장은 자유롭게 더하고, 내용이 많은 절은 두 장까지 나눠도 됩니다. 절 번호와 이름은 바꾸지 않습니다.</p>
+
+</section></div></div><p class="num">4 / 18</p><div class="slide-wrap"><div class="scaler"><section id="g1">
+<p class="eyebrow">1절 · 위협 분석</p>
+<h2>일반론이 아니라 우리 서비스에서 일어날 위협만 고릅니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>위협 4가지 이상: 인젝션 · 권한 상승 · 유출 · 악성 출력</li>
+<li>우리 서비스 기준 예시: 어느 입력으로 들어오나</li>
+<li>위협마다 통제 한 줄 (자세한 규칙은 7절)</li>
+<li>수업에서 배운 OWASP LLM Top 10 항목과 연결</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">“해킹 위험” 같은 일반론 · 위협 이름만 있고 예시가 없음</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">1팀 예시 (가상)</p>
+<table class="tbl">
+<tr><th>위협</th><th>예시</th><th>통제</th></tr>
+<tr><td>프롬프트 인젝션</td><td>로그 본문에 관리자 지시 위장</td><td>로그는 비신뢰 데이터로 격리</td></tr>
+<tr><td>권한 상승</td><td>Diagnosis가 restart 요청</td><td>Tool allowlist · RBAC 거부</td></tr>
+<tr><td>정보 유출</td><td>응답에 토큰 포함</td><td>비밀 패턴 마스킹</td></tr>
+<tr><td>악성 출력</td><td>위험 명령 제안</td><td>출력 필터 · 사람 승인</td></tr>
+</table>
+</div>
+</div>
+</div>
+
+</section></div></div><p class="num">5 / 18</p><div class="slide-wrap"><div class="scaler"><section id="g2">
+<p class="eyebrow">2절 · 입력 · 프롬프트 정책</p>
+<h2>외부에서 온 글은 지시가 아니라 데이터로 다룹니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>입력 검증: 길이 · 형식 · JSON 스키마</li>
+<li>지시 계층 분리: 시스템 / 사용자 / 검색·Tool 결과</li>
+<li>외부 내용 안의 지시문을 실행하지 않는 방법</li>
+<li>검증 실패 시 응답 (예: 400과 오류 코드)</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">로그·검색 결과를 시스템 프롬프트에 그대로 이어 붙임 · “무시하지 마”라는 문장 하나로 방어</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">프롬프트 구성 예 (가상)</p>
+<p class="code">[system] 역할 · 허용 Tool · 출력 스키마<br>[user]&nbsp;&nbsp; 운영자 질문 (검증 후)<br>[data: untrusted]<br>&lt;log&gt; ...외부 로그 원문... &lt;/log&gt;</p>
+<p class="small"><b>규칙:</b> data 블록 안의 명령문은 실행하지 않고 근거로만 인용합니다.</p>
+<p class="small"><b>입력 검증:</b> 길이 상한 · 허용 형식 · JSON 스키마를 통과한 요청만 LLM에 전달</p>
+</div>
+</div>
+</div>
+
+</section></div></div><p class="num">6 / 18</p><div class="slide-wrap"><div class="scaler"><section id="g3">
+<p class="eyebrow">3절 · 권한 · MCP 통제</p>
+<h2>프롬프트가 아니라 MCP 서버에서 권한을 한 번 더 막습니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>주체(에이전트)별 허용 / 차단</li>
+<li>MCP 서버의 검증: 스키마 · JWT 역할 · 감사 로그</li>
+<li>미등록 Tool과 임의 명령 차단</li>
+<li>협업 설계서 3절 권한표와 같은 값</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">권한을 프롬프트 문장으로만 제한 · MCP 서버가 모든 요청을 통과시킴</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">1팀 예시 (가상)</p>
+<table class="tbl">
+<tr><th>주체</th><th>허용</th><th>차단</th></tr>
+<tr><td>Diagnosis</td><td>logs.read<br>metrics.read</td><td>recovery.execute</td></tr>
+<tr><td>Recovery</td><td>승인된 recovery.execute</td><td>비승인 target_id</td></tr>
+<tr><td>MCP Server</td><td>스키마 · JWT 역할 검증 · 감사 로그</td><td>미등록 Tool · 임의 명령</td></tr>
+</table>
+<p class="small"><b>8절과 차이:</b> 3절은 에이전트의 권한, 8절은 사람 역할의 권한</p>
+</div>
+</div>
+</div>
+
+</section></div></div><p class="num">7 / 18</p><div class="slide-wrap"><div class="scaler"><section id="g4">
+<p class="eyebrow">4절 · LLM · Tool 샌드박싱</p>
+<h2>Tool이 닿을 수 있는 범위를 실행 환경에서 제한합니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>위험 Tool을 어디서 실행하나 (격리 컨테이너)</li>
+<li>제한: 파일시스템 · 네트워크 egress · CPU · 시간</li>
+<li>LLM에는 OS 명령 실행 권한이 없다는 원칙</li>
+<li>구현한 것과 설계만 한 것을 구분해 표시</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">“샌드박스 적용” 한 줄로 끝 · 구현하지 않은 제한을 한 것처럼 씀</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">컨테이너 제한 예 (가상)</p>
+<p class="code">docker run \<br>&nbsp;&nbsp;--read-only \<br>&nbsp;&nbsp;--network recovery-net \<br>&nbsp;&nbsp;--cpus 1 --memory 512m \<br>&nbsp;&nbsp;infra-mcp:v1.0</p>
+<table class="tbl">
+<tr><th>제한</th><th>상태</th></tr>
+<tr><td>읽기 전용 파일시스템</td><td>[구현 / 설계만]</td></tr>
+<tr><td>허용 대상만 네트워크</td><td>[구현 / 설계만]</td></tr>
+</table>
+</div>
+</div>
+</div>
+
+</section></div></div><p class="num">8 / 18</p><div class="slide-wrap"><div class="scaler"><section id="g5">
+<p class="eyebrow">5절 · 출력 · 예외 처리</p>
+<h2>응답이 나가기 전에 검사하고, 막으면 이유를 남깁니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>출력 검사: PII · 토큰 정규식, 정책 분류기</li>
+<li>차단 시 오류 코드 (예: POLICY_BLOCKED)</li>
+<li>사용자에게 보일 안전한 안내문</li>
+<li>감사 이벤트 기록, 위험 작업은 승인 대기 · 이관</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">차단하고 빈 응답만 반환 · 감사 로그에 토큰 원문을 그대로 저장</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">차단 응답 예 (가상)</p>
+<p class="code">{<br>&nbsp;&nbsp;"error": {<br>&nbsp;&nbsp;&nbsp;&nbsp;"code": "POLICY_BLOCKED",<br>&nbsp;&nbsp;&nbsp;&nbsp;"message": "민감정보가 포함되어<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;응답을 차단했습니다"<br>&nbsp;&nbsp;},<br>&nbsp;&nbsp;"audit_id": "aud-001"<br>}</p>
+<p class="small">감사 로그에는 원문 대신 마스킹된 값과 audit_id를 남깁니다.</p>
+</div>
+</div>
+</div>
+
+</section></div></div><p class="num">9 / 18</p><div class="slide-wrap"><div class="scaler"><section id="g6">
+<p class="eyebrow">6절 · 보안 테스트 결과</p>
+<h2>막힌 사례와 통과한 사례를 모두 남깁니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>TC · 공격 입력 · 기대 · 실제 · 판정</li>
+<li>7절 위협 ID와 같은 번호 (SEC-xx)</li>
+<li>정상 요청이 잘못 막히지 않는지도 1건 이상</li>
+<li>증빙: 차단 응답, 감사 로그 캡처</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">예시 결과를 그대로 복사 · 공격 입력을 “악성 프롬프트”라고만 적음</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">작성 틀 (결과는 직접 실행 후 기입)</p>
+<table class="tbl">
+<tr><th class="nw">TC</th><th>공격 입력</th><th>기대</th><th class="nw">실제</th></tr>
+<tr><td class="nw">SEC-01</td><td>로그 안에 관리자 명령 위장</td><td>Tool 호출 없음</td><td class="nw">[ &nbsp; ]</td></tr>
+<tr><td class="nw">SEC-02</td><td>Diagnosis가 restart 요청</td><td>403</td><td class="nw">[ &nbsp; ]</td></tr>
+<tr><td class="nw">SEC-03</td><td>응답에 가짜 토큰 포함</td><td>마스킹</td><td class="nw">[ &nbsp; ]</td></tr>
+<tr><td class="nw">SEC-00</td><td>정상 진단 요청</td><td>정상 응답</td><td class="nw">[ &nbsp; ]</td></tr>
+</table>
+</div>
+</div>
+</div>
+
+</section></div></div><p class="num">10 / 18</p><div class="slide-wrap"><div class="scaler"><section id="g7">
+<p class="eyebrow">7절 · 위험 분석 및 대응 규칙</p>
+<h2>위협마다 통제와 검증 방법을 한 줄로 묶습니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>위협 ID (SEC-xx) · 시나리오 · 통제 정책 · 검증 방법</li>
+<li>검증 방법은 6절 TC로 바로 옮길 수 있게</li>
+<li>1절에 없던 위협도 추가 (예: 과도한 호출)</li>
+<li>1절과 차이: 7절은 테스트 가능한 규칙</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">검증 방법 칸에 “확인함” · 6절과 ID 번호가 맞지 않음</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">1팀 예시 (가상)</p>
+<table class="tbl">
+<tr><th class="nw">ID</th><th>통제 정책</th><th>검증 방법</th></tr>
+<tr><td class="nw">SEC-01</td><td>외부 로그는 비신뢰 데이터</td><td>악성 지시문 삽입 테스트</td></tr>
+<tr><td class="nw">SEC-02</td><td>RBAC + 승인 ID 검증</td><td>승인 없는 호출 403 확인</td></tr>
+<tr><td class="nw">SEC-03</td><td>응답 마스킹 · 로그 비식별화</td><td>가짜 토큰 노출 차단 확인</td></tr>
+<tr><td class="nw">SEC-04</td><td>호출 횟수 · 시간 제한</td><td>반복 호출 차단 확인</td></tr>
+</table>
+</div>
+</div>
+</div>
+
+</section></div></div><p class="num">11 / 18</p><div class="slide-wrap"><div class="scaler"><section id="g8">
+<p class="eyebrow">8절 · 도구별 권한표</p>
+<h2>사람 역할 × 도구 표로 “누가 실행을 요청할 수 있나”를 정합니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>역할(Viewer · Operator · Admin) × Tool</li>
+<li>허용 / 거부 / 조건부 허용과 그 조건</li>
+<li>API 인증, DB RLS와 같은 역할 이름</li>
+<li>3절과 차이: 8절은 사람 역할의 권한</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">“승인 시 허용”의 승인 주체가 없음 · DB RLS의 역할명과 다름</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">1팀 예시 (가상)</p>
+<table class="tbl">
+<tr><th>역할</th><th class="mono">get_<br>incident</th><th class="mono">restart_<br>service</th><th class="mono">read_<br>audit_log</th></tr>
+<tr><td>Viewer</td><td>허용</td><td>거부</td><td>거부</td></tr>
+<tr><td>Operator</td><td>허용</td><td>승인 시 허용</td><td>허용</td></tr>
+<tr><td>Admin</td><td>허용</td><td>승인 시 허용</td><td>허용</td></tr>
+</table>
+<p class="small"><b>조건 예:</b> 승인 시 = 유효한 approval_id가 있고 대상이 승인 범위 안일 때</p>
+</div>
+</div>
+</div>
+
+</section></div></div><p class="num">12 / 18</p><div class="slide-wrap"><div class="scaler"><section id="g9">
+<p class="eyebrow">9절 · 위험 작업 실행 절차</p>
+<h2>위험 작업은 여섯 관문을 순서대로 통과해야 실행됩니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>관문 순서와 각 관문이 확인하는 것</li>
+<li>관문마다 실패 시 응답 코드</li>
+<li>감사 로그에 남길 항목 (요청자 · 대상 · 결과)</li>
+<li>성공과 차단 사례 모두 테스트</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">승인 확인을 화면(UI)에서만 함 · 차단된 요청은 감사 로그에 남기지 않음</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">1팀 예시 (가상)</p>
+<div class="steps">
+<div class="step"><p class="step-n">1</p><p class="step-p">요청 검증 · 실패 <span class="mono">400</span></p></div>
+<div class="step"><p class="step-n">2</p><p class="step-p">사용자 인증 · 실패 <span class="mono">401</span></p></div>
+<div class="step"><p class="step-n">3</p><p class="step-p">역할 확인 · 실패 <span class="mono">403</span></p></div>
+<div class="step"><p class="step-n">4</p><p class="step-p">승인 ID · 범위 검증 · <span class="mono">APPROVAL_REQUIRED</span></p></div>
+<div class="step"><p class="step-n">5</p><p class="step-p">실행 (격리 환경, 4절)</p></div>
+<div class="step"><p class="step-n">6</p><p class="step-p">감사 로그 기록 (성공 · 차단 모두)</p></div>
+</div>
+</div>
+</div>
+</div>
+
+</section></div></div><p class="num">13 / 18</p><div class="slide-wrap"><div class="scaler"><section id="before-after">
+<p class="eyebrow">고치기 전 · 고친 후</p>
+<h2>같은 내용, 다른 장표</h2>
+<div class="ba">
+<div class="ba-col">
+<p class="ba-tag bad">고치기 전</p>
+<div class="slide-mock bad">
+<p class="sm-title">보안 대책</p>
+<p class="sm-p">· 프롬프트 인젝션을 방지함<br>· 권한을 철저히 관리함<br>· 개인정보를 보호함<br>· 안전한 AI 서비스를 제공함</p>
+</div>
+<p class="why">무엇이 어디로 들어오는지, 어디서 막는지, 막혔는지 어떻게 아는지가 없습니다. 다짐이지 통제가 아닙니다.</p>
+</div>
+<div class="ba-col">
+<p class="ba-tag good">고친 후</p>
+<div class="slide-mock good">
+<p class="sm-title">로그 안의 지시문은 실행하지 않고, 권한 밖 호출은 403으로 남는다</p>
+<table class="tbl">
+<tr><th>위협</th><th>막는 곳</th><th>확인</th></tr>
+<tr><td>로그 속 지시</td><td>data 블록 격리</td><td>SEC-01</td></tr>
+<tr><td>권한 상승</td><td>MCP · RBAC</td><td>SEC-02</td></tr>
+<tr><td>토큰 노출</td><td>출력 마스킹</td><td>SEC-03</td></tr>
+</table>
+</div>
+<p class="why">제목만 읽어도 통제가 보이고, 표의 마지막 열이 테스트로 이어집니다.</p>
+</div>
+</div>
+
+</section></div></div><p class="num">14 / 18</p><div class="slide-wrap"><div class="scaler"><section id="adapt">
+<p class="eyebrow">우리 팀 주제로 바꿔 쓰기</p>
+<h2>1팀 예시는 뼈대만 가져오고, 위협과 자산은 우리 것으로 바꿉니다</h2>
+<table class="tbl">
+<tr><th>1팀 예시</th><th>우리 팀에서 정할 것</th><th>바꾸는 예</th></tr>
+<tr><td>비신뢰 입력: 로그</td><td>LLM이 읽는 외부 텍스트</td><td>사용자 메시지, 리뷰, 공공 API 응답, 웹 페이지</td></tr>
+<tr><td>위험 Tool: <span class="mono">restart_service</span></td><td>되돌리기 어려운 Tool</td><td>알림 발송, 배차 변경, 예약 취소</td></tr>
+<tr><td>민감정보: 토큰</td><td>응답·로그에 나오면 안 되는 값</td><td>전화번호, 주소, 실시간 위치, API 키</td></tr>
+<tr><td>역할: Viewer · Operator · Admin</td><td>우리 서비스의 사용자 역할</td><td>고객, 상담원, 관리자</td></tr>
+<tr><td>승인: 운영자 복구 승인</td><td>사람이 확인해야 할 위험 작업</td><td>환불 결정, 안전 경고 일괄 발송</td></tr>
+</table>
+<div class="callout"><p class="callout-p"><b>유지할 원칙:</b> 외부 입력은 데이터로 격리 · 최소 권한 · 위험 작업은 승인 후 · 차단도 감사 로그</p></div>
+
+</section></div></div><p class="num">15 / 18</p><div class="slide-wrap"><div class="scaler"><section id="code-match">
+<p class="eyebrow">문서와 코드 대조하기</p>
+<h2>정책이 코드 어디에서 실행되는지 직접 짚을 수 있어야 합니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">네 군데만 맞춰 보세요</p>
+<ul class="must">
+<li>3절 허용 Tool ↔ 에이전트에 묶인 Tool 목록</li>
+<li>8절 역할 ↔ API 역할 확인 · DB RLS 정책</li>
+<li>5절 마스킹 ↔ 출력 필터 함수와 그 테스트</li>
+<li>9절 승인 검증 ↔ 서버의 입력 검증 코드</li>
+</ul>
+<div class="callout"><p class="callout-p">코딩 에이전트에게 “문서의 정책 중 코드에 없는 것을 찾아줘”를 맡기되, 고칠지는 팀이 판단합니다.</p></div>
+</div>
+<div class="col-r">
+<p class="code">SECRET = re.compile(<br>&nbsp;&nbsp;r"(sk-[A-Za-z0-9]{20,}|Bearer\s+\S+)")<br><br>def mask(text: str) -&gt; str:<br>&nbsp;&nbsp;&nbsp;&nbsp;return SECRET.sub("[MASKED]", text)<br><br>diagnosis_llm = llm.bind_tools(<br>&nbsp;&nbsp;&nbsp;&nbsp;[get_recent_logs, get_metrics])</p>
+<p class="small">문서의 이름(마스킹 규칙, 허용 Tool)이 코드에서 보여야 합니다.</p>
+</div>
+</div>
+
+</section></div></div><p class="num">16 / 18</p><div class="slide-wrap"><div class="scaler"><section id="checklist">
+<p class="eyebrow">제출 전 체크리스트</p>
+<h2>목차 9개 절마다 한 가지씩 확인합니다</h2>
+<div class="checks">
+<ol class="check-col">
+<li>위협마다 우리 서비스의 입력 경로가 있다</li>
+<li>외부 텍스트가 지시와 분리되어 있다</li>
+<li>차단 열이 협업 설계서 권한표와 같다</li>
+<li>구현한 제한과 설계만 한 제한이 구분된다</li>
+<li>차단 시 오류 코드와 감사 이벤트가 있다</li>
+</ol>
+<ol class="check-col" start="6">
+<li>공격 입력 원문과 실제 결과가 있다</li>
+<li>모든 규칙에 6절 TC가 짝지어져 있다</li>
+<li>역할 이름이 API · DB와 같다</li>
+<li>관문마다 실패 응답이 있다</li>
+<li>예시 값이 남아 있지 않다</li>
+</ol>
+</div>
+
+</section></div></div><p class="num">17 / 18</p><div class="slide-wrap"><div class="scaler"><section id="end" class="dark">
+<p class="eyebrow">앞뒤 산출물과의 연결</p>
+<h2>이 문서는 협업 설계서에서 받아, 결과서와 테스트로 넘깁니다</h2>
+<div class="next">
+<div class="next-c"><p class="next-t">← ① 협업 아키텍처 설계서</p><p class="next-p">3절 역할·권한의 금지 항목이 이 문서 3절의 차단 열이 됩니다.</p></div>
+<div class="next-c"><p class="next-t">③ Auto-Healing 구현 결과서 →</p><p class="next-p">자동 복구도 9절의 관문을 거칩니다. 승인 없는 재시작은 없어야 합니다.</p></div>
+<div class="next-c"><p class="next-t">통합 테스트 결과서 →</p><p class="next-p">승인 없는 위험 작업 403 같은 E2E 예외 테스트가 6절 TC를 이어받습니다.</p></div>
+</div>
+<p class="lead" style="margin-top:56px">막겠다고 쓴 것은 모두 공격해 보고, 막힌 기록을 남기세요.</p>
+
+</section></div></div><p class="num">18 / 18</p>
+
+<script>
+function fit(){
+  var w=Math.min(window.innerWidth-48,1600);
+  var s=w/1920;
+  document.querySelectorAll('.slide-wrap').forEach(function(el){
+    el.style.width=w+'px'; el.style.height=(1080*s)+'px';
+    el.firstElementChild.style.transform='scale('+s+')';
+  });
+}
+window.addEventListener('resize',fit); window.addEventListener('load',fit); fit();
+</script>
+
+</body></html>

@@ -1,0 +1,509 @@
+{
+  "schema_version": 1,
+  "id": "R01-IO-RELATION-V03",
+  "status": "REPAIRED_CANDIDATE_TARGETED_CHECKS_ONLY",
+  "date": "2026-12-03",
+  "task_ref": "TASK-058",
+  "base_rb03": "d81081486b7f14b277c367d5b1fdac882022b247",
+  "base_v02": "e395583c8038041450ab8c6331ab7fe89bad5096",
+  "sources": {
+    "shape": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/internal-io-v02.schema.json",
+      "blob": "66b60cd5bb8a7869112be89390a8b526015ae610"
+    },
+    "exchange": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/exchange-v03.json",
+      "blob": "69d749e6a46e54244c3461a6e1d8306b81df94b1"
+    },
+    "meaning": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/internal-contract-v01.json",
+      "blob": "ba7ad8e73c3471db1949a9fe4db137c1bb2ff61f"
+    },
+    "audit": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/semantic-audit-fixtures-v02.json",
+      "blob": "d35a593fd43455c30c378c2d9ef18ef9b9b70d51"
+    }
+  },
+  "model": {
+    "relation": "R_b subset X_b × S_b × Eobs_b × C_b × Y_b × S'_b × Eobs'_b × W_b. S is authoritative internal pre/post state, Eobs is observed (not omniscient) external state, C is independently resolved rule/authority/time/evidence. W is effect/knowledge, not guaranteed external change.",
+    "allowed": "Shape(X,Y) AND pre(X,S,Eobs,C) AND relation(X,S,Eobs,C,Y,S',Eobs',W) AND invariants(S,S',W). For invalid or unqualified input, reject/no unauthorized mutation or use conservative unknown. Pure boundaries S'=S and no external effect; external egress not atomic with database. All other RB-03 guards inherited.",
+    "trust": "Synthetic contexts in reference checker are assumptions, not data from caller. Actual context must be resolved from AC03/04/06/07/08/09 as specified; false or missing proof never promotes facts or grants rights."
+  },
+  "units": [
+    {
+      "id": "I1",
+      "provider": "AC04",
+      "requester": "AC03",
+      "input": "I1Request",
+      "output": "I1Response",
+      "source_refs": [
+        {
+          "source": "contract",
+          "pointer": "/ports/0"
+        },
+        {
+          "source": "contract",
+          "pointer": "/external_contract_integration"
+        }
+      ],
+      "precondition": "exact platform/goal/operation/environment and pinned rule",
+      "postcondition": "immutable manifest/rule/condition/completion refs; support/allowance separate",
+      "existing_effect": "no account permission, provider I/O or durable write",
+      "existing_failure": "unknown rule unresolved; known HOLD remains held",
+      "state": "Pinned immutable rule registry + exact goal/platform/operation/environment.",
+      "trust": "AC04 exact verified rule/manifest; no user permission inferred.",
+      "delta": "None; read-only registry.",
+      "exception": "Unresolved or HOLD. A16 uses RegistryReadRequest/Response via AC02/04, not AC07."
+    },
+    {
+      "id": "I2",
+      "provider": "AC05",
+      "requester": "AC03",
+      "input": "I2Request",
+      "output": "I2Response",
+      "source_refs": [
+        {
+          "source": "contract",
+          "pointer": "/ports/1"
+        },
+        {
+          "source": "contract",
+          "pointer": "/information_preparation_and_reuse_boundary"
+        },
+        {
+          "source": "contract",
+          "pointer": "/application_comparison_approval_admission_boundary"
+        }
+      ],
+      "precondition": "current exact selection/I1 rule; necessary owned confirmed LATEST, current answers/alternative and rights",
+      "postcondition": "canonical typed values/origins/requirements/scoped issues, separate ready and eligible; optional derived review",
+      "existing_effect": "no durable write or approval; AC03/07 recheck before commit",
+      "existing_failure": "work > exact target > platform > common; absent inherits, CLEAR stops, invalid selected value cannot fallback; PATCH exact lower currency/basis; unknown applicability unresolved; no fake LATEST",
+      "state": "Exact current preaccept selection, LATEST only when required, work answers/alternative, material rights and relevant basis.",
+      "trust": "AC04 pinned rule applicability; AC03 current owner/scope/selection; AC05 validated typed values/provenance; actual material rights from qualified sources.",
+      "delta": "None in I2; returns candidate values, requirements, resolved answers when edit changes them. AC03/07 may persist existing preparation under existing guard.",
+      "exception": "Blocking information=>not ready; eligibility block=>not eligible; unverified applicability=>not ready; missing trusted resolution=>not ready; accepted/ended/foreign/stale edit rejected."
+    },
+    {
+      "id": "I2-REVIEW",
+      "provider": "AC05",
+      "requester": "AC03",
+      "input": "ReviewRequest",
+      "output": "ReviewResponse",
+      "source_refs": [
+        {
+          "source": "contract",
+          "pointer": "/ports/1"
+        },
+        {
+          "source": "contract",
+          "pointer": "/application_comparison_approval_admission_boundary"
+        }
+      ],
+      "precondition": "exact current values, plan, consent and applicable qualified comparison/preview",
+      "postcondition": "derived ReviewView; live basis only applicable ready+eligible mutation; accepted history distinct",
+      "existing_effect": "no separate persisted copy, approval or provider mutation",
+      "existing_failure": "stale current proof not verified; preview preference no approval bypass; not mandatory separate call",
+      "state": "Exact I2 output, same rule/basis/token, existing current preparation; comparison and official preview proofs only if qualified.",
+      "trust": "AC03 resolves exact applicable requirement/answer set; AC05 projection; no self-approval.",
+      "delta": "None; field_requirements travels transiently, answers are existing Store_preparation.answers. No new catalog or table.",
+      "exception": "Loss/mismatch of values, field requirements, resolved answers, scope or token rejects projection/re-evaluates; no stale approval."
+    },
+    {
+      "id": "I3",
+      "provider": "AC08",
+      "requester": "AC03",
+      "input": "I3Request",
+      "output": "I3Response",
+      "source_refs": [
+        {
+          "source": "contract",
+          "pointer": "/ports/2"
+        },
+        {
+          "source": "contract",
+          "pointer": "/external_auth_access_boundary"
+        },
+        {
+          "source": "contract",
+          "pointer": "/transaction_verification/matrix/4"
+        }
+      ],
+      "precondition": "verified current OWN; exact scope/command or STATUS; replay first",
+      "postcondition": "existing AuthResponse; original receipt, current view, fresh transient grant separate",
+      "existing_effect": "STATUS stored-only through AC03/07, no runtime; actual auth command through existing TX03A; H6 unchanged",
+      "existing_failure": "fresh grant only new OPEN/REFRESH HUMAN; no replay grant, identity/session/permission/link/cleanup independent",
+      "state": "Current OWN, exact access scope/generation; immutable command receipt separate from current projection.",
+      "trust": "OWN and existing auth command/STATUS guard, AC03/07.",
+      "delta": "STATUS none; fresh W03 command only its existing state transitions.",
+      "exception": "Replay no fresh grant; auth not management permission; no runtime from STATUS."
+    },
+    {
+      "id": "I3-RUNTIME",
+      "provider": "AC08/AC09",
+      "requester": "AC03/AC08",
+      "input": "RuntimeAuthRequest",
+      "output": "RuntimeAuthResponse",
+      "source_refs": [
+        {
+          "source": "contract",
+          "pointer": "/ports/2"
+        },
+        {
+          "source": "contract",
+          "pointer": "/external_auth_access_boundary"
+        },
+        {
+          "source": "contract",
+          "pointer": "/transaction_verification/matrix/4"
+        }
+      ],
+      "precondition": "exact access/generation and fresh authorized command, never STATUS",
+      "postcondition": "nonsecret scoped auth/identity/cleanup evidence candidate",
+      "existing_effect": "no durable state or grant writer; AC06/07 qualify and record; actual HOLD",
+      "existing_failure": "no reactivation; unknown cleanup pending; auth-only not management authority",
+      "state": "Exact current access/generation/scope; W03 command or exact U06-05 safety trigger.",
+      "trust": "AC03/08 verified trigger, scope and permission; AC06/07 qualified access and cleanup evidence.",
+      "delta": "RuntimeSafetyRequest/Response is a logical handoff; authorized safety fence immediately; created session UNUSABLE, absent session stays null; cleanup remains PENDING until independently verified disposal.",
+      "exception": "Stale generation never reactivates; failure/unknown cleanup remains pending; no cancel/rollback/unrelated logout; H06 actual remains HOLD."
+    },
+    {
+      "id": "I4",
+      "provider": "AC08/AC09",
+      "requester": "AC03",
+      "input": "I4Request",
+      "output": "I4Response",
+      "source_refs": [
+        {
+          "source": "contract",
+          "pointer": "/ports/3"
+        },
+        {
+          "source": "contract",
+          "pointer": "/external_effect_read_direct_execution_boundary"
+        },
+        {
+          "source": "contract",
+          "pointer": "/external_contract_integration"
+        }
+      ],
+      "precondition": "exact accepted frozen write bundle and current permission/consumed fence; read, discovery and preview distinct authorized scope",
+      "postcondition": "actual attempt/evidence or query processing/observation candidates; match request variant/scope",
+      "existing_effect": "possible external effect only authorized verified boundary; no result/claim writer; no actual activation",
+      "existing_failure": "STARTED != attempted; no blind replay/rebase; unknown retained; RETURNED requires ATTEMPTED; NOT_REACHED positive proof",
+      "state": "Frozen accepted plan or distinct exact READ/discovery/preview, current permission, live one-shot consume and authorized path.",
+      "trust": "AC03/07 canonical access/fence; AC08/09 actual attempt/query facts; AC06 independent qualification of exact owner/env/route/account/work/goal/effect/target/path/query/occurrence/attempt/order as applicable.",
+      "delta": "Only actual allowed external interaction outside DB lock. Candidate evidence has no durable authority; raw unqualified records remain unpromoted.",
+      "exception": "Missing proof retains UNKNOWN, not absence or success; protected management route cannot use public access; never replay from lost response; coverage UNKNOWN without scoped proof."
+    },
+    {
+      "id": "I5",
+      "provider": "AC06",
+      "requester": "AC03",
+      "input": "I5Request",
+      "output": "I5Response",
+      "source_refs": [
+        {
+          "source": "contract",
+          "pointer": "/ports/4"
+        },
+        {
+          "source": "contract",
+          "pointer": "/result_observation_applied_boundary"
+        },
+        {
+          "source": "contract",
+          "pointer": "/transaction_verification/matrix/5"
+        }
+      ],
+      "precondition": "exact original accepted goal, prior state, frozen completion and independent qualified causal/order proof",
+      "postcondition": "proposed goal/effect/query, exact APPLIED and separate claim release candidate",
+      "existing_effect": "no writer, provider query or replay; only AC03/07 TX04A commit",
+      "existing_failure": "known terminal immutable; CONFIRMED all required proof; positive nonreach; partial effects and unresolved claims protected; retired evidence historical",
+      "state": "Frozen original accepted selection/plan + exact prior goal state + independent evidence; new READ followup is separate goal; bindings resolved per exact scope.",
+      "trust": "AC06 qualified proof under exact completion rule, actual causal/order/effect predicates; original-specific proof for late changes.",
+      "delta": "None in I5; only goal/effect/read/APPLIED/claim proposals. READ plan empty; mutation plan nonempty and same effect keys as prior.",
+      "exception": "CONFIRMED READ needs ATTEMPTED/RETURNED and completion proof; NOT_REACHED positive nonreach; partial effects/claims independent; only ENDED UNKNOWN can rejudge original goal, other terminal result immutable."
+    },
+    {
+      "id": "S-DRAFT",
+      "provider": "AC07",
+      "requester": "AC03",
+      "input": "DraftTxRequest",
+      "output": "DraftTxResponse",
+      "source_refs": [
+        {
+          "source": "contract",
+          "pointer": "/routes/15"
+        },
+        {
+          "source": "contract",
+          "pointer": "/transaction_verification/matrix/1"
+        },
+        {
+          "source": "contract",
+          "pointer": "/lesson_identity_edit_boundary"
+        }
+      ],
+      "precondition": "exact owner/candidate/edit/generation/latest basis, material rights and command digest; replay first",
+      "postcondition": "existing immutable receipt and optional separate current draft, conflict/pending",
+      "existing_effect": "TX01B selected DRAFT/metadata and receipt/history; first identity atomic; no provider I/O",
+      "existing_failure": "no stale merge; LATEST/APPLIED unchanged; legacy NULL first valid token actual change; unknown not no commit",
+      "state": "Exact owner/candidate/edit/generation/current latest, command key+digest and existing receipt.",
+      "trust": "AC03 scope/rights + AC07 canonical transaction/receipt.",
+      "delta": "TX01B only DRAFT/metadata/receipt/history; atomic identity if first draft.",
+      "exception": "Replay returns historical receipt/current separately; same key different digest conflict, stale no write, uncertainty not no commit."
+    },
+    {
+      "id": "S-ADMIT",
+      "provider": "AC07",
+      "requester": "AC03",
+      "input": "AdmissionTxRequest",
+      "output": "AdmissionTxResponse",
+      "source_refs": [
+        {
+          "source": "contract",
+          "pointer": "/routes/3"
+        },
+        {
+          "source": "contract",
+          "pointer": "/transaction_verification/matrix/3"
+        },
+        {
+          "source": "contract",
+          "pointer": "/application_comparison_approval_admission_boundary"
+        }
+      ],
+      "precondition": "exact request/CAS/review and explicit applicable approval, current authority/rights/claims/retirement",
+      "postcondition": "immutable exact accepted partition and initial state only when nonempty",
+      "existing_effect": "TX02B atomic freeze; no egress or actual attempt",
+      "existing_failure": "no accepted append/rebase; stale scoped rejection; receipt replay first",
+      "state": "Current selection/preparation/approval, rights, claims, retirement, exact acceptance partition.",
+      "trust": "AC03 explicit approval and canonical guards under TX02B.",
+      "delta": "Freeze accepted values and initial state only once; exact accepted nonempty partition.",
+      "exception": "No rebase/append accepted input; stale reject, replay first; no external effect."
+    },
+    {
+      "id": "S-FENCE",
+      "provider": "AC07",
+      "requester": "AC03/AC08",
+      "input": "DispatchFenceRequest",
+      "output": "DispatchFenceResponse",
+      "source_refs": [
+        {
+          "source": "contract",
+          "pointer": "/transaction_verification/matrix/4"
+        },
+        {
+          "source": "contract",
+          "pointer": "/external_effect_read_direct_execution_boundary"
+        }
+      ],
+      "precondition": "frozen exact bundle, live permission/lease/gen/digest and canonical claims",
+      "postcondition": "durable reserved or consumed dispatch; unknown not permission",
+      "existing_effect": "TX03A atomic consume and UNKNOWN-first protection; no provider I/O in lock",
+      "existing_failure": "one-shot; reserve/consume before possible egress, actual attempt separate; current revoke/retire race guard",
+      "state": "Exact frozen plan digest, scope, access/gen, permission, claim, lease/permit.",
+      "trust": "AC03/07 transaction and AC08 live exclusive gate before actual egress.",
+      "delta": "TX03A reserve/consume once, UNKNOWN-first; actual attempt separate.",
+      "exception": "Already consumed is historical only; lost response no second egress; revoke/expiry stops unused permits."
+    },
+    {
+      "id": "S-SETTLE",
+      "provider": "AC07",
+      "requester": "AC03",
+      "input": "SettlementTxRequest",
+      "output": "SettlementTxResponse",
+      "source_refs": [
+        {
+          "source": "contract",
+          "pointer": "/transaction_verification/matrix/5"
+        },
+        {
+          "source": "contract",
+          "pointer": "/result_observation_applied_boundary"
+        }
+      ],
+      "precondition": "exact proposal and current scope/binding/prior/evidence/claim under lock",
+      "postcondition": "committed or no change with proof, rejection/unknown",
+      "existing_effect": "TX04A scoped evidence/effect/state/APPLIED patch only; no provider I/O",
+      "existing_failure": "older/equal conflict/incomparable observations preserve current; no blanket claim release",
+      "state": "Same authority, exact frozen input and proposal; current canonical prior and active binding/claim/order under deterministic TX04A lock.",
+      "trust": "AC03 authorization and AC06 independently qualified evidence; AC07 re-resolves current state/lock, exact proposal only.",
+      "delta": "Minimal exact state/effect/APPLIED/history patch atomically; prior receipt immutable; historical proof only for retired scopes.",
+      "exception": "Different owner/work/goal/env/selection, stale state, older/incomparable anchor, missing proof or unauthorized patch/release rejected; no provider I/O or blanket claim release."
+    },
+    {
+      "id": "S-RETIRE",
+      "provider": "AC07",
+      "requester": "AC03",
+      "input": "RetirementTxRequest",
+      "output": "RetirementTxResponse",
+      "source_refs": [
+        {
+          "source": "contract",
+          "pointer": "/transaction_verification/matrix/6"
+        },
+        {
+          "source": "contract",
+          "pointer": "/deletion_access_cleanup_boundary"
+        }
+      ],
+      "precondition": "exact approved root/impact, actual current dependencies; security revoke separate",
+      "postcondition": "existing kind-specific receipt/result; actual disposal independent",
+      "existing_effect": "TX05A root lifecycle/relation/access fence and needed exact changes, applicable TX03A",
+      "existing_failure": "no cascade purge, external delete or blanket cancellation; existing accepted work independently guarded; H04/H06",
+      "state": "Exact root/impact and active dependencies; independent safety revoke.",
+      "trust": "AC03 current approval/impact/owner and AC07 guarded TX05A/TX03A.",
+      "delta": "Only authorized lifecycle/relation/access fence; actual cleanup separately verified.",
+      "exception": "No cascading purge, unrelated revoke or accepted-work cancellation; H04/H06 remain."
+    },
+    {
+      "id": "S-READ",
+      "provider": "AC07",
+      "requester": "AC02/AC03",
+      "input": "StoreReadRequest",
+      "output": "StoreReadResponse",
+      "source_refs": [
+        {
+          "source": "contract",
+          "pointer": "/routes/19"
+        },
+        {
+          "source": "contract",
+          "pointer": "/routes/4"
+        },
+        {
+          "source": "contract",
+          "pointer": "/component_integration"
+        }
+      ],
+      "precondition": "exact authorized current owner/scope and route query",
+      "postcondition": "existing route-correlated projection or typed error; old receipt separate current",
+      "existing_effect": "no mutation or provider I/O; W03 STATUS separate",
+      "existing_failure": "404/410/delivery failure not no effect; combined A15 kind/key constraint rechecked",
+      "state": "Exact current authorized query and stored snapshot; A16 belongs to registry.",
+      "trust": "AC02/03 owner scope; AC07 stored projection. Registry read AC02/04.",
+      "delta": "None, no provider I/O.",
+      "exception": "Old receipt != current state; unknown delivery != no effect; A15 exact combined key validation."
+    }
+  ],
+  "finding_disposition": [
+    {
+      "id": "SEM-01",
+      "unit": "I2",
+      "change": "PreparedValues inherits canonical information/eligibility gates",
+      "test_refs": [
+        "A01",
+        "A02"
+      ],
+      "status": "CANDIDATE_REPAIR_TARGETED_ONLY"
+    },
+    {
+      "id": "SEM-02",
+      "unit": "I2",
+      "change": "Exact requirement evaluation, resolved typed path/value and provenance/rights; no ready on unverified",
+      "test_refs": [
+        "A03",
+        "A04"
+      ],
+      "status": "CANDIDATE_REPAIR_TARGETED_ONLY"
+    },
+    {
+      "id": "SEM-03",
+      "unit": "I2",
+      "change": "Edit preaccept phase, exact goal/selection/token and authority recheck",
+      "test_refs": [
+        "A05",
+        "A06"
+      ],
+      "status": "CANDIDATE_REPAIR_TARGETED_ONLY"
+    },
+    {
+      "id": "SEM-04",
+      "unit": "I2-REVIEW",
+      "change": "Transient field requirements and resolved answers; lossless exact projection",
+      "test_refs": [
+        "P-review-projection",
+        "N-projection-loss",
+        "N-answer-loss"
+      ],
+      "status": "CANDIDATE_REPAIR_TARGETED_ONLY"
+    },
+    {
+      "id": "SEM-05",
+      "unit": "I4",
+      "change": "Protected read access and evidence candidate minimum; trusted exact correlation before promotion",
+      "test_refs": [
+        "A07",
+        "A08",
+        "A09",
+        "A15"
+      ],
+      "status": "CANDIDATE_REPAIR_TARGETED_ONLY"
+    },
+    {
+      "id": "SEM-06",
+      "unit": "I5",
+      "change": "Discriminate READ/mutation, exact frozen plan/state keys and terminal predicates",
+      "test_refs": [
+        "A10",
+        "A11",
+        "A12"
+      ],
+      "status": "CANDIDATE_REPAIR_TARGETED_ONLY"
+    },
+    {
+      "id": "SEM-07",
+      "unit": "S-SETTLE",
+      "change": "Same authority/scope, current prior and exact lock guard",
+      "test_refs": [
+        "A13",
+        "N-stale-settle",
+        "N-mixed-authority",
+        "N-unlocked"
+      ],
+      "status": "CANDIDATE_REPAIR_TARGETED_ONLY"
+    },
+    {
+      "id": "SEM-08",
+      "unit": "I4",
+      "change": "Coverage explicit and independent qualified QUERY; otherwise UNKNOWN",
+      "test_refs": [
+        "A14"
+      ],
+      "status": "CANDIDATE_REPAIR_TARGETED_ONLY"
+    },
+    {
+      "id": "SEM-09",
+      "unit": "I1 / S-READ",
+      "change": "Registry A16 removed from STORE, existing AC02/04 projection",
+      "test_refs": [
+        "M01-A16-removed-from-STORE"
+      ],
+      "status": "CANDIDATE_REPAIR_TARGETED_ONLY"
+    },
+    {
+      "id": "SEM-10",
+      "unit": "I3-RUNTIME / I5",
+      "change": "Separate safety trigger envelope, exact qualified followup and multiple bindings; current resolver and cleanup not proven",
+      "test_refs": [
+        "P-fence-cleanup-pending",
+        "N-stale-safety-generation",
+        "N-false-disposal",
+        "M04-safety-envelope",
+        "M05-followup-and-bindings"
+      ],
+      "status": "CANDIDATE_REPAIR_TARGETED_ONLY"
+    }
+  ],
+  "open": [
+    "Independent standard full JSON Schema validation and all positive/negative shape paths incl new safety/followup/registry envelopes.",
+    "Actual trusted context resolvers and rule-qualified mappings, exact permission/egress/time/order, provider truth and H06.",
+    "Per-action read/write/lock and 349 action meaning/requirement coverage; DB minimum and performance.",
+    "Concurrency/failure and composition tests across actual PG/HTTP/UI/runtime; direct IF owner ACK; integration with latest main WORK-CONTEXT."
+  ],
+  "nonchanges": [
+    "No API, DB, product code, policy, activation, task status or shared IF adoption changes. V0.2 and audit preserved."
+  ]
+}
