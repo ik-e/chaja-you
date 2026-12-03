@@ -32,14 +32,17 @@ class PortHost:
 
       consume_viewer_grant(grant, access_id, generation)  one-use check of the grant a screen presents to the viewer
       record_cleanup(access_id, generation, outcome, evidence_id=None)  report what became of a session cleanup
+      read_approved_asset(access_id, generation, attempt_id, asset_id)  the approved image bytes for that attempt
+      record_observation(access_id, generation, attempt_id, observation)  store what an observation saw, get its id
+      read_observation(access_id, generation, record_id)  read that stored observation again
     Both are bound to the running server after it is built, so they cannot be used before then.
     """
 
     def __init__(self):
-        self._auth = None
+        self._auth = self._host = None
 
     def bind(self, services):
-        self._auth = services["auth"]
+        self._auth, self._host = services["auth"], services["host"]
 
     def _bound(self):
         if self._auth is None:
@@ -51,6 +54,18 @@ class PortHost:
 
     def record_cleanup(self, access_id, generation, outcome, evidence_id=None):
         return self._bound().report_cleanup(access_id, generation, outcome, evidence_id)
+
+    def read_approved_asset(self, access_id, generation, attempt_id, asset_id):
+        self._bound()
+        return self._host.read_approved_asset(access_id, generation, attempt_id, asset_id)
+
+    def record_observation(self, access_id, generation, attempt_id, observation):
+        self._bound()
+        return self._host.record_observation(access_id, generation, attempt_id, observation)
+
+    def read_observation(self, access_id, generation, record_id):
+        self._bound()
+        return self._host.read_observation(access_id, generation, record_id)
 
 
 class NoExtraction:
@@ -103,6 +118,7 @@ def integration_ports(r05_spec):
     if r05_spec != "mock":
         parts = load_r05(r05_spec, host)
         kwargs.update(runtime=parts["runtime"], executor=parts["executor"],
-                      evaluator=RuleEvaluator(parts["observer"]))
+                      evaluator=RuleEvaluator(parts["observer"]),
+                      strict_proofs=True)  # a real observation must be one R03 stored for this very attempt
         labels.update(runtime="r05", executor="r05", judge="r03-rule+r05-observation")
     return kwargs, labels, host

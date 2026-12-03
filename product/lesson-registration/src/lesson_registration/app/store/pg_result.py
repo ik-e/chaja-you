@@ -49,8 +49,9 @@ class _Skip(Exception):
 
 
 class PgResult:
-    def __init__(self, store, evaluator, environment="MOCK"):
+    def __init__(self, store, evaluator, environment="MOCK", *, strict_proofs=False):
         self.store, self.evaluator, self.environment = store, evaluator, environment
+        self.strict_proofs = strict_proofs
 
     # ---- judging -------------------------------------------------------
     def judge(self, owner, work_id, goal_id=None, *, rejudge=False):
@@ -106,7 +107,7 @@ class PgResult:
             if "read_execution" in current:
                 new, evidence = self._judge_read(current, proposal), []
             else:
-                new, evidence = self._judge_effects(work_id, goal_id, current, proposal)
+                new, evidence = self._judge_effects(conn, owner, work_id, goal_id, current, proposal)
             ended = current.get("ended_at") or now.isoformat().replace("+00:00", "Z")
             new.update(phase="ENDED", ended_at=ended, judgments=current.get("judgments", 0) + 1)
             skipped = None
@@ -138,14 +139,23 @@ class PgResult:
             raise AppError("RUNTIME_ERROR", "판정 근거 형식을 확인할 수 없습니다.")
         return [str(_uuid(r, "proof")) for r in refs]
 
-    def _judge_effects(self, work_id, goal_id, current, proposal):
+    def _recorded(self, conn, owner, work_id, goal_id, current, refs):
+        """With strict proofs, a confirming or absence proof must be an OBSERVATION record R03 stored for this very
+        attempt of this goal. Format alone is not enough: a UUID that points at nothing proves nothing."""
+        found = {str(r["record_id"]) for r in conn.execute(
+            "SELECT record_id FROM history WHERE owner_ref=%s AND record_kind='OBSERVATION' AND "
+            "scope->>'work_id'=%s AND scope->>'goal_id'=%s AND correlation->>'attempt_id'=%s AND record_id = ANY(%s::uuid[])",
+            (owner, str(work_id), goal_id, str(current.get("claim_id")), refs)).fetchall()}
+        return all(r in found for r in refs)
+
+    def _judge_effects(self, conn, owner, work_id, goal_id, current, proposal):
         stored = {e["effect_id"]: e for e in current["effects"]}
         got = {}
         for item in proposal.get("effects", []):
             got[item["effect_id"]] = item
         if set(got) != set(stored) or len(proposal.get("effects", [])) != len(stored):
             raise AppError("RUNTIME_ERROR", "판정이 모든 효과를 정확히 한 번씩 다뤄야 합니다.")
-        effects, proofs = [], []
+        effects, proofs, downgraded = [], [], False
         for effect_id, old in stored.items():
             item = got[effect_id]
             verdict = item.get("verdict")
@@ -154,7 +164,11 @@ class PgResult:
             refs = self._proofs(item.get("proof_refs"))
             if verdict in ("CONFIRMED", "PROVEN_ABSENT", "NOT_ATTEMPTED") and not refs:
                 raise AppError("RUNTIME_ERROR", "확정 판정에는 근거가 필요합니다.")
-            if verdict in ("UNKNOWN", "DISPUTED") and not item.get("reason_code"):
+            reason = item.get("reason_code")
+            if (self.strict_proofs and verdict in ("CONFIRMED", "PROVEN_ABSENT")
+                    and not self._recorded(conn, owner, work_id, goal_id, current, refs)):
+                verdict, refs, reason, downgraded = "UNKNOWN", [], "PROOF_NOT_RECORDED", True  # never confirm on it
+            if verdict in ("UNKNOWN", "DISPUTED") and not reason:
                 raise AppError("RUNTIME_ERROR", "불명 판정에는 사유가 필요합니다.")
             if verdict == "NOT_ATTEMPTED" and old["attempt"] != "NOT_ATTEMPTED":
                 raise AppError("RUNTIME_ERROR", "실행 미도달은 시도하지 않았다는 기록이 있어야 합니다.")
@@ -164,13 +178,13 @@ class PgResult:
                 raise AppError("RUNTIME_ERROR", "시도하지 않은 효과를 실패로 판정할 수 없습니다.")
             assessment = {"prior_effect": {"kind": "CANONICAL", "work_id": work_id, "goal_id": goal_id,
                                            "effect_id": effect_id}, "verdict": verdict, "proof_refs": refs}
-            if item.get("reason_code"):
-                assessment["reason_code"] = item["reason_code"]
+            if reason:
+                assessment["reason_code"] = reason
             effects.append({"effect_id": effect_id, "attempt": attempt, "result": _RESULT[verdict],
                             "assessment": assessment})
             proofs.extend(refs)
         derived = derive_verdict([e["assessment"]["verdict"] for e in effects])
-        if proposal.get("verdict") != derived:
+        if proposal.get("verdict") != derived and not downgraded:
             raise AppError("RUNTIME_ERROR", "목표 판정이 효과별 판정과 맞지 않습니다.")
         return {**{k: v for k, v in current.items() if k not in ("held_reason",)}, "result": derived,
                 "effects": effects}, proofs

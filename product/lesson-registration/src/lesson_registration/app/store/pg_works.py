@@ -40,16 +40,18 @@ def _owner_uuid(owner):
         raise AppError("UNAUTHENTICATED", "사용자 인증을 확인해 주세요.") from None
 
 
-def write_history(conn, owner, kind, work_id, goal_id, view, proofs=()):
-    """Append one typed, safe history record. ``view`` holds exactly the HistoryItem fields A25 may show."""
+def write_history(conn, owner, kind, work_id, goal_id, view, proofs=(), correlation=None, detail=None):
+    """Append one typed, safe history record. ``view`` holds exactly the HistoryItem fields A25 may show.
+
+    ``correlation`` ties the record to an access and attempt; ``detail`` is stored beside the view and never shown."""
     record_id = uuid4()
     conn.execute(
-        "INSERT INTO history(record_id,scope_kind,owner_ref,record_kind,source,scope,facts,proof_ids,"
-        "retention_class,retention_policy_ref) VALUES (%s,'OWNER',%s,%s,%s,%s,%s,%s::uuid[],'WORK_EVIDENCE',"
+        "INSERT INTO history(record_id,scope_kind,owner_ref,record_kind,source,scope,correlation,facts,proof_ids,"
+        "retention_class,retention_policy_ref) VALUES (%s,'OWNER',%s,%s,%s,%s,%s,%s,%s::uuid[],'WORK_EVIDENCE',"
         "'R03-MOCK-WORK-EVIDENCE')",
         (record_id, owner, kind, Jsonb({"environment": "INTERNAL"}),
          Jsonb({"work_id": work_id, **({"goal_id": goal_id} if goal_id else {})}),
-         Jsonb({"view": view}), [str(p) for p in proofs]))
+         Jsonb(correlation or {}), Jsonb({"view": view, **(detail or {})}), [str(p) for p in proofs]))
     return str(record_id)
 
 

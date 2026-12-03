@@ -173,11 +173,12 @@ class ViewerGrantTests(unittest.TestCase):
     def test_host_exposes_two_calls_and_no_store(self):
         host = PortHost()
         self.assertEqual({n for n in dir(host) if not n.startswith("_")},
-                         {"bind", "consume_viewer_grant", "record_cleanup"})
+                         {"bind", "consume_viewer_grant", "record_cleanup", "read_approved_asset",
+                          "record_observation", "read_observation"})  # no store, no auth object
         access, grant = self.opened()
         with self.assertRaises(RuntimeError):
             host.consume_viewer_grant(grant, access["access_id"], access["generation"])  # before the server exists
-        host.bind({"auth": self.auth})
+        host.bind({"auth": self.auth, "host": None})
         self.assertEqual(host.consume_viewer_grant(grant, access["access_id"], access["generation"])["generation"], 1)
         self.auth.revoke(self.owner, access["access_id"])
         self.assertEqual(host.record_cleanup(access["access_id"], 1, "UNKNOWN")["access"]["cleanup_issue"],
