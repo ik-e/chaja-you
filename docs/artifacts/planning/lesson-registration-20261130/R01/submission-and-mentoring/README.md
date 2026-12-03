@@ -19,6 +19,23 @@ Notion의 의견과 팀의 설계 판단·반영 결과는 구분한다. 현재 
 
 [INTENT-GOV-002](../../../../../human/INTENT.md#intent-gov-002--근거-기반-피드백-판단-및-선택적-반영)과 저장소 실행 지침에 따라 [통합 피드백 원장](FEEDBACK-TRACE-20261203.json)의 `observations`(63개 출처), `dispositions`(개별 판단), `groups`(19개 대응 주제), `follow_up_items`(6개 기존 작업 후속 참고), `pending_decisions`(이번 검토에서 신규 반환 0건)를 사용한다. 의견 수용과 실제 변경·검증·제출을 구별한다. 기존 승인 설계와 실제 진행을 기준으로 관련 TASK·상세설계·구현 계획·검증 및 제출 준비에서 피드백을 필요한 때 참고하고, 실제로 필요한 변경만 적용한다. 이미 정한 정책이나 위임한 세부 사항을 별도 선결 결정·신규 TASK로 만들거나 모든 피드백을 즉시 반영하지 않는다. 실제 중요한 상위 변경·공식 필수 조건 충돌·미해결 공유 계약·별도 권한 필요가 확인될 때만 권한자에게 반환한다. 기존 승인·HOLD·검증/공식 제출 조건과 과거 원장 및 Notion 고정 검토 자료는 유지한다.
 
+
+## 제출 개정 후보 S2.0-RB03 — 12/3
+
+공식 접수와 별개인 제출용 개정 후보 7개. 기존 멘토링 고정 참조·S1.0 제출 후보는 유지한다. [제출물 상태 인덱스](../../../../../submissions/README.md)에서 개정 후보와 이전 후보를 함께 확인한다.
+
+| ID | 개정 후보 | 작성 상태 |
+| --- | --- | --- |
+| DLV-01 | [기획서·요구사항 명세서](../../../../../step1/submission-rb03/기획서_제출본.md) | S2.0-RB03 초안 작성·참조 검사 완료; 요구사항의 최종 의미 검토 및 실제 수용 근거 대기 |
+| DLV-02 | [WBS](../../../../../step1/submission-rb03/WBS_제출본.md) | S2.0-RB03 초안 작성·참조 검사 완료; 담당 실적·잔여 공수·공식 양식 검토 대기 |
+| DLV-03 | [API 설계서](../../../../../step2/submission-rb03/API_설계_문서.md) | S2.0-RB03 40 API 개정 후보; 실제 HTTP·IF 검증 및 상세 예시 검토 대기 |
+| DLV-04 | [DB 설계서](../../../../../step2/submission-rb03/데이터베이스_스키마_설계서.md) | S2.0-RB03 9관계·97컬럼 개정 후보; 실제 PG·권한·성능 검증 및 형식 검토 대기 |
+| DLV-05 | [단일 에이전트 상태 전이 설계서](../../../../../step3/submission-rb03/단일에이전트_상태전이그래프_설계서.md) | S2.0-RB03 9개 항목 개념 설계 후보; 실제 구현 노드·실행 근거 검토 대기 |
+| DLV-06 | [자기 성찰 테스트 결과서](../../../../../step3/submission-rb03/자기성찰_테스트결과서.md) | S2.0-RB03 8개 항목 시험 계획; 실제 A/B 결과 미확인 |
+| DLV-13 | [중간발표 내용 초안](../../../../../step4/submission-rb03/중간발표_내용초안.md) | S2.0-RB03 10개 장표 내용 초안; PPT·실제 시연·리허설 대기 |
+
+정형 원본: [SUBMISSION-REVIEW-SOURCE-RB03-STEP1.json](SUBMISSION-REVIEW-SOURCE-RB03-STEP1.json) · [SUBMISSION-REVIEW-SOURCE-RB03-STEP2.json](SUBMISSION-REVIEW-SOURCE-RB03-STEP2.json) · [SUBMISSION-REVIEW-SOURCE-RB03-STEP3-MIDTERM.json](SUBMISSION-REVIEW-SOURCE-RB03-STEP3-MIDTERM.json). 실제 A/B·PPT·리허설 및 제출 접수는 별도.
+
 ## 별도 작업 목적
 
 | 읽는 목적 | 문서 |
