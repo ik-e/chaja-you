@@ -184,7 +184,9 @@ class R02AdapterTests(unittest.TestCase):
         self.assertEqual(review["latest_basis"]["lesson_id"], self.lesson)
         self.assertEqual(review["latest_basis"]["profile_ref"]["platform_id"], "PL01")
         self.assertEqual(review["latest_basis"]["prep_generation"], 2)  # a re-preparation is a new generation
-        self.assertEqual(review["field_requirements"][0]["field_key"], "platform.packages")
+        requirements = {r["field_key"]: r for r in review["field_requirements"]}
+        self.assertEqual(requirements["platform.packages"]["path"], "/packages")
+        self.assertEqual(list(requirements), ["platform.packages"])  # only keys the closed v0.3 enum has
         self.check("WorkView", works.get_work(self.owner, work_id))
         basis = review["basis"]
         # changing one reviewed value changes the information digest: the old approval no longer applies
@@ -211,6 +213,24 @@ class R02AdapterTests(unittest.TestCase):
             frozen = conn.execute("SELECT accepted_inputs FROM works WHERE work_id=%s", (work_id,)
                                   ).fetchone()["accepted_inputs"][goal["item"]["goal_id"]]
         self.assertEqual(frozen["prepared_values"]["packages"], changed["packages"])  # exactly what was approved
+
+    def test_field_key_follows_the_top_level_field_and_detail_stays_in_field_path(self):
+        """R02 (IF-03 compare) asked for /region -> platform.region, but v0.3's closed field_key enum has no such key:
+        it is withheld (field_path only) until R01's catalog adds it. /packages/0/... -> platform.packages stays."""
+        adapter = R02PreparationAdapter(PreparationProvider(contract.catalog(), NoModel()), self.knowledge)
+        profile = self.knowledge.resolve("kmong")["profile"]
+        key_map = adapter._key_map(profile)
+        pick = lambda field: adapter._issue({"code": "missing", "field": field, "blocking": True}, key_map)
+        self.assertEqual(pick("/region"), {"code": "missing", "field_path": "/region", "blocking": True,
+                                           "gate": "INFORMATION"})
+        wider = R02PreparationAdapter(PreparationProvider(contract.catalog(), NoModel()), self.knowledge,
+                                      issue_field_keys={"platform.packages", "platform.region"})
+        self.assertEqual(wider._issue({"code": "missing", "field": "/region", "blocking": True},
+                                      wider._key_map(profile))["field_key"], "platform.region")  # once R01 adds it
+        self.assertEqual(pick("/packages/0/minutes_per_session")["field_key"], "platform.packages")
+        self.assertEqual(pick("/packages/0/minutes_per_session")["field_path"], "/packages/0/minutes_per_session")
+        self.assertNotIn("field_key", pick("/unknown_field"))
+        self.assertNotIn("field_key", pick("/regionality"))  # a longer name is not the region field
 
     # ---- the scope R02 acknowledged for IF-03 (R02 PR #79, commit 46c731a7) ----
     def test_acked_pricing_error_scope_reaches_the_http_response(self):

@@ -7,10 +7,12 @@ R03 builds R02's PrepareInput from what it owns and maps R02's result back; it n
     catalog keys (lesson.*) are not R02 answers: they are part of the LATEST source.
   - each R02 issue becomes a PreparationIssue whose ``field_path`` is R02's ``field`` unchanged (a JSON Pointer such as
     /packages/0/minutes_per_session). v0.3 PreparationIssue has no message text: the screen shows its own wording for
-    (code, field_path). ``field_key`` is set only where the key table says so; R03 does not guess the rest.
+    (code, field_path). ``field_key`` is ``platform.<top-level field>`` (/packages/0/... -> platform.packages) only
+    when that key exists in the v0.3 catalog: PreparationIssue.field_key is a closed enum, so a key the catalog lacks
+    (today platform.region) cannot be sent and the issue carries field_path alone until the catalog adds it.
+    The detailed position always stays in ``field_path``.
   - R02's typed values are kept with the goal as ``prepared_values`` (not shown as v0.3 PlannedValue, whose value
     catalogs differ), bound into the approval's information digest and frozen at acceptance.
-KEY_MAP below is a candidate table. Only /packages is provable from the v0.3 catalog; R02 owns the full table.
 """
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -21,7 +23,9 @@ from contracts.interfaces import PortFailure
 from .errors import AppError
 
 PLATFORM_SELECTOR = {"PL01": "kmong"}
-KEY_MAP = {"/packages": "platform.packages"}  # prefix -> v0.3 catalog key; extended only on R02's word
+# PreparationIssue.field_key is a closed enum in v0.3. Of Kmong's profile fields only platform.packages is in it
+# (platform.region, .title ... are not), so only these keys may be sent. Add a key here when R01's catalog adds it.
+ISSUE_FIELD_KEYS = frozenset({"platform.packages"})
 _NEUTRAL_TEXT = "입력 원본 없음"
 _FAILURE = {"MODEL_UNAVAILABLE": "MODEL_UNAVAILABLE", "INVALID_REQUEST": "RUNTIME_ERROR",
             "RUNTIME_ERROR": "RUNTIME_ERROR"}
@@ -33,9 +37,9 @@ def _digest(value):
 
 
 class R02PreparationAdapter:
-    def __init__(self, provider, knowledge, *, key_map=None, clock=None):
+    def __init__(self, provider, knowledge, *, issue_field_keys=ISSUE_FIELD_KEYS, clock=None):
         self.provider, self.knowledge = provider, knowledge
-        self.key_map = dict(KEY_MAP if key_map is None else key_map)
+        self.issue_field_keys = frozenset(issue_field_keys)
         self.clock = clock or (lambda: datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
 
     # ---- R03 -> R02 --------------------------------------------------------
@@ -83,13 +87,14 @@ class R02PreparationAdapter:
         except PortFailure as exc:
             code = _FAILURE.get(exc.error.get("code"), "RUNTIME_ERROR")
             raise AppError(code, "정보 준비에 실패했습니다. 입력은 그대로 보존됩니다.") from None
-        issues = [self._issue(i) for i in result["issues"]]
+        key_map = self._key_map(profile)
+        issues = [self._issue(i, key_map) for i in result["issues"]]
         ready = bool(result["ready"]) and not any(i["blocking"] for i in issues)
         review = {"information_required": rule["information_required"], "scope_approval_required": True,
                   "ready": ready, "eligible": ready, "values": [], "effects": [], "shared_impact": [],
                   "consents": [], "preview_kind": "EXPECTED", "rule_ref": rule["rule_ref"]}
         if rule["information_required"] and ready and latest is not None:
-            review["field_requirements"] = self._requirements(profile)
+            review["field_requirements"] = self._requirements(profile, key_map)
             review["latest_basis"] = {
                 "lesson_id": latest["lesson_id"], "lesson_revision": latest["revision"],
                 "prep_generation": request["prep_generation"],
@@ -101,9 +106,14 @@ class R02PreparationAdapter:
         return {"review": review, "issues": issues, "answers_patch": None,
                 "prepared_values": result["values"]}
 
-    def _issue(self, issue):
+    def _key_map(self, profile):
+        return {"/" + f["key"]: "platform." + f["key"] for f in profile["fields"]
+                if "platform." + f["key"] in self.issue_field_keys}
+
+    @staticmethod
+    def _issue(issue, key_map):
         out = {"code": issue["code"], "field_path": issue["field"], "blocking": bool(issue["blocking"])}
-        key = next((v for k, v in sorted(self.key_map.items(), key=lambda kv: -len(kv[0]))
+        key = next((v for k, v in sorted(key_map.items(), key=lambda kv: -len(kv[0]))
                     if issue["field"] == k or issue["field"].startswith(k + "/")), None)
         if key is not None:
             out["field_key"] = key
@@ -111,10 +121,11 @@ class R02PreparationAdapter:
             out["gate"] = "INFORMATION"
         return out
 
-    def _requirements(self, profile):
+    @staticmethod
+    def _requirements(profile, key_map):
         found = []
         for field in profile["fields"]:
-            key = self.key_map.get("/" + field["key"])
+            key = key_map.get("/" + field["key"])
             if key is not None:
                 found.append({"field_key": key, "path": "/" + field["key"],
                               "requirement": "REQUIRED" if field.get("requirement") == "required" else "OPTIONAL"})
