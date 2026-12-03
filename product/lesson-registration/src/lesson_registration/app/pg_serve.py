@@ -16,6 +16,7 @@ import logging
 import os
 import re
 import sys
+from uuid import UUID
 
 from .errors import AppError
 from .catalog import CapabilityCatalog
@@ -51,7 +52,7 @@ class NullCoordinator:
 
 
 def build_services(dsn, *, registry=None, preparer=None, runtime=None, executor=None, evaluator=None,
-                   port_labels=None, strict_proofs=False, asset_source=None):
+                   port_labels=None, strict_proofs=False, asset_source=None, viewer_router=None):
     """Compose every R03 service on one store. Ports default to the MOCK ones; inject real ports to replace them."""
     store = PostgresStore(dsn)
     auth = PgAuth(store, runtime or MockRuntime(store))
@@ -64,7 +65,29 @@ def build_services(dsn, *, registry=None, preparer=None, runtime=None, executor=
     services["catalog"] = CapabilityCatalog(store, registry or MockRegistry())
     services["worker"] = PgWorker(store, execution, result)
     services["host"] = PgHost(store, auth, asset_source)
+    services["viewer_router"] = viewer_router
     return services
+
+
+def _viewer_owner(services):
+    """The mock owner of a Viewer WebSocket: the same loopback-only X-Mock-Owner as the HTTP routes.
+
+    A browser cannot put a header on a WebSocket by itself, so the screen's dev server (or a same-origin proxy) adds
+    it. Production authentication is not here; this is for the local MOCK only."""
+    async def resolve_owner(websocket):
+        client = websocket.client
+        if client is None or client.host not in ("127.0.0.1", "::1"):
+            return None
+        raw = websocket.headers.get("x-mock-owner")
+        try:
+            return str(UUID(raw)) if raw else None
+        except ValueError:
+            return None
+
+    def authorize_access(owner, access_id, generation):
+        return services["auth"].owns_access(owner, access_id, generation) is True
+
+    return resolve_owner, authorize_access
 
 
 def build_app(services, allowed_origins=()):
@@ -72,6 +95,15 @@ def build_app(services, allowed_origins=()):
                      lessons_v03=services["lessons"],
                      works_v03=services["works"], auth_v03=services["auth"], result_v03=services["result"],
                      retire_v03=services["retire"], catalog_v03=services["catalog"])
+
+    factory = services.get("viewer_router")
+    if factory is not None:
+        origins = tuple(allowed_origins)
+        if len(origins) != 1:  # the viewer accepts exactly the one screen origin: no guessing, no wildcard
+            raise ValueError("the R05 viewer needs exactly one LR_ALLOWED_ORIGINS entry")
+        resolve_owner, authorize_access = _viewer_owner(services)
+        app.include_router(factory(allowed_origin=origins[0], resolve_owner=resolve_owner,
+                                   authorize_access=authorize_access))
 
     @app.get("/healthz")
     def healthz():
@@ -144,7 +176,13 @@ def main():
     services["worker"].start(config["interval"])
     print(f"R03 mock API (PostgreSQL): http://{config['bind']}:{config['port']}", flush=True)
     try:
-        uvicorn.run(build_app(services, config["origins"]), host=config["bind"], port=config["port"], access_log=False, ws="none")
+        try:
+            app = build_app(services, config["origins"])
+        except ValueError as exc:
+            print(f"r03-server: viewer: {exc}", file=sys.stderr)
+            return 2
+        uvicorn.run(app, host=config["bind"], port=config["port"], access_log=False,
+                    ws="websockets" if services.get("viewer_router") else "none")
     finally:
         services["worker"].stop()
     return 0

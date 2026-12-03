@@ -99,7 +99,9 @@ def load_r05(spec, host):
         bundle = factory(host) if _takes_host(factory) else factory()
     except Exception as exc:  # noqa: BLE001 - any failure to load means no real port: refuse to start
         raise ValueError(f"cannot load R05 ports ({type(exc).__name__})") from None
-    parts = {}
+    parts = {"viewer_router": _part(bundle, "viewer_router")}  # optional: R05's same-origin Viewer routes
+    if parts["viewer_router"] is not None and not callable(parts["viewer_router"]):
+        raise ValueError("R05 ports: viewer_router must be callable")
     for name, methods in REQUIRED.items():
         part = _part(bundle, name)
         missing = [m for m in methods if not callable(getattr(part, m, None))]
@@ -121,4 +123,7 @@ def integration_ports(r05_spec):
                       evaluator=RuleEvaluator(parts["observer"]),
                       strict_proofs=True)  # a real observation must be one R03 stored for this very attempt
         labels.update(runtime="r05", executor="r05", judge="r03-rule+r05-observation")
+        if parts["viewer_router"] is not None:
+            kwargs["viewer_router"] = parts["viewer_router"]
+            labels["viewer"] = "r05"
     return kwargs, labels, host

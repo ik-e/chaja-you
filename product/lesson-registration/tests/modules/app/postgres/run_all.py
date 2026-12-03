@@ -14,7 +14,7 @@ MODULES = ["test_foundation", "test_lessons", "test_works", "test_accept", "test
            "test_retire", "test_agreements", "test_http", "test_integration", "test_deploy", "test_r02_adapter",
            "test_catalog", "test_expiry", "test_fuzz", "test_rule_evaluator",
            "test_viewer_grant", "test_autoheal",
-           "test_host_services"]
+           "test_host_services", "test_viewer_route"]
 
 
 def main():

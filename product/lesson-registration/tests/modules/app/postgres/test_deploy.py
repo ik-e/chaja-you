@@ -115,6 +115,29 @@ def with_host(host):
     return facade()
 
 
+def with_viewer():
+    from fastapi import APIRouter, WebSocket
+    from fastapi.responses import PlainTextResponse
+
+    def make_router(*, allowed_origin, resolve_owner, authorize_access):
+        router = APIRouter()
+
+        @router.get("/remote/viewer.js")
+        async def script():
+            return PlainTextResponse("// viewer", media_type="text/javascript")
+
+        @router.websocket("/remote/viewer/ws")
+        async def socket(websocket: WebSocket):
+            owner = await resolve_owner(websocket) if websocket.headers.get("origin") == allowed_origin else None
+            if not owner:
+                await websocket.close(code=1008)
+                return
+            await websocket.accept()
+            await websocket.send_json({"owner": owner, "origin": allowed_origin})
+        return router
+    return {**facade(), "viewer_router": make_router}
+
+
 def no_observer():
     return {"runtime": _Part(), "executor": _Part()}
 
@@ -142,6 +165,30 @@ def broken():
             self.assertEqual(out.returncode, 2, (extra, out.stderr[-300:]))
             self.assertNotIn(self.password, out.stdout + out.stderr)
             self.assertNotIn("secret-value-must-not-appear", out.stdout + out.stderr)
+
+    def test_the_r05_viewer_is_mounted_over_a_real_websocket_with_one_screen_origin(self):
+        from websockets.sync.client import connect
+        origin, owner = "http://127.0.0.1:5173", str(uuid4())
+        port = free_port()
+        self.start_server(port, **{"PYTHONPATH": self.r05_env()["PYTHONPATH"], "LR_PORTS": "integration",
+                                   "LR_R05_PORTS": "fake_r05:with_viewer", "LR_ALLOWED_ORIGINS": origin})
+        self.assertEqual(self.call(port, "GET", "/healthz")[1]["ports"]["viewer"], "r05")
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/remote/viewer.js", timeout=5) as r:
+            self.assertEqual((r.status, r.read()), (200, b"// viewer"))
+        with connect(f"ws://127.0.0.1:{port}/remote/viewer/ws", origin=origin,
+                     additional_headers={"X-Mock-Owner": owner}) as ws:
+            self.assertEqual(json.loads(ws.recv()), {"owner": owner, "origin": origin})
+        with self.assertRaises(Exception):  # no mock owner header: the router closes before accepting
+            with connect(f"ws://127.0.0.1:{port}/remote/viewer/ws", origin=origin) as ws:
+                ws.recv()
+
+    def test_the_r05_viewer_refuses_to_start_without_exactly_one_screen_origin(self):
+        for origins in ("", "http://127.0.0.1:5173,http://localhost:5173"):
+            out = run_module("pg_serve", [], self.r05_env(LR_PORTS="integration", LR_R05_PORTS="fake_r05:with_viewer",
+                                                          LR_ALLOWED_ORIGINS=origins))
+            self.assertEqual(out.returncode, 2, (origins, out.stderr[-300:]))
+            self.assertIn("exactly one", out.stderr)
+            self.assertNotIn(self.password, out.stdout + out.stderr)
 
     def test_integration_entry_runs_with_r02_and_r05_ports_and_says_so(self):
         port = free_port()

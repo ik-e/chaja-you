@@ -427,6 +427,20 @@ class PgAuth:
                 raise AppError("AUTH_REQUIRED", "인증이 만료됐거나 사용할 수 없습니다.")
             return {"permitted": True, "access_id": str(access_id), "generation": generation}
 
+    def owns_access(self, owner, access_id, generation):
+        """True only when this exact access (id and generation) belongs to this owner. Never raises.
+
+        R05's viewer router asks it before it attaches a viewer for an owner the service already authenticated; an
+        access of another owner, an unknown id or a different generation all answer False the same way."""
+        try:
+            owner, access_id, generation = _owner_uuid(owner), _uuid(access_id, "access_id"), _int(generation, 1)
+            with self.store.transaction() as conn:
+                self.store.require_owner(conn, owner)
+                return conn.execute("SELECT 1 FROM access_contexts WHERE owner_id=%s AND access_id=%s AND "
+                                    "generation=%s", (owner, access_id, generation)).fetchone() is not None
+        except AppError:
+            return False
+
     def consume_viewer_grant(self, grant, access_id, generation):
         """R05's viewer asks whether the grant a screen presents is real. One use; every failure looks the same.
 
