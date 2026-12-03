@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 E · 모바일 그린 앱 | 차자유 레슨 등록</title>
+<style>
+  :root{
+    --accent:#1F8F4E; --accent-2:#2BB463; --mint:#E6F4EC; --ink:#111; --sub:#6b6b6b; --mute:#a3a3a3; --line:#eeeeee; --sale:#E8402F;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:#eef1ef;color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.01em;display:grid;grid-template-columns:minmax(260px,360px) auto;justify-content:center;gap:56px;align-items:center;padding:40px 24px 120px}
+  /* 왼쪽 설명 패널 */
+  .notes h1{font-family:"Didot","Bodoni 72",serif;font-style:italic;font-size:34px;margin:0}
+  .notes h1 b{color:var(--accent)}
+  .notes .k{font-size:12px;color:var(--accent);font-weight:700;letter-spacing:.06em;margin:22px 0 6px}
+  .notes p{margin:0 0 10px;color:var(--sub);font-size:13px}
+  .tokens{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 6px}
+  .tokens i{display:block;height:38px;border-radius:8px}
+  .tokens span{font-size:10.5px;color:var(--sub)}
+  .notes ul{margin:0;padding-left:18px;color:var(--sub);font-size:12.5px}
+  .notes li{margin-bottom:4px}
+  .mock{display:inline-block;margin-top:14px;background:#111;color:#f5c518;font-size:11.5px;font-weight:700;border-radius:999px;padding:4px 12px}
+  /* 휴대폰 */
+  .phone{width:390px;height:800px;background:#fff;border-radius:46px;box-shadow:0 0 0 10px #111,0 30px 60px rgba(0,0,0,.25);overflow:clip;position:relative;display:flex;flex-direction:column}
+  .sbar{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:13px;font-weight:700;flex:none}
+  .sbar .notch{width:120px;height:30px;background:#111;border-radius:0 0 18px 18px;position:absolute;left:50%;top:0;transform:translateX(-50%)}
+  .appbar{display:flex;align-items:center;gap:10px;padding:6px 18px 10px;flex:none}
+  .appbar .word{font-family:"Didot","Bodoni 72",serif;font-style:italic;font-weight:700;font-size:22px}
+  .appbar .word b{color:var(--accent)}
+  .appbar .ic{margin-left:auto;display:flex;gap:14px;font-size:16px}
+  .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:0 18px;flex:none}
+  .seg button{all:unset;cursor:pointer;text-align:center;font-size:10.5px;color:#aaa;padding-top:7px;border-top:3px solid #e8e8e8}
+  .seg button.done{border-top-color:var(--sage,#b9dcc6);color:var(--accent)}
+  .seg button.on{border-top-color:#111;color:#111;font-weight:800}
+  .seg button:focus-visible{outline:2px solid var(--accent)}
+  .scroll{flex:1;overflow:auto;padding:16px 18px 20px;scroll-behavior:smooth}
+  .scroll h2{margin:4px 0 4px;font-size:21px;letter-spacing:-.03em}
+  .scroll .lead{margin:0 0 14px;color:var(--sub);font-size:12.5px}
+  .cta{flex:none;padding:10px 18px 12px;border-top:1px solid var(--line);background:#fff;display:flex;gap:8px}
+  .cta .p-btn{flex:1;justify-content:center;padding:14px;border-radius:12px;font-size:14.5px}
+  .tabbar{flex:none;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);padding:6px 6px 18px;font-size:10px;color:#999;text-align:center}
+  .tabbar span b{display:block;font-size:17px;color:#bbb;font-weight:400}
+  .tabbar span.on{color:#111;font-weight:800}.tabbar span.on b{color:var(--accent)}
+  /* 공통 부품 (모바일) */
+  .p-field{margin-bottom:14px}
+  .p-field label{display:flex;gap:5px;align-items:center;font-size:12px;font-weight:800;margin-bottom:6px}
+  .p-req{color:var(--sale);font-style:normal}.p-opt{font-size:10.5px;color:var(--mute);font-weight:500}
+  .p-count{margin-left:auto;font-weight:500;color:var(--mute);font-size:11px}
+  .p-field input,.p-field select,.p-field textarea{width:100%;border:0;background:#f5f6f5;border-radius:12px;padding:13px 13px;font:inherit;font-size:14.5px}
+  .p-field input:focus,.p-field select:focus,.p-field textarea:focus{outline:2px solid var(--accent);background:#fff}
+  .p-field.is-err input,.p-field.is-err select,.p-field.is-err textarea{outline:2px solid var(--sale);background:#fff5f4}
+  .p-hint{margin:5px 2px 0;font-size:11px;color:var(--mute)}.p-hint.is-warn{color:var(--sale)}
+  .p-err{margin:4px 2px 0;font-size:11.5px;color:var(--sale);font-weight:700}.p-err:empty{display:none}
+  .p-chip{display:inline-block;font-size:10.5px;padding:3px 9px;border-radius:999px;background:#f1f1f1;color:#666;margin:0 4px 5px 0}
+  .p-chip.is-on{background:var(--accent);color:#fff;font-weight:700}.p-chip.is-warn{background:#fff6d6;color:#7a5b00}
+  .p-alert{border-radius:14px;padding:13px 14px;margin-bottom:14px;font-size:12.5px;background:var(--mint)}
+  .p-alert.is-err{background:#fff2f0}.p-alert.is-warn{background:#fff8e0}
+  .p-alert ul{margin:6px 0;padding-left:16px}.p-alert a{color:var(--sale)}.p-alert p{margin:4px 0}
+  .p-restore-grid{display:grid;gap:8px;margin-top:10px}
+  .p-choice{all:unset;cursor:pointer;background:#fff;border-radius:12px;padding:12px;display:grid;gap:2px;border:1px solid #ecdca0}
+  .p-choice:focus-visible,.p-choice:hover{border-color:#111}.p-choice span{font-size:11px;color:#888}
+  .p-btn{border:1px solid #ddd;background:#fff;color:#111;border-radius:999px;padding:9px 14px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+  .p-btn.is-primary{background:#111;border-color:#111;color:#fff}
+  .p-btn.is-lg{width:100%;justify-content:center;padding:15px;border-radius:14px;background:var(--accent);border-color:var(--accent);font-size:15px}
+  .p-btn:disabled{opacity:.35;cursor:not-allowed}
+  .p-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .p-spin{width:12px;height:12px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .p-login{display:grid;gap:16px}
+  .p-login-win{border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  .p-win-bar{display:flex;gap:5px;align-items:center;padding:8px 12px;background:#111;color:#bbb;font-size:10.5px}
+  .p-win-bar i{width:7px;height:7px;border-radius:50%;background:#555}.p-win-bar span{margin-left:8px}
+  .p-win-body{height:170px;display:grid;place-items:center;color:#aaa;font-size:12.5px;background:#fafafa}
+  .p-login.is-ok .p-win-body{color:var(--accent);font-weight:800;background:var(--mint)}.p-login.is-expired .p-win-body{color:var(--sale);font-weight:800}
+  .p-login h3{font-size:16px;margin:0 0 4px}.p-login p{color:var(--sub);font-size:12.5px;margin:0 0 12px}
+  .p-login .p-btn{width:100%;justify-content:center;padding:13px;border-radius:12px}
+  .p-preview{border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  .p-thumb{height:180px;background:linear-gradient(140deg,#e3f2e8,#9fd0b1);display:grid;place-items:center;color:var(--accent);font-size:11.5px}
+  .p-preview-body{padding:14px}
+  .p-cat{margin:0;font-size:10.5px;color:var(--mute)}.p-preview h4{margin:2px 0 6px;font-size:16px}
+  .p-desc{margin:0 0 10px;font-size:12px;color:var(--sub)}
+  .p-meta{display:flex;gap:14px;margin:0 0 8px}.p-meta dt{font-size:10.5px;color:var(--mute)}.p-meta dd{margin:0;font-weight:800;font-size:13px}
+  .p-ver{margin:0;font-size:11px;color:var(--accent);font-weight:700}
+  .p-check{display:flex;gap:9px;font-size:13px;font-weight:700;margin-bottom:12px;cursor:pointer}
+  .p-check input{width:20px;height:20px;accent-color:var(--accent);margin-top:1px;flex:none}
+  .p-fine{font-size:11px;color:var(--mute);margin:9px 0 0;text-align:center}
+  .vcard{border-radius:18px;padding:18px;color:#fff;background:linear-gradient(140deg,#0f5e33,#2bb463);margin-bottom:12px}
+  .vcard h3{margin:0 0 6px;font-size:18px;line-height:1.35}.vcard p{margin:0;font-size:12px;opacity:.92}
+  .vcard small{display:block;margin-top:12px;font-size:11px;opacity:.85}
+  .vcard.tone-err{background:linear-gradient(140deg,#8f1d12,#e8402f)}.vcard.tone-unknown{background:linear-gradient(140deg,#7a5b00,#f0b623);color:#211800}.vcard.tone-idle{background:#bbb}.vcard.tone-doing{background:linear-gradient(140deg,#111,#3a3a3a)}
+  .p-lines{list-style:none;margin:0 0 12px;padding:0;border-radius:16px;border:1px solid var(--line);overflow:hidden}
+  .p-line{display:grid;grid-template-columns:78px 1fr auto;gap:8px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);font-size:12.5px}
+  .p-line:last-child{border-bottom:0}
+  .p-line-label{font-weight:800;font-size:12px}
+  .p-line-text{color:var(--sub);font-size:12px;grid-column:2;grid-row:1}
+  .p-badge{grid-column:3;grid-row:1;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:#f1f1f1;color:#888}
+  .p-badge.is-ok{background:var(--mint);color:var(--accent)}.p-badge.is-err{background:#ffe5e1;color:var(--sale)}.p-badge.is-unknown{background:#fff3c4;color:#7a5b00}.p-badge.is-doing{background:#111;color:#fff}
+  .p-empty{color:var(--mute);font-size:12.5px}
+  .ractions{display:grid;gap:8px}.ractions .p-btn{justify-content:center;padding:13px;border-radius:12px}
+  .moment{background:#111;color:#fff;border-radius:18px;padding:16px;margin-top:14px}
+  .moment h4{margin:0 0 10px;font-family:"Didot",serif;font-style:italic;font-size:15px}
+  .p-log{list-style:none;margin:0;padding:0;display:flex;gap:8px;overflow:auto}
+  .p-log li{flex:0 0 150px;background:#222;border-radius:12px;padding:10px;font-size:11px;color:#ddd;border-top:3px solid #444}
+  .p-log time{display:block;color:#888;font-size:10px;margin-bottom:4px}
+  .p-log li.is-ok{border-top-color:var(--accent-2)}.p-log li.is-err{border-top-color:var(--sale)}.p-log li.is-warn{border-top-color:#f5c518}
+  .moment .p-empty{color:#888}
+  /* 바텀시트 */
+  .dim{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding:10px 18px 26px;transform:translateY(105%);transition:transform .25s ease,visibility 0s .25s;visibility:hidden;z-index:21;max-height:88%;overflow:auto}
+  .sheet .grab{width:40px;height:5px;border-radius:99px;background:#ddd;margin:0 auto 12px}
+  .sheet h3{margin:0 0 4px;font-size:17px}.sheet .lead{margin:0 0 12px;color:var(--sub);font-size:12px}
+  .open .dim{opacity:1;pointer-events:auto}.open .sheet{transform:none;visibility:visible;transition:transform .25s ease}
+  .p-toast{position:absolute;left:50%;top:96px;transform:translateX(-50%);background:#111;color:#fff;border-radius:999px;padding:9px 16px;font-size:12.5px;z-index:40;white-space:nowrap;max-width:330px;overflow:hidden;text-overflow:ellipsis}
+  .savebar{display:flex;flex-wrap:wrap;margin:-4px 0 12px}
+  @media (max-width:860px){body{grid-template-columns:1fr;justify-items:center}.notes{order:2;max-width:390px}}
+  @media (prefers-reduced-motion:reduce){.sheet,.dim{transition:none}.scroll{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<aside class="notes">
+  <h1>Chaja<b>You</b> app</h1>
+  <p class="k">시안 E · 모바일 재해석</p>
+  <p>레퍼런스 4번과 5번이 같은 사이트였기 때문에, 5번은 같은 디자인 체계(초록·검은 알약·검은 띠)를 강사용 <b>모바일 앱</b>으로 옮겨 다른 사용 맥락을 검토했습니다.</p>
+  <p class="k">토큰</p>
+  <div class="tokens"><div><i style="background:#1F8F4E"></i><span>Green</span></div><div><i style="background:#111"></i><span>Ink</span></div><div><i style="background:#E6F4EC"></i><span>Mint</span></div><div><i style="background:#E8402F"></i><span>Alert</span></div></div>
+  <p class="k">모바일에서 바뀐 점</p>
+  <ul>
+    <li>상단 4칸 진행 막대 + 하단 고정 버튼 1개</li>
+    <li>최종 승인은 바텀시트(체크 1개 + 버튼 1개)</li>
+    <li>결과는 줄별 목록 + 검은 기록 카드</li>
+    <li>로그인 창은 자리만 표시, 아이디 입력칸 없음</li>
+  </ul>
+  <span class="mock">MOCK · 실제 크몽 접수 없음</span>
+</aside>
+
+<div class="phone" id="phone">
+  <div class="sbar"><span>9:41</span><span class="notch" aria-hidden="true"></span><span>● ▮</span></div>
+  <div class="appbar"><span class="word">Chaja<b>You</b></span><span class="ic" aria-hidden="true">⌕ ♡</span></div>
+  <div class="seg" id="seg" role="tablist" aria-label="등록 단계"></div>
+  <div class="scroll" id="scroll">
+    <div data-pane="write"><h2>레슨 작성</h2><p class="lead">필수값을 채우고 확정 저장하세요.</p><div class="savebar" id="savestate"></div><div id="restore"></div><div id="errsum"></div><div id="form"></div></div>
+    <div data-pane="login"><h2>크몽 로그인</h2><p class="lead">크몽 공식 창에서 직접 로그인합니다.</p><div id="login"></div></div>
+    <div data-pane="review"><h2>미리보기</h2><p class="lead">크몽에 올라갈 내용 그대로예요.</p><div id="preview"></div></div>
+    <div data-pane="result"><h2>진행·결과</h2><p class="lead">줄마다 따로 확인합니다.</p><div class="vcard" id="verdict"></div><div id="lines"></div><div class="ractions" id="ractions"></div><div class="moment"><h4>ChajaYou Moment</h4><div id="log"></div></div></div>
+  </div>
+  <div class="cta" id="cta"></div>
+  <nav class="tabbar" aria-label="하단 메뉴"><span><b>⌂</b>홈</span><span><b>☰</b>내 레슨</span><span class="on"><b>＋</b>등록</span><span><b>◎</b>현황</span><span><b>☺</b>마이</span></nav>
+  <div class="dim" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="최종 승인"><div class="grab"></div><h3>최종 승인</h3><p class="lead">로그인은 크몽에서, 승인은 여기서 합니다.</p><div id="approve"></div></div>
+  <div id="toast"></div>
+</div>
+
+<script src="assets/mock-core.js"></script>
+<script src="assets/ui-parts.js"></script>
+<script>
+(function(){
+  var U = ChajaUI, M = ChajaMock, $ = function(id){ return document.getElementById(id); };
+  var store = U.start({ startMin: false });
+  var phone = $("phone");
+  U.bind(phone, store);
+  var lastStep = null;
+  function openSheet(v){ phone.classList.toggle("open", v); if (v) setTimeout(function(){ var c = phone.querySelector('.sheet input'); if (c) c.focus(); }, 260); }
+  phone.addEventListener("click", function(e){
+    if (e.target.closest("[data-close]")) openSheet(false);
+    if (e.target.closest("[data-sheet]")) openSheet(true);
+    var sb = e.target.closest("#seg button"); if (sb) store.go(sb.dataset.step);
+  });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") openSheet(false); });
+
+  store.subscribe(function(s){
+    var idx = store.stepIndex();
+    if (s.step !== "review") phone.classList.remove("open");
+    $("seg").innerHTML = store.STEPS.map(function(st, i){ return '<button role="tab" data-step="' + st.id + '" aria-selected="' + (st.id === s.step) + '" class="' + (st.id === s.step ? "on" : i < idx ? "done" : "") + '">' + st.label + '</button>'; }).join("");
+    document.querySelectorAll("[data-pane]").forEach(function(p){ p.hidden = p.dataset.pane !== s.step; });
+    $("savestate").innerHTML = U.saveStatusHTML(s);
+    $("restore").innerHTML = U.restoreHTML(s);
+    $("errsum").innerHTML = U.errorSummaryHTML(s);
+    U.renderForm($("form"), s);
+    $("login").innerHTML = U.loginHTML(s);
+    $("preview").innerHTML = U.previewHTML(s);
+    $("approve").innerHTML = U.approveHTML(s);
+    var h = M.headline(s);
+    $("verdict").className = "vcard tone-" + h.tone;
+    $("verdict").innerHTML = '<h3>' + M.esc(h.title) + '</h3><p>' + M.esc(h.body) + '</p>' + (s.run ? '<small>요청 key ' + s.run.key + ' · 최신본 v' + s.run.v + '</small>' : "");
+    $("lines").innerHTML = U.linesHTML(s);
+    $("ractions").innerHTML = U.resultActionsHTML(s);
+    $("log").innerHTML = U.logHTML(s, 8);
+    // 하단 고정 버튼: 단계마다 주 행동 하나만 둔다.
+    var cta = {
+      write: '<button class="p-btn" data-action="temp" style="flex:.45">임시저장</button><button class="p-btn is-primary" data-action="confirm" data-next="login">확정 저장 · 다음</button>',
+      login: s.login === "ok" ? '<button class="p-btn is-primary" data-action="go" data-step="review">미리보기 보기</button>' : '<button class="p-btn is-primary" disabled>위에서 로그인을 진행해 주세요</button>',
+      review: '<button class="p-btn" data-action="go" data-step="write" style="flex:.45">수정</button><button class="p-btn is-primary" data-sheet>확인하고 승인하기</button>',
+      result: '<button class="p-btn" data-action="go" data-step="write">레슨으로 돌아가기</button>'
+    }[s.step];
+    $("cta").innerHTML = cta;
+    $("toast").innerHTML = U.toastHTML(s);
+    if (lastStep !== s.step) $("scroll").scrollTop = 0;
+    lastStep = s.step;
+  });
+})();
+</script>
+</body>
+</html>
