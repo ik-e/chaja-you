@@ -198,7 +198,9 @@ class ViewerGrantTests(unittest.TestCase):
         host = PortHost()
         load_r05("fake_r05_host:takes_host", host)
         self.assertEqual(seen, [host])
-        self.assertEqual(set(load_r05("fake_r05_host:no_args", host)), {"runtime", "executor", "observer"})
+        parts = load_r05("fake_r05_host:no_args", host)
+        self.assertEqual(set(parts), {"runtime", "executor", "observer", "viewer_router"})
+        self.assertIsNone(parts["viewer_router"])  # the viewer routes are optional
         self.assertEqual(seen, [host])  # the argument-free factory was not given anything
 
 
