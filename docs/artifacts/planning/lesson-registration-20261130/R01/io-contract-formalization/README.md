@@ -3,6 +3,10 @@
 2026-12-03 · R01 · TASK-058. **V0.4 합성 보완 후보 / 선택 검증 통과 / 공유 계약 채택 아님**.
 기준 [RB-03 상세 설계](https://github.com/ik-e/chaja-you/blob/d81081486b7f14b277c367d5b1fdac882022b247/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/README.md). [정형 통합 원장](io-supplement-index-v02.json)은 선택 참조·담당자 검토·원본 pin·검증 범위의 단일 진입점이다. 기존 CURRENT, 채택 공통 정책, RB-03 및 승인된 독립 구현 범위를 우선한다.
 
+## 최신 전체 합성 재검토 (V0.5)
+
+[합성 후보](FINAL-COMPOSITION-V05.md) · [교차 관계](final-composition-v05.json) · [검증](final-composition-validation-v05.json). V04 역사 검증 재실행 및 신규 cross-layer 반례/정상 검사 통과. READ dispatch/근거, UNKNOWN occurrence, 현재 APPLIED, claim resolution, 종료/dispatch closure의 정확 제약. 기존 V03 shape/relations, V04, PX/MB와 함께 읽으며 RB-03 우선. 실제 resolver/DB/runtime/IF/최소성 미완료; 채택 전.
+
 ## 최신 미연결 계약 및 구조 필요성 검토 (V0.1)
 
 [검토 보고서](STRUCTURE-HANDOFF-REVIEW-V01.md) · [미연결 handoff](missing-handoffs-v01.json) · [구조/97 필드 원장](structure-necessity-review-v01.json) · [검증](structure-handoff-validation-v01.json). 8개 의미 경계 보완 후보, 기존 구조 전수 inventory, 11개 명시 reader 공백 및 account restriction writer 누락 확인. 논리 역할 유지, 물리 최소성/실제 권한·동시성·IF 합의 미완료. RB-03 우선; 신규 API/DB 구조/활성 정책 없음.
