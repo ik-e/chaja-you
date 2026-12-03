@@ -72,11 +72,15 @@ def case(name, description, values):
 
 def main():
     valid = dev.fixtures()["kmong"]["cases"]["I2"]["output"]["values"]
-    minutes = copy.deepcopy(valid)
-    minutes["packages"][0]["minutes_per_session"] = 60
+    allowed = next(e for k, e in Knowledge()._entries.items() if k[0] == "kmong")["fixture_rules"]["minutes"]
+    bad = next(m for m in (50, 20, 555, 7) if m not in allowed)  # a session time this profile does not allow
+    minutes, sixty = copy.deepcopy(valid), copy.deepcopy(valid)
+    minutes["packages"][0]["minutes_per_session"] = bad
+    sixty["packages"][0]["minutes_per_session"] = 60
     missing = {k: v for k, v in valid.items() if k not in ("packages", "region")}
     cases = [case("valid", "R02의 합성 정상 값 전체를 사용자 답변으로 입력", valid),
-             case("session_time_60", "회당 60분(허용 목록에 없음): R02·R03 합의 사례(ACK 46c731a7)", minutes),
+             case("session_time_not_allowed", f"회당 {bad}분: 현재 프로필의 허용 목록에 없는 값(회당 시간 칸을 짚는 오류 사례, ACK 46c731a7)", minutes),
+             case("session_time_60", "회당 60분: 실제 크몽에서는 정상 값. 현재 프로필이 허용하는지는 결과(ready, issues)로 확인", sixty),
              case("missing_packages", "요금제(packages)와 지역(region) 답변이 없음", missing)]
     head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip()
     OUT.write_text(json.dumps({

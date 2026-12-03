@@ -1,6 +1,6 @@
 {
   "purpose": "IF-03 대조 자료: 같은 합성 입력에서 R03→R02 요청, R02 결과, R03 매핑 출력을 나란히 보여 줌",
-  "r03_commit": "eed6f11a8df53f85304ec7c43dea80ee71427083",
+  "r03_commit": "cf375b0c9cb1f740a550867e6fc81e66a08d4f15",
   "synthetic_only": true,
   "cases": [
     {
@@ -555,8 +555,575 @@
       }
     },
     {
+      "case": "session_time_not_allowed",
+      "description": "회당 50분: 현재 프로필의 허용 목록에 없는 값(회당 시간 칸을 짚는 오류 사례, ACK 46c731a7)",
+      "r03_input": {
+        "lesson_latest": {
+          "lesson.title": {
+            "presence": "VALUE",
+            "value": "합성 피아노 레슨"
+          },
+          "lesson.price": {
+            "presence": "VALUE",
+            "value": 200000
+          },
+          "lesson.summary": {
+            "presence": "CLEAR"
+          }
+        },
+        "work_answers": {
+          "platform.title": {
+            "presence": "VALUE",
+            "value": "합성 음악 레슨 안내 제목"
+          },
+          "platform.category_path": {
+            "presence": "VALUE",
+            "value": [
+              "lesson",
+              "music",
+              "vocal_mock"
+            ]
+          },
+          "platform.description": {
+            "presence": "VALUE",
+            "value": "합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. "
+          },
+          "platform.recruitment": {
+            "presence": "VALUE",
+            "value": "individual"
+          },
+          "platform.delivery": {
+            "presence": "VALUE",
+            "value": "offline"
+          },
+          "platform.region": {
+            "presence": "VALUE",
+            "value": {
+              "region_key": "mock_region",
+              "district_key": "mock_district",
+              "detail_address": "합성 작업실 주소",
+              "public_scope_confirmed": true
+            }
+          },
+          "platform.main_images": {
+            "presence": "VALUE",
+            "value": [
+              {
+                "asset_id": "synthetic-image",
+                "digest": "845c28a150885b6b3c3318a0dc2ed38c49bbcdce57bc2146d2d2e459e39b19e7",
+                "mime": "image/png",
+                "bytes": 118,
+                "width": 652,
+                "height": 488,
+                "rights_confirmed": true
+              }
+            ]
+          },
+          "platform.process": {
+            "presence": "VALUE",
+            "value": "합성 수업 절차 안내입니다. 합성 수업 절차 안내입니다. 합성 수업 절차 안내입니다. 합성 수업 절차 안내입니다. 합성 수업 절차 안내입니다. 합성 수업 절차 안내입니다. "
+          },
+          "platform.preparation": {
+            "presence": "VALUE",
+            "value": "필수 준비물은 없습니다. 참고곡은 선택입니다. 필수 준비물은 없습니다. 참고곡은 선택입니다. 필수 준비물은 없습니다. 참고곡은 선택입니다. 필수 준비물은 없습니다. 참고곡은 선택입니다. "
+          },
+          "platform.packages": {
+            "presence": "VALUE",
+            "value": [
+              {
+                "tier": "STANDARD",
+                "title": "합성 요금제 0",
+                "description": "합성 요금제 설명",
+                "amount_vat_included_krw": 250000,
+                "work_days": 14,
+                "revision_count": 0,
+                "minutes_per_session": 50,
+                "sessions": 4,
+                "period": "month"
+              },
+              {
+                "tier": "DELUXE",
+                "title": "합성 요금제 1",
+                "description": "합성 요금제 설명",
+                "amount_vat_included_krw": 400000,
+                "work_days": 14,
+                "revision_count": 0,
+                "minutes_per_session": 180,
+                "sessions": 4,
+                "period": "month"
+              },
+              {
+                "tier": "PREMIUM",
+                "title": "합성 요금제 2",
+                "description": "합성 요금제 설명",
+                "amount_vat_included_krw": 500000,
+                "work_days": 14,
+                "revision_count": 0,
+                "minutes_per_session": 270,
+                "sessions": 4,
+                "period": "month"
+              }
+            ]
+          }
+        }
+      },
+      "r03_sends_to_r02": {
+        "source": {
+          "source_id": "source-r1",
+          "raw_text": "lesson.price: 200000\nlesson.title: 합성 피아노 레슨",
+          "asset_refs": [],
+          "created_at": "2026-12-03T00:00:00Z"
+        },
+        "profile": {
+          "ref": {
+            "platform": "kmong",
+            "object_kind": "service_listing",
+            "version": "mock.v2",
+            "environment": "mock",
+            "digest": "56bcb6102693a912ea50751f7a9ac31d6faad04683cc8cfb9d149456d621ef1e"
+          },
+          "fields": [
+            "title",
+            "category_path",
+            "description",
+            "recruitment",
+            "delivery",
+            "region",
+            "main_images",
+            "process",
+            "preparation",
+            "packages"
+          ],
+          "note": "full profile omitted here; it is R02's pinned profile"
+        },
+        "answers": [
+          {
+            "answer_id": "answer-category_path",
+            "field": "/category_path",
+            "value": [
+              "lesson",
+              "music",
+              "vocal_mock"
+            ]
+          },
+          {
+            "answer_id": "answer-delivery",
+            "field": "/delivery",
+            "value": "offline"
+          },
+          {
+            "answer_id": "answer-description",
+            "field": "/description",
+            "value": "합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. "
+          },
+          {
+            "answer_id": "answer-main_images",
+            "field": "/main_images",
+            "value": [
+              {
+                "asset_id": "synthetic-image",
+                "digest": "845c28a150885b6b3c3318a0dc2ed38c49bbcdce57bc2146d2d2e459e39b19e7",
+                "mime": "image/png",
+                "bytes": 118,
+                "width": 652,
+                "height": 488,
+                "rights_confirmed": true
+              }
+            ]
+          },
+          {
+            "answer_id": "answer-packages",
+            "field": "/packages",
+            "value": [
+              {
+                "tier": "STANDARD",
+                "title": "합성 요금제 0",
+                "description": "합성 요금제 설명",
+                "amount_vat_included_krw": 250000,
+                "work_days": 14,
+                "revision_count": 0,
+                "minutes_per_session": 50,
+                "sessions": 4,
+                "period": "month"
+              },
+              {
+                "tier": "DELUXE",
+                "title": "합성 요금제 1",
+                "description": "합성 요금제 설명",
+                "amount_vat_included_krw": 400000,
+                "work_days": 14,
+                "revision_count": 0,
+                "minutes_per_session": 180,
+                "sessions": 4,
+                "period": "month"
+              },
+              {
+                "tier": "PREMIUM",
+                "title": "합성 요금제 2",
+                "description": "합성 요금제 설명",
+                "amount_vat_included_krw": 500000,
+                "work_days": 14,
+                "revision_count": 0,
+                "minutes_per_session": 270,
+                "sessions": 4,
+                "period": "month"
+              }
+            ]
+          },
+          {
+            "answer_id": "answer-preparation",
+            "field": "/preparation",
+            "value": "필수 준비물은 없습니다. 참고곡은 선택입니다. 필수 준비물은 없습니다. 참고곡은 선택입니다. 필수 준비물은 없습니다. 참고곡은 선택입니다. 필수 준비물은 없습니다. 참고곡은 선택입니다. "
+          },
+          {
+            "answer_id": "answer-process",
+            "field": "/process",
+            "value": "합성 수업 절차 안내입니다. 합성 수업 절차 안내입니다. 합성 수업 절차 안내입니다. 합성 수업 절차 안내입니다. 합성 수업 절차 안내입니다. 합성 수업 절차 안내입니다. "
+          },
+          {
+            "answer_id": "answer-recruitment",
+            "field": "/recruitment",
+            "value": "individual"
+          },
+          {
+            "answer_id": "answer-region",
+            "field": "/region",
+            "value": {
+              "region_key": "mock_region",
+              "district_key": "mock_district",
+              "detail_address": "합성 작업실 주소",
+              "public_scope_confirmed": true
+            }
+          },
+          {
+            "answer_id": "answer-title",
+            "field": "/title",
+            "value": "합성 음악 레슨 안내 제목"
+          }
+        ]
+      },
+      "r02_returns": {
+        "ready": false,
+        "values": {
+          "title": "합성 음악 레슨 안내 제목",
+          "category_path": [
+            "lesson",
+            "music",
+            "vocal_mock"
+          ],
+          "description": "합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. ",
+          "recruitment": "individual",
+          "delivery": "offline",
+          "region": {
+            "region_key": "mock_region",
+            "district_key": "mock_district",
+            "detail_address": "합성 작업실 주소",
+            "public_scope_confirmed": true
+          },
+          "main_images": [
+            {
+              "asset_id": "synthetic-image",
+              "digest": "845c28a150885b6b3c3318a0dc2ed38c49bbcdce57bc2146d2d2e459e39b19e7",
+              "mime": "image/png",
+              "bytes": 118,
+              "width": 652,
+              "height": 488,
+              "rights_confirmed": true
+            }
+          ],
+          "process": "합성 수업 절차 안내입니다. 합성 수업 절차 안내입니다. 합성 수업 절차 안내입니다. 합성 수업 절차 안내입니다. 합성 수업 절차 안내입니다. 합성 수업 절차 안내입니다. ",
+          "preparation": "필수 준비물은 없습니다. 참고곡은 선택입니다. 필수 준비물은 없습니다. 참고곡은 선택입니다. 필수 준비물은 없습니다. 참고곡은 선택입니다. 필수 준비물은 없습니다. 참고곡은 선택입니다. ",
+          "packages": [
+            {
+              "tier": "STANDARD",
+              "title": "합성 요금제 0",
+              "description": "합성 요금제 설명",
+              "amount_vat_included_krw": 250000,
+              "work_days": 14,
+              "revision_count": 0,
+              "minutes_per_session": 50,
+              "sessions": 4,
+              "period": "month"
+            },
+            {
+              "tier": "DELUXE",
+              "title": "합성 요금제 1",
+              "description": "합성 요금제 설명",
+              "amount_vat_included_krw": 400000,
+              "work_days": 14,
+              "revision_count": 0,
+              "minutes_per_session": 180,
+              "sessions": 4,
+              "period": "month"
+            },
+            {
+              "tier": "PREMIUM",
+              "title": "합성 요금제 2",
+              "description": "합성 요금제 설명",
+              "amount_vat_included_krw": 500000,
+              "work_days": 14,
+              "revision_count": 0,
+              "minutes_per_session": 270,
+              "sessions": 4,
+              "period": "month"
+            }
+          ]
+        },
+        "facts": [
+          {
+            "fact_id": "answer-e46b5a5dd81dbd751c9f",
+            "path": "/title",
+            "value": "합성 음악 레슨 안내 제목",
+            "origin": {
+              "kind": "answer",
+              "ref": "answer-title",
+              "locator": "/title"
+            }
+          },
+          {
+            "fact_id": "answer-d31170a86452d39d1e16",
+            "path": "/category_path",
+            "value": [
+              "lesson",
+              "music",
+              "vocal_mock"
+            ],
+            "origin": {
+              "kind": "answer",
+              "ref": "answer-category_path",
+              "locator": "/category_path"
+            }
+          },
+          {
+            "fact_id": "answer-6d1c5ef59f0239d38c02",
+            "path": "/description",
+            "value": "합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. 합성 테스트 수업 내용입니다. ",
+            "origin": {
+              "kind": "answer",
+              "ref": "answer-description",
+              "locator": "/description"
+            }
+          },
+          {
+            "fact_id": "answer-936cb05e47093a0f64ac",
+            "path": "/recruitment",
+            "value": "individual",
+            "origin": {
+              "kind": "answer",
+              "ref": "answer-recruitment",
+              "locator": "/recruitment"
+            }
+          },
+          {
+            "fact_id": "answer-cf8d23f47c67ad25ae8b",
+            "path": "/delivery",
+            "value": "offline",
+            "origin": {
+              "kind": "answer",
+              "ref": "answer-delivery",
+              "locator": "/delivery"
+            }
+          },
+          {
+            "fact_id": "answer-7946ae46ab6c7f8cbdca",
+            "path": "/region",
+            "value": {
+              "region_key": "mock_region",
+              "district_key": "mock_district",
+              "detail_address": "합성 작업실 주소",
+              "public_scope_confirmed": true
+            },
+            "origin": {
+              "kind": "answer",
+              "ref": "answer-region",
+              "locator": "/region"
+            }
+          },
+          {
+            "fact_id": "answer-07b3a82168dfd16ed834",
+            "path": "/main_images",
+            "value": [
+              {
+                "asset_id": "synthetic-image",
+                "digest": "845c28a150885b6b3c3318a0dc2ed38c49bbcdce57bc2146d2d2e459e39b19e7",
+                "mime": "image/png",
+                "bytes": 118,
+                "width": 652,
+                "height": 488,
+                "rights_confirmed": true
+              }
+            ],
+            "origin": {
+              "kind": "answer",
+              "ref": "answer-main_images",
+              "locator": "/main_images"
+            }
+          },
+          {
+            "fact_id": "answer-7404e8e39155e0396ead",
+            "path": "/process",
+            "value": "합성 수업 절차 안내입니다. 합성 수업 절차 안내입니다. 합성 수업 절차 안내입니다. 합성 수업 절차 안내입니다. 합성 수업 절차 안내입니다. 합성 수업 절차 안내입니다. ",
+            "origin": {
+              "kind": "answer",
+              "ref": "answer-process",
+              "locator": "/process"
+            }
+          },
+          {
+            "fact_id": "answer-7cee81331ab8664b8caf",
+            "path": "/preparation",
+            "value": "필수 준비물은 없습니다. 참고곡은 선택입니다. 필수 준비물은 없습니다. 참고곡은 선택입니다. 필수 준비물은 없습니다. 참고곡은 선택입니다. 필수 준비물은 없습니다. 참고곡은 선택입니다. ",
+            "origin": {
+              "kind": "answer",
+              "ref": "answer-preparation",
+              "locator": "/preparation"
+            }
+          },
+          {
+            "fact_id": "answer-02fe33adb3e0ce4d6216",
+            "path": "/packages",
+            "value": [
+              {
+                "tier": "STANDARD",
+                "title": "합성 요금제 0",
+                "description": "합성 요금제 설명",
+                "amount_vat_included_krw": 250000,
+                "work_days": 14,
+                "revision_count": 0,
+                "minutes_per_session": 50,
+                "sessions": 4,
+                "period": "month"
+              },
+              {
+                "tier": "DELUXE",
+                "title": "합성 요금제 1",
+                "description": "합성 요금제 설명",
+                "amount_vat_included_krw": 400000,
+                "work_days": 14,
+                "revision_count": 0,
+                "minutes_per_session": 180,
+                "sessions": 4,
+                "period": "month"
+              },
+              {
+                "tier": "PREMIUM",
+                "title": "합성 요금제 2",
+                "description": "합성 요금제 설명",
+                "amount_vat_included_krw": 500000,
+                "work_days": 14,
+                "revision_count": 0,
+                "minutes_per_session": 270,
+                "sessions": 4,
+                "period": "month"
+              }
+            ],
+            "origin": {
+              "kind": "answer",
+              "ref": "answer-packages",
+              "locator": "/packages"
+            }
+          }
+        ],
+        "issues": [
+          {
+            "issue_id": "invalid-mock-e99b58f85904a3883e1a",
+            "field": "/packages/0/minutes_per_session",
+            "code": "invalid",
+            "message": "회당 수업 시간을 확인해 주세요.",
+            "blocking": true
+          }
+        ],
+        "provenance": [
+          {
+            "field": "/title",
+            "kind": "user_choice",
+            "fact_refs": [
+              "answer-e46b5a5dd81dbd751c9f"
+            ]
+          },
+          {
+            "field": "/category_path",
+            "kind": "user_choice",
+            "fact_refs": [
+              "answer-d31170a86452d39d1e16"
+            ]
+          },
+          {
+            "field": "/description",
+            "kind": "user_choice",
+            "fact_refs": [
+              "answer-6d1c5ef59f0239d38c02"
+            ]
+          },
+          {
+            "field": "/recruitment",
+            "kind": "user_choice",
+            "fact_refs": [
+              "answer-936cb05e47093a0f64ac"
+            ]
+          },
+          {
+            "field": "/delivery",
+            "kind": "user_choice",
+            "fact_refs": [
+              "answer-cf8d23f47c67ad25ae8b"
+            ]
+          },
+          {
+            "field": "/region",
+            "kind": "user_choice",
+            "fact_refs": [
+              "answer-7946ae46ab6c7f8cbdca"
+            ]
+          },
+          {
+            "field": "/main_images",
+            "kind": "user_choice",
+            "fact_refs": [
+              "answer-07b3a82168dfd16ed834"
+            ]
+          },
+          {
+            "field": "/process",
+            "kind": "user_choice",
+            "fact_refs": [
+              "answer-7404e8e39155e0396ead"
+            ]
+          },
+          {
+            "field": "/preparation",
+            "kind": "user_choice",
+            "fact_refs": [
+              "answer-7cee81331ab8664b8caf"
+            ]
+          },
+          {
+            "field": "/packages",
+            "kind": "user_choice",
+            "fact_refs": [
+              "answer-02fe33adb3e0ce4d6216"
+            ]
+          }
+        ]
+      },
+      "r03_maps_to": {
+        "ready": false,
+        "issues": [
+          {
+            "code": "invalid",
+            "field_path": "/packages/0/minutes_per_session",
+            "blocking": true,
+            "field_key": "platform.packages",
+            "gate": "INFORMATION"
+          }
+        ],
+        "has_latest_basis": false,
+        "prepared_values_equal_r02_values": true
+      }
+    },
+    {
       "case": "session_time_60",
-      "description": "회당 60분(허용 목록에 없음): R02·R03 합의 사례(ACK 46c731a7)",
+      "description": "회당 60분: 실제 크몽에서는 정상 값. 현재 프로필이 허용하는지는 결과(ready, issues)로 확인",
       "r03_input": {
         "lesson_latest": {
           "lesson.title": {

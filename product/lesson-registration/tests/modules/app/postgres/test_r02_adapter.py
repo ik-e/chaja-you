@@ -32,6 +32,13 @@ import jsonschema  # noqa: E402
 from starlette.testclient import TestClient  # noqa: E402
 
 
+def bad_minutes():
+    """A session time the current profile does not allow, whichever list R02's profile carries today."""
+    entry = next(e for k, e in Knowledge()._entries.items() if k[0] == "kmong")
+    allowed = entry["fixture_rules"]["minutes"]
+    return next(m for m in (50, 20, 555, 7) if m not in allowed)
+
+
 class NoModel:
     """Fixed fake extractor: no model call, no extracted candidates. Every value comes from the instructor."""
 
@@ -149,8 +156,9 @@ class R02AdapterTests(unittest.TestCase):
         self.assertEqual(prep["answers"]["platform.packages"]["value"][0]["minutes_per_session"], 60)
 
     def test_real_provider_blocks_an_unlisted_session_time_and_keeps_the_value(self):
+        bad = bad_minutes()  # 60 while the old profile is in force, 50 once R02's 15-minute list is applied
         values = copy.deepcopy(self.values)
-        values["packages"][0]["minutes_per_session"] = 60
+        values["packages"][0]["minutes_per_session"] = bad
         works = self.works(PreparationProvider(contract.catalog(), NoModel()))
         work_id, goal = self.create(works)
         goal = self.answer(works, work_id, goal, values)
@@ -164,7 +172,7 @@ class R02AdapterTests(unittest.TestCase):
                          ([], "NOT_READY"))  # blocked before approval
         with self.store.transaction() as conn:
             row = conn.execute("SELECT selection FROM works WHERE work_id=%s", (work_id,)).fetchone()
-        self.assertEqual(row["selection"]["goals"][0]["prep"]["prepared"]["packages"][0]["minutes_per_session"], 60)
+        self.assertEqual(row["selection"]["goals"][0]["prep"]["prepared"]["packages"][0]["minutes_per_session"], bad)
 
     def test_ready_values_bind_into_the_approval_and_are_frozen(self):
         works = self.works(PreparationProvider(contract.catalog(), NoModel()))
@@ -208,8 +216,9 @@ class R02AdapterTests(unittest.TestCase):
     def test_acked_pricing_error_scope_reaches_the_http_response(self):
         """R02 ACK: field_key platform.packages; field_path as the module returns it (/packages or
         /packages/{n}/minutes_per_session); blocking=true, gate=INFORMATION; the instructor's input is kept."""
+        bad = bad_minutes()
         values = copy.deepcopy(self.values)
-        values["packages"][0]["minutes_per_session"] = 60
+        values["packages"][0]["minutes_per_session"] = bad
         services = build_services(self.dsn, preparer=R02PreparationAdapter(
             PreparationProvider(contract.catalog(), NoModel()), self.knowledge), registry=MockRegistry())
         client = TestClient(build_app(services), base_url="http://127.0.0.1", client=("127.0.0.1", 50000))
@@ -244,8 +253,8 @@ class R02AdapterTests(unittest.TestCase):
         with self.store.transaction() as conn:  # the instructor's input is kept as typed
             row = conn.execute("SELECT selection FROM works WHERE work_id=%s", (work_id,)).fetchone()
         prep = row["selection"]["goals"][0]["prep"]
-        self.assertEqual(prep["answers"]["platform.packages"]["value"][0]["minutes_per_session"], 60)
-        self.assertEqual(prep["prepared"]["packages"][0]["minutes_per_session"], 60)
+        self.assertEqual(prep["answers"]["platform.packages"]["value"][0]["minutes_per_session"], bad)
+        self.assertEqual(prep["prepared"]["packages"][0]["minutes_per_session"], bad)
 
     # ---- failures and limits ----
     def test_module_failures_become_typed_errors_and_create_nothing(self):
