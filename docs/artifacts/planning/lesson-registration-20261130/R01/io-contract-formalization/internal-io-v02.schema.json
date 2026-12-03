@@ -1,0 +1,3706 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:chaja-you:r01:internal-io:candidate:v02",
+  "title": "Composition-reviewed candidate internal IO; RB-03 unchanged",
+  "$defs": {
+    "OwnerContext": {
+      "type": "object",
+      "properties": {
+        "owner_id": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+        },
+        "authority_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        }
+      },
+      "required": [
+        "owner_id",
+        "authority_ref"
+      ],
+      "additionalProperties": false,
+      "description": "Trusted server-side current OWN or accepted-work authority reference; not a bearer or client-provided owner. Current authority must be revalidated."
+    },
+    "GoalScope": {
+      "type": "object",
+      "properties": {
+        "owner_id": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+        },
+        "environment": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Environment"
+        },
+        "work_id": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+        },
+        "goal_id": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+        },
+        "selection_change_no": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "owner_id",
+        "environment",
+        "work_id",
+        "goal_id",
+        "selection_change_no"
+      ],
+      "additionalProperties": false
+    },
+    "RuleKey": {
+      "type": "object",
+      "properties": {
+        "platform_id": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Platform"
+        },
+        "goal_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "operation": {
+          "type": "string",
+          "enum": [
+            "REGISTER",
+            "UPDATE",
+            "DELETE",
+            "READ"
+          ]
+        },
+        "environment": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Environment"
+        }
+      },
+      "required": [
+        "platform_id",
+        "goal_key",
+        "operation",
+        "environment"
+      ],
+      "additionalProperties": false
+    },
+    "RuleBundle": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/RuleKey"
+        },
+        "profile": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/ProfileIdentity"
+        },
+        "rule_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "manifest_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "condition_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "completion_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "capability": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/CapabilityView"
+        }
+      },
+      "required": [
+        "key",
+        "profile",
+        "rule_ref",
+        "manifest_ref",
+        "condition_ref",
+        "completion_ref",
+        "capability"
+      ],
+      "additionalProperties": false,
+      "description": "Pinned existing rule and predicate references, not duplicated catalog or permission. Known HOLD remains held. References require trusted dereference."
+    },
+    "I1Request": {
+      "$ref": "#/$defs/RuleKey"
+    },
+    "I1Response": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "RESOLVED"
+            },
+            "bundle": {
+              "$ref": "#/$defs/RuleBundle"
+            }
+          },
+          "required": [
+            "kind",
+            "bundle"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "UNRESOLVED"
+            },
+            "key": {
+              "$ref": "#/$defs/RuleKey"
+            },
+            "problem": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Problem"
+            }
+          },
+          "required": [
+            "kind",
+            "key",
+            "problem"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "LatestSource": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "requirement": {
+              "const": "REQUIRED"
+            },
+            "lesson_id": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+            },
+            "latest": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/LatestContent"
+            }
+          },
+          "required": [
+            "requirement",
+            "lesson_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "requirement": {
+              "const": "NOT_REQUIRED"
+            }
+          },
+          "required": [
+            "requirement"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "requirement": {
+              "const": "UNVERIFIED"
+            }
+          },
+          "required": [
+            "requirement"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "MaterialProof": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/MaterialView"
+        },
+        "rights_proof_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "material",
+        "rights_proof_refs"
+      ],
+      "additionalProperties": false
+    },
+    "I2Request": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "$ref": "#/$defs/GoalScope"
+        },
+        "authority": {
+          "$ref": "#/$defs/OwnerContext"
+        },
+        "selection": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_goal_selection"
+        },
+        "rule": {
+          "$ref": "#/$defs/RuleBundle"
+        },
+        "source": {
+          "$ref": "#/$defs/LatestSource"
+        },
+        "current_preparation": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_preparation"
+        },
+        "edit": {
+          "allOf": [
+            {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/GoalEdit"
+            },
+            {
+              "properties": {
+                "action": {
+                  "const": "CHANGE"
+                }
+              },
+              "required": [
+                "action"
+              ]
+            }
+          ]
+        },
+        "material_proofs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MaterialProof"
+          },
+          "minItems": 0
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "comparison": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/ComparisonProjection"
+        }
+      },
+      "required": [
+        "scope",
+        "authority",
+        "selection",
+        "rule",
+        "source",
+        "material_proofs",
+        "evidence_refs"
+      ],
+      "additionalProperties": false,
+      "description": "Read-only exact source, rule, scope, material and optional current preparation/explicit W02 edit. No fake prior preparation token; source not required for information-free goals. Original relevant preparation basis may be reused across unrelated LATEST revision only with trusted current equivalence proof; never relabel old origin without recomputation."
+    },
+    "PreparedValues": {
+      "type": "object",
+      "properties": {
+        "apply_values": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/InputFields"
+        },
+        "provenance": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/PreparationOrigins"
+        },
+        "field_requirements": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/FieldRequirement"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/PreparationIssue"
+          },
+          "minItems": 0
+        },
+        "ready": {
+          "type": "boolean"
+        },
+        "eligible": {
+          "type": "boolean"
+        },
+        "latest_basis": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/LatestBasis"
+        },
+        "prep_token": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+        }
+      },
+      "required": [
+        "apply_values",
+        "field_requirements",
+        "issues",
+        "ready",
+        "eligible"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "apply_values": {
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "apply_values"
+            ]
+          },
+          "then": {
+            "required": [
+              "provenance",
+              "prep_token"
+            ],
+            "properties": {
+              "provenance": {
+                "minProperties": 1
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "provenance"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "latest_basis"
+            ]
+          },
+          "then": {
+            "required": [
+              "prep_token"
+            ]
+          }
+        }
+      ]
+    },
+    "I2Response": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "EVALUATED"
+            },
+            "scope": {
+              "$ref": "#/$defs/GoalScope"
+            },
+            "values": {
+              "$ref": "#/$defs/PreparedValues"
+            },
+            "review": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/ReviewView"
+            }
+          },
+          "required": [
+            "kind",
+            "scope",
+            "values"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "REJECTED_INPUT"
+            },
+            "scope": {
+              "$ref": "#/$defs/GoalScope"
+            },
+            "problem": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Problem"
+            }
+          },
+          "required": [
+            "kind",
+            "scope",
+            "problem"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ReviewRequest": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "$ref": "#/$defs/GoalScope"
+        },
+        "rule": {
+          "$ref": "#/$defs/RuleBundle"
+        },
+        "preparation": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_preparation"
+        },
+        "comparison": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/ComparisonProjection"
+        },
+        "official_preview_proof": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/QueryReceipt"
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "scope",
+        "rule",
+        "preparation",
+        "evidence_refs"
+      ],
+      "additionalProperties": false,
+      "description": "Derived review from exact canonical preparation candidate/current stored view; qualified rule/effect/impact/consent/answer data supplied by existing AC03/04/05/06 coordination. Not a separate durable record or mandatory roundtrip."
+    },
+    "ReviewResponse": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "PROJECTED"
+            },
+            "scope": {
+              "$ref": "#/$defs/GoalScope"
+            },
+            "review": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/ReviewView"
+            }
+          },
+          "required": [
+            "kind",
+            "scope",
+            "review"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "REJECTED_INPUT"
+            },
+            "scope": {
+              "$ref": "#/$defs/GoalScope"
+            },
+            "problem": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Problem"
+            }
+          },
+          "required": [
+            "kind",
+            "scope",
+            "problem"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "I3Request": {
+      "type": "object",
+      "properties": {
+        "authority": {
+          "$ref": "#/$defs/OwnerContext"
+        },
+        "request": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/AuthRequest"
+        }
+      },
+      "required": [
+        "authority",
+        "request"
+      ],
+      "additionalProperties": false
+    },
+    "I3Response": {
+      "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/AuthResponse"
+    },
+    "RuntimeAuthRequest": {
+      "type": "object",
+      "properties": {
+        "authority": {
+          "$ref": "#/$defs/OwnerContext"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "OPEN",
+            "FINISH",
+            "REFRESH",
+            "CLOSE"
+          ]
+        },
+        "access_id": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "platform_id": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Platform"
+        },
+        "environment": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Environment"
+        },
+        "scope": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_access_scope"
+        },
+        "command_ref": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+        },
+        "authorization_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "authority",
+        "action",
+        "access_id",
+        "generation",
+        "platform_id",
+        "environment",
+        "scope",
+        "command_ref",
+        "authorization_refs"
+      ],
+      "additionalProperties": false,
+      "description": "Fresh authorized runtime operation only; STATUS and replay stay outside runtime. No credential or grant."
+    },
+    "EvidenceCandidate": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "ACCESS"
+            },
+            "source": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_record_source"
+            },
+            "scope": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_record_scope"
+            },
+            "correlation": {
+              "allOf": [
+                {
+                  "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_correlation"
+                },
+                {
+                  "required": [
+                    "occurrence_id"
+                  ]
+                }
+              ]
+            },
+            "occurred_at": {
+              "oneOf": [
+                {
+                  "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Timestamp"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "facts": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_facts_ACCESS"
+            },
+            "proof_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "scope",
+            "correlation",
+            "occurred_at",
+            "facts",
+            "proof_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "IDENTITY"
+            },
+            "source": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_record_source"
+            },
+            "scope": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_record_scope"
+            },
+            "correlation": {
+              "allOf": [
+                {
+                  "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_correlation"
+                },
+                {
+                  "required": [
+                    "occurrence_id"
+                  ]
+                }
+              ]
+            },
+            "occurred_at": {
+              "oneOf": [
+                {
+                  "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Timestamp"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "facts": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_facts_IDENTITY"
+            },
+            "proof_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "scope",
+            "correlation",
+            "occurred_at",
+            "facts",
+            "proof_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "CLEANUP"
+            },
+            "source": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_record_source"
+            },
+            "scope": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_record_scope"
+            },
+            "correlation": {
+              "allOf": [
+                {
+                  "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_correlation"
+                },
+                {
+                  "required": [
+                    "occurrence_id"
+                  ]
+                }
+              ]
+            },
+            "occurred_at": {
+              "oneOf": [
+                {
+                  "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Timestamp"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "facts": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_facts_CLEANUP"
+            },
+            "proof_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "scope",
+            "correlation",
+            "occurred_at",
+            "facts",
+            "proof_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "ATTEMPT"
+            },
+            "source": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_record_source"
+            },
+            "scope": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_record_scope"
+            },
+            "correlation": {
+              "allOf": [
+                {
+                  "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_correlation"
+                },
+                {
+                  "required": [
+                    "occurrence_id"
+                  ]
+                }
+              ]
+            },
+            "occurred_at": {
+              "oneOf": [
+                {
+                  "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Timestamp"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "facts": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_facts_ATTEMPT"
+            },
+            "proof_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "scope",
+            "correlation",
+            "occurred_at",
+            "facts",
+            "proof_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "QUERY"
+            },
+            "source": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_record_source"
+            },
+            "scope": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_record_scope"
+            },
+            "correlation": {
+              "allOf": [
+                {
+                  "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_correlation"
+                },
+                {
+                  "required": [
+                    "occurrence_id"
+                  ]
+                }
+              ]
+            },
+            "occurred_at": {
+              "oneOf": [
+                {
+                  "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Timestamp"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "facts": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_facts_QUERY"
+            },
+            "proof_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "scope",
+            "correlation",
+            "occurred_at",
+            "facts",
+            "proof_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "OBSERVATION"
+            },
+            "source": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_record_source"
+            },
+            "scope": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_record_scope"
+            },
+            "correlation": {
+              "allOf": [
+                {
+                  "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_correlation"
+                },
+                {
+                  "required": [
+                    "occurrence_id"
+                  ]
+                }
+              ]
+            },
+            "occurred_at": {
+              "oneOf": [
+                {
+                  "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Timestamp"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "facts": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_facts_OBSERVATION"
+            },
+            "proof_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "scope",
+            "correlation",
+            "occurred_at",
+            "facts",
+            "proof_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "RESPONSE"
+            },
+            "source": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_record_source"
+            },
+            "scope": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_record_scope"
+            },
+            "correlation": {
+              "allOf": [
+                {
+                  "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_correlation"
+                },
+                {
+                  "required": [
+                    "occurrence_id"
+                  ]
+                }
+              ]
+            },
+            "occurred_at": {
+              "oneOf": [
+                {
+                  "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Timestamp"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "facts": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_facts_RESPONSE"
+            },
+            "proof_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "scope",
+            "correlation",
+            "occurred_at",
+            "facts",
+            "proof_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "EFFECT"
+            },
+            "source": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_record_source"
+            },
+            "scope": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_record_scope"
+            },
+            "correlation": {
+              "allOf": [
+                {
+                  "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_correlation"
+                },
+                {
+                  "required": [
+                    "occurrence_id"
+                  ]
+                }
+              ]
+            },
+            "occurred_at": {
+              "oneOf": [
+                {
+                  "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Timestamp"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "facts": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_facts_EFFECT"
+            },
+            "proof_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "scope",
+            "correlation",
+            "occurred_at",
+            "facts",
+            "proof_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "QUALIFICATION"
+            },
+            "source": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_record_source"
+            },
+            "scope": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_record_scope"
+            },
+            "correlation": {
+              "allOf": [
+                {
+                  "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_correlation"
+                },
+                {
+                  "required": [
+                    "occurrence_id"
+                  ]
+                }
+              ]
+            },
+            "occurred_at": {
+              "oneOf": [
+                {
+                  "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Timestamp"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "facts": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_facts_QUALIFICATION"
+            },
+            "proof_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "scope",
+            "correlation",
+            "occurred_at",
+            "facts",
+            "proof_refs"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "description": "Nonsecret evidence candidate. Claimed type or fact is not independent qualification or authority. No raw provider response or arbitrary record write. Nonsecret occurrence_id required to support exact deduplication; scope/attempt/query/command and actual proof checked by coordinator and qualifier."
+    },
+    "RuntimeAuthResponse": {
+      "type": "object",
+      "properties": {
+        "access_id": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "command_ref": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/EvidenceCandidate"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "ACCESS",
+                      "IDENTITY",
+                      "CLEANUP"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            ]
+          },
+          "minItems": 0
+        },
+        "problem": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Problem"
+        }
+      },
+      "required": [
+        "access_id",
+        "generation",
+        "command_ref",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "AcceptedGoal": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "$ref": "#/$defs/GoalScope"
+        },
+        "selection": {
+          "allOf": [
+            {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_goal_selection"
+            },
+            {
+              "properties": {
+                "disposition": {
+                  "const": "ACCEPTED"
+                }
+              },
+              "required": [
+                "disposition"
+              ]
+            }
+          ]
+        },
+        "accepted": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_accepted_input"
+        }
+      },
+      "required": [
+        "scope",
+        "selection",
+        "accepted"
+      ],
+      "additionalProperties": false,
+      "description": "Immutable view/reference to existing accepted scope, not another persisted copy. Scope selection number denotes frozen acceptance basis; current authority independently checked."
+    },
+    "AccessBasis": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "MANAGEMENT"
+            },
+            "access_id": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+            },
+            "generation": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "permission": {
+              "allOf": [
+                {
+                  "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_goal_permission"
+                },
+                {
+                  "properties": {
+                    "verdict": {
+                      "const": "granted"
+                    }
+                  },
+                  "required": [
+                    "verdict",
+                    "evidence_id",
+                    "expires_at"
+                  ]
+                }
+              ]
+            },
+            "authority_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "kind",
+            "access_id",
+            "generation",
+            "permission",
+            "authority_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "PUBLIC"
+            },
+            "allowance_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "kind",
+            "allowance_refs"
+          ],
+          "additionalProperties": false,
+          "description": "Verified permission-free read only; not write permission."
+        }
+      ]
+    },
+    "ReadQuery": {
+      "allOf": [
+        {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/QuerySpec"
+        },
+        {
+          "properties": {
+            "purpose": {
+              "type": "string",
+              "enum": [
+                "STATUS",
+                "EFFECT"
+              ]
+            },
+            "route": {
+              "type": "string",
+              "enum": [
+                "MANAGEMENT",
+                "PUBLIC"
+              ]
+            }
+          },
+          "required": [
+            "purpose",
+            "route"
+          ]
+        }
+      ]
+    },
+    "DiscoveryQuery": {
+      "allOf": [
+        {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/QuerySpec"
+        },
+        {
+          "properties": {
+            "purpose": {
+              "const": "DISCOVERY"
+            },
+            "route": {
+              "type": "string",
+              "enum": [
+                "MANAGEMENT",
+                "PUBLIC"
+              ]
+            }
+          },
+          "required": [
+            "purpose",
+            "route"
+          ]
+        }
+      ]
+    },
+    "PreviewQuery": {
+      "allOf": [
+        {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/QuerySpec"
+        },
+        {
+          "properties": {
+            "purpose": {
+              "const": "DISCOVERY"
+            },
+            "route": {
+              "const": "OFFICIAL_PREVIEW"
+            }
+          },
+          "required": [
+            "purpose",
+            "route"
+          ]
+        }
+      ]
+    },
+    "ConsumedDispatch": {
+      "allOf": [
+        {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_dispatch"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "WRITE"
+            },
+            "state": {
+              "const": "STARTED"
+            },
+            "execution_guard": {
+              "properties": {
+                "consumed": {
+                  "const": true
+                }
+              },
+              "required": [
+                "consumed"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "state",
+            "execution_guard",
+            "access_id",
+            "started_at"
+          ]
+        }
+      ]
+    },
+    "AcceptedWriteRequest": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "ACCEPTED_WRITE"
+        },
+        "authority": {
+          "$ref": "#/$defs/OwnerContext"
+        },
+        "goal": {
+          "$ref": "#/$defs/AcceptedGoal"
+        },
+        "dispatch_id": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+        },
+        "dispatch": {
+          "$ref": "#/$defs/ConsumedDispatch"
+        },
+        "access": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/AccessBasis"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "const": "MANAGEMENT"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            }
+          ]
+        },
+        "boundary_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "authorization_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "kind",
+        "authority",
+        "goal",
+        "dispatch_id",
+        "dispatch",
+        "access",
+        "boundary_ref",
+        "authorization_refs"
+      ],
+      "additionalProperties": false,
+      "description": "Exact frozen same-performer effect bundle, durable consume and actual egress fence; actual H06, controlled DIRECT HOLD. This candidate is not permission."
+    },
+    "AcceptedReadRequest": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "ACCEPTED_READ"
+        },
+        "authority": {
+          "$ref": "#/$defs/OwnerContext"
+        },
+        "goal": {
+          "$ref": "#/$defs/AcceptedGoal"
+        },
+        "dispatch_id": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+        },
+        "query_ref": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+        },
+        "query": {
+          "$ref": "#/$defs/ReadQuery"
+        },
+        "access": {
+          "$ref": "#/$defs/AccessBasis"
+        },
+        "authorization_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "kind",
+        "authority",
+        "goal",
+        "dispatch_id",
+        "query_ref",
+        "query",
+        "access",
+        "authorization_refs"
+      ],
+      "additionalProperties": false
+    },
+    "DiscoveryReadRequest": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "DISCOVERY"
+        },
+        "authority": {
+          "$ref": "#/$defs/OwnerContext"
+        },
+        "request": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/DiscoveryRequest"
+        },
+        "query_ref": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+        },
+        "access": {
+          "$ref": "#/$defs/DiscoveryAccessBasis"
+        },
+        "rule": {
+          "$ref": "#/$defs/DiscoveryRuleBasis"
+        },
+        "authorization_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "kind",
+        "authority",
+        "request",
+        "query_ref",
+        "access",
+        "rule",
+        "authorization_refs"
+      ],
+      "additionalProperties": false,
+      "description": "Use the existing DiscoveryRequest.request.query as the sole query value; do not duplicate it in outer envelope. Exact scope and proof match required."
+    },
+    "OfficialPreviewRequest": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "OFFICIAL_PREVIEW"
+        },
+        "authority": {
+          "$ref": "#/$defs/OwnerContext"
+        },
+        "scope": {
+          "$ref": "#/$defs/GoalScope"
+        },
+        "prep_token": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+        },
+        "query_ref": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+        },
+        "query": {
+          "$ref": "#/$defs/PreviewQuery"
+        },
+        "access": {
+          "$ref": "#/$defs/AccessBasis"
+        },
+        "rule": {
+          "$ref": "#/$defs/RuleBundle"
+        },
+        "zero_mutation_proof_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "authorization_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "kind",
+        "authority",
+        "scope",
+        "prep_token",
+        "query_ref",
+        "query",
+        "access",
+        "rule",
+        "zero_mutation_proof_refs",
+        "authorization_refs"
+      ],
+      "additionalProperties": false
+    },
+    "I4Request": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/AcceptedWriteRequest"
+        },
+        {
+          "$ref": "#/$defs/AcceptedReadRequest"
+        },
+        {
+          "$ref": "#/$defs/VerificationReadRequest"
+        },
+        {
+          "$ref": "#/$defs/DiscoveryReadRequest"
+        },
+        {
+          "$ref": "#/$defs/OfficialPreviewRequest"
+        }
+      ]
+    },
+    "WriteEvidenceResult": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "ACCEPTED_WRITE"
+        },
+        "scope": {
+          "$ref": "#/$defs/GoalScope"
+        },
+        "dispatch_id": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+        },
+        "attempt": {
+          "type": "string",
+          "enum": [
+            "NOT_ATTEMPTED",
+            "ATTEMPTED",
+            "UNKNOWN"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/EvidenceCandidate"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "ATTEMPT",
+                      "RESPONSE",
+                      "OBSERVATION",
+                      "EFFECT",
+                      "IDENTITY"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            ]
+          },
+          "minItems": 0
+        },
+        "problem": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Problem"
+        }
+      },
+      "required": [
+        "kind",
+        "scope",
+        "dispatch_id",
+        "attempt",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "ReadEvidenceResult": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "ACCEPTED_READ"
+        },
+        "query_ref": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+        },
+        "read": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/ReadExecution"
+        },
+        "receipt": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/QueryReceipt"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/EvidenceCandidate"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "ATTEMPT",
+                      "RESPONSE",
+                      "QUERY",
+                      "OBSERVATION",
+                      "IDENTITY"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            ]
+          },
+          "minItems": 0
+        },
+        "problem": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Problem"
+        },
+        "scope": {
+          "$ref": "#/$defs/GoalScope"
+        },
+        "dispatch_id": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+        }
+      },
+      "required": [
+        "kind",
+        "query_ref",
+        "read",
+        "receipt",
+        "evidence",
+        "scope",
+        "dispatch_id"
+      ],
+      "additionalProperties": false
+    },
+    "DiscoveryEvidenceResult": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "DISCOVERY"
+        },
+        "query_ref": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+        },
+        "read": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/ReadExecution"
+        },
+        "receipt": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/QueryReceipt"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/EvidenceCandidate"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "ATTEMPT",
+                      "RESPONSE",
+                      "QUERY",
+                      "OBSERVATION",
+                      "IDENTITY"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            ]
+          },
+          "minItems": 0
+        },
+        "problem": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Problem"
+        }
+      },
+      "required": [
+        "kind",
+        "query_ref",
+        "read",
+        "receipt",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "PreviewEvidenceResult": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "OFFICIAL_PREVIEW"
+        },
+        "query_ref": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+        },
+        "read": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/ReadExecution"
+        },
+        "receipt": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/QueryReceipt"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/EvidenceCandidate"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "ATTEMPT",
+                      "RESPONSE",
+                      "QUERY"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            ]
+          },
+          "minItems": 0
+        },
+        "problem": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Problem"
+        },
+        "scope": {
+          "$ref": "#/$defs/GoalScope"
+        },
+        "prep_token": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+        }
+      },
+      "required": [
+        "kind",
+        "query_ref",
+        "read",
+        "receipt",
+        "evidence",
+        "scope",
+        "prep_token"
+      ],
+      "additionalProperties": false
+    },
+    "I4Response": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/WriteEvidenceResult"
+        },
+        {
+          "$ref": "#/$defs/ReadEvidenceResult"
+        },
+        {
+          "$ref": "#/$defs/VerificationEvidenceResult"
+        },
+        {
+          "$ref": "#/$defs/DiscoveryEvidenceResult"
+        },
+        {
+          "$ref": "#/$defs/PreviewEvidenceResult"
+        }
+      ]
+    },
+    "AppliedScope": {
+      "type": "object",
+      "properties": {
+        "owner_id": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+        },
+        "lesson_id": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+        },
+        "platform_id": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Platform"
+        },
+        "environment": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Environment"
+        },
+        "external_account_id": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+        },
+        "target_id": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+        },
+        "binding_token": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+        }
+      },
+      "required": [
+        "owner_id",
+        "lesson_id",
+        "platform_id",
+        "environment",
+        "external_account_id",
+        "target_id",
+        "binding_token"
+      ],
+      "additionalProperties": false
+    },
+    "AppliedCandidate": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "UPSERT_FACT"
+            },
+            "scope": {
+              "$ref": "#/$defs/AppliedScope"
+            },
+            "fact": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/ConfirmedFact"
+            }
+          },
+          "required": [
+            "kind",
+            "scope",
+            "fact"
+          ],
+          "additionalProperties": false,
+          "description": "Candidate only; exact independently qualified fact/anchor and newer order. Stored fact keeps one anchor, not duplicate time/source."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "RETIRE_SCOPE"
+            },
+            "scope": {
+              "$ref": "#/$defs/AppliedScope"
+            },
+            "path": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Pointer"
+            },
+            "proof_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "kind",
+            "scope",
+            "path",
+            "proof_refs"
+          ],
+          "additionalProperties": false,
+          "description": "Exact qualified target/relation absence or retirement; no implied unlink, physical purge or external deletion."
+        }
+      ]
+    },
+    "ClaimReleaseCandidate": {
+      "type": "object",
+      "properties": {
+        "effect": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/PriorEffect"
+        },
+        "resolution": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_claim_resolution"
+        },
+        "proof_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "effect",
+        "resolution",
+        "proof_refs"
+      ],
+      "additionalProperties": false
+    },
+    "I5Request": {
+      "type": "object",
+      "properties": {
+        "authority": {
+          "$ref": "#/$defs/OwnerContext"
+        },
+        "goal": {
+          "$ref": "#/$defs/AcceptedGoal"
+        },
+        "prior": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_goal_state"
+        },
+        "completion_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "binding": {
+          "$ref": "#/$defs/AppliedScope"
+        }
+      },
+      "required": [
+        "authority",
+        "goal",
+        "prior",
+        "completion_ref",
+        "evidence_refs"
+      ],
+      "additionalProperties": false,
+      "description": "Trusted evidence references resolve to exact independent qualification/causal/order proof. Missing proof does not authorize conclusion. Optional binding only eligible exact APPLIED."
+    },
+    "GoalJudgmentCandidate": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "string",
+          "enum": [
+            "CONFIRMED",
+            "FAILED",
+            "UNKNOWN",
+            "NOT_REACHED"
+          ]
+        },
+        "proof_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "result",
+        "proof_refs"
+      ],
+      "additionalProperties": false
+    },
+    "I5Response": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "PROPOSED"
+            },
+            "scope": {
+              "$ref": "#/$defs/GoalScope"
+            },
+            "goal_judgment": {
+              "$ref": "#/$defs/GoalJudgmentCandidate"
+            },
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/EffectResult"
+              },
+              "minItems": 0
+            },
+            "read": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/ReadExecution"
+            },
+            "applied": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/AppliedCandidate"
+              },
+              "minItems": 0
+            },
+            "claim_releases": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ClaimReleaseCandidate"
+              },
+              "minItems": 0
+            }
+          },
+          "required": [
+            "kind",
+            "scope",
+            "effects",
+            "applied",
+            "claim_releases"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "REJECTED_INPUT"
+            },
+            "scope": {
+              "$ref": "#/$defs/GoalScope"
+            },
+            "problem": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Problem"
+            }
+          },
+          "required": [
+            "kind",
+            "scope",
+            "problem"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "DraftTxRequest": {
+      "type": "object",
+      "properties": {
+        "authority": {
+          "$ref": "#/$defs/OwnerContext"
+        },
+        "path": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/A11Path"
+        },
+        "request": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/DraftSave"
+        }
+      },
+      "required": [
+        "authority",
+        "path",
+        "request"
+      ],
+      "additionalProperties": false
+    },
+    "DraftTxResponse": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "RESULT"
+            },
+            "result": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/DraftSaveResult"
+            }
+          },
+          "required": [
+            "kind",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "REJECTED_INPUT"
+            },
+            "problem": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/DraftSaveError"
+            }
+          },
+          "required": [
+            "kind",
+            "problem"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "AdmissionTxRequest": {
+      "type": "object",
+      "properties": {
+        "authority": {
+          "$ref": "#/$defs/OwnerContext"
+        },
+        "path": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/W04Path"
+        },
+        "request": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/AcceptRequest"
+        }
+      },
+      "required": [
+        "authority",
+        "path",
+        "request"
+      ],
+      "additionalProperties": false
+    },
+    "AdmissionTxResponse": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "RESULT"
+            },
+            "result": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/AcceptanceResult"
+            }
+          },
+          "required": [
+            "kind",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "REJECTED_INPUT"
+            },
+            "problem": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Problem"
+            }
+          },
+          "required": [
+            "kind",
+            "problem"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "DispatchFenceRequest": {
+      "type": "object",
+      "properties": {
+        "authority": {
+          "$ref": "#/$defs/OwnerContext"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "RESERVE",
+            "CONSUME"
+          ]
+        },
+        "goal": {
+          "$ref": "#/$defs/AcceptedGoal"
+        },
+        "dispatch_id": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+        },
+        "dispatch": {
+          "allOf": [
+            {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_dispatch"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "const": "WRITE"
+                },
+                "state": {
+                  "const": "RESERVED"
+                }
+              },
+              "required": [
+                "kind",
+                "state"
+              ]
+            }
+          ]
+        },
+        "access": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/AccessBasis"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "const": "MANAGEMENT"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            }
+          ]
+        },
+        "authorization_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "authority",
+        "action",
+        "goal",
+        "dispatch_id",
+        "dispatch",
+        "access",
+        "authorization_refs"
+      ],
+      "additionalProperties": false
+    },
+    "DispatchFenceResponse": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "RESERVED"
+            },
+            "scope": {
+              "$ref": "#/$defs/GoalScope"
+            },
+            "dispatch_id": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+            },
+            "dispatch": {
+              "allOf": [
+                {
+                  "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Store_dispatch"
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "const": "WRITE"
+                    },
+                    "state": {
+                      "const": "RESERVED"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "state"
+                  ]
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "scope",
+            "dispatch_id",
+            "dispatch"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "CONSUMED"
+            },
+            "scope": {
+              "$ref": "#/$defs/GoalScope"
+            },
+            "dispatch_id": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+            },
+            "dispatch": {
+              "$ref": "#/$defs/ConsumedDispatch"
+            }
+          },
+          "required": [
+            "kind",
+            "scope",
+            "dispatch_id",
+            "dispatch"
+          ],
+          "additionalProperties": false,
+          "description": "Only newly committed consume for exact current authorized runtime boundary. Even this result is not sufficient by itself: live exclusive one-shot gate must pass; loss or ambiguity must not resend."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "ALREADY_CONSUMED"
+            },
+            "scope": {
+              "$ref": "#/$defs/GoalScope"
+            },
+            "dispatch_id": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "kind",
+            "scope",
+            "dispatch_id",
+            "evidence_refs"
+          ],
+          "additionalProperties": false,
+          "description": "Historical result only; never a new egress capability. No resend, no release, no new permit."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "NOT_AUTHORIZED"
+            },
+            "problem": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Problem"
+            }
+          },
+          "required": [
+            "kind",
+            "problem"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "UNKNOWN"
+            },
+            "problem": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Problem"
+            }
+          },
+          "required": [
+            "kind",
+            "problem"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "SettlementTxRequest": {
+      "type": "object",
+      "properties": {
+        "authority": {
+          "$ref": "#/$defs/OwnerContext"
+        },
+        "input": {
+          "$ref": "#/$defs/I5Request"
+        },
+        "proposal": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/I5Response"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "const": "PROPOSED"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            }
+          ]
+        }
+      },
+      "required": [
+        "authority",
+        "input",
+        "proposal"
+      ],
+      "additionalProperties": false,
+      "description": "Exact original scope, prior/binding/claim/evidence fenced before authorized TX04A. Not arbitrary patch API."
+    },
+    "SettlementTxResponse": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "COMMITTED"
+            },
+            "scope": {
+              "$ref": "#/$defs/GoalScope"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "kind",
+            "scope",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "NO_CHANGE"
+            },
+            "scope": {
+              "$ref": "#/$defs/GoalScope"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "kind",
+            "scope",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "REJECTED_INPUT"
+            },
+            "problem": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Problem"
+            }
+          },
+          "required": [
+            "kind",
+            "problem"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "UNKNOWN"
+            },
+            "problem": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Problem"
+            }
+          },
+          "required": [
+            "kind",
+            "problem"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "RetirementTxRequest": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "LESSON"
+            },
+            "authority": {
+              "$ref": "#/$defs/OwnerContext"
+            },
+            "path": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/A27Path"
+            },
+            "body": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/LessonRetireRequest"
+            }
+          },
+          "required": [
+            "kind",
+            "authority",
+            "path",
+            "body"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "ACCOUNT"
+            },
+            "authority": {
+              "$ref": "#/$defs/OwnerContext"
+            },
+            "body": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/ImpactApproval"
+            }
+          },
+          "required": [
+            "kind",
+            "authority",
+            "body"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "ACCOUNT_UNLINK"
+            },
+            "authority": {
+              "$ref": "#/$defs/OwnerContext"
+            },
+            "path": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/A21Path"
+            },
+            "body": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/ImpactApproval"
+            }
+          },
+          "required": [
+            "kind",
+            "authority",
+            "path",
+            "body"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "TARGET_UNLINK"
+            },
+            "authority": {
+              "$ref": "#/$defs/OwnerContext"
+            },
+            "path": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/A24Path"
+            },
+            "body": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/TargetUnlinkRequest"
+            }
+          },
+          "required": [
+            "kind",
+            "authority",
+            "path",
+            "body"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "ACCESS_REVOKE"
+            },
+            "authority": {
+              "$ref": "#/$defs/OwnerContext"
+            },
+            "path": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/A30Path"
+            },
+            "body": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/RevokeRequest"
+            }
+          },
+          "required": [
+            "kind",
+            "authority",
+            "path",
+            "body"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "RetirementTxResponse": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "LESSON"
+            },
+            "result": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/LessonRetireResult"
+            }
+          },
+          "required": [
+            "kind",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "ACCOUNT"
+            },
+            "result": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/AccountRetireResult"
+            }
+          },
+          "required": [
+            "kind",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "ACCOUNT_UNLINK"
+            },
+            "result": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/AccountUnlinkResult"
+            }
+          },
+          "required": [
+            "kind",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "TARGET_UNLINK"
+            },
+            "result": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/TargetUnlinkResult"
+            }
+          },
+          "required": [
+            "kind",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "ACCESS_REVOKE"
+            },
+            "result": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/RevokeResult"
+            }
+          },
+          "required": [
+            "kind",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "REJECTED_INPUT"
+            },
+            "problem": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Problem"
+            }
+          },
+          "required": [
+            "kind",
+            "problem"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "StoreReadRequest": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "W05"
+            },
+            "authority": {
+              "$ref": "#/$defs/OwnerContext"
+            },
+            "path": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/W05Path"
+            },
+            "query": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/WorkDetailQuery"
+            }
+          },
+          "required": [
+            "route",
+            "authority",
+            "path",
+            "query"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "W06"
+            },
+            "authority": {
+              "$ref": "#/$defs/OwnerContext"
+            },
+            "query": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/WorkPageQuery"
+            }
+          },
+          "required": [
+            "route",
+            "authority",
+            "query"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A05"
+            },
+            "authority": {
+              "$ref": "#/$defs/OwnerContext"
+            }
+          },
+          "required": [
+            "route",
+            "authority"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A07"
+            },
+            "authority": {
+              "$ref": "#/$defs/OwnerContext"
+            },
+            "query": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/LessonListQueryV10"
+            }
+          },
+          "required": [
+            "route",
+            "authority",
+            "query"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A09"
+            },
+            "authority": {
+              "$ref": "#/$defs/OwnerContext"
+            },
+            "path": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/A09Path"
+            },
+            "query": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/LessonDetailQuery"
+            }
+          },
+          "required": [
+            "route",
+            "authority",
+            "path",
+            "query"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A10"
+            },
+            "authority": {
+              "$ref": "#/$defs/OwnerContext"
+            },
+            "path": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/A10Path"
+            }
+          },
+          "required": [
+            "route",
+            "authority",
+            "path"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A15"
+            },
+            "authority": {
+              "$ref": "#/$defs/OwnerContext"
+            },
+            "path": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/A15Path"
+            },
+            "query": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/A15Query"
+            }
+          },
+          "required": [
+            "route",
+            "authority",
+            "path",
+            "query"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A16"
+            },
+            "authority": {
+              "$ref": "#/$defs/OwnerContext"
+            },
+            "query": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/CapabilityQuery"
+            }
+          },
+          "required": [
+            "route",
+            "authority",
+            "query"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A17"
+            },
+            "authority": {
+              "$ref": "#/$defs/OwnerContext"
+            },
+            "path": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/A17Path"
+            },
+            "query": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/LessonGoalSummaryQuery"
+            }
+          },
+          "required": [
+            "route",
+            "authority",
+            "path",
+            "query"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A18"
+            },
+            "authority": {
+              "$ref": "#/$defs/OwnerContext"
+            },
+            "path": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/A18Path"
+            },
+            "query": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/AppliedQuery"
+            }
+          },
+          "required": [
+            "route",
+            "authority",
+            "path",
+            "query"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A19"
+            },
+            "authority": {
+              "$ref": "#/$defs/OwnerContext"
+            },
+            "query": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/ExternalAccountQuery"
+            }
+          },
+          "required": [
+            "route",
+            "authority",
+            "query"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A25"
+            },
+            "authority": {
+              "$ref": "#/$defs/OwnerContext"
+            },
+            "path": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/A25Path"
+            },
+            "query": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/HistoryQuery"
+            }
+          },
+          "required": [
+            "route",
+            "authority",
+            "path",
+            "query"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A26"
+            },
+            "authority": {
+              "$ref": "#/$defs/OwnerContext"
+            },
+            "path": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/A26Path"
+            }
+          },
+          "required": [
+            "route",
+            "authority",
+            "path"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A28"
+            },
+            "authority": {
+              "$ref": "#/$defs/OwnerContext"
+            }
+          },
+          "required": [
+            "route",
+            "authority"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A31"
+            },
+            "authority": {
+              "$ref": "#/$defs/OwnerContext"
+            },
+            "path": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/A31Path"
+            }
+          },
+          "required": [
+            "route",
+            "authority",
+            "path"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A32"
+            },
+            "authority": {
+              "$ref": "#/$defs/OwnerContext"
+            },
+            "path": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/A32Path"
+            },
+            "query": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/StoredObservationQuery"
+            }
+          },
+          "required": [
+            "route",
+            "authority",
+            "path",
+            "query"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A33"
+            },
+            "authority": {
+              "$ref": "#/$defs/OwnerContext"
+            },
+            "path": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/A33Path"
+            }
+          },
+          "required": [
+            "route",
+            "authority",
+            "path"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A34"
+            },
+            "authority": {
+              "$ref": "#/$defs/OwnerContext"
+            },
+            "path": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/A34Path"
+            }
+          },
+          "required": [
+            "route",
+            "authority",
+            "path"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "StoreReadResponse": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "W05"
+            },
+            "result": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/WorkView"
+            }
+          },
+          "required": [
+            "route",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "W06"
+            },
+            "result": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/WorkPage"
+            }
+          },
+          "required": [
+            "route",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A05"
+            },
+            "result": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/AccountView"
+            }
+          },
+          "required": [
+            "route",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A07"
+            },
+            "result": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/LessonListV10"
+            }
+          },
+          "required": [
+            "route",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A09"
+            },
+            "result": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/LessonDetail"
+            }
+          },
+          "required": [
+            "route",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A10"
+            },
+            "result": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/DraftRead"
+            }
+          },
+          "required": [
+            "route",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A15"
+            },
+            "result": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/CommandResult"
+            }
+          },
+          "required": [
+            "route",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A16"
+            },
+            "result": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/CapabilityList"
+            }
+          },
+          "required": [
+            "route",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A17"
+            },
+            "result": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/GoalSummary"
+            }
+          },
+          "required": [
+            "route",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A18"
+            },
+            "result": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/AppliedProjectionV09"
+            }
+          },
+          "required": [
+            "route",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A19"
+            },
+            "result": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/ExternalAccountList"
+            }
+          },
+          "required": [
+            "route",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A25"
+            },
+            "result": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/HistoryView"
+            }
+          },
+          "required": [
+            "route",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A26"
+            },
+            "result": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/LessonDeletionView"
+            }
+          },
+          "required": [
+            "route",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A28"
+            },
+            "result": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/AccountRetireImpactView"
+            }
+          },
+          "required": [
+            "route",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A31"
+            },
+            "result": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/ExternalDeleteImpactView"
+            }
+          },
+          "required": [
+            "route",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A32"
+            },
+            "result": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/ObservationProjection"
+            }
+          },
+          "required": [
+            "route",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A33"
+            },
+            "result": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/AccountUnlinkImpactView"
+            }
+          },
+          "required": [
+            "route",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "const": "A34"
+            },
+            "result": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/TargetUnlinkImpactView"
+            }
+          },
+          "required": [
+            "route",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route": {
+              "type": "string",
+              "enum": [
+                "W05",
+                "W06",
+                "A05",
+                "A07",
+                "A09",
+                "A10",
+                "A15",
+                "A16",
+                "A17",
+                "A18",
+                "A19",
+                "A25",
+                "A26",
+                "A28",
+                "A31",
+                "A32",
+                "A33",
+                "A34"
+              ]
+            },
+            "problem": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Problem"
+            }
+          },
+          "required": [
+            "route",
+            "problem"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "VerificationReadRequest": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "VERIFICATION_READ"
+        },
+        "authority": {
+          "$ref": "#/$defs/OwnerContext"
+        },
+        "goal": {
+          "$ref": "#/$defs/AcceptedGoal"
+        },
+        "dispatch_id": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+        },
+        "query_ref": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+        },
+        "query": {
+          "$ref": "#/$defs/ReadQuery"
+        },
+        "access": {
+          "$ref": "#/$defs/AccessBasis"
+        },
+        "authorization_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "kind",
+        "authority",
+        "goal",
+        "dispatch_id",
+        "query_ref",
+        "query",
+        "access",
+        "authorization_refs"
+      ],
+      "additionalProperties": false,
+      "description": "Necessary exact independent verification of an already accepted mutation; same frozen goal/effect or exact STATUS scope and separately recorded READ dispatch. No new mutation permission or acceptance, no query after ENDED on the old goal; explicit new follow-up READ remains independent. Current allowed read path and actual authority checked; H06 HOLD."
+    },
+    "VerificationEvidenceResult": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "VERIFICATION_READ"
+        },
+        "query_ref": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+        },
+        "read": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/ReadExecution"
+        },
+        "receipt": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/QueryReceipt"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/EvidenceCandidate"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "ATTEMPT",
+                      "RESPONSE",
+                      "QUERY",
+                      "OBSERVATION",
+                      "IDENTITY"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            ]
+          },
+          "minItems": 0
+        },
+        "problem": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Problem"
+        },
+        "scope": {
+          "$ref": "#/$defs/GoalScope"
+        },
+        "dispatch_id": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+        }
+      },
+      "required": [
+        "kind",
+        "query_ref",
+        "read",
+        "receipt",
+        "evidence",
+        "scope",
+        "dispatch_id"
+      ],
+      "additionalProperties": false,
+      "description": "Independent read attempt/query/observation candidates correlated to original mutation and READ dispatch; never overwrites mutation attempt verdict."
+    },
+    "DiscoveryRuleBasis": {
+      "type": "object",
+      "properties": {
+        "platform_id": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Platform"
+        },
+        "environment": {
+          "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/Environment"
+        },
+        "manifest_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "rule_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "condition_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        }
+      },
+      "required": [
+        "platform_id",
+        "environment",
+        "manifest_ref",
+        "rule_ref",
+        "condition_ref"
+      ],
+      "additionalProperties": false,
+      "description": "Exact applicable existing support-read rule; no manufactured registration goal or effect. Dereference trusted registry and exact scope/coverage."
+    },
+    "DiscoveryAccessBasis": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/AccessBasis"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "STANDALONE_MANAGEMENT"
+            },
+            "external_account_id": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+            },
+            "access_id": {
+              "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+            },
+            "generation": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "permission_evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:chaja-you:r01:team-integrated:v03#/$defs/UUID"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "kind",
+            "external_account_id",
+            "access_id",
+            "generation",
+            "permission_evidence_refs"
+          ],
+          "additionalProperties": false,
+          "description": "Existing standalone protected discovery authority, exact owner/env/platform/account/access generation and query scope. Evidence references are not permissions without trusted qualification. No fake work or effect."
+        }
+      ]
+    }
+  }
+}

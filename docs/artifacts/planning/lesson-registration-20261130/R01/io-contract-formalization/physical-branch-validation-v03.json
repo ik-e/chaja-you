@@ -1,0 +1,463 @@
+{
+  "id": "R01-PHYSICAL-BRANCH-ACCESS-V03-VALIDATION",
+  "status": "PASS_PINNED_SOURCE_ASSERTIONS_AND_SYNTHETIC_BRANCH_DECISIONS_ONLY",
+  "base_rb03": "d81081486b7f14b277c367d5b1fdac882022b247",
+  "base_v02": "a2aeea48b1e5bcac30235e605e52bb5493af6af6",
+  "counts": {
+    "source_assertions": 17,
+    "fixtures": 61,
+    "by_kind": {
+      "draft": 14,
+      "settings": 8,
+      "work": 10,
+      "reserve": 8,
+      "n12": 8,
+      "read": 7,
+      "post": 6
+    }
+  },
+  "checks": [
+    {
+      "name": "V02 81 branches",
+      "pass": true
+    },
+    {
+      "name": "all overlay base refs exist",
+      "pass": true
+    },
+    {
+      "name": "A11 UPDATE forbids creating missing inactive row",
+      "pass": true
+    },
+    {
+      "name": "DraftSave UPDATE permits null edit absent true rebase",
+      "pass": true
+    },
+    {
+      "name": "new open server edit and generation",
+      "pass": true
+    },
+    {
+      "name": "A10 no open null edit",
+      "pass": true
+    },
+    {
+      "name": "setting whitelist exact",
+      "pass": true
+    },
+    {
+      "name": "local restore true HOLD",
+      "pass": true
+    },
+    {
+      "name": "WORK_EDIT required immutable refs",
+      "pass": true
+    },
+    {
+      "name": "work projection independent",
+      "pass": true
+    },
+    {
+      "name": "reserve dispatch evidence required",
+      "pass": true
+    },
+    {
+      "name": "ATTEMPT RESERVED has no verdict",
+      "pass": true
+    },
+    {
+      "name": "consume not actual attempt",
+      "pass": true
+    },
+    {
+      "name": "verification read distinct",
+      "pass": true
+    },
+    {
+      "name": "READ state empty effects",
+      "pass": true
+    },
+    {
+      "name": "unknown effect claim unresolved",
+      "pass": true
+    },
+    {
+      "name": "V02 end lacks dispatch delta",
+      "pass": true
+    }
+  ],
+  "results": [
+    {
+      "id": "draft-fresh",
+      "expected": "NEW_EDIT",
+      "actual": "NEW_EDIT",
+      "pass": true
+    },
+    {
+      "id": "draft-old_edit",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "draft-stale_gen",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "draft-stale_basis",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "draft-create_existing",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "draft-open",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "draft-retired",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "draft-unqualified_ref",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "draft-pending",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "draft-rebase",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "draft-overflow",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "draft-no_intent",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "draft-old_replay",
+      "expected": "REPLAY",
+      "actual": "REPLAY",
+      "pass": true
+    },
+    {
+      "id": "draft-replay_digest_conflict",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "settings-preview_false",
+      "expected": "preview_enabled",
+      "actual": "preview_enabled",
+      "pass": true
+    },
+    {
+      "id": "settings-default_true",
+      "expected": "NOCHANGE",
+      "actual": "NOCHANGE",
+      "pass": true
+    },
+    {
+      "id": "settings-other_key",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "settings-mixed_held",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "settings-disable_absent",
+      "expected": "OWNER_REVIEW",
+      "actual": "OWNER_REVIEW",
+      "pass": true
+    },
+    {
+      "id": "settings-disable_existing_false",
+      "expected": "NOCHANGE",
+      "actual": "NOCHANGE",
+      "pass": true
+    },
+    {
+      "id": "settings-verified_disable",
+      "expected": "local_restore_enabled",
+      "actual": "local_restore_enabled",
+      "pass": true
+    },
+    {
+      "id": "settings-invalid_type",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "work-noop",
+      "expected": "COMMITTED_NOCHANGE",
+      "actual": "COMMITTED_NOCHANGE",
+      "pass": true
+    },
+    {
+      "id": "work-actual_change",
+      "expected": "CHANGE",
+      "actual": "CHANGE",
+      "pass": true
+    },
+    {
+      "id": "work-stale",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "work-accepted",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "work-token",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "work-same_answer_no_revalidation",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "work-add",
+      "expected": "CHANGE",
+      "actual": "CHANGE",
+      "pass": true
+    },
+    {
+      "id": "work-end",
+      "expected": "CHANGE",
+      "actual": "CHANGE",
+      "pass": true
+    },
+    {
+      "id": "work-old_receipt",
+      "expected": "REPLAY",
+      "actual": "REPLAY",
+      "pass": true
+    },
+    {
+      "id": "work-pending",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "reserve-write",
+      "expected": "RESERVE_WRITE",
+      "actual": "RESERVE_WRITE",
+      "pass": true
+    },
+    {
+      "id": "reserve-duplicate_effect",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "reserve-claim_conflict",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "reserve-no_anchor",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "reserve-consumed",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "reserve-duplicate_dispatch",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "reserve-read",
+      "expected": "RESERVE_READ",
+      "actual": "RESERVE_READ",
+      "pass": true
+    },
+    {
+      "id": "reserve-read_write_guard",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "n12-actual",
+      "expected": "ATTEMPT_ONLY",
+      "actual": "ATTEMPT_ONLY",
+      "pass": true
+    },
+    {
+      "id": "n12-consume_only",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "n12-foreign",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "n12-nonreach",
+      "expected": "ATTEMPT_ONLY",
+      "actual": "ATTEMPT_ONLY",
+      "pass": true
+    },
+    {
+      "id": "n12-timeout",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "n12-delayed_possible",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "n12-downgrade",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "n12-same",
+      "expected": "SAME",
+      "actual": "SAME",
+      "pass": true
+    },
+    {
+      "id": "read-accepted",
+      "expected": "READ_AXES",
+      "actual": "READ_AXES",
+      "pass": true
+    },
+    {
+      "id": "read-verification",
+      "expected": "READ_HISTORY_ONLY",
+      "actual": "READ_HISTORY_ONLY",
+      "pass": true
+    },
+    {
+      "id": "read-mixed",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "read-missing_permission",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "read-write_effect",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "read-foreign",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "read-unscoped_verification",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "post-terminal",
+      "expected": "ELIGIBLE_MODEL_ONLY",
+      "actual": "ELIGIBLE_MODEL_ONLY",
+      "pass": true
+    },
+    {
+      "id": "post-unknown_release",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "post-unsupported_release",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "post-unfinished_effect",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "post-reopen",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "pass": true
+    },
+    {
+      "id": "post-no_closure_proof",
+      "expected": "OWNER_REVIEW",
+      "actual": "OWNER_REVIEW",
+      "pass": true
+    }
+  ],
+  "limits": [
+    "Only selected semantic guards, reference checks and synthetic branch decisions; no actual SQL/gateway/permission/evidence/concurrency test, no standard schema validator run.",
+    "V02 path lists are upper candidates; branch-local paths may not be complete minimal SQL sets. No all-349 action proof or structural minimality claim.",
+    "New branch/guard candidates not adopted or new task assignment; no product, RB03, main, H02/H04/H06/P2 change."
+  ],
+  "execution": "Same sourceChecks and decision functions executed in JS against fetched pinned JSON and fixture inputs. Reproducible Node script provided; this is a candidate oracle, not production implementation, SQL or full schema test."
+}

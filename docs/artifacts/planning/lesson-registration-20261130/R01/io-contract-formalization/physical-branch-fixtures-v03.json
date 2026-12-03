@@ -1,0 +1,1004 @@
+[
+  {
+    "id": "draft-fresh",
+    "input": {
+      "kind": "draft",
+      "auth": true,
+      "active": true,
+      "mode": "UPDATE",
+      "open": false,
+      "edit": null,
+      "gen": 8,
+      "currentGen": 8,
+      "basis": 3,
+      "currentBasis": 3,
+      "rebase": false,
+      "intent": true,
+      "refs": true,
+      "blocked": false
+    },
+    "expected": "NEW_EDIT"
+  },
+  {
+    "id": "draft-old_edit",
+    "input": {
+      "kind": "draft",
+      "auth": true,
+      "active": true,
+      "mode": "UPDATE",
+      "open": false,
+      "edit": "old",
+      "gen": 8,
+      "currentGen": 8,
+      "basis": 3,
+      "currentBasis": 3,
+      "rebase": false,
+      "intent": true,
+      "refs": true,
+      "blocked": false
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "draft-stale_gen",
+    "input": {
+      "kind": "draft",
+      "auth": true,
+      "active": true,
+      "mode": "UPDATE",
+      "open": false,
+      "edit": null,
+      "gen": 7,
+      "currentGen": 8,
+      "basis": 3,
+      "currentBasis": 3,
+      "rebase": false,
+      "intent": true,
+      "refs": true,
+      "blocked": false
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "draft-stale_basis",
+    "input": {
+      "kind": "draft",
+      "auth": true,
+      "active": true,
+      "mode": "UPDATE",
+      "open": false,
+      "edit": null,
+      "gen": 8,
+      "currentGen": 8,
+      "basis": 2,
+      "currentBasis": 3,
+      "rebase": false,
+      "intent": true,
+      "refs": true,
+      "blocked": false
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "draft-create_existing",
+    "input": {
+      "kind": "draft",
+      "auth": true,
+      "active": true,
+      "mode": "CREATE",
+      "open": false,
+      "edit": null,
+      "gen": 8,
+      "currentGen": 8,
+      "basis": 3,
+      "currentBasis": 3,
+      "rebase": false,
+      "intent": true,
+      "refs": true,
+      "blocked": false
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "draft-open",
+    "input": {
+      "kind": "draft",
+      "auth": true,
+      "active": true,
+      "mode": "UPDATE",
+      "open": true,
+      "edit": null,
+      "gen": 8,
+      "currentGen": 8,
+      "basis": 3,
+      "currentBasis": 3,
+      "rebase": false,
+      "intent": true,
+      "refs": true,
+      "blocked": false
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "draft-retired",
+    "input": {
+      "kind": "draft",
+      "auth": true,
+      "active": false,
+      "mode": "UPDATE",
+      "open": false,
+      "edit": null,
+      "gen": 8,
+      "currentGen": 8,
+      "basis": 3,
+      "currentBasis": 3,
+      "rebase": false,
+      "intent": true,
+      "refs": true,
+      "blocked": false
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "draft-unqualified_ref",
+    "input": {
+      "kind": "draft",
+      "auth": true,
+      "active": true,
+      "mode": "UPDATE",
+      "open": false,
+      "edit": null,
+      "gen": 8,
+      "currentGen": 8,
+      "basis": 3,
+      "currentBasis": 3,
+      "rebase": false,
+      "intent": true,
+      "refs": false,
+      "blocked": false
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "draft-pending",
+    "input": {
+      "kind": "draft",
+      "auth": true,
+      "active": true,
+      "mode": "UPDATE",
+      "open": false,
+      "edit": null,
+      "gen": 8,
+      "currentGen": 8,
+      "basis": 3,
+      "currentBasis": 3,
+      "rebase": false,
+      "intent": true,
+      "refs": true,
+      "blocked": true
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "draft-rebase",
+    "input": {
+      "kind": "draft",
+      "auth": true,
+      "active": true,
+      "mode": "UPDATE",
+      "open": false,
+      "edit": null,
+      "gen": 8,
+      "currentGen": 8,
+      "basis": 3,
+      "currentBasis": 3,
+      "rebase": true,
+      "intent": true,
+      "refs": true,
+      "blocked": false
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "draft-overflow",
+    "input": {
+      "kind": "draft",
+      "auth": true,
+      "active": true,
+      "mode": "UPDATE",
+      "open": false,
+      "edit": null,
+      "gen": 9007199254740991,
+      "currentGen": 9007199254740991,
+      "basis": 3,
+      "currentBasis": 3,
+      "rebase": false,
+      "intent": true,
+      "refs": true,
+      "blocked": false
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "draft-no_intent",
+    "input": {
+      "kind": "draft",
+      "auth": true,
+      "active": true,
+      "mode": "UPDATE",
+      "open": false,
+      "edit": null,
+      "gen": 8,
+      "currentGen": 8,
+      "basis": 3,
+      "currentBasis": 3,
+      "rebase": false,
+      "intent": false,
+      "refs": true,
+      "blocked": false
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "draft-old_replay",
+    "input": {
+      "kind": "draft",
+      "auth": true,
+      "active": true,
+      "mode": "UPDATE",
+      "open": false,
+      "edit": "old",
+      "gen": 2,
+      "currentGen": 8,
+      "basis": 3,
+      "currentBasis": 3,
+      "rebase": false,
+      "intent": true,
+      "refs": true,
+      "blocked": false,
+      "replay": true,
+      "sameDigest": true
+    },
+    "expected": "REPLAY"
+  },
+  {
+    "id": "draft-replay_digest_conflict",
+    "input": {
+      "kind": "draft",
+      "auth": true,
+      "active": true,
+      "mode": "UPDATE",
+      "open": false,
+      "edit": null,
+      "gen": 8,
+      "currentGen": 8,
+      "basis": 3,
+      "currentBasis": 3,
+      "rebase": false,
+      "intent": true,
+      "refs": true,
+      "blocked": false,
+      "replay": true,
+      "sameDigest": false
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "settings-preview_false",
+    "input": {
+      "kind": "settings",
+      "auth": true,
+      "patch": {
+        "preview_enabled": false
+      },
+      "stored": {}
+    },
+    "expected": "preview_enabled"
+  },
+  {
+    "id": "settings-default_true",
+    "input": {
+      "kind": "settings",
+      "auth": true,
+      "patch": {
+        "preview_enabled": true
+      },
+      "stored": {}
+    },
+    "expected": "NOCHANGE"
+  },
+  {
+    "id": "settings-other_key",
+    "input": {
+      "kind": "settings",
+      "auth": true,
+      "patch": {
+        "schema_version": "v1"
+      },
+      "stored": {}
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "settings-mixed_held",
+    "input": {
+      "kind": "settings",
+      "auth": true,
+      "patch": {
+        "preview_enabled": false,
+        "local_restore_enabled": true
+      },
+      "stored": {}
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "settings-disable_absent",
+    "input": {
+      "kind": "settings",
+      "auth": true,
+      "patch": {
+        "local_restore_enabled": false
+      },
+      "stored": {}
+    },
+    "expected": "OWNER_REVIEW"
+  },
+  {
+    "id": "settings-disable_existing_false",
+    "input": {
+      "kind": "settings",
+      "auth": true,
+      "patch": {
+        "local_restore_enabled": false
+      },
+      "stored": {
+        "local_restore_enabled": false
+      }
+    },
+    "expected": "NOCHANGE"
+  },
+  {
+    "id": "settings-verified_disable",
+    "input": {
+      "kind": "settings",
+      "auth": true,
+      "patch": {
+        "local_restore_enabled": false
+      },
+      "stored": {
+        "local_restore_enabled": true
+      },
+      "disablePolicy": true
+    },
+    "expected": "local_restore_enabled"
+  },
+  {
+    "id": "settings-invalid_type",
+    "input": {
+      "kind": "settings",
+      "auth": true,
+      "patch": {
+        "preview_enabled": 0
+      },
+      "stored": {}
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "work-noop",
+    "input": {
+      "kind": "work",
+      "auth": true,
+      "phaseOk": true,
+      "cas": true,
+      "tokenOk": true,
+      "eligible": true,
+      "revalidated": true,
+      "blocked": false,
+      "action": "CHANGE",
+      "effectiveChanged": false
+    },
+    "expected": "COMMITTED_NOCHANGE"
+  },
+  {
+    "id": "work-actual_change",
+    "input": {
+      "kind": "work",
+      "auth": true,
+      "phaseOk": true,
+      "cas": true,
+      "tokenOk": true,
+      "eligible": true,
+      "revalidated": true,
+      "blocked": false,
+      "action": "CHANGE",
+      "effectiveChanged": true
+    },
+    "expected": "CHANGE"
+  },
+  {
+    "id": "work-stale",
+    "input": {
+      "kind": "work",
+      "auth": true,
+      "phaseOk": true,
+      "cas": false,
+      "tokenOk": true,
+      "eligible": true,
+      "revalidated": true,
+      "blocked": false,
+      "action": "CHANGE",
+      "effectiveChanged": false
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "work-accepted",
+    "input": {
+      "kind": "work",
+      "auth": true,
+      "phaseOk": false,
+      "cas": true,
+      "tokenOk": true,
+      "eligible": true,
+      "revalidated": true,
+      "blocked": false,
+      "action": "CHANGE",
+      "effectiveChanged": false
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "work-token",
+    "input": {
+      "kind": "work",
+      "auth": true,
+      "phaseOk": true,
+      "cas": true,
+      "tokenOk": false,
+      "eligible": true,
+      "revalidated": true,
+      "blocked": false,
+      "action": "CHANGE",
+      "effectiveChanged": false
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "work-same_answer_no_revalidation",
+    "input": {
+      "kind": "work",
+      "auth": true,
+      "phaseOk": true,
+      "cas": true,
+      "tokenOk": true,
+      "eligible": true,
+      "revalidated": false,
+      "blocked": false,
+      "action": "CHANGE",
+      "effectiveChanged": false
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "work-add",
+    "input": {
+      "kind": "work",
+      "auth": true,
+      "phaseOk": true,
+      "cas": true,
+      "tokenOk": true,
+      "eligible": true,
+      "revalidated": true,
+      "blocked": false,
+      "action": "ADD",
+      "effectiveChanged": false
+    },
+    "expected": "CHANGE"
+  },
+  {
+    "id": "work-end",
+    "input": {
+      "kind": "work",
+      "auth": true,
+      "phaseOk": true,
+      "cas": true,
+      "tokenOk": true,
+      "eligible": true,
+      "revalidated": true,
+      "blocked": false,
+      "action": "END_PREPARATION",
+      "effectiveChanged": false
+    },
+    "expected": "CHANGE"
+  },
+  {
+    "id": "work-old_receipt",
+    "input": {
+      "kind": "work",
+      "auth": true,
+      "phaseOk": true,
+      "cas": false,
+      "tokenOk": true,
+      "eligible": true,
+      "revalidated": true,
+      "blocked": false,
+      "action": "CHANGE",
+      "effectiveChanged": false,
+      "replay": true,
+      "sameDigest": true
+    },
+    "expected": "REPLAY"
+  },
+  {
+    "id": "work-pending",
+    "input": {
+      "kind": "work",
+      "auth": true,
+      "phaseOk": true,
+      "cas": true,
+      "tokenOk": true,
+      "eligible": true,
+      "revalidated": true,
+      "blocked": true,
+      "action": "CHANGE",
+      "effectiveChanged": false
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "reserve-write",
+    "input": {
+      "kind": "reserve",
+      "exact": true,
+      "executing": true,
+      "authorized": true,
+      "unique": true,
+      "anchor": true,
+      "dispatch": "WRITE",
+      "effects": [
+        "e1",
+        "e2"
+      ],
+      "claimsSafe": true,
+      "writeGuard": true,
+      "consumed": false
+    },
+    "expected": "RESERVE_WRITE"
+  },
+  {
+    "id": "reserve-duplicate_effect",
+    "input": {
+      "kind": "reserve",
+      "exact": true,
+      "executing": true,
+      "authorized": true,
+      "unique": true,
+      "anchor": true,
+      "dispatch": "WRITE",
+      "effects": [
+        "e1",
+        "e1"
+      ],
+      "claimsSafe": true,
+      "writeGuard": true,
+      "consumed": false
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "reserve-claim_conflict",
+    "input": {
+      "kind": "reserve",
+      "exact": true,
+      "executing": true,
+      "authorized": true,
+      "unique": true,
+      "anchor": true,
+      "dispatch": "WRITE",
+      "effects": [
+        "e1",
+        "e2"
+      ],
+      "claimsSafe": false,
+      "writeGuard": true,
+      "consumed": false
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "reserve-no_anchor",
+    "input": {
+      "kind": "reserve",
+      "exact": true,
+      "executing": true,
+      "authorized": true,
+      "unique": true,
+      "anchor": false,
+      "dispatch": "WRITE",
+      "effects": [
+        "e1",
+        "e2"
+      ],
+      "claimsSafe": true,
+      "writeGuard": true,
+      "consumed": false
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "reserve-consumed",
+    "input": {
+      "kind": "reserve",
+      "exact": true,
+      "executing": true,
+      "authorized": true,
+      "unique": true,
+      "anchor": true,
+      "dispatch": "WRITE",
+      "effects": [
+        "e1",
+        "e2"
+      ],
+      "claimsSafe": true,
+      "writeGuard": true,
+      "consumed": true
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "reserve-duplicate_dispatch",
+    "input": {
+      "kind": "reserve",
+      "exact": true,
+      "executing": true,
+      "authorized": true,
+      "unique": false,
+      "anchor": true,
+      "dispatch": "WRITE",
+      "effects": [
+        "e1",
+        "e2"
+      ],
+      "claimsSafe": true,
+      "writeGuard": true,
+      "consumed": false
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "reserve-read",
+    "input": {
+      "kind": "reserve",
+      "exact": true,
+      "executing": true,
+      "authorized": true,
+      "unique": true,
+      "anchor": true,
+      "dispatch": "READ",
+      "effects": [],
+      "claimsSafe": true,
+      "writeGuard": false,
+      "consumed": false
+    },
+    "expected": "RESERVE_READ"
+  },
+  {
+    "id": "reserve-read_write_guard",
+    "input": {
+      "kind": "reserve",
+      "exact": true,
+      "executing": true,
+      "authorized": true,
+      "unique": true,
+      "anchor": true,
+      "dispatch": "READ",
+      "effects": [],
+      "claimsSafe": true,
+      "writeGuard": true,
+      "consumed": false
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "n12-actual",
+    "input": {
+      "kind": "n12",
+      "exact": true,
+      "qualified": true,
+      "anchor": true,
+      "prior": "UNKNOWN",
+      "next": "ATTEMPTED",
+      "actualProof": true
+    },
+    "expected": "ATTEMPT_ONLY"
+  },
+  {
+    "id": "n12-consume_only",
+    "input": {
+      "kind": "n12",
+      "exact": true,
+      "qualified": true,
+      "anchor": true,
+      "prior": "UNKNOWN",
+      "next": "ATTEMPTED",
+      "actualProof": false
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "n12-foreign",
+    "input": {
+      "kind": "n12",
+      "exact": false,
+      "qualified": true,
+      "anchor": true,
+      "prior": "UNKNOWN",
+      "next": "ATTEMPTED",
+      "actualProof": true
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "n12-nonreach",
+    "input": {
+      "kind": "n12",
+      "exact": true,
+      "qualified": true,
+      "anchor": true,
+      "prior": "UNKNOWN",
+      "next": "NOT_ATTEMPTED",
+      "actualProof": true,
+      "nonreach": true,
+      "noDelayed": true
+    },
+    "expected": "ATTEMPT_ONLY"
+  },
+  {
+    "id": "n12-timeout",
+    "input": {
+      "kind": "n12",
+      "exact": true,
+      "qualified": true,
+      "anchor": true,
+      "prior": "UNKNOWN",
+      "next": "NOT_ATTEMPTED",
+      "actualProof": true,
+      "nonreach": false,
+      "noDelayed": false
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "n12-delayed_possible",
+    "input": {
+      "kind": "n12",
+      "exact": true,
+      "qualified": true,
+      "anchor": true,
+      "prior": "UNKNOWN",
+      "next": "NOT_ATTEMPTED",
+      "actualProof": true,
+      "nonreach": true,
+      "noDelayed": false
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "n12-downgrade",
+    "input": {
+      "kind": "n12",
+      "exact": true,
+      "qualified": true,
+      "anchor": true,
+      "prior": "ATTEMPTED",
+      "next": "NOT_ATTEMPTED",
+      "actualProof": true,
+      "nonreach": true,
+      "noDelayed": true
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "n12-same",
+    "input": {
+      "kind": "n12",
+      "exact": true,
+      "qualified": true,
+      "anchor": true,
+      "prior": "ATTEMPTED",
+      "next": "ATTEMPTED",
+      "actualProof": true
+    },
+    "expected": "SAME"
+  },
+  {
+    "id": "read-accepted",
+    "input": {
+      "kind": "read",
+      "exact": true,
+      "authorized": true,
+      "effects": [],
+      "writeGuard": false,
+      "protected": false,
+      "acceptedRead": true,
+      "mutationGoal": false
+    },
+    "expected": "READ_AXES"
+  },
+  {
+    "id": "read-verification",
+    "input": {
+      "kind": "read",
+      "exact": true,
+      "authorized": true,
+      "effects": [],
+      "writeGuard": false,
+      "protected": false,
+      "acceptedRead": false,
+      "mutationGoal": true,
+      "verificationScope": true
+    },
+    "expected": "READ_HISTORY_ONLY"
+  },
+  {
+    "id": "read-mixed",
+    "input": {
+      "kind": "read",
+      "exact": true,
+      "authorized": true,
+      "effects": [],
+      "writeGuard": false,
+      "protected": false,
+      "acceptedRead": true,
+      "mutationGoal": true
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "read-missing_permission",
+    "input": {
+      "kind": "read",
+      "exact": true,
+      "authorized": true,
+      "effects": [],
+      "writeGuard": false,
+      "protected": true,
+      "acceptedRead": true,
+      "mutationGoal": false,
+      "access": false
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "read-write_effect",
+    "input": {
+      "kind": "read",
+      "exact": true,
+      "authorized": true,
+      "effects": [
+        "e"
+      ],
+      "writeGuard": false,
+      "protected": false,
+      "acceptedRead": true,
+      "mutationGoal": false
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "read-foreign",
+    "input": {
+      "kind": "read",
+      "exact": false,
+      "authorized": true,
+      "effects": [],
+      "writeGuard": false,
+      "protected": false,
+      "acceptedRead": true,
+      "mutationGoal": false
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "read-unscoped_verification",
+    "input": {
+      "kind": "read",
+      "exact": true,
+      "authorized": true,
+      "effects": [],
+      "writeGuard": false,
+      "protected": false,
+      "acceptedRead": false,
+      "mutationGoal": true
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "post-terminal",
+    "input": {
+      "kind": "post",
+      "unknownEffect": false,
+      "claim": "UNRESOLVED",
+      "release": false,
+      "ended": true,
+      "allTerminal": true,
+      "newDispatch": false,
+      "closeDispatch": false
+    },
+    "expected": "ELIGIBLE_MODEL_ONLY"
+  },
+  {
+    "id": "post-unknown_release",
+    "input": {
+      "kind": "post",
+      "unknownEffect": true,
+      "claim": "RELEASED",
+      "release": false,
+      "ended": true,
+      "allTerminal": true,
+      "newDispatch": false,
+      "closeDispatch": false
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "post-unsupported_release",
+    "input": {
+      "kind": "post",
+      "unknownEffect": false,
+      "claim": "UNRESOLVED",
+      "release": true,
+      "ended": true,
+      "allTerminal": true,
+      "newDispatch": false,
+      "closeDispatch": false,
+      "releaseProof": false
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "post-unfinished_effect",
+    "input": {
+      "kind": "post",
+      "unknownEffect": false,
+      "claim": "UNRESOLVED",
+      "release": false,
+      "ended": true,
+      "allTerminal": false,
+      "newDispatch": false,
+      "closeDispatch": false
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "post-reopen",
+    "input": {
+      "kind": "post",
+      "unknownEffect": false,
+      "claim": "UNRESOLVED",
+      "release": false,
+      "ended": true,
+      "allTerminal": true,
+      "newDispatch": true,
+      "closeDispatch": false
+    },
+    "expected": "REJECT"
+  },
+  {
+    "id": "post-no_closure_proof",
+    "input": {
+      "kind": "post",
+      "unknownEffect": false,
+      "claim": "UNRESOLVED",
+      "release": false,
+      "ended": true,
+      "allTerminal": true,
+      "newDispatch": false,
+      "closeDispatch": true,
+      "closureProof": false
+    },
+    "expected": "OWNER_REVIEW"
+  }
+]
