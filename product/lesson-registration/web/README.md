@@ -52,6 +52,16 @@ cd web && python3 dev/serve.py 5173   # 캐시를 끈 loopback 정적 서버
 - 응답을 받지 못한 쓰기 요청은 실패로 단정하지 않고 같은 `request_key`로 확인한다.
 - 영구 저장소(localStorage) 사용 금지. Viewer grant는 메모리에만 둔다(P3).
 
+## 전체 흐름 시험 (5개 화면)
+
+서버 3개를 띄운 뒤(서버는 `LR_PORTS=integration LR_R05_PORTS=mock`) 아래를 실행한다. ego-browser가 있는 PC용이며 실제 크몽에는 접속하지 않는다.
+
+```bash
+ego-browser nodejs < web/dev/e2e-walkthrough.mjs   # 11개 항목, 끝에 ALL PASSED
+```
+
+ego-browser가 없으면 수동으로: ① 레슨 입력(회당 50분)·확정 저장 → ② 크몽 준비 입력 후 50분이 안내와 함께 유지되고 로그인이 잠기는지, 60분으로 고치면 열리는지 → ③ 로그인 시작·완료 → ④ 체크 전 승인 불가, 승인 직후 "아직 실행 전" → ⑤ 결과 "끝남", '다시 읽기' 뒤 실행 시작 기록 1건 유지.
+
 ## 시험
 
 ```bash
