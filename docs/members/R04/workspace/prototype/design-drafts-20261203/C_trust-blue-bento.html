@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 C · 신뢰의 파랑 벤토 | 차자유 레슨 등록</title>
+<style>
+  :root{
+    --accent:#2148D0; --accent-2:#3D63EA; --navy:#14275F; --ink:#101423; --sub:#5b6275; --mute:#9aa1b2;
+    --soft:#F1F4FC; --gray:#F4F5F7; --line:#e4e7ee; --r:18px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#fff;color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.015em}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+  header{position:absolute;left:0;right:0;top:0;z-index:5}
+  header .wrap{display:flex;align-items:center;height:64px;gap:30px;max-width:none;padding:0 36px}
+  .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px}
+  .logo i{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#5aa2ff,var(--accent));display:inline-block}
+  .logo small{display:block;font-size:8.5px;letter-spacing:.12em;color:var(--mute);font-weight:600}
+  header nav{display:flex;gap:30px;margin:0 auto;font-size:13px;font-weight:600}
+  header nav a{color:var(--ink);text-decoration:none}
+  header .right{font-size:12px;color:#444;display:flex;gap:14px}
+  /* 히어로 */
+  .hero{position:relative;height:520px;background:radial-gradient(ellipse at 55% 40%,#d7d9de 0,#b9bcc3 45%,#8f939b 100%);overflow:hidden}
+  .halo{position:absolute;left:50%;top:40px;width:430px;height:430px;transform:translateX(-30%);border-radius:50%;background:radial-gradient(circle,#eef0f4 0,#cdd0d7 60%,transparent 70%)}
+  .arc{position:absolute;left:50%;top:70px;width:360px;height:360px;transform:translateX(-24%);border-radius:50%;border:3px solid transparent;border-top-color:#6b8cff;filter:drop-shadow(0 0 10px #4f74ff) drop-shadow(0 0 24px #4f74ff);animation:sweep 5s ease-in-out infinite alternate}
+  .scan{position:absolute;left:50%;top:250px;width:440px;height:3px;transform:translateX(-30%);background:linear-gradient(90deg,transparent,#8fb0ff,#fff,#8fb0ff,transparent);filter:drop-shadow(0 0 8px #4f74ff)}
+  @keyframes sweep{to{transform:translateX(-24%) rotate(25deg)}}
+  .hero .copy{position:absolute;left:36px;bottom:150px;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.18)}
+  .hero h1{margin:0;font-size:40px;font-weight:700;letter-spacing:-.03em}
+  .hero h1 span{font-weight:300;margin:0 8px}
+  .hero p{margin:10px 0 0;font-size:13px;opacity:.92}
+  .dots{display:flex;gap:10px;margin-top:22px}.dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.6)}.dots i:first-child{background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.25)}
+  /* 히어로 하단 빠른 진행 바 */
+  .quick{position:sticky;top:12px;z-index:30;margin:-62px auto 0;max-width:860px;display:grid;grid-template-columns:auto 1fr 1fr 1fr auto;align-items:center;background:#fff;border-radius:12px;box-shadow:0 14px 34px rgba(16,20,35,.16);overflow:hidden;font-size:13px}
+  .quick .lbl{background:var(--ink);color:#fff;padding:16px 20px;font-weight:700;align-self:stretch;display:flex;align-items:center}
+  .quick .cell{padding:10px 18px;border-right:1px solid var(--line)}
+  .quick .cell small{display:block;color:var(--mute);font-size:11px}
+  .quick .cell b{font-size:13.5px}
+  .quick button{margin:0 10px;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:700;padding:10px 18px;border-radius:8px;cursor:pointer}
+  .quick button:disabled{background:#b8c3e8;cursor:not-allowed}
+  /* 큰 숫자 블록 */
+  .since{padding:110px 0 70px;display:grid;grid-template-columns:1fr 1fr;align-items:end}
+  .since .k{color:var(--accent);letter-spacing:.18em;font-size:14px;font-weight:600;margin:0}
+  .since .big{font-size:128px;line-height:1;margin:6px 0 18px;font-weight:800;letter-spacing:-.05em;color:var(--accent);font-variant-numeric:tabular-nums}
+  .since .lead{color:var(--accent);font-weight:700;margin:0 0 6px;font-size:17px}
+  .since .sub{color:var(--sub);font-size:13px;margin:0}
+  .since .claim{text-align:right;color:var(--accent);font-size:28px;line-height:1.45;margin:0}
+  /* 벤토 */
+  .label{font-size:12px;color:var(--sub);margin:0 0 4px}
+  .h2{font-size:24px;margin:0 0 22px;font-weight:700;letter-spacing:-.03em}
+  .bento{display:grid;grid-template-columns:1.1fr 1.2fr 1fr;grid-template-rows:auto auto;gap:14px}
+  .b{border-radius:var(--r);padding:24px;position:relative;min-height:150px}
+  .b .num{font-size:46px;font-weight:800;letter-spacing:-.04em;line-height:1}
+  .b .num small{font-size:15px;font-weight:600;margin-left:4px}
+  .b h4{margin:14px 0 4px;font-size:13.5px}.b p{margin:0;font-size:12px;opacity:.8}
+  .b .go{position:absolute;right:20px;top:20px;width:34px;height:34px;border-radius:50%;background:#fff;color:var(--accent);display:grid;place-items:center;font-weight:800;border:0;cursor:pointer}
+  .b.navy{background:linear-gradient(160deg,#1b2f6e,#0f1d47);color:#fff;grid-row:span 2}
+  .b.blue{background:var(--accent);color:#fff}
+  .b.soft{background:var(--soft)}
+  .b.gray{background:var(--gray);grid-column:span 2}
+  .meter{height:6px;background:rgba(255,255,255,.2);border-radius:99px;margin-top:16px;overflow:hidden}.meter i{display:block;height:100%;background:#7fa0ff}
+  /* 단계 목록 + 파란 카드 */
+  .stage{padding:80px 0;display:grid;grid-template-columns:360px 1fr;gap:40px;align-items:start}
+  .slist{list-style:none;margin:20px 0 0;padding:0}
+  .slist li{padding:16px 0;border-bottom:2px solid #eef0f4;cursor:pointer}
+  .slist li h5{margin:0;font-size:15.5px;color:#b9bfcc;font-weight:700}
+  .slist li p{margin:2px 0 0;font-size:12px;color:#c7ccd7}
+  .slist li.on{border-bottom-color:var(--ink)}
+  .slist li.on h5{color:var(--ink)}.slist li.on p{color:var(--sub)}
+  .slist li.locked{cursor:not-allowed}
+  .slist li:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+  .card{border-radius:var(--r);overflow:hidden;box-shadow:0 18px 40px rgba(33,72,208,.12)}
+  .card .top{background:linear-gradient(140deg,var(--accent-2),#1a37a8);color:#fff;padding:24px 26px;display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+  .card .top h3{margin:0;font-size:21px}.card .top p{margin:4px 0 0;font-size:12.5px;opacity:.85}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+  .card .body{background:#fff;padding:26px;border:1px solid var(--line);border-top:0;border-radius:0 0 var(--r) var(--r)}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.cols .p-field[data-wrap=intro]{grid-column:1/-1}
+  /* 공통 부품 */
+  .p-field{margin-bottom:14px}
+  .p-field label{display:flex;gap:6px;align-items:center;font-size:12.5px;font-weight:700;margin-bottom:6px;color:#2a3043}
+  .p-req{color:var(--accent);font-style:normal}.p-opt{font-size:11px;color:var(--mute);font-weight:500}
+  .p-count{margin-left:auto;font-weight:500;color:var(--mute);font-size:11.5px}
+  .p-field input,.p-field select,.p-field textarea{width:100%;border:1px solid var(--line);background:var(--gray);border-radius:10px;padding:11px 12px;font:inherit}
+  .p-field input:focus,.p-field select:focus,.p-field textarea:focus{outline:none;border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(33,72,208,.14)}
+  .p-field.is-err input,.p-field.is-err select,.p-field.is-err textarea{border-color:#d33;background:#fff7f7}
+  .p-hint{margin:5px 0 0;font-size:11.5px;color:var(--mute)}.p-hint.is-warn{color:#c0392b}
+  .p-err{margin:4px 0 0;font-size:12px;color:#c62828;font-weight:600}.p-err:empty{display:none}
+  .p-chip{display:inline-block;font-size:11.5px;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--accent);margin:0 6px 6px 0;font-weight:600}
+  .p-chip.is-on{background:var(--accent);color:#fff}.p-chip.is-warn{background:#fff3cd;color:#7a5b00}
+  .p-alert{border-radius:12px;padding:14px 16px;margin-bottom:16px;font-size:13px;background:var(--soft)}
+  .p-alert.is-err{background:#fff4f4;border:1px solid #f3c2c2}.p-alert.is-warn{background:#fffaeb;border:1px solid #f1dc9a}
+  .p-alert ul{margin:6px 0;padding-left:18px}.p-alert a{color:#c62828}.p-alert p{margin:4px 0}
+  .p-restore-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .p-choice{all:unset;cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:3px}
+  .p-choice:hover,.p-choice:focus-visible{border-color:var(--accent)}.p-choice span{font-size:11.5px;color:var(--mute)}
+  .p-btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:9px 16px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+  .p-btn.is-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .pills .p-btn{background:#fff;color:var(--accent);border-color:#fff}
+  .pills .p-btn.is-primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .p-btn.is-lg{width:100%;justify-content:center;padding:14px;border-radius:12px;font-size:15px}
+  .p-btn:disabled{opacity:.4;cursor:not-allowed}
+  .p-btn:focus-visible{outline:3px solid rgba(33,72,208,.35);outline-offset:2px}
+  .p-spin{width:13px;height:13px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .p-login{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center}
+  .p-login-win{border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+  .p-win-bar{display:flex;gap:5px;align-items:center;padding:8px 10px;background:var(--soft);font-size:11px;color:var(--sub)}
+  .p-win-bar i{width:8px;height:8px;border-radius:50%;background:#c9d2ee}.p-win-bar span{margin-left:8px}
+  .p-win-body{height:160px;display:grid;place-items:center;color:var(--mute);font-size:13px;background:#fafbfe}
+  .p-login.is-ok .p-win-body{color:var(--accent);font-weight:800}.p-login.is-expired .p-win-body{color:#c62828;font-weight:800}
+  .p-login h3{font-size:19px;margin:0 0 6px}.p-login p{color:var(--sub);font-size:13px;margin:0 0 14px}
+  .review{display:grid;grid-template-columns:1.1fr .9fr;gap:22px}
+  .p-preview{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .p-thumb{height:150px;background:linear-gradient(135deg,#dfe6fb,#a9bcf3);display:grid;place-items:center;color:var(--accent);font-size:12px}
+  .p-preview-body{padding:18px}
+  .p-cat{margin:0;font-size:11.5px;color:var(--accent);font-weight:700}.p-preview h4{margin:2px 0 6px;font-size:17px}
+  .p-desc{margin:0 0 10px;font-size:12.5px;color:var(--sub)}
+  .p-meta{display:flex;gap:16px;margin:0 0 8px}.p-meta dt{font-size:11px;color:var(--mute)}.p-meta dd{margin:0;font-weight:800}
+  .p-ver{margin:0;font-size:11.5px;color:var(--sub)}
+  .p-check{display:flex;gap:10px;font-size:13.5px;font-weight:600;margin-bottom:14px;cursor:pointer}
+  .p-check input{width:18px;height:18px;accent-color:var(--accent);margin-top:2px}
+  .p-fine{font-size:11.5px;color:var(--mute);margin:10px 0 0}
+  /* 결과 벤토 */
+  .result{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:14px}
+  .result .head{grid-row:span 3;border-radius:var(--r);padding:26px;color:#fff;background:var(--accent);display:flex;flex-direction:column;justify-content:space-between;min-height:300px}
+  .result .head h3{margin:0 0 10px;font-size:25px;line-height:1.3}.result .head p{margin:0;font-size:13px;opacity:.9}
+  .result .head small{opacity:.8;font-size:12px}
+  .result .head.tone-ok{background:linear-gradient(160deg,#1b2f6e,#0f1d47)}.result .head.tone-err{background:#b3261e}.result .head.tone-unknown{background:#e2a400;color:#231a00}.result .head.tone-idle{background:#aab2c8}
+  .p-lines{display:contents;list-style:none}
+  .p-line{border-radius:var(--r);padding:20px;background:var(--gray);display:grid;gap:6px;align-content:start;min-height:142px}
+  .p-line-label{font-size:12px;color:var(--sub);font-weight:700}
+  .p-badge{font-size:26px;font-weight:800;letter-spacing:-.03em;color:#aab2c8}
+  .p-badge.is-ok{color:var(--accent)}.p-badge.is-err{color:#c62828}.p-badge.is-unknown{color:#b07f00}.p-badge.is-doing{color:var(--accent-2)}
+  .p-line-text{font-size:12.5px;color:var(--sub)}
+  .p-line.is-ok{background:var(--soft)}.p-line.is-unknown{background:#fff8e1}.p-line.is-err{background:#fff1f1}
+  .p-empty{grid-column:2/-1;color:var(--mute);font-size:13px;background:var(--gray);border-radius:var(--r);padding:24px}
+  .ractions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+  .ractions .p-alert{width:100%}
+  .p-log{list-style:none;margin:0;padding:0;font-size:12.5px}
+  .p-log li{padding:8px 0;border-bottom:1px solid var(--line);color:var(--sub)}.p-log time{color:var(--mute);margin-right:10px;font-variant-numeric:tabular-nums}
+  .p-log li.is-err{color:#c62828}.p-log li.is-ok{color:var(--accent)}.p-log li.is-warn{color:#8a6200}
+  .p-toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:12px 20px;font-size:13.5px;z-index:60}
+  .fab{position:fixed;right:18px;top:40%;z-index:40;background:var(--ink);color:#fff;border-radius:999px;padding:12px 8px;display:grid;gap:12px;font-size:10px;text-align:center}
+  .fab a{color:#fff;text-decoration:none;display:grid;gap:2px}.fab a b{font-size:14px}
+  .mock{display:inline-block;background:#fff3cd;color:#7a5b00;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;margin-left:8px;vertical-align:middle}
+  footer{padding:40px 0 130px;color:var(--mute);font-size:12px;border-top:1px solid var(--line);margin-top:60px}
+  @media (max-width:980px){header nav{display:none}.quick{grid-template-columns:1fr;margin:-40px 16px 0}.quick .cell{border-right:0;border-bottom:1px solid var(--line)}.quick button{margin:10px}.since,.stage,.review,.p-login,.cols{grid-template-columns:1fr}.since .claim{text-align:left;margin-top:20px}.since .big{font-size:88px}.bento,.result{grid-template-columns:1fr}.b.navy,.b.gray,.result .head{grid-row:auto;grid-column:auto}.fab{display:none}}
+  @media (prefers-reduced-motion:reduce){.arc{animation:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="logo"><i aria-hidden="true"></i><div>차자유 레슨등록<small>CHAJAYOU LESSON</small></div></div>
+  <nav aria-label="주 메뉴"><a href="#stage">레슨 등록</a><a href="#result">등록 현황</a><a href="#log">진행 기록</a><a href="#">이용 안내</a></nav>
+  <div class="right"><span>강사 김하늘</span><span>모의 계정</span></div>
+</div></header>
+
+<div class="hero" aria-hidden="false">
+  <div class="halo" aria-hidden="true"></div><div class="arc" aria-hidden="true"></div><div class="scan" aria-hidden="true"></div>
+  <div class="copy"><h1>강사님은 레슨에만<span>[</span>집중<span>]</span>하세요</h1><p>작성·준비·승인·결과 확인까지, 플랫폼 등록은 차자유가 정확히 이어 드립니다.</p><div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+</div>
+
+<div class="quick" role="region" aria-label="현재 진행 요약">
+  <div class="lbl">크몽 등록</div>
+  <div class="cell"><small>현재 단계</small><b id="q-step">—</b></div>
+  <div class="cell"><small>레슨</small><b id="q-title">—</b></div>
+  <div class="cell"><small>상태</small><b id="q-state">—</b></div>
+  <button id="q-next">다음</button>
+</div>
+
+<main class="wrap">
+  <div class="since">
+    <div><p class="k">STEP</p><p class="big" id="bignum">01</p><p class="lead" id="biglead"></p><p class="sub">모의 화면입니다. 실제 크몽 로그인·심사 접수·저장은 일어나지 않습니다.<span class="mock">MOCK</span></p></div>
+    <p class="claim">차자유는<br>승인한 내용만 올리기에,<br>결과 표시가 다릅니다.</p>
+  </div>
+
+  <p class="label">이번 등록</p>
+  <h2 class="h2">숫자로 보는 저장 상태</h2>
+  <div class="bento" id="bento"></div>
+
+  <div class="stage" id="stage">
+    <div><p class="label">등록 단계</p><h2 class="h2" style="margin:0">작성부터 결과까지,<br>한 단계씩 정확하게</h2><ul class="slist" id="slist"></ul></div>
+    <div class="card">
+      <div class="top"><div><h3 id="c-title"></h3><p id="c-desc"></p></div><div class="pills" id="c-pills"></div></div>
+      <div class="body">
+        <div data-pane="write"><div id="restore"></div><div id="errsum"></div><div class="cols" id="form"></div></div>
+        <div data-pane="login" id="login"></div>
+        <div data-pane="review"><div class="review"><div id="preview"></div><div id="approve"></div></div></div>
+        <div data-pane="result"><p style="margin:0;color:var(--sub);font-size:13.5px">결과는 아래 「등록 현황」에서 줄별로 확인합니다. 접수·심사 결과·공개는 따로 표시됩니다.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="result">
+    <p class="label">등록 현황</p>
+    <h2 class="h2">줄마다 따로 확인하는 크몽 결과</h2>
+    <div class="result" id="rgrid"></div>
+    <div class="ractions" id="ractions"></div>
+  </section>
+
+  <section id="log" style="margin-top:60px">
+    <p class="label">진행 기록</p><h2 class="h2">지나온 기록</h2><div id="logbox"></div>
+  </section>
+  <footer>시안 C · 레퍼런스: 신뢰·첨단 콘셉트 의료기관 사이트(파랑·흰색, 큰 숫자, 벤토 카드, 히어로 하단 빠른 신청 바)의 구조만 참고했습니다.</footer>
+</main>
+<nav class="fab" aria-label="빠른 메뉴"><a href="#stage"><b>✎</b>작성</a><a href="#result"><b>◎</b>현황</a><a href="#log"><b>≡</b>기록</a><a href="#"><b>↑</b>TOP</a></nav>
+<div id="toast"></div>
+
+<script src="assets/mock-core.js"></script>
+<script src="assets/ui-parts.js"></script>
+<script>
+(function(){
+  var U = ChajaUI, M = ChajaMock, $ = function(id){ return document.getElementById(id); };
+  var store = U.start({ startMin: false });
+  var lastStep = null;
+  U.bind(document.body, store);
+  var DESC = {
+    write: ["레슨 작성", "필수값을 채우고 확정 저장하면 최신본이 만들어집니다."],
+    login: ["크몽 로그인", "크몽 공식 창에서 강사님이 직접 로그인합니다."],
+    review: ["미리보기·승인", "올라갈 내용을 확인하고 한 번만 승인합니다."],
+    result: ["진행·결과", "제출 실행·심사 접수·심사 결과·공개 상태를 나눠 표시합니다."]
+  };
+  $("slist").addEventListener("click", function(e){ var li = e.target.closest("li[data-step]"); if (li) store.go(li.dataset.step); });
+  $("slist").addEventListener("keydown", function(e){ var li = e.target.closest("li[data-step]"); if (li && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); store.go(li.dataset.step); } });
+  $("q-next").addEventListener("click", function(){
+    var s = store.state;
+    if (s.step === "write") { if (store.confirmSave()) store.go("login"); }
+    else if (s.step === "login") { if (s.login === "ok") store.go("review"); else store.openLogin(); }
+    else if (s.step === "review") { store.submit(); }
+    else { document.getElementById("result").scrollIntoView({ behavior: "smooth" }); }
+  });
+
+  store.subscribe(function(s){
+    var idx = store.stepIndex();
+    var h = M.headline(s);
+    $("q-step").textContent = store.STEPS[idx].no + " " + store.STEPS[idx].label;
+    $("q-title").textContent = s.draft.title || "제목 없음";
+    $("q-state").textContent = s.run ? h.title : s.latest ? "최신본 v" + s.latest.v + " 확정" : "작성 중";
+    var nx = { write: "확정 저장", login: s.login === "ok" ? "미리보기" : "로그인", review: "심사 제출 요청", result: "결과 보기" }[s.step];
+    $("q-next").textContent = nx;
+    $("q-next").disabled = (s.step === "review" && !s.approved) || s.login === "opening";
+    $("bignum").textContent = store.STEPS[idx].no;
+    $("biglead").textContent = DESC[s.step][0] + " — " + DESC[s.step][1];
+    var filled = store.FIELDS.filter(function(f){ return String(s.draft[f.key] || "").trim(); }).length;
+    $("bento").innerHTML =
+      '<div class="b navy"><div class="num">' + s.editVersion + '<small>세대</small></div><h4>편집본 (자동·임시저장)</h4><p>' + (s.autosaveAt ? "마지막 자동저장 " + s.autosaveAt : "아직 저장 전") + '</p><div class="meter"><i style="width:' + Math.round(filled / store.FIELDS.length * 100) + '%"></i></div><p style="margin-top:8px">입력 완성도 ' + filled + "/" + store.FIELDS.length + '</p></div>' +
+      '<div class="b blue"><button class="go" data-action="confirm" aria-label="확정 저장">→</button><div class="num">' + (s.latest ? "v" + s.latest.v : "—") + '</div><h4>최신본 (확정 저장)</h4><p>' + (s.latest ? s.latest.at + " 확정 · 승인 대상" : "필수값 확인 후 만들어집니다") + '</p></div>' +
+      '<div class="b soft"><div class="num" style="color:var(--accent)">' + (s.published ? "v" + s.published.v : "—") + '</div><h4>반영 확인값</h4><p style="color:var(--sub)">크몽에서 읽어 확인한 값만 기록</p></div>' +
+      '<div class="b gray"><div class="num" style="font-size:30px">' + (s.run ? s.run.key : "요청 없음") + '</div><h4>제출 요청 key</h4><p style="color:var(--sub)">같은 key로 다시 요청하면 새로 제출하지 않고 기존 결과를 돌려 드립니다.</p></div>';
+    $("slist").innerHTML = store.STEPS.map(function(st){
+      var ok = store.canGo(st.id);
+      return '<li tabindex="0" role="button" data-step="' + st.id + '" class="' + (st.id === s.step ? "on " : "") + (ok ? "" : "locked") + '" aria-current="' + (st.id === s.step ? "step" : "false") + '"><h5>' + st.no + " " + st.label + '</h5><p>' + DESC[st.id][1] + '</p></li>';
+    }).join("");
+    $("c-title").textContent = DESC[s.step][0];
+    $("c-desc").textContent = DESC[s.step][1];
+    $("c-pills").innerHTML = s.step === "write" ? '<button class="p-btn" data-action="temp">임시저장</button><button class="p-btn is-primary" data-action="confirm" data-next="login">확정 저장 ↗</button>'
+      : s.step === "review" ? '<span class="p-chip is-on">승인 대상 v' + (s.latest ? s.latest.v : "") + '</span>' : "";
+    document.querySelectorAll("[data-pane]").forEach(function(p){ p.hidden = p.dataset.pane !== s.step; });
+    $("restore").innerHTML = U.restoreHTML(s);
+    $("errsum").innerHTML = U.errorSummaryHTML(s);
+    U.renderForm($("form"), s);
+    $("login").innerHTML = U.loginHTML(s);
+    $("preview").innerHTML = U.previewHTML(s);
+    $("approve").innerHTML = U.approveHTML(s);
+    $("rgrid").innerHTML = '<div class="head tone-' + h.tone + '"><div><h3>' + M.esc(h.title) + '</h3><p>' + M.esc(h.body) + '</p></div><small>' + (s.run ? "요청 key " + s.run.key + " · 최신본 v" + s.run.v : "제출 요청 전") + '</small></div>' + U.linesHTML(s);
+    $("ractions").innerHTML = U.resultActionsHTML(s);
+    $("logbox").innerHTML = U.logHTML(s, 10);
+    $("toast").innerHTML = U.toastHTML(s);
+    if (lastStep && lastStep !== s.step && s.step === "result") $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+    lastStep = s.step;
+  });
+})();
+</script>
+</body>
+</html>
