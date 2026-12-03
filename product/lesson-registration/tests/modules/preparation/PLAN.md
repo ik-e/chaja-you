@@ -119,3 +119,13 @@ PYTHONPATH=.:src uv run --locked --python 3.12 python tests/modules/preparation/
 - `DeadlineExtractor`는 명시 주입용 후보로, 설정한 시간이 지나면 `TimeoutError`를 반환해 PREP의 `MODEL_UNAVAILABLE`로 연결한다. 느린 원격 호출을 취소한다고 가정하지 않고, wrapper당 미완료 worker를 하나로 제한하며 늦은 결과는 다음 호출에 재사용하지 않는다. 가짜 지연/후속 호출 테스트는 통과했다. 앱 조립과 H4/H5 저장·revision CAS는 R03과 공동 시험 전이다. 운영 timeout은 미확정이다.
 - R03은 부모·leaf 동시 전달, unsupported 시 기존 상태 보존, H4 실패 이슈 저장 및 H5 실패 상태 보존을 제안하고 담당 구현을 준비 중이다. `FACT_CONFLICT` HTTP 409라는 전달 내용은 현재 고정 계약·R03 구현의 422와 달라 422 유지안을 전달했다. 실제 구현·공동 시험 전 완료로 보지 않는다.
 - `PYTHONPATH=.:src .venv/bin/python tests/modules/preparation/d05_integration_probe.py`는 R02 실제 provider와 R03 `089b8a4` 조합의 별도 안전 통합 probe다. 최초 관측: 5개 중 늦은 revision 미덮어쓰기 1개 통과, 부분 수정 패키지 누락 1개 오류, 원문 충돌·부모 부재·H5 timeout 시 기존 상태 보존 3개 실패. 이는 현재 알려진 미완료 경계이며 독립 R02 CI의 성공으로 감추지 않는다. R03 수정 SHA 반영 후 같은 명령을 재실행한다.
+
+### 2026-12-03 크몽 MOCK 회당 시간 인계
+
+| 범위 | 준비 모듈 | v0.3 소비 계약 |
+| --- | --- | --- |
+| 요금제 전체 오류 | `issues[].field = /packages` | `field_key = platform.packages`, `field_path = /packages` |
+| 특정 요금제의 회당 시간 오류 | `issues[].field = /packages/{index}/minutes_per_session` | `field_key = platform.packages`, `field_path`에 원본 경로를 유지. `blocking = true`, `gate = INFORMATION` |
+| 회당 60분 보존 | 준비 결과 `ready = false`, 회당 60분 유지, “회당 수업 시간을 확인해 주세요.” | 해당 인덱스의 시간 칸 옆에 문구를 표시. 사용자가 수정하기 전까지 입력을 유지. |
+
+PR #79의 R02 독립 MOCK 검증 범위다. 이 표는 요금제 오류 전달에 한정한다. 저장본에서 `source.raw_text`와 구조화 답변을 만드는 전체 계약은 동일 합성 요청·결과를 확인한 뒤 합의한다. 자료 필수 시나리오에는 빈 `asset_refs`로 준비 완료를 판정하지 않는다.
