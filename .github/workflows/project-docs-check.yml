@@ -13,12 +13,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Immutable reference pins may be on retained branches.
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Validate and display owner progress
+        run: |
+          python tools/member_status.py --check
+          python -m unittest discover -s tools -p test_member_status.py -v
+          python tools/member_status.py >> "$GITHUB_STEP_SUMMARY"
       - name: Compile projection tool
         run: python -m py_compile tools/project_docs.py
+      - name: Test immutable reference verification
+        run: python -m unittest discover -s tools -p test_reference_navigation.py -v
+      - name: Validate task-scoped working context
+        run: python tools/work_context.py --check
+      - name: Test selective reading and explicit reuse
+        run: python -m unittest discover -s tools -p test_work_context.py -v
       - name: Validate canonical artifacts and projections
         run: python tools/project_docs.py --check
+      - name: Check Markdown range syntax in submission and current design
+        run: |
+          node tools/check_markdown_ranges.mjs --self-test
+          node tools/check_markdown_ranges.mjs docs/step1/기획서_제출본.md docs/step1/WBS_제출본.md docs/step2/API_설계_문서.md docs/step2/데이터베이스_스키마_설계서.md docs/step3/단일에이전트_상태전이그래프_설계서.md docs/design/lesson-registration/CURRENT-DESIGN.md docs/design/lesson-registration/BASELINE-POLICY.md docs/step1/submission-rb03 docs/step2/submission-rb03 docs/step3/submission-rb03 docs/step4/submission-rb03
+      - name: Check submission synthetic examples and demo rules
+        run: node docs/step2/submission-v1/check_examples.mjs
       - name: Validate deliverable framework mapping (design only)
         run: python tools/check_deliverables.py

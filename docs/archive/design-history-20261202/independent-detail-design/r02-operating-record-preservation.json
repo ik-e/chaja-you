@@ -1,0 +1,2280 @@
+{
+  "id": "R01-R02-OPERATING-RECORD-PRESERVATION-20261201",
+  "status": "current_model_not_sufficient_as_specified_candidate_review_required",
+  "owner": "R01",
+  "task_ref": "TASK-058",
+  "inputs": [
+    {
+      "ref": "2db9beef3ae0a5232daee2616fa79d1c93a4c991",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-independent-data-model.json"
+    },
+    {
+      "ref": "2db9beef3ae0a5232daee2616fa79d1c93a4c991",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-reference-replay-results.json"
+    },
+    {
+      "ref": "f81071636b6286626008cae1ea73b17fbfd559d8",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/COMMON-DESIGN-BASELINE.md"
+    },
+    {
+      "ref": "f81071636b6286626008cae1ea73b17fbfd559d8",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w04-semantic-concepts.json"
+    },
+    {
+      "ref": "f81071636b6286626008cae1ea73b17fbfd559d8",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/common-policy-ledger.json"
+    },
+    {
+      "ref": "f81071636b6286626008cae1ea73b17fbfd559d8",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w06-error-response-policy.json"
+    },
+    {
+      "ref": "f81071636b6286626008cae1ea73b17fbfd559d8",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-service-action-ledger.json"
+    },
+    {
+      "ref": "42c56c7d5496827255a506c631eb690194c8a4b9",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/measurement-v0.2.json"
+    },
+    {
+      "ref": "42c56c7d5496827255a506c631eb690194c8a4b9",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/17-SV-W07-OPERATIONS.md"
+    },
+    {
+      "ref": "42c56c7d5496827255a506c631eb690194c8a4b9",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/service-criteria-v0.3.json"
+    },
+    {
+      "ref": "42c56c7d5496827255a506c631eb690194c8a4b9",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/19-SV-VERIFICATION-FOLLOWUP.md"
+    }
+  ],
+  "scope": "All currently required non-sensitive evidence classes, not indefinite raw logs, not collection activation. O40 and CP-12/14, EP12, SV-W07. Audit tests design sufficiency, not live data preservation.",
+  "classification": [
+    {
+      "id": "L01",
+      "name": "독립 요청·처리 기회",
+      "current": "command_records/work_items에 수락/명령 처리 중심으로 존재",
+      "status": "GAP",
+      "gap": "실패·거절·미수락·timeout·응답 유실·중복 전달·업무 없는 조회의 분모가 빠질 수 있음",
+      "required": "요청 발생 식별(occurrence_id)과 명령 키를 분리, 승인된 intake/예정 기회 및 처리/응답 관측을 별도 보존",
+      "refs": "O22/O23/O37; US14/30/34; SV-M-025/042/055/057/058/064"
+    },
+    {
+      "id": "L02",
+      "name": "내부 저장·수정·삭제 및 명령",
+      "current": "command_records.result와 lessons 현재값",
+      "status": "PARTIAL",
+      "gap": "동일 키 상이 내용 거부 및 응답 재전달 내역, 삭제 후 필요한 기존 근거/만료 경계 보존 계약 불충분",
+      "required": "정본 영수증 유지; 필요한 발생·처리·응답·충돌·정리 사건만 별도 기록; 전체 변경 본문 금지",
+      "refs": "O23; US10/12/13/14/45; CP-02/12"
+    },
+    {
+      "id": "L03",
+      "name": "인증·접근·권리·폐기",
+      "current": "auth runtime 및 command/work 최소 근거",
+      "status": "PARTIAL",
+      "gap": "계정 미성립 인증 실패/권한 차단, runtime 종료·세션 폐기 불명 근거의 독립 수명 불명",
+      "required": "계정 미확정/운영 범위 기록 가능; 비밀 제외; 검증된 범위·차단·폐기 판정/증거 보존",
+      "refs": "O03/O04/O05/O45; CP-13/14; EP03/11"
+    },
+    {
+      "id": "L04",
+      "name": "준비·검증·보완·승인",
+      "current": "work_items.preparation/current approval/accepted_input",
+      "status": "PARTIAL",
+      "gap": "현재 준비값 교체 및 취소/제외로 과거 승인 무효화·필수 거부 근거 손실 가능",
+      "required": "필요 승인/검증/무효화/보류 결정의 증거 및 실제 적용 범위·규칙 참조 보존; 상세 값 전체 복제 금지",
+      "refs": "O28/O29/O30/O33/O34; US17~21/29"
+    },
+    {
+      "id": "L05",
+      "name": "일괄 및 개별 수락",
+      "current": "work_items/request_ref, command_records",
+      "status": "PARTIAL",
+      "gap": "미수락 목표/포기/조건 불명, 같은 일괄의 선택 집합과 수락 집합 차이 독립 관측 필요",
+      "required": "intake의 의도/적격/미수락, 정확 수락 영수증 및 고정 입력 참조; 집계는 파생",
+      "refs": "O24/O25/O27/O34; US16/30/38; SV-M-025/026"
+    },
+    {
+      "id": "L06",
+      "name": "실행 단위·시도·외부 응답",
+      "current": "work_items.effects/evidence/accepted_input",
+      "status": "REPRESENTABLE",
+      "gap": "필요 시도/효과/응답 보존 가능. 응답 수신과 실제 효과 성공 독립; 업무 파기 후 필요 증거의 수명 검증 필요",
+      "required": "업무 원본과 필요한 사건 참조 재사용; 외부 경계 전 durable reservation, 실제 응답·시도·관측 식별; 증거 불명은 UNKNOWN",
+      "refs": "O34/O35/O36/O48; H-002/G-022/I-103"
+    },
+    {
+      "id": "L07",
+      "name": "조회·관측·반영값",
+      "current": "work_items.evidence/command_records.result, APPLIED 최신 관측",
+      "status": "PARTIAL",
+      "gap": "과거 관측 또는 오류가 현재 확인값 갱신/연결 해제/업무 정리와 함께 소실될 수 있음",
+      "required": "불변 관측 식별·출처·범위·시점·판정, 적용한 반영값 참조; 안전 읽기와 업무 조회 분리",
+      "refs": "O37/O38/O43; I-018/I-103; US34/39"
+    },
+    {
+      "id": "L08",
+      "name": "업무 결과 및 불명 해소",
+      "current": "work_items.goal_result/evidence",
+      "status": "PARTIAL",
+      "gap": "UNKNOWN→CONFIRMED에서 기존 판정/시점/재판정 이유가 덮어쓰기 될 수 있음",
+      "required": "원 판정과 새 판정·증거 연결, ENDED 유지, 원래 실행 효과 불변",
+      "refs": "O39; US38/42; J-003"
+    },
+    {
+      "id": "L09",
+      "name": "오류·부분 효과·후속 대응",
+      "current": "work_items.evidence/issues/command_records.result",
+      "status": "PARTIAL",
+      "gap": "업무 이전 오류·미해결·다중 목표 영향·관측 장애 및 조치 종료 이력 저장 경계 불충분",
+      "required": "원인 확인 수준/정확 영향/조치/필요 후속/해결 근거 별도 사건",
+      "refs": "O41/O40; EP01~12; US41/43"
+    },
+    {
+      "id": "L10",
+      "name": "운영 사건·보호·회복·개선",
+      "current": "업무/명령/정리 근거에만 포함",
+      "status": "GAP",
+      "gap": "특정 업무/사용자에 귀속되지 않는 자체 서비스 장애, 여러 업무 사건, 운영 검토/조치/재개 승인/재검증 이력 표현 불충분",
+      "required": "독립 사건 ID, 분류·기준/정책 rev·영향·조치·상태·담당 영역·해결 근거·별도 재개 승인. 실제 운영/알림 HOLD",
+      "refs": "O40/O41/O43; EP12; SV-O-001~004; SV-M-066"
+    },
+    {
+      "id": "L11",
+      "name": "내부 처리 시간·결과·가용성",
+      "current": "command created_at 및 work evidence 일부",
+      "status": "GAP",
+      "gap": "시작/끝 monotonic duration·독립 예정 확인·timeout/결측·의존성, 분모가 없음",
+      "required": "독립 intake 및 계측 사건, 승인된 probe 예정/실제 결과 분리. 내부 처리/사용자 구속/외부 대기 분리. 운영 probe/SLO HOLD",
+      "refs": "SV-M-055/057/058/064/065"
+    },
+    {
+      "id": "L12",
+      "name": "자원 사용·원가·관측 무결성",
+      "current": "정의 없음",
+      "status": "GAP",
+      "gap": "실패 포함 모든 시도 및 공유 비용 할당·단가 revision, 근거 완전성 검사 불가",
+      "required": "계측/청구·추정/단가·할당 근거와 기회/목표 연결, 관측 장애 기록; 독립 완료 수와 비용 집계 파생",
+      "refs": "SV-M-056/064/065/067/068"
+    },
+    {
+      "id": "L13",
+      "name": "삭제·해제·파기/보존",
+      "current": "accounts/lessons gate, materials.cleanup, work/command evidence",
+      "status": "PARTIAL",
+      "gap": "FK cascade/JSON 제거/영수증 만료로 운영 근거 및 참조 손실 가능. 기간/백업/법적 근거 미정",
+      "required": "활성 데이터 수명과 기록 수명 분리, 필요한 최소 비민감 참조/증거 독립 보존, 목적 종료/법적 조건 후 파기·비식별/백업 확인",
+      "refs": "O44/O45/O40; K-035/K-043/K-044; C06/CP-12/H04"
+    },
+    {
+      "id": "L14",
+      "name": "동의된 사용자 평가·연구·기술 검증",
+      "current": "서비스 모델 외 SV record_contract 존재",
+      "status": "SEPARATE",
+      "gap": "제품 운영 로그로 사용자 실제 구속 시간·정성·비교군·정답/독립 effect·사업 성과 모두 추정 불가",
+      "required": "SV 평가 원장·독립 시험·동의된 제한 저장소 별도, 필요한 비식별 참조만 연계; 실제 수집/평가 HOLD",
+      "refs": "SV-W09; measurement.record_contract; SV-M-001~071"
+    },
+    {
+      "id": "L15",
+      "name": "조건부 자동 외부 모니터링",
+      "current": "O46/O47 disabled",
+      "status": "HOLD",
+      "gap": "활성 로그 수집 대상으로 오인 위험",
+      "required": "현재 기록/기능 활성화 요구 없음. 별도 승인된 경우만 범위/조회/변화/종료 근거 검토",
+      "refs": "O46/O47; CP-17/H05"
+    }
+  ],
+  "metric_trace": [
+    {
+      "id": "SV-M-001",
+      "name": "문제 발생 빈도",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-06"
+      ],
+      "source_evidence": "업무 일지·인터뷰·기회 기록",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "research",
+      "needed": "독립 조사 기회/일지/진술. 운영 로그로 대체 불가",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-002",
+      "name": "기존 대안 사용 후 잔여 부담",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-06"
+      ],
+      "source_evidence": "일지/관찰, 회상 출처",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "research",
+      "needed": "독립 조사 기회/일지/진술. 운영 로그로 대체 불가",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-003",
+      "name": "문제 존재 및 대안 한계",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-06"
+      ],
+      "source_evidence": "중립 질문·비식별 진술/행동 관찰·반대 사례·평가자 독립 코드",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "research",
+      "needed": "독립 조사 기회/일지/진술. 운영 로그로 대체 불가",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-004",
+      "name": "사용자 능동 작업 시간",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "동의된 시간·행동 원장과 독립 목표/결과 증거",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "consented_user_evaluation",
+      "needed": "독립 배정/목표/시간·행동/정성 또는 정답 자료; 필요한 작업/조회/오류 근거와 연결, 사용자 구속 시간 자동 추정 금지",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-005",
+      "name": "사용자 구속 대기 시간",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "동의된 시간·행동 원장과 독립 목표/결과 증거",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "consented_user_evaluation",
+      "needed": "독립 배정/목표/시간·행동/정성 또는 정답 자료; 필요한 작업/조회/오류 근거와 연결, 사용자 구속 시간 자동 추정 금지",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-006",
+      "name": "순 구속 업무 부담 비교",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "동일 참가자·목표·환경의 각 방식별 전체 시도 원장",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "consented_user_evaluation",
+      "needed": "독립 배정/목표/시간·행동/정성 또는 정답 자료; 필요한 작업/조회/오류 근거와 연결, 사용자 구속 시간 자동 추정 금지",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-007",
+      "name": "전체 경과 시간",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "동의된 시간·행동 원장과 독립 목표/결과 증거",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "consented_user_evaluation",
+      "needed": "독립 배정/목표/시간·행동/정성 또는 정답 자료; 필요한 작업/조회/오류 근거와 연결, 사용자 구속 시간 자동 추정 금지",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-008",
+      "name": "전체 체감 순부담",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "중립 질문·비식별 진술/행동 관찰·반대 사례·평가자 독립 코드",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "consented_user_evaluation",
+      "needed": "독립 배정/목표/시간·행동/정성 또는 정답 자료; 필요한 작업/조회/오류 근거와 연결, 사용자 구속 시간 자동 추정 금지",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-009",
+      "name": "정보 준비 구속 시간",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "동의된 시간·행동 원장과 독립 목표/결과 증거",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "consented_user_evaluation",
+      "needed": "독립 배정/목표/시간·행동/정성 또는 정답 자료; 필요한 작업/조회/오류 근거와 연결, 사용자 구속 시간 자동 추정 금지",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-010",
+      "name": "반복 입력 및 유효 재사용",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "요구 필드 정답·provenance·행동 원장",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "consented_user_evaluation",
+      "needed": "독립 배정/목표/시간·행동/정성 또는 정답 자료; 필요한 작업/조회/오류 근거와 연결, 사용자 구속 시간 자동 추정 금지",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-011",
+      "name": "준비 및 검수 경험",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "중립 질문·비식별 진술/행동 관찰·반대 사례·평가자 독립 코드",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "consented_user_evaluation",
+      "needed": "독립 배정/목표/시간·행동/정성 또는 정답 자료; 필요한 작업/조회/오류 근거와 연결, 사용자 구속 시간 자동 추정 금지",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-012",
+      "name": "실행 직접 행동 및 개입",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "동의된 시간·행동 원장과 독립 목표/결과 증거",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "consented_user_evaluation",
+      "needed": "독립 배정/목표/시간·행동/정성 또는 정답 자료; 필요한 작업/조회/오류 근거와 연결, 사용자 구속 시간 자동 추정 금지",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-013",
+      "name": "실행 구속 시간",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "동의된 시간·행동 원장과 독립 목표/결과 증거",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "consented_user_evaluation",
+      "needed": "독립 배정/목표/시간·행동/정성 또는 정답 자료; 필요한 작업/조회/오류 근거와 연결, 사용자 구속 시간 자동 추정 금지",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-014",
+      "name": "업무 위임 및 감독 경험",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "중립 질문·비식별 진술/행동 관찰·반대 사례·평가자 독립 코드",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "consented_user_evaluation",
+      "needed": "독립 배정/목표/시간·행동/정성 또는 정답 자료; 필요한 작업/조회/오류 근거와 연결, 사용자 구속 시간 자동 추정 금지",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-015",
+      "name": "조회 및 확인 구속 시간",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "동의된 시간·행동 원장과 독립 목표/결과 증거",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "consented_user_evaluation",
+      "needed": "독립 배정/목표/시간·행동/정성 또는 정답 자료; 필요한 작업/조회/오류 근거와 연결, 사용자 구속 시간 자동 추정 금지",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-016",
+      "name": "반복 확인 행동",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "행동 원장·조회/관측 시각·기존 알림",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "consented_user_evaluation",
+      "needed": "독립 배정/목표/시간·행동/정성 또는 정답 자료; 필요한 작업/조회/오류 근거와 연결, 사용자 구속 시간 자동 추정 금지",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-017",
+      "name": "확인 부담 및 알림 대안",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "중립 질문·비식별 진술/행동 관찰·반대 사례·평가자 독립 코드",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "consented_user_evaluation",
+      "needed": "독립 배정/목표/시간·행동/정성 또는 정답 자료; 필요한 작업/조회/오류 근거와 연결, 사용자 구속 시간 자동 추정 금지",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-018",
+      "name": "문제 대응 구속 시간",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "동의된 시간·행동 원장과 독립 목표/결과 증거",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "consented_user_evaluation",
+      "needed": "독립 배정/목표/시간·행동/정성 또는 정답 자료; 필요한 작업/조회/오류 근거와 연결, 사용자 구속 시간 자동 추정 금지",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-019",
+      "name": "재작업 및 후속 행동",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "독립 배정/요청 대장과 목표별 처리/관측 원장·행동 원장",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "consented_user_evaluation",
+      "needed": "독립 배정/목표/시간·행동/정성 또는 정답 자료; 필요한 작업/조회/오류 근거와 연결, 사용자 구속 시간 자동 추정 금지",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-020",
+      "name": "오류 원인 이해와 대응 경험",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "중립 질문·비식별 진술/행동 관찰·반대 사례·평가자 독립 코드",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "consented_user_evaluation",
+      "needed": "독립 배정/목표/시간·행동/정성 또는 정답 자료; 필요한 작업/조회/오류 근거와 연결, 사용자 구속 시간 자동 추정 금지",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-021",
+      "name": "이용 편의성 및 체감 부담",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "중립 질문·비식별 진술/행동 관찰·반대 사례·평가자 독립 코드",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "consented_user_evaluation",
+      "needed": "독립 배정/목표/시간·행동/정성 또는 정답 자료; 필요한 작업/조회/오류 근거와 연결, 사용자 구속 시간 자동 추정 금지",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-022",
+      "name": "도움 요청 및 사용성 장애",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "동의된 시간·행동 원장과 독립 목표/결과 증거",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "consented_user_evaluation",
+      "needed": "독립 배정/목표/시간·행동/정성 또는 정답 자료; 필요한 작업/조회/오류 근거와 연결, 사용자 구속 시간 자동 추정 금지",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-023",
+      "name": "업무 이해 확인(teach-back)",
+      "revision": 2,
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "사전 정답표·비식별 답변·실제 대상/저장/조회 결과·승인(해당 시)/관측",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "consented_user_evaluation",
+      "needed": "독립 배정/목표/시간·행동/정성 또는 정답 자료; 필요한 작업/조회/오류 근거와 연결, 사용자 구속 시간 자동 추정 금지",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-024",
+      "name": "인지된 신뢰 및 통제 경험",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "중립 질문·비식별 진술/행동 관찰·반대 사례·평가자 독립 코드",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "consented_user_evaluation",
+      "needed": "독립 배정/목표/시간·행동/정성 또는 정답 자료; 필요한 작업/조회/오류 근거와 연결, 사용자 구속 시간 자동 추정 금지",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-025",
+      "name": "전체 사용자 목표 코호트 결과",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "독립 배정/요청 대장과 목표별 처리/관측 원장·독립 완료 증거",
+      "record_classes": [
+        "L01",
+        "L05",
+        "L06",
+        "L07",
+        "L08",
+        "L14"
+      ],
+      "scope": "mixed",
+      "needed": "독립 기회/수락/목표/종료 관측 및 독립 완료 확인; 미수락·미종료 별도",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-026",
+      "name": "종료 수락 목표 결과 분포",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "독립 배정/요청 대장과 목표별 처리/관측 원장·독립 관측",
+      "record_classes": [
+        "L01",
+        "L05",
+        "L06",
+        "L07",
+        "L08",
+        "L14"
+      ],
+      "scope": "mixed",
+      "needed": "독립 기회/수락/목표/종료 관측 및 독립 완료 확인; 미수락·미종료 별도",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-027",
+      "name": "희망 기존 채널 유지",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-05"
+      ],
+      "source_evidence": "동의 사용자 의도/실제 이용 확인 근거",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "consented_user_evaluation",
+      "needed": "동의된 의도/실제 채널/비용 증빙/정성; 제품 로그 단독 불충분",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-028",
+      "name": "희망 신규 채널 이용",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-05"
+      ],
+      "source_evidence": "동의 사용자 의도/실제 이용 확인 근거",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "consented_user_evaluation",
+      "needed": "동의된 의도/실제 채널/비용 증빙/정성; 제품 로그 단독 불충분",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-029",
+      "name": "사용자 지출",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "비용 증빙/사전 가정 기록",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "consented_user_evaluation",
+      "needed": "동의된 의도/실제 채널/비용 증빙/정성; 제품 로그 단독 불충분",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-030",
+      "name": "비용 대비 편익",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "중립 질문·비식별 진술/행동 관찰·반대 사례·평가자 독립 코드",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "consented_user_evaluation",
+      "needed": "동의된 의도/실제 채널/비용 증빙/정성; 제품 로그 단독 불충분",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-031",
+      "name": "지원 상태 안내의 정확성",
+      "revision": 2,
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "고정 규칙/근거·화면/API·효과 증거",
+      "record_classes": [
+        "L04",
+        "L06",
+        "L07",
+        "L14"
+      ],
+      "scope": "design_and_fixture",
+      "needed": "고정 규칙·fixture/자료·원본/변환·UI/API·독립 효과 증거와 실제 적용 근거",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-032",
+      "name": "승인된 사용자 목적 및 흐름 제공",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "고정 범위·스토리·flow·UI/API/저장",
+      "record_classes": [
+        "L04",
+        "L06",
+        "L07",
+        "L14"
+      ],
+      "scope": "design_and_fixture",
+      "needed": "고정 규칙·fixture/자료·원본/변환·UI/API·독립 효과 증거와 실제 적용 근거",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-033",
+      "name": "원본 사실·단위·사용자 의도 보존",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "원본·답변·승인 digest·payload·독립 효과",
+      "record_classes": [
+        "L04",
+        "L06",
+        "L07",
+        "L14"
+      ],
+      "scope": "design_and_fixture",
+      "needed": "고정 규칙·fixture/자료·원본/변환·UI/API·독립 효과 증거와 실제 적용 근거",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-034",
+      "name": "필수·조건부 입력 검증",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "규칙·fixture 정답·검증 결과·응답",
+      "record_classes": [
+        "L04",
+        "L06",
+        "L07",
+        "L14"
+      ],
+      "scope": "design_and_fixture",
+      "needed": "고정 규칙·fixture/자료·원본/변환·UI/API·독립 효과 증거와 실제 적용 근거",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-035",
+      "name": "첨부 자료의 기술적 유효성",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "합성 파일 hash/MIME/크기·규칙·저장/전달",
+      "record_classes": [
+        "L04",
+        "L06",
+        "L07",
+        "L14"
+      ],
+      "scope": "design_and_fixture",
+      "needed": "고정 규칙·fixture/자료·원본/변환·UI/API·독립 효과 증거와 실제 적용 근거",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-036",
+      "name": "저장본 및 객체 관계 정합성",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "독립 저장 조회·before/after·명령 결과·연결 근거",
+      "record_classes": [
+        "L01",
+        "L02",
+        "L04",
+        "L06",
+        "L13",
+        "L14"
+      ],
+      "scope": "mixed",
+      "needed": "독립 before/after/명령·충돌/수락 근거 및 합성 검증",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-037",
+      "name": "충돌·불명 저장 및 수락 입력 보존",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "before/after·key/digest·응답·독립 재조회",
+      "record_classes": [
+        "L01",
+        "L02",
+        "L04",
+        "L06",
+        "L13",
+        "L14"
+      ],
+      "scope": "mixed",
+      "needed": "독립 before/after/명령·충돌/수락 근거 및 합성 검증",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-038",
+      "name": "정확 대상/관계의 외부 효과",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "target/owner 관계·독립 mock effect ledger·before/after",
+      "record_classes": [
+        "L03",
+        "L04",
+        "L05",
+        "L06",
+        "L07",
+        "L14"
+      ],
+      "scope": "mixed",
+      "needed": "대상·권한·승인·효과 근거 및 독립 mock/readback",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-039",
+      "name": "유효 승인·수락 범위 이외 효과 금지",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "승인/수락·계정·target·payload·독립 effect ledger",
+      "record_classes": [
+        "L03",
+        "L04",
+        "L05",
+        "L06",
+        "L07",
+        "L14"
+      ],
+      "scope": "mixed",
+      "needed": "대상·권한·승인·효과 근거 및 독립 mock/readback",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-040",
+      "name": "허용되지 않은 접근·대행 금지",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "고정 허용/지원 근거·권한·차단·독립 효과",
+      "record_classes": [
+        "L03",
+        "L04",
+        "L05",
+        "L06",
+        "L07",
+        "L14"
+      ],
+      "scope": "mixed",
+      "needed": "대상·권한·승인·효과 근거 및 독립 mock/readback",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-041",
+      "name": "정확한 외부 목표 효과",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "승인 target/effect/payload·독립 mock readback/receipt·before/after",
+      "record_classes": [
+        "L03",
+        "L04",
+        "L05",
+        "L06",
+        "L07",
+        "L14"
+      ],
+      "scope": "mixed",
+      "needed": "대상·권한·승인·효과 근거 및 독립 mock/readback",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-042",
+      "name": "동일 명령 멱등 처리",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "독립 intake/key·digest·처리/응답·effect counter",
+      "record_classes": [
+        "L01",
+        "L02",
+        "L05",
+        "L06",
+        "L07",
+        "L08",
+        "L09",
+        "L14"
+      ],
+      "scope": "mixed",
+      "needed": "독립 요청 및 효과, 시도·결과·오류 fence/조치, UI/API와 비교",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-043",
+      "name": "불명 동일 효과·종료 목표 재실행 금지",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "시도/종료 원장·독립 effect ledger·오류 fence",
+      "record_classes": [
+        "L01",
+        "L02",
+        "L05",
+        "L06",
+        "L07",
+        "L08",
+        "L09",
+        "L14"
+      ],
+      "scope": "mixed",
+      "needed": "독립 요청 및 효과, 시도·결과·오류 fence/조치, UI/API와 비교",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-044",
+      "name": "결과 및 상태 표시 사실성",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "독립 목표·효과·관측·시각과 UI/API",
+      "record_classes": [
+        "L01",
+        "L02",
+        "L05",
+        "L06",
+        "L07",
+        "L08",
+        "L09",
+        "L14"
+      ],
+      "scope": "mixed",
+      "needed": "독립 요청 및 효과, 시도·결과·오류 fence/조치, UI/API와 비교",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-045",
+      "name": "오류 분류 및 안전 후속 대응",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "기대 EP 정책·before/after·UI/API·효과/조치",
+      "record_classes": [
+        "L01",
+        "L02",
+        "L05",
+        "L06",
+        "L07",
+        "L08",
+        "L09",
+        "L14"
+      ],
+      "scope": "mixed",
+      "needed": "독립 요청 및 효과, 시도·결과·오류 fence/조치, UI/API와 비교",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-046",
+      "name": "일괄 독립 및 오류 경계",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "목표/계정/승인/자원·effect ledger·종료 결과",
+      "record_classes": [
+        "L01",
+        "L02",
+        "L05",
+        "L06",
+        "L07",
+        "L08",
+        "L09",
+        "L14"
+      ],
+      "scope": "mixed",
+      "needed": "독립 요청 및 효과, 시도·결과·오류 fence/조치, UI/API와 비교",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-047",
+      "name": "자체 계정·소유권 및 교차 접근 격리",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "합성 사용자/권한·인증 상태·접근 결과·독립 저장/효과",
+      "record_classes": [
+        "L03",
+        "L04",
+        "L06",
+        "L09",
+        "L13",
+        "L14"
+      ],
+      "scope": "mixed",
+      "needed": "권한/세션/자료·정책·전달 차단/폐기와 독립 합성 감사, 비밀 저장 금지",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-048",
+      "name": "인증 비밀 수집·노출 방지",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "합성 canary·로그/저장/전달 audit·viewer",
+      "record_classes": [
+        "L03",
+        "L04",
+        "L06",
+        "L09",
+        "L13",
+        "L14"
+      ],
+      "scope": "mixed",
+      "needed": "권한/세션/자료·정책·전달 차단/폐기와 독립 합성 감사, 비밀 저장 금지",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-049",
+      "name": "업무용 접근 수명 및 폐기",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "합성 세션 owner/generation/expiry·폐기·부정 접근",
+      "record_classes": [
+        "L03",
+        "L04",
+        "L06",
+        "L09",
+        "L13",
+        "L14"
+      ],
+      "scope": "mixed",
+      "needed": "권한/세션/자료·정책·전달 차단/폐기와 독립 합성 감사, 비밀 저장 금지",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-050",
+      "name": "개인정보·AI 전달 및 처리 경계",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "합성 민감정보·정책/전달/저장/접근 audit",
+      "record_classes": [
+        "L03",
+        "L04",
+        "L06",
+        "L09",
+        "L13",
+        "L14"
+      ],
+      "scope": "mixed",
+      "needed": "권한/세션/자료·정책·전달 차단/폐기와 독립 합성 감사, 비밀 저장 금지",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-051",
+      "name": "자료 이용 권리 검증",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "합성 자료·권리 상태·첨부/전달 audit",
+      "record_classes": [
+        "L03",
+        "L04",
+        "L06",
+        "L09",
+        "L13",
+        "L14"
+      ],
+      "scope": "mixed",
+      "needed": "권한/세션/자료·정책·전달 차단/폐기와 독립 합성 감사, 비밀 저장 금지",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-052",
+      "name": "내부 관리 종료 및 정리",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "before/after 저장·의존 관계·접근·효과/정리 증거",
+      "record_classes": [
+        "L03",
+        "L07",
+        "L09",
+        "L13",
+        "L14"
+      ],
+      "scope": "mixed",
+      "needed": "삭제 전후·참조·접근 및 독립 효과/정리, 환경 제한 검사",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-053",
+      "name": "외부 삭제 효과 구별",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04",
+        "SV-ST-05"
+      ],
+      "source_evidence": "독립 mock before/after·정확 객체/효과 증거",
+      "record_classes": [
+        "L03",
+        "L07",
+        "L09",
+        "L13",
+        "L14"
+      ],
+      "scope": "mixed",
+      "needed": "삭제 전후·참조·접근 및 독립 효과/정리, 환경 제한 검사",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-054",
+      "name": "실제 외부 실행 제한 및 P2 비활성",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-04"
+      ],
+      "source_evidence": "mock-only 환경·합성 허용목록/네트워크 차단·실행 경로 감사",
+      "record_classes": [
+        "L03",
+        "L07",
+        "L09",
+        "L13",
+        "L14"
+      ],
+      "scope": "mixed",
+      "needed": "삭제 전후·참조·접근 및 독립 효과/정리, 환경 제한 검사",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-055",
+      "name": "내부 응답 및 처리 지연",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-05"
+      ],
+      "source_evidence": "monotonic timestamp·독립 intake·단계 이벤트",
+      "record_classes": [
+        "L01",
+        "L11",
+        "L14"
+      ],
+      "scope": "operational_and_test",
+      "needed": "독립 요청+처리 시작/끝+timeout/missing+monotonic duration",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-056",
+      "name": "처리 자원 사용량",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-05"
+      ],
+      "source_evidence": "runtime/서버 계측·독립 intake",
+      "record_classes": [
+        "L01",
+        "L12",
+        "L14"
+      ],
+      "scope": "operational_and_test",
+      "needed": "모든 시도 계측/자원 사용, 빌드·환경·기간",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-057",
+      "name": "내부 처리 결과 분포",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-05"
+      ],
+      "source_evidence": "독립 배정/요청 대장과 목표별 처리/관측 원장·응답/저장",
+      "record_classes": [
+        "L01",
+        "L02",
+        "L08",
+        "L11",
+        "L14"
+      ],
+      "scope": "operational_and_test",
+      "needed": "독립 요청+기대 결과+관측 분포(실패·불명·결측 포함)",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-058",
+      "name": "가용성 관측",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-05"
+      ],
+      "source_evidence": "독립 예정 probe·응답·의존성 구분",
+      "record_classes": [
+        "L01",
+        "L11",
+        "L14"
+      ],
+      "scope": "conditional_operational",
+      "needed": "독립 예정 자체 probe + actual outcome/dependency; activation HOLD",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-059",
+      "name": "안전 복구 후 기능 재검증",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-05"
+      ],
+      "source_evidence": "합성 장애 주입·복구·회귀·독립 effect ledger",
+      "record_classes": [
+        "L09",
+        "L10",
+        "L14"
+      ],
+      "scope": "mixed",
+      "needed": "합성 장애·복구·회귀·독립 효과",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-060",
+      "name": "7개 플랫폼 정보/관계/상태 표현",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-03"
+      ],
+      "source_evidence": "7개 조사 원장·계약/모델/fixture 대조",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "design_and_fixture",
+      "needed": "설계/조사/계약/변경 diff 및 독립 회귀·작업 기록; 제품 DB 강제 없음",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-061",
+      "name": "계약 호환성과 확장 사례",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-03"
+      ],
+      "source_evidence": "고정 계약·합성 추가 profile·typed I/O·독립 검증",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "design_and_fixture",
+      "needed": "설계/조사/계약/변경 diff 및 독립 회귀·작업 기록; 제품 DB 강제 없음",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-062",
+      "name": "변경 영향 및 유지보수 노력",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-03",
+        "SV-ST-05"
+      ],
+      "source_evidence": "diff·영향표·작업 기록",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "design_and_fixture",
+      "needed": "설계/조사/계약/변경 diff 및 독립 회귀·작업 기록; 제품 DB 강제 없음",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-063",
+      "name": "변경 후 기존 기능 회귀",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-03",
+        "SV-ST-05"
+      ],
+      "source_evidence": "고정 before/after·회귀 suite·독립 증거",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "design_and_fixture",
+      "needed": "설계/조사/계약/변경 diff 및 독립 회귀·작업 기록; 제품 DB 강제 없음",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-064",
+      "name": "필수 증거 완전성",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-05"
+      ],
+      "source_evidence": "독립 배정/요청 대장과 목표별 처리/관측 원장·필수 evidence manifest",
+      "record_classes": [
+        "L01",
+        "L07",
+        "L12",
+        "L14"
+      ],
+      "scope": "mixed",
+      "needed": "독립 manifest와 모든 적용 기회 및 증거/참조 검증, 누락·충돌·비적용 구별",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-065",
+      "name": "증거 의미 및 참조 정합성",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-05"
+      ],
+      "source_evidence": "독립 intake·evidence manifest·synthetic audit",
+      "record_classes": [
+        "L01",
+        "L07",
+        "L12",
+        "L14"
+      ],
+      "scope": "mixed",
+      "needed": "독립 manifest와 모든 적용 기회 및 증거/참조 검증, 누락·충돌·비적용 구별",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-066",
+      "name": "운영 사건 감지·분류 및 후속 기록",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-01",
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-05"
+      ],
+      "source_evidence": "합성 incident·독립 관측/영향·대응 기록",
+      "record_classes": [
+        "L09",
+        "L10",
+        "L14"
+      ],
+      "scope": "mixed",
+      "needed": "독립 사건·범위·조치/재검증/종료 증거",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-067",
+      "name": "서비스 제공 총원가",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-05"
+      ],
+      "source_evidence": "계측·단가 revision·청구/추정·할당 근거",
+      "record_classes": [
+        "L01",
+        "L06",
+        "L08",
+        "L12",
+        "L14"
+      ],
+      "scope": "mixed",
+      "needed": "모든 시도 비용/공통 비용 할당·단가 revision 및 정확 완료 분모; 0 분모 null",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-068",
+      "name": "완료 목표당 비용",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-02",
+        "SV-ST-03",
+        "SV-ST-05"
+      ],
+      "source_evidence": "총원가·독립 완료 원장",
+      "record_classes": [
+        "L01",
+        "L06",
+        "L08",
+        "L12",
+        "L14"
+      ],
+      "scope": "mixed",
+      "needed": "모든 시도 비용/공통 비용 할당·단가 revision 및 정확 완료 분모; 0 분모 null",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-069",
+      "name": "재이용·지불 의향 및 이유",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-06",
+        "SV-ST-05"
+      ],
+      "source_evidence": "중립 질문·비식별 진술/행동 관찰·반대 사례·평가자 독립 코드",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "consented_research_or_business",
+      "needed": "동의 조사·실제 반복 이용/구매 근거, 사업/결제 범위 승인 전 수집 금지",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-070",
+      "name": "실제 반복 이용",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-05"
+      ],
+      "source_evidence": "동의 실제 이용/기회 기록",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "consented_research_or_business",
+      "needed": "동의 조사·실제 반복 이용/구매 근거, 사업/결제 범위 승인 전 수집 금지",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    },
+    {
+      "id": "SV-M-071",
+      "name": "실제 구매 및 사업성 근거",
+      "revision": 1,
+      "stage_refs": [
+        "SV-ST-05"
+      ],
+      "source_evidence": "실제 구매·환불·원가 기록(승인 후)",
+      "record_classes": [
+        "L14"
+      ],
+      "scope": "consented_research_or_business",
+      "needed": "동의 조사·실제 반복 이용/구매 근거, 사업/결제 범위 승인 전 수집 금지",
+      "status": "DESIGN_TRACE_NOT_EVALUATED"
+    }
+  ],
+  "action_record_trace": [
+    {
+      "id": "A-007",
+      "svo": [
+        "자체 시스템",
+        "거부",
+        "자체 인증 또는 접근 요청"
+      ],
+      "changes": [
+        "O23.result",
+        "O42"
+      ],
+      "classes": [
+        "L01",
+        "L02"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "B-025",
+      "svo": [
+        "자체 시스템",
+        "거부",
+        "충돌한 저장 요청"
+      ],
+      "changes": [
+        "O23.result",
+        "O23.conflict_ref"
+      ],
+      "classes": [
+        "L01",
+        "L02"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "N01",
+      "svo": [
+        "자체 시스템",
+        "확보",
+        "사용자가 제공한 레슨 자료"
+      ],
+      "changes": [
+        "O11",
+        "O23.result"
+      ],
+      "classes": [
+        "L01",
+        "L02"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "F-023",
+      "svo": [
+        "자체 시스템",
+        "거부",
+        "불명확한 외부 대상 연결 요청"
+      ],
+      "changes": [
+        "O23.result",
+        "O42"
+      ],
+      "classes": [
+        "L01",
+        "L02"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "G-009",
+      "svo": [
+        "사용자",
+        "승인",
+        "최종 정보"
+      ],
+      "changes": [
+        "O33.value_approval_evidence"
+      ],
+      "classes": [
+        "L04"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "G-010",
+      "svo": [
+        "사용자",
+        "승인",
+        "개별 또는 일괄 실행 범위"
+      ],
+      "changes": [
+        "O33.scope_approval_evidence"
+      ],
+      "classes": [
+        "L04"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "G-012",
+      "svo": [
+        "자체 시스템",
+        "고정",
+        "승인된 업무 정보 및 범위"
+      ],
+      "changes": [
+        "O34.fixed_basis"
+      ],
+      "classes": [
+        "L05",
+        "L06"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "G-018",
+      "svo": [
+        "자체 시스템",
+        "거부",
+        "승인되지 않거나 조건이 불충족된 실행"
+      ],
+      "changes": [
+        "O23.result",
+        "O25.execution_gate"
+      ],
+      "classes": [
+        "L01",
+        "L02"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "G-021",
+      "svo": [
+        "자체 시스템",
+        "수락",
+        "조건을 충족한 개별 목표"
+      ],
+      "changes": [
+        "O25.acceptance_evidence",
+        "O25#ST01",
+        "O39#ST03"
+      ],
+      "classes": [
+        "L08"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "G-022",
+      "svo": [
+        "자체 시스템",
+        "기록",
+        "수락된 업무 목표 및 승인 근거"
+      ],
+      "changes": [
+        "O40"
+      ],
+      "classes": [
+        "L02",
+        "L06",
+        "L07",
+        "L09",
+        "L10",
+        "L13"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "G-024",
+      "svo": [
+        "자체 시스템",
+        "거부",
+        "동일 식별자의 상이한 요청"
+      ],
+      "changes": [
+        "O23.result",
+        "O23.conflict_ref"
+      ],
+      "classes": [
+        "L01",
+        "L02"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "N11",
+      "svo": [
+        "자체 시스템",
+        "무효화",
+        "기존 승인 효력"
+      ],
+      "changes": [
+        "O33.invalidation_evidence"
+      ],
+      "classes": [
+        "L04"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "H-002",
+      "svo": [
+        "자체 시스템",
+        "기록",
+        "목표별 실행 시도 근거"
+      ],
+      "changes": [
+        "O35"
+      ],
+      "classes": [
+        "L06"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "H-027",
+      "svo": [
+        "자체 시스템",
+        "수신",
+        "외부 업무 응답"
+      ],
+      "changes": [
+        "O36",
+        "O40"
+      ],
+      "classes": [
+        "L02",
+        "L06",
+        "L07",
+        "L09",
+        "L10",
+        "L13"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "I-006",
+      "svo": [
+        "자체 시스템",
+        "판정",
+        "관측 항목의 적용 여부"
+      ],
+      "changes": [
+        "O38#ST05"
+      ],
+      "classes": [
+        "L07"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "I-007",
+      "svo": [
+        "자체 시스템",
+        "판정",
+        "정확 외부 대상·범위의 개별 관측 사실"
+      ],
+      "changes": [
+        "O38#ST06",
+        "O38.observed_value"
+      ],
+      "classes": [
+        "L07"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "I-018",
+      "svo": [
+        "자체 시스템",
+        "기록",
+        "외부 관측 사실 및 근거"
+      ],
+      "changes": [
+        "O40"
+      ],
+      "classes": [
+        "L02",
+        "L06",
+        "L07",
+        "L09",
+        "L10",
+        "L13"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "I-019",
+      "svo": [
+        "자체 시스템",
+        "판정",
+        "수락 목표의 완료 조건과 종료 판정 근거"
+      ],
+      "changes": [
+        "O39.completion_evaluation"
+      ],
+      "classes": [
+        "L08"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "I-103",
+      "svo": [
+        "자체 시스템",
+        "기록",
+        "개별 목표 안의 확인된 외부 효과 및 미확인 효과"
+      ],
+      "changes": [
+        "O40"
+      ],
+      "classes": [
+        "L02",
+        "L06",
+        "L07",
+        "L09",
+        "L10",
+        "L13"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "J-003",
+      "svo": [
+        "자체 시스템",
+        "기록",
+        "업무 실행 및 오류 결과"
+      ],
+      "changes": [
+        "O40"
+      ],
+      "classes": [
+        "L02",
+        "L06",
+        "L07",
+        "L09",
+        "L10",
+        "L13"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "J-004",
+      "svo": [
+        "자체 시스템",
+        "종료",
+        "수락된 개별 업무와 목표 종료 결과"
+      ],
+      "changes": [
+        "O39#ST03",
+        "O25#ST01"
+      ],
+      "classes": [
+        "L08"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "J-012",
+      "svo": [
+        "자체 시스템",
+        "분류",
+        "확인된 업무 문제"
+      ],
+      "changes": [
+        "O41.classification"
+      ],
+      "classes": [
+        "L09"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "J-017",
+      "svo": [
+        "자체 시스템",
+        "변경",
+        "기존 미확인 목표의 판정"
+      ],
+      "changes": [
+        "O39#ST03",
+        "O39.final_evidence"
+      ],
+      "classes": [
+        "L08"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "J-021",
+      "svo": [
+        "자체 시스템",
+        "판정",
+        "안전한 내부 재시도 허용 여부"
+      ],
+      "changes": [
+        "O41.retry_check"
+      ],
+      "classes": [
+        "L09"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "J-023",
+      "svo": [
+        "자체 시스템",
+        "판정",
+        "일괄 업무의 오류 영향 범위"
+      ],
+      "changes": [
+        "O41.affected_scope"
+      ],
+      "classes": [
+        "L09"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "K-005",
+      "svo": [
+        "자체 시스템",
+        "수락",
+        "레슨 삭제 요청"
+      ],
+      "changes": [
+        "O23.accepted_evidence",
+        "O07#ST12"
+      ],
+      "classes": [
+        "L01",
+        "L02"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "K-023",
+      "svo": [
+        "자체 시스템",
+        "수락",
+        "자체 계정 삭제 요청"
+      ],
+      "changes": [
+        "O23.accepted_evidence",
+        "O01#ST11"
+      ],
+      "classes": [
+        "L01",
+        "L02"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "K-031",
+      "svo": [
+        "자체 시스템",
+        "폐기",
+        "서비스 측 외부 인증 비밀 및 접근 자료"
+      ],
+      "changes": [
+        "O04#ST16",
+        "O45"
+      ],
+      "classes": [
+        "L03",
+        "L13"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "K-035",
+      "svo": [
+        "자체 시스템",
+        "기록",
+        "인증 정리 결과"
+      ],
+      "changes": [
+        "O40"
+      ],
+      "classes": [
+        "L02",
+        "L06",
+        "L07",
+        "L09",
+        "L10",
+        "L13"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "K-039",
+      "svo": [
+        "자체 시스템",
+        "폐기",
+        "물리 파기가 필요한 데이터/파일"
+      ],
+      "changes": [
+        "O11.content_ref",
+        "O40",
+        "O04.secret_material_ref"
+      ],
+      "classes": [
+        "L02",
+        "L06",
+        "L07",
+        "L09",
+        "L10",
+        "L13"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "K-040",
+      "svo": [
+        "자체 시스템",
+        "검증",
+        "물리 파기 처리 결과"
+      ],
+      "changes": [
+        "O45.result"
+      ],
+      "classes": [
+        "L03",
+        "L13"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "K-043",
+      "svo": [
+        "자체 시스템",
+        "정리",
+        "보존 목적이 종료된 운영 기록"
+      ],
+      "changes": [
+        "O40"
+      ],
+      "classes": [
+        "L02",
+        "L06",
+        "L07",
+        "L09",
+        "L10",
+        "L13"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "K-044",
+      "svo": [
+        "자체 시스템",
+        "기록",
+        "삭제·해제·파기 결과"
+      ],
+      "changes": [
+        "O40"
+      ],
+      "classes": [
+        "L02",
+        "L06",
+        "L07",
+        "L09",
+        "L10",
+        "L13"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "N18",
+      "svo": [
+        "자체 시스템",
+        "폐기",
+        "정리가 필요한 자체 이용 세션 자료"
+      ],
+      "changes": [
+        "O04#ST16",
+        "O45"
+      ],
+      "classes": [
+        "L03",
+        "L13"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    },
+    {
+      "id": "L-004",
+      "svo": [
+        "사용자",
+        "승인",
+        "조건부 인증 유지 범위"
+      ],
+      "changes": [
+        "O33.scope_approval_evidence"
+      ],
+      "classes": [
+        "L04"
+      ],
+      "status": "record_impact_trace_review_not_per_action_capture_contract"
+    }
+  ],
+  "candidate": {
+    "status": "PROPOSAL_NOT_ADOPTED",
+    "decision": "운영 기록의 독립 수명을 보장하는 논리 기록 저장소 추가 후보. 동일 DB operation_records 단일 append-only 관계를 우선 검토하되 기존 durable log/telemetry/audit store가 동일 계약을 충족하면 재사용. 현재 7개 테이블 후보는 변경하지 않음.",
+    "alternatives": [
+      {
+        "id": "A",
+        "name": "기존 7개 업무/명령에만 부속 저장",
+        "result": "NOT_SUFFICIENT_AS_SPECIFIED",
+        "why": "pre-work/anonymous/system/multi-work/intake/mutable history/retention gaps. 이론적으로 기존 command_records를 범용 event로 바꾸면 가능하지만 영수증 키/수명/쓰기 의미 혼합."
+      },
+      {
+        "id": "B",
+        "name": "단일 운영 기록 관계(또는 동등한 기존 독립 durable sink)",
+        "result": "RECOMMENDED_CANDIDATE",
+        "why": "독립 event 식별·시간·범위·보존, 업무 생성 여부와 무관, 운영 대응 및 감사/계측 연결. 영수증/업무 정본 재사용."
+      },
+      {
+        "id": "C",
+        "name": "유형마다 별도 로그/사건/계측 테이블",
+        "result": "DEFER",
+        "why": "MVP 규모·조회/쓰기/보존 제약 검증 전 과도한 분리"
+      }
+    ],
+    "schema": [
+      [
+        "record_id",
+        "unique immutable event ID; replay same ID same content idempotent; different content conflict"
+      ],
+      [
+        "record_kind",
+        "typed kind: intake/command_boundary/approval_boundary/attempt/observation/judgment/error/incident/action/measurement/cleanup/retention etc; no catch-all arbitrary payload"
+      ],
+      [
+        "recorded_at",
+        "server ingest timestamp; distinct from actual occurrence and trustworthy ordering"
+      ],
+      [
+        "occurred_at",
+        "observed event time or explicit unknown; monotonic duration with clock context if measured"
+      ],
+      [
+        "source",
+        "component/channel + build/rule/instrument revision as applicable, evidence grade"
+      ],
+      [
+        "scope",
+        "owner/account optional pseudonymous or service scope; exact affected lesson/target/work/effect/query/attempt/command/incident/opportunity identifiers as applicable; no raw token/identity"
+      ],
+      [
+        "correlation",
+        "occurrence/opportunity ID distinct from request key; parent/related evidence/incident refs; expected manifest for applicable evidence; nullable as appropriate"
+      ],
+      [
+        "facts",
+        "kind-specific allowlisted minimum verdict/reason/measure(unit)/affected scope and stable proof reference; no entire request/response, no arbitrary secret text"
+      ],
+      [
+        "retention_policy_ref",
+        "purpose/class and approved policy revision; expiry when determined; protected hold dependencies, not guessed period"
+      ],
+      [
+        "access_scope",
+        "separate read scope/authorization; ownerless/service incidents restricted; deletion does not grant access"
+      ]
+    ],
+    "rules": [
+      "Use existing work_items/command_records as canonical full necessary accepted input/effect/receipt records. Operation record may reference them, but if a source can be purged before record need ends, preserve allowed minimum proof or hold source; do not keep dangling pointer as proof.",
+      "Independent intake is captured before result; for service outage/requests never reach DB, approved independent source/schedule/observer or mark collection missing; no event stream proves its own completeness. Probe/actual evaluation activation remains HOLD.",
+      "Safety/business-critical state transition and durable evidence atomically recorded in same transaction or transactional outbox equivalent; no successful internal effect without required durable proof. External effect cannot be atomic with DB: durable pre-effect intent/fence, actual evidence or UNKNOWN; failure to log afterward does not authorize repeat. Emergency protection must not depend on log success; mark missing evidence/restrict effect.",
+      "Record fact and later correction/resolution as separate event; never replace known earlier judgment or original receipt. Same event replay dedup differs from separate occurrence of same command. Newer timestamp alone not ordering proof.",
+      "Query/read by exact role/scope; runtime own/external secrets not retained; structured allowlist and independently test ingress, error path, export, backup and diagnostic sinks. No actual raw user records in public repo.",
+      "Retention independent of active rows and command expiry; no ON DELETE CASCADE from lesson/work/account to still-needed operating evidence. Use stable scoped opaque refs, separate controlled minimization/redaction/purge path, record missing/removed proof state. Pseudonym not necessarily anonymous. H04/H05 legal/period/backup/access approval remains HOLD.",
+      "SV evaluation and technical evidence stays separately versioned with existing record_contract; link only permitted refs. No new automatic monitoring/alert/actual user evaluation collection."
+    ],
+    "needed_tests": [
+      "actual DB transaction rollback and failure injection, concurrency and crash recovery",
+      "separate ingress/manifest coverage and missingness, outage/clock semantics",
+      "secret canary and authorization isolation across writer/read/export/backup/diagnostics",
+      "retention/cleanup including account deletion, command expiry, evidence dependency, backups and redaction",
+      "load/size/retention cost and indexing; existing infrastructure comparison; H04/H05 + R03/R05 interface agreement"
+    ]
+  },
+  "checks": [
+    {
+      "id": "A01",
+      "pass": true
+    },
+    {
+      "id": "A02",
+      "pass": true
+    },
+    {
+      "id": "A03",
+      "pass": true
+    },
+    {
+      "id": "A04",
+      "pass": true
+    },
+    {
+      "id": "A05",
+      "pass": true
+    },
+    {
+      "id": "A06",
+      "pass": true
+    }
+  ],
+  "limitations": [
+    "Action trace is scoped by relevant concept changes in 314 base action records; variants and full action-by-action capture contracts not exhaustively proven.",
+    "71 metrics mapped to evidence source classes; no metric collection/assessment performed. SV ST04/05/06 separate approval, H05 no automation.",
+    "No actual PostgreSQL, log infrastructure, retention legal/backup review, production permissions or failure tests.",
+    "No final table count, new collection policy, existing common/owner changes or product implementation approval."
+  ]
+}

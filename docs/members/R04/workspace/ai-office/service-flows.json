@@ -1,0 +1,1203 @@
+{
+  "schema": 1,
+  "project": "chaja-you/R04",
+  "revision": 1,
+  "updatedAt": "2026-12-01T12:00:00.000Z",
+  "note": "AI 오피스 「사용자흐름설계」 원본 형식. R04 레슨 등록 지원 사용자 흐름(제안). 오피스 프로젝트 planning/service-flows.json으로 가져올 수 있다.",
+  "flows": [
+    {
+      "id": "SFL-001",
+      "title": "레슨 작성·임시저장·초안 복원",
+      "category": "레슨 작성",
+      "lead": "레슨을 작성하다 이어 쓸 때 이 기기 작성분과 서버 저장본을 비교해 복원하고, 임시저장과 최신본 확정을 구별하는 흐름입니다. 같은 기기에서 둘 다 바뀌면 사용자가 고르고, 다른 기기는 마지막 서버 저장본을 엽니다.",
+      "page": "lessonnew",
+      "steps": [
+        {
+          "id": "s1",
+          "type": "screen",
+          "label": "홈 · 내 레슨 (SCR-001)",
+          "action": ""
+        },
+        {
+          "id": "s2",
+          "type": "func",
+          "label": "레슨 작성·이어 쓰기",
+          "action": ""
+        },
+        {
+          "id": "s3",
+          "type": "branch",
+          "label": "작성 중인 편집본 있음?",
+          "action": "확정 전 새 레슨은 홈 「작성 중인 새 레슨」 구역에 표시"
+        },
+        {
+          "id": "s4",
+          "type": "step",
+          "label": "새 레슨 작성 시작 (SCR-011)",
+          "action": ""
+        },
+        {
+          "id": "s5",
+          "type": "branch",
+          "label": "어느 쪽이 바뀌었나?",
+          "action": "마지막으로 서버와 맞춘 세대 기준 비교. 다른 기기에는 이 기기 작성분이 없음"
+        },
+        {
+          "id": "s6",
+          "type": "step",
+          "label": "이 기기 작성분 열기",
+          "action": "배너: 저장되지 않았던 작성분을 불러왔습니다"
+        },
+        {
+          "id": "s7",
+          "type": "step",
+          "label": "서버 저장본 열기",
+          "action": "배너: 마지막 저장 {시각}"
+        },
+        {
+          "id": "s8",
+          "type": "step",
+          "label": "복원 선택 화면",
+          "action": "이 기기 작성분 / 서버 저장본 두 카드, 바뀐 항목 보기는 읽기 전용. 자동 병합 없음"
+        },
+        {
+          "id": "s9",
+          "type": "key",
+          "label": "이어 쓸 내용 선택 Tap",
+          "action": "[이 기기 작성분으로 계속] 또는 [서버 저장본으로 계속]"
+        },
+        {
+          "id": "s10",
+          "type": "step",
+          "label": "레슨 정보 입력·자료 첨부",
+          "action": "자동저장: 입력 정지 3초 뒤, 최대 30초마다(제안)"
+        },
+        {
+          "id": "s11",
+          "type": "key",
+          "label": "임시저장 Tap",
+          "action": "미완성 필수값 허용. 편집본만 저장, 최신본·반영본 불변"
+        },
+        {
+          "id": "s12",
+          "type": "branch",
+          "label": "저장 결과?",
+          "action": ""
+        },
+        {
+          "id": "s13",
+          "type": "step",
+          "label": "저장 충돌 안내",
+          "action": "다른 곳에서 먼저 저장됨(409). 복원 선택으로 이동"
+        },
+        {
+          "id": "s14",
+          "type": "step",
+          "label": "저장 확인 중",
+          "action": "응답이 끊기면 같은 요청으로 결과 확인. 새 요청 자동 재전송 없음"
+        },
+        {
+          "id": "s15",
+          "type": "key",
+          "label": "확정 저장 Tap",
+          "action": "대기 중인 자동저장을 먼저 끝내고 최신 세대로 확정"
+        },
+        {
+          "id": "s16",
+          "type": "branch",
+          "label": "필수값 충족?",
+          "action": ""
+        },
+        {
+          "id": "s17",
+          "type": "step",
+          "label": "누락 항목 강조",
+          "action": "정상 입력은 유지하고 문제 항목만 표시"
+        },
+        {
+          "id": "s18",
+          "type": "done",
+          "label": "최신본 확정 (v{n})",
+          "action": ""
+        },
+        {
+          "id": "s19",
+          "type": "done",
+          "label": "편집 계속 (작성 중)",
+          "action": ""
+        }
+      ],
+      "edges": [
+        {
+          "from": "s1",
+          "to": "s2",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s3",
+          "to": "s4",
+          "label": "없음",
+          "tone": "no"
+        },
+        {
+          "from": "s3",
+          "to": "s5",
+          "label": "있음",
+          "tone": "yes"
+        },
+        {
+          "from": "s5",
+          "to": "s6",
+          "label": "이 기기만",
+          "tone": ""
+        },
+        {
+          "from": "s5",
+          "to": "s7",
+          "label": "서버만 · 다른 기기",
+          "tone": ""
+        },
+        {
+          "from": "s5",
+          "to": "s8",
+          "label": "둘 다 바뀜",
+          "tone": "exception"
+        },
+        {
+          "from": "s8",
+          "to": "s9",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s9",
+          "to": "s10",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s6",
+          "to": "s10",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s7",
+          "to": "s10",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s4",
+          "to": "s10",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s10",
+          "to": "s11",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s11",
+          "to": "s12",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s12",
+          "to": "s19",
+          "label": "저장됨",
+          "tone": "yes"
+        },
+        {
+          "from": "s12",
+          "to": "s13",
+          "label": "충돌",
+          "tone": "error"
+        },
+        {
+          "from": "s13",
+          "to": "s8",
+          "label": "다시 선택",
+          "tone": "loop"
+        },
+        {
+          "from": "s12",
+          "to": "s14",
+          "label": "응답 끊김",
+          "tone": "error"
+        },
+        {
+          "from": "s14",
+          "to": "s12",
+          "label": "같은 요청 재확인",
+          "tone": "loop"
+        },
+        {
+          "from": "s10",
+          "to": "s15",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s15",
+          "to": "s16",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s16",
+          "to": "s17",
+          "label": "미충족",
+          "tone": "no"
+        },
+        {
+          "from": "s17",
+          "to": "s10",
+          "label": "보완",
+          "tone": "loop"
+        },
+        {
+          "from": "s16",
+          "to": "s18",
+          "label": "충족",
+          "tone": "yes"
+        }
+      ],
+      "mermaid": ""
+    },
+    {
+      "id": "SFL-002",
+      "title": "플랫폼 로그인 연결 (SNS 1회 + 사이트 팝업)",
+      "category": "플랫폼 연결",
+      "lead": "네이버·카카오 로그인이 되는 크몽·탈잉·숨고는 SNS 로그인 한 번으로 처리하고, 아이디·비밀번호 사이트(뮬·힙합플레이야·프람피)는 각 사이트 로그인 팝업을 열어 강사가 직접 입력합니다. 로그인은 약 4회이며 승인과 별개입니다.",
+      "page": "taskauth",
+      "steps": [
+        {
+          "id": "s1",
+          "type": "screen",
+          "label": "플랫폼 작업 시작 (SCR-020)",
+          "action": ""
+        },
+        {
+          "id": "s2",
+          "type": "key",
+          "label": "등록할 플랫폼 선택 Tap",
+          "action": ""
+        },
+        {
+          "id": "s3",
+          "type": "branch",
+          "label": "대리 로그인 금지 플랫폼?",
+          "action": "힙합LE: 약관상 대리 로그인 금지 → 차자유 로그인 연결 없음"
+        },
+        {
+          "id": "s4",
+          "type": "step",
+          "label": "직접 제출 안내로 분리",
+          "action": "등록 문안만 준비 (SFL-005)"
+        },
+        {
+          "id": "s5",
+          "type": "screen",
+          "label": "플랫폼 로그인 (SCR-024)",
+          "action": "연결할 플랫폼 목록, 플랫폼별 로그인 방식, 진행 표시 {n}개 중 {m}개 완료"
+        },
+        {
+          "id": "s6",
+          "type": "func",
+          "label": "SNS 묶음 로그인 · 크몽·탈잉·숨고",
+          "action": ""
+        },
+        {
+          "id": "s7",
+          "type": "key",
+          "label": "네이버/카카오로 로그인 Tap",
+          "action": "격리된 원격 브라우저에 SNS 로그인 창이 열림"
+        },
+        {
+          "id": "s8",
+          "type": "step",
+          "label": "SNS 계정 직접 로그인·추가 인증",
+          "action": "「크몽 화면」처럼 플랫폼 화면 띠 표시. 차자유는 비밀번호·인증번호를 보지 않고 저장하지 않음"
+        },
+        {
+          "id": "s9",
+          "type": "step",
+          "label": "플랫폼별 SNS 연결 확인",
+          "action": "크몽 → 탈잉 → 숨고 차례로 「SNS로 계속」 확인"
+        },
+        {
+          "id": "s10",
+          "type": "branch",
+          "label": "SNS 로그인 동작?",
+          "action": "원격 브라우저에서의 SNS 동작·플랫폼별 SNS 종류는 R05 확인 전 잠정"
+        },
+        {
+          "id": "s11",
+          "type": "func",
+          "label": "개별 로그인 · 뮬·힙합플레이야·프람피",
+          "action": ""
+        },
+        {
+          "id": "s12",
+          "type": "key",
+          "label": "사이트 로그인 팝업 열기 Tap",
+          "action": ""
+        },
+        {
+          "id": "s13",
+          "type": "step",
+          "label": "사이트 아이디·비밀번호 직접 입력",
+          "action": "해당 사이트 로그인 화면(원격 브라우저) 안에서만 입력"
+        },
+        {
+          "id": "s14",
+          "type": "key",
+          "label": "인증 완료 Tap",
+          "action": "이후 강사 화면 입력 잠금. 「제출」·「승인」 단어 사용 금지"
+        },
+        {
+          "id": "s15",
+          "type": "branch",
+          "label": "계정·플랫폼 일치?",
+          "action": ""
+        },
+        {
+          "id": "s16",
+          "type": "step",
+          "label": "계정 확인",
+          "action": "{계정} 계정으로 진행할까요? [이 계정으로 진행]"
+        },
+        {
+          "id": "s17",
+          "type": "step",
+          "label": "다른 계정·실패 안내",
+          "action": "세션을 닫고 다시 로그인"
+        },
+        {
+          "id": "s18",
+          "type": "branch",
+          "label": "남은 플랫폼 있음?",
+          "action": ""
+        },
+        {
+          "id": "s19",
+          "type": "done",
+          "label": "로그인 연결 완료 (약 4회)",
+          "action": "로그인 완료는 제출 승인이 아님. 승인은 최종 승인 화면에서"
+        },
+        {
+          "id": "s20",
+          "type": "step",
+          "label": "인증 취소·이탈",
+          "action": "세션 폐기, 외부 효과 없음"
+        }
+      ],
+      "edges": [
+        {
+          "from": "s1",
+          "to": "s2",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s3",
+          "to": "s4",
+          "label": "힙합LE",
+          "tone": "exception"
+        },
+        {
+          "from": "s3",
+          "to": "s5",
+          "label": "아니오",
+          "tone": "yes"
+        },
+        {
+          "from": "s5",
+          "to": "s6",
+          "label": "SNS 지원",
+          "tone": ""
+        },
+        {
+          "from": "s5",
+          "to": "s11",
+          "label": "ID/PW",
+          "tone": ""
+        },
+        {
+          "from": "s6",
+          "to": "s7",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s7",
+          "to": "s8",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s8",
+          "to": "s9",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s9",
+          "to": "s10",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s10",
+          "to": "s14",
+          "label": "동작",
+          "tone": "yes"
+        },
+        {
+          "from": "s10",
+          "to": "s12",
+          "label": "미지원 · 개별 로그인",
+          "tone": "exception"
+        },
+        {
+          "from": "s11",
+          "to": "s12",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s12",
+          "to": "s13",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s13",
+          "to": "s14",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s14",
+          "to": "s15",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s15",
+          "to": "s16",
+          "label": "일치",
+          "tone": "yes"
+        },
+        {
+          "from": "s15",
+          "to": "s17",
+          "label": "불일치",
+          "tone": "error"
+        },
+        {
+          "from": "s17",
+          "to": "s5",
+          "label": "다시 로그인",
+          "tone": "loop"
+        },
+        {
+          "from": "s16",
+          "to": "s18",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s18",
+          "to": "s5",
+          "label": "남음",
+          "tone": "loop"
+        },
+        {
+          "from": "s18",
+          "to": "s19",
+          "label": "없음",
+          "tone": "yes"
+        },
+        {
+          "from": "s5",
+          "to": "s20",
+          "label": "취소",
+          "tone": "exception"
+        }
+      ],
+      "mermaid": ""
+    },
+    {
+      "id": "SFL-003",
+      "title": "크몽 임시저장 상품 심사 제출",
+      "category": "외부 업무",
+      "lead": "크몽 로그인(크몽 화면)과 제출 상품·내용 승인(차자유 화면)을 나누고, 응답이 끊기면 다시 제출하지 않고 접수 여부만 확인하는 흐름입니다. 심사 접수는 승인·공개와 다른 상태로 보여줍니다.",
+      "page": "taskreview",
+      "steps": [
+        {
+          "id": "s1",
+          "type": "screen",
+          "label": "플랫폼 작업 (SCR-020)",
+          "action": ""
+        },
+        {
+          "id": "s2",
+          "type": "key",
+          "label": "크몽 · 심사 제출 선택 Tap",
+          "action": ""
+        },
+        {
+          "id": "s3",
+          "type": "branch",
+          "label": "크몽 로그인 유효?",
+          "action": ""
+        },
+        {
+          "id": "s4",
+          "type": "step",
+          "label": "플랫폼 로그인 흐름 (SFL-002)",
+          "action": ""
+        },
+        {
+          "id": "s5",
+          "type": "screen",
+          "label": "대상 확인 (SCR-025)",
+          "action": ""
+        },
+        {
+          "id": "s6",
+          "type": "step",
+          "label": "크몽 임시저장 상품 후보 확인",
+          "action": "정확 식별자로 표시, 제목은 보조"
+        },
+        {
+          "id": "s7",
+          "type": "branch",
+          "label": "정확히 1건 식별?",
+          "action": ""
+        },
+        {
+          "id": "s8",
+          "type": "step",
+          "label": "진행 차단 안내",
+          "action": "0건을 「없음」으로 단정하지 않음. 다시 찾기 또는 보류"
+        },
+        {
+          "id": "s9",
+          "type": "key",
+          "label": "제출할 상품 선택 Tap",
+          "action": "[내 상품 아님]으로 거절 가능"
+        },
+        {
+          "id": "s10",
+          "type": "screen",
+          "label": "최종 승인 (SCR-027)",
+          "action": ""
+        },
+        {
+          "id": "s11",
+          "type": "step",
+          "label": "제출 내용·영향 확인",
+          "action": "계정 · 상품 · 최신본 v{n} 값 · 「심사에 제출합니다(승인·공개 아님)」"
+        },
+        {
+          "id": "s12",
+          "type": "branch",
+          "label": "공용 프로필 영향 확인?",
+          "action": ""
+        },
+        {
+          "id": "s13",
+          "type": "step",
+          "label": "승인 보류 사유 표시",
+          "action": "영향이 불명이면 승인 버튼 비활성"
+        },
+        {
+          "id": "s14",
+          "type": "key",
+          "label": "심사 제출 승인 Tap",
+          "action": "확인 체크 1개 후 버튼 1개"
+        },
+        {
+          "id": "s15",
+          "type": "branch",
+          "label": "차자유 수락 응답?",
+          "action": ""
+        },
+        {
+          "id": "s16",
+          "type": "step",
+          "label": "제출 요청이 접수됐는지 확인하고 있습니다",
+          "action": "같은 요청으로 확인하므로 두 번 제출되지 않음. [다시 확인]"
+        },
+        {
+          "id": "s17",
+          "type": "screen",
+          "label": "진행·결과 (SCR-028 → SCR-029)",
+          "action": ""
+        },
+        {
+          "id": "s18",
+          "type": "branch",
+          "label": "크몽 접수 확인?",
+          "action": ""
+        },
+        {
+          "id": "s19",
+          "type": "step",
+          "label": "심사 접수 여부를 아직 확인하지 못했습니다",
+          "action": "[다시 제출] 없음. 「크몽에 이미 제출됐을 수 있어 다시 제출하지 않습니다」 한 줄 항상 표시"
+        },
+        {
+          "id": "s20",
+          "type": "key",
+          "label": "접수 여부 확인 Tap",
+          "action": "허용된 확인 경로가 있을 때만. 없으면 크몽에서 직접 확인하는 방법 안내"
+        },
+        {
+          "id": "s21",
+          "type": "done",
+          "label": "심사 접수됨",
+          "action": "심사 결과·공개는 「아직 확인 전」. 반영본은 바꾸지 않음"
+        },
+        {
+          "id": "s22",
+          "type": "step",
+          "label": "승인 철회·보완 (SCR-02A)",
+          "action": "서버 수락 전만 가능"
+        }
+      ],
+      "edges": [
+        {
+          "from": "s1",
+          "to": "s2",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s3",
+          "to": "s4",
+          "label": "만료 · 없음",
+          "tone": "no"
+        },
+        {
+          "from": "s4",
+          "to": "s5",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s3",
+          "to": "s5",
+          "label": "유효",
+          "tone": "yes"
+        },
+        {
+          "from": "s5",
+          "to": "s6",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s6",
+          "to": "s7",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s7",
+          "to": "s8",
+          "label": "불확실",
+          "tone": "error"
+        },
+        {
+          "from": "s8",
+          "to": "s6",
+          "label": "다시 찾기",
+          "tone": "loop"
+        },
+        {
+          "from": "s7",
+          "to": "s9",
+          "label": "1건",
+          "tone": "yes"
+        },
+        {
+          "from": "s9",
+          "to": "s10",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s10",
+          "to": "s11",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s11",
+          "to": "s12",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s12",
+          "to": "s13",
+          "label": "불명",
+          "tone": "no"
+        },
+        {
+          "from": "s13",
+          "to": "s22",
+          "label": "보완",
+          "tone": "exception"
+        },
+        {
+          "from": "s12",
+          "to": "s14",
+          "label": "영향 없음",
+          "tone": "yes"
+        },
+        {
+          "from": "s11",
+          "to": "s22",
+          "label": "수정 필요",
+          "tone": "exception"
+        },
+        {
+          "from": "s14",
+          "to": "s15",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s15",
+          "to": "s16",
+          "label": "응답 끊김",
+          "tone": "error"
+        },
+        {
+          "from": "s16",
+          "to": "s15",
+          "label": "같은 요청 재확인",
+          "tone": "loop"
+        },
+        {
+          "from": "s15",
+          "to": "s17",
+          "label": "수락",
+          "tone": "yes"
+        },
+        {
+          "from": "s17",
+          "to": "s18",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s18",
+          "to": "s21",
+          "label": "접수 확인",
+          "tone": "yes"
+        },
+        {
+          "from": "s18",
+          "to": "s19",
+          "label": "불명",
+          "tone": "error"
+        },
+        {
+          "from": "s19",
+          "to": "s20",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s20",
+          "to": "s18",
+          "label": "다시 확인",
+          "tone": "loop"
+        }
+      ],
+      "mermaid": ""
+    },
+    {
+      "id": "SFL-004",
+      "title": "등록 결과·상태 확인과 후속 대응",
+      "category": "결과 확인",
+      "lead": "플랫폼별 독립 결과 카드에서 제출 실행·심사 접수·심사 결과·공개 상태·반영된 내용을 줄로 나눠 확인하고, 불명 카드만 반영 여부를 확인하며 반려 시 보완 재준비로 이어지는 흐름입니다.",
+      "page": "taskresult",
+      "steps": [
+        {
+          "id": "s1",
+          "type": "screen",
+          "label": "작업 결과 (SCR-029)",
+          "action": ""
+        },
+        {
+          "id": "s2",
+          "type": "func",
+          "label": "목표별 결과 카드",
+          "action": "플랫폼마다 독립 카드. 상위 요약 「수락한 목표 {n}개 중 {m}개 종료」"
+        },
+        {
+          "id": "s3",
+          "type": "step",
+          "label": "줄 단위 상태 확인",
+          "action": "제출 실행 · 심사 접수 · 심사 결과 · 공개 상태 · 반영된 내용, 각 줄 확인 시각·근거"
+        },
+        {
+          "id": "s4",
+          "type": "branch",
+          "label": "카드 상태?",
+          "action": ""
+        },
+        {
+          "id": "s5",
+          "type": "done",
+          "label": "완료 확인",
+          "action": "반영이 확인된 범위만 반영본에 기록"
+        },
+        {
+          "id": "s6",
+          "type": "key",
+          "label": "반영 여부 확인 Tap",
+          "action": "불명 카드만. 성공 카드 재호출·재실행 없음"
+        },
+        {
+          "id": "s7",
+          "type": "step",
+          "label": "이번 확인 실패 병기",
+          "action": "마지막 확인 {시각} · 이번 확인 실패 {시각}"
+        },
+        {
+          "id": "s8",
+          "type": "screen",
+          "label": "레슨 상세·통합 현황 (SCR-012 · SCR-030 · SCR-031)",
+          "action": ""
+        },
+        {
+          "id": "s9",
+          "type": "key",
+          "label": "현재 상태 확인 Tap",
+          "action": "수동 확인만(자동 상태 조회 비활성)"
+        },
+        {
+          "id": "s10",
+          "type": "branch",
+          "label": "반려 확인?",
+          "action": ""
+        },
+        {
+          "id": "s11",
+          "type": "screen",
+          "label": "반려·오류 대응 (SCR-033)",
+          "action": ""
+        },
+        {
+          "id": "s12",
+          "type": "step",
+          "label": "반려 사유 확인",
+          "action": "플랫폼이 제공한 사유만. 추정 사유 생성 금지"
+        },
+        {
+          "id": "s13",
+          "type": "key",
+          "label": "보완 재준비 Tap",
+          "action": "새 승인 흐름으로 진행"
+        },
+        {
+          "id": "s14",
+          "type": "done",
+          "label": "상태 확인 완료",
+          "action": ""
+        },
+        {
+          "id": "s15",
+          "type": "step",
+          "label": "미발생 입증 시 새 준비 허용",
+          "action": "독립 근거로 미접수 확인 + 지연 반영 차단이 된 경우만"
+        }
+      ],
+      "edges": [
+        {
+          "from": "s1",
+          "to": "s2",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s3",
+          "to": "s4",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s4",
+          "to": "s5",
+          "label": "확인 완료",
+          "tone": "yes"
+        },
+        {
+          "from": "s4",
+          "to": "s6",
+          "label": "확인 필요",
+          "tone": "no"
+        },
+        {
+          "from": "s6",
+          "to": "s4",
+          "label": "다시 판정",
+          "tone": "loop"
+        },
+        {
+          "from": "s6",
+          "to": "s7",
+          "label": "조회 실패",
+          "tone": "error"
+        },
+        {
+          "from": "s7",
+          "to": "s6",
+          "label": "나중에 다시",
+          "tone": "loop"
+        },
+        {
+          "from": "s4",
+          "to": "s15",
+          "label": "미발생 입증",
+          "tone": "exception"
+        },
+        {
+          "from": "s15",
+          "to": "s13",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s5",
+          "to": "s8",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s8",
+          "to": "s9",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s9",
+          "to": "s10",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s10",
+          "to": "s11",
+          "label": "반려",
+          "tone": "no"
+        },
+        {
+          "from": "s11",
+          "to": "s12",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s12",
+          "to": "s13",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s10",
+          "to": "s14",
+          "label": "정상",
+          "tone": "yes"
+        }
+      ],
+      "mermaid": ""
+    },
+    {
+      "id": "SFL-005",
+      "title": "직접 제출 경로 (운영사 허용 전 · 힙합LE)",
+      "category": "외부 업무",
+      "lead": "운영사 대행 허용이 확인되지 않았거나 대리 로그인이 금지된 플랫폼은 차자유가 등록 문안과 사진만 준비하고 강사가 공식 화면에서 직접 로그인·제출하는 흐름입니다.",
+      "page": "platformguide",
+      "steps": [
+        {
+          "id": "s1",
+          "type": "screen",
+          "label": "플랫폼 지원 범위 (SCR-021)",
+          "action": ""
+        },
+        {
+          "id": "s2",
+          "type": "branch",
+          "label": "대행 허용 확인됨?",
+          "action": "운영사 서면 허용 전 · 대리 로그인 금지(힙합LE)는 아니오"
+        },
+        {
+          "id": "s3",
+          "type": "step",
+          "label": "차자유 실행 경로 (SFL-002 · SFL-003)",
+          "action": ""
+        },
+        {
+          "id": "s4",
+          "type": "screen",
+          "label": "직접 등록용 작성안",
+          "action": ""
+        },
+        {
+          "id": "s5",
+          "type": "step",
+          "label": "플랫폼별 등록 문안·사진 확인",
+          "action": "최신본 v{n} 기준 변환, 읽기 전용"
+        },
+        {
+          "id": "s6",
+          "type": "key",
+          "label": "항목별 복사 Tap",
+          "action": ""
+        },
+        {
+          "id": "s7",
+          "type": "key",
+          "label": "공식 화면 새 탭 열기 Tap",
+          "action": "차자유는 로그인·제출을 대행하지 않음"
+        },
+        {
+          "id": "s8",
+          "type": "step",
+          "label": "강사가 직접 로그인·제출",
+          "action": "차자유 시스템 밖의 행동"
+        },
+        {
+          "id": "s9",
+          "type": "branch",
+          "label": "관리 연결 원함?",
+          "action": ""
+        },
+        {
+          "id": "s10",
+          "type": "step",
+          "label": "게시물 찾아 관리 연결",
+          "action": "대상 확인 후 연결만 기록, 외부 변경 없음"
+        },
+        {
+          "id": "s11",
+          "type": "done",
+          "label": "직접 제출 안내 완료",
+          "action": "차자유는 제출 완료로 추정하지 않음"
+        },
+        {
+          "id": "s12",
+          "type": "done",
+          "label": "관리 연결 완료",
+          "action": ""
+        }
+      ],
+      "edges": [
+        {
+          "from": "s1",
+          "to": "s2",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "label": "허용",
+          "tone": "yes"
+        },
+        {
+          "from": "s2",
+          "to": "s4",
+          "label": "미허용 · 금지",
+          "tone": "no"
+        },
+        {
+          "from": "s4",
+          "to": "s5",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s5",
+          "to": "s6",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s6",
+          "to": "s7",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s7",
+          "to": "s8",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s8",
+          "to": "s9",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s9",
+          "to": "s10",
+          "label": "예",
+          "tone": "yes"
+        },
+        {
+          "from": "s10",
+          "to": "s12",
+          "label": "",
+          "tone": ""
+        },
+        {
+          "from": "s9",
+          "to": "s11",
+          "label": "아니오",
+          "tone": "no"
+        }
+      ],
+      "mermaid": ""
+    }
+  ]
+}

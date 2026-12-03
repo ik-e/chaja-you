@@ -1,0 +1,1743 @@
+{
+  "id": "R01-INDEPENDENT-ARCHITECTURE-V0.1",
+  "status": "independent_architecture_candidate_existing_direction_reused",
+  "base": "ae667898bb0b0756ce033e3d74ab566f166fa7a3",
+  "sources": [
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r03-independent-api-v01.json",
+      "ref": "ae667898bb0b0756ce033e3d74ab566f166fa7a3",
+      "blob": "b11b4c61cad8ab116f7f5681588c9331d9173a24"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r04-independent-ui-ux-v01.json",
+      "ref": "ae667898bb0b0756ce033e3d74ab566f166fa7a3",
+      "blob": "062fccb073276bbfeff4928f669870f242ed5518"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r03-independent-service-process-detail.json",
+      "ref": "ae667898bb0b0756ce033e3d74ab566f166fa7a3",
+      "blob": "a3fd64357b8dd0f025350d4670fbf4cf7a031f77"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r01-independent-baseline-v06.json",
+      "ref": "ae667898bb0b0756ce033e3d74ab566f166fa7a3",
+      "blob": "6592ccd478ade8da4c64c4d3a3e385a4bd3db648"
+    },
+    {
+      "path": "docs/artifacts/design/lesson-registration-20261124/common-integration-v1.json",
+      "ref": "ae667898bb0b0756ce033e3d74ab566f166fa7a3",
+      "blob": "9df34e576f8a7c63c7ee84d01893a77631ce0360"
+    },
+    {
+      "path": "product/lesson-registration/contracts/PHYSICAL-BINDING.json",
+      "ref": "ae667898bb0b0756ce033e3d74ab566f166fa7a3",
+      "blob": "240c8b5b3386f86544fb25a1dc3f98b5f242f82f"
+    },
+    {
+      "path": "product/lesson-registration/contracts/IMPLEMENTATION-BINDING.json",
+      "ref": "ae667898bb0b0756ce033e3d74ab566f166fa7a3",
+      "blob": "8849a35ef02119130862d51fd85e6751d305fc67"
+    },
+    {
+      "path": "docs/design/lesson-registration/SYSTEM-OVERVIEW.md",
+      "ref": "ae667898bb0b0756ce033e3d74ab566f166fa7a3"
+    },
+    {
+      "path": "product/lesson-registration/contracts/SESSION-SECURITY.md",
+      "ref": "ae667898bb0b0756ce033e3d74ab566f166fa7a3"
+    },
+    {
+      "path": "product/lesson-registration/tests/modules/app/RUNTIME-INTEGRATION.md",
+      "ref": "ae667898bb0b0756ce033e3d74ab566f166fa7a3"
+    },
+    {
+      "path": "product/lesson-registration/tests/modules/app/runtime-integration-evidence.json",
+      "ref": "ae667898bb0b0756ce033e3d74ab566f166fa7a3"
+    }
+  ],
+  "components": [
+    {
+      "id": "AC01",
+      "name": "Web UI / VIEWER client",
+      "place": "user browser",
+      "responsibility": "화면 8개와 재사용 영역 4개, local editing/selection, exact view and explicit intent, own session cookie; viewer mount/dispose via runtime client",
+      "authority": "no canonical state; local unsaved edit only; no external credential collection",
+      "owner": "R04 / viewer client R05",
+      "interfaces": [
+        "H1-H9",
+        "A01-A34",
+        "VIEWER"
+      ],
+      "forbidden": "direct DB/driver/CDP; external login secret collection; grant URL/log/storage; infer success; auto external monitoring"
+    },
+    {
+      "id": "AC02",
+      "name": "HTTP / own identity / composition",
+      "place": "application process",
+      "responsibility": "same-origin TLS gateway and API, server-derived owner, request schema and CSRF/Origin/WS checks, explicit provider wiring, safe error projections, admission limits",
+      "authority": "authenticated caller and exact input; no effect completion authority",
+      "owner": "R03 / R01 shared composition",
+      "interfaces": [
+        "H1-H9",
+        "A01-A34",
+        "H6",
+        "VIEWER"
+      ],
+      "forbidden": "client-supplied owner authority, production mock identity, arbitrary URLs/driver access, silent fake fallback"
+    },
+    {
+      "id": "AC03",
+      "name": "CO / work and lesson application",
+      "place": "application process",
+      "responsibility": "account/lesson/material use cases, prepare/review, goal acceptance, worker scheduling, per-goal lifecycle, followup and exact deletion/cleanup coordination; sole work state transition owner",
+      "authority": "CO authorizes state transitions; STORE makes them durable",
+      "owner": "R03; R01 cross-cutting contract",
+      "interfaces": [
+        "I1",
+        "I2",
+        "I3",
+        "I4",
+        "I5",
+        "S-ACCEPT",
+        "S-FENCE"
+      ],
+      "forbidden": "worker/HTTP retry silently creates second external effect; DB locks during network; direct browser calls"
+    },
+    {
+      "id": "AC04",
+      "name": "KNOW / profile registry",
+      "place": "application process",
+      "responsibility": "resolve selector once to immutable profile and typed goal/operation manifest, version/digest, support/allowance evidence; exact environment",
+      "authority": "pinned registry and rules; no automatic actual activation",
+      "owner": "R03 registry; R02 rules / R05,R04 adapter evidence",
+      "interfaces": [
+        "I1"
+      ],
+      "forbidden": "arbitrary external URL; change profile for accepted goal; unverified rule claim"
+    },
+    {
+      "id": "AC05",
+      "name": "PREP / data preparation",
+      "place": "application process; optional approved model provider bridge",
+      "responsibility": "exact SourceView/LATEST selection, native transforms, required validation, provenance/issues, optional AI candidate extraction only where needed",
+      "authority": "deterministic typed validation and candidate facts, not approval/actual fact",
+      "owner": "R02",
+      "interfaces": [
+        "I2"
+      ],
+      "forbidden": "browser secrets, unapproved external effect, model fabricates facts/rights, model output decides actual execution"
+    },
+    {
+      "id": "AC06",
+      "name": "RESULT / qualified evidence evaluation",
+      "place": "application process",
+      "responsibility": "I5 compare exact accepted scope and trusted proof; effect/goal/query independent, derive next_action and qualified current-fact patch; CO+STORE commit only",
+      "authority": "pure evaluator proposes result, not writer",
+      "owner": "R03; R01 common evidence criteria",
+      "interfaces": [
+        "I5"
+      ],
+      "forbidden": "browser commands, receipt-only success, mock-to-actual promotion, late result reopening"
+    },
+    {
+      "id": "AC07",
+      "name": "STORE / restricted transaction gateway",
+      "place": "application process + database connection",
+      "responsibility": "single durable authority via coordinator and gateway capabilities; owner/claim/CAS/receipt/refs/evidence validation; short transactions, no unrestricted SQL to adapters",
+      "authority": "atomic commits and conditional guards, no browser execution",
+      "owner": "R03 existing store / R02 data design / R01 contract",
+      "interfaces": [
+        "S-ACCEPT",
+        "S-ADMIT",
+        "S-OBSERVE",
+        "S-FENCE",
+        "TX01A",
+        "TX01B",
+        "TX02A",
+        "TX02B",
+        "TX03A",
+        "TX04A",
+        "TX05A"
+      ],
+      "forbidden": "unvalidated JSONB whole-document overwrite, secret persist, cascade evidence loss"
+    },
+    {
+      "id": "AC08",
+      "name": "EXEC / runtime facade and dispatch broker",
+      "place": "application-side runtime facade, isolated execution boundary",
+      "responsibility": "I3/I4 access context, exact account/target and permission, exclusive human/worker mode, lease/one-shot gate, registered operations, bounded dispatch; emit verified observations and request CO fence",
+      "authority": "scoped runtime context, permit and observation; no lifecycle writer outside STORE",
+      "owner": "R05; R03 STORE gateway integration",
+      "interfaces": [
+        "I3",
+        "I4",
+        "RT-01",
+        "RT-02",
+        "RT-03",
+        "RT-04",
+        "VIEWER",
+        "S-ADMIT",
+        "S-OBSERVE",
+        "S-FENCE"
+      ],
+      "forbidden": "arbitrary operation/browser URL or raw driver to adapter, client-issued permit, asynchronous untracked callback, bypass after fence"
+    },
+    {
+      "id": "AC09",
+      "name": "Isolated remote browser / platform adapters",
+      "place": "mock isolated context; actual candidate isolated process/container per active security context",
+      "responsibility": "Playwright/Chromium registered native actions, CDP screencast to allowed viewer, exact readback, runtime-controlled page/profile, private IPC/egress and disposal; official allowed API/route if independently verified",
+      "authority": "trusted operation observation subject to qualification; no product state authority",
+      "owner": "R05 runtime and kmong; R04 soomgo; other platform owner not assigned here",
+      "interfaces": [
+        "RT-01",
+        "RT-02",
+        "RT-03",
+        "RT-04",
+        "VIEWER"
+      ],
+      "forbidden": "public CDP, cross-user profile, exported storage_state, credential/trace/video persistence, actual targets while HOLD, automation bypass"
+    },
+    {
+      "id": "AC10",
+      "name": "Durable relational store and private material bytes",
+      "place": "database / private asset volume or object store",
+      "responsibility": "existing SQLite mock retained; PostgreSQL 9-relation target candidate after validation; materials bytes separated from refs, protected digest/owner/right checks and lifecycle",
+      "authority": "persist approved scoped data/evidence via STORE, no client/public direct access",
+      "owner": "R02/R03 storage; deployment owner not decided",
+      "interfaces": [
+        "TX01A",
+        "TX01B",
+        "TX02A",
+        "TX02B",
+        "TX03A",
+        "TX04A",
+        "TX05A"
+      ],
+      "forbidden": "secret/session/browser profile in backup/DB; public asset URL or unconditional dedup across owners; delete refs on retention alone"
+    },
+    {
+      "id": "AC11",
+      "name": "Operations / evidence / bounded housekeeping",
+      "place": "application internal responsibility; no separate new service assumed",
+      "responsibility": "append minimum history via STORE, exact failure/recovery/cleanup and capacity metrics, explicit environment/purpose; internal orphan fencing/expiry/cleanup only, no authenticated periodic external query",
+      "authority": "operational record and exact allowed safety transition requests; no automatic business effects",
+      "owner": "R01/R03/R05 relevant boundary",
+      "interfaces": [
+        "TX05A",
+        "S-FENCE",
+        "S-OBSERVE",
+        "SV"
+      ],
+      "forbidden": "raw log dump, automatic external monitoring, auto retry/alert activation, arbitrary admin access"
+    }
+  ],
+  "edges": [
+    {
+      "from": "AC01",
+      "to": "AC02",
+      "channel": "HTTPS same-origin own API",
+      "contract": "H1~H9/A01~34; owner cookie; no browser credentials in business API"
+    },
+    {
+      "from": "AC01",
+      "to": "AC08",
+      "channel": "same-origin viewer WSS via AC02 authenticated boundary",
+      "contract": "runtime mount(container, grant, onEvent); grant first authenticated frame, no URL; detach separate"
+    },
+    {
+      "from": "AC02",
+      "to": "AC03",
+      "channel": "in-process validated use case",
+      "contract": "server owner, request key, expected versions; no raw SQL"
+    },
+    {
+      "from": "AC03",
+      "to": "AC04",
+      "channel": "I1",
+      "contract": "pinned ProfileRef and manifest, pure registry"
+    },
+    {
+      "from": "AC03",
+      "to": "AC05",
+      "channel": "I2",
+      "contract": "authorized source and pinned rule, typed output; no credentials"
+    },
+    {
+      "from": "AC03",
+      "to": "AC06",
+      "channel": "I5",
+      "contract": "accepted scope + trusted evidence, proposed result"
+    },
+    {
+      "from": "AC03",
+      "to": "AC07",
+      "channel": "coordinator capability",
+      "contract": "accept/transition/fence/finalize and read projections"
+    },
+    {
+      "from": "AC03",
+      "to": "AC08",
+      "channel": "I3/I4",
+      "contract": "auth and accepted-worker exact scope; explicit provider injection"
+    },
+    {
+      "from": "AC08",
+      "to": "AC07",
+      "channel": "restricted gateway capability",
+      "contract": "admit/consume/observe/fence exact scoped context; no generic SQL"
+    },
+    {
+      "from": "AC08",
+      "to": "AC09",
+      "channel": "private runtime control/IPC candidate",
+      "contract": "registered op, immutable args, scoped material read, lease/generation; no raw driver to untrusted caller"
+    },
+    {
+      "from": "AC09",
+      "to": "EXTERNAL",
+      "channel": "verified allowed network only",
+      "contract": "official platform or synthetic origin; egress guard, actual HOLD"
+    },
+    {
+      "from": "AC05",
+      "to": "MODEL",
+      "channel": "optional approved model boundary",
+      "contract": "minimum needed fields, no auth secrets; provider/data handling HOLD; deterministic validation"
+    },
+    {
+      "from": "AC07",
+      "to": "AC10",
+      "channel": "short transactions + protected asset operations",
+      "contract": "one durable authority, actual binary lifecycle outside transaction; no secret storage"
+    },
+    {
+      "from": "AC11",
+      "to": "AC03",
+      "channel": "internal safety/cleanup requests",
+      "contract": "orphan/expiry/cleanup only; CO owns lifecycle"
+    },
+    {
+      "from": "AC11",
+      "to": "AC07",
+      "channel": "minimum event/metric and authorized read",
+      "contract": "typed history and retention gates"
+    }
+  ],
+  "route_ownership": [
+    {
+      "id": "H1",
+      "method": "POST",
+      "path": "/v1/sources",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": false,
+      "providers": [
+        "AC07"
+      ],
+      "note": "exact command boundary; actual support and authority checked, no direct UI to provider mutation"
+    },
+    {
+      "id": "H2",
+      "method": "GET",
+      "path": "/v1/sources",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": true,
+      "providers": [
+        "AC07"
+      ],
+      "note": "stored/internal-only projection; no runtime/browser call"
+    },
+    {
+      "id": "H3",
+      "method": "GET",
+      "path": "/v1/sources/{id}",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": true,
+      "providers": [
+        "AC07"
+      ],
+      "note": "stored/internal-only projection; no runtime/browser call"
+    },
+    {
+      "id": "H4",
+      "method": "POST",
+      "path": "/v1/registrations",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": false,
+      "providers": [
+        "AC07",
+        "AC04",
+        "AC05"
+      ],
+      "note": "exact command boundary; actual support and authority checked, no direct UI to provider mutation"
+    },
+    {
+      "id": "H5",
+      "method": "PATCH",
+      "path": "/v1/registrations/{id}",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": false,
+      "providers": [
+        "AC07",
+        "AC04",
+        "AC05"
+      ],
+      "note": "exact command boundary; actual support and authority checked, no direct UI to provider mutation"
+    },
+    {
+      "id": "H6",
+      "method": "POST",
+      "path": "/v1/registrations/{id}/authentication",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": false,
+      "providers": [
+        "AC07",
+        "AC08"
+      ],
+      "note": "exact command boundary; actual support and authority checked, no direct UI to provider mutation"
+    },
+    {
+      "id": "H7",
+      "method": "POST",
+      "path": "/v1/registrations/{id}/start",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": false,
+      "providers": [
+        "AC07",
+        "AC08"
+      ],
+      "note": "exact command boundary; actual support and authority checked, no direct UI to provider mutation"
+    },
+    {
+      "id": "H8",
+      "method": "GET",
+      "path": "/v1/registrations/{id}",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": true,
+      "providers": [
+        "AC07"
+      ],
+      "note": "stored/internal-only projection; no runtime/browser call"
+    },
+    {
+      "id": "H9",
+      "method": "GET",
+      "path": "/v1/registrations",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": true,
+      "providers": [
+        "AC07"
+      ],
+      "note": "stored/internal-only projection; no runtime/browser call"
+    },
+    {
+      "id": "A01",
+      "method": "POST",
+      "path": "/v1/accounts",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": false,
+      "providers": [
+        "AC07"
+      ],
+      "note": "exact command boundary; actual support and authority checked, no direct UI to provider mutation"
+    },
+    {
+      "id": "A02",
+      "method": "POST",
+      "path": "/v1/sessions",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": false,
+      "providers": [
+        "AC07"
+      ],
+      "note": "exact command boundary; actual support and authority checked, no direct UI to provider mutation"
+    },
+    {
+      "id": "A03",
+      "method": "POST",
+      "path": "/v1/account-recovery",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": false,
+      "providers": [
+        "AC07"
+      ],
+      "note": "exact command boundary; actual support and authority checked, no direct UI to provider mutation"
+    },
+    {
+      "id": "A04",
+      "method": "DELETE",
+      "path": "/v1/sessions/current",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": false,
+      "providers": [
+        "AC07"
+      ],
+      "note": "exact command boundary; actual support and authority checked, no direct UI to provider mutation"
+    },
+    {
+      "id": "A05",
+      "method": "GET",
+      "path": "/v1/account",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": true,
+      "providers": [
+        "AC07"
+      ],
+      "note": "stored/internal-only projection; no runtime/browser call"
+    },
+    {
+      "id": "A06",
+      "method": "PATCH",
+      "path": "/v1/account",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": false,
+      "providers": [
+        "AC07"
+      ],
+      "note": "exact command boundary; actual support and authority checked, no direct UI to provider mutation"
+    },
+    {
+      "id": "A07",
+      "method": "GET",
+      "path": "/v1/lessons",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": true,
+      "providers": [
+        "AC07"
+      ],
+      "note": "stored/internal-only projection; no runtime/browser call"
+    },
+    {
+      "id": "A08",
+      "method": "GET",
+      "path": "/v1/lesson-drafts",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": true,
+      "providers": [
+        "AC07"
+      ],
+      "note": "stored/internal-only projection; no runtime/browser call"
+    },
+    {
+      "id": "A09",
+      "method": "GET",
+      "path": "/v1/lessons/{lesson_id}",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": true,
+      "providers": [
+        "AC07"
+      ],
+      "note": "stored/internal-only projection; no runtime/browser call"
+    },
+    {
+      "id": "A10",
+      "method": "GET",
+      "path": "/v1/lessons/{lesson_id}/draft",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": true,
+      "providers": [
+        "AC07"
+      ],
+      "note": "stored/internal-only projection; no runtime/browser call"
+    },
+    {
+      "id": "A11",
+      "method": "PUT",
+      "path": "/v1/lessons/{lesson_id}/draft",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": false,
+      "providers": [
+        "AC07"
+      ],
+      "note": "exact command boundary; actual support and authority checked, no direct UI to provider mutation"
+    },
+    {
+      "id": "A12",
+      "method": "POST",
+      "path": "/v1/lessons/{lesson_id}/revisions",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": false,
+      "providers": [
+        "AC07"
+      ],
+      "note": "exact command boundary; actual support and authority checked, no direct UI to provider mutation"
+    },
+    {
+      "id": "A13",
+      "method": "DELETE",
+      "path": "/v1/lessons/{lesson_id}/draft",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": false,
+      "providers": [
+        "AC07"
+      ],
+      "note": "exact command boundary; actual support and authority checked, no direct UI to provider mutation"
+    },
+    {
+      "id": "A14",
+      "method": "POST",
+      "path": "/v1/materials",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": false,
+      "providers": [
+        "AC07"
+      ],
+      "note": "exact command boundary; actual support and authority checked, no direct UI to provider mutation"
+    },
+    {
+      "id": "A15",
+      "method": "GET",
+      "path": "/v1/commands/{kind}/{request_key}",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": true,
+      "providers": [
+        "AC07"
+      ],
+      "note": "stored/internal-only projection; no runtime/browser call"
+    },
+    {
+      "id": "A16",
+      "method": "GET",
+      "path": "/v1/platforms",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": true,
+      "providers": [
+        "AC07",
+        "AC04"
+      ],
+      "note": "pure registry + verified stored support/permission view, not external I/O"
+    },
+    {
+      "id": "A17",
+      "method": "GET",
+      "path": "/v1/lessons/{lesson_id}/registration-summary",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": true,
+      "providers": [
+        "AC07"
+      ],
+      "note": "stored/internal-only projection; no runtime/browser call"
+    },
+    {
+      "id": "A18",
+      "method": "GET",
+      "path": "/v1/lessons/{lesson_id}/registered",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": true,
+      "providers": [
+        "AC07"
+      ],
+      "note": "stored/internal-only projection; no runtime/browser call"
+    },
+    {
+      "id": "A19",
+      "method": "GET",
+      "path": "/v1/external-accounts",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": true,
+      "providers": [
+        "AC07"
+      ],
+      "note": "stored/internal-only projection; no runtime/browser call"
+    },
+    {
+      "id": "A20",
+      "method": "POST",
+      "path": "/v1/external-accounts",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": false,
+      "providers": [
+        "AC07",
+        "AC08"
+      ],
+      "note": "exact command boundary; actual support and authority checked, no direct UI to provider mutation"
+    },
+    {
+      "id": "A21",
+      "method": "POST",
+      "path": "/v1/external-accounts/{account_id}/disconnection",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": false,
+      "providers": [
+        "AC07"
+      ],
+      "note": "exact command boundary; actual support and authority checked, no direct UI to provider mutation"
+    },
+    {
+      "id": "A22",
+      "method": "POST",
+      "path": "/v1/registrations/{id}/target-discovery",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": false,
+      "providers": [
+        "AC07",
+        "AC08"
+      ],
+      "note": "exact command boundary; actual support and authority checked, no direct UI to provider mutation"
+    },
+    {
+      "id": "A23",
+      "method": "POST",
+      "path": "/v1/lessons/{lesson_id}/targets",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": false,
+      "providers": [
+        "AC07",
+        "AC08"
+      ],
+      "note": "exact command boundary; actual support and authority checked, no direct UI to provider mutation"
+    },
+    {
+      "id": "A24",
+      "method": "POST",
+      "path": "/v1/lessons/{lesson_id}/targets/{target_id}/disconnection",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": false,
+      "providers": [
+        "AC07"
+      ],
+      "note": "exact command boundary; actual support and authority checked, no direct UI to provider mutation"
+    },
+    {
+      "id": "A25",
+      "method": "GET",
+      "path": "/v1/registrations/{id}/history",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": true,
+      "providers": [
+        "AC07"
+      ],
+      "note": "stored/internal-only projection; no runtime/browser call"
+    },
+    {
+      "id": "A26",
+      "method": "GET",
+      "path": "/v1/lessons/{lesson_id}/deletion-impact",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": true,
+      "providers": [
+        "AC07"
+      ],
+      "note": "stored/internal-only projection; no runtime/browser call"
+    },
+    {
+      "id": "A27",
+      "method": "POST",
+      "path": "/v1/lessons/{lesson_id}/retirement",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": false,
+      "providers": [
+        "AC07"
+      ],
+      "note": "exact command boundary; actual support and authority checked, no direct UI to provider mutation"
+    },
+    {
+      "id": "A28",
+      "method": "GET",
+      "path": "/v1/account/deletion-impact",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": true,
+      "providers": [
+        "AC07"
+      ],
+      "note": "stored/internal-only projection; no runtime/browser call"
+    },
+    {
+      "id": "A29",
+      "method": "POST",
+      "path": "/v1/account/retirement",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": false,
+      "providers": [
+        "AC07"
+      ],
+      "note": "exact command boundary; actual support and authority checked, no direct UI to provider mutation"
+    },
+    {
+      "id": "A30",
+      "method": "POST",
+      "path": "/v1/access-contexts/{access_id}/revocations",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": false,
+      "providers": [
+        "AC07",
+        "AC08"
+      ],
+      "note": "exact command boundary; actual support and authority checked, no direct UI to provider mutation"
+    },
+    {
+      "id": "A31",
+      "method": "GET",
+      "path": "/v1/targets/{target_id}/deletion-impact",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": true,
+      "providers": [
+        "AC07"
+      ],
+      "note": "stored/internal-only projection; no runtime/browser call"
+    },
+    {
+      "id": "A32",
+      "method": "GET",
+      "path": "/v1/targets/{target_id}/observations/latest",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": true,
+      "providers": [
+        "AC07"
+      ],
+      "note": "stored/internal-only projection; no runtime/browser call"
+    },
+    {
+      "id": "A33",
+      "method": "GET",
+      "path": "/v1/external-accounts/{account_id}/disconnection-impact",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": true,
+      "providers": [
+        "AC07"
+      ],
+      "note": "stored/internal-only projection; no runtime/browser call"
+    },
+    {
+      "id": "A34",
+      "method": "GET",
+      "path": "/v1/lessons/{lesson_id}/targets/{target_id}/disconnection-impact",
+      "entry": "AC02",
+      "authority": "AC03",
+      "read_only": true,
+      "providers": [
+        "AC07"
+      ],
+      "note": "stored/internal-only projection; no runtime/browser call"
+    }
+  ],
+  "service_responsibilities": [
+    {
+      "sp": "SP01",
+      "components": [
+        "AC02",
+        "AC03",
+        "AC07"
+      ]
+    },
+    {
+      "sp": "SP02",
+      "components": [
+        "AC03",
+        "AC07",
+        "AC10"
+      ]
+    },
+    {
+      "sp": "SP03",
+      "components": [
+        "AC03",
+        "AC07"
+      ]
+    },
+    {
+      "sp": "SP04",
+      "components": [
+        "AC03",
+        "AC04"
+      ]
+    },
+    {
+      "sp": "SP05",
+      "components": [
+        "AC03",
+        "AC05",
+        "AC04",
+        "AC07"
+      ]
+    },
+    {
+      "sp": "SP06",
+      "components": [
+        "AC03",
+        "AC08",
+        "AC09",
+        "AC07"
+      ]
+    },
+    {
+      "sp": "SP07",
+      "components": [
+        "AC03",
+        "AC05",
+        "AC07"
+      ]
+    },
+    {
+      "sp": "SP08",
+      "components": [
+        "AC03",
+        "AC07"
+      ]
+    },
+    {
+      "sp": "SP09",
+      "components": [
+        "AC03",
+        "AC08",
+        "AC09",
+        "AC07"
+      ]
+    },
+    {
+      "sp": "SP10",
+      "components": [
+        "AC03",
+        "AC06",
+        "AC07"
+      ]
+    },
+    {
+      "sp": "SP11",
+      "components": [
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC11"
+      ]
+    },
+    {
+      "sp": "SP12",
+      "components": [
+        "AC03",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC10",
+        "AC11"
+      ]
+    }
+  ],
+  "external_responsibilities": [
+    {
+      "id": "EX01",
+      "components": [
+        "AC04"
+      ]
+    },
+    {
+      "id": "EX02",
+      "components": [
+        "AC05"
+      ]
+    },
+    {
+      "id": "EX03",
+      "components": [
+        "AC08",
+        "AC09",
+        "AC07"
+      ]
+    },
+    {
+      "id": "EX04",
+      "components": [
+        "AC03",
+        "AC07"
+      ]
+    },
+    {
+      "id": "EX05",
+      "components": [
+        "AC08",
+        "AC09",
+        "AC07"
+      ]
+    },
+    {
+      "id": "EX06",
+      "components": [
+        "AC08",
+        "AC09",
+        "AC07"
+      ]
+    },
+    {
+      "id": "EX07",
+      "components": [
+        "AC06",
+        "AC03",
+        "AC07"
+      ]
+    },
+    {
+      "id": "EX08",
+      "components": [
+        "AC08",
+        "AC09",
+        "AC03",
+        "AC07",
+        "AC11"
+      ]
+    }
+  ],
+  "ports": [
+    {
+      "id": "I1",
+      "consumer": "CO",
+      "provider": "KNOW",
+      "input": "selector:string",
+      "output": "ResolveOutput",
+      "pre": "selector allowed length; pure local registry lookup; no arbitrary network",
+      "post": "supported carries immutable ProfileRef and resolvable value_contract_ref/manifest; unsupported/blocked typed normal; exact identity validated",
+      "failure": "invalid syntax INVALID_REQUEST; corrupt/missing pinned registry PROFILE_CHANGED/RUNTIME_ERROR; no execution",
+      "calls": "CO resolves once, PREP/EXEC/RESULT retrieve same pinned content by ref, not re-resolve selector",
+      "refs": [
+        "B01",
+        "V02"
+      ]
+    },
+    {
+      "id": "I2",
+      "consumer": "CO",
+      "provider": "PREP",
+      "input": "PrepareInput",
+      "output": "Preparation",
+      "pre": "owner-scoped SourceView, exact pinned Profile, normalized ResolvedAnswer[] for current source/profile, no auth secrets",
+      "post": "values/facts/provenance/issues; computed ready; source facts/units not overwritten; no external platform mutation",
+      "failure": "missing/conflict/invalid/model unavailable -> blocking Issue (ready=false); schema/runtime failures typed error; no start",
+      "refs": [
+        "B02",
+        "V01",
+        "V03",
+        "V04",
+        "V05"
+      ]
+    },
+    {
+      "id": "I3",
+      "consumer": "CO",
+      "provider": "EXEC",
+      "input": "AuthInput",
+      "output": "AuthOutput",
+      "pre": "current registration context, pinned profile, owner and auth command; open ready; current rev/generation checks; runtime reads current target intent from CO-owned state",
+      "post": "verified carries trusted target+ConnectionBinding; open/refresh only human grant; close/failure fence; no job fabricated",
+      "failure": "prestart no mutation beyond scoped authentication/target read; wrong/unknown account/expired generation/timeout -> unverified or closed; typed Error, no start",
+      "refs": [
+        "B03",
+        "V06"
+      ]
+    },
+    {
+      "id": "I4",
+      "consumer": "CO",
+      "provider": "EXEC",
+      "input": "ExecuteInput",
+      "output": "ExecutionReport",
+      "pre": "durably accepted immutable scope, active state, pinned profile/runtime binding, exclusive worker lease current, mock permission",
+      "post": "observations and errors linked to persisted evidence; gateway command admission before potential mutation; only actual observations; no direct job state change by adapter",
+      "failure": "on unexpected error fence via common store, stop future effects; report known/unknown/absence; if runner crashes CO detects orphan and stops, not resume",
+      "refs": [
+        "B04",
+        "B05",
+        "V06",
+        "V07"
+      ]
+    },
+    {
+      "id": "I5",
+      "consumer": "CO",
+      "provider": "RESULT",
+      "input": "EvaluateInput",
+      "output": "Result",
+      "pre": "same pinned profile and AcceptedScope; trusted stored ExecutionReport/EvidenceRecord[]; no browser commands",
+      "post": "profile goal/proof and scope compared; done only verified goal with no unresolved effects; otherwise stopped outcome, next_action; CO commits result",
+      "failure": "insufficient/mismatched evidence never success; evaluator error fail closed/unknown unless authoritative absence; terminal record persists",
+      "refs": [
+        "B05",
+        "B06",
+        "V08",
+        "V09"
+      ]
+    }
+  ],
+  "runtime_calls": [
+    {
+      "id": "RT-01",
+      "signature": "withVerifiedConnection(AcceptedScope) -> scoped execution context or Error",
+      "rule": "runtime lookup exact connection_ref/verified_generation/account, acquire exclusive worker lease; no raw driver or credential to adapter; CO-authorized only"
+    },
+    {
+      "id": "RT-02",
+      "signature": "listOperations(scoped context) -> Operation[]",
+      "rule": "derive stable logical operations from pinned profile, adapter registered operation definitions and accepted values; binding_digest over exact immutable bound values, no ad hoc actions; platform-specific manifest/driver is delegated, registration checks before integration"
+    },
+    {
+      "id": "RT-03",
+      "signature": "perform(scoped context, Operation) -> Observation or typed Error",
+      "rule": "match registry operation identity/step/effect class/binding_digest; actual args from immutable scope/trusted config, never caller free arguments; effect admission durable before browser command; record real observation and evidence; unknown class treated potentially mutating, unexpected action error-stop"
+    },
+    {
+      "id": "RT-04",
+      "signature": "observeGoal(scoped context) -> GoalObservation or typed Error",
+      "rule": "scoped registered read-only operation, actual normalized readback/payload digest and trusted evidence; no copy from input; only profile-required method, after fence no new effects; optional late read observation separate from run; no resume"
+    }
+  ],
+  "transaction_boundaries": [
+    {
+      "id": "TX01A",
+      "name": "자체 계정 및 설정",
+      "actions": [
+        "A-003",
+        "A-006",
+        "A-018"
+      ],
+      "tables": [
+        "accounts",
+        "history"
+      ],
+      "atomic": "정확 주체 및 자체 인증, 대상 세션/설정; 외부 비밀 저장 금지",
+      "gaps": "자체 인증 제공자·세션 세부",
+      "writer": "AC07",
+      "requester": "AC03",
+      "candidate_atomic_unit": "정확 주체 및 자체 인증, 대상 세션/설정; 외부 비밀 저장 금지"
+    },
+    {
+      "id": "TX01B",
+      "name": "저장본·자료 참조·명령",
+      "actions": [
+        "B-020",
+        "B-021",
+        "B-023",
+        "B-032",
+        "W05-Q07"
+      ],
+      "tables": [
+        "lessons",
+        "materials",
+        "command_records",
+        "history"
+      ],
+      "atomic": "소유·생애주기·edit_id/CAS·정확 본/참조·영수증 원자성; B-023 자체로 DRAFT 자동 삭제 금지",
+      "gaps": "edit_id, 동시 참조/락, 영수증 투영",
+      "writer": "AC07",
+      "requester": "AC03",
+      "candidate_atomic_unit": "소유·생애주기·edit_id/CAS·정확 본/참조·영수증 원자성; B-023 자체로 DRAFT 자동 삭제 금지"
+    },
+    {
+      "id": "TX02A",
+      "name": "준비·승인",
+      "actions": [
+        "D-002",
+        "G-012",
+        "G-016",
+        "G-017",
+        "W05-Q01"
+      ],
+      "tables": [
+        "works",
+        "lessons",
+        "materials",
+        "history"
+      ],
+      "atomic": "정확 적용값·대상·규칙/출처·권리·효과 승인; 순수 조회는 요청 범위, 변경 승인·LATEST 불필요",
+      "gaps": "I2 무손실, H4/H5 기존 계약 유지·대안 채택 HOLD",
+      "writer": "AC07",
+      "requester": "AC03",
+      "candidate_atomic_unit": "정확 적용값·대상·규칙/출처·권리·효과 승인; 순수 조회는 요청 범위, 변경 승인·LATEST 불필요"
+    },
+    {
+      "id": "TX02B",
+      "name": "개별 목표 수락",
+      "actions": [
+        "G-021",
+        "G-022",
+        "W05-Q07"
+      ],
+      "tables": [
+        "works",
+        "command_records",
+        "lessons",
+        "materials",
+        "history"
+      ],
+      "atomic": "삭제 gate·정확 목표·승인/명시 조회·고정 입력·ST01/02/03 초기화·영수증; 일부 수락 지원",
+      "gaps": "목표별 admission, legacy source/registration/job/revision/H8",
+      "writer": "AC07",
+      "requester": "AC03",
+      "candidate_atomic_unit": "삭제 gate·정확 목표·승인/명시 조회·고정 입력·ST01/02/03 초기화·영수증; 일부 수락 지원"
+    },
+    {
+      "id": "TX03A",
+      "name": "인증·효과 전 실행 보호",
+      "actions": [
+        "E-101",
+        "H-001",
+        "H-005",
+        "N12"
+      ],
+      "tables": [
+        "external_accounts",
+        "external_targets",
+        "access_contexts",
+        "works",
+        "history"
+      ],
+      "atomic": "정확 계정·권한·세대·범위·lease·durable fence·one-shot permit; 외부 호출 중 DB lock 금지",
+      "gaps": "scope proof·global claim·effect key·lease/permit; SNS/실제 외부 HOLD",
+      "writer": "AC07",
+      "requester": "AC03/AC08 scoped capability",
+      "candidate_atomic_unit": "정확 계정·권한·세대·범위·lease·durable fence·one-shot permit; 외부 호출 중 DB lock 금지"
+    },
+    {
+      "id": "TX04A",
+      "name": "관측·판정·반영",
+      "actions": [
+        "I-002",
+        "I-005",
+        "I-021",
+        "I-023",
+        "J-004",
+        "J-017"
+      ],
+      "tables": [
+        "works",
+        "lessons",
+        "external_targets",
+        "history"
+      ],
+      "atomic": "정확 범위/환경/시점/귀속·독립 근거와 현재/역사 연결 구별; 종료 결과·phase 정합, ENDED 불변",
+      "gaps": "증거 자격·역사 연결·활성 APPLIED, FAILED/NOT_REACHED 투영",
+      "writer": "AC07",
+      "requester": "AC03",
+      "candidate_atomic_unit": "qualified proof/judgment and v0.6 current fact patch + committed APPLY_OBSERVATION event/anchors; exact current link and source order"
+    },
+    {
+      "id": "TX05A",
+      "name": "삭제·정리",
+      "actions": [
+        "K-025",
+        "K-005",
+        "K-006",
+        "K-023",
+        "N16",
+        "K-030",
+        "K-034",
+        "K-101"
+      ],
+      "tables": [
+        "accounts",
+        "lessons",
+        "materials",
+        "access_contexts",
+        "external_accounts",
+        "external_targets",
+        "works",
+        "history"
+      ],
+      "atomic": "영향 gate와 신규 수락 경합·기존 업무 안전 종료·참조 보호; 권한 상실 즉시 차단; 정리 전 DELETING",
+      "gaps": "impact/affected refs/blockers·anchor·보존/백업·실제 파기",
+      "writer": "AC07",
+      "requester": "AC03",
+      "candidate_atomic_unit": "영향 gate와 신규 수락 경합·기존 업무 안전 종료·참조 보호; 권한 상실 즉시 차단; 정리 전 DELETING"
+    }
+  ],
+  "flows": [
+    {
+      "id": "AF01",
+      "name": "자체 계정 및 내부 저장",
+      "sequence": [
+        "AC01 → AC02: own identity; exact local draft intent",
+        "AC02 → AC03: validated owner, edit context, base/generation and receipt key",
+        "AC03 → AC07: TX01A/TX01B short atomic update or exact replay",
+        "AC07 → AC10: typed data/refs and history; assets verified by protected store outside DB network/IO transaction",
+        "AC03 → AC01 via AC02: exact confirmed receipt/view or conflict/unknown"
+      ],
+      "failure": "request loss → stored query/same exact command only; no implicit external work"
+    },
+    {
+      "id": "AF02",
+      "name": "정보 준비와 검토",
+      "sequence": [
+        "AC01 → AC03 via AC02: exact selected goals and source basis",
+        "AC03 → AC04 I1 pin profile",
+        "AC03 → AC05 I2 validate/transform; optional minimal model data only",
+        "AC03 → AC07 TX02A: necessary prepare inputs/issues; revalidate actual scope; no accepted input replacement",
+        "AC03 → AC01: review and held reason; UI local choices"
+      ],
+      "failure": "missing/uncertain rule or rights blocks affected preparation; exact values only; no unnecessary auth or latest for READ"
+    },
+    {
+      "id": "AF03",
+      "name": "사용자 직접 인증과 제어권 이전",
+      "sequence": [
+        "AC01 → AC02 → AC03 → AC08 I3 open: exact owner/purpose/context and current generation",
+        "AC08 → AC09 isolated ephemeral browser; no external credential persistence",
+        "AC08 → AC01: H6 short-lived one-time grant only open/refresh; mount same origin WSS",
+        "AC01 user interacts in isolated viewer; own auth separate",
+        "finish: AC08 closes human input gate, drains/fences pending input, verifies actual account/target/permission and binding; returns nonsecret view",
+        "TX03A persists access metadata only; connection/permission separate; auth-only context candidate UG01"
+      ],
+      "failure": "mismatch/expiry/unknown → no permit; detach != close, finish != approval, close != general cancellation; actual access HOLD"
+    },
+    {
+      "id": "AF04",
+      "name": "목표 수락과 실행",
+      "sequence": [
+        "AC01 → AC03 H7: exact mutation approval or explicit READ request, key+current revision",
+        "AC03 → AC07 TX02B/S-ACCEPT: dedupe, scope/claim/deletion/rights checks, immutable per-goal admission and initial state/receipt commit",
+        "AC03 bounded accepted worker handoff independent of HTTP/viewer; admission not success; capacity failure before admission or safe stop after",
+        "AC08 RT-01/02: exact current lease/context and pinned manifest/ops",
+        "AC08+AC07 TX03A: exact claim, one-shot permit/dispatch-intent durable unknown-first record and final gate check",
+        "AC08 → AC09 RT-03: registered bounded actual call outside DB transaction; MOCK only until approved actual gate",
+        "AC08 → AC07 S-OBSERVE: scoped actual response/observation or typed uncertainty"
+      ],
+      "failure": "crash between commit and send or after effect before result → uncertainty, no redispatch; if known not admitted + no delayed effect proof only NOT_REACHED candidate"
+    },
+    {
+      "id": "AF05",
+      "name": "독립 관측·결과·반영",
+      "sequence": [
+        "AC08 → AC09 RT-04 exact authorized independent read only; no unverified route",
+        "AC08 → AC07 record qualified candidate proof, distinguish query/error/applicability/existence/source",
+        "AC03 → AC06 I5: pinned accepted scope + verified evidence; exact predicates and attempt link",
+        "AC03 → AC07 TX04A: commit goal lifecycle/result, v0.6 field patch + application history anchor atomically; retain prior values on unknown",
+        "AC01 → AC02 → AC03 → AC07 H8/H9/A17/A18/A25 stored projection only"
+      ],
+      "failure": "no evidence → UNKNOWN; FAILED vs NOT_REACHED; old or wrong binding not apply; ENDED later read updates exact unknown only, no original execution reopen"
+    },
+    {
+      "id": "AF06",
+      "name": "차단·정리·복구",
+      "sequence": [
+        "AC03/AC11 determine exact expiry, rights loss, conflict, worker loss, terminal/retirement",
+        "AC07 persist deny-new-admission fence; AC08 close runtime gates and invalidate human grant/worker permit, cancel only not-started local queue",
+        "Already admitted/possibly sent work stays potentially in flight; bounded observe or UNKNOWN, no external rollback claim",
+        "AC08/AC09 verify disposal of browser/context/temp assets; mark access UNUSABLE independently; server revoke only verified official path",
+        "AC03 → AC07 TX05A: exact cleanup proof and deletion lifecycle; retain needed references; pending if not proven",
+        "restart: inspect accepted orphan and unresolved fences internally; no auto resume/relogin/redispatch"
+      ],
+      "failure": "DB unavailable → local gate close/fail closed, no new effects; durable state revalidate when restored; cleanup unknown remains pending; no unowned receipt read"
+    }
+  ],
+  "guards": [
+    {
+      "id": "AG01",
+      "name": "독립 권한 경계",
+      "rule": "Own server-authenticated identity and exact owner for HTTP/WS/asset/STORE. External identity, durable link, temporary access, work permission, approval and support independently checked. Foreign ID not found; secure session/CSRF/Origin/rate limit; actual own auth provider pending."
+    },
+    {
+      "id": "AG02",
+      "name": "제어권·비밀",
+      "rule": "H6 grant opaque, short-lived, one-use, owner/context/generation/expiry; volatile grant/digest only, no persistent DB/log/URL; same-origin /remote/viewer and WS handoff according existing contracts. Finish closes human gate before verification, worker only after accepted lease; viewer detach no cancel. Actual credential-class browser isolated; no capture/reuse/export, no raw CDP."
+    },
+    {
+      "id": "AG03",
+      "name": "원자 수락·정확 중복",
+      "rule": "owner+kind+key + canonical digest replay before stale; conflict no duplicate. Stable logical effect vs command key/attempt distinct; canonical env/platform/account/target or NEW/parent/field/operation/intent constraints and shared quota; unresolved/confirmed same effect denies duplicate even after release. Different independently proven intent not blocked solely by same target."
+    },
+    {
+      "id": "AG04",
+      "name": "DB 잠금과 범위",
+      "rule": "Short STORE transaction with consistent candidate lock order: all known canonical account keys sorted (if external), then owner keys sorted, then target/lesson/work/access/command rows in agreed deterministic order. Re-resolve/revalidate if newly discovered identity changes lock set; no lock acquisition inversion. Use exact unique/CAS/claim checks; account-scope mutex only short DB operation, not indefinite execution. No network/model/browser/asset I/O while DB lock held. Physical implementation/lock order, alias and quota verification pending."
+    },
+    {
+      "id": "AG05",
+      "name": "실행 직전 barrier",
+      "rule": "One authoritative dispatch broker for relevant runtime/claim domain in initial single app process. Serialize final authorization/permit consume and actual dispatch boundary against fencing; durable reservation/unknown-first before possible send. If fence linearizes before admission, no callback. If prior operation crossed admission boundary, already in-flight may still produce effect; block new admissions, do not claim network cancellation. In-memory mutex only single-process candidate; no multi-process rollout until proven global broker/fencing. No untracked callback queue; browser call bounded and no DB lock held."
+    },
+    {
+      "id": "AG06",
+      "name": "장애와 재시작",
+      "rule": "No automatic redispatch/resume/relogin. After acceptance before effect, prove no admission/no delayed effects before NOT_REACHED; after durable dispatch intent possible send → UNKNOWN until qualified proof, even if crash before actual send. Orphan process restart blocks/fences and records safe outcome. User-facing timeout vs stored result independent. Only new allowed read may resolve original ENDED/UNKNOWN."
+    },
+    {
+      "id": "AG07",
+      "name": "격리·공급망·네트워크",
+      "rule": "Actual browser process/container isolated per access security context with sandbox/minimal privileges, ephemeral profile, bounded CPU/memory/disk, private control channel, allowed route/origin + redirect/subresource/DNS/private/metadata/WS restrictions and actual egress enforcement. No arbitrary URLs/scripts, no CAPTCHA bypass. Versioned profiles and provider injection explicit; synthetic origin only for mock."
+    },
+    {
+      "id": "AG08",
+      "name": "반영·기록",
+      "rule": "v0.6 current linked target fact only in APPLIED; verify qualified exact scope, source/env, attempt and current binding, compare prior committed application anchor; same transaction append minimal APPLY_OBSERVATION event with proof refs; no duplicated field history. Actual missing historical binding/anchor migration HOLD. Protected evidence retention; no secrets/raw logs."
+    },
+    {
+      "id": "AG09",
+      "name": "삭제·정리·자료",
+      "rule": "Exact impact, new-conflict intake restriction, protect accepted work/refs; access loss block affected immediately without promising cancel. Cleanup actual evidence vs blocked separate. Stage private immutable binary and exact owner rights, digest; post-commit cleanup/orphan verification; no destructive cascade; no full old body. Retention/backup/legal HOLD."
+    },
+    {
+      "id": "AG10",
+      "name": "운영 한계와 단계",
+      "rule": "Bounded queue/session/worker/time/memory and backpressure; exact limits based on measurement, no invented SLA. Internal cleanup/orphan scans only, no recurring external auth read or automatic retry/alert. Faults recorded separately from results, secrets redacted. Actual external 34 goals HOLD; no mock fallback in actual."
+    }
+  ],
+  "physical": {
+    "base_direction": [
+      {
+        "id": "PD-01",
+        "selection": "모듈형 모놀리스 + 격리 browser runtime; 프로세스 분리 필요성은 근거 후 판단",
+        "status": "direction_accepted"
+      },
+      {
+        "id": "PD-02",
+        "selection": "Python 3.12, FastAPI/ASGI, SQLite, Playwright/Chromium; UI/AI 내부 기술은 owner 제안",
+        "status": "direction_accepted"
+      },
+      {
+        "id": "PD-03",
+        "selection": "기존 named JSON Schema/profile; 서버 권위 UTF-8 sorted-key JSON·safe integer·Unicode 보존·SHA256, 배열 순서·asset raw bytes; 기존 data contract 범위",
+        "status": "direction_accepted"
+      },
+      {
+        "id": "PD-04",
+        "selection": "CO 단일 상태 소유, accepted worker는 request/viewer와 수명 분리, SQLite 원자 accept/admit/observe/fence/finalize; runtime exclusive lease",
+        "status": "direction_accepted"
+      },
+      {
+        "id": "PD-05",
+        "selection": "기존 Python Protocol/JSON 및 BoundGateway; runtime owns permit/context; adapter 등록 operation만; event loop에서 blocking 금지",
+        "status": "direction_accepted"
+      },
+      {
+        "id": "PD-06",
+        "selection": "CDP screencast + WebSocket 방향 수용; R05 viewer mount/dispose, R03 서버 경계, R04 UI 소비",
+        "status": "direction_accepted"
+      },
+      {
+        "id": "PD-07",
+        "selection": "명시 provider 주입·설정·수명 관리, fake는 개발·검증에 명시 선택; 자동 replay fallback 없음",
+        "status": "direction_accepted"
+      },
+      {
+        "id": "PD-08",
+        "selection": "독립 기술 검사 → 공유 계약 → 실제 provider → 크몽/숨고 통합 → 22개 동일 후보 gate",
+        "status": "direction_accepted"
+      }
+    ],
+    "implementation": [
+      {
+        "id": "IB-01",
+        "selection": "Python 3.12 Protocol + JSON object at in-process service boundary; provider bridges may use async or other internal transport; I4 only called by accepted worker",
+        "status": "direction_approved"
+      },
+      {
+        "id": "IB-02",
+        "selection": "Use pinned named Draft 2020-12 schema with explicit profile schema; product server uses common contracts/validation.py (jsonschema 4.25.1 pinned in product lock); no second authoritative schema engine. Module error mapping and business guards remain local.",
+        "status": "direction_approved"
+      },
+      {
+        "id": "IB-03",
+        "selection": "Split store coordinator/gateway capabilities; runtime owns opaque context/permit; adapter gets bound gateway only; no actual permit stub",
+        "status": "direction_approved"
+      },
+      {
+        "id": "IB-04",
+        "selection": "Framework-neutral viewer mount/dispose with AuthGrant and event callback; transport/client package remains open",
+        "status": "direction_approved"
+      },
+      {
+        "id": "IB-05",
+        "selection": "Explicit provider injection and exact synthetic replay; no automatic replay fallback in product, no fake workflow",
+        "status": "direction_approved"
+      }
+    ],
+    "candidates": [
+      {
+        "id": "P01",
+        "item": "기존 제품 모의 환경",
+        "direction": "retain Python 3.12 / FastAPI ASGI / uvicorn / SQLite / Playwright Chromium / CDP+WS; locked versions and Ubuntu 24.04 pinned in PD environment; use explicit mock provider. Not new runtime verified.",
+        "status": "EXISTING_DIRECTION_AND_HISTORICAL_PROBE"
+      },
+      {
+        "id": "P02",
+        "item": "통합 DB 후보",
+        "direction": "9-relation PostgreSQL + JSONB v0.6 candidate; STORE interface same. SQLite current mock cannot be treated as validated PostgreSQL migration; full DDL, JSON constraints, isolation, indexes, evidence/retention/migration tests before adopt.",
+        "status": "CANDIDATE_PHYSICAL_HOLD"
+      },
+      {
+        "id": "P03",
+        "item": "배포 단위",
+        "direction": "one modular app process initially (HTTP/CO/KNOW/PREP/RESULT/STORE facade/runtime control); separately isolated browser process/container candidate for actual authorized sessions; private boundary. UI static same-origin, reverse proxy TLS in deployment. No k8s/Redis/message broker/microservices required by logical design.",
+        "status": "REUSE_PD01_DIRECTION"
+      },
+      {
+        "id": "P04",
+        "item": "비동기 실행",
+        "direction": "bounded worker/executor separate from HTTP request and event loop, durable accept before handoff; no auto resume at restart; runtime-affinity and lease. Initial single app process only until cross-process broker/fence proven. Capacity configurable by measured bounds, not chosen.",
+        "status": "CANDIDATE_NEEDS_RUNTIME_TEST"
+      },
+      {
+        "id": "P05",
+        "item": "자료 저장",
+        "direction": "private filesystem/volume for mock or private object storage candidate when deployment requires; immutable material digest, same-owner rights, exact authorized reader. stage bytes/verify then publish ref atomically in DB; failed publication orphan cleanup; physical delete only after references/gate, prove deletion separately. No actual storage provider selection.",
+        "status": "CANDIDATE"
+      },
+      {
+        "id": "P06",
+        "item": "운영·보안",
+        "direction": "same-origin HTTPS/WSS, server-side own auth, no public CDP, real isolated ephemeral profiles and egress policy; no raw credential/frames/traces/backups of sessions. Actual provider/auth, hosting, retention and limits not selected.",
+        "status": "ACTUAL_HOLD"
+      }
+    ],
+    "alternatives": [
+      {
+        "name": "모듈형 모놀리스 + 격리 runtime",
+        "assessment": "기존 PD-01~08 재사용; 단일 상태 권위·팀 조립 단순·보안 격리 경계. 초기 후보.",
+        "verdict": "REUSE_EXISTING_DIRECTION"
+      },
+      {
+        "name": "모든 모듈을 분산 microservices",
+        "assessment": "새 RPC/queue/분산 상태·권한/운영 비용. 현 요구/부하 근거 없음.",
+        "verdict": "NOT_REQUIRED"
+      },
+      {
+        "name": "모든 브라우저를 앱 프로세스/공유 context만으로 운영",
+        "assessment": "mock context 분리와 실제 보안 경계 혼동; 사용자별 비밀 격리 미충족.",
+        "verdict": "MOCK_ONLY_NOT_ACTUAL"
+      },
+      {
+        "name": "사용자 로컬 자동화/공식 API",
+        "assessment": "기존 선택을 뒤집지 않음. 공식 최소 권한 API/위임은 실제 허용 확인 시 우선 검토; 로컬은 편의·설치·보안 검증 별도.",
+        "verdict": "CONDITIONAL_NOT_SELECTED"
+      }
+    ]
+  },
+  "ui_gap_resolution": [
+    {
+      "id": "UG01",
+      "components": [
+        "AC03",
+        "AC08",
+        "AC07",
+        "AC02"
+      ],
+      "resolution": "purpose-specific access context using existing access_contexts (LINK/DISCOVERY/GOAL purpose exact scope); verified account and access id projection via authorized stored view. Do not fabricate registration. I3 core reuse; existing H6 unchanged; auth-only route/shape and actual provider HOLD.",
+      "status": "BOUNDARY_ASSIGNED_NOT_INTERFACE_CLOSED"
+    },
+    {
+      "id": "UG02",
+      "components": [
+        "AC03",
+        "AC07",
+        "AC02"
+      ],
+      "resolution": "works existing grouping and goal-specific frozen admission; local unsaved selection, persisted unaccepted disposition; derived group read, no separate batch service. Exact H4/H5/H9 response/selection contract pending.",
+      "status": "BOUNDARY_ASSIGNED_NOT_INTERFACE_CLOSED"
+    },
+    {
+      "id": "UG03",
+      "components": [
+        "AC08",
+        "AC07",
+        "AC03",
+        "AC01"
+      ],
+      "resolution": "qualified permitted read and provenance via existing history/observation view, user-selected fields applied local DRAFT then normal save; no separate import store.",
+      "status": "BOUNDARY_ASSIGNED_NOT_INTERFACE_CLOSED"
+    },
+    {
+      "id": "UG04",
+      "components": [
+        "AC01",
+        "AC03",
+        "AC07"
+      ],
+      "resolution": "return context local and exact receipt/lesson/goal IDs, revalidate affected preparation only after verified explicit save; no new navigation service.",
+      "status": "BOUNDARY_ASSIGNED_NOT_INTERFACE_CLOSED"
+    },
+    {
+      "id": "UG05",
+      "components": [
+        "AC07",
+        "AC06",
+        "AC03",
+        "AC02"
+      ],
+      "resolution": "read projection from v0.6 current values + committed application anchors/history and exact independent states, no fake target revision/time or collapsed FAILED; wire negotiation/response schema required.",
+      "status": "BOUNDARY_ASSIGNED_NOT_INTERFACE_CLOSED"
+    },
+    {
+      "id": "UG06",
+      "components": [
+        "AC03",
+        "AC07",
+        "AC10",
+        "AC05"
+      ],
+      "resolution": "one asset ingest/byte validator/authorized reader shared across H1 and A14; existing SourceView identity preserved; orphan temp cleanup; no duplicate binary or full source copies; migration and rights gate.",
+      "status": "BOUNDARY_ASSIGNED_NOT_INTERFACE_CLOSED"
+    },
+    {
+      "id": "UG07",
+      "components": [
+        "AC03",
+        "AC08",
+        "AC06",
+        "AC07"
+      ],
+      "resolution": "explicit exclusive SYSTEM/DIRECT allocation for same effect; verified direct route and new read evidence; guide only not completion; actual support/permission HOLD.",
+      "status": "BOUNDARY_ASSIGNED_NOT_INTERFACE_CLOSED"
+    },
+    {
+      "id": "UG08",
+      "components": [
+        "AC02",
+        "AC03",
+        "AC07",
+        "AC08",
+        "AC11"
+      ],
+      "resolution": "revoke access and actual disposal independent; safe minimal status before loss where possible, after loss no old account access. Any separate restricted status mechanism needs own verified auth/legal/retention design; default no new access grant. H04 HOLD.",
+      "status": "BOUNDARY_ASSIGNED_NOT_INTERFACE_CLOSED"
+    }
+  ],
+  "workload": [
+    {
+      "id": "L01",
+      "area": "레슨 저장",
+      "hypothesis": "DRAFT autosave frequent; JSONB path patch avoids stale full document but still row lock/possible rewrite/TOAST/WAL; compare current single row vs separate columns only if needed",
+      "measure": "same lesson concurrent DRAFT and APPLIED/commit; different lessons; payload sizes; p50/p95 latency, row lock wait, WAL bytes, no lost updates",
+      "gate": "exact copy scope invariants pass; performance threshold based on service value/observed load"
+    },
+    {
+      "id": "L02",
+      "area": "업무/claim",
+      "hypothesis": "many goals and hot progress in one works row; global unresolved claim scan and canonical owner lock",
+      "measure": "same/different account/target/parent/NEW alias, independent goal updates, claim lookup, lock contention/deadlock, worker crash; DB query plan",
+      "gate": "duplicate/late-write protection and no unjustified blocking; split only if measured"
+    },
+    {
+      "id": "L03",
+      "area": "history & APPLIED",
+      "hypothesis": "append-dominant; v0.6 derived committed anchor/evidence join can increase read cost",
+      "measure": "event growth/retention, exact owner/binding/path anchor query, mixed facts, pagination/retention reference checks, EXPLAIN/index size",
+      "gate": "no incorrect prior anchor, no evidence loss; selective expression index if needed"
+    },
+    {
+      "id": "L04",
+      "area": "runtime/viewer",
+      "hypothesis": "browser dominates memory/CPU; CDP frames and input queue pressure; sessions independent of HTTP requests",
+      "measure": "cold/warm launch, concurrent contexts/process isolation, frame latency/CPU/RSS/bandwidth, queue wait, timeouts, teardown and temp data residue",
+      "gate": "no cross-owner leakage; bounded resource use, actual permitted capacity before activation"
+    },
+    {
+      "id": "L05",
+      "area": "자료/준비",
+      "hypothesis": "binary storage and upload cost separate; I2 model latency/cost conditional",
+      "measure": "asset size/upload duration/digest/owner rights/cleanup, I2 latency/invalid model results and minimum data transfer",
+      "gate": "no duplicate bytes/rights leak; explicit model errors and no fabricated facts"
+    },
+    {
+      "id": "L06",
+      "area": "배포·복구",
+      "hypothesis": "restart/dependency/platform changes may break provider; SQLite vs PG behavior differs",
+      "measure": "exact lock and runner, startup provider/schema checks, DB unavailable, worker loss, restore (no session secrets), PG migration/proof/receipt compatibility, 22 old gates on same candidate plus new coverage",
+      "gate": "exact environment evidence, independent tests vs actual product acceptance separated"
+    }
+  ],
+  "failure": [
+    {
+      "id": "F01",
+      "event": "HTTP response lost before/after commit",
+      "owner": "AC03/AC07",
+      "recovery": "receipt or same exact read/replay; not new operation"
+    },
+    {
+      "id": "F02",
+      "event": "I2 model/unavailable or profile mismatch",
+      "owner": "AC03/AC05",
+      "recovery": "typed Issue/hold exact goal; no external action"
+    },
+    {
+      "id": "F03",
+      "event": "foreign owner / stale grant / account mismatch",
+      "owner": "AC02/AC08",
+      "recovery": "deny, exact access/permission block; no credential exposure"
+    },
+    {
+      "id": "F04",
+      "event": "worker loss before proven admission",
+      "owner": "AC03/AC07",
+      "recovery": "fence; NOT_REACHED only with qualified no effect/no delayed proof; else UNKNOWN"
+    },
+    {
+      "id": "F05",
+      "event": "after durable dispatch intent, send/result lost",
+      "owner": "AC08/AC07",
+      "recovery": "UNKNOWN fence; existing confirmed facts retained; no same-effect dispatch"
+    },
+    {
+      "id": "F06",
+      "event": "runtime permission revoked during call",
+      "owner": "AC08/AC07",
+      "recovery": "close new gate; already admitted effect unresolved until independent proof; access blocked != disposal"
+    },
+    {
+      "id": "F07",
+      "event": "DB outage",
+      "owner": "AC08/AC03",
+      "recovery": "fail closed for new effects, keep runtime local fence/cleanup; restore durable checks, no retry effect"
+    },
+    {
+      "id": "F08",
+      "event": "late observation wrong binding or order",
+      "owner": "AC06/AC07",
+      "recovery": "do not update APPLIED; preserve qualified history only where allowed"
+    },
+    {
+      "id": "F09",
+      "event": "material write succeeded, DB publication failed",
+      "owner": "AC07/AC10",
+      "recovery": "private staged orphan; no valid ref; cleanup after exact safety checks"
+    },
+    {
+      "id": "F10",
+      "event": "cleanup/backup/retention uncertain",
+      "owner": "AC11/AC07",
+      "recovery": "pending not deleted/disposed; proof refs retained, security access denied"
+    }
+  ],
+  "limits": [
+    "Logical architecture and selected synthetic guard/ordering model; no actual deployment, browser, HTTP, DB, PG lock, multi-process, security/penetration, migration, load or team IF ACK. Existing historical SQLite/runtime evidence not rerun.",
+    "Actual auth-only interface, group/selection, view schema, source migration, exact disposal/retention and PG physical design remain open. SQLite mock baseline preserved, PostgreSQL target not adopted. No new hosting/provider/limits or implementation assignments.",
+    "All 34 actual platform goals HOLD; actual read/write/credential acquisition prohibited pending independent support/allowance/security verification. Existing 22 product acceptance gates not rerun. No automatic authenticated monitoring."
+  ]
+}

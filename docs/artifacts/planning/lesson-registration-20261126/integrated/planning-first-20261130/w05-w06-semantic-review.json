@@ -1,0 +1,986 @@
+{
+  "id": "W05-W06-SEMANTIC-REVIEW-20261201",
+  "status": "remediated_candidate_for_r01_review",
+  "base": "7ef7b6bf2b8f8f0760057042da103b6b1cc02316",
+  "projection_ref": "2c118409931e91aa921a21c1dad9eeb5a9479a1b",
+  "sources": [
+    {
+      "path": "w06-error-response-policy.json",
+      "blob": "f4703892993f3f52a02fe6e7103946636e2d779b",
+      "ref": "2c118409931e91aa921a21c1dad9eeb5a9479a1b"
+    },
+    {
+      "path": "w06-r02-error-case-mapping.json",
+      "blob": "7939b1253f51d1ee8e338a11e8eae9b7a40b5409",
+      "ref": "2c118409931e91aa921a21c1dad9eeb5a9479a1b"
+    },
+    {
+      "path": "w05-mentor-v3-semantic-patch.json",
+      "blob": "bfe285e17d4c5a19da294adbb2d2d7257eaa61ff",
+      "ref": "2c118409931e91aa921a21c1dad9eeb5a9479a1b"
+    },
+    {
+      "path": "W05-USER-STORIES-MENTOR-REVIEW.md",
+      "blob": "99a8d4edda45a976e48a3848452e91540604a72f",
+      "ref": "2c118409931e91aa921a21c1dad9eeb5a9479a1b"
+    },
+    {
+      "path": "w05-w06-policy-overlay.json",
+      "blob": "f18a9f0406a342a1144efd2c167b1efaac137d2d",
+      "ref": "2c118409931e91aa921a21c1dad9eeb5a9479a1b"
+    },
+    {
+      "path": "predecision-register.json",
+      "blob": "dc9d7b2e710fe6513c0c9dd75a4cadce9b3f5142",
+      "ref": "2c118409931e91aa921a21c1dad9eeb5a9479a1b"
+    },
+    {
+      "path": "W06-PLATFORM-ERROR-POLICY-REVIEW.md",
+      "blob": "6669b587e785020c860087c8d67a05261592cd64",
+      "ref": "2c118409931e91aa921a21c1dad9eeb5a9479a1b"
+    },
+    {
+      "path": "w05-flow-dependencies.json",
+      "blob": "3d7eb0f12082ffd595de0b8c8d194a1292cb3f56",
+      "ref": "2c118409931e91aa921a21c1dad9eeb5a9479a1b"
+    },
+    {
+      "path": "w05-service-action-ledger.json",
+      "blob": "4f4eb4a1399bde7507f730e8bd1c90b81e399c7f",
+      "ref": "2c118409931e91aa921a21c1dad9eeb5a9479a1b"
+    }
+  ],
+  "scope": "12개 멘토 이용 상황 전체 읽기, 기존 W05 관련 흐름/동작/AM/INT, W06 12개 정책 및 R02 153행 분류 중 직접/조건부 82개 조건 검토. 전체 176/349 조합 독립 전수 재검증과 제품 시험은 범위 외.",
+  "projection": {
+    "unique_review_items": 23,
+    "edits": 42,
+    "checks": {
+      "replacements": 42,
+      "fail": [],
+      "stories": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "missing_active": [],
+      "missing_user": [],
+      "missing_story": [],
+      "errors": 45,
+      "unlabelled": [],
+      "bad_ep": []
+    }
+  },
+  "policy_changes": [
+    {
+      "id": "EP01",
+      "field": "trigger",
+      "reason": "가입 정보 검증과 실행 이후 오류를 동일한 준비 오류로 처리하지 않음."
+    },
+    {
+      "id": "EP02",
+      "field": "system",
+      "reason": "미수락 대응을 실행 후 그대로 적용하지 않음."
+    },
+    {
+      "id": "EP03",
+      "field": "system",
+      "reason": "공개 조회, 보호 접근, 세션 이용과 정리 분리."
+    },
+    {
+      "id": "EP05",
+      "field": "system",
+      "reason": "최초 승인과 재승인, 수락 경계."
+    },
+    {
+      "id": "EP06",
+      "field": "system",
+      "reason": "정상 자동 변환, 오류 복구, 결과 확인을 구별."
+    },
+    {
+      "id": "EP07",
+      "field": "trigger",
+      "reason": "시도 전 수락 목표도 종료 판정 필요; 후발 심사 반려를 이전 접수 성공의 실패로 덮어쓰지 않음."
+    },
+    {
+      "id": "EP07",
+      "field": "system",
+      "reason": "AM07 및 INT04의 의미를 정확히 연결."
+    },
+    {
+      "id": "EP08",
+      "field": "system",
+      "reason": "조회 오류와 명령/효과 불명에 대한 쓰기 차단 범위 교정."
+    },
+    {
+      "id": "EP08",
+      "field": "user",
+      "reason": "모든 결과 불명에 J-015를 강제하지 않음."
+    },
+    {
+      "id": "EP09",
+      "field": "system",
+      "reason": "정책 미적용과 이미 수락된 차단 목표의 상태 처리 명시."
+    },
+    {
+      "id": "EP11",
+      "field": "system",
+      "reason": "세션 폐기 트리거·대상 범위와 삭제 상태 분리."
+    },
+    {
+      "id": "EP12",
+      "field": "system",
+      "reason": "운영 후보 기록과 자동 알림/업무 차단 구별."
+    }
+  ],
+  "mapping_changes": [
+    "K-06",
+    "K-18",
+    "K-19",
+    "T-05",
+    "T-06",
+    "T-09",
+    "T-11",
+    "S-07",
+    "C-01",
+    "C-02",
+    "C-03",
+    "C-04",
+    "C-12",
+    "C-23",
+    "C-28",
+    "C-30",
+    "C-54",
+    "C-56",
+    "K-11",
+    "C-14",
+    "C-25",
+    "K-15",
+    "K-20",
+    "T-12",
+    "T-21",
+    "T-22",
+    "K-34",
+    "C-58"
+  ],
+  "coverage": [
+    {
+      "id": "M01",
+      "criterion": "네 핵심 업무 및 미검증 세부 효과",
+      "refs": "SV03,SV19,OV01,OV02",
+      "verdict": "등록/갱신/삭제/조회 독립. 미검증 끌어올리기 정상 경로 제외.",
+      "status": "corrected_or_preserved"
+    },
+    {
+      "id": "M02",
+      "criterion": "사용자와 시스템 주체 및 선행 결과",
+      "refs": "SV05,SV09,SV10,SV12,SV15,SV17,SV18,SV21,SV23",
+      "verdict": "확인 전 제공/검증, 시스템 자동 동작 사용자 행동으로 만들지 않음.",
+      "status": "corrected"
+    },
+    {
+      "id": "M03",
+      "criterion": "상태와 오류 분리",
+      "refs": "SV11,SV14,SV17,SV20,SV23,EP07,EP08",
+      "verdict": "부재/조회 실패, 명령/응답, 시도/목표 결과, 부분 효과/집계, DELETING/DELETED 구별.",
+      "status": "corrected"
+    },
+    {
+      "id": "M04",
+      "criterion": "승인 및 수락 전후 경계",
+      "refs": "SV07,SV08,SV09,SV15,SV16,EP05",
+      "verdict": "거절·최초/재승인·수락 불명·파괴적 승인 조건 명확.",
+      "status": "corrected"
+    },
+    {
+      "id": "M05",
+      "criterion": "복구 및 후속 업무",
+      "refs": "SV06,SV13,SV20,EP06,EP08",
+      "verdict": "동일 명령 결과/새 읽기/종료 불명 조회/새 업무 구별.",
+      "status": "corrected"
+    },
+    {
+      "id": "M06",
+      "criterion": "정확 영향 범위",
+      "refs": "SV02,SV05,SV14,SV16,SV22,SV23,EP09,EP11",
+      "verdict": "권한/중복/자료/공유/세션/삭제 차단 범위 구별.",
+      "status": "corrected"
+    },
+    {
+      "id": "M07",
+      "criterion": "플랫폼 근거와 실제 지원",
+      "refs": "SV19,OV01",
+      "verdict": "28개 근거 행 및 34개 목표 후보 유지, 실제 지원 미확인.",
+      "status": "preserved_pending_evidence"
+    },
+    {
+      "id": "M08",
+      "criterion": "범위 내 오류 사례의 정책 적합성",
+      "refs": "W06 mapping 82 scoped cases",
+      "verdict": "다중 조건·독립 효과·직접 경로 보완, 71개 제외 유지.",
+      "status": "corrected"
+    },
+    {
+      "id": "M09",
+      "criterion": "공통 오류 정책의 결정 가능성",
+      "refs": "EP06,EP09,EP11,EP12",
+      "verdict": "기본 차단/재시도0, 조건부 계속, 정리 보호, 운영 기록. 세부 설정 미결.",
+      "status": "partial_policy_deferred"
+    },
+    {
+      "id": "M10",
+      "criterion": "전수 원장/제품 영향",
+      "refs": "W05 176 flows /349 rows",
+      "verdict": "정확 관련 흐름·동작을 선택 대조; 전체 조합 의미 도달성 및 팀 계약 재검증 미수행.",
+      "status": "not_exhaustive"
+    }
+  ],
+  "reference_model": {
+    "method": "이 문서 정책에서 도출한 순수 함수에 명시 입력과 기대값을 비교한 합성 경계 검사. 증거의 실제 충분성, 전체 도달성, 구현이나 플랫폼 시험 아님. 함수 본문도 기록.",
+    "function_source": "function decide(s){\n  const stop=!!(s.accepted&&s.error), unknownWrite=!!(s.commandUnknown||s.effectUnknown), blockNew=unknownWrite||!!s.requiredEvidenceMissing||!!s.security;\n  let result=null;\n  if(s.accepted&&s.end){if(s.complete)result=\"CONFIRMED\";else if(s.attempt&&s.provenFailure)result=\"FAILED\";else if(s.notReached&&!s.partial&&!s.attempt)result=\"NOT_REACHED\";else result=\"UNKNOWN\";}\n  let other=s.batch?!!(s.otherAccepted&&s.independent&&s.continuePolicy&&!s.globalSecurity):null;\n  return {stop,blockNew,result,other,readAllowed:!!s.readAllowed&&!s.security,retry:!!(s.internal&&s.open&&s.noExtraEffect&&s.allowlist&&s.budget&&!s.security),dispose:!!s.disposalRequired,deleteState:s.deleteAccepted?(s.cleanupConfirmed?\"DELETED\":\"DELETING\"):null,appliedEnd:!!s.exactAbsence,linkEnd:!!s.explicitUnlink};\n}",
+    "cases": [
+      {
+        "id": "R01",
+        "name": "단순 조회 실패, 다른 쓰기 필수 근거 아님",
+        "input": {
+          "error": true,
+          "readAllowed": true
+        },
+        "expected": {
+          "blockNew": false,
+          "readAllowed": true,
+          "result": null
+        },
+        "actual": {
+          "stop": false,
+          "blockNew": false,
+          "result": null,
+          "other": null,
+          "readAllowed": true,
+          "retry": false,
+          "dispose": false,
+          "deleteState": null,
+          "appliedEnd": false,
+          "linkEnd": false
+        },
+        "pass": true
+      },
+      {
+        "id": "R02",
+        "name": "필수 조회 근거 부족",
+        "input": {
+          "error": true,
+          "requiredEvidenceMissing": true
+        },
+        "expected": {
+          "blockNew": true
+        },
+        "actual": {
+          "stop": false,
+          "blockNew": true,
+          "result": null,
+          "other": null,
+          "readAllowed": false,
+          "retry": false,
+          "dispose": false,
+          "deleteState": null,
+          "appliedEnd": false,
+          "linkEnd": false
+        },
+        "pass": true
+      },
+      {
+        "id": "R03",
+        "name": "외부 효과 불명, 허용 읽기",
+        "input": {
+          "effectUnknown": true,
+          "readAllowed": true
+        },
+        "expected": {
+          "blockNew": true,
+          "readAllowed": true
+        },
+        "actual": {
+          "stop": false,
+          "blockNew": true,
+          "result": null,
+          "other": null,
+          "readAllowed": true,
+          "retry": false,
+          "dispose": false,
+          "deleteState": null,
+          "appliedEnd": false,
+          "linkEnd": false
+        },
+        "pass": true
+      },
+      {
+        "id": "R04",
+        "name": "내부 명령 처리 불명",
+        "input": {
+          "commandUnknown": true
+        },
+        "expected": {
+          "blockNew": true
+        },
+        "actual": {
+          "stop": false,
+          "blockNew": true,
+          "result": null,
+          "other": null,
+          "readAllowed": false,
+          "retry": false,
+          "dispose": false,
+          "deleteState": null,
+          "appliedEnd": false,
+          "linkEnd": false
+        },
+        "pass": true
+      },
+      {
+        "id": "R05",
+        "name": "미수락 후보 실패",
+        "input": {
+          "error": true,
+          "end": true
+        },
+        "expected": {
+          "result": null,
+          "stop": false
+        },
+        "actual": {
+          "stop": false,
+          "blockNew": false,
+          "result": null,
+          "other": null,
+          "readAllowed": false,
+          "retry": false,
+          "dispose": false,
+          "deleteState": null,
+          "appliedEnd": false,
+          "linkEnd": false
+        },
+        "pass": true
+      },
+      {
+        "id": "R06",
+        "name": "수락 후 미시도 정확 확인",
+        "input": {
+          "accepted": true,
+          "error": true,
+          "end": true,
+          "notReached": true
+        },
+        "expected": {
+          "stop": true,
+          "result": "NOT_REACHED"
+        },
+        "actual": {
+          "stop": true,
+          "blockNew": false,
+          "result": "NOT_REACHED",
+          "other": null,
+          "readAllowed": false,
+          "retry": false,
+          "dispose": false,
+          "deleteState": null,
+          "appliedEnd": false,
+          "linkEnd": false
+        },
+        "pass": true
+      },
+      {
+        "id": "R07",
+        "name": "복합 목표 일부 효과",
+        "input": {
+          "accepted": true,
+          "error": true,
+          "end": true,
+          "partial": true,
+          "notReached": true
+        },
+        "expected": {
+          "result": "UNKNOWN"
+        },
+        "actual": {
+          "stop": true,
+          "blockNew": false,
+          "result": "UNKNOWN",
+          "other": null,
+          "readAllowed": false,
+          "retry": false,
+          "dispose": false,
+          "deleteState": null,
+          "appliedEnd": false,
+          "linkEnd": false
+        },
+        "pass": true
+      },
+      {
+        "id": "R08",
+        "name": "시도 후 명확 미달성",
+        "input": {
+          "accepted": true,
+          "error": true,
+          "end": true,
+          "attempt": true,
+          "provenFailure": true,
+          "partial": true
+        },
+        "expected": {
+          "result": "FAILED"
+        },
+        "actual": {
+          "stop": true,
+          "blockNew": false,
+          "result": "FAILED",
+          "other": null,
+          "readAllowed": false,
+          "retry": false,
+          "dispose": false,
+          "deleteState": null,
+          "appliedEnd": false,
+          "linkEnd": false
+        },
+        "pass": true
+      },
+      {
+        "id": "R09",
+        "name": "시도 불명·근거 부족",
+        "input": {
+          "accepted": true,
+          "error": true,
+          "end": true
+        },
+        "expected": {
+          "result": "UNKNOWN"
+        },
+        "actual": {
+          "stop": true,
+          "blockNew": false,
+          "result": "UNKNOWN",
+          "other": null,
+          "readAllowed": false,
+          "retry": false,
+          "dispose": false,
+          "deleteState": null,
+          "appliedEnd": false,
+          "linkEnd": false
+        },
+        "pass": true
+      },
+      {
+        "id": "R10",
+        "name": "완료 충분한 증거",
+        "input": {
+          "accepted": true,
+          "end": true,
+          "complete": true
+        },
+        "expected": {
+          "result": "CONFIRMED"
+        },
+        "actual": {
+          "stop": false,
+          "blockNew": false,
+          "result": "CONFIRMED",
+          "other": null,
+          "readAllowed": false,
+          "retry": false,
+          "dispose": false,
+          "deleteState": null,
+          "appliedEnd": false,
+          "linkEnd": false
+        },
+        "pass": true
+      },
+      {
+        "id": "R11",
+        "name": "후발 심사 반려, 접수 목표 이미 달성",
+        "input": {
+          "accepted": true,
+          "end": true,
+          "complete": true
+        },
+        "expected": {
+          "result": "CONFIRMED"
+        },
+        "actual": {
+          "stop": false,
+          "blockNew": false,
+          "result": "CONFIRMED",
+          "other": null,
+          "readAllowed": false,
+          "retry": false,
+          "dispose": false,
+          "deleteState": null,
+          "appliedEnd": false,
+          "linkEnd": false
+        },
+        "pass": true
+      },
+      {
+        "id": "R12",
+        "name": "정상 업무 진행 중",
+        "input": {
+          "accepted": true,
+          "open": true
+        },
+        "expected": {
+          "result": null
+        },
+        "actual": {
+          "stop": false,
+          "blockNew": false,
+          "result": null,
+          "other": null,
+          "readAllowed": false,
+          "retry": false,
+          "dispose": false,
+          "deleteState": null,
+          "appliedEnd": false,
+          "linkEnd": false
+        },
+        "pass": true
+      },
+      {
+        "id": "R13",
+        "name": "일괄 다른 목표 독립/정책 적용",
+        "input": {
+          "accepted": true,
+          "error": true,
+          "batch": true,
+          "otherAccepted": true,
+          "independent": true,
+          "continuePolicy": true
+        },
+        "expected": {
+          "stop": true,
+          "other": true
+        },
+        "actual": {
+          "stop": true,
+          "blockNew": false,
+          "result": null,
+          "other": true,
+          "readAllowed": false,
+          "retry": false,
+          "dispose": false,
+          "deleteState": null,
+          "appliedEnd": false,
+          "linkEnd": false
+        },
+        "pass": true
+      },
+      {
+        "id": "R14",
+        "name": "독립성 불명",
+        "input": {
+          "batch": true,
+          "otherAccepted": true,
+          "independent": false,
+          "continuePolicy": true
+        },
+        "expected": {
+          "other": false
+        },
+        "actual": {
+          "stop": false,
+          "blockNew": false,
+          "result": null,
+          "other": false,
+          "readAllowed": false,
+          "retry": false,
+          "dispose": false,
+          "deleteState": null,
+          "appliedEnd": false,
+          "linkEnd": false
+        },
+        "pass": true
+      },
+      {
+        "id": "R15",
+        "name": "계속 정책 미적용",
+        "input": {
+          "batch": true,
+          "otherAccepted": true,
+          "independent": true,
+          "continuePolicy": false
+        },
+        "expected": {
+          "other": false
+        },
+        "actual": {
+          "stop": false,
+          "blockNew": false,
+          "result": null,
+          "other": false,
+          "readAllowed": false,
+          "retry": false,
+          "dispose": false,
+          "deleteState": null,
+          "appliedEnd": false,
+          "linkEnd": false
+        },
+        "pass": true
+      },
+      {
+        "id": "R16",
+        "name": "전체 안전 상실",
+        "input": {
+          "batch": true,
+          "otherAccepted": true,
+          "independent": true,
+          "continuePolicy": true,
+          "globalSecurity": true
+        },
+        "expected": {
+          "other": false
+        },
+        "actual": {
+          "stop": false,
+          "blockNew": false,
+          "result": null,
+          "other": false,
+          "readAllowed": false,
+          "retry": false,
+          "dispose": false,
+          "deleteState": null,
+          "appliedEnd": false,
+          "linkEnd": false
+        },
+        "pass": true
+      },
+      {
+        "id": "R17",
+        "name": "다른 후보 미수락",
+        "input": {
+          "batch": true,
+          "otherAccepted": false,
+          "independent": true,
+          "continuePolicy": true
+        },
+        "expected": {
+          "other": false
+        },
+        "actual": {
+          "stop": false,
+          "blockNew": false,
+          "result": null,
+          "other": false,
+          "readAllowed": false,
+          "retry": false,
+          "dispose": false,
+          "deleteState": null,
+          "appliedEnd": false,
+          "linkEnd": false
+        },
+        "pass": true
+      },
+      {
+        "id": "R18",
+        "name": "내부 재시도 허용목록/상한 없음",
+        "input": {
+          "internal": true,
+          "open": true,
+          "noExtraEffect": true
+        },
+        "expected": {
+          "retry": false
+        },
+        "actual": {
+          "stop": false,
+          "blockNew": false,
+          "result": null,
+          "other": null,
+          "readAllowed": false,
+          "retry": false,
+          "dispose": false,
+          "deleteState": null,
+          "appliedEnd": false,
+          "linkEnd": false
+        },
+        "pass": true
+      },
+      {
+        "id": "R19",
+        "name": "내부 재시도 후보 모든 조건(가정)",
+        "input": {
+          "internal": true,
+          "open": true,
+          "noExtraEffect": true,
+          "allowlist": true,
+          "budget": true
+        },
+        "expected": {
+          "retry": true
+        },
+        "actual": {
+          "stop": false,
+          "blockNew": false,
+          "result": null,
+          "other": null,
+          "readAllowed": false,
+          "retry": true,
+          "dispose": false,
+          "deleteState": null,
+          "appliedEnd": false,
+          "linkEnd": false
+        },
+        "pass": true
+      },
+      {
+        "id": "R20",
+        "name": "종료 업무 재시도 금지",
+        "input": {
+          "internal": true,
+          "open": false,
+          "noExtraEffect": true,
+          "allowlist": true,
+          "budget": true
+        },
+        "expected": {
+          "retry": false
+        },
+        "actual": {
+          "stop": false,
+          "blockNew": false,
+          "result": null,
+          "other": null,
+          "readAllowed": false,
+          "retry": false,
+          "dispose": false,
+          "deleteState": null,
+          "appliedEnd": false,
+          "linkEnd": false
+        },
+        "pass": true
+      },
+      {
+        "id": "R21",
+        "name": "외부 효과 추가 위험",
+        "input": {
+          "internal": true,
+          "open": true,
+          "noExtraEffect": false,
+          "allowlist": true,
+          "budget": true
+        },
+        "expected": {
+          "retry": false
+        },
+        "actual": {
+          "stop": false,
+          "blockNew": false,
+          "result": null,
+          "other": null,
+          "readAllowed": false,
+          "retry": false,
+          "dispose": false,
+          "deleteState": null,
+          "appliedEnd": false,
+          "linkEnd": false
+        },
+        "pass": true
+      },
+      {
+        "id": "R22",
+        "name": "보안 위험",
+        "input": {
+          "security": true,
+          "readAllowed": true,
+          "internal": true,
+          "open": true,
+          "noExtraEffect": true,
+          "allowlist": true,
+          "budget": true,
+          "disposalRequired": true
+        },
+        "expected": {
+          "blockNew": true,
+          "readAllowed": false,
+          "retry": false,
+          "dispose": true
+        },
+        "actual": {
+          "stop": false,
+          "blockNew": true,
+          "result": null,
+          "other": null,
+          "readAllowed": false,
+          "retry": false,
+          "dispose": true,
+          "deleteState": null,
+          "appliedEnd": false,
+          "linkEnd": false
+        },
+        "pass": true
+      },
+      {
+        "id": "R23",
+        "name": "단순 삭제 충돌, 세션 폐기 불필요",
+        "input": {
+          "requiredEvidenceMissing": true
+        },
+        "expected": {
+          "dispose": false,
+          "deleteState": null
+        },
+        "actual": {
+          "stop": false,
+          "blockNew": true,
+          "result": null,
+          "other": null,
+          "readAllowed": false,
+          "retry": false,
+          "dispose": false,
+          "deleteState": null,
+          "appliedEnd": false,
+          "linkEnd": false
+        },
+        "pass": true
+      },
+      {
+        "id": "R24",
+        "name": "삭제 수락 정리 불명",
+        "input": {
+          "deleteAccepted": true,
+          "cleanupConfirmed": false
+        },
+        "expected": {
+          "deleteState": "DELETING"
+        },
+        "actual": {
+          "stop": false,
+          "blockNew": false,
+          "result": null,
+          "other": null,
+          "readAllowed": false,
+          "retry": false,
+          "dispose": false,
+          "deleteState": "DELETING",
+          "appliedEnd": false,
+          "linkEnd": false
+        },
+        "pass": true
+      },
+      {
+        "id": "R25",
+        "name": "삭제 수락 정리 확인",
+        "input": {
+          "deleteAccepted": true,
+          "cleanupConfirmed": true
+        },
+        "expected": {
+          "deleteState": "DELETED"
+        },
+        "actual": {
+          "stop": false,
+          "blockNew": false,
+          "result": null,
+          "other": null,
+          "readAllowed": false,
+          "retry": false,
+          "dispose": false,
+          "deleteState": "DELETED",
+          "appliedEnd": false,
+          "linkEnd": false
+        },
+        "pass": true
+      },
+      {
+        "id": "R26",
+        "name": "외부 정확 부재 확인",
+        "input": {
+          "exactAbsence": true
+        },
+        "expected": {
+          "appliedEnd": true,
+          "linkEnd": false
+        },
+        "actual": {
+          "stop": false,
+          "blockNew": false,
+          "result": null,
+          "other": null,
+          "readAllowed": false,
+          "retry": false,
+          "dispose": false,
+          "deleteState": null,
+          "appliedEnd": true,
+          "linkEnd": false
+        },
+        "pass": true
+      },
+      {
+        "id": "R27",
+        "name": "단순 조회 불가",
+        "input": {
+          "error": true
+        },
+        "expected": {
+          "appliedEnd": false,
+          "linkEnd": false
+        },
+        "actual": {
+          "stop": false,
+          "blockNew": false,
+          "result": null,
+          "other": null,
+          "readAllowed": false,
+          "retry": false,
+          "dispose": false,
+          "deleteState": null,
+          "appliedEnd": false,
+          "linkEnd": false
+        },
+        "pass": true
+      },
+      {
+        "id": "R28",
+        "name": "명시 내부 연결 해제",
+        "input": {
+          "explicitUnlink": true
+        },
+        "expected": {
+          "linkEnd": true,
+          "appliedEnd": false
+        },
+        "actual": {
+          "stop": false,
+          "blockNew": false,
+          "result": null,
+          "other": null,
+          "readAllowed": false,
+          "retry": false,
+          "dispose": false,
+          "deleteState": null,
+          "appliedEnd": false,
+          "linkEnd": true
+        },
+        "pass": true
+      }
+    ],
+    "passed": 28,
+    "total": 28
+  },
+  "remaining": [
+    "내부 재시도 허용목록·상한·시간",
+    "E07/E08 새 외부 인증/공식 위임",
+    "G13 수락 전 승인 철회",
+    "K08 삭제 의존 충돌 정리 순서·보존/파기",
+    "J16 운영 알림 임계치/채널",
+    "무변경 완료 및 실제 플랫폼 효과·허용",
+    "W05 전체 원장 및 팀 계약의 독립 의미/영향 검증",
+    "논리 DB/ERD"
+  ],
+  "limits": "정책 방향과 문서 의미 보완. main 및 제품/팀원 계약 미변경. 전체 176개 흐름·349개 행의 모든 조합 독립 검증 및 최종 R01 승인 아님."
+}

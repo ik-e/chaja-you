@@ -1,0 +1,543 @@
+{
+  "id": "COMMON-DESIGN-REVIEW-20261201-R1",
+  "date": "2026-12-01",
+  "owner": "R01",
+  "status": "review_baseline_frozen_final_approval_pending",
+  "authority": "R01: 지금 작업한 내용의 기준선을 확정하고 팀원들이 검토할 수 있도록 해",
+  "baseline": {
+    "commit": "d218884134d937098aca07cf7160090b44b0297d",
+    "branch": "r01/task-058-planning-first-design-20261130",
+    "scope": "공통 설계 공동 검토의 불변 대상; 제품/상세 계약 최종 승인 또는 main 병합 아님",
+    "main_snapshot": "aeb420aa7c4a505d5cb549d01805e8e0d321e1f2",
+    "allocation_ref": "becc9174dfbdde3d057a73a1191df04c175aea99",
+    "allocation_pr": 69
+  },
+  "authority_order": [
+    "main ADR-004 및 기존 명시 승인 유지",
+    "검토 범위 D01~D08 브랜치 승인 방향",
+    "정형 W05 원장과 AM/INT/OV 보완을 함께 해석; 충돌은 R01 CHANGE_REQUEST",
+    "사람용 v3/EP는 검토 후보, 세부 기술/정책과 실제 지원은 미확정",
+    "현재 main/팀원 구현 계약은 별도 권위. 이 검토 기준선은 운영 계약을 자동 대체하지 않음"
+  ],
+  "boundary": [
+    {
+      "id": "C01",
+      "topic": "네 핵심 업무",
+      "meaning": "등록·갱신(수정 포함)·삭제·조회 구별. 세부 갱신 효과는 검증 전 후보.",
+      "authority": "approved_direction_for_review"
+    },
+    {
+      "id": "C02",
+      "topic": "주체·인증",
+      "meaning": "사용자/자체 시스템/외부 시스템 3종. 계정·인증·권한·역할은 별도; 자체 계정 및 외부 직접 인증 원칙.",
+      "authority": "approved_direction_for_review"
+    },
+    {
+      "id": "C03",
+      "topic": "세 저장본",
+      "meaning": "ADR-004(main) 및 D03: 편집본·최신본·반영본, 공통 lesson_id, 독립 변경, 전체 과거 본문 누적 없음, 최소 운영 기록. 외부 업무는 명시 확정 최신본(정보가 필요한 경우) 및 수락 고정 입력.",
+      "authority": "approved_direction_for_review"
+    },
+    {
+      "id": "C04",
+      "topic": "승인·범위",
+      "meaning": "개별/명시 선택 일괄 지원, 외부 변경 명시 승인, 순수 조회는 변경 승인 없음. 미수락 효과 금지.",
+      "authority": "approved_direction_for_review"
+    },
+    {
+      "id": "C05",
+      "topic": "결과와 증거",
+      "meaning": "수락/시도/목표 결과/조회·관측/외부 상태 구별. 확인된 정확 범위만 반영, 불명은 실패/부재 아님. 종료 목표 자동 재개 및 rollback 없음.",
+      "authority": "approved_direction_for_review"
+    },
+    {
+      "id": "C06",
+      "topic": "삭제·연결",
+      "meaning": "논리 삭제 우선. 내부 레슨/계정 삭제와 외부 등록물 삭제·연결 해제·세션 폐기 구별. 인증 비밀 실제 폐기.",
+      "authority": "approved_direction_for_review"
+    },
+    {
+      "id": "C07",
+      "topic": "공통 정책 검토안",
+      "meaning": "EP01~12 및 OV01~04: 자동 내부 재시도 0(상세 승인 전), 동일 외부 효과 자동 재실행 금지, 일괄 독립 안전성과 정책 적용 시만 계속, 아니면 차단. 상세 정책/실행 계약 미확정.",
+      "authority": "review_policy_candidate"
+    },
+    {
+      "id": "C08",
+      "topic": "실제 지원·실행 경계",
+      "meaning": "23/28 직접 기능 근거, 28/34 논리 목표 후보; 대행 허용 및 실제 지원 미확인. 기존 mock-only·구현 보류 유지, 자동 모니터링 비활성.",
+      "authority": "evidence_boundary"
+    }
+  ],
+  "catalog": [
+    {
+      "id": "A01",
+      "title": "선행 결정 D01~D08",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/predecision-register.json",
+      "ref": "d218884134d937098aca07cf7160090b44b0297d",
+      "blob": "b27f823c6593bb4cd3852fe2dbc84f9f456ea9d1",
+      "url": "https://github.com/ik-e/chaja-you/blob/d218884134d937098aca07cf7160090b44b0297d/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/predecision-register.json",
+      "purpose": "공통 결정 권위 및 미결, W01~W07"
+    },
+    {
+      "id": "A02",
+      "title": "서비스 범위",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/W03-SERVICE-SCOPE-REVIEW.md",
+      "ref": "d218884134d937098aca07cf7160090b44b0297d",
+      "blob": "a642097fbac33d1d25f69a0d430f94c196a9649a",
+      "url": "https://github.com/ik-e/chaja-you/blob/d218884134d937098aca07cf7160090b44b0297d/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/W03-SERVICE-SCOPE-REVIEW.md",
+      "purpose": "범위·후보·제외 기준"
+    },
+    {
+      "id": "A03",
+      "title": "공통 용어",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/W04-COMMON-TERMS-REVIEW.md",
+      "ref": "d218884134d937098aca07cf7160090b44b0297d",
+      "blob": "d0228042bfe4df7c6a23568d47db1ec1632cbce0",
+      "url": "https://github.com/ik-e/chaja-you/blob/d218884134d937098aca07cf7160090b44b0297d/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/W04-COMMON-TERMS-REVIEW.md",
+      "purpose": "주체·객체·동작·상태"
+    },
+    {
+      "id": "A04",
+      "title": "용어 구별 검증",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/W04-SEMANTIC-REMEDIATION-REVIEW.md",
+      "ref": "d218884134d937098aca07cf7160090b44b0297d",
+      "blob": "bb1dffaa83feba9cfbb042c246bd7f11c6965ba5",
+      "url": "https://github.com/ik-e/chaja-you/blob/d218884134d937098aca07cf7160090b44b0297d/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/W04-SEMANTIC-REMEDIATION-REVIEW.md",
+      "purpose": "구별 가능성과 잔여 경계"
+    },
+    {
+      "id": "A05",
+      "title": "사용자 스토리 v3",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/W05-USER-STORIES-MENTOR-REVIEW.md",
+      "ref": "d218884134d937098aca07cf7160090b44b0297d",
+      "blob": "99a8d4edda45a976e48a3848452e91540604a72f",
+      "url": "https://github.com/ik-e/chaja-you/blob/d218884134d937098aca07cf7160090b44b0297d/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/W05-USER-STORIES-MENTOR-REVIEW.md",
+      "purpose": "12개 시간순 이용 상황 및 45 오류"
+    },
+    {
+      "id": "A06",
+      "title": "전체 사용자 목적",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/W05-USER-STORIES-REVIEW.md",
+      "ref": "d218884134d937098aca07cf7160090b44b0297d",
+      "blob": "8c5051e0472a783dc524cf9b7402b71d53b958f5",
+      "url": "https://github.com/ik-e/chaja-you/blob/d218884134d937098aca07cf7160090b44b0297d/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/W05-USER-STORIES-REVIEW.md",
+      "purpose": "48개 목적과 동작 참조"
+    },
+    {
+      "id": "A07",
+      "title": "시스템 흐름",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/W05-FLOW-DEPENDENCIES-REVIEW.md",
+      "ref": "d218884134d937098aca07cf7160090b44b0297d",
+      "blob": "87aaea4858669cc094d782239a81b8c37313cc56",
+      "url": "https://github.com/ik-e/chaja-you/blob/d218884134d937098aca07cf7160090b44b0297d/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/W05-FLOW-DEPENDENCIES-REVIEW.md",
+      "purpose": "176개 흐름/조건/의존성"
+    },
+    {
+      "id": "A08",
+      "title": "상태 전이",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/W05-STATE-TRANSITION-REVIEW.md",
+      "ref": "d218884134d937098aca07cf7160090b44b0297d",
+      "blob": "1d56a3cdc98852c1942970e9e2ad1b55793145b1",
+      "url": "https://github.com/ik-e/chaja-you/blob/d218884134d937098aca07cf7160090b44b0297d/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/W05-STATE-TRANSITION-REVIEW.md",
+      "purpose": "16 상태 축/50 값 및 전이"
+    },
+    {
+      "id": "A09",
+      "title": "플랫폼·오류 정책",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/W06-PLATFORM-ERROR-POLICY-REVIEW.md",
+      "ref": "d218884134d937098aca07cf7160090b44b0297d",
+      "blob": "d40dcaccf13d3d8ace1d0a171a326cf1db29413e",
+      "url": "https://github.com/ik-e/chaja-you/blob/d218884134d937098aca07cf7160090b44b0297d/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/W06-PLATFORM-ERROR-POLICY-REVIEW.md",
+      "purpose": "7×4 근거 및 EP01~12"
+    },
+    {
+      "id": "A10",
+      "title": "의미 검증 보고",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/W05-W06-SEMANTIC-REVIEW.md",
+      "ref": "d218884134d937098aca07cf7160090b44b0297d",
+      "blob": "de4b9a298a7ab62b571cf5b275c143f7c4f50e22",
+      "url": "https://github.com/ik-e/chaja-you/blob/d218884134d937098aca07cf7160090b44b0297d/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/W05-W06-SEMANTIC-REVIEW.md",
+      "purpose": "v3 보완과 28개 합성 검사"
+    },
+    {
+      "id": "J01",
+      "title": "정규화 개념",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w04-common-concepts.json",
+      "ref": "d218884134d937098aca07cf7160090b44b0297d",
+      "blob": "1d640bbf1880fb3c91fcacf19868b36f742c5ba3",
+      "url": "https://github.com/ik-e/chaja-you/blob/d218884134d937098aca07cf7160090b44b0297d/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w04-common-concepts.json",
+      "purpose": "개념 원장"
+    },
+    {
+      "id": "J02",
+      "title": "원자 동작/의미 효과",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w04-q06-consolidated.json",
+      "ref": "d218884134d937098aca07cf7160090b44b0297d",
+      "blob": "b036ba35c99f4219b57a1d185c7a0dddb19cec32",
+      "url": "https://github.com/ik-e/chaja-you/blob/d218884134d937098aca07cf7160090b44b0297d/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w04-q06-consolidated.json",
+      "purpose": "구별되는 대상·읽기·변화"
+    },
+    {
+      "id": "J03",
+      "title": "동작 원장",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-service-action-ledger.json",
+      "ref": "d218884134d937098aca07cf7160090b44b0297d",
+      "blob": "4f4eb4a1399bde7507f730e8bd1c90b81e399c7f",
+      "url": "https://github.com/ik-e/chaja-you/blob/d218884134d937098aca07cf7160090b44b0297d/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-service-action-ledger.json",
+      "purpose": "동작 후보"
+    },
+    {
+      "id": "J04",
+      "title": "흐름 원장",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-flow-dependencies.json",
+      "ref": "d218884134d937098aca07cf7160090b44b0297d",
+      "blob": "3d7eb0f12082ffd595de0b8c8d194a1292cb3f56",
+      "url": "https://github.com/ik-e/chaja-you/blob/d218884134d937098aca07cf7160090b44b0297d/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-flow-dependencies.json",
+      "purpose": "176 흐름/34 목표"
+    },
+    {
+      "id": "J05",
+      "title": "상태 원장",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-state-transition-ledger.json",
+      "ref": "d218884134d937098aca07cf7160090b44b0297d",
+      "blob": "9f836a66478256955fa29889e4f65f248f1dc5f4",
+      "url": "https://github.com/ik-e/chaja-you/blob/d218884134d937098aca07cf7160090b44b0297d/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-state-transition-ledger.json",
+      "purpose": "상태 전이"
+    },
+    {
+      "id": "J06",
+      "title": "정형 사용자 스토리",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-user-stories.json",
+      "ref": "d218884134d937098aca07cf7160090b44b0297d",
+      "blob": "d4e41db3112a3f2e8cd453b7a0684be60e3c8713",
+      "url": "https://github.com/ik-e/chaja-you/blob/d218884134d937098aca07cf7160090b44b0297d/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-user-stories.json",
+      "purpose": "48 목적/349 검토행"
+    },
+    {
+      "id": "J07",
+      "title": "W05 의미 보완",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-semantic-amendments.json",
+      "ref": "d218884134d937098aca07cf7160090b44b0297d",
+      "blob": "b2adcee42117acd90787dc65dae6de1237ef5762",
+      "url": "https://github.com/ik-e/chaja-you/blob/d218884134d937098aca07cf7160090b44b0297d/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-semantic-amendments.json",
+      "purpose": "AM01~08"
+    },
+    {
+      "id": "J08",
+      "title": "W05 통합 보완",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-integration-refinements.json",
+      "ref": "d218884134d937098aca07cf7160090b44b0297d",
+      "blob": "3c5559779e953eee6c120e05e64d44ad06391014",
+      "url": "https://github.com/ik-e/chaja-you/blob/d218884134d937098aca07cf7160090b44b0297d/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-integration-refinements.json",
+      "purpose": "INT01~05"
+    },
+    {
+      "id": "J09",
+      "title": "W05/W06 적용 보완",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-w06-policy-overlay.json",
+      "ref": "d218884134d937098aca07cf7160090b44b0297d",
+      "blob": "19e727f869160bc126e36fcdd74c865754489e25",
+      "url": "https://github.com/ik-e/chaja-you/blob/d218884134d937098aca07cf7160090b44b0297d/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-w06-policy-overlay.json",
+      "purpose": "OV01~04, 최신 해석"
+    },
+    {
+      "id": "J10",
+      "title": "플랫폼 업무 근거",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w06-platform-work-evidence.json",
+      "ref": "d218884134d937098aca07cf7160090b44b0297d",
+      "blob": "15df0f8b0664a59691cf0ed27d6c336411ae0107",
+      "url": "https://github.com/ik-e/chaja-you/blob/d218884134d937098aca07cf7160090b44b0297d/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w06-platform-work-evidence.json",
+      "purpose": "28행, 기능 존재와 지원 분리"
+    },
+    {
+      "id": "J11",
+      "title": "공통 오류 정책",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w06-error-response-policy.json",
+      "ref": "d218884134d937098aca07cf7160090b44b0297d",
+      "blob": "aaf28639e8d28d520ad09c8f79cbb92f5cf2112a",
+      "url": "https://github.com/ik-e/chaja-you/blob/d218884134d937098aca07cf7160090b44b0297d/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w06-error-response-policy.json",
+      "purpose": "12 정책, 미결"
+    },
+    {
+      "id": "J12",
+      "title": "오류 사례 분류",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w06-r02-error-case-mapping.json",
+      "ref": "d218884134d937098aca07cf7160090b44b0297d",
+      "blob": "3c6b3888fe66874f909136d3438ec45ec2ae5c8b",
+      "url": "https://github.com/ik-e/chaja-you/blob/d218884134d937098aca07cf7160090b44b0297d/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w06-r02-error-case-mapping.json",
+      "purpose": "153행, 67/15/71"
+    },
+    {
+      "id": "J13",
+      "title": "검증 원장",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-w06-semantic-review.json",
+      "ref": "d218884134d937098aca07cf7160090b44b0297d",
+      "blob": "08ae22bc5371276860208a85b2ab3b4ab674feba",
+      "url": "https://github.com/ik-e/chaja-you/blob/d218884134d937098aca07cf7160090b44b0297d/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-w06-semantic-review.json",
+      "purpose": "의미 검토 및 참조 모형"
+    },
+    {
+      "id": "J14",
+      "title": "기존 통합 참조 검사",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-integration-replay-results.json",
+      "ref": "d218884134d937098aca07cf7160090b44b0297d",
+      "blob": "a8082d6fb76764ab22438bdb3355747eb7cf8c02",
+      "url": "https://github.com/ik-e/chaja-you/blob/d218884134d937098aca07cf7160090b44b0297d/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-integration-replay-results.json",
+      "purpose": "39 시나리오+214 목표 사례"
+    },
+    {
+      "id": "J15",
+      "title": "공통 상태/판정",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/d07-state-baseline-proposal.json",
+      "ref": "d218884134d937098aca07cf7160090b44b0297d",
+      "blob": "9e8fadbb3de5662588cd2473bddbb933081fc3e0",
+      "url": "https://github.com/ik-e/chaja-you/blob/d218884134d937098aca07cf7160090b44b0297d/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/d07-state-baseline-proposal.json",
+      "purpose": "D07 기준선"
+    },
+    {
+      "id": "J16",
+      "title": "플랫폼별 완료 목표",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/d07-platform-completion-proposal.json",
+      "ref": "d218884134d937098aca07cf7160090b44b0297d",
+      "blob": "e0d6e6423bc1320923304dd068e536955a1f7c11",
+      "url": "https://github.com/ik-e/chaja-you/blob/d218884134d937098aca07cf7160090b44b0297d/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/d07-platform-completion-proposal.json",
+      "purpose": "28 업무/34 목표/12 조건"
+    }
+  ],
+  "roles": [
+    {
+      "role": "R02",
+      "task": "TASK-060",
+      "focus": "데이터·DB·정보 준비",
+      "primary": [
+        "A01",
+        "A03",
+        "A05",
+        "A08",
+        "A09",
+        "J01",
+        "J05",
+        "J10",
+        "J11",
+        "J12"
+      ],
+      "questions": [
+        "객체 식별·관계·세 저장본 독립성, 최신본/고정 승인/반영 범위와 공유 프로필의 표현 가능성",
+        "부재·미확인·비적용·조회 오류의 데이터 구별 및 저장 충돌/응답 유실/동일 명령",
+        "플랫폼별 필수 정보·제약·가격/자료·보완값 저장 경로와 오류 정책",
+        "기존 PR71/70과 데이터·PREP 계약의 의미 충돌 및 DB 최소 구조 영향"
+      ],
+      "if_refs": [
+        "IF-02",
+        "IF-03",
+        "IF-04",
+        "IF-07",
+        "IF-08"
+      ],
+      "delivery": "기존 TASK-060 산출물/브랜치에 변경점과 검토 근거 기록. 12/2 구현 필수 인계 목표, 12/4 기존 목표 유지.",
+      "task_url": "https://github.com/ik-e/chaja-you/blob/becc9174dfbdde3d057a73a1191df04c175aea99/docs/artifacts/tasks/TASK-060.json",
+      "status": "NOT_REVIEWED",
+      "review_ack": false
+    },
+    {
+      "role": "R03",
+      "task": "TASK-061",
+      "focus": "시스템 동작·상태·API/오류",
+      "primary": [
+        "A01",
+        "A04",
+        "A05",
+        "A07",
+        "A08",
+        "A09",
+        "J02",
+        "J03",
+        "J04",
+        "J05",
+        "J07",
+        "J08",
+        "J09",
+        "J11",
+        "J13"
+      ],
+      "questions": [
+        "요청/수락/실행/확인/종료 및 내부·외부 효과/응답 유실의 분리; 순수 조회와 쓰기 게이트",
+        "목표별 결과, 부분 효과, 일괄 오류 영향 및 안전한 후속 읽기/새 요청·멱등성",
+        "권한 상실/세션 폐기 및 삭제 충돌, 도달 불가·누락·중복 동작",
+        "현행 H1~H9/Store/CO/KNOW/RESULT 및 PR70·기존 테스트와 변경 영향"
+      ],
+      "if_refs": [
+        "IF-01",
+        "IF-02",
+        "IF-03",
+        "IF-05",
+        "IF-06",
+        "IF-08"
+      ],
+      "delivery": "기존 TASK-061 산출물에 영향표 및 필요한 재검증 사례 연결. 12/2 필수 계약 검토, 12/4 기존 목표 유지.",
+      "task_url": "https://github.com/ik-e/chaja-you/blob/becc9174dfbdde3d057a73a1191df04c175aea99/docs/artifacts/tasks/TASK-061.json",
+      "status": "NOT_REVIEWED",
+      "review_ack": false
+    },
+    {
+      "role": "R04",
+      "task": "TASK-062",
+      "focus": "사용자 스토리·UI",
+      "primary": [
+        "A01",
+        "A03",
+        "A05",
+        "A06",
+        "A09",
+        "J06",
+        "J09",
+        "J11"
+      ],
+      "questions": [
+        "12 이용 상황 전체 사용자 SVO, 정상/오류/반복 순서와 복귀 조건, 사용자/시스템 동작 분리",
+        "등록·갱신·삭제·조회 목적 독립, 저장/승인/요청/결과 확인 구별; 불필요 조작 최소화",
+        "미지원/불명/직접 가이드, 대상 및 영향 확인, 부분 결과/후속 조치의 이해 가능성",
+        "기존 사용자 흐름·화면/기능 명세와의 변경 영향, API/정보 준비 협의 필요 지점"
+      ],
+      "if_refs": [
+        "IF-01",
+        "IF-06",
+        "IF-07",
+        "IF-08"
+      ],
+      "delivery": "기존 TASK-062 사용자 흐름/기능명세에 변경점·누락만 반영. 12/1 핵심 스토리 인계 및 12/2 필수 교차 검토, 12/4 기존 목표 유지.",
+      "task_url": "https://github.com/ik-e/chaja-you/blob/becc9174dfbdde3d057a73a1191df04c175aea99/docs/artifacts/tasks/TASK-062.json",
+      "status": "NOT_REVIEWED",
+      "review_ack": false
+    },
+    {
+      "role": "R05",
+      "task": "TASK-063",
+      "focus": "외부 업무·실행·인증/보안",
+      "primary": [
+        "A01",
+        "A05",
+        "A08",
+        "A09",
+        "J04",
+        "J09",
+        "J10",
+        "J11",
+        "J16"
+      ],
+      "questions": [
+        "7 플랫폼×4 업무의 직접 기능 근거, 정확 외부 대상과 실제 효과·권한·대행 허용·기술 검증의 구별",
+        "뮬 최신글의 실제 전후 효과/ID·제약, 미확인 삭제/갱신, 공유 프로필 영향, 추가 등록 선행 업무",
+        "플랫폼별 완료 근거와 실제 readback, 모의 테스트와 실증 구별",
+        "Runtime/Adapter/Viewer/인증 세션 및 실패·정리의 기존 계약 영향"
+      ],
+      "if_refs": [
+        "IF-04",
+        "IF-05",
+        "IF-06",
+        "IF-08"
+      ],
+      "delivery": "기존 TASK-063/조사 산출물 재사용. 기존 부재·복귀 후 협의 조건 유지, 기한 없음. 대리 ACK 금지. 외부 관련 미합의 IF는 HOLD.",
+      "task_url": "https://github.com/ik-e/chaja-you/blob/becc9174dfbdde3d057a73a1191df04c175aea99/docs/artifacts/tasks/TASK-063.json",
+      "status": "NOT_REVIEWED",
+      "review_ack": false
+    }
+  ],
+  "pending": [
+    {
+      "id": "H01",
+      "item": "내부 재시도 허용목록·횟수·타임아웃",
+      "owners": "R03·R01",
+      "disposition": "상세 정책; 기본 비활성"
+    },
+    {
+      "id": "H02",
+      "item": "새 외부 인증/공식 위임, 외부 접근 종료",
+      "owners": "R05·R03·R01",
+      "disposition": "지원·권한 근거 및 보안; 복귀 후 외부 구간 HOLD"
+    },
+    {
+      "id": "H03",
+      "item": "수락 전 승인 철회",
+      "owners": "R03·R04·R01",
+      "disposition": "일반 실행 취소 아님"
+    },
+    {
+      "id": "H04",
+      "item": "진행 업무와 삭제 충돌·보존/파기·정리 순서",
+      "owners": "R02·R03·R01",
+      "disposition": "논리 정책/DB 영향, 인증 실제 폐기 유지"
+    },
+    {
+      "id": "H05",
+      "item": "운영 알림 채널/임계치/보존",
+      "owners": "R01·R03",
+      "disposition": "자동 알림 비활성"
+    },
+    {
+      "id": "H06",
+      "item": "무변경 완료·실제 플랫폼 효과·허용·읽기 경로",
+      "owners": "R05·R02·R03·R04",
+      "disposition": "기능 존재≠효과≠대행 가능. 미검증 목표 활성 금지"
+    },
+    {
+      "id": "H07",
+      "item": "DB/ERD·API/Port/UI 및 기존 계약 영향",
+      "owners": "R02·R03·R04·R05",
+      "disposition": "담당 설계와 교차 검토; 전체 조합 독립 검증 미완료"
+    }
+  ],
+  "process": {
+    "review_goal": "구별되지 않는 의미·영향·누락·충돌 및 설계/구현 차단점을 찾고 상세 자율 사항을 분리. 모든 세부 값 확정이나 동일 산출물 재작성 요구 금지.",
+    "verdicts": {
+      "ACK": "현재 범위에서 공통 의미 충돌 없음",
+      "CHANGE_REQUEST": "공통 의미/범위/불변 조건 수정 필요",
+      "DETAIL_DELEGATED": "공통 변경 없이 담당 상세에서 해결",
+      "HOLD": "근거/협의 부족으로 영향 범위만 보류",
+      "NOT_REVIEWED": "검토하지 않음/무응답"
+    },
+    "submission": "기존 TASK 소유 경로에 검토 결과 기록하고 PR #69 Conversation에 역할/고정 기준선/결과 링크/판정 요약 제출. 중복 신규 TASK/PR 생성 요구 없음. 리뷰 대상 파일 직접 편집 금지; R01만 통합.",
+    "initial_status": "R02~05 수신/착수/ACK 모두 미확인. R05 부재/무기한 유지.",
+    "schedule": "기존 TASK-060~062 12/2 필수 인계/교차 검토, 12/4 목표 유지. 12/1 R04 핵심 스토리 인계 기존 목표 유지. 날짜 도래만으로 실행 재개 없음. R05 별도.",
+    "closeout": "영향 있는 공통 결함 해소 또는 근거 있는 범위별 HOLD, 담당자/소비자 ACK 및 변경 재검증 후 R01이 최종 적용 범위와 revision 별도 확정. 무응답 승인 금지."
+  },
+  "verification": {
+    "catalog_count": 26,
+    "catalog_paths_exist": true,
+    "task_refs": [
+      {
+        "id": "TASK-058",
+        "owner": "R01",
+        "blob": "6e1a4ac429657123a4d467af40a1a444aefac430",
+        "ref": "becc9174dfbdde3d057a73a1191df04c175aea99"
+      },
+      {
+        "id": "TASK-060",
+        "owner": "R02",
+        "blob": "ab8e1edf17859b5cc1d023da0e2b091ba452ca36",
+        "ref": "becc9174dfbdde3d057a73a1191df04c175aea99"
+      },
+      {
+        "id": "TASK-061",
+        "owner": "R03",
+        "blob": "10763d9731ac06d04529d26def5a6c4d365d977f",
+        "ref": "becc9174dfbdde3d057a73a1191df04c175aea99"
+      },
+      {
+        "id": "TASK-062",
+        "owner": "R04",
+        "blob": "2a7c44c4ffd30c00455682dc816d6324f4a96295",
+        "ref": "becc9174dfbdde3d057a73a1191df04c175aea99"
+      },
+      {
+        "id": "TASK-063",
+        "owner": "R05",
+        "blob": "66e353982860b539e9a866c1d2d3f72b62a7ada4",
+        "ref": "becc9174dfbdde3d057a73a1191df04c175aea99"
+      }
+    ],
+    "prior_semantic": "12 journeys/48 purposes/99 user action refs/45 error refs/153 cases/28 synthetic, full 176/349 independent reachability not proven; previous 253 reference replay not re-run",
+    "actual": "제품/실제 플랫폼 시험 없음, 본 작업은 링크/동일 기준선/역할 참조 확인."
+  }
+}

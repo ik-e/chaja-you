@@ -1,0 +1,4063 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:chaja-you:r01:rq01-03:v1",
+  "title": "Independent shared RQ01-03 candidate shapes; business guards in integration contract; not native provider or legacy wire schema",
+  "$defs": {
+    "OpaqueId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "UUID": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      }
+    },
+    "Pointer": {
+      "type": "string",
+      "pattern": "^(?:/(?:[^~/]|~[01])*)*$"
+    },
+    "Digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "Environment": {
+      "type": "string",
+      "enum": [
+        "MOCK",
+        "ACTUAL"
+      ]
+    },
+    "Platform": {
+      "type": "string",
+      "enum": [
+        "PL01",
+        "PL02",
+        "PL03",
+        "PL04",
+        "PL05",
+        "PL06",
+        "PL07"
+      ]
+    },
+    "PublicLocator": {
+      "type": "string",
+      "pattern": "^https?://[^\\s/@]+(?:/[^\\s?#]*)?$"
+    },
+    "QueryOutcome": {
+      "type": "string",
+      "enum": [
+        "UNDETERMINED",
+        "RETURNED",
+        "BLOCKED",
+        "ERROR",
+        "UNKNOWN",
+        "NOT_REACHED"
+      ]
+    },
+    "Applicability": {
+      "type": "string",
+      "enum": [
+        "APPLICABLE",
+        "NOT_APPLICABLE",
+        "UNKNOWN"
+      ]
+    },
+    "Presence": {
+      "type": "string",
+      "enum": [
+        "NOT_CHECKED",
+        "PRESENT",
+        "ABSENT",
+        "UNKNOWN"
+      ]
+    },
+    "EffectVerdict": {
+      "type": "string",
+      "enum": [
+        "NOT_ATTEMPTED",
+        "CONFIRMED",
+        "PROVEN_ABSENT",
+        "UNKNOWN",
+        "DISPUTED"
+      ]
+    },
+    "QueryRoute": {
+      "type": "string",
+      "enum": [
+        "MANAGEMENT",
+        "PUBLIC",
+        "OFFICIAL_PREVIEW"
+      ]
+    },
+    "QueryPurpose": {
+      "type": "string",
+      "enum": [
+        "STATUS",
+        "EFFECT",
+        "DISCOVERY"
+      ]
+    },
+    "StructureRequest": {
+      "type": "object",
+      "properties": {
+        "input_token": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "raw_text": {
+          "type": "string"
+        },
+        "material_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UUID"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "input_token",
+        "raw_text",
+        "material_ids"
+      ],
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "properties": {
+            "raw_text": {
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "properties": {
+            "material_ids": {
+              "minItems": 1
+            }
+          }
+        }
+      ]
+    },
+    "SourceOrigin": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "TEXT"
+            },
+            "start": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "end": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "kind",
+            "start",
+            "end"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "MATERIAL"
+            },
+            "material_id": {
+              "$ref": "#/$defs/UUID"
+            },
+            "region_ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "kind",
+            "material_id",
+            "region_ref"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "StructuredCandidate": {
+      "type": "object",
+      "properties": {
+        "field_key": {
+          "type": "string",
+          "enum": [
+            "instructor.display_name",
+            "instructor.summary",
+            "instructor.introduction",
+            "instructor.credentials",
+            "instructor.location",
+            "instructor.contacts",
+            "instructor.service_description",
+            "lesson.title",
+            "lesson.summary",
+            "lesson.description",
+            "lesson.audience",
+            "lesson.procedure",
+            "lesson.client_preparation",
+            "lesson.content_items",
+            "lesson.preparations",
+            "lesson.curriculum",
+            "lesson.price",
+            "lesson.delivery",
+            "lesson.locations",
+            "lesson.contacts",
+            "lesson.materials"
+          ]
+        },
+        "value": {},
+        "origins": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceOrigin"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "field_key",
+        "value",
+        "origins"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "properties": {
+            "field_key": {
+              "const": "instructor.display_name"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "field_key"
+          ]
+        },
+        {
+          "properties": {
+            "field_key": {
+              "const": "instructor.summary"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "field_key"
+          ]
+        },
+        {
+          "properties": {
+            "field_key": {
+              "const": "instructor.introduction"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "field_key"
+          ]
+        },
+        {
+          "properties": {
+            "field_key": {
+              "const": "instructor.credentials"
+            },
+            "value": {
+              "type": "array",
+              "minItems": 0,
+              "items": {
+                "$ref": "#/$defs/Catalog_credential"
+              }
+            }
+          },
+          "required": [
+            "field_key"
+          ]
+        },
+        {
+          "properties": {
+            "field_key": {
+              "const": "instructor.location"
+            },
+            "value": {
+              "$ref": "#/$defs/Catalog_location"
+            }
+          },
+          "required": [
+            "field_key"
+          ]
+        },
+        {
+          "properties": {
+            "field_key": {
+              "const": "instructor.contacts"
+            },
+            "value": {
+              "type": "array",
+              "minItems": 0,
+              "items": {
+                "$ref": "#/$defs/Catalog_contact"
+              }
+            }
+          },
+          "required": [
+            "field_key"
+          ]
+        },
+        {
+          "properties": {
+            "field_key": {
+              "const": "instructor.service_description"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "field_key"
+          ]
+        },
+        {
+          "properties": {
+            "field_key": {
+              "const": "lesson.title"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "field_key"
+          ]
+        },
+        {
+          "properties": {
+            "field_key": {
+              "const": "lesson.summary"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "field_key"
+          ]
+        },
+        {
+          "properties": {
+            "field_key": {
+              "const": "lesson.description"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "field_key"
+          ]
+        },
+        {
+          "properties": {
+            "field_key": {
+              "const": "lesson.audience"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "field_key"
+          ]
+        },
+        {
+          "properties": {
+            "field_key": {
+              "const": "lesson.procedure"
+            },
+            "value": {
+              "type": "array",
+              "minItems": 0,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "field_key"
+          ]
+        },
+        {
+          "properties": {
+            "field_key": {
+              "const": "lesson.client_preparation"
+            },
+            "value": {
+              "type": "array",
+              "minItems": 0,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "field_key"
+          ]
+        },
+        {
+          "properties": {
+            "field_key": {
+              "const": "lesson.content_items"
+            },
+            "value": {
+              "type": "array",
+              "minItems": 0,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "field_key"
+          ]
+        },
+        {
+          "properties": {
+            "field_key": {
+              "const": "lesson.preparations"
+            },
+            "value": {
+              "type": "array",
+              "minItems": 0,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "field_key"
+          ]
+        },
+        {
+          "properties": {
+            "field_key": {
+              "const": "lesson.curriculum"
+            },
+            "value": {
+              "type": "array",
+              "minItems": 0,
+              "items": {
+                "$ref": "#/$defs/Catalog_curriculum_item"
+              }
+            }
+          },
+          "required": [
+            "field_key"
+          ]
+        },
+        {
+          "properties": {
+            "field_key": {
+              "const": "lesson.price"
+            },
+            "value": {
+              "$ref": "#/$defs/Catalog_price"
+            }
+          },
+          "required": [
+            "field_key"
+          ]
+        },
+        {
+          "properties": {
+            "field_key": {
+              "const": "lesson.delivery"
+            },
+            "value": {
+              "$ref": "#/$defs/Catalog_delivery"
+            }
+          },
+          "required": [
+            "field_key"
+          ]
+        },
+        {
+          "properties": {
+            "field_key": {
+              "const": "lesson.locations"
+            },
+            "value": {
+              "type": "array",
+              "minItems": 0,
+              "items": {
+                "$ref": "#/$defs/Catalog_location"
+              }
+            }
+          },
+          "required": [
+            "field_key"
+          ]
+        },
+        {
+          "properties": {
+            "field_key": {
+              "const": "lesson.contacts"
+            },
+            "value": {
+              "type": "array",
+              "minItems": 0,
+              "items": {
+                "$ref": "#/$defs/Catalog_contact"
+              }
+            }
+          },
+          "required": [
+            "field_key"
+          ]
+        },
+        {
+          "properties": {
+            "field_key": {
+              "const": "lesson.materials"
+            },
+            "value": {
+              "type": "array",
+              "minItems": 0,
+              "items": {
+                "$ref": "#/$defs/Catalog_material_ref"
+              }
+            }
+          },
+          "required": [
+            "field_key"
+          ]
+        }
+      ]
+    },
+    "StructureIssue": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "AMBIGUOUS",
+            "CONFLICT",
+            "UNSUPPORTED_INPUT",
+            "MODEL_UNAVAILABLE",
+            "MATERIAL_UNREADABLE",
+            "RIGHTS_UNVERIFIED"
+          ]
+        },
+        "field_key": {
+          "type": "string",
+          "enum": [
+            "instructor.display_name",
+            "instructor.summary",
+            "instructor.introduction",
+            "instructor.credentials",
+            "instructor.location",
+            "instructor.contacts",
+            "instructor.service_description",
+            "lesson.title",
+            "lesson.summary",
+            "lesson.description",
+            "lesson.audience",
+            "lesson.procedure",
+            "lesson.client_preparation",
+            "lesson.content_items",
+            "lesson.preparations",
+            "lesson.curriculum",
+            "lesson.price",
+            "lesson.delivery",
+            "lesson.locations",
+            "lesson.contacts",
+            "lesson.materials"
+          ]
+        }
+      },
+      "required": [
+        "code"
+      ],
+      "additionalProperties": false
+    },
+    "StructureResponse": {
+      "type": "object",
+      "properties": {
+        "input_token": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "input_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StructuredCandidate"
+          },
+          "minItems": 0
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StructureIssue"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "input_token",
+        "input_digest",
+        "candidates",
+        "issues"
+      ],
+      "additionalProperties": false
+    },
+    "PriorEffect": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "CANONICAL"
+            },
+            "work_id": {
+              "$ref": "#/$defs/UUID"
+            },
+            "goal_id": {
+              "$ref": "#/$defs/UUID"
+            },
+            "effect_id": {
+              "$ref": "#/$defs/UUID"
+            }
+          },
+          "required": [
+            "kind",
+            "work_id",
+            "goal_id",
+            "effect_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "LEGACY"
+            },
+            "registration_id": {
+              "$ref": "#/$defs/OpaqueId"
+            },
+            "effect_id": {
+              "$ref": "#/$defs/OpaqueId"
+            }
+          },
+          "required": [
+            "kind",
+            "registration_id",
+            "effect_id"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "QuerySpec": {
+      "type": "object",
+      "properties": {
+        "purpose": {
+          "$ref": "#/$defs/QueryPurpose"
+        },
+        "route": {
+          "$ref": "#/$defs/QueryRoute"
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Pointer"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "locator": {
+          "$ref": "#/$defs/PublicLocator"
+        },
+        "collection_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "filters": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "search_text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prior_effect": {
+          "$ref": "#/$defs/PriorEffect"
+        }
+      },
+      "required": [
+        "purpose",
+        "route",
+        "paths"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "purpose": {
+                "const": "EFFECT"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "prior_effect"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "prior_effect"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "QueryRequest": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "$ref": "#/$defs/QuerySpec"
+        },
+        "target_id": {
+          "$ref": "#/$defs/UUID"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "target_id"
+          ]
+        },
+        {
+          "properties": {
+            "query": {
+              "required": [
+                "locator"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "query": {
+              "required": [
+                "collection_key"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "QueryReceipt": {
+      "type": "object",
+      "properties": {
+        "query_ref": {
+          "$ref": "#/$defs/UUID"
+        },
+        "purpose": {
+          "$ref": "#/$defs/QueryPurpose"
+        },
+        "query_outcome": {
+          "$ref": "#/$defs/QueryOutcome"
+        },
+        "environment": {
+          "$ref": "#/$defs/Environment"
+        },
+        "occurred_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "query_ref",
+        "purpose",
+        "query_outcome",
+        "environment",
+        "occurred_at"
+      ],
+      "additionalProperties": false
+    },
+    "ObservationFact": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/Pointer"
+        },
+        "field_key": {
+          "type": "string",
+          "enum": [
+            "obs.title",
+            "obs.author",
+            "obs.native_id",
+            "obs.locator",
+            "obs.created_at",
+            "obs.modified_at",
+            "obs.draft_at",
+            "obs.expiry_remaining",
+            "obs.submission",
+            "obs.review",
+            "obs.rejection_reason",
+            "obs.visibility",
+            "obs.operation",
+            "obs.price",
+            "obs.operation_mode",
+            "obs.profile_summary",
+            "obs.media",
+            "obs.region",
+            "obs.radius_m",
+            "obs.service_relations",
+            "obs.service_display_name",
+            "obs.service_description",
+            "obs.credentials",
+            "obs.qa",
+            "obs.completeness",
+            "obs.settings_state",
+            "obs.registration_step",
+            "obs.category",
+            "obs.description",
+            "obs.review_request_url",
+            "approved_metric_key",
+            "obs.session_count",
+            "obs.service_names",
+            "obs.prerequisite"
+          ]
+        },
+        "applicability": {
+          "$ref": "#/$defs/Applicability"
+        },
+        "verdict": {
+          "$ref": "#/$defs/Presence"
+        },
+        "value": {},
+        "qualified": {
+          "type": "boolean"
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UUID"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "path",
+        "field_key",
+        "applicability",
+        "verdict",
+        "qualified",
+        "evidence_refs"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "PRESENT"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "applicability": {
+                "const": "APPLICABLE"
+              },
+              "qualified": {
+                "const": true
+              },
+              "evidence_refs": {
+                "minItems": 1
+              }
+            },
+            "oneOf": [
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.title"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.author"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.native_id"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.locator"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/PublicLocator"
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.created_at"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/Timestamp"
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.modified_at"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/Timestamp"
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.draft_at"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/Timestamp"
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.expiry_remaining"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.submission"
+                  },
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "NOT_SUBMITTED",
+                      "SUBMITTED",
+                      "WITHDRAWN"
+                    ]
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.review"
+                  },
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "PENDING",
+                      "APPROVED",
+                      "REJECTED"
+                    ]
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.rejection_reason"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.visibility"
+                  },
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "VISIBLE",
+                      "NOT_VISIBLE"
+                    ]
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.operation"
+                  },
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "ACTIVE",
+                      "INACTIVE"
+                    ]
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.price"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/Catalog_observed_price"
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.operation_mode"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.profile_summary"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.media"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "$ref": "#/$defs/Catalog_observed_media"
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.region"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.radius_m"
+                  },
+                  "value": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.service_relations"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "$ref": "#/$defs/UUID"
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.service_display_name"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.service_description"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.credentials"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "$ref": "#/$defs/Catalog_observed_credential"
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.qa"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "$ref": "#/$defs/Catalog_qa"
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.completeness"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.settings_state"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.registration_step"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.category"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.description"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.review_request_url"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/PublicLocator"
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "approved_metric_key"
+                  },
+                  "value": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.session_count"
+                  },
+                  "value": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.service_names"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.prerequisite"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/Catalog_prerequisite"
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              }
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "value"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "ABSENT"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "applicability": {
+                "const": "APPLICABLE"
+              },
+              "qualified": {
+                "const": true
+              },
+              "evidence_refs": {
+                "minItems": 1
+              }
+            }
+          },
+          "else": {}
+        },
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "enum": [
+                  "NOT_CHECKED",
+                  "UNKNOWN"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "qualified": {
+                "const": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ConfirmedFact": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/Pointer"
+        },
+        "field_key": {
+          "type": "string",
+          "enum": [
+            "obs.title",
+            "obs.author",
+            "obs.native_id",
+            "obs.locator",
+            "obs.created_at",
+            "obs.modified_at",
+            "obs.draft_at",
+            "obs.expiry_remaining",
+            "obs.submission",
+            "obs.review",
+            "obs.rejection_reason",
+            "obs.visibility",
+            "obs.operation",
+            "obs.price",
+            "obs.operation_mode",
+            "obs.profile_summary",
+            "obs.media",
+            "obs.region",
+            "obs.radius_m",
+            "obs.service_relations",
+            "obs.service_display_name",
+            "obs.service_description",
+            "obs.credentials",
+            "obs.qa",
+            "obs.completeness",
+            "obs.settings_state",
+            "obs.registration_step",
+            "obs.category",
+            "obs.description",
+            "obs.review_request_url",
+            "approved_metric_key",
+            "obs.session_count",
+            "obs.service_names",
+            "obs.prerequisite"
+          ]
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "PRESENT",
+            "ABSENT"
+          ]
+        },
+        "value": {},
+        "confirmed_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "anchor_ref": {
+          "$ref": "#/$defs/UUID"
+        }
+      },
+      "required": [
+        "path",
+        "field_key",
+        "verdict",
+        "confirmed_at",
+        "anchor_ref"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "PRESENT"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "oneOf": [
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.title"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.author"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.native_id"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.locator"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/PublicLocator"
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.created_at"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/Timestamp"
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.modified_at"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/Timestamp"
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.draft_at"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/Timestamp"
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.expiry_remaining"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.submission"
+                  },
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "NOT_SUBMITTED",
+                      "SUBMITTED",
+                      "WITHDRAWN"
+                    ]
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.review"
+                  },
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "PENDING",
+                      "APPROVED",
+                      "REJECTED"
+                    ]
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.rejection_reason"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.visibility"
+                  },
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "VISIBLE",
+                      "NOT_VISIBLE"
+                    ]
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.operation"
+                  },
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "ACTIVE",
+                      "INACTIVE"
+                    ]
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.price"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/Catalog_observed_price"
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.operation_mode"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.profile_summary"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.media"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "$ref": "#/$defs/Catalog_observed_media"
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.region"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.radius_m"
+                  },
+                  "value": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.service_relations"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "$ref": "#/$defs/UUID"
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.service_display_name"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.service_description"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.credentials"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "$ref": "#/$defs/Catalog_observed_credential"
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.qa"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "$ref": "#/$defs/Catalog_qa"
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.completeness"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.settings_state"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.registration_step"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.category"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.description"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.review_request_url"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/PublicLocator"
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "approved_metric_key"
+                  },
+                  "value": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.session_count"
+                  },
+                  "value": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.service_names"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "obs.prerequisite"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/Catalog_prerequisite"
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              }
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "value"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "EffectProjection": {
+      "type": "object",
+      "properties": {
+        "prior_effect": {
+          "$ref": "#/$defs/PriorEffect"
+        },
+        "verdict": {
+          "$ref": "#/$defs/EffectVerdict"
+        },
+        "proof_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UUID"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "prior_effect",
+        "verdict",
+        "proof_refs"
+      ],
+      "additionalProperties": false
+    },
+    "AccessProjection": {
+      "type": "object",
+      "properties": {
+        "availability": {
+          "type": "string",
+          "enum": [
+            "NOT_REQUIRED",
+            "USABLE",
+            "UNUSABLE",
+            "UNVERIFIED"
+          ]
+        },
+        "access_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "availability"
+      ],
+      "additionalProperties": false
+    },
+    "ObservationProjection": {
+      "type": "object",
+      "properties": {
+        "receipt": {
+          "$ref": "#/$defs/QueryReceipt"
+        },
+        "target_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "prior_effect": {
+          "$ref": "#/$defs/PriorEffect"
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ObservationFact"
+          },
+          "minItems": 0
+        },
+        "effect": {
+          "$ref": "#/$defs/EffectProjection"
+        },
+        "access": {
+          "$ref": "#/$defs/AccessProjection"
+        }
+      },
+      "required": [
+        "receipt",
+        "facts",
+        "access"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "receipt": {
+                "properties": {
+                  "purpose": {
+                    "const": "EFFECT"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "prior_effect",
+              "effect"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "prior_effect"
+                  ]
+                },
+                {
+                  "required": [
+                    "effect"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "receipt": {
+                "properties": {
+                  "query_outcome": {
+                    "enum": [
+                      "UNDETERMINED",
+                      "BLOCKED",
+                      "ERROR",
+                      "UNKNOWN",
+                      "NOT_REACHED"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "facts": {
+                "items": {
+                  "properties": {
+                    "verdict": {
+                      "enum": [
+                        "NOT_CHECKED",
+                        "UNKNOWN"
+                      ]
+                    },
+                    "qualified": {
+                      "const": false
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AppliedTargetView": {
+      "type": "object",
+      "properties": {
+        "target_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "platform_id": {
+          "$ref": "#/$defs/Platform"
+        },
+        "environment": {
+          "$ref": "#/$defs/Environment"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "PRODUCT",
+            "CLASS",
+            "SERVICE_RELATION",
+            "FIELD_RELATION",
+            "PROFILE",
+            "POST",
+            "CHILD_ITEM"
+          ]
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConfirmedFact"
+          },
+          "minItems": 0
+        },
+        "locator": {
+          "$ref": "#/$defs/PublicLocator"
+        },
+        "last_status_query": {
+          "$ref": "#/$defs/QueryReceipt"
+        }
+      },
+      "required": [
+        "target_id",
+        "platform_id",
+        "environment",
+        "kind",
+        "facts"
+      ],
+      "additionalProperties": false
+    },
+    "AppliedProjection": {
+      "type": "object",
+      "properties": {
+        "lesson_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "latest_revision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AppliedTargetView"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "lesson_id",
+        "latest_revision",
+        "targets"
+      ],
+      "additionalProperties": false
+    },
+    "PlannedValue": {
+      "type": "object",
+      "properties": {
+        "field_key": {
+          "type": "string",
+          "enum": [
+            "instructor.display_name",
+            "instructor.summary",
+            "instructor.introduction",
+            "instructor.credentials",
+            "instructor.location",
+            "instructor.contacts",
+            "instructor.service_description",
+            "lesson.title",
+            "lesson.summary",
+            "lesson.description",
+            "lesson.audience",
+            "lesson.procedure",
+            "lesson.client_preparation",
+            "lesson.content_items",
+            "lesson.preparations",
+            "lesson.curriculum",
+            "lesson.price",
+            "lesson.delivery",
+            "lesson.locations",
+            "lesson.contacts",
+            "lesson.materials",
+            "platform.category",
+            "platform.packages",
+            "platform.package_options",
+            "platform.keywords",
+            "platform.qa",
+            "platform.pre_work_questions",
+            "platform.time_ranges",
+            "platform.operation_mode",
+            "platform.approval_message",
+            "platform.notice",
+            "platform.tutor_channel",
+            "platform.contact_hours",
+            "platform.staff_count",
+            "platform.service_kind",
+            "verified_question_id",
+            "platform.profile_title",
+            "platform.price_history_visible",
+            "platform.verified_age_visible",
+            "platform.field_kind",
+            "platform.notification",
+            "platform.search_visible",
+            "platform.trackback",
+            "platform.publication",
+            "platform.curriculum_packages",
+            "platform.portfolio_items"
+          ]
+        },
+        "path": {
+          "$ref": "#/$defs/Pointer"
+        },
+        "presence": {
+          "type": "string",
+          "enum": [
+            "VALUE",
+            "CLEAR"
+          ]
+        },
+        "value": {}
+      },
+      "required": [
+        "field_key",
+        "path",
+        "presence"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "oneOf": [
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "instructor.display_name"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "instructor.summary"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "instructor.introduction"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "instructor.credentials"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "$ref": "#/$defs/Catalog_credential"
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "instructor.location"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/Catalog_location"
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "instructor.contacts"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "$ref": "#/$defs/Catalog_contact"
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "instructor.service_description"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "lesson.title"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "lesson.summary"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "lesson.description"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "lesson.audience"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "lesson.procedure"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "lesson.client_preparation"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "lesson.content_items"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "lesson.preparations"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "lesson.curriculum"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "$ref": "#/$defs/Catalog_curriculum_item"
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "lesson.price"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/Catalog_price"
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "lesson.delivery"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/Catalog_delivery"
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "lesson.locations"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "$ref": "#/$defs/Catalog_location"
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "lesson.contacts"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "$ref": "#/$defs/Catalog_contact"
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "lesson.materials"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "$ref": "#/$defs/Catalog_material_ref"
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "platform.category"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "platform.packages"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "$ref": "#/$defs/Catalog_package"
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "platform.package_options"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "$ref": "#/$defs/Catalog_add_option"
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "platform.keywords"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "platform.qa"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "$ref": "#/$defs/Catalog_qa"
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "platform.pre_work_questions"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "$ref": "#/$defs/Catalog_qa"
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "platform.time_ranges"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "$ref": "#/$defs/Catalog_time_range"
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "platform.operation_mode"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "platform.approval_message"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "platform.notice"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "platform.tutor_channel"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/Catalog_tutor_channel"
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "platform.contact_hours"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "$ref": "#/$defs/Catalog_time_range"
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "platform.staff_count"
+                  },
+                  "value": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "platform.service_kind"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "verified_question_id"
+                  },
+                  "value": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "array",
+                      "minItems": 0,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "platform.profile_title"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "platform.price_history_visible"
+                  },
+                  "value": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "platform.verified_age_visible"
+                  },
+                  "value": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "platform.field_kind"
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "platform.notification"
+                  },
+                  "value": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "platform.search_visible"
+                  },
+                  "value": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "platform.trackback"
+                  },
+                  "value": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "platform.publication"
+                  },
+                  "value": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "platform.curriculum_packages"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "$ref": "#/$defs/Catalog_curriculum_package"
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              },
+              {
+                "properties": {
+                  "field_key": {
+                    "const": "platform.portfolio_items"
+                  },
+                  "value": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "$ref": "#/$defs/Catalog_portfolio_item"
+                    }
+                  }
+                },
+                "required": [
+                  "field_key"
+                ]
+              }
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "value"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "ComparisonItem": {
+      "type": "object",
+      "properties": {
+        "after": {
+          "$ref": "#/$defs/PlannedValue"
+        },
+        "before": {
+          "$ref": "#/$defs/ConfirmedFact"
+        },
+        "change": {
+          "type": "string",
+          "enum": [
+            "SAME",
+            "DIFFERENT",
+            "UNKNOWN"
+          ]
+        },
+        "comparison_rule_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "after",
+        "change"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "change": {
+                "enum": [
+                  "SAME",
+                  "DIFFERENT"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "before",
+              "comparison_rule_ref"
+            ]
+          },
+          "else": {
+            "required": [
+              "reason_code"
+            ]
+          }
+        }
+      ]
+    },
+    "ComparisonProjection": {
+      "type": "object",
+      "properties": {
+        "prep_token": {
+          "$ref": "#/$defs/UUID"
+        },
+        "target_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "binding_token": {
+          "$ref": "#/$defs/UUID"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ComparisonItem"
+          },
+          "minItems": 1
+        },
+        "shared_impact_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UUID"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "prep_token",
+        "target_id",
+        "binding_token",
+        "items",
+        "shared_impact_refs"
+      ],
+      "additionalProperties": false
+    },
+    "GoalItem": {
+      "type": "object",
+      "properties": {
+        "work_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "goal_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "phase": {
+          "type": "string",
+          "enum": [
+            "PREPARING",
+            "ACCEPTED",
+            "EXECUTING",
+            "VERIFYING",
+            "ENDED"
+          ]
+        },
+        "accepted": {
+          "type": "boolean"
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "UNDETERMINED",
+            "CONFIRMED",
+            "FAILED",
+            "UNKNOWN",
+            "NOT_REACHED"
+          ]
+        }
+      },
+      "required": [
+        "work_id",
+        "goal_id",
+        "phase",
+        "accepted"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "accepted": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "phase": {
+                "type": "string",
+                "enum": [
+                  "PREPARING",
+                  "ENDED"
+                ]
+              }
+            },
+            "not": {
+              "required": [
+                "result"
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "result"
+            ],
+            "properties": {
+              "phase": {
+                "type": "string",
+                "enum": [
+                  "ACCEPTED",
+                  "EXECUTING",
+                  "VERIFYING",
+                  "ENDED"
+                ]
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "phase": {
+                      "const": "ENDED"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "result": {
+                      "type": "string",
+                      "enum": [
+                        "CONFIRMED",
+                        "FAILED",
+                        "UNKNOWN",
+                        "NOT_REACHED"
+                      ]
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "result": {
+                      "const": "UNDETERMINED"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "GoalSummary": {
+      "type": "object",
+      "properties": {
+        "accepted_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "running_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "terminal_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "not_accepted_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "all_accepted_terminal": {
+          "type": "boolean"
+        },
+        "verdict_counts": {
+          "type": "object",
+          "properties": {
+            "confirmed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "failed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "unknown": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "not_reached": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "confirmed",
+            "failed",
+            "unknown",
+            "not_reached"
+          ],
+          "additionalProperties": false
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GoalItem"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "accepted_count",
+        "running_count",
+        "terminal_count",
+        "not_accepted_count",
+        "all_accepted_terminal",
+        "verdict_counts",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "Catalog_credential": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "SECONDARY_EDUCATION",
+            "EDUCATION",
+            "TRAINING",
+            "EXPERIENCE",
+            "QUALIFICATION",
+            "OTHER_VERIFIED"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "organization": {
+          "type": "string",
+          "minLength": 1
+        },
+        "period": {
+          "type": "string",
+          "minLength": 1
+        },
+        "proof_refs": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/Catalog_material_ref"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "Catalog_location": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "ONLINE",
+            "OFFLINE",
+            "BOTH",
+            "OTHER_VERIFIED"
+          ]
+        },
+        "region": {
+          "type": "string",
+          "minLength": 1
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1
+        },
+        "address": {
+          "type": "string",
+          "minLength": 1
+        },
+        "radius_m": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "publish_address": {
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Catalog_contact": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "WEBSITE",
+            "PHONE",
+            "FAX",
+            "SOCIAL",
+            "OTHER_VERIFIED"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "publish": {
+          "type": "boolean"
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/UUID"
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "Catalog_curriculum_item": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "materials": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/Catalog_material_ref"
+          }
+        }
+      },
+      "required": [
+        "position",
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "Catalog_price": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "KRW"
+          ]
+        },
+        "basis": {
+          "type": "string",
+          "enum": [
+            "PACKAGE",
+            "PER_SESSION",
+            "PER_HOUR",
+            "OTHER_VERIFIED",
+            "UNSPECIFIED"
+          ]
+        },
+        "sessions": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "minutes_per_session": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "tax": {
+          "type": "string",
+          "enum": [
+            "INCLUDED",
+            "EXCLUDED",
+            "UNKNOWN"
+          ]
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Catalog_delivery": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recruitment": {
+          "type": "string",
+          "minLength": 1
+        },
+        "participants_min": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "participants_max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Catalog_material_ref": {
+      "type": "object",
+      "properties": {
+        "material_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "public_url": {
+          "$ref": "#/$defs/PublicLocator"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "PROFILE",
+            "LISTING_MAIN",
+            "LISTING_DETAIL",
+            "THUMBNAIL",
+            "BODY_IMAGE",
+            "VIDEO",
+            "PORTFOLIO",
+            "CREDENTIAL_PROOF",
+            "CURRICULUM",
+            "BACKGROUND",
+            "OTHER_VERIFIED"
+          ]
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1
+        },
+        "publication_evidence_id": {
+          "$ref": "#/$defs/UUID"
+        }
+      },
+      "required": [
+        "role",
+        "position"
+      ],
+      "additionalProperties": false
+    },
+    "Catalog_observed_price": {
+      "type": "object",
+      "properties": {
+        "display": {
+          "type": "string",
+          "minLength": 1
+        },
+        "amount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "KRW"
+          ]
+        },
+        "basis": {
+          "type": "string",
+          "enum": [
+            "PACKAGE",
+            "PER_SESSION",
+            "PER_HOUR",
+            "OTHER_VERIFIED",
+            "UNSPECIFIED"
+          ]
+        },
+        "sessions": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "display"
+      ],
+      "additionalProperties": false
+    },
+    "Catalog_observed_media": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": [
+            "PROFILE",
+            "LISTING_MAIN",
+            "LISTING_DETAIL",
+            "THUMBNAIL",
+            "BODY_IMAGE",
+            "VIDEO",
+            "PORTFOLIO",
+            "CREDENTIAL_PROOF",
+            "CURRICULUM",
+            "BACKGROUND",
+            "OTHER_VERIFIED"
+          ]
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "public_url": {
+          "$ref": "#/$defs/PublicLocator"
+        },
+        "display_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "role"
+      ],
+      "additionalProperties": false
+    },
+    "Catalog_observed_credential": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "SECONDARY_EDUCATION",
+            "EDUCATION",
+            "TRAINING",
+            "EXPERIENCE",
+            "QUALIFICATION",
+            "OTHER_VERIFIED"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "organization": {
+          "type": "string",
+          "minLength": 1
+        },
+        "period": {
+          "type": "string",
+          "minLength": 1
+        },
+        "proof_display": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/Catalog_observed_media"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "Catalog_qa": {
+      "type": "object",
+      "properties": {
+        "question_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1
+        },
+        "answer": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Catalog_prerequisite": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "MEMBER_TYPE",
+            "EXPERT_PROFILE",
+            "VERIFICATION",
+            "SETTLEMENT",
+            "OTHER_VERIFIED"
+          ]
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "SATISFIED",
+            "NOT_SATISFIED",
+            "UNKNOWN"
+          ]
+        },
+        "display_code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/UUID"
+        }
+      },
+      "required": [
+        "kind",
+        "verdict",
+        "evidence_id"
+      ],
+      "additionalProperties": false
+    },
+    "Catalog_package": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "price": {
+          "$ref": "#/$defs/Catalog_price"
+        },
+        "work_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "revision_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "inclusions": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "options": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/Catalog_add_option"
+          }
+        }
+      },
+      "required": [
+        "key"
+      ],
+      "additionalProperties": false
+    },
+    "Catalog_add_option": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "FAST_WORK",
+            "ADDITIONAL_REVISION",
+            "EXTRA_SESSION_MINUTES",
+            "EXTRA_SESSION_COUNT",
+            "MATERIAL_COST",
+            "ROOM_HOURS",
+            "CUSTOM"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "MINUTE",
+            "SESSION",
+            "DAY",
+            "HOUR",
+            "COUNT",
+            "NONE"
+          ]
+        },
+        "price": {
+          "$ref": "#/$defs/Catalog_price"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "Catalog_time_range": {
+      "type": "object",
+      "properties": {
+        "day": {
+          "type": "string",
+          "minLength": 1
+        },
+        "start": {
+          "type": "string",
+          "minLength": 1
+        },
+        "end": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "timezone"
+      ],
+      "additionalProperties": false
+    },
+    "Catalog_tutor_channel": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "search_terms": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "location": {
+          "$ref": "#/$defs/Catalog_location"
+        },
+        "background": {
+          "$ref": "#/$defs/Catalog_material_ref"
+        },
+        "visibility": {
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Catalog_curriculum_package": {
+      "type": "object",
+      "properties": {
+        "curriculum_position": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "price": {
+          "$ref": "#/$defs/Catalog_price"
+        }
+      },
+      "required": [
+        "curriculum_position",
+        "price"
+      ],
+      "additionalProperties": false
+    },
+    "Catalog_portfolio_item": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "materials": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/Catalog_material_ref"
+          }
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "position",
+        "materials"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

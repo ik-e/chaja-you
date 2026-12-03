@@ -1,0 +1,2698 @@
+{
+  "schema_version": 1,
+  "id": "R02-DATA-DB-DETAIL-20261130",
+  "kind": "research",
+  "status": "R02 상세 설계 후보 · 인터페이스 ACK 대기",
+  "owner": "R02",
+  "date": "2026-11-30",
+  "title": "R02 데이터 사전·DB·정보 준비 상세 설계",
+  "inputs": {
+    "existing_commit": "4e9e00720a09627fce206432e012a3c96802fedd",
+    "existing_path": "docs/artifacts/planning/lesson-registration-20261126/integrated/db-physical-v5.3.json",
+    "baseline_commit": "bffd3000391f3174d21fcf519d3f4d12ef1e8e4a",
+    "product_code_evidence": {
+      "schema": "product/lesson-registration/src/lesson_registration/app/store/schema.sql",
+      "transaction": "product/lesson-registration/src/lesson_registration/app/store/db.py",
+      "retry": "product/lesson-registration/src/lesson_registration/app/store/coordinator_store.py",
+      "error": "product/lesson-registration/src/lesson_registration/app/errors.py"
+    }
+  },
+  "outputs": {
+    "reused_tables": [
+      {
+        "name": "users",
+        "label": "소유자",
+        "role": "사용자별 레슨 및 외부 관리 정보 격리, 본인 재확인·권리 제한. 로그인 자체는 인증 서비스.",
+        "fields": [
+          {
+            "table": "users",
+            "field": "id",
+            "postgres_type": "uuid",
+            "nullable_candidate": false,
+            "pk": true,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "users",
+            "field": "issuer",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "users",
+            "field": "subject",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "users",
+            "field": "state",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "users",
+            "field": "retired_at",
+            "postgres_type": "timestamptz",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          }
+        ],
+        "integrity": [
+          "UNIQUE(issuer,subject); 제공자가 검증한 식별자만 수락; 삭제/보존 정책은 미확정",
+          "issuer/subject는 인증 공급자 결정 후 자체 안정 주체 키로 대체 가능. 사용자 ID와 인증 주체를 동일시하지 않음."
+        ],
+        "integrity_overrides": [
+          "가입일 필드 제외, 인증 주체 upsert로 재시도 복구."
+        ]
+      },
+      {
+        "name": "sources",
+        "label": "레슨 원본",
+        "role": "한 강사가 레슨 종류마다 독립 원본 ID를 갖고 최신 원문/정규 사실 및 필요 현재 draft를 저장.",
+        "fields": [
+          {
+            "table": "sources",
+            "field": "id",
+            "postgres_type": "uuid",
+            "nullable_candidate": false,
+            "pk": true,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "sources",
+            "field": "owner_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": "users",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "sources",
+            "field": "content",
+            "postgres_type": "jsonb",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "sources",
+            "field": "revision",
+            "postgres_type": "integer",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": null,
+            "condition": "첫 임시저장부터 레슨 존재. 확정 전 NULL, 이후 양수"
+          },
+          {
+            "table": "sources",
+            "field": "state",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "sources",
+            "field": "updated_at",
+            "postgres_type": "timestamptz",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "sources",
+            "field": "last_generation",
+            "postgres_type": "bigint",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "초안 세대 단조 증가, 재사용 금지"
+          }
+        ],
+        "integrity": [
+          "첫 임시저장과 같은 트랜잭션에서 레슨과 첫 열린 초안 저장. revision NULL은 API Draft.base_revision 0에 대응.",
+          "최신 포인터 (id, revision)은 같은 레슨 확정본 참조. 포인터 변경과 revision 및 영수증 기록은 원자 처리."
+        ],
+        "integrity_overrides": []
+      },
+      {
+        "name": "assets",
+        "label": "원본 첨부 자료",
+        "role": "파일 식별/digest, 저장 위치와 권리 상태. 파일 바이너리는 object storage 후보.",
+        "fields": [
+          {
+            "table": "assets",
+            "field": "id",
+            "postgres_type": "uuid",
+            "nullable_candidate": false,
+            "pk": true,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "assets",
+            "field": "source_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": "sources",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "assets",
+            "field": "storage_key",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "assets",
+            "field": "digest",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "assets",
+            "field": "media_type",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "assets",
+            "field": "size_bytes",
+            "postgres_type": "bigint",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "assets",
+            "field": "rights_state",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "assets",
+            "field": "rights_detail",
+            "postgres_type": "jsonb",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "assets",
+            "field": "created_at",
+            "postgres_type": "timestamptz",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          }
+        ],
+        "integrity": [
+          "파일 변경은 새 ID; content/draft의 첨부 목록은 해당 source의 asset만 참조(역참조 검사 포함); 현재 사용 역할/순서는 content.attachments에만 기록; 승인 plan에는 필요한 asset ID·digest·사용 범위를 고정; 권리 철회 시 새 사용 제한; 현재 원본에서 제거해도 아직 필요한 승인/실행 참조를 임의 삭제하지 않음; 실제 보존/삭제 정책 별도"
+        ],
+        "integrity_overrides": []
+      },
+      {
+        "name": "platform_accounts",
+        "label": "외부 관리 계정",
+        "role": "어떤 강사가 어떤 플랫폼의 확인된 계정을 관리하는지. 토큰·비밀번호·쿠키 아님.",
+        "fields": [
+          {
+            "table": "platform_accounts",
+            "field": "id",
+            "postgres_type": "uuid",
+            "nullable_candidate": false,
+            "pk": true,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "platform_accounts",
+            "field": "owner_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": "users",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "platform_accounts",
+            "field": "platform_key",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "platform_accounts",
+            "field": "environment",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "platform_accounts",
+            "field": "identity_namespace",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "platform_accounts",
+            "field": "native_account_key",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "platform_accounts",
+            "field": "management_state",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          }
+        ],
+        "integrity": [
+          "UNIQUE(owner_id,environment,platform_key,identity_namespace,native_account_key); 연결 해제 시 기존 접근 문맥 차단 및 폐기 의무 기록; 재연결로 옛 접근 문맥을 활성화하지 않음; 관리 연결≠실제 접근 권한; 쿠키/비밀번호/토큰 없음; owner별 관리 연결 고유성과 경합 범위는 별개. 전역 정규 계정 key=(environment,platform_key,identity_namespace,native_account_key); 동일 key의 활성 연결은 최대 1 owner; 이전 owner의 비활성 anchor와 미해결 효과도 같은 잠금/한도 claim을 공유하며 다른 owner 데이터 공개·권한 부여 아님. 정규 식별 불명은 실행 보류.",
+          "management_state=unlinked/linked/retired. 업무 인증 확인만으로 linked 변경 금지. 사용 허용·필요가 검증된 최소 식별 anchor와 proof만 기록; 관리 연결 목록은 linked만. owner별 연결 고유성 및 전역 정규 키 경합 분리. 실제 계정 식별 정보 저장 허용 불명 시 해당 외부 업무 hold."
+        ],
+        "integrity_overrides": [
+          "활성 정규 계정 linked 1 owner 정책 추가; 권한·전역 claim은 기존 별도 관리."
+        ]
+      },
+      {
+        "name": "platform_objects",
+        "label": "외부 등록물/공유 객체",
+        "role": "확인된 상품·클래스·게시물·프로필·서비스 관계의 식별, 필요한 parent 관계. 개별 관리 등록물의 현재 원본 연결을 nullable FK로 보유.",
+        "fields": [
+          {
+            "table": "platform_objects",
+            "field": "id",
+            "postgres_type": "uuid",
+            "nullable_candidate": false,
+            "pk": true,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "platform_objects",
+            "field": "account_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": "platform_accounts",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "platform_objects",
+            "field": "parent_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": "platform_objects",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "platform_objects",
+            "field": "kind",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "platform_objects",
+            "field": "identity_namespace",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "platform_objects",
+            "field": "native_object_key",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "platform_objects",
+            "field": "locator",
+            "postgres_type": "jsonb",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "platform_objects",
+            "field": "source_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": "sources",
+            "condition": "approved_candidate_physical_test_pending"
+          }
+        ],
+        "integrity": [
+          "UNIQUE(account_id,kind,identity_namespace,native_object_key); 부모 동일 계정, cycle 금지; 확인 전 후보는 target.plan에만 보존; URL/표시명/순서만으로 정확 식별 가정 금지; 현재 외부 상태는 history 적격 관측에서 조회",
+          "계정·객체의 마지막 식별 검증 시각은 적격 identity history에서 계산. 검증 근거를 함께 원자 기록하며 필요 참조보다 먼저 폐기하지 않는다.",
+          "platform_objects.source_id nullable FK sources가 현재 관리 연결의 단일 정본. 동일 owner 및 정확 객체/권한·환경 확인; 다른 원본에 이미 연결된 객체를 암묵적으로 덮어쓰기 금지.",
+          "공통 프로필·계정 단위 공유 객체는 원본에 직접 연결하지 않는다. 확인된 계정/상하위 객체 관계로 영향 범위를 판정한다. 개별 레슨 객체 정확 식별 불명은 해당 업무 hold; 동일 원본이 동일 클래스라는 추정 금지.",
+          "링크/해제/재연결은 내부 효과만. 정확 객체/원본/현재 연결 세대(최신 적격 binding event ID; 연결 이력 없는 최초 객체는 명시 최초 표지) 확인. 객체 잠금에서 동일 키 영수증 확인을 우선하고, source_id CAS + 최신 binding event append + command receipt를 원자 기록. 해제는 NULL; 객체/실제 글 삭제 없음.",
+          "해제·재연결 후 지연된 이전 명령은 새 연결 사건 ID와 불일치하면 거절. 동일 key/digest는 기존 영수증 반환; 현재 연결이 같아도 자동 재처리하지 않는다. 사건 ID는 독립 링크 행을 대체; 현재 guard에 필요한 최신 사건은 참조/보존 의무 해소 전 삭제 금지.",
+          "등록 완료 후 자동 연결은 정확 객체와 승인 원본이 확인되고 여전히 연결 가능한 상태이며 기존 연결/권리·보존·미해결 명령과 충돌하지 않을 때만; 늦은 결과가 명시 해제 또는 다른 연결을 덮어쓰지 않음. 미확정/충돌은 내부 연결 보류하고 외부 효과 증거는 유지.",
+          "원본 retire/삭제와 연결 해제를 구분하며 기존 승인·효과·자료 참조 및 보존 근거 보호. 실제 물리 삭제/익명화 전 정확 참조 확인. 과거 전체 원본 또는 인증 비밀 저장 없음."
+        ],
+        "integrity_overrides": []
+      },
+      {
+        "name": "work_requests",
+        "label": "업무 묶음",
+        "role": "최초 선택한 플랫폼 묶음, 원본 revision, 정확한 대상별 승인안 digest, 논리 내용/범위 승인 및 수락 시각.",
+        "fields": [
+          {
+            "table": "work_requests",
+            "field": "id",
+            "postgres_type": "uuid",
+            "nullable_candidate": false,
+            "pk": true,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "work_requests",
+            "field": "owner_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": "users",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "work_requests",
+            "field": "source_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": "sources",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "work_requests",
+            "field": "source_revision",
+            "postgres_type": "integer",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "work_requests",
+            "field": "environment",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "work_requests",
+            "field": "selection_revision",
+            "postgres_type": "integer",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "work_requests",
+            "field": "approval_state",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "work_requests",
+            "field": "approval",
+            "postgres_type": "jsonb",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "work_requests",
+            "field": "created_at",
+            "postgres_type": "timestamptz",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "work_requests",
+            "field": "accepted_at",
+            "postgres_type": "timestamptz",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          }
+        ],
+        "integrity": [
+          "전체 선택 대상의 처분과 plan은 work_targets가 정본; approval에 동일 입력값 반복 저장 안 함; 양 승인+정확한 target 집합/plan digest+command receipt를 원자 수락; 0 ready면 쓰기 수락 없음; 동결 후 선택/승인 변경 금지; 미수락 원본 변경은 revision 갱신 후 준비 재검증; 읽기/내부 업무는 쓰기 승인 요구하지 않음",
+          "AX08 approval_state none/presented/invalidated/frozen. 승인 전 검토안 바뀌면 invalidated/새 선택 revision. 종료 여부는 수락 대상 lifecycle 전부 ended에서 유도; 수락 0인 경우 실행/실행종료로 표시하지 않는다. 읽기/내부 업무는 승인 없음과 수락/종료 구분."
+        ],
+        "integrity_overrides": []
+      },
+      {
+        "name": "work_targets",
+        "label": "플랫폼별 업무",
+        "role": "업무 유형·대상·입력안·오류·준비 상태·수락 이후 동결된 필요한 계획·개별 종료.",
+        "fields": [
+          {
+            "table": "work_targets",
+            "field": "id",
+            "postgres_type": "uuid",
+            "nullable_candidate": false,
+            "pk": true,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "work_targets",
+            "field": "request_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": "work_requests",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "work_targets",
+            "field": "platform_key",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "work_targets",
+            "field": "operation_key",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "work_targets",
+            "field": "account_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": "platform_accounts",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "work_targets",
+            "field": "object_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": "platform_objects",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "work_targets",
+            "field": "prior_target_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": "work_targets",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "work_targets",
+            "field": "prepared_source_revision",
+            "postgres_type": "integer",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "work_targets",
+            "field": "prep_generation",
+            "postgres_type": "integer",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "work_targets",
+            "field": "prep_state",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "work_targets",
+            "field": "profile_ref",
+            "postgres_type": "text",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "work_targets",
+            "field": "plan",
+            "postgres_type": "jsonb",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "work_targets",
+            "field": "lifecycle",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "work_targets",
+            "field": "ended_at",
+            "postgres_type": "timestamptz",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          }
+        ],
+        "integrity": [
+          "정확 target.id 및 선택 의도 중복 검사; source revision/계정/객체/owner/env 정합; 미확인 후보는 plan 안에만, 정확 binding 전 쓰기 금지; 승인 전 stale 조건 검사, 승인 후 필요한 입력/자료만 freeze; 새 변경/재심사/갱신은 새 대상/새 승인; 결과 객체는 effects.object_id와 history에서 유도",
+          "선택 시 안정 target.id를 발급하고 준비 command와 함께 중복 없는 정확 의도를 검증. 수락 전 표시 처분은 prep_state로 계산; 수락 target은 consumed+lifecycle!=not_accepted, 수락 안 된 선택은 held/excluded로 고정. frozen 후 selection 및 plan 변경 금지. 후속 신규 의도는 새 target/필요 승인; 기존 held를 실패로 변환하지 않음.",
+          "SW-29 등록 후 연결은 현재 원본/권한 및 객체 binding guard가 유효할 때만. 기존 명시 해제·다른 연결을 늦은 외부 결과로 덮어쓰지 않고, 충돌 시 연결 보류 및 확인 효과 보존."
+        ],
+        "integrity_overrides": []
+      },
+      {
+        "name": "commands",
+        "label": "내부 명령 영수증",
+        "role": "저장·연결·해제·수락·권리 요청 등 동일 명령 key/digest/결과.",
+        "fields": [
+          {
+            "table": "commands",
+            "field": "id",
+            "postgres_type": "uuid",
+            "nullable_candidate": false,
+            "pk": true,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "commands",
+            "field": "owner_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": "users",
+            "condition": "approved_candidate_physical_test_pending",
+            "decision": "authenticated verified owner mandatory; enrollment handled by verified issuer/subject upsert"
+          },
+          {
+            "table": "commands",
+            "field": "kind",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "commands",
+            "field": "request_key",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "commands",
+            "field": "request_digest",
+            "postgres_type": "text",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "commands",
+            "field": "state",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "commands",
+            "field": "receipt_ref",
+            "postgres_type": "jsonb",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "commands",
+            "field": "created_at",
+            "postgres_type": "timestamptz",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "commands",
+            "field": "confirmed_at",
+            "postgres_type": "timestamptz",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "commands",
+            "field": "source_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": "sources",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "commands",
+            "field": "work_request_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": "work_requests",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "commands",
+            "field": "scope",
+            "postgres_type": "jsonb",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "commands",
+            "field": "expires_at",
+            "postgres_type": "timestamptz",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": null,
+            "condition": "reserved만 NULL"
+          }
+        ],
+        "integrity": [
+          "UNIQUE(owner_id,kind,request_key). 상태는 reserved/committed/rejected/expired.",
+          "reserved만 confirmed_at/expires_at NULL. 나머지는 두 시각 필수, expires_at=confirmed_at+30일.",
+          "request_digest는 expired에서만 NULL. receipt_ref는 committed/rejected에서 값 필수, reserved/expired는 NULL.",
+          "scope/source_id는 선택값이며 expired에서 NULL. 정리 후 키·상태 및 created_at/confirmed_at/expires_at 유지.",
+          "expires_at <= now 즉시 조회·재전송에 410, 추가 쓰기 0회. 정리와 재전송을 같은 키의 트랜잭션 경계에서 조정. reserved는 지연 커밋 위험이 해소될 때까지 보존."
+        ],
+        "integrity_overrides": [
+          "인증 완료 후 owner_id NOT NULL. 가입 전 명령 없음. UNIQUE(owner_id,kind,request_key)."
+        ]
+      },
+      {
+        "name": "access_contexts",
+        "label": "업무 한정 인증 문맥",
+        "role": "정확 owner·플랫폼·기대/확인 계정·호출 문맥 generation·목적·권한·만료·폐기 의무. 비밀 없음.",
+        "fields": [
+          {
+            "table": "access_contexts",
+            "field": "id",
+            "postgres_type": "uuid",
+            "nullable_candidate": false,
+            "pk": true,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "access_contexts",
+            "field": "owner_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": "users",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "access_contexts",
+            "field": "target_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": "work_targets",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "access_contexts",
+            "field": "platform_key",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "access_contexts",
+            "field": "expected_account_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": "platform_accounts",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "access_contexts",
+            "field": "verified_account_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": "platform_accounts",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "access_contexts",
+            "field": "purpose",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "access_contexts",
+            "field": "state",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "access_contexts",
+            "field": "scope",
+            "postgres_type": "jsonb",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "access_contexts",
+            "field": "expires_at",
+            "postgres_type": "timestamptz",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "access_contexts",
+            "field": "blocked_at",
+            "postgres_type": "timestamptz",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "access_contexts",
+            "field": "cleanup",
+            "postgres_type": "jsonb",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "access_contexts",
+            "field": "context_key",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "access_contexts",
+            "field": "generation",
+            "postgres_type": "integer",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "access_contexts",
+            "field": "environment",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          }
+        ],
+        "integrity": [
+          "접근 ID 및 state로 이전 문맥 차단(재활성화 금지); 기대 계정·실제 계정 일치, 목적/범위/만료/권한 매번 검사; 차단과 폐기 의무 원자 기록; 이전 폐기 불명은 새 인증으로 해소되지 않음; 자원 식별자는 비밀 아닌 메타만; 인증 비밀 저장 금지",
+          "UNIQUE(owner_id,context_key,generation); 새 문맥의 현재성은 해당 문맥 단위로 원자 확인. 동일 문맥의 이전 generation은 새 접근 불가. 별도 독립 문맥은 유지. blocked 및 cleanup 상태는 분리; ID·metadata 외 credential 금지.",
+          "environment 필수, target/기대·확인 계정과 일치 검사. 계정/대상이 아직 없어도 환경 확정. 새 context generation은 정규 문맥 단위 lock/CAS."
+        ],
+        "integrity_overrides": []
+      },
+      {
+        "name": "attempts",
+        "label": "외부 호출 시도",
+        "role": "하나의 읽기 또는 쓰기 호출의 목적·정확 대상·순서·상태/시각.",
+        "fields": [
+          {
+            "table": "attempts",
+            "field": "id",
+            "postgres_type": "uuid",
+            "nullable_candidate": false,
+            "pk": true,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "attempts",
+            "field": "target_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": "work_targets",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "attempts",
+            "field": "access_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": "access_contexts",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "attempts",
+            "field": "object_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": "platform_objects",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "attempts",
+            "field": "kind",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "attempts",
+            "field": "purpose_key",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "attempts",
+            "field": "scope",
+            "postgres_type": "jsonb",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "attempts",
+            "field": "sequence_no",
+            "postgres_type": "bigint",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "attempts",
+            "field": "state",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "attempts",
+            "field": "requested_at",
+            "postgres_type": "timestamptz",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "attempts",
+            "field": "started_at",
+            "postgres_type": "timestamptz",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "attempts",
+            "field": "finished_at",
+            "postgres_type": "timestamptz",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "attempts",
+            "field": "failure_reason",
+            "postgres_type": "text",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          }
+        ],
+        "integrity": [
+          "PRIMARY KEY(id), 예약 전 안정 ID; kind별 CHECK 및 목적/owner/env/account/target 일치; write는 target 필수, 승인된 효과 전체를 reserve하고 시작 상태 CAS로 같은 시도 일회 시작; read는 정확 목적/범위/순번 및 권한 검증, effect 확인 목적은 scope의 적격 effect 참조로 제한; 관측 결과 history append; read/write 결과를 외부 효과 성공으로 해석하지 않음"
+        ],
+        "integrity_overrides": []
+      },
+      {
+        "name": "effects",
+        "label": "외부 변경 효과",
+        "role": "개별 변경의 승인 의도·정확 scope·복수 경합 claim·미시도/예약/진행/확인/불명/분쟁.",
+        "fields": [
+          {
+            "table": "effects",
+            "field": "id",
+            "postgres_type": "uuid",
+            "nullable_candidate": false,
+            "pk": true,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "effects",
+            "field": "target_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": "work_targets",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "effects",
+            "field": "attempt_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": "attempts",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "effects",
+            "field": "prior_effect_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": "effects",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "effects",
+            "field": "rule_key",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "effects",
+            "field": "logical_effect_key",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "effects",
+            "field": "intent_digest",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "effects",
+            "field": "root_key",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "effects",
+            "field": "scope_path",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "effects",
+            "field": "object_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": "platform_objects",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "effects",
+            "field": "required",
+            "postgres_type": "boolean",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "effects",
+            "field": "state",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "effects",
+            "field": "disputed",
+            "postgres_type": "boolean",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "effects",
+            "field": "updated_at",
+            "postgres_type": "timestamptz",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "effects",
+            "field": "claims",
+            "postgres_type": "jsonb",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          }
+        ],
+        "integrity": [
+          "대상 내 동일 효과 후보 중복 금지; attempt는 같은 target의 write, 여러 effects가 같은 attempt에 연결 가능; 정규 외부 계정 키를 통한 전역 잠금 하 모든 활성/불명/분쟁 효과 및 slot→확인 객체 관계와 scope 겹침 검사·원자 reserve; unknown/disputed 지속 저장; 권한 차단 뒤 시작 금지; 종료 후 늦은 증거는 history로 판정 보완만; 확인/불명 동일 효과 반복 금지, 새 시도는 새 승인+안전한 미발생/미시도 또는 새 의도 및 미해결 경합 없음",
+          "claims는 종류별 schema(정규 account/정확 quota/기간 및 관측·예약 식별) 검증; 한 효과의 모든 scope/claim을 정규 계정 잠금 경계에서 동시에 획득. 최신 적격 관측에 이미 반영됐다는 증거 전 내부 미반영/불명 예약 보수적 포함. 외부 경합/이중 계상 판단 불가 시 hold; 내부 잠금만으로 외부 서버 한도 보장하지 않음. 동일 정규 계정의 모든 owner별 연결·관련 effects를 대상으로 조회/잠금/예약하며 owner_id 또는 내부 account_id를 quota key에 넣지 않는다. 총량 한도와 일일 한도는 종류별 기간을 구분하고 해당 요청의 모든 claim을 원자 획득한다.",
+          "root_key는 승인 시 고정; slot→실제 객체 전환은 object_id와 적격 binding 근거로 해석. 조회 시 두 범위를 함께 fence."
+        ],
+        "integrity_overrides": []
+      },
+      {
+        "name": "history",
+        "label": "최소 관측·증거·결과 원장",
+        "role": "독립 관측·결과·정확 정책/관계 근거·최소 오류/권리/폐기·품질 관측.",
+        "fields": [
+          {
+            "table": "history",
+            "field": "id",
+            "postgres_type": "uuid",
+            "nullable_candidate": false,
+            "pk": true,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "history",
+            "field": "owner_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": "users",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "history",
+            "field": "kind",
+            "postgres_type": "text",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "history",
+            "field": "target_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": "work_targets",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "history",
+            "field": "attempt_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": "attempts",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "history",
+            "field": "effect_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": "effects",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "history",
+            "field": "object_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": "platform_objects",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "history",
+            "field": "access_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": "access_contexts",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "history",
+            "field": "command_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": "commands",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "history",
+            "field": "version_no",
+            "postgres_type": "integer",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "history",
+            "field": "observed_at",
+            "postgres_type": "timestamptz",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "history",
+            "field": "recorded_at",
+            "postgres_type": "timestamptz",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "history",
+            "field": "payload",
+            "postgres_type": "jsonb",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "history",
+            "field": "proof_ids",
+            "postgres_type": "uuid[]",
+            "nullable_candidate": false,
+            "pk": false,
+            "fk_table": null,
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "history",
+            "field": "source_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": "sources",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "history",
+            "field": "account_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": "platform_accounts",
+            "condition": "approved_candidate_physical_test_pending"
+          },
+          {
+            "table": "history",
+            "field": "related_object_id",
+            "postgres_type": "uuid",
+            "nullable_candidate": true,
+            "pk": false,
+            "fk_table": "platform_objects",
+            "condition": "approved_candidate_physical_test_pending"
+          }
+        ],
+        "integrity": [
+          "append-only; kind별 필수 FK/값 검증; 동일 owner·대상·목적의 참조와 proof_ids 존재/적격/불변 검증(DB trigger 또는 등가 강제 검증, 실제 정책 검토); effect/result 판정 버전 원자 증가; response와 독립 observation 별개; 최신 조회 실패가 마지막 정상 관측을 삭제하지 않음; 과거 원본 전체/인증 비밀/불필요 원문 저장 안 함",
+          "kind별 typed FK 요구: source 권리 사건 source_id, quota 계정/범위와 시각, 관계 사건 양쪽 정확 object 또는 명시 신규 target+기존 object·정규 계산 scope·근거. 동일 owner/env/허용 범위 검증. 동일 원본/제목/가격만으로 동일 클래스 관계 생성 금지. 최신 관계 확인/철회/불명은 정확 scope 및 적격 증거로 판정; 관계 이벤트의 버전 증가/충돌 hold.",
+          "append-only는 업무 처리 중 임의 수정 금지이며 보존 기한 종료·권리 처리 시 합법적 삭제/익명화를 막는 요구 아님. JSON/배열 참조 검증 및 물리 삭제 계획은 실제 제약으로 후속 시험.",
+          "kind별 필요한 direct ref만 기록; target→request→source, attempt→access→account처럼 고정 경로로 안전 유도 가능한 동일 참조는 중복 저장하지 않음. 정규 scope는 kind + 검증된 typed 대상/관계/목적/정책 bucket 및 환경으로 계산; version 순번은 해당 scope 원자 증가. 표현식 인덱스/typed projection 검증. 조회 증거 경합/삭제와 proof_ids 무결성이 불충분하면 proof relation 별도 후보.",
+          "kind=management_binding: 정확 owner/source_id/object_id/command_id 또는 SW-29 승인 target/effect, action=link|unlink, 이전 binding event ref와 recorded_at. 한 object의 사건 순번/최신 적격 사건을 잠금에서 판정; 필요한 최신 guard/증거를 임의 폐기하지 않음. 해당 FK와 source_id의 상태 일치 검사. binding 사건으로만 현재 링크 식별하며 source_id가 현재 연결 정본."
+        ],
+        "integrity_overrides": []
+      }
+    ],
+    "new_tables": [
+      {
+        "name": "source_revisions",
+        "role": "레슨당 최신 확정본 최대 1건",
+        "fields": [
+          {
+            "name": "source_id",
+            "type": "uuid",
+            "nullable": false,
+            "meaning": "sources.id"
+          },
+          {
+            "name": "revision",
+            "type": "integer",
+            "nullable": false,
+            "meaning": "양수 확정 순번"
+          },
+          {
+            "name": "content",
+            "type": "jsonb",
+            "nullable": false,
+            "meaning": "스키마 버전과 단위를 포함한 정규 사실"
+          },
+          {
+            "name": "confirmed_at",
+            "type": "timestamptz",
+            "nullable": false,
+            "meaning": "DB에서 기록한 확정 시각"
+          },
+          {
+            "name": "command_id",
+            "type": "uuid",
+            "nullable": false,
+            "meaning": "확정을 만든 commands.id"
+          }
+        ],
+        "constraints": [
+          "PRIMARY KEY(source_id)",
+          "CHECK(revision > 0), 확정에서만 순번 증가",
+          "content는 JSON object",
+          "확정 저장 트랜잭션에서 동일 레슨의 최신 행을 교체"
+        ]
+      },
+      {
+        "name": "source_edits",
+        "role": "내부 신규·기존 편집과 임시저장",
+        "fields": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "nullable": false,
+            "meaning": "편집 세션 ID"
+          },
+          {
+            "name": "owner_id",
+            "type": "uuid",
+            "nullable": false,
+            "meaning": "users.id"
+          },
+          {
+            "name": "source_id",
+            "type": "uuid",
+            "nullable": false,
+            "meaning": "첫 임시저장부터 sources.id 필수"
+          },
+          {
+            "name": "base_revision",
+            "type": "integer",
+            "nullable": true,
+            "meaning": "기존 레슨 편집의 시작 확정본"
+          },
+          {
+            "name": "generation",
+            "type": "bigint",
+            "nullable": false,
+            "meaning": "수정 시 CAS에 사용하는 양수 세대"
+          },
+          {
+            "name": "content",
+            "type": "jsonb",
+            "nullable": false,
+            "meaning": "검증 전 입력과 자료 참조"
+          },
+          {
+            "name": "state",
+            "type": "text",
+            "nullable": false,
+            "meaning": "open/saved/discarded"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamptz",
+            "nullable": false,
+            "meaning": "최근 임시저장"
+          },
+          {
+            "name": "committed_source_id",
+            "type": "uuid",
+            "nullable": true,
+            "meaning": "확정 성공 결과"
+          },
+          {
+            "name": "committed_revision",
+            "type": "integer",
+            "nullable": true,
+            "meaning": "확정 성공 결과"
+          }
+        ],
+        "constraints": [
+          "PRIMARY KEY(id)",
+          "owner와 source 소유자 일치 Store 검증",
+          "saved이면 결과 source/revision 필수",
+          "source_id NOT NULL FK sources(id). base_revision만 미확정 시 NULL.",
+          "레슨당 열린 초안 최대 1건, partial UNIQUE(source_id) WHERE state=open.",
+          "base_revision과 committed_revision은 버전 번호 기록이며 과거 본문 FK는 두지 않는다."
+        ]
+      }
+    ],
+    "source_delta": [
+      "현행 SQLite sources는 불변 삽입 자료. 새 lesson 안정 ID와 확정 버전 저장은 신규 구조 및 이관 필요",
+      "기존 V5.3 sources.content/revision/draft는 설계 후보이며 제품 컬럼 아님",
+      "편집 초안·draft_generation·receipt expiry·conflicts는 신규 구현",
+      "논리 sources/source_edits/source_revisions는 제품 SQLite lessons/lesson_edits/lesson_revisions에 대응. 기존 H1 sources는 원문 저장. commands는 같은 이름."
+    ],
+    "transactions": [
+      {
+        "id": "R02-TX01",
+        "operation": "임시저장",
+        "steps": [
+          "인증 principal의 owner 확인",
+          "인증 owner+kind+request_key로 receipt/reserved 우선 조회. digest는 대상·기준 버전·초안 세대·정규화 요청 포함. 같으면 기존 영수증, 다르면 409 IDEMPOTENCY_CONFLICT, 처리 중이면 202 reserved",
+          "편집 행 잠금, open 상태와 expected_generation 검사",
+          "content 갱신과 generation 증가, receipt를 같은 트랜잭션에 기록"
+        ],
+        "conflict": "초안과 사용자 입력을 보존하고 최신 generation 재조회. 자동 덮어쓰기 없음"
+      },
+      {
+        "id": "R02-TX02",
+        "operation": "확정 저장",
+        "steps": [
+          "V5.3 TX00 잠금 순서 재사용, 관련 source/edit/command 키를 사전 확보",
+          "명령 키/정규 digest 우선 조회. 기존 확정 영수증은 반환하고 reserved는 조회로 이어감. 편집 owner/state/generation과 source 기준 revision 동시 검사",
+          "필수값·자료 권리·참조를 검증",
+          "이미 발급한 레슨 ID에 첫 확정 revision 1 또는 기존 revision+1 저장",
+          "레슨당 한 행인 최신 확정본 교체, sources 최신 포인터 및 edit saved 결과를 원자 기록",
+          "미수락 작업 중 영향 있는 준비값만 stale 표시, 수락된 승인값 보존",
+          "명령 receipt 기록 후 commit"
+        ],
+        "conflict": "base_revision과 draft_generation을 모두 검사한다. 실제 불일치 항목만 field/expected/current로 반환하고 전체 rollback한다. API는 409 STALE_REVISION을 구성하며 초안은 보존한다."
+      },
+      {
+        "id": "R02-TX03",
+        "operation": "준비 결과 저장",
+        "steps": [
+          "확정 source/revision과 정확 target, 규칙 버전, prep generation 조회",
+          "외부 변환·모델 호출은 DB 트랜잭션 밖에서 실행",
+          "저장 시 입력 fingerprint와 현재 generation 재검증",
+          "stale 응답 폐기, 적합한 응답만 target.plan 및 준비 상태 갱신"
+        ],
+        "conflict": "소비된 target와 승인된 plan 변경 불가"
+      },
+      {
+        "id": "R02-TX04",
+        "operation": "내부 삭제와 권리 삭제",
+        "steps": [
+          "owner 및 진행 요청·미해결 명령·효과·자료 역참조 조사",
+          "retired 전이와 새 사용 차단, 편집 폐기·연결 해제 사건 기록",
+          "보존 목적·기한·재검토 책임에 따라 개인정보 제거 후보 산정",
+          "전용 maintenance에서 FK/JSON/자료 참조를 함께 검증하고 삭제·익명화",
+          "파일·백업 정리는 별도 성공 증거 기록"
+        ],
+        "conflict": "retired와 물리 삭제 완료를 구분. 보존 기간 미결정은 완료 처리 금지"
+      }
+    ],
+    "migration": [
+      "현행 SQLite sources.previous_source_id의 이력을 정확 lesson lineage로 판정할 근거를 먼저 검사한다. 충돌·불명은 hold.",
+      "기존 작업의 source_revision이 seed에 없으면 과거 승인 snapshot과 해당 참조를 보존하고 legacy_unresolved로 기록한다. 과거 revision FK를 일괄 강제하지 않는다.",
+      "이관 전후 source별 소유자·최신 payload·revision·활성 편집·작업 승인값·미해결 효과 개수를 대조한다. 누락 또는 모순이면 해당 묶음 전환을 보류한다.",
+      "일회 이관은 migration key와 seed uniqueness로 재실행 가능하게 한다. 전환 전까지 기존 writer를 사용하고 전환 시 쓰기를 잠시 배제해 마지막 차이를 반영한다.",
+      "되돌리기는 새 writer 중지 후 최신 투영·receipt 대조부터 수행한다. 새로 생성된 revision·편집·승인 기록을 보존하며 과거 스키마로 단순 삭제하지 않는다."
+    ],
+    "indexes": [
+      "source_revisions(source_id,revision DESC)",
+      "source_edits(owner_id,updated_at DESC) WHERE state=open",
+      "source_edits(source_id) UNIQUE WHERE state=open AND source_id IS NOT NULL",
+      "sources(owner_id,state,updated_at DESC)"
+    ],
+    "preparation": {
+      "canonical_values": {
+        "price": {
+          "amount": 200000,
+          "currency": "KRW",
+          "basis": "package",
+          "sessions": 4,
+          "minutes_per_session": 50,
+          "participants": 1
+        },
+        "media": {
+          "asset_id": "synthetic-asset-1",
+          "purpose": "listing",
+          "visibility": "public",
+          "rights_state": "needs_confirmation"
+        }
+      },
+      "rules": [
+        "금액은 정수 원, 시간은 정수 분, 회차·인원은 양수",
+        "회당 환산 50000원은 파생값. 원래 200000원/4회 입력 보존",
+        "0원은 값으로 유지하고 플랫폼 최소금액 규칙으로 별도 오류 판정",
+        "지원 여부와 사실의 출처·확인일을 필드마다 연결",
+        "JSON 스키마 버전·규칙 버전 고정. 가격·단위·공유 영향 변경은 재준비"
+      ],
+      "result_fields": [
+        "input_fingerprint",
+        "source_revision",
+        "target_identity",
+        "rule_version",
+        "mapped_values",
+        "field_provenance",
+        "issues(code,field,reason,required_actor)",
+        "shared_impact",
+        "preparation_complete",
+        "execution_eligibility"
+      ]
+    },
+    "retention": [
+      "자료 파일 중복 제거는 owner 범위 안에서 digest로 검토. 다른 사용자의 자료 존재 노출 금지",
+      "비밀번호·OTP·인증 토큰 원문은 DB·history·JSON에 저장하지 않음",
+      "확정 명령 영수증 30일 보존. 미확정 명령은 지연 커밋 가능성이 해소될 때까지 기간을 넘어 보존",
+      "과거 확정본 본문을 누적하지 않는다. 수락 작업의 고정 입력과 반영 근거는 확정본 이력과 구분한다."
+    ],
+    "review_dependencies": [
+      "R03가 2개 관계 추가 및 Store 트랜잭션/이관안을 확인",
+      "R04가 단위·임시저장·이력 읽기 화면을 확인",
+      "R05가 정확 외부 필드 규격과 공유 영향 근거 제공",
+      "R01가 보존 기간·권리 삭제·외부 계정 연결 cardinality 결정"
+    ],
+    "validation_cases": [
+      {
+        "id": "DB-01",
+        "given": "revision=3, 열린 초안 1개, 두 요청이 같은 기준 버전·초안 세대를 사용",
+        "when": "서로 다른 명령 키로 동시에 확정",
+        "expected": "revision=4 및 확정 영수증 각 1개. 다른 요청은 409 STALE_REVISION. 두 번째 초안 생성 없음."
+      },
+      {
+        "id": "DB-02",
+        "given": "확정 commit 후 응답 유실",
+        "when": "같은 key/digest 재요청",
+        "expected": "기존 revision 및 receipt 반환, 새 revision 없음"
+      },
+      {
+        "id": "DB-03",
+        "given": "generation=5 편집에 generation=4 추출 응답",
+        "when": "늦은 응답 저장",
+        "expected": "현재 초안 유지, stale 응답 폐기"
+      },
+      {
+        "id": "DB-04",
+        "given": "수락된 target는 revision=2 고정",
+        "when": "source revision=3 확정",
+        "expected": "수락 plan=2 유지, 미수락 영향 target만 stale"
+      },
+      {
+        "id": "DB-05",
+        "given": "owner A의 source",
+        "when": "owner B가 revision/edit 조회 또는 저장",
+        "expected": "접근 거절, 대상 내용과 존재 여부 노출 방지"
+      },
+      {
+        "id": "DB-06",
+        "given": "source 관리 해제, 외부 object 존재",
+        "when": "내부 삭제",
+        "expected": "외부 삭제 호출 없음, 별도 연결 해제 사건 기록"
+      },
+      {
+        "id": "DB-07",
+        "given": "legacy 승인 revision=1, 현재 저장본=3",
+        "when": "이관",
+        "expected": "확인 가능한 revision=3만 seed, 승인 snapshot 유지, 1은 legacy 미해결 표시"
+      },
+      {
+        "id": "DB-08",
+        "given": "4회 20만 원",
+        "when": "회당 가격 변환",
+        "expected": "50000원, 총액·4회 근거 유지"
+      },
+      {
+        "id": "DB-09",
+        "given": "미해결 effect가 자료 참조",
+        "when": "권리 삭제 요청",
+        "expected": "신규 사용 차단, 보존 사유 검토 및 유지/제거 결과 기록"
+      },
+      {
+        "id": "DB-10",
+        "given": "기존 open 편집 존재",
+        "when": "두 번째 open 편집 생성",
+        "expected": "기존 편집 안내 또는 명시 종료 후 새 편집, 암묵 덮어쓰기 없음"
+      },
+      {
+        "id": "DB-11",
+        "given": "동일 owner+kind+request_key 및 동일 digest의 확정 영수증",
+        "when": "동일 요청 재시도",
+        "expected": "기존 command id/result ref와 영수증 반환, revision 추가 없음"
+      },
+      {
+        "id": "DB-12",
+        "given": "동일 owner+kind+request_key에 대상 또는 base_revision이 다른 요청",
+        "when": "저장 요청",
+        "expected": "409 IDEMPOTENCY_CONFLICT, 기존 결과 불변"
+      },
+      {
+        "id": "DB-13",
+        "given": "동일 키가 reserved로 처리 중",
+        "when": "재요청 또는 상태 조회",
+        "expected": "202 reserved 및 command id/state/result ref, 새 쓰기 없음"
+      },
+      {
+        "id": "DB-14",
+        "given": "확정 영수증 생성 30일 경과",
+        "when": "보존 정책 실행",
+        "expected": "확정 건은 정책에 따라 정리 가능. 미확정 건은 지연 가능성 해소 전 유지"
+      },
+      {
+        "id": "DB-15",
+        "given": "상태 조회가 빈 결과 또는 불명",
+        "when": "사용자가 재접속",
+        "expected": "조회만으로 새 쓰기를 허용하지 않음"
+      },
+      {
+        "id": "DB-16",
+        "given": "지연 커밋 가능성이 살아 있음",
+        "when": "no_commit_proven 전이 시도",
+        "expected": "전이 거절. 이전 쓰기 봉쇄와 미반영 증거가 모두 확인돼야 전이"
+      },
+      {
+        "id": "DB-17",
+        "given": "base_revision은 일치, draft_generation expected=7/current=8",
+        "when": "확정 저장",
+        "expected": "rollback 후 409 STALE_REVISION, conflicts에는 draft_generation만 포함, 초안 내용 보존"
+      },
+      {
+        "id": "DB-18",
+        "given": "base_revision과 draft_generation 모두 현재값과 다름",
+        "when": "확정 저장",
+        "expected": "rollback 후 409 STALE_REVISION, conflicts에 실제 불일치한 두 항목 포함, 새 revision 없음"
+      },
+      {
+        "id": "DB-19",
+        "given": "두 값 모두 일치, command receipt 미존재",
+        "when": "확정 저장",
+        "expected": "새 불변 revision·최신 참조·초안 확정·receipt가 단일 commit으로 기록"
+      },
+      {
+        "id": "DB-20",
+        "given": "현행 제품 schema.sql",
+        "when": "새 설계 적용 전 컬럼 대조",
+        "expected": "sources에 draft/content/revision 없음, jobs에 expires_at 없음 확인"
+      },
+      {
+        "id": "DB-21",
+        "given": "기존 jobs 동일 owner_ref/request_key",
+        "when": "request_digest 비교",
+        "expected": "기존 패턴 재사용 가능. 신규 확정 저장에도 같은 의미 계약 적용"
+      },
+      {
+        "id": "DB-22",
+        "given": "기존 AppError STALE_REVISION",
+        "when": "충돌 응답 생성",
+        "expected": "현행은 current_revision만 제공. conflicts와 draft_generation은 새 API/DB 구현 이후 제공"
+      }
+    ],
+    "r03_decision": {
+      "status": "R03 결정안 수용 · DB 적용 후보",
+      "identity": [
+        "authenticated_owner_id",
+        "command_kind",
+        "request_key"
+      ],
+      "digest_components": [
+        "exact_target_id",
+        "base_revision",
+        "draft_generation",
+        "normalized_request_payload"
+      ],
+      "same_key_same_digest": "기존 receipt 반환",
+      "same_key_different_digest": "409 IDEMPOTENCY_CONFLICT",
+      "processing": "202 reserved",
+      "confirmed_receipt_retention_days": 30,
+      "unresolved_retention": "지연 커밋 가능성이 해소될 때까지 30일 이후에도 보존",
+      "lookup": "인증 owner+kind+request_key로 command id/state/result ref 조회",
+      "no_commit_proven": "이전 쓰기 지연 커밋을 봉쇄하고 미반영을 입증한 경우에만 기록",
+      "lookup_absent_or_unknown": "새 쓰기 자동 허용 금지"
+    },
+    "r04_confirmation": {
+      "status": "14:39 R04 ACK. 신규 화면은 API 계약 확정 및 R01 구현 재개 승인 대기",
+      "accepted": [
+        "H8 우선 확인, 미접수 시 동일 키 복구",
+        "202 대기 종료 후 수동 조회, 새 키 금지",
+        "409 키 충돌 별도 안내",
+        "등록별 결과 유지 및 불명 등록만 조회",
+        "IF-07 R02-P04/P05/P06 동의, P08 범위는 R01 D09"
+      ],
+      "r02_recommendations": [
+        "R03 OpenAPI 결정: Receipt.confirmed_at 필수, 재조회 시 최초값 유지. STALE_REVISION.has_open_draft 필수, 소유권 검사 후 같은 잠금에서 산출. 410은 kind/expires_at 제공, lesson_id 항상 생략. 집계 판정 confirmed/unknown/not_reached. 수락 1건 이상이며 모두 종료일 때만 all_accepted_terminal=true.",
+        "판정 수는 종료된 수락 목표만 집계. 수락·실행 중·종료·미수락 수를 구분. 미수락 목표는 종료·판정에서 제외."
+      ]
+    },
+    "r03_stale_revision_contract": {
+      "status": "R03 동의 · API 적용 제안",
+      "code": "STALE_REVISION",
+      "http_status": 409,
+      "conflict_fields": [
+        "base_revision",
+        "draft_generation"
+      ],
+      "payload": "conflicts 배열에 실제 불일치 항목만 포함하고 각 항목은 field, expected, current를 제공",
+      "example": {
+        "code": "STALE_REVISION",
+        "conflicts": [
+          {
+            "field": "draft_generation",
+            "expected": 7,
+            "current": 8
+          }
+        ]
+      },
+      "save_transaction": "레슨 ID 유지. 기준 버전과 초안 세대 동시 검사 후 새 버전·최신 참조·초안 확정 처리·영수증 원자 기록",
+      "owner": "DB는 실제 충돌값 반환, R03 API는 409 오류 형성",
+      "ui_state": "R04 화면의 편집 내용 보존·비교 흐름 확인 대기"
+    },
+    "implementation_gap": {
+      "status": "R03 11:22 실제 제품 코드 대조 반영",
+      "reuse": [
+        "jobs UNIQUE(owner_ref,request_key)와 request_digest 비교 패턴",
+        "SQLite BEGIN IMMEDIATE 트랜잭션 경계"
+      ],
+      "new": [
+        "레슨 확정 버전 별도 테이블과 (lesson_id,revision) 유일 제약",
+        "편집 초안 저장 및 draft_generation 비교 축. 기존 sources에는 draft 컬럼 없음",
+        "확정 영수증 30일 보존과 410 COMMAND_RECEIPT_EXPIRED 및 만료 키 최소 기록. 기존 jobs에는 expires_at 없음",
+        "STALE_REVISION conflicts 다중 필드 응답. 기존 AppError는 current_revision 한 값만 반환"
+      ],
+      "note": "기존 sources는 source_id별 불변 삽입 자료. 과거 V5.3 설계 후보의 sources.content/revision/draft를 현행 제품 구현으로 취급하지 않음."
+    },
+    "r03_handoff": {
+      "basis": "docs/members/R03/workspace/test/2026-11-30_R03_API-DB_대응표.md",
+      "owner": "R03 SQLite Store/API 및 HTTP 검증",
+      "acceptance": [
+        "커밋 전 실패: latest=3, 초안 복구 가능, revision 4 및 확정 receipt 각 0",
+        "커밋 후 응답 유실: 같은 키로 revision 4 receipt 반환, 각각 1개",
+        "만료 경계와 정리·재전송 경합에서 410 및 쓰기 0",
+        "첫 초안 안정 ID 및 열린 초안 1건",
+        "실제 충돌 필드만 반환",
+        "목표 1개=등록 1건, A 성공 유지·B 불명만 조회"
+      ],
+      "proposal": "R03 수용(46c5359): 호출자가 신규 시도마다 소문자 UUID 1개 생성, 재전송에 재사용. 첫 임시저장 커밋에서 소유권 확정. 동일 키·다른 입력은 409 IDEMPOTENCY_CONFLICT, 내 기존 레슨 0/0은 409 STALE_REVISION, 타 소유자 ID는 존재를 노출하지 않는 404 소문자 UUID 형식 불일치는 400."
+    },
+    "registration_lesson_link": {
+      "status": "회의 기준에 맞춘 R02 설계. 종전 과거 버전 복합 참조에서 전환하며 R03 제품 적용은 후속.",
+      "fields": [
+        "lesson_id → 논리 sources.id",
+        "lesson_revision → 논리 work_targets.prepared_source_revision"
+      ],
+      "constraints": [
+        "제품 등록에는 두 값이 함께 존재하거나 둘 다 NULL. 새 레슨 기반 등록은 둘 다 필수.",
+        "등록 생성 시 준비에 사용한 확정 버전을 고정. 최신 버전과 달라져도 기존 등록 결과의 기준은 보존. 새 입력 승인은 새 준비 및 등록 경로 사용.",
+        "레거시 등록은 근거가 있는 경우에만 연결. 기존 H1 source_id는 원문 관계로 유지.",
+        "API lesson_revision은 준비 기준 확정 버전. 기존 registrations.revision은 등록 자체 변경 번호로 유지.",
+        "레슨 ID FK와 소유권, 최신 버전 일치를 준비·수락 시 검사. 수락 후 기준 번호와 필요한 고정 입력은 작업 기록에 보존. 과거 확정본 FK는 사용하지 않음."
+      ],
+      "query": "레슨별 전체 이력과 현재 업무 집계 분리. 현재 업무의 명시적인 목표 집합만 완료 판정에 포함. 조회 응답의 범위 표현은 R02 추천안.",
+      "checks": [
+        "다른 레슨의 revision 또는 다른 owner 연결 거절",
+        "같은 레슨 revision 3·4의 등록을 독립 표시하며 기준 버전 보존",
+        "연결 없는 레거시는 묶음 집계 제외, 기존 조회 유지"
+      ],
+      "product_rules": [
+        "SQLite 기존 registrations에는 1회 이관으로 두 컬럼 추가. 함께 설정, 같은 소유자의 확정 버전 참조, 수락 후 불변을 트리거로 보장.",
+        "H4는 최신 확정 버전만 허용. H5는 수락 전 최신 버전으로 바꾸고 재준비하며 기존 준비 결과 폐기. H7은 최신성이 맞을 때 승인 범위·review digest와 함께 고정. H4/H7의 오래된 버전은 409 STALE_REVISION.",
+        "레슨 확정 저장은 등록을 일괄 갱신하지 않음. 미수락 등록의 구버전 여부는 조회에서 비교.",
+        "연결 근거가 없는 과거 등록은 H8/H9 유지, 묶음 집계 제외."
+      ],
+      "pending_recommendations": [
+        "R03·R04가 H4/H5 두 선택 필드의 동시 제공과 H5 화면 흐름에 동의. R01 공통 변경 결정 대기.",
+        "IF-03 결정 전 확정 버전에 연결된 source_id로 기존 SourceView 전달. 이후 확정 버전 내용으로 전환할 계약을 별도로 협의."
+      ]
+    },
+    "common_baseline_review": {
+      "status": "R01 15:37 KST 회신 반영 · 공통 정규화 및 최종 정책 대기",
+      "I04": "객체·ID 확보·확정 저장 구분 조건부 수용. 초안과 ID 먼저 확보, 버전 1부터 확정 레슨. 최종 공통 용어 검증 대기.",
+      "D03": "기존 TERM-DELTA 내부 임시저장 요청·반영·조회 요청·조회 후보를 재사용. 신규 ACT 중복 정의 금지.",
+      "AX04": "처리, 반영 판정, 보존·조회 가능 상태 구분. R01 정규화 전 물리 설계 잠정 유지.",
+      "ER06": "동일 명령 재실행 방지에 동의. 410·최신 조회·30일·ER-06 연결은 합의 기반 잠정 계약, 최종 정책에서 재검토.",
+      "work_scope": "TASK-050 구현 보류, TASK-061 상세 설계와 협의 진행. 12/2 검토 후 확정 범위 구현 재개 판단. R05 의존은 잠정·보류.",
+      "authority": "HRESP-20261130-04_r03-design-review.md"
+    },
+    "hold_reason_proposal": {
+      "status": "R03 기본 순서 및 R04 문구·필드 라벨 규칙 합의",
+      "selection": "blocking=true에서 대표 1개를 골라 Issue.code와 Issue.field를 제공. 준비 결과 전체 issue 유지.",
+      "codes": {
+        "missing": "필수값 누락. 가격 단위 누락도 missing이며 field는 실제 계약 경로를 JSON Pointer로 제공.",
+        "invalid": "값 형식 오류",
+        "conflict": "필드 충돌",
+        "rule_unverified": "플랫폼 규격 미확인",
+        "rights_unknown": "rights_unknown",
+        "unsupported": "unsupported",
+        "permission_denied": "permission_denied",
+        "model_unavailable": "model_unavailable"
+      },
+      "priority": [
+        "unsupported",
+        "permission_denied",
+        "rights_unknown",
+        "missing",
+        "invalid",
+        "conflict",
+        "rule_unverified",
+        "model_unavailable"
+      ],
+      "r02_recommendation": "동일 코드의 blocking 이슈는 플랫폼 프로필 입력 필드 순서를 따름(R03 15:45 결정). 최종 화면 문구와 순서는 R04 회신 대기.",
+      "field_format": "Issue.field 및 hold_reason_field는 JSON Pointer. 예: /title, /packages/0/period. price.unit은 설명용 표기."
+    },
+    "edit_response": {
+      "edit_id": "첫 임시저장 때 서버가 발급한 source_edits.id를 Draft 응답에 제공. 요청 경로는 lesson_id.",
+      "no_op_proposal": "소유권·기준 버전·초안 세대 검사 뒤 동일 트랜잭션에서 정규화된 확정 콘텐츠를 최신본과 비교. 표시·업무 의미가 있는 필드와 자료 참조는 비교하고 시스템 메타데이터는 제외. 같으면 422 VALIDATION_FAILED, 확정 버전과 최신 포인터 유지, 초안 open, rejected 결과 저장 후 동일 키에 재반환. 공통 합의 대기.",
+      "no_op_status": "R03 저장 계약 및 R04 안내·입력 보존 합의. 제품 구현·HTTP 검증 대기.",
+      "no_op_contract": {
+        "check_order": [
+          "동일 키 조회",
+          "소유권",
+          "기준 버전·초안 세대",
+          "최신 확정본과 정규화 콘텐츠 및 자료 참조 비교"
+        ],
+        "normalization": "객체 키 정렬, 배열 순서 유지. 시스템 메타데이터는 비교 제외. 최초 확정에는 동일 내용 비교 미적용.",
+        "response": "422 VALIDATION_FAILED, reason=no_change. 새 버전 0개, 열린 초안 유지, 명령 rejected. 동일 키에 기존 응답.",
+        "verification_refs": [
+          "HV-25",
+          "HV-26"
+        ]
+      }
+    },
+    "if03_handoff": {
+      "evidence_commit": "624188ba4321fc21a693ddaa5f1b748a917402b5",
+      "contract": "PrepareInput/Preparation의 기존 data-schema-v4.1 유지. Store가 준비 기준 레슨 버전·프로필·세대·입력 digest를 등록에 기록하고 늦은 불일치 결과를 폐기.",
+      "states": [
+        "Preparation.ready: 정보 준비 완료",
+        "RegistrationView.review: 실행 승인 검토 가능",
+        "H7: 수락 시 실제 실행 조건 재검사"
+      ]
+    },
+    "table_review": {
+      "status": "R02 제안",
+      "criterion": "독립 식별·참조·유일성·수명주기·동시 쓰기·조회가 필요한 데이터는 관계로 유지. 부속 데이터의 구조가 가변적이고 독립 참조나 제약이 없으면 JSONB를 검토. 통합 전 조회 계획, 제약, 이관, 충돌 및 보존 효과 비교.",
+      "tables": {
+        "users": "유지. 인증 주체와 레슨·외부 계정의 소유권 기준.",
+        "sources": "유지. 안정 ID와 최신 포인터를 관리하는 행이며 확정본과 쓰기 주기가 다름.",
+        "assets": "유지. 여러 버전의 자료 참조와 권리·삭제를 독립 처리.",
+        "platform_accounts": "유지. 계정 소유자와 권한 범위의 기준.",
+        "platform_objects": "유지. 실제 외부 등록물 ID·부모·연결을 저장. 작성안은 work_targets의 JSONB에 유지.",
+        "work_requests": "유지. 여러 목표와 승인 범위의 부모. 모든 요청이 1목표라는 계약과 기존 이관 근거가 생기면 targets 통합 검토.",
+        "work_targets": "유지. 목표별 준비 버전·승인·부분 성공을 분리. 플랫폼별 입력만 JSONB.",
+        "commands": "유지. 명령 키 유일성과 30일 영수증·만료 키 보존 주기.",
+        "access_contexts": "유지. 검증 계정·접근 범위·세션 정리가 실행과 별도 수명주기를 가짐.",
+        "attempts": "유지. 목표당 재시도와 독립 관측을 구분.",
+        "effects": "유지. 외부 반영 판정과 재쓰기 차단을 시도 상태와 분리.",
+        "history": "유지. 관측·판정 근거를 시간순으로 조회. 객체별 이력의 동일 조회 및 보존 조건이 검증되면 이력 표현 간소화 검토.",
+        "source_revisions": "유지 후보. 최신 확정본 한 행만 교체. 레슨 행과 쓰기·조회 조건이 같다면 통합 검토.",
+        "source_edits": "유지. 가변 초안·세대·열린 초안 유일성을 독립 관리. 동등한 제약과 이관을 입증할 경우에만 레슨 행에 편집 데이터 통합 검토."
+      }
+    },
+    "erd_review": {
+      "relationships": [
+        [
+          "users",
+          "sources",
+          "owner_id",
+          false
+        ],
+        [
+          "sources",
+          "assets",
+          "source_id",
+          false
+        ],
+        [
+          "users",
+          "platform_accounts",
+          "owner_id",
+          false
+        ],
+        [
+          "platform_accounts",
+          "platform_objects",
+          "account_id",
+          false
+        ],
+        [
+          "platform_objects",
+          "platform_objects",
+          "parent_id",
+          true
+        ],
+        [
+          "sources",
+          "platform_objects",
+          "source_id",
+          true
+        ],
+        [
+          "users",
+          "work_requests",
+          "owner_id",
+          false
+        ],
+        [
+          "sources",
+          "work_requests",
+          "source_id",
+          true
+        ],
+        [
+          "work_requests",
+          "work_targets",
+          "request_id",
+          false
+        ],
+        [
+          "platform_accounts",
+          "work_targets",
+          "account_id",
+          true
+        ],
+        [
+          "platform_objects",
+          "work_targets",
+          "object_id",
+          true
+        ],
+        [
+          "work_targets",
+          "work_targets",
+          "prior_target_id",
+          true
+        ],
+        [
+          "users",
+          "commands",
+          "owner_id",
+          false
+        ],
+        [
+          "sources",
+          "commands",
+          "source_id",
+          true
+        ],
+        [
+          "work_requests",
+          "commands",
+          "work_request_id",
+          true
+        ],
+        [
+          "users",
+          "access_contexts",
+          "owner_id",
+          false
+        ],
+        [
+          "work_targets",
+          "access_contexts",
+          "target_id",
+          true
+        ],
+        [
+          "platform_accounts",
+          "access_contexts",
+          "expected_account_id",
+          true
+        ],
+        [
+          "platform_accounts",
+          "access_contexts",
+          "verified_account_id",
+          true
+        ],
+        [
+          "work_targets",
+          "attempts",
+          "target_id",
+          true
+        ],
+        [
+          "access_contexts",
+          "attempts",
+          "access_id",
+          false
+        ],
+        [
+          "platform_objects",
+          "attempts",
+          "object_id",
+          true
+        ],
+        [
+          "work_targets",
+          "effects",
+          "target_id",
+          false
+        ],
+        [
+          "attempts",
+          "effects",
+          "attempt_id",
+          true
+        ],
+        [
+          "effects",
+          "effects",
+          "prior_effect_id",
+          true
+        ],
+        [
+          "platform_objects",
+          "effects",
+          "object_id",
+          true
+        ],
+        [
+          "users",
+          "history",
+          "owner_id",
+          false
+        ],
+        [
+          "work_targets",
+          "history",
+          "target_id",
+          true
+        ],
+        [
+          "attempts",
+          "history",
+          "attempt_id",
+          true
+        ],
+        [
+          "effects",
+          "history",
+          "effect_id",
+          true
+        ],
+        [
+          "platform_objects",
+          "history",
+          "object_id",
+          true
+        ],
+        [
+          "access_contexts",
+          "history",
+          "access_id",
+          true
+        ],
+        [
+          "commands",
+          "history",
+          "command_id",
+          true
+        ],
+        [
+          "sources",
+          "history",
+          "source_id",
+          true
+        ],
+        [
+          "platform_accounts",
+          "history",
+          "account_id",
+          true
+        ],
+        [
+          "platform_objects",
+          "history",
+          "related_object_id",
+          true
+        ],
+        [
+          "sources",
+          "source_edits",
+          "source_id",
+          false
+        ],
+        [
+          "users",
+          "source_edits",
+          "owner_id",
+          false
+        ],
+        [
+          "commands",
+          "source_revisions",
+          "command_id (unique)",
+          false
+        ],
+        [
+          "source_revisions",
+          "sources",
+          "(id, revision) latest",
+          true
+        ],
+        [
+          "sources",
+          "source_revisions",
+          "source_id (unique)",
+          false
+        ]
+      ],
+      "constraints": [
+        "레슨당 열린 초안·최신 확정본·등록본은 각각 최대 한 건.",
+        "초안 기준 번호와 준비 기준 번호는 현재 최신 번호와 비교한다.",
+        "등록본은 플랫폼별 실제 확인값을 담는 레슨별 논리 저장본. 수락 입력과 관측 증거는 작업 기록으로 연결한다."
+      ]
+    },
+    "mentoring_trace": {
+      "status": "합성 흐름 및 설계 검토, 외부 제출 없음",
+      "basis": "docs/artifacts/planning/lesson-registration-20261126/R02/kmong-user-confirmation.json",
+      "steps": [
+        [
+          "강사가 레슨 가격을 월 4회 총 20만 원으로 수정하고 임시저장한다",
+          "합성 예시: 60분×4회, 200000 KRW(VAT 포함), 이전 총액 240000원",
+          "saveDraft → source_edits.content, generation 증가. 최신 확정본 revision 3 유지",
+          "충돌이면 409와 실제 conflicts를 표시하고 입력 보존"
+        ],
+        [
+          "강사가 수정한 초안을 확정한다",
+          "가격 단위 package, 횟수 4, 회당 60분",
+          "commitLesson → source_revisions r4, sources.revision=4, 초안 saved, commands 영수증 원자 커밋",
+          "동일 내용이면 422 no_change 및 초안 유지. 응답 단절은 동일 키 조회"
+        ],
+        [
+          "강사가 수락 전 크몽 등록안에서 최신 레슨 버전을 골라 다시 준비한다",
+          "크몽 R02 관찰 기록: VAT 포함 패키지 총액, 1회 시간, 레슨 횟수. 50000원은 환산값",
+          "H5에 lesson_id+lesson_revision=4를 넘기는 제안. 이전 준비 결과 무효화. 기존 SourceView로 IF-03 실행 후 준비 기준과 준비 세대 기록",
+          "기간의 의미·가격 단위 등 누락/미확인은 보류. 대표 사유와 실제 JSON Pointer의 필드에 다음 행동 표시"
+        ],
+        [
+          "강사가 새 크몽 작성안을 검토한다",
+          "합성 STANDARD: 총액 200000원, 4회, 60분. 작업 기간 30일·수정 0회는 예시 선택값",
+          "Preparation.ready는 준비 완료. H7 수락 시에만 최신성 재검사·버전 고정. 예시는 준비 검토에서 종료",
+          "구버전이면 재준비 안내. 접수·공개·승인은 독립 관측 전 미확인"
+        ]
+      ],
+      "open": [
+        "H5 입력 공통 계약·R04 화면 합의",
+        "작업 기간의 공식 의미",
+        "크몽 외부 등록 및 승인 관측"
+      ]
+    },
+    "r04_followup": {
+      "source": "docs/artifacts/planning/lesson-registration-20261126/R04/r03-r02-followup-response-20261130.json",
+      "commit": "990c1c840c24904493398cde701eabcb4c6d04e3",
+      "h5": {
+        "id": "R04-REPLY-H5",
+        "to": "R02·R01",
+        "topic": "H4·H5 lesson_id·lesson_revision 선택 필드와 H5 버전 변경 흐름",
+        "verdict": "ACK_WITH_SCREEN_FLOW",
+        "screen_flow": [
+          "준비 화면(SCR-022)에 '준비 기준: 버전 N' 표시. 최신 확정본이 N보다 크면 '최신 버전 M이 있습니다' 배너",
+          "[최신 버전으로 다시 준비] 단일 동작: 확인 대화상자에서 '이 목표의 이전 준비 결과와 승인 입력은 무효가 됩니다' 고지 후 H5 PreparationEdit에 lesson_id·lesson_revision=M을 함께 전송",
+          "버전만 바꾸고 재준비하지 않는 중간 상태는 화면에 두지 않음",
+          "목표별(등록 1건) 단위로 동작. 다른 목표의 준비 결과는 유지",
+          "이미 수락되어 실행 중·종료된 등록은 버전 변경 대상에서 제외"
+        ],
+        "contract_note": "레슨 기반 요청에서 두 값의 동시 제공 조건을 공통 계약에 포함하는 R02 안에 동의(한쪽만 오면 400)."
+      },
+      "hold_reason": {
+        "id": "R04-REPLY-HOLD",
+        "to": "R03·R02",
+        "topic": "hold_reason_code + hold_reason_field(JSON Pointer) 표시",
+        "verdict": "ACK",
+        "rules": [
+          "목록(묶음 카드)은 대표 사유 1건 + 다음 행동, 준비 상세(SCR-022)는 전체 blocking issue 유지(R02 안 동의)",
+          "사유 유형 간 순서는 R03 기본안 그대로 수용: unsupported → permission_denied → rights_unknown → missing → invalid → conflict → rule_unverified → model_unavailable",
+          "같은 코드가 여러 필드면 플랫폼 프로필 입력 순서(R03·R02 결정) 수용",
+          "문구는 code 문구 + field 라벨을 조합. field는 JSON Pointer 원문을 화면 라벨 매핑표로 변환하고, 매핑 없는 포인터는 '입력 항목 확인 필요' + [자세히 보기]로 표시(원문 포인터 노출 금지)",
+          "hold_reason_field=null이면 field 라벨 없이 code 문구만 표시"
+        ],
+        "code_copy": {
+          "unsupported": {
+            "text": "이 플랫폼에서는 지원하지 않는 등록입니다",
+            "next_action": "대상에서 제외 / 직접 작성안 받기"
+          },
+          "permission_denied": {
+            "text": "플랫폼 계정 권한이 확인되지 않았습니다",
+            "next_action": "계정 연결 다시 확인"
+          },
+          "rights_unknown": {
+            "text": "{field} 자료의 사용 권리가 확인되지 않았습니다",
+            "next_action": "권리 확인 후 다시 준비"
+          },
+          "missing": {
+            "text": "{field}을(를) 입력해야 합니다",
+            "next_action": "원본에서 {field} 보완"
+          },
+          "invalid": {
+            "text": "{field} 값이 플랫폼 기준에 맞지 않습니다",
+            "next_action": "{field} 수정"
+          },
+          "conflict": {
+            "text": "{field} 값이 다른 입력과 충돌합니다",
+            "next_action": "충돌 값 선택"
+          },
+          "rule_unverified": {
+            "text": "{field}에 대한 플랫폼 규칙이 아직 확인되지 않았습니다",
+            "next_action": "확인 대기(직접 작성안 가능)"
+          },
+          "model_unavailable": {
+            "text": "자동 변환을 잠시 사용할 수 없습니다",
+            "next_action": "다시 준비 / 직접 입력"
+          }
+        },
+        "field_label_examples": {
+          "/title": "레슨 제목",
+          "/description": "레슨 소개"
+        },
+        "correction": "R04 협의안의 예시 hold_reason_code 'MISSING_PRICE_UNIT'은 계약 enum이 아니므로 code='missing', hold_reason_field='/title' 예시로 정정함(ui-api-boundary-design-20261130.json v1.1)."
+      },
+      "no_op": {
+        "id": "R04-REPLY-NOOP",
+        "to": "R02·R03",
+        "topic": "B.SAVE_EXISTING 동일 내용 확정 저장(422 reason=no_change)",
+        "verdict": "ACK",
+        "screen": "확정 저장 결과로 422 reason=no_change를 받으면 오류색이 아닌 안내 토스트 '변경 사항이 없습니다. 현재 확정본(버전 N)과 같습니다' 표시, 입력·열린 초안 유지, 편집 화면에 그대로 머묾. 같은 키 재전송도 같은 안내(HV-25). 첨부 순서만 바꾼 경우는 새 버전 저장 완료로 표시(HV-26).",
+        "closes": "R03 추적 G6의 'R04 문구 확인'"
+      },
+      "common_contract": "R03/R04 동의. R01 공통 스키마 반영 결정은 미확인. 한 값만 제출 시 400은 공통 계약 반영 및 API 연결의 조건."
+    },
+    "meeting_followup": {
+      "basis": "11/30 오후 회의 전사문",
+      "status": "오후 회의 및 R02 사용자 지시에 따라 최신본 한 건 기준으로 설계 수정",
+      "snapshots": [
+        [
+          "임시저장본",
+          "레슨당 최대 1건",
+          "편집 복구용. 미완성 입력 허용."
+        ],
+        [
+          "최신본",
+          "레슨당 최대 1건",
+          "강사의 명시적 확정 저장으로 갱신. 첫 확정 전 없음. 외부 등록 여부와 독립."
+        ],
+        [
+          "등록본",
+          "레슨당 최대 1건",
+          "플랫폼별 실제 반영이 확인된 값을 내부에서 구분. 미등록 레슨은 없음."
+        ]
+      ],
+      "rules": [
+        "공통 입력과 플랫폼별 입력을 구분하고 해당 플랫폼에 적용될 값을 계산한다.",
+        "등록본 갱신은 해당 플랫폼의 실제 반영 확인 후 적용한다. 준비·제출·실패·불명으로 등록본을 덮어쓰지 않는다.",
+        "최신본에서 해당 플랫폼에 적용될 값과 등록본 내 같은 플랫폼의 확인값을 비교한다."
+      ],
+      "open_decisions": {
+        "D02": {
+          "status": "ADR-004 확정",
+          "rule": "과거 확정본은 누적하지 않음. 최신본 비교와 실행 추적에 쓰는 등록값·수락 작업 입력은 각자의 레슨/업무 기록으로 유지."
+        },
+        "H4_H5": {
+          "status": "R02 설계 적용 · R03/R04 동의 · R01 공통 계약 채택 미확인",
+          "recommendation": "lesson_id와 lesson_revision은 선택 필드로 추가. 레슨 기반 요청은 두 값 동시 제공, 기존 호출은 둘 다 생략 가능, 한쪽만 주면 400."
+        }
+      },
+      "followup": "임시저장 기간·자동저장 방식은 후속 설계 항목.",
+      "design_rules": [
+        "임시저장은 최신 확정 포인터를 변경하지 않는다.",
+        "확정 저장은 최신본만 갱신한다.",
+        "실제 확인된 플랫폼 항목만 등록본에 반영한다.",
+        "H4/H5 제공 버전은 최신 확정본 검증에 사용. H5 변경 시 해당 목표만 재준비. H7 수락 후 기준 버전 고정."
+      ],
+      "evidence": "11/30 오후 회의 전사문·17:25 KST 요약, R03 c52b857. 명시적 R01 채택 답변은 조회 범위에서 미확인.",
+      "physical_candidate": "등록본은 확인된 플랫폼별 값으로 구성하는 레슨별 논리 저장본. 반영 불명 항목은 기존 확인값을 유지하고 별개 상태 표시."
+    },
+    "post_merge_alignment": {
+      "basis": [
+        "PR #70",
+        "R03 b65f817",
+        "docs/adr/ADR-004_레슨_3종_관리.md"
+      ],
+      "agreed": [
+        "레슨별 세 저장본과 최신 확정본 교체. 확정 저장이 등록본을 변경하지 않는다.",
+        "대상별 반영 확인 후 그 대상 항목만 갱신. 준비·제출·실패·불명은 마지막 확인값 유지."
+      ],
+      "recommendations": {
+        "registered_copy": "레슨 단위 논리 registered_copy를 SQLite lesson_registered_values(lesson_id,target_key)로 제공. 확인된 수락 입력과 기준 revision·관측 참조를 저장. 외부 게시값 직접 확인은 R05 영역.",
+        "autosave": "반복 서버 자동저장에 한해 영수증 생략을 제안. 현재 세대 일치 시 CAS, 직전 세대 동일 내용의 재전송은 쓰기 없이 현재값, 그 외 409. 객체 키 정렬, 배열 순서·자료 참조 유지. 명시 임시저장의 예외 범위는 R03 협의.",
+        "recovery": "로컬과 서버 사본을 비교하고 양쪽 편집은 사용자 선택. 확정 직전 대기 자동저장 완료 후 최신 세대 사용. 자동저장 간격, 로그아웃 시 로컬 사본 제거, 다른 기기 복원 범위는 R04 협의.",
+        "common": "ADR-004로 D02/I05 및 ALL_COMMITTED 대체, D09 일반 과거 버전 조회는 필수 범위 제외. D03 편집본 독립 유지. 자동저장 세부 동작·결과 증거 보존 기간은 별도 정책."
+      },
+      "status": "ADR-004 확정 정책 반영. 자동저장·복원·물리 구조 및 외부 관측 세부 계약은 협의."
+    },
+    "joint_review_20261201": {
+      "task": "TASK-060",
+      "baseline_commit": "d218884134d937098aca07cf7160090b44b0297d",
+      "review_scope": "R02 핵심 경로 표본 교차 검토",
+      "overall": "HOLD",
+      "rows": [
+        [
+          "C03 / IF-02",
+          "ACK",
+          "레슨 ID와 저장본 종류로 최대 한 개씩 구별. 편집 저장·확정·외부 반영 각각 독립. 승인 입력과 업무 근거는 별도 보존."
+        ],
+        [
+          "C04 / IF-02·03",
+          "HOLD",
+          "최신본 준비와 수락 입력 고정 동의. H4/H5 두 필드 공통 스키마 채택은 R01 대기."
+        ],
+        [
+          "C05 / IF-08",
+          "ACK",
+          "응답 유실 시 명령 상태 조회. 외부 접수·승인·공개, 미확인·부재·실패를 별도 관측 값으로 구별."
+        ],
+        [
+          "C06 / IF-02",
+          "ACK",
+          "내부 관리 종료, 연결 해제, 외부 삭제는 별도 효과."
+        ],
+        [
+          "C07 / IF-07·08",
+          "HOLD",
+          "초안 세대 비교, 로컬과 서버 복원, 과거 본문 없이 이전 승인 추적의 상세 검증이 필요. 자동 저장은 외부 동작의 재실행과 구분."
+        ],
+        [
+          "C08 / IF-04",
+          "HOLD",
+          "크몽 정확 대상 및 공유 프로필 영향, 대행 허용, 독립 읽기 근거에 R05 협의 필요. 승인/공개 추론 금지."
+        ],
+        [
+          "C03 / D02·I05·D09",
+          "CHANGE_REQUEST",
+          "ADR-004와 충돌하는 예전 ALL_COMMITTED/일반 과거 버전 조회 참조만 새 보존 기준으로 정렬. R01 공통 정규화 항목."
+        ]
+      ]
+    },
+    "kmong_if04": {
+      "status": "HOLD · 근거 재사용 및 상세 설계 사례",
+      "input_ref": "docs/artifacts/planning/lesson-registration-20261126/R02/kmong-user-confirmation.json",
+      "goal": "기존 크몽 임시저장 서비스 한 건을 심사에 제출",
+      "target": "검증된 외부 계정과 기존 임시저장 상품의 정확한 식별자. 제목은 보조 표시. 정확한 식별 방법은 R05 확인 대기.",
+      "approval": "직접 인증 후 정확 대상·승인된 값·심사 제출 효과를 확인하고 승인. 합성 예시의 총액 20만 원·4회·60분은 가격 단위와 변경 범위 예시.",
+      "shared_scope": "상품 입력 변경과 전문가 공용 프로필 변경을 분리. 공유 영향이 불명확하거나 승인 범위를 넘으면 보류.",
+      "evidence": {
+        "observed": "사용자 확인 자료에서 최종 체크·제출 완료 화면·승인 대기 안내 기록.",
+        "receipt_candidate": "동일 계정·동일 대상의 승인 대기 또는 실제 접수 기록을 독립 조회하고 관측 시각·근거를 연결. 정확 경로와 식별 가능성은 R05 확인.",
+        "verdict": "접수 확인으로 승인·공개·실제 공개 반영값을 판정하지 않음. 접수만으로 반영본 갱신 금지.",
+        "unknown": "응답 단절 시 미확인으로 유지. 승인 범위 안에서 허용된 조회 경로만 안내. 재제출 금지 및 대상 확인 불가 시 보류."
+      },
+      "handoff": "R05 IF-04 실제 대상·공유 영향·관측 근거. R03 IF-05/08 및 R04 IF-06/08에서 승인·결과 확인 화면과 연결."
+    },
+    "dec01_afternoon": {
+      "basis": [
+        "R04 a6beb7c",
+        "R01 12/1 복원 방향 동의"
+      ],
+      "agreed": [
+        "크몽 직접 인증과 차자유 제출 승인을 별도 단계로 표시",
+        "차자유 요청 수락 불명은 같은 요청으로 내부 조회. 크몽 심사 접수 불명은 동일 상품의 허용된 독립 조회 또는 직접 확인 안내.",
+        "접수·승인·공개 분리. 접수만으로 반영본 불변. 자동 재제출 0회.",
+        "같은 기기에서 로컬과 서버가 모두 바뀌면 사용자가 선택. 다른 기기는 마지막 서버 저장본. 자동 병합 없음."
+      ],
+      "recommendation": [
+        "입력이 멈춘 뒤 3초, 연속 편집 중 최대 30초를 측정 시작값으로 사용.",
+        "서버가 동일 세대·내용 저장을 확인했을 때만 대응하는 로컬 사본 정리. 더 새로운 로컬 입력은 유지. 확정 성공·초안 폐기·로그아웃 시 해당 사본 정리.",
+        "반복 자동저장은 초안 세대 비교, 동일 재전송은 추가 쓰기 없음. 확정 저장·관리 종료에는 영수증 유지. 명시 임시저장 적용 범위는 R03/R04 협의."
+      ],
+      "r05_handoff": [
+        "검증한 계정과 정확한 임시저장 상품 식별자 및 공유 프로필 영향",
+        "대행 제출 허용, 사용자가 직접 최종 클릭해야 하는지, 세션 종료 조건",
+        "동일 상품 접수의 독립 조회 경로·관측값·시각. 근거 미확인 시 직접 제출 안내 유지."
+      ]
+    },
+    "save_scenario_review_20261201": {
+      "task": "R02 TASK-060 (PR #69 배정안)",
+      "baseline": "c1b5b4e",
+      "status": "설계 검토 가설; 실행 검증 및 상세 계약 대기",
+      "rows": [
+        [
+          "S01",
+          "자동·명시 임시저장, 같은 세대",
+          "인증 소유자와 현재 세대를 확인하고 편집본만 갱신. 세대 1 증가. 명령 영수증 생략은 R02 추천.",
+          "수동 버튼을 누른 시점의 사본을 서버가 확인한 뒤 완료 표시. 이후 입력은 유지."
+        ],
+        [
+          "S02",
+          "직전 세대의 동일 입력 재전송",
+          "정규화 내용이 현재 편집본과 같으면 쓰기 0회, 현재 초안과 세대 반환. 객체 키 순서 무시, 첨부 순서·참조 유지.",
+          "저장 확인은 대응하는 로컬 사본에만 적용."
+        ],
+        [
+          "S03",
+          "두 탭이 같은 세대에서 다른 내용을 저장",
+          "한 요청만 세대 갱신. 뒤 요청은 409 STALE_REVISION.",
+          "진 입력을 보존하고 최신 서버본을 읽어 사용자가 선택. 자동 병합 없음."
+        ],
+        [
+          "S04",
+          "임시저장 응답 유실",
+          "같은 레슨의 초안 조회. 일치면 추가 쓰기 없음, 상이하거나 확인 실패면 보류 및 비교.",
+          "처리 확인 중 표시. 새 저장의 자동 연쇄 실행 금지."
+        ],
+        [
+          "S05",
+          "확정 직전에 대기 중인 자동저장",
+          "사용자가 확정하려는 사본을 먼저 저장하고 최신 세대를 검사. 충돌 또는 불명이면 확정 보류.",
+          "충돌 시 입력 유지. 새 입력이 섞이면 확정 범위 재확인."
+        ],
+        [
+          "S06",
+          "확정 전 실패 또는 확정 후 응답 단절",
+          "커밋 전 실패는 기존 최신본·초안 유지, 새 확정 영수증 없음. 커밋 후 단절은 같은 키로 확정 결과 조회.",
+          "중복 확정 금지. 확정본과 영수증은 원자 처리."
+        ],
+        [
+          "S07",
+          "최신 확정본과 동일 내용, 또는 관리 종료",
+          "동일 내용은 422 no_change, 초안 유지. 관리 종료와 확정 저장은 요청별 영수증 유지.",
+          "변경 없음 안내, 관리 종료 결과는 같은 키로 조회."
+        ],
+        [
+          "S08",
+          "초안 복원 및 사본 정리",
+          "같은 기기에서 둘 다 변경 시 사용자가 선택. 다른 기기는 마지막 서버본. 서버 확인과 일치하는 사본만 정리.",
+          "3초/30초는 측정 시작값. 확인보다 새로운 입력은 보존."
+        ],
+        [
+          "S09",
+          "크몽 제출 응답 유실",
+          "차자유 요청의 수락 불명과 외부 접수 불명을 별도 조회. 같은 상품 접수·승인·공개를 구별. 접수만으로 반영본 변경 0회.",
+          "허용된 조회 근거 없으면 직접 확인 안내. 재제출 없이 HOLD."
+        ]
+      ],
+      "decisions": [
+        "R03: 자동·명시 임시저장 영수증 생략 범위, 충돌과 응답 유실 조회 계약",
+        "R04: 저장 확인 기준, 로컬 사본 정리·복원과 타이밍",
+        "R05: 정확 대상 ID, 대행 허용, 동일 상품 접수 관측 경로"
+      ],
+      "kmong_reprepare_case": {
+        "title": "TASK-060 크몽 재준비 인수 사례",
+        "setup": "합성 시작 상태는 같은 소유자의 레슨 L, 최신 확정 r3(240000원), 열린 초안 세대 7, 수락 전 크몽 작성안(r3)이다. 외부 반영 근거는 없는 경우로 고정한다. 강사가 STANDARD 패키지를 월 4회·회당 60분·VAT 포함 총 200000 KRW로 수정한다.",
+        "rows": [
+          [
+            "S01·02 임시저장",
+            "세대 7로 수정 후 같은 입력 재전송",
+            "열린 편집본 1건, 세대 8, 총액 200000원. 최신 r3 유지. 재전송 추가 쓰기 0회.",
+            "R03은 전후 행·세대 비교. R04는 서버 확인 이후 추가 입력 보존 확인."
+          ],
+          [
+            "S03 충돌 (독립 분기)",
+            "세대 8이 된 뒤 다른 탭이 세대 7로 다른 가격 전송",
+            "409 STALE_REVISION. 현재 세대 8과 먼저 저장한 값 유지.",
+            "R03은 충돌 필드와 값, R04는 두 번째 탭 입력 보존·비교 화면 확인."
+          ],
+          [
+            "S05·06 확정",
+            "r3·세대 8로 확정. 커밋 직전 실패와 직후 응답 유실을 각각 시험",
+            "직전 실패는 r3·초안 유지, r4·확정 영수증 각 0건. 직후 유실은 최신 r4 1건·열린 초안 0건·해당 영수증 1건. 같은 키 조회 후에도 동일. 과거 확정본문 누적 0건.",
+            "R03은 실패 지점별 DB·조회 응답 기록. R04는 결과 확인 중과 저장 완료 화면 대조."
+          ],
+          [
+            "H5 크몽 재준비",
+            "수락 전 r3 작성안에서 같은 L의 r4 선택",
+            "기존 준비 결과로 수락 불가. 새 준비 결과의 입력 버전 r4, 총액 200000원·4회·60분. 회당 50000원은 환산값. 미확인 필수값은 보류. 외부 제출과 반영본 갱신 각 0회.",
+            "R03은 준비 버전·가격 단위·쓰기 범위 확인. R04는 검토 가능 또는 보완 필요 사유와 다음 행동 표시 확인."
+          ],
+          [
+            "S09 화면 이해 (별도 모의 분기)",
+            "외부 접수 여부를 관측할 수 없는 결과 주입",
+            "외부 접수 미확인 유지. 자동 재제출·반영본 갱신 각 0회.",
+            "R04는 강사가 도움 없이 현재 상태와 다음 행동을 설명하는지 기록. R03은 제출 호출 횟수 확인."
+          ]
+        ],
+        "verified": "R02 문서 대조 및 계산 완료. 크몽 입력 관찰 기록에서 VAT 포함 선택 횟수 전체 금액을 확인했고, 기존 멘토링 사례의 240000→200000원·4회·60분과 대조했다. 200000÷4=50000원이다. 금액과 횟수는 합성 시험값이다.",
+        "pending": "R04의 main(c1b5b4e)에는 충돌·복원과 접수 미확인 화면의 프로토타입이 있다. 이 가격 사례의 브라우저 시험 및 강사 관찰 결과는 미보고다. 실제 HTTP·크몽 제출도 미검증이다. 직접 준비와 서비스 이용 시 소요 시간·재입력·도움 요청 비교가 남았다.",
+        "reported_mock_results": {
+          "scope": "R03의 12/1 16:14 모의 시험 회신을 R02가 요약했다. 임시 DB와 제품 준비 모듈을 사용했고 이번 시험에 한해 메모리에서 60분을 허용했다. 제품 설정은 그대로다. R02의 독립 재실행 결과는 없다.",
+          "rows": [
+            [
+              "S03 서로 다른 가격 저장",
+              "먼저 저장한 20만 원이 서버 초안에 남았다.",
+              "두 번째 화면의 22만 원 보존·비교와 실제 HTTP 오류 응답"
+            ],
+            [
+              "S06 확정 도중 실패",
+              "기존 확정 가격 24만 원과 편집 중인 20만 원이 각각 남았다.",
+              "실제 서비스 화면에서 초안을 다시 여는 과정"
+            ],
+            [
+              "S06 저장 직후 응답 유실",
+              "같은 요청으로 조회한 결과 새 확정본 r4와 저장 결과 기록이 각각 1건이었다.",
+              "브라우저에서 다시 접속한 뒤 저장 완료 표시"
+            ],
+            [
+              "H5 크몽 작성안 재준비",
+              "월 4회·회당 60분·총 20만 원으로 작성됐고 검토 가능 상태(ready=true)에 도달했다. 회당 5만 원이 총액에 들어가지 않았다.",
+              "기본 모의 설정에서는 60분을 허용하지 않는다. 실제 지원 범위와 기본 설정에서의 안내 확인"
+            ]
+          ],
+          "main_reviewed": "c1b5b4e"
+        },
+        "followup_review": {
+          "main": "c1b5b4e",
+          "r05_evidence": "https://github.com/ik-e/chaja-you/blob/974205cf31c57edb6f9202d4e3228cafa46efc5b/docs/artifacts/planning/lesson-registration-20261126/R05/three-platform-detail-design-20261130.md#L216",
+          "rows": [
+            [
+              "회당 60분",
+              "기본 설정으로 입력했을 때의 실제 응답과 표시 문구는 미보고.",
+              "강사가 입력한 60분을 유지하고 확인이 필요한 항목으로 표시한다. 크몽의 허용 시간으로 단정하거나 다른 시간으로 자동 변경하지 않는다."
+            ],
+            [
+              "가격 충돌",
+              "서버에 20만 원이 남은 모의 결과와 main 화면 시안의 충돌 분기를 확인했다. 실제 응답 내용과 두 금액의 브라우저 표시는 미보고.",
+              "‘먼저 저장된 가격 20만 원 / 이 화면에서 입력한 가격 22만 원’을 함께 보여 주고 강사가 선택하게 한다."
+            ],
+            [
+              "크몽 접수",
+              "R05는 기존 제품 시험 57건 통과 및 M11~M19 전체 흐름 미검증을 보고했다. 이 사례의 R04 브라우저 시험 결과는 미보고.",
+              "검증된 외부 계정과 그 계정의 상품 식별자를 함께 연결한다. 공용 프로필 변경은 영향받는 레슨을 따로 표시한다. 작성안 준비와 실제 접수는 각각 근거가 있는 단계까지만 표시한다."
+            ]
+          ],
+          "receipt_evidence_update": {
+            "title": "크몽 상품 식별과 접수 확인 후속 회신",
+            "findings": [
+              "R05는 검증된 외부 계정과 정확한 상품을 연결하고, 공용 프로필을 바꿀 때 영향받는 레슨을 별도로 기록하는 방향에 동의했다. 관리 목록의 상품 번호는 관찰했으나 임시저장부터 심사 접수 이후까지 같은 상품을 가리키는지 미확인이라 식별자 후보로 둔다.",
+              "R03·R05 기준상 같은 계정의 정확한 상품에서 이번 제출과 연결되는 독립 근거가 있어야 접수를 확인 처리한다. 크몽의 ‘승인 전’ 목록에는 임시저장 상품도 포함된다. 접수 알림 또는 접수 ID 관찰은 아직 없다. 현재는 접수 미확인을 유지하고 자동 재제출을 막는다. 접수·승인·공개는 각 단계별로 표시한다.",
+              "R02는 상품 번호를 후보로 표시하고 실제 연결을 확인할 때까지 접수를 미확인으로 유지하는 방식을 추천한다. 화면에서는 작성안 준비 완료와 크몽 심사 접수 여부를 별도 표시한다.",
+              "main(c1b5b4e)과 협의하자 최신 회신에서 기본 설정 60분 응답, 가격 충돌 응답 내용, R04의 이 사례 브라우저 시험은 미보고다. R03의 접수 상태 검토는 JSON Schema 예시와 독립 SQLite 모형 범위다."
+            ],
+            "reference": "https://github.com/ik-e/chaja-you/blob/974205cf31c57edb6f9202d4e3228cafa46efc5b/docs/artifacts/planning/lesson-registration-20261126/R05/three-platform-detail-design-20261130.md#L41"
+          },
+          "default_profile_and_conflict_report": {
+            "title": "기본 설정 60분 입력과 가격 충돌 시험",
+            "rows": [
+              [
+                "기본 모의 설정에서 회당 60분",
+                "R03 16:50 회신. 임시저장·확정 저장 성공. 크몽 작성안 준비에서 ready=false, /packages의 invalid, “모의 플랫폼의 선택 조건을 확인해 주세요.” 60분은 보존. 같은 입력에서 시간만 90분으로 바꾸면 ready=true.",
+                "R02 추천은 회당 시간 항목을 직접 가리키고 저장된 60분을 유지하는 것이다. 90분은 모의 설정 관측값이다."
+              ],
+              [
+                "20만 원 저장 뒤 다른 화면에서 22만 원 저장",
+                "모의 시험에서 두 번째 요청이 바꾼 행은 0개이고 서버는 20만 원 유지. 409 STALE_REVISION, 실제 충돌 항목과 열린 초안 여부는 R03 설계 계약이다.",
+                "제품 HTTP 응답 본문과 브라우저 표시를 확인한다. R02는 먼저 저장된 20만 원과 지금 입력한 22만 원을 함께 표시하는 방식을 추천한다."
+              ],
+              [
+                "R04 화면 검증",
+                "main c1b5b4e의 화면 시안 이후 이번 사례의 실제 브라우저 관찰은 미보고.",
+                "두 가격의 비교와 60분 보완 안내를 실제 화면에서 확인한다."
+              ],
+              [
+                "크몽 접수 확인",
+                "R05 16:49 회신은 이번 제출과 연결되는 접수 알림 또는 심사 이력을 근거 후보로 제시했다. 허용된 조회 경로와 횟수·기한은 미정이다.",
+                "확인 근거가 생길 때까지 접수 미확인을 유지한다."
+              ]
+            ]
+          },
+          "r03_1708_update": {
+            "title": "R03 회당 시간 안내 합의와 제품 충돌 시험",
+            "source": "R03 2026-12-01 17:08 회신",
+            "rows": [
+              [
+                "회당 60분",
+                "R03이 입력한 60분을 유지하고 작성안 준비가 막히면 “회당 수업 시간을 확인해 주세요”라고 안내하는 데 동의했다.",
+                "준비 모듈과 크몽 프로필을 R03·R05가 조율한다. 현재 응답은 패키지 전체를 가리킨다."
+              ],
+              [
+                "오래된 화면에서 가격 저장",
+                "R03이 제품의 등록 건 수정 API를 시험했다. 먼저 저장한 요청은 성공했고, 오래된 버전으로 저장한 요청은 409 STALE_REVISION과 현재 버전 번호를 받았다. 서버 버전은 유지됐다.",
+                "레슨 초안 저장 API는 구현 대기다. 실제 응답에서 충돌 항목과 요청값·현재값, 서버 초안 존재 여부를 확인한다."
+              ],
+              [
+                "화면에서 두 가격 비교",
+                "R03은 지금 입력한 22만 원을 남겨 두고 서버의 20만 원과 비교해 선택하는 화면을 R04에 제안할 예정이다.",
+                "R04 화면 결정과 브라우저 검증을 기록한다."
+              ]
+            ]
+          }
+        }
+      },
+      "draft_save_reply": {
+        "title": "S02·S04 임시저장 응답 유실과 save_token",
+        "findings": [
+          "R02 설계 검토 결과 열린 초안 행(source_edits, 제품 SQLite의 lesson_edits)에 마지막 save_token 한 값만 둘 수 있다. 기존 초안 호환을 위해 NULL을 허용한다. 실제 저장 시 내용·세대와 같은 트랜잭션에서 갱신하며, 동일 재전송이나 충돌 응답에서는 변경하지 않는다. 초안 수명에 따르며 명령 영수증 보존 정책은 적용하지 않는다.",
+          "R03 회신 기준 동일 내용 재전송은 추가 쓰기 없이 200과 현재 초안을 반환한다. 세대와 내용이 모두 다르면 409 STALE_REVISION이고 서버 초안은 유지한다. 재조회 값이 일치하면 현재 입력값이 저장됐다고 표시한다. 마지막 토큰 일치는 내 요청이 마지막 쓰기였는지 확인하는 데 사용한다. 값이 다르면 사용자 입력을 보존하고 비교한다. 조회 실패 시 완료 표시 없이 입력을 보존한다.",
+          "R03의 독립 SQLite 모형 5건과 화면 규칙 모의 시험 8건은 보고된 결과다. 제품 초안 저장 API와 브라우저 검증은 남았다. API에서는 재전송 및 충돌 이후 토큰·세대가 유지되는지, 화면에서는 확인되지 않은 저장을 완료로 표시하지 않는지 확인한다."
+        ]
+      }
+    }
+  },
+  "validation": {
+    "performed": [
+      "기존 12개 테이블 필드 사전 재사용",
+      "새 revision/edit 관계의 키·CAS·완료 조건 명시",
+      "기존 최신본-only 정책과 D02 충돌을 source_delta로 기록",
+      "14개 테이블명 및 신규 컬럼명 중복 없음",
+      "가격 fixture 200000/4=50000 독립 계산",
+      "10개 검증 시나리오의 시작 상태·행동·기대값 작성",
+      "R03 결정안의 키·digest·상태·보존·조회 조건과 DB-11~16 기대 결과를 문서에 반영",
+      "R03 10:38 동의의 409 STALE_REVISION conflicts 계약 및 DB-17~19 기대값 반영"
+    ],
+    "pending": [
+      "PostgreSQL DDL 실행·동시성 시험",
+      "R03/R04 ACK",
+      "제품 마이그레이션 적용"
+    ]
+  }
+}

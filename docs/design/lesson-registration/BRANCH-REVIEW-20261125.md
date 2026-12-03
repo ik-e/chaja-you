@@ -30,3 +30,16 @@
 - 초기 착수·MVP 자료는 ADR-004 제안, 이전 로컬 가설, 이전 TASK/환경의 이력으로만 보존. 과거 설계 재개 없음.
 - 이전 검증 실행기는 현행 V5/V4.1/공통 V1/추적·IB를 호출하는 [새 실행기](VALIDATION.md)로 기능 계승. 과거 요청·검증 정책은 재적용하지 않음.
 - 원래 7개 브랜치 ref는 삭제 기능 부재로 남아 있음. 보관 조상 관계와 HEAD 재확인 후 로컬에서 삭제 가능. 활성 product-integration 및 팀원 브랜치 유지.
+
+## 2026-12-02 후속 정산 · PR74 통합 이후
+
+- [PR74](https://github.com/ik-e/chaja-you/pull/74) main 병합 `b9e7735fdd473565fbc9cad67e706652681612a1`; main 공식 문서·공통 검토·제품 bootstrap CI 모두 통과. 운영 배정 및 TASK 식별자 정정은 반영되었고 설계 후보·팀원 구현 승인과 별개다.
+- 기존 [보관 브랜치](https://github.com/ik-e/chaja-you/tree/archive/r01/design-history-20261125)에 [보존 커밋 712e296](https://github.com/ik-e/chaja-you/commit/712e296c065c337f266dc183d152781ee8406264)으로 아래 세 HEAD를 추가 부모로 연결했다. 기존 보관 트리는 그대로 유지한다. main 병합 금지.
+
+| PR | 보존된 HEAD | 정산 범위 |
+| --- | --- | --- |
+| [#69](https://github.com/ik-e/chaja-you/pull/69) | [c5a2780](https://github.com/ik-e/chaja-you/commit/c5a278059cfef20d30b2b8f7ef54630f7a1c4832) | 배정·정정은 PR74, 장기 2트랙 의도는 기존 승인 원문 반영. 초기 설계·검증 자료 및 이전 제출 후보는 이력. 최신 설계·제출 준비 참조 유지. |
+| [#66](https://github.com/ik-e/chaja-you/pull/66) | [d63d533](https://github.com/ik-e/chaja-you/commit/d63d53357d6924887727a584632e8800f4f9eab8) | V3.1-R4 및 DB V3 이전 후보 보존. 후속 공통·상세 설계 참조와 구분. |
+| [#5](https://github.com/ik-e/chaja-you/pull/5) | [9503509](https://github.com/ik-e/chaja-you/commit/9503509876990a5a1352fb863f138cbc59adff82) | 초기 13개 파일 인덱스 이력. 최신 [45개 보존 manifest](../../guidelines/instructor-snapshots/snapshots/f6567fab4052a1b013c0b9c87a260f2010d447bf/manifest.json)와 크기·SHA-256 전부 일치(동일 경로 7, 이동 6). |
+
+세 PR은 기존 변경의 채택 또는 완료 선언이 아니라 대체된 PR의 종료 대상으로 정산한다. 현행 고정 참조 및 팀원 활성 작업, 개인 브랜치, 실제 제출·실행 상태는 변경하지 않는다. 원격 브랜치 삭제는 도구 미지원 및 타 작업 참조 확인 필요로 실행하지 않는다. 이력 보존 후에도 브랜치 삭제는 별도 HEAD/참조/활성 작업 확인에 따른다.

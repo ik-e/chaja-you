@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "id": "OPS-20261201-TASK-01",
+  "kind": "document",
+  "status": "정정 main 통합 및 공식 검사 완료 · 사건 이력 보존",
+  "owner": "R01",
+  "title": "R01 지원 AI의 TASK 식별자 중복 등록 및 교정 판단 오류",
+  "date": "2026-12-01",
+  "authority_ref": "docs/human/responses/HRESP-20261201-01_operational-error-context.md",
+  "scope": "운영 식별자/참조 정합성 오류. 제품 설계 채택·구현 승인과 별개.",
+  "task_refs": [
+    {
+      "id": "TASK-060",
+      "owner": "R02",
+      "ref": "becc9174dfbdde3d057a73a1191df04c175aea99"
+    },
+    {
+      "id": "TASK-060",
+      "owner": "R01",
+      "ref": "b1f3d9f1d2213b0ba957663b901774818c1dac97",
+      "historical": true
+    },
+    {
+      "id": "TASK-064",
+      "owner": "R01",
+      "ref": "981ad3e1798661d02c42e75c8a62679b07657027"
+    }
+  ],
+  "timeline": [
+    {
+      "time_kst": "2026-11-30T10:32:39+09:00",
+      "commit": "9b962b9082fe235e0587a67895c62ae18502c3cd",
+      "action": "R02 TASK-060 배정, PR69 생성 10:32:53",
+      "finding": "정상 배정; 미병합이어도 점유"
+    },
+    {
+      "time_kst": "2026-11-30T18:17:42+09:00",
+      "commit": "c1a4d4374743766b433a17a92ab354b4ff7edbee",
+      "action": "R01 회의록 TASK-060 후행 등록",
+      "finding": "이미 배정된 ID 중복"
+    },
+    {
+      "time_kst": "2026-12-01T10:58:29+09:00",
+      "commit": "f55e14b5c16dd58ce73ded703868e124621f01fd",
+      "action": "PR71 R01 TASK-060 증거 경로 수정",
+      "finding": "소유자·목적 불일치 노출; 최초 원인 아님"
+    },
+    {
+      "time_kst": "2026-12-01T10:59:39+09:00",
+      "commit": "b1f3d9f1d2213b0ba957663b901774818c1dac97",
+      "action": "PR71 병합",
+      "finding": "팀원 설계 유지; 충돌 잔존"
+    },
+    {
+      "time_kst": "2026-12-01",
+      "commit": "70b83119724bd2633fa26cc51439330b721f51cd",
+      "action": "R02 TASK를 064로 최초 정정",
+      "finding": "AI 교정 판단 오류: 기존 배정보다 main 우선"
+    },
+    {
+      "time_kst": "2026-12-01",
+      "commit": "981ad3e1798661d02c42e75c8a62679b07657027",
+      "action": "R01 정정 지시 후 R02 060 복원·R01 회의록 064 정정",
+      "finding": "기존 PR69에서 정정; main 통합 및 공식 검사 미확인"
+    }
+  ],
+  "causes": [
+    {
+      "id": "C1",
+      "error": "미병합 배정·예약 식별자 확인 누락",
+      "detail": "먼저 R02에 배정된 TASK-060을 후행 R01 회의록 작업에 사용."
+    },
+    {
+      "id": "C2",
+      "error": "배정과 통합 상태 혼동",
+      "detail": "배정 사실을 산출물 병합과 분리해 공유하지 못함."
+    },
+    {
+      "id": "C3",
+      "error": "최초 교정 대상 오판",
+      "detail": "R01 지원 AI가 main 선반영을 기존 유효한 R02 배정보다 우선함. 사용자 개입으로 정정."
+    }
+  ],
+  "impact": {
+    "observed": [
+      "PR69에 동일 파일명/ID 충돌 발생.",
+      "정정 커밋에서 R02 원본 blob ab8e1edf17859b5cc1d023da0e2b091ba452ca36 복원. R01 완료 결과와 C060/E060 지역 증거 ID 유지, 자기 파일 경로와 TASK ID만 정정.",
+      "PR71 및 팀원 산출물, 공통 검토 기준선, 담당자 범위·목표일 보존.",
+      "PR74 병합 b9e7735 및 main CI 3개 통과. R02 TASK-060과 R01 TASK-064 정정 통합 완료."
+    ],
+    "unknown": [
+      "팀원 로컬 미커밋 작업·수신·추가 영향 미확인."
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E01",
+      "url": "https://github.com/ik-e/chaja-you/commit/9b962b9082fe235e0587a67895c62ae18502c3cd",
+      "note": "R02 TASK-060 배정, PR69 생성 10:32:53"
+    },
+    {
+      "id": "E02",
+      "url": "https://github.com/ik-e/chaja-you/commit/c1a4d4374743766b433a17a92ab354b4ff7edbee",
+      "note": "R01 회의록 TASK-060 후행 등록"
+    },
+    {
+      "id": "E03",
+      "url": "https://github.com/ik-e/chaja-you/commit/f55e14b5c16dd58ce73ded703868e124621f01fd",
+      "note": "PR71 R01 TASK-060 증거 경로 수정"
+    },
+    {
+      "id": "E04",
+      "url": "https://github.com/ik-e/chaja-you/commit/b1f3d9f1d2213b0ba957663b901774818c1dac97",
+      "note": "PR71 병합"
+    },
+    {
+      "id": "E05",
+      "url": "https://github.com/ik-e/chaja-you/commit/70b83119724bd2633fa26cc51439330b721f51cd",
+      "note": "R02 TASK를 064로 최초 정정"
+    },
+    {
+      "id": "E06",
+      "url": "https://github.com/ik-e/chaja-you/commit/981ad3e1798661d02c42e75c8a62679b07657027",
+      "note": "R01 정정 지시 후 R02 060 복원·R01 회의록 064 정정"
+    },
+    {
+      "id": "E07",
+      "url": "https://github.com/ik-e/chaja-you/pull/69",
+      "note": "기존 정정 PR"
+    },
+    {
+      "id": "E08",
+      "url": "https://github.com/ik-e/chaja-you/pull/71",
+      "note": "보존된 팀원 상세 설계 PR"
+    },
+    {
+      "id": "E09",
+      "url": "https://github.com/ik-e/chaja-you/pull/74",
+      "note": "현재 main에서 시작한 정보 체계 정상화 PR; R02 060·R01 064 기존 정정 원본 선별 적용"
+    },
+    {
+      "id": "E10",
+      "url": "https://github.com/ik-e/chaja-you/commit/b9e7735fdd473565fbc9cad67e706652681612a1",
+      "note": "정정 main 병합"
+    },
+    {
+      "id": "E11",
+      "url": "https://github.com/ik-e/chaja-you/actions/runs/46838452930",
+      "note": "main 공식 정본·프로젝션 검사 통과"
+    },
+    {
+      "id": "E12",
+      "url": "https://github.com/ik-e/chaja-you/actions/runs/46838452827",
+      "note": "main 공통 검토·기존 제품 회귀 통과"
+    },
+    {
+      "id": "E13",
+      "url": "https://github.com/ik-e/chaja-you/actions/runs/46838452798",
+      "note": "main 제품 bootstrap 검사 통과"
+    }
+  ],
+  "disposition": [
+    {
+      "target": "R02 TASK-060",
+      "action": "원본·배정 유지",
+      "reason": "기존 유효한 배정 보호"
+    },
+    {
+      "target": "R01 회의록 작업",
+      "action": "TASK-064 정정",
+      "reason": "후행 중복만 수정"
+    },
+    {
+      "target": "PR71",
+      "action": "유지",
+      "reason": "사건과 독립적인 팀원 결과 보호"
+    },
+    {
+      "target": "PR69",
+      "action": "운영 정산은 PR74에서 통합; 잔여 이력은 보관 ref에 연결",
+      "reason": "배정 정정과 이전 설계 채택 분리; 원본 보존"
+    }
+  ],
+  "corrective_principles": [
+    "main·미병합 배정·예약·종료 이력의 ID 중복 확인.",
+    "유효한 기존 배정과 작업 연속성 보호; 실제 오류 대상과 현행 참조만 정정.",
+    "불명확하면 해당 신규 등록만 보류. 별도 승인·PR 강제 없음."
+  ],
+  "context_application": {
+    "state": "미해결 통합·검증 영향만 current.json에 반영하고 해소되면 제거.",
+    "judgment": "관련 충돌 시 배정 시점·owner·목적 확인.",
+    "rules": [
+      "TASK.md",
+      "AGENTS.md"
+    ],
+    "archive": "사건 원본은 필요시에만 조회",
+    "related_incident": {
+      "id": "OPS-20261126-MERGE-01",
+      "path": "docs/artifacts/state/merge-review-20261126.json",
+      "relation": "기존 병합 규칙 유지, 상세 이력 기본 전달 제외"
+    }
+  },
+  "followup": {
+    "owner": "R01",
+    "status": "PR74에서 정정 원본 선별 통합, main 공식 검사 완료. 개별 팀원 로컬 작업 및 수신은 추정하지 않음.",
+    "review": "정정 통합·검증 후 현행 영향 제거. 팀원 재작업 요구 없음."
+  },
+  "references": [
+    {
+      "path": "docs/human/responses/HRESP-20261201-01_operational-error-context.md"
+    },
+    {
+      "path": "AGENTS.md"
+    },
+    {
+      "path": "TASK.md"
+    },
+    {
+      "path": "docs/artifacts/state/README.md"
+    },
+    {
+      "path": "docs/artifacts/state/merge-review-20261126.json"
+    }
+  ]
+}

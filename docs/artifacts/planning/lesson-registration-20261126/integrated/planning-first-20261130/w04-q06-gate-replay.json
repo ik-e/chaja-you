@@ -1,0 +1,691 @@
+{
+  "id": "W04-Q06-GATE-REPLAY",
+  "status": "logical_reference_model_not_runtime",
+  "predicates": [
+    {
+      "id": "P01",
+      "term": "정확 소유·접근 허용",
+      "operands": [
+        "O07.owner_ref",
+        "O01#ST11",
+        "O05.access_gate"
+      ],
+      "meaning": "정확 요청 레슨 소유자와 인증 자체 계정 일치, 계정 ACTIVE, 해당 동작 접근 허용"
+    },
+    {
+      "id": "P02",
+      "term": "저장 검증 통과",
+      "operands": [
+        "O29.result",
+        "O22.payload",
+        "O08.change_ref"
+      ],
+      "meaning": "해당 종류의 필수 저장 규칙 충족 및 정확 변경 기준 충돌 없음"
+    },
+    {
+      "id": "P03",
+      "term": "명시 확정 저장 의사",
+      "operands": [
+        "O22.payload"
+      ],
+      "meaning": "정확 대상·정보 범위의 LATEST 확정 저장 의사"
+    },
+    {
+      "id": "P04",
+      "term": "최초 저장 정합",
+      "operands": [
+        "O07",
+        "O08#ST13"
+      ],
+      "meaning": "레슨 신규 생성과 첫 저장본 존재 성립이 동일 논리 커밋, 또는 기존 레슨 식별·소유가 이미 유효"
+    },
+    {
+      "id": "P05",
+      "term": "정확 고정 근거 일치",
+      "operands": [
+        "O34.fixed_basis",
+        "O48.approved_inputs",
+        "O19",
+        "O26"
+      ],
+      "meaning": "실행할 정확 대상/효과/값이 고정 기준과 일치"
+    },
+    {
+      "id": "P06",
+      "term": "지원 확인",
+      "operands": [
+        "O20.support_check"
+      ],
+      "meaning": "정확 플랫폼·대상·효과·경로 PX06 SUPPORTED"
+    },
+    {
+      "id": "P07",
+      "term": "플랫폼 허용 확인",
+      "operands": [
+        "O20.permission_check"
+      ],
+      "meaning": "해당 경로 PX07 ALLOWED"
+    },
+    {
+      "id": "P08",
+      "term": "사용자 관리 권한 확인",
+      "operands": [
+        "O05.evidence",
+        "O05.access_gate"
+      ],
+      "meaning": "정확 사용자/외부 계정/대상/효과의 권한 PX07 ALLOWED, 또는 해당 공개 조회 경로에 계정 권한이 필요하지 않다는 충분한 규칙 근거. 변경 효과에는 비적용 금지."
+    },
+    {
+      "id": "P09",
+      "term": "필수 조건 충족",
+      "operands": [
+        "O29.result"
+      ],
+      "meaning": "해당 범위의 모든 필수 규칙 SATISFIED 또는 근거 있는 비적용"
+    },
+    {
+      "id": "P10",
+      "term": "중복 위험 없음",
+      "operands": [
+        "O23",
+        "O35",
+        "O39#ST03",
+        "O48.effect_assessment"
+      ],
+      "meaning": "같은 명령/효과 중복 또는 불명 효과와 상충하지 않음"
+    },
+    {
+      "id": "P11",
+      "term": "확정 최신본 기준",
+      "operands": [
+        "O08.copy_kind",
+        "O08.change_ref",
+        "O34.fixed_basis"
+      ],
+      "meaning": "정확 업무 준비/수락 당시 명시 확정 LATEST 기준 및 필요한 저장 성공 확인; 수락 후 최신본 자동 대체 금지"
+    },
+    {
+      "id": "P12",
+      "term": "정보 승인 충족",
+      "operands": [
+        "O33.value_approval_evidence",
+        "O34.fixed_basis"
+      ],
+      "meaning": "필요한 실제 적용값의 명시 정보 승인과 고정 기준 일치"
+    },
+    {
+      "id": "P13",
+      "term": "실행 범위 승인 유효",
+      "operands": [
+        "O33.scope_approval_evidence",
+        "O33.invalidation_evidence",
+        "O34.fixed_basis"
+      ],
+      "meaning": "정확 효과·대상·영향의 명시 범위 승인 유효, 무효화 근거 없음"
+    },
+    {
+      "id": "P14",
+      "term": "정확 수락 요청 및 근거",
+      "operands": [
+        "O22.payload",
+        "O25#ST01",
+        "O34.fixed_basis"
+      ],
+      "meaning": "정확 요청·대상·목표·고정 근거 확보, 미수락 PREPARING"
+    },
+    {
+      "id": "P15",
+      "term": "정확 반영 범위",
+      "operands": [
+        "O17#ST14",
+        "O18.active_scope",
+        "O38#ST05"
+      ],
+      "meaning": "정확 레슨/유효 관리 대상/필드 범위 및 APPLICABLE 확인"
+    },
+    {
+      "id": "P16",
+      "term": "실제 반영값 또는 명시 부재 확인",
+      "operands": [
+        "O38#ST06",
+        "O38.observed_value",
+        "O43"
+      ],
+      "meaning": "실제 해당 필드 값 또는 정확 부재의 독립 충분한 증거, 접수만/오류/불명 아님"
+    },
+    {
+      "id": "P17",
+      "term": "충분하고 정합한 최신 근거",
+      "operands": [
+        "O38.evidence",
+        "O38.observed_at",
+        "O18.confirmed_evidence"
+      ],
+      "meaning": "같은 범위에서 근거 시점·출처·신뢰·충돌 검토 후 기존값 갱신 가능"
+    },
+    {
+      "id": "P18",
+      "term": "수락 목표 처리 종료",
+      "operands": [
+        "O25#ST01",
+        "O25.acceptance_evidence",
+        "O48#ST02"
+      ],
+      "meaning": "수락 업무의 추가 외부 효과 단계 종료 확인, 수락 목표별 평가 가능"
+    },
+    {
+      "id": "P19",
+      "term": "폐기 실제 확인",
+      "operands": [
+        "O45.disposal_evidence",
+        "O43"
+      ],
+      "meaning": "정확 세션 비밀 및 접근 자료의 실제 폐기 증거 충분"
+    },
+    {
+      "id": "P20",
+      "term": "세션 사용 불가",
+      "operands": [
+        "O04#ST15"
+      ],
+      "meaning": "정확 세션 UNUSABLE"
+    },
+    {
+      "id": "P21",
+      "term": "정보 변경 목표",
+      "operands": [
+        "O26.effect_kind",
+        "O48.effect_kind"
+      ],
+      "meaning": "등록 또는 레슨 정보 변경 효과"
+    },
+    {
+      "id": "P22",
+      "term": "외부 변경 목표",
+      "operands": [
+        "O26.effect_kind",
+        "O48.effect_kind"
+      ],
+      "meaning": "외부 객체/값/관계/상태 변경 효과"
+    },
+    {
+      "id": "P23",
+      "term": "자동 또는 명시 임시저장 요건",
+      "operands": [
+        "O09",
+        "O22.payload"
+      ],
+      "meaning": "허용 자동저장 트리거 또는 정확 DRAFT 명시 요청"
+    },
+    {
+      "id": "P24",
+      "term": "정확 목표 종류 식별",
+      "operands": [
+        "O26.effect_kind",
+        "O48.effect_kind",
+        "O37.query_scope"
+      ],
+      "meaning": "등록/정보 변경·그 외 외부 변경·순수 조회 중 정확 목표·효과 식별. 분류 불명은 실행 게이트 차단."
+    }
+  ],
+  "formulas": [
+    {
+      "id": "B-021",
+      "formula": {
+        "all": [
+          "P01",
+          "P02",
+          "P04",
+          "P23"
+        ]
+      },
+      "effect": "DRAFT만 저장"
+    },
+    {
+      "id": "B-023",
+      "formula": {
+        "all": [
+          "P01",
+          "P02",
+          "P03",
+          "P04"
+        ]
+      },
+      "effect": "LATEST만 교체"
+    },
+    {
+      "id": "G-016",
+      "formula": {
+        "all": [
+          "P24",
+          "P05",
+          "P06",
+          "P07",
+          "P08",
+          "P09",
+          "P10",
+          {
+            "if": "P21",
+            "then": {
+              "all": [
+                "P11",
+                "P12",
+                "P13"
+              ]
+            }
+          },
+          {
+            "if": "P22",
+            "then": "P13"
+          }
+        ]
+      },
+      "effect": "수락 또는 추가 효과 통과 조건"
+    },
+    {
+      "id": "G-021",
+      "formula": {
+        "all": [
+          "P14",
+          {
+            "ref": "G-016"
+          }
+        ]
+      },
+      "effect": "수락 및 목표 초기 판정"
+    },
+    {
+      "id": "I-021",
+      "formula": {
+        "all": [
+          "P15",
+          "P16",
+          "P17"
+        ]
+      },
+      "effect": "정확 APPLIED 확인값 및 근거만 갱신"
+    },
+    {
+      "id": "J-004",
+      "formula": {
+        "all": [
+          "P18"
+        ]
+      },
+      "effect": "종료 판정의 별도 결정표 적용"
+    },
+    {
+      "id": "K-034",
+      "formula": {
+        "all": [
+          "P19",
+          "P20"
+        ]
+      },
+      "effect": "DISPOSED"
+    }
+  ],
+  "truth_semantics": "T=충분한 근거로 참, F=충분한 근거로 거짓, U=판정 불명. all은 3값 논리. if/then은 논리적 함의, 실행 게이트는 T만 통과. G-016은 P24 정확 목표 식별 필수. 권한 비적용은 공개 조회에 대한 충분한 규칙 근거가 있는 경우만. 입력의 P값 판정에 필요한 실제 제품 증거 수집은 W05/W06.",
+  "cases": [
+    {
+      "id": "B-021",
+      "name": "정상 임시저장",
+      "overrides": {},
+      "expected": true,
+      "actual": "T",
+      "pass": true
+    },
+    {
+      "id": "B-021",
+      "name": "소유 불명",
+      "overrides": {
+        "P01": "U"
+      },
+      "expected": false,
+      "actual": "U",
+      "pass": true
+    },
+    {
+      "id": "B-021",
+      "name": "동시성 충돌",
+      "overrides": {
+        "P02": "F"
+      },
+      "expected": false,
+      "actual": "F",
+      "pass": true
+    },
+    {
+      "id": "B-021",
+      "name": "최초 저장 원자성 불명",
+      "overrides": {
+        "P04": "U"
+      },
+      "expected": false,
+      "actual": "U",
+      "pass": true
+    },
+    {
+      "id": "B-023",
+      "name": "정상 확정",
+      "overrides": {},
+      "expected": true,
+      "actual": "T",
+      "pass": true
+    },
+    {
+      "id": "B-023",
+      "name": "명시 확정 의사 없음",
+      "overrides": {
+        "P03": "F"
+      },
+      "expected": false,
+      "actual": "F",
+      "pass": true
+    },
+    {
+      "id": "B-023",
+      "name": "저장 검증 불명",
+      "overrides": {
+        "P02": "U"
+      },
+      "expected": false,
+      "actual": "U",
+      "pass": true
+    },
+    {
+      "id": "G-016",
+      "name": "모든 등록 조건 충족",
+      "overrides": {},
+      "expected": true,
+      "actual": "T",
+      "pass": true
+    },
+    {
+      "id": "G-016",
+      "name": "지원 미확인",
+      "overrides": {
+        "P06": "U"
+      },
+      "expected": false,
+      "actual": "U",
+      "pass": true
+    },
+    {
+      "id": "G-016",
+      "name": "권한 거부",
+      "overrides": {
+        "P08": "F"
+      },
+      "expected": false,
+      "actual": "F",
+      "pass": true
+    },
+    {
+      "id": "G-016",
+      "name": "편집본 직접 실행",
+      "overrides": {
+        "P11": "F"
+      },
+      "expected": false,
+      "actual": "F",
+      "pass": true
+    },
+    {
+      "id": "G-016",
+      "name": "정보 승인만 있고 범위 승인 없음",
+      "overrides": {
+        "P13": "F"
+      },
+      "expected": false,
+      "actual": "F",
+      "pass": true
+    },
+    {
+      "id": "G-016",
+      "name": "불명 효과 중복 위험",
+      "overrides": {
+        "P10": "U"
+      },
+      "expected": false,
+      "actual": "U",
+      "pass": true
+    },
+    {
+      "id": "G-016",
+      "name": "읽기 목표 정보 승인 비적용",
+      "overrides": {
+        "P21": "F",
+        "P22": "F",
+        "P11": "U",
+        "P12": "U",
+        "P13": "U"
+      },
+      "expected": true,
+      "actual": "T",
+      "pass": true
+    },
+    {
+      "id": "G-016",
+      "name": "목표 종류 자체 불명",
+      "overrides": {
+        "P21": "U",
+        "P22": "U",
+        "P12": "U"
+      },
+      "expected": false,
+      "actual": "U",
+      "pass": true
+    },
+    {
+      "id": "G-021",
+      "name": "미수락 정확 요청 및 전체 조건 충족",
+      "overrides": {},
+      "expected": true,
+      "actual": "T",
+      "pass": true
+    },
+    {
+      "id": "G-021",
+      "name": "수락 근거 불명",
+      "overrides": {
+        "P14": "U"
+      },
+      "expected": false,
+      "actual": "U",
+      "pass": true
+    },
+    {
+      "id": "I-021",
+      "name": "정확 실제 반영값 확인",
+      "overrides": {},
+      "expected": true,
+      "actual": "T",
+      "pass": true
+    },
+    {
+      "id": "I-021",
+      "name": "접수만 확인",
+      "overrides": {
+        "P16": "F"
+      },
+      "expected": false,
+      "actual": "F",
+      "pass": true
+    },
+    {
+      "id": "I-021",
+      "name": "조회 오류",
+      "overrides": {
+        "P16": "U"
+      },
+      "expected": false,
+      "actual": "U",
+      "pass": true
+    },
+    {
+      "id": "I-021",
+      "name": "낡은 근거",
+      "overrides": {
+        "P17": "F"
+      },
+      "expected": false,
+      "actual": "F",
+      "pass": true
+    },
+    {
+      "id": "I-021",
+      "name": "상충 증거",
+      "overrides": {
+        "P17": "U"
+      },
+      "expected": false,
+      "actual": "U",
+      "pass": true
+    },
+    {
+      "id": "I-021",
+      "name": "범위 불일치",
+      "overrides": {
+        "P15": "F"
+      },
+      "expected": false,
+      "actual": "F",
+      "pass": true
+    },
+    {
+      "id": "J-004",
+      "name": "정확 수락 처리 종료",
+      "overrides": {},
+      "expected": true,
+      "actual": "T",
+      "pass": true
+    },
+    {
+      "id": "J-004",
+      "name": "미수락 또는 진행중",
+      "overrides": {
+        "P18": "F"
+      },
+      "expected": false,
+      "actual": "F",
+      "pass": true
+    },
+    {
+      "id": "K-034",
+      "name": "실제 폐기 확인 및 차단",
+      "overrides": {},
+      "expected": true,
+      "actual": "T",
+      "pass": true
+    },
+    {
+      "id": "K-034",
+      "name": "사용 차단만 성공",
+      "overrides": {
+        "P19": "U"
+      },
+      "expected": false,
+      "actual": "U",
+      "pass": true
+    },
+    {
+      "id": "K-034",
+      "name": "세션 사용 가능",
+      "overrides": {
+        "P20": "F"
+      },
+      "expected": false,
+      "actual": "F",
+      "pass": true
+    },
+    {
+      "id": "G-016",
+      "name": "모든 다른 조건 충족해도 목표 종류 미확인",
+      "overrides": {
+        "P24": "U"
+      },
+      "expected": false,
+      "actual": "U",
+      "pass": true
+    },
+    {
+      "id": "G-016",
+      "name": "허용 공개 조회에서 관리 권한 비적용 근거 확보",
+      "overrides": {
+        "P21": "F",
+        "P22": "F",
+        "P11": "U",
+        "P12": "U",
+        "P13": "U",
+        "P08": "T"
+      },
+      "expected": true,
+      "actual": "T",
+      "pass": true
+    },
+    {
+      "id": "G-016",
+      "name": "권한 비적용 근거도 없는 공개 조회",
+      "overrides": {
+        "P21": "F",
+        "P22": "F",
+        "P08": "U"
+      },
+      "expected": false,
+      "actual": "U",
+      "pass": true
+    }
+  ],
+  "termination_cases": [
+    {
+      "complete": "T",
+      "failed": "F",
+      "not_reached": "F",
+      "expected": "CONFIRMED",
+      "actual": "CONFIRMED",
+      "pass": true
+    },
+    {
+      "complete": "F",
+      "failed": "T",
+      "not_reached": "F",
+      "expected": "FAILED",
+      "actual": "FAILED",
+      "pass": true
+    },
+    {
+      "complete": "F",
+      "failed": "F",
+      "not_reached": "T",
+      "expected": "NOT_REACHED",
+      "actual": "NOT_REACHED",
+      "pass": true
+    },
+    {
+      "complete": "U",
+      "failed": "F",
+      "not_reached": "F",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "complete": "T",
+      "failed": "T",
+      "not_reached": "F",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    },
+    {
+      "complete": "F",
+      "failed": "F",
+      "not_reached": "F",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "pass": true
+    }
+  ],
+  "limits": "7개 핵심 게이트의 축약 논리 모형. 31개 게이트 사례 및 6개 종료 판정 사례를 메모리 내 JS로 실행. 실제 서비스 호출·전체 338개 동작의 조건 증거 바인딩·전이 도달성 시험 아님. 정책에 없는 조건 추가 승인 아님."
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "owner": "R03",
+  "reported_on": "2026-12-03",
+  "origin": "R03 직접 보고",
+  "work": [
+    {
+      "task_id": "TASK-061",
+      "status": "working",
+      "summary": "R03 PostgreSQL 로컬 MOCK 구현을 재사용해 12/3 크몽 최초 등록 통합 진행 중. 독립 시험 PostgreSQL 18개 모듈 통과(L1, MOCK). R02는 실제 모듈로 연결(L2): 새 프로필에서 60분 정상, 허용 밖 시간은 회당 시간 칸 오류, 요금제만 field_key. 실제 모듈 연결 진입점·R05용 host·자동 복구 시험(AH-01/03/04) 추가. R05 제품용 연결·R04 화면은 아직이라 L3 미달성. 실제 크몽 접속은 범위 밖.",
+      "next": "R05 연결 코드가 오면 R03 서버에 꽂아 KM-T01~T10을 실제 모듈로 재실행(이미지 필요 시 자료 읽기 통로 설계). R04 IF-01 ACK와 화면 출처를 받으면 허용 출처 설정과 화면 연결 시험. R01 통합 브랜치에 R05가 들어오면 같은 SHA로 L3 판정 요청.",
+      "blockers": [
+        "R05 제품용 연결 함수 없음(부품은 브랜치에만 있고 main에 없음). 자료 읽기 필요 여부 질문 답 대기",
+        "R04 화면이 새 API에 연결되지 않음: IF-01 ACK와 화면 출처·포트 대기",
+        "R01 통합 브랜치에 R05 코드 반영 시점 미정(L3 판정 전제)",
+        "운영자 인증·TLS와 같은 출처 진입 미정(현재 합성 헤더·loopback 전용), 구현 경로 20/40",
+        "실제 크몽 접속·게시는 범위 밖(별도 승인 필요). Docker·SSH VM·AWS 시험은 하지 못함"
+      ],
+      "evidence_refs": [
+        "product/lesson-registration/tests/modules/app/KM-T-EVIDENCE.md",
+        "product/lesson-registration/tests/modules/app/API-MAP-R04.md",
+        "product/lesson-registration/tests/modules/app/DEPLOY-PG.md",
+        "product/lesson-registration/tests/modules/app/PLAN.md",
+        "docs/artifacts/runs/R03-DEV-STAGE10-20261202.json",
+        "docs/members/R03/daily/2026-12-03.md",
+        "product/lesson-registration/tests/modules/app/IF-03-COMPARE.json",
+        "product/lesson-registration/tests/modules/app/PORT-CONTRACT-R05.md"
+      ]
+    }
+  ]
+}

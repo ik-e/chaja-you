@@ -1,0 +1,561 @@
+{
+  "id": "W04-Q06-CORRECTIONS",
+  "status": "review_candidate",
+  "source_blob": "6bf0bb40dbb881a35f53efa24f0215510b3fcedb",
+  "authority": "R01 atomic READ/CHANGE rule, ADR-004, inherited state axes",
+  "application": "replace entries are zero-based indexes into original changes; add entries are additional logical atoms. Overrides supersede guard shard outputs at corresponding positions; no main migration.",
+  "corrections": [
+    {
+      "id": "A-003",
+      "reason": "가입 후 인증 수단 귀속 누락",
+      "add": [
+        {
+          "op": "CHANGE",
+          "target": "O02",
+          "value": "정확 account_id와 method/ref에 인증 수단 성립",
+          "guard": "가입 수단 결합 조건 충족"
+        },
+        {
+          "op": "CHANGE",
+          "target": "O02.credential_verifier",
+          "value": "선택 인증 방식에 대응하는 검증자 참조",
+          "guard": "검증자 방식에 해당; 원문 비밀 제외"
+        }
+      ]
+    },
+    {
+      "id": "B-017",
+      "reason": "명시 제거 시 값 처리 누락",
+      "replace": [
+        {
+          "at": 1,
+          "guard": "V05 = VALUE",
+          "value": "정확 편집 문맥/범위/필드의 제공 또는 확인된 값"
+        }
+      ],
+      "add": [
+        {
+          "op": "CHANGE",
+          "target": "O10.value",
+          "value": "유효 값 제거; CLEAR 의도 유지",
+          "guard": "V05 = CLEAR"
+        }
+      ]
+    },
+    {
+      "id": "B-021",
+      "reason": "DRAFT 범위 및 집합 원자성",
+      "replace": [
+        {
+          "at": 0,
+          "target": "O10.value",
+          "value": "DRAFT 내 정확 필드별 값 반영",
+          "guard": "필드별 VALUE; DRAFT only"
+        }
+      ],
+      "add": [
+        {
+          "op": "CHANGE",
+          "target": "O10.value_presence",
+          "value": "V05 입력 의도",
+          "guard": "정확 DRAFT 필드별"
+        },
+        {
+          "op": "CHANGE",
+          "target": "O10.value",
+          "value": "유효값 제거",
+          "guard": "DRAFT 필드 CLEAR"
+        },
+        {
+          "op": "CHANGE",
+          "target": "O12",
+          "value": "정확 DRAFT 자료 참조 변경",
+          "guard": "자료 참조 변경 포함"
+        }
+      ]
+    },
+    {
+      "id": "B-023",
+      "reason": "LATEST 범위 및 집합 원자성",
+      "replace": [
+        {
+          "at": 0,
+          "target": "O10.value",
+          "value": "LATEST 내 정확 필드별 확정값 반영",
+          "guard": "필드별 VALUE; LATEST only"
+        }
+      ],
+      "add": [
+        {
+          "op": "CHANGE",
+          "target": "O10.value_presence",
+          "value": "V05 입력 의도",
+          "guard": "정확 LATEST 필드별"
+        },
+        {
+          "op": "CHANGE",
+          "target": "O10.value",
+          "value": "유효값 제거",
+          "guard": "LATEST 필드 CLEAR"
+        },
+        {
+          "op": "CHANGE",
+          "target": "O12",
+          "value": "정확 LATEST 자료 참조 변경",
+          "guard": "자료 참조 변경 포함"
+        }
+      ]
+    },
+    {
+      "id": "A-007",
+      "reason": "거절과 불명 구별",
+      "replace": [
+        {
+          "at": 0,
+          "values": [
+            "REJECTED",
+            "UNKNOWN"
+          ],
+          "cases": [
+            [
+              "REJECTED",
+              "거절 근거 확인"
+            ],
+            [
+              "UNKNOWN",
+              "접근 판정 근거 부족"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "G-018",
+      "reason": "수락 후 수락 기록 변경 금지",
+      "replace": [
+        {
+          "at": 0,
+          "guard": "업무 미수락 및 명령 거절 확인",
+          "value": "REJECTED"
+        }
+      ]
+    },
+    {
+      "id": "K-005",
+      "reason": "ACCEPTED는 PX02 결과값이 아님",
+      "replace": [
+        {
+          "at": 0,
+          "target": "O23.accepted_evidence",
+          "value": "삭제 수락의 정확 명령 식별과 시점"
+        }
+      ]
+    },
+    {
+      "id": "K-023",
+      "reason": "ACCEPTED는 PX02 결과값이 아님",
+      "replace": [
+        {
+          "at": 0,
+          "target": "O23.accepted_evidence",
+          "value": "삭제 수락의 정확 명령 식별과 시점"
+        }
+      ]
+    },
+    {
+      "id": "H-027",
+      "reason": "응답 미수신 상태에서 응답 객체 생성 금지",
+      "replace": [
+        {
+          "at": 0,
+          "guard": "실제 응답 수신 확인",
+          "value": "수신한 실제 응답 및 정확 요청 대응 근거"
+        }
+      ],
+      "add": [
+        {
+          "op": "CHANGE",
+          "target": "O40",
+          "value": "미수신/오류/불명 근거 기록",
+          "guard": "응답 미수신 또는 오류 확인"
+        }
+      ]
+    },
+    {
+      "id": "K-039",
+      "reason": "정리 대상 지정자는 실제 파기 대상 아님",
+      "replace": [
+        {
+          "at": 0,
+          "target": "O11.content_ref",
+          "value": "정확 자료 원문 파기 효과",
+          "guard": "정리 대상이 O11 자료 원문이며 파기 허용"
+        }
+      ],
+      "add": [
+        {
+          "op": "CHANGE",
+          "target": "O40",
+          "value": "정확 운영 기록 원문 파기 효과",
+          "guard": "정리 대상이 O40 운영 기록이며 파기 허용"
+        },
+        {
+          "op": "CHANGE",
+          "target": "O04.secret_material_ref",
+          "value": "정확 인증 접근 자료 파기 효과",
+          "guard": "정리 대상이 O04 세션 접근 자료이며 파기 허용"
+        }
+      ]
+    },
+    {
+      "id": "K-031",
+      "reason": "파기 시도와 실제 파기 확인 구별",
+      "replace": [
+        {
+          "at": 1,
+          "target": "O45",
+          "value": "정확 세션 비밀/접근 자료 파기 시도 및 근거 기록",
+          "guard": "실제 파기 시도 발생"
+        }
+      ]
+    },
+    {
+      "id": "N18",
+      "reason": "파기 시도와 실제 파기 확인 구별",
+      "replace": [
+        {
+          "at": 1,
+          "target": "O45",
+          "value": "정확 자체 세션 접근 자료 파기 시도 및 근거 기록",
+          "guard": "실제 파기 시도 발생"
+        }
+      ]
+    },
+    {
+      "id": "E-101",
+      "reason": "세션 상태 열거 및 부재 방지",
+      "replace": [
+        {
+          "at": 0,
+          "values": [
+            "USABLE",
+            "UNUSABLE"
+          ],
+          "cases": [
+            [
+              "USABLE",
+              "실제 세션 존재 및 권한·범위·만료·인증 조건 모두 충족"
+            ],
+            [
+              "UNUSABLE",
+              "실제 세션 존재 및 필수 조건 불충족/미확인"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "H-022",
+      "reason": "외부 공개와 운영 독립",
+      "replace": [
+        {
+          "at": 0,
+          "values": [
+            "VISIBLE",
+            "NOT_VISIBLE"
+          ],
+          "cases": [
+            [
+              "VISIBLE",
+              "외부 공개 성립"
+            ],
+            [
+              "NOT_VISIBLE",
+              "외부 공개 종료"
+            ]
+          ],
+          "guard": "정확 공개 범위의 실제 변경"
+        },
+        {
+          "at": 1,
+          "values": [
+            "ACTIVE",
+            "INACTIVE"
+          ],
+          "cases": [
+            [
+              "ACTIVE",
+              "외부 운영 활성 성립"
+            ],
+            [
+              "INACTIVE",
+              "외부 운영 비활성 성립"
+            ]
+          ],
+          "guard": "정확 운영 범위의 실제 변경"
+        }
+      ]
+    },
+    {
+      "id": "I-005",
+      "reason": "조회 결과 정확 열거",
+      "replace": [
+        {
+          "at": 0,
+          "values": [
+            "RETURNED",
+            "BLOCKED",
+            "ERROR",
+            "UNKNOWN",
+            "NOT_REACHED"
+          ],
+          "cases": [
+            [
+              "RETURNED",
+              "정확 요청에 응답 확보"
+            ],
+            [
+              "BLOCKED",
+              "권한/허용 등 차단 근거 확인"
+            ],
+            [
+              "ERROR",
+              "조회 오류 근거 확인"
+            ],
+            [
+              "UNKNOWN",
+              "조회 처리 판정 근거 부족"
+            ],
+            [
+              "NOT_REACHED",
+              "조회 단계 미도달의 신뢰 가능한 근거"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "I-006",
+      "reason": "적용 여부 독립",
+      "replace": [
+        {
+          "at": 0,
+          "values": [
+            "APPLICABLE",
+            "NOT_APPLICABLE",
+            "UNKNOWN"
+          ],
+          "cases": [
+            [
+              "APPLICABLE",
+              "정확 항목 적용 근거"
+            ],
+            [
+              "NOT_APPLICABLE",
+              "정확 항목 비적용 근거"
+            ],
+            [
+              "UNKNOWN",
+              "적용 판정 근거 부족"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "I-007",
+      "reason": "관측 값과 상태 독립",
+      "replace": [
+        {
+          "at": 0,
+          "values": [
+            "NOT_CHECKED",
+            "PRESENT",
+            "ABSENT",
+            "UNKNOWN"
+          ],
+          "cases": [
+            [
+              "NOT_CHECKED",
+              "해당 항목 관측 시도 전 확인"
+            ],
+            [
+              "PRESENT",
+              "정확 항목 존재 확인"
+            ],
+            [
+              "ABSENT",
+              "정확 항목 부재의 충분한 근거"
+            ],
+            [
+              "UNKNOWN",
+              "조회 오류 또는 관측 근거 부족"
+            ]
+          ]
+        },
+        {
+          "at": 1,
+          "guard": "ST05 = APPLICABLE AND ST06 = PRESENT",
+          "value": "확인된 해당 사실의 정확 값"
+        }
+      ]
+    },
+    {
+      "id": "N12",
+      "reason": "시도 상태 근거별 판정",
+      "replace": [
+        {
+          "at": 0,
+          "values": [
+            "NOT_ATTEMPTED",
+            "ATTEMPTED",
+            "UNKNOWN"
+          ],
+          "cases": [
+            [
+              "NOT_ATTEMPTED",
+              "신뢰 가능한 미도달/미시도 근거"
+            ],
+            [
+              "ATTEMPTED",
+              "실제 시도 경계 도달 근거"
+            ],
+            [
+              "UNKNOWN",
+              "시도 여부 입증 불가"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "J-004",
+      "reason": "종료 판정별 정확 조건",
+      "replace": [
+        {
+          "at": 0,
+          "values": [
+            "CONFIRMED",
+            "FAILED",
+            "UNKNOWN",
+            "NOT_REACHED"
+          ],
+          "cases": [
+            [
+              "CONFIRMED",
+              "정확 목표 완료 조건 전부 충족 근거"
+            ],
+            [
+              "FAILED",
+              "목표 실패의 충분한 근거"
+            ],
+            [
+              "UNKNOWN",
+              "목표 효과/완료 판정 근거 불충분"
+            ],
+            [
+              "NOT_REACHED",
+              "정확 목표 미도달의 신뢰 가능한 근거"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "J-017",
+      "reason": "종료 UNKNOWN 후속 근거 갱신",
+      "replace": [
+        {
+          "at": 0,
+          "values": [
+            "CONFIRMED",
+            "FAILED",
+            "NOT_REACHED"
+          ],
+          "cases": [
+            [
+              "CONFIRMED",
+              "새 증거로 원래 목표 완료 입증"
+            ],
+            [
+              "FAILED",
+              "새 증거로 원래 목표 실패 입증"
+            ],
+            [
+              "NOT_REACHED",
+              "새 증거로 원래 목표 미도달 입증"
+            ]
+          ],
+          "guard": "기존 ST03 UNKNOWN 및 ST01 ENDED; 충분한 새 증거"
+        }
+      ]
+    },
+    {
+      "id": "I-021",
+      "reason": "반영본 값과 증거의 범위 고정",
+      "replace": [
+        {
+          "at": 0,
+          "guard": "APPLIED 정확 대상·필드; 실제 반영값 또는 명시 부재 독립 확인, 최신 근거 정합"
+        },
+        {
+          "at": 1,
+          "guard": "동일 정확 대상·필드의 확인값과 동일 논리 커밋"
+        },
+        {
+          "at": 2,
+          "guard": "최초 유효 APPLIED 확인값 성립"
+        }
+      ]
+    },
+    {
+      "id": "I-023",
+      "reason": "마지막 활성 반영 범위 종료에만 부재",
+      "replace": [
+        {
+          "at": 1,
+          "guard": "정확 lesson_id의 활성 APPLIED 대상이 0개"
+        }
+      ]
+    },
+    {
+      "id": "K-034",
+      "reason": "폐기 성공 증거 필요",
+      "replace": [
+        {
+          "at": 1,
+          "guard": "정확 세션 비밀 및 접근 자료의 실제 폐기 증거 충분; ST15 UNUSABLE"
+        }
+      ]
+    },
+    {
+      "id": "H-018",
+      "reason": "제출 상태와 심사 상태의 초기화 구별",
+      "add": [
+        {
+          "op": "CHANGE",
+          "target": "O21#ST08",
+          "value": "PENDING",
+          "guard": "플랫폼이 정확 제출안의 심사 대기 상태를 실제 성립시킨 경우"
+        }
+      ]
+    }
+  ],
+  "unresolved": [
+    {
+      "id": "U01",
+      "scope": "O01.identity/profile, O08.content, O28.mapped_values and similar field collections",
+      "reason": "Exact common and platform-specific field catalog has not been exhaustively reconciled. Iteration by exact field key is a logical definition; final field domain and minimality still need R02 contract validation."
+    },
+    {
+      "id": "U02",
+      "scope": "policy-dependent branches",
+      "reason": "Exact timeout, retry, cancellation boundary, retention and conflict ordering not approved; remain blocked, W05/W06."
+    },
+    {
+      "id": "U03",
+      "scope": "all Boolean leaf propositions",
+      "reason": "Natural-language explicit propositions are not executable predicates without evidence bindings and typed operand contracts. No semantic completeness claim."
+    }
+  ]
+}

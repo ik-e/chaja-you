@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "id": "R03-INTEGRATED-V03-API-REVIEW-20261202",
+  "kind": "design_review",
+  "status": "검토 결과 초안; 담당 인터페이스 직접 합의 대기",
+  "owner": "R03",
+  "reviewed_commit": "8d9c667bc293058574bb0aa99f102aa0408d56e4",
+  "baseline": "RB-20261202-01",
+  "purpose": "통합 상세 설계 v0.3의 API와 내부 상태 계약이 사용자 문제를 해결하는 흐름과 일치하고 실제 구현으로 검증 가능한지 확인한다.",
+  "scope": [
+    "40개 논리 API의 요청·응답 스키마 참조와 컴포넌트 참여 계약",
+    "7개 트랜잭션 유형의 조건부 경계와 상태 전이",
+    "명령 영수증, 멱등성, 오류 및 외부 결과 불명",
+    "현재 제품 구현과의 차이, IF-01~08의 합의 상태"
+  ],
+  "summary": "고정 기준선의 공식 JSON Schema 검증은 통과했다. R01의 정적 검토에 기록된 API/상태 계약은 검토 가능한 수준이나 제품 코드 수용과 팀 직접 IF 합의는 완료되지 않았다. 아래 차이는 제품 전환·실행 검증 항목이며 통합 설계 원본을 수정하지 않았다.",
+  "findings": [
+    {
+      "id": "R03-V03-01",
+      "severity": "제품 수용 전 필수",
+      "area": "A11, A15, TX01B, IF-01/02",
+      "issue": "현재 제품의 save_token 설명과 동일 내용 재저장 동작만으로는 정확 명령 영수증과 replay-before-stale가 성립하지 않는다.",
+      "evidence": "R01/OVERALL-INTEGRATION-REVIEW-20261202.md OG-D1; R01/R03-DELTA-REVIEW-20261202.md DELTA-01; R01/TRANSACTION-RECEIPT-REVIEW-20261202.md AT08",
+      "recommendation": "R02·R03가 키·digest·scope·receipt의 원자 저장 및 응답 유실/동시성 재시도를 실제 DB·HTTP에서 확인한다. 동일 값과 동일 명령을 구별한다.",
+      "related_owners": ["R02", "R03", "R04"]
+    },
+    {
+      "id": "R03-V03-02",
+      "severity": "제품 수용 전 필수",
+      "area": "A12/A13, DRAFT/LATEST, IF-01/07",
+      "issue": "현재 제품 confirm 동작은 DRAFT를 닫는 반면 v0.3의 LATEST 확정은 DRAFT와 독립이다. 충돌 코드·응답 필드도 명시 매핑이 필요하다.",
+      "evidence": "R01/OVERALL-INTEGRATION-REVIEW-20261202.md OG-D2; R01/R03-DELTA-REVIEW-20261202.md IF-01/07",
+      "recommendation": "확정과 명시 폐기의 API 소비 경로를 분리하고, 서버 초안 없는 충돌에서는 로컬 입력을 보존하는 UI 계약을 R04와 시험한다.",
+      "related_owners": ["R03", "R04"]
+    },
+    {
+      "id": "R03-V03-03",
+      "severity": "제품 수용 전 필수",
+      "area": "A18, A20~24, TX04A, IF-04/05",
+      "issue": "기존 외부 target_id 문자열과 통합 설계 내부 UUID는 같은 식별자가 아니다. 부분 반영 확인 시 확인되지 않은 필드의 시점·근거가 덮이지 않아야 한다.",
+      "evidence": "R01/OVERALL-INTEGRATION-REVIEW-20261202.md OG-D3; R01/R03-DELTA-REVIEW-20261202.md DELTA-03",
+      "recommendation": "플랫폼·환경·검증 계정·정확 외부 ID별 binding을 검증하고, 필드별 부분 관측 및 다른 계정 거절을 시험한다.",
+      "related_owners": ["R02", "R03", "R05"]
+    },
+    {
+      "id": "R03-V03-04",
+      "severity": "제품 수용 전 필수",
+      "area": "A17/A26/A27, TX05A, IF-01/02/08",
+      "issue": "기존 제품의 항상 DELETING, 초안 닫기, 일괄 30일 파기 및 삭제 후 404 흐름은 LC-01~05의 관리 종료·기존 수락 업무 보호와 맞지 않는다.",
+      "evidence": "R01/OVERALL-INTEGRATION-REVIEW-20261202.md OG-D4; R01/DRAFT-RETIREMENT-REPAIR-20261202.md RC-01~03; R01/README.md LC-01~05",
+      "recommendation": "종료와 신규 수락 경합, 직접 DELETED 조건, 실제 연결 기반 결과 조회, 필요 대상만의 독립 파기를 시험하고 제품 계약 변경은 별도 결정으로 다룬다.",
+      "related_owners": ["R01", "R02", "R03", "R04"]
+    }
+  ],
+  "interface_review": [
+    {"id": "IF-01", "r03_role": "제공", "status": "직접 합의 대기", "check": "R04에 Problem, 초안/현재값, 과거 영수증, 삭제 후 조회 계약 확인"},
+    {"id": "IF-02", "r03_role": "소비", "status": "직접 합의 대기", "check": "R02와 CAS, 영수증 원자성, 종료/수락 경합 확인"},
+    {"id": "IF-03", "r03_role": "소비", "status": "직접 합의 대기", "check": "R02와 typed 값·출처·필드 오류 매핑 확인"},
+    {"id": "IF-04", "r03_role": "인접 계약", "status": "직접 합의 대기", "check": "R02/R05의 정확 대상·네이티브 필드 계약 결과 확인"},
+    {"id": "IF-05", "r03_role": "소비", "status": "직접 합의 대기", "check": "R05와 외부 효과·관측·불명 fence 확인"},
+    {"id": "IF-06", "r03_role": "소비", "status": "직접 합의 대기", "check": "R05와 권한·세대·폐기·비밀 경계 확인"},
+    {"id": "IF-07", "r03_role": "인접 계약", "status": "직접 합의 대기", "check": "R02/R04의 충돌·초안 복원 화면 계약과 API 응답 대조"},
+    {"id": "IF-08", "r03_role": "제공", "status": "직접 합의 대기", "check": "R02/R04/R05에 과거 결과 조회·불명·재실행 금지 계약 확인"}
+  ],
+  "validation": {
+    "command": "python validate-v03.py",
+    "environment": "Python with jsonschema 4.26.0, Windows, detached worktree at reviewed commit",
+    "observed": "PASS; Draft 2020-12; 309 definitions; 840 refs; 40 routes; 15 JSON field examples; 2 SQL null examples; 39 regression cases",
+    "limits": "정적 스키마 검증이다. PostgreSQL, 실제 HTTP, 브라우저, 외부 플랫폼, 권한·경합·응답 유실 실행은 포함하지 않는다."
+  },
+  "next_verification": [
+    "R02/R03: 실제 PostgreSQL과 HTTP에서 명령별 key/digest/receipt, CAS, rollback, 응답 유실, 동시성과 권한",
+    "R03/R04: UI-04/17/18/21/23의 오류·결과·초안 복원 및 삭제 후 조회",
+    "R03/R05: 정확 외부 대상·계정·효과 확인, 불명 상태와 revoke/egress 경합",
+    "R01: 제품 계약 변경 필요 범위와 설계 수용 판단"
+  ],
+  "sources": [
+    "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/README.md",
+    "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/contract-v03.json",
+    "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/exchange-v03.json",
+    "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/lifecycle-v03.json",
+    "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/integration-v01.json",
+    "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/OVERALL-INTEGRATION-REVIEW-20261202.md"
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "id": "R02-MINIMALITY-REVIEW-20261201",
+  "status": "nine_relation_candidate_reference_pass_physical_hold",
+  "basis": {
+    "ref": "7128e2fa7cc8fb685965a2df3eaa4bd9b03d3ee7",
+    "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-minimality-replay-results.json"
+  },
+  "decision": "Prefer nine relations as next physical candidate; not final adoption. Preserve twelve-relation dictionary as comparison baseline; no overwrite.",
+  "relations": [
+    {
+      "relation": "accounts",
+      "verdict": "retain",
+      "reason": "independent identity/owner"
+    },
+    {
+      "relation": "lessons",
+      "verdict": "retain",
+      "reason": "D12 A, three current copies"
+    },
+    {
+      "relation": "materials",
+      "verdict": "retain_candidate",
+      "reason": "independent immutable blob rights/retirement"
+    },
+    {
+      "relation": "external_accounts",
+      "verdict": "retain_candidate",
+      "reason": "canonical cross-owner identity and connection"
+    },
+    {
+      "relation": "external_targets",
+      "verdict": "retain_candidate",
+      "reason": "exact verified identity, exclusive binding guard and parent"
+    },
+    {
+      "relation": "work_requests + work_items",
+      "verdict": "merge_candidate",
+      "reason": "one request row, keyed goal map, exact frozen accepted set"
+    },
+    {
+      "relation": "attempts",
+      "verdict": "merge_candidate",
+      "reason": "current dispatch fence in works; past attempt facts in history"
+    },
+    {
+      "relation": "effects",
+      "verdict": "merge_candidate",
+      "reason": "current exact claim and verdict in works; global canonical guard and exact indexed reverse lookup required"
+    },
+    {
+      "relation": "access_contexts",
+      "verdict": "retain_candidate",
+      "reason": "independent generations and pending cleanup across works; equivalent durable runtime metadata could replace"
+    },
+    {
+      "relation": "command_records",
+      "verdict": "retain_candidate",
+      "reason": "independent internal receipt and key expiry fence; history occurrences distinct"
+    },
+    {
+      "relation": "history",
+      "verdict": "retain",
+      "reason": "independent evidence and operating record lifetime"
+    }
+  ],
+  "work_storage": {
+    "row": "one request",
+    "columns": [
+      "work_id",
+      "owner_id",
+      "lesson_id",
+      "environment",
+      "created_at",
+      "selection_change_no",
+      "approval",
+      "accepted_set",
+      "accepted_inputs",
+      "current_state"
+    ],
+    "notes": [
+      "Separate immutable accepted_inputs JSONB from frequently changed current_state JSONB within same row; candidate only. No full accepted body in current state.",
+      "Current state contains keyed goal/dispatch/effect/claim fences; past events in history. Scope lookup must include previous owners, parent/NEW aliases and quotas. No log-only execution fence.",
+      "All patches locked against current row; external canonical locks precede owner and work locks. No lock across IO. Independent access metadata persists until verified cleanup."
+    ]
+  },
+  "checks": {
+    "nested": 18,
+    "split": 18,
+    "mutants": 6
+  },
+  "physical_holds": [
+    "Actual PostgreSQL unavailable in current environment; no measured latency, WAL, lock, query plan or storage cost.",
+    "Compare 9 aggregate with separate hot/cold JSONB, 10 with effects split, 12 baseline; same synthetic traffic and correctness invariants. No chosen table count based on serialization proxy.",
+    "8 relation option only if existing durable runtime proves access generation, scope, cleanup and restart recovery; no current evidence.",
+    "Full data dictionary/JSON schemas/DDL and cross-owner locking, scope/retention, migration and IF agreement pending. Actual provider and operations HOLD."
+  ]
+}

@@ -1,0 +1,1563 @@
+{
+  "id": "R01-ACTION-BRANCH-REVIEW-RULES-V02",
+  "base_rb03": "d81081486b7f14b277c367d5b1fdac882022b247",
+  "base": "ab299470acf6ceb4305fa9c9fb31ac088f6c88ce",
+  "groups": [
+    {
+      "kind": "PURE_GUARD",
+      "actions": [
+        "A-002",
+        "A-005",
+        "A-007",
+        "A-008",
+        "A-015"
+      ],
+      "branch_refs": [],
+      "note": "Validate exact owner/provider proof; rejection or optional qualified audit separate."
+    },
+    {
+      "kind": "LOCAL_COMMIT",
+      "actions": [
+        "A-003"
+      ],
+      "branch_refs": [
+        "01-SIGNUP"
+      ],
+      "note": "Only verified new OWN identity; provider credential authority separate."
+    },
+    {
+      "kind": "PROVIDER_OWN_BOUNDARY",
+      "actions": [
+        "A-006",
+        "A-016",
+        "A-018"
+      ],
+      "branch_refs": [
+        "01-OWN"
+      ],
+      "note": "Provider session/credential effect; no external access_context or invented A15 command."
+    },
+    {
+      "kind": "PROJECTION",
+      "actions": [
+        "A-101",
+        "A-010"
+      ],
+      "branch_refs": [
+        "R-A05"
+      ],
+      "note": "Permitted account/current or operation result, not implicit login."
+    },
+    {
+      "kind": "HELD_PROFILE_POLICY",
+      "actions": [
+        "A-011",
+        "A-012",
+        "A-013"
+      ],
+      "branch_refs": [],
+      "note": "U02-01 US03 provider/field profile change HOLD despite base_design; A06 settings not profile."
+    },
+    {
+      "kind": "LOCAL_COMMIT",
+      "actions": [
+        "A-020"
+      ],
+      "branch_refs": [
+        "01-SET",
+        "01-SET-NOCHANGE"
+      ],
+      "note": "PX02 exact permitted setting paths; no approval."
+    },
+    {
+      "kind": "PROJECTION",
+      "actions": [
+        "A-021",
+        "A-102"
+      ],
+      "branch_refs": [
+        "R-A05"
+      ],
+      "note": "Setting current projection and immutable receipt independent."
+    },
+    {
+      "kind": "TRANSIENT",
+      "actions": [
+        "B-006",
+        "B-017",
+        "B-003"
+      ],
+      "branch_refs": [],
+      "note": "Local candidate/refs; no saved copy until valid explicit save."
+    },
+    {
+      "kind": "PURE_GUARD",
+      "actions": [
+        "B-029",
+        "B-019"
+      ],
+      "branch_refs": [],
+      "note": "Exact selected copy/refs/basis validation; not separate write."
+    },
+    {
+      "kind": "DELEGATED_COMMIT",
+      "actions": [
+        "B-030"
+      ],
+      "branch_refs": [
+        "01B-DRAFT-NEW",
+        "01B-DRAFT-CHANGE",
+        "01B-LATEST-NEW",
+        "01B-LATEST-DRAFT",
+        "01B-LATEST-DIRECT"
+      ],
+      "note": "Selected copy only, no new attach API."
+    },
+    {
+      "kind": "STORED_READ",
+      "actions": [
+        "B-008"
+      ],
+      "branch_refs": [
+        "R-A07"
+      ],
+      "note": "Exact list, no fabricated absence."
+    },
+    {
+      "kind": "STORED_READ",
+      "actions": [
+        "B-010",
+        "B-011"
+      ],
+      "branch_refs": [
+        "R-A09",
+        "R-A10",
+        "R-A18"
+      ],
+      "note": "One requested copy scope, not union, no write."
+    },
+    {
+      "kind": "STORED_READ",
+      "actions": [
+        "B-102"
+      ],
+      "branch_refs": [
+        "R-A07",
+        "R-A10"
+      ],
+      "note": "Existing draft read/list only, no token creation."
+    },
+    {
+      "kind": "LOCAL_COMMIT",
+      "actions": [
+        "B-020"
+      ],
+      "branch_refs": [
+        "01B-DRAFT-NEW",
+        "01B-LATEST-NEW"
+      ],
+      "note": "First valid save establishes row, never blank row."
+    },
+    {
+      "kind": "LOCAL_COMMIT",
+      "actions": [
+        "B-021"
+      ],
+      "branch_refs": [
+        "01B-DRAFT-NEW",
+        "01B-DRAFT-CHANGE",
+        "01B-DRAFT-LEGACY",
+        "01B-DRAFT-NOCHANGE",
+        "01B-DRAFT-CLOSED"
+      ],
+      "note": "PX01 fresh UPDATE reopen distinct from stale; exact one branch, other slots preserved."
+    },
+    {
+      "kind": "LOCAL_COMMIT",
+      "actions": [
+        "B-023"
+      ],
+      "branch_refs": [
+        "01B-LATEST-NEW",
+        "01B-LATEST-DRAFT",
+        "01B-LATEST-DIRECT",
+        "01B-LATEST-NOCHANGE"
+      ],
+      "note": "Explicit LATEST save; DRAFT/APPLIED and frozen inputs unchanged."
+    },
+    {
+      "kind": "PROJECTION",
+      "actions": [
+        "B-024",
+        "B-033"
+      ],
+      "branch_refs": [
+        "R-A15",
+        "R-A10"
+      ],
+      "note": "Immutable receipt independent of current projection; discard response not extra mutation."
+    },
+    {
+      "kind": "COMMAND_GUARD",
+      "actions": [
+        "B-025"
+      ],
+      "branch_refs": [
+        "01B-DRAFT-CLOSED"
+      ],
+      "note": "Basis/key conflict/unresolved distinct; never overwrite receipt."
+    },
+    {
+      "kind": "STORED_READ",
+      "actions": [
+        "B-027"
+      ],
+      "branch_refs": [
+        "R-A15"
+      ],
+      "note": "Prior receipt, not current copy proof."
+    },
+    {
+      "kind": "LOCAL_COMMIT",
+      "actions": [
+        "B-032"
+      ],
+      "branch_refs": [
+        "01B-DISCARD"
+      ],
+      "note": "Exact current DRAFT only."
+    },
+    {
+      "kind": "DELEGATED_COMMIT",
+      "actions": [
+        "B-103"
+      ],
+      "branch_refs": [
+        "01B-DRAFT-NEW",
+        "01B-DRAFT-CHANGE",
+        "01B-DRAFT-LEGACY",
+        "01B-DRAFT-NOCHANGE",
+        "01B-DRAFT-CLOSED"
+      ],
+      "note": "Reuse B-021 including PX01, AUTO not new operation."
+    },
+    {
+      "kind": "PURE_GUARD",
+      "actions": [
+        "B-004"
+      ],
+      "branch_refs": [
+        "01B-MATERIAL-NEW"
+      ],
+      "note": "Validation only; N01 acquire separately."
+    },
+    {
+      "kind": "LOCAL_COMMIT",
+      "actions": [
+        "N01"
+      ],
+      "branch_refs": [
+        "01B-MATERIAL-NEW"
+      ],
+      "note": "Authorized acquire + receipt, no copy attachment."
+    },
+    {
+      "kind": "REGISTRY_READ",
+      "actions": [
+        "C-002"
+      ],
+      "branch_refs": [
+        "R-A16"
+      ],
+      "note": "Versioned registry, not individual permission."
+    },
+    {
+      "kind": "PURE_GUARD",
+      "actions": [
+        "C-010"
+      ],
+      "branch_refs": [
+        "02A-CREATE",
+        "02A-EDIT"
+      ],
+      "note": "Rule/applicability candidate only."
+    },
+    {
+      "kind": "PROJECTION",
+      "actions": [
+        "C-011",
+        "C-101"
+      ],
+      "branch_refs": [
+        "R-A16",
+        "R-W05"
+      ],
+      "note": "Issue/guide, no permission."
+    },
+    {
+      "kind": "LOCAL_COMMIT",
+      "actions": [
+        "C-009"
+      ],
+      "branch_refs": [
+        "02A-CREATE",
+        "02A-EDIT"
+      ],
+      "note": "Exact unaccepted prep unit, no aggregate entity."
+    },
+    {
+      "kind": "LOCAL_COMMIT",
+      "actions": [
+        "C-014"
+      ],
+      "branch_refs": [
+        "02A-END"
+      ],
+      "note": "Exact unaccepted PREPARING end, not accepted result."
+    },
+    {
+      "kind": "TRANSIENT",
+      "actions": [
+        "D-003"
+      ],
+      "branch_refs": [
+        "R-A35"
+      ],
+      "note": "Stateless structured/provenance candidate."
+    },
+    {
+      "kind": "PURE_TRANSFORM",
+      "actions": [
+        "D-001",
+        "D-004",
+        "D-005",
+        "D-006",
+        "D-016"
+      ],
+      "branch_refs": [
+        "02A-CREATE",
+        "02A-EDIT"
+      ],
+      "note": "I1/I2 typed transforms; persistence only through selected W01/W02."
+    },
+    {
+      "kind": "PURE_GUARD",
+      "actions": [
+        "D-007",
+        "D-101",
+        "D-008",
+        "D-009",
+        "D-010",
+        "D-011",
+        "D-012",
+        "D-023"
+      ],
+      "branch_refs": [
+        "02A-CREATE",
+        "02A-EDIT"
+      ],
+      "note": "Validate exact requirements/value/provenance/rights/impact, no independent commit."
+    },
+    {
+      "kind": "GUARDED_PREPARATION_DELTA",
+      "actions": [
+        "D-013",
+        "D-025"
+      ],
+      "branch_refs": [
+        "02A-CREATE",
+        "02A-EDIT",
+        "02A-END"
+      ],
+      "note": "Exact affected preaccept gate; END only proven final, not mere unknown."
+    },
+    {
+      "kind": "STORED_READ",
+      "actions": [
+        "D-002"
+      ],
+      "branch_refs": [
+        "R-A09"
+      ],
+      "note": "Confirmed LATEST only when required."
+    },
+    {
+      "kind": "PROJECTION",
+      "actions": [
+        "D-014",
+        "D-017",
+        "D-024"
+      ],
+      "branch_refs": [
+        "R-W05"
+      ],
+      "note": "Typed issue/choice/projection, no auto apply."
+    },
+    {
+      "kind": "LOCAL_COMMIT",
+      "actions": [
+        "D-020"
+      ],
+      "branch_refs": [
+        "02A-EDIT",
+        "02A-NOCHANGE"
+      ],
+      "note": "Exact work-only scope, PX03 nochange, no LATEST/accepted mutation."
+    },
+    {
+      "kind": "DELEGATED_COMMIT",
+      "actions": [
+        "D-022"
+      ],
+      "branch_refs": [
+        "01B-DRAFT-NEW",
+        "01B-DRAFT-CHANGE",
+        "01B-DRAFT-LEGACY",
+        "01B-DRAFT-NOCHANGE",
+        "01B-DRAFT-CLOSED",
+        "01B-LATEST-NEW",
+        "01B-LATEST-DRAFT",
+        "01B-LATEST-DIRECT",
+        "01B-LATEST-NOCHANGE"
+      ],
+      "note": "Reuse selected B-021/B-023 including PX01, no separate save."
+    },
+    {
+      "kind": "PURE_GUARD",
+      "actions": [
+        "E-001"
+      ],
+      "branch_refs": [
+        "03-STATUS"
+      ],
+      "note": "Need evaluation, not grant."
+    },
+    {
+      "kind": "PROJECTION",
+      "actions": [
+        "E-002",
+        "E-011"
+      ],
+      "branch_refs": [
+        "03-STATUS"
+      ],
+      "note": "Auth request/result presentation, W03 OPEN separately."
+    },
+    {
+      "kind": "RUNTIME_GUARDED",
+      "actions": [
+        "E-006"
+      ],
+      "branch_refs": [
+        "03-FINISH-FENCE",
+        "03-FINISH-VERIFY"
+      ],
+      "note": "Fence before verify, actual proof only."
+    },
+    {
+      "kind": "RUNTIME_GUARDED",
+      "actions": [
+        "E-007"
+      ],
+      "branch_refs": [
+        "03-REFRESH"
+      ],
+      "note": "Exact transient refresh, no session extension; HOLD preserved."
+    },
+    {
+      "kind": "PURE_GUARD",
+      "actions": [
+        "E-009",
+        "E-010"
+      ],
+      "branch_refs": [
+        "03-FINISH-VERIFY"
+      ],
+      "note": "Identity/permission proof, not link."
+    },
+    {
+      "kind": "SAFETY_GATE",
+      "actions": [
+        "E-013",
+        "E-021"
+      ],
+      "branch_refs": [
+        "03-SAFETY-FENCE",
+        "03-VERIFYING",
+        "02A-END"
+      ],
+      "note": "Actual loss fence vs preaccept gate/qualified end; not inferred failure."
+    },
+    {
+      "kind": "RUNTIME_GUARDED",
+      "actions": [
+        "N06"
+      ],
+      "branch_refs": [
+        "03-OPEN",
+        "03-FINISH-VERIFY"
+      ],
+      "note": "OPEN metadata separate from actual session acquisition, no durable secret."
+    },
+    {
+      "kind": "PURE_GUARD",
+      "actions": [
+        "E-101"
+      ],
+      "branch_refs": [
+        "03-STATUS",
+        "03-FINISH-VERIFY"
+      ],
+      "note": "Current availability independent; no write on STATUS."
+    },
+    {
+      "kind": "PURE_GUARD",
+      "actions": [
+        "E-015",
+        "F-011",
+        "F-015",
+        "F-023"
+      ],
+      "branch_refs": [
+        "03-ACCOUNT-LINK",
+        "03-TARGET-EXCLUSIVE",
+        "03-TARGET-SHARED",
+        "02A-IDENTITY"
+      ],
+      "note": "Exact applicable guard only; not create/link."
+    },
+    {
+      "kind": "LOCAL_COMMIT",
+      "actions": [
+        "E-016"
+      ],
+      "branch_refs": [
+        "03-ACCOUNT-LINK",
+        "03-ACCOUNT-RELINK",
+        "03-LINK-NOCHANGE"
+      ],
+      "note": "Explicit canonical account link, actual support unverified."
+    },
+    {
+      "kind": "PROJECTION",
+      "actions": [
+        "E-017",
+        "E-019"
+      ],
+      "branch_refs": [
+        "R-A19"
+      ],
+      "note": "Current link independent of A20 receipt."
+    },
+    {
+      "kind": "LOCAL_COMMIT",
+      "actions": [
+        "F-016"
+      ],
+      "branch_refs": [
+        "03-TARGET-EXCLUSIVE",
+        "03-TARGET-SHARED",
+        "03-LINK-NOCHANGE"
+      ],
+      "note": "Exclusive OR shared, not both; explicit link only."
+    },
+    {
+      "kind": "PROJECTION",
+      "actions": [
+        "F-017"
+      ],
+      "branch_refs": [
+        "R-A18"
+      ],
+      "note": "A23 receipt/current relation; no APPLIED write."
+    },
+    {
+      "kind": "PROJECTION",
+      "actions": [
+        "F-004"
+      ],
+      "branch_refs": [
+        "04-DISCOVER-RESULT"
+      ],
+      "note": "Qualified candidate list, receipt authority separately."
+    },
+    {
+      "kind": "PURE_GUARD",
+      "actions": [
+        "F-009",
+        "F-010"
+      ],
+      "branch_refs": [
+        "04-DISCOVER-RESULT",
+        "02A-IDENTITY"
+      ],
+      "note": "Discovery candidate is not target creation; verified identity establishment separately explicit."
+    },
+    {
+      "kind": "PROJECTION",
+      "actions": [
+        "F-012"
+      ],
+      "branch_refs": [],
+      "note": "Clarification request, no auto choice."
+    },
+    {
+      "kind": "PROVIDER_READ",
+      "actions": [
+        "F-002",
+        "F-007"
+      ],
+      "branch_refs": [
+        "03-DISCOVER-RESERVE",
+        "04-DISCOVER-RESULT"
+      ],
+      "note": "Explicit scoped discovery only; H06."
+    },
+    {
+      "kind": "TRANSIENT",
+      "actions": [
+        "F-020",
+        "F-022"
+      ],
+      "branch_refs": [],
+      "note": "Selected external facts edit candidate only."
+    },
+    {
+      "kind": "PURE_TRANSFORM",
+      "actions": [
+        "G-001",
+        "G-003",
+        "I-025"
+      ],
+      "branch_refs": [],
+      "note": "Comparison/preview only; not approval/APPLIED."
+    },
+    {
+      "kind": "PROJECTION",
+      "actions": [
+        "G-002",
+        "G-005"
+      ],
+      "branch_refs": [
+        "R-W05"
+      ],
+      "note": "Review view, no provider call/approval."
+    },
+    {
+      "kind": "PROVIDER_READ",
+      "actions": [
+        "G-004"
+      ],
+      "branch_refs": [],
+      "note": "Explicit official preview separate scoped read, not GET W05; exact physical path OPEN."
+    },
+    {
+      "kind": "PURE_GUARD",
+      "actions": [
+        "G-013"
+      ],
+      "branch_refs": [],
+      "note": "Presentation setting only; review/approval mandatory."
+    },
+    {
+      "kind": "PROJECTION",
+      "actions": [
+        "G-008",
+        "G-019"
+      ],
+      "branch_refs": [
+        "R-W05"
+      ],
+      "note": "Approval request only, no standalone durable approval."
+    },
+    {
+      "kind": "PURE_TRANSFORM",
+      "actions": [
+        "G-012",
+        "W05-Q01"
+      ],
+      "branch_refs": [
+        "02B-ACCEPT-WRITE",
+        "02B-ACCEPT-READ"
+      ],
+      "note": "Freeze proposal; G-021 actual atomic freeze, READ no fake LATEST."
+    },
+    {
+      "kind": "PURE_GUARD",
+      "actions": [
+        "G-014",
+        "G-015",
+        "G-016",
+        "G-017"
+      ],
+      "branch_refs": [
+        "02B-ACCEPT-WRITE",
+        "02B-ACCEPT-READ",
+        "03-START",
+        "03-RESERVE"
+      ],
+      "note": "Applicable phase/goal guard, not permission or acceptance itself."
+    },
+    {
+      "kind": "COMMAND_SAFETY_GUARD",
+      "actions": [
+        "G-018"
+      ],
+      "branch_refs": [
+        "02B-ZERO",
+        "03-SAFETY-FENCE",
+        "03-VERIFYING"
+      ],
+      "note": "Evaluated zero/partial admission vs command rejection/pending vs postaccept fence; no automatic result."
+    },
+    {
+      "kind": "LOCAL_COMMIT",
+      "actions": [
+        "G-021"
+      ],
+      "branch_refs": [
+        "02B-ACCEPT-WRITE",
+        "02B-ACCEPT-READ",
+        "02B-ZERO"
+      ],
+      "note": "Exact partition, zero receipt only, nonempty freeze once."
+    },
+    {
+      "kind": "HISTORY_APPEND",
+      "actions": [
+        "G-022"
+      ],
+      "branch_refs": [
+        "02B-ACCEPT-WRITE",
+        "02B-ACCEPT-READ"
+      ],
+      "note": "Exact approval/acceptance proof atomic; no duplicate body."
+    },
+    {
+      "kind": "COMMAND_REPLAY",
+      "actions": [
+        "G-023"
+      ],
+      "branch_refs": [
+        "R-A15"
+      ],
+      "note": "Authorized immutable replay before stale, no effect."
+    },
+    {
+      "kind": "COMMAND_GUARD",
+      "actions": [
+        "G-024"
+      ],
+      "branch_refs": [],
+      "note": "Same key different digest conflict, existing row unchanged."
+    },
+    {
+      "kind": "GUARDED_PREPARATION_DELTA",
+      "actions": [
+        "N11"
+      ],
+      "branch_refs": [
+        "02A-EDIT"
+      ],
+      "note": "Affected preaccept review invalidation only, standalone withdrawal HOLD."
+    },
+    {
+      "kind": "LOCAL_COMMIT",
+      "actions": [
+        "H-001"
+      ],
+      "branch_refs": [
+        "03-START"
+      ],
+      "note": "ACCEPTED->EXECUTING only, not actual attempt."
+    },
+    {
+      "kind": "ATTEMPT_EVIDENCE",
+      "actions": [
+        "H-002"
+      ],
+      "branch_refs": [
+        "03-RESERVE",
+        "03-CONSUME-WRITE",
+        "04-ATTEMPT"
+      ],
+      "note": "Reserve/consume prior guard only; actual boundary evidence separate."
+    },
+    {
+      "kind": "PROVIDER_EFFECT",
+      "actions": [
+        "H-003",
+        "H-004",
+        "H-005",
+        "H-006",
+        "H-007",
+        "H-008",
+        "H-009",
+        "H-010",
+        "H-011",
+        "M-001",
+        "M-002",
+        "W05-Q02",
+        "W05-Q03",
+        "W05-Q04"
+      ],
+      "branch_refs": [
+        "03-RESERVE",
+        "03-CONSUME-WRITE"
+      ],
+      "note": "Exact approved bundle after fresh consume and runtime gate; staging not save; provider outside DB lock; H06."
+    },
+    {
+      "kind": "DIRECT_GUIDE",
+      "actions": [
+        "H-012"
+      ],
+      "branch_refs": [
+        "R-W05",
+        "03-CONSUME-WRITE"
+      ],
+      "note": "Informational guide distinct from actionable one-shot handoff HOLD; no mint on GET."
+    },
+    {
+      "kind": "RESPONSE_EVIDENCE",
+      "actions": [
+        "H-027"
+      ],
+      "branch_refs": [
+        "04-OBSERVE"
+      ],
+      "note": "Correlated RESPONSE/ERROR occurrence, not effect/result; response-only writer OPEN."
+    },
+    {
+      "kind": "SAFETY_GATE",
+      "actions": [
+        "H-028"
+      ],
+      "branch_refs": [
+        "03-SAFETY-FENCE",
+        "03-VERIFYING"
+      ],
+      "note": "Immediate exact runtime/permit fence; phase change separately H-029."
+    },
+    {
+      "kind": "LOCAL_COMMIT",
+      "actions": [
+        "H-029"
+      ],
+      "branch_refs": [
+        "03-VERIFYING"
+      ],
+      "note": "Safe confirmation after stop, no mutation."
+    },
+    {
+      "kind": "ATTEMPT_JUDGMENT",
+      "actions": [
+        "N12"
+      ],
+      "branch_refs": [
+        "04-ATTEMPT",
+        "04-READ"
+      ],
+      "note": "PX05/PX06: actual verdict proof; pre-send UNKNOWN guard separate; accepted READ vs verification history; no consume/release."
+    },
+    {
+      "kind": "PURE_TRANSFORM",
+      "actions": [
+        "I-002"
+      ],
+      "branch_refs": [],
+      "note": "Exact query spec, not send/commit."
+    },
+    {
+      "kind": "PROVIDER_READ",
+      "actions": [
+        "I-003",
+        "I-004",
+        "J-016"
+      ],
+      "branch_refs": [
+        "03-RESERVE",
+        "03-CONSUME-READ",
+        "04-READ",
+        "04-OBSERVE"
+      ],
+      "note": "Accepted READ vs mutation verification history, exact public/protected scope, PX06/H06."
+    },
+    {
+      "kind": "QUERY_JUDGMENT",
+      "actions": [
+        "I-005"
+      ],
+      "branch_refs": [
+        "04-READ",
+        "04-OBSERVE"
+      ],
+      "note": "Accepted READ axis or verification/discovery occurrence only; no mutation READ axes."
+    },
+    {
+      "kind": "PURE_TRANSFORM",
+      "actions": [
+        "I-006",
+        "I-007",
+        "I-008",
+        "I-010",
+        "I-011",
+        "I-012",
+        "I-013"
+      ],
+      "branch_refs": [
+        "04-OBSERVE"
+      ],
+      "note": "Candidate applicability/fact, qualified I-018 separately; no inferred absence."
+    },
+    {
+      "kind": "HISTORY_APPEND",
+      "actions": [
+        "I-018"
+      ],
+      "branch_refs": [
+        "04-OBSERVE"
+      ],
+      "note": "Exact qualified typed observation, not automatic effect judgment."
+    },
+    {
+      "kind": "PROJECTION",
+      "actions": [
+        "I-026",
+        "I-027"
+      ],
+      "branch_refs": [
+        "R-A32",
+        "R-W05"
+      ],
+      "note": "Stored result/error/coverage, no auto read."
+    },
+    {
+      "kind": "PURE_GUARD",
+      "actions": [
+        "I-101"
+      ],
+      "branch_refs": [
+        "04-READ"
+      ],
+      "note": "Coverage validation only, RETURNED not confirmed."
+    },
+    {
+      "kind": "PURE_TRANSFORM",
+      "actions": [
+        "I-014",
+        "I-017",
+        "I-102",
+        "I-009",
+        "I-015",
+        "I-016"
+      ],
+      "branch_refs": [
+        "04-EFFECT"
+      ],
+      "note": "Causal candidate, actual scoped durable settlement separate."
+    },
+    {
+      "kind": "PURE_TRANSFORM",
+      "actions": [
+        "I-019"
+      ],
+      "branch_refs": [
+        "04-END"
+      ],
+      "note": "Goal completion candidate, J-004 authoritative settle; no effect write."
+    },
+    {
+      "kind": "HISTORY_EFFECT_COMMIT",
+      "actions": [
+        "I-103"
+      ],
+      "branch_refs": [
+        "04-EFFECT"
+      ],
+      "note": "Exact qualified effect assessment + evidence, no terminal goal/claim release."
+    },
+    {
+      "kind": "LOCAL_COMMIT",
+      "actions": [
+        "J-004"
+      ],
+      "branch_refs": [
+        "04-END"
+      ],
+      "note": "Whole terminal poststate, PX07 dispatch closure OPEN."
+    },
+    {
+      "kind": "LOCAL_COMMIT",
+      "actions": [
+        "J-017"
+      ],
+      "branch_refs": [
+        "04-REJUDGE"
+      ],
+      "note": "Original ENDED UNKNOWN only, phase/end immutable; exact proof."
+    },
+    {
+      "kind": "CONDITIONAL_LINK",
+      "actions": [
+        "I-020"
+      ],
+      "branch_refs": [
+        "02A-IDENTITY",
+        "03-TARGET-EXCLUSIVE",
+        "03-TARGET-SHARED"
+      ],
+      "note": "Exact qualified new identity and explicit link approval U12/U07; reuse storage semantics only, no automatic A23/W02; TX04A/TX03A handoff OPEN."
+    },
+    {
+      "kind": "LOCAL_COMMIT",
+      "actions": [
+        "I-021"
+      ],
+      "branch_refs": [
+        "04-APPLIED"
+      ],
+      "note": "Exact newer qualified fact/active binding; retired historical only."
+    },
+    {
+      "kind": "LOCAL_COMMIT",
+      "actions": [
+        "I-023"
+      ],
+      "branch_refs": [
+        "04-APPLIED-RETIRE"
+      ],
+      "note": "Exact scoped retirement proof, no implicit unlink."
+    },
+    {
+      "kind": "PURE_TRANSFORM",
+      "actions": [
+        "I-024"
+      ],
+      "branch_refs": [
+        "04-APPLIED"
+      ],
+      "note": "Comparison/order only, I-021 actual patch."
+    },
+    {
+      "kind": "PROJECTION",
+      "actions": [
+        "J-002",
+        "J-005",
+        "J-006"
+      ],
+      "branch_refs": [
+        "R-W05",
+        "R-A17",
+        "R-W06"
+      ],
+      "note": "Stored accepted-only aggregate, partial/unavailable explicit."
+    },
+    {
+      "kind": "PROJECTION",
+      "actions": [
+        "J-009"
+      ],
+      "branch_refs": [
+        "R-A25"
+      ],
+      "note": "Exact retained history, no provider."
+    },
+    {
+      "kind": "PROJECTION",
+      "actions": [
+        "J-011"
+      ],
+      "branch_refs": [
+        "R-A18",
+        "R-A17"
+      ],
+      "note": "Current APPLIED/management vs historical result."
+    },
+    {
+      "kind": "PROJECTION",
+      "actions": [
+        "J-013",
+        "M-003"
+      ],
+      "branch_refs": [
+        "R-A16",
+        "R-W05"
+      ],
+      "note": "Safe guide, no retry/permit/monitoring."
+    },
+    {
+      "kind": "PROJECTION",
+      "actions": [
+        "K-009",
+        "K-016",
+        "K-029",
+        "W05-Q06"
+      ],
+      "branch_refs": [
+        "R-A15",
+        "R-A26"
+      ],
+      "note": "Exact receipt independent of current state; A26 lesson-only; account post-loss HOLD."
+    },
+    {
+      "kind": "COMMAND_SAFETY_GUARD",
+      "actions": [
+        "J-018"
+      ],
+      "branch_refs": [
+        "03-RESERVE"
+      ],
+      "note": "Block incompatible new write, preserve unresolved claim. 04-CLAIM release not authorized."
+    },
+    {
+      "kind": "PURE_GUARD",
+      "actions": [
+        "J-020"
+      ],
+      "branch_refs": [
+        "02A-CREATE"
+      ],
+      "note": "New followup scope, not reopen/replay."
+    },
+    {
+      "kind": "STORED_READ",
+      "actions": [
+        "K-002",
+        "K-003"
+      ],
+      "branch_refs": [
+        "R-A26"
+      ],
+      "note": "Impact only, no reservation."
+    },
+    {
+      "kind": "STORED_READ",
+      "actions": [
+        "K-011"
+      ],
+      "branch_refs": [
+        "R-A33"
+      ],
+      "note": "External account unlink impact, no mutation."
+    },
+    {
+      "kind": "STORED_READ",
+      "actions": [
+        "K-014"
+      ],
+      "branch_refs": [
+        "R-A34"
+      ],
+      "note": "Lesson-target unlink impact; A31 external DELETE impact different."
+    },
+    {
+      "kind": "PURE_GUARD",
+      "actions": [
+        "K-018"
+      ],
+      "branch_refs": [
+        "03-ACCOUNT-RELINK",
+        "03-TARGET-EXCLUSIVE",
+        "03-TARGET-SHARED"
+      ],
+      "note": "Exact new authority/incarnation, no revive APPLIED."
+    },
+    {
+      "kind": "STORED_READ",
+      "actions": [
+        "K-020",
+        "K-021"
+      ],
+      "branch_refs": [
+        "R-A28"
+      ],
+      "note": "Own account impact, no provider IO."
+    },
+    {
+      "kind": "LOCAL_COMMIT",
+      "actions": [
+        "K-005",
+        "K-006"
+      ],
+      "branch_refs": [
+        "05-LESSON-RETIRE",
+        "05-LESSON-FINISH"
+      ],
+      "note": "Exact retirement, conditional DELETING->DELETED, no blanket children."
+    },
+    {
+      "kind": "CONDITIONAL_CHILD_DELTA",
+      "actions": [
+        "K-007"
+      ],
+      "branch_refs": [
+        "05-TARGET-EXCLUSIVE",
+        "05-TARGET-SHARED",
+        "05-LESSON-RETIRE"
+      ],
+      "note": "Only necessary exact relation termination; reuse delta not child command receipt, inactive parent not UNLINKED."
+    },
+    {
+      "kind": "PURE_GUARD",
+      "actions": [
+        "K-008",
+        "K-028"
+      ],
+      "branch_refs": [
+        "05-LESSON-FINISH",
+        "05-ACCOUNT-FINISH"
+      ],
+      "note": "Closure verification before authoritative commit."
+    },
+    {
+      "kind": "LOCAL_COMMIT",
+      "actions": [
+        "K-012"
+      ],
+      "branch_refs": [
+        "05-ACCOUNT-UNLINK"
+      ],
+      "note": "Exact link termination not provider delete."
+    },
+    {
+      "kind": "LOCAL_COMMIT",
+      "actions": [
+        "K-015"
+      ],
+      "branch_refs": [
+        "05-TARGET-EXCLUSIVE",
+        "05-TARGET-SHARED"
+      ],
+      "note": "Exact relation termination and conditional scoped APPLIED retirement."
+    },
+    {
+      "kind": "LOCAL_COMMIT",
+      "actions": [
+        "K-023"
+      ],
+      "branch_refs": [
+        "05-ACCOUNT-RETIRE"
+      ],
+      "note": "Account management closure; actual OWN fence separate."
+    },
+    {
+      "kind": "SAFETY_GATE",
+      "actions": [
+        "K-024"
+      ],
+      "branch_refs": [
+        "05-LESSON-RETIRE",
+        "05-DEPENDENT",
+        "05-ACCOUNT-RETIRE"
+      ],
+      "note": "Derived parent inactive and exact new-use block, affected unaccepted prep only."
+    },
+    {
+      "kind": "HELD_BRANCH",
+      "actions": [
+        "K-025"
+      ],
+      "branch_refs": [],
+      "note": "Deletion conflict plan pending; mandatory safety separate."
+    },
+    {
+      "kind": "CONDITIONAL_CHILD_DELTA",
+      "actions": [
+        "K-026"
+      ],
+      "branch_refs": [
+        "05-ACCOUNT-RETIRE",
+        "05-LESSON-RETIRE",
+        "05-TARGET-EXCLUSIVE",
+        "05-TARGET-SHARED",
+        "05-ACCOUNT-UNLINK"
+      ],
+      "note": "Exact authorized child cleanup, not blanket or additional child approval/receipt."
+    },
+    {
+      "kind": "PROVIDER_OWN_BOUNDARY",
+      "actions": [
+        "K-027"
+      ],
+      "branch_refs": [
+        "01-OWN",
+        "05-ACCOUNT-RETIRE"
+      ],
+      "note": "OWN session invalidation separately, not implicit external revoke."
+    },
+    {
+      "kind": "CONDITIONAL_CHILD_DELTA",
+      "actions": [
+        "K-101",
+        "K-102"
+      ],
+      "branch_refs": [
+        "05-LESSON-RETIRE"
+      ],
+      "note": "Necessary exact slot/ref termination and protected refs; exact V02 child delta OPEN, no auto removal or purge."
+    },
+    {
+      "kind": "LOCAL_COMMIT",
+      "actions": [
+        "N16"
+      ],
+      "branch_refs": [
+        "05-ACCOUNT-FINISH"
+      ],
+      "note": "Logical closure only, not physical purge."
+    },
+    {
+      "kind": "SAFETY_GATE",
+      "actions": [
+        "K-030"
+      ],
+      "branch_refs": [
+        "03-SAFETY-FENCE",
+        "03-CLOSE"
+      ],
+      "note": "Exact generation blocked before egress, no goal result."
+    },
+    {
+      "kind": "RUNTIME_CLEANUP",
+      "actions": [
+        "K-031"
+      ],
+      "branch_refs": [
+        "03-SAFETY-FENCE",
+        "03-CLEANUP"
+      ],
+      "note": "Actual service secret disposal outside lock, pending until proof."
+    },
+    {
+      "kind": "PURE_GUARD",
+      "actions": [
+        "K-034"
+      ],
+      "branch_refs": [
+        "03-CLEANUP"
+      ],
+      "note": "Exact disposal proof, general purge still held."
+    },
+    {
+      "kind": "HISTORY_APPEND",
+      "actions": [
+        "K-035"
+      ],
+      "branch_refs": [
+        "03-CLEANUP"
+      ],
+      "note": "Minimum qualified cleanup proof, no secrets."
+    },
+    {
+      "kind": "PURE_GUARD",
+      "actions": [
+        "K-037"
+      ],
+      "branch_refs": [],
+      "note": "Protected refs evaluation not physical cleanup authority; exact read set OPEN."
+    },
+    {
+      "kind": "HISTORY_APPEND",
+      "actions": [
+        "K-044"
+      ],
+      "branch_refs": [
+        "05-LESSON-RETIRE",
+        "05-ACCOUNT-FINISH",
+        "03-CLEANUP"
+      ],
+      "note": "Exact typed actual lifecycle/cleanup event, not generic purge."
+    },
+    {
+      "kind": "HISTORY_APPEND",
+      "actions": [
+        "J-003"
+      ],
+      "branch_refs": [
+        "04-OBSERVE",
+        "04-ATTEMPT",
+        "04-EFFECT",
+        "04-END"
+      ],
+      "note": "Minimum qualified execution/error/response fact in owning TX, not new logger authority."
+    },
+    {
+      "kind": "PURE_TRANSFORM",
+      "actions": [
+        "J-012"
+      ],
+      "branch_refs": [],
+      "note": "Problem classification not goal result."
+    },
+    {
+      "kind": "COMMAND_GUARD",
+      "actions": [
+        "W05-Q05"
+      ],
+      "branch_refs": [],
+      "note": "Qualified rejection vs unresolved; no durable invented UNKNOWN or overwrite."
+    },
+    {
+      "kind": "COMMAND_RECEIPT",
+      "actions": [
+        "W05-Q07"
+      ],
+      "branch_refs": [],
+      "note": "Common receipt finalize/replay/delivery, effect result separate from delivery."
+    }
+  ],
+  "findings": [
+    {
+      "id": "AB01",
+      "actions": [
+        "A-011",
+        "A-012",
+        "A-013"
+      ],
+      "severity": "HIGH",
+      "kind": "ACTIVE_SCOPE_NOT_AUTHORITY",
+      "evidence": "U02-01 conditional US03 profile edit HOLD; A06 SettingsPatch whitelist only.",
+      "decision": "HELD_PROFILE_POLICY; no profile mutation from A06."
+    },
+    {
+      "id": "AB02",
+      "actions": [
+        "B-004",
+        "B-005",
+        "B-030",
+        "B-103",
+        "D-022"
+      ],
+      "severity": "HIGH",
+      "kind": "GUARD_REQUEST_AND_DELEGATION",
+      "evidence": "B-004 validation, B-005 human confirmation; B-103/D-022 source empty own changes by explicit reuse.",
+      "decision": "No direct material rights commit from user confirmation; reuse exact B-021/B-023 and A14 authorized operations, not separate writes."
+    },
+    {
+      "id": "AB03",
+      "actions": [
+        "A-102",
+        "E-002",
+        "E-101",
+        "C-013",
+        "N04"
+      ],
+      "severity": "HIGH",
+      "kind": "REQUEST_PROJECTION_VS_COMMIT",
+      "evidence": "V02 direct refs include SET, OPEN, EDIT; original actions provide result/request or judge availability.",
+      "decision": "Context/explicit command only, do not infer fresh setting/auth/prep write or permission."
+    },
+    {
+      "id": "AB04",
+      "actions": [
+        "F-009",
+        "F-011",
+        "I-020"
+      ],
+      "severity": "HIGH",
+      "kind": "IDENTITY_CANDIDATE_VS_LINK",
+      "evidence": "U07/U12.applied; discovery candidate no target/link; I-020 requires explicit link approval and verified new identity.",
+      "decision": "I-020 exact identity + relation delta candidate; TX03A/04A owner handoff open; no automatic A23 command or W02."
+    },
+    {
+      "id": "AB05",
+      "actions": [
+        "G-004",
+        "G-012",
+        "G-018",
+        "W05-Q01"
+      ],
+      "severity": "HIGH",
+      "kind": "PREVIEW_ADMISSION_BOUNDARY",
+      "evidence": "U10-01/02/03, U11-04: official preview nonmutation, approval freeze proposal; zero accepted not every rejection.",
+      "decision": "Preview exact read path open; admit only G-021; separate preaccept evaluated partition, command rejection/pending and postaccept safety."
+    },
+    {
+      "id": "AB06",
+      "actions": [
+        "H-002",
+        "N12",
+        "H-028",
+        "H-029",
+        "H-027"
+      ],
+      "severity": "CRITICAL",
+      "kind": "ATTEMPT_AND_FENCE",
+      "evidence": "Source H-002 requires actual attempt boundary; N12 exact proof, H-028 immediate affected stop; H-029 phase transition. V02 reserve/consume direct refs insufficient.",
+      "decision": "Consume prior guard only; N12 cannot authorize consume; separate response-only typed history and exact fence; TX03A/TX04A/runtime proof OPEN."
+    },
+    {
+      "id": "AB07",
+      "actions": [
+        "I-019",
+        "I-024",
+        "I-103",
+        "J-004"
+      ],
+      "severity": "CRITICAL",
+      "kind": "JUDGMENT_COMPARISON_VS_WRITE",
+      "evidence": "I-019 termination candidate, I-024 comparison; V02 direct refs 04-EFFECT / 04-APPLIED.",
+      "decision": "Pure proposals only; I-103/J-004/I-021 actual authorized delta separate."
+    },
+    {
+      "id": "AB08",
+      "actions": [
+        "J-018"
+      ],
+      "severity": "CRITICAL",
+      "kind": "OPPOSITE_CLAIM_TRANSITION",
+      "evidence": "Source J-018 BLOCK duplicate when unknown; V02 04-CLAIM direct association is release guard; U12.claim_release requires positive independent proof.",
+      "decision": "Guard preserving unresolved claim only. Exclude 04-CLAIM from selected branch refs; release is distinct relation, not this action."
+    },
+    {
+      "id": "AB09",
+      "actions": [
+        "K-014"
+      ],
+      "severity": "HIGH",
+      "kind": "DISTINCT_IMPACT_ROUTE",
+      "evidence": "A31 is external target DELETE impact; A34 is lesson-target disconnection impact.",
+      "decision": "K-014 exact A34, A31 not interchangeable; no external deletion authority."
+    },
+    {
+      "id": "AB10",
+      "actions": [
+        "K-007",
+        "K-101",
+        "K-102",
+        "K-026"
+      ],
+      "severity": "HIGH",
+      "kind": "CONDITIONAL_CHILD_DELTA",
+      "evidence": "LC-02/03, state overlays row47/51; parent inactive not ABSENT/UNLINKED, only exact necessary authorized protected child changes.",
+      "decision": "Conditional reuse of exact link/slot/reference delta, not blanket deletion. V02 explicit child copy/ref delta incomplete; no new API/child receipt or purge inferred."
+    },
+    {
+      "id": "AB11",
+      "actions": [
+        "K-037",
+        "K-044",
+        "K-038",
+        "K-040"
+      ],
+      "severity": "HIGH",
+      "kind": "RETENTION_GUARD_VS_PURGE",
+      "evidence": "U13.retention H04; V02 05-MATERIAL-CLEANUP held references include active ref verification/record.",
+      "decision": "Existing guard and typed actual lifecycle proof only, general purge/retention remains HOLD; exact read set open."
+    },
+    {
+      "id": "AB12",
+      "actions": [
+        "J-003",
+        "W05-Q05",
+        "W05-Q07"
+      ],
+      "severity": "HIGH",
+      "kind": "COMMAND_AND_HISTORY_AUTHORITY",
+      "evidence": "U14.history and U03/U05 command mapping: minimum typed immutable fact, outcome independent of delivery.",
+      "decision": "Reuse common receipt stages and authoritative history writer; no invented durable UNKNOWN or duplicate logger; exact event/dedupe/atomicity open."
+    }
+  ],
+  "rule": "Manually reviewed internal groups and explicit exceptions, other user/external/held classes by actor and effective scope. Every branch link is candidate context, not actual permission, implementation or complete minimal physical field set."
+}

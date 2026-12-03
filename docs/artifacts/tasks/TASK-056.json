@@ -1,0 +1,276 @@
+{
+  "schema_version": 1,
+  "id": "TASK-056",
+  "kind": "task",
+  "status": "검토 중",
+  "owner": "R04",
+  "suggested_owner": null,
+  "due": "2026-11-26",
+  "depends_on": [],
+  "submission_ids": [],
+  "required_for_submission": false,
+  "updated_at": "2026-11-26",
+  "title": "전체 사용자 스토리 및 7개 플랫폼 독립 조사 (R04)",
+  "question": "서비스 기능 범위를 빠짐없이 도출하고 7개 플랫폼의 실제 업무·데이터 구조를 어떤 근거로 설명할 수 있는가?",
+  "goal": "정상·오류·반복 상황에서의 모든 사용자 행동 후보와 7개 플랫폼의 관찰 가능한 업무/데이터 구조를 독립 확보하여 서비스 범위 및 논리 DB/ERD 설계의 근거로 사용한다.",
+  "inputs": [
+    "docs/artifacts/planning/lesson-registration-20261123/proposal-v1.2.json",
+    "docs/human/phase-intents/PHASE-20261126-01.md",
+    "docs/human/responses/HRESP-20261126-01_parallel-story-platform-design.md",
+    "docs/artifacts/planning/lesson-registration-20261126/README.md",
+    "docs/artifacts/planning/lesson-registration-20261126/work-contract.json"
+  ],
+  "scope": [
+    "전체 F01~F29 및 E01~E05(조건부 별도) 검토 + PL01~PL07 전부 조사, 팀원별 독립 원본 작성; 기존 조사 재사용 가능, 원본 확인 시점·출처 기록",
+    "제외: 상담·유료 견적·수업 운영/결제 등 기획 제외 범위",
+    "제외: UI/물리 DB/API/프로토콜/기술 스택 확정 및 신규 구현",
+    "제외: 실제 계정 로그인·등록·수정·갱신·인증정보 취급·외부 자동화 실행",
+    "제외: 외부 서비스 내부 DB/API 추정이나 우회 접근",
+    "제외: 임의의 새 기능/플랫폼 지원/자동화 허용 확정",
+    "동일 출처 중복은 독립 실증 아님; 자신의 결과만 수정, R01에게 미확인·결정 요청 반환"
+  ],
+  "outputs": [
+    "docs/artifacts/planning/lesson-registration-20261126/R04/independent-result.json"
+  ],
+  "acceptance": [
+    "A1: 전체 F01~F29 검토 및 E01~E05 별도 조건부 검토. 정상/오류/예외/반복에서 가능한 단일 사용자 행동을 명세하고 관계·조건·입출력·관찰 결과·범위 후보/근거 표시. 미검토·내부 행동만 있는 항목도 사유 표시.",
+    "A2: PL01~PL07 모두 독립 조사; 각 플랫폼의 6개 업무별 supported/not_supported/unknown/not_applicable 및 근거/미확인 사유, 객체·필드·관계·상태·제약·권한·완료 증거를 공통 형식으로 기록.",
+    "A3: 플랫폼에서 발견된 행동/데이터/오류를 스토리와 연결. 사용자 스토리에서 발견된 요구 정보가 조사에서 확인 가능한지 표시.",
+    "A4: 각 사실/추론/미확인 구분, 확인일/출처/위치 및 재확인 방법. 실제 외부 실행 없음. 미확인 항목의 존재는 조사 제출을 막지 않으나 확인된 것처럼 표시하거나 DB 설계를 확정하지 않음.",
+    "A5: 지정 JSON 원본의 필수 구조, 담당별 독립 ID/참조 일치, 각 TASK result에 산출물 경로/commit과 자체 점검 결과·미확인·결정 요청 기록. 최종 검토는 R01."
+  ],
+  "verification": [
+    "F01~F29 및 E01~E05의 coverage 점검",
+    "PL01~PL07 × 6개 업무 상태/근거 및 데이터 사전·객체·관계·상태 확인",
+    "모든 story/event/field/object/evidence ID 연결과 미확인 사유 확인",
+    "TASK result에 실제 산출물·commit·자체 점검과 미확인 기록; R01 통합 검토"
+  ],
+  "references": [
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/work-contract.json"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261123/proposal-v1.2.json"
+    },
+    {
+      "path": "docs/human/responses/HRESP-20261126-01_parallel-story-platform-design.md"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R04/independent-result.json"
+    }
+  ],
+  "result": {
+    "summary": "R01 검토 의견 2차 반영: 숨고 화면 06·07·08·11·12 대조로 한 줄 소개 80자 통일, 결합 필드 분리·누락 12개 추가, 6개 플랫폼 결합 필드 23건 분리 및 근거 없는 수치 격리. 필드 57→93개·객체 11개, 스토리 39→44건(복수 행동 4건 분리), 이벤트 16건. 42개 업무에 직접 수행/대행 근거 분리. A1~A4 inconclusive, A5 정적 정합성 pass. R01 검토 대기.",
+    "claims": [
+      {
+        "id": "C056-1",
+        "text": "숨고 한 줄 소개 제한을 화면 카운터 80자로 통일하고(형식 칸 50자 삭제), 활동명·대표 서비스·연락 가능 시간·외부 링크에 더해 경력·학력·사진 및 동영상·포트폴리오·질문답변·본인인증·서류·결제 3종·리뷰를 화면 근거로 추가했다.",
+        "status": "확인",
+        "evidence_ids": [
+          "E056-1",
+          "E056-4",
+          "E056-5"
+        ]
+      },
+      {
+        "id": "C056-2",
+        "text": "고수 프로필과 제공 서비스를 별도 객체(1:N 화면 관찰)로 정의하고, 같은 유형의 결합 객체·필드를 7개 플랫폼 전체에서 분리했다.",
+        "status": "확인",
+        "evidence_ids": [
+          "E056-1",
+          "E056-4"
+        ]
+      },
+      {
+        "id": "C056-3",
+        "text": "42개 업무마다 사용자 직접 수행 근거와 우리 서비스 대행 허용을 분리 기록했다. 대행 허용 근거는 없으며 필수 입력·완료 조건은 근거가 없으면 미확인이다.",
+        "status": "확인",
+        "evidence_ids": [
+          "E056-1",
+          "E056-4"
+        ]
+      },
+      {
+        "id": "C056-4",
+        "text": "복수 행동 스토리 4건을 분리(US-040~044)하고 44건 전부 정상·오류·예외·반복의 다음 행동을 스토리 ID로 정의했다. 미도출 7건은 R01 결정 요청이다.",
+        "status": "확인",
+        "evidence_ids": [
+          "E056-1",
+          "E056-4"
+        ]
+      },
+      {
+        "id": "C056-5",
+        "text": "필드 수(93)·스토리 수(44)·판정을 원본·재검증 원장·TASK·보고서에 일치시켰다. 확정 정책 기록은 없으며 안 A는 승인 근거가 없는 reported 맥락이다.",
+        "status": "확인",
+        "evidence_ids": [
+          "E056-1",
+          "E056-2",
+          "E056-4"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E056-1",
+        "label": "R04 독립 산출물 JSON (independent-result.json)",
+        "path": "docs/artifacts/planning/lesson-registration-20261126/R04/independent-result.json"
+      },
+      {
+        "id": "E056-2",
+        "label": "R04 사용자 스토리 및 7개 플랫폼 독립조사 분석보고서",
+        "path": "docs/members/R04/workspace/2026-11-26_R04_사용자스토리_및_7개플랫폼_독립조사_분석보고서.md"
+      },
+      {
+        "id": "E056-3",
+        "label": "기획안 V1.2",
+        "path": "docs/artifacts/planning/lesson-registration-20261123/proposal-v1.2.json"
+      },
+      {
+        "id": "E056-4",
+        "label": "항목별 재검증 원장 및 실제 검사 결과",
+        "path": "docs/artifacts/planning/lesson-registration-20261126/R04/revalidation-20261126.json"
+      },
+      {
+        "id": "E056-5",
+        "label": "숨고 기존 화면 스크린샷 보고서 (재검토 화면 06·07·08·11·12는 screenshots/ 참조)",
+        "path": "docs/members/R04/workspace/2026-11-24_숨고_고수전환_및_등록절차_화면스크린샷_상세보고서.md"
+      }
+    ],
+    "verification": [
+      {
+        "criterion": "A1",
+        "verdict": "inconclusive",
+        "evidence_ids": [
+          "E056-1",
+          "E056-2",
+          "E056-4"
+        ]
+      },
+      {
+        "criterion": "A2",
+        "verdict": "inconclusive",
+        "evidence_ids": [
+          "E056-1",
+          "E056-2",
+          "E056-4",
+          "E056-5"
+        ]
+      },
+      {
+        "criterion": "A3",
+        "verdict": "inconclusive",
+        "evidence_ids": [
+          "E056-1",
+          "E056-2",
+          "E056-4"
+        ]
+      },
+      {
+        "criterion": "A4",
+        "verdict": "inconclusive",
+        "evidence_ids": [
+          "E056-1",
+          "E056-2",
+          "E056-4",
+          "E056-5"
+        ]
+      },
+      {
+        "criterion": "A5",
+        "verdict": "pass",
+        "evidence_ids": [
+          "E056-1",
+          "E056-2",
+          "E056-4"
+        ]
+      }
+    ],
+    "uncertainties": [
+      "숨고 외 6개 플랫폼의 필수 필드·수치 제한·상태 전이·완료 조건은 근거 부족으로 대부분 미확인. 이전 값은 unverified_prior_value로만 보존.",
+      "모든 업무에서 플랫폼 직접 수행 근거와 우리 서비스 대행 허용은 별개이며 대행 허용 근거는 없음. 현행 실행 금지 유지.",
+      "상황별 행동 정의 중 미도출 7건과 지원 행동 누락 가능성은 R01 통합 검토 필요.",
+      "숨고 화면 06(활동 지역 미등록)과 12(강남구 표시)는 캡처 시점이 다른 것으로 보이며 현재 운영 화면은 재확인하지 않음."
+    ],
+    "decision_requests": [
+      "[방향 승인 맥락 참고] 연락처/가격 규격 분리 및 강사 선택 대안 검토. approval_context 참조; 플랫폼별 허용과 구체 정책은 미확정.",
+      "[R01 결정 요청] 공개용 문의 채널의 범위·노출·보존 및 플랫폼별 정책 검증 후 설계 채택.",
+      "[R01 결정 요청] 탈잉 시간 충돌 시 실제 제공 조건 재승인/보류; 비례 환산·전용 가격·제외는 대안 후보이며 알고리즘 미채택.",
+      "[R01 결정 요청] 조건부 자동 모니터링 범위 및 감사 이력 보존 정책. 5년 의무를 본 조사에서 확정하지 않음.",
+      "[R01 결정 요청] 상황별 미도출 행동: 원본 임시 저장, 첨부 삭제, 실행 중 원본 수정 허용, 외부 게시물 삭제 범위, 승인 철회 가능 시점, 만료 시 갱신 진입, 반려 사유 미제공 시 안내.",
+      "[R01 결정 요청] 숨고 사업자등록증·자격증 등 민감 증빙 서류를 저장 대상으로 둘지 여부."
+    ],
+    "baseline_commit": "63d9d7ba70faf0c76f5560d0d9e3b59b31e1ebd0",
+    "revalidation_ref": "docs/artifacts/planning/lesson-registration-20261126/R04/revalidation-20261126.json",
+    "revalidation_round": "round2 (2026-11-26, R01 검토 의견 반영)"
+  },
+  "traceability": {
+    "intent_refs": [
+      "docs/human/INTENT.md#intent-design-003--사용자-문제와-가치-중심의-기획설계-판단-우선순위",
+      "docs/human/responses/HRESP-20261126-01_parallel-story-platform-design.md",
+      "docs/human/phase-intents/PHASE-20261126-01.md"
+    ],
+    "design_refs": [],
+    "requirement_refs": [],
+    "evaluation_refs": [],
+    "product_spec_ref": "docs/artifacts/planning/lesson-registration-20261123/proposal-v1.2.json",
+    "proposal_feature_refs": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06",
+      "F07",
+      "F08",
+      "F09",
+      "F10",
+      "F11",
+      "F12",
+      "F13",
+      "F14",
+      "F15",
+      "F16",
+      "F17",
+      "F18",
+      "F19",
+      "F20",
+      "F21",
+      "F22",
+      "F23",
+      "F24",
+      "F25",
+      "F26",
+      "F27",
+      "F28",
+      "F29",
+      "E01",
+      "E02",
+      "E03",
+      "E04",
+      "E05"
+    ]
+  },
+  "validation_plan": {
+    "question": "사용자 행동 전체와 외부 데이터·업무 구조를 비교·통합 가능한 근거로 제출했는가?",
+    "observables": [
+      "A1: 전체 F01~F29 검토 및 E01~E05 별도 조건부 검토. 정상/오류/예외/반복에서 가능한 단일 사용자 행동을 명세하고 관계·조건·입출력·관찰 결과·범위 후보/근거 표시. 미검토·내부 행동만 있는 항목도 사유 표시.",
+      "A2: PL01~PL07 모두 독립 조사; 각 플랫폼의 6개 업무별 supported/not_supported/unknown/not_applicable 및 근거/미확인 사유, 객체·필드·관계·상태·제약·권한·완료 증거를 공통 형식으로 기록.",
+      "A3: 플랫폼에서 발견된 행동/데이터/오류를 스토리와 연결. 사용자 스토리에서 발견된 요구 정보가 조사에서 확인 가능한지 표시.",
+      "A4: 각 사실/추론/미확인 구분, 확인일/출처/위치 및 재확인 방법. 실제 외부 실행 없음. 미확인 항목의 존재는 조사 제출을 막지 않으나 확인된 것처럼 표시하거나 DB 설계를 확정하지 않음.",
+      "A5: 지정 JSON 원본의 필수 구조, 담당별 독립 ID/참조 일치, 각 TASK result에 산출물 경로/commit과 자체 점검 결과·미확인·결정 요청 기록. 최종 검토는 R01."
+    ],
+    "success_condition": "A1~A5 확인 및 실제 결과/근거 존재; 불확실성 명시",
+    "unknown_condition": "접근 제한 또는 근거 부족으로 특정 실제 데이터/업무의 확인이 불가함; 확인 불가 사유와 재확인 방법 기록"
+  },
+  "phase_intent_ref": "docs/human/phase-intents/PHASE-20261126-01.md",
+  "intent_ref": "docs/human/phase-intents/PHASE-20261126-01.md",
+  "registration_authority_ref": "docs/human/responses/HRESP-20261126-01_parallel-story-platform-design.md",
+  "assignment_mode": "assigned",
+  "assignment_status": "2차 재검증 보완 완료 · R01 검토 대기",
+  "workspace_path": "docs/artifacts/planning/lesson-registration-20261126/R04/",
+  "owned_paths": [
+    "docs/artifacts/planning/lesson-registration-20261126/R04/independent-result.json"
+  ],
+  "priority_note": "11/26 설계 우선; 이전 구현 작업은 보존하고 보류"
+}
