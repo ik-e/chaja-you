@@ -35,12 +35,13 @@ cd web && python3 dev/serve.py 5173   # 캐시를 끈 loopback 정적 서버
 | `js/progress.js` | 단계 완료 상태(메모리 전용) |
 | `js/api.js` | R03 v03 호출 래퍼: 서버 거절(problem)과 응답 없음(unknown)을 구분 |
 | `js/config.js` | 접속 설정, loopback 주소 검증 |
-| `js/stages.js` | 단계 등록부. 아직 없는 단계는 안내 틀(P2~P5에서 채움) |
+| `js/stages.js` | 5단계 화면 등록부 |
 | `js/write.js` | 1단계 작성 화면(P1): 입력·임시저장·확정 저장·복원·충돌·응답 유실 |
 | `js/lessons.js` | 레슨 저장 로직(DOM 없음): 서버 기준값 사용, 확정 뒤 rebase, 같은 키 재시도 |
 | `js/lesson-fields.js` | 입력 항목·검증(항목 키는 R02 대응표 확인 전) |
 | `js/ready.js`, `js/kmong-form.js`, `js/works.js` | 2단계 크몽 준비(P2): 입력, 업무 생성·준비, 이슈를 입력칸 옆에 표시 |
 | `js/review.js` | 4단계 미리보기·승인(P4): 승인 요청, 사유 코드 안내, 승인 뒤 실행 전 표시 |
+| `js/result.js` | 5단계 진행·결과(P5): 저장된 진행·결과·반영 값·기록 읽기, 다시 읽어도 재실행 없음 표시 |
 | `js/login.js`, `js/auth.js`, `js/viewer-host.js` | 3단계 크몽 로그인(P3): 인증 API, 완료 판정, Viewer 연결부(모듈이 없으면 모의 확인만) |
 
 `api/client.py`, `workflow.py`는 이전 H1~H9용 Python 클라이언트이며 현재 화면은 사용하지 않는다(기존 시험 유지를 위해 남김, 정리는 별도 판단).
