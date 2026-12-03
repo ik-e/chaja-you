@@ -190,4 +190,4 @@ A15: `GET /v1/commands/DRAFT_SAVE?request_key=a%2Bb` → key `a+b` 그대로 복
 | TX04A | 관측·판정·반영 | works, lessons, external_targets, history, command_records, accounts, external_accounts |
 | TX05A | 삭제·정리 | accounts, lessons, materials, access_contexts, external_accounts, external_targets, works, history, command_records |
 
-R03 공식 RB-03 validator 191/191 보고는 설계 스키마 검증 보고. 원실행 기록, 실제 HTTP/proxy/PG/UI/권한/경합·IF 직접 ACK, CD-01~08 및 KM-T01~10 동일 후보 시험은 별도. [현행 상태](https://github.com/ik-e/chaja-you/blob/d386c584956d92fc3f28709753a1e50b7efc83af/CURRENT.md). 설계 형식화 미채택 변경은 포함하지 않으며 채택 시 변경분만 동기화.
+R03 공식 RB-03 validator 191/191 보고는 설계 스키마 검증 보고. 원실행 기록, 실제 HTTP/proxy/PG/UI/권한/경합·IF 직접 ACK, CD-01–08 및 KM-T01–10 동일 후보 시험은 별도. [현행 상태](https://github.com/ik-e/chaja-you/blob/d386c584956d92fc3f28709753a1e50b7efc83af/CURRENT.md). 설계 형식화 미채택 변경은 포함하지 않으며 채택 시 변경분만 동기화.
