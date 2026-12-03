@@ -124,3 +124,24 @@ R03 후속: [R01 결정](../../../docs/human/responses/HRESP-20261125-04_r03-app
 ### 12/3 기존 회귀 결함 관측 (환경 준비)
 
 [5755d61의 공통 CI](https://github.com/ik-e/chaja-you/actions/runs/47017846560): 문서 projection 통과, R03 이전 SQLite `test_simultaneous_confirms_with_one_key_create_one_revision_and_one_receipt` 실패(동일 요청에서 `reserved`와 `committed` 응답 불일치). 기존 알려진 간헐 결함과 같은 시험/증상. 원인·현재 PG 경로 영향은 미확정. R03에 기존 TASK-061 범위에서 재현/영향 판단 요청 대상. 정상 통과 재실행만으로 원인 해결 또는 CD-05/08 PASS 처리하지 않는다. SQLite와 현재 PG 실제 실행 시험은 분리하며 기존 회귀 CI는 완화하지 않는다.
+
+### 12/3 환경 준비 완료 (후속 범위 명확화)
+
+R01의 [후속 지시](../../../docs/human/responses/HRESP-20261203-05_provisional-integration-baseline.md#후속-범위-명확화-123)에 따라 현재 환경 준비와 후속 실제 통합을 구분한다. 별도 조립 프레임워크·전수 fixture/시험 코드·새 관리 체계·배포 구성은 선행 작성하지 않는다. 아래 기존 환경과 명령으로 시작하고 담당자 인계에 맞춰 필요한 부분만 변경한다.
+
+- 기준: [PR #82](https://github.com/ik-e/chaja-you/pull/82), main 병합 `603cd8b4dfd85a955fe9976e7e9102933260cc17`; 제품 내용 동일한 검증 대상 `fef0fc17d8894abdca2a1e335b2f9df25f5a8ddf`. main의 [문서](https://github.com/ik-e/chaja-you/actions/runs/47021198361)·[공통](https://github.com/ik-e/chaja-you/actions/runs/47021198344)·[제품 bootstrap](https://github.com/ik-e/chaja-you/actions/runs/47021198218) CI 모두 통과.
+- [PostgreSQL 실제 재현](https://github.com/ik-e/chaja-you/actions/runs/47020789489): Ubuntu 22.04, CPython 3.12.12, uv 0.10.0, PostgreSQL 14.25, psycopg 3.2.10. 기존 R03 11개 모듈의 총 221회 시험 실행 모두 PASS, skip 0(모듈별 상속 시험의 반복 실행 포함). 실제 DB·HTTP·서버/worker 재시작 검증, 내부 포트는 MOCK. 14.24는 기존 공동 시험 후보이며 14.25는 실제 Linux 재현 결과; 운영 버전 확정 또는 담당자 OS/패치 변경 요구 아님. psycopg는 검증된 임시 overlay를 사용하고 공유 lock은 변경하지 않는다. 실제 필요 시만 공통 의존성을 조정한다.
+
+**기존 실행 방법 (합성 전용)**
+
+```sh
+cd product/lesson-registration
+uv sync --locked --all-groups --python 3.12
+uv run --locked --all-groups --python 3.12 python dev.py doctor
+# PostgreSQL 14 server binaries가 있는 Linux의 non-root 계정
+bash evidence/pg-reproduction.sh
+```
+
+PG 바이너리 기본 경로 `/usr/lib/postgresql/14/bin`이 다르면 `PG_NATIVE_BIN`에 해당 디렉터리를 지정한다. 위 스크립트는 격리된 시험 DB·임시 실행 경로와 Windows 실행명 호환 처리 및 기존 R03 시험을 재사용한다. 기존 [DEPLOY-PG](../tests/modules/app/DEPLOY-PG.md)의 `pg_admin`/`pg_serve`를 개발용 서버 실행에 사용하며 시험 전용 DSN·loopback·MOCK을 유지한다. Runtime 연결 시 기존 remote 그룹 및 Playwright 설치 명령을 해당 owner PLAN에 따라 사용한다. 실제 모듈 연결은 기존 `build_services` 주입 지점에서 인계 시 수행한다.
+
+환경 준비는 이 기준으로 종료하고 `r01/product-integration`을 main과 동기화하여 재사용한다. 이후 직접 ACK/owner 인계에 따라 필요한 실제 조립·통합 시험만 진행한다. 기존 SQLite 경합 결함은 최신 CI 통과에도 원인/영향 미해결; PG 재현 PASS는 해당 결함 수정이나 L3/KM-T01~10 전체 PASS가 아니다. 현재 외부 실제 실행·Docker·VM·AWS 및 모든 내부 모듈 연결은 미실행이며 후속 범위로 유지한다.
