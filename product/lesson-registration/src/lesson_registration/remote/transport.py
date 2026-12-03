@@ -17,12 +17,14 @@ from fastapi.responses import FileResponse
 from contracts.interfaces import PortFailure
 
 
-def viewer_router(runtime, *, allowed_origin: str, resolve_owner):
+def viewer_router(runtime, *, allowed_origin: str, resolve_owner, attach_grant=None):
     """Return routes for explicit inclusion in R03's app.
 
     ``await resolve_owner(websocket)`` must return a service-authenticated owner
     or None. The router never derives authority from a grant or a client header.
     ``allowed_origin`` comes from trusted service configuration.
+    If supplied, ``attach_grant(grant, owner, sink)`` adapts a service-issued
+    grant. The callback must authorize the access for the resolved owner.
     """
     router = APIRouter()
 
@@ -68,8 +70,11 @@ def viewer_router(runtime, *, allowed_origin: str, resolve_owner):
             def sink(message):
                 loop.call_soon_threadsafe(enqueue, message)
 
-            connection = await asyncio.to_thread(runtime.attach_viewer, grant['viewer_grant'], owner,
-                                                 sink, generation=grant['generation'])
+            if attach_grant is None:
+                connection = await asyncio.to_thread(runtime.attach_viewer, grant['viewer_grant'], owner,
+                                                     sink, generation=grant['generation'])
+            else:
+                connection = await asyncio.to_thread(attach_grant, grant, owner, sink)
             del grant, message, raw
 
             async def send_frames():
