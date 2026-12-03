@@ -174,6 +174,20 @@ def convert(name,path,landscape):
         if old:old.decompose()
         table.insert(0,cg)
     stamp="2026-12-03 | RB03 review" if RB03 else "2026-11-26"
+    # Keep small code examples intact. Leave legacy layout unchanged.
+    if RB03:
+        for pre in soup.find_all("pre"):
+            if len(pre.get_text().splitlines()) <= 35:
+                pre["class"] = [*(pre.get("class") or []), "keep-example"]
+        for p in soup.find_all("p"):
+            nxt = p.find_next_sibling()
+            if nxt is not None and nxt.name == "pre" and "keep-example" in (nxt.get("class") or []):
+                p["class"] = [*(p.get("class") or []), "example-caption"]
+    review_css = ""
+    if RB03:
+        review_css = ".keep-example {break-inside:avoid} .example-caption {break-after:avoid}"
+        if name == "02_wbs":
+            review_css += " h2 {margin:4mm 0 1.8mm} h3 {margin:2.5mm 0 1.2mm} p {margin-bottom:2mm} table {margin:1.5mm 0 2.5mm} td,th {padding:1.2mm 1.5mm} img {max-height:120mm}"
     css=f"""@page {{size:A4 {'landscape' if landscape else 'portrait'};margin:14mm 14mm 16mm;
       @top-left {{content:'찾아you | 최종 프로젝트 1팀';font-family:'Noto Sans CJK KR';font-size:8pt;color:#597086}}
       @top-right {{content:'{COMMIT[:7]} | {stamp}';font-family:'Noto Sans CJK KR';font-size:8pt;color:#597086}}
@@ -202,6 +216,7 @@ def convert(name,path,landscape):
     .narrative-record h4 {{margin:1.5mm 0;color:#375B7D;break-after:avoid}}
     .narrative-record p {{margin:0 0 1.5mm}}
     """
+    css += review_css
     page=PREVIEW/(name+".html");page.write_text("<!doctype html><html lang='ko'><head><meta charset='utf-8'><style>"+css+"</style></head><body>"+str(soup)+"</body></html>",encoding="utf-8")
     pdf=OUT/(name+".pdf")
     run(["weasyprint",str(page),str(pdf)])

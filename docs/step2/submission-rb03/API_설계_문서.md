@@ -314,4 +314,17 @@ REST는 UI 등의 명시적인 요청 경계이고 위 port는 내부 모듈 사
 | TX04A | 관측·판정·반영 | works, lessons, external_targets, history, command_records, accounts, external_accounts |
 | TX05A | 삭제·정리 | accounts, lessons, materials, access_contexts, external_accounts, external_targets, works, history, command_records |
 
-R03 공식 RB-03 validator 191/191 보고는 설계 스키마 검증 보고. 원실행 기록, 실제 HTTP/proxy/PG/UI/권한/경합·IF 직접 ACK, CD-01–08 및 KM-T01–10 동일 후보 시험은 별도. [현행 상태](https://github.com/ik-e/chaja-you/blob/d386c584956d92fc3f28709753a1e50b7efc83af/CURRENT.md). 설계 형식화 미채택 변경은 포함하지 않으며 채택 시 변경분만 동기화.
+R03 공식 RB-03 validator 191/191 보고는 설계 스키마 검증 보고. 원실행 기록, 실제 HTTP/proxy/PG/UI/권한/경합·IF 직접 ACK, CD-01–08 및 KM-T01–10 동일 후보 시험은 별도. [현행 상태](https://github.com/ik-e/chaja-you/blob/d386c584956d92fc3f28709753a1e50b7efc83af/CURRENT.md). 공통 검증 안내는 아래에 반영하고 검토 중인 MIN-01/02 등 계약 의미 변경 후보는 직접 IF 확인과 승인 전 반영하지 않는다.
+
+### 기존 계약 준수 검증 — 새 API/DB 계약 아님
+
+CD-02: 정확 입력 형식·의미·필수 조건, 현재 정본 상태·전제, 출력/오류/불명 및 허용 후상태를 확인한다. CD-05: 각 상태 축의 적격 근거·정확 업무/목표/실행/대상 귀속을 독립 확인하고 무관한 상태·승인 입력·기존 확정 결과를 보존한다. CD-07: 동일 후보의 초기 상태·입력·예상/실제 출력·후상태·보존 조건·관측/근거·재현 조건·판정을 기록한다.
+
+| 경계 | 확인할 입력·전제 | 출력·허용 후상태 및 보호 |
+| --- | --- | --- |
+| A10/A11/A12/A15 | 정확 owner, draft generation·token·base, 현재 정본 및 기존 영수증 | 당시 명령 결과와 현재 초안 분리; 편집/최신/반영본을 덮어쓰지 않음 |
+| W01/W02/A35 및 I2 | 정확 scope·규칙·원본/자료 권리, 현재 기준 | 후보·issue·정확 리뷰; 준비 중 외부 효과·자동 저장·수락 없음 |
+| W03/W04 | 정확 계정·현재 권한·명시 선택 및 승인·영수증 | 수락 입력 불변; 화면 닫기·접근 철회·실제 정리 구별 |
+| I4/I5, W05 | 정확 수락 목표·시도·관측 및 증거 귀속 | 실행 허가/실제 시도/조회/목표 결과를 대체하지 않음. 저장 조회는 외부 효과 없음 |
+
+KM-T07은 이번 등록의 독립 readback 및 재제출 금지 검증. 별도 수락 READ 회귀는 그 기능 구현 시 검증한다. 외부 IO와 내부 DB 원자성은 가정하지 않는다. [12/3 채택 검증 지침](https://github.com/ik-e/chaja-you/blob/35bc2e767041bc782825bf1a01f76bed850552dd/docs/human/responses/HRESP-20261203-04_io-clarification-and-verification.md). MIN-01/02는 검토 중인 기존 문구 명확화 후보이지 현재 공유 wire의 채택 변경이 아니다.

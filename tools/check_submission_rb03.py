@@ -89,4 +89,11 @@ types=["StructureRequest","StructureResponse","StructuredCandidate","SourceOrigi
 require(all(t in exchange["$defs"] and t in gmd for t in types),"graph type references")
 require("보정 활성·허용·상한 이내" in gmd and "보정 미사용·근거 부족" in gmd,"graph correction guards")
 require("신규 실제 모델 A/B는 NOT_RUN" in docs["DLV-06"]["markdown"],"reflection evidence classification")
+# The adopted clarification is not a second contract. Check every non-PT review document links it.
+GUIDANCE="35bc2e767041bc782825bf1a01f76bed850552dd"
+guidance_path="docs/human/responses/HRESP-20261203-04_io-clarification-and-verification.md"
+for id in ("DLV-01","DLV-02","DLV-03","DLV-04","DLV-05","DLV-06"):
+    md=docs[id]["markdown"]
+    require(f"/blob/{GUIDANCE}/{guidance_path}" in md,f"missing approved CD guidance: {id}")
+    require(all(cd in md for cd in ("CD-02","CD-05","CD-07")),f"missing CD checks: {id}")
 print(json.dumps({"scope":"submission projection content checks only; no HTTP/DB/model/external execution","documents":len(docs),"pinned_links":len(links),"features":len(fr),"stories":len(sr),"priority_partition":{k:len(v) for k,v in partition.items()},"routes":len(ar),"json_examples_validated":example_types,"tables":len(dictionary["tables"]),"columns":sum(len(t["fields"]) for t in dictionary["tables"]),"foreign_keys":fk_count,"indexes":len(index_names),"graph_types":len(types)},ensure_ascii=False,indent=2))
