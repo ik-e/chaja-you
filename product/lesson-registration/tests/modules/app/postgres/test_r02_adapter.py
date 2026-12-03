@@ -19,6 +19,7 @@ from test_lessons import save  # noqa: E402
 from test_accept import approve  # noqa: E402
 from lesson_registration.app import contract  # noqa: E402
 from lesson_registration.app.knowledge import Knowledge  # noqa: E402
+from lesson_registration.app.pg_serve import build_app, build_services  # noqa: E402
 from lesson_registration.app.mock_ports import MockRegistry  # noqa: E402
 from lesson_registration.app.r02_adapter import R02PreparationAdapter  # noqa: E402
 from lesson_registration.app.store.pg_lessons import PgLessons  # noqa: E402
@@ -28,6 +29,7 @@ from contracts.interfaces import PortFailure  # noqa: E402
 
 import dev  # noqa: E402
 import jsonschema  # noqa: E402
+from starlette.testclient import TestClient  # noqa: E402
 
 
 class NoModel:
@@ -201,6 +203,49 @@ class R02AdapterTests(unittest.TestCase):
             frozen = conn.execute("SELECT accepted_inputs FROM works WHERE work_id=%s", (work_id,)
                                   ).fetchone()["accepted_inputs"][goal["item"]["goal_id"]]
         self.assertEqual(frozen["prepared_values"]["packages"], changed["packages"])  # exactly what was approved
+
+    # ---- the scope R02 acknowledged for IF-03 (R02 PR #79, commit 46c731a7) ----
+    def test_acked_pricing_error_scope_reaches_the_http_response(self):
+        """R02 ACK: field_key platform.packages; field_path as the module returns it (/packages or
+        /packages/{n}/minutes_per_session); blocking=true, gate=INFORMATION; the instructor's input is kept."""
+        values = copy.deepcopy(self.values)
+        values["packages"][0]["minutes_per_session"] = 60
+        services = build_services(self.dsn, preparer=R02PreparationAdapter(
+            PreparationProvider(contract.catalog(), NoModel()), self.knowledge), registry=MockRegistry())
+        client = TestClient(build_app(services), base_url="http://127.0.0.1", client=("127.0.0.1", 50000))
+        headers = {"X-Mock-Owner": str(self.owner)}
+        with client:
+            goal = {"platform_id": "PL01", "goal_key": "kmong.product", "operation": "REGISTER",
+                    "target": {"kind": "NEW", "new_slot": "main", "path": "/product"}}
+            r = client.post("/v1/works", headers=headers, json={"environment": "MOCK", "lesson_id": self.lesson,
+                                                                "goals": [goal], "request_key": "ack-1"})
+            self.assertEqual(r.status_code, 201, r.text)
+            work_id, g = r.json()["receipt"]["work_id"], r.json()["current_work"]["goals"][0]
+            r = client.patch(f"/v1/works/{work_id}", headers=headers, json={
+                "expected_selection_change_no": 1, "request_key": "ack-2", "edits": [{
+                    "action": "CHANGE", "goal_id": g["item"]["goal_id"], "prep_token": g["prep_token"],
+                    "answers": answers_from(values)}]})
+            self.assertEqual(r.status_code, 200, r.text)
+            self.check("WorkCommandView", {"receipt": r.json()["receipt"], "projection_unavailable":
+                                           "CURRENT_WORK_UNAVAILABLE"})
+            got = client.get(f"/v1/works/{work_id}", headers=headers)
+        self.check("WorkView", got.json())
+        goal_view = got.json()["goals"][0]
+        issues = goal_view["issues"]
+        self.assertEqual(len(issues), 1)
+        issue = issues[0]
+        self.assertTrue(issue["field_path"].startswith("/packages"), issue)
+        if issue["field_path"] == "/packages":
+            self.skipTest("this tree has R02's provider without PR #79 (46c731a7): the scope below is checked "
+                          "when R02's change is merged or applied")
+        self.assertEqual(issue, {"code": "invalid", "field_path": "/packages/0/minutes_per_session",
+                                 "field_key": "platform.packages", "blocking": True, "gate": "INFORMATION"})
+        self.assertFalse(goal_view["review"]["ready"])
+        with self.store.transaction() as conn:  # the instructor's input is kept as typed
+            row = conn.execute("SELECT selection FROM works WHERE work_id=%s", (work_id,)).fetchone()
+        prep = row["selection"]["goals"][0]["prep"]
+        self.assertEqual(prep["answers"]["platform.packages"]["value"][0]["minutes_per_session"], 60)
+        self.assertEqual(prep["prepared"]["packages"][0]["minutes_per_session"], 60)
 
     # ---- failures and limits ----
     def test_module_failures_become_typed_errors_and_create_nothing(self):

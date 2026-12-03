@@ -11,7 +11,7 @@
 | 시험 | R03 판정 | 수준 | 막힌 부분(BLOCKED/NOT_RUN) |
 |---|---|---|---|
 | T01 정상 E2E | PASS | L1 | R05 실제 실행기·독립 확인(BLOCKED), R04 화면(NOT_RUN) |
-| T02 누락·잘못된 값·충돌 | PASS | L1 | R02 ACK 전(어댑터는 후보), PR #79 병합 전 |
+| T02 누락·잘못된 값·충돌 | PASS | L1, 요금제 오류 전달 범위는 R02–R03 L2(R02 ACK `46c731a7`) | R04 화면 표시(ACK 전), 원본·구조화 답변 변환 전체 합의(대조 대기), PR #79 병합 전 |
 | T03 저장·복원·확정·경합 | PASS | L1 | 화면 표시(NOT_RUN) |
 | T04 인증 실패·만료·종료 | PASS | L1 | R05 실제 세션 종료(BLOCKED) |
 | T05 승인 범위 | PASS | L1 | 화면 미리보기(NOT_RUN) |
@@ -27,7 +27,7 @@
 
 **T01 정상 E2E.** 절차: 레슨 저장·확정 → 크몽 업무 생성 → 값 입력 → 인증 → 승인·수락 → 작업자 실행·판정 → 집계·이력 → 종료. 기대: 승인 입력·요청 key가 연결되고 접수 확인이 결과로 표시됨. 실제: PASS. 근거 `test_integration.test_full_user_flow_over_http`, `test_deploy.test_full_flow_through_a_real_server_with_its_worker_and_a_restart`(실제 서버 프로세스·소켓). 한계: 독립 확인은 MOCK 판정기이며 R05의 독립 readback이 아니다.
 
-**T02 누락·잘못된 값·충돌.** 기대: 사용자에게 누락·제약과 수정 경로를 주고 승인 전에 차단하며 값을 만들어 넣지 않음. 실제: PASS. 근거 `test_works.test_user_answers_are_preserved_across_edits`, `test_works.test_information_goal_without_lesson_is_blocked_not_failed`, `test_r02_adapter.test_real_provider_blocks_an_unlisted_session_time_and_keeps_the_value`(R02 실제 모듈, 회당 60분이 막히고 값 60 보존, 수락은 NOT_READY), `test_r02_adapter.test_issue_field_path_and_value_survive_unchanged_through_http_shape`. R02 PR #79의 제공자로 한 번 수동 확인한 결과 `field_path=/packages/0/minutes_per_session`, 값 60 보존(병합 전이라 시험 모음에는 넣지 않음, 병합 뒤 재실행). 한계: 이슈에는 문구가 없고 화면이 `(code, field_path)`로 문구를 정한다. 항목 키 대응표는 R02 답변 전.
+**T02 누락·잘못된 값·충돌.** 기대: 사용자에게 누락·제약과 수정 경로를 주고 승인 전에 차단하며 값을 만들어 넣지 않음. 실제: PASS. 근거 `test_works.test_user_answers_are_preserved_across_edits`, `test_works.test_information_goal_without_lesson_is_blocked_not_failed`, `test_r02_adapter.test_real_provider_blocks_an_unlisted_session_time_and_keeps_the_value`(R02 실제 모듈, 회당 60분이 막히고 값 60 보존, 수락은 NOT_READY), `test_r02_adapter.test_issue_field_path_and_value_survive_unchanged_through_http_shape`. **L2 증거(R02–R03, IF-03 요금제 오류 전달 범위):** R02가 `46c731a7`(PR #79 머리, 미병합)로 범위를 ACK했다(R02 보고): `field_key=platform.packages`, `field_path`는 모듈이 반환한 `/packages` 또는 `/packages/{번호}/minutes_per_session` 그대로, 60분 오류는 `blocking=true`·`gate=INFORMATION`, 강사 입력 유지. 같은 revision으로 R02의 두 파일(`provider.py`, `test_provider.py`)을 R03 트리에 얹어 `test_r02_adapter.test_acked_pricing_error_scope_reaches_the_http_response`(실제 HTTP: 업무 생성→답변 수정→업무 조회)가 PASS했고 R02 자체 시험 40건도 PASS했다. 응답은 `{code: invalid, field_path: /packages/0/minutes_per_session, field_key: platform.packages, blocking: true, gate: INFORMATION}`이고 입력 60은 보존된다. 이 시험은 R02 변경이 없는 트리에서는 건너뛴다(병합 뒤 자동으로 실행). R04가 그 칸 옆에 표시하는 부분은 R04 ACK 전이라 L2에 포함하지 않는다. 같은 합성 입력의 전체 변환 대조 자료는 `IF-03-COMPARE.json`이다. 한계: 이슈에는 문구가 없고 화면이 `(code, field_path)`로 문구를 정한다. 항목 키 대응표는 R02 답변 전.
 
 **T03 저장·복원·확정·경합.** 기대: 편집본·최신본·반영본 분리, 오래된 재요청에 당시 결과와 현재 상태를 혼동하지 않음. 실제: PASS. 근거 `test_lessons`(응답 유실 뒤 과거 영수증과 현재 초안 분리, 확정이 초안을 닫지 않음, 같은 키 동시 저장 1회, 토큰 없는 기존 초안), `test_integration.test_many_writers_one_lesson_keep_the_generation_counter_consistent`, `test_result.test_applied_values_are_kept_per_target_and_per_field`.
 

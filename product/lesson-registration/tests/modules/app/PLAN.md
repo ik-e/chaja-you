@@ -489,3 +489,10 @@ R05가 R03 결정에 동의했다(R05 보고). R05는 `permit_check()` 거절 �
 - 시험: `postgres/test_r02_adapter.py` 신규, `test_deploy.py` 허용 출처 시험 추가. PostgreSQL 12개 모듈과 기존 272건 통과.
 - 기존 SQLite 동시 확정 시험의 간헐 실패 원인은 시험 가정 오류(두 번째 동시 호출자가 예약 중 202를 받는 것은 정상)이며 약 1.2% 재현, 데이터는 항상 정합. 새 경로는 해당 없음. 상세는 `KM-T-EVIDENCE.md`.
 - 미해결/대기: R02 IF-03 ACK와 항목 키 대응표, R04 IF-01 ACK와 화면 출처, R05 코드 위치와 IF-05/06/08 ACK(`observe` 형태), R01의 공통 PostgreSQL 버전·소유자 확인 방식.
+
+### 12/3 R02 ACK 반영(IF-03 요금제 오류 전달 범위, 커밋 `46c731a7`)
+
+R02가 IF-03의 요금제 오류 전달 범위를 ACK했다(R02 보고): `field_key=platform.packages`, `field_path`는 준비 모듈이 반환한 `/packages` 또는 `/packages/{번호}/minutes_per_session` 그대로, 60분 오류는 `blocking=true`·`gate=INFORMATION`, 강사 입력 유지. R02는 이 대응표를 HTTP로 먼저 검증하고, 원본·구조화 답변 변환 전체는 같은 합성 요청·결과로 대조한 뒤 합의하자고 제안했다.
+
+- HTTP 검증: R02의 `46c731a7` 파일(`provider.py`, `test_provider.py`)을 R03 트리에 얹어 `test_r02_adapter.test_acked_pricing_error_scope_reaches_the_http_response`가 PASS(실제 HTTP, 응답 스키마 검증, 입력 60 보존). R02 자체 시험 40건 PASS. PR #79가 병합되기 전 트리에서는 이 시험이 건너뛰기로 표시되고 병합 뒤 자동으로 실행된다. 이 확인은 R02–R03 구간에 한정한 L2이고 R04 표시는 포함하지 않는다.
+- 전체 변환 대조 자료: `postgres/make_if03_compare.py`가 같은 합성 입력(정상, 회당 60분, 요금제·지역 누락)에 대해 R03이 R02에 보내는 요청(`source.raw_text`, `answers`), R02의 원 결과(문구 포함), R03이 매핑한 출력을 `IF-03-COMPARE.json`에 생성한다. R02가 이 파일을 자기 기대와 대조하고 답하면 변환 전체를 합의한다. 지금 `region`처럼 `field_key`가 없는 항목은 R02 대응표를 기다린다.
