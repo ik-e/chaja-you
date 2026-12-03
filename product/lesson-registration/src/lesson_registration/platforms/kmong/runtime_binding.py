@@ -46,6 +46,40 @@ def execute_review_submission(adapter: KmongAdapter, context: KmongContext, oper
     }
 
 
+class KmongReviewExecutor:
+    """R03 EFFECT port for an already prepared K6 submission in the local MOCK.
+
+    The composition supplies a resolver that binds the access generation, attempt
+    and frozen approval to the prepared KmongContext.
+    """
+
+    def __init__(self, adapter, resolve_context):
+        self._adapter = adapter
+        self._resolve_context = resolve_context
+
+    def execute(self, request):
+        if (request.get("environment"), request.get("platform_id"), request.get("kind"),
+                request.get("operation")) != ("MOCK", "PL01", "EFFECT", "REGISTER"):
+            raise ValueError("expected a Kmong MOCK registration effect")
+        access = request["access"]
+        if not access["access_id"] or type(access["generation"]) is not int or access["generation"] < 1:
+            raise ValueError("expected the active access generation")
+        if not request["attempt_id"]:
+            raise ValueError("expected the claimed attempt ID")
+        permit_check = request["permit_check"]
+        if not callable(permit_check):
+            raise ValueError("review submission requires permit_check")
+
+        context = self._resolve_context(request)
+        operation = next(
+            operation for operation in self._adapter.operations(context.accepted)
+            if operation["step_id"] == "K6"
+        )
+        return execute_review_submission(
+            self._adapter, replace(context, permit_check=permit_check), operation
+        )
+
+
 class ApprovedAssets:
     def __init__(self, refs, read):
         self._refs = {ref['asset_id']: dict(ref) for ref in refs}
