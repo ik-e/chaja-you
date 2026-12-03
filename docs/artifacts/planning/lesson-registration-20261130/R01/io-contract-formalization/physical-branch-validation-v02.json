@@ -1,0 +1,362 @@
+{
+  "id": "R01-PHYSICAL-BRANCH-ACCESS-V02-VALIDATION",
+  "status": "PASS_REFERENCE_PATH_AND_SELECTED_DELTA_CHECKS_ONLY",
+  "base_rb03": "d81081486b7f14b277c367d5b1fdac882022b247",
+  "base_v01": "568cca14e975ecc88ddff6fc08722b9a56865093",
+  "counts": {
+    "branches": 81,
+    "receipt_stages": 9,
+    "read_only_branches": 20,
+    "fields": 97,
+    "path_checks": 2720,
+    "unique_paths": 137,
+    "covered_routes": 40,
+    "command_kinds": 21,
+    "transactions": 7,
+    "explicit_action_refs": 100,
+    "delta_cases": 48,
+    "delta_positive": 16,
+    "delta_negative": 32
+  },
+  "errors": [],
+  "unmapped_fields": [],
+  "delta_cases": [
+    {
+      "name": "DRAFT exact scoped edit",
+      "branch": "01B-DRAFT-CHANGE",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "name": "DRAFT cannot change LATEST",
+      "branch": "01B-DRAFT-CHANGE",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "DRAFT cannot overwrite APPLIED",
+      "branch": "01B-DRAFT-CHANGE",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "DRAFT nochange no mutation",
+      "branch": "01B-DRAFT-NOCHANGE",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "name": "DRAFT nochange token rotation",
+      "branch": "01B-DRAFT-NOCHANGE",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "legacy token only with same body",
+      "branch": "01B-DRAFT-LEGACY",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "name": "legacy normalization content rewrite",
+      "branch": "01B-DRAFT-LEGACY",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "LATEST only",
+      "branch": "01B-LATEST-DRAFT",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "name": "LATEST cannot discard draft",
+      "branch": "01B-LATEST-DRAFT",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "discard exact DRAFT",
+      "branch": "01B-DISCARD",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "name": "discard cannot purge material",
+      "branch": "01B-DISCARD",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "rights only",
+      "branch": "01B-MATERIAL-RIGHTS",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "name": "rights cannot rewrite bytes",
+      "branch": "01B-MATERIAL-RIGHTS",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "rights cannot change width",
+      "branch": "01B-MATERIAL-RIGHTS",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "prep exact selected goal",
+      "branch": "02A-EDIT",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "name": "prep cannot rebase frozen input",
+      "branch": "02A-EDIT",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "prep cannot edit other goal",
+      "branch": "02A-EDIT",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "zero acceptance preserves state",
+      "branch": "02B-ZERO",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "name": "zero acceptance cannot set accepted_at",
+      "branch": "02B-ZERO",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "status read no mutation",
+      "branch": "03-STATUS",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "name": "status cannot extend access",
+      "branch": "03-STATUS",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "refresh no persistent grant or extension",
+      "branch": "03-REFRESH",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "exclusive link exact token",
+      "branch": "03-TARGET-EXCLUSIVE",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "name": "exclusive link cannot write shared map",
+      "branch": "03-TARGET-EXCLUSIVE",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "shared link exact selected target",
+      "branch": "03-TARGET-SHARED",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "name": "shared link cannot write exclusive",
+      "branch": "03-TARGET-SHARED",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "discovery cannot auto-link",
+      "branch": "04-DISCOVER-RESULT",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "consume exact effect and dispatch",
+      "branch": "03-CONSUME-WRITE",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "name": "consume cannot release another claim",
+      "branch": "03-CONSUME-WRITE",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "consume cannot rewrite frozen",
+      "branch": "03-CONSUME-WRITE",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "late result cannot rewrite ended_at",
+      "branch": "04-REJUDGE",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "APPLIED exact fact",
+      "branch": "04-APPLIED",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "name": "APPLIED different fact rejected",
+      "branch": "04-APPLIED",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "APPLIED different target rejected",
+      "branch": "04-APPLIED",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "APPLIED unresolved selector rejected",
+      "branch": "04-APPLIED",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "lesson retirement root only",
+      "branch": "05-LESSON-RETIRE",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "name": "retirement cannot erase copies",
+      "branch": "05-LESSON-RETIRE",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "retirement cannot erase accepted input",
+      "branch": "05-LESSON-RETIRE",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "account unlink cannot erase APPLIED",
+      "branch": "05-ACCOUNT-UNLINK",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "target unlink exact old APPLIED composition",
+      "branch": "05-TARGET-EXCLUSIVE",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "name": "target unlink cannot erase other target",
+      "branch": "05-TARGET-EXCLUSIVE",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "safety fence with pending conditional",
+      "branch": "03-SAFETY-FENCE",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "name": "safety fence cannot invent disposal proof",
+      "branch": "03-SAFETY-FENCE",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "cleanup cannot re-enable session",
+      "branch": "03-CLEANUP",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "held material purge cannot mutate",
+      "branch": "05-MATERIAL-CLEANUP",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "stored W06 read cannot alter work",
+      "branch": "R-W06",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "A15 cannot overwrite receipt",
+      "branch": "R-A15",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "observation append cannot overwrite old proof",
+      "branch": "04-OBSERVE",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    }
+  ],
+  "scope": "Restricted schema path resolver plus selected delta snapshots. Executed pure JS in connector; committed reference verifier not executed as Node CLI. No full JSON Schema validation or SQL tests."
+}
