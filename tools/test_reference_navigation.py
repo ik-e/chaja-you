@@ -120,6 +120,33 @@ class ReferenceNavigationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "expected commit"):
             project_docs.verify_git_pin({**self.design_pin, "commit": self.design_pin["blob"]})
 
+    def test_current_profile_amendment_is_exact_and_fixture_only(self):
+        path = "docs/artifacts/design/lesson-registration-20261124/platform-profiles-v2.json"
+        authority = "docs/human/responses/HRESP-TEST.md"
+        def profile(minutes, environment="mock"):
+            return {"profiles": [{"platform": "kmong", "environment": environment,
+                                  "fixture_rules": {"minutes": minutes, "work_days": [7],
+                                                    "revision_counts": [0], "note": "MOCK"}}]}
+        self.write(path, json.dumps(profile([90])))
+        old = self.commit()
+        manifest = {"source_commit": old, "inventory": [{"path": path, "sha": self.pin(old, path)["blob"]}]}
+        self.write(path, json.dumps(profile([60, 90])))
+        revised = self.commit()
+        pin = self.pin(revised, path)
+        self.write(authority, "# R01")
+        workspace = "product/lesson-registration/WORKSPACE.json"
+        self.write(workspace, json.dumps({"pins": [pin]}))
+        with self.assertRaisesRegex(ValueError, "lacks R01 reference"):
+            project_docs.current_lesson_design_inventory(manifest)
+        self.write(workspace, json.dumps({"pins": [{**pin, "amendment_ref": authority}]}))
+        self.assertEqual(project_docs.current_lesson_design_inventory(manifest)[path], pin["blob"])
+        self.assertNotEqual(manifest["inventory"][0]["sha"], pin["blob"])
+        self.write(path, json.dumps({**profile([60, 90]), "unrelated": True}))
+        changed = self.commit()
+        self.write(workspace, json.dumps({"pins": [{**self.pin(changed, path), "amendment_ref": authority}]}))
+        with self.assertRaisesRegex(ValueError, "exceeds delegated MOCK choices"):
+            project_docs.current_lesson_design_inventory(manifest)
+
     def test_linked_baselines(self):
         project_docs.verify_development_design_links(self.entries())
 

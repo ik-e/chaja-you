@@ -7,3 +7,4 @@
 - 이전 WBS, V0.3–V0.8 계약, 초기 로컬 브라우저 가설, 재개/취소 정책은 현행 실행 기준이 아니다. 명시적으로 계승된 요구사항 및 고정 참조만 사용한다.
 - 이전 브랜치는 [보관 기록](BRANCH-REVIEW-20261125.md)에서 조회한다. archive 브랜치는 절대 main에 병합하지 않는다.
 - 검증은 [독립 검증 실행 안내](VALIDATION.md)를 따른다. 과거 검증의 통과를 현재 제품 성공으로 승격하지 않는다. 실제 서비스 접근 금지, 실제 제품 시험은 별도.
+- 12/3 크몽 MOCK 프로필 세부 규격의 현행 실행 pin은 [제품 WORKSPACE](../../../product/lesson-registration/WORKSPACE.json)의 `pins`(변경 승인 근거 포함)를 따른다. [R01 기록](../../human/responses/HRESP-20261203-05_provisional-integration-baseline.md)과 동일 후보의 시험을 확인한다. 11/25 MANIFEST와 고정 검토 뷰는 원래 commit/blob 그대로 보존하며 신규 프로필 규격의 근거로 사용하지 않는다. 다른 고정 설계 파일의 변경 허용이 아니다.
