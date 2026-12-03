@@ -316,16 +316,21 @@ class PreparationProvider:
                     invalid_mock_fields.add("/packages")
                 package_rules = {"work_days": "work_days", "revision_count": "revision_counts",
                                  "minutes_per_session": "minutes", "sessions": "sessions", "period": "periods"}
-                for package in values["packages"]:
-                    if any(package[key] not in rules[rule] for key, rule in package_rules.items()):
-                        invalid_mock_fields.add("/packages")
+                for index, package in enumerate(values["packages"]):
+                    for key, rule in package_rules.items():
+                        if package[key] not in rules[rule]:
+                            field = f"/packages/{index}/minutes_per_session" if key == "minutes_per_session" else "/packages"
+                            invalid_mock_fields.add(field)
                 if "region" in values and [values["region"]["region_key"], values["region"]["district_key"]] not in rules["region_pairs"]:
                     invalid_mock_fields.add("/region")
                 if any([asset["width"], asset["height"]] != rules["exact_image_size"] for asset in values["main_images"]):
                     invalid_mock_fields.add("/main_images")
                 for field in sorted(invalid_mock_fields):
                     result["issues"].append({"issue_id": _id("invalid-mock", field), "field": field,
-                                             "code": "invalid", "message": "모의 플랫폼의 선택 조건을 확인해 주세요.",
+                                             "code": "invalid",
+                                             "message": ("회당 수업 시간을 확인해 주세요."
+                                                         if field.endswith("/minutes_per_session")
+                                                         else "모의 플랫폼의 선택 조건을 확인해 주세요."),
                                              "blocking": True})
                 # A complete user answer explicitly uses the VAT-inclusive
                 # contract fields. Source-only prices are never promoted into

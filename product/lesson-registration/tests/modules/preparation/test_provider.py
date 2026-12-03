@@ -167,13 +167,24 @@ class PreparationTests(unittest.TestCase):
 
     def test_kmong_mock_rules_block_unknown_minutes_and_repeated_tier(self):
         values = copy.deepcopy(dev.fixtures()["kmong"]["cases"]["I2"]["output"]["values"])
-        values["packages"][0]["minutes_per_session"] = 75
+        values["packages"][0]["minutes_per_session"] = 60
         values["packages"][1]["tier"] = values["packages"][0]["tier"]
         answers = [{"answer_id": "answer-" + key, "field": "/" + key, "value": value}
                    for key, value in values.items()]
         result = self.provider().prepare(request("kmong", "합성 입력", answers))
         self.assertFalse(result["ready"])
         self.assertTrue(any(i["field"] == "/packages" and i["code"] == "invalid" for i in result["issues"]))
+
+    def test_kmong_mock_minutes_issue_points_to_input_without_changing_value(self):
+        values = copy.deepcopy(dev.fixtures()["kmong"]["cases"]["I2"]["output"]["values"])
+        values["packages"][0]["minutes_per_session"] = 60
+        answers = [{"answer_id": "answer-" + key, "field": "/" + key, "value": value}
+                   for key, value in values.items()]
+        result = self.provider().prepare(request("kmong", "합성 입력", answers))
+        self.assertFalse(result["ready"])
+        self.assertEqual(result["values"], values)
+        self.assertEqual([(issue["field"], issue["message"]) for issue in result["issues"]],
+                         [("/packages/0/minutes_per_session", "회당 수업 시간을 확인해 주세요.")])
 
     def test_kmong_offline_requires_explicit_region(self):
         values = copy.deepcopy(dev.fixtures()["kmong"]["cases"]["I2"]["output"]["values"])
