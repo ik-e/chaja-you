@@ -1,0 +1,71 @@
+{
+  "id": "R01-IO-STATE-AXIS-JUDGMENT-V07",
+  "status": "CANDIDATE_NOT_ADOPTED",
+  "base_candidate": "7acc07085023a9325d0fcc6af93f0f68c3ff653c",
+  "base_rb03": "d81081486b7f14b277c367d5b1fdac882022b247",
+  "feedback": {
+    "source": "Cody counterexample supplied by R01",
+    "disposition": "ACCEPT_REPRODUCED; scope limited to reference candidate, not product defect or adoption",
+    "finding": "F03 unchanged READ pair bypassed occurrence proof even when ST03 new goal judgment changed; judge, settle and poststate all accepted foreign occurrence."
+  },
+  "principle": "A no-change decision for one state axis cannot waive validation for another. For each proposed or actual delta, resolve its authoritative subject, qualification and evidence independently; compose guards conjunctively. No new API, DTO, DB field, table or mandatory service.",
+  "axis_rules": [
+    {
+      "axis": "ST02/ST04 READ attempt/query",
+      "rule": "V06 original occurrence guard remains for changed READ pair. Unchanged pair alone needs no new attempt or read evidence."
+    },
+    {
+      "axis": "ST03 goal judgment",
+      "rule": "Every explicit goal judgment, including unchanged query pair, requires independently resolved exact frozen goal, completion_ref, terminal verdict qualification and proof record set. READ CONFIRMED requires actual ATTEMPTED+RETURNED plus satisfied exact requested predicates; FAILED actual attempt plus proven terminal unmet condition; NOT_REACHED positive nonreach/no delayed egress; UNKNOWN unresolved basis, never fabricated success. Pre-dispatch nonreach/unknown need not fabricate occurrence identifiers. Mutation verdict retains all previous V06 effect and claim guards."
+    },
+    {
+      "axis": "ST01 lifecycle",
+      "rule": "Existing V06 goalEnd fence and dispatch closure independently required. ENDED immutable except qualified original UNKNOWN rejudgment; no reopening or replay."
+    },
+    {
+      "axis": "APPLIED",
+      "rule": "V06 independent active binding and patch proof remains separate."
+    },
+    {
+      "axis": "Claim",
+      "rule": "V06 frozen claim/release/poststate proof remains separate."
+    },
+    {
+      "axis": "Durable result anchor",
+      "rule": "Final result_evidence_id must match the independently authorized/resolved result record (may be distinct newly appended local judgment record) and exact goal, verdict, completion predicate ref and supporting proof set. Proposal or delta self-consistency alone insufficient."
+    }
+  ],
+  "followup": "Original-specific qualified later READ may support goal judgment with unchanged READ axes. Preserve real distinct new scope/query/dispatch/attempt and exact qualification link to original. V06 changed-pair followup coverage remains open; do not reinterpret new execution as original actual attempt.",
+  "source_refs": [
+    "RB-03 CP-07 / ST03 / EX-01",
+    "contract-v03.json U12 result/followup and TX04A",
+    "F03/F06, G05/G06/G08, PX06/PX07, MB04"
+  ],
+  "verification": {
+    "path": "state-axis-judgment-validation-v07.json",
+    "ref": "5810c882ba89b93bb08933273c254fbb92480ba0",
+    "blob": "9daefc9c7a82a0bca4fa86f1c1d06f9159e39984",
+    "counts": {
+      "historical_v06": 68,
+      "migrated_v07": 68,
+      "read_cases": 32,
+      "mutation_cases": 3,
+      "v07_total": 103,
+      "v07_pass": 103,
+      "negative_read_cases": 23,
+      "previous_read_poststate_false_accept": 22
+    }
+  },
+  "runner": "verify-state-axis-judgment-v07.cjs",
+  "limits": [
+    "Synthetic canonical anchors independently seeded before mutations; actual authoritative resolver, proof semantics, DB locks/atomic writes, runtime, provider, UI and direct owner ACK remain unverified.",
+    "Existing V06 read-axis transition constraints remain, including the unresolved broader no-dispatch/late followup paths. V07 tests selected unchanged-axis terminal branches and exact qualified followup for judgment, not all followup axis transitions.",
+    "No fresh standard Ajv run; unchanged V03 shape and existing reference shape helper used.",
+    "No new wire/DB shape, required storage, runtime permission, main merge or shared adoption."
+  ],
+  "nonchanges": [
+    "RB-03, main, product, TASKs, H02/H04/H06/P2 and team implementation scope unchanged",
+    "No direct IF ACK or actual product acceptance",
+    "Synthetic anchors describe required relations, not new persistent data or runtime permissions"
+  ]
+}

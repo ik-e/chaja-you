@@ -1,0 +1,200 @@
+{
+  "id": "R01-PHYSICAL-BRANCH-ACCESS-V03-FOCUSED",
+  "date": "2026-12-03",
+  "owner": "R01",
+  "task_ref": "TASK-058",
+  "status": "TARGETED_SEMANTIC_ACCESS_CANDIDATE_NOT_ADOPTED",
+  "base_rb03": "d81081486b7f14b277c367d5b1fdac882022b247",
+  "base_v02": "a2aeea48b1e5bcac30235e605e52bb5493af6af6",
+  "sources": {
+    "branch_blob": "f26a86f74cad0b15526f8d3579fe468626c7c969",
+    "contract_blob": "1e0a129e95b4fcf3caf5c8433143e339503eacd0",
+    "exchange_blob": "69d749e6a46e54244c3461a6e1d8306b81df94b1"
+  },
+  "rule": "Overlay selected V02 branches; all other branches unchanged and not re-proven. Candidate constraints derived from pinned authority. No grant of runtime, DB or platform permissions. Unknown facts fail closed, retained evidence/claims stay independent. Receipt processing is existing common stages, not duplicated business writes.",
+  "items": [
+    {
+      "id": "PX01",
+      "base_branches": [
+        "01B-DRAFT-CLOSED",
+        "01B-DRAFT-NEW",
+        "01B-DRAFT-CHANGE"
+      ],
+      "source": [
+        "contract.routes A10,A11",
+        "contract.lesson_identity_edit_boundary U03-01,U03-03,U03-04",
+        "exchange DraftSave,DraftRead,Store_draft_copy"
+      ],
+      "decision": "ADD_CANDIDATE_BRANCH_01B-DRAFT-REOPEN",
+      "guard": "UPDATE existing owned ACTIVE lesson, actual DRAFT absent, request edit_id=null, exact retained generation and current LATEST revision (0 if never confirmed), no rebase, current validated new edit/save intent, no unresolved conflicting command/retirement, typed content/refs, no generation overflow. Old non-null edit is stale, not a new intent. CREATE on existing row forbidden. Same-key authorized terminal replay before CAS; no replay write.",
+      "reads": [
+        "accounts.account_id",
+        "accounts.lifecycle",
+        "lessons.lesson_id",
+        "lessons.owner_id",
+        "lessons.lifecycle",
+        "lessons.copies/DRAFT",
+        "lessons.draft_generation",
+        "lessons.last_save_token",
+        "lessons.latest_change_no"
+      ],
+      "conditional_reads": "Same exact applicable material/target/rights and retired reference checks as existing DRAFT-CHANGE, including absence of conflicting command.",
+      "writes": [
+        "lessons.copies/DRAFT",
+        "lessons.draft_generation",
+        "lessons.last_save_token",
+        "lessons.updated_at"
+      ],
+      "post": "new server edit_id, generation+1, real save_token, exact current base, changed=true with atomic receipt; other copies and owner unchanged. Do not INSERT lesson row; no fake DRAFT in A10.",
+      "locks": "owner/exact lesson row, exact required refs and unresolved-command scope; same order as TX01B/TX05A; absence under locked row; fresh UUID not inferred from generation.",
+      "owner_proof": "R02/R03/R04 confirm UPDATE null-edit convention, UI fresh intent vs delayed autosave, exact reference validation, PG CAS and receipt."
+    },
+    {
+      "id": "PX02",
+      "base_branches": [
+        "01-SET",
+        "01-SET-NOCHANGE"
+      ],
+      "source": [
+        "contract.routes A06",
+        "contract.own_account_settings_recovery_logout U02-04",
+        "exchange SettingsPatch,Settings,Store_settings"
+      ],
+      "decision": "NARROW_EXPLICIT_KEYS",
+      "guard": "Only preview_enabled and local_restore_enabled Boolean keys in schema; preview default true. local_restore_enabled=true blocked OV07. false is representable but effective default/transition is not explicitly defined for absent legacy value; do not infer absence=false or add default row. Existing explicit false can be same-value; other local_restore false path requires owner-confirmed disable policy. Reject unknown/profile/identity/schema_version; validate entire patch before write.",
+      "reads": [
+        "accounts.account_id",
+        "accounts.lifecycle",
+        "accounts.settings/preview_enabled",
+        "accounts.settings/local_restore_enabled"
+      ],
+      "writes": "Only explicitly selected qualified changed allowed paths; no whole settings replacement, no unrelated key write. For current preview absent, effective true; explicit true can be no-change. If all keys no-change, only exact fresh receipt.",
+      "owner_proof": "R03/R04 confirm false-only local_restore policy and A05 projection; profile edits remain HOLD."
+    },
+    {
+      "id": "PX03",
+      "base_branches": [
+        "02A-NOCHANGE",
+        "02A-EDIT",
+        "02A-END"
+      ],
+      "source": [
+        "contract.routes W02",
+        "contract.work_selection_support_guide_boundary U08-03",
+        "contract.command_receipt_integration mapping WORK_EDIT",
+        "exchange WorkEdit,GoalEdit,WorkCommandView,ScopedReceipt,Store_receipt"
+      ],
+      "decision": "NOCHANGE_RECEIPT_EXACT_SCOPE",
+      "guard": "Fresh exact authorized command, current CAS, eligible action and phase, exact prep token where applicable, revalidation of actual scope/rules/rights and all requested edits. Equality of request or answers alone insufficient; effective full selected candidate/prep/review basis must remain unchanged after evaluation. ADD/END or changed valid proof cannot be presumed no-change; ended/accepted scope guard applies even when values equal.",
+      "writes": [],
+      "post": "Fresh validated no-change: existing WORK_EDIT COMMITTED with immutable work_id and selection_change_no=current validated generation, evidence_id and standard receipt fields; no generation/time rotation or fake accepted_goal_ids/not_accepted. changed flag not required; don't create new mandatory shared field. Current authorized WorkView separately, or projection_unavailable. Replay prior receipt before stale CAS; preserve current state.",
+      "owner_proof": "R03 confirm no-change branch and exact change predicate, R04 current projection; actual storage receipt/gateway tests."
+    },
+    {
+      "id": "PX04",
+      "base_branches": [
+        "02B-ACCEPT-WRITE",
+        "03-RESERVE"
+      ],
+      "source": [
+        "contract.external_effect_read_direct_execution_boundary U11-02,U11-04",
+        "contract.transactions TX02B,TX03A",
+        "exchange Store_accepted_input,Store_goal_state,Store_dispatch,Store_claim,Store_facts_ATTEMPT"
+      ],
+      "decision": "RESERVATION_EVIDENCE_AND_CLAIM_SCOPE",
+      "guard": "EXECUTING; exact immutable effect plan, approved scope/performer, current rights/access, verified actual boundary and exact nonempty WRITE bundle or independent READ with empty effect IDs; unique dispatch; all canonical claims checked including alias/parent/quota and unresolved other work. Admission already creates initial effect RESERVED claims; no new effect/duplicate claim or invented attempt on reserve.",
+      "writes": [
+        "works.current_state/{goal}/dispatches/{dispatch}",
+        "works.updated_at"
+      ],
+      "post": "Store_dispatch requires evidence_id; exact qualified reserve anchor (existing authorized evidence if it actually proves reservation, otherwise existing ATTEMPT RESERVED history without attempt_verdict) distinct from actual attempt. WRITE guard consumed=false, no started_at; READ no execution_guard. If actual claim delta required by authority, owner must specify before adoption; no implicit ACTIVE/RELEASED/UNRESOLVED transition or extra table.",
+      "locks": "Canonical overlapping resource serialization must protect absence/alias/quota across works, not merely selected work row. Actual PG resource/order/unique strategy OPEN.",
+      "owner_proof": "R03/R05 establish canonical claim conflict and reservation evidence with actual gateway; H06 unchanged."
+    },
+    {
+      "id": "PX05",
+      "base_branches": [
+        "03-CONSUME-WRITE",
+        "04-ATTEMPT",
+        "03-SAFETY-FENCE",
+        "04-CLAIM"
+      ],
+      "source": [
+        "contract.external_effect_read_direct_execution_boundary U11-02,U11-05",
+        "contract.transactions TX03A,TX04A",
+        "exchange Store_dispatch,Store_effect_state,Store_facts_ATTEMPT"
+      ],
+      "decision": "SEPARATE_CONSUME_N12_AND_RELEASE",
+      "guard": "TX03A fresh exclusive consume exact RESERVED dispatch, currently authorized unexpired scope, EXECUTING, exact plan/lease/generation/fence and all approved unproven effects. Atomically mark consumed, STARTED/time and exact correlated ATTEMPT anchor before possible send, link attempt_id, UNKNOWN attempt and UNRESOLVED claim for affected WRITE only. Actual egress uses independent one-shot gate vs safety fence; never inferred from consume. N12 actual proof exact owner/env/work/goal/dispatch/effect/attempt and same scope; only UNKNOWN->ATTEMPTED or UNKNOWN->NOT_ATTEMPTED with qualified nonreach AND no delayed effect. Known ATTEMPTED not downgraded. Repeated proof idempotent; foreign proof not attached.",
+      "post": "N12 changes only exact attempt verdict + necessary timestamp and distinct typed ATTEMPT proof; not goal/effect result, not claim release, not rerun. Claim remains unresolved until separate eligible exact TX04A resolution. TX03A/TX04A assignment of N12 atomic evidence/state update must be agreed; no two-commit partial proof.",
+      "owner_proof": "R03/R05 select authority and lock sequence, runtime egress/fence linearization, failure/restart tests, no external provider IO under lock."
+    },
+    {
+      "id": "PX06",
+      "base_branches": [
+        "03-RESERVE",
+        "03-CONSUME-READ",
+        "04-ATTEMPT",
+        "04-READ",
+        "04-OBSERVE"
+      ],
+      "source": [
+        "contract.external_effect_read_direct_execution_boundary U11-04",
+        "exchange Store_goal_state,Store_dispatch,Store_facts_ATTEMPT"
+      ],
+      "decision": "SEPARATE_READ_PATHS",
+      "guard": "Accepted READ exact frozen query only: own query_result/attempt_verdict, empty effects, READ dispatch no write guard. Verification READ for mutation exact prior effect or STATUS scope: separate READ dispatch and QUERY/ATTEMPT evidence, no mutation goal READ axes, no effect attempt rewrite on query return or failure. Protected path requires access; qualified public path may omit; exact current allowed authority.",
+      "post": "Existing accepted READ N12 needs exact query/attempt correlation and own attempt_verdict; mutation verification read uses distinct qualified history only for read attempt/outcome, later exact effect adjudication independently. Unknown read != mutation nonreach. Explicit read dispatch finalization path and exact anchor still owner review.",
+      "owner_proof": "R03/R05 verify READ dispatch closure, permission scope, actual query proof and TX03A/TX04A handoff."
+    },
+    {
+      "id": "PX07",
+      "base_branches": [
+        "04-END",
+        "04-EFFECT",
+        "04-CLAIM",
+        "04-REJUDGE"
+      ],
+      "source": [
+        "contract.transactions TX04A",
+        "exchange Store_goal_state,Store_effect_state,Store_dispatch"
+      ],
+      "decision": "OPEN_POSTSTATE_AND_DISPATCH_CLOSURE",
+      "guard": "Whole candidate poststate must satisfy shape+relations, all required effect terminal predicates; UNKNOWN effect/assessment requires UNRESOLVED claim. If current state already unresolved, preserve; otherwise exact qualifying transition must be validated atomically, not blanket path expansion. No automatic release. Dispatch state ENDED has exact consume/started_at rules; unresolved consumed dispatch is not proof of actual provider effect or nonreach. No unverified dispatch closure or new dispatch after ENDED.",
+      "post": "Verify exact dispatch completion/fence branch, correlated proof, consistent terminal goal and effect/claim states including late evidence. V02 04-END writes goal fields only; do not infer dispatch finalization from that list. No assumed change to RB03.",
+      "owner_proof": "R03/R05 define dispatch closure and whole-state atomic delta, prove claim and result independent."
+    }
+  ],
+  "gateway_obligations": [
+    {
+      "id": "PG01",
+      "scope": "TX01A/B and command_records",
+      "obligation": "Restricted role denies direct table DML; exact owner/kind/request_key unique reservation with current auth and reversible opaque key; same-key terminal replay before CAS, pending not new work; commit receipt+business delta atomic; no token generation on read; protect no-row candidate identity and retained non-reuse."
+    },
+    {
+      "id": "PG02",
+      "scope": "TX01B/TX02A/TX02B/TX05A",
+      "obligation": "Current authority and accepted retirement/refs/commands checked under shared consistent lock order; exact JSON patch from locked current row, never stale full row replacement; required material/target references and absent/new scope protected; accepted inputs immutable."
+    },
+    {
+      "id": "PG03",
+      "scope": "TX02B/TX03A/TX04A/TX05A",
+      "obligation": "Canonical account/target/parent/alias/new-slot/quota overlap across work rows, safe absence under actual serialization. Prove lock mode/order, race/deadlock retry policy that does not repeat external send, exact claim release; no provider IO inside DB locks."
+    },
+    {
+      "id": "PG04",
+      "scope": "TX03A/TX04A/runtime",
+      "obligation": "Fresh consume committed before possible egress, independent runtime gate atomic vs fence, durable evidence correlation and restart/no replay, exact N12 proof transitions, full goal state including dispatch closure and late proof."
+    },
+    {
+      "id": "PG05",
+      "scope": "All 81 V02 branches and 9 common stages",
+      "obligation": "Actual SQL read/write/lock plan, typed JSON constraints, explicit auth proof, operation ordering and absence/unique predicates, 349 actions exact branch mapping, representative PG/HTTP/runtime concurrency and failure injection; measure load before schema split."
+    }
+  ],
+  "limits": [
+    "Only selected semantic guards, reference checks and synthetic branch decisions; no actual SQL/gateway/permission/evidence/concurrency test, no standard schema validator run.",
+    "V02 path lists are upper candidates; branch-local paths may not be complete minimal SQL sets. No all-349 action proof or structural minimality claim.",
+    "New branch/guard candidates not adopted or new task assignment; no product, RB03, main, H02/H04/H06/P2 change."
+  ]
+}

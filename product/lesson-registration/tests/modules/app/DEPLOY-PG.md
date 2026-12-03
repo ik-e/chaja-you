@@ -26,11 +26,23 @@ LR_DATABASE_URL=... python -m lesson_registration.app.pg_serve
 | `LR_BIND` | `127.0.0.1` | loopback만 허용(`::1`, `localhost`) |
 | `LR_PORT` | `8000` | 1~65535 |
 | `LR_WORKER_INTERVAL` | `2` | 작업자 실행 주기(초), 0 초과 |
+| `LR_ALLOWED_ORIGINS` | 없음 | 브라우저 출처(쉼표 구분, 정확한 출처만) |
+| `LR_PORTS` | `mock` | `mock`: 독립 시험용 MOCK 포트. `integration`: 실제 모듈 연결(아래) |
+| `LR_R05_PORTS` | 없음 | `integration`에서 필수. `package.module:factory` 또는 명시적 `mock` |
 
 - `GET /healthz`: DB에 `SELECT 1`을 해 200 `ok` 또는 503 `unavailable`.
 - 한 프로세스가 API와 작업자 스레드를 함께 띄운다. 작업자는 수락된 업무를 실행·판정하는 유일한 호출자이고, 같은 목표를 두 번 실행하지 않는다(선점 기록). 서버를 여러 개 띄워도 같은 보장이 적용된다. 중단하면 작업자도 멈춘다.
-- 지원 경로: 레슨(A07·A09~A13·A15), 업무(W01·W02·W04·W05·W06), 인증(W03), 결과(A17·A18·A25), 종료(A26·A27·A30). 기존 H1-H9 경로(`/v1/sources`, `/v1/registrations`)는 이 서버에서 404이며 SQLite 코드를 쓰지 않는다. 미구현: A14·A16·A19~A24·A28·A29·A31~A35.
-- 정보 준비(R02)·원격 인증·실행(R05)·판정은 `app/mock_ports.py`의 결정적 MOCK이다. 실제 모듈은 `build_services(dsn, registry=, preparer=, runtime=, executor=, evaluator=)`에 주입한다. 실행기는 요청의 `permit_check()`를 전송 직전에 호출해야 한다.
+- 지원 경로: 레슨(A07·A09~A13·A15), 업무(W01·W02·W04·W05·W06), 인증(W03), 결과(A17·A18·A25), 종료(A26·A27·A30). 기존 H1-H9 경로(`/v1/sources`, `/v1/registrations`)는 이 서버에서 404이며 SQLite 코드를 쓰지 않는다. A16도 지원. 미구현: A01~A06·A14·A19~A24·A28·A29·A31~A35(구현 20/40).
+- 기본(`LR_PORTS=mock`)에서 정보 준비(R02)·원격 인증·실행(R05)·판정은 `app/mock_ports.py`의 결정적 MOCK이고, 이 구성은 독립 시험으로만 센다. 실제 모듈은 `build_services(dsn, registry=, preparer=, runtime=, executor=, evaluator=)`에 주입한다. 실행기는 요청의 `permit_check()`를 전송 직전에 호출해야 한다.
+
+### 실제 모듈 연결 (`LR_PORTS=integration`)
+```
+LR_PORTS=integration LR_R05_PORTS=package.module:factory LR_DATABASE_URL=... python -m lesson_registration.app.pg_serve
+```
+- 정보 준비: R02 `PreparationProvider`를 `R02PreparationAdapter`로 연결(추출기는 모델 호출 없음, 값은 강사 답변에서 옴).
+- 원격 인증·실행·관찰: R05 겉면. `factory()`가 인자 없이 호출되어 `runtime`(`open`, `verify`), `executor`(`execute`), `observer`(`observe`)를 가진 dict 또는 객체를 돌려줘야 한다(`PORT-CONTRACT-R05.md`). 판정은 그 observer 위의 `RuleEvaluator`.
+- registry(허용 목표·규칙 표)는 R03의 MOCK 표이며 외부 모듈이 아니다.
+- 대체 없음: `integration`인데 R05 설정이 없거나 모듈·함수를 불러오지 못하거나 메서드가 없으면 시작하지 않는다(종료 코드 2, 오류에는 단계와 예외 종류만, 값은 없음). R05를 MOCK으로 두려면 `LR_R05_PORTS=mock`을 명시해야 하고 `/healthz`의 `ports`에 `mock`으로 표시된다. 시작 로그와 `/healthz`에서 `{registry, preparer, runtime, executor, judge}`가 무엇인지 확인한다.
 
 ## 3. 인증과 접근 (중요)
 이 서버에는 운영용 인증이 없다. 사용자는 합성 헤더 `X-Mock-Owner: <account uuid>`로만 식별되고, 이 헤더는 loopback 클라이언트에서 온 요청만 받는다. 따라서 `LR_BIND`는 loopback이어야 하고 서버는 그 밖의 주소로 시작하지 않는다. 같은 호스트의 화면(R04)이나 프록시가 이 서버에 접속하는 구성에서만 쓸 수 있다. 다른 호스트에서 접속하거나 외부에 공개하려면 소유자 확인 방식(`create_app`의 `owner_resolver`)과 TLS가 먼저 필요하며, 이는 R01·R04와 정할 항목이다.
@@ -41,7 +53,7 @@ LR_DATABASE_URL=... python -m lesson_registration.app.pg_serve
 uv run --locked --python 3.12 --group app --with 'psycopg[binary]==3.2.10' --with jsonschema \
   python product/lesson-registration/tests/modules/app/postgres/run_all.py
 ```
-11개 모듈이 모두 통과한다. 기존 시험은 `uv run --locked --python 3.12 --group app --group verification python dev.py test r03-app`(기존 SQLite 코드 대상, 272건). 기존 시험 중 SQLite 동시 확정 시험 1건이 간헐적으로 실패하며 새 코드와 무관하다.
+16개 모듈이 모두 통과한다. 기존 시험은 `uv run --locked --python 3.12 --group app --group verification python dev.py test r03-app`(기존 SQLite 코드 대상, 272건). 기존 시험 중 SQLite 동시 확정 시험 1건이 간헐적으로 실패하며 새 코드와 무관하다.
 `test_deploy`는 실제 서버 프로세스와 실제 소켓으로 레슨 입력부터 종료까지, 작업자 자동 실행, 서버 재시작 뒤 상태 유지, 설정 오류, 관리 도구를 확인한다.
 
 ## 5. R01 공통 환경 연결 시 확인할 것
@@ -53,6 +65,6 @@ uv run --locked --python 3.12 --group app --with 'psycopg[binary]==3.2.10' --wit
 
 ## 6. 검증하지 못한 것
 - Docker 이미지 빌드·실행, Docker Compose, SSH VM 배포, AWS(EC2·RDS) 환경: 이 PC에 Docker가 없고 VM·AWS 접속 권한이 없어 시험하지 못했다.
-- 프록시를 거친 HTTP 왕복과 R04 화면 연동, R02·R05 실제 모듈 연동.
+- 프록시를 거친 HTTP 왕복과 R04 화면 연동, R05 실제 모듈 연동(R05 겉면이 아직 없어 가짜 겉면으로 연결 방식만 확인). R02 연결은 `LR_PORTS=integration`으로 가능.
 - PostgreSQL 14.24 외 버전, RDS 환경에서의 잠금·성능.
 - 장시간 운영, 다중 서버 동시 기동 부하, 대량 데이터.

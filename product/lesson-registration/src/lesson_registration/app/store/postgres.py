@@ -16,6 +16,25 @@ from psycopg.types.json import Jsonb
 from ..errors import AppError
 
 
+class ReceiptExpired(AppError):
+    """410 COMMAND_RECEIPT_EXPIRED: the key is still recognised but its receipt is no longer served.
+
+    Carries no lesson, work or other resource id and writes nothing. Expiry is a matter of time, not of whether the
+    cleanup job has already run. Not in the legacy status table, which stays pinned by its own tests.
+    """
+
+    status = 410
+
+    def __init__(self, kind):
+        message = "결과 조회 기간이 끝났습니다. 이 키로는 결과를 다시 확인할 수 없습니다."
+        Exception.__init__(self, f"COMMAND_RECEIPT_EXPIRED: {kind}")
+        self.code, self.message, self.issues, self.current_revision = "COMMAND_RECEIPT_EXPIRED", message, None, None
+        self.kind = kind
+
+    def to_view(self):
+        return {"code": self.code, "message": self.message}
+
+
 def command_identity(kind, key):
     if not isinstance(kind, str) or not kind.strip():
         raise AppError("INVALID_REQUEST", "명령 종류를 확인해 주세요.")
@@ -74,13 +93,25 @@ class PostgresStore:
         with self.transaction() as conn:
             owner = self.require_owner(conn, owner)
             row = conn.execute(
-                "SELECT command_id, command_kind, state, receipt, confirmed_at, expires_at "
+                "SELECT command_id, command_kind, state, receipt, confirmed_at, expires_at, "
+                "(expires_at IS NOT NULL AND expires_at <= CURRENT_TIMESTAMP) AS past_expiry "
                 "FROM command_records WHERE owner_id=%s AND command_kind=%s AND request_key=%s",
                 (owner, kind, key),
             ).fetchone()
             if row is None:
                 raise AppError("NOT_FOUND", "명령 기록을 찾을 수 없습니다.")
             return row
+
+    def expire_receipts(self):
+        """Cleanup: shrink receipts past their expiry to the minimal used-key record. Returns how many.
+
+        Not needed for correctness (expiry is judged by time on every read); it only drops the stored result.
+        """
+        with self.transaction() as conn:
+            return conn.execute(
+                "UPDATE command_records SET state='expired', receipt=NULL, request_digest=NULL, target_scope=NULL "
+                "WHERE state IN ('committed','rejected') AND expires_at IS NOT NULL "
+                "AND expires_at <= CURRENT_TIMESTAMP").rowcount
 
     def execute_command(self, owner, kind, key, payload, scope, operation, *, stamp=False,
                         receipt_days=30):
@@ -110,11 +141,14 @@ class PostgresStore:
                 (uuid4(), owner, kind, key, digest, Jsonb(scope)),
             ).fetchone()
             row = conn.execute(
-                "SELECT * FROM command_records WHERE owner_id=%s AND command_kind=%s "
+                "SELECT *, (expires_at IS NOT NULL AND expires_at <= CURRENT_TIMESTAMP) AS past_expiry "
+                "FROM command_records WHERE owner_id=%s AND command_kind=%s "
                 "AND request_key=%s FOR UPDATE", (owner, kind, key),
             ).fetchone()
             if inserted is None:
-                if row["state"] != "expired" and row["request_digest"] != digest:
+                if row["state"] == "expired" or row["past_expiry"]:
+                    raise ReceiptExpired(kind)  # any content: the used key answers 410, nothing is written
+                if row["request_digest"] != digest:
                     raise AppError("IDEMPOTENCY_CONFLICT", "같은 키에 다른 입력이 사용됐습니다.")
                 return {"state": row["state"], "receipt": row["receipt"],
                         "command_id": row["command_id"], "replayed": True}

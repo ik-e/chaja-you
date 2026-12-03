@@ -186,6 +186,19 @@ def register_retire_routes(app, retire, *, owner, read_json):
         return await run(lambda: retire.revoke(identity, access_id, body))
 
 
+def register_catalog_routes(app, catalog, *, owner):
+    """A16: GET /v1/platforms[?platform_id=PLxx]. The body is a list of CapabilityView."""
+    @app.get("/v1/platforms")
+    async def platforms(request: Request):
+        identity = await owner(request)
+        try:
+            query = _single_query(request, {"platform_id"})
+            body = await run_in_threadpool(lambda: catalog.capabilities(identity, query))
+        except AppError as exc:
+            return _problem(exc)
+        return JSONResponse(body, status_code=200)
+
+
 def register_work_routes(app, works, *, owner, read_json):
     """W01, W02, W05, W06 (preparation only)."""
     async def run(handler):

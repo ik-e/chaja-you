@@ -1,0 +1,495 @@
+{
+  "schema_version": 1,
+  "id": "R01-IO-SEMANTIC-AUDIT-V02",
+  "kind": "design_review",
+  "status": "CHANGE_REQUIRED_CANDIDATE_NOT_READY_FOR_ADOPTION",
+  "date": "2026-12-03",
+  "owner": "R01",
+  "task_ref": "TASK-058",
+  "reviewed_ref": "c5c51bb51dd74b3b81451715699bd5768280c178",
+  "observed_main": "285c2b59514b543cecadf2b420150bc907bbe9b1",
+  "rb03": "d81081486b7f14b277c367d5b1fdac882022b247",
+  "sources": {
+    "schema": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/internal-io-v02.schema.json",
+      "ref": "c5c51bb51dd74b3b81451715699bd5768280c178",
+      "blob": "66b60cd5bb8a7869112be89390a8b526015ae610"
+    },
+    "internal": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/internal-contract-v01.json",
+      "ref": "c5c51bb51dd74b3b81451715699bd5768280c178",
+      "blob": "ba7ad8e73c3471db1949a9fe4db137c1bb2ff61f"
+    },
+    "comp": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/composition-review-v01.json",
+      "ref": "c5c51bb51dd74b3b81451715699bd5768280c178",
+      "blob": "e2ab7f2f45f338c8b18de544164aa9d9e7fc1146"
+    },
+    "oldfx": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/internal-io-fixtures-v01.json",
+      "ref": "c5c51bb51dd74b3b81451715699bd5768280c178",
+      "blob": "5141a1fae6696b36acce231e4cbfb2479fbbf3e7"
+    },
+    "fx": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/composition-fixtures-v01.json",
+      "ref": "c5c51bb51dd74b3b81451715699bd5768280c178",
+      "blob": "c923a8176710a18aa15b9972fffb5b8ea95247d4"
+    },
+    "contract": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/contract-v03.json",
+      "ref": "d81081486b7f14b277c367d5b1fdac882022b247",
+      "blob": "1e0a129e95b4fcf3caf5c8433143e339503eacd0"
+    },
+    "exchange": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/exchange-v03.json",
+      "ref": "d81081486b7f14b277c367d5b1fdac882022b247",
+      "blob": "69d749e6a46e54244c3461a6e1d8306b81df94b1"
+    }
+  },
+  "method": "Independent targeted negative/contrast cases and source responsibility/flow comparison. Shape acceptance means representable invalid/underqualified pair, not actual authorization/commit. Some textual guards already exist, so distinguish concrete schema/authority mismatch from incomplete enforceable semantic predicates/coverage.",
+  "finding_counts": {
+    "critical": 3,
+    "high": 5,
+    "medium": 2
+  },
+  "findings": [
+    {
+      "id": "SEM-01",
+      "priority": "HIGH",
+      "classification": "CONFIRMED_CONSTRAINT_MISMATCH",
+      "area": "I2 / PreparedValues",
+      "evidence": [
+        "A01",
+        "A02",
+        "P01",
+        "P02"
+      ],
+      "basis": [
+        "U09-01",
+        "U09-03",
+        "Store_preparation"
+      ],
+      "finding": "I2 output permits ready with information-blocking issue and eligible with eligibility-blocking issue, whereas canonical store forbids those. This is a missing local postcondition, not an RB-03 issue. V0.1 had a selected cross-field guard but V0.2 schema/overlay is not a complete executable semantic contract.",
+      "fix": "Inherit existing gate constraints in PreparedValues; explicitly define exact required values and proof-dependent readiness, and test I2→review→STORE with same semantics."
+    },
+    {
+      "id": "SEM-02",
+      "priority": "HIGH",
+      "classification": "CONFIRMED_SEMANTIC_VALIDATION_GAP",
+      "area": "I2 / preparation applicability",
+      "evidence": [
+        "A03",
+        "A04"
+      ],
+      "basis": [
+        "U09-01",
+        "U09-02",
+        "U09-05",
+        "FieldRequirement"
+      ],
+      "finding": "Required field absent and unknown conditional applicability can coexist with ready=true. A type-valid required-list is not coverage of the applicable rule. Need semantic rule-qualified readiness, typed values/rights and proof, not merely no blocking issue.",
+      "fix": "Define exact conditional requirement evaluation, required path/key coverage, typed resolution with rights and gates; produce explicit issue and no ready when unverified. Don't assume all required paths map 1:1 to a key; use verified rule."
+    },
+    {
+      "id": "SEM-03",
+      "priority": "HIGH",
+      "classification": "CONFIRMED_SCOPE_GUARD_GAP",
+      "area": "I2Request / work-only edit",
+      "evidence": [
+        "A05",
+        "A06"
+      ],
+      "basis": [
+        "U09-03",
+        "U09-05",
+        "GoalEdit"
+      ],
+      "finding": "Accepted goal accepts edit shape; goal_id in edit can differ from scope. Prior I2 selected example guard did not enforce preaccept/edit identity/token. Shape alone not sufficient; current textual scope is not an executable cross-input obligation.",
+      "fix": "Separate prepare vs preaccept edit; exact allowed phase/disposition, current goal/owner/selection/token/alternative and relevant scope recheck. Reject accepted/ended or foreign edit without mutation."
+    },
+    {
+      "id": "SEM-04",
+      "priority": "HIGH",
+      "classification": "CONFIRMED_DATAFLOW_LOSS_AND_OPEN_RESOLUTION",
+      "area": "I2→Review/STORE",
+      "evidence": [
+        "M02",
+        "M03",
+        "L01"
+      ],
+      "basis": [
+        "U09-03",
+        "U09-05",
+        "U10-01",
+        "ReviewView",
+        "Store_preparation"
+      ],
+      "finding": "field_requirements is discarded by current preparation projection and is not carried by ReviewRequest, even though ready information-dependent ReviewView requires it. Work-only updated answers after resolved alternative/inherit are also not supplied by I2 output. Exact derivation/resolver could repair without extra storage; current bridge does not establish it.",
+      "fix": "Pass field_requirements transiently or explicit exact immutable derivation reference, and canonical resolved answer change/qualified basis (or define existing coordinator as sole resolver with exact input/output). No persisted second catalog or new table."
+    },
+    {
+      "id": "SEM-05",
+      "priority": "CRITICAL",
+      "classification": "CONFIRMED_EVIDENCE_GUARD_GAP",
+      "area": "I4 / proof and authorization",
+      "evidence": [
+        "A07",
+        "A08",
+        "A09",
+        "A15"
+      ],
+      "basis": [
+        "U06-01",
+        "U11-02",
+        "U11-04",
+        "U12 observations",
+        "U14 history"
+      ],
+      "finding": "Known attempted/returned outcome can be expressed with no exact associated proof; protected verification read can carry public access; occurrence_id alone doesn't establish query/target/scope. Some are intentionally candidate DTOs, but selected positive examples do not verify the semantic guarantees.",
+      "fix": "Require typed per-kind exact correlation or trusted resolution obligation (scope, route, generation, query/attempt, proof), discriminate proven and unresolved outcomes; preserve unknown if proof missing. Use existing AC06 qualification, AC03/07 authority. Actual H06 remains HOLD."
+    },
+    {
+      "id": "SEM-06",
+      "priority": "CRITICAL",
+      "classification": "CONFIRMED_CROSS_CONTRACT_CONTRADICTION",
+      "area": "AcceptedGoal / I5 / result",
+      "evidence": [
+        "A10",
+        "A11",
+        "A12",
+        "P04",
+        "P05"
+      ],
+      "basis": [
+        "U10-03",
+        "U12 result",
+        "EX-01",
+        "Store_goal_state"
+      ],
+      "finding": "Accepted mutation can be represented with empty read-like plan/state. I5 can propose CONFIRMED READ with UNKNOWN query/attempt or NOT_REACHED with ATTEMPTED/RETURNED, rejected by canonical store. Required predicate coverage, prior effect keys and actual proof graph not ensured by shape or previous selected checker.",
+      "fix": "Discriminate mutation vs READ at logical AcceptedGoal and I5 pair; bind prior state and exact plan/effect keys, enforce READ/terminal relation and proof eligibility before proposing; keep goal/effect/claim independent."
+    },
+    {
+      "id": "SEM-07",
+      "priority": "CRITICAL",
+      "classification": "CONFIRMED_COMPOSITION_GUARD_GAP",
+      "area": "I5→S-SETTLE",
+      "evidence": [
+        "A13"
+      ],
+      "basis": [
+        "TX04A",
+        "U12 applied",
+        "AC07"
+      ],
+      "finding": "Foreign owner/goal proposal still matches SettlementTxRequest shape. Existing prose says exact scope recheck but no tested composition predicate; input.authority and outer authority may disagree. Cannot infer authorization from typed candidate.",
+      "fix": "One trusted authority context or exact equality; ensure owner/work/goal/env, original plan, effect/anchor/path, current binding/claim/order, qualified proof and transaction guard. Return exact disposition or explicit stored projection when needed; no arbitrary patch writer."
+    },
+    {
+      "id": "SEM-08",
+      "priority": "MEDIUM",
+      "classification": "CONFIRMED_COVERAGE_UNDERSPECIFICATION",
+      "area": "I4 discovery",
+      "evidence": [
+        "A14"
+      ],
+      "basis": [
+        "U07-02",
+        "DiscoveryView",
+        "Store_facts_QUERY"
+      ],
+      "finding": "Returned discovery DTO permits no evidence of collection coverage or candidate correlation. Cannot distinguish complete-empty, partial, or unknown from return alone. Existing record shape can carry coverage, but typed bridge does not require it or define conservative default.",
+      "fix": "Derive exact coverage from qualified QUERY and associated scoped candidate proof; if absent use UNKNOWN rather than COMPLETE. Do not infer absent target or create link."
+    },
+    {
+      "id": "SEM-09",
+      "priority": "MEDIUM",
+      "classification": "CONFIRMED_RESPONSIBILITY_MISMATCH",
+      "area": "S-READ / A16",
+      "evidence": [
+        "M01"
+      ],
+      "basis": [
+        "A16 route providers",
+        "AC04",
+        "AC07"
+      ],
+      "finding": "Generic read boundary assigns A16 capability registry to AC07, although original A16 provider AC02/AC04 and registry not DB. Stored-only vs immutable registry read distinction lost.",
+      "fix": "Exclude A16 from STORE read envelope; keep existing AC04 registry selection/read, no new API."
+    },
+    {
+      "id": "SEM-10",
+      "priority": "HIGH",
+      "classification": "OPEN_TYPED_BOUNDARY",
+      "area": "runtime revoke/cleanup and follow-up settlement",
+      "evidence": [
+        "M04",
+        "M05"
+      ],
+      "basis": [
+        "U06-05",
+        "U11-04",
+        "U12 followup",
+        "U13",
+        "U14 unknown"
+      ],
+      "finding": "Runtime request covers only W03 auth actions; internal A30/expiry/security/work-end cleanup need explicit existing operation inputs/results. Single binding and original-vs-new READ evidence transfer, newly verified identity/binding and prior-effect reconciliation require exact composition contract. This is a scope/coverage issue, not proof the base design cannot support it.",
+      "fix": "Model actual internal safety/cleanup and qualified prior-effect/target binding handoffs in existing components; verify separately with owner. No blanket revoke/cancel/retry or new persistence."
+    }
+  ],
+  "validation": {
+    "results": [
+      {
+        "id": "A01",
+        "meaning": "Contradictory information blocking issue and ready=true.",
+        "shape_accepted": true,
+        "reproduced": true
+      },
+      {
+        "id": "A02",
+        "meaning": "Contradictory eligibility blocking issue and eligible=true.",
+        "shape_accepted": true,
+        "reproduced": true
+      },
+      {
+        "id": "A03",
+        "meaning": "Required field missing from canonical values; no blocking issue.",
+        "shape_accepted": true,
+        "reproduced": true
+      },
+      {
+        "id": "A04",
+        "meaning": "Unverified conditional requirement with ready=true.",
+        "shape_accepted": true,
+        "reproduced": true
+      },
+      {
+        "id": "A05",
+        "meaning": "Attempted answer edit of accepted goal.",
+        "shape_accepted": true,
+        "reproduced": true
+      },
+      {
+        "id": "A06",
+        "meaning": "Edit goal differs from request scope.",
+        "shape_accepted": true,
+        "reproduced": true
+      },
+      {
+        "id": "A07",
+        "meaning": "Definitive actual attempt with no associated proof candidate.",
+        "shape_accepted": true,
+        "reproduced": true
+      },
+      {
+        "id": "A08",
+        "meaning": "Returned read and actual attempt with no evidence. Prior positive shape/selected guard fixture, not completion proof.",
+        "shape_accepted": true,
+        "reproduced": true
+      },
+      {
+        "id": "A09",
+        "meaning": "Protected route but public-only access carrier.",
+        "shape_accepted": true,
+        "reproduced": true
+      },
+      {
+        "id": "A10",
+        "meaning": "Mutation selection paired with empty accepted effect plan and READ prior state.",
+        "shape_accepted": true,
+        "reproduced": true
+      },
+      {
+        "id": "A11",
+        "meaning": "Confirmed READ with no returned/attempted query.",
+        "shape_accepted": true,
+        "reproduced": true
+      },
+      {
+        "id": "A12",
+        "meaning": "NOT_REACHED goal with proven attempted read.",
+        "shape_accepted": true,
+        "reproduced": true
+      },
+      {
+        "id": "A13",
+        "meaning": "Settlement proposal belongs to different owner/goal than frozen input.",
+        "shape_accepted": true,
+        "reproduced": true
+      },
+      {
+        "id": "A14",
+        "meaning": "Returned discovery with no coverage proof; cannot project empty complete.",
+        "shape_accepted": true,
+        "reproduced": true
+      },
+      {
+        "id": "A15",
+        "meaning": "Occurrence exists but observation lacks exact work/target/query scope.",
+        "shape_accepted": true,
+        "reproduced": true
+      }
+    ],
+    "controls": [
+      {
+        "id": "P01",
+        "meaning": "Canonical stored preparation rejects A01.",
+        "actual": false,
+        "expected": false,
+        "pass": true
+      },
+      {
+        "id": "P02",
+        "meaning": "Canonical stored preparation rejects A02.",
+        "actual": false,
+        "expected": false,
+        "pass": true
+      },
+      {
+        "id": "P03",
+        "meaning": "Valid original fixture still composes.",
+        "actual": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "id": "P04",
+        "meaning": "Canonical terminal READ rejects A11.",
+        "actual": false,
+        "expected": false,
+        "pass": true
+      },
+      {
+        "id": "P05",
+        "meaning": "Canonical terminal READ rejects A12.",
+        "actual": false,
+        "expected": false,
+        "pass": true
+      },
+      {
+        "id": "P06",
+        "meaning": "Negative control against inherited read guard; checked via baseline instead.",
+        "actual": false,
+        "expected": false,
+        "pass": true
+      },
+      {
+        "id": "P07",
+        "meaning": "Inherited exact attempt/outcome constraint remains.",
+        "actual": false,
+        "expected": false,
+        "pass": true
+      },
+      {
+        "id": "P08",
+        "meaning": "V0.2 occurrence requirement remains.",
+        "actual": false,
+        "expected": false,
+        "pass": true
+      }
+    ],
+    "static_checks": [
+      {
+        "id": "M01",
+        "reproduced": true,
+        "detail": "A16 registry read assigned to STORE by supplemental generic read union; RB-03 providers AC02, AC04."
+      },
+      {
+        "id": "M02",
+        "reproduced": true,
+        "detail": "Prepared field requirements lost at I2 -> Store_preparation -> ReviewRequest boundary unless exact derivation is independently specified."
+      },
+      {
+        "id": "M03",
+        "reproduced": true,
+        "detail": "Work-only answer/inherit/alternative resolution result not represented in prepared output; exact answers supplied by existing coordinator only as unspecified context."
+      },
+      {
+        "id": "M04",
+        "reproduced": true,
+        "detail": "Typed runtime command boundary includes only W03 prestart auth actions, not postaccept/safety revoke, expiry or required cleanup."
+      },
+      {
+        "id": "M05",
+        "reproduced": true,
+        "detail": "Single optional binding input vs potentially multiple patch scopes; exact new identity/binding and shared-scope/follow-up settlement composition needs proof, not asserted impossible."
+      }
+    ],
+    "unsupported": [],
+    "projection_loss": {
+      "id": "L01",
+      "reproduced": true,
+      "distinct_inputs": [
+        [
+          {
+            "field_key": "lesson.title",
+            "path": "/title",
+            "requirement": "OPTIONAL"
+          }
+        ],
+        [
+          {
+            "field_key": "lesson.title",
+            "path": "/title",
+            "requirement": "REQUIRED"
+          }
+        ]
+      ],
+      "same_projected_preparation": {
+        "rule_ref": "synthetic:rule",
+        "apply_values": {
+          "lesson.title": {
+            "presence": "VALUE",
+            "value": "synthetic title"
+          }
+        },
+        "issues": [],
+        "ready": true,
+        "eligible": false,
+        "shared_impact": [],
+        "effect_plan": {},
+        "consents": [],
+        "prep_token": "00000000-0000-4000-8000-000000000023",
+        "i2_basis": {
+          "lesson_id": "00000000-0000-4000-8000-000000000008",
+          "lesson_revision": 1,
+          "prep_generation": 1,
+          "profile_ref": {
+            "platform_id": "PL01",
+            "object_kind": "PRODUCT",
+            "version": "synthetic",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "environment": "MOCK"
+          },
+          "input_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "provenance": {
+          "lesson.title": [
+            {
+              "source": "COMMON",
+              "source_path": "/common/lesson.title"
+            }
+          ]
+        }
+      },
+      "meaning": "Different field requirement lists map to same stored preparation; ReviewRequest has no transient field requirement property. This tests lossy projection, not whether two lists are valid under the same exact rule."
+    },
+    "status": "COUNTEREXAMPLES_REPRODUCED",
+    "limits": [
+      "Limited JSON Schema keyword interpreter; format treated as annotation; not full standards validator or production test.",
+      "15 shape counterexamples plus 8 controls, 5 static checks and one lossy projection check; positive acceptance for counterexample means defect/gap detected, not test of product behavior. No external calls or SQL concurrency.",
+      "No claim of new RB-03 failure. Existing prose has many of the correct restrictions; fix candidate and test semantic predicates. Only reviewed critical boundaries, not exhaustive all 349 actions/97 fields or actual provider truth.",
+      "V0.2 review package completed as documentation only; this review requests change before adoption; no new approval, code, shared policy, current main or TASK status change."
+    ]
+  },
+  "recommended_sequence": [
+    "First define request/state/output/effect relation and trust sources for all 13 boundaries. Repair I2/I5 cross-constraints and I4/S-SETTLE authority/evidence correlation; do not only add arbitrary schema fields.",
+    "Then repair dataflow projection and exact owner routing, fill existing runtime/READ/cleanup and prior-effect bridges, use canonical refs rather than copies.",
+    "Then execute complete shape + semantic + composition test matrix including positive cases, negative cases, proof-missing and failure/concurrency; use full standard validator when available; product tests and direct owner agreement separately."
+  ],
+  "unchanged": [
+    "RB-03/DEV-BASELINE and adopted common policy",
+    "Product code, existing shared IF or actual activation, main, task state",
+    "Candidate V0.2 source and previous validation records preserved"
+  ]
+}

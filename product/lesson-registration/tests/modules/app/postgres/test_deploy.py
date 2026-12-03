@@ -85,16 +85,77 @@ class DeployTests(unittest.TestCase):
     # ---- configuration safety ----
     def test_server_refuses_unsafe_configuration_without_leaking_the_connection_string(self):
         for extra in ({"LR_BIND": "0.0.0.0"}, {"LR_ENVIRONMENT": "actual"}, {"LR_PORT": "99999"},
-                      {"LR_PORT": "abc"}, {"LR_WORKER_INTERVAL": "0"}):
+                      {"LR_PORT": "abc"}, {"LR_WORKER_INTERVAL": "0"}, {"LR_ALLOWED_ORIGINS": "*"},
+                      {"LR_ALLOWED_ORIGINS": "http://example.com"},
+                      {"LR_ALLOWED_ORIGINS": "http://127.0.0.1:5173/app"},
+                      {"LR_ALLOWED_ORIGINS": "http://127.0.0.1:5173,*"}):
             out = run_module("pg_serve", [], self.env(**extra))
             self.assertEqual(out.returncode, 2, extra)
             self.assertNotIn(self.password, out.stdout + out.stderr)
         self.assertEqual(run_module("pg_serve", [], {**ENV_BASE, "LR_DATABASE_URL": ""}).returncode, 2)
 
+    # ---- real-port entry (LR_PORTS=integration) ----
+    FAKE_R05 = """
+class _Part:
+    def open(self, request): return {}
+    def verify(self, request): return {}
+    def execute(self, request): return {}
+    def observe(self, request): return {}
+
+
+def facade():
+    return {"runtime": _Part(), "executor": _Part(), "observer": _Part()}
+
+
+def no_observer():
+    return {"runtime": _Part(), "executor": _Part()}
+
+
+def broken():
+    raise RuntimeError("secret-value-must-not-appear")
+"""
+
+    def r05_env(self, **extra):
+        folder = Path(self.tmp.name) / "fake_r05"
+        folder.mkdir(exist_ok=True)
+        (folder / "fake_r05.py").write_text(self.FAKE_R05, encoding="utf-8")
+        return self.env(PYTHONPATH=os.pathsep.join([ENV_BASE["PYTHONPATH"], str(folder)]), **extra)
+
+    def test_integration_entry_never_falls_back_to_mock_silently(self):
+        for extra in ({"LR_PORTS": "integration"},  # R05 not named
+                      {"LR_PORTS": "integration", "LR_R05_PORTS": "not a factory"},
+                      {"LR_PORTS": "integration", "LR_R05_PORTS": "fake_r05:no_observer"},  # a port is missing
+                      {"LR_PORTS": "integration", "LR_R05_PORTS": "fake_r05:missing_name"},
+                      {"LR_PORTS": "integration", "LR_R05_PORTS": "no_such_module:facade"},
+                      {"LR_PORTS": "integration", "LR_R05_PORTS": "fake_r05:broken"},
+                      {"LR_PORTS": "mock", "LR_R05_PORTS": "fake_r05:facade"},  # R05 named but not integration
+                      {"LR_PORTS": "other"}):
+            out = run_module("pg_serve", [], self.r05_env(**extra))
+            self.assertEqual(out.returncode, 2, (extra, out.stderr[-300:]))
+            self.assertNotIn(self.password, out.stdout + out.stderr)
+            self.assertNotIn("secret-value-must-not-appear", out.stdout + out.stderr)
+
+    def test_integration_entry_runs_with_r02_and_r05_ports_and_says_so(self):
+        port = free_port()
+        self.start_server(port, **{"PYTHONPATH": self.r05_env()["PYTHONPATH"], "LR_PORTS": "integration",
+                                   "LR_R05_PORTS": "fake_r05:facade"})
+        status, health = self.call(port, "GET", "/healthz")
+        self.assertEqual(status, 200)
+        self.assertEqual(health["ports"], {"registry": "mock", "preparer": "r02", "runtime": "r05",
+                                           "executor": "r05", "judge": "r03-rule+r05-observation"})
+        mixed = free_port()  # R05 kept as MOCK on purpose: it is labelled, never passed off as real
+        self.start_server(mixed, LR_PORTS="integration", LR_R05_PORTS="mock")
+        self.assertEqual(self.call(mixed, "GET", "/healthz")[1]["ports"],
+                         {"registry": "mock", "preparer": "r02", "runtime": "mock", "executor": "mock",
+                          "judge": "mock"})
+        default = free_port()
+        self.start_server(default)
+        self.assertEqual(set(self.call(default, "GET", "/healthz")[1]["ports"].values()), {"mock"})
+
     # ---- the real server over real sockets ----
-    def start_server(self, port):
+    def start_server(self, port, **extra):
         proc = subprocess.Popen([sys.executable, "-m", "lesson_registration.app.pg_serve"], cwd=ROOT,
-                                env=self.env(LR_PORT=str(port), LR_WORKER_INTERVAL="0.3"),
+                                env=self.env(LR_PORT=str(port), LR_WORKER_INTERVAL="0.3", **extra),
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         self.addCleanup(self.stop_server, proc)
         for _ in range(100):
@@ -204,6 +265,48 @@ class DeployTests(unittest.TestCase):
         status, final = self.call(port2, "GET", f"/v1/lessons/{lesson}/deletion-impact", owner=owner)
         self.assertEqual(final["lifecycle"], "DELETED")  # nothing was unfinished, so it closed directly
         self.assertEqual(self.call(port2, "GET", f"/v1/lessons/{lesson}", owner=owner)[0], 404)
+
+    def test_browser_origins_are_exact_and_explicit(self):
+        sys.path.insert(0, str(ROOT / "src"))
+        from lesson_registration.app.pg_serve import read_config
+        base = {"LR_DATABASE_URL": "x"}
+        self.assertEqual(read_config(base)["origins"], [])  # no browser origin unless asked for
+        ok = read_config({**base, "LR_ALLOWED_ORIGINS": "http://127.0.0.1:5173, http://localhost:3000,"
+                                                        "https://app.example.org"})
+        self.assertEqual(ok["origins"], ["http://127.0.0.1:5173", "http://localhost:3000",
+                                         "https://app.example.org"])
+        port, owner, good, bad = free_port(), uuid4(), "http://127.0.0.1:5173", "http://127.0.0.1:9999"
+        with psycopg.connect(self.dsn, autocommit=True) as conn:
+            conn.execute("INSERT INTO accounts(account_id,issuer,subject,lifecycle) VALUES (%s,'mock',%s,'ACTIVE')",
+                         (owner, str(owner)))
+        self.start_server(port, LR_ALLOWED_ORIGINS=good)
+
+        def fetch(method, path, origin=None, extra=None):
+            headers = {"X-Mock-Owner": str(owner), **(extra or {})}
+            if origin:
+                headers["Origin"] = origin
+            request = urllib.request.Request(f"http://127.0.0.1:{port}{path}", method=method, headers=headers)
+            try:
+                with urllib.request.urlopen(request, timeout=10) as r:
+                    return r.status, {k.lower(): v for k, v in r.headers.items()}, r.read()
+            except urllib.error.HTTPError as exc:
+                return exc.code, {k.lower(): v for k, v in exc.headers.items()}, exc.read()
+
+        status, headers, body = fetch("GET", "/v1/lessons?view=ALL", good)
+        self.assertEqual((status, headers.get("access-control-allow-origin")), (200, good))
+        self.assertEqual(headers.get("vary"), "Origin")
+        status, headers, body = fetch("GET", "/v1/lessons?view=ALL", bad)  # another origin never gets in
+        self.assertEqual(status, 403)
+        self.assertIsNone(headers.get("access-control-allow-origin"))
+        self.assertEqual(json.loads(body)["code"], "PERMISSION_DENIED")
+        status, headers, _ = fetch("OPTIONS", "/v1/lessons/x/draft", good, {
+            "Access-Control-Request-Method": "PUT", "Access-Control-Request-Headers": "content-type,x-mock-owner"})
+        self.assertEqual(status, 200)
+        for method in ("GET", "POST", "PATCH", "PUT", "DELETE"):
+            self.assertIn(method, headers["access-control-allow-methods"])
+        self.assertIn("X-Mock-Owner", headers["access-control-allow-headers"])
+        self.assertEqual(fetch("OPTIONS", "/v1/lessons/x/draft", bad)[0], 403)
+        self.assertEqual(fetch("GET", "/v1/lessons?view=ALL")[0], 200)  # same-origin / non-browser calls are unchanged
 
     def test_legacy_routes_are_not_served_and_health_reports_ok(self):
         port = free_port()

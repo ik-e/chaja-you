@@ -478,3 +478,62 @@ R05가 R03 결정에 동의했다(R05 보고). R05는 `permit_check()` 거절 �
 | 9 | 전송 직전 확인 누락 | `permit_check()`를 호출하지 않거나 예외가 나면 시도 불명, 절대 미도달이 아님 | `test_executor_failure_leaves_unknown_and_is_never_retried`(test_exec) |
 
 요청할 입력: 실행 보고 `{attempted, outcome: RETURNED|NOT_REACHED|ERROR|UNKNOWN, evidence_ref}`, 종료 응답 `{closed, cleanup: 대기|완료|실패|불명, evidence_id}`. R03에서 읽을 값: 업무 상세의 시도 상태·결과, 이력의 시도 기록, 접근 상태 네 축과 정리 이슈. 실제 모듈로 새로 확인할 것: MOCK의 `permit_check()`는 R03 함수를 직접 호출하므로, 실제 R05의 호출 주체·시점이 같은지 확인한다. 프록시를 거친 HTTP 왕복·실제 브라우저 세션 정리·R04 화면 표시는 R03 단독으로 시험할 수 없다.
+
+## 2026-12-03 · 크몽 최초 등록 통합(R01 HRESP-20261203-03)에서 R03이 한 독립 작업
+
+기준 커밋 `9df0bf03658281855d5cad093c50887fa4ad8c6f`. 새 코드는 PostgreSQL만 사용하고 기존 SQLite 코드는 건드리지 않는다. 모든 결과는 L1(MOCK 포트, 화면 없음)이며 직접 ACK된 연결(L2)과 통합 완료(L3)는 아직 없다. 상세 증거는 `KM-T-EVIDENCE.md`, R04 연결 방법은 `API-MAP-R04.md`(실제 실행으로 생성), 실행은 `DEPLOY-PG.md`.
+
+- R02 어댑터 후보 `app/r02_adapter.py`: R02 `PreparationProvider`를 정보 준비 포트(I2) 뒤에 연결. R03→R02는 레슨 최신본을 줄 단위 텍스트(`source.raw_text`, 값을 만들지 않음)와 사용자 답변(`platform.<키>`→`/<키>`)으로 넘기고, R02→R03은 이슈의 `field`를 `field_path`로 그대로 전달한다. R02 값은 `prepared_values`로 목표에 보관해 승인 정보 digest에 묶고 수락 때 동결해 실행기 요청에 싣는다. 준비 요청에는 레슨 ID와 준비 세대(`prep_generation`)를 추가했고 `latest_basis`를 R03이 만든다. 이슈 형태에는 문구(message)가 없다(스키마가 닫혀 있음): 화면이 `(code, field_path)`로 문구를 정한다. 항목 키는 `/packages`만 매핑했고 나머지는 R02 대응표가 필요하다. R02 ACK 전.
+- R02 PR #79(회당 시간 필드 경로) 제공자로 수동 확인: `field_path=/packages/0/minutes_per_session`, 입력값 60 보존, 준비 불가. 병합 전이라 시험 모음에는 넣지 않았다.
+- 허용 출처: `LR_ALLOWED_ORIGINS`(정확한 출처, `*`·경로 포함·비 loopback http 거절). 허용 출처만 응답 헤더를 받고 다른 출처와 사전 요청은 403, 헤더 없는 요청은 그대로 동작한다.
+- 시험: `postgres/test_r02_adapter.py` 신규, `test_deploy.py` 허용 출처 시험 추가. PostgreSQL 12개 모듈과 기존 272건 통과.
+- 기존 SQLite 동시 확정 시험의 간헐 실패 원인은 시험 가정 오류(두 번째 동시 호출자가 예약 중 202를 받는 것은 정상)이며 약 1.2% 재현, 데이터는 항상 정합. 새 경로는 해당 없음. 상세는 `KM-T-EVIDENCE.md`.
+- 미해결/대기: R02 IF-03 ACK와 항목 키 대응표, R04 IF-01 ACK와 화면 출처, R05 코드 위치와 IF-05/06/08 ACK(`observe` 형태), R01의 공통 PostgreSQL 버전·소유자 확인 방식.
+
+### 12/3 R02 ACK 반영(IF-03 요금제 오류 전달 범위, 커밋 `46c731a7`)
+
+R02가 IF-03의 요금제 오류 전달 범위를 ACK했다(R02 보고): `field_key=platform.packages`, `field_path`는 준비 모듈이 반환한 `/packages` 또는 `/packages/{번호}/minutes_per_session` 그대로, 60분 오류는 `blocking=true`·`gate=INFORMATION`, 강사 입력 유지. R02는 이 대응표를 HTTP로 먼저 검증하고, 원본·구조화 답변 변환 전체는 같은 합성 요청·결과로 대조한 뒤 합의하자고 제안했다.
+
+- HTTP 검증: R02의 `46c731a7` 파일(`provider.py`, `test_provider.py`)을 R03 트리에 얹어 `test_r02_adapter.test_acked_pricing_error_scope_reaches_the_http_response`가 PASS(실제 HTTP, 응답 스키마 검증, 입력 60 보존). R02 자체 시험 40건 PASS. PR #79가 병합되기 전 트리에서는 이 시험이 건너뛰기로 표시되고 병합 뒤 자동으로 실행된다. 이 확인은 R02–R03 구간에 한정한 L2이고 R04 표시는 포함하지 않는다.
+- 전체 변환 대조 자료: `postgres/make_if03_compare.py`가 같은 합성 입력(정상, 회당 60분, 요금제·지역 누락)에 대해 R03이 R02에 보내는 요청(`source.raw_text`, `answers`), R02의 원 결과(문구 포함), R03이 매핑한 출력을 `IF-03-COMPARE.json`에 생성한다. R02가 이 파일을 자기 기대와 대조하고 답하면 변환 전체를 합의한다. 지금 `region`처럼 `field_key`가 없는 항목은 R02 대응표를 기다린다.
+
+### 12/3 크몽 회당 시간 실제 기준과 모의 프로필 불일치(제안 전달)
+
+R03 사용자가 실제 크몽 화면에서 확인한 내용(사용자 직접 확인, R03 미검증, 확인 시각·캡처 미기록): "1회당 레슨시간"은 30분부터 540분까지 15분 간격의 드롭다운(35개 값)이며 요금제 등급과 무관하게 같다. 모의 프로필 `kmong.service_listing.mock.v2`의 허용 목록은 `[90, 180, 270]`(11/24 합성 값)이라 실제와 다르다. 따라서 어제부터 "60분 오류"로 시험하던 입력은 실제 기준으로는 정상 값이다. 지금까지의 60분 시험(R02 PR #79, T02, `IF-03-COMPARE.json`)은 **현재 모의 프로필 기준의 동작 검증**이고 실제 크몽 규칙의 검증이 아니다.
+
+- 제안(R02·R05에 전달, 답변 대기): 허용 목록을 `30, 45, …, 540`으로 변경(데이터만 변경, R02 모듈 코드는 그대로), T02 오류 시험은 목록에 없는 값(20·50·555분 등)으로 재정의, 프로필 갱신은 채택 기준선이라 R01 승인 필요, 단일/다중 모드별 차이는 R05가 확인.
+- R03 영향: 코드 변경 없음. 프로필이 바뀌면 증거표 T02와 `IF-03-COMPARE.json`을 다시 생성한다. 실제 등록 승인이 아니다.
+
+## 2026-12-03 · R03 독립 보완(A16, 영수증 만료, 악성 입력)
+
+- **정정:** 위 4단계 기록의 "플랫폼·목표 목록 조회 전용 API는 계약의 40개 경로에 없어 만들지 않았다"는 틀렸다. `A16 GET /v1/platforms`는 계약에 있다(`CapabilityList`). 구현된 경로는 계약 40개 중 19개였고 이번에 A16을 더해 20개다. 미구현: A01~A06(자체 계정·세션, 인증 제공자 정책 HOLD), A14, A19~A24, A28·A29, A31~A35.
+- **A16** `app/catalog.py`, `GET /v1/platforms[?platform_id=]`: 레지스트리 포트의 `list_goals()`로 목표 목록을 만든다. 이 MOCK 환경에서는 모든 목표가 지원(SUPPORTED)이지만 허용(allowance)·권한(permission)은 HOLD, 기능 근거는 UNVERIFIED(reason `ACTUAL_EXECUTION_HOLD`)이며 확인되지 않은 안내는 싣지 않는다. 모의 레지스트리는 이제 플랫폼·작업 종류까지 확인한다(예: 크몽 목표를 PL02로 요청하면 UNSUPPORTED_TARGET).
+- **영수증 만료:** 지금까지는 만료 시각을 저장만 하고 조회 때 비교하지 않아 30일이 지나도 영수증을 그대로 돌려줬다(계약 불일치, 발견 후 수정). 이제 만료는 정리 작업과 무관하게 시각으로 판정한다. A15는 만료 뒤 410 `{state: EXPIRED, code: COMMAND_RECEIPT_EXPIRED}`, 같은 키로 쓰기 요청을 다시 보내면 내용과 무관하게 410(`COMMAND_RECEIPT_EXPIRED`, 자원 id 없음)이고 아무것도 쓰지 않으며 새 예약도 만들지 않는다. 작업자가 매 주기 `expire_receipts()`로 만료된 영수증을 사용된 키만 남기는 최소 기록으로 줄인다(영수증·digest·대상 범위 삭제). 기존 foundation 시험 한 건은 만료 키 재실행이 410 예외가 되도록 기대를 고쳤다.
+- **악성 입력 시험(`test_fuzz`):** 모든 경로에 깨진·거대·잘못된 입력(깊은 중첩 JSON, NUL·짝 없는 서로게이트, 잘못된 형식, 큰 본문, 중복 키, 잘못된 경로·질의·헤더)을 보내 5xx 없음, 항상 JSON, 내부 정보(스택·경로·연결 정보·SQL) 비노출, 거절된 요청이 DB에 아무것도 남기지 않음을 확인했다. **실제 오류 1건 발견·수정:** `POST /v1/lessons/{id}/latest`에서 `mode`가 목록·객체이면 500이었다(`dict.get`에 해시 불가 값). 이제 400 `INVALID_REQUEST`다. 17MB 본문은 400으로 즉시 거절한다.
+- 시험: `test_catalog`, `test_expiry`, `test_fuzz` 신규(일괄 실행기에 추가). PostgreSQL 15개 모듈 전체와 기존 272건 통과.
+
+### 12/3 결과 판정기와 새 상품 대상 등록(R03 몫)
+
+R01 지시상 "결과 판정"은 R03의 책임인데 지금까지 판정기는 시험용 MOCK뿐이었고, 접수가 확정돼도 반영값을 붙일 대상(`external_targets`)을 만드는 경로가 없어 시험에서만 대상을 직접 넣었다. 이번에 둘 다 R03 코드로 구현했다. L1(관측은 가짜), R05의 관측 형태 ACK 전.
+
+- **`app/rule_evaluator.py`(RuleEvaluator, I5):** 실행기의 보고는 증거가 아니다. 크몽 접수는 **독립 관측이 정확한 상품을 가리키고 `obs.submission=SUBMITTED` 사실이 근거와 함께 있을 때만** 확정(CONFIRMED)한다. 접수는 승인·심사·공개와 다르다(`obs.review` 등은 별개 사실). 관측이 없거나(예외·BLOCKED·ERROR) 근거 ID·사실 anchor가 없거나(`EVIDENCE_INSUFFICIENT`) 상품을 지목할 수 없거나(`TARGET_NOT_IDENTIFIED`) 접수 사실이 없으면 **불명**이다. 한 번의 조회에 접수가 안 보이는 것(`NOT_SUBMITTED`·누락)은 지연된 효과가 있을 수 있어 실패의 증거가 아니므로 불명(`NOT_OBSERVED`)으로 두고 자동 재제출하지 않는다. 승인한 제목과 관측 제목이 다르거나 상태가 철회 등이면 `DISPUTED`다. 실행기가 보내지 않았다고 기록한 목표는 관측하지 않고 실행기 자신의 시도 기록(ATTEMPT 이력 id)을 근거로 미도달(NOT_ATTEMPTED)이다. 조회(READ) 목표는 실행기의 조회 기록으로 판정한다. 효과가 여러 개면 관측 하나로 판정하지 않고 불명이다. 제안만 하며 목표 판정은 `PgResult`가 다시 계산한다. 불명은 새 독립 관측으로 UNKNOWN 전용 재판정만 가능하다.
+- **관측 포트(R05가 제공, 읽기 전용, 제안):** `observer.observe({environment, platform_id, goal_key, operation, attempt_id, access, expected}) -> {query_outcome: RETURNED|BLOCKED|ERROR|UNKNOWN|NOT_REACHED, native_target: {kind, native_object_key, identity_namespace?}|None, facts: [{field_key: obs.*, path, verdict, value, anchor_ref, source}], evidence_refs: [uuid]}`. `MockObserver`(`mock_ports.py`)가 시험·로컬 서버에서 이를 흉내 낸다(기존 `MockEvaluator`는 제거, 서버 기본 판정기는 `RuleEvaluator(MockObserver())`).
+- **새 상품 대상 등록(identity-only):** 확정된 효과에 `native_target`이 있으면 R03이 판정 커밋 안에서 `external_targets`에 **이 레슨 전용(LESSON_EXCLUSIVE)** 대상 행을 만든다(식별자·계정·근거만, 다른 레슨 연결·공유·반영값을 함의하지 않음). 같은 상품이 이미 이 레슨의 전용 대상이면 재사용하고(재관측·후속 업무에서 한 상품은 한 대상), 다른 레슨 등에 이미 묶여 있으면 **재결합하지 않고** 판정은 기록하되 반영값은 쓰지 않는다(`applied_skipped=TARGET_CONFLICT`). 계정이 없는 목표는 `NO_ACCOUNT`, 관리 종료 레슨은 `LESSON_NOT_ACTIVE`로 반영만 건너뛴다. 일부 항목이 건너뛰어도 이전에 만든 대상이 남지 않도록 savepoint 안에서 처리한다.
+- 시험 `test_rule_evaluator`(13건): 확정 시 대상·사실 기록과 스키마 검증(WorkView, AppliedProjectionV09), 같은 상품 재사용과 필드별 갱신, 다른 상품 별도 대상, 관측 실패·NOT_SUBMITTED·누락·근거 없음·상품 미지목·값 불일치·철회가 모두 불명이며 대상·반영값이 없고 재실행이 없음, 불명의 사후 재판정, 보내지 않은 목표는 관측 없이 시도 기록을 근거로 미도달, 조회 판정, 다른 레슨에 묶인 상품 비재결합, 계정 없음, 종료 레슨.
+
+- **회당 시간 확인 보정(12/3):** 사용자가 크몽에서 직접 확인한 범위는 **STANDARD·DELUXE·PREMIUM 세 패키지 모두** 30~540분, 15분 간격(35개)이 같다는 것이다. R02 모의 프로필도 패키지를 정확히 3개로 정의해 구조가 맞는다. R02 사용자 확인 기록도 같은 값이다. R05는 다중 패키지의 각 등급에 필수 드롭다운이 있음과 저장값 120분 표시까지 확인했다. 단일 STANDARD만 쓰는 별도 모드가 있는지와 그 목록은 확인하지 못했고 오늘 목표(처음 등록)에서 그 모드를 쓰지 않으면 영향이 없다. R05 MOCK은 아직 90·180·270분이며 R02가 기준을 확정하면 맞춘다. R05 MOCK에서 전송 직전 권한 거절(제출·접수 0건, `attempted:false, outcome:NOT_REACHED`)이 확인됐다는 R05 보고와 R03의 R05 대역 시험(시도 NOT_ATTEMPTED → 결과 NOT_REACHED)이 서로 맞는다. 실제 R05 모듈 공동 시험 전이라 L2가 아니다.
+
+- **크몽 드롭다운 3종 비교(12/3, 사용자가 크몽 화면에서 직접 확인, 캡처 있음, R03 미검증):** 세 패키지에 같은 드롭다운이 있다. 회당 레슨시간 30~540분 15분 간격(35개), 작업 기간 1일부터 최대 90일 1일 간격, 수정 횟수 0회부터 최대 15회 1회 간격(두 목록 모두 스크롤을 맨 끝까지 내린 화면에서 90일, 15회가 마지막). 목록의 앞·뒤 구간만 직접 보았고 가운데는 연속으로 추정한 것이다. 모의 프로필(`fixture_rules`)은 회당 시간 `[90, 180, 270]`, 작업 기간 `[7, 14, 30]`, 수정 횟수 `[0, 1, 2]`, 횟수 `[4]`, 기간 `["month"]`라 세 항목 모두 실제보다 좁아 실제에서 정상인 값을 오류로 막는다. 횟수·기간 칸이 레슨시간 아래에 더 있는지와 그 선택지는 확인하지 못했다. R02에게 허용 목록 변경을 제안했고(프로필 갱신은 R01 승인), R03 코드 변경은 없다. 기준이 바뀌면 T02 증거와 `IF-03-COMPARE.json`을 다시 만든다.
+
+### 12/3 R05 ACK와 R05 코드 확인
+
+- **R05 ACK 수신(09:46, R05 보고):** IF-05/06/08을 ACK했다. R05 실행기가 외부 요청 직전에 `permit_check()`를 호출하고, 실행 보고 `{attempted, outcome, evidence_ref}`와 세션 정리 응답 `{closed, cleanup, evidence_id}`를 맞추며, R03의 읽기 전용 `observe` 제안에 동의했다(R05가 정확한 대상을 조회해 조회 성공 여부와 관측 사실을 전달하고 R03이 판정, 근거가 없으면 불명 유지·자동 재제출 없음). 코드 위치는 브랜치 `r05/product-remote`(원격 실행·인증)와 `r05/product-kmong`(크몽 어댑터). R05의 로컬 결합 MOCK은 40건 통과·건너뜀 0건(R05 보고, R03 재실행 아님). 실제 R05 모듈을 R03 PostgreSQL·HTTP에 연결한 공동 검증은 남아 있다.
+- **R03이 코드를 읽어 확인한 것(읽기 전용):** 두 브랜치의 마지막 커밋은 11/25이고 이전 구조의 인터페이스를 쓴다(`RemoteRuntime.authenticate/execute`, 저장소를 받는 `ExecutionGateway`, `KmongAdapter` K1~K7, `observe_goal`). ACK한 `permit_check()`·`observe` 형태는 아직 코드에 없다. 따라서 R05가 R03 포트 위에 얇은 겉면(facade)을 얹어야 공동 시험이 가능하다. R03 쪽 연결 전 준비로 R05가 맞출 요청·응답을 실제 실행에서 기록해 `PORT-CONTRACT-R05.md`로 생성했다(`postgres/make_port_contract.py`). 이름 대응은 시그니처만 본 추정이다.
+- **R03 보완:** 관측 요청의 `access`가 비어 있었다. 실제 R05가 크몽 관리 화면을 읽으려면 로그인된 접근이 필요하므로 선점 때 접근 정보(`access_id`, `generation`)를 목표 상태에 저장하고 관측에 전달하도록 고쳤다.
+
+### 12/3 R02 회당 시간 합의(10:52, R02 보고)와 R03 준비
+
+R02가 회당 시간 선택지를 30~540분(15분 간격)으로 맞추고 60분은 정상 입력, 50분은 회당 시간 칸을 안내하는 오류 입력으로 쓰는 안에 동의했다. 다만 R05 조사에서 다중 요금제 선택지 전체가 확인되지 않았다는 이유로 **적용 범위를 "단일 모의 시험"으로 제안**했고, R01이 기준 변경을 승인하면 R02가 프로필과 시험을 갱신해 커밋을 공유하겠으며 그전에는 현재 프로필로 공동 시험을 계속한다고 했다. 사용자(R03)는 STANDARD·DELUXE·PREMIUM 세 패키지 모두에서 같은 선택지를 크몽 화면(회당 시간, 작업 기간, 수정 횟수)에서 직접 확인했으므로 이 확인을 R02에 전달하면 범위 제한의 이유가 사라진다(`#협의하자` 10:52까지 그 확인은 올라가 있지 않았다).
+
+- R03 준비(ACK 불필요): 프로필이 바뀌어도 R03 시험이 깨지지 않도록 실제 R02 모듈을 쓰는 시험(`test_r02_adapter`)과 대조 자료 생성기(`make_if03_compare.py`)가 "현재 프로필이 허용하지 않는 회당 시간"을 프로필에서 읽어 쓰게 했다(현재 프로필의 허용 목록은 90·180·270분이라 오류 값으로 50분을 쓴다. R02가 15분 간격 목록으로 바꿔도 50분은 목록에 없으므로 계속 오류 값이다.) 대조 자료에는 60분 사례를 별도로 두어 프로필이 바뀐 뒤 `ready`가 바뀌는 것을 그대로 볼 수 있다.
+- R02가 적용 커밋을 공유하면: 그 커밋을 R03 트리에 얹어 `test_acked_pricing_error_scope_reaches_the_http_response`를 실행하고(R02 병합 뒤에는 자동 실행), 60분 정상 흐름(준비 완료·승인·수락까지)과 50분 오류 흐름을 R03 HTTP로 확인해 증거표 T02를 새 기준으로 고친다.

@@ -11,7 +11,7 @@ from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "src"))
-from lesson_registration.app.store.postgres import PostgresStore
+from lesson_registration.app.store.postgres import PostgresStore, ReceiptExpired
 from lesson_registration.app.errors import AppError
 import psycopg
 
@@ -135,7 +135,9 @@ class FoundationTests(unittest.TestCase):
             conn.execute("UPDATE command_records SET state='expired',receipt=NULL,request_digest=NULL,"
                          "target_scope=NULL,expires_at=CURRENT_TIMESTAMP WHERE command_id=%s",
                          (first["command_id"],))
-        self.assertEqual(self.execute()["state"], "expired")
+        with self.assertRaises(ReceiptExpired) as ctx:  # the used key is recognised and never executes again
+            self.execute()
+        self.assertEqual((ctx.exception.code, ctx.exception.status), ("COMMAND_RECEIPT_EXPIRED", 410))
         self.execute("pending")
         with self.store.transaction() as conn:
             conn.execute("UPDATE command_records SET state='reserved',receipt=NULL,confirmed_at=NULL "

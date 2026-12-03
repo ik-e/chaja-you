@@ -89,7 +89,8 @@ class PgExecution:
             now = conn.execute("SELECT CURRENT_TIMESTAMP AS now").fetchone()["now"]
             new = {**{k: v for k, v in current.items() if k != "held_reason"},
                    "phase": "EXECUTING", "claim_id": attempt_id,
-                   "claimed_at": now.isoformat().replace("+00:00", "Z")}
+                   "claimed_at": now.isoformat().replace("+00:00", "Z"),
+                   **({"access": access} if access is not None else {})}  # kept so a later read can use the same login
             if read:
                 new["read_execution"] = {"attempt": "UNKNOWN", "outcome": "UNDETERMINED"}
             else:
@@ -109,6 +110,7 @@ class PgExecution:
                        "operation": intent["operation"], "attempt_id": attempt_id, "access": access,
                        "frozen": {"intent": intent, "scope_digest": frozen["scope_digest"],
                                   "values": frozen["values"], "effects": frozen["effects"],
+                                  "prepared_values": frozen.get("prepared_values"),
                                   "answers": frozen["answers"]}, "permit_check": check}
             return {"status": "CLAIMED", "request": request}
 

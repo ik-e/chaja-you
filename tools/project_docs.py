@@ -724,6 +724,7 @@ def validate_working_design_sources():
         "dev": r01 + "development-environment/",
         "mentor": r01 + "submission-and-mentoring/",
         "independent_reference": r01 + "independent-detail-design/",
+        "io_reference": r01 + "io-contract-formalization/",
     }
     by_path = {}
     for item in manifest["working"]:
@@ -736,6 +737,16 @@ def validate_working_design_sources():
         by_path[path] = item
     if not by_path:
         raise ValueError("empty working design placement manifest")
+    io_prefix = prefixes["io_reference"]
+    io_rows = {path: row for path, row in by_path.items() if row["group"] == "io_reference"}
+    io_root = ROOT / io_prefix
+    if io_rows or io_root.is_dir():
+        actual_io = {path.relative_to(ROOT).as_posix() for path in io_root.rglob("*") if path.is_file()}
+        if actual_io != set(io_rows) or any(
+            row["role"] != "SUPPORT" or row.get("disposition") != "REFERENCE_ONLY_NOT_ADOPTED"
+            for row in io_rows.values()
+        ):
+            raise ValueError("IO reference inventory/role mismatch")
     dev_path = prefixes["dev"] + "DEV-BASELINE-20261202.json"
     expected = read_json(dev_path)["design"]["pins"]
     if not expected or expected != manifest["detail_pins"]:
@@ -1350,6 +1361,21 @@ def build():
     lines.extend(["</details>", "", local_link("docs/submissions/README.md", "필수 제출물 상태", output)])
     outputs[output] = "\n".join(lines).rstrip() + "\n"
 
+    revision = state.get("submission_refresh", {}).get("candidate_revision", {})
+    candidate_docs = revision.get("documents", [])
+    candidate_by_submission = {}
+    for candidate in candidate_docs:
+        candidate_by_submission.setdefault(candidate["submission_id"], []).append(candidate)
+
+    def submission_candidate_links(deliverable, output):
+        candidates = candidate_by_submission.get(deliverable["id"], [])
+        links = [local_link(c["path"], c["title"] + " (개정 후보)", output)
+                 for c in candidates]
+        if deliverable.get("projection"):
+            links.append(local_link(deliverable["projection"],
+                                    "이전 후보" if candidates else "보기", output))
+        return " · ".join(links) if links else "미기록"
+
     output = "docs/submissions/README.md"
     lines = header("필수 제출물 상태", [STATE], output)
     lines.extend(
@@ -1367,9 +1393,7 @@ def build():
                     d["title"],
                     d["status"],
                     d["submission_status"],
-                    local_link(d["projection"], "보기", output)
-                    if d.get("projection")
-                    else "미기록",
+                    submission_candidate_links(d, output),
                 )
                 for d in state["deliverables"]
             ],
@@ -1399,6 +1423,52 @@ def build():
             if not path.startswith("docs/step2/submission-v1/") or Path(path).name != path.split("/")[-1] or ".." in Path(path).parts:
                 raise ValueError(f"{submission_source}: unexpected attachment path {path}")
             outputs[path] = attachment["text"] if "text" in attachment else json.dumps(attachment["json"], ensure_ascii=False, indent=2) + "\n"
+
+    # RB-03 review revision: separate from historical S1.0 paths.
+    rb03_paths = {
+        "DLV-01": "docs/step1/submission-rb03/기획서_제출본.md",
+        "DLV-02": "docs/step1/submission-rb03/WBS_제출본.md",
+        "DLV-03": "docs/step2/submission-rb03/API_설계_문서.md",
+        "DLV-04": "docs/step2/submission-rb03/데이터베이스_스키마_설계서.md",
+        "DLV-05": "docs/step3/submission-rb03/단일에이전트_상태전이그래프_설계서.md",
+        "DLV-06": "docs/step3/submission-rb03/자기성찰_테스트결과서.md",
+        "DLV-13": "docs/step4/submission-rb03/중간발표_내용초안.md",
+    }
+    rb03_groups = {
+        "STEP1": ["DLV-01","DLV-02"],
+        "STEP2": ["DLV-03","DLV-04"],
+        "STEP3-MIDTERM": ["DLV-05","DLV-06","DLV-13"],
+    }
+    projected_rb03 = {}
+    for group, expected_ids in rb03_groups.items():
+        source = "docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/SUBMISSION-REVIEW-SOURCE-RB03-" + group + ".json"
+        if source not in sources:
+            continue
+        candidate = sources[source]
+        require(candidate, ["basis", "documents", "attachments"], source)
+        if candidate["attachments"] or len(candidate["documents"]) != len(expected_ids):
+            raise ValueError(f"{source}: unexpected document set or attachments")
+        seen = set()
+        for doc in candidate["documents"]:
+            require(doc, ["id", "path", "markdown", "readiness"], source)
+            path = doc["path"]
+            if doc["id"] in seen or doc["id"] not in expected_ids or rb03_paths.get(doc["id"]) != path or path in outputs:
+                raise ValueError(f"{source}: unexpected or duplicate document {path}")
+            seen.add(doc["id"])
+            projected_rb03[doc["id"]] = (path, source)
+            title, body = doc["markdown"].split("\n", 1)
+            outputs[path] = title + "\n\n<!-- Generated by tools/project_docs.py. Source: " + source + " -->\n" + body.lstrip("\n").rstrip() + "\n"
+
+    if candidate_docs:
+        actual_candidates = {}
+        submission_ids = {d["id"] for d in state["deliverables"]}
+        for doc in candidate_docs:
+            require(doc, ["id", "submission_id", "title", "path", "source", "status"], "submission candidate index")
+            if doc["id"] in actual_candidates or doc["submission_id"] not in submission_ids:
+                raise ValueError("submission candidate index: duplicate or unknown ID")
+            actual_candidates[doc["id"]] = (doc["path"], doc["source"])
+        if actual_candidates != projected_rb03:
+            raise ValueError("submission candidate index: mismatch with generated documents")
 
     outputs["docs/design/TARGET-DESIGN.md"] = render_target_design(
         sources[TARGET_DESIGN], TARGET_DESIGN, "docs/design/TARGET-DESIGN.md"

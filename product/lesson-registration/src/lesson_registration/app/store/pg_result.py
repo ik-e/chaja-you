@@ -29,6 +29,7 @@ _RESULT = {"CONFIRMED": "CONFIRMED", "PROVEN_ABSENT": "FAILED", "NOT_ATTEMPTED":
            "UNKNOWN": "UNKNOWN", "DISPUTED": "UNKNOWN"}
 _SOURCE = {"kind": "INTERNAL_RECORD", "environment": "INTERNAL", "revision": "r03-stage7"}
 _RUNNING = ("ACCEPTED", "EXECUTING", "VERIFYING")
+_TARGET_KINDS = ("PRODUCT", "CLASS", "SERVICE_RELATION", "FIELD_RELATION", "PROFILE", "POST", "CHILD_ITEM")
 _ERROR_POLICY = "EP01"  # provisional: the error-policy mapping for interrupted workers is not fixed by R01 yet
 
 
@@ -41,6 +42,10 @@ def derive_verdict(effect_verdicts):
     if all(r == "NOT_REACHED" for r in results):
         return "NOT_REACHED"
     return "FAILED"  # some effects happened, some did not: a partial failure keeps its confirmed effects
+
+
+class _Skip(Exception):
+    """Judging is recorded but the applied copy is left untouched, for a stated reason."""
 
 
 class PgResult:
@@ -66,9 +71,15 @@ class PgResult:
             if not ready:
                 continue
             goal = next(g for g in row["selection"]["goals"] if g["goal_id"] == gid)
+            with self.store.transaction() as conn:
+                attempts = [str(r["record_id"]) for r in conn.execute(
+                    "SELECT record_id FROM history WHERE owner_ref=%s AND record_kind='ATTEMPT' AND "
+                    "scope->>'work_id'=%s AND scope->>'goal_id'=%s ORDER BY recorded_at, record_id",
+                    (owner, work_id, gid)).fetchall()]
             proposal = self.evaluator.evaluate({
                 "work_id": work_id, "goal_id": gid, "intent": goal["intent"], "state": state,
-                "frozen": row["accepted_inputs"][gid], "prior_verdict": "UNKNOWN" if rejudge else "UNDETERMINED"})
+                "frozen": row["accepted_inputs"][gid], "attempt_records": attempts,
+                "prior_verdict": "UNKNOWN" if rejudge else "UNDETERMINED"})
             out.append(self._commit(owner, work_id, gid, state, proposal, rejudge))
         if rejudge and not out:
             raise AppError("INVALID_PHASE", "결과 불명으로 끝난 목표만 다시 판정할 수 있습니다.")
@@ -184,14 +195,61 @@ class PgResult:
         if lesson is None or lesson["lifecycle"] != "ACTIVE":
             return "LESSON_NOT_ACTIVE"  # a retired lesson never gets an active applied copy again
         confirmed = {e["effect_id"] for e in new.get("effects", []) if e["result"] == "CONFIRMED"}
+        proofs = {e["effect_id"]: e["assessment"]["proof_refs"][0] for e in new.get("effects", [])
+                  if e["result"] == "CONFIRMED"}
         copies = json.loads(json.dumps(lesson["copies"]))
         targets = copies.setdefault("APPLIED", {}).setdefault("targets", {})
-        account = next(g for g in work["selection"]["goals"] if g["goal_id"] == goal_id)["intent"].get(
-            "external_account_id")
+        intent = next(g for g in work["selection"]["goals"] if g["goal_id"] == goal_id)["intent"]
+        account = intent.get("external_account_id")
+        try:
+            with conn.transaction():  # a skipped entry must not leave a half-established target behind
+                self._apply_entries(conn, owner, work_id, goal_id, work, lesson, applied, confirmed, proofs, intent,
+                                    account, copies, targets, now)
+        except _Skip as skip:
+            return str(skip)
+        conn.execute("UPDATE lessons SET copies=%s,updated_at=CURRENT_TIMESTAMP WHERE lesson_id=%s",
+                     (Jsonb(copies), lesson["lesson_id"]))
+        return None
+
+    def _establish_target(self, conn, owner, lesson, account, intent, native, evidence_id):
+        """Identity-only: record which exact product was observed, bound to this lesson alone. No link to another
+        lesson, no shared scope and no applied value is implied by it. An existing row is reused only when it already
+        belongs to this lesson exclusively; anything else is a conflict, never a silent rebind."""
+        if account is None:
+            raise _Skip("NO_ACCOUNT")
+        kind, key = native.get("kind", "PRODUCT"), native.get("native_object_key")
+        namespace = native.get("identity_namespace") or intent["platform_id"]
+        if kind not in _TARGET_KINDS or not isinstance(key, str) or not key.strip() or not isinstance(
+                namespace, str) or not namespace.strip():
+            raise AppError("RUNTIME_ERROR", "관측한 대상 식별 정보를 확인할 수 없습니다.")
+        row = conn.execute(
+            "INSERT INTO external_targets(target_id,owner_id,external_account_id,kind,identity_namespace,"
+            "native_object_key,management_scope,lesson_id,binding_token,identity_evidence_id) "
+            "VALUES (%s,%s,%s,%s,%s,%s,'LESSON_EXCLUSIVE',%s,%s,%s) ON CONFLICT DO NOTHING RETURNING target_id",
+            (uuid4(), owner, account, kind, namespace, key, lesson["lesson_id"], uuid4(),
+             _uuid(evidence_id, "evidence"))).fetchone()
+        if row is not None:
+            return str(row["target_id"])
+        existing = conn.execute(
+            "SELECT * FROM external_targets WHERE external_account_id=%s AND kind=%s AND identity_namespace=%s "
+            "AND native_object_key=%s FOR SHARE", (account, kind, namespace, key)).fetchone()
+        if (existing is not None and str(existing["owner_id"]) == str(owner)
+                and existing["management_scope"] == "LESSON_EXCLUSIVE"
+                and str(existing["lesson_id"]) == str(lesson["lesson_id"])):
+            return str(existing["target_id"])
+        raise _Skip("TARGET_CONFLICT")
+
+    def _apply_entries(self, conn, owner, work_id, goal_id, work, lesson, applied, confirmed, proofs, intent, account,
+                       copies, targets, now):
         for entry in applied:
-            effect_id, target_id = entry.get("effect_id"), str(_uuid(entry.get("target_id"), "target_id"))
+            effect_id = entry.get("effect_id")
             if effect_id not in confirmed:
                 raise AppError("RUNTIME_ERROR", "확정되지 않은 효과의 값은 반영할 수 없습니다.")
+            if entry.get("target_id") is None and isinstance(entry.get("native_target"), dict):
+                target_id = self._establish_target(conn, owner, lesson, account, intent, entry["native_target"],
+                                                   proofs[effect_id])
+            else:
+                target_id = str(_uuid(entry.get("target_id"), "target_id"))
             target = conn.execute("SELECT * FROM external_targets WHERE owner_id=%s AND target_id=%s FOR SHARE",
                                   (owner, target_id)).fetchone()
             if target is None or (account is not None and str(target["external_account_id"]) != str(account)):
@@ -213,9 +271,6 @@ class PgResult:
                              "source": fact.get("source", _SOURCE), "work_id": work_id, "goal_id": goal_id,
                              "lesson_revision": work["accepted_inputs"][goal_id]["latest_revision"],
                              **({"value": fact["value"]} if fact["verdict"] == "PRESENT" else {})}
-        conn.execute("UPDATE lessons SET copies=%s,updated_at=CURRENT_TIMESTAMP WHERE lesson_id=%s",
-                     (Jsonb(copies), lesson["lesson_id"]))
-        return None
 
     def applied(self, owner, lesson_id, query=None):
         """A18: current bindings of one ACTIVE lesson with the last independently confirmed facts."""

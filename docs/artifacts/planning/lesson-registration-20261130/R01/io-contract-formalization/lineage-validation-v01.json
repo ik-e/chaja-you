@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "id": "R01-DATA-LINEAGE-V01-VALIDATION",
+  "kind": "design_validation",
+  "status": "PASS_STRUCTURAL_SCOPE_ONLY",
+  "date": "2026-12-03",
+  "base_review": "1d310013816e9aad1c2092c24c64c73d5a5668d0",
+  "base_rb03": "d81081486b7f14b277c367d5b1fdac882022b247",
+  "source_blob_match": [
+    {
+      "source": "dictionary",
+      "blob": "eba33e4c1947bde336f16e3fdfa8d237da88eef1",
+      "match": true
+    },
+    {
+      "source": "exchange",
+      "blob": "69d749e6a46e54244c3461a6e1d8306b81df94b1",
+      "match": true
+    },
+    {
+      "source": "contract",
+      "blob": "1e0a129e95b4fcf3caf5c8433143e339503eacd0",
+      "match": true
+    },
+    {
+      "source": "lifecycle",
+      "blob": "a74ea4dcd232d5cef3d7857ee4185d2a461a87a8",
+      "match": true
+    },
+    {
+      "source": "ddl",
+      "blob": "94860a93cd69205efbcd85cc5fa0b9bb14bd004e",
+      "match": true
+    }
+  ],
+  "counts": {
+    "fields": 97,
+    "field_groups": 40,
+    "json_roots": 17,
+    "reachable_schema_definitions": 127,
+    "property_declarations": 1336,
+    "payload_semantic_groups": 19,
+    "history_event_kinds": 24,
+    "lifecycle_objects": 48,
+    "transient_data": 14,
+    "transformations": 12,
+    "open_items": 6
+  },
+  "checks": [
+    {
+      "id": "DL01",
+      "verdict": "pass",
+      "detail": "dictionary exact physical field set"
+    },
+    {
+      "id": "DL02",
+      "verdict": "pass",
+      "detail": "each physical field assigned exactly one semantic group"
+    },
+    {
+      "id": "DL03",
+      "verdict": "pass",
+      "detail": "field source/type/requiredness/generation/change references"
+    },
+    {
+      "id": "DL04",
+      "verdict": "pass",
+      "detail": "unit IDs and origin/consumer/lifecycle text"
+    },
+    {
+      "id": "DL05",
+      "verdict": "pass",
+      "detail": "candidate transaction table membership only, not write proof"
+    },
+    {
+      "id": "DL06",
+      "verdict": "pass",
+      "detail": "sole writer boundary and object refs"
+    },
+    {
+      "id": "DL07",
+      "verdict": "pass",
+      "detail": "all typed JSON roots match active Store_* names"
+    },
+    {
+      "id": "DL08",
+      "verdict": "pass",
+      "detail": "all reachable references resolve"
+    },
+    {
+      "id": "DL09",
+      "verdict": "pass",
+      "detail": "complete reachable definition index"
+    },
+    {
+      "id": "DL10",
+      "verdict": "pass",
+      "detail": "property declaration and root reverse index"
+    },
+    {
+      "id": "DL11",
+      "verdict": "pass",
+      "detail": "semantic payload group references resolve"
+    },
+    {
+      "id": "DL12",
+      "verdict": "pass",
+      "detail": "each JSON root has a semantic payload group association"
+    },
+    {
+      "id": "DL13",
+      "verdict": "pass",
+      "detail": "all history facts variants have semantic origin and scope note"
+    },
+    {
+      "id": "DL14",
+      "verdict": "pass",
+      "detail": "48 lifecycle objects have candidate carriers"
+    },
+    {
+      "id": "DL15",
+      "verdict": "pass",
+      "detail": "P2 lifecycle carriers inactive"
+    },
+    {
+      "id": "DL16",
+      "verdict": "pass",
+      "detail": "transient schema/units references"
+    },
+    {
+      "id": "DL17",
+      "verdict": "pass",
+      "detail": "transformation edge endpoints"
+    },
+    {
+      "id": "DL18",
+      "verdict": "pass",
+      "detail": "all nonempty source pointer references resolve (boolean/null source not used here)"
+    },
+    {
+      "id": "DL19",
+      "verdict": "pass",
+      "detail": "V0.1 field inventory preserved"
+    },
+    {
+      "id": "DL20",
+      "verdict": "pass",
+      "detail": "no actual product or complete semantic claim"
+    }
+  ],
+  "negative_controls": [
+    {
+      "id": "drop-field",
+      "expected": "DL01",
+      "verdict": "pass"
+    },
+    {
+      "id": "duplicate-group-field",
+      "expected": "DL02",
+      "verdict": "pass"
+    },
+    {
+      "id": "unrelated-transaction",
+      "expected": "DL05",
+      "verdict": "pass"
+    },
+    {
+      "id": "broken-schema-root",
+      "expected": "DL07",
+      "verdict": "pass"
+    },
+    {
+      "id": "missing-fact-kind",
+      "expected": "DL13",
+      "verdict": "pass"
+    },
+    {
+      "id": "invented-flow-field",
+      "expected": "DL17",
+      "verdict": "pass"
+    }
+  ],
+  "runner": "JS orchestration executed same structural check function; reusable Node verifier added; CLI not executed",
+  "not_run": [
+    "action-level read/write/lock set or actual storage lineage proof",
+    "full semantic validation for nested property variants, internal typed envelopes",
+    "actual PG/HTTP/UI/runtime/AI/provider and privacy/retention validation",
+    "direct owner/IF acknowledgment or RB-03 change"
+  ]
+}
