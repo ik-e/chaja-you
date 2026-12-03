@@ -142,7 +142,7 @@ export function createLoginStage({ viewerLoader = loadViewer } = {}) {
         <p class="status" data-status></p><p class="fine" data-viewer-note hidden>실제 로그인 화면은 R05 Viewer가 같은 주소에서 제공될 때 나타납니다(IF-06 합의 전). 지금은 모의 확인만 합니다.</p>
         <div data-viewer class="viewer"></div><div data-controls></div></div>`;
       root.addEventListener("click", onClick);
-      if (!work().workId || !work().ready()) {
+      if (!work().workId || !(work().ready() || work().accepted())) {
         root.innerHTML = `<div class="alert is-warn" role="alert"><p><b>크몽 준비가 끝나지 않았습니다.</b> 앞 단계에서 준비를 마쳐 주세요.</p></div>`;
         return;
       }
@@ -154,7 +154,8 @@ export function createLoginStage({ viewerLoader = loadViewer } = {}) {
         if (r.kind === "notfound") forget();
       }
       // 로그인 뒤에 준비를 다시 해서 업무 선택 번호가 바뀌었다면 이전 로그인은 이 업무에 쓸 수 없다.
-      if (auth.access && auth.scopeNo !== work().work.selection_change_no) { auth.reset(); forget(); alertHTML = `<div class="alert is-warn" role="alert"><p>크몽 준비가 바뀌어 이전 로그인은 쓸 수 없습니다. 새로 로그인해 주세요.</p></div>`; }
+      // 수락되면 선택 번호가 하나 올라가지만 그 접근은 수락된 업무가 계속 쓰므로 버리지 않는다.
+      if (auth.access && !work().accepted() && auth.scopeNo !== work().work.selection_change_no) { auth.reset(); forget(); alertHTML = `<div class="alert is-warn" role="alert"><p>크몽 준비가 바뀌어 이전 로그인은 쓸 수 없습니다. 새로 로그인해 주세요.</p></div>`; }
       if (judged().done) ctx.progress.mark("login");
       else ctx.progress.unmark("login");
       render();

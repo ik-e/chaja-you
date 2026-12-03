@@ -17,7 +17,7 @@ docker exec -i lr-pg14 psql -U postgres -d lesson_registration < web/dev/seed-lo
 LR_ALLOWED_ORIGINS=http://127.0.0.1:5173 $RUN python -m lesson_registration.app.pg_serve
 # 2-1) 준비 단계까지 R02 실제 모듈로 보려면 서버에 LR_PORTS=integration LR_R05_PORTS=mock 를 함께 준다
 # 3) 화면 정적 서버 후 브라우저에서 http://127.0.0.1:5173/
-cd web && python3 -m http.server 5173 --bind 127.0.0.1
+cd web && python3 dev/serve.py 5173   # 캐시를 끈 loopback 정적 서버
 ```
 
 - 서버가 사용자를 인정하려면 `accounts`에 활성 계정이 있어야 한다(없으면 403). `dev/seed-local-owner.sql`이 화면 기본 사용자(`a4a4a4a4-0000-4000-8000-000000000004`)를 넣는다. 로컬 모의 DB 전용.
@@ -40,6 +40,7 @@ cd web && python3 -m http.server 5173 --bind 127.0.0.1
 | `js/lessons.js` | 레슨 저장 로직(DOM 없음): 서버 기준값 사용, 확정 뒤 rebase, 같은 키 재시도 |
 | `js/lesson-fields.js` | 입력 항목·검증(항목 키는 R02 대응표 확인 전) |
 | `js/ready.js`, `js/kmong-form.js`, `js/works.js` | 2단계 크몽 준비(P2): 입력, 업무 생성·준비, 이슈를 입력칸 옆에 표시 |
+| `js/review.js` | 4단계 미리보기·승인(P4): 승인 요청, 사유 코드 안내, 승인 뒤 실행 전 표시 |
 | `js/login.js`, `js/auth.js`, `js/viewer-host.js` | 3단계 크몽 로그인(P3): 인증 API, 완료 판정, Viewer 연결부(모듈이 없으면 모의 확인만) |
 
 `api/client.py`, `workflow.py`는 이전 H1~H9용 Python 클라이언트이며 현재 화면은 사용하지 않는다(기존 시험 유지를 위해 남김, 정리는 별도 판단).

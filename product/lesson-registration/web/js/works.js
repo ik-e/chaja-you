@@ -57,6 +57,7 @@ export function createWorkSession(api) {
     if (!s.pending) return { kind: "none" };
     const { kind, key, body } = s.pending;
     if (kind === "edit") return sendEdit(key, body);
+    if (kind === "accept") return sendAccept(key, body);
     const res = await api.post("/v1/works", body);
     if (res.unknown) return { kind: "unknown", result: res };
     s.pending = null;
@@ -65,17 +66,41 @@ export function createWorkSession(api) {
     return { kind: "created" };
   }
 
+  /** 사람이 검토한 내용을 승인한다. 준비 결과의 digest·prep_token을 그대로 싣고, 서버가 같은지 다시 확인한다. */
+  async function accept(approvals) {
+    if (s.pending) return { kind: "unknown", pending: true };
+    const g = goal(); const rv = g.review;
+    const item = { goal_id: g.item.goal_id, intent: "MUTATION_APPROVAL", approve_scope: true, review_scope_digest: rv.basis.scope_digest,
+      consents: rv.consents.map((c) => ({ kind: c.kind, policy_ref: c.policy_ref, scope_digest: c.scope_digest, approved: approvals.consents?.[c.kind] === true })) };
+    if (rv.information_required) Object.assign(item, { approve_information: true, review_info_digest: rv.basis.info_digest, prep_token: rv.basis.prep_token });
+    const key = newKey();
+    const body = { expected_selection_change_no: s.work.selection_change_no, request_key: key, goals: [item] };
+    return sendAccept(key, body);
+  }
+
+  async function sendAccept(key, body) {
+    const res = await api.post(`/v1/works/${s.workId}/acceptance`, body);
+    if (res.unknown) { s.pending = { kind: "accept", key, body }; return { kind: "unknown", result: res }; }
+    s.pending = null;
+    if (res.status === 202) return { kind: "reserved", result: res };
+    if (!res.ok) return { kind: res.problem?.code === "STALE_REVISION" ? "stale" : "rejected", result: res };
+    const r = res.data;
+    if (r.not_accepted?.length) return { kind: "not_accepted", reasons: r.not_accepted.map((n) => n.reason_code), receipt: r };
+    return { kind: "accepted", receipt: r };
+  }
+
   /** 서버의 현재 업무 상태를 다시 읽는다(충돌·확인용, 쓰기 없음). */
   const reload = () => open(s.workId);
 
   return {
-    create, open, prepare, retryPending, reload,
+    create, open, prepare, accept, retryPending, reload,
     get workId() { return s.workId; },
     get work() { return s.work; },
     get pending() { return s.pending; },
     goal,
     issues: () => goal()?.issues || [],
     ready: () => goal()?.review?.ready === true,
+    accepted: () => goal()?.item?.accepted === true,
     reset() { s.workId = null; s.work = null; s.pending = null; },
   };
 }

@@ -66,13 +66,14 @@ export function createReadyStage() {
     const issues = works.issues();
     const blocking = issues.filter((i) => i.blocking).length;
     let state = "아직 준비하지 않았습니다";
-    if (g) state = works.ready() ? "준비 완료 — 크몽에 올릴 값이 확정되었습니다" : blocking ? `확인할 항목 ${blocking}개` : "준비 결과를 확인하는 중입니다";
+    if (g) state = works.ready() || works.accepted() ? "준비 완료 — 크몽에 올릴 값이 확정되었습니다" : blocking ? `확인할 항목 ${blocking}개` : "준비 결과를 확인하는 중입니다";
     return `<h3>준비 상태</h3><p class="status" data-status>${esc(state)}</p>
       ${note ? `<p class="fine" data-note>${esc(note)}</p>` : ""}
+      ${works.accepted() ? '<p class="fine" data-locked>이미 승인된 업무라 더 바꿀 수 없습니다. 바꾸려면 새 업무로 시작해 주세요.</p>' : ""}
       <p class="fine">입력한 값은 바꾸지 않고 그대로 둡니다. 규격에 맞지 않는 칸 옆에 안내가 나옵니다.</p>
       ${blocking ? `<ul class="todo" data-todo>${issues.filter((i) => i.blocking).map((i) => `<li><button class="link" data-goto="${esc(i.field_path)}">${esc(issueMessage(i).split(":")[0])}</button></li>`).join("")}</ul>` : ""}
-      <div class="btn-row"><button class="btn is-primary" data-act="prepare" ${busy ? "disabled" : ""}>${g ? "다시 준비하기" : "준비하기"}</button></div>
-      ${works.ready() ? `<div class="btn-row"><button class="btn is-primary" data-act="next">크몽 로그인으로 →</button></div>` : ""}`;
+      <div class="btn-row"><button class="btn is-primary" data-act="prepare" ${busy || works.accepted() ? "disabled" : ""}>${g ? "다시 준비하기" : "준비하기"}</button></div>
+      ${works.ready() || works.accepted() ? `<div class="btn-row"><button class="btn is-primary" data-act="next">크몽 로그인으로 →</button></div>` : ""}`;
   }
 
   function showIssues() {
@@ -205,7 +206,7 @@ export function createReadyStage() {
       note = works.workId ? "이전에 입력한 내용을 불러왔습니다." : "";
       alertHTML = ""; localErrors = {};
       renderAll();
-      if (works.ready()) ctx.progress.mark("ready");
+      if (works.ready() || works.accepted()) ctx.progress.mark("ready"); // 승인된 업무는 준비를 마친 것으로 본다
       root.addEventListener("input", onInput); root.addEventListener("change", onChange); root.addEventListener("click", onClick);
     },
     unmount() {
