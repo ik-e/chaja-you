@@ -29,6 +29,7 @@ LR_DATABASE_URL=... python -m lesson_registration.app.pg_serve
 | `LR_ALLOWED_ORIGINS` | 없음 | 브라우저 출처(쉼표 구분, 정확한 출처만) |
 | `LR_PORTS` | `mock` | `mock`: 독립 시험용 MOCK 포트. `integration`: 실제 모듈 연결(아래) |
 | `LR_R05_PORTS` | 없음 | `integration`에서 필수. `package.module:factory` 또는 명시적 `mock` |
+| `LR_MOCK_ASSET_DIR` | 없음 | 합성 이미지 파일 폴더(파일 이름 = asset id). 없는 폴더면 시작하지 않는다 |
 
 - `GET /healthz`: DB에 `SELECT 1`을 해 200 `ok` 또는 503 `unavailable`.
 - 한 프로세스가 API와 작업자 스레드를 함께 띄운다. 작업자는 수락된 업무를 실행·판정하는 유일한 호출자이고, 같은 목표를 두 번 실행하지 않는다(선점 기록). 서버를 여러 개 띄워도 같은 보장이 적용된다. 중단하면 작업자도 멈춘다.
@@ -44,6 +45,9 @@ LR_PORTS=integration LR_R05_PORTS=package.module:factory LR_DATABASE_URL=... pyt
 - **`host` 인자**: 연결 함수가 인자를 하나 받으면 R03이 `host`를 넘긴다(인자가 없으면 그대로 호출). `host`는 두 호출만 연다. DB 저장소와 인증 객체는 넘기지 않는다.
   - `host.consume_viewer_grant(grant, access_id, generation)`: 화면이 가져온 로그인 화면(Viewer) 접속권(grant)이 진짜인지 확인하고 **한 번만** 통과시킨다. 소유자는 접근 정보가 알려 주므로 넘기지 않는다. 접근 철회·로그인 완료·종료·세션 만료·접속권 만료(5분)·계정 비활성·새로 고침(`REFRESH`)으로 바뀐 이전 접속권·다른 세대·잘못된 값은 모두 같은 오류(`AUTH_REQUIRED`)로 거절하고 이유는 알려 주지 않으며 아무것도 바꾸지 않는다. 통과하면 `{access_id, generation, platform_id, environment, scope{purpose, work_id, goal_id}, session_expires_at}`를 돌려준다. 접속권은 R03이 발급한다(`OPEN`/`REFRESH` 응답).
   - `host.record_cleanup(access_id, generation, outcome, evidence_id=None)`: 세션 정리 결과 보고(`PENDING`·`FAILED`·`UNKNOWN`·`DISPOSED`, `DISPOSED`만 근거 ID 필수·최종). 차단된 접근에만 기록되고 차단을 풀지 못한다.
+  - `host.read_approved_asset(access_id, generation, attempt_id, asset_id)` → 바이트: 실행 중인 그 시도에만, 쓰기 허용 확인(`permit_check`와 같은 확인)을 통과한 접근에만, 강사가 승인한 대표 이미지(`prepared_values.main_images`)에 있는 `asset_id`만 읽고, 내용이 승인된 `digest`·`bytes`와 같을 때만 돌려준다. 모의 시험의 원본은 `LR_MOCK_ASSET_DIR`의 합성 파일이다(폴더 밖은 읽지 못함). 맞지 않으면 사유를 알리지 않는 `AUTH_REQUIRED`, 승인되지 않은 자료는 `PERMISSION_DENIED`, 내용 불일치·읽기 불가는 `RUNTIME_ERROR`.
+  - `host.record_observation(access_id, generation, attempt_id, {"source_revision": str, "facts": {...}})` → `record_id`: 읽기 전용 관측이 본 것을 그 시도의 OBSERVATION 이력으로 R03이 저장한다(검증 단계의 그 시도에만, 크기 64KB 이하). R05는 이 `record_id`를 `observe` 응답의 `evidence_refs`와 `facts[].anchor_ref`에 넣는다. 이력 조회(A25)에는 기록 종류·출처·목표만 나오고 `facts` 원문은 나오지 않는다. `host.read_observation(access_id, generation, record_id)`로 같은 접근·세대에서 다시 읽을 수 있다.
+  - **엄격 근거 확인**: 실제 R05가 연결된 서버(`LR_PORTS=integration`, R05가 `mock`이 아님)는 "확정"(`CONFIRMED`)·"부재 증명" 판정이 인용한 근거가 **이 시도의 저장된 OBSERVATION 기록**이 아니면 판정을 `UNKNOWN`(`PROOF_NOT_RECORDED`)으로 낮춘다. 가리키는 곳이 없는 UUID로는 확정되지 않는다. MOCK 포트 구성은 기존대로 형식만 확인한다.
   - 서버가 만들어진 뒤에 연결되므로 함수 안에서 바로 호출하지 말고 요청을 처리할 때 호출한다(그 전에 부르면 오류).
 - registry(허용 목표·규칙 표)는 R03의 MOCK 표이며 외부 모듈이 아니다.
 - 대체 없음: `integration`인데 R05 설정이 없거나 모듈·함수를 불러오지 못하거나 메서드가 없으면 시작하지 않는다(종료 코드 2, 오류에는 단계와 예외 종류만, 값은 없음). R05를 MOCK으로 두려면 `LR_R05_PORTS=mock`을 명시해야 하고 `/healthz`의 `ports`에 `mock`으로 표시된다. 시작 로그와 `/healthz`에서 `{registry, preparer, runtime, executor, judge}`가 무엇인지 확인한다.

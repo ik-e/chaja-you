@@ -88,7 +88,8 @@ class DeployTests(unittest.TestCase):
                       {"LR_PORT": "abc"}, {"LR_WORKER_INTERVAL": "0"}, {"LR_ALLOWED_ORIGINS": "*"},
                       {"LR_ALLOWED_ORIGINS": "http://example.com"},
                       {"LR_ALLOWED_ORIGINS": "http://127.0.0.1:5173/app"},
-                      {"LR_ALLOWED_ORIGINS": "http://127.0.0.1:5173,*"}):
+                      {"LR_ALLOWED_ORIGINS": "http://127.0.0.1:5173,*"},
+                      {"LR_MOCK_ASSET_DIR": "no-such-folder-for-assets"}):
             out = run_module("pg_serve", [], self.env(**extra))
             self.assertEqual(out.returncode, 2, extra)
             self.assertNotIn(self.password, out.stdout + out.stderr)
