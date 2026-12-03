@@ -1,0 +1,106 @@
+name: lesson-r04-pg-walkthrough
+# R01 independent supporting reproduction of the existing R04 walkthrough, not L3.
+on:
+  push:
+    branches: [r01/product-integration]
+    paths:
+      - '.github/workflows/lesson-r04-pg-walkthrough.yml'
+permissions:
+  contents: read
+jobs:
+  walkthrough:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    env:
+      LR_ENVIRONMENT: mock
+      PYTHONPATH: .:src
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 37f43c75dca9d4eaf5c6509983ff1db989de1a13
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.10.0'
+          python-version: '3.12'
+          enable-cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare existing locked environment
+        working-directory: product/lesson-registration
+        run: |
+          git rev-parse HEAD
+          uv lock --check
+          uv sync --locked --all-groups --python 3.12
+          uv run --locked --all-groups --python 3.12 python dev.py doctor
+          uv run --locked --all-groups --python 3.12 python -m playwright install --with-deps chromium
+          if ! test -x /usr/lib/postgresql/14/bin/initdb; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends postgresql-14
+          fi
+          /usr/lib/postgresql/14/bin/postgres --version
+      - name: Run R04 owner walkthrough on real PostgreSQL and R02 provider
+        working-directory: product/lesson-registration
+        shell: bash
+        run: |
+          set -euo pipefail
+          pg=/usr/lib/postgresql/14/bin
+          tmp="$(mktemp -d /tmp/lr-ui.XXXXXXXX)"
+          api_pid=""
+          ui_pid=""
+          cleanup() {
+            if [[ -n "$ui_pid" ]]; then kill "$ui_pid" 2>/dev/null || true; wait "$ui_pid" 2>/dev/null || true; fi
+            if [[ -n "$api_pid" ]]; then kill "$api_pid" 2>/dev/null || true; wait "$api_pid" 2>/dev/null || true; fi
+            if [[ -f "$tmp/data/postmaster.pid" ]]; then "$pg/pg_ctl" -D "$tmp/data" -m fast -w stop || true; fi
+            rm -rf -- "$tmp"
+          }
+          trap cleanup EXIT
+          mkdir -m 700 "$tmp/socket"
+          password="$(openssl rand -hex 24)"
+          printf '%s\n' "$password" > "$tmp/password"
+          "$pg/initdb" -D "$tmp/data" -U r01 --pwfile="$tmp/password" -A scram-sha-256 -E UTF8 --no-locale >/dev/null
+          rm "$tmp/password"
+          "$pg/pg_ctl" -D "$tmp/data" -l "$tmp/pg.log" -o "-h 127.0.0.1 -p 55432 -k $tmp/socket" -w start
+          export LR_DATABASE_URL="postgresql://r01:$password@127.0.0.1:55432/postgres"
+          export LR_PORTS=integration LR_R05_PORTS=mock LR_ALLOWED_ORIGINS=http://127.0.0.1:5173
+          export LR_BIND=127.0.0.1 LR_PORT=8000
+          git show d81081486b7f14b277c367d5b1fdac882022b247:docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/native-schema-v03.sql > "$tmp/schema.sql"
+          .venv/bin/python -m lesson_registration.app.pg_admin apply-ddl --ddl "$tmp/schema.sql"
+          .venv/bin/python -m lesson_registration.app.pg_admin check
+          PGPASSWORD="$password" "$pg/psql" -h 127.0.0.1 -p 55432 -U r01 -d postgres -v ON_ERROR_STOP=1 -f web/dev/seed-local-owner.sql
+          unset password
+          .venv/bin/python -m lesson_registration.app.pg_serve > "$tmp/api.log" 2>&1 &
+          api_pid=$!
+          .venv/bin/python web/dev/serve.py 5173 > "$tmp/ui.log" 2>&1 &
+          ui_pid=$!
+          curl -fsS --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/healthz | .venv/bin/python -c 'import json,sys; j=json.load(sys.stdin); print(j); assert j["status"]=="ok" and j["environment"]=="mock" and j["ports"]["preparer"]=="r02" and j["ports"]["runtime"]=="mock" and j["ports"]["executor"]=="mock"'
+          curl -fsS --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:5173/ >/dev/null
+          # Use the Node implementation bundled in the locked Python Playwright package.
+          # The shim replaces only ego-browser's task lifecycle; no assertions or owner files are changed.
+          export PW_PACKAGE="$(.venv/bin/python -c 'import playwright; from pathlib import Path; print(Path(playwright.__file__).resolve().parent / "driver/package")')"
+          node --input-type=module <<'JS'
+          import { createRequire } from 'node:module';
+          import { resolve } from 'node:path';
+          import { pathToFileURL } from 'node:url';
+          const require = createRequire(import.meta.url);
+          const { chromium } = require(process.env.PW_PACKAGE);
+          const browser = await chromium.launch({headless: true});
+          try {
+            const context = await browser.newContext();
+            await context.route('**/*', route => {
+              const u = new URL(route.request().url());
+              return u.protocol === 'http:' && u.hostname === '127.0.0.1' && ['8000', '5173'].includes(u.port)
+                ? route.continue() : route.abort();
+            });
+            const page = await context.newPage();
+            globalThis.taskSpace = async () => ({page: () => page, finish: async () => {}});
+            await import(pathToFileURL(resolve('web/dev/e2e-walkthrough.mjs')).href);
+          } finally {
+            await browser.close();
+          }
+          JS
+      - name: Scope
+        if: always()
+        run: echo 'R02, R03, R04 actual internal modules; R05 explicitly mocked. No real platform, Viewer or L3 acceptance.'
