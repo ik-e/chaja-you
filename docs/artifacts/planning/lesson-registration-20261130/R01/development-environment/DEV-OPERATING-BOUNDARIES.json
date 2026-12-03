@@ -1,0 +1,219 @@
+{
+  "id": "DEV-OPERATING-BOUNDARIES-20261202",
+  "status": "COMMON_OPERATING_BOUNDARIES_FIXED",
+  "source": "R01 conversation 2026-12-02: D04/D05 organize, D01 priority rules only, other implementation decisions independent, absence situational, D10 owner/counterparts then R01 if unresolved",
+  "parent": "037017d25db0e69bc816a9e31610b85dca8f3d94",
+  "existing_collaboration_rule": {
+    "ref": "16b76dc3ca432bae8c6b8a740b9efd4212a5c6b8",
+    "path": "docs/development/GitHub_코드_관리_협업_규칙.md"
+  },
+  "design_candidate": "d81081486b7f14b277c367d5b1fdac882022b247",
+  "decisions": [
+    {
+      "id": "DEV-D01",
+      "topic": "priority_rule",
+      "authority": "R01 common rule; implementation order owner/counterparts",
+      "rule": "Core value, unblock required dependencies, essential correctness/safety together; owner selects order; no mandated detailed sequence."
+    },
+    {
+      "id": "DEV-D02",
+      "topic": "work_decomposition",
+      "authority": "owner",
+      "rule": "Self-plan implementation slices."
+    },
+    {
+      "id": "DEV-D03",
+      "topic": "reuse",
+      "authority": "owner",
+      "rule": "Choose reuse after applicable contract check."
+    },
+    {
+      "id": "DEV-D04",
+      "topic": "responsibility_boundary",
+      "authority": "R01 documents existing map; owners verify",
+      "rule": "One accountable owner per file/task; related owners coordinate boundaries; DB write ownership still pending."
+    },
+    {
+      "id": "DEV-D05",
+      "topic": "shared_contract_change",
+      "authority": "provider and affected consumers",
+      "rule": "Related owners agree; shared file owner implements; R01 resolves disagreement or changes approved product scope/policy."
+    },
+    {
+      "id": "DEV-D06",
+      "topic": "implementation_and_integration_order",
+      "authority": "owner/counterparts",
+      "rule": "No centrally mandated schedule or sequence."
+    },
+    {
+      "id": "DEV-D07",
+      "topic": "implementation_verification_method",
+      "authority": "owner",
+      "rule": "Existing requirements/acceptance remain; owner selects verification method and records evidence."
+    },
+    {
+      "id": "DEV-D08",
+      "topic": "AI_development_method",
+      "authority": "owner",
+      "rule": "Within existing AGENTS and collaboration rules."
+    },
+    {
+      "id": "DEV-D09",
+      "topic": "absence_response",
+      "authority": "situational",
+      "rule": "Coordinate when actual need arises, no preemptive reassignment."
+    },
+    {
+      "id": "DEV-D10",
+      "topic": "decision_escalation",
+      "authority": "owner, relevant owners, then R01 if unresolved",
+      "rule": "No universal R01 approval; already approved scope/constraints and release authority unchanged."
+    }
+  ],
+  "existing_owner_map": [
+    {
+      "id": "common",
+      "owner": "R01",
+      "paths": [
+        "product/lesson-registration/WORKSPACE.json",
+        "product/lesson-registration/README.md",
+        "product/lesson-registration/dev.py",
+        "product/lesson-registration/pyproject.toml",
+        "product/lesson-registration/uv.lock",
+        "product/lesson-registration/.gitignore",
+        "product/lesson-registration/contracts/",
+        "product/lesson-registration/src/lesson_registration/__init__.py",
+        "product/lesson-registration/src/lesson_registration/composition/",
+        "product/lesson-registration/fixtures/shared/",
+        "product/lesson-registration/tests/contract/",
+        "product/lesson-registration/tests/integration/",
+        "product/lesson-registration/stubs/",
+        "product/lesson-registration/evidence/",
+        "product/lesson-registration/src/lesson_registration/platforms/__init__.py",
+        "product/lesson-registration/AGENTS.md",
+        "product/lesson-registration/WORK-PACKAGES.md"
+      ]
+    },
+    {
+      "id": "r02-preparation",
+      "owner": "R02",
+      "paths": [
+        "product/lesson-registration/src/lesson_registration/preparation/",
+        "product/lesson-registration/fixtures/source/",
+        "product/lesson-registration/tests/modules/preparation/"
+      ]
+    },
+    {
+      "id": "r03-app",
+      "owner": "R03",
+      "paths": [
+        "product/lesson-registration/src/lesson_registration/app/",
+        "product/lesson-registration/tests/modules/app/"
+      ]
+    },
+    {
+      "id": "r04-web",
+      "owner": "R04",
+      "paths": [
+        "product/lesson-registration/web/",
+        "product/lesson-registration/tests/modules/web/"
+      ]
+    },
+    {
+      "id": "r04-soomgo",
+      "owner": "R04",
+      "paths": [
+        "product/lesson-registration/src/lesson_registration/platforms/soomgo/",
+        "product/lesson-registration/fixtures/platforms/soomgo/",
+        "product/lesson-registration/tests/modules/soomgo/"
+      ]
+    },
+    {
+      "id": "r05-remote",
+      "owner": "R05",
+      "paths": [
+        "product/lesson-registration/src/lesson_registration/remote/",
+        "product/lesson-registration/tests/modules/remote/"
+      ]
+    },
+    {
+      "id": "r05-kmong",
+      "owner": "R05",
+      "paths": [
+        "product/lesson-registration/src/lesson_registration/platforms/kmong/",
+        "product/lesson-registration/fixtures/platforms/kmong/",
+        "product/lesson-registration/tests/modules/kmong/"
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "id": "IF-01",
+      "provider": "R03",
+      "consumer": "R04",
+      "target": "A/W routes + exchange schema; Problem; receipt vs current; 0/partial accepted",
+      "ack": "PENDING"
+    },
+    {
+      "id": "IF-02",
+      "provider": "R02",
+      "consumer": "R03",
+      "target": "3 copies; exact command key; field proof; ownership; retirement",
+      "ack": "PENDING"
+    },
+    {
+      "id": "IF-03",
+      "provider": "R02",
+      "consumer": "R03",
+      "target": "I2 prepared fields/required/origin/issue; partial PATCH vs explicit CLEAR; stale/timeout",
+      "ack": "PENDING"
+    },
+    {
+      "id": "IF-04",
+      "provider": "R05",
+      "consumer": "R02",
+      "target": "I1 verified registry/profile rules and native account/target scope, evidence, units",
+      "ack": "PENDING"
+    },
+    {
+      "id": "IF-05",
+      "provider": "R05",
+      "consumer": "R03",
+      "target": "I4 immutable accepted scope, READ vs WRITE, permits, dispatch, actual attempt, independent observation",
+      "ack": "PENDING"
+    },
+    {
+      "id": "IF-06",
+      "provider": "R05",
+      "consumer": "R03/R04",
+      "target": "I3/W03 exact generation, current owner/same origin, memory-only grant, CLOSED/BLOCKED unusable vs cleanup",
+      "ack": "PENDING"
+    },
+    {
+      "id": "IF-07",
+      "provider": "R02",
+      "consumer": "R04",
+      "target": "I2-derived projected requirements and exact field issue/correction, UI input preservation",
+      "ack": "PENDING"
+    },
+    {
+      "id": "IF-08",
+      "provider": "R03",
+      "consumer": "R02/R04/R05",
+      "target": "I5 scoped evidence/effect/goal; UNKNOWN-only rejudgment; READ follow-up; A17 env + W05/W06",
+      "ack": "PENDING"
+    }
+  ],
+  "pending": [
+    "R02/R03 DB implementation ownership",
+    "Direct IF ACK",
+    "Final design approval and active implementation assignment",
+    "Actual local setup"
+  ],
+  "limits": [
+    "No new approval gates, TASK, code, lock, CI, main changes or implementation authorization.",
+    "DEV-D numbering separate from prior product design D01-D08.",
+    "Priority wording is recommended; no fixed implementation sequence."
+  ],
+  "baseline": "DEV-BASELINE-20261202.json"
+}

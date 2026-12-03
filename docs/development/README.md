@@ -4,7 +4,7 @@ GitHub 코드·문서 작업과 변경 통합 시 아래 **현행 운영 기준*
 
 - **협업 규칙:** [GitHub 코드 관리 협업 규칙](GitHub_코드_관리_협업_규칙.md) — 브랜치, PR, owner별 검증 책임, 커밋, 통합·릴리스 및 보안
 - **결정 근거:** [HRESP-20261113-01 협업 운영 분산](../human/responses/HRESP-20261113-01_협업_운영_분산.md) — 2026-11-13 R01 운영 변경
-- **확정 문서 기준:** [문서와 산출물 관리 규칙](../문서_관리_규칙.md) — 2026-11-18 갱신, 브랜치·PR·main 및 정본 편집 규칙
+- **확정 문서 기준:** [문서와 산출물 관리 규칙](../문서_관리_규칙.md) — 브랜치·PR·main 및 정본 편집 규칙
 - **역할·책임:** [팀 헌장](../charter/팀_헌장.md)
 - **AI 작업 진입점:** [AGENTS.md](../../AGENTS.md)
 - **과거 배경:** [2026-11-10 킥오프 회의록](../meetings/2026-11-10_킥오프_회의록.md) — 현재의 PR 운영 기준보다 이전 기록
@@ -15,7 +15,20 @@ GitHub 코드·문서 작업과 변경 통합 시 아래 **현행 운영 기준*
 
 이 README와 협업 규칙은 기존 결정을 설명하는 문서입니다. 새 운영 결정을 임의로 만들지 않으며, 기준이 바뀔 때에는 사람의 결정 기록을 근거로 함께 갱신합니다.
 
+**작업 컨텍스트:** [현행 작업 정보 선택 원장](../design/lesson-registration/WORK-CONTEXT.json)을 먼저 사용한다. 아래 고정 개발 참조와 역할별 안내의 작성 당시 AGENTS·Phase·TASK·검증 상태는 이력이다. 현재 운영 상태는 CURRENT, 새 구현 권한은 명시 승인만 따른다.
+
 ## 현행 개발 참조
+
+[main 개발 기준 원본](../artifacts/planning/lesson-registration-20261130/R01/development-environment/README.md)에서 공통 구축·담당별 자료를 직접 읽을 수 있다. 고정 원본은 [작업 기준 원장](../design/lesson-registration/WORKING-BASELINE-20261202.json)의 ref/blob과 실행 경계를 유지한다.
+
+| 목적 | 먼저 확인할 문서 |
+| --- | --- |
+| 개발 기준 및 공통 경계 | [DEV-BASELINE](../artifacts/planning/lesson-registration-20261130/R01/development-environment/DEV-BASELINE-20261202.md) |
+| 공통 로컬 구축 | [LOCAL-SETUP](../artifacts/planning/lesson-registration-20261130/R01/development-environment/LOCAL-SETUP.md) |
+| 자신의 구현 영역 | [R01](../artifacts/planning/lesson-registration-20261130/R01/development-environment/R01-LOCAL-GUIDE.md) · [R02](../artifacts/planning/lesson-registration-20261130/R01/development-environment/R02-LOCAL-GUIDE.md) · [R03](../artifacts/planning/lesson-registration-20261130/R01/development-environment/R03-LOCAL-GUIDE.md) · [R04](../artifacts/planning/lesson-registration-20261130/R01/development-environment/R04-LOCAL-GUIDE.md) · [R05](../artifacts/planning/lesson-registration-20261130/R01/development-environment/R05-LOCAL-GUIDE.md) 중 해당 담당만 |
+| 정확한 파일·경로·참조 검증 | [개발 참조 지도](../artifacts/planning/lesson-registration-20261130/R01/development-environment/DEVELOPER-REFERENCE-MAP.md) (선택 상세 자료; 이전 Phase/TASK 포인터와 당시 상태는 재현 이력, 현재 실행 지시 아님) |
+
+공통 개발 기준 및 필요한 역할별 절차만 확인한다. 다른 담당 안내, 전체 경로 지도, 환경 인계 당시의 보고서는 일반 선행 읽기 대상이 아니다. 기존 기준의 정확한 적용·실행 권한은 CURRENT를 따른다.
 
 [CURRENT의 현행 작업 참조](../../CURRENT.md#현행-작업-참조)에서 고정 설계 RB, DEV-BASELINE, 활성 TASK와 별도 구현 근거를 확인한다. 기준선·실행 허용·담당별 작업 결과를 분리한다. 기존 제품 작업 공간은 이전 구현 재현에도 사용되며 새 구현 승인으로 해석하지 않는다.
 

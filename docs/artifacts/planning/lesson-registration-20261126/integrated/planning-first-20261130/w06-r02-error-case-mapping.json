@@ -1,0 +1,2306 @@
+{
+  "id": "W06-R02-ERROR-CASE-MAPPING-20261201",
+  "source": {
+    "path": "docs/artifacts/research/R02_LESSON_PLATFORM_ERRORS_20261130.json",
+    "ref": "bcfda31ecd7007046e58e5ecad30b9d1bbe9d693",
+    "blob": "4bb0348c600d304f84cead2690a380e5d0bd7ab9"
+  },
+  "policy_ref": "w06-error-response-policy.json",
+  "method": "153건 원문 stage/condition 기반 개별 범위 및 정책 분류. core=등록 관리에 직접 관련, conditional=등록 선행/상태/안전 관련만 조건부, outside=범위 외 참고. 외부 원문/발생률 실증 아님. 원본 agent_action을 서비스 계약으로 무조건 승격하지 않는다.",
+  "counts": {
+    "core": 67,
+    "conditional": 15,
+    "outside": 71
+  },
+  "rows": [
+    {
+      "source_id": "K-01",
+      "platform": "크몽",
+      "stage": "가입",
+      "condition": "이메일로 가입한 줄 알았으나 기존 계정은 소셜 연동이라 로그인 경로가 다름",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/customer-center/posts/82",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "기존 프로필과 거래 내역 표시",
+      "scope": "core",
+      "policy_ids": [
+        "EP03",
+        "EP10"
+      ],
+      "reason": "계정·인증·전문가 자격: 직접 절차 또는 정확 계정 확인"
+    },
+    {
+      "source_id": "K-02",
+      "platform": "크몽",
+      "stage": "회원 자격",
+      "condition": "만 14세 미만이 일반 가입을 시도",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/customer-center/posts/82",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "지원 자격 확인으로 종료",
+      "scope": "core",
+      "policy_ids": [
+        "EP03",
+        "EP10"
+      ],
+      "reason": "계정·인증·전문가 자격: 직접 절차 또는 정확 계정 확인"
+    },
+    {
+      "source_id": "K-03",
+      "platform": "크몽",
+      "stage": "휴대폰 인증",
+      "condition": "가입됐지만 휴대폰 인증 미완료로 판매를 시작할 수 없음",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/customer-center/posts/82",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "계정에 인증 완료 표시",
+      "scope": "core",
+      "policy_ids": [
+        "EP03",
+        "EP10"
+      ],
+      "reason": "계정·인증·전문가 자격: 직접 절차 또는 정확 계정 확인"
+    },
+    {
+      "source_id": "K-04",
+      "platform": "크몽",
+      "stage": "전문가 등록",
+      "condition": "가입 약관과 별도인 전문가 약관에 동의하지 않아 전문가 등록이 중단됨",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/expert-center/posts/670",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "전문가 정보 입력 가능",
+      "scope": "core",
+      "policy_ids": [
+        "EP03",
+        "EP10"
+      ],
+      "reason": "계정·인증·전문가 자격: 직접 절차 또는 정확 계정 확인"
+    },
+    {
+      "source_id": "K-05",
+      "platform": "크몽",
+      "stage": "전문가 인증",
+      "condition": "개인 강사가 기업 절차를 선택했거나 학원의 사업자등록증·명의가 확인되는 통장 사본 누락",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/expert-center/posts/670",
+      "source_human_owner": "강사·플랫폼",
+      "source_resolution_evidence": "올바른 유형으로 전문가 인증 완료",
+      "scope": "core",
+      "policy_ids": [
+        "EP03",
+        "EP10"
+      ],
+      "reason": "계정·인증·전문가 자격: 직접 절차 또는 정확 계정 확인"
+    },
+    {
+      "source_id": "K-06",
+      "platform": "크몽",
+      "stage": "인증 정보 변경",
+      "condition": "사업자 정보 변경으로 기존 판매가 일시 중단됨",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/expert-center/posts/567",
+      "source_human_owner": "강사·플랫폼",
+      "source_resolution_evidence": "새 사업자 인증 완료 및 해당 서비스 판매 재개",
+      "scope": "core",
+      "policy_ids": [
+        "EP03",
+        "EP08",
+        "EP10"
+      ],
+      "reason": "외부 사업자 정보 변경과 기존 판매 상태는 별도 관측. 원래 등록/갱신 목표의 성공을 뒤집지 않음."
+    },
+    {
+      "source_id": "K-07",
+      "platform": "크몽",
+      "stage": "서비스 등록",
+      "condition": "전문가 인증 뒤 프로필 또는 별표 필수항목을 빠뜨려 제출 불가",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/expert-center/posts/754",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "필수값 충족 및 제출 상태 확인",
+      "scope": "core",
+      "policy_ids": [
+        "EP01"
+      ],
+      "reason": "등록 정보·자료의 필수값·의미·규격 보완"
+    },
+    {
+      "source_id": "K-08",
+      "platform": "크몽",
+      "stage": "카테고리",
+      "condition": "작성 중 카테고리를 바꾸자 입력 양식이 바뀌어 기존 내용을 재작성해야 함",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/expert-center/posts/754",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "올바른 양식에 가격·커리큘럼 보존",
+      "scope": "core",
+      "policy_ids": [
+        "EP01"
+      ],
+      "reason": "등록 정보·자료의 필수값·의미·규격 보완"
+    },
+    {
+      "source_id": "K-09",
+      "platform": "크몽",
+      "stage": "카테고리 변경",
+      "condition": "판매 승인 뒤 1차 카테고리 변경 불가",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/expert-center/posts/679",
+      "source_human_owner": "강사·플랫폼",
+      "source_resolution_evidence": "원하는 1차 카테고리에서 새 서비스 승인",
+      "scope": "core",
+      "policy_ids": [
+        "EP02"
+      ],
+      "reason": "지원/한도/변경 제한: 허용된 업무만 준비"
+    },
+    {
+      "source_id": "K-10",
+      "platform": "크몽",
+      "stage": "설명·이력",
+      "condition": "증명할 수 없는 수상·학력 또는 최고·유일 등 표현을 넣어 보완 필요",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/expert-center/posts/754",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "새 공고의 주장과 증빙 일치",
+      "scope": "core",
+      "policy_ids": [
+        "EP01"
+      ],
+      "reason": "등록 정보·자료의 필수값·의미·규격 보완"
+    },
+    {
+      "source_id": "K-11",
+      "platform": "크몽",
+      "stage": "공개 자료",
+      "condition": "심사용 학력·경력 자료를 상세 이미지나 포트폴리오에 올려 개인정보가 공개됨",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/expert-center/posts/754",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "학생 공개 화면에서 민감정보 미노출",
+      "scope": "core",
+      "policy_ids": [
+        "EP01",
+        "EP07",
+        "EP08",
+        "EP11",
+        "EP10"
+      ],
+      "reason": "사전 자료 차단과 실제 개인정보 노출 후 대응 구별. 추가 공개 차단, 정확 노출 관측 및 사용자 승인된 새 정정/공식 직접 조치; 자동 외부 삭제 없음."
+    },
+    {
+      "source_id": "K-12",
+      "platform": "크몽",
+      "stage": "연락처",
+      "condition": "공고나 포트폴리오 링크에 전화·메일·SNS 등 외부 연락 경로가 들어감",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/expert-center/posts/754",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "서비스 홍보 영역에서 외부 연락처 제거",
+      "scope": "core",
+      "policy_ids": [
+        "EP01"
+      ],
+      "reason": "등록 정보·자료의 필수값·의미·규격 보완"
+    },
+    {
+      "source_id": "K-13",
+      "platform": "크몽",
+      "stage": "가격",
+      "condition": "기본료 없이 상담 후 결정만 적었거나 필수 대관비를 제외한 금액만 표시",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/expert-center/posts/754",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "필수 총액·포함 회차가 일치",
+      "scope": "core",
+      "policy_ids": [
+        "EP01"
+      ],
+      "reason": "등록 정보·자료의 필수값·의미·규격 보완"
+    },
+    {
+      "source_id": "K-14",
+      "platform": "크몽",
+      "stage": "환불 조건",
+      "condition": "레슨 설명에 플랫폼 기준보다 수강생에게 불리한 환불 문구를 기재",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/expert-center/posts/754",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "공개 조건과 적용 기준 일치",
+      "scope": "core",
+      "policy_ids": [
+        "EP01"
+      ],
+      "reason": "등록 정보·자료의 필수값·의미·규격 보완"
+    },
+    {
+      "source_id": "K-15",
+      "platform": "크몽",
+      "stage": "임시저장",
+      "condition": "저장 후 30일이 지나 임시저장 서비스가 자동 삭제됨",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/expert-center/posts/817",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "새 초안에서 가격·정책·첨부 확인",
+      "scope": "conditional",
+      "policy_ids": [
+        "EP02",
+        "EP08",
+        "EP10"
+      ],
+      "reason": "외부 초안의 정상 만료와 조회 불명 구별. 내부 편집본/최신본에 전파하지 않음."
+    },
+    {
+      "source_id": "K-16",
+      "platform": "크몽",
+      "stage": "등록 한도",
+      "condition": "계정 판매 중·승인 대기 합계 100개에 도달해 추가 승인 요청 불가",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/expert-center/posts/817",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "등록 수가 한도 미만이며 새 제출 가능",
+      "scope": "core",
+      "policy_ids": [
+        "EP02"
+      ],
+      "reason": "지원/한도/변경 제한: 허용된 업무만 준비"
+    },
+    {
+      "source_id": "K-17",
+      "platform": "크몽",
+      "stage": "일일 한도",
+      "condition": "하루 신규 승인 요청 5개를 소진해 6번째 서비스를 제출할 수 없음",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/expert-center/posts/817",
+      "source_human_owner": "불필요",
+      "source_resolution_evidence": "다음 제출 가능 시점과 대기 원고 식별",
+      "scope": "core",
+      "policy_ids": [
+        "EP02"
+      ],
+      "reason": "지원/한도/변경 제한: 허용된 업무만 준비"
+    },
+    {
+      "source_id": "K-18",
+      "platform": "크몽",
+      "stage": "공고 심사",
+      "condition": "제출 후 심사 대기인데 중복 공고를 만들거나 반려 수정 뒤 재제출을 빠뜨림",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/expert-center/posts/754",
+      "source_human_owner": "강사·플랫폼",
+      "source_resolution_evidence": "해당 서비스의 판매 승인 확인",
+      "scope": "core",
+      "policy_ids": [
+        "EP02",
+        "EP05",
+        "EP07",
+        "EP08"
+      ],
+      "reason": "접수 목표의 심사 대기는 정상 관측. 중복 생성은 정확 효과 확인으로 차단. 반려 뒤 재제출은 새 준비/승인/요청."
+    },
+    {
+      "source_id": "K-19",
+      "platform": "크몽",
+      "stage": "공고 수정",
+      "condition": "판매 중 서비스 본문은 수정됐지만 교체한 연주 영상이 학생에게 아직 보이지 않음",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/expert-center/posts/680",
+      "source_human_owner": "플랫폼",
+      "source_resolution_evidence": "승인 후 학생 화면에서 새 영상 재생",
+      "scope": "core",
+      "policy_ids": [
+        "EP07",
+        "EP08"
+      ],
+      "reason": "관리 정보 저장과 학생 공개 목표를 분리. 저장 확인은 공개 확인 아님; 공개가 선택 목표인 경우에만 공개 효과 불명/실패 판단."
+    },
+    {
+      "source_id": "K-20",
+      "platform": "크몽",
+      "stage": "판매 중단",
+      "condition": "휴식 기간 판매 중단을 원했지만 서비스를 삭제해 복구가 불가능해짐",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/expert-center/posts/680",
+      "source_human_owner": "강사·플랫폼",
+      "source_resolution_evidence": "의도한 서비스의 판매 상태 확인",
+      "scope": "conditional",
+      "policy_ids": [
+        "EP02",
+        "EP05",
+        "EP08",
+        "EP10"
+      ],
+      "reason": "중지 의도와 삭제 효과 구별. 삭제가 실제 발생하면 정확 관측만 반영하고 복구 보장 금지."
+    },
+    {
+      "source_id": "K-21",
+      "platform": "크몽",
+      "stage": "문의",
+      "condition": "상담 가능 시간 밖이거나 전화상담 미제공 설정으로 학생이 안심번호를 찾을 수 없음",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/customer-center/posts/81",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "설정 시간 내 지정 채널 노출",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "K-22",
+      "platform": "크몽",
+      "stage": "응답 지연",
+      "condition": "알림이 꺼져 신규 문의를 반복적으로 놓쳐 판매 제한 가능",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/expert-center/posts/748",
+      "source_human_owner": "강사·플랫폼",
+      "source_resolution_evidence": "문의 도착·응답 및 판매 상태 확인",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "K-23",
+      "platform": "크몽",
+      "stage": "일정",
+      "condition": "개인 일정으로만 적어 구매 주문과 수업 날짜가 연결되지 않음",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/expert-center/posts/589",
+      "source_human_owner": "강사·학생",
+      "source_resolution_evidence": "정확한 주문에 합의한 일정 등록",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "K-24",
+      "platform": "크몽",
+      "stage": "거래 변경",
+      "condition": "추가 회차 또는 진행일 변경을 채팅으로만 합의해 주문 금액·기한이 그대로임",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/expert-center/posts/583",
+      "source_human_owner": "강사·학생",
+      "source_resolution_evidence": "거래 상세에 변경 조건 반영",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "K-25",
+      "platform": "크몽",
+      "stage": "자료 전달",
+      "condition": "연주 영상이 메시지나 작업물 첨부 제한 500MB를 초과",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/expert-center/posts/766",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "대상 주문에서 학생이 완전하게 재생",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "K-26",
+      "platform": "크몽",
+      "stage": "수업 완료",
+      "condition": "대면 수업 후 일반 채팅으로만 완료를 알려 주문이 작업 중으로 남음",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/expert-center/posts/766",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "해당 주문에서 정식 완료 내역 확인",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "K-27",
+      "platform": "크몽",
+      "stage": "구매 확정",
+      "condition": "작업물 전달 후 이의 처리를 놓쳐 미응답 기간 경과로 자동 확정",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/customer-center/posts/118",
+      "source_human_owner": "학생·강사",
+      "source_resolution_evidence": "구매 확정 또는 유효한 수정 요청이 기록됨",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "K-28",
+      "platform": "크몽",
+      "stage": "취소 요청",
+      "condition": "표준 주문 취소 요청에 응답하지 않아 24시간 뒤 자동 취소",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/customer-center/posts/145",
+      "source_human_owner": "강사·학생",
+      "source_resolution_evidence": "주문에 실제 결정과 최종 상태 기록",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "K-29",
+      "platform": "크몽",
+      "stage": "확정 후 분쟁",
+      "condition": "구매확정 후 취소 버튼이 없어 미제공 회차 정산이나 환불 처리 중단",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/customer-center/posts/118",
+      "source_human_owner": "강사·학생",
+      "source_resolution_evidence": "합의 내용과 이행 사실 확인",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "K-30",
+      "platform": "크몽",
+      "stage": "정산 금액",
+      "condition": "학생 결제총액과 강사 수익금을 비교해 수수료 공제 차액을 누락으로 오인",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/expert-center/posts/711",
+      "source_human_owner": "플랫폼",
+      "source_resolution_evidence": "차액 설명 또는 정정 확인",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "K-31",
+      "platform": "크몽",
+      "stage": "출금",
+      "condition": "수익금 정산 후 출금 신청을 하지 않았거나 18시~다음 날 정오 신청창 밖에서 신청 시도",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/expert-center/posts/750",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "신청 기록과 통상 1~2영업일 내 입금 대조",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "K-32",
+      "platform": "크몽",
+      "stage": "출금 보류",
+      "condition": "등록 계좌와 조회된 정보가 다르거나 거래 소통·완료 기록 부족으로 출금 보류",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/expert-center/posts/750",
+      "source_human_owner": "강사·플랫폼",
+      "source_resolution_evidence": "보류 종료 및 입금 확인",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "K-33",
+      "platform": "크몽",
+      "stage": "세금계산서",
+      "condition": "발행 가능한 기업 전문가가 플랫폼이 주문 금액 세금계산서까지 발행한다고 오해",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/expert-center/posts/766",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "요청 건에 올바른 발행 주체·금액 반영",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "K-34",
+      "platform": "크몽",
+      "stage": "신고·제재",
+      "condition": "거래 전 직접결제 유도 또는 실거래 없는 리뷰로 노출 중단·이용 제한",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/customer-center/posts/230",
+      "source_human_owner": "강사·플랫폼",
+      "source_resolution_evidence": "심사 결과와 계정·서비스 제한 상태 확인",
+      "scope": "conditional",
+      "policy_ids": [
+        "EP02",
+        "EP08",
+        "EP10"
+      ],
+      "reason": "거래/리뷰 대행은 제외. 등록물 제재 상태에 관한 허용 조회와 공식 직접 안내만."
+    },
+    {
+      "source_id": "K-35",
+      "platform": "크몽",
+      "stage": "사칭 메시지",
+      "condition": "크몽을 사칭한 대화 상대가 계정 정지를 예고하며 외부 인증이나 카드정보 입력을 요구한다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://kmong.com/support/expert-center/posts/816",
+      "source_human_owner": "강사·플랫폼·금융기관",
+      "source_resolution_evidence": "신고 접수와 필요한 계정·결제수단 보호조치가 확인된다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP11",
+        "EP12"
+      ],
+      "reason": "사칭·비인가 계정 효과: 접근 차단과 공식 보호 조치"
+    },
+    {
+      "source_id": "T-01",
+      "platform": "탈잉",
+      "stage": "계정",
+      "condition": "같은 이메일로 재접속했는데 로그인 방식이 달라 기존 수강생 대화가 보이지 않는다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://talingtutorguide.oopy.io/26341f37-bd7f-8049-b2dd-cdc835b14a19",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "원래 클래스·대화가 보인다",
+      "scope": "core",
+      "policy_ids": [
+        "EP03",
+        "EP10"
+      ],
+      "reason": "계정·인증·전문가 자격: 직접 절차 또는 정확 계정 확인"
+    },
+    {
+      "source_id": "T-02",
+      "platform": "탈잉",
+      "stage": "계정",
+      "condition": "계정 통합 시 1:1 메시지·리뷰·Q&A까지 옮겨질 것으로 예상한다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://talingtutorguide.oopy.io/26341f37-bd7f-8049-b2dd-cdc835b14a19",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "미연동 항목을 확인하고 계정 선택",
+      "scope": "conditional",
+      "policy_ids": [
+        "EP03",
+        "EP10"
+      ],
+      "reason": "계정 통합/다른 계정 캐시 문제는 정확 계정 식별의 참고; 통합·캐시 관리는 범위 외"
+    },
+    {
+      "source_id": "T-03",
+      "platform": "탈잉",
+      "stage": "계정",
+      "condition": "소셜 로그인 비밀번호를 탈잉에서 재설정하려 한다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://talingtutorguide.oopy.io/26341f37-bd7f-8049-b2dd-cdc835b14a19",
+      "source_human_owner": "강사·인증사",
+      "source_resolution_evidence": "같은 로그인 수단으로 기존 계정 접속",
+      "scope": "core",
+      "policy_ids": [
+        "EP03",
+        "EP10"
+      ],
+      "reason": "계정·인증·전문가 자격: 직접 절차 또는 정확 계정 확인"
+    },
+    {
+      "source_id": "T-04",
+      "platform": "탈잉",
+      "stage": "튜터 자격",
+      "condition": "만 18세 미만 튜터의 예외 등록을 시도하지만 취직인허증·보호자 동의서가 누락됐다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://talingtutorguide.oopy.io/tutorprofile",
+      "source_human_owner": "강사·보호자·탈잉",
+      "source_resolution_evidence": "자격 검증 결과 수신",
+      "scope": "core",
+      "policy_ids": [
+        "EP03",
+        "EP10"
+      ],
+      "reason": "계정·인증·전문가 자격: 직접 절차 또는 정확 계정 확인"
+    },
+    {
+      "source_id": "T-05",
+      "platform": "탈잉",
+      "stage": "프로필",
+      "condition": "필수 프로필 이미지·전화번호 인증·튜터 소개 중 일부가 빠졌다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://talingtutorguide.oopy.io/tutorprofile",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "필수 세 항목 완료",
+      "scope": "core",
+      "policy_ids": [
+        "EP01",
+        "EP03",
+        "EP10"
+      ],
+      "reason": "프로필 입력과 전화번호 인증 구별. 본인인증은 허용된 직접 절차."
+    },
+    {
+      "source_id": "T-06",
+      "platform": "탈잉",
+      "stage": "이력 증빙",
+      "condition": "음원 발매·학력 등 기재 내용을 본인 것임을 증명할 수 없는 사진이나 타인 자료로 제출했다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://talingtutorguide.oopy.io/tutorprofile",
+      "source_human_owner": "강사·탈잉",
+      "source_resolution_evidence": "이력의 명의와 증빙이 일치하고 심사 결과 확인",
+      "scope": "core",
+      "policy_ids": [
+        "EP01",
+        "EP10"
+      ],
+      "reason": "증빙의 사실/권리 검증 및 직접 공식 제출 구별."
+    },
+    {
+      "source_id": "T-07",
+      "platform": "탈잉",
+      "stage": "프로필",
+      "condition": "소셜미디어 필드에 학원 홈페이지나 쇼핑몰 주소를 넣어 링크가 삭제된다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://talingtutorguide.oopy.io/tutorprofile",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "학생 화면에 의도한 허용 링크 표시",
+      "scope": "core",
+      "policy_ids": [
+        "EP01"
+      ],
+      "reason": "등록 정보·자료의 필수값·의미·규격 보완"
+    },
+    {
+      "source_id": "T-08",
+      "platform": "탈잉",
+      "stage": "클래스 작성",
+      "condition": "수업 대상·난이도가 모호하고 장소·시간·횟수가 빠져 심사 보완이 필요하다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://talingtutorguide.oopy.io/24141f37-bd7f-808a-a6a9-ed4160a5a7b1",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "보완본이 심사 승인됨",
+      "scope": "core",
+      "policy_ids": [
+        "EP01"
+      ],
+      "reason": "등록 정보·자료의 필수값·의미·규격 보완"
+    },
+    {
+      "source_id": "T-09",
+      "platform": "탈잉",
+      "stage": "클래스 이미지",
+      "condition": "홍보 문구가 있는 공연 포스터 또는 동의 없는 학생 얼굴을 썸네일로 제출했다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://talingtutorguide.oopy.io/24141f37-bd7f-808a-a6a9-ed4160a5a7b1",
+      "source_human_owner": "강사·권리자",
+      "source_resolution_evidence": "승인된 썸네일을 학생 화면에서 확인",
+      "scope": "core",
+      "policy_ids": [
+        "EP01",
+        "EP11"
+      ],
+      "reason": "이미지 규격/권리 문제 차단. 실제 공개된 개인정보/보안 위험이 있을 때만 EP11 안전 조치."
+    },
+    {
+      "source_id": "T-10",
+      "platform": "탈잉",
+      "stage": "심사 제출",
+      "condition": "작성은 마쳤지만 정산 계좌 입력이나 정책 동의가 빠져 심사 접수가 끝나지 않았다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://talingtutorguide.oopy.io/24141f37-bd7f-808a-a6a9-ed4160a5a7b1",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "클래스의 심사 접수 상태 확인",
+      "scope": "core",
+      "policy_ids": [
+        "EP02",
+        "EP10"
+      ],
+      "reason": "등록에 필요한 공식 조건/직접 삭제 경로; 정산 자료를 대행 수집하지 않음"
+    },
+    {
+      "source_id": "T-11",
+      "platform": "탈잉",
+      "stage": "심사 반려",
+      "condition": "보완 후 저장만 해 재심사가 시작되지 않는다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://talingtutorguide.oopy.io/24141f37-bd7f-808a-a6a9-ed4160a5a7b1",
+      "source_human_owner": "강사·탈잉",
+      "source_resolution_evidence": "최신 제출본에 재심사 결과 도착",
+      "scope": "core",
+      "policy_ids": [
+        "EP05",
+        "EP07",
+        "EP08"
+      ],
+      "reason": "저장 효과와 재심사 제출 효과 구별. 최초 제출이 성공했으면 반려로 성공을 취소하지 않음. 재제출은 새 업무."
+    },
+    {
+      "source_id": "T-12",
+      "platform": "탈잉",
+      "stage": "일정",
+      "condition": "승인된 피아노 클래스가 검색되지만 신청할 일정이 없다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://talingtutorguide.oopy.io/schedule",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "학생 화면에서 신청 가능한 일정 표시",
+      "scope": "conditional",
+      "policy_ids": [
+        "EP02",
+        "EP08",
+        "EP10"
+      ],
+      "reason": "오픈/일정/신청 가능은 별도 관측. 접수·심사 목표 성공과 구별."
+    },
+    {
+      "source_id": "T-13",
+      "platform": "탈잉",
+      "stage": "일정",
+      "condition": "신청자가 있는 일정 삭제 또는 기존 온라인 일정을 오프라인으로 변경하려 한다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://talingtutorguide.oopy.io/schedule",
+      "source_human_owner": "강사·학생",
+      "source_resolution_evidence": "의도한 방식·장소와 수강생 일정 일치",
+      "scope": "conditional",
+      "policy_ids": [
+        "EP02",
+        "EP10"
+      ],
+      "reason": "운영 중지/재활성/일정은 별도 효과·등록 선행 조건일 때만 검토; 학생 예약 운영은 제외"
+    },
+    {
+      "source_id": "T-14",
+      "platform": "탈잉",
+      "stage": "신청 승인",
+      "condition": "학생은 결제했지만 강사가 신청서를 확인하지 않아 승인 대기다. 48시간 이상 미확인 시 솔드아웃될 수 있다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://talingtutorguide.oopy.io/classconfirm",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "신청서 상태와 수업 가능 상태 확인",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "T-15",
+      "platform": "탈잉",
+      "stage": "수강생 연락",
+      "condition": "신청 승인 전에 강사가 먼저 메시지를 보낼 수 없거나 연락처가 보이지 않는다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://talingtutorguide.oopy.io/contact",
+      "source_human_owner": "강사·학생",
+      "source_resolution_evidence": "허용된 대화창에서 해당 학생과 연결",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "T-16",
+      "platform": "탈잉",
+      "stage": "수강생 연락",
+      "condition": "새 문의 푸시가 오지 않아 학생 메시지를 누락한다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://talingtutorguide.oopy.io/contact",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "기존 누락 문의와 이후 수신 결과 확인",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "T-17",
+      "platform": "탈잉",
+      "stage": "수강생 연락",
+      "condition": "메시지에 직거래용 계좌·연락처·외부 결제 링크를 넣어 제재 위험이 있다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://talingtutorguide.oopy.io/contact",
+      "source_human_owner": "강사·탈잉",
+      "source_resolution_evidence": "발송 내용 정정 또는 계정 심사 결과 확인",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "T-18",
+      "platform": "탈잉",
+      "stage": "맞춤결제",
+      "condition": "4회 레슨을 총 1회로 입력해 원데이 클래스가 됐다. 발행 후 수정할 수 없다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://talingtutorguide.oopy.io/customizing",
+      "source_human_owner": "강사·학생",
+      "source_resolution_evidence": "최종 결제의 대상·회수·금액 일치",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "T-19",
+      "platform": "탈잉",
+      "stage": "맞춤결제",
+      "condition": "학생이 맞춤결제 유효기간을 놓쳐 기존 결제창을 사용할 수 없다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://talingtutorguide.oopy.io/customizing",
+      "source_human_owner": "강사·학생",
+      "source_resolution_evidence": "한 건의 유효 결제 확인",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "T-20",
+      "platform": "탈잉",
+      "stage": "일정 변경",
+      "condition": "확정된 신청을 과거 날짜로 변경하려 하거나 학생과 합의 없이 시간을 바꾸려 한다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://talingtutorguide.oopy.io/24141f37-bd7f-8020-88c6-ee13762d2b8f",
+      "source_human_owner": "강사·학생",
+      "source_resolution_evidence": "신청서 갱신 및 학생에게 변경 알림 전달",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "T-21",
+      "platform": "탈잉",
+      "stage": "운영 상태",
+      "condition": "솔드아웃 클래스는 검색되지만 학생이 신청할 수 없다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://talingtutorguide.oopy.io/27341f37-bd7f-812f-ad1f-dd609de1e9a1",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "운영 중이며 학생 화면에서 신청 가능",
+      "scope": "conditional",
+      "policy_ids": [
+        "EP02",
+        "EP08",
+        "EP10"
+      ],
+      "reason": "검색 노출/신청 가능 상태는 다름. 솔드아웃 자체를 등록 실패로 보지 않음."
+    },
+    {
+      "source_id": "T-22",
+      "platform": "탈잉",
+      "stage": "운영 상태",
+      "condition": "휴면·일정 미등록·품질 보완 등으로 임시 운영중지된 클래스가 재노출되지 않는다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://talingtutorguide.oopy.io/2d941f37-bd7f-80b4-ad90-c53c3d827045",
+      "source_human_owner": "강사·탈잉",
+      "source_resolution_evidence": "재운영 승인 후 유효한 일정 노출",
+      "scope": "conditional",
+      "policy_ids": [
+        "EP02",
+        "EP08",
+        "EP10"
+      ],
+      "reason": "외부 운영 중지는 독립 상태. 재활성 지원 확인 시 별도 새 업무 또는 직접 가이드."
+    },
+    {
+      "source_id": "T-23",
+      "platform": "탈잉",
+      "stage": "환불 산정",
+      "condition": "수강생 사유의 취소에 상세페이지 별도 규정이나 원데이/다회차 구분을 빠뜨려 예상 환불액이 틀린다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://talingrules.oopy.io/refundpolicy",
+      "source_human_owner": "강사·학생·탈잉",
+      "source_resolution_evidence": "환불 근거와 실제 처리 내역 일치",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "T-24",
+      "platform": "탈잉",
+      "stage": "환불 철회",
+      "condition": "당사자 합의로 수업을 다시 하기로 했지만 거절·환불 접수를 직접 철회할 수 없다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://talingtutorguide.oopy.io/27041f37-bd7f-80a6-86c9-fa93c07929ca",
+      "source_human_owner": "강사·학생·탈잉",
+      "source_resolution_evidence": "센터의 철회 처리 결과 확인",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "T-25",
+      "platform": "탈잉",
+      "stage": "정산 신청",
+      "condition": "실시간 레슨 마지막 회차를 마쳤지만 정산을 신청하지 않아 입금되지 않는다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://talingtutorguide.oopy.io/payment",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "해당 클래스가 정산 신청 목록에 반영",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "T-26",
+      "platform": "탈잉",
+      "stage": "정산 일정",
+      "condition": "신청 마감 다음 날 신청했거나 지급일이 휴일인데 입금 장애로 오해한다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://talingtutorguide.oopy.io/payment",
+      "source_human_owner": "강사·탈잉",
+      "source_resolution_evidence": "예정일 설명 또는 지급 확인",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "T-27",
+      "platform": "탈잉",
+      "stage": "정산 명의",
+      "condition": "사업자번호 정산을 시도하거나 한 학원 계정의 강사별 분리 정산을 기대한다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://talingtutorguide.oopy.io/27041f37-bd7f-8079-9a69-f6a7500e54c2",
+      "source_human_owner": "강사·학원",
+      "source_resolution_evidence": "실제 수취인과 귀속 단위 일치",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "T-28",
+      "platform": "탈잉",
+      "stage": "정산 후 환불",
+      "condition": "이미 정산된 레슨을 뒤늦게 환불하면서 해당 건 수강료만 되돌리려 한다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://talingtutorguide.oopy.io/payment",
+      "source_human_owner": "강사·탈잉",
+      "source_resolution_evidence": "반환 및 정산 조정 결과 대조",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "T-29",
+      "platform": "탈잉",
+      "stage": "정산 차액",
+      "condition": "매출 총액과 통장 입금액 차이를 미지급으로 오판한다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://talingtutorguide.oopy.io/commission",
+      "source_human_owner": "강사·탈잉",
+      "source_resolution_evidence": "공제 후 금액과 실입금액 일치",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "T-30",
+      "platform": "탈잉",
+      "stage": "클래스 폐쇄",
+      "condition": "심사를 받은 클래스의 삭제 메뉴를 찾을 수 없다. 센터를 통해 삭제한 뒤에는 복원할 수 없다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://talingtutorguide.oopy.io/27041f37-bd7f-80eb-8a19-f9e53d134339",
+      "source_human_owner": "강사·탈잉",
+      "source_resolution_evidence": "요청한 클래스만 삭제되었는지 확인",
+      "scope": "core",
+      "policy_ids": [
+        "EP02",
+        "EP10"
+      ],
+      "reason": "등록에 필요한 공식 조건/직접 삭제 경로; 정산 자료를 대행 수집하지 않음"
+    },
+    {
+      "source_id": "S-01",
+      "platform": "숨고",
+      "stage": "가입·인증",
+      "condition": "타인 명의 휴대폰으로 고수 가입이 막힌다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://help.soomgo.com/hc/ko/articles/17993542523673",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "강사 계정에 본인인증 완료가 표시된다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP03",
+        "EP10"
+      ],
+      "reason": "계정·인증·전문가 자격: 직접 절차 또는 정확 계정 확인"
+    },
+    {
+      "source_id": "S-02",
+      "platform": "숨고",
+      "stage": "계정 복구",
+      "condition": "이메일·간편가입 수단을 혼동해 기존 프로필이 보이지 않는다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://help.soomgo.com/hc/ko/articles/115007692808",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "기존 프로필과 거래 내역이 함께 보인다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP03",
+        "EP10"
+      ],
+      "reason": "계정·인증·전문가 자격: 직접 절차 또는 정확 계정 확인"
+    },
+    {
+      "source_id": "S-03",
+      "platform": "숨고",
+      "stage": "계정 복구",
+      "condition": "다른 계정으로 로그인한 뒤 기존 캐시가 사라진 것으로 오인한다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://help.soomgo.com/hc/ko/articles/17762517103129",
+      "source_human_owner": "강사·플랫폼",
+      "source_resolution_evidence": "기존 계정 잔액 또는 환불 진행 결과가 확인된다.",
+      "scope": "conditional",
+      "policy_ids": [
+        "EP03",
+        "EP10"
+      ],
+      "reason": "계정 통합/다른 계정 캐시 문제는 정확 계정 식별의 참고; 통합·캐시 관리는 범위 외"
+    },
+    {
+      "source_id": "S-04",
+      "platform": "숨고",
+      "stage": "서비스 등록",
+      "condition": "예전 숨고 마켓에서 레슨을 신규 등록하거나 수정하려 해도 메뉴가 없다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://help.soomgo.com/hc/ko/articles/57403109705497",
+      "source_human_owner": "불필요",
+      "source_resolution_evidence": "신규 모집은 현행 고수 프로필과 요청서에서 진행한다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP02"
+      ],
+      "reason": "지원/한도/변경 제한: 허용된 업무만 준비"
+    },
+    {
+      "source_id": "S-05",
+      "platform": "숨고",
+      "stage": "예약 방식",
+      "condition": "바로예약에서 피아노·보컬 레슨을 찾을 수 없다. 출시 공지에는 두 분야가 없다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://help.soomgo.com/hc/ko/articles/63623027468569",
+      "source_human_owner": "플랫폼",
+      "source_resolution_evidence": "대상 서비스에 실제 포함되는지 확인하고 이용 가능한 모집 경로를 정한다.",
+      "scope": "conditional",
+      "policy_ids": [
+        "EP02",
+        "EP10"
+      ],
+      "reason": "운영 중지/재활성/일정은 별도 효과·등록 선행 조건일 때만 검토; 학생 예약 운영은 제외"
+    },
+    {
+      "source_id": "S-06",
+      "platform": "숨고",
+      "stage": "요청 수신",
+      "condition": "요청이 전혀 없거나 너무 먼 곳만 온다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://help.soomgo.com/hc/ko/articles/360039595871",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "저장된 활동 범위가 의도와 맞는다. 신규 요청 발생 시 일치 여부를 확인한다.",
+      "scope": "conditional",
+      "policy_ids": [
+        "EP02",
+        "EP10"
+      ],
+      "reason": "운영 중지/재활성/일정은 별도 효과·등록 선행 조건일 때만 검토; 학생 예약 운영은 제외"
+    },
+    {
+      "source_id": "S-07",
+      "platform": "숨고",
+      "stage": "프로필 심사",
+      "condition": "활동명·프로필 정보 문제로 증빙을 요청받거나 노출이 제한된다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://help.soomgo.com/hc/ko/articles/63393300063257",
+      "source_human_owner": "강사·플랫폼",
+      "source_resolution_evidence": "처리 사유와 공개·제한 상태를 확인한다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP01",
+        "EP08",
+        "EP10"
+      ],
+      "reason": "프로필 증빙 보완과 외부 제한 상태 관측/직접 절차 구별."
+    },
+    {
+      "source_id": "S-08",
+      "platform": "숨고",
+      "stage": "기본 견적",
+      "condition": "학생에게 보낼 견적 예상금액이 비었거나 1,000원 미만이라 발송이 막힌다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://help.soomgo.com/hc/ko/articles/360045392831",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "금액란이 정책과 합의된 단위에 맞고 발송 가능 상태다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "S-09",
+      "platform": "숨고",
+      "stage": "기본 견적",
+      "condition": "가용 캐시가 요청별 발송 비용보다 적어 견적이 나가지 않는다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://help.soomgo.com/hc/ko/articles/360045392831",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "선택한 경우에만 충전되고 가용 잔액이 갱신된다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "S-10",
+      "platform": "숨고",
+      "stage": "기본 견적",
+      "condition": "학생 요청서 발행 후 48시간이 지나 이미 마감됐다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://help.soomgo.com/hc/ko/articles/360045392831",
+      "source_human_owner": "불필요",
+      "source_resolution_evidence": "마감 건으로 표시되고 발송·차감이 추가되지 않는다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "S-11",
+      "platform": "숨고",
+      "stage": "기본 견적",
+      "condition": "여러 고수가 먼저 견적을 보내 48시간 전에도 요청이 닫힌다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://help.soomgo.com/hc/ko/articles/360045392831",
+      "source_human_owner": "불필요",
+      "source_resolution_evidence": "해당 요청의 견적 마감 상태가 기록된다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "S-12",
+      "platform": "숨고",
+      "stage": "기본 견적",
+      "condition": "강사가 작성 중 학생이 견적 받기를 중단했다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://help.soomgo.com/hc/ko/articles/360045392831",
+      "source_human_owner": "불필요",
+      "source_resolution_evidence": "마감한 학생에게 재발송하지 않는다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "S-13",
+      "platform": "숨고",
+      "stage": "기본 견적",
+      "condition": "같은 계정의 필수인증 대상 서비스 사업자등록증 검수·반려 때문에 레슨 견적까지 막힌다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://help.soomgo.com/hc/ko/articles/360045392831",
+      "source_human_owner": "강사·플랫폼",
+      "source_resolution_evidence": "필수인증 승인과 레슨 견적 발송 가능 상태가 확인된다.",
+      "scope": "conditional",
+      "policy_ids": [
+        "EP03",
+        "EP10"
+      ],
+      "reason": "별도 서비스 인증/정산 명의는 실제 등록 필수 조건인 경우만 직접 안내; 견적·정산 대행 제외"
+    },
+    {
+      "source_id": "S-14",
+      "platform": "숨고",
+      "stage": "스마트견적",
+      "condition": "너무 넓은 조건으로 원치 않는 지역·조건의 요청에 유료 견적이 발송된다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://help.soomgo.com/hc/ko/articles/360053164232",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "설정 저장 후 다음 발송 대상과 비용이 결정 범위 안에 든다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "S-15",
+      "platform": "숨고",
+      "stage": "스마트견적",
+      "condition": "하루 예산을 모두 써서 조건에 맞는 요청에도 더 이상 자동 발송되지 않는다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://help.soomgo.com/hc/ko/articles/360053164232",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "예산 소진 사유와 이후 적용할 한도가 확인된다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "S-16",
+      "platform": "숨고",
+      "stage": "견적 보상",
+      "condition": "답장이 없으니 견적비가 돌아올 것으로 기대했지만 학생이 이미 프로필을 열어봤다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://help.soomgo.com/hc/ko/articles/360044939572",
+      "source_human_owner": "플랫폼",
+      "source_resolution_evidence": "보상 요건 또는 지급된 보너스캐시가 일치한다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "S-17",
+      "platform": "숨고",
+      "stage": "캐시 관리",
+      "condition": "보너스캐시가 마지막 견적 발송 후 60일이 지나 소멸해 잔액이 줄었다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://help.soomgo.com/hc/ko/articles/360045383571",
+      "source_human_owner": "불필요",
+      "source_resolution_evidence": "만료·견적비 지출·보상 중 어떤 내역인지 식별한다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "S-18",
+      "platform": "숨고",
+      "stage": "상담",
+      "condition": "다른 학생에게 수강료·연주 영상·개인정보를 잘못 보내고 메시지를 회수하려 한다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://help.soomgo.com/hc/ko/articles/17762298192921",
+      "source_human_owner": "강사·플랫폼",
+      "source_resolution_evidence": "정정이 필요한 대상과 공식 문의 결과를 확인한다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "S-19",
+      "platform": "숨고",
+      "stage": "숨고페이 변경",
+      "condition": "거래진행 중에 수강료 또는 진행일을 직접 변경할 수 없다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://help.soomgo.com/hc/ko/articles/4406357539353",
+      "source_human_owner": "강사·학생",
+      "source_resolution_evidence": "기존 거래 상태와 새 거래 조건·결제 건수를 확인한다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "S-20",
+      "platform": "숨고",
+      "stage": "숨고페이 환불",
+      "condition": "거래확정 전 일부 회차만 돌려주려는데 거래취소 버튼은 전액 환불이다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://help.soomgo.com/hc/ko/articles/4406352997657",
+      "source_human_owner": "강사·학생",
+      "source_resolution_evidence": "합의 금액과 실제 환불·잔여 거래 금액이 일치한다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "S-21",
+      "platform": "숨고",
+      "stage": "숨고페이 환불",
+      "condition": "결제 후 3시간이 지나 학생의 직접 취소 경로가 달라진다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://help.soomgo.com/hc/ko/articles/4406357539353",
+      "source_human_owner": "강사·학생",
+      "source_resolution_evidence": "거래 상세에서 취소 접수·완료 상태를 확인한다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "S-22",
+      "platform": "숨고",
+      "stage": "숨고페이 환불",
+      "condition": "거래는 취소됐지만 카드 이용내역에 환불이 아직 나타나지 않는다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://help.soomgo.com/hc/ko/articles/4406352997657",
+      "source_human_owner": "카드사·플랫폼",
+      "source_resolution_evidence": "환불 반영액과 중복 환급 여부를 확인한다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "S-23",
+      "platform": "숨고",
+      "stage": "숨고페이 환불",
+      "condition": "학생이 거래를 확정한 뒤 자동 취소하려 해도 처리되지 않는다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://help.soomgo.com/hc/ko/articles/4406352997657",
+      "source_human_owner": "강사·학생",
+      "source_resolution_evidence": "합의된 금액과 실제 반환 내역이 일치한다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "S-24",
+      "platform": "숨고",
+      "stage": "정산계좌",
+      "condition": "강사 본인인증 이름과 개인 계좌 예금주가 달라 등록되지 않는다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://help.soomgo.com/hc/ko/articles/4406222219161",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "본인 명의 정산계좌가 등록되어 있다.",
+      "scope": "conditional",
+      "policy_ids": [
+        "EP03",
+        "EP10"
+      ],
+      "reason": "별도 서비스 인증/정산 명의는 실제 등록 필수 조건인 경우만 직접 안내; 견적·정산 대행 제외"
+    },
+    {
+      "source_id": "S-25",
+      "platform": "숨고",
+      "stage": "정산 보류",
+      "condition": "학생 확정 후에도 정산정보가 미입력 또는 승인 대기라 지급되지 않는다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://help.soomgo.com/hc/ko/articles/17645404770329",
+      "source_human_owner": "강사·플랫폼",
+      "source_resolution_evidence": "승인 완료와 실제 입금액을 확인한다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "S-26",
+      "platform": "숨고",
+      "stage": "정산 보류",
+      "condition": "수업을 제공했지만 학생이 거래확정을 누르지 않아 미입금 상태다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://help.soomgo.com/hc/ko/articles/360044882992",
+      "source_human_owner": "학생·강사·플랫폼",
+      "source_resolution_evidence": "당사자 또는 운영사 확정 후 실제 정산을 확인한다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "S-27",
+      "platform": "숨고",
+      "stage": "리뷰",
+      "condition": "실거래가 없거나 개인정보·욕설이 포함된 리뷰를 강사가 직접 삭제하려 한다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://help.soomgo.com/hc/ko/articles/4404154552205",
+      "source_human_owner": "강사·플랫폼",
+      "source_resolution_evidence": "해당 리뷰의 처리 결과를 공식 통지에서 확인한다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "S-28",
+      "platform": "숨고",
+      "stage": "리뷰",
+      "condition": "학생이 직접 쓴 리뷰의 수정 기한이 지났거나, 삭제 후 다시 작성하려 한다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://help.soomgo.com/hc/ko/articles/115007919587",
+      "source_human_owner": "학생",
+      "source_resolution_evidence": "작성 경로에 맞는 처리 가능 여부가 확인된다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "S-29",
+      "platform": "숨고",
+      "stage": "자동견적",
+      "condition": "숨고가 발송한 무료 자동견적을 유료 스마트견적으로 보거나 표시 가격을 바꾸려 한다.",
+      "evidence_basis": "공식 안내 기반",
+      "source_url": "https://help.soomgo.com/hc/ko/articles/360044941032",
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "발송 유형·비용·표시 가격이 해당 설정과 일치한다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "C-01",
+      "platform": "공통",
+      "stage": "가입",
+      "condition": "이메일의 앞뒤 공백이나 대소문자 차이로 검증에 실패한다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "불필요",
+      "source_resolution_evidence": "초안의 주소와 확인 화면이 일치한다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP01",
+        "EP03"
+      ],
+      "reason": "가입 입력 형식과 인증 경계 분리. 주소 의미 보존이 확인된 결정적 정규화만 가능."
+    },
+    {
+      "source_id": "C-02",
+      "platform": "공통",
+      "stage": "가입",
+      "condition": "오타가 있는 이메일로 알림을 받을 수 없다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "해당 계정에서 수신과 인증이 확인된다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP01",
+        "EP03",
+        "EP10"
+      ],
+      "reason": "입력 정정과 이미 생성된 계정의 공식 복구를 구별."
+    },
+    {
+      "source_id": "C-03",
+      "platform": "공통",
+      "stage": "가입",
+      "condition": "비밀번호 확인값이 다르거나 관리자 자동완성이 오래된 값을 넣는다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "기존 계정으로 다시 로그인된다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP01",
+        "EP03",
+        "EP10"
+      ],
+      "reason": "확인값 불일치와 실제 인증 실패 구별. 비밀번호 로그/레슨 입력 금지."
+    },
+    {
+      "source_id": "C-04",
+      "platform": "공통",
+      "stage": "가입",
+      "condition": "필수·선택 약관 구분을 놓쳐 진행이 멈춘다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "선택 상태가 의도와 일치하고 다음 단계가 열린다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP02",
+        "EP10"
+      ],
+      "reason": "필수 약관 미동의의 선행 조건 및 사용자 직접 동의. 선택 동의를 강제하지 않음."
+    },
+    {
+      "source_id": "C-05",
+      "platform": "공통",
+      "stage": "가입",
+      "condition": "소셜 로그인에 평소와 다른 계정이 자동 선택되어 빈 프로필로 열린다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "기존 공고와 거래 내역이 함께 보인다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP03",
+        "EP10"
+      ],
+      "reason": "계정·인증·전문가 자격: 직접 절차 또는 정확 계정 확인"
+    },
+    {
+      "source_id": "C-06",
+      "platform": "공통",
+      "stage": "가입",
+      "condition": "인증 문자 미수신·만료·재전송 후 이전 코드 입력으로 막힌다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "서비스 화면에 인증 완료가 남는다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP03",
+        "EP10"
+      ],
+      "reason": "계정·인증·전문가 자격: 직접 절차 또는 정확 계정 확인"
+    },
+    {
+      "source_id": "C-07",
+      "platform": "공통",
+      "stage": "가입",
+      "condition": "통신사·알뜰폰 선택, 개명 전 이름, 외국인 성명 표기로 인증이 거절된다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사·인증기관",
+      "source_resolution_evidence": "공식 명의확인을 통과한다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP03",
+        "EP10"
+      ],
+      "reason": "계정·인증·전문가 자격: 직접 절차 또는 정확 계정 확인"
+    },
+    {
+      "source_id": "C-08",
+      "platform": "공통",
+      "stage": "접근",
+      "condition": "인앱 브라우저에서 인증 앱을 다녀오면 원래 탭이 로그아웃된다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "같은 계정에서 중단한 단계가 열린다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP03",
+        "EP10"
+      ],
+      "reason": "계정·인증·전문가 자격: 직접 절차 또는 정확 계정 확인"
+    },
+    {
+      "source_id": "C-09",
+      "platform": "공통",
+      "stage": "접근",
+      "condition": "추가 인증·사람 확인 화면 또는 이용 제한 안내가 뜬다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사·플랫폼",
+      "source_resolution_evidence": "원래 계정의 권한이 복구된다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP03",
+        "EP10"
+      ],
+      "reason": "계정·인증·전문가 자격: 직접 절차 또는 정확 계정 확인"
+    },
+    {
+      "source_id": "C-10",
+      "platform": "공통",
+      "stage": "가입",
+      "condition": "제출 직후 통신이 끊겨 계정 생성 성공 여부를 모른다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "계정 하나와 미완료 단계가 식별된다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP08"
+      ],
+      "reason": "가입 결과 불명: 동일 요청 확인"
+    },
+    {
+      "source_id": "C-11",
+      "platform": "공통",
+      "stage": "프로필",
+      "condition": "학생용 계정 화면에서 강사 기능을 찾지 못한다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "의도한 계정에 강사 관리 메뉴가 열린다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP03",
+        "EP10"
+      ],
+      "reason": "계정·인증·전문가 자격: 직접 절차 또는 정확 계정 확인"
+    },
+    {
+      "source_id": "C-12",
+      "platform": "공통",
+      "stage": "프로필",
+      "condition": "강사 활동명·학원 브랜드·예금주가 서로 달라 잘못된 자료를 연결한다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "공개 이름과 검증용 원본이 각각 적절한 곳에 저장된다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP01",
+        "EP03",
+        "EP10"
+      ],
+      "reason": "공개 활동명과 검증용 계정/예금주를 구별; 금융 정보 대행은 범위 외."
+    },
+    {
+      "source_id": "C-13",
+      "platform": "공통",
+      "stage": "프로필",
+      "condition": "활동 경력의 연도·졸업 여부·수상 부문이 소개와 증빙에서 다르다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "확인 가능한 경력만 소개에 남는다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP01"
+      ],
+      "reason": "등록 정보·자료의 필수값·의미·규격 보완"
+    },
+    {
+      "source_id": "C-14",
+      "platform": "공통",
+      "stage": "프로필",
+      "condition": "증빙을 올릴 때 공개 포트폴리오 첨부 칸을 잘못 선택한다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "학생 화면에 증빙 원본이나 개인정보가 나타나지 않는다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP01",
+        "EP07",
+        "EP08",
+        "EP11",
+        "EP10"
+      ],
+      "reason": "잘못 선택한 첨부와 실제 노출을 분리, 자동 외부 삭제/원본 파기 금지."
+    },
+    {
+      "source_id": "C-15",
+      "platform": "공통",
+      "stage": "공고",
+      "condition": "연주 대행·음원 제작 카테고리에 보컬·작곡 레슨을 올린다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "학생이 해당 레슨 분류에서 찾을 수 있다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP01"
+      ],
+      "reason": "등록 정보·자료의 필수값·의미·규격 보완"
+    },
+    {
+      "source_id": "C-16",
+      "platform": "공통",
+      "stage": "공고",
+      "condition": "입시반·취미반, 어린이·성인, 개인·그룹 조건이 제목과 옵션에서 다르다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "학생이 보는 세 위치의 조건이 일치한다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP01"
+      ],
+      "reason": "등록 정보·자료의 필수값·의미·규격 보완"
+    },
+    {
+      "source_id": "C-17",
+      "platform": "공통",
+      "stage": "공고",
+      "condition": "월 4회 20만 원을 회당 20만 원으로, 2인 총액을 1인 가격으로 입력한다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "동일 인원·회차 기준으로 학생 결제 예상액과 일치한다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP01"
+      ],
+      "reason": "등록 정보·자료의 필수값·의미·규격 보완"
+    },
+    {
+      "source_id": "C-18",
+      "platform": "공통",
+      "stage": "공고",
+      "condition": "체험가가 정규반 가격으로 노출되거나 부가 비용이 중복된다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "학생이 선택한 조건으로 총액을 재현할 수 있다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP01"
+      ],
+      "reason": "등록 정보·자료의 필수값·의미·규격 보완"
+    },
+    {
+      "source_id": "C-19",
+      "platform": "공통",
+      "stage": "공고",
+      "condition": "50분 4회 수업이 60분 1회로 보이거나 보강 포함 여부가 불명확하다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "공개 설명, 옵션, 안내문에서 동일하게 읽힌다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP01"
+      ],
+      "reason": "등록 정보·자료의 필수값·의미·규격 보완"
+    },
+    {
+      "source_id": "C-20",
+      "platform": "공통",
+      "stage": "공고",
+      "condition": "학생 방문·강사 출강이 뒤바뀌고 다른 지역 요청이 들어온다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "학생 기준 장소와 별도 이동비가 맞는다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP01"
+      ],
+      "reason": "등록 정보·자료의 필수값·의미·규격 보완"
+    },
+    {
+      "source_id": "C-21",
+      "platform": "공통",
+      "stage": "공고",
+      "condition": "악기 대여 여부, DAW 버전, 오디오 인터페이스 필요 여부가 누락된다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "첫 수업 전 필요한 준비물과 부담 주체가 명시된다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP01"
+      ],
+      "reason": "등록 정보·자료의 필수값·의미·규격 보완"
+    },
+    {
+      "source_id": "C-22",
+      "platform": "공통",
+      "stage": "공고",
+      "condition": "붙여넣기로 끝 문단이 잘리거나 접힌 필수 항목 때문에 제출을 못 한다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "불필요",
+      "source_resolution_evidence": "초안이 필드 제한을 통과하고 핵심 조건이 남는다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP01"
+      ],
+      "reason": "등록 정보·자료의 필수값·의미·규격 보완"
+    },
+    {
+      "source_id": "C-23",
+      "platform": "공통",
+      "stage": "미디어",
+      "condition": "용량·확장자·가로세로 비율 오류로 사진 업로드가 실패하거나 인물이 잘린다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "불필요",
+      "source_resolution_evidence": "사본이 열리고 썸네일에서 강사와 악기가 보인다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP01",
+        "EP07",
+        "EP08"
+      ],
+      "reason": "내부 미디어 변환/첨부 실패와 실제 외부 업로드 시도 후 실패/불명 구별."
+    },
+    {
+      "source_id": "C-24",
+      "platform": "공통",
+      "stage": "미디어",
+      "condition": "연주 샘플이 무음이거나 비공개 링크여서 학생만 재생에 실패한다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "학생 권한으로 영상과 소리가 재생된다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP01"
+      ],
+      "reason": "등록 정보·자료의 필수값·의미·규격 보완"
+    },
+    {
+      "source_id": "C-25",
+      "platform": "공통",
+      "stage": "미디어",
+      "condition": "학생 얼굴·미성년자 이름·연락처·연습실 출입번호가 공개 자료에 들어간다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사·학생/보호자",
+      "source_resolution_evidence": "허락된 버전만 게시되고 기존 노출본도 점검된다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP01",
+        "EP07",
+        "EP08",
+        "EP11",
+        "EP10"
+      ],
+      "reason": "권리 미확인 자료의 사전 차단과 실제 공개 이후 대응 구별; 사용자 정정/공식 조치."
+    },
+    {
+      "source_id": "C-26",
+      "platform": "공통",
+      "stage": "미디어",
+      "condition": "커버곡 음원, 구매 악보, 제3자 연주 영상의 배포 범위를 알 수 없다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사·권리자",
+      "source_resolution_evidence": "사용 자료와 허가 범위가 연결된다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP01"
+      ],
+      "reason": "등록 정보·자료의 필수값·의미·규격 보완"
+    },
+    {
+      "source_id": "C-27",
+      "platform": "공통",
+      "stage": "저장·게시",
+      "condition": "모바일 초안이 PC의 최신 수정본을 덮어쓴다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "최종 미리보기가 선택한 버전과 일치한다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP04",
+        "EP08"
+      ],
+      "reason": "저장 충돌·응답/세션 유실: 기존 입력 보호 및 명령 결과 확인"
+    },
+    {
+      "source_id": "C-28",
+      "platform": "공통",
+      "stage": "저장·게시",
+      "condition": "세션 만료로 본문·첨부 일부가 사라진다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "다시 열어 본문·가격·첨부가 모두 유지된다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP03",
+        "EP04",
+        "EP08",
+        "EP11"
+      ],
+      "reason": "세션 만료와 저장 불명·입력 유실을 독립 판단. 유효 저장값 보호, 미저장 로컬 복구 보장 없음."
+    },
+    {
+      "source_id": "C-29",
+      "platform": "공통",
+      "stage": "저장·게시",
+      "condition": "게시 버튼을 두 번 누르거나 타임아웃 후 재시도해 공고가 중복된다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사·플랫폼",
+      "source_resolution_evidence": "활성 공고와 각 신청의 귀속이 확인된다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP07",
+        "EP08"
+      ],
+      "reason": "접수·반려·저장·공개 효과를 분리하고 중복 방지"
+    },
+    {
+      "source_id": "C-30",
+      "platform": "공통",
+      "stage": "저장·게시",
+      "condition": "강사 미리보기에서는 보이지만 학생에게는 검색·신청이 안 된다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "플랫폼",
+      "source_resolution_evidence": "학생이 의도한 조건에서 공고를 열고 신청 단계까지 간다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP02",
+        "EP07",
+        "EP08"
+      ],
+      "reason": "미리보기/제출/공개/신청 활성은 별도. 요청한 목표의 증거 부족만 불명, 신청 업무 대행 제외."
+    },
+    {
+      "source_id": "C-31",
+      "platform": "공통",
+      "stage": "문의",
+      "condition": "이전 학생 이름·지역·가격이 남은 복사 답장을 다른 학생에게 보낸다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "올바른 상대가 올바른 안내를 받았음을 확인한다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "C-32",
+      "platform": "공통",
+      "stage": "문의",
+      "condition": "푸시가 꺼져 신규 문의·신청 확인을 놓치거나 알림만 중복 수신한다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "수신함 상태와 미처리 목록이 일치한다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "C-33",
+      "platform": "공통",
+      "stage": "문의",
+      "condition": "학생이 레슨을 원하지만 악기·목표·오디션 날짜가 불분명하다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "학생·강사",
+      "source_resolution_evidence": "두 사람이 같은 목표와 제공 범위를 확인한다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "C-34",
+      "platform": "공통",
+      "stage": "예약",
+      "condition": "한 강사의 대면·온라인 수업 또는 다른 플랫폼 예약이 같은 시간에 잡힌다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사·학생",
+      "source_resolution_evidence": "각 플랫폼과 강사 일정에서 충돌이 해소된다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "C-35",
+      "platform": "공통",
+      "stage": "예약",
+      "condition": "반복 수업이 공휴일·휴강일·월말을 잘못 포함하거나 시간대가 달라진다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사·학생",
+      "source_resolution_evidence": "첫 회·마지막 회·예외일이 양쪽 일정에서 일치한다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "C-36",
+      "platform": "공통",
+      "stage": "예약",
+      "condition": "마지막 한 자리에 동시 신청이 들어와 정원을 넘긴다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사·플랫폼·학생",
+      "source_resolution_evidence": "확정 인원이 정원 이내이고 결제와 예약이 일치한다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "C-37",
+      "platform": "공통",
+      "stage": "결제",
+      "condition": "학생은 카드 승인 알림을 받았지만 강사 화면에는 주문이 없다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "학생·플랫폼/결제사",
+      "source_resolution_evidence": "유효한 주문 한 건 또는 승인 취소가 확인된다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "C-38",
+      "platform": "공통",
+      "stage": "결제",
+      "condition": "견적이나 결제 링크 금액을 바꿨는데 이전 링크가 계속 전달된다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사·학생",
+      "source_resolution_evidence": "유효한 청구 한 건의 조건이 합의와 일치한다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "C-39",
+      "platform": "공통",
+      "stage": "결제",
+      "condition": "결제 실패를 재시도한 뒤 같은 회차가 두 번 청구된다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "학생·강사·결제사",
+      "source_resolution_evidence": "학생의 결제수단과 강사 주문에 한 건만 유효하다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "C-40",
+      "platform": "공통",
+      "stage": "수업 준비",
+      "condition": "화상회의 링크가 만료됐거나 학생에게 접근 권한이 없다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사·학생",
+      "source_resolution_evidence": "수업 시간에 두 사람이 같은 방에 접속한다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "C-41",
+      "platform": "공통",
+      "stage": "수업 진행",
+      "condition": "화상 레슨에서 말소리는 들리지만 반주·악기음이 끊기거나 지연된다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사·학생",
+      "source_resolution_evidence": "상대가 말소리와 악기음을 모두 듣고 수업 진행이 가능하다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "C-42",
+      "platform": "공통",
+      "stage": "수업 진행",
+      "condition": "연습실이 이중 예약되거나 대여 악기·케이블이 현장에 없다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사·시설·학생",
+      "source_resolution_evidence": "사용 가능한 장소·장비와 학생 동의가 확보된다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "C-43",
+      "platform": "공통",
+      "stage": "수업 진행",
+      "condition": "강사·학생 중 한쪽만 출석을 주장하거나 노쇼 원인을 다르게 설명한다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사·학생",
+      "source_resolution_evidence": "출석·보강·취소 처리 결과가 양쪽 기록에 일치한다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "C-44",
+      "platform": "공통",
+      "stage": "수업 진행",
+      "condition": "4회권 중 보강·지각·결석을 중복 차감해 잔여 횟수가 틀린다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사·학생",
+      "source_resolution_evidence": "사용 횟수와 잔여 횟수의 합이 계약과 일치한다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "C-45",
+      "platform": "공통",
+      "stage": "자료 전달",
+      "condition": "학생에게 다른 사람의 녹음·과제·상세 피드백 파일이 전달된다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "올바른 학생만 올바른 자료를 열 수 있다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "C-46",
+      "platform": "공통",
+      "stage": "취소·환불",
+      "condition": "시간 변경이 채팅에서만 합의되어 플랫폼에는 기존 수업이 남는다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사·학생",
+      "source_resolution_evidence": "플랫폼과 양측 달력이 동일한 회차를 가리킨다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "C-47",
+      "platform": "공통",
+      "stage": "취소·환불",
+      "condition": "4회 중 2회 수강 뒤 전액·부분 환불 계산이 서로 다르다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사·학생·플랫폼",
+      "source_resolution_evidence": "확정액, 실제 환불, 남은 회차가 모두 일치한다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "C-48",
+      "platform": "공통",
+      "stage": "취소·환불",
+      "condition": "취소 요청 접수만 보고 환불 완료로 처리한다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "플랫폼/결제사·학생",
+      "source_resolution_evidence": "결제수단 반영과 주문·정산 내역이 맞는다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "C-49",
+      "platform": "공통",
+      "stage": "평가·분쟁",
+      "condition": "낮은 평점, 사실과 다른 후기, 개인정보가 담긴 리뷰를 같은 방식으로 처리한다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사·플랫폼",
+      "source_resolution_evidence": "답글 게시 또는 신고 처리 결과가 남는다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "C-50",
+      "platform": "공통",
+      "stage": "평가·분쟁",
+      "condition": "학생에게 추가 레슨·입시 합격을 보장했다는 주장과 강사 기록이 다르다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사·학생·플랫폼",
+      "source_resolution_evidence": "합의 내용·이행 여부 또는 공식 처리 결과가 확인된다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "C-51",
+      "platform": "공통",
+      "stage": "정산",
+      "condition": "총매출과 실입금 차이를 전부 누락으로 판단한다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사·플랫폼",
+      "source_resolution_evidence": "주문별 합계와 지급 명세, 통장 입금이 맞는다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "C-52",
+      "platform": "공통",
+      "stage": "정산",
+      "condition": "매출일·구매확정일·정산 신청일·실입금일을 섞어 누락으로 오인한다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "플랫폼·은행",
+      "source_resolution_evidence": "지급 차수와 실입금일 또는 보류 사유가 확인된다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "C-53",
+      "platform": "공통",
+      "stage": "정산",
+      "condition": "계좌 변경 직후 이전 명의·계좌로 지급될까 봐 동일 금액을 재신청한다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사·플랫폼·은행",
+      "source_resolution_evidence": "승인된 수취 계좌와 입금 내역이 일치한다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    },
+    {
+      "source_id": "C-54",
+      "platform": "공통",
+      "stage": "리뷰·재등록",
+      "condition": "지난달 가격·휴강일·모집 마감 조건이 남은 공고를 다시 공개한다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "학생 화면에 최신 조건과 신청 가능한 일정만 보인다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP01",
+        "EP05",
+        "EP07",
+        "EP08"
+      ],
+      "reason": "준비 전 오래된 값은 재검증, 이미 수락/공개된 값의 수정은 새 업무; 승인 고정값을 자동 변경하지 않음."
+    },
+    {
+      "source_id": "C-55",
+      "platform": "공통",
+      "stage": "운영 종료",
+      "condition": "휴업·탈퇴 전에 남은 학생, 미정산금, 유료 자동 설정을 놓친다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사·학생·플랫폼",
+      "source_resolution_evidence": "잔여 의무와 예정 지출이 해소되고 정산 증빙을 확보한다.",
+      "scope": "conditional",
+      "policy_ids": [
+        "EP11",
+        "EP10"
+      ],
+      "reason": "탈퇴/휴업 시 외부 직접 처리 안내 가능; 남은 수업·정산·유료 기능 관리는 제외"
+    },
+    {
+      "source_id": "C-56",
+      "platform": "공통",
+      "stage": "기술 장애",
+      "condition": "점검·일시 오류 또는 화면 개편 후 제출 버튼 위치나 필드 의미가 바뀐다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사·플랫폼",
+      "source_resolution_evidence": "복구 후 실제 상태를 조회하고 정확한 대상에서 이어간다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP02",
+        "EP05",
+        "EP06",
+        "EP07",
+        "EP08",
+        "EP12"
+      ],
+      "reason": "실행 전 화면/규칙 변경 시 재검증, 시도 후 불명은 확인. 기본 재시도 0, 안전한 새 업무만 허용."
+    },
+    {
+      "source_id": "C-57",
+      "platform": "공통",
+      "stage": "계정 보안",
+      "condition": "강사가 보낸 적 없는 견적·메시지 또는 계좌 변경을 발견한다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사·플랫폼",
+      "source_resolution_evidence": "본인 접근이 회복되고 의심 거래가 확인·처리된다.",
+      "scope": "core",
+      "policy_ids": [
+        "EP11",
+        "EP12"
+      ],
+      "reason": "사칭·비인가 계정 효과: 접근 차단과 공식 보호 조치"
+    },
+    {
+      "source_id": "C-58",
+      "platform": "공통",
+      "stage": "요청 품질",
+      "condition": "문의가 없는데 미노출·수요 부족·지역 설정 오류의 원인이 구분되지 않는다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사",
+      "source_resolution_evidence": "오류가 있던 단계가 복구되거나 유입 원인이 미확인으로 기록된다.",
+      "scope": "conditional",
+      "policy_ids": [
+        "EP02",
+        "EP08",
+        "EP10"
+      ],
+      "reason": "문의 없음은 오류 증거 아님. 허용된 등록물 상태·지역 설정 조회만; 수요/성과 추정 금지."
+    },
+    {
+      "source_id": "C-59",
+      "platform": "공통",
+      "stage": "현장 대응",
+      "condition": "방문레슨 장소가 다르거나 현장에서 강사·학생의 안전 우려가 제기된다.",
+      "evidence_basis": "현장 검증 후보",
+      "source_url": null,
+      "source_human_owner": "강사·학생/보호자",
+      "source_resolution_evidence": "당사자 안전과 후속 예약·비용 처리 여부가 확인된다.",
+      "scope": "outside",
+      "policy_ids": [],
+      "reason": "상담·수업·주문·결제·정산·자료 전달 등 등록 관리 외 업무"
+    }
+  ],
+  "checks": {
+    "all_cases_once": true,
+    "unknown_policy_ids": [],
+    "outside_no_policy": true,
+    "scoped_has_policy": true
+  },
+  "limits": "R02 94건 공식 안내 도출/59건 현장 검증 후보의 분류 작업. 크몽·탈잉·숨고와 공통만 포함, 다른 네 플랫폼 특수 오류 조사 미완료. 직접·조건부 사례가 실제 지원/실행/발생률을 증명하지 않는다.",
+  "semantic_review": {
+    "ref": "2c118409931e91aa921a21c1dad9eeb5a9479a1b",
+    "method": "82개 직접/조건부 사례의 조건을 정책 의미와 대조하여 다단계·독립 상태·공개 위험·직접 인증·새 업무 경계 보완. 71개 제외 사례는 범위 분류 유지. 동일 정책 IDs는 동시에 무조건 실행하는 규칙이 아니라 조건별 적용 후보.",
+    "changed_ids": [
+      "K-06",
+      "K-18",
+      "K-19",
+      "T-05",
+      "T-06",
+      "T-09",
+      "T-11",
+      "S-07",
+      "C-01",
+      "C-02",
+      "C-03",
+      "C-04",
+      "C-12",
+      "C-23",
+      "C-28",
+      "C-30",
+      "C-54",
+      "C-56",
+      "K-11",
+      "C-14",
+      "C-25",
+      "K-15",
+      "K-20",
+      "T-12",
+      "T-21",
+      "T-22",
+      "K-34",
+      "C-58"
+    ],
+    "limitations": "원문에 여러 상황이 포함된 행은 조건별 정책 후보 목록과 설명으로 구별. 현장 오류 재현과 공식 출처 최신성 확인 아님."
+  }
+}

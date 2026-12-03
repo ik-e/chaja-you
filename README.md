@@ -2,13 +2,13 @@
 
 음악 레슨 강사가 여러 플랫폼에서 같은 레슨 정보를 준비·등록·관리하는 반복 업무를 지원하는 서비스입니다.
 
-**현재 작업은 [CURRENT](CURRENT.md#현행-작업-참조)에서 시작합니다.** 기획·공통 설계·상세 검토 기준선·평가·개발환경·제출 준비의 정확한 원본과 적용 상태를 확인할 수 있습니다. 현행 참조와 main의 마지막 운영 반영 상태를 구별하며 최종 승인·실제 외부 실행은 별도입니다.
+| 목적 | 시작할 곳 |
+| --- | --- |
+| 프로젝트를 이해하거나 검토·피드백하기 | [사람 작업 공간](docs/human/README.md) — 목적별 대표 문서 |
+| 현재 개발 기준·실행 범위 확인하기 | [CURRENT](CURRENT.md#현행-작업-참조) — 기획·설계·평가·개발·제출의 고정 참조 및 적용 상태 |
+| AI·팀원 작업 시작하기 | [AGENTS](AGENTS.md) · [TASK](TASK.md) · [작업 정보 선택 원장](docs/design/lesson-registration/WORK-CONTEXT.json) — 활성 작업에 필요한 정보만 |
 
-- [프로젝트 목적](PROJECT.md) · [평가 기준](EVAL.md) · [작업 계약](TASK.md) · [AI 작업 지침](AGENTS.md)
-- [사람 작업 공간](docs/human/README.md) · [전체 문서 안내](docs/README.md) · [AI 정본](docs/artifacts/README.md) · [ADR](docs/adr/README.md)
-- [제품 작업 공간](product/lesson-registration/README.md) (기존 구현 재현 및 후속 전환 참조) · [팀 헌장](docs/charter/팀_헌장.md)
-- [제출 준비·실제 제출 상태](docs/submissions/README.md) · [Step 1](docs/step1/README.md) · [Step 2](docs/step2/README.md) · [Step 3](docs/step3/README.md) · [Step 4](docs/step4/README.md)
-- [과거 제품과 실험](docs/archive/README.md) · [이전 PROJECT](https://github.com/ik-e/chaja-you/blob/61c99e845dde2aaa299dbdbe5577b478bc75c3e0/PROJECT.md) · [Discord 도구](docs/discord/Discord_읽기_검색_도구.md)
+[전체 문서 안내](docs/README.md)는 운영·구현·상세 근거를 찾기 위한 목차입니다. 모든 문서를 순서대로 읽을 필요는 없습니다. 현행 설계 참조와 main의 마지막 운영 반영 상태, 실제 외부 실행 및 최종 승인은 구별합니다.
 
 ## 프로젝션 생성
 

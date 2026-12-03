@@ -1,0 +1,315 @@
+{
+  "id": "R01-INDEPENDENT-FIXTURE-BOUNDARY-V0.2",
+  "status": "mock_read_snapshot_only",
+  "base": "0b6358645bc6c6e900823f0032948122bc31d8c3",
+  "sources": [
+    {
+      "file": "r02-nine-fixture.json",
+      "blob": "d8fbd3035ea5e8be7b727803248f8a2e5f849342"
+    },
+    {
+      "file": "r02-nine-validation.js",
+      "blob": "6c70b1bf88aad9efeb437a5e6be7f683ebfd3417"
+    },
+    {
+      "file": "r02-nine-data-dictionary.json",
+      "blob": "89ca953230cd82261fe738e82293ad7887914236"
+    },
+    {
+      "file": "r02-nine-json-schemas.json",
+      "blob": "33c62763b85a9c66d15efa9a5a74e055e1d87595"
+    },
+    {
+      "file": "r02-nine-platform-trace.json",
+      "blob": "beaa007a7785b6fa5bc695f59a83c0bf4c9723b4"
+    },
+    {
+      "file": "r02-nine-story-work-trace.json",
+      "blob": "76769551dfe009bf8a1817544f715ff736d40171"
+    },
+    {
+      "file": "r02-nine-schema.sql",
+      "blob": "339222fa211ef082d4e7c0534e9e997debfbd524"
+    },
+    {
+      "file": "r02-nine-team-cross-counterexamples.js",
+      "blob": "5457417ba68ae46c9371ea141b73f5a3dff17e4f"
+    }
+  ],
+  "checks": [
+    {
+      "id": "D09",
+      "pass": true
+    },
+    {
+      "id": "D10",
+      "pass": true
+    }
+  ],
+  "results": [
+    {
+      "id": "X01",
+      "name": "access target not in verified account/work scope",
+      "expected_accept": false,
+      "old_snapshot_accept": true,
+      "new_guard_accept": false,
+      "errors": [
+        {
+          "code": "ACCESS_TARGET_SCOPE",
+          "detail": "00000000-0000-4000-8000-000000000901"
+        },
+        {
+          "code": "ACCESS_MISSING_TARGET",
+          "detail": "00000000-0000-4000-8000-000000000008"
+        },
+        {
+          "code": "APPLIED_PROOF_CHAIN",
+          "detail": "00000000-0000-4000-8000-000000000011"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "X02",
+      "name": "goal judgment evidence explicitly points to wrong target",
+      "expected_accept": false,
+      "old_snapshot_accept": true,
+      "new_guard_accept": false,
+      "errors": [
+        {
+          "code": "JUDGMENT_TARGET_SCOPE",
+          "detail": "00000000-0000-4000-8000-000000000007"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "X03",
+      "name": "unqualified user report with no independent observation proofs updates APPLIED",
+      "expected_accept": false,
+      "old_snapshot_accept": true,
+      "new_guard_accept": false,
+      "errors": [
+        {
+          "code": "JUDGMENT_TARGET_SCOPE",
+          "detail": "00000000-0000-4000-8000-000000000007"
+        },
+        {
+          "code": "APPLIED_OBSERVATION_SCOPE",
+          "detail": "00000000-0000-4000-8000-000000000002:/listing/title:obs.title"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "X04",
+      "name": "mock proofs used to present ACTUAL account/work/access",
+      "expected_accept": false,
+      "old_snapshot_accept": true,
+      "new_guard_accept": false,
+      "errors": [
+        {
+          "code": "IDENTITY_ENV_SCOPE",
+          "detail": "00000000-0000-4000-8000-000000000004"
+        },
+        {
+          "code": "TARGET_IDENTITY_ENV_SCOPE",
+          "detail": "00000000-0000-4000-8000-000000000005"
+        },
+        {
+          "code": "ACCESS_ACCOUNT_ENV",
+          "detail": "00000000-0000-4000-8000-000000000008"
+        },
+        {
+          "code": "WORK_ENV",
+          "detail": "00000000-0000-4000-8000-000000000006"
+        },
+        {
+          "code": "JUDGMENT_TARGET_SCOPE",
+          "detail": "00000000-0000-4000-8000-000000000007"
+        },
+        {
+          "code": "APPLIED_OBSERVATION_SCOPE",
+          "detail": "00000000-0000-4000-8000-000000000002:/listing/title:obs.title"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "X05",
+      "name": "unrelated SNS consent used for exact access scope",
+      "expected_accept": false,
+      "old_snapshot_accept": true,
+      "new_guard_accept": false,
+      "errors": [
+        {
+          "code": "SNS_REUSE_HOLD",
+          "detail": "inactive; exact consent verification not represented"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "X06",
+      "name": "exclusive target observation copied to another never-linked lesson",
+      "expected_accept": false,
+      "old_snapshot_accept": true,
+      "new_guard_accept": false,
+      "errors": [
+        {
+          "code": "APPLIED_BINDING_HOLD",
+          "detail": "00000000-0000-4000-8000-000000000907:00000000-0000-4000-8000-000000000005"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "Y01",
+      "name": "wrong field path",
+      "expected_accept": false,
+      "old_snapshot_accept": false,
+      "new_guard_accept": false,
+      "errors": [
+        {
+          "code": "APPLIED_OBSERVATION_SCOPE",
+          "detail": "00000000-0000-4000-8000-000000000002:/listing/title:obs.title"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "Y02",
+      "name": "wrong query target",
+      "expected_accept": false,
+      "old_snapshot_accept": true,
+      "new_guard_accept": false,
+      "errors": [
+        {
+          "code": "READ_QUERY_PROOF",
+          "detail": "00000000-0000-4000-8000-000000000007"
+        },
+        {
+          "code": "APPLIED_PROOF_CHAIN",
+          "detail": "00000000-0000-4000-8000-000000000011"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "Y03",
+      "name": "wrong attempt correlation",
+      "expected_accept": false,
+      "old_snapshot_accept": true,
+      "new_guard_accept": false,
+      "errors": [
+        {
+          "code": "APPLIED_PROOF_CHAIN",
+          "detail": "00000000-0000-4000-8000-000000000011"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "Y04",
+      "name": "attempt after access block",
+      "expected_accept": false,
+      "old_snapshot_accept": true,
+      "new_guard_accept": false,
+      "errors": [
+        {
+          "code": "APPLIED_PROOF_CHAIN",
+          "detail": "00000000-0000-4000-8000-000000000011"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "Y05",
+      "name": "value mismatch",
+      "expected_accept": false,
+      "old_snapshot_accept": false,
+      "new_guard_accept": false,
+      "errors": [
+        {
+          "code": "APPLIED_OBSERVATION_SCOPE",
+          "detail": "00000000-0000-4000-8000-000000000002:/listing/title:obs.title"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "Y06",
+      "name": "identity namespace mismatch",
+      "expected_accept": false,
+      "old_snapshot_accept": false,
+      "new_guard_accept": false,
+      "errors": [
+        {
+          "code": "IDENTITY_ENV_SCOPE",
+          "detail": "00000000-0000-4000-8000-000000000004"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "Y07",
+      "name": "original valid sample",
+      "expected_accept": true,
+      "old_snapshot_accept": true,
+      "new_guard_accept": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "id": "Y08",
+      "name": "independent DRAFT edit",
+      "expected_accept": true,
+      "old_snapshot_accept": true,
+      "new_guard_accept": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "id": "Y09",
+      "name": "unrelated unused consent",
+      "expected_accept": true,
+      "old_snapshot_accept": true,
+      "new_guard_accept": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "id": "Y10",
+      "name": "consistent changed sample value",
+      "expected_accept": true,
+      "old_snapshot_accept": true,
+      "new_guard_accept": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "id": "Y11",
+      "name": "cyclic proof",
+      "expected_accept": false,
+      "old_snapshot_accept": false,
+      "new_guard_accept": false,
+      "errors": [
+        {
+          "code": "JUDGMENT_TARGET_SCOPE",
+          "detail": "00000000-0000-4000-8000-000000000007"
+        },
+        {
+          "code": "APPLIED_OBSERVATION_SCOPE",
+          "detail": "00000000-0000-4000-8000-000000000002:/listing/title:obs.title"
+        }
+      ],
+      "pass": true
+    }
+  ],
+  "limitations": [
+    "New selected guard does not replace original validator. No DB or runtime execution.",
+    "Fail-closed selected MOCK only. ACTUAL, SNS consent, historical/shared bindings and non-read confirmed proof require explicit qualified representation and separate approval. Legitimate historical or verified user evidence not prohibited by policy.",
+    "No proof of temporal ordering across concurrent transactions from a snapshot; typed evidence and permissions still missing."
+  ],
+  "reproduce": "node r03-independent-fixture-boundary-check.cjs"
+}

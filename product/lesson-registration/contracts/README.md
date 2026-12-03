@@ -1,6 +1,8 @@
-# 공통 구현 계약 · 방향 승인 / 공동 개발 기준
+# 이전 공통 구현 계약 · 2026-11-25 재현·영향 검토
 
-- **[현재 공동 개발 기준선](CURRENT-BASELINE.md)**: 확정 경계와 담당자 협의 사항, 적용 절차.
+현재 작업의 기본 입력은 [작업 정보 선택 원장](../../../docs/design/lesson-registration/WORK-CONTEXT.json)과 [CURRENT](../../../CURRENT.md#현행-작업-참조)이다. 아래 내용은 기존 제품 계약 및 당시 승인·시험을 설명한다. 최신 RB-03/DEV-BASELINE 계약을 대체하지 않으며, 명시 유지 조건과 재현·이관에 필요한 부분만 선택 사용한다.
+
+- **[이전 공동 개발 기준선](CURRENT-BASELINE.md)**: 확정 경계와 담당자 협의 사항, 적용 절차.
 - [검토용 결정 및 적용 범위](IMPLEMENTATION-BINDING.json)
 - [Python 인터페이스](interfaces.py) · [표준 스키마 검사](validation.py) · [Viewer 프런트 계약](viewer.d.ts)
 - [R01 계획/검토 요청](../evidence/PLAN.md)

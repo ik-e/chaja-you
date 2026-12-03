@@ -1,0 +1,615 @@
+{
+  "id": "W06-PLATFORM-WORK-EVIDENCE-20261201",
+  "status": "branch_local_review_baseline_candidate",
+  "authority": "R01 12/1 instruction to proceed with recommended work; D01/D04/D07/SC03~05 preserved",
+  "sources": [
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/d04-existing-evidence-review.json",
+      "ref": "bcfda31ecd7007046e58e5ecad30b9d1bbe9d693",
+      "blob": "3301f427fd0fcd0274bd1dd0b44334ea4626b52f"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R02/mule-user-confirmation.json",
+      "ref": "bcfda31ecd7007046e58e5ecad30b9d1bbe9d693",
+      "section": "output.user_experience, policies, design_implications, unknowns; MU-F17/MU-U04~09/MU-P01/MU-P03"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/R05/mule-db-research.json",
+      "ref": "bcfda31ecd7007046e58e5ecad30b9d1bbe9d693",
+      "section": "M03/M04/M06, PL05-F11, unknowns"
+    }
+  ],
+  "scope": "7 platforms × four core operations, distinguish direct feature evidence from actual effects and service authorization. No live testing or new platform access.",
+  "axes": {
+    "direct_function": "observed/documented/reported direct operation, or unknown; not permission",
+    "effect": "object/field/state before/after and exact approved scope; evidence of intended effect does not establish actual change",
+    "execution_conditions": "identity, ownership, prerequisites, constraints",
+    "delegation": "operator allowed path/terms and user authorization, not equivalent to human UI",
+    "implementation": "actual same-target execution and readback, not mock success"
+  },
+  "rows": [
+    {
+      "platform_id": "PL01",
+      "platform": "크몽",
+      "operation": "register",
+      "operation_name": "등록",
+      "direct_function_evidence": "observed_related_ui_and_report",
+      "known": "기존 임시저장 양식·필수 표시 관찰; 사용자 제출 경험과 승인 대기 안내 기록.",
+      "remaining": "새 작업의 실제 접수·영구 상품 ID·공개 확인 및 권한",
+      "refs": [
+        "U1#/output/create_flow",
+        "U1#/output/lifecycle",
+        "R05:PL01-CREATE"
+      ],
+      "effect_status": "logical_goal_only_actual_effect_not_independently_verified",
+      "delegation": "unverified_do_not_execute",
+      "implementation": "not_established_by_this_review",
+      "identity": "관리 목록 번호와 공개 /gig/ 주소를 각각 관찰. 안정적인 계정 ID, 관리 번호와 공개 ID 대응·수명주기 유일성 미확인.",
+      "policy": "제3자 대행/자동화 허용 미확인; U1 permission, R02/R05 auth_permission.",
+      "design_boundary": "상품 단위를 관리; 가격 패키지나 전문가 전체 삭제를 상품 삭제로 간주하지 않는다."
+    },
+    {
+      "platform_id": "PL01",
+      "platform": "크몽",
+      "operation": "update",
+      "operation_name": "갱신(수정 포함)",
+      "direct_function_evidence": "documented_and_reported",
+      "known": "편집·재심사 경로 근거. 판매중지/심사 상태와 정보 변경은 다른 효과. 독립 끌어올리기 경로 미확인.",
+      "remaining": "심사 중 편집 가능 범위·수정 이후 노출·갱신 전용 절차",
+      "refs": [
+        "U1#/output/lifecycle",
+        "D1:K05",
+        "R05:PL01-UPDATE"
+      ],
+      "effect_status": "logical_goal_only_actual_effect_not_independently_verified",
+      "delegation": "unverified_do_not_execute",
+      "implementation": "not_established_by_this_review",
+      "identity": "관리 목록 번호와 공개 /gig/ 주소를 각각 관찰. 안정적인 계정 ID, 관리 번호와 공개 ID 대응·수명주기 유일성 미확인.",
+      "policy": "제3자 대행/자동화 허용 미확인; U1 permission, R02/R05 auth_permission.",
+      "design_boundary": "상품 단위를 관리; 가격 패키지나 전문가 전체 삭제를 상품 삭제로 간주하지 않는다."
+    },
+    {
+      "platform_id": "PL01",
+      "platform": "크몽",
+      "operation": "delete",
+      "operation_name": "삭제",
+      "direct_function_evidence": "observed_control",
+      "known": "더보기의 판매 중지와 삭제 항목 기록; 별개 효과.",
+      "remaining": "상태별 허용·삭제 성공 및 재개/복구 조건",
+      "refs": [
+        "U1#/output/lifecycle/more_menu"
+      ],
+      "effect_status": "logical_goal_only_actual_effect_not_independently_verified",
+      "delegation": "unverified_do_not_execute",
+      "implementation": "not_established_by_this_review",
+      "identity": "관리 목록 번호와 공개 /gig/ 주소를 각각 관찰. 안정적인 계정 ID, 관리 번호와 공개 ID 대응·수명주기 유일성 미확인.",
+      "policy": "제3자 대행/자동화 허용 미확인; U1 permission, R02/R05 auth_permission.",
+      "design_boundary": "상품 단위를 관리; 가격 패키지나 전문가 전체 삭제를 상품 삭제로 간주하지 않는다."
+    },
+    {
+      "platform_id": "PL01",
+      "platform": "크몽",
+      "operation": "read",
+      "operation_name": "조회",
+      "direct_function_evidence": "observed",
+      "known": "관리 목록·상태와 공개 상세를 각각 관찰.",
+      "remaining": "관리 대상 및 공개 ID의 대응, 접근 범위와 정확한 현재 상태",
+      "refs": [
+        "D1#/design_inputs",
+        "R05:PL01-READ"
+      ],
+      "effect_status": "logical_goal_only_actual_effect_not_independently_verified",
+      "delegation": "unverified_do_not_execute",
+      "implementation": "not_established_by_this_review",
+      "identity": "관리 목록 번호와 공개 /gig/ 주소를 각각 관찰. 안정적인 계정 ID, 관리 번호와 공개 ID 대응·수명주기 유일성 미확인.",
+      "policy": "제3자 대행/자동화 허용 미확인; U1 permission, R02/R05 auth_permission.",
+      "design_boundary": "상품 단위를 관리; 가격 패키지나 전문가 전체 삭제를 상품 삭제로 간주하지 않는다."
+    },
+    {
+      "platform_id": "PL02",
+      "platform": "탈잉",
+      "operation": "register",
+      "operation_name": "등록",
+      "direct_function_evidence": "observed_related_ui_and_documented",
+      "known": "임시저장 편집·심사 제출 버튼 및 공식 제출 안내.",
+      "remaining": "실제 제출·심사·오픈/일정의 결과",
+      "refs": [
+        "D2:T02",
+        "D2:T04",
+        "R05:PL02-CREATE"
+      ],
+      "effect_status": "logical_goal_only_actual_effect_not_independently_verified",
+      "delegation": "unverified_do_not_execute",
+      "implementation": "not_established_by_this_review",
+      "identity": "클래스명·등록일은 영구 ID 근거 아님. 클래스/튜터/일정 ID 미확인.",
+      "policy": "운영사 대행/자동화 허용 미확인; U2 permission.",
+      "design_boundary": "레슨 업무 대상은 클래스. 공유 튜터 프로필 및 수업 운영 일정 전체를 자동 변경/삭제하지 않는다."
+    },
+    {
+      "platform_id": "PL02",
+      "platform": "탈잉",
+      "operation": "update",
+      "operation_name": "갱신(수정 포함)",
+      "direct_function_evidence": "documented_and_reported",
+      "known": "편집 양식과 재심사 안내; 사용자 재심사 경험. 심사 후 회차 변경 제한 안내. 유료 끌어올리기는 기억만 존재.",
+      "remaining": "상태별 수정 범위·오픈/재심사 노출·별도 갱신",
+      "refs": [
+        "U2#/output/lifecycle",
+        "R05:PL02-UPDATE"
+      ],
+      "effect_status": "logical_goal_only_actual_effect_not_independently_verified",
+      "delegation": "unverified_do_not_execute",
+      "implementation": "not_established_by_this_review",
+      "identity": "클래스명·등록일은 영구 ID 근거 아님. 클래스/튜터/일정 ID 미확인.",
+      "policy": "운영사 대행/자동화 허용 미확인; U2 permission.",
+      "design_boundary": "레슨 업무 대상은 클래스. 공유 튜터 프로필 및 수업 운영 일정 전체를 자동 변경/삭제하지 않는다."
+    },
+    {
+      "platform_id": "PL02",
+      "platform": "탈잉",
+      "operation": "delete",
+      "operation_name": "삭제",
+      "direct_function_evidence": "observed_control",
+      "known": "기본 정보 하단 클래스 삭제 링크 기록.",
+      "remaining": "삭제 허용 상태·실제 결과와 연결 일정의 효과",
+      "refs": [
+        "U2#/output/lifecycle/delete"
+      ],
+      "effect_status": "logical_goal_only_actual_effect_not_independently_verified",
+      "delegation": "unverified_do_not_execute",
+      "implementation": "not_established_by_this_review",
+      "identity": "클래스명·등록일은 영구 ID 근거 아님. 클래스/튜터/일정 ID 미확인.",
+      "policy": "운영사 대행/자동화 허용 미확인; U2 permission.",
+      "design_boundary": "레슨 업무 대상은 클래스. 공유 튜터 프로필 및 수업 운영 일정 전체를 자동 변경/삭제하지 않는다."
+    },
+    {
+      "platform_id": "PL02",
+      "platform": "탈잉",
+      "operation": "read",
+      "operation_name": "조회",
+      "direct_function_evidence": "observed",
+      "known": "클래스 관리 목록 및 기존 오프라인 1:1 임시저장 상세.",
+      "remaining": "정확 ID·권한 및 공개 상태/노출 대응",
+      "refs": [
+        "D2:T01",
+        "D2:T04",
+        "R05:PL02-READ"
+      ],
+      "effect_status": "logical_goal_only_actual_effect_not_independently_verified",
+      "delegation": "unverified_do_not_execute",
+      "implementation": "not_established_by_this_review",
+      "identity": "클래스명·등록일은 영구 ID 근거 아님. 클래스/튜터/일정 ID 미확인.",
+      "policy": "운영사 대행/자동화 허용 미확인; U2 permission.",
+      "design_boundary": "레슨 업무 대상은 클래스. 공유 튜터 프로필 및 수업 운영 일정 전체를 자동 변경/삭제하지 않는다."
+    },
+    {
+      "platform_id": "PL03",
+      "platform": "숨고",
+      "operation": "register",
+      "operation_name": "등록",
+      "direct_function_evidence": "documented_and_observed_control",
+      "known": "공식 제공 서비스 추가 경로, 목록 및 추가 UI; 프로필 추가 후 표시 사용자 경험.",
+      "remaining": "최초 프로필 등록·실제 서비스 추가 성공 및 고유 식별",
+      "refs": [
+        "D3:S02",
+        "D3:S04",
+        "U3#/output/user_experience",
+        "R04:PL03-CREATE"
+      ],
+      "effect_status": "logical_goal_only_actual_effect_not_independently_verified",
+      "delegation": "unverified_do_not_execute",
+      "implementation": "not_established_by_this_review",
+      "identity": "프로필 및 개별 제공 서비스 영구 외부 ID, 질문/선택지 ID 미확인. 서비스 명칭은 표시값.",
+      "policy": "운영사 대행/자동화 허용 미확인; U3 unknowns/R05 auth_permission.",
+      "design_boundary": "제공 서비스 삭제와 고수 프로필 삭제를 구별; 공유 프로필 변경은 다른 레슨 영향 확인."
+    },
+    {
+      "platform_id": "PL03",
+      "platform": "숨고",
+      "operation": "update",
+      "operation_name": "갱신(수정 포함)",
+      "direct_function_evidence": "observed_control_and_documented",
+      "known": "제공 서비스 편집, 보컬 매칭 질문과 프로필 편집 UI. 공고 끌어올리기 근거 없음.",
+      "remaining": "저장 결과, 공유 필드 변경 영향, 세부 설정 허용",
+      "refs": [
+        "D3:S05",
+        "U3#/output/screen_observations",
+        "R04:PL03-UPDATE"
+      ],
+      "effect_status": "logical_goal_only_actual_effect_not_independently_verified",
+      "delegation": "unverified_do_not_execute",
+      "implementation": "not_established_by_this_review",
+      "identity": "프로필 및 개별 제공 서비스 영구 외부 ID, 질문/선택지 ID 미확인. 서비스 명칭은 표시값.",
+      "policy": "운영사 대행/자동화 허용 미확인; U3 unknowns/R05 auth_permission.",
+      "design_boundary": "제공 서비스 삭제와 고수 프로필 삭제를 구별; 공유 프로필 변경은 다른 레슨 영향 확인."
+    },
+    {
+      "platform_id": "PL03",
+      "platform": "숨고",
+      "operation": "delete",
+      "operation_name": "삭제",
+      "direct_function_evidence": "documented_and_observed_control",
+      "known": "공식 도움말 제공 서비스 삭제 및 개별 서비스 삭제 버튼. 프로필 전체 삭제와 구분.",
+      "remaining": "삭제 후 공개/요청 수신·대표 서비스·채팅 영향 및 실제 성공",
+      "refs": [
+        "D3:S02",
+        "U3#/output/screen_observations",
+        "R04#/platforms/2/objects"
+      ],
+      "effect_status": "logical_goal_only_actual_effect_not_independently_verified",
+      "delegation": "unverified_do_not_execute",
+      "implementation": "not_established_by_this_review",
+      "identity": "프로필 및 개별 제공 서비스 영구 외부 ID, 질문/선택지 ID 미확인. 서비스 명칭은 표시값.",
+      "policy": "운영사 대행/자동화 허용 미확인; U3 unknowns/R05 auth_permission.",
+      "design_boundary": "제공 서비스 삭제와 고수 프로필 삭제를 구별; 공유 프로필 변경은 다른 레슨 영향 확인."
+    },
+    {
+      "platform_id": "PL03",
+      "platform": "숨고",
+      "operation": "read",
+      "operation_name": "조회",
+      "direct_function_evidence": "observed",
+      "known": "서비스 목록·프로필 미리보기·관리 창 조회.",
+      "remaining": "비로그인 공개/검색 노출과 관리 상태, ID/권한 대응",
+      "refs": [
+        "D3:S04",
+        "D3:S05",
+        "D3:S06",
+        "R05:PL03-READ"
+      ],
+      "effect_status": "logical_goal_only_actual_effect_not_independently_verified",
+      "delegation": "unverified_do_not_execute",
+      "implementation": "not_established_by_this_review",
+      "identity": "프로필 및 개별 제공 서비스 영구 외부 ID, 질문/선택지 ID 미확인. 서비스 명칭은 표시값.",
+      "policy": "운영사 대행/자동화 허용 미확인; U3 unknowns/R05 auth_permission.",
+      "design_boundary": "제공 서비스 삭제와 고수 프로필 삭제를 구별; 공유 프로필 변경은 다른 레슨 영향 확인."
+    },
+    {
+      "platform_id": "PL04",
+      "platform": "프람피",
+      "operation": "register",
+      "operation_name": "등록",
+      "direct_function_evidence": "observed_control_and_reported",
+      "known": "프로필 3단계 및 기존 프로필 분야·자료 추가 UI. 사용자 분야 추가 경험.",
+      "remaining": "최초 등록 및 분야 추가의 실제 저장·권한·반환",
+      "refs": [
+        "D4:P01",
+        "D4:P04",
+        "D4:P06",
+        "U4:PP-U02",
+        "R02:PL04-CREATE"
+      ],
+      "effect_status": "logical_goal_only_actual_effect_not_independently_verified",
+      "delegation": "unverified_do_not_execute",
+      "implementation": "not_established_by_this_review",
+      "identity": "프로필/분야·하위 항목 고유 ID와 분야 다중성 상한 미확인. 등록 단계 URL은 객체 ID 아님.",
+      "policy": "R02 약관22조 무단 자동수집·계정 제3자 공유 제한 기록. 업무별 허용 근거 미확인(U4 PP-P01). 제한 우회 금지.",
+      "design_boundary": "분야별 레슨이 관리 후보; 커리큘럼 가격행/FAQ 삭제를 레슨 삭제로 승격하지 않음."
+    },
+    {
+      "platform_id": "PL04",
+      "platform": "프람피",
+      "operation": "update",
+      "operation_name": "갱신(수정 포함)",
+      "direct_function_evidence": "observed_control",
+      "known": "R02 기존 프로필/분야별 항목 편집·저장 UI 확인. R05 등록 후 편집 미관측은 관찰 범위 차이.",
+      "remaining": "실제 저장·공개 효과 및 별도 갱신 기능",
+      "refs": [
+        "R02:PL04-UPDATE",
+        "U4:PP-F17",
+        "U4:PP-F24"
+      ],
+      "effect_status": "logical_goal_only_actual_effect_not_independently_verified",
+      "delegation": "unverified_do_not_execute",
+      "implementation": "not_established_by_this_review",
+      "identity": "프로필/분야·하위 항목 고유 ID와 분야 다중성 상한 미확인. 등록 단계 URL은 객체 ID 아님.",
+      "policy": "R02 약관22조 무단 자동수집·계정 제3자 공유 제한 기록. 업무별 허용 근거 미확인(U4 PP-P01). 제한 우회 금지.",
+      "design_boundary": "분야별 레슨이 관리 후보; 커리큘럼 가격행/FAQ 삭제를 레슨 삭제로 승격하지 않음."
+    },
+    {
+      "platform_id": "PL04",
+      "platform": "프람피",
+      "operation": "delete",
+      "operation_name": "삭제",
+      "direct_function_evidence": "unknown_at_lesson_target",
+      "known": "자료·비용/커리큘럼·FAQ의 하위 항목 삭제 UI는 있으나 레슨 분야 자체 제거/프로필 삭제와 다름.",
+      "remaining": "레슨 분야 제거·프로필 숨김/삭제의 경로, 조건, 결과",
+      "refs": [
+        "U4:PP-F08",
+        "U4:PP-F24",
+        "U4:PP-F28",
+        "U4:PP-U13"
+      ],
+      "effect_status": "logical_goal_only_actual_effect_not_independently_verified",
+      "delegation": "unverified_do_not_execute",
+      "implementation": "not_established_by_this_review",
+      "identity": "프로필/분야·하위 항목 고유 ID와 분야 다중성 상한 미확인. 등록 단계 URL은 객체 ID 아님.",
+      "policy": "R02 약관22조 무단 자동수집·계정 제3자 공유 제한 기록. 업무별 허용 근거 미확인(U4 PP-P01). 제한 우회 금지.",
+      "design_boundary": "분야별 레슨이 관리 후보; 커리큘럼 가격행/FAQ 삭제를 레슨 삭제로 승격하지 않음."
+    },
+    {
+      "platform_id": "PL04",
+      "platform": "프람피",
+      "operation": "read",
+      "operation_name": "조회",
+      "direct_function_evidence": "observed_existing_profile_by_R02",
+      "known": "R02 내 프로필 및 항목별 설정 조회 관찰; R05의 신규 등록 화면 조사에서는 완료 후 조회 미관측.",
+      "remaining": "정확 분야 ID·권한·공개/관리 정보 대응",
+      "refs": [
+        "R02:PL04-READ",
+        "U4#/output/fields",
+        "D4#/unknowns"
+      ],
+      "effect_status": "logical_goal_only_actual_effect_not_independently_verified",
+      "delegation": "unverified_do_not_execute",
+      "implementation": "not_established_by_this_review",
+      "identity": "프로필/분야·하위 항목 고유 ID와 분야 다중성 상한 미확인. 등록 단계 URL은 객체 ID 아님.",
+      "policy": "R02 약관22조 무단 자동수집·계정 제3자 공유 제한 기록. 업무별 허용 근거 미확인(U4 PP-P01). 제한 우회 금지.",
+      "design_boundary": "분야별 레슨이 관리 후보; 커리큘럼 가격행/FAQ 삭제를 레슨 삭제로 승격하지 않음."
+    },
+    {
+      "platform_id": "PL05",
+      "platform": "뮬",
+      "operation": "register",
+      "operation_name": "등록",
+      "direct_function_evidence": "observed_control_and_reported",
+      "known": "글쓰기 양식·약관동의·저장 UI; 등록 후 공개 경험.",
+      "remaining": "실제 저장·게시 ID/공개 확인, 동일 글 신규 등록 정책",
+      "refs": [
+        "D5:M05",
+        "U5:MU-U01",
+        "R02:PL05-CREATE"
+      ],
+      "effect_status": "logical_goal_only_actual_effect_not_independently_verified",
+      "delegation": "unverified_do_not_execute",
+      "implementation": "not_established_by_this_review",
+      "identity": "목록 번호·상세 공유 URL 관찰. 번호 대응·갱신 전후 ID 유지·관리 권한 미확인.",
+      "policy": "동의 없는 자동수집 금지, 동일 글 반복 신규 게시 제한 및 최신글 이용 안내. 대행 허용 미확인(U5 MU-P01/MU-P03/MU-P05).",
+      "design_boundary": "갱신을 삭제·재등록으로 대체하지 않는다. 프리미엄 광고/결제는 자동 포함하지 않는다."
+    },
+    {
+      "platform_id": "PL05",
+      "platform": "뮬",
+      "operation": "update",
+      "operation_name": "갱신(수정 포함)",
+      "direct_function_evidence": "documented_observed_control_and_reported",
+      "known": "R02 자기 글 수정 양식 및 최신글 올리기 관찰, R05 공식 공지에 최신글 올리기 및 중복 게시 제재. R05 수정 화면 미관측은 범위 차이.",
+      "remaining": "갱신 간격·횟수/비용·전후 ID·작성일 및 실제 성공",
+      "refs": [
+        "U5:MU-F17",
+        "U5:MU-P01",
+        "U5:MU-U06",
+        "D5:M03",
+        "R02:PL05-UPDATE",
+        "R05:PL05-RENEW"
+      ],
+      "effect_status": "logical_goal_only_actual_effect_not_independently_verified",
+      "delegation": "unverified_do_not_execute",
+      "implementation": "not_established_by_this_review",
+      "identity": "목록 번호·상세 공유 URL 관찰. 번호 대응·갱신 전후 ID 유지·관리 권한 미확인.",
+      "policy": "동의 없는 자동수집 금지, 동일 글 반복 신규 게시 제한 및 최신글 이용 안내. 대행 허용 미확인(U5 MU-P01/MU-P03/MU-P05).",
+      "design_boundary": "갱신을 삭제·재등록으로 대체하지 않는다. 프리미엄 광고/결제는 자동 포함하지 않는다."
+    },
+    {
+      "platform_id": "PL05",
+      "platform": "뮬",
+      "operation": "delete",
+      "operation_name": "삭제",
+      "direct_function_evidence": "observed_control",
+      "known": "본인 글 하단 삭제 UI 기록.",
+      "remaining": "삭제 결과·권한·복원 조건; 악기장터 규칙의 레슨 적용 여부 미확인",
+      "refs": [
+        "U5:MU-F17"
+      ],
+      "effect_status": "logical_goal_only_actual_effect_not_independently_verified",
+      "delegation": "unverified_do_not_execute",
+      "implementation": "not_established_by_this_review",
+      "identity": "목록 번호·상세 공유 URL 관찰. 번호 대응·갱신 전후 ID 유지·관리 권한 미확인.",
+      "policy": "동의 없는 자동수집 금지, 동일 글 반복 신규 게시 제한 및 최신글 이용 안내. 대행 허용 미확인(U5 MU-P01/MU-P03/MU-P05).",
+      "design_boundary": "갱신을 삭제·재등록으로 대체하지 않는다. 프리미엄 광고/결제는 자동 포함하지 않는다."
+    },
+    {
+      "platform_id": "PL05",
+      "platform": "뮬",
+      "operation": "read",
+      "operation_name": "조회",
+      "direct_function_evidence": "observed",
+      "known": "기존 글 상세·공유 주소 및 본인 글 조회 사용자 경험.",
+      "remaining": "목록 번호-상세 주소 대응, 관리 권한·실제 최신 상태",
+      "refs": [
+        "D5:M06",
+        "U5:MU-U06",
+        "R05:PL05-READ"
+      ],
+      "effect_status": "logical_goal_only_actual_effect_not_independently_verified",
+      "delegation": "unverified_do_not_execute",
+      "implementation": "not_established_by_this_review",
+      "identity": "목록 번호·상세 공유 URL 관찰. 번호 대응·갱신 전후 ID 유지·관리 권한 미확인.",
+      "policy": "동의 없는 자동수집 금지, 동일 글 반복 신규 게시 제한 및 최신글 이용 안내. 대행 허용 미확인(U5 MU-P01/MU-P03/MU-P05).",
+      "design_boundary": "갱신을 삭제·재등록으로 대체하지 않는다. 프리미엄 광고/결제는 자동 포함하지 않는다."
+    },
+    {
+      "platform_id": "PL06",
+      "platform": "힙합플레이야",
+      "operation": "register",
+      "operation_name": "등록",
+      "direct_function_evidence": "observed_control_and_reported",
+      "known": "작성·옵션·등록/임시저장 UI 및 사용자 반복 신규 등록 경험.",
+      "remaining": "실제 저장·현재 게시/가입 제한, 동일글 재등록 허용",
+      "refs": [
+        "D6:HP05",
+        "D6:HP06",
+        "U6:HP-U03",
+        "R05:PL06-CREATE"
+      ],
+      "effect_status": "logical_goal_only_actual_effect_not_independently_verified",
+      "delegation": "unverified_do_not_execute",
+      "implementation": "not_established_by_this_review",
+      "identity": "공개 상세의 게시판 값과 글번호 후보. 영구 키·관리 목록·작성자 권한 검증 미확인.",
+      "policy": "과거 가입·게시 제한 자료와 현재 정책 차이 미확인. 같은 내용 매일 재등록·대행·자동화 허용 근거 없음(U6 HP-P03; D6 HP03/HP04).",
+      "design_boundary": "새 글 생성과 기존 게시물 갱신을 실제 효과로 구별; 재게시 대행을 기본으로 승인하지 않음."
+    },
+    {
+      "platform_id": "PL06",
+      "platform": "힙합플레이야",
+      "operation": "update",
+      "operation_name": "갱신(수정 포함)",
+      "direct_function_evidence": "unknown",
+      "known": "기존 글 작성자 수정·끌어올리기 경로 미관측. 새 글 반복 등록 경험은 기존 글 갱신 기능 근거 아님.",
+      "remaining": "수정·갱신 기능, 정책 및 결과",
+      "refs": [
+        "U6#/output/unknowns",
+        "R05:PL06-UPDATE",
+        "R05:PL06-RENEW"
+      ],
+      "effect_status": "logical_goal_only_actual_effect_not_independently_verified",
+      "delegation": "unverified_do_not_execute",
+      "implementation": "not_established_by_this_review",
+      "identity": "공개 상세의 게시판 값과 글번호 후보. 영구 키·관리 목록·작성자 권한 검증 미확인.",
+      "policy": "과거 가입·게시 제한 자료와 현재 정책 차이 미확인. 같은 내용 매일 재등록·대행·자동화 허용 근거 없음(U6 HP-P03; D6 HP03/HP04).",
+      "design_boundary": "새 글 생성과 기존 게시물 갱신을 실제 효과로 구별; 재게시 대행을 기본으로 승인하지 않음."
+    },
+    {
+      "platform_id": "PL06",
+      "platform": "힙합플레이야",
+      "operation": "delete",
+      "operation_name": "삭제",
+      "direct_function_evidence": "unknown",
+      "known": "본인 글 삭제 절차 미확인.",
+      "remaining": "삭제 UI·권한·결과",
+      "refs": [
+        "U6#/output/unknowns"
+      ],
+      "effect_status": "logical_goal_only_actual_effect_not_independently_verified",
+      "delegation": "unverified_do_not_execute",
+      "implementation": "not_established_by_this_review",
+      "identity": "공개 상세의 게시판 값과 글번호 후보. 영구 키·관리 목록·작성자 권한 검증 미확인.",
+      "policy": "과거 가입·게시 제한 자료와 현재 정책 차이 미확인. 같은 내용 매일 재등록·대행·자동화 허용 근거 없음(U6 HP-P03; D6 HP03/HP04).",
+      "design_boundary": "새 글 생성과 기존 게시물 갱신을 실제 효과로 구별; 재게시 대행을 기본으로 승인하지 않음."
+    },
+    {
+      "platform_id": "PL06",
+      "platform": "힙합플레이야",
+      "operation": "read",
+      "operation_name": "조회",
+      "direct_function_evidence": "observed_public",
+      "known": "공개 목록 및 기존 공개 레슨 상세 조회.",
+      "remaining": "본인 관리 목록·작성자 권한·정확한 ID/조회 지원",
+      "refs": [
+        "D6:HP01",
+        "D6:HP02",
+        "R04:PL06-READ"
+      ],
+      "effect_status": "logical_goal_only_actual_effect_not_independently_verified",
+      "delegation": "unverified_do_not_execute",
+      "implementation": "not_established_by_this_review",
+      "identity": "공개 상세의 게시판 값과 글번호 후보. 영구 키·관리 목록·작성자 권한 검증 미확인.",
+      "policy": "과거 가입·게시 제한 자료와 현재 정책 차이 미확인. 같은 내용 매일 재등록·대행·자동화 허용 근거 없음(U6 HP-P03; D6 HP03/HP04).",
+      "design_boundary": "새 글 생성과 기존 게시물 갱신을 실제 효과로 구별; 재게시 대행을 기본으로 승인하지 않음."
+    },
+    {
+      "platform_id": "PL07",
+      "platform": "힙합LE",
+      "operation": "register",
+      "operation_name": "등록",
+      "direct_function_evidence": "observed_control_and_reported",
+      "known": "쓰기 화면 및 가격 입력, 사용자 등록 후 공개 경험. 게재 제한 적용.",
+      "remaining": "실제 접수/게시·가입 제한·기산점/유사 판정",
+      "refs": [
+        "D7:LE02",
+        "D7:LE07",
+        "U7:LE-U01",
+        "R05:PL07-CREATE"
+      ],
+      "effect_status": "logical_goal_only_actual_effect_not_independently_verified",
+      "delegation": "unverified_do_not_execute",
+      "implementation": "not_established_by_this_review",
+      "identity": "공개 상세 숫자 경로, 내 글 진입 단서. 작성자 권한 및 관리 ID 대응 미확인.",
+      "policy": "R05 이용규칙 타인 계정/대리 사용 제한 기록(D7 LE05; R05 auth_permission prohibited). 해당 제한 방식 차단. 2일/3일 공지 불일치와 현재 계산 방식 미확인. 대행 방식 전체의 적법성/공식 허용 미확인.",
+      "design_boundary": "계정 대리 사용 제한 우회 금지; 재등록/갱신 권한을 가정하지 않는다."
+    },
+    {
+      "platform_id": "PL07",
+      "platform": "힙합LE",
+      "operation": "update",
+      "operation_name": "갱신(수정 포함)",
+      "direct_function_evidence": "unknown",
+      "known": "기존 글 수정·끌어올리기 경로 미확인. 2일 공지는 유사 신규 게시 제한이지 갱신 기능의 증거 아님.",
+      "remaining": "수정·갱신 기능 및 결과",
+      "refs": [
+        "U7:LE-U05",
+        "U7#/output/unknowns",
+        "R05:PL07-UPDATE",
+        "R05:PL07-RENEW"
+      ],
+      "effect_status": "logical_goal_only_actual_effect_not_independently_verified",
+      "delegation": "unverified_do_not_execute",
+      "implementation": "not_established_by_this_review",
+      "identity": "공개 상세 숫자 경로, 내 글 진입 단서. 작성자 권한 및 관리 ID 대응 미확인.",
+      "policy": "R05 이용규칙 타인 계정/대리 사용 제한 기록(D7 LE05; R05 auth_permission prohibited). 해당 제한 방식 차단. 2일/3일 공지 불일치와 현재 계산 방식 미확인. 대행 방식 전체의 적법성/공식 허용 미확인.",
+      "design_boundary": "계정 대리 사용 제한 우회 금지; 재등록/갱신 권한을 가정하지 않는다."
+    },
+    {
+      "platform_id": "PL07",
+      "platform": "힙합LE",
+      "operation": "delete",
+      "operation_name": "삭제",
+      "direct_function_evidence": "unknown",
+      "known": "레슨 게시물 삭제 기능·완료 결과 미확인.",
+      "remaining": "삭제 UI·권한·결과",
+      "refs": [
+        "U7#/output/unknowns"
+      ],
+      "effect_status": "logical_goal_only_actual_effect_not_independently_verified",
+      "delegation": "unverified_do_not_execute",
+      "implementation": "not_established_by_this_review",
+      "identity": "공개 상세 숫자 경로, 내 글 진입 단서. 작성자 권한 및 관리 ID 대응 미확인.",
+      "policy": "R05 이용규칙 타인 계정/대리 사용 제한 기록(D7 LE05; R05 auth_permission prohibited). 해당 제한 방식 차단. 2일/3일 공지 불일치와 현재 계산 방식 미확인. 대행 방식 전체의 적법성/공식 허용 미확인.",
+      "design_boundary": "계정 대리 사용 제한 우회 금지; 재등록/갱신 권한을 가정하지 않는다."
+    },
+    {
+      "platform_id": "PL07",
+      "platform": "힙합LE",
+      "operation": "read",
+      "operation_name": "조회",
+      "direct_function_evidence": "observed_public",
+      "known": "공개 목록 및 기존 공개 상세 확인; 내 글 UI 관찰.",
+      "remaining": "본인 관리 상세·작성자 권한·안정 ID 대응",
+      "refs": [
+        "D7:LE01",
+        "D7:LE03",
+        "R04:PL07-READ"
+      ],
+      "effect_status": "logical_goal_only_actual_effect_not_independently_verified",
+      "delegation": "unverified_do_not_execute",
+      "implementation": "not_established_by_this_review",
+      "identity": "공개 상세 숫자 경로, 내 글 진입 단서. 작성자 권한 및 관리 ID 대응 미확인.",
+      "policy": "R05 이용규칙 타인 계정/대리 사용 제한 기록(D7 LE05; R05 auth_permission prohibited). 해당 제한 방식 차단. 2일/3일 공지 불일치와 현재 계산 방식 미확인. 대행 방식 전체의 적법성/공식 허용 미확인.",
+      "design_boundary": "계정 대리 사용 제한 우회 금지; 재등록/갱신 권한을 가정하지 않는다."
+    }
+  ],
+  "evidence_counts": {
+    "register": 7,
+    "update": 5,
+    "delete": 4,
+    "read": 7
+  },
+  "update_boundary": {
+    "common": "등록·갱신·삭제·조회만 독립 핵심 업무. 갱신은 기존 대상 변경이라는 상위 사용자 목적. 수정/끌어올리기/재심사/공개 변화라는 이름만으로 독립 동작이나 기능을 확정하지 않는다.",
+    "mule": {
+      "direct_evidence": "R02 MU-F17(관리 메뉴), MU-U06(사용 경험), MU-P01 및 R05 M03(같은 글 반복 게시 대신 최신글 기능), M04(중복 게시 제재).",
+      "inference_only": "기능 이름과 사용 목적의 차이는 확인 가능하지만 실제 변경 위치/값과 동일 ID 유지, 작성/수정시각·조회수·목록 위치·효과 및 제한은 미검증.",
+      "disposition": "W05 PL05-U02/P10 및 관련 특수화는 증거 수집 후보로 유지하되 일반 사용자 정상 경로의 별도 효과/지원 업무로 확정하지 않는다. 같은 글 삭제·재생성으로 대체하지 않는다."
+    },
+    "hiphopplaya": "과거 반복 신규 게시 경험은 신규 생성의 사례이며 기존 글 갱신 경로 증거 아님. 반복 게시 허용 미확인.",
+    "other": "공개/운영, 심사 제출, 정보 저장 등 실제 목표 차이는 기존 D07의 논리적 판정 후보로 유지한다. 개별 플랫폼 실제 전후 효과·지원 검증 이전 독립 지원 확정 금지."
+  },
+  "additional": "등록에 필요한 최초 프로필 등은 SC03~05에 따라 필요성과 실제 지원이 확인될 때만 제공. 대행 불가 또는 미확인인 경우 검증된 직접 가이드. 승인되지 않은 별도 제품 기능 추가 금지.",
+  "next_evidence": [
+    "직접 기능 경로의 정확 대상/권한/상위 영향",
+    "전후 값과 대상 식별의 동일성, 실제 성공/실패 증거",
+    "공식 대행/자동화 허용과 인증 조건",
+    "기술 실행/독립 확인 경로, 제약·오류 실증"
+  ],
+  "limits": "D04의 18개 기존 출처를 재사용한 대조. 각 원문 최신성 재검증이나 live effect verification 없음. 23/28은 직접 기능 근거 보유 수이며 대행 가능 수가 아니다. 모든 플랫폼의 실제 대행은 아직 미확인."
+}

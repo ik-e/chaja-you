@@ -1,0 +1,126 @@
+{
+  "id": "R02-OPERATING-RECORD-REFERENCE-REPLAY",
+  "status": "synthetic_candidate_pass_production_hold",
+  "audit_ref": {
+    "ref": "52a6a97a4ac129359c2316f4cf456e9d42342438",
+    "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-operating-record-preservation.json"
+  },
+  "execution": "executed in isolated JavaScript during authoring; Node-compatible replay",
+  "results": {
+    "cases": [
+      {
+        "id": "LG01",
+        "name": "request occurrence distinct from same-key receipt",
+        "pass": true
+      },
+      {
+        "id": "LG02",
+        "name": "failed/unaccepted request without work",
+        "pass": true
+      },
+      {
+        "id": "LG03",
+        "name": "state change and record rollback together",
+        "pass": true
+      },
+      {
+        "id": "LG04",
+        "name": "logical delete preserves necessary evidence",
+        "pass": true
+      },
+      {
+        "id": "LG05",
+        "name": "prior UNKNOWN preserved after rejudgment",
+        "pass": true
+      },
+      {
+        "id": "LG06",
+        "name": "receipt removal does not purge intake or necessary proof",
+        "pass": true
+      },
+      {
+        "id": "LG07",
+        "name": "ownerless incident and separate recovery",
+        "pass": true
+      },
+      {
+        "id": "LG08",
+        "name": "missing observation does not count as good",
+        "pass": true
+      },
+      {
+        "id": "LG09",
+        "name": "no raw secret or arbitrary field",
+        "pass": true
+      },
+      {
+        "id": "LG10",
+        "name": "same event replay idempotent, conflicting event refused",
+        "pass": true
+      },
+      {
+        "id": "LG11",
+        "name": "purpose hold prevents purge, eligible event can purge",
+        "pass": true
+      },
+      {
+        "id": "LG12",
+        "name": "cross-owner and service record read refused",
+        "pass": true
+      },
+      {
+        "id": "LG13",
+        "name": "pre-effect reservation survives unknown post-effect evidence",
+        "pass": true
+      },
+      {
+        "id": "LG14",
+        "name": "actual disposal proof distinct from usage restriction",
+        "pass": true
+      }
+    ],
+    "mutants": [
+      {
+        "id": "LM01",
+        "name": "delete cascade drops required evidence",
+        "detected": true,
+        "assertion": "record lost"
+      },
+      {
+        "id": "LM02",
+        "name": "result overwrite loses prior judgment",
+        "detected": true,
+        "assertion": "prior lost"
+      },
+      {
+        "id": "LM03",
+        "name": "denominator inferred solely from existing observations",
+        "detected": true,
+        "assertion": "missing opportunity excluded"
+      },
+      {
+        "id": "LM04",
+        "name": "same-key retries discarded as duplicate occurrences",
+        "detected": true,
+        "assertion": "occurrence lost"
+      },
+      {
+        "id": "LM05",
+        "name": "secret bypass in error facts",
+        "detected": true,
+        "assertion": "secret leak"
+      }
+    ],
+    "passed": 14,
+    "total": 14,
+    "detected": 5,
+    "mutant_total": 5,
+    "scope": "synthetic isolated JS reference model; simulated atomicity, no actual DB/telemetry sink, no real authentication, operations or retention proof"
+  },
+  "limits": [
+    "Simulated event/transaction/store only; durable ingestion, crash, actual concurrency, SQL constraints, auth policy, storage/export/backup sanitization, retention and lawful handling NOT tested.",
+    "Fixture uses synthetic independent expected opportunities; actual ingress/scheduled source completeness not proven.",
+    "Secret check intentionally synthetic field allowlist and canary, not production sanitizer or privacy proof.",
+    "No actual monitoring, logs/participant data collection, SLO/operations activation or schema adoption."
+  ]
+}

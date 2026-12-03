@@ -1,0 +1,2304 @@
+{
+  "id": "R01-INDEPENDENT-SERVICE-PROCESS-V0.1",
+  "status": "candidate_only",
+  "basis": "1e533a9fd9267ee9664f3d0915171bb27fd21c9b",
+  "source_files": [
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-user-stories.json",
+      "blob": "d4e41db3112a3f2e8cd453b7a0684be60e3c8713"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-flow-dependencies.json",
+      "blob": "3d7eb0f12082ffd595de0b8c8d194a1292cb3f56"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-state-transition-ledger.json",
+      "blob": "9f836a66478256955fa29889e4f65f248f1dc5f4"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w06-error-response-policy.json",
+      "blob": "71c8fa00fd1417956d304dee6ad67933687ede3c"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/common-design-baseline.json",
+      "blob": "804f20270501cc87f18393b250ba8428e76fd2bb"
+    }
+  ],
+  "coverage": [
+    {
+      "id": "COV01",
+      "name": "48개 스토리 정확 1회 분류",
+      "pass": true
+    },
+    {
+      "id": "COV02",
+      "name": "176개 원본 흐름 primary 또는 HOLD 정확 1회",
+      "pass": true
+    },
+    {
+      "id": "COV03",
+      "name": "스토리 흐름 참조 유효",
+      "pass": true
+    },
+    {
+      "id": "COV04",
+      "name": "16개 독립 상태 축 처리 책임 연결",
+      "pass": true
+    },
+    {
+      "id": "COV05",
+      "name": "공통 C01~08 및 EP01~12 모두 연결",
+      "pass": true
+    },
+    {
+      "id": "COV06",
+      "name": "34개 외부 목표 실행 금지 원본 유지",
+      "pass": true
+    }
+  ],
+  "counts": {
+    "stories": 48,
+    "flows": 176,
+    "primary_flows": 159,
+    "hold_flows": 17,
+    "axes": 16,
+    "state_rows": 62,
+    "goals": 34,
+    "selected_gate_cases": 38,
+    "selected_gate_passed": 38
+  },
+  "groups": [
+    {
+      "id": "SP01",
+      "title": "자체 계정·인증·설정",
+      "story_refs": [
+        "US01",
+        "US02",
+        "US03",
+        "US04",
+        "US05",
+        "US27"
+      ],
+      "storage": "accounts; history; 자체 인증 제공자/세션 경계",
+      "contract": "정확 주체·자체 접근 검증, 가입 성공만 계정 생성, 조회와 변경 분리, 복구 및 로그아웃은 해당 인증 문맥만 영향. 미리보기 설정은 승인 생략 권한이 아님.",
+      "common_refs": [
+        "C02",
+        "C04",
+        "C06"
+      ],
+      "error_refs": [
+        "EP01",
+        "EP03",
+        "EP04",
+        "EP11"
+      ],
+      "stories": [
+        {
+          "id": "US01",
+          "title": "자체 계정 가입",
+          "primary_flows": [
+            "A01",
+            "A03"
+          ],
+          "reuse_flows": [
+            "A04"
+          ],
+          "primary_actions": [
+            "A-001",
+            "A-002",
+            "A-003",
+            "A-101",
+            "A-007"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US02",
+          "title": "자체 로그인과 접근",
+          "primary_flows": [
+            "A02",
+            "A04"
+          ],
+          "reuse_flows": [
+            "A03"
+          ],
+          "primary_actions": [
+            "A-004",
+            "A-005",
+            "A-006",
+            "A-008"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US03",
+          "title": "계정 정보 확인 및 변경",
+          "primary_flows": [
+            "A05",
+            "A06"
+          ],
+          "reuse_flows": [
+            "A03",
+            "A04"
+          ],
+          "primary_actions": [
+            "A-009",
+            "A-008",
+            "A-010",
+            "A-011",
+            "A-012",
+            "A-013",
+            "A-101"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US04",
+          "title": "접근 복구",
+          "primary_flows": [
+            "A07"
+          ],
+          "reuse_flows": [
+            "A02",
+            "A03"
+          ],
+          "primary_actions": [
+            "A-014",
+            "A-015",
+            "A-016",
+            "A-101"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US05",
+          "title": "로그아웃",
+          "primary_flows": [
+            "A08"
+          ],
+          "reuse_flows": [
+            "K15"
+          ],
+          "primary_actions": [
+            "A-017",
+            "A-018"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US27",
+          "title": "미리보기 이용 설정",
+          "primary_flows": [
+            "A09",
+            "A10"
+          ],
+          "reuse_flows": [
+            "A04",
+            "G02"
+          ],
+          "primary_actions": [
+            "N26",
+            "A-008",
+            "A-021",
+            "A-019",
+            "A-020",
+            "A-102"
+          ],
+          "goal_refs": []
+        }
+      ]
+    },
+    {
+      "id": "SP02",
+      "title": "레슨 작성·조회·자료",
+      "story_refs": [
+        "US06",
+        "US07",
+        "US08",
+        "US09"
+      ],
+      "storage": "lessons; materials; history",
+      "contract": "정확 소유자, 편집 문맥과 경로, 자료 참조/권리 검증. 입력 미완성 허용; 파일 등록과 참조/삭제 구별. 조회는 부재·불명·거부를 구별하며 쓰기 없음.",
+      "common_refs": [
+        "C03",
+        "C06"
+      ],
+      "error_refs": [
+        "EP01",
+        "EP03",
+        "EP04",
+        "EP11"
+      ],
+      "stories": [
+        {
+          "id": "US06",
+          "title": "레슨 신규 작성",
+          "primary_flows": [
+            "B01"
+          ],
+          "reuse_flows": [
+            "B05",
+            "B11",
+            "B12",
+            "B14",
+            "B15"
+          ],
+          "primary_actions": [
+            "B-001",
+            "B-003"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US07",
+          "title": "레슨과 저장본 조회",
+          "primary_flows": [
+            "B09"
+          ],
+          "reuse_flows": [
+            "A04"
+          ],
+          "primary_actions": [
+            "B-007",
+            "A-008",
+            "B-008",
+            "B-009",
+            "B-010",
+            "B-011"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US08",
+          "title": "공통 및 플랫폼별 정보 편집",
+          "primary_flows": [
+            "B02",
+            "B03",
+            "B04"
+          ],
+          "reuse_flows": [
+            "B09",
+            "B13"
+          ],
+          "primary_actions": [
+            "B-012",
+            "B-017",
+            "B-013",
+            "B-014"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US09",
+          "title": "자료 관리",
+          "primary_flows": [
+            "B05",
+            "B06",
+            "B07",
+            "B08",
+            "B16"
+          ],
+          "reuse_flows": [
+            "B11",
+            "B14"
+          ],
+          "primary_actions": [
+            "B-002",
+            "N01",
+            "B-004",
+            "B-006",
+            "B-005",
+            "B-015",
+            "B-016",
+            "B-029",
+            "B-030"
+          ],
+          "goal_refs": []
+        }
+      ]
+    },
+    {
+      "id": "SP03",
+      "title": "임시저장·복원·확정·폐기",
+      "story_refs": [
+        "US10",
+        "US11",
+        "US12",
+        "US13",
+        "US14"
+      ],
+      "storage": "lessons; command_records; materials; history",
+      "contract": "최초 유효 저장 ID 부여, DRAFT 조건부 저장, 현재 편집 식별/세대 확인, 명시 확정 LATEST만 교체, 정확 DRAFT 폐기 및 보전. 결과 불명 동일 명령 확인. 로컬 복구 HOLD.",
+      "common_refs": [
+        "C03",
+        "C07"
+      ],
+      "error_refs": [
+        "EP04",
+        "EP08",
+        "EP11"
+      ],
+      "stories": [
+        {
+          "id": "US10",
+          "title": "편집본 임시저장",
+          "primary_flows": [
+            "B11",
+            "B12",
+            "B13"
+          ],
+          "reuse_flows": [
+            "B16",
+            "B17",
+            "B18"
+          ],
+          "primary_actions": [
+            "B-018",
+            "B-019",
+            "B-021",
+            "B-024",
+            "B-020",
+            "B-103"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US11",
+          "title": "저장된 편집본 복귀",
+          "primary_flows": [
+            "B10"
+          ],
+          "reuse_flows": [
+            "B09",
+            "B19"
+          ],
+          "primary_actions": [
+            "B-101",
+            "A-008",
+            "B-102",
+            "B-028"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US12",
+          "title": "최신본 확정 저장",
+          "primary_flows": [
+            "B14",
+            "B15"
+          ],
+          "reuse_flows": [
+            "B16",
+            "B17",
+            "B18"
+          ],
+          "primary_actions": [
+            "B-022",
+            "B-019",
+            "B-023",
+            "B-024",
+            "B-020"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US13",
+          "title": "편집본 삭제",
+          "primary_flows": [
+            "B20"
+          ],
+          "reuse_flows": [
+            "A04",
+            "B17"
+          ],
+          "primary_actions": [
+            "B-031",
+            "A-008",
+            "B-032",
+            "B-033"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US14",
+          "title": "저장 충돌 및 결과 불명 해결",
+          "primary_flows": [
+            "B17",
+            "B18",
+            "B19"
+          ],
+          "reuse_flows": [
+            "B11",
+            "B14",
+            "G11",
+            "G12"
+          ],
+          "primary_actions": [
+            "B-025",
+            "B-024",
+            "B-026",
+            "B-027",
+            "B-028"
+          ],
+          "goal_refs": []
+        }
+      ]
+    },
+    {
+      "id": "SP04",
+      "title": "지원 확인·목표 선택",
+      "story_refs": [
+        "US15",
+        "US16"
+      ],
+      "storage": "works.selection; rule catalog; history",
+      "contract": "목표·대상·지원/허용/선행 구별. 미수락 목표 선택/제외, 결과·실행 단위 생성 금지. 지원 미확인/가이드 가능 분리.",
+      "common_refs": [
+        "C01",
+        "C04",
+        "C08"
+      ],
+      "error_refs": [
+        "EP02",
+        "EP03",
+        "EP10"
+      ],
+      "stories": [
+        {
+          "id": "US15",
+          "title": "플랫폼 지원 업무 확인",
+          "primary_flows": [
+            "C01",
+            "C03",
+            "C06"
+          ],
+          "reuse_flows": [
+            "J18"
+          ],
+          "primary_actions": [
+            "C-001",
+            "C-002",
+            "C-011",
+            "C-101"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US16",
+          "title": "개별·일괄 업무 선택",
+          "primary_flows": [
+            "C02",
+            "C04",
+            "C05",
+            "C10"
+          ],
+          "reuse_flows": [
+            "C01",
+            "C03",
+            "F04"
+          ],
+          "primary_actions": [
+            "C-003",
+            "C-004",
+            "C-005",
+            "C-006",
+            "C-007",
+            "C-013",
+            "C-009",
+            "C-010",
+            "C-012",
+            "C-014",
+            "C-008"
+          ],
+          "goal_refs": []
+        }
+      ]
+    },
+    {
+      "id": "SP05",
+      "title": "정보 준비·보완·재준비",
+      "story_refs": [
+        "US17",
+        "US18",
+        "US19",
+        "US20",
+        "US21",
+        "US26"
+      ],
+      "storage": "lessons; materials; works.preparation; rule catalog; history",
+      "contract": "정확 명시 LATEST, 업무 지정값 > 플랫폼값 > 공통값; 단위·출처·권리·native 경로 보전. 업무 전용과 저장 분리, 가져오기는 선택한 편집 문맥에만. 준비의 변경은 외부 효과 아님.",
+      "common_refs": [
+        "C03",
+        "C04",
+        "C08"
+      ],
+      "error_refs": [
+        "EP01",
+        "EP02",
+        "EP04",
+        "EP05"
+      ],
+      "stories": [
+        {
+          "id": "US17",
+          "title": "플랫폼별 정보 준비",
+          "primary_flows": [
+            "D01",
+            "D04",
+            "D05",
+            "D06",
+            "D08"
+          ],
+          "reuse_flows": [
+            "C02",
+            "B14"
+          ],
+          "primary_actions": [
+            "D-001",
+            "D-002",
+            "D-004",
+            "D-007",
+            "D-024",
+            "D-005",
+            "D-006",
+            "D-101",
+            "D-008",
+            "D-009",
+            "D-010",
+            "D-011",
+            "D-012",
+            "D-016",
+            "D-020",
+            "D-023"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US18",
+          "title": "자유형식 정보 구조화·정정",
+          "primary_flows": [
+            "D02",
+            "D03"
+          ],
+          "reuse_flows": [
+            "B01",
+            "D01"
+          ],
+          "primary_actions": [
+            "D-003",
+            "N02",
+            "N03",
+            "D-020",
+            "D-023",
+            "D-024"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US19",
+          "title": "부족 정보와 제약 보완",
+          "primary_flows": [
+            "D07",
+            "D09",
+            "D10",
+            "D13"
+          ],
+          "reuse_flows": [
+            "D01",
+            "C04",
+            "C10"
+          ],
+          "primary_actions": [
+            "D-013",
+            "D-014",
+            "D-015",
+            "D-020",
+            "D-023",
+            "D-024",
+            "D-017",
+            "D-018",
+            "D-019",
+            "D-025"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US20",
+          "title": "보완 정보 재사용",
+          "primary_flows": [
+            "D11"
+          ],
+          "reuse_flows": [
+            "B11",
+            "B14",
+            "B17",
+            "B18"
+          ],
+          "primary_actions": [
+            "D-021",
+            "D-022"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US21",
+          "title": "정보 준비 다시 요청",
+          "primary_flows": [
+            "D12"
+          ],
+          "reuse_flows": [
+            "C02",
+            "D01"
+          ],
+          "primary_actions": [
+            "N04",
+            "C-013",
+            "C-009"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US26",
+          "title": "외부 정보 가져오기",
+          "primary_flows": [
+            "F10",
+            "F11"
+          ],
+          "reuse_flows": [
+            "F02",
+            "F03",
+            "B01",
+            "B14",
+            "B15"
+          ],
+          "primary_actions": [
+            "F-018",
+            "F-020",
+            "F-021",
+            "F-022",
+            "F-019"
+          ],
+          "goal_refs": []
+        }
+      ]
+    },
+    {
+      "id": "SP06",
+      "title": "외부 인증·접근·연결·대상",
+      "story_refs": [
+        "US22",
+        "US23",
+        "US24",
+        "US25"
+      ],
+      "storage": "external_accounts; external_targets; access_contexts; lessons; history; runtime",
+      "contract": "직접 인증, 정확 외부 계정·대상·업무·공유/상위 범위 확인. 후보 ID는 확인 ID 아님. 연결/조회/인증/관리 권한 분리. SNS 공유 HOLD.",
+      "common_refs": [
+        "C02",
+        "C06",
+        "C08"
+      ],
+      "error_refs": [
+        "EP03",
+        "EP08",
+        "EP11"
+      ],
+      "stories": [
+        {
+          "id": "US22",
+          "title": "외부 플랫폼 인증 및 권한 확인",
+          "primary_flows": [
+            "E01",
+            "E02",
+            "E03",
+            "E04",
+            "E05",
+            "E06"
+          ],
+          "reuse_flows": [
+            "C02",
+            "K10"
+          ],
+          "primary_actions": [
+            "E-001",
+            "E-002",
+            "E-003",
+            "E-004",
+            "E-006",
+            "E-005",
+            "E-009",
+            "N06",
+            "E-007",
+            "E-101",
+            "E-010",
+            "E-011",
+            "E-012",
+            "N07",
+            "E-013",
+            "E-021"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US23",
+          "title": "외부 계정 연결 및 조회",
+          "primary_flows": [
+            "E09",
+            "E10"
+          ],
+          "reuse_flows": [
+            "E04",
+            "A04"
+          ],
+          "primary_actions": [
+            "E-014",
+            "E-015",
+            "E-016",
+            "E-017",
+            "E-018",
+            "A-008",
+            "E-019"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US24",
+          "title": "기존 외부 등록물 탐색·식별",
+          "primary_flows": [
+            "F01",
+            "F02",
+            "F03",
+            "F04",
+            "F05",
+            "F06",
+            "F07"
+          ],
+          "reuse_flows": [
+            "E01",
+            "E04",
+            "I15"
+          ],
+          "primary_actions": [
+            "F-001",
+            "I-002",
+            "F-002",
+            "F-003",
+            "F-004",
+            "F-005",
+            "F-007",
+            "F-008",
+            "F-009",
+            "F-010",
+            "F-006",
+            "F-011",
+            "F-012",
+            "F-013",
+            "N09",
+            "N08"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US25",
+          "title": "외부 등록물 관리 연결",
+          "primary_flows": [
+            "F08",
+            "F09"
+          ],
+          "reuse_flows": [
+            "F02",
+            "F03",
+            "F04"
+          ],
+          "primary_actions": [
+            "F-014",
+            "F-015",
+            "F-016",
+            "F-017",
+            "F-023"
+          ],
+          "goal_refs": []
+        }
+      ]
+    },
+    {
+      "id": "SP07",
+      "title": "미리보기·정보/효과 승인",
+      "story_refs": [
+        "US28",
+        "US29"
+      ],
+      "storage": "works.preparation; works.approval; history",
+      "contract": "확인 가능한 예정 표현 및 영향 제공, 설정은 별도 화면 생략만 허용. 정보 필요 변경은 정확 적용값·자료, 모든 외부 변경은 정확 효과/대상/공유 영향 명시 승인. 순수 조회는 명시 요청 범위만.",
+      "common_refs": [
+        "C03",
+        "C04"
+      ],
+      "error_refs": [
+        "EP01",
+        "EP05"
+      ],
+      "stories": [
+        {
+          "id": "US28",
+          "title": "적용 예정 정보와 영향 확인",
+          "primary_flows": [
+            "G01",
+            "G02",
+            "G03"
+          ],
+          "reuse_flows": [
+            "D01",
+            "I13"
+          ],
+          "primary_actions": [
+            "G-001",
+            "G-002",
+            "G-013",
+            "G-003",
+            "G-005",
+            "G-006",
+            "G-004"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US29",
+          "title": "정보·실행 범위 승인",
+          "primary_flows": [
+            "G04",
+            "G05",
+            "G07",
+            "G08"
+          ],
+          "reuse_flows": [
+            "D01",
+            "D12",
+            "G01"
+          ],
+          "primary_actions": [
+            "G-008",
+            "G-009",
+            "G-010",
+            "G-012",
+            "G-014",
+            "G-011",
+            "G-007",
+            "N11",
+            "G-019",
+            "G-020"
+          ],
+          "goal_refs": []
+        }
+      ]
+    },
+    {
+      "id": "SP08",
+      "title": "명령·목표별 수락",
+      "story_refs": [
+        "US30"
+      ],
+      "storage": "works; command_records; history; lessons; materials; external_targets",
+      "contract": "검증된 명령 replay/충돌/예약. 목표별 유효 준비·권한·승인 또는 조회 요청 및 수락 보호를 검증하고 고정 입력·초기 실행 단위·영수증을 원자 저장. 일부 수락 가능; 기존 wire 보존.",
+      "common_refs": [
+        "C04",
+        "C07",
+        "C08"
+      ],
+      "error_refs": [
+        "EP04",
+        "EP05",
+        "EP08",
+        "EP09"
+      ],
+      "stories": [
+        {
+          "id": "US30",
+          "title": "개별·일괄 업무 실행 요청 및 수락 확인",
+          "primary_flows": [
+            "G09",
+            "G10",
+            "G11",
+            "G12",
+            "H01"
+          ],
+          "reuse_flows": [
+            "G04",
+            "G05",
+            "G06",
+            "E06",
+            "C10"
+          ],
+          "primary_actions": [
+            "G-101",
+            "G-017",
+            "G-016",
+            "G-021",
+            "G-022",
+            "G-018",
+            "G-023",
+            "G-024",
+            "H-001"
+          ],
+          "goal_refs": []
+        }
+      ]
+    },
+    {
+      "id": "SP09",
+      "title": "외부 효과·명시 조회 실행",
+      "story_refs": [
+        "US31",
+        "US32",
+        "US33",
+        "US34",
+        "US35",
+        "US36"
+      ],
+      "storage": "works; access_contexts; external_targets; history; runtime",
+      "contract": "정확 수락 목표·효과만, 직전 접근 및 동일 효과 보호, one-shot 실행 경계. 변경·조회·직접 절차 구분, 34개 목표 실행 HOLD. 안전 조회는 추가 쓰기 아님.",
+      "common_refs": [
+        "C01",
+        "C02",
+        "C04",
+        "C05",
+        "C08"
+      ],
+      "error_refs": [
+        "EP02",
+        "EP03",
+        "EP07",
+        "EP08",
+        "EP10",
+        "EP11"
+      ],
+      "stories": [
+        {
+          "id": "US31",
+          "title": "신규 외부 레슨 등록 대행",
+          "primary_flows": [
+            "H02",
+            "H03",
+            "H04",
+            "H05",
+            "H06",
+            "H07",
+            "X01",
+            "X02",
+            "X03",
+            "X04",
+            "X05",
+            "X08",
+            "X12",
+            "X15",
+            "I09"
+          ],
+          "reuse_flows": [
+            "C02",
+            "D01",
+            "G04",
+            "G09",
+            "H01",
+            "H10",
+            "H13",
+            "H14",
+            "H15",
+            "I06",
+            "I07",
+            "I08",
+            "J03",
+            "J04"
+          ],
+          "primary_actions": [
+            "H-002",
+            "H-003",
+            "H-004",
+            "H-005",
+            "H-006",
+            "H-007",
+            "H-008",
+            "H-009",
+            "H-014",
+            "H-015",
+            "H-016",
+            "H-017",
+            "H-018",
+            "H-021",
+            "H-022",
+            "H-026",
+            "XQ06-03",
+            "I-020"
+          ],
+          "goal_refs": [
+            "PL01-R01",
+            "PL02-R01",
+            "PL03-R01",
+            "PL04-R01",
+            "PL05-R01",
+            "PL06-R01",
+            "PL07-R01"
+          ]
+        },
+        {
+          "id": "US32",
+          "title": "외부 레슨 정보 수정·노출 갱신",
+          "primary_flows": [
+            "H08",
+            "X09"
+          ],
+          "reuse_flows": [
+            "C02",
+            "D01",
+            "G04",
+            "G09",
+            "H01",
+            "H02",
+            "H05",
+            "H06",
+            "H10",
+            "X01",
+            "X04",
+            "X05",
+            "X08",
+            "X12",
+            "I06",
+            "I07",
+            "I08",
+            "J03"
+          ],
+          "primary_actions": [
+            "H-002",
+            "H-010",
+            "H-023"
+          ],
+          "goal_refs": [
+            "PL01-U01",
+            "PL01-U02",
+            "PL01-U03",
+            "PL02-U01",
+            "PL02-U02",
+            "PL02-U03",
+            "PL03-U01",
+            "PL04-U01",
+            "PL05-U01",
+            "PL05-U02",
+            "PL05-U03",
+            "PL06-U01",
+            "PL07-U01"
+          ]
+        },
+        {
+          "id": "US33",
+          "title": "외부 레슨 삭제 대행",
+          "primary_flows": [
+            "H09",
+            "X10",
+            "I11"
+          ],
+          "reuse_flows": [
+            "C02",
+            "G04",
+            "G05",
+            "G09",
+            "H01",
+            "H10",
+            "I04",
+            "I07",
+            "I08",
+            "J03"
+          ],
+          "primary_actions": [
+            "H-002",
+            "H-011",
+            "H-024",
+            "I-023"
+          ],
+          "goal_refs": [
+            "PL01-D01",
+            "PL02-D01",
+            "PL03-D01",
+            "PL04-D01",
+            "PL05-D01",
+            "PL06-D01",
+            "PL07-D01"
+          ]
+        },
+        {
+          "id": "US34",
+          "title": "외부 등록물 정보 조회",
+          "primary_flows": [
+            "G06",
+            "I01",
+            "I02",
+            "I03",
+            "I04",
+            "I05",
+            "I14",
+            "I15"
+          ],
+          "reuse_flows": [
+            "E01",
+            "E04",
+            "G09",
+            "H01",
+            "J03"
+          ],
+          "primary_actions": [
+            "G-015",
+            "I-001",
+            "I-002",
+            "I-003",
+            "I-005",
+            "I-004",
+            "I-006",
+            "I-007",
+            "I-018",
+            "I-008",
+            "I-010",
+            "I-011",
+            "I-012",
+            "I-013",
+            "I-101",
+            "I-026",
+            "I-027"
+          ],
+          "goal_refs": [
+            "PL01-Q01",
+            "PL02-Q01",
+            "PL03-Q01",
+            "PL04-Q01",
+            "PL05-Q01",
+            "PL06-Q01",
+            "PL07-Q01"
+          ]
+        },
+        {
+          "id": "US35",
+          "title": "등록 관련 추가 외부 업무",
+          "primary_flows": [
+            "C07",
+            "C08",
+            "C09",
+            "C11",
+            "C12",
+            "H11",
+            "H12",
+            "X13",
+            "X14",
+            "X16",
+            "I17"
+          ],
+          "reuse_flows": [
+            "C02",
+            "D01",
+            "G04",
+            "G06",
+            "G09",
+            "H01",
+            "H03",
+            "H05",
+            "H10",
+            "X04",
+            "X08",
+            "I02",
+            "I04",
+            "I07",
+            "J03"
+          ],
+          "primary_actions": [
+            "N22-P",
+            "N22-R",
+            "N22-O",
+            "N20-S",
+            "N21",
+            "M-002",
+            "H-002",
+            "M-001",
+            "XQ06-01",
+            "XQ06-02",
+            "XQ06-04",
+            "N20-Q",
+            "I-002"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US36",
+          "title": "필수 사용자 직접 수행",
+          "primary_flows": [
+            "H10"
+          ],
+          "reuse_flows": [
+            "G09",
+            "H01",
+            "I07",
+            "J03"
+          ],
+          "primary_actions": [
+            "H-012",
+            "H-002",
+            "H-013"
+          ],
+          "goal_refs": []
+        }
+      ]
+    },
+    {
+      "id": "SP10",
+      "title": "진행·결과·반영·운영 조회",
+      "story_refs": [
+        "US37",
+        "US38",
+        "US39",
+        "US40"
+      ],
+      "storage": "works.current_state; lessons.APPLIED; history; external_targets",
+      "contract": "독립 관측의 정확 목표·대상·범위·시간·환경·귀속 근거를 판정. 종료 목표 집계, 실패/미도달/불명 분리. 관측된 필드만 APPLIED 갱신, 운영은 비민감 근거만. 읽기는 외부 효과 없음.",
+      "common_refs": [
+        "C05",
+        "C07",
+        "C08"
+      ],
+      "error_refs": [
+        "EP07",
+        "EP08",
+        "EP12"
+      ],
+      "stories": [
+        {
+          "id": "US37",
+          "title": "업무 진행 확인",
+          "primary_flows": [
+            "J01"
+          ],
+          "reuse_flows": [
+            "A04",
+            "J02"
+          ],
+          "primary_actions": [
+            "J-001",
+            "A-008",
+            "J-002"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US38",
+          "title": "업무 결과 및 확인 근거",
+          "primary_flows": [
+            "H13",
+            "H15",
+            "X06",
+            "X07",
+            "X11",
+            "I06",
+            "I07",
+            "I08",
+            "I16",
+            "J03",
+            "J04",
+            "J17"
+          ],
+          "reuse_flows": [
+            "I02",
+            "I04",
+            "I05",
+            "J02"
+          ],
+          "primary_actions": [
+            "H-027",
+            "H-029",
+            "H-019",
+            "H-020",
+            "H-025",
+            "I-014",
+            "N12",
+            "I-102",
+            "I-017",
+            "I-009",
+            "I-015",
+            "I-016",
+            "I-103",
+            "I-019",
+            "J-004",
+            "J-005",
+            "J-006",
+            "J-007",
+            "N13",
+            "N14"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US39",
+          "title": "통합 관리 및 반영 정보 확인",
+          "primary_flows": [
+            "I10",
+            "I12",
+            "I13",
+            "J06"
+          ],
+          "reuse_flows": [
+            "I04",
+            "I05",
+            "I11",
+            "I15"
+          ],
+          "primary_actions": [
+            "I-021",
+            "I-024",
+            "I-025",
+            "J-010",
+            "A-008",
+            "J-011"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US40",
+          "title": "업무 운영 기록 확인",
+          "primary_flows": [
+            "J02",
+            "J05"
+          ],
+          "reuse_flows": [
+            "A04",
+            "J17"
+          ],
+          "primary_actions": [
+            "J-003",
+            "J-008",
+            "A-008",
+            "J-009"
+          ],
+          "goal_refs": []
+        }
+      ]
+    },
+    {
+      "id": "SP11",
+      "title": "오류·후속 조회·새 업무·직접 안내",
+      "story_refs": [
+        "US41",
+        "US42",
+        "US43",
+        "US44"
+      ],
+      "storage": "works; command_records; history; access_contexts",
+      "contract": "정확 영향 차단·기존 성공 보전. ENDED UNKNOWN은 새 허용 조회로만 보완, 동일 불명 쓰기 금지. 계속 및 자동 재시도 비활성 경계. 직접 가이드는 완료 아님.",
+      "common_refs": [
+        "C05",
+        "C07",
+        "C08"
+      ],
+      "error_refs": [
+        "EP01",
+        "EP02",
+        "EP03",
+        "EP06",
+        "EP07",
+        "EP08",
+        "EP09",
+        "EP10",
+        "EP12"
+      ],
+      "stories": [
+        {
+          "id": "US41",
+          "title": "업무 오류 및 중복 위험 확인",
+          "primary_flows": [
+            "H14",
+            "J07",
+            "J11"
+          ],
+          "reuse_flows": [
+            "J03",
+            "J04",
+            "J18"
+          ],
+          "primary_actions": [
+            "H-028",
+            "J-012",
+            "J-013",
+            "J-014",
+            "J-018"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US42",
+          "title": "종료 결과 미확인 해소",
+          "primary_flows": [
+            "J08",
+            "J09",
+            "J10"
+          ],
+          "reuse_flows": [
+            "I02",
+            "I04",
+            "I07",
+            "I15",
+            "J04"
+          ],
+          "primary_actions": [
+            "J-015",
+            "I-002",
+            "J-016",
+            "I-005",
+            "J-017"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US43",
+          "title": "후속 업무 요청",
+          "primary_flows": [
+            "J12"
+          ],
+          "reuse_flows": [
+            "J11",
+            "C02",
+            "G09"
+          ],
+          "primary_actions": [
+            "N15",
+            "J-019",
+            "J-020"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US44",
+          "title": "대행 불가 직접 절차 안내",
+          "primary_flows": [
+            "J18"
+          ],
+          "reuse_flows": [
+            "C03",
+            "C06",
+            "J07"
+          ],
+          "primary_actions": [
+            "N23",
+            "M-003"
+          ],
+          "goal_refs": []
+        }
+      ]
+    },
+    {
+      "id": "SP12",
+      "title": "삭제·연결 종료·접근 폐기",
+      "story_refs": [
+        "US45",
+        "US46",
+        "US47",
+        "US48"
+      ],
+      "storage": "accounts; lessons; materials; external_accounts; external_targets; access_contexts; works; history",
+      "contract": "삭제 요청과 수락·정리·파기 분리. 신규 충돌 수락 제한, 기존 업무 안전 종료·참조 보호 확인, 삭제 수락 뒤 정리 미확인 DELETING. 실제 권한 상실 즉시 차단. 연결 해제와 외부 삭제/반영값 독립.",
+      "common_refs": [
+        "C02",
+        "C06",
+        "C07"
+      ],
+      "error_refs": [
+        "EP03",
+        "EP08",
+        "EP11",
+        "EP12"
+      ],
+      "stories": [
+        {
+          "id": "US45",
+          "title": "레슨 삭제",
+          "primary_flows": [
+            "K01",
+            "K02",
+            "K12"
+          ],
+          "reuse_flows": [
+            "I11",
+            "K08"
+          ],
+          "primary_actions": [
+            "K-001",
+            "K-002",
+            "K-003",
+            "K-004",
+            "K-005",
+            "K-024",
+            "K-101",
+            "K-007",
+            "K-102",
+            "K-008",
+            "K-006",
+            "K-044",
+            "K-009",
+            "K-037"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US46",
+          "title": "외부 연결 해제·재연결",
+          "primary_flows": [
+            "K03",
+            "K04",
+            "K05"
+          ],
+          "reuse_flows": [
+            "E09",
+            "F08",
+            "I11",
+            "K10"
+          ],
+          "primary_actions": [
+            "K-010",
+            "K-011",
+            "K-012",
+            "K-016",
+            "K-013",
+            "K-014",
+            "K-015",
+            "K-017",
+            "K-018"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US47",
+          "title": "자체 계정 삭제",
+          "primary_flows": [
+            "K06",
+            "K07"
+          ],
+          "reuse_flows": [
+            "K02",
+            "K03",
+            "K04",
+            "K08",
+            "K10",
+            "K12"
+          ],
+          "primary_actions": [
+            "K-019",
+            "K-020",
+            "K-021",
+            "K-022",
+            "K-023",
+            "K-024",
+            "K-027",
+            "K-026",
+            "K-028",
+            "N16",
+            "K-044",
+            "K-029"
+          ],
+          "goal_refs": []
+        },
+        {
+          "id": "US48",
+          "title": "외부 접근 철회 및 세션 폐기",
+          "primary_flows": [
+            "K09",
+            "K10",
+            "K11"
+          ],
+          "reuse_flows": [
+            "E06",
+            "J03"
+          ],
+          "primary_actions": [
+            "N17",
+            "K-030",
+            "K-031",
+            "K-034",
+            "K-035",
+            "K-032",
+            "K-033"
+          ],
+          "goal_refs": []
+        }
+      ]
+    }
+  ],
+  "axis_responsibilities": {
+    "SP08": [
+      "ST01",
+      "ST02",
+      "ST03"
+    ],
+    "SP09": [
+      "ST01",
+      "ST02",
+      "ST04"
+    ],
+    "SP10": [
+      "ST01",
+      "ST02",
+      "ST03",
+      "ST04",
+      "ST05",
+      "ST06",
+      "ST07",
+      "ST08",
+      "ST09",
+      "ST10"
+    ],
+    "SP03": [
+      "ST13"
+    ],
+    "SP06": [
+      "ST14",
+      "ST15",
+      "ST16"
+    ],
+    "SP12": [
+      "ST11",
+      "ST12",
+      "ST13",
+      "ST14",
+      "ST15",
+      "ST16"
+    ]
+  },
+  "holds": [
+    {
+      "id": "HOLD01",
+      "name": "미저장 로컬 복구",
+      "flows": [
+        "B21"
+      ],
+      "reason": "기본 기능에 포함되지 않음. 별도 필요성/보안/충돌 정책 승인 전 실행 금지.",
+      "actions": [
+        "B-104"
+      ],
+      "plan_refs": [
+        "D03",
+        "D08",
+        "F02",
+        "F05"
+      ]
+    },
+    {
+      "id": "HOLD02",
+      "name": "새 외부 인증 및 공식 위임",
+      "flows": [
+        "E07",
+        "E08"
+      ],
+      "reason": "새 인증 허용 경계 및 공식 위임 경로·보안·권한 별도 확인.",
+      "actions": [
+        "E-020",
+        "E-004",
+        "E-006",
+        "E-022",
+        "N06",
+        "E-007",
+        "E-101"
+      ],
+      "plan_refs": [
+        "D02",
+        "D07",
+        "D08",
+        "F12",
+        "F13",
+        "F29"
+      ]
+    },
+    {
+      "id": "HOLD03",
+      "name": "실행 전 승인 철회",
+      "flows": [
+        "G13"
+      ],
+      "reason": "수락/실행 전 철회 경계 W06. 일반 실행 취소 아님.",
+      "actions": [
+        "N10",
+        "N11"
+      ],
+      "plan_refs": [
+        "D05",
+        "D06",
+        "F16",
+        "F17",
+        "F18"
+      ]
+    },
+    {
+      "id": "HOLD04",
+      "name": "내부 재시도·일괄 오류 영향·운영 알림",
+      "flows": [
+        "J13",
+        "J14",
+        "J15",
+        "J16"
+      ],
+      "reason": "계속/중단/재시도·운영 알림 기준 미확정. 안전 차단 원칙만 유지.",
+      "actions": [
+        "J-021",
+        "J-022",
+        "J-023",
+        "J-025"
+      ],
+      "plan_refs": [
+        "D06",
+        "D07",
+        "D08",
+        "F24",
+        "F29"
+      ]
+    },
+    {
+      "id": "HOLD05",
+      "name": "충돌·파기·보존·자체 세션 정리",
+      "flows": [
+        "K08",
+        "K13",
+        "K14",
+        "K15",
+        "K16"
+      ],
+      "reason": "실제 파기 필요 방향 유지하되 정확 보존/충돌/정리 확인 정책 미확정.",
+      "actions": [
+        "K-025",
+        "K-038",
+        "K-039",
+        "K-040",
+        "K-044",
+        "K-043",
+        "N18",
+        "K-034",
+        "K-035",
+        "N19"
+      ],
+      "plan_refs": [
+        "D02",
+        "D03",
+        "D06",
+        "D07",
+        "D08",
+        "F23",
+        "F29"
+      ]
+    },
+    {
+      "id": "HOLD06",
+      "name": "조건부 자동 모니터링",
+      "flows": [
+        "L01",
+        "L02",
+        "L03",
+        "L04"
+      ],
+      "reason": "기본 비활성. 별도 기능·지원·권한·보안 승인 없이는 동작하지 않음.",
+      "actions": [
+        "L-001",
+        "L-002",
+        "L-003",
+        "L-004",
+        "L-005",
+        "L-006",
+        "L-007",
+        "L-008",
+        "L-009",
+        "L-010",
+        "N25",
+        "N24"
+      ],
+      "plan_refs": [
+        "D01",
+        "D02",
+        "D04",
+        "D07",
+        "D08",
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E05"
+      ]
+    }
+  ],
+  "external_goal_refs": [
+    {
+      "id": "PL01-R01",
+      "story": "US31",
+      "operation": "register",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL01-U01",
+      "story": "US32",
+      "operation": "update",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL01-U02",
+      "story": "US32",
+      "operation": "update",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL01-U03",
+      "story": "US32",
+      "operation": "update",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL01-D01",
+      "story": "US33",
+      "operation": "delete",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL01-Q01",
+      "story": "US34",
+      "operation": "read",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL02-R01",
+      "story": "US31",
+      "operation": "register",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL02-U01",
+      "story": "US32",
+      "operation": "update",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL02-U02",
+      "story": "US32",
+      "operation": "update",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL02-U03",
+      "story": "US32",
+      "operation": "update",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL02-D01",
+      "story": "US33",
+      "operation": "delete",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL02-Q01",
+      "story": "US34",
+      "operation": "read",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL03-R01",
+      "story": "US31",
+      "operation": "register",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL03-U01",
+      "story": "US32",
+      "operation": "update",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL03-D01",
+      "story": "US33",
+      "operation": "delete",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL03-Q01",
+      "story": "US34",
+      "operation": "read",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL04-R01",
+      "story": "US31",
+      "operation": "register",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL04-U01",
+      "story": "US32",
+      "operation": "update",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL04-D01",
+      "story": "US33",
+      "operation": "delete",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL04-Q01",
+      "story": "US34",
+      "operation": "read",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL05-R01",
+      "story": "US31",
+      "operation": "register",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL05-U01",
+      "story": "US32",
+      "operation": "update",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL05-U02",
+      "story": "US32",
+      "operation": "update",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL05-U03",
+      "story": "US32",
+      "operation": "update",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL05-D01",
+      "story": "US33",
+      "operation": "delete",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL05-Q01",
+      "story": "US34",
+      "operation": "read",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL06-R01",
+      "story": "US31",
+      "operation": "register",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL06-U01",
+      "story": "US32",
+      "operation": "update",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL06-D01",
+      "story": "US33",
+      "operation": "delete",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL06-Q01",
+      "story": "US34",
+      "operation": "read",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL07-R01",
+      "story": "US31",
+      "operation": "register",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL07-U01",
+      "story": "US32",
+      "operation": "update",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL07-D01",
+      "story": "US33",
+      "operation": "delete",
+      "execution_permission": "unconfirmed_do_not_execute"
+    },
+    {
+      "id": "PL07-Q01",
+      "story": "US34",
+      "operation": "read",
+      "execution_permission": "unconfirmed_do_not_execute"
+    }
+  ],
+  "results": [
+    {
+      "id": "X01",
+      "name": "정확 대상이 승인/접근 범위 밖",
+      "expected": "BLOCK",
+      "actual": "BLOCK",
+      "pass": true
+    },
+    {
+      "id": "X02",
+      "name": "다른 대상을 가리키는 목표 근거",
+      "expected": "NO_UPDATE",
+      "actual": "NO_UPDATE",
+      "pass": true
+    },
+    {
+      "id": "X03",
+      "name": "독립 검증 없는 사용자 보고로 APPLIED 변경",
+      "expected": "NO_UPDATE",
+      "actual": "NO_UPDATE",
+      "pass": true
+    },
+    {
+      "id": "X04",
+      "name": "MOCK 근거를 ACTUAL에서 사용",
+      "expected": "NO_UPDATE",
+      "actual": "NO_UPDATE",
+      "pass": true
+    },
+    {
+      "id": "X05",
+      "name": "관련 없는 SNS 동의",
+      "expected": "HOLD",
+      "actual": "HOLD",
+      "pass": true
+    },
+    {
+      "id": "X06",
+      "name": "연결 이력이 없는 레슨에 독점 대상 관측 복사",
+      "expected": "NO_UPDATE",
+      "actual": "NO_UPDATE",
+      "pass": true
+    },
+    {
+      "id": "P01",
+      "name": "정확 범위와 계정·권한 일치",
+      "expected": "ALLOW_MODEL_ONLY",
+      "actual": "ALLOW_MODEL_ONLY",
+      "pass": true
+    },
+    {
+      "id": "P02",
+      "name": "독립 검증한 사용자 제공 자료도 정확 증거로 허용",
+      "expected": "QUALIFIED_MODEL_ONLY",
+      "actual": "QUALIFIED_MODEL_ONLY",
+      "pass": true
+    },
+    {
+      "id": "P03",
+      "name": "과거 검증된 연결의 관측 이력 보전 (현재 연결로 승격하지 않음)",
+      "expected": "QUALIFIED_MODEL_ONLY",
+      "actual": "QUALIFIED_MODEL_ONLY",
+      "pass": true
+    },
+    {
+      "id": "P04",
+      "name": "늦은 관측이 최신 필드 덮어쓰기 금지",
+      "expected": "NO_UPDATE",
+      "actual": "NO_UPDATE",
+      "pass": true
+    },
+    {
+      "id": "P05",
+      "name": "이번 행위 증거 없는 접수 확인",
+      "expected": "NO_UPDATE",
+      "actual": "NO_UPDATE",
+      "pass": true
+    },
+    {
+      "id": "P06",
+      "name": "접근 세대 불일치",
+      "expected": "BLOCK",
+      "actual": "BLOCK",
+      "pass": true
+    },
+    {
+      "id": "P07",
+      "name": "정확 SNS 승인 있어도 기능 미활성",
+      "expected": "HOLD",
+      "actual": "HOLD",
+      "pass": true
+    },
+    {
+      "id": "P08",
+      "name": "동일 명령 동일 내용",
+      "expected": "REPLAY_EXISTING",
+      "actual": "REPLAY_EXISTING",
+      "pass": true
+    },
+    {
+      "id": "P09",
+      "name": "같은 키 다른 내용",
+      "expected": "CONFLICT",
+      "actual": "CONFLICT",
+      "pass": true
+    },
+    {
+      "id": "P10",
+      "name": "예약 처리 불명",
+      "expected": "QUERY_EXISTING",
+      "actual": "QUERY_EXISTING",
+      "pass": true
+    },
+    {
+      "id": "P11",
+      "name": "만료 명령",
+      "expected": "EXPIRED",
+      "actual": "EXPIRED",
+      "pass": true
+    },
+    {
+      "id": "P12",
+      "name": "정확 최신본 기준 변경 수락",
+      "expected": "ACCEPT_MODEL_ONLY",
+      "actual": "ACCEPT_MODEL_ONLY",
+      "pass": true
+    },
+    {
+      "id": "P13",
+      "name": "편집본 직접 외부 변경",
+      "expected": "REPREPARE_OR_BLOCK",
+      "actual": "REPREPARE_OR_BLOCK",
+      "pass": true
+    },
+    {
+      "id": "P14",
+      "name": "실질 변경 후 옛 승인",
+      "expected": "REPREPARE_OR_BLOCK",
+      "actual": "REPREPARE_OR_BLOCK",
+      "pass": true
+    },
+    {
+      "id": "P15",
+      "name": "순수 조회는 최신본/변경 승인 불필요",
+      "expected": "ACCEPT_MODEL_ONLY",
+      "actual": "ACCEPT_MODEL_ONLY",
+      "pass": true
+    },
+    {
+      "id": "P16",
+      "name": "삭제 충돌 중 신규 수락",
+      "expected": "BLOCK",
+      "actual": "BLOCK",
+      "pass": true
+    },
+    {
+      "id": "P17",
+      "name": "모의 정확 최초 dispatch",
+      "expected": "DISPATCH_MODEL_ONLY",
+      "actual": "DISPATCH_MODEL_ONLY",
+      "pass": true
+    },
+    {
+      "id": "P18",
+      "name": "같은 효과 불명",
+      "expected": "BLOCK",
+      "actual": "BLOCK",
+      "pass": true
+    },
+    {
+      "id": "P19",
+      "name": "확정된 동일 효과 재실행",
+      "expected": "BLOCK",
+      "actual": "BLOCK",
+      "pass": true
+    },
+    {
+      "id": "P20",
+      "name": "지연 효과 배제 없는 새로운 요청",
+      "expected": "BLOCK",
+      "actual": "BLOCK",
+      "pass": true
+    },
+    {
+      "id": "P21",
+      "name": "실제 외부 실행 HOLD",
+      "expected": "HOLD",
+      "actual": "HOLD",
+      "pass": true
+    },
+    {
+      "id": "P22",
+      "name": "효과 전 durable fence 누락",
+      "expected": "BLOCK",
+      "actual": "BLOCK",
+      "pass": true
+    },
+    {
+      "id": "P23",
+      "name": "충돌 기존 업무 안전 종료 미확인",
+      "expected": "PRE_ACCEPT_HOLD",
+      "actual": "PRE_ACCEPT_HOLD",
+      "pass": true
+    },
+    {
+      "id": "P24",
+      "name": "삭제 수락 후 정리 미확인",
+      "expected": "DELETING",
+      "actual": "DELETING",
+      "pass": true
+    },
+    {
+      "id": "P25",
+      "name": "실제 권한 상실 즉시 차단",
+      "expected": "BLOCK_ACCESS_NOW",
+      "actual": "BLOCK_ACCESS_NOW",
+      "pass": true
+    },
+    {
+      "id": "P26",
+      "name": "로컬 복구 미활성",
+      "expected": "SERVER_ONLY",
+      "actual": "SERVER_ONLY",
+      "pass": true
+    },
+    {
+      "id": "P27",
+      "name": "저장 확인 뒤 더 새로운 작성분 보호",
+      "expected": "KEEP_NEWER_LOCAL",
+      "actual": "KEEP_NEWER_LOCAL",
+      "pass": true
+    },
+    {
+      "id": "P28",
+      "name": "양쪽 변경 실제 충돌",
+      "expected": "ASK_CONFLICT_ONLY",
+      "actual": "ASK_CONFLICT_ONLY",
+      "pass": true
+    },
+    {
+      "id": "P29",
+      "name": "종료 불명 새 조회",
+      "expected": "UPDATE_VERDICT_KEEP_ENDED",
+      "actual": "UPDATE_VERDICT_KEEP_ENDED",
+      "pass": true
+    },
+    {
+      "id": "P30",
+      "name": "종료 업무 재실행",
+      "expected": "BLOCK",
+      "actual": "BLOCK",
+      "pass": true
+    },
+    {
+      "id": "P31",
+      "name": "종료 수락 목표만 집계",
+      "expected": "FAILED,NOT_REACHED",
+      "actual": "FAILED,NOT_REACHED",
+      "pass": true
+    },
+    {
+      "id": "P32",
+      "name": "순수 읽기 결과 불명은 기존 판정 보존",
+      "expected": "KEEP_STATE",
+      "actual": "KEEP_STATE",
+      "pass": true
+    }
+  ],
+  "limits": [
+    "Classification coverage only; no per-action reachability or semantic proof of all 349 actions, 176 flows, 62 state transitions or 34 provider goals.",
+    "X01-X06 translated to fresh boolean predicates; not original mutated DB fixtures or repaired existing validator.",
+    "Model-only selected cases, no actual database/HTTP/browser/external effects, no actual support activation/IF ACK.",
+    "Nine-table candidate not yet integrated; preserve prior WIRE, product, team sources and common baseline."
+  ]
+}

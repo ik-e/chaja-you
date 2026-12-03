@@ -1,8 +1,8 @@
-# 공동 개발 기준선 · 2026-11-25
+# 이전 공동 개발 기준선 · 2026-11-25 재현 기록
 
-**먼저 이 문서를 읽고 main을 적용한다.** [R01 전달 기록](../../../docs/human/responses/HRESP-20261125-08_common-baseline-release.md) · [고정 논리 계약](../../../docs/artifacts/design/lesson-registration-20261124/common-integration-v1.json) · [WORKSPACE](../WORKSPACE.json) · [IB/PD 및 세부 후보](README.md).
+**현재 작업에서는 이 문서를 선행 필수 입력으로 사용하지 않는다.** [작업 정보 선택 원장](../../../docs/design/lesson-registration/WORK-CONTEXT.json) 및 [CURRENT](../../../CURRENT.md#현행-작업-참조)의 현행 계약·승인 범위를 우선한다. 아래는 당시 공동 개발 기준으로, 기존 코드 재현 또는 명시 유지 조건의 비교에만 필요한 부분을 읽는다. [R01 전달 기록](../../../docs/human/responses/HRESP-20261125-08_common-baseline-release.md) · [고정 논리 계약](../../../docs/artifacts/design/lesson-registration-20261124/common-integration-v1.json) · [WORKSPACE](../WORKSPACE.json) · [IB/PD 및 세부 후보](README.md).
 
-## 1. 이미 적용해야 하는 기준 (재협의/재승인 불필요)
+## 1. 당시 적용 기준 (2026-11-25)
 
 - 기존 CS-01~09, IB-01~05, PD-01~08 방향과 pinned data-schema-v4.1 / platform-profiles-v2 / trace V0.9 유지. Python 3.12 제품 lock, app/remote/verification 그룹 사용. Playwright 1.57.0/Chromium, FastAPI/SQLite, CDP screencast + WebSocket 방향 채택.
 - H1~H9와 named schema는 정본. UI에 필요한 파생값은 UI 내부에서 계산한다. H8 `progress={step_index,step_count,confirmed_steps,current_step?}`; StepView는 step_id,label,status. job_state는 null 또는 active/stopping/done/stopped; pending은 단계 상태만 가능. H8은 저장된 상태만 조회, 외부 readback/실행 없음. revision으로 오래된 응답 무시.

@@ -12,7 +12,7 @@
 | 참조 | 적용 상태 |
 | --- | --- |
 | [기획 V1.2](https://github.com/ik-e/chaja-you/blob/61c99e845dde2aaa299dbdbe5577b478bc75c3e0/docs/artifacts/planning/lesson-registration-20261123/proposal-v1.2.json) | 후속 설계 기준; 원문 후보 상태 보존, 기능·실서비스 승인 별도 |
-| [공통 설계 12/1](https://github.com/ik-e/chaja-you/blob/f81071636b6286626008cae1ea73b17fbfd559d8/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/common-design-baseline.json) | R01 설계 브랜치 채택; main 동기화·상세 계약 별도 |
+| [공통 설계 12/1](https://github.com/ik-e/chaja-you/blob/f81071636b6286626008cae1ea73b17fbfd559d8/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/common-design-baseline.json) | R01 채택 원본 main 배치(고정 pin 유지); 상세 계약·실행 승인 별도 |
 
 ## 이전 제품 기준 (이력)
 

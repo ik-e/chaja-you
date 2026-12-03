@@ -2,10 +2,14 @@
 
 AI는 [장기 의도](docs/human/INTENT.md)와 [현재 단계 의도](docs/human/phase-intents/README.md)를 확인하고 [CURRENT](CURRENT.md)의 적용 범위·보류 상태를 읽는다. [PROJECT](PROJECT.md)와 [EVAL](EVAL.md)는 단계에 따라 과거 기획·제출용 잠정안일 수 있으므로 실제 구현 지시로 자동 적용하지 않는다. 해당 TASK의 검증 기준만 선택적으로 연결한다. 담당자는 [JSON 템플릿](docs/artifacts/tasks/template.json)을 복사해 [작업 공간](docs/artifacts/tasks/README.md)에 저장한다. `kind`를 `task`로 바꾸고 고유 ID, 담당·기한과 아래 항목을 채운다. 담당·기한이 정해지지 않았으면 `null`로 둔다.
 
+현재 활성 TASK의 기본 열람 범위는 [작업 정보 선택 원장](docs/design/lesson-registration/WORK-CONTEXT.json)으로 선별한다. `python tools/work_context.py --task TASK-XXX`를 실행하거나 해당 원장의 공통/담당 항목만 읽는다. 기존 inputs/references는 출처 보존이며 자동 전수 열람하지 않는다. 새 활성 TASK 또는 기준 변경 시 owner/R01이 필수·선택 참조를 함께 확인한다. 권위 충돌은 기록·협의하고 실행 허용/목적/책임/완료 조건은 별도 변경하지 않는다.
+
+부분 재사용 자료는 `--extract SOURCE`로 지정된 항목만 추출한다. `required_when`으로 표시된 참조는 해당 판단에 필요한 조건부 필수 입력이며, 나머지는 선택 근거다. 현행 변경분과 명시 재사용 원래 항목을 구분하고 과거 문서 전체·이전 저장/wire·당시 상태·승인을 자동 적용하지 않는다. 현재 실행 권한이나 TASK 의무를 바꾸지 않는다.
+
 | 필드 | 작업에 담을 내용 |
 |---|---|
 | question · goal | 답할 질문과 이 답으로 내릴 결정 |
-| inputs · references | 필요한 기준·선행 결과의 저장소 경로 |
+| inputs · references | 작업 기준·선행 결과·출처 경로. 기본 필수 입력과 선택 추적은 작업 정보 선택 원장에서 구분 |
 | scope | 이번 작업의 범위와 제약 |
 | outputs | 구조화 산출물 형식과 저장 경로 |
 | acceptance · verification | 완료 조건과 실제 확인 방법 |
@@ -16,6 +20,8 @@ AI는 [장기 의도](docs/human/INTENT.md)와 [현재 단계 의도](docs/human
 | suggested_owner · due | 담당 제안과 내부 목표일. owner가 null이면 실제 배정은 미확정 |
 | submission_ids · required_for_submission | 연결할 제출물 ID와 제출 준비에 필요한 작업인지 여부 |
 | result | summary, claims, evidence, verification, uncertainties, decision_requests |
+
+[담당자별 최신 진행 보고](docs/members/README.md)는 owner가 진행 중인 작업·다음 작업·막힘을 직접 표시하는 별도 입력이다. 공식 TASK 상태나 권한을 바꾸지 않으며, owner는 자기 보고 파일만 갱신한다. 실제 결과·완료 조건은 기존 TASK 원본에 기록한다.
 
 canonical TASK 원본은 한 시점에 한 명의 책임자만 직접 수정한다. 기본 책임자는 `owner`이며, 다른 팀원은 근거·차이·수정 제안을 자신의 작업 기록에 남기고 owner가 정본에 반영한다. 다른 TASK가 전제로 사용할 의미·인터페이스·상태·완료 조건만 담당자 간 합의 대상으로 두고, 제품 범위·필수 요구사항·완료 기준을 바꾸는 충돌은 R01 결정으로 올린다. 세부 기준은 [문서와 산출물 관리 규칙](docs/문서_관리_규칙.md#협의정본-수정커밋-규칙)을 따른다.
 

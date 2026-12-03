@@ -1,0 +1,278 @@
+{
+  "id": "R01-R02-PHYSICAL-DESIGN-REVIEW-CRITERIA-20261201",
+  "status": "user_requirements_confirmed_design_pending",
+  "date": "2026-12-01",
+  "owner": "R01",
+  "task_ref": "TASK-058",
+  "scope": "independent design only; no schema migration or production activation",
+  "authority": {
+    "role": "R01",
+    "summary": "물리 설계에는 테이블 역할·의미, 모든 필드의 타입·의미(내용)·필수값/값 범위·sample이 포함되어야 하며 데이터 변경 및 부하를 고려한다.",
+    "source": "2026-12-01 R01 conversation instruction"
+  },
+  "baseline": [
+    {
+      "ref": "968aa4d7fb5497f0686a2d71d88053825b4aa69d",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-decision-register.json"
+    },
+    {
+      "ref": "968aa4d7fb5497f0686a2d71d88053825b4aa69d",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-independent-data-model.json"
+    },
+    {
+      "ref": "968aa4d7fb5497f0686a2d71d88053825b4aa69d",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/independent-detail-design/r02-operating-record-preservation.json"
+    },
+    {
+      "ref": "a7260203ae86c65073d49dfba2406bdd67499161",
+      "path": "docs/artifacts/research/R02_DATA_DB_DETAIL_20261130.json"
+    },
+    {
+      "ref": "f81071636b6286626008cae1ea73b17fbfd559d8",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/COMMON-DESIGN-BASELINE.md"
+    }
+  ],
+  "table_required": [
+    {
+      "id": "table_name",
+      "meaning": "physical identifier"
+    },
+    {
+      "id": "role_and_meaning",
+      "meaning": "table purpose and precise logical domain, reason to persist"
+    },
+    {
+      "id": "row_granularity",
+      "meaning": "one row represents exactly what, cardinality"
+    },
+    {
+      "id": "relationships",
+      "meaning": "PK/FK or verified logical references, cardinality, owner and integrity"
+    },
+    {
+      "id": "lifecycle",
+      "meaning": "create/read/update/delete and authority, retained vs active"
+    },
+    {
+      "id": "separation_reason",
+      "meaning": "why separate or merge; compare plausible alternative"
+    },
+    {
+      "id": "data_volume",
+      "meaning": "estimated row count/size, growth drivers, retention; assumptions distinguished from measurements"
+    },
+    {
+      "id": "write_profile",
+      "meaning": "writer, operation, changed fields/paths, frequency, transaction, overlap/locking"
+    },
+    {
+      "id": "read_profile",
+      "meaning": "query pattern, expected frequency, scope, filtering/pagination, indexes and justification"
+    },
+    {
+      "id": "retention",
+      "meaning": "purpose, expiry, proof, actual deletion/backup requirements; unresolved H04 marked"
+    },
+    {
+      "id": "field_dictionary",
+      "meaning": "all physical fields and structured payload nested paths"
+    }
+  ],
+  "field_required": [
+    {
+      "id": "name_or_path",
+      "meaning": "column or JSON path; arrays and dynamic key maps defined by schema"
+    },
+    {
+      "id": "type",
+      "meaning": "PostgreSQL type or JSON type/logical format, units and encoding"
+    },
+    {
+      "id": "meaning",
+      "meaning": "exact semantic content, role and source of truth"
+    },
+    {
+      "id": "requiredness",
+      "meaning": "NOT NULL / nullable / conditional; distinguish column presence, JSON key presence, explicit null, confirmed absence, unknown, empty, and platform-specific requirement"
+    },
+    {
+      "id": "allowed_values",
+      "meaning": "enum/catalog, min/max inclusive/exclusive, length, units, cardinality, precision, format; no invented platform bounds; unknown/decision ref if unverified"
+    },
+    {
+      "id": "default_or_generation",
+      "meaning": "default, generated value, or none; producer and timing"
+    },
+    {
+      "id": "sample",
+      "meaning": "synthetic type-correct example or explicit absent example when applicable; coherent across tables; do not include secrets"
+    },
+    {
+      "id": "constraints",
+      "meaning": "PK/FK/UNIQUE/CHECK/index or transactional enforcement, owner, scope and referential behavior"
+    },
+    {
+      "id": "change_contract",
+      "meaning": "allowed writer, trigger, mutability and atomicity, state transition or append-only"
+    },
+    {
+      "id": "basis_and_status",
+      "meaning": "decision/common concept/research/contract and known/proposed/HOLD; no unverified value presented as confirmed"
+    }
+  ],
+  "workload_rules": [
+    "Compare data change and data load together with semantic independence. No table-count target; choose simplest structure meeting invariants and expected workload.",
+    "Record per-table and relevant high-change field/path: insert/update/delete/read frequencies or qualitative hypothesis, typical and upper test row/payload size, lifetime, growth, concurrency, update/read overlap, access path, transaction and lock scope, indexes, WAL/dead tuples/IO impact where applicable.",
+    "Measure representative workload, not isolated throughput only: read/write p50/p95/p99, throughput, lock wait/conflict/rollback, rows/pages read, WAL bytes, table/index/TOAST sizes, growth/dead tuples, actual plans and CPU/IO where available. No invented production SLA or capacity; use labeled synthetic fixture/load assumptions, baseline and sensitivity.",
+    "For approved single-row lesson design, JSONB path patch is logical scope only; PostgreSQL locks the entire row during update. Same row update contention, JSONB changed value rewrite/TOAST/WAL, and lost update prevention need real test. Compare one copies JSONB vs three separately stored JSONB columns within the same row as a conditional alternative only; approved copies-key structure remains baseline, no silent change.",
+    "Read-heavy stable fields vs write-heavy drafts and effects vs append-heavy history must be considered separately. Avoid default all-column or whole-document indexing; justify each index by actual access path, write cost and retention. Binaries stay out of JSONB; do not store secret payloads.",
+    "Use R02 current strengths for recent save token, global canonical external account/effect claims, binding guard, access cleanup, command states/receipt expiry, history append-only. Reuse/extend existing history or equivalent durable sink rather than duplicate history+operation_records. Physical grouping of request/access/attempt/effect remains conditional.",
+    "Keep data/evidence correctness tests separate from capacity tests and from actual service evaluation. If test infrastructure is absent, state NOT_RUN; actual provider activity, P2, monitoring, operations activation and SV-W09 remain HOLD."
+  ],
+  "workload_scenarios": [
+    {
+      "id": "PWL01",
+      "focus": "lessons draft autosave + applied observation + latest commit",
+      "profile": "high-relative draft writes; occasional commit/readback; same row contention",
+      "invariants": [
+        "patch current row atomically; no other copy lost",
+        "CAS/last-save token and confirmed scope preserved",
+        "stale response cannot overwrite newer edit",
+        "empty copies identity persists"
+      ],
+      "compare": "approved copies JSONB vs same-row split JSONB attributes; separate relation only if material evidence",
+      "measure": [
+        "latency percentiles",
+        "lock wait",
+        "WAL/TOAST bytes",
+        "row/index growth",
+        "lost updates"
+      ]
+    },
+    {
+      "id": "PWL02",
+      "focus": "lesson list/detail, material reuse and deletion",
+      "profile": "read list without all payloads; exact reverse lookup before retire",
+      "invariants": [
+        "same owner/rights and exact ref",
+        "no deletion of used material",
+        "bounded list query"
+      ],
+      "compare": "structured lookup/index vs JSONB exact path; relationship table only if safe/efficient enforcement fails",
+      "measure": [
+        "EXPLAIN ANALYZE BUFFERS",
+        "row count",
+        "read latency",
+        "reference scan and lock cost"
+      ]
+    },
+    {
+      "id": "PWL03",
+      "focus": "work requests, access, attempts, effects and claims",
+      "profile": "bursty multi-target state transitions, independent access cleanup, prior-owner unknown effects",
+      "invariants": [
+        "canonical global scope collision guard",
+        "atomic claim/acceptance",
+        "durable unknown",
+        "no long DB lock across browser IO"
+      ],
+      "compare": "existing R02 separate relations vs proven subset of nested structure",
+      "measure": [
+        "claim/lookup latency",
+        "lock wait",
+        "transaction failures",
+        "write amplification",
+        "scope guard correctness"
+      ]
+    },
+    {
+      "id": "PWL04",
+      "focus": "commands and history",
+      "profile": "high append count, duplicate delivery/denied request, service-wide incident, retention purge",
+      "invariants": [
+        "receipt identity and intake occurrence separate",
+        "record survival across data/receipt expiry",
+        "secrets excluded and scope restricted",
+        "missingness explicit"
+      ],
+      "compare": "existing history reuse/extend; partition or separate durable sink only when justified",
+      "measure": [
+        "events per request",
+        "write throughput",
+        "daily bytes and retained size under declared scenarios",
+        "retention/purge cost",
+        "scope/time query plans",
+        "evidence loss"
+      ]
+    },
+    {
+      "id": "PWL05",
+      "focus": "account/external identity/link lifecycle and cleanup",
+      "profile": "low-relative ordinary writes, critical concurrent bind/unbind/reconnect/delete",
+      "invariants": [
+        "owner and canonical namespace uniqueness",
+        "binding guard/late result protection",
+        "rights loss immediately blocks effect",
+        "cleanup proof retained"
+      ],
+      "compare": "structured relations vs JSONB references, actual constraint and migration tests",
+      "measure": [
+        "unique/FK violation handling",
+        "lock wait",
+        "reverse lookup cost",
+        "migration and rollback integrity"
+      ]
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "PHY01",
+      "check": "all tables have complete table metadata and explicit granularity"
+    },
+    {
+      "id": "PHY02",
+      "check": "all columns and structured JSON fields have typed dictionary, requiredness/range/sample, constraints and meaning; dynamic maps specify value schema"
+    },
+    {
+      "id": "PHY03",
+      "check": "synthetic samples conform to field schema and relationships; invalid, missing, boundary and conditional fixtures"
+    },
+    {
+      "id": "PHY04",
+      "check": "all PK/FK/UNIQUE/CHECK and transaction-only invariants defined; no assumed FK for JSONB references"
+    },
+    {
+      "id": "PHY05",
+      "check": "each table has read/write/volume/retention and change-load rationale; compare alternatives where material"
+    },
+    {
+      "id": "PHY06",
+      "check": "ERD/data dictionary/DDL and transactional contract mutually consistent; independent history and evidence retention"
+    },
+    {
+      "id": "PHY07",
+      "check": "design validation, actual PostgreSQL concurrency/load, migration/compatibility and IF approval separately reported; no PASS by merely writing a test plan"
+    }
+  ],
+  "comparison_note": {
+    "status": "recommendations_pending_detailed_incorporation",
+    "source_ref": "a7260203ae86c65073d49dfba2406bdd67499161",
+    "main_ref_at_comparison": "5948ddb78632a808b8f37bcfa3e44f35c2b9d53e",
+    "summary": "R02 14 field-dictionary candidate relations vs independent 7 + proposed record store. A lesson storage retained; use R02 field preparation, recent save_token, canonical global external claims, binding guard, access cleanup, commands, and history. request/access/attempt/effect grouping conditional. No actual performance comparison and no global table count adopted."
+  },
+  "external_technical_refs": [
+    {
+      "url": "https://www.postgresql.org/docs/17/datatype-json.html",
+      "reason": "JSON design and entire-row update lock"
+    },
+    {
+      "url": "https://www.postgresql.org/docs/18/storage-toast.html",
+      "reason": "TOAST and unchanged out-of-line attributes during UPDATE; impact requires measurement"
+    }
+  ],
+  "limits": [
+    "Physical design acceptance specification only; no finalized data dictionary, DDL, actual load test or R02 contract change in this update.",
+    "No arbitrary storage size, traffic, retention or platform field limits approved. Actual target PostgreSQL version/environment to be pinned before tests.",
+    "Existing D01~D12 approval preserved; actual schema choices, H4/H5 and team consensus not changed."
+  ]
+}
