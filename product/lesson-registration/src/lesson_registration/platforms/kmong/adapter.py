@@ -35,6 +35,8 @@ class GoalReadback:
     mismatches: list = field(default_factory=list)
     observation: dict | None = None   # K7 read observation the goal evidence travels with (S-OBSERVE)
     evidence: list = field(default_factory=list)
+    product_id: str | None = None
+    observed_title: str | None = None
 
 
 @dataclass
@@ -331,7 +333,10 @@ class KmongAdapter:
                 "observed_state": view.one("state"), "payload_digest": payload_digest,
                 "external_ref": view.one("receipt_id"), "asset_digests": observed["main_images"],
                 "evidence_ref": ev["evidence_id"], "observed_at": ev["observed_at"], "environment": "mock"}
-        return GoalReadback("confirmed", goal, "matched"), ev
+        product_id = view.one("product_id", "")
+        return GoalReadback("confirmed", goal, "matched",
+                            product_id=product_id if DRAFT_RE.fullmatch(product_id) else None,
+                            observed_title=observed["title"]), ev
 
     def _saved_and_verified(self, ctx, scope, op, draft, result, next_page, keys):
         if result.page != next_page:

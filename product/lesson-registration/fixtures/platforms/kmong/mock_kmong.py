@@ -366,7 +366,8 @@ class MockKmong:
                     if site.faults.get("tamper_readback") == "image":
                         digests = ["0" * 64] + digests[1:]
                     body = (site.field("receipt_id", r["id"]) + site.field("state", "mock_submitted")
-                            + site.field("slot_ref", slot) + site.field("receipt_count", len(rs)) + site.values_html(v, digests))
+                            + site.field("product_id", r["product_id"]) + site.field("slot_ref", slot)
+                            + site.field("receipt_count", len(rs)) + site.values_html(v, digests))
                     return self.respond(200, site.page("receipt", body, acct))
                 m = re.fullmatch(r"/gigs/([^/]+)/(basic|images|packages|review|submit)", path)
                 if not m or not DRAFT_RE.match(m.group(1)) or site.drafts.get(m.group(1), {}).get("account") != acct:
@@ -430,7 +431,7 @@ class MockKmong:
                     return self.respond(422, site.page("review", "", acct, d, "VALIDATION_FAILED", ["rejected by mock rule"]))
                 v, digests = site.snapshot(d)
                 rid = "r-" + secrets.token_hex(8)
-                site.receipts.setdefault((acct, d["slot"]), []).append({"id": rid, "values": v, "image_digests": digests})
+                site.receipts.setdefault((acct, d["slot"]), []).append({"id": rid, "product_id": d["id"], "values": v, "image_digests": digests})
                 d["status"] = "submitted"
                 site.submissions += 1
                 if fault == "drop_after_commit":

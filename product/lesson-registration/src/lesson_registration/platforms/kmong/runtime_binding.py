@@ -5,6 +5,7 @@ inside that reader. No STORE, filesystem path or raw browser is exposed to the a
 """
 import hashlib
 from dataclasses import replace
+from uuid import UUID
 
 from lesson_registration.app.errors import AppError
 
@@ -78,6 +79,58 @@ class KmongReviewExecutor:
         return execute_review_submission(
             self._adapter, replace(context, permit_check=permit_check), operation
         )
+
+
+class KmongSubmissionObserver:
+    """Read a submitted MOCK product through its authorized, attempt-bound session.
+
+    The resolver must check current read authorization for the exact access ID,
+    generation and attempt. Return None when that binding cannot be established.
+    The evidence recorder persists the readback and returns its UUID.
+    """
+
+    def __init__(self, adapter, resolve_context, record_evidence):
+        self._adapter = adapter
+        self._resolve_context = resolve_context
+        self._record_evidence = record_evidence
+
+    def observe(self, request):
+        if (request.get("environment"), request.get("platform_id"), request.get("goal_key"),
+                request.get("operation")) != ("MOCK", "PL01", "kmong.product", "REGISTER"):
+            raise ValueError("expected a Kmong MOCK registration observation")
+
+        empty = {"query_outcome": "BLOCKED", "native_target": None, "facts": [], "evidence_refs": []}
+        access = request.get("access") or {}
+        generation = access.get("generation")
+        if not access.get("access_id") or type(generation) is not int or generation < 1 or not request.get("attempt_id"):
+            return empty
+        context = self._resolve_context(access["access_id"], generation, request["attempt_id"])
+        if context is None:
+            return empty
+
+        try:
+            readback = self._adapter.observe_goal(context)
+        except (NavigationUnknown, PageStructureError, KmongError):
+            return {**empty, "query_outcome": "ERROR"}
+        if readback.verdict == "unknown":
+            return {**empty, "query_outcome": "UNKNOWN"}
+        if readback.verdict != "confirmed" or not readback.product_id:
+            return {**empty, "query_outcome": "RETURNED"}
+
+        anchor = str(UUID(str(self._record_evidence(request, readback))))
+        source = {"kind": "MOCK", "environment": "MOCK", "revision": PROFILE_ID}
+        facts = [
+            {"field_key": key, "path": path, "verdict": "PRESENT", "value": value,
+             "anchor_ref": anchor, "source": dict(source)}
+            for key, path, value in (
+                ("obs.submission", "/submission", "SUBMITTED"),
+                ("obs.title", "/title", readback.observed_title),
+                ("obs.native_id", "/native_id", readback.product_id),
+            )
+        ]
+        return {"query_outcome": "RETURNED",
+                "native_target": {"kind": "PRODUCT", "native_object_key": readback.product_id},
+                "facts": facts, "evidence_refs": [anchor]}
 
 
 class ApprovedAssets:
