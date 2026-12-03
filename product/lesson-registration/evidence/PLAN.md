@@ -119,4 +119,8 @@ R03 후속: [R01 결정](../../../docs/human/responses/HRESP-20261125-04_r03-app
 
 ### 피드백과 결과 기록
 
-기존 [INTENT-GOV-002](../../../docs/human/INTENT.md#intent-gov-002--근거-기반-피드백-판단-및-선택적-반영)에 따라 실제 코드/합의/재현 결과가 이 기준과 다르면 관련 owner 및 영향 소비자와 조정하고 필요한 변경만 기존 PLAN/실행 기록/공통 lock에 반영한다. 제안 수신과 채택·검증·병합은 별도. 기존 담당자 PLAN과 인계를 재사용하고 새 보고 의무/작업을 배정하지 않는다. 현재 직접 전달/수신, 최종 인수 SHA, 전체 IF ACK, 실제 실행·L3·Docker·VM·AWS는 미확인. Discord 최신 탭은 이번 확인에 없었으므로 최신 협의는 담당자 보고로 확인한다.
+기존 [INTENT-GOV-002](../../../docs/human/INTENT.md#intent-gov-002--근거-기반-피드백-판단-및-선택적-반영)에 따라 실제 코드/합의/재현 결과가 이 기준과 다르면 관련 owner 및 영향 소비자와 조정하고 필요한 변경만 기존 PLAN/실행 기록/공통 lock에 반영한다. 제안 수신과 채택·검증·병합은 별도. 기존 담당자 PLAN과 인계를 재사용하고 새 보고 의무/작업을 배정하지 않는다. R01의 Discord 전달 직접 보고는 확인; 메시지 원문/수신, 최종 인수 SHA, 전체 IF ACK, 실제 실행·L3·Docker·VM·AWS는 미확인. Discord 최신 탭은 이번 확인에 없었으므로 최신 협의는 담당자 보고로 확인한다.
+
+### 12/3 기존 회귀 결함 관측 (환경 준비)
+
+[5755d61의 공통 CI](https://github.com/ik-e/chaja-you/actions/runs/47017846560): 문서 projection 통과, R03 이전 SQLite `test_simultaneous_confirms_with_one_key_create_one_revision_and_one_receipt` 실패(동일 요청에서 `reserved`와 `committed` 응답 불일치). 기존 알려진 간헐 결함과 같은 시험/증상. 원인·현재 PG 경로 영향은 미확정. R03에 기존 TASK-061 범위에서 재현/영향 판단 요청 대상. 정상 통과 재실행만으로 원인 해결 또는 CD-05/08 PASS 처리하지 않는다. SQLite와 현재 PG 실제 실행 시험은 분리하며 기존 회귀 CI는 완화하지 않는다.
