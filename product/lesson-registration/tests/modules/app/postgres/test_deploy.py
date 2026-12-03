@@ -107,6 +107,13 @@ def facade():
     return {"runtime": _Part(), "executor": _Part(), "observer": _Part()}
 
 
+def with_host(host):
+    # R03 hands over only two calls; a store or auth object would be a leak
+    assert callable(host.consume_viewer_grant) and callable(host.record_cleanup)
+    assert not hasattr(host, "store") and not hasattr(host, "auth")
+    return facade()
+
+
 def no_observer():
     return {"runtime": _Part(), "executor": _Part()}
 
@@ -143,6 +150,10 @@ def broken():
         self.assertEqual(status, 200)
         self.assertEqual(health["ports"], {"registry": "mock", "preparer": "r02", "runtime": "r05",
                                            "executor": "r05", "judge": "r03-rule+r05-observation"})
+        hosted = free_port()  # a factory that takes an argument is given R03's host
+        self.start_server(hosted, **{"PYTHONPATH": self.r05_env()["PYTHONPATH"], "LR_PORTS": "integration",
+                                     "LR_R05_PORTS": "fake_r05:with_host"})
+        self.assertEqual(self.call(hosted, "GET", "/healthz")[1]["ports"]["runtime"], "r05")
         mixed = free_port()  # R05 kept as MOCK on purpose: it is labelled, never passed off as real
         self.start_server(mixed, LR_PORTS="integration", LR_R05_PORTS="mock")
         self.assertEqual(self.call(mixed, "GET", "/healthz")[1]["ports"],

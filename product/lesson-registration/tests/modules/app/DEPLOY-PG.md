@@ -41,6 +41,10 @@ LR_PORTS=integration LR_R05_PORTS=package.module:factory LR_DATABASE_URL=... pyt
 ```
 - 정보 준비: R02 `PreparationProvider`를 `R02PreparationAdapter`로 연결(추출기는 모델 호출 없음, 값은 강사 답변에서 옴).
 - 원격 인증·실행·관찰: R05 겉면. `factory()`가 인자 없이 호출되어 `runtime`(`open`, `verify`), `executor`(`execute`), `observer`(`observe`)를 가진 dict 또는 객체를 돌려줘야 한다(`PORT-CONTRACT-R05.md`). 판정은 그 observer 위의 `RuleEvaluator`.
+- **`host` 인자**: 연결 함수가 인자를 하나 받으면 R03이 `host`를 넘긴다(인자가 없으면 그대로 호출). `host`는 두 호출만 연다. DB 저장소와 인증 객체는 넘기지 않는다.
+  - `host.consume_viewer_grant(grant, access_id, generation)`: 화면이 가져온 로그인 화면(Viewer) 접속권(grant)이 진짜인지 확인하고 **한 번만** 통과시킨다. 소유자는 접근 정보가 알려 주므로 넘기지 않는다. 접근 철회·로그인 완료·종료·세션 만료·접속권 만료(5분)·계정 비활성·새로 고침(`REFRESH`)으로 바뀐 이전 접속권·다른 세대·잘못된 값은 모두 같은 오류(`AUTH_REQUIRED`)로 거절하고 이유는 알려 주지 않으며 아무것도 바꾸지 않는다. 통과하면 `{access_id, generation, platform_id, environment, scope{purpose, work_id, goal_id}, session_expires_at}`를 돌려준다. 접속권은 R03이 발급한다(`OPEN`/`REFRESH` 응답).
+  - `host.record_cleanup(access_id, generation, outcome, evidence_id=None)`: 세션 정리 결과 보고(`PENDING`·`FAILED`·`UNKNOWN`·`DISPOSED`, `DISPOSED`만 근거 ID 필수·최종). 차단된 접근에만 기록되고 차단을 풀지 못한다.
+  - 서버가 만들어진 뒤에 연결되므로 함수 안에서 바로 호출하지 말고 요청을 처리할 때 호출한다(그 전에 부르면 오류).
 - registry(허용 목표·규칙 표)는 R03의 MOCK 표이며 외부 모듈이 아니다.
 - 대체 없음: `integration`인데 R05 설정이 없거나 모듈·함수를 불러오지 못하거나 메서드가 없으면 시작하지 않는다(종료 코드 2, 오류에는 단계와 예외 종류만, 값은 없음). R05를 MOCK으로 두려면 `LR_R05_PORTS=mock`을 명시해야 하고 `/healthz`의 `ports`에 `mock`으로 표시된다. 시작 로그와 `/healthz`에서 `{registry, preparer, runtime, executor, judge}`가 무엇인지 확인한다.
 

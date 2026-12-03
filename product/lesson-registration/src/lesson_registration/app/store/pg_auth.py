@@ -11,6 +11,8 @@ Viewer grants are one-use, opaque and memory-only: only a SHA-256 of the grant i
 returned once by a fresh OPEN/REFRESH and never appears in a receipt, history or log.
 Lock order matches the rest of R03: accounts, command, lesson, work, then the access row.
 """
+from datetime import datetime
+import hmac
 import json
 import secrets
 from hashlib import sha256
@@ -424,6 +426,62 @@ class PgAuth:
             if access["availability"] != "USABLE":
                 raise AppError("AUTH_REQUIRED", "인증이 만료됐거나 사용할 수 없습니다.")
             return {"permitted": True, "access_id": str(access_id), "generation": generation}
+
+    def consume_viewer_grant(self, grant, access_id, generation):
+        """R05's viewer asks whether the grant a screen presents is real. One use; every failure looks the same.
+
+        The grant is a capability: the caller does not know the owner, so the access row names it. It passes only
+        for the exact access_id and generation, while the access is still in its human login phase, not blocked,
+        not past its session or grant time, and the grant matches the stored hash. Passing consumes it (a second
+        presentation, a REFRESH-rotated older grant, a revoked or finished access all fail). The reason is never
+        told to the caller, and nothing is changed on a failure.
+        """
+        def denied():
+            return AppError("AUTH_REQUIRED", "접속 확인에 실패했습니다.")
+        try:
+            access_id, generation = _uuid(access_id, "access_id"), _int(generation, 1)
+        except AppError:
+            raise denied() from None
+        if not isinstance(grant, str) or not 16 <= len(grant) <= 256:
+            raise denied()
+        digest = sha256(grant.encode()).hexdigest()
+        with self.store.transaction() as conn:
+            head = conn.execute("SELECT owner_id FROM access_contexts WHERE access_id=%s AND generation=%s",
+                                (access_id, generation)).fetchone()
+            if head is None:
+                raise denied()
+            try:
+                owner = self.store.require_owner(conn, head["owner_id"])  # accounts first: the shared lock order
+            except AppError:
+                raise denied() from None
+            row = conn.execute("SELECT * FROM access_contexts WHERE owner_id=%s AND access_id=%s AND generation=%s "
+                               "FOR UPDATE", (owner, access_id, generation)).fetchone()
+            now = self._now(conn)
+            scope = row["scope"] if row is not None else {}
+            stored, until = scope.get("grant_hash"), scope.get("grant_expires_at")
+            try:
+                grant_open = until is not None and datetime.fromisoformat(until) > now
+            except ValueError:
+                grant_open = False
+            if (row is None or row["blocked_at"] is not None or scope.get("auth_phase") != "HUMAN"
+                    or row["expires_at"] <= now or not stored or not grant_open
+                    or not hmac.compare_digest(stored, digest)):
+                raise denied()
+            conn.execute("UPDATE access_contexts SET scope=%s WHERE access_id=%s",
+                         (Jsonb({**scope, "grant_hash": None}), access_id))
+            return {"access_id": str(access_id), "generation": generation, "platform_id": row["platform_id"],
+                    "environment": row["environment"],
+                    "scope": {k: scope[k] for k in ("purpose", "work_id", "goal_id") if k in scope},
+                    "session_expires_at": _ts(row["expires_at"])}
+
+    def report_cleanup(self, access_id, generation, outcome, evidence_id=None):
+        """R05's cleanup report without the owner: the access row names its owner (see record_cleanup)."""
+        access_id = _uuid(access_id, "access_id")
+        with self.store.transaction() as conn:
+            head = conn.execute("SELECT owner_id FROM access_contexts WHERE access_id=%s", (access_id,)).fetchone()
+        if head is None:
+            raise AppError("NOT_FOUND", "접근 정보를 찾을 수 없습니다.")
+        return self.record_cleanup(head["owner_id"], access_id, generation, outcome, evidence_id)
 
     def revoke(self, owner, access_id, reason_code="ACCESS_REVOKED"):
         """Immediate fence for lost rights, independent of any pending command. Idempotent."""

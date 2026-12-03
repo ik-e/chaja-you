@@ -12,7 +12,8 @@ import time
 
 MODULES = ["test_foundation", "test_lessons", "test_works", "test_accept", "test_exec", "test_result",
            "test_retire", "test_agreements", "test_http", "test_integration", "test_deploy", "test_r02_adapter",
-           "test_catalog", "test_expiry", "test_fuzz", "test_rule_evaluator"]
+           "test_catalog", "test_expiry", "test_fuzz", "test_rule_evaluator",
+           "test_viewer_grant"]
 
 
 def main():

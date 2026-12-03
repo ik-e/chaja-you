@@ -13,6 +13,7 @@ only way to keep R05 as MOCK and it is shown as such in ``/healthz`` ``ports``, 
 for a real one.
 """
 import importlib
+import inspect
 import re
 
 from . import contract
@@ -26,6 +27,32 @@ REQUIRED = {"runtime": ("open", "verify"), "executor": ("execute",), "observer":
 MOCK_LABELS = {"registry": "mock", "preparer": "mock", "runtime": "mock", "executor": "mock", "judge": "mock"}
 
 
+class PortHost:
+    """What R03 hands to R05's factory: two narrow calls, never the database store or the auth object.
+
+      consume_viewer_grant(grant, access_id, generation)  one-use check of the grant a screen presents to the viewer
+      record_cleanup(access_id, generation, outcome, evidence_id=None)  report what became of a session cleanup
+    Both are bound to the running server after it is built, so they cannot be used before then.
+    """
+
+    def __init__(self):
+        self._auth = None
+
+    def bind(self, services):
+        self._auth = services["auth"]
+
+    def _bound(self):
+        if self._auth is None:
+            raise RuntimeError("the R03 server is not running yet")
+        return self._auth
+
+    def consume_viewer_grant(self, grant, access_id, generation):
+        return self._bound().consume_viewer_grant(grant, access_id, generation)
+
+    def record_cleanup(self, access_id, generation, outcome, evidence_id=None):
+        return self._bound().report_cleanup(access_id, generation, outcome, evidence_id)
+
+
 class NoExtraction:
     """R02's extractor slot with no model call: every value comes from the instructor's answers."""
 
@@ -37,14 +64,24 @@ def _part(bundle, name):
     return bundle.get(name) if isinstance(bundle, dict) else getattr(bundle, name, None)
 
 
-def load_r05(spec):
-    """Import and check R05's facade. The error text names the stage and the exception type only (no values)."""
+def _takes_host(factory):
+    try:
+        params = inspect.signature(factory).parameters.values()
+    except (TypeError, ValueError):
+        return False
+    return any(p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD, p.VAR_POSITIONAL) for p in params)
+
+
+def load_r05(spec, host):
+    """Import and check R05's facade. The error text names the stage and the exception type only (no values).
+
+    A factory that takes an argument receives ``host``; one that takes none is called as before."""
     if not FACTORY.fullmatch(spec or ""):
         raise ValueError("LR_R05_PORTS must be 'mock' or 'package.module:factory'")
     module_name, factory_name = spec.split(":")
     try:
         factory = getattr(importlib.import_module(module_name), factory_name)
-        bundle = factory()
+        bundle = factory(host) if _takes_host(factory) else factory()
     except Exception as exc:  # noqa: BLE001 - any failure to load means no real port: refuse to start
         raise ValueError(f"cannot load R05 ports ({type(exc).__name__})") from None
     parts = {}
@@ -58,12 +95,14 @@ def load_r05(spec):
 
 
 def integration_ports(r05_spec):
-    """-> (keyword arguments for build_services, labels shown in /healthz). Raises ValueError, never falls back."""
+    """-> (keyword arguments for build_services, labels shown in /healthz, host to bind after the server is built).
+    Raises ValueError, never falls back."""
+    host = PortHost()
     preparer = R02PreparationAdapter(PreparationProvider(contract.catalog(), NoExtraction()), Knowledge())
     kwargs, labels = {"preparer": preparer}, {**MOCK_LABELS, "preparer": "r02"}
     if r05_spec != "mock":
-        parts = load_r05(r05_spec)
+        parts = load_r05(r05_spec, host)
         kwargs.update(runtime=parts["runtime"], executor=parts["executor"],
                       evaluator=RuleEvaluator(parts["observer"]))
         labels.update(runtime="r05", executor="r05", judge="r03-rule+r05-observation")
-    return kwargs, labels
+    return kwargs, labels, host

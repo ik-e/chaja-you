@@ -121,14 +121,16 @@ def main():
         print(f"r03-server: configuration error: {exc}", file=sys.stderr)
         return 2
     import uvicorn
-    kwargs, labels = {}, None
+    kwargs, labels, host = {}, None, None
     if config["ports"] == "integration":
         try:
-            kwargs, labels = integration_ports(config["r05"])
+            kwargs, labels, host = integration_ports(config["r05"])
         except ValueError as exc:  # the message never contains values
             print(f"r03-server: integration ports: {exc}", file=sys.stderr)
             return 2
     services = build_services(config["dsn"], port_labels=labels, **kwargs)
+    if host is not None:
+        host.bind(services)  # R05's viewer can reach the grant check and the cleanup report from here on
     print("ports:", ", ".join(f"{k}={v}" for k, v in services["ports"].items()), flush=True)
     services["worker"].start(config["interval"])
     print(f"R03 mock API (PostgreSQL): http://{config['bind']}:{config['port']}", flush=True)
