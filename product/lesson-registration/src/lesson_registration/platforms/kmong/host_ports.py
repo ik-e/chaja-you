@@ -3,7 +3,7 @@
 import os
 from threading import RLock
 from urllib.parse import urlsplit
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from contracts.interfaces import PortFailure
 from lesson_registration.app.errors import AppError
@@ -16,6 +16,27 @@ from .runtime_binding import KmongSubmissionObserver, mock_runtime_binding
 
 def _unavailable(*args):
     raise RuntimeError("the R05 work or evidence port is not configured")
+
+
+def _viewer_router_factory(runtime):
+    def make_router(*, allowed_origin, resolve_owner, authorize_access):
+        """Mount with an async owner resolver and a synchronous access-owner check."""
+        from lesson_registration.remote.transport import viewer_router
+
+        def attach_grant(grant, owner, sink):
+            try:
+                access_id = str(UUID(grant.get("access_id", "")))
+                generation = grant["generation"]
+                if generation < 1 or authorize_access(owner, access_id, generation) is not True:
+                    raise ValueError()
+                return runtime.attach_viewer(grant["viewer_grant"], access_id, generation, sink)
+            except (AppError, TypeError, ValueError, AttributeError):
+                raise ValueError("viewer attachment rejected") from None
+
+        return viewer_router(runtime, allowed_origin=allowed_origin, resolve_owner=resolve_owner,
+                             attach_grant=attach_grant)
+
+    return make_router
 
 
 class HostViewerRuntime:
@@ -162,6 +183,7 @@ def build(host):
 
     return {
         "runtime": runtime,
+        "viewer_router": _viewer_router_factory(runtime),
         "executor": KmongRegistrationExecutor(
             runtime.bind_verified_attempt, _unavailable, runtime._runtime.clock.now,
             profile_ref=profile_ref, read_attempt_asset=host.read_approved_asset,
