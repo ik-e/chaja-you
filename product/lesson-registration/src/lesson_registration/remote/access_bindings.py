@@ -43,6 +43,27 @@ class RuntimeAccessBindings:
             binding.attempts[attempt_id] = context
             return context
 
+    def bind_verified_attempt(self, access_id, generation, attempt_id, make_context):
+        """Like bind_attempt, but also hands the session's verified target and connection.
+
+        ``make_context(scoped_page, verified)`` receives only what the runtime verified at FINISH
+        for this access: registration, owner, target identity (account, slot) and connection.
+        """
+        def with_facts(page):
+            session = self._runtime.sessions.get(self._entries[(access_id, generation)].registration_id)
+            if session.identity is None or session.connection_ref is None:
+                raise PermissionError("session has no verified target")
+            verified = {
+                "registration_id": session.registration_id,
+                "owner_ref": session.owner_ref,
+                "target": dict(session.identity),
+                "connection": {"connection_ref": session.connection_ref,
+                               "verified_generation": session.generation,
+                               "account_ref": session.identity["external_account_ref"]},
+            }
+            return make_context(page, verified)
+        return self.bind_attempt(access_id, generation, attempt_id, with_facts)
+
     def observe_context(self, access_id, generation, attempt_id):
         with self._lock:
             binding, session = self._resolve(access_id, generation, effect=False)
