@@ -74,5 +74,26 @@ const ref=git('rev-parse','--verify',(opt('--source')||prior?.source_commit||'HE
 const treeAt=ref=>git('ls-tree','-r','-z',ref,'--',base).split('\0').filter(Boolean).map(x=>{const [meta,path]=x.split('\t');return {path,sha:meta.split(' ')[2]}}).sort((a,b)=>a.path.localeCompare(b.path));
 const inventory=treeAt(ref),data=Object.fromEntries(names.map(n=>[n,JSON.parse(git('show',ref+':'+base+n))]));
 const result=generate({ref,main,base,dest,groups,inventory,data});
-if(check){const changed=Object.entries(result.files).filter(([p,c])=>{try{return readFileSync(p,'utf8')!==c}catch{return true}}).map(([p])=>p),stale=JSON.stringify(inventory)!==JSON.stringify(treeAt('HEAD').filter(x=>x.path!==base+'adoption-20261125.json'));console.log(JSON.stringify({pass:!changed.length&&!stale,changed,stale,coverage:result.manifest.coverage},null,2));if(changed.length||stale)process.exitCode=1;}
+// Generated review views remain historical. Validate the current tree against
+// the same inventory except for the explicitly amended MOCK profile pin.
+function currentInventory(){
+ const path=base+'platform-profiles-v2.json', old=inventory.find(x=>x.path===path);
+ const ws=JSON.parse(readFileSync('product/lesson-registration/WORKSPACE.json','utf8'));
+ const pins=ws.pins.filter(x=>x.path===path);
+ if(!old||pins.length!==1)throw Error('Profile pin must be unique');
+ const p=pins[0];
+ if(!/^[0-9a-f]{40}$/.test(p.commit)||!/^[0-9a-f]{40}$/.test(p.blob)||git('rev-parse','--verify',p.commit+':'+path).trim()!==p.blob)throw Error('Profile pin differs');
+ if(p.blob===old.sha)return inventory;
+ if(!/^docs\/human\/responses\/[A-Za-z0-9_.-]+\.md$/.test(p.amendment_ref||''))throw Error('Profile amendment lacks R01 reference');
+ readFileSync(p.amendment_ref,'utf8');
+ const a=JSON.parse(git('show',ref+':'+path)),b=JSON.parse(git('show',p.commit+':'+path));
+ for(const doc of [a,b]){
+  const matches=doc.profiles.filter(x=>x.platform==='kmong'&&x.environment==='mock');
+  if(matches.length!==1)throw Error('MOCK profile identity changed');
+  for(const k of ['minutes','work_days','revision_counts','note']){if(!Object.hasOwn(matches[0].fixture_rules,k))throw Error('MOCK profile rule missing');delete matches[0].fixture_rules[k];}
+ }
+ if(JSON.stringify(a)!==JSON.stringify(b))throw Error('Profile amendment exceeds delegated MOCK choices');
+ return inventory.map(x=>x.path===path?{...x,sha:p.blob}:x);
+}
+if(check){const changed=Object.entries(result.files).filter(([p,c])=>{try{return readFileSync(p,'utf8')!==c}catch{return true}}).map(([p])=>p),stale=JSON.stringify(currentInventory())!==JSON.stringify(treeAt('HEAD').filter(x=>x.path!==base+'adoption-20261125.json'));console.log(JSON.stringify({pass:!changed.length&&!stale,changed,stale,coverage:result.manifest.coverage},null,2));if(changed.length||stale)process.exitCode=1;}
 else{for(const [p,c] of Object.entries(result.files)){mkdirSync(dirname(p),{recursive:true});writeFileSync(p,c,'utf8')}console.log(JSON.stringify(result.manifest.coverage,null,2));}

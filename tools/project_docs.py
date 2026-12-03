@@ -602,6 +602,44 @@ def validate(sources):
                 raise ValueError(f"{WBS}: invalid deliverable mapping {deliverable['id']}")
 
 
+def current_lesson_design_inventory(manifest):
+    """Keep the review inventory fixed; resolve only an explicit MOCK profile amendment."""
+    inventory = {entry["path"]: entry["sha"] for entry in manifest["inventory"]}
+    path = "docs/artifacts/design/lesson-registration-20261124/platform-profiles-v2.json"
+    if path not in inventory:
+        raise ValueError("lesson profile missing from review snapshot")
+    workspace = read_json("product/lesson-registration/WORKSPACE.json")
+    pins = [pin for pin in workspace["pins"] if pin["path"] == path]
+    if len(pins) != 1:
+        raise ValueError("lesson profile pin must be unique")
+    pin = pins[0]
+    verify_git_pin(pin)
+    if pin["blob"] == inventory[path]:
+        return inventory
+    authority = pin.get("amendment_ref")
+    if (not isinstance(authority, str)
+            or not re.fullmatch(r"docs/human/responses/[A-Za-z0-9_.-]+\.md", authority)
+            or not (ROOT / authority).is_file()):
+        raise ValueError("lesson profile amendment lacks R01 reference")
+    old_pin = {"commit": manifest["source_commit"], "path": path, "blob": inventory[path]}
+    verify_git_pin(old_pin)
+    original, revised = (json.loads(subprocess.check_output(
+        ["git", "show", item["commit"] + ":" + path], cwd=ROOT, encoding="utf-8"))
+        for item in (old_pin, pin))
+    for document in (original, revised):
+        profiles = [p for p in document["profiles"] if p["platform"] == "kmong" and p["environment"] == "mock"]
+        if len(profiles) != 1:
+            raise ValueError("lesson MOCK profile identity changed")
+        rules = profiles[0]["fixture_rules"]
+        for key in ("minutes", "work_days", "revision_counts", "note"):
+            if key not in rules:
+                raise ValueError("lesson MOCK profile amendment missing rule " + key)
+            del rules[key]
+    if original != revised:
+        raise ValueError("lesson profile amendment exceeds delegated MOCK choices")
+    inventory[path] = pin["blob"]
+    return inventory
+
 def validate_lesson_design_sources():
     """Route the versioned lesson design bundle to its own pinned-source model.
 
@@ -621,7 +659,7 @@ def validate_lesson_design_sources():
             or adoption.get("id") != "LR-ADOPT-20261125"
             or adoption.get("authority") != "R01"):
         raise ValueError("lesson adoption and review snapshot differ")
-    inventory = {entry["path"]: entry["sha"] for entry in manifest["inventory"]}
+    inventory = current_lesson_design_inventory(manifest)
     actual = {path.relative_to(ROOT).as_posix() for path in bundle.rglob("*") if path.is_file()}
     adoption_rel = adoption_path.relative_to(ROOT).as_posix()
     if len(inventory) != len(manifest["inventory"]) or actual != set(inventory) | {adoption_rel}:
