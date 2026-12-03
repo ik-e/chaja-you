@@ -38,6 +38,11 @@ PACKAGE_KEYS = ("tier", "title", "description", "amount_vat_included_krw", "work
                 "minutes_per_session", "sessions", "period")
 PACKAGE_INT_MIN = {"amount_vat_included_krw": 0, "work_days": 1, "revision_count": 0, "minutes_per_session": 1,
                    "sessions": 1}
+PACKAGE_CHOICES = {
+    "work_days": range(1, 91),
+    "revision_count": range(16),
+    "minutes_per_session": range(30, 541, 15),
+}
 REGION_KEYS = ("region_key", "district_key", "detail_address", "public_scope_confirmed")
 MAX_INT = 9007199254740991
 
@@ -145,6 +150,8 @@ def _check_packages(packages) -> list[dict]:
         for k, lo in PACKAGE_INT_MIN.items():
             if not (_is_int(p[k]) and lo <= p[k] <= MAX_INT):
                 issues.append(_issue(f + "." + k, "invalid", f"integer >= {lo} required"))
+            elif k in PACKAGE_CHOICES and p[k] not in PACKAGE_CHOICES[k]:
+                issues.append(_issue(f + "." + k, "invalid", "value is not an allowed mock profile option"))
         if not _text(p["period"], 1, 256):
             issues.append(_issue(f + ".period", "invalid", "period id required"))
     return issues

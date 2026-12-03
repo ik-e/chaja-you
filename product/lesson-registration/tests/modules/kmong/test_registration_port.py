@@ -54,10 +54,11 @@ class RegistrationPort(unittest.TestCase):
         self.bindings = FakeBindings(self.page, self.access["access_id"], 1, self.verified)
         image = base["assets"][0]
         self.reads = []
+        self.image_bytes = s.SHARED_IMAGE.read_bytes()
 
         def read_asset(asset_id):
             self.reads.append(asset_id)
-            return s.SHARED_IMAGE.read_bytes() if asset_id == image["asset_id"] else b""
+            return self.image_bytes if asset_id == image["asset_id"] else b""
 
         self.executor = KmongRegistrationExecutor(
             self.bindings.bind_verified_attempt, read_asset, s.fixed_clock, profile_ref=PROFILE_REF)
@@ -74,11 +75,13 @@ class RegistrationPort(unittest.TestCase):
                 "frozen": frozen, "permit_check": permit}
 
     def test_frozen_values_submit_once_and_observe_confirms(self):
+        self.values["packages"][0]["minutes_per_session"] = 60
         request = self.request()
         report = self.executor.execute(request)
         self.assertEqual((report["attempted"], report["outcome"]), (True, "RETURNED"))
         self.assertTrue(report["evidence_ref"])
         self.assertEqual(self.site.submissions, 1)
+        self.assertEqual(self.reads, ["synthetic-image"])
         context = self.bindings.attempts[request["attempt_id"]]
         self.assertEqual(context.accepted["scope"]["values"], self.values)        # nothing added or changed
         self.assertEqual(context.accepted["scope"]["target"], self.verified["target"])
@@ -92,6 +95,26 @@ class RegistrationPort(unittest.TestCase):
         self.assertEqual(seen["query_outcome"], "RETURNED")
         self.assertEqual(seen["native_target"]["native_object_key"], records[0].product_id)
         self.assertEqual(self.site.submissions, 1)                               # observe never resubmits
+
+    def test_off_step_minutes_stop_before_any_page_action(self):
+        self.values["packages"][0]["minutes_per_session"] = 50
+        before = list(self.page.log)
+        with self.assertRaises(KmongError) as caught:
+            self.executor.execute(self.request())
+        self.assertEqual(caught.exception.code, "VALIDATION_FAILED")
+        self.assertEqual([issue["field"] for issue in caught.exception.issues],
+                         ["packages.STANDARD.minutes_per_session"])
+        self.assertEqual(self.page.log, before)
+        self.assertEqual(self.site.submissions, 0)
+
+    def test_changed_approved_image_bytes_prevent_submission(self):
+        self.image_bytes = bytes([self.image_bytes[0] ^ 1]) + self.image_bytes[1:]
+        with self.assertRaises(KmongError) as caught:
+            self.executor.execute(self.request())
+        self.assertEqual(caught.exception.code, "VALIDATION_FAILED")
+        self.assertIn("approved asset bytes differ", str(caught.exception))
+        self.assertEqual(self.reads, ["synthetic-image"])
+        self.assertEqual(self.site.submissions, 0)
 
     def test_permit_refused_before_submission_sends_nothing(self):
         calls = []
