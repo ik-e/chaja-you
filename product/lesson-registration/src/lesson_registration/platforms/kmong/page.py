@@ -58,3 +58,4 @@ class KmongContext:
     page: ScopedPage
     assets: AssetSource
     now: Callable[[], str]
+    permit_check: Callable[[], object] | None = None

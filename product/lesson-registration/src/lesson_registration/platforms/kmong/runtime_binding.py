@@ -4,11 +4,46 @@ The reader is per accepted registration. R03 must enforce owner/lease authorizat
 inside that reader. No STORE, filesystem path or raw browser is exposed to the adapter.
 """
 import hashlib
+from dataclasses import replace
+
+from lesson_registration.app.errors import AppError
 
 from .adapter import KmongAdapter
 from .errors import KmongError
 from .page import KmongContext, NavigationUnknown, PageStructureError, PageView
 from .profile import PROFILE_ID
+
+
+class _ReviewPermitDenied(Exception):
+    """The final permit check rejected this submission before dispatch."""
+
+
+def execute_review_submission(adapter: KmongAdapter, context: KmongContext, operation: dict) -> dict:
+    """Execute K6 at the R03 report boundary with the current request's permit check."""
+    if operation.get("step_id") != "K6":
+        raise ValueError("review submission requires the K6 operation")
+    permit_check = context.permit_check
+    if permit_check is None:
+        raise ValueError("review submission requires permit_check")
+
+    def check():
+        try:
+            permit_check()
+        except AppError as error:
+            if error.code not in ("AUTH_REQUIRED", "PERMISSION_DENIED"):
+                raise
+            raise _ReviewPermitDenied from error
+
+    try:
+        outcome = adapter.perform(replace(context, permit_check=check), operation)
+    except _ReviewPermitDenied:
+        return {"attempted": False, "outcome": "NOT_REACHED"}
+
+    return {
+        "attempted": True,
+        "outcome": "RETURNED",
+        "evidence_ref": outcome.evidence[0]["evidence_id"],
+    }
 
 
 class ApprovedAssets:
@@ -31,7 +66,7 @@ class ApprovedAssets:
 
 
 def mock_runtime_binding(origin, approved_reader_for_scope=None, *, approved_reader_for_worker=None,
-                         binding_version="legacy"):
+                         binding_version="legacy", permit_check_for_worker=None):
     """Build a PlatformBinding when the remote package is present.
 
     Production mock composition uses
@@ -39,10 +74,14 @@ def mock_runtime_binding(origin, approved_reader_for_scope=None, *, approved_rea
     authorize each read against the current registration, owner and lease.
     ``approved_reader_for_scope`` remains available for isolated legacy fixtures.
     Both STORE and this binding must explicitly select the same binding_version.
+    A supplied permit_check_for_worker returns a check for the current execution.
     """
     from lesson_registration.remote import Identity, PlatformBinding
     if (approved_reader_for_scope is None) == (approved_reader_for_worker is None):
         raise ValueError('exactly one restricted asset reader factory is required')
+
+    if permit_check_for_worker is not None and approved_reader_for_worker is None:
+        raise ValueError('permit check requires runtime worker context')
 
     def identify(page):
         view = page.goto('/home')
@@ -68,7 +107,12 @@ def mock_runtime_binding(origin, approved_reader_for_scope=None, *, approved_rea
 
     def make_worker_context(accepted, page, now, store_context):
         assets = ApprovedAssets(accepted['scope']['assets'], approved_reader_for_worker(store_context))
-        return KmongContext(accepted, page, assets, now)
+        permit_check = None
+        if permit_check_for_worker is not None:
+            permit_check = permit_check_for_worker(store_context)
+            if not callable(permit_check):
+                raise TypeError('worker permit check must be callable')
+        return KmongContext(accepted, page, assets, now, permit_check=permit_check)
 
     return PlatformBinding(PROFILE_ID, origin, '/login', identify, resolve_target,
                            KmongAdapter(binding_version=binding_version), make_context,

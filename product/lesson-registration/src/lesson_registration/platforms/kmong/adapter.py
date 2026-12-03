@@ -274,6 +274,8 @@ class KmongAdapter:
         if mismatches:
             raise self._fail(ctx, scope, op, "VALIDATION_FAILED",
                              f"approved values changed before submit: {mismatches}", "absent", view)
+        if ctx.permit_check is not None:
+            ctx.permit_check()
         result = ctx.page.submit("submit_review")
         if result.page == "submitted" and result.status == 200 and result.one("receipt_id"):
             ev = self._evidence(ctx, scope, op, "operation", "submission_response",

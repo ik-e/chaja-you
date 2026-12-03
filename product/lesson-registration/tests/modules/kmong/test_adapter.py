@@ -2,10 +2,13 @@
 import copy
 import os
 import unittest
+from dataclasses import replace
 
 import support as s
 from lesson_registration.platforms.kmong import KmongAdapter, KmongContext, KmongError
 from lesson_registration.platforms.kmong.adapter import expected_snapshot
+from lesson_registration.app.errors import AppError
+from lesson_registration.platforms.kmong.runtime_binding import execute_review_submission
 from lesson_registration.app.result import evaluate as r03_evaluate
 from lesson_registration.app.result import payload_digest as r03_payload_digest
 
@@ -162,6 +165,53 @@ class ConnectionBinding(MockCase):
 
 
 class SubmitOnceAndUnknown(MockCase):
+    def test_rejected_permit_prevents_review_submission_request(self):
+        self.assert_review_submission_permit(denied="PERMISSION_DENIED")
+
+    def test_revoked_access_reports_review_submission_not_reached(self):
+        self.assert_review_submission_permit(denied="AUTH_REQUIRED")
+
+    def test_granted_permit_is_checked_immediately_before_review_submission(self):
+        self.assert_review_submission_permit(denied=False)
+
+    def assert_review_submission_permit(self, *, denied):
+        ctx = self.ctx()
+        operations = self.adapter.operations(ctx.accepted)
+        for operation in operations[:5]:
+            self.adapter.perform(ctx, operation)
+
+        calls = []
+        submit = self.page.submit
+
+        def check():
+            self.assertTrue(self.site.requests[-1][1].endswith("/review"))
+            calls.append("check")
+            if denied:
+                raise AppError(denied, "synthetic revoked permit")
+
+        def tracked_submit(control):
+            calls.append(control)
+            return submit(control)
+
+        self.page.submit = tracked_submit
+        ctx = replace(ctx, permit_check=check)
+        report = execute_review_submission(self.adapter, ctx, operations[5])
+        if denied:
+            self.assertEqual(report, {"attempted": False, "outcome": "NOT_REACHED"})
+            self.assertEqual(calls, ["check"])
+        else:
+            self.assertIs(report["attempted"], True)
+            self.assertEqual(report["outcome"], "RETURNED")
+            self.assertTrue(report["evidence_ref"])
+            self.assertEqual(calls, ["check", "submit_review"])
+
+        submit_requests = [
+            path for method, path in self.site.requests
+            if method == "POST" and path.endswith("/submit")
+        ]
+        self.assertEqual(len(submit_requests), 0 if denied else 1)
+        self.assertEqual(self.site.submissions, 0 if denied else 1)
+
     def test_change_after_review_is_blocked_immediately_before_submit(self):
         ctx = self.ctx()
         operations = self.adapter.operations(ctx.accepted)
