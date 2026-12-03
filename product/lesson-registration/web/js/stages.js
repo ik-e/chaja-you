@@ -2,6 +2,7 @@
 // 각 모듈은 mount(body, ctx)로 화면을 그리고, 단계를 떠날 때 unmount()로 정리한다(Viewer·타이머 등).
 import { esc } from "./ui.js";
 import { createWriteStage } from "./write.js";
+import { createReadyStage } from "./ready.js";
 
 const todo = (label, phase) => ({
   mount(body) {
@@ -13,7 +14,7 @@ const todo = (label, phase) => ({
 
 export const stages = {
   write: createWriteStage(),
-  ready: todo("크몽 준비", "P2"),
+  ready: createReadyStage(),
   login: todo("크몽 로그인", "P3"),
   review: todo("미리보기·승인", "P4"),
   result: todo("진행·결과", "P5"),
