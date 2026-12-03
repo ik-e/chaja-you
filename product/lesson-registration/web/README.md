@@ -2,18 +2,27 @@
 
 결정 시안 A(빨간 선) + 단계별 화면 전환. 순수 HTML/CSS/JS(ES modules), 설치·빌드 없음. **모의 환경 전용**이며 실제 크몽에는 접속하지 않는다.
 
-## 실행
+## 실행 (로컬 모의, 한 번 준비 후 반복)
 
 ```bash
-# 1) R03 서버(PostgreSQL 필요): 화면 출처를 정확히 허용해야 한다
-LR_DATABASE_URL=... LR_ALLOWED_ORIGINS=http://127.0.0.1:5173 python -m lesson_registration.app.pg_serve
-# 2) 화면 정적 서버
-cd product/lesson-registration/web && python3 -m http.server 5173 --bind 127.0.0.1
-# 3) 브라우저: http://127.0.0.1:5173/
+# 0) PostgreSQL 14 (Homebrew의 postgresql@14는 지원 종료로 설치 불가 → Docker, loopback 전용)
+docker run -d --name lr-pg14 -p 127.0.0.1:55432:5432 -e POSTGRES_PASSWORD=<로컬용 비밀번호> -e POSTGRES_DB=lesson_registration postgres:14
+cd product/lesson-registration
+export PYTHONPATH=src LR_DATABASE_URL="postgresql://postgres:<비밀번호>@127.0.0.1:55432/lesson_registration"
+RUN="uv run --locked --python 3.12 --group app --with psycopg[binary]==3.2.10"
+# 1) 처음 한 번: 스키마(R02 DDL)와 화면용 기본 사용자
+$RUN python -m lesson_registration.app.pg_admin apply-ddl --ddl ../../docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/native-schema-v03.sql
+docker exec -i lr-pg14 psql -U postgres -d lesson_registration < web/dev/seed-local-owner.sql
+# 2) R03 서버: 화면 출처를 정확히 허용해야 한다
+LR_ALLOWED_ORIGINS=http://127.0.0.1:5173 $RUN python -m lesson_registration.app.pg_serve
+# 3) 화면 정적 서버 후 브라우저에서 http://127.0.0.1:5173/
+cd web && python3 -m http.server 5173 --bind 127.0.0.1
 ```
 
+- 서버가 사용자를 인정하려면 `accounts`에 활성 계정이 있어야 한다(없으면 403). `dev/seed-local-owner.sql`이 화면 기본 사용자(`a4a4a4a4-0000-4000-8000-000000000004`)를 넣는다. 로컬 모의 DB 전용.
 - 서버 주소·사용자는 `?api=http://127.0.0.1:8000&owner=<UUID>`로 바꿀 수 있다(loopback http만 허용, 세션 동안 유지).
 - `?dev=1`은 단계 잠금을 모두 푼다(화면 골격 확인용, 제품 동작 시험에는 쓰지 않는다).
+- 시험에 쓴 DB는 14.25(Docker 이미지 `postgres:14`)이며 팀 잠정 기준 14.24와 패치 버전이 다르다.
 
 ## 구성
 
@@ -25,7 +34,10 @@ cd product/lesson-registration/web && python3 -m http.server 5173 --bind 127.0.0
 | `js/progress.js` | 단계 완료 상태(메모리 전용) |
 | `js/api.js` | R03 v03 호출 래퍼: 서버 거절(problem)과 응답 없음(unknown)을 구분 |
 | `js/config.js` | 접속 설정, loopback 주소 검증 |
-| `js/stages.js` | 단계별 화면(P0는 골격, P1~P5에서 채움) |
+| `js/stages.js` | 단계 등록부. 아직 없는 단계는 안내 틀(P2~P5에서 채움) |
+| `js/write.js` | 1단계 작성 화면(P1): 입력·임시저장·확정 저장·복원·충돌·응답 유실 |
+| `js/lessons.js` | 레슨 저장 로직(DOM 없음): 서버 기준값 사용, 확정 뒤 rebase, 같은 키 재시도 |
+| `js/lesson-fields.js` | 입력 항목·검증(항목 키는 R02 대응표 확인 전) |
 
 `api/client.py`, `workflow.py`는 이전 H1~H9용 Python 클라이언트이며 현재 화면은 사용하지 않는다(기존 시험 유지를 위해 남김, 정리는 별도 판단).
 
