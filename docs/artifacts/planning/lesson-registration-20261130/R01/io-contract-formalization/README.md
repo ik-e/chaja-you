@@ -33,10 +33,10 @@
 
 ## 검증의 중심 전환
 
-기존 [12/3 크몽 작업 지시 및 KM-T01~10](https://github.com/ik-e/chaja-you/blob/d386c584956d92fc3f28709753a1e50b7efc83af/docs/human/responses/HRESP-20261203-03_kmong-first-registration-work-order.md)에 직접 연결한다. 실제 모듈에서 정상/반례의 출력·변경 후 상태·불변조건을 확인한다. 이미 발견한 합성 반례는 보존하되 합성 PASS를 실제 제품 PASS 또는 전수 증명으로 취급하지 않는다.
+기존 [12/3 크몽 작업 지시 및 KM-T01~10](https://github.com/ik-e/chaja-you/blob/d386c584956d92fc3f28709753a1e50b7efc83af/docs/human/responses/HRESP-20261203-03_kmong-first-registration-work-order.md)에 직접 연결한다. 실제 모듈에서 정상/반례의 출력·변경 후 상태·불변조건을 확인한다. KM-T07은 크몽 등록 응답 유실 후 이번 제출의 독립 접수 확인 및 재제출 금지다. 별도 수락 READ의 조회 유지/목표 판정 반례는 해당 기능 구현 시 시험하며 오늘 완료의 추가 차단 조건이 아니다. 이미 발견한 합성 반례는 보존하되 합성 PASS를 실제 제품 PASS 또는 전수 증명으로 취급하지 않는다.
 
 - [V0.7 시험 기록](state-axis-judgment-validation-v07.json): 선택 합성 103/103. [재현기](verify-state-axis-judgment-v07.cjs). V0.6 68/68, V0.5 35/35의 기록과 의존 파일 유지.
 - [행동 추적](action-branch-review-v02.json), [물리 구조/필드 조사](structure-necessity-review-v01.json), [lineage](data-lineage-v01.json): 필요한 ID만 누락 검토에 활용.
 - 전체 파일 78개 역할 분류와 이전 원장 고정 참조는 정산 원장에 있다. 이전 V0.1~0.7은 검토·재현 이력이며 순서대로 읽거나 새 제품 계약으로 자동 적용하지 않는다.
 
-이번 정산은 새 합성 모델 추가가 아니라 후보의 축소·역할 정리다. 실제 resolver/PG/runtime/provider/UI 시험 및 직접 IF ACK는 미완료. 참고 보존 병합 및 공유 의미 채택은 별도 판단; main·팀 업무·H02/H04/H06/P2 및 실제 실행 권한은 불변.
+이번 정산은 새 합성 모델 추가가 아니라 후보의 축소·역할 정리다. 실제 resolver/PG/runtime/provider/UI 시험 및 직접 IF ACK는 미완료. R01은 참고 보존 및 기존 공통 검증 기준 명확화를 승인했다. 공유 의미 개정 채택은 영향 IF 직접 확인 후 별도; main·팀 업무·H02/H04/H06/P2 및 실제 실행 권한은 불변.

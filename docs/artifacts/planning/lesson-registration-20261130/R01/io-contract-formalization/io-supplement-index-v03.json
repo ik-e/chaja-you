@@ -2,13 +2,13 @@
   "schema_version": 1,
   "id": "R01-IO-SUPPLEMENT-INDEX-V03",
   "kind": "design_review",
-  "status": "NORMALIZED_REVIEW_REFERENCE_NOT_SHARED_CONTRACT",
+  "status": "NORMALIZED_REFERENCE_PRESERVATION_APPROVED_COMMON_CLARIFICATIONS_PENDING_DIRECT_ACK",
   "date": "2026-12-03",
   "owner": "R01",
   "task_ref": "TASK-058",
   "phase_ref": "PHASE-20261130-01",
   "authority": {
-    "request": "R01: simplify and normalize IO formalization, retain evidence and extract only needed semantic clarifications; no implicit shared adoption.",
+    "request": "R01 승인: 간소화 참고 보존 및 공통 검증 기준 명확화·동기화. 현행 계약 고정 pin·직접 IF ACK·작업/실행 범위 유지.",
     "main_observed": "d386c584956d92fc3f28709753a1e50b7efc83af",
     "rb03": "d81081486b7f14b277c367d5b1fdac882022b247",
     "branch_before": "a211e5457e3cce442660c10c901499d15ea71746",
@@ -207,7 +207,7 @@
           "V06 F03/F06",
           "V07 goal judgment"
         ],
-        "review_scope": "shared semantics and verification; single authoritative rule in U12, TX04A consumes it",
+        "review_scope": "shared semantics and verification; single authoritative rule in U12, TX04A consumes it; accepted READ regression is not today's mutation readback test",
         "interfaces": [
           "IF-02",
           "IF-05",
@@ -223,13 +223,21 @@
         "product_checks": [
           {
             "id": "KM-T07",
-            "normal": "같은 READ 응답 상태에서 정확 원본 완료 조건을 입증한 근거로 목표 완료(또는 적격 원래 UNKNOWN 재판정).",
-            "negative": "동일 조회 조건의 다른 query/dispatch/attempt, 원본 근거 누락, 또는 단지 RETURNED만으로 목표 완료 거부."
+            "scope": "TODAY_KMONG_MUTATION_VERIFICATION_ONLY",
+            "normal": "이번 크몽 모의 최초 등록 응답 유실 후 같은 승인 대상과 이번 제출에 귀속되는 독립 readback으로 접수 확인.",
+            "negative": "다른 상품/이번 제출과 무관한 관측, 단순 응답/허가/조회 성공으로 접수 확정 금지; 불명 유지·자동 재제출 금지."
           },
           {
             "id": "KM-T10",
-            "normal": "정확 판정 근거와 저장된 JUDGMENT/history 관계 확인.",
-            "negative": "제안과 delta의 result_evidence_id를 함께 다른 기록으로 바꿔도 저장되지 않음; 다른 상태 및 확정된 판정 보존."
+            "scope": "TODAY_ACTUAL_CONNECTED_BOUNDARY_ONLY",
+            "normal": "이번 등록 판정의 정확 근거와 저장된 JUDGMENT/history 관계, 무관한 상태/반영값 보존.",
+            "negative": "다른 기록으로 판정·저장 근거 바꿔치기 금지."
+          },
+          {
+            "id": "ACCEPTED_READ_REGRESSION",
+            "scope": "DEFER_TO_ACCEPTED_READ_FEATURE_NOT_KM_T07_OR_TODAY_GATE",
+            "normal": "별도로 수락된 READ 목표의 조회 상태를 유지하면서 원래 목표 완료 조건을 입증한 적격 근거로 판정(또는 적격 원래 UNKNOWN 재판정).",
+            "negative": "같은 조회 조건의 다른 query/dispatch/attempt, 원본 근거 누락, 단지 RETURNED로 목표 완료 또는 최종 저장 근거 교체 금지. 현행 RB-03 및 HOLD 조건 준수."
           }
         ],
         "adoption": "NOT_ADOPTED"
@@ -566,7 +574,7 @@
     ]
   },
   "verification": {
-    "strategy": "Reuse current HRESP-20261203-03 CD-01..08 and KM-T01..10. Product owner tests existing API/DB/runtime/UI/adapter against externally observable output, exact authorized state delta and invariant; normal plus counterexample per risky boundary. Preserve existing regression inputs and old results; no fresh independent model expansion. Mark actual PASS/FAIL/BLOCKED/NOT_RUN separately from reference cases.",
+    "strategy": "현재 HRESP-20261203-03 CD-01..08 및 KM-T01..10의 실제 mock 범위를 유지한다. CD-02/05/07에 입력·현재 상태·전후조건·허용 변화·보존·오류/불명 및 근거 귀속 확인을 명확히 한다. 기존 반례를 해당 제품 기능에 이관하되 별도 accepted READ를 오늘 크몽 KM-T07이나 CD-08 차단 조건으로 확대하지 않는다. 합성 결과/실제 제품 시험 별도 기록.",
     "existing_reference": {
       "v05": "35/35 recorded",
       "v06": "68/68 recorded",
@@ -574,7 +582,7 @@
       "standard_schema": "374 named defs, 144 selected shape cases recorded; not product proof",
       "historical_records_ref": "a211e5457e3cce442660c10c901499d15ea71746"
     },
-    "current_execution": "Document normalization only; check classification and navigation, not product tests.",
+    "current_execution": "참고 보존 전 시험 연결 정정 및 역할 검토; 이번 변경에서 제품/합성 시험 재실행 없음.",
     "actual_status": "NOT_RUN for this normalization; no IF ACK inferred.",
     "open": [
       "Actual trusted resolver and exact qualifying proof; PG lock/atomicity/permissions; runtime crossing and cleanup; HTTP/UI/provider behavior; actual field necessity/load",
@@ -584,14 +592,15 @@
   "feedback_disposition": {
     "source": "R01 supplied Cody assessment and approved normalization direction",
     "accepted": [
-      "Avoid wholesale candidate adoption; no duplicate types; boundary/risk-driven rules; archive 349-action trace; retain counterexamples; switch to implementation proof"
+      "Avoid wholesale candidate adoption; no duplicate types; boundary/risk-driven rules; archive 349-action trace; retain counterexamples; switch to implementation proof",
+      "Cody 후속: KM-T07은 크몽 mutation의 독립 readback 범위만, 별도 수락 READ 완료 판정은 기능 구현 시 회귀; 공통 정확한 귀속·근거 조건은 현재 크몽에서도 유지."
     ],
     "limits": [
       "No loss of distinct original occurrence or state-axis invariants",
       "No assumption each candidate rule is valid just because synthetic tests passed",
       "No merge or adoption implied by preservation"
     ],
-    "status": "NORMALIZATION_ONLY"
+    "status": "NORMALIZATION_COMPLETE_REFERENCE_PRESERVATION_APPROVED"
   },
-  "next": "Do not create another candidate overlay. If R01 approves incorporation after owner review, apply only MIN-01/MIN-02 exact clarified meaning in existing RB-03 semantic source (new approved revision), resolve MIN-03/04 in existing IF/task process. Preserve other items as scoped implementation/deferred evidence. Reference-only merge is separate; do not change main/WORK-CONTEXT automatically."
+  "next": "R01 승인으로 참고 자료를 main에 보존하고 WORK-CONTEXT에서 TASK-058 선택 근거로 연결. 현행 RB-03 고정 계약 및 오늘 범위 유지. MIN-01/02는 기존 U12 result/TX04A와 U11-05에 필요한 의미만 개정할 후보로, 영향 IF 제공자·모든 해당 소비자 직접 확인 전 공통 계약 채택 금지. MIN-03/04는 기존 owner 협의; 기타 기존 업무에서 증거 검증/보류. 추가 합성 원장 확장 중단."
 }
