@@ -4,9 +4,9 @@
 
 - 기준 커밋: `9df0bf03658281855d5cad093c50887fa4ad8c6f` (브랜치 `r03/dev-baseline-20261202`에 12/3 병합한 `main` 포함)
 - 환경: Windows 11, Python 3.12, PostgreSQL 14.24, psycopg 3.2.10, 시험마다 임시 PostgreSQL을 만들고 끝나면 정리
-- 실행: `uv run --locked --python 3.12 --group app --with 'psycopg[binary]==3.2.10' --with jsonschema python product/lesson-registration/tests/modules/app/postgres/run_all.py` → 12개 모듈 전체 PASS. 기존 회귀 `uv run --locked --python 3.12 --group app --group verification python dev.py test r03-app` 272건 PASS.
+- 실행: `uv run --locked --python 3.12 --group app --with 'psycopg[binary]==3.2.10' --with jsonschema python product/lesson-registration/tests/modules/app/postgres/run_all.py` → 16개 모듈 전체 PASS. 기존 회귀 `uv run --locked --python 3.12 --group app --group verification python dev.py test r03-app` 272건 PASS.
 - 수준(L1 독립, L2 직접 합의된 연결, L3 통합 완료): **아래 PASS는 모두 L1**이다. 직접 ACK가 있는 연결(L2)은 아직 없고 L3(CD-08)는 달성하지 않았다.
-- stub 사용: 정보 준비는 `mock_ports.MockPreparer`(T02는 R02 실제 `PreparationProvider`에 고정 가짜 추출기), 인증·실행은 `MockRuntime`·`MockExecutor`, 판정은 `MockEvaluator`/시험용 판정기다. 화면은 사용하지 않았다.
+- stub 사용: 정보 준비는 `mock_ports.MockPreparer`(T02는 R02 실제 `PreparationProvider`에 고정 가짜 추출기), 인증·실행은 `MockRuntime`·`MockExecutor`, 판정은 **R03의 `RuleEvaluator`**(독립 관측으로 판정)에 관측만 `MockObserver`/시험용 가짜를 쓴다. 화면은 사용하지 않았다.
 
 | 시험 | R03 판정 | 수준 | 막힌 부분(BLOCKED/NOT_RUN) |
 |---|---|---|---|
@@ -25,7 +25,7 @@
 
 각 시험은 `tests/modules/app/postgres/` 아래 모듈의 시험이다. 입력은 합성 fixture(`dev.fixtures()["kmong"]`, 합성 레슨 내용), 초기 상태는 시험마다 비어 있는 임시 DB다.
 
-**T01 정상 E2E.** 절차: 레슨 저장·확정 → 크몽 업무 생성 → 값 입력 → 인증 → 승인·수락 → 작업자 실행·판정 → 집계·이력 → 종료. 기대: 승인 입력·요청 key가 연결되고 접수 확인이 결과로 표시됨. 실제: PASS. 근거 `test_integration.test_full_user_flow_over_http`, `test_deploy.test_full_flow_through_a_real_server_with_its_worker_and_a_restart`(실제 서버 프로세스·소켓). 한계: 독립 확인은 MOCK 판정기이며 R05의 독립 readback이 아니다.
+**T01 정상 E2E.** 접수 확정 시 R03이 새 상품 대상을 만들고 반영값을 기록한다(`test_rule_evaluator.test_a_confirmed_submission_names_the_product_and_records_its_facts`). 절차: 레슨 저장·확정 → 크몽 업무 생성 → 값 입력 → 인증 → 승인·수락 → 작업자 실행·판정 → 집계·이력 → 종료. 기대: 승인 입력·요청 key가 연결되고 접수 확인이 결과로 표시됨. 실제: PASS. 근거 `test_integration.test_full_user_flow_over_http`, `test_deploy.test_full_flow_through_a_real_server_with_its_worker_and_a_restart`(실제 서버 프로세스·소켓). 한계: 독립 확인은 MOCK 판정기이며 R05의 독립 readback이 아니다.
 
 **T02 누락·잘못된 값·충돌.** 기대: 사용자에게 누락·제약과 수정 경로를 주고 승인 전에 차단하며 값을 만들어 넣지 않음. 실제: PASS. 근거 `test_works.test_user_answers_are_preserved_across_edits`, `test_works.test_information_goal_without_lesson_is_blocked_not_failed`, `test_r02_adapter.test_real_provider_blocks_an_unlisted_session_time_and_keeps_the_value`(R02 실제 모듈, 회당 60분이 막히고 값 60 보존, 수락은 NOT_READY), `test_r02_adapter.test_issue_field_path_and_value_survive_unchanged_through_http_shape`. **L2 증거(R02–R03, IF-03 요금제 오류 전달 범위):** R02가 `46c731a7`(PR #79 머리, 미병합)로 범위를 ACK했다(R02 보고): `field_key=platform.packages`, `field_path`는 모듈이 반환한 `/packages` 또는 `/packages/{번호}/minutes_per_session` 그대로, 60분 오류는 `blocking=true`·`gate=INFORMATION`, 강사 입력 유지. 같은 revision으로 R02의 두 파일(`provider.py`, `test_provider.py`)을 R03 트리에 얹어 `test_r02_adapter.test_acked_pricing_error_scope_reaches_the_http_response`(실제 HTTP: 업무 생성→답변 수정→업무 조회)가 PASS했고 R02 자체 시험 40건도 PASS했다. 응답은 `{code: invalid, field_path: /packages/0/minutes_per_session, field_key: platform.packages, blocking: true, gate: INFORMATION}`이고 입력 60은 보존된다. 이 시험은 R02 변경이 없는 트리에서는 건너뛴다(병합 뒤 자동으로 실행). R04가 그 칸 옆에 표시하는 부분은 R04 ACK 전이라 L2에 포함하지 않는다. 같은 합성 입력의 전체 변환 대조 자료는 `IF-03-COMPARE.json`이다. 한계: 이슈에는 문구가 없고 화면이 `(code, field_path)`로 문구를 정한다. 항목 키 대응표는 R02 답변 전.
 
@@ -35,9 +35,9 @@
 
 **T05 사용자 승인 범위.** 기대: 승인한 대상·값·자료만 수락·실행, 변경은 차단. 실제: PASS. 근거 `test_accept`(전체·일부·0건 수락, digest·동의·최신본 변경 거절), `test_r02_adapter.test_ready_values_bind_into_the_approval_and_are_frozen`(R02 값이 승인 digest에 묶이고 동결됨).
 
-**T06 외부 명시 실패·목표 미도달.** 기대: 상태·원인·근거 표시, 성공 반영값으로 기록하지 않음. 실제: PASS. 근거 `test_result.test_failed_and_not_reached`, `test_result.test_partial_effects_keep_confirmed_values_and_fail_the_goal`, `test_result.test_contradictory_proposals_are_rejected_and_nothing_is_written`. 한계: 보고·판정 모두 MOCK.
+**T06 외부 명시 실패·목표 미도달.** 기대: 상태·원인·근거 표시, 성공 반영값으로 기록하지 않음. 실제: PASS. 근거 `test_rule_evaluator.test_a_goal_that_was_never_sent_is_not_reached_without_looking`(보내지 않은 목표는 실행기 자신의 시도 기록을 근거로 미도달, 관측 호출 없음), `test_result.test_failed_and_not_reached`, `test_result.test_partial_effects_keep_confirmed_values_and_fail_the_goal`, `test_result.test_contradictory_proposals_are_rejected_and_nothing_is_written`. 한계: 보고·판정 모두 MOCK.
 
-**T07 응답 유실·관측 불명.** 기대: unknown 유지 또는 근거 기반 판정, 자동 재제출 금지. 실제: PASS. 근거 `test_result.test_unknown_blocks_rerun_and_allows_unknown_only_rejudgment`, `test_exec.test_executor_failure_leaves_unknown_and_is_never_retried`, `test_integration.test_revocation_during_an_in_flight_effect_leaves_the_attempt_unknown`. 한계: 독립 readback(`observe`)은 R05와 형태를 합의하지 못했다(R05 ACK 대기).
+**T07 응답 유실·관측 불명.** 기대: unknown 유지 또는 근거 기반 판정, 자동 재제출 금지. 실제: PASS. 근거 `test_rule_evaluator`(관측 실패·접수 사실 없음·근거 없음·상품 미지목·값 불일치가 모두 불명이고 재실행 없음, 새 관측으로 사후 재판정), `test_result.test_unknown_blocks_rerun_and_allows_unknown_only_rejudgment`, `test_exec.test_executor_failure_leaves_unknown_and_is_never_retried`, `test_integration.test_revocation_during_an_in_flight_effect_leaves_the_attempt_unknown`. 한계: 독립 readback(`observe`)은 R05와 형태를 합의하지 못했다(R05 ACK 대기).
 
 **T08 중복 요청·key 충돌.** 기대: 같은 key·같은 의미는 기존 영수증, 다른 내용은 충돌, 중복 효과 없음. 실제: PASS. 근거 `test_works.test_create_and_replay_does_not_prepare_again`, `test_accept.test_replay_before_stale_and_no_second_acceptance`, `test_accept.test_concurrent_duplicate_accepts_admit_once`, `test_retire.test_replay_returns_the_original_receipt`, `test_integration.test_special_command_keys_round_trip_exactly`.
 

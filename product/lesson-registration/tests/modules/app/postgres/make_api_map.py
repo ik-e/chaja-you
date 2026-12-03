@@ -100,6 +100,7 @@ def main():
     call("13. 진행 중 상태 조회(수락 직후)", "GET", f"/v1/works/{work_id}")
     services["worker"].tick()  # the server's worker does this on its own; here we only wait for it
     call("14. 결과 조회(작업자 실행 뒤)", "GET", f"/v1/works/{work_id}")
+    call("14b. 반영된 값 조회(접수 확인된 상품과 확인된 값)", "GET", f"/v1/lessons/{lesson}/applied")
     call("15. 레슨별 결과 집계", "GET", f"/v1/lessons/{lesson}/work-summary")
     call("16. 업무 이력", "GET", f"/v1/works/{work_id}/history", params={"limit": 5})
     call("17. 명령 영수증 조회(정확한 키)", "GET", "/v1/commands/WORK_ACCEPT", params={"request_key": "accept-1"})
@@ -156,7 +157,7 @@ def write(log, work_id):
            "| 인증 | `POST /v1/access-contexts/authentication` (OPEN·FINISH·REFRESH·CLOSE·STATUS) |",
            "| 승인·수락 | `POST /v1/works/{id}/acceptance` |",
            "| 진행·결과 | `GET /v1/works/{id}`, `GET /v1/works`, `GET /v1/lessons/{id}/work-summary`, `GET /v1/works/{id}/history` |",
-           "| 반영된 값 | `GET /v1/lessons/{id}/applied` |",
+           "| 반영된 값(접수가 독립 확인된 상품과 그 값) | `GET /v1/lessons/{id}/applied` |",
            "| 명령 결과 확인 | `GET /v1/commands/{kind}?request_key=...` |",
            "| 작업 중단 | `POST /v1/access-contexts/{access_id}/revocations` |",
            "| 레슨 관리 종료 | `GET /v1/lessons/{id}/deletion-impact`, `POST /v1/lessons/{id}/retirement` |", "",

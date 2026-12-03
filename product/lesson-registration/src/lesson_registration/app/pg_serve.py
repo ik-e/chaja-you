@@ -16,7 +16,8 @@ import sys
 from .errors import AppError
 from .catalog import CapabilityCatalog
 from .http import create_app
-from .mock_ports import MockEvaluator, MockExecutor, MockPreparer, MockRegistry, MockRuntime
+from .rule_evaluator import RuleEvaluator
+from .mock_ports import MockExecutor, MockObserver, MockPreparer, MockRegistry, MockRuntime
 from .store.pg_auth import PgAuth
 from .store.pg_exec import PgExecution
 from .store.pg_lessons import PgLessons
@@ -48,7 +49,7 @@ def build_services(dsn, *, registry=None, preparer=None, runtime=None, executor=
     store = PostgresStore(dsn)
     auth = PgAuth(store, runtime or MockRuntime(store))
     execution = PgExecution(store, auth, executor or MockExecutor())
-    result = PgResult(store, evaluator or MockEvaluator())
+    result = PgResult(store, evaluator or RuleEvaluator(MockObserver()))
     services = {"store": store, "auth": auth, "exec": execution, "result": result,
                 "lessons": PgLessons(store), "works": PgWorks(store, registry or MockRegistry(),
                                                               preparer or MockPreparer()),
