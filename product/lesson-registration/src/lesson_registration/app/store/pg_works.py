@@ -98,6 +98,7 @@ def scope_digest(work_id, environment, goal):
 def info_digest(goal):
     """Exact final typed information: user answers, planned values and the LATEST revision they came from."""
     return _digest({"answers": goal["prep"]["answers"], "values": goal["prep"]["review"]["values"],
+                    "prepared": goal["prep"].get("prepared"),
                     "latest_revision": goal["prep"]["latest_revision"]})
 
 
@@ -129,7 +130,7 @@ class PgWorks:
         self.store, self.registry, self.preparer, self.environment = store, registry, preparer, environment
 
     # ---- preparation (outside any lock) --------------------------------
-    def _prepare(self, goal, latest, answers, prep_token=None, alternative_ref=None):
+    def _prepare(self, goal, latest, answers, prep_token=None, alternative_ref=None, generation=1):
         rule = self.registry.resolve(goal["intent"]["platform_id"], goal["intent"]["goal_key"],
                                      goal["intent"]["operation"])
         issues = []
@@ -140,11 +141,12 @@ class PgWorks:
         else:
             result = self.preparer.prepare({"intent": goal["intent"], "rule": rule, "latest": latest,
                                             "answers": answers, "prep_token": prep_token,
-                                            "alternative_ref": alternative_ref})
+                                            "alternative_ref": alternative_ref, "prep_generation": generation})
         if not isinstance(result, dict) or "review" not in result or "issues" not in result:
             raise AppError("RUNTIME_ERROR", "정보 준비 결과를 확인할 수 없습니다.")
         return {"rule": rule, "review": result["review"], "issues": result["issues"],
                 "answers_patch": result.get("answers_patch"),
+                "prepared_values": result.get("prepared_values"), "generation": generation,
                 "latest_revision": None if latest is None else latest["revision"]}
 
     @staticmethod
@@ -161,7 +163,7 @@ class PgWorks:
         if row is None or row["lifecycle"] != "ACTIVE":
             raise AppError("NOT_FOUND", "레슨을 찾을 수 없습니다.")
         latest = row["copies"].get("LATEST")
-        return None if latest is None else {"revision": row["latest_change_no"],
+        return None if latest is None else {"lesson_id": str(lesson_id), "revision": row["latest_change_no"],
                                             "content": latest["content"]}
 
     def _read_latest(self, owner, lesson_id):
@@ -185,7 +187,8 @@ class PgWorks:
         goal = {"goal_id": str(uuid4()), "intent": intent, "phase": "PREPARING", "disposition": disposition,
                 "prep": {"prep_token": str(uuid4()), "answers": answers, "review": prepared["review"],
                          "issues": prepared["issues"], "latest_revision": prepared["latest_revision"],
-                         "rule_ref": prepared["rule"]["rule_ref"]}}
+                         "rule_ref": prepared["rule"]["rule_ref"], "generation": prepared.get("generation", 1),
+                         "prepared": prepared.get("prepared_values")}}
         return _with_basis(work_id, self.environment, goal)
 
     def _outcome(self, outcome, owner, created=200):
@@ -381,7 +384,8 @@ class PgWorks:
                     answers.pop(field, None)
                 intent = edit.get("intent", goal["intent"])
                 results[index] = self._prepare({"intent": intent}, latest, answers,
-                                               goal["prep"]["prep_token"], edit.get("alternative_ref"))
+                                               goal["prep"]["prep_token"], edit.get("alternative_ref"),
+                                               goal["prep"].get("generation", 1) + 1)
                 results[index]["answers"] = _stored_answers(answers, results[index]["answers_patch"])
         return results
 
@@ -401,7 +405,9 @@ class PgWorks:
                 prep = prepared[index]
                 goal["prep"] = {"prep_token": str(uuid4()), "answers": prep["answers"],
                                 "review": prep["review"], "issues": prep["issues"],
-                                "latest_revision": prep["latest_revision"], "rule_ref": prep["rule"]["rule_ref"]}
+                                "latest_revision": prep["latest_revision"], "rule_ref": prep["rule"]["rule_ref"],
+                                "generation": prep.get("generation", 1),
+                                "prepared": prep.get("prepared_values")}
                 _with_basis(work_id, self.environment, goal)
             elif action == "DISPOSITION":
                 goal["disposition"] = edit["disposition"]
@@ -553,6 +559,7 @@ class PgWorks:
                 frozen[goal["goal_id"]] = {
                     "intent": goal["intent"], "rule_ref": prep["rule_ref"], "answers": prep["answers"],
                     "values": prep["review"]["values"], "effects": prep["review"]["effects"],
+                    "prepared_values": prep.get("prepared"),
                     "consents": prep["review"]["consents"], "latest_revision": prep["latest_revision"],
                     "scope_digest": scope_digest(work_id, row["environment"], goal),
                     **({"info_digest": info_digest(goal)} if prep["review"]["information_required"] else {})}

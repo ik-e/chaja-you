@@ -3,12 +3,14 @@
     LR_DATABASE_URL=postgresql://... python -m lesson_registration.app.pg_serve
 
 Settings (environment only, never logged): LR_DATABASE_URL (required), LR_ENVIRONMENT (only ``mock``),
-LR_BIND (loopback only, default 127.0.0.1), LR_PORT (default 8000), LR_WORKER_INTERVAL (seconds, default 2).
+LR_BIND (loopback only, default 127.0.0.1), LR_PORT (default 8000), LR_WORKER_INTERVAL (seconds, default 2),
+LR_ALLOWED_ORIGINS (comma separated exact browser origins such as http://127.0.0.1:5173; none by default).
 Authentication is the synthetic ``X-Mock-Owner`` header accepted from loopback clients only; there is no
 production authentication here, so the server refuses to bind a non-loopback address.
 """
 import logging
 import os
+import re
 import sys
 
 from .errors import AppError
@@ -24,6 +26,7 @@ from .store.pg_works import PgWorks
 from .store.postgres import PostgresStore
 
 LOOPBACK = ("127.0.0.1", "::1", "localhost")
+_ORIGIN = re.compile(r"^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?$")  # scheme://host[:port], nothing else
 
 
 class NullCoordinator:
@@ -53,8 +56,9 @@ def build_services(dsn, *, registry=None, preparer=None, runtime=None, executor=
     return services
 
 
-def build_app(services):
-    app = create_app(NullCoordinator(), dev_owner_header=True, lessons_v03=services["lessons"],
+def build_app(services, allowed_origins=()):
+    app = create_app(NullCoordinator(), dev_owner_header=True, allowed_origins=tuple(allowed_origins),
+                     lessons_v03=services["lessons"],
                      works_v03=services["works"], auth_v03=services["auth"], result_v03=services["result"],
                      retire_v03=services["retire"])
 
@@ -86,7 +90,12 @@ def read_config(env=os.environ):
         raise ValueError("LR_PORT and LR_WORKER_INTERVAL must be numbers") from None
     if not 1 <= port <= 65535 or interval <= 0:
         raise ValueError("LR_PORT or LR_WORKER_INTERVAL is out of range")
-    return {"dsn": dsn, "bind": bind, "port": port, "interval": interval}
+    origins = [o.strip() for o in env.get("LR_ALLOWED_ORIGINS", "").split(",") if o.strip()]
+    for origin in origins:
+        if not _ORIGIN.fullmatch(origin) or origin.startswith("http://") and not any(
+                origin.startswith(f"http://{h}") for h in ("127.0.0.1", "localhost", "[::1]")):
+            raise ValueError("LR_ALLOWED_ORIGINS needs exact origins (https, or http on loopback only)")
+    return {"dsn": dsn, "bind": bind, "port": port, "interval": interval, "origins": origins}
 
 
 def main():
@@ -101,7 +110,7 @@ def main():
     services["worker"].start(config["interval"])
     print(f"R03 mock API (PostgreSQL): http://{config['bind']}:{config['port']}", flush=True)
     try:
-        uvicorn.run(build_app(services), host=config["bind"], port=config["port"], access_log=False, ws="none")
+        uvicorn.run(build_app(services, config["origins"]), host=config["bind"], port=config["port"], access_log=False, ws="none")
     finally:
         services["worker"].stop()
     return 0

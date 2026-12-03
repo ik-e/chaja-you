@@ -1,0 +1,225 @@
+"""R02 preparation module behind R03's port (IF-03 candidate), on PostgreSQL. Needs R02's ACK to be final.
+
+Real code: R02 PreparationProvider + Knowledge profile (extractor is a fixed fake, no model call). Needs:
+--group app, psycopg[binary]==3.2.10, jsonschema.
+"""
+import copy
+import json
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+from uuid import uuid4
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
+from test_foundation import FoundationTests, ROOT, DESIGN, AppError  # noqa: E402
+from test_http import EXCHANGE  # noqa: E402
+from test_lessons import save  # noqa: E402
+from test_accept import approve  # noqa: E402
+from lesson_registration.app import contract  # noqa: E402
+from lesson_registration.app.knowledge import Knowledge  # noqa: E402
+from lesson_registration.app.mock_ports import MockRegistry  # noqa: E402
+from lesson_registration.app.r02_adapter import R02PreparationAdapter  # noqa: E402
+from lesson_registration.app.store.pg_lessons import PgLessons  # noqa: E402
+from lesson_registration.app.store.pg_works import PgWorks  # noqa: E402
+from lesson_registration.preparation.provider import PreparationProvider  # noqa: E402
+from contracts.interfaces import PortFailure  # noqa: E402
+
+import dev  # noqa: E402
+import jsonschema  # noqa: E402
+
+
+class NoModel:
+    """Fixed fake extractor: no model call, no extracted candidates. Every value comes from the instructor."""
+
+    def extract(self, source_text, fields):
+        return []
+
+
+class StubProvider:
+    """Returns exactly the issue shape of R02 PR #79 for a 60 minute package, whatever the input."""
+
+    def __init__(self, result=None, failure=None):
+        self.result, self.failure, self.requests = result, failure, []
+
+    def prepare(self, request):
+        self.requests.append(request)
+        if self.failure:
+            raise self.failure
+        return self.result
+
+
+def answers_from(values):
+    return {"platform." + key: {"presence": "VALUE", "value": value} for key, value in values.items()}
+
+
+LATEST = {"schema_version": "v2", "overrides": {}, "common": {
+    "lesson.title": {"presence": "VALUE", "value": "피아노 레슨"},
+    "lesson.price": {"presence": "VALUE", "value": 200000},
+    "lesson.summary": {"presence": "CLEAR"}}}
+
+
+class R02AdapterTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        FoundationTests.setUpClass.__func__(cls)
+        cls.exchange = json.loads(subprocess.check_output(["git", "show", f"{DESIGN}:{EXCHANGE}"], cwd=ROOT))
+        cls.knowledge = Knowledge()
+        cls.values = dev.fixtures()["kmong"]["cases"]["I2"]["output"]["values"]
+        cls.lessons = PgLessons(cls.store)
+
+    def check(self, name, value):
+        jsonschema.validate(value, {"$ref": f"#/$defs/{name}", "$defs": self.exchange["$defs"]})
+
+    def setUp(self):
+        self.owner = uuid4()
+        with self.store.transaction() as conn:
+            conn.execute("INSERT INTO accounts(account_id,issuer,subject,lifecycle) VALUES (%s,'mock',%s,'ACTIVE')",
+                         (self.owner, str(self.owner)))
+        self.lesson = str(uuid4())
+        self.lessons.commit_latest(self.owner, self.lesson, {"mode": "CREATE", "request_key": "l1",
+                                                             "content": LATEST})
+        self.n = 0
+
+    def works(self, provider):
+        self.adapter = R02PreparationAdapter(provider, self.knowledge, clock=lambda: "2026-12-03T00:00:00Z")
+        return PgWorks(self.store, MockRegistry(), self.adapter)
+
+    def key(self):
+        self.n += 1
+        return f"k{self.n}"
+
+    def create(self, works, platform="PL01"):
+        goal = {"platform_id": platform, "goal_key": "kmong.product", "operation": "REGISTER",
+                "target": {"kind": "NEW", "new_slot": "main", "path": "/product"}}
+        view, _ = works.create_work(self.owner, {"environment": "MOCK", "lesson_id": self.lesson,
+                                                 "goals": [goal], "request_key": self.key()})
+        return view["receipt"]["work_id"], view["current_work"]["goals"][0]
+
+    def answer(self, works, work_id, goal, values, expected=1):
+        view, _ = works.edit_work(self.owner, work_id, {
+            "expected_selection_change_no": expected, "request_key": self.key(), "edits": [
+                {"action": "CHANGE", "goal_id": goal["item"]["goal_id"], "prep_token": goal["prep_token"],
+                 "answers": answers_from(values)}]})
+        return view["current_work"]["goals"][0]
+
+    # ---- what R03 sends to R02 ----
+    def test_request_carries_only_saved_content_and_instructor_answers(self):
+        stub = StubProvider({"ready": False, "values": {}, "issues": [], "facts": [], "provenance": []})
+        works = self.works(stub)
+        work_id, goal = self.create(works)
+        self.answer(works, work_id, goal, {"category_path": ["음악", "피아노"], "unknown_key": 1})
+        request = stub.requests[-1]
+        self.assertEqual(request["source"]["raw_text"], "lesson.price: 200000\nlesson.title: 피아노 레슨")
+        self.assertNotIn("lesson.summary", request["source"]["raw_text"])  # CLEAR is not content
+        self.assertEqual(request["answers"], [{"answer_id": "answer-category_path", "field": "/category_path",
+                                               "value": ["음악", "피아노"]}])  # unknown keys are not R02 answers
+        self.assertEqual(request["profile"]["ref"]["platform"], "kmong")
+        self.assertEqual(request["source"]["asset_refs"], [])
+
+    def test_render_without_latest_invents_nothing(self):
+        self.assertEqual(R02PreparationAdapter.render(None), "입력 원본 없음")
+        self.assertEqual(R02PreparationAdapter.render({"content": {"common": {"a": {"presence": "CLEAR"}}}}),
+                         "입력 원본 없음")
+
+    # ---- what comes back ----
+    def test_issue_field_path_and_value_survive_unchanged_through_http_shape(self):
+        issue = {"issue_id": "i1", "field": "/packages/0/minutes_per_session", "code": "invalid",
+                 "message": "회당 수업 시간을 확인해 주세요.", "blocking": True}
+        values = copy.deepcopy(self.values)
+        values["packages"][0]["minutes_per_session"] = 60
+        stub = StubProvider({"ready": False, "values": values, "issues": [issue], "facts": [], "provenance": []})
+        works = self.works(stub)
+        work_id, goal = self.create(works)
+        goal = self.answer(works, work_id, goal, values)
+        got = goal["issues"][0]
+        self.assertEqual(got, {"code": "invalid", "field_path": "/packages/0/minutes_per_session",
+                               "field_key": "platform.packages", "blocking": True, "gate": "INFORMATION"})
+        self.assertNotIn("message", got)  # PreparationIssue is closed: the screen words it from (code, field_path)
+        view = works.get_work(self.owner, work_id)
+        self.check("WorkView", view)
+        self.assertFalse(view["goals"][0]["review"]["ready"])
+        with self.store.transaction() as conn:  # the instructor's 60 is kept, never replaced or dropped
+            row = conn.execute("SELECT selection FROM works WHERE work_id=%s", (work_id,)).fetchone()
+        prep = row["selection"]["goals"][0]["prep"]
+        self.assertEqual(prep["prepared"]["packages"][0]["minutes_per_session"], 60)
+        self.assertEqual(prep["answers"]["platform.packages"]["value"][0]["minutes_per_session"], 60)
+
+    def test_real_provider_blocks_an_unlisted_session_time_and_keeps_the_value(self):
+        values = copy.deepcopy(self.values)
+        values["packages"][0]["minutes_per_session"] = 60
+        works = self.works(PreparationProvider(contract.catalog(), NoModel()))
+        work_id, goal = self.create(works)
+        goal = self.answer(works, work_id, goal, values)
+        paths = [i["field_path"] for i in goal["issues"]]
+        self.assertTrue(paths and all(p.startswith("/packages") for p in paths), paths)
+        self.assertTrue(all(i["blocking"] and i["gate"] == "INFORMATION" for i in goal["issues"]))
+        self.assertFalse(goal["review"]["ready"])
+        receipt, _ = works.accept_work(self.owner, work_id, {
+            "expected_selection_change_no": 2, "request_key": self.key(), "goals": [approve(goal)]})
+        self.assertEqual((receipt["accepted_goal_ids"], receipt["not_accepted"][0]["reason_code"]),
+                         ([], "NOT_READY"))  # blocked before approval
+        with self.store.transaction() as conn:
+            row = conn.execute("SELECT selection FROM works WHERE work_id=%s", (work_id,)).fetchone()
+        self.assertEqual(row["selection"]["goals"][0]["prep"]["prepared"]["packages"][0]["minutes_per_session"], 60)
+
+    def test_ready_values_bind_into_the_approval_and_are_frozen(self):
+        works = self.works(PreparationProvider(contract.catalog(), NoModel()))
+        work_id, goal = self.create(works)
+        goal = self.answer(works, work_id, goal, self.values)
+        self.assertEqual(goal["issues"], [])
+        review = goal["review"]
+        self.assertTrue(review["ready"] and review["eligible"])
+        self.assertEqual(review["latest_basis"]["lesson_id"], self.lesson)
+        self.assertEqual(review["latest_basis"]["profile_ref"]["platform_id"], "PL01")
+        self.assertEqual(review["latest_basis"]["prep_generation"], 2)  # a re-preparation is a new generation
+        self.assertEqual(review["field_requirements"][0]["field_key"], "platform.packages")
+        self.check("WorkView", works.get_work(self.owner, work_id))
+        basis = review["basis"]
+        # changing one reviewed value changes the information digest: the old approval no longer applies
+        changed = copy.deepcopy(self.values)
+        changed["packages"][0]["amount_vat_included_krw"] += 10000
+        regen, _ = works.edit_work(self.owner, work_id, {
+            "expected_selection_change_no": 2, "request_key": self.key(), "edits": [
+                {"action": "CHANGE", "goal_id": goal["item"]["goal_id"], "prep_token": goal["prep_token"],
+                 "answers": answers_from({"packages": changed["packages"]})}]})
+        newer = regen["current_work"]["goals"][0]
+        self.assertNotEqual(newer["review"]["basis"]["info_digest"], basis["info_digest"])
+        stale = approve(goal, approve_information=True, review_info_digest=basis["info_digest"],
+                        prep_token=basis["prep_token"])
+        out, _ = works.accept_work(self.owner, work_id, {
+            "expected_selection_change_no": 3, "request_key": self.key(), "goals": [stale]})
+        self.assertEqual(out["not_accepted"][0]["reason_code"], "REVIEW_CHANGED")
+        fresh = newer["review"]["basis"]
+        accepted, _ = works.accept_work(self.owner, work_id, {
+            "expected_selection_change_no": 3, "request_key": self.key(),
+            "goals": [approve(newer, approve_information=True, review_info_digest=fresh["info_digest"],
+                              prep_token=fresh["prep_token"])]})
+        self.assertEqual(len(accepted["accepted_goal_ids"]), 1)
+        with self.store.transaction() as conn:
+            frozen = conn.execute("SELECT accepted_inputs FROM works WHERE work_id=%s", (work_id,)
+                                  ).fetchone()["accepted_inputs"][goal["item"]["goal_id"]]
+        self.assertEqual(frozen["prepared_values"]["packages"], changed["packages"])  # exactly what was approved
+
+    # ---- failures and limits ----
+    def test_module_failures_become_typed_errors_and_create_nothing(self):
+        for code, expected in (("MODEL_UNAVAILABLE", "MODEL_UNAVAILABLE"), ("RUNTIME_ERROR", "RUNTIME_ERROR"),
+                               ("INVALID_REQUEST", "RUNTIME_ERROR")):
+            works = self.works(StubProvider(failure=PortFailure({"code": code, "message": "x"})))
+            with self.assertRaises(AppError) as ctx:
+                self.create(works)
+            self.assertEqual(ctx.exception.code, expected)
+        with self.store.transaction() as conn:
+            self.assertEqual(conn.execute("SELECT count(*) AS n FROM works WHERE owner_id=%s", (self.owner,)
+                                          ).fetchone()["n"], 0)
+
+    def test_only_kmong_is_connected(self):
+        works = self.works(StubProvider({"ready": True, "values": {}, "issues": [], "facts": [], "provenance": []}))
+        with self.assertRaises(AppError) as ctx:
+            self.create(works, platform="PL02")
+        self.assertEqual(ctx.exception.code, "UNSUPPORTED_TARGET")
+
+
+if __name__ == "__main__":
+    unittest.main()

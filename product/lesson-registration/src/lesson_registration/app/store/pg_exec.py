@@ -109,6 +109,7 @@ class PgExecution:
                        "operation": intent["operation"], "attempt_id": attempt_id, "access": access,
                        "frozen": {"intent": intent, "scope_digest": frozen["scope_digest"],
                                   "values": frozen["values"], "effects": frozen["effects"],
+                                  "prepared_values": frozen.get("prepared_values"),
                                   "answers": frozen["answers"]}, "permit_check": check}
             return {"status": "CLAIMED", "request": request}
 
