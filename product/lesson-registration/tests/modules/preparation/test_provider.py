@@ -155,8 +155,9 @@ class PreparationTests(unittest.TestCase):
 
     def test_kmong_valid_answers_and_three_package_profile(self):
         values = copy.deepcopy(dev.fixtures()["kmong"]["cases"]["I2"]["output"]["values"])
-        for package in values["packages"]:
-            package["amount_vat_included_krw"] = 180000
+        for package, minutes, days, revisions in zip(values["packages"], (60, 30, 540), (1, 2, 90), (0, 3, 15), strict=True):
+            package.update(amount_vat_included_krw=180000, minutes_per_session=minutes,
+                           work_days=days, revision_count=revisions)
         answers = [{"answer_id": "answer-" + key, "field": "/" + key, "value": value}
                    for key, value in values.items()]
         result = self.provider().prepare(request("kmong", "합성 입력", answers))
@@ -165,9 +166,8 @@ class PreparationTests(unittest.TestCase):
         self.assertEqual(result["issues"], [])
         contract.catalog().profile_values("kmong.service_listing.mock.v2", result["values"])
 
-    def test_kmong_mock_rules_block_unknown_minutes_and_repeated_tier(self):
+    def test_kmong_mock_rules_block_repeated_tier(self):
         values = copy.deepcopy(dev.fixtures()["kmong"]["cases"]["I2"]["output"]["values"])
-        values["packages"][0]["minutes_per_session"] = 60
         values["packages"][1]["tier"] = values["packages"][0]["tier"]
         answers = [{"answer_id": "answer-" + key, "field": "/" + key, "value": value}
                    for key, value in values.items()]
@@ -177,7 +177,7 @@ class PreparationTests(unittest.TestCase):
 
     def test_kmong_mock_minutes_issue_points_to_input_without_changing_value(self):
         values = copy.deepcopy(dev.fixtures()["kmong"]["cases"]["I2"]["output"]["values"])
-        values["packages"][0]["minutes_per_session"] = 60
+        values["packages"][0]["minutes_per_session"] = 50
         answers = [{"answer_id": "answer-" + key, "field": "/" + key, "value": value}
                    for key, value in values.items()]
         result = self.provider().prepare(request("kmong", "합성 입력", answers))
