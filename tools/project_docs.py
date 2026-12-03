@@ -724,6 +724,7 @@ def validate_working_design_sources():
         "dev": r01 + "development-environment/",
         "mentor": r01 + "submission-and-mentoring/",
         "independent_reference": r01 + "independent-detail-design/",
+        "io_reference": r01 + "io-contract-formalization/",
     }
     by_path = {}
     for item in manifest["working"]:
@@ -736,6 +737,16 @@ def validate_working_design_sources():
         by_path[path] = item
     if not by_path:
         raise ValueError("empty working design placement manifest")
+    io_prefix = prefixes["io_reference"]
+    io_rows = {path: row for path, row in by_path.items() if row["group"] == "io_reference"}
+    io_root = ROOT / io_prefix
+    if io_rows or io_root.is_dir():
+        actual_io = {path.relative_to(ROOT).as_posix() for path in io_root.rglob("*") if path.is_file()}
+        if actual_io != set(io_rows) or any(
+            row["role"] != "SUPPORT" or row.get("disposition") != "REFERENCE_ONLY_NOT_ADOPTED"
+            for row in io_rows.values()
+        ):
+            raise ValueError("IO reference inventory/role mismatch")
     dev_path = prefixes["dev"] + "DEV-BASELINE-20261202.json"
     expected = read_json(dev_path)["design"]["pins"]
     if not expected or expected != manifest["detail_pins"]:
