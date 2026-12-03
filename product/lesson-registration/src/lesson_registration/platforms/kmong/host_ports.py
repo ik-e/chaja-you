@@ -10,6 +10,7 @@ from lesson_registration.app.errors import AppError
 from lesson_registration.app.knowledge import Knowledge
 
 from .registration_port import KmongRegistrationExecutor
+from .profile import PROFILE_ID
 from .runtime_binding import KmongSubmissionObserver, mock_runtime_binding
 
 
@@ -18,11 +19,13 @@ def _unavailable(*args):
 
 
 class HostViewerRuntime:
-    def __init__(self, host, runtime, profile_ref):
+    def __init__(self, host, runtime, profile_ref, *, mock_registration_account=None):
         self._host = host
         self._runtime = runtime
         self._profile_ref = profile_ref
+        self._mock_registration_account = mock_registration_account
         self._sessions = {}
+        self._attempts = {}
         self._lock = RLock()
 
     def open(self, request):
@@ -68,16 +71,57 @@ class HostViewerRuntime:
                 )
             except PortFailure:
                 return {"outcome": "UNKNOWN", "session_usage": "UNUSABLE"}
+        native_key = verified["connection"]["account_ref"]
+        scope = request["scope"]
+        expected_id = request.get("expected_account_id")
+        grant_permission = (
+            scope.get("purpose") == "WORK_GOAL"
+            and scope.get("operation") == "REGISTER"
+            and bool(expected_id and native_key)
+            and (expected_id, native_key) == self._mock_registration_account
+        )
         return {
             "outcome": "VERIFIED",
-            "native_account_key": verified["connection"]["account_ref"],
+            "native_account_key": native_key,
             "identity_evidence_id": str(uuid4()),
             "session_usage": "USABLE",
-            "permission": "NOT_APPLICABLE",
+            "permission": "GRANTED" if grant_permission else "NOT_APPLICABLE",
         }
 
     def close(self):
         self._runtime.close()
+
+    def bind_verified_attempt(self, access_id, generation, attempt_id, make_context):
+        with self._lock:
+            session = self._runtime.sessions.get(self._sessions.get((access_id, generation)))
+            if (session is None or session.state != "verified" or session.owner_ref != access_id
+                    or session.identity is None or session.connection_ref is None
+                    or attempt_id in self._attempts):
+                raise AppError("AUTH_REQUIRED", "접속 확인에 실패했습니다.")
+            verified = {
+                "registration_id": session.registration_id,
+                "owner_ref": session.owner_ref,
+                "target": dict(session.identity),
+                "connection": {
+                    "connection_ref": session.connection_ref,
+                    "verified_generation": session.generation,
+                    "account_ref": session.identity["external_account_ref"],
+                },
+            }
+            context = make_context(session.scoped_page, verified)
+            self._attempts[attempt_id] = (access_id, generation, context)
+            return context
+
+    def observe_context(self, access_id, generation, attempt_id):
+        with self._lock:
+            entry = self._attempts.get(attempt_id)
+            if entry is None or entry[:2] != (access_id, generation):
+                return None
+            session = self._runtime.sessions.get(self._sessions.get((access_id, generation)))
+            context = entry[2]
+            if session is None or session.state != "verified" or session.scoped_page is not context.page:
+                return None
+            return context
 
     def _command(self, rid, owner, action, generation=None):
         command = {"action": action, "expected_revision": 1}
@@ -96,10 +140,31 @@ def build(host):
         raise ValueError("expected a loopback Kmong MOCK origin")
     profile_ref = Knowledge().resolve("kmong")["profile"]["ref"]
     binding = mock_runtime_binding(origin, lambda _: _unavailable)
-    runtime = HostViewerRuntime(host, RemoteRuntime([binding], None), profile_ref)
+    expected_id = os.environ.get("LR_R05_KMONG_MOCK_ALLOWED_ACCOUNT_ID")
+    native_key = os.environ.get("LR_R05_KMONG_MOCK_ALLOWED_NATIVE_KEY")
+    allowed_account = (expected_id, native_key) if expected_id and native_key else None
+    runtime = HostViewerRuntime(host, RemoteRuntime([binding], None), profile_ref,
+                                mock_registration_account=allowed_account)
+
+    def record_observation(request, readback):
+        access = request["access"]
+        receipt = readback.goal_observation
+        return host.record_observation(access["access_id"], access["generation"], request["attempt_id"], {
+            "source_revision": PROFILE_ID,
+            "facts": {
+                "product_id": readback.product_id,
+                "observed_title": readback.observed_title,
+                "receipt_state": receipt["observed_state"],
+                "receipt_ref": receipt["external_ref"],
+                "asset_digests": receipt["asset_digests"],
+            },
+        })
+
     return {
         "runtime": runtime,
-        "executor": KmongRegistrationExecutor(_unavailable, _unavailable, runtime._runtime.clock.now,
-                                               profile_ref=profile_ref),
-        "observer": KmongSubmissionObserver(binding.driver, lambda *_: None, _unavailable),
+        "executor": KmongRegistrationExecutor(
+            runtime.bind_verified_attempt, _unavailable, runtime._runtime.clock.now,
+            profile_ref=profile_ref, read_attempt_asset=host.read_approved_asset,
+        ),
+        "observer": KmongSubmissionObserver(binding.driver, runtime.observe_context, record_observation),
     }

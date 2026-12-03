@@ -117,7 +117,10 @@ class KmongSubmissionObserver:
         if readback.verdict != "confirmed" or not readback.product_id:
             return {**empty, "query_outcome": "RETURNED"}
 
-        anchor = str(UUID(str(self._record_evidence(request, readback))))
+        try:
+            anchor = str(UUID(str(self._record_evidence(request, readback))))
+        except (AppError, ValueError):
+            return {**empty, "query_outcome": "ERROR"}
         source = {"kind": "MOCK", "environment": "MOCK", "revision": PROFILE_ID}
         facts = [
             {"field_key": key, "path": path, "verdict": "PRESENT", "value": value,

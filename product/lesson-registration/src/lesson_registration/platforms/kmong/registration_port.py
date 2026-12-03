@@ -85,9 +85,10 @@ class KmongRegistrationExecutor:
     ``read_asset(asset_id) -> bytes`` is the composition's restricted approved-asset reader.
     """
 
-    def __init__(self, bind_attempt, read_asset, now, *, profile_ref, adapter=None):
+    def __init__(self, bind_attempt, read_asset, now, *, profile_ref, adapter=None, read_attempt_asset=None):
         self._bind_attempt = bind_attempt
         self._read_asset = read_asset
+        self._read_attempt_asset = read_attempt_asset
         self._now = now
         self._profile_ref = dict(profile_ref)
         self._adapter = adapter or KmongAdapter()
@@ -106,10 +107,14 @@ class KmongRegistrationExecutor:
         if not callable(permit_check):
             raise ValueError("registration requires permit_check")
         frozen = request["frozen"]
+        read_asset = self._read_asset
+        if self._read_attempt_asset is not None:
+            def read_asset(asset_id):
+                return self._read_attempt_asset(access["access_id"], generation, request["attempt_id"], asset_id)
 
         def make_context(page, verified):
             accepted = accepted_from_frozen(frozen, verified, self._profile_ref)
-            assets = ApprovedAssets(accepted["scope"]["assets"], self._read_asset)
+            assets = ApprovedAssets(accepted["scope"]["assets"], read_asset)
             return KmongContext(accepted, page, assets, self._now, permit_check=permit_check)
 
         context = self._bind_attempt(access["access_id"], generation, request["attempt_id"], make_context)
