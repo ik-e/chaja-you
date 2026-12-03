@@ -9,8 +9,9 @@ from bs4 import BeautifulSoup
 from PIL import Image, ImageOps, ImageDraw
 
 ROOT=Path(__file__).resolve().parents[1]
-OUT=ROOT/"submission-pdf"
-PREVIEW=ROOT/"submission-preview"
+RB03 = "--rb03" in sys.argv[1:]
+OUT=ROOT/("submission-rb03-pdf" if RB03 else "submission-pdf")
+PREVIEW=ROOT/("submission-rb03-preview" if RB03 else "submission-preview")
 OUT.mkdir(exist_ok=True); PREVIEW.mkdir(exist_ok=True)
 COMMIT=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
 ITEMS=[
@@ -19,40 +20,66 @@ ITEMS=[
  ("03_API_설계서","docs/step2/API_설계_문서.md",False),
  ("04_DB_스키마_설계서","docs/step2/데이터베이스_스키마_설계서.md",True),
 ]
+if RB03:
+    ITEMS = [
+        ("01_proposal","docs/step1/submission-rb03/기획서_제출본.md",False),
+        ("02_wbs","docs/step1/submission-rb03/WBS_제출본.md",True),
+        ("03_api","docs/step2/submission-rb03/API_설계_문서.md",True),
+        ("04_db","docs/step2/submission-rb03/데이터베이스_스키마_설계서.md",True),
+        ("05_prep_graph","docs/step3/submission-rb03/단일에이전트_상태전이그래프_설계서.md",False),
+        ("06_reflection","docs/step3/submission-rb03/자기성찰_테스트결과서.md",False),
+    ]
+
 def run(args, **kw):
     return subprocess.run(args,check=True,**kw)
 def esc(x): return html.escape(str(x))
 def q(x): return json.dumps(str(x),ensure_ascii=False)
 def render_flow(code, dest):
     nodes={}; edges=[]
+    shape=r"(?:(?:\[(.*?)\])|(?:\{(.*?)\}))?"
     for line in code.splitlines()[1:]:
-        m=re.fullmatch(r"\s*(\w+)(?:\[(.*?)\])?\s*-->\s*(?:\|(.*?)\|\s*)?(\w+)(?:\[(.*?)\])?\s*",line)
+        m=re.fullmatch(r"\s*(\w+)"+shape+r"\s*-->\s*(?:\|(.*?)\|\s*)?(\w+)"+shape+r"\s*",line)
         if not m:
             if line.strip(): raise ValueError("unparsed flow: "+line)
             continue
-        a,al,edge,b,bl=m.groups()
-        if al:nodes[a]=al
-        if bl:nodes[b]=bl
+        a,al,ad,edge,b,bl,bd=m.groups()
+        for n,box,diamond in ((a,al,ad),(b,bl,bd)):
+            if diamond is not None: nodes[n]=(diamond,"diamond")
+            elif box is not None:
+                cylinder=box.startswith("(") and box.endswith(")")
+                nodes[n]=(box[1:-1] if cylinder else box,"cylinder" if cylinder else "box")
         edges.append((a,b,edge or ""))
-    dot=['digraph G {','graph [rankdir=TB,bgcolor="transparent",pad=0.18,nodesep=0.33,ranksep=0.36];','node [shape=box,style="rounded,filled",fillcolor="#F0F5FA",color="#7B91AA",fontname="Noto Sans CJK KR",fontsize=12,margin="0.15,0.10"];','edge [color="#60758E",fontname="Noto Sans CJK KR",fontsize=10,arrowsize=0.7];']
-    dot += [f'{n} [label={q(label)}];' for n,label in nodes.items()]
+    direction="LR" if code.splitlines()[0].strip().endswith(" LR") else "TB"
+    dot=['digraph G {',f'graph [rankdir={direction},bgcolor="transparent",pad=0.18,nodesep=0.33,ranksep=0.36];','node [shape=box,style="rounded,filled",fillcolor="#F0F5FA",color="#7B91AA",fontname="Noto Sans CJK KR",fontsize=12,margin="0.15,0.10"];','edge [color="#60758E",fontname="Noto Sans CJK KR",fontsize=10,arrowsize=0.7];']
+    dot += [f'{n} [label={q(label)},shape={kind}];' for n,(label,kind) in nodes.items()]
     dot += [f'{a} -> {b} [label={q(label)}];' for a,b,label in edges]
     dot.append("}")
     run(["dot","-Tsvg","-o",str(dest)],input="\n".join(dot),text=True)
+
 def render_er(code,dest):
-    nodes=set();edges=[]
+    nodes=set();edges=[];entity=None
     for line in code.splitlines()[1:]:
-        m=re.fullmatch(r"\s*(\w+)\s+(\|\||o\|)--(o\{|\|\||o\|)\s+(\w+)\s*:\s*(.*?)\s*",line)
-        if not m:
-            if line.strip(): raise ValueError("unparsed ER: "+line)
+        line=line.strip()
+        if not line: continue
+        if entity is not None:
+            if line=="}": entity=None
+            elif not re.fullmatch(r"\w+\s+\w+(?:\s+(?:PK|FK|UK)(?:\s*,\s*(?:PK|FK|UK))*)?",line):
+                raise ValueError("unparsed entity field: "+line)
             continue
+        start=re.fullmatch(r"(\w+)\s*\{",line)
+        if start:
+            entity=start[1];nodes.add(entity);continue
+        m=re.fullmatch(r"(\w+)\s+(\|\||o\|)--(o\{|\|\||o\|)\s+(\w+)\s*:\s*(.*?)",line)
+        if not m: raise ValueError("unparsed ER: "+line)
         a,l,r,b,label=m.groups();nodes.update([a,b]);edges.append((a,b,l,r,label))
+    if entity is not None: raise ValueError("unclosed ER entity")
     dot=['digraph G {','graph [rankdir=TB,bgcolor="transparent",pad=0.15,nodesep=0.30,ranksep=0.60,splines=polyline];','node [shape=box,style="rounded,filled",fillcolor="#EDF3F9",color="#8398AE",fontname="Noto Sans CJK KR",fontsize=11,margin="0.10,0.08"];','edge [color="#60758E",fontname="Noto Sans CJK KR",fontsize=9,arrowsize=0.5,dir=none];']
     card={"||":"1","o|":"0..1","o{":"0..N"}
     dot += [f'{n} [label={q(n)}];' for n in sorted(nodes)]
     dot += [f'{a} -> {b} [label={q(label)},taillabel={q(card[l])},headlabel={q(card[r])},labeldistance=1.5];' for a,b,l,r,label in edges]
     dot.append("}")
     run(["dot","-Tsvg","-o",str(dest)],input="\n".join(dot),text=True)
+
 def render_gantt(code,dest):
     rows=[];title=""
     for line in code.splitlines()[1:]:
@@ -65,8 +92,10 @@ def render_gantt(code,dest):
         if not sep:raise ValueError("bad gantt "+line)
         vals=[v.strip() for v in params.split(",")]
         status=vals.pop(0) if vals[0] in ("active","done","milestone","crit") else "planned"
-        if len(vals)!=3:raise ValueError("bad gantt params "+line)
-        _,start,end=vals;start=date.fromisoformat(start)
+        if len(vals)==3: _,start,end=vals
+        elif len(vals)==2: start,end=vals
+        else: raise ValueError("bad gantt params "+line)
+        start=date.fromisoformat(start)
         end=start+timedelta(days=int(end[:-1])) if end.endswith("d") else date.fromisoformat(end)
         rows.append(("task",label.strip(),status,start,end))
     dates=[v for r in rows if r[0]=="task" for v in r[3:]]
@@ -107,6 +136,28 @@ def convert(name,path,landscape):
         if target.startswith("../"):raise ValueError("relative link outside repo")
         from urllib.parse import unquote
         a["href"]=f"https://github.com/ik-e/chaja-you/blob/{COMMIT}/"+quote(unquote(target),safe="/")+("#"+parts[1] if len(parts)>1 else "")
+    if RB03:
+        # Long narrative records (especially the 48 story acceptance rules) are
+        # printed as labelled records instead of splitting an oversized row.
+        # Every field is preserved; no new content or shortened rule is made.
+        for table in list(soup.find_all("table")):
+            header=table.find("thead")
+            hs=header.find_all("th") if header else []
+            rows=table.find("tbody").find_all("tr") if table.find("tbody") else []
+            if not hs or len(hs)>5 or not any(len(td.get_text())>800 for td in table.find_all("td")): continue
+            labels=[h.get_text(" ",strip=True) for h in hs]
+            block=soup.new_tag("div",attrs={"class":"narrative-records"})
+            for tr in rows:
+                cells=tr.find_all("td",recursive=False)
+                if len(cells)!=len(labels): raise ValueError("narrative record shape mismatch")
+                record=soup.new_tag("section",attrs={"class":"narrative-record"})
+                heading=soup.new_tag("h4");heading.string=cells[0].get_text(" ",strip=True);record.append(heading)
+                for label,td in zip(labels[1:],cells[1:]):
+                    p=soup.new_tag("p");b=soup.new_tag("strong");b.string=label+": ";p.append(b)
+                    for node in list(td.contents): p.append(node.extract())
+                    record.append(p)
+                block.append(record)
+            table.replace_with(block)
     for table in soup.find_all("table"):
         header=table.find("thead")
         hs=header.find_all("th") if header else []
@@ -122,9 +173,10 @@ def convert(name,path,landscape):
         old=table.find("colgroup")
         if old:old.decompose()
         table.insert(0,cg)
+    stamp="2026-12-03 | RB03 review" if RB03 else "2026-11-26"
     css=f"""@page {{size:A4 {'landscape' if landscape else 'portrait'};margin:14mm 14mm 16mm;
       @top-left {{content:'찾아you | 최종 프로젝트 1팀';font-family:'Noto Sans CJK KR';font-size:8pt;color:#597086}}
-      @top-right {{content:'{COMMIT[:7]} | 2026-11-26';font-family:'Noto Sans CJK KR';font-size:8pt;color:#597086}}
+      @top-right {{content:'{COMMIT[:7]} | {stamp}';font-family:'Noto Sans CJK KR';font-size:8pt;color:#597086}}
       @bottom-center {{content:counter(page) ' / ' counter(pages);font-family:'Noto Sans CJK KR';font-size:8pt;color:#597086}}
     }}
     html {{font-family:'Noto Sans CJK KR',sans-serif;font-size:10pt;line-height:1.55;color:#24364a;word-break:normal;overflow-wrap:anywhere}}
@@ -146,6 +198,9 @@ def convert(name,path,landscape):
     img {{max-width:100%;max-height:{150 if landscape else 215}mm;object-fit:contain}}
     figcaption {{font-size:8pt;color:#526C83}}
     li {{margin-bottom:1mm}} hr {{border:0;border-top:1px solid #C9D5E1}}
+    .narrative-record {{border-top:0.5px solid #C9D5E1;margin:2.5mm 0;padding-top:1mm;break-inside:auto}}
+    .narrative-record h4 {{margin:1.5mm 0;color:#375B7D;break-after:avoid}}
+    .narrative-record p {{margin:0 0 1.5mm}}
     """
     page=PREVIEW/(name+".html");page.write_text("<!doctype html><html lang='ko'><head><meta charset='utf-8'><style>"+css+"</style></head><body>"+str(soup)+"</body></html>",encoding="utf-8")
     pdf=OUT/(name+".pdf")
@@ -162,7 +217,7 @@ def convert(name,path,landscape):
         for word in p.iter(ns+"word"):
             if float(word.attrib["xMin"])<0 or float(word.attrib["yMin"])<0 or float(word.attrib["xMax"])>w+0.5 or float(word.attrib["yMax"])>h+0.5:errors.append((pi,word.text))
     if errors:raise RuntimeError("off-page text "+str(errors[:10]))
-    run(["pdftoppm","-r","90","-png",str(pdf),str(PREVIEW/name)])
+    run(["pdftoppm","-r","150" if RB03 else "90","-png",str(pdf),str(PREVIEW/name)])
     renders=sorted(PREVIEW.glob(name+"-*.png"))
     if len(renders)!=pages:raise RuntimeError("render count mismatch")
     thumbs=[]
@@ -177,6 +232,6 @@ def convert(name,path,landscape):
         for i,tile in enumerate(subset):sheet.paste(tile,((i%4)*380,(i//4)*390))
         sheet.save(PREVIEW/f"{name}-contact-{group//12+1}.png")
     return {"file":pdf.name,"source":path,"source_sha256":hashlib.sha256((ROOT/path).read_bytes()).hexdigest(),"pdf_sha256":hashlib.sha256(pdf.read_bytes()).hexdigest(),"pages":pages,"diagram_types":diagrams,"rendered_pages":len(renders),"text_offpage_errors":len(errors)}
-manifest={"commit":COMMIT,"scope":"four instructor-reviewed submission PDFs; independent render and bounds checks, visual human review separate","files":[convert(*x) for x in ITEMS]}
+manifest={"commit":COMMIT,"scope":("six S2.0-RB03 review PDFs; reflection remains evidence-limited and WBS official format separate; automatic rendering/bounds checks, visual review pending" if RB03 else "four instructor-reviewed submission PDFs; independent render and bounds checks, visual human review separate"),"files":[convert(*x) for x in ITEMS]}
 (OUT/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 print(json.dumps(manifest,ensure_ascii=False,indent=2))
