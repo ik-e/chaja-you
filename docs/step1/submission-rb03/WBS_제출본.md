@@ -50,6 +50,35 @@ gantt
 
 L1 독립 시험(필요 시 stub), L2 직접 ACK된 연결 시험, L3 실제 내부 모듈 전부 및 합성 외부 fixture end-to-end·KM-T01–10 PASS·차단 결함 없음·R01 판정, L4 실제 외부 효과 별도 승인. 미합의 영향 구간 HOLD, 나머지는 독립 진행. 다른 owner 파일·진척 대리 수정 금지. [활성 Phase](https://github.com/ik-e/chaja-you/blob/d386c584956d92fc3f28709753a1e50b7efc83af/docs/human/phase-intents/PHASE-20261130-01.md)를 따른다.
 
+### 결과물 중심 WBS 상세 (현재 활성 TASK 내의 작업 구분)
+
+아래 ID는 제출 문서에서 WBS 행을 구별하기 위한 설명용이다. 기존 TASK를 새로 만들거나 담당 업무를 재배정하지 않는다. 기간은 G-KM-01의 목표 작업 창이며, 담당자가 보고하지 않은 인일·착수/완료 실적을 만들지 않는다.
+
+| WBS 행 | 결과물/작업 | 담당(기존 TASK) | 선행/연결 조건 | 완료 증거 | 목표 창 |
+| --- | --- | --- | --- | --- | --- |
+| 1.1 | 공통 계약·합성 fixture·시험 조합 | R01 / TASK-058 | RB-03 및 승인 변경 | 동일 SHA, fixture·CD/KM-T 시험 조건 | 12/3 |
+| 1.2 | 실제 PREP·필수값·가격/자료 검증 | R02 / TASK-060 | 1.1의 정확 규칙; 독립 fixture 가능 | KM-T02/T05 및 I2 인계, 누락/충돌 차단 | 12/3, 12/4 인계 목표 |
+| 1.3 | 실제 업무/API·저장·영수증·결과 판정 | R03 / TASK-061 | 1.1; 1.2/1.5와 직접 IF ACK 후 연결 | 실행 명령·API/저장·경합·불명 근거, KM-T03/T06–09 | 12/3 |
+| 1.4 | 원본·승인·결과 웹 UI | R04 / TASK-062 | 1.1; 1.3과 직접 IF ACK | 브라우저 정상/오류·UI/API 맵, KM-T01/T02/T05/T06 | 12/3 |
+| 1.5 | 격리 Runtime·크몽 adapter·독립 관측 | R05 / TASK-063 | 1.1; 1.3/1.4와 직접 IF ACK | 합성 인증/실패/불명/관측, KM-T04/T06/T07/T10 | 12/3, 가용성 확인 필요 |
+| 1.6 | 공동 mock 수용 판정 | R01 / TASK-058 | 1.2–1.5 실제 모듈 연결 및 해당 IF 직접 ACK | CD-08 및 동일 후보 KM-T01–10 전부 PASS; 아니면 부분/BLOCKED 기록 | 12/3 목표 |
+| 2.1 | 개정 문서·자기 성찰 결과·인계 근거 | R01 제출 준비 / R02 PREP 근거 | 1.1 및 실제 담당 결과; 문서 독립 작성 가능 | DLV-01–06 초안 검토; DLV-06 실제 시험 기록 별도 | 12/4 목표 |
+| 2.2 | 중간발표 PT와 검증된 시연 | R01 발표 준비 / 각 기존 TASK 증거 | 1.6 실제 도달 수준, 2.1, 시연환경 | 실제 표시/파일/시간/재현/실패 대체 확인 | 12/8; 12/7 리허설 후보 |
+
+현재의 연결 임계 경로는 1.1 → 직접 IF가 합의된 1.2–1.5 → 1.6 → 2.2이다. 1.2–1.5 독립 시험과 2.1의 초안은 병렬 가능하다. 계획 대비 실제 경과·잔여 공수·버퍼는 소유자 보고로 갱신하며 계산 가능한 실적이 없으면 미확인으로 남긴다.
+
+### 소유자 보고 확인 (12/3 main 고정 관측)
+
+| 담당 | 최근 정형 보고 | 실제 공수/가용성 |
+| --- | --- | --- |
+| R01 | [12/3 working](https://github.com/ik-e/chaja-you/blob/d386c584956d92fc3f28709753a1e50b7efc83af/docs/members/R01/progress.json) | 실제 인일·가용성 미확인 |
+| R02 | [아직 미보고](https://github.com/ik-e/chaja-you/blob/d386c584956d92fc3f28709753a1e50b7efc83af/docs/members/R02/progress.json) | 실제 인일·가용성 미확인 |
+| R03 | [아직 미보고](https://github.com/ik-e/chaja-you/blob/d386c584956d92fc3f28709753a1e50b7efc83af/docs/members/R03/progress.json) | 실제 인일·가용성 미확인 |
+| R04 | [아직 미보고](https://github.com/ik-e/chaja-you/blob/d386c584956d92fc3f28709753a1e50b7efc83af/docs/members/R04/progress.json) | 실제 인일·가용성 미확인 |
+| R05 | [아직 미보고](https://github.com/ik-e/chaja-you/blob/d386c584956d92fc3f28709753a1e50b7efc83af/docs/members/R05/progress.json) | 실제 인일·가용성 미확인 |
+
+R03의 별도 로컬 MOCK 서버 보고를 인정하되 progress.json 미작성과 실제 업무 미진행을 같은 의미로 처리하지 않는다. 공식 제출용 WBS 캡처·공수/기간 표는 실제 계획·실적·공유 화면에서 확인 후 반영한다. [STEP1 WBS 가이드](https://github.com/ik-e/chaja-you/blob/d386c584956d92fc3f28709753a1e50b7efc83af/docs/guidelines/instructor-snapshots/snapshots/f6567fab4052a1b013c0b9c87a260f2010d447bf/Lecture/FinalProject/Doc/Step1/WBS_%EC%9E%98_%EC%93%B0%EB%8A%94_%EB%B2%95.html).
+
 ## 3. 이전 구현 근거와 재개 시 인수·검증 계획
 
 - TASK-048–054의 기존 경계·코드·시험 재사용, 전체 재활성화 아님. R03 PG14.24 결과는 해당 로컬 MOCK 환경에 한정하며 공통 PG 버전/드라이버/이관은 실제 협의·시험 후.

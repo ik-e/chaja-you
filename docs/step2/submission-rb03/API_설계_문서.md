@@ -103,6 +103,55 @@ AC02는 HTTP 및 자체 인증 경계, AC03은 업무·레슨 조정, AC07은 �
 | A34 | US46, US47 | UI03, UI08, UIX03, UI05 | AC02, AC03, AC07 | A34Path | TargetUnlinkImpactView | — |
 | A35 | US18 | UI04, UI05 | AC02, AC05, AC07 | StructureRequest | StructureResponse | — |
 
+### 요청 위치별 최상위 필수 필드 — 전체 40개 경로
+
+고정 교환 스키마에서 필수 필드와 oneOf 분기를 추출한 탐색용 표다. 하위 필드, 조건부 required/allOf, 형식·범위·추가 속성 및 semantic guard는 원문 정의가 우선한다. 인증·승인·소유를 요청 본문 필드의 존재만으로 판단하지 않는다.
+
+| ID | 요청 위치 / 타입 / 최상위 필수 필드 | 응답 타입 / 최상위 필수 또는 분기 | 오류 타입 |
+| --- | --- | --- | --- |
+| W01 | body: WorkCreate (environment, goals, request_key) | WorkCommandView (receipt) | Problem |
+| W02 | path: W02Path (work_id); body: WorkEdit (expected_selection_change_no, edits, request_key) | WorkCommandView (receipt) | Problem |
+| W03 | body: AuthRequest (action, scope, request_key / action, access_id, generation, request_key / action, access_id, generation) | AuthResponse (action, current / action, receipt / action, receipt / action, receipt / action, receipt) | Problem |
+| W04 | path: W04Path (work_id); body: AcceptRequest (expected_selection_change_no, goals, request_key) | AcceptanceResult (분기 스키마 / Pending) | Problem |
+| W05 | path: W05Path (work_id); query: WorkDetailQuery (없음) | WorkView (work_id, environment, selection_change_no, goals) | Problem |
+| W06 | query: WorkPageQuery (없음) | WorkPage (items) | Problem |
+| A01 | body: SignupRequest (verification_proof) | AccountView (account_id, settings) | Problem |
+| A02 | body: LoginRequest (login_identifier, proof) | OwnSessionView (account_id, authenticated) | Problem |
+| A03 | body: RecoveryRequest (stage, login_identifier / stage, challenge_ref, proof) | RecoveryView (stage / stage, challenge_ref / stage) | Problem |
+| A04 | 없음 | — | Problem |
+| A05 | 없음 | AccountView (account_id, settings) | Problem |
+| A06 | body: SettingsPatch (request_key, patch) | SettingsUpdateResult (분기 스키마 / Pending) | Problem |
+| A07 | query: LessonListQueryV10 (view) | LessonListV10 (items) | Problem |
+| A09 | path: A09Path (lesson_id); query: LessonDetailQuery (없음) | LessonDetail (lesson_id, copies) | Problem |
+| A10 | path: A10Path (lesson_id) | DraftRead (lesson_id, base_revision, draft_generation, edit_id, save_token, current_latest_revision) | Problem |
+| A11 | path: A11Path (lesson_id); body: DraftSave (base_revision, draft_generation, content, edit_id, save_token, mode, trigger) | DraftSaveResult (receipt) | DraftSaveError |
+| A12 | path: A12Path (lesson_id); body: LatestCommit (request_key, base_revision, draft_generation, edit_id, mode / mode, request_key, content / mode, request_key, base_revision, content) | LatestCommitResult (분기 스키마 / Pending) | DraftSaveError |
+| A13 | path: A13Path (lesson_id); query: DraftDiscard (draft_generation, edit_id, request_key) | DraftDiscardResult (분기 스키마 / Pending) | DraftSaveError |
+| A14 | body: MaterialManifest (operation, request_key, parts / operation, request_key, material_id, rights_confirmed) | MaterialCommandResult (receipt) | Problem |
+| A15 | path: A15Path (kind); query: A15Query (request_key) | CommandResult (ScopedReceipt / Pending / ExpiredReceipt) | Problem |
+| A16 | query: CapabilityQuery (없음) | CapabilityList (정의 참조) | Problem |
+| A17 | path: A17Path (lesson_id); query: LessonGoalSummaryQuery (없음) | GoalSummary (accepted_count, running_count, terminal_count, not_accepted_count, all_accepted_terminal, verdict_counts, items, scope_ref, environment) | Problem |
+| A18 | path: A18Path (lesson_id); query: AppliedQuery (없음) | AppliedProjectionV09 (lesson_id, latest_revision, targets, has_applied) | Problem |
+| A19 | query: ExternalAccountQuery (없음) | ExternalAccountList (items) | Problem |
+| A20 | body: LinkAccountRequest (request_key, identity_scope, approved) | LinkAccountResult (분기 스키마 / Pending) | Problem |
+| A21 | path: A21Path (account_id); body: ImpactApproval (request_key, impact_ref, approved) | AccountUnlinkResult (분기 스키마 / Pending) | Problem |
+| A22 | body: DiscoveryRequest (scope, request, request_key) | DiscoveryResult (DiscoveryView / Pending / 분기 스키마 / command_receipt, projection_unavailable) | Problem |
+| A23 | path: A23Path (lesson_id); body: TargetLinkRequest (identity_scope, request_key, approved, scope_path) | LinkResult (분기 스키마 / Pending) | Problem |
+| A24 | path: A24Path (lesson_id, target_id); body: TargetUnlinkRequest (request_key, impact_ref, approved, binding_token) | TargetUnlinkResult (분기 스키마 / Pending) | Problem |
+| A25 | path: A25Path (work_id); query: HistoryQuery (없음) | HistoryView (items, coverage) | Problem |
+| A26 | path: A26Path (lesson_id) | LessonDeletionView (분기 스키마 / LessonRetirementStatus) | Problem |
+| A27 | path: A27Path (lesson_id); body: LessonRetireRequest (request_key, impact_ref, approved, base_revision) | LessonRetireResult (분기 스키마 / Pending) | Problem |
+| A28 | 없음 | AccountRetireImpactView (정의 참조) | Problem |
+| A29 | body: ImpactApproval (request_key, impact_ref, approved) | AccountRetireResult (분기 스키마 / Pending) | Problem |
+| A30 | path: A30Path (access_id); body: RevokeRequest (generation, request_key) | RevokeResult (분기 스키마 / Pending) | Problem |
+| A31 | path: A31Path (target_id) | ExternalDeleteImpactView (정의 참조) | Problem |
+| A32 | path: A32Path (target_id); query: StoredObservationQuery (purpose, paths) | ObservationProjection (receipt, facts, access) | Problem |
+| A33 | path: A33Path (account_id) | AccountUnlinkImpactView (정의 참조) | Problem |
+| A34 | path: A34Path (lesson_id, target_id) | TargetUnlinkImpactView (정의 참조) | Problem |
+| A35 | body: StructureRequest (input_token, raw_text, material_ids) | StructureResponse (input_token, input_digest, candidates, issues) | Problem |
+
+상세 명세의 인증 방식·base URL은 실제 provider 및 배포 구현 확인 전 미확정. 현재 논리 경로는 /v1이고, 실험용 기존 /v2와 다르다. exact owner는 인증으로 유도하며 모든 route의 선행/후조건과 허용된 오류는 고정 계약 guard/response를 따른다. [STEP2 API 가이드](https://github.com/ik-e/chaja-you/blob/d386c584956d92fc3f28709753a1e50b7efc83af/docs/guidelines/instructor-snapshots/snapshots/f6567fab4052a1b013c0b9c87a260f2010d447bf/Lecture/FinalProject/Doc/Step2/API%EC%84%A4%EA%B3%84%EB%AC%B8%EC%84%9C_%EC%9E%91%EC%84%B1%EB%B2%95.html).
+
 ### 대표 경로와 전제·결과
 
 | API | 전제·정상 출력 | 실패·안전 경계 |
@@ -142,6 +191,69 @@ A15: `GET /v1/commands/DRAFT_SAVE?request_key=a%2Bb` → key `a+b` 그대로 복
 
 전체 191개 구조 회귀 사례와 각 요청·응답 타입은 [고정 합성 fixture 원장](https://github.com/ik-e/chaja-you/blob/d81081486b7f14b277c367d5b1fdac882022b247/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/schema-regression-v03.json) 및 [교환 스키마](https://github.com/ik-e/chaja-you/blob/d81081486b7f14b277c367d5b1fdac882022b247/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/exchange-v03.json)에서 확인. 없는 실제 응답을 만들지 않는다.
 
+### 추가 대표 요청/응답 — 형식 설명용 합성 예시
+
+**A11 편집본 저장:** `PUT /v1/lessons/00000000-0000-4000-8000-000000000001/draft`. 인증된 owner의 미사용 candidate lesson_id를 전제로 한다. 외부 필수 정보 완결성은 임시저장 전제가 아니다.
+
+```json
+{
+  "mode": "CREATE",
+  "trigger": "EXPLICIT",
+  "base_revision": 0,
+  "draft_generation": 0,
+  "edit_id": null,
+  "save_token": "demo-save-1",
+  "content": {
+    "schema_version": "v2",
+    "common": {
+      "lesson.title": {
+        "presence": "VALUE",
+        "value": "합성 기타 레슨"
+      }
+    },
+    "overrides": {}
+  }
+}
+```
+
+예약된 경우 202 예시(실제 저장·확정 결과가 아님):
+
+```json
+{
+  "receipt": {
+    "command_id": "00000000-0000-4000-8000-000000000002",
+    "state": "RESERVED"
+  }
+}
+```
+
+| 필드 | 타입 / 조건 | 역할 |
+| --- | --- | --- |
+| mode | CREATE 또는 UPDATE | CREATE는 base/generation 0, edit_id null |
+| trigger | AUTO 또는 EXPLICIT | 동일 저장 의미; 자동저장이 LATEST를 확정하지 않음 |
+| base_revision / draft_generation | 정수 0..9007199254740991 | 선택 기준·경합 검사 |
+| edit_id | UUID 또는 null | 현재 편집 식별 |
+| save_token | 정확 비공백 scalar 1..64 | 영수증 key, 정규화 금지 |
+| content | LessonContent v2 | 공통값·정확 override, VALUE/CLEAR/미입력 구별 |
+| receipt / current_draft | 불변 명령 결과 / 조건부 현재 초안 | 현재 상태와 과거 결과 분리 |
+
+**A15 명령 영수증 확인:** `GET /v1/commands/DRAFT_SAVE?request_key=demo-save-1`. 정확한 owner와 원래 key에 대해서만 조회한다. 아래 410 예시는 보존된 응답 만료 타입으로, 실제 커밋 미발생을 의미하지 않는다.
+
+```json
+{
+  "state": "EXPIRED",
+  "code": "COMMAND_RECEIPT_EXPIRED"
+}
+```
+
+A15는 외부 효과 관측·재제출이 아니다. 별도 현재 상태는 A10/W05 등 해당 조회 계약으로 확인한다.
+
+**A35의 응답 구조:** input_token과 입력 digest, StructuredCandidate 목록, StructureIssue 목록. 각 후보는 field_key, typed value, origins(TEXT의 정확 Unicode scalar 범위 또는 검증된 MATERIAL 영역)으로 이루어진다. 값과 출처의 의미적 일치·권리는 runtime 검사 대상이다. model unavailable 등 오류의 후보/issue와 일반 Problem의 route 오류는 원문 계약대로 구별한다. 이 설명은 실제 모델 응답 또는 새 오류 코드 정의가 아니다.
+
+**W04 승인·수락:** 정보가 필요한 변경에는 AcceptGoal의 MUTATION_APPROVAL, approve_scope=true, review_scope_digest, approve_information=true, review_info_digest, prep_token, 실제 요구 consents가 필요하다. READ_REQUEST에는 goal_id와 intent만 들어가며 외부 변경 승인을 위조하지 않는다. AcceptanceResult의 200은 명령 처리/수락 분할 결과, 202는 RESERVED이며 모두 접수·승인·공개 결과가 아니다. 실제 review digest/token은 정확 서버 응답과 사용자 승인에서 유도하므로 여기에서 임의 값을 제공하지 않는다.
+
+예시는 규격 설명이며 별도 validator/HTTP 실행 결과가 아니다. 문서 원본의 합성 예시와 정확 교환 스키마를 대조하고 실제 연결 시험에서 request/response·오류를 기록한다.
+
 ## 4. 입력·권한 검증 및 공통 오류
 
 - 정확 owner·범위·생애주기·권한·generation/expiry·승인값 재검증. SQL 원자성과 외부 IO는 독립.
@@ -175,6 +287,18 @@ A15: `GET /v1/commands/DRAFT_SAVE?request_key=a%2Bb` → key `a+b` 그대로 복
 | I5 | 정확 수락 범위·검증 근거 → 결과/효과/조회 판정·APPLIED patch 제안; AC03/AC07만 commit |
 
 정확 port 타입·조건 및 책임의 전체 정의는 [계약 원문](https://github.com/ik-e/chaja-you/blob/d81081486b7f14b277c367d5b1fdac882022b247/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/contract-v03.json) 우선. 11개 논리 컴포넌트를 11개 에이전트로 주장하지 않는다.
+
+### 호출 주체·실패 처리·실행 경계
+
+| Port | 주 호출 및 권위 | 실패·불명 후 처리 |
+| --- | --- | --- |
+| I1 | CO/KNOW, 고정 platform/goal/rule | 정확 profile/규칙 부재·불일치면 영향 목표 HOLD, 지원/권한 추정 금지 |
+| I2 | CO → PREP, 검증된 원본/범위/규칙 | 누락/충돌 issue 및 준비 차단; 모델 후보 자체가 승인/저장 아님 |
+| I3 | CO → 인증 Runtime, 사용자 직접 인증 | 만료/실패/정확 계정·scope 불일치 시 실행 제한 및 실제 정리; grant는 메모리만 |
+| I4 | 수락된 CO → EXEC, 정확 scope/permit/fence | 미도달 증거와 응답 불명을 구분, 외부 효과 자동 재실행 금지; 관측 후보 반환 |
+| I5 | CO → RESULT, 고정 수락 범위·검증 근거 | 증거·인과·범위 불일치면 확정 금지, 불명과 확인된 기존값 보호; writer는 CO/STORE |
+
+REST는 UI 등의 명시적인 요청 경계이고 위 port는 내부 모듈 사이의 논리 계약이다. 모델이 임의의 외부 실행 도구를 선택하거나 승인 범위를 확장하는 구조가 아니다. W04 수락 후 W05의 저장된 진행/결과 조회를 사용하며 W05는 외부 IO를 시작하지 않는다. 동기/비동기 세부 transport와 timeout은 실제 구현/IF 협의 조건을 우선한다.
 
 ## 6. Timeout·재시도·멱등성과 검증
 
