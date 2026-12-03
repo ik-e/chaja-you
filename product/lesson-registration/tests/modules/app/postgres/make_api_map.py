@@ -57,6 +57,7 @@ def main():
     content = {"schema_version": "v2", "overrides": {}, "common": {
         "lesson.title": {"presence": "VALUE", "value": "피아노 레슨"},
         "lesson.price": {"presence": "VALUE", "value": 200000}}}
+    call("0. 선택할 수 있는 플랫폼·목표 조회", "GET", "/v1/platforms", params={"platform_id": "PL01"})
     saved = call("1. 임시저장(처음 저장)", "PUT", f"/v1/lessons/{lesson}/draft", {
         "mode": "CREATE", "base_revision": 0, "draft_generation": 0, "edit_id": None, "save_token": "save-1",
         "trigger": "EXPLICIT", "content": content})
@@ -145,6 +146,7 @@ def write(log, work_id):
            "다시 보내면** 같은 영수증이 돌아옵니다. 다른 내용으로 같은 키를 쓰면 409 `IDEMPOTENCY_CONFLICT`입니다.", "",
            "## 2. 기존 경로 → 새 경로", "",
            "| 사용자 행동 | 새 경로 |", "|---|---|",
+           "| 선택할 수 있는 플랫폼·목표 | `GET /v1/platforms[?platform_id=PL01]` (응답은 목록) |",
            "| 레슨 임시저장(자동·명시) | `PUT /v1/lessons/{id}/draft` |",
            "| 편집본 조회·복원 | `GET /v1/lessons/{id}/draft` |",
            "| 최신본 확정 | `POST /v1/lessons/{id}/latest` |",
@@ -182,6 +184,7 @@ def write(log, work_id):
            "| 상태 | `code` | 의미 |", "|---|---|---|",
            "| 400 | `INVALID_REQUEST` | 요청 형식이 잘못됨 |", "| 401 | `UNAUTHENTICATED` | 사용자 헤더 없음 |",
            "| 403 | `PERMISSION_DENIED` | 허용되지 않은 출처 등 |", "| 404 | `NOT_FOUND` | 없거나 접근할 수 없음(존재 여부를 알리지 않음) |",
+           "| 410 | `COMMAND_RECEIPT_EXPIRED` | 결과 조회 기간(30일)이 끝난 키: 영수증을 다시 주지 않고 같은 키로 다시 쓸 수도 없음(자원 id 미포함) |",
            "| 409 | `DRAFT_BASIS_CONFLICT` | 임시저장·확정·폐기의 기준이 바뀜(`has_open_draft`, `edit_id`, `draft_generation`, "
            "`current_latest_revision` 포함) |",
            "| 409 | `STALE_REVISION` | 업무 선택·준비 기준이 바뀜(`current_revision` 포함) |",

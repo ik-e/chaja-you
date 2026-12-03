@@ -30,6 +30,10 @@ class PgWorker:
     def tick(self):
         """Returns the number of works that were processed without error."""
         done = 0
+        try:
+            self.store.expire_receipts()  # drop stored results past their expiry; reads already judge by time
+        except AppError:
+            log.warning("receipt cleanup skipped")
         for owner, work_id in self.pending():
             try:
                 self.result.recover_interrupted(owner, work_id, self.interrupted_after_seconds)

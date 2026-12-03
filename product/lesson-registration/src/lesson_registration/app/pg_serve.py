@@ -14,6 +14,7 @@ import re
 import sys
 
 from .errors import AppError
+from .catalog import CapabilityCatalog
 from .http import create_app
 from .mock_ports import MockEvaluator, MockExecutor, MockPreparer, MockRegistry, MockRuntime
 from .store.pg_auth import PgAuth
@@ -52,6 +53,7 @@ def build_services(dsn, *, registry=None, preparer=None, runtime=None, executor=
                 "lessons": PgLessons(store), "works": PgWorks(store, registry or MockRegistry(),
                                                               preparer or MockPreparer()),
                 "retire": PgRetire(store, auth)}
+    services["catalog"] = CapabilityCatalog(store, registry or MockRegistry())
     services["worker"] = PgWorker(store, execution, result)
     return services
 
@@ -60,7 +62,7 @@ def build_app(services, allowed_origins=()):
     app = create_app(NullCoordinator(), dev_owner_header=True, allowed_origins=tuple(allowed_origins),
                      lessons_v03=services["lessons"],
                      works_v03=services["works"], auth_v03=services["auth"], result_v03=services["result"],
-                     retire_v03=services["retire"])
+                     retire_v03=services["retire"], catalog_v03=services["catalog"])
 
     @app.get("/healthz")
     def healthz():

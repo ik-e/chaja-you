@@ -14,6 +14,7 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
 
 | 사용자 행동 | 새 경로 |
 |---|---|
+| 선택할 수 있는 플랫폼·목표 | `GET /v1/platforms[?platform_id=PL01]` (응답은 목록) |
 | 레슨 임시저장(자동·명시) | `PUT /v1/lessons/{id}/draft` |
 | 편집본 조회·복원 | `GET /v1/lessons/{id}/draft` |
 | 최신본 확정 | `POST /v1/lessons/{id}/latest` |
@@ -55,6 +56,7 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
 | 401 | `UNAUTHENTICATED` | 사용자 헤더 없음 |
 | 403 | `PERMISSION_DENIED` | 허용되지 않은 출처 등 |
 | 404 | `NOT_FOUND` | 없거나 접근할 수 없음(존재 여부를 알리지 않음) |
+| 410 | `COMMAND_RECEIPT_EXPIRED` | 결과 조회 기간(30일)이 끝난 키: 영수증을 다시 주지 않고 같은 키로 다시 쓸 수도 없음(자원 id 미포함) |
 | 409 | `DRAFT_BASIS_CONFLICT` | 임시저장·확정·폐기의 기준이 바뀜(`has_open_draft`, `edit_id`, `draft_generation`, `current_latest_revision` 포함) |
 | 409 | `STALE_REVISION` | 업무 선택·준비 기준이 바뀜(`current_revision` 포함) |
 | 409 | `IDEMPOTENCY_CONFLICT` | 같은 키에 다른 내용 |
@@ -67,9 +69,38 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
 
 아래는 한 번의 실제 실행 결과입니다(응답 상태 포함).
 
+### 0. 선택할 수 있는 플랫폼·목표 조회
+
+`GET /v1/platforms?platform_id=PL01` → **200**
+
+응답:
+```json
+[
+  {
+    "platform_id": "PL01",
+    "goal_key": "kmong.product",
+    "support": "SUPPORTED",
+    "allowance": "HOLD",
+    "permission": "HOLD",
+    "operation": "REGISTER",
+    "goal_description": "크몽에 새 서비스(상품)를 처음 등록 신청",
+    "rule_ref": "mock-rule-kmong.product",
+    "function_evidence": "UNVERIFIED",
+    "prerequisites": [
+      "외부 계정 연결",
+      "인증"
+    ],
+    "unverified_scope": [
+      "실제 플랫폼의 동작과 권한"
+    ],
+    "reason_code": "ACTUAL_EXECUTION_HOLD"
+  }
+]
+```
+
 ### 1. 임시저장(처음 저장)
 
-`PUT /v1/lessons/21005046-d424-4b62-a216-6c3ade6d0131/draft` → **200**
+`PUT /v1/lessons/306daa65-1aa2-4900-8d7c-d24191da20d3/draft` → **200**
 
 요청:
 ```json
@@ -101,21 +132,21 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
 ```json
 {
   "receipt": {
-    "command_id": "3406e29e-6887-4e2e-b3ba-88328d21ba50",
+    "command_id": "dbf1140a-f6dc-4aca-af45-c8da2e96da71",
     "kind": "DRAFT_SAVE",
     "state": "COMMITTED",
-    "confirmed_at": "2026-12-03T09:46:58.487149+09:00",
-    "evidence_id": "353133a9-705f-4363-94d6-413b0b947c70",
-    "lesson_id": "21005046-d424-4b62-a216-6c3ade6d0131",
+    "confirmed_at": "2026-12-03T10:44:03.225074+09:00",
+    "evidence_id": "b6e1455f-5930-40be-8864-9eec9e904fce",
+    "lesson_id": "306daa65-1aa2-4900-8d7c-d24191da20d3",
     "draft_generation": 1,
-    "edit_id": "75ef03a2-f1a7-4325-b8fa-1c8337632e59",
+    "edit_id": "e1bf1100-703b-4f5c-b8d9-67f868c9b4e3",
     "changed": true
   },
   "current_draft": {
-    "lesson_id": "21005046-d424-4b62-a216-6c3ade6d0131",
+    "lesson_id": "306daa65-1aa2-4900-8d7c-d24191da20d3",
     "base_revision": 0,
     "draft_generation": 1,
-    "edit_id": "75ef03a2-f1a7-4325-b8fa-1c8337632e59",
+    "edit_id": "e1bf1100-703b-4f5c-b8d9-67f868c9b4e3",
     "save_token": "save-1",
     "content": {
       "common": {
@@ -138,7 +169,7 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
 
 ### 2. 임시저장 이어서 수정
 
-`PUT /v1/lessons/21005046-d424-4b62-a216-6c3ade6d0131/draft` → **200**
+`PUT /v1/lessons/306daa65-1aa2-4900-8d7c-d24191da20d3/draft` → **200**
 
 요청:
 ```json
@@ -146,7 +177,7 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
   "mode": "UPDATE",
   "base_revision": 0,
   "draft_generation": 1,
-  "edit_id": "75ef03a2-f1a7-4325-b8fa-1c8337632e59",
+  "edit_id": "e1bf1100-703b-4f5c-b8d9-67f868c9b4e3",
   "save_token": "save-2",
   "trigger": "AUTO",
   "content": {
@@ -170,21 +201,21 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
 ```json
 {
   "receipt": {
-    "command_id": "4a339c53-cb53-4683-a032-110302de8da3",
+    "command_id": "26a82004-6e8c-4937-9447-f2862a51eb71",
     "kind": "DRAFT_SAVE",
     "state": "COMMITTED",
-    "confirmed_at": "2026-12-03T09:46:58.575219+09:00",
-    "evidence_id": "c707980d-3575-4c9c-91e8-7c41f428763e",
-    "lesson_id": "21005046-d424-4b62-a216-6c3ade6d0131",
+    "confirmed_at": "2026-12-03T10:44:03.309777+09:00",
+    "evidence_id": "9b00cd1a-a3ab-4591-a95c-0b81902a3aa0",
+    "lesson_id": "306daa65-1aa2-4900-8d7c-d24191da20d3",
     "draft_generation": 2,
-    "edit_id": "75ef03a2-f1a7-4325-b8fa-1c8337632e59",
+    "edit_id": "e1bf1100-703b-4f5c-b8d9-67f868c9b4e3",
     "changed": true
   },
   "current_draft": {
-    "lesson_id": "21005046-d424-4b62-a216-6c3ade6d0131",
+    "lesson_id": "306daa65-1aa2-4900-8d7c-d24191da20d3",
     "base_revision": 0,
     "draft_generation": 2,
-    "edit_id": "75ef03a2-f1a7-4325-b8fa-1c8337632e59",
+    "edit_id": "e1bf1100-703b-4f5c-b8d9-67f868c9b4e3",
     "save_token": "save-2",
     "content": {
       "common": {
@@ -207,15 +238,15 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
 
 ### 3. 편집본 조회
 
-`GET /v1/lessons/21005046-d424-4b62-a216-6c3ade6d0131/draft` → **200**
+`GET /v1/lessons/306daa65-1aa2-4900-8d7c-d24191da20d3/draft` → **200**
 
 응답:
 ```json
 {
-  "lesson_id": "21005046-d424-4b62-a216-6c3ade6d0131",
+  "lesson_id": "306daa65-1aa2-4900-8d7c-d24191da20d3",
   "base_revision": 0,
   "draft_generation": 2,
-  "edit_id": "75ef03a2-f1a7-4325-b8fa-1c8337632e59",
+  "edit_id": "e1bf1100-703b-4f5c-b8d9-67f868c9b4e3",
   "save_token": "save-2",
   "content": {
     "common": {
@@ -237,7 +268,7 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
 
 ### 4. 최신본으로 확정
 
-`POST /v1/lessons/21005046-d424-4b62-a216-6c3ade6d0131/latest` → **200**
+`POST /v1/lessons/306daa65-1aa2-4900-8d7c-d24191da20d3/latest` → **200**
 
 요청:
 ```json
@@ -246,19 +277,19 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
   "request_key": "commit-1",
   "base_revision": 0,
   "draft_generation": 2,
-  "edit_id": "75ef03a2-f1a7-4325-b8fa-1c8337632e59"
+  "edit_id": "e1bf1100-703b-4f5c-b8d9-67f868c9b4e3"
 }
 ```
 
 응답:
 ```json
 {
-  "command_id": "77e096d4-7a7b-4fb3-818e-375a928296b7",
+  "command_id": "09d7cf86-da55-416a-947e-b50a08fe6d92",
   "kind": "LATEST_COMMIT",
   "state": "COMMITTED",
-  "confirmed_at": "2026-12-03T09:46:58.693950+09:00",
-  "evidence_id": "f6914be0-ef36-41a5-9620-01d3c437291e",
-  "lesson_id": "21005046-d424-4b62-a216-6c3ade6d0131",
+  "confirmed_at": "2026-12-03T10:44:03.426410+09:00",
+  "evidence_id": "81255933-ff84-4ea1-b845-c81cb837dfa2",
+  "lesson_id": "306daa65-1aa2-4900-8d7c-d24191da20d3",
   "latest_change_no": 1,
   "draft_generation": 2,
   "changed": true
@@ -267,12 +298,12 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
 
 ### 5. 레슨 상세(최신본 포함)
 
-`GET /v1/lessons/21005046-d424-4b62-a216-6c3ade6d0131?include_latest=true` → **200**
+`GET /v1/lessons/306daa65-1aa2-4900-8d7c-d24191da20d3?include_latest=true` → **200**
 
 응답:
 ```json
 {
-  "lesson_id": "21005046-d424-4b62-a216-6c3ade6d0131",
+  "lesson_id": "306daa65-1aa2-4900-8d7c-d24191da20d3",
   "copies": {
     "latest": true,
     "draft": true,
@@ -307,8 +338,8 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
 {
   "items": [
     {
-      "lesson_id": "21005046-d424-4b62-a216-6c3ade6d0131",
-      "updated_at": "2026-12-03T09:46:58.693950+09:00",
+      "lesson_id": "306daa65-1aa2-4900-8d7c-d24191da20d3",
+      "updated_at": "2026-12-03T10:44:03.426410+09:00",
       "copies": {
         "latest": true,
         "draft": true,
@@ -320,7 +351,7 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
       },
       "draft": {
         "draft_generation": 2,
-        "edit_id": "75ef03a2-f1a7-4325-b8fa-1c8337632e59",
+        "edit_id": "e1bf1100-703b-4f5c-b8d9-67f868c9b4e3",
         "title": "피아노 레슨"
       }
     }
@@ -336,13 +367,13 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
 ```json
 {
   "environment": "MOCK",
-  "lesson_id": "21005046-d424-4b62-a216-6c3ade6d0131",
+  "lesson_id": "306daa65-1aa2-4900-8d7c-d24191da20d3",
   "goals": [
     {
       "platform_id": "PL01",
       "goal_key": "kmong.product",
       "operation": "REGISTER",
-      "external_account_id": "d6f98a84-cf6e-4f8f-a883-60797c6730aa",
+      "external_account_id": "d42c864d-154c-449b-b8db-fa67068735de",
       "target": {
         "kind": "NEW",
         "new_slot": "main",
@@ -358,23 +389,23 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
 ```json
 {
   "receipt": {
-    "command_id": "d270bacd-3831-411c-9645-cbee15b6f466",
+    "command_id": "a51bc6b2-9344-4a7b-b416-4feaf58f1274",
     "kind": "WORK_CREATE",
     "state": "COMMITTED",
-    "confirmed_at": "2026-12-03T09:46:58.895706+09:00",
-    "evidence_id": "bae1e457-6296-4f80-a714-b7cd2b9f034b",
-    "work_id": "79f66f62-10ae-40dd-8bf4-80f612ba303c",
+    "confirmed_at": "2026-12-03T10:44:03.612063+09:00",
+    "evidence_id": "a44741f4-1ccf-44d0-9bb0-a0083a8f8f56",
+    "work_id": "f86b7251-02a2-4a30-84b2-b4d0bf8627e6",
     "selection_change_no": 1
   },
   "current_work": {
-    "work_id": "79f66f62-10ae-40dd-8bf4-80f612ba303c",
+    "work_id": "f86b7251-02a2-4a30-84b2-b4d0bf8627e6",
     "environment": "MOCK",
     "selection_change_no": 1,
     "goals": [
       {
         "item": {
-          "work_id": "79f66f62-10ae-40dd-8bf4-80f612ba303c",
-          "goal_id": "7440539c-ff0e-40a9-9966-bec0e5e6b695",
+          "work_id": "f86b7251-02a2-4a30-84b2-b4d0bf8627e6",
+          "goal_id": "94866675-cb89-4451-aaf0-b8caef2cb513",
           "phase": "PREPARING",
           "accepted": false
         },
@@ -387,13 +418,13 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
           "goal_key": "kmong.product",
           "operation": "REGISTER",
           "platform_id": "PL01",
-          "external_account_id": "d6f98a84-cf6e-4f8f-a883-60797c6730aa"
+          "external_account_id": "d42c864d-154c-449b-b8db-fa67068735de"
         },
         "disposition": "SELECTED",
         "access": {
           "availability": "UNVERIFIED"
         },
-        "prep_token": "7d481115-5bcd-4747-bdaf-78c13644c01b",
+        "prep_token": "c2c41c4f-ec41-4d15-a1e6-d1396d6103ed",
         "review": {
           "ready": false,
           "values": [],
@@ -417,14 +448,14 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
         ]
       }
     ],
-    "lesson_id": "21005046-d424-4b62-a216-6c3ade6d0131"
+    "lesson_id": "306daa65-1aa2-4900-8d7c-d24191da20d3"
   }
 }
 ```
 
 ### 8. 필요한 값 입력(입력 오류가 있던 목표 수정)
 
-`PATCH /v1/works/79f66f62-10ae-40dd-8bf4-80f612ba303c` → **200**
+`PATCH /v1/works/f86b7251-02a2-4a30-84b2-b4d0bf8627e6` → **200**
 
 요청:
 ```json
@@ -434,8 +465,8 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
   "edits": [
     {
       "action": "CHANGE",
-      "goal_id": "7440539c-ff0e-40a9-9966-bec0e5e6b695",
-      "prep_token": "7d481115-5bcd-4747-bdaf-78c13644c01b",
+      "goal_id": "94866675-cb89-4451-aaf0-b8caef2cb513",
+      "prep_token": "c2c41c4f-ec41-4d15-a1e6-d1396d6103ed",
       "answers": {
         "platform.category": {
           "presence": "VALUE",
@@ -451,23 +482,23 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
 ```json
 {
   "receipt": {
-    "command_id": "8486ccdc-4f4e-4f24-991b-30b10c5a1623",
+    "command_id": "42bbfaa4-9238-406d-9a5b-cb03a933da4c",
     "kind": "WORK_EDIT",
     "state": "COMMITTED",
-    "confirmed_at": "2026-12-03T09:46:59.089810+09:00",
-    "evidence_id": "a5b99918-cf7d-4551-9da1-2f2aa43d655b",
-    "work_id": "79f66f62-10ae-40dd-8bf4-80f612ba303c",
+    "confirmed_at": "2026-12-03T10:44:03.795950+09:00",
+    "evidence_id": "2e567270-65a9-4b1a-98f2-3087ed65b613",
+    "work_id": "f86b7251-02a2-4a30-84b2-b4d0bf8627e6",
     "selection_change_no": 2
   },
   "current_work": {
-    "work_id": "79f66f62-10ae-40dd-8bf4-80f612ba303c",
+    "work_id": "f86b7251-02a2-4a30-84b2-b4d0bf8627e6",
     "environment": "MOCK",
     "selection_change_no": 2,
     "goals": [
       {
         "item": {
-          "work_id": "79f66f62-10ae-40dd-8bf4-80f612ba303c",
-          "goal_id": "7440539c-ff0e-40a9-9966-bec0e5e6b695",
+          "work_id": "f86b7251-02a2-4a30-84b2-b4d0bf8627e6",
+          "goal_id": "94866675-cb89-4451-aaf0-b8caef2cb513",
           "phase": "PREPARING",
           "accepted": false
         },
@@ -480,18 +511,18 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
           "goal_key": "kmong.product",
           "operation": "REGISTER",
           "platform_id": "PL01",
-          "external_account_id": "d6f98a84-cf6e-4f8f-a883-60797c6730aa"
+          "external_account_id": "d42c864d-154c-449b-b8db-fa67068735de"
         },
         "disposition": "SELECTED",
         "access": {
           "availability": "UNVERIFIED"
         },
-        "prep_token": "e2145454-b43f-484b-9f75-b7dfe7d57bed",
+        "prep_token": "babf52d3-97d6-4bfb-8512-1edb01af3ce0",
         "review": {
           "basis": {
-            "prep_token": "e2145454-b43f-484b-9f75-b7dfe7d57bed",
+            "prep_token": "babf52d3-97d6-4bfb-8512-1edb01af3ce0",
             "info_digest": "a208543e3f3b6a0f887d13fb4e820bdba395b60c753432b91e9ea468062e4afd",
-            "scope_digest": "e6255aac875a64adeae9a1063870bca499ed4bad65245d277461b2c8a47c242e"
+            "scope_digest": "6771a07c320e1fb451b505815f175d93d110de2337a56d490c876ab2eedaa8c0"
           },
           "ready": true,
           "values": [],
@@ -507,7 +538,7 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
         "issues": []
       }
     ],
-    "lesson_id": "21005046-d424-4b62-a216-6c3ade6d0131"
+    "lesson_id": "306daa65-1aa2-4900-8d7c-d24191da20d3"
   }
 }
 ```
@@ -523,8 +554,8 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
   "request_key": "auth-open-1",
   "scope": {
     "purpose": "WORK_GOAL",
-    "work_id": "79f66f62-10ae-40dd-8bf4-80f612ba303c",
-    "goal_id": "7440539c-ff0e-40a9-9966-bec0e5e6b695",
+    "work_id": "f86b7251-02a2-4a30-84b2-b4d0bf8627e6",
+    "goal_id": "94866675-cb89-4451-aaf0-b8caef2cb513",
     "expected_selection_change_no": 2
   }
 }
@@ -535,21 +566,21 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
 {
   "action": "OPEN",
   "receipt": {
-    "command_id": "7df3c618-3bfe-4cba-9c32-ad7e4f8b3e32",
+    "command_id": "b6551e74-052a-4381-ac3b-bd7a658e1e6a",
     "kind": "AUTH_OPEN",
     "state": "COMMITTED",
-    "confirmed_at": "2026-12-03T09:46:59.302969+09:00",
-    "evidence_id": "bde3ea05-b65f-46f2-ba9c-adeb7bf07b98",
-    "access_id": "9c881c74-efd9-4774-bc0a-7528d748a6ab",
+    "confirmed_at": "2026-12-03T10:44:03.906528+09:00",
+    "evidence_id": "7188002c-9427-4732-aeb0-20224d3c1380",
+    "access_id": "a3ef9f6d-6552-4ca6-84ac-ec2a08fbf6eb",
     "generation": 1
   },
   "current": {
-    "access_id": "9c881c74-efd9-4774-bc0a-7528d748a6ab",
+    "access_id": "a3ef9f6d-6552-4ca6-84ac-ec2a08fbf6eb",
     "generation": 1,
     "state": "HUMAN",
     "access": {
       "availability": "UNVERIFIED",
-      "access_id": "9c881c74-efd9-4774-bc0a-7528d748a6ab",
+      "access_id": "a3ef9f6d-6552-4ca6-84ac-ec2a08fbf6eb",
       "generation": 1,
       "account_check": "UNVERIFIED",
       "permission": "UNVERIFIED",
@@ -559,9 +590,9 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
     }
   },
   "grant": {
-    "viewer_grant": "-ZxfF9C516U6tivhzXM6LW30n7yM8Vfh18GT4fRlHkI",
+    "viewer_grant": "4VXdKYaaDDPKUkAJelHorYcaZhLOX1wP5E_95GjsQJI",
     "generation": 1,
-    "expires_at": "2026-12-03T09:51:59.302969+09:00"
+    "expires_at": "2026-12-03T10:49:03.906528+09:00"
   }
 }
 ```
@@ -575,7 +606,7 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
 {
   "action": "FINISH",
   "request_key": "auth-finish-1",
-  "access_id": "9c881c74-efd9-4774-bc0a-7528d748a6ab",
+  "access_id": "a3ef9f6d-6552-4ca6-84ac-ec2a08fbf6eb",
   "generation": 1
 }
 ```
@@ -585,21 +616,21 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
 {
   "action": "FINISH",
   "receipt": {
-    "command_id": "841d1ef7-b813-4fcf-87e9-b4a8c0118fe6",
+    "command_id": "2ec2a076-d976-4046-b588-4bcfa2e38ac1",
     "kind": "AUTH_FINISH",
     "state": "COMMITTED",
-    "confirmed_at": "2026-12-03T09:46:59.512866+09:00",
-    "evidence_id": "e5e4aecf-e6e1-4f0f-b7ea-073daf3d5e79",
-    "access_id": "9c881c74-efd9-4774-bc0a-7528d748a6ab",
+    "confirmed_at": "2026-12-03T10:44:04.189279+09:00",
+    "evidence_id": "603387ca-2c2c-458b-a900-42aebc37f22a",
+    "access_id": "a3ef9f6d-6552-4ca6-84ac-ec2a08fbf6eb",
     "generation": 1
   },
   "current": {
-    "access_id": "9c881c74-efd9-4774-bc0a-7528d748a6ab",
+    "access_id": "a3ef9f6d-6552-4ca6-84ac-ec2a08fbf6eb",
     "generation": 1,
     "state": "VERIFIED",
     "access": {
       "availability": "USABLE",
-      "access_id": "9c881c74-efd9-4774-bc0a-7528d748a6ab",
+      "access_id": "a3ef9f6d-6552-4ca6-84ac-ec2a08fbf6eb",
       "generation": 1,
       "account_check": "MATCHED",
       "permission": "GRANTED",
@@ -607,8 +638,8 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
       "cleanup": "NOT_STARTED",
       "session_usage": "USABLE"
     },
-    "verified_account_id": "d6f98a84-cf6e-4f8f-a883-60797c6730aa",
-    "identity_evidence_id": "d394e6b3-9d2e-4e38-8b93-7f8080bf04cc",
+    "verified_account_id": "d42c864d-154c-449b-b8db-fa67068735de",
+    "identity_evidence_id": "cf88c9da-ce47-4d54-9143-f4c7f64a1a4e",
     "account_hint": "mo***"
   }
 }
@@ -622,7 +653,7 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
 ```json
 {
   "action": "STATUS",
-  "access_id": "9c881c74-efd9-4774-bc0a-7528d748a6ab",
+  "access_id": "a3ef9f6d-6552-4ca6-84ac-ec2a08fbf6eb",
   "generation": 1
 }
 ```
@@ -632,12 +663,12 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
 {
   "action": "STATUS",
   "current": {
-    "access_id": "9c881c74-efd9-4774-bc0a-7528d748a6ab",
+    "access_id": "a3ef9f6d-6552-4ca6-84ac-ec2a08fbf6eb",
     "generation": 1,
     "state": "VERIFIED",
     "access": {
       "availability": "USABLE",
-      "access_id": "9c881c74-efd9-4774-bc0a-7528d748a6ab",
+      "access_id": "a3ef9f6d-6552-4ca6-84ac-ec2a08fbf6eb",
       "generation": 1,
       "account_check": "MATCHED",
       "permission": "GRANTED",
@@ -645,8 +676,8 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
       "cleanup": "NOT_STARTED",
       "session_usage": "USABLE"
     },
-    "verified_account_id": "d6f98a84-cf6e-4f8f-a883-60797c6730aa",
-    "identity_evidence_id": "d394e6b3-9d2e-4e38-8b93-7f8080bf04cc",
+    "verified_account_id": "d42c864d-154c-449b-b8db-fa67068735de",
+    "identity_evidence_id": "cf88c9da-ce47-4d54-9143-f4c7f64a1a4e",
     "account_hint": "mo***"
   }
 }
@@ -654,7 +685,7 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
 
 ### 12. 검토 내용 승인·수락
 
-`POST /v1/works/79f66f62-10ae-40dd-8bf4-80f612ba303c/acceptance` → **200**
+`POST /v1/works/f86b7251-02a2-4a30-84b2-b4d0bf8627e6/acceptance` → **200**
 
 요청:
 ```json
@@ -663,13 +694,13 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
   "request_key": "accept-1",
   "goals": [
     {
-      "goal_id": "7440539c-ff0e-40a9-9966-bec0e5e6b695",
+      "goal_id": "94866675-cb89-4451-aaf0-b8caef2cb513",
       "intent": "MUTATION_APPROVAL",
       "approve_scope": true,
-      "review_scope_digest": "e6255aac875a64adeae9a1063870bca499ed4bad65245d277461b2c8a47c242e",
+      "review_scope_digest": "6771a07c320e1fb451b505815f175d93d110de2337a56d490c876ab2eedaa8c0",
       "approve_information": true,
       "review_info_digest": "a208543e3f3b6a0f887d13fb4e820bdba395b60c753432b91e9ea468062e4afd",
-      "prep_token": "e2145454-b43f-484b-9f75-b7dfe7d57bed",
+      "prep_token": "babf52d3-97d6-4bfb-8512-1edb01af3ce0",
       "consents": []
     }
   ]
@@ -679,14 +710,14 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
 응답:
 ```json
 {
-  "command_id": "f6851a14-491f-498a-9d75-fedfa8d7f849",
+  "command_id": "02358415-dede-4d62-a29d-4d9ae1e979e8",
   "kind": "WORK_ACCEPT",
   "state": "COMMITTED",
-  "confirmed_at": "2026-12-03T09:46:59.747654+09:00",
-  "evidence_id": "f7bc1986-cf0a-4d69-afaf-011acc806ab0",
-  "work_id": "79f66f62-10ae-40dd-8bf4-80f612ba303c",
+  "confirmed_at": "2026-12-03T10:44:04.316995+09:00",
+  "evidence_id": "862785a2-b66a-49a9-ba68-cd879931c36e",
+  "work_id": "f86b7251-02a2-4a30-84b2-b4d0bf8627e6",
   "accepted_goal_ids": [
-    "7440539c-ff0e-40a9-9966-bec0e5e6b695"
+    "94866675-cb89-4451-aaf0-b8caef2cb513"
   ],
   "not_accepted": [],
   "selection_change_no": 3
@@ -695,19 +726,19 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
 
 ### 13. 진행 중 상태 조회(수락 직후)
 
-`GET /v1/works/79f66f62-10ae-40dd-8bf4-80f612ba303c` → **200**
+`GET /v1/works/f86b7251-02a2-4a30-84b2-b4d0bf8627e6` → **200**
 
 응답:
 ```json
 {
-  "work_id": "79f66f62-10ae-40dd-8bf4-80f612ba303c",
+  "work_id": "f86b7251-02a2-4a30-84b2-b4d0bf8627e6",
   "environment": "MOCK",
   "selection_change_no": 3,
   "goals": [
     {
       "item": {
-        "work_id": "79f66f62-10ae-40dd-8bf4-80f612ba303c",
-        "goal_id": "7440539c-ff0e-40a9-9966-bec0e5e6b695",
+        "work_id": "f86b7251-02a2-4a30-84b2-b4d0bf8627e6",
+        "goal_id": "94866675-cb89-4451-aaf0-b8caef2cb513",
         "phase": "ACCEPTED",
         "accepted": true,
         "result": "UNDETERMINED"
@@ -721,7 +752,7 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
         "goal_key": "kmong.product",
         "operation": "REGISTER",
         "platform_id": "PL01",
-        "external_account_id": "d6f98a84-cf6e-4f8f-a883-60797c6730aa"
+        "external_account_id": "d42c864d-154c-449b-b8db-fa67068735de"
       },
       "disposition": "ACCEPTED",
       "access": {
@@ -731,30 +762,30 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
         {
           "result": "UNDETERMINED",
           "attempt": "NOT_ATTEMPTED",
-          "effect_id": "45fdaf1f-796c-486a-9926-af22f2e49a5d"
+          "effect_id": "96b58ef4-4f5a-490e-a082-ccc6fc727307"
         }
       ]
     }
   ],
-  "lesson_id": "21005046-d424-4b62-a216-6c3ade6d0131"
+  "lesson_id": "306daa65-1aa2-4900-8d7c-d24191da20d3"
 }
 ```
 
 ### 14. 결과 조회(작업자 실행 뒤)
 
-`GET /v1/works/79f66f62-10ae-40dd-8bf4-80f612ba303c` → **200**
+`GET /v1/works/f86b7251-02a2-4a30-84b2-b4d0bf8627e6` → **200**
 
 응답:
 ```json
 {
-  "work_id": "79f66f62-10ae-40dd-8bf4-80f612ba303c",
+  "work_id": "f86b7251-02a2-4a30-84b2-b4d0bf8627e6",
   "environment": "MOCK",
   "selection_change_no": 3,
   "goals": [
     {
       "item": {
-        "work_id": "79f66f62-10ae-40dd-8bf4-80f612ba303c",
-        "goal_id": "7440539c-ff0e-40a9-9966-bec0e5e6b695",
+        "work_id": "f86b7251-02a2-4a30-84b2-b4d0bf8627e6",
+        "goal_id": "94866675-cb89-4451-aaf0-b8caef2cb513",
         "phase": "ENDED",
         "accepted": true,
         "result": "CONFIRMED"
@@ -768,7 +799,7 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
         "goal_key": "kmong.product",
         "operation": "REGISTER",
         "platform_id": "PL01",
-        "external_account_id": "d6f98a84-cf6e-4f8f-a883-60797c6730aa"
+        "external_account_id": "d42c864d-154c-449b-b8db-fa67068735de"
       },
       "disposition": "ACCEPTED",
       "access": {
@@ -778,30 +809,30 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
         {
           "result": "CONFIRMED",
           "attempt": "ATTEMPTED",
-          "effect_id": "45fdaf1f-796c-486a-9926-af22f2e49a5d",
+          "effect_id": "96b58ef4-4f5a-490e-a082-ccc6fc727307",
           "assessment": {
             "verdict": "CONFIRMED",
             "proof_refs": [
-              "e9bda30f-8254-4dc4-9717-d688306518a9"
+              "b3da1ef0-cbd9-4e09-9c2d-35d5c20f8253"
             ],
             "prior_effect": {
               "kind": "CANONICAL",
-              "goal_id": "7440539c-ff0e-40a9-9966-bec0e5e6b695",
-              "work_id": "79f66f62-10ae-40dd-8bf4-80f612ba303c",
-              "effect_id": "45fdaf1f-796c-486a-9926-af22f2e49a5d"
+              "goal_id": "94866675-cb89-4451-aaf0-b8caef2cb513",
+              "work_id": "f86b7251-02a2-4a30-84b2-b4d0bf8627e6",
+              "effect_id": "96b58ef4-4f5a-490e-a082-ccc6fc727307"
             }
           }
         }
       ]
     }
   ],
-  "lesson_id": "21005046-d424-4b62-a216-6c3ade6d0131"
+  "lesson_id": "306daa65-1aa2-4900-8d7c-d24191da20d3"
 }
 ```
 
 ### 15. 레슨별 결과 집계
 
-`GET /v1/lessons/21005046-d424-4b62-a216-6c3ade6d0131/work-summary` → **200**
+`GET /v1/lessons/306daa65-1aa2-4900-8d7c-d24191da20d3/work-summary` → **200**
 
 응답:
 ```json
@@ -819,34 +850,34 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
   },
   "items": [
     {
-      "work_id": "79f66f62-10ae-40dd-8bf4-80f612ba303c",
-      "goal_id": "7440539c-ff0e-40a9-9966-bec0e5e6b695",
+      "work_id": "f86b7251-02a2-4a30-84b2-b4d0bf8627e6",
+      "goal_id": "94866675-cb89-4451-aaf0-b8caef2cb513",
       "phase": "ENDED",
       "accepted": true,
       "result": "CONFIRMED"
     }
   ],
-  "scope_ref": "e4b03bfe81be2477c54e862cd9189fbafcf43d9adc2c531bb77576160056d323",
+  "scope_ref": "008ab3f650b9fa5bb719716a172f1cf94eff59c2b4799b7263dfc111f72acab5",
   "environment": "MOCK"
 }
 ```
 
 ### 16. 업무 이력
 
-`GET /v1/works/79f66f62-10ae-40dd-8bf4-80f612ba303c/history?limit=5` → **200**
+`GET /v1/works/f86b7251-02a2-4a30-84b2-b4d0bf8627e6/history?limit=5` → **200**
 
 응답:
 ```json
 {
   "items": [
     {
-      "record_id": "24f79470-f0f0-4fd0-b32f-d9f4e0e40b9b",
+      "record_id": "51e2c311-5b9c-44f2-b85f-99cef1b78aca",
       "record_kind": "JUDGMENT",
-      "recorded_at": "2026-12-03T09:47:00.095162+09:00",
+      "recorded_at": "2026-12-03T10:44:04.676007+09:00",
       "evidence_refs": [
-        "e9bda30f-8254-4dc4-9717-d688306518a9"
+        "b3da1ef0-cbd9-4e09-9c2d-35d5c20f8253"
       ],
-      "goal_id": "7440539c-ff0e-40a9-9966-bec0e5e6b695",
+      "goal_id": "94866675-cb89-4451-aaf0-b8caef2cb513",
       "source": {
         "kind": "INTERNAL_RECORD",
         "revision": "r03-stage7",
@@ -857,11 +888,11 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
       }
     },
     {
-      "record_id": "d7dfce7c-c5e5-4523-92e1-74788767194b",
+      "record_id": "10a8d6ac-af4d-4ed5-8234-7d826b0c2b7a",
       "record_kind": "ATTEMPT",
-      "recorded_at": "2026-12-03T09:47:00.024958+09:00",
+      "recorded_at": "2026-12-03T10:44:04.603866+09:00",
       "evidence_refs": [],
-      "goal_id": "7440539c-ff0e-40a9-9966-bec0e5e6b695",
+      "goal_id": "94866675-cb89-4451-aaf0-b8caef2cb513",
       "source": {
         "kind": "INTERNAL_RECORD",
         "revision": "r03-stage6",
@@ -874,11 +905,11 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
       }
     },
     {
-      "record_id": "343d7be1-e376-4c0c-b85e-c4a76464347a",
+      "record_id": "df5bcfb2-5577-4e0f-8bf0-216e1cf77a09",
       "record_kind": "ATTEMPT",
-      "recorded_at": "2026-12-03T09:46:59.944564+09:00",
+      "recorded_at": "2026-12-03T10:44:04.528053+09:00",
       "evidence_refs": [],
-      "goal_id": "7440539c-ff0e-40a9-9966-bec0e5e6b695",
+      "goal_id": "94866675-cb89-4451-aaf0-b8caef2cb513",
       "source": {
         "kind": "INTERNAL_RECORD",
         "revision": "r03-stage6",
@@ -891,11 +922,11 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
       }
     },
     {
-      "record_id": "1ea8fae3-99f7-4dd5-9de7-e3fbb4d69f43",
+      "record_id": "2d4384ae-e500-41f9-bd1b-4e42617bbf6e",
       "record_kind": "ACCEPTANCE",
-      "recorded_at": "2026-12-03T09:46:59.747654+09:00",
+      "recorded_at": "2026-12-03T10:44:04.316995+09:00",
       "evidence_refs": [],
-      "goal_id": "7440539c-ff0e-40a9-9966-bec0e5e6b695",
+      "goal_id": "94866675-cb89-4451-aaf0-b8caef2cb513",
       "source": {
         "kind": "INTERNAL_RECORD",
         "revision": "r03-stage5",
@@ -904,7 +935,7 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
       "acceptance_event": {
         "decisions": [
           {
-            "goal_id": "7440539c-ff0e-40a9-9966-bec0e5e6b695",
+            "goal_id": "94866675-cb89-4451-aaf0-b8caef2cb513",
             "decision": "ACCEPTED"
           }
         ]
@@ -924,13 +955,13 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
 {
   "kind": "WORK_ACCEPT",
   "state": "COMMITTED",
-  "work_id": "79f66f62-10ae-40dd-8bf4-80f612ba303c",
-  "command_id": "f6851a14-491f-498a-9d75-fedfa8d7f849",
-  "evidence_id": "f7bc1986-cf0a-4d69-afaf-011acc806ab0",
-  "confirmed_at": "2026-12-03T09:46:59.747654+09:00",
+  "work_id": "f86b7251-02a2-4a30-84b2-b4d0bf8627e6",
+  "command_id": "02358415-dede-4d62-a29d-4d9ae1e979e8",
+  "evidence_id": "862785a2-b66a-49a9-ba68-cd879931c36e",
+  "confirmed_at": "2026-12-03T10:44:04.316995+09:00",
   "not_accepted": [],
   "accepted_goal_ids": [
-    "7440539c-ff0e-40a9-9966-bec0e5e6b695"
+    "94866675-cb89-4451-aaf0-b8caef2cb513"
   ],
   "selection_change_no": 3
 }
@@ -945,9 +976,9 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
 {
   "items": [
     {
-      "work_id": "79f66f62-10ae-40dd-8bf4-80f612ba303c",
+      "work_id": "f86b7251-02a2-4a30-84b2-b4d0bf8627e6",
       "environment": "MOCK",
-      "created_at": "2026-12-03T09:46:58.895706+09:00",
+      "created_at": "2026-12-03T10:44:03.612063+09:00",
       "summary": {
         "accepted_count": 0,
         "running_count": 0,
@@ -961,7 +992,7 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
           "not_reached": 0
         }
       },
-      "lesson_id": "21005046-d424-4b62-a216-6c3ade6d0131"
+      "lesson_id": "306daa65-1aa2-4900-8d7c-d24191da20d3"
     }
   ]
 }
@@ -969,7 +1000,7 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
 
 ### 19. 접근 철회(진행 중 작업 중단)
 
-`POST /v1/access-contexts/9c881c74-efd9-4774-bc0a-7528d748a6ab/revocations` → **200**
+`POST /v1/access-contexts/a3ef9f6d-6552-4ca6-84ac-ec2a08fbf6eb/revocations` → **200**
 
 요청:
 ```json
@@ -982,64 +1013,64 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
 응답:
 ```json
 {
-  "command_id": "307b406b-abe2-4b35-b4cc-c9956555240a",
+  "command_id": "ca9c5324-abec-4f16-b455-3b64a4941665",
   "kind": "ACCESS_REVOKE",
   "state": "COMMITTED",
-  "confirmed_at": "2026-12-03T09:47:00.347946+09:00",
-  "evidence_id": "c48ef382-336b-4b67-9e06-a17130259fc5",
-  "access_id": "9c881c74-efd9-4774-bc0a-7528d748a6ab",
+  "confirmed_at": "2026-12-03T10:44:04.916338+09:00",
+  "evidence_id": "e5d30caa-27c7-4178-bcb0-662d6bde7579",
+  "access_id": "a3ef9f6d-6552-4ca6-84ac-ec2a08fbf6eb",
   "generation": 1
 }
 ```
 
 ### 20. 레슨 관리 종료 영향 조회(철회 뒤의 현재 범위)
 
-`GET /v1/lessons/21005046-d424-4b62-a216-6c3ade6d0131/deletion-impact` → **200**
+`GET /v1/lessons/306daa65-1aa2-4900-8d7c-d24191da20d3/deletion-impact` → **200**
 
 응답:
 ```json
 {
-  "impact_ref": "dc68d79912b17833cae97f942ae397657a842829ff3cf3fb9fbd60a55e7b0e41",
+  "impact_ref": "20c03d8833655f7f89f2aa54de6c584a55b36107eb1dc6b8edd850890b826453",
   "affected_refs": [
     {
       "kind": "DRAFT",
-      "ref": "75ef03a2-f1a7-4325-b8fa-1c8337632e59",
-      "lesson_id": "21005046-d424-4b62-a216-6c3ade6d0131",
+      "ref": "e1bf1100-703b-4f5c-b8d9-67f868c9b4e3",
+      "lesson_id": "306daa65-1aa2-4900-8d7c-d24191da20d3",
       "generation": 2
     },
     {
       "kind": "GOAL",
-      "ref": "7440539c-ff0e-40a9-9966-bec0e5e6b695",
-      "work_id": "79f66f62-10ae-40dd-8bf4-80f612ba303c"
+      "ref": "94866675-cb89-4451-aaf0-b8caef2cb513",
+      "work_id": "f86b7251-02a2-4a30-84b2-b4d0bf8627e6"
     },
     {
       "kind": "LATEST",
-      "ref": "21005046-d424-4b62-a216-6c3ade6d0131",
+      "ref": "306daa65-1aa2-4900-8d7c-d24191da20d3",
       "revision": 1
     },
     {
       "kind": "WORK",
-      "ref": "79f66f62-10ae-40dd-8bf4-80f612ba303c"
+      "ref": "f86b7251-02a2-4a30-84b2-b4d0bf8627e6"
     }
   ],
   "blockers": [],
   "operation": "LESSON_RETIRE",
   "subject": {
     "kind": "LESSON",
-    "ref": "21005046-d424-4b62-a216-6c3ade6d0131"
+    "ref": "306daa65-1aa2-4900-8d7c-d24191da20d3"
   }
 }
 ```
 
 ### 21. 레슨 관리 종료
 
-`POST /v1/lessons/21005046-d424-4b62-a216-6c3ade6d0131/retirement` → **200**
+`POST /v1/lessons/306daa65-1aa2-4900-8d7c-d24191da20d3/retirement` → **200**
 
 요청:
 ```json
 {
   "request_key": "retire-1",
-  "impact_ref": "dc68d79912b17833cae97f942ae397657a842829ff3cf3fb9fbd60a55e7b0e41",
+  "impact_ref": "20c03d8833655f7f89f2aa54de6c584a55b36107eb1dc6b8edd850890b826453",
   "approved": true,
   "base_revision": 1
 }
@@ -1048,30 +1079,30 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
 응답:
 ```json
 {
-  "command_id": "d8b28540-f870-447b-b097-f0b8e30c98e9",
+  "command_id": "a272f06b-beb1-4eaf-92ba-d99c382b892d",
   "kind": "LESSON_RETIRE",
   "state": "COMMITTED",
-  "confirmed_at": "2026-12-03T09:47:00.456085+09:00",
-  "evidence_id": "4cd14772-2654-44e1-b71a-3c06c1c96446",
-  "lesson_id": "21005046-d424-4b62-a216-6c3ade6d0131"
+  "confirmed_at": "2026-12-03T10:44:05.002831+09:00",
+  "evidence_id": "63fac324-1f05-4d4f-94d5-47b247b72cc3",
+  "lesson_id": "306daa65-1aa2-4900-8d7c-d24191da20d3"
 }
 ```
 
 ### 22. 종료 뒤 상태 확인
 
-`GET /v1/lessons/21005046-d424-4b62-a216-6c3ade6d0131/deletion-impact` → **200**
+`GET /v1/lessons/306daa65-1aa2-4900-8d7c-d24191da20d3/deletion-impact` → **200**
 
 응답:
 ```json
 {
-  "lesson_id": "21005046-d424-4b62-a216-6c3ade6d0131",
+  "lesson_id": "306daa65-1aa2-4900-8d7c-d24191da20d3",
   "lifecycle": "DELETED"
 }
 ```
 
 ### E0. (준비) 다른 레슨의 첫 임시저장
 
-`PUT /v1/lessons/e80ebe19-b4b6-4e34-be18-ee95dc9b287b/draft` → **200**
+`PUT /v1/lessons/9125ed2d-92e7-4b03-b7b6-fbf479fae2fd/draft` → **200**
 
 요청:
 ```json
@@ -1103,21 +1134,21 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
 ```json
 {
   "receipt": {
-    "command_id": "651f5764-dba0-4f29-95f5-5baf5dce2bc9",
+    "command_id": "e7522d52-59a0-4c13-ba33-8ee2074dd8fb",
     "kind": "DRAFT_SAVE",
     "state": "COMMITTED",
-    "confirmed_at": "2026-12-03T09:47:00.570589+09:00",
-    "evidence_id": "13c2eddc-c713-4f19-af24-a8e31cda99dc",
-    "lesson_id": "e80ebe19-b4b6-4e34-be18-ee95dc9b287b",
+    "confirmed_at": "2026-12-03T10:44:05.090222+09:00",
+    "evidence_id": "adc9c4aa-bf8c-4bd8-a448-29c683daf75a",
+    "lesson_id": "9125ed2d-92e7-4b03-b7b6-fbf479fae2fd",
     "draft_generation": 1,
-    "edit_id": "53a5ceed-b38a-4a90-95b3-d48e8a9b286b",
+    "edit_id": "0882266e-066b-45bb-8926-74112030564a",
     "changed": true
   },
   "current_draft": {
-    "lesson_id": "e80ebe19-b4b6-4e34-be18-ee95dc9b287b",
+    "lesson_id": "9125ed2d-92e7-4b03-b7b6-fbf479fae2fd",
     "base_revision": 0,
     "draft_generation": 1,
-    "edit_id": "53a5ceed-b38a-4a90-95b3-d48e8a9b286b",
+    "edit_id": "0882266e-066b-45bb-8926-74112030564a",
     "save_token": "other-1",
     "content": {
       "common": {
@@ -1140,7 +1171,7 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
 
 ### E1. 저장 기준이 바뀐 경우(다른 창에서 이미 저장함)
 
-`PUT /v1/lessons/e80ebe19-b4b6-4e34-be18-ee95dc9b287b/draft` → **409**
+`PUT /v1/lessons/9125ed2d-92e7-4b03-b7b6-fbf479fae2fd/draft` → **409**
 
 오래된 `draft_generation`/`edit_id`로 저장하면 서버의 현재 기준을 그대로 알려 줍니다.
 
@@ -1150,7 +1181,7 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
   "mode": "UPDATE",
   "base_revision": 0,
   "draft_generation": 0,
-  "edit_id": "18e31e80-5709-4816-9fb9-5d5490285ce8",
+  "edit_id": "9c003101-538c-4139-9543-abcf3403d5af",
   "save_token": "x",
   "trigger": "EXPLICIT",
   "content": {
@@ -1178,13 +1209,13 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
   "has_open_draft": true,
   "draft_generation": 1,
   "current_latest_revision": 0,
-  "edit_id": "53a5ceed-b38a-4a90-95b3-d48e8a9b286b"
+  "edit_id": "0882266e-066b-45bb-8926-74112030564a"
 }
 ```
 
 ### E1b. 없는 레슨
 
-`GET /v1/lessons/ac98b4cb-3591-472b-9151-fcc66c7bbc03/draft` → **404**
+`GET /v1/lessons/08e6170d-1fe1-4cbc-96ae-28fb1f76b9d3/draft` → **404**
 
 응답:
 ```json
@@ -1196,7 +1227,7 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
 
 ### E2. 같은 키에 다른 내용
 
-`POST /v1/lessons/21005046-d424-4b62-a216-6c3ade6d0131/latest` → **409**
+`POST /v1/lessons/306daa65-1aa2-4900-8d7c-d24191da20d3/latest` → **409**
 
 요청:
 ```json
@@ -1230,7 +1261,7 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
 
 ### E3. 사용자 헤더가 없는 경우
 
-`GET /v1/works/79f66f62-10ae-40dd-8bf4-80f612ba303c` → **401**
+`GET /v1/works/f86b7251-02a2-4a30-84b2-b4d0bf8627e6` → **401**
 
 응답:
 ```json

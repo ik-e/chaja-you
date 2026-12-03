@@ -226,7 +226,7 @@ class PgLessons:
             raise
         if row["state"] == "reserved":
             return {"command_id": str(row["command_id"]), "state": "RESERVED"}, 202
-        if row["state"] == "expired":
+        if row["state"] == "expired" or row["past_expiry"]:
             return {"state": "EXPIRED", "code": "COMMAND_RECEIPT_EXPIRED"}, 410
         return row["receipt"], 200
 
@@ -308,6 +308,8 @@ class PgLessons:
     def commit_latest(self, owner, lesson_id, body):
         lesson_id = _uuid(lesson_id, "lesson_id")
         mode = body.get("mode") if isinstance(body, dict) else None
+        if not isinstance(mode, str):  # a list or object here is unhashable: refuse it as a bad request, not a crash
+            raise AppError("INVALID_REQUEST", "확정 방식을 확인해 주세요.")
         allowed = {"FROM_DRAFT": {"request_key", "base_revision", "draft_generation", "edit_id", "mode"},
                    "CREATE": {"mode", "request_key", "content"},
                    "UPDATE_CONTENT": {"mode", "request_key", "base_revision", "content",

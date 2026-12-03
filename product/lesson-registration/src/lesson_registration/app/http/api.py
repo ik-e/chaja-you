@@ -13,7 +13,8 @@ from .parsing import invalid, json_object, source_parts
 
 
 def create_app(coordinator, *, owner_resolver=None, dev_owner_header=False,
-               allowed_origins=(), max_body_bytes=16 * 1024 * 1024, lessons=None, lessons_v03=None, works_v03=None, auth_v03=None, result_v03=None, retire_v03=None):
+               allowed_origins=(), max_body_bytes=16 * 1024 * 1024, lessons=None, lessons_v03=None, works_v03=None, auth_v03=None, result_v03=None, retire_v03=None,
+               catalog_v03=None):
     """Create one ASGI app per DB. owner_resolver(Request)->str is trusted sync code.
 
     dev_owner_header explicitly enables X-Mock-Owner on loopback only. It is
@@ -185,5 +186,8 @@ def create_app(coordinator, *, owner_resolver=None, dev_owner_header=False,
     if retire_v03 is not None:  # RB-03 PostgreSQL lesson retirement and revocation (A26, A27, A30)
         from .lessons_v03 import register_retire_routes
         register_retire_routes(app, retire_v03, owner=owner, read_json=body)
+    if catalog_v03 is not None:  # RB-03 platform and goal catalog (A16)
+        from .lessons_v03 import register_catalog_routes
+        register_catalog_routes(app, catalog_v03, owner=owner)
 
     return app
