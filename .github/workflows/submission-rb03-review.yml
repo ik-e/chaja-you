@@ -1,0 +1,43 @@
+name: submission-rb03-review
+on:
+  push:
+    branches: [r01/submission-refresh-rb03-20261203]
+    paths:
+      - 'docs/step*/submission-rb03/**'
+      - 'docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/SUBMISSION-REVIEW-SOURCE-RB03-*.json'
+      - 'tools/check_submission_rb03.py'
+      - 'tools/render_submission_pdfs.py'
+      - '.github/workflows/submission-rb03-review.yml'
+permissions:
+  contents: read
+jobs:
+  render-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check generated sources
+        run: python3 tools/project_docs.py --check
+      - name: Install review-only tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pandoc weasyprint graphviz fonts-noto-cjk poppler-utils python3-bs4 python3-pil python3-jsonschema
+      - name: Validate document content and exact JSON Schema examples
+        run: /usr/bin/python3 tools/check_submission_rb03.py
+      - name: Render six review PDFs and every page preview
+        run: /usr/bin/python3 tools/render_submission_pdfs.py --rb03
+      - uses: actions/upload-artifact@v4
+        with:
+          name: submission-rb03-review-pdf
+          path: submission-rb03-pdf/
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: submission-rb03-review-preview
+          path: submission-rb03-preview/*.png
+          if-no-files-found: error
+          retention-days: 7
