@@ -3,6 +3,7 @@
 import { esc } from "./ui.js";
 import { createWriteStage } from "./write.js";
 import { createReadyStage } from "./ready.js";
+import { createLoginStage } from "./login.js";
 
 const todo = (label, phase) => ({
   mount(body) {
@@ -15,7 +16,7 @@ const todo = (label, phase) => ({
 export const stages = {
   write: createWriteStage(),
   ready: createReadyStage(),
-  login: todo("크몽 로그인", "P3"),
+  login: createLoginStage(),
   review: todo("미리보기·승인", "P4"),
   result: todo("진행·결과", "P5"),
 };

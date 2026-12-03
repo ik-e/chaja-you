@@ -71,6 +71,7 @@ export function createWorkSession(api) {
   return {
     create, open, prepare, retryPending, reload,
     get workId() { return s.workId; },
+    get work() { return s.work; },
     get pending() { return s.pending; },
     goal,
     issues: () => goal()?.issues || [],
