@@ -82,3 +82,45 @@ R03 후속: [R01 결정](../../../docs/human/responses/HRESP-20261125-04_r03-app
 ## 11/25 최신 통합 인수
 
 [팀 최신 체크포인트](team-integration-checkpoint-20261125.json) · [통합 인수 기준](INTEGRATION-INTAKE.md) · [22개 준비 목록](product-gate-readiness-20261125.json). Runtime 30/30·크몽 37/37 동일 고정 조합 독립 CI 통과(skip 0), 전체 제품 0/22. R03 실제 조립, R01 독립 검증·공통 변경 검토·수용 시험 등록 및 판정. R02 실제 실험 설계/비용 검토, R04 실제 UI/숨고 동작 보완. 모든 잔여 공수/가용성 갱신과 공식 제출 확인은 별도.
+
+## 12/3 잠정 통합 대상 및 실행환경 (TASK-058)
+
+현행 승인: [R01 잠정 적용 지시](../../../docs/human/responses/HRESP-20261203-05_provisional-integration-baseline.md), [G-KM-01/CD/KM-T 작업 지시](../../../docs/human/responses/HRESP-20261203-03_kmong-first-registration-work-order.md), [입출력 검증 보완](../../../docs/human/responses/HRESP-20261203-04_io-clarification-and-verification.md). 아래는 **현재 작업에 적용하는 준비 기준**이며 앞의 11/25 계획은 재현/역사 근거다. DEV-BASELINE 및 ENV-01~03, RB-03 d81081486b7f14b277c367d5b1fdac882022b247 유지. R01 승인 잠정 기준이며 직접 IF ACK 및 실제 시험 없이 연결 완료를 주장하지 않는다.
+
+### 코드 조합과 인수
+
+기준 main 관측 `35bc2e767041bc782825bf1a01f76bed850552dd` (12/3). 기존 `r01/product-integration`은 관측 시 main 대비 독자 커밋 0, 384개 뒤처짐. 안전한 fast-forward 계열로 재사용한다. 아래 SHA는 **발견된 후보/비교 근거이지 인수 확정이 아니다**. 이후 owner가 직접 전달한 정확한 SHA를 기존 PLAN/실행 근거에 기록하고 변경 경로·공유 의존성·IF revision·시험을 대조한다. owner별 코드 전체/과거 기획 변경을 무조건 병합하지 않는다.
+
+| 영역 | 관측 기준 | 현재 적용/남은 확인 |
+| --- | --- | --- |
+| R02 PREP | [PR #79](https://github.com/ik-e/chaja-you/pull/79), `46c731a7d07d81472e3d1bed3fbd9dcec35c50b4` | 현행 준비 코드와 필드 오류 수정 후보. 62건 통과는 owner 보고. IF-03/07 및 동일 크몽 profile/fixture 확인 전 연결 확정 금지. |
+| R03 API/Store | main `35bc2e7`, [DEPLOY-PG](../tests/modules/app/DEPLOY-PG.md) | 기존 PostgreSQL 실제 서버/DDL 도구/worker 재사용. 기존 `r03/product-app` HEAD 972f826은 코드 인수 확정으로 간주하지 않는다. |
+| R04 UI | main `35bc2e7`의 `web/` | 기존 UI 재사용; RB-03 신규 API/owner/오류 표시 및 Viewer 계약 연결은 R04 확인. 관측된 `r04/product-web`은 main 조상; 현재 작업 중인 코드 인계 별도. |
+| R05 Runtime | [원격 후보](https://github.com/ik-e/chaja-you/tree/cdaf044604c27256e55b25b2396e4171029322d1/product/lesson-registration/src/lesson_registration/remote) | 실제 remote 파일은 해당 후보, main은 초기 경로. R05 최신 인계 및 IF-05/06/08 확인. |
+| R05 크몽 | [크몽 후보](https://github.com/ik-e/chaja-you/tree/52fe04091c4586f1e9aaa00058849b115bf9a39d/product/lesson-registration/src/lesson_registration/platforms/kmong) | 실제 adapter+합성 사이트 후보; main은 초기 경로. R05 최신 인계 및 IF-04/05/08 확인. |
+| R01 | `composition/`, `fixtures/shared/`, `tests/integration/`, 공통 환경 및 기존 PLAN | 공통 조립·시험·판정만. 다른 owner 내부 구현/DDL은 위임된 책임 유지. |
+
+### 잠정 환경과 연결 구조
+
+- 로컬 통합 우선: Python 3.12, 기존 uv/uv.lock 및 app/remote/verification 그룹, FastAPI/Uvicorn, Playwright 1.57.0/Chromium 재사용. Ubuntu 24.04는 기존 Linux 검증 후보; R03의 Windows 11 등 담당자 로컬 OS를 강제 교체하지 않는다.
+- PG 14.24 + psycopg[binary] 3.2.10은 R02/R03 보고 조합을 오늘 재현 후보로 사용. 공통 lock에는 아직 psycopg 없음. 실제 의존성/DDL 인계 확인 후 R01이 pyproject.toml/uv.lock을 함께 갱신·검증한다. 이 문서만으로 lock 변경 또는 운영 PG 버전 확정 아님.
+- R03 `pg_admin` 빈 DB 적용/check, `pg_serve.build_services/build_app`, 기존 worker를 활용. `pg_serve` 기본 실행은 내부 MOCK 포트 사용이므로 독립 시험에만 인정. `composition/wiring.py` 기존 공통 경계는 이전 계약용이며 RB-03 호환 확인 후 재사용할 부분만 사용. 실제 통합 entry는 명시 registry, 실제 preparer/runtime/executor 및 승인된 판정 구현을 연결하고 누락·오류에 synthetic-success fallback 금지. 합성 모델 응답 및 R05 크몽 합성 사이트만 외부 대역으로 허용한다. 내부 대역이 남으면 L1/L2 또는 부분 연결.
+- 현재 `pg_serve`는 loopback 전용, `X-Mock-Owner`는 합성 UUID, `ws="none"`. 그대로 실제 인증/Viewer 또는 원격 공개 진입점이 되지 않는다. R03/R04/R05의 합의된 RB-03 route/Viewer transport에 따라 같은 origin의 로컬 진입점을 구성. exact origin·source·owner·generation·expiry 검증, grant URL/log/storage 노출 금지, 접근 철회/화면 닫기/정리 분리. 기존 UI의 허용 origin 예외(문자열 null/빈 값 등)는 실제 연동 시 정확 origin 요구와 대조하며 R04가 수정 필요성을 판단한다. 서버 바인딩 제한을 약화해 해결하지 않는다.
+- 설정: `LR_ENVIRONMENT=mock`, `LR_BIND=127.0.0.1`, `LR_DATABASE_URL`은 시험 전용 환경 변수, `LR_PORT`는 충돌 없는 값, worker 주기는 R03 설정. 동일 origin 프록시/정적 UI/WS 경로의 실제 포트는 각 owner 실행 사실 확인 후 고정. 실자격증명·개인자료·운영 DB·실플랫폼 경로 사용 금지. 공유 시험에는 격리된 DB/자료/브라우저 프로필·세션 및 명시 종료/초기화만 사용. 원래 `dev.py serve api`는 replay 서버라 L3 진입점이 아니다.
+- 공통 fixture: R02/R05의 동일 synthetic profile revision, 동일 레슨·이미지·승인 입력 및 기대 접수/실패/응답 유실을 고정. 시간 규격 30~540분/15분 간격은 협의 제안으로 유지; 기존 mock 값과 신규 규격을 섞지 않고 합의된 범위/근거로 필요한 변경만 적용. 프로필 전체의 실플랫폼 최신성 또는 단일/다중 패키지 동등성 미확인.
+
+### 실행 및 검증 순서
+
+1. R01 통합 브랜치 최신 main 기준 준비. owner별 인수 SHA·적용 기준·실행 명령·변경 범위와 기존 직접 ACK 확인. 합의된 부분만 점진 조립. 미합의/미인수는 stub 독립 시험으로 표시하며 HOLD.
+2. 공통 의존성 재현, PG 빈 시험 DB에 R02 관리 DDL 적용 및 pg_admin check/healthz, 시험 DB·자료 reset/종료 확인. 실제 공통 lock/DDL은 합의 및 시험 후 갱신.
+3. R02–R03 실제 PREP/HTTP/DB 연결, 오류·원본 보존. R03–R05 실제 Runtime/Adapter 및 허가/실행/독립 readback/정리 연결. R04 UI·Viewer actual interface 연결. 준비된 접점부터 병행.
+4. 동일 코드·fixture·환경에서 KM-T01 정상 전체 흐름 확인 후 KM-T02~10 실행(기존 순서 자율). CD-02/05/07의 실제 출력·후상태·근거·불변조건을 검증. 미충족 verdict는 FAIL/BLOCKED/NOT_RUN, owner/영향/다음 행동 및 재현 근거를 남긴다. L3는 실제 내부 모듈 전부, CD-01~08 및 관련 직접 ACK 충족·필수 시험 PASS·R01 판정 시만 인정. 기존 SQLite 경합 간헐 실패는 영향 확인 후 판정하며, 기존 검사·독립 회귀·합성 103/103과 실제 PG 통합을 분리.
+5. 로컬 연결 성공 후 Docker 이미지/Compose를 재현 시험; 강사 SSH VM은 환경/권한/격리 확인 후, AWS는 기존 별도 배포 승인 후 검증. 운영 인증·TLS·실제 플랫폼 허용·비용/리소스는 이번 잠정 기준의 확정 사항이 아니다.
+
+### 피드백과 결과 기록
+
+기존 [INTENT-GOV-002](../../../docs/human/INTENT.md#intent-gov-002--근거-기반-피드백-판단-및-선택적-반영)에 따라 실제 코드/합의/재현 결과가 이 기준과 다르면 관련 owner 및 영향 소비자와 조정하고 필요한 변경만 기존 PLAN/실행 기록/공통 lock에 반영한다. 제안 수신과 채택·검증·병합은 별도. 기존 담당자 PLAN과 인계를 재사용하고 새 보고 의무/작업을 배정하지 않는다. R01의 Discord 전달 직접 보고는 확인; 메시지 원문/수신, 최종 인수 SHA, 전체 IF ACK, 실제 실행·L3·Docker·VM·AWS는 미확인. Discord 최신 탭은 이번 확인에 없었으므로 최신 협의는 담당자 보고로 확인한다.
+
+### 12/3 기존 회귀 결함 관측 (환경 준비)
+
+[5755d61의 공통 CI](https://github.com/ik-e/chaja-you/actions/runs/47017846560): 문서 projection 통과, R03 이전 SQLite `test_simultaneous_confirms_with_one_key_create_one_revision_and_one_receipt` 실패(동일 요청에서 `reserved`와 `committed` 응답 불일치). 기존 알려진 간헐 결함과 같은 시험/증상. 원인·현재 PG 경로 영향은 미확정. R03에 기존 TASK-061 범위에서 재현/영향 판단 요청 대상. 정상 통과 재실행만으로 원인 해결 또는 CD-05/08 PASS 처리하지 않는다. SQLite와 현재 PG 실제 실행 시험은 분리하며 기존 회귀 CI는 완화하지 않는다.
