@@ -3,6 +3,10 @@
 2026-12-03 · R01 · TASK-058. **V0.4 합성 보완 후보 / 선택 검증 통과 / 공유 계약 채택 아님**.
 기준 [RB-03 상세 설계](https://github.com/ik-e/chaja-you/blob/d81081486b7f14b277c367d5b1fdac882022b247/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/README.md). [정형 통합 원장](io-supplement-index-v02.json)은 선택 참조·담당자 검토·원본 pin·검증 범위의 단일 진입점이다. 기존 CURRENT, 채택 공통 정책, RB-03 및 승인된 독립 구현 범위를 우선한다.
 
+## 최신 미연결 계약 및 구조 필요성 검토 (V0.1)
+
+[검토 보고서](STRUCTURE-HANDOFF-REVIEW-V01.md) · [미연결 handoff](missing-handoffs-v01.json) · [구조/97 필드 원장](structure-necessity-review-v01.json) · [검증](structure-handoff-validation-v01.json). 8개 의미 경계 보완 후보, 기존 구조 전수 inventory, 11개 명시 reader 공백 및 account restriction writer 누락 확인. 논리 역할 유지, 물리 최소성/실제 권한·동시성·IF 합의 미완료. RB-03 우선; 신규 API/DB 구조/활성 정책 없음.
+
 ## 최신 행동·처리 분기 의미 검토 (V0.2)
 
 [전수 행동 의미 검토](ACTION-BRANCH-REVIEW-V02.md) · [349행 정형 원장](action-branch-review-v02.json) · [검증](action-branch-validation-v02.json). 원본·guard·논리 입출력·상태·기존 계약 참조를 전수 대조하고 행동별 처리/분기 참조 역할을 구분했다. 12개 검토 영역과 미결 경계를 기록; 실제 권한/필드·잠금·후행 상태의 완전 증명과 채택 미완료. 이전 V0.1 행동 추적 및 V0.2 물리 분기 원장 보존.
