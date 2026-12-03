@@ -3,6 +3,10 @@
 2026-12-03 · R01 · TASK-058. **V0.4 합성 보완 후보 / 선택 검증 통과 / 공유 계약 채택 아님**.
 기준 [RB-03 상세 설계](https://github.com/ik-e/chaja-you/blob/d81081486b7f14b277c367d5b1fdac882022b247/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/README.md). [정형 통합 원장](io-supplement-index-v02.json)은 선택 참조·담당자 검토·원본 pin·검증 범위의 단일 진입점이다. 기존 CURRENT, 채택 공통 정책, RB-03 및 승인된 독립 구현 범위를 우선한다.
 
+## 물리 접근 검토 (1차)
+
+[물리 접근 검토](PHYSICAL-ACCESS-REVIEW-V01.md) · [필드 및 처리 경계 원장](physical-access-review-v01.json). 검토용 상한 후보, 실제 SQL/최소성 미확정.
+
 ## 최신 행동 의미 추적 (1차)
 
 [행동 입출력·상태 추적](ACTION-IO-TRACE-V01.md) · [349개 행동 정형 원장](action-io-trace-v01.json) · [검증 결과](action-io-trace-validation-v01.json). 기획/행동의 정확 guard, 논리 operand, 상태, route/contract를 연결. 37개 비직접 참조 분류, 기존 HOLD 유지. 물리 read/write/lock 및 전체 의미 검증, IF 합의는 미완료.
