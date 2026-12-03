@@ -1,72 +1,41 @@
-"""Unit tests verifying Web UI 5-surface component templates and index entrypoint."""
+"""R04 화면(TASK-062) 구조 시험: 5단계 화면 골격과 안전 규칙을 정적으로 확인하고, JS 단위 시험(node)을 실행한다."""
 from pathlib import Path
+import shutil
+import subprocess
 import unittest
 
 WEB_DIR = Path(__file__).resolve().parents[3] / "web"
+JS_TESTS = Path(__file__).resolve().parent / "js"
+STAGES = ["write", "ready", "login", "review", "result"]
 
 
-class TestWebComponents(unittest.TestCase):
-    def test_components_exist_and_contain_required_markup(self):
-        """Verifies that all 5 surface templates exist and have key UI elements."""
-        components_dir = WEB_DIR / "components"
-        self.assertTrue(components_dir.exists())
+class TestShell(unittest.TestCase):
+    def test_five_stage_shell(self):
+        html = (WEB_DIR / "index.html").read_text(encoding="utf-8")
+        for stage in STAGES:
+            self.assertIn(f'id="stage-{stage}"', html)
+            self.assertIn(f'href="#{stage}"', html)
+        self.assertIn("MOCK", html, "모의 환경 표시가 항상 보여야 한다")
+        self.assertIn('type="module"', html)
+        self.assertIn("no-referrer", html)
 
-        # 1. Source Surface
-        source_html = (components_dir / "source.html").read_text(encoding="utf-8")
-        self.assertIn("surface-source", source_html)
-        self.assertIn("btn-create-source", source_html)
-        self.assertIn("source-title", source_html)
+    def test_api_wrapper_safety_rules(self):
+        api = (WEB_DIR / "js" / "api.js").read_text(encoding="utf-8")
+        self.assertIn('cache: "no-store"', api)
+        self.assertIn("X-Mock-Owner", api)
+        self.assertIn('credentials: "omit"', api)
 
-        # 2. Prepare Surface
-        prep_html = (components_dir / "prepare.html").read_text(encoding="utf-8")
-        self.assertIn("surface-prepare", prep_html)
-        self.assertIn("prepare-platform", prep_html)
-        self.assertIn("badge-ready-status", prep_html)
-        self.assertIn("btn-save-prepare", prep_html)
+    def test_no_secret_storage(self):
+        for path in (WEB_DIR / "js").glob("*.js"):
+            text = path.read_text(encoding="utf-8")
+            self.assertNotIn("localStorage", text, f"{path.name}: 영구 저장소 사용 금지")
 
-        # 3. Auth Surface
-        auth_html = (components_dir / "auth.html").read_text(encoding="utf-8")
-        self.assertIn("surface-auth", auth_html)
-        self.assertIn("remote-viewer-frame", auth_html)
-        self.assertIn("viewer-placeholder", auth_html)
-        self.assertIn("btn-auth-open", auth_html)
-        self.assertIn("btn-auth-finish", auth_html)
 
-        # 4. Review Surface
-        review_html = (components_dir / "review.html").read_text(encoding="utf-8")
-        self.assertIn("surface-review", review_html)
-        self.assertIn("btn-submit-start", review_html)
-        self.assertIn("rev-digest", review_html)
-        self.assertIn("승인 후에는 취소, 변경, 롤백이 불가합니다", review_html)
-
-        # 5. Result Surface
-        result_html = (components_dir / "result.html").read_text(encoding="utf-8")
-        self.assertIn("surface-result", result_html)
-        self.assertIn("progress-bar-fill", result_html)
-        self.assertIn("result-box", result_html)
-        self.assertIn("unknown-action-guide", result_html)
-        self.assertIn("result-evidence-json", result_html)
-
-    def test_index_and_app_js(self):
-        """Verifies index.html entrypoint and app.js state machine rules."""
-        index_html = (WEB_DIR / "index.html").read_text(encoding="utf-8")
-        self.assertIn("nav-tabs", index_html)
-        self.assertIn("surface-source", index_html)
-        self.assertIn("surface-result", index_html)
-        self.assertIn("app.js", index_html)
-
-        app_js = (WEB_DIR / "app.js").read_text(encoding="utf-8")
-        self.assertIn("VIEWER_READY", app_js)
-        self.assertIn("VIEWER_DISPOSE", app_js)
-        self.assertIn("no-store", app_js)
-        self.assertIn("X-Mock-Owner", app_js)
-        self.assertIn("/v1/registrations/", app_js)
-        # R05 security requirements
-        self.assertNotIn("?grant=", app_js, "Grant must never be passed in URL query parameter")
-        self.assertIn("expectedViewerOrigin", app_js, "Must validate postMessage origin")
-        self.assertIn("contentWindow", app_js, "Must validate event.source to viewer frame")
-        self.assertIn("auth/finish", app_js, "Must verify H6 finish with server")
-        self.assertIn("disposeViewer", app_js, "Must dispose viewer on navigation/detach")
+@unittest.skipUnless(shutil.which("node"), "node가 없으면 JS 단위 시험을 건너뜀(미실행으로 기록)")
+class TestJsUnits(unittest.TestCase):
+    def test_node_unit_tests(self):
+        proc = subprocess.run(["node", "--test", str(JS_TESTS)], capture_output=True, text=True, timeout=120)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
 
 if __name__ == "__main__":
