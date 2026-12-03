@@ -38,18 +38,26 @@ uv --version
 uv lock --check
 uv sync --locked --all-groups --python 3.12
 uv run --locked --all-groups --python 3.12 python dev.py doctor
-# Existing R03 temporary dependency overlay. The shared dependency lock is unchanged.
-uv run --locked --all-groups --python 3.12 --with 'psycopg[binary]==3.2.10' python -c 'import sys, psycopg; print(sys.version); print("psycopg", psycopg.__version__); assert psycopg.__version__ == "3.2.10"'
-uv run --locked --all-groups --python 3.12 --with 'psycopg[binary]==3.2.10' python tests/modules/app/postgres/run_all.py | tee "$work/results.log"
-# Require every named module to run nonzero tests without skipping; no false green.
+# Use the approved common lock. R03's runner is the source of the current module list.
+uv run --locked --all-groups --python 3.12 python -c 'import sys, psycopg; from psycopg import pq; print(sys.version); print("psycopg", psycopg.__version__, pq.__impl__); assert psycopg.__version__ == "3.2.10" and pq.__impl__ == "binary"'
+uv run --locked --all-groups --python 3.12 python tests/modules/app/postgres/run_all.py | tee "$work/results.log"
+# Distinguish the one owner-declared skip (R02 PR #79 not applied) from unexpected omissions.
 python3 - "$work/results.log" <<'PY'
-import pathlib, re, sys
+import ast, pathlib, re, sys
 log = pathlib.Path(sys.argv[1]).read_text()
-names = "foundation lessons works accept exec result retire agreements http integration deploy".split()
-rows = re.findall(r"^test_(\w+)\s+PASS\s+Ran (\d+) tests? in .*? OK\s+\(", log, re.M)
-assert len(rows) == len(names) and {n for n, _ in rows} == set(names), log
-assert all(int(count) > 0 for _, count in rows), log
-assert re.search(r"^ALL PASS$", log, re.M), log
-print(f"R03 PostgreSQL supporting reproduction: {len(rows)}/{len(names)} modules, {sum(int(c) for _, c in rows)} tests.")
+tree = ast.parse(pathlib.Path('tests/modules/app/postgres/run_all.py').read_text())
+decl = next(n for n in tree.body if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'MODULES' for t in n.targets))
+names = ast.literal_eval(decl.value)
+assert len(names) >= 16 and len(set(names)) == len(names), names
+rows = re.findall(r'^(test_\w+)\s+PASS\s+Ran (\d+) tests? in .*? OK(?: \(skipped=(\d+)\))?\s+\(', log, re.M)
+assert len(rows) == len(names) and {n for n, _, _ in rows} == set(names), log
+assert all(int(count) > 0 for _, count, _ in rows), log
+assert all(not skipped or (n == 'test_r02_adapter' and skipped == '1') for n, _, skipped in rows), log
+assert re.search(r'^ALL PASS$', log, re.M), log
+count = sum(int(c) for _, c, _ in rows)
+skips = sum(int(s or '0') for _, _, s in rows)
+print(f'R03 PG supporting reproduction: {len(rows)}/{len(names)} modules, {count-skips} passed / {count} executions, {skips} skipped.')
+if skips:
+    print('PARTIAL: R02 PR #79 joint HTTP test not exercised; no L2 credit for the skipped case.')
 PY
-echo "Scope: actual PostgreSQL and R03 HTTP with explicit internal MOCK ports; not L3, independent platform readback, or external acceptance."
+echo "Scope: actual PostgreSQL and R03 HTTP; remaining internal MOCK ports and any skipped cases exclude L3 acceptance."
