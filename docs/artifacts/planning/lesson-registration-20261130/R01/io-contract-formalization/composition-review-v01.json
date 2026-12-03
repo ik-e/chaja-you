@@ -1,0 +1,5105 @@
+{
+  "schema_version": 1,
+  "id": "R01-IO-COMPOSITION-V01",
+  "kind": "design_review",
+  "status": "COMPOSITION_REVIEW_CANDIDATE_NOT_SHARED_APPROVAL",
+  "date": "2026-12-03",
+  "owner": "R01",
+  "task_ref": "TASK-058",
+  "base_review": "1009c9e2e2418e8c357d4e0c165efba0c038beab",
+  "base_rb03": "d81081486b7f14b277c367d5b1fdac882022b247",
+  "sources": {
+    "schema": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/internal-io-v01.schema.json",
+      "ref": "1009c9e2e2418e8c357d4e0c165efba0c038beab",
+      "blob": "49ab7c9611f224a78f9b6f00dd4fbf6d19720bf0"
+    },
+    "internal": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/internal-contract-v01.json",
+      "ref": "1009c9e2e2418e8c357d4e0c165efba0c038beab",
+      "blob": "ba7ad8e73c3471db1949a9fe4db137c1bb2ff61f"
+    },
+    "fixtures": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/internal-io-fixtures-v01.json",
+      "ref": "1009c9e2e2418e8c357d4e0c165efba0c038beab",
+      "blob": "5141a1fae6696b36acce231e4cbfb2479fbbf3e7"
+    },
+    "io": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/io-model-v01.json",
+      "ref": "1009c9e2e2418e8c357d4e0c165efba0c038beab",
+      "blob": "d465a16b7b330bbc6caa4d7f4df1f085989cfb33"
+    },
+    "lineage": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/data-lineage-v01.json",
+      "ref": "1009c9e2e2418e8c357d4e0c165efba0c038beab",
+      "blob": "f864f7e4dcb91f878631fd8ff054ad22622704cd"
+    },
+    "contract": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/contract-v03.json",
+      "ref": "d81081486b7f14b277c367d5b1fdac882022b247",
+      "blob": "1e0a129e95b4fcf3caf5c8433143e339503eacd0"
+    },
+    "exchange": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/exchange-v03.json",
+      "ref": "d81081486b7f14b277c367d5b1fdac882022b247",
+      "blob": "69d749e6a46e54244c3461a6e1d8306b81df94b1"
+    },
+    "trace": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/trace-v03.json",
+      "ref": "d81081486b7f14b277c367d5b1fdac882022b247",
+      "blob": "48595615f71a2741699150e180dca4744f90cd99"
+    },
+    "dictionary": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/dictionary-v03.json",
+      "ref": "d81081486b7f14b277c367d5b1fdac882022b247",
+      "blob": "eba33e4c1947bde336f16e3fdfa8d237da88eef1"
+    }
+  },
+  "bridge_method": "producer guarantees + explicit trusted supplementary input and transformation must satisfy consumer preconditions; shape is not proof. Existing shared contracts and LC/common policies prevail. No mandatory new module/table/endpoint.",
+  "coverage": {
+    "routes": [
+      {
+        "id": "W01",
+        "transaction": "TX02A",
+        "existing_input": "WorkCreate",
+        "existing_output": "WorkCommandView"
+      },
+      {
+        "id": "W02",
+        "transaction": "TX02A",
+        "existing_input": "WorkEdit",
+        "existing_output": "WorkCommandView"
+      },
+      {
+        "id": "W03",
+        "transaction": "TX03A",
+        "existing_input": "AuthRequest",
+        "existing_output": "AuthResponse"
+      },
+      {
+        "id": "W04",
+        "transaction": "TX02B",
+        "existing_input": "AcceptRequest",
+        "existing_output": "AcceptanceResult"
+      },
+      {
+        "id": "W05",
+        "transaction": "read",
+        "existing_input": "WorkDetailQuery",
+        "existing_output": "WorkView"
+      },
+      {
+        "id": "W06",
+        "transaction": "read",
+        "existing_input": "WorkPageQuery",
+        "existing_output": "WorkPage"
+      },
+      {
+        "id": "A01",
+        "transaction": "TX01A",
+        "existing_input": "SignupRequest",
+        "existing_output": "AccountView"
+      },
+      {
+        "id": "A02",
+        "transaction": "TX01A",
+        "existing_input": "LoginRequest",
+        "existing_output": "OwnSessionView"
+      },
+      {
+        "id": "A03",
+        "transaction": "TX01A",
+        "existing_input": "RecoveryRequest",
+        "existing_output": "RecoveryView"
+      },
+      {
+        "id": "A04",
+        "transaction": "TX01A",
+        "existing_input": "none",
+        "existing_output": "204"
+      },
+      {
+        "id": "A05",
+        "transaction": "read",
+        "existing_input": "none",
+        "existing_output": "AccountView"
+      },
+      {
+        "id": "A06",
+        "transaction": "TX01A",
+        "existing_input": "SettingsPatch",
+        "existing_output": "SettingsUpdateResult"
+      },
+      {
+        "id": "A07",
+        "transaction": "read",
+        "existing_input": "LessonListQueryV10",
+        "existing_output": "LessonListV10"
+      },
+      {
+        "id": "A09",
+        "transaction": "read",
+        "existing_input": "LessonDetailQuery",
+        "existing_output": "LessonDetail"
+      },
+      {
+        "id": "A10",
+        "transaction": "read",
+        "existing_input": "A10Path",
+        "existing_output": "DraftRead"
+      },
+      {
+        "id": "A11",
+        "transaction": "TX01B",
+        "existing_input": "DraftSave",
+        "existing_output": "DraftSaveResult"
+      },
+      {
+        "id": "A12",
+        "transaction": "TX01B",
+        "existing_input": "LatestCommit",
+        "existing_output": "LatestCommitResult"
+      },
+      {
+        "id": "A13",
+        "transaction": "TX01B",
+        "existing_input": "DraftDiscard",
+        "existing_output": "DraftDiscardResult"
+      },
+      {
+        "id": "A14",
+        "transaction": "TX01B",
+        "existing_input": "MaterialManifest",
+        "existing_output": "MaterialCommandResult"
+      },
+      {
+        "id": "A15",
+        "transaction": "read",
+        "existing_input": "A15Request",
+        "existing_output": "CommandResult"
+      },
+      {
+        "id": "A16",
+        "transaction": "read",
+        "existing_input": "CapabilityQuery",
+        "existing_output": "CapabilityList"
+      },
+      {
+        "id": "A17",
+        "transaction": "read",
+        "existing_input": "PageQuery",
+        "existing_output": "GoalSummary"
+      },
+      {
+        "id": "A18",
+        "transaction": "read",
+        "existing_input": "AppliedQuery",
+        "existing_output": "AppliedProjectionV09"
+      },
+      {
+        "id": "A19",
+        "transaction": "read",
+        "existing_input": "ExternalAccountQuery",
+        "existing_output": "ExternalAccountList"
+      },
+      {
+        "id": "A20",
+        "transaction": "TX03A",
+        "existing_input": "LinkAccountRequest",
+        "existing_output": "LinkAccountResult"
+      },
+      {
+        "id": "A21",
+        "transaction": "TX05A",
+        "existing_input": "ImpactApproval",
+        "existing_output": "AccountUnlinkResult"
+      },
+      {
+        "id": "A22",
+        "transaction": "TX03A/TX04A",
+        "existing_input": "DiscoveryRequest",
+        "existing_output": "DiscoveryResult"
+      },
+      {
+        "id": "A23",
+        "transaction": "TX03A",
+        "existing_input": "TargetLinkRequest",
+        "existing_output": "LinkResult"
+      },
+      {
+        "id": "A24",
+        "transaction": "TX05A",
+        "existing_input": "TargetUnlinkRequest",
+        "existing_output": "TargetUnlinkResult"
+      },
+      {
+        "id": "A25",
+        "transaction": "read",
+        "existing_input": "HistoryQuery",
+        "existing_output": "HistoryView"
+      },
+      {
+        "id": "A26",
+        "transaction": "read",
+        "existing_input": "A26Path",
+        "existing_output": "LessonDeletionView"
+      },
+      {
+        "id": "A27",
+        "transaction": "TX05A",
+        "existing_input": "LessonRetireRequest",
+        "existing_output": "LessonRetireResult"
+      },
+      {
+        "id": "A28",
+        "transaction": "read",
+        "existing_input": "none",
+        "existing_output": "AccountRetireImpactView"
+      },
+      {
+        "id": "A29",
+        "transaction": "TX05A",
+        "existing_input": "ImpactApproval",
+        "existing_output": "AccountRetireResult"
+      },
+      {
+        "id": "A30",
+        "transaction": "TX05A/TX03A",
+        "existing_input": "RevokeRequest",
+        "existing_output": "RevokeResult"
+      },
+      {
+        "id": "A31",
+        "transaction": "read",
+        "existing_input": "A31Path",
+        "existing_output": "ExternalDeleteImpactView"
+      },
+      {
+        "id": "A32",
+        "transaction": "read",
+        "existing_input": "StoredObservationQuery",
+        "existing_output": "ObservationProjection"
+      },
+      {
+        "id": "A33",
+        "transaction": "read",
+        "existing_input": "A33Path",
+        "existing_output": "AccountUnlinkImpactView"
+      },
+      {
+        "id": "A34",
+        "transaction": "read",
+        "existing_input": "A34Path",
+        "existing_output": "TargetUnlinkImpactView"
+      },
+      {
+        "id": "A35",
+        "transaction": "no durable write",
+        "existing_input": "StructureRequest",
+        "existing_output": "StructureResponse"
+      }
+    ],
+    "stories": [
+      {
+        "id": "US01",
+        "route_refs": [
+          "A01"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US02",
+        "route_refs": [
+          "A02"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US03",
+        "route_refs": [
+          "A05",
+          "A06"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US04",
+        "route_refs": [
+          "A03",
+          "A02"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US05",
+        "route_refs": [
+          "A04"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US06",
+        "route_refs": [
+          "A11",
+          "A12",
+          "A14"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US07",
+        "route_refs": [
+          "A07",
+          "A09",
+          "A10",
+          "A18"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US08",
+        "route_refs": [
+          "A09",
+          "A10",
+          "A11",
+          "A07"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US09",
+        "route_refs": [
+          "A14",
+          "A11",
+          "A12",
+          "A15"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US10",
+        "route_refs": [
+          "A11",
+          "A10",
+          "A15"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US11",
+        "route_refs": [
+          "A07",
+          "A10",
+          "A09"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US12",
+        "route_refs": [
+          "A12",
+          "A15"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US13",
+        "route_refs": [
+          "A13",
+          "A10",
+          "A15"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US14",
+        "route_refs": [
+          "A10",
+          "A09",
+          "A11",
+          "A12",
+          "A15",
+          "A13"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US15",
+        "route_refs": [
+          "A16",
+          "W05"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US16",
+        "route_refs": [
+          "A16",
+          "W01",
+          "W02",
+          "W06",
+          "W05",
+          "A22",
+          "A15"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US17",
+        "route_refs": [
+          "W01",
+          "W02",
+          "A12",
+          "A09",
+          "W05",
+          "A15"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US18",
+        "route_refs": [
+          "A35",
+          "W01",
+          "W02",
+          "A11",
+          "W05"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US19",
+        "route_refs": [
+          "W02",
+          "W05",
+          "A15"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US20",
+        "route_refs": [
+          "W02",
+          "A11",
+          "A12",
+          "A15",
+          "A09",
+          "A10",
+          "W05"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US21",
+        "route_refs": [
+          "W02",
+          "W05",
+          "W01",
+          "A15"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US22",
+        "route_refs": [
+          "W03",
+          "W01",
+          "W02",
+          "A15"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US23",
+        "route_refs": [
+          "A19",
+          "A20",
+          "W03",
+          "A15"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US24",
+        "route_refs": [
+          "A22",
+          "W03",
+          "W02",
+          "A15"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US25",
+        "route_refs": [
+          "A23",
+          "A22",
+          "A15",
+          "A18"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US26",
+        "route_refs": [
+          "A22",
+          "W01",
+          "W05",
+          "A11",
+          "A12",
+          "A15"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US27",
+        "route_refs": [
+          "A05",
+          "A06",
+          "W05",
+          "A15"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US28",
+        "route_refs": [
+          "W05",
+          "W01",
+          "W02",
+          "A18",
+          "A05"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US29",
+        "route_refs": [
+          "W02",
+          "W05",
+          "W04",
+          "A15",
+          "A05"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US30",
+        "route_refs": [
+          "W04",
+          "W05",
+          "A15",
+          "A17",
+          "W06"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US31",
+        "route_refs": [
+          "W01",
+          "W02",
+          "W03",
+          "W04",
+          "W05"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US32",
+        "route_refs": [
+          "W01",
+          "W02",
+          "W03",
+          "W04",
+          "W05"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US33",
+        "route_refs": [
+          "A31",
+          "W01",
+          "W02",
+          "W03",
+          "W04",
+          "W05"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US34",
+        "route_refs": [
+          "W01",
+          "W02",
+          "W03",
+          "W04",
+          "W05",
+          "A32"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US35",
+        "route_refs": [
+          "W01",
+          "W02",
+          "W03",
+          "W04",
+          "W05"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US36",
+        "route_refs": [
+          "W04",
+          "W05"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US37",
+        "route_refs": [
+          "W05",
+          "W06",
+          "A17"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US38",
+        "route_refs": [
+          "W05",
+          "A17",
+          "A25",
+          "A32"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US39",
+        "route_refs": [
+          "A17",
+          "A18",
+          "A32"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US40",
+        "route_refs": [
+          "A25",
+          "W05",
+          "A18"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US41",
+        "route_refs": [
+          "W05",
+          "A17",
+          "A25",
+          "A16"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US42",
+        "route_refs": [
+          "W01",
+          "W02",
+          "W03",
+          "W04",
+          "W05",
+          "A25",
+          "A32"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US43",
+        "route_refs": [
+          "W01",
+          "W02",
+          "W04",
+          "W05",
+          "A17"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US44",
+        "route_refs": [
+          "A16",
+          "W05"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US45",
+        "route_refs": [
+          "A26",
+          "A27",
+          "A15",
+          "W05",
+          "W06",
+          "A17",
+          "A25"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US46",
+        "route_refs": [
+          "A19",
+          "A20",
+          "A33",
+          "A21",
+          "A23",
+          "A34",
+          "A24"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US47",
+        "route_refs": [
+          "A28",
+          "A29",
+          "A33",
+          "A21",
+          "A34",
+          "A24"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      },
+      {
+        "id": "US48",
+        "route_refs": [
+          "A30",
+          "W03"
+        ],
+        "scope": "REFERENCE_COVERAGE_ONLY"
+      }
+    ],
+    "actions": [
+      {
+        "id": "A-001",
+        "mode": "HTTP",
+        "api_refs": [
+          "A01"
+        ],
+        "stories": [
+          "US01"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "A-002",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US01"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "A-003",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US01"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "A-004",
+        "mode": "HTTP",
+        "api_refs": [
+          "A02"
+        ],
+        "stories": [
+          "US02",
+          "US04"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "A-005",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US02",
+          "US04"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "A-006",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US02",
+          "US04"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "A-007",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US01",
+          "US02",
+          "US03",
+          "US04"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "A-008",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US01",
+          "US02",
+          "US03",
+          "US07",
+          "US08",
+          "US11",
+          "US13",
+          "US23",
+          "US27",
+          "US37",
+          "US39",
+          "US40"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "A-009",
+        "mode": "HTTP",
+        "api_refs": [
+          "A05"
+        ],
+        "stories": [
+          "US03"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "A-010",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US03"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "A-011",
+        "mode": "HTTP",
+        "api_refs": [
+          "A06"
+        ],
+        "stories": [
+          "US03"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "A-012",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US03"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "A-013",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US03"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "A-014",
+        "mode": "HTTP",
+        "api_refs": [
+          "A03"
+        ],
+        "stories": [
+          "US04"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "A-015",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US04"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "A-016",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US04"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "A-017",
+        "mode": "HTTP",
+        "api_refs": [
+          "A04"
+        ],
+        "stories": [
+          "US05"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "A-018",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US05"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "A-019",
+        "mode": "HTTP",
+        "api_refs": [
+          "A06"
+        ],
+        "stories": [
+          "US27"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "A-020",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US27"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "A-021",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US27"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "N26",
+        "mode": "HTTP",
+        "api_refs": [
+          "A05"
+        ],
+        "stories": [
+          "US27"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "A-101",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US01",
+          "US03",
+          "US04"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "A-102",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US27"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-001",
+        "mode": "LOCAL_EDIT",
+        "api_refs": [
+          "A11",
+          "A12"
+        ],
+        "stories": [
+          "US06",
+          "US18",
+          "US26"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-002",
+        "mode": "LOCAL_AND_UPLOAD",
+        "api_refs": [
+          "A14",
+          "A11"
+        ],
+        "stories": [
+          "US06",
+          "US09"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-004",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US06",
+          "US09"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-005",
+        "mode": "LOCAL_INTENT",
+        "api_refs": [
+          "A14"
+        ],
+        "stories": [
+          "US09"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-006",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US06",
+          "US09"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-007",
+        "mode": "HTTP",
+        "api_refs": [
+          "A07"
+        ],
+        "stories": [
+          "US07",
+          "US08",
+          "US11"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-008",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US07",
+          "US08",
+          "US11"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-009",
+        "mode": "LOCAL_SELECT",
+        "api_refs": [
+          "A09",
+          "A10",
+          "A18"
+        ],
+        "stories": [
+          "US07",
+          "US08",
+          "US11"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-010",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US07",
+          "US08",
+          "US11"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-011",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US07",
+          "US08",
+          "US11"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-012",
+        "mode": "LOCAL_EDIT",
+        "api_refs": [
+          "A11"
+        ],
+        "stories": [
+          "US08"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-013",
+        "mode": "LOCAL_EDIT",
+        "api_refs": [
+          "A11"
+        ],
+        "stories": [
+          "US08"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-014",
+        "mode": "LOCAL_EDIT",
+        "api_refs": [
+          "A11"
+        ],
+        "stories": [
+          "US08"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-015",
+        "mode": "LOCAL_EDIT",
+        "api_refs": [
+          "A11"
+        ],
+        "stories": [
+          "US09"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-016",
+        "mode": "LOCAL_EDIT",
+        "api_refs": [
+          "A11"
+        ],
+        "stories": [
+          "US09"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-017",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US08"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-018",
+        "mode": "HTTP",
+        "api_refs": [
+          "A11"
+        ],
+        "stories": [
+          "US06",
+          "US09",
+          "US10",
+          "US14",
+          "US20"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-019",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US06",
+          "US08",
+          "US09",
+          "US10",
+          "US12",
+          "US14",
+          "US17",
+          "US20",
+          "US26"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-020",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US06",
+          "US10",
+          "US12",
+          "US26"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-021",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US06",
+          "US09",
+          "US10",
+          "US14",
+          "US20"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-022",
+        "mode": "HTTP",
+        "api_refs": [
+          "A12"
+        ],
+        "stories": [
+          "US06",
+          "US09",
+          "US12",
+          "US14",
+          "US17",
+          "US20",
+          "US26"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-023",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US06",
+          "US09",
+          "US12",
+          "US14",
+          "US17",
+          "US20",
+          "US26"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-024",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US06",
+          "US09",
+          "US10",
+          "US12",
+          "US13",
+          "US14",
+          "US17",
+          "US20",
+          "US26"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-025",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US10",
+          "US12",
+          "US13",
+          "US14",
+          "US20"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-026",
+        "mode": "HTTP",
+        "api_refs": [
+          "A10",
+          "A15"
+        ],
+        "stories": [
+          "US10",
+          "US12",
+          "US14",
+          "US20"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-027",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US10",
+          "US12",
+          "US14",
+          "US20"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-028",
+        "mode": "LOCAL_SELECT",
+        "api_refs": [
+          "A09",
+          "A10"
+        ],
+        "stories": [
+          "US11",
+          "US14"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-029",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US09",
+          "US10",
+          "US12"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-030",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US09",
+          "US10",
+          "US12"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-031",
+        "mode": "HTTP",
+        "api_refs": [
+          "A13"
+        ],
+        "stories": [
+          "US13"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-032",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US13"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-033",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US13"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "N01",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US06",
+          "US09"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-101",
+        "mode": "HTTP",
+        "api_refs": [
+          "A07",
+          "A10"
+        ],
+        "stories": [
+          "US11"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-102",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US11"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-103",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US08",
+          "US10"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "C-001",
+        "mode": "HTTP",
+        "api_refs": [
+          "A16"
+        ],
+        "stories": [
+          "US15",
+          "US16"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "C-002",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US15",
+          "US16"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "C-003",
+        "mode": "LOCAL_SELECT",
+        "api_refs": [
+          "W01",
+          "W02"
+        ],
+        "stories": [
+          "US16",
+          "US17",
+          "US21",
+          "US22",
+          "US31",
+          "US32",
+          "US33",
+          "US35",
+          "US43"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "C-004",
+        "mode": "LOCAL_SELECT",
+        "api_refs": [
+          "W01",
+          "W02"
+        ],
+        "stories": [
+          "US16",
+          "US17",
+          "US21",
+          "US22",
+          "US31",
+          "US32",
+          "US33",
+          "US35",
+          "US43"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "C-005",
+        "mode": "LOCAL_SELECT",
+        "api_refs": [
+          "W01",
+          "W02"
+        ],
+        "stories": [
+          "US16",
+          "US17",
+          "US21",
+          "US22",
+          "US31",
+          "US32",
+          "US33",
+          "US35",
+          "US43"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "C-006",
+        "mode": "LOCAL_SELECT",
+        "api_refs": [
+          "W01",
+          "W02"
+        ],
+        "stories": [
+          "US16",
+          "US17",
+          "US21",
+          "US22",
+          "US31",
+          "US32",
+          "US33",
+          "US35",
+          "US43"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "C-007",
+        "mode": "LOCAL_SELECT",
+        "api_refs": [
+          "W01",
+          "W02"
+        ],
+        "stories": [
+          "US16",
+          "US17",
+          "US21",
+          "US22",
+          "US31",
+          "US32",
+          "US33",
+          "US35",
+          "US43"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "C-008",
+        "mode": "LOCAL_OR_HTTP",
+        "api_refs": [
+          "W02",
+          "A15"
+        ],
+        "stories": [
+          "US16"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "C-009",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US16",
+          "US17",
+          "US21",
+          "US22",
+          "US29",
+          "US31",
+          "US32",
+          "US33",
+          "US35",
+          "US43"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "C-010",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US16",
+          "US17",
+          "US21",
+          "US22",
+          "US31",
+          "US32",
+          "US33",
+          "US35",
+          "US43"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "C-011",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US15",
+          "US16",
+          "US44"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "C-012",
+        "mode": "LOCAL_OR_HTTP",
+        "api_refs": [
+          "W02",
+          "A15"
+        ],
+        "stories": [
+          "US16",
+          "US19"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "C-013",
+        "mode": "HTTP",
+        "api_refs": [
+          "W01",
+          "W02",
+          "A15"
+        ],
+        "stories": [
+          "US16",
+          "US17",
+          "US21",
+          "US22",
+          "US29",
+          "US31",
+          "US32",
+          "US33",
+          "US35",
+          "US43"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "C-014",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US16",
+          "US19",
+          "US30"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "C-101",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US15",
+          "US44"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "N22-P",
+        "mode": "CONDITIONAL_INTENT",
+        "api_refs": [
+          "W01",
+          "W02"
+        ],
+        "stories": [
+          "US35"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "N22-R",
+        "mode": "CONDITIONAL_INTENT",
+        "api_refs": [
+          "W01",
+          "W02"
+        ],
+        "stories": [
+          "US35"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "N22-O",
+        "mode": "CONDITIONAL_INTENT",
+        "api_refs": [
+          "W01",
+          "W02"
+        ],
+        "stories": [
+          "US35"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "D-001",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US17",
+          "US18",
+          "US19",
+          "US21",
+          "US28",
+          "US29",
+          "US31",
+          "US32",
+          "US35"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "D-003",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US18"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "D-004",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US17",
+          "US18",
+          "US19",
+          "US21",
+          "US28",
+          "US29",
+          "US31",
+          "US32",
+          "US35"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "D-005",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US17"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "D-006",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US17"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "D-007",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US17",
+          "US18",
+          "US19",
+          "US21",
+          "US28",
+          "US29",
+          "US31",
+          "US32",
+          "US35"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "D-013",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US19"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "D-014",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US19"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "D-015",
+        "mode": "LOCAL_INTENT",
+        "api_refs": [
+          "W02",
+          "W05",
+          "A15"
+        ],
+        "stories": [
+          "US19"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "D-016",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US17"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "D-017",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US19"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "D-018",
+        "mode": "LOCAL_INTENT",
+        "api_refs": [
+          "W02",
+          "W05",
+          "A15"
+        ],
+        "stories": [
+          "US19"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "D-019",
+        "mode": "LOCAL_OR_HTTP",
+        "api_refs": [
+          "W02",
+          "W05"
+        ],
+        "stories": [
+          "US19"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "D-020",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US17",
+          "US18",
+          "US19"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "D-021",
+        "mode": "LOCAL_INTENT",
+        "api_refs": [
+          "A11",
+          "A12",
+          "W02",
+          "A09",
+          "A10",
+          "A15"
+        ],
+        "stories": [
+          "US20"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "D-022",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US20"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "D-024",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US17",
+          "US18",
+          "US19",
+          "US21",
+          "US28",
+          "US29",
+          "US31",
+          "US32",
+          "US35"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "D-025",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US19"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "N02",
+        "mode": "LOCAL_VIEW",
+        "api_refs": [],
+        "stories": [
+          "US18"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "N03",
+        "mode": "LOCAL_EDIT_WITH_EXPLICIT_SCOPED_SAVE",
+        "api_refs": [
+          "A11",
+          "W02"
+        ],
+        "stories": [
+          "US18"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "N04",
+        "mode": "HTTP",
+        "api_refs": [
+          "W02",
+          "W01",
+          "A15"
+        ],
+        "stories": [
+          "US21",
+          "US29"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "D-101",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US17"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "E-001",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US22",
+          "US24",
+          "US34"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "E-002",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US22"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "E-003",
+        "mode": "EXTERNAL_HUMAN",
+        "api_refs": [
+          "W03"
+        ],
+        "stories": [
+          "US22"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "E-004",
+        "mode": "EXTERNAL_FACT_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US22"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "E-005",
+        "mode": "EXTERNAL_HUMAN",
+        "api_refs": [
+          "W03"
+        ],
+        "stories": [
+          "US22"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "E-006",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US22"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "E-007",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US22",
+          "US23",
+          "US24",
+          "US34"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "E-009",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US22",
+          "US23",
+          "US24",
+          "US34"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "E-010",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US22",
+          "US23",
+          "US24",
+          "US34"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "E-011",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US22",
+          "US23",
+          "US24",
+          "US34"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "E-012",
+        "mode": "LOCAL_SELECT",
+        "api_refs": [
+          "W03",
+          "W02"
+        ],
+        "stories": [
+          "US22"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "E-013",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US22",
+          "US30",
+          "US48"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "E-014",
+        "mode": "HTTP",
+        "api_refs": [
+          "A20"
+        ],
+        "stories": [
+          "US23",
+          "US46"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "E-015",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US23",
+          "US46"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "E-016",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US23",
+          "US46"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "E-017",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US23",
+          "US46"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "E-018",
+        "mode": "HTTP",
+        "api_refs": [
+          "A19"
+        ],
+        "stories": [
+          "US23"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "E-019",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US23"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "E-020",
+        "mode": "HOLD_NO_ENDPOINT",
+        "api_refs": [],
+        "stories": [],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "E-021",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US22",
+          "US30",
+          "US48"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "E-022",
+        "mode": "HOLD_INTERNAL",
+        "api_refs": [],
+        "stories": [],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "N06",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US22",
+          "US23",
+          "US24",
+          "US34"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "E-101",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US22",
+          "US23",
+          "US24",
+          "US34"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "N07",
+        "mode": "LOCAL_CONFIRM",
+        "api_refs": [
+          "W03"
+        ],
+        "stories": [
+          "US22"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "F-003",
+        "mode": "EXTERNAL_FACT_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US24"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "F-004",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US24"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "F-005",
+        "mode": "LOCAL_SELECT",
+        "api_refs": [
+          "A22",
+          "W02"
+        ],
+        "stories": [
+          "US24",
+          "US25",
+          "US26"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "F-006",
+        "mode": "LOCAL_INTENT",
+        "api_refs": [
+          "A22",
+          "W02"
+        ],
+        "stories": [
+          "US24",
+          "US25",
+          "US26"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "F-008",
+        "mode": "EXTERNAL_FACT_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US24",
+          "US25",
+          "US26"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "F-009",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US24",
+          "US25",
+          "US26"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "F-010",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US24",
+          "US25",
+          "US26"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "F-011",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US16",
+          "US24",
+          "US25"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "F-012",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US24"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "F-013",
+        "mode": "LOCAL_CONFIRM",
+        "api_refs": [
+          "W02"
+        ],
+        "stories": [
+          "US24"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "F-014",
+        "mode": "HTTP",
+        "api_refs": [
+          "A23"
+        ],
+        "stories": [
+          "US25",
+          "US46"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "F-015",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US25",
+          "US46"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "F-016",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US25",
+          "US46"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "F-017",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US25",
+          "US46"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "F-018",
+        "mode": "LOCAL_EDIT_FROM_OBSERVATION",
+        "api_refs": [
+          "A22",
+          "W05",
+          "A11"
+        ],
+        "stories": [
+          "US26"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "F-019",
+        "mode": "LOCAL_EDIT_FROM_OBSERVATION",
+        "api_refs": [
+          "A22",
+          "W05",
+          "A11"
+        ],
+        "stories": [
+          "US26"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "F-020",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US26"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "F-021",
+        "mode": "LOCAL_CONFIRM",
+        "api_refs": [
+          "A11"
+        ],
+        "stories": [
+          "US26"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "F-023",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US25"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "N08",
+        "mode": "LOCAL_OR_HTTP",
+        "api_refs": [
+          "W02"
+        ],
+        "stories": [
+          "US24"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "N09",
+        "mode": "LOCAL_INTENT",
+        "api_refs": [
+          "A22",
+          "W03"
+        ],
+        "stories": [
+          "US24"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "G-001",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US28",
+          "US29"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "G-002",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US28",
+          "US29"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "G-003",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US27",
+          "US28"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "G-004",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US28"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "G-005",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US27",
+          "US28"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "G-006",
+        "mode": "LOCAL_VIEW",
+        "api_refs": [
+          "W05"
+        ],
+        "stories": [
+          "US27",
+          "US28"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "G-007",
+        "mode": "HTTP",
+        "api_refs": [
+          "W02"
+        ],
+        "stories": [
+          "US29"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "G-008",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US29",
+          "US30",
+          "US31",
+          "US32",
+          "US33",
+          "US35"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "G-009",
+        "mode": "LOCAL_APPROVAL",
+        "api_refs": [
+          "W04"
+        ],
+        "stories": [
+          "US29",
+          "US30",
+          "US31",
+          "US32",
+          "US33",
+          "US35"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "G-010",
+        "mode": "LOCAL_APPROVAL",
+        "api_refs": [
+          "W04"
+        ],
+        "stories": [
+          "US29",
+          "US30",
+          "US31",
+          "US32",
+          "US33",
+          "US35"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "G-011",
+        "mode": "LOCAL_OR_HTTP",
+        "api_refs": [
+          "W02"
+        ],
+        "stories": [
+          "US29"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "G-012",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US29",
+          "US30",
+          "US31",
+          "US32",
+          "US33",
+          "US35"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "G-013",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US27",
+          "US28"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "G-014",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US29",
+          "US30",
+          "US33"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "G-015",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US30",
+          "US34",
+          "US35"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "G-016",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US30",
+          "US31",
+          "US32",
+          "US33",
+          "US34",
+          "US35",
+          "US36",
+          "US43"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "G-017",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US30",
+          "US31",
+          "US32",
+          "US33",
+          "US34",
+          "US35",
+          "US36",
+          "US43"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "G-018",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US30"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "G-019",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US29"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "G-021",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US30",
+          "US31",
+          "US32",
+          "US33",
+          "US34",
+          "US35",
+          "US36",
+          "US43"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "G-022",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US30",
+          "US31",
+          "US32",
+          "US33",
+          "US34",
+          "US35",
+          "US36",
+          "US43"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "G-023",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US14",
+          "US30"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "G-024",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US14",
+          "US30"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "G-101",
+        "mode": "HTTP",
+        "api_refs": [
+          "W04",
+          "A15"
+        ],
+        "stories": [
+          "US30",
+          "US31",
+          "US32",
+          "US33",
+          "US34",
+          "US35",
+          "US36",
+          "US43"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "N10",
+        "mode": "HOLD_NO_ENDPOINT",
+        "api_refs": [],
+        "stories": [],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "N11",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US29"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "H-001",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US30",
+          "US31",
+          "US32",
+          "US33",
+          "US34",
+          "US35",
+          "US36"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "H-002",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31",
+          "US32",
+          "US33",
+          "US35",
+          "US36"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "H-003",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31",
+          "US32"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "H-004",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31",
+          "US32"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "H-005",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31",
+          "US35"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "H-006",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "H-007",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31",
+          "US32",
+          "US35"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "H-008",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31",
+          "US32"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "H-009",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "H-010",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US32"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "H-011",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US33"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "H-012",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31",
+          "US32",
+          "US33",
+          "US35",
+          "US36"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "H-013",
+        "mode": "EXTERNAL_HUMAN",
+        "api_refs": [
+          "W04",
+          "W05"
+        ],
+        "stories": [
+          "US31",
+          "US32",
+          "US33",
+          "US35",
+          "US36"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "H-014",
+        "mode": "EXTERNAL_FACT_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31",
+          "US32"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "H-015",
+        "mode": "EXTERNAL_FACT_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "H-016",
+        "mode": "EXTERNAL_FACT_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "H-017",
+        "mode": "EXTERNAL_FACT_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31",
+          "US32",
+          "US35"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "H-018",
+        "mode": "EXTERNAL_FACT_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31",
+          "US32"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "H-019",
+        "mode": "EXTERNAL_FACT_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US38"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "H-020",
+        "mode": "EXTERNAL_FACT_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US38"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "H-021",
+        "mode": "EXTERNAL_FACT_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31",
+          "US32",
+          "US35"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "H-022",
+        "mode": "EXTERNAL_FACT_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31",
+          "US32",
+          "US35"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "H-023",
+        "mode": "EXTERNAL_FACT_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US32"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "H-024",
+        "mode": "EXTERNAL_FACT_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US33"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "H-025",
+        "mode": "EXTERNAL_FACT_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US38"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "H-026",
+        "mode": "EXTERNAL_FACT_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31",
+          "US32"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "H-027",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31",
+          "US38"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "H-028",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31",
+          "US41"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "H-029",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31",
+          "US38"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "N20-S",
+        "mode": "CONDITIONAL_INTENT",
+        "api_refs": [
+          "W01",
+          "W02",
+          "W04"
+        ],
+        "stories": [
+          "US35"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "N21",
+        "mode": "CONDITIONAL_INTENT",
+        "api_refs": [
+          "W01",
+          "W02",
+          "W04"
+        ],
+        "stories": [
+          "US35"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "M-001",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US35"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "M-002",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US35"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "I-001",
+        "mode": "HTTP_EXPLICIT_READ",
+        "api_refs": [
+          "W01",
+          "W04"
+        ],
+        "stories": [
+          "US34"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "I-002",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US24",
+          "US25",
+          "US26",
+          "US34",
+          "US35",
+          "US42"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "I-003",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US34",
+          "US35",
+          "US38",
+          "US42"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "I-005",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US34",
+          "US35",
+          "US38",
+          "US42"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "I-006",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US33",
+          "US34",
+          "US35",
+          "US38",
+          "US39",
+          "US42"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "I-007",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US33",
+          "US34",
+          "US35",
+          "US38",
+          "US39",
+          "US42"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "I-014",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31",
+          "US32",
+          "US38"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "I-017",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31",
+          "US32",
+          "US33",
+          "US35",
+          "US36",
+          "US38",
+          "US42"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "I-018",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US33",
+          "US34",
+          "US35",
+          "US38",
+          "US39",
+          "US42"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "I-019",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31",
+          "US32",
+          "US33",
+          "US34",
+          "US35",
+          "US36",
+          "US38",
+          "US41",
+          "US48"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "I-020",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "I-021",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US39"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "I-023",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US33",
+          "US39",
+          "US45",
+          "US46"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "I-024",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US39"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "I-025",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US28",
+          "US39"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "I-026",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US34"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "I-027",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US24",
+          "US34",
+          "US39",
+          "US42"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "N12",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31",
+          "US32",
+          "US33",
+          "US34",
+          "US35",
+          "US36",
+          "US38",
+          "US41",
+          "US42",
+          "US48"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "I-101",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US34"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "I-102",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31",
+          "US32",
+          "US33",
+          "US35",
+          "US36",
+          "US38",
+          "US42"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "I-103",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US38"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "N20-Q",
+        "mode": "CONDITIONAL_INTENT",
+        "api_refs": [
+          "W01",
+          "W04"
+        ],
+        "stories": [
+          "US35"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "J-001",
+        "mode": "HTTP",
+        "api_refs": [
+          "W05",
+          "A17",
+          "W06"
+        ],
+        "stories": [
+          "US37"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "J-002",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US37"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "J-003",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US37",
+          "US38",
+          "US40"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "J-004",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31",
+          "US32",
+          "US33",
+          "US34",
+          "US35",
+          "US36",
+          "US38",
+          "US41",
+          "US48"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "J-005",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31",
+          "US38",
+          "US41",
+          "US42"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "J-006",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31",
+          "US38",
+          "US41",
+          "US42"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "J-007",
+        "mode": "LOCAL_VIEW",
+        "api_refs": [
+          "W05",
+          "A17"
+        ],
+        "stories": [
+          "US31",
+          "US38",
+          "US41",
+          "US42"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "J-008",
+        "mode": "HTTP",
+        "api_refs": [
+          "A25"
+        ],
+        "stories": [
+          "US40"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "J-009",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US40"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "J-010",
+        "mode": "HTTP",
+        "api_refs": [
+          "A18",
+          "A17"
+        ],
+        "stories": [
+          "US39"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "J-011",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US39"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "J-012",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US41",
+          "US44"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "J-013",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US41",
+          "US44"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "J-014",
+        "mode": "LOCAL_VIEW",
+        "api_refs": [
+          "W05",
+          "A25"
+        ],
+        "stories": [
+          "US41",
+          "US44"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "J-017",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US42"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "J-018",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US41",
+          "US43"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "J-019",
+        "mode": "HTTP",
+        "api_refs": [
+          "W01",
+          "W02",
+          "W04"
+        ],
+        "stories": [
+          "US43"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "J-020",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US43"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "J-021",
+        "mode": "HOLD_INTERNAL",
+        "api_refs": [],
+        "stories": [],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "J-022",
+        "mode": "HOLD_INTERNAL",
+        "api_refs": [],
+        "stories": [],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "J-023",
+        "mode": "HOLD_INTERNAL",
+        "api_refs": [],
+        "stories": [],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "J-025",
+        "mode": "HOLD_INTERNAL",
+        "api_refs": [],
+        "stories": [],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "N13",
+        "mode": "LOCAL_VIEW",
+        "api_refs": [
+          "A25",
+          "W05"
+        ],
+        "stories": [
+          "US38",
+          "US40"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "N14",
+        "mode": "LOCAL_LINK",
+        "api_refs": [
+          "W05",
+          "A25"
+        ],
+        "stories": [
+          "US38",
+          "US40"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "N15",
+        "mode": "LOCAL_SELECT",
+        "api_refs": [
+          "W01",
+          "W02"
+        ],
+        "stories": [
+          "US43"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "N23",
+        "mode": "HTTP_OR_VIEW",
+        "api_refs": [
+          "A16",
+          "W05"
+        ],
+        "stories": [
+          "US15",
+          "US41",
+          "US44"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "M-003",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US15",
+          "US41",
+          "US44"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-001",
+        "mode": "HTTP",
+        "api_refs": [
+          "A26",
+          "A27"
+        ],
+        "stories": [
+          "US45"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-002",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US45"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-003",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US45"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-004",
+        "mode": "LOCAL_CONFIRM",
+        "api_refs": [
+          "A26",
+          "A27"
+        ],
+        "stories": [
+          "US45"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-005",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US45"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-006",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US45",
+          "US47"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-007",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US45",
+          "US47"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-008",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US45",
+          "US47"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-009",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US45",
+          "US47"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-010",
+        "mode": "HTTP",
+        "api_refs": [
+          "A33",
+          "A21"
+        ],
+        "stories": [
+          "US46",
+          "US47"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-011",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US46",
+          "US47"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-012",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US46",
+          "US47"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-013",
+        "mode": "HTTP",
+        "api_refs": [
+          "A34",
+          "A24"
+        ],
+        "stories": [
+          "US46",
+          "US47"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-014",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US46",
+          "US47"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-015",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US46",
+          "US47"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-016",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US46",
+          "US47"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-017",
+        "mode": "HTTP",
+        "api_refs": [
+          "A20",
+          "A23"
+        ],
+        "stories": [
+          "US46"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-018",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US46"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-019",
+        "mode": "HTTP",
+        "api_refs": [
+          "A28",
+          "A29"
+        ],
+        "stories": [
+          "US47"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-020",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US47"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-021",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US47"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-022",
+        "mode": "LOCAL_CONFIRM",
+        "api_refs": [
+          "A28",
+          "A29"
+        ],
+        "stories": [
+          "US47"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-023",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US47"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-024",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US45",
+          "US47"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-025",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US45",
+          "US47"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-026",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US47"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-027",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US47"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-028",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US47"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-029",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US47"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-030",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US22",
+          "US46",
+          "US47",
+          "US48"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-031",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US22",
+          "US46",
+          "US47",
+          "US48"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-032",
+        "mode": "HOLD_INTERNAL",
+        "api_refs": [],
+        "stories": [
+          "US48"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-033",
+        "mode": "EXTERNAL_FACT_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US48"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-034",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US05",
+          "US22",
+          "US46",
+          "US47",
+          "US48"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-035",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US05",
+          "US22",
+          "US46",
+          "US47",
+          "US48"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-037",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US45",
+          "US47"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-038",
+        "mode": "HOLD_INTERNAL",
+        "api_refs": [],
+        "stories": [],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-039",
+        "mode": "HOLD_INTERNAL",
+        "api_refs": [],
+        "stories": [],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-040",
+        "mode": "HOLD_INTERNAL",
+        "api_refs": [],
+        "stories": [],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-043",
+        "mode": "HOLD_INTERNAL",
+        "api_refs": [],
+        "stories": [],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-044",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US45",
+          "US47"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-101",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US45",
+          "US47"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "K-102",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US45",
+          "US47"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "N16",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US47"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "N17",
+        "mode": "HTTP",
+        "api_refs": [
+          "A30"
+        ],
+        "stories": [
+          "US48"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "N18",
+        "mode": "HOLD_INTERNAL",
+        "api_refs": [],
+        "stories": [
+          "US05"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "N19",
+        "mode": "HOLD_INTERNAL",
+        "api_refs": [],
+        "stories": [],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "L-001",
+        "mode": "HOLD_NO_ENDPOINT",
+        "api_refs": [],
+        "stories": [],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "L-002",
+        "mode": "HOLD_INTERNAL",
+        "api_refs": [],
+        "stories": [],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "L-003",
+        "mode": "HOLD_INTERNAL",
+        "api_refs": [],
+        "stories": [],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "L-004",
+        "mode": "HOLD_NO_ENDPOINT",
+        "api_refs": [],
+        "stories": [],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "L-005",
+        "mode": "HOLD_INTERNAL",
+        "api_refs": [],
+        "stories": [],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "L-006",
+        "mode": "HOLD_INTERNAL",
+        "api_refs": [],
+        "stories": [],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "L-007",
+        "mode": "HOLD_INTERNAL",
+        "api_refs": [],
+        "stories": [],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "L-008",
+        "mode": "HOLD_NO_ENDPOINT",
+        "api_refs": [],
+        "stories": [],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "L-009",
+        "mode": "HOLD_INTERNAL",
+        "api_refs": [],
+        "stories": [],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "L-010",
+        "mode": "HOLD_INTERNAL",
+        "api_refs": [],
+        "stories": [],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "N24",
+        "mode": "HOLD_NO_ENDPOINT",
+        "api_refs": [],
+        "stories": [],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "N25",
+        "mode": "HOLD_NO_ENDPOINT",
+        "api_refs": [],
+        "stories": [],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-104",
+        "mode": "LOCAL_RECOVERY_CONDITIONAL_NO_SERVER_ENDPOINT",
+        "api_refs": [],
+        "stories": [],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-105",
+        "mode": "EXCLUDED",
+        "api_refs": [],
+        "stories": [],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "D-002",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US17",
+          "US18",
+          "US19",
+          "US21",
+          "US28",
+          "US29",
+          "US31",
+          "US32",
+          "US35"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "B-003",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US06",
+          "US18",
+          "US26"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "F-022",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US26"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "D-008",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US17"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "D-009",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US17"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "D-010",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US17"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "D-011",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US17"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "D-012",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US17"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "D-023",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US17",
+          "US18",
+          "US19"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "G-020",
+        "mode": "LOCAL_APPROVAL",
+        "api_refs": [
+          "W04"
+        ],
+        "stories": [
+          "US29"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "F-001",
+        "mode": "HTTP",
+        "api_refs": [
+          "A22"
+        ],
+        "stories": [
+          "US24"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "J-015",
+        "mode": "HTTP_NEW_EXPLICIT_READ",
+        "api_refs": [
+          "W01",
+          "W04"
+        ],
+        "stories": [
+          "US42"
+        ],
+        "status": "ROUTE_REFERENCE_ONLY"
+      },
+      {
+        "id": "F-002",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US24"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "F-007",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US24",
+          "US25",
+          "US26"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "I-004",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US34"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "J-016",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US42"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "I-008",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US34",
+          "US38",
+          "US39"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "I-010",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US34",
+          "US38",
+          "US39"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "I-011",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US34",
+          "US38",
+          "US39"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "I-012",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US34",
+          "US38",
+          "US39"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "I-013",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US34",
+          "US38",
+          "US39"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "I-009",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31",
+          "US32",
+          "US33",
+          "US38"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "I-015",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31",
+          "US32",
+          "US33",
+          "US38"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "I-016",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31",
+          "US32",
+          "US33",
+          "US38"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "XQ06-01",
+        "mode": "EXTERNAL_FACT_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US35"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "XQ06-02",
+        "mode": "EXTERNAL_FACT_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US35"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "XQ06-03",
+        "mode": "EXTERNAL_FACT_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US31"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "XQ06-04",
+        "mode": "EXTERNAL_FACT_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US35"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "W05-Q01",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US34",
+          "US35"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "W05-Q02",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US35"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "W05-Q03",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US35"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "W05-Q04",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US35"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "W05-Q05",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US13",
+          "US14",
+          "US45",
+          "US46",
+          "US47"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "W05-Q06",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US13",
+          "US14",
+          "US45",
+          "US46",
+          "US47"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      },
+      {
+        "id": "W05-Q07",
+        "mode": "INTERNAL_PROCESS_NOT_CLIENT_API",
+        "api_refs": [],
+        "stories": [
+          "US10",
+          "US12",
+          "US13",
+          "US14",
+          "US30",
+          "US45",
+          "US46",
+          "US47"
+        ],
+        "status": "NON_HTTP_OR_HOLD_REFERENCE_ONLY"
+      }
+    ],
+    "components": [
+      "AC01",
+      "AC02",
+      "AC03",
+      "AC04",
+      "AC05",
+      "AC06",
+      "AC07",
+      "AC08",
+      "AC09",
+      "AC10",
+      "AC11"
+    ],
+    "transactions": [
+      "TX01A",
+      "TX01B",
+      "TX02A",
+      "TX02B",
+      "TX03A",
+      "TX04A",
+      "TX05A"
+    ],
+    "fields": [
+      "accounts.account_id",
+      "accounts.issuer",
+      "accounts.subject",
+      "accounts.lifecycle",
+      "accounts.settings",
+      "accounts.created_at",
+      "lessons.lesson_id",
+      "lessons.owner_id",
+      "lessons.lifecycle",
+      "lessons.copies",
+      "lessons.draft_generation",
+      "lessons.last_save_token",
+      "lessons.latest_change_no",
+      "lessons.shared_target_links",
+      "lessons.updated_at",
+      "materials.material_id",
+      "materials.owner_id",
+      "materials.blob_ref",
+      "materials.digest",
+      "materials.media_type",
+      "materials.size_bytes",
+      "materials.media_meta",
+      "materials.storage_state",
+      "materials.cleanup",
+      "materials.created_at",
+      "external_accounts.external_account_id",
+      "external_accounts.owner_id",
+      "external_accounts.platform_id",
+      "external_accounts.environment",
+      "external_accounts.identity_namespace",
+      "external_accounts.native_account_key",
+      "external_accounts.link_state",
+      "external_accounts.identity_evidence_id",
+      "external_accounts.access_restriction",
+      "external_accounts.updated_at",
+      "external_targets.target_id",
+      "external_targets.owner_id",
+      "external_targets.external_account_id",
+      "external_targets.kind",
+      "external_targets.identity_namespace",
+      "external_targets.native_object_key",
+      "external_targets.parent_target_id",
+      "external_targets.management_scope",
+      "external_targets.lesson_id",
+      "external_targets.binding_token",
+      "external_targets.identity_evidence_id",
+      "works.work_id",
+      "works.owner_id",
+      "works.lesson_id",
+      "works.environment",
+      "works.selection_change_no",
+      "works.created_at",
+      "works.accepted_at",
+      "works.selection",
+      "works.preparation",
+      "works.accepted_inputs",
+      "works.current_state",
+      "works.updated_at",
+      "access_contexts.access_id",
+      "access_contexts.owner_id",
+      "access_contexts.platform_id",
+      "access_contexts.environment",
+      "access_contexts.context_key",
+      "access_contexts.generation",
+      "access_contexts.expected_account_id",
+      "access_contexts.verified_account_id",
+      "access_contexts.scope",
+      "access_contexts.session_usage",
+      "access_contexts.expires_at",
+      "access_contexts.blocked_at",
+      "access_contexts.cleanup_state",
+      "access_contexts.cleanup_evidence_id",
+      "command_records.command_id",
+      "command_records.owner_id",
+      "command_records.command_kind",
+      "command_records.request_key",
+      "command_records.request_digest",
+      "command_records.state",
+      "command_records.target_scope",
+      "command_records.receipt",
+      "command_records.created_at",
+      "command_records.confirmed_at",
+      "command_records.expires_at",
+      "history.record_id",
+      "history.scope_kind",
+      "history.owner_ref",
+      "history.record_kind",
+      "history.occurred_at",
+      "history.recorded_at",
+      "history.source",
+      "history.scope",
+      "history.correlation",
+      "history.facts",
+      "history.proof_ids",
+      "history.retention_class",
+      "history.retention_policy_ref",
+      "history.retention_until"
+    ]
+  },
+  "bridges": [
+    {
+      "id": "C01",
+      "edge": "I1→I2",
+      "carrier": "I1Response.RESOLVED.bundle → I2Request.rule",
+      "obligation": "I1 lookup key/profile/capability must match exact selection; UNRESOLVED -> existing W01/W02 held issue, never invent rule. Known HOLD not eligible.",
+      "status": "CONDITIONAL",
+      "authority": "U09-01 EX-03"
+    },
+    {
+      "id": "C02",
+      "edge": "A12/A09→I2",
+      "carrier": "latest commit receipt + separately current LatestContent → LatestSource",
+      "obligation": "Receipt is historical, not body; exact owner, relevant basis and rule, material rights. If unrelated revision changed preserve original locator only on trusted equivalence.",
+      "status": "REPAIR_CHECKER",
+      "authority": "U09-04 U09-05"
+    },
+    {
+      "id": "C03",
+      "edge": "I2→Review→W04",
+      "carrier": "PreparedValues + existing rule/effect/impact/consent/current answer context → Store_preparation → ReviewView → explicit AcceptRequest",
+      "obligation": "AC03/04/05/06 assemble and AC07 fences candidate; map latest_basis→i2_basis, preserve values/origins, effect plan/impact/consents and qualified rights; optional review not another persisted copy. Live approval digest server-derived.",
+      "status": "EXPLICIT_BRIDGE_REQUIRED",
+      "authority": "U09-02 U09-05 U10-01 U10-02 U10-03"
+    },
+    {
+      "id": "C04",
+      "edge": "W04→I4",
+      "carrier": "AcceptanceResult + exact committed accepted snapshot, live permission and dispatch fence → I4Request",
+      "obligation": "Receipt partition alone not accepted payload or actual attempt. Exact accepted keys, frozen source/plan; load once by trusted scope, no LATEST rebase. Current access and one-shot egress gate.",
+      "status": "CONDITIONAL_ACTUAL_HOLD",
+      "authority": "U10-03 U10-05 U11-02"
+    },
+    {
+      "id": "C05",
+      "edge": "I4→I5",
+      "carrier": "EvidenceCandidate + exact occurrence/scope/query/attempt + independent qualification → trusted history refs → I5Request",
+      "obligation": "AC06 qualifies, AC03/07 records existing scoped evidence (may be in same TX with decision if refs resolvable and atomic). No candidate self-certification; no raw body; missing proof stays unknown. No mandatory new persistent evidence stage/table.",
+      "status": "EXPLICIT_BRIDGE_REQUIRED",
+      "authority": "U11-04 U11-05 U12 U14"
+    },
+    {
+      "id": "C06",
+      "edge": "I5→TX04A",
+      "carrier": "I5Response.PROPOSED + exact original input/current prior/evidence/binding → SettlementTxRequest",
+      "obligation": "Scope/effects proof and current binding/claim rechecked under lock; partial facts only exact anchor; known terminal immutable, original UNKNOWN amendment only. Candidate does not authorize writes.",
+      "status": "CONDITIONAL",
+      "authority": "U12 TX04A"
+    },
+    {
+      "id": "C07",
+      "edge": "A11→A15",
+      "carrier": "exact save_token→A15Request(kind,request_key), receipt vs current projection",
+      "obligation": "Replay before stale; same key other digest conflict; 404/410/timeout not no commit; current DRAFT separately, no other copy change.",
+      "status": "CONDITIONAL",
+      "authority": "U05 RB-R03-001 TX01B"
+    },
+    {
+      "id": "C08",
+      "edge": "I3→I4",
+      "carrier": "AuthView / runtime candidate + exact qualified current permission→AccessBasis",
+      "obligation": "Authenticated/linked/session usable not management authority. Same owner/platform/env/account/target/generation/expiry/permission. Status or replay no grant; no fake public session.",
+      "status": "CONDITIONAL_ACTUAL_HOLD",
+      "authority": "U06-03 U06-06 U11-01"
+    },
+    {
+      "id": "C09",
+      "edge": "A27→W04",
+      "carrier": "exact retirement reservation/lifecycle/impact→admission fence",
+      "obligation": "Shared canonical and owner locks; retire-first blocks ordinary new work, admission-first preserves frozen work and re-evaluates exact impact. Actual loss independently blocks. No blanket purge.",
+      "status": "CONDITIONAL",
+      "authority": "LC-02 LC-03 RC-01 RC-02"
+    },
+    {
+      "id": "C10",
+      "edge": "S-FENCE→I4",
+      "carrier": "fresh CONSUMED vs ALREADY_CONSUMED historical + live runtime gate",
+      "obligation": "Only newly committed consume plus current exclusive gate permits possible single actual boundary. Lost response or consumed state no new send; unknown claim protected.",
+      "status": "REPAIR_CANDIDATE_ACTUAL_HOLD",
+      "authority": "U11-02"
+    },
+    {
+      "id": "C11",
+      "edge": "I4 mutation→necessary verification READ",
+      "carrier": "same frozen mutation goal + distinct read dispatch + exact STATUS/EFFECT query",
+      "obligation": "No fake accepted READ, no write attempt change, not after ENDED except explicit new work. New logical variant only; no new endpoint/service.",
+      "status": "REPAIR_CANDIDATE_ACTUAL_HOLD",
+      "authority": "U11-04"
+    },
+    {
+      "id": "C12",
+      "edge": "A22→I4 discovery",
+      "carrier": "existing DiscoveryRequest single query and applicable support-read rule/authority",
+      "obligation": "Standalone allowed without work or link; protected exact account/target query proof or verified public allowance. Qualification then scoped existing DiscoveryView. No duplicate query and no auto link.",
+      "status": "REPAIR_CANDIDATE_ACTUAL_HOLD",
+      "authority": "U07-02"
+    },
+    {
+      "id": "C13",
+      "edge": "S-READ→UI",
+      "carrier": "existing stored projection/error + exact owner and state",
+      "obligation": "No external query, new grant or state change; separate historical receipt/current facts, no false success or absent result.",
+      "status": "CONDITIONAL",
+      "authority": "U06-06 U12 U14"
+    },
+    {
+      "id": "C14",
+      "edge": "I2→I4 material",
+      "carrier": "exact typed frozen value/provenance + referenced immutable bytes/verified representation and rights",
+      "obligation": "Actual provider representation derivable only from verified pinned rules; if required derivative not proven, affected approval/execution held; no new material copy solely for bridge.",
+      "status": "OWNER_PROOF_PENDING",
+      "authority": "U09-02 U10-02 U11-02"
+    },
+    {
+      "id": "C15",
+      "edge": "I5→APPLIED",
+      "carrier": "qualified exact observation + newer order/current binding → selected patch",
+      "obligation": "No desired→observed copy, no other target/path/lesson propagation. Retired historical only; claim release independently proven.",
+      "status": "CONDITIONAL",
+      "authority": "U12 TX04A LC-03"
+    },
+    {
+      "id": "C16",
+      "edge": "I3/A30→cleanup",
+      "carrier": "exact current access fence→pending cleanup→actual disposal proof",
+      "obligation": "Runtime or authorized safety request via AC03/07; W03 prestart command only. Cleanup may be required before session acquired; no actual proof from logical block. Actual internal runtime event boundary owner review.",
+      "status": "OWNER_PROOF_PENDING",
+      "authority": "U06-05 TX05A CP-14"
+    }
+  ],
+  "findings": [
+    {
+      "id": "G-C01",
+      "classification": "CONFIRMED_CANDIDATE_OMISSION",
+      "scope": "I4 mutation verification read",
+      "finding": "v01 I4Request only ACCEPTED_READ, semantic checker requires selection.operation READ; U11-04 explicitly permits necessary READ after mutation.",
+      "disposition": "v02 VERIFICATION_READ request/result; exact prior mutation/READ dispatch guards, no new HTTP.",
+      "fixture_refs": [
+        "CE01",
+        "CE02",
+        "CE14"
+      ],
+      "owners": "R03/R05",
+      "status": "CANDIDATE_V02_OR_REFERENCE_GUARD_REVIEW_PENDING"
+    },
+    {
+      "id": "G-C02",
+      "classification": "CONFIRMED_CANDIDATE_OVERCONSTRAINT",
+      "scope": "A22 standalone discovery",
+      "finding": "v01 RuleBundle forces goal key/operation; AccessBasis management requires Store_goal_permission scoped to work goal, while U07-02 permits no work. Outer query duplicates DiscoveryRequest.request.query.",
+      "disposition": "v02 support-read rule and standalone permission carrier; reuse sole nested query; owner validates exact scope proof.",
+      "fixture_refs": [
+        "CE03",
+        "CE04",
+        "CE05"
+      ],
+      "owners": "R02/R03/R05",
+      "status": "CANDIDATE_V02_OR_REFERENCE_GUARD_REVIEW_PENDING"
+    },
+    {
+      "id": "G-C03",
+      "classification": "CONFIRMED_CHECKER_OVERCONSTRAINT",
+      "scope": "I2 relevant-source equivalence",
+      "finding": "v01 checker rejects any latest_basis.lesson_revision different from current LATEST revision. U09-05 preserves original locator if relevant inputs/rights/impact equivalent and proven.",
+      "disposition": "Correct reference predicate: original basis retained only with exact independently established equivalence; no equality of incidental whole-copy revision required.",
+      "fixture_refs": [
+        "CE10",
+        "CE11"
+      ],
+      "owners": "R02/R03",
+      "status": "CANDIDATE_V02_OR_REFERENCE_GUARD_REVIEW_PENDING"
+    },
+    {
+      "id": "G-C04",
+      "classification": "BRIDGE_UNDERSPECIFIED",
+      "scope": "I2 to review/admission",
+      "finding": "PreparedValues is not Store_preparation; required rule_ref/shared_impact/effect_plan/consents and i2_basis mapping supplied from qualified context, not arbitrary defaults.",
+      "disposition": "Explicit existing-coordinator mapping and owner check; no new mandatory module or persisted ReviewView.",
+      "fixture_refs": [
+        "CE12",
+        "CE13"
+      ],
+      "owners": "R02/R03/R04/R05",
+      "status": "OPEN_OWNER_REVIEW"
+    },
+    {
+      "id": "G-C05",
+      "classification": "BRIDGE_UNDERSPECIFIED_AND_WEAK_SHAPE",
+      "scope": "I4 to I5",
+      "finding": "EvidenceCandidate is not trusted history reference; previous correlation schema allowed empty occurrence. I5 needs exact independent proof and resolvable references.",
+      "disposition": "Require occurrence_id in v02; define exact qualification/record bridge through existing AC06/03/07, no additional table; verify atomic trusted evidence resolution.",
+      "fixture_refs": [
+        "CE06",
+        "CE07"
+      ],
+      "owners": "R03/R05",
+      "status": "OPEN_OWNER_REVIEW"
+    },
+    {
+      "id": "G-C06",
+      "classification": "SAFETY_DISTINCTION_UNDERSPECIFIED",
+      "scope": "Fence fresh vs history",
+      "finding": "v01 CONSUMED shape does not distinguish historic consume; prior checker did not check freshness. Existing U11-02 forbids duplicate/ambiguous egress.",
+      "disposition": "v02 ALREADY_CONSUMED historical-only and fresh CONSUMED semantics; independent live one-shot enforcement remains required, not proven by DTO.",
+      "fixture_refs": [
+        "CE08",
+        "CE09"
+      ],
+      "owners": "R03/R05",
+      "status": "CANDIDATE_V02_OR_REFERENCE_GUARD_REVIEW_PENDING"
+    },
+    {
+      "id": "G-C07",
+      "classification": "OWNER_PROOF_PENDING",
+      "scope": "Exact material representation and I5 multi-scope settlement",
+      "finding": "Current references alone do not prove provider representation/derivative, all affected binding/claim patches or current safe order. No actual evidence of required additional storage.",
+      "disposition": "Confirm exact platform and per-action proof path; preserve H06/H04 and no additional generic structure now.",
+      "fixture_refs": [],
+      "owners": "R02/R03/R05",
+      "status": "OPEN_OWNER_REVIEW"
+    }
+  ],
+  "necessity": [
+    {
+      "id": "N01",
+      "target": "AC01~AC11",
+      "aspect": "기존 책임 경계",
+      "assessment": "논리적 책임 구분 필요; 독립 배포/클래스 11개로 분리할 근거 없음",
+      "decision": "KEEP_LOGICAL_NO_PHYSICAL_SPLIT",
+      "rationale": "AC03 authorizes vs AC07 sole writer; AC06 pure vs AC08/09 actual effect; AC10 storage does not authorize",
+      "status": "DESIGN_REVIEW_NOT_PHYSICAL_MINIMALITY_PROOF"
+    },
+    {
+      "id": "N02",
+      "target": "I2-REVIEW / I2Response.review / ReviewRequest",
+      "aspect": "검토안 생성",
+      "assessment": "I2 후보와 검토안 의미 다름; 별도 서비스·호출·저장본 필요성 없음. 선택적으로 동일 함수에서 생성",
+      "decision": "COMPOSE_WITHIN_EXISTING_OWNER",
+      "rationale": "Store_preparation canonical, ReviewView derived; keep one current source",
+      "status": "DESIGN_REVIEW_NOT_PHYSICAL_MINIMALITY_PROOF"
+    },
+    {
+      "id": "N03",
+      "target": "DiscoveryReadRequest.query",
+      "aspect": "중복 입력",
+      "assessment": "nested DiscoveryRequest.request.query already exact; outer duplicate creates mismatch and no extra information",
+      "decision": "REMOVE_IN_CANDIDATE_V02",
+      "rationale": "same query source and scope; actual A22 unchanged",
+      "status": "DESIGN_REVIEW_NOT_PHYSICAL_MINIMALITY_PROOF"
+    },
+    {
+      "id": "N04",
+      "target": "OwnerContext.owner_id / GoalScope.owner_id / RuleBundle",
+      "aspect": "중복 식별 표현",
+      "assessment": "신뢰된 주체 vs 대상 scope와 pinned rule identity 비교에 의미 있음; 중복 저장하지 말고 참조·일치 검증",
+      "decision": "REFERENCE_OR_PASS_VIEW",
+      "rationale": "do not mandate duplicated serialized full objects across in-process modules",
+      "status": "DESIGN_REVIEW_NOT_PHYSICAL_MINIMALITY_PROOF"
+    },
+    {
+      "id": "N05",
+      "target": "DRAFT/LATEST/APPLIED and accepted_inputs",
+      "aspect": "서로 유사한 값",
+      "assessment": "editable/confirmed/intended frozen vs observed facts independent and concurrency protected; no fourth source copy or old body archive",
+      "decision": "KEEP_SEMANTIC_DISTINCTION",
+      "rationale": "DRAFT save no LATEST/APPLIED mutation, accepted source immutable, observed different prices possible",
+      "status": "DESIGN_REVIEW_NOT_PHYSICAL_MINIMALITY_PROOF"
+    },
+    {
+      "id": "N06",
+      "target": "command_records.receipt vs current projections / history",
+      "aspect": "결과 표현",
+      "assessment": "historical idempotency outcome, actual evidence and mutable current state cannot substitute each other",
+      "decision": "KEEP_DISTINCTION",
+      "rationale": "no duplicate current progress snapshot in receipt; no command reconstruction from body",
+      "status": "DESIGN_REVIEW_NOT_PHYSICAL_MINIMALITY_PROOF"
+    },
+    {
+      "id": "N07",
+      "target": "DB 9 relations / 97 fields, 17 JSON roots",
+      "aspect": "물리 최소성",
+      "assessment": "all fields candidate group mapped, actual per-field consumer/write/lock and retention not proved. No justified removal or new field at this stage.",
+      "decision": "MINIMALITY_NOT_PROVEN",
+      "rationale": "review timestamp/generic change fields, dynamic maps, indexes and actual query/load by owner; do not infer need from name or coverage",
+      "status": "DESIGN_REVIEW_NOT_PHYSICAL_MINIMALITY_PROOF"
+    },
+    {
+      "id": "N08",
+      "target": "40 routes / 13 logical envelopes / I4 variants",
+      "aspect": "계약 수",
+      "assessment": "existing wire already sufficient for proposed repair; variants are discriminated logical data, not new endpoint/service. I4 five categories, no separate provider per variant",
+      "decision": "KEEP_WIRE_REUSE",
+      "rationale": "do not expose generic unrestricted DB patch API or add staging table",
+      "status": "DESIGN_REVIEW_NOT_PHYSICAL_MINIMALITY_PROOF"
+    },
+    {
+      "id": "N09",
+      "target": "AC06 qualification and TX04A",
+      "aspect": "근거 처리",
+      "assessment": "logical evidence qualification necessary, separate physical persistence stage not required; exact evidence+decision may be committed atomically",
+      "decision": "NO_NEW_TABLE_OR_MANDATORY_TX",
+      "rationale": "trusted evidence resolver and authoritative correlation; minimize data",
+      "status": "DESIGN_REVIEW_NOT_PHYSICAL_MINIMALITY_PROOF"
+    },
+    {
+      "id": "N10",
+      "target": "I1 rule manifest and profile registry",
+      "aspect": "규칙 저장",
+      "assessment": "reference canonical pinned version and qualified applicable rules, no duplicate executable catalogs or permission inferred from support",
+      "decision": "KEEP_REFERENCE",
+      "rationale": "no invented goal for supplemental read",
+      "status": "DESIGN_REVIEW_NOT_PHYSICAL_MINIMALITY_PROOF"
+    },
+    {
+      "id": "N11",
+      "target": "I3/runtime/cleanup",
+      "aspect": "인증 상태",
+      "assessment": "authentication/session/permission/control/disposal meaning independent, no need extra credential fields or persistent viewer grant",
+      "decision": "KEEP_DISTINCTION",
+      "rationale": "CP-14 actual disposal; H04/H06 unchanged",
+      "status": "DESIGN_REVIEW_NOT_PHYSICAL_MINIMALITY_PROOF"
+    }
+  ],
+  "candidate_revision": {
+    "path": "docs/artifacts/planning/lesson-registration-20261130/R01/io-contract-formalization/internal-io-v02.schema.json",
+    "status": "REVIEW_ONLY",
+    "changes": [
+      "Add VerificationReadRequest/VerificationEvidenceResult for existing necessary postmutation READ.",
+      "Use support-read DiscoveryRuleBasis and DiscoveryAccessBasis; remove duplicate outer query.",
+      "Require candidate occurrence correlation for evidence.",
+      "Distinguish ALREADY_CONSUMED historical outcome, never egress authority.",
+      "Clarify original basis equivalence and current review assembly; no new durable types."
+    ]
+  },
+  "remaining": [
+    "Review explicit preparation context carrier and proof qualification/record bridge with owners; no separate API or persistence forced.",
+    "Confirm exact runtime single-use, READ dispatch and discovery support rule/permission/qualification; actual H06 remains HOLD.",
+    "Action-level exact field read/write/lock sets and actual SQL/HTTP/UI/runtime/provider evidence, full standard schema validation, direct IF ACK pending.",
+    "Integrate only verified supplement and source references, do not silently change main/RB-03 or activate HOLD; actual minimal physical schema not proved."
+  ]
+}
