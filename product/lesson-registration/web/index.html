@@ -4,73 +4,68 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>차자유 · 레슨 등록 지원 (크몽 모의)</title>
+<title>차자유 · 레슨 등록 (크몽 모의)</title>
 <link rel="stylesheet" href="styles/app.css">
 </head>
 <body>
-<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="top"><div class="wrap wide">
+  <a class="logo" href="#/home" aria-label="차자유 홈">chajayou<span>Lesson</span></a>
+  <nav class="steps" id="nav" aria-label="진행 단계">
+    <a href="#/basic" data-step="basic"><b>1</b>기본 정보</a>
+    <a href="#/plan" data-step="plan"><b>2</b>진행·가격</a>
+    <a href="#/login" data-step="login"><b>3</b>크몽 로그인</a>
+    <a href="#/review" data-step="review"><b>4</b>미리보기·승인</a>
+    <a href="#/result" data-step="result"><b>5</b>진행·결과</a>
+  </nav>
+  <span class="pill-out">강사 김하늘 · 모의 계정</span>
+</div></header>
+<div class="notice"><div class="wrap wide"><span class="tag">MOCK</span><span>모의 화면입니다 · 실제 크몽 로그인·심사 접수는 일어나지 않습니다.</span><span class="conn" id="conn-badge" data-state="checking">서버 확인 중</span><span class="cnt" id="cnt">홈</span></div></div>
 
-<header class="top">
-  <div class="wrap top-row">
-    <div class="logo">차자유<span>레슨 등록 지원</span></div>
-    <nav class="steps" aria-label="등록 단계" id="steps">
-      <a href="#write" data-stage="write"><i>1</i>작성</a>
-      <a href="#ready" data-stage="ready"><i>2</i>크몽 준비</a>
-      <a href="#login" data-stage="login"><i>3</i>크몽 로그인</a>
-      <a href="#review" data-stage="review"><i>4</i>미리보기·승인</a>
-      <a href="#result" data-stage="result"><i>5</i>진행·결과</a>
-    </nav>
-  </div>
-  <div class="thread" aria-hidden="true"><span id="thread-fill"></span></div>
-</header>
-
-<div class="notice" role="note">
-  <div class="wrap notice-row">
-    <span class="tag">MOCK</span>
-    <span>모의 크몽 환경입니다. 실제 크몽에는 아무것도 올라가지 않습니다.</span>
-    <span class="conn" id="conn-badge" data-state="checking">서버 확인 중</span>
-    <span class="cnt" id="step-count">1/5</span>
-  </div>
-</div>
-
-<main id="main" class="wrap" tabindex="-1">
-  <section class="stage" id="stage-write" data-stage="write" hidden aria-labelledby="h-write">
-    <p class="script">write</p>
-    <h2 id="h-write" tabindex="-1">레슨을 작성합니다</h2>
-    <p class="lead">입력은 임시저장으로 지켜지고, 확정 저장한 최신본만 크몽 준비에 쓰입니다.</p>
-    <div class="body" data-body></div>
+<main id="app">
+  <section class="view home" id="v-home" data-view="home" aria-label="홈">
+    <div class="wrap">
+      <svg class="thread" id="thread" aria-hidden="true"></svg>
+      <div class="hero">
+        <p class="eyebrow">One Lesson, Every Platform.</p>
+        <h1><mark>Write ONCE!</mark><span class="chip">chajayou</span></h1>
+        <p>새 레슨을 한 번 쓰면 <b>크몽 심사 접수</b>까지 차자유가 이어 드립니다.</p>
+        <p class="q">작성 → 로그인 → 승인 → 결과, 한 줄로 따라가 볼까요?</p>
+        <div class="home-cta">
+          <button class="p-btn is-primary is-xl" id="start" type="button">시작하기 <span aria-hidden="true">→</span></button>
+          <p class="p-fine" id="start-note">모의 환경 · 다섯 단계 · 실제 크몽에는 아무것도 올라가지 않습니다</p>
+        </div>
+        <div class="spool" aria-hidden="true"><i></i><b></b><i></i></div>
+      </div>
+      <p class="home-sub">한눈에 보는 진행 절차 <small>카드를 누르면 아래 설명으로, 각 설명의 버튼을 누르면 그 단계 화면으로 갑니다.</small></p>
+      <ol class="home-steps" id="home-steps" aria-label="다섯 단계 진행 현황">
+        <li><button type="button" data-step="basic"><span class="hs-n">1</span><b>기본 정보</b><em data-hs-state>잠김</em></button></li>
+        <li><button type="button" data-step="plan"><span class="hs-n">2</span><b>진행·가격</b><em data-hs-state>잠김</em></button></li>
+        <li><button type="button" data-step="login"><span class="hs-n">3</span><b>크몽 로그인</b><em data-hs-state>잠김</em></button></li>
+        <li><button type="button" data-step="review"><span class="hs-n">4</span><b>미리보기·승인</b><em data-hs-state>잠김</em></button></li>
+        <li><button type="button" data-step="result"><span class="hs-n">5</span><b>진행·결과</b><em data-hs-state>잠김</em></button></li>
+      </ol>
+      <div id="overview" aria-label="단계별 설명과 진행 상태"></div>
+    </div>
   </section>
 
-  <section class="stage" id="stage-ready" data-stage="ready" hidden aria-labelledby="h-ready">
-    <p class="script">ready</p>
-    <h2 id="h-ready" tabindex="-1">크몽 규격으로 준비합니다</h2>
-    <p class="lead">레슨 내용을 크몽 등록 항목에 맞춰 정리합니다. 맞지 않는 칸은 입력칸 옆에 안내가 표시됩니다.</p>
-    <div class="body" data-body></div>
+  <section class="view flow" id="v-flow" data-view="flow" hidden>
+    <div class="wrap wide flow-grid">
+      <aside class="guide" id="guide" aria-label="모의 진행 가이드"></aside>
+      <div class="flow-main">
+        <div class="sec-head"><div><p class="script" id="flow-script">write</p><h2 id="flow-title">기본 정보</h2><p class="lead" id="flow-lead"></p></div><span class="step-no" id="flow-no">STEP 1/5</span></div>
+        <div class="panel" data-panel="write"><div data-body></div></div>
+        <div class="panel" data-panel="login" hidden><div data-body></div></div>
+        <div class="panel" data-panel="review" hidden><div data-body></div></div>
+        <div class="panel" data-panel="result" hidden><div data-body></div></div>
+        <div class="flow-nav"><button class="p-btn" type="button" data-nav="prev">← 이전</button><button class="p-btn" type="button" data-nav="next">다음 단계 →</button></div>
+      </div>
+    </div>
   </section>
-
-  <section class="stage" id="stage-login" data-stage="login" hidden aria-labelledby="h-login">
-    <p class="script">login</p>
-    <h2 id="h-login" tabindex="-1">크몽에 로그인합니다</h2>
-    <p class="lead">로그인은 이 서비스가 비밀번호를 받지 않고 별도 화면(Viewer)에서 진행합니다.</p>
-    <div class="body" data-body></div>
-  </section>
-
-  <section class="stage" id="stage-review" data-stage="review" hidden aria-labelledby="h-review">
-    <p class="script">review</p>
-    <h2 id="h-review" tabindex="-1">올라갈 내용을 확인하고 승인합니다</h2>
-    <p class="lead">승인한 내용만 제출됩니다. 승인 뒤 내용이 바뀌면 다시 승인해야 합니다.</p>
-    <div class="body" data-body></div>
-  </section>
-
-  <section class="stage" id="stage-result" data-stage="result" hidden aria-labelledby="h-result">
-    <p class="script">result</p>
-    <h2 id="h-result" tabindex="-1">진행 상황과 결과</h2>
-    <p class="lead">제출 실행·심사 접수·심사 결과·공개 상태·반영된 내용을 따로 보여 드립니다.</p>
-    <div class="body" data-body></div>
-  </section>
+  <footer><div class="wrap wide">chajayou · 크몽 모의 환경 · 실제 크몽에는 아무것도 올라가지 않습니다.</div></footer>
 </main>
+<div id="toast" aria-live="polite"></div>
+<div id="modal-root"></div>
 
-<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

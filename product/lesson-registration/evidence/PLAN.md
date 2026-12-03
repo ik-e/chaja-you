@@ -178,3 +178,19 @@ R02/R05 합의 및 [R01 지시](../../../docs/human/responses/HRESP-20261203-05_
 
 - R04 독립 재현 정산: [47086969986](https://github.com/ik-e/chaja-you/actions/runs/47086969986) PASS, 11/11 항목. 실제 PG 14.25/9관계/97컬럼, healthz preparer=r02, registry/runtime/executor/judge=mock 확인. 50분 입력 유지·필드 오류·로그인 잠금, 60분 준비, grant 비저장, 승인 직후 미실행, 모의 CONFIRMED, 재조회 실행 1건 유지. R02/R03/R04 부분 연결 L2 재현 근거이며 실제 R05·Viewer·승인값 일치·전체 L3는 미검증. R01 전달용 근거는 위 CI 및 기존 owner 기록; Discord 후속 전달 여부는 사용자 확인 전 미기록.
 - 발표 기록과 고정 검토 인덱스의 충돌은 main `5bdcd0d6552a498f028fadc7d1bda854b6894ce2`에서 원본 blob 복원 및 발표 trace 공통 envelope 정규화로 교정. 내용·기존 R01 직접 링크·검증기·공통 설계는 보존. CI 결과 확인 전 완료 판정하지 않음.
+
+### 12/4 통합 작업 준비 및 상태 정산
+
+- R01 지시: 12/3 G-KM-01의 미충족 구간을 오늘 계속 진행할 수 있도록 기존 TASK/기준/실행 계획·현행 상태를 정산. 신규 TASK, 범위·계약·완료 조건, 타 owner 원본 수정, 실제 외부 실행 승인 없음. [기존 작업 지시](../../../docs/human/responses/HRESP-20261203-03_kmong-first-registration-work-order.md)와 CD-01~08/KM-T01~10 유지. R01 세부 반복 승인이 아니라 제공자와 영향 소비자의 직접 합의·검증으로 연결하며 미합의 연결만 HOLD. 공통 정책·불변조건·미해결 충돌 및 L3 판정은 R01.
+- 관측 기준 main `5b3aa7f3dffba7f34a559dd0347cbeb740b1335e`, 기존 R01 통합 `d50e122f15f617deaa74f854bb9be8b2293d0ad6`: 양방향 비교 main 고유 18개, 통합 고유 4개. 변경 경로는 겹치지 않음. main의 PR #89/#90 최신 UI/시연/발표 변경과 통합의 이전 재현 workflow 2개·이 PLAN 기록을 보존하는 병합 준비. 실제 동기화/검사는 해당 커밋과 CI로 확인. 현재 main의 공용 profile pin d2269247 및 lock 6fdf74e5 보존. main 문서/공통 검토 CI 성공 관측; 그 자체가 최신 제품 통합 검증은 아님.
+- 근거 구분: PG [349/349 실행·20/20 모듈](https://github.com/ik-e/chaja-you/actions/runs/47086045546), 이전 R04 [11/11](https://github.com/ik-e/chaja-you/actions/runs/47086969986) R01 재현(내부 R05 대역); R04 [PR #89](https://github.com/ik-e/chaja-you/pull/89) 54개 node·7개 구조·32항목 브라우저 owner 보고, 새 화면 독립 재현 별도. R05 [후보 재현](https://github.com/ik-e/chaja-you/actions/runs/47086352027) kmong 54/54, remote 34/37 및 이전 UI selector 3 ERROR. 새 R04 harness 제공은 해결 준비이지 R05 재시험 PASS가 아님. R05 후보 `aab02d42`/`d6c4bb0c` 미병합; 최신 main PG host 연결 지점과 후보 factory/router 존재 확인, 실제 조합·직접 ACK 별도. R02 PR #84는 문서 제안 OPEN, 실제 전체 복구 검증 아님. R02/R05 progress 미보고, R03의 화면 미연결 보고는 이후 R04 증거와 시점 차이; 타 owner 보고를 대리 수정하지 않는다.
+
+| 담당/협의 | 오늘 남은 핵심 작업 | 다음 확인 근거 |
+|---|---|---|
+| R01 | 최신 기준 동기화, 이전 고정 실행 보존, 최신 R04 walkthrough 독립 재현 및 공동 시험 조립 | exact SHA, 공통 pin/lock, CI 및 실제 결과; 다른 owner 경로 불변 |
+| R02·R03·R04 | IF-03/07 및 관련 IF 직접 합의; 원본/준비 키 대응, review.values와 승인 digest/실행값 일치 및 입력 보존·복구 | 정확한 revision/값·경로와 HTTP/UI 왕복; 비어 있는 서버 미리보기의 입력 요약 대체를 최종 일치 근거로 사용 금지 |
+| R03·R04·R05 | IF-01/06 및 관련 IF 직접 합의; 동일 출처 Viewer, grant/owner/세대/만료/종료 및 정리 | 실제 Viewer mount/finish/close, 격리·비기록·정리 시험; R04 W3 harness는 시험 준비 |
+| R03·R05 | IF-04/05/08 등 실제 Runtime/Adapter·독립 관측 포트 인수/연결 | 합성 크몽 정상·거부·불명, 독립 readback, 중복 제출 금지; 담당자가 exact SHA/실행 명령/ACK 공유 |
+| R01·전원 | 동일 실제 내부 조합에서 KM-T01~10, CD-01~08 재검증; 누락·미합의·실패는 BLOCKED/NOT_RUN/FAIL로 구분 | 필수 전부 PASS, 직접 ACK, 차단 결함 없음 및 R01 판정 시에만 L3; L4/운영 배포 별도 |
+
+- 작업 순서: R02/R03/R04의 값 검증과 R03/R04/R05의 Viewer/실행 연결은 병행. 인수된 조합으로 정상 E2E 후 나머지 기존 시험 재사용·변경 영향 재검증. 기존 R04 W4~W9와 R03/R05 계약/시험을 재사용하며 새 관리 문서·중복 시험 요구하지 않음. 현재 loopback MOCK 및 합성 fixture/모델 대역만 허용; 실제 계정·플랫폼 호출·운영 인증/TLS·VM/AWS 미검증. Discord 최신 합의·수신 여부는 확인되지 않았으며 전달 완료를 기록하지 않는다.
