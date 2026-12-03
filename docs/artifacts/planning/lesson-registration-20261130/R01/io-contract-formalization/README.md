@@ -1,7 +1,15 @@
 # 입출력·데이터 변환 계약 보완 — 통합 검토 진입점
 
-2026-12-03 · R01 · TASK-058. **V0.4 합성 보완 후보 / 선택 검증 통과 / 공유 계약 채택 아님**.
-기준 [RB-03 상세 설계](https://github.com/ik-e/chaja-you/blob/d81081486b7f14b277c367d5b1fdac882022b247/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/README.md). [정형 통합 원장](io-supplement-index-v02.json)은 선택 참조·담당자 검토·원본 pin·검증 범위의 단일 진입점이다. 기존 CURRENT, 채택 공통 정책, RB-03 및 승인된 독립 구현 범위를 우선한다.
+2026-12-03 · R01 · TASK-058. **V0.5 합성 보완 후보 / 표준 스키마 및 선택 검증 통과 / 통합 전 정산 / 공유 계약 채택 아님**.
+기준 [RB-03 상세 설계](https://github.com/ik-e/chaja-you/blob/d81081486b7f14b277c367d5b1fdac882022b247/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/README.md). [정형 통합 원장](io-supplement-index-v03.json)은 선택 참조·담당자 검토·원본 pin·검증 범위의 단일 진입점이다. 기존 CURRENT, 채택 공통 정책, RB-03 및 승인된 독립 구현 범위를 우선한다.
+
+## 통합 전 정산 (V0.3 원장)
+
+[정형 원장](io-supplement-index-v03.json)은 관측 main `d386c58`와 후보 `ff9c763`의 비교, 고정 원본 16/16 일치, 변경 경로 중복 0건, 후보 ID 54개와 7개 영향 영역, 검증 기록 13개를 연결한다. [이전 V0.2 원장](io-supplement-index-v02.json)은 역사 근거. 실제 제품 검증/직접 IF ACK/공통 채택/병합은 미완료이며 현재 크몽 독립 mock 지시와 팀원 책임은 불변이다. 이후 main/WORK-CONTEXT에 반영하는 것은 별도 통합 단계이며 기본 필수 입력이나 실행 승인으로 승격하지 않는다.
+
+## 최신 표준 스키마 검증 (V0.1)
+
+[검증 보고](STANDARD-SCHEMA-REVIEW-V01.md) · [정형 기록](standard-schema-validation-v01.json). 표준 2020-12 metaschema 2/2, named defs 374/374 컴파일, 선택 shape 144/144, V05 관계 35/35. 전체 의미·실제 구현·권한 증명과 구별. 이전 문서의 표준 스키마 미실행은 당시 기록이며 현재 해당 범위는 실행됐다.
 
 ## 최신 전체 합성 재검토 (V0.5)
 
@@ -31,7 +39,7 @@
 
 [행동 입출력·상태 추적](ACTION-IO-TRACE-V01.md) · [349개 행동 정형 원장](action-io-trace-v01.json) · [검증 결과](action-io-trace-validation-v01.json). 기획/행동의 정확 guard, 논리 operand, 상태, route/contract를 연결. 37개 비직접 참조 분류, 기존 HOLD 유지. 물리 read/write/lock 및 전체 의미 검증, IF 합의는 미완료.
 
-## 최신 후보 (V0.4 합성)
+## V0.4 합성 기반 (V0.5와 함께 사용)
 
 [합성 보완 설명](COMPOSITION-REPAIR-V04.md) · [합성 계약](composition-contract-v04.json) · [검증](composition-validation-v04.json). 기존 V0.3 shape 및 13개 관계 원장과 함께 읽는다. 8개 감사 영역 보완 및 선택 검증 통과. 실제 resolver/동시성/행동·필드 전수/IF 합의 미완료. RB-03 우선.
 
@@ -53,10 +61,10 @@
 | --- | --- |
 | 전체 시스템·컴포넌트 경계는 무엇인가? | [L0/L1 정형 원장](io-model-v01.json) |
 | 데이터가 어디에서 생성·변환·소비·소멸하는가? | [데이터 lineage](DATA-LINEAGE.md) · [정형 원장](data-lineage-v01.json) |
-| 내부 계약의 의미·전제·보장·효과는 무엇인가? | [기존 13개 경계 의미 원장](internal-contract-v01.json) + 아래 V0.2 변경점 |
-| 최신 후보의 입출력 타입은 무엇인가? | [V0.3 JSON Schema](internal-io-v03.schema.json) (V0.4 재사용) |
-| 연결 보장·누락·구조 필요성은? | [V0.4 합성 계약](composition-contract-v04.json) · [이전 검토](COMPOSITION-REVIEW.md) |
-| 어떤 검증을 실행했고 무엇이 남았나? | [검증 기록 및 담당자별 선택 검토](io-supplement-index-v02.json) |
+| 내부 계약의 의미·전제·보장·효과는 무엇인가? | [기존 13개 경계 의미 원장](internal-contract-v01.json) + [V0.3 관계](relation-contract-v03.json) |
+| 최신 후보의 입출력 타입은 무엇인가? | [V0.3 JSON Schema](internal-io-v03.schema.json) (V0.4/V0.5 재사용) |
+| 연결 보장·누락·구조 필요성은? | [V0.4 합성 계약](composition-contract-v04.json) · [V0.5 교차 관계](final-composition-v05.json) · [구조 검토](STRUCTURE-HANDOFF-REVIEW-V01.md) |
+| 어떤 검증을 실행했고 무엇이 남았나? | [검증 기록 및 담당자별 선택 검토](io-supplement-index-v03.json) |
 
 V0.1 스키마, [V0.1 내부 설명](INTERNAL-IO.md), 각 단계 시험/검증 기록은 당시 결과·비교 근거로 보존한다. 이전 **V0.2 후보**는 V0.2 shape + 기존 의미 원장 + 합성 변경 원장으로 읽는다. 과거 문서의 "다음 작업"은 당시 상태다. 최신 후보를 기존 공유 타입으로 자동 교체하지 않는다.
 
@@ -100,10 +108,10 @@ flowchart LR
 
 ## 검증 범위와 완료 의미
 
-L0/색인 20/20 구조·5/5 결함 주입, lineage 20/20·6/6, V0.1 내부 14/14·35/35 사례, 합성 13/13·14/14 비교 반례·35/35 shape 회귀·30/30 합성 참조 시나리오. 서로 다른 범위이며 제품 수용의 총점이 아니다. 이전 시험을 모두 재실행한 것이 아니며 실제 PG/HTTP/UI/runtime/provider/AI, 표준 전체 JSON Schema, 실제 권한·근거·동시성, field-level lock 및 직접 IF ACK는 별도.
+이전 단계 기록: L0/색인 20/20 구조·5/5 결함 주입, lineage 20/20·6/6, V0.1 내부 14/14·35/35 사례, 합성 13/13·14/14 비교 반례·35/35 shape 회귀·30/30 합성 참조 시나리오. 서로 다른 범위이며 제품 수용의 총점이 아니다. 최신 표준 스키마 및 선택 합성 재실행은 위 보고와 V0.3 원장을 따른다. 실제 PG/HTTP/UI/runtime/provider/AI, 추가 형식·의미 경로, 실제 권한·근거·동시성, field-level lock 및 직접 IF ACK는 별도.
 
 이번 단계는 위 산출물과 책임·의존·후속 검토를 연결한다. 이전 7단계 보완 검토는 정리됐지만 TASK-058 전체 완료나 최종 상세 설계 승인, 실행·P2 활성화, 물리 폐기 정책 및 제품 수용을 의미하지 않는다. 현행 승인 범위 내 구현은 기존 기준을 따른다.
 
-## 후속 독립 의미 검토 (2026-12-03)
+## 이전 독립 의미 검토 (2026-12-03, 역사 기록)
 
 [V0.2 의미 재검토](SEMANTIC-AUDIT.md) · [정형 감사 기록](semantic-audit-v02.json). 보완 후보에 CHANGE_REQUIRED 판정. 이전 정리 완료는 문서 정리 범위이며 최신 후보의 채택 승인 아님. 기존 RB-03/실행 범위 불변.
