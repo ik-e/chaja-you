@@ -86,7 +86,8 @@ class R02PreparationAdapter:
             result = self.provider.prepare(r02_request)
         except PortFailure as exc:
             code = _FAILURE.get(exc.error.get("code"), "RUNTIME_ERROR")
-            raise AppError(code, "정보 준비에 실패했습니다. 입력은 그대로 보존됩니다.") from None
+            raise AppError(code, ("정보 준비에 실패했습니다. 이번 입력은 저장되지 않았고 이전에 저장된 내용은 그대로입니다. "
+                                  "화면의 입력을 유지한 채 다시 시도해 주세요.")) from None
         key_map = self._key_map(profile)
         issues = [self._issue(i, key_map) for i in result["issues"]]
         ready = bool(result["ready"]) and not any(i["blocking"] for i in issues)
