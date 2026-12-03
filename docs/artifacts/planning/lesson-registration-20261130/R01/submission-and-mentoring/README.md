@@ -42,6 +42,7 @@ Notion의 의견과 팀의 설계 판단·반영 결과는 구분한다. 현재 
 |---|---|
 | 교육 과제 제출 관리 | [제출물 현행화 계획](SUBMISSION-UPDATE-PLAN-20261202.md) — 작성 당시 제출 상태·보완 우선순위 |
 | 중간 발표 준비 | [중간발표 준비안](MIDTERM-PREPARATION-20261202.md) — 당시 발표 구성 및 시연 기준 |
+| 중간 발표 제작 판단·근거 | [발표 제작 판단 추적 원장](MIDTERM-DECISION-TRACE-20261203.json) — 12/3 사람 피드백·임시 기준·시안·검증 및 다음 작업, `access_routes`에서 필요한 작업별 정보 선택 |
 
 <details>
 <summary>선택 상세 자료 및 정형 추적 근거</summary>
