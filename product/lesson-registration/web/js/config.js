@@ -44,5 +44,8 @@ export function loadConfig(search = location.search) {
     account: pick(params, "account", (v) => UUID.test(v), "lr.account", () => DEFAULT_ACCOUNT),
     // 개발 확인용: 모든 단계 잠금 해제. 제품 동작 시험에는 쓰지 않는다.
     unlockAll: params.get("dev") === "1",
+    // 시연 모드: 시연 조건 패널·응답 유실 흉내 같은 시연 전용 기능을 켠다(?demo=1 또는 공유용 시연본).
+    // 기본(실서버·CI·L3 검증)에서는 꺼서, 화면이 서버 응답을 바꾸거나 버리지 않게 한다.
+    demo: params.get("demo") === "1",
   };
 }

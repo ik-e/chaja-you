@@ -1,4 +1,4 @@
-"""R04 화면(TASK-062) 구조 시험: 5단계 화면 골격과 안전 규칙을 정적으로 확인하고, JS 단위 시험(node)을 실행한다."""
+"""R04 화면(TASK-062) 구조 시험: 홈(시안 A 온보딩)과 다섯 단계 메뉴 화면 골격, 안전 규칙을 정적으로 확인하고, JS 단위 시험(node)을 실행한다."""
 from pathlib import Path
 import shutil
 import subprocess
@@ -6,24 +6,56 @@ import unittest
 
 WEB_DIR = Path(__file__).resolve().parents[3] / "web"
 JS_TESTS = Path(__file__).resolve().parent / "js"
-STAGES = ["write", "ready", "login", "review", "result"]
+STEPS = ["basic", "plan", "login", "review", "result"]
+PANELS = ["write", "login", "review", "result"]
 
 
 class TestShell(unittest.TestCase):
-    def test_five_stage_shell(self):
+    def test_home_and_five_step_shell(self):
         html = (WEB_DIR / "index.html").read_text(encoding="utf-8")
-        for stage in STAGES:
-            self.assertIn(f'id="stage-{stage}"', html)
-            self.assertIn(f'href="#{stage}"', html)
+        for step in STEPS:
+            self.assertIn(f'href="#/{step}"', html)
+        for panel in PANELS:
+            self.assertIn(f'data-panel="{panel}"', html)
+        self.assertIn('id="v-home"', html, "온보딩 홈")
+        self.assertIn('id="start"', html, "가운데 시작하기 버튼")
+        self.assertIn("시작하기", html)
+        self.assertIn('id="guide"', html, "왼쪽 모의 진행 가이드")
+        self.assertIn("One Lesson, Every Platform.", html, "시안 A 첫 화면 문구")
+        self.assertIn("Write ONCE!", html)
+        self.assertIn('id="modal-root"', html, "사이트별 로그인 모달 자리")
         self.assertIn("MOCK", html, "모의 환경 표시가 항상 보여야 한다")
         self.assertIn('type="module"', html)
         self.assertIn("no-referrer", html)
+
+    def test_demo_only_features_are_gated(self):
+        # 시연 전용 기능(시연 조건 패널, 응답 유실 흉내)은 시연 모드에서만. 기본(실서버·L3)에서는 서버 응답을 바꾸지 않는다.
+        main = (WEB_DIR / "js" / "main.js").read_text(encoding="utf-8")
+        self.assertIn("if (demo) mountScenarioPanel(scenario);", main)
+        self.assertIn("const api = !demo ? base :", main)
+        self.assertIn('demo: params.get("demo") === "1"', (WEB_DIR / "js" / "config.js").read_text(encoding="utf-8"))
+
+    def test_viewer_harness_for_r05(self):
+        # R05 화면 연결 시험용 고정 화면: 이전 UI 선택자 유지, 스크립트·저장소 없음.
+        html = (WEB_DIR / "dev" / "viewer-harness.html").read_text(encoding="utf-8")
+        self.assertIn('class="tab-btn" type="button" data-target="surface-auth"', html)
+        self.assertIn('id="viewer-container"', html)
+        self.assertNotIn("<script", html)
+        self.assertNotIn("Storage", html)
+        login = (WEB_DIR / "js" / "login.js").read_text(encoding="utf-8")
+        self.assertIn('id="viewer-container" data-testid="kmong-viewer-slot"', login)
 
     def test_api_wrapper_safety_rules(self):
         api = (WEB_DIR / "js" / "api.js").read_text(encoding="utf-8")
         self.assertIn('cache: "no-store"', api)
         self.assertIn("X-Mock-Owner", api)
         self.assertIn('credentials: "omit"', api)
+
+    def test_login_modal_has_no_credential_fields(self):
+        # KM-T04·보안: 차자유는 아이디·비밀번호를 받지 않는다. 로그인 모달에 입력칸을 만들지 않는다.
+        login = (WEB_DIR / "js" / "login.js").read_text(encoding="utf-8")
+        self.assertNotIn('type="password"', login)
+        self.assertNotIn("<input", login)
 
     def test_no_secret_storage(self):
         for path in (WEB_DIR / "js").glob("*.js"):

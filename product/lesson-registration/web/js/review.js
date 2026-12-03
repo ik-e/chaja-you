@@ -1,139 +1,144 @@
-// 4단계 미리보기·승인(P4). 서버가 준비한 검토 내용을 보여 주고, 사람이 직접 승인해야 수락된다.
-// 승인은 실행이 아니다: 수락 직후에도 effect는 NOT_ATTEMPTED이며 크몽에는 아무것도 올라가지 않는다(다음 단계에서 실행).
-import { TIERS, PKG_FIELDS, TOP_FIELDS } from "./kmong-form.js";
-import { won } from "./lesson-fields.js";
-import { esc, problemHTML } from "./ui.js";
+// 3단계 미리보기·승인(시안 A 'review'). 크몽에 올라갈 내용을 보여 주고, 사람이 동의해야 제출 요청(수락)이 된다.
+// 승인은 실행이 아니다: 수락 직후에도 effect는 NOT_ATTEMPTED이며, 실행·확인은 서버 작업자가 하고 결과 단계에서 읽는다.
+import { TIERS, categoryLabel, deliveryLabel } from "./kmong-form.js";
+import { esc, problemHTML, won } from "./ui.js";
 
 export const REASON_TEXT = {
   GOAL_NOT_SELECTED: "이 업무 항목이 선택된 상태가 아닙니다.",
   APPROVAL_KIND_MISMATCH: "승인 종류가 맞지 않습니다.",
-  NOT_READY: "아직 준비가 끝나지 않았습니다. 크몽 준비로 돌아가 확인해 주세요.",
+  NOT_READY: "아직 크몽 규격 확인이 끝나지 않았습니다. 레슨 작성에서 다시 확정 저장해 주세요.",
   NOT_ELIGIBLE: "지금은 이 등록을 진행할 수 없는 상태입니다.",
-  LATEST_CHANGED: "그 사이 레슨 내용이 바뀌었습니다. 크몽 준비부터 다시 확인해 주세요.",
+  LATEST_CHANGED: "그 사이 레슨 최신본이 바뀌었습니다. 레슨 작성에서 다시 확정 저장해 주세요.",
   ACCOUNT_UNAVAILABLE: "연결한 크몽 계정을 쓸 수 없는 상태입니다.",
   NOT_APPROVABLE: "승인할 수 있는 검토 내용이 없습니다.",
   REVIEW_CHANGED: "검토한 뒤 내용이 바뀌었습니다. 다시 확인하고 승인해 주세요.",
   CONSENT_MISMATCH: "필요한 동의 항목이 맞지 않습니다. 다시 확인해 주세요.",
 };
 
-const optLabel = (f, v) => f.options?.find((o) => o.value === v)?.label || v;
+const cut = (s, n) => (String(s || "").length > n ? String(s).slice(0, n) + "…" : String(s || ""));
 
-/** 서버 검토 값이 비어 있을 때 보여 줄, 사람이 입력한 값 요약. 서버가 만든 값이 아님을 화면에 밝힌다. */
-export function summarizeInput(st) {
-  if (!st) return [];
-  const rows = [];
-  for (const f of TOP_FIELDS) {
-    const v = st.top?.[f.key];
-    if (v) rows.push([f.label, f.type === "select" ? optLabel(f, v) : String(v).length > 80 ? String(v).slice(0, 80) + "…" : v]);
-  }
-  return rows;
+/** 미리보기 카드 값. 서버 검토 값(review.values)이 비어 있어 강사 입력값을 그대로 보여 준다(만들어 내지 않음). */
+export function previewOf(st) {
+  if (!st) return null;
+  const p0 = st.packages?.[0] || {};
+  return {
+    category: categoryLabel(st.category_path) || "카테고리 미선택",
+    title: st.title || "(제목 없음)",
+    desc: cut(st.description, 140),
+    price: won(p0.amount_vat_included_krw),
+    duration: p0.minutes_per_session ? `회당 ${p0.minutes_per_session}분 · 월 ${p0.sessions || "—"}회` : "—",
+    place: deliveryLabel(st.delivery) || "—",
+    packages: (st.packages || []).map((p, i) => ({ tier: TIERS[i]?.label, title: p.title, amount: won(p.amount_vat_included_krw), time: `${p.minutes_per_session || "—"}분 × ${p.sessions || "—"}회` })),
+  };
 }
 
 export function createReviewStage() {
-  let ctx, root, works, alive = false, busy = false, alertHTML = "", checks = { scope: false, info: false, consents: {} }, done = null;
+  let ctx, root, works, alive = false, busy = false, alertHTML = "", agree = false, consents = {};
 
   const q = (s) => root.querySelector(s);
-  const rv = () => works.goal().review;
-  const savedInput = () => JSON.parse(sessionStorage.getItem(`lr.ans.${works.workId}`) || "null");
+  const rv = () => works.goal()?.review;
+  const input = () => { try { return JSON.parse(sessionStorage.getItem(`lr.ans.${works.workId}`) || "null"); } catch { return null; } };
+  const latest = () => ctx.lesson.view().latest;
+  const sent = () => works.accepted() || works.pending?.kind === "accept";
 
-  function valuesHTML() {
-    const r = rv();
-    if (r.values?.length) {
-      return `<table class="cmp"><tbody>${r.values.map((v) => `<tr><th>${esc(v.label || v.key || "")}</th><td>${esc(typeof v.value === "object" ? JSON.stringify(v.value) : v.value)}</td></tr>`).join("")}</tbody></table>`;
-    }
-    const st = savedInput();
-    const top = summarizeInput(st).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("");
-    const pk = (st?.packages || []).map((p, i) => `<tr><td>${esc(TIERS[i].tier)}</td><td>${esc(p.title)}</td><td>${p.amount_vat_included_krw ? esc(won(Number(p.amount_vat_included_krw))) : ""}</td><td>${esc(p.minutes_per_session)}분 × ${esc(p.sessions)}회</td></tr>`).join("");
-    return `<p class="fine" data-input-note>서버가 계산한 검토 값이 아직 비어 있어, 입력하신 값을 그대로 보여 드립니다.</p>
-      <table class="cmp"><tbody>${top}</tbody></table>
-      <table class="cmp"><thead><tr><th>요금제</th><th>제목</th><th>금액(월 총액)</th><th>시간·횟수</th></tr></thead><tbody>${pk}</tbody></table>`;
+  function previewHTML() {
+    const d = previewOf(input()) || { category: "카테고리 미선택", title: "레슨을 작성하면 여기에 보입니다", desc: "", price: "—", duration: "—", place: "—", packages: [] };
+    const L = latest();
+    const serverValues = rv()?.values?.length;
+    return `<article class="p-preview" aria-label="크몽 등록 미리보기"><div class="p-thumb" aria-hidden="true"><span>대표 이미지</span></div>
+      <div class="p-preview-body"><p class="p-cat">${esc(d.category)}</p><h4 data-preview-title>${esc(d.title)}</h4><p class="p-desc">${esc(d.desc)}</p>
+      <dl class="p-meta"><div><dt>기본 가격</dt><dd>${esc(d.price)}</dd></div><div><dt>진행 시간</dt><dd>${esc(d.duration)}</dd></div><div><dt>진행 방식</dt><dd>${esc(d.place)}</dd></div></dl>
+      <p class="p-ver">올라갈 내용: 최신본 ${L ? "v" + L.revision : "없음"}</p></div></article>
+      ${d.packages.length ? `<table class="p-pkgs-mini"><thead><tr><th>요금제</th><th>제목</th><th>월 총액</th><th>시간·횟수</th></tr></thead><tbody>${d.packages.map((p) => `<tr><td>${esc(p.tier)}</td><td>${esc(p.title)}</td><td>${esc(p.amount)}</td><td>${esc(p.time)}</td></tr>`).join("")}</tbody></table>` : ""}
+      ${works.workId && !serverValues ? '<p class="p-fine" data-input-note>서버가 계산한 검토 값이 아직 비어 있어, 입력하신 값을 그대로 보여 드립니다.</p>' : ""}
+      ${rv()?.preview_kind === "EXPECTED" ? '<p class="p-fine" data-kind>예상 미리보기입니다. 실제 크몽 화면과 다를 수 있습니다.</p>' : ""}`;
   }
 
-  function approvalHTML() {
-    const r = rv();
-    const consent = (r.consents || []).map((c) => `<label class="check"><input type="checkbox" data-consent="${esc(c.kind)}" ${checks.consents[c.kind] ? "checked" : ""}> ${esc(c.kind)} 동의</label>`).join("");
-    return `<label class="check"><input type="checkbox" data-scope ${checks.scope ? "checked" : ""}> 크몽에 새 서비스 1개를 등록하는 것을 승인합니다.</label>
-      ${r.information_required ? `<label class="check"><input type="checkbox" data-info ${checks.info ? "checked" : ""}> 위 등록 내용을 확인했고 이 내용으로 올리는 것을 승인합니다.</label>` : ""}${consent}`;
-  }
-
-  const allChecked = () => checks.scope && (!rv().information_required || checks.info) && (rv().consents || []).every((c) => checks.consents[c.kind]);
-
-  function render() {
-    q("[data-alerts]").innerHTML = alertHTML + (works.pending ? `<div class="alert is-warn" role="alert" data-pending><p><b>서버 응답을 받지 못했습니다.</b> 승인이 반영됐는지 아직 알 수 없습니다.</p>
-      <div class="btn-row"><button class="btn" data-act="retry">같은 내용으로 다시 시도</button></div><p class="fine">같은 요청으로 보내므로 두 번 승인되지 않습니다.</p></div>` : "");
-    const r = rv(); const acc = auth_hint();
+  function approveHTML() {
+    const L = latest(); const r = rv();
+    const pend = works.pending?.kind === "accept";
     if (works.accepted()) {
       const eff = works.goal().effects || [];
-      q("[data-main]").innerHTML = `<div class="card pink"><h3>승인했습니다</h3>
-        <p class="status is-ok" data-accepted>승인이 기록되었습니다. 아직 크몽에는 아무것도 올라가지 않았습니다.</p>
-        <p class="fine" data-effects>실행 상태: ${esc(eff.map((e) => e.attempt).join(", ") || "기록 없음")}${eff.length && eff.every((e) => e.attempt === "NOT_ATTEMPTED") ? " (아직 실행 전)" : ""}</p>
-        <div class="btn-row"><button class="btn is-primary" data-act="next">진행·결과로 →</button></div></div>`;
-      return;
+      return `<h3>최종 승인</h3><div class="p-approve"><p class="p-state is-ok" data-accepted>제출 요청을 기록했습니다. 승인만으로는 아직 크몽에 아무것도 올라가지 않았습니다.</p>
+        <p class="p-fine" data-effects>실행 상태: ${esc(eff.map((e) => e.attempt).join(", ") || "기록 없음")}${eff.length && eff.every((e) => e.attempt === "NOT_ATTEMPTED") ? " (아직 실행 전)" : ""}</p>
+        <div class="btn-row"><button class="p-btn is-primary" data-act="next">진행·결과 보기</button></div></div>`;
     }
-    q("[data-main]").innerHTML = `<div class="grid"><div class="card"><h3>등록될 내용</h3>${valuesHTML()}</div>
-      <div class="card pink"><h3>확인하고 승인</h3>
-        <p class="fine" data-kind>${r.preview_kind === "EXPECTED" ? "예상 미리보기입니다. 실제 크몽 화면과 다를 수 있습니다." : esc(r.preview_kind || "")}</p>
-        ${acc ? `<p class="fine">로그인한 계정: ${esc(acc)}</p>` : ""}
-        <p class="fine">승인해도 바로 올라가지 않습니다. 승인 뒤 다음 단계에서 실행됩니다.</p>
-        ${approvalHTML()}
-        <div class="btn-row"><button class="btn is-primary" data-act="accept" ${allChecked() && !busy && !works.pending ? "" : "disabled"}>승인하기</button>
-        <button class="btn" data-act="back">크몽 준비로 돌아가기</button></div></div></div>`;
+    const extra = (r?.consents || []).map((c) => `<label class="p-check is-sm"><input type="checkbox" data-consent="${esc(c.kind)}" ${consents[c.kind] ? "checked" : ""}><span>${esc(c.kind)} 동의</span></label>`).join("");
+    const can = agree && (r?.consents || []).every((c) => consents[c.kind]) && !busy && !pend && works.ready();
+    return `<h3>최종 승인</h3><p class="desc">로그인은 크몽 화면에서, 승인은 차자유 화면에서 합니다.</p>
+      <div class="p-approve"><label class="p-check"><input type="checkbox" data-agree ${agree ? "checked" : ""}><span>위 미리보기 내용(최신본 ${L ? "v" + L.revision : ""})을 크몽 심사에 제출하는 데 동의합니다.</span></label>${extra}
+      <button class="p-btn is-primary is-lg" data-act="submit" ${can ? "" : "disabled"} ${busy ? 'aria-busy="true"' : ""}>${busy ? '<span class="p-spin"></span>요청 중' : "크몽 심사 제출 요청"}</button>
+      <p class="p-fine">승인한 내용만 제출합니다. 승인 뒤 레슨을 고치면 승인이 해제됩니다.</p>
+      ${ctx.auth.current?.account_hint ? `<p class="p-fine">로그인한 계정: ${esc(ctx.auth.current.account_hint)}</p>` : ""}</div>`;
   }
-  const auth_hint = () => ctx.auth?.current?.account_hint || "";
 
-  async function doAccept() {
-    if (busy || !allChecked()) return;
+  function render() {
+    if (!alive) return;
+    q("[data-preview]").innerHTML = previewHTML();
+    q("[data-approve]").innerHTML = alertHTML + approveHTML();
+  }
+
+  async function submit() {
+    if (busy || !agree) return;
     busy = true; alertHTML = ""; render();
-    const r = await works.accept({ consents: checks.consents });
+    ctx.log.add(`크몽 심사 제출 요청(최신본 v${latest()?.revision})`);
+    // 승인 항목: 범위 승인과 정보 승인을 사람이 동의한 한 번의 체크로 함께 보낸다(서버 digest를 그대로 싣는다).
+    const r = await works.accept({ consents });
     busy = false;
     if (!alive) return;
-    if (r.kind === "accepted") { await works.reload(); ctx.progress.mark("review"); ctx.toast("승인했습니다."); }
-    else if (r.kind === "not_accepted") alertHTML = `<div class="alert is-err" role="alert"><p><b>승인되지 않았습니다.</b></p><ul>${r.reasons.map((c) => `<li>${esc(REASON_TEXT[c] || c)}</li>`).join("")}</ul></div>`;
-    else if (r.kind === "stale") { await works.reload(); alertHTML = `<div class="alert is-err" role="alert"><p><b>업무 내용이 바뀌어 현재 상태를 다시 불러왔습니다.</b> 내용을 확인하고 다시 승인해 주세요.</p></div>`; }
-    else if (r.kind === "rejected") alertHTML = problemHTML(r.result);
-    else if (r.kind === "reserved") alertHTML = `<div class="alert is-warn" role="alert"><p>요청을 접수했습니다. 잠시 뒤 다시 확인해 주세요.</p></div>`;
-    render();
+    await settle(r);
   }
 
-  async function doRetry() {
-    busy = true; render();
-    const r = await works.retryPending();
-    busy = false;
-    if (!alive) return;
-    if (r.kind === "accepted") { await works.reload(); ctx.progress.mark("review"); }
-    else if (r.kind === "not_accepted") alertHTML = `<div class="alert is-err" role="alert"><p><b>승인되지 않았습니다.</b></p><ul>${r.reasons.map((c) => `<li>${esc(REASON_TEXT[c] || c)}</li>`).join("")}</ul></div>`;
-    else if (r.kind === "stale" || r.kind === "rejected") { await works.reload(); alertHTML = r.result ? problemHTML(r.result) : ""; }
+  async function settle(r) {
+    if (r.kind === "accepted") {
+      await works.reload(); ctx.progress.mark("review");
+      ctx.log.add("제출 요청 기록됨 · 아직 실행 전(NOT_ATTEMPTED)", "ok"); ctx.toast("제출 요청을 기록했습니다.");
+    } else if (r.kind === "unknown") {
+      // 응답 유실: 서버가 받았는지 모른다. 다시 제출하지 않고 결과 단계에서 같은 요청으로 확인만 한다(KM-T07).
+      ctx.progress.mark("review");
+      ctx.log.add("제출 요청 응답을 받지 못함 · 접수 여부 확인 필요", "warn");
+    } else if (r.kind === "not_accepted") {
+      alertHTML = `<div class="p-alert is-err" role="alert"><strong>승인되지 않았습니다.</strong><ul>${r.reasons.map((c) => `<li>${esc(REASON_TEXT[c] || c)}</li>`).join("")}</ul></div>`;
+      ctx.log.add("제출 요청이 승인되지 않음: " + r.reasons.join(", "), "err");
+    } else if (r.kind === "stale") { await works.reload(); alertHTML = `<div class="p-alert is-err" role="alert"><strong>업무 내용이 바뀌어 현재 상태를 다시 불러왔습니다.</strong><p>내용을 확인하고 다시 승인해 주세요.</p></div>`; }
+    else if (r.kind === "rejected") alertHTML = problemHTML(r.result);
+    else if (r.kind === "reserved") alertHTML = `<div class="p-alert is-warn" role="alert"><p>요청을 접수했습니다. 잠시 뒤 다시 확인해 주세요.</p></div>`;
     render();
   }
 
   function onChange(e) {
     const t = e.target;
-    if (t.matches("[data-scope]")) checks.scope = t.checked;
-    else if (t.matches("[data-info]")) checks.info = t.checked;
-    else if (t.dataset.consent) checks.consents[t.dataset.consent] = t.checked;
+    if (t.matches("[data-agree]")) agree = t.checked;
+    else if (t.dataset.consent) consents[t.dataset.consent] = t.checked;
     else return;
-    q('[data-act="accept"]').disabled = !(allChecked() && !busy && !works.pending);
+    render();
   }
   function onClick(e) {
     const b = e.target.closest("[data-act]"); if (!b) return;
-    ({ accept: doAccept, retry: doRetry, back: () => ctx.go("ready"), next: () => ctx.go("result") })[b.dataset.act]?.();
+    ({ submit, next: () => ctx.go("result") })[b.dataset.act]?.();
+  }
+
+  /** 앞 단계가 바뀌면(재확정·재로그인) 동의를 풀고 서버 상태를 다시 읽는다. */
+  async function sync() {
+    if (!alive) return;
+    if (!ctx.progress.open("review")) { if (!sent()) { agree = false; consents = {}; } alertHTML = ""; render(); return; }
+    if (works.workId && !works.pending) {
+      const r = await works.reload(); // 낡은 화면으로 승인하지 않게 서버 상태를 다시 읽는다
+      if (!alive) return;
+      if (r.kind !== "opened" && r.result) alertHTML = problemHTML(r.result);
+    }
+    if (sent()) ctx.progress.mark("review");
+    render();
   }
 
   return {
-    async mount(body, context) {
+    mount(body, context) {
       ctx = context; root = body; alive = true; works = ctx.works;
-      checks = { scope: false, info: false, consents: {} }; alertHTML = ""; busy = false;
-      if (!works.workId || !works.goal()) { root.innerHTML = `<div class="alert is-warn" role="alert"><p><b>검토할 준비 결과가 없습니다.</b> 앞 단계를 먼저 마쳐 주세요.</p></div>`; return; }
-      root.innerHTML = `<div data-alerts></div><div data-main></div>`;
+      root.innerHTML = `<div class="grid"><div class="card" data-preview></div><div class="card pink" data-approve></div></div>`;
       root.addEventListener("click", onClick); root.addEventListener("change", onChange);
-      // 서버의 현재 상태를 다시 읽어 낡은 화면으로 승인하지 않는다.
-      const r = await works.reload();
-      if (!alive) return;
-      if (r.kind !== "opened") { alertHTML = r.result ? problemHTML(r.result) : ""; q("[data-alerts]").innerHTML = alertHTML; return; }
-      if (works.accepted()) ctx.progress.mark("review");
-      else if (!works.ready()) { root.innerHTML = `<div class="alert is-warn" role="alert"><p><b>준비가 끝나지 않았습니다.</b> 크몽 준비에서 확인해 주세요.</p></div>`; return; }
       render();
     },
+    sync, settle, render,
     unmount() { alive = false; root?.removeEventListener("click", onClick); root?.removeEventListener("change", onChange); },
   };
 }
