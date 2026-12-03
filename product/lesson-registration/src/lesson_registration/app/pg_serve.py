@@ -4,7 +4,9 @@
 
 Settings (environment only, never logged): LR_DATABASE_URL (required), LR_ENVIRONMENT (only ``mock``),
 LR_BIND (loopback only, default 127.0.0.1), LR_PORT (default 8000), LR_WORKER_INTERVAL (seconds, default 2),
-LR_ALLOWED_ORIGINS (comma separated exact browser origins such as http://127.0.0.1:5173; none by default).
+LR_ALLOWED_ORIGINS (comma separated exact browser origins such as http://127.0.0.1:5173; none by default),
+LR_PORTS (``mock`` default: independent test only; ``integration``: R02's preparation and R05's facade, see
+pg_integration), LR_R05_PORTS (with integration: ``package.module:factory`` or an explicit ``mock``).
 Authentication is the synthetic ``X-Mock-Owner`` header accepted from loopback clients only; there is no
 production authentication here, so the server refuses to bind a non-loopback address.
 """
@@ -16,6 +18,7 @@ import sys
 from .errors import AppError
 from .catalog import CapabilityCatalog
 from .http import create_app
+from .pg_integration import FACTORY, MOCK_LABELS, integration_ports
 from .rule_evaluator import RuleEvaluator
 from .mock_ports import MockExecutor, MockObserver, MockPreparer, MockRegistry, MockRuntime
 from .store.pg_auth import PgAuth
@@ -44,13 +47,14 @@ class NullCoordinator:
         return unsupported
 
 
-def build_services(dsn, *, registry=None, preparer=None, runtime=None, executor=None, evaluator=None):
+def build_services(dsn, *, registry=None, preparer=None, runtime=None, executor=None, evaluator=None,
+                   port_labels=None):
     """Compose every R03 service on one store. Ports default to the MOCK ones; inject real ports to replace them."""
     store = PostgresStore(dsn)
     auth = PgAuth(store, runtime or MockRuntime(store))
     execution = PgExecution(store, auth, executor or MockExecutor())
     result = PgResult(store, evaluator or RuleEvaluator(MockObserver()))
-    services = {"store": store, "auth": auth, "exec": execution, "result": result,
+    services = {"ports": dict(port_labels or MOCK_LABELS), "store": store, "auth": auth, "exec": execution, "result": result,
                 "lessons": PgLessons(store), "works": PgWorks(store, registry or MockRegistry(),
                                                               preparer or MockPreparer()),
                 "retire": PgRetire(store, auth)}
@@ -73,7 +77,7 @@ def build_app(services, allowed_origins=()):
                 conn.execute("SELECT 1")
         except AppError:
             return JSONResponse({"status": "unavailable"}, status_code=503)
-        return JSONResponse({"status": "ok", "environment": "mock"})
+        return JSONResponse({"status": "ok", "environment": "mock", "ports": services["ports"]})
 
     return app
 
@@ -93,12 +97,20 @@ def read_config(env=os.environ):
         raise ValueError("LR_PORT and LR_WORKER_INTERVAL must be numbers") from None
     if not 1 <= port <= 65535 or interval <= 0:
         raise ValueError("LR_PORT or LR_WORKER_INTERVAL is out of range")
+    ports, r05 = env.get("LR_PORTS", "mock").strip(), env.get("LR_R05_PORTS", "").strip()
+    if ports not in ("mock", "integration"):
+        raise ValueError("LR_PORTS must be mock or integration")
+    if ports == "mock" and r05:
+        raise ValueError("LR_R05_PORTS is only used with LR_PORTS=integration")
+    if ports == "integration" and r05 != "mock" and not FACTORY.fullmatch(r05):
+        raise ValueError("LR_PORTS=integration needs LR_R05_PORTS=package.module:factory (or an explicit mock)")
     origins = [o.strip() for o in env.get("LR_ALLOWED_ORIGINS", "").split(",") if o.strip()]
     for origin in origins:
         if not _ORIGIN.fullmatch(origin) or origin.startswith("http://") and not any(
                 origin.startswith(f"http://{h}") for h in ("127.0.0.1", "localhost", "[::1]")):
             raise ValueError("LR_ALLOWED_ORIGINS needs exact origins (https, or http on loopback only)")
-    return {"dsn": dsn, "bind": bind, "port": port, "interval": interval, "origins": origins}
+    return {"dsn": dsn, "bind": bind, "port": port, "interval": interval, "origins": origins, "ports": ports,
+            "r05": r05}
 
 
 def main():
@@ -109,7 +121,15 @@ def main():
         print(f"r03-server: configuration error: {exc}", file=sys.stderr)
         return 2
     import uvicorn
-    services = build_services(config["dsn"])
+    kwargs, labels = {}, None
+    if config["ports"] == "integration":
+        try:
+            kwargs, labels = integration_ports(config["r05"])
+        except ValueError as exc:  # the message never contains values
+            print(f"r03-server: integration ports: {exc}", file=sys.stderr)
+            return 2
+    services = build_services(config["dsn"], port_labels=labels, **kwargs)
+    print("ports:", ", ".join(f"{k}={v}" for k, v in services["ports"].items()), flush=True)
     services["worker"].start(config["interval"])
     print(f"R03 mock API (PostgreSQL): http://{config['bind']}:{config['port']}", flush=True)
     try:
