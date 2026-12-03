@@ -5,7 +5,7 @@ import { newKey } from "./api.js";
 export const KMONG_GOAL = { platform_id: "PL01", goal_key: "kmong.product", operation: "REGISTER", target: { kind: "NEW", new_slot: "main", path: "/product" } };
 
 export function createWorkSession(api) {
-  const s = { workId: null, work: null, pending: null };
+  const s = { workId: null, work: null, pending: null, lastAccept: null };
 
   const goal = () => s.work?.goals?.[0] || null;
   const take = (work) => { s.work = work; return goal(); };
@@ -86,14 +86,22 @@ export function createWorkSession(api) {
     if (!res.ok) return { kind: res.problem?.code === "STALE_REVISION" ? "stale" : "rejected", result: res };
     const r = res.data;
     if (r.not_accepted?.length) return { kind: "not_accepted", reasons: r.not_accepted.map((n) => n.reason_code), receipt: r };
+    s.lastAccept = { key, body };
     return { kind: "accepted", receipt: r };
+  }
+
+  /** 시연 KM-T08(중복 요청): 마지막 승인을 같은 키·같은 내용으로 다시 보낸다. 서버는 기존 영수증을 돌려주고 새로 실행하지 않는다. */
+  async function resendLastAccept() {
+    if (!s.lastAccept) return { kind: "none" };
+    return sendAccept(s.lastAccept.key, s.lastAccept.body);
   }
 
   /** 서버의 현재 업무 상태를 다시 읽는다(충돌·확인용, 쓰기 없음). */
   const reload = () => open(s.workId);
 
   return {
-    create, open, prepare, accept, retryPending, reload,
+    create, open, prepare, accept, retryPending, reload, resendLastAccept,
+    get canResend() { return !!s.lastAccept; },
     get workId() { return s.workId; },
     get work() { return s.work; },
     get pending() { return s.pending; },
@@ -101,6 +109,6 @@ export function createWorkSession(api) {
     issues: () => goal()?.issues || [],
     ready: () => goal()?.review?.ready === true,
     accepted: () => goal()?.item?.accepted === true,
-    reset() { s.workId = null; s.work = null; s.pending = null; },
+    reset() { s.workId = null; s.work = null; s.pending = null; s.lastAccept = null; },
   };
 }

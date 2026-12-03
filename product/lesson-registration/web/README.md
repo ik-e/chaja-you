@@ -29,22 +29,34 @@ cd web && python3 dev/serve.py 5173   # 캐시를 끈 loopback 정적 서버
 
 | 경로 | 역할 |
 |---|---|
-| `index.html`, `styles/app.css` | 5단계 화면 틀, A안 디자인 토큰 |
-| `js/main.js` | 진입점, 서버 연결 표시 |
-| `js/router.js` | 해시 라우터(`#write` `#ready` `#login` `#review` `#result`), 단계 잠금, 진행 선 |
-| `js/progress.js` | 단계 완료 상태(메모리 전용) |
-| `js/api.js` | R03 v03 호출 래퍼: 서버 거절(problem)과 응답 없음(unknown)을 구분 |
-| `js/config.js` | 접속 설정, loopback 주소 검증 |
-| `js/stages.js` | 5단계 화면 등록부 |
-| `js/write.js` | 1단계 작성 화면(P1): 입력·임시저장·확정 저장·복원·충돌·응답 유실 |
-| `js/lessons.js` | 레슨 저장 로직(DOM 없음): 서버 기준값 사용, 확정 뒤 rebase, 같은 키 재시도 |
-| `js/lesson-fields.js` | 입력 항목·검증(항목 키는 R02 대응표 확인 전) |
-| `js/ready.js`, `js/kmong-form.js`, `js/works.js` | 2단계 크몽 준비(P2): 입력, 업무 생성·준비, 이슈를 입력칸 옆에 표시 |
-| `js/review.js` | 4단계 미리보기·승인(P4): 승인 요청, 사유 코드 안내, 승인 뒤 실행 전 표시 |
-| `js/result.js` | 5단계 진행·결과(P5): 저장된 진행·결과·반영 값·기록 읽기, 다시 읽어도 재실행 없음 표시 |
-| `js/login.js`, `js/auth.js`, `js/viewer-host.js` | 3단계 크몽 로그인(P3): 인증 API, 완료 판정, Viewer 연결부(모듈이 없으면 모의 확인만) |
+| `index.html`, `styles/app.css` | 홈(시안 A 온보딩 문구·가운데 '시작하기', 아래로 내리면 시안 A 한 페이지 구성의 단계별 진행 절차)과 다섯 단계 메뉴 화면 틀, 시안 A 디자인 토큰 |
+| `js/main.js` | 진입점: `#/단계` 화면 전환·잠금(열리면 그 화면으로 이동), 왼쪽 가이드 패널, 홈의 빨간 선, 시연 조건 연결, 서버 연결 표시 |
+| `js/steps.js`, `js/progress.js` | 5단계 정의(기본 정보·진행·가격·로그인·미리보기·결과)와 완료 상태(메모리 전용) |
+| `js/guide.js` | 모의 진행 가이드(할 일·필수 입력 점검표·필수값 자동 세팅·시연 팁) HTML |
+| `js/overview.js` | 홈의 '한눈에 보는 진행 절차': 단계별 하는 일·지금 상태(완료·지금 할 차례·잠김)·그 단계 화면으로 가기 HTML |
+| `js/api.js`, `js/config.js` | R03 v03 호출 래퍼(서버 거절과 응답 없음 구분), 접속 설정·loopback 검증 |
+| `js/write.js`, `js/kmong-form.js` | ① 기본 정보·② 진행·가격: 크몽 필수값을 두 화면에 나눠 입력(플레이스홀더, 선택 항목은 세그먼트, 칸 아래 빠른 선택·예시 문장). ①'다음'은 편집본 저장, ②'확정 저장하고 다음'은 확정 → 크몽 규격 확인(R02 준비)까지. 이슈를 입력칸 옆에, 초안 복원 선택(KM-T03) |
+| `js/lessons.js`, `js/works.js` | 레슨 저장·업무(준비·승인) 로직(DOM 없음): 서버 기준값, 같은 키 재시도 |
+| `js/login.js`, `js/auth.js`, `js/viewer-host.js` | ③ 크몽 로그인: 사이트별 로그인 모달(크몽 활성·숨고 준비 중), 공식 창 자리에 Viewer, 없으면 모의 공식 창(아이디·비밀번호 칸 없음) |
+| `js/review.js` | ④ 미리보기·승인: 미리보기 카드, 동의 후 '크몽 심사 제출 요청'(승인 직후 실행 전 표시) |
+| `js/result.js` | ⑤ 진행·결과: 다섯 줄 상태·결과 헤드라인·지나온 기록, 다시 읽어도 재실행 없음(AH-01) |
+| `js/scenario.js`, `js/activity.js` | 시연 조건 패널(KM-T01/03/04/06/07/08, 다음 한 번에만 적용), 지나온 기록(sessionStorage) |
+| `js/lesson-fields.js` | 이전 작성 양식 검증(레슨 저장 시험용으로 유지) |
 
 `api/client.py`, `workflow.py`는 이전 H1~H9용 Python 클라이언트이며 현재 화면은 사용하지 않는다(기존 시험 유지를 위해 남김, 정리는 별도 판단).
+
+## 기본 모드와 시연 모드
+
+| 모드 | 여는 방법 | 차이 |
+|---|---|---|
+| 기본(실서버·CI·L3 검증) | `http://127.0.0.1:5173/` | 시연 조건 패널 없음. 화면이 서버 응답을 바꾸거나 버리지 않음 |
+| 시연 | 주소 끝에 `?demo=1`, 또는 공유용 시연본 | 오른쪽 아래 시연 조건 패널(KM-T03·T04·T07·T08, 시연본은 T06 포함), 가이드의 '켜기' 버튼 |
+
+필수값 자동 세팅(합성 예시값)은 두 모드 모두에 있습니다. 저장·확정은 사람이 직접 누릅니다.
+
+## R05 Viewer 시험 화면
+
+`dev/viewer-harness.html`은 R05 Runtime 화면 연결 시험용 고정 화면입니다. 앱을 띄우지 않고, 스크립트·저장소·외부 요청이 없습니다. 이전 UI 선택자(`.tab-btn[data-target="surface-auth"]`, `#viewer-container`)를 그대로 둡니다. 실제 앱의 Viewer 자리는 로그인 모달 안 `#viewer-container[data-testid="kmong-viewer-slot"]`이며, 모달을 열 때만 생깁니다.
 
 ## 안전 규칙
 
@@ -52,15 +64,15 @@ cd web && python3 dev/serve.py 5173   # 캐시를 끈 loopback 정적 서버
 - 응답을 받지 못한 쓰기 요청은 실패로 단정하지 않고 같은 `request_key`로 확인한다.
 - 영구 저장소(localStorage) 사용 금지. Viewer grant는 메모리에만 둔다(P3).
 
-## 전체 흐름 시험 (5개 화면)
+## 전체 흐름 시험 (홈 + 5단계)
 
 서버 3개를 띄운 뒤(서버는 `LR_PORTS=integration LR_R05_PORTS=mock`) 아래를 실행한다. ego-browser가 있는 PC용이며 실제 크몽에는 접속하지 않는다.
 
 ```bash
-ego-browser nodejs < web/dev/e2e-walkthrough.mjs   # 11개 항목, 끝에 ALL PASSED
+ego-browser nodejs < web/dev/e2e-walkthrough.mjs   # 32개 항목(기본 모드 확인 뒤 ?demo=1로 홈 진행 절차·가이드·입력 보조, 시연 조건 T01·T03·T04·T07·T08), 끝에 ALL PASSED
 ```
 
-ego-browser가 없으면 수동으로: ① 레슨 입력(회당 50분)·확정 저장 → ② 크몽 준비 입력 후 50분이 안내와 함께 유지되고 로그인이 잠기는지, 60분으로 고치면 열리는지 → ③ 로그인 시작·완료 → ④ 체크 전 승인 불가, 승인 직후 "아직 실행 전" → ⑤ 결과 "끝남", '다시 읽기' 뒤 실행 시작 기록 1건 유지.
+ego-browser가 없으면 수동으로(시연 조건까지 보려면 `?demo=1`): 홈 '시작하기' → ① 왼쪽 가이드의 '필수값 자동 세팅' 후 '다음: 진행·가격' → ② STANDARD 회당 시간을 50분으로 '확정 저장하고 다음' → 칸 옆 안내·로그인 잠김, '60분' 버튼으로 고치면 ③으로 이동 → ③ '크몽 로그인 창 열기' → 모달의 '모의 계정으로 로그인' → ④ 동의 후 '크몽 심사 제출 요청'(직후 "아직 실행 전") → ⑤ "크몽 심사 접수를 확인했습니다", '저장된 결과 다시 읽기' 뒤 실행 시작 기록 1건 유지. 크몽 명시 거부(KM-T06)는 서버가 결과를 정하므로 시연본(`dev/build_standalone.py`)에서만 된다.
 
 ## 시험
 

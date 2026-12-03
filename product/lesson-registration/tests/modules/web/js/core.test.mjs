@@ -45,11 +45,18 @@ test("쿼리는 값이 있는 것만 붙임", async () => {
   assert.equal(url, "http://127.0.0.1:8000/v1/lessons?view=ALL&limit=1");
 });
 
-test("앞 단계를 되돌리면 뒤 단계 완료도 해제", () => {
+test("앞 단계를 되돌리면 뒤 단계 완료도 해제(다섯 단계)", () => {
   const p = createProgress();
-  p.mark("write"); p.mark("ready"); p.mark("login");
-  p.unmark("ready");
-  assert.equal(p.done("write"), true);
-  assert.equal(p.done("ready"), false);
+  assert.equal(p.open("basic"), true, "첫 단계는 항상 열림");
+  assert.equal(p.open("plan"), false, "① 전에는 ② 잠김");
+  p.mark("basic"); p.mark("plan"); p.mark("login"); p.mark("review");
+  p.unmark("login");
+  assert.equal(p.done("plan"), true);
   assert.equal(p.done("login"), false);
+  assert.equal(p.done("review"), false);
+  assert.equal(p.open("login"), true, "② 확정·규격 확인이 끝나면 로그인이 열림");
+  assert.equal(p.open("review"), false, "로그인이 풀리면 미리보기도 잠김");
+  p.unmark("plan");
+  assert.equal(p.open("plan"), true, "②를 되돌려도 ①은 그대로");
+  assert.equal(p.open("login"), false);
 });

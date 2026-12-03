@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>R05 Viewer 시험 화면 (R04 제공 · 모의 전용)</title>
+<style>
+  body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;color:#151515}
+  header{padding:12px 16px;border-bottom:1px solid #eee;display:flex;gap:10px;align-items:center}
+  .tab-btn{border:1px solid #222;border-radius:999px;background:#fff;padding:4px 12px;font:inherit}
+  #surface-auth{padding:16px}
+  #viewer-container{min-height:400px;background:#fafafa;border:1px dashed #ddd}
+  #viewer-container canvas{display:block;max-width:100%}
+</style>
+</head>
+<body>
+<!--
+  R05 Runtime 화면 연결 시험용 고정 화면(R04 제공). 앱을 띄우지 않으며 스크립트·저장소·외부 요청이 없다.
+  - 이전 UI와 같은 선택자를 유지한다: .tab-btn[data-target="surface-auth"], #viewer-container
+    (R05 시험은 이 파일을 '/'로 내보내도록 경로만 바꾸면 된다)
+  - 실제 앱의 Viewer 자리는 로그인 모달 안 #viewer-container[data-testid="kmong-viewer-slot"]이며 모달을 열 때만 생긴다.
+  - Viewer 모듈(/remote/viewer.js)은 시험이 같은 출처에서 직접 import해 mount한다.
+-->
+<header><b>R05 Viewer 시험 화면</b><button class="tab-btn" type="button" data-target="surface-auth" aria-pressed="true">로그인 화면</button></header>
+<section id="surface-auth" aria-label="로그인 화면 자리">
+  <div id="viewer-container" data-testid="kmong-viewer-slot"></div>
+</section>
+</body>
+</html>

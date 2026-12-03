@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createWorkSession } from "../../../../web/js/works.js";
-import { REASON_TEXT, summarizeInput } from "../../../../web/js/review.js";
+import { REASON_TEXT, previewOf } from "../../../../web/js/review.js";
+import { sampleState } from "../../../../web/js/kmong-form.js";
 
 const review = (extra = {}) => ({ ready: true, basis: { prep_token: "T", info_digest: "I", scope_digest: "S" }, information_required: true, consents: [], ...extra });
 function api(handlers) {
@@ -54,8 +55,23 @@ test("선택 번호 충돌은 stale", async () => {
   assert.equal((await (await opened(a)).accept({})).kind, "stale");
 });
 
-test("서버 검토 값이 없을 때 쓰는 입력 요약", () => {
-  const rows = summarizeInput({ top: { title: "제목입니다", delivery: "online", description: "" } });
-  assert.deepEqual(rows.map((r) => r[0]), ["서비스 제목", "제공 방식"]);
-  assert.equal(rows[1][1], "온라인");
+test("미리보기는 입력값을 그대로 보여 주고(만들어 내지 않음) 요금제 1을 기본 가격으로", () => {
+  const d = previewOf(sampleState());
+  assert.equal(d.title, "처음 시작하는 보컬 1:1 레슨");
+  assert.equal(d.price, "180,000원");
+  assert.equal(d.duration, "회당 60분 · 월 4회");
+  assert.equal(d.place, "온라인(화상)");
+  assert.equal(d.packages.length, 3);
+  assert.equal(previewOf(null), null);
+});
+
+test("같은 승인을 다시 보내면(KM-T08) 같은 키·같은 내용으로만 보냄", async () => {
+  const a = api({ post: async () => ({ ok: true, status: 200, data: { accepted_goal_ids: ["G"], not_accepted: [] } }) });
+  const w = await opened(a);
+  assert.equal((await w.resendLastAccept()).kind, "none", "승인 전에는 보낼 것이 없음");
+  await w.accept({});
+  assert.equal(w.canResend, true);
+  assert.equal((await w.resendLastAccept()).kind, "accepted");
+  const posts = a.calls.filter((c) => c[0] === "POST");
+  assert.deepEqual(posts[0][2], posts[1][2]);
 });
