@@ -95,6 +95,11 @@ class RuleEvaluatorTests(unittest.TestCase):
         self.assertEqual((g["item"]["result"], g["effects"][0]["assessment"]["verdict"]), ("CONFIRMED", "CONFIRMED"))
         self.assertTrue(g["effects"][0]["assessment"]["proof_refs"])  # the observation's own evidence
         self.assertEqual(self.observer.calls[0]["expected"], {"prepared_values": None})
+        access = self.observer.calls[0]["access"]  # the observation reads with the login the goal ran with
+        self.assertEqual(set(access), {"access_id", "generation"})
+        with self.store.transaction() as conn:
+            row = conn.execute("SELECT current_state FROM works WHERE work_id=%s", (work_id,)).fetchone()
+        self.assertEqual(row["current_state"][goal_id]["access"], access)
         (target,) = self.targets()
         self.assertEqual((target["kind"], target["native_object_key"], target["management_scope"],
                           str(target["lesson_id"]), str(target["external_account_id"])),

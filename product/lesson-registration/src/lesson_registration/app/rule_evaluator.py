@@ -74,7 +74,8 @@ class RuleEvaluator:
         try:
             seen = self.observer.observe({
                 "environment": "MOCK", "platform_id": intent["platform_id"], "goal_key": intent["goal_key"],
-                "operation": intent["operation"], "attempt_id": state.get("claim_id"), "access": None,
+                "operation": intent["operation"], "attempt_id": state.get("claim_id"),
+                "access": state.get("access"),  # the access the goal ran with: {access_id, generation} or None
                 "expected": {"prepared_values": frozen.get("prepared_values")}})
         except Exception:  # a failing observation never turns into a failure or a success
             return self._all([effect], "OBSERVATION_UNAVAILABLE")
