@@ -34,7 +34,10 @@ class TestShell(unittest.TestCase):
 @unittest.skipUnless(shutil.which("node"), "node가 없으면 JS 단위 시험을 건너뜀(미실행으로 기록)")
 class TestJsUnits(unittest.TestCase):
     def test_node_unit_tests(self):
-        proc = subprocess.run(["node", "--test", str(JS_TESTS)], capture_output=True, text=True, timeout=120)
+        # 디렉터리 인자는 Node 버전에 따라 모듈 경로로 해석되므로 시험 파일을 직접 넘긴다.
+        files = sorted(str(p) for p in JS_TESTS.glob("*.test.mjs"))
+        self.assertTrue(files, "node 시험 파일이 없습니다")
+        proc = subprocess.run(["node", "--test", *files], capture_output=True, text=True, timeout=120)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
 
