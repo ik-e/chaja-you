@@ -3,7 +3,11 @@
 2026-12-03 · R01 · TASK-058. **V0.4 합성 보완 후보 / 선택 검증 통과 / 공유 계약 채택 아님**.
 기준 [RB-03 상세 설계](https://github.com/ik-e/chaja-you/blob/d81081486b7f14b277c367d5b1fdac882022b247/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/README.md). [정형 통합 원장](io-supplement-index-v02.json)은 선택 참조·담당자 검토·원본 pin·검증 범위의 단일 진입점이다. 기존 CURRENT, 채택 공통 정책, RB-03 및 승인된 독립 구현 범위를 우선한다.
 
-## 최신 물리 접근 분기 검토 (V0.2)
+## 최신 물리 접근 집중 검토 (V0.3)
+
+[미결 분기 의미 검토](PHYSICAL-BRANCH-ACCESS-V03.md) · [정형 overlay](physical-branch-access-v03.json) · [검증](physical-branch-validation-v03.json). A11 새 편집/옛 충돌, A06 허용 설정, W02 no-change, 예약/consume/N12, READ 축 분리 및 dispatch/claim 후행 상태를 대조. 선택 원본 검사와 합성 사례만 통과; PG/실제 gateway/전체 행동 추적·최소성/직접 IF 미완료. V0.2 기본 원장 보존, RB-03 우선.
+
+## 물리 접근 분기 검토 (V0.2)
 
 [분기 접근 검토](PHYSICAL-BRANCH-ACCESS-V02.md) · [분기/필드 원장](physical-branch-access-v02.json) · [검증](physical-branch-validation-v02.json). 명령 재생/불명/변경 없음과 실제 변경 분리. 제한 경로/변경범위 검증 통과; 실제 SQL/권한/최소성/전체 행동 대응 및 IF 미완료. 이전 V0.1은 상한 근거로 유지.
 
