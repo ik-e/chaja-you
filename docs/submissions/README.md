@@ -9,10 +9,10 @@
 
 | 마감 | 제출물 | 준비 상태 | 제출 상태 | 파일 |
 | --- | --- | --- | --- | --- |
-| 2026-11-13 | 기획서·요구사항 | P0 개정 초안: S2.0-RB03 기획·공통 경계·48 스토리 반영. 원본/참조 검사 완료; 의미 검토·수용 근거 및 공식 제출 별도 | 미확인 | [기획서·요구사항 명세서 (개정 후보)](../step1/submission-rb03/기획서_제출본.md) · [이전 후보](../step1/기획서_제출본.md) |
-| 2026-11-13 | WBS | P0 개정 초안: S2.0-RB03 현행 TASK·마일스톤 반영. 실제 공수·실적·공식 양식 확인 대기 | 미확인 | [WBS (개정 후보)](../step1/submission-rb03/WBS_제출본.md) · [이전 후보](../step1/WBS_제출본.md) |
-| 2026-11-20 | API 설계 문서·DB 스키마 설계서 | P0 개정 초안: S2.0-RB03 40 API·9관계/97컬럼, 원본/참조 검사 완료. 실제 HTTP/PG 및 상세 예시 검토 별도 | 미확인 | [API 설계서 (개정 후보)](../step2/submission-rb03/API_설계_문서.md) · [DB 설계서 (개정 후보)](../step2/submission-rb03/데이터베이스_스키마_설계서.md) · [이전 후보](../step2/README.md) |
-| 2026-11-27 | 단일 에이전트 상태 전이 그래프 설계서 | P0 개정 초안: S2.0-RB03 PREP 개념 그래프 및 가이드 9항목. 실제 구현 코드/전이·실행 근거 검토 대기 | 미확인 | [단일 에이전트 상태 전이 설계서 (개정 후보)](../step3/submission-rb03/단일에이전트_상태전이그래프_설계서.md) · [이전 후보](../step3/단일에이전트_상태전이그래프_설계서.md) |
+| 2026-11-13 | 기획서·요구사항 | S2.0-RB03 개정 PDF 검증·공유 및 대시보드 반영; 실제 사용자 가치·제품 수용 별도. [기획서 PDF](https://drive.google.com/file/d/1TnbZs6Jys7a1Uc09nQeQuCeGca_dAXR6/view?usp=drivesdk) | 보완완료 | [기획서·요구사항 명세서 (개정 후보)](../step1/submission-rb03/기획서_제출본.md) · [이전 후보](../step1/기획서_제출본.md) |
+| 2026-11-13 | WBS | S2.0-RB03 개정 PDF 검증·공유 및 대시보드 반영; 실제 공수·잔여 일정 미확인, 별도 화면 캡처 미제출. [WBS PDF](https://drive.google.com/file/d/1MMuDcI4rK_lktzBhqQlMy3HSHs6ONE47/view?usp=drivesdk) | 보완완료 | [WBS (개정 후보)](../step1/submission-rb03/WBS_제출본.md) · [이전 후보](../step1/WBS_제출본.md) |
+| 2026-11-20 | API 설계 문서·DB 스키마 설계서 | S2.0-RB03 API 40개·DB 9관계/97컬럼 개정 PDF 2개 검증·공유 및 대시보드 반영; 제품 수용 별도. [API PDF](https://drive.google.com/file/d/1y8IyyGPlC6w_GAaSOp8jgS5meS4pHZvL/view?usp=drivesdk) · [DB PDF](https://drive.google.com/file/d/1hmN3op4zQWmrunf1mL2Ei-r5fU7WGr76/view?usp=drivesdk) | 제출완료 | [API 설계서 (개정 후보)](../step2/submission-rb03/API_설계_문서.md) · [DB 설계서 (개정 후보)](../step2/submission-rb03/데이터베이스_스키마_설계서.md) · [이전 후보](../step2/README.md) |
+| 2026-11-27 | 단일 에이전트 상태 전이 그래프 설계서 | S2.0-RB03 상태 전이 설계 PDF 검증·공유 및 대시보드 반영; 실제 모델 및 통합 검증 별도. [상태 전이 PDF](https://drive.google.com/file/d/1GF8TITV2uS8VQg5M_Oh2-izRUilLf54y/view?usp=drivesdk) | 제출완료 | [단일 에이전트 상태 전이 설계서 (개정 후보)](../step3/submission-rb03/단일에이전트_상태전이그래프_설계서.md) · [이전 후보](../step3/단일에이전트_상태전이그래프_설계서.md) |
 | 2026-12-04 | 자기 성찰 로직 테스트 결과서 | P0 시험 의존: S2.0-RB03 8항목·6 시나리오 시험 계획. 실제 A/B·보정·종료·비용 결과 미확인 | 미확인 | [자기 성찰 테스트 결과서 (개정 후보)](../step3/submission-rb03/자기성찰_테스트결과서.md) · [이전 후보](../step3/자기성찰_테스트결과서.md) |
 | 2026-12-08 | 중간 발표 | P0 발표: S2.0-RB03 10개 장표 내용 초안. PPT 파일·동일 후보 시연·리허설 및 제출 미확인 | 미확인 | [중간발표 내용 초안 (개정 후보)](../step4/submission-rb03/중간발표_내용초안.md) |
 | 2026-12-11 | 멀티 에이전트 협업 아키텍처 설계서 | P1 보완: 12/2 신규 협업 설계 PPT 가이드와 현행 계약 기준. 실제 역할/인계/공유 상태·협업 시험 및 발표 자료 작성 별도 | 미확인 | [보기](../step4/멀티에이전트_협업_아키텍처_설계서.md) |
