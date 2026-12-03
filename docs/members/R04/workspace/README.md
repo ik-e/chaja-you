@@ -2,6 +2,8 @@
 
 R04의 개인 초안과 작업 메모를 둡니다. 팀에서 확정한 내용은 관련 공용 문서에 반영합니다.
 
+- 2026-12-03 프론트 화면 통합 결과와 결정 요청(TASK-062, P0~P5 완료·결정 3건, 제안): [통합 결과와 결정 요청](2026-12-03_R04_레슨등록지원_프론트화면_결정요청_통합결과.md)
+- 2026-12-03 프론트 화면 단계별 구현 계획안(TASK-062, 결정 시안 A + 화면 전환형, P0~P6, 제안): [프론트화면 단계별구현 계획안](2026-12-03_R04_레슨등록지원_프론트화면_단계별구현_계획안.md)
 - 2026-12-03 구현 전 디자인 시안 5종(TASK-062 크몽 핵심 UI, 제안·mock-only, 브라우저로 바로 열림): **[바로 보기(공식 링크)](https://raw.githack.com/ik-e/chaja-you/main/docs/members/R04/workspace/prototype/design-drafts-20261203/chajayou-design-drafts-all-in-one.html)** · [시안 목록 index.html](prototype/design-drafts-20261203/index.html) · [단일 파일 묶음](prototype/design-drafts-20261203/chajayou-design-drafts-all-in-one.html) · [레퍼런스 디자인 체계 분석](2026-12-03_R04_레슨등록지원_디자인시안5종_레퍼런스분석.md)
 
 - 2026-12-01 7개 플랫폼 로그인 방식 및 공통 연동 방안 요약 보고(제안, mock-only): [2026-12-01 R04 7개플랫폼 로그인방식 및 공통연동방안 요약보고](2026-12-01_R04_7개플랫폼_로그인방식_및_공통연동방안_요약보고.md)
