@@ -3,7 +3,7 @@
   "kind": "submission_feedback_trace_revision",
   "id": "DLV-FEEDBACK-20261203",
   "owner": "R01",
-  "status": "observed_feedback_mapped_followup_pending",
+  "status": "individual_disposition_reviewed_followup_and_authority_pending",
   "observed_at": "2026-12-03",
   "timezone": "Asia/Seoul",
   "parent": {
@@ -1643,8 +1643,8 @@
   ],
   "next_work": {
     "parallel": "DLV-06 실제 자기 성찰(12/4)과 12/3 크몽 통합/입출력 형식화; 타 owner의 작업·실행 권한 변경 없음.",
-    "submission": "DLV-01/02→DLV-03/04→DLV-05를 현행 pin과 본 원장으로 갱신, DLV-06 시험과 DLV-13 발표 병행. 원본·실제 증거와 최종 제출/열람 확인을 별도 기록.",
-    "update_rule": "새 피드백은 source/date/cell/ordinal 또는 안전한 내부 locator를 부여하고 기존 그룹과 연결. 근거가 확보되면 design/document/verification 3축을 독립 갱신하고 실제 run SHA·판정 및 제출 접수는 해당 정본에 기록. 현재 미반영 제출본·별도 작업 branch는 완료로 추정하지 않는다."
+    "submission": "개별 disposition의 apply 및 exclude와 미결 권한 범위를 기준으로 DLV-01/02→DLV-03/04→DLV-05 현행화. DLV-06/13 병행. 보류 사항은 조건부/미확인으로 표시하며 새 범위나 권한을 추정하지 않는다. 과거 제출 문서는 그대로 보존.",
+    "update_rule": "새 피드백은 안전한 출처 위치·시점·대상과 원래 의견을 보존하고 의미 단위별 disposition을 먼저 기록한다. 현재 의도·근거와 비교, 채택/제외 및 권한/재검토 조건을 남기고 기존 그룹에 연결한다. 승인 범위 안의 채택된 변경만 원본에 반영; 중요 변경은 해당 권한자에게 반환. design/document/verification/official submission을 독립 갱신한다."
   },
   "validation": {
     "method": "코드 모드에서 기존 JSON·대시보드 구간의 bullet 수 및 ID/그룹/산출물/근거 참조 키 일치 검사. 의미/실제 시험/CI/공식 제출의 대체 아님.",
@@ -1753,12 +1753,1651 @@
         "actual": 3,
         "ack": "TRUE"
       }
-    ]
+    ],
+    "disposition_review": {
+      "method": "기존 63개 요약에 대한 개별 근거 판단 및 코드 모드 구조/참조 키 검사; 원출처 새 전수 검토·공식 요구 판단·제품 시험은 아님",
+      "counts": {
+        "partial": 21,
+        "accept": 28,
+        "replace": 7,
+        "defer": 1,
+        "satisfied": 6
+      },
+      "pending_decisions": 6,
+      "checks": {
+        "all_63": true,
+        "unique_source": true,
+        "all_sources_covered": true,
+        "valid_disposition": true,
+        "valid_evidence": true,
+        "valid_groups": true,
+        "nonempty_reason_and_boundary": true,
+        "pending_questions_valid": true,
+        "linked_pending_question_valid": true,
+        "no_product_or_submission_completion": true
+      }
+    }
   },
   "limits": [
     "비공개 원문 및 URL을 재배포하지 않고 필요한 요약과 원본 위치만 남김.",
     "원실행 로그/담당자 ACK/제품 수용 미확인. PG14.24 로컬 MOCK owner 보고와 PostgreSQL 16·기존 DB 변경·실제 UI/Runtime/모델/운영 시험 별도.",
     "제안 편집 조회 제한. 신규 멘토 검토 의견·12/3 일일 의견의 부재는 관찰 시점에 한정.",
-    "별도 제출/형식화 작업의 미병합 결과를 조사하거나 병합하지 않음."
+    "별도 제출/형식화 작업의 미병합 결과를 조사하거나 병합하지 않음.",
+    "판단은 12/3 기존 관찰 자료를 기준으로 하며 이후 원본/새 의견은 재조회하지 않았다. 기존 충족은 기획/설계 자료 수준, 멘토 승인이나 구현 완료 아님. 6개 권한/근거 질문은 해당 범위만 보류한다."
+  ],
+  "disposition_policy": {
+    "authority": "docs/human/INTENT.md#intent-gov-002--근거-기반-피드백-판단-및-선택적-반영",
+    "authority_commit": "0d4b11a72af49d58dd8556e093eb92ba072fcf9d",
+    "execution_rule_commit": "e3c7e24a6c0128969404317e90a902b7af94e7d8",
+    "review_basis": "기존 63개 요약·기록 당시 맥락, RB-03 및 12/3 승인 범위. 원출처의 모든 세부 의미/공식 의무를 새로 재조회한 전수 검증 아님. 복합 의견의 채택/제외/보류 내용을 개별 기록; 명시적으로 폐기된 수단은 replace/partial의 exclude에 표시. 거부/대상 소멸은 전체 목적까지 부적합할 경우에만 분류.",
+    "decision_types": {
+      "accept": "현행 목적과 부합하는 의견 수용, 실행 권한/완료 아님",
+      "partial": "의도 일부 수용·구체 조건/범위 조정 및 제외",
+      "replace": "이전 수단·계약·일정을 현행 방식으로 대체",
+      "satisfied": "확인된 기존 기획/설계/문서 수준에서 충족, 제품/승인 별도",
+      "defer": "근거/권한 부족으로 결정 보류",
+      "reject": "의도 자체가 근거상 부적합, 공식 필수는 임의 거부 불가",
+      "obsolete": "전체 적용 대상 소멸 및 남은 의도 없음"
+    },
+    "authority_rule": "AI 검토는 기존 권한 안의 적용 방향 판단이며 공식 필수 요구 면제, 새 기능/범위/계약/일정 변경 또는 다른 owner ACK 승인 아님.",
+    "counts": {
+      "partial": 21,
+      "accept": 28,
+      "replace": 7,
+      "defer": 1,
+      "satisfied": 6
+    },
+    "review_revision": 1
+  },
+  "dispositions": [
+    {
+      "source_id": "P1",
+      "disposition": "partial",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "11/26 S1.0 이전/당시 제출 후보에 대한 의견",
+      "interpreted_intent": "12/8 안정적 시연과 독립 결과 확인",
+      "reason": "현재 승인 G-KM-01은 최초 등록 한 건; 발표와 제품 범위는 별개",
+      "apply": "크몽 한 건 모의 E2E 및 접수/승인 구분을 반영",
+      "exclude": "두 플랫폼 동시 시연·실서비스 실행을 요구하지 않음",
+      "reconsider_when": "범위/리허설 결정 또는 실제 연결 결과",
+      "evidence_refs": [
+        "ORDER",
+        "CURRENT",
+        "MIDTERM"
+      ],
+      "group_refs": [
+        "FB-02"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "P2",
+      "disposition": "partial",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "11/26 S1.0 이전/당시 제출 후보에 대한 의견",
+      "interpreted_intent": "AI 역할 및 결정적 검사의 실효성",
+      "reason": "교육 기술은 공식 요구를 확인하고 사용자 가치와 구현 근거로 표현",
+      "apply": "PREP AI 후보와 코드 검증·누락/충돌 차단 및 교육 산출물 연결",
+      "exclude": "기술 명칭이나 에이전트 수를 맞추기 위한 구조 추가 제외",
+      "reconsider_when": "공식 필수 기술 조건 또는 PREP 구현 변경",
+      "evidence_refs": [
+        "CONTRACT",
+        "GUIDE",
+        "STEP3_OLD"
+      ],
+      "group_refs": [
+        "FB-06"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "P3",
+      "disposition": "accept",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "11/26 S1.0 이전/당시 제출 후보에 대한 의견",
+      "interpreted_intent": "검증 가능한 수용 조건과 안전한 결과 확인",
+      "reason": "현행 기준에 직접 대응하며 전체 제품 gate는 독립",
+      "apply": "현행 CD/KM 입력·예상 출력·상태 및 실패 근거",
+      "exclude": "이전 22 gate를 오늘 10개 시험과 동일시하지 않음",
+      "reconsider_when": "동일 후보 실제 시험",
+      "evidence_refs": [
+        "ORDER",
+        "SV",
+        "CONTRACT"
+      ],
+      "group_refs": [
+        "FB-10",
+        "FB-11",
+        "FB-16"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "P4",
+      "disposition": "accept",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "11/26 S1.0 이전/당시 제출 후보에 대한 의견",
+      "interpreted_intent": "권한 및 원본 자료 권리 보호",
+      "reason": "현행 mock-only 및 권한 경계와 일치",
+      "apply": "플랫폼별 근거/미확인·모의·직접 제출 대안 구분",
+      "exclude": "권한 확인 전 외부 효과와 직접 제출 기능의 임의 구현 제외",
+      "reconsider_when": "공식 허용 근거/직접 제출 범위 승인",
+      "evidence_refs": [
+        "PLATFORMS",
+        "ORDER",
+        "LIFECYCLE"
+      ],
+      "group_refs": [
+        "FB-03"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "P5",
+      "disposition": "accept",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "11/26 S1.0 이전/당시 제출 후보에 대한 의견",
+      "interpreted_intent": "사용자 가치 실측",
+      "reason": "핵심 문제 해결 검증에 직접 필요",
+      "apply": "동일 자료 직접/범용 AI/서비스 비교, 시간·오류·개입 분리",
+      "exclude": "회상 및 희망값을 실측으로 사용하지 않음",
+      "reconsider_when": "측정 fixture·동의·실행 승인 및 결과",
+      "evidence_refs": [
+        "SV",
+        "P_OLD"
+      ],
+      "group_refs": [
+        "FB-04"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "W1",
+      "disposition": "partial",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "11/26 S1.0 이전/당시 제출 후보에 대한 의견",
+      "interpreted_intent": "독립 작업과 인계/교육 문서 추적",
+      "reason": "기존 배정 체계를 유지하고 교육 의무만 추적",
+      "apply": "기존 활성 TASK·DLV-05/06에 그래프·인계·시험 책임 연결",
+      "exclude": "새 TASK를 기계적으로 생성하거나 담당자 수신을 가정하지 않음",
+      "reconsider_when": "직접 owner 인계/시험·제출",
+      "evidence_refs": [
+        "PHASE",
+        "ORDER",
+        "PLAN"
+      ],
+      "group_refs": [
+        "FB-06",
+        "FB-07",
+        "FB-08",
+        "FB-18"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "W2",
+      "disposition": "partial",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "11/26 S1.0 이전/당시 제출 후보에 대한 의견",
+      "interpreted_intent": "연동 의존성과 지연 대안",
+      "reason": "12/3 지시가 이전 계획을 갱신; 미합의 IF HOLD",
+      "apply": "현행 IF·owner·실제 인수 및 부분 시연 조건 반영",
+      "exclude": "과거 인수 날짜를 실적 또는 강제 재개일로 사용하지 않음",
+      "reconsider_when": "직접 ACK·가용성·리허설 결과",
+      "evidence_refs": [
+        "ORDER",
+        "RB03",
+        "PHASE"
+      ],
+      "group_refs": [
+        "FB-08"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "W3",
+      "disposition": "accept",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "11/26 S1.0 이전/당시 제출 후보에 대한 의견",
+      "interpreted_intent": "계획/실적/잔여 공수의 가시성",
+      "reason": "일정 관리의 필수 정보이나 현재 owner 보고가 필요",
+      "apply": "현행 WBS·간트에 근거·계획/실제 분리",
+      "exclude": "이전 공수 추정치를 현행 확정값으로 복사하지 않음",
+      "reconsider_when": "owner 잔여 추정과 간트 출력",
+      "evidence_refs": [
+        "W_OLD",
+        "CURRENT",
+        "PLAN"
+      ],
+      "group_refs": [
+        "FB-09"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "W4",
+      "disposition": "partial",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "11/26 S1.0 이전/당시 제출 후보에 대한 의견",
+      "interpreted_intent": "동일 후보 제품 시험",
+      "reason": "현재 승인 범위가 한 플랫폼 최초 등록; 전체 제품 주장에는 별도 gate",
+      "apply": "오늘 KM 시험과 전체 22 gate/모듈 시험을 분리",
+      "exclude": "두 플랫폼·갱신·삭제 시험을 오늘의 의무로 확대하지 않음",
+      "reconsider_when": "후속 범위 승인 및 실제 시험",
+      "evidence_refs": [
+        "ORDER",
+        "SV",
+        "STAGE9"
+      ],
+      "group_refs": [
+        "FB-10"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "W5",
+      "disposition": "accept",
+      "reviewed_at": "2026-12-03",
+      "source_character": "course_delivery_related_verify_guide",
+      "target_context": "11/26 S1.0 이전/당시 제출 후보에 대한 의견",
+      "interpreted_intent": "교육 마일스톤 및 구현·시험·보완 계획",
+      "reason": "제출 계획의 목적과 일치",
+      "apply": "공식 마감과 현행 담당·확인일·근거 연결",
+      "exclude": "불확실한 일정 및 새로운 역할을 임의 확정하지 않음",
+      "reconsider_when": "최신 공식 안내 및 owner 가용성",
+      "evidence_refs": [
+        "GUIDE",
+        "PLAN",
+        "PHASE"
+      ],
+      "group_refs": [
+        "FB-09",
+        "FB-18"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "A1",
+      "disposition": "replace",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "11/26 S1.0 이전/당시 제출 후보에 대한 의견",
+      "interpreted_intent": "실제 API 계약의 필드·상태·예시 확인",
+      "reason": "현재 계약 revision이 달라짐; 의미와 실제 HTTP는 유지",
+      "apply": "RB-03 /v1 기반 40 논리 API와 구현된 경로 구분",
+      "exclude": "S1.0 /v2를 새 계약으로 강제하지 않음",
+      "reconsider_when": "현행 HTTP 및 계약 검증",
+      "evidence_refs": [
+        "CONTRACT",
+        "EXCHANGE",
+        "STEP2_OLD"
+      ],
+      "group_refs": [
+        "FB-11"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "A2",
+      "disposition": "accept",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "11/26 S1.0 이전/당시 제출 후보에 대한 의견",
+      "interpreted_intent": "자체 인증과 소유권 격리",
+      "reason": "보안/정합성 목적이 유지됨",
+      "apply": "현행 owner/권한 가드와 교차 계정 HTTP·WS 시험",
+      "exclude": "개발용 합성 헤더를 운영 인증으로 인정하지 않음",
+      "reconsider_when": "실제 운영 인증/WS 및 교차 계정 검증",
+      "evidence_refs": [
+        "CONTRACT",
+        "STAGE9",
+        "ORDER"
+      ],
+      "group_refs": [
+        "FB-12"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "A3",
+      "disposition": "partial",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "11/26 S1.0 이전/당시 제출 후보에 대한 의견",
+      "interpreted_intent": "모델/저장 실패의 제한과 안전한 종료",
+      "reason": "구체값은 기존 잠정값; 안전 목적 수용, 변경은 권한자 검토",
+      "apply": "현행 PREP timeout·typed failure·저장 실패·late 결과 시험",
+      "exclude": "30초/0 retry/교정 횟수나 이전 HTTP 응답을 검토 없이 고정하지 않음",
+      "reconsider_when": "시간/재시도·저장 계약 확인 및 실제 시험",
+      "evidence_refs": [
+        "CONTRACT",
+        "STEP3_OLD",
+        "REFLECT"
+      ],
+      "group_refs": [
+        "FB-13"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "A4",
+      "disposition": "accept",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "11/26 S1.0 이전/당시 제출 후보에 대한 의견",
+      "interpreted_intent": "버전 고정·변경 추적·재현",
+      "reason": "현재 고정 기준·계약 관리와 일치",
+      "apply": "RB-03 pin·exchange·실제 OpenAPI/예시·변경 이력 연결",
+      "exclude": "정적 validator를 실제 HTTP/제품 통과로 간주하지 않음",
+      "reconsider_when": "실제 구현 pin과 회귀 증거",
+      "evidence_refs": [
+        "RB03",
+        "EXCHANGE",
+        "CONTRACT"
+      ],
+      "group_refs": [
+        "FB-11"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "D1",
+      "disposition": "accept",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "11/26 S1.0 이전/당시 제출 후보에 대한 의견",
+      "interpreted_intent": "owner/FK/참조 무결성",
+      "reason": "현행 DB 및 보안 정책과 일치",
+      "apply": "DB 제약과 애플리케이션 권한을 구분하고 시험",
+      "exclude": "FK만으로 접근 격리를 증명하지 않음",
+      "reconsider_when": "실제 앱 role 및 교차 접근 시험",
+      "evidence_refs": [
+        "DDL",
+        "CONTRACT",
+        "STAGE9"
+      ],
+      "group_refs": [
+        "FB-12"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "D2",
+      "disposition": "partial",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "11/26 S1.0 이전/당시 제출 후보에 대한 의견",
+      "interpreted_intent": "PostgreSQL 실제 검증과 변경 데이터 보존",
+      "reason": "새 PG 코드와 기존 SQLite 별도; 교육상 필요한 시험은 수행 증빙",
+      "apply": "빈 DB 설치·기존 시험 데이터 migration·FK/owner 검증",
+      "exclude": "실제 이관 필요성 없이 SQLite→PG 제품 이관을 강제하지 않음",
+      "reconsider_when": "공통 버전·기존 데이터 필요성 및 승인된 migration 시험",
+      "evidence_refs": [
+        "DDL",
+        "STAGE10",
+        "CURRENT"
+      ],
+      "group_refs": [
+        "FB-14"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "D3",
+      "disposition": "accept",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "11/26 S1.0 이전/당시 제출 후보에 대한 의견",
+      "interpreted_intent": "상태 정본·원자적 갱신",
+      "reason": "현행 정책·계약에 부합",
+      "apply": "3종 저장본·TX·경합·영수증·독립 결과 확인",
+      "exclude": "이전 등록 상태 단일 축이나 전체 과거본 저장 강제 제외",
+      "reconsider_when": "실제 DB/API/UI 경합·상태 검증",
+      "evidence_refs": [
+        "ADR004",
+        "CONTRACT",
+        "RECEIPT"
+      ],
+      "group_refs": [
+        "FB-15"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "D4",
+      "disposition": "partial",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "11/26 S1.0 이전/당시 제출 후보에 대한 의견",
+      "interpreted_intent": "근거 보존·삭제와 비밀 보호",
+      "reason": "LC-05 승인, H04 및 데이터별 세부 조건 대기",
+      "apply": "LC 정책 및 데이터별 목적·보존·파기·백업 재검토",
+      "exclude": "레슨 일괄 30일 파기 또는 보존 기간 임의 확정 제외",
+      "reconsider_when": "법적/운영/백업 조건 확정 및 복원 시험",
+      "evidence_refs": [
+        "LIFECYCLE",
+        "ADR004",
+        "DDL"
+      ],
+      "group_refs": [
+        "FB-17"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "P2R1",
+      "disposition": "partial",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "11/26 S1.0 이전/당시 제출 후보에 대한 의견",
+      "interpreted_intent": "첫 시연에서 승인·접수·재조회·재접속 확인",
+      "reason": "KM-T03/09 목적은 유지; 실제 발표 구성은 R01 범위",
+      "apply": "현행 한 건 모의 E2E와 재시작/영수증 증거 연결",
+      "exclude": "재접속 UI 시연 필수 여부를 추가 확정하지 않음",
+      "reconsider_when": "발표 리허설 및 R01 시연 범위",
+      "evidence_refs": [
+        "ORDER",
+        "MIDTERM",
+        "P_OLD"
+      ],
+      "group_refs": [
+        "FB-02"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "P2R2",
+      "disposition": "defer",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "11/26 S1.0 이전/당시 제출 후보에 대한 의견",
+      "interpreted_intent": "시연과 제품 MVP·후속 기능 구분",
+      "reason": "이전 제출안과 현행 시연 목표가 다른 층위; R01 범위 확인 필요",
+      "apply": "현재 크몽 한 건과 이전 두 플랫폼 제품 MVP 제안을 구별",
+      "exclude": "두 플랫폼·대표 수정·통합 조회를 현재 확정 MVP로 주장하거나 폐기하지 않음",
+      "reconsider_when": "DEC-FB-01",
+      "evidence_refs": [
+        "CURRENT",
+        "ORDER",
+        "P_OLD"
+      ],
+      "group_refs": [
+        "FB-02"
+      ],
+      "authority_status": "R01_confirmation_pending",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "P2R3",
+      "disposition": "accept",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "11/26 S1.0 이전/당시 제출 후보에 대한 의견",
+      "interpreted_intent": "동일 자료 가치 검증",
+      "reason": "검증 의도는 유지; 실행일은 현재 가용성에 따름",
+      "apply": "3방식 시간/검수/재작업 비교 및 미측정 표기",
+      "exclude": "12/4·12/7 기존 목표를 실제 확정 측정일로 표시하지 않음",
+      "reconsider_when": "측정 권한·일정·결과",
+      "evidence_refs": [
+        "SV",
+        "P_OLD",
+        "PLAN"
+      ],
+      "group_refs": [
+        "FB-04"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "W2R1",
+      "disposition": "replace",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "11/26 S1.0 이전/당시 제출 후보에 대한 의견",
+      "interpreted_intent": "상태전이 문서 및 구현 재개 기준",
+      "reason": "새 사람 지시가 과거 구현 계획을 대체; 공식 마감은 별도",
+      "apply": "12/3 G-KM-01과 현행 Phase/직접 IF 합의로 갱신",
+      "exclude": "11/27 재개 목표를 재지시하지 않음; 당시 마감 이력 보존",
+      "reconsider_when": "실제 인수 및 공식 제출 확인",
+      "evidence_refs": [
+        "PHASE",
+        "ORDER",
+        "PLAN"
+      ],
+      "group_refs": [
+        "FB-08",
+        "FB-09"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "W2R2",
+      "disposition": "partial",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "11/26 S1.0 이전/당시 제출 후보에 대한 의견",
+      "interpreted_intent": "인수·통합 순서와 대체 시험",
+      "reason": "당시 날짜는 목표, 수신·직접 ACK 별도",
+      "apply": "12/3 제한적 연동·12/4 인계 목표 및 동일 후보 재시험",
+      "exclude": "12/3/4 계획을 실제 완료나 일괄 구현 재개로 취급하지 않음",
+      "reconsider_when": "실제 가용성·연결·재시험",
+      "evidence_refs": [
+        "ORDER",
+        "PHASE",
+        "STAGE10"
+      ],
+      "group_refs": [
+        "FB-08",
+        "FB-09"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "W2R3",
+      "disposition": "accept",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "11/26 S1.0 이전/당시 제출 후보에 대한 의견",
+      "interpreted_intent": "시험 실행판의 추적 가능성",
+      "reason": "현행 CD-07/08과 일치",
+      "apply": "실행 SHA·fixture·예상/실제·범위 및 제품 gate 분리",
+      "exclude": "과거 모듈 CI를 동일 후보 전체 시험으로 합산하지 않음",
+      "reconsider_when": "새 동일 후보 실행 근거",
+      "evidence_refs": [
+        "ORDER",
+        "SV",
+        "STAGE9"
+      ],
+      "group_refs": [
+        "FB-10"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "A2R1",
+      "disposition": "replace",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "11/26 S1.0 이전/당시 제출 후보에 대한 의견",
+      "interpreted_intent": "크몽 등록의 실제 호출 순서",
+      "reason": "S1.0 대상 소멸, 현재 동일 의미 흐름 유지",
+      "apply": "RB-03 /v1 W01~06/A10~15 등 해당 실제 wire 흐름",
+      "exclude": "/v2 URL·과거 H 경로를 그대로 구현하지 않음",
+      "reconsider_when": "실제 구현 경로 및 시연 기록",
+      "evidence_refs": [
+        "CONTRACT",
+        "EXCHANGE",
+        "ORDER"
+      ],
+      "group_refs": [
+        "FB-11"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "A2R2",
+      "disposition": "replace",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "11/26 S1.0 이전/당시 제출 후보에 대한 의견",
+      "interpreted_intent": "두 계정 권한·목록·실행 격리",
+      "reason": "경로만 바뀌고 안전 의도는 유지",
+      "apply": "현행 API/WS에서 합성 계정 401/404 등 실제 계약 및 무효과 확인",
+      "exclude": "/v2 호출명 강제나 개발 인증을 운영 인증으로 표현하지 않음",
+      "reconsider_when": "현행 응답·권한 시험 및 운영 인증 확인",
+      "evidence_refs": [
+        "CONTRACT",
+        "STAGE9",
+        "ORDER"
+      ],
+      "group_refs": [
+        "FB-12"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "A2R3",
+      "disposition": "partial",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "11/26 S1.0 이전/당시 제출 후보에 대한 의견",
+      "interpreted_intent": "PREP 종료·저장 장애·외부 응답 유실의 안전 처리",
+      "reason": "안전 목적 유지; 실제 수치·응답 계약 확인 필요",
+      "apply": "현행 제한·차단·독립 readback/unknown·무재제출 검증",
+      "exclude": "30초 등 이전 수치/응답 형식을 무조건 고정하지 않음",
+      "reconsider_when": "DEC-FB-03 및 실제 시험",
+      "evidence_refs": [
+        "CONTRACT",
+        "STEP3_OLD",
+        "ORDER"
+      ],
+      "group_refs": [
+        "FB-13",
+        "FB-16"
+      ],
+      "authority_status": "within_current_scope_only_linked_question_pending",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "D2R1",
+      "disposition": "partial",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "11/26 S1.0 이전/당시 제출 후보에 대한 의견",
+      "interpreted_intent": "PG 초기·기존 DB 및 FK 실제 증거",
+      "reason": "빈 DB 성공은 기존 DB 변경 검증 아님; 필요성/권한 분리",
+      "apply": "합성 기존 행·관계의 변경 검증과 앱 role FK 거절",
+      "exclude": "실제 운영 데이터 migration 또는 SQLite 이관 자동 승인 제외",
+      "reconsider_when": "DEC-FB-02 및 합성 migration/권한 시험",
+      "evidence_refs": [
+        "DDL",
+        "STAGE10",
+        "CURRENT"
+      ],
+      "group_refs": [
+        "FB-14"
+      ],
+      "authority_status": "within_current_scope_only_linked_question_pending",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "D2R2",
+      "disposition": "accept",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "11/26 S1.0 이전/당시 제출 후보에 대한 의견",
+      "interpreted_intent": "동시 중복 제출 및 독립 관측의 무변경",
+      "reason": "KM-T07/08과 직접 대응",
+      "apply": "같은 키/의미 1회 효과, readback 증거 및 원래 기록 보존",
+      "exclude": "모의 포트만의 결과를 실제 외부/전체 UI 수용으로 확대하지 않음",
+      "reconsider_when": "동일 후보 모의 접수/응답 유실 시험",
+      "evidence_refs": [
+        "CONTRACT",
+        "RECEIPT",
+        "ORDER"
+      ],
+      "group_refs": [
+        "FB-16"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "D2R3",
+      "disposition": "partial",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "11/26 S1.0 이전/당시 제출 후보에 대한 의견",
+      "interpreted_intent": "불명 작업·근거 보호 및 백업 복원 삭제 재적용",
+      "reason": "보호 정책 확정, 세부 법/백업 및 H04 HOLD",
+      "apply": "LC 정책과 대상별 보존/파기·백업 검증 계획",
+      "exclude": "일괄 30일 물리 파기·실제 복구 작업 자동 승인 제외",
+      "reconsider_when": "DEC-FB-04 및 승인된 복원 시험",
+      "evidence_refs": [
+        "LIFECYCLE",
+        "ADR004",
+        "STAGE10"
+      ],
+      "group_refs": [
+        "FB-17"
+      ],
+      "authority_status": "within_current_scope_only_linked_question_pending",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "I-1123-1",
+      "disposition": "accept",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "2026-11-23 당시 작업·계약·일정",
+      "interpreted_intent": "PREP 정상 및 누락 종료를 그림/계약에 연결",
+      "reason": "현행 PREP 목적과 개정 가이드에 일치",
+      "apply": "현행 실제 입력·검사·사용자 질문과 전이",
+      "exclude": "이전 그래프 전체를 그대로 재생산하지 않음",
+      "reconsider_when": "실제 PREP/시험 및 최신 제출본",
+      "evidence_refs": [
+        "CONTRACT",
+        "STEP3_OLD",
+        "GUIDE"
+      ],
+      "group_refs": [
+        "FB-06"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "I-1123-2",
+      "disposition": "partial",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "2026-11-23 당시 작업·계약·일정",
+      "interpreted_intent": "권한 확인 전 안전한 대안 및 결과 구분",
+      "reason": "오늘 mock 최초 등록 범위; 직접 경로는 별도 검토",
+      "apply": "mock-only와 직접 제출 대안의 필요성/조건 명시",
+      "exclude": "현재 오늘 범위에 직접 제출 UI나 실제 자동화 추가 제외",
+      "reconsider_when": "허용 근거 및 직접 제출 범위 승인",
+      "evidence_refs": [
+        "PLATFORMS",
+        "ORDER",
+        "LIFECYCLE"
+      ],
+      "group_refs": [
+        "FB-03",
+        "FB-16"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "I-1123-3",
+      "disposition": "accept",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "2026-11-23 당시 작업·계약·일정",
+      "interpreted_intent": "대상·문제·첫 플랫폼·MVP/과금 결정의 명료화",
+      "reason": "상위 판단 원칙과 일치",
+      "apply": "V1.2와 현재 기획·WBS에 사실/가설/보류 구별",
+      "exclude": "과금·MVP 미결을 임의 확정하지 않음",
+      "reconsider_when": "DEC-FB-01 및 근거 변화",
+      "evidence_refs": [
+        "PROPOSAL",
+        "CURRENT",
+        "ORDER"
+      ],
+      "group_refs": [
+        "FB-01",
+        "FB-02"
+      ],
+      "authority_status": "within_current_scope_only_linked_question_pending",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "I-1123-4",
+      "disposition": "accept",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "2026-11-23 당시 작업·계약·일정",
+      "interpreted_intent": "최초 등록 소요 시간과 비교 기준",
+      "reason": "가치 검증에 필요",
+      "apply": "단계별 동일 자료 실측·회상 분리",
+      "exclude": "실측 없는 절감률 주장 제외",
+      "reconsider_when": "실제 측정",
+      "evidence_refs": [
+        "SV",
+        "P_OLD"
+      ],
+      "group_refs": [
+        "FB-04"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "I-1124-1",
+      "disposition": "accept",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "2026-11-24 당시 작업·계약·일정",
+      "interpreted_intent": "AI 판단/코드 검사 및 실패 출구",
+      "reason": "사용자 보호·교육 목표에 일치",
+      "apply": "현행 PREP 그래프·상태/검증/종료 표현",
+      "exclude": "불필요 모델 호출이나 프레임워크 강제 제외",
+      "reconsider_when": "실제 정상/오류/미확인 실행",
+      "evidence_refs": [
+        "CONTRACT",
+        "STEP3_OLD",
+        "GUIDE"
+      ],
+      "group_refs": [
+        "FB-06",
+        "FB-13"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "I-1124-2",
+      "disposition": "accept",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "2026-11-24 당시 작업·계약·일정",
+      "interpreted_intent": "외부 자동화 허용 범위의 확인",
+      "reason": "현행 승인 범위와 동일",
+      "apply": "공식 확인 전 모의 준비·실행으로 제한",
+      "exclude": "외부 실제 효과 제외",
+      "reconsider_when": "공식 허용/승인 근거",
+      "evidence_refs": [
+        "PLATFORMS",
+        "ORDER"
+      ],
+      "group_refs": [
+        "FB-03"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "I-1124-3",
+      "disposition": "partial",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "2026-11-24 당시 작업·계약·일정",
+      "interpreted_intent": "두 크몽 실험의 재현 가능한 비교와 선택 근거",
+      "reason": "현재 목표는 채택된 runtime/adapter 통합; 기존 비교 근거 충분성은 미확인",
+      "apply": "기존 동일 조건 비교/채택 기록을 재사용하고 미충족 차이만 검토",
+      "exclude": "과거 11/27 선택을 재개하거나 두 폐기 후보를 무조건 재실행하지 않음",
+      "reconsider_when": "기존 실험 증거 부족 또는 채택 판단 변경",
+      "evidence_refs": [
+        "PREVIOUS",
+        "CURRENT",
+        "ORDER"
+      ],
+      "group_refs": [
+        "FB-10"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "I-1125-1",
+      "disposition": "accept",
+      "reviewed_at": "2026-12-03",
+      "source_character": "course_delivery_related_verify_guide",
+      "target_context": "2026-11-25 당시 작업·계약·일정",
+      "interpreted_intent": "제출용 상태전이 문서의 검증과 pin",
+      "reason": "교육 마감 이력과 현재 문서 상태는 별개",
+      "apply": "12/2 개정 가이드 및 현행 PREP 계약으로 작성·열람 검증",
+      "exclude": "11/25 초안 제출 완료 간주 제외",
+      "reconsider_when": "실제 제출본/시험/접수",
+      "evidence_refs": [
+        "STEP3_OLD",
+        "GUIDE",
+        "PLAN"
+      ],
+      "group_refs": [
+        "FB-06",
+        "FB-18"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "I-1125-2",
+      "disposition": "partial",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "2026-11-25 당시 작업·계약·일정",
+      "interpreted_intent": "동일 자료의 UI/API/인증/결과 통합",
+      "reason": "현재 G-KM-01과 일치; 후속 플랫폼은 별도",
+      "apply": "크몽 실제 내부 모듈+외부 mock 연결 및 실패/unknown",
+      "exclude": "숨고 연동·다른 플랫폼까지 오늘 수행하지 않음",
+      "reconsider_when": "동일 후보 증거 및 숨고 후속 승인",
+      "evidence_refs": [
+        "ORDER",
+        "STAGE9",
+        "UI"
+      ],
+      "group_refs": [
+        "FB-02",
+        "FB-10",
+        "FB-16"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "I-1125-3",
+      "disposition": "accept",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "2026-11-25 당시 작업·계약·일정",
+      "interpreted_intent": "책임·접점·리허설·부분 시연 계획",
+      "reason": "실제 연동 제약을 관리하는 데 유효",
+      "apply": "현재 IF/owner·인수 일정 및 지연 대안 기록",
+      "exclude": "가용성 미확인을 확정 일정으로 대체하지 않음",
+      "reconsider_when": "owner 수신/ACK·리허설",
+      "evidence_refs": [
+        "ORDER",
+        "PHASE",
+        "MIDTERM"
+      ],
+      "group_refs": [
+        "FB-08",
+        "FB-09"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "I-1126-1",
+      "disposition": "partial",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "2026-11-26 당시 작업·계약·일정",
+      "interpreted_intent": "상태전이 정상/질문/제한시간 종료",
+      "reason": "과거 잠정 수치, 본래 안전 목적은 유지",
+      "apply": "현행 상태·종료 계약 및 최신 제출 경로와 시점",
+      "exclude": "30초를 이미 확정된 제품 제한으로 기술하지 않음",
+      "reconsider_when": "DEC-FB-03 및 제출 확인",
+      "evidence_refs": [
+        "CONTRACT",
+        "STEP3_OLD",
+        "GUIDE"
+      ],
+      "group_refs": [
+        "FB-06",
+        "FB-13",
+        "FB-18"
+      ],
+      "authority_status": "within_current_scope_only_linked_question_pending",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "I-1126-2",
+      "disposition": "replace",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "2026-11-26 당시 작업·계약·일정",
+      "interpreted_intent": "첫 시연 범위와 제한적 구현 재개",
+      "reason": "현행 권한자 지시가 이전 계획을 대체",
+      "apply": "12/3 G-KM-01/직접 IF ACK 및 모의 범위 적용",
+      "exclude": "당시 재개 후보·이전 담당 일정의 일괄 승인 제외",
+      "reconsider_when": "실제 인수/ACK 및 범위 변경",
+      "evidence_refs": [
+        "ORDER",
+        "PHASE",
+        "RB03"
+      ],
+      "group_refs": [
+        "FB-03",
+        "FB-08"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "I-1126-3",
+      "disposition": "accept",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "2026-11-26 당시 작업·계약·일정",
+      "interpreted_intent": "같은 후보에서 최초 등록과 결과 조회",
+      "reason": "현행 CD-08에 직접 해당",
+      "apply": "오늘 10개 필수 시험·모듈/제품 시험 분리",
+      "exclude": "다른 SHA 또는 stub 혼합으로 전체 통과 주장 금지",
+      "reconsider_when": "실제 E2E",
+      "evidence_refs": [
+        "ORDER",
+        "SV"
+      ],
+      "group_refs": [
+        "FB-10"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "I-1127-1",
+      "disposition": "accept",
+      "reviewed_at": "2026-12-03",
+      "source_character": "course_delivery_related_verify_guide",
+      "target_context": "2026-11-27 당시 작업·계약·일정",
+      "interpreted_intent": "제출 파일 열람 및 접수 기록",
+      "reason": "교육 의무와 실제 상태 확인",
+      "apply": "공식 제출 링크/기준 SHA/시각 및 증빙 확인",
+      "exclude": "마감 경과를 없애거나 제출됐다고 추정하지 않음",
+      "reconsider_when": "정식 제출 기록",
+      "evidence_refs": [
+        "SUBMISSION",
+        "PLAN",
+        "GUIDE"
+      ],
+      "group_refs": [
+        "FB-18"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "I-1127-2",
+      "disposition": "partial",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "2026-11-27 당시 작업·계약·일정",
+      "interpreted_intent": "7채널 지원 판단과 일관된 크몽 범위",
+      "reason": "확장성 조사와 제품 구현은 별개",
+      "apply": "7개 조사/우선순위 근거와 1건 시연 필수값·스토리/기획/WBS 정합",
+      "exclude": "조사 플랫폼 수를 구현 확정 수로 취급하지 않음",
+      "reconsider_when": "DEC-FB-01 및 플랫폼별 근거",
+      "evidence_refs": [
+        "PLATFORMS",
+        "PROPOSAL",
+        "ORDER"
+      ],
+      "group_refs": [
+        "FB-02",
+        "FB-03"
+      ],
+      "authority_status": "within_current_scope_only_linked_question_pending",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "I-1127-3",
+      "disposition": "partial",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "2026-11-27 당시 작업·계약·일정",
+      "interpreted_intent": "접수 불명에서 안전한 운영 확인·재진행 판단",
+      "reason": "현재 사용자 결과 안내 및 안전 조건 유지; 별도 UI는 가치/범위 판단",
+      "apply": "독립 관측/보류/정확 권한·근거의 후속 절차",
+      "exclude": "관리자 화면의 무조건 구현 및 불명 효과 자동 재진행 제외",
+      "reconsider_when": "DEC-FB-05",
+      "evidence_refs": [
+        "CONTRACT",
+        "UI",
+        "ORDER"
+      ],
+      "group_refs": [
+        "FB-16"
+      ],
+      "authority_status": "within_current_scope_only_linked_question_pending",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "I-1127-4",
+      "disposition": "accept",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "2026-11-27 당시 작업·계약·일정",
+      "interpreted_intent": "크몽 전체 모의 흐름 시험과 도달 범위",
+      "reason": "현재 시연 목표에 직접 연결",
+      "apply": "현행 동일 후보 KM-T01~10·실제 관측",
+      "exclude": "이전 시험일을 실행 사실로 기록하지 않음",
+      "reconsider_when": "실제 내부 연동 및 run",
+      "evidence_refs": [
+        "ORDER",
+        "STAGE9"
+      ],
+      "group_refs": [
+        "FB-10"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "I-1130-1",
+      "disposition": "replace",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "2026-11-30 당시 작업·계약·일정",
+      "interpreted_intent": "공통 저장 계약·ID·충돌·인수 합의",
+      "reason": "계약 revision이 변경되어 현재 정확 의미/경로 우선",
+      "apply": "ADR-004/RB-03의 A10/A11/A15·직접 IF 및 PR69/70 이력",
+      "exclude": "과거 H4/H5 wire 및 PR만으로 현재 ACK 추정 제외",
+      "reconsider_when": "실제 접점 합의 및 저장 경합 시험",
+      "evidence_refs": [
+        "ADR004",
+        "CONTRACT",
+        "RB03",
+        "ORDER"
+      ],
+      "group_refs": [
+        "FB-08",
+        "FB-11",
+        "FB-15"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "I-1130-2",
+      "disposition": "accept",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "2026-11-30 당시 작업·계약·일정",
+      "interpreted_intent": "원격 인증 실행의 명확한 I/O와 안전 상태",
+      "reason": "현행 보안·연동 기준과 일치",
+      "apply": "현행 mock 인증·세션·실행 IF와 부분 시연 대응",
+      "exclude": "R05 부재를 대리 ACK 또는 권한 확대로 처리하지 않음",
+      "reconsider_when": "R05 가용성 및 직접 ACK/실행",
+      "evidence_refs": [
+        "ORDER",
+        "RB03",
+        "LIFECYCLE"
+      ],
+      "group_refs": [
+        "FB-03",
+        "FB-08",
+        "FB-16"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "I-1130-3",
+      "disposition": "partial",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "2026-11-30 당시 작업·계약·일정",
+      "interpreted_intent": "새 PG 환경에서 저장/경합·실제 연결 확인",
+      "reason": "16 명시 요청의 공식 필수 여부 및 호환성 확인 필요",
+      "apply": "PG 저장 계약·ID·중복·UI/API/PREP 시험 및 버전 명시",
+      "exclude": "PG14.24 결과를 PG16 통과로 표시하거나 16을 임의 면제·강제 변경하지 않음",
+      "reconsider_when": "DEC-FB-02",
+      "evidence_refs": [
+        "CURRENT",
+        "STAGE9",
+        "STAGE10",
+        "DDL"
+      ],
+      "group_refs": [
+        "FB-14",
+        "FB-15"
+      ],
+      "authority_status": "within_current_scope_only_linked_question_pending",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "I-1130-4",
+      "disposition": "accept",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "2026-11-30 당시 작업·계약·일정",
+      "interpreted_intent": "가격 단위 충돌 자기 성찰 실제 사례",
+      "reason": "12/4 교육 목표와 일치; 유료 실행은 승인 별도",
+      "apply": "첫 결과/원본 근거/보정 또는 질문 종료를 실제 실행으로 보존",
+      "exclude": "초기 비교 또는 일반 재시도를 성찰 실적으로 간주하지 않음",
+      "reconsider_when": "DEC-FB-06 및 실제 A/B 결과",
+      "evidence_refs": [
+        "REFLECT",
+        "PLAN",
+        "ORDER"
+      ],
+      "group_refs": [
+        "FB-07"
+      ],
+      "authority_status": "within_current_scope_only_linked_question_pending",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "I-1201-1",
+      "disposition": "accept",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "2026-12-01 당시 작업·계약·일정",
+      "interpreted_intent": "담당자의 실제 코드 이해와 대표 흐름 설명",
+      "reason": "교육 목적 및 실제 인계에 필요",
+      "apply": "각 owner가 ID·UI/API/DB·저장 영수증을 자기 말로 설명",
+      "exclude": "AI 요약 또는 대리 설명으로 담당자 검토 대체 금지",
+      "reconsider_when": "직접 담당자 설명/근거",
+      "evidence_refs": [
+        "ORDER",
+        "CONTRACT",
+        "UI"
+      ],
+      "group_refs": [
+        "FB-15",
+        "FB-19"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "I-1201-2",
+      "disposition": "replace",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "2026-12-01 당시 작업·계약·일정",
+      "interpreted_intent": "현재 범위/재사용/보류 및 인계 명시",
+      "reason": "현행 승인 및 변경 기준 우선",
+      "apply": "현행 Phase·RB-03·12/3 지시를 기준, PR69는 이력 연결",
+      "exclude": "이전 PR을 새 기준 승인으로 간주하거나 재개 범위 확대 금지",
+      "reconsider_when": "직접 IF·owner 인계 결과",
+      "evidence_refs": [
+        "PHASE",
+        "RB03",
+        "ORDER"
+      ],
+      "group_refs": [
+        "FB-08",
+        "FB-09"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "I-1201-3",
+      "disposition": "accept",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "2026-12-01 당시 작업·계약·일정",
+      "interpreted_intent": "실제 성찰 결과 및 책임·확인일",
+      "reason": "현재 교육 의무에 유효",
+      "apply": "12/4 결과서에 실제 A/B·근거·질문 종료와 책임 연결",
+      "exclude": "근거 없는 실측/타 owner 일정 확정 제외",
+      "reconsider_when": "DEC-FB-06 및 실행 증거",
+      "evidence_refs": [
+        "REFLECT",
+        "PLAN",
+        "PHASE"
+      ],
+      "group_refs": [
+        "FB-07"
+      ],
+      "authority_status": "within_current_scope_only_linked_question_pending",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "I-1202-1",
+      "disposition": "partial",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "2026-12-02 당시 작업·계약·일정",
+      "interpreted_intent": "저장 응답 유실과 현재 초안 분리 및 자료별 보존",
+      "reason": "현행 계약과 정책이 지지; 실제 3계층 시험과 세부 파기 필요",
+      "apply": "A15 당시 영수증/A10 현재 초안·20→22만 경합, LC별 보존 판단",
+      "exclude": "일괄 물리 파기/기간을 임의 결정하지 않음",
+      "reconsider_when": "DEC-FB-04 및 KM-T03 실제 결과",
+      "evidence_refs": [
+        "RECEIPT",
+        "UI",
+        "LIFECYCLE",
+        "ORDER"
+      ],
+      "group_refs": [
+        "FB-15",
+        "FB-17"
+      ],
+      "authority_status": "within_current_scope_only_linked_question_pending",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "I-1202-2",
+      "disposition": "accept",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "2026-12-02 당시 작업·계약·일정",
+      "interpreted_intent": "같은 실행의 첫 문안·충돌 근거·보정/질문",
+      "reason": "현재 12/4 제출 목표와 일치",
+      "apply": "SC-02/03 실제 실행 로그와 A/B, 실패도 기록",
+      "exclude": "가상 로그/초기 비교를 결과로 기입하지 않음",
+      "reconsider_when": "DEC-FB-06 및 실제 실행",
+      "evidence_refs": [
+        "REFLECT",
+        "PLAN"
+      ],
+      "group_refs": [
+        "FB-07"
+      ],
+      "authority_status": "within_current_scope_only_linked_question_pending",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "I-1202-3",
+      "disposition": "accept",
+      "reviewed_at": "2026-12-03",
+      "source_character": "instructor_feedback_not_automatically_binding",
+      "target_context": "2026-12-02 당시 작업·계약·일정",
+      "interpreted_intent": "새 PG 환경 통합·가격 변경 보존·입력칸 안내·설명",
+      "reason": "현재 KM 및 UI 체크에 해당; 구체 버전은 별도",
+      "apply": "가격 단독 변경으로 요금제 다른 필드 유지, 회당 시간 입력칸 안내, 담당자 직접 설명",
+      "exclude": "기존 PG mock만으로 UI/실제 PREP 연결 통과 주장 금지",
+      "reconsider_when": "DEC-FB-02 및 실제 브라우저/연동 증거",
+      "evidence_refs": [
+        "UI",
+        "STAGE9",
+        "STAGE10",
+        "ORDER"
+      ],
+      "group_refs": [
+        "FB-10",
+        "FB-14",
+        "FB-15",
+        "FB-19"
+      ],
+      "authority_status": "within_current_scope_only_linked_question_pending",
+      "application_status": "not_applied_by_this_review",
+      "verification_status": "see_linked_group_verification_status"
+    },
+    {
+      "source_id": "M-01",
+      "disposition": "satisfied",
+      "reviewed_at": "2026-12-03",
+      "source_character": "mentor_summary_recommendation",
+      "target_context": "11/25·11/28 이전 기획/설계 검토 요약",
+      "interpreted_intent": "사용자 대상·문제 구체화",
+      "reason": "기획 수준 기존 반영 확인; 사용자 가치 실증/멘토 승인 아님",
+      "apply": "V1.2 개인 음악 레슨 강사 기획 근거 재사용",
+      "exclude": "새 대상이나 기능을 근거 없이 추가하지 않음",
+      "reconsider_when": "대상 조사 반증 또는 신규 의견",
+      "evidence_refs": [
+        "PROPOSAL",
+        "CURRENT"
+      ],
+      "group_refs": [
+        "FB-01"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "existing_material_only_not_new_acceptance",
+      "verification_status": "existing_document_or_design_level_not_product_or_mentor_approval"
+    },
+    {
+      "source_id": "M-02",
+      "disposition": "satisfied",
+      "reviewed_at": "2026-12-03",
+      "source_character": "mentor_summary_recommendation",
+      "target_context": "11/25·11/28 이전 기획/설계 검토 요약",
+      "interpreted_intent": "반복 업무 원인과 기능의 인과 연결",
+      "reason": "기획 수준 기존 반영; 실제 효과 미측정",
+      "apply": "V1.2 핵심 피처/문제 근거 재사용, 실측 검증 별도",
+      "exclude": "기능 나열 자체를 사용자 가치로 간주하지 않음",
+      "reconsider_when": "실측 반증 및 기획 변경",
+      "evidence_refs": [
+        "PROPOSAL",
+        "SV"
+      ],
+      "group_refs": [
+        "FB-01"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "existing_material_only_not_new_acceptance",
+      "verification_status": "existing_document_or_design_level_not_product_or_mentor_approval"
+    },
+    {
+      "source_id": "M-03",
+      "disposition": "satisfied",
+      "reviewed_at": "2026-12-03",
+      "source_character": "mentor_summary_recommendation",
+      "target_context": "11/25·11/28 이전 기획/설계 검토 요약",
+      "interpreted_intent": "다중 플랫폼 조사·데이터 차이 기반 설계",
+      "reason": "조사/설계 자료 존재; 권한과 실제 검증 별도",
+      "apply": "7개 분석·논리 계약의 연구 근거 재사용",
+      "exclude": "7개 실제 지원 또는 자동화 허용을 의미하지 않음",
+      "reconsider_when": "새 플랫폼 근거·멘토 의견",
+      "evidence_refs": [
+        "PLATFORMS",
+        "MENTOR_DB",
+        "CONTRACT"
+      ],
+      "group_refs": [
+        "FB-03",
+        "FB-05"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "existing_material_only_not_new_acceptance",
+      "verification_status": "existing_document_or_design_level_not_product_or_mentor_approval"
+    },
+    {
+      "source_id": "M-04",
+      "disposition": "satisfied",
+      "reviewed_at": "2026-12-03",
+      "source_character": "mentor_summary_recommendation",
+      "target_context": "11/25·11/28 이전 기획/설계 검토 요약",
+      "interpreted_intent": "행동 전수에서 SVO 정규화·분류",
+      "reason": "14상황/176흐름 검토 자료 존재; 전수 의미 적합/멘토 승인 미확인",
+      "apply": "현재 스토리 대표 검토본·행동 추적 근거 재사용",
+      "exclude": "동일 목적의 문서와 전체 스토리 강제 재작성 제외",
+      "reconsider_when": "누락·중복 반증 또는 멘토 의견",
+      "evidence_refs": [
+        "MENTOR_STORY",
+        "CONTRACT"
+      ],
+      "group_refs": [
+        "FB-05"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "existing_material_only_not_new_acceptance",
+      "verification_status": "existing_document_or_design_level_not_product_or_mentor_approval"
+    },
+    {
+      "source_id": "M-05",
+      "disposition": "satisfied",
+      "reviewed_at": "2026-12-03",
+      "source_character": "mentor_summary_recommendation",
+      "target_context": "11/25·11/28 이전 기획/설계 검토 요약",
+      "interpreted_intent": "정상·조건·오류·예외 화면 흐름 분리",
+      "reason": "검토 자료 수준 반영, 실제 브라우저 시험 별도",
+      "apply": "현재 스토리/화면 검토 자료를 활용",
+      "exclude": "이미 분리된 흐름을 새 형식으로 재작성할 의무 없음",
+      "reconsider_when": "누락/새 UI 계약 및 멘토 의견",
+      "evidence_refs": [
+        "MENTOR_STORY",
+        "UI"
+      ],
+      "group_refs": [
+        "FB-05"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "existing_material_only_not_new_acceptance",
+      "verification_status": "existing_document_or_design_level_not_product_or_mentor_approval"
+    },
+    {
+      "source_id": "M-06",
+      "disposition": "satisfied",
+      "reviewed_at": "2026-12-03",
+      "source_character": "mentor_summary_recommendation",
+      "target_context": "11/25·11/28 이전 기획/설계 검토 요약",
+      "interpreted_intent": "입력·반환·노출 의미를 DB/API 설계에 연결",
+      "reason": "설계 자료 수준 기존 반영; 구체 누락 및 실제 검증은 남음",
+      "apply": "현행 DB 사전·논리 API·스토리 연결 근거 활용",
+      "exclude": "검토본 존재를 전체 의미·제품 검증 승인으로 간주하지 않음",
+      "reconsider_when": "입출력 형식화 채택·반증 또는 멘토 의견",
+      "evidence_refs": [
+        "MENTOR_DB",
+        "MENTOR_STORY",
+        "CONTRACT",
+        "DICT"
+      ],
+      "group_refs": [
+        "FB-05"
+      ],
+      "authority_status": "AI_review_within_approved_governance_no_new_scope",
+      "application_status": "existing_material_only_not_new_acceptance",
+      "verification_status": "existing_document_or_design_level_not_product_or_mentor_approval"
+    }
+  ],
+  "pending_decisions": [
+    {
+      "id": "DEC-FB-01",
+      "topic": "12/8 시연과 제품 MVP/최종 범위",
+      "source_ids": [
+        "P1",
+        "P2R1",
+        "P2R2",
+        "I-1127-2"
+      ],
+      "recommendation": "오늘 및 12/8 크몽 한 건 모의 등록 기준은 유지. 두 플랫폼+대표 수정+통합 조회는 이전 제출안의 제품 목표로 별도 표시하고, 최종 제품 범위·재접속 시연 필수 여부는 실제 공수/연동에 따라 R01 확인. 오늘 범위 확대·기존 목표 자동 폐기 없음.",
+      "decision_authority": "R01",
+      "status": "pending_confirmation_if_scope_change",
+      "evidence_refs": [
+        "ORDER",
+        "CURRENT",
+        "P_OLD",
+        "MIDTERM"
+      ],
+      "blocking_scope": "제품 MVP 최종 표현·추가 시연 항목만; 기획/WBS 현행화 가능"
+    },
+    {
+      "id": "DEC-FB-02",
+      "topic": "PostgreSQL 16 요청 및 공통 버전",
+      "source_ids": [
+        "D2",
+        "D2R1",
+        "I-1130-3",
+        "I-1202-3"
+      ],
+      "recommendation": "14.24 로컬 mock 보고는 그대로 보존. PostgreSQL 16 요구의 공식 필수 여부와 공통 환경을 R02/R03/R01 협의; 가능하면 격리 PG16 합성 재시험, 기존 DB 변경/FK 검증. 실제 이관·운영 배포 승인 없음.",
+      "decision_authority": "R01 및 R02/R03, 공식 조건 충돌 시 강사",
+      "status": "pending_requirement_and_environment_confirmation",
+      "evidence_refs": [
+        "CURRENT",
+        "STAGE9",
+        "STAGE10",
+        "DDL"
+      ],
+      "blocking_scope": "공통 버전 확정/PG16 통과 주장만"
+    },
+    {
+      "id": "DEC-FB-03",
+      "topic": "PREP 30초 및 실패 계약",
+      "source_ids": [
+        "A3",
+        "A2R3",
+        "I-1126-1"
+      ],
+      "recommendation": "기존 잠정 30초·전송 retry 0·교정 1회는 당시 기준으로 보존; 현행 PREP 계약·실제 모델 지연·안전 종료를 R02/R03 확인. 수치나 상태를 바꾸는 경우 IF 직접 협의/R01 공통 기준 확인. 공식 조건 여부도 확인.",
+      "decision_authority": "R02/R03, 공유 기준 변경 시 R01",
+      "status": "pending_contract_and_evidence",
+      "evidence_refs": [
+        "STEP3_OLD",
+        "CONTRACT",
+        "REFLECT"
+      ],
+      "blocking_scope": "정확한 시간/횟수·응답 계약 확정만"
+    },
+    {
+      "id": "DEC-FB-04",
+      "topic": "데이터별 보존·파기 및 복원",
+      "source_ids": [
+        "D4",
+        "D2R3",
+        "I-1202-1"
+      ],
+      "recommendation": "LC-01~05 확정 유지, 일괄 30일 파기 미채택. 필요한 자료 유형별 목적·법/권리·참조·백업 및 보호 조건을 검토하여 H04 활성화 여부 별도 결정. 인증 비밀 폐기 의무 유지.",
+      "decision_authority": "R01 및 관련 owner",
+      "status": "pending_data_specific_policy",
+      "evidence_refs": [
+        "LIFECYCLE",
+        "ADR004",
+        "DDL"
+      ],
+      "blocking_scope": "물리 파기/백업 복원 세부 정책 및 실행"
+    },
+    {
+      "id": "DEC-FB-05",
+      "topic": "불명 결과의 운영 확인 절차 vs 관리자 UI",
+      "source_ids": [
+        "I-1127-3"
+      ],
+      "recommendation": "기존 독립 관측·보류·정확 승인/근거 조건과 사용자 확인 경로를 유지. 시연은 운영 절차로 설명 가능한 범위 우선; 관리자 전용 UI 신규 기능은 필요성이 입증되고 R01이 승인하기 전 미채택. 기존 범위 안의 UI 표시 의무는 유지.",
+      "decision_authority": "R01 및 R03/R04/R05",
+      "status": "pending_only_if_new_scope",
+      "evidence_refs": [
+        "CONTRACT",
+        "UI",
+        "ORDER"
+      ],
+      "blocking_scope": "신규 관리자 UI 또는 새 재진행 권한만"
+    },
+    {
+      "id": "DEC-FB-06",
+      "topic": "12/4 자기 성찰 시험 실행 권한",
+      "source_ids": [
+        "W1",
+        "I-1130-4",
+        "I-1201-3",
+        "I-1202-2"
+      ],
+      "recommendation": "R02 실제 구현/기존 실행 근거 우선 확인. 동일 입력 A/B 및 충돌 사례가 없으면 승인된 실행 환경/모델에서 진행; 유료 모델 호출은 현재 지시로 승인되지 않았으므로 비용/권한 필요시 R01 반환. 실제 시험 없는 결과서는 미실행 명시.",
+      "decision_authority": "R02/R01, 비용/실행 권한은 R01",
+      "status": "pending_run_evidence_and_authority",
+      "evidence_refs": [
+        "REFLECT",
+        "PLAN",
+        "ORDER"
+      ],
+      "blocking_scope": "실제 실행 및 실측 결과 주장만; 시험 문서 준비 가능"
+    }
   ]
 }
