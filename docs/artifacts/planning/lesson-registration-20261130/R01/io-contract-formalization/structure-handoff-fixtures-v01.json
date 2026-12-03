@@ -1,0 +1,513 @@
+[
+  {
+    "id": "link-exclusive",
+    "input": {
+      "kind": "link",
+      "exact": true,
+      "proof": true,
+      "activeLesson": true,
+      "approved": true,
+      "currentSafe": true,
+      "priorSafe": true,
+      "shared": false
+    },
+    "expected": "EXCLUSIVE_ONLY"
+  },
+  {
+    "id": "link-shared",
+    "input": {
+      "kind": "link",
+      "exact": true,
+      "proof": true,
+      "activeLesson": true,
+      "approved": true,
+      "currentSafe": true,
+      "priorSafe": true,
+      "shared": true
+    },
+    "expected": "SHARED_ONLY"
+  },
+  {
+    "id": "link-response_only",
+    "input": {
+      "kind": "link",
+      "exact": true,
+      "proof": false,
+      "activeLesson": true,
+      "approved": true,
+      "currentSafe": true,
+      "priorSafe": true,
+      "shared": false
+    },
+    "expected": "NO_LINK"
+  },
+  {
+    "id": "link-foreign",
+    "input": {
+      "kind": "link",
+      "exact": false,
+      "proof": true,
+      "activeLesson": true,
+      "approved": true,
+      "currentSafe": true,
+      "priorSafe": true,
+      "shared": false
+    },
+    "expected": "NO_LINK"
+  },
+  {
+    "id": "link-retired",
+    "input": {
+      "kind": "link",
+      "exact": true,
+      "proof": true,
+      "activeLesson": false,
+      "approved": true,
+      "currentSafe": true,
+      "priorSafe": true,
+      "shared": false
+    },
+    "expected": "HISTORICAL_ONLY"
+  },
+  {
+    "id": "link-no_link_approval",
+    "input": {
+      "kind": "link",
+      "exact": true,
+      "proof": true,
+      "activeLesson": true,
+      "approved": false,
+      "currentSafe": true,
+      "priorSafe": true,
+      "shared": false
+    },
+    "expected": "HISTORICAL_ONLY"
+  },
+  {
+    "id": "link-prior_binding_conflict",
+    "input": {
+      "kind": "link",
+      "exact": true,
+      "proof": true,
+      "activeLesson": true,
+      "approved": true,
+      "currentSafe": true,
+      "priorSafe": false,
+      "shared": false
+    },
+    "expected": "HISTORICAL_ONLY"
+  },
+  {
+    "id": "preview-valid",
+    "input": {
+      "kind": "preview",
+      "explicit": true,
+      "zeroMutation": true,
+      "exact": true,
+      "protected": true,
+      "permission": true,
+      "tokenCurrent": true
+    },
+    "expected": "CANDIDATE_ONLY"
+  },
+  {
+    "id": "preview-get",
+    "input": {
+      "kind": "preview",
+      "explicit": false,
+      "zeroMutation": true,
+      "exact": true,
+      "protected": true,
+      "permission": true,
+      "tokenCurrent": true
+    },
+    "expected": "NO_READ"
+  },
+  {
+    "id": "preview-mutation",
+    "input": {
+      "kind": "preview",
+      "explicit": true,
+      "zeroMutation": false,
+      "exact": true,
+      "protected": true,
+      "permission": true,
+      "tokenCurrent": true
+    },
+    "expected": "NO_READ"
+  },
+  {
+    "id": "preview-foreign",
+    "input": {
+      "kind": "preview",
+      "explicit": true,
+      "zeroMutation": true,
+      "exact": false,
+      "protected": true,
+      "permission": true,
+      "tokenCurrent": true
+    },
+    "expected": "NO_READ"
+  },
+  {
+    "id": "preview-protected_no_permission",
+    "input": {
+      "kind": "preview",
+      "explicit": true,
+      "zeroMutation": true,
+      "exact": true,
+      "protected": true,
+      "permission": false,
+      "tokenCurrent": true
+    },
+    "expected": "NO_READ"
+  },
+  {
+    "id": "preview-public",
+    "input": {
+      "kind": "preview",
+      "explicit": true,
+      "zeroMutation": true,
+      "exact": true,
+      "protected": false,
+      "permission": false,
+      "tokenCurrent": true
+    },
+    "expected": "CANDIDATE_ONLY"
+  },
+  {
+    "id": "preview-stale_token",
+    "input": {
+      "kind": "preview",
+      "explicit": true,
+      "zeroMutation": true,
+      "exact": true,
+      "protected": true,
+      "permission": true,
+      "tokenCurrent": false
+    },
+    "expected": "HISTORY_ONLY"
+  },
+  {
+    "id": "fence-goal_error",
+    "input": {
+      "kind": "fence",
+      "exact": true,
+      "accountWide": false,
+      "qualified": true,
+      "generationLoss": false,
+      "goalPermissionLoss": false
+    },
+    "expected": "EXACT_RUNTIME_STOP"
+  },
+  {
+    "id": "fence-generation",
+    "input": {
+      "kind": "fence",
+      "exact": true,
+      "accountWide": false,
+      "qualified": true,
+      "generationLoss": true,
+      "goalPermissionLoss": false
+    },
+    "expected": "GENERATION_FENCE"
+  },
+  {
+    "id": "fence-goal_permission",
+    "input": {
+      "kind": "fence",
+      "exact": true,
+      "accountWide": false,
+      "qualified": true,
+      "generationLoss": false,
+      "goalPermissionLoss": true
+    },
+    "expected": "PAIR_PERMISSION_FENCE"
+  },
+  {
+    "id": "fence-account_wide",
+    "input": {
+      "kind": "fence",
+      "exact": true,
+      "accountWide": true,
+      "qualified": true,
+      "generationLoss": false,
+      "goalPermissionLoss": false
+    },
+    "expected": "ACCOUNT_RESTRICTION"
+  },
+  {
+    "id": "fence-unqualified_account_wide",
+    "input": {
+      "kind": "fence",
+      "exact": true,
+      "accountWide": true,
+      "qualified": false,
+      "generationLoss": false,
+      "goalPermissionLoss": false
+    },
+    "expected": "EXACT_RUNTIME_STOP"
+  },
+  {
+    "id": "fence-uncertain_scope",
+    "input": {
+      "kind": "fence",
+      "exact": false,
+      "accountWide": false,
+      "qualified": true,
+      "generationLoss": false,
+      "goalPermissionLoss": false
+    },
+    "expected": "BLOCK_POSSIBLE_SCOPE"
+  },
+  {
+    "id": "fence-relink_clear",
+    "input": {
+      "kind": "fence",
+      "exact": true,
+      "accountWide": true,
+      "qualified": true,
+      "generationLoss": false,
+      "goalPermissionLoss": false,
+      "clear": true,
+      "restored": false
+    },
+    "expected": "KEEP_BLOCK"
+  },
+  {
+    "id": "fence-qualified_clear",
+    "input": {
+      "kind": "fence",
+      "exact": true,
+      "accountWide": true,
+      "qualified": true,
+      "generationLoss": false,
+      "goalPermissionLoss": false,
+      "clear": true,
+      "restored": true
+    },
+    "expected": "CLEAR_RESTRICTION_ONLY"
+  },
+  {
+    "id": "fence-foreign_clear",
+    "input": {
+      "kind": "fence",
+      "exact": false,
+      "accountWide": true,
+      "qualified": true,
+      "generationLoss": false,
+      "goalPermissionLoss": false,
+      "clear": true,
+      "restored": true
+    },
+    "expected": "KEEP_BLOCK"
+  },
+  {
+    "id": "record-delivery",
+    "input": {
+      "kind": "record",
+      "exact": true,
+      "qualified": true,
+      "sameOccurrence": false,
+      "delivery": true
+    },
+    "expected": "DELIVERY_ONLY"
+  },
+  {
+    "id": "record-same_occurrence",
+    "input": {
+      "kind": "record",
+      "exact": true,
+      "qualified": true,
+      "sameOccurrence": true,
+      "delivery": true
+    },
+    "expected": "REUSE_OCCURRENCE"
+  },
+  {
+    "id": "record-foreign",
+    "input": {
+      "kind": "record",
+      "exact": false,
+      "qualified": true,
+      "sameOccurrence": false,
+      "delivery": true
+    },
+    "expected": "NO_ATTACH"
+  },
+  {
+    "id": "record-raw_unqualified",
+    "input": {
+      "kind": "record",
+      "exact": true,
+      "qualified": false,
+      "sameOccurrence": false,
+      "delivery": true
+    },
+    "expected": "NO_ATTACH"
+  },
+  {
+    "id": "record-actual_fact",
+    "input": {
+      "kind": "record",
+      "exact": true,
+      "qualified": true,
+      "sameOccurrence": false,
+      "delivery": false
+    },
+    "expected": "QUALIFIED_FACT_ONLY"
+  },
+  {
+    "id": "child-draft",
+    "input": {
+      "kind": "child",
+      "parentAccepted": true,
+      "exact": true,
+      "necessary": true,
+      "protected": false,
+      "approved": true,
+      "slot": "DRAFT",
+      "deltaProven": true
+    },
+    "expected": "EXACT_DRAFT_REMOVE"
+  },
+  {
+    "id": "child-parent_only",
+    "input": {
+      "kind": "child",
+      "parentAccepted": true,
+      "exact": true,
+      "necessary": false,
+      "protected": false,
+      "approved": true,
+      "slot": "DRAFT",
+      "deltaProven": true
+    },
+    "expected": "PRESERVE"
+  },
+  {
+    "id": "child-protected",
+    "input": {
+      "kind": "child",
+      "parentAccepted": true,
+      "exact": true,
+      "necessary": true,
+      "protected": true,
+      "approved": true,
+      "slot": "DRAFT",
+      "deltaProven": true
+    },
+    "expected": "HOLD"
+  },
+  {
+    "id": "child-unapproved",
+    "input": {
+      "kind": "child",
+      "parentAccepted": true,
+      "exact": true,
+      "necessary": true,
+      "protected": false,
+      "approved": false,
+      "slot": "DRAFT",
+      "deltaProven": true
+    },
+    "expected": "HOLD"
+  },
+  {
+    "id": "child-relation",
+    "input": {
+      "kind": "child",
+      "parentAccepted": true,
+      "exact": true,
+      "necessary": true,
+      "protected": false,
+      "approved": true,
+      "slot": "RELATION",
+      "deltaProven": true
+    },
+    "expected": "EXACT_RELATION_END"
+  },
+  {
+    "id": "child-latest",
+    "input": {
+      "kind": "child",
+      "parentAccepted": true,
+      "exact": true,
+      "necessary": true,
+      "protected": false,
+      "approved": true,
+      "slot": "LATEST",
+      "deltaProven": true
+    },
+    "expected": "OWNER_PROOF"
+  },
+  {
+    "id": "child-missing_delta",
+    "input": {
+      "kind": "child",
+      "parentAccepted": true,
+      "exact": true,
+      "necessary": true,
+      "protected": false,
+      "approved": true,
+      "slot": "DRAFT",
+      "deltaProven": false
+    },
+    "expected": "OWNER_PROOF"
+  },
+  {
+    "id": "refs-none",
+    "input": {
+      "kind": "refs",
+      "complete": true,
+      "protected": false,
+      "allowedCleanup": false,
+      "exactProof": false
+    },
+    "expected": "NO_PURGE"
+  },
+  {
+    "id": "refs-incomplete",
+    "input": {
+      "kind": "refs",
+      "complete": false,
+      "protected": false,
+      "allowedCleanup": false,
+      "exactProof": false
+    },
+    "expected": "NOT_SAFE"
+  },
+  {
+    "id": "refs-protected",
+    "input": {
+      "kind": "refs",
+      "complete": true,
+      "protected": true,
+      "allowedCleanup": false,
+      "exactProof": false
+    },
+    "expected": "NOT_SAFE"
+  },
+  {
+    "id": "refs-allowed_credential_disposal",
+    "input": {
+      "kind": "refs",
+      "complete": true,
+      "protected": false,
+      "allowedCleanup": true,
+      "exactProof": true
+    },
+    "expected": "QUALIFIED_CLEANUP_ONLY"
+  },
+  {
+    "id": "refs-no_proof",
+    "input": {
+      "kind": "refs",
+      "complete": true,
+      "protected": false,
+      "allowedCleanup": true,
+      "exactProof": false
+    },
+    "expected": "NO_PURGE"
+  }
+]

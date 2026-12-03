@@ -3,7 +3,7 @@
   "kind": "submission_feedback_trace_revision",
   "id": "DLV-FEEDBACK-20261203",
   "owner": "R01",
-  "status": "individual_disposition_reviewed_followup_and_authority_pending",
+  "status": "individual_dispositions_reviewed_linked_to_existing_work",
   "observed_at": "2026-12-03",
   "timezone": "Asia/Seoul",
   "parent": {
@@ -755,6 +755,11 @@
       "path": "docs/guidelines/instructor-snapshots/snapshots/f6567fab4052a1b013c0b9c87a260f2010d447bf/Lecture/FinalProject/OUTPUT-GUIDE.md",
       "commit": "61c99e845dde2aaa299dbdbe5577b478bc75c3e0",
       "level": "course_guide_snapshot"
+    },
+    "DEV_BASELINE": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/development-environment/DEV-BASELINE-20261202.json",
+      "commit": "9c5bdf4e57cfa9e477020c156086f816bd608e3d",
+      "level": "development_reference_delegated_detail"
     }
   },
   "groups": [
@@ -1643,8 +1648,8 @@
   ],
   "next_work": {
     "parallel": "DLV-06 실제 자기 성찰(12/4)과 12/3 크몽 통합/입출력 형식화; 타 owner의 작업·실행 권한 변경 없음.",
-    "submission": "개별 disposition의 apply 및 exclude와 미결 권한 범위를 기준으로 DLV-01/02→DLV-03/04→DLV-05 현행화. DLV-06/13 병행. 보류 사항은 조건부/미확인으로 표시하며 새 범위나 권한을 추정하지 않는다. 과거 제출 문서는 그대로 보존.",
-    "update_rule": "새 피드백은 안전한 출처 위치·시점·대상과 원래 의견을 보존하고 의미 단위별 disposition을 먼저 기록한다. 현재 의도·근거와 비교, 채택/제외 및 권한/재검토 조건을 남기고 기존 그룹에 연결한다. 승인 범위 안의 채택된 변경만 원본에 반영; 중요 변경은 해당 권한자에게 반환. design/document/verification/official submission을 독립 갱신한다."
+    "submission": "현행 승인 설계·실제 진행 상태를 기준으로 DLV-01/02→DLV-03/04→DLV-05 현행화, DLV-06/13 병행. disposition 및 follow_up_items를 관련 문서·기존 작업의 선택 참고 근거로 사용한다. 실제 작업과 증거가 구체화되면 영향 부분만 반영; 모든 피드백을 선반영하거나 별도 승인·완료를 제출 준비/개발의 선행 조건으로 만들지 않음.",
+    "update_rule": "새 피드백은 출처·대상·의도·근거와 채택/제외 판단을 기존 원장에 남기고 현행 관련 TASK/설계/시험/제출에 연결한다. 이미 정해진 정책을 반복 결정하지 않으며 세부 내용은 해당 작업의 진행과 검증에서 결정한다. 실제 중요한 충돌·범위 변경·공식 의무 문제·새 권한 필요 시만 권한자에게 반환한다. 실제 결과에 따라 기존 정본 및 영향 문서만 갱신. design/document/verification/submission 독립."
   },
   "validation": {
     "method": "코드 모드에서 기존 JSON·대시보드 구간의 bullet 수 및 ID/그룹/산출물/근거 참조 키 일치 검사. 의미/실제 시험/CI/공식 제출의 대체 아님.",
@@ -1757,13 +1762,12 @@
     "disposition_review": {
       "method": "기존 63개 요약에 대한 개별 근거 판단 및 코드 모드 구조/참조 키 검사; 원출처 새 전수 검토·공식 요구 판단·제품 시험은 아님",
       "counts": {
-        "partial": 21,
+        "partial": 22,
         "accept": 28,
         "replace": 7,
-        "defer": 1,
         "satisfied": 6
       },
-      "pending_decisions": 6,
+      "pending_decisions": 0,
       "checks": {
         "all_63": true,
         "unique_source": true,
@@ -1774,8 +1778,14 @@
         "nonempty_reason_and_boundary": true,
         "pending_questions_valid": true,
         "linked_pending_question_valid": true,
-        "no_product_or_submission_completion": true
-      }
+        "no_product_or_submission_completion": true,
+        "all_six_ids_preserved": true,
+        "valid_followup_evidence": true,
+        "all_63_observations": true,
+        "each_followup_has_trigger": true
+      },
+      "follow_up_items": 6,
+      "reclassification_basis": "R01 12/3 교정: 기존 승인 정책과 작업 위임·진행 속에서 세부 결정 및 검증을 자연스럽게 도출; 별도 피드백 선결 작업 없음."
     }
   },
   "limits": [
@@ -1783,7 +1793,7 @@
     "원실행 로그/담당자 ACK/제품 수용 미확인. PG14.24 로컬 MOCK owner 보고와 PostgreSQL 16·기존 DB 변경·실제 UI/Runtime/모델/운영 시험 별도.",
     "제안 편집 조회 제한. 신규 멘토 검토 의견·12/3 일일 의견의 부재는 관찰 시점에 한정.",
     "별도 제출/형식화 작업의 미병합 결과를 조사하거나 병합하지 않음.",
-    "판단은 12/3 기존 관찰 자료를 기준으로 하며 이후 원본/새 의견은 재조회하지 않았다. 기존 충족은 기획/설계 자료 수준, 멘토 승인이나 구현 완료 아님. 6개 권한/근거 질문은 해당 범위만 보류한다."
+    "판단은 12/3 기존 관찰 자료를 기준으로 하며 이후 원본/새 의견은 재조회하지 않았다. 기존 충족은 기획/설계 자료 수준, 멘토 승인이나 구현 완료 아님. 기존 6개 질문은 기존 담당 작업의 후속 참고로 재분류하고 실제 상위 변경/권한 필요 시에만 반환한다."
   ],
   "disposition_policy": {
     "authority": "docs/human/INTENT.md#intent-gov-002--근거-기반-피드백-판단-및-선택적-반영",
@@ -1801,13 +1811,13 @@
     },
     "authority_rule": "AI 검토는 기존 권한 안의 적용 방향 판단이며 공식 필수 요구 면제, 새 기능/범위/계약/일정 변경 또는 다른 owner ACK 승인 아님.",
     "counts": {
-      "partial": 21,
+      "partial": 22,
       "accept": 28,
       "replace": 7,
-      "defer": 1,
       "satisfied": 6
     },
-    "review_revision": 1
+    "review_revision": 2,
+    "follow_up_rule": "2026-12-03 R01 교정: 상위 설계·정책·책임이 정해져 있으면 피드백을 별도 구현 의무·결정 요청으로 만들지 않는다. 해당 기존 TASK·설계·구현 계획·시험 및 제출 준비의 적절한 시점에 판단 참고 근거로 연결하고, 실제 작업에서 필요성이 확인된 부분만 구체화한다. 유효한 기존 결과가 있으면 재사용하고, 불필요한 재작업·선결 절차를 만들지 않는다. 중요한 범위/정책/완료 조건 변경·공식 필수 충돌·미해결 공유 계약·별도 실행 권한이 실제 필요할 때만 권한자에게 반환. 검증 미실행·현재 HOLD·실행 권한은 유지."
   },
   "dispositions": [
     {
@@ -2254,15 +2264,15 @@
     },
     {
       "source_id": "P2R2",
-      "disposition": "defer",
+      "disposition": "partial",
       "reviewed_at": "2026-12-03",
       "source_character": "instructor_feedback_not_automatically_binding",
       "target_context": "11/26 S1.0 이전/당시 제출 후보에 대한 의견",
       "interpreted_intent": "시연과 제품 MVP·후속 기능 구분",
-      "reason": "이전 제출안과 현행 시연 목표가 다른 층위; R01 범위 확인 필요",
-      "apply": "현재 크몽 한 건과 이전 두 플랫폼 제품 MVP 제안을 구별",
-      "exclude": "두 플랫폼·대표 수정·통합 조회를 현재 확정 MVP로 주장하거나 폐기하지 않음",
-      "reconsider_when": "DEC-FB-01",
+      "reason": "현행 시연·제품 목표와 이전 제출 후보의 층위가 다르므로 현재 승인 기준을 사용한다. 추가 범위 결정을 선결하지 않고 실제 진척에 맞춰 상세 계획을 구체화한다.",
+      "apply": "현행 크몽 우선 및 12/8 mock MVP·1/4 목표, 이전 두 플랫폼 후보의 당시 맥락과 후속 계획 구별.",
+      "exclude": "이전 두 플랫폼·대표 수정·통합 조회를 오늘 필수 범위로 확대하거나 기존 목표를 임의 폐기하지 않음.",
+      "reconsider_when": "DEC-FB-01: 실제 근거로 상위 범위 변경이 필요한 경우에만",
       "evidence_refs": [
         "CURRENT",
         "ORDER",
@@ -2271,7 +2281,7 @@
       "group_refs": [
         "FB-02"
       ],
-      "authority_status": "R01_confirmation_pending",
+      "authority_status": "within_current_scope_owner_followup_conditional_escalation_only",
       "application_status": "not_applied_by_this_review",
       "verification_status": "see_linked_group_verification_status"
     },
@@ -2435,7 +2445,7 @@
         "FB-13",
         "FB-16"
       ],
-      "authority_status": "within_current_scope_only_linked_question_pending",
+      "authority_status": "within_current_scope_owner_followup_conditional_escalation_only",
       "application_status": "not_applied_by_this_review",
       "verification_status": "see_linked_group_verification_status"
     },
@@ -2458,7 +2468,7 @@
       "group_refs": [
         "FB-14"
       ],
-      "authority_status": "within_current_scope_only_linked_question_pending",
+      "authority_status": "within_current_scope_owner_followup_conditional_escalation_only",
       "application_status": "not_applied_by_this_review",
       "verification_status": "see_linked_group_verification_status"
     },
@@ -2504,7 +2514,7 @@
       "group_refs": [
         "FB-17"
       ],
-      "authority_status": "within_current_scope_only_linked_question_pending",
+      "authority_status": "within_current_scope_owner_followup_conditional_escalation_only",
       "application_status": "not_applied_by_this_review",
       "verification_status": "see_linked_group_verification_status"
     },
@@ -2575,7 +2585,7 @@
         "FB-01",
         "FB-02"
       ],
-      "authority_status": "within_current_scope_only_linked_question_pending",
+      "authority_status": "within_current_scope_owner_followup_conditional_escalation_only",
       "application_status": "not_applied_by_this_review",
       "verification_status": "see_linked_group_verification_status"
     },
@@ -2764,7 +2774,7 @@
         "FB-13",
         "FB-18"
       ],
-      "authority_status": "within_current_scope_only_linked_question_pending",
+      "authority_status": "within_current_scope_owner_followup_conditional_escalation_only",
       "application_status": "not_applied_by_this_review",
       "verification_status": "see_linked_group_verification_status"
     },
@@ -2857,7 +2867,7 @@
         "FB-02",
         "FB-03"
       ],
-      "authority_status": "within_current_scope_only_linked_question_pending",
+      "authority_status": "within_current_scope_owner_followup_conditional_escalation_only",
       "application_status": "not_applied_by_this_review",
       "verification_status": "see_linked_group_verification_status"
     },
@@ -2880,7 +2890,7 @@
       "group_refs": [
         "FB-16"
       ],
-      "authority_status": "within_current_scope_only_linked_question_pending",
+      "authority_status": "within_current_scope_owner_followup_conditional_escalation_only",
       "application_status": "not_applied_by_this_review",
       "verification_status": "see_linked_group_verification_status"
     },
@@ -2978,7 +2988,7 @@
         "FB-14",
         "FB-15"
       ],
-      "authority_status": "within_current_scope_only_linked_question_pending",
+      "authority_status": "within_current_scope_owner_followup_conditional_escalation_only",
       "application_status": "not_applied_by_this_review",
       "verification_status": "see_linked_group_verification_status"
     },
@@ -3001,7 +3011,7 @@
       "group_refs": [
         "FB-07"
       ],
-      "authority_status": "within_current_scope_only_linked_question_pending",
+      "authority_status": "within_current_scope_owner_followup_conditional_escalation_only",
       "application_status": "not_applied_by_this_review",
       "verification_status": "see_linked_group_verification_status"
     },
@@ -3072,7 +3082,7 @@
       "group_refs": [
         "FB-07"
       ],
-      "authority_status": "within_current_scope_only_linked_question_pending",
+      "authority_status": "within_current_scope_owner_followup_conditional_escalation_only",
       "application_status": "not_applied_by_this_review",
       "verification_status": "see_linked_group_verification_status"
     },
@@ -3097,7 +3107,7 @@
         "FB-15",
         "FB-17"
       ],
-      "authority_status": "within_current_scope_only_linked_question_pending",
+      "authority_status": "within_current_scope_owner_followup_conditional_escalation_only",
       "application_status": "not_applied_by_this_review",
       "verification_status": "see_linked_group_verification_status"
     },
@@ -3119,7 +3129,7 @@
       "group_refs": [
         "FB-07"
       ],
-      "authority_status": "within_current_scope_only_linked_question_pending",
+      "authority_status": "within_current_scope_owner_followup_conditional_escalation_only",
       "application_status": "not_applied_by_this_review",
       "verification_status": "see_linked_group_verification_status"
     },
@@ -3146,7 +3156,7 @@
         "FB-15",
         "FB-19"
       ],
-      "authority_status": "within_current_scope_only_linked_question_pending",
+      "authority_status": "within_current_scope_owner_followup_conditional_escalation_only",
       "application_status": "not_applied_by_this_review",
       "verification_status": "see_linked_group_verification_status"
     },
@@ -3287,7 +3297,8 @@
       "verification_status": "existing_document_or_design_level_not_product_or_mentor_approval"
     }
   ],
-  "pending_decisions": [
+  "pending_decisions": [],
+  "follow_up_items": [
     {
       "id": "DEC-FB-01",
       "topic": "12/8 시연과 제품 MVP/최종 범위",
@@ -3297,16 +3308,20 @@
         "P2R2",
         "I-1127-2"
       ],
-      "recommendation": "오늘 및 12/8 크몽 한 건 모의 등록 기준은 유지. 두 플랫폼+대표 수정+통합 조회는 이전 제출안의 제품 목표로 별도 표시하고, 최종 제품 범위·재접속 시연 필수 여부는 실제 공수/연동에 따라 R01 확인. 오늘 범위 확대·기존 목표 자동 폐기 없음.",
-      "decision_authority": "R01",
-      "status": "pending_confirmation_if_scope_change",
+      "previous_classification": "pending_confirmation_if_scope_change",
+      "classification": "scope_already_set",
+      "established": "현행 12/3 크몽 최초 등록 mock 및 12/8 mock MVP·1/4 목표, 기존 승인 범위 유지.",
+      "follow_up": "기획·WBS·발표에서 현행 목표와 이전 두 플랫폼 제출 후보를 시점별로 구별하고 연동·리허설·재접속 상세 계획은 실제 진척에서 결정.",
+      "work_context": "TASK-058/060~063 및 DLV-01/02/13",
+      "escalate_if": "기존 범위·목표·공통 완료 조건의 실제 변경 필요성 또는 공식 필수 요구 충돌이 입증된 경우만.",
       "evidence_refs": [
         "ORDER",
         "CURRENT",
         "P_OLD",
         "MIDTERM"
       ],
-      "blocking_scope": "제품 MVP 최종 표현·추가 시연 항목만; 기획/WBS 현행화 가능"
+      "status": "linked_to_existing_work_not_a_decision_request",
+      "blocking_scope": "기존 권한·계약·검증 게이트 유지; 피드백 처리 자체로 별도 선결 요청 또는 신규 TASK 없음."
     },
     {
       "id": "DEC-FB-02",
@@ -3317,16 +3332,21 @@
         "I-1130-3",
         "I-1202-3"
       ],
-      "recommendation": "14.24 로컬 mock 보고는 그대로 보존. PostgreSQL 16 요구의 공식 필수 여부와 공통 환경을 R02/R03/R01 협의; 가능하면 격리 PG16 합성 재시험, 기존 DB 변경/FK 검증. 실제 이관·운영 배포 승인 없음.",
-      "decision_authority": "R01 및 R02/R03, 공식 조건 충돌 시 강사",
-      "status": "pending_requirement_and_environment_confirmation",
+      "previous_classification": "pending_requirement_and_environment_confirmation",
+      "classification": "delegated_environment",
+      "established": "PostgreSQL 목표 및 버전·드라이버·이관·권한 협의는 DEV-BASELINE에서 R02/R03에 위임; PG14.24 보고는 해당 환경 한정.",
+      "follow_up": "담당자가 공통 환경 협의·PG16 요청의 성격 확인·실제 버전 및 시험 근거 기록. 승인된 범위의 PG/FK·합성 기존 데이터 변경·경합 시험에 연결.",
+      "work_context": "TASK-060/061 및 기존 개발환경·검증 계획",
+      "escalate_if": "공식 필수 조건에 맞출 수 없거나 담당자 합의 실패, 별도 운영 권한이 실제 필요할 때만.",
       "evidence_refs": [
         "CURRENT",
         "STAGE9",
         "STAGE10",
-        "DDL"
+        "DDL",
+        "DEV_BASELINE"
       ],
-      "blocking_scope": "공통 버전 확정/PG16 통과 주장만"
+      "status": "linked_to_existing_work_not_a_decision_request",
+      "blocking_scope": "기존 권한·계약·검증 게이트 유지; 피드백 처리 자체로 별도 선결 요청 또는 신규 TASK 없음."
     },
     {
       "id": "DEC-FB-03",
@@ -3336,15 +3356,19 @@
         "A2R3",
         "I-1126-1"
       ],
-      "recommendation": "기존 잠정 30초·전송 retry 0·교정 1회는 당시 기준으로 보존; 현행 PREP 계약·실제 모델 지연·안전 종료를 R02/R03 확인. 수치나 상태를 바꾸는 경우 IF 직접 협의/R01 공통 기준 확인. 공식 조건 여부도 확인.",
-      "decision_authority": "R02/R03, 공유 기준 변경 시 R01",
-      "status": "pending_contract_and_evidence",
+      "previous_classification": "pending_contract_and_evidence",
+      "classification": "delegated_detail",
+      "established": "PREP 누락/충돌 차단·안전 종료 등 상위 조건은 유지. 이전 30초/재시도·교정 수치는 당시 계약·후보 맥락 보존.",
+      "follow_up": "R02/R03의 세부 계약·실제 지연 측정·종료 시험에서 구체화; 영향 IF 직접 협의 및 현행 실제 값을 제출용에 반영.",
+      "work_context": "TASK-060/061 및 DLV-05/06",
+      "escalate_if": "근거상 공통 안전/완료 기준 변경·공식 필수 충돌·직접 IF 합의 실패가 현실화될 때만.",
       "evidence_refs": [
         "STEP3_OLD",
         "CONTRACT",
         "REFLECT"
       ],
-      "blocking_scope": "정확한 시간/횟수·응답 계약 확정만"
+      "status": "linked_to_existing_work_not_a_decision_request",
+      "blocking_scope": "기존 권한·계약·검증 게이트 유지; 피드백 처리 자체로 별도 선결 요청 또는 신규 TASK 없음."
     },
     {
       "id": "DEC-FB-04",
@@ -3354,15 +3378,19 @@
         "D2R3",
         "I-1202-1"
       ],
-      "recommendation": "LC-01~05 확정 유지, 일괄 30일 파기 미채택. 필요한 자료 유형별 목적·법/권리·참조·백업 및 보호 조건을 검토하여 H04 활성화 여부 별도 결정. 인증 비밀 폐기 의무 유지.",
-      "decision_authority": "R01 및 관련 owner",
-      "status": "pending_data_specific_policy",
+      "previous_classification": "pending_data_specific_policy",
+      "classification": "policy_established",
+      "established": "LC-01~05 승인, 논리 삭제 우선·일괄 30일 파기 미채택·근거 보호 및 비밀 폐기, H04 실제 물리 폐기 HOLD.",
+      "follow_up": "실제 자료 유형/필요성이 구체화되는 과정에서 데이터별 보존·파기·복원 세부 설계와 검증. 현재 불필요한 파기 기능 추가 없음.",
+      "work_context": "TASK-060/061/063 및 현행 LC/H04 관련 검증",
+      "escalate_if": "법/운영 근거로 상위 정책 변경·H04 활성화 등 별도 승인이 실제 필요한 경우만.",
       "evidence_refs": [
         "LIFECYCLE",
         "ADR004",
         "DDL"
       ],
-      "blocking_scope": "물리 파기/백업 복원 세부 정책 및 실행"
+      "status": "linked_to_existing_work_not_a_decision_request",
+      "blocking_scope": "기존 권한·계약·검증 게이트 유지; 피드백 처리 자체로 별도 선결 요청 또는 신규 TASK 없음."
     },
     {
       "id": "DEC-FB-05",
@@ -3370,15 +3398,19 @@
       "source_ids": [
         "I-1127-3"
       ],
-      "recommendation": "기존 독립 관측·보류·정확 승인/근거 조건과 사용자 확인 경로를 유지. 시연은 운영 절차로 설명 가능한 범위 우선; 관리자 전용 UI 신규 기능은 필요성이 입증되고 R01이 승인하기 전 미채택. 기존 범위 안의 UI 표시 의무는 유지.",
-      "decision_authority": "R01 및 R03/R04/R05",
-      "status": "pending_only_if_new_scope",
+      "previous_classification": "pending_only_if_new_scope",
+      "classification": "existing_scope",
+      "established": "독립 관측·불명 보류·무자동 재제출·정확 결과 안내와 권한 조건은 기존 정책. 신규 관리자 화면은 현재 승인 범위 밖.",
+      "follow_up": "담당자가 기존 화면·운영 확인 절차·인계의 세부 구현을 구체화. 추가 화면을 먼저 확정하거나 구현할 필요 없음.",
+      "work_context": "TASK-061/062/063 및 운영·결과 확인 계획",
+      "escalate_if": "실제 운영 필요성으로 신규 관리자 기능/권한 또는 제품 범위 변경을 제안할 때만.",
       "evidence_refs": [
         "CONTRACT",
         "UI",
         "ORDER"
       ],
-      "blocking_scope": "신규 관리자 UI 또는 새 재진행 권한만"
+      "status": "linked_to_existing_work_not_a_decision_request",
+      "blocking_scope": "기존 권한·계약·검증 게이트 유지; 피드백 처리 자체로 별도 선결 요청 또는 신규 TASK 없음."
     },
     {
       "id": "DEC-FB-06",
@@ -3389,15 +3421,31 @@
         "I-1201-3",
         "I-1202-2"
       ],
-      "recommendation": "R02 실제 구현/기존 실행 근거 우선 확인. 동일 입력 A/B 및 충돌 사례가 없으면 승인된 실행 환경/모델에서 진행; 유료 모델 호출은 현재 지시로 승인되지 않았으므로 비용/권한 필요시 R01 반환. 실제 시험 없는 결과서는 미실행 명시.",
-      "decision_authority": "R02/R01, 비용/실행 권한은 R01",
-      "status": "pending_run_evidence_and_authority",
+      "previous_classification": "pending_run_evidence_and_authority",
+      "classification": "execution_plan",
+      "established": "12/4 성찰 결과서 목표 및 실제 A/B 근거 요구 유지. 12/3 실행 지시만으로 유료 모델 호출 승인 없음.",
+      "follow_up": "R02 기존 구현·실행 근거를 우선 확인하고 승인된 환경에서 실제 시험 계획/실행·결과 기록. 미실행/미측정은 그대로 표시.",
+      "work_context": "TASK-060, 관련 TASK-061 및 DLV-06",
+      "escalate_if": "기존 승인 범위로 시험할 수 없어 새 비용·실행 권한이 실제 필요해질 때만.",
       "evidence_refs": [
         "REFLECT",
         "PLAN",
         "ORDER"
       ],
-      "blocking_scope": "실제 실행 및 실측 결과 주장만; 시험 문서 준비 가능"
+      "status": "linked_to_existing_work_not_a_decision_request",
+      "blocking_scope": "기존 권한·계약·검증 게이트 유지; 피드백 처리 자체로 별도 선결 요청 또는 신규 TASK 없음."
     }
-  ]
+  ],
+  "reclassification": {
+    "date": "2026-12-03",
+    "previous_commit": "7eb2785ed4d9838ed280adcdead23a5bcd6f64cb",
+    "authority": "R01: 기존 설계에서 이미 정한 정책 또는 구현 세부설계·계획에서 자연스럽게 구체화되는 사항은 피드백을 즉시 반영하지 말고 기존 작업에 연결하도록 교정.",
+    "scope": "피드백 원장 분류 및 연결만 갱신. 상위 정책·계약·제품 범위·TASK·실제 실행 권한 변경 없음.",
+    "counts": {
+      "partial": 22,
+      "accept": 28,
+      "replace": 7,
+      "satisfied": 6
+    }
+  }
 }

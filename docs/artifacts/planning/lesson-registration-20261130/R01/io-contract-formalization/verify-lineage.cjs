@@ -1,0 +1,42 @@
+// Run from repository root. Structural inventory only.
+const fs=require("node:fs");const path=require("node:path");
+const L=JSON.parse(fs.readFileSync(path.join(__dirname,"data-lineage-v01.json"),"utf8"));
+const docs=Object.fromEntries(Object.entries(L.sources).map(([k,v])=>[k,["ddl","readme"].includes(k)?fs.readFileSync(v.path,"utf8"):JSON.parse(fs.readFileSync(v.path,"utf8"))]));
+function verify(L,docs){
+ const {model:m,dictionary:d,exchange:e,contract:c,lifecycle:l,ddl}=docs; const defs=e.$defs,checks=[];
+ const chk=(id,ok,detail)=>checks.push({id,verdict:ok?"pass":"fail",detail});
+ const exact=(a,b)=>a.length===b.length&&new Set(a).size===a.length&&new Set(b).size===b.length&&a.every(v=>b.includes(v));
+ const units=new Set([...c.routes.map(x=>x.id),...c.ports.map(x=>x.id),...c.transactions.map(x=>x.id)]);
+ const fids=d.tables.flatMap(t=>t.fields.map(f=>t.name+"."+f.name));
+ const lookup=(r)=>r.pointer.split("/").slice(1).reduce((v,k)=>v?.[k.replace(/~1/g,"/").replace(/~0/g,"~")],docs[r.source]);
+ const schemaRef=(k)=>Object.hasOwn(defs,k);
+ const refs=(x,s)=>{if(x===null||typeof x!=="object")return;if(typeof x.$ref==="string"&&x.$ref.startsWith("#/$defs/"))s.add(x.$ref.slice(8));for(const [k,v] of Object.entries(x))if(k!=="$ref")refs(v,s)};
+ const reach=k=>{const s=new Set(),q=[k];while(q.length){let n=q.pop();if(s.has(n))continue;s.add(n);if(!defs[n])continue;let next=new Set();refs(defs[n],next);for(let v of next)if(!s.has(v))q.push(v)}return [...s]};
+ const declarations=(x,p="",out=[])=>{if(x===null||typeof x!=="object")return out;if(Array.isArray(x)){x.forEach((v,i)=>declarations(v,p+"/"+i,out));return out;}if(x.properties)for(const k of Object.keys(x.properties))out.push(p+"/properties/"+k.replace(/~/g,"~0").replace(/\//g,"~1"));for(const [k,v] of Object.entries(x))if(k!=="$ref")declarations(v,p+"/"+k.replace(/~/g,"~0").replace(/\//g,"~1"),out);return out};
+ chk("DL01",exact(L.fields.map(x=>x.id),fids),"dictionary exact physical field set");
+ chk("DL02",exact(L.field_groups.flatMap(g=>g.fields.map(f=>g.table+"."+f)),fids)&&L.fields.every(f=>L.field_groups.find(g=>g.id===f.group)?.fields.includes(f.column)&&L.field_groups.find(g=>g.id===f.group)?.table===f.table),"each physical field assigned exactly one semantic group");
+ chk("DL03",L.fields.every(x=>{const f=lookup(x.source_ref);return f?.name===x.column&&f.type===x.type&&f.requiredness===x.requiredness&&lookup(x.change_ref)===f.change_contract&&lookup(x.generation_ref)===f.default_or_generation}),"field source/type/requiredness/generation/change references");
+ chk("DL04",L.field_groups.every(g=>[...g.producer,...g.mutators,...g.consumers,...g.transaction_candidates].every(v=>units.has(v))&&g.producer.length&&g.consumers.length&&g.origin&&g.rule&&g.expiry),"unit IDs and origin/consumer/lifecycle text");
+ chk("DL05",L.field_groups.every(g=>g.transaction_candidates.every(tx=>c.transactions.find(t=>t.id===tx)?.tables.includes(g.table))),"candidate transaction table membership only, not write proof");
+ chk("DL06",L.field_groups.every(g=>g.writer_boundary.includes("AC07 sole restricted")&&g.object_refs.every(o=>l.objects.some(x=>x.id===o))),"sole writer boundary and object refs");
+ const rr=d.tables.flatMap(t=>t.fields.filter(x=>x.schema_ref).map(x=>t.name+"."+x.name));
+ chk("DL07",exact(L.storage_roots.map(x=>x.field),rr)&&L.storage_roots.every(x=>L.fields.find(f=>f.id===x.field)?.storage_schema===x.definition&&schemaRef(x.definition)),"all typed JSON roots match active Store_* names");
+ chk("DL08",L.storage_roots.every(x=>exact(x.reachable_definitions,reach(x.definition))&&x.reachable_definitions.every(schemaRef)),"all reachable references resolve");
+ chk("DL09",exact(L.schema_definitions.map(x=>x.definition),[...new Set(L.storage_roots.flatMap(r=>r.reachable_definitions))]),"complete reachable definition index");
+ chk("DL10",L.schema_definitions.every(x=>exact(x.property_declarations.map(y=>y.path),declarations(defs[x.definition]))&&exact(x.root_fields,L.storage_roots.filter(r=>r.reachable_definitions.includes(x.definition)).map(r=>r.field))),"property declaration and root reverse index");
+ chk("DL11",L.payload_semantic_groups.every(x=>x.definitions.every(schemaRef)&&x.unit_refs.every(k=>units.has(k))&&x.object_refs.every(k=>l.objects.some(o=>o.id===k))),"semantic payload group references resolve");
+ const coveredRoot=r=>L.payload_semantic_groups.some(p=>p.path===r.field||p.path.startsWith(r.field+".")||p.definitions.includes(r.definition));
+ chk("DL12",L.storage_roots.every(coveredRoot),"each JSON root has a semantic payload group association");
+ chk("DL13",exact(L.history_event_kinds.map(x=>x.definition),defs.Store_record_facts.anyOf.map(x=>x.$ref.slice(8)))&&L.history_event_kinds.every(x=>x.origin&&x.meaning&&lookup(x.source_ref)),"all history facts variants have semantic origin and scope note");
+ chk("DL14",exact(L.lifecycle_objects.map(x=>x.id),l.objects.map(x=>x.id))&&L.lifecycle_objects.every(x=>x.carriers.length&&lookup(x.source_ref)?.id===x.id),"48 lifecycle objects have candidate carriers");
+ chk("DL15",L.lifecycle_objects.filter(x=>["O46","O47"].includes(x.id)).every(x=>x.status==="HOLD_NO_ACTIVE_CARRIER"),"P2 lifecycle carriers inactive");
+ chk("DL16",L.transient_data.every(x=>x.schema_fragments.every(schemaRef)&&x.units.every(k=>units.has(k))&&x.guard&&x.producer&&x.consumer),"transient schema/units references");
+ chk("DL17",L.transformations.every(x=>x.transient_refs.every(k=>L.transient_data.some(t=>t.id===k))&&x.durable_carriers.every(k=>fids.includes(k))&&x.unit_refs.every(k=>units.has(k))),"transformation edge endpoints");
+ let pointers=[];function scan(x){if(!x||typeof x!=="object")return;if(x.source&&typeof x.pointer==="string")pointers.push(x);for(const v of Object.values(x))scan(v)}scan(L);
+ chk("DL18",pointers.every(lookup),"all nonempty source pointer references resolve (boolean/null source not used here)");
+ chk("DL19",exact(m.inventory.storage.flatMap(t=>t.fields.map(f=>t.table+"."+f)),fids),"V0.1 field inventory preserved");
+ chk("DL20",L.status.includes("CANDIDATE")&&L.open_items.every(x=>x.status==="OPEN")&&L.transformations.every(x=>x.status.includes("NOT_EXECUTED")),"no actual product or complete semantic claim");
+ return checks;
+}
+const checks=verify(L,docs);
+console.log(JSON.stringify({scope:"structural only",checks},null,2));process.exitCode=checks.some(x=>x.verdict==="fail")?1:0;

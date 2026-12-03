@@ -1,0 +1,393 @@
+{
+  "schema_version": 1,
+  "id": "R01-INTERNAL-IO-V01-VALIDATION",
+  "kind": "design_validation",
+  "status": "PASS_TARGETED_SHAPE_AND_GUARD_EXAMPLES_ONLY",
+  "date": "2026-12-03",
+  "base_review": "f043ed9c8101d820a02d2aee85a7624a68b3dc21",
+  "base_rb03": "d81081486b7f14b277c367d5b1fdac882022b247",
+  "counts": {
+    "ports": 5,
+    "logical_boundaries": 13,
+    "logical_transforms": 14,
+    "schema_definitions": 52,
+    "api_refs": 40,
+    "transactions": 7,
+    "fixture_cases": 35,
+    "shape_negatives": 13,
+    "semantic_negatives": 10,
+    "semantic_obligations": 12
+  },
+  "checks": [
+    {
+      "id": "IO01",
+      "verdict": "pass",
+      "detail": "all new schema references resolve to candidate or existing pinned exchange"
+    },
+    {
+      "id": "IO02",
+      "verdict": "pass",
+      "detail": "all original ports covered"
+    },
+    {
+      "id": "IO03",
+      "verdict": "pass",
+      "detail": "typed input/output plus semantic conditions"
+    },
+    {
+      "id": "IO04",
+      "verdict": "pass",
+      "detail": "lineage/IF refs"
+    },
+    {
+      "id": "IO05",
+      "verdict": "pass",
+      "detail": "logical transformation parent/schema refs"
+    },
+    {
+      "id": "IO06",
+      "verdict": "pass",
+      "detail": "all 40 route signatures retained"
+    },
+    {
+      "id": "IO07",
+      "verdict": "pass",
+      "detail": "all seven existing TX matrix rows retained"
+    },
+    {
+      "id": "IO08",
+      "verdict": "pass",
+      "detail": "pure/read no-write declaration"
+    },
+    {
+      "id": "IO09",
+      "verdict": "pass",
+      "detail": "no approval/product proof claimed"
+    },
+    {
+      "id": "IO10",
+      "verdict": "pass",
+      "detail": "four I4 variants separated"
+    },
+    {
+      "id": "IO11",
+      "verdict": "pass",
+      "detail": "existing auth wire retained and runtime STATUS excluded"
+    },
+    {
+      "id": "IO12",
+      "verdict": "pass",
+      "detail": "exact source pointers resolve"
+    },
+    {
+      "id": "IO13",
+      "verdict": "pass",
+      "detail": "no unsupported keyword on tested paths; format annotation only"
+    },
+    {
+      "id": "IO14",
+      "verdict": "pass",
+      "detail": "targeted fixture expectations"
+    }
+  ],
+  "fixture_results": [
+    {
+      "id": "F01-I1-resolved-held",
+      "expected_shape": true,
+      "actual_shape": true,
+      "expected_semantic": true,
+      "actual_semantic": true,
+      "verdict": "pass"
+    },
+    {
+      "id": "F02-I1-unresolved",
+      "expected_shape": true,
+      "actual_shape": true,
+      "expected_semantic": true,
+      "actual_semantic": true,
+      "verdict": "pass"
+    },
+    {
+      "id": "F03-I1-profile-mismatch",
+      "expected_shape": true,
+      "actual_shape": true,
+      "expected_semantic": false,
+      "actual_semantic": false,
+      "verdict": "pass"
+    },
+    {
+      "id": "F04-I2-no-info",
+      "expected_shape": true,
+      "actual_shape": true,
+      "expected_semantic": true,
+      "actual_semantic": true,
+      "verdict": "pass"
+    },
+    {
+      "id": "F05-I2-fake-latest",
+      "expected_shape": false,
+      "actual_shape": false,
+      "expected_semantic": null,
+      "actual_semantic": null,
+      "verdict": "pass"
+    },
+    {
+      "id": "F06-I2-missing-required-ready",
+      "expected_shape": true,
+      "actual_shape": true,
+      "expected_semantic": false,
+      "actual_semantic": false,
+      "verdict": "pass"
+    },
+    {
+      "id": "F07-I2-gate-contradiction",
+      "expected_shape": true,
+      "actual_shape": true,
+      "expected_semantic": false,
+      "actual_semantic": false,
+      "verdict": "pass"
+    },
+    {
+      "id": "F08-I2-origin-missing",
+      "expected_shape": false,
+      "actual_shape": false,
+      "expected_semantic": null,
+      "actual_semantic": null,
+      "verdict": "pass"
+    },
+    {
+      "id": "F09-I3-stored-status",
+      "expected_shape": true,
+      "actual_shape": true,
+      "expected_semantic": true,
+      "actual_semantic": true,
+      "verdict": "pass"
+    },
+    {
+      "id": "F10-I3-status-grant",
+      "expected_shape": false,
+      "actual_shape": false,
+      "expected_semantic": null,
+      "actual_semantic": null,
+      "verdict": "pass"
+    },
+    {
+      "id": "F11-I3-runtime-status",
+      "expected_shape": false,
+      "actual_shape": false,
+      "expected_semantic": null,
+      "actual_semantic": null,
+      "verdict": "pass"
+    },
+    {
+      "id": "F12-I4-read-returned",
+      "expected_shape": true,
+      "actual_shape": true,
+      "expected_semantic": true,
+      "actual_semantic": true,
+      "verdict": "pass"
+    },
+    {
+      "id": "F13-I4-returned-no-attempt",
+      "expected_shape": false,
+      "actual_shape": false,
+      "expected_semantic": null,
+      "actual_semantic": null,
+      "verdict": "pass"
+    },
+    {
+      "id": "F14-I4-outcome-mismatch",
+      "expected_shape": true,
+      "actual_shape": true,
+      "expected_semantic": false,
+      "actual_semantic": false,
+      "verdict": "pass"
+    },
+    {
+      "id": "F15-I4-preview-as-accepted-read",
+      "expected_shape": false,
+      "actual_shape": false,
+      "expected_semantic": null,
+      "actual_semantic": null,
+      "verdict": "pass"
+    },
+    {
+      "id": "F16-I4-consumed-fence",
+      "expected_shape": true,
+      "actual_shape": true,
+      "expected_semantic": true,
+      "actual_semantic": true,
+      "verdict": "pass"
+    },
+    {
+      "id": "F17-I4-unconsumed",
+      "expected_shape": false,
+      "actual_shape": false,
+      "expected_semantic": null,
+      "actual_semantic": null,
+      "verdict": "pass"
+    },
+    {
+      "id": "F18-I4-other-generation",
+      "expected_shape": true,
+      "actual_shape": true,
+      "expected_semantic": false,
+      "actual_semantic": false,
+      "verdict": "pass"
+    },
+    {
+      "id": "F19-I4-other-effect",
+      "expected_shape": true,
+      "actual_shape": true,
+      "expected_semantic": false,
+      "actual_semantic": false,
+      "verdict": "pass"
+    },
+    {
+      "id": "F20-I4-write-public",
+      "expected_shape": false,
+      "actual_shape": false,
+      "expected_semantic": null,
+      "actual_semantic": null,
+      "verdict": "pass"
+    },
+    {
+      "id": "F21-I5-read-candidate",
+      "expected_shape": true,
+      "actual_shape": true,
+      "expected_semantic": true,
+      "actual_semantic": true,
+      "verdict": "pass"
+    },
+    {
+      "id": "F22-I5-known-terminal-rejudge",
+      "expected_shape": true,
+      "actual_shape": true,
+      "expected_semantic": false,
+      "actual_semantic": false,
+      "verdict": "pass"
+    },
+    {
+      "id": "F23-I5-read-fake-effect",
+      "expected_shape": true,
+      "actual_shape": true,
+      "expected_semantic": false,
+      "actual_semantic": false,
+      "verdict": "pass"
+    },
+    {
+      "id": "F24-I5-foreign-binding",
+      "expected_shape": true,
+      "actual_shape": true,
+      "expected_semantic": false,
+      "actual_semantic": false,
+      "verdict": "pass"
+    },
+    {
+      "id": "F25-store-draft-create",
+      "expected_shape": true,
+      "actual_shape": true,
+      "expected_semantic": null,
+      "actual_semantic": null,
+      "verdict": "pass"
+    },
+    {
+      "id": "F26-store-stale-create",
+      "expected_shape": false,
+      "actual_shape": false,
+      "expected_semantic": null,
+      "actual_semantic": null,
+      "verdict": "pass"
+    },
+    {
+      "id": "F27-store-arbitrary-patch",
+      "expected_shape": false,
+      "actual_shape": false,
+      "expected_semantic": null,
+      "actual_semantic": null,
+      "verdict": "pass"
+    },
+    {
+      "id": "F28-store-reserve",
+      "expected_shape": true,
+      "actual_shape": true,
+      "expected_semantic": true,
+      "actual_semantic": true,
+      "verdict": "pass"
+    },
+    {
+      "id": "F29-store-consume",
+      "expected_shape": true,
+      "actual_shape": true,
+      "expected_semantic": true,
+      "actual_semantic": true,
+      "verdict": "pass"
+    },
+    {
+      "id": "F30-store-false-consume",
+      "expected_shape": false,
+      "actual_shape": false,
+      "expected_semantic": null,
+      "actual_semantic": null,
+      "verdict": "pass"
+    },
+    {
+      "id": "F31-store-settle-proposal",
+      "expected_shape": true,
+      "actual_shape": true,
+      "expected_semantic": null,
+      "actual_semantic": null,
+      "verdict": "pass"
+    },
+    {
+      "id": "F32-store-rejected-candidate",
+      "expected_shape": false,
+      "actual_shape": false,
+      "expected_semantic": null,
+      "actual_semantic": null,
+      "verdict": "pass"
+    },
+    {
+      "id": "F33-store-read-a15",
+      "expected_shape": true,
+      "actual_shape": true,
+      "expected_semantic": true,
+      "actual_semantic": true,
+      "verdict": "pass"
+    },
+    {
+      "id": "F34-store-read-write-route",
+      "expected_shape": false,
+      "actual_shape": false,
+      "expected_semantic": null,
+      "actual_semantic": null,
+      "verdict": "pass"
+    },
+    {
+      "id": "F35-a15-combined-key-limit",
+      "expected_shape": true,
+      "actual_shape": true,
+      "expected_semantic": false,
+      "actual_semantic": false,
+      "verdict": "pass"
+    }
+  ],
+  "unsupported_keywords": [],
+  "initial_fixture_corrections": [
+    {
+      "case": "A11 valid create",
+      "original": "schema_version numeric 2",
+      "correction": "existing LessonContent schema_version string v2"
+    },
+    {
+      "case": "A15 path",
+      "original": "command_kind",
+      "correction": "existing A15Path kind; combined A15Request checked separately"
+    }
+  ],
+  "runner": "JS limited keyword interpreter and selected semantic guard examples; format annotation only. No full JSON Schema validator, product execution, trust or actual evidence proof. Node CLI stored but not run.",
+  "not_run": [
+    "Full Draft 2020-12 validation, all variant fixtures and semantic predicates; no actual I1~I5 implementation or provider truth.",
+    "Action-level precise read/write/lock sets, PG/HTTP/UI/runtime/AI/provider integration, cross-boundary composition and owner direct ACK."
+  ]
+}

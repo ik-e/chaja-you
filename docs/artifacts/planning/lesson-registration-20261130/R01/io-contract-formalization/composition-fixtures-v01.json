@@ -1,0 +1,827 @@
+{
+  "schema_version": 1,
+  "id": "R01-COMPOSITION-FIXTURES-V01",
+  "status": "SYNTHETIC_REVIEW_ONLY",
+  "cases": [
+    {
+      "id": "CE01",
+      "schema": "I4Request",
+      "value": {
+        "kind": "VERIFICATION_READ",
+        "authority": {
+          "owner_id": "00000000-0000-4000-8000-000000000001",
+          "authority_ref": "synthetic:owner"
+        },
+        "goal": {
+          "scope": {
+            "owner_id": "00000000-0000-4000-8000-000000000001",
+            "environment": "MOCK",
+            "work_id": "00000000-0000-4000-8000-000000000002",
+            "goal_id": "00000000-0000-4000-8000-000000000003",
+            "selection_change_no": 1
+          },
+          "selection": {
+            "platform_id": "PL01",
+            "goal_key": "PL01-R01",
+            "operation": "REGISTER",
+            "disposition": "ACCEPTED",
+            "external_account_id": "00000000-0000-4000-8000-000000000010",
+            "target": {
+              "kind": "NEW",
+              "new_slot": "synthetic-slot",
+              "path": "/product"
+            }
+          },
+          "accepted": {
+            "rule_ref": "synthetic:rule",
+            "apply_values": {},
+            "shared_impact": [],
+            "effect_plan": {
+              "00000000-0000-4000-8000-000000000009": {
+                "kind": "CREATE",
+                "scope": {
+                  "kind": "NEW",
+                  "new_slot": "synthetic-slot",
+                  "path": "/product"
+                },
+                "claims": [],
+                "logical_effect_key": "synthetic:create",
+                "required": true,
+                "performer": "SYSTEM"
+              }
+            },
+            "consents": [],
+            "admission": {
+              "evidence_id": "00000000-0000-4000-8000-000000000007"
+            },
+            "approved_scope_ref": "00000000-0000-4000-8000-000000000007"
+          }
+        },
+        "dispatch_id": "00000000-0000-4000-8000-000000000022",
+        "query_ref": "00000000-0000-4000-8000-000000000021",
+        "query": {
+          "purpose": "EFFECT",
+          "route": "PUBLIC",
+          "paths": [
+            "/product"
+          ],
+          "prior_effect": {
+            "kind": "CANONICAL",
+            "work_id": "00000000-0000-4000-8000-000000000002",
+            "goal_id": "00000000-0000-4000-8000-000000000003",
+            "effect_id": "00000000-0000-4000-8000-000000000009"
+          }
+        },
+        "access": {
+          "kind": "PUBLIC",
+          "allowance_refs": [
+            "00000000-0000-4000-8000-000000000007"
+          ]
+        },
+        "authorization_refs": [
+          "00000000-0000-4000-8000-000000000007"
+        ]
+      },
+      "old": false,
+      "next": true,
+      "why": "necessary post-mutation verification absent in v01"
+    },
+    {
+      "id": "CE02",
+      "schema": "I4Response",
+      "value": {
+        "kind": "VERIFICATION_READ",
+        "scope": {
+          "owner_id": "00000000-0000-4000-8000-000000000001",
+          "environment": "MOCK",
+          "work_id": "00000000-0000-4000-8000-000000000002",
+          "goal_id": "00000000-0000-4000-8000-000000000003",
+          "selection_change_no": 1
+        },
+        "dispatch_id": "00000000-0000-4000-8000-000000000022",
+        "query_ref": "00000000-0000-4000-8000-000000000021",
+        "read": {
+          "attempt": "ATTEMPTED",
+          "outcome": "RETURNED"
+        },
+        "receipt": {
+          "query_ref": "00000000-0000-4000-8000-000000000021",
+          "purpose": "EFFECT",
+          "query_outcome": "RETURNED",
+          "environment": "MOCK",
+          "occurred_at": "2026-12-03T00:00:00Z"
+        },
+        "evidence": []
+      },
+      "old": false,
+      "next": true,
+      "why": "same verification read response correlation"
+    },
+    {
+      "id": "CE03",
+      "schema": "I4Request",
+      "value": {
+        "kind": "DISCOVERY",
+        "authority": {
+          "owner_id": "00000000-0000-4000-8000-000000000001",
+          "authority_ref": "synthetic:owner"
+        },
+        "request": {
+          "scope": {
+            "kind": "STANDALONE",
+            "platform_id": "PL01",
+            "environment": "MOCK",
+            "external_account_id": "00000000-0000-4000-8000-000000000010",
+            "access_id": "00000000-0000-4000-8000-000000000004",
+            "generation": 1
+          },
+          "request": {
+            "query": {
+              "purpose": "DISCOVERY",
+              "route": "MANAGEMENT",
+              "paths": [
+                "/products"
+              ],
+              "collection_key": "synthetic-products"
+            }
+          },
+          "request_key": "synthetic-discovery"
+        },
+        "query_ref": "00000000-0000-4000-8000-000000000021",
+        "access": {
+          "kind": "STANDALONE_MANAGEMENT",
+          "external_account_id": "00000000-0000-4000-8000-000000000010",
+          "access_id": "00000000-0000-4000-8000-000000000004",
+          "generation": 1,
+          "permission_evidence_refs": [
+            "00000000-0000-4000-8000-000000000007"
+          ]
+        },
+        "rule": {
+          "platform_id": "PL01",
+          "environment": "MOCK",
+          "manifest_ref": "synthetic:manifest",
+          "rule_ref": "synthetic:support-read",
+          "condition_ref": "synthetic:condition"
+        },
+        "authorization_refs": [
+          "00000000-0000-4000-8000-000000000007"
+        ]
+      },
+      "old": false,
+      "next": true,
+      "why": "standalone protected discovery without fictitious work-goal"
+    },
+    {
+      "id": "CE04",
+      "schema": "I4Response",
+      "value": {
+        "kind": "DISCOVERY",
+        "query_ref": "00000000-0000-4000-8000-000000000021",
+        "read": {
+          "attempt": "ATTEMPTED",
+          "outcome": "RETURNED"
+        },
+        "receipt": {
+          "query_ref": "00000000-0000-4000-8000-000000000021",
+          "purpose": "DISCOVERY",
+          "query_outcome": "RETURNED",
+          "environment": "MOCK",
+          "occurred_at": "2026-12-03T00:00:00Z"
+        },
+        "evidence": []
+      },
+      "old": true,
+      "next": true,
+      "why": "existing discovery output preserved"
+    },
+    {
+      "id": "CE05",
+      "schema": "I4Request",
+      "value": {
+        "kind": "DISCOVERY",
+        "authority": {
+          "owner_id": "00000000-0000-4000-8000-000000000001",
+          "authority_ref": "synthetic:owner"
+        },
+        "request": {
+          "scope": {
+            "kind": "STANDALONE",
+            "platform_id": "PL01",
+            "environment": "MOCK",
+            "external_account_id": "00000000-0000-4000-8000-000000000010",
+            "access_id": "00000000-0000-4000-8000-000000000004",
+            "generation": 1
+          },
+          "request": {
+            "query": {
+              "purpose": "DISCOVERY",
+              "route": "MANAGEMENT",
+              "paths": [
+                "/products"
+              ],
+              "collection_key": "synthetic-products"
+            }
+          },
+          "request_key": "synthetic-discovery"
+        },
+        "query_ref": "00000000-0000-4000-8000-000000000021",
+        "access": {
+          "kind": "STANDALONE_MANAGEMENT",
+          "external_account_id": "00000000-0000-4000-8000-000000000010",
+          "access_id": "00000000-0000-4000-8000-000000000004",
+          "generation": 1,
+          "permission_evidence_refs": [
+            "00000000-0000-4000-8000-000000000007"
+          ]
+        },
+        "rule": {
+          "platform_id": "PL01",
+          "environment": "MOCK",
+          "manifest_ref": "synthetic:manifest",
+          "rule_ref": "synthetic:support-read",
+          "condition_ref": "synthetic:condition"
+        },
+        "authorization_refs": [
+          "00000000-0000-4000-8000-000000000007"
+        ],
+        "query": {
+          "purpose": "DISCOVERY",
+          "route": "MANAGEMENT",
+          "paths": [
+            "/products"
+          ],
+          "collection_key": "synthetic-products"
+        }
+      },
+      "old": false,
+      "next": false,
+      "why": "no duplicate query in new discovery envelope"
+    },
+    {
+      "id": "CE06",
+      "schema": "EvidenceCandidate",
+      "value": {
+        "kind": "OBSERVATION",
+        "source": {
+          "kind": "MOCK",
+          "component": "AC09",
+          "revision": "synthetic",
+          "environment": "MOCK"
+        },
+        "scope": {
+          "work_id": "00000000-0000-4000-8000-000000000002",
+          "goal_id": "00000000-0000-4000-8000-000000000003",
+          "path": "/product",
+          "platform_id": "PL01"
+        },
+        "correlation": {
+          "occurrence_id": "00000000-0000-4000-8000-000000000024",
+          "attempt_id": "00000000-0000-4000-8000-000000000025",
+          "prior_record_id": "00000000-0000-4000-8000-000000000021"
+        },
+        "occurred_at": "2026-12-03T00:00:00Z",
+        "facts": {
+          "applicability": "APPLICABLE",
+          "verdict": "PRESENT",
+          "field_key": "obs.title",
+          "value": "synthetic title",
+          "query_result": "RETURNED"
+        },
+        "proof_refs": []
+      },
+      "old": true,
+      "next": true,
+      "why": "exact occurrence candidate accepted"
+    },
+    {
+      "id": "CE07",
+      "schema": "EvidenceCandidate",
+      "value": {
+        "kind": "OBSERVATION",
+        "source": {
+          "kind": "MOCK",
+          "component": "AC09",
+          "revision": "synthetic",
+          "environment": "MOCK"
+        },
+        "scope": {
+          "work_id": "00000000-0000-4000-8000-000000000002",
+          "goal_id": "00000000-0000-4000-8000-000000000003",
+          "path": "/product",
+          "platform_id": "PL01"
+        },
+        "correlation": {},
+        "occurred_at": "2026-12-03T00:00:00Z",
+        "facts": {
+          "applicability": "APPLICABLE",
+          "verdict": "PRESENT",
+          "field_key": "obs.title",
+          "value": "synthetic title",
+          "query_result": "RETURNED"
+        },
+        "proof_refs": []
+      },
+      "old": true,
+      "next": false,
+      "why": "previous shape permitted uncorrelated event"
+    },
+    {
+      "id": "CE08",
+      "schema": "DispatchFenceResponse",
+      "value": {
+        "kind": "ALREADY_CONSUMED",
+        "scope": {
+          "owner_id": "00000000-0000-4000-8000-000000000001",
+          "environment": "MOCK",
+          "work_id": "00000000-0000-4000-8000-000000000002",
+          "goal_id": "00000000-0000-4000-8000-000000000003",
+          "selection_change_no": 1
+        },
+        "dispatch_id": "00000000-0000-4000-8000-000000000005",
+        "evidence_refs": [
+          "00000000-0000-4000-8000-000000000007"
+        ]
+      },
+      "old": false,
+      "next": true,
+      "why": "historical consumption distinct from new consume"
+    },
+    {
+      "id": "CE09",
+      "schema": "DispatchFenceResponse",
+      "value": {
+        "kind": "CONSUMED",
+        "scope": {
+          "owner_id": "00000000-0000-4000-8000-000000000001",
+          "environment": "MOCK",
+          "work_id": "00000000-0000-4000-8000-000000000002",
+          "goal_id": "00000000-0000-4000-8000-000000000003",
+          "selection_change_no": 1
+        },
+        "dispatch_id": "00000000-0000-4000-8000-000000000005",
+        "dispatch": {
+          "kind": "WRITE",
+          "state": "STARTED",
+          "effect_ids": [
+            "00000000-0000-4000-8000-000000000009"
+          ],
+          "access_id": "00000000-0000-4000-8000-000000000004",
+          "sequence_no": 1,
+          "started_at": "2026-12-03T00:00:00Z",
+          "evidence_id": "00000000-0000-4000-8000-000000000007",
+          "execution_guard": {
+            "lease_ref": "synthetic:lease",
+            "access_generation": 1,
+            "permit_ref": "synthetic:permit-ref",
+            "consumed": true,
+            "fence_ref": "synthetic:fence",
+            "plan_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        }
+      },
+      "old": true,
+      "next": true,
+      "why": "fresh consumed variant preserved"
+    },
+    {
+      "id": "CE10",
+      "schema": "I2Request",
+      "value": {
+        "scope": {
+          "owner_id": "00000000-0000-4000-8000-000000000001",
+          "environment": "MOCK",
+          "work_id": "00000000-0000-4000-8000-000000000002",
+          "goal_id": "00000000-0000-4000-8000-000000000003",
+          "selection_change_no": 1
+        },
+        "authority": {
+          "owner_id": "00000000-0000-4000-8000-000000000001",
+          "authority_ref": "synthetic:owner"
+        },
+        "selection": {
+          "platform_id": "PL01",
+          "goal_key": "PL01-R01",
+          "operation": "REGISTER",
+          "disposition": "SELECTED",
+          "external_account_id": "00000000-0000-4000-8000-000000000010",
+          "target": {
+            "kind": "NEW",
+            "new_slot": "synthetic-slot",
+            "path": "/product"
+          },
+          "preaccept_phase": "PREPARING"
+        },
+        "rule": {
+          "key": {
+            "platform_id": "PL01",
+            "goal_key": "PL01-R01",
+            "operation": "REGISTER",
+            "environment": "MOCK"
+          },
+          "profile": {
+            "platform_id": "PL01",
+            "object_kind": "PRODUCT",
+            "version": "synthetic",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "environment": "MOCK"
+          },
+          "rule_ref": "synthetic:rule",
+          "manifest_ref": "synthetic:manifest",
+          "condition_ref": "synthetic:condition",
+          "completion_ref": "synthetic:completion",
+          "capability": {
+            "platform_id": "PL01",
+            "goal_key": "PL01-R01",
+            "operation": "REGISTER",
+            "support": "HOLD",
+            "allowance": "HOLD",
+            "permission": "HOLD",
+            "goal_description": "synthetic review",
+            "rule_ref": "synthetic:rule",
+            "function_evidence": "UNVERIFIED",
+            "prerequisites": [],
+            "unverified_scope": [
+              "actual"
+            ],
+            "reason_code": "HOLD"
+          }
+        },
+        "source": {
+          "requirement": "REQUIRED",
+          "lesson_id": "00000000-0000-4000-8000-000000000008",
+          "latest": {
+            "revision": 2,
+            "content": {
+              "schema_version": "v2",
+              "common": {
+                "lesson.title": {
+                  "presence": "VALUE",
+                  "value": "synthetic title"
+                }
+              },
+              "overrides": {}
+            }
+          }
+        },
+        "material_proofs": [],
+        "evidence_refs": [
+          "00000000-0000-4000-8000-000000000007"
+        ],
+        "current_preparation": {
+          "rule_ref": "synthetic:rule",
+          "apply_values": {
+            "lesson.title": {
+              "presence": "VALUE",
+              "value": "synthetic title"
+            }
+          },
+          "issues": [],
+          "ready": true,
+          "eligible": false,
+          "shared_impact": [],
+          "effect_plan": {},
+          "consents": [],
+          "prep_token": "00000000-0000-4000-8000-000000000023",
+          "i2_basis": {
+            "lesson_id": "00000000-0000-4000-8000-000000000008",
+            "lesson_revision": 1,
+            "prep_generation": 1,
+            "profile_ref": {
+              "platform_id": "PL01",
+              "object_kind": "PRODUCT",
+              "version": "synthetic",
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "environment": "MOCK"
+            },
+            "input_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "provenance": {
+            "lesson.title": [
+              {
+                "source": "COMMON",
+                "source_path": "/common/lesson.title"
+              }
+            ]
+          }
+        }
+      },
+      "old": true,
+      "next": true,
+      "why": "current LATEST and prior original basis are representable"
+    },
+    {
+      "id": "CE11",
+      "schema": "I2Response",
+      "value": {
+        "kind": "EVALUATED",
+        "scope": {
+          "owner_id": "00000000-0000-4000-8000-000000000001",
+          "environment": "MOCK",
+          "work_id": "00000000-0000-4000-8000-000000000002",
+          "goal_id": "00000000-0000-4000-8000-000000000003",
+          "selection_change_no": 1
+        },
+        "values": {
+          "apply_values": {
+            "lesson.title": {
+              "presence": "VALUE",
+              "value": "synthetic title"
+            }
+          },
+          "provenance": {
+            "lesson.title": [
+              {
+                "source": "COMMON",
+                "source_path": "/common/lesson.title"
+              }
+            ]
+          },
+          "field_requirements": [],
+          "issues": [],
+          "ready": true,
+          "eligible": false,
+          "latest_basis": {
+            "lesson_id": "00000000-0000-4000-8000-000000000008",
+            "lesson_revision": 1,
+            "prep_generation": 1,
+            "profile_ref": {
+              "platform_id": "PL01",
+              "object_kind": "PRODUCT",
+              "version": "synthetic",
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "environment": "MOCK"
+            },
+            "input_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "prep_token": "00000000-0000-4000-8000-000000000023"
+        }
+      },
+      "old": true,
+      "next": true,
+      "why": "retain original prepared source locator"
+    },
+    {
+      "id": "CE12",
+      "schema": "ReviewRequest",
+      "value": {
+        "scope": {
+          "owner_id": "00000000-0000-4000-8000-000000000001",
+          "environment": "MOCK",
+          "work_id": "00000000-0000-4000-8000-000000000002",
+          "goal_id": "00000000-0000-4000-8000-000000000003",
+          "selection_change_no": 1
+        },
+        "rule": {
+          "key": {
+            "platform_id": "PL01",
+            "goal_key": "PL01-R01",
+            "operation": "REGISTER",
+            "environment": "MOCK"
+          },
+          "profile": {
+            "platform_id": "PL01",
+            "object_kind": "PRODUCT",
+            "version": "synthetic",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "environment": "MOCK"
+          },
+          "rule_ref": "synthetic:rule",
+          "manifest_ref": "synthetic:manifest",
+          "condition_ref": "synthetic:condition",
+          "completion_ref": "synthetic:completion",
+          "capability": {
+            "platform_id": "PL01",
+            "goal_key": "PL01-R01",
+            "operation": "REGISTER",
+            "support": "HOLD",
+            "allowance": "HOLD",
+            "permission": "HOLD",
+            "goal_description": "synthetic review",
+            "rule_ref": "synthetic:rule",
+            "function_evidence": "UNVERIFIED",
+            "prerequisites": [],
+            "unverified_scope": [
+              "actual"
+            ],
+            "reason_code": "HOLD"
+          }
+        },
+        "preparation": {
+          "apply_values": {
+            "lesson.title": {
+              "presence": "VALUE",
+              "value": "synthetic title"
+            }
+          },
+          "provenance": {
+            "lesson.title": [
+              {
+                "source": "COMMON",
+                "source_path": "/common/lesson.title"
+              }
+            ]
+          },
+          "field_requirements": [],
+          "issues": [],
+          "ready": true,
+          "eligible": false,
+          "latest_basis": {
+            "lesson_id": "00000000-0000-4000-8000-000000000008",
+            "lesson_revision": 1,
+            "prep_generation": 1,
+            "profile_ref": {
+              "platform_id": "PL01",
+              "object_kind": "PRODUCT",
+              "version": "synthetic",
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "environment": "MOCK"
+            },
+            "input_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "prep_token": "00000000-0000-4000-8000-000000000023"
+        },
+        "evidence_refs": [
+          "00000000-0000-4000-8000-000000000007"
+        ]
+      },
+      "old": false,
+      "next": false,
+      "why": "I2 result cannot be assigned directly to Store_preparation"
+    },
+    {
+      "id": "CE13",
+      "schema": "ReviewRequest",
+      "value": {
+        "scope": {
+          "owner_id": "00000000-0000-4000-8000-000000000001",
+          "environment": "MOCK",
+          "work_id": "00000000-0000-4000-8000-000000000002",
+          "goal_id": "00000000-0000-4000-8000-000000000003",
+          "selection_change_no": 1
+        },
+        "rule": {
+          "key": {
+            "platform_id": "PL01",
+            "goal_key": "PL01-R01",
+            "operation": "REGISTER",
+            "environment": "MOCK"
+          },
+          "profile": {
+            "platform_id": "PL01",
+            "object_kind": "PRODUCT",
+            "version": "synthetic",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "environment": "MOCK"
+          },
+          "rule_ref": "synthetic:rule",
+          "manifest_ref": "synthetic:manifest",
+          "condition_ref": "synthetic:condition",
+          "completion_ref": "synthetic:completion",
+          "capability": {
+            "platform_id": "PL01",
+            "goal_key": "PL01-R01",
+            "operation": "REGISTER",
+            "support": "HOLD",
+            "allowance": "HOLD",
+            "permission": "HOLD",
+            "goal_description": "synthetic review",
+            "rule_ref": "synthetic:rule",
+            "function_evidence": "UNVERIFIED",
+            "prerequisites": [],
+            "unverified_scope": [
+              "actual"
+            ],
+            "reason_code": "HOLD"
+          }
+        },
+        "preparation": {
+          "rule_ref": "synthetic:rule",
+          "apply_values": {
+            "lesson.title": {
+              "presence": "VALUE",
+              "value": "synthetic title"
+            }
+          },
+          "issues": [],
+          "ready": true,
+          "eligible": false,
+          "shared_impact": [],
+          "effect_plan": {},
+          "consents": [],
+          "prep_token": "00000000-0000-4000-8000-000000000023",
+          "i2_basis": {
+            "lesson_id": "00000000-0000-4000-8000-000000000008",
+            "lesson_revision": 1,
+            "prep_generation": 1,
+            "profile_ref": {
+              "platform_id": "PL01",
+              "object_kind": "PRODUCT",
+              "version": "synthetic",
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "environment": "MOCK"
+            },
+            "input_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "provenance": {
+            "lesson.title": [
+              {
+                "source": "COMMON",
+                "source_path": "/common/lesson.title"
+              }
+            ]
+          }
+        },
+        "evidence_refs": [
+          "00000000-0000-4000-8000-000000000007"
+        ]
+      },
+      "old": true,
+      "next": true,
+      "why": "explicitly assembled canonical preparation and exact relevant context"
+    },
+    {
+      "id": "CE14",
+      "schema": "I4Request",
+      "value": {
+        "kind": "ACCEPTED_READ",
+        "authority": {
+          "owner_id": "00000000-0000-4000-8000-000000000001",
+          "authority_ref": "synthetic:owner"
+        },
+        "goal": {
+          "scope": {
+            "owner_id": "00000000-0000-4000-8000-000000000001",
+            "environment": "MOCK",
+            "work_id": "00000000-0000-4000-8000-000000000002",
+            "goal_id": "00000000-0000-4000-8000-000000000003",
+            "selection_change_no": 1
+          },
+          "selection": {
+            "platform_id": "PL01",
+            "goal_key": "PL01-R01",
+            "operation": "REGISTER",
+            "disposition": "ACCEPTED",
+            "external_account_id": "00000000-0000-4000-8000-000000000010",
+            "target": {
+              "kind": "NEW",
+              "new_slot": "synthetic-slot",
+              "path": "/product"
+            }
+          },
+          "accepted": {
+            "rule_ref": "synthetic:rule",
+            "apply_values": {},
+            "shared_impact": [],
+            "effect_plan": {
+              "00000000-0000-4000-8000-000000000009": {
+                "kind": "CREATE",
+                "scope": {
+                  "kind": "NEW",
+                  "new_slot": "synthetic-slot",
+                  "path": "/product"
+                },
+                "claims": [],
+                "logical_effect_key": "synthetic:create",
+                "required": true,
+                "performer": "SYSTEM"
+              }
+            },
+            "consents": [],
+            "admission": {
+              "evidence_id": "00000000-0000-4000-8000-000000000007"
+            },
+            "approved_scope_ref": "00000000-0000-4000-8000-000000000007"
+          }
+        },
+        "dispatch_id": "00000000-0000-4000-8000-000000000022",
+        "query_ref": "00000000-0000-4000-8000-000000000021",
+        "query": {
+          "purpose": "EFFECT",
+          "route": "PUBLIC",
+          "paths": [
+            "/product"
+          ],
+          "prior_effect": {
+            "kind": "CANONICAL",
+            "work_id": "00000000-0000-4000-8000-000000000002",
+            "goal_id": "00000000-0000-4000-8000-000000000003",
+            "effect_id": "00000000-0000-4000-8000-000000000009"
+          }
+        },
+        "access": {
+          "kind": "PUBLIC",
+          "allowance_refs": [
+            "00000000-0000-4000-8000-000000000007"
+          ]
+        },
+        "authorization_refs": [
+          "00000000-0000-4000-8000-000000000007"
+        ]
+      },
+      "old": true,
+      "next": true,
+      "why": "shape alone cannot establish accepted READ operation; semantic gate required"
+    }
+  ]
+}
