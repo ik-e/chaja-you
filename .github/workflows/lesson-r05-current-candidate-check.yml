@@ -1,0 +1,78 @@
+name: lesson-r05-current-candidate-check
+# R01 supporting reproduction only. Never merge candidate owner paths or claim product acceptance.
+on:
+  push:
+    branches: [r01/product-integration]
+    paths:
+      - '.github/workflows/lesson-r05-current-candidate-check.yml'
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      LR_ENVIRONMENT: mock
+      LR_BROWSER_CHANNEL: ''
+      PYTHONPATH: .:src
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Assemble exact candidate in disposable checkout
+        shell: bash
+        run: |
+          python - <<'PY'
+          import subprocess
+          base = '37f43c75dca9d4eaf5c6509983ff1db989de1a13'
+          root = 'product/lesson-registration/'
+          snapshots = [
+              ('aab02d42ba6a7d1baa70dac95043b022e8c140d6', '089b8a471dba7eccd0d6148400d81c4a55701966',
+               [root + 'src/lesson_registration/remote', root + 'tests/modules/remote']),
+              ('d6c4bb0c23b790e2de153dcea8869cbd2898ec42', '85a8339033b942cd8ffa74ede56965268ed042a1',
+               [root + 'src/lesson_registration/platforms/kmong', root + 'fixtures/platforms/kmong', root + 'tests/modules/kmong']),
+          ]
+          def git(*args):
+              return subprocess.check_output(['git', *args], text=True).strip()
+          for ref, ancestor, paths in snapshots:
+              subprocess.check_call(['git', 'merge-base', '--is-ancestor', ancestor, base])
+              subprocess.check_call(['git', 'merge-base', '--is-ancestor', ancestor, ref])
+              changed = git('diff', '--name-only', '--no-renames', ancestor, ref).splitlines()
+              assert changed and all(any(x.startswith(p + '/') for p in paths) for x in changed), changed
+              assert not git('diff', '--name-only', ancestor, base, '--', *paths), paths
+              print('candidate', ref, len(changed), 'owner paths')
+          subprocess.check_call(['git', 'checkout', '--detach', base])
+          for ref, _, paths in snapshots:
+              subprocess.check_call(['git', 'restore', '--source=' + ref, '--staged', '--worktree', '--', *paths])
+              assert not git('diff', ref, '--', *paths)
+          allowed = [p for _, _, paths in snapshots for p in paths]
+          changed = git('diff', '--cached', '--name-only', base).splitlines()
+          assert changed and all(any(x.startswith(p + '/') for p in allowed) for x in changed), changed
+          assert git('rev-parse', ':product/lesson-registration/uv.lock') == '6fdf74e5cb5290d7e6b2dde6c6ff3f3f724e36fb'
+          assert git('rev-parse', ':docs/artifacts/design/lesson-registration-20261124/platform-profiles-v2.json') == 'd2269247135fda97295964b657c3154704de5049'
+          print('base', base, 'exact combined tree', git('write-tree'), 'changed paths', len(changed))
+          PY
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.10.0'
+          python-version: '3.12'
+          enable-cache: false
+      - name: Locked environment and Chromium
+        id: setup
+        working-directory: product/lesson-registration
+        run: |
+          uv lock --check
+          uv sync --locked --all-groups --python 3.12
+          uv run --locked --all-groups --python 3.12 python dev.py doctor
+          uv run --locked --all-groups --python 3.12 python -m playwright install --with-deps chromium
+      - name: Existing R05 Runtime tests
+        working-directory: product/lesson-registration
+        run: uv run --locked --all-groups --python 3.12 python dev.py test r05-remote
+      - name: Existing R05 Kmong tests
+        if: always() && steps.setup.outcome == 'success'
+        working-directory: product/lesson-registration
+        run: uv run --locked --all-groups --python 3.12 python dev.py test r05-kmong
+      - name: Scope
+        if: always()
+        run: echo 'Provisional supporting mock combination only; owner handoff, latest PostgreSQL composition and L3 acceptance not established. Record skips and failures without promoting them to PASS.'
