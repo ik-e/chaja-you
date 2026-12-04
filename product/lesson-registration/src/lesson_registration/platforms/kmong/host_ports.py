@@ -19,14 +19,22 @@ def _unavailable(*args):
 
 
 def _viewer_router_factory(runtime):
-    def make_router(*, allowed_origin, resolve_owner, authorize_access):
-        """Mount with an async owner resolver and a synchronous access-owner check."""
+    def make_router(*, allowed_origin, resolve_owner, authorize_access, resolve_access=None):
+        """Mount with an async owner resolver and a synchronous access-owner check.
+
+        The contract's ViewerGrant carries no access id (the server binds the grant to its access), so a screen presents
+        only viewer_grant and generation. ``resolve_access(owner, viewer_grant, generation)`` then names the access;
+        a grant that does carry an ``access_id`` is still accepted as before. Either way the access must belong to the
+        resolved owner (``authorize_access``) before a viewer is attached."""
         from lesson_registration.remote.transport import viewer_router
 
         def attach_grant(grant, owner, sink):
             try:
-                access_id = str(UUID(grant.get("access_id", "")))
+                access_id = grant.get("access_id")
                 generation = grant["generation"]
+                if access_id is None and resolve_access is not None:
+                    access_id = resolve_access(owner, grant["viewer_grant"], generation)
+                access_id = str(UUID(access_id or ""))
                 if generation < 1 or authorize_access(owner, access_id, generation) is not True:
                     raise ValueError()
                 return runtime.attach_viewer(grant["viewer_grant"], access_id, generation, sink)

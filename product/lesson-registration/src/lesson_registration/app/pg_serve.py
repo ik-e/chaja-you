@@ -7,6 +7,9 @@ LR_BIND (loopback only, default 127.0.0.1), LR_PORT (default 8000), LR_WORKER_IN
 LR_ALLOWED_ORIGINS (comma separated exact browser origins such as http://127.0.0.1:5173; none by default),
 LR_PORTS (``mock`` default: independent test only; ``integration``: R02's preparation and R05's facade, see
 pg_integration), LR_R05_PORTS (with integration: ``package.module:factory`` or an explicit ``mock``),
+LR_WEB_DIR (R04's screen folder, e.g. web/: served on the same origin as the API and the Viewer, so one address is the
+whole local MOCK; with it LR_ALLOWED_ORIGINS may be left out and defaults to this server's own address),
+LR_MOCK_OWNER (the synthetic owner the served page's Viewer socket runs as when the page is opened without ?owner=),
 LR_MOCK_ASSET_DIR (an existing folder of synthetic image files named by asset id; what R05 may read through
 ``host.read_approved_asset``, only for images the instructor approved).
 Authentication is the synthetic ``X-Mock-Owner`` header accepted from loopback clients only; there is no
@@ -14,6 +17,7 @@ production authentication here, so the server refuses to bind a non-loopback add
 """
 import logging
 import os
+import inspect
 import re
 import sys
 from uuid import UUID
@@ -35,6 +39,7 @@ from .store.pg_works import PgWorks
 from .store.postgres import PostgresStore
 
 LOOPBACK = ("127.0.0.1", "::1", "localhost")
+OWNER_COOKIE = "lr_mock_owner"  # the mock session of a served page: loopback only, never a production identity
 _ORIGIN = re.compile(r"^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?$")  # scheme://host[:port], nothing else
 
 
@@ -78,7 +83,7 @@ def _viewer_owner(services):
         client = websocket.client
         if client is None or client.host not in ("127.0.0.1", "::1"):
             return None
-        raw = websocket.headers.get("x-mock-owner")
+        raw = websocket.headers.get("x-mock-owner") or websocket.cookies.get(OWNER_COOKIE)
         try:
             return str(UUID(raw)) if raw else None
         except ValueError:
@@ -87,10 +92,13 @@ def _viewer_owner(services):
     def authorize_access(owner, access_id, generation):
         return services["auth"].owns_access(owner, access_id, generation) is True
 
-    return resolve_owner, authorize_access
+    def resolve_access(owner, grant, generation):
+        return services["auth"].access_for_grant(owner, grant, generation)
+
+    return resolve_owner, authorize_access, resolve_access
 
 
-def build_app(services, allowed_origins=()):
+def build_app(services, allowed_origins=(), web_dir=None, mock_owner=None):
     app = create_app(NullCoordinator(), dev_owner_header=True, allowed_origins=tuple(allowed_origins),
                      lessons_v03=services["lessons"],
                      works_v03=services["works"], auth_v03=services["auth"], result_v03=services["result"],
@@ -101,9 +109,11 @@ def build_app(services, allowed_origins=()):
         origins = tuple(allowed_origins)
         if len(origins) != 1:  # the viewer accepts exactly the one screen origin: no guessing, no wildcard
             raise ValueError("the R05 viewer needs exactly one LR_ALLOWED_ORIGINS entry")
-        resolve_owner, authorize_access = _viewer_owner(services)
-        app.include_router(factory(allowed_origin=origins[0], resolve_owner=resolve_owner,
-                                   authorize_access=authorize_access))
+        resolve_owner, authorize_access, resolve_access = _viewer_owner(services)
+        wanted = {"allowed_origin": origins[0], "resolve_owner": resolve_owner, "authorize_access": authorize_access,
+                  "resolve_access": resolve_access}
+        accepted = inspect.signature(factory).parameters  # an older factory without resolve_access still works
+        app.include_router(factory(**{k: v for k, v in wanted.items() if k in accepted}))
 
     @app.get("/healthz")
     def healthz():
@@ -115,7 +125,35 @@ def build_app(services, allowed_origins=()):
             return JSONResponse({"status": "unavailable"}, status_code=503)
         return JSONResponse({"status": "ok", "environment": "mock", "ports": services["ports"]})
 
+    if web_dir:
+        _serve_screen(app, web_dir, mock_owner)
     return app
+
+
+def _serve_screen(app, web_dir, default_owner):
+    """Serve R04's screen on the same origin as the API and the Viewer (added last, so every API route wins).
+
+    The page's mock owner comes from ``?owner=`` (the same value the page itself keeps) or ``LR_MOCK_OWNER`` and is set
+    as a cookie so the Viewer's WebSocket, which the browser cannot give a header, runs as the same owner."""
+    from pathlib import Path
+
+    from starlette.responses import HTMLResponse
+    from starlette.staticfiles import StaticFiles
+
+    root = Path(web_dir).resolve()
+
+    @app.get("/")
+    def index(owner: str = ""):
+        page = HTMLResponse((root / "index.html").read_text(encoding="utf-8"))
+        for candidate in (owner, default_owner or ""):
+            try:
+                page.set_cookie(OWNER_COOKIE, str(UUID(candidate)), path="/", httponly=True, samesite="strict")
+                break
+            except ValueError:
+                continue
+        return page
+
+    app.mount("/", StaticFiles(directory=str(root)), name="screen")
 
 
 def read_config(env=os.environ):
@@ -143,13 +181,24 @@ def read_config(env=os.environ):
     asset_dir = env.get("LR_MOCK_ASSET_DIR", "").strip()
     if asset_dir and not os.path.isdir(asset_dir):
         raise ValueError("LR_MOCK_ASSET_DIR must be an existing folder")
+    web_dir, mock_owner = env.get("LR_WEB_DIR", "").strip(), env.get("LR_MOCK_OWNER", "").strip()
+    if web_dir and not os.path.isfile(os.path.join(web_dir, "index.html")):
+        raise ValueError("LR_WEB_DIR must be a folder with an index.html")
+    if mock_owner:
+        try:
+            mock_owner = str(UUID(mock_owner))
+        except ValueError:
+            raise ValueError("LR_MOCK_OWNER must be a UUID") from None
     origins = [o.strip() for o in env.get("LR_ALLOWED_ORIGINS", "").split(",") if o.strip()]
     for origin in origins:
         if not _ORIGIN.fullmatch(origin) or origin.startswith("http://") and not any(
                 origin.startswith(f"http://{h}") for h in ("127.0.0.1", "localhost", "[::1]")):
             raise ValueError("LR_ALLOWED_ORIGINS needs exact origins (https, or http on loopback only)")
+    if web_dir and not origins:  # the screen and the API are one address: that address is the one allowed origin
+        host = {"::1": "[::1]"}.get(bind, bind)
+        origins = [f"http://{host}:{port}"]
     return {"dsn": dsn, "bind": bind, "port": port, "interval": interval, "origins": origins, "ports": ports,
-            "r05": r05, "asset_dir": asset_dir}
+            "r05": r05, "asset_dir": asset_dir, "web_dir": web_dir, "mock_owner": mock_owner}
 
 
 def main():
@@ -177,7 +226,7 @@ def main():
     print(f"R03 mock API (PostgreSQL): http://{config['bind']}:{config['port']}", flush=True)
     try:
         try:
-            app = build_app(services, config["origins"])
+            app = build_app(services, config["origins"], config["web_dir"] or None, config["mock_owner"] or None)
         except ValueError as exc:
             print(f"r03-server: viewer: {exc}", file=sys.stderr)
             return 2
