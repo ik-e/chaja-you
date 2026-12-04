@@ -4,7 +4,15 @@
 const STORE = "lr.sim";
 const MOCK_BASE = "http://127.0.0.1:8000";
 const TIMELINE = { exec: 1500, verify: 3000, end: 4500 }; // 승인 뒤 실행이 진행되는 시각(ms), 시연용
-const REJECT_REASON = "서비스 설명에 외부 연락처로 보이는 문구가 있습니다. (모의 사유)";
+// 크몽 명시 거부(KM-T06)의 사유 코드. 실제 R03 서버처럼 이력 항목 최상위 reason_code에 둔다(judgment에는 verdict만).
+const REJECT_REASON_CODE = "VALIDATION_FAILED";
+/** R03 후보 3a305ad7의 요금제 투영(_review_packages)과 같은 형태. 기간(period)은 계약에 자리가 없어 담지 않는다. */
+const reviewPackages = (packages) => ({
+  field_key: "platform.packages", path: "/packages", presence: "VALUE",
+  value: packages.map((p) => ({ key: p.tier, title: p.title, description: p.description,
+    price: { amount: p.amount_vat_included_krw, currency: "KRW", basis: "PACKAGE", tax: "INCLUDED", sessions: p.sessions, minutes_per_session: p.minutes_per_session },
+    work_days: p.work_days, revision_count: p.revision_count })),
+});
 /** 시연 조건 KM-T06(크몽 명시 거부)이 걸려 있으면 한 번만 꺼낸다. 화면의 시연 조건 패널과 같은 저장 키를 쓴다. */
 function takeRejected() {
   try {
@@ -87,7 +95,8 @@ export function createSimFetch({ latencyMs = 120, now = () => Date.now() } = {})
       intent: { platform_id: "PL01", goal_key: "kmong.product", operation: "REGISTER", target: { kind: "NEW", new_slot: "main", path: "/product" }, external_account_id: w.accountId },
       disposition: w.acceptedAt ? "ACCEPTED" : "SELECTED", access: { availability: "UNVERIFIED" }, prep_token: g.prep_token, issues: g.issues,
       effects: w.acceptedAt ? [{ effect_id: g.effectId, attempt: started ? "ATTEMPTED" : "NOT_ATTEMPTED", result: resultOf(w) }] : undefined,
-      review: { ready: !w.acceptedAt && g.issues.every((i) => !i.blocking) && g.prepared, eligible: true, values: [], effects: [], consents: [], shared_impact: [], preview_kind: "EXPECTED",
+      review: { ready: !w.acceptedAt && g.issues.every((i) => !i.blocking) && g.prepared, eligible: true,
+        values: g.prepared && g.issues.every((i) => !i.blocking) && Array.isArray(w.answers["platform.packages"]?.value) ? [reviewPackages(w.answers["platform.packages"].value)] : [], effects: [], consents: [], shared_impact: [], preview_kind: "EXPECTED",
         information_required: true, scope_approval_required: true, rule_ref: "mock-rule-kmong.product",
         basis: { prep_token: g.prep_token, info_digest: g.info_digest, scope_digest: g.scope_digest } },
     }] };
@@ -99,7 +108,7 @@ export function createSimFetch({ latencyMs = 120, now = () => Date.now() } = {})
     if (w.acceptedAt && now() - w.acceptedAt >= TIMELINE.exec) items.push({ record_id: uid(), record_kind: "ATTEMPT", recorded_at: at(TIMELINE.exec), evidence_refs: [], goal_id: g.id, source: src("r03-stage6"), attempt_event: { kind: "WRITE", stage: "STARTED", attempt_verdict: "UNKNOWN" } });
     if (ended(w)) {
       items.push({ record_id: uid(), record_kind: "ATTEMPT", recorded_at: at(TIMELINE.verify), evidence_refs: [], goal_id: g.id, source: src("r03-stage6"), attempt_event: { kind: "WRITE", stage: "ENDED", attempt_verdict: "ATTEMPTED" } });
-      items.push({ record_id: uid(), record_kind: "JUDGMENT", recorded_at: at(TIMELINE.end), evidence_refs: [uid()], goal_id: g.id, source: src("r03-stage7"), judgment: w.rejected ? { verdict: "FAILED", reason: REJECT_REASON } : { verdict: "CONFIRMED" } });
+      items.push({ record_id: uid(), record_kind: "JUDGMENT", recorded_at: at(TIMELINE.end), evidence_refs: [uid()], goal_id: g.id, source: src("r03-stage7"), ...(w.rejected ? { reason_code: REJECT_REASON_CODE, judgment: { verdict: "FAILED" } } : { judgment: { verdict: "CONFIRMED" } }) });
     }
     return items.reverse(); // 서버는 최신순
   };

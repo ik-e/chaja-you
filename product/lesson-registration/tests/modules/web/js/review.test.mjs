@@ -57,7 +57,9 @@ test("선택 번호 충돌은 stale", async () => {
 
 test("미리보기는 입력값을 그대로 보여 주고(만들어 내지 않음) 요금제 1을 기본 가격으로", () => {
   const d = previewOf(sampleState());
-  assert.equal(d.title, "처음 시작하는 보컬 1:1 레슨");
+  assert.equal(d.title, "처음 시작하는 보컬 일대일 레슨");
+  assert.equal(d.titleSrc, "input", "서버 값이 없으면 입력값이라고 표시");
+  assert.equal(d.packagesSrc, "input");
   assert.equal(d.price, "180,000원");
   assert.equal(d.duration, "회당 60분 · 월 4회");
   assert.equal(d.place, "온라인(화상)");

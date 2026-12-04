@@ -220,7 +220,7 @@ test("홈 진행 절차: 다섯 단계 섹션과 상태(완료·지금·잠김),
   assert.equal((html.match(/<section class="step ov/g) || []).length, 5);
   assert.match(html, /id="ov-plan"[^>]*data-ov="plan"/);
   assert.match(html, /크몽 규격: 고칠 곳 2곳/);
-  assert.match(html, /처음 시작하는 보컬 1:1 레슨/);
+  assert.match(html, /처음 시작하는 보컬 일대일 레슨/);
   assert.match(html, /data-go="login" aria-disabled="true"/);
   assert.match(html, /먼저 ② 진행·가격에서 확정 저장/);
   assert.match(html, /아이디·비밀번호를 받거나 저장하지 않습니다/);
@@ -241,4 +241,19 @@ test("시연 모드가 아니면 시연 조건이 걸리지 않고, 가이드는
   const html = guideHTML("login", { items: null, demo: false, available: () => false, active: "normal" });
   assert.doesNotMatch(html, /data-gsc=/);
   assert.match(html, /\?demo=1/);
+});
+
+test("F4: 예시·자동 입력 제목에 콜론이 없다(합성 크몽 KM-T02b 거절 회피)", () => {
+  assert.equal(sampleState().title.includes(":"), false);
+  const title = FIELDS.find((f) => f.key === "title");
+  for (const t of [...title.examples, title.placeholder]) assert.equal(t.includes(":"), false, t);
+});
+
+test("F4: 서버의 /title 이슈(field_key 없음)는 제목 칸 옆에 붙고 입력값은 그대로 둔다는 문구", () => {
+  const issue = { code: "invalid", field_path: "/title", blocking: true };
+  const { byPath, loose } = placeIssues([issue], knownPath);
+  assert.deepEqual(Object.keys(byPath), ["/title"]);
+  assert.equal(loose.length, 0);
+  assert.equal(issueMessage(issue), "서비스 제목: 크몽 규격에 맞지 않습니다. 입력한 값은 그대로 두었습니다.");
+  assert.equal(partOf("/title"), "basic", "① 기본 정보 화면의 칸");
 });

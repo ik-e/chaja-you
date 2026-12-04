@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { describe, headline, linesOf, startedCount, RESULT_TEXT } from "../../../../web/js/result.js";
+import { describe, headline, linesOf, startedCount, reasonOf, reasonText, PHASE_TEXT, RESULT_TEXT } from "../../../../web/js/result.js";
 import { createScenario } from "../../../../web/js/scenario.js";
 
 const g = (phase, result) => ({ item: { phase, result, accepted: true } });
@@ -53,4 +53,45 @@ test("시연 조건은 다음 한 번의 동작에만 걸림", () => {
   assert.equal(sc.take("lost"), false, "한 번만");
   assert.equal(sc.is("lost"), true, "선택 표시는 유지");
   assert.equal(sc.available({ simOnly: true }), false, "서버가 정하는 조건은 시연본 전용");
+});
+
+test("F1: 사유는 이력 항목 최상위 reason_code에서 읽는다(judgment.reason은 계약에 없음)", () => {
+  const h = { items: [
+    { record_kind: "JUDGMENT", goal_id: "G", judgment: { verdict: "FAILED", reason: "옛 필드" }, reason_code: "VALIDATION_FAILED", recorded_at: "2026-12-04T03:00:00Z" },
+    { record_kind: "JUDGMENT", goal_id: "OTHER", judgment: { verdict: "FAILED" }, reason_code: "DUPLICATE_RISK", recorded_at: "2026-12-04T04:00:00Z" },
+  ] };
+  assert.equal(reasonOf(h, { goalId: "G", verdict: "FAILED" }), "VALIDATION_FAILED");
+  assert.equal(reasonOf({ items: [{ record_kind: "JUDGMENT", judgment: { verdict: "FAILED", reason: "x" } }] }, { verdict: "FAILED" }), null, "judgment.reason만 있으면 사유 없음");
+});
+
+test("F1: 같은 판정의 JUDGMENT에 사유가 없으면 같은 목표의 시도·오류 기록에서, 가장 최근 것을 쓴다", () => {
+  const h = { items: [
+    { record_kind: "JUDGMENT", goal_id: "G", judgment: { verdict: "NOT_REACHED" } },
+    { record_kind: "ATTEMPT", goal_id: "G", reason_code: "RUNTIME_ERROR", recorded_at: "2026-12-04T01:00:00Z" },
+    { record_kind: "ATTEMPT", goal_id: "G", reason_code: "AUTH_REQUIRED", recorded_at: "2026-12-04T02:00:00Z" },
+    { record_kind: "ACCEPTANCE", goal_id: "G", reason_code: "NOT_A_CAUSE" },
+  ] };
+  assert.equal(reasonOf(h, { goalId: "G", verdict: "NOT_REACHED" }), "AUTH_REQUIRED");
+  assert.equal(reasonOf({ items: [] }, { goalId: "G" }), null);
+  assert.equal(reasonOf(null), null);
+});
+
+test("F1: 사유 코드 문구(알려진 코드·처음 보는 코드·없음)", () => {
+  assert.deepEqual(reasonText("VALIDATION_FAILED"), { code: "VALIDATION_FAILED", text: "크몽 입력 규격에 맞지 않는 값이 있었습니다." });
+  assert.match(reasonText("AUTH_REQUIRED").text, /다시 로그인/);
+  assert.deepEqual(reasonText("NEW_CODE_X"), { code: "NEW_CODE_X", text: "알려진 설명이 없는 사유입니다. 사유 코드를 확인해 주세요." });
+  assert.equal(reasonText(null), null);
+});
+
+test("F1: 강사 승인과 크몽 심사 승인을 다른 말로, 대기 문구에는 결과 낱말(거부·반려)이 없다", () => {
+  assert.match(PHASE_TEXT.ACCEPTED, /강사 승인/);
+  const waiting = linesOf({ goal: g("ACCEPTED", "UNDETERMINED") });
+  assert.match(waiting[0].text, /강사 승인 완료/);
+  assert.equal(waiting[2].label, "크몽 심사 결과");
+  for (const lines of [waiting, linesOf({ goal: g("ENDED", "CONFIRMED"), started: 1 }), linesOf({ goal: null }), linesOf({ pending: true })]) {
+    assert.doesNotMatch(lines.map((l) => l.text).join(" "), /거부|반려|거절/);
+  }
+  assert.match(linesOf({ goal: g("ENDED", "CONFIRMED"), started: 1 })[2].text, /모의 범위 밖/);
+  assert.match(linesOf({ goal: g("ENDED", "NOT_REACHED") })[1].text, /보내지 않음/);
+  assert.match(headline({ goal: g("ENDED", "CONFIRMED") }).body, /크몽 심사 승인이나 공개가 아닙니다/);
 });

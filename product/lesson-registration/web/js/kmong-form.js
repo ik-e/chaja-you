@@ -18,7 +18,8 @@ const DELIVERY = [{ value: "online", label: "온라인(화상)" }, { value: "off
 
 // 입력 보조(예시 문장 고르기). 모두 합성 예시이며 크몽 모의 규격(글자 수)을 만족한다. 고른 뒤에도 자유롭게 고칠 수 있다.
 const EX = {
-  title: ["처음 시작하는 보컬 1:1 레슨", "직장인 퇴근 후 발성 교정 레슨", "한 곡 완창 목표 보컬 트레이닝"],
+  // 제목 예시에는 콜론을 넣지 않는다: 합성 크몽이 제목의 콜론을 거절함(R03 KM-T02b). 실제 허용 여부는 R02·R05가 근거를 대조 중.
+  title: ["처음 시작하는 보컬 일대일 레슨", "직장인 퇴근 후 발성 교정 레슨", "한 곡 완창 목표 보컬 트레이닝"],
   description: [
     "호흡과 발성의 기초부터 좋아하는 한 곡 완창까지, 매 회차 녹음 피드백과 연습 과제를 드리는 1:1 보컬 레슨입니다. 첫 수업에서 음역과 목 상태를 함께 확인하고, 수강생의 목표에 맞춰 곡을 고릅니다. 수업은 화상으로 진행합니다.",
     "노래할 때 목이 쉽게 잠기거나 고음이 답답한 분을 위한 발성 교정 레슨입니다. 호흡·공명·발음을 차례로 점검하고, 매 회차 짧은 녹음으로 전후를 비교해 드립니다. 연습 방법은 집에서도 따라 할 수 있게 정리해 드립니다.",
@@ -37,7 +38,7 @@ const EX = {
 
 // part: 화면 나눔(① 기본 정보 basic / ② 진행·가격 plan). control: segment = 고르는 버튼(세그먼트), 그 밖은 입력칸 + 아래 보조.
 export const FIELDS = [
-  { key: "title", part: "basic", label: "서비스 제목", type: "text", max: 30, hint: "10~30자, 핵심 대상과 결과가 드러나게", placeholder: "예) 처음 시작하는 보컬 1:1 레슨", examples: EX.title },
+  { key: "title", part: "basic", label: "서비스 제목", type: "text", max: 30, hint: "10~30자, 핵심 대상과 결과가 드러나게", placeholder: "예) 처음 시작하는 보컬 일대일 레슨", examples: EX.title },
   { key: "category_path", part: "basic", label: "카테고리", type: "select", control: "segment", options: CATEGORY },
   { key: "description", part: "basic", label: "서비스 설명", type: "textarea", rows: 4, hint: "100자 이상, 진행 방식·준비물 포함", placeholder: "누구에게, 어떤 방식으로, 무엇을 얻게 하는 레슨인지 100자 이상 적어 주세요.", examples: EX.description },
   { key: "recruitment", part: "plan", label: "모집 형태", type: "select", control: "segment", options: RECRUIT },
@@ -88,7 +89,7 @@ export const emptyState = () => ({
 export function sampleState() {
   const pk = (title, description, amount, revision, minutes) => ({ title, description, amount_vat_included_krw: amount, work_days: "30", revision_count: revision, minutes_per_session: minutes, sessions: "4" });
   return {
-    title: "처음 시작하는 보컬 1:1 레슨",
+    title: "처음 시작하는 보컬 일대일 레슨",
     category_path: "lesson/music/vocal_mock",
     description: "호흡과 발성의 기초부터 좋아하는 한 곡 완창까지, 매 회차 녹음 피드백과 연습 과제를 드리는 1:1 보컬 레슨입니다. 첫 수업에서 음역과 목 상태를 함께 확인하고, 수강생의 목표에 맞춰 곡을 고릅니다. 수업은 화상으로 진행합니다.",
     recruitment: "individual", delivery: "online",
@@ -103,6 +104,7 @@ const num = (s) => (/^\d+$/.test(String(s ?? "").trim()) ? Number(String(s).trim
 const optLabel = (opts, v) => opts.find((o) => o.value === v)?.label || v || "";
 export const categoryLabel = (v) => optLabel(CATEGORY, v);
 export const deliveryLabel = (v) => optLabel(DELIVERY, v);
+export const recruitmentLabel = (v) => optLabel(RECRUIT, v);
 
 /** 양식 → 레슨 content 값. 레슨 공통 키(lesson.*)와 크몽 입력(kmong.*)을 함께 최신본에 남긴다. */
 export function toLessonValues(st) {

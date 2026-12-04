@@ -57,6 +57,25 @@ class TestShell(unittest.TestCase):
         self.assertNotIn('type="password"', login)
         self.assertNotIn("<input", login)
 
+    def test_result_reads_contract_reason_code(self):
+        # F1: 계약의 judgment에는 verdict·prior_verdict만 있다. 사유는 이력 항목 최상위 reason_code에서 읽는다.
+        result = (WEB_DIR / "js" / "result.js").read_text(encoding="utf-8")
+        self.assertNotIn("judgment?.reason", result)
+        self.assertIn("reasonOf(data.history.data", result)
+        self.assertIn("data-reason-code", result)
+
+    def test_review_uses_server_values(self):
+        # F2: 미리보기는 서버 검토값 모델을 쓰고, 입력값은 출처를 구분해 보여 준다.
+        review = (WEB_DIR / "js" / "review.js").read_text(encoding="utf-8")
+        self.assertIn("reviewModel({ review: rv(), st: input() })", review)
+        self.assertIn("data-pkg-src", review)
+
+    def test_login_shows_kmong_prerequisite(self):
+        # F5: 크몽 가입·본인·전문가 인증은 강사가 미리 끝내야 하는 선행 조건(서비스가 대행하지 않음).
+        login = (WEB_DIR / "js" / "login.js").read_text(encoding="utf-8")
+        self.assertIn("data-prereq", login)
+        self.assertIn("차자유가 대신하지 않습니다", login)
+
     def test_no_secret_storage(self):
         for path in (WEB_DIR / "js").glob("*.js"):
             text = path.read_text(encoding="utf-8")
