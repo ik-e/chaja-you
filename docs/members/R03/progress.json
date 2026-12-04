@@ -1,20 +1,19 @@
 {
   "schema_version": 1,
   "owner": "R03",
-  "reported_on": "2026-12-03",
+  "reported_on": "2026-12-04",
   "origin": "R03 직접 보고",
   "work": [
     {
       "task_id": "TASK-061",
       "status": "working",
-      "summary": "R03 PostgreSQL 로컬 MOCK 구현을 재사용해 12/3 크몽 최초 등록 통합 진행 중. 독립 시험 PostgreSQL 18개 모듈 통과(L1, MOCK). R02는 실제 모듈로 연결(L2): 새 프로필에서 60분 정상, 허용 밖 시간은 회당 시간 칸 오류, 요금제만 field_key. 실제 모듈 연결 진입점·R05용 host·자동 복구 시험(AH-01/03/04) 추가. R05 제품용 연결·R04 화면은 아직이라 L3 미달성. 실제 크몽 접속은 범위 밖.",
-      "next": "R05 연결 코드가 오면 R03 서버에 꽂아 KM-T01~T10을 실제 모듈로 재실행(이미지 필요 시 자료 읽기 통로 설계). R04 IF-01 ACK와 화면 출처를 받으면 허용 출처 설정과 화면 연결 시험. R01 통합 브랜치에 R05가 들어오면 같은 SHA로 L3 판정 요청.",
+      "summary": "12/4 R01 위임으로 R05 Runtime·Adapter 영역을 임시 담당해 크몽 최초 등록 MOCK 통합을 같은 조합에서 실제 브라우저로 검증. R03 20개 모듈·R05 크몽 63·remote 37 통과, KM-T01~T10 13개 시나리오 통과 12·GAP 1(제목 콜론, R02 PR #91 대기)·실패 0. 실제 크몽(L4)은 미수행.",
+      "next": "R02 PR #91 병합 뒤 KM-T02b 재실행. R04와 미리보기 review.values 예시·사유 필드(reason_code) 맞춤. R01 독립 검증과 CD-08(L3) 판정 요청: 브랜치 r03/kmong-integration-20261204 코드 커밋 bac27477, 증거 87da56c2. L4는 별도 R01 승인 전 보류.",
       "blockers": [
-        "R05 제품용 연결 함수 없음(부품은 브랜치에만 있고 main에 없음). 자료 읽기 필요 여부 질문 답 대기",
-        "R04 화면이 새 API에 연결되지 않음: IF-01 ACK와 화면 출처·포트 대기",
-        "R01 통합 브랜치에 R05 코드 반영 시점 미정(L3 판정 전제)",
-        "운영자 인증·TLS와 같은 출처 진입 미정(현재 합성 헤더·loopback 전용), 구현 경로 20/40",
-        "실제 크몽 접속·게시는 범위 밖(별도 승인 필요). Docker·SSH VM·AWS 시험은 하지 못함"
+        "KM-T02b GAP: R02 준비가 제목 허용 문자를 검사하지 않음(R02 PR #91 대기), R04 예시 제목의 콜론 제거 대기",
+        "R04 직접 ACK(IF-01/06) 미수신, 미리보기 review.values는 빈 배열이며 R02·R04와 예시 1건 협의 중",
+        "R01 독립 검증·CD-08 판정 대기. 운영 인증·TLS, Docker·VM·AWS, 서버 재시작 뒤 R05 세션 복구는 미검증",
+        "실제 크몽 접속·제출(L4)은 별도 R01 실행 승인 전 보류, 수행하지 않음"
       ],
       "evidence_refs": [
         "product/lesson-registration/tests/modules/app/KM-T-EVIDENCE.md",
@@ -24,7 +23,10 @@
         "docs/artifacts/runs/R03-DEV-STAGE10-20261202.json",
         "docs/members/R03/daily/2026-12-03.md",
         "product/lesson-registration/tests/modules/app/IF-03-COMPARE.json",
-        "product/lesson-registration/tests/modules/app/PORT-CONTRACT-R05.md"
+        "product/lesson-registration/tests/modules/app/PORT-CONTRACT-R05.md",
+        "product/lesson-registration/tests/modules/app/e2e_kmong_first_registration.py",
+        "product/lesson-registration/tests/modules/app/e2e_kmong_scenarios.py",
+        "docs/members/R03/daily/2026-12-04.md"
       ]
     }
   ]
