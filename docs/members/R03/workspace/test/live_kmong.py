@@ -228,10 +228,14 @@ async def run(args):
                           "(https://kmong.com/my-gigs/edit/번호...)를 붙여넣고 Enter: ").strip()
             if not listing_id(typed):
                 raise RuntimeError(f"크몽 공고 편집 주소가 아닙니다: {typed}") from None
-            await page.goto(typed)
+            try:
+                await page.goto(typed)
+            except Exception:  # Kmong redirects to its home page when the window is not signed in as the owner
+                pass
             if listing_id(page.url) != listing_id(typed):
-                raise RuntimeError(f"편집 화면으로 이동하지 못했습니다(현재 주소: {page.url}). "
-                                   "이 브라우저 창에서 로그인했는지 확인하세요.") from None
+                raise RuntimeError(f"편집 화면으로 이동하지 못하고 {page.url} 로 돌아왔습니다. "
+                                   "도구가 띄운 브라우저 창에서 이 상품을 가진 계정으로 로그인했는지 확인하세요"
+                                   "(평소 쓰는 크롬과 로그인이 따로입니다).") from None
             tab = page.page
         if tab is not page.page:
             from skyvern.library.skyvern_browser_page import SkyvernBrowserPage
