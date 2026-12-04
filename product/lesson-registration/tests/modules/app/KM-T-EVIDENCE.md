@@ -266,3 +266,12 @@ uv run --locked --python 3.12 --group app --group remote --group verification --
 uv run --locked --python 3.12 --group app --group remote --group verification --with 'psycopg[binary]==3.2.10' --with jsonschema python tests/modules/app/e2e_kmong_first_registration.py
 uv run --locked --python 3.12 --group app --group remote --group verification --with 'psycopg[binary]==3.2.10' --with jsonschema python tests/modules/app/e2e_kmong_scenarios.py KM-T04b KM-T10
 ```
+
+### 종료 사유·브라우저 판정 보완 및 ACK 범위
+
+R03 `91f6cb19`에서 강사가 직접 제출을 선택하거나 등록을 포기하고 실행 전 목표를 종료하면, 기존 ACTION 근거를 유지하면서 최종 JUDGMENT의 최상위 `reason_code`에도 각각 `DIRECT_SUBMISSION_CHOSEN`과 `USER_GAVE_UP`를 기록한다. 두 경우 모두 `NOT_REACHED`이며 직접 제출을 **선택한 사실**은 실제 제출을 확인한 근거가 아니다. PostgreSQL `test_agreements.py` 27개가 통과했고 두 종료 사유를 포함한 `HistoryView`도 고정 스키마를 통과했다. R04의 결과 처리 함수가 두 코드를 읽는 것은 Node에서 확인했다. 이 두 코드의 전용 사용자 문구는 R04가 정할 사항이다.
+
+R03 하네스는 최신 화면에서 `data-booted="1"`을 기다린다. KM-T06은 JUDGMENT의 사유와 결과 화면에 보이는 `data-reason-code`가 모두 `VALIDATION_FAILED`인지 확인한다. R03에 포함된 이전 화면과 실행하면 서버는 `FAILED` 및 제출 0건을 기록하지만 화면 코드가 없으므로 GAP이다. `91f6cb19`에 [PR #94의 화면](https://github.com/ik-e/chaja-you/pull/94) `7c8372cc`만 얹은 별도 Windows·임시 PostgreSQL 14·Playwright Chromium 구성에서는 KM-T01·T04b·T06·T10과 R04-F3·F1이 모두 통과했다. 명령은 바로 위 절과 동일하며, 종료 사유 시험은 제품 경로에서 `uv run --locked --python 3.12 --group app --with 'psycopg[binary]==3.2.10' --with jsonschema python tests/modules/app/postgres/test_agreements.py`로 실행한다.
+
+- R04 직접 IF-01 ACK의 대상은 R03 `b8374d40` + R04 `b55bb49e`이며, 화면이 부르는 13개 경로 및 당시 검토값·승인 기준·동의·사유 이력 범위다. IF-06은 이 조합에서 R04 소비자 쪽이 로그인·검증·철회 등을 직접 확인했다. R05 제공자 ACK와 이번 `91f6cb19` + `7c8372cc` 조합의 직접 확인 범위 갱신은 남아 있다. 6개 표시 매핑에 대한 R02의 후속 동의는 확인했으며, 기간·지역·이미지와 승인 차단 조건 합의는 별도다.
+- 이미지 권리 확인의 승인 전 차단안은 R02 준비 단계에서 `/main_images`에 `rights_unknown` 차단 이슈를 반환하고, R03은 `NOT_READY`로 수락하지 않는 방식이다. `blocking=true`, `gate=INFORMATION`, `field_path=/main_images`가 현행 `PreparationIssue` 스키마에 맞는 것은 확인했다. `rights_confirmed=false`는 실행 요청 0건, 유효한 이미지로 수정하면 재준비·새 검토 조건이 기대 결과다. R04는 이미지 칸에서 이유를 보여주는 조건을 확인하고, 실행 Adapter의 권리 검증은 마지막 방어로 유지한다. 이 승인 전 차단은 협의안이다.
