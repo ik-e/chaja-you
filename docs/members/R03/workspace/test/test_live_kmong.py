@@ -137,3 +137,28 @@ def test_receipt_needs_review_status_not_only_the_before_approval_tab(monkeypatc
     assert asyncio.run(SkyvernLiveAdapter(object()).check_receipt()) is False
     monkeypatch.setattr("builtins.input", lambda _prompt: "심사중 확인")
     assert asyncio.run(SkyvernLiveAdapter(object()).check_receipt()) is True
+
+
+def test_fill_stops_at_the_first_step_after_leaving_the_listing(tmp_path):
+    from live_guard import WriteGuard
+    from live_kmong import SkyvernLiveAdapter
+    data, image = fixture(tmp_path)
+
+    class Page:
+        steps = 0
+
+        async def fill(self, **_):
+            Page.steps += 1
+
+        async def act(self, **_):
+            Page.steps += 1
+
+    guard = WriteGuard("123")
+    guard.violation = "https://kmong.com/my-gigs/edit/999"
+    try:
+        asyncio.run(SkyvernLiveAdapter(Page(), guard).fill_and_review(data, image))
+    except RuntimeError:
+        pass
+    else:
+        assert False
+    assert Page.steps == 1

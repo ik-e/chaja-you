@@ -14,6 +14,8 @@ from urllib.parse import urlparse
 
 from PIL import Image
 
+from live_guard import WriteGuard, listing_id
+
 LEVELS = ("STANDARD", "DELUXE", "PREMIUM")
 REQUIRED_TEXT = ("service_title", "service_description", "process", "requirements")
 PACKAGE_TEXT = ("title", "description")
@@ -131,31 +133,45 @@ async def verified_submit(adapter, data, image_path, approval, journal):
 
 
 class SkyvernLiveAdapter:
-    def __init__(self, page):
+    def __init__(self, page, guard=None):
         self.page = page
+        self.guard = guard
+
+    def _check(self):
+        if self.guard is not None:
+            self.guard.check()
 
     async def fill_and_review(self, data, image_path):
         page = self.page
         # Skyvern prompts target visible labels; each operation is followed by a
         # full manual review because the site's actual DOM is not a stable API.
         await page.fill(prompt="기본 정보의 제목 입력칸", value=data["service_title"])
+        self._check()
         for key, label in (("service_description", "서비스 설명"), ("process", "서비스 제공 절차"), ("requirements", "의뢰인 준비사항")):
             await page.fill(prompt=label + " 리치 텍스트 입력 영역", value=data[key])
+            self._check()
         await page.act(prompt=f"주요 특징의 모집 형태에서 정확히 '{data['recruitment_type']}' 옵션을 선택하세요. 없으면 멈추세요.")
+        self._check()
         await page.act(prompt=f"지역에서 '{data['delivery_mode']}'을 선택하고 지역·온라인 목록에서 정확히 '{data['region_option']}'을 선택하세요. 없으면 멈추세요.")
+        self._check()
         await page.act(prompt="가격 정보 탭을 열고 패키지로 설정이 켜져 있는지 확인하세요. 제출이나 저장은 하지 마세요.")
+        self._check()
         for level in LEVELS:
             p = data["packages"][level]
             for key, label in (("title", "제목"), ("description", "설명"), ("price_krw_vat_included", "금액(VAT 포함)")):
                 await page.fill(prompt=f"가격 정보의 {level} 패키지 {label} 입력칸", value=str(p[key]))
+                self._check()
             for key, label in (("work_days", "작업 기간"), ("revision_count", "수정 횟수"), ("minutes_per_session", "1회당 레슨시간 (분)"), ("sessions", "레슨 횟수")):
                 await page.act(prompt=f"{level} 패키지의 {label}에서 정확히 '{p[key]}' 옵션을 선택하세요. 없으면 멈추세요.")
+                self._check()
             for key, label in (("materials_included", "준비물 제공 포함"), ("classroom_included", "강의실 제공 포함")):
                 await page.act(prompt=f"{level} 패키지의 '{label}' 체크박스를 {'체크' if p[key] else '체크 해제'}하세요.")
+                self._check()
         await page.act(prompt="상세 정보 탭으로 이동하세요. 저장 또는 제출은 하지 마세요.")
-        upload = page.locator(prompt="메인 이미지 업로드용 파일 input 요소")
-        await upload.set_input_files(str(image_path.resolve()))
-        print("입력 및 이미지 첨부 동작을 마쳤습니다. 화면의 모든 항목, 계정, 카테고리, 이미지 썸네일과 오류 표시를 직접 대조하세요.")
+        self._check()
+        # The main image is attached by the account owner after unlocking: Kmong may upload a picked file at once,
+        # and that upload is a write the locked guard blocks.
+        print("값 입력을 마쳤습니다(저장·변경 요청 차단 중). 화면의 모든 항목, 계정, 카테고리와 오류 표시를 직접 대조하세요.")
 
     async def click_submit_once(self):
         # The final submission is a human action: the program never clicks it, so an automated
@@ -202,22 +218,33 @@ async def run(args):
         page = await browser.new_page()
         await page.goto("https://kmong.com/")
         input("표시된 브라우저에서 직접 로그인하고 본인 공고의 랩 레슨 편집 화면을 연 뒤 Enter: ")
-        if not safe_kmong_page(page.url):
+        if not safe_kmong_page(page.url) or not listing_id(page.url):
             raise RuntimeError("예상한 크몽 공고 편집 화면이 아닙니다.")
+        guard = WriteGuard(listing_id(page.url))
+        await guard.install(page.page.context)  # from here every save/submit request is aborted until unlock
+        print("상품", guard.pinned_id, "고정, 저장·변경 요청 차단을 시작했습니다.")
         account = input("현재 화면의 계정 표시명을 입력하세요: ").strip()
         if account != data["expected_account"]:
             raise RuntimeError("승인된 계정과 현재 계정이 다릅니다.")
         category = input("현재 화면에 '취미 레슨 > 보컬·랩 레슨 > 랩 레슨'이 표시되면 동일 문구를 입력하세요: ").strip()
         if category != "취미 레슨 > 보컬·랩 레슨 > 랩 레슨":
             raise RuntimeError("승인된 카테고리와 다릅니다.")
-        adapter = SkyvernLiveAdapter(page)
+        adapter = SkyvernLiveAdapter(page, guard)
         await adapter.fill_and_review(data, image_path)
+        guard.check()
+        print("차단한 저장·변경 요청:", len(guard.blocked), "건", guard.blocked[:10])
         if args.command == "fill":
-            input("검토 후 Enter를 누르면 브라우저가 닫힙니다. 저장 또는 제출은 수행하지 않았습니다: ")
+            input("검토 후 Enter를 누르면 브라우저가 닫힙니다. 저장·제출 요청은 모두 차단했습니다: ")
             return
-        review = input("모든 필드·선택값·가격·이미지 썸네일을 화면에서 대조했고 오류가 없으면 '화면 확인' 입력: ")
+        review = input("계정 소유자가 모든 필드·선택값·가격을 화면에서 대조했고 오류가 없으면 '화면 확인' 입력: ")
         if review != "화면 확인":
             raise RuntimeError("화면 대조가 완료되지 않아 제출을 중단했습니다.")
+        guard.unlock()
+        print("차단을 해제했습니다. 이제부터의 저장·제출은 계정 소유자의 직접 조작입니다.")
+        image = input(f"계정 소유자가 대표 이미지 {image_path.name}을(를) 직접 첨부하고 썸네일을 확인했으면 '이미지 확인' 입력: ")
+        if image.strip() != "이미지 확인":
+            raise RuntimeError("대표 이미지 확인이 완료되지 않아 제출을 중단했습니다.")
+        guard.check()
         confirmation = input("이 공고를 지금 심사 접수하려면 '제출 " + token[:12] + "' 입력: ")
         print("결과:", await verified_submit(adapter, data, image_path, confirmation, journal))
         input("상태 확인 후 Enter를 누르면 브라우저가 닫힙니다: ")
