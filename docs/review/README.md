@@ -86,11 +86,33 @@
 
 결과 미기록.
 
-### TASK-063 · 할 일
+### TASK-063 · 진행 중
 
 [작업과 상세 산출물](../artifacts/tasks/TASK-063.json)
 
-결과 미기록.
+7개 플랫폼 28개 업무 행·34개 목표·8개 조건부 후보·243개 필드 그룹의 근거와 남은 검증을 대조했다. 크몽 실화면과 MOCK 규격 차이는 R02/R03/R04에 우선 인계했다. TASK는 계속 진행 중이다.
+
+검증과 근거
+
+- R-C01/R-C07 구조 대조: 7×4, 34+8, 243개 원본 키 및 근거 포인터 확인 · pass
+- R-C02~07 실제 효과·상태별 모든 분기/필드값의 허용 범위 및 운영사 권한 확인 · inconclusive
+- R-C08 크몽 초기 인계 게시 · pass
+- R-C05 힙합LE 실서비스 단일 표본의 등록·수정·삭제 및 같은 주소 재조회 · pass
+- R-C05 숨고 단일 표본의 비로그인 고수찾기 노출 및 공개 상세 재조회 · pass
+- R-C05 숨고 신규 서비스 단일 표본의 추가 안내, 후속 관리 목록 및 비로그인 공개 프로필 태그 확인 · pass
+- R-C05 숨고 보컬 레슨의 세부 설정 저장 후 목록 변화와 편집 창 재확인 · pass
+- [7개 플랫폼 업무·필드 구조화 조사 1차 기록](../artifacts/planning/lesson-registration-20261126/R05/task-063-platform-transition-research-20261204.json)
+- [크몽 실제 규격 및 MOCK 차이 인계](../artifacts/planning/lesson-registration-20261126/R05/task-063-kmong-handoff-20261204.md)
+- [R02·R03·R04 초기 공유](https://github.com/ik-e/chaja-you/pull/91#issuecomment-7397230965)
+- [R01 중간점검 팀 체크리스트 · RES-01~06](https://github.com/ik-e/chaja-you/blob/12171c6b0b1851e2dc125bd0dca6bd88aee07a88/docs/artifacts/planning/lesson-registration-20261130/R01/mvp-midcheck-20261204/TEAM-CHECKLIST.md)
+- [R03 고정 시험 87c52653 · KM-T02b 및 KM-T07 계열](https://github.com/ik-e/chaja-you/blob/87c526537f286eb91785bba7c7c05fe447e8c82b/product/lesson-registration/tests/modules/app/KM-T-EVIDENCE.md)
+- [R01 외부 플랫폼 실험 판단 변경 및 실제 실행 범위](https://github.com/ik-e/chaja-you/blob/12171c6b0b1851e2dc125bd0dca6bd88aee07a88/docs/human/responses/HRESP-20261204-05_experiment-oriented-judgment.md)
+
+남은 불확실성과 결정 요청
+
+- 크몽 실제 접수, 사후 독립 조회, 공개 ID와 입력값 경계. 탈잉의 실제 접수/삭제/일정. 숨고 신규 서비스의 고수찾기 검색 노출·실제 요청 수신, 별도 세션에서의 설정 유지, 완성도·대표사진 각각의 노출 영향, 다른 검색 조건에서의 노출과 과거 공개 프로필 번호 대조.
+- 프람피 분야 제거 실반영, 힙합플레이야와 힙합LE의 계정·댓글·게시 상태별 제약과 복구, 끌어올리기 및 뮬 갱신 효과. 실제 오류와 플랫폼별 자동화 권한.
+- R02/R03/R04 검토 및 관련 인터페이스의 직접 ACK.
 
 <details>
 <summary>이전 작업 정산·평가 원장 (선택 열람)</summary>
