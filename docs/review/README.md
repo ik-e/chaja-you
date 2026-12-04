@@ -104,6 +104,9 @@
 - [7개 플랫폼 업무·필드 구조화 조사 1차 기록](../artifacts/planning/lesson-registration-20261126/R05/task-063-platform-transition-research-20261204.json)
 - [크몽 실제 규격 및 MOCK 차이 인계](../artifacts/planning/lesson-registration-20261126/R05/task-063-kmong-handoff-20261204.md)
 - [R02·R03·R04 초기 공유](https://github.com/ik-e/chaja-you/pull/91#issuecomment-7397230965)
+- [R01 중간점검 팀 체크리스트 · RES-01~06](https://github.com/ik-e/chaja-you/blob/12171c6b0b1851e2dc125bd0dca6bd88aee07a88/docs/artifacts/planning/lesson-registration-20261130/R01/mvp-midcheck-20261204/TEAM-CHECKLIST.md)
+- [R03 고정 시험 87c52653 · KM-T02b 및 KM-T07 계열](https://github.com/ik-e/chaja-you/blob/87c526537f286eb91785bba7c7c05fe447e8c82b/product/lesson-registration/tests/modules/app/KM-T-EVIDENCE.md)
+- [R01 외부 플랫폼 실험 판단 변경 및 실제 실행 범위](https://github.com/ik-e/chaja-you/blob/12171c6b0b1851e2dc125bd0dca6bd88aee07a88/docs/human/responses/HRESP-20261204-05_experiment-oriented-judgment.md)
 
 남은 불확실성과 결정 요청
 
