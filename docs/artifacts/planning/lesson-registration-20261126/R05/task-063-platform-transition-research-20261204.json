@@ -749,6 +749,14 @@
       "url": "https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise&wr_id=176093",
       "scope": "사용자가 지정한 동일 테스트 글의 등록, 작성자 제목 수정, 삭제 선택과 사후 조회를 대조했다. 계정 식별 정보와 원본 캡처는 보관하지 않는다.",
       "limits": "등록 응답 직후와 삭제 선택 직후에는 브라우저 제어가 끊겼다. 뒤이은 화면에서 등록·수정·상세 접근 종료를 확인했다. 삭제 확인창 문구와 최종 조작 주체, 복구, 댓글 보유 글은 미검증."
+    },
+    {
+      "id": "LE-TEST-33828214",
+      "type": "observed_authenticated_ui_and_independent_navigation",
+      "checked_on": "2026-12-04",
+      "url": "https://hiphople.com/market/33828214",
+      "scope": "거래·장터 레슨 테스트 글 한 건의 등록과 동일 번호 제목 수정, 삭제 확인 페이지에서의 삭제, 별도 브라우저 탭의 동일 주소 및 레슨 목록 재조회를 대조했다.",
+      "limits": "작성자 세션·기본 공개 설정·댓글 0개 표본. 복구, 다른 상태/권한, 서버 내부 삭제와 HTTP 상태, 운영사 자동화 허용은 미확인."
     }
   ],
   "source_notes": {
@@ -759,7 +767,7 @@
   "start_evidence": [
     "공개 공식 문서 및 공개 표시, 기존 사용자 제공 실화면, 사용자 보고, 조직의 MOCK 기록, 기존 연구 설계안을 분리한다.",
     "실화면의 필수 표시·카운터·샘플과 저장/서버에서 강제되는 검증 조건을 분리한다.",
-    "기존 관찰과 공개 문서를 바탕으로 연구했다. 힙합플레이야의 사용자 지정 테스트 글 한 건에서 등록·수정·삭제 후 결과를 추가 대조했다."
+    "기존 관찰과 공개 문서를 바탕으로 연구했다. 힙합플레이야와 힙합LE에서 각각 사용자 지정 테스트 글 한 건의 등록·수정·삭제 후 결과를 추가 대조했다."
   ],
   "status_dimensions": {
     "coverage": "업무 행 범위 자체의 근거 상태. 부분확인은 경로·상태·제어 또는 일부 효과만 확인. 미확인은 범위 미확정과 무관하다.",
@@ -4314,14 +4322,17 @@
       "target": "거래·장터 레슨의 게시물",
       "states": [
         "가입 제한",
+        "작성 가능 후보",
         "글 없음",
         "작성",
         "게시",
         "반복게재 제한",
-        "수정 후보",
-        "삭제 후보"
+        "수정 화면",
+        "삭제 확인",
+        "목록 복귀",
+        "상세 접근 종료"
       ],
-      "identity": "공개 /market/{번호} 사례. 내가 쓴 글 관리 대상과의 정확한 대응 및 유지 미확인.",
+      "identity": "작성자 상세·등록 후 목록·수정/삭제 경로가 같은 /market/{번호} 또는 document_srl을 가리킨 표본 33828214. 제목 수정 뒤에도 번호가 유지됐다. 내가 쓴 글 목록의 정확한 대응은 미확인.",
       "account": "가입 안내는 첫 5일 로그인·글쓰기 제한, 6일째 가능. 정확 기산·실제 해제는 미확인. 타인 계정 대리 사용 금지 명시.",
       "boundary": "2일 문구와 3일 하단 공지 차이. 기준 시각과 실제 집행은 미확인.",
       "evidence_ids": [
@@ -4331,24 +4342,26 @@
         "LE04",
         "LE05",
         "LE07",
-        "LE-POSTING"
+        "LE-POSTING",
+        "LE-TEST-33828214"
       ],
       "operations": [
         {
           "operation": "register",
           "coverage": "부분확인",
           "state_path": "가입 제한 → 작성 → 게시 또는 반복 게재 제한",
-          "direct_path": "거래·장터 → 레슨 → 쓰기 → 레슨 카테고리·제목·가격·설정·본문.",
+          "direct_path": "거래·장터 → 레슨 → 쓰기 → 카테고리 레슨·제목·본문 → 등록. 표본에서 가격·첨부·태그를 비워 두었다.",
           "guards_and_branches": "공식 가입 안내 5일 제한. 동일 계정·유사 내용 2일 공지 본문, 하단 3일 충돌. 실제 판정 및 범위 확인 필요.",
-          "independent_observation": "기존 내 글 목록, 정확 공개 주소의 제목/내용·가격·게시 상태를 대조.",
-          "unresolved": "실제 게시/접수 및 새 관리 ID, 가입 제한 집행, 2일 기산/경계와 유사 판정.",
+          "independent_observation": "등록 뒤 작성자 세션의 /market/33828214 상세와 거래·장터 목록에 레슨 분류로 표시된 링크·제목을 대조했다. 결과 불명 시 같은 제목·본문 및 번호를 목록·상세에서 찾고 추가 등록을 보류한다.",
+          "unresolved": "가입 제한 집행, 게재 제한 기산/경계와 유사 판정, 계정·가격·첨부 제약, 별도 심사·비공개 분기.",
           "goal_ids": [
             "PL07-R01"
           ],
           "transition_ids": [
             "PL07-T01",
             "PL07-T02",
-            "PL07-T03"
+            "PL07-T03",
+            "PL07-T07"
           ],
           "w06_direct_evidence": "observed_control_and_reported",
           "w06_row_reference": {
@@ -4363,9 +4376,10 @@
             "LE04",
             "LE05",
             "LE07",
-            "LE-POSTING"
+            "LE-POSTING",
+            "LE-TEST-33828214"
           ],
-          "external_execution": "이번 조사 미실행",
+          "external_execution": "레슨 테스트 글 1건 등록, 상세·목록에서 번호와 제목 대조.",
           "independent_recovery_ids": [
             "REC-01",
             "REC-02",
@@ -4377,12 +4391,12 @@
         },
         {
           "operation": "update",
-          "coverage": "미확인",
-          "state_path": "게시 → 동일 게시물 수정/끌어올리기 후보",
-          "direct_path": "레슨 기존 글의 작성자 메뉴·갱신 지원 미확인.",
-          "guards_and_branches": "2일 공지는 유사 신규 게시 제한. 공식 수정 허용 상태·가격 변경과 권한 별도 확인.",
-          "independent_observation": "동일 공개 ID와 관리 글의 수정 시각·변경값을 각각 대조할 근거 필요.",
-          "unresolved": "작성자 관리 메뉴 읽기 및 공식 운영사 확인.",
+          "coverage": "부분확인",
+          "state_path": "게시 → 수정 화면 → 동일 번호의 제목 변경",
+          "direct_path": "작성자 상세 → 수정 → 제목 끝에 ‘(수정 확인)’ 추가 → 등록.",
+          "guards_and_branches": "작성자·공개·댓글 0개 표본. 2일 공지는 유사 신규 게재 제한에 관한 문구다.",
+          "independent_observation": "수정 뒤 동일 번호의 상세와 목록에 변경된 제목이 표시되고 상세 본문의 신청 불가 안내가 유지됐다.",
+          "unresolved": "다른 필드의 수정 제약, 계정·댓글·게시 상태에 따른 제한, 수정 시각·정렬·끌어올리기 효과.",
           "goal_ids": [
             "PL07-U01"
           ],
@@ -4402,9 +4416,10 @@
             "LE04",
             "LE05",
             "LE07",
-            "LE-POSTING"
+            "LE-POSTING",
+            "LE-TEST-33828214"
           ],
-          "external_execution": "이번 조사 미실행",
+          "external_execution": "동일 레슨 테스트 글 제목 수정 1회.",
           "independent_recovery_ids": [
             "REC-01",
             "REC-02",
@@ -4416,17 +4431,18 @@
         },
         {
           "operation": "delete",
-          "coverage": "미확인",
-          "state_path": "게시 → 삭제 후보",
-          "direct_path": "레슨 게시판 사용자 삭제 경로·절차·조건 미확인.",
-          "guards_and_branches": "타인 계정 대리 사용 금지. 사용자 삭제, 접근 제한, 운영 삭제 분리.",
-          "independent_observation": "본인 관리와 정확 공개 링크에서 명시적으로 대상 상태·삭제 범위 대조.",
-          "unresolved": "삭제 경로 및 확인창 문구, 복구 정책을 운영사에 확인.",
+          "coverage": "부분확인",
+          "state_path": "게시 → 삭제 확인 → 목록 복귀 → 상세 접근 종료",
+          "direct_path": "작성자 상세 → 삭제 → ‘이 문서를 삭제 하시겠습니까?’ → 삭제. 취소 버튼도 표시됐다.",
+          "guards_and_branches": "작성자·공개·댓글 0개 표본. 운영자 삭제, 비공개 및 권한에 따른 접근 실패와 구별해야 한다.",
+          "independent_observation": "새 탭에서 같은 /market/33828214 주소로 거래·장터 목록이 열렸고 글 제목·본문이 없었다. 레슨 분류 목록에도 해당 번호·제목이 없었다.",
+          "unresolved": "복구·삭제 취소의 효과, 댓글·계정·게시 상태별 제약 및 서버 내부 삭제 여부.",
           "goal_ids": [
             "PL07-D01"
           ],
           "transition_ids": [
-            "PL07-T04"
+            "PL07-T05",
+            "PL07-T06"
           ],
           "w06_direct_evidence": "unknown",
           "w06_row_reference": {
@@ -4441,9 +4457,10 @@
             "LE04",
             "LE05",
             "LE07",
-            "LE-POSTING"
+            "LE-POSTING",
+            "LE-TEST-33828214"
           ],
-          "external_execution": "이번 조사 미실행",
+          "external_execution": "동일 테스트 글에서 삭제 확인 페이지의 삭제 1회, 직후 목록 복귀 및 별도 재조회로 상세 접근 종료 확인.",
           "independent_recovery_ids": [
             "REC-01",
             "REC-02",
@@ -4456,15 +4473,17 @@
         {
           "operation": "read",
           "coverage": "부분확인",
-          "state_path": "레슨 목록·공개 상세·내 글 진입 후보",
-          "direct_path": "거래·장터 레슨 목록 → 상세. 내가 쓴 글 제어 표시.",
-          "guards_and_branches": "가격 있는 행/없는 행, 분류와 게시글 공개 옵션을 별도 추적.",
-          "independent_observation": "공개 주소·분류·가격 표시 관측. 작성자 관리 접근·정확 ID 대조 미확인.",
-          "unresolved": "내 글 실제 열람, 공개 옵션 제한, 가격 형식과 첨부 표시.",
+          "state_path": "레슨 목록 → 공개 상세 또는 같은 주소의 목록 표시",
+          "direct_path": "거래·장터 → 레슨 → 번호가 붙은 상세 링크. 삭제 후 별도 브라우저 탭에서 원래 상세 주소 입력 → 레슨 목록 대조.",
+          "guards_and_branches": "같은 주소가 유지돼도 상세가 표시된다고 판단할 수 없다. 본문과 제목, 목록의 게시글 링크를 함께 확인한다.",
+          "independent_observation": "삭제 전 작성자 상세와 목록에서 33828214를 대조했다. 삭제 후 독립 탭은 원래 URL을 유지하면서 거래·장터 목록을 표시했고 레슨 목록에도 해당 글이 없었다.",
+          "unresolved": "‘내가 쓴 글’ 목록의 매핑, 비공개·권한 오류와 상세 없음의 일반 구별 기준, 가격 형식과 첨부 표시.",
           "goal_ids": [
             "PL07-Q01"
           ],
-          "transition_ids": [],
+          "transition_ids": [
+            "PL07-T06"
+          ],
           "w06_direct_evidence": "observed_public",
           "w06_row_reference": {
             "source": "W06",
@@ -4478,9 +4497,10 @@
             "LE04",
             "LE05",
             "LE07",
-            "LE-POSTING"
+            "LE-POSTING",
+            "LE-TEST-33828214"
           ],
-          "external_execution": "이번 조사 미실행",
+          "external_execution": "작성자 상세·목록 읽기 및 삭제 후 별도 브라우저 탭에서 동일 주소와 레슨 목록 재조회.",
           "independent_recovery_ids": [
             "REC-01",
             "REC-04",
@@ -4521,31 +4541,72 @@
         {
           "id": "PL07-T03",
           "from": "작성",
-          "to": "게시 후보 또는 게재 제한",
+          "to": "게시",
           "operation": "register",
           "actor": "회원/플랫폼",
-          "control": "글 제출",
-          "guard": "같은 계정·유사 내용 2일 공지, 하단 3일 충돌, 실제 검증 미확인",
-          "result_and_readback": "자기 글과 같은 /market/{번호}, 공개와 가격",
-          "evidence_status": "충돌",
+          "control": "레슨 분류 글쓰기 → 등록",
+          "guard": "로그인 및 레슨 분류. 제목·본문을 입력하고 가격·첨부·태그를 비운 단일 표본.",
+          "result_and_readback": "등록 직후 /market/33828214 상세가 표시됐으며 거래·장터 목록에 레슨 분류로 표시된 링크의 번호·제목과 일치.",
+          "evidence_status": "확인",
           "evidence_ids": [
-            "LE03",
-            "LE-POSTING"
+            "LE-TEST-33828214"
           ]
         },
         {
           "id": "PL07-T04",
           "from": "게시",
-          "to": "기존 글 수정/삭제 후보",
-          "operation": "update/delete",
+          "to": "수정 화면 → 동일 번호로 변경 반영",
+          "operation": "update",
           "actor": "작성자",
-          "control": "작성자 관리 메뉴 확인 필요",
-          "guard": "권한·상태·실행 경로 미확인",
-          "result_and_readback": "동일 관리 및 공개 ID",
-          "evidence_status": "미확인",
+          "control": "상세 → 수정 → 제목 변경 → 등록",
+          "guard": "작성자 세션, 공개 테스트 글, 댓글 0개",
+          "result_and_readback": "동일 번호의 상세·목록에 제목 변경이 표시됐고 신청 불가 안내가 유지됨.",
+          "evidence_status": "확인",
           "evidence_ids": [
-            "LE01",
-            "LE03"
+            "LE-TEST-33828214"
+          ]
+        },
+        {
+          "id": "PL07-T05",
+          "from": "게시",
+          "to": "삭제 확인 → 목록 복귀",
+          "operation": "delete",
+          "actor": "작성자",
+          "control": "상세 → 삭제 → ‘이 문서를 삭제 하시겠습니까?’ → 삭제",
+          "guard": "작성자 세션, 공개 테스트 글, 댓글 0개. 확인 화면에서 취소도 표시.",
+          "result_and_readback": "삭제를 눌러 거래·장터 목록으로 복귀. 주소·목록의 독립 재조회는 PL07-T06.",
+          "evidence_status": "확인",
+          "evidence_ids": [
+            "LE-TEST-33828214"
+          ]
+        },
+        {
+          "id": "PL07-T06",
+          "from": "목록 복귀",
+          "to": "상세 접근 종료",
+          "operation": "read",
+          "actor": "조회자",
+          "control": "별도 브라우저 탭에서 원래 상세 URL 열기 → 레슨 분류 선택",
+          "guard": "삭제를 확인한 동일 번호 33828214",
+          "result_and_readback": "원래 주소가 유지된 상태에서 거래·장터 목록이 표시됨. 제목·본문이 없고 레슨 목록에도 대상 번호·제목이 없음.",
+          "evidence_status": "확인",
+          "evidence_ids": [
+            "LE-TEST-33828214"
+          ]
+        },
+        {
+          "id": "PL07-T07",
+          "from": "작성",
+          "to": "반복게재 제한",
+          "operation": "register",
+          "actor": "플랫폼",
+          "control": "같은 계정의 유사 신규 게시 시 제한 판정",
+          "guard": "공지는 2일, 하단은 3일을 표시. 실제 기산·유사 판정 및 집행 미확인.",
+          "result_and_readback": "제한 안내·해제 시각과 기존 글을 확인해야 하나 실화면 미검증.",
+          "evidence_status": "충돌",
+          "evidence_ids": [
+            "LE03",
+            "LE-POSTING"
           ]
         }
       ],
@@ -4602,8 +4663,8 @@
           "mapped_refinements": [
             "PL07-F04"
           ],
-          "updated_observation": null,
-          "coverage": "표시 또는 규격 근거 일부",
+          "updated_observation": "가격 공란인 레슨 테스트 글 1건이 등록됐고 수정 화면에서도 가격란은 공란이었다.",
+          "coverage": "단일 실서비스 표본 및 표시",
           "actual_boundary_validation": "미확인"
         },
         {
@@ -4611,8 +4672,8 @@
           "label": "제목",
           "source_fields": "docs/artifacts/planning/lesson-registration-20261126/R05/hiphople-db-research.json",
           "mapped_refinements": [],
-          "updated_observation": null,
-          "coverage": "기존 표시·논리정보만",
+          "updated_observation": "같은 게시물 번호에서 제목 끝에 ‘(수정 확인)’을 붙여 저장한 뒤 상세·목록 제목이 바뀌었다.",
+          "coverage": "단일 실서비스 표본 및 표시",
           "actual_boundary_validation": "미확인"
         },
         {
@@ -4631,8 +4692,8 @@
           "label": "본문",
           "source_fields": "docs/artifacts/planning/lesson-registration-20261126/R05/hiphople-db-research.json",
           "mapped_refinements": [],
-          "updated_observation": null,
-          "coverage": "기존 표시·논리정보만",
+          "updated_observation": "서식 편집기에 일반 문단을 넣어 등록. 제목 수정 뒤 본문의 신청 불가 안내가 유지됐다.",
+          "coverage": "단일 실서비스 표본 및 표시",
           "actual_boundary_validation": "미확인"
         },
         {
@@ -4640,8 +4701,8 @@
           "label": "공개 상세 주소",
           "source_fields": "docs/artifacts/planning/lesson-registration-20261126/R05/hiphople-db-research.json",
           "mapped_refinements": [],
-          "updated_observation": null,
-          "coverage": "기존 표시·논리정보만",
+          "updated_observation": "/market/33828214를 상세와 목록에서 확인. 수정 뒤 주소가 유지됐고 삭제 후 같은 주소에는 목록이 표시됐다.",
+          "coverage": "단일 실서비스 표본 및 표시",
           "actual_boundary_validation": "미확인"
         }
       ],
@@ -5502,19 +5563,20 @@
       "platform": "PL07",
       "field": "PL07-F04",
       "type": "가격 입력",
-      "required": "필수 미확인",
+      "required": "레슨 등록 표본 1건에서 공란 허용. 다른 조건 미확인.",
       "unit": null,
       "min": null,
       "max": null,
       "increment": null,
-      "options_or_observed_value": "가격 표시/미표시 사례",
+      "options_or_observed_value": "가격 표시/미표시 사례, 테스트 글의 가격 공란 등록·수정",
       "evidence_ids": [
         "LE01",
         "LE02",
-        "LE03"
+        "LE03",
+        "LE-TEST-33828214"
       ],
-      "remaining": "단위·허용 숫자·0·빈값·필수/저장",
-      "validation_scope": "표본 화면 안내 또는 연결된 공식 문서. 실제 상태 변경·서버 경계 미검증."
+      "remaining": "단위·허용 숫자·0·상태/분류별 필수 여부",
+      "validation_scope": "실제 레슨 등록·수정 한 건의 공란과 공개 화면 표시. 나머지 서버 경계 미검증."
     },
     {
       "platform": "PL07",
@@ -5743,8 +5805,8 @@
       "platform": "PL07",
       "priority": 3,
       "owner": "R05",
-      "blocked_by": "가입·게재 제한 집행 및 작성자 수정·삭제 경로 미검증, 대리 사용 제한",
-      "next": "공식 안내 요청 및 본인 제공 기존 관리 화면. 현재 게시 제한·가격 입력 형식과 동의 범위, 공개/관리 ID 매칭."
+      "blocked_by": "가입·게재 제한 집행, 계정·댓글·게시 상태별 수정·삭제 제약, 복구 및 플랫폼 자동화 허용 범위 미검증.",
+      "next": "공식 안내 및 기존 관리 화면에서 제한·복구와 ‘내가 쓴 글’ 목록을 확인한다. 재조회 시 원래 주소와 본문/목록의 구성을 함께 비교한다."
     }
   ],
   "omissions_and_exclusions": [
@@ -6607,22 +6669,29 @@
       "evidence_ids": [
         "HP-TEST-176093"
       ]
+    },
+    {
+      "criterion": "R-C05 힙합LE 단일 표본 등록·동일 ID 제목 변경·삭제 확인·동일 주소 및 레슨 목록 재조회",
+      "verdict": "pass",
+      "evidence_ids": [
+        "LE-TEST-33828214"
+      ]
     }
   ],
   "coverage_summary": {
     "operations": 28,
     "operation_coverage": {
-      "부분확인": 26,
-      "미확인": 2
+      "부분확인": 28,
+      "미확인": 0
     },
     "goal_count": 34,
     "conditional_held_count": 8,
     "reused_r02_field_trace_count": 243,
     "r05_native_group_count": 124,
     "structured_field_rules_count": 48,
-    "specific_transitions_count": 49,
-    "external_writes_this_round": 3,
-    "external_writes_basis": "단일 테스트 글에서 확인한 등록·제목 수정·삭제 후 상태 변화 각각 1건. 네트워크 요청 건수와 서버 내부 삭제 상태는 계측하지 않았다."
+    "specific_transitions_count": 52,
+    "external_writes_this_round": 6,
+    "external_writes_basis": "힙합플레이야·힙합LE 테스트 글 각각 1건에서 등록·제목 수정·삭제 후 상태 변화 각 1건. 네트워크 요청 수와 서버 내부 삭제 상태는 계측하지 않았다."
   },
   "live_observations": [
     {
@@ -6658,6 +6727,44 @@
       ],
       "evidence_ids": [
         "HP-TEST-176093"
+      ]
+    },
+    {
+      "id": "LE-TEST-33828214",
+      "platform_id": "PL07",
+      "board_key": "market",
+      "post_number": "33828214",
+      "operating_date": "2026-12-04",
+      "target": "거래·장터 레슨 분류에서 신청을 받지 않는 1:1 보컬 레슨 테스트 글 1건",
+      "authorization": "계정 소유자가 로그인해 둔 브라우저에서 지정한 테스트 글 1건의 등록·수정·삭제를 요청했다. 운영사의 자동화 허용 및 프로젝트 승인 여부는 이 관측에서 검증하지 않았다.",
+      "steps": [
+        {
+          "operation": "register",
+          "control": "거래·장터 → 레슨 → 쓰기 → 제목·본문 작성 → 등록",
+          "observed": "가격·태그·첨부 없이 등록되어 33828214 상세와 거래·장터 목록의 레슨 분류 링크가 표시됐다. 양식에 파일 용량 제한 10.00MB 및 쉼표 태그 구분 안내가 있었다.",
+          "verification": "상세 제목과 신청 불가 안내를 확인하고 목록 링크의 번호·제목과 대조. 추가 등록 없음."
+        },
+        {
+          "operation": "update",
+          "control": "작성자 상세 → 수정 → 제목 끝에 ‘(수정 확인)’ 추가 → 등록",
+          "observed": "동일 번호의 상세 제목과 목록 제목이 바뀌었고, 본문의 신청·예약·상담 불가 안내는 유지됐다.",
+          "verification": "저장 뒤 상세와 목록의 번호·제목 대조."
+        },
+        {
+          "operation": "delete",
+          "control": "작성자 상세 → 삭제 → ‘이 문서를 삭제 하시겠습니까?’ → 삭제",
+          "observed": "확인 화면에 삭제·취소 버튼 및 테스트 글 제목이 있었다. 삭제 버튼을 누르자 https://hiphople.com/index.php?mid=market 목록으로 돌아갔다.",
+          "verification": "삭제 대상의 제목과 번호를 확인한 뒤 한 번만 실행. 상세 접근 종료는 다음 단계에서 대조."
+        },
+        {
+          "operation": "read",
+          "control": "별도 브라우저 탭에서 https://hiphople.com/market/33828214 열기 → 레슨 분류 목록",
+          "observed": "원래 주소가 유지됐지만 본문·제목 대신 거래·장터 목록이 표시됐다. 레슨 분류 목록의 현재 페이지에도 번호·제목이 없었다.",
+          "verification": "원래 주소의 상세 표시 유무와 https://hiphople.com/market/category/27718911에서 대상 링크·제목 유무 대조. 추가 외부 쓰기 없음."
+        }
+      ],
+      "evidence_ids": [
+        "LE-TEST-33828214"
       ]
     }
   ]
