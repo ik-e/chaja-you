@@ -293,6 +293,7 @@ R01이 12/4 15:43에 이번 모의 시험에 한해 크몽 MOCK 제목 허용 �
 - **변경** — `fixtures/platforms/kmong/mock_kmong.py`의 `TITLE_CHARS`에 `:`만 추가했다. 그 밖의 문자 규칙과 길이 10~30자는 그대로다. KM-T02b는 두 제목을 같은 조건(온라인·60분·같은 자동 입력값)으로 끝까지 실행해, 결과 `CONFIRMED`, 접수 1건, 접수된 제목이 입력값과 같은지 확인하도록 바꿨다.
 - **MOCK 결과** — `처음 시작하는 보컬 1:1 레슨`과 `처음 시작하는 보컬 일대일 레슨` 모두 `CONFIRMED`·접수 1건이었고, 접수된 제목이 입력값과 같았다. r05-kmong 단위 시험에 콜론 제목 접수 사례를 추가했고, 허용되지 않는 `!` 제목이 `VALIDATION_FAILED`·접수 0건이 되는 기존 시험도 유지돼 64개가 모두 통과했다(`uv run --locked --python 3.12 python dev.py test r05-kmong`).
 - **기존 오류 처리** — 현재 브랜치에 포함된 이전 화면에서는 KM-T02a PASS, KM-T06은 서버 `FAILED`·`VALIDATION_FAILED`·접수 0건이지만 화면 코드가 없어 기존과 같은 GAP이었다. 별도 작업 트리에서 main `9885e586`(PR #94 병합)의 `web/`를 얹었을 때는 KM-T02a·T02b·T06이 모두 PASS였고, KM-T06 화면 코드는 `VALIDATION_FAILED`였다. 명령은 `... python tests/modules/app/e2e_kmong_scenarios.py KM-T02a KM-T02b KM-T06`이다.
+- **합격 조건 강화(R01 후속 요청)** — R01 요청에 따라 KM-T02b는 두 제목 각각에 대해 단계별로 판정한다. ① 준비: `review.ready`이고 준비값 제목이 입력값과 같다. ② 인증: 로그인 패널이 확인 상태(`data-login-state=ok`)다. ③ 승인: 고정된 승인 원본(`accepted_inputs[goal].prepared_values.title`)이 입력값과 같다. ④ 모의 제출: 접수 정확히 1건. ⑤ 독립 접수 확인: 해당 목표의 `OBSERVATION` 이력 1건, `readback=confirmed`, 계약 관측값 `SUBMITTED`, `observed_title`과 상품 ID가 접수와 같다. ⑥ 결과 `CONFIRMED`. 승인 제목·접수 제목·조회 제목이 모두 같아야 한다. 이전 화면 조합에서 KM-T02a·T02b PASS, KM-T06은 기존과 같은 화면 코드 GAP이었다. main `9885e586` 화면 조합에서는 3개 모두 PASS였다. 강화 전 판정(결과·접수 건수·입력 제목 비교)은 R01 요청 이전 커밋 `5c8c5ba8`에 있다.
 - **실제 플랫폼** — 실제 크몽에서 콜론 제목의 저장·심사 제출 수락 여부는 **미확인**이다. 이 PASS는 MOCK 결과일 뿐 실제 플랫폼 검증이 아니다. 실제 조사 결과에 따라 규칙을 보완한다.
 
 ### R04 작업 브랜치의 미리보기 수정 확인

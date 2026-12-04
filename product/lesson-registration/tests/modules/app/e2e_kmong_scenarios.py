@@ -244,19 +244,46 @@ def t02b(browser, stack, pos):
     for title in ("처음 시작하는 보컬 1:1 레슨", "처음 시작하는 보컬 일대일 레슨"):
         page = new_page(browser, stack, [])
         try:
-            before = stack.site.submissions
-            old = {r["id"] for group in stack.site.receipts.values() for r in group}
-            reach_review(page, stack, pos, title=title)
-            approve_submit(page)
-            ended = wait_ended()
-            new = [r for group in stack.site.receipts.values() for r in group if r["id"] not in old]
-            got = new[0]["values"]["title"] if len(new) == 1 else None
-            ok = (ended.get("result") == "CONFIRMED" and stack.site.submissions - before == 1 and got == title)
-            results.append((ok, f"{title!r}: result={ended.get('result')} submitted={stack.site.submissions - before} "
-                                f"receipt_title={got!r}"))
+            results.append(t02b_one_title(page, stack, pos, title))
         finally:
             page.context.close()
     return verdict(all(ok for ok, _ in results), " | ".join(note for _, note in results) + " | MOCK only")
+
+
+def t02b_one_title(page, stack, pos, title):
+    """Preparation, login, approval, exactly one MOCK submission and the independent receipt readback, for one title."""
+    before = stack.site.submissions
+    old = {r["id"] for group in stack.site.receipts.values() for r in group}
+    reach_review(page, stack, pos, title=title)  # reaching review requires prepared values and a verified login
+    work_id, _ = latest_goal()
+    status, work = api(stack, "GET", f"/v1/works/{work_id}")
+    goal, = work["goals"] if status == 200 else ({"item": {}, "review": {}},)
+    goal_id = goal["item"].get("goal_id")
+    selection = db("SELECT selection FROM works WHERE work_id=%s", (work_id,))[0][0]
+    prepared_title = next((g["prep"]["prepared"].get("title") for g in selection["goals"] if g["goal_id"] == goal_id), None)
+    prepared = bool(goal["review"].get("ready")) and prepared_title == title
+    login = page.evaluate("!!document.querySelector('[data-panel=\"login\"] [data-login-state=\"ok\"]')")
+    approve_submit(page)
+    ended = wait_ended()
+    frozen = db("SELECT accepted_inputs FROM works WHERE work_id=%s", (work_id,))[0][0] or {}
+    approved_title = (frozen.get(goal_id) or {}).get("prepared_values", {}).get("title")
+    new = [r for group in stack.site.receipts.values() for r in group if r["id"] not in old]
+    receipt_title = new[0]["values"]["title"] if len(new) == 1 else None
+    observed = db("SELECT facts FROM history WHERE owner_ref=%s AND record_kind='OBSERVATION' "
+                  "AND scope->>'work_id'=%s AND scope->>'goal_id'=%s", (OWNER, work_id, goal_id))
+    # The host stores the readback beside the contract view: facts = {"view": ..., "observation": {...}}.
+    readback = observed[0][0].get("observation", {}) if len(observed) == 1 else {}
+    shown = observed[0][0].get("view", {}).get("observation", {}).get("value") if len(observed) == 1 else None
+    readback_title, readback_product = readback.get("observed_title"), readback.get("product_id")
+    sent = stack.site.submissions - before
+    ok = (prepared and login and approved_title == title and sent == 1 and len(new) == 1
+          and receipt_title == approved_title and readback_title == approved_title
+          and readback.get("readback") == "confirmed" and shown == "SUBMITTED"
+          and readback_product == new[0]["product_id"] and ended.get("result") == "CONFIRMED")
+    return ok, (f"{title!r}: prepared={prepared} login_ok={login} approved_title={approved_title!r} submitted={sent} "
+                f"receipt_title={receipt_title!r} readback_records={len(observed)} readback_title={readback_title!r} "
+                f"readback_product_match={bool(new) and readback_product == new[0]['product_id']} "
+                f"result={ended.get('result')}")
 
 
 @scenario("KM-T04a", "login not completed: finish does not verify, review stays locked, nothing submitted")
