@@ -3,6 +3,8 @@
 Not the real Kmong. Field names, limits and option lists follow the pinned mock profile
 ``kmong.service_listing.mock.v2`` and its fixture_rules; the title character rule follows
 R05's manual observation of the registration form (TASK-045) and is a mock assumption.
+The colon was added by R01's 12/4 15:43 decision (edit-screen allowed-character hint); whether the
+real Kmong accepts it on save and review submission is still unverified.
 
 The site intentionally does NOT block duplicate submissions; it only counts them, so tests
 can prove the adapter/gateway prevent duplicates. Faults are configured in-process only.
@@ -33,7 +35,7 @@ MINUTES = tuple(range(30, 541, 15))
 SESSIONS = (4,)
 PERIODS = ("month",)
 IMAGE_SIZE = (652, 488)
-TITLE_CHARS = re.compile(r"^[0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ +\-#/.()]+$")
+TITLE_CHARS = re.compile(r"^[0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ +\-#/.():]+$")
 SLOT_RE = re.compile(r"^[A-Za-z0-9._-]{1,128}$")
 DRAFT_RE = re.compile(r"^d-[0-9a-f]{16}$")
 MAX_BODY = 12 * 1024 * 1024

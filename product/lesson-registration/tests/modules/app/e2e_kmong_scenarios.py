@@ -236,17 +236,27 @@ def t02a(browser, stack, pos):
     return verdict(kept and hint and blocked, f"kept={kept} hint={hint} login_locked={blocked}")
 
 
-@scenario("KM-T02b", "title rule alignment: preparation passes a colon that the current MOCK form rejects")
+@scenario("KM-T02b", "title rule alignment: '1:1' and '일대일' both reach one MOCK receipt under the same conditions")
 def t02b(browser, stack, pos):
-    page = new_page(browser, stack, [])
-    to_plan(page, "처음 시작하는 보컬 1:1 레슨")
-    confirm_plan(page, "60")
-    time.sleep(6)
-    still_locked = locked(page, "login")
-    if still_locked:
-        return verdict(True, "blocked at preparation")
-    return ("GAP", "The colon passes preparation and opens the login step. The current MOCK form blocks "
-                   "the colon, while R05's observed live UI lists it as allowed. Align the title rule before closing the gap.")
+    # R01 12/4 15:43: the MOCK title list allows ':'. This is a MOCK result only; the real Kmong's
+    # acceptance of a colon on save and review submission is still unverified.
+    results = []
+    for title in ("처음 시작하는 보컬 1:1 레슨", "처음 시작하는 보컬 일대일 레슨"):
+        page = new_page(browser, stack, [])
+        try:
+            before = stack.site.submissions
+            old = {r["id"] for group in stack.site.receipts.values() for r in group}
+            reach_review(page, stack, pos, title=title)
+            approve_submit(page)
+            ended = wait_ended()
+            new = [r for group in stack.site.receipts.values() for r in group if r["id"] not in old]
+            got = new[0]["values"]["title"] if len(new) == 1 else None
+            ok = (ended.get("result") == "CONFIRMED" and stack.site.submissions - before == 1 and got == title)
+            results.append((ok, f"{title!r}: result={ended.get('result')} submitted={stack.site.submissions - before} "
+                                f"receipt_title={got!r}"))
+        finally:
+            page.context.close()
+    return verdict(all(ok for ok, _ in results), " | ".join(note for _, note in results) + " | MOCK only")
 
 
 @scenario("KM-T04a", "login not completed: finish does not verify, review stays locked, nothing submitted")

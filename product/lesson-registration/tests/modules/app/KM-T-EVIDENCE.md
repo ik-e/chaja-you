@@ -89,7 +89,7 @@ R03의 실제 HTTP 흐름과 PostgreSQL에서 확인한다. R02가 추천한 방
 |---|---|---|
 | KM-T01 | PASS | 화면 → R03 → R02 → R05 Viewer·Runtime·Adapter → 합성 크몽 → 독립 조회 → 화면 확정 표시, 제출 1건, 재조회가 실행을 늘리지 않음, 승인값 고정, 이력에 관측·판정·시도·수락 |
 | KM-T02a | PASS | 50분은 승인 전에 차단, 입력값 유지, 회당 시간 칸 옆 안내, 로그인 잠금 |
-| KM-T02b | **GAP** | 제목의 콜론(`1:1`)을 R02 준비가 통과시켰고 합성 크몽은 실행 단계에서 거절했다. 실제 화면 관찰과 MOCK 규칙의 차이를 대조한 뒤 재실행한다. |
+| KM-T02b | **GAP → PASS(MOCK)** | 처음에는 제목의 콜론(`1:1`)을 R02 준비가 통과시켰고 합성 크몽은 실행 단계에서 거절했다. R01 15:43 결정으로 MOCK 허용 목록에 `:`를 추가한 뒤 `1:1`·`일대일` 모두 통과했다. 실제 크몽 수락은 미확인. [재시험](#km-t02b-mock-제목-콜론-허용-후-재시험) |
 | KM-T03 | R03 시험 인용 | 편집본·최신본·반영본 분리와 영수증 계약: `test_lessons`, `test_works`, `test_accept`, `test_result`. 같은 키 동시 최신본 확정은 3방식×25회×8호출자를 7번 실행해 525회 중복 개정·영수증 0건 |
 | KM-T04a | PASS | 사람이 로그인을 하지 않고 완료를 누르면 인증이 확인되지 않고 미리보기가 잠기며 제출 0건 |
 | KM-T04b | PASS | 로그인 뒤 접근을 철회하면 실행이 보류(`AUTH_REQUIRED`)되어 제출 0건, 다른 소유자의 조회는 404 |
@@ -285,6 +285,15 @@ R03 담당 범위인 준비 Adapter와 승인 처리에 차단을 적용했다. 
 - **결과** — 권리 미확인 상태에서는 수락 목표 0건, `ACCEPTANCE`·`ATTEMPT` 이력 0건이며, 입력한 준비값은 그대로 유지된다. 확인된 이미지로 다시 답하면 새 검토 기준이 생성되고 수락 1건이 된다. 실행 Adapter의 `rights_unknown` 검사는 마지막 방어로 유지한다.
 - **시험** — 제품 경로에서 `uv run --locked --python 3.12 --group app --with 'psycopg[binary]==3.2.10' --with jsonschema python tests/modules/app/postgres/test_r02_adapter.py`를 실행해 21개가 통과했다. 새 시험은 `test_unconfirmed_image_rights_block_acceptance_until_reprepared`와 `test_previously_ready_image_with_unconfirmed_rights_cannot_be_accepted`다. `postgres/run_all.py`로 전체 PostgreSQL 20개 모듈, 364개 시험이 모두 통과했다.
 - **남은 것** — R04의 이미지 칸 사유 표시와 R02 준비 규칙의 직접 반환 여부는 공유 후 확인한다. 브라우저 재시험은 하지 않았다.
+
+### KM-T02b MOCK 제목 콜론 허용 후 재시험
+
+R01이 12/4 15:43에 이번 모의 시험에 한해 크몽 MOCK 제목 허용 목록에 콜론을 추가하라고 결정했다. R03은 실제 저장·심사 제출 수락이 확인되지 않았다는 이유로 비동의했으며, 이 의견은 기록으로 남긴다. 공통 준비 단계의 제목 규칙은 바꾸지 않았다.
+
+- **변경** — `fixtures/platforms/kmong/mock_kmong.py`의 `TITLE_CHARS`에 `:`만 추가했다. 그 밖의 문자 규칙과 길이 10~30자는 그대로다. KM-T02b는 두 제목을 같은 조건(온라인·60분·같은 자동 입력값)으로 끝까지 실행해, 결과 `CONFIRMED`, 접수 1건, 접수된 제목이 입력값과 같은지 확인하도록 바꿨다.
+- **MOCK 결과** — `처음 시작하는 보컬 1:1 레슨`과 `처음 시작하는 보컬 일대일 레슨` 모두 `CONFIRMED`·접수 1건이었고, 접수된 제목이 입력값과 같았다. r05-kmong 단위 시험에 콜론 제목 접수 사례를 추가했고, 허용되지 않는 `!` 제목이 `VALIDATION_FAILED`·접수 0건이 되는 기존 시험도 유지돼 64개가 모두 통과했다(`uv run --locked --python 3.12 python dev.py test r05-kmong`).
+- **기존 오류 처리** — 현재 브랜치에 포함된 이전 화면에서는 KM-T02a PASS, KM-T06은 서버 `FAILED`·`VALIDATION_FAILED`·접수 0건이지만 화면 코드가 없어 기존과 같은 GAP이었다. 별도 작업 트리에서 main `9885e586`(PR #94 병합)의 `web/`를 얹었을 때는 KM-T02a·T02b·T06이 모두 PASS였고, KM-T06 화면 코드는 `VALIDATION_FAILED`였다. 명령은 `... python tests/modules/app/e2e_kmong_scenarios.py KM-T02a KM-T02b KM-T06`이다.
+- **실제 플랫폼** — 실제 크몽에서 콜론 제목의 저장·심사 제출 수락 여부는 **미확인**이다. 이 PASS는 MOCK 결과일 뿐 실제 플랫폼 검증이 아니다. 실제 조사 결과에 따라 규칙을 보완한다.
 
 ### R04 작업 브랜치의 미리보기 수정 확인
 

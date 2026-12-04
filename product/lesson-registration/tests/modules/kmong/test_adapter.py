@@ -151,6 +151,17 @@ class OnlyRegisteredOperations(MockCase):
         self.assertEqual(self.site.submissions, 0)
         self.assert_contract(report, store)
 
+    def test_colon_title_is_accepted_by_the_mock_only(self):
+        # R01 12/4 15:43: MOCK title list allows ':'; real Kmong save/submit acceptance is unverified.
+        acc = s.base_accepted()
+        acc["scope"]["values"]["title"] = "처음 시작하는 보컬 1:1 레슨"
+        _, store, report = self.run_flow(self.ctx(acc))
+        self.assertNotIn("error", report, report.get("error"))
+        self.assert_contract(report, store)
+        receipt = self.site.receipts[("mock-account-kmong", "mock-slot-kmong")][0]
+        self.assertEqual(receipt["values"]["title"], "처음 시작하는 보컬 1:1 레슨")
+        self.assertEqual(self.site.submissions, 1)
+
 
 class ConnectionBinding(MockCase):
     def test_not_signed_in(self):
