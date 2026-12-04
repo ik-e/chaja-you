@@ -127,6 +127,41 @@ class WorkContextTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "application evidence"):
             wc.task_context("TASK-060", cfg, self.state, self.resolved, check=True)
 
+    def test_external_signals_are_optional_for_each_active_task(self):
+        source = "external_environment_signals"
+        for task in self.state["active_task_ids"]:
+            with self.subTest(task=task):
+                default = wc.task_context(task, self.cfg, self.state, self.resolved, check=True)
+                required = {r["id"] for r in default["common_required"] + default["task_required"]}
+                self.assertNotIn(source, required)
+                self.assertEqual(default["selected_optional"], [])
+                self.assertTrue(any(source in g["ids"] and g.get("required_when")
+                                    for g in default["optional_triggers"]))
+                selected = wc.task_context(task, self.cfg, self.state, self.resolved, select=[source])
+                self.assertEqual([r["id"] for r in selected["selected_optional"]], [source])
+                self.assertEqual(selected["selected_optional"][0]["read_scope"], "declared_sections")
+
+    def test_external_signals_cannot_be_default_authority(self):
+        source = self.resolved["external_environment_signals"]
+        self.assertEqual(source["role"], "EXTERNAL_EVIDENCE")
+        with self.assertRaisesRegex(ValueError, "unapproved default role"):
+            wc.validate_default(source)
+        wc.verify_source(source, check_pin=True)
+        self.assertIn("HRESP-20261204-05", self.cfg["policy"]["execution_authority"])
+
+    def test_external_signals_extract_preserves_counterevidence_and_limits(self):
+        result = wc.extract_sections(self.resolved["external_environment_signals"])
+        self.assertEqual(set(result), {"checked_on", "sources", "observations", "assessment",
+                                      "revisit_triggers", "verification"})
+        ids = {x["id"] for x in result["sources"]}
+        directions = {x["direction"] for x in result["observations"]}
+        self.assertIn("POSITIVE", directions)
+        self.assertIn("COUNTER_SIGNAL", directions)
+        self.assertTrue(all(set(x["source_ids"]) <= ids and x["not_proven"]
+                            for x in result["observations"]))
+        self.assertTrue(result["assessment"]["not_authority"])
+        self.assertTrue(result["revisit_triggers"])
+
     def test_missing_extraction_sections_do_not_fall_back(self):
         row = copy.deepcopy(self.resolved["structures"])
         row["sections"] = ["not_a_real_section"]

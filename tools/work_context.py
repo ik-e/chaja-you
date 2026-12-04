@@ -72,7 +72,8 @@ def resolve_registry():
     maps = {"archive": unique_map(archive["archive"], "source_path"),
             "state": unique_map(state["reference_navigation"]["sources"], "role"),
             "placement": unique_map(placement["working"], "path"),
-            "catalog": unique_map(placement["common_catalog"], "id")}
+            "catalog": unique_map(placement["common_catalog"], "id"),
+            "evidence": unique_map(state.get("external_evidence_refs", []), "id")}
     need(maps["state"]["common_design"]["commit"] == cfg["baseline"]["common"]
          and maps["state"]["detail_review"]["commit"] == cfg["baseline"]["review"]
          and maps["state"]["development"]["commit"] == cfg["baseline"]["dev"],
@@ -93,6 +94,12 @@ def resolve_registry():
         ref, blob = row.get("ref", row.get("commit")), row["blob"]
         safe_path(path)
         safe_path(local_path)
+        if kind == "evidence":
+            # Dated external observations are pinned optional context, never authority.
+            need(row["role"] == "EXTERNAL_EVIDENCE"
+                 and path.startswith("docs/artifacts/research/")
+                 and path.endswith(".json") and bool(spec.get("sections")),
+                 f"invalid external evidence source: {source_id}")
         if kind == "archive":
             need(row["role"] == "HISTORY" and local_path.startswith("docs/archive/"),
                  f"invalid archive source: {source_id}")
