@@ -118,7 +118,7 @@ def new_page(browser, stack, trace):
     page.on("response", lambda r: trace.append(("res", r.status, r.url)) if "/v1/" in r.url else None)
     page.goto(stack.origin + f"/?owner={OWNER}&api={stack.origin}")
     page.wait_for_selector("#start")
-    page.wait_for_function("!!document.body.dataset.mode")
+    base.wait_screen_ready(page)
     return page
 
 
@@ -371,23 +371,23 @@ def t06(browser, stack, pos):
         approve_submit(page)
         ended = wait_ended()
         text = result_text(page)
+        reason_box = page.locator(T + "[data-reason-code]").first
+        screen_reason = reason_box.get_attribute("data-reason-code") if reason_box.is_visible() else None
     finally:
         stack.site.faults.clear()
-    work_id, goal = latest_goal()
+    work_id, _ = latest_goal()
     history = api(stack, "GET", f"/v1/works/{work_id}/history?limit=20")[1] or {"items": []}
-    reasons = [i.get("reason_code") for i in history["items"] if i["record_kind"] in ("JUDGMENT", "EFFECT") and i.get("reason_code")]
+    reasons = [i["reason_code"] for i in history["items"]
+               if i["record_kind"] == "JUDGMENT" and i.get("reason_code")]
     not_success = ended.get("result") != "CONFIRMED" and "크몽 심사 접수를 확인했습니다" not in text
     no_submit = stack.site.submissions == before
-    screen_cause = any(w in text for w in ("거절", "거부", "반려", "VALIDATION_FAILED"))
     note = (f"result={ended.get('result')} submitted={stack.site.submissions - before} history_reason={reasons} "
-            f"screen_shows_cause={screen_cause} screen_says='{text[text.find('제출 실행'):][:90]}'")
+            f"screen_reason_code={screen_reason!r}")
     proven = ended.get("result") == "FAILED" and "VALIDATION_FAILED" in reasons
-    if not_success and no_submit and proven and screen_cause:
-        return verdict(True, note)
     if not_success and no_submit and proven:
-        return ("GAP", note + " | R03 now proves the failure (FAILED, cause VALIDATION_FAILED in the history item's "
-                "reason_code) but the screen does not show the cause: it reads judgment.reason, which the contract "
-                "does not have. Owner: R04 (read reason_code of the JUDGMENT history item).")
+        if not screen_reason:
+            return ("GAP", note + " | The history records the refusal; the screen has no visible reason code.")
+        return verdict(screen_reason == "VALIDATION_FAILED", note)
     return verdict(False, note)
 
 

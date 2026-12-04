@@ -49,6 +49,15 @@ def free_port():
         return sock.getsockname()[1]
 
 
+def wait_screen_ready(page):
+    main_script = (ROOT / "web" / "js" / "main.js").read_text(encoding="utf-8")
+    if "document.body.dataset.booted" in main_script:
+        page.wait_for_function('document.body.dataset.booted === "1"')
+    else:
+        # Older screens have no bootstrap-completed marker.
+        page.wait_for_function("!!document.body.dataset.mode")
+
+
 def step(name, ok, detail=""):
     STEPS.append((name, ok, detail))
     print(("ok   " if ok else "FAIL ") + name + (f"  [{detail}]" if detail else ""), flush=True)
@@ -152,7 +161,7 @@ def flow(page, origin, site, pos):
                      '[data-panel="result"] ', "#modal-root ")
     page.goto(origin + f"/?owner={OWNER}&api={origin}")  # the screen defaults to :8000; this server may use any port
     page.wait_for_selector("#start")
-    page.wait_for_function("!!document.body.dataset.mode")
+    wait_screen_ready(page)
     step("0 the screen opens from the server's own address in live mode",
          page.evaluate("document.body.dataset.mode") == "live", origin)
     step("0 the owner cookie for the Viewer socket is set but unreadable by page script",

@@ -364,7 +364,8 @@ class PgResult:
             conn.execute("UPDATE works SET current_state=%s,updated_at=CURRENT_TIMESTAMP WHERE work_id=%s",
                          (Jsonb(state), work_id))
             write_history(conn, owner, "JUDGMENT", work_id, goal_id,
-                          {"source": _SOURCE, "judgment": {"verdict": "NOT_REACHED"}}, proofs=[action])
+                          {"source": _SOURCE, "reason_code": reason_code,
+                           "judgment": {"verdict": "NOT_REACHED"}}, proofs=[action])
             if head["lesson_id"] is not None:
                 settle_lesson(conn, owner, head["lesson_id"])
             return {"goal_id": goal_id, "status": "ENDED", "verdict": "NOT_REACHED"}
