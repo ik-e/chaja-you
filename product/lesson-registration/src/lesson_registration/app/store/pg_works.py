@@ -562,6 +562,7 @@ class PgWorks:
                 frozen[goal["goal_id"]] = {
                     "intent": goal["intent"], "rule_ref": prep["rule_ref"], "answers": prep["answers"],
                     "values": prep["review"]["values"], "effects": prep["review"]["effects"],
+                    **({"provenance": prep["review"]["provenance"]} if "provenance" in prep["review"] else {}),
                     "prepared_values": prep.get("prepared"),
                     "consents": prep["review"]["consents"], "latest_revision": prep["latest_revision"],
                     "scope_digest": scope_digest(work_id, row["environment"], goal),

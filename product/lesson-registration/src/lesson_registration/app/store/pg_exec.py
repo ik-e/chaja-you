@@ -57,9 +57,8 @@ class PgExecution:
             if not isinstance(report, dict) or report.get("outcome") not in _OUTCOMES:
                 report = {"attempted": False, "outcome": "UNKNOWN"}
         except Exception as exc:  # the attempt may have reached the platform: never assume it did not
-            # Only the kind and a short message reach the server log (never the request, its values or any grant).
-            logging.getLogger(__name__).warning("goal %s: executor raised %s: %s", goal_id, type(exc).__name__,
-                                                str(exc)[:200])
+            # Provider exception messages can contain request values or credentials.
+            logging.getLogger(__name__).warning("goal %s: executor raised %s", goal_id, type(exc).__name__)
             report = {"attempted": False, "outcome": "UNKNOWN"}
         self._record(owner, work_id, goal_id, claim["request"]["attempt_id"], report)
         return {"goal_id": goal_id, "status": "EXECUTED", "outcome": report["outcome"]}

@@ -177,7 +177,9 @@ class R02AdapterTests(unittest.TestCase):
     def test_ready_values_bind_into_the_approval_and_are_frozen(self):
         works = self.works(PreparationProvider(contract.catalog(), NoModel()))
         work_id, goal = self.create(works)
-        goal = self.answer(works, work_id, goal, self.values)
+        values = copy.deepcopy(self.values)
+        values["packages"].reverse()
+        goal = self.answer(works, work_id, goal, values)
         self.assertEqual(goal["issues"], [])
         review = goal["review"]
         self.assertTrue(review["ready"] and review["eligible"])
@@ -187,10 +189,25 @@ class R02AdapterTests(unittest.TestCase):
         requirements = {r["field_key"]: r for r in review["field_requirements"]}
         self.assertEqual(requirements["platform.packages"]["path"], "/packages")
         self.assertEqual(list(requirements), ["platform.packages"])  # only keys the closed v0.3 enum has
+        package_review, = review["values"]
+        self.assertEqual(review["provenance"], {
+            "platform.packages": [{"source": "WORK", "source_path": "/platform.packages"}],
+        })
+        self.assertEqual((package_review["field_key"], package_review["path"], package_review["presence"]),
+                         ("platform.packages", "/packages", "VALUE"))
+        self.assertEqual([p["key"] for p in package_review["value"]], [p["tier"] for p in values["packages"]])
+        for source, preview in zip(values["packages"], package_review["value"], strict=True):
+            self.assertEqual(preview, {
+                "key": source["tier"], "title": source["title"], "description": source["description"],
+                "price": {"amount": source["amount_vat_included_krw"], "currency": "KRW", "basis": "PACKAGE",
+                          "tax": "INCLUDED", "sessions": source["sessions"],
+                          "minutes_per_session": source["minutes_per_session"]},
+                "work_days": source["work_days"], "revision_count": source["revision_count"],
+            })
         self.check("WorkView", works.get_work(self.owner, work_id))
         basis = review["basis"]
         # changing one reviewed value changes the information digest: the old approval no longer applies
-        changed = copy.deepcopy(self.values)
+        changed = copy.deepcopy(values)
         changed["packages"][0]["amount_vat_included_krw"] += 10000
         regen, _ = works.edit_work(self.owner, work_id, {
             "expected_selection_change_no": 2, "request_key": self.key(), "edits": [
@@ -213,6 +230,8 @@ class R02AdapterTests(unittest.TestCase):
             frozen = conn.execute("SELECT accepted_inputs FROM works WHERE work_id=%s", (work_id,)
                                   ).fetchone()["accepted_inputs"][goal["item"]["goal_id"]]
         self.assertEqual(frozen["prepared_values"]["packages"], changed["packages"])  # exactly what was approved
+        self.assertEqual(frozen["values"], newer["review"]["values"])
+        self.assertEqual(frozen["provenance"], newer["review"]["provenance"])
 
     def test_field_key_follows_the_top_level_field_and_detail_stays_in_field_path(self):
         """R02 (IF-03 compare) asked for /region -> platform.region, but v0.3's closed field_key enum has no such key:

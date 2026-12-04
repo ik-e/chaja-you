@@ -11,8 +11,8 @@ R03 builds R02's PrepareInput from what it owns and maps R02's result back; it n
     when that key exists in the v0.3 catalog: PreparationIssue.field_key is a closed enum, so a key the catalog lacks
     (today platform.region) cannot be sent and the issue carries field_path alone until the catalog adds it.
     The detailed position always stays in ``field_path``.
-  - R02's typed values are kept with the goal as ``prepared_values`` (not shown as v0.3 PlannedValue, whose value
-    catalogs differ), bound into the approval's information digest and frozen at acceptance.
+  - ready packages are projected into the v0.3 review in the provider's order.
+    The full typed values, including package periods, are bound into the information digest and frozen at acceptance.
 """
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -34,6 +34,30 @@ _FAILURE = {"MODEL_UNAVAILABLE": "MODEL_UNAVAILABLE", "INVALID_REQUEST": "RUNTIM
 def _digest(value):
     raw = json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     return sha256(raw.encode("utf-8")).hexdigest()
+
+
+def _review_packages(packages):
+    return {
+        "field_key": "platform.packages", "path": "/packages", "presence": "VALUE",
+        "value": [
+            {
+                "key": package["tier"],
+                "title": package["title"],
+                "description": package["description"],
+                "price": {
+                    "amount": package["amount_vat_included_krw"],
+                    "currency": "KRW",
+                    "basis": "PACKAGE",
+                    "tax": "INCLUDED",
+                    "sessions": package["sessions"],
+                    "minutes_per_session": package["minutes_per_session"],
+                },
+                "work_days": package["work_days"],
+                "revision_count": package["revision_count"],
+            }
+            for package in packages
+        ],
+    }
 
 
 class R02PreparationAdapter:
@@ -91,9 +115,17 @@ class R02PreparationAdapter:
         key_map = self._key_map(profile)
         issues = [self._issue(i, key_map) for i in result["issues"]]
         ready = bool(result["ready"]) and not any(i["blocking"] for i in issues)
+        packages = result["values"].get("packages")
+        package_answer = request["answers"].get("platform.packages", {})
         review = {"information_required": rule["information_required"], "scope_approval_required": True,
                   "ready": ready, "eligible": ready, "values": [], "effects": [], "shared_impact": [],
                   "consents": [], "preview_kind": "EXPECTED", "rule_ref": rule["rule_ref"]}
+        # The current R02 provider requires an explicit answer for composite packages.
+        if ready and packages and package_answer.get("presence") == "VALUE" and package_answer.get("value") == packages:
+            review["values"] = [_review_packages(packages)]
+            review["provenance"] = {
+                "platform.packages": [{"source": "WORK", "source_path": "/platform.packages"}],
+            }
         if rule["information_required"] and ready and latest is not None:
             review["field_requirements"] = self._requirements(profile, key_map)
             review["latest_basis"] = {

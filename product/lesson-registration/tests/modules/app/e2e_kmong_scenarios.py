@@ -231,7 +231,7 @@ def t02a(browser, stack, pos):
     return verdict(kept and hint and blocked, f"kept={kept} hint={hint} login_locked={blocked}")
 
 
-@scenario("KM-T02b", "title the platform rejects (colon): blocked at preparation, before approval or execution")
+@scenario("KM-T02b", "title rule alignment: preparation passes a colon that the current MOCK form rejects")
 def t02b(browser, stack, pos):
     page = new_page(browser, stack, [])
     to_plan(page, "처음 시작하는 보컬 1:1 레슨")
@@ -240,9 +240,8 @@ def t02b(browser, stack, pos):
     still_locked = locked(page, "login")
     if still_locked:
         return verdict(True, "blocked at preparation")
-    return ("GAP", "R02's profile has no title character rule, so the colon passes preparation and the screen opens the login "
-                   "step; Kmong's form rejects it at execution (VALIDATION_FAILED: title). Owner: R02 (profile and "
-                   "preparation check) and R04 (sample title).")
+    return ("GAP", "The colon passes preparation and opens the login step. The current MOCK form blocks "
+                   "the colon, while R05's observed live UI lists it as allowed. Align the title rule before closing the gap.")
 
 
 @scenario("KM-T04a", "login not completed: finish does not verify, review stays locked, nothing submitted")
@@ -288,20 +287,33 @@ def t05(browser, stack, pos):
     page = new_page(browser, stack, trace)
     before = stack.site.submissions
     reach_review(page, stack, pos)
+    work_id, _ = latest_goal()
+    status, work = api(stack, "GET", f"/v1/works/{work_id}")
+    assert status == 200, "GET work before approval failed"
+    goal, = work["goals"]
+    goal_id, review = goal["item"]["goal_id"], goal["review"]
+    package_preview = next(v for v in review["values"] if v["field_key"] == "platform.packages")["value"]
     approve_submit(page)
     ended = wait_ended()
-    work_id, goal = latest_goal()
     frozen = db("SELECT accepted_inputs FROM works WHERE work_id=%s", (work_id,))[0][0]
-    prepared = next(iter(frozen.values()))["prepared_values"]
+    approval = frozen[goal_id]
+    prepared = approval["prepared_values"]
     receipts = [r for rs in stack.site.receipts.values() for r in rs][-1]["values"]
     same_title = receipts.get("title") == prepared["title"] == TITLE
-    same_pack = [p.get("minutes_per_session") for p in receipts.get("packages", [])][:1] == \
-        [prepared["packages"][0]["minutes_per_session"]]
+    same_pack = {p["tier"]: p for p in receipts["packages"]} == {p["tier"]: p for p in prepared["packages"]}
+    same_preview = approval["values"] == review["values"] and [
+        (p["key"], p["price"]["amount"], p["price"]["sessions"], p["price"]["minutes_per_session"])
+        for p in package_preview
+    ] == [
+        (p["tier"], p["amount_vat_included_krw"], p["sessions"], p["minutes_per_session"])
+        for p in prepared["packages"]
+    ]
     status, body = api(stack, "PATCH", f"/v1/works/{work_id}", body={
         "expected_selection_change_no": 99, "request_key": "t05-edit", "edits": []})
-    return verdict(stack.site.submissions - before == 1 and same_title and same_pack and ended.get("result") == "CONFIRMED"
+    return verdict(stack.site.submissions - before == 1 and same_title and same_pack and same_preview
+                   and ended.get("result") == "CONFIRMED"
                    and status in (400, 409), f"submitted={stack.site.submissions - before} title_equal={same_title} "
-                   f"packages_equal={same_pack} edit_after_accept_http={status}")
+                   f"packages_equal={same_pack} preview_equal={same_preview} edit_after_accept_http={status}")
 
 
 @scenario("KM-T06", "explicit external rejection: not shown as success; cause visible")

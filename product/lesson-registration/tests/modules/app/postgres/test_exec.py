@@ -51,7 +51,7 @@ class Executor:
         if self.gate is not None:
             self.gate.wait(5)
         if self.fail:
-            raise RuntimeError("provider exploded")
+            raise RuntimeError("provider failed with synthetic-grant-and-input")
         return {"attempted": True, "outcome": "RETURNED", "evidence_ref": "ev-1"}
 
 
@@ -310,7 +310,11 @@ class ExecTests(unittest.TestCase):
         work_id, g, _ = self.verified_work()
         self.accept(work_id, g)
         self.executor.fail = True
-        out = self.exec.dispatch(self.owner, work_id)
+        with self.assertLogs("lesson_registration.app.store.pg_exec", level="WARNING") as logs:
+            out = self.exec.dispatch(self.owner, work_id)
+        self.assertEqual(logs.output, [
+            f"WARNING:lesson_registration.app.store.pg_exec:goal {g['item']['goal_id']}: executor raised RuntimeError"
+        ])
         self.assertEqual(out[0]["outcome"], "UNKNOWN")
         state = self.state(work_id)[g["item"]["goal_id"]]
         self.assertEqual((state["phase"], state["effects"][0]["attempt"], state["effects"][0]["result"]),
