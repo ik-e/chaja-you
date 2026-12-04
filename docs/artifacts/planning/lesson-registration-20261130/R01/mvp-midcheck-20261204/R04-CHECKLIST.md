@@ -13,7 +13,7 @@ R01 · 2026-12-04 · TASK-058/060/061/062/063 연계. **독립 정적 점검표�
 
 - main/R04: [`9885e586`](https://github.com/ik-e/chaja-you/commit/9885e58633fde623e7a3bd71bbfde38675b2c475) / R03 참조: [`87c52653`](https://github.com/ik-e/chaja-you/commit/87c526537f286eb91785bba7c7c05fe447e8c82b). 서로 다른 스냅샷, 조립 완료 후보 아님.
 - 기준: [G-KM-01·CD/KM-T](https://github.com/ik-e/chaja-you/blob/9885e58633fde623e7a3bd71bbfde38675b2c475/docs/human/responses/HRESP-20261203-03_kmong-first-registration-work-order.md) · [로컬/검증](https://github.com/ik-e/chaja-you/blob/9885e58633fde623e7a3bd71bbfde38675b2c475/docs/human/responses/HRESP-20261204-04_local-completion-and-verification.md) · [승인값 정합성](https://github.com/ik-e/chaja-you/blob/9885e58633fde623e7a3bd71bbfde38675b2c475/docs/human/responses/HRESP-20261204-03_kmong-independent-verification-and-review-values.md) · [48 스토리 및 추적](https://github.com/ik-e/chaja-you/blob/9885e58633fde623e7a3bd71bbfde38675b2c475/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/trace-v03.json) · [RB-03 계약](https://github.com/ik-e/chaja-you/blob/9885e58633fde623e7a3bd71bbfde38675b2c475/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/contract-v03.json) · [기존 28 장면](https://github.com/ik-e/chaja-you/blob/9885e58633fde623e7a3bd71bbfde38675b2c475/docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/R04-INTERACTION-CHECKLIST.md).
-- 정상: 기존 합성 fixture의 일대일 제목·월4회·60분·총20만·합성 이미지. 온라인/오프라인, 3요금제 변형은 기존 fixture 활용. T02b는 두 제목 각각 1회 제출+독립 확인. 실제 판매 데이터 사용 금지.
+- 정상: 기존 합성 fixture의 일대일 제목·STANDARD 월4회·60분·총20만·합성 이미지. **현행 profile은 STANDARD·DELUXE·PREMIUM 세 등급이 필요하므로 나머지 등급도 기존 유효값 그대로 유지한다.** 단일/이중 tier는 별도 검증 profile 필요. 온라인/오프라인 사례는 기존 fixture 활용. T02b는 두 제목 각각 1회 제출+독립 확인. 실제 판매 데이터 사용 금지.
 - 기존 실행 명령: `uv run --locked --python 3.12 python dev.py test r04-web`; `ego-browser nodejs < web/dev/e2e-walkthrough.mjs`(시연 분기 표시); R03 체크아웃에 R04 web 적용 후 `uv run --locked --python 3.12 --group app --group remote --group verification --with jsonschema python web/dev/run_r03_harness_macos.py first|scenarios|f3`(기존 R04 macOS 래퍼의 선택 인자, 한 번에 하나). [R04 README](https://github.com/ik-e/chaja-you/blob/9885e58633fde623e7a3bd71bbfde38675b2c475/product/lesson-registration/web/README.md)와 [R03 시험 기록](https://github.com/ik-e/chaja-you/blob/87c526537f286eb91785bba7c7c05fe447e8c82b/product/lesson-registration/tests/modules/app/KM-T-EVIDENCE.md) 우선. 특정 환경에 맞춘 명령·옵션은 기존 하네스 확인.
 
 ## R04 실행 체크리스트 (현재 최초 등록)
@@ -33,7 +33,7 @@ R01 · 2026-12-04 · TASK-058/060/061/062/063 연계. **독립 정적 점검표�
   - **추적:** US06·US08·US19 / CD-02·CD-06 / KM-T02. 최신 판정 NOT_RUN.
 
 ### MC-03 가격·단위·조건부 필드 · P0/L2 · R04·R02
-- [ ] **입력/행동:** 합성 월 4회/60분/총20만원; STANDARD → 50분→60분; 온라인↔오프라인; 필수 지역 누락; 요금제 가격·회차 변경
+- [ ] **입력/행동:** 현행 세 요금제 fixture; STANDARD 월 4회/60분/총20만원, 나머지 기존 값 유지 → 50분→60분; 온라인↔오프라인; 필수 지역 누락; 요금제 가격·회차 변경
   - **합격:** 50분 값 유지·필드 오류·로그인 잠김; 60분 통과; 오프라인만 지역 필요; 총액/VAT/회당 환산 혼동·월 추정 없음
   - **현재:** 부분 확인 / 50/60 PASS 보고; 기간·지역 검토 표시 별도. [E02](https://github.com/ik-e/chaja-you/pull/94) [E03](https://github.com/ik-e/chaja-you/blob/87c526537f286eb91785bba7c7c05fe447e8c82b/product/lesson-registration/tests/modules/app/KM-T-EVIDENCE.md) [E04](https://github.com/ik-e/chaja-you/blob/9885e58633fde623e7a3bd71bbfde38675b2c475/product/lesson-registration/web/dev/e2e-walkthrough.mjs) [E05](https://github.com/ik-e/chaja-you/pull/92) [E07](https://github.com/ik-e/chaja-you/blob/87c526537f286eb91785bba7c7c05fe447e8c82b/product/lesson-registration/tests/modules/app/e2e_kmong_scenarios.py)
   - **추적:** US08·US17·US19·US28 / CD-02·CD-06 / KM-T02·KM-T05 / UI-07. 최신 판정 NOT_RUN.
@@ -231,8 +231,8 @@ R01 · 2026-12-04 · TASK-058/060/061/062/063 연계. **독립 정적 점검표�
 | MC-10 | R04·R03 | 닫힌 초안·legacy NULL | APPLICABILITY | 닫힌 초안 has_open_draft=false/edit_id=null; 없는 서버 초안 복원 안내 금지; NULL 열린 초안 구별; 첫 유효 token 확립·세대 1회, 이후 no-change | 설계 28장면, 정확 화면 시험 미확인 |
 | MC-36 | R03·R04·R02 | 레슨 관리 종료 및 보호 | APPLICABILITY | 신규 사용 차단, 기존 수락·결과/정확 근거 유지, 외부 삭제/물리 파기 아님; 실제 범위 포함 여부 별도 확인 | 12/2 설계 시험만, G-KM-01 별도 삭제 기능 확대 아님 |
 | MC-37 | R03·R04·R02 | 동일 레슨 외부 상품 A/B·부분 효과 | LATER | 정확 대상·부분 효과/기존값 보호; 전체 성공 오표시 금지 | 기존 UI-22/24 등 설계; 범위 확대/실행 승인 아님 |
-| MC-38 | R05·R02·R03 | 크몽 실제 규격과 MOCK 분리 | CORE | 관찰·실제 저장/제출 수락·MOCK·허용 분리; 근거·버전·남은 제약과 책임 인계; 실제 쓰기/자동화 별도 HOLD | R05 114근거/28 부분확인, 자동화 HOLD; 실제 콜론 수락 미확인 |
-| MC-39 | R05·R02 | 후속 플랫폼 및 실제 권한 | LATER | 부분/미확인·권한 HOLD 명시, 구현 위임 유지; 현재 최초 등록 선행 gate 아님 | PR91 28부분확인/114 근거 |
+| MC-38 | R05·R02·R03 | 크몽 실제 규격과 MOCK 분리 | CORE | 관찰·실제 저장/제출 수락·MOCK·허용 분리; 근거·버전·남은 제약과 책임 인계; 실제 쓰기/자동화 별도 HOLD | R05 최신 115근거/28 부분확인, 자동화 HOLD; 실제 콜론 수락 미확인 |
+| MC-39 | R05·R02 | 후속 플랫폼 및 실제 권한 | LATER | 부분/미확인·권한 HOLD 명시, 구현 위임 유지; 현재 최초 등록 선행 gate 아님 | PR91 28부분확인/115 근거 |
 | MC-40 | R01·R03·R04 | 자체 계정·설정·생산 인증 | LATER | 현재 합성 owner를 운영 인증으로 주장 금지; 설계 보존, 활성 범위 아닌 작업은 NOT_RUN | 로컬 MOCK owner와 origin 검사만 |
 | MC-41 | R02·R03·R04·R05 | 외부 기존 대상·연결·가져오기·후속 업무 | LATER | 미확인 기능 HOLD; 현 최초 등록의 내부 독립 readback과 별도 신규 READ 구분; 외부 실제 실행 승인 아님 | 기존 설계·조사만, 실제 활성화 없음 |
 | MC-42 | R02·R03·R04 | 자유형식 추출·자료 관리 범위 | APPLICABILITY | 현재 정형·합성 자료 시험과 실제 업로드/자유형식 모델 추출 구분, 승인된 범위만; 기존 F1 의도 미충족 부분 보고 | 합성 대표 이미지 사용; 자기 성찰 A/B 및 실제 자료 별도 |
@@ -315,3 +315,7 @@ R01 · 2026-12-04 · TASK-058/060/061/062/063 연계. **독립 정적 점검표�
 - 최신 후보의 실제 시험을 이번 문서 작성에서 수행하지 않았다. 모든 최신 verdict는 NOT_RUN. R01 최종 CD-08 판정 별도.
 - 349개 action 중 story 기반 후보 연결 323개, story 없는 HOLD 24개·조건부 로컬 복구 1개·제외 1개를 별도 분류했다. 개별 action의 세부 절 전수 판정 및 나머지 팀의 모듈별 시험 코드·결과 전수 대조는 남아 있다. 원장에 후보 참조와 미검증 상태를 보존했다. 팀원 작업을 차단하지 않는다.
 - 실제 크몽 등록 실험은 별도 승인 조건/기록. 공통 API·DB·상품 정책과 팀원 소유 코드 변경 없음.
+
+## 다른 담당자의 세부 검증
+
+[팀원별 세부 점검표](TEAM-CHECKLIST.md)에서 R02·R03·R05·R01 확인 항목과 최신 근거를 선택 조회한다. 기존 MC ID 및 범위/완료 기준은 그대로 유지한다.
