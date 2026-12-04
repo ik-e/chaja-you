@@ -36,6 +36,10 @@ Notion의 의견과 팀의 설계 판단·반영 결과는 구분한다. 현재 
 
 정형 원본: [SUBMISSION-REVIEW-SOURCE-RB03-STEP1.json](SUBMISSION-REVIEW-SOURCE-RB03-STEP1.json) · [SUBMISSION-REVIEW-SOURCE-RB03-STEP2.json](SUBMISSION-REVIEW-SOURCE-RB03-STEP2.json) · [SUBMISSION-REVIEW-SOURCE-RB03-STEP3-MIDTERM.json](SUBMISSION-REVIEW-SOURCE-RB03-STEP3-MIDTERM.json). 실제 A/B·PPT·리허설 및 제출 접수는 별도.
 
+## 중간발표 현재 작업 — 12/4
+
+[발표 판단 원장](MIDTERM-DECISION-TRACE-20261203.json)의 PRES-E-41~54 및 [R01 입력](../../../../../human/responses/HRESP-20261203-06_midterm-decision-trace.md)을 현재 제작·판단 참조로 사용한다. 본편은 21장 작업 기준(3/3/9/4/2; 2/2/7/7/1분+여유 1분), 실제 장표 수·시간은 검증 후 조정한다. 12/4 S02/S06/S08/S09/S15/S17 부분 검토본 제작 및 렌더·영역·파일·노트 검사 완료. 기존 S2.0-RB03 내용 초안은 당시 제출용 후보로 유지한다. 전체 디자인/최신 WBS·성과·실제 시연·대체자료·부록·리허설·공식 제출은 대기. [최신 독립 CI](https://github.com/ik-e/chaja-you/actions/runs/47264050383)는 3a305ad7 MOCK 범위, L3 보류/L4 미실행이며 실제 등록 성공으로 표현하지 않는다. PPTX 바이너리는 이번 대화 산출물이며 이 저장소에는 판단·검증 기록을 보존한다.
+
 ## 별도 작업 목적
 
 | 읽는 목적 | 문서 |
