@@ -108,7 +108,11 @@ jobs:
             first-registration)
               bash "$wrapper" -- uv run --locked --all-groups --python 3.12 python tests/modules/app/e2e_kmong_first_registration.py 2>&1 | tee "$log"
               grep -qx 'ALL PASSED' "$log"
-              test "$(grep -c '^ok   ' "$log")" -eq 16
+              # The bootstrap health check is separate from the 16 numbered scenario steps.
+              test "$(grep -c '^ok   server up with the real R02 + R05 ports and the Viewer' "$log")" -eq 1
+              test "$(grep -Ec '^ok   [0-6] ' "$log")" -eq 16
+              test "$(grep -c '^ok   ' "$log")" -eq 17
+              if grep -q '^FAIL ' "$log"; then exit 1; fi
               ;;
             scenarios)
               # The wrapper owns the temporary .exe files and socket directory for the entire browser run.
