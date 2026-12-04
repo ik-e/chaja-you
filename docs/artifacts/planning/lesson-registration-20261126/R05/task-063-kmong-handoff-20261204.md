@@ -29,3 +29,24 @@
 12월 2일 고정 PoC(기반 `089b8a4`, adapter `52fe040`, remote `cdaf044`)에서 응답 유실 시 총 제출 POST 1건·추가 제출 0건을 두 경로에서 기록했다. 독립 접수 GET은 어댑터 경로 1건으로 확인, 이전 브라우저 통합 경로 0건이었다. R03 후보의 실제 통합 재시험이나 크몽 실서비스 재조회 결과로 사용하지 않는다.
 
 공식 자료는 [등록](https://kmong.com/support/expert-center/posts/677), [편집 화면](https://kmong.com/support/expert-center/posts/580), [편집·중단·삭제](https://kmong.com/support/expert-center/posts/680), [등록 한도](https://kmong.com/support/expert-center/posts/817), [카테고리 변경](https://kmong.com/support/expert-center/posts/679)을 12월 4일 다시 열람했다. MOCK은 [R03 고정 프로필](https://github.com/ik-e/chaja-you/blob/0b81d5c5b86198d7910f6c287f50360eb708c5ae/product/lesson-registration/src/lesson_registration/platforms/kmong/profile.py)과 [fixture 설명](https://github.com/ik-e/chaja-you/blob/0b81d5c5b86198d7910f6c287f50360eb708c5ae/product/lesson-registration/fixtures/platforms/kmong/README.md)을 읽어 대조했다. 실제 접수·권한·세션 만료/폐기·공식 대행/자동화 범위는 운영사 또는 승인된 관찰로 확인한다.
+
+## 실제 최초 등록 준비 · 프로그램 입력 허용 범위
+
+2026-12-04 KST 공개 공식 자료 조사. 검토 대상은 인증된 전문가가 본인 PC 브라우저에서 직접 로그인한 뒤, 외부 프로그램이 새 서비스 1건의 등록 폼을 채우고, 전문가가 내용과 이미지를 검토한 뒤 직접 최초 심사를 한 번 요청하는 방식이다. 공개 자료에서는 이 방식의 허용 여부를 확인할 수 없어 **실서비스 실행은 HOLD**로 둔다. 텍스트·선택 필드 자동 입력과 첨부파일 업로드는 운영사에 각각 확인한다.
+
+| 공식 근거 | 확인 내용 |
+| --- | --- |
+| [현행 서비스 이용약관 2026.01.28 제12조](https://kmong.com/support/customer-center/posts/179) · [서비스 운영정책 2025.06.25 ‘시스템 악용’](https://kmong.com/support/customer-center/posts/229) | 서비스 운영에 지장을 주거나 줄 우려가 있는 행위와 시스템의 목적·방법을 벗어난 이용을 금지한다. 본인 세션에서 한 건의 폼을 자동으로 채우고 직접 제출하는 경우의 적용 기준은 명시하지 않는다. |
+| [현행 판매 이용약관 2026.02.05 제7조](https://kmong.com/support/customer-center/posts/189) · [용역 서비스 등록 가이드](https://kmong.com/support/expert-center/posts/754) · [서비스 등록 FAQ](https://kmong.com/support/expert-center/posts/677) | 전문가 인증·프로필 준비, PC 등록 화면, 정보의 정확한 기재, 임시 저장 버튼, 제출 후 검토·승인·노출 절차를 안내한다. 외부 프로그램의 폼 입력이나 판매 등록용 공식 인터페이스를 허용하는 안내는 이 자료에서 확인하지 못했다. |
+| [2020.03.13 구 서비스 이용약관 제20조](https://kmong.com/support/customer-center/posts/167) · [2026.09.11 매크로 거래 안내](https://kmong.com/support/customer-center/posts/801) | 구 약관은 미승인 시스템으로 무단 접속해 자동 등록하는 방식을 명시적으로 금지했다. 매크로 안내는 부정거래·부정이용 목적의 프로그램 거래를 다룬다. 두 자료로 현행 폼 입력 보조의 허용 여부를 확정할 수 없다. |
+
+**운영사에 확인할 질문**
+
+> 인증된 전문가가 본인 PC에서 크몽에 직접 로그인한 상태로, 로컬 프로그램이 PC 웹의 신규 용역 서비스 1건에 제목·설명·카테고리·가격을 입력해도 되나요? 프로그램은 로그인 정보를 수집하거나 공유하지 않으며, 임시 저장·심사 제출 버튼을 누르지 않습니다. 최종 심사 제출은 전문가가 내용을 검토한 뒤 직접 한 번 진행합니다. 이미지 첨부를 프로그램이 수행하는 경우에도 허용되는지, 가능한 도구나 방식과 필요한 사전 승인 절차가 있으면 알려 주세요.
+
+운영사 회신을 받으면 답변 날짜·문의 번호·허용 동작·조건을 기록한다. 문의 경로는 공식 고객센터의 **문의 등록**이다. [크몽 고객센터](https://kmong.com/support/customer-center/categories/3)
+
+**R03 확인 항목**
+
+- 로컬 환경에서 입력 단계가 임시 저장·심사 제출을 일으키지 않고 기존 상품을 수정하지 않는지 확인한다. 실제 크몽은 등록 화면 진입·값 입력·이미지 첨부 시 초안 생성이나 서버 저장이 일어나는지 미확인이다. 공식 FAQ는 버튼을 통한 임시 저장을 안내한다.
+- 실서비스 허용 범위와 팀 실행 조건을 충족한 뒤 계정 소유자가 최종 내용을 검토하고 한 번 제출한다. 동일 대상 번호와 심사 접수 근거를 내 서비스 목록이나 알림에서 확인한다. 접수 결과가 불명확하면 같은 대상을 재조회하고 추가 제출을 보류한다. 심사 접수·승인·공개는 별도 관측으로 기록한다.
