@@ -218,7 +218,21 @@ async def run(args):
         page = await browser.new_page()
         await page.goto("https://kmong.com/")
         input("표시된 브라우저에서 직접 로그인하고 본인 공고의 랩 레슨 편집 화면을 연 뒤 Enter: ")
-        tab = pick_edit_tab(page.page.context.pages)  # '편집하기' may have opened a new tab
+        try:
+            tab = pick_edit_tab(page.page.context.pages)  # '편집하기' may have opened a new tab
+        except RuntimeError as missing:
+            if "여러 개" in str(missing):
+                raise
+            # The edit page may have been opened in another browser window. Go there in this window instead.
+            typed = input("이 브라우저에서 편집 화면을 찾지 못했습니다. 크몽 공고 편집 주소"
+                          "(https://kmong.com/my-gigs/edit/번호...)를 붙여넣고 Enter: ").strip()
+            if not listing_id(typed):
+                raise RuntimeError(f"크몽 공고 편집 주소가 아닙니다: {typed}") from None
+            await page.goto(typed)
+            if listing_id(page.url) != listing_id(typed):
+                raise RuntimeError(f"편집 화면으로 이동하지 못했습니다(현재 주소: {page.url}). "
+                                   "이 브라우저 창에서 로그인했는지 확인하세요.") from None
+            tab = page.page
         if tab is not page.page:
             from skyvern.library.skyvern_browser_page import SkyvernBrowserPage
             await tab.bring_to_front()
