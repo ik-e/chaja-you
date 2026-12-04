@@ -685,6 +685,14 @@
       "type": "github_handoff",
       "url": "https://github.com/ik-e/chaja-you/pull/91#issuecomment-7397230965",
       "scope": "R02/R03/R04 해당 계정에 멘션한 게시 사실. 검토 및 ACK 미확인."
+    },
+    {
+      "id": "PROMPIE-FIELD-REMOVE-UI",
+      "type": "observed_authenticated_ui_and_user_screenshot",
+      "checked_on": "2026-12-04",
+      "url": "https://prompie.com/partners/profile/me/services/",
+      "scope": "전문가 본인 프로필의 제공 레슨 분야 화면. 현재 서비스의 보컬 레슨과 랩 레슨 태그마다 오른쪽에 × 제어가 표시된다. 하단에 별도의 저장하기 버튼이 표시된다.",
+      "limits": "×와 저장하기 모두 미조작. × 직후 동작, 서버 반영 시점, 마지막 분야의 제약, 재추가·복원 여부와 다른 분야·프로필·요청 영향 미확인. 비공개 원본 캡처는 첨부하지 않음."
     }
   ],
   "source_notes": {
@@ -2807,7 +2815,8 @@
         "P03",
         "P04",
         "P05",
-        "P06"
+        "P06",
+        "PROMPIE-FIELD-REMOVE-UI"
       ],
       "operations": [
         {
@@ -2890,12 +2899,12 @@
         },
         {
           "operation": "delete",
-          "coverage": "미확인",
-          "state_path": "분야 있음 → 분야 연결 제거 후보",
-          "direct_path": "레슨 분야 자체 제거 UI/공식 절차 부재. 자료·FAQ·비용 하위 항목 삭제 UI는 기존 근거.",
-          "guards_and_branches": "대상·권한·효과 공식 확인 전 분야 삭제 경로 보류.",
-          "independent_observation": "연결만 제거하고 프로필·다른 분야·기존 요청의 보존을 동일 관리 대상에 대조할 근거 필요.",
-          "unresolved": "본인 프로필에서 분야 행 메뉴만 읽기, 운영사에 삭제·숨김·수신 영향 문의.",
+          "coverage": "부분확인",
+          "state_path": "기존 분야 → 현재 서비스의 × 제어 표시 → 분야 연결 제거 후보",
+          "direct_path": "전문가 내 프로필 보기 → 제공 레슨 분야 또는 해당 구역 수정 → 현재 서비스 → 각 분야 태그 오른쪽 ×. 화면 하단에 저장하기 표시.",
+          "guards_and_branches": "본인 전문가의 두 분야 표본에서 × 표시. 마지막 분야와 역할별 제거 가능 여부, 확인창 및 저장 시점 미확인.",
+          "independent_observation": "승인된 처리 후 같은 프로필을 다시 열어 대상 분야의 연결 상태와 다른 분야 유지 여부를 확인하고, 요청 수신·공개에 미친 영향은 별도 확인.",
+          "unresolved": "× 직후 제거·확인창·저장 필요 여부, 새로고침 후 결과, 마지막 분야 제약, 재추가·복원, 공개 및 기존 요청 영향.",
           "goal_ids": [
             "PL04-D01"
           ],
@@ -2914,7 +2923,8 @@
             "P03",
             "P04",
             "P05",
-            "P06"
+            "P06",
+            "PROMPIE-FIELD-REMOVE-UI"
           ],
           "external_execution": "이번 조사 미실행",
           "independent_recovery_ids": [
@@ -3042,11 +3052,12 @@
           "to": "분야 제거 후보",
           "operation": "delete",
           "actor": "전문가",
-          "control": "분야 행 자체 제거 경로 미확인",
-          "guard": "자료 삭제와 분리",
-          "result_and_readback": "프로필과 나머지 분야 유지 및 요청 여부",
-          "evidence_status": "미확인",
+          "control": "내 프로필 → 제공 레슨 분야 → 현재 서비스 태그의 ×. 하단에 별도 저장하기 표시.",
+          "guard": "관측은 보컬 레슨과 랩 레슨 두 분야 보유 상태. 제거 승인·마지막 분야 조건 미확인.",
+          "result_and_readback": "제거 제어 표시만 확인. 실제 적용과 다른 분야·프로필·요청 유지 여부는 별도 확인.",
+          "evidence_status": "부분확인",
           "evidence_ids": [
+            "PROMPIE-FIELD-REMOVE-UI",
             "R02-INDEPENDENT"
           ]
         }
@@ -5557,8 +5568,8 @@
       "platform": "PL04",
       "priority": 3,
       "owner": "R05",
-      "blocked_by": "경력 화면 이후와 기존 분야 제거 증거 없음",
-      "next": "운영사 기존 프로필 자료·분야 행 메뉴와 경력 이후 검토, 노출·저장·요청 각각의 권위 있는 식별자."
+      "blocked_by": "경력 화면 이후 및 기존 분야 × 조작의 실제 반영을 관찰할 자료가 아직 없음",
+      "next": "경력 이후 화면과 분야 식별자를 확인한다. 분야 제거는 운영사 안내 또는 승인된 기존 이력으로 ×·저장·재조회·기존 요청 영향 순서를 대조한다."
     },
     {
       "platform": "PL05",
@@ -6440,8 +6451,8 @@
   "coverage_summary": {
     "operations": 28,
     "operation_coverage": {
-      "부분확인": 23,
-      "미확인": 5
+      "부분확인": 24,
+      "미확인": 4
     },
     "goal_count": 34,
     "conditional_held_count": 8,
