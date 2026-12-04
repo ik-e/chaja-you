@@ -12,6 +12,7 @@ different request kinds; a change needs the frozen scope digest and a verified G
                     "attempt_id", "frozen": {...}, "access": {"access_id", "generation"} | None})
       -> {"attempted": bool, "outcome": "RETURNED"|"NOT_REACHED"|"ERROR"|"UNKNOWN", "evidence_ref": str|None}
 """
+import logging
 from uuid import uuid4
 
 from psycopg.types.json import Jsonb
@@ -53,7 +54,10 @@ class PgExecution:
             report = self.executor.execute(claim["request"])
             if not isinstance(report, dict) or report.get("outcome") not in _OUTCOMES:
                 report = {"attempted": False, "outcome": "UNKNOWN"}
-        except Exception:  # the attempt may have reached the platform: never assume it did not
+        except Exception as exc:  # the attempt may have reached the platform: never assume it did not
+            # Only the kind and a short message reach the server log (never the request, its values or any grant).
+            logging.getLogger(__name__).warning("goal %s: executor raised %s: %s", goal_id, type(exc).__name__,
+                                                str(exc)[:200])
             report = {"attempted": False, "outcome": "UNKNOWN"}
         self._record(owner, work_id, goal_id, claim["request"]["attempt_id"], report)
         return {"goal_id": goal_id, "status": "EXECUTED", "outcome": report["outcome"]}
