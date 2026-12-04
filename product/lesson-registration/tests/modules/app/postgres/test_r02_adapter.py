@@ -149,6 +149,7 @@ class R02AdapterTests(unittest.TestCase):
         view = works.get_work(self.owner, work_id)
         self.check("WorkView", view)
         self.assertFalse(view["goals"][0]["review"]["ready"])
+        self.assertEqual(view["goals"][0]["review"]["values"], [])
         with self.store.transaction() as conn:  # the instructor's 60 is kept, never replaced or dropped
             row = conn.execute("SELECT selection FROM works WHERE work_id=%s", (work_id,)).fetchone()
         prep = row["selection"]["goals"][0]["prep"]
@@ -188,11 +189,10 @@ class R02AdapterTests(unittest.TestCase):
         self.assertEqual(review["latest_basis"]["prep_generation"], 2)  # a re-preparation is a new generation
         requirements = {r["field_key"]: r for r in review["field_requirements"]}
         self.assertEqual(requirements["platform.packages"]["path"], "/packages")
-        self.assertEqual(list(requirements), ["platform.packages"])  # only keys the closed v0.3 enum has
-        package_review, = review["values"]
-        self.assertEqual(review["provenance"], {
-            "platform.packages": [{"source": "WORK", "source_path": "/platform.packages"}],
-        })
+        self.assertEqual(list(requirements), ["platform.packages"])
+        package_review = next(v for v in review["values"] if v["field_key"] == "platform.packages")
+        self.assertEqual(review["provenance"]["platform.packages"],
+                         [{"source": "WORK", "source_path": "/platform.packages"}])
         self.assertEqual((package_review["field_key"], package_review["path"], package_review["presence"]),
                          ("platform.packages", "/packages", "VALUE"))
         self.assertEqual([p["key"] for p in package_review["value"]], [p["tier"] for p in values["packages"]])
@@ -208,13 +208,16 @@ class R02AdapterTests(unittest.TestCase):
         basis = review["basis"]
         # changing one reviewed value changes the information digest: the old approval no longer applies
         changed = copy.deepcopy(values)
+        changed["title"] = "검토 뒤 수정한 합성 보컬 레슨"
         changed["packages"][0]["amount_vat_included_krw"] += 10000
         regen, _ = works.edit_work(self.owner, work_id, {
             "expected_selection_change_no": 2, "request_key": self.key(), "edits": [
                 {"action": "CHANGE", "goal_id": goal["item"]["goal_id"], "prep_token": goal["prep_token"],
-                 "answers": answers_from({"packages": changed["packages"]})}]})
+                 "answers": answers_from({"title": changed["title"], "packages": changed["packages"]})}]})
         newer = regen["current_work"]["goals"][0]
         self.assertNotEqual(newer["review"]["basis"]["info_digest"], basis["info_digest"])
+        self.assertEqual(next(v["value"] for v in newer["review"]["values"] if v["field_key"] == "lesson.title"),
+                         changed["title"])
         stale = approve(goal, approve_information=True, review_info_digest=basis["info_digest"],
                         prep_token=basis["prep_token"])
         out, _ = works.accept_work(self.owner, work_id, {
@@ -229,12 +232,11 @@ class R02AdapterTests(unittest.TestCase):
         with self.store.transaction() as conn:
             frozen = conn.execute("SELECT accepted_inputs FROM works WHERE work_id=%s", (work_id,)
                                   ).fetchone()["accepted_inputs"][goal["item"]["goal_id"]]
-        self.assertEqual(frozen["prepared_values"]["packages"], changed["packages"])  # exactly what was approved
+        self.assertEqual(frozen["prepared_values"], changed)
         self.assertEqual(frozen["values"], newer["review"]["values"])
         self.assertEqual(frozen["provenance"], newer["review"]["provenance"])
 
-    def test_r02_preview_mapping_candidates_fit_the_pinned_contract(self):
-        """Check the proposed wire values independently of a client or a product mapper."""
+    def test_r02_preview_values_use_prepared_input_and_fit_the_pinned_contract(self):
         works = self.works(PreparationProvider(contract.catalog(), NoModel()))
 
         def planned(key, path, value):
@@ -256,7 +258,7 @@ class R02AdapterTests(unittest.TestCase):
                 values = row["selection"]["goals"][0]["prep"]["prepared"]
                 self.assertEqual(values, inputs)
 
-                candidates = [
+                expected = [
                     (planned("lesson.title", "/title", values["title"]), ("title",)),
                     (planned("lesson.description", "/description", values["description"]), ("description",)),
                     (planned("platform.category", "/category_path", values["category_path"]), ("category_path",)),
@@ -265,15 +267,17 @@ class R02AdapterTests(unittest.TestCase):
                     (planned("lesson.procedure", "/process", [values["process"]]), ("process",)),
                     (planned("lesson.client_preparation", "/preparation", [values["preparation"]]), ("preparation",)),
                 ]
-                for candidate, _ in candidates:
-                    self.check("PlannedValue", candidate)
-                self.check("PreparationOrigins", {
+                review = goal["review"]
+                package = next(v for v in review["values"] if v["field_key"] == "platform.packages")
+                self.assertEqual(review["values"], [candidate for candidate, _ in expected] + [package])
+                self.assertEqual(review["provenance"], {
                     candidate["field_key"]: [{"source": "WORK", "source_path": "/platform." + field}
                                              for field in fields]
-                    for candidate, fields in candidates
+                    for candidate, fields in (*expected, (package, ("packages",)))
                 })
+                self.check("WorkView", works.get_work(self.owner, work_id))
 
-                package = copy.deepcopy(goal["review"]["values"][0])
+                package = copy.deepcopy(package)
                 package["value"][0]["period"] = values["packages"][0]["period"]
                 with self.assertRaises(jsonschema.ValidationError):
                     self.check("PlannedValue", package)

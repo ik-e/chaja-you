@@ -11,7 +11,7 @@ R03 builds R02's PrepareInput from what it owns and maps R02's result back; it n
     when that key exists in the v0.3 catalog: PreparationIssue.field_key is a closed enum, so a key the catalog lacks
     (today platform.region) cannot be sent and the issue carries field_path alone until the catalog adds it.
     The detailed position always stays in ``field_path``.
-  - ready packages are projected into the v0.3 review in the provider's order.
+  - ready Kmong values with traceable work answers are projected into the v0.3 review.
     The full typed values, including package periods, are bound into the information digest and frozen at acceptance.
 """
 from datetime import datetime, timezone
@@ -37,27 +37,48 @@ def _digest(value):
 
 
 def _review_packages(packages):
-    return {
-        "field_key": "platform.packages", "path": "/packages", "presence": "VALUE",
-        "value": [
-            {
-                "key": package["tier"],
-                "title": package["title"],
-                "description": package["description"],
-                "price": {
-                    "amount": package["amount_vat_included_krw"],
-                    "currency": "KRW",
-                    "basis": "PACKAGE",
-                    "tax": "INCLUDED",
-                    "sessions": package["sessions"],
-                    "minutes_per_session": package["minutes_per_session"],
-                },
-                "work_days": package["work_days"],
-                "revision_count": package["revision_count"],
-            }
-            for package in packages
-        ],
-    }
+    return [
+        {
+            "key": package["tier"],
+            "title": package["title"],
+            "description": package["description"],
+            "price": {
+                "amount": package["amount_vat_included_krw"],
+                "currency": "KRW",
+                "basis": "PACKAGE",
+                "tax": "INCLUDED",
+                "sessions": package["sessions"],
+                "minutes_per_session": package["minutes_per_session"],
+            },
+            "work_days": package["work_days"],
+            "revision_count": package["revision_count"],
+        }
+        for package in packages
+    ]
+
+
+def _kmong_review_values(prepared, work_answers):
+    """Project prepared values only when their contributing work answers can be identified."""
+    answers = {key: field["value"] for key, field in work_answers.items() if field.get("presence") == "VALUE"}
+    packages = prepared.get("packages") or []
+    entries = (
+        ("lesson.title", "/title", prepared.get("title"), ("title",)),
+        ("lesson.description", "/description", prepared.get("description"), ("description",)),
+        ("platform.category", "/category_path", prepared.get("category_path"), ("category_path",)),
+        ("lesson.delivery", "/delivery", {"mode": prepared.get("delivery"), "recruitment": prepared.get("recruitment")},
+         ("delivery", "recruitment")),
+        ("lesson.procedure", "/process", [prepared.get("process")], ("process",)),
+        ("lesson.client_preparation", "/preparation", [prepared.get("preparation")], ("preparation",)),
+        ("platform.packages", "/packages", _review_packages(packages), ("packages",)),
+    )
+    values, provenance = [], {}
+    for key, path, value, fields in entries:
+        if not value or any(prepared.get(field) is None or answers.get("platform." + field) != prepared[field]
+                            for field in fields):
+            continue
+        values.append({"field_key": key, "path": path, "presence": "VALUE", "value": value})
+        provenance[key] = [{"source": "WORK", "source_path": "/platform." + field} for field in fields]
+    return values, provenance
 
 
 class R02PreparationAdapter:
@@ -115,17 +136,14 @@ class R02PreparationAdapter:
         key_map = self._key_map(profile)
         issues = [self._issue(i, key_map) for i in result["issues"]]
         ready = bool(result["ready"]) and not any(i["blocking"] for i in issues)
-        packages = result["values"].get("packages")
-        package_answer = request["answers"].get("platform.packages", {})
         review = {"information_required": rule["information_required"], "scope_approval_required": True,
                   "ready": ready, "eligible": ready, "values": [], "effects": [], "shared_impact": [],
                   "consents": [], "preview_kind": "EXPECTED", "rule_ref": rule["rule_ref"]}
-        # The current R02 provider requires an explicit answer for composite packages.
-        if ready and packages and package_answer.get("presence") == "VALUE" and package_answer.get("value") == packages:
-            review["values"] = [_review_packages(packages)]
-            review["provenance"] = {
-                "platform.packages": [{"source": "WORK", "source_path": "/platform.packages"}],
-            }
+        if ready:
+            values, provenance = _kmong_review_values(result["values"], request["answers"])
+            if values:
+                review["values"] = values
+                review["provenance"] = provenance
         if rule["information_required"] and ready and latest is not None:
             review["field_requirements"] = self._requirements(profile, key_map)
             review["latest_basis"] = {
