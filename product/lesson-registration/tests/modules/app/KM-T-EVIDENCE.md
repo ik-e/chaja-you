@@ -161,3 +161,22 @@ uv run --locked --python 3.12 --group app --with 'psycopg[binary]==3.2.10' --wit
 ```powershell
 uv run --locked --python 3.12 --group app --group remote --group verification --with 'psycopg[binary]==3.2.10' --with jsonschema python tests/modules/app/e2e_kmong_scenarios.py KM-T05
 ```
+
+### R03 서버와 R04 화면 조합 검증
+
+R03 `b8374d4091a68cee99e0563027eba0acd610c501`과 R04 `c3e305694b825e38a9d95294a5b21e7649884b9d`를 시험했다. 분리된 R03 워크트리에 R04 커밋의 `product/lesson-registration/web/`만 덮어쓰고 해당 폴더가 R04 커밋과 일치하는지 Git으로 확인했다. 임시 PostgreSQL 14, Playwright Chromium, 동일 출처 Viewer와 합성 크몽을 사용했다.
+
+| 시험 | 확인한 결과 |
+|---|---|
+| KM-T01 정상 등록 | 16단계 통과. 접수 1건, 독립 조회로 접수 확인, 다시 읽기로 추가 실행 0건. 심사·공개는 대기 표시. |
+| KM-T05 승인 범위 | 온라인 9개·오프라인 10개 서버 준비값, 승인 원본, 합성 접수값이 모두 일치했다. 두 예시 각 접수 1건, 수락 뒤 목표 제외 요청은 409. 화면 요금제 3행의 등급·제목·금액·VAT·회당 시간·회차가 HTTP `review.values`와 일치했다. |
+| KM-T06 명시적 거절 | 합성 접수 0건, 결과 `FAILED`. 이력 최상위 `reason_code`와 결과 화면의 `data-reason-code`가 모두 `VALIDATION_FAILED`이며 오류 안내 문구가 표시됐다. |
+
+추가 확인에서 요금제는 서버 준비값으로 표시됐고, 제목 등 서버가 내려주지 않는 항목은 입력값 출처와 경고가 표시됐다. 요금제 설명 3개는 승인 화면에 보이지 않았다. 테이블은 등급·제목·총액·시간과 회차만 표시하며 작업일·수정 횟수·기간 확인 경로가 없었다. 이 조건에서도 동의 후 제출이 가능했다. 따라서 KM-T05의 서버 값 대조와 현재 요금제 행 검증은 통과했고, 전체 승인 표시 요건은 미충족이다. 이번 시험은 R03 교차 검증 기록이며 R04의 직접 IF-01·IF-06 ACK와 R01의 CD-08 판정은 대기 중이다.
+
+재현할 때 R03 기준을 분리된 Git 워크트리에 체크아웃하고 `git restore --source c3e30569 --staged --worktree -- product/lesson-registration/web`로 화면만 적용한다. 제품 디렉터리에서 다음을 실행한다. 브라우저의 `[data-pkgs] tbody tr` 및 `[data-pkg-src="server"]`를 승인 전 GET 업무의 `review.values`와 대조하고, 거절 후 `[data-reason][data-reason-code="VALIDATION_FAILED"]`의 문구와 이력 사유를 확인한다.
+
+```powershell
+uv run --locked --python 3.12 --group app --group remote --group verification --with 'psycopg[binary]==3.2.10' --with jsonschema python tests/modules/app/e2e_kmong_first_registration.py
+uv run --locked --python 3.12 --group app --group remote --group verification --with 'psycopg[binary]==3.2.10' --with jsonschema python tests/modules/app/e2e_kmong_scenarios.py KM-T05 KM-T06
+```
