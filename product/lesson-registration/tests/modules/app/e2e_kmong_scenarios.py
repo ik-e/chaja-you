@@ -26,6 +26,7 @@ from uuid import uuid4
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import e2e_kmong_first_registration as base  # noqa: E402
 from e2e_kmong_first_registration import ACCOUNT, NATIVE, OWNER, ROOT, TITLE, Holder  # noqa: E402
+from lesson_registration.platforms.kmong.profile import VALUE_KEYS  # noqa: E402
 
 import psycopg  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
@@ -171,9 +172,13 @@ def finish_login(page):
     page.click(M + '[data-act="finish"]')
 
 
-def reach_review(page, stack, pos, minutes="60", title=TITLE):
+def reach_review(page, stack, pos, minutes="60", title=TITLE, offline_address=None):
     base_sessions = len(stack.site.sessions)
     to_plan(page, title)
+    if offline_address is not None:
+        page.click(W + 'input[name="f-delivery"][value="offline"] + span')
+        page.fill(W + "#f-region_detail", offline_address)
+        page.check(W + '[data-k="region_confirmed"]')
     confirm_plan(page, minutes)
     page.wait_for_function("location.hash === '#/login'", timeout=45000)
     open_viewer(page)
@@ -281,39 +286,79 @@ def t04b(browser, stack, pos):
                    and ended.get("result") != "CONFIRMED", notes)
 
 
-@scenario("KM-T05", "approved scope only: what Kmong received equals what was approved; no edit after acceptance")
+@scenario("KM-T05", "all prepared values and assets match approval and receipt for online and offline lessons")
 def t05(browser, stack, pos):
-    trace = []
-    page = new_page(browser, stack, trace)
+    results = []
+    for delivery, offline_address in (("online", None), ("offline", "서울 합성 구역 보컬 연습실")):
+        page = new_page(browser, stack, [])
+        try:
+            passed, details = compare_t05_values(page, stack, pos, offline_address)
+            results.append((passed, f"{delivery}: {details}"))
+        finally:
+            page.context.close()
+    return verdict(all(passed for passed, _ in results), " | ".join(details for _, details in results))
+
+
+def compare_t05_values(page, stack, pos, offline_address):
     before = stack.site.submissions
-    reach_review(page, stack, pos)
+    old_receipts = {r["id"] for group in stack.site.receipts.values() for r in group}
+    reach_review(page, stack, pos, offline_address=offline_address)
     work_id, _ = latest_goal()
     status, work = api(stack, "GET", f"/v1/works/{work_id}")
     assert status == 200, "GET work before approval failed"
     goal, = work["goals"]
     goal_id, review = goal["item"]["goal_id"], goal["review"]
+    selection = db("SELECT selection FROM works WHERE work_id=%s", (work_id,))[0][0]
+    prepared_before = next(g["prep"]["prepared"] for g in selection["goals"] if g["goal_id"] == goal_id)
+    expected_keys = set(VALUE_KEYS)
+    if offline_address is None:
+        expected_keys.remove("region")
+    assert prepared_before.keys() == expected_keys, f"unexpected prepared fields: {sorted(prepared_before)}"
+    assert prepared_before["title"] == TITLE
+    assert prepared_before["delivery"] == ("offline" if offline_address is not None else "online")
+    if offline_address is not None:
+        assert prepared_before["region"]["detail_address"] == offline_address
+        assert prepared_before["region"]["public_scope_confirmed"] is True
+
     package_preview = next(v for v in review["values"] if v["field_key"] == "platform.packages")["value"]
     approve_submit(page)
     ended = wait_ended()
-    frozen = db("SELECT accepted_inputs FROM works WHERE work_id=%s", (work_id,))[0][0]
+    frozen, selection_no = db("SELECT accepted_inputs, selection_change_no FROM works WHERE work_id=%s",
+                              (work_id,))[0]
     approval = frozen[goal_id]
     prepared = approval["prepared_values"]
-    receipts = [r for rs in stack.site.receipts.values() for r in rs][-1]["values"]
-    same_title = receipts.get("title") == prepared["title"] == TITLE
-    same_pack = {p["tier"]: p for p in receipts["packages"]} == {p["tier"]: p for p in prepared["packages"]}
-    same_preview = approval["values"] == review["values"] and [
+    new_receipts = [r for group in stack.site.receipts.values() for r in group if r["id"] not in old_receipts]
+    assert len(new_receipts) == 1, f"expected exactly one receipt; got {len(new_receipts)}"
+    receipt = new_receipts[0]
+    submitted = {**receipt["values"], "main_images": receipt["image_digests"]}
+    expected = {**prepared, "main_images": [img["digest"] for img in prepared["main_images"]]}
+    # The platform records packages by tier and represents a missing online region as null.
+    if offline_address is None:
+        expected["region"] = None
+    for fields in (submitted, expected):
+        fields["packages"] = sorted(fields["packages"], key=lambda p: p["tier"])
+    value_differences = sorted(key for key in submitted.keys() | expected.keys()
+                               if key not in submitted or key not in expected or submitted[key] != expected[key])
+    same_preparation = prepared_before == prepared
+    same_preview = (approval["values"] == review["values"]
+                    and approval["info_digest"] == review["basis"]["info_digest"]) and [
         (p["key"], p["price"]["amount"], p["price"]["sessions"], p["price"]["minutes_per_session"])
         for p in package_preview
     ] == [
         (p["tier"], p["amount_vat_included_krw"], p["sessions"], p["minutes_per_session"])
         for p in prepared["packages"]
     ]
-    status, body = api(stack, "PATCH", f"/v1/works/{work_id}", body={
-        "expected_selection_change_no": 99, "request_key": "t05-edit", "edits": []})
-    return verdict(stack.site.submissions - before == 1 and same_title and same_pack and same_preview
-                   and ended.get("result") == "CONFIRMED"
-                   and status in (400, 409), f"submitted={stack.site.submissions - before} title_equal={same_title} "
-                   f"packages_equal={same_pack} preview_equal={same_preview} edit_after_accept_http={status}")
+    status, error = api(stack, "PATCH", f"/v1/works/{work_id}", body={
+        "expected_selection_change_no": selection_no, "request_key": "t05-edit",
+        "edits": [{"action": "DISPOSITION", "goal_id": goal_id, "disposition": "EXCLUDED"}]})
+    edit_rejected = status == 409 and error.get("code") == "INVALID_PHASE"
+    ok = (stack.site.submissions - before == 1 and same_preparation and not value_differences
+          and same_preview and ended.get("result") == "CONFIRMED" and edit_rejected)
+    note = (f"submitted={stack.site.submissions - before} prepared_keys={sorted(prepared_before)} "
+            f"prepared_equal={same_preparation} receipt_differences={value_differences} "
+            f"preview_equal={same_preview} review_keys={[v['field_key'] for v in review['values']]} "
+            f"edit_after_accept_http={status}")
+    return ok, note
 
 
 @scenario("KM-T06", "explicit external rejection: not shown as success; cause visible")
