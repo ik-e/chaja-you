@@ -9,6 +9,7 @@ from pathlib import Path
 import subprocess
 import sys
 import unittest
+from unittest.mock import patch
 from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -174,6 +175,57 @@ class R02AdapterTests(unittest.TestCase):
         with self.store.transaction() as conn:
             row = conn.execute("SELECT selection FROM works WHERE work_id=%s", (work_id,)).fetchone()
         self.assertEqual(row["selection"]["goals"][0]["prep"]["prepared"]["packages"][0]["minutes_per_session"], bad)
+
+    def test_unconfirmed_image_rights_block_acceptance_until_reprepared(self):
+        works = self.works(PreparationProvider(contract.catalog(), NoModel()))
+        work_id, goal = self.create(works)
+        values = copy.deepcopy(self.values)
+        values["main_images"][0]["rights_confirmed"] = False
+        goal = self.answer(works, work_id, goal, values)
+        self.assertFalse(goal["review"]["ready"])
+        self.assertNotIn("basis", goal["review"])
+        self.assertIn({"code": "rights_unknown", "field_path": "/main_images",
+                       "blocking": True, "gate": "INFORMATION"}, goal["issues"])
+        self.check("WorkView", works.get_work(self.owner, work_id))
+        receipt, _ = works.accept_work(self.owner, work_id, {
+            "expected_selection_change_no": 2, "request_key": self.key(), "goals": [approve(goal)]})
+        self.assertEqual(receipt["accepted_goal_ids"], [])
+        self.assertEqual(receipt["not_accepted"][0]["reason_code"], "NOT_READY")
+        with self.store.transaction() as conn:
+            row = conn.execute("SELECT selection, accepted_inputs, current_state FROM works WHERE work_id=%s",
+                               (work_id,)).fetchone()
+            history = conn.execute(
+                "SELECT 1 FROM history WHERE scope->>'work_id'=%s AND record_kind IN ('ACCEPTANCE','ATTEMPT')",
+                (work_id,)).fetchall()
+        self.assertEqual(history, [])
+        self.assertFalse(row["accepted_inputs"])
+        self.assertFalse(row["current_state"])
+        self.assertEqual(row["selection"]["goals"][0]["prep"]["prepared"]["main_images"], values["main_images"])
+
+        goal = self.answer(works, work_id, goal, {"main_images": self.values["main_images"]}, expected=2)
+        self.assertTrue(goal["review"]["ready"])
+        basis = goal["review"]["basis"]
+        receipt, _ = works.accept_work(self.owner, work_id, {
+            "expected_selection_change_no": 3, "request_key": self.key(),
+            "goals": [approve(goal, approve_information=True, review_info_digest=basis["info_digest"],
+                              prep_token=basis["prep_token"])]})
+        self.assertEqual(receipt["accepted_goal_ids"], [goal["item"]["goal_id"]])
+
+    def test_previously_ready_image_with_unconfirmed_rights_cannot_be_accepted(self):
+        works = self.works(PreparationProvider(contract.catalog(), NoModel()))
+        work_id, goal = self.create(works)
+        values = copy.deepcopy(self.values)
+        values["main_images"][0]["rights_confirmed"] = False
+        with patch("lesson_registration.app.r02_adapter.has_unconfirmed_kmong_image_rights", return_value=False):
+            goal = self.answer(works, work_id, goal, values)
+        self.assertTrue(goal["review"]["ready"])  # simulate a review stored before the preparation guard
+        basis = goal["review"]["basis"]
+        receipt, _ = works.accept_work(self.owner, work_id, {
+            "expected_selection_change_no": 2, "request_key": self.key(),
+            "goals": [approve(goal, approve_information=True, review_info_digest=basis["info_digest"],
+                              prep_token=basis["prep_token"])]})
+        self.assertEqual(receipt["accepted_goal_ids"], [])
+        self.assertEqual(receipt["not_accepted"][0]["reason_code"], "NOT_READY")
 
     def test_ready_values_bind_into_the_approval_and_are_frozen(self):
         works = self.works(PreparationProvider(contract.catalog(), NoModel()))

@@ -36,6 +36,16 @@ def _digest(value):
     return sha256(raw.encode("utf-8")).hexdigest()
 
 
+def has_unconfirmed_kmong_image_rights(intent, prepared):
+    """Check the image references that would be submitted for first registration."""
+    if (intent.get("platform_id"), intent.get("operation"), intent.get("goal_key")) != (
+            "PL01", "REGISTER", "kmong.product"):
+        return False
+    images = (prepared or {}).get("main_images")
+    return isinstance(images, list) and any(
+        not isinstance(image, dict) or image.get("rights_confirmed") is not True for image in images)
+
+
 def _review_packages(packages):
     return [
         {
@@ -135,6 +145,12 @@ class R02PreparationAdapter:
                                   "화면의 입력을 유지한 채 다시 시도해 주세요.")) from None
         key_map = self._key_map(profile)
         issues = [self._issue(i, key_map) for i in result["issues"]]
+        if has_unconfirmed_kmong_image_rights(intent, result["values"]) and not any(
+                issue["blocking"] and issue["code"] == "rights_unknown"
+                and (issue["field_path"] == "/main_images" or issue["field_path"].startswith("/main_images/"))
+                for issue in issues):
+            issues.append({"code": "rights_unknown", "field_path": "/main_images",
+                           "blocking": True, "gate": "INFORMATION"})
         ready = bool(result["ready"]) and not any(i["blocking"] for i in issues)
         review = {"information_required": rule["information_required"], "scope_approval_required": True,
                   "ready": ready, "eligible": ready, "values": [], "effects": [], "shared_impact": [],

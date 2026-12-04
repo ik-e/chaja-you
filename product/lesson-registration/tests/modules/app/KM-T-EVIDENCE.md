@@ -274,7 +274,17 @@ R03 `91f6cb19`에서 강사가 직접 제출을 선택하거나 등록을 포기
 R03 하네스는 최신 화면에서 `data-booted="1"`을 기다린다. KM-T06은 JUDGMENT의 사유와 결과 화면에 보이는 `data-reason-code`가 모두 `VALIDATION_FAILED`인지 확인한다. R03에 포함된 이전 화면과 실행하면 서버는 `FAILED` 및 제출 0건을 기록하지만 화면 코드가 없으므로 GAP이다. `91f6cb19`에 [PR #94의 화면](https://github.com/ik-e/chaja-you/pull/94) `7c8372cc`만 얹은 별도 Windows·임시 PostgreSQL 14·Playwright Chromium 구성에서는 KM-T01·T04b·T06·T10과 R04-F3·F1이 모두 통과했다. 명령은 바로 위 절과 동일하며, 종료 사유 시험은 제품 경로에서 `uv run --locked --python 3.12 --group app --with 'psycopg[binary]==3.2.10' --with jsonschema python tests/modules/app/postgres/test_agreements.py`로 실행한다.
 
 - R04 직접 IF-01 ACK의 대상은 R03 `b8374d40` + R04 `b55bb49e`이며, 화면이 부르는 13개 경로 및 당시 검토값·승인 기준·동의·사유 이력 범위다. IF-06은 이 조합에서 R04 소비자 쪽이 로그인·검증·철회 등을 직접 확인했다. R05 제공자 ACK와 이번 `91f6cb19` + `7c8372cc` 조합의 직접 확인 범위 갱신은 남아 있다. 6개 표시 매핑에 대한 R02의 후속 동의는 확인했으며, 기간·지역·이미지와 승인 차단 조건 합의는 별도다.
-- 이미지 권리 확인의 승인 전 차단안은 R02 준비 단계에서 `/main_images`에 `rights_unknown` 차단 이슈를 반환하고, R03은 `NOT_READY`로 수락하지 않는 방식이다. `blocking=true`, `gate=INFORMATION`, `field_path=/main_images`가 현행 `PreparationIssue` 스키마에 맞는 것은 확인했다. `rights_confirmed=false`는 실행 요청 0건, 유효한 이미지로 수정하면 재준비·새 검토 조건이 기대 결과다. R04는 이미지 칸에서 이유를 보여주는 조건을 확인하고, 실행 Adapter의 권리 검증은 마지막 방어로 유지한다. 이 승인 전 차단은 협의안이다.
+- 이미지 권리 확인의 승인 전 차단안은 R02 준비 단계에서 `/main_images`에 `rights_unknown` 차단 이슈를 반환하고, R03은 `NOT_READY`로 수락하지 않는 방식이다. `blocking=true`, `gate=INFORMATION`, `field_path=/main_images`가 현행 `PreparationIssue` 스키마에 맞는 것은 확인했다. `rights_confirmed=false`는 실행 요청 0건, 유효한 이미지로 수정하면 재준비·새 검토 조건이 기대 결과다. R04는 이미지 칸에서 이유를 보여주는 조건을 확인하고, 실행 Adapter의 권리 검증은 마지막 방어로 유지한다. 이 승인 전 차단은 협의안이었고, 아래 절에서 R03 쪽에 적용했다.
+
+### 대표 이미지 권리 미확인의 승인 전 차단 적용
+
+R03 담당 범위인 준비 Adapter와 승인 처리에 차단을 적용했다. 대상은 크몽 첫 등록(`PL01`·`REGISTER`·`kmong.product`)이다.
+
+- **준비** — `R02PreparationAdapter`는 준비값 `main_images` 중 하나라도 `rights_confirmed`가 `true`가 아니면 `{"code":"rights_unknown","field_path":"/main_images","blocking":true,"gate":"INFORMATION"}`를 추가한다. 이에 따라 `review.ready`/`eligible`이 false가 되고 승인 기준(`basis`)을 내려주지 않는다. R02 결과에 `/main_images` 이하의 같은 차단 이슈가 이미 있으면 추가하지 않으므로, 이후 R02가 준비 규칙에서 직접 반환해도 호환된다. `WorkView` 고정 스키마는 통과했다.
+- **승인** — `PgWorks`의 수락 판정이 고정된 준비값을 다시 검사한다. 이 변경 전에 `ready`로 저장된 검토라도 권리 미확인이면 `NOT_READY`로 수락하지 않는다.
+- **결과** — 권리 미확인 상태에서는 수락 목표 0건, `ACCEPTANCE`·`ATTEMPT` 이력 0건이며, 입력한 준비값은 그대로 유지된다. 확인된 이미지로 다시 답하면 새 검토 기준이 생성되고 수락 1건이 된다. 실행 Adapter의 `rights_unknown` 검사는 마지막 방어로 유지한다.
+- **시험** — 제품 경로에서 `uv run --locked --python 3.12 --group app --with 'psycopg[binary]==3.2.10' --with jsonschema python tests/modules/app/postgres/test_r02_adapter.py`를 실행해 21개가 통과했다. 새 시험은 `test_unconfirmed_image_rights_block_acceptance_until_reprepared`와 `test_previously_ready_image_with_unconfirmed_rights_cannot_be_accepted`다. `postgres/run_all.py`로 전체 PostgreSQL 20개 모듈, 364개 시험이 모두 통과했다.
+- **남은 것** — R04의 이미지 칸 사유 표시와 R02 준비 규칙의 직접 반환 여부는 공유 후 확인한다. 브라우저 재시험은 하지 않았다.
 
 ### R04 작업 브랜치의 미리보기 수정 확인
 

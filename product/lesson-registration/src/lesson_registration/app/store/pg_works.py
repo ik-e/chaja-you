@@ -18,6 +18,7 @@ from uuid import UUID, uuid4
 from psycopg.types.json import Jsonb
 
 from ..errors import AppError
+from ..r02_adapter import has_unconfirmed_kmong_image_rights
 from .pg_lessons import DraftBasisConflict  # noqa: F401  (shared typed conflict family)
 
 _MAX = 9007199254740991
@@ -643,7 +644,8 @@ class PgWorks:
         read = goal["intent"]["operation"] == "READ"
         if read != (item["intent"] == "READ_REQUEST"):
             return "APPROVAL_KIND_MISMATCH"
-        if not review["ready"] or any(i["blocking"] for i in prep["issues"]):
+        if (not review["ready"] or any(i["blocking"] for i in prep["issues"])
+                or has_unconfirmed_kmong_image_rights(goal["intent"], prep.get("prepared"))):
             return "NOT_READY"
         if not review["eligible"]:
             return "NOT_ELIGIBLE"
