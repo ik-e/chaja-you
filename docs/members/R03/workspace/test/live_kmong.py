@@ -8,6 +8,7 @@ import asyncio
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -18,6 +19,10 @@ REQUIRED_TEXT = ("service_title", "service_description", "process", "requirement
 PACKAGE_TEXT = ("title", "description")
 PACKAGE_NUMBERS = ("price_krw_vat_included", "work_days", "revision_count", "minutes_per_session", "sessions")
 PACKAGE_FLAGS = ("materials_included", "classroom_included")
+# R05 DEC2-K (12/2 live PC screen): the title hint lists 10~30 chars and ': + - # / . ( )'.
+# Only the hint was observed; whether a colon is accepted on save/submit is still unverified.
+TITLE_CHARS = re.compile(r"^[0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ :+\-#/.()]+$")
+PLACEHOLDER_WORDS = ("교체", "실제 화면")
 
 
 def digest_file(path):
@@ -34,6 +39,10 @@ def validate(data, image_path):
     for key in REQUIRED_TEXT:
         if not isinstance(data.get(key), str) or not data[key].strip():
             errors.append(key)
+        elif any(word in data[key] for word in PLACEHOLDER_WORDS):
+            errors.append(key + "_placeholder")
+    if isinstance(data.get("service_title"), str) and not TITLE_CHARS.match(data["service_title"]):
+        errors.append("service_title_characters")
     if len(data.get("service_title", "")) < 10 or len(data.get("service_title", "")) > 30:
         errors.append("service_title_length")
     if len(data.get("service_description", "")) < 100:
@@ -48,7 +57,7 @@ def validate(data, image_path):
     for key in ("region_option", "recruitment_type", "expected_account"):
         if not isinstance(data.get(key), str) or not data[key].strip():
             errors.append(key)
-        elif "교체" in data[key] or "실제 화면" in data[key]:
+        elif any(word in data[key] for word in PLACEHOLDER_WORDS):
             errors.append(key + "_placeholder")
     if data.get("content_approved") is not True or data.get("image_rights_confirmed") is not True:
         errors.append("content_or_image_approval")
@@ -73,6 +82,8 @@ def validate(data, image_path):
                 minimum = 0 if key == "revision_count" else 1
                 if type(value) is not int or value < minimum:
                     errors.append(level + "." + key)
+                elif key == "price_krw_vat_included" and (value < 5000 or value % 1000):
+                    errors.append(level + "." + key)  # R05: VAT included, >= 5,000 won, 1,000 won steps
             for key in PACKAGE_FLAGS:
                 if type(package.get(key)) is not bool:
                     errors.append(level + "." + key)
@@ -147,12 +158,18 @@ class SkyvernLiveAdapter:
         print("입력 및 이미지 첨부 동작을 마쳤습니다. 화면의 모든 항목, 계정, 카테고리, 이미지 썸네일과 오류 표시를 직접 대조하세요.")
 
     async def click_submit_once(self):
-        await self.page.click(prompt="이 서비스의 최종 '제출하기' 버튼")
+        # The final submission is a human action: the program never clicks it, so an automated
+        # agent cannot submit by mistake. The prompt only records that the person clicked once.
+        answer = input("브라우저에서 직접 최종 '제출하기' 버튼을 한 번만 누른 뒤 '클릭함' 입력 (누르지 않았으면 다른 값): ")
+        if answer.strip() != "클릭함":
+            raise RuntimeError("최종 제출을 누르지 않았습니다.")
 
     async def check_receipt(self):
-        # A browser click or Skyvern completion is never evidence of acceptance.
-        answer = input("크몽 서비스 관리 화면에서 이 공고의 심사 접수를 직접 확인했나요? 확인했으면 '심사접수 확인' 입력: ")
-        return answer == "심사접수 확인"
+        # A browser click or Skyvern completion is never evidence of acceptance. R05: draft listings
+        # also appear in the '승인 전' tab, so that tab alone does not prove a review submission.
+        answer = input("크몽 서비스 관리 화면에서 이 공고의 상태가 '심사중'(임시저장 아님)인지 직접 확인했나요? "
+                       "'승인 전' 탭에 보이는 것만으로는 부족합니다. 확인했으면 '심사중 확인' 입력: ")
+        return answer.strip() == "심사중 확인"
 
 
 async def run(args):

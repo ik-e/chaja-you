@@ -80,3 +80,60 @@ def test_uncertain_receipt_stays_unknown(tmp_path):
     status = asyncio.run(verified_submit(adapter, data, image, "제출 " + fingerprint(data, image)[:12], journal))
     assert status == "unknown" and adapter.calls == 1
     assert json.loads(journal.read_text())["status"] == "unknown"
+
+
+def test_placeholder_text_is_rejected(tmp_path):
+    data, image = fixture(tmp_path)
+    data["service_title"] = "실제 제공하는 랩 레슨 제목으로 교체"
+    data["process"] = "강사가 확인한 실제 수업 절차로 교체하세요. " * 4
+    errors = validate(data, image)
+    assert "service_title_placeholder" in errors and "process_placeholder" in errors
+
+
+def test_title_characters_follow_observed_hint(tmp_path):
+    # R05 DEC2-K: the live title hint lists ': + - # / . ( )'; saving a colon is still unverified.
+    data, image = fixture(tmp_path)
+    data["service_title"] = "처음 시작하는 랩 1:1 레슨 (온라인)"
+    assert validate(data, image) == []
+    data["service_title"] = "처음 시작하는 랩 레슨입니다!"
+    assert "service_title_characters" in validate(data, image)
+
+
+def test_package_price_minimum_and_unit(tmp_path):
+    # R05: VAT included, at least 5,000 won, in 1,000 won steps.
+    data, image = fixture(tmp_path)
+    data["packages"]["STANDARD"]["price_krw_vat_included"] = 4000
+    data["packages"]["DELUXE"]["price_krw_vat_included"] = 100500
+    errors = validate(data, image)
+    assert "STANDARD.price_krw_vat_included" in errors and "DELUXE.price_krw_vat_included" in errors
+
+
+def test_final_submit_is_clicked_by_the_human(monkeypatch):
+    from live_kmong import SkyvernLiveAdapter
+
+    class Page:
+        clicked = False
+
+        async def click(self, **_):
+            Page.clicked = True
+
+    answers = iter(["클릭함", "아니오"])
+    monkeypatch.setattr("builtins.input", lambda _prompt: next(answers))
+    adapter = SkyvernLiveAdapter(Page())
+    asyncio.run(adapter.click_submit_once())
+    assert Page.clicked is False
+    monkeypatch.setattr("builtins.input", lambda _prompt: "아니오")
+    try:
+        asyncio.run(adapter.click_submit_once())
+    except RuntimeError:
+        pass
+    else:
+        assert False
+
+
+def test_receipt_needs_review_status_not_only_the_before_approval_tab(monkeypatch):
+    from live_kmong import SkyvernLiveAdapter
+    monkeypatch.setattr("builtins.input", lambda _prompt: "승인 전")
+    assert asyncio.run(SkyvernLiveAdapter(object()).check_receipt()) is False
+    monkeypatch.setattr("builtins.input", lambda _prompt: "심사중 확인")
+    assert asyncio.run(SkyvernLiveAdapter(object()).check_receipt()) is True
