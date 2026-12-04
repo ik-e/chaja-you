@@ -97,3 +97,35 @@ test("승인할 값 표: 출처를 행마다 표시하고, 서버 값이 없는 
   assert.doesNotMatch(html, /<script>/);
   assert.equal(reviewValuesHTML(reviewModel({ review: { values: [] }, st: null })), "", "보여 줄 것이 없으면 비움");
 });
+
+// R03 220a4001이 계약(PlannedValue)에 맞는지 확인한 R02 표시 매핑 후보 형태. 서버가 아직 내리지는 않는다.
+const planned = (field_key, path, value) => ({ field_key, path, presence: "VALUE", value });
+const candidates = (st) => [
+  planned("lesson.title", "/title", st.title),
+  planned("lesson.description", "/description", st.description),
+  planned("platform.category", "/category_path", String(st.category_path).split("/")),
+  planned("lesson.delivery", "/delivery", { mode: st.delivery, recruitment: st.recruitment }),
+  planned("lesson.procedure", "/process", [st.process]),
+  planned("lesson.client_preparation", "/preparation", [st.preparation]),
+  R02_PACKAGES,
+];
+
+test("R03 후보 형태 7개가 오면 대표 이미지만 입력값으로 남고, 진행 방식 하나가 모집 형태까지 덮는다", () => {
+  const st = sampleState();
+  const m = reviewModel({ review: { values: candidates(st) }, st });
+  assert.deepEqual(m.inputOnly.map((r) => r.root), ["main_images"]);
+  const d = m.server.find((x) => x.key === "lesson.delivery");
+  assert.equal(d.label, "진행 방식 · 모집 형태");
+  assert.equal(d.text, "온라인(화상) · 개인 레슨");
+  assert.equal(m.server.find((x) => x.key === "lesson.procedure").text, st.process);
+  assert.equal(m.server.find((x) => x.key === "platform.category").label, "카테고리");
+  assert.equal(m.diffs.filter((x) => x.path !== "/packages" && !x.path.startsWith("/packages/")).length, 0, "입력과 같으면 요금제 밖 차이 없음");
+});
+
+test("진행 방식·모집 형태·카테고리가 입력과 다르면 각각 차이로 알리고, 카드도 서버 값을 쓴다", () => {
+  const st = sampleState();
+  const values = [planned("lesson.delivery", "/delivery", { mode: "offline", recruitment: "group" }), planned("platform.category", "/category_path", ["MUSIC", "VOCAL"])];
+  const m = reviewModel({ review: { values }, st });
+  assert.deepEqual(m.diffs.map((x) => [x.path, x.input, x.server]), [["/delivery", "온라인(화상)", "오프라인"], ["/recruitment", "개인 레슨", "그룹 교육"], ["/category_path", "레슨·실무교육 > 음악 > 보컬(모의)", "MUSIC/VOCAL"]]);
+  assert.equal(previewOf(st, m).place, "오프라인");
+});

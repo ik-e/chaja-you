@@ -28,14 +28,16 @@ export function previewOf(st, model = null) {
   const title = pick(model, "title", st.title), desc = pick(model, "description", st.description);
   const sp = model?.serverPackages;
   const s0 = sp?.[0];
+  const sv = (key) => model?.server.find((x) => x.key === key && x.presence === "VALUE")?.raw;
+  const cat = sv("platform.category"), dv = sv("lesson.delivery");
   return {
-    category: categoryLabel(st.category_path) || "카테고리 미선택",
+    category: categoryLabel(Array.isArray(cat) ? cat.join("/") : st.category_path) || "카테고리 미선택",
     title: title.value || "(제목 없음)", titleSrc: title.src,
     desc: cut(desc.value, 140), descSrc: desc.src,
     price: s0 ? s0.amount : won(p0.amount_vat_included_krw),
     // 서버 값에는 기간(period) 자리가 없으므로 "월"을 붙이지 않는다(D2 안 A).
     duration: s0 ? `회당 ${s0.minutes ?? "—"}분 · ${s0.sessions ?? "—"}회` : p0.minutes_per_session ? `회당 ${p0.minutes_per_session}분 · 월 ${p0.sessions || "—"}회` : "—",
-    place: deliveryLabel(st.delivery) || "—",
+    place: deliveryLabel(dv?.mode ?? st.delivery) || "—",
     packagesSrc: sp ? "server" : "input",
     packages: sp ? sp.map((p) => ({ tier: p.tier, title: p.title, amount: [p.amount, p.basis !== "요금제 총액" ? p.basis : "", p.tax].filter(Boolean).join(" · "), time: p.time }))
       : (st.packages || []).map((p, i) => ({ tier: TIERS[i]?.label, title: p.title, amount: won(p.amount_vat_included_krw), time: `${p.minutes_per_session || "—"}분 × ${p.sessions || "—"}회` })),
@@ -132,9 +134,16 @@ export function createReviewStage() {
       ctx.progress.mark("review");
       ctx.log.add("제출 요청 응답을 받지 못함 · 접수 여부 확인 필요", "warn");
     } else if (r.kind === "not_accepted") {
-      alertHTML = `<div class="p-alert is-err" role="alert"><strong>승인되지 않았습니다.</strong><ul>${r.reasons.map((c) => `<li>${esc(REASON_TEXT[c] || c)}</li>`).join("")}</ul></div>`;
+      // 승인이 거절되면(검토 뒤 준비값 변경 등) 옛 화면 값으로 다시 승인하지 않게 서버 상태를 다시 읽고 동의를 푼다(F3).
+      await works.reload(); agree = false; consents = {};
+      if (!alive) return;
+      alertHTML = `<div class="p-alert is-err" role="alert" data-not-accepted="${esc(r.reasons.join(" "))}"><strong>승인되지 않았습니다.</strong><ul>${r.reasons.map((c) => `<li>${esc(REASON_TEXT[c] || c)}</li>`).join("")}</ul><p>서버의 현재 값을 다시 불러왔습니다. 바뀐 값을 확인하고 다시 동의해 주세요.</p></div>`;
       ctx.log.add("제출 요청이 승인되지 않음: " + r.reasons.join(", "), "err");
-    } else if (r.kind === "stale") { await works.reload(); alertHTML = `<div class="p-alert is-err" role="alert"><strong>업무 내용이 바뀌어 현재 상태를 다시 불러왔습니다.</strong><p>내용을 확인하고 다시 승인해 주세요.</p></div>`; }
+    } else if (r.kind === "stale") {
+      await works.reload(); agree = false; consents = {};
+      if (!alive) return;
+      alertHTML = `<div class="p-alert is-err" role="alert" data-not-accepted="STALE_REVISION"><strong>업무 내용이 바뀌어 현재 상태를 다시 불러왔습니다.</strong><p>바뀐 값을 확인하고 다시 동의해 주세요.</p></div>`;
+    }
     else if (r.kind === "rejected") alertHTML = problemHTML(r.result);
     else if (r.kind === "reserved") alertHTML = `<div class="p-alert is-warn" role="alert"><p>요청을 접수했습니다. 잠시 뒤 다시 확인해 주세요.</p></div>`;
     render();
