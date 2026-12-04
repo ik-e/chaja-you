@@ -219,7 +219,9 @@ async def run(args):
         await page.goto("https://kmong.com/")
         input("표시된 브라우저에서 직접 로그인하고 본인 공고의 랩 레슨 편집 화면을 연 뒤 Enter: ")
         if not safe_kmong_page(page.url) or not listing_id(page.url):
-            raise RuntimeError("예상한 크몽 공고 편집 화면이 아닙니다.")
+            raise RuntimeError(f"예상한 크몽 공고 편집 화면이 아닙니다(현재 주소: {page.url}). "
+                               "새 등록 화면이면 제목·카테고리만 직접 입력해 임시저장한 뒤, "
+                               "그 상품의 편집 화면(https://kmong.com/my-gigs/edit/번호)을 열고 다시 실행하세요.")
         guard = WriteGuard(listing_id(page.url))
         await guard.install(page.page.context)  # from here every save/submit request is aborted until unlock
         print("상품", guard.pinned_id, "고정, 저장·변경 요청 차단을 시작했습니다.")
