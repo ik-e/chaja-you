@@ -131,7 +131,7 @@ R03의 실제 HTTP 흐름과 PostgreSQL에서 확인한다. R02가 추천한 방
 | `/region` | 오프라인만 해당한다. `lesson.locations`에는 지역·상세 위치·주소를 담을 수 있으나, 준비 원본의 지역/구역 키와 `public_scope_confirmed`를 그대로 받는 형태는 없다. 공개 범위를 확인한 사실과 실제 주소 공개 여부의 의미를 구분해야 한다. 온라인은 지역을 내보내지 않는다. |
 | `/main_images` | `lesson.materials`는 대표 이미지 역할과 순서를 표현한다. `synthetic-image`는 `material_id`의 UUID 형식에 맞지 않으며, 승인 자산과 연결되는 기존 자료 UUID나 확인된 공개 위치가 있는지는 별도 확인이 필요하다. |
 
-R02의 매핑 제안을 실제 R02 준비 모듈과 합성 온라인·오프라인 입력에 대조했다. 참조한 `f2614999`의 교환 스키마는 고정본과 동일하다. PostgreSQL `test_r02_preview_mapping_candidates_fit_the_pinned_contract`는 준비 원본 일치, 추가 후보 6개 검토 행과 출처의 스키마 충족, 원래 `period`·합성 이미지 ID·지역 객체의 직접 삽입이 거절되는 것을 확인했다. 같은 파일의 시험 19개가 통과했다. 후보 변환은 시험 안에서 실행했으며 서버가 현재 내리는 검토값은 요금제다.
+검증 커밋 `220a4001`에서 R02의 매핑 제안을 실제 R02 준비 모듈과 합성 온라인·오프라인 입력에 대조했다. 참조한 `f2614999`의 교환 스키마는 고정본과 동일하다. 당시에는 시험 안에서만 6개 행을 변환했고 서버 응답에는 요금제만 있었다. 기존 스키마가 원래 `period`·합성 이미지 ID·지역 객체의 직접 삽입을 거절하는 것도 확인했다.
 
 ```powershell
 uv run --locked --python 3.12 --group app --with 'psycopg[binary]==3.2.10' --with jsonschema python tests/modules/app/postgres/test_r02_adapter.py
@@ -180,3 +180,26 @@ R03 `b8374d4091a68cee99e0563027eba0acd610c501`과 R04 `c3e305694b825e38a9d95294a
 uv run --locked --python 3.12 --group app --group remote --group verification --with 'psycopg[binary]==3.2.10' --with jsonschema python tests/modules/app/e2e_kmong_first_registration.py
 uv run --locked --python 3.12 --group app --group remote --group verification --with 'psycopg[binary]==3.2.10' --with jsonschema python tests/modules/app/e2e_kmong_scenarios.py KM-T05 KM-T06
 ```
+
+### 서버 미리보기 확대와 승인 화면 대조
+
+R03 `007328df`은 R02가 준비한 값 중 정확한 작업 답변을 확인할 수 있는 제목·설명·카테고리·진행 방식 및 모집 형태·진행 절차·준비 사항을 기존 `PlannedValue`로 제공한다. 요금제를 포함해 7개 검토 행이다. `lesson.delivery`에는 `/platform.delivery`와 `/platform.recruitment` 출처를 모두 기록한다. 크몽 제목은 `lesson.title`과 `/title`로 표현하되 값은 목표의 준비 제목을 사용한다. 출처가 특정되지 않은 준비값은 현재 투영 대상에서 제외한다.
+
+- PostgreSQL `test_r02_adapter.py` 19개 통과. 실제 온라인·오프라인 `WorkView`의 값과 출처가 고정 스키마를 충족했다. 제목·요금제 수정 뒤 이전 검토 기준은 `REVIEW_CHANGED`로 반려됐고, 새 검토값·출처·준비 원본이 승인 기록에 고정됐다.
+- R03 `007328dfe2a1caf68cddf153f7332f6a86012b1a`에 R04 PR #93으로 병합된 화면(`c3e30569`, `ab0342b7`의 `web/` 트리와 동일)을 얹었다. 위와 같은 별도 PostgreSQL 14·Chromium·합성 크몽 구성에서 KM-T05 온라인 사례와 오프라인 추가 사례가 통과했다. 승인 전 GET 업무에서 얻은 6개 추가 값과 요금제 3행을 화면의 서버 표시와 비교했다. 브라우저가 보낸 목표 ID·정보 digest·범위 digest·준비 토큰이 같은 응답의 검토 기준과 모두 일치했다. 승인 원본과 합성 접수값은 온라인 9개·오프라인 10개 모두 일치했고 접수는 각 1건이었다.
+- R04 화면의 진행 방식 행에 서버 모집 형태가 들어가지만 모집 형태가 입력값 행에도 중복된다. 화면의 요금제 행에는 서버 응답에 있는 요금제 설명 3개·작업일·수정 횟수가 표시되지 않았고, 기존 계약에 없는 기간·지역 공개 범위·대표 이미지 역시 승인 화면에서 확인이 부족하다. 이 상태에서도 합성 제출 요청은 수락됐다. 전 항목의 승인 전 확인과 누락 시 차단 조건은 R04와 확인할 항목이다.
+- 같은 조합에서 거절(KM-T06), 접수 응답 유실 후 조회 실패(KM-T07b), 재시작(KM-T09)이 통과했다. 각각 `FAILED`·`VALIDATION_FAILED`/접수 0건, `UNKNOWN`/접수 1건·재제출 없음, `NOT_REACHED`/접수 0건·승인 원본 유지였다. KM-T02b는 제목 규격 대조 중이어서 이번 검증 범위에 포함하지 않았다.
+
+**표시 계약 최소 보완 제안.** 같은 검토 기준에 묶인 값만 소유자에게 제공한다. 기간은 등급 키와 `period`를 함께 표시하고, 지역은 오프라인에서만 원래 지역/구역·주소와 `public_scope_confirmed`의 확인 의미를 전달한다. 대표 이미지는 승인된 자료의 용도·순서·확인 가능한 동일 자료 참조를 제공한다. 미리보기 전용 수정 원본·임의 공개 URL·사용자에게 불필요한 해시를 추가하지 않는다. 현재 `ReviewView`는 닫힌 형식이므로 구조화 응답을 추가할 경우 API·스키마 검증기·화면 소비에 영향이 있다. 기존 승인 digest와 실행 어댑터는 원래 준비값을 사용한다. 변경안은 정상, 누락, 승인 기준 변경, 다른 소유자 접근을 시험하고 관련 IF 확인 뒤 R01에 전달할 제안으로 둔다.
+
+### R04 사유 문구표 대조
+
+PR #93의 문구 15종을 서버에서 사유를 전달하는 경로와 비교했다. Node에서 R04 `reasonText`를 실행해 전용 문구가 빠진 현재 서버 코드 9개도 원 코드와 일반 안내로 표시되는 것을 확인했다.
+
+| 구분 | R03 확인 결과 |
+|---|---|
+| 현재 의미에 부합 | `VALIDATION_FAILED`, `PROFILE_CHANGED`, `UNSUPPORTED_TARGET`, `INVALID_REQUEST`, `WORKER_INTERRUPTED`, `EVIDENCE_INSUFFICIENT` |
+| 인증·권한 적용 위치 구분 | `AUTH_REQUIRED`, `PERMISSION_DENIED`, `ACCOUNT_MISMATCH`는 실행 전 보류나 다른 경로에서도 발생한다. `ACCESS_REVOKED`는 접근 철회 기록이며, 최종 판정 사유로 항상 전달되는 것은 아니다. KM-T09는 인증 세션 소실 시 사유 코드 없이 `NOT_REACHED`가 될 수 있다. |
+| 표현을 넓히거나 불확실성 유지 | `DUPLICATE_RISK`는 중복 위험을 차단한 위치에 따라 이전 시도가 있을 수 있다. `TARGET_AMBIGUOUS`는 기존 초안 외에 계정 내 목표 불일치도 포함한다. `EFFECT_UNKNOWN`은 전송 여부 자체가 불명일 수도 있다. `RUNTIME_ERROR`는 화면 구조와 통신 문제를 모두 포괄할 수 있다. |
+| 범위 안내 | `ACTUAL_EXECUTION_HOLD`는 실제 실행 정책의 보류다. 합성 등록 시도의 실패 사유로 다루지 않는다. |
+| 전용 문구 미등록 | `OBSERVATION_UNAVAILABLE`, `NOT_OBSERVED`, `REFUSAL_BUT_RECEIPT_SEEN`, `TARGET_NOT_IDENTIFIED`, `SUBMISSION_STATE_DISPUTED`, `VALUE_MISMATCH`, `PROOF_NOT_RECORDED`, `NO_ATTEMPT_RECORD`, `PER_EFFECT_OBSERVATION_REQUIRED`. 조회 실패·근거 부족·값 또는 상태 불일치에서는 접수 성공이나 실패를 단정하지 않고 원 코드를 남긴다. |
