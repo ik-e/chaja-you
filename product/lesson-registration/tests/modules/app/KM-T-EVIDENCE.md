@@ -121,13 +121,23 @@ R03의 실제 HTTP 흐름과 PostgreSQL에서 확인한다. R02가 추천한 방
 
 기존 통합 후보 `17f64a4d`를 기준으로 R03 서버와 시험을 수정했다. R02 제안의 배열 순서와 요금제 값 매핑을 반영했다. `review.values`의 요금제는 승인 기록에 같이 남고, 실행에는 `period`를 포함한 원래 준비값을 사용한다. 출처는 실제 작업 입력의 `/platform.packages`로 기록한다. 기존 작업은 재준비 시 새 미리보기 형식을 받으며, 이미 승인한 입력은 변경하지 않는다.
 
-| 실제 제출값 | 미리보기 계약 확인 |
+| 실제 제출값 | 미리보기 대응 및 남은 확인 |
 |---|---|
-| `/packages` | `platform.packages`로 변환한다. 요금제 설명은 `Catalog_package.description`에 담는다. |
-| `/packages/{i}/period` | 합성 사이트의 실제 선택·제출값이라 확인 대상으로 남는다. `Catalog_package`에 전용 속성이 없어 원본만 승인 기록에 보존한다. 기존 구조에 전용 속성을 추가하는 안과 플랫폼 준비값을 별도 제공하는 안을 관련 담당자와 비교한다. |
-| `/title`, `/description` | `lesson.title`, `lesson.description`은 문자열을 표현할 수 있다. 공통 레슨 원본과 크몽 제출 제목·설명이 다를 때 준비값을 출처로 삼는 조건과 표시 의미를 합의해야 한다. |
-| `/main_images` | `lesson.materials`는 `LISTING_MAIN` 역할과 순서를 표현할 수 있다. 현재 실행 참조의 `asset_id`는 합성 ID도 받으며, 계약의 `material_id`는 UUID다. 승인 자산과 동일한 자료를 가리키는 참조를 확인해야 한다. |
-| 기타 기본값 | `platform.category`는 카테고리 배열을 표현한다. 진행 방식·지역·대상·진행 절차·준비 사항도 실제 제출에 들어가므로 의미와 형식이 맞는 매핑을 확인할 때까지 별도 검토 항목으로 둔다. |
+| `/title`, `/description` | R02가 제안한 `lesson.title`, `lesson.description`에 크몽 준비 문자열을 그대로 사용한다. 공통 레슨 원본과 값이 달라도 이 표시는 해당 목표의 승인용이다. |
+| `/category_path` | `platform.category`에 준비된 경로 배열을 순서대로 사용한다. |
+| `/delivery`, `/recruitment` | `lesson.delivery`의 `mode`, `recruitment`에 준비된 원래 값을 넣는다. 두 작업 입력을 모두 출처로 남긴다. |
+| `/process`, `/preparation` | `lesson.procedure`, `lesson.client_preparation`에 각 원문을 한 항목짜리 배열로 담는다. |
+| `/packages` | 현재 `platform.packages`에서 요금제 설명, 부가세 포함 금액, 회차, 회당 시간, 작업일, 수정 횟수 등을 제공한다. `period`는 승인 원본에 있지만 `Catalog_package`에 전용 속성이 없고 `price.basis=PACKAGE`로는 월 단위가 전달되지 않는다. |
+| `/region` | 오프라인만 해당한다. `lesson.locations`에는 지역·상세 위치·주소를 담을 수 있으나, 준비 원본의 지역/구역 키와 `public_scope_confirmed`를 그대로 받는 형태는 없다. 공개 범위를 확인한 사실과 실제 주소 공개 여부의 의미를 구분해야 한다. 온라인은 지역을 내보내지 않는다. |
+| `/main_images` | `lesson.materials`는 대표 이미지 역할과 순서를 표현한다. `synthetic-image`는 `material_id`의 UUID 형식에 맞지 않으며, 승인 자산과 연결되는 기존 자료 UUID나 확인된 공개 위치가 있는지는 별도 확인이 필요하다. |
+
+R02의 매핑 제안을 실제 R02 준비 모듈과 합성 온라인·오프라인 입력에 대조했다. 참조한 `f2614999`의 교환 스키마는 고정본과 동일하다. PostgreSQL `test_r02_preview_mapping_candidates_fit_the_pinned_contract`는 준비 원본 일치, 추가 후보 6개 검토 행과 출처의 스키마 충족, 원래 `period`·합성 이미지 ID·지역 객체의 직접 삽입이 거절되는 것을 확인했다. 같은 파일의 시험 19개가 통과했다. 후보 변환은 시험 안에서 실행했으며 서버가 현재 내리는 검토값은 요금제다.
+
+```powershell
+uv run --locked --python 3.12 --group app --with 'psycopg[binary]==3.2.10' --with jsonschema python tests/modules/app/postgres/test_r02_adapter.py
+```
+
+**최소 보완 제안.** 표현이 부족한 값은 승인과 같은 준비 데이터를 읽어 대상별 검토 응답에 필요한 항목만 추가하는 방향을 검토한다. 범위는 요금제 등급별 `period`, 오프라인 지역·구역 및 공개 범위 확인, 대표 이미지 참조·순서·권리 확인이다. 서버는 이미 준비값을 승인 정보 digest에 포함한다. 해당 승인 기준의 값을 소유자에게만 제공하고, 기간을 월로 고정하거나 임의 이미지 ID·공개 URL을 만들지 않는다. 현재 `ReviewView`는 닫힌 형식이므로 새 속성 추가 시 R01과 계약 및 영향 범위를 확정한다. R04의 화면 연결과 필드별 표시 확인은 남아 있다.
 
 - **CD-02/05 · KM-T05** PostgreSQL `test_r02_adapter.py` 18개 통과. 반대로 넣은 요금제 배열 순서, 미리보기 출처, 준비값 수정 시 지난 승인 거절, 동결된 미리보기와 준비값을 검증했다. 실제 브라우저 시나리오에서는 승인 전 HTTP 검토값과 승인 기록이 같고, 합성 크몽 접수의 제목과 전체 요금제(기간 포함)가 승인값과 일치했다. 접수 1건, 수락 뒤 수정은 HTTP 400이었다. KM-T01 정상 등록도 다시 통과했다. 실제 화면에 개별 값을 표시하는 범위는 별도 확인 대상이다.
 - **CD-05 · KM-T10** 스키마, 소유자 격리, 출처, 비밀번호·접속권 비기록 검증 통과. `test_exec.py`는 제공자 예외 메시지에 합성 민감값이 있어도 로그에 기록하지 않고 기존 불명·재실행 금지 동작을 유지하는지 검사한다.

@@ -233,6 +233,58 @@ class R02AdapterTests(unittest.TestCase):
         self.assertEqual(frozen["values"], newer["review"]["values"])
         self.assertEqual(frozen["provenance"], newer["review"]["provenance"])
 
+    def test_r02_preview_mapping_candidates_fit_the_pinned_contract(self):
+        """Check the proposed wire values independently of a client or a product mapper."""
+        works = self.works(PreparationProvider(contract.catalog(), NoModel()))
+
+        def planned(key, path, value):
+            return {"field_key": key, "path": path, "presence": "VALUE", "value": value}
+
+        for mode in ("online", "offline"):
+            with self.subTest(mode=mode):
+                inputs = copy.deepcopy(self.values)
+                inputs.pop("region", None)
+                inputs["delivery"] = mode
+                if mode == "offline":
+                    inputs["region"] = {"region_key": "mock_region", "district_key": "mock_district",
+                                        "detail_address": "합성 연습실", "public_scope_confirmed": True}
+                work_id, goal = self.create(works)
+                goal = self.answer(works, work_id, goal, inputs)
+                self.assertTrue(goal["review"]["ready"], goal["issues"])
+                with self.store.transaction() as conn:
+                    row = conn.execute("SELECT selection FROM works WHERE work_id=%s", (work_id,)).fetchone()
+                values = row["selection"]["goals"][0]["prep"]["prepared"]
+                self.assertEqual(values, inputs)
+
+                candidates = [
+                    (planned("lesson.title", "/title", values["title"]), ("title",)),
+                    (planned("lesson.description", "/description", values["description"]), ("description",)),
+                    (planned("platform.category", "/category_path", values["category_path"]), ("category_path",)),
+                    (planned("lesson.delivery", "/delivery", {"mode": values["delivery"],
+                             "recruitment": values["recruitment"]}), ("delivery", "recruitment")),
+                    (planned("lesson.procedure", "/process", [values["process"]]), ("process",)),
+                    (planned("lesson.client_preparation", "/preparation", [values["preparation"]]), ("preparation",)),
+                ]
+                for candidate, _ in candidates:
+                    self.check("PlannedValue", candidate)
+                self.check("PreparationOrigins", {
+                    candidate["field_key"]: [{"source": "WORK", "source_path": "/platform." + field}
+                                             for field in fields]
+                    for candidate, fields in candidates
+                })
+
+                package = copy.deepcopy(goal["review"]["values"][0])
+                package["value"][0]["period"] = values["packages"][0]["period"]
+                with self.assertRaises(jsonschema.ValidationError):
+                    self.check("PlannedValue", package)
+                images = [{"material_id": asset["asset_id"], "role": "LISTING_MAIN", "position": index}
+                          for index, asset in enumerate(values["main_images"])]
+                with self.assertRaises(jsonschema.ValidationError):
+                    self.check("PlannedValue", planned("lesson.materials", "/main_images", images))
+                if mode == "offline":
+                    with self.assertRaises(jsonschema.ValidationError):
+                        self.check("PlannedValue", planned("lesson.locations", "/region", [values["region"]]))
+
     def test_field_key_follows_the_top_level_field_and_detail_stays_in_field_path(self):
         """R02 (IF-03 compare) asked for /region -> platform.region, but v0.3's closed field_key enum has no such key:
         it is withheld (field_path only) until R01's catalog adds it. /packages/0/... -> platform.packages stays."""
