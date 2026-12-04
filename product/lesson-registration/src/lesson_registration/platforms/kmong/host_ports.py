@@ -180,6 +180,7 @@ def build(host):
         receipt = readback.goal_observation
         return host.record_observation(access["access_id"], access["generation"], request["attempt_id"], {
             "source_revision": PROFILE_ID,
+            "fact": {"field_key": "obs.submission", "path": "/submission", "value": "SUBMITTED"},
             "facts": {
                 "product_id": readback.product_id,
                 "observed_title": readback.observed_title,

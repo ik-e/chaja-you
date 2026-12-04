@@ -4,6 +4,7 @@ Needs: --group app, psycopg[binary]==3.2.10."""
 import hashlib
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -12,6 +13,7 @@ from uuid import uuid4
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
 import test_foundation  # noqa: E402  (module import: its tests are not re-run here)
+from test_http import EXCHANGE  # noqa: E402
 from test_exec import NATIVE, Runtime, Executor  # noqa: E402
 from test_lessons import content  # noqa: E402
 from test_accept import Registry, Preparer, goal, approve  # noqa: E402
@@ -24,6 +26,7 @@ from lesson_registration.app.store.pg_lessons import PgLessons  # noqa: E402
 from lesson_registration.app.store.pg_result import PgResult  # noqa: E402
 from lesson_registration.app.store.pg_works import PgWorks  # noqa: E402
 from psycopg.types.json import Jsonb  # noqa: E402
+import jsonschema  # noqa: E402
 
 IMAGE = b"\x89PNG synthetic image bytes " + bytes(range(60))
 DIGEST = hashlib.sha256(IMAGE).hexdigest()
@@ -45,6 +48,8 @@ class HostServiceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         test_foundation.FoundationTests.setUpClass.__func__(cls)
+        cls.exchange = json.loads(subprocess.check_output(
+            ["git", "show", f"{test_foundation.DESIGN}:{EXCHANGE}"], cwd=test_foundation.ROOT))
         cls.folder = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.folder.cleanup)
         (Path(cls.folder.name) / "synthetic-image").write_bytes(IMAGE)
@@ -149,8 +154,11 @@ class HostServiceTests(unittest.TestCase):
             MockAssetSource(str(Path(self.folder.name) / "nope"))
 
     # ---- observation evidence ----
+    FACT = {"field_key": "obs.submission", "path": "/submission", "value": "SUBMITTED"}
+
     def observation(self, **facts):
-        return {"source_revision": "kmong.mock.v2", "facts": facts or {"product_id": "p-1", "receipt_state": "SUBMITTED"}}
+        return {"source_revision": "kmong.mock.v2", "fact": dict(self.FACT),
+                "facts": facts or {"product_id": "p-1", "receipt_state": "SUBMITTED"}}
 
     def test_an_observation_is_stored_for_the_verifying_attempt_and_read_back(self):
         a, g = self.access["access_id"], self.access["generation"]
@@ -165,9 +173,16 @@ class HostServiceTests(unittest.TestCase):
         self.denied(self.host.read_observation, a, g + 1, record)  # another generation
         self.denied(self.host.read_observation, str(uuid4()), g, record)
         self.denied(self.host.read_observation, a, g, str(uuid4()))
-        for bad in ({"source_revision": "r"}, {"source_revision": "", "facts": {}}, {"source_revision": "r",
-                    "facts": "text"}, {"source_revision": "r", "facts": {"x": "y" * 70000}}, "text", None,
-                    {"source_revision": "r", "facts": {"n": float("nan")}}):
+        fact = dict(self.FACT)
+        for bad in ({"source_revision": "r"}, {"source_revision": "", "facts": {}, "fact": fact},
+                    {"source_revision": "r", "facts": "text", "fact": fact},
+                    {"source_revision": "r", "facts": {"x": "y" * 70000}, "fact": fact}, "text", None,
+                    {"source_revision": "r", "facts": {"n": float("nan")}, "fact": fact},
+                    {"source_revision": "r", "facts": {}},  # the contract needs the one fact the history item shows
+                    {"source_revision": "r", "facts": {}, "fact": {**fact, "field_key": "obs.nonsense"}},
+                    {"source_revision": "r", "facts": {}, "fact": {**fact, "value": "APPROVED"}},
+                    {"source_revision": "r", "facts": {}, "fact": {**fact, "path": "no-slash"}},
+                    {"source_revision": "r", "facts": {}, "fact": {**fact, "extra": 1}}):
             self.denied(self.host.record_observation, a, g, attempt, bad, code="INVALID_REQUEST")
 
     def test_history_shows_the_observation_without_its_raw_facts(self):
@@ -175,9 +190,14 @@ class HostServiceTests(unittest.TestCase):
         record = self.host.record_observation(self.access["access_id"], self.access["generation"], attempt,
                                               self.observation(secret_looking="not for the history view"))
         history = PgResult(self.store, Proposer()).history(self.owner, self.work_id)
+        jsonschema.validate(history, {"$ref": "#/$defs/HistoryView", "$defs": self.exchange["$defs"]})  # whole contract
         item = next(i for i in history["items"] if i["record_id"] == record)
         self.assertEqual((item["record_kind"], item["goal_id"], item["source"]["kind"]),
                          ("OBSERVATION", self.goal_id, "MOCK"))
+        self.assertEqual(item["observation"]["evidence_refs"], [record])  # an observation is its own evidence
+        self.assertEqual(item["evidence_refs"], [record])
+        self.assertEqual((item["observation"]["field_key"], item["observation"]["value"]),
+                         ("obs.submission", "SUBMITTED"))
         self.assertNotIn("not for the history view", json.dumps(history))
 
     # ---- strict proofs ----

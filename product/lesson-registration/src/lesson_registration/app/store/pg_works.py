@@ -40,11 +40,12 @@ def _owner_uuid(owner):
         raise AppError("UNAUTHENTICATED", "사용자 인증을 확인해 주세요.") from None
 
 
-def write_history(conn, owner, kind, work_id, goal_id, view, proofs=(), correlation=None, detail=None):
+def write_history(conn, owner, kind, work_id, goal_id, view, proofs=(), correlation=None, detail=None, record_id=None):
     """Append one typed, safe history record. ``view`` holds exactly the HistoryItem fields A25 may show.
 
-    ``correlation`` ties the record to an access and attempt; ``detail`` is stored beside the view and never shown."""
-    record_id = uuid4()
+    ``correlation`` ties the record to an access and attempt; ``detail`` is stored beside the view and never shown.
+    ``record_id`` lets a record name itself (an observation is its own evidence)."""
+    record_id = record_id or uuid4()
     conn.execute(
         "INSERT INTO history(record_id,scope_kind,owner_ref,record_kind,source,scope,correlation,facts,proof_ids,"
         "retention_class,retention_policy_ref) VALUES (%s,'OWNER',%s,%s,%s,%s,%s,%s,%s::uuid[],'WORK_EVIDENCE',"
