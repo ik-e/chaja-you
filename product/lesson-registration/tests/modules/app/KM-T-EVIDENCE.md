@@ -245,3 +245,24 @@ PR #93의 문구 15종을 서버에서 사유를 전달하는 경로와 비교�
 | 표현을 넓히거나 불확실성 유지 | `DUPLICATE_RISK`는 중복 위험을 차단한 위치에 따라 이전 시도가 있을 수 있다. `TARGET_AMBIGUOUS`는 기존 초안 외에 계정 내 목표 불일치도 포함한다. `EFFECT_UNKNOWN`은 전송 여부 자체가 불명일 수도 있다. `RUNTIME_ERROR`는 화면 구조와 통신 문제를 모두 포괄할 수 있다. |
 | 범위 안내 | `ACTUAL_EXECUTION_HOLD`는 실제 실행 정책의 보류다. 합성 등록 시도의 실패 사유로 다루지 않는다. |
 | 전용 문구 미등록 | `OBSERVATION_UNAVAILABLE`, `NOT_OBSERVED`, `REFUSAL_BUT_RECEIPT_SEEN`, `TARGET_NOT_IDENTIFIED`, `SUBMISSION_STATE_DISPUTED`, `VALUE_MISMATCH`, `PROOF_NOT_RECORDED`, `NO_ATTEMPT_RECORD`, `PER_EFFECT_OBSERVATION_REQUIRED`. 조회 실패·근거 부족·값 또는 상태 불일치에서는 접수 성공이나 실패를 단정하지 않고 원 코드를 남긴다. |
+
+### PR #94 승인 거절·재검토 교차 검증
+
+R03 `f30b66be4fd893d93e7e66465d09e0642ab42f89`와 [R04 PR #94](https://github.com/ik-e/chaja-you/pull/94)의 `7c8372cc880004af399048d4bc0d03b11f149759`를 조립했다. R04의 `web/`만 별도 워크트리에 적용했다. 화면 트리는 R04가 보고한 동작 코드 `b55bb49e`와 동일했다. Windows, 임시 PostgreSQL 14, Playwright Chromium, 동일 출처 Viewer와 합성 크몽에서 시험했다.
+
+| 입력과 초기 상태 | 실행 후 관측 |
+|---|---|
+| 준비된 첫 요금제 금액 180,000원. 승인 전 다른 탭에서 190,000원으로 수정 | 오래된 선택 번호의 승인 요청: HTTP 409 `STALE_REVISION`. 승인·실행 없음. 화면이 190,000원과 변경 안내를 다시 표시하고 동의를 해제했다. |
+| 위와 같은 시나리오에서 첫 승인 요청의 선택 번호만 최신으로 맞춤 | HTTP 200 응답의 목표별 결과는 `REVIEW_CHANGED`로 미수락이다. 이전 정보·범위 digest와 준비 토큰은 그대로 보냈다. 승인·실행 없음, 같은 가격 재조회와 동의 해제를 확인했다. |
+| 새 금액을 확인하고 다시 동의 | 두 시나리오 모두 새 승인 기준과 승인 기록이 일치하고 `CONFIRMED`, 합성 접수 1건, 접수 금액 190,000원이었다. |
+| 합성 크몽 명시적 거부 | R04-F1 통과. 결과 화면에 `VALIDATION_FAILED` 코드와 안내 문구가 표시됐다. |
+
+위 조합에서 KM-T01 정상 등록, KM-T04b 접근 철회, KM-T10 계약·소유자 격리·민감정보 경계를 추가로 실행해 통과했다. KM-T04b는 제출 0건과 다른 소유자 조회 404를 확인했다. 현재 화면이 서버값으로 표시한 항목과 나머지 입력값을 구분하는 단계 확인이며, 대표 이미지·기간 등의 전체 승인 전 표시가 완료된 것은 아니다. IF-01·IF-06의 직접 ACK와 CD-08 판정은 별도다.
+
+재현은 위와 같이 분리된 워크트리에서 R04 커밋의 화면만 적용한 뒤 제품 디렉터리에서 실행한다. `REVIEW_CHANGED` 경로는 R04-F3의 금액 변경 직후 첫 브라우저 승인 요청을 가로채 같은 업무 GET의 최신 `selection_change_no`만 `expected_selection_change_no`에 넣고, 두 digest와 준비 토큰은 바꾸지 않는 방식으로 시험했다. 정상 두 번째 승인 요청은 그대로 통과시켰다.
+
+```powershell
+uv run --locked --python 3.12 --group app --group remote --group verification --with 'psycopg[binary]==3.2.10' --with jsonschema python web/dev/e2e_review_values_r03.py
+uv run --locked --python 3.12 --group app --group remote --group verification --with 'psycopg[binary]==3.2.10' --with jsonschema python tests/modules/app/e2e_kmong_first_registration.py
+uv run --locked --python 3.12 --group app --group remote --group verification --with 'psycopg[binary]==3.2.10' --with jsonschema python tests/modules/app/e2e_kmong_scenarios.py KM-T04b KM-T10
+```
