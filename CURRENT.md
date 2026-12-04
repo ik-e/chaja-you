@@ -94,7 +94,7 @@
 | [TASK-060](docs/artifacts/tasks/TASK-060.json) | 데이터·DB·정보 준비 상세 설계 | R02 | 2026-12-04 | 없음 | 보완 | 할 일 |
 | [TASK-061](docs/artifacts/tasks/TASK-061.json) | 시스템 업무·상태·API 및 오류 대응 상세 설계 | R03 | 2026-12-04 | 없음 | 보완 | 할 일 |
 | [TASK-062](docs/artifacts/tasks/TASK-062.json) | 사용자 스토리·사용자 흐름·UI 상세 설계 | R04 | 2026-12-04 | 없음 | 보완 | 할 일 |
-| [TASK-063](docs/artifacts/tasks/TASK-063.json) | 외부 플랫폼 업무·실행·인증/보안 상세 설계 | R05 | 미정 | 없음 | 보완 | 할 일 |
+| [TASK-063](docs/artifacts/tasks/TASK-063.json) | 외부 플랫폼 업무·실행·인증/보안 상세 설계 | R05 | 미정 | 없음 | 보완 | 진행 중 |
 
 **팀원 직접 진행 보고:** [담당자별 최신 상태 및 보고 방법](docs/members/README.md). 공식 TASK 상태와 별개이며, 미보고는 진행하지 않았다는 뜻이 아니다. 각 owner는 자신의 파일만 갱신한다.
 

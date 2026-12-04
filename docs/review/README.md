@@ -86,11 +86,26 @@
 
 결과 미기록.
 
-### TASK-063 · 할 일
+### TASK-063 · 진행 중
 
 [작업과 상세 산출물](../artifacts/tasks/TASK-063.json)
 
-결과 미기록.
+7개 플랫폼 28개 업무 행·34개 목표·8개 조건부 후보·243개 필드 그룹의 근거와 남은 검증을 대조했다. 크몽 실화면과 MOCK 규격 차이는 R02/R03/R04에 우선 인계했다. TASK는 계속 진행 중이다.
+
+검증과 근거
+
+- R-C01/R-C07 구조 대조: 7×4, 34+8, 243개 원본 키 및 근거 포인터 확인 · pass
+- R-C02~07 실제 효과·상태별 모든 분기/필드값의 허용 범위 및 운영사 권한 확인 · inconclusive
+- R-C08 크몽 초기 인계 게시 · pass
+- [7개 플랫폼 업무·필드 구조화 조사 1차 기록](../artifacts/planning/lesson-registration-20261126/R05/task-063-platform-transition-research-20261204.json)
+- [크몽 실제 규격 및 MOCK 차이 인계](../artifacts/planning/lesson-registration-20261126/R05/task-063-kmong-handoff-20261204.md)
+- [R02·R03·R04 초기 공유](https://github.com/ik-e/chaja-you/pull/91#issuecomment-7397230965)
+
+남은 불확실성과 결정 요청
+
+- 크몽 실제 접수, 사후 독립 조회, 공개 ID와 입력값 경계. 탈잉의 실제 접수/삭제/일정. 숨고 신규 추가·설정 저장·검색 노출.
+- 프람피 분야 삭제·두 게시판의 기존 글 수정/삭제 기능과 뮬 갱신 효과. 대상별 전체 선택값·에러 문구·권한·공식 자동화 허용.
+- R02/R03/R04 검토 및 관련 인터페이스의 직접 ACK.
 
 <details>
 <summary>이전 작업 정산·평가 원장 (선택 열람)</summary>
