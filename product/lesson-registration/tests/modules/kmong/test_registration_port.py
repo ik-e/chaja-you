@@ -99,22 +99,32 @@ class RegistrationPort(unittest.TestCase):
     def test_off_step_minutes_stop_before_any_page_action(self):
         self.values["packages"][0]["minutes_per_session"] = 50
         before = list(self.page.log)
-        with self.assertRaises(KmongError) as caught:
-            self.executor.execute(self.request())
-        self.assertEqual(caught.exception.code, "VALIDATION_FAILED")
-        self.assertEqual([issue["field"] for issue in caught.exception.issues],
-                         ["packages.STANDARD.minutes_per_session"])
+        # Stopped on a local check before the platform was asked anything: reported as not sent, with the cause.
+        self.assertEqual(self.executor.execute(self.request()),
+                         {"attempted": False, "outcome": "NOT_REACHED", "reason_code": "VALIDATION_FAILED"})
         self.assertEqual(self.page.log, before)
         self.assertEqual(self.site.submissions, 0)
 
     def test_changed_approved_image_bytes_prevent_submission(self):
         self.image_bytes = bytes([self.image_bytes[0] ^ 1]) + self.image_bytes[1:]
-        with self.assertRaises(KmongError) as caught:
-            self.executor.execute(self.request())
-        self.assertEqual(caught.exception.code, "VALIDATION_FAILED")
-        self.assertIn("approved asset bytes differ", str(caught.exception))
+        report = self.executor.execute(self.request())
+        self.assertEqual(report, {"attempted": False, "outcome": "NOT_REACHED", "reason_code": "VALIDATION_FAILED"})
         self.assertEqual(self.reads, ["synthetic-image"])
         self.assertEqual(self.site.submissions, 0)
+
+    def test_no_verified_session_for_the_access_reports_not_reached_and_touches_nothing(self):
+        def lost(access_id, generation, attempt_id, make_context):
+            raise AppError("AUTH_REQUIRED", "접속 확인에 실패했습니다.")  # e.g. the server restarted and lost the session
+        executor = KmongRegistrationExecutor(lost, lambda asset_id: b"", s.fixed_clock, profile_ref=PROFILE_REF)
+        before = list(self.page.log)
+        self.assertEqual(executor.execute(self.request()), {"attempted": False, "outcome": "NOT_REACHED"})
+        self.assertEqual((self.page.log, self.site.submissions), (before, 0))
+
+        def broken(access_id, generation, attempt_id, make_context):
+            raise AppError("RUNTIME_ERROR", "unexpected")  # any other failure still propagates: R03 records unknown
+        executor = KmongRegistrationExecutor(broken, lambda asset_id: b"", s.fixed_clock, profile_ref=PROFILE_REF)
+        with self.assertRaises(AppError):
+            executor.execute(self.request())
 
     def test_permit_refused_before_submission_sends_nothing(self):
         calls = []
@@ -152,10 +162,22 @@ class RegistrationPort(unittest.TestCase):
     def test_invalid_frozen_values_are_not_corrected(self):
         values = copy.deepcopy(self.values)
         values["title"] = "짧음"
-        with self.assertRaises(KmongError) as caught:
-            self.executor.execute(self.request(values=values))
-        self.assertEqual(caught.exception.code, "VALIDATION_FAILED")
+        self.assertEqual(self.executor.execute(self.request(values=values)),
+                         {"attempted": False, "outcome": "NOT_REACHED", "reason_code": "VALIDATION_FAILED"})
         self.assertEqual(self.site.submissions, 0)
+
+    def test_the_platform_refusing_the_submission_is_reported_as_a_sent_and_refused_request(self):
+        self.site.faults["submit"] = "reject_validation"  # explicit 4xx: the site says it received nothing
+        report = self.executor.execute(self.request())
+        self.assertEqual(report, {"attempted": True, "outcome": "ERROR", "reason_code": "VALIDATION_FAILED"})
+        self.assertEqual(self.site.submissions, 0)
+
+    def test_an_unknown_effect_still_propagates_and_is_never_reported_as_a_refusal(self):
+        self.site.faults["submit"] = "drop_after_commit"  # the site committed and the answer was lost
+        with self.assertRaises(KmongError) as caught:
+            self.executor.execute(self.request())
+        self.assertEqual((caught.exception.code, caught.exception.verdict), ("EFFECT_UNKNOWN", "unknown"))
+        self.assertEqual(self.site.submissions, 1)
 
     def test_same_attempt_is_never_bound_twice(self):
         request = self.request()

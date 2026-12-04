@@ -177,16 +177,19 @@ def build(host):
 
     def record_observation(request, readback):
         access = request["access"]
-        receipt = readback.goal_observation
+        receipt = readback.goal_observation or {}
+        submitted = readback.verdict == "confirmed"
         return host.record_observation(access["access_id"], access["generation"], request["attempt_id"], {
             "source_revision": PROFILE_ID,
-            "fact": {"field_key": "obs.submission", "path": "/submission", "value": "SUBMITTED"},
+            "fact": {"field_key": "obs.submission", "path": "/submission",
+                     "value": "SUBMITTED" if submitted else "NOT_SUBMITTED"},
             "facts": {
+                "readback": readback.verdict,
                 "product_id": readback.product_id,
                 "observed_title": readback.observed_title,
-                "receipt_state": receipt["observed_state"],
-                "receipt_ref": receipt["external_ref"],
-                "asset_digests": receipt["asset_digests"],
+                "receipt_state": receipt.get("observed_state"),
+                "receipt_ref": receipt.get("external_ref"),
+                "asset_digests": receipt.get("asset_digests"),
             },
         })
 

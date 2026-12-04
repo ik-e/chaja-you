@@ -321,14 +321,16 @@ def t06(browser, stack, pos):
     reasons = [i.get("reason_code") for i in history["items"] if i["record_kind"] in ("JUDGMENT", "EFFECT") and i.get("reason_code")]
     not_success = ended.get("result") != "CONFIRMED" and "크몽 심사 접수를 확인했습니다" not in text
     no_submit = stack.site.submissions == before
-    shows_cause = bool(reasons) or any(w in text for w in ("거절", "거부", "반려"))
-    note = f"result={ended.get('result')} submitted={stack.site.submissions - before} reasons={reasons}"
-    if not_success and no_submit and shows_cause:
+    screen_cause = any(w in text for w in ("거절", "거부", "반려", "VALIDATION_FAILED"))
+    note = (f"result={ended.get('result')} submitted={stack.site.submissions - before} history_reason={reasons} "
+            f"screen_shows_cause={screen_cause} screen_says='{text[text.find('제출 실행'):][:90]}'")
+    proven = ended.get("result") == "FAILED" and "VALIDATION_FAILED" in reasons
+    if not_success and no_submit and proven and screen_cause:
         return verdict(True, note)
-    if not_success and no_submit:
-        return ("GAP", note + " | not shown as success and nothing sent, but the screen says the receipt is unknown ("
-                "'접수 여부 확인 못 함') and gives no cause: R05's executor raises on an explicit platform rejection and "
-                "R03 can only record UNKNOWN. Owner: R03 (temporary R05 scope) with R04's display.")
+    if not_success and no_submit and proven:
+        return ("GAP", note + " | R03 now proves the failure (FAILED, cause VALIDATION_FAILED in the history item's "
+                "reason_code) but the screen does not show the cause: it reads judgment.reason, which the contract "
+                "does not have. Owner: R04 (read reason_code of the JUDGMENT history item).")
     return verdict(False, note)
 
 
@@ -461,10 +463,10 @@ def t09(browser, stack, pos):
     survives = frozen and again == sent and after.get("phase") == "ENDED"
     if survives and ended.get("result") == "CONFIRMED":
         return verdict(True, note)
-    if survives:
-        return ("GAP", note + " | the work, approval and evidence survive and nothing is sent twice, but a restart "
-                "between acceptance and execution loses R05's in-memory login session, so the attempt ends UNKNOWN "
-                "and the instructor must log in again for a new attempt. Owner: R03 (temporary R05 scope).")
+    if survives and sent == 0 and ended.get("result") == "NOT_REACHED":
+        return verdict(True, note + " | a restart between acceptance and execution loses R05's in-memory login session; "
+                       "the executor reports 'not sent' (not 'unknown') and nothing was sent, so the instructor logs "
+                       "in again and submits as a new goal")
     return verdict(False, note)
 
 

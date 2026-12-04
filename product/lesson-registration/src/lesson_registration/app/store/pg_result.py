@@ -121,8 +121,11 @@ class PgResult:
             judgment = {"verdict": new["result"]}
             if rejudge:
                 judgment["prior_verdict"] = "UNKNOWN"
+            cause = next((e["assessment"]["reason_code"] for e in new.get("effects", [])
+                          if e["assessment"].get("reason_code")), None)  # why it is not a confirmation, if known
             write_history(conn, owner, "JUDGMENT", work_id, goal_id,
-                          {"source": _SOURCE, "judgment": judgment}, proofs=evidence)
+                          {"source": _SOURCE, "judgment": judgment, **({"reason_code": cause} if cause else {})},
+                          proofs=evidence)
             for eff in new.get("effects", []):
                 if eff["result"] == "UNKNOWN" or rejudge:
                     write_history(conn, owner, "EFFECT", work_id, goal_id, {

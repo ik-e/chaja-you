@@ -13,6 +13,7 @@ different request kinds; a change needs the frozen scope digest and a verified G
       -> {"attempted": bool, "outcome": "RETURNED"|"NOT_REACHED"|"ERROR"|"UNKNOWN", "evidence_ref": str|None}
 """
 import logging
+import re
 from uuid import uuid4
 
 from psycopg.types.json import Jsonb
@@ -23,6 +24,7 @@ from .pg_works import _owner_uuid, _uuid, write_history
 _SOURCE = {"kind": "INTERNAL_RECORD", "environment": "INTERNAL", "revision": "r03-stage6"}
 
 _OUTCOMES = {"RETURNED", "NOT_REACHED", "ERROR", "UNKNOWN"}
+_REASON = re.compile(r"^[A-Z][A-Z0-9_]{1,63}$")  # an executor's reason is a short code, never free text or a value
 
 
 class PgExecution:
@@ -128,8 +130,11 @@ class PgExecution:
             if current["phase"] != "EXECUTING" or current.get("claim_id") != attempt_id:
                 return  # only the exact claim may record, and only once
             attempted = bool(report.get("attempted"))
+            reason = report.get("reason_code")
+            reason = reason if isinstance(reason, str) and _REASON.fullmatch(reason) else None
             new = {**current, "phase": "VERIFYING",
-                   "report": {"outcome": report["outcome"], "evidence_ref": report.get("evidence_ref")}}
+                   "report": {"outcome": report["outcome"], "evidence_ref": report.get("evidence_ref"),
+                              **({"reason_code": reason} if reason else {})}}
             if "read_execution" in current:
                 new["read_execution"] = {"attempt": "ATTEMPTED" if attempted else (
                     "NOT_ATTEMPTED" if report["outcome"] == "NOT_REACHED" else "UNKNOWN"),
@@ -142,7 +147,7 @@ class PgExecution:
             conn.execute("UPDATE works SET current_state=%s,updated_at=CURRENT_TIMESTAMP WHERE work_id=%s",
                          (Jsonb(state), work_id))
             write_history(conn, owner, "ATTEMPT", work_id, goal_id, {
-                "source": _SOURCE, "attempt_event": {
+                "source": _SOURCE, **({"reason_code": reason} if reason else {}), "attempt_event": {
                     "kind": "READ" if "read_execution" in current else "WRITE",
                     "stage": "ENDED" if attempted else "UNKNOWN",
                     "attempt_verdict": "ATTEMPTED" if attempted else (

@@ -48,9 +48,10 @@ class RuleEvaluator:
             proofs = request.get("attempt_records") or []
             if not proofs:  # nothing recorded the non-attempt: that is not a "never sent"
                 return self._all(effects, "NO_ATTEMPT_RECORD")
+            why = (state.get("report") or {}).get("reason_code")  # e.g. VALIDATION_FAILED: stopped before sending
             return {"verdict": "NOT_REACHED", "effects": [
-                {"effect_id": e["effect_id"], "verdict": "NOT_ATTEMPTED", "proof_refs": list(proofs)}
-                for e in effects]}
+                {"effect_id": e["effect_id"], "verdict": "NOT_ATTEMPTED", "proof_refs": list(proofs),
+                 **({"reason_code": why} if why else {})} for e in effects]}
         if len(effects) != 1:  # one observation cannot speak for several effects
             return self._all(effects, "PER_EFFECT_OBSERVATION_REQUIRED")
         return self._submission(request, effects[0])
@@ -85,12 +86,23 @@ class RuleEvaluator:
         facts = [f for f in seen.get("facts") or [] if isinstance(f, dict) and _is_uuid(f.get("anchor_ref"))]
         if not evidence or not facts:
             return self._all([effect], "EVIDENCE_INSUFFICIENT")
+        report = state.get("report") or {}
+        refused = report.get("outcome") == "ERROR" and report.get("reason_code")  # the platform said no, explicitly
+        submitted = next((f for f in facts if f["field_key"] == SUBMISSION and f["verdict"] == "PRESENT"), None)
+        if refused and submitted is not None and submitted.get("value") != "NOT_SUBMITTED":
+            return {"verdict": "UNKNOWN", "effects": [  # a refusal and a receipt together: never confirm either way
+                _unknown(effect, "REFUSAL_BUT_RECEIPT_SEEN", "DISPUTED")]}
+        if submitted is not None and submitted.get("value") == "NOT_SUBMITTED":
+            if refused:  # an explicit refusal plus an independent read that finds no receipt: the failure is proven
+                return {"verdict": derive_verdict(["PROVEN_ABSENT"]), "effects": [
+                    {"effect_id": effect["effect_id"], "verdict": "PROVEN_ABSENT", "proof_refs": evidence,
+                     "reason_code": report["reason_code"]}]}
+            return self._all([effect], "NOT_OBSERVED")  # one reading without it proves nothing about a later effect
         native = seen.get("native_target")
         if not isinstance(native, dict) or not native.get("native_object_key"):
             return self._all([effect], "TARGET_NOT_IDENTIFIED")  # a product that cannot be named is not this one
-        submitted = next((f for f in facts if f["field_key"] == SUBMISSION and f["verdict"] == "PRESENT"), None)
-        if submitted is None or submitted.get("value") == "NOT_SUBMITTED":
-            return self._all([effect], "NOT_OBSERVED")  # one reading without it proves nothing about a later effect
+        if submitted is None:
+            return self._all([effect], "NOT_OBSERVED")
         if submitted.get("value") != "SUBMITTED":  # withdrawn or an unexpected state: disputed, not decided
             return {"verdict": "UNKNOWN", "effects": [_unknown(effect, "SUBMISSION_STATE_DISPUTED", "DISPUTED")]}
         expected = (frozen.get("prepared_values") or {}).get("title")

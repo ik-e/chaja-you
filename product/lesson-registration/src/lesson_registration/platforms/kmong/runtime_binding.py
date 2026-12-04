@@ -114,6 +114,18 @@ class KmongSubmissionObserver:
             return {**empty, "query_outcome": "ERROR"}
         if readback.verdict == "unknown":
             return {**empty, "query_outcome": "UNKNOWN"}
+        if readback.verdict == "not_reached" and not readback.product_id:
+            # The receipt page itself says nothing was received for this slot. That reading is kept as evidence
+            # (obs.submission NOT_SUBMITTED): alone it proves nothing about a later effect, but together with an
+            # explicit refusal the executor reported it lets R03 prove the failure.
+            try:
+                anchor = str(UUID(str(self._record_evidence(request, readback))))
+            except (AppError, ValueError):
+                return {**empty, "query_outcome": "ERROR"}
+            source = {"kind": "MOCK", "environment": "MOCK", "revision": PROFILE_ID}
+            return {"query_outcome": "RETURNED", "native_target": None, "evidence_refs": [anchor], "facts": [
+                {"field_key": "obs.submission", "path": "/submission", "verdict": "PRESENT", "value": "NOT_SUBMITTED",
+                 "anchor_ref": anchor, "source": source}]}
         if readback.verdict != "confirmed" or not readback.product_id:
             return {**empty, "query_outcome": "RETURNED"}
 

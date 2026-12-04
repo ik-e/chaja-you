@@ -19,11 +19,13 @@ records the attempt as UNKNOWN and does not retry automatically.
 from __future__ import annotations
 
 import copy
+import re
 
 from lesson_registration.app.errors import AppError
 
 from . import profile
 from .adapter import KmongAdapter
+from .errors import KmongError
 from .page import KmongContext
 from .runtime_binding import ApprovedAssets, execute_review_submission
 
@@ -117,14 +119,40 @@ class KmongRegistrationExecutor:
             assets = ApprovedAssets(accepted["scope"]["assets"], read_asset)
             return KmongContext(accepted, page, assets, self._now, permit_check=permit_check)
 
-        context = self._bind_attempt(access["access_id"], generation, request["attempt_id"], make_context)
+        try:
+            context = self._bind_attempt(access["access_id"], generation, request["attempt_id"], make_context)
+        except AppError as error:
+            if error.code not in ("AUTH_REQUIRED", "PERMISSION_DENIED"):
+                raise
+            # No verified session for this access (for example the server restarted and lost it) or the attempt
+            # cannot be bound: this runs before any page action, so nothing was sent. Report that, not "unknown".
+            return {"attempted": False, "outcome": "NOT_REACHED"}
         operations = {op["step_id"]: op for op in self._adapter.operations(context.accepted)}
-        for step_id in DRAFT_STEPS:
-            op = operations[step_id]
-            if op["effect_class"] == "potential_effect" and not _permitted(permit_check):
-                return {"attempted": False, "outcome": "NOT_REACHED"}
-            self._adapter.perform(context, op)
-        return execute_review_submission(self._adapter, context, operations["K6"])
+        try:
+            for step_id in DRAFT_STEPS:
+                op = operations[step_id]
+                if op["effect_class"] == "potential_effect" and not _permitted(permit_check):
+                    return {"attempted": False, "outcome": "NOT_REACHED"}
+                self._adapter.perform(context, op)
+            return execute_review_submission(self._adapter, context, operations["K6"])
+        except KmongError as error:
+            return _definite_refusal(error)
+
+
+def _definite_refusal(error):
+    """Turn an error that is known to have changed nothing into a report R03 can show; anything else propagates.
+
+    ``KmongError.verdict == "absent"`` is the adapter's own statement that no effect happened. When the platform
+    answered, the adapter attaches what the page returned as ``evidence`` (``_fail``): the request was sent and refused,
+    so ``ERROR`` with the cause code, which R03 turns into FAILED only when an independent read also finds no receipt.
+    A local check (profile values, approved asset bytes) carries no evidence: nothing was asked of the platform, so
+    ``NOT_REACHED`` with the cause code. ``unknown`` or ``confirmed`` (an effect may or did happen) is never reported as
+    a refusal: it propagates and R03 records unknown."""
+    if error.verdict != "absent" or not re.fullmatch(r"[A-Z][A-Z0-9_]{1,63}", error.code or ""):
+        raise error
+    if error.evidence:
+        return {"attempted": True, "outcome": "ERROR", "reason_code": error.code}
+    return {"attempted": False, "outcome": "NOT_REACHED", "reason_code": error.code}
 
 
 def _permitted(permit_check) -> bool:
