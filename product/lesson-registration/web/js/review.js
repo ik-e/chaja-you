@@ -28,14 +28,16 @@ export function previewOf(st, model = null) {
   const title = pick(model, "title", st.title), desc = pick(model, "description", st.description);
   const sp = model?.serverPackages;
   const s0 = sp?.[0];
+  const sv = (key) => model?.server.find((x) => x.key === key && x.presence === "VALUE")?.raw;
+  const cat = sv("platform.category"), dv = sv("lesson.delivery");
   return {
-    category: categoryLabel(st.category_path) || "카테고리 미선택",
+    category: categoryLabel(Array.isArray(cat) ? cat.join("/") : st.category_path) || "카테고리 미선택",
     title: title.value || "(제목 없음)", titleSrc: title.src,
     desc: cut(desc.value, 140), descSrc: desc.src,
     price: s0 ? s0.amount : won(p0.amount_vat_included_krw),
     // 서버 값에는 기간(period) 자리가 없으므로 "월"을 붙이지 않는다(D2 안 A).
     duration: s0 ? `회당 ${s0.minutes ?? "—"}분 · ${s0.sessions ?? "—"}회` : p0.minutes_per_session ? `회당 ${p0.minutes_per_session}분 · 월 ${p0.sessions || "—"}회` : "—",
-    place: deliveryLabel(st.delivery) || "—",
+    place: deliveryLabel(dv?.mode ?? st.delivery) || "—",
     packagesSrc: sp ? "server" : "input",
     packages: sp ? sp.map((p) => ({ tier: p.tier, title: p.title, amount: [p.amount, p.basis !== "요금제 총액" ? p.basis : "", p.tax].filter(Boolean).join(" · "), time: p.time }))
       : (st.packages || []).map((p, i) => ({ tier: TIERS[i]?.label, title: p.title, amount: won(p.amount_vat_included_krw), time: `${p.minutes_per_session || "—"}분 × ${p.sessions || "—"}회` })),

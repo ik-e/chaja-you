@@ -10,6 +10,9 @@ import { won } from "./ui.js";
 const INPUT_ROOTS = ["title", "category_path", "description", "recruitment", "delivery", "process", "preparation", "region", "main_images", "packages"];
 // 서버 경로 이름이 화면 입력 이름과 다를 때만 둔다(R02 표시 매핑 인계 전 잠정).
 const PATH_ALIASES = { category: "category_path" };
+// 값 하나가 화면 입력 여러 칸을 함께 덮는 경우(R03 220a4001이 계약에 맞춰 본 R02 후보: lesson.delivery = {mode, recruitment}).
+const MULTI_ROOTS = { "lesson.delivery": ["delivery", "recruitment"] };
+const isObject = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 
 // 경로로 표시 이름을 찾지 못할 때 쓰는 의미 키 이름. 표시 전용이며 값 변환에는 쓰지 않는다.
 const KEY_LABELS = {
@@ -31,6 +34,7 @@ const rootOf = (path) => {
 export const covers = (valuePath, reqPath) => valuePath === reqPath || String(reqPath).startsWith(String(valuePath) + "/");
 
 export function labelFor({ field_key: key, path }) {
+  if (MULTI_ROOTS[key]) return MULTI_ROOTS[key].map((r) => labelOf("/" + r)).join(" · ");
   const root = rootOf(path);
   if (INPUT_ROOTS.includes(root) && knownPath("/" + root)) return labelOf("/" + root);
   return KEY_LABELS[key] || `표시 이름 미정 항목(${key || path || "?"})`;
@@ -62,6 +66,9 @@ export function formatValue(key, value) {
   if (value === null || value === undefined) return "—";
   if (key === "platform.packages" && Array.isArray(value)) return `${value.length}개 요금제(아래 표)`;
   if (key === "platform.category" && Array.isArray(value)) return categoryLabel(value.join("/")) || value.join(" > ");
+  if (key === "lesson.delivery" && isObject(value)) {
+    return [value.mode !== undefined ? deliveryLabel(value.mode) : "", value.recruitment !== undefined ? recruitmentLabel(value.recruitment) : ""].filter(Boolean).join(" · ") || "—";
+  }
   if (key === "lesson.materials" && Array.isArray(value)) {
     if (!value.length) return "없음";
     return value.map((m) => `${ROLE_LABELS[m?.role] || m?.role || "자료"}(${Number(m?.position ?? 0) + 1}번째)`).join(", ");
@@ -96,6 +103,11 @@ const PKG_COMPARE = [
 /** 서버 값과 강사 입력이 다른 곳. 승인 대상은 서버 값이며 차이를 알리기만 한다. */
 function diffsOf(v, answers) {
   if (v.presence !== "VALUE") return [];
+  if (v.field_key === "lesson.delivery" && isObject(v.value)) {
+    return [["delivery", "mode", deliveryLabel], ["recruitment", "recruitment", recruitmentLabel]]
+      .filter(([r, k]) => answers["platform." + r] && v.value[k] !== undefined && v.value[k] !== answers["platform." + r].value)
+      .map(([r, k, label]) => ({ path: "/" + r, label: labelOf("/" + r), input: label(answers["platform." + r].value), server: label(v.value[k]) }));
+  }
   const root = rootOf(v.path);
   const input = answers["platform." + root]?.value;
   if (input === undefined) return [];
@@ -133,7 +145,7 @@ export function reviewModel({ review, st }) {
     packages: v.field_key === "platform.packages" && v.presence === "VALUE" ? packageRows(v.value) : null,
     raw: v.value,
   }));
-  const coveredRoots = new Set(server.map((s) => s.root));
+  const coveredRoots = new Set(server.flatMap((s) => MULTI_ROOTS[s.key] || [s.root]));
   const inputOnly = INPUT_ROOTS.filter((r) => answers["platform." + r] && !coveredRoots.has(r))
     .map((r) => ({ root: r, label: labelOf("/" + r), text: formatInput(r, answers["platform." + r].value) }));
   const missingRequired = (Array.isArray(review?.field_requirements) ? review.field_requirements : [])
