@@ -194,3 +194,9 @@ R02/R05 합의 및 [R01 지시](../../../docs/human/responses/HRESP-20261203-05_
 | R01·전원 | 동일 실제 내부 조합에서 KM-T01~10, CD-01~08 재검증; 누락·미합의·실패는 BLOCKED/NOT_RUN/FAIL로 구분 | 필수 전부 PASS, 직접 ACK, 차단 결함 없음 및 R01 판정 시에만 L3; L4/운영 배포 별도 |
 
 - 작업 순서: R02/R03/R04의 값 검증과 R03/R04/R05의 Viewer/실행 연결은 병행. 인수된 조합으로 정상 E2E 후 나머지 기존 시험 재사용·변경 영향 재검증. 기존 R04 W4~W9와 R03/R05 계약/시험을 재사용하며 새 관리 문서·중복 시험 요구하지 않음. 현재 loopback MOCK 및 합성 fixture/모델 대역만 허용; 실제 계정·플랫폼 호출·운영 인증/TLS·VM/AWS 미검증. Discord 최신 합의·수신 여부는 확인되지 않았으며 전달 완료를 기록하지 않는다.
+
+### 12/4 R05 부재 임시 통합 책임
+
+- [R01 지시](../../../docs/human/responses/HRESP-20261204-01_r03-temporary-kmong-integration.md) 및 R01 Discord 전달 보고. 12/4 한시 위임: R03(TASK-061)이 R05 부재 중 크몽 최초 등록 MOCK 통합에 필요한 Runtime/Viewer/Adapter/독립 관측의 임시 제공자·구현·수정·시험 책임을 맡는다. R02/R04 등 영향 담당자는 직접 ACK·검증, R03 겸임 구간은 역할별 계약·양방향 시험 및 R01 독립 검증. R05 본인 ACK로 기록하지 않는다. 원래 TASK-063·패키지 소유권·원본 브랜치·직접 보고 유지; 복귀 시 인계/권한 종료. 이 구간만 기존 부재 HOLD 예외, 미합의 연결만 HOLD. R03 착수/인수는 별도. 최신 R04 독립 브라우저 [47220127591](https://github.com/ik-e/chaja-you/actions/runs/47220127591) 32/32 PASS(R05 대역).
+- 기존 R05 후보 remote `aab02d42ba6a7d1baa70dac95043b022e8c140d6` / kmong `d6c4bb0c23b790e2de153dcea8869cbd2898ec42`의 정확한 41개 변경 경로를 보존하여 기존 R01 통합 브랜치에 조립·인계. 기존 재현 kmong 54/54, remote 34/37; R04 `web/dev/viewer-harness.html`로 3건 selector 오류 재시험 및 실제 앱 Viewer 별도. R03 기존 `pg_integration.py`의 factory/host와 R05 `host_ports:build` 사용. R03/R02/R04 직접 협의로 준비/미리보기/승인/실행값 일치·인증·독립 관측 및 결과 정확성 검증. 정상 KM-T01 이후 나머지 기존 KM-T 및 CD, exact SHA/실행 명령·판정/미충족 인계. R01 독립 판정. 새로운 조립 프레임워크·전수 문서 재작성 불필요.
+- 기능 우선: L3 필수, L4 실제 접수는 조건부 도전. 실제 실행은 별도 승인 전 금지; 계정/레슨/플랫폼 허용/보안·사용자 승인 게이트는 위 지시 참조. 기존 MOCK 실행 제한 및 R05 원본 유지. 복귀 시 인계·권한 종료 기록.
