@@ -69,10 +69,22 @@ cd web && python3 dev/serve.py 5173   # 캐시를 끈 loopback 정적 서버
 서버 3개를 띄운 뒤(서버는 `LR_PORTS=integration LR_R05_PORTS=mock`) 아래를 실행한다. ego-browser가 있는 PC용이며 실제 크몽에는 접속하지 않는다.
 
 ```bash
-ego-browser nodejs < web/dev/e2e-walkthrough.mjs   # 32개 항목(기본 모드 확인 뒤 ?demo=1로 홈 진행 절차·가이드·입력 보조, 시연 조건 T01·T03·T04·T07·T08), 끝에 ALL PASSED
+ego-browser nodejs < web/dev/e2e-walkthrough.mjs   # 35개 항목(기본 모드 확인 뒤 ?demo=1로 홈 진행 절차·가이드·입력 보조, 서버 검토값 표시, 시연 조건 T01·T03·T04·T07·T08), 끝에 ALL PASSED. 시연본으로는 38개(KM-T06 사유 코드 포함)
 ```
 
 ego-browser가 없으면 수동으로(시연 조건까지 보려면 `?demo=1`): 홈 '시작하기' → ① 왼쪽 가이드의 '필수값 자동 세팅' 후 '다음: 진행·가격' → ② STANDARD 회당 시간을 50분으로 '확정 저장하고 다음' → 칸 옆 안내·로그인 잠김, '60분' 버튼으로 고치면 ③으로 이동 → ③ '크몽 로그인 창 열기' → 모달의 '모의 계정으로 로그인' → ④ 동의 후 '크몽 심사 제출 요청'(직후 "아직 실행 전") → ⑤ "크몽 심사 접수를 확인했습니다", '저장된 결과 다시 읽기' 뒤 실행 시작 기록 1건 유지. 크몽 명시 거부(KM-T06)는 서버가 결과를 정하므로 시연본(`dev/build_standalone.py`)에서만 된다.
+
+### 실서버 대조 시험 (R03 후보 + 실제 R02·R05 모듈 + 합성 크몽)
+
+`dev/e2e_review_values_r03.py`는 R03 하네스(`tests/modules/app/e2e_kmong_scenarios.py`)의 서버 기동·화면 조작을 그대로 쓰므로, 그 파일이 있는 R03 후보 체크아웃에 이 `web/`을 얹어 실행한다(MOCK 전용, 외부 접속 없음).
+
+```bash
+cd product/lesson-registration
+uv run --locked --python 3.12 --group app --group remote --group verification --with jsonschema python web/dev/e2e_review_values_r03.py
+```
+
+- **R04-F3:** 승인할 값 표·요금제 표 = HTTP `review.values`(출처 표시, 기간 미추정), 서버 값 없는 항목 경고. 검토 뒤 다른 탭에서 값이 바뀌면 승인이 막히고 화면이 서버 값을 다시 읽어 동의를 푼다. 다시 보낸 승인의 digest·`prep_token` = 서버 basis. 승인 기록의 `values` = 마지막으로 보여 준 검토값, 합성 크몽 접수 금액 = 화면 금액
+- **R04-F1:** 크몽 명시 거부 시 결과 화면 사유 상자의 `data-reason-code`가 `VALIDATION_FAILED`
 
 ## 시험
 

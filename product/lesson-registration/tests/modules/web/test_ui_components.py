@@ -70,6 +70,12 @@ class TestShell(unittest.TestCase):
         self.assertIn("reviewModel({ review: rv(), st: input() })", review)
         self.assertIn("data-pkg-src", review)
 
+    def test_rejected_approval_reloads_and_clears_agreement(self):
+        # F3: 승인이 거절되면(검토 뒤 값 변경·선택 번호 변경) 서버 값을 다시 읽고 동의를 풀어, 옛 값으로 다시 승인하지 않게 한다.
+        review = (WEB_DIR / "js" / "review.js").read_text(encoding="utf-8")
+        self.assertEqual(review.count("await works.reload(); agree = false; consents = {};"), 2)
+        self.assertIn('data-not-accepted="STALE_REVISION"', review)
+
     def test_login_shows_kmong_prerequisite(self):
         # F5: 크몽 가입·본인·전문가 인증은 강사가 미리 끝내야 하는 선행 조건(서비스가 대행하지 않음).
         login = (WEB_DIR / "js" / "login.js").read_text(encoding="utf-8")
