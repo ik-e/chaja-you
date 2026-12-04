@@ -20,6 +20,11 @@ from lesson_registration.remote.transport import viewer_router
 from test_auth_viewer import auth
 
 
+# The product screen was rebuilt (TASK-062) and no longer has the old surface-auth tab. R04's viewer harness keeps the
+# selectors these tests mount into (.tab-btn[data-target="surface-auth"], #viewer-container) and nothing else.
+VIEWER_PAGE = s.ROOT / 'web' / 'dev' / 'viewer-harness.html'
+
+
 class Transport(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -46,11 +51,7 @@ class Transport(unittest.TestCase):
 
         @app.get('/')
         def index():
-            return FileResponse(s.ROOT / 'web' / 'index.html')
-
-        @app.get('/app.js')
-        def ui_script():
-            return FileResponse(s.ROOT / 'web' / 'app.js', media_type='text/javascript')
+            return FileResponse(VIEWER_PAGE)
 
         return app
 
@@ -197,11 +198,7 @@ class Transport(unittest.TestCase):
 
             @app.get('/')
             def index():
-                return FileResponse(s.ROOT / 'web' / 'index.html')
-
-            @app.get('/app.js')
-            def script():
-                return FileResponse(s.ROOT / 'web' / 'app.js', media_type='text/javascript')
+                return FileResponse(VIEWER_PAGE)
 
             return app
 
