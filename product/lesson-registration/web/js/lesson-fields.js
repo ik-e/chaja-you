@@ -2,7 +2,7 @@
 // 주의: R02 정보 준비 모듈이 읽는 lesson.* 항목 키 대응표는 R02 확인 전이다(KM-T-EVIDENCE "항목 키 대응표는 R02 답변 전").
 // 서버는 lesson.title만 목록 제목으로 쓰고 나머지 키는 자유 형식으로 저장한다.
 export const FIELDS = [
-  { key: "lesson.title", label: "레슨 이름", type: "text", required: true, max: 60, hint: "예: 성인 입문 피아노 1:1 레슨" },
+  { key: "lesson.title", label: "레슨 이름", type: "text", required: true, max: 60, hint: "예: 성인 입문 피아노 일대일 레슨" },
   { key: "lesson.description", label: "레슨 소개", type: "textarea", required: false, max: 1000, hint: "수강생이 알아야 할 내용을 적어 주세요." },
   { key: "lesson.sessions_per_month", label: "월 수업 횟수", type: "int", required: true, min: 1, max: 31, unit: "회", hint: "한 달에 몇 번 수업하나요?" },
   { key: "lesson.minutes_per_session", label: "회당 수업 시간", type: "int", required: true, min: 1, max: 1440, unit: "분", hint: "크몽에 맞지 않는 시간이면 다음 단계에서 이 칸 옆에 안내가 나옵니다." },

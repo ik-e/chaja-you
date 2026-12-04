@@ -1,6 +1,7 @@
 // 3단계 미리보기·승인(시안 A 'review'). 크몽에 올라갈 내용을 보여 주고, 사람이 동의해야 제출 요청(수락)이 된다.
 // 승인은 실행이 아니다: 수락 직후에도 effect는 NOT_ATTEMPTED이며, 실행·확인은 서버 작업자가 하고 결과 단계에서 읽는다.
 import { TIERS, categoryLabel, deliveryLabel } from "./kmong-form.js";
+import { pick, reviewModel } from "./review-values.js";
 import { esc, problemHTML, won } from "./ui.js";
 
 export const REASON_TEXT = {
@@ -17,19 +18,44 @@ export const REASON_TEXT = {
 
 const cut = (s, n) => (String(s || "").length > n ? String(s).slice(0, n) + "…" : String(s || ""));
 
-/** 미리보기 카드 값. 서버 검토 값(review.values)이 비어 있어 강사 입력값을 그대로 보여 준다(만들어 내지 않음). */
-export function previewOf(st) {
+/**
+ * 미리보기 카드 값. 서버 검토값(model)이 있으면 그 값을, 없으면 강사 입력값을 쓰고 항목마다 출처(src)를 남긴다.
+ * 입력값을 서버 값처럼 보이게 하지 않는다(F2). 값을 만들어 넣지 않는다.
+ */
+export function previewOf(st, model = null) {
   if (!st) return null;
   const p0 = st.packages?.[0] || {};
+  const title = pick(model, "title", st.title), desc = pick(model, "description", st.description);
+  const sp = model?.serverPackages;
+  const s0 = sp?.[0];
   return {
     category: categoryLabel(st.category_path) || "카테고리 미선택",
-    title: st.title || "(제목 없음)",
-    desc: cut(st.description, 140),
-    price: won(p0.amount_vat_included_krw),
-    duration: p0.minutes_per_session ? `회당 ${p0.minutes_per_session}분 · 월 ${p0.sessions || "—"}회` : "—",
+    title: title.value || "(제목 없음)", titleSrc: title.src,
+    desc: cut(desc.value, 140), descSrc: desc.src,
+    price: s0 ? s0.amount : won(p0.amount_vat_included_krw),
+    // 서버 값에는 기간(period) 자리가 없으므로 "월"을 붙이지 않는다(D2 안 A).
+    duration: s0 ? `회당 ${s0.minutes ?? "—"}분 · ${s0.sessions ?? "—"}회` : p0.minutes_per_session ? `회당 ${p0.minutes_per_session}분 · 월 ${p0.sessions || "—"}회` : "—",
     place: deliveryLabel(st.delivery) || "—",
-    packages: (st.packages || []).map((p, i) => ({ tier: TIERS[i]?.label, title: p.title, amount: won(p.amount_vat_included_krw), time: `${p.minutes_per_session || "—"}분 × ${p.sessions || "—"}회` })),
+    packagesSrc: sp ? "server" : "input",
+    packages: sp ? sp.map((p) => ({ tier: p.tier, title: p.title, amount: [p.amount, p.basis !== "요금제 총액" ? p.basis : "", p.tax].filter(Boolean).join(" · "), time: p.time }))
+      : (st.packages || []).map((p, i) => ({ tier: TIERS[i]?.label, title: p.title, amount: won(p.amount_vat_included_krw), time: `${p.minutes_per_session || "—"}분 × ${p.sessions || "—"}회` })),
   };
+}
+
+const SRC_TEXT = { server: "서버 준비값", input: "입력값(서버 검토값 아님)" };
+
+/** 승인할 값 표와 경고(서버 검토값 없음·입력과 다름). 업무가 열린 경우에만 그린다. */
+export function reviewValuesHTML(model) {
+  const rows = [
+    ...model.server.filter((s) => !s.packages).map((s) => ({ label: s.label, text: s.text, src: "server" })),
+    ...model.server.filter((s) => s.packages).map((s) => ({ label: s.label, text: s.text, src: "server" })),
+    ...model.inputOnly.map((r) => ({ label: r.label, text: r.text, src: "input" })),
+  ];
+  const table = rows.length ? `<table class="p-pkgs-mini" data-review-values><thead><tr><th>항목</th><th>승인할 값</th><th>출처</th></tr></thead><tbody>${rows.map((r) => `<tr data-src="${r.src}"><td>${esc(r.label)}</td><td>${esc(cut(r.text, 120))}</td><td>${esc(SRC_TEXT[r.src])}</td></tr>`).join("")}</tbody></table>` : "";
+  const gaps = [...model.inputOnly.map((r) => r.label), ...model.missingRequired.filter((m) => !model.inputOnly.some((r) => r.label === m.label)).map((m) => m.label)];
+  const gap = gaps.length ? `<div class="p-alert is-warn" data-review-gap><strong>서버 검토값이 아직 없는 항목 ${gaps.length}개</strong><p>${esc(gaps.join(", "))}: 입력값으로 보여 드립니다. 승인하면 서버가 준비한 값이 제출되며, 이 항목은 화면에서 서버 값과 대조하지 못했습니다.</p></div>` : "";
+  const diff = model.diffs.length ? `<div class="p-alert is-warn" data-review-diff><strong>입력값과 다른 서버 준비값</strong><ul>${model.diffs.map((d) => `<li>${esc(d.label)}: 입력 ${esc(d.input)} → 서버 ${esc(d.server)}</li>`).join("")}</ul><p>승인하면 서버 값으로 제출됩니다.</p></div>` : "";
+  return table + diff + gap;
 }
 
 export function createReviewStage() {
@@ -41,16 +67,23 @@ export function createReviewStage() {
   const latest = () => ctx.lesson.view().latest;
   const sent = () => works.accepted() || works.pending?.kind === "accept";
 
+  const model = () => (works.workId ? reviewModel({ review: rv(), st: input() }) : null);
+
   function previewHTML() {
-    const d = previewOf(input()) || { category: "카테고리 미선택", title: "레슨을 작성하면 여기에 보입니다", desc: "", price: "—", duration: "—", place: "—", packages: [] };
+    const m = model();
+    const d = previewOf(input(), m) || { category: "카테고리 미선택", title: "레슨을 작성하면 여기에 보입니다", desc: "", price: "—", duration: "—", place: "—", packages: [] };
     const L = latest();
-    const serverValues = rv()?.values?.length;
+    const pkgNote = !m || !d.packages.length ? ""
+      : d.packagesSrc === "server" ? '<p class="p-fine" data-pkg-src="server">요금제: 서버가 준비한 값입니다(순서 그대로). 요금제 기간은 승인 기록에 원본 그대로 보존되며, 화면 표시 방식은 협의 중입니다.</p>'
+      : '<p class="p-fine" data-pkg-src="input">요금제: 입력값입니다(서버 검토값 아님).</p>';
     return `<article class="p-preview" aria-label="크몽 등록 미리보기"><div class="p-thumb" aria-hidden="true"><span>대표 이미지</span></div>
-      <div class="p-preview-body"><p class="p-cat">${esc(d.category)}</p><h4 data-preview-title>${esc(d.title)}</h4><p class="p-desc">${esc(d.desc)}</p>
+      <div class="p-preview-body"><p class="p-cat">${esc(d.category)}</p><h4 data-preview-title data-src="${esc(d.titleSrc || "")}">${esc(d.title)}</h4><p class="p-desc" data-src="${esc(d.descSrc || "")}">${esc(d.desc)}</p>
       <dl class="p-meta"><div><dt>기본 가격</dt><dd>${esc(d.price)}</dd></div><div><dt>진행 시간</dt><dd>${esc(d.duration)}</dd></div><div><dt>진행 방식</dt><dd>${esc(d.place)}</dd></div></dl>
       <p class="p-ver">올라갈 내용: 최신본 ${L ? "v" + L.revision : "없음"}</p></div></article>
-      ${d.packages.length ? `<table class="p-pkgs-mini"><thead><tr><th>요금제</th><th>제목</th><th>월 총액</th><th>시간·횟수</th></tr></thead><tbody>${d.packages.map((p) => `<tr><td>${esc(p.tier)}</td><td>${esc(p.title)}</td><td>${esc(p.amount)}</td><td>${esc(p.time)}</td></tr>`).join("")}</tbody></table>` : ""}
-      ${works.workId && !serverValues ? '<p class="p-fine" data-input-note>서버가 계산한 검토 값이 아직 비어 있어, 입력하신 값을 그대로 보여 드립니다.</p>' : ""}
+      ${d.packages.length ? `<table class="p-pkgs-mini" data-pkgs><thead><tr><th>요금제</th><th>제목</th><th>${d.packagesSrc === "server" ? "총액" : "월 총액"}</th><th>시간·횟수</th></tr></thead><tbody>${d.packages.map((p) => `<tr><td>${esc(p.tier)}</td><td>${esc(p.title)}</td><td>${esc(p.amount)}</td><td>${esc(p.time)}</td></tr>`).join("")}</tbody></table>` : ""}
+      ${pkgNote}
+      ${m && !m.hasServer ? '<p class="p-fine" data-input-note>서버가 계산한 검토값이 아직 없어, 모든 항목을 입력값으로 보여 드립니다(서버 검토값 아님).</p>' : ""}
+      ${m ? reviewValuesHTML(m) : ""}
       ${rv()?.preview_kind === "EXPECTED" ? '<p class="p-fine" data-kind>예상 미리보기입니다. 실제 크몽 화면과 다를 수 있습니다.</p>' : ""}`;
   }
 
@@ -64,9 +97,10 @@ export function createReviewStage() {
         <div class="btn-row"><button class="p-btn is-primary" data-act="next">진행·결과 보기</button></div></div>`;
     }
     const extra = (r?.consents || []).map((c) => `<label class="p-check is-sm"><input type="checkbox" data-consent="${esc(c.kind)}" ${consents[c.kind] ? "checked" : ""}><span>${esc(c.kind)} 동의</span></label>`).join("");
+    const m = model(); const gapCount = m ? new Set([...m.inputOnly.map((r) => r.label), ...m.missingRequired.map((x) => x.label)]).size : 0;
     const can = agree && (r?.consents || []).every((c) => consents[c.kind]) && !busy && !pend && works.ready();
     return `<h3>최종 승인</h3><p class="desc">로그인은 크몽 화면에서, 승인은 차자유 화면에서 합니다.</p>
-      <div class="p-approve"><label class="p-check"><input type="checkbox" data-agree ${agree ? "checked" : ""}><span>위 미리보기 내용(최신본 ${L ? "v" + L.revision : ""})을 크몽 심사에 제출하는 데 동의합니다.</span></label>${extra}
+      <div class="p-approve"><label class="p-check"><input type="checkbox" data-agree ${agree ? "checked" : ""}><span>위 미리보기 내용(최신본 ${L ? "v" + L.revision : ""})을 크몽 심사에 제출하는 데 동의합니다.${gapCount ? ` 서버 검토값이 없는 항목(${gapCount}개)은 입력값으로 확인했습니다.` : ""}</span></label>${extra}
       <button class="p-btn is-primary is-lg" data-act="submit" ${can ? "" : "disabled"} ${busy ? 'aria-busy="true"' : ""}>${busy ? '<span class="p-spin"></span>요청 중' : "크몽 심사 제출 요청"}</button>
       <p class="p-fine">승인한 내용만 제출합니다. 승인 뒤 레슨을 고치면 승인이 해제됩니다.</p>
       ${ctx.auth.current?.account_hint ? `<p class="p-fine">로그인한 계정: ${esc(ctx.auth.current.account_hint)}</p>` : ""}</div>`;
