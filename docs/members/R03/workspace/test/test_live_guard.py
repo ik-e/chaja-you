@@ -60,7 +60,7 @@ async def open_guarded(p, site):
     page = await context.new_page()
     await page.goto(site.base + "/my-gigs/edit/123")
     guard = WriteGuard(listing_id(page.url, local, "http"), local, "http")
-    await guard.install(context)
+    await guard.install(context, page)
     return browser, page, guard
 
 
@@ -137,3 +137,36 @@ def test_new_tab_is_guarded_too(site):
             return result
     assert asyncio.run(run()) == "blocked"
     assert site.writes == []
+
+
+class Tab:
+    def __init__(self, url):
+        self.url = url
+
+
+def test_pick_edit_tab_finds_the_edit_page_in_a_new_tab():
+    from live_guard import pick_edit_tab
+    home = Tab("https://kmong.com/")
+    edit = Tab("https://kmong.com/my-gigs/edit/892541?rootCategoryId=15&subCategoryId=1507&thirdCategoryId=150702")
+    assert pick_edit_tab([home, edit]) is edit
+    with pytest.raises(RuntimeError, match="편집 화면"):
+        pick_edit_tab([home])
+    with pytest.raises(RuntimeError, match="여러 개"):
+        pick_edit_tab([edit, Tab("https://kmong.com/my-gigs/edit/999")])
+    with pytest.raises(RuntimeError):
+        pick_edit_tab([Tab("https://kmong.com.evil.test/my-gigs/edit/892541")])
+
+
+def test_other_tabs_navigating_do_not_stop_the_run(site):
+    async def run():
+        async with async_playwright() as p:
+            browser, page, guard = await open_guarded(p, site)
+            home = await page.context.new_page()
+            await home.goto(site.base + "/")
+            await home.goto(site.base + "/somewhere-else")
+            blocked = await fetch(home, "POST", "/api/gigs/123")
+            await browser.close()
+            return guard, blocked
+    guard, blocked = asyncio.run(run())
+    guard.check()
+    assert blocked == "blocked" and site.writes == []

@@ -35,11 +35,10 @@ class WriteGuard:
         self.blocked = []      # (method, path) aborted while locked
         self.violation = None  # first URL that left the pinned listing
 
-    async def install(self, context):
+    async def install(self, context, page):
+        """Block writes from every tab of the context; pin navigation only on the tab being filled."""
         await context.route("**/*", self._route)
-        for page in context.pages:
-            self._watch(page)
-        context.on("page", self._watch)
+        self._watch(page)
 
     def _watch(self, page):
         page.on("framenavigated", lambda frame: self._navigated(page, frame))
@@ -66,3 +65,17 @@ class WriteGuard:
     def unlock(self):
         self.check()
         self.locked = False
+
+
+def pick_edit_tab(tabs):
+    """The one open tab showing a listing edit page. Kmong may open '편집하기' in a new tab."""
+    edits = [t for t in tabs if listing_id(t.url)]
+    ids = {listing_id(t.url) for t in edits}
+    if not edits:
+        raise RuntimeError("열린 탭 중에 크몽 공고 편집 화면(https://kmong.com/my-gigs/edit/번호)이 없습니다. "
+                           "현재 탭: " + ", ".join(t.url for t in tabs) + ". 새 등록 화면이면 제목·카테고리만 직접 "
+                           "입력해 임시저장한 뒤 그 상품의 편집 화면을 열고 다시 실행하세요.")
+    if len(ids) > 1:
+        raise RuntimeError("서로 다른 상품의 편집 화면이 여러 개 열려 있습니다(" + ", ".join(sorted(ids)) +
+                           "). 등록할 상품 하나만 남기고 닫은 뒤 다시 실행하세요.")
+    return edits[-1]
