@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # R01 supporting reproduction of existing R03 PostgreSQL tests; not product acceptance.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "${PG_REPRO_ROOT:-$(dirname "$0")/..}"
 export LR_ENVIRONMENT=mock PYTHONPATH=.:src
 if [[ "$(id -u)" == 0 ]]; then echo "Use a non-root account for disposable PostgreSQL." >&2; exit 2; fi
 pg="${PG_NATIVE_BIN:-/usr/lib/postgresql/14/bin}"
@@ -40,6 +40,14 @@ uv sync --locked --all-groups --python 3.12
 uv run --locked --all-groups --python 3.12 python dev.py doctor
 # Use the approved common lock. R03's runner is the source of the current module list.
 uv run --locked --all-groups --python 3.12 python -c 'import sys, psycopg; from psycopg import pq; print(sys.version); print("psycopg", psycopg.__version__, pq.__impl__); assert psycopg.__version__ == "3.2.10" and pq.__impl__ == "binary"'
+# Optional command runs inside the same wrapper lifetime; default PG behavior is unchanged.
+if [[ "${1:-}" == "--" ]]; then
+  shift
+  test "$#" -gt 0
+  "$@"
+  exit
+fi
+if [[ "$#" != 0 ]]; then echo "Use -- followed by a command." >&2; exit 2; fi
 uv run --locked --all-groups --python 3.12 python tests/modules/app/postgres/run_all.py | tee "$work/results.log"
 # Distinguish the one owner-declared skip (R02 PR #79 not applied) from unexpected omissions.
 python3 - "$work/results.log" <<'PY'
