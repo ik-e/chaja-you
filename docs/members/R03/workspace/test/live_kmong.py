@@ -244,6 +244,9 @@ async def run(args):
     from dotenv import dotenv_values
     env = {**dotenv_values(Path.home() / ".env"), **os.environ}
     settings = skyvern_settings(env)
+    # Skyvern registers its LLM models when it is first imported, from the environment, so the provider switch and
+    # key must be in os.environ before the import; passing them only as settings leaves the model unregistered.
+    os.environ.update({k: ("true" if v is True else str(v)) for k, v in settings.items() if k != "DATABASE_STRING"})
     from skyvern import Skyvern
     client = Skyvern.local(use_in_memory_db=False, settings=settings)
     try:
