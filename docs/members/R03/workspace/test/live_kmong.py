@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -188,6 +189,35 @@ class SkyvernLiveAdapter:
         return answer.strip() == "심사중 확인"
 
 
+SKYVERN_DB = Path(__file__).resolve().parent / "data" / "skyvern.db"
+LLM_PROVIDERS = {"ANTHROPIC_": ("ENABLE_ANTHROPIC", "ANTHROPIC_API_KEY"), "OPENAI_": ("ENABLE_OPENAI", "OPENAI_API_KEY")}
+
+
+def skyvern_settings(env, db_path=SKYVERN_DB, seed=Path.home() / ".skyvern" / "data.db"):
+    """Settings for Skyvern's local mode that avoid its in-memory database.
+
+    In-memory mode shares one SQLite connection between concurrent tasks, so another task's rollback can wipe an
+    uncommitted insert ('Could not refresh instance <WorkflowRunBlockModel>'). A file database gives each session its
+    own connection. The file starts as a copy of the database `skyvern init` made, whose org matches SKYVERN_API_KEY.
+    """
+    llm_key = env.get("LLM_KEY", "")
+    provider = next((v for k, v in LLM_PROVIDERS.items() if llm_key.startswith(k)), None)
+    if provider is None or not env.get(provider[1]):
+        raise RuntimeError("Skyvern이 화면을 읽을 AI 모델 설정이 없습니다. 예: $env:LLM_KEY='ANTHROPIC_CLAUDE5.5_SONNET'; "
+                           "$env:ANTHROPIC_API_KEY='sk-ant-...' (또는 LLM_KEY='OPENAI_GPT5_5'와 OPENAI_API_KEY).")
+    if not env.get("SKYVERN_API_KEY"):
+        raise RuntimeError("SKYVERN_API_KEY가 없습니다. skyvern init으로 만든 키를 환경 변수나 ~/.env에 두세요.")
+    if not db_path.exists():
+        if not seed.exists():
+            raise RuntimeError(f"Skyvern 기본 데이터베이스가 없습니다: {seed}. skyvern init을 먼저 실행하세요.")
+        db_path.parent.mkdir(parents=True, exist_ok=True)
+        for suffix in ("", "-wal", "-shm"):
+            if Path(str(seed) + suffix).exists():
+                shutil.copyfile(str(seed) + suffix, str(db_path) + suffix)
+    return {"DATABASE_STRING": "sqlite+aiosqlite:///" + db_path.as_posix(), "LLM_KEY": llm_key, provider[0]: True,
+            provider[1]: env[provider[1]], "SKYVERN_API_KEY": env["SKYVERN_API_KEY"]}
+
+
 async def run(args):
     listing_path = Path(args.listing)
     if not listing_path.is_file():
@@ -211,8 +241,11 @@ async def run(args):
     journal = Path(args.journal).resolve()
     if args.command == "submit" and journal.exists():
         raise RuntimeError("기존 제출 시도가 있습니다. 먼저 크몽에서 실제 상태를 확인하세요.")
+    from dotenv import dotenv_values
+    env = {**dotenv_values(Path.home() / ".env"), **os.environ}
+    settings = skyvern_settings(env)
     from skyvern import Skyvern
-    client = Skyvern.local()
+    client = Skyvern.local(use_in_memory_db=False, settings=settings)
     try:
         browser = await client.launch_local_browser(headless=False)
         page = await browser.new_page()

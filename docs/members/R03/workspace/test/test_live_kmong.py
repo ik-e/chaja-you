@@ -162,3 +162,24 @@ def test_fill_stops_at_the_first_step_after_leaving_the_listing(tmp_path):
     else:
         assert False
     assert Page.steps == 1
+
+
+def test_skyvern_settings_use_a_file_db_and_require_an_llm_key(tmp_path):
+    from live_kmong import skyvern_settings
+    seed = tmp_path / "seed.db"
+    seed.write_bytes(b"seed")
+    db = tmp_path / "data" / "skyvern.db"
+    base = {"SKYVERN_API_KEY": "k"}
+    for env in (base, {**base, "LLM_KEY": "ANTHROPIC_CLAUDE5.5_SONNET"}, {**base, "LLM_KEY": "X", "OPENAI_API_KEY": "o"}):
+        try:
+            skyvern_settings(env, db, seed)
+        except RuntimeError:
+            pass
+        else:
+            assert False, env
+    s = skyvern_settings({**base, "LLM_KEY": "ANTHROPIC_CLAUDE5.5_SONNET", "ANTHROPIC_API_KEY": "a"}, db, seed)
+    assert s["DATABASE_STRING"].startswith("sqlite+aiosqlite:///") and s["DATABASE_STRING"].endswith("data/skyvern.db")
+    assert s["ENABLE_ANTHROPIC"] is True and db.read_bytes() == b"seed"
+    db.write_bytes(b"used")
+    skyvern_settings({**base, "LLM_KEY": "OPENAI_GPT5_5", "OPENAI_API_KEY": "o"}, db, seed)
+    assert db.read_bytes() == b"used"  # an existing file database is kept
