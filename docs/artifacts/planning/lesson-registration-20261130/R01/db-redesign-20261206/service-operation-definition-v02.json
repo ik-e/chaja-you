@@ -35,6 +35,13 @@
       "decision": "작업별 논리 CRUD/파생/요청 의도와 v01 CHANGE 효과 검토를 구분",
       "reason": "논리 변화는 물리 DB 쓰기·독립 기록 필요성을 증명하지 않음",
       "status": "AI_CANDIDATE"
+    },
+    {
+      "id": "P02-D05",
+      "decision": "오류별 조건·문맥·영향·종료 기준과 다중 오류 우선순위를 별도 정의; 대응 자체 실패도 원래 결과와 분리",
+      "reason": "후보 작업의 단순 나열은 안전한 대응 선택 및 종료를 보장하지 못함.",
+      "status": "AI_CANDIDATE",
+      "revisit": "실제 상태/권한/효과 조합의 전수 의미 검사 및 사례 검증"
     }
   ],
   "notation": {
@@ -60,7 +67,8 @@
       "EXACT_CREATE_UPDATE_DELETE_CONDITION_REVIEW_OPEN": 86,
       "REQUEST_NOT_TARGET_EFFECT": 5,
       "RESPONSE_NOT_TARGET_EFFECT": 1
-    }
+    },
+    "conditional_response_routes": 37
   },
   "work_definitions": [
     {
@@ -6668,7 +6676,14 @@
       "candidate_work_refs": [
         "FREEZE"
       ],
-      "scope_rule": "명시 승인 대상·실제 값·범위 불변 근거; 승인 자체는 실행/저장/수락 아님"
+      "scope_rule": "명시 승인 대상·실제 값·범위 불변 근거; 승인 자체는 실행/저장/수락 아님",
+      "approval_definition": {
+        "target": "O33.approved_values",
+        "scope": "정확 업무/준비 기준, 실제 적용값과 자료 및 공유 영향",
+        "authorized": "값 승인; 실행 범위 승인 및 최신본 저장 별개",
+        "event_semantics": "명시 승인 사실, 대상·행동·값/영향·기준·소유·시점에 대한 불변 근거; 승인 증거의 생성과 승인된 대상의 변경은 구별.",
+        "activation": "LOGICAL_DESIGN_ONLY"
+      }
     },
     {
       "id": "G-010",
@@ -6705,7 +6720,14 @@
       "candidate_work_refs": [
         "FREEZE"
       ],
-      "scope_rule": "명시 승인 대상·실제 값·범위 불변 근거; 승인 자체는 실행/저장/수락 아님"
+      "scope_rule": "명시 승인 대상·실제 값·범위 불변 근거; 승인 자체는 실행/저장/수락 아님",
+      "approval_definition": {
+        "target": "O33.approved_targets",
+        "scope": "정확 개별 또는 명시 선택 일괄 목표·대상·실제 효과·범위",
+        "authorized": "실행 범위 승인; 수락·실제 외부 효과 별개",
+        "event_semantics": "명시 승인 사실, 대상·행동·값/영향·기준·소유·시점에 대한 불변 근거; 승인 증거의 생성과 승인된 대상의 변경은 구별.",
+        "activation": "LOGICAL_DESIGN_ONLY"
+      }
     },
     {
       "id": "G-101",
@@ -7183,7 +7205,14 @@
       "candidate_work_refs": [
         "LESSON_RETIRE"
       ],
-      "scope_rule": "명시 승인 대상·실제 값·범위 불변 근거; 승인 자체는 실행/저장/수락 아님"
+      "scope_rule": "명시 승인 대상·실제 값·범위 불변 근거; 승인 자체는 실행/저장/수락 아님",
+      "approval_definition": {
+        "target": "O33 + O44",
+        "scope": "정확 레슨과 내부 관리 종료 범위, 외부 잔존 및 공유 영향",
+        "authorized": "내부 레슨 논리 종료 확인; 외부 삭제·물리 파기 별개",
+        "event_semantics": "명시 승인 사실, 대상·행동·값/영향·기준·소유·시점에 대한 불변 근거; 승인 증거의 생성과 승인된 대상의 변경은 구별.",
+        "activation": "LOGICAL_DESIGN_ONLY"
+      }
     },
     {
       "id": "K-010",
@@ -7361,7 +7390,14 @@
       "candidate_work_refs": [
         "ACCOUNT_RETIRE"
       ],
-      "scope_rule": "명시 승인 대상·실제 값·범위 불변 근거; 승인 자체는 실행/저장/수락 아님"
+      "scope_rule": "명시 승인 대상·실제 값·범위 불변 근거; 승인 자체는 실행/저장/수락 아님",
+      "approval_definition": {
+        "target": "O33 + O44",
+        "scope": "정확 본인 계정과 소유 데이터 이용 종료 범위·영향",
+        "authorized": "자체 계정 논리 종료 확인; 외부 삭제·물리 파기 별개",
+        "event_semantics": "명시 승인 사실, 대상·행동·값/영향·기준·소유·시점에 대한 불변 근거; 승인 증거의 생성과 승인된 대상의 변경은 구별.",
+        "activation": "LOGICAL_DESIGN_ONLY"
+      }
     },
     {
       "id": "N17",
@@ -7433,7 +7469,14 @@
       "candidate_work_refs": [
         "MONITOR_ACTIVATE"
       ],
-      "scope_rule": "명시 승인 대상·실제 값·범위 불변 근거; 승인 자체는 실행/저장/수락 아님"
+      "scope_rule": "명시 승인 대상·실제 값·범위 불변 근거; 승인 자체는 실행/저장/수락 아님",
+      "approval_definition": {
+        "target": "O33",
+        "scope": "정확 조건부 인증 유지 대상·목적·권한·기간·종료",
+        "authorized": "승인 후보; 자동 모니터링은 HOLD",
+        "event_semantics": "명시 승인 사실, 대상·행동·값/영향·기준·소유·시점에 대한 불변 근거; 승인 증거의 생성과 승인된 대상의 변경은 구별.",
+        "activation": "HOLD"
+      }
     },
     {
       "id": "L-008",
@@ -7468,7 +7511,12 @@
       "candidate_work_refs": [
         "MONITOR_END"
       ],
-      "scope_rule": "명시 요청 의도. 작업 수행 결과나 승인과 구별; 후보 작업의 조건/분기는 각 원본 flow와 gate를 따름"
+      "scope_rule": "명시 요청 의도. 작업 수행 결과나 승인과 구별; 후보 작업의 조건/분기는 각 원본 flow와 gate를 따름",
+      "intent_semantic_override": {
+        "target": "O46/O47",
+        "action": "TERMINATE_MONITORING",
+        "note": "모니터링 종료 의사이며 O47 CREATE는 종료 처리 기록 후보. 기존 HOLD 유지."
+      }
     },
     {
       "id": "G-020",
@@ -7505,7 +7553,14 @@
       "candidate_work_refs": [
         "FREEZE"
       ],
-      "scope_rule": "명시 승인 대상·실제 값·범위 불변 근거; 승인 자체는 실행/저장/수락 아님"
+      "scope_rule": "명시 승인 대상·실제 값·범위 불변 근거; 승인 자체는 실행/저장/수락 아님",
+      "approval_definition": {
+        "target": "O33",
+        "scope": "재준비된 실제 값과 범위, 변경된 기준 및 영향",
+        "authorized": "새 승인 사실; 이전 승인 근거 보존",
+        "event_semantics": "명시 승인 사실, 대상·행동·값/영향·기준·소유·시점에 대한 불변 근거; 승인 증거의 생성과 승인된 대상의 변경은 구별.",
+        "activation": "LOGICAL_DESIGN_ONLY"
+      }
     },
     {
       "id": "F-001",
@@ -20390,12 +20445,634 @@
         ]
       }
     ],
-    "counterexample_execution": "NOT_RUN; 의미 검토 사례로만 보존"
+    "counterexample_execution": "NOT_RUN; 의미 검토 사례로만 보존",
+    "followup_checks": [
+      {
+        "id": "R01",
+        "claim": "20 error condition candidates all have at least one conditional response route",
+        "pass": true
+      },
+      {
+        "id": "R02",
+        "claim": "route error and response work IDs exist; exact condition and exit provided",
+        "pass": true
+      },
+      {
+        "id": "R03",
+        "claim": "all six approvals have separate approval event semantics and authorized effect",
+        "pass": true
+      },
+      {
+        "id": "R04",
+        "claim": "automatic retry remains zero and conditional monitoring held",
+        "pass": true
+      },
+      {
+        "id": "R05",
+        "claim": "same key same content route explicitly not error, no new write",
+        "pass": true
+      },
+      {
+        "id": "R06",
+        "claim": "unclassified route has safety boundaries and no unconditional retries",
+        "pass": true
+      },
+      {
+        "id": "R07",
+        "claim": "ended unknown response cannot include external effect request or work start",
+        "pass": true
+      }
+    ],
+    "followup_method": "동일 v02 파일 재조회 후 오류·대응 조건 후보 및 참조/승인 분리/보류/재시도 제한의 정적 확인. 실제 동작 시험 아님."
   },
   "next": [
-    "작업별 발생·대응 조건과 source flow/stage variant의 정확 의미 검증, 다중 오류와 응답 작업 재오류 포함",
-    "정확 대상/논리 C/U/D 조건을 남은 효과별로 명시하고 실제 권위/영속성 분리",
-    "플랫폼 조사 공백·지원 HOLD를 유지한 채 구체 오류 대응 사례 검증",
-    "기록 필요성 및 DB 설계 P03은 P02 의미 검토 이후"
-  ]
+    "99 작업 후보의 독립 완료 조건과 원자성/반복·공유 경계 및 실제 시나리오별 오류 라우팅 의미 검증",
+    "169 CHANGE 효과 중 86 정확 C/U/D 조건 미결; 원본 의미와 정확 대상 구조 대조",
+    "153 조사 사례의 정확 오류 매핑 및 4개 플랫폼 조사 공백 보완",
+    "기록 필요성 및 DB 영속/실행 제어 분리는 P02 검증 이후"
+  ],
+  "conditional_error_response": {
+    "status": "CANDIDATE_CONDITION_SELECTION_REVIEW_OPEN",
+    "source": "service-errors-v01.json policies EP01–EP12, precedence, constraints, overlays. 동일 source_commit/source_blobs.",
+    "rules": [
+      "후보 작업 목록은 순차 실행 명령이 아니다. 실제 조건 및 발생 문맥에 맞는 작업만 적용하며 원본 단계 관계와 게이트, HOLD를 우선.",
+      "오류의 판정·대응 실행·대응 결과·원래 목표 결과는 서로 다르다. 사용자의 거절/제외/지원 보류/같은 명령 기존 결과 반환은 오류 발생으로 단정하지 않는다.",
+      "다중 오류는 정확 대상/권한/영향별 우선순위를 적용하고 다른 오류를 덮지 않는다.",
+      "실제 대응 작업이 다시 실패하면 그 작업의 정확 결과/오류를 별도 기록하고 확인된 안전 차단 유지. 자동 재시도 0회; 재귀적 반복/무한 복구 금지."
+    ],
+    "precedence": [
+      {
+        "priority": 1,
+        "condition": "실제 권한·안전 상실 또는 정확 세션 접근 차단 필요",
+        "handling": "영향 접근·효과 즉시 차단; 필요한 실제 폐기. 원래 오류·목표 결과 별도."
+      },
+      {
+        "priority": 2,
+        "condition": "정확 내부 명령 처리 또는 동일 외부 쓰기 효과 불명",
+        "handling": "정확 동일 쓰기 차단, 실제 결과 조회. 단순 읽기 실패와 별개."
+      },
+      {
+        "priority": 3,
+        "condition": "미수락 요청/준비/승인 조건 불충족",
+        "handling": "보완, 재검증, 필요 재승인 또는 거부/종료; 수락 목표 결과 없음."
+      },
+      {
+        "priority": 4,
+        "condition": "수락 이후 오류·부분 효과·불명",
+        "handling": "영향 목표의 추가 효과 중단, 정확 근거에 따라 종료; 독립 확인/정리만."
+      },
+      {
+        "priority": 5,
+        "condition": "일괄 의존·공유 영향",
+        "handling": "오류 목표 중단; 계속 정책과 독립 안전 조건 모두 확인된 경우만 계속 후보."
+      },
+      {
+        "priority": 6,
+        "condition": "미해결 오류·정리 장애",
+        "handling": "필요한 비민감 근거/영향 보존. 대응 작업의 재오류 별도, 무한 자동 재귀/자동 알림 금지."
+      }
+    ],
+    "routes": [
+      {
+        "id": "ER-01",
+        "error_id": "INPUT",
+        "context": "PRE_ACCEPT",
+        "condition": "정확 가입/내부 저장의 필수값·형식/검증 불충족 확인",
+        "response_work_candidates": [
+          "OWN_REJECT",
+          "COMMAND_RESULT",
+          "SAVE_CONFLICT"
+        ],
+        "selection": "가입/저장 문맥에 해당하는 작업만; 기존 계정/저장본 보호. 사용자 수정 후 새 유효 요청.",
+        "exit": "거부 근거 제공 또는 기존 명령 결과 확인",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-02",
+        "error_id": "INPUT",
+        "context": "PREPARE",
+        "condition": "업무 필수값·형식·의미 문제의 정확 항목 확인",
+        "response_work_candidates": [
+          "PREP_BLOCK",
+          "PREP_REMEDIATE",
+          "PREP_VALIDATE"
+        ],
+        "selection": "근거 있는 의미 불변 변환만 자동. 불확실 사실·의미 변경·권리 판단은 사용자 입력/선택을 받아 해당 범위만 검증. 저장본 저장 별도.",
+        "exit": "조건 충족 시 준비 계속, 유효 대안 없으면 미수락 종료",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-03",
+        "error_id": "INPUT",
+        "context": "POST_ACCEPT",
+        "condition": "수락 후 실제 적용값/외부 필수 조건에서 위반 발생",
+        "response_work_candidates": [
+          "EFFECT_BLOCK",
+          "VERIFY_EFFECT",
+          "ISSUE_GUIDE",
+          "WORK_END"
+        ],
+        "selection": "수락된 입력 자동 변경 금지. 영향 효과 중단·관측. 새 값/새 목표는 새 준비 및 필요한 승인.",
+        "exit": "확인 결과로 수락 목표 종료; UNKNOWN 가능",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-04",
+        "error_id": "RIGHTS",
+        "context": "ANY",
+        "condition": "정확 자료의 형식 외 접근·사용권 불충족 또는 증거 부족",
+        "response_work_candidates": [
+          "MATERIAL_CHECK",
+          "PREP_BLOCK",
+          "PREP_VALIDATE"
+        ],
+        "selection": "해당 자료 사용/추가 효과 차단. 필요한 권리 확인 요청; 유효 증거 없으면 대안/제외. 수락 후 실제 효과 오류는 POST_ACCEPT 보호 적용.",
+        "exit": "사용 권리와 정확 자료 검증 통과 또는 영향 후보 제한",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-05",
+        "error_id": "AUTH",
+        "context": "OWN",
+        "condition": "자체 계정/세션/객체 접근의 본인·소유·권한 불충족/불명",
+        "response_work_candidates": [
+          "ACCESS_GATE",
+          "OWN_REJECT"
+        ],
+        "selection": "정확 보호 접근 차단. 공개 읽기·허용 복구 범위 독립. 타인 정보/인증 비밀 노출 금지.",
+        "exit": "정확 거부/불명 안내; 새 유효 인증/권한 전 보호 접근 금지",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-06",
+        "error_id": "AUTH",
+        "context": "EXTERNAL_PRE_ACCEPT",
+        "condition": "외부 인증 실패·계정 불일치·세션/업무 권한 미충족",
+        "response_work_candidates": [
+          "EXT_ACCOUNT_IDENTIFY",
+          "EXT_AUTH_BLOCK",
+          "DIRECT_GUIDE"
+        ],
+        "selection": "실제 계정/대상 근거·직접 인증 필요 안내. 새 인증/위임·공유는 해당 HOLD 유지; 미확인 외부 효과 실행 금지.",
+        "exit": "정확 검증 성공 또는 미수락 후보 종료",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-07",
+        "error_id": "AUTH",
+        "context": "EXTERNAL_ACTIVE",
+        "condition": "실제 업무용 세션 권한/안전 상실 확인",
+        "response_work_candidates": [
+          "SESSION_DISABLE",
+          "EFFECT_BLOCK",
+          "SECRET_DISPOSE",
+          "VERIFY_EFFECT",
+          "WORK_END"
+        ],
+        "selection": "정확 영향 접근/효과 즉시 차단. 실제 필요한 세션 비밀 폐기. 수락 목표의 결과와 폐기 결과 독립.",
+        "exit": "사용 불가 유지; 실제 효과 판정 및 폐기 완료/미확인 분리",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-08",
+        "error_id": "IDENTITY",
+        "context": "ANY",
+        "condition": "대상 후보/계정/상위 범위 식별 불충분 또는 충돌",
+        "response_work_candidates": [
+          "TARGET_CLARIFY",
+          "TARGET_IDENTIFY",
+          "LINK_REJECT"
+        ],
+        "selection": "허용된 최소 단서 요청 및 실제 안정 식별자·권한 확인. 사용자 선택/유사 제목만으로 연결/효과 확정 금지.",
+        "exit": "정확 대상 확인 또는 해당 후보 거부/제외",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-09",
+        "error_id": "SUPPORT",
+        "context": "PRE_ACCEPT",
+        "condition": "확인된 지원 불가, 허용/선행조건/완료 근거 불충족 또는 불명",
+        "response_work_candidates": [
+          "SUPPORT_GATE",
+          "PREP_REJECT",
+          "DIRECT_GUIDE"
+        ],
+        "selection": "실제 지원 불가와 미확인 구별; 해당 후보만 차단. 유효 대안/공식 직접 단계가 확인될 때만 제공.",
+        "exit": "정확 새 준비 조건 확보 또는 미수락 종료",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-10",
+        "error_id": "SUPPORT",
+        "context": "POST_ACCEPT",
+        "condition": "수락 후 정확 업무의 지원/허용/필수 안전 조건 상실",
+        "response_work_candidates": [
+          "EFFECT_BLOCK",
+          "VERIFY_EFFECT",
+          "ISSUE_GUIDE",
+          "WORK_END"
+        ],
+        "selection": "무단 우회·새 대상 생성 금지. 현재 확인된 효과와 미확인 범위 보존.",
+        "exit": "수락 목표 결과 종료; 새 조건은 새 업무",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-11",
+        "error_id": "RULE_UNKNOWN",
+        "context": "PRE_ACCEPT",
+        "condition": "정확 규칙·출처·요건 충돌/근거 미확인",
+        "response_work_candidates": [
+          "SUPPORT_GATE",
+          "PREP_BLOCK",
+          "PREP_VALIDATE",
+          "DIRECT_GUIDE"
+        ],
+        "selection": "확인된 근거에 따라 범위별 보완, 근거 없으면 실행 금지. 직접 안내는 확인된 범위만.",
+        "exit": "정확 규칙 근거·조건 충족 또는 후보 제한",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-12",
+        "error_id": "RULE_UNKNOWN",
+        "context": "POST_ACCEPT",
+        "condition": "수락 후 실제 실행에 필요한 규칙 근거 상실/충돌",
+        "response_work_candidates": [
+          "EFFECT_BLOCK",
+          "VERIFY_EFFECT",
+          "WORK_END"
+        ],
+        "selection": "기존 승인값/확인 효과 보존. 조건이 확인되었다고 추정하지 않음.",
+        "exit": "정확 목표 종료 및 새 준비 조건 분리",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-13",
+        "error_id": "SCOPE",
+        "context": "PRE_ACCEPT",
+        "condition": "정확 목표/대상/실제 적용값/공유 영향이 준비·승인 기준과 실질 불일치",
+        "response_work_candidates": [
+          "PREP_VALIDATE",
+          "APPROVAL_PROMPT",
+          "FREEZE",
+          "EXEC_GATE"
+        ],
+        "selection": "변경된 승인 의미에 필요한 새 승인 후에만 수락. 이전 승인 근거 유지.",
+        "exit": "새 고정 근거와 정확 수락 조건 또는 미수락 종료",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-14",
+        "error_id": "SCOPE",
+        "context": "POST_ACCEPT",
+        "condition": "수락 이후 실제 조건/대상/효과 범위가 고정 기준과 불일치",
+        "response_work_candidates": [
+          "EFFECT_BLOCK",
+          "VERIFY_EFFECT",
+          "WORK_END"
+        ],
+        "selection": "기존 수락 범위 자동 변경 금지. 새 변경은 독립 요청·준비·승인.",
+        "exit": "기존 목표 실제 결과 종료",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-15",
+        "error_id": "CONFLICT",
+        "context": "INTERNAL_WRITE",
+        "condition": "오래된 기준, 보호 참조/경합 또는 확인된 저장·삭제 검증 충돌",
+        "response_work_candidates": [
+          "SAVE_CONFLICT",
+          "COMMAND_RESULT",
+          "DELETE_CONFLICT"
+        ],
+        "selection": "정확 문맥의 작업만 선택. 기존 값 보호; 동일 키 같은 내용이면 기존 결과 조회, 다르면 거부. 실제 처리 불명은 INTERNAL_UNKNOWN.",
+        "exit": "거부/기존 결과 확인, 새 기준 검증 후 새 요청",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-16",
+        "error_id": "CONFLICT",
+        "context": "ACCEPTANCE",
+        "condition": "같은 식별자의 상이한 요청 또는 수락 직전 실제 상충",
+        "response_work_candidates": [
+          "EXEC_REJECT",
+          "IDEMPOTENT_READ",
+          "EXEC_GATE"
+        ],
+        "selection": "내용 동일 여부·소유·정확 효과 구분; 상이한 내용 거부. 동일 내용 기존 결과 제공만.",
+        "exit": "실제 수락/거부/불명 구별, 추가 효과 없음",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-17",
+        "error_id": "APPROVAL",
+        "context": "PRE_ACCEPT",
+        "condition": "외부 변경/삭제의 필수 명시 승인 부재·무효·실질 범위 불일치",
+        "response_work_candidates": [
+          "EXEC_REJECT",
+          "APPROVAL_PROMPT",
+          "FREEZE",
+          "EXEC_GATE"
+        ],
+        "selection": "사용자 거절 자체는 오류 아님. 조회/내부 저장/미리보기 승인 강제 아님. 명시적 동의 있을 때만 새 고정.",
+        "exit": "유효 승인·게이트 충족 또는 미수락 종료",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-18",
+        "error_id": "APPROVAL",
+        "context": "POST_ACCEPT",
+        "condition": "실제 권한/승인 범위 불일치가 추가 효과의 안전 조건을 훼손",
+        "response_work_candidates": [
+          "EFFECT_BLOCK",
+          "VERIFY_EFFECT",
+          "WORK_END"
+        ],
+        "selection": "수락된 범위 임의 변경/일반 취소·재개 금지. 실제 권한 상실은 AUTH/SESSION_DISABLE 우선.",
+        "exit": "영향 목표 실제 결과 종료",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-19",
+        "error_id": "DUPLICATE",
+        "context": "SAME_KEY_SAME_CONTENT",
+        "condition": "정확 소유/명령 식별/내용이 검증된 기존 명령과 동일",
+        "response_work_candidates": [
+          "IDEMPOTENT_READ"
+        ],
+        "selection": "정상 멱등 재응답; 오류로 기록할 필요 없음. 기존 결과 반환, 신규 효과 금지.",
+        "exit": "기존 처리/결과 반환",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-20",
+        "error_id": "DUPLICATE",
+        "context": "SAME_KEY_DIFFERENT_CONTENT",
+        "condition": "같은 소유·키지만 실제 내용 상이",
+        "response_work_candidates": [
+          "EXEC_REJECT",
+          "COMMAND_RESULT"
+        ],
+        "selection": "충돌로 거부; 기존 명령 결과·효과 불변.",
+        "exit": "확인된 거부/충돌 안내",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-21",
+        "error_id": "DUPLICATE",
+        "context": "SAME_EFFECT_UNKNOWN",
+        "condition": "정확 동일 효과의 실제 발생·지연 여부 불명 또는 증거 충돌",
+        "response_work_candidates": [
+          "DUPLICATE_BLOCK",
+          "EXT_QUERY",
+          "VERIFY_EFFECT"
+        ],
+        "selection": "동일 효과 쓰기 차단; 충분한 미발생 및 지연 효과 불가 근거 + 새 준비·승인·수락 전 신규 효과 금지.",
+        "exit": "충분한 증거로 상태 해소 또는 UNKNOWN 유지",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-22",
+        "error_id": "INTERNAL_UNKNOWN",
+        "context": "INTERNAL_COMMAND",
+        "condition": "내부 명령 수락/커밋/실제 결과와 응답 전달 중 정확 증거 부족",
+        "response_work_candidates": [
+          "COMMAND_RESULT",
+          "OWN_REJECT"
+        ],
+        "selection": "명령/현재 저장본/응답 구별; 정확 불명 쓰기만 추가 쓰기 차단. 단순 응답 유실 또는 기록 부재를 실패로 단정 금지.",
+        "exit": "기존 결과 확인 또는 불명 유지",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-23",
+        "error_id": "INTERNAL_UNKNOWN",
+        "context": "INTERNAL_STEP",
+        "condition": "미종료 내부 읽기/결정 계산/표현 변환의 정확 실패 위치와 무효과 확인",
+        "response_work_candidates": [
+          "RETRY_CHECK",
+          "ISSUE_GUIDE"
+        ],
+        "selection": "안전 복구 가능 여부만 판정. 현행 자동 재시도 0회; 상세 허용목록/횟수/상한/활성 검증 전 RETRY_INTERNAL 실행 금지.",
+        "exit": "현재 오류/불명 결과 안내 및 허용 안전 조치",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-24",
+        "error_id": "INTERNAL_UNKNOWN",
+        "context": "RESPONSE_OR_LOG",
+        "condition": "오류 대응/기록 자체의 처리 또는 응답이 불명",
+        "response_work_candidates": [
+          "ISSUE_GUIDE",
+          "COMMAND_RESULT",
+          "CLEANUP_QUERY"
+        ],
+        "selection": "원래 오류·확인 효과 보존, 대응 결과를 별도로 미확인 처리. 허용되는 독립 조회/안전 차단만; 무한 대응 재귀 금지.",
+        "exit": "복구 확인 또는 미해결로 남김; 운영 알림 활성 금지",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-25",
+        "error_id": "EXTERNAL_REJECT",
+        "context": "POST_ACCEPT",
+        "condition": "정확 요청의 명시 외부 오류/거절이 관측됨",
+        "response_work_candidates": [
+          "EFFECT_BLOCK",
+          "VERIFY_EFFECT",
+          "ISSUE_GUIDE",
+          "WORK_END",
+          "BATCH_IMPACT"
+        ],
+        "selection": "외부 오류 응답이 모든 효과 미발생 증거인 것은 아님. 충분한 실제 시도+미달성 근거로 FAILED, 아니면 확인 효과/UNKNOWN 구별.",
+        "exit": "수락된 목표별 종료 및 필요한 일괄 영향 판정",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-26",
+        "error_id": "EXTERNAL_UNKNOWN",
+        "context": "POST_ACCEPT",
+        "condition": "정확 외부 요청의 응답 유실·단절 또는 실제 효과 증거 부족",
+        "response_work_candidates": [
+          "EFFECT_BLOCK",
+          "DUPLICATE_BLOCK",
+          "EXT_QUERY",
+          "VERIFY_EFFECT",
+          "WORK_END"
+        ],
+        "selection": "추가 동일 효과 쓰기 금지. 안전한 조회 경로와 권한을 검증해 확인. 자동 외부 재실행 0회.",
+        "exit": "충분한 결과 근거로 종료, 부족하면 UNKNOWN",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-27",
+        "error_id": "EXTERNAL_UNKNOWN",
+        "context": "AUTH_OR_READ",
+        "condition": "외부 인증/조회/철회 응답만 불명이고 쓰기 효과 불명은 확인되지 않음",
+        "response_work_candidates": [
+          "EXT_AUTH_BLOCK",
+          "QUERY_RESULT",
+          "CLEANUP_QUERY"
+        ],
+        "selection": "해당 인증·조회·철회 문맥만 처리. 단순 읽기 실패를 별도 쓰기 불명으로 확대 금지. 새 쓰기 필수 증거가 부족한 정확 게이트만 차단.",
+        "exit": "실제 조회/인증/정리 결과 또는 불명 유지",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-28",
+        "error_id": "OBS_UNKNOWN",
+        "context": "READ",
+        "condition": "조회 BLOCKED/ERROR/UNKNOWN 또는 요청 사실 부분 미확인",
+        "response_work_candidates": [
+          "QUERY_RESULT",
+          "EXT_QUERY",
+          "ISSUE_GUIDE"
+        ],
+        "selection": "확인된 이전 값과 현재 미확인 분리; 부재/실패로 단정 금지. 허용 조회만; 권한 불충족이면 AUTH 적용.",
+        "exit": "확인 가능 사실 제공 또는 정확 미확인 유지",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-29",
+        "error_id": "EVIDENCE_CONFLICT",
+        "context": "ACTIVE_OR_ENDED",
+        "condition": "정확 대상/시점/범위/원래 효과 대응 근거 충돌 또는 부족",
+        "response_work_candidates": [
+          "PARTIAL_RECORD",
+          "DUPLICATE_BLOCK",
+          "EXT_QUERY",
+          "VERIFY_EFFECT",
+          "RESOLVE_UNKNOWN"
+        ],
+        "selection": "충돌 효과와 조회 불명 범위 분리. 종료 업무는 ENDED 유지; 충분한 새 근거로만 새 판정. 이전 확인값 및 기록 보존.",
+        "exit": "새 증거로 정확 판정 또는 UNKNOWN 유지",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-30",
+        "error_id": "EFFECT_UNKNOWN",
+        "context": "ACTIVE",
+        "condition": "수락된 목표의 정확 시도/발생/미발생 인과 근거 부족",
+        "response_work_candidates": [
+          "DUPLICATE_BLOCK",
+          "EXT_QUERY",
+          "VERIFY_EFFECT",
+          "WORK_END"
+        ],
+        "selection": "확인되지 않은 동일 효과 추가 변경 금지. 충분한 증거 없이 NOT_REACHED/FAILED/CONFIRMED 판정 금지.",
+        "exit": "충분하면 실제 종료 결과, 아니면 UNKNOWN",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-31",
+        "error_id": "EFFECT_UNKNOWN",
+        "context": "ENDED",
+        "condition": "종료된 UNKNOWN 목표의 새 결과 확인 필요",
+        "response_work_candidates": [
+          "EXT_QUERY",
+          "VERIFY_EFFECT",
+          "RESOLVE_UNKNOWN"
+        ],
+        "selection": "새 허용 조회/증거 보완; 종료 업무 실행 재개 금지. 원래 효과 인과·지연 효과 정확 확인.",
+        "exit": "이전 END 불변, 충분한 새 판정만 추가",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-32",
+        "error_id": "PARTIAL",
+        "context": "COMPOSITE_OR_BATCH",
+        "condition": "일부 효과/목표 확인, 다른 부분 미확인/미달성 또는 공유 영향 존재",
+        "response_work_candidates": [
+          "PARTIAL_RECORD",
+          "BATCH_IMPACT",
+          "EFFECT_BLOCK",
+          "VERIFY_EFFECT",
+          "WORK_END",
+          "BATCH_RESULT"
+        ],
+        "selection": "오류 영향 목표 중단. 나머지 목표는 현재 적용 가능한 계속 정책과 독립 안전·권한·입력·승인·자원·중복 위험 모두 확인된 경우만 계속 후보. 정책/영향 불명은 안전 차단.",
+        "exit": "수락 목표별 정확 결과 및 미확인 범위; 미수락 목표 결과 제외",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-33",
+        "error_id": "DELETE_CONFLICT",
+        "context": "PRE_RETIRE",
+        "condition": "현재 정확 삭제/해제 요청의 보호 참조·권한·경합·수락 업무 영향 확인",
+        "response_work_candidates": [
+          "DELETE_CONFLICT",
+          "RETENTION_CHECK"
+        ],
+        "selection": "기존 수락 업무 존재만으로 자동 차단 금지. 실제 고정 근거/권한/안전/참조 보호 가능하면 원자 수락 조건 검토. 실제 충돌이면 해당 범위만 거부/보류.",
+        "exit": "정확 허용·보호 조건 또는 거부/보류 근거",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-34",
+        "error_id": "DELETE_CONFLICT",
+        "context": "ACCEPTED_RETIRE",
+        "condition": "수락된 관리 종료의 실제 필요한 정리 미완료/불명",
+        "response_work_candidates": [
+          "DELETE_FENCE",
+          "CLEANUP_QUERY",
+          "RETENTION_CHECK"
+        ],
+        "selection": "정확 신규 일반 접근·업무 차단. 실제 필요한 논리 정리만; 외부 삭제/일괄 파기 금지. DELETING 또는 실제 원자 종료 규칙 유지.",
+        "exit": "논리 종료 근거/미완료; 물리 파기 독립",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-35",
+        "error_id": "CLEANUP",
+        "context": "ACCESS_UNSAFE",
+        "condition": "실제 권한/안전 상실 또는 세션 사용 차단 필요",
+        "response_work_candidates": [
+          "SESSION_DISABLE",
+          "SECRET_DISPOSE"
+        ],
+        "selection": "정확 세션/접근 즉시 차단, 필요한 비밀 실제 폐기. 일반 사용자 접근 권한·다른 세션 무관 범위 제거 금지.",
+        "exit": "UNUSABLE, 실제 폐기 확인 또는 PENDING",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-36",
+        "error_id": "CLEANUP",
+        "context": "DISPOSAL_UNKNOWN",
+        "condition": "정확 비밀/자료/철회/정리 완료의 증거가 불충분",
+        "response_work_candidates": [
+          "CLEANUP_QUERY",
+          "SECRET_DISPOSE",
+          "ISSUE_GUIDE"
+        ],
+        "selection": "사용 불가 유지. 로컬 폐기와 외부 철회 독립. 실제 불필요한 비밀 재노출/무관 자료 재삭제 금지; 새 파기 효과는 정확 허용 조건 검증.",
+        "exit": "확인 가능한 폐기 완료 또는 미완료/불명 기록",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      },
+      {
+        "id": "ER-37",
+        "error_id": "UNCLASSIFIED",
+        "context": "ANY",
+        "condition": "정의된 정확 오류에 매칭되지 않는 실제 실패 또는 근거 부족",
+        "response_work_candidates": [
+          "ISSUE_GUIDE",
+          "COMMAND_RESULT",
+          "EFFECT_BLOCK",
+          "DUPLICATE_BLOCK",
+          "EXT_QUERY",
+          "CLEANUP_QUERY"
+        ],
+        "selection": "먼저 정확 대상/권한/수락/시도/효과/영향 판정. 확인된 위험 범위만 안전 차단. 미확인 효과 쓰기·추정 성공/실패·일괄 롤백·자동 재시도 금지. 단순 읽기 실패는 별도 쓰기 불명 아님.",
+        "exit": "안전한 확인·정리 근거 또는 미해결/UNKNOWN 유지; 대응 자체 오류는 독립 기록",
+        "execution": "CONDITIONAL_DESIGN_ONLY; no unconditional invocation"
+      }
+    ],
+    "auto_retry": {
+      "internal": 0,
+      "external_write": 0,
+      "activation": "NOT_APPROVED; RETRY_INTERNAL 후보 작업은 존재하나 허용목록·상한·실제 검증 및 채택 전 금지"
+    },
+    "ops_notification": "HOLD",
+    "limits": [
+      "작업별 정확 오류 발생 조건 및 오류 사례별 단일 매핑·복구 순서가 완전히 검증되었다는 의미 아님.",
+      "상세 조건이 기존 원본과 충돌하면 v01 원본과 R01 승인 경계를 유지하고 별도 재검토."
+    ]
+  }
 }
