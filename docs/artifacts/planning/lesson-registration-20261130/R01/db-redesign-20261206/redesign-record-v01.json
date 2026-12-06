@@ -454,8 +454,31 @@
     {
       "id": "P02",
       "goal": "서비스 동작 전체 정의",
-      "status": "NOT_RUN",
-      "acceptance": "기존 서비스 범위/스토리·정상/오류/후속/권한/외부 효과 포함 작업 목록을 실제 근거와 대조; 대상, 행동, 입력/출력, 조건, 순서, 내부/외부 상태 변화, 완료, 오류 발생 조건/영향/대응, 로그 필요성 연결. 미정의 오류 공통 안전 대응. 기존 명세와 중복 생성 방지"
+      "status": "SOURCE_DERIVED_V01_RECORDED_SEMANTIC_REVIEW_OPEN",
+      "acceptance": "기존 서비스 범위/스토리·정상/오류/후속/권한/외부 효과 포함 작업 목록을 실제 근거와 대조; 대상, 행동, 입력/출력, 조건, 순서, 내부/외부 상태 변화, 완료, 오류 발생 조건/영향/대응, 로그 필요성 연결. 미정의 오류 공통 안전 대응. 기존 명세와 중복 생성 방지",
+      "artifacts": [
+        "service-actions-v01.json",
+        "service-flows-v01.json",
+        "service-errors-v01.json",
+        "service-definition-coverage-v01.json"
+      ],
+      "progress": {
+        "checks": "9/9",
+        "source_coverage": {
+          "stories": 48,
+          "actions": 349,
+          "flows": 176,
+          "error_policies": 12,
+          "error_flows": 28,
+          "research_cases": 153
+        },
+        "limits": [
+          "전체 의미/작업 분해·원자성 검증",
+          "조건 조합·상태 전이 및 정상/오류/후속 경로 도달성",
+          "모든 작업 정확 CRUD와 대상 규격·발생 오류별 조건 및 대응 완결성",
+          "실제 DB/HTTP/브라우저/플랫폼 및 오류 대응 시험"
+        ]
+      }
     },
     {
       "id": "P03",
@@ -486,10 +509,11 @@
     "status": "NOT_RUN",
     "performed": [
       "이번 대화의 중요한 판단을 공개 가능한 의미 단위로 정리",
-      "2026-12-06 main SHA, 기존 감사 브랜치 기록, AGENTS/INTENT/CURRENT/WORK-CONTEXT 및 이전 통합 README 확인"
+      "2026-12-06 main SHA, 기존 감사 브랜치 기록, AGENTS/INTENT/CURRENT/WORK-CONTEXT 및 이전 통합 README 확인",
+      "P02 기존 설계 원본 동작·오류 전수 추적 및 정의 초안, 원본 ID/참조 검사. 실제 의미 완전성과 제품 검증은 별도."
     ],
     "not_performed": [
-      "전체 기능/작업/오류 카탈로그 전수 검토",
+      "전체 작업 의미 완결성/정확 CRUD 분해/작업별 오류 발생 및 대응 조건 전수 검증",
       "7개 플랫폼 실제 개별 입력값과 네이티브 제약 검증",
       "새 DDL 작성·PostgreSQL·HTTP·브라우저·외부 실행 시험",
       "기존안과 실제 비용/정합성/경합 비교",
