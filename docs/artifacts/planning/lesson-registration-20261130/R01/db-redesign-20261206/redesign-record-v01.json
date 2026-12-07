@@ -191,6 +191,17 @@
         "CP:CP-14"
       ],
       "scope": "외부 인증 및 실행 판단·정책만; 상세 설계·구현·DB/API·MVP·팀 적용·외부 실행 승인 아님."
+    },
+    {
+      "id": "D14",
+      "topic": "입출력·상태·허용 범위 중심 재귀적 모듈 설계",
+      "status": "USER_DIRECTION",
+      "authority": "R01 2026-12-07; 독립 브랜치 한정",
+      "decision": "대상과 상황을 그래프 또는 입출력이 명확한 알고리즘 문제로 환원한다. 전체 시스템도 모듈로 보고, 상태는 내부 데이터이며, 사용자 요청 목표를 정확한 범위와 권한 내에서 달성하도록 상위 모듈부터 관찰·허용 범위를 정의하여 하위로 전파한다. 이 방식으로 재설계를 진행한다.",
+      "rationale": "이전 입출력 계약 보완과 동일한 문제 형식화 관점. 추상적인 불변 조건 목록부터 확정하기보다 모듈의 상태·입출력·목표·허용 효과 및 관찰 경계에서 정확한 계약과 오류 판단을 도출할 수 있음. 하위 계약의 합성으로 상위 목표와 제약을 검증.",
+      "revisit": "상위/하위 상태 및 범위 투영, 효과 합성, 실제 관찰 가능성, 외부 비결정성·동시성·권한 경합·불명 효과의 반례 검증. 모듈 개수 및 물리 구조는 후보.",
+      "amendment_ref": "recursive-module-contract-v01.json",
+      "scope": "설계 방법과 독립 브랜치 작업 승인; 세부 모듈 분해·계약·DB/API·구현·팀 채택·실제 외부 실행 별도."
     }
   ],
   "current_candidate": {
@@ -470,14 +481,16 @@
     {
       "id": "P02",
       "goal": "서비스 동작 전체 정의",
-      "status": "V02_WORK_BOUNDARY_AND_CONDITIONAL_ERROR_RESPONSE_CANDIDATE_SEMANTIC_REVIEW_OPEN",
+      "status": "RECURSIVE_MODULE_ROOT_AND_FIRST_DECOMPOSITION_CANDIDATE_SEMANTIC_REVIEW_OPEN",
       "acceptance": "기존 서비스 범위/스토리·정상/오류/후속/권한/외부 효과 포함 작업 목록을 실제 근거와 대조; 대상, 행동, 입력/출력, 조건, 순서, 내부/외부 상태 변화, 완료, 오류 발생 조건/영향/대응, 로그 필요성 연결. 미정의 오류 공통 안전 대응. 기존 명세와 중복 생성 방지",
       "artifacts": [
         "service-actions-v01.json",
         "service-flows-v01.json",
         "service-errors-v01.json",
         "service-definition-coverage-v01.json",
-        "service-operation-definition-v02.json"
+        "service-operation-definition-v02.json",
+        "system-action-contract-v01.json",
+        "recursive-module-contract-v01.json"
       ],
       "progress": {
         "checks": "9/9",
@@ -525,6 +538,27 @@
             "정확 작업별 오류 조건·응답 선택/순서·동시 오류 우선순위/복구 종료 조건 전수 검증",
             "153 조사 사례의 구체 오류 매핑 및 4개 플랫폼 특수 오류 조사",
             "DB 영속·독립 제어·기록 필요성, 실제 PostgreSQL·HTTP·브라우저·외부 효과 시험"
+          ]
+        },
+        "recursive_module": {
+          "blob": "aa0269477b9990d03fd33767d577685ea0fdd677",
+          "counts": {
+            "root_modules": 1,
+            "first_level_modules": 8,
+            "state_groups": 10,
+            "requests": 39,
+            "action_references": 55,
+            "dependency_edges": 16,
+            "checks_pass": 11,
+            "checks_total": 11
+          },
+          "method": "상위→하위 목표·범위·권한 전파 및 하위→상위 결과 합성; 기존 Q/W/I는 추적/반례 참고.",
+          "limits": [
+            "Q별 타입/필드 제약·관찰 가능한 구체 근거 및 목표 수락/실행 전이의 형식화",
+            "모든 하위 전이의 상위 허용 범위 및 목표 합성 보장",
+            "실제 동시성/원자성·오류/불명·복구·권한 경합 테스트",
+            "7개 플랫폼·Google·로컬/원격 인증 실제 지원 및 안전 검증",
+            "모듈 경계 최소성·물리 구현/DB 설계"
           ]
         }
       }
