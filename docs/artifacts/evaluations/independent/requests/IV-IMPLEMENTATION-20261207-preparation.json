@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "id": "IV-IMPLEMENTATION-20261207-PREPARATION",
+  "kind": "document",
+  "subtype": "independent_verification_preparation",
+  "date": "2026-12-07",
+  "owner": "R01",
+  "status": "공통 검증 대상 구성·정적 대조; 제품 실행 검증 미실행",
+  "request_id": "IV-IMPLEMENTATION-20261207",
+  "target": {
+    "ref": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+    "branch": "r01/implementation-verification-20261207"
+  },
+  "sources": [
+    {
+      "ref": "0e3439b453241360a8516194bb6888f1f00f8054",
+      "paths": [
+        "product/lesson-registration/web",
+        "product/lesson-registration/tests/modules/web",
+        "product/lesson-registration/contracts",
+        "product/lesson-registration/WORKSPACE.json",
+        "product/lesson-registration/pyproject.toml",
+        "product/lesson-registration/uv.lock",
+        "product/lesson-registration/dev.py",
+        "product/lesson-registration/stubs"
+      ],
+      "role": "현행 main 최신 UI 및 공통 의존성"
+    },
+    {
+      "ref": "ce61fd08afbadf4149d5e6b931dc6f79cfc379c7",
+      "paths": [
+        "product/lesson-registration/src",
+        "product/lesson-registration/fixtures",
+        "product/lesson-registration/tests/contract",
+        "product/lesson-registration/tests/integration",
+        "product/lesson-registration/tests/modules/app",
+        "product/lesson-registration/tests/modules/kmong",
+        "product/lesson-registration/tests/modules/remote",
+        "product/lesson-registration/tests/modules/preparation",
+        "product/lesson-registration/tests/modules/soomgo"
+      ],
+      "role": "R03 현재 통합 후보; 기존 임시 제공 책임 범위에 해당"
+    }
+  ],
+  "branch_selection": {
+    "examined": [
+      "r02/product-preparation",
+      "codex/r02-daily-20261203-lunch",
+      "codex/r02-dec04-preview-handoff",
+      "codex/r02-kmong-mock-prep-20261203",
+      "codex/r02-task060-autohealing",
+      "r03/dev-baseline-20261202",
+      "r03/lesson-draft-api",
+      "r03/product-app",
+      "r04/product-soomgo",
+      "r04/product-web",
+      "r04/task-062-f3-review-match",
+      "r04/task-062-kmong-ui",
+      "r04/task-062-preview-link",
+      "r04/task-062-review-values",
+      "r05/product-kmong",
+      "r05/product-remote",
+      "codex/r05-task063-research-20261204",
+      "r01/product-integration"
+    ],
+    "alternate_refs": [
+      {
+        "ref": "d6c4bb0c23b790e2de153dcea8869cbd2898ec42",
+        "branch": "r05/product-kmong"
+      },
+      {
+        "ref": "aab02d42ba6a7d1baa70dac95043b022e8c140d6",
+        "branch": "r05/product-remote"
+      }
+    ],
+    "selection_reason": "main과 구현 관련 18개 브랜치의 merge-base 기준 변경 파일을 조사. R05 개별 구현 브랜치는 분기된 별도 원본이며 현재 크몽 통합 임시 책임이 R03에 있으므로 임의 덮어쓰기/병합하지 않음. R01/product-integration은 R03 후보의 선행 커밋. R02 및 R04 브랜치에 main 대비 독립 제품 변경이 없는 것을 확인; 기존 별도 PoC/조사 및 R03 docs/members/R03/workspace/test의 별도 실제 실험 스크립트는 제품 트리 밖으로 제외. 전체 과거 브랜치·미푸시 로컬 작업 전수 검증은 아님."
+  },
+  "checks": [
+    {
+      "id": "P1",
+      "verdict": "pass",
+      "evidence": "GitHub Git tree 직접 대조: 선택한 17개 경로 모두 원본과 동일 SHA. main 대비 제품 src/fixtures/tests 하위 변경 60개, 그 밖 변경 0. source tree 729e70e0aec9298185ba24b8dc5d5a7a891ee033, web 3d2a7a697d390932c87cb34458ae28c1ef732d3c, web tests b97840f5411839113eea8d13e9eec3516a31efa8."
+    },
+    {
+      "id": "P2",
+      "verdict": "pass",
+      "evidence": "WORKSPACE 4개 pin의 snapshot 내 Git blob 일치 확인. 원본 계약 ref/blob은 request.target.materials.runtime_pins 참조."
+    },
+    {
+      "id": "P3",
+      "verdict": "inconclusive",
+      "evidence": "이 조합의 실제 제품 실행 및 컴포넌트 호환성은 이번 준비 작업에서 실행하지 않음. 검증 대상이며 사전 합격으로 간주하지 않음."
+    }
+  ],
+  "limits": [
+    "준비 기록은 검증자 기본 컨텍스트에서 제외한다.",
+    "기존 제품·설계·TASK·실행 권한·브랜치를 변경하지 않음. 스냅샷은 main 제품 병합이 아님.",
+    "실제 독립 검증, 코드 기동, 실제 외부 실행, 팀원 참여/수신 확인은 수행하지 않음."
+  ]
+}

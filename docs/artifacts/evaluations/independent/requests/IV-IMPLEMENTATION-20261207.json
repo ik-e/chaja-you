@@ -1,0 +1,405 @@
+{
+  "schema_version": 1,
+  "id": "IV-IMPLEMENTATION-20261207",
+  "kind": "document",
+  "subtype": "independent_verification_request",
+  "title": "현재 구현 전체 독립 검증 — 공통 대상 및 기준",
+  "owner": "R01",
+  "date": "2026-12-07",
+  "status": "자율 참여 요청; 신규 TASK 또는 구현 채택 아님",
+  "target": {
+    "ref": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+    "branch": "r01/implementation-verification-20261207",
+    "root": "product/lesson-registration/",
+    "objective": "개인 음악 레슨 강사가 같은 레슨 정보를 여러 플랫폼의 모집 정보 등록·관리 업무에서 재사용할 수 있도록 하여 반복 업무 부담을 줄인다.",
+    "scope": [
+      {
+        "id": "V01",
+        "name": "프론트엔드",
+        "boundary": "사용자 화면 및 상호작용",
+        "paths": [
+          "product/lesson-registration/web/"
+        ]
+      },
+      {
+        "id": "V02",
+        "name": "백엔드",
+        "boundary": "API, 업무 처리, 시스템 제어 및 결과 판정",
+        "paths": [
+          "product/lesson-registration/src/lesson_registration/app/",
+          "product/lesson-registration/src/lesson_registration/composition/"
+        ]
+      },
+      {
+        "id": "V03",
+        "name": "DB",
+        "boundary": "데이터 구조·저장·조회·변경 및 상태 관리",
+        "paths": [
+          "product/lesson-registration/src/lesson_registration/app/",
+          "DDL",
+          "DATA",
+          "WIRE"
+        ]
+      },
+      {
+        "id": "V04",
+        "name": "AI·정보 처리",
+        "boundary": "정보 추출·변환·검증 및 판단과 모델 의존성",
+        "paths": [
+          "product/lesson-registration/src/lesson_registration/preparation/",
+          "product/lesson-registration/src/lesson_registration/app/",
+          "product/lesson-registration/src/lesson_registration/composition/"
+        ]
+      },
+      {
+        "id": "V05",
+        "name": "원격 브라우저",
+        "boundary": "인증·세션·브라우저 제어와 Viewer",
+        "paths": [
+          "product/lesson-registration/src/lesson_registration/remote/"
+        ]
+      },
+      {
+        "id": "V06",
+        "name": "플랫폼 실행기",
+        "boundary": "플랫폼별 업무 실행 및 결과 확인",
+        "paths": [
+          "product/lesson-registration/src/lesson_registration/platforms/"
+        ]
+      },
+      {
+        "id": "V07",
+        "name": "시스템 통합",
+        "boundary": "전체 서비스 동작, 컴포넌트 간 직접 의존성·입출력",
+        "paths": [
+          "product/lesson-registration/src/",
+          "product/lesson-registration/web/",
+          "product/lesson-registration/contracts/"
+        ]
+      }
+    ],
+    "service_requirements": {
+      "overall_design_scope": {
+        "source": "SCOPE",
+        "core": [
+          "레슨 및 관련 자료의 작성·임시저장·명시 확정·조회·변경·삭제",
+          "플랫폼별 지원 범위·정보 준비 및 조건 검증",
+          "외부 인증·대상 확인·미리보기 및 명시 승인",
+          "허용된 플랫폼 등록·갱신·삭제·조회",
+          "업무 결과 확인·반영·기록·관리·오류 대응 및 인증·관계 정리"
+        ],
+        "note": "전체 설계 범위의 구현 현황을 파악하되 이번 단계의 필수 구현 목표로 간주하지 않는다. 실제 지원·권한 및 조건부 범위는 별개."
+      },
+      "current_milestone": {
+        "name": "크몽 최초 등록 MOCK 통합 후보",
+        "expected_flow": [
+          "레슨 입력·임시저장·확정 최신본",
+          "크몽 등록 정보 준비 및 필수·제약 검사",
+          "모의 인증, 미리보기·명시 승인",
+          "요청 수락 및 승인된 범위의 실행",
+          "합성 외부 효과의 독립 확인",
+          "결과와 승인 입력·명령·근거의 저장 및 사용자 표시"
+        ],
+        "goal": "합성 레슨 1건의 심사 접수에 해당하는 모의 외부 효과를 실제 내부 모듈 조합으로 독립 관측하고 정확하게 결과 반환. 접수·승인·공개·수강 신청 가능 구분.",
+        "excluded_from_required_milestone": [
+          "타 플랫폼 실제 실행",
+          "기존 외부 상품 갱신·삭제",
+          "P2·자동 모니터링",
+          "실제 외부 플랫폼 접수·운영 배포"
+        ],
+        "source": {
+          "ref": "0e3439b453241360a8516194bb6888f1f00f8054",
+          "path": "docs/human/responses/HRESP-20261203-03_kmong-first-registration-work-order.md",
+          "blob": "0bc40f2c94d99f8888818495b9a5f999487f9575",
+          "select": [
+            "G-KM-01의 목표·범위·제외 문단만. 기존 시험 목록·완료 판정·담당자 배정·알려진 오류·이력 제외."
+          ]
+        }
+      },
+      "planning_source": {
+        "ref": "61c99e845dde2aaa299dbdbe5577b478bc75c3e0",
+        "path": "docs/artifacts/planning/lesson-registration-20261123/proposal-v1.2.json",
+        "blob": "d3cac078a8e0d1898e0e249e670327497c657b07",
+        "select": [
+          "서비스 개요·타깃·문제 정의의 해당 서술만; 조사·판단 이력·검증 계획 제외"
+        ],
+        "use": "목적 설명용. 현행 SCOPE 및 이번 단계 목표를 대체하지 않는다."
+      }
+    },
+    "materials": {
+      "contract_sources": [
+        {
+          "id": "SCOPE",
+          "ref": "86dcbd6f0ae0f8a1380a6c22cd1fe1e60022a73e",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w03-remediated-action-scope.json",
+          "select": [
+            "scope_baseline.core",
+            "scope_baseline.capability_groups[].{id,name,capability}",
+            "scope_baseline.conditional_extension",
+            "scope_baseline.excluded"
+          ],
+          "purpose": "전체 서비스의 설계 범위와 제외 범위; 이번 구현 단계의 완료 요구와 구분",
+          "blob": "8fd0e821ec25fcbed37a6cd169f2ad00a2be5c89"
+        },
+        {
+          "id": "STORY",
+          "ref": "cb4760becfba52909744de4bce2a217c1c80dbe7",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-user-stories.json",
+          "select": [
+            "stories[].{id,category,title,story,acceptance}"
+          ],
+          "purpose": "사용자 동작과 결과; 변경된 의미는 SEM의 effective_acceptance 및 현행 적용 규칙 우선",
+          "blob": "d4e41db3112a3f2e8cd453b7a0684be60e3c8713"
+        },
+        {
+          "id": "SEM",
+          "ref": "d81081486b7f14b277c367d5b1fdac882022b247",
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/semantics-v03.json",
+          "select": [
+            "rules",
+            "story_changes[].{id,title,story,effective_acceptance,scope_note}",
+            "action_changes[].{id,actor,svo,effective_rule,reads,changes,scope_note}",
+            "flow_changes[].{id,name,entry,stages,outcome,effective_rules,scope_note}",
+            "state_transition_changes[].{axis,action,owner,from,to,condition,actor,scope}",
+            "state_axis_clarifications[].{id,subject,values,meaning,no_new_value}"
+          ],
+          "purpose": "현행 의미·변경분; 변경되지 않은 원래 ID는 필요한 범위에서 STORY/동작·흐름·상태 원장 및 적용 규칙 참조",
+          "blob": "591744f950b3369adb21404e3cb5fbfadbbde6ca"
+        },
+        {
+          "id": "ACTION",
+          "ref": "cb4760becfba52909744de4bce2a217c1c80dbe7",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-service-action-ledger.json",
+          "select": [
+            "동작 정의의 해당 ID와 입력·조건·효과 항목만; 검토·결과·판단 이력 제외"
+          ],
+          "purpose": "변경되지 않은 동작의 정의",
+          "blob": "4f4eb4a1399bde7507f730e8bd1c90b81e399c7f"
+        },
+        {
+          "id": "FLOW",
+          "ref": "cb4760becfba52909744de4bce2a217c1c80dbe7",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-flow-dependencies.json",
+          "select": [
+            "흐름 정의의 해당 ID와 진입·단계·결과 항목만; 검토·검증 기록 제외"
+          ],
+          "purpose": "변경되지 않은 흐름의 정의",
+          "blob": "3d7eb0f12082ffd595de0b8c8d194a1292cb3f56"
+        },
+        {
+          "id": "STATE",
+          "ref": "cb4760becfba52909744de4bce2a217c1c80dbe7",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-state-transition-ledger.json",
+          "select": [
+            "상태 축·전이 조건·효과의 해당 ID만; 검토·검증 기록 제외"
+          ],
+          "purpose": "변경되지 않은 상태 전이 정의",
+          "blob": "9f836a66478256955fa29889e4f65f248f1dc5f4"
+        },
+        {
+          "id": "OVERLAY",
+          "ref": "86dcbd6f0ae0f8a1380a6c22cd1fe1e60022a73e",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w05-w06-policy-overlay.json",
+          "select": [
+            "overrides[].{id,target,rule,scope}",
+            "integration_application.{action_rules,flow_rules,specialization_flows,conditional_profiles,story_rules,hold_rules,state_rules}",
+            "baseline_recheck_application.{action_rules,flow_rules,story_rules,hold_rules,clarifications}"
+          ],
+          "purpose": "기존 정의의 적용 변경분; 검토 결과 및 기존 acceptance_criteria(시험 기준)는 제외",
+          "blob": "7bac1bbde1964a8d6ca94a0dcf474592445f2d77"
+        },
+        {
+          "id": "API",
+          "ref": "d81081486b7f14b277c367d5b1fdac882022b247",
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/contract-v03.json",
+          "select": [
+            "routes[].{id,method,path,purpose,input,output,guard,request,response,command_kind,provider_scope}",
+            "components[].{id,name,placement,rule}",
+            "ports[].{id,input,output}",
+            "transactions[].{id,name,actions,tables,atomic}",
+            "invariants"
+          ],
+          "purpose": "입출력·책임·전제/후조건·불변조건",
+          "blob": "1e0a129e95b4fcf3caf5c8433143e339503eacd0"
+        },
+        {
+          "id": "DATA",
+          "ref": "d81081486b7f14b277c367d5b1fdac882022b247",
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/dictionary-v03.json",
+          "select": [
+            "tables[].{name,role_and_meaning,row_granularity,fields,primary_key,relationships_and_constraints,indexes,lifecycle,retention}",
+            "global_constraints"
+          ],
+          "purpose": "데이터 구조·제약",
+          "blob": "eba33e4c1947bde336f16e3fdfa8d237da88eef1"
+        },
+        {
+          "id": "WIRE",
+          "ref": "d81081486b7f14b277c367d5b1fdac882022b247",
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/exchange-v03.json",
+          "select": [
+            "$defs"
+          ],
+          "purpose": "입출력 및 저장 shape",
+          "blob": "69d749e6a46e54244c3461a6e1d8306b81df94b1"
+        },
+        {
+          "id": "DDL",
+          "ref": "d81081486b7f14b277c367d5b1fdac882022b247",
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/native-schema-v03.sql",
+          "select": [
+            "DDL 문장 및 스키마 제약; 기존 시험/판정은 제외"
+          ],
+          "purpose": "물리 데이터 구조",
+          "blob": "94860a93cd69205efbcd85cc5fa0b9bb14bd004e"
+        },
+        {
+          "id": "ERROR",
+          "ref": "86dcbd6f0ae0f8a1380a6c22cd1fe1e60022a73e",
+          "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w06-error-response-policy.json",
+          "select": [
+            "constraints",
+            "classification_axes",
+            "precedence",
+            "policies[].{id,name,trigger,system,user,exit}",
+            "output_contract"
+          ],
+          "purpose": "오류 대응 요구사항",
+          "blob": "71c8fa00fd1417956d304dee6ad67933687ede3c"
+        },
+        {
+          "id": "LIFECYCLE",
+          "ref": "d81081486b7f14b277c367d5b1fdac882022b247",
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/lifecycle-v03.json",
+          "select": [
+            "objects[].{id,name,kind,lifecycle,state_axes,action_refs,purge_rule}",
+            "policy[].{id,category,title,principle,approved_scope}"
+          ],
+          "purpose": "상태 및 보존 규칙",
+          "blob": "a74ea4dcd232d5cef3d7857ee4185d2a461a87a8"
+        }
+      ],
+      "runtime_pins": [
+        {
+          "ref": "197987047ea9a305072bba3fdff816c5c37b0157",
+          "path": "docs/artifacts/design/lesson-registration-20261124/data-schema-v4.1.json",
+          "blob": "de6c147216ee68bae75a9d18f9127c327701fa5a"
+        },
+        {
+          "ref": "c7d939d299710726e1601a7dd87b7d80122a9ca6",
+          "path": "docs/artifacts/design/lesson-registration-20261124/platform-profiles-v2.json",
+          "blob": "d2269247135fda97295964b657c3154704de5049"
+        },
+        {
+          "ref": "197987047ea9a305072bba3fdff816c5c37b0157",
+          "path": "docs/artifacts/design/lesson-registration-20261124/common-integration-v1.json",
+          "blob": "9df34e576f8a7c63c7ee84d01893a77631ce0360"
+        },
+        {
+          "ref": "197987047ea9a305072bba3fdff816c5c37b0157",
+          "path": "docs/artifacts/design/lesson-registration-20261124/trace-index-v0.9.json",
+          "blob": "987018e3e41f15521de6ba2fef33867cea81a88d"
+        }
+      ],
+      "runtime_paths": [
+        "product/lesson-registration/src/",
+        "product/lesson-registration/web/",
+        "product/lesson-registration/contracts/",
+        "product/lesson-registration/fixtures/",
+        "product/lesson-registration/stubs/",
+        "product/lesson-registration/tests/",
+        "product/lesson-registration/dev.py",
+        "product/lesson-registration/WORKSPACE.json",
+        "product/lesson-registration/pyproject.toml",
+        "product/lesson-registration/uv.lock"
+      ],
+      "read_policy": "검증자에게는 이 요청의 대상·기준 및 필요한 자료만 기본 입력으로 제공. 코드·시험 소스·fixture는 대상에 포함되나 이전 시험 결과·evidence·PLAN·AGENTS·INTENT·CURRENT·TASK·팀 보고를 자동 로드하지 않는다. 혼합 문서의 명세 필드만 필요할 때 선택 추출하여 검증 자료로 사용한다. 실행 의존성인 고정 계약과 Git pin 조회는 준비자가 제공하거나 허용된 로컬 범위에서 조회한다. 필요한 README의 실행 명령은 결과·판단과 구분한다. 대상 범위 내 직접 의존성·기술 문서는 자율 탐색 가능; 범위 밖은 한계 또는 별도 요청. 이 요청 외의 브랜치 코드는 자동 합성하지 않는다.",
+      "source_precedence": "채택 공통 범위와 RB-03 계약/효과적 의미 보완을 우선하고, 변경분과 변경되지 않은 원래 정의를 구분한다. 실행 pin은 코드의 재현 의존성이며 설계 전체의 완료를 뜻하지 않는다. 충돌하는 요구사항은 임의로 해소하지 말고 구분 기록한다."
+    }
+  },
+  "criteria": [
+    {
+      "id": "C01",
+      "name": "완전성",
+      "criterion": "필요한 기능과 동작이 존재하며 현 단계 필수 요구와 전체 설계 범위의 구현 상태를 구분할 수 있는가?",
+      "source": "provided"
+    },
+    {
+      "id": "C02",
+      "name": "정확성",
+      "criterion": "기능이 의도된 결과를 생성하는가?",
+      "source": "provided"
+    },
+    {
+      "id": "C03",
+      "name": "정합성",
+      "criterion": "데이터·상태·컴포넌트 간 동작이 일관적인가?",
+      "source": "provided"
+    },
+    {
+      "id": "C04",
+      "name": "안정성",
+      "criterion": "다양한 입력과 실행 조건에서 올바르게 동작하는가?",
+      "source": "provided"
+    },
+    {
+      "id": "C05",
+      "name": "오류 대응",
+      "criterion": "오류를 식별하고 적절히 대응할 수 있는가?",
+      "source": "provided"
+    },
+    {
+      "id": "C06",
+      "name": "보안·안전성",
+      "criterion": "정보·권한·인증·실행이 안전하게 관리되는가?",
+      "source": "provided"
+    },
+    {
+      "id": "C07",
+      "name": "사용성",
+      "criterion": "사용자가 서비스 목적을 달성할 수 있는가?",
+      "source": "provided"
+    },
+    {
+      "id": "C08",
+      "name": "유지보수성",
+      "criterion": "구현 구조가 이해·수정·확장에 적절한가?",
+      "source": "provided"
+    }
+  ],
+  "execution": {
+    "participation": "가능한 팀원 자율 참여; 모든 검증자의 대상은 V01~V07 전체. 실제 검증 순서·깊이·방법·추가 기준 자율; 미검증 범위 기록. 의무·기한·담당 배정 없음.",
+    "restrictions": "로컬/합성 MOCK 및 기존 허용된 시험 범위만. 실제 외부 로그인·인증정보·외부 변경·유료 모델 호출·운영 환경 변경 금지. 기존 제품 및 팀원 브랜치 원본을 수정하지 않음; 필요한 시험 코드는 개인 임시 검증 환경에서만. 외부 공개 가능한 근거만 저장.",
+    "operation_ref": {
+      "ref": "0e3439b453241360a8516194bb6888f1f00f8054",
+      "path": "docs/development/INDEPENDENT-VERIFICATION.md",
+      "use": "준비자·수집자용; 검증자에게 전체 운영 문서/이전 결과 자동 주입 금지. 중립 입력 양식 사용."
+    },
+    "own_criteria": "공통 관점 C01~C08의 구체적인 기준과 시험 방법은 검증자 자체 도출. 추가 기준과 변경 근거는 별도 기록. 이전 결과나 다른 검증자 판단을 확정 전 읽지 않음.",
+    "environment": "새 세션, 선별 자료, 로컬 Hook/샌드박스 등 권장. 실제 제공·자동 로딩·접근 자료·통제·근거 및 한계 기록. Git/실행 환경에 접근을 열어야 하는 경우 실제 경계 기록."
+  },
+  "result": {
+    "path": "docs/artifacts/evaluations/independent/",
+    "filename_pattern": "IV-IMPLEMENTATION-20261207-<reviewer>-<unique-id>.json",
+    "format": "기존 독립 검증 결과(kind: document, subtype: independent_verification) 재사용; request_id=IV-IMPLEMENTATION-20261207 및 snapshot SHA 연결. 각 판정은 대상 영역/기능과 기준 ID에 연결.",
+    "implementation_status": [
+      "implemented",
+      "partial",
+      "missing",
+      "unknown"
+    ],
+    "verification_status": [
+      "pass",
+      "fail",
+      "inconclusive",
+      "not_run"
+    ],
+    "execution_kind": [
+      "actual_internal",
+      "mock_or_stub",
+      "mixed",
+      "unknown"
+    ],
+    "record": "구현 여부·시험 결과·실행 형태를 별개로 기록. 모의 외부 환경과 내부 stub 여부 구분. 기준·시험 실행 여부·명령·입출력·재현/관측 증거, 문제·영향·개선 제안, 환경·접근·통제 및 한계 보존. 미실행/근거 없음은 PASS 아님. 결과를 로컬에서 확정한 후 반영; 기존 평가/결과와 비교는 확정 후 수집 단계에서 진행. 제품 완료·ACK·권한 승인으로 자동 승격하지 않음."
+  }
+}
