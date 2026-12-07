@@ -183,3 +183,29 @@ def test_skyvern_settings_use_a_file_db_and_require_an_llm_key(tmp_path):
     db.write_bytes(b"used")
     skyvern_settings({**base, "LLM_KEY": "OPENAI_GPT5_5", "OPENAI_API_KEY": "o"}, db, seed)
     assert db.read_bytes() == b"used"  # an existing file database is kept
+
+
+def test_dropdowns_use_units_and_a_failed_one_does_not_stop_the_fill(tmp_path):
+    from live_guard import WriteGuard
+    from live_kmong import SkyvernLiveAdapter
+    data, image = fixture(tmp_path)
+
+    class Page:
+        selected = []
+
+        async def fill(self, **_):
+            pass
+
+        async def act(self, **_):
+            pass
+
+        async def select_option(self, prompt, value):
+            if "DELUXE" in prompt and "작업 기간" in prompt:
+                raise TimeoutError("not found")
+            Page.selected.append((prompt, value))
+
+    missed = asyncio.run(SkyvernLiveAdapter(Page(), WriteGuard("123")).fill_and_review(data, image))
+    assert len(Page.selected) + len(missed) == 3 + 3 * 4
+    assert missed == [("가격 정보 DELUXE 패키지 열의 '작업 기간' 드롭다운", "4일")]
+    values = [v for _, v in Page.selected]
+    assert "90분" in values and "4회" in values and "개인 수업" in values

@@ -142,6 +142,15 @@ class SkyvernLiveAdapter:
         if self.guard is not None:
             self.guard.check()
 
+    async def _select(self, prompt, value, missed):
+        """Pick a dropdown option with Skyvern's dropdown action; on failure keep going and list it for the owner."""
+        try:
+            await self.page.select_option(prompt=prompt, value=value)
+        except Exception as exc:
+            missed.append((prompt, value))
+            print(f"  선택하지 못했습니다({type(exc).__name__}): {prompt} → '{value}'")
+        self._check()
+
     async def fill_and_review(self, data, image_path):
         page = self.page
         # Skyvern prompts target visible labels; each operation is followed by a
@@ -151,9 +160,11 @@ class SkyvernLiveAdapter:
         for key, label in (("service_description", "서비스 설명"), ("process", "서비스 제공 절차"), ("requirements", "의뢰인 준비사항")):
             await page.fill(prompt=label + " 리치 텍스트 입력 영역", value=data[key])
             self._check()
-        await page.act(prompt=f"주요 특징의 모집 형태에서 정확히 '{data['recruitment_type']}' 옵션을 선택하세요. 없으면 멈추세요.")
+        missed = []
+        await self._select("주요 특징의 모집 형태 드롭다운", data["recruitment_type"], missed)
         self._check()
-        await page.act(prompt=f"지역에서 '{data['delivery_mode']}'을 선택하고 지역·온라인 목록에서 정확히 '{data['region_option']}'을 선택하세요. 없으면 멈추세요.")
+        await self._select("지역의 진행 방식(온라인/오프라인) 선택", data["delivery_mode"], missed)
+        await self._select("지역 목록 드롭다운", data["region_option"], missed)
         self._check()
         await page.act(prompt="가격 정보 탭을 열고 패키지로 설정이 켜져 있는지 확인하세요. 제출이나 저장은 하지 마세요.")
         self._check()
@@ -162,8 +173,10 @@ class SkyvernLiveAdapter:
             for key, label in (("title", "제목"), ("description", "설명"), ("price_krw_vat_included", "금액(VAT 포함)")):
                 await page.fill(prompt=f"가격 정보의 {level} 패키지 {label} 입력칸", value=str(p[key]))
                 self._check()
-            for key, label in (("work_days", "작업 기간"), ("revision_count", "수정 횟수"), ("minutes_per_session", "1회당 레슨시간 (분)"), ("sessions", "레슨 횟수")):
-                await page.act(prompt=f"{level} 패키지의 {label}에서 정확히 '{p[key]}' 옵션을 선택하세요. 없으면 멈추세요.")
+            # The options read with units on screen ('30일', '0회', '120분', '4회').
+            for key, label, unit in (("work_days", "작업 기간", "일"), ("revision_count", "수정 횟수", "회"),
+                                     ("minutes_per_session", "1회당 레슨시간 (분)", "분"), ("sessions", "레슨 횟수", "회")):
+                await self._select(f"가격 정보 {level} 패키지 열의 '{label}' 드롭다운", f"{p[key]}{unit}", missed)
                 self._check()
             for key, label in (("materials_included", "준비물 제공 포함"), ("classroom_included", "강의실 제공 포함")):
                 await page.act(prompt=f"{level} 패키지의 '{label}' 체크박스를 {'체크' if p[key] else '체크 해제'}하세요.")
@@ -173,6 +186,11 @@ class SkyvernLiveAdapter:
         # The main image is attached by the account owner after unlocking: Kmong may upload a picked file at once,
         # and that upload is a write the locked guard blocks.
         print("값 입력을 마쳤습니다(저장·변경 요청 차단 중). 화면의 모든 항목, 계정, 카테고리와 오류 표시를 직접 대조하세요.")
+        if missed:
+            print(f"직접 선택해야 하는 칸 {len(missed)}개:")
+            for prompt, value in missed:
+                print(f"  - {prompt}: '{value}'")
+        return missed
 
     async def click_submit_once(self):
         # The final submission is a human action: the program never clicks it, so an automated
