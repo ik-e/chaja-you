@@ -3,7 +3,7 @@
   "id": "R01-DB-REDESIGN-20261206",
   "kind": "independent_design_record",
   "status": "CANDIDATE_NOT_ADOPTED",
-  "as_of": "2026-12-06",
+  "as_of": "2026-12-07",
   "owner": "R01",
   "branch": "r01/db-redesign-20261206",
   "base_commit": "12171c6b0b1851e2dc125bd0dca6bd88aee07a88",
@@ -175,6 +175,22 @@
       "decision": "새로운 브랜치에서 지금까지의 중요 판단과 근거를 보존하면서 재설계를 진행한다. 기존 팀 작업의 적용 변경은 별도 비교·검증·채택 결정 이후.",
       "rationale": "기존 모델을 방어하거나 단순성을 위해 필요 정보를 버리지 않는다. 판단 주체·맥락·이유·반례·실제 적용/검증 상태를 분리한다.",
       "revisit": "필요한 반증과 실제 검증을 기록하고 변경 시 해당 판단만 재개. 팀 기준 변경은 권한자 결정 후 기존 체계와 동기화."
+    },
+    {
+      "id": "D13",
+      "topic": "외부 인증 상태 로컬 우선 보존 및 로컬·원격 실행 병행",
+      "status": "USER_DIRECTION",
+      "authority": "R01 2026-12-07; 독립 브랜치 한정",
+      "decision": "사용자 승인에 따른 인증 상태 보존 및 재사용, 로컬·원격 실행 모두 지원, 로컬 우선·인증 최소 이동·최소 보존. 서버 보존은 로컬 인증 공급이 어렵고 실제 필요하며 별도 승인·안전·허용 조건을 충족하는 예외. 기존 일률 폐기 및 원격 단일 구조의 충돌 부분만 대체.",
+      "rationale": "로컬 실행 가능하면 인증 정보 이동이 필요 없고, 원격 실행이 필요해도 로컬 공급 가능하면 서버 영속 보존 불필요. 반복 인증 부담과 중앙 인증 집중 위험을 줄이며 기존 원격 경로를 유지한다.",
+      "revisit": "로컬 실행/공급 불가 또는 편의성 저하; 플랫폼 제한·기기 결합·권한·안전 반례; 격리·철회·폐기·동시성·중복 효과 반례; 구현 비용과 사용자 가치 충돌",
+      "amendment_ref": "external-auth-execution-policy-v01.json",
+      "previous_refs": [
+        "A-LEGACY:A4",
+        "A01:C05/D02-R03",
+        "CP:CP-14"
+      ],
+      "scope": "외부 인증 및 실행 판단·정책만; 상세 설계·구현·DB/API·MVP·팀 적용·외부 실행 승인 아님."
     }
   ],
   "current_candidate": {
@@ -544,7 +560,8 @@
       "이번 대화의 중요한 판단을 공개 가능한 의미 단위로 정리",
       "2026-12-06 main SHA, 기존 감사 브랜치 기록, AGENTS/INTENT/CURRENT/WORK-CONTEXT 및 이전 통합 README 확인",
       "P02 기존 설계 원본 동작·오류 전수 추적 및 정의 초안, 원본 ID/참조 검사. 실제 의미 완전성과 제품 검증은 별도.",
-      "v02: 229 원본 시스템 단계→99 논리 작업 후보, 43 요청/6 승인, 20 오류·안전 조건/37 조건부 대응 경로, 176 흐름 및 28 분기 연결; 고정 원본 추적/참조 검사 19/19. 실제 의미/실행 시험 아님."
+      "v02: 229 원본 시스템 단계→99 논리 작업 후보, 43 요청/6 승인, 20 오류·안전 조건/37 조건부 대응 경로, 176 흐름 및 28 분기 연결; 고정 원본 추적/참조 검사 19/19. 실제 의미/실행 시험 아님.",
+      "2026-12-07 외부 인증·실행 정책 개정: 8/8 출처·참조·조건 정적 검사, 기존 고정 원본 보존. 합성 반례 10개는 예상 기준이며 미실행. external-auth-execution-policy-v01.json"
     ],
     "not_performed": [
       "전체 작업 의미 완결성/정확 CRUD 분해/작업별 오류 발생 및 대응 조건 전수 검증",
@@ -560,5 +577,16 @@
       "운영 기록 result/target/actor의 세부 구조 미확정"
     ],
     "method": "새 검증 기록은 입력 revision, 검증 명제, 방법·재현 조건, 기대·관측, PASS/FAIL/NOT_RUN, 반례, 한계와 관련 결정 ID를 보존. 설계 변경 시 원래 판단을 덮어쓰지 않고 변경·재검토 근거를 연결."
+  },
+  "active_policy_amendment": {
+    "id": "R01-AUTH-EXEC-20261207-01",
+    "path": "external-auth-execution-policy-v01.json",
+    "commit": "3f150fdaaaa8d181f229caf2ee5a60ca4afdf6bd",
+    "blob": "08d105e63df5c47d010ba52584c23cb1ce506b8a",
+    "status": "R01_DIRECTION_APPROVED_BRANCH_ONLY_DETAIL_AND_ACTIVATION_HOLD",
+    "applies_to": "외부 인증·실행에 대한 독립 브랜치 판단; source_deltas의 명시 범위만 이전 충돌 문구 대체",
+    "previous_candidate": "D01~D12, current_candidate, v01/v02 및 기존 검증 원본 그대로 보존. 인증 관련 상세 동작·스키마는 새 정책과 정합화 미실행.",
+    "remaining_work": "서비스 동작, 아키텍처 상세, DB/API, 구현, 실제 검증 및 팀 채택은 별도 작업.",
+    "precedence": "D13 및 개정 원본은 명시 충돌 부분만 우선; main/공용 pin/Phase/TASK/실행 권한 유지."
   }
 }
