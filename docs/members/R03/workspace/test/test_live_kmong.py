@@ -209,3 +209,38 @@ def test_dropdowns_use_units_and_a_failed_one_does_not_stop_the_fill(tmp_path):
     assert missed == [("가격 정보 DELUXE 패키지 열의 '작업 기간' 드롭다운", "4일")]
     values = [v for _, v in Page.selected]
     assert "90분" in values and "4회" in values and "개인 수업" in values
+
+
+def test_wait_for_edit_tab_starts_when_the_edit_page_appears(capsys):
+    from live_kmong import wait_for_edit_tab
+
+    class Tab:
+        def __init__(self, url):
+            self.url = url
+
+    frames = iter([[Tab("about:blank")], [Tab("https://kmong.com/")],
+                   [Tab("https://kmong.com/"), Tab("https://kmong.com/my-gigs/edit/892541?rootCategoryId=15")]])
+    state = {"tabs": None}
+
+    def tabs_of(_):
+        state["tabs"] = next(frames, state["tabs"])
+        return state["tabs"]
+
+    async def targets_of(_):
+        return [t.url for t in state["tabs"]] + ["https://kmong.com/other-window"]
+
+    tab = asyncio.run(wait_for_edit_tab(None, timeout_s=5, poll_s=0.01, tabs_of=tabs_of, targets_of=targets_of))
+    assert tab.url.startswith("https://kmong.com/my-gigs/edit/892541")
+    out = capsys.readouterr().out
+    assert "도구가 보는 탭: about:blank" in out and "도구가 조작할 수 없는 탭: https://kmong.com/other-window" in out
+
+
+def test_wait_for_edit_tab_times_out_without_an_edit_page():
+    from live_kmong import wait_for_edit_tab
+
+    class Tab:
+        url = "https://kmong.com/"
+
+    async def none(_):
+        return []
+    assert asyncio.run(wait_for_edit_tab(None, timeout_s=0.05, poll_s=0.01, tabs_of=lambda _: [Tab()], targets_of=none)) is None

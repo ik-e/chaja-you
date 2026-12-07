@@ -228,6 +228,43 @@ def all_tabs(pw_page):
     return [tab for context in contexts for tab in context.pages]
 
 
+async def browser_page_targets(pw_page):
+    """URLs of every page target in the browser, including ones Playwright does not control (diagnostics only)."""
+    try:
+        cdp = await pw_page.context.browser.new_browser_cdp_session()
+        infos = (await cdp.send("Target.getTargets"))["targetInfos"]
+        await cdp.detach()
+        return [t["url"] for t in infos if t.get("type") == "page"]
+    except Exception:
+        return []
+
+
+async def wait_for_edit_tab(pw_page, timeout_s=900, poll_s=1.0, tabs_of=None, targets_of=None):
+    """Watch every tab of the launched browser and return the listing edit tab as soon as one appears.
+
+    Prints the tabs the tool can see whenever they change, plus browser tabs it cannot control, so a window the
+    tool does not own is visible at once instead of failing silently. Returns None on timeout."""
+    tabs_of = tabs_of or all_tabs
+    targets_of = targets_of or browser_page_targets
+    seen = None
+    for _ in range(int(timeout_s / poll_s)):
+        tabs = tabs_of(pw_page)
+        urls = [t.url for t in tabs]
+        if urls != seen:
+            seen = urls
+            print("  도구가 보는 탭:", ", ".join(u.split("?")[0] for u in urls) or "(없음)")
+            hidden = [u for u in await targets_of(pw_page) if u not in urls]
+            if hidden:
+                print("  도구가 조작할 수 없는 탭:", ", ".join(u.split("?")[0] for u in hidden))
+        try:
+            return pick_edit_tab(tabs)
+        except RuntimeError as problem:
+            if "여러 개" in str(problem):
+                print(" ", problem)
+        await asyncio.sleep(poll_s)
+    return None
+
+
 SKYVERN_DB = Path(__file__).resolve().parent / "data" / "skyvern.db"
 LLM_PROVIDERS = {"ANTHROPIC_": ("ENABLE_ANTHROPIC", "ANTHROPIC_API_KEY"), "OPENAI_": ("ENABLE_OPENAI", "OPENAI_API_KEY")}
 
@@ -292,13 +329,10 @@ async def run(args):
         browser = await client.launch_local_browser(headless=False)
         page = await browser.new_page()
         await page.goto("https://kmong.com/")
-        input("표시된 브라우저에서 직접 로그인하고 본인 공고의 랩 레슨 편집 화면을 연 뒤 Enter: ")
-        try:
-            tab = pick_edit_tab(all_tabs(page.page))  # '편집하기' may have opened a new tab or window
-        except RuntimeError as missing:
-            if "여러 개" in str(missing):
-                raise
-            # The edit page may have been opened in another browser window. Go there in this window instead.
+        print("방금 열린 브라우저 창에서 로그인하고 상품 편집 화면을 여세요. 편집 화면이 보이면 자동으로 시작합니다(최대 15분).")
+        tab = await wait_for_edit_tab(page.page)
+        if tab is None:
+            # The edit page never appeared in this browser. Go there in this window instead.
             typed = input("이 브라우저에서 편집 화면을 찾지 못했습니다. 크몽 공고 편집 주소"
                           "(https://kmong.com/my-gigs/edit/번호...)를 붙여넣고 Enter: ").strip()
             if not listing_id(typed):
