@@ -8,4 +8,4 @@
 
 ## 독립 검증 결과 (선택 경로)
 
-[독립 검증 운영 경로](../../development/INDEPENDENT-VERIFICATION.md)를 사용한 결과는 기존 기준 평가와 구분한다. 독립 기준·대상/버전·접근 자료·판정/근거·개선 제안·격리 한계를 원본에 보존한다. 탐색적 결과는 이 디렉터리의 independent/ 하위에 기존 일반 JSON 문서 형식(kind: document, subtype: independent_verification)으로 보존한다. 기존 평가 사례에 속하는 실행만 기존 run/evaluation 계약으로 연결하며, 탐색적 결과를 공식 평가 집계나 TASK 완료로 자동 승격하지 않는다. EVAL은 일반 평가의 진입점이지 독립 검증자의 자동 입력이 아니다.
+[독립 검증 운영 경로](../../development/INDEPENDENT-VERIFICATION.md)를 사용한 결과는 기존 기준 평가와 구분한다. 대상/버전·기준 출처·판정/근거·개선 제안과 함께 실제 검증 환경(environment: 세션, 최초/자동 주입 및 참조 정보, 자료 분리, 파일/도구 접근, Hook·샌드박스 적용 및 관측 근거, 한계)을 원본에 보존한다. 대상 판정과 컨텍스트 독립성 확인을 구분하며 미적용과 미확인, 설정과 관측, 자체 보고와 실행 증거를 혼동하지 않는다. 미실행 또는 증거 미확보 시험을 pass로 기록하지 않는다. 탐색적 결과는 이 디렉터리의 independent/ 하위에 기존 일반 JSON 문서 형식(kind: document, subtype: independent_verification)으로 보존한다. 기존 평가 사례에 속하는 실행만 기존 run/evaluation 계약으로 연결하며, 탐색적 결과를 공식 평가 집계나 TASK 완료로 자동 승격하지 않는다. EVAL은 일반 평가의 진입점이지 독립 검증자의 자동 입력이 아니다.

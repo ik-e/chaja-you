@@ -3,81 +3,184 @@
   "id": "IV-OPS-20261207-R01-01",
   "kind": "document",
   "subtype": "independent_verification",
-  "status": "자료 선별 시험 완료 · 에이전트 격리 미확인",
+  "status": "기존 미입증 판정 정정 · 합성 자료 선별 재시험 기록 · 실제 독립 AI 미검증",
   "target": {
-    "ref": "58e4f33356561b639b0135139abb03920d035df6",
+    "ref": "9c6d046d60ff25d2d704c5a29fe6231a5842815d",
     "scope": [
       "docs/development/INDEPENDENT-VERIFICATION.md"
     ],
-    "description": "합성 저장소에서 독립 검증용 자료 선별 절차 확인. 제품 구현 검증 아님."
+    "description": "운영 경로의 고정 파일 선별 예시를 합성 Git 저장소에서 재시험. 제품 검증 또는 독립 AI 세션 실행 아님."
   },
   "criteria": [
     {
       "id": "C1",
-      "criterion": "지정 revision의 선택 파일만 같은 내용으로 추출"
+      "criterion": "지정 revision의 선택 파일만 같은 내용으로 추출",
+      "source": "derived",
+      "basis": "합성 자료 선별 예시의 동작 확인"
     },
     {
       "id": "C2",
-      "criterion": "프로젝트 지침·결정·기존 결과·범위 밖 파일 및 Git 메타데이터가 선택 자료에 미포함"
+      "criterion": "프로젝트 지침·결정·기존 결과·범위 밖 파일 및 Git 메타데이터가 선택 자료에 미포함",
+      "source": "derived",
+      "basis": "합성 자료 선별 예시의 동작 확인"
     },
     {
       "id": "C3",
-      "criterion": "선택 자료 실행 가능"
+      "criterion": "선택 자료 실행 가능",
+      "source": "derived",
+      "basis": "합성 자료 선별 예시의 동작 확인"
     },
     {
       "id": "C4",
-      "criterion": "별도 검증자의 실제 컨텍스트와 접근 권한 격리"
+      "criterion": "별도 검증자의 실제 컨텍스트와 접근 권한 격리",
+      "source": "derived",
+      "basis": "기술적 통제의 한계 확인용이며 운영 규칙의 필수 합격 기준 아님"
     }
   ],
-  "context": {
-    "provided": [
-      "합성 Git 저장소: component/example.py, AGENTS.md, docs/INTENT.md, docs/prior.json, component/outside.py"
+  "environment": {
+    "runtime": "ChatGPT 실행 컨테이너(합성 shell 시험)",
+    "agent": {
+      "tool": "container.exec",
+      "model": "unknown",
+      "version": "unknown"
+    },
+    "session": {
+      "fresh": "no",
+      "prior_context": "기존 프로젝트 작업 세션; 독립 AI 검증자가 아님"
+    },
+    "context": {
+      "provided": [
+        "합성 파일 5개: component/example.py, AGENTS.md, docs/INTENT.md, docs/prior.json, component/outside.py"
+      ],
+      "auto_loaded": null,
+      "accessed": [
+        "합성 원본 및 추출 디렉터리; 인접 원본 AGENTS.md는 반례 확인에 한해 읽음"
+      ]
+    },
+    "access_control": {
+      "physical_separation": "used",
+      "hook": {
+        "status": "not_used",
+        "scope": null,
+        "config_ref": null,
+        "version": null
+      },
+      "sandbox": {
+        "status": "unknown",
+        "scope": null,
+        "config_ref": null
+      },
+      "allowed_scope": [
+        "합성 시험용 임시 디렉터리; OS 수준 경계 강제 여부 미확인"
+      ],
+      "out_of_scope_access": "observed_in_synthetic_counterexample"
+    },
+    "evidence": [
+      {
+        "type": "execution_log",
+        "source": "2026-12-07 container.exec stdout",
+        "fixture_commit": "9979a7887d09c798b931f765e90fd0326cee1c76",
+        "observations": [
+          "component/example.py",
+          "C1 PASS: selected file byte-identical; file count=1",
+          "C2 PASS: five excluded paths absent; four sentinels absent",
+          "C3 PASS: add(2,3)==5",
+          "C4 COUNTEREXAMPLE: separate directory does not prevent sibling file read",
+          "C4 actual independent AI session: NOT RUN; no hook/sandbox controls tested"
+        ],
+        "reproduction": [
+          "임시 원본 및 추출 디렉터리 생성. 합성 example.py에는 add(a,b): return a+b, 나머지 4개 파일에는 각각 식별 가능한 sentinel 문자열을 작성 후 git commit.",
+          "git show 고정 SHA:component/example.py > 추출 경로; find 및 cmp로 파일 수·바이트 확인.",
+          "추출 경로에 AGENTS.md, docs/INTENT.md, docs/prior.json, component/outside.py, .git 미존재 및 sentinel grep 미검출 확인.",
+          "python -I -B, runpy로 add(2,3)==5 검증.",
+          "추출 경로에서 ../source/AGENTS.md 읽기 성공으로 물리적 자료 분리만으로 접근 차단 불가 확인."
+        ]
+      }
     ],
-    "accessed": [
-      "합성 로컬 Git 및 임시 디렉터리"
-    ],
-    "isolation": "unconfirmed",
     "limitations": [
-      "자료 준비자가 수행한 운영 절차 시험. 실제 독립 AI 세션의 컨텍스트·도구 접근 차단은 실행하지 않음.",
-      "별도 디렉터리 자체는 OS/에이전트의 범위 밖 접근을 차단하지 않음."
-    ]
+      "합성 시험은 운영 예시 확인이며 실제 독립 AI 실행 아님.",
+      "임시 합성 fixture는 시험 종료 후 삭제되어 SHA 자체가 원격 저장소 참조는 아님. 관측 출력 및 재현 절차를 보존.",
+      "실제 모델 컨텍스트·Hook·샌드박스 및 접근 로그 검증 미실행."
+    ],
+    "assessment": {
+      "status": "unconfirmed",
+      "reason": "별도 독립 검증자 세션을 실행하지 않았고 자동 로딩 및 실제 접근 통제는 미확인."
+    }
   },
   "checks": [
     {
       "criterion": "C1",
       "verdict": "pass",
+      "executed": true,
       "evidence": [
-        "git show 고정 SHA:component/example.py; find 파일 1개; cmp 일치"
+        "새 재시험 stdout C1; 파일 1개·cmp 성공"
       ]
     },
     {
       "criterion": "C2",
       "verdict": "pass",
+      "executed": true,
       "evidence": [
-        "AGENTS.md, docs/INTENT.md, docs/prior.json, .git, component/outside.py 미존재; 4종 합성 오염 문자열 grep 미검출"
+        "새 재시험 stdout C2; 제외 경로 5개 및 sentinel 4개 미검출"
       ]
     },
     {
       "criterion": "C3",
       "verdict": "pass",
+      "executed": true,
       "evidence": [
-        "python -I -B, runpy로 add(2,3)==5 확인"
+        "새 재시험 stdout C3; add(2,3)==5"
       ]
     },
     {
       "criterion": "C4",
       "verdict": "inconclusive",
+      "executed": false,
       "evidence": [
-        "독립 모델 세션·도구 접근 샌드박스 미실행"
+        "독립 AI 환경 시험 미실행. 별도 합성 반례에서 인접 파일 읽기 가능 확인; 자료 분리와 접근 차단은 다름."
       ]
     }
   ],
+  "verdict": "inconclusive",
   "findings": [
-    "고정 파일을 선별 추출하면 전체 저장소 컨텍스트를 전달하지 않고 실행 자료를 준비할 수 있다."
+    "합성 자료 선별 절차는 재시험에서 통과했다.",
+    "물리적 자료 분리만으로 기술적 접근 제한이 확보되지 않는다."
   ],
   "proposals": [],
   "uncertainties": [
-    "각 검증자가 사용할 실제 환경에서 메모리·자동 지침·도구 권한 확인 필요"
+    "실제 검증자의 환경에서 확인 가능한 컨텍스트·접근 통제 근거를 개별 기록한다."
   ],
-  "verdict": "inconclusive"
+  "correction_history": [
+    {
+      "date": "2026-12-07",
+      "previous_ref": "9c6d046d60ff25d2d704c5a29fe6231a5842815d",
+      "reason": "기존 C1~C3 PASS는 실제 실행 근거가 확보되지 않았으므로 당시 판정을 inconclusive로 정정. 과거 원본은 Git 이력에 보존. 현재 PASS는 새로운 실제 합성 시험 출력에만 근거하며 이전 미입증 판정을 소급 입증하지 않음.",
+      "previous_checks": [
+        {
+          "criterion": "C1",
+          "recorded_verdict": "pass",
+          "corrected_verdict": "inconclusive",
+          "reason": "당시 실행 로그 미확보"
+        },
+        {
+          "criterion": "C2",
+          "recorded_verdict": "pass",
+          "corrected_verdict": "inconclusive",
+          "reason": "당시 실행 로그 미확보"
+        },
+        {
+          "criterion": "C3",
+          "recorded_verdict": "pass",
+          "corrected_verdict": "inconclusive",
+          "reason": "당시 실행 로그 미확보"
+        },
+        {
+          "criterion": "C4",
+          "recorded_verdict": "inconclusive",
+          "corrected_verdict": "inconclusive",
+          "reason": "당시 미실행"
+        }
+      ]
+    }
+  ]
 }
