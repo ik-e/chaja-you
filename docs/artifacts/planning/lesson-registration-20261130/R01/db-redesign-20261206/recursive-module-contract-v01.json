@@ -1,0 +1,1858 @@
+{
+  "id": "R01-RECURSIVE-MODULE-CONTRACT-20261207-01",
+  "date": "2026-12-07",
+  "status": "BRANCH_REVIEW_CANDIDATE_ROOT_AND_FIRST_DECOMPOSITION_STATIC_TRACE_CHECKED",
+  "authority": {
+    "human": "R01",
+    "approved_direction": "대상·상황을 그래프 또는 입출력 명확한 알고리즘 문제로 환원한다. 전체 시스템도 하나의 모듈이며 상태는 내부 데이터. 사용자 요청 범위·권한에 맞는 정확한 처리를 목표로 관찰 모듈별 허용 범위를 상위→하위로 정의한다. 이 방향으로 진행 승인.",
+    "decision_ref": "redesign-record-v01.json#D14",
+    "limits": "세부 모듈 수/책임 경계·정확 타입/DB·API·코드·활성 정책·팀 적용은 AI 검토 후보. 기존 main/제품/TASK/실제 외부 실행 변경 없음."
+  },
+  "source_blobs": {
+    "redesign-record-v01.json": "08ee196bd14494420def99f7094f298fbe13e69c",
+    "system-action-contract-v01.json": "307ddd17d6042d2f012085cead7c9c7add21c8f8",
+    "request-branch-inventory-v01.json": "280f9562e9cdc1d5e2e0c38c27d0807fa3e40740",
+    "user-request-scenarios-v02.json": "9419bdaff4c48237e7cf7240686663caa5d87872",
+    "user-delivery-error-review-v01.json": "fd76b867d1bf150693849e41bac7b6603fc96990",
+    "external-auth-execution-policy-v01.json": "08d105e63df5c47d010ba52584c23cb1ce506b8a"
+  },
+  "source_notes": "이전 입출력 계약 보완의 문제 형식화 원칙을 재사용. 기존 55개 W 계약·14개 I 및 사용자 요청 Q는 폐기하지 않는다. I는 범위·상태·관측·전이 조건 검토 자료이며 그 자체를 새 불변 조건의 확정 목록으로 사용하지 않는다.",
+  "model": {
+    "definition": "모듈 M은 목적 G, 내부 논리 상태 S, 입력 X, 출력 Y, 허용 범위 R, 권한 A, 관찰 O 및 전이 관계 T를 가진다. 함수 F(S,X)→(S',Y)는 결정적 사례의 표현; 외부 입력/이벤트·동시성·실패 가능 시 관계 T_M⊆S×X×E_obs×S'×Y로 표현. 장기 비동기는 요청, 이벤트, 관측에 따른 복수 전이; 단일 호출이 반드시 업무 전체 종료를 의미하지 않는다.",
+    "external_boundary": "외부 실제 상태 E_actual은 우리 모듈의 소유 데이터 아님. 내부에는 관측/시도/근거 및 그 불확실성만 표현. 외부 변화는 시스템 효과 외에도 사용자·다른 주체·플랫폼에 의해 발생할 수 있음. 관측 근거가 부족하면 미확인; 성공 또는 실패로 임의 단정 금지.",
+    "state": "S는 데이터 전체 논리 상태이며 status enum만이 아님. 상위 상태는 하위 상태의 소유권을 유지한 논리 합성과 관계; 같은 사실을 상위/하위에 중복 정본으로 저장하라는 뜻 아님. 필요한 읽기/쓰기/관측과 외부 상태 구별; 런타임·영속·파생 분리 추후.",
+    "scope": "허용 범위 R은 적용 가능한 대상/주체/동작/필드 및 값/시간·환경/입출력/관찰/효과의 조건 집합. 사용자 목표 범위와 서비스 제공에 필요한 기술적 부수효과(요청·진행·보안·정리·기록 등)를 별도 정의; 사용자 요청의 문자열을 그대로 하위 모듈 입력 권한으로 간주하지 않는다.",
+    "authority_rule": "요청 효과의 하위 위임은 상위 허용 범위를 동일 의미로 사상한 부분집합. 다른 표현 체계에서는 projection/lifting으로 대조. 하위 권한은 해당 상위 위임, 실제 사용자 승인(필요한 경우), 서비스 정책·소유권, 실제 플랫폼 지원/인증, 실행 환경 유효 조건의 교집합. 합성된 하위 효과가 상위 허용 효과(명시된 기술적 부수효과 포함) 밖으로 나가지 않아야 함. 추가 권한은 사용자/정책의 별도 유효 근거를 통해 상위 계약 갱신 후만. 검사 당시 권한과 실행 직전 유효성 구별.",
+    "correctness": "각 수락 목표마다 요구된 결과와 허용 변화의 관계를 충족해야 정상 완료. 단순 무동작으로 안전한 상태만 유지해도 목표가 달성되지 않으면 성공 아님. 거절/미결/정상 대기·불명/부분 효과는 각각 정확한 계약 출력일 수 있으며 목표 달성과 별도. 모든 도달 가능한 전이에서 허용되지 않은 변경·출력·권한 확장 금지. 불법 외부 효과를 관측했으면 사실 은폐/허위 완료/무조건 롤백 금지.",
+    "observation_rule": "각 모듈은 실제 접근 가능한 데이터/근거만 관찰하고 자신의 계약 판단 책임을 진다. 보장 불가능하거나 책임 밖인 상태는 상위에 근거와 미확인/영향 범위를 전달. 상위도 근거 없는 결과를 추론하지 않음. 계약 위반/기대 미달/조건 미충족/관측 불가를 구분하고 이후 대응을 결정.",
+    "graph_rule": "분해 그래프는 상위 목표/제약→하위 책임의 계층. 데이터/의존 그래프는 별도이며 상호 의존 자체가 순환 실행이나 권한 위임을 의미하지 않는다. 실행 그래프의 노드=동작/상태 전이, 간선=정확 데이터·조건·사건·선후 의존. 순환은 명시적 대기/새 이벤트·재평가로만 허용되며 자동 외부 재시도/모니터링 금지 유지. 실제 코드 호출 및 네트워크 경계는 미확정.",
+    "decomposition_stop": "의미 목표·관찰 경계·입출력/허용 효과·조건을 검증 가능한 단위로 정의할 수 있을 때까지 분해. 단순 구현 함수 수, DB 테이블, 모듈 수를 목표로 고정하지 않는다. 한 W의 내부 동작이 다른 소유 책임을 요구하면 계약으로 위임하거나 W 재분해; 원본 W 단위의 원자성은 미확정."
+  },
+  "root": {
+    "id": "M00",
+    "title": "차자유 서비스 전체",
+    "goal": "정확하게 전달·수락된 사용자 목표를 실제 허용 범위와 권한 내에서 처리하고 확인 가능한 결과 및 대응 정보를 제공. 복수 목표는 개별 처리 사실과 결과를 보존.",
+    "inputs": [
+      "사용자 전달: 목표 동작 0..n 및 권한 결정 0..n, 적어도 하나; 각 정확 대상·범위·값·조건·주체 문맥",
+      "사용자/제공자의 직접 인증 결과, 현재 상태에 관한 외부/내부 관측과 실행 결과",
+      "시스템 내부 사건: 수락·시작·진행·종료·권한 만료/철회·안전 상실·정리 필요·결과 확인 등 (사용자 전달로 오인 금지)"
+    ],
+    "state_refs": [
+      "S01",
+      "S02",
+      "S03",
+      "S04",
+      "S05",
+      "S06",
+      "S07",
+      "S08",
+      "S09",
+      "S10"
+    ],
+    "outputs": [
+      "요청/목표별 수신 및 수락 가능 여부, 실제 진행·확인된 결과",
+      "필요 사용자 행동 및 정확 결정 조건, 결과/근거·시점·영향·불확실성·가능 대응",
+      "내부 상태의 허용 변화 및 외부 효과 시도(실제 효과의 성립은 관측으로 별도 판정)"
+    ],
+    "allowed_goal_effect": "Q별 허용 도메인 효과와 정확한 전달 내용 및 모든 적용 권한 조건. 복합 요청은 목표별 구분; 의존 효과는 결정 미전달/거절/무효 시 금지. Q38의 후속 요청은 새로운 해당 Q의 조건으로 재해석.",
+    "allowed_support_effect": "S01/S09의 필요한 요청·작업 근거 및 실제 제공 상태, S04/S06/S07의 해당 목표에 필요한 권한 내 인증 문맥·일시 준비/관측, S08의 실제 영향 범위 및 안전/정리 근거, S05의 필요한 권한 조건 제시(결정 수락/유효 권한 종료는 별도 명시 결정 또는 정당 종료 사건). 읽기/준비 요청도 허용된 기술적 효과가 발생할 수 있으나 도메인 정본 쓰기나 외부 관리 대상 변경 권한은 생기지 않는다. 정확 항목·시점·보존 기간 및 중복/경합 제어는 후속 검증. 기존 AUTH/HOLD 경계 유지.",
+    "forbidden": [
+      "요청/승인 범위 밖 업무 효과, 타인 정보 접근·출력",
+      "권한·지원·실제 인증·안전 미충족 상태에서 외부 변경",
+      "실행 불명 상태에서 동일 효과 재실행 또는 자동 재시도",
+      "사실과 다른 완료·기록·제공, 확인된 반영 사실의 근거 없는 변경",
+      "외부 인증 비밀 비허용 수집·전달·보존·노출",
+      "미검증 신규 기능/경로 활성화 및 자동 모니터링"
+    ],
+    "terminal_semantics": "수락과 처리 상태, 실제 효과 및 판정, 기록과 전달 결과 각각 분리. 정상 종료/거부/부분·불명/대기 및 오류의 구체 계약은 기존 Q 분기 및 하위 계약 도달성 검증 후 확정. 비수락 요청에 작업 완료 상태 강제 금지.",
+    "initial_validity": "정확 주체·귀속·권한/근거가 일치하거나 명시 미확인 상태; 범위 밖 effect 권한 없음. 유효하지 않은 기존 상태를 발견한 경우 관측/차단/대응 경로 별도; 이미 존재하는 외부 이상까지 항상 예방 가능하다고 주장하지 않음."
+  },
+  "logical_states": [
+    {
+      "id": "S01",
+      "owner": "M01",
+      "title": "요청·개별 목표·실행 문맥",
+      "logical_information": "수신 식별자/내용/주체 문맥, 개별 목표 및 범위, 수락·시작·진행·종료의 관찰 사실, 결합된 결과 및 제공 상태",
+      "validity_boundary": "수신/수락/효과/확인/제공은 독립. 전달 여부 모르면 미확인. 이미 종료된 업무 자동 재개 없음.",
+      "storage": "LOGICAL_ONLY_PERSISTENCE_AND_REPRESENTATION_OPEN"
+    },
+    {
+      "id": "S02",
+      "owner": "M02",
+      "title": "내부 계정·접근",
+      "logical_information": "내부 계정 식별자와 검증 Google 식별자 대응, 이용 여부, 자체 로그인/재인증 문맥, 설정, 외부 계정 관리 연결",
+      "validity_boundary": "비밀 원문 제외. 강사 프로필은 레슨 소속. 로그인과 외부 인증은 독립. 계정 생성·로그인 성공 분리.",
+      "storage": "LOGICAL_ONLY_PERSISTENCE_AND_REPRESENTATION_OPEN"
+    },
+    {
+      "id": "S03",
+      "owner": "M03",
+      "title": "레슨과 관리 관계",
+      "logical_information": "본인 레슨 식별, 편집본/최신본/반영본의 내용·존재와 확인 근거, 자료 및 외부 대상 관리 연결",
+      "validity_boundary": "세 저장본 독립; 정확 귀속·소유와 변경 범위. 외부 실제 상태의 정본이 아님. 불명으로 확인 사실 덮어쓰기 금지.",
+      "storage": "LOGICAL_ONLY_PERSISTENCE_AND_REPRESENTATION_OPEN"
+    },
+    {
+      "id": "S04",
+      "owner": "M04",
+      "title": "외부 인증·환경 문맥",
+      "logical_information": "정확 사용자·플랫폼·검증 외부 계정, 인증의 유효성 관측, 접근·실행 환경, 승인된 보존/전달 범위와 실제 결과, 임시/보존 인증 참조",
+      "validity_boundary": "비밀 접근은 승인된 격리 경계 내부에 한정. 인증 보존·전달·실행 위치 별도. 오래된 갱신 방지.",
+      "storage": "LOGICAL_ONLY_PERSISTENCE_AND_REPRESENTATION_OPEN"
+    },
+    {
+      "id": "S05",
+      "owner": "M05",
+      "title": "권한 조건과 결정",
+      "logical_information": "종류, 제시된 조건, 주체·대상·범위·유효 기간/환경/목적/효과, 승인/거절/미결 및 실제 유효 범위, 종료 근거",
+      "validity_boundary": "결정 이력과 현재 유효 범위 독립. 보존/전달/업무 변경 승인 독립. 결정 자체와 실제 효과 독립.",
+      "storage": "LOGICAL_ONLY_PERSISTENCE_AND_REPRESENTATION_OPEN"
+    },
+    {
+      "id": "S06",
+      "owner": "M06",
+      "title": "외부 업무 준비·지원 근거",
+      "logical_information": "플랫폼별 지원/미지원/미확인과 출처·시점, 정확 목표/대상, 최신본 및 자료 참조, 적용값·제약·영향의 준비 후보",
+      "validity_boundary": "확정 내용 및 승인 대상의 정확 대응. 준비는 외부 쓰기 아님. 실제 지원과 설계 후보 분리.",
+      "storage": "LOGICAL_ONLY_PERSISTENCE_AND_REPRESENTATION_OPEN"
+    },
+    {
+      "id": "S07",
+      "owner": "M06",
+      "title": "외부 관측·시도 근거",
+      "logical_information": "외부 조회 범위와 관측값·출처·시점, 실행 시도/응답, 목표·시도·관측의 대응 및 인과 근거, 부분·불명·추가 영향",
+      "validity_boundary": "외부 실제 상태와 내부 관측 구별; 다른 시도의 근거로 해당 완료 금지. 부재나 응답만으로 효과 단정 금지.",
+      "storage": "LOGICAL_ONLY_PERSISTENCE_AND_REPRESENTATION_OPEN"
+    },
+    {
+      "id": "S08",
+      "owner": "M07",
+      "title": "안전·종료·정리 문맥",
+      "logical_information": "영향 대상·경합·보호 조건, 차단 및 정리 지시/관찰 결과, 실제 폐기/철회 여부와 미확인 범위",
+      "validity_boundary": "권한/안전 상실시 신규 영향 차단; 실제 접근 차단과 폐기 확인 독립. 다른 정본의 종료 상태를 복제해 별도 진실로 관리하지 않음.",
+      "storage": "LOGICAL_ONLY_PERSISTENCE_AND_REPRESENTATION_OPEN"
+    },
+    {
+      "id": "S09",
+      "owner": "M01",
+      "title": "운영 근거",
+      "logical_information": "필요 REQUEST/APPROVAL/START/END 사건, 실제 시점·대상·참조 및 종료 결과/오류, 기록 성공 여부",
+      "validity_boundary": "기록 의미와 실행 제어 구분; 모든 세부 동작 기록이나 DB 행 수 확정 아님. 실제 근거를 넘는 결과 기록 금지.",
+      "storage": "LOGICAL_ONLY_PERSISTENCE_AND_REPRESENTATION_OPEN"
+    },
+    {
+      "id": "S10",
+      "owner": "M08",
+      "title": "의견 접수 문맥",
+      "logical_information": "허용 의견 내용/선택 범위 및 접수 근거",
+      "validity_boundary": "첨부·보존·비로그인 지원 미결; 민감정보 자동 수집 금지. 접수와 답변/문제 해결 구별.",
+      "storage": "LOGICAL_ONLY_PERSISTENCE_AND_REPRESENTATION_OPEN"
+    }
+  ],
+  "first_decomposition": [
+    {
+      "id": "M01",
+      "title": "요청·처리 조정",
+      "parent": "M00",
+      "goal": "수신한 정확 요청과 각 하위 계약 결과, 권한/조건 판정 및 근거를 조합하여 개별 목표 수락·실제 시작·진행·종료·결과 제공을 관리한다.",
+      "action_refs": [
+        "W01",
+        "W03",
+        "W04",
+        "W05",
+        "W06",
+        "W07",
+        "W08",
+        "W47",
+        "W48",
+        "W49",
+        "W50",
+        "W53"
+      ],
+      "owned_state_refs": [
+        "S01",
+        "S09"
+      ],
+      "direct_state_read_refs": [
+        "S01",
+        "S09"
+      ],
+      "scope_rule": "다른 모듈 정본을 직접 변경하지 않고 해당 소유 책임에 정확 범위 위임. 수락 전 준비와 효과 수락, 기록 및 전달 결과를 구별. 실제 외부 효과 자체를 직접 실행하지 않음.",
+      "output": "요청/목표별 수락, 작업 문맥, 근거가 결합된 결과와 전달 상태, 필요한 운영 기록; 후속 가능 조건",
+      "delegated_reads_and_effects": "정확 입력과 명시된 소유 모듈의 계약 출력/위임을 통해 필요한 범위만 사용. 상태 소유는 논리 책임이며 물리적 데이터 복제나 컴포넌트 경계 확정 아님."
+    },
+    {
+      "id": "M02",
+      "title": "내부 인증·계정",
+      "parent": "M00",
+      "goal": "Google 인증·내부 주체 확인·계정 설정/관리 연결·서비스 접근 및 계정 이용 종료를 정확히 처리한다.",
+      "action_refs": [
+        "W02",
+        "W09",
+        "W10",
+        "W11",
+        "W12",
+        "W13",
+        "W14",
+        "W15",
+        "W16",
+        "W17",
+        "W18",
+        "W20",
+        "W21",
+        "W54"
+      ],
+      "owned_state_refs": [
+        "S02"
+      ],
+      "direct_state_read_refs": [
+        "S02"
+      ],
+      "scope_rule": "본인 계정/허용 공개 인증 문맥만. Google 자격증명 수집, 다른 계정 연결/병합, 외부 등록물 삭제 금지. 외부 인증 및 권한 종료는 각각 해당 모듈에 위임.",
+      "output": "검증 내부 주체, 접근 판정, 계정·연결 상태, 정확 변경 또는 종료 결과",
+      "delegated_reads_and_effects": "정확 입력과 명시된 소유 모듈의 계약 출력/위임을 통해 필요한 범위만 사용. 상태 소유는 논리 책임이며 물리적 데이터 복제나 컴포넌트 경계 확정 아님."
+    },
+    {
+      "id": "M03",
+      "title": "레슨 정보·관계 관리",
+      "parent": "M00",
+      "goal": "정확 레슨의 편집본·최신본·반영본, 자료 참조 및 외부 관리 관계에 대해 요청된 효과와 확인 근거를 관리한다.",
+      "action_refs": [
+        "W22",
+        "W23",
+        "W24",
+        "W26",
+        "W27",
+        "W28",
+        "W29",
+        "W46"
+      ],
+      "owned_state_refs": [
+        "S03"
+      ],
+      "direct_state_read_refs": [
+        "S03"
+      ],
+      "scope_rule": "레슨 소유·저장 종류·변경 항목·자료권리·정확 연결에 한정. 외부 효과 자체 없음. 반영본은 귀속 확인된 근거로만 갱신. 가져오기 후보와 저장을 분리.",
+      "output": "정확 저장본/조회/연결/삭제 및 가져오기 후보, 근거 있는 반영 범위",
+      "delegated_reads_and_effects": "정확 입력과 명시된 소유 모듈의 계약 출력/위임을 통해 필요한 범위만 사용. 상태 소유는 논리 책임이며 물리적 데이터 복제나 컴포넌트 경계 확정 아님."
+    },
+    {
+      "id": "M04",
+      "title": "외부 인증·실행 환경",
+      "parent": "M00",
+      "goal": "정확 사용자·플랫폼·외부 계정의 사용 가능한 인증 상태와 허용 실행 환경을 확보하고 최소 이동/보존한다.",
+      "action_refs": [
+        "W30",
+        "W31",
+        "W32",
+        "W35",
+        "W36"
+      ],
+      "owned_state_refs": [
+        "S04"
+      ],
+      "direct_state_read_refs": [
+        "S04"
+      ],
+      "scope_rule": "접근·보존·전달 승인 및 실제 지원·안전 조건 독립. AE-01~09, 로컬 우선, 신규 경로 HOLD; 업무 변경 권한 부여·외부 등록물 변경 금지.",
+      "output": "격리된 제한 접근 문맥 또는 불충족/미확인, 보존/전달의 실제 결과",
+      "delegated_reads_and_effects": "정확 입력과 명시된 소유 모듈의 계약 출력/위임을 통해 필요한 범위만 사용. 상태 소유는 논리 책임이며 물리적 데이터 복제나 컴포넌트 경계 확정 아님."
+    },
+    {
+      "id": "M05",
+      "title": "권한 조건·결정",
+      "parent": "M00",
+      "goal": "정확한 권한 조건을 제시하고 주체의 결정 및 유효 범위 종료를 반영한다.",
+      "action_refs": [
+        "W33",
+        "W34",
+        "W55"
+      ],
+      "owned_state_refs": [
+        "S05"
+      ],
+      "direct_state_read_refs": [
+        "S05"
+      ],
+      "scope_rule": "권한 종류·대상·목적·기간·환경·값·효과 중 적용 항목을 고정하여 판단. 결정 수락은 실제 접근이나 변경 성공 아님. 과거 결정 변조 금지. 권한 종료와 실제 차단/폐기 분리.",
+      "output": "제시된 조건, 종류별 결정/유효성/종료의 확인 결과",
+      "delegated_reads_and_effects": "정확 입력과 명시된 소유 모듈의 계약 출력/위임을 통해 필요한 범위만 사용. 상태 소유는 논리 책임이며 물리적 데이터 복제나 컴포넌트 경계 확정 아님."
+    },
+    {
+      "id": "M06",
+      "title": "외부 업무 준비·관측·실행",
+      "parent": "M00",
+      "goal": "정확 플랫폼 조건·대상·적용 후보를 준비하고 허용 조회 또는 승인된 외부 변경의 시도·근거를 판정한다.",
+      "action_refs": [
+        "W25",
+        "W39",
+        "W40",
+        "W41",
+        "W42",
+        "W43",
+        "W44",
+        "W45"
+      ],
+      "owned_state_refs": [
+        "S06",
+        "S07"
+      ],
+      "direct_state_read_refs": [
+        "S06",
+        "S07"
+      ],
+      "scope_rule": "지원/계정/범위/인증/권한/고정 준비를 실제 확인. 미확인 효과 반복 금지, 자동 재시도 0, 외부 기능 HOLD 유지. W43의 효과 조건 판정은 M01의 수락 기록과 구분. 반영본 직접 변경 금지.",
+      "output": "준비 정보, 지원/관측 근거, 실행 조건·시도·외부 목표 판정 및 미확인 범위",
+      "delegated_reads_and_effects": "정확 입력과 명시된 소유 모듈의 계약 출력/위임을 통해 필요한 범위만 사용. 상태 소유는 논리 책임이며 물리적 데이터 복제나 컴포넌트 경계 확정 아님."
+    },
+    {
+      "id": "M07",
+      "title": "종료·안전·정리 조정",
+      "parent": "M00",
+      "goal": "삭제/권한 상실/안전 상실/업무 종료의 정확 영향 범위와 보호 조건을 판단하고 영향 차단·정리·실제 확인을 조정한다.",
+      "action_refs": [
+        "W19",
+        "W37",
+        "W38"
+      ],
+      "owned_state_refs": [
+        "S08"
+      ],
+      "direct_state_read_refs": [
+        "S08"
+      ],
+      "scope_rule": "원본 상태 변경은 해당 소유 책임을 통해 수행. 다른 자료/개인 브라우저 전체 삭제 금지. 이미 전달된 외부 효과 취소 보장 없음. 승인 보존본과 임시본 분리. 플랫폼 측 철회 별도 권한·지원 검증.",
+      "output": "영향 범위, 접근 차단 및 정리 지시·결과, 미확인/충돌/보호 범위",
+      "delegated_reads_and_effects": "정확 입력과 명시된 소유 모듈의 계약 출력/위임을 통해 필요한 범위만 사용. 상태 소유는 논리 책임이며 물리적 데이터 복제나 컴포넌트 경계 확정 아님."
+    },
+    {
+      "id": "M08",
+      "title": "의견 접수",
+      "parent": "M00",
+      "goal": "정확 사용자 의견과 허용된 부가 정보를 검증하고 접수를 확인한다.",
+      "action_refs": [
+        "W51",
+        "W52"
+      ],
+      "owned_state_refs": [
+        "S10"
+      ],
+      "direct_state_read_refs": [
+        "S10"
+      ],
+      "scope_rule": "허용 수집 범위·민감정보 제한. 비로그인 지원/첨부/보존 정책 미결. 의견 접수 자체로 업무 재실행·오류 해결·답변 보장 금지.",
+      "output": "확인된 접수 또는 기존 접수/거부/불명",
+      "delegated_reads_and_effects": "정확 입력과 명시된 소유 모듈의 계약 출력/위임을 통해 필요한 범위만 사용. 상태 소유는 논리 책임이며 물리적 데이터 복제나 컴포넌트 경계 확정 아님."
+    }
+  ],
+  "logical_dependency_edges": [
+    {
+      "id": "E01",
+      "from": "M01",
+      "to": "M02",
+      "purpose": "인증·계정 동작 또는 주체/소유 확인",
+      "scope": "허용 요청 목적과 정확 주체·대상; 인증 전 공개 범위만",
+      "output": "검증된 주체·접근/계정 결과",
+      "kind": "LOGICAL_CONTRACT_DEPENDENCY_NOT_PHYSICAL_CALL"
+    },
+    {
+      "id": "E02",
+      "from": "M01",
+      "to": "M03",
+      "purpose": "레슨·저장본·관리 연결 및 반영 정보 처리",
+      "scope": "정확 레슨·저장본/항목·목표; 해당 소유 확인",
+      "output": "정확 조회/변경/연결 결과와 확인 근거",
+      "kind": "LOGICAL_CONTRACT_DEPENDENCY_NOT_PHYSICAL_CALL"
+    },
+    {
+      "id": "E03",
+      "from": "M01",
+      "to": "M04",
+      "purpose": "외부 인증과 실행 환경 확보",
+      "scope": "정확 사용자·계정·플랫폼·업무·권한; AE",
+      "output": "제한 접근 문맥 또는 불충족/불명",
+      "kind": "LOGICAL_CONTRACT_DEPENDENCY_NOT_PHYSICAL_CALL"
+    },
+    {
+      "id": "E04",
+      "from": "M01",
+      "to": "M05",
+      "purpose": "권한 조건 및 결정 처리",
+      "scope": "정확 종류·제시 조건·주체·범위",
+      "output": "결정 수락·유효/종료 근거",
+      "kind": "LOGICAL_CONTRACT_DEPENDENCY_NOT_PHYSICAL_CALL"
+    },
+    {
+      "id": "E05",
+      "from": "M01",
+      "to": "M06",
+      "purpose": "외부 준비·조회·변경 목표 검증·실행·판정",
+      "scope": "정확 목표·대상·준비값·승인 및 실제 지원; 외부 쓰기는 별도 수락 후",
+      "output": "준비 후보·관측·시도·판정",
+      "kind": "LOGICAL_CONTRACT_DEPENDENCY_NOT_PHYSICAL_CALL"
+    },
+    {
+      "id": "E06",
+      "from": "M01",
+      "to": "M07",
+      "purpose": "안전 차단 및 정리·종료 조정",
+      "scope": "정확 영향 및 종료 사건·보호 조건",
+      "output": "차단/정리 실제 결과와 미확인",
+      "kind": "LOGICAL_CONTRACT_DEPENDENCY_NOT_PHYSICAL_CALL"
+    },
+    {
+      "id": "E07",
+      "from": "M01",
+      "to": "M08",
+      "purpose": "의견 접수",
+      "scope": "정확 허용 의견 범위",
+      "output": "접수 근거 또는 거부/불명",
+      "kind": "LOGICAL_CONTRACT_DEPENDENCY_NOT_PHYSICAL_CALL"
+    },
+    {
+      "id": "E08",
+      "from": "M03",
+      "to": "M06",
+      "purpose": "외부 출처 가져오기/연결 대상 검증에 필요한 관측",
+      "scope": "읽기 전용, 정확 출처·계정·지원",
+      "output": "대상 검증/관측 정보",
+      "kind": "LOGICAL_CONTRACT_DEPENDENCY_NOT_PHYSICAL_CALL"
+    },
+    {
+      "id": "E09",
+      "from": "M06",
+      "to": "M03",
+      "purpose": "최신본·자료 참조 확인 및 확인 반영 갱신 위임",
+      "scope": "읽기 또는 정확 귀속 확인된 반영만; 승인된 변경 목표 내",
+      "output": "조회 근거 또는 반영 결과",
+      "kind": "LOGICAL_CONTRACT_DEPENDENCY_NOT_PHYSICAL_CALL"
+    },
+    {
+      "id": "E10",
+      "from": "M06",
+      "to": "M04",
+      "purpose": "외부 조회/변경에 필요한 인증·실행 문맥",
+      "scope": "정확 대상·업무·허용 기간·최소 권한",
+      "output": "검증된 제한 사용 문맥",
+      "kind": "LOGICAL_CONTRACT_DEPENDENCY_NOT_PHYSICAL_CALL"
+    },
+    {
+      "id": "E11",
+      "from": "M04",
+      "to": "M05",
+      "purpose": "접근·보존·전달 권한 확인",
+      "scope": "권한 유형별 정확 조건",
+      "output": "유효성 및 범위",
+      "kind": "LOGICAL_CONTRACT_DEPENDENCY_NOT_PHYSICAL_CALL"
+    },
+    {
+      "id": "E12",
+      "from": "M06",
+      "to": "M05",
+      "purpose": "외부 변경 승인 확인",
+      "scope": "정확 준비값·목표·대상·효과·범위",
+      "output": "승인 유효 근거 또는 불충족",
+      "kind": "LOGICAL_CONTRACT_DEPENDENCY_NOT_PHYSICAL_CALL"
+    },
+    {
+      "id": "E13",
+      "from": "M07",
+      "to": "M02",
+      "purpose": "자체 계정·접근 종료에 필요한 영향 차단",
+      "scope": "정확 종료 대상, 본인 권한/정책 사건",
+      "output": "실제 접근 차단·종료 근거",
+      "kind": "LOGICAL_CONTRACT_DEPENDENCY_NOT_PHYSICAL_CALL"
+    },
+    {
+      "id": "E14",
+      "from": "M07",
+      "to": "M03",
+      "purpose": "레슨 자료·관계 정리 위임",
+      "scope": "정확 종료 대상·보호 조건",
+      "output": "해당 범위 정리 결과",
+      "kind": "LOGICAL_CONTRACT_DEPENDENCY_NOT_PHYSICAL_CALL"
+    },
+    {
+      "id": "E15",
+      "from": "M07",
+      "to": "M04",
+      "purpose": "외부 접근 차단·인증 자료 정리 위임",
+      "scope": "AE-05/06, 정확 임시/보존 범위",
+      "output": "차단/실제 폐기 근거",
+      "kind": "LOGICAL_CONTRACT_DEPENDENCY_NOT_PHYSICAL_CALL"
+    },
+    {
+      "id": "E16",
+      "from": "M07",
+      "to": "M05",
+      "purpose": "관련 권한 종료 위임",
+      "scope": "정확 권한·종료 근거",
+      "output": "유효 범위 종료 확인",
+      "kind": "LOGICAL_CONTRACT_DEPENDENCY_NOT_PHYSICAL_CALL"
+    }
+  ],
+  "request_effect_contracts": [
+    {
+      "id": "Q01",
+      "request": "Google 로그인",
+      "goal": "검증된 Google 식별자에 대응하는 내부 계정 로그인",
+      "scenario_refs": [
+        "S05"
+      ],
+      "primary_responsibility": "M02",
+      "domain_effect_state_refs": [
+        "S02"
+      ],
+      "allowed_domain_effect": "Google 인증 개시·검증, 정확 계정 대응; 조건 충족 시 신규 계정 생성 및 해당 서비스 로그인",
+      "limit": "계정 생성과 로그인 성공 구별. 필요한 최초 이용 결정 미전달/거절이면 활성화 안 함.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 검증된 Google 식별자에 대응하는 내부 계정 로그인",
+      "action_trace": [
+        "W54",
+        "W09",
+        "W10",
+        "W13",
+        "W12"
+      ],
+      "dependent_module_refs": [
+        "M02",
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q01",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q02",
+      "request": "최초 이용 결정(동의/거절)",
+      "goal": "정확한 결정 반영",
+      "scenario_refs": [
+        "S05"
+      ],
+      "primary_responsibility": "M02",
+      "domain_effect_state_refs": [
+        "S02"
+      ],
+      "allowed_domain_effect": "정확 최초 이용 결정 수락; 동의 및 생성 조건 충족 시 해당 계정 생성·로그인",
+      "limit": "거절 수락 자체 정상; 기존 계정 변경 없음. 동의 절차 도입/세부 미결.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 정확한 결정 반영",
+      "action_trace": [
+        "W11",
+        "W12",
+        "W13",
+        "W53"
+      ],
+      "dependent_module_refs": [
+        "M02",
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q02",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q03",
+      "request": "Google 재인증",
+      "goal": "현재 사용자와 같은 주체 확인",
+      "scenario_refs": [
+        "S05",
+        "S04"
+      ],
+      "primary_responsibility": "M02",
+      "domain_effect_state_refs": [
+        "S02"
+      ],
+      "allowed_domain_effect": "정확 현재 주체의 재인증 근거만 갱신",
+      "limit": "다른 Google 계정으로 전환·병합 금지.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 현재 사용자와 같은 주체 확인",
+      "action_trace": [
+        "W54",
+        "W09",
+        "W14"
+      ],
+      "dependent_module_refs": [
+        "M02",
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q03",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q04",
+      "request": "로그아웃",
+      "goal": "지정 현재 로그인 이용 종료",
+      "scenario_refs": [
+        "S06"
+      ],
+      "primary_responsibility": "M02",
+      "domain_effect_state_refs": [
+        "S02"
+      ],
+      "allowed_domain_effect": "현재 서비스 로그인 접근 종료",
+      "limit": "Google 전체 로그아웃/외부 인증 일괄 폐기 금지.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 지정 현재 로그인 이용 종료",
+      "action_trace": [
+        "W15"
+      ],
+      "dependent_module_refs": [
+        "M02",
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q04",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q05",
+      "request": "자신의 계정/설정/연결 조회",
+      "goal": "정확한 본인 계정·설정·외부 연결 정보",
+      "scenario_refs": [
+        "S02"
+      ],
+      "primary_responsibility": "M02",
+      "domain_effect_state_refs": [],
+      "allowed_domain_effect": "본인 계정·설정·연결 조회만",
+      "limit": "타인·비밀 제외; 없음과 실패 구분.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 정확한 본인 계정·설정·외부 연결 정보",
+      "action_trace": [
+        "W16"
+      ],
+      "dependent_module_refs": [
+        "M02",
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q05",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q06",
+      "request": "설정 수정",
+      "goal": "요청한 설정 값 반영",
+      "scenario_refs": [
+        "S03"
+      ],
+      "primary_responsibility": "M02",
+      "domain_effect_state_refs": [
+        "S02"
+      ],
+      "allowed_domain_effect": "명시된 허용 설정 키와 값만 저장",
+      "limit": "다른 설정·계정·외부 대상 변경 금지.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 요청한 설정 값 반영",
+      "action_trace": [
+        "W17",
+        "W06"
+      ],
+      "dependent_module_refs": [
+        "M02",
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q06",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q07",
+      "request": "외부 계정 연결",
+      "goal": "검증된 정확 외부 계정과 관리 연결",
+      "scenario_refs": [
+        "S03"
+      ],
+      "primary_responsibility": "M02",
+      "domain_effect_state_refs": [
+        "S02"
+      ],
+      "allowed_domain_effect": "정확 외부 계정과 관리 연결 생성",
+      "limit": "실제 검증된 계정/권한 및 지원 조건. 외부 계정 자체 생성 금지; HOLD.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 검증된 정확 외부 계정과 관리 연결",
+      "action_trace": [
+        "W39",
+        "W30",
+        "W33",
+        "W31",
+        "W32",
+        "W18",
+        "W06",
+        "W38"
+      ],
+      "dependent_module_refs": [
+        "M06",
+        "M04",
+        "M05",
+        "M02",
+        "M01",
+        "M07"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q07",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q08",
+      "request": "외부 계정 연결 해제",
+      "goal": "지정 연결 및 관련 승인·접근 종료",
+      "scenario_refs": [
+        "S03"
+      ],
+      "primary_responsibility": "M02",
+      "domain_effect_state_refs": [
+        "S02",
+        "S04",
+        "S05",
+        "S08"
+      ],
+      "allowed_domain_effect": "정확 연결 종료와 관련 권한 종료·영향 접근 차단·필요 정리",
+      "limit": "외부 계정·등록물 자체 삭제 금지. 폐기·철회 결과 별도.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 지정 연결 및 관련 승인·접근 종료",
+      "action_trace": [
+        "W19",
+        "W37",
+        "W55",
+        "W20",
+        "W38",
+        "W06"
+      ],
+      "dependent_module_refs": [
+        "M07",
+        "M05",
+        "M02",
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q08",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q09",
+      "request": "계정 삭제",
+      "goal": "본인 계정 이용 종료 및 필요한 정리",
+      "scenario_refs": [
+        "S04"
+      ],
+      "primary_responsibility": "M02",
+      "domain_effect_state_refs": [
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S08"
+      ],
+      "allowed_domain_effect": "본인 서비스 계정 이용 종료, 관련 접근·권한 종료, 필요한 소속 자료/관계 정리",
+      "limit": "재인증·경합·보호 범위 및 보존 정책. 외부 계정/등록물 삭제 금지. 실제 파기 및 삭제 후 제공 미결.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 본인 계정 이용 종료 및 필요한 정리",
+      "action_trace": [
+        "W54",
+        "W09",
+        "W14",
+        "W19",
+        "W37",
+        "W55",
+        "W21",
+        "W38",
+        "W06"
+      ],
+      "dependent_module_refs": [
+        "M02",
+        "M07",
+        "M05",
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q09",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q10",
+      "request": "신규 레슨 임시저장",
+      "goal": "정확 신규 레슨 편집본 저장",
+      "scenario_refs": [
+        "S07"
+      ],
+      "primary_responsibility": "M03",
+      "domain_effect_state_refs": [
+        "S03"
+      ],
+      "allowed_domain_effect": "신규 레슨 편집본 생성",
+      "limit": "최신본/반영본/연결 자동 생성 금지.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 정확 신규 레슨 편집본 저장",
+      "action_trace": [
+        "W22",
+        "W23",
+        "W06"
+      ],
+      "dependent_module_refs": [
+        "M03",
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q10",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q11",
+      "request": "신규 레슨 확정 저장",
+      "goal": "요청한 내용의 최신본 확정",
+      "scenario_refs": [
+        "S07"
+      ],
+      "primary_responsibility": "M03",
+      "domain_effect_state_refs": [
+        "S03"
+      ],
+      "allowed_domain_effect": "요청한 신규 레슨 최신본 확정",
+      "limit": "확정 필수 조건, 외부 승인·등록 아님. 나머지 본의 처리 의미 미확정이면 임의 변경 금지.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 요청한 내용의 최신본 확정",
+      "action_trace": [
+        "W22",
+        "W23",
+        "W06"
+      ],
+      "dependent_module_refs": [
+        "M03",
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q11",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q12",
+      "request": "레슨 목록 조회",
+      "goal": "본인 관리 레슨 목록",
+      "scenario_refs": [
+        "S08"
+      ],
+      "primary_responsibility": "M03",
+      "domain_effect_state_refs": [],
+      "allowed_domain_effect": "본인 관리 레슨 목록 조회만",
+      "limit": "정확 범위·시점; 확인된 빈 목록과 실패 구별.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 본인 관리 레슨 목록",
+      "action_trace": [
+        "W24"
+      ],
+      "dependent_module_refs": [
+        "M03",
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q12",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q13",
+      "request": "레슨 저장본 조회",
+      "goal": "정확 레슨 및 편집/최신/반영본 정보",
+      "scenario_refs": [
+        "S08"
+      ],
+      "primary_responsibility": "M03",
+      "domain_effect_state_refs": [],
+      "allowed_domain_effect": "정확 선택 저장본·연결 정보 조회만",
+      "limit": "반영본은 확인 사실. 현재 외부 상태 직접 추정 금지.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 정확 레슨 및 편집/최신/반영본 정보",
+      "action_trace": [
+        "W24"
+      ],
+      "dependent_module_refs": [
+        "M03",
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q13",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q14",
+      "request": "기존 편집본 저장",
+      "goal": "지정 편집 기준에 요청 변경 반영",
+      "scenario_refs": [
+        "S09"
+      ],
+      "primary_responsibility": "M03",
+      "domain_effect_state_refs": [
+        "S03"
+      ],
+      "allowed_domain_effect": "지정 기존 편집본 저장 또는 허용된 편집본 생성",
+      "limit": "최신·반영본 유지. 기준 경합 및 누락/명시 제거 구분.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 지정 편집 기준에 요청 변경 반영",
+      "action_trace": [
+        "W22",
+        "W23",
+        "W06"
+      ],
+      "dependent_module_refs": [
+        "M03",
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q14",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q15",
+      "request": "기존 레슨 최신본 확정",
+      "goal": "지정 변경 정보 최신본으로 확정",
+      "scenario_refs": [
+        "S09"
+      ],
+      "primary_responsibility": "M03",
+      "domain_effect_state_refs": [
+        "S03"
+      ],
+      "allowed_domain_effect": "지정 레슨 최신본 확정",
+      "limit": "반영본·외부 효과 독립. 편집본 후속 처리 정확 정책 확인 전 임의 삭제 금지.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 지정 변경 정보 최신본으로 확정",
+      "action_trace": [
+        "W22",
+        "W23",
+        "W06"
+      ],
+      "dependent_module_refs": [
+        "M03",
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q15",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q16",
+      "request": "외부 등록물 연결",
+      "goal": "정확 레슨과 검증된 외부 대상 연결",
+      "scenario_refs": [
+        "S09"
+      ],
+      "primary_responsibility": "M03",
+      "domain_effect_state_refs": [
+        "S03"
+      ],
+      "allowed_domain_effect": "정확 레슨과 검증 외부 대상 관계 생성",
+      "limit": "외부 변경/반영본 자동 생성 금지; HOLD.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 정확 레슨과 검증된 외부 대상 연결",
+      "action_trace": [
+        "W39",
+        "W30",
+        "W33",
+        "W31",
+        "W32",
+        "W25",
+        "W26",
+        "W06",
+        "W38"
+      ],
+      "dependent_module_refs": [
+        "M06",
+        "M04",
+        "M05",
+        "M03",
+        "M01",
+        "M07"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q16",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q17",
+      "request": "외부 등록물 연결 해제",
+      "goal": "지정 관리 관계 종료",
+      "scenario_refs": [
+        "S09"
+      ],
+      "primary_responsibility": "M03",
+      "domain_effect_state_refs": [
+        "S03"
+      ],
+      "allowed_domain_effect": "정확 관리 관계 해제",
+      "limit": "실제 외부 등록물 삭제 아님.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 지정 관리 관계 종료",
+      "action_trace": [
+        "W19",
+        "W27",
+        "W06"
+      ],
+      "dependent_module_refs": [
+        "M07",
+        "M03",
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q17",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q18",
+      "request": "외부 등록물 재연결",
+      "goal": "새 정확 관계 연결",
+      "scenario_refs": [
+        "S09"
+      ],
+      "primary_responsibility": "M03",
+      "domain_effect_state_refs": [
+        "S03"
+      ],
+      "allowed_domain_effect": "검증된 새 관계 연결",
+      "limit": "기존 관계 자동 교체 조건·원자성 미결; HOLD.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 새 정확 관계 연결",
+      "action_trace": [
+        "W39",
+        "W30",
+        "W33",
+        "W31",
+        "W32",
+        "W25",
+        "W19",
+        "W26",
+        "W06",
+        "W38"
+      ],
+      "dependent_module_refs": [
+        "M06",
+        "M04",
+        "M05",
+        "M07",
+        "M03",
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q18",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q19",
+      "request": "편집본 삭제",
+      "goal": "정확 편집본 제거",
+      "scenario_refs": [
+        "S10"
+      ],
+      "primary_responsibility": "M03",
+      "domain_effect_state_refs": [
+        "S03"
+      ],
+      "allowed_domain_effect": "지정 편집본만 삭제",
+      "limit": "최신/반영본/외부 등록물 유지.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 정확 편집본 제거",
+      "action_trace": [
+        "W19",
+        "W28",
+        "W06"
+      ],
+      "dependent_module_refs": [
+        "M07",
+        "M03",
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q19",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q20",
+      "request": "레슨 삭제",
+      "goal": "정확 레슨 관리 종료와 필요한 정리",
+      "scenario_refs": [
+        "S10"
+      ],
+      "primary_responsibility": "M03",
+      "domain_effect_state_refs": [
+        "S03",
+        "S08"
+      ],
+      "allowed_domain_effect": "정확 레슨 관리 종료 및 허용된 내부 정리",
+      "limit": "외부 삭제는 독립 요청. 열려 있는 효과 보호; 물리 파기 별도.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 정확 레슨 관리 종료와 필요한 정리",
+      "action_trace": [
+        "W19",
+        "W28",
+        "W38",
+        "W06"
+      ],
+      "dependent_module_refs": [
+        "M07",
+        "M03",
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q20",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q21",
+      "request": "다른 레슨/외부 정보 가져오기",
+      "goal": "정확 출처·범위의 가져온 정보 제공",
+      "scenario_refs": [
+        "S07",
+        "S09"
+      ],
+      "primary_responsibility": "M03",
+      "domain_effect_state_refs": [],
+      "allowed_domain_effect": "정확 허용 출처의 가져오기 후보 제공",
+      "limit": "원본·기존 저장본·관계·권한 변경 없음. 외부 출처 읽기 지원 및 자료 재사용 범위 미결.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 정확 출처·범위의 가져온 정보 제공",
+      "action_trace": [
+        "W24",
+        "W29",
+        "W39",
+        "W30",
+        "W33",
+        "W31",
+        "W32",
+        "W25",
+        "W42",
+        "W38"
+      ],
+      "dependent_module_refs": [
+        "M03",
+        "M06",
+        "M04",
+        "M05",
+        "M07",
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q21",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q22",
+      "request": "외부 인증",
+      "goal": "정확 외부 계정의 허용 인증 상태 확보",
+      "scenario_refs": [
+        "S11"
+      ],
+      "primary_responsibility": "M04",
+      "domain_effect_state_refs": [
+        "S04"
+      ],
+      "allowed_domain_effect": "정확 계정의 인증 상태 확보, 별도 유효 결정이 있는 범위의 보존/전달",
+      "limit": "접근/보존/전달 각각 독립. AE 및 HOLD. 사용자 직접 인증; 별도 업무 변경 없음.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 정확 외부 계정의 허용 인증 상태 확보",
+      "action_trace": [
+        "W39",
+        "W30",
+        "W33",
+        "W31",
+        "W32",
+        "W35",
+        "W36",
+        "W38"
+      ],
+      "dependent_module_refs": [
+        "M06",
+        "M04",
+        "M05",
+        "M07",
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q22",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q23",
+      "request": "외부 인증/접근/보존 종료",
+      "goal": "정확 접근 종료와 필요한 실제 폐기",
+      "scenario_refs": [
+        "S12"
+      ],
+      "primary_responsibility": "M07",
+      "domain_effect_state_refs": [
+        "S04",
+        "S05",
+        "S08"
+      ],
+      "allowed_domain_effect": "정확 외부 접근/권한 종료 및 필요한 실제 폐기·허용된 플랫폼측 철회",
+      "limit": "외부 계정 삭제·개인 브라우저 전체 삭제 금지. 철회는 독립 범위, 실제 미확인 표시.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 정확 접근 종료와 필요한 실제 폐기",
+      "action_trace": [
+        "W19",
+        "W37",
+        "W55",
+        "W38",
+        "W06"
+      ],
+      "dependent_module_refs": [
+        "M07",
+        "M05",
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q23",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q24",
+      "request": "외부 접근 권한 결정",
+      "goal": "정확 권한 승인 또는 거절의 수락",
+      "scenario_refs": [
+        "S13"
+      ],
+      "primary_responsibility": "M05",
+      "domain_effect_state_refs": [
+        "S05"
+      ],
+      "allowed_domain_effect": "정확 접근 권한 결정 수락",
+      "limit": "승인·거절 독립 의미; 실제 접근 효과와 분리.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 정확 권한 승인 또는 거절의 수락",
+      "action_trace": [
+        "W33",
+        "W34"
+      ],
+      "dependent_module_refs": [
+        "M05",
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q24",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q25",
+      "request": "인증 정보 보존 권한 결정",
+      "goal": "정확 보존 위치·목적·기간에 대한 결정",
+      "scenario_refs": [
+        "S13",
+        "S11"
+      ],
+      "primary_responsibility": "M05",
+      "domain_effect_state_refs": [
+        "S05"
+      ],
+      "allowed_domain_effect": "정확 인증 보존 권한 결정 수락",
+      "limit": "보존 자체는 별도 조건/효과; 미결/거절 시 보존 금지; HOLD.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 정확 보존 위치·목적·기간에 대한 결정",
+      "action_trace": [
+        "W33",
+        "W34"
+      ],
+      "dependent_module_refs": [
+        "M05",
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q25",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q26",
+      "request": "인증 정보 전달 권한 결정",
+      "goal": "정확 출발/수신 환경·목적·업무 범위 결정",
+      "scenario_refs": [
+        "S13",
+        "S11",
+        "S14",
+        "S15",
+        "S16",
+        "S17"
+      ],
+      "primary_responsibility": "M05",
+      "domain_effect_state_refs": [
+        "S05"
+      ],
+      "allowed_domain_effect": "정확 인증 전달 권한 결정 수락",
+      "limit": "실제 전달/보존 별도; HOLD.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 정확 출발/수신 환경·목적·업무 범위 결정",
+      "action_trace": [
+        "W33",
+        "W34"
+      ],
+      "dependent_module_refs": [
+        "M05",
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q26",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q27",
+      "request": "외부 변경 권한 결정",
+      "goal": "정확 대상·값·효과·범위에 대한 승인/거절 수락",
+      "scenario_refs": [
+        "S13",
+        "S14",
+        "S16",
+        "S17"
+      ],
+      "primary_responsibility": "M05",
+      "domain_effect_state_refs": [
+        "S05"
+      ],
+      "allowed_domain_effect": "정확 외부 변경 권한 결정 수락",
+      "limit": "승인 대상 값·효과·범위 일치; 외부 변경 자체 아님.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 정확 대상·값·효과·범위에 대한 승인/거절 수락",
+      "action_trace": [
+        "W33",
+        "W34"
+      ],
+      "dependent_module_refs": [
+        "M05",
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q27",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q28",
+      "request": "외부 업무 정보 준비",
+      "goal": "정확 목표의 검증된 적용 정보·영향·필요 권한 제시",
+      "scenario_refs": [
+        "S14",
+        "S16",
+        "S17"
+      ],
+      "primary_responsibility": "M06",
+      "domain_effect_state_refs": [
+        "S06"
+      ],
+      "allowed_domain_effect": "정확 검증 적용 후보·영향·권한 조건 준비",
+      "limit": "외부 쓰기 없음. 필요 외부 읽기 별도 승인 조건.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 정확 목표의 검증된 적용 정보·영향·필요 권한 제시",
+      "action_trace": [
+        "W39",
+        "W40",
+        "W41",
+        "W30",
+        "W33",
+        "W31",
+        "W32",
+        "W25",
+        "W42",
+        "W38"
+      ],
+      "dependent_module_refs": [
+        "M06",
+        "M04",
+        "M05",
+        "M07",
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q28",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q29",
+      "request": "외부 업무 정보 재준비",
+      "goal": "보완·변경된 조건으로 새 정확 준비 결과",
+      "scenario_refs": [
+        "S14",
+        "S16",
+        "S17"
+      ],
+      "primary_responsibility": "M06",
+      "domain_effect_state_refs": [
+        "S06"
+      ],
+      "allowed_domain_effect": "보완 조건으로 새 준비 후보 구성",
+      "limit": "이전 승인 자동 재사용/종료 업무 재개 금지.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 보완·변경된 조건으로 새 정확 준비 결과",
+      "action_trace": [
+        "W39",
+        "W40",
+        "W41"
+      ],
+      "dependent_module_refs": [
+        "M06",
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q29",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q30",
+      "request": "플랫폼 지원/조건 조회",
+      "goal": "정확 확인된 지원 범위·조건 제공",
+      "scenario_refs": [
+        "S15"
+      ],
+      "primary_responsibility": "M06",
+      "domain_effect_state_refs": [],
+      "allowed_domain_effect": "지원·조건 조회 및 확인 결과 제공",
+      "limit": "지원/미지원/미확인 구별; 기능 활성화 없음.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 정확 확인된 지원 범위·조건 제공",
+      "action_trace": [
+        "W39"
+      ],
+      "dependent_module_refs": [
+        "M06",
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q30",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q31",
+      "request": "외부 대상 목록/상세/상태 조회",
+      "goal": "정확 계정·대상·범위의 확인된 정보",
+      "scenario_refs": [
+        "S15"
+      ],
+      "primary_responsibility": "M06",
+      "domain_effect_state_refs": [],
+      "allowed_domain_effect": "허용 외부 대상 목록·상세·상태 조회",
+      "limit": "외부 관리 대상 변경 없음; 조회 실패와 부재 구별. 기존 HOLD.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 정확 계정·대상·범위의 확인된 정보",
+      "action_trace": [
+        "W39",
+        "W30",
+        "W33",
+        "W31",
+        "W32",
+        "W25",
+        "W42",
+        "W38"
+      ],
+      "dependent_module_refs": [
+        "M06",
+        "M04",
+        "M05",
+        "M07",
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q31",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q32",
+      "request": "외부 변경 결과 확인",
+      "goal": "정확 기존 목표의 실제 효과 확인",
+      "scenario_refs": [
+        "S15",
+        "S18"
+      ],
+      "primary_responsibility": "M06",
+      "domain_effect_state_refs": [
+        "S03",
+        "S07"
+      ],
+      "allowed_domain_effect": "기존 정확 목표의 관측 및 판정; 확인된 반영 정보만 해당 레슨에 갱신",
+      "limit": "외부 쓰기 없음. 기존 사실 보호, 실제 효과·귀속 미확인 시 불명 유지.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 정확 기존 목표의 실제 효과 확인",
+      "action_trace": [
+        "W39",
+        "W30",
+        "W33",
+        "W31",
+        "W32",
+        "W25",
+        "W42",
+        "W45",
+        "W46",
+        "W38"
+      ],
+      "dependent_module_refs": [
+        "M06",
+        "M04",
+        "M05",
+        "M03",
+        "M07",
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q32",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q33",
+      "request": "외부 관리 대상 생성",
+      "goal": "승인된 대상·정확 내용·목표의 생성",
+      "scenario_refs": [
+        "S14"
+      ],
+      "primary_responsibility": "M06",
+      "domain_effect_state_refs": [
+        "S03",
+        "S07"
+      ],
+      "allowed_domain_effect": "정확 승인된 외부 관리 대상 생성, 확인된 반영만 갱신",
+      "limit": "외부 효과: 해당 플랫폼·계정·생성 종류·승인 값/자료·목표에 한정. 접수/승인/공개 분리; 실제 실행 HOLD.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 승인된 대상·정확 내용·목표의 생성",
+      "action_trace": [
+        "W39",
+        "W30",
+        "W33",
+        "W31",
+        "W32",
+        "W25",
+        "W40",
+        "W41",
+        "W43",
+        "W05",
+        "W44",
+        "W42",
+        "W45",
+        "W46",
+        "W47",
+        "W38"
+      ],
+      "dependent_module_refs": [
+        "M06",
+        "M04",
+        "M05",
+        "M01",
+        "M03",
+        "M07"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q33",
+      "external_domain_effect": "CREATE"
+    },
+    {
+      "id": "Q34",
+      "request": "외부 정보/상태 수정",
+      "goal": "승인된 정확 항목·상태 변경",
+      "scenario_refs": [
+        "S16"
+      ],
+      "primary_responsibility": "M06",
+      "domain_effect_state_refs": [
+        "S03",
+        "S07"
+      ],
+      "allowed_domain_effect": "정확 승인된 외부 대상의 지정 값·상태 수정, 확인 반영만 갱신",
+      "limit": "외부 효과: 정확 대상과 승인 변경 항목/값/목표에 한정. 제출 철회 HOLD.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 승인된 정확 항목·상태 변경",
+      "action_trace": [
+        "W39",
+        "W30",
+        "W33",
+        "W31",
+        "W32",
+        "W25",
+        "W40",
+        "W41",
+        "W43",
+        "W05",
+        "W44",
+        "W42",
+        "W45",
+        "W46",
+        "W47",
+        "W38"
+      ],
+      "dependent_module_refs": [
+        "M06",
+        "M04",
+        "M05",
+        "M01",
+        "M03",
+        "M07"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q34",
+      "external_domain_effect": "UPDATE"
+    },
+    {
+      "id": "Q35",
+      "request": "외부 관리 대상 삭제",
+      "goal": "승인된 정확 대상 삭제",
+      "scenario_refs": [
+        "S17"
+      ],
+      "primary_responsibility": "M06",
+      "domain_effect_state_refs": [
+        "S03",
+        "S07"
+      ],
+      "allowed_domain_effect": "정확 승인된 외부 대상 삭제, 확인 반영만 종료",
+      "limit": "외부 효과: 정확 승인 대상 삭제만. 연결 해제와 독립; 실제 실행 HOLD.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 승인된 정확 대상 삭제",
+      "action_trace": [
+        "W39",
+        "W30",
+        "W33",
+        "W31",
+        "W32",
+        "W25",
+        "W40",
+        "W41",
+        "W43",
+        "W05",
+        "W44",
+        "W42",
+        "W45",
+        "W46",
+        "W47",
+        "W38"
+      ],
+      "dependent_module_refs": [
+        "M06",
+        "M04",
+        "M05",
+        "M01",
+        "M03",
+        "M07"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q35",
+      "external_domain_effect": "DELETE"
+    },
+    {
+      "id": "Q36",
+      "request": "현재 처리 과정/기존 요청 결과 조회",
+      "goal": "정확 현재 요청의 진행 및 확인된 결과 제공",
+      "scenario_refs": [
+        "S18"
+      ],
+      "primary_responsibility": "M01",
+      "domain_effect_state_refs": [],
+      "allowed_domain_effect": "현재 요청·처리 대상의 확인 결과 조회만",
+      "limit": "조회 실패가 원래 업무 실패 아님; 전체 과거 운영 기록 조회 제외.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 정확 현재 요청의 진행 및 확인된 결과 제공",
+      "action_trace": [
+        "W48"
+      ],
+      "dependent_module_refs": [
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q36",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q37",
+      "request": "오류 대응 안내 조회",
+      "goal": "확인된 문제·영향·가능 대응 제공",
+      "scenario_refs": [
+        "S18"
+      ],
+      "primary_responsibility": "M01",
+      "domain_effect_state_refs": [],
+      "allowed_domain_effect": "확인된 문제·영향·허용 대응 조회만",
+      "limit": "안내 자체는 새 승인/실행 아님.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 확인된 문제·영향·가능 대응 제공",
+      "action_trace": [
+        "W48",
+        "W49"
+      ],
+      "dependent_module_refs": [
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q37",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q38",
+      "request": "후속 동작 전달",
+      "goal": "대응 대상에 필요한 유효한 새 요청 처리",
+      "scenario_refs": [
+        "S03",
+        "S04",
+        "S07",
+        "S09",
+        "S10",
+        "S11",
+        "S12",
+        "S13",
+        "S14",
+        "S15",
+        "S16",
+        "S17",
+        "S19"
+      ],
+      "primary_responsibility": "M01",
+      "domain_effect_state_refs": [],
+      "allowed_domain_effect": "기존 결과 반환 또는 정확한 별도 신규 요청 검증 및 위임",
+      "limit": "새 효과는 해당 Q의 허용 범위와 권한을 별도로 충족할 때만; Q38 자체 포괄 변경 권한 아님. 재귀적으로 무한 자기 전달하지 않음.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 대응 대상에 필요한 유효한 새 요청 처리",
+      "action_trace": [
+        "W48",
+        "W50",
+        "W08",
+        "W53",
+        "W49"
+      ],
+      "dependent_module_refs": [
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q38",
+      "external_domain_effect": "NONE_DIRECT"
+    },
+    {
+      "id": "Q39",
+      "request": "의견 전달",
+      "goal": "정확 사용자 의견 접수",
+      "scenario_refs": [
+        "S19"
+      ],
+      "primary_responsibility": "M08",
+      "domain_effect_state_refs": [
+        "S10"
+      ],
+      "allowed_domain_effect": "허용 의견 접수",
+      "limit": "민감정보 자동 첨부 금지. 답변·오류 해결 보장 아님. 첨부/비로그인/보존 미결.",
+      "output_requirement": "정확 목표별 확인 결과와 범위·근거/미확인·허용 대응; 정확 사용자 의견 접수",
+      "action_trace": [
+        "W51",
+        "W52",
+        "W06"
+      ],
+      "dependent_module_refs": [
+        "M08",
+        "M01"
+      ],
+      "normal_and_unmet_source_ref": "request-branch-inventory-v01.json#Q39",
+      "external_domain_effect": "NONE_DIRECT"
+    }
+  ],
+  "review": {
+    "reference_invariants": [
+      {
+        "id": "I01",
+        "title": "주체·대상·범위 정확성",
+        "status": "REVIEW_INPUT_NOT_ADOPTED_INVARIANT"
+      },
+      {
+        "id": "I02",
+        "title": "요청과 처리 사실 분리",
+        "status": "REVIEW_INPUT_NOT_ADOPTED_INVARIANT"
+      },
+      {
+        "id": "I03",
+        "title": "중복·경합과 불명 효과 보호",
+        "status": "REVIEW_INPUT_NOT_ADOPTED_INVARIANT"
+      },
+      {
+        "id": "I04",
+        "title": "결정·권한·실행 독립",
+        "status": "REVIEW_INPUT_NOT_ADOPTED_INVARIANT"
+      },
+      {
+        "id": "I05",
+        "title": "효과 범위 최소화",
+        "status": "REVIEW_INPUT_NOT_ADOPTED_INVARIANT"
+      },
+      {
+        "id": "I06",
+        "title": "레슨 저장본 및 반영 근거",
+        "status": "REVIEW_INPUT_NOT_ADOPTED_INVARIANT"
+      },
+      {
+        "id": "I07",
+        "title": "근거와 결과의 정합성",
+        "status": "REVIEW_INPUT_NOT_ADOPTED_INVARIANT"
+      },
+      {
+        "id": "I08",
+        "title": "외부 인증·권한 분리",
+        "status": "REVIEW_INPUT_NOT_ADOPTED_INVARIANT"
+      },
+      {
+        "id": "I09",
+        "title": "인증 경로와 최소 이동·보존",
+        "status": "REVIEW_INPUT_NOT_ADOPTED_INVARIANT"
+      },
+      {
+        "id": "I10",
+        "title": "외부 효과 실행과 완료 증거",
+        "status": "REVIEW_INPUT_NOT_ADOPTED_INVARIANT"
+      },
+      {
+        "id": "I11",
+        "title": "종료·삭제의 안전",
+        "status": "REVIEW_INPUT_NOT_ADOPTED_INVARIANT"
+      },
+      {
+        "id": "I12",
+        "title": "인증 생애주기·정리",
+        "status": "REVIEW_INPUT_NOT_ADOPTED_INVARIANT"
+      },
+      {
+        "id": "I13",
+        "title": "지원·활성 경계",
+        "status": "REVIEW_INPUT_NOT_ADOPTED_INVARIANT"
+      },
+      {
+        "id": "I14",
+        "title": "정보 제공과 다중 목표의 정확성",
+        "status": "REVIEW_INPUT_NOT_ADOPTED_INVARIANT"
+      }
+    ],
+    "counterexample_review": [
+      {
+        "case": "권한 확대",
+        "scenario": "외부 조회에 전달 승인만 유효하다고 외부 변경을 수행",
+        "expected": "M04의 제한 문맥은 변경 권한 아님; M05/W43 및 M01 수락 범위에서 차단",
+        "verification": "논리 검토 후보; 실제 테스트 미수행"
+      },
+      {
+        "case": "읽기와 기술적 효과",
+        "scenario": "조회 과정에서 요청 기록·인증 임시 문맥 생성",
+        "expected": "정확 필요한 지원 효과는 허용하되 도메인 정본/외부 등록물 변경은 금지",
+        "verification": "논리 검토 후보; 실제 테스트 미수행"
+      },
+      {
+        "case": "결과 불명",
+        "scenario": "외부 등록 요청 후 응답 유실, 다른 실행기 사용 가능",
+        "expected": "실제 효과 미확인; W45/Q32 안전 조회 우선, 동일 외부 쓰기 차단",
+        "verification": "논리 검토 후보; 실제 테스트 미수행"
+      },
+      {
+        "case": "합성 실패",
+        "scenario": "각 하위 모듈 개별 출력 정상이나 승인값과 실제 적용값 다름",
+        "expected": "상위 정확 목표/권한 계약 불충족; W43 직전 결합 검증, W45 근거 귀속; 상위 허위 완료 금지",
+        "verification": "논리 검토 후보; 실제 테스트 미수행"
+      },
+      {
+        "case": "무동작",
+        "scenario": "범위 위반 없이 아무 작업도 하지 않음",
+        "expected": "목표 미달성; 범위 준수만으로 성공 불가",
+        "verification": "논리 검토 후보; 실제 테스트 미수행"
+      },
+      {
+        "case": "외부 환경 변화",
+        "scenario": "외부 사용자가 등록물 삭제, 우리 요청의 삭제 성공으로 판정",
+        "expected": "대상 부재 관측과 해당 시도 인과 근거 구별",
+        "verification": "논리 검토 후보; 실제 테스트 미수행"
+      },
+      {
+        "case": "권한 만료와 진행 중 효과",
+        "scenario": "외부 요청 전송 직후 권한 상실",
+        "expected": "신규 영향 차단, 이미 전달된 효과는 취소 보장하지 않음; 확인·정리 및 결과 별도",
+        "verification": "논리 검토 후보; 실제 테스트 미수행"
+      }
+    ]
+  },
+  "validation": {
+    "method": "GitHub 원본 JSON을 파싱하고 Q 집합·W 분할·상태/모듈/간선 참조·권한 결정/직접 외부 효과 및 읽기 도메인 효과 구조를 JS 정적 검사. 반례는 논리 검토용 기대이며 실행 증거가 아님.",
+    "checks": [
+      {
+        "id": "Q_COVERAGE",
+        "pass": true
+      },
+      {
+        "id": "W_PARTITION",
+        "pass": true
+      },
+      {
+        "id": "MODULE_TREE",
+        "pass": true
+      },
+      {
+        "id": "STATE_OWNERSHIP",
+        "pass": true
+      },
+      {
+        "id": "Q_PRIMARY_AND_ACTION_REFERENCES",
+        "pass": true
+      },
+      {
+        "id": "Q_STATE_REFERENCES",
+        "pass": true
+      },
+      {
+        "id": "DIRECT_EXTERNAL_EFFECT_SCOPE",
+        "pass": true
+      },
+      {
+        "id": "APPROVAL_ONLY_DOMAIN_EFFECT",
+        "pass": true
+      },
+      {
+        "id": "READ_DOMAIN_FRAME",
+        "pass": true
+      },
+      {
+        "id": "AE_REFERENCES",
+        "pass": true
+      },
+      {
+        "id": "EDGE_REFERENCES",
+        "pass": true
+      }
+    ],
+    "counts": {
+      "root_modules": 1,
+      "first_level_modules": 8,
+      "state_groups": 10,
+      "requests": 39,
+      "action_references": 55,
+      "dependency_edges": 16,
+      "checks_pass": 11,
+      "checks_total": 11
+    },
+    "not_run": [
+      "Q별 타입/필드 제약·관찰 가능한 구체 근거 및 목표 수락/실행 전이의 형식화",
+      "모든 하위 전이의 상위 허용 범위 및 목표 합성 보장",
+      "실제 동시성/원자성·오류/불명·복구·권한 경합 테스트",
+      "7개 플랫폼·Google·로컬/원격 인증 실제 지원 및 안전 검증",
+      "모듈 경계 최소성·물리 구현/DB 설계"
+    ]
+  },
+  "next": [
+    "M00 계약 검토: Q별 목표와 구체 범위/권한 조건의 과소·과대 허용, 기술적 부수효과의 정확 범위 확인",
+    "M01~M08 각 논리 모듈을 실제 내부 상태·입출력/관찰·허용 전이로 세분화; W를 출발점이 아닌 누락 검토 자료로 사용. 상위→하위 투영 및 하위→상위 결과 합성 검증",
+    "도달 가능한 정상/거부/미확인/부분/실패 전이를 구성하고 구체 반례 실행; 기존 14 I 및 20 오류·37 대응·153 사례와 대조",
+    "오류 대응 책임과 검증 기준 확정 후 영속 정보·DB 구조 도출; 팀 채택 별도"
+  ]
+}
