@@ -463,12 +463,22 @@
         "product/lesson-registration/pyproject.toml",
         "product/lesson-registration/uv.lock"
       ],
-      "read_policy": "기본 판단 입력은 이 요청의 target.objective/scope/service_requirements와 criteria이다. 기타 materials는 대상 범위 안의 추가 탐색용 인덱스이며 준비 기록이나 다른 평가 결과를 기본 로드하지 않는다. 스냅샷 전체를 AI 컨텍스트로 넘기지 말고 필요한 구현 코드·실행 설정·입출력 명세·합성 fixture를 선택한다. 기존 시험 소스는 대상 또는 실행 의존성으로 필요할 때 탐색 가능하며 자체 세부 기준을 먼저 도출하는 것을 권장한다. 혼합 명세는 지정된 필드만 추출한다. AGENTS/INTENT/CURRENT/TASK/PLAN/evidence/과거 시험 결과(예: KM-T-EVIDENCE.md), WORKSPACE의 진행/평가/activation 필드 및 README의 과거 판정은 기본 판단 입력에서 제외. WORKSPACE 전체 파일은 런타임의 원본 입력이 필요할 때 수정 없이 실행 환경에 둘 수 있다. README의 실행 명령 등 필요한 부분만 제공한다. 실제 주입·탐색·통제·미확인 범위는 환경 기록. 추가 자료를 대상 범위 안에서 검증자가 자율 조회할 수 있으며, 직접 조회 불가능할 때만 준비자에게 요청한다.",
+      "read_policy": "기본 판단 입력은 이 요청의 target.objective/scope/service_requirements와 criteria이다. 기타 materials는 대상 범위 안의 추가 탐색용 인덱스이며 준비 기록이나 다른 평가 결과를 기본 로드하지 않는다. 스냅샷 전체를 AI 컨텍스트로 넘기지 말고 필요한 구현 코드·실행 설정·입출력 명세·합성 fixture를 선택한다. 기존 시험 소스는 대상 또는 실행 의존성으로 필요할 때 탐색 가능하며 자체 세부 기준을 먼저 도출하는 것을 권장한다. 혼합 명세는 지정된 필드만 추출한다. AGENTS/INTENT/CURRENT/TASK/PLAN/evidence/과거 시험 결과(예: KM-T-EVIDENCE.md), WORKSPACE의 진행/평가/activation 필드 및 README의 과거 판정은 기본 판단 입력에서 제외. WORKSPACE 전체 파일은 런타임의 원본 입력이 필요할 때 수정 없이 실행 환경에 둘 수 있다. README의 실행 명령 등 필요한 부분만 제공한다. 실제 주입·탐색·통제·미확인 범위는 환경 기록. 추가 자료를 대상 범위 안에서 검증자가 자율 조회할 수 있으며, 직접 조회 불가능할 때만 준비자에게 요청한다. 파일 단위 목록(file_manifest)을 우선 사용한다. 기존 directory/path 정보는 논리적 탐색 안내일 뿐 일괄 주입 허용이 아니다. 실행 원본의 물리적 존재/도구 조회와 판단 컨텍스트 제공을 구분한다. manifest에 없는 필요 의존 파일을 대상 범위 내에서 발견하면 ref/path/blob과 필요 이유·실제 접근을 기록하고 자율 탐색한다. 범위 밖·기존 결과는 제외한다.",
       "source_precedence": "채택 공통 범위와 기존 공통 명세를 기본으로 하며 RB-03 및 명시된 현행 의미/적용 보완은 해당 범위의 충돌 문구에만 우선한다. 변경되지 않은 조건은 유지한다. RB-03 상세 계약의 설계 후보/조건부 상태를 보존한다. 12/3~4 명확화는 기존 계약 적용이며 신규 API·DB·지원·실행 승인 아님. 원본과 변경분을 구분하고 충돌·적용 불명은 판단 근거와 함께 기록한다. WORKSPACE pin은 실행 재현의 의존성이지 새로운 설계 채택/완료의 근거가 아니다.",
       "requirements_view": {
         "path": "docs/artifacts/evaluations/independent/requests/IV-IMPLEMENTATION-20261207-requirements.json",
         "version": "same request revision",
         "use": "실제 선별한 48개 사용자 스토리·30개 상세 의미 보완·적용 규칙과 API 40개 경로 상태. 초기 입력에 전체 주입할 필요 없이 필요한 ID를 조회한다. 원본과 충돌하거나 부족하면 아래 고정 명세의 해당 조건을 탐색한다."
+      },
+      "file_manifest": {
+        "path": "docs/artifacts/evaluations/independent/requests/IV-IMPLEMENTATION-20261207-files.json",
+        "ref": "same request revision",
+        "purpose": "정확한 스냅샷 파일별 경로/blob/역할/제공 및 실행 접근 조건과 고정 외부 원본. 검증 자료 선별 및 로컬 접근 범위 구성에 사용. 파일 범위와 논리적 자율 탐색은 함께 유지."
+      },
+      "excluded_inventory": {
+        "path": "docs/artifacts/evaluations/independent/requests/IV-IMPLEMENTATION-20261207-excluded-files.json",
+        "ref": "same request revision",
+        "use": "준비자용. 스냅샷 범위 밖 파일 전체 목록, 기본 컨텍스트에 전달하지 않음."
       }
     },
     "additional_reference_target": {
@@ -482,7 +492,8 @@
         "docs/members/R03/workspace/test/kmong_inspect.py",
         "docs/members/R03/workspace/test/test_live_kmong.py",
         "docs/members/R03/workspace/test/test_live_guard.py",
-        "docs/members/R03/workspace/test/test_kmong_inspect.py"
+        "docs/members/R03/workspace/test/test_kmong_inspect.py",
+        "docs/members/R03/workspace/test/live_listing.example.json"
       ],
       "restriction": "이 별도 원본을 제품 스냅샷에 덮어쓰지 않는다. 기본 판단 입력 또는 필수 검증 범위 아님. 직접 관련 코드 및 합성 시험만; 실제 계정·로그인·외부 사이트 접속·모델 유료 호출·외부 변경 금지. 제품 실행과 별도 결과 기록."
     }
@@ -558,7 +569,7 @@
       "checkout": [
         "기존 저장소에서 별도 검증 디렉터리 준비: git worktree add --detach <verification-dir> 09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
         "git rev-parse HEAD로 스냅샷 일치 확인. 원래 Git 객체와 WORKSPACE의 네 고정 계약 및 RB-03 커밋이 조회 가능해야 함. git cat-file -e <ref>:<path>와 git show <ref>:<path> 사용 가능. shallow clone/파일 복사만으로 기존 하네스가 동작한다고 가정하지 않음.",
-        "코드 검토용 선별 자료와 실행용 worktree를 분리할 수 있다. worktree 전체에는 과거 문서와 AGENTS가 존재하므로 준비자에서 구성하고 검증 AI에는 대상·기준·필요 자료만 제공. Git 객체·파일·도구 접근 제한은 각자 환경에서 구성하며 실제 상태를 기록."
+        "코드 검토용 선별 자료와 실행용 worktree를 분리할 수 있다. worktree 전체에는 과거 문서와 AGENTS가 존재하므로 준비자에서 구성하고 검증 AI에는 대상·기준·필요 자료만 제공. Git 객체·파일·도구 접근 제한은 각자 환경에서 구성하며 실제 상태를 기록. file_manifest의 각 파일의 context/runtime 조건을 참고하고 제외 목록은 준비자만 사용한다. worktree 생성 자체가 기술적 접근 제한을 증명하지 않는다."
       ],
       "environment": [
         "Python 3.12, uv, 제품 폴더의 pyproject.toml 및 uv.lock. 필요한 경우 app/remote/verification 그룹 사용. PostgreSQL 14, psycopg[binary] 3.2.10은 app 그룹 lock. 웹 실행/브라우저 검증에는 Node.js 또는 Playwright/Chromium 등 해당 진입점 의존성.",
@@ -623,7 +634,7 @@
       "mixed",
       "unknown"
     ],
-    "record": "요청 revision 및 snapshot SHA, 대상 영역/기능·요구사항 ID·기준 ID·도출 근거, 구현 상태·검증 판정·실행 형태를 구분한다. 코드 분석은 관찰한 사실과 근거(경로·라인/내용)를 기록하고 실제 실행으로 확인했다고 표시하지 않는다. 실행 시험에는 실제 실행 여부·명령·초기 상태/입력·기대/실제 출력·후상태·증거를 기록한다. 내부 실제 구현/대역 사용 및 외부 합성 환경을 구분한다. 환경·접근·통제·독립성 및 한계 기록. 미실행·근거 없음은 실행 시험 PASS 아님. 범위별 미검증 및 해당 없음 이유, 문제·영향·개선 제안 보존. 결과를 다른 검증자 결과 열람 전에 로컬에서 확정한 뒤 개인별 고유 파일로 반영. 수집자는 확정 후 비교하고 기존 제품 완료·ACK·실행 승인을 자동 승격하지 않는다.",
+    "record": "요청 revision 및 snapshot SHA, 대상 영역/기능·요구사항 ID·기준 ID·도출 근거, 구현 상태·검증 판정·실행 형태를 구분한다. 코드 분석은 관찰한 사실과 근거(경로·라인/내용)를 기록하고 실제 실행으로 확인했다고 표시하지 않는다. 실행 시험에는 실제 실행 여부·명령·초기 상태/입력·기대/실제 출력·후상태·증거를 기록한다. 내부 실제 구현/대역 사용 및 외부 합성 환경을 구분한다. 환경·접근·통제·독립성 및 한계 기록. 미실행·근거 없음은 실행 시험 PASS 아님. 범위별 미검증 및 해당 없음 이유, 문제·영향·개선 제안 보존. 결과를 다른 검증자 결과 열람 전에 로컬에서 확정한 뒤 개인별 고유 파일로 반영. 수집자는 확정 후 비교하고 기존 제품 완료·ACK·실행 승인을 자동 승격하지 않는다. 파일 단위 manifest에 따라 실제 제공/접근/추가 탐색한 ref·path 및 확인 가능한 blob, 선별 필드/구간과 환경 한계를 기록한다.",
     "coverage": "V01~V07 및 C01~C09를 공통 비교 축으로 사용; 실제 수행한 범위·미검증/해당 없음과 이유만 기록. 전수 시험 의무 없음. X01은 별도 ref 및 결과로 구분.",
     "reference": "request_id, 실제 사용한 요청 커밋/ref, target.ref(스냅샷 또는 명시 별도 실험 ref) 기록",
     "method": [

@@ -125,5 +125,43 @@
       "실제 파일/도구 접근 강제는 검증자 로컬 환경 및 기록에 따름.",
       "PR #96은 열린 상태 유지. main 병합 및 공지 전달하지 않음."
     ]
+  },
+  "file_manifest_followup": {
+    "date": "2026-12-07",
+    "previous_request_ref": "11c6c1f29078f1377e89856ef07565a9e7e86ae8",
+    "reason": "디렉터리 단위 안내만으로는 물리적 제공·접근 범위가 불명확하여 고정 Git tree의 파일 단위 분류 추가.",
+    "counts": {
+      "snapshot_tracked": 1906,
+      "product_tracked": 292,
+      "snapshot_explicit_entries": 314,
+      "snapshot_outside_excluded": 1592,
+      "snapshot_by_role": {
+        "runtime_dependency": 9,
+        "excluded": 1621,
+        "optional_reference": 31,
+        "criterion_material": 21,
+        "implementation_target": 107,
+        "verification_support": 117
+      },
+      "pinned_source_entries": 22,
+      "optional_experiment_entries": 7
+    },
+    "checks": [
+      {
+        "id": "P6",
+        "verdict": "pass",
+        "evidence": "GitHub 재귀 tree 조회 truncated=false; snapshot의 모든 tracked blob을 실제 path/blob/mode로 대조. 제품 파일 292개 및 외부 파일 전부 분류, 중복·누락 0, selected_only 항목에 선택 구간 존재, excluded는 기본 판단 context 없음."
+      },
+      {
+        "id": "P7",
+        "verdict": "pass",
+        "evidence": "WORKSPACE의 4개 runtime pin 및 요청의 16개 계약·2개 목적/단계 명세 참조 유지, X01의 별도 ref 7개 파일 실제 tree SHA 확보. 기준 9개 및 snapshot ref 변경 없음."
+      }
+    ],
+    "limits": [
+      "정적 파일 분류 및 주요 혼합 문서/실행 의존성 검토이며 모든 코드의 import/동적 접근 또는 실제 런타임 시험을 전수 검증하지 않았다.",
+      "검증자 AI의 접근 제어·Hook 설치/격리는 하지 않음. 사용자가 실제 환경을 기록한다.",
+      "전체 요청 및 준비 기록은 main에 병합하지 않음."
+    ]
   }
 }
