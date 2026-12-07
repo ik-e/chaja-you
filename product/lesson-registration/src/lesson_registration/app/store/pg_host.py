@@ -8,6 +8,10 @@
   record_observation(access_id, generation, attempt_id, observation) -> record_id
       Stores what a read-only observation saw as an OBSERVATION history record of the work, tied to the attempt, and
       returns its id. R05 puts that id in ``evidence_refs``. Only a goal in VERIFYING for that exact attempt accepts it.
+      ``observation`` = {"source_revision": str, "facts": {...raw, never shown}, "fact": {"field_key", "path", "value"}}.
+      The contract makes an OBSERVATION history item carry ``query_ref`` and one ObservationFact, so ``fact`` (the one
+      fact the item shows, PRESENT) is required; R03 completes it (applicability, qualified, evidence = this record,
+      time, source) and refuses a field key or value the contract does not allow.
   read_observation(access_id, generation, record_id) -> the stored observation payload
       Re-reads a record for the same access and generation.
 
@@ -17,7 +21,7 @@ import hashlib
 import json
 import re
 from pathlib import Path
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from psycopg.types.json import Jsonb
 
@@ -27,6 +31,11 @@ from .pg_works import write_history
 _ASSET_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 _MAX_ASSET_BYTES = 10 * 1024 * 1024
 _MAX_OBSERVATION_BYTES = 64 * 1024
+_POINTER = re.compile(r"^(?:/(?:[^~/]|~[01])*)*$")
+_FACT_VALUES = {  # the ObservationFact keys R05's Kmong readback reports and the value each allows (exchange-v03)
+    "obs.submission": lambda v: v in ("NOT_SUBMITTED", "SUBMITTED", "WITHDRAWN"),
+    "obs.title": lambda v: isinstance(v, str) and v != "",
+    "obs.native_id": lambda v: isinstance(v, str) and v != ""}
 
 
 def _denied():
@@ -111,9 +120,10 @@ class PgHost:
     # ---- observation evidence -----------------------------------------------
     def record_observation(self, access_id, generation, attempt_id, observation):
         access_id, generation, attempt_id = self._ids(access_id, generation, attempt_id)
-        if (not isinstance(observation, dict) or set(observation) != {"source_revision", "facts"}
+        if (not isinstance(observation, dict) or set(observation) != {"source_revision", "facts", "fact"}
                 or not isinstance(observation["source_revision"], str)
-                or not 1 <= len(observation["source_revision"]) <= 80 or not isinstance(observation["facts"], dict)):
+                or not 1 <= len(observation["source_revision"]) <= 80 or not isinstance(observation["facts"], dict)
+                or not self._fact_ok(observation["fact"])):
             raise AppError("INVALID_REQUEST", "관측 기록 형식을 확인해 주세요.")
         try:
             size = len(json.dumps(observation["facts"], ensure_ascii=False, allow_nan=False).encode("utf-8"))
@@ -124,10 +134,24 @@ class PgHost:
         with self.store.transaction() as conn:
             found = self._find(conn, access_id, generation, attempt_id, "VERIFYING", lock=True)
             source = {"kind": "MOCK", "environment": "MOCK", "revision": observation["source_revision"]}
+            record_id = uuid4()
+            now = conn.execute("SELECT CURRENT_TIMESTAMP AS now").fetchone()["now"].isoformat().replace("+00:00", "Z")
+            fact = observation["fact"]
+            view = {"source": source, "query_ref": str(uuid4()), "observation": {  # the shape the contract requires
+                "path": fact["path"], "field_key": fact["field_key"], "applicability": "APPLICABLE",
+                "verdict": "PRESENT", "value": fact["value"], "qualified": True, "evidence_refs": [str(record_id)],
+                "observed_at": now, "source": source}}
             return write_history(
-                conn, found["owner_id"], "OBSERVATION", str(found["work_id"]), found["goal_id"], {"source": source},
-                correlation={"access_id": access_id, "generation": generation, "attempt_id": attempt_id},
-                detail={"observation": observation["facts"]})
+                conn, found["owner_id"], "OBSERVATION", str(found["work_id"]), found["goal_id"], view,
+                proofs=[record_id], correlation={"access_id": access_id, "generation": generation,
+                                                 "attempt_id": attempt_id},
+                detail={"observation": observation["facts"]}, record_id=record_id)
+
+    @staticmethod
+    def _fact_ok(fact):
+        return (isinstance(fact, dict) and set(fact) == {"field_key", "path", "value"}
+                and fact["field_key"] in _FACT_VALUES and isinstance(fact["path"], str)
+                and _POINTER.fullmatch(fact["path"]) is not None and _FACT_VALUES[fact["field_key"]](fact["value"]))
 
     def read_observation(self, access_id, generation, record_id):
         try:

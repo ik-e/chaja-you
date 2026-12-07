@@ -18,6 +18,7 @@ from uuid import UUID, uuid4
 from psycopg.types.json import Jsonb
 
 from ..errors import AppError
+from ..r02_adapter import has_unconfirmed_kmong_image_rights
 from .pg_lessons import DraftBasisConflict  # noqa: F401  (shared typed conflict family)
 
 _MAX = 9007199254740991
@@ -40,11 +41,12 @@ def _owner_uuid(owner):
         raise AppError("UNAUTHENTICATED", "사용자 인증을 확인해 주세요.") from None
 
 
-def write_history(conn, owner, kind, work_id, goal_id, view, proofs=(), correlation=None, detail=None):
+def write_history(conn, owner, kind, work_id, goal_id, view, proofs=(), correlation=None, detail=None, record_id=None):
     """Append one typed, safe history record. ``view`` holds exactly the HistoryItem fields A25 may show.
 
-    ``correlation`` ties the record to an access and attempt; ``detail`` is stored beside the view and never shown."""
-    record_id = uuid4()
+    ``correlation`` ties the record to an access and attempt; ``detail`` is stored beside the view and never shown.
+    ``record_id`` lets a record name itself (an observation is its own evidence)."""
+    record_id = record_id or uuid4()
     conn.execute(
         "INSERT INTO history(record_id,scope_kind,owner_ref,record_kind,source,scope,correlation,facts,proof_ids,"
         "retention_class,retention_policy_ref) VALUES (%s,'OWNER',%s,%s,%s,%s,%s,%s,%s::uuid[],'WORK_EVIDENCE',"
@@ -561,6 +563,7 @@ class PgWorks:
                 frozen[goal["goal_id"]] = {
                     "intent": goal["intent"], "rule_ref": prep["rule_ref"], "answers": prep["answers"],
                     "values": prep["review"]["values"], "effects": prep["review"]["effects"],
+                    **({"provenance": prep["review"]["provenance"]} if "provenance" in prep["review"] else {}),
                     "prepared_values": prep.get("prepared"),
                     "consents": prep["review"]["consents"], "latest_revision": prep["latest_revision"],
                     "scope_digest": scope_digest(work_id, row["environment"], goal),
@@ -641,7 +644,8 @@ class PgWorks:
         read = goal["intent"]["operation"] == "READ"
         if read != (item["intent"] == "READ_REQUEST"):
             return "APPROVAL_KIND_MISMATCH"
-        if not review["ready"] or any(i["blocking"] for i in prep["issues"]):
+        if (not review["ready"] or any(i["blocking"] for i in prep["issues"])
+                or has_unconfirmed_kmong_image_rights(goal["intent"], prep.get("prepared"))):
             return "NOT_READY"
         if not review["eligible"]:
             return "NOT_ELIGIBLE"

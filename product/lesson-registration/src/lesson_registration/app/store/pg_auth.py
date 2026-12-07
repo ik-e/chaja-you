@@ -441,6 +441,35 @@ class PgAuth:
         except AppError:
             return False
 
+    def access_for_grant(self, owner, grant, generation):
+        """The access this owner's viewer grant belongs to, or None. Never raises, never says why not.
+
+        The contract binds a grant to its access on the server (ViewerGrant carries no access id), so the screen
+        presents only the grant and its generation. Only a grant of this owner, in its human login phase, for this
+        generation, not blocked and not expired matches; looking a grant up does not use it up (consume does)."""
+        try:
+            owner, generation = _owner_uuid(owner), _int(generation, 1)
+            if not isinstance(grant, str) or not 16 <= len(grant) <= 256:
+                return None
+            digest = sha256(grant.encode()).hexdigest()
+            with self.store.transaction() as conn:
+                self.store.require_owner(conn, owner)
+                now = self._now(conn)
+                rows = conn.execute(
+                    "SELECT access_id, scope, expires_at FROM access_contexts WHERE owner_id=%s AND generation=%s "
+                    "AND blocked_at IS NULL AND scope->>'auth_phase'='HUMAN' AND scope->>'grant_hash'=%s",
+                    (owner, generation, digest)).fetchall()
+                if len(rows) != 1 or rows[0]["expires_at"] <= now:
+                    return None
+                try:
+                    if datetime.fromisoformat(rows[0]["scope"].get("grant_expires_at", "")) <= now:
+                        return None
+                except ValueError:
+                    return None
+                return str(rows[0]["access_id"])
+        except AppError:
+            return None
+
     def consume_viewer_grant(self, grant, access_id, generation):
         """R05's viewer asks whether the grant a screen presents is real. One use; every failure looks the same.
 

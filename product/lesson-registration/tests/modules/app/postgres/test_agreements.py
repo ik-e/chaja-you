@@ -223,6 +223,8 @@ class AgreementTests(unittest.TestCase):
         self.check("HistoryView", history)
         kinds = {i["record_kind"]: i for i in history["items"]}
         action, judgment = kinds["ACTION"], kinds["JUDGMENT"]
+        self.assertEqual(judgment["judgment"], {"verdict": "NOT_REACHED"})
+        self.assertEqual(judgment["reason_code"], "DIRECT_SUBMISSION_CHOSEN")
         self.assertEqual(judgment["evidence_refs"], [action["record_id"]])  # the recorded choice is the proof
         self.assertEqual(self.exec.dispatch(self.owner, work_id), [])
         with self.assertRaises(AppError) as ctx:  # an ended goal never ends twice
@@ -253,6 +255,10 @@ class AgreementTests(unittest.TestCase):
         self.result.end_held(self.owner, work_id, goal_id, "USER_GAVE_UP")
         self.assertEqual(self.retire.deletion_impact(self.owner, self.lesson), {"lesson_id": self.lesson,
                                                                                 "lifecycle": "DELETED"})
+        history = self.result.history(self.owner, work_id, {"goal_id": goal_id})
+        self.check("HistoryView", history)
+        judgment, = [item for item in history["items"] if item["record_kind"] == "JUDGMENT"]
+        self.assertEqual(judgment["reason_code"], "USER_GAVE_UP")
 
     def test_interrupted_claim_error_record_matches_the_history_schema(self):
         work_id, goal_id, access = self.accepted()

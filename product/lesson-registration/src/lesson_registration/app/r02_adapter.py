@@ -11,8 +11,8 @@ R03 builds R02's PrepareInput from what it owns and maps R02's result back; it n
     when that key exists in the v0.3 catalog: PreparationIssue.field_key is a closed enum, so a key the catalog lacks
     (today platform.region) cannot be sent and the issue carries field_path alone until the catalog adds it.
     The detailed position always stays in ``field_path``.
-  - R02's typed values are kept with the goal as ``prepared_values`` (not shown as v0.3 PlannedValue, whose value
-    catalogs differ), bound into the approval's information digest and frozen at acceptance.
+  - ready Kmong values with traceable work answers are projected into the v0.3 review.
+    The full typed values, including package periods, are bound into the information digest and frozen at acceptance.
 """
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -34,6 +34,61 @@ _FAILURE = {"MODEL_UNAVAILABLE": "MODEL_UNAVAILABLE", "INVALID_REQUEST": "RUNTIM
 def _digest(value):
     raw = json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     return sha256(raw.encode("utf-8")).hexdigest()
+
+
+def has_unconfirmed_kmong_image_rights(intent, prepared):
+    """Check the image references that would be submitted for first registration."""
+    if (intent.get("platform_id"), intent.get("operation"), intent.get("goal_key")) != (
+            "PL01", "REGISTER", "kmong.product"):
+        return False
+    images = (prepared or {}).get("main_images")
+    return isinstance(images, list) and any(
+        not isinstance(image, dict) or image.get("rights_confirmed") is not True for image in images)
+
+
+def _review_packages(packages):
+    return [
+        {
+            "key": package["tier"],
+            "title": package["title"],
+            "description": package["description"],
+            "price": {
+                "amount": package["amount_vat_included_krw"],
+                "currency": "KRW",
+                "basis": "PACKAGE",
+                "tax": "INCLUDED",
+                "sessions": package["sessions"],
+                "minutes_per_session": package["minutes_per_session"],
+            },
+            "work_days": package["work_days"],
+            "revision_count": package["revision_count"],
+        }
+        for package in packages
+    ]
+
+
+def _kmong_review_values(prepared, work_answers):
+    """Project prepared values only when their contributing work answers can be identified."""
+    answers = {key: field["value"] for key, field in work_answers.items() if field.get("presence") == "VALUE"}
+    packages = prepared.get("packages") or []
+    entries = (
+        ("lesson.title", "/title", prepared.get("title"), ("title",)),
+        ("lesson.description", "/description", prepared.get("description"), ("description",)),
+        ("platform.category", "/category_path", prepared.get("category_path"), ("category_path",)),
+        ("lesson.delivery", "/delivery", {"mode": prepared.get("delivery"), "recruitment": prepared.get("recruitment")},
+         ("delivery", "recruitment")),
+        ("lesson.procedure", "/process", [prepared.get("process")], ("process",)),
+        ("lesson.client_preparation", "/preparation", [prepared.get("preparation")], ("preparation",)),
+        ("platform.packages", "/packages", _review_packages(packages), ("packages",)),
+    )
+    values, provenance = [], {}
+    for key, path, value, fields in entries:
+        if not value or any(prepared.get(field) is None or answers.get("platform." + field) != prepared[field]
+                            for field in fields):
+            continue
+        values.append({"field_key": key, "path": path, "presence": "VALUE", "value": value})
+        provenance[key] = [{"source": "WORK", "source_path": "/platform." + field} for field in fields]
+    return values, provenance
 
 
 class R02PreparationAdapter:
@@ -90,10 +145,21 @@ class R02PreparationAdapter:
                                   "화면의 입력을 유지한 채 다시 시도해 주세요.")) from None
         key_map = self._key_map(profile)
         issues = [self._issue(i, key_map) for i in result["issues"]]
+        if has_unconfirmed_kmong_image_rights(intent, result["values"]) and not any(
+                issue["blocking"] and issue["code"] == "rights_unknown"
+                and (issue["field_path"] == "/main_images" or issue["field_path"].startswith("/main_images/"))
+                for issue in issues):
+            issues.append({"code": "rights_unknown", "field_path": "/main_images",
+                           "blocking": True, "gate": "INFORMATION"})
         ready = bool(result["ready"]) and not any(i["blocking"] for i in issues)
         review = {"information_required": rule["information_required"], "scope_approval_required": True,
                   "ready": ready, "eligible": ready, "values": [], "effects": [], "shared_impact": [],
                   "consents": [], "preview_kind": "EXPECTED", "rule_ref": rule["rule_ref"]}
+        if ready:
+            values, provenance = _kmong_review_values(result["values"], request["answers"])
+            if values:
+                review["values"] = values
+                review["provenance"] = provenance
         if rule["information_required"] and ready and latest is not None:
             review["field_requirements"] = self._requirements(profile, key_map)
             review["latest_basis"] = {

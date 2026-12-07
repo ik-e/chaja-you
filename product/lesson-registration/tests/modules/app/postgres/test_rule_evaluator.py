@@ -201,6 +201,68 @@ class RuleEvaluatorTests(unittest.TestCase):
         self.assertTrue(attempts and set(judgment["evidence_refs"]) <= attempts)  # the executor's own record
         self.assertEqual(self.targets(), [])
 
+    # ---- an explicit refusal: the platform said no, and its cause is shown ----
+    def refused(self, reason="VALIDATION_FAILED"):
+        self.executor.execute = lambda request: {"attempted": True, "outcome": "ERROR", "reason_code": reason}
+        self.addCleanup(lambda: self.executor.__dict__.pop("execute", None))
+
+    def test_a_goal_stopped_before_sending_is_not_reached_and_says_why(self):
+        self.executor.execute = lambda request: {"attempted": False, "outcome": "NOT_REACHED",
+                                                  "reason_code": "VALIDATION_FAILED"}
+        self.addCleanup(lambda: self.executor.__dict__.pop("execute", None))
+        work_id, goal_id = self.run_work()
+        out = self.result.judge(self.owner, work_id)
+        self.assertEqual(out[0]["verdict"], "NOT_REACHED")
+        history = self.result.history(self.owner, work_id, {"goal_id": goal_id})
+        self.check("HistoryView", history)
+        judgment = next(i for i in history["items"] if i["record_kind"] == "JUDGMENT")
+        self.assertEqual(judgment["reason_code"], "VALIDATION_FAILED")
+
+    def test_an_explicit_refusal_with_an_independent_no_receipt_reading_is_a_proven_failure(self):
+        self.refused()
+        work_id, goal_id = self.run_work()
+        self.observer.reply = observation(submission="NOT_SUBMITTED", native=False)
+        out = self.result.judge(self.owner, work_id)
+        g = self.goal_view(work_id)
+        self.assertEqual((out[0]["verdict"], g["item"]["result"]), ("FAILED", "FAILED"))
+        assessment = g["effects"][0]["assessment"]
+        self.assertEqual((assessment["verdict"], assessment["reason_code"]), ("PROVEN_ABSENT", "VALIDATION_FAILED"))
+        self.assertTrue(assessment["proof_refs"])
+        self.assertEqual(self.targets(), [])  # a failed goal establishes and applies nothing
+        self.assertFalse(self.result.applied(self.owner, self.lesson)["has_applied"])
+        history = self.result.history(self.owner, work_id, {"goal_id": goal_id})
+        self.check("HistoryView", history)
+        judgment = next(i for i in history["items"] if i["record_kind"] == "JUDGMENT")
+        self.assertEqual((judgment["judgment"]["verdict"], judgment["reason_code"]), ("FAILED", "VALIDATION_FAILED"))
+        self.assertEqual(self.exec.dispatch(self.owner, work_id), [])  # and nothing is sent again
+
+    def test_an_explicit_refusal_alone_never_proves_failure(self):
+        self.refused()
+        for reply in (None, Exception("unreachable"), observation(submission="NOT_SUBMITTED", evidence=False)):
+            work_id, _ = self.run_work()
+            self.observer.reply = reply if reply is not None else {"query_outcome": "UNKNOWN"}
+            self.result.judge(self.owner, work_id)
+            self.assertEqual(self.goal_view(work_id)["item"]["result"], "UNKNOWN")
+
+    def test_a_refusal_and_a_receipt_together_are_never_confirmed(self):
+        self.refused("DUPLICATE_RISK")
+        work_id, _ = self.run_work()
+        self.observer.reply = observation()  # a receipt exists although the platform said no to this attempt
+        self.result.judge(self.owner, work_id)
+        g = self.goal_view(work_id)
+        self.assertEqual(g["item"]["result"], "UNKNOWN")
+        self.assertEqual(g["effects"][0]["assessment"]["reason_code"], "REFUSAL_BUT_RECEIPT_SEEN")
+        self.assertEqual(self.targets(), [])
+
+    def test_an_executor_reason_must_be_a_short_code(self):
+        for bad in ("lowercase", "has space", "X" * 80, "", 5, {"a": 1}, "저장된 값 노출"):
+            self.executor.execute = lambda request, r=bad: {"attempted": True, "outcome": "ERROR", "reason_code": r}
+            self.addCleanup(lambda: self.executor.__dict__.pop("execute", None))
+            work_id, _ = self.run_work()
+            with self.store.transaction() as conn:
+                state = conn.execute("SELECT current_state FROM works WHERE work_id=%s", (work_id,)).fetchone()["current_state"]
+            self.assertNotIn("reason_code", next(iter(state.values()))["report"], bad)
+
     def test_a_read_is_judged_from_its_own_query_record(self):
         self.runtime.result = {**self.runtime.result, "permission": "NOT_APPLICABLE"}
         self.addCleanup(lambda: self.runtime.result.update(permission="GRANTED"))

@@ -9,6 +9,7 @@ from pathlib import Path
 import subprocess
 import sys
 import unittest
+from unittest.mock import patch
 from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -149,6 +150,7 @@ class R02AdapterTests(unittest.TestCase):
         view = works.get_work(self.owner, work_id)
         self.check("WorkView", view)
         self.assertFalse(view["goals"][0]["review"]["ready"])
+        self.assertEqual(view["goals"][0]["review"]["values"], [])
         with self.store.transaction() as conn:  # the instructor's 60 is kept, never replaced or dropped
             row = conn.execute("SELECT selection FROM works WHERE work_id=%s", (work_id,)).fetchone()
         prep = row["selection"]["goals"][0]["prep"]
@@ -174,10 +176,63 @@ class R02AdapterTests(unittest.TestCase):
             row = conn.execute("SELECT selection FROM works WHERE work_id=%s", (work_id,)).fetchone()
         self.assertEqual(row["selection"]["goals"][0]["prep"]["prepared"]["packages"][0]["minutes_per_session"], bad)
 
+    def test_unconfirmed_image_rights_block_acceptance_until_reprepared(self):
+        works = self.works(PreparationProvider(contract.catalog(), NoModel()))
+        work_id, goal = self.create(works)
+        values = copy.deepcopy(self.values)
+        values["main_images"][0]["rights_confirmed"] = False
+        goal = self.answer(works, work_id, goal, values)
+        self.assertFalse(goal["review"]["ready"])
+        self.assertNotIn("basis", goal["review"])
+        self.assertIn({"code": "rights_unknown", "field_path": "/main_images",
+                       "blocking": True, "gate": "INFORMATION"}, goal["issues"])
+        self.check("WorkView", works.get_work(self.owner, work_id))
+        receipt, _ = works.accept_work(self.owner, work_id, {
+            "expected_selection_change_no": 2, "request_key": self.key(), "goals": [approve(goal)]})
+        self.assertEqual(receipt["accepted_goal_ids"], [])
+        self.assertEqual(receipt["not_accepted"][0]["reason_code"], "NOT_READY")
+        with self.store.transaction() as conn:
+            row = conn.execute("SELECT selection, accepted_inputs, current_state FROM works WHERE work_id=%s",
+                               (work_id,)).fetchone()
+            history = conn.execute(
+                "SELECT 1 FROM history WHERE scope->>'work_id'=%s AND record_kind IN ('ACCEPTANCE','ATTEMPT')",
+                (work_id,)).fetchall()
+        self.assertEqual(history, [])
+        self.assertFalse(row["accepted_inputs"])
+        self.assertFalse(row["current_state"])
+        self.assertEqual(row["selection"]["goals"][0]["prep"]["prepared"]["main_images"], values["main_images"])
+
+        goal = self.answer(works, work_id, goal, {"main_images": self.values["main_images"]}, expected=2)
+        self.assertTrue(goal["review"]["ready"])
+        basis = goal["review"]["basis"]
+        receipt, _ = works.accept_work(self.owner, work_id, {
+            "expected_selection_change_no": 3, "request_key": self.key(),
+            "goals": [approve(goal, approve_information=True, review_info_digest=basis["info_digest"],
+                              prep_token=basis["prep_token"])]})
+        self.assertEqual(receipt["accepted_goal_ids"], [goal["item"]["goal_id"]])
+
+    def test_previously_ready_image_with_unconfirmed_rights_cannot_be_accepted(self):
+        works = self.works(PreparationProvider(contract.catalog(), NoModel()))
+        work_id, goal = self.create(works)
+        values = copy.deepcopy(self.values)
+        values["main_images"][0]["rights_confirmed"] = False
+        with patch("lesson_registration.app.r02_adapter.has_unconfirmed_kmong_image_rights", return_value=False):
+            goal = self.answer(works, work_id, goal, values)
+        self.assertTrue(goal["review"]["ready"])  # simulate a review stored before the preparation guard
+        basis = goal["review"]["basis"]
+        receipt, _ = works.accept_work(self.owner, work_id, {
+            "expected_selection_change_no": 2, "request_key": self.key(),
+            "goals": [approve(goal, approve_information=True, review_info_digest=basis["info_digest"],
+                              prep_token=basis["prep_token"])]})
+        self.assertEqual(receipt["accepted_goal_ids"], [])
+        self.assertEqual(receipt["not_accepted"][0]["reason_code"], "NOT_READY")
+
     def test_ready_values_bind_into_the_approval_and_are_frozen(self):
         works = self.works(PreparationProvider(contract.catalog(), NoModel()))
         work_id, goal = self.create(works)
-        goal = self.answer(works, work_id, goal, self.values)
+        values = copy.deepcopy(self.values)
+        values["packages"].reverse()
+        goal = self.answer(works, work_id, goal, values)
         self.assertEqual(goal["issues"], [])
         review = goal["review"]
         self.assertTrue(review["ready"] and review["eligible"])
@@ -186,18 +241,35 @@ class R02AdapterTests(unittest.TestCase):
         self.assertEqual(review["latest_basis"]["prep_generation"], 2)  # a re-preparation is a new generation
         requirements = {r["field_key"]: r for r in review["field_requirements"]}
         self.assertEqual(requirements["platform.packages"]["path"], "/packages")
-        self.assertEqual(list(requirements), ["platform.packages"])  # only keys the closed v0.3 enum has
+        self.assertEqual(list(requirements), ["platform.packages"])
+        package_review = next(v for v in review["values"] if v["field_key"] == "platform.packages")
+        self.assertEqual(review["provenance"]["platform.packages"],
+                         [{"source": "WORK", "source_path": "/platform.packages"}])
+        self.assertEqual((package_review["field_key"], package_review["path"], package_review["presence"]),
+                         ("platform.packages", "/packages", "VALUE"))
+        self.assertEqual([p["key"] for p in package_review["value"]], [p["tier"] for p in values["packages"]])
+        for source, preview in zip(values["packages"], package_review["value"], strict=True):
+            self.assertEqual(preview, {
+                "key": source["tier"], "title": source["title"], "description": source["description"],
+                "price": {"amount": source["amount_vat_included_krw"], "currency": "KRW", "basis": "PACKAGE",
+                          "tax": "INCLUDED", "sessions": source["sessions"],
+                          "minutes_per_session": source["minutes_per_session"]},
+                "work_days": source["work_days"], "revision_count": source["revision_count"],
+            })
         self.check("WorkView", works.get_work(self.owner, work_id))
         basis = review["basis"]
         # changing one reviewed value changes the information digest: the old approval no longer applies
-        changed = copy.deepcopy(self.values)
+        changed = copy.deepcopy(values)
+        changed["title"] = "검토 뒤 수정한 합성 보컬 레슨"
         changed["packages"][0]["amount_vat_included_krw"] += 10000
         regen, _ = works.edit_work(self.owner, work_id, {
             "expected_selection_change_no": 2, "request_key": self.key(), "edits": [
                 {"action": "CHANGE", "goal_id": goal["item"]["goal_id"], "prep_token": goal["prep_token"],
-                 "answers": answers_from({"packages": changed["packages"]})}]})
+                 "answers": answers_from({"title": changed["title"], "packages": changed["packages"]})}]})
         newer = regen["current_work"]["goals"][0]
         self.assertNotEqual(newer["review"]["basis"]["info_digest"], basis["info_digest"])
+        self.assertEqual(next(v["value"] for v in newer["review"]["values"] if v["field_key"] == "lesson.title"),
+                         changed["title"])
         stale = approve(goal, approve_information=True, review_info_digest=basis["info_digest"],
                         prep_token=basis["prep_token"])
         out, _ = works.accept_work(self.owner, work_id, {
@@ -212,7 +284,62 @@ class R02AdapterTests(unittest.TestCase):
         with self.store.transaction() as conn:
             frozen = conn.execute("SELECT accepted_inputs FROM works WHERE work_id=%s", (work_id,)
                                   ).fetchone()["accepted_inputs"][goal["item"]["goal_id"]]
-        self.assertEqual(frozen["prepared_values"]["packages"], changed["packages"])  # exactly what was approved
+        self.assertEqual(frozen["prepared_values"], changed)
+        self.assertEqual(frozen["values"], newer["review"]["values"])
+        self.assertEqual(frozen["provenance"], newer["review"]["provenance"])
+
+    def test_r02_preview_values_use_prepared_input_and_fit_the_pinned_contract(self):
+        works = self.works(PreparationProvider(contract.catalog(), NoModel()))
+
+        def planned(key, path, value):
+            return {"field_key": key, "path": path, "presence": "VALUE", "value": value}
+
+        for mode in ("online", "offline"):
+            with self.subTest(mode=mode):
+                inputs = copy.deepcopy(self.values)
+                inputs.pop("region", None)
+                inputs["delivery"] = mode
+                if mode == "offline":
+                    inputs["region"] = {"region_key": "mock_region", "district_key": "mock_district",
+                                        "detail_address": "합성 연습실", "public_scope_confirmed": True}
+                work_id, goal = self.create(works)
+                goal = self.answer(works, work_id, goal, inputs)
+                self.assertTrue(goal["review"]["ready"], goal["issues"])
+                with self.store.transaction() as conn:
+                    row = conn.execute("SELECT selection FROM works WHERE work_id=%s", (work_id,)).fetchone()
+                values = row["selection"]["goals"][0]["prep"]["prepared"]
+                self.assertEqual(values, inputs)
+
+                expected = [
+                    (planned("lesson.title", "/title", values["title"]), ("title",)),
+                    (planned("lesson.description", "/description", values["description"]), ("description",)),
+                    (planned("platform.category", "/category_path", values["category_path"]), ("category_path",)),
+                    (planned("lesson.delivery", "/delivery", {"mode": values["delivery"],
+                             "recruitment": values["recruitment"]}), ("delivery", "recruitment")),
+                    (planned("lesson.procedure", "/process", [values["process"]]), ("process",)),
+                    (planned("lesson.client_preparation", "/preparation", [values["preparation"]]), ("preparation",)),
+                ]
+                review = goal["review"]
+                package = next(v for v in review["values"] if v["field_key"] == "platform.packages")
+                self.assertEqual(review["values"], [candidate for candidate, _ in expected] + [package])
+                self.assertEqual(review["provenance"], {
+                    candidate["field_key"]: [{"source": "WORK", "source_path": "/platform." + field}
+                                             for field in fields]
+                    for candidate, fields in (*expected, (package, ("packages",)))
+                })
+                self.check("WorkView", works.get_work(self.owner, work_id))
+
+                package = copy.deepcopy(package)
+                package["value"][0]["period"] = values["packages"][0]["period"]
+                with self.assertRaises(jsonschema.ValidationError):
+                    self.check("PlannedValue", package)
+                images = [{"material_id": asset["asset_id"], "role": "LISTING_MAIN", "position": index}
+                          for index, asset in enumerate(values["main_images"])]
+                with self.assertRaises(jsonschema.ValidationError):
+                    self.check("PlannedValue", planned("lesson.materials", "/main_images", images))
+                if mode == "offline":
+                    with self.assertRaises(jsonschema.ValidationError):
+                        self.check("PlannedValue", planned("lesson.locations", "/region", [values["region"]]))
 
     def test_field_key_follows_the_top_level_field_and_detail_stays_in_field_path(self):
         """R02 (IF-03 compare) asked for /region -> platform.region, but v0.3's closed field_key enum has no such key:

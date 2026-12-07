@@ -29,6 +29,8 @@ LR_DATABASE_URL=... python -m lesson_registration.app.pg_serve
 | `LR_ALLOWED_ORIGINS` | 없음 | 브라우저 출처(쉼표 구분, 정확한 출처만) |
 | `LR_PORTS` | `mock` | `mock`: 독립 시험용 MOCK 포트. `integration`: 실제 모듈 연결(아래) |
 | `LR_R05_PORTS` | 없음 | `integration`에서 필수. `package.module:factory` 또는 명시적 `mock` |
+| `LR_WEB_DIR` | 없음 | R04 화면 폴더(`index.html`이 있어야 함, 예: `web/`). 같은 서버·같은 출처에서 화면(`/`)을 서비스한다. 이 값이 있고 `LR_ALLOWED_ORIGINS`가 없으면 허용 출처는 이 서버 자신의 주소가 된다 |
+| `LR_MOCK_OWNER` | 없음 | 화면을 `?owner=` 없이 열었을 때 Viewer 소켓이 쓸 모의 소유자(UUID). 화면의 기본 소유자와 같아야 한다 |
 | `LR_MOCK_ASSET_DIR` | 없음 | 합성 이미지 파일 폴더(파일 이름 = asset id). 없는 폴더면 시작하지 않는다 |
 
 - `GET /healthz`: DB에 `SELECT 1`을 해 200 `ok` 또는 503 `unavailable`.
@@ -49,6 +51,8 @@ LR_PORTS=integration LR_R05_PORTS=package.module:factory LR_DATABASE_URL=... pyt
   - `host.record_observation(access_id, generation, attempt_id, {"source_revision": str, "facts": {...}})` → `record_id`: 읽기 전용 관측이 본 것을 그 시도의 OBSERVATION 이력으로 R03이 저장한다(검증 단계의 그 시도에만, 크기 64KB 이하). R05는 이 `record_id`를 `observe` 응답의 `evidence_refs`와 `facts[].anchor_ref`에 넣는다. 이력 조회(A25)에는 기록 종류·출처·목표만 나오고 `facts` 원문은 나오지 않는다. `host.read_observation(access_id, generation, record_id)`로 같은 접근·세대에서 다시 읽을 수 있다.
   - **엄격 근거 확인**: 실제 R05가 연결된 서버(`LR_PORTS=integration`, R05가 `mock`이 아님)는 "확정"(`CONFIRMED`)·"부재 증명" 판정이 인용한 근거가 **이 시도의 저장된 OBSERVATION 기록**이 아니면 판정을 `UNKNOWN`(`PROOF_NOT_RECORDED`)으로 낮춘다. 가리키는 곳이 없는 UUID로는 확정되지 않는다. MOCK 포트 구성은 기존대로 형식만 확인한다.
   - **Viewer(R05 `viewer_router`)**: R05의 연결 함수가 돌려주는 묶음에 `viewer_router`(= `make_router(allowed_origin=, resolve_owner=, authorize_access=)`)가 있으면 R03이 앱에 붙여 같은 출처(같은 주소·포트)에서 `GET /remote/viewer.js`, `WS /remote/viewer/ws`를 연다. 시작 로그와 `/healthz`의 `ports.viewer`가 `r05`로 표시된다. R03이 넘기는 값: `allowed_origin`은 `LR_ALLOWED_ORIGINS`의 **정확히 하나**(없거나 둘 이상이면 시작하지 않는다, 종료 코드 2), `resolve_owner`는 HTTP와 같은 모의 `X-Mock-Owner` 헤더(loopback 클라이언트만, UUID 형식), `authorize_access`는 그 접근 ID·세대가 그 소유자 것일 때만 참(`PgAuth.owns_access`, 다른 소유자·세대·없는 ID는 모두 거짓). WebSocket은 Viewer가 있을 때만 켠다(`uvicorn ws=websockets`). 브라우저는 WebSocket에 헤더를 직접 붙일 수 없으므로 화면의 개발 서버·프록시가 `/remote/viewer/ws`를 WebSocket으로 R03에 넘기며 `X-Mock-Owner`를 붙여야 한다(모의 전용, 운영 인증 아님). 화면은 `attach` 메시지 `{"t":"attach","grant":{"viewer_grant","generation","access_id"}}`로 연결한다(`OPEN`/`REFRESH` 응답의 접속권·세대와 영수증의 `access_id`).
+  - **같은 출처 화면(`LR_WEB_DIR`)**: 화면·API·Viewer가 한 주소(예: `http://127.0.0.1:8000`)에서 열려 R04 화면의 기본 설정(`apiBase=http://127.0.0.1:8000`, Viewer `/remote/viewer.js`)이 그대로 맞는다. 화면은 맨 마지막에 붙으므로 API·Viewer 경로가 항상 우선한다. `GET /`은 `?owner=<UUID>`(없으면 `LR_MOCK_OWNER`)로 모의 소유자 쿠키(`lr_mock_owner`, HttpOnly, SameSite=Strict, 경로 `/`)를 심는다. Viewer WebSocket은 브라우저가 헤더를 붙일 수 없으므로 이 쿠키(또는 `X-Mock-Owner` 헤더)로 소유자를 확인하며, loopback 클라이언트만 받는다. 둘 다 없으면 소유자가 없어 연결이 거절된다.
+  - **접속권으로 접근 찾기**: 계약의 `ViewerGrant`에는 `access_id`가 없다(서버가 접속권을 접근에 묶는다). 그래서 화면은 `viewer_grant`와 `generation`만 보내고, R03이 `PgAuth.access_for_grant(owner, grant, generation)`로 그 소유자의 사람 로그인 단계·차단되지 않음·만료 전 접속권의 접근을 찾아 준다(조회는 접속권을 소모하지 않고, 소모는 `consume_viewer_grant`). R05 연결 함수는 `make_router(..., resolve_access=)`로 받는다. `access_id`가 같이 오면 그대로 쓴다.
   - 서버가 만들어진 뒤에 연결되므로 함수 안에서 바로 호출하지 말고 요청을 처리할 때 호출한다(그 전에 부르면 오류).
 - registry(허용 목표·규칙 표)는 R03의 MOCK 표이며 외부 모듈이 아니다.
 - 대체 없음: `integration`인데 R05 설정이 없거나 모듈·함수를 불러오지 못하거나 메서드가 없으면 시작하지 않는다(종료 코드 2, 오류에는 단계와 예외 종류만, 값은 없음). R05를 MOCK으로 두려면 `LR_R05_PORTS=mock`을 명시해야 하고 `/healthz`의 `ports`에 `mock`으로 표시된다. 시작 로그와 `/healthz`에서 `{registry, preparer, runtime, executor, judge}`가 무엇인지 확인한다.
