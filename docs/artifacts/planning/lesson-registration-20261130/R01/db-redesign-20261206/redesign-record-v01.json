@@ -202,6 +202,17 @@
       "revisit": "상위/하위 상태 및 범위 투영, 효과 합성, 실제 관찰 가능성, 외부 비결정성·동시성·권한 경합·불명 효과의 반례 검증. 모듈 개수 및 물리 구조는 후보.",
       "amendment_ref": "recursive-module-contract-v01.json",
       "scope": "설계 방법과 독립 브랜치 작업 승인; 세부 모듈 분해·계약·DB/API·구현·팀 채택·실제 외부 실행 별도."
+    },
+    {
+      "id": "D15",
+      "topic": "서비스 가치 기반 기능적 책임과 기존 구현 활용",
+      "status": "USER_DIRECTION",
+      "authority": "R01 2026-12-07; 독립 브랜치 한정",
+      "decision": "기존 상위 서비스 가치 설계에서 정말 필요한 기능적 책임을 도출하고 기존 구현의 모듈·함수·상태·입출력을 참고하여 재구성한다. 추상 모듈을 먼저 재귀 분해하지 않는다.",
+      "rationale": "가치와 품질 기준으로 필요성을 판단하고 기존 구현의 재사용 가능성을 확인하면 중복 설계를 줄이고 기존 구현의 잘못된 가정을 그대로 계승하는 것을 방지할 수 있다.",
+      "revisit": "실제 함수별 계약·상태·관찰 범위, 호출 및 상태 전이, 목표 합성, 기능 필요성/가치 실측 및 미지원 범위 검증.",
+      "amendment_ref": "value-implementation-contract-v01.json",
+      "scope": "설계 방법 및 독립 작업; 기능 추가/삭제 확정, 물리 모듈 수, DB/API/코드/main/팀 채택/외부 실행 변경 아님."
     }
   ],
   "current_candidate": {
@@ -481,7 +492,7 @@
     {
       "id": "P02",
       "goal": "서비스 동작 전체 정의",
-      "status": "RECURSIVE_MODULE_ROOT_AND_FIRST_DECOMPOSITION_CANDIDATE_SEMANTIC_REVIEW_OPEN",
+      "status": "VALUE_IMPLEMENTATION_CROSSWALK_CANDIDATE_SEMANTIC_REVIEW_OPEN",
       "acceptance": "기존 서비스 범위/스토리·정상/오류/후속/권한/외부 효과 포함 작업 목록을 실제 근거와 대조; 대상, 행동, 입력/출력, 조건, 순서, 내부/외부 상태 변화, 완료, 오류 발생 조건/영향/대응, 로그 필요성 연결. 미정의 오류 공통 안전 대응. 기존 명세와 중복 생성 방지",
       "artifacts": [
         "service-actions-v01.json",
@@ -490,7 +501,8 @@
         "service-definition-coverage-v01.json",
         "service-operation-definition-v02.json",
         "system-action-contract-v01.json",
-        "recursive-module-contract-v01.json"
+        "recursive-module-contract-v01.json",
+        "value-implementation-contract-v01.json"
       ],
       "progress": {
         "checks": "9/9",
@@ -560,6 +572,21 @@
             "7개 플랫폼·Google·로컬/원격 인증 실제 지원 및 안전 검증",
             "모듈 경계 최소성·물리 구현/DB 설계"
           ]
+        },
+        "value_implementation": {
+          "blob": "bc5fa44303ea5c5956298eae48245615a25853eb",
+          "counts": {
+            "features": 29,
+            "requests": 39,
+            "actions": 55,
+            "responsibilities": 10,
+            "code_files": 23,
+            "criteria": 7,
+            "passed": 7,
+            "total": 7
+          },
+          "snapshot": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+          "limits": "정적 참조/커버리지/해시 형식 검사. 코드 함수 및 일부 본문 확인. 전체 호출 그래프/함수 계약, 실제 실행·원자성/경합·오류·가치 검증 미실행. 처음 해시 문자열 전사 오류 발견, C14 원본 재조회 후 수정; 실제 Git 소스 문제 아님."
         }
       }
     },
