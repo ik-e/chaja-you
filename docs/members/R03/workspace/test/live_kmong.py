@@ -189,6 +189,27 @@ class SkyvernLiveAdapter:
         return answer.strip() == "심사중 확인"
 
 
+async def open_edit_url(pw_page, url, wait_s=20):
+    """Go to a listing edit URL without waiting for the full 'load' event, which Kmong may never fire."""
+    try:
+        await pw_page.goto(url, wait_until="domcontentloaded", timeout=30000)
+    except Exception as exc:  # a redirect or a slow page; the URL check below decides
+        print("  이동 중 알림:", type(exc).__name__)
+    target = listing_id(url)
+    for _ in range(wait_s * 2):
+        if listing_id(pw_page.url) == target:
+            return pw_page.url
+        await asyncio.sleep(0.5)
+    return pw_page.url
+
+
+def all_tabs(pw_page):
+    """Every open tab in every window of the browser the tool launched."""
+    browser = pw_page.context.browser
+    contexts = browser.contexts if browser is not None else [pw_page.context]
+    return [tab for context in contexts for tab in context.pages]
+
+
 SKYVERN_DB = Path(__file__).resolve().parent / "data" / "skyvern.db"
 LLM_PROVIDERS = {"ANTHROPIC_": ("ENABLE_ANTHROPIC", "ANTHROPIC_API_KEY"), "OPENAI_": ("ENABLE_OPENAI", "OPENAI_API_KEY")}
 
@@ -255,7 +276,7 @@ async def run(args):
         await page.goto("https://kmong.com/")
         input("표시된 브라우저에서 직접 로그인하고 본인 공고의 랩 레슨 편집 화면을 연 뒤 Enter: ")
         try:
-            tab = pick_edit_tab(page.page.context.pages)  # '편집하기' may have opened a new tab
+            tab = pick_edit_tab(all_tabs(page.page))  # '편집하기' may have opened a new tab or window
         except RuntimeError as missing:
             if "여러 개" in str(missing):
                 raise
@@ -264,10 +285,8 @@ async def run(args):
                           "(https://kmong.com/my-gigs/edit/번호...)를 붙여넣고 Enter: ").strip()
             if not listing_id(typed):
                 raise RuntimeError(f"크몽 공고 편집 주소가 아닙니다: {typed}") from None
-            try:
-                await page.goto(typed)
-            except Exception:  # Kmong redirects to its home page when the window is not signed in as the owner
-                pass
+            print("  편집 화면으로 이동하는 중입니다(최대 50초)...")
+            await open_edit_url(page.page, typed)
             if listing_id(page.url) != listing_id(typed):
                 raise RuntimeError(f"편집 화면으로 이동하지 못하고 {page.url} 로 돌아왔습니다. "
                                    "도구가 띄운 브라우저 창에서 이 상품을 가진 계정으로 로그인했는지 확인하세요"

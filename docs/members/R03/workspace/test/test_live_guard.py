@@ -170,3 +170,45 @@ def test_other_tabs_navigating_do_not_stop_the_run(site):
     guard, blocked = asyncio.run(run())
     guard.check()
     assert blocked == "blocked" and site.writes == []
+
+
+def test_open_edit_url_does_not_wait_for_a_page_that_never_finishes_loading():
+    import time
+    from live_kmong import open_edit_url
+
+    class Hanging(BaseHTTPRequestHandler):
+        def log_message(self, *_):
+            pass
+
+        def do_GET(self):
+            if self.path.startswith("/slow"):
+                time.sleep(60)  # a resource that never finishes, so 'load' never fires
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(b"<!doctype html><p>edit</p><img src=/slow.png>")
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Hanging)
+    server.daemon_threads = True
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{server.server_port}/my-gigs/edit/892541?x=1"
+
+    async def run():
+        async with async_playwright() as p:
+            browser = await p.chromium.launch()
+            page = await browser.new_page()
+            started = time.monotonic()
+            import live_kmong
+            original = live_kmong.listing_id
+            live_kmong.listing_id = lambda u: listing_id(u, local, "http")
+            try:
+                final = await open_edit_url(page, url, wait_s=5)
+            finally:
+                live_kmong.listing_id = original
+            took = time.monotonic() - started
+            await browser.close()
+            return final, took
+    final, took = asyncio.run(run())
+    server.shutdown()
+    assert final == url and took < 15
