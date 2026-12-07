@@ -1,0 +1,1043 @@
+{
+  "id": "R01-VALUE-IMPLEMENTATION-CONTRACT-20261207-01",
+  "status": "BRANCH_REVIEW_CANDIDATE_STATIC_TRACE_ONLY",
+  "date": "2026-12-07",
+  "authority": "R01: 기존 서비스 가치에서 필요한 논리 기능을 도출하고 기존 구현을 참고해 재구성. 상세 구조와 계약은 AI 후보. 기존 코드/팀 기준/DB/API/main/외부 실행 변경 없음.",
+  "source_pins": {
+    "redesign": {
+      "recursive-module-contract-v01.json": "aa0269477b9990d03fd33767d577685ea0fdd677",
+      "system-action-contract-v01.json": "307ddd17d6042d2f012085cead7c9c7add21c8f8",
+      "request-branch-inventory-v01.json": "280f9562e9cdc1d5e2e0c38c27d0807fa3e40740",
+      "redesign-record-v01.json": "5d123bf2dbb4b2f90b13fff82db31c319cd2b65c",
+      "external-auth-execution-policy-v01.json": "08d105e63df5c47d010ba52584c23cb1ce506b8a"
+    },
+    "planning_commit": "0e3439b453241360a8516194bb6888f1f00f8054",
+    "proposal": {
+      "path": "docs/artifacts/planning/lesson-registration-20261123/proposal-v1.2.md",
+      "blob": "69bb9b1e0c7473df8dfdfdbd25785c6c6306732c"
+    },
+    "value_model": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/value-model-v0.2.json",
+      "blob": "19d137812611619f3f563be42b7761507b136dab"
+    },
+    "criteria": {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/service-evaluation/service-criteria-v0.3.json",
+      "blob": "94691cfce3c731449fc830c27920f09d16fe16a8"
+    },
+    "implementation_snapshot": {
+      "commit": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+      "branch": "r01/implementation-verification-20261207",
+      "reason": "main보다 1커밋 앞선 크몽/원격 코드 포함 검증 후보. 팀 채택·실행 성공 증거 아님."
+    }
+  },
+  "value": {
+    "id": "SV-V-001",
+    "definition": "사용자가 원하는 레슨 모집 정보 관리 목적을 정확하고 안전하게 달성하는 데 필요한 실질적인 시간과 수고를 줄인다.",
+    "routes": [
+      {
+        "id": "SV-V-001-H01",
+        "title": "정보 준비 부담 감소",
+        "refs": [
+          "L01",
+          "L02",
+          "L03"
+        ]
+      },
+      {
+        "id": "SV-V-001-H02",
+        "title": "업무 실행 부담 감소",
+        "refs": [
+          "L02",
+          "L03",
+          "L04",
+          "L07",
+          "L08",
+          "L09"
+        ]
+      },
+      {
+        "id": "SV-V-001-H03",
+        "title": "결과 확인 부담 감소",
+        "refs": [
+          "L02",
+          "L05",
+          "L07",
+          "L09"
+        ]
+      },
+      {
+        "id": "SV-V-001-H04",
+        "title": "문제 대응 부담 감소",
+        "refs": [
+          "L03",
+          "L05",
+          "L06",
+          "L08",
+          "L09"
+        ]
+      }
+    ],
+    "evidence": "가치 가설 미실측. 기존 방식과 동일 목표·정확/안전 조건 및 설정/인증/승인/감독/재작업을 포함한 순 부담 비교 필요."
+  },
+  "criteria": [
+    {
+      "id": "SV-C-038",
+      "name": "업무 부담 감소",
+      "application": "L01~L06 및 전체 흐름"
+    },
+    {
+      "id": "SV-C-039",
+      "name": "업무 목적 달성",
+      "application": "L01~L06,L08,L09 및 전체 목표"
+    },
+    {
+      "id": "SV-C-040",
+      "name": "이용 편의성",
+      "application": "전체 사용자 접점"
+    },
+    {
+      "id": "SV-C-041",
+      "name": "정확성",
+      "application": "전체 책임"
+    },
+    {
+      "id": "SV-C-042",
+      "name": "안전성",
+      "application": "전체 책임 특히 L07~L09"
+    },
+    {
+      "id": "SV-C-043",
+      "name": "신뢰성",
+      "application": "전체 책임 특히 L06,L09"
+    },
+    {
+      "id": "SV-C-044",
+      "name": "지속 제공 가능성",
+      "application": "전체 제공 및 L09,L10"
+    }
+  ],
+  "method": {
+    "direction": "가치→필요 기능/필수 지원조건→구현 함수→상위 목표·범위·권한→관찰 경계의 실제 계약 대조",
+    "minimality": "제거 시 가치/필수 품질 훼손의 이유 및 더 단순한 대안 검토. 이미 코드에 존재하거나 F 목록에 있다는 이유만으로 필수 물리 모듈 확정 금지. 의견 등 보조 후보 별도.",
+    "authority": "최신 Q/AE 및 승인/지원 범위 우선; 기존 가치/기획/품질 기준은 요구 근거, 코드는 사실 근거. E01~05 HOLD, 신규 경로 HOLD. Google SSO와 현행 MOCK 차이 별도.",
+    "decomposition": "L은 논리적 책임·검증 단위이지 모듈 수/패키지 고정 아님. M00~M08/W/I는 누락 검토 자료. 상위 범위/권한을 실제 함수 계약으로 투영하고 하위 결과를 합성; 기술적 부수효과와 외부 상태 구별."
+  },
+  "responsibilities": [
+    {
+      "id": "L01",
+      "title": "레슨 정보 확보·재사용",
+      "role": "CORE_H01",
+      "feature_refs": [
+        "F01",
+        "F02",
+        "F03",
+        "F04",
+        "F05"
+      ],
+      "primary_request_refs": [
+        "Q10",
+        "Q11",
+        "Q12",
+        "Q13",
+        "Q14",
+        "Q15",
+        "Q19",
+        "Q21"
+      ],
+      "action_refs": [
+        "W22",
+        "W23",
+        "W24",
+        "W29"
+      ],
+      "code_refs": [
+        "C02",
+        "C04",
+        "C05",
+        "C06"
+      ],
+      "contract": {
+        "input": "선택 레슨·원본/자료·저장 종류·변경 범위",
+        "output": "정확 저장본 또는 가져오기 후보와 검증 근거",
+        "scope": "해당 저장본만 변경, 3본 구분, 가져오기≠저장"
+      },
+      "necessity_removal_test": "제거하면 플랫폼별 반복 작성·입력 필요",
+      "implementation_status": "외부 가져오기·자료 재사용·정확 3본 전이 검증 필요",
+      "physical_module": "NOT_FIXED"
+    },
+    {
+      "id": "L02",
+      "title": "플랫폼 지원·목표·대상 식별",
+      "role": "CORE_H01_H02_H03",
+      "feature_refs": [
+        "F06",
+        "F07",
+        "F14"
+      ],
+      "primary_request_refs": [
+        "Q07",
+        "Q16",
+        "Q17",
+        "Q18",
+        "Q30"
+      ],
+      "action_refs": [
+        "W18",
+        "W25",
+        "W26",
+        "W27",
+        "W39"
+      ],
+      "code_refs": [
+        "C02",
+        "C07",
+        "C08",
+        "C09",
+        "C13",
+        "C14"
+      ],
+      "contract": {
+        "input": "목표·플랫폼·계정·대상·규칙",
+        "output": "지원/미지원/미확인, 대상 및 연결 근거",
+        "scope": "정확 계정/대상 및 지원 범위, 임의 외부 쓰기 금지, 연결 해제≠삭제"
+      },
+      "necessity_removal_test": "제거하면 적용 규칙 및 목표 결정 불가",
+      "implementation_status": "7개 지원·연결 CRUD/재연결 검증 필요",
+      "physical_module": "NOT_FIXED"
+    },
+    {
+      "id": "L03",
+      "title": "플랫폼 적용 정보 구성·검증",
+      "role": "CORE_H01_H02_H04",
+      "feature_refs": [
+        "F08",
+        "F09",
+        "F10",
+        "F11",
+        "F15"
+      ],
+      "primary_request_refs": [
+        "Q28",
+        "Q29"
+      ],
+      "action_refs": [
+        "W40",
+        "W41"
+      ],
+      "code_refs": [
+        "C05",
+        "C06",
+        "C08",
+        "C19"
+      ],
+      "contract": {
+        "input": "최신본·자료·목표·규칙·답변",
+        "output": "준비값·검증·필요 질문·영향",
+        "scope": "사실·의도 보존, 부족/충돌 명시, 외부 쓰기 없음"
+      },
+      "necessity_removal_test": "제거하면 변환·검수 부담 유지; AI는 수단",
+      "implementation_status": "실제 AI 정확성·모든 플랫폼/자료 검증 미수행",
+      "physical_module": "NOT_FIXED"
+    },
+    {
+      "id": "L04",
+      "title": "승인된 외부 업무 수행",
+      "role": "CORE_H02",
+      "feature_refs": [
+        "F19",
+        "F20",
+        "F21"
+      ],
+      "primary_request_refs": [
+        "Q33",
+        "Q34",
+        "Q35"
+      ],
+      "action_refs": [
+        "W44"
+      ],
+      "code_refs": [
+        "C08",
+        "C11",
+        "C12",
+        "C13",
+        "C14"
+      ],
+      "contract": {
+        "input": "수락 목표·고정 값/효과·대상·유효 접근/permit",
+        "output": "시도·응답·효과 근거 또는 불명",
+        "scope": "승인 계정/자료/범위만, 미확인 효과 반복 금지, 접수/공개 구분"
+      },
+      "necessity_removal_test": "제거하면 직접 입력·조작 부담 유지",
+      "implementation_status": "크몽 MOCK REGISTER 경로 확인, 실제 운영/수정·갱신·삭제 미입증",
+      "physical_module": "NOT_FIXED"
+    },
+    {
+      "id": "L05",
+      "title": "결과 관측·판정·반영·제공",
+      "role": "CORE_H03_H04",
+      "feature_refs": [
+        "F22",
+        "F24",
+        "F25",
+        "F26",
+        "F27",
+        "F28"
+      ],
+      "primary_request_refs": [
+        "Q31",
+        "Q32",
+        "Q36"
+      ],
+      "action_refs": [
+        "W42",
+        "W45",
+        "W46",
+        "W47",
+        "W48"
+      ],
+      "code_refs": [
+        "C02",
+        "C13",
+        "C15",
+        "C16",
+        "C20"
+      ],
+      "contract": {
+        "input": "정확 목표·시도·관측·규칙·조회 범위",
+        "output": "목표별 근거·시점·확인 결과/불명·허용 반영",
+        "scope": "조회≠외부 쓰기, 정확 시도 귀속, 반영본=확인 사실, 부분·불명 분리"
+      },
+      "necessity_removal_test": "제거하면 재방문/결과 확인 부담 및 완료 근거 부재",
+      "implementation_status": "독립 관측 및 귀속·실제 결과·이해 검증 필요",
+      "physical_module": "NOT_FIXED"
+    },
+    {
+      "id": "L06",
+      "title": "문제 판단과 후속 대응",
+      "role": "CORE_H04_CROSSCUT",
+      "feature_refs": [
+        "F29"
+      ],
+      "primary_request_refs": [
+        "Q37",
+        "Q38"
+      ],
+      "action_refs": [
+        "W06",
+        "W49",
+        "W50",
+        "W53"
+      ],
+      "code_refs": [
+        "C01",
+        "C06",
+        "C08",
+        "C11",
+        "C16",
+        "C17",
+        "C20"
+      ],
+      "contract": {
+        "input": "관측 불충족/불명·목표·영향·상태·후속 요청",
+        "output": "근거 있는 영향·가능 대응/새 요청 검증",
+        "scope": "오류 유형 선고정 금지, 관찰 모듈별 판단, 상위 영향 합성, 불명 자동 재실행 금지"
+      },
+      "necessity_removal_test": "제거하면 원인 탐색·중복·재작업 부담 유지; 단일 오류 모듈 강제 안 함",
+      "implementation_status": "AppError/UNKNOWN/재판정/안내 일부 존재, 전체 대응 미검증",
+      "physical_module": "NOT_FIXED"
+    },
+    {
+      "id": "L07",
+      "title": "사용자 주체·접근·계정",
+      "role": "ENABLER",
+      "feature_refs": [
+        "F12",
+        "F13"
+      ],
+      "primary_request_refs": [
+        "Q01",
+        "Q02",
+        "Q03",
+        "Q04",
+        "Q05",
+        "Q06",
+        "Q09",
+        "Q22",
+        "Q23"
+      ],
+      "action_refs": [
+        "W02",
+        "W09",
+        "W10",
+        "W11",
+        "W12",
+        "W13",
+        "W14",
+        "W15",
+        "W16",
+        "W17",
+        "W19",
+        "W20",
+        "W21",
+        "W30",
+        "W31",
+        "W32",
+        "W35",
+        "W36",
+        "W37",
+        "W38",
+        "W54"
+      ],
+      "code_refs": [
+        "C01",
+        "C02",
+        "C03",
+        "C09",
+        "C10",
+        "C18"
+      ],
+      "contract": {
+        "input": "자체 주체/외부 계정·접근 목적·환경·권한·직접 인증",
+        "output": "검증 주체·제한 접근 문맥/정리",
+        "scope": "자체/외부 인증 분리, AE-01~09, 로컬 우선·최소 이동/보존, HOLD"
+      },
+      "necessity_removal_test": "제거하면 정확 사용자·계정에 한정한 업무 보장 불가",
+      "implementation_status": "개발 owner·원격 MOCK 확인; Google SSO/계정·로컬/보존/전달 전체 구현 미확인",
+      "physical_module": "NOT_FIXED"
+    },
+    {
+      "id": "L08",
+      "title": "정확 권한·요청 수락·실행 조건",
+      "role": "ENABLER",
+      "feature_refs": [
+        "F16",
+        "F17",
+        "F18"
+      ],
+      "primary_request_refs": [
+        "Q24",
+        "Q25",
+        "Q26",
+        "Q27"
+      ],
+      "action_refs": [
+        "W01",
+        "W03",
+        "W04",
+        "W33",
+        "W34",
+        "W43",
+        "W55"
+      ],
+      "code_refs": [
+        "C01",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C21"
+      ],
+      "contract": {
+        "input": "제시 정보·목표·주체·사용자 결정·지원/환경",
+        "output": "결정/유효 범위, 수락/거부/불명, 고정 입력",
+        "scope": "승인≠수락≠실행, 정확 변경시 재승인, 실행 직전 재검증"
+      },
+      "necessity_removal_test": "제거하면 범위·권한 보장 불가; 기존 accept/claim/permit 재사용",
+      "implementation_status": "독립 보존·전달 승인, 종료·경합 검증 필요",
+      "physical_module": "NOT_FIXED"
+    },
+    {
+      "id": "L09",
+      "title": "업무 조정·근거·안전 종료",
+      "role": "ENABLER",
+      "feature_refs": [
+        "F23"
+      ],
+      "primary_request_refs": [
+        "Q08",
+        "Q20"
+      ],
+      "action_refs": [
+        "W05",
+        "W07",
+        "W08",
+        "W28",
+        "W37",
+        "W38"
+      ],
+      "code_refs": [
+        "C02",
+        "C03",
+        "C08",
+        "C11",
+        "C16",
+        "C17",
+        "C18",
+        "C20",
+        "C21"
+      ],
+      "contract": {
+        "input": "개별 목표·처리 사건·관측/판정·종료 사건",
+        "output": "필요 기록·진행/결과 전달·종료/정리",
+        "scope": "업무와 외부 상태 분리, 의미 사건만 기록, 실행 제어와 기록 구분, 화면 종료≠취소"
+      },
+      "necessity_removal_test": "제거하면 전체 목표와 근거·후속 대응 보장 불가",
+      "implementation_status": "정확 기록 유형·삭제 보호·차단/폐기·전달 유실 검증 필요",
+      "physical_module": "NOT_FIXED"
+    },
+    {
+      "id": "L10",
+      "title": "의견 전달·개선 근거",
+      "role": "SUPPORT_CANDIDATE",
+      "feature_refs": [],
+      "primary_request_refs": [
+        "Q39"
+      ],
+      "action_refs": [
+        "W51",
+        "W52"
+      ],
+      "code_refs": [],
+      "contract": {
+        "input": "허용 의견·관련 대상/첨부",
+        "output": "확인 접수/거부/불명",
+        "scope": "민감정보 자동 첨부 금지, 답변/해결 보장 아님"
+      },
+      "necessity_removal_test": "Q39 보조 수단; 핵심 가치 필수 전제 아님, 필요성 재검토",
+      "implementation_status": "검토한 코드에서 접수 함수 미확인, 전수 조사 전 미구현 확정 금지",
+      "physical_module": "NOT_FIXED"
+    }
+  ],
+  "code_evidence": [
+    {
+      "id": "C01",
+      "path": "product/lesson-registration/src/lesson_registration/app/http/api.py",
+      "commit": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+      "blob": "752a9d2bdbdcef88ca7d8d14f18a0efff9ed0803",
+      "symbols": [
+        "create_app",
+        "owner",
+        "boundary"
+      ],
+      "lines": "43-85",
+      "observation": "출처·loopback·개발 owner 검증 및 오류 응답",
+      "evidence_kind": "SOURCE_BODY_EXCERPT_AND_SYMBOLS"
+    },
+    {
+      "id": "C02",
+      "path": "product/lesson-registration/src/lesson_registration/app/http/lessons_v03.py",
+      "commit": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+      "blob": "8b6c7aec654c1e3efe3427f72f587ade33160054",
+      "symbols": [
+        "register_lesson_v03_routes",
+        "register_auth_routes",
+        "register_result_routes",
+        "register_retire_routes",
+        "register_catalog_routes",
+        "register_work_routes"
+      ],
+      "lines": "29-250",
+      "observation": "v03 라우트",
+      "evidence_kind": "SOURCE_SYMBOLS_ONLY"
+    },
+    {
+      "id": "C03",
+      "path": "product/lesson-registration/src/lesson_registration/app/pg_serve.py",
+      "commit": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+      "blob": "7e357d006f13580da1b5608e6f4fe6ea636905e5",
+      "symbols": [
+        "build_services",
+        "build_app"
+      ],
+      "lines": "59-130",
+      "observation": "Pg 서비스 조립, MOCK 기본 포트, NullCoordinator, loopback 개발 인증",
+      "evidence_kind": "SOURCE_BODY_EXCERPT_AND_SYMBOLS"
+    },
+    {
+      "id": "C04",
+      "path": "product/lesson-registration/src/lesson_registration/app/store/pg_lessons.py",
+      "commit": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+      "blob": "8e1e85b28084fb605cf9f795c60005983b2b0e7b",
+      "symbols": [
+        "PgLessons.list_lessons",
+        "get_lesson",
+        "read_draft",
+        "save_draft",
+        "commit_latest",
+        "discard_draft",
+        "command_result"
+      ],
+      "lines": "87-401",
+      "observation": "레슨 저장/조회/삭제/명령결과 함수",
+      "evidence_kind": "SOURCE_SYMBOLS_ONLY"
+    },
+    {
+      "id": "C05",
+      "path": "product/lesson-registration/src/lesson_registration/preparation/provider.py",
+      "commit": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+      "blob": "4bbdac973058b052dd2b204af342776748f2ce2f",
+      "symbols": [
+        "PreparationProvider.prepare",
+        "Extractor.extract"
+      ],
+      "lines": "20-359",
+      "observation": "준비/추출 및 근거 검사 함수",
+      "evidence_kind": "SOURCE_SYMBOLS_ONLY"
+    },
+    {
+      "id": "C06",
+      "path": "product/lesson-registration/src/lesson_registration/app/r02_adapter.py",
+      "commit": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+      "blob": "6f79872c5a67a8cc82e2f94af69c676c09fe73e6",
+      "symbols": [
+        "R02PreparationAdapter.prepare"
+      ],
+      "lines": "127-175",
+      "observation": "intent/rule/latest/answers→review/issues/prepared_values, 권리·차단·digest",
+      "evidence_kind": "SOURCE_BODY_EXCERPT_AND_SYMBOLS"
+    },
+    {
+      "id": "C07",
+      "path": "product/lesson-registration/src/lesson_registration/app/catalog.py",
+      "commit": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+      "blob": "eee643771d1cc79d3b852cab0919f5d16e9efd3d",
+      "symbols": [
+        "CapabilityCatalog.capabilities"
+      ],
+      "lines": "12-37",
+      "observation": "지원 조회",
+      "evidence_kind": "SOURCE_SYMBOLS_ONLY"
+    },
+    {
+      "id": "C08",
+      "path": "product/lesson-registration/src/lesson_registration/app/store/pg_works.py",
+      "commit": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+      "blob": "632511dfba59a24f551883133982671a2bc8aefe",
+      "symbols": [
+        "PgWorks.create_work",
+        "edit_work",
+        "accept_work",
+        "_admission_reason",
+        "scope_digest",
+        "info_digest",
+        "write_history"
+      ],
+      "lines": "44-681;523-599",
+      "observation": "목표별 수락 및 frozen, 상태/기록 저장; accept에서 외부 실행 없음",
+      "evidence_kind": "SOURCE_BODY_EXCERPT_AND_SYMBOLS"
+    },
+    {
+      "id": "C09",
+      "path": "product/lesson-registration/src/lesson_registration/app/store/pg_auth.py",
+      "commit": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+      "blob": "b26ccc5e88d84aa28a415f6ba54bce9a12f98247",
+      "symbols": [
+        "PgAuth.authenticate",
+        "_scope_checks",
+        "_finish",
+        "require_usable",
+        "verify_permit",
+        "consume_viewer_grant",
+        "revoke",
+        "record_cleanup"
+      ],
+      "lines": "40-541",
+      "observation": "외부 접근 문맥·grant·철회/정리 함수",
+      "evidence_kind": "SOURCE_SYMBOLS_ONLY"
+    },
+    {
+      "id": "C10",
+      "path": "product/lesson-registration/src/lesson_registration/remote/runtime.py",
+      "commit": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+      "blob": "0ccf06e10474f300261d7ba21300c14e2d2ad8d2",
+      "symbols": [
+        "RemoteRuntime.authenticate",
+        "execute",
+        "attach_viewer",
+        "reap",
+        "close"
+      ],
+      "lines": "101-400",
+      "observation": "원격 실행·viewer·세션 함수",
+      "evidence_kind": "SOURCE_SYMBOLS_ONLY"
+    },
+    {
+      "id": "C11",
+      "path": "product/lesson-registration/src/lesson_registration/app/store/pg_exec.py",
+      "commit": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+      "blob": "7962d49d25cdc7e1ab0494ab9610f896c1adc82c",
+      "symbols": [
+        "PgExecution.dispatch",
+        "_claim",
+        "_run_goal",
+        "_record"
+      ],
+      "lines": "30-154",
+      "observation": "claim·계정/인증·시도 UNKNOWN 선기록·permit·실행·예외 UNKNOWN",
+      "evidence_kind": "SOURCE_BODY_EXCERPT_AND_SYMBOLS"
+    },
+    {
+      "id": "C12",
+      "path": "product/lesson-registration/src/lesson_registration/platforms/kmong/registration_port.py",
+      "commit": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+      "blob": "61f89108c8decf00c562356f704bf700a1addaa3",
+      "symbols": [
+        "KmongRegistrationExecutor.execute",
+        "accepted_from_frozen"
+      ],
+      "lines": "40-141",
+      "observation": "MOCK PL01 REGISTER 제한, attempt/access generation/permit, frozen scope",
+      "evidence_kind": "SOURCE_BODY_EXCERPT_AND_SYMBOLS"
+    },
+    {
+      "id": "C13",
+      "path": "product/lesson-registration/src/lesson_registration/platforms/kmong/adapter.py",
+      "commit": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+      "blob": "6cd3bd95280135fec8315a1452b671cdedd02921",
+      "symbols": [
+        "KmongAdapter.validate",
+        "operations",
+        "perform",
+        "observe_goal",
+        "_judge_receipt"
+      ],
+      "lines": "115-440",
+      "observation": "실행 및 관측/판정 함수",
+      "evidence_kind": "SOURCE_SYMBOLS_ONLY"
+    },
+    {
+      "id": "C14",
+      "path": "product/lesson-registration/src/lesson_registration/platforms/soomgo/adapter.py",
+      "commit": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+      "blob": "8913de83e7e20202cad2492aae2b2a2e2836697c",
+      "symbols": [
+        "SoomgoAdapter.execute_step"
+      ],
+      "lines": "8-119",
+      "observation": "MOCK 숨고 설정 단계; PG 통합 미입증",
+      "evidence_kind": "SOURCE_BODY_EXCERPT_AND_SYMBOLS"
+    },
+    {
+      "id": "C15",
+      "path": "product/lesson-registration/src/lesson_registration/app/rule_evaluator.py",
+      "commit": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+      "blob": "16f5c3cbe3ade317509f39dcdde17097372ba9ce",
+      "symbols": [
+        "RuleEvaluator.evaluate",
+        "_read",
+        "_submission"
+      ],
+      "lines": "37-117",
+      "observation": "조회/제출 판정 함수",
+      "evidence_kind": "SOURCE_SYMBOLS_ONLY"
+    },
+    {
+      "id": "C16",
+      "path": "product/lesson-registration/src/lesson_registration/app/store/pg_result.py",
+      "commit": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+      "blob": "2697fa692a3fb1df72cde0af4d82339c78d6b515",
+      "symbols": [
+        "PgResult.judge",
+        "_commit",
+        "_judge_effects",
+        "_apply",
+        "applied",
+        "rejudge",
+        "recover_interrupted",
+        "work_summary",
+        "history"
+      ],
+      "lines": "51-523;57-138",
+      "observation": "VERIFYING/UNKNOWN 판정, intent/state/frozen/attempt records, 상태 재검증, 반영/기록",
+      "evidence_kind": "SOURCE_BODY_EXCERPT_AND_SYMBOLS"
+    },
+    {
+      "id": "C17",
+      "path": "product/lesson-registration/src/lesson_registration/app/store/pg_worker.py",
+      "commit": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+      "blob": "ffb867b5b37cd86d02bb340372ca3b9c5c7a642a",
+      "symbols": [
+        "PgWorker.pending",
+        "tick"
+      ],
+      "lines": "16-69",
+      "observation": "recover→dispatch→judge, 작업별 예외 분리",
+      "evidence_kind": "SOURCE_BODY_EXCERPT_AND_SYMBOLS"
+    },
+    {
+      "id": "C18",
+      "path": "product/lesson-registration/src/lesson_registration/app/store/pg_retire.py",
+      "commit": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+      "blob": "1c9a10910bd72a5f39419c157e97699f1b483d02",
+      "symbols": [
+        "PgRetire.deletion_impact",
+        "retire",
+        "revoke",
+        "settle_lesson"
+      ],
+      "lines": "28-188",
+      "observation": "종료 영향/레슨 관리 종료/접근 철회 함수",
+      "evidence_kind": "SOURCE_SYMBOLS_ONLY"
+    },
+    {
+      "id": "C19",
+      "path": "product/lesson-registration/web/js/review.js",
+      "commit": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+      "blob": "6a024de1ec13f798bdfdb579b6341eae157a9d3f",
+      "symbols": [
+        "createReviewStage",
+        "previewOf",
+        "reviewValuesHTML",
+        "submit",
+        "settle"
+      ],
+      "lines": "25-188",
+      "observation": "미리보기·승인 화면",
+      "evidence_kind": "SOURCE_SYMBOLS_ONLY"
+    },
+    {
+      "id": "C20",
+      "path": "product/lesson-registration/web/js/result.js",
+      "commit": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+      "blob": "22e0e77014f13b95aed00c752a1048ff7c139760",
+      "symbols": [
+        "createResultStage",
+        "describe",
+        "reasonOf",
+        "reasonText",
+        "readAll",
+        "refresh"
+      ],
+      "lines": "36-261",
+      "observation": "결과·원인/대응 및 polling",
+      "evidence_kind": "SOURCE_SYMBOLS_ONLY"
+    },
+    {
+      "id": "C21",
+      "path": "product/lesson-registration/web/js/api.js",
+      "commit": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+      "blob": "6480d2b4ffb74022fe5363b91dde2ce24e80f3c0",
+      "symbols": [
+        "createApi",
+        "request",
+        "newKey"
+      ],
+      "lines": "5-57",
+      "observation": "전달 경계·요청 키",
+      "evidence_kind": "SOURCE_SYMBOLS_ONLY"
+    },
+    {
+      "id": "C22",
+      "path": "product/lesson-registration/src/lesson_registration/app/coordinator.py",
+      "commit": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+      "blob": "5d7b7235934d2ea99e065e6cf524947ac747be9e",
+      "symbols": [
+        "Coordinator.create_source",
+        "create_registration",
+        "authenticate",
+        "start",
+        "run_job",
+        "recover"
+      ],
+      "lines": "34-849",
+      "observation": "레거시 등록 경로; PG 조립 경로와 구별",
+      "evidence_kind": "SOURCE_SYMBOLS_ONLY"
+    },
+    {
+      "id": "C23",
+      "path": "product/lesson-registration/src/lesson_registration/app/result.py",
+      "commit": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+      "blob": "6366666c6721ca4dd3ad0ce88bdf1548554b3202",
+      "symbols": [
+        "ResultEvaluator.evaluate",
+        "evaluate",
+        "_goal"
+      ],
+      "lines": "18-126",
+      "observation": "레거시 결과 판정 경로",
+      "evidence_kind": "SOURCE_SYMBOLS_ONLY"
+    }
+  ],
+  "major_graph": {
+    "kind": "주요 책임/데이터 의존 관계 요약, 완전한 실제 호출 그래프 아님",
+    "edges": [
+      [
+        "HTTP/UI",
+        "PgLessons",
+        "저장/조회"
+      ],
+      [
+        "HTTP/UI",
+        "PgWorks",
+        "업무 생성/편집/수락"
+      ],
+      [
+        "PgLessons",
+        "PgWorks",
+        "최신본 근거"
+      ],
+      [
+        "PgWorks",
+        "R02PreparationAdapter/PreparationProvider",
+        "목표/규칙/최신본/답변→준비 결과"
+      ],
+      [
+        "PgAuth/RemoteRuntime",
+        "PgWorks",
+        "접근 조건"
+      ],
+      [
+        "PgWorks",
+        "PgWorker",
+        "수락 목표·고정 입력·상태"
+      ],
+      [
+        "PgWorker",
+        "PgExecution",
+        "dispatch"
+      ],
+      [
+        "PgExecution",
+        "PgAuth/RemoteRuntime",
+        "접근 확인 및 permit"
+      ],
+      [
+        "PgExecution",
+        "KmongRegistrationExecutor/KmongAdapter",
+        "claim된 시도 및 frozen 입력"
+      ],
+      [
+        "KmongRegistrationExecutor/KmongAdapter",
+        "RuleEvaluator/PgResult",
+        "시도/관측 근거; 직접 호출 의미 아님"
+      ],
+      [
+        "PgWorker",
+        "RuleEvaluator/PgResult",
+        "judge/recover_interrupted"
+      ],
+      [
+        "RuleEvaluator/PgResult",
+        "history/applied",
+        "판정/반영/근거"
+      ],
+      [
+        "history/applied",
+        "result UI",
+        "결과 조회"
+      ]
+    ]
+  },
+  "contract_examples": [
+    {
+      "symbol": "R02PreparationAdapter.prepare",
+      "code": "C06",
+      "observed": "intent/rule/latest/answers→review/issues/prepared_values",
+      "required": "준비값·사용자 사실·근거 보존, 외부 쓰기 없음, 불확실 명시",
+      "remaining": "모든 입력 및 실제 모델 정확성"
+    },
+    {
+      "symbol": "PgWorks.accept_work",
+      "code": "C08",
+      "observed": "선택 변경번호/목표 admission→frozen/accepted/effects/history; 일부 미수락 가능",
+      "required": "정확 승인·고정값, 수락 전 외부 효과 없음, 중복 금지",
+      "remaining": "모든 승인 종류, 거래/경합"
+    },
+    {
+      "symbol": "PgExecution._claim/_run_goal",
+      "code": "C11",
+      "observed": "접근/계정, 행 잠금·claim ID·UNKNOWN 선기록, permit/execute, 예외 UNKNOWN",
+      "required": "정확 목표·현재 권한, 외부 범위 준수·불명 후 재실행 금지",
+      "remaining": "장애/권한 경쟁·중복 worker·부수효과"
+    },
+    {
+      "symbol": "PgResult.judge/_commit",
+      "code": "C16",
+      "observed": "VERIFYING/UNKNOWN 재판정, intent/state/frozen/attempt records, 상태 재검증 및 반영/history",
+      "required": "정확 시도와 증거 귀속, 확인 반영만, 불명/실패/전달 실패 구별",
+      "remaining": "모든 플랫폼 목표/증거 의미·경합"
+    }
+  ],
+  "gaps": [
+    [
+      "G01",
+      "Google SSO 및 계정",
+      "PG는 개발 owner; Google SSO 및 계정 관리 활성 구현 미입증"
+    ],
+    [
+      "G02",
+      "AE 정책",
+      "원격 MOCK 구현 존재; 로컬 실행·보존/전달 승인 등 신규 정책 검증 필요"
+    ],
+    [
+      "G03",
+      "플랫폼·업무 범위",
+      "크몽 MOCK REGISTER 제한, 숨고 MOCK 단계 존재; 7개 실제 지원 및 갱신/삭제 입증 아님"
+    ],
+    [
+      "G04",
+      "기록/반영/오류",
+      "현재 PG 상태/기록과 최신 Q·D11 의미 대조 필요"
+    ],
+    [
+      "G05",
+      "의견 접수",
+      "검토 함수에 없음; 전수 확인 전 미구현 확정 금지"
+    ],
+    [
+      "G06",
+      "서비스 가치",
+      "기능/코드 존재≠정확·안전한 목표 달성 및 순 부담 실측"
+    ]
+  ],
+  "validation": {
+    "checks": [
+      {
+        "id": "F_COVERAGE",
+        "pass": true
+      },
+      {
+        "id": "Q_COVERAGE",
+        "pass": true
+      },
+      {
+        "id": "W_VALID",
+        "pass": true
+      },
+      {
+        "id": "W_COVERAGE",
+        "pass": true
+      },
+      {
+        "id": "CODE_REF_VALID",
+        "pass": true
+      },
+      {
+        "id": "CODE_PIN_FORMAT",
+        "pass": true
+      },
+      {
+        "id": "CONTRACT_NONEMPTY",
+        "pass": true
+      }
+    ],
+    "counts": {
+      "features": 29,
+      "requests": 39,
+      "actions": 55,
+      "responsibilities": 10,
+      "code_files": 23,
+      "criteria": 7,
+      "passed": 7,
+      "total": 7
+    },
+    "limits": "정적 참조/커버리지/해시 형식 검사. 코드 함수 및 일부 본문 확인. 전체 호출 그래프/함수 계약, 실제 실행·원자성/경합·오류·가치 검증 미실행. 처음 해시 문자열 전사 오류 발견, C14 원본 재조회 후 수정; 실제 Git 소스 문제 아님."
+  },
+  "next": [
+    "기존 PG 등록 수직 경로부터 Q33 목표·범위·권한을 실제 함수별 입출력·상태·효과·관찰 계약으로 투영.",
+    "Q별 실제 경로 전수 검증, 누락/과잉/설계 차이 도출. 호출·데이터 의존·상태 전이 그래프 분리.",
+    "관찰 가능한 실패/불명·범위 위반과 대응 책임 도출. 재사용/보완/새 기능/보류 판단 후 DB 필요성 도출."
+  ]
+}
