@@ -195,14 +195,14 @@ class SkyvernLiveAdapter:
     async def click_submit_once(self):
         # The final submission is a human action: the program never clicks it, so an automated
         # agent cannot submit by mistake. The prompt only records that the person clicked once.
-        answer = input("브라우저에서 직접 최종 '제출하기' 버튼을 한 번만 누른 뒤 '클릭함' 입력 (누르지 않았으면 다른 값): ")
+        answer = ask("브라우저에서 직접 최종 '제출하기' 버튼을 한 번만 누른 뒤 '클릭함' 입력 (누르지 않았으면 다른 값): ")
         if answer.strip() != "클릭함":
             raise RuntimeError("최종 제출을 누르지 않았습니다.")
 
     async def check_receipt(self):
         # A browser click or Skyvern completion is never evidence of acceptance. R05: draft listings
         # also appear in the '승인 전' tab, so that tab alone does not prove a review submission.
-        answer = input("크몽 서비스 관리 화면에서 이 공고의 상태가 '심사중'(임시저장 아님)인지 직접 확인했나요? "
+        answer = ask("크몽 서비스 관리 화면에서 이 공고의 상태가 '심사중'(임시저장 아님)인지 직접 확인했나요? "
                        "'승인 전' 탭에 보이는 것만으로는 부족합니다. 확인했으면 '심사중 확인' 입력: ")
         return answer.strip() == "심사중 확인"
 
@@ -265,6 +265,49 @@ async def wait_for_edit_tab(pw_page, timeout_s=900, poll_s=1.0, tabs_of=None, ta
     return None
 
 
+def ask(prompt):
+    """input() whose question is printed on its own line first, so it shows even when output goes through Tee-Object."""
+    print(prompt.rstrip(), flush=True)
+    return input("> ")
+
+
+def explain_failure(exc):
+    """A Korean, actionable message for an error raised while Skyvern drives the page."""
+    text = f"{type(exc).__name__}: {exc}"
+    low = text.lower()
+    if "expired" in low or "invalid_api_key" in low or "incorrect api key" in low or "401" in low             or "authenticationerror" in low:
+        return ("AI 키 문제입니다. OpenAI/Anthropic 키가 만료됐거나 올바르지 않습니다. 새 키를 만들어 "
+                "~/.env의 OPENAI_API_KEY(또는 ANTHROPIC_API_KEY)를 바꾼 뒤 다시 실행하세요.")
+    if "insufficient_quota" in low or "billing" in low or "429" in low or "ratelimit" in low:
+        return "AI 사용량이나 결제 한도 문제입니다. AI 서비스의 결제 수단·크레딧·사용 한도를 확인한 뒤 다시 실행하세요."
+    if "timeout" in low or "connecterror" in low or "connection" in low:
+        return "네트워크 또는 응답 지연 문제입니다. 인터넷 연결을 확인하고 다시 실행하세요."
+    return f"자동 입력 중 오류가 났습니다({text[:200]}). 화면과 data/fill_run.log를 확인하세요."
+
+
+def check_llm_key(settings, get=None):
+    """Ask the AI provider whether the key works before opening the browser, so an expired key fails before login."""
+    if get is None:
+        import httpx
+        get = lambda url, headers: httpx.get(url, headers=headers, timeout=20)  # noqa: E731
+    if settings.get("ENABLE_OPENAI"):
+        url, headers = "https://api.openai.com/v1/models", {"Authorization": f"Bearer {settings['OPENAI_API_KEY']}"}
+    else:
+        url, headers = "https://api.anthropic.com/v1/models", {"x-api-key": settings["ANTHROPIC_API_KEY"],
+                                                             "anthropic-version": "2023-06-01"}
+    try:
+        response = get(url, headers)
+    except Exception as exc:
+        raise RuntimeError(explain_failure(exc)) from None
+    if response.status_code in (401, 403):
+        raise RuntimeError(explain_failure(Exception(f"401 {response.text[:200]}")))
+    if response.status_code == 429:
+        raise RuntimeError(explain_failure(Exception("429 rate limit / quota")))
+    if response.status_code >= 400:
+        raise RuntimeError(f"AI 서비스가 키 확인 요청을 거절했습니다(HTTP {response.status_code}).")
+    print("AI 키 확인 완료.")
+
+
 SKYVERN_DB = Path(__file__).resolve().parent / "data" / "skyvern.db"
 LLM_PROVIDERS = {"ANTHROPIC_": ("ENABLE_ANTHROPIC", "ANTHROPIC_API_KEY"), "OPENAI_": ("ENABLE_OPENAI", "OPENAI_API_KEY")}
 
@@ -320,6 +363,7 @@ async def run(args):
     from dotenv import dotenv_values
     env = {**dotenv_values(Path.home() / ".env"), **os.environ}
     settings = skyvern_settings(env)
+    check_llm_key(settings)
     # Skyvern registers its LLM models when it is first imported, from the environment, so the provider switch and
     # key must be in os.environ before the import; passing them only as settings leaves the model unregistered.
     os.environ.update({k: ("true" if v is True else str(v)) for k, v in settings.items() if k != "DATABASE_STRING"})
@@ -333,7 +377,7 @@ async def run(args):
         tab = await wait_for_edit_tab(page.page)
         if tab is None:
             # The edit page never appeared in this browser. Go there in this window instead.
-            typed = input("이 브라우저에서 편집 화면을 찾지 못했습니다. 크몽 공고 편집 주소"
+            typed = ask("이 브라우저에서 편집 화면을 찾지 못했습니다. 크몽 공고 편집 주소"
                           "(https://kmong.com/my-gigs/edit/번호...)를 붙여넣고 Enter: ").strip()
             if not listing_id(typed):
                 raise RuntimeError(f"크몽 공고 편집 주소가 아닙니다: {typed}") from None
@@ -354,31 +398,39 @@ async def run(args):
         guard = WriteGuard(listing_id(page.url))
         await guard.install(page.page.context, page.page)  # from here every save/submit request is aborted until unlock
         print("상품", guard.pinned_id, "고정, 저장·변경 요청 차단을 시작했습니다.")
-        account = input("현재 화면의 계정 표시명을 입력하세요: ").strip()
+        account = ask("현재 화면의 계정 표시명을 입력하세요: ").strip()
         if account != data["expected_account"]:
             raise RuntimeError("승인된 계정과 현재 계정이 다릅니다.")
-        category = input("현재 화면에 '취미 레슨 > 보컬·랩 레슨 > 랩 레슨'이 표시되면 동일 문구를 입력하세요: ").strip()
+        category = ask("현재 화면에 '취미 레슨 > 보컬·랩 레슨 > 랩 레슨'이 표시되면 동일 문구를 입력하세요: ").strip()
         if category != "취미 레슨 > 보컬·랩 레슨 > 랩 레슨":
             raise RuntimeError("승인된 카테고리와 다릅니다.")
         adapter = SkyvernLiveAdapter(page, guard)
-        await adapter.fill_and_review(data, image_path)
+        try:
+            await adapter.fill_and_review(data, image_path)
+        except RuntimeError:
+            raise
+        except Exception as exc:
+            message = explain_failure(exc)
+            print("오류:", message, flush=True)
+            ask("브라우저 화면을 확인한 뒤 Enter를 누르면 닫힙니다(저장·제출 요청은 차단 중이었습니다).")
+            raise RuntimeError(message) from None
         guard.check()
         print("차단한 저장·변경 요청:", len(guard.blocked), "건", guard.blocked[:10])
         if args.command == "fill":
-            input("검토 후 Enter를 누르면 브라우저가 닫힙니다. 저장·제출 요청은 모두 차단했습니다: ")
+            ask("검토 후 Enter를 누르면 브라우저가 닫힙니다. 저장·제출 요청은 모두 차단했습니다: ")
             return
-        review = input("계정 소유자가 모든 필드·선택값·가격을 화면에서 대조했고 오류가 없으면 '화면 확인' 입력: ")
+        review = ask("계정 소유자가 모든 필드·선택값·가격을 화면에서 대조했고 오류가 없으면 '화면 확인' 입력: ")
         if review != "화면 확인":
             raise RuntimeError("화면 대조가 완료되지 않아 제출을 중단했습니다.")
         guard.unlock()
         print("차단을 해제했습니다. 이제부터의 저장·제출은 계정 소유자의 직접 조작입니다.")
-        image = input(f"계정 소유자가 대표 이미지 {image_path.name}을(를) 직접 첨부하고 썸네일을 확인했으면 '이미지 확인' 입력: ")
+        image = ask(f"계정 소유자가 대표 이미지 {image_path.name}을(를) 직접 첨부하고 썸네일을 확인했으면 '이미지 확인' 입력: ")
         if image.strip() != "이미지 확인":
             raise RuntimeError("대표 이미지 확인이 완료되지 않아 제출을 중단했습니다.")
         guard.check()
-        confirmation = input("이 공고를 지금 심사 접수하려면 '제출 " + token[:12] + "' 입력: ")
+        confirmation = ask("이 공고를 지금 심사 접수하려면 '제출 " + token[:12] + "' 입력: ")
         print("결과:", await verified_submit(adapter, data, image_path, confirmation, journal))
-        input("상태 확인 후 Enter를 누르면 브라우저가 닫힙니다: ")
+        ask("상태 확인 후 Enter를 누르면 브라우저가 닫힙니다: ")
     finally:
         await client.aclose()
 

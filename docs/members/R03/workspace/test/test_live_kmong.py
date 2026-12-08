@@ -244,3 +244,42 @@ def test_wait_for_edit_tab_times_out_without_an_edit_page():
     async def none(_):
         return []
     assert asyncio.run(wait_for_edit_tab(None, timeout_s=0.05, poll_s=0.01, tabs_of=lambda _: [Tab()], targets_of=none)) is None
+
+
+def test_explain_failure_names_the_ai_key_problem():
+    from live_kmong import explain_failure
+    expired = Exception("litellm.BadRequestError: OpenAIException - Your API key has expired. Create a new API key")
+    assert explain_failure(expired).startswith("AI 키 문제")
+    assert explain_failure(Exception("Error code: 429 insufficient_quota")).startswith("AI 사용량")
+    assert explain_failure(TimeoutError("timed out")).startswith("네트워크")
+    assert explain_failure(ValueError("something else")).startswith("자동 입력 중 오류")
+
+
+def test_check_llm_key_stops_before_the_browser_on_an_expired_key():
+    from live_kmong import check_llm_key
+
+    class R:
+        def __init__(self, code):
+            self.status_code, self.text = code, '{"error": {"message": "Your API key has expired."}}'
+
+    calls = []
+    settings = {"ENABLE_OPENAI": True, "OPENAI_API_KEY": "sk-test"}
+    check_llm_key(settings, get=lambda url, headers: calls.append((url, headers)) or R(200))
+    assert calls[0][0] == "https://api.openai.com/v1/models" and calls[0][1]["Authorization"] == "Bearer sk-test"
+    for code, start in ((401, "AI 키 문제"), (429, "AI 사용량")):
+        try:
+            check_llm_key(settings, get=lambda url, headers: R(code))
+        except RuntimeError as exc:
+            assert str(exc).startswith(start)
+        else:
+            assert False
+    anthropic = []
+    check_llm_key({"ENABLE_ANTHROPIC": True, "ANTHROPIC_API_KEY": "a"}, get=lambda u, h: anthropic.append(h) or R(200))
+    assert anthropic[0]["x-api-key"] == "a"
+
+
+def test_ask_prints_the_question_on_its_own_line(monkeypatch, capsys):
+    from live_kmong import ask
+    monkeypatch.setattr("builtins.input", lambda prompt="": "제이슨옥")
+    assert ask("현재 화면의 계정 표시명을 입력하세요: ") == "제이슨옥"
+    assert capsys.readouterr().out == "현재 화면의 계정 표시명을 입력하세요:\n"
