@@ -4,7 +4,7 @@
 ## 1. 의도와 적용 경계
 상태를 최대한 줄여 복잡성과 상태 사이 결합을 낮추고 안정성·복구 가능성을 높인다. 요청은 이전 서버 실행 문맥 없이 처리할 수 있게 하며 반드시 필요한 업무 데이터·인증·효과 보호·복구 근거만 유지한다. 사용자 입력/승인 시점에서 개별 작업을 실제 종료한다. 이 원칙은 API, 논리 책임, 데이터, 실행환경, 오류 대응 전체에 적용한다.
 
-**단일 유효 검토 기준:** 이 README + [SS01~11 정책 및 39 Q/55 W 대조](stateless-design-v01.json) + [공통 정책 v03](effective-policy-v03.json) + [구현 순서 및 남은 작업](implementation-order-v01.json) + [IO v03](io-binding-v03.json) + [schema v03](integrated-schema-v03.json) + [DB28 물리 후보](db28-candidate.sql). [이전 통합 검토본](https://github.com/ik-e/chaja-you/blob/a7c730698212716a0069e37b7930313954e7204c/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/README.md)의 고정 main/RB03/A6/제품 및 보호 조건은 명시 대체 범위 외 유지. 이전 v01/v02 정책·schema·guard·crosswalk·검증 파일은 판단/시험 이력; SS01~11 및 구현 순서 결정과 충돌하면 새 기준 우선. 별도 활성 기준 아님. 기존 main, 공용 기준, 실제 제품, 실행 권한은 변경하지 않는다.
+**단일 유효 검토 기준:** 이 README + [SS01~11 정책 및 39 Q/55 W 대조](stateless-design-v01.json) + [공통 정책 v04](effective-policy-v04.json) + [구현 순서 및 남은 작업](implementation-order-v01.json) + [IO v04](io-binding-v04.json) + [schema v04](integrated-schema-v04.json) + [DB28 물리 후보 v02](db28-candidate-v02.sql). [이전 통합 검토본](https://github.com/ik-e/chaja-you/blob/a7c730698212716a0069e37b7930313954e7204c/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/README.md)의 고정 main/RB03/A6/제품 및 보호 조건은 명시 대체 범위 외 유지. 이전 v01/v02 정책·schema·guard·crosswalk·검증 파일은 판단/시험 이력; SS01~11, 구현 순서, LR01~05 보완 결정과 충돌하면 새 기준 우선. 별도 활성 기준 아님. 기존 main, 공용 기준, 실제 제품, 실행 권한은 변경하지 않는다.
 
 | 변경 | 현재 방향 |
 |---|---|
@@ -12,6 +12,7 @@
 | DLT04/05 | 필요한 REQUEST/START/END, 3본, 서버 접수 순서 일반 저장. 범용 키 필수 폐기 후보 |
 | DLT06 | 정확 목표 partition, 인증 전달/폐기, 안전 정수/기록 guard 유지. 범용 키 조건만 대체 |
 | DLT07 | SS01~11: 독립 작업 종료, 상태 최소화, 필요한 기존 식별자/선택 참조, 논리 작업 처리 및 현재 상태 기반 외부 목표 확인 |
+| DLT08 | LR01~05: 마지막 저장본 명시 삭제는 레슨 만료, 기존 lesson UUID, 준비 END/후속 요청, 정확 writer/인증 저장 계약 보완 |
 
 ### 구현 우선순위 변경 (R01)
 
@@ -41,36 +42,44 @@ flowchart TD
 
 보완/승인/로그인 안내의 종료와 최종 등록 목표 완료는 다르다. WAIT record type 또는 사용자 응답 대기 큐 없음. 후속 입력/승인은 새 요청이며, 필요한 경우 정확한 준비/조건 ref 및 자료를 전달·검증한다. 실제 인증 challenge/브라우저 자원과 수락된 비동기 작업은 필요한 수명만 유지. 처리량 제한은 사용자/기능/전체/플랫폼 비용과 실제 근거로 정의, 단일 수치 강제 없음.
 
+### R1 보완 (사용자 승인 반영)
+
+[판단 근거·F01~F08 처분](repair-decisions-v01.json) · [writer/트랜잭션 계약](writer-contract-v01.json) · [서버 인증 저장 계약](retained-auth-contract-v01.json) · [40 route 변경 후보](api-transition-v02.json). 이전 [R1 검증](r1-verification-v01.json)은 고정 실패 이력이며 덮어쓰지 않는다.
+
+- 레슨 행에는 적어도 하나의 본이 존재해야 한다. 명시 삭제가 마지막 본을 제거하는 경우 본 데이터는 물리적으로 남기고 기존 retired_at만 갱신한다. 다른 본이 있으면 지정 본/관계만 제거. 활성 조회·수정에서 만료 레슨 제외, 후행 저장으로 부활 금지. 마지막 본 만료 결과는 사용자에게 명시, 실제 영향/보호 참조 확인. 외부 삭제나 조회 실패 자체는 자동 레슨 만료가 아님.
+- 레슨 식별은 기존 UUID 재사용. 별도 creation_ref 제거. 사용자 신규 작성 화면이 UUID를 보유하되 첫 유효 저장 이전 DB 행 없음. CREATE는 기존 레슨 덮어쓰기 금지; UPDATE 명시.
+- 준비 결과 한 번 보존하고 후속 요청과 승인에는 해당 END ID/선택 항목만 전달. 사용자 대기 실행 상태 없음. 구체 입력/프리뷰/자료/권한 재검증. 외부 인증은 private store 참조, 실제 보존/복원/폐기 증거 구별.
+
 ## 3. 데이터 / 물리 후보
-4개 관리 대상 유지. 물리 4/28은 검증 후보이지 목표 수 아님. [DB28 SQL](db28-candidate.sql) 미실행, 기존 제품 UUID/DB/HTTP wire는 호환 검증 전 유지.
+4개 관리 대상 유지. 물리 4/28은 검증 후보이지 목표 수 아님. [DB28 SQL v02](db28-candidate-v02.sql) 미실행, 기존 제품 UUID/DB/HTTP wire는 호환 검증 전 유지.
 
 | 대상 | 컬럼 후보 | 의미 |
 |---|---|---|
 | accounts (6) | id, google_sub, settings, created_at, updated_at, retired_at | verified Google subject 및 설정. 외부 인증은 별도 저장, settings에는 필요한 정확 비밀 아닌 위치 ref. 공개 view는 위치 범주 등 최소 projection |
 | lessons (9) | id, account_id, draft, latest, applied, materials, created_at, updated_at, retired_at | 독립 3본, 자료 ID/location/filename/media_type/size_bytes 우선; 필요한 범위만, 승인 자료 동일성 보호. APPLIED 확인 시점의 target/content/record, 실제 현재 식별은 인증 및 재확인 |
 | platforms (6) | id, name, is_supported, homepage_url, created_at, updated_at | 기존 지원/규칙 분리 |
-| operations (7) | id, account_id, type, operation, record_refs, result, created_at | REQUEST/START/END, 필요 사실 및 참조, 요청·승인·작업·결과. request_key 제거 후보. 조건부 특정 생성 참조는 operation 내부에만 |
+| operations (7) | id, account_id, type, operation, record_refs, result, created_at | REQUEST/START/END, 필요 사실 및 참조, 요청·승인·작업·결과. request_key 제거 후보. 별도 생성 참조 없이 lesson UUID 활용 |
 
 - operations.account_id NOT NULL. 계정 생성 전 인증은 자체 인증 문맥; 비계정 오류 별도 비민감 로그 가능. 참조로 원 요청을 추적, 사용자에게 전체 내부 참조 불필요. 정확 owner/type/definition/scope/cause 및 END→START 1:1, append-only writer; 실제 role 및 DB guard 검증 필요.
-- 신규 정수 ID 범위 1..9007199254740991 DDL/JSON; 기존 UUID/provider IDs 유지. DB/API migration gate.
+- 레슨은 기존 UUID 유지(작성 화면에서 생성, 최초 유효 저장에만 행 생성). accounts/operations 신규 정수 ID 범위 1..9007199254740991 후보; 기존 UUID/provider IDs 및 이관 보호. DB/API migration gate.
 - 새로운 저장 상태 추가 전 기존 데이터/현재 확인/요청 입력/일시 문맥으로 해결 가능한지 판단. 비결정적 준비값 및 승인 snapshot은 재현 불가할 때 필요한 만큼 한 번 저장. 영속 수락 유실 방지, 실제 외부 효과 전 최소 durable 보호는 제거 금지.
 
 ## 4. 요청/입출력/중복 보호
-[IO v03](io-binding-v03.json) 및 [schema v03](integrated-schema-v03.json): 37 입력 후보 및 Q06/Q39 HOLD. 기존 145 정의의 안전 의미 상속, 선택적 첫 생성 식별, 저장/공개 인증 위치 분리, preparation continuation 후보. 최종 wire/전체 JSON Schema 검증 아님.
+[IO v04](io-binding-v04.json) 및 [schema v04](integrated-schema-v04.json): 37 입력 후보 및 Q06/Q39 HOLD. 기존 유효 의미 상속, lesson UUID, 저장/공개 인증 위치 분리, PREPARE END/typed correction/approval ref 및 START/END dispatch 후보. 최종 wire/전체 JSON Schema 검증 아님.
 
 | 기능 | 식별·처리 |
 |---|---|
 | 계정 CRUD | verified subject/계정·연결 ID, 현재 상태 |
-| 신규 레슨 | 내용 같아도 별개 생성 의도 가능. 선택적 creation_ref (Q10/Q11) 후보: owner+ref 정확 의도 비교 및 단일 생성, 같은 ref 다른 의미 충돌. 응답 유실 ref 없으면 기존 결과 확인 후 새 생성 결정 |
+| 신규 레슨 | 클라이언트 생성 lesson UUID. 같은 owner/UUID와 현재 지정 본·내용 일치 시 무변경, 다르거나 만료면 CREATE 충돌; 명시 UPDATE만. 서로 다른 UUID는 동일 내용이어도 별개. |
 | 기존 저장 | lesson ID+본, 유효 요청의 서버 접수 순서, 동일 현재 내용 무변경 가능. 기존 기록 조회는 새 저장 아님. 오래된 편집 기준 자체로 거절하지 않음 |
-| 준비/결정 | 필요한 입력·검증 가능한 preparation/condition ref 또는 기존 operation ID. 사용자 응답 시 새 요청, 승인값 일치·권한·자료 확인 |
+| 준비/결정 | Q28 PREPARE END의 정확 필요한 결과 1회 보존; Q29 이전 END ID + typed corrections, Q27 정확 READY item indices와 결정, 승인값/권한/자료 현재 검증. |
 | 외부 변경 | 정확 승인/목표, 외부 현재 상태 확인. 이미 달성 시 무변경; 명확 미충족+권한/지원/이전 효과 안전 확인 시만 실행. 애매한 대상/심사중/결과 불명 추가 쓰기 차단 |
 | 조회 | 기존 ID/필요 관측으로 반복 허용, 용량 제한 적용 |
 
 실제 수행 전 동일 충돌 범위 직렬화·단일 실행권, 정확 수락/START 보호를 durable commit하고 DB tx 밖 I/O. 실행 도중 장애 또는 응답 유실로 효과 가능성이 남으면 신규 동일 효과 금지. 과거 결과와 현재 외부 상태·실제 인과 구별. 정확 대상 이미 삭제인지 검증 불가 시 성공 단정 금지. 자동 재시도 0, 자동 모니터링 HOLD. 범용 key/receipt replay store 강제 없음, 필요 기록과 기능별 식별 보호는 유지. 기존 wire compatibility adapter는 전환 검증 전 보존.
 
 ## 5. API와 구현 적용 경계
-기존 RB03 40 route 처분은 [이전 통합 §6](https://github.com/ik-e/chaja-you/blob/a7c730698212716a0069e37b7930313954e7204c/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/README.md#6-기존-api-및-구현-유지변경-범위)에서 상속하되, 공통 mutation key/receipt 요구와 대기 상태 wire는 새 원칙에 따라 영향을 받는 route별 재평가. 기존 A15/W05/W06은 기록·현재 결과 조회 의미 유지 후보, 기존 per-kind key wire는 호환 어댑터/전환 결정 전 제거하지 않음. W01/W02 준비/보완·W03 인증·W04 수락의 실제 독립 종료 및 continuation 확인 필요. 구현 변경·새 endpoint·migration 확정 아님. 기존 349 actions/176 flows/99 legacy work의 유효 의미 유지.
+기존 RB03 40 route 처분은 [이전 통합 §6](https://github.com/ik-e/chaja-you/blob/a7c730698212716a0069e37b7930313954e7204c/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/README.md#6-기존-api-및-구현-유지변경-범위)에서 상속하되, 공통 mutation key/receipt 요구와 대기 상태 wire는 새 원칙에 따라 영향을 받는 route별 재평가. 기존 A15/W05/W06은 기록·현재 결과 조회 의미 유지 후보, 기존 per-kind key wire는 호환 어댑터/전환 결정 전 제거하지 않음. W01/W02 준비/보완·W03 인증·W04 수락의 실제 독립 종료 및 continuation 확인 필요. 구현 변경·새 endpoint·migration 확정 아님. 기존 349 actions/176 flows/99 legacy work의 유효 의미 유지(명시 변경만 대체). 구체 API 후보는 api-transition-v02.json; 최종 HTTP DTO/공용 wire 채택은 미완료.
 
 ## 6. 검증과 다음 gate
-[SS 검증/분류](stateless-design-v01.json)에서 39 Q 및 55 W ID 전수 1차 분류, 중복/누락 검사, DDL 컬럼 6/9/6/7, schema local ref 확인. S01~S16 반례 시험 계획; 실제 수행 아님. 기존 257 분기·349 action 전체 의미 검증, PG14 SQL/transaction/권한/접수순서/실행 fence, 전체 JSON Schema/7플랫폼 매핑, 기존 HTTP migration, 기존 22 product gate 및 UI/브라우저 회귀는 OPEN. 이전 합성 PASS는 이전 snapshot 한정. 제품/신규 Google·local·retained/실제 외부 실행 미활성 경계 유지. 정책 및 구현 순서는 R01 방향 승인, 구체 optional creation_ref/index·stored location/continuation·큐 구현은 작성자 후보이며 실제 검증 후 채택.
+[SS 검증/분류](stateless-design-v01.json)에서 39 Q 및 55 W ID 전수 1차 분류, 중복/누락 검사, DDL 컬럼 6/9/6/7, schema local ref 확인. S01~S16 원래 반례 시험 계획; LR01~05 수정 후 별도 재검증. 실제 PG14 수행 아님. 기존 257 분기·349 action 전체 의미 검증, PG14 SQL/transaction/권한/접수순서/실행 fence, 전체 JSON Schema/7플랫폼 매핑, 기존 HTTP migration, 기존 22 product gate 및 UI/브라우저 회귀는 OPEN. 이전 합성 PASS는 이전 snapshot 한정. 제품/신규 Google·local·retained/실제 외부 실행 미활성 경계 유지. 정책 및 구현 순서는 R01 방향 승인, 구체 UUID·stored location/continuation·큐 구현은 작성자 후보이며 실제 검증 후 채택.

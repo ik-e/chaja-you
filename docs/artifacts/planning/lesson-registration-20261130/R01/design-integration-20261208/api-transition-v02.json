@@ -1,0 +1,1842 @@
+{
+  "id": "R01-API-TRANSITION-20261208-02",
+  "status": "ROUTE_AND_DOMAIN_BINDING_CANDIDATE_WIRE_RUNTIME_OPEN",
+  "source": {
+    "ref": "78767cbf2a8b97e32e9cf4e9e98810585898c970",
+    "audit_blob": "9bca438e015b940dd3bb2fb7b72f8a6d07cd9280",
+    "legacy_ref": "d81081486b7f14b277c367d5b1fdac882022b247",
+    "legacy_blob": "69d749e6a46e54244c3461a6e1d8306b81df94b1"
+  },
+  "rule": "Existing v1 remains unchanged until affected client/server migration; proposed v2 only where contracts differ, not 40 new independent implementations. Paths/methods are author technical candidate, not adopted. Domain input schemas and internal result schemas are not automatically public wire; explicit projection and redaction required. Exact guards from RB03 retained except approved key/stale/wait/empty-active changes. No raw internal END or secret-store ref to client.",
+  "routes": [
+    {
+      "id": "W01",
+      "method": "POST",
+      "path": "/v1/works",
+      "old_input": "WorkCreate",
+      "old_output": "WorkCommandView",
+      "input_required_refs": [
+        {
+          "definition": "WorkCreate",
+          "required": [
+            "request_key"
+          ]
+        }
+      ],
+      "output_required_refs": [
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        }
+      ],
+      "transaction": "TX02A",
+      "disposition": "CHANGE",
+      "required_delta": "준비 요청 및 결과 종료. 기존 WorkCreate request_key 필수 제거 후보, 원래 WorkView compatibility.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "POST",
+        "path": "/v2/preparations",
+        "domain_input": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Q28Input"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "PreparationContinuation"
+          }
+        ],
+        "adapter_rule": "Prepare selected goals, return independent terminal prep. Existing W01 read/selection variants remain v1 adapter until exact Q31/Q32/Q38 mapping; no unsupported goal activation.",
+        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+      }
+    },
+    {
+      "id": "W02",
+      "method": "PATCH",
+      "path": "/v1/works/{work_id}",
+      "old_input": "WorkEdit",
+      "old_output": "WorkCommandView",
+      "input_required_refs": [
+        {
+          "definition": "WorkEdit",
+          "required": [
+            "expected_selection_change_no",
+            "request_key"
+          ]
+        }
+      ],
+      "output_required_refs": [
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        }
+      ],
+      "transaction": "TX02A",
+      "disposition": "CHANGE",
+      "required_delta": "후속 입력/새 준비; exact basis 보호 유지, 단일 persistent PREPARING worker 아님.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "POST",
+        "path": "/v2/preparations/{preparation_end_id}/reprepare",
+        "domain_input": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Q29Input"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "PreparationContinuation"
+          }
+        ],
+        "adapter_rule": "Path and body ID agree; typed corrections; no in-place waiting work edit.",
+        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+      }
+    },
+    {
+      "id": "W03",
+      "method": "POST",
+      "path": "/v1/access-contexts/authentication",
+      "old_input": "AuthRequest",
+      "old_output": "AuthResponse",
+      "input_required_refs": [
+        {
+          "definition": "AuthRequest",
+          "required": [
+            "request_key"
+          ]
+        },
+        {
+          "definition": "AuthScope",
+          "required": [
+            "expected_selection_change_no"
+          ]
+        },
+        {
+          "definition": "AuthRequest",
+          "required": [
+            "request_key"
+          ]
+        }
+      ],
+      "output_required_refs": [
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        }
+      ],
+      "transaction": "TX03A",
+      "disposition": "CHANGE",
+      "required_delta": "임시 원격 auth 기존 OPEN/FINISH/REFRESH/CLOSE/STATUS 유지; 보존 동의/복원/철회 타입 추가 검증, 범용 key 의무 대체.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "POST",
+        "path": "/v2/external-auth",
+        "domain_input": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Q22Input"
+          },
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Q23Input"
+          },
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Q24Input"
+          },
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Q25Input"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "RB03 exchange-v03.json",
+            "definition": "AuthResponse"
+          }
+        ],
+        "adapter_rule": "Exact OPEN/FINISH/REFRESH/CLOSE/STATUS existing variants preserved; retained preserve/restore/withdraw result contract separate below; public response never private locator.",
+        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+      }
+    },
+    {
+      "id": "W04",
+      "method": "POST",
+      "path": "/v1/works/{work_id}/acceptance",
+      "old_input": "AcceptRequest",
+      "old_output": "AcceptanceResult",
+      "input_required_refs": [
+        {
+          "definition": "AcceptRequest",
+          "required": [
+            "expected_selection_change_no",
+            "request_key"
+          ]
+        }
+      ],
+      "output_required_refs": [
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        }
+      ],
+      "transaction": "TX02B",
+      "disposition": "CHANGE",
+      "required_delta": "정확 준비/승인+goal, 원자 수락/단일 수행권; no mandatory generic key, exact partition.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "POST",
+        "path": "/v2/preparations/{preparation_end_id}/acceptance",
+        "domain_input": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Q27Input"
+          },
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Q33Input"
+          },
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Q34Input"
+          },
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Q35Input"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "AcceptanceEnd"
+          }
+        ],
+        "adapter_rule": "One explicit user approval may compose Q27 then goal acceptance; server resolves approval refs, exact partition. Q34/Q35 HOLD in new path; path id must match immutable prep. See approval acceptance composite below.",
+        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+      }
+    },
+    {
+      "id": "W05",
+      "method": "GET",
+      "path": "/v1/works/{work_id}",
+      "old_input": "WorkDetailQuery",
+      "old_output": "WorkView",
+      "input_required_refs": [],
+      "output_required_refs": [],
+      "transaction": "read",
+      "disposition": "PROJECTION",
+      "required_delta": "work/record ref 기존 경로 유지 후보, 실제 실행 대기와 사용자 행동 필요 결과 구별.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "GET",
+        "path": "/v2/operations/{record_id}",
+        "domain_input": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Q36Input"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "RB03 exchange-v03.json",
+            "definition": "WorkView"
+          }
+        ],
+        "adapter_rule": "Derive current progress and exact original result; no raw causal graph; old WorkView adapter only while v1 retained.",
+        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+      }
+    },
+    {
+      "id": "W06",
+      "method": "GET",
+      "path": "/v1/works",
+      "old_input": "WorkPageQuery",
+      "old_output": "WorkPage",
+      "input_required_refs": [],
+      "output_required_refs": [],
+      "transaction": "read",
+      "disposition": "PROJECTION",
+      "required_delta": "목록/필터 기존 목적 유지, PREPARING 등 표현 검토.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "GET",
+        "path": "/v2/operations",
+        "domain_input": [],
+        "domain_result": [
+          {
+            "source": "RB03 exchange-v03.json",
+            "definition": "WorkPage"
+          }
+        ],
+        "adapter_rule": "Owner-scoped list; actual execution pending vs ended with user condition distinct; new list projection still gate.",
+        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+      }
+    },
+    {
+      "id": "A01",
+      "method": "POST",
+      "path": "/v1/accounts",
+      "old_input": "SignupRequest",
+      "old_output": "AccountView",
+      "input_required_refs": [],
+      "output_required_refs": [],
+      "transaction": "TX01A",
+      "disposition": "REPLACE",
+      "required_delta": "Google OIDC 시작/콜백/최초 이용 조건, 기존 ID/PW 가입 대체. 정확 경로 미확정.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "GET",
+        "path": "/v2/auth/google/start",
+        "domain_input": [],
+        "domain_result": [],
+        "adapter_rule": "OIDC authorization start, server state/nonce/PKCE as required, allowed redirect, optional onboarding after callback. No pre-account row.",
+        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+      }
+    },
+    {
+      "id": "A02",
+      "method": "POST",
+      "path": "/v1/sessions",
+      "old_input": "LoginRequest",
+      "old_output": "OwnSessionView",
+      "input_required_refs": [],
+      "output_required_refs": [],
+      "transaction": "TX01A",
+      "disposition": "REPLACE",
+      "required_delta": "Google 검증 subject와 서비스 세션, 구체 경로 미확정.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "GET",
+        "path": "/v2/auth/google/callback",
+        "domain_input": [],
+        "domain_result": [],
+        "adapter_rule": "Validate exact callback code/state/issuer/audience/nonce/expiry; create session only for verified subject and satisfied onboarding; no email merge.",
+        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+      }
+    },
+    {
+      "id": "A03",
+      "method": "POST",
+      "path": "/v1/account-recovery",
+      "old_input": "RecoveryRequest",
+      "old_output": "RecoveryView",
+      "input_required_refs": [],
+      "output_required_refs": [],
+      "transaction": "TX01A",
+      "disposition": "REPLACE",
+      "required_delta": "자체 복구 대체; Google 재인증/계정 이관 조건, 구체 경로 미확정.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "GET",
+        "path": "/v2/auth/google/start?purpose=REAUTH",
+        "domain_input": [],
+        "domain_result": [],
+        "adapter_rule": "Reauth same subject; own ID/PW recovery replacement; existing identity migration/recovery/HOLD conditions separate.",
+        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+      }
+    },
+    {
+      "id": "A04",
+      "method": "DELETE",
+      "path": "/v1/sessions/current",
+      "old_input": "none",
+      "old_output": "204",
+      "input_required_refs": [],
+      "output_required_refs": [],
+      "transaction": "TX01A",
+      "disposition": "KEEP",
+      "required_delta": "서비스 세션 종료; 외부 보존 철회/업무 취소와 구분.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "DELETE",
+        "path": "/v1/sessions/current",
+        "domain_input": [
+          {
+            "source": "RB03 exchange-v03.json",
+            "definition": "none"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "RB03 exchange-v03.json",
+            "definition": "204"
+          }
+        ],
+        "adapter_rule": "Existing semantics and wire reusable; verify UUID/retired filtering and new authorization scope where applicable.",
+        "wire_status": "REUSE_VERIFY"
+      }
+    },
+    {
+      "id": "A05",
+      "method": "GET",
+      "path": "/v1/account",
+      "old_input": "none",
+      "old_output": "AccountView",
+      "input_required_refs": [],
+      "output_required_refs": [],
+      "transaction": "read",
+      "disposition": "PROJECTION",
+      "required_delta": "설정/서비스 계정 view, 비밀 아닌 위치 범주만 노출.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "GET",
+        "path": "/v2/account",
+        "domain_input": [],
+        "domain_result": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "AccountView"
+          }
+        ],
+        "adapter_rule": "Public settings projection, no private ref.",
+        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+      }
+    },
+    {
+      "id": "A06",
+      "method": "PATCH",
+      "path": "/v1/account",
+      "old_input": "SettingsPatch",
+      "old_output": "SettingsUpdateResult",
+      "input_required_refs": [
+        {
+          "definition": "SettingsPatch",
+          "required": [
+            "request_key"
+          ]
+        }
+      ],
+      "output_required_refs": [
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        }
+      ],
+      "transaction": "TX01A",
+      "disposition": "HOLD",
+      "required_delta": "Q06 설정 변경 미정; 기존 지원 범위 확대 금지.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "PATCH",
+        "path": "/v1/account",
+        "domain_input": [
+          {
+            "source": "RB03 exchange-v03.json",
+            "definition": "SettingsPatch"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "RB03 exchange-v03.json",
+            "definition": "SettingsUpdateResult"
+          }
+        ],
+        "adapter_rule": "HOLD unchanged",
+        "wire_status": "HOLD"
+      }
+    },
+    {
+      "id": "A07",
+      "method": "GET",
+      "path": "/v1/lessons",
+      "old_input": "LessonListQueryV10",
+      "old_output": "LessonListV10",
+      "input_required_refs": [],
+      "output_required_refs": [
+        {
+          "definition": "DraftSummary",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        }
+      ],
+      "transaction": "read",
+      "disposition": "PROJECTION",
+      "required_delta": "목록/빈 레슨, 기존 DraftSummary 세대/ID 필드 호환.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "GET",
+        "path": "/v2/lessons",
+        "domain_input": [],
+        "domain_result": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "LessonList"
+          }
+        ],
+        "adapter_rule": "Only active nonempty row; old pagination/filter preserved at adapter; exact new envelope pending.",
+        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+      }
+    },
+    {
+      "id": "A09",
+      "method": "GET",
+      "path": "/v1/lessons/{lesson_id}",
+      "old_input": "LessonDetailQuery",
+      "old_output": "LessonDetail",
+      "input_required_refs": [],
+      "output_required_refs": [],
+      "transaction": "read",
+      "disposition": "PROJECTION",
+      "required_delta": "3본과 자료/빈 레슨, 기존 응답 호환.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "GET",
+        "path": "/v2/lessons/{lesson_id}",
+        "domain_input": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Q13Input"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "LessonView"
+          }
+        ],
+        "adapter_rule": "Active only; retired never show retained last copy in ordinary editor.",
+        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+      }
+    },
+    {
+      "id": "A10",
+      "method": "GET",
+      "path": "/v1/lessons/{lesson_id}/draft",
+      "old_input": "A10Path",
+      "old_output": "DraftRead",
+      "input_required_refs": [],
+      "output_required_refs": [
+        {
+          "definition": "DraftRead",
+          "required": [
+            "base_revision",
+            "draft_generation",
+            "edit_id",
+            "save_token"
+          ]
+        }
+      ],
+      "transaction": "read",
+      "disposition": "PROJECTION",
+      "required_delta": "DraftRead token/generation/basis 의존 제거 후보; wire adapter.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "GET",
+        "path": "/v2/lessons/{lesson_id}/draft",
+        "domain_input": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Q13Input"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "LessonView"
+          }
+        ],
+        "adapter_rule": "DRAFT projection only via adapter; no required save_token/generation. Other copies not overwritten.",
+        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+      }
+    },
+    {
+      "id": "A11",
+      "method": "PUT",
+      "path": "/v1/lessons/{lesson_id}/draft",
+      "old_input": "DraftSave",
+      "old_output": "DraftSaveResult",
+      "input_required_refs": [
+        {
+          "definition": "DraftSave",
+          "required": [
+            "base_revision",
+            "draft_generation",
+            "edit_id",
+            "save_token"
+          ]
+        }
+      ],
+      "output_required_refs": [
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "Draft",
+          "required": [
+            "base_revision",
+            "draft_generation",
+            "edit_id",
+            "save_token"
+          ]
+        }
+      ],
+      "transaction": "TX01B",
+      "disposition": "CHANGE",
+      "required_delta": "DRAFT 내용과 기존 lesson ID 또는 신규 식별 참조; 접수 순서. save_token 필수 제거 후보.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "PUT",
+        "path": "/v2/lessons/{lesson_id}/draft",
+        "domain_input": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Q10Input"
+          },
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Q14Input"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "SaveEnd"
+          }
+        ],
+        "adapter_rule": "Explicit CREATE/UPDATE mode, normalized UUID path + input, no generic key; first save and ordered update.",
+        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+      }
+    },
+    {
+      "id": "A12",
+      "method": "POST",
+      "path": "/v1/lessons/{lesson_id}/latest",
+      "old_input": "LatestCommit",
+      "old_output": "LatestCommitResult",
+      "input_required_refs": [
+        {
+          "definition": "LatestCommit",
+          "required": [
+            "request_key",
+            "base_revision",
+            "draft_generation",
+            "edit_id"
+          ]
+        },
+        {
+          "definition": "LatestCommit",
+          "required": [
+            "request_key"
+          ]
+        },
+        {
+          "definition": "LatestCommit",
+          "required": [
+            "request_key",
+            "base_revision"
+          ]
+        },
+        {
+          "definition": "LatestCommit",
+          "required": [
+            "draft_generation",
+            "edit_id"
+          ]
+        }
+      ],
+      "output_required_refs": [
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        }
+      ],
+      "transaction": "TX01B",
+      "disposition": "CHANGE",
+      "required_delta": "명시 LATEST 입력/선택 본, 기존 FROM_DRAFT 등 정확 승인된 값 보존, key 제거 후보.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "POST",
+        "path": "/v2/lessons/{lesson_id}/latest",
+        "domain_input": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Q11Input"
+          },
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Q15Input"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "SaveEnd"
+          }
+        ],
+        "adapter_rule": "Explicit CREATE/UPDATE and exact selected full content; legacy FROM_DRAFT resolves selected input before new write.",
+        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+      }
+    },
+    {
+      "id": "A13",
+      "method": "DELETE",
+      "path": "/v1/lessons/{lesson_id}/draft",
+      "old_input": "DraftDiscard",
+      "old_output": "DraftDiscardResult",
+      "input_required_refs": [
+        {
+          "definition": "DraftDiscard",
+          "required": [
+            "draft_generation",
+            "edit_id",
+            "request_key"
+          ]
+        }
+      ],
+      "output_required_refs": [
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        }
+      ],
+      "transaction": "TX01B",
+      "disposition": "CHANGE",
+      "required_delta": "정확 편집본 삭제, 빈 레슨 허용; 다른 본 유지.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "DELETE",
+        "path": "/v2/lessons/{lesson_id}/draft",
+        "domain_input": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Q19Input"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "DraftDeleteEnd"
+          }
+        ],
+        "adapter_rule": "Explicit last-copy retirement result and user indication; optional impact ref when required.",
+        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+      }
+    },
+    {
+      "id": "A14",
+      "method": "POST",
+      "path": "/v1/materials",
+      "old_input": "MaterialManifest",
+      "old_output": "MaterialCommandResult",
+      "input_required_refs": [
+        {
+          "definition": "MaterialManifest",
+          "required": [
+            "request_key"
+          ]
+        },
+        {
+          "definition": "MaterialManifest",
+          "required": [
+            "request_key"
+          ]
+        }
+      ],
+      "output_required_refs": [
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        }
+      ],
+      "transaction": "TX01B",
+      "disposition": "CHANGE",
+      "required_delta": "기존 자료 업로드/권리 확인 유지, 임시 업로드 refs와 최초 저장/immutable asset 연결, key 의무 재검토.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "POST",
+        "path": "/v2/materials",
+        "domain_input": [
+          {
+            "source": "RB03 exchange-v03.json",
+            "definition": "MaterialManifest"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "RB03 exchange-v03.json",
+            "definition": "MaterialCommandResult"
+          }
+        ],
+        "adapter_rule": "Reuse typed multipart and rights checks; remove generic key via transport adapter only after stable material upload identity. Pre-save temporary upload refs and UUID preservation still gate.",
+        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+      }
+    },
+    {
+      "id": "A15",
+      "method": "GET",
+      "path": "/v1/commands/{kind}",
+      "old_input": "A15Request",
+      "old_output": "CommandResult",
+      "input_required_refs": [
+        {
+          "definition": "A15Request",
+          "required": [
+            "request_key"
+          ]
+        }
+      ],
+      "output_required_refs": [
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        }
+      ],
+      "transaction": "read",
+      "disposition": "CHANGE",
+      "required_delta": "기존 kind/key lookup 호환 유지; 신규 operation ID/선택 기능별 ref 조회 대체 후보. 동일 저장을 재수행하지 않음.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "GET",
+        "path": "/v2/operations/{record_id}",
+        "domain_input": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Q36Input"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "RB03 exchange-v03.json",
+            "definition": "CommandResult"
+          }
+        ],
+        "adapter_rule": "New exact operation lookup; old kind/key A15 remains legacy compatibility, no mandatory new key.",
+        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+      }
+    },
+    {
+      "id": "A16",
+      "method": "GET",
+      "path": "/v1/platforms",
+      "old_input": "CapabilityQuery",
+      "old_output": "CapabilityList",
+      "input_required_refs": [],
+      "output_required_refs": [],
+      "transaction": "read",
+      "disposition": "KEEP",
+      "required_delta": "플랫폼 지원 조회 목적 유지.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "GET",
+        "path": "/v1/platforms",
+        "domain_input": [
+          {
+            "source": "RB03 exchange-v03.json",
+            "definition": "CapabilityQuery"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "RB03 exchange-v03.json",
+            "definition": "CapabilityList"
+          }
+        ],
+        "adapter_rule": "Existing semantics and wire reusable; verify UUID/retired filtering and new authorization scope where applicable.",
+        "wire_status": "REUSE_VERIFY"
+      }
+    },
+    {
+      "id": "A17",
+      "method": "GET",
+      "path": "/v1/lessons/{lesson_id}/work-summary",
+      "old_input": "PageQuery",
+      "old_output": "GoalSummary",
+      "input_required_refs": [],
+      "output_required_refs": [],
+      "transaction": "read",
+      "disposition": "PROJECTION",
+      "required_delta": "작업/반영 summary는 필요한 기록/현재 상태에서 도출.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "GET",
+        "path": "/v2/lessons/{lesson_id}/work-summary",
+        "domain_input": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Q13Input"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "RB03 exchange-v03.json",
+            "definition": "GoalSummary"
+          }
+        ],
+        "adapter_rule": "Summary of needed facts/current runtime; derive, no separate state.",
+        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+      }
+    },
+    {
+      "id": "A18",
+      "method": "GET",
+      "path": "/v1/lessons/{lesson_id}/applied",
+      "old_input": "AppliedQuery",
+      "old_output": "AppliedProjectionV09",
+      "input_required_refs": [],
+      "output_required_refs": [],
+      "transaction": "read",
+      "disposition": "PROJECTION",
+      "required_delta": "확인 시점 사실/대상, 현재 확인과 과거 사실 구별.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "GET",
+        "path": "/v2/lessons/{lesson_id}/applied",
+        "domain_input": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Q13Input"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Applied"
+          }
+        ],
+        "adapter_rule": "Confirmed historical observation; no live identity guarantee; absence/null projection still define.",
+        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+      }
+    },
+    {
+      "id": "A19",
+      "method": "GET",
+      "path": "/v1/external-accounts",
+      "old_input": "ExternalAccountQuery",
+      "old_output": "ExternalAccountList",
+      "input_required_refs": [],
+      "output_required_refs": [],
+      "transaction": "read",
+      "disposition": "PROJECTION",
+      "required_delta": "외부 연결 목록/정확 계정과 비밀 없는 접근 view; 단일 위치 ref와 관계 구별.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "GET",
+        "path": "/v2/external-accounts",
+        "domain_input": [],
+        "domain_result": [
+          {
+            "source": "RB03 exchange-v03.json",
+            "definition": "ExternalAccountList"
+          }
+        ],
+        "adapter_rule": "Public exact permitted connection list and safe hints, private collection metadata not exposed.",
+        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+      }
+    },
+    {
+      "id": "A20",
+      "method": "POST",
+      "path": "/v1/external-accounts",
+      "old_input": "LinkAccountRequest",
+      "old_output": "LinkAccountResult",
+      "input_required_refs": [
+        {
+          "definition": "LinkAccountRequest",
+          "required": [
+            "request_key"
+          ]
+        }
+      ],
+      "output_required_refs": [
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        }
+      ],
+      "transaction": "TX03A",
+      "disposition": "CHANGE",
+      "required_delta": "실제 검증 계정/동의/현재 관계, key 의무 재검토.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "POST",
+        "path": "/v2/external-accounts",
+        "domain_input": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Q07Input"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "ConnectionEnd"
+          }
+        ],
+        "adapter_rule": "Exact current verified identity ref; not authorization itself.",
+        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+      }
+    },
+    {
+      "id": "A21",
+      "method": "POST",
+      "path": "/v1/external-accounts/{account_id}/disconnection",
+      "old_input": "ImpactApproval",
+      "old_output": "AccountUnlinkResult",
+      "input_required_refs": [
+        {
+          "definition": "ImpactApproval",
+          "required": [
+            "request_key"
+          ]
+        }
+      ],
+      "output_required_refs": [
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        }
+      ],
+      "transaction": "TX05A",
+      "disposition": "CHANGE",
+      "required_delta": "정확 연결 해제와 실제 인증 차단/정리, 현재 영향 승인 및 기존 ref.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "POST",
+        "path": "/v2/external-accounts/{connection_record_id}/disconnection",
+        "domain_input": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Q08Input"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "ConnectionEnd"
+          }
+        ],
+        "adapter_rule": "Explicit owned connection/impact, actual block vs cleanup separate.",
+        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+      }
+    },
+    {
+      "id": "A22",
+      "method": "POST",
+      "path": "/v1/target-discovery",
+      "old_input": "DiscoveryRequest",
+      "old_output": "DiscoveryResult",
+      "input_required_refs": [
+        {
+          "definition": "DiscoveryRequest",
+          "required": [
+            "request_key"
+          ]
+        },
+        {
+          "definition": "DiscoveryScope",
+          "required": [
+            "expected_selection_change_no"
+          ]
+        }
+      ],
+      "output_required_refs": [
+        {
+          "definition": "DiscoveryScope",
+          "required": [
+            "expected_selection_change_no"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        }
+      ],
+      "transaction": "TX03A/TX04A",
+      "disposition": "CHANGE",
+      "required_delta": "발견/read exact scope, 불필요 key 의무 제거 후보. 조회는 외부 변경 아님.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "POST",
+        "path": "/v2/target-discovery",
+        "domain_input": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Q31Input"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "RB03 exchange-v03.json",
+            "definition": "DiscoveryResult"
+          }
+        ],
+        "adapter_rule": "Read only, qualified scope/coverage; old wire adapter preserves actual query semantics; no mandatory key.",
+        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+      }
+    },
+    {
+      "id": "A23",
+      "method": "POST",
+      "path": "/v1/lessons/{lesson_id}/targets",
+      "old_input": "TargetLinkRequest",
+      "old_output": "LinkResult",
+      "input_required_refs": [
+        {
+          "definition": "TargetLinkRequest",
+          "required": [
+            "request_key"
+          ]
+        }
+      ],
+      "output_required_refs": [
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        }
+      ],
+      "transaction": "TX03A",
+      "disposition": "CHANGE",
+      "required_delta": "대상·정확 관계 식별/승인, 키 의무 제거 후보.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "POST",
+        "path": "/v2/lessons/{lesson_id}/targets",
+        "domain_input": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Q16Input"
+          },
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Q18Input"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "BindingEnd"
+          }
+        ],
+        "adapter_rule": "Exact target/verified account and current relation/impact approval; no extra key.",
+        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+      }
+    },
+    {
+      "id": "A24",
+      "method": "POST",
+      "path": "/v1/lessons/{lesson_id}/targets/{target_id}/disconnection",
+      "old_input": "TargetUnlinkRequest",
+      "old_output": "TargetUnlinkResult",
+      "input_required_refs": [
+        {
+          "definition": "TargetUnlinkRequest",
+          "required": [
+            "request_key"
+          ]
+        }
+      ],
+      "output_required_refs": [
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        }
+      ],
+      "transaction": "TX05A",
+      "disposition": "CHANGE",
+      "required_delta": "정확 연결 해제 및 현재 영향, 키 의무 제거 후보.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "POST",
+        "path": "/v2/lessons/{lesson_id}/targets/disconnection",
+        "domain_input": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Q17Input"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "BindingEnd"
+          }
+        ],
+        "adapter_rule": "Exact target in body, preserve existing exact relation anchor/impact guard; explicit last internal APPLIED removal retires if last.",
+        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+      }
+    },
+    {
+      "id": "A25",
+      "method": "GET",
+      "path": "/v1/works/{work_id}/history",
+      "old_input": "HistoryQuery",
+      "old_output": "HistoryView",
+      "input_required_refs": [],
+      "output_required_refs": [],
+      "transaction": "read",
+      "disposition": "PROJECTION",
+      "required_delta": "내부 참조 전부 노출 필요 없음; 기존 기록/결과 의미와 권한.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "GET",
+        "path": "/v2/operations/{record_id}/history",
+        "domain_input": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Q36Input"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "RB03 exchange-v03.json",
+            "definition": "HistoryView"
+          }
+        ],
+        "adapter_rule": "Only necessary authorized history, no mandatory internal reference graph.",
+        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+      }
+    },
+    {
+      "id": "A26",
+      "method": "GET",
+      "path": "/v1/lessons/{lesson_id}/deletion-impact",
+      "old_input": "A26Path",
+      "old_output": "LessonDeletionView",
+      "input_required_refs": [],
+      "output_required_refs": [],
+      "transaction": "read",
+      "disposition": "KEEP",
+      "required_delta": "정확 레슨 삭제 영향 조회.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "GET",
+        "path": "/v1/lessons/{lesson_id}/deletion-impact",
+        "domain_input": [
+          {
+            "source": "RB03 exchange-v03.json",
+            "definition": "A26Path"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "RB03 exchange-v03.json",
+            "definition": "LessonDeletionView"
+          }
+        ],
+        "adapter_rule": "Existing semantics and wire reusable; verify UUID/retired filtering and new authorization scope where applicable.",
+        "wire_status": "REUSE_VERIFY"
+      }
+    },
+    {
+      "id": "A27",
+      "method": "POST",
+      "path": "/v1/lessons/{lesson_id}/retirement",
+      "old_input": "LessonRetireRequest",
+      "old_output": "LessonRetireResult",
+      "input_required_refs": [
+        {
+          "definition": "LessonRetireRequest",
+          "required": [
+            "request_key",
+            "base_revision"
+          ]
+        }
+      ],
+      "output_required_refs": [
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        }
+      ],
+      "transaction": "TX05A",
+      "disposition": "CHANGE",
+      "required_delta": "레슨 논리 종료와 보호 참조/현재 영향 승인, 키와 일반 base 의무 재검토.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "POST",
+        "path": "/v2/lessons/{lesson_id}/retirement",
+        "domain_input": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Q20Input"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "RetireLessonEnd"
+          }
+        ],
+        "adapter_rule": "Explicit current impact/ownership; preserve copies; no external mutation.",
+        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+      }
+    },
+    {
+      "id": "A28",
+      "method": "GET",
+      "path": "/v1/account/deletion-impact",
+      "old_input": "none",
+      "old_output": "AccountRetireImpactView",
+      "input_required_refs": [],
+      "output_required_refs": [],
+      "transaction": "read",
+      "disposition": "KEEP",
+      "required_delta": "계정 종료 영향 조회.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "GET",
+        "path": "/v1/account/deletion-impact",
+        "domain_input": [
+          {
+            "source": "RB03 exchange-v03.json",
+            "definition": "none"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "RB03 exchange-v03.json",
+            "definition": "AccountRetireImpactView"
+          }
+        ],
+        "adapter_rule": "Existing semantics and wire reusable; verify UUID/retired filtering and new authorization scope where applicable.",
+        "wire_status": "REUSE_VERIFY"
+      }
+    },
+    {
+      "id": "A29",
+      "method": "POST",
+      "path": "/v1/account/retirement",
+      "old_input": "ImpactApproval",
+      "old_output": "AccountRetireResult",
+      "input_required_refs": [
+        {
+          "definition": "ImpactApproval",
+          "required": [
+            "request_key"
+          ]
+        }
+      ],
+      "output_required_refs": [
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        }
+      ],
+      "transaction": "TX05A",
+      "disposition": "CHANGE",
+      "required_delta": "계정 종료, 접근 차단/보존 폐기 분리, 현재 영향 ref.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "POST",
+        "path": "/v2/account/retirement",
+        "domain_input": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Q09Input"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "RetireAccountEnd"
+          }
+        ],
+        "adapter_rule": "Reauth/current impact, access block vs cleanup independent.",
+        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+      }
+    },
+    {
+      "id": "A30",
+      "method": "POST",
+      "path": "/v1/access-contexts/{access_id}/revocations",
+      "old_input": "RevokeRequest",
+      "old_output": "RevokeResult",
+      "input_required_refs": [
+        {
+          "definition": "RevokeRequest",
+          "required": [
+            "request_key"
+          ]
+        }
+      ],
+      "output_required_refs": [
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        },
+        {
+          "definition": "ScopedReceipt",
+          "required": [
+            "edit_id",
+            "draft_generation"
+          ]
+        }
+      ],
+      "transaction": "TX05A/TX03A",
+      "disposition": "CHANGE",
+      "required_delta": "접근/보존 철회 종류 및 정확 ref, 폐기 확인 별도.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "POST",
+        "path": "/v2/external-auth/revocations",
+        "domain_input": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "Q23Input"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "integrated-schema-v04.json",
+            "definition": "AuthTerminationEnd"
+          }
+        ],
+        "adapter_rule": "Exact access/retention scope; never infer deletion from revocation.",
+        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+      }
+    },
+    {
+      "id": "A31",
+      "method": "GET",
+      "path": "/v1/targets/{target_id}/deletion-impact",
+      "old_input": "A31Path",
+      "old_output": "ExternalDeleteImpactView",
+      "input_required_refs": [],
+      "output_required_refs": [],
+      "transaction": "read",
+      "disposition": "KEEP",
+      "required_delta": "외부 정확 삭제 영향 조회, 인증 유효/권리 재확인.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "GET",
+        "path": "/v1/targets/{target_id}/deletion-impact",
+        "domain_input": [
+          {
+            "source": "RB03 exchange-v03.json",
+            "definition": "A31Path"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "RB03 exchange-v03.json",
+            "definition": "ExternalDeleteImpactView"
+          }
+        ],
+        "adapter_rule": "Existing semantics and wire reusable; verify UUID/retired filtering and new authorization scope where applicable.",
+        "wire_status": "REUSE_VERIFY"
+      }
+    },
+    {
+      "id": "A32",
+      "method": "GET",
+      "path": "/v1/targets/{target_id}/observations/latest",
+      "old_input": "StoredObservationQuery",
+      "old_output": "ObservationProjection",
+      "input_required_refs": [],
+      "output_required_refs": [],
+      "transaction": "read",
+      "disposition": "KEEP",
+      "required_delta": "저장된 관측 조회(현재 외부 확인과 구별).",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "GET",
+        "path": "/v1/targets/{target_id}/observations/latest",
+        "domain_input": [
+          {
+            "source": "RB03 exchange-v03.json",
+            "definition": "StoredObservationQuery"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "RB03 exchange-v03.json",
+            "definition": "ObservationProjection"
+          }
+        ],
+        "adapter_rule": "Existing semantics and wire reusable; verify UUID/retired filtering and new authorization scope where applicable.",
+        "wire_status": "REUSE_VERIFY"
+      }
+    },
+    {
+      "id": "A33",
+      "method": "GET",
+      "path": "/v1/external-accounts/{account_id}/disconnection-impact",
+      "old_input": "A33Path",
+      "old_output": "AccountUnlinkImpactView",
+      "input_required_refs": [],
+      "output_required_refs": [],
+      "transaction": "read",
+      "disposition": "KEEP",
+      "required_delta": "연결 해제 영향 조회.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "GET",
+        "path": "/v1/external-accounts/{account_id}/disconnection-impact",
+        "domain_input": [
+          {
+            "source": "RB03 exchange-v03.json",
+            "definition": "A33Path"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "RB03 exchange-v03.json",
+            "definition": "AccountUnlinkImpactView"
+          }
+        ],
+        "adapter_rule": "Existing semantics and wire reusable; verify UUID/retired filtering and new authorization scope where applicable.",
+        "wire_status": "REUSE_VERIFY"
+      }
+    },
+    {
+      "id": "A34",
+      "method": "GET",
+      "path": "/v1/lessons/{lesson_id}/targets/{target_id}/disconnection-impact",
+      "old_input": "A34Path",
+      "old_output": "TargetUnlinkImpactView",
+      "input_required_refs": [],
+      "output_required_refs": [],
+      "transaction": "read",
+      "disposition": "KEEP",
+      "required_delta": "대상 해제 영향 조회.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "GET",
+        "path": "/v1/lessons/{lesson_id}/targets/{target_id}/disconnection-impact",
+        "domain_input": [
+          {
+            "source": "RB03 exchange-v03.json",
+            "definition": "A34Path"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "RB03 exchange-v03.json",
+            "definition": "TargetUnlinkImpactView"
+          }
+        ],
+        "adapter_rule": "Existing semantics and wire reusable; verify UUID/retired filtering and new authorization scope where applicable.",
+        "wire_status": "REUSE_VERIFY"
+      }
+    },
+    {
+      "id": "A35",
+      "method": "POST",
+      "path": "/v1/lesson-structure",
+      "old_input": "StructureRequest",
+      "old_output": "StructureResponse",
+      "input_required_refs": [],
+      "output_required_refs": [],
+      "transaction": "no durable write",
+      "disposition": "KEEP",
+      "required_delta": "정보 구조화 결과 반환; 일시 작업, 반복 허용 및 부하 제한.",
+      "new_wire_status": "NOT_ADOPTED",
+      "candidate": {
+        "method": "POST",
+        "path": "/v1/lesson-structure",
+        "domain_input": [
+          {
+            "source": "RB03 exchange-v03.json",
+            "definition": "StructureRequest"
+          }
+        ],
+        "domain_result": [
+          {
+            "source": "RB03 exchange-v03.json",
+            "definition": "StructureResponse"
+          }
+        ],
+        "adapter_rule": "Existing semantics and wire reusable; verify UUID/retired filtering and new authorization scope where applicable.",
+        "wire_status": "REUSE_VERIFY"
+      }
+    }
+  ],
+  "composites": {
+    "save": "A11/A12 proposed path/body normalization uses explicit mode CREATE/UPDATE, UUID path required. Q10/11/14/15 contain domain lesson_id, content, optional upload refs. No key; legacy FROM_DRAFT selected actual content before update; old adapter never synthesizes old receipt or stale metadata.",
+    "prepare": "Q28 creates necessary PREPARE END; Q29 typed corrections refer to earlier END; Q27 actual decision ref with item indices; W04 may return approval and exact admission in one user action. Internal approval/acceptance separate, no implicit effect. For later exact acceptance resolve persisted approval IDs. Exact composite HTTP DTO and public response projection remain implementation gate.",
+    "auth": "Google start/callback/reauth and optional onboarding POST /v2/auth/google/onboarding (Q02), verify provider and service session. W03 existing viewer H6 actions remain explicit; Q25 POST /v2/external-auth/retention-decisions, Q22 restore or authenticate based on exact requested scope, Q23/A30 revoke. Define exact branch DTO/headers/CSRF/redirect in implementation; no secret output.",
+    "read": "A15 and W05 can share one exact operation projection, not duplicate endpoints; W06 list; old work history from compatible retained v1 records, new internal refs not all shown."
+  },
+  "limits": [
+    "Not a complete JSON wire spec: legacy responses reused where public projection not yet specified; exact new W03/W04, SSO callbacks/session, A14 and legacy material mapping, read pagination and error/HTTP statuses remain pending.",
+    "Do not expose internal PreserveAuthEnd/RestoreAuthEnd/private references through API; public projections must be explicit.",
+    "HOLD Q06/Q39, local transfer and unsupported actual external actions remain."
+  ]
+}

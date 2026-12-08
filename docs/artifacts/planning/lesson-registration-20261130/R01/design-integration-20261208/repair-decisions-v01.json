@@ -1,0 +1,92 @@
+{
+  "id": "R01-R1-REPAIR-20261208-01",
+  "date": "2026-12-08",
+  "owner": "R01",
+  "status": "R01_DIRECTION_APPROVED_REPAIR_CANDIDATE_RUNTIME_OPEN",
+  "authority": {
+    "user": [
+      "그럼 f01의 모두 null 허용 불가는 유지하되 각각의 명시적 삭제가 일어나도 상태 값(만료)만 변경하면 논리적 삭제가 가능한 거 아닌가?",
+      "왜냐하면 모두 null을 허용하는 순간 그 행이 어떤 \"본\"을 저장하는 지 알 수가 없어",
+      "이 방향으로 보완 진행하고 나머지 문제도 권장대로 진행하면 될 것 같아"
+    ],
+    "technical_decisions": "기존 UUID를 레슨 식별에 유지, preparation END에 정확 필요한 준비 결과 1회 보존, private collection locator, v2 compatibility candidate are R01-author technical choices within approved direction; no main/production adoption."
+  },
+  "source": {
+    "ref": "78767cbf2a8b97e32e9cf4e9e98810585898c970",
+    "audit_blob": "9bca438e015b940dd3bb2fb7b72f8a6d07cd9280",
+    "schema_blob": "904a1149dd463b179c67d5da9b66abf52dfb3597",
+    "legacy_correction": {
+      "ref": "d81081486b7f14b277c367d5b1fdac882022b247",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/exchange-v03.json",
+      "blob": "69d749e6a46e54244c3461a6e1d8306b81df94b1"
+    }
+  },
+  "rules": [
+    {
+      "id": "LR01",
+      "rule": "Every existing lesson row has at least one non-NULL copy. Do not create empty row. When an explicitly removed copy is not last, remove that copy only. When the last copy would be removed, retain its data physically and set lesson.retired_at once. Retired row no longer active; logical deletion distinct from physical erasure and external deletion. Preserve unresolved references and existing cleanup rules; no automatic revival. Q19 DRAFT-only; Q17 explicit final internal APPLIED binding removal handled consistently; Q18 replace atomically without transient empty. External observation/Q35 alone never retires lesson. User is informed of last-copy retirement as consequence of the explicit deletion; exact impact review when required."
+    },
+    {
+      "id": "LR02",
+      "rule": "Existing lesson UUID is generated in client before first save, with CREATE/UPDATE explicit. DB row only on first valid write. Existing active same owner+UUID+same current copy content CREATE -> no change current result; different content/target -> conflict and explicit UPDATE if desired; retired -> no revival. Different UUID even same content independent. Server verifies owner and normalizes UUID; no additional creation_ref or generic request_key. Old result lookup separate from new write. Existing UUID migration not required for lessons; other ID types remain candidates."
+    },
+    {
+      "id": "LR03",
+      "rule": "Independent PREPARE END with necessary output, exact per-goal ready/requirements/reasons and current basis. Q29 sends actual typed corrections and prior END; Q27 references selected immutable result, not duplicate values. Actual reviewer projection must equal frozen execution data, current affected basis/permission rechecked. No WAIT, no resumed old worker. Typed correction catalog inherited; exact new profile values and legacy output compatibility must be tested."
+    },
+    {
+      "id": "LR04",
+      "rule": "Server retained first implementation; private collection ref for account/platform, secret storage resolves exact connection/account and resource. No credential in DB/log/API. AuthStore contract save/restore/revoke/purge, separate permissions, no forever browser. Credential persistence when authorized, runtime short-lived. Real platform HOLD."
+    },
+    {
+      "id": "LR05",
+      "rule": "All typed START/END dispatch and causal ownership rules defined; new private PREPARE/RESTORE actions represent actual work, not new status types. Actual writer/PG locks/grants required. Record only necessary facts; internal refs need not be UI exposed."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F01",
+      "status": "POLICY_CONFLICT_RESOLVED_IN_DESIGN",
+      "action": "Keep all-null CHECK; last-copy explicit retirement LR01; use existing retired_at. Previous empty active invariant explicitly superseded; not SQL constraint removal."
+    },
+    {
+      "id": "F02",
+      "status": "CONTRACT_CANDIDATE_REPAIRED",
+      "action": "Q29 typed corrections, PREPARE END/continuation, exact approval reference. Actual restart test and projection remain."
+    },
+    {
+      "id": "F03",
+      "status": "API_CHANGE_CANDIDATE_DEFINED",
+      "action": "See api-transition-v02.json; exact old/new mapping and candidate paths. New client/server wire implementation, full mapping and tests pending."
+    },
+    {
+      "id": "F04",
+      "status": "DISPATCH_CANDIDATE_DEFINED",
+      "action": "22 typed START/END entries, causal rules and service writer gate. Actual PG role/writer/order/fence not implemented."
+    },
+    {
+      "id": "F05",
+      "status": "AUTH_STORE_CONTRACT_CANDIDATE_DEFINED",
+      "action": "See retained-auth-contract-v01.json; exact publish/restore/withdraw/cleanup, actual MOCK restoration/permission tests pending."
+    },
+    {
+      "id": "F06",
+      "status": "CAPABILITY_BOUNDARY_RETAINED",
+      "action": "New UPDATE/DELETE typed approval not assumed; keep actual capability HOLD and explicitly map scope-only/typed variants when supported. Does not block first CREATE MOCK."
+    },
+    {
+      "id": "F07",
+      "status": "REFERENCE_DESIGN_CANDIDATE",
+      "action": "Single private collection locator per platform may resolve exact supported connection/account(s); does not authorize expanded cardinality. Validate actual current capability and isolation; no new ordinary columns."
+    },
+    {
+      "id": "F08",
+      "status": "TRANSACTION_PROTOCOL_CANDIDATE_RUNTIME_OPEN",
+      "action": "writer-contract-v01.json ingress ordering, acceptance/claim/current state, fault cases; actual PG14 concurrency/crash and load tests required."
+    }
+  ],
+  "limits": [
+    "4 tables/28 columns candidate; no physical DB or product migration executed.",
+    "No real credential handling or real platform activation. No official PG14/complete Draft2020-12/HTTP/browser test."
+  ]
+}

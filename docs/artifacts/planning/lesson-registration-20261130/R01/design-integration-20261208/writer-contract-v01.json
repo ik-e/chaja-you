@@ -1,0 +1,334 @@
+{
+  "id": "R01-WRITER-CONTRACT-20261208-01",
+  "date": "2026-12-08",
+  "status": "DESIGN_CANDIDATE_NOT_EXECUTED",
+  "source": {
+    "ref": "78767cbf2a8b97e32e9cf4e9e98810585898c970"
+  },
+  "invariants": [
+    "Trusted account derived from authenticated session; user-provided owner IDs never authority.",
+    "Record types: REQUEST validates RequestEnvelope, START validates StartEnvelope, END resolves its one exact START then validates dispatch END schema; exact prior refs already durable or earlier in same internal tx; no dangling/self/duplicate/cross-owner refs. START/END typed data fields must agree with referenced facts. Internal refs not public UI requirements.",
+    "Operations contains necessary immutable actual facts, not generic command-key store or WAIT. Normal read need not log. START alone not currently running, END alone not success. Exact current runtime and credential ownership rechecked.",
+    "No generic idempotency key. Same explicit new lesson UUID: same owner and active matching current copy -> no mutation; if different/current retired -> conflict or retired response; never CREATE-as-UPDATE; same content different UUID independent. Do not return other owner's identity. Original result only if exact actual record can be resolved.",
+    "Last-copy explicit internal removal: retain last original copy physically and set retired_at in same transaction as needed deletion/retirement result. Ordinary active read/write excludes retired lesson; historical protected refs remain readable internally. External deletion/observation, lack of authentication, no target result or failed write never retires lesson. Q18 replacement evaluated atomically; check references/impact before last-copy retirement.",
+    "For shared DB mutation admission: authenticated server acceptance order per exact lesson, include delete/retire and other writes affecting that lesson. Choose actual sequenced dispatcher or synchronized ingress for received order; locks alone do not prove ingress order. Use narrow transaction locks then re-read separately. No DB transaction held across external I/O. For multi-server ordering need common admission point and measurable sequence; no new queue table mandated.",
+    "External effect conflict scope canonical platform/environment/verified account/target or creation slot, including shared account across service owners where relevant, not owner alone. Before handoff commit exact START/entry claim after recheck and allow only one actual performer. Accepted not-yet-claimed work may dispatch after restart only if exact current acceptance/permission still valid; after possible handoff unknown never resend, verify only. Current desired state qualified observation can avoid effect; do not falsely attribute prior effect.",
+    "Accepted asynchronous jobs must be durably recoverable from actual acceptance END + immutable preparation/approval refs and REQUEST input; if input missing, do not accept as dispatchable. No separate queue server/table required. Rate/concurrency controls independent; exact thresholds based on measurement.",
+    "Dedicated non-owner runtime writer with SELECT/INSERT only on operations; migration/erasure separate; role/actual privileges, refs, SQL atomicity, claim and fault injection must be tested in PG14."
+  ],
+  "dispatch": [
+    {
+      "definition": "SAVE_LESSON",
+      "request_definitions": [
+        "Q10",
+        "Q11",
+        "Q14",
+        "Q15"
+      ],
+      "start": "SAVE_LESSON",
+      "end": "SaveEnd",
+      "refs": "Exact owned causal REQUEST or specified prior START/END/approval/decision, and exact role as in writer-contract-v01.json. END->one exact START.",
+      "guard": "REQUEST exact lesson UUID, specified DRAFT/LATEST; same owner; CREATE existing same current values no change, different/current retired conflict, explicit UPDATE only; no implicit resurrection. Ordered admission, mutation and required facts atomic.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "causal_roles": "REQUEST exact Q10/11/14/15"
+    },
+    {
+      "definition": "DELETE_DRAFT",
+      "request_definitions": [
+        "Q19"
+      ],
+      "start": "DELETE_DRAFT",
+      "end": "DraftDeleteEnd",
+      "refs": "Exact owned causal REQUEST or specified prior START/END/approval/decision, and exact role as in writer-contract-v01.json. END->one exact START.",
+      "guard": "Active exact lesson lock; when another copy remains remove only DRAFT; if DRAFT is last preserve it and set retired_at once. Before retirement check actual protected refs and necessary impact; no external deletion. Repeated deletion reports current exact fact without resurrecting.",
+      "input_schema": "#/$defs/Q19Input",
+      "causal_roles": "REQUEST Q19"
+    },
+    {
+      "definition": "LINK_EXTERNAL",
+      "request_definitions": [
+        "Q16",
+        "Q18",
+        "Q33",
+        "Q32"
+      ],
+      "start": "LINK_EXTERNAL",
+      "end": "BindingEnd",
+      "refs": "Exact owned causal REQUEST or specified prior START/END/approval/decision, and exact role as in writer-contract-v01.json. END->one exact START.",
+      "guard": "Exact verified current external identity, allowed relationship and owner, requested or confirmed creation source; no implicit cross-owner link; retain other copies.",
+      "input_schema": "#/$defs/LinkStart",
+      "causal_roles": "REQUEST Q16/Q18 or exact confirmed external creation observation END + original owned goal"
+    },
+    {
+      "definition": "UNLINK_EXTERNAL",
+      "request_definitions": [
+        "Q17",
+        "Q18"
+      ],
+      "start": "UNLINK_EXTERNAL",
+      "end": "BindingEnd",
+      "refs": "Exact owned causal REQUEST or specified prior START/END/approval/decision, and exact role as in writer-contract-v01.json. END->one exact START.",
+      "guard": "Exact binding anchor and current impact. Remove only specified relation; if explicit removal would eliminate last APPLIED and there are no other copies, preserve historical APPLIED and retire lesson after guard. Q18 re-link atomic replacement is not transient empty/delete; external target not deleted.",
+      "input_schema": "#/$defs/UnlinkStart",
+      "causal_roles": "REQUEST Q17/Q18 and exact existing binding anchor"
+    },
+    {
+      "definition": "CONNECT_PLATFORM",
+      "request_definitions": [
+        "Q07"
+      ],
+      "start": "CONNECT_PLATFORM",
+      "end": "ConnectionEnd",
+      "refs": "Exact owned causal REQUEST or specified prior START/END/approval/decision, and exact role as in writer-contract-v01.json. END->one exact START.",
+      "guard": "Exact current verified account and owner connection ref, supported relationship; no authentication or retention inferred from link.",
+      "input_schema": "#/$defs/ConnectionStart",
+      "causal_roles": "REQUEST Q07 + verified auth context"
+    },
+    {
+      "definition": "DISCONNECT_PLATFORM",
+      "request_definitions": [
+        "Q08"
+      ],
+      "start": "DISCONNECT_PLATFORM",
+      "end": "ConnectionEnd",
+      "refs": "Exact owned causal REQUEST or specified prior START/END/approval/decision, and exact role as in writer-contract-v01.json. END->one exact START.",
+      "guard": "Exact connection record and scope, revoke access before cleanup, preserve other connections, disposal only with exact evidence.",
+      "input_schema": "#/$defs/DisconnectStart",
+      "causal_roles": "REQUEST Q08 + exact connection record"
+    },
+    {
+      "definition": "RETIRE_LESSON",
+      "request_definitions": [
+        "Q20"
+      ],
+      "start": "RETIRE_LESSON",
+      "end": "RetireLessonEnd",
+      "refs": "Exact owned causal REQUEST or specified prior START/END/approval/decision, and exact role as in writer-contract-v01.json. END->one exact START.",
+      "guard": "Exact owner and current impact/refs, retire once, preserve copies and outstanding evidence; block new ordinary writes, no automatic external deletion.",
+      "input_schema": "#/$defs/RetireLessonStart",
+      "causal_roles": "REQUEST Q20"
+    },
+    {
+      "definition": "RETIRE_ACCOUNT",
+      "request_definitions": [
+        "Q09"
+      ],
+      "start": "RETIRE_ACCOUNT",
+      "end": "RetireAccountEnd",
+      "refs": "Exact owned causal REQUEST or specified prior START/END/approval/decision, and exact role as in writer-contract-v01.json. END->one exact START.",
+      "guard": "Same verified subject, current impact/reauth, exact dependent lessons and accepted work; logical block vs actual resource disposal separated.",
+      "input_schema": "#/$defs/RetireAccountStart",
+      "causal_roles": "REQUEST Q09"
+    },
+    {
+      "definition": "ACCEPT_AUTH_DECISION",
+      "request_definitions": [
+        "Q24",
+        "Q25",
+        "Q26"
+      ],
+      "start": "ACCEPT_AUTH_DECISION",
+      "end": "AuthDecisionEnd",
+      "refs": "Exact owned causal REQUEST or specified prior START/END/approval/decision, and exact role as in writer-contract-v01.json. END->one exact START.",
+      "guard": "Exact condition and decision record; verify owner, current scope/time/authority. Q26 contract retained but implementation deferred. Decision is not actual access/storage/transfer.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "decision_record_id": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "required": [
+          "decision_record_id"
+        ],
+        "additionalProperties": false
+      },
+      "causal_roles": "REQUEST Q24/Q25/Q26 exact decision_record_id"
+    },
+    {
+      "definition": "TERMINATE_AUTHORITY",
+      "request_definitions": [
+        "Q23",
+        "Q08",
+        "Q09"
+      ],
+      "start": "TERMINATE_AUTHORITY",
+      "end": "AuthTerminationEnd",
+      "refs": "Exact owned causal REQUEST or specified prior START/END/approval/decision, and exact role as in writer-contract-v01.json. END->one exact START.",
+      "guard": "Exact scope and decision refs; block new use immediately; actual resource cleanup independently verified.",
+      "input_schema": "#/$defs/AuthTerminationStart",
+      "causal_roles": "REQUEST Q23/Q08/Q09 + exact decision records"
+    },
+    {
+      "definition": "CONFIRM_AUTH_PRESERVATION",
+      "request_definitions": [
+        "Q25"
+      ],
+      "start": "CONFIRM_AUTH_PRESERVATION",
+      "end": "PreserveAuthEnd",
+      "refs": "Exact owned causal REQUEST or specified prior START/END/approval/decision, and exact role as in writer-contract-v01.json. END->one exact START.",
+      "guard": "RETAIN APPROVE exact owner/connection/account/scope/current validity; reserve opaque resource ref, save encrypted state, verify actual result, publish exact private collection ref only on committed authority; failure cleanup without active ref.",
+      "input_schema": "#/$defs/PreserveAuthStart",
+      "causal_roles": "Q25 approval REQUEST and exact consent/connection; START contains reserved resource_ref"
+    },
+    {
+      "definition": "EVALUATE_MATERIAL_CLEANUP",
+      "request_definitions": [
+        "Q19",
+        "Q20",
+        "Q09",
+        "Q14",
+        "Q15"
+      ],
+      "start": "EVALUATE_MATERIAL_CLEANUP",
+      "end": "CleanupEvaluationEnd",
+      "refs": "Exact owned causal REQUEST or specified prior START/END/approval/decision, and exact role as in writer-contract-v01.json. END->one exact START.",
+      "guard": "Exact lesson/material, all protected references resolved. Do not require actual disposal for logical deletion; eligibility and actual deletion separate.",
+      "input_schema": "#/$defs/MaterialCleanupTarget",
+      "causal_roles": "exact source mutation/retirement REQUEST or END + protected material identity"
+    },
+    {
+      "definition": "CONFIRM_AUTH_DISPOSAL",
+      "request_definitions": [
+        "Q23",
+        "Q08",
+        "Q09"
+      ],
+      "start": "CONFIRM_AUTH_DISPOSAL",
+      "end": "ConfirmDisposalEnd",
+      "refs": "Exact owned causal REQUEST or specified prior START/END/approval/decision, and exact role as in writer-contract-v01.json. END->one exact START.",
+      "guard": "Prior exact disconnect/termination END, exact connection and cleanup set; actual evidence. PENDING/UNKNOWN remain nonconfirmed.",
+      "input_schema": "#/$defs/ConfirmDisposalStart",
+      "causal_roles": "exact disconnect/termination END + exact connection; compare cleanup scope"
+    },
+    {
+      "definition": "CREATE_ACCOUNT",
+      "request_definitions": [
+        "Q01",
+        "Q02"
+      ],
+      "start": "CREATE_ACCOUNT",
+      "end": "CreateAccountEnd",
+      "refs": "Exact owned causal REQUEST or specified prior START/END/approval/decision, and exact role as in writer-contract-v01.json. END->one exact START.",
+      "guard": "Verified provider subject; success account row and necessary record in same internal transaction; account_id FK cannot exist before account; preaccount failures stay in temporary auth context/nonsecret diagnostics, not fabricated rows.",
+      "input_schema": "#/$defs/CreateAccountStart",
+      "causal_roles": "new/existing verified account; actual authenticated Q01/Q02 fact only after account row exists; no fake preaccount FK"
+    },
+    {
+      "definition": "TRANSFER_AUTH",
+      "request_definitions": [
+        "Q26"
+      ],
+      "start": "TRANSFER_AUTH",
+      "end": "TransferEnd",
+      "refs": "Exact owned causal REQUEST or specified prior START/END/approval/decision, and exact role as in writer-contract-v01.json. END->one exact START.",
+      "guard": "Exact transfer decision and source/destination instance/resource; HOLD implementation; existing safety contract retained.",
+      "input_schema": "#/$defs/TransferStart",
+      "causal_roles": "exact Q26 approval REQUEST"
+    },
+    {
+      "definition": "CONFIRM_TRANSFER_CLEANUP",
+      "request_definitions": [
+        "Q26"
+      ],
+      "start": "CONFIRM_TRANSFER_CLEANUP",
+      "end": "TransferCleanupEnd",
+      "refs": "Exact owned causal REQUEST or specified prior START/END/approval/decision, and exact role as in writer-contract-v01.json. END->one exact START.",
+      "guard": "Exact prior transfer START/resource; actual proof; HOLD implementation.",
+      "input_schema": "#/$defs/TransferCleanupStart",
+      "causal_roles": "exact TRANSFER_AUTH START"
+    },
+    {
+      "definition": "ACCEPT_EXTERNAL",
+      "request_definitions": [
+        "Q33",
+        "Q34",
+        "Q35"
+      ],
+      "start": "ACCEPT_EXTERNAL",
+      "end": "AcceptanceEnd",
+      "refs": "Exact owned causal REQUEST or specified prior START/END/approval/decision, and exact role as in writer-contract-v01.json. END->one exact START.",
+      "guard": "Exact requested goal partition and Q27 APPROVE item refs; validate source prep/actual current basis. Atomically prevent duplicate accepted same approval+goal; no effect on admission.",
+      "input_schema": "#/$defs/AcceptanceInput",
+      "causal_roles": "REQUEST Q33/Q34/Q35 and Q27 approval records; exact requested goal partition"
+    },
+    {
+      "definition": "EXECUTE_EXTERNAL",
+      "request_definitions": [
+        "Q33",
+        "Q34",
+        "Q35"
+      ],
+      "start": "EXECUTE_EXTERNAL",
+      "end": "ExecutionEnd",
+      "refs": "Exact owned causal REQUEST or specified prior START/END/approval/decision, and exact role as in writer-contract-v01.json. END->one exact START.",
+      "guard": "Exact acceptance END accepted item index and approval ref. Recheck current permission/support/target, claim exact scope before handoff, no DB lock across I/O; if already exact desired state return no new effect with qualified evidence, ambiguous prior effect blocks.",
+      "input_schema": "#/$defs/ExecuteInput",
+      "causal_roles": "ACCEPT_EXTERNAL END + exact approved item; approval/prep refs resolved transitively"
+    },
+    {
+      "definition": "VERIFY_EXTERNAL",
+      "request_definitions": [
+        "Q32"
+      ],
+      "start": "VERIFY_EXTERNAL",
+      "end": "VerificationEnd",
+      "refs": "Exact owned causal REQUEST or specified prior START/END/approval/decision, and exact role as in writer-contract-v01.json. END->one exact START.",
+      "guard": "Original exact START, qualified causal evidence, separate new observation, never re-send mutation.",
+      "input_schema": "#/$defs/VerifyInput",
+      "causal_roles": "exact prior EXECUTE_EXTERNAL START plus owned Q32 REQUEST if necessary"
+    },
+    {
+      "definition": "REFLECT_EXTERNAL",
+      "request_definitions": [
+        "Q32",
+        "Q33",
+        "Q34",
+        "Q35"
+      ],
+      "start": "REFLECT_EXTERNAL",
+      "end": "ReflectionEnd",
+      "refs": "Exact owned causal REQUEST or specified prior START/END/approval/decision, and exact role as in writer-contract-v01.json. END->one exact START.",
+      "guard": "Exact observed END and active eligible relationship/current observation ordering; only confirmed facts, no stale overwrite; original effect unchanged.",
+      "input_schema": "#/$defs/ReflectInput",
+      "causal_roles": "exact verified execution/observation END"
+    },
+    {
+      "definition": "PREPARE",
+      "request_definitions": [
+        "Q28",
+        "Q29"
+      ],
+      "start": "PREPARE",
+      "end": "PreparationEnd",
+      "refs": "Exact owned causal REQUEST or specified prior START/END/approval/decision, and exact role as in writer-contract-v01.json. END->one exact START.",
+      "guard": "Full exact Q input/typed correction; if Q29 previous immutable END and goal indices resolve; return exact output and terminate. Store necessary immutable output once. No WAIT; no external effect. Approval resolves this END.",
+      "input_schema": "#/$defs/PrepareInput",
+      "causal_roles": "REQUEST Q28/Q29 plus previous PREPARE END if Q29"
+    },
+    {
+      "definition": "RESTORE_AUTH",
+      "request_definitions": [
+        "Q22",
+        "Q33",
+        "Q34",
+        "Q35"
+      ],
+      "start": "RESTORE_AUTH",
+      "end": "RestoreAuthEnd",
+      "refs": "Exact owned causal REQUEST or specified prior START/END/approval/decision, and exact role as in writer-contract-v01.json. END->one exact START.",
+      "guard": "Exact currently authorized retained resource and connection; fresh isolated context, restore and verify current actual external account; no effect before verify; short-lived nonsecret access ref, invalid -> reauth guidance and end. Record only needed fact.",
+      "input_schema": "#/$defs/RestoreAuthStart",
+      "causal_roles": "exact owned connection/retention decision, Q22 or eligible accepted goal; exact resource_ref"
+    }
+  ],
+  "limits": [
+    "No physical service role/trigger/queue/SQL writer implemented by this document. SQL CHECK cannot prove all causal refs or external I/O.",
+    "Existing historical v03 records read via migration adapter; do not pretend they use v04 UUID/approval refs. F06 update/delete activation remains HOLD; exact type dispatch not new capability."
+  ]
+}

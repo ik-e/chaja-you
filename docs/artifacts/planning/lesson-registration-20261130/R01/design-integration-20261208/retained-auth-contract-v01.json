@@ -1,0 +1,62 @@
+{
+  "id": "R01-RETAINED-AUTH-CONTRACT-20261208-01",
+  "status": "DESIGN_CANDIDATE_MOCK_FIRST_NOT_ACTIVATED",
+  "source": {
+    "ref": "78767cbf2a8b97e32e9cf4e9e98810585898c970"
+  },
+  "ownership": {
+    "I3": "Owns verified external access and isolated stored authentication; secret-store access restricted.",
+    "I4": "Owns separate current access/retention/transfer/change decisions and revocation; decisions never substitute for actual verification.",
+    "P4": "Allocates and releases fresh isolated browser/context, uses exact authorized in-memory state, no durable secret copies.",
+    "T2": "Only exact accepted work and valid access, never reads raw credential."
+  },
+  "private_store": {
+    "lookup": "accounts.settings.connections[platform] -> nonsecret collection ref. Isolated store resolves verified external account/environment/connection id and exact resource incarnation. Existing supported cardinality only. A ref is not authorization.",
+    "minimal_metadata": [
+      "exact owner/platform/environment/verified external account/connection identity",
+      "resource ref and retained consent record ref",
+      "validity/expiry required by actual consent and storage policy",
+      "atomic version or equivalent compare-and-replace at resource identity for revoke/refresh races"
+    ],
+    "payload": "Only provider-supported required browser authentication state (encrypted at rest). No password/OTP collection, no viewer grant/log/UI exposure, no arbitrary full browser profile. Actual Playwright storage mechanism and per-platform sufficiency to test. Key management/storage provider/retention period not selected."
+  },
+  "interfaces": [
+    {
+      "action": "preserve",
+      "input": "Exact current verified authenticated context + owned connection + accepted current RETAIN consent + purpose/expiry + reserved resource_ref; source temporary context remains available only within limited auth TTL",
+      "output": "PreserveAuthEnd private PUBLISHED + exact nonsecret collection/resource ref, or NOT_WRITTEN/CLEANUP_REQUIRED/UNKNOWN",
+      "procedure": "Verify scope and platform permission. Reserve resource_ref in necessary START before secret write. Write isolated encrypted resource inactive. Check write and exact account. Under current authority and same connection scope publish DB ref and END atomically, only then service can resolve resource. If write/reference/commit uncertain, re-read exact facts; no active reference unless confirmed. If orphan possible, use reserved resource_ref for cleanup; never silently treat as retained."
+    },
+    {
+      "action": "restore",
+      "input": "Exact owner/connection/current RETAIN and ACCESS authorization, resource ref, new execution purpose",
+      "output": "Fresh verified short-lived access_ref or invalid/unknown; RestoreAuthEnd records only necessary fact",
+      "procedure": "Check current authority and resource version, decrypt only in execution memory; restore fresh isolated context, verify actual account and environment/current permission. If expired/wrong/corrupt/unverified, close context and return direct reauth requirement with no external mutation. No automatic path switching."
+    },
+    {
+      "action": "refresh",
+      "input": "Current verified actual account/context, same authorized resource identity/version and retention scope",
+      "output": "New exact validated resource or unchanged prior ref; no late stale publish",
+      "procedure": "Only if actually required and allowed. Compare-and-swap exact prior version under scope; revoke/expiry wins. Use fresh resource ref where needed, atomically switch active pointer, securely dispose obsolete copy subject to evidence. Never extend user consent expiry or copy another user's credentials."
+    },
+    {
+      "action": "revoke_and_dispose",
+      "input": "Exact owned connection/consent or account retirement scope and affected resources",
+      "output": "Access block and actual deletion independently; PENDING/UNKNOWN unless exact evidence; no claim provider logout",
+      "procedure": "Deny future access and effect entry immediately, fence workers/close affected context; prevent stale restore/refresh/publish. Remove authorized active reference; delete exact resource(s), evidence of actual scope including known replicas per storage policy. If unconfirmed preserve minimal cleanup reference separately and return pending/unknown. Repeat permitted cleanup checks only, no external mutation."
+    }
+  ],
+  "tests": [
+    "consent denied -> no persisted payload",
+    "approved save/close/restart/restore in mock -> correct account, no viewer or process state needed",
+    "secrets service success then DB publish failure -> no active resource, exact cleanup",
+    "concurrent revoke during restore/refresh -> new use denied, no stale republish",
+    "wrong owner/account/environment/expired/corrupt state -> no external effect",
+    "actual cleanup unknown distinct from logical block; no false CONFIRMED",
+    "multi-user isolation and repeated approved work without browser retained",
+    "platform-specific storage state support and permission before any real use"
+  ],
+  "limits": [
+    "No production secrets/real provider interaction. Separate activation gates retained. Actual TTL, encryption/key management and deployment topology are technical verification decisions."
+  ]
+}
