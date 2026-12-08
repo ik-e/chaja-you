@@ -111,3 +111,12 @@ R01 D15: 기존 서비스 가치 SV-V-001/H01~04 및 채택 기준 SV-C-038~044�
 ## P02 K01~K12 계약 공백 보완 (12/8)
 
 [계약 공백 보완안 — 현재 A6 후보의 관련 의미 우선 참조](a6-contract-gap-amendment-v01.json): K01~12, 조건별 결과/효과 65개, W41 보완, 의미 데이터 형식 10개·대표 Q 경로 14개·기존 상태 16개 보완, 정적 검사 11/11 PASS. 기존 A6/W55/Q39/257 분기/상태 소유권·D03/D04/D06~08/D13/D17 유지. K01 최초 등록 W26+W46 L2 합성, K03 명령과 효과 충돌 구분, K04 실제 진입 차단, K05 효과 이전 제어, K07 결정 의미 분리, K08 판정/반영 독립 등. K10은 7플랫폼 조사 243개 묶음 및 2 mock 프로필/기존 UI 5개 필드 근거를 보존하고 검사 층을 분리했으나 실제 공통 확정값 및 7개 폼 상세 제약 미확정. 실제 재검증·원자성·권한 fencing·진행성·보존/정리·플랫폼 제약 미결. 논리 보완안 작성이지 K 전체 검증 종결 아님. 기존 팀 기준/독립 검증 입력/코드/DB/API/main/실제 외부 실행 변경 없음. P03 물리 설계 미착수.
+
+## 12/8 최신 독립 재설계 인덱스
+
+- [A6 통합 계약 v02](a6-effective-contract-review-v02.json): D18 명칭 및 W50 책임 정합화, RC01~04. [재검증](a6-contract-revalidation-v01.json)은 이전 추상 모델 시험이며 제품 시험 아님.
+- [CRUD 분석](db-data-crud-inventory-v01.json), [플랫폼 조사 분류](db-platform-field-review-v01.json), [논리 구조](db-logical-structure-v01.json): 41 의미 단위, 59 동작, 243 조사 묶음, 21 논리 묶음. 정적 32/32.
+- [물리 설계·데이터 사전](db-physical-design-v01.json), [PostgreSQL 14 DDL 후보](db-physical-schema-v01.sql): 20 테이블, 207 컬럼, 26 JSONB, 44 FK, 18 명시 인덱스, 2 뷰, 8 transaction 요구, 정적 18/18. 최소성·정확 값 제약·실제 PG/권한 fencing 미검증. 20개 확정 아님.
+- [물리 검증 계획](db-physical-validation-plan-v01.json): 14 시나리오, 미실행. P04 PLANNED_NOT_RUN, P05 미착수, P06 HOLD.
+
+기존 팀 정본·코드·DB/API·main·실제 외부 실행 변경 없음. 과거 문서의 상태는 당시 기록이며 최신 진행은 원장 참조.
