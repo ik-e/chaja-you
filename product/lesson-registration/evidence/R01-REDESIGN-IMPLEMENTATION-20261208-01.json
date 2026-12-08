@@ -1,6 +1,6 @@
 {
   "id": "R01-LOCAL-REDESIGN-IMPLEMENTATION-20261208-01",
-  "status": "H0_BASELINE_H1_WRITER_PROBES_PASS_SCHEMA_GAP_OPEN_P3_AUTH_SPIKE_PASS_P4_LOCAL_STUB_PASS",
+  "status": "H0_BASELINE_H1_LAST_COPY_GAP_REPRODUCED_P3_SYNTHETIC_SPIKE_P4_STUB_P5_F01_F03_PASS",
   "purpose": "Implement only the verified delta from the existing product and exercise it in the local mock environment.",
   "source": {
     "handoff_commit": "d74ad0d5958a45fcd6ac458e50f034d6aae2f956",
@@ -10,7 +10,7 @@
     "initial_candidate": "153db7c1e26e49228531491ad189c858dfbb1eb8",
     "candidate_after_H0": "e339f65f834a4bf6cafd6c620b78ba4267401340",
     "candidate_after_baseline_and_e2e": "5e709ae155b9c83dc5fed25836f8fc678a1052db",
-    "candidate_after_latest_probes": "086fff031cc8acd05842b6314b5329d18a73f91d"
+    "candidate_after_latest_probes": "fb6ef86c78052503633325e02d5bc544a5b47c98"
   },
   "environment": {
     "os": "Windows 11; core.autocrlf=true",
@@ -273,7 +273,9 @@
     "H1 supporting PG14 writer probe passed 3/3 on c480fc8; current pinned DDL still permits empty copies rows, and the DB28 physical invariant/migration remains unresolved. This does not count as product acceptance.",
     "Existing OpenAI Responses adapter passed 6 simulated HTTP unit cases and a real loopback HTTP stub probe on c480fc8. No external OpenAI API request was made; this is not model-quality or paid endpoint evidence.",
     "At candidate 46ede20f67443e92766d9c1f7df9105b123e8204, all 20 existing PostgreSQL modules passed (366/366). This is existing-product regression support, not redesigned request/approval acceptance or official product acceptance.",
-    "At candidate 086fff031cc8acd05842b6314b5329d18a73f91d, a Windows DPAPI-protected synthetic Playwright state restored in a child Python process and fresh Chromium context; selected scope, expiry, corruption, consent and revoke cases passed. This R01 evidence spike is not integrated into the product runtime and selects no production secret/key/retention policy."
+    "At candidate 086fff031cc8acd05842b6314b5329d18a73f91d, a Windows DPAPI-protected synthetic Playwright state restored in a child Python process and fresh Chromium context; selected scope, expiry, corruption, consent and revoke cases passed. This R01 evidence spike is not integrated into the product runtime and selects no production secret/key/retention policy.",
+    "On fb6ef86c78052503633325e02d5bc544a5b47c98, PG14 directly reproduced the H1 gap: discarding the only DRAFT leaves an ACTIVE lessons row with copies={}; the pinned DDL also allows a direct empty-copy insert. This conflicts with the handoff last-copy retain-and-retire rule. The semantics/lifecycle/approval mapping remains open; no product code or pinned DDL was silently changed.",
+    "F01/F03 browser E2E passed 2/2 on candidate fb6ef86c78052503633325e02d5bc544a5b47c98 with PG14 and Chromium. F02 address/image binding, retained-auth execution binding, unknown-outcome no-replay and multi-context integration remain unverified."
   ],
   "changes": [
     {
@@ -339,6 +341,17 @@
         "wrong owner/account, no consent, expiry, corruption, wrong-owner revoke and physical delete: pass",
         "real account and product runtime integration: NOT_RUN"
       ]
+    },
+    {
+      "commit": "fb6ef86c78052503633325e02d5bc544a5b47c98",
+      "paths": [
+        "product/lesson-registration/evidence/h1_pg14_probe.py"
+      ],
+      "purpose": "Reproduce the physical empty-copy allowance and active-empty row caused by discarding the only draft.",
+      "verification": [
+        "PG14 writer and defect-observation cases: 4/4 pass as probes",
+        "gap: confirmed; not counted as redesign acceptance"
+      ]
     }
   ],
   "remaining": [
@@ -353,7 +366,8 @@
     "H4-F01-F03-MOCK-E2E",
     "P3_SYNTHETIC_AUTH_BOUNDARY_SPIKE",
     "P4_OPENAI_LOCAL_STUB",
-    "PG14_EXISTING_REGRESSION_366"
+    "PG14_EXISTING_REGRESSION_366",
+    "P5_EXISTING_F01_F03_MOCK_BROWSER_2"
   ],
   "verification_runs": [
     {
@@ -366,6 +380,17 @@
       "errors": 0,
       "sha256": "b146b64afa42b4386e84a89bdda19f029e91ad2dfc24bd728c156aa5183d3a94",
       "scope": "existing PostgreSQL regression only; not redesign/product acceptance"
+    },
+    {
+      "candidate": "fb6ef86c78052503633325e02d5bc544a5b47c98",
+      "command": "LR_PG14_TEST_DSN=<loopback disposable PG14> LR_ENVIRONMENT=mock uv run --locked --all-groups --python 3.12 python evidence/run_review_e2e_pg14.py",
+      "cases": {
+        "F01": "PASS",
+        "F03": "PASS"
+      },
+      "count": "2/2",
+      "observed": "Exact approved values equaled submitted values; stale review was blocked; explicit synthetic rejection rendered VALIDATION_FAILED.",
+      "scope": "supporting MOCK browser evidence only; official product gate remains separate"
     }
   ]
 }

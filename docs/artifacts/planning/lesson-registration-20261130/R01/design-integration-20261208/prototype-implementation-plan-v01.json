@@ -189,7 +189,7 @@
     {
       "id": "P1",
       "title": "Minimal redesign DB/API path",
-      "status": "in_progress_writer_semantics_and_regressions_pass_schema_gap_open",
+      "status": "in_progress_uuid_semantics_pass_active_empty_gap_reproduced",
       "owner_interfaces": [
         "R03 app/store/API",
         "R01 shared contract"
@@ -212,11 +212,12 @@
         "P3 auth-store boundary spike only; not restore integration"
       ],
       "observed_progress": {
-        "candidate": "086fff031cc8acd05842b6314b5329d18a73f91d",
+        "candidate": "fb6ef86c78052503633325e02d5bc544a5b47c98",
         "evidence": "product/lesson-registration/evidence/h1_pg14_probe.py",
-        "writer_probe": "3/3 pass: duplicate UUID collision is non-destructive and does not consume rejected receipt; distinct UUIDs remain independent; concurrent same-UUID CREATE has one winner.",
-        "remaining_delta": "Pinned current DDL permits a lesson row with empty copies. This is a confirmed physical gap against the DB28 candidate invariant; no shared DDL or owner path was changed pending the exact compatibility/migration decision.",
-        "existing_regression": "20 PostgreSQL modules, 366/366 tests passed on candidate 46ede20f67443e92766d9c1f7df9105b123e8204; unchanged product code, supporting regression evidence."
+        "writer_probe": "4/4 observations passed; CREATE collision, distinct UUID independence and concurrent CREATE are safe. A fourth PG14 case reproduces the final-copy defect.",
+        "remaining_delta": "Both direct DDL insertion and PgLessons.discard_draft can leave lifecycle ACTIVE with copies={}. The handoff requires last-copy deletion to retain content and retire atomically. No behavior/schema change applied pending exact compatibility mapping to current lifecycle/approval/protected-reference rules.",
+        "existing_regression": "20 PostgreSQL modules, 366/366 tests passed on candidate 46ede20f67443e92766d9c1f7df9105b123e8204; unchanged product code, supporting regression evidence.",
+        "last_copy_gap": "Direct DDL allows copies={}; actual PgLessons.discard_draft of a sole DRAFT leaves lifecycle ACTIVE and copies={}. Handoff says explicit last-copy deletion retains data and retires atomically. Current lifecycle, exact approval and protected-reference mapping need a minimal transition design before changing the owner path."
       }
     },
     {
@@ -338,7 +339,7 @@
     {
       "id": "P5",
       "title": "One platform MOCK execution path",
-      "status": "planned",
+      "status": "existing_F01_F03_MOCK_browser_path_pass_F02_auth_unknown_recovery_open",
       "owner_interfaces": [
         "R05 platform/runtime, or R03 only within current explicit delegation",
         "R04 web/review projection",
@@ -361,7 +362,12 @@
         "P2",
         "P3"
       ],
-      "dependency_condition": "Start the integrated MOCK execution path only after exact data/account, approval/permit and restored-auth interfaces are present."
+      "dependency_condition": "Start the integrated MOCK execution path only after exact data/account, approval/permit and restored-auth interfaces are present.",
+      "observed_progress": {
+        "candidate": "fb6ef86c78052503633325e02d5bc544a5b47c98",
+        "existing_browser_e2e": "2/2 PASS on PG14 + Chromium: exact approved review values matched submitted values; stale changed review blocked approval; explicit MOCK rejection rendered VALIDATION_FAILED.",
+        "remaining": "F02 public-address scope and authorized image digest binding; retained-auth identity binding; unknown external state blocks replay; second adapter compatibility and two-context isolation."
+      }
     },
     {
       "id": "P6",
@@ -491,18 +497,19 @@
   },
   "result": {
     "status": "IN_PROGRESS",
-    "candidate": "086fff031cc8acd05842b6314b5329d18a73f91d",
+    "candidate": "fb6ef86c78052503633325e02d5bc544a5b47c98",
     "completed_supporting_units": [
-      "P1 writer semantics probe and 366-test existing PG regression",
+      "P1 UUID writer probe and 366-test existing PostgreSQL regression",
       "P3 synthetic encrypted auth restart boundary spike",
-      "P4 existing OpenAI adapter unit and local HTTP stub probes"
+      "P4 existing OpenAI adapter unit and loopback HTTP stub probes",
+      "P5 existing F01/F03 MOCK browser path (2/2)"
     ],
     "open_units": [
-      "P1 physical DB compatibility and migration path",
+      "P1 physical DB compatibility and last-copy semantics/migration path",
       "P2 redesigned request/approval/execution contract",
       "P3 product runtime/auth-store integration and remaining race/rollback cases",
-      "P5 MOCK platform path",
-      "P6 integration and extension probes",
+      "P5 F02 scope/image binding, retained-auth execution binding and unknown-outcome recovery",
+      "P6 integrated flow, second synthetic implementations and context isolation",
       "P7 closeout"
     ],
     "boundary": "No real OpenAI request, real credentials, or external platform execution occurred.",
@@ -519,6 +526,14 @@
       "errors": 0,
       "output": "product/lesson-registration/.local/pg14-full-current.json",
       "sha256": "b146b64afa42b4386e84a89bdda19f029e91ad2dfc24bd728c156aa5183d3a94"
+    },
+    "mock_browser_run": {
+      "candidate": "fb6ef86c78052503633325e02d5bc544a5b47c98",
+      "command": "LR_PG14_TEST_DSN=<loopback disposable PG14> LR_ENVIRONMENT=mock uv run --locked --all-groups --python 3.12 python evidence/run_review_e2e_pg14.py",
+      "server": "local product app + PostgreSQL 14.25",
+      "browser": "Playwright Chromium",
+      "cases": "F01 and F03: 2/2 PASS",
+      "scope": "existing MOCK browser path only; does not complete F02 or integrated retained-auth execution"
     }
   }
 }
