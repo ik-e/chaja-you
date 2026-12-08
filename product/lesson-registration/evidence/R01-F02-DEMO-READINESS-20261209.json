@@ -108,6 +108,15 @@
       "verdict": "PASS",
       "observed": "Found printed URL omitted api and owner query parameters, causing the page to fall back to http://127.0.0.1:8000. Updated launcher to print the actual random API origin and seeded mock owner. Restarted the local launcher; browser loaded the complete URL, health reported ok, UI reported server connected, and clicking Start displayed the populated form structure on #/basic.",
       "scope": "Loopback mock only; PostgreSQL 14.25 disposable local DB; no OpenAI or real platform calls."
+    },
+    {
+      "id": "R05-VIEWER-PASTE-AND-LOGIN-INPUT",
+      "candidate": "f7f5c7ce",
+      "command": "uv run --locked --all-groups --python 3.12 python dev.py test r05-remote",
+      "verdict": "PASS",
+      "tests": 37,
+      "observed": "Mounted Viewer browser integration sent explicit plain-text paste through the real Viewer WebSocket for synthetic login; Ctrl+V remains available to the browser paste event, server audit contains neither synthetic account ID nor password, and the mock login reached verified state. Viewer paste is capped at 4096 characters and split into existing 512-character transport messages. The login dialog width was raised to 1040px and Viewer canvas max-height to min(76vh,620px).",
+      "scope": "Local mock browser and synthetic account only; no real platform credentials, external platform, or OpenAI API. Manual visual inspection of the opened Viewer modal was not completed; the shared demo browser remained at the login step."
     }
   ],
   "limitations": [
@@ -121,5 +130,5 @@
     "merge_status": "Candidate branch only; not merged. R02/R04/R05 owner review/ACK is required before product integration.",
     "demo_ready": true
   },
-  "candidate_commit": "d609c0064cdd5ce307c8ef133a184961153a4de0"
+  "candidate_commit": "f7f5c7ce"
 }
