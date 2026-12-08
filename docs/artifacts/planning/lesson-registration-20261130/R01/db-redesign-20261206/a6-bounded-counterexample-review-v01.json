@@ -521,5 +521,619 @@
     "V06은 보호 종료/관계 변경 예시로 실제 보존 기간과 동시 처리 안전성 미검증.",
     "V07/V08은 개별 결과 구분, 실제 기록 장애·판정/반영 트랜잭션 재현 미검증."
   ],
-  "completion": "실제 제품 및 PostgreSQL 동시성 시험 미수행. 합성 모델 결과는 구현과 팀 검증의 PASS로 해석 금지. 기존 설계·팀 기준·코드·DB·main 변경 없음."
+  "completion": "실제 제품 및 PostgreSQL 동시성 시험 미수행. 합성 모델 결과는 구현과 팀 검증의 PASS로 해석 금지. 기존 설계·팀 기준·코드·DB·main 변경 없음.",
+  "additional_analysis": {
+    "data_distinguishability": {
+      "method": "고정 공통 입력 및 다른 두 이력에서 필요한 판단이 다르도록 만든 반례 쌍. 관련 정보 제거 시 구분 불가, 유지 시 구분 가능함을 검사. 해당 정보의 의미적 필요성 후보이지 최소 물리 필드 수/영속성 증명 아님. expected decision은 기존 안전 계약 기반 fixture이며 독립 제품 시험 아님.",
+      "cases": [
+        {
+          "id": "N01",
+          "name": "동일 레슨의 두 편집기",
+          "ops": [
+            "W22",
+            "W23"
+          ],
+          "common": {
+            "lesson": "L1",
+            "copy": "DRAFT",
+            "newContent": "X",
+            "owner": "A"
+          },
+          "histories": [
+            {
+              "currentBasis": "b2",
+              "expectedBasis": "b2",
+              "answer": "ALLOW"
+            },
+            {
+              "currentBasis": "b2",
+              "expectedBasis": "b1",
+              "answer": "CONFLICT"
+            }
+          ],
+          "retain": [
+            "currentBasis",
+            "expectedBasis"
+          ],
+          "meaning": "동일 본의 현재/요청 기준을 비교할 정보가 필요. 숫자 revision 강제 아님.",
+          "test": {
+            "without_retain_indistinguishable": true,
+            "with_retain_distinguishable": true,
+            "required_decisions_differ": true
+          }
+        },
+        {
+          "id": "N02",
+          "name": "같은 키의 의미 차이",
+          "ops": [
+            "W03",
+            "W23"
+          ],
+          "common": {
+            "owner": "A",
+            "key": "K",
+            "receipt": "COMMITTED"
+          },
+          "histories": [
+            {
+              "originalMeaning": "save:X",
+              "incomingMeaning": "save:X",
+              "answer": "EXISTING"
+            },
+            {
+              "originalMeaning": "save:X",
+              "incomingMeaning": "save:Y",
+              "answer": "CONFLICT"
+            }
+          ],
+          "retain": [
+            "originalMeaning",
+            "incomingMeaning"
+          ],
+          "meaning": "동일 키 비교만으로 충분하지 않음. 의미 비교 근거 필요.",
+          "test": {
+            "without_retain_indistinguishable": true,
+            "with_retain_distinguishable": true,
+            "required_decisions_differ": true
+          }
+        },
+        {
+          "id": "N03",
+          "name": "서로 다른 작업의 충돌 범위",
+          "ops": [
+            "W03",
+            "W43",
+            "W44"
+          ],
+          "common": {
+            "oldWork": "W1",
+            "newWork": "W2",
+            "priorEffect": "UNKNOWN",
+            "action": "CREATE"
+          },
+          "histories": [
+            {
+              "oldSlot": "platform/account/lesson-slot-A",
+              "newSlot": "platform/account/lesson-slot-A",
+              "answer": "BLOCK"
+            },
+            {
+              "oldSlot": "platform/account/lesson-slot-A",
+              "newSlot": "platform/account/lesson-slot-B",
+              "answer": "EVALUATE_INDEPENDENT"
+            }
+          ],
+          "retain": [
+            "oldSlot",
+            "newSlot"
+          ],
+          "meaning": "work ID가 아니라 실제 충돌 대상/범위. slot 문자열은 합성 식별 예시.",
+          "test": {
+            "without_retain_indistinguishable": true,
+            "with_retain_distinguishable": true,
+            "required_decisions_differ": true
+          }
+        },
+        {
+          "id": "N04",
+          "name": "승인값 변경",
+          "ops": [
+            "W33",
+            "W34",
+            "W43"
+          ],
+          "common": {
+            "decision": "APPROVE",
+            "target": "A"
+          },
+          "histories": [
+            {
+              "approved": "value1",
+              "prepared": "value1",
+              "answer": "EVALUATE_ENTRY"
+            },
+            {
+              "approved": "value1",
+              "prepared": "value2",
+              "answer": "NEW_DECISION"
+            }
+          ],
+          "retain": [
+            "approved",
+            "prepared"
+          ],
+          "meaning": "불변 승인값/범위와 실제 준비값 결합 필요. 동일 값 비교만으로 전체 실행 허가 아님.",
+          "test": {
+            "without_retain_indistinguishable": true,
+            "with_retain_distinguishable": true,
+            "required_decisions_differ": true
+          }
+        },
+        {
+          "id": "N05",
+          "name": "실행 중 철회",
+          "ops": [
+            "W37",
+            "W43",
+            "W44"
+          ],
+          "common": {
+            "priorPermit": "YES",
+            "attempt": "A"
+          },
+          "histories": [
+            {
+              "currentAuthority": "VALID",
+              "answer": "EVALUATE_ENTRY"
+            },
+            {
+              "currentAuthority": "REVOKED",
+              "answer": "BLOCK"
+            }
+          ],
+          "retain": [
+            "currentAuthority"
+          ],
+          "meaning": "과거 permit을 현재 권한으로 사용할 수 없음. 실제 진입 원자성은 별도.",
+          "test": {
+            "without_retain_indistinguishable": true,
+            "with_retain_distinguishable": true,
+            "required_decisions_differ": true
+          }
+        },
+        {
+          "id": "N06",
+          "name": "응답 유실과 미시도",
+          "ops": [
+            "W05",
+            "W44",
+            "W45"
+          ],
+          "common": {
+            "goal": "G",
+            "response": "NONE",
+            "observation": "ABSENT"
+          },
+          "histories": [
+            {
+              "transmission": "PROVEN_NOT_ENTERED",
+              "latePossible": false,
+              "answer": "NOT_REACHED"
+            },
+            {
+              "transmission": "POSSIBLY_ENTERED",
+              "latePossible": true,
+              "answer": "UNKNOWN"
+            }
+          ],
+          "retain": [
+            "transmission",
+            "latePossible"
+          ],
+          "meaning": "실제 효과 진입 및 늦은 효과 가능성 근거 필요. 단순 부재/시간 초과로 추정 금지.",
+          "test": {
+            "without_retain_indistinguishable": true,
+            "with_retain_distinguishable": true,
+            "required_decisions_differ": true
+          }
+        },
+        {
+          "id": "N07",
+          "name": "반영할 관측의 시도 귀속",
+          "ops": [
+            "W42",
+            "W45",
+            "W46"
+          ],
+          "common": {
+            "target": "same",
+            "observation": "EXACT_MATCH"
+          },
+          "histories": [
+            {
+              "expectedAttempt": "A",
+              "evidenceAttempt": "A",
+              "answer": "EVALUATE_CONFIRMATION"
+            },
+            {
+              "expectedAttempt": "A",
+              "evidenceAttempt": "B",
+              "answer": "REJECT_ATTRIBUTION"
+            }
+          ],
+          "retain": [
+            "expectedAttempt",
+            "evidenceAttempt"
+          ],
+          "meaning": "관측값이 같아도 정확 시도 및 인과 근거 필요.",
+          "test": {
+            "without_retain_indistinguishable": true,
+            "with_retain_distinguishable": true,
+            "required_decisions_differ": true
+          }
+        },
+        {
+          "id": "N08",
+          "name": "재연결 후 늦은 반영",
+          "ops": [
+            "W26",
+            "W27",
+            "W46"
+          ],
+          "common": {
+            "lesson": "L",
+            "externalTarget": "A",
+            "confirmedValue": "x"
+          },
+          "histories": [
+            {
+              "expectedBinding": "old",
+              "currentBinding": "old",
+              "answer": "EVALUATE_REFLECTION"
+            },
+            {
+              "expectedBinding": "old",
+              "currentBinding": "new",
+              "answer": "RECHECK_RELATION"
+            }
+          ],
+          "retain": [
+            "expectedBinding",
+            "currentBinding"
+          ],
+          "meaning": "동일 외부 ID가 재연결될 수 있음. 관계 수명/귀속을 구별하거나 그런 재연결을 제한하는 계약 필요.",
+          "test": {
+            "without_retain_indistinguishable": true,
+            "with_retain_distinguishable": true,
+            "required_decisions_differ": true
+          }
+        },
+        {
+          "id": "N09",
+          "name": "기록/효과 독립",
+          "ops": [
+            "W07",
+            "W45"
+          ],
+          "common": {
+            "record": "END_MISSING"
+          },
+          "histories": [
+            {
+              "confirmedExternalEffect": true,
+              "answer": "KEEP_CONFIRMED"
+            },
+            {
+              "confirmedExternalEffect": false,
+              "answer": "DO_NOT_CONFIRM"
+            }
+          ],
+          "retain": [
+            "confirmedExternalEffect"
+          ],
+          "meaning": "END 누락만으로 실제 효과를 판정할 수 없음.",
+          "test": {
+            "without_retain_indistinguishable": true,
+            "with_retain_distinguishable": true,
+            "required_decisions_differ": true
+          }
+        },
+        {
+          "id": "N10",
+          "name": "논리 종료 후 물리 정리",
+          "ops": [
+            "W19",
+            "W28",
+            "W38"
+          ],
+          "common": {
+            "lifecycle": "INACTIVE",
+            "age": "PAST_RETENTION_THRESHOLD"
+          },
+          "histories": [
+            {
+              "protectedOpenEffect": true,
+              "answer": "PRESERVE_REQUIRED_EVIDENCE"
+            },
+            {
+              "protectedOpenEffect": false,
+              "answer": "EVALUATE_PURGE"
+            }
+          ],
+          "retain": [
+            "protectedOpenEffect"
+          ],
+          "meaning": "보존 기간과 논리 종료만으로 실제 파기 허용 불충분. 보호 조건 필요.",
+          "test": {
+            "without_retain_indistinguishable": true,
+            "with_retain_distinguishable": true,
+            "required_decisions_differ": true
+          }
+        },
+        {
+          "id": "N11",
+          "name": "늦은 관측의 최신 반영",
+          "ops": [
+            "W42",
+            "W45",
+            "W46"
+          ],
+          "common": {
+            "lesson": "L",
+            "target": "A",
+            "value": "old",
+            "proof": "VALID"
+          },
+          "histories": [
+            {
+              "relativeOrder": "CURRENT_OR_DOMINATES",
+              "answer": "EVALUATE_REFLECTION"
+            },
+            {
+              "relativeOrder": "PROVEN_OLDER",
+              "answer": "PRESERVE_NEWER_FACT"
+            }
+          ],
+          "retain": [
+            "relativeOrder"
+          ],
+          "meaning": "판정 완료 시각이 실제 외부 관측 순서를 뜻하지 않음. 시간 비교만으로 인과 증명 금지.",
+          "test": {
+            "without_retain_indistinguishable": true,
+            "with_retain_distinguishable": true,
+            "required_decisions_differ": true
+          }
+        }
+      ],
+      "passed": 11,
+      "total": 11
+    },
+    "contract_gaps": [
+      {
+        "id": "K01",
+        "priority": "HIGH",
+        "refs": [
+          "Q33",
+          "W25",
+          "W26",
+          "W45",
+          "W46",
+          "L.binding",
+          "L.applied"
+        ],
+        "issue": "최초 외부 등록의 확인된 native target과 레슨 관계 생성 경로 없음. Q33 원본 route는 W46만 호출, W46 write 상한 L.applied, W26은 별도 연결 관리. D04는 확인된 대상 연결 및 연결만 확인된 content NULL을 허용.",
+        "proposed_contract_clarification": "정확 생성 문맥→관측된 외부 식별자→검증된 관계 및 반영의 소유자 계약을 정의. L2 내부 W26/W46 조합 또는 원자적 복합 동작 후보. 관계 충돌 시 외부 성공 사실은 T에 보존하고 반영 실패를 따로 표시. 3본 표현상의 연결-only APPLIED와 내용 확정 구별.",
+        "next_verification": "관계 생성/충돌/부분 commit/응답 유실, 다른 레슨·계정, 신규 target ID 없음→확인.",
+        "status": "OPEN_CONTRACT_GAP_OR_PRECISION_REQUIREMENT_CANDIDATE"
+      },
+      {
+        "id": "K02",
+        "priority": "HIGH",
+        "refs": [
+          "Q32",
+          "Q33",
+          "Q34",
+          "W42",
+          "W45",
+          "W46"
+        ],
+        "issue": "정확 귀속 확인만으로 늦은 과거 관측이 더 새로운 확인된 값 위에 적용되는 문제를 막을 수 없음. 최신 계약은 현재 기준/경합이라고만 정의.",
+        "proposed_contract_clarification": "정확 대상 및 관계 수명, 필드별 관측 근거의 시간/인과 비교. 더 오래된 확인 사실은 현재 반영 덮어쓰기 금지; 순서 불명/모순은 새 확인 또는 불명 처리. 이전 목표의 확인된 결과는 별개로 보존.",
+        "next_verification": "이전 A 관측→새 B 확인 반영→늦은 A 판정, 관계 해제/재연결, 순서 미확인.",
+        "status": "OPEN_CONTRACT_GAP_OR_PRECISION_REQUIREMENT_CANDIDATE"
+      },
+      {
+        "id": "K03",
+        "priority": "HIGH",
+        "refs": [
+          "W03",
+          "W43",
+          "W50",
+          "Q33",
+          "Q34",
+          "Q35",
+          "Q38"
+        ],
+        "issue": "같은 요청 재전달과 실제 충돌 효과가 다른 층위. 확인된 동일 값의 과거 효과를 영구 차단하면 상태가 다시 변경된 이후 정당한 새 갱신까지 막을 위험.",
+        "proposed_contract_clarification": "명령 키/정규화 의미의 멱등성과 실제 외부 효과 충돌을 독립 판단. 정확 대상/계정/효과 종류·범위·현재 기준·선행 미해결 효과로 판단. 이전 확인 목표를 반복하지 않음; 독립된 새 목표는 모든 조건을 다시 검증. 구체 충돌 동등성 및 공유 범위는 플랫폼별 미결.",
+        "next_verification": "새 key 같은 생성 slot, 같은 값 다른 계정, 이전 confirmed 뒤 외부 상태 변경, 겹치는 공유 대상.",
+        "status": "OPEN_CONTRACT_GAP_OR_PRECISION_REQUIREMENT_CANDIDATE"
+      },
+      {
+        "id": "K04",
+        "priority": "HIGH",
+        "refs": [
+          "W37",
+          "W43",
+          "W44",
+          "W55",
+          "I.access",
+          "I.grant",
+          "P.runtime"
+        ],
+        "issue": "권한 확인과 실제 요청 전송 사이에 경합. 오프라인 worker에 차단 사실 전달을 보장할 수 없음.",
+        "proposed_contract_clarification": "효과 진입 권한/소유자의 관측 일치와 실제 전송 차단 경계의 계약. 확인 불가에서 신규 효과 금지. 선행 통제의 유효 범위·재연결 및 이미 전송된 효과 구별. 구현 가능하지 않은 경로는 HOLD 유지.",
+        "next_verification": "permit→revoke→send, 연결 단절/복원, worker 늦은 응답; 실제 외부 송신 취소 보장 없음.",
+        "status": "OPEN_CONTRACT_GAP_OR_PRECISION_REQUIREMENT_CANDIDATE"
+      },
+      {
+        "id": "K05",
+        "priority": "HIGH",
+        "refs": [
+          "W03",
+          "W07",
+          "W23",
+          "W43",
+          "T.command",
+          "T.attempt",
+          "T.record"
+        ],
+        "issue": "기록을 제어와 분리하되 어떤 사실이 실제 효과 전 반드시 지속되어야 하는지 미결. receipt와 실제 효과 사이의 crash window.",
+        "proposed_contract_clarification": "동기 내부 변경의 receipt+효과 원자성, 지속 외부 작업의 정확 고정 목표·시도/충돌 보호 및 불명 복구 근거를 효과 진입 전에 확보. 필요한 운영 사건 저장 실패와 일반 진단 로그 실패를 구별. 외부 효과 자체와 내부 트랜잭션은 원자화할 수 없음.",
+        "next_verification": "commit 직전/후 crash, response lost, 기록 fail, 외부 발송 직전/직후 crash.",
+        "status": "OPEN_CONTRACT_GAP_OR_PRECISION_REQUIREMENT_CANDIDATE"
+      },
+      {
+        "id": "K06",
+        "priority": "MEDIUM",
+        "refs": [
+          "W24",
+          "Q12",
+          "Q13",
+          "W16",
+          "W42",
+          "Q31"
+        ],
+        "issue": "LessonData 단일 형식만으로 목록/미존재/부분/조회 불명을 명확하게 표현할 수 없음. 빈 배열과 오류 혼동 위험.",
+        "proposed_contract_clarification": "조회 종류에 따른 결과 변형: 정확 단일/검증된 빈 목록·없음/정확 목록/부분+누락 범위/불명. 허용 조회 정보 및 시점·출처. 타입 필수성 구체화, 스키마 확정 아님.",
+        "next_verification": "빈 목록 vs 읽기 실패, 타인 조회, 일부/오래된 데이터.",
+        "status": "OPEN_CONTRACT_GAP_OR_PRECISION_REQUIREMENT_CANDIDATE"
+      },
+      {
+        "id": "K07",
+        "priority": "MEDIUM",
+        "refs": [
+          "W11",
+          "W12",
+          "W02",
+          "W34",
+          "W55"
+        ],
+        "issue": "최초 이용 동의를 GrantDecision(ACCESS/RETAIN/TRANSFER/MUTATE)과 혼용; 권한 유효성 확인의 결과와 실제 사용자 결정, 권한 종료의 관측이 혼재.",
+        "proposed_contract_clarification": "최초 이용 조건의 동의/거절 근거는 외부 권한 결정과 별개; 현재 자격/권한 판단 및 종료는 과거 결정 변경이 아님. W02 결과의 의미를 검증 문맥/현재 허용 여부로 제한. 구체 표현은 타입 검토.",
+        "next_verification": "동의 거절·미결, 외부 보존 승인으로 로그인 승인 불가, 이전 승인 철회 후 기록 불변.",
+        "status": "OPEN_CONTRACT_GAP_OR_PRECISION_REQUIREMENT_CANDIDATE"
+      },
+      {
+        "id": "K08",
+        "priority": "HIGH",
+        "refs": [
+          "W45",
+          "W46",
+          "T.verdict",
+          "L.applied"
+        ],
+        "issue": "판정/반영 제안 처리 중 근거 강등 후 반영 시도 오류가 판정 자체를 유실할 수 있음. 실제 기존 코드에 G03 후보.",
+        "proposed_contract_clarification": "검증된 판정에 의해 생성/필터된 반영 제안만 전달. 판정 성공과 반영 실패 독립. 불명 판정의 경우 보호 및 재확인 근거 유지; 실제 원자성 선택 검토.",
+        "next_verification": "미기록 증거→UNKNOWN 강등+applied 제안, 반영 경합/DB 장애.",
+        "status": "OPEN_CONTRACT_GAP_OR_PRECISION_REQUIREMENT_CANDIDATE"
+      },
+      {
+        "id": "K09",
+        "priority": "HIGH",
+        "refs": [
+          "W19",
+          "W28",
+          "W38",
+          "T.attempt",
+          "T.verdict",
+          "L.content"
+        ],
+        "issue": "논리 종료는 허용되더라도 열린 효과·관측 근거가 보존돼야 하고, 보존 기한 충족과 보호 참조가 다름. 모델에서 purge 조건은 추상.",
+        "proposed_contract_clarification": "논리 이용 종료와 물리 파기 및 외부 접근 종료를 분리. 열린 효과의 최소 참조/근거 및 실제 보호 조건을 확인. 파기 여부 불명은 후속 확인. 구체 보존/삭제 기한 및 참조 삭제 규칙 검증.",
+        "next_verification": "종료된 작업에 UNKNOWN 남음, 보호 자료·관계 참조, 보존 기한 경과.",
+        "status": "OPEN_CONTRACT_GAP_OR_PRECISION_REQUIREMENT_CANDIDATE"
+      },
+      {
+        "id": "K10",
+        "priority": "HIGH",
+        "refs": [
+          "W22",
+          "W23",
+          "W40",
+          "W41",
+          "Q10",
+          "Q11",
+          "Q14",
+          "Q15",
+          "Q28"
+        ],
+        "issue": "임시/확정/플랫폼 실행 준비의 값 제약이 실제 7개 플랫폼 데이터와 합의되지 않음. 형식만 확인해 확정 상태로 승격 위험.",
+        "proposed_contract_clarification": "저장본별 공통 내용 조건과 플랫폼별 준비/실행 조건을 분리. 실제 7개 폼의 필수/선택 및 자료 권리, 미입력/명시 제거를 근거로 정의. 외부 신규 경로 HOLD 유지.",
+        "next_verification": "임시로 허용되지만 확정 불가, 확정 가능하지만 해당 플랫폼 미지원, 필수값/첨부/형식.",
+        "status": "OPEN_CONTRACT_GAP_OR_PRECISION_REQUIREMENT_CANDIDATE"
+      },
+      {
+        "id": "K11",
+        "priority": "MEDIUM",
+        "refs": [
+          "W45",
+          "Q32",
+          "Q33",
+          "Q34",
+          "Q35"
+        ],
+        "issue": "현재 목표 상태의 확인과 과거 해당 시도가 그 상태를 발생시켰다는 확인은 다름. 이미 목표 상태인 수정/삭제 요청과 이전 효과 확인 구별.",
+        "proposed_contract_clarification": "현재 사실 관측/정확 시도에 귀속된 효과 판정 및 새 변경 미시도 구분. 목표 정의가 기존 상태의 확인을 허용하는 경우만 no-op 달성 처리. 크몽 접수/승인/공개 차이 유지.",
+        "next_verification": "이미 대상 없음, 다른 주체가 변경, 현재 값 동일, 이전 시도 근거 부재.",
+        "status": "OPEN_CONTRACT_GAP_OR_PRECISION_REQUIREMENT_CANDIDATE"
+      },
+      {
+        "id": "K12",
+        "priority": "MEDIUM",
+        "refs": [
+          "W04",
+          "W05",
+          "W48",
+          "W53",
+          "T0",
+          "T.goal"
+        ],
+        "issue": "보호 위주 모델은 모든 작업을 무조건 차단하는 설계도 일부 검사를 통과할 수 있음. 중단 후 정확 완료/진행을 위한 정상 경로와 진행성 필요.",
+        "proposed_contract_clarification": "충족된 조건이면 정확 실행/응답이 이뤄지거나 확인된 대기/제한 이유가 있어야 함. 단순 조회·저장에 불필요한 work 객체/이벤트 대기 없음. 무한 대기, 안전한 독립 목표까지 차단 여부 별도 검증.",
+        "next_verification": "정상 유효 요청, 독립 목표 병렬/부분, 권한/관측 정상 회복 후 허용 확인. 일반 사용자 취소/자동 외부 재시도 미지원 유지.",
+        "status": "OPEN_CONTRACT_GAP_OR_PRECISION_REQUIREMENT_CANDIDATE"
+      }
+    ],
+    "source_findings": [
+      {
+        "id": "G15_CANDIDATE",
+        "source": "product/lesson-registration/src/lesson_registration/app/store/pg_result.py",
+        "blob": "2697fa692a3fb1df72cde0af4d82339c78d6b515",
+        "lines": [
+          255,
+          290
+        ],
+        "finding": "_apply_entries는 정확 effect와 target 조건 검사 후 slot[key]를 현재 commit 시각으로 갱신. 이 함수 내에서는 기존 fact의 관측 순서/인과 비교가 보이지 않음. upstream/지원 경로에서 해당 경합이 가능한지 미확인.",
+        "status": "STATIC_CANDIDATE_NOT_REPRODUCED",
+        "related": [
+          "K02",
+          "N11"
+        ]
+      },
+      {
+        "id": "EXISTING_G03",
+        "source": "product/lesson-registration/src/lesson_registration/app/store/pg_result.py",
+        "lines": [
+          92,
+          195,
+          259,
+          267
+        ],
+        "finding": "근거 검증으로 verdict UNKNOWN 강등 후 proposal.applied가 남을 때 _apply_entries가 nonconfirmed effect를 거부할 수 있음. 실제 transaction/도달성 미시험.",
+        "status": "PREVIOUS_STATIC_FINDING"
+      }
+    ],
+    "limitations": "유한 모델의 안전 조건만 확인; 진행성, 실제 입력 제약, 실제 권한 fencing 및 원자성, 모든 257분기 도달성 및 충분성 미검증. 모델 V01은 동일 본의 복수 편집기 미포함, N01은 의미 구분 반례일 뿐 실제 경쟁 시험 아님. G15는 신규 정적 후보, 기존 G01~14를 덮어쓰거나 독립 검증 입력에 주입하지 않음. 모든 계약 보완은 독립 재설계 후보이며 채택/구현 아님."
+  }
 }
