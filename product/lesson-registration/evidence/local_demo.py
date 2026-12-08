@@ -91,7 +91,10 @@ def main():
                 raise SystemExit("The local demo server did not become ready.")
             if health.get("ports", {}).get("runtime") != "r05" or health.get("ports", {}).get("preparer") != "r02":
                 raise SystemExit("The server did not load the expected R02/R05 integration ports.")
-            print(f"Local synthetic demo: {origin}", flush=True)
+            # The browser otherwise falls back to the development API at port 8000.
+            # Pin the page to this launcher's random API port and seeded mock owner.
+            demo_url = f"{origin}/?api={origin}&owner={OWNER}"
+            print(f"Local synthetic demo: {demo_url}", flush=True)
             print("Login in the Viewer with this synthetic account:", flush=True)
             print(f"  account: {NATIVE}\n  password: {site.accounts[NATIVE]}", flush=True)
             print("Environment: MOCK + loopback; no OpenAI or real platform calls. Ctrl+C stops both servers.", flush=True)
