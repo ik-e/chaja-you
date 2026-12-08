@@ -1,0 +1,525 @@
+{
+  "id": "R01-A6-BOUNDED-COUNTEREXAMPLE-20261208-01",
+  "date": "2026-12-08",
+  "status": "BOUNDED_ABSTRACT_MODEL_VALIDATION_NOT_PRODUCT_TEST",
+  "sources": {
+    "a6-operation-refinement-v01.json": "0a5ce284f9342e9fc52c493db4f75f22d97d5f8a",
+    "a6-request-composition-review-v01.json": "ad5df540ee5ff3e0d87e98693626314eb572b7f2",
+    "a6-minimum-state-review-v01.json": "20fd0da0e1881ac7424f9ae7efd3f8f71d88a8c0",
+    "a6-module-contract-v02.json": "925eab98cc8f906c4393e4eb50ff84e9e1682cdf",
+    "redesign-record-v01.json": "6be8e70c875a6547f09d88ff8c9325deabebacb8"
+  },
+  "implementation_snapshot": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+  "method": "유한 사건 순서 열거. 각 모델의 안전 조건을 매 상태마다 검사; 같은 trace 집합에 의도적으로 약화한 규칙을 적용해 검사기가 위반을 검출하는지 확인. 전체 제품의 상태공간, 실제 DB/네트워크/브라우저/보안, 실제 관측 정확성은 아님. 원자적 guard/patch/entry 등 추상 이벤트는 필요한 보장을 가정한 설계 요구이며 구현 방법 입증 아님.",
+  "model_source": "function runValidation(){\n  // Finite transition models. Every suite has a deliberately weakened rule as a negative control.\n  // Trace order is the abstract linearization order; no real I/O or database.\n  const clone=x=>JSON.parse(JSON.stringify(x));\n  function interleave(chains){const out=[];function go(left,trace){if(left.every(x=>!x.length)){out.push(trace);return}left.forEach((x,i)=>{if(x.length){const next=left.map((a,k)=>k===i?a.slice(1):a);go(next,[...trace,x[0]])}})}go(chains,[]);return out}\n  function execute(suite,weak){\n    const traces=suite.traces, failures=[];let transitions=0;\n    for(const trace of traces){const s=suite.initial();let broken=null;for(let i=0;i<trace.length;i++){suite.step(s,trace[i],weak);transitions++;const errs=suite.invariant(s,trace.slice(0,i+1));if(errs.length&&!broken)broken={trace:trace.slice(0,i+1),invariants:errs,state:clone(s)};}if(broken)failures.push(broken)}\n    return {trace_count:traces.length,transition_count:transitions,violating_traces:failures.length,first_counterexample:failures[0]||null};\n  }\n  const suites=[\n  {\n    id:\"V01\",name:\"3본 독립 변경·오래된 편집 기준\",weakened:\"read 당시 전체 copies를 write 때 덮어쓰기, 기준 재검증 생략\",\n    traces:interleave([[\"readD\",\"writeD\"],[\"readA\",\"writeA\"],[\"readL\",\"writeL\"],[\"retire\"]]),\n    initial:()=>({d:\"d0\",l:\"l0\",a:\"a0\",life:\"ACTIVE\",snap:{},last:{d:\"d0\",l:\"l0\",a:\"a0\"},badWrite:false,success:[]}),\n    step(s,e,w){if(e===\"retire\"){s.life=\"INACTIVE\";return}const k=e.slice(-1).toLowerCase();if(e.startsWith(\"read\")){s.snap[k]={d:s.d,l:s.l,a:s.a,life:s.life};return}const v=k+\"1\",before=s.life;if(!w&&(!s.snap[k]||s.life!==\"ACTIVE\"||((k===\"d\"||k===\"l\")&&s.snap[k].l!==s.l)))return;if(w){Object.assign(s,{d:s.snap[k].d,l:s.snap[k].l,a:s.snap[k].a});}s[k]=v;s.last[k]=v;s.success.push(k);if(before!==\"ACTIVE\")s.badWrite=true},\n    invariant:s=>[...(s.d!==s.last.d||s.l!==s.last.l||s.a!==s.last.a?[\"비대상 저장본 갱신 유실\"]:[]),...(s.badWrite?[\"논리 종료 이후 신규 쓰기\"]:[])]\n  },\n  {\n    id:\"V02\",name:\"같은 명령 두 번·응답 유실·프로세스 복구\",weakened:\"도메인 쓰기와 receipt 분리, 복구 시 receipt 없는 요청을 신규 취급\",\n    traces:interleave([[\"readA\",\"commitA\",\"responseLostA\"],[\"readB\",\"commitB\"],[\"restart\"]]),\n    initial:()=>({receipt:false,count:0,read:{},lost:false,completed:[],claimed:false}),\n    step(s,e,w){if(e===\"restart\"){s.read={};return}if(e===\"responseLostA\"){s.lost=true;return}const k=e.slice(-1);if(e.startsWith(\"read\")){s.read[k]=s.receipt;return}if(!w&&s.receipt){s.completed.push(\"EXISTING\");return}if(w&&s.read[k]===true){s.completed.push(\"EXISTING\");return}s.count++;if(!w||k===\"B\")s.receipt=true;s.completed.push(\"COMMIT\")},\n    invariant:s=>s.count>1?[\"동일 명령 도메인 효과 중복\"]:s.receipt&&s.count===0?[\"효과 없는 성공 receipt\"]:[]\n  },\n  {\n    id:\"V03\",name:\"서로 다른 업무 ID의 동일 외부 효과 경쟁\",weakened:\"중복 통제를 work ID 단위에서만 수행\",\n    traces:interleave([[\"acceptA\",\"claimA\",\"sendA\"],[\"acceptB\",\"claimB\",\"sendB\"],[\"acceptC\",\"claimC\",\"sendC\"]]),\n    initial:()=>({claims:{},accepted:{},dispatch:{},effects:{S:0,T:0}}),\n    step(s,e,w){const k=e.slice(-1),slot=k===\"C\"?\"T\":\"S\";if(e.startsWith(\"accept\")){s.accepted[k]=true;return}if(e.startsWith(\"claim\")){if(s.accepted[k]&&(w||!s.claims[slot])){s.dispatch[k]=true;if(!w)s.claims[slot]=k}return}if(s.dispatch[k])s.effects[slot]++},\n    invariant:s=>s.effects.S>1||s.effects.T>1?[\"동일 외부 생성 대상의 효과 중복\"]:[]\n  },\n  {\n    id:\"V04\",name:\"권한 상실과 실제 효과 진입 경합\",weakened:\"초기 permit 결과를 캐시하고 실행 경계에서 재확인하지 않음\",\n    traces:interleave([[\"permit\",\"entry\",\"externalCompletes\"],[\"revoke\",\"notifyT\"],[\"offline\",\"restore\"]]),\n    initial:()=>({valid:true,online:true,permit:false,entered:false,completed:false,badEntry:false,notified:false,entryCount:0}),\n    step(s,e,w){if(e===\"permit\")s.permit=s.valid&&s.online;if(e===\"revoke\")s.valid=false;if(e===\"notifyT\")s.notified=true;if(e===\"offline\")s.online=false;if(e===\"restore\")s.online=true;if(e===\"entry\"&&s.permit&&(w||(s.valid&&s.online))){s.entered=true;s.entryCount++;s.badEntry=!s.valid||!s.online}if(e===\"externalCompletes\"&&s.entered)s.completed=true},\n    invariant:s=>s.badEntry?[\"철회/확인불가 이후 신규 효과 진입\"]:[]\n  },\n  {\n    id:\"V05\",name:\"늦은 외부 효과·부재 관측·정확 귀속\",weakened:\"현재 부재를 효과 미발생으로 확정하거나 다른 시도의 증거를 사용\",\n    traces:interleave([[\"sendA\",\"timeoutA\",\"recoverA\"],[\"externalA\",\"observeA\"],[\"observeAbsent\"],[\"observeOther\"]]).filter(t=>t.indexOf(\"sendA\")<t.indexOf(\"externalA\")),\n    initial:()=>({sent:false,external:false,unknown:false,verdict:\"PENDING\",proof:\"\",applied:false,bad:false}),\n    step(s,e,w){if(e===\"sendA\")s.sent=true;if(e===\"timeoutA\"||e===\"recoverA\"){if(s.verdict!==\"CONFIRMED\"){s.unknown=true;s.verdict=\"UNKNOWN\"}}if(e===\"externalA\")s.external=true;if(e===\"observeA\"&&s.external){s.verdict=\"CONFIRMED\";s.proof=\"A\";s.applied=true}if(e===\"observeAbsent\"&&!s.external&&s.sent&&w){s.verdict=\"FAILED\";s.proof=\"ABSENT\";s.bad=true}if(e===\"observeOther\"&&w){s.verdict=\"CONFIRMED\";s.proof=\"OTHER\";s.applied=true}},\n    invariant:s=>[...(s.bad?[\"단순 부재로 늦은 효과 가능성을 제거\"]:[]),...(s.applied&&(!s.external||s.proof!==\"A\")?[\"다른 시도 또는 미확인 효과로 반영\"]:[])]\n  },\n  {\n    id:\"V06\",name:\"삭제/연결 변경과 늦은 반영·증거 보호\",weakened:\"레슨 종료/관계 변경 후 이전 관측을 새 관계에 반영, 열린 효과 근거 파기\",\n    traces:interleave([[\"freeze\",\"externalEffect\",\"observe\",\"apply\"],[\"detach\",\"rebind\"],[\"retire\",\"purge\"]]).filter(t=>t.indexOf(\"freeze\")<t.indexOf(\"externalEffect\")),\n    initial:()=>({life:\"ACTIVE\",binding:\"A\",frozen:null,open:false,external:false,observed:false,proof:false,applied:{},badApply:false,badPurge:false}),\n    step(s,e,w){if(e===\"freeze\"&&s.life===\"ACTIVE\"&&s.binding===\"A\"){s.frozen=\"A\";s.open=true;s.proof=true}if(e===\"externalEffect\"&&s.frozen)s.external=true;if(e===\"observe\"&&s.external&&s.proof){s.observed=true;s.open=false}if(e===\"detach\"&&s.life===\"ACTIVE\")s.binding=null;if(e===\"rebind\"&&s.life===\"ACTIVE\")s.binding=\"B\";if(e===\"retire\")s.life=\"INACTIVE\";if(e===\"purge\"&&s.life===\"INACTIVE\"){if(w||!s.open){if(s.open)s.badPurge=true;s.proof=false}}if(e===\"apply\"&&s.observed&&(w||s.life===\"ACTIVE\"&&s.binding===s.frozen&&s.proof)){if(s.life!==\"ACTIVE\"||s.binding!==s.frozen||!s.proof)s.badApply=true;s.applied[s.binding]=\"valueA\"}},\n    invariant:s=>[...(s.badApply?[\"오래된 귀속/종료 상태에 반영\"]:[]),...(s.badPurge?[\"열린 효과 근거의 파기\"]:[])]\n  },\n  {\n    id:\"V07\",name:\"기록·응답·반영 실패와 실제 효과 독립\",weakened:\"END 누락이나 사용자 전달 실패를 실제 외부 실패로 처리\",\n    traces:interleave([[\"send\",\"effect\",\"observe\"],[\"recordFail\"],[\"deliveryFail\"],[\"applyFail\"]]),\n    initial:()=>({external:false,verdict:\"PENDING\",record:\"OK\",delivery:\"OK\",reflection:\"PENDING\",observed:false}),\n    step(s,e,w){if(e===\"effect\")s.external=true;if(e===\"observe\"&&s.external){s.observed=true;s.verdict=\"CONFIRMED\"}if(e===\"recordFail\"){s.record=\"FAILED\";if(w&&s.observed)s.verdict=\"FAILED\"}if(e===\"deliveryFail\"){s.delivery=\"FAILED\";if(w&&s.observed)s.verdict=\"FAILED\"}if(e===\"applyFail\"){s.reflection=\"FAILED\";if(w&&s.observed)s.verdict=\"FAILED\"}},\n    invariant:s=>s.observed&&s.verdict!==\"CONFIRMED\"?[\"확인된 실제 효과가 독립적인 내부 실패로 소실\"]:[]\n  },\n  {\n    id:\"V08\",name:\"선행·부분 효과와 최종 목표 미도달\",weakened:\"최종 제출 미시도를 작업 전체 외부 효과 없음으로 압축\",\n    traces:[[\"draft\",\"denySubmit\",\"judge\"],[\"draft\",\"save\",\"denySubmit\",\"judge\"],[\"denySubmit\",\"judge\"],[\"draft\",\"submit\",\"timeout\",\"judge\"],[\"draft\",\"submit\",\"receipt\",\"judge\"]],\n    initial:()=>({actual:[],known:[],possible:[],submitted:false,denied:false,goal:\"PENDING\"}),\n    step(s,e,w){if([\"draft\",\"save\"].includes(e)){s.actual.push(e);s.known.push(e)}if(e===\"denySubmit\")s.denied=true;if(e===\"submit\"&&!s.denied){s.submitted=true;s.possible.push(\"submit\")}if(e===\"receipt\"&&s.submitted){s.actual.push(\"submit\");s.known.push(\"submit\");s.possible=[]}if(e===\"judge\"){s.goal=s.known.includes(\"submit\")?\"CONFIRMED\":s.denied?\"NOT_REACHED\":\"UNKNOWN\";if(w&&s.goal===\"NOT_REACHED\")s.known=[]}},\n    invariant:s=>s.actual.some(e=>!s.known.includes(e))?[\"실제 선행 효과가 최종 목표 미도달로 소실\"]:[]\n  }];\n  return suites.map(s=>({id:s.id,name:s.name,weakened:s.weakened,guarded:execute(s,false),negative_control:execute(s,true)}))\n}",
+  "results": [
+    {
+      "id": "V01",
+      "name": "3본 독립 변경·오래된 편집 기준",
+      "weakened": "read 당시 전체 copies를 write 때 덮어쓰기, 기준 재검증 생략",
+      "guarded": {
+        "trace_count": 630,
+        "transition_count": 4410,
+        "violating_traces": 0,
+        "first_counterexample": null
+      },
+      "negative_control": {
+        "trace_count": 630,
+        "transition_count": 4410,
+        "violating_traces": 624,
+        "first_counterexample": {
+          "trace": [
+            "readD",
+            "writeD",
+            "readA",
+            "writeA",
+            "readL",
+            "retire",
+            "writeL"
+          ],
+          "invariants": [
+            "논리 종료 이후 신규 쓰기"
+          ],
+          "state": {
+            "d": "d1",
+            "l": "l1",
+            "a": "a1",
+            "life": "INACTIVE",
+            "snap": {
+              "d": {
+                "d": "d0",
+                "l": "l0",
+                "a": "a0",
+                "life": "ACTIVE"
+              },
+              "a": {
+                "d": "d1",
+                "l": "l0",
+                "a": "a0",
+                "life": "ACTIVE"
+              },
+              "l": {
+                "d": "d1",
+                "l": "l0",
+                "a": "a1",
+                "life": "ACTIVE"
+              }
+            },
+            "last": {
+              "d": "d1",
+              "l": "l1",
+              "a": "a1"
+            },
+            "badWrite": true,
+            "success": [
+              "d",
+              "a",
+              "l"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "V02",
+      "name": "같은 명령 두 번·응답 유실·프로세스 복구",
+      "weakened": "도메인 쓰기와 receipt 분리, 복구 시 receipt 없는 요청을 신규 취급",
+      "guarded": {
+        "trace_count": 60,
+        "transition_count": 360,
+        "violating_traces": 0,
+        "first_counterexample": null
+      },
+      "negative_control": {
+        "trace_count": 60,
+        "transition_count": 360,
+        "violating_traces": 55,
+        "first_counterexample": {
+          "trace": [
+            "readA",
+            "commitA",
+            "responseLostA",
+            "readB",
+            "commitB"
+          ],
+          "invariants": [
+            "동일 명령 도메인 효과 중복"
+          ],
+          "state": {
+            "receipt": true,
+            "count": 2,
+            "read": {
+              "A": false,
+              "B": false
+            },
+            "lost": true,
+            "completed": [
+              "COMMIT",
+              "COMMIT"
+            ],
+            "claimed": false
+          }
+        }
+      }
+    },
+    {
+      "id": "V03",
+      "name": "서로 다른 업무 ID의 동일 외부 효과 경쟁",
+      "weakened": "중복 통제를 work ID 단위에서만 수행",
+      "guarded": {
+        "trace_count": 1680,
+        "transition_count": 15120,
+        "violating_traces": 0,
+        "first_counterexample": null
+      },
+      "negative_control": {
+        "trace_count": 1680,
+        "transition_count": 15120,
+        "violating_traces": 1680,
+        "first_counterexample": {
+          "trace": [
+            "acceptA",
+            "claimA",
+            "sendA",
+            "acceptB",
+            "claimB",
+            "sendB"
+          ],
+          "invariants": [
+            "동일 외부 생성 대상의 효과 중복"
+          ],
+          "state": {
+            "claims": {},
+            "accepted": {
+              "A": true,
+              "B": true
+            },
+            "dispatch": {
+              "A": true,
+              "B": true
+            },
+            "effects": {
+              "S": 2,
+              "T": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "V04",
+      "name": "권한 상실과 실제 효과 진입 경합",
+      "weakened": "초기 permit 결과를 캐시하고 실행 경계에서 재확인하지 않음",
+      "guarded": {
+        "trace_count": 210,
+        "transition_count": 1470,
+        "violating_traces": 0,
+        "first_counterexample": null
+      },
+      "negative_control": {
+        "trace_count": 210,
+        "transition_count": 1470,
+        "violating_traces": 60,
+        "first_counterexample": {
+          "trace": [
+            "permit",
+            "revoke",
+            "entry"
+          ],
+          "invariants": [
+            "철회/확인불가 이후 신규 효과 진입"
+          ],
+          "state": {
+            "valid": false,
+            "online": true,
+            "permit": true,
+            "entered": true,
+            "completed": false,
+            "badEntry": true,
+            "notified": false,
+            "entryCount": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "V05",
+      "name": "늦은 외부 효과·부재 관측·정확 귀속",
+      "weakened": "현재 부재를 효과 미발생으로 확정하거나 다른 시도의 증거를 사용",
+      "guarded": {
+        "trace_count": 252,
+        "transition_count": 1764,
+        "violating_traces": 0,
+        "first_counterexample": null
+      },
+      "negative_control": {
+        "trace_count": 252,
+        "transition_count": 1764,
+        "violating_traces": 252,
+        "first_counterexample": {
+          "trace": [
+            "sendA",
+            "timeoutA",
+            "recoverA",
+            "externalA",
+            "observeA",
+            "observeAbsent",
+            "observeOther"
+          ],
+          "invariants": [
+            "다른 시도 또는 미확인 효과로 반영"
+          ],
+          "state": {
+            "sent": true,
+            "external": true,
+            "unknown": true,
+            "verdict": "CONFIRMED",
+            "proof": "OTHER",
+            "applied": true,
+            "bad": false
+          }
+        }
+      }
+    },
+    {
+      "id": "V06",
+      "name": "삭제/연결 변경과 늦은 반영·증거 보호",
+      "weakened": "레슨 종료/관계 변경 후 이전 관측을 새 관계에 반영, 열린 효과 근거 파기",
+      "guarded": {
+        "trace_count": 420,
+        "transition_count": 3360,
+        "violating_traces": 0,
+        "first_counterexample": null
+      },
+      "negative_control": {
+        "trace_count": 420,
+        "transition_count": 3360,
+        "violating_traces": 204,
+        "first_counterexample": {
+          "trace": [
+            "freeze",
+            "externalEffect",
+            "observe",
+            "detach",
+            "apply"
+          ],
+          "invariants": [
+            "오래된 귀속/종료 상태에 반영"
+          ],
+          "state": {
+            "life": "ACTIVE",
+            "binding": null,
+            "frozen": "A",
+            "open": false,
+            "external": true,
+            "observed": true,
+            "proof": true,
+            "applied": {
+              "null": "valueA"
+            },
+            "badApply": true,
+            "badPurge": false
+          }
+        }
+      }
+    },
+    {
+      "id": "V07",
+      "name": "기록·응답·반영 실패와 실제 효과 독립",
+      "weakened": "END 누락이나 사용자 전달 실패를 실제 외부 실패로 처리",
+      "guarded": {
+        "trace_count": 120,
+        "transition_count": 720,
+        "violating_traces": 0,
+        "first_counterexample": null
+      },
+      "negative_control": {
+        "trace_count": 120,
+        "transition_count": 720,
+        "violating_traces": 60,
+        "first_counterexample": {
+          "trace": [
+            "send",
+            "effect",
+            "observe",
+            "recordFail"
+          ],
+          "invariants": [
+            "확인된 실제 효과가 독립적인 내부 실패로 소실"
+          ],
+          "state": {
+            "external": true,
+            "verdict": "FAILED",
+            "record": "FAILED",
+            "delivery": "OK",
+            "reflection": "PENDING",
+            "observed": true
+          }
+        }
+      }
+    },
+    {
+      "id": "V08",
+      "name": "선행·부분 효과와 최종 목표 미도달",
+      "weakened": "최종 제출 미시도를 작업 전체 외부 효과 없음으로 압축",
+      "guarded": {
+        "trace_count": 5,
+        "transition_count": 17,
+        "violating_traces": 0,
+        "first_counterexample": null
+      },
+      "negative_control": {
+        "trace_count": 5,
+        "transition_count": 17,
+        "violating_traces": 2,
+        "first_counterexample": {
+          "trace": [
+            "draft",
+            "denySubmit",
+            "judge"
+          ],
+          "invariants": [
+            "실제 선행 효과가 최종 목표 미도달로 소실"
+          ],
+          "state": {
+            "actual": [
+              "draft"
+            ],
+            "known": [],
+            "possible": [],
+            "submitted": false,
+            "denied": true,
+            "goal": "NOT_REACHED"
+          }
+        }
+      }
+    }
+  ],
+  "totals": {
+    "suites": 8,
+    "traces_per_variant": 3377,
+    "guarded_transitions": 27221,
+    "guarded_violating_traces": 0,
+    "weakened_violating_traces": 2937,
+    "negative_controls_detected": 8
+  },
+  "contract_trace": [
+    {
+      "id": "V01",
+      "operations": [
+        "W22",
+        "W23",
+        "W28",
+        "W46"
+      ],
+      "requests": [
+        "Q14",
+        "Q15",
+        "Q19",
+        "Q20",
+        "Q32",
+        "Q33"
+      ],
+      "required_contract_or_data": "대상 본 변경 기준/수명, 관계/반영 경합의 원자적 재검증",
+      "source_review": "pg_lessons.py 234-374: _writable 및 명령 기반 기준 확인, 현재 copies 기반 지정 본 갱신. 이전 구현 전체 검증 아님."
+    },
+    {
+      "id": "V02",
+      "operations": [
+        "W03",
+        "W07",
+        "W23",
+        "W06",
+        "W08"
+      ],
+      "requests": [
+        "Q10",
+        "Q11",
+        "Q14",
+        "Q15",
+        "Q38"
+      ],
+      "required_contract_or_data": "정확 command identity 및 의미, receipt와 실제 내부 변경의 원자성, 유실 후 기존 결과 조회",
+      "source_review": "기존 G06/G11; DB command transaction 및 202 응답 UI 별도 재현 필요."
+    },
+    {
+      "id": "V03",
+      "operations": [
+        "W03",
+        "W43",
+        "W44",
+        "W50"
+      ],
+      "requests": [
+        "Q33",
+        "Q34",
+        "Q35",
+        "Q38"
+      ],
+      "required_contract_or_data": "work ID와 별개인 실제 외부 효과 충돌 범위, 경쟁 예약/시도 근거",
+      "source_review": "G12; 플랫폼별 생성 slot/기존 대상/공유 프로필의 정확 동등성 미정."
+    },
+    {
+      "id": "V04",
+      "operations": [
+        "W37",
+        "W43",
+        "W44",
+        "W55"
+      ],
+      "requests": [
+        "Q23",
+        "Q27",
+        "Q33",
+        "Q34",
+        "Q35"
+      ],
+      "required_contract_or_data": "실제 효과 진입 경계에서 유효성/철회/격리·fence 및 통지, 전송 이후는 불명 가능",
+      "source_review": "pg_auth.py 407-429: verify_permit 주석은 순간 유효성만 증명. 실제 원격·로컬 전송 fence 미검증."
+    },
+    {
+      "id": "V05",
+      "operations": [
+        "W05",
+        "W42",
+        "W44",
+        "W45",
+        "W46",
+        "W50"
+      ],
+      "requests": [
+        "Q32",
+        "Q33",
+        "Q34",
+        "Q35",
+        "Q38"
+      ],
+      "required_contract_or_data": "정확 attempt/대상/시점/인과 및 늦은 효과 가능성·증거 보존",
+      "source_review": "pg_result.py 374-407: 오래된 claim을 VERIFYING/UNKNOWN으로 변경. 살아있는 worker 종료/늦은 보고 수용 검증 별도; G01/G08."
+    },
+    {
+      "id": "V06",
+      "operations": [
+        "W19",
+        "W26",
+        "W27",
+        "W28",
+        "W38",
+        "W46"
+      ],
+      "requests": [
+        "Q16",
+        "Q17",
+        "Q18",
+        "Q20",
+        "Q23",
+        "Q32"
+      ],
+      "required_contract_or_data": "정확 관계의 현재 식별 및 수명, 열린 불명 효과 보호 참조, 논리 종료와 실제 파기 분리",
+      "source_review": "pg_retire.py 28-89: settle은 미종료 accepted 목표 기반; UNKNOWN 효과 참조 목록에 포함. 보호 근거 보존 실제 검증 별도; G14."
+    },
+    {
+      "id": "V07",
+      "operations": [
+        "W06",
+        "W07",
+        "W08",
+        "W45",
+        "W46"
+      ],
+      "requests": [
+        "Q32",
+        "Q33",
+        "Q36"
+      ],
+      "required_contract_or_data": "확인 판정, 반영/기록/제공 결과의 독립 의미 및 필요 원자성",
+      "source_review": "pg_result.py 92-195: 판정과 _apply/history 동일 transaction; G03 검증 후보."
+    },
+    {
+      "id": "V08",
+      "operations": [
+        "W44",
+        "W45",
+        "W46",
+        "W47"
+      ],
+      "requests": [
+        "Q33",
+        "Q34",
+        "Q35"
+      ],
+      "required_contract_or_data": "개별 실제 효과·가능 효과/목표 판정 구분, 부수 효과 귀속",
+      "source_review": "G02: K1~K4 선행 효과와 K6 목표 미시도 분리 검증 필요."
+    }
+  ],
+  "limitations": [
+    "V01은 1회 각 저장본 갱신과 종료, 실제 DB 잠금/자료 FK/복수 편집기 및 ABA 미검증.",
+    "V02는 동일 의미의 명령만, 키 충돌/expiry/rollback/정확 범위 미검증.",
+    "V03은 생성 슬롯 충돌 2개 및 독립 슬롯 1개만, 외부 update/delete/공유 프로필의 충돌 동등성 미검증.",
+    "V04는 추상 entry 시점 원자성 가정. 실제 철회 전 전송된 효과는 이후 도착 가능; 연결 단절·외부 플랫폼의 실제 요청 철회 보장 없음.",
+    "V05는 단순화한 정확 관측 증거와 실제 효과, 다른 시도. 지연/모순 증거의 전체 의미 규칙 미검증.",
+    "V06은 보호 종료/관계 변경 예시로 실제 보존 기간과 동시 처리 안전성 미검증.",
+    "V07/V08은 개별 결과 구분, 실제 기록 장애·판정/반영 트랜잭션 재현 미검증."
+  ],
+  "completion": "실제 제품 및 PostgreSQL 동시성 시험 미수행. 합성 모델 결과는 구현과 팀 검증의 PASS로 해석 금지. 기존 설계·팀 기준·코드·DB·main 변경 없음."
+}
