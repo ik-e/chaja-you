@@ -53,7 +53,7 @@
     {
       "id": "R2",
       "title": "Integrate provider adapter for local MOCK preparation",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED_CANDIDATE",
       "depends_on": [],
       "work": [
         "Reuse PreparationProvider and OpenAIResponsesExtractor; deterministic local provider remains default.",
@@ -66,8 +66,10 @@
     {
       "id": "R3",
       "title": "Implement independent request/approval/execution continuation",
-      "status": "NOT_STARTED",
-      "depends_on": ["R1"],
+      "status": "IN_PROGRESS",
+      "depends_on": [
+        "R1"
+      ],
       "work": [
         "Map the pinned redesign continuation to existing preparation, approval, worker claim, effect receipt, and UNKNOWN handling.",
         "Keep existing v1 caller compatibility; introduce only the minimum v2 route/domain adapter when the current wire cannot express the user request.",
@@ -80,7 +82,10 @@
       "id": "R4",
       "title": "Integrate retained synthetic authentication into runtime",
       "status": "NOT_STARTED",
-      "depends_on": ["R1", "R3"],
+      "depends_on": [
+        "R1",
+        "R3"
+      ],
       "work": [
         "Use a narrow injected private-store interface and disposable encrypted test implementation; keep secrets out of ordinary rows/logs.",
         "Require separate explicit retain consent; bind owner, platform, environment, and verified account identity.",
@@ -94,7 +99,12 @@
       "id": "R5",
       "title": "Close browser review gaps and deliver the vertical MOCK flow",
       "status": "NOT_STARTED",
-      "depends_on": ["R1", "R2", "R3", "R4"],
+      "depends_on": [
+        "R1",
+        "R2",
+        "R3",
+        "R4"
+      ],
       "work": [
         "Bind address scope and authorized image reference/digest to preparation, review, approval, execution, and readback; fail closed when unresolved.",
         "Exercise explicit synthetic rejection, lost response, unavailable/tampered readback, and exact single-effect assertions.",
@@ -106,7 +116,9 @@
       "id": "R6",
       "title": "Verify extension seams and prepare evidence handoff",
       "status": "NOT_STARTED",
-      "depends_on": ["R5"],
+      "depends_on": [
+        "R5"
+      ],
       "work": [
         "Run compatibility probes for a second synthetic provider and platform adapter through the same narrow interfaces.",
         "Verify two isolated browser contexts concurrently; define but do not implement a local-runtime adapter.",
@@ -130,8 +142,8 @@
   ],
   "result": {
     "status": "IN_PROGRESS",
-    "current_step": "R2",
-    "completed_candidate": "PENDING_R1_COMMIT",
+    "current_step": "R3",
+    "completed_candidate": "32fcb3db503f3283a16845ae6fbe03b283b450dd",
     "demo_ready": false
   }
 }

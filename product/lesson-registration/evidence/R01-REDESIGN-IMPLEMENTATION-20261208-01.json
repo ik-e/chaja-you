@@ -1,9 +1,9 @@
 {
   "id": "R01-LOCAL-REDESIGN-IMPLEMENTATION-20261208-01",
-  "status": "H1_LAST_COPY_RETIREMENT_AND_DB28_NONEMPTY_MIGRATION_PASS",
+  "status": "R1_DB28_MIGRATION_AND_R2_PROVIDER_ADAPTER_PASS_R3_IN_PROGRESS",
   "purpose": "Implement only the verified delta from the existing product and exercise it in the local mock environment.",
   "follow_up_plan": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/prototype-implementation-plan-v02.json",
-  "candidate_after_R1": "PENDING_COMMIT",
+  "candidate_after_R1": "182c0a5eaed3c9b21fa47e333007907dad3dbf9a",
   "source": {
     "handoff_commit": "d74ad0d5958a45fcd6ac458e50f034d6aae2f956",
     "product_base": "153db7c1e26e49228531491ad189c858dfbb1eb8",
@@ -387,6 +387,7 @@
       ]
     },
     {
+      "commit": "182c0a5eaed3c9b21fa47e333007907dad3dbf9a",
       "working_change": "R1 DB28 nonempty-copy migration",
       "paths": [
         "product/lesson-registration/migrations/001_lesson_copies_nonempty.sql",
@@ -404,10 +405,26 @@
         "PG14 deployment/admin tests: 23/23 pass, including migration install, reapply, preflight refusal, and no mutation",
         "Earlier full regression: 20/20 modules and 367/367 passed at the H1 candidate; final full regression will be rerun after integration"
       ]
+    },
+    {
+      "commit": "32fcb3db503f3283a16845ae6fbe03b283b450dd",
+      "paths": [
+        "product/lesson-registration/src/lesson_registration/app/pg_integration.py",
+        "product/lesson-registration/src/lesson_registration/app/pg_serve.py",
+        "product/lesson-registration/tests/modules/app/postgres/test_deploy.py",
+        "product/lesson-registration/evidence/p4_openai_local_stub_probe.py"
+      ],
+      "purpose": "Connect the existing provider-neutral preparation adapter to the runnable PG server with deterministic MOCK default and explicit synthetic-only OpenAI Responses configuration; no external request made.",
+      "verification": [
+        "PG14 deployment/configuration tests: 24/24 PASS",
+        "OpenAI extractor unit tests: 6/6 PASS",
+        "R02 adapter local HTTP probe: PASS; real HTTP to loopback /v1/responses, store=false, synthetic grounding and approval-required observed",
+        "API key absent from health output and process logs",
+        "actual OpenAI API: NOT_RUN"
+      ]
     }
   ],
   "remaining": [
-    "R2_P4_PRODUCT_PREPARATION_PROVIDER_CONFIGURATION",
     "R3_P2_INDEPENDENT_PREPARATION_APPROVAL_EXECUTION_CONTINUATION",
     "R4_P3_PRODUCT_RETAINED_AUTH_INTEGRATION",
     "R5_P5_F02_AND_FULL_SYNTHETIC_BROWSER_FLOW",
@@ -424,7 +441,8 @@
     "PG14_EXISTING_REGRESSION_366",
     "P5_EXISTING_F01_F03_MOCK_BROWSER_2",
     "P3_SYNTHETIC_AUTH_EXISTING_RUNTIME_COMPOSITION",
-    "P6_SOOMGO_6_REMOTE_37"
+    "P6_SOOMGO_6_REMOTE_37",
+    "R2_OPENAI_PROVIDER_INTEGRATION_LOOPBACK"
   ],
   "verification_runs": [
     {
@@ -488,7 +506,7 @@
       "scope": "supporting synthetic browser evidence only; no external platform access"
     },
     {
-      "candidate": "working tree based on 71679fc8a734244d146102be66772464cd0fd749",
+      "candidate": "182c0a5eaed3c9b21fa47e333007907dad3dbf9a",
       "command": "LR_PG14_TEST_DSN=<loopback disposable PG14> LR_ENVIRONMENT=mock PYTHONPATH=<product-root>:<product-src> uv run --locked --all-groups --python 3.12 python evidence/h1_schema_migration_probe.py",
       "verdict": "PASS",
       "cases": 5,
@@ -496,7 +514,7 @@
       "scope": "candidate physical migration support probe; no official acceptance or production migration"
     },
     {
-      "candidate": "working tree based on 71679fc8a734244d146102be66772464cd0fd749",
+      "candidate": "182c0a5eaed3c9b21fa47e333007907dad3dbf9a",
       "commands": [
         "python evidence/run_pg14_tests.py --module test_lessons --apply-h1-migration",
         "python evidence/run_pg14_tests.py --module test_retire --apply-h1-migration",
@@ -510,6 +528,20 @@
         "test_deploy": "23/23 PASS"
       },
       "scope": "loopback disposable PG14 supporting regression; full final regression remains scheduled after integration"
+    },
+    {
+      "candidate": "32fcb3db503f3283a16845ae6fbe03b283b450dd",
+      "command": "LR_PG14_TEST_DSN=<loopback disposable PG14> uv run --locked --all-groups --python 3.12 python evidence/run_pg14_tests.py --module test_deploy --allow-postgres-db; uv run --locked --all-groups --python 3.12 python -m unittest discover -s tests/modules/preparation -p test_openai_extractor.py -v; uv run --locked --all-groups --python 3.12 python evidence/p4_openai_local_stub_probe.py",
+      "results": {
+        "test_deploy": "24/24 PASS",
+        "test_openai_extractor": "6/6 PASS",
+        "p4_openai_local_stub_probe": "PASS; actual loopback HTTP only"
+      },
+      "log_sha256": {
+        "test_deploy": "f60e23d6850ba0dc664608ec7f8d4c135246153bd039e0b504b5b54fafa83e2e",
+        "grounded_title": "a303e5e32e85ea398da8e8389c5b10de82842d831ccc61db5f1792d9ac068083"
+      },
+      "scope": "Provider adapter and server config only; no OpenAI API call, no platform execution, product acceptance unchanged."
     }
   ]
 }
