@@ -235,6 +235,17 @@
       "revisit": "실제 권한 철회 및 실행 fence, 늦은/중복 결과 정확 귀속, 작업·정본 변경 원자성, 257개 분기 및 G01~14 실제 검증.",
       "amendment_ref": "a6-module-contract-v02.json",
       "scope": "독립 재설계 방향 승인; 세부 타입·전이·인터페이스 후보. 팀 기준/DB/API/코드/main/외부 실행 변경 승인 아님."
+    },
+    {
+      "id": "D18",
+      "topic": "명칭의 구체성 및 책임 정합화",
+      "status": "USER_DIRECTION",
+      "authority": "R01 2026-12-08 독립 재설계 방향",
+      "decision": "포괄적인 대상/수명 책임에만 관리라는 용어를 사용하고 구체적인 책임 및 동작은 행동/대상 중심으로 명명. 검증 후 변경 진행.",
+      "rationale": "명칭만으로 실제 책임과 효과 범위를 이해할 수 있도록 하고 기술·구현 방식과 관리 대상을 혼용하지 않음.",
+      "implementation_candidate": "A6 상위 책임 유지. W50 T4→T0, 공개 제한 조회 E11/E21, P4 위임 RC01~04, 명칭 21개 및 W55 전수 검토. 구체 세부 배치와 계약은 작성자 후보.",
+      "amendment_ref": "a6-effective-contract-review-v02.json",
+      "scope": "독립 재설계 후보만. 팀 기준/DB/API/코드/main/실제 실행 변경 아님."
     }
   ],
   "current_candidate": {
@@ -514,7 +525,7 @@
     {
       "id": "P02",
       "goal": "서비스 동작 전체 정의",
-      "status": "A6_CONSOLIDATED_HUMAN_REVIEW_REFERENCE_REVALIDATED_RUNTIME_POLICY_OPEN",
+      "status": "A6_NAMING_RESPONSIBILITY_REFINED_RUNTIME_POLICY_OPEN",
       "acceptance": "기존 서비스 범위/스토리·정상/오류/후속/권한/외부 효과 포함 작업 목록을 실제 근거와 대조; 대상, 행동, 입력/출력, 조건, 순서, 내부/외부 상태 변화, 완료, 오류 발생 조건/영향/대응, 로그 필요성 연결. 미정의 오류 공통 안전 대응. 기존 명세와 중복 생성 방지",
       "artifacts": [
         "service-actions-v01.json",
@@ -536,7 +547,8 @@
         "a6-bounded-counterexample-review-v01.json",
         "a6-contract-gap-amendment-v01.json",
         "a6-effective-contract-review-v01.json",
-        "a6-contract-revalidation-v01.json"
+        "a6-contract-revalidation-v01.json",
+        "a6-effective-contract-review-v02.json"
       ],
       "progress": {
         "checks": "9/9",
@@ -858,6 +870,21 @@
             "R07"
           ],
           "limits": "원본 집합·소유권·참조 대조 및 추상 모델 시험. 실제 257분기 도달성·완전성 및 제품·DB·실제 경합·권한/플랫폼 지원 검증 아님."
+        },
+        "a6_naming_review": {
+          "file": "a6-effective-contract-review-v02.json",
+          "blob": "0f2bf9ceb7748736d6b984e60a98d42f54e299c7",
+          "status": "NAMING_AND_RESPONSIBILITY_REFINED_REVIEW_CANDIDATE_RUNTIME_OPEN",
+          "counts": {
+            "module_names": 21,
+            "operation_names": 55,
+            "moved_operations": 1,
+            "updated_branch_owners": 11,
+            "resource_subcontracts": 4,
+            "static_pass": 17,
+            "static_total": 17
+          },
+          "limits": "기존 추상 시험 결과 보존, 이번에는 새 제품/모델 시험 미수행. 수량·소유자·쓰기 상한·분기·범위·이전 계약 동일성 및 명칭 분류 검사. 이름의 이해 가능성은 작성자 의미 검토이며 정적 검사가 의미 완전성을 증명하지 않음. 실제 구현 및 DB·권한/플랫폼/정확 타입·전체 분기 도달성 미검증."
         }
       }
     },
