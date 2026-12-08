@@ -224,6 +224,17 @@
       "revisit": "상태 소유/경합, 실제 권한 및 실행 환경 격리, 하위 계약 합성, 257분기 도달성, G01~14 회귀, DB 및 구현 변경 영향 검증.",
       "amendment_ref": "a6-module-contract-v01.json",
       "scope": "A6 후속 계약 설계 작업 방향; 세부 계약은 후보. 물리 모듈/DB/API/코드/main/팀 기준 채택 및 외부 실행 승인 아님."
+    },
+    {
+      "id": "D17",
+      "topic": "A6 작업 관리 중심 조합 및 소유자 자율 안전 대응",
+      "status": "USER_DIRECTION",
+      "authority": "R01 2026-12-08; 독립 재설계 브랜치 한정",
+      "decision": "별도 R의 요청 해석·조합·영향 합성·결과 전달 책임을 T의 내부 T0로 통합. I/L/P 상태 소유와 개별 판단을 유지. 권한/안전 상실 시 실제 영향 경계가 즉시 차단하고 T에 통지. 사용자 목표는 중앙 조합하되 모든 내부 호출·안전 동작의 중앙 경유 강제 금지.",
+      "rationale": "업무 전체 진행·목표 판정·결과와 조합의 책임 일원화, 중앙 거대 모듈 및 안전 병목 방지. 물리적 단일 프로세스·전역 락·모든 요청 영속 작업 객체를 의미하지 않음.",
+      "revisit": "실제 권한 철회 및 실행 fence, 늦은/중복 결과 정확 귀속, 작업·정본 변경 원자성, 257개 분기 및 G01~14 실제 검증.",
+      "amendment_ref": "a6-module-contract-v02.json",
+      "scope": "독립 재설계 방향 승인; 세부 타입·전이·인터페이스 후보. 팀 기준/DB/API/코드/main/외부 실행 변경 승인 아님."
     }
   ],
   "current_candidate": {
@@ -503,7 +514,7 @@
     {
       "id": "P02",
       "goal": "서비스 동작 전체 정의",
-      "status": "A6_MODULE_CONTRACT_CANDIDATE_STATIC_REVIEW_BRANCH_SEMANTICS_AND_RUNTIME_OPEN",
+      "status": "A6_CENTRAL_OPERATION_CONTRACT_CANDIDATE_BRANCH_AND_RUNTIME_OPEN",
       "acceptance": "기존 서비스 범위/스토리·정상/오류/후속/권한/외부 효과 포함 작업 목록을 실제 근거와 대조; 대상, 행동, 입력/출력, 조건, 순서, 내부/외부 상태 변화, 완료, 오류 발생 조건/영향/대응, 로그 필요성 연결. 미정의 오류 공통 안전 대응. 기존 명세와 중복 생성 방지",
       "artifacts": [
         "service-actions-v01.json",
@@ -517,7 +528,8 @@
         "q33-kmong-vertical-contract-v01.json",
         "all-request-implementation-contract-v01.json",
         "module-decomposition-comparison-v01.json",
-        "a6-module-contract-v01.json"
+        "a6-module-contract-v01.json",
+        "a6-module-contract-v02.json"
       ],
       "progress": {
         "checks": "9/9",
@@ -704,6 +716,29 @@
           },
           "status": "A6_WORKING_DIRECTION_DETAILED_CONTRACT_CANDIDATE_NOT_TEAM_BASELINE",
           "limits": "Static JS checks for coverage, ownership references, reference consistency and selected text markers. Not proof of behavioral correctness, completeness, composition semantics, type conformance, concurrency, runtime/security, or actual execution. Scenario flows are explanatory conditional candidates, not complete transitions."
+        },
+        "a6_central_contract": {
+          "blob": "925eab98cc8f906c4393e4eb50ff84e9e1682cdf",
+          "status": "A6_CENTRAL_COMPOSITION_WORKING_DIRECTION_OPERATION_CONTRACT_CANDIDATE",
+          "counts": {
+            "primary_modules": 4,
+            "conditional_support": 1,
+            "internal_responsibilities": 16,
+            "subcontracts": 17,
+            "state_areas": 17,
+            "semantic_types": 24,
+            "interfaces": 25,
+            "operations": 55,
+            "requests": 39,
+            "source_branches": 257,
+            "q33_mapped_branches": 9,
+            "walkthroughs": 5,
+            "static_pass": 15,
+            "static_total": 15,
+            "synthetic_pass": 22,
+            "synthetic_total": 22
+          },
+          "limits": "정적 집합·참조·쓰기 권한 검사 및 합성 reference guard 시험. 실제 사용자 요청별 257분기 도달성(248개 개별 매핑 미완료), 소유 상태별 원자성·실제 권한 fencing·오류 조합·재현·제품 실행·정확 타입/카디널리티·영속 구조 미검증."
         }
       }
     },
