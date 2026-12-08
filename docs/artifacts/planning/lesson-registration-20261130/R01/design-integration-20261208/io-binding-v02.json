@@ -1,0 +1,1199 @@
+{
+  "schema_version": 1,
+  "id": "R01-INTEGRATION-IO-BINDING-20261208-02",
+  "kind": "design_review",
+  "date": "2026-12-08",
+  "owner": "R01",
+  "status": "CANDIDATE_REBOUND_TO_INTEGRATED_SCHEMA_V02",
+  "policy": "integration-policy-v01.json#SI-01,SI-02",
+  "source_contract": {
+    "ref": "ef66e77ba8a3834793092a747cdff7a187a95605",
+    "path": "docs/artifacts/planning/lesson-registration-20261130/R01/db-redesign-20261206/db29-io-contract-v02.json",
+    "blob": "260e8454487379fa6218220baea910ea6ddcf9a2"
+  },
+  "canonical_schema": {
+    "ref": "96a5f6b7e80c4e0be753a6c327246159902b1d90",
+    "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/integrated-schema-v02.json",
+    "blob": "b073159d6e0339b5a94d31b7fdf72ee69ff7f629"
+  },
+  "historical_comparator": {
+    "ref": "ef66e77ba8a3834793092a747cdff7a187a95605",
+    "path": "docs/artifacts/planning/lesson-registration-20261130/R01/db-redesign-20261206/db29-integrated-schema-v04.json",
+    "blob": "2b8d2617613fa31e00f2e2910b97c76182e95c6a"
+  },
+  "rule": "Single candidate schema integrated-schema-v02.json; source v07, earlier binding and patch files are historical comparators, not alternative validators. Request and record shapes independent. No adopted API/physical schema.",
+  "schema_diff": {
+    "from_io_v02": {
+      "added": [
+        "Material",
+        "Materials",
+        "AppliedFact",
+        "Applied",
+        "LinkStart",
+        "UnlinkStart",
+        "BindingEnd",
+        "UnmappedFact",
+        "ConflictObservation",
+        "NewSaveRecord",
+        "ExistingSaveRecord",
+        "ConnectionLocation",
+        "ConnectionStart",
+        "ConnectionEnd",
+        "DisconnectStart",
+        "RetireLessonStart",
+        "RetireLessonEnd",
+        "RetireAccountStart",
+        "RetireAccountEnd",
+        "AuthScope",
+        "AuthDecisionRecord",
+        "AuthDecisionEnd",
+        "AuthTerminationStart",
+        "AuthTerminationEnd",
+        "PreserveAuthStart",
+        "PreserveAuthEnd",
+        "ConfirmDisposalStart",
+        "ConfirmDisposalEnd",
+        "MaterialCleanupTarget",
+        "CleanupEvaluationEnd",
+        "CreateAccountStart",
+        "CreateAccountEnd",
+        "TransferStart",
+        "TransferEnd",
+        "TransferCleanupStart",
+        "TransferCleanupEnd",
+        "AccountView",
+        "LessonView",
+        "LessonListItem",
+        "LessonList",
+        "PlatformView",
+        "PlatformList"
+      ],
+      "removed": [],
+      "changed": [
+        "Q10Input",
+        "Q11Input",
+        "Q14Input",
+        "Q15Input",
+        "ExecutionEnd",
+        "VerificationEnd",
+        "OperationEnvelope"
+      ]
+    },
+    "from_v04": {
+      "added": [
+        "LinkStart",
+        "UnlinkStart",
+        "BindingEnd",
+        "UnmappedFact",
+        "ConflictObservation",
+        "NewSaveRecord",
+        "ExistingSaveRecord",
+        "ConnectionLocation",
+        "ConnectionStart",
+        "ConnectionEnd",
+        "DisconnectStart",
+        "RetireLessonStart",
+        "RetireLessonEnd",
+        "RetireAccountStart",
+        "RetireAccountEnd",
+        "AuthScope",
+        "AuthDecisionRecord",
+        "AuthDecisionEnd",
+        "AuthTerminationStart",
+        "AuthTerminationEnd",
+        "PreserveAuthStart",
+        "PreserveAuthEnd",
+        "ConfirmDisposalStart",
+        "ConfirmDisposalEnd",
+        "MaterialCleanupTarget",
+        "CleanupEvaluationEnd",
+        "CreateAccountStart",
+        "CreateAccountEnd",
+        "TransferStart",
+        "TransferEnd",
+        "TransferCleanupStart",
+        "TransferCleanupEnd",
+        "AccountView",
+        "LessonView",
+        "LessonListItem",
+        "LessonList",
+        "PlatformView",
+        "PlatformList"
+      ],
+      "removed": [],
+      "changed": [
+        "Q10Input",
+        "Q11Input",
+        "Q14Input",
+        "Q15Input",
+        "ExecutionEnd",
+        "VerificationEnd",
+        "OperationEnvelope"
+      ]
+    }
+  },
+  "requests": [
+    {
+      "id": "Q01",
+      "name": "Google 로그인",
+      "goal": "검증된 Google 식별자에 대응하는 내부 계정 로그인",
+      "output_semantic_types": [
+        "SubjectContext",
+        "OnboardingRequired"
+      ],
+      "route": "W54>사용자 직접 Google 인증>W09>W10; 기존 활성→W13; 미등록→필요한 이용 조건 제시 및 Q02 결정 대기; 동의 불필요/충족 확인 후 W12>W13",
+      "source_branches": [
+        "Q01:N1",
+        "Q01:N2",
+        "Q01:N3",
+        "Q01:U1",
+        "Q01:U2",
+        "Q01:U3",
+        "Q01:U4",
+        "Q01:U5",
+        "Q01:U6",
+        "Q01:U7"
+      ],
+      "record_policy": "AUTH_RUNTIME_FIRST; durable authenticated facts only when needed",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q01Input"
+      },
+      "record_schema": "#/$defs/Q01Input"
+    },
+    {
+      "id": "Q02",
+      "name": "최초 이용 결정(동의/거절)",
+      "goal": "정확한 결정 반영",
+      "output_semantic_types": [
+        "OnboardingDecision",
+        "SubjectContext?"
+      ],
+      "route": "W11; 동의 및 생성 조건 충족→W12>W13; 거절→W53",
+      "source_branches": [
+        "Q02:N1",
+        "Q02:N2",
+        "Q02:U1",
+        "Q02:U2",
+        "Q02:U3",
+        "Q02:U4"
+      ],
+      "record_policy": "AUTH_RUNTIME_FIRST; durable authenticated facts only when needed",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q02Input"
+      },
+      "record_schema": "#/$defs/Q02Input"
+    },
+    {
+      "id": "Q03",
+      "name": "Google 재인증",
+      "goal": "현재 사용자와 같은 주체 확인",
+      "output_semantic_types": [
+        "SubjectContext"
+      ],
+      "route": "W54>사용자 직접 Google 인증>W09>W14",
+      "source_branches": [
+        "Q03:N1",
+        "Q03:N2",
+        "Q03:U1",
+        "Q03:U2",
+        "Q03:U3",
+        "Q03:U4"
+      ],
+      "record_policy": "AUTH_RUNTIME_FIRST; durable authenticated facts only when needed",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q03Input"
+      },
+      "record_schema": "#/$defs/Q03Input"
+    },
+    {
+      "id": "Q04",
+      "name": "로그아웃",
+      "goal": "지정 현재 로그인 이용 종료",
+      "output_semantic_types": [
+        "SessionEnded"
+      ],
+      "route": "W15",
+      "source_branches": [
+        "Q04:N1",
+        "Q04:N2",
+        "Q04:U1",
+        "Q04:U2",
+        "Q04:U3"
+      ],
+      "record_policy": "AUTH_RUNTIME_FIRST; durable authenticated facts only when needed",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q04Input"
+      },
+      "record_schema": "#/$defs/Q04Input"
+    },
+    {
+      "id": "Q05",
+      "name": "자신의 계정/설정/연결 조회",
+      "goal": "정확한 본인 계정·설정·외부 연결 정보",
+      "output_semantic_types": [
+        "AccountView"
+      ],
+      "route": "W16",
+      "source_branches": [
+        "Q05:N1",
+        "Q05:N2",
+        "Q05:N3",
+        "Q05:U1",
+        "Q05:U2",
+        "Q05:U3",
+        "Q05:U4",
+        "Q05:U5"
+      ],
+      "record_policy": "selective records only if necessary; no forced durable read command",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q05Input"
+      },
+      "record_schema": "#/$defs/Q05Input"
+    },
+    {
+      "id": "Q06",
+      "name": "설정 수정",
+      "goal": "요청한 설정 값 반영",
+      "output_semantic_types": [
+        "AccountView"
+      ],
+      "route": "W17>W06",
+      "source_branches": [
+        "Q06:N1",
+        "Q06:N2",
+        "Q06:U1",
+        "Q06:U2",
+        "Q06:U3",
+        "Q06:U4",
+        "Q06:U5"
+      ],
+      "record_policy": "HOLD",
+      "status": "HOLD_NO_DEFINED_PAYLOAD",
+      "input_schema_ref": null
+    },
+    {
+      "id": "Q07",
+      "name": "외부 계정 연결",
+      "goal": "검증된 정확 외부 계정과 관리 연결",
+      "output_semantic_types": [
+        "AccountView",
+        "AccessEvaluation"
+      ],
+      "route": "W39>W30>W33(필요시 권한 Q24~26)>W31/W32(필요시)>W18>W06; 실행 환경 임시 정리 W38",
+      "source_branches": [
+        "Q07:N1",
+        "Q07:N2",
+        "Q07:U1",
+        "Q07:U2",
+        "Q07:U3",
+        "Q07:U4"
+      ],
+      "record_policy": "REQUEST + required START/END; request_key mandatory for mutation",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q07Input"
+      },
+      "record_schema": "#/$defs/Q07Input"
+    },
+    {
+      "id": "Q08",
+      "name": "외부 계정 연결 해제",
+      "goal": "지정 연결 및 관련 승인·접근 종료",
+      "output_semantic_types": [
+        "AccountView",
+        "Impact"
+      ],
+      "route": "W19>W37(필요 차단)>W55(관련 권한 종료)>W20>W38>W06",
+      "source_branches": [
+        "Q08:N1",
+        "Q08:N2",
+        "Q08:U1",
+        "Q08:U2",
+        "Q08:U3",
+        "Q08:U4"
+      ],
+      "record_policy": "REQUEST + required START/END; request_key mandatory for mutation",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q08Input"
+      },
+      "record_schema": "#/$defs/Q08Input"
+    },
+    {
+      "id": "Q09",
+      "name": "계정 삭제",
+      "goal": "본인 계정 이용 종료 및 필요한 정리",
+      "output_semantic_types": [
+        "AccountView",
+        "Impact"
+      ],
+      "route": "W54>사용자 직접 재인증>W09>W14>W19>W37>W55(관련 권한 종료)>W21>W38>W06",
+      "source_branches": [
+        "Q09:N1",
+        "Q09:N2",
+        "Q09:U1",
+        "Q09:U2",
+        "Q09:U3",
+        "Q09:U4",
+        "Q09:U5",
+        "Q09:U6"
+      ],
+      "record_policy": "REQUEST + required START/END; request_key mandatory for mutation",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q09Input"
+      },
+      "record_schema": "#/$defs/Q09Input"
+    },
+    {
+      "id": "Q10",
+      "name": "신규 레슨 임시저장",
+      "goal": "정확 신규 레슨 편집본 저장",
+      "output_semantic_types": [
+        "LessonSaveReceipt"
+      ],
+      "route": "W22>W23>W06",
+      "source_branches": [
+        "Q10:N1",
+        "Q10:N2",
+        "Q10:U1",
+        "Q10:U2",
+        "Q10:U3",
+        "Q10:U4"
+      ],
+      "record_policy": "SI-02: validate full service input separately; minimal projected REQUEST and required START/END; key mandatory",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q10Input"
+      },
+      "record_schema": "#/$defs/NewSaveRecord",
+      "save_policy": "SI-01"
+    },
+    {
+      "id": "Q11",
+      "name": "신규 레슨 확정 저장",
+      "goal": "요청한 내용의 최신본 확정",
+      "output_semantic_types": [
+        "LessonSaveReceipt"
+      ],
+      "route": "W22>W23>W06",
+      "source_branches": [
+        "Q11:N1",
+        "Q11:N2",
+        "Q11:U1",
+        "Q11:U2",
+        "Q11:U3",
+        "Q11:U4",
+        "Q11:U5"
+      ],
+      "record_policy": "SI-02: validate full service input separately; minimal projected REQUEST and required START/END; key mandatory",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q11Input"
+      },
+      "record_schema": "#/$defs/NewSaveRecord",
+      "save_policy": "SI-01"
+    },
+    {
+      "id": "Q12",
+      "name": "레슨 목록 조회",
+      "goal": "본인 관리 레슨 목록",
+      "output_semantic_types": [
+        "LessonList"
+      ],
+      "route": "W24",
+      "source_branches": [
+        "Q12:N1",
+        "Q12:N2",
+        "Q12:U1",
+        "Q12:U2",
+        "Q12:U3"
+      ],
+      "record_policy": "selective records only if necessary; no forced durable read command",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q12Input"
+      },
+      "record_schema": "#/$defs/Q12Input"
+    },
+    {
+      "id": "Q13",
+      "name": "레슨 저장본 조회",
+      "goal": "정확 레슨 및 편집/최신/반영본 정보",
+      "output_semantic_types": [
+        "LessonData"
+      ],
+      "route": "W24",
+      "source_branches": [
+        "Q13:N1",
+        "Q13:N2",
+        "Q13:U1",
+        "Q13:U2",
+        "Q13:U3"
+      ],
+      "record_policy": "selective records only if necessary; no forced durable read command",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q13Input"
+      },
+      "record_schema": "#/$defs/Q13Input"
+    },
+    {
+      "id": "Q14",
+      "name": "기존 편집본 저장",
+      "goal": "서버 접수 순서의 정확 편집본 저장",
+      "output_semantic_types": [
+        "LessonSaveReceipt"
+      ],
+      "route": "W22>W23>W06",
+      "source_branches": [
+        "Q14:N1",
+        "Q14:N2",
+        "Q14:U1",
+        "Q14:U2",
+        "Q14:U3",
+        "Q14:U4"
+      ],
+      "record_policy": "SI-02: validate full service input separately; minimal projected REQUEST and required START/END; key mandatory",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q14Input"
+      },
+      "record_schema": "#/$defs/ExistingSaveRecord",
+      "save_policy": "SI-01"
+    },
+    {
+      "id": "Q15",
+      "name": "기존 레슨 최신본 확정",
+      "goal": "지정 변경 정보 최신본으로 확정",
+      "output_semantic_types": [
+        "LessonSaveReceipt"
+      ],
+      "route": "W22>W23>W06",
+      "source_branches": [
+        "Q15:N1",
+        "Q15:N2",
+        "Q15:U1",
+        "Q15:U2",
+        "Q15:U3",
+        "Q15:U4"
+      ],
+      "record_policy": "SI-02: validate full service input separately; minimal projected REQUEST and required START/END; key mandatory",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q15Input"
+      },
+      "record_schema": "#/$defs/ExistingSaveRecord",
+      "save_policy": "SI-01"
+    },
+    {
+      "id": "Q16",
+      "name": "외부 등록물 연결",
+      "goal": "정확 레슨과 검증된 외부 대상 연결",
+      "output_semantic_types": [
+        "TargetRef",
+        "ReflectionResult"
+      ],
+      "route": "W39>W30>W33(필요시 권한 Q24~26)>W31/W32(필요시)>W25>W26>W06; 임시 정리 W38",
+      "source_branches": [
+        "Q16:N1",
+        "Q16:N2",
+        "Q16:U1",
+        "Q16:U2",
+        "Q16:U3",
+        "Q16:U4",
+        "Q16:U5"
+      ],
+      "record_policy": "REQUEST + required START/END; request_key mandatory for mutation",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q16Input"
+      },
+      "record_schema": "#/$defs/Q16Input"
+    },
+    {
+      "id": "Q17",
+      "name": "외부 등록물 연결 해제",
+      "goal": "지정 관리 관계 종료",
+      "output_semantic_types": [
+        "Impact"
+      ],
+      "route": "W19>W27>W06",
+      "source_branches": [
+        "Q17:N1",
+        "Q17:N2",
+        "Q17:U1",
+        "Q17:U2",
+        "Q17:U3"
+      ],
+      "record_policy": "REQUEST + required START/END; request_key mandatory for mutation",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q17Input"
+      },
+      "record_schema": "#/$defs/Q17Input"
+    },
+    {
+      "id": "Q18",
+      "name": "외부 등록물 재연결",
+      "goal": "새 정확 관계 연결",
+      "output_semantic_types": [
+        "TargetRef",
+        "ReflectionResult"
+      ],
+      "route": "W39>W30>W33(필요시 권한 Q24~26)>W31/W32(필요시)>W25>W19>W26>W06; 임시 정리 W38",
+      "source_branches": [
+        "Q18:N1",
+        "Q18:U1",
+        "Q18:U2",
+        "Q18:U3",
+        "Q18:U4"
+      ],
+      "record_policy": "REQUEST + required START/END; request_key mandatory for mutation",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q18Input"
+      },
+      "record_schema": "#/$defs/Q18Input"
+    },
+    {
+      "id": "Q19",
+      "name": "편집본 삭제",
+      "goal": "정확 편집본 제거",
+      "output_semantic_types": [
+        "LessonSaveReceipt",
+        "Impact"
+      ],
+      "route": "W19>W28>W06",
+      "source_branches": [
+        "Q19:N1",
+        "Q19:N2",
+        "Q19:U1",
+        "Q19:U2",
+        "Q19:U3"
+      ],
+      "record_policy": "REQUEST + required START/END; request_key mandatory for mutation",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q19Input"
+      },
+      "record_schema": "#/$defs/Q19Input"
+    },
+    {
+      "id": "Q20",
+      "name": "레슨 삭제",
+      "goal": "정확 레슨 관리 종료와 필요한 정리",
+      "output_semantic_types": [
+        "Impact"
+      ],
+      "route": "W19>W28>W38(필요 정리)>W06",
+      "source_branches": [
+        "Q20:N1",
+        "Q20:N2",
+        "Q20:U1",
+        "Q20:U2",
+        "Q20:U3",
+        "Q20:U4"
+      ],
+      "record_policy": "REQUEST + required START/END; request_key mandatory for mutation",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q20Input"
+      },
+      "record_schema": "#/$defs/Q20Input"
+    },
+    {
+      "id": "Q21",
+      "name": "다른 레슨/외부 정보 가져오기",
+      "goal": "정확 출처·범위의 가져온 정보 제공",
+      "output_semantic_types": [
+        "ImportCandidate"
+      ],
+      "route": "내부 출처→W24>W29; 외부 출처→W39>W30>W33(필요시 권한 Q24~26)>W31/W32(필요시)>W25>W42>W29; 임시 정리 W38",
+      "source_branches": [
+        "Q21:N1",
+        "Q21:N2",
+        "Q21:U1",
+        "Q21:U2",
+        "Q21:U3",
+        "Q21:U4",
+        "Q21:U5"
+      ],
+      "record_policy": "selective records only if necessary; no forced durable read command",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q21Input"
+      },
+      "record_schema": "#/$defs/Q21Input"
+    },
+    {
+      "id": "Q22",
+      "name": "외부 인증",
+      "goal": "정확 외부 계정의 허용 인증 상태 확보",
+      "output_semantic_types": [
+        "AccessRef",
+        "RuntimeContext"
+      ],
+      "route": "W39>W30>W33(필요시 권한 Q24~26)>W31>W32; 승인된 보존 필요시 W35; 승인된 전달 필요시 W36 후 W32; 종료 임시 정리 W38",
+      "source_branches": [
+        "Q22:N1",
+        "Q22:N2",
+        "Q22:N3",
+        "Q22:U1",
+        "Q22:U2",
+        "Q22:U3",
+        "Q22:U4",
+        "Q22:U5",
+        "Q22:U6"
+      ],
+      "record_policy": "AUTH_RUNTIME_FIRST; durable authenticated facts only when needed",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q22Input"
+      },
+      "record_schema": "#/$defs/Q22Input"
+    },
+    {
+      "id": "Q23",
+      "name": "외부 인증/접근/보존 종료",
+      "goal": "정확 접근 종료와 필요한 실제 폐기",
+      "output_semantic_types": [
+        "Impact"
+      ],
+      "route": "W19>W37>W55(지정 권한 종료 포함시)>W38>W06",
+      "source_branches": [
+        "Q23:N1",
+        "Q23:N2",
+        "Q23:U1",
+        "Q23:U2",
+        "Q23:U3",
+        "Q23:U4",
+        "Q23:U5"
+      ],
+      "record_policy": "AUTH_RUNTIME_FIRST; durable authenticated facts only when needed",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q23Input"
+      },
+      "record_schema": "#/$defs/Q23Input"
+    },
+    {
+      "id": "Q24",
+      "name": "외부 접근 권한 결정",
+      "goal": "정확 권한 승인 또는 거절의 수락",
+      "output_semantic_types": [
+        "GrantDecision"
+      ],
+      "route": "W33(기제시 조건 참조)>W34",
+      "source_branches": [
+        "Q24:N1",
+        "Q24:N2",
+        "Q24:U1",
+        "Q24:U2",
+        "Q24:U3",
+        "Q24:U4"
+      ],
+      "record_policy": "REQUEST + required START/END; request_key mandatory for mutation",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q24Input"
+      },
+      "record_schema": "#/$defs/AuthDecisionRecord"
+    },
+    {
+      "id": "Q25",
+      "name": "인증 정보 보존 권한 결정",
+      "goal": "정확 보존 위치·목적·기간에 대한 결정",
+      "output_semantic_types": [
+        "GrantDecision"
+      ],
+      "route": "W33(기제시 조건 참조)>W34",
+      "source_branches": [
+        "Q25:N1",
+        "Q25:N2",
+        "Q25:U1",
+        "Q25:U2",
+        "Q25:U3",
+        "Q25:U4"
+      ],
+      "record_policy": "REQUEST + required START/END; request_key mandatory for mutation",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q25Input"
+      },
+      "record_schema": "#/$defs/AuthDecisionRecord"
+    },
+    {
+      "id": "Q26",
+      "name": "인증 정보 전달 권한 결정",
+      "goal": "정확 출발/수신 환경·목적·업무 범위 결정",
+      "output_semantic_types": [
+        "GrantDecision"
+      ],
+      "route": "W33(기제시 조건 참조)>W34",
+      "source_branches": [
+        "Q26:N1",
+        "Q26:N2",
+        "Q26:U1",
+        "Q26:U2",
+        "Q26:U3",
+        "Q26:U4"
+      ],
+      "record_policy": "REQUEST + required START/END; request_key mandatory for mutation",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q26Input"
+      },
+      "record_schema": "#/$defs/AuthDecisionRecord"
+    },
+    {
+      "id": "Q27",
+      "name": "외부 변경 권한 결정",
+      "goal": "정확 대상·값·효과·범위에 대한 승인/거절 수락",
+      "output_semantic_types": [
+        "GrantDecision"
+      ],
+      "route": "W33(기제시 조건 참조)>W34",
+      "source_branches": [
+        "Q27:N1",
+        "Q27:N2",
+        "Q27:N3",
+        "Q27:U1",
+        "Q27:U2",
+        "Q27:U3",
+        "Q27:U4",
+        "Q27:U5"
+      ],
+      "record_policy": "REQUEST + required START/END; request_key mandatory for mutation",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q27Input"
+      },
+      "record_schema": "#/$defs/MutateApprovalRecord"
+    },
+    {
+      "id": "Q28",
+      "name": "외부 업무 정보 준비",
+      "goal": "정확 목표의 검증된 적용 정보·영향·필요 권한 제시",
+      "output_semantic_types": [
+        "Prepared"
+      ],
+      "route": "W39>W40>W41; 외부 관측이 필요한 경우 W30>W33(필요시 Q24~26)>W31/W32>W25>W42를 준비 중 적용; 임시 정리 W38",
+      "source_branches": [
+        "Q28:N1",
+        "Q28:N2",
+        "Q28:N3",
+        "Q28:U1",
+        "Q28:U2",
+        "Q28:U3",
+        "Q28:U4",
+        "Q28:U5",
+        "Q28:U6"
+      ],
+      "record_policy": "selective records only if necessary; no forced durable read command",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q28Input"
+      },
+      "record_schema": "#/$defs/Q28Input"
+    },
+    {
+      "id": "Q29",
+      "name": "외부 업무 정보 재준비",
+      "goal": "보완·변경된 조건으로 새 정확 준비 결과",
+      "output_semantic_types": [
+        "Prepared"
+      ],
+      "route": "W39>W40>W41; 필요 관측은 Q28의 허용 읽기 경로",
+      "source_branches": [
+        "Q29:N1",
+        "Q29:N2",
+        "Q29:U1",
+        "Q29:U2",
+        "Q29:U3"
+      ],
+      "record_policy": "selective records only if necessary; no forced durable read command",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q29Input"
+      },
+      "record_schema": "#/$defs/Q29Input"
+    },
+    {
+      "id": "Q30",
+      "name": "플랫폼 지원/조건 조회",
+      "goal": "정확 확인된 지원 범위·조건 제공",
+      "output_semantic_types": [
+        "SupportInfo"
+      ],
+      "route": "W39",
+      "source_branches": [
+        "Q30:N1",
+        "Q30:U1",
+        "Q30:U2",
+        "Q30:U3"
+      ],
+      "record_policy": "selective records only if necessary; no forced durable read command",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q30Input"
+      },
+      "record_schema": "#/$defs/Q30Input"
+    },
+    {
+      "id": "Q31",
+      "name": "외부 대상 목록/상세/상태 조회",
+      "goal": "정확 계정·대상·범위의 확인된 정보",
+      "output_semantic_types": [
+        "Observation",
+        "QueryResult"
+      ],
+      "route": "W39>W30>W33(필요시 권한 Q24~26)>W31/W32(필요시)>W25>W42; 임시 정리 W38",
+      "source_branches": [
+        "Q31:N1",
+        "Q31:N2",
+        "Q31:N3",
+        "Q31:U1",
+        "Q31:U2",
+        "Q31:U3",
+        "Q31:U4",
+        "Q31:U5"
+      ],
+      "record_policy": "selective records only if necessary; no forced durable read command",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q31Input"
+      },
+      "record_schema": "#/$defs/Q31Input"
+    },
+    {
+      "id": "Q32",
+      "name": "외부 변경 결과 확인",
+      "goal": "정확 기존 목표의 실제 효과 확인",
+      "output_semantic_types": [
+        "EffectVerdict",
+        "ReflectionResult?"
+      ],
+      "route": "W39>W30>W33(필요시 권한 Q24~26)>W31/W32(필요시)>W25>W42>W45; 확인된 반영 대상에만 W46; 임시 정리 W38",
+      "source_branches": [
+        "Q32:N1",
+        "Q32:N2",
+        "Q32:N3",
+        "Q32:U1",
+        "Q32:U2",
+        "Q32:U3",
+        "Q32:U4"
+      ],
+      "record_policy": "selective records only if necessary; no forced durable read command",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q32Input"
+      },
+      "record_schema": "#/$defs/Q32Input"
+    },
+    {
+      "id": "Q33",
+      "name": "외부 관리 대상 생성",
+      "goal": "승인된 대상·정확 내용·목표의 생성",
+      "output_semantic_types": [
+        "Admission",
+        "AcceptedGoals",
+        "EffectVerdict[]",
+        "ReflectionResult[]"
+      ],
+      "route": "W39>W30>W33(필요 접근/보존/전달 권한 Q24~26)>W31/W32(필요시)>W25(신규 생성 문맥)>W40>W41>W33(정확 변경 권한 조건)>사용자 Q27 결정 수락 또는 기존 유효 결정 확인>W43>W05>W43(직전 재검증)>W44>W42/W45>W46(확인 범위)>W47(복수)>W38",
+      "source_branches": [
+        "Q33:N1",
+        "Q33:N2",
+        "Q33:U1",
+        "Q33:U2",
+        "Q33:U3",
+        "Q33:U4",
+        "Q33:U5",
+        "Q33:U6",
+        "Q33:U7"
+      ],
+      "record_policy": "REQUEST + required START/END; request_key mandatory for mutation",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q33Input"
+      },
+      "record_schema": "#/$defs/Q33Input"
+    },
+    {
+      "id": "Q34",
+      "name": "외부 정보/상태 수정",
+      "goal": "승인된 정확 항목·상태 변경",
+      "output_semantic_types": [
+        "Admission",
+        "AcceptedGoals",
+        "EffectVerdict[]",
+        "ReflectionResult[]"
+      ],
+      "route": "W39>W30>W33(필요 접근/보존/전달 권한 Q24~26)>W31/W32(필요시)>W25>W40>W41>W33(정확 변경 권한 조건)>사용자 Q27 결정 수락 또는 기존 유효 결정 확인>W43>W05>W43(직전 재검증)>W44>W42/W45>W46(확인 범위)>W47(복수)>W38",
+      "source_branches": [
+        "Q34:N1",
+        "Q34:N2",
+        "Q34:U1",
+        "Q34:U2",
+        "Q34:U3",
+        "Q34:U4",
+        "Q34:U5"
+      ],
+      "record_policy": "REQUEST + required START/END; request_key mandatory for mutation",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q34Input"
+      },
+      "record_schema": "#/$defs/Q34Input"
+    },
+    {
+      "id": "Q35",
+      "name": "외부 관리 대상 삭제",
+      "goal": "승인된 정확 대상 삭제",
+      "output_semantic_types": [
+        "Admission",
+        "AcceptedGoals",
+        "EffectVerdict[]",
+        "ReflectionResult[]"
+      ],
+      "route": "W39>W30>W33(필요 접근/보존/전달 권한 Q24~26)>W31/W32(필요시)>W25>W40>W41>W33(정확 변경 권한 조건)>사용자 Q27 결정 수락 또는 기존 유효 결정 확인>W43>W05>W43(직전 재검증)>W44>W42/W45>W46(확인 범위)>W47(복수)>W38",
+      "source_branches": [
+        "Q35:N1",
+        "Q35:N2",
+        "Q35:U1",
+        "Q35:U2",
+        "Q35:U3",
+        "Q35:U4",
+        "Q35:U5",
+        "Q35:U6"
+      ],
+      "record_policy": "REQUEST + required START/END; request_key mandatory for mutation",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q35Input"
+      },
+      "record_schema": "#/$defs/Q35Input"
+    },
+    {
+      "id": "Q36",
+      "name": "현재 처리 과정/기존 요청 결과 조회",
+      "goal": "정확 현재 요청의 진행 및 확인된 결과 제공",
+      "output_semantic_types": [
+        "ProgressView"
+      ],
+      "route": "W48",
+      "source_branches": [
+        "Q36:N1",
+        "Q36:N2",
+        "Q36:U1",
+        "Q36:U2",
+        "Q36:U3",
+        "Q36:U4",
+        "Q36:U5"
+      ],
+      "record_policy": "selective records only if necessary; no forced durable read command",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q36Input"
+      },
+      "record_schema": "#/$defs/Q36Input"
+    },
+    {
+      "id": "Q37",
+      "name": "오류 대응 안내 조회",
+      "goal": "확인된 문제·영향·가능 대응 제공",
+      "output_semantic_types": [
+        "Impact",
+        "AllowedResponse"
+      ],
+      "route": "W48>W49",
+      "source_branches": [
+        "Q37:N1",
+        "Q37:N2",
+        "Q37:U1",
+        "Q37:U2",
+        "Q37:U3"
+      ],
+      "record_policy": "selective records only if necessary; no forced durable read command",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q37Input"
+      },
+      "record_schema": "#/$defs/Q37Input"
+    },
+    {
+      "id": "Q38",
+      "name": "후속 동작 전달",
+      "goal": "대응 대상에 필요한 유효한 새 요청 처리",
+      "output_semantic_types": [
+        "CommandDecision",
+        "RoutedResult"
+      ],
+      "route": "W48>W50; 동일 요청→W08; 새 안전 요청→해당 Q의 전체 조건; 차단→W53/W49",
+      "source_branches": [
+        "Q38:N1",
+        "Q38:N2",
+        "Q38:N3",
+        "Q38:U1",
+        "Q38:U2",
+        "Q38:U3",
+        "Q38:U4"
+      ],
+      "record_policy": "selective records only if necessary; no forced durable read command",
+      "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+      "input_schema_ref": {
+        "source": "canonical_schema",
+        "pointer": "#/$defs/Q38Input"
+      },
+      "record_schema": "#/$defs/Q38Input"
+    },
+    {
+      "id": "Q39",
+      "name": "의견 전달",
+      "goal": "정확 사용자 의견 접수",
+      "output_semantic_types": [
+        "FeedbackReceipt"
+      ],
+      "route": "W51>W52>W06",
+      "source_branches": [
+        "Q39:N1",
+        "Q39:N2",
+        "Q39:U1",
+        "Q39:U2",
+        "Q39:U3",
+        "Q39:U4",
+        "Q39:U5"
+      ],
+      "record_policy": "HOLD",
+      "status": "HOLD_NO_DEFINED_PAYLOAD",
+      "input_schema_ref": null
+    }
+  ],
+  "persisted_contracts": [
+    {
+      "definition": "SAVE_LESSON",
+      "input": "START empty object; exact projected REQUEST ref; full original Q10/Q11/Q14/Q15 validated before projection, not recoverable from digest",
+      "end": "SaveEnd",
+      "refs": "START->exact same owner/type/REQUEST, END->exact START; key required and definition matches",
+      "guard": "SI-01/02: exact active owner/copy, server acceptance order, material/content validation, scoped key/receipt, actual mutation and required END atomicity"
+    },
+    {
+      "definition": "MUTATE_APPROVAL",
+      "input": "MutateApprovalRecord",
+      "end": null,
+      "refs": "REQUEST references actual request/review context",
+      "guard": "server constructs snapshot from exact reviewed values, actual decision; approval is not proof of current authorization; deny cannot authorize"
+    },
+    {
+      "definition": "ACCEPT_EXTERNAL",
+      "input": "AcceptanceInput",
+      "end": "AcceptanceEnd",
+      "refs": "START -> exact Q33/Q34/Q35 REQUEST and listed exact approval records; END -> exact START",
+      "guard": "Exact requested goal partition, same owner/typed approval, full attribution, accepted projection in order, committed receipt; accepted != entry or goal result"
+    },
+    {
+      "definition": "EXECUTE_EXTERNAL",
+      "input": "ExecuteInput",
+      "end": "ExecutionEnd",
+      "refs": "START->acceptance END, approval record; END->exact START",
+      "guard": "resolve accepted item to immutable approval, current verified identity and exact profile; transaction protection committed before dispatch; no duplicate active/unresolved effect; no browser I/O inside DB transaction"
+    },
+    {
+      "definition": "VERIFY_EXTERNAL",
+      "input": "VerifyInput",
+      "end": "VerificationEnd",
+      "refs": "START->original exact START; END->verification START",
+      "guard": "only exact causal evidence can resolve previous effect; current state alone not enough"
+    },
+    {
+      "definition": "REFLECT_EXTERNAL",
+      "input": "ReflectInput",
+      "end": "ReflectionEnd",
+      "refs": "START->verified source END; END->reflection START",
+      "guard": "only confirmed facts, exact relation/target/owner; external verdict unchanged on internal failure; domain+reflection END atomic"
+    }
+  ],
+  "limits": [
+    "37 defined inputs, Q06/Q39 HOLD without payload",
+    "canonical digest rules, actual ordering/atomicity/recovery and remaining persisted variants not validated",
+    "F03-F06/G01 open; full old RB03 crosswalk pending",
+    "formal JSON Schema, PG14, runtime and document generator NOT_RUN"
+  ],
+  "validation": {
+    "status": "REFERENCE_REBIND_CHECKED",
+    "defined_inputs": 37,
+    "holds": [
+      "Q06",
+      "Q39"
+    ],
+    "record_schema_refs": 37,
+    "limitations": "Structural rebinding only; schema validity and all record guards not established."
+  },
+  "previous_binding": {
+    "ref": "96a5f6b7e80c4e0be753a6c327246159902b1d90",
+    "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/io-binding-v01.json",
+    "blob": "9b31276662911ee9163971de0e27d6ace56542da"
+  },
+  "pending_bindings": {
+    "start_definitions": [
+      "DELETE_DRAFT",
+      "LINK_EXTERNAL",
+      "UNLINK_EXTERNAL",
+      "CONNECT_PLATFORM",
+      "DISCONNECT_PLATFORM",
+      "RETIRE_LESSON",
+      "RETIRE_ACCOUNT",
+      "ACCEPT_AUTH_DECISION",
+      "TERMINATE_AUTHORITY",
+      "CONFIRM_AUTH_PRESERVATION",
+      "EVALUATE_MATERIAL_CLEANUP",
+      "CONFIRM_AUTH_DISPOSAL",
+      "CREATE_ACCOUNT",
+      "TRANSFER_AUTH",
+      "CONFIRM_TRANSFER_CLEANUP"
+    ],
+    "status": "Full START/END dispatch and semantic reference rules not yet complete; existing six bindings remain candidate."
+  }
+}
