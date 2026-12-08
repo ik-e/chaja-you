@@ -1,0 +1,1177 @@
+{
+  "schema_version": 1,
+  "id": "R01-AUTH-TRANSFER-DISPOSAL-CONTRACT-20261208-01",
+  "kind": "design_review",
+  "date": "2026-12-08",
+  "owner": "R01",
+  "status": "CANDIDATE_F04_F05_PATCH_NOT_ADOPTED",
+  "source": {
+    "ref": "ef66e77ba8a3834793092a747cdff7a187a95605",
+    "path": "docs/artifacts/planning/lesson-registration-20261130/R01/db-redesign-20261206/db29-review-schema-v07.json",
+    "blob": "269ff52ed5b70b152228855f3dd22bbfee1c51a2"
+  },
+  "findings": [
+    "R05 F04",
+    "R05 F05"
+  ],
+  "operations": [
+    "W30",
+    "W32",
+    "W33",
+    "W34",
+    "W35",
+    "W36",
+    "W37",
+    "W38",
+    "W55"
+  ],
+  "replace_defs": {
+    "AuthScope": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "ACCESS"
+              ]
+            },
+            "platform_id": {
+              "$ref": "#/$defs/PlatformId"
+            },
+            "purpose": {
+              "type": "string",
+              "minLength": 1
+            },
+            "verified_external_account": {
+              "type": "string",
+              "minLength": 1
+            },
+            "connection_record_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "environment": {
+              "enum": [
+                "LOCAL",
+                "REMOTE"
+              ]
+            },
+            "valid_until": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "kind",
+            "platform_id",
+            "purpose",
+            "verified_external_account",
+            "connection_record_id",
+            "environment",
+            "valid_until"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "RETAIN"
+              ]
+            },
+            "platform_id": {
+              "$ref": "#/$defs/PlatformId"
+            },
+            "purpose": {
+              "type": "string",
+              "minLength": 1
+            },
+            "verified_external_account": {
+              "type": "string",
+              "minLength": 1
+            },
+            "connection_record_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "location": {
+              "enum": [
+                "LOCAL",
+                "REMOTE"
+              ]
+            },
+            "valid_until": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "kind",
+            "platform_id",
+            "purpose",
+            "verified_external_account",
+            "connection_record_id",
+            "location",
+            "valid_until"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "TRANSFER"
+              ]
+            },
+            "platform_id": {
+              "$ref": "#/$defs/PlatformId"
+            },
+            "purpose": {
+              "type": "string",
+              "minLength": 1
+            },
+            "verified_external_account": {
+              "type": "string",
+              "minLength": 1
+            },
+            "connection_record_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "from_location": {
+              "enum": [
+                "LOCAL",
+                "REMOTE"
+              ]
+            },
+            "to_location": {
+              "enum": [
+                "LOCAL",
+                "REMOTE"
+              ]
+            },
+            "valid_until": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "work_request_record_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "use_scope_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/OpaqueRef"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "from_instance_ref": {
+              "$ref": "#/$defs/OpaqueRef"
+            },
+            "to_instance_ref": {
+              "$ref": "#/$defs/OpaqueRef"
+            },
+            "source_resource_ref": {
+              "$ref": "#/$defs/OpaqueRef"
+            },
+            "destination_resource_ref": {
+              "$ref": "#/$defs/OpaqueRef"
+            }
+          },
+          "required": [
+            "kind",
+            "platform_id",
+            "purpose",
+            "verified_external_account",
+            "connection_record_id",
+            "from_location",
+            "to_location",
+            "valid_until",
+            "work_request_record_id",
+            "use_scope_refs",
+            "from_instance_ref",
+            "to_instance_ref",
+            "source_resource_ref",
+            "destination_resource_ref"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "DisposalProof": {
+      "type": "object",
+      "properties": {
+        "resource_ref": {
+          "$ref": "#/$defs/OpaqueRef"
+        },
+        "evidence_ref": {
+          "$ref": "#/$defs/OpaqueRef"
+        }
+      },
+      "required": [
+        "resource_ref",
+        "evidence_ref"
+      ],
+      "additionalProperties": false
+    },
+    "DisconnectStart": {
+      "type": "object",
+      "properties": {
+        "platform_id": {
+          "$ref": "#/$defs/PlatformId"
+        },
+        "previous_location": {
+          "$ref": "#/$defs/ConnectionLocation"
+        },
+        "connection_record_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "cleanup_targets": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/OpaqueRef"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "platform_id",
+        "previous_location",
+        "connection_record_id",
+        "cleanup_targets"
+      ],
+      "additionalProperties": false
+    },
+    "AuthTerminationStart": {
+      "type": "object",
+      "properties": {
+        "platform_id": {
+          "$ref": "#/$defs/PlatformId"
+        },
+        "decision_record_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1
+        },
+        "cleanup_targets": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/OpaqueRef"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "platform_id",
+        "decision_record_ids",
+        "cleanup_targets"
+      ],
+      "additionalProperties": false
+    },
+    "ConnectionEnd": {
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "$ref": "#/$defs/Outcome"
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Error"
+          },
+          "minItems": 0
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Effect"
+          },
+          "minItems": 0
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "minItems": 0
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "platform_id": {
+              "$ref": "#/$defs/PlatformId"
+            },
+            "connected": {
+              "type": "boolean"
+            },
+            "auth_location": {
+              "$ref": "#/$defs/ConnectionLocation"
+            },
+            "access_blocked": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "disposal": {
+              "enum": [
+                "NOT_REQUIRED",
+                "CONFIRMED",
+                "PENDING",
+                "UNKNOWN"
+              ]
+            },
+            "disposal_proofs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/DisposalProof"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "platform_id",
+            "connected",
+            "auth_location",
+            "access_blocked",
+            "disposal"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "disposal": {
+                    "const": "CONFIRMED"
+                  }
+                },
+                "required": [
+                  "disposal"
+                ]
+              },
+              "then": {
+                "required": [
+                  "disposal_proofs"
+                ]
+              },
+              "else": {
+                "not": {
+                  "required": [
+                    "disposal_proofs"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "outcome",
+        "errors",
+        "effects",
+        "evidence",
+        "data"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "data": {
+                "properties": {
+                  "disposal": {
+                    "const": "CONFIRMED"
+                  }
+                },
+                "required": [
+                  "disposal"
+                ]
+              }
+            },
+            "required": [
+              "data"
+            ]
+          },
+          "then": {
+            "properties": {
+              "evidence": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AuthTerminationEnd": {
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "$ref": "#/$defs/Outcome"
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Error"
+          },
+          "minItems": 0
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Effect"
+          },
+          "minItems": 0
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "minItems": 0
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "platform_id": {
+              "$ref": "#/$defs/PlatformId"
+            },
+            "decision_record_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 1
+            },
+            "access_blocked": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "disposal": {
+              "enum": [
+                "NOT_REQUIRED",
+                "CONFIRMED",
+                "PENDING",
+                "UNKNOWN"
+              ]
+            },
+            "disposal_proofs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/DisposalProof"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "platform_id",
+            "decision_record_ids",
+            "access_blocked",
+            "disposal"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "disposal": {
+                    "const": "CONFIRMED"
+                  }
+                },
+                "required": [
+                  "disposal"
+                ]
+              },
+              "then": {
+                "required": [
+                  "disposal_proofs"
+                ]
+              },
+              "else": {
+                "not": {
+                  "required": [
+                    "disposal_proofs"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "outcome",
+        "errors",
+        "effects",
+        "evidence",
+        "data"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "data": {
+                "properties": {
+                  "disposal": {
+                    "const": "CONFIRMED"
+                  }
+                },
+                "required": [
+                  "disposal"
+                ]
+              }
+            },
+            "required": [
+              "data"
+            ]
+          },
+          "then": {
+            "properties": {
+              "evidence": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ConfirmDisposalEnd": {
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "$ref": "#/$defs/Outcome"
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Error"
+          },
+          "minItems": 0
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Effect"
+          },
+          "minItems": 0
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "minItems": 0
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "disconnect_end_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "disposal": {
+              "enum": [
+                "CONFIRMED",
+                "UNKNOWN"
+              ]
+            },
+            "disposal_proofs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/DisposalProof"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "disconnect_end_id",
+            "disposal"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "disposal": {
+                    "const": "CONFIRMED"
+                  }
+                },
+                "required": [
+                  "disposal"
+                ]
+              },
+              "then": {
+                "required": [
+                  "disposal_proofs"
+                ]
+              },
+              "else": {
+                "not": {
+                  "required": [
+                    "disposal_proofs"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "outcome",
+        "errors",
+        "effects",
+        "evidence",
+        "data"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "data": {
+                "properties": {
+                  "disposal": {
+                    "const": "CONFIRMED"
+                  }
+                },
+                "required": [
+                  "disposal"
+                ]
+              }
+            },
+            "required": [
+              "data"
+            ]
+          },
+          "then": {
+            "properties": {
+              "evidence": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "CONFIRMED"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "properties": {
+                  "disposal": {
+                    "const": "CONFIRMED"
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "data": {
+                "properties": {
+                  "disposal": {
+                    "const": "UNKNOWN"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "TransferEnd": {
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "$ref": "#/$defs/Outcome"
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Error"
+          },
+          "minItems": 0
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Effect"
+          },
+          "minItems": 0
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "minItems": 0
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "transfer": {
+              "enum": [
+                "CONFIRMED",
+                "NOT_REACHED",
+                "UNKNOWN"
+              ]
+            },
+            "destination_disposal": {
+              "enum": [
+                "NOT_REQUIRED",
+                "CONFIRMED",
+                "PENDING",
+                "UNKNOWN"
+              ]
+            },
+            "disposal_proofs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/DisposalProof"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "transfer",
+            "destination_disposal"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "destination_disposal": {
+                    "const": "CONFIRMED"
+                  }
+                },
+                "required": [
+                  "destination_disposal"
+                ]
+              },
+              "then": {
+                "required": [
+                  "disposal_proofs"
+                ]
+              },
+              "else": {
+                "not": {
+                  "required": [
+                    "disposal_proofs"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "outcome",
+        "errors",
+        "effects",
+        "evidence",
+        "data"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "data": {
+                "properties": {
+                  "destination_disposal": {
+                    "const": "CONFIRMED"
+                  }
+                },
+                "required": [
+                  "destination_disposal"
+                ]
+              }
+            },
+            "required": [
+              "data"
+            ]
+          },
+          "then": {
+            "properties": {
+              "evidence": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "TransferCleanupEnd": {
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "$ref": "#/$defs/Outcome"
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Error"
+          },
+          "minItems": 0
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Effect"
+          },
+          "minItems": 0
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "minItems": 0
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "transfer_start_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "destination_disposal": {
+              "enum": [
+                "CONFIRMED",
+                "UNKNOWN"
+              ]
+            },
+            "disposal_proofs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/DisposalProof"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "transfer_start_id",
+            "destination_disposal"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "destination_disposal": {
+                    "const": "CONFIRMED"
+                  }
+                },
+                "required": [
+                  "destination_disposal"
+                ]
+              },
+              "then": {
+                "required": [
+                  "disposal_proofs"
+                ]
+              },
+              "else": {
+                "not": {
+                  "required": [
+                    "disposal_proofs"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "outcome",
+        "errors",
+        "effects",
+        "evidence",
+        "data"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "data": {
+                "properties": {
+                  "destination_disposal": {
+                    "const": "CONFIRMED"
+                  }
+                },
+                "required": [
+                  "destination_disposal"
+                ]
+              }
+            },
+            "required": [
+              "data"
+            ]
+          },
+          "then": {
+            "properties": {
+              "evidence": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "CONFIRMED"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "properties": {
+                  "destination_disposal": {
+                    "const": "CONFIRMED"
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "data": {
+                "properties": {
+                  "destination_disposal": {
+                    "const": "UNKNOWN"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "CleanupEvaluationEnd": {
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "$ref": "#/$defs/Outcome"
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Error"
+          },
+          "minItems": 0
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Effect"
+          },
+          "minItems": 0
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "minItems": 0
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "$ref": "#/$defs/MaterialCleanupTarget"
+            },
+            "eligibility": {
+              "enum": [
+                "HOLD",
+                "PROTECTED",
+                "ELIGIBLE",
+                "UNKNOWN"
+              ]
+            },
+            "protected_by": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 0
+            },
+            "actual_disposal": {
+              "enum": [
+                "NOT_ATTEMPTED",
+                "CONFIRMED",
+                "UNKNOWN"
+              ]
+            },
+            "disposal_proofs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/DisposalProof"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "target",
+            "eligibility",
+            "protected_by",
+            "actual_disposal"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "actual_disposal": {
+                    "const": "CONFIRMED"
+                  }
+                },
+                "required": [
+                  "actual_disposal"
+                ]
+              },
+              "then": {
+                "required": [
+                  "disposal_proofs"
+                ]
+              },
+              "else": {
+                "not": {
+                  "required": [
+                    "disposal_proofs"
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "actual_disposal": {
+                    "const": "CONFIRMED"
+                  }
+                },
+                "required": [
+                  "actual_disposal"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "eligibility": {
+                    "const": "ELIGIBLE"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "outcome",
+        "errors",
+        "effects",
+        "evidence",
+        "data"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "data": {
+                "properties": {
+                  "actual_disposal": {
+                    "const": "CONFIRMED"
+                  }
+                },
+                "required": [
+                  "actual_disposal"
+                ]
+              }
+            },
+            "required": [
+              "data"
+            ]
+          },
+          "then": {
+            "properties": {
+              "evidence": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "contract": {
+    "transfer": [
+      "AuthScope.TRANSFER binds exact work request, nonempty authorized usage scopes, immutable source/destination instance identities and exact source/destination resource incarnation references. Opaque refs are server-issued nonsecret identifiers, never cookies, tokens, paths or bearer capabilities. Resolve owner, platform, verified account, connection, location and purpose against trusted records.",
+      "Reserve destination identity before presenting the condition; do not create/copy authentication material before acceptance. A changed instance, source incarnation, destination, use scope, owner or work requires a new exact condition and necessary approval. References may resolve existing verified metadata; do not duplicate secrets or add revision fields to lesson.",
+      "W33 creates immutable presented conditions; W34 accepts exact decision for the presented conditions, persists scope once in AuthDecisionRecord; condition_ref resolves only to exact same owner and content. TransferStart retains decision_record_id only: resolve approved and accepted decision and exact Q26 REQUEST/ACCEPT_AUTH_DECISION END, trusted current source/destination identities, live eligibility, scope, expiry, revoke and current security/support. Runtime checks and actual entry fence before copying and again before using transferred authentication. Transfer does not grant access/mutation authority.",
+      "Unknown copy/restore blocks recipient use; no automatic retry or path switch. Work completion/ordinary error removes exact temporary resource, not unrelated valid retained state. AE-09 new paths remain HOLD."
+    ],
+    "disposal": [
+      "Resolve exact affected resource incarnation(s) before cleanup; DisconnectStart/AuthTerminationStart cleanup_targets = immutable opaque references; null = unresolved set, [] = positively verified empty. TransferStart derives destination reference from immutable decision scope; TransferCleanupStart derives from exact prior transfer. ConfirmDisposalStart resolves exact disconnect END→START and same connection. Material cleanup uses exact lesson/material and immutable physical object incarnation. Never assert a target set from absence of rows alone.",
+      "For every CONFIRMED disposal field, provide nonempty disposal_proofs; each maps one exact affected resource to evidence_ref in same END evidence. Validate evidence source, owner, resource incarnation, actual removal/absence after requested cleanup, timestamp and causality; complete coverage, no wrong/duplicate/foreign/stale refs. No secrets in evidence. Access block or deletion request insufficient. Null/unknown targets cannot confirm. NOT_REQUIRED needs affirmative no cleanup obligation (verified no resource or precisely approved retained resource outside cleanup scope); cannot use null as empty.",
+      "For dedicated confirmation operations CONFIRM_AUTH_DISPOSAL and CONFIRM_TRANSFER_CLEANUP, outcome CONFIRMED iff disposal CONFIRMED. An observation may finish with UNKNOWN; record uncertainty rather than success. For connection, transfer, authority termination and material eligibility operations, overall operation outcome and disposal outcome remain independent. Partial/unknown target stays pending or unknown. Offline local device: block service use, retain pending proof; no secure erase claim.",
+      "Every producer and reader of disposal fields, including CleanupEvaluationEnd, uses same exact guard. Follow-up is new START/END; no overwrite of historical END. Actual material purge requires eligibility, reference and rights protection."
+    ],
+    "limits": [
+      "Cross-record target/evidence coverage and current permission not expressible by JSON shape alone; runtime guard required.",
+      "Resource reference authority/persistence and actual cleanup and fence integration open; no DB table added by this contract.",
+      "Exact external auth path remains HOLD; no live auth, browser, PG14 or formal schema validator executed in this write."
+    ]
+  },
+  "validation_plan": [
+    "Cross-owner, wrong work, wrong source/dest, different incarnation, changed scope, expired/revoked approval, unknown restoration and HOLD block",
+    "Confirmed without proof, mismatched evidence, incomplete/unknown target set, stale incarnation, offline resource reject confirmation",
+    "Verified complete exact proof permits disposal; access blocked alone not proof; legitimate approved retained state not removed",
+    "All six disposal producers share proof guard; dedicated confirmation outcome differs from eligibility/disconnect outcome"
+  ]
+}
