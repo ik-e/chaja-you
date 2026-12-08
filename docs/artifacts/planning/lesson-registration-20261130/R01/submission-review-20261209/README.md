@@ -78,3 +78,9 @@
 - [통합 설계와 적용 경계](https://github.com/ik-e/chaja-you/blob/1db8af5362d93ffe1ae5bd1828c4f4c40b90dc5e/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/README.md) · [정책 v04](https://github.com/ik-e/chaja-you/blob/1db8af5362d93ffe1ae5bd1828c4f4c40b90dc5e/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/effective-policy-v04.json) · [구현 순서](https://github.com/ik-e/chaja-you/blob/1db8af5362d93ffe1ae5bd1828c4f4c40b90dc5e/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/implementation-order-v01.json)
 - [독립 구현 검증](https://github.com/ik-e/chaja-you/blob/57fc468aeeca2384f1357a79a3887d4f6fff22c8/docs/artifacts/evaluations/independent/IV-IMPLEMENTATION-20261207-CODEX-20261208-09DC8D6.json) (대상 09dc8d65), [보완 후보/미실행 기록](https://github.com/ik-e/chaja-you/blob/153db7c1e26e49228531491ad189c858dfbb1eb8/product/lesson-registration/evidence/R01-INTEGRATION-FIX-20261208-01.json) (153db7c1)
 
+
+## 12/8 추가 개정
+
+- 01~05는 제출 본문 기준과 최신 PostgreSQL·브라우저 근거에 맞춰 개정했다. 06은 기존 정리본을 유지한다. [내용·가이드·피드백 대조 및 잔여 조건](./submission-content-evidence-20261208.json).
+- 중간 발표 자료는 별도 작업으로 이번 개정에서 제외한다. 기존 발표 관련 파일은 수정하지 않는다.
+- 신규 HTTP·DB 이관, 상세 WBS 공수, 문서별 미확정 조건과 최종 렌더링 검토가 남아 있다. Drive 및 대시보드 변경 전 사용자 승인 필요.

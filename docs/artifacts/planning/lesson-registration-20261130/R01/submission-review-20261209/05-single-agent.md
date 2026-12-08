@@ -1,56 +1,97 @@
-# 찾아you · 단일 에이전트 상태 전이 그래프 설계서
+# 단일 에이전트 상태 전이 그래프 설계서
 
-> DLV-05 · 2026-12-08 기준 / 12-09 제출 준비 · **팀장 검토용 개정 후보. 승인·공식 제출·배포 아님.**
-> 설계 방향 1db8af53 / 구현 후보 153db7c1 / 기존 제출 기준 RB-03. 서로 다른 기준의 검증 결과를 합산하지 않는다.
+찾아you · 2026.12.08
 
 ## 1. 목적과 범위
 
-단일 에이전트의 책임은 원본 사실 추출, 대상 플랫폼 후보 변환, 결정적 규칙 검증, 제한적 근거 보정이다. 모델은 계정 인증·원본 정본 변경·외부 제출 권한을 갖지 않는다. 실제 프레임워크 구현/모델 종류는 코드 및 실측 증거에 따라 기록한다.
+정보 준비의 책임은 자유형 레슨 원본에서 근거 있는 사실·문안 후보를 생성하고, 플랫폼 규칙을 적용하여 검토 가능한 입력을 구성하는 것이다. 이미 구조화된 값은 필요한 결정적 검사만 수행한다. 인증·승인·정본 저장·외부 등록·외부 결과 판정은 담당하지 않는다.
 
-## 2. 상태·노드·전이
+입력: 정확 레슨/목표·플랫폼 규칙·사용자 보완값·자료 참조. 출력: 준비된 검토 항목 또는 누락·충돌·오류 및 필요한 다음 행동.
+
+## 2. 상태·노드·전이 — 개념 흐름
 
 ```mermaid
 flowchart TD
- A[독립 준비 요청] --> B[원본·규칙·현재 권리 검사]
- B -->|유효| C[모델 후보 생성]
- B -->|불가| E[안전 종료]
- C --> D[근거·필수값·규칙 검사]
- D -->|정상| R[준비 결과 반환·종료]
- D -->|근거 부족 또는 충돌| Q[질문 반환·종료]
- D -->|근거 내 보정 가능| F[제한 보정]
- F --> G[같은 기준 재검증]
- G -->|정상| R
- G -->|보정 실패 또는 한도| E
- C -->|실패·timeout| E
- Q -. 새 사용자 요청 .-> A
+ A[입력·권리 확인] -->|유효| B{의미 판단 필요?}
+ A -->|실패| X[오류 종료]
+ B -->|예| C[모델 후보 생성]
+ B -->|아니오| D[규칙 적용]
+ C -->|후보| D
+ C -->|실패| X
+ D --> E{값·근거·필수 조건 검증}
+ E -->|충족| R[검토 결과 반환]
+ E -->|누락·충돌| Q[확인 질문 반환]
+ E -. 허용된 실험 보정 .-> F[필드 보정 최대 1회]
+ F --> E
+ F -->|실패| X
+ Q -. 사용자 새 요청 .-> A
 ```
 
-질문/승인/인증 안내는 사용자 응답을 기다리는 영속 WAIT 작업이 아니다. PREPARE END에 정확한 결과를 필요한 만큼 한 번 기록하고 새 요청에서 참조한다.
+제한 보정은 실험용 구현으로 제품 경로에 연결되지 않았다. 보정 루프를 필수 기능으로 전제하지 않는다.
 
-## 3. 모델·프롬프트 정책
+## 3. LLM 및 프롬프트 정책
 
-원본에 없는 사실·가격·시간·VAT·이미지 권리 등을 생성하지 않는다. 플랫폼별 규칙과 원문을 구분하여 structured 후보와 근거 locator를 출력한다. 원문 및 외부 콘텐츠는 신뢰되지 않는 데이터다. 모델/프롬프트/설정/제한시간·토큰·비용은 실제 실행별 기록. 구체 신규 모델과 수치 성과 미확정.
+모델은 원문 의미 판단과 후보 생성에 사용한다. 사용자 입력·외부 자료는 데이터로 취급하며 권한을 부여하는 지시로 사용하지 않는다. 원문 근거·값·형식·가격 단위·자료 권리는 결정적 코드에서 검증한다. 근거 부족은 사용자에게 질문한다. 모델·프롬프트·토큰/시간 제한·비용은 실제 시험 조건에 기록하며 기존 30초 제한의 신규 계약 적용은 시험 후 확정한다.
 
-## 4. 추론·도구 선택 및 기록
+## 4. CoT·ReAct 매핑 및 기록
 
-계획/행동/검사/선택 결과만 구조화해 기록하고 내부 비공개 추론 원문은 저장·공개하지 않는다. Tool은 읽기·후보 생성·검증·제한 보정 범위. 시스템은 결정적으로 규칙/출처/권한을 검사하고 필요하면 사용자에게 질문한다.
+| 논리 단계 | 기록 |
+| --- | --- |
+| 원문·규칙 확인 | 정확 입력과 근거 참조 |
+| 후보 생성 | 필드·값·출처 |
+| 검사 및 판단 | 문제 코드·필수 조건·허용 결과 |
+| 필요한 제한 보정 | 수정 후보와 검증·종료 사유 |
 
-## 5. 메모리와 상태 정의
+비공개 추론 원문을 기록하지 않고 실행에 필요한 사실·검사 결과만 기록한다. 모델의 자체 완료 보고를 승인·외부 효과의 증거로 사용하지 않는다.
 
-| 상태·값 | 수명 | 용도 |
+## 5. Tool 선택 및 재추론
+
+| 도구 | 사용 조건 | 출력/실패 |
 | --- | --- | --- |
-| 원본, 대상, 규칙, 자료 참조 | 요청 및 정본 | 현재 입력과 기준 |
-| 후보·근거·검증 이슈 | 작업 중 | 후보 평가 및 질문 |
-| 보정 횟수·종료 이유 | 작업 중 및 필요한 END 근거 | 상한, 결과 추적 |
-| preparation_end_id, items | 필요 사실 한 번 보존 | 보완/정확 승인 참조 |
-| 사용자 보완·승인 | 새 독립 요청 | 정확한 END·항목·현재 권리 재검증 |
+| 플랫폼 규칙 조회 | 정확 플랫폼·목표 | 규칙 / 미지원 |
+| 정보 추출 | 자유형 의미 판단 필요 | 후보·근거 / 모델 오류 |
+| 결정적 검증 | 후보 및 현재 규칙 확보 | 검토 후보·질문·실패 |
+| 실험 보정기 | 근거가 있는 미지원 필드 | 최대 1회 재매핑 / 원문 변경 시 거부 |
 
-장기 모델 대화/graph checkpoint를 기본 영속 상태로 강제하지 않는다. 수락된 작업 및 인증 challenge는 필요한 별도 수명만 유지. 실제 준비 결과와 새 실행 효과를 구분한다.
+자동 재시도 0회. 실제 모델 보정과 비용은 미검증이다. 권한 오류·근거 부족·보정 실패는 현재 작업 종료.
 
-## 6. 구현 노드·종료 조건·검증
+## 6. 메모리 및 체크포인트
 
-기존 PreparationPort와 deterministic validators, 선택적 1회 field remapping wrapper 및 합성 테스트를 재사용 검토. 정상 ready, 사용자 보완 질문, 근거 없는 후보 차단, 모델 실패/한도/timeout의 안전 종료. 기존 코드와 새 END/후속 요청 연결을 구현·시험해야 한다. 실제 모델 A/B 효과는 06 결과서에 분리. [기존 9항목 설계서](https://github.com/ik-e/chaja-you/blob/0e3439b453241360a8516194bb6888f1f00f8054/docs/step3/submission-rb03/%EB%8B%A8%EC%9D%BC%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%83%81%ED%83%9C%EC%A0%84%EC%9D%B4%EA%B7%B8%EB%9E%98%ED%94%84_%EC%84%A4%EA%B3%84%EC%84%9C.md)의 유효한 프롬프트/도구/종료 정책은 상속하며 이전 generation/receipt/대기 경계의 충돌 사항은 교체.
+일반 준비 요청은 별도 작업으로 수행하고 결과를 반환하면 종료한다. 사용자 보완·승인 응답을 기다리는 실행 상태를 보존하지 않는다. 준비 결과의 필요한 내용만 PREPARE END로 한 번 저장하고, 새 보완 요청에서 이전 preparation_end_id와 수정 항목을 참조한다. 별도의 모델 대화 이력이나 프레임워크 체크포인트는 필수로 하지 않는다.
 
-## 기준 및 증거
-- [통합 설계와 적용 경계](https://github.com/ik-e/chaja-you/blob/1db8af5362d93ffe1ae5bd1828c4f4c40b90dc5e/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/README.md) · [정책 v04](https://github.com/ik-e/chaja-you/blob/1db8af5362d93ffe1ae5bd1828c4f4c40b90dc5e/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/effective-policy-v04.json) · [구현 순서](https://github.com/ik-e/chaja-you/blob/1db8af5362d93ffe1ae5bd1828c4f4c40b90dc5e/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/implementation-order-v01.json)
-- [독립 구현 검증](https://github.com/ik-e/chaja-you/blob/57fc468aeeca2384f1357a79a3887d4f6fff22c8/docs/artifacts/evaluations/independent/IV-IMPLEMENTATION-20261207-CODEX-20261208-09DC8D6.json) (대상 09dc8d65), [보완 후보/미실행 기록](https://github.com/ik-e/chaja-you/blob/153db7c1e26e49228531491ad189c858dfbb1eb8/product/lesson-registration/evidence/R01-INTEGRATION-FIX-20261208-01.json) (153db7c1)
+## 7. State 정의
+
+| 데이터 | 타입/의미 | 수명 |
+| --- | --- | --- |
+| goals | GoalList: 정확 레슨과 대상 업무 | 요청 |
+| content/rules | 현재 레슨 및 플랫폼 규칙 | 요청 기준 |
+| candidate/origin | 추출 후보·출처 | 처리 중 |
+| issues/requirements | 오류·필요 정보 | 준비 결과 |
+| preparation_end_id/items | PreparationContinuation | 필요 결과 보존 |
+| corrections | GoalCorrection[]: 정확 항목의 답변·상속 | 새 요청 |
+
+READY 항목은 정확 검토 대상·basis·공유 영향·필요 동의를 갖는다. INPUT_REQUIRED/AUTH_REQUIRED/UNSUPPORTED/FAILED/UNKNOWN은 문제 및 요구 정보를 반환한다. 공개 응답은 API 설계에서 확정한다.
+
+## 8. 구현 노드 및 전이
+
+| 개념 노드 | 정상 다음 | 오류·조건부 다음 | 기존 구현의 대응 |
+| --- | --- | --- | --- |
+| 입력 확인 | 구조화 또는 규칙 적용 | 오류 종료 | PreparationProvider.prepare |
+| 구조화 | 규칙 적용 | 질문/오류 종료 | Extractor.extract |
+| 규칙 적용 | 평가 | 질문/오류 종료 | 준비 검증 코드 |
+| 평가 | 검토 결과 반환 | 질문/오류 또는 실험 보정 | PreparationProvider의 issue/ready 판단 |
+| 실험 보정 | 재평가 | 오류 또는 원후보 유지 | BoundedReflectionExtractor |
+
+기존 구현은 PrepareInput→Preparation 구조이며 신규 준비 END 계약 연결 및 실제 노드별 회귀 시험이 필요하다. LangGraph 실행 또는 실제 모델 평가 루프의 구현을 의미하지 않는다.
+
+## 9. 종료 조건
+
+| 조건 | 결과 |
+| --- | --- |
+| 근거·필수 조건 충족 | 정확한 검토 후보; 사용자 승인이나 업무 수락 아님 |
+| 정보 부족·충돌·인증 필요 | 문제와 다음 사용자 행동 반환 후 종료 |
+| 권한·형식·호출 실패 | 오류 반환, 추가 실행 금지 |
+
+실험 보정의 합성 시험 결과는 자기 성찰 결과서에 기록한다. 실제 모델 보정·신규 준비 저장 및 후속 요청 연결은 검증 대상이다.
+
+참조: [준비 입력·결과 타입](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/integrated-schema-v04.json) · [기존 정보 준비 코드](https://github.com/ik-e/chaja-you/blob/12d423734475747482a5d55a8ec683351489bce2/product/lesson-registration/src/lesson_registration/preparation/provider.py).
