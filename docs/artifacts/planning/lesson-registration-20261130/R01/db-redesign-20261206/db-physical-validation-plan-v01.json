@@ -1,0 +1,122 @@
+{
+  "id": "R01-P04-DB-VALIDATION-PLAN-20261208-01",
+  "status": "PLANNED_NOT_EXECUTED",
+  "source_blob": "e67450266d8bda320d966b1ec33686e6b0556024",
+  "ddl_blob": "b12fa7950aec0acef20629936f5db814748480cb",
+  "environment_limit": "PostgreSQL server/client and psycopg not installed in current execution environment; no engine tests performed.",
+  "tests": [
+    {
+      "id": "PG01",
+      "title": "DDL 초기 설치",
+      "scenario": "빈 PostgreSQL 14 테스트 DB에서 SQL 전체 실행; catalog에서 테이블 20, 뷰 2, FK 및 인덱스 대조",
+      "expected": "DDL 적용 성공 및 실제 catalog 일치",
+      "status": "NOT_RUN",
+      "kind": "DDL_ENGINE"
+    },
+    {
+      "id": "PG02",
+      "title": "3본 독립성",
+      "scenario": "동일 레슨의 DRAFT/LATEST를 저장하고 하나만 변경; 연결-only APPLIED 생성 및 확인 사실 추가",
+      "expected": "다른 본 불변, APPLIED 연결-only content SQL NULL",
+      "status": "NOT_RUN",
+      "kind": "TRANSACTION_OR_APPLICATION"
+    },
+    {
+      "id": "PG03",
+      "title": "소유권·자료 FK",
+      "scenario": "타 계정 레슨/외부계정의 binding과 타 레슨 자료 참조 삽입",
+      "expected": "복합 FK 거부",
+      "status": "NOT_RUN",
+      "kind": "DDL_ENGINE"
+    },
+    {
+      "id": "PG04",
+      "title": "명령 원자성",
+      "scenario": "동일 키 동시 요청, 도메인 변경 후 receipt 확정 전 장애, commit 응답 유실",
+      "expected": "중복 변경 없음, rollback 또는 기존 receipt; 정규 의미 다르면 충돌",
+      "status": "NOT_RUN",
+      "kind": "TRANSACTION_OR_APPLICATION"
+    },
+    {
+      "id": "PG05",
+      "title": "변경 기준과 ABA",
+      "scenario": "DRAFT 수정 경합, 삭제 후 재생성 및 오래된 토큰 전달, LATEST 변경 경합",
+      "expected": "오래된 기준 차단 및 무관 본 보존",
+      "status": "NOT_RUN",
+      "kind": "TRANSACTION_OR_APPLICATION"
+    },
+    {
+      "id": "PG06",
+      "title": "효과 충돌",
+      "scenario": "다른 goal/내부 계정 관계에서 동일 실제 외부 identity와 conflict key 동시 확보",
+      "expected": "열린 보호 하나; 독립 key는 허용; 다중 키 일부 충돌 시 전체 rollback",
+      "status": "NOT_RUN",
+      "kind": "TRANSACTION_OR_APPLICATION"
+    },
+    {
+      "id": "PG07",
+      "title": "진입 복구",
+      "scenario": "POSSIBLE 저장 전/후 장애 및 응답 유실",
+      "expected": "미확인 전송 가능성 유지, 자동 재실행 없음",
+      "status": "NOT_RUN",
+      "kind": "TRANSACTION_OR_APPLICATION"
+    },
+    {
+      "id": "PG08",
+      "title": "판정과 반영 독립",
+      "scenario": "확인 판정 저장 후 L2 반영 충돌·실패 유도",
+      "expected": "외부 판정 유지, 내부 반영 실패 별도",
+      "status": "NOT_RUN",
+      "kind": "TRANSACTION_OR_APPLICATION"
+    },
+    {
+      "id": "PG09",
+      "title": "관측 순서와 재연결",
+      "scenario": "최신 관측 반영 후 오래된 관측 도착 및 연결 해제/재연결",
+      "expected": "현재 사실 불변, 이전 관계 근거 보호",
+      "status": "NOT_RUN",
+      "kind": "TRANSACTION_OR_APPLICATION"
+    },
+    {
+      "id": "PG10",
+      "title": "종료·자료 보호",
+      "scenario": "레슨 논리 종료와 저장 경쟁, 고정 goal 자료 참조 중 파기 시도",
+      "expected": "종료 후 신규 변경 금지, 보호 참조 파기 차단",
+      "status": "NOT_RUN",
+      "kind": "TRANSACTION_OR_APPLICATION"
+    },
+    {
+      "id": "PG11",
+      "title": "권한·차단",
+      "scenario": "권한 철회와 실제 실행기 진입 경쟁, 네트워크 분할",
+      "expected": "실제 신규 효과 차단; PG만으로 검증 불가, 실행기 시험 필요",
+      "status": "NOT_RUN",
+      "kind": "RUNTIME_AND_DB"
+    },
+    {
+      "id": "PG12",
+      "title": "운영 사건",
+      "scenario": "계정 전 기록, END→START 정확 참조, 타인 기록 연결, 기록 실패",
+      "expected": "정확 귀속, 의미 검증 및 효과 독립",
+      "status": "NOT_RUN",
+      "kind": "TRANSACTION_OR_APPLICATION"
+    },
+    {
+      "id": "PG13",
+      "title": "필드 검증",
+      "scenario": "DRAFT 누락, 잘못된 타입, LATEST 공통 조건, mock profile 조건 및 실제 지원 HOLD",
+      "expected": "정확 앱 스키마 검사; 실제 공통 필수값 미확정인 부분은 차단/미결",
+      "status": "NOT_RUN",
+      "kind": "TRANSACTION_OR_APPLICATION"
+    },
+    {
+      "id": "PG14",
+      "title": "최소성 비교",
+      "scenario": "현재 20테이블 후보와 기존 9테이블 및 통합 후보에 같은 시나리오 적용",
+      "expected": "안전 조건 충족 및 조회/변경/복구 복잡성 비교, 단순 수량 비교 금지",
+      "status": "NOT_RUN",
+      "kind": "TRANSACTION_OR_APPLICATION"
+    }
+  ],
+  "limits": "시험 시나리오 및 기대 결과만. 실행 가능한 테스트 코드와 독립 실제 DB 증거는 후속 작업."
+}
