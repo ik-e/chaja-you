@@ -1,6 +1,6 @@
 {
   "id": "DLV-06-REVIEW-20261208",
-  "status": "REVIEW_ONLY_EXISTING_EVIDENCE",
+  "status": "REVIEW_SYNTHETIC_REFLECTION_ONLY",
   "guide": "https://github.com/ik-e/chaja-you/blob/0e3439b453241360a8516194bb6888f1f00f8054/docs/guidelines/instructor-snapshots/snapshots/f6567fab4052a1b013c0b9c87a260f2010d447bf/Lecture/FinalProject/Doc/Step3/%EC%9E%90%EA%B8%B0%EC%84%B1%EC%B0%B0_%ED%85%8C%EC%8A%A4%ED%8A%B8%EA%B2%B0%EA%B3%BC%EC%84%9C_%EA%B0%80%EC%9D%B4%EB%93%9C.html",
   "sources": {
     "ci_commit": "8c56fd3ece55bd1413d5cf25d3d7d24712e10ee3",
@@ -8,10 +8,12 @@
     "ci_job": 143939171622,
     "reflection_test": "https://github.com/ik-e/chaja-you/blob/8c56fd3ece55bd1413d5cf25d3d7d24712e10ee3/product/lesson-registration/tests/modules/preparation/test_reflection.py",
     "reflection_impl": "https://github.com/ik-e/chaja-you/blob/8c56fd3ece55bd1413d5cf25d3d7d24712e10ee3/product/lesson-registration/src/lesson_registration/preparation/reflection.py",
-    "model_record": "https://github.com/ik-e/chaja-you/blob/0e3439b453241360a8516194bb6888f1f00f8054/docs/artifacts/runs/RUN-TASK-049-OPENAI-20261125.json",
-    "model_experiment_commit": "facb0ead824437883d00d896357e17edd2e4c38a",
-    "r03_report": "https://github.com/ik-e/chaja-you/blob/26b2499747ab0b262026678b1be2587ab0fbc4a8/docs/members/R03/workspace/test/LIVE-KMONG-EXPERIMENT.md",
-    "design_context": "d74ad0d5958a45fcd6ac458e50f034d6aae2f956"
+    "design_context": "d74ad0d5958a45fcd6ac458e50f034d6aae2f956",
+    "provider": "https://github.com/ik-e/chaja-you/blob/8c56fd3ece55bd1413d5cf25d3d7d24712e10ee3/product/lesson-registration/src/lesson_registration/preparation/provider.py",
+    "workspace": "https://github.com/ik-e/chaja-you/blob/8c56fd3ece55bd1413d5cf25d3d7d24712e10ee3/product/lesson-registration/WORKSPACE.json",
+    "dev": "https://github.com/ik-e/chaja-you/blob/8c56fd3ece55bd1413d5cf25d3d7d24712e10ee3/product/lesson-registration/dev.py",
+    "ci_log": "https://github.com/ik-e/chaja-you/actions/runs/47014119000/job/143939171622",
+    "graph": "https://github.com/ik-e/chaja-you/blob/f2a4d66cb8b924009cff9fda057a52271eeac87f/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/05-single-agent.md"
   },
   "synthetic": {
     "prep_suite": {
@@ -23,16 +25,16 @@
     "reflection": {
       "methods": 6,
       "subtest_cases_in_SC03": 2,
-      "verdict": "PASS_INFERRED_FROM_PINNED_SUITE_DISCOVERY_AND_ASSERTIONS",
+      "verdict": "PASS_SUPPORTED_BY_PINNED_AGGREGATE_CI_AND_TEST_DISCOVERY",
       "individual_runtime_trace": false,
       "direct_ab_pairs": 1,
       "direct_ab_ready": {
         "off": {
-          "pass": 0,
+          "ready": 0,
           "total": 1
         },
         "on": {
-          "pass": 0,
+          "ready": 0,
           "total": 1
         }
       },
@@ -80,46 +82,9 @@
           "expected": "보정 실패를 안전 오류로 반환하고 민감한 내부 오류 문구를 감춤",
           "assertions": "MODEL_UNAVAILABLE, 예외 상세 문자열 미노출"
         }
-      ]
+      ],
+      "direct_ab_interpretation": "Partial field remapping observed by assertion; neither side ready; full accuracy improvement not measured."
     }
-  },
-  "real_model_comparison": {
-    "not_reflection_ab": true,
-    "models": {
-      "gpt-6-luna": {
-        "n": 5,
-        "pass": 3,
-        "input": 5071,
-        "output": 2155,
-        "total": 7226,
-        "seconds": 23.395
-      },
-      "gpt-5.6-luna": {
-        "n": 5,
-        "pass": 4,
-        "input": 5071,
-        "output": 1281,
-        "total": 6352,
-        "seconds": 19.876
-      }
-    },
-    "cases_per_model": 5
-  },
-  "r03": {
-    "type": "separate_owner_report_not_reflection",
-    "steps_reported_completed": 35,
-    "text_fields": {
-      "success": 13,
-      "total": 13
-    },
-    "dropdowns": {
-      "success": 2,
-      "total": 13
-    },
-    "checkboxes_displayed": 6,
-    "region": "UNCONFIRMED",
-    "rerun": "NOT_CONFIRMED",
-    "report_has_stale_nonexecution_text": true
   },
   "checks": {
     "eight_guide_sections": true,
@@ -129,11 +94,27 @@
     "actual_model_ab": false,
     "independent_model_comparison": false,
     "rerun_this_turn": false,
-    "rendered": false
+    "rendered": false,
+    "normal_only_case": false,
+    "direct_ab_scope": "SC-02 only"
   },
   "release": {
     "approval": false,
     "drive": false,
     "dashboard": false
+  },
+  "scope": {
+    "included": [
+      "bounded field remapping implementation",
+      "six synthetic test methods",
+      "one directly paired synthetic comparison"
+    ],
+    "excluded": [
+      "standalone model extraction benchmark",
+      "browser automation and manual code fixes",
+      "system recovery"
+    ],
+    "actual_model_correction": "NOT_VERIFIED",
+    "app_integration": "NOT_WIRED_IN_PINNED_IMPLEMENTATION"
   }
 }
