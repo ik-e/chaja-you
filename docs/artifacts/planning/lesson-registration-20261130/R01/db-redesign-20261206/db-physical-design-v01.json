@@ -1,0 +1,3008 @@
+{
+  "id": "R01-P03-PHYSICAL-DB-CANDIDATE-20261208-01",
+  "date": "2026-12-08",
+  "status": "POSTGRESQL14_DDL_CANDIDATE_STATIC_CHECKS_RUNTIME_NOT_RUN",
+  "sources": {
+    "db-data-crud-inventory-v01.json": "70bb332fb32ed37f7a875fcb57a7421b4c63e873",
+    "db-platform-field-review-v01.json": "549b418de5c03a28503d302184c14d25c7fd2786",
+    "db-logical-structure-v01.json": "eb14fe16fc52e62f5b6d42a2c97643d5cb055fdc",
+    "a6-effective-contract-review-v02.json": "0f2bf9ceb7748736d6b984e60a98d42f54e299c7",
+    "redesign-record-v01.json": "b036c437cca48975374c9decb2136b660fe6b7f5"
+  },
+  "ddl": {
+    "path": "db-physical-schema-v01.sql",
+    "blob": "b12fa7950aec0acef20629936f5db814748480cb",
+    "commit": "424f03916a1f6496de7444e6c76a0928d75c43cc",
+    "readback_exact": true
+  },
+  "authority": "R01 권장 순서에 따른 독립 DB 설계 후보. 20 테이블 및 타입/키/JSONB/투영은 작성자 선택. 팀 공통 채택·제품 마이그레이션/실행 승인 아님.",
+  "principles": [
+    "D01 테이블 수를 목표로 고정하지 않는다. 각 분리는 수명·다중 참조·정확 독립 변경 또는 실제 제약 근거에 따른다. 실제 최소성 및 비교 검증 후 통합 가능.",
+    "중앙 DB 내부 PK는 bigint identity 후보: 단일 DB에서 생성하고 관계/인덱스 크기를 줄임. 공개 ID/JS 전송 시 문자열 후보, API 변경 없음. 분산·오프라인 생성 필요하면 UUID 비교. Google subject, native IDs, profile refs는 text. change_token UUID는 무이력 ABA 방지용 정확 변경 기준이지 업무 ID가 아님. UUID/정수 성능 실측 없음.",
+    "D03 동일 레슨 3본 논리 의미 유지. 레슨 소유/수명은 lessons 단일 정본, DRAFT/LATEST 개별 row, APPLIED는 active 관계/확인 사실의 view 후보. 해제 후 표시·보존 정책 미결. 원래 id/copies 물리 행 대안 폐기/확정 아님.",
+    "D04 강사 profile은 lesson copy. 안정적인 스칼라는 컬럼, 함께 저장되는 가변 복합 값만 JSONB 및 정확 앱 스키마 필요. 확정 공통 필수값 및 플랫폼별 실제 규칙 미결. 모든 값 자유형 JSONB 금지.",
+    "D05 6컬럼 유지, 규칙은 versioned config + digest. PL02 충돌 때문에 플랫폼 초기 데이터/실행 활성화 없음.",
+    "D06~08 기록 4종 및 제어 분리. D10 7컬럼 배열 후보에 비해 계정 전 주체, 발생/기록 시각, 다중 참조 FK를 명시한 대안. 최종 컬럼 채택 미결.",
+    "T2/T3는 work_goals의 1:0..1 동일 수명 때문에 물리 row 통합 후보; 직접 쓰기 허용 컬럼 집합은 별도, whole row overwrite 금지. 판정/반영 실패 및 기록 독립. 실제 row lock 경합 시험 후 분리 비교.",
+    "모든 사용자 요청에 work_goal/attempt/operation_records를 무조건 생성하지 않음. authority/access/control 정보는 필요한 동작만. 비밀과 실행 자원 실물은 별도 격리."
+  ],
+  "tables": [
+    {
+      "name": "accounts",
+      "owner": "I1",
+      "units": [
+        "A01",
+        "A02",
+        "A03",
+        "A05"
+      ],
+      "reason": "계정 식별·서비스 이용·설정은 한 주체의 공통 수명. Google 대응 유일성.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "definition": "GENERATED ALWAYS AS IDENTITY PRIMARY KEY",
+          "meaning": "내부 계정 식별"
+        },
+        {
+          "name": "issuer",
+          "type": "text",
+          "definition": "NOT NULL CHECK (btrim(issuer) <> '')",
+          "meaning": "검증 Google 제공자 식별 체계"
+        },
+        {
+          "name": "subject",
+          "type": "text",
+          "definition": "NOT NULL CHECK (btrim(subject) <> '')",
+          "meaning": "제공자 검증 식별자, 이메일/자체 로그인 ID 아님"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "definition": "NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE','INACTIVE'))",
+          "meaning": "서비스 이용 상태"
+        },
+        {
+          "name": "settings",
+          "type": "jsonb",
+          "definition": "NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(settings) = 'object')",
+          "meaning": "사용자가 실제 설정한 허용 설정만, 구체 키 정책 미결"
+        },
+        {
+          "name": "onboarding_record_id",
+          "type": "bigint",
+          "definition": "",
+          "meaning": "적용되는 최초 이용 결정 근거 참조, 조건 없는 계정은 NULL"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "definition": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "meaning": "계정 생성 시점"
+        },
+        {
+          "name": "retired_at",
+          "type": "timestamptz",
+          "definition": "",
+          "meaning": "논리 이용 종료 시점, 실제 파기와 별도"
+        }
+      ],
+      "constraints": [
+        "UNIQUE (issuer, subject)",
+        "CHECK ((status = 'INACTIVE') = (retired_at IS NOT NULL))",
+        "CHECK (retired_at IS NULL OR retired_at >= created_at)"
+      ]
+    },
+    {
+      "name": "platforms",
+      "owner": "P1",
+      "units": [
+        "P01"
+      ],
+      "reason": "D05 6컬럼 후보 유지. 식별·지원 카탈로그이며 규칙 원문은 versioned config.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "text",
+          "definition": "PRIMARY KEY CHECK (btrim(id) <> '')",
+          "meaning": "안정된 플랫폼 식별자 후보, PL02 매핑 미결"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "definition": "NOT NULL CHECK (btrim(name) <> '')",
+          "meaning": "표시 이름"
+        },
+        {
+          "name": "is_supported",
+          "type": "boolean",
+          "definition": "NOT NULL DEFAULT false",
+          "meaning": "우리 서비스 지원 여부, 실제 실행 승인 아님"
+        },
+        {
+          "name": "homepage_url",
+          "type": "text",
+          "definition": "CHECK (homepage_url IS NULL OR btrim(homepage_url) <> '')",
+          "meaning": "공개 홈 주소"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "definition": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "meaning": "카탈로그 생성"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "definition": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "meaning": "카탈로그 변경 시각"
+        }
+      ],
+      "constraints": []
+    },
+    {
+      "name": "operation_records",
+      "owner": "T4",
+      "units": [
+        "T11"
+      ],
+      "reason": "필요 실제 사건만 불변 저장. 다양한 사건 결과를 조건부 payload로 표현. 제어 정본과 분리.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "definition": "GENERATED ALWAYS AS IDENTITY PRIMARY KEY",
+          "meaning": "사건 ID"
+        },
+        {
+          "name": "scope_kind",
+          "type": "text",
+          "definition": "NOT NULL CHECK (scope_kind IN ('ACCOUNT','PRE_ACCOUNT','SERVICE'))",
+          "meaning": "계정 전 사건과 계정 귀속 구분"
+        },
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "definition": "REFERENCES accounts(id)",
+          "meaning": "계정 소유 사건일 때"
+        },
+        {
+          "name": "preaccount_ref",
+          "type": "uuid",
+          "definition": "",
+          "meaning": "계정 전 시도의 비밀 아닌 일시 상관 식별자"
+        },
+        {
+          "name": "event_type",
+          "type": "text",
+          "definition": "NOT NULL CHECK (event_type IN ('REQUEST','APPROVAL','START','END'))",
+          "meaning": "D08 네 사건"
+        },
+        {
+          "name": "operation",
+          "type": "text",
+          "definition": "NOT NULL CHECK (btrim(operation) <> '')",
+          "meaning": "정확 대상·행동에 대응하는 정의된 operation 코드"
+        },
+        {
+          "name": "payload",
+          "type": "jsonb",
+          "definition": "NOT NULL CHECK (jsonb_typeof(payload) = 'object')",
+          "meaning": "사건별 최소 대상·입력/결정/종료 결과·오류 근거, 비밀 금지"
+        },
+        {
+          "name": "occurred_at",
+          "type": "timestamptz",
+          "definition": "NOT NULL",
+          "meaning": "실제 사건 발생 시점"
+        },
+        {
+          "name": "recorded_at",
+          "type": "timestamptz",
+          "definition": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "meaning": "기록 도착 시점, 발생 순서 단정 금지"
+        }
+      ],
+      "constraints": [
+        "CHECK ((scope_kind='ACCOUNT' AND account_id IS NOT NULL AND preaccount_ref IS NULL) OR (scope_kind='PRE_ACCOUNT' AND account_id IS NULL AND preaccount_ref IS NOT NULL) OR (scope_kind='SERVICE' AND account_id IS NULL AND preaccount_ref IS NULL))"
+      ]
+    },
+    {
+      "name": "record_links",
+      "owner": "T4",
+      "units": [
+        "T12"
+      ],
+      "reason": "다중 사건 참조에 행 FK를 적용. D10 bigint[]보다 정확 삭제/참조 검사에 유리한 후보.",
+      "columns": [
+        {
+          "name": "record_id",
+          "type": "bigint",
+          "definition": "NOT NULL REFERENCES operation_records(id)",
+          "meaning": "참조하는 실제 사건"
+        },
+        {
+          "name": "related_record_id",
+          "type": "bigint",
+          "definition": "NOT NULL REFERENCES operation_records(id)",
+          "meaning": "관련 실제 사건"
+        },
+        {
+          "name": "relation",
+          "type": "text",
+          "definition": "NOT NULL CHECK (relation IN ('REQUEST','APPROVAL','START','RELATED'))",
+          "meaning": "참조 의미"
+        }
+      ],
+      "constraints": [
+        "PRIMARY KEY (record_id, related_record_id, relation)",
+        "CHECK (record_id <> related_record_id)"
+      ]
+    },
+    {
+      "name": "lessons",
+      "owner": "L1",
+      "units": [
+        "L01"
+      ],
+      "reason": "3본과 자료·연결의 소유/논리 수명을 한곳에 보존. 동일 id의 소유자와 상태 중복 방지.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "definition": "GENERATED ALWAYS AS IDENTITY PRIMARY KEY",
+          "meaning": "레슨 ID"
+        },
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "definition": "NOT NULL REFERENCES accounts(id)",
+          "meaning": "레슨 소유자"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "definition": "NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE','INACTIVE'))",
+          "meaning": "관리 상태, 작업 상태 아님"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "definition": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "meaning": "레슨 생성"
+        },
+        {
+          "name": "retired_at",
+          "type": "timestamptz",
+          "definition": "",
+          "meaning": "논리 종료, 물리 삭제와 별도"
+        }
+      ],
+      "constraints": [
+        "UNIQUE (id, account_id)",
+        "CHECK ((status='INACTIVE')=(retired_at IS NOT NULL))",
+        "CHECK (retired_at IS NULL OR retired_at >= created_at)"
+      ]
+    },
+    {
+      "name": "lesson_copies",
+      "owner": "L1",
+      "units": [
+        "L02",
+        "L03"
+      ],
+      "reason": "DRAFT/LATEST를 독립 행으로 정확 수정. APPLIED는 별도 관계/확인 사실의 논리 투영. 안정적인 값은 컬럼, 함께 저장되는 복합 구조만 제한 JSONB.",
+      "columns": [
+        {
+          "name": "lesson_id",
+          "type": "bigint",
+          "definition": "NOT NULL REFERENCES lessons(id)",
+          "meaning": "동일 레슨"
+        },
+        {
+          "name": "copy_kind",
+          "type": "text",
+          "definition": "NOT NULL CHECK (copy_kind IN ('DRAFT','LATEST'))",
+          "meaning": "직접 저장할 두 본의 구분"
+        },
+        {
+          "name": "change_token",
+          "type": "uuid",
+          "definition": "NOT NULL DEFAULT gen_random_uuid()",
+          "meaning": "정확 현재 저장 기준, 수정마다 새 토큰, 삭제/재생성 ABA 방지"
+        },
+        {
+          "name": "base_latest_token",
+          "type": "uuid",
+          "definition": "",
+          "meaning": "편집본이 기준으로 삼은 최신본 토큰; 최신본 없음은 NULL, 요청의 기준 명시와 별도"
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "definition": "CHECK (title IS NULL OR btrim(title) <> '')",
+          "meaning": "레슨 제목 C01"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "definition": "",
+          "meaning": "레슨 소개/본문 텍스트 C02; 복합 본문 필요 시 명시 스키마 추가 검토"
+        },
+        {
+          "name": "summary",
+          "type": "text",
+          "definition": "",
+          "meaning": "레슨 요약 C03"
+        },
+        {
+          "name": "recruitment_modes",
+          "type": "text[]",
+          "definition": "CHECK (recruitment_modes IS NULL OR (cardinality(recruitment_modes)>0 AND array_position(recruitment_modes,NULL::text) IS NULL))",
+          "meaning": "모집 형태 후보 C04"
+        },
+        {
+          "name": "delivery_modes",
+          "type": "text[]",
+          "definition": "CHECK (delivery_modes IS NULL OR (cardinality(delivery_modes)>0 AND array_position(delivery_modes,NULL::text) IS NULL))",
+          "meaning": "진행 방식 후보 C05"
+        },
+        {
+          "name": "locations",
+          "type": "jsonb",
+          "definition": "CHECK (locations IS NULL OR jsonb_typeof(locations)='array')",
+          "meaning": "장소/지역/공개 범위 C06"
+        },
+        {
+          "name": "audience",
+          "type": "jsonb",
+          "definition": "CHECK (audience IS NULL OR jsonb_typeof(audience)='object')",
+          "meaning": "수강 대상 C07"
+        },
+        {
+          "name": "participants_min",
+          "type": "integer",
+          "definition": "CHECK (participants_min IS NULL OR participants_min>0)",
+          "meaning": "최소 인원 C08"
+        },
+        {
+          "name": "participants_max",
+          "type": "integer",
+          "definition": "CHECK (participants_max IS NULL OR participants_max>0)",
+          "meaning": "최대 인원 C08"
+        },
+        {
+          "name": "offers",
+          "type": "jsonb",
+          "definition": "CHECK (offers IS NULL OR jsonb_typeof(offers)='array')",
+          "meaning": "가격·시간·횟수의 묶음 C09~C11, 기준별 정확 의미"
+        },
+        {
+          "name": "price_conditions",
+          "type": "text",
+          "definition": "",
+          "meaning": "공통 가격 참고 조건 C12"
+        },
+        {
+          "name": "curriculum",
+          "type": "jsonb",
+          "definition": "CHECK (curriculum IS NULL OR jsonb_typeof(curriculum)='array')",
+          "meaning": "순서 있는 계획/진행 절차 C13"
+        },
+        {
+          "name": "preparations",
+          "type": "text",
+          "definition": "",
+          "meaning": "준비물 및 수강생 준비사항 C14"
+        },
+        {
+          "name": "instructor_name",
+          "type": "text",
+          "definition": "",
+          "meaning": "강사 활동명 C15, 계정 이름 아님"
+        },
+        {
+          "name": "instructor_intro",
+          "type": "text",
+          "definition": "",
+          "meaning": "강사 소개 C16"
+        },
+        {
+          "name": "instructor_details",
+          "type": "jsonb",
+          "definition": "CHECK (instructor_details IS NULL OR jsonb_typeof(instructor_details)='object')",
+          "meaning": "이력·교육·추가 정보 C17, 비밀 원문 없음"
+        },
+        {
+          "name": "links",
+          "type": "jsonb",
+          "definition": "CHECK (links IS NULL OR jsonb_typeof(links)='array')",
+          "meaning": "레슨/강사 링크 C19 및 역할"
+        },
+        {
+          "name": "platform_overrides",
+          "type": "jsonb",
+          "definition": "CHECK (platform_overrides IS NULL OR jsonb_typeof(platform_overrides)='array')",
+          "meaning": "정확 플랫폼·프로필·대상 범위별 적용 후보 값; pinned profile 검사"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "definition": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "meaning": "해당 본 실제 변경 시각"
+        }
+      ],
+      "constraints": [
+        "PRIMARY KEY (lesson_id, copy_kind)",
+        "CHECK (copy_kind='DRAFT' OR base_latest_token IS NULL)",
+        "CHECK (participants_min IS NULL OR participants_max IS NULL OR participants_min<=participants_max)"
+      ]
+    },
+    {
+      "name": "materials",
+      "owner": "L1",
+      "units": [
+        "L04"
+      ],
+      "reason": "바이너리 실물은 별도 저장소. 레슨 소속과 정확 불변 자료 참조, 필요한 권리 및 정리 상태.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "definition": "GENERATED ALWAYS AS IDENTITY PRIMARY KEY",
+          "meaning": "자료 ID"
+        },
+        {
+          "name": "lesson_id",
+          "type": "bigint",
+          "definition": "NOT NULL REFERENCES lessons(id)",
+          "meaning": "레슨 소속"
+        },
+        {
+          "name": "blob_ref",
+          "type": "text",
+          "definition": "NOT NULL CHECK (btrim(blob_ref) <> '')",
+          "meaning": "불변 저장소 객체 참조, URL/접근 비밀 아님"
+        },
+        {
+          "name": "sha256",
+          "type": "text",
+          "definition": "NOT NULL CHECK (sha256 ~ '^[0-9a-f]{64}$')",
+          "meaning": "정확 내용 검증 기준"
+        },
+        {
+          "name": "media_type",
+          "type": "text",
+          "definition": "NOT NULL CHECK (btrim(media_type) <> '')",
+          "meaning": "미디어 유형"
+        },
+        {
+          "name": "size_bytes",
+          "type": "bigint",
+          "definition": "NOT NULL CHECK (size_bytes>0)",
+          "meaning": "내용 크기"
+        },
+        {
+          "name": "width_px",
+          "type": "integer",
+          "definition": "CHECK (width_px IS NULL OR width_px>0)",
+          "meaning": "이미지/영상 해당 시 가로"
+        },
+        {
+          "name": "height_px",
+          "type": "integer",
+          "definition": "CHECK (height_px IS NULL OR height_px>0)",
+          "meaning": "이미지/영상 해당 시 세로"
+        },
+        {
+          "name": "duration_seconds",
+          "type": "numeric",
+          "definition": "CHECK (duration_seconds IS NULL OR (duration_seconds>=0 AND duration_seconds<'Infinity'::numeric))",
+          "meaning": "영상/음원 해당 시 실제 길이"
+        },
+        {
+          "name": "rights_evidence_ref",
+          "type": "text",
+          "definition": "CHECK (rights_evidence_ref IS NULL OR btrim(rights_evidence_ref)<>'')",
+          "meaning": "자료 이용 권리 확인 근거, 미확인 NULL"
+        },
+        {
+          "name": "storage_state",
+          "type": "text",
+          "definition": "NOT NULL DEFAULT 'AVAILABLE' CHECK (storage_state IN ('AVAILABLE','RETIRING','DISPOSED'))",
+          "meaning": "저장소 실물 상태 후보, 권리와 독립"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "definition": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "meaning": "자료 등록"
+        },
+        {
+          "name": "disposed_at",
+          "type": "timestamptz",
+          "definition": "",
+          "meaning": "실제 폐기 확인 시점"
+        }
+      ],
+      "constraints": [
+        "UNIQUE (id, lesson_id)",
+        "CHECK ((storage_state='DISPOSED')=(disposed_at IS NOT NULL))",
+        "CHECK ((width_px IS NULL)=(height_px IS NULL))"
+      ]
+    },
+    {
+      "name": "copy_materials",
+      "owner": "L1",
+      "units": [
+        "L05"
+      ],
+      "reason": "저장본별 자료 역할/순서 및 같은 레슨의 자료 참조를 FK로 보장. 본 제거 시 참조만 제거.",
+      "columns": [
+        {
+          "name": "lesson_id",
+          "type": "bigint",
+          "definition": "NOT NULL",
+          "meaning": "정확 레슨"
+        },
+        {
+          "name": "copy_kind",
+          "type": "text",
+          "definition": "NOT NULL",
+          "meaning": "정확 저장본"
+        },
+        {
+          "name": "role",
+          "type": "text",
+          "definition": "NOT NULL CHECK (btrim(role)<>'')",
+          "meaning": "자료 사용 역할"
+        },
+        {
+          "name": "ordinal",
+          "type": "integer",
+          "definition": "NOT NULL CHECK (ordinal>=0)",
+          "meaning": "역할 내 순서"
+        },
+        {
+          "name": "material_id",
+          "type": "bigint",
+          "definition": "NOT NULL",
+          "meaning": "불변 자료 참조"
+        }
+      ],
+      "constraints": [
+        "PRIMARY KEY (lesson_id, copy_kind, role, ordinal)",
+        "FOREIGN KEY (lesson_id, copy_kind) REFERENCES lesson_copies(lesson_id, copy_kind) ON DELETE CASCADE",
+        "FOREIGN KEY (material_id, lesson_id) REFERENCES materials(id, lesson_id)"
+      ]
+    },
+    {
+      "name": "external_accounts",
+      "owner": "I1",
+      "units": [
+        "A04"
+      ],
+      "reason": "실제 계정 identity와 서비스 계정의 연결 수명. 재연결은 새 id 후보. 내부 소유와 실제 외부 identity 분리.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "definition": "GENERATED ALWAYS AS IDENTITY PRIMARY KEY",
+          "meaning": "외부 계정 관계 ID"
+        },
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "definition": "NOT NULL REFERENCES accounts(id)",
+          "meaning": "서비스 계정 소유자"
+        },
+        {
+          "name": "platform_id",
+          "type": "text",
+          "definition": "NOT NULL REFERENCES platforms(id)",
+          "meaning": "플랫폼"
+        },
+        {
+          "name": "environment",
+          "type": "text",
+          "definition": "NOT NULL CHECK (environment IN ('MOCK','ACTUAL'))",
+          "meaning": "실제/모의 격리"
+        },
+        {
+          "name": "identity_namespace",
+          "type": "text",
+          "definition": "NOT NULL CHECK (btrim(identity_namespace)<>'')",
+          "meaning": "정확 외부 식별 체계"
+        },
+        {
+          "name": "native_account_key",
+          "type": "text",
+          "definition": "NOT NULL CHECK (btrim(native_account_key)<>'')",
+          "meaning": "검증 외부 계정 ID, 표시명/비밀 아님"
+        },
+        {
+          "name": "identity_observation_id",
+          "type": "bigint",
+          "definition": "NOT NULL",
+          "meaning": "정확 계정 관측 근거, 이후 FK"
+        },
+        {
+          "name": "linked_at",
+          "type": "timestamptz",
+          "definition": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "meaning": "연결 수명 시작"
+        },
+        {
+          "name": "unlinked_at",
+          "type": "timestamptz",
+          "definition": "",
+          "meaning": "논리 연결 종료"
+        }
+      ],
+      "constraints": [
+        "UNIQUE (id, account_id)",
+        "UNIQUE (id, account_id, platform_id)",
+        "UNIQUE (id, platform_id, environment, identity_namespace, native_account_key)",
+        "CHECK (unlinked_at IS NULL OR unlinked_at>=linked_at)"
+      ]
+    },
+    {
+      "name": "authority_grants",
+      "owner": "I4",
+      "units": [
+        "A13",
+        "A14",
+        "A15"
+      ],
+      "reason": "정확 조건·실제 불변 결정 및 현재 종료/제한 분리. 외부 권한만; 최초 이용 결정은 별도.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "definition": "GENERATED ALWAYS AS IDENTITY PRIMARY KEY",
+          "meaning": "권한 조건 참조"
+        },
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "definition": "NOT NULL REFERENCES accounts(id)",
+          "meaning": "결정 주체"
+        },
+        {
+          "name": "platform_id",
+          "type": "text",
+          "definition": "NOT NULL REFERENCES platforms(id)",
+          "meaning": "해당 플랫폼"
+        },
+        {
+          "name": "external_account_id",
+          "type": "bigint",
+          "definition": "",
+          "meaning": "확인된 외부 계정, 직접 인증 전에는 미확정 가능"
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "definition": "NOT NULL CHECK (kind IN ('ACCESS','RETAIN','TRANSFER','MUTATE'))",
+          "meaning": "권한 종류"
+        },
+        {
+          "name": "scope",
+          "type": "jsonb",
+          "definition": "NOT NULL CHECK (jsonb_typeof(scope)='object')",
+          "meaning": "정확 대상·행동·목적·환경·조건·검토 기준"
+        },
+        {
+          "name": "presented_at",
+          "type": "timestamptz",
+          "definition": "NOT NULL",
+          "meaning": "실제 제시 시점"
+        },
+        {
+          "name": "decision",
+          "type": "text",
+          "definition": "CHECK (decision IS NULL OR decision IN ('APPROVED','REJECTED'))",
+          "meaning": "실제 사용자의 승인/거절, 미결 NULL"
+        },
+        {
+          "name": "decided_at",
+          "type": "timestamptz",
+          "definition": "",
+          "meaning": "실제 결정 시점"
+        },
+        {
+          "name": "decision_record_id",
+          "type": "bigint",
+          "definition": "REFERENCES operation_records(id)",
+          "meaning": "필요 승인 사건 참조"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamptz",
+          "definition": "",
+          "meaning": "적용 유효기간, NULL이 무기한 허가라는 의미 아님"
+        },
+        {
+          "name": "ended_at",
+          "type": "timestamptz",
+          "definition": "",
+          "meaning": "정확 전체 권한 종료, 부분 제한은 restrictions"
+        },
+        {
+          "name": "restrictions",
+          "type": "jsonb",
+          "definition": "NOT NULL DEFAULT '[]'::jsonb CHECK (jsonb_typeof(restrictions)='array')",
+          "meaning": "확인된 부분 제한 및 종료 근거"
+        },
+        {
+          "name": "end_evidence_ref",
+          "type": "text",
+          "definition": "",
+          "meaning": "실제 종료 근거, 실제 차단은 별도"
+        }
+      ],
+      "constraints": [
+        "UNIQUE (id, account_id)",
+        "FOREIGN KEY (external_account_id, account_id, platform_id) REFERENCES external_accounts(id, account_id, platform_id)",
+        "CHECK ((decision IS NULL)=(decided_at IS NULL))",
+        "CHECK ((decision IS NULL)=(decision_record_id IS NULL))",
+        "CHECK (decided_at IS NULL OR decided_at>=presented_at)",
+        "CHECK (ended_at IS NULL OR (decision='APPROVED' AND end_evidence_ref IS NOT NULL AND btrim(end_evidence_ref)<>''))",
+        "CHECK (ended_at IS NULL OR decision IS NOT NULL)"
+      ]
+    },
+    {
+      "name": "access_contexts",
+      "owner": "I3",
+      "units": [
+        "A09",
+        "A10",
+        "A11"
+      ],
+      "reason": "실제 확인된 제한 접근의 비밀 아닌 참조·유효성·차단/정리. 승인된 보존/전달 근거는 조건부. 인증 실물 저장 금지.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "definition": "GENERATED ALWAYS AS IDENTITY PRIMARY KEY",
+          "meaning": "접근 참조"
+        },
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "definition": "NOT NULL REFERENCES accounts(id)",
+          "meaning": "서비스 주체"
+        },
+        {
+          "name": "external_account_id",
+          "type": "bigint",
+          "definition": "NOT NULL",
+          "meaning": "정확 확인된 외부 계정"
+        },
+        {
+          "name": "access_grant_id",
+          "type": "bigint",
+          "definition": "NOT NULL",
+          "meaning": "ACCESS 결정 참조, 종류/실제 승인/범위는 경계 검증"
+        },
+        {
+          "name": "runtime_ref",
+          "type": "text",
+          "definition": "NOT NULL CHECK (btrim(runtime_ref)<>'')",
+          "meaning": "격리 환경의 비밀 아닌 자원 참조"
+        },
+        {
+          "name": "scope",
+          "type": "jsonb",
+          "definition": "NOT NULL CHECK (jsonb_typeof(scope)='object')",
+          "meaning": "정확 제한 접근 범위"
+        },
+        {
+          "name": "valid_until",
+          "type": "timestamptz",
+          "definition": "NOT NULL",
+          "meaning": "확인된 접근 유효 한계, 실제 유효성과 별도"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "definition": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "meaning": "접근 확보 시점"
+        },
+        {
+          "name": "blocked_at",
+          "type": "timestamptz",
+          "definition": "",
+          "meaning": "확인된 전체 접근 차단 시점"
+        },
+        {
+          "name": "lifecycle_facts",
+          "type": "jsonb",
+          "definition": "NOT NULL DEFAULT '[]'::jsonb CHECK (jsonb_typeof(lifecycle_facts)='array')",
+          "meaning": "필요 실제 보존/전달/복원/부분 차단/폐기 근거 참조, 원문 비밀 없음"
+        },
+        {
+          "name": "cleanup_confirmed_at",
+          "type": "timestamptz",
+          "definition": "",
+          "meaning": "정확 접근 문맥 정리 확인"
+        },
+        {
+          "name": "cleanup_evidence_ref",
+          "type": "text",
+          "definition": "",
+          "meaning": "실제 정리 근거"
+        }
+      ],
+      "constraints": [
+        "UNIQUE (id, account_id, external_account_id)",
+        "FOREIGN KEY (external_account_id, account_id) REFERENCES external_accounts(id, account_id)",
+        "FOREIGN KEY (access_grant_id, account_id) REFERENCES authority_grants(id, account_id)",
+        "CHECK ((cleanup_confirmed_at IS NULL)=(cleanup_evidence_ref IS NULL))",
+        "CHECK (valid_until>=created_at)"
+      ]
+    },
+    {
+      "name": "command_receipts",
+      "owner": "T1",
+      "units": [
+        "T01",
+        "T02"
+      ],
+      "reason": "동일 명령 비교·예약·정확 결과를 같은 수명으로 통합. 도메인 변경과 함께 원자 확정 후보. 로그와 별도.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "definition": "GENERATED ALWAYS AS IDENTITY PRIMARY KEY",
+          "meaning": "명령 처리 ID"
+        },
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "definition": "REFERENCES accounts(id)",
+          "meaning": "계정 이후 명령 주체"
+        },
+        {
+          "name": "preaccount_ref",
+          "type": "uuid",
+          "definition": "",
+          "meaning": "계정 이전 명령의 정확 검증 문맥"
+        },
+        {
+          "name": "operation",
+          "type": "text",
+          "definition": "NOT NULL CHECK (btrim(operation)<>'')",
+          "meaning": "명령 의미 범위"
+        },
+        {
+          "name": "request_key",
+          "type": "text",
+          "definition": "NOT NULL CHECK (btrim(request_key)<>'')",
+          "meaning": "명령 재전달 식별"
+        },
+        {
+          "name": "request_semantics",
+          "type": "jsonb",
+          "definition": "NOT NULL CHECK (jsonb_typeof(request_semantics)='object')",
+          "meaning": "비밀 제외 정규화 의미 비교, 정확 기준 버전 포함"
+        },
+        {
+          "name": "state",
+          "type": "text",
+          "definition": "NOT NULL CHECK (state IN ('RESERVED','COMMITTED','REJECTED','EXPIRED'))",
+          "meaning": "예약/확정/거절/만료 후보"
+        },
+        {
+          "name": "receipt",
+          "type": "jsonb",
+          "definition": "CHECK (receipt IS NULL OR jsonb_typeof(receipt)='object')",
+          "meaning": "당시 정확 처리 결과 및 참조"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "definition": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "meaning": "최초 예약"
+        },
+        {
+          "name": "resolved_at",
+          "type": "timestamptz",
+          "definition": "",
+          "meaning": "확정/거절/만료 시점"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamptz",
+          "definition": "",
+          "meaning": "적용 보존 한계, 단순 삭제/재사용 허가 아님"
+        }
+      ],
+      "constraints": [
+        "UNIQUE (id, account_id)",
+        "CHECK ((account_id IS NULL)<>(preaccount_ref IS NULL))",
+        "CHECK ((state='RESERVED')=(resolved_at IS NULL))",
+        "CHECK (state NOT IN ('COMMITTED','REJECTED') OR receipt IS NOT NULL)",
+        "CHECK (state<>'RESERVED' OR receipt IS NULL)"
+      ]
+    },
+    {
+      "name": "work_goals",
+      "owner": "T2/T3",
+      "units": [
+        "T03",
+        "T04",
+        "T05",
+        "T09",
+        "T10"
+      ],
+      "reason": "한 목표의 고정값·현재 진행과 정확 판정을 1:0..1 수명으로 통합하는 후보. T2/T3 변경 컬럼을 분리하고 판정-반영 실패 독립. 지속 외부 작업에만 생성.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "definition": "GENERATED ALWAYS AS IDENTITY PRIMARY KEY",
+          "meaning": "수락 목표 ID"
+        },
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "definition": "NOT NULL REFERENCES accounts(id)",
+          "meaning": "주체"
+        },
+        {
+          "name": "lesson_id",
+          "type": "bigint",
+          "definition": "",
+          "meaning": "레슨 관련 목표, 없을 수 있음"
+        },
+        {
+          "name": "external_account_id",
+          "type": "bigint",
+          "definition": "NOT NULL",
+          "meaning": "확인된 외부 계정 관계"
+        },
+        {
+          "name": "command_id",
+          "type": "bigint",
+          "definition": "",
+          "meaning": "관련 정확 명령, 여러 목표 그룹 근거 후보"
+        },
+        {
+          "name": "operation",
+          "type": "text",
+          "definition": "NOT NULL CHECK (btrim(operation)<>'')",
+          "meaning": "정확 목표 행동"
+        },
+        {
+          "name": "effect_kind",
+          "type": "text",
+          "definition": "NOT NULL CHECK (effect_kind IN ('READ','CREATE','UPDATE','DELETE'))",
+          "meaning": "외부 효과 종류, 조회와 변경 구분"
+        },
+        {
+          "name": "target_namespace",
+          "type": "text",
+          "definition": "NOT NULL CHECK (btrim(target_namespace)<>'')",
+          "meaning": "정확 대상 식별 체계"
+        },
+        {
+          "name": "target_kind",
+          "type": "text",
+          "definition": "NOT NULL CHECK (btrim(target_kind)<>'')",
+          "meaning": "정확 대상 종류"
+        },
+        {
+          "name": "native_target_key",
+          "type": "text",
+          "definition": "CHECK (native_target_key IS NULL OR btrim(native_target_key)<>'')",
+          "meaning": "기존 대상의 검증 native ID"
+        },
+        {
+          "name": "creation_context",
+          "type": "jsonb",
+          "definition": "CHECK (creation_context IS NULL OR jsonb_typeof(creation_context)='object')",
+          "meaning": "신규 생성 의도/정확 범위"
+        },
+        {
+          "name": "binding_id",
+          "type": "bigint",
+          "definition": "",
+          "meaning": "기존 관리 관계 수명 참조, 이후 FK"
+        },
+        {
+          "name": "profile_ref",
+          "type": "text",
+          "definition": "NOT NULL CHECK (btrim(profile_ref)<>'')",
+          "meaning": "고정 규칙 버전 참조"
+        },
+        {
+          "name": "profile_sha256",
+          "type": "text",
+          "definition": "NOT NULL CHECK (profile_sha256 ~ '^[0-9a-f]{64}$')",
+          "meaning": "불변 규칙 내용 기준"
+        },
+        {
+          "name": "source_copy_token",
+          "type": "uuid",
+          "definition": "",
+          "meaning": "고정 출처 기준, 현재본 FK 아님"
+        },
+        {
+          "name": "approved_values",
+          "type": "jsonb",
+          "definition": "NOT NULL CHECK (jsonb_typeof(approved_values)='object')",
+          "meaning": "정확 승인된 적용값 및 기대 효과의 불변 스냅샷"
+        },
+        {
+          "name": "mutation_grant_id",
+          "type": "bigint",
+          "definition": "",
+          "meaning": "정확 변경 승인 참조; 읽기와 분리"
+        },
+        {
+          "name": "phase",
+          "type": "text",
+          "definition": "NOT NULL DEFAULT 'ACCEPTED' CHECK (phase IN ('ACCEPTED','EXECUTING','VERIFYING','ENDED'))",
+          "meaning": "실행 제어의 최소 후보 단계"
+        },
+        {
+          "name": "wait_reason",
+          "type": "text",
+          "definition": "",
+          "meaning": "실제 대기 이유, 없으면 NULL"
+        },
+        {
+          "name": "accepted_at",
+          "type": "timestamptz",
+          "definition": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "meaning": "실제 수락"
+        },
+        {
+          "name": "started_at",
+          "type": "timestamptz",
+          "definition": "",
+          "meaning": "작업 시작, 전송 여부와 별도"
+        },
+        {
+          "name": "ended_at",
+          "type": "timestamptz",
+          "definition": "",
+          "meaning": "실행 종료, 가능한 외부 효과의 소멸 의미 아님"
+        },
+        {
+          "name": "goal_outcome",
+          "type": "text",
+          "definition": "CHECK (goal_outcome IS NULL OR goal_outcome IN ('CONFIRMED','FAILED','NOT_REACHED','UNKNOWN'))",
+          "meaning": "T3 목표 판정, 미판정 NULL"
+        },
+        {
+          "name": "confirmed_effects",
+          "type": "jsonb",
+          "definition": "CHECK (confirmed_effects IS NULL OR jsonb_typeof(confirmed_effects)='array')",
+          "meaning": "확인된 개별 효과"
+        },
+        {
+          "name": "possible_effects",
+          "type": "jsonb",
+          "definition": "CHECK (possible_effects IS NULL OR jsonb_typeof(possible_effects)='array')",
+          "meaning": "가능/미해결 효과"
+        },
+        {
+          "name": "verdict_issues",
+          "type": "jsonb",
+          "definition": "CHECK (verdict_issues IS NULL OR jsonb_typeof(verdict_issues)='array')",
+          "meaning": "판정 제한·오류·불명 근거"
+        },
+        {
+          "name": "judged_at",
+          "type": "timestamptz",
+          "definition": "",
+          "meaning": "정확 판정 시점, 관측 최신성 아님"
+        },
+        {
+          "name": "reflection_status",
+          "type": "text",
+          "definition": "CHECK (reflection_status IS NULL OR reflection_status IN ('CONFIRMED','FAILED','BLOCKED','UNKNOWN','NOT_REQUIRED'))",
+          "meaning": "내부 반영 결과 독립"
+        },
+        {
+          "name": "reflection_detail",
+          "type": "jsonb",
+          "definition": "CHECK (reflection_detail IS NULL OR jsonb_typeof(reflection_detail)='object')",
+          "meaning": "정확 반영 범위 및 근거/실패"
+        }
+      ],
+      "constraints": [
+        "UNIQUE (id, account_id)",
+        "UNIQUE (id, lesson_id)",
+        "UNIQUE (id, external_account_id)",
+        "FOREIGN KEY (lesson_id, account_id) REFERENCES lessons(id, account_id)",
+        "FOREIGN KEY (external_account_id, account_id) REFERENCES external_accounts(id, account_id)",
+        "FOREIGN KEY (command_id, account_id) REFERENCES command_receipts(id, account_id)",
+        "FOREIGN KEY (mutation_grant_id, account_id) REFERENCES authority_grants(id, account_id)",
+        "CHECK ((effect_kind='CREATE' AND creation_context IS NOT NULL AND native_target_key IS NULL AND binding_id IS NULL) OR (effect_kind<>'CREATE' AND native_target_key IS NOT NULL AND creation_context IS NULL))",
+        "CHECK (binding_id IS NULL OR lesson_id IS NOT NULL)",
+        "CHECK ((effect_kind='READ')=(mutation_grant_id IS NULL))",
+        "CHECK ((phase='ENDED')=(ended_at IS NOT NULL))",
+        "CHECK (started_at IS NULL OR started_at>=accepted_at)",
+        "CHECK (ended_at IS NULL OR ended_at>=accepted_at)",
+        "CHECK ((goal_outcome IS NULL)=(judged_at IS NULL))",
+        "CHECK ((goal_outcome IS NULL)=(confirmed_effects IS NULL))",
+        "CHECK ((goal_outcome IS NULL)=(possible_effects IS NULL))",
+        "CHECK (reflection_status IS NULL OR goal_outcome IS NOT NULL)"
+      ]
+    },
+    {
+      "name": "goal_materials",
+      "owner": "T2",
+      "units": [
+        "T04"
+      ],
+      "reason": "승인 자료의 불변 참조 및 물리 정리 보호. 현재 저장본이 바뀌어도 고정 자료 독립.",
+      "columns": [
+        {
+          "name": "goal_id",
+          "type": "bigint",
+          "definition": "NOT NULL",
+          "meaning": "정확 수락 목표"
+        },
+        {
+          "name": "lesson_id",
+          "type": "bigint",
+          "definition": "NOT NULL",
+          "meaning": "정확 레슨 귀속"
+        },
+        {
+          "name": "role",
+          "type": "text",
+          "definition": "NOT NULL CHECK (btrim(role)<>'')",
+          "meaning": "승인 자료 역할"
+        },
+        {
+          "name": "ordinal",
+          "type": "integer",
+          "definition": "NOT NULL CHECK (ordinal>=0)",
+          "meaning": "역할 내 순서"
+        },
+        {
+          "name": "material_id",
+          "type": "bigint",
+          "definition": "NOT NULL",
+          "meaning": "승인된 불변 자료"
+        }
+      ],
+      "constraints": [
+        "PRIMARY KEY (goal_id, role, ordinal)",
+        "FOREIGN KEY (goal_id, lesson_id) REFERENCES work_goals(id, lesson_id)",
+        "FOREIGN KEY (material_id, lesson_id) REFERENCES materials(id, lesson_id)"
+      ]
+    },
+    {
+      "name": "work_attempts",
+      "owner": "T2",
+      "units": [
+        "T06"
+      ],
+      "reason": "목표와 시도의 독립 귀속, 실제 진입 가능성 및 전송 근거. 시도 행 추가가 자동 재시도 허용 의미 아님.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "definition": "GENERATED ALWAYS AS IDENTITY PRIMARY KEY",
+          "meaning": "정확 시도 ID"
+        },
+        {
+          "name": "goal_id",
+          "type": "bigint",
+          "definition": "NOT NULL REFERENCES work_goals(id)",
+          "meaning": "정확 수락 목표"
+        },
+        {
+          "name": "runtime_ref",
+          "type": "text",
+          "definition": "NOT NULL CHECK (btrim(runtime_ref)<>'')",
+          "meaning": "격리 실행 자원 비밀 아닌 참조"
+        },
+        {
+          "name": "claimed_at",
+          "type": "timestamptz",
+          "definition": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "meaning": "실제 claim 시점"
+        },
+        {
+          "name": "entry_state",
+          "type": "text",
+          "definition": "NOT NULL DEFAULT 'NOT_ENTERED' CHECK (entry_state IN ('NOT_ENTERED','POSSIBLE','ENTERED','PROVEN_NOT_ENTERED'))",
+          "meaning": "실제 효과 진입 가능/확인 구별"
+        },
+        {
+          "name": "entry_marked_at",
+          "type": "timestamptz",
+          "definition": "",
+          "meaning": "사전 가능한 진입 보호 기록 시점"
+        },
+        {
+          "name": "entry_evidence_ref",
+          "type": "text",
+          "definition": "",
+          "meaning": "실제 진입/미진입 확인 근거, 원시 비밀 아님"
+        },
+        {
+          "name": "blocked_at",
+          "type": "timestamptz",
+          "definition": "",
+          "meaning": "확인된 신규 진입 차단"
+        },
+        {
+          "name": "ended_at",
+          "type": "timestamptz",
+          "definition": "",
+          "meaning": "시도 실행 종료"
+        },
+        {
+          "name": "report",
+          "type": "jsonb",
+          "definition": "CHECK (report IS NULL OR jsonb_typeof(report)='object')",
+          "meaning": "필요 정규 실행 보고 및 가능 효과"
+        }
+      ],
+      "constraints": [
+        "UNIQUE (id, goal_id)",
+        "CHECK (entry_state NOT IN ('POSSIBLE','ENTERED') OR entry_marked_at IS NOT NULL)",
+        "CHECK (entry_state NOT IN ('ENTERED','PROVEN_NOT_ENTERED') OR (entry_evidence_ref IS NOT NULL AND btrim(entry_evidence_ref)<>''))",
+        "CHECK (ended_at IS NULL OR ended_at>=claimed_at)"
+      ]
+    },
+    {
+      "name": "effect_claims",
+      "owner": "T2",
+      "units": [
+        "T07"
+      ],
+      "reason": "서로 다른 명령/작업/내부 계정 연결에도 실제 외부 identity 기준으로 같은 충돌 키의 열린 보호를 하나로 제한. 다중 키의 원자 확보 필요.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "definition": "GENERATED ALWAYS AS IDENTITY PRIMARY KEY",
+          "meaning": "충돌 보호 ID"
+        },
+        {
+          "name": "attempt_id",
+          "type": "bigint",
+          "definition": "NOT NULL",
+          "meaning": "정확 시도"
+        },
+        {
+          "name": "goal_id",
+          "type": "bigint",
+          "definition": "NOT NULL",
+          "meaning": "정확 목표"
+        },
+        {
+          "name": "external_account_id",
+          "type": "bigint",
+          "definition": "NOT NULL",
+          "meaning": "실제 identity 대응 관계"
+        },
+        {
+          "name": "platform_id",
+          "type": "text",
+          "definition": "NOT NULL",
+          "meaning": "플랫폼"
+        },
+        {
+          "name": "environment",
+          "type": "text",
+          "definition": "NOT NULL CHECK (environment IN ('MOCK','ACTUAL'))",
+          "meaning": "실제/모의 격리"
+        },
+        {
+          "name": "identity_namespace",
+          "type": "text",
+          "definition": "NOT NULL",
+          "meaning": "실제 외부 계정 namespace"
+        },
+        {
+          "name": "native_account_key",
+          "type": "text",
+          "definition": "NOT NULL",
+          "meaning": "검증 실제 외부 계정 ID"
+        },
+        {
+          "name": "conflict_key",
+          "type": "text",
+          "definition": "NOT NULL CHECK (btrim(conflict_key)<>'')",
+          "meaning": "검증 플랫폼 규칙에서 도출한 겹침 보호 키"
+        },
+        {
+          "name": "acquired_at",
+          "type": "timestamptz",
+          "definition": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "meaning": "실제 보호 확보"
+        },
+        {
+          "name": "released_at",
+          "type": "timestamptz",
+          "definition": "",
+          "meaning": "충분 근거에 따른 보호 해제"
+        },
+        {
+          "name": "release_basis",
+          "type": "text",
+          "definition": "",
+          "meaning": "정확 해제 근거 참조"
+        }
+      ],
+      "constraints": [
+        "FOREIGN KEY (attempt_id, goal_id) REFERENCES work_attempts(id, goal_id)",
+        "FOREIGN KEY (goal_id, external_account_id) REFERENCES work_goals(id, external_account_id)",
+        "FOREIGN KEY (external_account_id, platform_id, environment, identity_namespace, native_account_key) REFERENCES external_accounts(id, platform_id, environment, identity_namespace, native_account_key)",
+        "CHECK ((released_at IS NULL)=(release_basis IS NULL))",
+        "CHECK (released_at IS NULL OR (released_at>=acquired_at AND btrim(release_basis)<>''))"
+      ]
+    },
+    {
+      "name": "observations",
+      "owner": "T3",
+      "units": [
+        "T08"
+      ],
+      "reason": "정확 외부 사실/시도 근거를 필요한 범위만 불변 보존. 실행 원시 문맥은 P3 런타임에 한정.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "definition": "GENERATED ALWAYS AS IDENTITY PRIMARY KEY",
+          "meaning": "정규 관측 근거 ID"
+        },
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "definition": "NOT NULL REFERENCES accounts(id)",
+          "meaning": "정확 주체"
+        },
+        {
+          "name": "external_account_id",
+          "type": "bigint",
+          "definition": "",
+          "meaning": "확인된 외부 계정 관계, 연결 전 검증은 NULL 가능"
+        },
+        {
+          "name": "goal_id",
+          "type": "bigint",
+          "definition": "",
+          "meaning": "특정 목표 귀속, 현재 조회는 NULL 가능"
+        },
+        {
+          "name": "attempt_id",
+          "type": "bigint",
+          "definition": "",
+          "meaning": "특정 시도 귀속"
+        },
+        {
+          "name": "binding_id",
+          "type": "bigint",
+          "definition": "",
+          "meaning": "기존 관리 관계 수명, 최초 생성 관측은 미존재 가능"
+        },
+        {
+          "name": "target_context",
+          "type": "jsonb",
+          "definition": "NOT NULL CHECK (jsonb_typeof(target_context)='object')",
+          "meaning": "정확 외부 계정/대상·생성 문맥·조회 범위"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "definition": "NOT NULL CHECK (status IN ('CONFIRMED','PARTIAL','UNKNOWN','DENIED'))",
+          "meaning": "관측의 확인 범위/불명/거부"
+        },
+        {
+          "name": "source",
+          "type": "text",
+          "definition": "NOT NULL CHECK (btrim(source)<>'')",
+          "meaning": "관측 출처·방식 코드"
+        },
+        {
+          "name": "facts",
+          "type": "jsonb",
+          "definition": "NOT NULL CHECK (jsonb_typeof(facts)='object')",
+          "meaning": "비밀 제외 확인 사실/가능 효과·확인/미확인 범위"
+        },
+        {
+          "name": "order_basis",
+          "type": "jsonb",
+          "definition": "CHECK (order_basis IS NULL OR jsonb_typeof(order_basis)='object')",
+          "meaning": "필드별 실제 순서/인과 비교 근거, 단순 도착 시각 아님"
+        },
+        {
+          "name": "observed_at",
+          "type": "timestamptz",
+          "definition": "",
+          "meaning": "실제 관측 시각, 미관측 불명 가능"
+        },
+        {
+          "name": "recorded_at",
+          "type": "timestamptz",
+          "definition": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "meaning": "저장 시점"
+        }
+      ],
+      "constraints": [
+        "UNIQUE (id, account_id)",
+        "UNIQUE (id, account_id, external_account_id)",
+        "UNIQUE (id, goal_id)",
+        "FOREIGN KEY (external_account_id, account_id) REFERENCES external_accounts(id, account_id)",
+        "FOREIGN KEY (goal_id, account_id) REFERENCES work_goals(id, account_id)",
+        "FOREIGN KEY (attempt_id, goal_id) REFERENCES work_attempts(id, goal_id)",
+        "CHECK (attempt_id IS NULL OR goal_id IS NOT NULL)",
+        "CHECK (binding_id IS NULL OR external_account_id IS NOT NULL)",
+        "CHECK (status NOT IN ('CONFIRMED','PARTIAL') OR observed_at IS NOT NULL)"
+      ]
+    },
+    {
+      "name": "listing_bindings",
+      "owner": "L2",
+      "units": [
+        "L06"
+      ],
+      "reason": "정확 레슨과 외부 등록물 관계 수명. 동일 native ID 재연결도 새 관계 id. 실제 대상 공유 허용 범위는 미결.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "definition": "GENERATED ALWAYS AS IDENTITY PRIMARY KEY",
+          "meaning": "관계 수명 ID"
+        },
+        {
+          "name": "lesson_id",
+          "type": "bigint",
+          "definition": "NOT NULL",
+          "meaning": "레슨"
+        },
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "definition": "NOT NULL",
+          "meaning": "같은 레슨/외부 계정 소유자, 복합 FK로 일치"
+        },
+        {
+          "name": "external_account_id",
+          "type": "bigint",
+          "definition": "NOT NULL",
+          "meaning": "정확 외부 계정 관계"
+        },
+        {
+          "name": "target_namespace",
+          "type": "text",
+          "definition": "NOT NULL CHECK (btrim(target_namespace)<>'')",
+          "meaning": "대상 식별 체계"
+        },
+        {
+          "name": "target_kind",
+          "type": "text",
+          "definition": "NOT NULL CHECK (btrim(target_kind)<>'')",
+          "meaning": "대상 종류"
+        },
+        {
+          "name": "native_target_key",
+          "type": "text",
+          "definition": "NOT NULL CHECK (btrim(native_target_key)<>'')",
+          "meaning": "검증 native ID"
+        },
+        {
+          "name": "identity_observation_id",
+          "type": "bigint",
+          "definition": "NOT NULL",
+          "meaning": "확인된 식별 관측"
+        },
+        {
+          "name": "linked_at",
+          "type": "timestamptz",
+          "definition": "NOT NULL DEFAULT CURRENT_TIMESTAMP",
+          "meaning": "관계 생성"
+        },
+        {
+          "name": "unlinked_at",
+          "type": "timestamptz",
+          "definition": "",
+          "meaning": "논리 해제"
+        }
+      ],
+      "constraints": [
+        "UNIQUE (id, lesson_id, external_account_id)",
+        "UNIQUE (id, account_id, external_account_id)",
+        "FOREIGN KEY (lesson_id, account_id) REFERENCES lessons(id, account_id)",
+        "FOREIGN KEY (external_account_id, account_id) REFERENCES external_accounts(id, account_id)",
+        "FOREIGN KEY (identity_observation_id, account_id, external_account_id) REFERENCES observations(id, account_id, external_account_id)",
+        "CHECK (unlinked_at IS NULL OR unlinked_at>=linked_at)"
+      ]
+    },
+    {
+      "name": "applied_facts",
+      "owner": "L2",
+      "units": [
+        "L07"
+      ],
+      "reason": "관계별 정확 사실의 독립 갱신·순서 비교. 연결만 확인된 경우 행 없음. 값을 담는 JSONB는 해당 규칙의 단일 사실 타입으로 검증.",
+      "columns": [
+        {
+          "name": "binding_id",
+          "type": "bigint",
+          "definition": "NOT NULL",
+          "meaning": "정확 현재 또는 보호된 과거 관계 수명"
+        },
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "definition": "NOT NULL",
+          "meaning": "관측·관계 소유 일치용 FK"
+        },
+        {
+          "name": "external_account_id",
+          "type": "bigint",
+          "definition": "NOT NULL",
+          "meaning": "관측·관계 외부 계정 일치용 FK"
+        },
+        {
+          "name": "fact_key",
+          "type": "text",
+          "definition": "NOT NULL CHECK (btrim(fact_key)<>'')",
+          "meaning": "해당 규칙의 정확 사실/필드 범위"
+        },
+        {
+          "name": "presence",
+          "type": "text",
+          "definition": "NOT NULL CHECK (presence IN ('VALUE','ABSENT'))",
+          "meaning": "확인된 값과 확인된 부재 구분"
+        },
+        {
+          "name": "value",
+          "type": "jsonb",
+          "definition": "",
+          "meaning": "해당 사실 값, SQL NULL은 ABSENT에서만, JSON null은 별도 검증"
+        },
+        {
+          "name": "observation_id",
+          "type": "bigint",
+          "definition": "NOT NULL",
+          "meaning": "정확 확인 근거 및 순서/인과"
+        }
+      ],
+      "constraints": [
+        "PRIMARY KEY (binding_id, fact_key)",
+        "FOREIGN KEY (binding_id, account_id, external_account_id) REFERENCES listing_bindings(id, account_id, external_account_id)",
+        "FOREIGN KEY (observation_id, account_id, external_account_id) REFERENCES observations(id, account_id, external_account_id)",
+        "CHECK ((presence='ABSENT')=(value IS NULL))"
+      ]
+    },
+    {
+      "name": "goal_evidence",
+      "owner": "T3",
+      "units": [
+        "T08",
+        "T09"
+      ],
+      "reason": "정확 판정에 사용된 다중 관측 근거 연결. 동일 목표 FK로 다른 시도/목표 증거 오용 위험 감소; 인과 검증 별도.",
+      "columns": [
+        {
+          "name": "goal_id",
+          "type": "bigint",
+          "definition": "NOT NULL REFERENCES work_goals(id)",
+          "meaning": "판정 목표"
+        },
+        {
+          "name": "observation_id",
+          "type": "bigint",
+          "definition": "NOT NULL",
+          "meaning": "정확 목표에 귀속된 정규 관측"
+        },
+        {
+          "name": "role",
+          "type": "text",
+          "definition": "NOT NULL CHECK (role IN ('EFFECT','CURRENT_FACT','LIMITATION'))",
+          "meaning": "판정 근거 역할"
+        }
+      ],
+      "constraints": [
+        "PRIMARY KEY (goal_id, observation_id, role)",
+        "FOREIGN KEY (observation_id, goal_id) REFERENCES observations(id, goal_id)"
+      ]
+    }
+  ],
+  "foreign_keys": [
+    {
+      "from": "operation_records",
+      "columns": [
+        "account_id"
+      ],
+      "to": "accounts",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "from": "record_links",
+      "columns": [
+        "record_id"
+      ],
+      "to": "operation_records",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "from": "record_links",
+      "columns": [
+        "related_record_id"
+      ],
+      "to": "operation_records",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "from": "lessons",
+      "columns": [
+        "account_id"
+      ],
+      "to": "accounts",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "from": "lesson_copies",
+      "columns": [
+        "lesson_id"
+      ],
+      "to": "lessons",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "from": "materials",
+      "columns": [
+        "lesson_id"
+      ],
+      "to": "lessons",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "from": "copy_materials",
+      "columns": [
+        "lesson_id",
+        "copy_kind"
+      ],
+      "to": "lesson_copies",
+      "target_columns": [
+        "lesson_id",
+        "copy_kind"
+      ]
+    },
+    {
+      "from": "copy_materials",
+      "columns": [
+        "material_id",
+        "lesson_id"
+      ],
+      "to": "materials",
+      "target_columns": [
+        "id",
+        "lesson_id"
+      ]
+    },
+    {
+      "from": "external_accounts",
+      "columns": [
+        "account_id"
+      ],
+      "to": "accounts",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "from": "external_accounts",
+      "columns": [
+        "platform_id"
+      ],
+      "to": "platforms",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "from": "authority_grants",
+      "columns": [
+        "account_id"
+      ],
+      "to": "accounts",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "from": "authority_grants",
+      "columns": [
+        "platform_id"
+      ],
+      "to": "platforms",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "from": "authority_grants",
+      "columns": [
+        "decision_record_id"
+      ],
+      "to": "operation_records",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "from": "authority_grants",
+      "columns": [
+        "external_account_id",
+        "account_id",
+        "platform_id"
+      ],
+      "to": "external_accounts",
+      "target_columns": [
+        "id",
+        "account_id",
+        "platform_id"
+      ]
+    },
+    {
+      "from": "access_contexts",
+      "columns": [
+        "account_id"
+      ],
+      "to": "accounts",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "from": "access_contexts",
+      "columns": [
+        "external_account_id",
+        "account_id"
+      ],
+      "to": "external_accounts",
+      "target_columns": [
+        "id",
+        "account_id"
+      ]
+    },
+    {
+      "from": "access_contexts",
+      "columns": [
+        "access_grant_id",
+        "account_id"
+      ],
+      "to": "authority_grants",
+      "target_columns": [
+        "id",
+        "account_id"
+      ]
+    },
+    {
+      "from": "command_receipts",
+      "columns": [
+        "account_id"
+      ],
+      "to": "accounts",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "from": "work_goals",
+      "columns": [
+        "account_id"
+      ],
+      "to": "accounts",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "from": "work_goals",
+      "columns": [
+        "lesson_id",
+        "account_id"
+      ],
+      "to": "lessons",
+      "target_columns": [
+        "id",
+        "account_id"
+      ]
+    },
+    {
+      "from": "work_goals",
+      "columns": [
+        "external_account_id",
+        "account_id"
+      ],
+      "to": "external_accounts",
+      "target_columns": [
+        "id",
+        "account_id"
+      ]
+    },
+    {
+      "from": "work_goals",
+      "columns": [
+        "command_id",
+        "account_id"
+      ],
+      "to": "command_receipts",
+      "target_columns": [
+        "id",
+        "account_id"
+      ]
+    },
+    {
+      "from": "work_goals",
+      "columns": [
+        "mutation_grant_id",
+        "account_id"
+      ],
+      "to": "authority_grants",
+      "target_columns": [
+        "id",
+        "account_id"
+      ]
+    },
+    {
+      "from": "goal_materials",
+      "columns": [
+        "goal_id",
+        "lesson_id"
+      ],
+      "to": "work_goals",
+      "target_columns": [
+        "id",
+        "lesson_id"
+      ]
+    },
+    {
+      "from": "goal_materials",
+      "columns": [
+        "material_id",
+        "lesson_id"
+      ],
+      "to": "materials",
+      "target_columns": [
+        "id",
+        "lesson_id"
+      ]
+    },
+    {
+      "from": "work_attempts",
+      "columns": [
+        "goal_id"
+      ],
+      "to": "work_goals",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "from": "effect_claims",
+      "columns": [
+        "attempt_id",
+        "goal_id"
+      ],
+      "to": "work_attempts",
+      "target_columns": [
+        "id",
+        "goal_id"
+      ]
+    },
+    {
+      "from": "effect_claims",
+      "columns": [
+        "goal_id",
+        "external_account_id"
+      ],
+      "to": "work_goals",
+      "target_columns": [
+        "id",
+        "external_account_id"
+      ]
+    },
+    {
+      "from": "effect_claims",
+      "columns": [
+        "external_account_id",
+        "platform_id",
+        "environment",
+        "identity_namespace",
+        "native_account_key"
+      ],
+      "to": "external_accounts",
+      "target_columns": [
+        "id",
+        "platform_id",
+        "environment",
+        "identity_namespace",
+        "native_account_key"
+      ]
+    },
+    {
+      "from": "observations",
+      "columns": [
+        "account_id"
+      ],
+      "to": "accounts",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "from": "observations",
+      "columns": [
+        "external_account_id",
+        "account_id"
+      ],
+      "to": "external_accounts",
+      "target_columns": [
+        "id",
+        "account_id"
+      ]
+    },
+    {
+      "from": "observations",
+      "columns": [
+        "goal_id",
+        "account_id"
+      ],
+      "to": "work_goals",
+      "target_columns": [
+        "id",
+        "account_id"
+      ]
+    },
+    {
+      "from": "observations",
+      "columns": [
+        "attempt_id",
+        "goal_id"
+      ],
+      "to": "work_attempts",
+      "target_columns": [
+        "id",
+        "goal_id"
+      ]
+    },
+    {
+      "from": "listing_bindings",
+      "columns": [
+        "lesson_id",
+        "account_id"
+      ],
+      "to": "lessons",
+      "target_columns": [
+        "id",
+        "account_id"
+      ]
+    },
+    {
+      "from": "listing_bindings",
+      "columns": [
+        "external_account_id",
+        "account_id"
+      ],
+      "to": "external_accounts",
+      "target_columns": [
+        "id",
+        "account_id"
+      ]
+    },
+    {
+      "from": "listing_bindings",
+      "columns": [
+        "identity_observation_id",
+        "account_id",
+        "external_account_id"
+      ],
+      "to": "observations",
+      "target_columns": [
+        "id",
+        "account_id",
+        "external_account_id"
+      ]
+    },
+    {
+      "from": "applied_facts",
+      "columns": [
+        "binding_id",
+        "account_id",
+        "external_account_id"
+      ],
+      "to": "listing_bindings",
+      "target_columns": [
+        "id",
+        "account_id",
+        "external_account_id"
+      ]
+    },
+    {
+      "from": "applied_facts",
+      "columns": [
+        "observation_id",
+        "account_id",
+        "external_account_id"
+      ],
+      "to": "observations",
+      "target_columns": [
+        "id",
+        "account_id",
+        "external_account_id"
+      ]
+    },
+    {
+      "from": "goal_evidence",
+      "columns": [
+        "goal_id"
+      ],
+      "to": "work_goals",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "from": "goal_evidence",
+      "columns": [
+        "observation_id",
+        "goal_id"
+      ],
+      "to": "observations",
+      "target_columns": [
+        "id",
+        "goal_id"
+      ]
+    },
+    {
+      "from": "accounts",
+      "columns": [
+        "onboarding_record_id"
+      ],
+      "to": "operation_records",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "from": "external_accounts",
+      "columns": [
+        "identity_observation_id",
+        "account_id"
+      ],
+      "to": "observations",
+      "target_columns": [
+        "id",
+        "account_id"
+      ]
+    },
+    {
+      "from": "observations",
+      "columns": [
+        "binding_id",
+        "account_id",
+        "external_account_id"
+      ],
+      "to": "listing_bindings",
+      "target_columns": [
+        "id",
+        "account_id",
+        "external_account_id"
+      ]
+    },
+    {
+      "from": "work_goals",
+      "columns": [
+        "binding_id",
+        "lesson_id",
+        "external_account_id"
+      ],
+      "to": "listing_bindings",
+      "target_columns": [
+        "id",
+        "lesson_id",
+        "external_account_id"
+      ]
+    }
+  ],
+  "late_fks": [
+    {
+      "table": "accounts",
+      "sql": "FOREIGN KEY (onboarding_record_id) REFERENCES operation_records(id)",
+      "reason": "최초 이용 결정 적용 시 근거 보존; 실제 동일 주체/조건 검증은 W12"
+    },
+    {
+      "table": "external_accounts",
+      "sql": "FOREIGN KEY (identity_observation_id, account_id) REFERENCES observations(id, account_id)",
+      "reason": "실제 검증 계정 관측 근거, 연결 전 관측은 external_account_id NULL 가능"
+    },
+    {
+      "table": "observations",
+      "sql": "FOREIGN KEY (binding_id, account_id, external_account_id) REFERENCES listing_bindings(id, account_id, external_account_id)",
+      "reason": "기존 관계 수명의 정확 귀속, 최초 생성 관측은 관계 전 생성"
+    },
+    {
+      "table": "work_goals",
+      "sql": "FOREIGN KEY (binding_id, lesson_id, external_account_id) REFERENCES listing_bindings(id, lesson_id, external_account_id)",
+      "reason": "기존 정확 레슨/외부 계정 관계 수명 고정"
+    }
+  ],
+  "indexes": [
+    {
+      "name": "external_accounts_active_owner_identity",
+      "table": "external_accounts",
+      "columns": "account_id, platform_id, environment, identity_namespace, native_account_key",
+      "where": "unlinked_at IS NULL",
+      "unique": true,
+      "reason": "동일 소유자의 같은 외부 identity 연결 중복 금지. 계정 간 공유 정책은 미결"
+    },
+    {
+      "name": "listing_bindings_active_lesson_target",
+      "table": "listing_bindings",
+      "columns": "lesson_id, external_account_id, target_namespace, target_kind, native_target_key",
+      "where": "unlinked_at IS NULL",
+      "unique": true,
+      "reason": "동일 레슨의 정확 활성 관계 중복 방지. 타 레슨 독점/공유는 미결"
+    },
+    {
+      "name": "command_receipts_account_key",
+      "table": "command_receipts",
+      "columns": "account_id, operation, request_key",
+      "where": "account_id IS NOT NULL",
+      "unique": true,
+      "reason": "계정 명령 멱등 범위"
+    },
+    {
+      "name": "command_receipts_preaccount_key",
+      "table": "command_receipts",
+      "columns": "preaccount_ref, operation, request_key",
+      "where": "preaccount_ref IS NOT NULL",
+      "unique": true,
+      "reason": "사전 계정 명령 범위 후보"
+    },
+    {
+      "name": "effect_claims_open_identity_key",
+      "table": "effect_claims",
+      "columns": "platform_id, environment, identity_namespace, native_account_key, conflict_key",
+      "where": "released_at IS NULL",
+      "unique": true,
+      "reason": "같은 실제 identity/충돌 키의 열린 보호 1개. 겹치는 범위 키 생성 정확성 별도"
+    },
+    {
+      "name": "lessons_by_owner",
+      "table": "lessons",
+      "columns": "account_id, status, id",
+      "where": null,
+      "unique": false,
+      "reason": "내 레슨 목록 조회"
+    },
+    {
+      "name": "bindings_by_lesson",
+      "table": "listing_bindings",
+      "columns": "lesson_id, unlinked_at, id",
+      "where": null,
+      "unique": false,
+      "reason": "레슨 연결 및 APPLIED 표현"
+    },
+    {
+      "name": "materials_by_lesson",
+      "table": "materials",
+      "columns": "lesson_id, storage_state, id",
+      "where": null,
+      "unique": false,
+      "reason": "자료 조회/정리 후보"
+    },
+    {
+      "name": "copy_materials_by_material",
+      "table": "copy_materials",
+      "columns": "material_id, lesson_id",
+      "where": null,
+      "unique": false,
+      "reason": "보호 참조 검사"
+    },
+    {
+      "name": "goal_materials_by_material",
+      "table": "goal_materials",
+      "columns": "material_id, lesson_id",
+      "where": null,
+      "unique": false,
+      "reason": "고정 자료 보호"
+    },
+    {
+      "name": "goals_by_account",
+      "table": "work_goals",
+      "columns": "account_id, accepted_at DESC, id",
+      "where": null,
+      "unique": false,
+      "reason": "현재 업무 및 정확 요청 조회"
+    },
+    {
+      "name": "goals_by_lesson",
+      "table": "work_goals",
+      "columns": "lesson_id, phase",
+      "where": null,
+      "unique": false,
+      "reason": "레슨 종료 영향"
+    },
+    {
+      "name": "attempts_by_goal",
+      "table": "work_attempts",
+      "columns": "goal_id, id",
+      "where": null,
+      "unique": false,
+      "reason": "정확 시도 확인"
+    },
+    {
+      "name": "claims_by_attempt",
+      "table": "effect_claims",
+      "columns": "attempt_id, released_at",
+      "where": null,
+      "unique": false,
+      "reason": "열린 보호 조회"
+    },
+    {
+      "name": "observations_by_goal",
+      "table": "observations",
+      "columns": "goal_id, attempt_id, id",
+      "where": null,
+      "unique": false,
+      "reason": "목표/시도 근거 조회"
+    },
+    {
+      "name": "records_by_account",
+      "table": "operation_records",
+      "columns": "account_id, occurred_at, id",
+      "where": null,
+      "unique": false,
+      "reason": "필요 사건 조회"
+    },
+    {
+      "name": "record_links_reverse",
+      "table": "record_links",
+      "columns": "related_record_id",
+      "where": null,
+      "unique": false,
+      "reason": "보호 참조 및 삭제 영향"
+    },
+    {
+      "name": "access_by_external_account",
+      "table": "access_contexts",
+      "columns": "external_account_id, blocked_at",
+      "where": null,
+      "unique": false,
+      "reason": "외부 계정 접근 종료 영향"
+    }
+  ],
+  "views": [
+    "lesson_copy_presence",
+    "applied_by_binding"
+  ],
+  "external_stores": [
+    {
+      "units": [
+        "A06",
+        "A07",
+        "A08"
+      ],
+      "location": "만료 가능한 인증/세션 저장소",
+      "rule": "세션·재인증 및 실제 철회 권위. 인증 비밀 원문은 일반 업무 DB 금지. PostgreSQL 별도 저장이 필요하면 실제 세션 복구/다중 인스턴스 요구 검증."
+    },
+    {
+      "units": [
+        "A12",
+        "P04",
+        "P06"
+      ],
+      "location": "격리 실행 환경",
+      "rule": "비밀 실물·원시 응답/DOM·실행기 자원. 필요한 정규 근거만 observations로 전달. 로컬 우선 및 승인 범위."
+    },
+    {
+      "units": [
+        "P02"
+      ],
+      "location": "versioned profile configuration",
+      "rule": "프로필 ref와 SHA256으로 고정. 규칙 원문 DB 중복 저장하지 않음. 가용성/실제 지원/HOLD 별도."
+    },
+    {
+      "units": [
+        "P03"
+      ],
+      "location": "준비 후보의 임시 저장소",
+      "rule": "검토 대기·재시작 요구 시 조건부 영속화 검토. 수락 후 고정 approved_values/goal_materials가 정본."
+    },
+    {
+      "units": [
+        "P05"
+      ],
+      "location": "실행기 자원 레지스트리",
+      "rule": "실제 격리/차단/폐기 상태의 권위. access_contexts와 attempts는 필요한 참조 및 확인 근거만. PG table 여부는 실제 런타임 복구/격리 검증 후."
+    },
+    {
+      "units": [
+        "F01"
+      ],
+      "location": "조건부 기능 미확정",
+      "rule": "의견 접수 실제 수집·보존 범위 확정 시 저장소 설계. 현재 물리 DDL 활성화 없음."
+    }
+  ],
+  "unit_location": [
+    {
+      "id": "A01",
+      "tables": [
+        "accounts"
+      ],
+      "external": []
+    },
+    {
+      "id": "A02",
+      "tables": [
+        "accounts"
+      ],
+      "external": []
+    },
+    {
+      "id": "A03",
+      "tables": [
+        "accounts"
+      ],
+      "external": []
+    },
+    {
+      "id": "A04",
+      "tables": [
+        "external_accounts"
+      ],
+      "external": []
+    },
+    {
+      "id": "A05",
+      "tables": [
+        "accounts"
+      ],
+      "external": []
+    },
+    {
+      "id": "A06",
+      "tables": [],
+      "external": [
+        "만료 가능한 인증/세션 저장소"
+      ]
+    },
+    {
+      "id": "A07",
+      "tables": [],
+      "external": [
+        "만료 가능한 인증/세션 저장소"
+      ]
+    },
+    {
+      "id": "A08",
+      "tables": [],
+      "external": [
+        "만료 가능한 인증/세션 저장소"
+      ]
+    },
+    {
+      "id": "A09",
+      "tables": [
+        "access_contexts"
+      ],
+      "external": []
+    },
+    {
+      "id": "A10",
+      "tables": [
+        "access_contexts"
+      ],
+      "external": []
+    },
+    {
+      "id": "A11",
+      "tables": [
+        "access_contexts"
+      ],
+      "external": []
+    },
+    {
+      "id": "A12",
+      "tables": [],
+      "external": [
+        "격리 실행 환경"
+      ]
+    },
+    {
+      "id": "A13",
+      "tables": [
+        "authority_grants"
+      ],
+      "external": []
+    },
+    {
+      "id": "A14",
+      "tables": [
+        "authority_grants"
+      ],
+      "external": []
+    },
+    {
+      "id": "A15",
+      "tables": [
+        "authority_grants"
+      ],
+      "external": []
+    },
+    {
+      "id": "L01",
+      "tables": [
+        "lessons"
+      ],
+      "external": []
+    },
+    {
+      "id": "L02",
+      "tables": [
+        "lesson_copies"
+      ],
+      "external": []
+    },
+    {
+      "id": "L03",
+      "tables": [
+        "lesson_copies"
+      ],
+      "external": []
+    },
+    {
+      "id": "L04",
+      "tables": [
+        "materials"
+      ],
+      "external": []
+    },
+    {
+      "id": "L05",
+      "tables": [
+        "copy_materials"
+      ],
+      "external": []
+    },
+    {
+      "id": "L06",
+      "tables": [
+        "listing_bindings"
+      ],
+      "external": []
+    },
+    {
+      "id": "L07",
+      "tables": [
+        "applied_facts"
+      ],
+      "external": []
+    },
+    {
+      "id": "T01",
+      "tables": [
+        "command_receipts"
+      ],
+      "external": []
+    },
+    {
+      "id": "T02",
+      "tables": [
+        "command_receipts"
+      ],
+      "external": []
+    },
+    {
+      "id": "T03",
+      "tables": [
+        "work_goals"
+      ],
+      "external": []
+    },
+    {
+      "id": "T04",
+      "tables": [
+        "work_goals",
+        "goal_materials"
+      ],
+      "external": []
+    },
+    {
+      "id": "T05",
+      "tables": [
+        "work_goals"
+      ],
+      "external": []
+    },
+    {
+      "id": "T06",
+      "tables": [
+        "work_attempts"
+      ],
+      "external": []
+    },
+    {
+      "id": "T07",
+      "tables": [
+        "effect_claims"
+      ],
+      "external": []
+    },
+    {
+      "id": "T08",
+      "tables": [
+        "observations",
+        "goal_evidence"
+      ],
+      "external": []
+    },
+    {
+      "id": "T09",
+      "tables": [
+        "work_goals",
+        "goal_evidence"
+      ],
+      "external": []
+    },
+    {
+      "id": "T10",
+      "tables": [
+        "work_goals"
+      ],
+      "external": []
+    },
+    {
+      "id": "T11",
+      "tables": [
+        "operation_records"
+      ],
+      "external": []
+    },
+    {
+      "id": "T12",
+      "tables": [
+        "record_links"
+      ],
+      "external": []
+    },
+    {
+      "id": "P01",
+      "tables": [
+        "platforms"
+      ],
+      "external": []
+    },
+    {
+      "id": "P02",
+      "tables": [],
+      "external": [
+        "versioned profile configuration"
+      ]
+    },
+    {
+      "id": "P03",
+      "tables": [],
+      "external": [
+        "준비 후보의 임시 저장소"
+      ]
+    },
+    {
+      "id": "P04",
+      "tables": [],
+      "external": [
+        "격리 실행 환경"
+      ]
+    },
+    {
+      "id": "P05",
+      "tables": [],
+      "external": [
+        "실행기 자원 레지스트리"
+      ]
+    },
+    {
+      "id": "P06",
+      "tables": [],
+      "external": [
+        "격리 실행 환경"
+      ]
+    },
+    {
+      "id": "F01",
+      "tables": [],
+      "external": [
+        "조건부 기능 미확정"
+      ]
+    }
+  ],
+  "jsonb_contracts": [
+    {
+      "field": "accounts.settings",
+      "rule": "허용 설정 키별 타입·기본/삭제 정책 미확정. 스키마 확정 전 임의 키 쓰기 금지. 객체 형태 외 DB 검증 없음.",
+      "level": "DB_SHAPE_ONLY_APPLICATION_CONTRACT_REQUIRED"
+    },
+    {
+      "field": "operation_records.payload",
+      "rule": "REQUEST/APPROVAL/START/END별 정확 operation 메타 스키마 및 필요한 대상/결정/종료 결과. 비밀 제외, 로그의 상태 제어 정본화 금지.",
+      "level": "DB_SHAPE_ONLY_APPLICATION_CONTRACT_REQUIRED"
+    },
+    {
+      "field": "lesson_copies.locations",
+      "rule": "배열: 장소 유형, 지역 코드/텍스트, 선택 주소, 공개 범위. 정확 주소 공개 승인 별도.",
+      "level": "DB_SHAPE_ONLY_APPLICATION_CONTRACT_REQUIRED"
+    },
+    {
+      "field": "lesson_copies.audience",
+      "rule": "객체: 목적·연령·수강 조건/설명. 플랫폼 선택 코드와 공통 의미의 정확 대응 필요.",
+      "level": "DB_SHAPE_ONLY_APPLICATION_CONTRACT_REQUIRED"
+    },
+    {
+      "field": "lesson_copies.offers",
+      "rule": "배열: 선택적 offer 이름, 정확 가격(amount_minor 정수 문자열·currency·basis), 회당 분, 횟수 및 기준 기간/전체, 세금/포함 조건. 누락 허용 DRAFT; LATEST 공통 필수값 미결. 가격/시간/횟수 묶음 안에서 의미 유지.",
+      "level": "DB_SHAPE_ONLY_APPLICATION_CONTRACT_REQUIRED"
+    },
+    {
+      "field": "lesson_copies.curriculum",
+      "rule": "배열: 순서 있는 단계(제목·설명·선택 역할별 자료 참조). 자료 ID는 copy_materials에 존재 검증; 순서 중복/범위 검증. 플랫폼의 절차와 수업 계획 구분.",
+      "level": "DB_SHAPE_ONLY_APPLICATION_CONTRACT_REQUIRED"
+    },
+    {
+      "field": "lesson_copies.instructor_details",
+      "rule": "객체: 유형별 이력·교육·공개 가능한 강사 정보; 증명 자료는 권리 및 정확 참조, 개인정보 최소화.",
+      "level": "DB_SHAPE_ONLY_APPLICATION_CONTRACT_REQUIRED"
+    },
+    {
+      "field": "lesson_copies.links",
+      "rule": "배열: URL·역할·lesson/profile 범위. 허용 URL/권리/공개 정책 검증.",
+      "level": "DB_SHAPE_ONLY_APPLICATION_CONTRACT_REQUIRED"
+    },
+    {
+      "field": "lesson_copies.platform_overrides",
+      "rule": "배열: platform_id/profile_ref/target_scope/values. 해당 고정 프로필의 정확 필드 schema 및 조건으로만 검증. 별개 범위 중복 및 지원 미확인 차단; 미지원 플랫폼 값을 임의 공통 값으로 간주 금지.",
+      "level": "DB_SHAPE_ONLY_APPLICATION_CONTRACT_REQUIRED"
+    },
+    {
+      "field": "authority_grants.scope",
+      "rule": "정확 종류별 조건: 주체·목적·대상·행동·환경·기간·준비값 참조/효과. immutable 조건; 결정과 실제 실행 구분.",
+      "level": "DB_SHAPE_ONLY_APPLICATION_CONTRACT_REQUIRED"
+    },
+    {
+      "field": "authority_grants.restrictions",
+      "rule": "배열: 정확 부분 범위, 종료/제한 사건 및 실제 근거. 현재 유효성은 계산. 과거 결정 수정 금지.",
+      "level": "DB_SHAPE_ONLY_APPLICATION_CONTRACT_REQUIRED"
+    },
+    {
+      "field": "access_contexts.scope",
+      "rule": "정확 외부 계정/환경·접근 범위. 실제 권한/환경 검증은 행만으로 보장 불가.",
+      "level": "DB_SHAPE_ONLY_APPLICATION_CONTRACT_REQUIRED"
+    },
+    {
+      "field": "access_contexts.lifecycle_facts",
+      "rule": "배열: 실제 보존/전달/복원/차단/폐기 사실 및 승인·자원 근거. 비밀 원문 제외. 세부 보존/전달 경로 HOLD.",
+      "level": "DB_SHAPE_ONLY_APPLICATION_CONTRACT_REQUIRED"
+    },
+    {
+      "field": "command_receipts.request_semantics",
+      "rule": "정규화 버전·정확 행동/대상·의미 값; raw secret 제외. JSONB 비교는 정규화된 의미 동일성에 한함, 구현 정규화 시험 필요.",
+      "level": "DB_SHAPE_ONLY_APPLICATION_CONTRACT_REQUIRED"
+    },
+    {
+      "field": "command_receipts.receipt",
+      "rule": "정확 당시에 확정된 결과·참조/오류, 현재 조회 결과와 구별. 결과 유실/불명 재실행 금지.",
+      "level": "DB_SHAPE_ONLY_APPLICATION_CONTRACT_REQUIRED"
+    },
+    {
+      "field": "work_goals.creation_context",
+      "rule": "정확 생성 의도/slot·대상 범위·공유 영향. 7플랫폼 의미 미결, 허용 활성 경로만.",
+      "level": "DB_SHAPE_ONLY_APPLICATION_CONTRACT_REQUIRED"
+    },
+    {
+      "field": "work_goals.approved_values",
+      "rule": "정확 검토된 적용값 및 기대 효과, 준비/승인 근거·고정 자료 role 참조. 고정 스냅샷 불변, 현재 copy와 별개. pinned profile 검사.",
+      "level": "DB_SHAPE_ONLY_APPLICATION_CONTRACT_REQUIRED"
+    },
+    {
+      "field": "work_goals.confirmed_effects",
+      "rule": "확인된 개별 효과, exact 목표/시도/근거 귀속. 배열의 빈 값은 판정 존재와 함께 해석.",
+      "level": "DB_SHAPE_ONLY_APPLICATION_CONTRACT_REQUIRED"
+    },
+    {
+      "field": "work_goals.possible_effects",
+      "rule": "발생 불명/가능 효과의 정확 범위 및 근거. 실행 종료로 자동 제거 금지.",
+      "level": "DB_SHAPE_ONLY_APPLICATION_CONTRACT_REQUIRED"
+    },
+    {
+      "field": "work_goals.verdict_issues",
+      "rule": "정확 문제·불명 사유/근거, 확인 효과와 독립.",
+      "level": "DB_SHAPE_ONLY_APPLICATION_CONTRACT_REQUIRED"
+    },
+    {
+      "field": "work_goals.reflection_detail",
+      "rule": "정확 반영 범위·확인/실패/불명 및 근거. 외부 판정 값을 변경하지 않음.",
+      "level": "DB_SHAPE_ONLY_APPLICATION_CONTRACT_REQUIRED"
+    },
+    {
+      "field": "work_attempts.report",
+      "rule": "정규 실행 보고/가능 효과/정확 귀속. raw DOM, cookies, OTP 등 금지.",
+      "level": "DB_SHAPE_ONLY_APPLICATION_CONTRACT_REQUIRED"
+    },
+    {
+      "field": "observations.target_context",
+      "rule": "정확 외부 계정/대상 identity 또는 생성 문맥·조회 범위. 최초 관계 전 관측 허용.",
+      "level": "DB_SHAPE_ONLY_APPLICATION_CONTRACT_REQUIRED"
+    },
+    {
+      "field": "observations.facts",
+      "rule": "확인/미확인 사실, 정확 출처 및 필드 범위. 현재 사실과 과거 효과 인과 구분.",
+      "level": "DB_SHAPE_ONLY_APPLICATION_CONTRACT_REQUIRED"
+    },
+    {
+      "field": "observations.order_basis",
+      "rule": "확인 가능한 순서/인과 근거 및 적용 범위. 없으면 비교 불명. 서버 도착시각으로 대체 금지.",
+      "level": "DB_SHAPE_ONLY_APPLICATION_CONTRACT_REQUIRED"
+    },
+    {
+      "field": "applied_facts.value",
+      "rule": "정확 fact_key와 해당 profile의 값 타입. SQL NULL=확인 부재만; JSON null은 실제 값 의미가 확인된 경우만.",
+      "level": "DB_SHAPE_ONLY_APPLICATION_CONTRACT_REQUIRED"
+    }
+  ],
+  "transaction_contracts": [
+    {
+      "id": "TX01",
+      "title": "명령 예약 및 내부 변경의 원자 확정",
+      "refs": [
+        "B01",
+        "K05"
+      ],
+      "tables": [
+        "command_receipts",
+        "accounts",
+        "lessons",
+        "lesson_copies",
+        "copy_materials",
+        "listing_bindings"
+      ],
+      "rule": "정확 scope/key를 잠그거나 unique insert. 의미 일치면 기존 receipt 반환. 신규 실제 내부 쓰기와 COMMITTED receipt를 하나의 PG transaction에서 확정; 예외 rollback. RESERVED/UNKNOWN 상태를 성공/새 실행으로 취급 금지. 사전 계정 주체·재전달 보존 정책 미결."
+    },
+    {
+      "id": "TX02",
+      "title": "지정 저장본 저장 및 종료 경합",
+      "refs": [
+        "D03",
+        "K09",
+        "K10"
+      ],
+      "tables": [
+        "accounts",
+        "lessons",
+        "lesson_copies",
+        "copy_materials"
+      ],
+      "rule": "일관된 account→lesson 잠금 순서 후보. ACTIVE와 정확 현재 copy token 및 필요 latest base를 다시 검사. 지정 본만 insert/update, 성공 변경마다 새 change_token. 최신 확정 공통 필수값 및 자료 제약 검증. DRAFT 제거의 FK cascade는 자료 참조만. 종료와 이후 쓰기 방지. DB CHECK만으로는 활성/토큰/다른 본 보존을 보장하지 않음."
+    },
+    {
+      "id": "TX03",
+      "title": "자료 참조 및 파기",
+      "refs": [
+        "B02",
+        "K09"
+      ],
+      "tables": [
+        "materials",
+        "copy_materials",
+        "goal_materials"
+      ],
+      "rule": "같은 레슨 FK 외에도 자료의 정확 불변 digest/blob, 실제 가용·권리 확인. 자료 row 잠금과 새 참조 차단을 통일. 보호 참조/열린 효과·보존 조건 없을 때만 실제 실물 파기 및 결과 확인. CASCADE로 실물 파기 금지."
+    },
+    {
+      "id": "TX04",
+      "title": "고정 목표 수락",
+      "refs": [
+        "K03",
+        "K05",
+        "K10"
+      ],
+      "tables": [
+        "authority_grants",
+        "work_goals",
+        "goal_materials",
+        "command_receipts"
+      ],
+      "rule": "정확 승인·준비값/자료·profile digest·현재 대상과 조건 확인. 해당 수락 입력 및 참조 원자 기록, 후속 T2 진행과 T3 판정에 의해 고정 입력 변경 금지. 단순 조회에 목표 강제 없음. DDL 열기준 immutable 보장 없음."
+    },
+    {
+      "id": "TX05",
+      "title": "효과 충돌 보호 및 실제 진입",
+      "refs": [
+        "B03",
+        "B04",
+        "K03",
+        "K04",
+        "K05"
+      ],
+      "tables": [
+        "external_accounts",
+        "work_goals",
+        "work_attempts",
+        "effect_claims",
+        "authority_grants",
+        "access_contexts"
+      ],
+      "rule": "정확 외부 identity 및 프로필의 실제 겹치는 효과 키 집합을 검증. 같은 effect key를 partial unique로 경쟁 보호. 여러 키는 정렬된 순서로 한 transaction에서 모두 확보; 하나라도 충돌하면 전체 실패. 실제 전송 전 POSSIBLE 근거를 durable 확정. claim과 전송은 별도. 외부 네트워크 전송과 PG commit은 원자적이지 않으며 권한 fencing/실제 overlap 키 생성 미입증 경로 HOLD."
+    },
+    {
+      "id": "TX06",
+      "title": "정확 관측 및 판정/반영 독립",
+      "refs": [
+        "B05",
+        "B06",
+        "K01",
+        "K02",
+        "K08",
+        "K11"
+      ],
+      "tables": [
+        "observations",
+        "goal_evidence",
+        "work_goals",
+        "listing_bindings",
+        "applied_facts"
+      ],
+      "rule": "T3 정확 시도/인과/근거 검증 및 필요한 보호 가능한 판정 확정. 검증된 확인 부분만 L2 전달. 최초 관계와 사실을 같은 L2 transaction으로 적용. 현재 레슨/관계 수명 및 기존 사실 순서 비교 잠금. 다른 관계/과거/불명 순서 차단. L2 commit 실패로 기존 외부 확인 판정 유실 금지. 현재 사실/과거 목표 효과 분리. 기록과 결과 전달 별도."
+    },
+    {
+      "id": "TX07",
+      "title": "정확 종료/권한/폐기",
+      "refs": [
+        "B07",
+        "B08",
+        "K04",
+        "K07",
+        "K09"
+      ],
+      "tables": [
+        "accounts",
+        "lessons",
+        "external_accounts",
+        "authority_grants",
+        "access_contexts",
+        "work_attempts",
+        "effect_claims"
+      ],
+      "rule": "현재 권한·범위 및 보호 영향 확인. 과거 결정/고정 입력 보존. 논리 종료와 실제 신규 효과 차단/폐기 구별. P3/P4 실제 경계 자율 차단; 미확인 통지/이미 전송 효과 별도. 실제 파기 정책과 새 참조 유입 차단 필요. 일반 작업 취소/롤백/재실행 없음."
+    },
+    {
+      "id": "TX08",
+      "title": "필요 실제 사건 기록",
+      "refs": [
+        "D06",
+        "D07",
+        "D08",
+        "D10",
+        "K05"
+      ],
+      "tables": [
+        "operation_records",
+        "record_links"
+      ],
+      "rule": "사건별 정확 실제 주체/operation/발생 사실·필수 참조 확인. END→정확 START 필수, 계정 전/후 scope 및 인과 참조 검사, 타인 사건 노출 금지. 불변 기록과 제어 정본 분리. DDL FK는 행 존재만 검사하며 정확 사건 의미 및 END 필수 START는 transaction 검사 필요."
+    }
+  ],
+  "known_limits": [
+    "PG14 실행 환경 없음: postgres/initdb/psql 및 psycopg 미설치. 실제 SQL parse/apply/CRUD/제약/트랜잭션 시험 미수행.",
+    "정적 검사는 작성한 메타데이터와 DDL 생성의 참조·타입·유일키·컬럼 의미 점검. PostgreSQL 엔진이 구문이나 제약을 수락한다는 증명 아님.",
+    "DDL은 PK/FK/CHECK/partial unique 및 조회 인덱스 후보. 정확 타입별 JSONB 내부 schema, 불변성, 권한, 활성 상태, effect 충돌 키 및 scope overlap, 관측 인과, 논리 종료/파기, END→START 실제 의미는 transaction/owner 계약 및 제품 검증 필요.",
+    "work_goals의 1개 MUTATE grant와 외부 계정/대상 공유 정책은 좁은 후보, 복합 승인이 필요한 목표는 지원 확대 전 재검토. 실제 플랫폼 7개 제약, 규칙/지원/PL02 및 공통 LATEST 필수값 미결.",
+    "A06~08, P03, P05의 별도 저장 위치/복구 보장 및 F01의 수집 범위 미결. 구조 변경 자체로 신규 기능이나 실제 실행 경로 활성화 금지."
+  ],
+  "validation": {
+    "checks": [
+      {
+        "id": "ALL_DATA_41_LOCATED",
+        "pass": true
+      },
+      {
+        "id": "TABLE_AND_COLUMN_UNIQUE",
+        "pass": true
+      },
+      {
+        "id": "ALL_FK_COLUMN_TYPES",
+        "pass": true
+      },
+      {
+        "id": "ALL_FK_UNIQUE_TARGET",
+        "pass": true
+      },
+      {
+        "id": "JSONB_EXPLICIT_REASON",
+        "pass": true
+      },
+      {
+        "id": "D03_TWO_PHYSICAL_PLUS_PROJECTION",
+        "pass": true
+      },
+      {
+        "id": "D04_NO_ACCOUNT_PROFILE",
+        "pass": true
+      },
+      {
+        "id": "D05_PLATFORM6",
+        "pass": true
+      },
+      {
+        "id": "D08_EVENT4",
+        "pass": true
+      },
+      {
+        "id": "D07_SEPARATE_COMMAND_CONTROL",
+        "pass": true
+      },
+      {
+        "id": "GLOBAL_EFFECT_IDENTITY_KEY",
+        "pass": true
+      },
+      {
+        "id": "FK_COPY_MATERIAL_SAME_LESSON",
+        "pass": true
+      },
+      {
+        "id": "APPLIED_OWNER_AND_ACCOUNT_FK",
+        "pass": true
+      },
+      {
+        "id": "NO_SECRET_COLUMNS",
+        "pass": true
+      },
+      {
+        "id": "GOAL_FIXED_REFERENCE",
+        "pass": true
+      },
+      {
+        "id": "DDL_SCOPE",
+        "pass": true
+      },
+      {
+        "id": "TABLE_UNIT_KNOWN",
+        "pass": true
+      },
+      {
+        "id": "INDEX_COLUMNS",
+        "pass": true
+      }
+    ],
+    "counts": {
+      "tables": 20,
+      "columns": 207,
+      "jsonb_columns": 26,
+      "foreign_keys": 44,
+      "indexes": 18,
+      "views": 2,
+      "data_units": 41,
+      "transaction_contracts": 8,
+      "static_pass": 18,
+      "static_total": 18
+    }
+  }
+}
