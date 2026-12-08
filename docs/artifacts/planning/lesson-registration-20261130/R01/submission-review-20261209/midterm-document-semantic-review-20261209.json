@@ -1,0 +1,248 @@
+{
+  "id": "MIDTERM-DOC-SEMANTIC-REVIEW-20261209",
+  "date": "2026-12-09",
+  "reviewed_revision": "69c4149b816a16b341c909d7f689e315dc70830a",
+  "sources": {
+    "design": "d74ad0d5958a45fcd6ac458e50f034d6aae2f956",
+    "implementation": "71679fc8a734244d146102be66772464cd0fd749",
+    "reflection": "8c56fd3ece55bd1413d5cf25d3d7d24712e10ee3",
+    "latest_writer_fix": "f76990ce24faabe260c0534ecc4dfd144093ecc0",
+    "instructor_guide_snapshot": "f6567fab4052a1b013c0b9c87a260f2010d447bf",
+    "reflection_ci": {
+      "run": 47014119000,
+      "job": 143939171622,
+      "actual_log_observed": "Ran 61 tests in 1.954s; OK",
+      "job_conclusion": "success",
+      "per_case_trace": false
+    }
+  },
+  "scope": {
+    "documents": [
+      "01-planning.md",
+      "02-wbs.md",
+      "03-api.md",
+      "04-db.md",
+      "05-single-agent.md",
+      "06-self-reflection.md"
+    ],
+    "excluded": [
+      "07~09 later deadlines",
+      "13-midterm-content.md separate presentation",
+      "new product/model/external execution",
+      "Drive/dashboard updates"
+    ],
+    "submission_cutoff": "2026-12-10"
+  },
+  "status": "REVISION_REQUIRED_NOT_RELEASE_READY",
+  "observed": {
+    "F_count": 29,
+    "numbered_external_delete_requirements": 0,
+    "wbs": {
+      "planned_rows": 20,
+      "chart_table_dates_match": 20,
+      "planned_tasks_over_3_days": 16,
+      "unassigned": 7,
+      "role_or_multiple_owner": 8,
+      "midterm_and_reflection_task_missing": true
+    },
+    "api": {
+      "route_rows": 40,
+      "both_request_response_types_named": 6,
+      "explicit_undefined_status": 21,
+      "legacy_unchanged_rows": 9
+    },
+    "db": {
+      "target_tables": 4,
+      "target_columns": 28,
+      "latest_existing_pg_regression": 367,
+      "physical_empty_copy_gap_open": true
+    },
+    "single_agent": {
+      "nodes": 7,
+      "edges": 11,
+      "graph_table_static_match": true,
+      "semantic_review_open": true
+    },
+    "reflection": {
+      "synthetic_test_methods": 6,
+      "aggregate_ci_tests": 61,
+      "paired_ab": 1,
+      "ready_A": 0,
+      "ready_B": 0,
+      "actual_model_calls": 0
+    }
+  },
+  "findings": [
+    {
+      "id": "PL01",
+      "doc": "01-planning.md",
+      "severity": "HIGH",
+      "kind": "의미·요구사항",
+      "evidence": "F01~29에 외부 등록물 삭제 동작 자체가 없음. F06에도 삭제 지원 여부가 빠지고 공통 기능은 내부 삭제/외부 삭제/연결 해제를 구별한다는 정책만 적음.",
+      "action": "7개 플랫폼 CRUD 요구와 기능 목록·수용 시험을 일치시키고 외부 삭제의 명시 승인, 영향, 결과 관측을 기존 정책에 연결. 기존 ID 체계 임의 변경 금지."
+    },
+    {
+      "id": "PL02",
+      "doc": "01-planning.md",
+      "severity": "HIGH",
+      "kind": "설계·구현 구분",
+      "evidence": "시스템 구성의 'AI는 ... 문안 후보 생성에 활용한다'는 실제 선택형 literal extractor의 근거 있는 사실 추출 범위보다 넓음. 신규 공개 PREPARE 계약 및 실모델 호출은 미연결.",
+      "action": "확인된 모의 정보 추출과 향후 의미 보존 변환/문안 생성 필요성을 분리. MVP 7개 플랫폼은 유지."
+    },
+    {
+      "id": "PL03",
+      "doc": "01-planning.md",
+      "severity": "MEDIUM",
+      "kind": "평가 의미",
+      "evidence": "F10의 기대 결과가 추가 정보 확보로 표현되나 현재 요청은 필요 항목 반환으로 끝나고 다음 요청에서 정보를 제공한다. 29개 기대 결과는 일부 시험 가능한 조건이 부족함. Must 핵심 기능과 하위 요구 매핑, 비교 시나리오별 시작/완료 경계도 불명확.",
+      "action": "대표 경로와 3개 핵심 기능·하위 요구·명시적 합격 조건을 연결. 질문 반환과 새 요청의 보완값을 구분; 목표 수치와 실측 분리."
+    },
+    {
+      "id": "WB01",
+      "doc": "02-wbs.md",
+      "severity": "HIGH",
+      "kind": "작업 단위·책임",
+      "evidence": "P01~20 표/간트 날짜는 20/20 일치하지만 16개 작업이 3일 초과, P08~13/P18 총 7개 미배정, 다른 8개도 역할 또는 복수 담당. 과거 A01~17은 확인 시점이지 실제 작업 기간이 아님.",
+      "action": "작업 산출물 기준으로 1~3일 수준 세분화, 단일 책임자/검토자/인계·추정 공수와 확인 시점 명시; 미확인 실적 기간과 배정은 추정 확정하지 않음."
+    },
+    {
+      "id": "WB02",
+      "doc": "02-wbs.md",
+      "severity": "HIGH",
+      "kind": "일정·마감",
+      "evidence": "12/04 자기 성찰 미제출 및 12/09 문서 갱신, 12/10 중간 발표의 준비·검수·시연 작업이 잔여 작업에 없음. P20 하나가 01/05 제출과 01/06 발표를 동시에 포괄.",
+      "action": "12/09~10 보완·검토·제출·시연 준비의 실제 작업과 마감 연결, 01/05·06 각각 산출물 완료 및 검토 기간 표시."
+    },
+    {
+      "id": "WB03",
+      "doc": "02-wbs.md",
+      "severity": "MEDIUM",
+      "kind": "의존·상태",
+      "evidence": "P04는 12/16 시작인데 active 표기, 실제 지원 탐침과 통합 착수를 혼동. P17 등의 별표 선행은 인터페이스 완료 기준·인력·핵심 경로 없음. 최신 구현 f76990ce/71679fc의 마지막 본 처리와 R1~R6 국소 시제품 순서 미반영.",
+      "action": "실적/지원 탐침/계획/진행 분리, 중간 인계·최종 완료 의존 구체화. R1~R6의 로컬 시제품과 전체 7개 MVP 계획 분리; 일정 및 인력은 팀 확인 전 계획안."
+    },
+    {
+      "id": "AP01",
+      "doc": "03-api.md",
+      "severity": "HIGH",
+      "kind": "명세 충분성",
+      "evidence": "40개 경로 중 요청·응답 타입을 모두 명시한 행은 6개, 상태 '미정' 21개, '기존 유지' 9개는 목록에 구체 wire를 제시하지 않음. Q21/24/26/32/37/38/39 별도 공개 연결 미확정. HTTP 성공/오류, 실제 OpenAPI 및 인증 조건 미확정.",
+      "action": "현재 검증한 v1 계약과 목표 v2 변경 사항을 분리하고, MVP의 실제 필요한 공개 경로별 입력·출력·필수 조건·상태 코드·실행 수명·실패 반환을 확정/참조. 미확정 API를 완료로 표현하지 않음."
+    },
+    {
+      "id": "AP02",
+      "doc": "03-api.md",
+      "severity": "HIGH",
+      "kind": "필수 조건 누락",
+      "evidence": "GoalCorrection의 answers와 inherit_fields를 각각 선택으로만 기재, 원래 anyOf 중 하나 이상 필수 조건 생략. 플랫폼 업무 표는 CreateGoal/UpdateGoal/DeleteGoal의 action 필수 필드 생략. Q30은 platform_id/action 필수인데 GET /v1/platforms의 query 연결 미정.",
+      "action": "정확 조건부 필수·분기·query 계약을 명시하고 전체 중첩 타입과 일치 검사. 불일치 예시를 추가."
+    },
+    {
+      "id": "AP03",
+      "doc": "03-api.md",
+      "severity": "HIGH",
+      "kind": "승인·수락 인과",
+      "evidence": "acceptance 경로를 '승인·수락 및 단일 실행권 확보'로 묶고 예시는 승인/수락 ID만 반환. writer 계약은 Q27의 APPROVE 요청 자체가 아니라 accepted=true인 ACCEPT_AUTH_DECISION END + PREPARE END + 실제 수락/별도 실행 claim을 구별. 복수 유형 목표 partition 및 단일 public acceptance ID 표현도 미확정.",
+      "action": "사용자 결정, 승인 수락 근거, 업무 수락, 실제 수행권·START, 외부 효과를 명확히 분리; 목표별 승인/수락/거부 및 조회 연결."
+    },
+    {
+      "id": "AP04",
+      "doc": "03-api.md",
+      "severity": "HIGH",
+      "kind": "실제 업무 준비",
+      "evidence": "대표 등록 순서의 저장이 DRAFT인지 LATEST인지 불명확. CP-10은 외부 변경의 정보 입력은 명시 확정 LATEST 및 고정 적용값에서만 허용. GoalList 복수 입력과 플랫폼별 concrete reviewed type은 2 mock create만 지원, 7개 전체 미완료.",
+      "action": "명시 확정 LATEST→PREPARE→정확 승인→수락→실행→독립 관측. 직접 입력·정보 없는 삭제/조회 등 예외 목표 분리. 7개 typed profile와 runtime guard는 별도 설계 검증."
+    },
+    {
+      "id": "DB01",
+      "doc": "04-db.md",
+      "severity": "HIGH",
+      "kind": "현재성",
+      "evidence": "6절의 마지막 편집본 삭제 후 활성 빈 행 결함은 과거 재현. 최신 f76990ce에서 기존 writer의 마지막 DRAFT 보존·만료 구현, PG14 367/367, F01/F03 2/2 보고. 다만 기존 DDL 직접 빈 행 삽입 허용·DB28 이관 미해결.",
+      "action": "과거 재현→writer 수정→남은 물리 제약/이관 차이를 구분하고 최신 근거 고정. 기존 제품 회귀와 신규 DB28 실제 제품 수용을 합산하지 않음."
+    },
+    {
+      "id": "DB02",
+      "doc": "04-db.md",
+      "severity": "HIGH",
+      "kind": "참조·기록 의미",
+      "evidence": "END의 단일 record_refs 원소와 unique index는 그 원소가 실제 동일 소유자 START임을 DB에서 보장하지 않는다. 문서는 서비스 검사라고 설명하나 dangling/self/duplicate/cross-owner 조건과 preaccount Q01/Q02 실패는 FK 없는 임시 문맥이라는 경계를 충분히 설명하지 않음.",
+      "action": "물리 제약 vs 서비스 트랜잭션 규칙, 계정 생성/로그인 전후 기록, 참조 검사와 실제 runtime 권한 검증을 명확히 구별."
+    },
+    {
+      "id": "DB03",
+      "doc": "04-db.md",
+      "severity": "MEDIUM",
+      "kind": "표현·계약 충분성",
+      "evidence": "4테이블·28컬럼과 DDL/기본 CRUD 결과는 근거 있음. platform.time_ranges 등 4개 예시의 보완값을 저장/관측으로 직접 표현할 타입 미확정; RLS/운영 역할, 세션 TTL, 백업·복원·삭제 정책 미정.",
+      "action": "물리 테이블 수를 늘리기 전에 7개 플랫폼별 필드의 읽기·쓰기·보존 경로와 매핑 확정; pgvector/Redis 미도입 근거 유지, 미확정 운영 검증 분리."
+    },
+    {
+      "id": "SA01",
+      "doc": "05-single-agent.md",
+      "severity": "HIGH",
+      "kind": "복수 목표 처리",
+      "evidence": "그래프와 설명은 한 준비 요청 전체가 return_ready 또는 return_issue 하나로 종료한다고 읽힘. 실제 Q28 GoalList는 복수, PreparationContinuation.items는 목표별 status 배열; 예: 크몽 READY + 탈잉 UNSUPPORTED 동시 존재 가능.",
+      "action": "그림의 처리 단위를 목표 하나로 제한하고 서버의 목표별 결과 집계와 한 PREPARE END 반환을 별도 명시. item goal_index의 정확 대응 및 누락/중복 검사."
+    },
+    {
+      "id": "SA02",
+      "doc": "05-single-agent.md",
+      "severity": "HIGH",
+      "kind": "전이·상태 데이터",
+      "evidence": "E04가 extract_candidates를 생략하고 verify_candidates로 가지만 State에 구조화된 입력이 검증 대상이 되는 구체 경로 미정. E03/E04의 혼합 입력 및 E08/E09에서 인증 미충족 등 배타 우선순위 미정. 11개 간선 일치와 종료 가능성은 의미적 배타성/완전성을 증명하지 못함.",
+      "action": "입력 선택/정규화 결과, 혼합 입력 조건, 오류·인증·미지원 우선순위, 목표별 정확 상태 변환을 정의. 기본 제품 extractor 항상 호출과 목표 조건부 호출 구별 유지."
+    },
+    {
+      "id": "SA03",
+      "doc": "05-single-agent.md",
+      "severity": "HIGH",
+      "kind": "결과 기록",
+      "evidence": "return_ready는 정확 검토 타입/basis 조립 후 종료하나 준비 결과의 기록 실패·불명 출구가 없음. 승인 계약은 실제 기록된 immutable PREPARE END를 참조한다.",
+      "action": "집계 및 내구적 PREPARE END 저장의 성공 이후만 준비 참조 반환; 저장 실패/불명은 READY로 승인 가능하게 노출하지 않는 정책 명시."
+    },
+    {
+      "id": "SA04",
+      "doc": "05-single-agent.md",
+      "severity": "MEDIUM",
+      "kind": "가이드 평가 범위",
+      "evidence": "실제 코드 함수 대응은 있으나 StateGraph/TypedDict/ReAct/checkpointer 구현 없음; 보정 루프는 미연결 별도 실험. 문서에는 명시되어 있으므로 허위 주장은 아님.",
+      "action": "독립 요청 기반 설계에서 필요한 AI 역할과 가이드의 구현 요구 간 차이를 설명하고 교육 평가 허용 여부 확인; 필요 없다고 임의 충족 처리하지 않음."
+    },
+    {
+      "id": "RF01",
+      "doc": "06-self-reflection.md",
+      "severity": "HIGH",
+      "kind": "판정 기준 의미",
+      "evidence": "E05 '보정 실패 시 안전하게 오류 반환'은 잘못된 보정의 초기 후보 복원(SC03)과 보정기 예외 시 PortFailure(SC06)를 합쳐 모호함. SC03은 삭제/값 변조만 검증; 인용 변조 전체 및 정상 무보정은 직접 시험 없음.",
+      "action": "잘못된 응답은 초기 후보 유지+준비 검증, 호출 예외는 오류로 구별. 각 기준을 실제 assertion에 매핑하고 정상 무보정/인용·잘못된 허용 필드 시험 추가 필요."
+    },
+    {
+      "id": "RF02",
+      "doc": "06-self-reflection.md",
+      "severity": "MEDIUM",
+      "kind": "원본·증거 정확성",
+      "evidence": "SC02 원본 표기는 180,000원이나 시험 코드 원문은 '첫 패키지 180000원'이고 quote도 180000원. 정확 부분문자열 확인을 강조하므로 원문과 표현값 혼동. CI 원시 로그에서 61건 OK는 직접 확인, 개별 6개 method 이름/추적은 출력되지 않음.",
+      "action": "원문·인용은 원문 그대로, 표시값은 별도. 실제 61건 aggregate와 코드 내 6 methods 대조라는 근거 수준 유지. 예외/결과별 raw trace는 미확보."
+    },
+    {
+      "id": "RF03",
+      "doc": "06-self-reflection.md",
+      "severity": "HIGH",
+      "kind": "평가 결과 충분성",
+      "evidence": "실제 모델 호출 0, 직접 A/B 1쌍, 최종 준비 A/B 0/1, 정상 단독·의미 오분류·실제 비용·시간 미검증. 6/6은 합성 기능시험 통과이지 AI 자기 성찰 효과가 아님.",
+      "action": "실제 모델 A/B 요구를 미충족으로 표시; 이번 합성 범위 제출 가능 여부 교육 기준 확인. 실제 모델 호출·제품 연결은 승인 없는 실행 금지. 추가 시험 없으면 잠정 결과서로만 분류."
+    }
+  ],
+  "review_order": [
+    "01 requirements and scope",
+    "02 tasks/owner/dependencies and midterm deliverables",
+    "03 public contract and exact request/approval/record boundaries",
+    "04 physical vs application and current evidence",
+    "05 per-goal graph and aggregate/persistence",
+    "06 assertion/evidence scope and assessment gap"
+  ],
+  "limitations": "Read-only semantic/static cross-review of submitted candidates and fixed sources. No new product tests, schema migration, paid/actual model call, formal instructor evaluation, rendered PDF, or live dashboard re-query. No body documents or product design modified; schedule and proposed changes not adopted.",
+  "content_modified": false,
+  "approved": false
+}
