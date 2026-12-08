@@ -100,3 +100,10 @@
 - 07 협업 설계: 단일 AI 기본 구조와 독립 의미 평가 비교 대안 분리. 08/09 권한·복구 경계 동기화.
 - [정합성 검증 기록](./agent-document-alignment-qa-20261209.json). 가이드의 실제 LangGraph/ReAct·다중 AI 실행·실제 모델 A/B 및 지정 PPT/PDF는 미완료. 문서 정비로 제품 정책·코드·공식 제출 상태를 변경하지 않음.
 - 후속 구현 f76990ce에서 마지막 편집본 삭제 후 레슨 만료 동작 보완과 기존 PG14 회귀 367/367이 보고되었다. 본 작업은 AI 관련 문서에 한정하며 기획/WBS/API/DB 최신성은 별도 재점검 대상이다.
+
+## 12/9 중간 발표 이전 제출 대상 문서 6종 보완
+
+- [20개 의미·논리 재검증 항목](https://github.com/ik-e/chaja-you/blob/e287cf4d77623dd5138f489efed993d4a9e3adb4/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/midterm-document-semantic-review-20261209.json)에 따라 01~06 문서와 WBS 세부 계획을 보완했다.
+- [교차 검증 및 잔여 조건](./midterm-document-remediation-qa-20261209.json). 24개 문서/참조 점검 통과는 문서 검사 결과이며 미정 공개 API, 새 설계의 전체 이관, 실제 AI와 교육 평가를 완료하지 않는다.
+- 182c0a5e: 기존 마지막 본 writer 보완 후 기존 copies 비어 있음 방지 migration 5/5 및 선택 회귀 통과. 신규 4테이블 전체 이관이 아니다.
+- 52개 WBS 담당·일정·공수는 제안; 인력 가용성, 실제 배정, 교육 가이드 수용, PDF 검수, 승인/제출은 미완료. 07~09 및 별도 발표자료 본문은 변경하지 않았다.
