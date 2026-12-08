@@ -4,7 +4,7 @@
   "kind": "plan",
   "date": "2026-12-09",
   "owner": "R01",
-  "status": "IN_PROGRESS",
+  "status": "COMPLETED_CANDIDATE",
   "purpose": "Finish a runnable local synthetic prototype by implementing only the remaining verified redesign deltas, validating the integrated path, and preparing a user-operated demo.",
   "supersedes": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/prototype-implementation-plan-v01.json",
   "authority": {
@@ -108,7 +108,7 @@
     {
       "id": "R5",
       "title": "Close browser review gaps and deliver the vertical MOCK flow",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED_CANDIDATE",
       "depends_on": [
         "R1",
         "R2",
@@ -119,24 +119,25 @@
         "Bind address scope and authorized image reference/digest to preparation, review, approval, execution, and readback; fail closed when unresolved.",
         "Exercise explicit synthetic rejection, lost response, unavailable/tampered readback, and exact single-effect assertions.",
         "Run the whole flow on PostgreSQL 14 and Chromium and provide one command for the user-operated local demo.",
-        "R4 vertical integration now passes in F3 through actual local UI, R03 PostgreSQL API/worker, R05 HostViewerRuntime, and local synthetic platform, including an app-server restart after durable acceptance and before worker dispatch. F02-specific cases and full user-operated demo remain open."
+        "R4 vertical integration passes in F3 through actual local UI, R03 PostgreSQL API/worker, R05 HostViewerRuntime, and local synthetic platform, including an app-server restart after durable acceptance and before worker dispatch.",
+        "F02 closes on the candidate: provider rewrites of region/image references fail closed; the screen displays the exact offline address/public-scope and synthetic asset ID/digest fingerprint as input-only under the unchanged closed v0.3 contract; info_digest binds answers plus complete prepared values; accepted frozen values, one synthetic effect, receipt and independent readback match online and offline. KM-T05/T06/T07/T07b/T07c/T07d passed 6/6 on PG14 + Chromium."
       ],
-      "exit": "The user can run the local app and observe the complete synthetic flow and its safe failure path on one exact candidate."
+      "exit": "PASS for candidate demo scope: user-operated Windows launcher starts the same-origin R02/R03/R05 MOCK stack on a dedicated loopback PostgreSQL 14 database; browser flows show exact reviewed inputs, approval binding, one synthetic effect/readback, and safe failure paths. Shared contract adoption and official product acceptance remain separate."
     },
     {
       "id": "R6",
       "title": "Verify extension seams and prepare evidence handoff",
-      "status": "NOT_STARTED",
+      "status": "COMPLETED_CANDIDATE",
       "depends_on": [
         "R5"
       ],
       "work": [
-        "Run compatibility probes for a second synthetic provider and platform adapter through the same narrow interfaces.",
-        "Verify two isolated browser contexts concurrently; define but do not implement a local-runtime adapter.",
-        "Run changed-module tests, full relevant regressions, schema checks, and browser demo tests against the exact candidate.",
-        "Update JSON evidence with changed functions, commands, environment, observed effects, limitations, and user demo steps; push only the R01 branch."
+        "PASS: OpenAI-compatible Responses provider exercised only through loopback HTTP; synthetic Soomgo adapter regression passes as a second platform; remote runtime suite verifies coexisting isolated browser session contexts.",
+        "No local-runtime adapter or remote browser fleet implemented; defer until a demonstrated need.",
+        "Changed R02 adapter, UI, PG14 HTTP, R05 remote/Kmong, second-platform, provider-stub, retained-auth F3 and F02 browser tests passed; schema/projection checks recorded against the candidate.",
+        "R01-F02-DEMO-READINESS-20261209-01 records commands, outputs, observed effects and boundaries. evidence/LOCAL-DEMO.md and evidence/local_demo.py provide the user-operated local run. Candidate branch only; not merged."
       ],
-      "exit": "A reproducible local MOCK demo, passing regressions, and a truthful evidence record are available; external actions remain NOT_RUN."
+      "exit": "PASS for candidate: reproducible local MOCK demo, passing scoped regressions, and linked evidence are available; real external actions remain NOT_RUN."
     }
   ],
   "validation_policy": {
@@ -152,9 +153,11 @@
     "No local agent runtime or browser-fleet scaling will be implemented without a demonstrated need."
   ],
   "result": {
-    "status": "IN_PROGRESS",
-    "current_step": "R5 (F02-specific full synthetic browser flow and demo readiness)",
-    "completed_candidate": "1c9f4a0e160e90d5b5a7fbd85382adb8120cff20",
-    "demo_ready": false
+    "status": "COMPLETED_CANDIDATE",
+    "current_step": "USER_DEMO_READY_ON_CANDIDATE",
+    "completed_candidate": "9da28418f2c25b065501896006378f870d91dba3",
+    "demo_ready": true,
+    "demo_instructions_ref": "product/lesson-registration/evidence/LOCAL-DEMO.md",
+    "evidence_ref": "product/lesson-registration/evidence/R01-F02-DEMO-READINESS-20261209.json"
   }
 }

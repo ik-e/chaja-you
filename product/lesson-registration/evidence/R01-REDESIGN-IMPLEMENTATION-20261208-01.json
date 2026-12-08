@@ -1,6 +1,6 @@
 {
   "id": "R01-LOCAL-REDESIGN-IMPLEMENTATION-20261208-01",
-  "status": "R1_DB28_MIGRATION_R2_PROVIDER_R3_CONTINUATION_R4_RETAINED_AUTH_PASS_R5_IN_PROGRESS",
+  "status": "R1_DB28_MIGRATION_R2_PROVIDER_R3_CONTINUATION_R4_RETAINED_AUTH_PASS_R5_R6_DEMO_READY_CANDIDATE",
   "purpose": "Implement only the verified delta from the existing product and exercise it in the local mock environment.",
   "follow_up_plan": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/prototype-implementation-plan-v02.json",
   "candidate_after_R1": "182c0a5eaed3c9b21fa47e333007907dad3dbf9a",
@@ -13,7 +13,7 @@
     "candidate_after_H0": "e339f65f834a4bf6cafd6c620b78ba4267401340",
     "candidate_after_baseline_and_e2e": "5e709ae155b9c83dc5fed25836f8fc678a1052db",
     "candidate_after_latest_probes": "2929dbd8f46071d2eb51f0396f26a0c8297c350f",
-    "implementation_candidate": "1c9f4a0e160e90d5b5a7fbd85382adb8120cff20"
+    "implementation_candidate": "9da28418f2c25b065501896006378f870d91dba3"
   },
   "environment": {
     "os": "Windows 11; core.autocrlf=true",
@@ -437,6 +437,28 @@
         "Existing test_exec/test_result cases cover claim race, no-send/UNKNOWN, and no redispatch after UNKNOWN; existing acceptance cases cover stale and mismatched approval rejection.",
         "Initial new test assumption about nested acceptance receipt was corrected to the actual top-level v1 response; no production API contract changed."
       ]
+    },
+    {
+      "working_change": "R5 F02 + R6 demo readiness",
+      "paths": [
+        "product/lesson-registration/src/lesson_registration/app/r02_adapter.py",
+        "product/lesson-registration/web/js/review-values.js",
+        "product/lesson-registration/tests/modules/app/postgres/test_r02_adapter.py",
+        "product/lesson-registration/tests/modules/app/e2e_kmong_scenarios.py",
+        "product/lesson-registration/evidence/run_kmong_scenarios_pg14.py",
+        "product/lesson-registration/evidence/local_demo.py",
+        "product/lesson-registration/evidence/LOCAL-DEMO.md",
+        "product/lesson-registration/evidence/R01-F02-DEMO-READINESS-20261209.json"
+      ],
+      "purpose": "Fail closed when provider rewrites address/image bindings; show exact address and authorized synthetic image identity in approval UI under the unchanged closed contract; provide a repeatable local user demo and PG14 browser runner.",
+      "verification": [
+        "PG14 R02 adapter 25/25; provider address/image mutation refused",
+        "Chromium KM-T05/T06/T07/T07b/T07c/T07d 6/6 PASS; exact offline/online frozen values and receipt, one effect each; safe rejection/UNKNOWN cases",
+        "F1/F3 browser 2/2 PASS",
+        "HTTP 12/12; web 18/18; R05 remote 37/37; R05 Kmong 64/64; second-platform Soomgo 6/6; OpenAI-compatible local HTTP stub PASS",
+        "Dedicated PG14 demo DB DDL/migration/check pass; local launcher /healthz ok and / returns 200; Ctrl+C cleanup"
+      ],
+      "commit": "9da28418f2c25b065501896006378f870d91dba3"
     }
   ],
   "remaining": [
@@ -463,7 +485,9 @@
     "R4_PG14_PRIVATE_LOCATOR_OWNER_CONSENT_REVOKE",
     "R4_F3_BROWSER_SERVER_RESTART_RETAINED_AUTH_WORKER_READBACK",
     "R4_F1_F3_BROWSER_REGRESSION_AFTER_RETENTION_UI",
-    "R4_DPAPI_EXPIRY_CORRUPTION_IDEMPOTENT_REVOKE_AND_UI_REVOCATION"
+    "R4_DPAPI_EXPIRY_CORRUPTION_IDEMPOTENT_REVOKE_AND_UI_REVOCATION",
+    "R5_F02_APPROVAL_BINDING_AND_SAFE_FAILURES",
+    "R6_LOCAL_DEMO_AND_EXTENSION_SEAMS"
   ],
   "verification_runs": [
     {
@@ -692,6 +716,24 @@
       "tests": 18,
       "observed": "Includes explicit synthetic retention consent/revoke client projections, blocked-state refresh after revoke, no private locator in public status, and continued prohibition on credential input fields.",
       "scope": "Local UI unit/shell regression."
+    },
+    {
+      "candidate": "9da28418f2c25b065501896006378f870d91dba3",
+      "evidence_ref": "product/lesson-registration/evidence/R01-F02-DEMO-READINESS-20261209.json",
+      "tests": {
+        "pg14_r02_adapter": "25/25 PASS; log SHA256 24ae06e132c3e135af8d1af86bf5e7966fbba4c339bc70a05ba9deabef1d71c1",
+        "f1_f3_browser": "2/2 PASS; log SHA256 181f0c7b115f14784e5208b8a2d71ce4a86d420ecb2816ebc239ef6d5dc89907",
+        "kmong_browser": "6/6 PASS; log SHA256 9f0e49656f12d7e7fefd3a071520e12db40952138b05752add74791c2a5441b4",
+        "r05_remote": "37/37 PASS",
+        "local_demo_launcher": "PASS; health 200 stack check; HTML 200",
+        "r04_soomgo": "6/6 PASS",
+        "pg14_http": "12/12 PASS; log SHA256 ca9effdb0c9696568ef431431531057207ed2b2ddc4ec1d161482fe7f0546bea",
+        "r05_kmong": "64/64 PASS",
+        "web": "18/18 PASS",
+        "openai_loopback_provider": "PASS; external OpenAI NOT_RUN"
+      },
+      "environment": "Windows 11; Python 3.12; PostgreSQL 14.25 loopback disposable; Chromium; synthetic site only",
+      "no_external_platform": "true"
     }
   ]
 }
