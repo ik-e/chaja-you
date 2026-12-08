@@ -1,0 +1,7135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "OpaqueRef": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "Text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "PlatformId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "NativeId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "Copy": {
+      "enum": [
+        "DRAFT",
+        "LATEST",
+        "APPLIED"
+      ]
+    },
+    "Decision": {
+      "enum": [
+        "APPROVE",
+        "DENY"
+      ]
+    },
+    "Outcome": {
+      "enum": [
+        "CONFIRMED",
+        "FAILED",
+        "NOT_REACHED",
+        "UNKNOWN"
+      ]
+    },
+    "ProfileAsset": {
+      "type": "object",
+      "properties": {
+        "asset_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "mime": {
+          "enum": [
+            "image/png",
+            "image/jpeg"
+          ]
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rights_confirmed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "asset_id",
+        "digest",
+        "mime",
+        "bytes",
+        "width",
+        "height",
+        "rights_confirmed"
+      ],
+      "additionalProperties": false
+    },
+    "Link": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "pattern": "^https?://[^\\s]+$"
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "url",
+        "role"
+      ],
+      "additionalProperties": false
+    },
+    "MaterialRef": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "role"
+      ],
+      "additionalProperties": false
+    },
+    "Location": {
+      "type": "object",
+      "properties": {
+        "region": {
+          "type": "string",
+          "minLength": 1
+        },
+        "address": {
+          "type": "string",
+          "minLength": 1
+        },
+        "public": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "region",
+        "public"
+      ],
+      "additionalProperties": false
+    },
+    "Credential": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "material_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MaterialRef"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "type",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "Package": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "minutes_per_session": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "session_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "count_basis": {
+          "enum": [
+            "PACKAGE",
+            "MONTH",
+            "TOTAL"
+          ]
+        },
+        "price": {
+          "type": "object",
+          "properties": {
+            "amount": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "currency": {
+              "enum": [
+                "KRW"
+              ]
+            },
+            "basis": {
+              "enum": [
+                "SESSION",
+                "HOUR",
+                "MONTH",
+                "PACKAGE"
+              ]
+            },
+            "tax_included": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "amount",
+            "currency",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "Profile": {
+      "type": "object",
+      "properties": {
+        "display_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "introduction": {
+          "type": "string"
+        },
+        "credentials": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Credential"
+          },
+          "minItems": 0
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Link"
+          },
+          "minItems": 0
+        },
+        "material_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MaterialRef"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Lesson": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "recruitment": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "delivery": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "ONLINE",
+              "OFFLINE",
+              "TRAVEL"
+            ]
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "locations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Location"
+          },
+          "minItems": 0
+        },
+        "audience": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "participants": {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "min",
+            "max"
+          ],
+          "additionalProperties": false
+        },
+        "packages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Package"
+          },
+          "minItems": 0
+        },
+        "price_conditions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "curriculum": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        },
+        "preparations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Link"
+          },
+          "minItems": 0
+        },
+        "material_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MaterialRef"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Content": {
+      "type": "object",
+      "properties": {
+        "profile": {
+          "$ref": "#/$defs/Profile"
+        },
+        "lesson": {
+          "$ref": "#/$defs/Lesson"
+        }
+      },
+      "required": [
+        "profile",
+        "lesson"
+      ],
+      "additionalProperties": false
+    },
+    "Settings": {
+      "type": "object",
+      "properties": {
+        "connections": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^PL0[1-7]$"
+          },
+          "additionalProperties": {
+            "enum": [
+              "LOCAL",
+              "REMOTE",
+              null
+            ]
+          }
+        }
+      },
+      "required": [
+        "connections"
+      ],
+      "additionalProperties": false
+    },
+    "ExternalTarget": {
+      "type": "object",
+      "properties": {
+        "platform_id": {
+          "$ref": "#/$defs/PlatformId"
+        },
+        "object_kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "external_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "platform_id",
+        "object_kind",
+        "external_id"
+      ],
+      "additionalProperties": false
+    },
+    "Binding": {
+      "type": "object",
+      "properties": {
+        "lesson_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "target": {
+          "$ref": "#/$defs/ExternalTarget"
+        }
+      },
+      "required": [
+        "lesson_id",
+        "target"
+      ],
+      "additionalProperties": false
+    },
+    "CreateGoal": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "enum": [
+            "CREATE"
+          ]
+        },
+        "platform_id": {
+          "$ref": "#/$defs/PlatformId"
+        },
+        "object_kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lesson_id": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "action",
+        "platform_id",
+        "object_kind",
+        "lesson_id"
+      ],
+      "additionalProperties": false
+    },
+    "UpdateGoal": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "enum": [
+            "UPDATE"
+          ]
+        },
+        "target": {
+          "$ref": "#/$defs/ExternalTarget"
+        },
+        "lesson_id": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "action",
+        "target"
+      ],
+      "additionalProperties": false
+    },
+    "DeleteGoal": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "enum": [
+            "DELETE"
+          ]
+        },
+        "target": {
+          "$ref": "#/$defs/ExternalTarget"
+        },
+        "lesson_id": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "action",
+        "target"
+      ],
+      "additionalProperties": false
+    },
+    "Goal": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/CreateGoal"
+        },
+        {
+          "$ref": "#/$defs/UpdateGoal"
+        },
+        {
+          "$ref": "#/$defs/DeleteGoal"
+        }
+      ]
+    },
+    "ApprovalItem": {
+      "type": "object",
+      "properties": {
+        "approval_record_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "item_index": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "approval_record_id",
+        "item_index"
+      ],
+      "additionalProperties": false
+    },
+    "GoalList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Goal"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "ExternalRead": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "LIST"
+              ]
+            },
+            "platform_id": {
+              "$ref": "#/$defs/PlatformId"
+            },
+            "object_kind": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "kind",
+            "platform_id",
+            "object_kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "ITEM"
+              ]
+            },
+            "target": {
+              "$ref": "#/$defs/ExternalTarget"
+            }
+          },
+          "required": [
+            "kind",
+            "target"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ImportSource": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "LESSON"
+              ]
+            },
+            "lesson_id": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "copy": {
+              "enum": [
+                "DRAFT",
+                "LATEST",
+                "APPLIED"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "lesson_id",
+            "copy"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "EXTERNAL"
+              ]
+            },
+            "target": {
+              "$ref": "#/$defs/ExternalTarget"
+            }
+          },
+          "required": [
+            "kind",
+            "target"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Error": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "field": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "Evidence": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "kind",
+        "ref"
+      ],
+      "additionalProperties": false
+    },
+    "Effect": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "outcome": {
+          "$ref": "#/$defs/Outcome"
+        },
+        "external_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "scope",
+        "outcome",
+        "evidence_refs"
+      ],
+      "additionalProperties": false
+    },
+    "ResultFrame": {
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "$ref": "#/$defs/Outcome"
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Error"
+          },
+          "minItems": 0
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Effect"
+          },
+          "minItems": 0
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "outcome",
+        "errors",
+        "effects",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "DecisionInput": {
+      "type": "object",
+      "properties": {
+        "condition_ref": {
+          "$ref": "#/$defs/OpaqueRef"
+        },
+        "decision": {
+          "$ref": "#/$defs/Decision"
+        }
+      },
+      "required": [
+        "condition_ref",
+        "decision"
+      ],
+      "additionalProperties": false
+    },
+    "Q01Input": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "Q02Input": {
+      "$ref": "#/$defs/DecisionInput"
+    },
+    "Q03Input": {
+      "type": "object",
+      "properties": {
+        "purpose": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "purpose"
+      ],
+      "additionalProperties": false
+    },
+    "Q04Input": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "Q05Input": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "Q06Input": false,
+    "Q07Input": {
+      "type": "object",
+      "properties": {
+        "platform_id": {
+          "$ref": "#/$defs/PlatformId"
+        }
+      },
+      "required": [
+        "platform_id"
+      ],
+      "additionalProperties": false
+    },
+    "Q08Input": {
+      "type": "object",
+      "properties": {
+        "platform_id": {
+          "$ref": "#/$defs/PlatformId"
+        }
+      },
+      "required": [
+        "platform_id"
+      ],
+      "additionalProperties": false
+    },
+    "Q09Input": {
+      "type": "object",
+      "properties": {
+        "confirm": {
+          "const": true
+        }
+      },
+      "required": [
+        "confirm"
+      ],
+      "additionalProperties": false
+    },
+    "Q10Input": {
+      "type": "object",
+      "properties": {
+        "content": {
+          "$ref": "#/$defs/Content"
+        }
+      },
+      "required": [
+        "content"
+      ],
+      "additionalProperties": false
+    },
+    "Q11Input": {
+      "type": "object",
+      "properties": {
+        "content": {
+          "$ref": "#/$defs/Content"
+        }
+      },
+      "required": [
+        "content"
+      ],
+      "additionalProperties": false
+    },
+    "Q12Input": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "Q13Input": {
+      "type": "object",
+      "properties": {
+        "lesson_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "copy": {
+          "$ref": "#/$defs/Copy"
+        }
+      },
+      "required": [
+        "lesson_id"
+      ],
+      "additionalProperties": false
+    },
+    "Q14Input": {
+      "type": "object",
+      "properties": {
+        "lesson_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "content": {
+          "$ref": "#/$defs/Content"
+        }
+      },
+      "required": [
+        "lesson_id",
+        "content"
+      ],
+      "additionalProperties": false
+    },
+    "Q15Input": {
+      "type": "object",
+      "properties": {
+        "lesson_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "content": {
+          "$ref": "#/$defs/Content"
+        }
+      },
+      "required": [
+        "lesson_id",
+        "content"
+      ],
+      "additionalProperties": false
+    },
+    "Q16Input": {
+      "$ref": "#/$defs/Binding"
+    },
+    "Q17Input": {
+      "$ref": "#/$defs/Binding"
+    },
+    "Q18Input": {
+      "$ref": "#/$defs/Binding"
+    },
+    "Q19Input": {
+      "type": "object",
+      "properties": {
+        "lesson_id": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "lesson_id"
+      ],
+      "additionalProperties": false
+    },
+    "Q20Input": {
+      "type": "object",
+      "properties": {
+        "lesson_id": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "lesson_id"
+      ],
+      "additionalProperties": false
+    },
+    "Q21Input": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/ImportSource"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "Q22Input": {
+      "type": "object",
+      "properties": {
+        "platform_id": {
+          "$ref": "#/$defs/PlatformId"
+        }
+      },
+      "required": [
+        "platform_id"
+      ],
+      "additionalProperties": false
+    },
+    "Q23Input": {
+      "type": "object",
+      "properties": {
+        "platform_id": {
+          "$ref": "#/$defs/PlatformId"
+        },
+        "approval_record_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "access_ref": {
+          "$ref": "#/$defs/OpaqueRef"
+        }
+      },
+      "required": [
+        "platform_id"
+      ],
+      "additionalProperties": false
+    },
+    "Q24Input": {
+      "$ref": "#/$defs/DecisionInput"
+    },
+    "Q25Input": {
+      "$ref": "#/$defs/DecisionInput"
+    },
+    "Q26Input": {
+      "$ref": "#/$defs/DecisionInput"
+    },
+    "Q27Input": {
+      "$ref": "#/$defs/DecisionInput"
+    },
+    "Q28Input": {
+      "type": "object",
+      "properties": {
+        "goals": {
+          "$ref": "#/$defs/GoalList"
+        }
+      },
+      "required": [
+        "goals"
+      ],
+      "additionalProperties": false
+    },
+    "Q29Input": {
+      "type": "object",
+      "properties": {
+        "preparation_ref": {
+          "$ref": "#/$defs/OpaqueRef"
+        },
+        "correction_ref": {
+          "$ref": "#/$defs/OpaqueRef"
+        }
+      },
+      "required": [
+        "preparation_ref",
+        "correction_ref"
+      ],
+      "additionalProperties": false
+    },
+    "Q30Input": {
+      "type": "object",
+      "properties": {
+        "platform_id": {
+          "$ref": "#/$defs/PlatformId"
+        },
+        "action": {
+          "enum": [
+            "READ",
+            "CREATE",
+            "UPDATE",
+            "DELETE"
+          ]
+        }
+      },
+      "required": [
+        "platform_id",
+        "action"
+      ],
+      "additionalProperties": false
+    },
+    "Q31Input": {
+      "$ref": "#/$defs/ExternalRead"
+    },
+    "Q32Input": {
+      "type": "object",
+      "properties": {
+        "original_start_id": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "original_start_id"
+      ],
+      "additionalProperties": false
+    },
+    "Q33Input": {
+      "type": "object",
+      "properties": {
+        "goals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreateGoal"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "approvals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ApprovalItem"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "goals"
+      ],
+      "additionalProperties": false
+    },
+    "Q34Input": {
+      "type": "object",
+      "properties": {
+        "goals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UpdateGoal"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "approvals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ApprovalItem"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "goals"
+      ],
+      "additionalProperties": false
+    },
+    "Q35Input": {
+      "type": "object",
+      "properties": {
+        "goals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DeleteGoal"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "approvals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ApprovalItem"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "goals"
+      ],
+      "additionalProperties": false
+    },
+    "Q36Input": {
+      "type": "object",
+      "properties": {
+        "record_id": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "record_id"
+      ],
+      "additionalProperties": false
+    },
+    "Q37Input": {
+      "type": "object",
+      "properties": {
+        "record_id": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "record_id"
+      ],
+      "additionalProperties": false
+    },
+    "Q38Input": {
+      "type": "object",
+      "properties": {
+        "original_record_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "next_request_ref": {
+          "$ref": "#/$defs/OpaqueRef"
+        }
+      },
+      "required": [
+        "original_record_id",
+        "next_request_ref"
+      ],
+      "additionalProperties": false
+    },
+    "Q39Input": false,
+    "P0_Id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "P0_Text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "P0_Digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "P0_AssetRef": {
+      "type": "object",
+      "properties": {
+        "asset_id": {
+          "$ref": "#/$defs/P0_Id"
+        },
+        "digest": {
+          "$ref": "#/$defs/P0_Digest"
+        },
+        "mime": {
+          "enum": [
+            "image/png",
+            "image/jpeg"
+          ]
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rights_confirmed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "asset_id",
+        "digest",
+        "mime",
+        "bytes",
+        "width",
+        "height",
+        "rights_confirmed"
+      ],
+      "additionalProperties": false
+    },
+    "P1_Id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "P1_Text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "P1_Digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "P1_AssetRef": {
+      "type": "object",
+      "properties": {
+        "asset_id": {
+          "$ref": "#/$defs/P1_Id"
+        },
+        "digest": {
+          "$ref": "#/$defs/P1_Digest"
+        },
+        "mime": {
+          "enum": [
+            "image/png",
+            "image/jpeg"
+          ]
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rights_confirmed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "asset_id",
+        "digest",
+        "mime",
+        "bytes",
+        "width",
+        "height",
+        "rights_confirmed"
+      ],
+      "additionalProperties": false
+    },
+    "P0_KmongRegion": {
+      "type": "object",
+      "properties": {
+        "region_key": {
+          "$ref": "#/$defs/P0_Id"
+        },
+        "district_key": {
+          "$ref": "#/$defs/P0_Id"
+        },
+        "detail_address": {
+          "$ref": "#/$defs/P0_Text"
+        },
+        "public_scope_confirmed": {
+          "const": true
+        }
+      },
+      "required": [
+        "region_key",
+        "district_key",
+        "detail_address",
+        "public_scope_confirmed"
+      ],
+      "additionalProperties": false
+    },
+    "P0_KmongPackage": {
+      "type": "object",
+      "properties": {
+        "tier": {
+          "enum": [
+            "STANDARD",
+            "DELUXE",
+            "PREMIUM"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "amount_vat_included_krw": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "work_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "revision_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "minutes_per_session": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "sessions": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "period": {
+          "$ref": "#/$defs/P0_Id"
+        }
+      },
+      "required": [
+        "tier",
+        "title",
+        "description",
+        "amount_vat_included_krw",
+        "work_days",
+        "revision_count",
+        "minutes_per_session",
+        "sessions",
+        "period"
+      ],
+      "additionalProperties": false
+    },
+    "P0_Values": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 30
+        },
+        "category_path": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/P0_Id"
+          },
+          "minItems": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 100,
+          "maxLength": 20000
+        },
+        "recruitment": {
+          "enum": [
+            "individual",
+            "group",
+            "corporate"
+          ]
+        },
+        "delivery": {
+          "enum": [
+            "offline",
+            "online"
+          ]
+        },
+        "region": {
+          "$ref": "#/$defs/P0_KmongRegion"
+        },
+        "main_images": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/P0_AssetRef"
+          },
+          "minItems": 1,
+          "maxItems": 4
+        },
+        "process": {
+          "type": "string",
+          "minLength": 50,
+          "maxLength": 20000
+        },
+        "preparation": {
+          "type": "string",
+          "minLength": 50,
+          "maxLength": 20000
+        },
+        "packages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/P0_KmongPackage"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "title",
+        "category_path",
+        "description",
+        "recruitment",
+        "delivery",
+        "main_images",
+        "process",
+        "preparation",
+        "packages"
+      ],
+      "additionalProperties": false
+    },
+    "P1_Values": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "const": "midi_mock"
+        },
+        "daw": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "consult",
+              "logic",
+              "cubase",
+              "ableton",
+              "fl",
+              "garageband"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "goals": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "hobby",
+              "entrance",
+              "production"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "keyboard": {
+          "enum": [
+            "yes",
+            "chords",
+            "no"
+          ]
+        },
+        "ages": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "under10",
+              "teens",
+              "20s",
+              "30s",
+              "40s",
+              "50plus"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "genders": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "male",
+              "female"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "format": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "individual",
+              "group",
+              "online",
+              "academy"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "location_mode": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "any",
+              "studio",
+              "travel",
+              "online"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "category",
+        "daw",
+        "goals",
+        "keyboard",
+        "ages",
+        "genders",
+        "format",
+        "location_mode"
+      ],
+      "additionalProperties": false
+    },
+    "MockReviewedGoal": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "goal": {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "enum": [
+                    "CREATE"
+                  ]
+                },
+                "platform_id": {
+                  "$ref": "#/$defs/PlatformId"
+                },
+                "object_kind": {
+                  "enum": [
+                    "service_listing"
+                  ]
+                },
+                "lesson_id": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "action",
+                "platform_id",
+                "object_kind",
+                "lesson_id"
+              ],
+              "additionalProperties": false
+            },
+            "profile_ref": {
+              "enum": [
+                "kmong.service_listing.mock.v2@d2269247135fda97295964b657c3154704de5049"
+              ]
+            },
+            "verified_external_account": {
+              "type": "string",
+              "minLength": 1
+            },
+            "creation_scope": {
+              "type": "string",
+              "minLength": 1
+            },
+            "values": {
+              "$ref": "#/$defs/P0_Values"
+            },
+            "material_ids": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            "expected_effect_scopes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "goal",
+            "profile_ref",
+            "verified_external_account",
+            "creation_scope",
+            "values",
+            "material_ids",
+            "expected_effect_scopes"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "goal": {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "enum": [
+                    "CREATE"
+                  ]
+                },
+                "platform_id": {
+                  "$ref": "#/$defs/PlatformId"
+                },
+                "object_kind": {
+                  "enum": [
+                    "service_configuration"
+                  ]
+                },
+                "lesson_id": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "action",
+                "platform_id",
+                "object_kind",
+                "lesson_id"
+              ],
+              "additionalProperties": false
+            },
+            "profile_ref": {
+              "enum": [
+                "soomgo.service_configuration.mock.v2@d2269247135fda97295964b657c3154704de5049"
+              ]
+            },
+            "verified_external_account": {
+              "type": "string",
+              "minLength": 1
+            },
+            "creation_scope": {
+              "type": "string",
+              "minLength": 1
+            },
+            "values": {
+              "$ref": "#/$defs/P1_Values"
+            },
+            "material_ids": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            "expected_effect_scopes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "goal",
+            "profile_ref",
+            "verified_external_account",
+            "creation_scope",
+            "values",
+            "material_ids",
+            "expected_effect_scopes"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "MutateApprovalRecord": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "MUTATE"
+              ]
+            },
+            "condition_ref": {
+              "$ref": "#/$defs/OpaqueRef"
+            },
+            "decision": {
+              "enum": [
+                "APPROVE"
+              ]
+            },
+            "reviewed_goals": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/MockReviewedGoal"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "kind",
+            "condition_ref",
+            "decision",
+            "reviewed_goals"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "MUTATE"
+              ]
+            },
+            "condition_ref": {
+              "$ref": "#/$defs/OpaqueRef"
+            },
+            "decision": {
+              "enum": [
+                "DENY"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "condition_ref",
+            "decision"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "AcceptanceInput": {
+      "type": "object",
+      "properties": {
+        "request_record_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "approved_items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ApprovalItem"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "request_record_id",
+        "approved_items"
+      ],
+      "additionalProperties": false
+    },
+    "AcceptedGoals": {
+      "type": "object",
+      "properties": {
+        "accepted_items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ApprovalItem"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "accepted_items"
+      ],
+      "additionalProperties": false
+    },
+    "ExecuteInput": {
+      "type": "object",
+      "properties": {
+        "acceptance_end_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "item_index": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "acceptance_end_id",
+        "item_index"
+      ],
+      "additionalProperties": false
+    },
+    "VerifyInput": {
+      "type": "object",
+      "properties": {
+        "original_start_id": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "original_start_id"
+      ],
+      "additionalProperties": false
+    },
+    "ReflectInput": {
+      "type": "object",
+      "properties": {
+        "observed_end_id": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "observed_end_id"
+      ],
+      "additionalProperties": false
+    },
+    "SaveReceipt": {
+      "type": "object",
+      "properties": {
+        "lesson_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "copy": {
+          "enum": [
+            "DRAFT",
+            "LATEST",
+            "APPLIED"
+          ]
+        },
+        "retired": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "lesson_id",
+        "copy",
+        "retired"
+      ],
+      "additionalProperties": false
+    },
+    "ConfirmedFact": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "profile.display_name"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "profile.introduction"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "profile.credentials"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Credential"
+                  },
+                  "minItems": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "profile.links"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Link"
+                  },
+                  "minItems": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "profile.material_refs"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/MaterialRef"
+                  },
+                  "minItems": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "lesson.title"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "lesson.description"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "lesson.summary"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "lesson.recruitment"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 0,
+                  "uniqueItems": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "lesson.delivery"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "ONLINE",
+                      "OFFLINE",
+                      "TRAVEL"
+                    ]
+                  },
+                  "minItems": 0,
+                  "uniqueItems": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "lesson.locations"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Location"
+                  },
+                  "minItems": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "lesson.audience"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 0,
+                  "uniqueItems": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "lesson.participants"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "min": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "max": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "min",
+                    "max"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "lesson.packages"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Package"
+                  },
+                  "minItems": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "lesson.price_conditions"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "lesson.curriculum"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "description": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "title"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "lesson.preparations"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "lesson.links"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Link"
+                  },
+                  "minItems": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "lesson.material_refs"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/MaterialRef"
+                  },
+                  "minItems": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.title"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 10,
+                  "maxLength": 30
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.category_path"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/P0_Id"
+                  },
+                  "minItems": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.description"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 100,
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.recruitment"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "individual",
+                    "group",
+                    "corporate"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.delivery"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "offline",
+                    "online"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.region"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/P0_KmongRegion"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.main_images"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/P0_AssetRef"
+                  },
+                  "minItems": 1,
+                  "maxItems": 4
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.process"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 50,
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.preparation"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 50,
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.packages"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/P0_KmongPackage"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.category"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "const": "midi_mock"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.daw"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "consult",
+                      "logic",
+                      "cubase",
+                      "ableton",
+                      "fl",
+                      "garageband"
+                    ]
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.goals"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "hobby",
+                      "entrance",
+                      "production"
+                    ]
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.keyboard"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "yes",
+                    "chords",
+                    "no"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.ages"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "under10",
+                      "teens",
+                      "20s",
+                      "30s",
+                      "40s",
+                      "50plus"
+                    ]
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.genders"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "male",
+                      "female"
+                    ]
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.format"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "individual",
+                      "group",
+                      "online",
+                      "academy"
+                    ]
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.location_mode"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "any",
+                      "studio",
+                      "travel",
+                      "online"
+                    ]
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "evidence_refs"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "SaveEnd": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "enum": [
+                "CONFIRMED"
+              ]
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            },
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              },
+              "minItems": 0
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Evidence"
+              },
+              "minItems": 0
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "receipt": {
+                  "$ref": "#/$defs/SaveReceipt"
+                }
+              },
+              "required": [
+                "receipt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "outcome",
+            "errors",
+            "effects",
+            "evidence",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "enum": [
+                "FAILED"
+              ]
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            },
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              },
+              "minItems": 0
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Evidence"
+              },
+              "minItems": 0
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "receipt": {
+                  "$ref": "#/$defs/SaveReceipt"
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "outcome",
+            "errors",
+            "effects",
+            "evidence",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "enum": [
+                "NOT_REACHED"
+              ]
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            },
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              },
+              "minItems": 0
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Evidence"
+              },
+              "minItems": 0
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "receipt": {
+                  "$ref": "#/$defs/SaveReceipt"
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "outcome",
+            "errors",
+            "effects",
+            "evidence",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "enum": [
+                "UNKNOWN"
+              ]
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            },
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              },
+              "minItems": 0
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Evidence"
+              },
+              "minItems": 0
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "receipt": {
+                  "$ref": "#/$defs/SaveReceipt"
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "outcome",
+            "errors",
+            "effects",
+            "evidence",
+            "data"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "AcceptanceEnd": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "enum": [
+                "CONFIRMED"
+              ]
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            },
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              },
+              "minItems": 0
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Evidence"
+              },
+              "minItems": 0
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "accepted": {
+                  "$ref": "#/$defs/AcceptedGoals"
+                }
+              },
+              "required": [
+                "accepted"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "outcome",
+            "errors",
+            "effects",
+            "evidence",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "enum": [
+                "FAILED"
+              ]
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            },
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              },
+              "minItems": 0
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Evidence"
+              },
+              "minItems": 0
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "accepted": {
+                  "$ref": "#/$defs/AcceptedGoals"
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "outcome",
+            "errors",
+            "effects",
+            "evidence",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "enum": [
+                "NOT_REACHED"
+              ]
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            },
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              },
+              "minItems": 0
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Evidence"
+              },
+              "minItems": 0
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "accepted": {
+                  "$ref": "#/$defs/AcceptedGoals"
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "outcome",
+            "errors",
+            "effects",
+            "evidence",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "enum": [
+                "UNKNOWN"
+              ]
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            },
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              },
+              "minItems": 0
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Evidence"
+              },
+              "minItems": 0
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "accepted": {
+                  "$ref": "#/$defs/AcceptedGoals"
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "outcome",
+            "errors",
+            "effects",
+            "evidence",
+            "data"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ExecutionEnd": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "enum": [
+                "CONFIRMED"
+              ]
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            },
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              },
+              "minItems": 0
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Evidence"
+              },
+              "minItems": 0
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "external_target_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "goal_kind": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "confirmed_facts": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/ConfirmedFact"
+                  },
+                  "minItems": 0
+                }
+              },
+              "required": [
+                "external_target_id",
+                "goal_kind"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "outcome",
+            "errors",
+            "effects",
+            "evidence",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "enum": [
+                "FAILED"
+              ]
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            },
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              },
+              "minItems": 0
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Evidence"
+              },
+              "minItems": 0
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "external_target_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "goal_kind": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "confirmed_facts": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/ConfirmedFact"
+                  },
+                  "minItems": 0
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "outcome",
+            "errors",
+            "effects",
+            "evidence",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "enum": [
+                "NOT_REACHED"
+              ]
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            },
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              },
+              "minItems": 0
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Evidence"
+              },
+              "minItems": 0
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "external_target_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "goal_kind": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "confirmed_facts": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/ConfirmedFact"
+                  },
+                  "minItems": 0
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "outcome",
+            "errors",
+            "effects",
+            "evidence",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "enum": [
+                "UNKNOWN"
+              ]
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            },
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              },
+              "minItems": 0
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Evidence"
+              },
+              "minItems": 0
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "external_target_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "goal_kind": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "confirmed_facts": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/ConfirmedFact"
+                  },
+                  "minItems": 0
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "outcome",
+            "errors",
+            "effects",
+            "evidence",
+            "data"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "VerificationEnd": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "enum": [
+                "CONFIRMED"
+              ]
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            },
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              },
+              "minItems": 0
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Evidence"
+              },
+              "minItems": 0
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "original_start_id": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "resolution": {
+                  "enum": [
+                    "CONFIRMED",
+                    "NO_EFFECT"
+                  ]
+                },
+                "external_target_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "confirmed_facts": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/ConfirmedFact"
+                  },
+                  "minItems": 0
+                }
+              },
+              "required": [
+                "original_start_id",
+                "resolution"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "outcome",
+            "errors",
+            "effects",
+            "evidence",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "enum": [
+                "FAILED"
+              ]
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            },
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              },
+              "minItems": 0
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Evidence"
+              },
+              "minItems": 0
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "original_start_id": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "resolution": {
+                  "enum": [
+                    "UNRESOLVED"
+                  ]
+                },
+                "external_target_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "confirmed_facts": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/ConfirmedFact"
+                  },
+                  "minItems": 0
+                }
+              },
+              "required": [
+                "original_start_id",
+                "resolution"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "outcome",
+            "errors",
+            "effects",
+            "evidence",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "enum": [
+                "NOT_REACHED"
+              ]
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            },
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              },
+              "minItems": 0
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Evidence"
+              },
+              "minItems": 0
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "original_start_id": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "resolution": {
+                  "enum": [
+                    "UNRESOLVED"
+                  ]
+                },
+                "external_target_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "confirmed_facts": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/ConfirmedFact"
+                  },
+                  "minItems": 0
+                }
+              },
+              "required": [
+                "original_start_id",
+                "resolution"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "outcome",
+            "errors",
+            "effects",
+            "evidence",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "enum": [
+                "UNKNOWN"
+              ]
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            },
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              },
+              "minItems": 0
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Evidence"
+              },
+              "minItems": 0
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "original_start_id": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "resolution": {
+                  "enum": [
+                    "UNRESOLVED"
+                  ]
+                },
+                "external_target_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "confirmed_facts": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/ConfirmedFact"
+                  },
+                  "minItems": 0
+                }
+              },
+              "required": [
+                "original_start_id",
+                "resolution"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "outcome",
+            "errors",
+            "effects",
+            "evidence",
+            "data"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ReflectionEnd": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "enum": [
+                "CONFIRMED"
+              ]
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            },
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              },
+              "minItems": 0
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Evidence"
+              },
+              "minItems": 0
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "source_end_id": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "lesson_id": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "source_end_id",
+                "lesson_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "outcome",
+            "errors",
+            "effects",
+            "evidence",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "enum": [
+                "FAILED"
+              ]
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            },
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              },
+              "minItems": 0
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Evidence"
+              },
+              "minItems": 0
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "source_end_id": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "lesson_id": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "source_end_id",
+                "lesson_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "outcome",
+            "errors",
+            "effects",
+            "evidence",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "enum": [
+                "NOT_REACHED"
+              ]
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            },
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              },
+              "minItems": 0
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Evidence"
+              },
+              "minItems": 0
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "source_end_id": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "lesson_id": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "source_end_id",
+                "lesson_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "outcome",
+            "errors",
+            "effects",
+            "evidence",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "enum": [
+                "UNKNOWN"
+              ]
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0
+            },
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              },
+              "minItems": 0
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Evidence"
+              },
+              "minItems": 0
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "source_end_id": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "lesson_id": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "source_end_id",
+                "lesson_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "outcome",
+            "errors",
+            "effects",
+            "evidence",
+            "data"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "RecordRefs": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "OperationEnvelope": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q01"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q01Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q02"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q02Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q03"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q03Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q04"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q04Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q05"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q05Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q07"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q07Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q08"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q08Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q09"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q09Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q10"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q10Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q11"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q11Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q12"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q12Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q13"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q13Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q14"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q14Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q15"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q15Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q16"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q16Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q17"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q17Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q18"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q18Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q19"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q19Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q20"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q20Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q21"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q21Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q22"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q22Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q23"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q23Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q24"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q24Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q25"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q25Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q26"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q26Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q27"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/MutateApprovalRecord"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q28"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q28Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q29"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q29Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q30"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q30Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q31"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q31Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q32"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q32Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q33"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q33Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q34"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q34Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q35"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q35Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q36"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q36Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q37"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q37Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "Q38"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Q38Input"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "SAVE_LESSON"
+              ]
+            },
+            "input": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "ACCEPT_EXTERNAL"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/AcceptanceInput"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "EXECUTE_EXTERNAL"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/ExecuteInput"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "VERIFY_EXTERNAL"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/VerifyInput"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "REFLECT_EXTERNAL"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/ReflectInput"
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "definition_id": {
+              "enum": [
+                "DELETE_DRAFT"
+              ]
+            },
+            "input": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "definition_id",
+            "input"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Material": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1
+        },
+        "filename": {
+          "type": "string",
+          "minLength": 1
+        },
+        "media_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "id",
+        "location",
+        "filename",
+        "media_type",
+        "size_bytes"
+      ],
+      "additionalProperties": false
+    },
+    "Materials": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Material"
+      },
+      "minItems": 0
+    },
+    "AppliedFact": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "profile.display_name"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "profile.introduction"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "profile.credentials"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Credential"
+                  },
+                  "minItems": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "profile.links"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Link"
+                  },
+                  "minItems": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "profile.material_refs"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/MaterialRef"
+                  },
+                  "minItems": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "lesson.title"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "lesson.description"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "lesson.summary"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "lesson.recruitment"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 0,
+                  "uniqueItems": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "lesson.delivery"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "ONLINE",
+                      "OFFLINE",
+                      "TRAVEL"
+                    ]
+                  },
+                  "minItems": 0,
+                  "uniqueItems": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "lesson.locations"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Location"
+                  },
+                  "minItems": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "lesson.audience"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 0,
+                  "uniqueItems": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "lesson.participants"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "min": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "max": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "min",
+                    "max"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "lesson.packages"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Package"
+                  },
+                  "minItems": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "lesson.price_conditions"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "lesson.curriculum"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "description": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "title"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "lesson.preparations"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "lesson.links"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Link"
+                  },
+                  "minItems": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "lesson.material_refs"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/MaterialRef"
+                  },
+                  "minItems": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.title"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 10,
+                  "maxLength": 30
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.category_path"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/P0_Id"
+                  },
+                  "minItems": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.description"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 100,
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.recruitment"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "individual",
+                    "group",
+                    "corporate"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.delivery"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "offline",
+                    "online"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.region"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/P0_KmongRegion"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.main_images"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/P0_AssetRef"
+                  },
+                  "minItems": 1,
+                  "maxItems": 4
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.process"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 50,
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.preparation"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 50,
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.packages"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/P0_KmongPackage"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.category"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "const": "midi_mock"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.daw"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "consult",
+                      "logic",
+                      "cubase",
+                      "ableton",
+                      "fl",
+                      "garageband"
+                    ]
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.goals"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "hobby",
+                      "entrance",
+                      "production"
+                    ]
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.keyboard"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "yes",
+                    "chords",
+                    "no"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.ages"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "under10",
+                      "teens",
+                      "20s",
+                      "30s",
+                      "40s",
+                      "50plus"
+                    ]
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.genders"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "male",
+                      "female"
+                    ]
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.format"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "individual",
+                      "group",
+                      "online",
+                      "academy"
+                    ]
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "enum": [
+                "values.location_mode"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "any",
+                      "studio",
+                      "travel",
+                      "online"
+                    ]
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field",
+            "value",
+            "observed_at",
+            "record_id"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Applied": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "platform_id": {
+            "$ref": "#/$defs/PlatformId"
+          },
+          "target": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "$ref": "#/$defs/Text"
+              },
+              "id": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          "record_id": {
+            "$ref": "#/$defs/Id"
+          },
+          "content": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/AppliedFact"
+                },
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "platform_id",
+          "target",
+          "record_id",
+          "content"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  }
+}

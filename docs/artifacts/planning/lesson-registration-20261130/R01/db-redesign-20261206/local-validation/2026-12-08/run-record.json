@@ -1,0 +1,398 @@
+{
+  "id": "R01-LOCAL-VALIDATION-20261208-01",
+  "status": "PARTIAL_WITH_COUNTEREXAMPLE",
+  "purpose": "실제 Windows 인증 저장소·브라우저 실행·PostgreSQL에서 독립 DB 재설계 후보와 handoff 계약을 synthetic-only 로컬 환경으로 검증",
+  "baseline": {
+    "repository": "https://github.com/ik-e/chaja-you",
+    "branch": "r01/db-redesign-20261206",
+    "commit": "7e7a57a3066c9ed149c8db5ee79a21172eb4ae68",
+    "handoff_zip_sha256": "93e7764723014f1e8425dab44201bf371bcd5e0dc0774e4aebf7f524b1ca9d20",
+    "handoff_manifest": "검증 완료: 30개 파일 중 누락 0, 크기/SHA 불일치 0, manifest 외 파일 0",
+    "remote_branch_fetch_before_publication": {
+      "ref": "origin/r01/db-redesign-20261206",
+      "commit": "7e7a57a3066c9ed149c8db5ee79a21172eb4ae68",
+      "relation": "equal to baseline; no remote-only commits at initial check"
+    }
+  },
+  "environment": {
+    "os": "Windows 11 10.0.26300",
+    "python": "3.12.10",
+    "postgresql": "14.25, server_version_num 140025, loopback 127.0.0.1:55432",
+    "psycopg": "3.2.10",
+    "playwright": "1.57.0",
+    "browser": "Google Chrome 158.0.8127.108",
+    "cryptography": "46.0.4",
+    "pywin32": "312",
+    "psutil": "7.2.2",
+    "jsonschema": "4.26.0",
+    "sqlite": "3.49.1",
+    "isolation": "별도 detached worktree, private venv, PostgreSQL test DB 및 validation workdir",
+    "external_accounts_or_effects": "none; 합성 쿠키/계정 식별자/로컬 synthetic site/mock driver only"
+  },
+  "candidates": [
+    {
+      "name": "handoff DB29 v07 + integrated DDL v04",
+      "json_schema_sha256": "3df2d9440d871312ab1908c722344b9a5af9c6a4878cbf7c320247a6c2c88abe",
+      "physical_ddl_sha256": "5f5aed03f51885cbb8b95dff29c1edd9bdaed519fa0af67a551492253d8d9a6a",
+      "result": "PostgreSQL probe 22/22 PASS; Windows v07 SQLite probe 39/39 PASS",
+      "scope": "4 tables/29 columns and tested physical/service invariants; not a proof of overall model sufficiency"
+    },
+    {
+      "name": "latest P03 B2 candidate: four core + commands + works",
+      "ddl": "db-four-core-schema-v01.sql",
+      "ddl_sha256": "f165b4e9cd90b333b90c67bf45a0999688f6036148cf84f8c46c023a1d9754be",
+      "result": "DDL applies on PostgreSQL 14.25; 6 base tables, accounts 13, platforms 6, lessons 13, operation_records 9, commands 12, works 30 columns",
+      "scope": "Minimal direct counterexample reproduced: INSERT lesson with DRAFT, LATEST, APPLIED all NULL succeeds; violates required minimum-one-copy condition"
+    }
+  ],
+  "tests": [
+    {
+      "name": "handoff archive manifest integrity",
+      "status": "PASS",
+      "kind": "local byte-level integrity",
+      "result": "30/30 original package files match size and SHA-256 after copying to reference/",
+      "command": "verified against reference/handoff-manifest.json"
+    },
+    {
+      "name": "browser/auth/db handoff suite",
+      "status": "PASS",
+      "kind": "actual Chrome 158 with synthetic data",
+      "result": "46/46 test_runtime; rerun from packaged handoff source",
+      "command": "python -m unittest -v test_runtime"
+    },
+    {
+      "name": "auth store + DB binding handoff suite",
+      "status": "PASS",
+      "kind": "synthetic/AES fixtures; not DPAPI evidence",
+      "result": "50/50; rerun from packaged handoff source",
+      "command": "python -m unittest -v test_auth_store test_db_binding"
+    },
+    {
+      "name": "v07 reference regression",
+      "status": "PASS",
+      "kind": "SQLite 3.49.1 reference probe",
+      "result": "39/39; final packaged-source rerun has failures=[]",
+      "command": "python db29_reference/final_probe.py 1"
+    },
+    {
+      "name": "legacy PostgreSQL handoff probe",
+      "status": "PASS_WITH_LIMIT",
+      "kind": "actual PostgreSQL 14.25",
+      "result": "15/15 against legacy v04-era contract; not v07 integration",
+      "command": "DB29_TEST_DSN=<disposable local db29_test*> python pg_transaction_probe.py"
+    },
+    {
+      "name": "v07 PostgreSQL integration probe",
+      "status": "PASS",
+      "kind": "actual PostgreSQL 14.25 plus v07 JSON Schema validator",
+      "result": "22/22; packaged probe rerun; disposable schema cleaned",
+      "command": "python pg_v07_probe.py <DSN> <db29-integrated-schema-v04.sql> <db29-review-schema-v07.json> <output.json>"
+    },
+    {
+      "name": "Windows DPAPI direct",
+      "status": "PASS",
+      "kind": "actual Windows DPAPI CurrentUser",
+      "result": "9/9 encryption/decryption, entropy/tamper rejection, FileStore reopen/tamper, file deletion"
+    },
+    {
+      "name": "DPAPI + DB lifecycle binding",
+      "status": "PASS",
+      "kind": "actual Windows DPAPI plus isolated SQLite lifecycle",
+      "result": "11/11 save/START/rollback/reload/revocation/ACL"
+    },
+    {
+      "name": "other Windows user isolation",
+      "status": "NOT_RUN",
+      "kind": "real second OS principal",
+      "result": "No second Windows user process/account provisioned"
+    },
+    {
+      "name": "executor force termination",
+      "status": "PASS",
+      "kind": "actual worker process termination with real Chrome child processes",
+      "result": "No surviving descendants; profile directory remained after kill and was explicitly cleaned"
+    },
+    {
+      "name": "DPAPI/browser/local-site/mock-effect integration",
+      "status": "PASS",
+      "kind": "actual DPAPI + Chromium + loopback synthetic site + mock driver",
+      "result": "2/2; END commit failure gives UNKNOWN and retry is blocked"
+    },
+    {
+      "name": "latest B2 candidate PostgreSQL installation and counterexample",
+      "status": "FAIL_REQUIREMENT_COUNTEREXAMPLE",
+      "kind": "actual PostgreSQL 14.25",
+      "result": "Candidate DDL applied; an all-null lesson was accepted"
+    },
+    {
+      "name": "isolated minimum-one-copy CHECK trial",
+      "status": "PASS",
+      "kind": "actual PostgreSQL 14.25 temporary test database only",
+      "result": "CHECK rejected all-null lesson and accepted a synthetic one-copy row; candidate DDL file was unchanged"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F01",
+      "classification": "candidate physical DDL",
+      "evidence": "db-four-core-schema-v01.sql has no CHECK enforcing at least one of draft_content/latest_content/applied; actual PostgreSQL accepted all-NULL row",
+      "reproduction": "Apply candidate DDL in fresh PostgreSQL 14 database; INSERT INTO accounts(identity_issuer,identity_subject) VALUES ('synthetic:test','empty-copy-counterexample'); INSERT INTO lessons(account_id) VALUES (1);",
+      "impact": "Latest B2 candidate does not currently meet the user-required minimum-one-copy invariant",
+      "recommended_decision": "A test-only CHECK with (draft_content IS NOT NULL OR latest_content IS NOT NULL OR applied IS NOT NULL) blocked the counterexample while accepting one present copy, without adding a table or column. R01 should decide whether to incorporate the physical constraint or establish and enforce the equivalent service invariant with restricted writes."
+    },
+    {
+      "id": "F02",
+      "classification": "service transaction/authorization boundary",
+      "evidence": "v07 raw SQL can create dangling or foreign record_refs; probe service guard rejects missing/cross-owner refs",
+      "impact": "Keep writer permissions and owner/cause validation in the service transaction boundary"
+    },
+    {
+      "id": "F03",
+      "classification": "deployment provisioning",
+      "evidence": "runtime append-only behavior passed only after probe provisioned a limited role; candidate SQL does not create/provision it",
+      "impact": "Deployment must create/use the runtime role and avoid owner credentials"
+    },
+    {
+      "id": "F04",
+      "classification": "Windows access control",
+      "evidence": "DPAPI and file ACL passed same-user, tamper and revocation paths; FileStore does not provision its root ACL",
+      "impact": "배포 시 제한 ACL을 명시적으로 설치해야 한다. 파일 삭제 시험은 경로에서 사라짐을 확인했으며 물리 매체에서 복구 불가함을 입증하지 않는다. 다른 OS 사용자 거부도 직접 시험하지 않음"
+    }
+  ],
+  "changes": {
+    "candidate_ddl_or_team_contract": "none; all existing design and shared contract files unchanged",
+    "validation_harness": "Added standalone probes in probes/ and copied the original handoff reference tests into reference/ byte-for-byte as verified by the 30-entry manifest",
+    "documentation": "Added local-validation/2026-12-08/README.md, pinned Windows requirements, run record and evidence; existing design proposal not amended",
+    "test_iteration_note": "See failed_attempts for every material harness/setup failure and its final correction. These did not change product/design files."
+  },
+  "limitations": [
+    "No actual external platform authentication, registration, modification or deletion; no AWS resources",
+    "Second Windows user denial NOT_RUN",
+    "Candidate B2 semantic service contract and all failure/lock/fencing paths not exhaustively validated on PostgreSQL",
+    "The v07 PostgreSQL probe is specific to handoff DB29 and cannot be attributed to the later B2 candidate",
+    "Candidate selection/minimality across 4/6/9/20 tables is not resolved",
+    "No design adoption or production-readiness claim",
+    "FileStore 파일 삭제는 파일 경로 제거 확인이며 디스크 포렌식 수준의 복구 불가능한 secure erase는 검증하지 않음"
+  ],
+  "evidence": [
+    {
+      "path": "evidence/pg-four-core-counterexample.txt",
+      "bytes": 126,
+      "sha256": "9ff254e9b32c8690dbfbd572278facbcd676646f35cb641fb4452a51c92022b0"
+    },
+    {
+      "path": "evidence/pg-four-core-final-probe.txt",
+      "bytes": 305,
+      "sha256": "673962160472e4deebe40cbcc96de68d1174911c9643b0f343d69145cd022bf7"
+    },
+    {
+      "path": "evidence/pg-four-core-min-copy-fix-probe.txt",
+      "bytes": 169,
+      "sha256": "a312d9e47f5891e8e81632f7a468e4736061921a97999f94f6d6d23c617991d2"
+    },
+    {
+      "path": "evidence/pg-v04-transaction-packaged.txt",
+      "bytes": 1390,
+      "sha256": "838dd884dbe1a887cc4758ed5b643c81d0dde8939c14ae3d5214f256a8520c33"
+    },
+    {
+      "path": "evidence/pg-v04-transaction-probe.txt",
+      "bytes": 1390,
+      "sha256": "838dd884dbe1a887cc4758ed5b643c81d0dde8939c14ae3d5214f256a8520c33"
+    },
+    {
+      "path": "evidence/pg-v07-probe-final.json",
+      "bytes": 2913,
+      "sha256": "e685efeaa7f5aeebc3358080891050f7fa096061d8e3c39df0109d2bb79ff3ce"
+    },
+    {
+      "path": "evidence/pg-v07-probe-final.txt",
+      "bytes": 2915,
+      "sha256": "4d7bb1b5aed42acd4c044bb2d095428cc5a015443d9ce25638c17b20967f9e1a"
+    },
+    {
+      "path": "evidence/pg-v07-probe-packaged.json",
+      "bytes": 2913,
+      "sha256": "e685efeaa7f5aeebc3358080891050f7fa096061d8e3c39df0109d2bb79ff3ce"
+    },
+    {
+      "path": "evidence/pg-v07-probe-packaged.txt",
+      "bytes": 2915,
+      "sha256": "4d7bb1b5aed42acd4c044bb2d095428cc5a015443d9ce25638c17b20967f9e1a"
+    },
+    {
+      "path": "evidence/project-docs-blocker.txt",
+      "bytes": 279,
+      "sha256": "7f2603c3a74aadc07d7ff649dac6fd5e9b6142bafac3b9e1aa9de2b1899c4036"
+    },
+    {
+      "path": "evidence/windows-auth-store-binding-1.txt",
+      "bytes": 4192,
+      "sha256": "6b9e773bf5a554bc17f6835487ba2adb9dd02533fd85d172080db90a1ab95641"
+    },
+    {
+      "path": "evidence/windows-auth-store-binding-packaged.txt",
+      "bytes": 4192,
+      "sha256": "2da509adef56eaa5c9ef7b536587dc965bd07cb9040101657ad64332d80403ee"
+    },
+    {
+      "path": "evidence/windows-dpapi-db-binding-packaged.txt",
+      "bytes": 2182,
+      "sha256": "a99651455a679aacbca8a4189e140f627ea79d431f0c6fb8de0c4d31d000154d"
+    },
+    {
+      "path": "evidence/windows-dpapi-db-binding-rerun-2.txt",
+      "bytes": 2182,
+      "sha256": "2075d5325087f32fe709e46a051f2649e80342dc67074ba33bb0290b2adb6a67"
+    },
+    {
+      "path": "evidence/windows-dpapi-probe-packaged.txt",
+      "bytes": 1506,
+      "sha256": "97f205cc0ad2fb4538a9b045d84aeb02334b67c97292539572459643e99d7516"
+    },
+    {
+      "path": "evidence/windows-dpapi-probe.txt",
+      "bytes": 1506,
+      "sha256": "97f205cc0ad2fb4538a9b045d84aeb02334b67c97292539572459643e99d7516"
+    },
+    {
+      "path": "evidence/windows-dpapi-runtime-integration-final.txt",
+      "bytes": 414,
+      "sha256": "9d1c1a56703a36d45326d7a680810064c74f5a0985a8a55e05301ddc25fa28e6"
+    },
+    {
+      "path": "evidence/windows-dpapi-runtime-integration-packaged.txt",
+      "bytes": 674,
+      "sha256": "f45dba3f59348e6892975740aa5fe68bf089a1eadc3839114e853c51fff60414"
+    },
+    {
+      "path": "evidence/windows-executor-crash-probe-packaged.txt",
+      "bytes": 1741,
+      "sha256": "a89fc57ec691fb9f561a4904b2665b71fba10748ca8c4148034a3390aaa4eef7"
+    },
+    {
+      "path": "evidence/windows-executor-crash-probe-rerun-1.txt",
+      "bytes": 1323,
+      "sha256": "2197c8d0cc45008c10c88cf8b90b540a7a858c6141cc0b7f1cbd36a7671c5151"
+    },
+    {
+      "path": "evidence/windows-executor-crash-probe.json",
+      "bytes": 1321,
+      "sha256": "2eac9d3f7bc435981d38281fb14f5cede241ae94bd0489af827725ecba81ddeb"
+    },
+    {
+      "path": "evidence/windows-test-runtime-1.txt",
+      "bytes": 4878,
+      "sha256": "a4e579d24e803d884f8813d52f02fd568600cb70197f58eb7890f9c22f88ee42"
+    },
+    {
+      "path": "evidence/windows-test-runtime-packaged.txt",
+      "bytes": 4878,
+      "sha256": "fb5a6402bd9cbde1fea90ee2858da10d997b57f9500b7e62d6370e8269f0cac1"
+    },
+    {
+      "path": "evidence/windows-v07-final-probe.txt",
+      "bytes": 3417,
+      "sha256": "46f5c17f81c8d92ffc8b1e8b955618f68625017dfc4dc3932d641833a2bb9020"
+    },
+    {
+      "path": "evidence/windows-v07-packaged-recheck.txt",
+      "bytes": 3417,
+      "sha256": "46f5c17f81c8d92ffc8b1e8b955618f68625017dfc4dc3932d641833a2bb9020"
+    }
+  ],
+  "schema_version": 1,
+  "date": "2026-12-08",
+  "kind": "document",
+  "documentation_projection": {
+    "generation_command": "uv run --no-project python tools/project_docs.py",
+    "check_command": "python tools/project_docs.py --check",
+    "status": "BLOCKED_BY_PREEXISTING_SOURCE_FORMAT_ERROR",
+    "error": "a6-bounded-counterexample-review-v01.json in the baseline branch lacks required schema_version; existing record left untouched",
+    "evidence_path": "evidence/project-docs-blocker.txt"
+  },
+  "failed_attempts": [
+    {
+      "attempt": "Initial PostgreSQL v07 service fixture omitted required lesson_id for Q14 save",
+      "classification": "probe fixture error",
+      "resolution": "Added lesson_id to synthetic fixture; final packaged probe passed 22/22"
+    },
+    {
+      "attempt": "Initial replay assertion selected the wrong request row",
+      "classification": "probe query/assertion error",
+      "resolution": "Selected request by its idempotency key and reran; final result passed"
+    },
+    {
+      "attempt": "Temporary PostgreSQL runtime role cleanup was attempted while dependent objects remained",
+      "classification": "probe teardown error",
+      "resolution": "Dropped probe schema/dependencies before role cleanup; final permission checks passed"
+    },
+    {
+      "attempt": "Windows ACL test treated a CREATOR OWNER RIGHTS ACE as a separate unexpected principal",
+      "classification": "Windows ACE interpretation in test harness",
+      "resolution": "Validated the actual owner SID and accepted the Windows ACE; final DPAPI/DB suite passed 11/11"
+    },
+    {
+      "attempt": "Broad unittest selection inherited unrelated runtime integration tests with different verifier semantics",
+      "classification": "test selection error",
+      "resolution": "Restricted loader to the two intended integration cases; final targeted run passed 2/2"
+    },
+    {
+      "attempt": "First test-only CHECK addition encountered the previously inserted all-null counterexample; second one-copy fixture used an incomplete composite constructor",
+      "classification": "isolated probe setup errors",
+      "resolution": "Cleared only test fixture row and used a synthetic APPLIED JSON fixture; final probe showed reject-all-null and accept-one-copy"
+    },
+    {
+      "attempt": "Documentation projection and --check stopped at an existing source JSON missing required schema_version",
+      "classification": "pre-existing repository source format blocker",
+      "resolution": "Left the existing candidate untouched; output is in evidence/project-docs-blocker.txt; projection remains blocked"
+    }
+  ],
+  "reproduction_code": [
+    {
+      "path": "probes/browser_worker.py",
+      "bytes": 742,
+      "sha256": "ee4a7d1d586eaab08094784624d6f9b011bdb09a6d688f69a38013644ad185a7"
+    },
+    {
+      "path": "probes/dpapi_db_binding_tests.py",
+      "bytes": 3653,
+      "sha256": "a5eb1d77fc778600f088be303b0b5c2c9dcc5ab56541642d381a498ec385ec8e"
+    },
+    {
+      "path": "probes/dpapi_probe.py",
+      "bytes": 3405,
+      "sha256": "576008dc48230c3bc2943ff0a60e039b678fe1758d0228a8bf80ebf3038118a4"
+    },
+    {
+      "path": "probes/dpapi_runtime_integration.py",
+      "bytes": 5358,
+      "sha256": "916af8c1b48cb3a038119117310c29e1a07375477e436434b24b517e0a77db75"
+    },
+    {
+      "path": "probes/executor_crash_probe.py",
+      "bytes": 3675,
+      "sha256": "0808be4d75d3f9c57aab9ea8bdd4ea0b8dce624bab475149371497b4b356b538"
+    },
+    {
+      "path": "probes/pg_four_core_probe.py",
+      "bytes": 2062,
+      "sha256": "ac6ee1110a0f5f38fd2c787fc34d4f3f56d9098d4d37b73067ebfe829075ff10"
+    },
+    {
+      "path": "probes/pg_v07_probe.py",
+      "bytes": 11730,
+      "sha256": "6f32fcb9cb8847752087d7583f80e012d1213af63c23d49c13270854a6514e59"
+    }
+  ],
+  "reference_source_integrity": {
+    "manifest_path": "reference/handoff-manifest.json",
+    "entries": 30,
+    "mismatches": 0,
+    "note": "Original handoff sources and tests copied byte-for-byte; original package archive itself is not committed."
+  },
+  "reproduction_requirements": {
+    "path": "requirements-windows.txt",
+    "sha256": "4b6db984571b650ac8ec2a006c2d7adc198d7968704c550e7cd7a40967970a7b"
+  }
+}

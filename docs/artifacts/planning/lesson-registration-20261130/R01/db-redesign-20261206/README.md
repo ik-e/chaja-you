@@ -130,3 +130,8 @@ R01 D15: 기존 서비스 가치 SV-V-001/H01~04 및 채택 기준 SV-C-038~044�
 ## 12/8 운영 기록의 역할 정합화 (D19)
 
 [운영 기록·진행 상황 파악 정책](operation-record-progress-policy-v01.json)이 D07의 상충 표현에 우선한다. 실제 사건과 결과를 불변 기록으로 보존하고, 기록 간 정확한 관계 및 필요한 현재 실행 환경 확인으로 진행·결과를 파악한다. 서비스 로직이 다음 행동·실행 허용을 판단하며 기록 자체가 제어를 수행하지 않는다. REQUEST/START/END, 사용자 결정은 REQUEST, 별도 state/progress 컬럼 없이 현재 후보 4테이블 29컬럼 유지. START만으로 현재 실행 중·외부 효과를 단정하지 않으며 END와 성공을 동일시하지 않는다. 필수 선행 기록·원자성·효과 보호·권한 및 실제 진입 확인은 유지한다. 기존 계약의 변경 해석 경로 12개 및 합성 의미 예제 14/14를 정책에 기록했다. [결정 원장 D19](redesign-record-v01.json)과 동기화했다. [통합 JSON Schema v04](db29-integrated-schema-v04.json) · [PostgreSQL DDL v04](db29-integrated-schema-v04.sql) · [PG 검증 계획](db29-field-pg-review-v03.json). 실제 PG 및 실행기 검증, v05 로컬 결과의 원격 동기화, 최종 물리 설계 및 팀 채택은 별도. 이전 문서는 당시 근거로 보존한다. main·제품·실행 권한 변경 없음.
+
+
+## 2026-12-08 Windows·PostgreSQL 로컬 통합 검증
+
+[실행 기록 및 증거 manifest](local-validation/2026-12-08/run-record.json)는 handoff DB29 v07/v04와 현재 P03 B2 후보를 구분해 실제 Windows DPAPI·Chromium·PostgreSQL 14.25 검증 결과를 보존한다. handoff 기준 DB29 22/22 PG 검증과 DPAPI/브라우저 합성 통합은 통과했다. 다만 최신 P03 B2 DDL은 실제 PostgreSQL에서 세 레슨 본이 모두 NULL인 INSERT를 허용하는 반례가 재현되어 요구 불충족이다. B2 DDL은 수정하지 않았다. 격리 PG에서 CHECK 하나가 반례를 거부하고 1본 존재는 허용함을 확인했으며, 물리 제약 반영 여부에 대한 R01 판단이 남아 있다. 다른 Windows 사용자 접근 시험은 미실행. 실제 플랫폼·AWS 실행은 없었다.
