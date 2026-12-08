@@ -71,8 +71,8 @@
   "summary": {
     "source_branches": 257,
     "branch_dispositions": {
-      "RETAIN_SEMANTICS": 183,
-      "AMEND_OR_VERIFY": 54,
+      "RETAIN_SEMANTICS": 182,
+      "AMEND_OR_VERIFY": 55,
       "HOLD": 14,
       "DEFER_IMPLEMENTATION_KEEP_CONTRACT": 6
     },
@@ -85,7 +85,7 @@
       "HOLD": 1
     },
     "structural": {
-      "passed": 10,
+      "passed": 11,
       "total": 11
     },
     "schema_subset": {
@@ -400,12 +400,10 @@
     {
       "id": "T03",
       "kind": "STRUCTURAL",
-      "description": "explicit change keys are real source branch IDs",
+      "description": "explicit change keys are real source branch IDs (Q15:U4 corrected; exact 257 ID set rechecked)",
       "expected": [],
-      "actual": [
-        "Q15:U5"
-      ],
-      "pass": false
+      "actual": [],
+      "pass": true
     },
     {
       "id": "T04",
@@ -2484,9 +2482,9 @@
         "W23",
         "W03"
       ],
-      "disposition": "RETAIN_SEMANTICS",
-      "rule": "SAVE",
-      "review": "기존 분기의 목표/오류 의미 유지, SS 공통 처리 원칙 적용; 도달성 미검증."
+      "disposition": "AMEND_OR_VERIFY",
+      "rule": "ORDER",
+      "review": "정확 내부 commit 결과 확인; 새로운 명시 저장과 구별. 범용 key 의무 제거."
     },
     {
       "id": "Q16:N1",
@@ -6325,5 +6323,24 @@
       "direction": "HOLD"
     }
   ],
-  "next": "Fix F01 and close F02/F03/F04/F05 before asserting R1 pass. F06 explicit capability boundary; F07/F08 verify using actual scope and runtime. Real PG14 run and official full-schema check remain gates."
+  "next": "Fix F01 and close F02/F03/F04/F05 before asserting R1 pass. F06 explicit capability boundary; F07/F08 verify using actual scope and runtime. Real PG14 run and official full-schema check remain gates.",
+  "review_corrections": [
+    {
+      "id": "RC01",
+      "initial_report_commit": "b387554ca6ae5e30920a822732adaac2159e5be5",
+      "issue": "검증 작성자의 분기 참조 Q15:U5 오기. 원본에는 Q15:U4(확정 실패/불명)가 존재하고 U5는 없음. 설계 결함이 아님.",
+      "original_check": {
+        "id": "T03",
+        "kind": "STRUCTURAL",
+        "description": "explicit change keys are real source branch IDs",
+        "expected": [],
+        "actual": [
+          "Q15:U5"
+        ],
+        "pass": false
+      },
+      "correction": "Q15:U4에 정확 내부 결과 확인/새 명시 저장 구별 규칙을 연결. 원본 257 ID 다시 대조.",
+      "result": "PASS"
+    }
+  ]
 }
