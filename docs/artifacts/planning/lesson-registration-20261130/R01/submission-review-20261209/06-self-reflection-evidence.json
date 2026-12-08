@@ -1,0 +1,139 @@
+{
+  "id": "DLV-06-REVIEW-20261208",
+  "status": "REVIEW_ONLY_EXISTING_EVIDENCE",
+  "guide": "https://github.com/ik-e/chaja-you/blob/0e3439b453241360a8516194bb6888f1f00f8054/docs/guidelines/instructor-snapshots/snapshots/f6567fab4052a1b013c0b9c87a260f2010d447bf/Lecture/FinalProject/Doc/Step3/%EC%9E%90%EA%B8%B0%EC%84%B1%EC%B0%B0_%ED%85%8C%EC%8A%A4%ED%8A%B8%EA%B2%B0%EA%B3%BC%EC%84%9C_%EA%B0%80%EC%9D%B4%EB%93%9C.html",
+  "sources": {
+    "ci_commit": "8c56fd3ece55bd1413d5cf25d3d7d24712e10ee3",
+    "ci_run": 47014119000,
+    "ci_job": 143939171622,
+    "reflection_test": "https://github.com/ik-e/chaja-you/blob/8c56fd3ece55bd1413d5cf25d3d7d24712e10ee3/product/lesson-registration/tests/modules/preparation/test_reflection.py",
+    "reflection_impl": "https://github.com/ik-e/chaja-you/blob/8c56fd3ece55bd1413d5cf25d3d7d24712e10ee3/product/lesson-registration/src/lesson_registration/preparation/reflection.py",
+    "model_record": "https://github.com/ik-e/chaja-you/blob/0e3439b453241360a8516194bb6888f1f00f8054/docs/artifacts/runs/RUN-TASK-049-OPENAI-20261125.json",
+    "model_experiment_commit": "facb0ead824437883d00d896357e17edd2e4c38a",
+    "r03_report": "https://github.com/ik-e/chaja-you/blob/26b2499747ab0b262026678b1be2587ab0fbc4a8/docs/members/R03/workspace/test/LIVE-KMONG-EXPERIMENT.md",
+    "design_context": "d74ad0d5958a45fcd6ac458e50f034d6aae2f956"
+  },
+  "synthetic": {
+    "prep_suite": {
+      "total": 61,
+      "pass": 61,
+      "elapsed_seconds": 1.954,
+      "log_type": "aggregate"
+    },
+    "reflection": {
+      "methods": 6,
+      "subtest_cases_in_SC03": 2,
+      "verdict": "PASS_INFERRED_FROM_PINNED_SUITE_DISCOVERY_AND_ASSERTIONS",
+      "individual_runtime_trace": false,
+      "direct_ab_pairs": 1,
+      "direct_ab_ready": {
+        "off": {
+          "pass": 0,
+          "total": 1
+        },
+        "on": {
+          "pass": 0,
+          "total": 1
+        }
+      },
+      "real_model": false,
+      "cases": [
+        {
+          "id": "SC-01",
+          "method": "test_single_format_correction_preserves_other_grounded_candidates",
+          "input": "제목은 합성 기타 레슨입니다. 첫 패키지 180000원",
+          "expected": "정상 후보 보존, 정확한 진단 1회, 가격 사실 후보만 복구",
+          "assertions": "호출 1회 및 진단 일치, 제목 보존, 가격 사실 경로 존재, ready=false"
+        },
+        {
+          "id": "SC-02",
+          "method": "test_synthetic_ab_corrects_field_without_promoting_missing_vat",
+          "input": "첫 패키지 180000원",
+          "expected": "원문 금액·인용 유지, 필드 재매핑 허용, VAT 불명인 패키지 확정 금지",
+          "assertions": "A unsupported, B 사실 경로 존재, 양쪽 ready=false, B packages 없음"
+        },
+        {
+          "id": "SC-03",
+          "method": "test_correction_cannot_change_or_drop_quote_or_value",
+          "input": "첫 패키지 180000원",
+          "expected": "보정이 원문 사실을 삭제하거나 바꾸면 채택하지 않음",
+          "assertions": "각 subTest에서 호출 1회, blocking unsupported, ready=false, packages 없음"
+        },
+        {
+          "id": "SC-04",
+          "method": "test_source_price_conflict_is_preserved_without_correction",
+          "input": "180000원 또는 210000원",
+          "expected": "실제 원문 충돌 임의 해소 금지",
+          "assertions": "보정 호출 없음, blocking conflict"
+        },
+        {
+          "id": "SC-05",
+          "method": "test_ungrounded_value_is_not_a_correction_opportunity",
+          "input": "180000원",
+          "expected": "근거 없는 값은 필드 보정의 대상이 아님",
+          "assertions": "보정 호출 없음, ready=false, packages 없음"
+        },
+        {
+          "id": "SC-06",
+          "method": "test_corrector_timeout_maps_to_safe_model_unavailable",
+          "input": "180000원",
+          "expected": "보정 실패를 안전 오류로 반환하고 민감한 내부 오류 문구를 감춤",
+          "assertions": "MODEL_UNAVAILABLE, 예외 상세 문자열 미노출"
+        }
+      ]
+    }
+  },
+  "real_model_comparison": {
+    "not_reflection_ab": true,
+    "models": {
+      "gpt-6-luna": {
+        "n": 5,
+        "pass": 3,
+        "input": 5071,
+        "output": 2155,
+        "total": 7226,
+        "seconds": 23.395
+      },
+      "gpt-5.6-luna": {
+        "n": 5,
+        "pass": 4,
+        "input": 5071,
+        "output": 1281,
+        "total": 6352,
+        "seconds": 19.876
+      }
+    },
+    "cases_per_model": 5
+  },
+  "r03": {
+    "type": "separate_owner_report_not_reflection",
+    "steps_reported_completed": 35,
+    "text_fields": {
+      "success": 13,
+      "total": 13
+    },
+    "dropdowns": {
+      "success": 2,
+      "total": 13
+    },
+    "checkboxes_displayed": 6,
+    "region": "UNCONFIRMED",
+    "rerun": "NOT_CONFIRMED",
+    "report_has_stale_nonexecution_text": true
+  },
+  "checks": {
+    "eight_guide_sections": true,
+    "case_ids_crosswalk": true,
+    "source_pins": true,
+    "raw_individual_traces": false,
+    "actual_model_ab": false,
+    "independent_model_comparison": false,
+    "rerun_this_turn": false,
+    "rendered": false
+  },
+  "release": {
+    "approval": false,
+    "drive": false,
+    "dashboard": false
+  }
+}
