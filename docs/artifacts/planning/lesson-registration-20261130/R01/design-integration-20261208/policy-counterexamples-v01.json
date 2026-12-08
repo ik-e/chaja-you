@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "id": "R01-INTEGRATION-POLICY-VERIFY-20261208-01",
+  "kind": "design_review",
+  "date": "2026-12-08",
+  "owner": "R01",
+  "snapshot": "7bbfb6618c94d22dfdbf365a5d680294eceb9387",
+  "policy_blob": "f41340db2307e2e533e316ba06048585170a1ea1",
+  "status": "ABSTRACT_POLICY_MODEL_CHECKED_IMPLEMENTATION_OPEN",
+  "method": "Three structural assertions on committed candidate, eight independently constructed abstract decision examples (including 256 truth-table entries). Models are executable reference hypotheses authored in this session, not parsed executable product contracts or proof of semantic equivalence.",
+  "checks": [
+    {
+      "id": "S01",
+      "actual": [
+        "CP-01",
+        "CP-02",
+        "CP-03",
+        "CP-04",
+        "CP-05",
+        "CP-06",
+        "CP-07",
+        "CP-08",
+        "CP-09",
+        "CP-10",
+        "CP-11",
+        "CP-12",
+        "CP-13",
+        "CP-14",
+        "CP-15",
+        "CP-16",
+        "CP-17"
+      ],
+      "expected": [
+        "CP-01",
+        "CP-02",
+        "CP-03",
+        "CP-04",
+        "CP-05",
+        "CP-06",
+        "CP-07",
+        "CP-08",
+        "CP-09",
+        "CP-10",
+        "CP-11",
+        "CP-12",
+        "CP-13",
+        "CP-14",
+        "CP-15",
+        "CP-16",
+        "CP-17"
+      ],
+      "result": "PASS",
+      "scope": "policy inventory"
+    },
+    {
+      "id": "S02",
+      "actual": [
+        "EP01",
+        "EP02",
+        "EP03",
+        "EP04",
+        "EP05",
+        "EP06",
+        "EP07",
+        "EP08",
+        "EP09",
+        "EP10",
+        "EP11",
+        "EP12"
+      ],
+      "expected": [
+        "EP01",
+        "EP02",
+        "EP03",
+        "EP04",
+        "EP05",
+        "EP06",
+        "EP07",
+        "EP08",
+        "EP09",
+        "EP10",
+        "EP11",
+        "EP12"
+      ],
+      "result": "PASS",
+      "scope": "error inventory"
+    },
+    {
+      "id": "S03",
+      "actual": true,
+      "expected": true,
+      "result": "PASS",
+      "scope": "hold preservation"
+    },
+    {
+      "id": "M01",
+      "actual": [
+        "WAIT",
+        "SAVED",
+        "SAVED",
+        "B"
+      ],
+      "expected": [
+        "WAIT",
+        "SAVED",
+        "SAVED",
+        "B"
+      ],
+      "result": "PASS",
+      "scope": "SI01 abstract ordered application; out-of-order completion"
+    },
+    {
+      "id": "M02",
+      "actual": [
+        "REPLAY",
+        "B",
+        "CONFLICT"
+      ],
+      "expected": [
+        "REPLAY",
+        "B",
+        "CONFLICT"
+      ],
+      "result": "PASS",
+      "scope": "SI01/SI02 replay and key conflict"
+    },
+    {
+      "id": "M03",
+      "actual": "DENIED",
+      "expected": "DENIED",
+      "result": "PASS",
+      "scope": "no resurrection"
+    },
+    {
+      "id": "M04",
+      "actual": 0,
+      "expected": 0,
+      "result": "PASS",
+      "scope": "256 admission/entry guard combinations; abstract truth-table only"
+    },
+    {
+      "id": "M05",
+      "actual": [
+        true,
+        false,
+        false
+      ],
+      "expected": [
+        true,
+        false,
+        false
+      ],
+      "result": "PASS",
+      "scope": "AE retention and revoke"
+    },
+    {
+      "id": "M06",
+      "actual": [
+        "PENDING",
+        "DISPOSED"
+      ],
+      "expected": [
+        "PENDING",
+        "DISPOSED"
+      ],
+      "result": "PASS",
+      "scope": "AE06/F05 distinction"
+    },
+    {
+      "id": "M07",
+      "actual": [
+        "UNKNOWN",
+        "NO_GOAL_RESULT",
+        "CONFIRMED"
+      ],
+      "expected": [
+        "UNKNOWN",
+        "NO_GOAL_RESULT",
+        "CONFIRMED"
+      ],
+      "result": "PASS",
+      "scope": "OR03/04 and CP07"
+    },
+    {
+      "id": "M08",
+      "actual": [
+        true,
+        false,
+        false
+      ],
+      "expected": [
+        true,
+        false,
+        false
+      ],
+      "result": "PASS",
+      "scope": "CP04 EP09"
+    }
+  ],
+  "summary": {
+    "pass": 11,
+    "fail": 0,
+    "truth_table_cases": 256
+  },
+  "limits": [
+    "Ordering model assumes sequence assignment and durable receipt; actual concurrency, entry fencing, SQL and crash recovery NOT_RUN.",
+    "Disposal evidence boolean abstracts F05; actual evidence structure not resolved. Exact target attribution F03, transfer F04, ID F06, writer G01 open.",
+    "Formal JSON Schema, PG14, browser and independent verification NOT_RUN. No source policy completeness proof."
+  ],
+  "next": "Map W55 and branches to original operations, state transitions and error policies; concrete typed contracts and counterexamples."
+}
