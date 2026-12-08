@@ -37,7 +37,7 @@ export const JUDGE_TEXT = {
 };
 
 export function createAuthSession(api) {
-  const s = { access: null, current: null, grant: null, pending: null, scopeNo: null };
+  const s = { access: null, current: null, grant: null, pending: null, scopeNo: null, retained: false };
 
   const scopeOf = (work) => {
     const g = work.goals[0];
@@ -104,15 +104,52 @@ export function createAuthSession(api) {
     return r;
   }
 
+  /** 별도 동의 뒤에만 현재 합성 로그인 상태의 보존을 요청한다. locator는 화면 상태로 가져오지 않는다. */
+  async function retainSynthetic() {
+    if (!s.access || !judge(s.current, { write: true }).done) return { kind: "unusable" };
+    const res = await api.post(`/v2/access-contexts/${s.access.accessId}/retentions`, {
+      generation: s.access.generation, consent: "RETAIN_SYNTHETIC_AUTH",
+    });
+    if (res.unknown) return { kind: "unknown", result: res };
+    if (!res.ok) return { kind: "rejected", result: res };
+    s.retained = res.data?.retained === true;
+    return { kind: "ok", retained: s.retained };
+  }
+
+  async function retentionStatus() {
+    if (!s.access) return { kind: "none" };
+    const res = await api.get(`/v2/access-contexts/${s.access.accessId}/retentions`, {
+      query: { generation: s.access.generation },
+    });
+    if (res.unknown) return { kind: "unknown", result: res };
+    if (!res.ok) return { kind: "rejected", result: res };
+    s.retained = res.data?.retained === true;
+    return { kind: "ok", retained: s.retained };
+  }
+
+  async function revokeRetained() {
+    if (!s.access || !s.retained) return { kind: "none" };
+    const res = await api.del(`/v2/access-contexts/${s.access.accessId}/retentions`, {
+      query: { generation: s.access.generation },
+    });
+    if (res.unknown) return { kind: "unknown", result: res };
+    if (!res.ok) return { kind: "rejected", result: res };
+    s.retained = false;
+    const checked = await status(s.access, s.scopeNo);
+    if (checked.kind !== "ok") return checked;
+    return { kind: "ok", revoked: res.data?.revoked === true };
+  }
+
   return {
-    open, refresh, finish, close, status, retryPending,
+    open, refresh, finish, close, status, retryPending, retainSynthetic, retentionStatus, revokeRetained,
     takeGrant() { const g = s.grant; s.grant = null; return g; },
     get hasGrant() { return !!s.grant; },
     get access() { return s.access; },
     /** 이 접근을 연 시점의 업무 선택 번호. 준비를 다시 하면 번호가 바뀌어 이 접근은 낡은 것이 된다. */
     get scopeNo() { return s.scopeNo; },
     get current() { return s.current; },
+    get retained() { return s.retained; },
     get pending() { return s.pending; },
-    reset() { s.access = null; s.current = null; s.grant = null; s.pending = null; s.scopeNo = null; },
+    reset() { s.access = null; s.current = null; s.grant = null; s.pending = null; s.scopeNo = null; s.retained = false; },
   };
 }

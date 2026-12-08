@@ -9,6 +9,8 @@ LR_PORTS (``mock`` default: independent test only; ``integration``: R02's prepar
 pg_integration), LR_R05_PORTS (with integration: ``package.module:factory`` or an explicit ``mock``),
 LR_PREPARATION_PROVIDER (``mock`` default or explicit ``openai-responses``; the latter requires OPENAI_API_KEY,
 OPENAI_MODEL and LR_OPENAI_SYNTHETIC_INPUT_CONFIRMED=true; values are never logged),
+LR_AUTH_STATE_DIR (optional local MOCK retained-auth directory; Windows DPAPI CurrentUser only; requires
+``LR_PORTS=integration`` and a non-MOCK R05 factory),
 LR_WEB_DIR (R04's screen folder, e.g. web/: served on the same origin as the API and the Viewer, so one address is the
 whole local MOCK; with it LR_ALLOWED_ORIGINS may be left out and defaults to this server's own address),
 LR_MOCK_OWNER (the synthetic owner the served page's Viewer socket runs as when the page is opened without ?owner=),
@@ -59,13 +61,15 @@ class NullCoordinator:
 
 
 def build_services(dsn, *, registry=None, preparer=None, runtime=None, executor=None, evaluator=None,
-                   port_labels=None, strict_proofs=False, asset_source=None, viewer_router=None):
+                   port_labels=None, strict_proofs=False, asset_source=None, viewer_router=None,
+                   auth_state_store=None):
     """Compose every R03 service on one store. Ports default to the MOCK ones; inject real ports to replace them."""
     store = PostgresStore(dsn)
     auth = PgAuth(store, runtime or MockRuntime(store))
     execution = PgExecution(store, auth, executor or MockExecutor())
     result = PgResult(store, evaluator or RuleEvaluator(MockObserver()), strict_proofs=strict_proofs)
     services = {"ports": dict(port_labels or MOCK_LABELS), "store": store, "auth": auth, "exec": execution, "result": result,
+                "auth_state_store": auth_state_store,
                 "lessons": PgLessons(store), "works": PgWorks(store, registry or MockRegistry(),
                                                               preparer or MockPreparer()),
                 "retire": PgRetire(store, auth)}
@@ -180,6 +184,9 @@ def read_config(env=os.environ):
         raise ValueError("LR_R05_PORTS is only used with LR_PORTS=integration")
     if ports == "integration" and r05 != "mock" and not FACTORY.fullmatch(r05):
         raise ValueError("LR_PORTS=integration needs LR_R05_PORTS=package.module:factory (or an explicit mock)")
+    auth_state_dir = env.get("LR_AUTH_STATE_DIR", "").strip()
+    if auth_state_dir and (ports != "integration" or r05 == "mock" or os.name != "nt"):
+        raise ValueError("LR_AUTH_STATE_DIR is available only for the Windows local R05 integration runtime")
     preparation_provider = env.get("LR_PREPARATION_PROVIDER", "mock").strip()
     if preparation_provider not in ("mock", "openai-responses"):
         raise ValueError("LR_PREPARATION_PROVIDER must be mock or openai-responses")
@@ -217,7 +224,7 @@ def read_config(env=os.environ):
         origins = [f"http://{host}:{port}"]
     return {"dsn": dsn, "bind": bind, "port": port, "interval": interval, "origins": origins, "ports": ports,
             "r05": r05, "preparation": preparation, "asset_dir": asset_dir,
-            "web_dir": web_dir, "mock_owner": mock_owner}
+            "auth_state_dir": auth_state_dir, "web_dir": web_dir, "mock_owner": mock_owner}
 
 
 def main():
@@ -239,6 +246,9 @@ def main():
         from .pg_integration import MOCK_LABELS, build_preparer
         kwargs["preparer"] = build_preparer(config["preparation"])
         labels = {**MOCK_LABELS, "preparer": "r02+openai-responses"}
+    if config["auth_state_dir"]:
+        from .local_dpapi_auth_store import LocalDpapiAuthStateStore
+        kwargs["auth_state_store"] = LocalDpapiAuthStateStore(config["auth_state_dir"])
     if config["asset_dir"]:
         kwargs["asset_source"] = MockAssetSource(config["asset_dir"])
     services = build_services(config["dsn"], port_labels=labels, **kwargs)

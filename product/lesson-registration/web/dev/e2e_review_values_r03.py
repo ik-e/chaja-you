@@ -88,7 +88,7 @@ def f3(sc, browser, stack, pos):
             if r.request.method == "POST" and r.url.endswith("/acceptance") else None)
     before = stack.site.submissions
     old_receipts = {r["id"] for group in stack.site.receipts.values() for r in group}
-    sc.reach_review(page, stack, pos)
+    sc.reach_review(page, stack, pos, retain_auth=True)
     work_id, _ = sc.latest_goal()
     status, work = sc.api(stack, "GET", f"/v1/works/{work_id}")
     goal = work["goals"][0]
@@ -134,7 +134,13 @@ def f3(sc, browser, stack, pos):
     status, work3 = sc.api(stack, "GET", f"/v1/works/{work_id}")
     review3 = work3["goals"][0]["review"]
     shown_at_approval = screen(page, V)["pkgs"]
+    # Pause periodic worker dispatch before accepting so the candidate server can restart between durable
+    # acceptance and the first worker attempt. The same DPAPI directory and PostgreSQL state survive it.
+    stack.stop()
+    stack.start(interval=300)
     sc.approve_submit(page)
+    stack.stop()
+    stack.start(interval=0.5)
     body = sent[-1]["goals"][0]
     basis = review3["basis"]
     c4 = (len(sent) == 2 and body["review_scope_digest"] == basis["scope_digest"]

@@ -55,7 +55,7 @@ class TestShell(unittest.TestCase):
         # KM-T04·보안: 차자유는 아이디·비밀번호를 받지 않는다. 로그인 모달에 입력칸을 만들지 않는다.
         login = (WEB_DIR / "js" / "login.js").read_text(encoding="utf-8")
         self.assertNotIn('type="password"', login)
-        self.assertNotIn("<input", login)
+        self.assertNotRegex(login, r'<input[^>]*type=["\'](?:text|email|password)["\']')
 
     def test_result_reads_contract_reason_code(self):
         # F1: 계약의 judgment에는 verdict·prior_verdict만 있다. 사유는 이력 항목 최상위 reason_code에서 읽는다.

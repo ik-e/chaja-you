@@ -19,10 +19,14 @@ test("완료 판정: VERIFIED+USABLE+MATCHED+GRANTED일 때만", () => {
 
 const WORK = { work_id: "W", selection_change_no: 2, goals: [{ item: { goal_id: "G" } }] };
 function fakeApi() {
-  const calls = []; let mode = "ok";
+  const calls = []; let mode = "ok", retained = false;
   const view = (state) => ({ access_id: "A", generation: 1, state, access: { availability: state === "VERIFIED" ? "USABLE" : "UNVERIFIED", access_block: "UNBLOCKED", account_check: "MATCHED", permission: "GRANTED" } });
   return { calls, set mode(v) { mode = v; },
     async post(path, body) {
+      if (path.startsWith("/v2/access-contexts/") && path.endsWith("/retentions")) {
+        calls.push({ path, body }); retained = true;
+        return { ok: true, status: 200, data: { retained, access_id: "A", generation: 1 } };
+      }
       calls.push(body);
       if (mode === "drop" && body.action === "OPEN") { mode = "replay"; return { ok: false, unknown: true, status: 0 }; }
       if (body.action === "OPEN") {
@@ -31,8 +35,16 @@ function fakeApi() {
       }
       if (body.action === "REFRESH") return { ok: true, status: 200, data: { receipt: { access_id: "A", generation: 1 }, current: view("HUMAN"), grant: { viewer_grant: "GRANT-2", generation: 1, expires_at: "x" } } };
       if (body.action === "FINISH") return { ok: true, status: 200, data: { receipt: { access_id: "A", generation: 1 }, current: view("VERIFIED") } };
-      if (body.action === "STATUS") return { ok: true, status: 200, data: { current: view("HUMAN") } };
+      if (body.action === "STATUS") return { ok: true, status: 200, data: { current: view(retained ? "VERIFIED" : "BLOCKED") } };
       return { ok: true, status: 200, data: { receipt: { access_id: "A", generation: 1 }, current: view("CLOSED") } };
+    },
+    async get(path, { query } = {}) {
+      calls.push({ path, query });
+      return { ok: true, status: 200, data: { retained, access_id: "A", generation: 1 } };
+    },
+    async del(path, { query } = {}) {
+      calls.push({ path, query }); retained = false;
+      return { ok: true, status: 200, data: { revoked: true, access_id: "A", generation: 1 } };
     } };
 }
 
@@ -64,6 +76,30 @@ test("FINISH: 서버 결과로만 완료, grant는 비워짐", async () => {
   assert.equal(a.hasGrant, false);
   assert.equal(judge(a.current).done, true);
   assert.equal(api.calls.at(-1).generation, 1);
+});
+
+test("별도 명시 동의로만 합성 인증 상태를 보존하고 locator는 반환하지 않음", async () => {
+  const api = fakeApi(); const a = createAuthSession(api);
+  await a.open(WORK); await a.finish();
+  assert.equal(a.retained, false);
+  assert.deepEqual(await a.retainSynthetic(), { kind: "ok", retained: true });
+  assert.equal(a.retained, true);
+  const call = api.calls.find((x) => x.path?.endsWith("/retentions") && x.body);
+  assert.equal(call.path, "/v2/access-contexts/A/retentions");
+  assert.deepEqual(call.body, { generation: 1, consent: "RETAIN_SYNTHETIC_AUTH" });
+  assert.deepEqual(await a.retentionStatus(), { kind: "ok", retained: true });
+  assert.equal("state_ref" in api.calls.at(-1), false, "public status projection has no private locator");
+});
+
+test("보존 철회는 DPAPI locator 없이 저장소를 지우고 접근을 차단함", async () => {
+  const api = fakeApi(); const a = createAuthSession(api);
+  await a.open(WORK); await a.finish(); await a.retainSynthetic();
+  const result = await a.revokeRetained();
+  assert.deepEqual(result, { kind: "ok", revoked: true });
+  assert.equal(a.retained, false);
+  assert.equal(judge(a.current).code, "blocked");
+  const call = api.calls.find((x) => x.path?.endsWith("/retentions") && !x.body);
+  assert.deepEqual(call, { path: "/v2/access-contexts/A/retentions", query: { generation: 1 } });
 });
 
 test("Viewer 모듈이 없으면 null, 있으면 mount를 가진 모듈", async () => {

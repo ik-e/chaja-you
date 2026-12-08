@@ -40,6 +40,7 @@ RESULTS = []
 class Stack:
     def __init__(self):
         self.assets = tempfile.TemporaryDirectory(prefix="r03-e2e-assets-")
+        self.auth_state = tempfile.TemporaryDirectory(prefix="r03-e2e-auth-state-")
         (Path(self.assets.name) / "synthetic-image").write_bytes((ROOT / "fixtures" / "shared" / "mock-image.png").read_bytes())
         self.site, self.port, self.server, self.log = base.start_site(), base.free_port(), None, ""
         self.origin = f"http://127.0.0.1:{self.port}"
@@ -50,6 +51,7 @@ class Stack:
                 "LR_PORTS": "integration", "LR_R05_PORTS": "lesson_registration.platforms.kmong.host_ports:build",
                 "LR_R05_KMONG_MOCK_ORIGIN": self.site.base_url, "LR_R05_KMONG_MOCK_ALLOWED_ACCOUNT_ID": ACCOUNT,
                 "LR_R05_KMONG_MOCK_ALLOWED_NATIVE_KEY": NATIVE, "LR_MOCK_ASSET_DIR": self.assets.name,
+                "LR_AUTH_STATE_DIR": self.auth_state.name,
                 "LR_WEB_DIR": str(ROOT / "web"), "LR_MOCK_OWNER": OWNER}
 
     def start(self, interval=0.5):
@@ -78,6 +80,7 @@ class Stack:
         self.stop()
         self.site.stop()
         self.assets.cleanup()
+        self.auth_state.cleanup()
 
 
 def db(sql, args=()):
@@ -172,7 +175,7 @@ def finish_login(page):
     page.click(M + '[data-act="finish"]')
 
 
-def reach_review(page, stack, pos, minutes="60", title=TITLE, offline_address=None):
+def reach_review(page, stack, pos, minutes="60", title=TITLE, offline_address=None, retain_auth=False):
     base_sessions = len(stack.site.sessions)
     to_plan(page, title)
     if offline_address is not None:
@@ -185,6 +188,14 @@ def reach_review(page, stack, pos, minutes="60", title=TITLE, offline_address=No
     human_login(page, stack, pos, base_sessions)
     finish_login(page)
     page.wait_for_function("location.hash === '#/review'", timeout=30000)
+    if retain_auth:
+        page.click('nav a[data-step="login"]')
+        page.wait_for_selector('[data-panel="login"] [data-retain-consent]')
+        page.check('[data-panel="login"] [data-retain-consent]')
+        page.click('[data-panel="login"] [data-act="retain"]')
+        page.wait_for_selector('[data-panel="login"] [data-retained]', timeout=10000)
+        page.click('nav a[data-step="review"]')
+        page.wait_for_function("location.hash === '#/review'", timeout=10000)
     page.wait_for_selector(V + '[data-act="submit"]')
 
 

@@ -1,6 +1,6 @@
 {
   "id": "R01-LOCAL-REDESIGN-IMPLEMENTATION-20261208-01",
-  "status": "R1_DB28_MIGRATION_R2_PROVIDER_AND_R3_CONTINUATION_PASS_R4_IN_PROGRESS",
+  "status": "R1_DB28_MIGRATION_R2_PROVIDER_R3_CONTINUATION_R4_RETAINED_AUTH_PASS_R5_IN_PROGRESS",
   "purpose": "Implement only the verified delta from the existing product and exercise it in the local mock environment.",
   "follow_up_plan": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/prototype-implementation-plan-v02.json",
   "candidate_after_R1": "182c0a5eaed3c9b21fa47e333007907dad3dbf9a",
@@ -439,7 +439,6 @@
     }
   ],
   "remaining": [
-    "R4_P3_PRODUCT_RETAINED_AUTH_INTEGRATION",
     "R5_P5_F02_AND_FULL_SYNTHETIC_BROWSER_FLOW",
     "R6_P6_EXTENSION_AND_USER_DEMO_HANDOFF"
   ],
@@ -456,7 +455,14 @@
     "P3_SYNTHETIC_AUTH_EXISTING_RUNTIME_COMPOSITION",
     "P6_SOOMGO_6_REMOTE_37",
     "R2_OPENAI_PROVIDER_INTEGRATION_LOOPBACK",
-    "R3_HTTP_WORK_CONTINUATION_PG14"
+    "R3_HTTP_WORK_CONTINUATION_PG14",
+    "R4_DPAPI_REMOTE_RUNTIME_RETENTION_RESTORE_REVOKE_PRODUCT_PROBE",
+    "R4_DPAPI_REMOTE_RUNTIME_RETENTION_RESTORE_REVOKE_PRODUCT_PROBE",
+    "R4_R05_ADAPTER_FRESH_RUNTIME_PERMISSION_GATE_PROBE",
+    "R4_PG14_PRIVATE_LOCATOR_OWNER_CONSENT_REVOKE",
+    "R4_F3_BROWSER_SERVER_RESTART_RETAINED_AUTH_WORKER_READBACK",
+    "R4_F1_F3_BROWSER_REGRESSION_AFTER_RETENTION_UI",
+    "R4_DPAPI_EXPIRY_CORRUPTION_IDEMPOTENT_REVOKE_AND_UI_REVOCATION"
   ],
   "verification_runs": [
     {
@@ -485,7 +491,7 @@
       "candidate": "2929dbd8f46071d2eb51f0396f26a0c8297c350f",
       "command": "uv run --locked --all-groups --python 3.12 python evidence/retained_auth_runtime_probe.py",
       "verdict": "PASS",
-      "observed": "Synthetic encrypted storage restored in a fresh existing RemoteRuntime browser context; exact mock identity rechecked; platform write permission NOT_PROVEN."
+      "observed": "Product LocalDpapiAuthStateStore protected synthetic browser state with Windows DPAPI CurrentUser; consent was required; wrong account and corrupt/expired state were refused; expired ciphertext was deleted; the first context closed; a fresh context rechecked exact identity and current permission; permission denial failed closed; and state was physically/repeatably revoked. No real platform action."
     },
     {
       "candidate": "2929dbd8f46071d2eb51f0396f26a0c8297c350f",
@@ -577,10 +583,114 @@
       "candidate": "f45db1dab9a5f052df7fec7548b5bc63853b149b",
       "command": "uv run --locked --all-groups --python 3.12 python evidence/retained_auth_runtime_probe.py",
       "verdict": "PASS",
-      "observed": "Existing RemoteRuntime + test-only disposable DPAPI store restored synthetic browser state in a new process/context and rechecked identity. Platform write permission NOT_PROVEN; product runtime source unchanged.",
+      "observed": "Product LocalDpapiAuthStateStore protected synthetic browser state with Windows DPAPI CurrentUser; consent was required; wrong account and corrupt/expired state were refused; expired ciphertext was deleted; the first context closed; a fresh context rechecked exact identity and current permission; permission denial failed closed; and state was physically/repeatably revoked. No real platform action.",
       "evidence_file": ".local/r4-retained-auth-runtime-probe.json",
       "evidence_sha256": "68606e0cdffa334ba84920b530a3c16ed35c1cdf86990172c7d19c068ea304b1",
       "scope": "Supporting synthetic runtime probe only; it does not provide R03 private-location publication/retrieval or R05 worker restore integration, and does not change acceptance."
+    },
+    {
+      "candidate": "working tree based on c58952b3c86bea8aef124a76839844b5bbb2b230; tracked_diff_sha256=dfd73e02736b81741d4da97daaad9fb327c16c196e32c440a199d03b4753f80e",
+      "command": "uv run --locked --all-groups --python 3.12 python evidence/retained_auth_runtime_probe.py",
+      "verdict": "PASS",
+      "observed": "Product LocalDpapiAuthStateStore protected synthetic browser state with Windows DPAPI CurrentUser; consent was required; wrong account and corrupt/expired state were refused; expired ciphertext was deleted; the first context closed; a fresh context rechecked exact identity and current permission; permission denial failed closed; and state was physically/repeatably revoked. No real platform action.",
+      "scope": "Local synthetic NeutralSite and actual product runtime/store; permission check callback supplied by probe, not yet PG-backed R05 worker integration."
+    },
+    {
+      "candidate": "working tree based on c58952b3c86bea8aef124a76839844b5bbb2b230; tracked_diff_sha256=dfd73e02736b81741d4da97daaad9fb327c16c196e32c440a199d03b4753f80e",
+      "command": "uv run --locked --all-groups --python 3.12 python dev.py test r05-remote",
+      "verdict": "PASS",
+      "tests": 37,
+      "scope": "Existing R05 remote runtime suite; local synthetic fixtures only."
+    },
+    {
+      "candidate": "working tree based on c58952b3c86bea8aef124a76839844b5bbb2b230; tracked_diff_sha256=dfd73e02736b81741d4da97daaad9fb327c16c196e32c440a199d03b4753f80e",
+      "command": "LR_PG14_TEST_DSN=<loopback disposable PG14> uv run --locked --all-groups --python 3.12 python evidence/run_pg14_tests.py --module test_deploy --allow-postgres-db",
+      "verdict": "PASS",
+      "tests": 25,
+      "observed": "One initial candidate failure exposed misplaced access-revocation cleanup at the lesson-retirement method; moved cleanup to ACCESS_REVOKE and reran passing. H1 migration was not applied by this run.",
+      "log_sha256": "2ffca4ec6e4e90d8c9cf33a19cb7711620d17cf22b8302746b8d6390fce77743",
+      "scope": "Existing PG14 deploy/server/worker regression; disposable loopback database."
+    },
+    {
+      "candidate": "working tree based on c58952b3c86bea8aef124a76839844b5bbb2b230; tracked_diff_sha256=dfd73e02736b81741d4da97daaad9fb327c16c196e32c440a199d03b4753f80e",
+      "commands": [
+        "LR_PG14_TEST_DSN=<loopback disposable PG14> uv run --locked --all-groups --python 3.12 python evidence/run_pg14_tests.py --module test_exec",
+        "same runner --module test_http",
+        "same runner --module test_accept"
+      ],
+      "results": {
+        "test_exec": "23/23 PASS; log sha256 86c636aea7151d44b9fe792baaa9a25323d269b02828e33b094be3a00e7070be",
+        "test_http": "12/12 PASS; log sha256 01faa21feec01cc6cf0ef50e8315d5ab0a943d22143d394115af117fd7258710",
+        "test_accept": "20/20 PASS; log sha256 4832f95af0211d44b9fe792baaa9a25323d269b02828e33b094be3a00e7070be"
+      },
+      "scope": "Existing PG14 owner regression, disposable loopback database; candidate-retention routes not yet directly exercised through a real integrated R03/R05 server."
+    },
+    {
+      "candidate": "working tree based on c58952b3c86bea8aef124a76839844b5bbb2b230",
+      "command": "uv run --locked --all-groups --python 3.12 python evidence/retained_auth_runtime_probe.py",
+      "verdict": "PASS",
+      "observed": "Product LocalDpapiAuthStateStore protected synthetic browser state with Windows DPAPI CurrentUser; consent was required; wrong account and corrupt/expired state were refused; expired ciphertext was deleted; the first context closed; a fresh context rechecked exact identity and current permission; permission denial failed closed; and state was physically/repeatably revoked. No real platform action.",
+      "scope": "Local synthetic NeutralSite and actual product runtime/store; PG-backed worker integration recorded separately."
+    },
+    {
+      "candidate": "working tree based on c58952b3c86bea8aef124a76839844b5bbb2b230",
+      "command": "uv run --locked --all-groups --python 3.12 python evidence/r05_retained_auth_adapter_probe.py",
+      "verdict": "PASS",
+      "observed": "Actual R05 HostViewerRuntime adapter retained the synthetic session, created a fresh runtime object, restored to a new context through bind_verified_attempt, rechecked the exact account and current permission gate, refused worker binding when the gate denied, and physically revoked state.",
+      "scope": "Local synthetic platform, actual product R05 adapter and DPAPI store; fake narrow host port."
+    },
+    {
+      "candidate": "working tree based on c58952b3c86bea8aef124a76839844b5bbb2b230",
+      "command": "LR_PG14_TEST_DSN=<loopback disposable PG14> uv run --locked --all-groups --python 3.12 python evidence/run_pg14_tests.py --module test_viewer_grant",
+      "verdict": "PASS",
+      "tests": 11,
+      "log_sha256": "05bba464d41f5e137720ee7036de141405bbb7b1a3ca1d16c0eee4597b0c6173",
+      "observed": "PG-backed PgAuth requires separate consent; private locator is omitted from public status; foreign owner cannot read status; revoke physically removes locator and blocks the access.",
+      "scope": "PostgreSQL 14 loopback disposable test DB; fake runtime storage port."
+    },
+    {
+      "candidate": "working tree based on c58952b3c86bea8aef124a76839844b5bbb2b230",
+      "command": "LR_PG14_TEST_DSN=<loopback disposable PG14> uv run --locked --all-groups --python 3.12 python evidence/run_review_e2e_pg14.py",
+      "verdict": "PASS",
+      "cases": {
+        "R04-F1": "PASS",
+        "R04-F3": "PASS"
+      },
+      "observed": "F3 checked the explicit consent UI, DPAPI encryption, initial context closure, durable acceptance, server restart before worker dispatch with the same private state directory, new worker/runtime restoration, exact identity/current permission recheck, one synthetic platform submission, independent readback, and CONFIRMED. F1 continued to render VALIDATION_FAILED.",
+      "scope": "Actual local R03 PostgreSQL server/API/worker, R05 Kmong adapter, R04 UI and loopback-only NeutralSite; no external platform or OpenAI calls."
+    },
+    {
+      "candidate": "working tree based on c58952b3c86bea8aef124a76839844b5bbb2b230",
+      "commands": [
+        "PYTHONUTF8=1 uv run --locked --all-groups --python 3.12 python -m unittest discover -s tests/modules/web -v",
+        "uv run --locked --all-groups --python 3.12 python dev.py test r05-remote",
+        "uv run --locked --all-groups --python 3.12 python dev.py test r04-soomgo"
+      ],
+      "results": {
+        "web": "18/18 PASS",
+        "r05-remote": "37/37 PASS",
+        "r04-soomgo": "6/6 PASS"
+      },
+      "scope": "UI, R05 runtime and platform-extension regression; independent from the PG14 F3 vertical proof."
+    },
+    {
+      "candidate": "working tree based on c58952b3c86bea8aef124a76839844b5bbb2b230",
+      "command": "LR_PG14_TEST_DSN=<loopback disposable PG14> uv run --locked --all-groups --python 3.12 python evidence/run_pg14_tests.py --module test_deploy --allow-postgres-db; --module test_exec; --module test_http; --module test_accept",
+      "results": {
+        "test_deploy": "25/25 PASS; after correcting cleanup call placement from retirement to ACCESS_REVOKE",
+        "test_exec": "23/23 PASS",
+        "test_http": "12/12 PASS",
+        "test_accept": "20/20 PASS"
+      },
+      "scope": "Existing PG14 server/worker/owner regression, loopback disposable database; deploy test did not apply the candidate H1 migration."
+    },
+    {
+      "candidate": "working tree based on c58952b3c86bea8aef124a76839844b5bbb2b230",
+      "command": "PYTHONUTF8=1 uv run --locked --all-groups --python 3.12 python -m unittest discover -s tests/modules/web -v",
+      "verdict": "PASS",
+      "tests": 18,
+      "observed": "Includes explicit synthetic retention consent/revoke client projections, blocked-state refresh after revoke, no private locator in public status, and continued prohibition on credential input fields.",
+      "scope": "Local UI unit/shell regression."
     }
   ]
 }

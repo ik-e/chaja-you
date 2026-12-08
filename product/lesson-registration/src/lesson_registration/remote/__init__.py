@@ -6,6 +6,8 @@ from .bindings import Identity, PlatformBinding
 from .gateway import BoundGateway, ExecutionGateway
 from .page import BrowserScopedPage, NavigationUnknown, PageStructureError, PageView, UploadFile
 from .runtime import RemoteRuntime
+from .auth_state import PrivateAuthStateStore
 
 __all__ = ["BoundGateway", "BrowserScopedPage", "ExecutionGateway", "Identity", "NavigationUnknown",
-           "PageStructureError", "PageView", "PlatformBinding", "RemoteRuntime", "UploadFile"]
+           "PageStructureError", "PageView", "PlatformBinding", "PrivateAuthStateStore", "RemoteRuntime",
+           "UploadFile"]

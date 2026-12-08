@@ -40,10 +40,10 @@ class PortHost:
     """
 
     def __init__(self):
-        self._auth = self._host = None
+        self._auth = self._host = self._services = None
 
     def bind(self, services):
-        self._auth, self._host = services["auth"], services["host"]
+        self._auth, self._host, self._services = services["auth"], services["host"], services
 
     def _bound(self):
         if self._auth is None:
@@ -67,6 +67,35 @@ class PortHost:
     def read_observation(self, access_id, generation, record_id):
         self._bound()
         return self._host.read_observation(access_id, generation, record_id)
+
+    # Narrow R03 <-> R05 retained-auth boundary. Private state bytes and locators never enter a public DTO.
+    def save(self, **record):
+        self._bound()
+        store = self._services.get("auth_state_store")
+        if store is None:
+            raise RuntimeError("local retained-auth store is not configured")
+        return store.save(**record)
+
+    def restore(self, ref, **scope):
+        self._bound()
+        store = self._services.get("auth_state_store")
+        if store is None:
+            raise RuntimeError("local retained-auth store is not configured")
+        return store.restore(ref, **scope)
+
+    def revoke(self, ref, **scope):
+        self._bound()
+        store = self._services.get("auth_state_store")
+        if store is None:
+            raise RuntimeError("local retained-auth store is not configured")
+        return store.revoke(ref, **scope)
+
+    def retained_auth_binding(self, access_id, generation, *, effect=True):
+        return self._bound().retained_auth_binding(access_id, generation, effect=effect)
+
+    def verify_retained_auth_permission(self, access_id, generation):
+        binding = self._bound().retained_auth_binding(access_id, generation, effect=True)
+        return self._bound().verify_permit(binding["owner_id"], access_id, generation, effect=True)
 
 
 class NoExtraction:

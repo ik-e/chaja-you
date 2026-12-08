@@ -185,4 +185,5 @@ class PgRetire:
             return {"command_id": str(outcome["command_id"]), "state": "RESERVED"}, 202
         if outcome["state"] == "expired":
             raise AppError("NOT_FOUND", "결과 조회 기간이 끝났습니다.")
+        self.auth.revoke_retained_auth_state(owner, access_id, generation)
         return outcome["receipt"], 200

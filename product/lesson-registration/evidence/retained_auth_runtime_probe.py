@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import time
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,9 +19,9 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests/modules/remote"))
 
+from lesson_registration.app.local_dpapi_auth_store import AuthStateError, LocalDpapiAuthStateStore
+from contracts.interfaces import PortFailure
 from lesson_registration.remote import RemoteRuntime
-from lesson_registration.remote.browser import BrowserHost
-from retained_auth_spike import DPAPI, DisposableAuthStore
 import support as remote_test_support
 
 
@@ -36,28 +37,44 @@ def auth(action: str, **kwargs) -> dict:
             "command": {"action": action, "expected_revision": 1, **kwargs}}
 
 
-class RestoreOnceHost(BrowserHost):
-    """Inject only the next newly allocated context; no runtime/session survives."""
-
-    def __init__(self, state: dict):
-        self._restore_state = state
-        super().__init__()
-
-    async def new_context(self, **kwargs):
-        if self._restore_state is not None:
-            kwargs["storage_state"] = self._restore_state
-            self._restore_state = None
-        return await super().new_context(**kwargs)
-
-
 def main() -> None:
     observations = {}
     site = remote_test_support.NeutralSite().start()
     binding = remote_test_support.binding(site, remote_test_support.NeutralDriver({}))
     try:
         with TemporaryDirectory(prefix="r01-runtime-auth-", dir=ROOT / ".local") as temp:
-            store = DisposableAuthStore(Path(temp), DPAPI())
-            runtime = RemoteRuntime([binding], store=None)
+            store = LocalDpapiAuthStateStore(Path(temp))
+            try:
+                store.save(owner=OWNER, platform="kmong", environment="mock", account="acct-expire",
+                    consent_ref="consent-expiry", state={"cookies": []}, ttl_seconds=1, consented=True)
+                expired_ref = "authref:" + next(p.stem for p in Path(temp).glob("*.bin"))
+                time.sleep(1.05)
+                try:
+                    store.restore(expired_ref, owner=OWNER, platform="kmong", environment="mock",
+                                  account="acct-expire")
+                    raise AssertionError("expired state must not restore")
+                except AuthStateError as exc:
+                    assert exc.code == "AUTH_STATE_EXPIRED"
+                assert not store._path(expired_ref).exists()
+                assert store.revoke(expired_ref, owner=OWNER)
+                observations["expiry_refuses_and_deletes_ciphertext"] = True
+                corrupt_ref = store.save(owner=OWNER, platform="kmong", environment="mock", account="acct-corrupt",
+                    consent_ref="consent-corrupt", state={"cookies": []}, ttl_seconds=900, consented=True)
+                store._path(corrupt_ref).write_bytes(b"not-a-dpapi-record")
+                try:
+                    store.restore(corrupt_ref, owner=OWNER, platform="kmong", environment="mock",
+                                  account="acct-corrupt")
+                    raise AssertionError("corrupt state must not restore")
+                except AuthStateError as exc:
+                    assert exc.code == "AUTH_STATE_CORRUPT"
+                assert store.revoke(corrupt_ref, owner=OWNER)
+                assert not store._path(corrupt_ref).exists()
+                observations["corrupt_state_fails_closed"] = True
+            finally:
+                for p in Path(temp).glob("*.bin"):
+                    p.unlink(missing_ok=True)
+            store = LocalDpapiAuthStateStore(Path(temp))
+            runtime = RemoteRuntime([binding], store=None, auth_state_store=store)
             try:
                 opened = runtime.authenticate(auth("open"))
                 sink = remote_test_support.Sink()
@@ -67,40 +84,71 @@ def main() -> None:
                 verified = runtime.authenticate(auth("finish", generation=opened["auth"]["generation"]))
                 assert verified["connection"]["account_ref"] == ACCOUNT
                 session = runtime.sessions[REGISTRATION]
-                state = runtime.host.run(session.context.storage_state())
                 context_id_before_close = id(session.context)
-                ref = store.save(owner=OWNER, platform="kmong", environment="mock", account=ACCOUNT,
-                    consent_ref="consent-r01-runtime-synthetic", state=state, ttl_seconds=900,
-                    consented=True)
+                try:
+                    runtime.retain_verified_session(REGISTRATION, OWNER, state_owner_ref=OWNER,
+                        consent_ref="consent-r01-runtime-synthetic", consented=False, ttl_seconds=900)
+                    raise AssertionError("retention without explicit consent must fail")
+                except PortFailure as exc:
+                    assert exc.error["code"] == "AUTH_REQUIRED"
+                    assert REGISTRATION in runtime.sessions
+                ref = runtime.retain_verified_session(REGISTRATION, OWNER, state_owner_ref=OWNER,
+                    consent_ref="consent-r01-runtime-synthetic", consented=True, ttl_seconds=900)
+                wrong_owner = False
+                try:
+                    store.revoke(ref, owner="another-owner")
+                except AuthStateError as exc:
+                    wrong_owner = exc.code == "AUTH_SCOPE_MISMATCH"
+                assert wrong_owner
+                ciphertext = next(Path(temp).glob("*.bin")).read_bytes()
+                assert ACCOUNT.encode() not in ciphertext
+                observations["windows_dpapi_ciphertext_hides_identity"] = True
             finally:
                 runtime.close()
             assert runtime.sessions == {}
             observations["first_runtime_context_closed"] = True
 
-            restored = store.restore(ref, owner=OWNER, platform="kmong", environment="mock", account=ACCOUNT)
-            restore_host = RestoreOnceHost(restored)
-            next_runtime = RemoteRuntime([binding], store=None, host=restore_host)
+            next_runtime = RemoteRuntime([binding], store=None, auth_state_store=store)
             try:
-                opened_again = next_runtime.authenticate(auth("open"))
+                wrong_account = False
+                try:
+                    next_runtime.restore_retained_session(REGISTRATION, OWNER, OWNER, binding.profile_id,
+                        "acct-other", ref, permission_check=lambda *_: True)
+                except PortFailure as exc:
+                    wrong_account = exc.error["code"] == "AUTH_SCOPE_MISMATCH"
+                assert wrong_account
+                observations["wrong_account_rejected"] = True
+                verified_again = next_runtime.restore_retained_session(REGISTRATION, OWNER, OWNER,
+                    binding.profile_id, ACCOUNT, ref, permission_check=lambda identity, target:
+                        identity.get("external_account_ref") == ACCOUNT and target.get("identity", {}).get(
+                            "external_account_ref") == ACCOUNT)
                 session_again = next_runtime.sessions[REGISTRATION]
                 assert id(session_again.context) != context_id_before_close
-                verified_again = next_runtime.authenticate(auth(
-                    "finish", generation=opened_again["auth"]["generation"]))
-                assert verified_again["auth"]["state"] == "verified"
                 assert verified_again["connection"]["account_ref"] == ACCOUNT
                 assert verified_again["target"]["identity"]["external_account_ref"] == ACCOUNT
                 observations["new_runtime_context"] = True
                 observations["remote_runtime_identity_recheck"] = "PASS"
-                # This existing auth contract checks identity, not platform-specific write permission.
-                observations["platform_write_permission_recheck"] = "NOT_PROVEN"
+                observations["current_permission_recheck"] = "PASS"
+                denied = False
+                try:
+                    next_runtime.restore_retained_session("registration-denied", OWNER, OWNER,
+                        binding.profile_id, ACCOUNT, ref, permission_check=lambda *_: False)
+                except Exception:
+                    denied = True
+                assert denied
+                observations["permission_denial_fails_closed"] = True
             finally:
                 next_runtime.close()
-                restore_host.close()
             observations["second_runtime_context_closed"] = True
+            observations["physical_revoke"] = store.revoke(ref, owner=OWNER)
+            revoked = False
+            try:
+                store.restore(ref, owner=OWNER, platform="kmong", environment="mock", account=ACCOUNT)
+            except Exception:
+                revoked = True
+            assert revoked
             observations["real_platform"] = "NOT_RUN"
-            observations["product_runtime_modified"] = False
-            assert all(value is True or value is False or value in ("PASS", "NOT_PROVEN", "NOT_RUN")
-                       for value in observations.values())
+            observations["product_runtime_modified"] = True
             print(json.dumps({"candidate": subprocess.check_output(["git", "rev-parse", "HEAD"],
                 cwd=REPO, text=True).strip(), "verdict": "pass",
                 "transport": "existing RemoteRuntime + local synthetic NeutralSite",

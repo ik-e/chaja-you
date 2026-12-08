@@ -110,6 +110,135 @@ class PgAuth:
             row = self._row(conn, owner, access_id, generation)
             return {"action": "STATUS", "current": self._view(row, self._now(conn))}
 
+    @staticmethod
+    def _retention_view(row):
+        return {"access_id": str(row["access_id"]), "generation": row["generation"],
+                "retained": row["scope"].get("retained_auth_status") == "RETAINED",
+                "expires_at": _ts(row["expires_at"])}
+
+    def retain_auth_state(self, owner, access_id, body):
+        """Explicit v2 consent; private locator publication uses the existing access scope JSON."""
+        _shape(body, {"generation", "consent"}, ("generation", "consent"))
+        if body["consent"] != "RETAIN_SYNTHETIC_AUTH":
+            raise AppError("INVALID_REQUEST", "합성 인증 정보 보존 동의를 확인해 주세요.")
+        owner, access_id = _owner_uuid(owner), _uuid(access_id, "access_id")
+        generation = _int(body["generation"], 1)
+        with self.store.transaction() as conn:
+            self.store.require_owner(conn, owner)
+            row = self._row(conn, owner, access_id, generation)
+            now = self._now(conn)
+            if row["scope"].get("retained_auth_status") == "RETAINED":
+                return self._retention_view(row), 200
+            access = self._view(row, now)["access"]
+            if (row["scope"].get("auth_phase") != "VERIFIED" or row["blocked_at"] is not None
+                    or row["expires_at"] <= now or access["availability"] != "USABLE"
+                    or not row["scope"].get("verified_native_account_key")):
+                raise AppError("AUTH_REQUIRED", "현재 인증된 합성 계정만 보존할 수 있습니다.")
+            if row["environment"] != "MOCK" or row["scope"].get("purpose") != "WORK_GOAL":
+                raise AppError("PERMISSION_DENIED", "이 합성 작업 범위는 인증 보존을 지원하지 않습니다.")
+            request = {"access_id": str(access_id), "generation": generation,
+                       "owner_id": str(owner), "runtime_owner_ref": str(access_id),
+                       "platform_id": row["platform_id"], "environment": row["environment"],
+                       "account_ref": row["scope"]["verified_native_account_key"],
+                       "consent_ref": str(uuid4()), "consented": True,
+                       "ttl_seconds": max(1, min(900, int((row["expires_at"] - now).total_seconds())))}
+        retain = getattr(self.runtime, "retain_state", None)
+        if not callable(retain):
+            raise AppError("RUNTIME_ERROR", "현재 실행기는 인증 보존을 지원하지 않습니다.")
+        state_ref = retain(request)
+        try:
+            discard_new = False
+            with self.store.transaction() as conn:
+                self.store.require_owner(conn, owner)
+                row = self._row(conn, owner, access_id, generation, lock=True)
+                now = self._now(conn)
+                if (row["blocked_at"] is not None or row["expires_at"] <= now
+                        or row["scope"].get("auth_phase") != "VERIFIED"
+                        or row["scope"].get("verified_native_account_key") != request["account_ref"]):
+                    raise AppError("AUTH_REQUIRED", "보존 중 인증 범위가 변경됐습니다.")
+                if row["scope"].get("retained_auth_status") == "RETAINED":
+                    existing = self._retention_view(row)
+                    discard_new = True
+                else:
+                    scope = {**row["scope"], "retained_auth_status": "RETAINED",
+                             "retained_auth_state_ref": state_ref,
+                             "retained_auth_consent_ref": request["consent_ref"],
+                             "retained_auth_at": _ts(now)}
+                    conn.execute("UPDATE access_contexts SET scope=%s WHERE access_id=%s",
+                                 (Jsonb(scope), access_id))
+                    row = self._row(conn, owner, access_id, generation)
+                    existing = self._retention_view(row)
+            if discard_new:
+                cleanup = getattr(self.runtime, "revoke_state", None)
+                if callable(cleanup):
+                    cleanup({"state_ref": state_ref, "owner_id": str(owner),
+                             "runtime_owner_ref": str(access_id)})
+            return existing, 200
+        except Exception:
+            try:
+                cleanup = getattr(self.runtime, "revoke_state", None)
+                if callable(cleanup):
+                    cleanup({"state_ref": state_ref, "owner_id": str(owner),
+                             "runtime_owner_ref": str(access_id)})
+            except Exception:
+                pass
+            raise
+
+    def retained_auth_status(self, owner, access_id, generation):
+        access_id, generation = _uuid(access_id, "access_id"), _int(generation, 1)
+        with self.store.transaction() as conn:
+            owner = self.store.require_owner(conn, owner)
+            row = self._row(conn, owner, access_id, generation)
+            return self._retention_view(row)
+
+    def retained_auth_binding(self, access_id, generation, *, effect=True):
+        """Trusted R05-only read of private locator; never used by a public response projection."""
+        access_id, generation = _uuid(access_id, "access_id"), _int(generation, 1)
+        with self.store.transaction() as conn:
+            head = conn.execute("SELECT owner_id FROM access_contexts WHERE access_id=%s AND generation=%s",
+                                (access_id, generation)).fetchone()
+            if head is None:
+                raise AppError("NOT_FOUND", "접근 정보를 찾을 수 없습니다.")
+            owner = self.store.require_owner(conn, head["owner_id"])
+        self.verify_permit(owner, access_id, generation, effect=effect)
+        with self.store.transaction() as conn:
+            row = self._row(conn, owner, access_id, generation)
+            scope = row["scope"]
+            if (scope.get("retained_auth_status") != "RETAINED"
+                    or not scope.get("retained_auth_state_ref")
+                    or not scope.get("verified_native_account_key")):
+                raise AppError("AUTH_REQUIRED", "보존된 합성 인증을 찾을 수 없습니다.")
+            return {"owner_id": str(owner), "access_id": str(access_id), "generation": generation,
+                    "platform_id": row["platform_id"], "environment": row["environment"],
+                    "account_ref": scope["verified_native_account_key"],
+                    "state_ref": scope["retained_auth_state_ref"]}
+
+    def revoke_retained_auth_state(self, owner, access_id, generation):
+        owner, access_id = _owner_uuid(owner), _uuid(access_id, "access_id")
+        generation = _int(generation, 1)
+        with self.store.transaction() as conn:
+            self.store.require_owner(conn, owner)
+            row = self._row(conn, owner, access_id, generation, lock=True)
+            state_ref = row["scope"].get("retained_auth_state_ref")
+            if not state_ref:
+                return False
+        revoke = getattr(self.runtime, "revoke_state", None)
+        if not callable(revoke):
+            raise AppError("RUNTIME_ERROR", "현재 실행기는 인증 보존 철회를 지원하지 않습니다.")
+        revoke({"state_ref": state_ref, "owner_id": str(owner), "runtime_owner_ref": str(access_id)})
+        with self.store.transaction() as conn:
+            self.store.require_owner(conn, owner)
+            row = self._row(conn, owner, access_id, generation, lock=True)
+            scope = dict(row["scope"])
+            scope.pop("retained_auth_state_ref", None)
+            scope.pop("retained_auth_consent_ref", None)
+            scope.update(retained_auth_status="REVOKED", auth_phase="BLOCKED", grant_hash=None,
+                         reason_code="AUTH_RETENTION_REVOKED")
+            conn.execute("UPDATE access_contexts SET scope=%s,blocked_at=COALESCE(blocked_at,CURRENT_TIMESTAMP),"
+                         "session_usage=NULL,cleanup_state=COALESCE(cleanup_state,'PENDING') WHERE access_id=%s",
+                         (Jsonb(scope), access_id))
+        return True
+
     def _respond(self, outcome, action, owner, access_id=None, generation=None, grant=None):
         if outcome["state"] == "reserved":
             return {"action": action, "receipt": {"command_id": str(outcome["command_id"]),
@@ -296,6 +425,8 @@ class PgAuth:
 
         outcome = self.store.execute_command(owner, kind, key, body, {"access_id": str(access_id)},
                                              operation, stamp=True)
+        if action == "CLOSE" and outcome["state"] not in ("reserved", "expired"):
+            self.revoke_retained_auth_state(owner, access_id, generation)
         return self._respond(outcome, action, owner, grant=issued or None)
 
     @staticmethod
@@ -332,6 +463,8 @@ class PgAuth:
                 permission = "DENIED" if permission == "DENIED" else "UNVERIFIED"
             scope.update(account_check=check, permission=permission,
                          identity_evidence_id=str(verified["identity_evidence_id"]))
+            if verified.get("native_account_key"):
+                scope["verified_native_account_key"] = str(verified["native_account_key"])
             if verified.get("account_hint"):
                 scope["account_hint"] = verified["account_hint"][:200]
         if outcome == "VERIFIED":

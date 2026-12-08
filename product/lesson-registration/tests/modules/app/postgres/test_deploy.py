@@ -407,6 +407,20 @@ def broken():
         self.assertEqual(fetch("OPTIONS", "/v1/lessons/x/draft", bad)[0], 403)
         self.assertEqual(fetch("GET", "/v1/lessons?view=ALL")[0], 200)  # same-origin / non-browser calls are unchanged
 
+    def test_retained_auth_directory_is_explicit_windows_r05_mock_only(self):
+        sys.path.insert(0, str(ROOT / "src"))
+        from lesson_registration.app.pg_serve import read_config
+        base = {"LR_DATABASE_URL": "x"}
+        self.assertEqual(read_config(base)["auth_state_dir"], "")
+        for invalid in ({**base, "LR_AUTH_STATE_DIR": ".local/auth"},
+                        {**base, "LR_PORTS": "integration", "LR_R05_PORTS": "mock",
+                         "LR_AUTH_STATE_DIR": ".local/auth"}):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                read_config(invalid)
+        configured = read_config({**base, "LR_PORTS": "integration", "LR_R05_PORTS": "fake_r05:facade",
+                                  "LR_AUTH_STATE_DIR": ".local/auth"})
+        self.assertEqual(configured["auth_state_dir"], ".local/auth")
+
     def test_openai_preparation_requires_explicit_synthetic_configuration_and_does_not_leak_key(self):
         sys.path.insert(0, str(ROOT / "src"))
         from lesson_registration.app.pg_serve import read_config

@@ -73,7 +73,9 @@ class HostViewerRuntime:
         with self._lock:
             rid = self._sessions.get(key)
             if rid is None:
-                rid = str(uuid4())
+                # Stable only inside this R05 runtime contract; access_id is already an opaque scoped identifier.
+                # It lets a restarted worker rehydrate the same isolated context without storing a second ID.
+                rid = access["access_id"]
                 if scope.get("work_id") is None or scope.get("goal_id") is None:
                     raise AppError("AUTH_REQUIRED", "접속 확인에 실패했습니다.")
                 opened = self._runtime.authenticate(self._command(rid, access_id, "open"))
@@ -120,9 +122,67 @@ class HostViewerRuntime:
     def close(self):
         self._runtime.close()
 
+    def retain_state(self, request):
+        """R03 calls only after the separate v2 retention consent has been validated."""
+        if (request.get("platform_id"), request.get("environment")) != ("PL01", "MOCK"):
+            raise AppError("PERMISSION_DENIED", "합성 크몽 인증만 보존할 수 있습니다.")
+        access_id, generation = request["access_id"], request["generation"]
+        key = (access_id, generation)
+        with self._lock:
+            rid = self._sessions.get(key)
+            session = self._runtime.sessions.get(rid) if rid else None
+            if (session is None or session.state != "verified" or session.owner_ref != access_id
+                    or session.identity is None
+                    or session.identity.get("external_account_ref") != request.get("account_ref")):
+                raise AppError("AUTH_REQUIRED", "현재 인증된 합성 계정을 찾을 수 없습니다.")
+            state_ref = self._runtime.retain_verified_session(
+                rid, access_id, state_owner_ref=request["owner_id"], consent_ref=request["consent_ref"],
+                consented=request["consented"], ttl_seconds=request["ttl_seconds"])
+            self._sessions.pop(key, None)
+            for attempt, entry in list(self._attempts.items()):
+                if entry[:2] == key:
+                    del self._attempts[attempt]
+            return state_ref
+
+    def revoke_state(self, request):
+        access_id = request["runtime_owner_ref"]
+        state_ref, owner_id = request["state_ref"], request["owner_id"]
+        with self._lock:
+            for key, rid in list(self._sessions.items()):
+                if key[0] == access_id:
+                    session = self._runtime.sessions.get(rid)
+                    if session is not None:
+                        self._runtime._close(session)
+                        self._runtime.sessions.pop(rid, None)
+                    del self._sessions[key]
+                    for attempt, entry in list(self._attempts.items()):
+                        if entry[:2] == key:
+                            del self._attempts[attempt]
+        return self._runtime.revoke_retained_state(state_ref, owner_id)
+
+    def _restore_retained(self, access_id, generation):
+        binding = self._host.retained_auth_binding(access_id, generation, effect=True)
+        if (binding["platform_id"], binding["environment"]) != ("PL01", "MOCK"):
+            raise AppError("PERMISSION_DENIED", "합성 크몽 인증 범위가 아닙니다.")
+        verified = self._runtime.restore_retained_session(
+            access_id, access_id, binding["owner_id"], self._profile_ref["platform"] + "."
+            + self._profile_ref["object_kind"] + "." + self._profile_ref["version"],
+            binding["account_ref"], binding["state_ref"], permission_check=lambda identity, target: (
+                identity.get("external_account_ref") == binding["account_ref"]
+                and target.get("identity", {}).get("external_account_ref") == binding["account_ref"]
+                and self._host.verify_retained_auth_permission(access_id, generation).get("permitted") is True))
+        if verified["connection"]["account_ref"] != binding["account_ref"]:
+            raise AppError("ACCOUNT_MISMATCH", "보존된 인증 계정이 달라졌습니다.")
+        self._sessions[(access_id, generation)] = access_id
+        return self._runtime.sessions[access_id]
+
     def bind_verified_attempt(self, access_id, generation, attempt_id, make_context):
         with self._lock:
-            session = self._runtime.sessions.get(self._sessions.get((access_id, generation)))
+            key = (access_id, generation)
+            rid = self._sessions.get(key)
+            session = self._runtime.sessions.get(rid) if rid else None
+            if session is None:
+                session = self._restore_retained(access_id, generation)
             if (session is None or session.state != "verified" or session.owner_ref != access_id
                     or session.identity is None or session.connection_ref is None
                     or attempt_id in self._attempts):
@@ -146,7 +206,8 @@ class HostViewerRuntime:
             entry = self._attempts.get(attempt_id)
             if entry is None or entry[:2] != (access_id, generation):
                 return None
-            session = self._runtime.sessions.get(self._sessions.get((access_id, generation)))
+            rid = self._sessions.get((access_id, generation))
+            session = self._runtime.sessions.get(rid) if rid else None
             context = entry[2]
             if session is None or session.state != "verified" or session.scoped_page is not context.page:
                 return None
@@ -172,7 +233,7 @@ def build(host):
     expected_id = os.environ.get("LR_R05_KMONG_MOCK_ALLOWED_ACCOUNT_ID")
     native_key = os.environ.get("LR_R05_KMONG_MOCK_ALLOWED_NATIVE_KEY")
     allowed_account = (expected_id, native_key) if expected_id and native_key else None
-    runtime = HostViewerRuntime(host, RemoteRuntime([binding], None), profile_ref,
+    runtime = HostViewerRuntime(host, RemoteRuntime([binding], None, auth_state_store=host), profile_ref,
                                 mock_registration_account=allowed_account)
 
     def record_observation(request, readback):

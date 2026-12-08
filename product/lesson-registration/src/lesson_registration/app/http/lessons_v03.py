@@ -113,6 +113,45 @@ def register_auth_routes(app, auth, *, owner, read_json):
             return _problem(exc)
         return JSONResponse(payload, status_code=status)
 
+    @app.post("/v2/access-contexts/{access_id}/retentions")
+    async def retain_auth_state(access_id: str, request: Request):
+        identity = await owner(request)
+        body = await read_json(request)
+        try:
+            payload, status = await run_in_threadpool(lambda: auth.retain_auth_state(identity, access_id, body))
+        except AppError as exc:
+            return _problem(exc)
+        return JSONResponse(payload, status_code=status)
+
+    @app.get("/v2/access-contexts/{access_id}/retentions")
+    async def retained_auth_status(access_id: str, request: Request):
+        identity = await owner(request)
+        query = _single_query(request, {"generation"})
+        raw_generation = query.get("generation", "")
+        if not raw_generation.isascii() or not raw_generation.isdecimal():
+            return _problem(AppError("INVALID_REQUEST", "인증 세대를 확인해 주세요."))
+        try:
+            payload = await run_in_threadpool(lambda: auth.retained_auth_status(
+                identity, access_id, int(raw_generation)))
+        except AppError as exc:
+            return _problem(exc)
+        return JSONResponse(payload)
+
+    @app.delete("/v2/access-contexts/{access_id}/retentions")
+    async def revoke_retained_auth_state(access_id: str, request: Request):
+        identity = await owner(request)
+        query = _single_query(request, {"generation"})
+        raw_generation = query.get("generation", "")
+        if not raw_generation.isascii() or not raw_generation.isdecimal():
+            return _problem(AppError("INVALID_REQUEST", "인증 세대를 확인해 주세요."))
+        try:
+            revoked = await run_in_threadpool(lambda: auth.revoke_retained_auth_state(
+                identity, access_id, int(raw_generation)))
+        except AppError as exc:
+            return _problem(exc)
+        return JSONResponse({"access_id": access_id, "generation": int(raw_generation),
+                             "revoked": bool(revoked)})
+
 
 def register_result_routes(app, result, *, owner):
     """A17 work summary, A18 applied values, A25 work history. Stored data only, no external calls."""

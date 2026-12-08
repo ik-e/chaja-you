@@ -26,6 +26,7 @@ from contracts.interfaces import PortFailure
 
 from .bindings import PlatformBinding
 from .browser import BrowserHost
+from .auth_state import PrivateAuthStateStore
 from .gateway import BoundGateway, ExecutionGateway
 from .page import BrowserScopedPage, origin_of
 from .viewer import ViewerConnection
@@ -104,6 +105,7 @@ class RemoteRuntime:
     def __init__(self, bindings: list[PlatformBinding], store, *, host: BrowserHost | None = None,
                  clock=None, grant_ttl_sec: int = 600, idle_ttl_sec: int = 900,
                  validate: Callable[[str, dict], None] | None = None, slot_resolver=None,
+                 auth_state_store: PrivateAuthStateStore | None = None,
                  late_read_authorizer=None):
         self.bindings = {b.profile_id: b for b in bindings}
         self.store = store
@@ -113,6 +115,7 @@ class RemoteRuntime:
         self.grant_ttl_sec, self.idle_ttl_sec = grant_ttl_sec, idle_ttl_sec
         self.validate = validate or _default_validate
         self.slot_resolver = slot_resolver
+        self.auth_state_store = auth_state_store
         self.late_read_authorizer = late_read_authorizer
         self.sessions: dict[str, RemoteSession] = {}
         self.generations: dict[str, int] = {}
@@ -227,6 +230,105 @@ class RemoteRuntime:
         s.audit.append({"event": "closed", "at": self.clock.now()})
         return {"auth": {"state": "closed"}}
 
+    def retain_verified_session(self, registration_id: str, runtime_owner_ref: str, *,
+                                state_owner_ref: str, consent_ref: str, consented: bool,
+                                ttl_seconds: int) -> str:
+        """Persist a verified MOCK context after separate consent, then close the live context."""
+        if self.auth_state_store is None:
+            raise _err("RUNTIME_ERROR", "private authentication storage is unavailable")
+        if (consented is not True or not isinstance(consent_ref, str) or not consent_ref
+                or isinstance(ttl_seconds, bool) or not isinstance(ttl_seconds, int)
+                or not 1 <= ttl_seconds <= 900):
+            raise _err("AUTH_REQUIRED", "explicit authentication retention consent is required")
+        with self._lock:
+            session = self.sessions.get(registration_id)
+            if (session is None or session.owner_ref != runtime_owner_ref or session.state != "verified"
+                    or session.identity is None or session.context is None):
+                raise _err("AUTH_REQUIRED", "a verified session in the requested scope is required")
+            parts = session.binding.profile_id.split(".")
+            if len(parts) < 3 or session.identity.get("environment") != "mock":
+                raise _err("PERMISSION_DENIED", "only a verified MOCK session can be retained")
+            identity = copy.deepcopy(session.identity)
+            if not session.acquire_lease():
+                raise _err("PERMISSION_DENIED", "authentication session is already in use")
+        try:
+            state = self.host.run(session.context.storage_state())
+            ref = self.auth_state_store.save(owner=state_owner_ref, platform=parts[0], environment="mock",
+                account=identity["external_account_ref"], consent_ref=consent_ref, state=state,
+                ttl_seconds=ttl_seconds, consented=True)
+        except Exception as exc:
+            session.release_lease()
+            if isinstance(exc, PortFailure):
+                raise
+            raise _err("RUNTIME_ERROR", "authentication state could not be retained") from None
+        with self._lock:
+            if self.sessions.get(registration_id) is not session:
+                session.release_lease()
+                try:
+                    self.auth_state_store.revoke(ref, owner=state_owner_ref)
+                except Exception:
+                    pass
+                raise _err("PERMISSION_DENIED", "authentication session changed during retention")
+            session.release_lease()
+            self._close(session)
+            self.sessions.pop(registration_id, None)
+        return ref
+
+    def restore_retained_session(self, registration_id: str, runtime_owner_ref: str,
+                                 state_owner_ref: str, profile_id: str, account_ref: str,
+                                 state_ref: str, *, permission_check) -> dict:
+        """Restore a fresh context, verify exact identity, then require a current permission check."""
+        if self.auth_state_store is None:
+            raise _err("RUNTIME_ERROR", "private authentication storage is unavailable")
+        if not callable(permission_check):
+            raise _err("PERMISSION_DENIED", "current permission must be checked before retained state use")
+        binding = self.bindings.get(profile_id)
+        parts = profile_id.split(".")
+        if binding is None or len(parts) < 3:
+            raise _err("PERMISSION_DENIED", "no MOCK binding exists for this authentication scope")
+        try:
+            state = self.auth_state_store.restore(state_ref, owner=state_owner_ref, platform=parts[0],
+                                                   environment="mock", account=account_ref)
+        except Exception as exc:
+            code = getattr(exc, "code", "AUTH_STATE_UNAVAILABLE")
+            allowed = {"AUTH_STATE_MISSING", "AUTH_STATE_CORRUPT", "AUTH_STATE_EXPIRED",
+                       "AUTH_SCOPE_MISMATCH", "AUTH_STATE_UNAVAILABLE"}
+            raise _err(code if code in allowed else "AUTH_STATE_UNAVAILABLE",
+                       "retained authentication state is unavailable or outside this scope") from None
+        with self._lock:
+            if registration_id in self.sessions:
+                raise _err("PERMISSION_DENIED", "an authentication context is already open")
+            generation = self.generations.get(registration_id, 0) + 1
+            self.generations[registration_id] = generation
+            session = RemoteSession(registration_id, runtime_owner_ref, binding, generation, state="human")
+            try:
+                self.host.run(self._start_browser(session, storage_state=state))
+                self.sessions[registration_id] = session
+                verified = self._finish(session, binding)
+                if (verified["connection"]["account_ref"] != account_ref
+                        or session.identity.get("external_account_ref") != account_ref):
+                    raise _err("CONNECTION_MISMATCH", "restored identity does not match the retained scope")
+                if permission_check(copy.deepcopy(session.identity), copy.deepcopy(verified["target"])) is not True:
+                    raise _err("PERMISSION_DENIED", "current platform permission is not verified")
+                return verified
+            except Exception as exc:
+                self._close(session, binding)
+                self.sessions.pop(registration_id, None)
+                if isinstance(exc, PortFailure):
+                    raise
+                raise _err("RUNTIME_ERROR", "retained authentication could not be restored") from None
+
+    def revoke_retained_state(self, state_ref: str, state_owner_ref: str) -> bool:
+        if self.auth_state_store is None:
+            raise _err("RUNTIME_ERROR", "private authentication storage is unavailable")
+        try:
+            return self.auth_state_store.revoke(state_ref, owner=state_owner_ref)
+        except Exception as exc:
+            code = getattr(exc, "code", "AUTH_STATE_UNAVAILABLE")
+            allowed = {"AUTH_STATE_MISSING", "AUTH_STATE_CORRUPT", "AUTH_SCOPE_MISMATCH", "AUTH_STATE_UNAVAILABLE"}
+            raise _err(code if code in allowed else "AUTH_STATE_UNAVAILABLE",
+                       "retained authentication state could not be revoked") from None
+
     # ================= I4 =================
     def execute(self, request: dict) -> dict:
         self.validate("ExecuteInput", request)
@@ -319,10 +421,11 @@ class RemoteRuntime:
         s.touch()
         return {"generation": s.generation, "viewer_grant": token, "expires_at": expires}
 
-    async def _start_browser(self, s: RemoteSession) -> None:
+    async def _start_browser(self, s: RemoteSession, *, storage_state=None) -> None:
         s.input_lock = asyncio.Lock()
         b = s.binding
-        s.context = await self.host.new_context(viewport=b.viewport, accept_downloads=False)
+        s.context = await self.host.new_context(viewport=b.viewport, accept_downloads=False,
+                                                **({"storage_state": storage_state} if storage_state else {}))
         origin = origin_of(b.origin)
 
         async def guard(route):

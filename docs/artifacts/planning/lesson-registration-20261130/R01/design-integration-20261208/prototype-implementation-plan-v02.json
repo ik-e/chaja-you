@@ -9,8 +9,9 @@
   "supersedes": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/prototype-implementation-plan-v01.json",
   "authority": {
     "user_direction": "Proceed quickly with the redesign implementation and verification so the user can try a local demo.",
-    "scope": "Candidate branch only; reuse the existing product and previous prototype behavior. Preserve current product acceptance and owner responsibilities.",
-    "execution_boundary": "Synthetic local/loopback MOCK only. No real platform login or effects, no real OpenAI request, and no production secret-store/key/retention choice."
+    "scope": "Candidate branch only; user authorized a temporary R01 implementation exception covering review-only edits to R05 and any other directly required owner code in this candidate. No merge or changes to main/other branches.",
+    "execution_boundary": "Synthetic local/loopback MOCK only. No real platform login or effects, no real OpenAI request, and no production secret-store/key/retention choice.",
+    "temporary_R01_exception": "User explicitly authorized R01 to implement required cross-owner redesign deltas on the isolated R01 candidate branch. Changes remain review-only for R05/R04 owners; no merge or real external platform execution."
   },
   "baseline": {
     "branch": "r01/redesign-implementation-20261208",
@@ -82,7 +83,7 @@
     {
       "id": "R4",
       "title": "Integrate retained synthetic authentication into runtime",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED_CANDIDATE",
       "depends_on": [
         "R1",
         "R3"
@@ -93,14 +94,21 @@
         "Close the initial context, restart the runtime, restore in a fresh context, and recheck identity and current permission before execution.",
         "Test wrong owner/account, expiry, corruption, revoke/refresh race, DB publication failure, cleanup, and unchanged temporary-auth regression.",
         "Do not collect real passwords/OTPs or choose production key/provider/retention policy.",
-        "R01 boundary finding (2026-12-09): the existing encrypted DPAPI + RemoteRuntime probe passes fresh-process/new-context restoration and identity recheck, but current platform write permission remains NOT_PROVEN. Full product integration needs private-locator publish/read and execution restore hooks across R03 PgAuth/PortHost and the R05 HostViewerRuntime/executor. Active TASK-061 assigns R05 runtime/adapter code to R05 and explicitly bars R03 edits; no cross-task source change is made without the R05 owner interface ACK or a user-directed exception."
+        "Temporary R01 authority (2026-12-09): user authorized review-only edits to R05-owned code and other directly required components on this isolated candidate; owner ACK is not a prerequisite to continue. Preserve the candidate-only boundary and do not merge.",
+        "Implemented candidate: Windows DPAPI CurrentUser private MOCK state store, explicit-consent RemoteRuntime retention, fresh-context restore with exact identity and permission callback, R03 locator publication/status/revocation over existing scope JSON, A30 cleanup, and R05 restart rehydration hook. Review-only cross-owner edits remain subject to owner integration review.",
+        "Verification now passing: synthetic runtime probe exercises the product DPAPI store and runtime APIs; no-consent, wrong account, permission denial, fresh context, physical revoke pass. Existing R05 remote suite 37/37 and PG14 test_deploy 25/25, test_exec 23/23, test_http 12/12, test_accept 20/20 pass. Full PG-backed retained-auth publish-to-worker flow and F02 user browser flow remain open.",
+        "Temporary R01 authority (2026-12-09): user authorized review-only edits to R05-owned code and other directly required components on this isolated candidate; owner ACK was not a prerequisite. No merge was performed.",
+        "Implemented candidate: Windows DPAPI CurrentUser private MOCK state store; separate user consent in the login screen; R03 private locator publish/status/revoke over the existing scope JSON; RemoteRuntime retention and fresh-context restore; exact identity and current permission checks; R05 worker rehydration; A30 and close cleanup. No new table/column/queue/general idempotency key.",
+        "PASS: product DPAPI/runtime probes; product R05 HostViewerRuntime fresh-process adapter probe; R03 PgAuth PG14 consent/private projection/owner isolation/revoke test; F3 browser-to-worker path with explicit retention, first context closed, PostgreSQL acceptance persisted, server restarted before worker execution, new R05 runtime restored and rechecked identity/current permission, one synthetic submission and independent readback. F3 and F1 browser regressions 2/2.",
+        "The login screen now exposes both explicit retain consent and a user-operated revoke action. Revocation blocks the access and removes its sessionStorage reference; repeated filesystem deletion succeeds after a process interruption so the DB projection can finish on retry.",
+        "The DPAPI probe verifies wrong account, no consent, corruption, expiry cleanup, owner-scoped revoke, permission denial and fresh-context restore. Expired ciphertext is deleted on restore/startup; corrupt state cannot restore and a trusted revoke can delete it."
       ],
-      "exit": "Synthetic restart restore and revoke/negative cases pass; no execution proceeds from invalid or mismatched state."
+      "exit": "PASS for the candidate: separately consented synthetic state is DPAPI-protected, owner/account/platform/environment scoped, and physically revocable; after a server restart the worker restores only a fresh browser context, rechecks exact identity and current permission, then completes at most one approved synthetic effect. No real external platform action. Production secret store/key/retention policy remains unselected."
     },
     {
       "id": "R5",
       "title": "Close browser review gaps and deliver the vertical MOCK flow",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "depends_on": [
         "R1",
         "R2",
@@ -110,7 +118,8 @@
       "work": [
         "Bind address scope and authorized image reference/digest to preparation, review, approval, execution, and readback; fail closed when unresolved.",
         "Exercise explicit synthetic rejection, lost response, unavailable/tampered readback, and exact single-effect assertions.",
-        "Run the whole flow on PostgreSQL 14 and Chromium and provide one command for the user-operated local demo."
+        "Run the whole flow on PostgreSQL 14 and Chromium and provide one command for the user-operated local demo.",
+        "R4 vertical integration now passes in F3 through actual local UI, R03 PostgreSQL API/worker, R05 HostViewerRuntime, and local synthetic platform, including an app-server restart after durable acceptance and before worker dispatch. F02-specific cases and full user-operated demo remain open."
       ],
       "exit": "The user can run the local app and observe the complete synthetic flow and its safe failure path on one exact candidate."
     },
@@ -144,7 +153,7 @@
   ],
   "result": {
     "status": "IN_PROGRESS",
-    "current_step": "R4 (owner interface ACK needed for product integration)",
+    "current_step": "R5 (F02-specific full synthetic browser flow and demo readiness)",
     "completed_candidate": "2343054f1fbb6301ce198d9adfa31634dd10cb65",
     "demo_ready": false
   }

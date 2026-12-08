@@ -169,12 +169,56 @@ class ViewerGrantTests(unittest.TestCase):
             self.auth.report_cleanup(str(uuid4()), 1, "PENDING")
         self.assertEqual(unknown.exception.code, "NOT_FOUND")
 
+    def test_retained_auth_consent_private_locator_projection_and_revoke(self):
+        class RetentionRuntime(Runtime):
+            def __init__(self):
+                super().__init__()
+                self.retained, self.revoked = [], []
+
+            def retain_state(self, request):
+                self.retained.append(dict(request))
+                return "authref:synthetic-private-locator"
+
+            def revoke_state(self, request):
+                self.revoked.append(dict(request))
+                return True
+
+        runtime = RetentionRuntime()
+        auth = PgAuth(self.store, runtime)
+        self.runtime.result["permission"] = "GRANTED"
+        access, _ = self.opened()
+        self.exact("FINISH", access)
+        with self.assertRaises(AppError) as no_consent:
+            auth.retain_auth_state(self.owner, access["access_id"], {"generation": 1, "consent": "NO"})
+        self.assertEqual(no_consent.exception.code, "INVALID_REQUEST")
+        retained, status = auth.retain_auth_state(self.owner, access["access_id"], {
+            "generation": 1, "consent": "RETAIN_SYNTHETIC_AUTH"})
+        self.assertEqual((status, retained["retained"]), (200, True))
+        self.assertNotIn("state_ref", retained)
+        self.assertNotIn("authref:synthetic-private-locator", repr(auth.status(self.owner,
+            access["access_id"], 1)))
+        self.assertEqual(runtime.retained[0]["owner_id"], str(self.owner))
+        self.assertEqual(runtime.retained[0]["runtime_owner_ref"], access["access_id"])
+        binding = auth.retained_auth_binding(access["access_id"], 1)
+        self.assertEqual(binding["state_ref"], "authref:synthetic-private-locator")
+        with self.assertRaises(AppError) as foreign:
+            auth.retained_auth_status(uuid4(), access["access_id"], 1)
+        self.assertEqual(foreign.exception.code, "PERMISSION_DENIED")
+        self.assertTrue(auth.revoke_retained_auth_state(self.owner, access["access_id"], 1))
+        self.assertEqual(runtime.revoked[0]["state_ref"], "authref:synthetic-private-locator")
+        self.assertFalse(auth.retained_auth_status(self.owner, access["access_id"], 1)["retained"])
+        self.assertEqual(auth.status(self.owner, access["access_id"], 1)["current"]["state"], "BLOCKED")
+        with self.store.transaction() as conn:
+            scope = conn.execute("SELECT scope FROM access_contexts WHERE access_id=%s", (access["access_id"],)).fetchone()["scope"]
+        self.assertNotIn("retained_auth_state_ref", scope)
+
     # ---- the host R05's factory receives ----
     def test_host_exposes_two_calls_and_no_store(self):
         host = PortHost()
         self.assertEqual({n for n in dir(host) if not n.startswith("_")},
                          {"bind", "consume_viewer_grant", "record_cleanup", "read_approved_asset",
-                          "record_observation", "read_observation"})  # no store, no auth object
+                          "record_observation", "read_observation", "save", "restore", "revoke",
+                          "retained_auth_binding", "verify_retained_auth_permission"})  # no raw store or auth object
         access, grant = self.opened()
         with self.assertRaises(RuntimeError):
             host.consume_viewer_grant(grant, access["access_id"], access["generation"])  # before the server exists
