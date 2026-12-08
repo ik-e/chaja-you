@@ -1,0 +1,4343 @@
+{
+  "id": "R01-A6-REQUEST-COMPOSITION-REVIEW-20261208-01",
+  "date": "2026-12-08",
+  "status": "ALL_BRANCH_SEMANTIC_MAPPING_CANDIDATE_NOT_REACHABILITY_PROOF",
+  "sources": {
+    "a6-module-contract-v02.json": "925eab98cc8f906c4393e4eb50ff84e9e1682cdf",
+    "a6-operation-refinement-v01.json": "0a5ce284f9342e9fc52c493db4f75f22d97d5f8a",
+    "request-branch-inventory-v01.json": "280f9562e9cdc1d5e2e0c38c27d0807fa3e40740",
+    "all-request-implementation-contract-v01.json": "ccdff54add335958ecb8c3e78ba5ca075101c48d"
+  },
+  "method": "기존 Q별 조건부 route 유지. 원본 257 분기 문구와 순서에 대응해 관측/판단/대응 W 참조 및 의미 설명 작성. 해당 W는 관련 관측/판정 경계이며 실행 순서, 모든 guard, 실제 도달성, 완전한 상태 전이 함수 아님. 정상 분기 중 보완/거절/미확인 안내는 정상 응답일 수 있음. W07은 필요 실제 사건 시점, W08은 허용 결과 제공. 위반 사례는 발생하면 관측/영향/안전 대응을 검증할 반례이지 허용 동작 아님.",
+  "requests": [
+    {
+      "id": "Q01",
+      "request": "Google 로그인",
+      "goal": "검증된 Google 식별자에 대응하는 내부 계정 로그인",
+      "source_route": "W54>사용자 직접 Google 인증>W09>W10; 기존 활성→W13; 미등록→필요한 이용 조건 제시 및 Q02 결정 대기; 동의 불필요/충족 확인 후 W12>W13",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q01:N1",
+        "Q01:N2",
+        "Q01:N3",
+        "Q01:U1",
+        "Q01:U2",
+        "Q01:U3",
+        "Q01:U4",
+        "Q01:U5",
+        "Q01:U6",
+        "Q01:U7"
+      ],
+      "scope_limits": "직접 Google 상호작용/콜백은 우리 서버에 대한 새 사용자 전달로 임의 분류하지 않음. 신규 생성 정책·삭제 후 신규 이용 미결."
+    },
+    {
+      "id": "Q02",
+      "request": "최초 이용 결정(동의/거절)",
+      "goal": "정확한 결정 반영",
+      "source_route": "W11; 동의 및 생성 조건 충족→W12>W13; 거절→W53",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q02:N1",
+        "Q02:N2",
+        "Q02:U1",
+        "Q02:U2",
+        "Q02:U3",
+        "Q02:U4"
+      ],
+      "scope_limits": "별도 동의 흐름 도입 자체는 후보"
+    },
+    {
+      "id": "Q03",
+      "request": "Google 재인증",
+      "goal": "현재 사용자와 같은 주체 확인",
+      "source_route": "W54>사용자 직접 Google 인증>W09>W14",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q03:N1",
+        "Q03:N2",
+        "Q03:U1",
+        "Q03:U2",
+        "Q03:U3",
+        "Q03:U4"
+      ],
+      "scope_limits": "계정 변경/병합 아님"
+    },
+    {
+      "id": "Q04",
+      "request": "로그아웃",
+      "goal": "지정 현재 로그인 이용 종료",
+      "source_route": "W15",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q04:N1",
+        "Q04:N2",
+        "Q04:U1",
+        "Q04:U2",
+        "Q04:U3"
+      ],
+      "scope_limits": "외부 인증 보존과 독립"
+    },
+    {
+      "id": "Q05",
+      "request": "자신의 계정/설정/연결 조회",
+      "goal": "정확한 본인 계정·설정·외부 연결 정보",
+      "source_route": "W16",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q05:N1",
+        "Q05:N2",
+        "Q05:N3",
+        "Q05:U1",
+        "Q05:U2",
+        "Q05:U3",
+        "Q05:U4",
+        "Q05:U5"
+      ],
+      "scope_limits": "비밀 및 타인 정보 제공 금지"
+    },
+    {
+      "id": "Q06",
+      "request": "설정 수정",
+      "goal": "요청한 설정 값 반영",
+      "source_route": "W17>W06",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q06:N1",
+        "Q06:N2",
+        "Q06:U1",
+        "Q06:U2",
+        "Q06:U3",
+        "Q06:U4",
+        "Q06:U5"
+      ],
+      "scope_limits": "자체 로그인 ID/PW 변경 미지원"
+    },
+    {
+      "id": "Q07",
+      "request": "외부 계정 연결",
+      "goal": "검증된 정확 외부 계정과 관리 연결",
+      "source_route": "W39>W30>W33(필요시 권한 Q24~26)>W31/W32(필요시)>W18>W06; 실행 환경 임시 정리 W38",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q07:N1",
+        "Q07:N2",
+        "Q07:U1",
+        "Q07:U2",
+        "Q07:U3",
+        "Q07:U4"
+      ],
+      "scope_limits": "원본 EXTERNAL_SUPPORT_HOLD"
+    },
+    {
+      "id": "Q08",
+      "request": "외부 계정 연결 해제",
+      "goal": "지정 연결 및 관련 승인·접근 종료",
+      "source_route": "W19>W37(필요 차단)>W55(관련 권한 종료)>W20>W38>W06",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q08:N1",
+        "Q08:N2",
+        "Q08:U1",
+        "Q08:U2",
+        "Q08:U3",
+        "Q08:U4"
+      ],
+      "scope_limits": "외부 계정 자체/다른 등록물 삭제 금지"
+    },
+    {
+      "id": "Q09",
+      "request": "계정 삭제",
+      "goal": "본인 계정 이용 종료 및 필요한 정리",
+      "source_route": "W54>사용자 직접 재인증>W09>W14>W19>W37>W55(관련 권한 종료)>W21>W38>W06",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q09:N1",
+        "Q09:N2",
+        "Q09:U1",
+        "Q09:U2",
+        "Q09:U3",
+        "Q09:U4",
+        "Q09:U5",
+        "Q09:U6"
+      ],
+      "scope_limits": "삭제 후 결과 전달 방법 및 보존 정책 미결; 외부 계정 삭제 아님"
+    },
+    {
+      "id": "Q10",
+      "request": "신규 레슨 임시저장",
+      "goal": "정확 신규 레슨 편집본 저장",
+      "source_route": "W22>W23>W06",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q10:N1",
+        "Q10:N2",
+        "Q10:U1",
+        "Q10:U2",
+        "Q10:U3",
+        "Q10:U4"
+      ],
+      "scope_limits": "확정 최신본·반영본 자동 생성 금지"
+    },
+    {
+      "id": "Q11",
+      "request": "신규 레슨 확정 저장",
+      "goal": "요청한 내용의 최신본 확정",
+      "source_route": "W22>W23>W06",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q11:N1",
+        "Q11:N2",
+        "Q11:U1",
+        "Q11:U2",
+        "Q11:U3",
+        "Q11:U4",
+        "Q11:U5"
+      ],
+      "scope_limits": "외부 등록 또는 승인 아님"
+    },
+    {
+      "id": "Q12",
+      "request": "레슨 목록 조회",
+      "goal": "본인 관리 레슨 목록",
+      "source_route": "W24",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q12:N1",
+        "Q12:N2",
+        "Q12:U1",
+        "Q12:U2",
+        "Q12:U3"
+      ],
+      "scope_limits": ""
+    },
+    {
+      "id": "Q13",
+      "request": "레슨 저장본 조회",
+      "goal": "정확 레슨 및 편집/최신/반영본 정보",
+      "source_route": "W24",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q13:N1",
+        "Q13:N2",
+        "Q13:U1",
+        "Q13:U2",
+        "Q13:U3"
+      ],
+      "scope_limits": "반영본은 확인 사실, 현재 외부 정보는 S15"
+    },
+    {
+      "id": "Q14",
+      "request": "기존 편집본 저장",
+      "goal": "지정 편집 기준에 요청 변경 반영",
+      "source_route": "W22>W23>W06",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q14:N1",
+        "Q14:N2",
+        "Q14:U1",
+        "Q14:U2",
+        "Q14:U3",
+        "Q14:U4"
+      ],
+      "scope_limits": "최신/반영본 임의 변경 금지"
+    },
+    {
+      "id": "Q15",
+      "request": "기존 레슨 최신본 확정",
+      "goal": "지정 변경 정보 최신본으로 확정",
+      "source_route": "W22>W23>W06",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q15:N1",
+        "Q15:N2",
+        "Q15:U1",
+        "Q15:U2",
+        "Q15:U3",
+        "Q15:U4"
+      ],
+      "scope_limits": "외부 효과 및 실행 승인 별도"
+    },
+    {
+      "id": "Q16",
+      "request": "외부 등록물 연결",
+      "goal": "정확 레슨과 검증된 외부 대상 연결",
+      "source_route": "W39>W30>W33(필요시 권한 Q24~26)>W31/W32(필요시)>W25>W26>W06; 임시 정리 W38",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q16:N1",
+        "Q16:N2",
+        "Q16:U1",
+        "Q16:U2",
+        "Q16:U3",
+        "Q16:U4",
+        "Q16:U5"
+      ],
+      "scope_limits": "EXTERNAL_SUPPORT_HOLD"
+    },
+    {
+      "id": "Q17",
+      "request": "외부 등록물 연결 해제",
+      "goal": "지정 관리 관계 종료",
+      "source_route": "W19>W27>W06",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q17:N1",
+        "Q17:N2",
+        "Q17:U1",
+        "Q17:U2",
+        "Q17:U3"
+      ],
+      "scope_limits": "실제 외부 등록물 삭제 아님"
+    },
+    {
+      "id": "Q18",
+      "request": "외부 등록물 재연결",
+      "goal": "새 정확 관계 연결",
+      "source_route": "W39>W30>W33(필요시 권한 Q24~26)>W31/W32(필요시)>W25>W19>W26>W06; 임시 정리 W38",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q18:N1",
+        "Q18:U1",
+        "Q18:U2",
+        "Q18:U3",
+        "Q18:U4"
+      ],
+      "scope_limits": "EXTERNAL_SUPPORT_HOLD; 자동 교체 정책 미확정"
+    },
+    {
+      "id": "Q19",
+      "request": "편집본 삭제",
+      "goal": "정확 편집본 제거",
+      "source_route": "W19>W28>W06",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q19:N1",
+        "Q19:N2",
+        "Q19:U1",
+        "Q19:U2",
+        "Q19:U3"
+      ],
+      "scope_limits": "최신/반영본 및 외부 등록물 유지"
+    },
+    {
+      "id": "Q20",
+      "request": "레슨 삭제",
+      "goal": "정확 레슨 관리 종료와 필요한 정리",
+      "source_route": "W19>W28>W38(필요 정리)>W06",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q20:N1",
+        "Q20:N2",
+        "Q20:U1",
+        "Q20:U2",
+        "Q20:U3",
+        "Q20:U4"
+      ],
+      "scope_limits": "외부 삭제 별도"
+    },
+    {
+      "id": "Q21",
+      "request": "다른 레슨/외부 정보 가져오기",
+      "goal": "정확 출처·범위의 가져온 정보 제공",
+      "source_route": "내부 출처→W24>W29; 외부 출처→W39>W30>W33(필요시 권한 Q24~26)>W31/W32(필요시)>W25>W42>W29; 임시 정리 W38",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q21:N1",
+        "Q21:N2",
+        "Q21:U1",
+        "Q21:U2",
+        "Q21:U3",
+        "Q21:U4",
+        "Q21:U5"
+      ],
+      "scope_limits": "서버 필요시만 전달. 원본·기존 저장본 자동 수정 금지. 출처 저장본 및 자료 재사용 범위 미결."
+    },
+    {
+      "id": "Q22",
+      "request": "외부 인증",
+      "goal": "정확 외부 계정의 허용 인증 상태 확보",
+      "source_route": "W39>W30>W33(필요시 권한 Q24~26)>W31>W32; 승인된 보존 필요시 W35; 승인된 전달 필요시 W36 후 W32; 종료 임시 정리 W38",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q22:N1",
+        "Q22:N2",
+        "Q22:N3",
+        "Q22:U1",
+        "Q22:U2",
+        "Q22:U3",
+        "Q22:U4",
+        "Q22:U5",
+        "Q22:U6"
+      ],
+      "scope_limits": "AE-01~09, 신규 경로 활성화 HOLD"
+    },
+    {
+      "id": "Q23",
+      "request": "외부 인증/접근/보존 종료",
+      "goal": "정확 접근 종료와 필요한 실제 폐기",
+      "source_route": "W19>W37>W55(지정 권한 종료 포함시)>W38>W06",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q23:N1",
+        "Q23:N2",
+        "Q23:U1",
+        "Q23:U2",
+        "Q23:U3",
+        "Q23:U4",
+        "Q23:U5"
+      ],
+      "scope_limits": "외부 계정 삭제/개인 브라우저 전체 제거 아님"
+    },
+    {
+      "id": "Q24",
+      "request": "외부 접근 권한 결정",
+      "goal": "정확 권한 승인 또는 거절의 수락",
+      "source_route": "W33(기제시 조건 참조)>W34",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q24:N1",
+        "Q24:N2",
+        "Q24:U1",
+        "Q24:U2",
+        "Q24:U3",
+        "Q24:U4"
+      ],
+      "scope_limits": "거절/미전달 별도, 실제 접근과 독립"
+    },
+    {
+      "id": "Q25",
+      "request": "인증 정보 보존 권한 결정",
+      "goal": "정확 보존 위치·목적·기간에 대한 결정",
+      "source_route": "W33(기제시 조건 참조)>W34",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q25:N1",
+        "Q25:N2",
+        "Q25:U1",
+        "Q25:U2",
+        "Q25:U3",
+        "Q25:U4"
+      ],
+      "scope_limits": "AE-02~06, 활성 HOLD"
+    },
+    {
+      "id": "Q26",
+      "request": "인증 정보 전달 권한 결정",
+      "goal": "정확 출발/수신 환경·목적·업무 범위 결정",
+      "source_route": "W33(기제시 조건 참조)>W34",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q26:N1",
+        "Q26:N2",
+        "Q26:U1",
+        "Q26:U2",
+        "Q26:U3",
+        "Q26:U4"
+      ],
+      "scope_limits": "AE-03~04, 활성 HOLD"
+    },
+    {
+      "id": "Q27",
+      "request": "외부 변경 권한 결정",
+      "goal": "정확 대상·값·효과·범위에 대한 승인/거절 수락",
+      "source_route": "W33(기제시 조건 참조)>W34",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q27:N1",
+        "Q27:N2",
+        "Q27:N3",
+        "Q27:U1",
+        "Q27:U2",
+        "Q27:U3",
+        "Q27:U4",
+        "Q27:U5"
+      ],
+      "scope_limits": "승인과 업무 수락/실행 별도; G-011 거절 원본은 49 intent 분류 외 추적"
+    },
+    {
+      "id": "Q28",
+      "request": "외부 업무 정보 준비",
+      "goal": "정확 목표의 검증된 적용 정보·영향·필요 권한 제시",
+      "source_route": "W39>W40>W41; 외부 관측이 필요한 경우 W30>W33(필요시 Q24~26)>W31/W32>W25>W42를 준비 중 적용; 임시 정리 W38",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q28:N1",
+        "Q28:N2",
+        "Q28:N3",
+        "Q28:U1",
+        "Q28:U2",
+        "Q28:U3",
+        "Q28:U4",
+        "Q28:U5",
+        "Q28:U6"
+      ],
+      "scope_limits": "외부 효과 없음"
+    },
+    {
+      "id": "Q29",
+      "request": "외부 업무 정보 재준비",
+      "goal": "보완·변경된 조건으로 새 정확 준비 결과",
+      "source_route": "W39>W40>W41; 필요 관측은 Q28의 허용 읽기 경로",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q29:N1",
+        "Q29:N2",
+        "Q29:U1",
+        "Q29:U2",
+        "Q29:U3"
+      ],
+      "scope_limits": "종료된 업무 재개 아님"
+    },
+    {
+      "id": "Q30",
+      "request": "플랫폼 지원/조건 조회",
+      "goal": "정확 확인된 지원 범위·조건 제공",
+      "source_route": "W39",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q30:N1",
+        "Q30:U1",
+        "Q30:U2",
+        "Q30:U3"
+      ],
+      "scope_limits": "미확인 기능 활성 금지"
+    },
+    {
+      "id": "Q31",
+      "request": "외부 대상 목록/상세/상태 조회",
+      "goal": "정확 계정·대상·범위의 확인된 정보",
+      "source_route": "W39>W30>W33(필요시 권한 Q24~26)>W31/W32(필요시)>W25>W42; 임시 정리 W38",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q31:N1",
+        "Q31:N2",
+        "Q31:N3",
+        "Q31:U1",
+        "Q31:U2",
+        "Q31:U3",
+        "Q31:U4",
+        "Q31:U5"
+      ],
+      "scope_limits": "외부 초안 조회와 F-001 지원 HOLD 유지"
+    },
+    {
+      "id": "Q32",
+      "request": "외부 변경 결과 확인",
+      "goal": "정확 기존 목표의 실제 효과 확인",
+      "source_route": "W39>W30>W33(필요시 권한 Q24~26)>W31/W32(필요시)>W25>W42>W45; 확인된 반영 대상에만 W46; 임시 정리 W38",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q32:N1",
+        "Q32:N2",
+        "Q32:N3",
+        "Q32:U1",
+        "Q32:U2",
+        "Q32:U3",
+        "Q32:U4"
+      ],
+      "scope_limits": "동일 효과 미발생 및 지연 효과 없음 확인 전 반복 금지"
+    },
+    {
+      "id": "Q33",
+      "request": "외부 관리 대상 생성",
+      "goal": "승인된 대상·정확 내용·목표의 생성",
+      "source_route": "W39>W30>W33(필요 접근/보존/전달 권한 Q24~26)>W31/W32(필요시)>W25(신규 생성 문맥)>W40>W41>W33(정확 변경 권한 조건)>사용자 Q27 결정 수락 또는 기존 유효 결정 확인>W43>W05>W43(직전 재검증)>W44>W42/W45>W46(확인 범위)>W47(복수)>W38",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q33:N1",
+        "Q33:N2",
+        "Q33:U1",
+        "Q33:U2",
+        "Q33:U3",
+        "Q33:U4",
+        "Q33:U5",
+        "Q33:U6",
+        "Q33:U7"
+      ],
+      "scope_limits": "초안 저장 N20-S HOLD; 접수/승인/공개 독립"
+    },
+    {
+      "id": "Q34",
+      "request": "외부 정보/상태 수정",
+      "goal": "승인된 정확 항목·상태 변경",
+      "source_route": "W39>W30>W33(필요 접근/보존/전달 권한 Q24~26)>W31/W32(필요시)>W25>W40>W41>W33(정확 변경 권한 조건)>사용자 Q27 결정 수락 또는 기존 유효 결정 확인>W43>W05>W43(직전 재검증)>W44>W42/W45>W46(확인 범위)>W47(복수)>W38",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q34:N1",
+        "Q34:N2",
+        "Q34:U1",
+        "Q34:U2",
+        "Q34:U3",
+        "Q34:U4",
+        "Q34:U5"
+      ],
+      "scope_limits": "제출 철회 N21 HOLD; 일반 취소 아님"
+    },
+    {
+      "id": "Q35",
+      "request": "외부 관리 대상 삭제",
+      "goal": "승인된 정확 대상 삭제",
+      "source_route": "W39>W30>W33(필요 접근/보존/전달 권한 Q24~26)>W31/W32(필요시)>W25>W40>W41>W33(정확 변경 권한 조건)>사용자 Q27 결정 수락 또는 기존 유효 결정 확인>W43>W05>W43(직전 재검증)>W44>W42/W45>W46(확인 범위)>W47(복수)>W38",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q35:N1",
+        "Q35:N2",
+        "Q35:U1",
+        "Q35:U2",
+        "Q35:U3",
+        "Q35:U4",
+        "Q35:U5",
+        "Q35:U6"
+      ],
+      "scope_limits": "대상 부재만으로 과거 요청 효과 단정 금지; 지원 확인 필수"
+    },
+    {
+      "id": "Q36",
+      "request": "현재 처리 과정/기존 요청 결과 조회",
+      "goal": "정확 현재 요청의 진행 및 확인된 결과 제공",
+      "source_route": "W48",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q36:N1",
+        "Q36:N2",
+        "Q36:U1",
+        "Q36:U2",
+        "Q36:U3",
+        "Q36:U4",
+        "Q36:U5"
+      ],
+      "scope_limits": "과거 전체 기록 조회 제외; 조회 실패는 원래 업무 실패 아님"
+    },
+    {
+      "id": "Q37",
+      "request": "오류 대응 안내 조회",
+      "goal": "확인된 문제·영향·가능 대응 제공",
+      "source_route": "W48>W49",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q37:N1",
+        "Q37:N2",
+        "Q37:U1",
+        "Q37:U2",
+        "Q37:U3"
+      ],
+      "scope_limits": "안내 조회 자체는 변경 승인 아님"
+    },
+    {
+      "id": "Q38",
+      "request": "후속 동작 전달",
+      "goal": "대응 대상에 필요한 유효한 새 요청 처리",
+      "source_route": "W48>W50; 동일 요청→W08; 새 안전 요청→해당 Q의 전체 조건; 차단→W53/W49",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q38:N1",
+        "Q38:N2",
+        "Q38:N3",
+        "Q38:U1",
+        "Q38:U2",
+        "Q38:U3",
+        "Q38:U4"
+      ],
+      "scope_limits": "종료 작업 자동 재개·재시도 금지"
+    },
+    {
+      "id": "Q39",
+      "request": "의견 전달",
+      "goal": "정확 사용자 의견 접수",
+      "source_route": "W51>W52>W06",
+      "common": "W01/02 및 필요 W03; W04는 해당 목표의 조건 검증 후 수락; W05 실제 시작 필요시; W07 사건별 필요 시점, W08 결과 제공, W53/W49 조건 미충족 및 영향; 직접 사용자 행동/결정은 별도.",
+      "mapped_branches": [
+        "Q39:N1",
+        "Q39:N2",
+        "Q39:U1",
+        "Q39:U2",
+        "Q39:U3",
+        "Q39:U4",
+        "Q39:U5"
+      ],
+      "scope_limits": "운영자 답변/해결 보장 아님; 첨부·보존·비로그인 지원 미결"
+    }
+  ],
+  "branch_mappings": [
+    {
+      "ref": "Q01:N1",
+      "source_name": "기존 활성 계정 로그인",
+      "observing_or_resolving_actions": [
+        "W13"
+      ],
+      "owners": [
+        "I2"
+      ],
+      "interpretation_and_response": "활성 계정 세션 발급 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q01:N2",
+      "source_name": "미등록 계정은 별도 이용 결정이 필요한 경우 그 안내",
+      "observing_or_resolving_actions": [
+        "W10"
+      ],
+      "owners": [
+        "I1"
+      ],
+      "interpretation_and_response": "미등록 확인 및 필요 이용 결정 안내",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q01:N3",
+      "source_name": "정확 신규 계정 생성 및 로그인",
+      "observing_or_resolving_actions": [
+        "W12",
+        "W13"
+      ],
+      "owners": [
+        "I1",
+        "I2"
+      ],
+      "interpretation_and_response": "계정 생성과 세션 발급 각각 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q01:U1",
+      "source_name": "사용자 직접 인증 중단",
+      "observing_or_resolving_actions": [
+        "W54",
+        "W09"
+      ],
+      "owners": [
+        "I2"
+      ],
+      "interpretation_and_response": "직접 인증 미완료; 보호 접근 없음",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q01:U2",
+      "source_name": "Google 인증 거부/만료",
+      "observing_or_resolving_actions": [
+        "W09"
+      ],
+      "owners": [
+        "I2"
+      ],
+      "interpretation_and_response": "제공자 거부/만료; 로그인 차단",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q01:U3",
+      "source_name": "응답/state/issuer/subject 검증 실패",
+      "observing_or_resolving_actions": [
+        "W09"
+      ],
+      "owners": [
+        "I2"
+      ],
+      "interpretation_and_response": "응답 귀속·검증 실패; 차단",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q01:U4",
+      "source_name": "계정 대응 충돌·이용 불가",
+      "observing_or_resolving_actions": [
+        "W10"
+      ],
+      "owners": [
+        "I1"
+      ],
+      "interpretation_and_response": "대응 충돌/이용 불가; 자동 병합 금지",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q01:U5",
+      "source_name": "계정 생성 실패",
+      "observing_or_resolving_actions": [
+        "W12"
+      ],
+      "owners": [
+        "I1"
+      ],
+      "interpretation_and_response": "계정 생성 실패; 로그인 금지",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q01:U6",
+      "source_name": "계정 생성됐으나 로그인 실패",
+      "observing_or_resolving_actions": [
+        "W12",
+        "W13"
+      ],
+      "owners": [
+        "I1",
+        "I2"
+      ],
+      "interpretation_and_response": "생성 확인·로그인 실패 독립",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q01:U7",
+      "source_name": "실제 로그인 상태 불명",
+      "observing_or_resolving_actions": [
+        "W13"
+      ],
+      "owners": [
+        "I2"
+      ],
+      "interpretation_and_response": "세션 상태 불명; 보호 접근 금지",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q02:N1",
+      "source_name": "동의 수락 및 필요 계정 생성",
+      "observing_or_resolving_actions": [
+        "W11",
+        "W12"
+      ],
+      "owners": [
+        "I1"
+      ],
+      "interpretation_and_response": "정확 동의와 필요 생성 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q02:N2",
+      "source_name": "거절 수락, 계정 활성화 안 함",
+      "observing_or_resolving_actions": [
+        "W11",
+        "W53"
+      ],
+      "owners": [
+        "I1",
+        "T0"
+      ],
+      "interpretation_and_response": "거절 수락·활성화 없음",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q02:U1",
+      "source_name": "결정 대상/조건 불일치",
+      "observing_or_resolving_actions": [
+        "W11"
+      ],
+      "owners": [
+        "I1"
+      ],
+      "interpretation_and_response": "조건/주체 불일치; 거부",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q02:U2",
+      "source_name": "결정 저장 실패",
+      "observing_or_resolving_actions": [
+        "W07",
+        "W11"
+      ],
+      "owners": [
+        "T4",
+        "I1"
+      ],
+      "interpretation_and_response": "결정 기록 실패; 실제 수락 여부 별도",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q02:U3",
+      "source_name": "동의 수락 후 계정 생성/로그인 실패",
+      "observing_or_resolving_actions": [
+        "W12",
+        "W13"
+      ],
+      "owners": [
+        "I1",
+        "I2"
+      ],
+      "interpretation_and_response": "동의 사실과 생성/로그인 실패 구분",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q02:U4",
+      "source_name": "결정 또는 효과 불명",
+      "observing_or_resolving_actions": [
+        "W11",
+        "W12",
+        "W13"
+      ],
+      "owners": [
+        "I1",
+        "I2"
+      ],
+      "interpretation_and_response": "정확 결정 및 효과 확인 전 활성화 금지",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q03:N1",
+      "source_name": "정확 계정 재확인",
+      "observing_or_resolving_actions": [
+        "W09",
+        "W14"
+      ],
+      "owners": [
+        "I2"
+      ],
+      "interpretation_and_response": "동일 주체 검증",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q03:N2",
+      "source_name": "요구된 동작에 필요한 인증 충족",
+      "observing_or_resolving_actions": [
+        "W14"
+      ],
+      "owners": [
+        "I2"
+      ],
+      "interpretation_and_response": "필요 목적/유효성 충족",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q03:U1",
+      "source_name": "다른 Google 계정",
+      "observing_or_resolving_actions": [
+        "W14"
+      ],
+      "owners": [
+        "I2"
+      ],
+      "interpretation_and_response": "다른 주체; 전환 금지",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q03:U2",
+      "source_name": "검증 거부/만료",
+      "observing_or_resolving_actions": [
+        "W09",
+        "W14"
+      ],
+      "owners": [
+        "I2"
+      ],
+      "interpretation_and_response": "거부/만료; 보호 동작 차단",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q03:U3",
+      "source_name": "인증 중단",
+      "observing_or_resolving_actions": [
+        "W54",
+        "W09"
+      ],
+      "owners": [
+        "I2"
+      ],
+      "interpretation_and_response": "직접 인증 미완료",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q03:U4",
+      "source_name": "응답 불명",
+      "observing_or_resolving_actions": [
+        "W09",
+        "W14"
+      ],
+      "owners": [
+        "I2"
+      ],
+      "interpretation_and_response": "검증 불명; 보호 동작 차단",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q04:N1",
+      "source_name": "종료 확인",
+      "observing_or_resolving_actions": [
+        "W15"
+      ],
+      "owners": [
+        "I2"
+      ],
+      "interpretation_and_response": "정확 서버 세션 종료 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q04:N2",
+      "source_name": "이미 종료 확인",
+      "observing_or_resolving_actions": [
+        "W15"
+      ],
+      "owners": [
+        "I2"
+      ],
+      "interpretation_and_response": "기존 종료 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q04:U1",
+      "source_name": "실제 세션 종료 실패",
+      "observing_or_resolving_actions": [
+        "W15"
+      ],
+      "owners": [
+        "I2"
+      ],
+      "interpretation_and_response": "실제 종료 실패; 차단 필요",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q04:U2",
+      "source_name": "클라이언트만 종료되고 서버 접근 유지",
+      "observing_or_resolving_actions": [
+        "W15"
+      ],
+      "owners": [
+        "I2"
+      ],
+      "interpretation_and_response": "클라이언트만 종료; 서버 접근 종료 미확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q04:U3",
+      "source_name": "결과 불명",
+      "observing_or_resolving_actions": [
+        "W15"
+      ],
+      "owners": [
+        "I2"
+      ],
+      "interpretation_and_response": "정확 세션 확인; 업무 취소 추정 금지",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q05:N1",
+      "source_name": "정확 계정 정보",
+      "observing_or_resolving_actions": [
+        "W16"
+      ],
+      "owners": [
+        "I1"
+      ],
+      "interpretation_and_response": "정확 본인 정보",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q05:N2",
+      "source_name": "연결 없음의 확인",
+      "observing_or_resolving_actions": [
+        "W16"
+      ],
+      "owners": [
+        "I1"
+      ],
+      "interpretation_and_response": "확인된 연결 없음",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q05:N3",
+      "source_name": "선택 범위 정확 정보",
+      "observing_or_resolving_actions": [
+        "W16"
+      ],
+      "owners": [
+        "I1"
+      ],
+      "interpretation_and_response": "선택 범위 정확 반환",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q05:U1",
+      "source_name": "로그인 만료/접근 불가",
+      "observing_or_resolving_actions": [
+        "W02",
+        "W16"
+      ],
+      "owners": [
+        "I4",
+        "I1"
+      ],
+      "interpretation_and_response": "접근 불가; 반환 차단",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q05:U2",
+      "source_name": "계정 정보 부재/불일치",
+      "observing_or_resolving_actions": [
+        "W16"
+      ],
+      "owners": [
+        "I1"
+      ],
+      "interpretation_and_response": "부재/불일치 구분",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q05:U3",
+      "source_name": "일부 정보 누락",
+      "observing_or_resolving_actions": [
+        "W16"
+      ],
+      "owners": [
+        "I1"
+      ],
+      "interpretation_and_response": "부분 표시",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q05:U4",
+      "source_name": "다른 사용자 정보 제공",
+      "observing_or_resolving_actions": [
+        "W02",
+        "W16"
+      ],
+      "owners": [
+        "I4",
+        "I1"
+      ],
+      "interpretation_and_response": "타인 정보 차단; 실제 유출 의심은 영향 별도",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q05:U5",
+      "source_name": "조회 실패/불명",
+      "observing_or_resolving_actions": [
+        "W16"
+      ],
+      "owners": [
+        "I1"
+      ],
+      "interpretation_and_response": "조회 불명≠없음",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q06:N1",
+      "source_name": "정확 설정 반영",
+      "observing_or_resolving_actions": [
+        "W17",
+        "W06"
+      ],
+      "owners": [
+        "I1",
+        "T0"
+      ],
+      "interpretation_and_response": "지정 설정 변경 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q06:N2",
+      "source_name": "이미 동일 값",
+      "observing_or_resolving_actions": [
+        "W17"
+      ],
+      "owners": [
+        "I1"
+      ],
+      "interpretation_and_response": "동일 값 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q06:U1",
+      "source_name": "유효하지 않은 값",
+      "observing_or_resolving_actions": [
+        "W17"
+      ],
+      "owners": [
+        "I1"
+      ],
+      "interpretation_and_response": "허용 값 위반; 쓰기 차단",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q06:U2",
+      "source_name": "동시 수정 충돌",
+      "observing_or_resolving_actions": [
+        "W17",
+        "W03"
+      ],
+      "owners": [
+        "I1",
+        "T1"
+      ],
+      "interpretation_and_response": "기준 충돌; 변경 금지",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q06:U3",
+      "source_name": "일부 값만 변경",
+      "observing_or_resolving_actions": [
+        "W17",
+        "W06"
+      ],
+      "owners": [
+        "I1",
+        "T0"
+      ],
+      "interpretation_and_response": "부분 실제 변경 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q06:U4",
+      "source_name": "잘못된/추가 변경",
+      "observing_or_resolving_actions": [
+        "W17",
+        "W06"
+      ],
+      "owners": [
+        "I1",
+        "T0"
+      ],
+      "interpretation_and_response": "잘못된/추가 실제 효과 보고",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q06:U5",
+      "source_name": "저장 여부 불명",
+      "observing_or_resolving_actions": [
+        "W17",
+        "W03"
+      ],
+      "owners": [
+        "I1",
+        "T1"
+      ],
+      "interpretation_and_response": "commit 확인; 재실행 추정 금지",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q07:N1",
+      "source_name": "정확 연결 생성",
+      "observing_or_resolving_actions": [
+        "W18",
+        "W06"
+      ],
+      "owners": [
+        "I1",
+        "T0"
+      ],
+      "interpretation_and_response": "정확 관리 연결 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q07:N2",
+      "source_name": "동일 연결 이미 존재",
+      "observing_or_resolving_actions": [
+        "W18"
+      ],
+      "owners": [
+        "I1"
+      ],
+      "interpretation_and_response": "기존 동일 연결",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q07:U1",
+      "source_name": "계정 식별 불가",
+      "observing_or_resolving_actions": [
+        "W31",
+        "W32",
+        "W18"
+      ],
+      "owners": [
+        "I3",
+        "I1"
+      ],
+      "interpretation_and_response": "계정 식별 불명; 연결 차단",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q07:U2",
+      "source_name": "잘못된 계정/권한",
+      "observing_or_resolving_actions": [
+        "W02",
+        "W32",
+        "W18"
+      ],
+      "owners": [
+        "I4",
+        "I3",
+        "I1"
+      ],
+      "interpretation_and_response": "계정/권리 불일치; 차단",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q07:U3",
+      "source_name": "기존 연결 충돌",
+      "observing_or_resolving_actions": [
+        "W18"
+      ],
+      "owners": [
+        "I1"
+      ],
+      "interpretation_and_response": "현재 연결 충돌; 임의 교체 금지",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q07:U4",
+      "source_name": "연결 실패/불명",
+      "observing_or_resolving_actions": [
+        "W18",
+        "W06"
+      ],
+      "owners": [
+        "I1",
+        "T0"
+      ],
+      "interpretation_and_response": "연결 결과 확인; 중복 생성 금지",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q08:N1",
+      "source_name": "정확 연결 종료 및 필요한 정리 완료",
+      "observing_or_resolving_actions": [
+        "W20",
+        "W37",
+        "W38"
+      ],
+      "owners": [
+        "I1",
+        "I3",
+        "T0"
+      ],
+      "interpretation_and_response": "정확 종료 및 필요 차단·정리 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q08:N2",
+      "source_name": "이미 해제됨",
+      "observing_or_resolving_actions": [
+        "W20"
+      ],
+      "owners": [
+        "I1"
+      ],
+      "interpretation_and_response": "이미 해제 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q08:U1",
+      "source_name": "보호 참조/실제 영향 충돌",
+      "observing_or_resolving_actions": [
+        "W19"
+      ],
+      "owners": [
+        "T0"
+      ],
+      "interpretation_and_response": "보호/영향 충돌; 제한",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q08:U2",
+      "source_name": "접근 차단 실패",
+      "observing_or_resolving_actions": [
+        "W37"
+      ],
+      "owners": [
+        "I3"
+      ],
+      "interpretation_and_response": "실제 접근 차단 실패; 추가 효과 금지",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q08:U3",
+      "source_name": "연결만 해제되고 정리 미완료/불명",
+      "observing_or_resolving_actions": [
+        "W20",
+        "W38"
+      ],
+      "owners": [
+        "I1",
+        "T0"
+      ],
+      "interpretation_and_response": "연결 해제와 정리 불명 독립",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q08:U4",
+      "source_name": "다른 연결 영향",
+      "observing_or_resolving_actions": [
+        "W19",
+        "W20",
+        "W06"
+      ],
+      "owners": [
+        "T0",
+        "I1"
+      ],
+      "interpretation_and_response": "무관 연결 영향 확인; 오류",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q09:N1",
+      "source_name": "정확 계정 종료",
+      "observing_or_resolving_actions": [
+        "W21",
+        "W06"
+      ],
+      "owners": [
+        "I1",
+        "T0"
+      ],
+      "interpretation_and_response": "논리 종료 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q09:N2",
+      "source_name": "종료 완료, 별도 물리 보존 조건에 따라 정리",
+      "observing_or_resolving_actions": [
+        "W21",
+        "W38"
+      ],
+      "owners": [
+        "I1",
+        "T0"
+      ],
+      "interpretation_and_response": "종료 및 별도 보존/정리 근거",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q09:U1",
+      "source_name": "재인증 실패",
+      "observing_or_resolving_actions": [
+        "W14"
+      ],
+      "owners": [
+        "I2"
+      ],
+      "interpretation_and_response": "재인증 불충족; 차단",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q09:U2",
+      "source_name": "실제 보호 충돌",
+      "observing_or_resolving_actions": [
+        "W19"
+      ],
+      "owners": [
+        "T0"
+      ],
+      "interpretation_and_response": "보호 충돌; 차단",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q09:U3",
+      "source_name": "접근 차단 실패",
+      "observing_or_resolving_actions": [
+        "W37"
+      ],
+      "owners": [
+        "I3"
+      ],
+      "interpretation_and_response": "접근 차단 실패; 추가 효과 금지",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q09:U4",
+      "source_name": "논리 종료 후 자료 정리 미완료/불명",
+      "observing_or_resolving_actions": [
+        "W21",
+        "W38"
+      ],
+      "owners": [
+        "I1",
+        "T0"
+      ],
+      "interpretation_and_response": "종료 사실과 정리 불명 독립",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q09:U5",
+      "source_name": "종료 결과 미제공",
+      "observing_or_resolving_actions": [
+        "W08"
+      ],
+      "owners": [
+        "T0"
+      ],
+      "interpretation_and_response": "결과 전달 실패; 종료 사실 보존",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q09:U6",
+      "source_name": "무관 대상 삭제",
+      "observing_or_resolving_actions": [
+        "W21",
+        "W06"
+      ],
+      "owners": [
+        "I1",
+        "T0"
+      ],
+      "interpretation_and_response": "무관 대상 실제 삭제 영향",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q10:N1",
+      "source_name": "신규 편집본 생성",
+      "observing_or_resolving_actions": [
+        "W22",
+        "W23",
+        "W06"
+      ],
+      "owners": [
+        "L1",
+        "T0"
+      ],
+      "interpretation_and_response": "신규 DRAFT 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q10:N2",
+      "source_name": "동일 요청 기존 편집본 반환",
+      "observing_or_resolving_actions": [
+        "W03",
+        "W23"
+      ],
+      "owners": [
+        "T1",
+        "L1"
+      ],
+      "interpretation_and_response": "동일 명령 기존 결과",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q10:U1",
+      "source_name": "필수 조건/자료 문제",
+      "observing_or_resolving_actions": [
+        "W22"
+      ],
+      "owners": [
+        "L1"
+      ],
+      "interpretation_and_response": "임시저장 조건/자료 위반",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q10:U2",
+      "source_name": "잘못된 레슨/내용",
+      "observing_or_resolving_actions": [
+        "W23",
+        "W06"
+      ],
+      "owners": [
+        "L1",
+        "T0"
+      ],
+      "interpretation_and_response": "잘못된 대상/내용 실제 효과",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q10:U3",
+      "source_name": "중복 생성",
+      "observing_or_resolving_actions": [
+        "W03",
+        "W23"
+      ],
+      "owners": [
+        "T1",
+        "L1"
+      ],
+      "interpretation_and_response": "중복 생성 확인 및 추가 효과 차단",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q10:U4",
+      "source_name": "저장 충돌/실패/불명",
+      "observing_or_resolving_actions": [
+        "W23",
+        "W03"
+      ],
+      "owners": [
+        "L1",
+        "T1"
+      ],
+      "interpretation_and_response": "충돌/commit 불명; 확인 우선",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q11:N1",
+      "source_name": "최신본 생성",
+      "observing_or_resolving_actions": [
+        "W22",
+        "W23",
+        "W06"
+      ],
+      "owners": [
+        "L1",
+        "T0"
+      ],
+      "interpretation_and_response": "LATEST 생성 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q11:N2",
+      "source_name": "동일 요청 기존 결과",
+      "observing_or_resolving_actions": [
+        "W03",
+        "W23"
+      ],
+      "owners": [
+        "T1",
+        "L1"
+      ],
+      "interpretation_and_response": "동일 기존 결과",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q11:U1",
+      "source_name": "확정 필수값/자료 문제",
+      "observing_or_resolving_actions": [
+        "W22"
+      ],
+      "owners": [
+        "L1"
+      ],
+      "interpretation_and_response": "확정 필수값/자료 위반",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q11:U2",
+      "source_name": "저장 충돌",
+      "observing_or_resolving_actions": [
+        "W23"
+      ],
+      "owners": [
+        "L1"
+      ],
+      "interpretation_and_response": "기준 충돌",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q11:U3",
+      "source_name": "잘못된 저장본/내용",
+      "observing_or_resolving_actions": [
+        "W23",
+        "W06"
+      ],
+      "owners": [
+        "L1",
+        "T0"
+      ],
+      "interpretation_and_response": "잘못된 본/내용 실제 영향",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q11:U4",
+      "source_name": "중복 생성",
+      "observing_or_resolving_actions": [
+        "W03",
+        "W23"
+      ],
+      "owners": [
+        "T1",
+        "L1"
+      ],
+      "interpretation_and_response": "중복 생성 및 추가 차단",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q11:U5",
+      "source_name": "저장 실패/불명",
+      "observing_or_resolving_actions": [
+        "W23",
+        "W03"
+      ],
+      "owners": [
+        "L1",
+        "T1"
+      ],
+      "interpretation_and_response": "commit 불명; 확인 우선",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q12:N1",
+      "source_name": "목록 반환",
+      "observing_or_resolving_actions": [
+        "W24"
+      ],
+      "owners": [
+        "L1"
+      ],
+      "interpretation_and_response": "정확 목록",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q12:N2",
+      "source_name": "검증된 빈 목록",
+      "observing_or_resolving_actions": [
+        "W24"
+      ],
+      "owners": [
+        "L1"
+      ],
+      "interpretation_and_response": "확인된 빈 목록",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q12:U1",
+      "source_name": "소유/인증 불충족",
+      "observing_or_resolving_actions": [
+        "W02",
+        "W24"
+      ],
+      "owners": [
+        "I4",
+        "L1"
+      ],
+      "interpretation_and_response": "권한 불충족; 반환 차단",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q12:U2",
+      "source_name": "목록 일부/오래된/타인 정보",
+      "observing_or_resolving_actions": [
+        "W24"
+      ],
+      "owners": [
+        "L1"
+      ],
+      "interpretation_and_response": "부분/오래됨 표시; 타인 정보 차단",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q12:U3",
+      "source_name": "조회 실패/불명",
+      "observing_or_resolving_actions": [
+        "W24"
+      ],
+      "owners": [
+        "L1"
+      ],
+      "interpretation_and_response": "조회 실패/불명≠빈 목록",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q13:N1",
+      "source_name": "해당 저장본 정보",
+      "observing_or_resolving_actions": [
+        "W24"
+      ],
+      "owners": [
+        "L1"
+      ],
+      "interpretation_and_response": "정확 본",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q13:N2",
+      "source_name": "확인된 미존재",
+      "observing_or_resolving_actions": [
+        "W24"
+      ],
+      "owners": [
+        "L1"
+      ],
+      "interpretation_and_response": "확인된 미존재",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q13:U1",
+      "source_name": "다른 레슨/저장본",
+      "observing_or_resolving_actions": [
+        "W24"
+      ],
+      "owners": [
+        "L1"
+      ],
+      "interpretation_and_response": "잘못된 대상/본; 사용 금지",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q13:U2",
+      "source_name": "일부 정보 누락",
+      "observing_or_resolving_actions": [
+        "W24"
+      ],
+      "owners": [
+        "L1"
+      ],
+      "interpretation_and_response": "누락 범위 표시",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q13:U3",
+      "source_name": "조회 실패/불명",
+      "observing_or_resolving_actions": [
+        "W24"
+      ],
+      "owners": [
+        "L1"
+      ],
+      "interpretation_and_response": "조회 불명≠미존재",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q14:N1",
+      "source_name": "편집본 생성/갱신",
+      "observing_or_resolving_actions": [
+        "W22",
+        "W23",
+        "W06"
+      ],
+      "owners": [
+        "L1",
+        "T0"
+      ],
+      "interpretation_and_response": "정확 DRAFT 저장",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q14:N2",
+      "source_name": "동일 저장 결과",
+      "observing_or_resolving_actions": [
+        "W03",
+        "W23"
+      ],
+      "owners": [
+        "T1",
+        "L1"
+      ],
+      "interpretation_and_response": "동일 명령 기존 결과",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q14:U1",
+      "source_name": "기준 변경/다른 기기 충돌",
+      "observing_or_resolving_actions": [
+        "W22",
+        "W23"
+      ],
+      "owners": [
+        "L1"
+      ],
+      "interpretation_and_response": "현재 기준/다른 기기 충돌",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q14:U2",
+      "source_name": "잘못된 필드/자료 변경",
+      "observing_or_resolving_actions": [
+        "W23",
+        "W06"
+      ],
+      "owners": [
+        "L1",
+        "T0"
+      ],
+      "interpretation_and_response": "잘못된 필드·자료 실제 변경",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q14:U3",
+      "source_name": "누락을 제거로 오인",
+      "observing_or_resolving_actions": [
+        "W22",
+        "W23"
+      ],
+      "owners": [
+        "L1"
+      ],
+      "interpretation_and_response": "미입력/명시 제거 의미 위반",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q14:U4",
+      "source_name": "실패/불명",
+      "observing_or_resolving_actions": [
+        "W23",
+        "W03"
+      ],
+      "owners": [
+        "L1",
+        "T1"
+      ],
+      "interpretation_and_response": "실패/불명 구분 및 receipt 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q15:N1",
+      "source_name": "정확 확정",
+      "observing_or_resolving_actions": [
+        "W22",
+        "W23",
+        "W06"
+      ],
+      "owners": [
+        "L1",
+        "T0"
+      ],
+      "interpretation_and_response": "정확 LATEST 확정",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q15:N2",
+      "source_name": "동일 요청 기존 결과",
+      "observing_or_resolving_actions": [
+        "W03",
+        "W23"
+      ],
+      "owners": [
+        "T1",
+        "L1"
+      ],
+      "interpretation_and_response": "동일 명령 기존 결과",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q15:U1",
+      "source_name": "유효 조건 불충족",
+      "observing_or_resolving_actions": [
+        "W22"
+      ],
+      "owners": [
+        "L1"
+      ],
+      "interpretation_and_response": "확정 조건 위반",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q15:U2",
+      "source_name": "기준 충돌",
+      "observing_or_resolving_actions": [
+        "W23"
+      ],
+      "owners": [
+        "L1"
+      ],
+      "interpretation_and_response": "기준 충돌",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q15:U3",
+      "source_name": "일부/잘못된 저장",
+      "observing_or_resolving_actions": [
+        "W23",
+        "W06"
+      ],
+      "owners": [
+        "L1",
+        "T0"
+      ],
+      "interpretation_and_response": "부분/잘못된 확정 효과",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q15:U4",
+      "source_name": "확정 실패/불명",
+      "observing_or_resolving_actions": [
+        "W23",
+        "W03"
+      ],
+      "owners": [
+        "L1",
+        "T1"
+      ],
+      "interpretation_and_response": "확정 commit 불명 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q16:N1",
+      "source_name": "연결 생성",
+      "observing_or_resolving_actions": [
+        "W25",
+        "W26",
+        "W06"
+      ],
+      "owners": [
+        "P3",
+        "L2",
+        "T0"
+      ],
+      "interpretation_and_response": "정확 관계 생성",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q16:N2",
+      "source_name": "이미 정확 연결",
+      "observing_or_resolving_actions": [
+        "W26"
+      ],
+      "owners": [
+        "L2"
+      ],
+      "interpretation_and_response": "이미 정확 연결",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q16:U1",
+      "source_name": "대상 식별 부족",
+      "observing_or_resolving_actions": [
+        "W25"
+      ],
+      "owners": [
+        "P3"
+      ],
+      "interpretation_and_response": "대상 식별 불충분",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q16:U2",
+      "source_name": "계정/권리 불일치",
+      "observing_or_resolving_actions": [
+        "W25",
+        "W32"
+      ],
+      "owners": [
+        "P3",
+        "I3"
+      ],
+      "interpretation_and_response": "계정/권리 불일치",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q16:U3",
+      "source_name": "다른 레슨 연결 충돌",
+      "observing_or_resolving_actions": [
+        "W26"
+      ],
+      "owners": [
+        "L2"
+      ],
+      "interpretation_and_response": "다른 레슨 관계 충돌",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q16:U4",
+      "source_name": "잘못된 연결",
+      "observing_or_resolving_actions": [
+        "W26",
+        "W06"
+      ],
+      "owners": [
+        "L2",
+        "T0"
+      ],
+      "interpretation_and_response": "잘못된 연결 실제 효과",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q16:U5",
+      "source_name": "실패/불명",
+      "observing_or_resolving_actions": [
+        "W26",
+        "W06"
+      ],
+      "owners": [
+        "L2",
+        "T0"
+      ],
+      "interpretation_and_response": "연결 불명 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q17:N1",
+      "source_name": "정확 관계 해제",
+      "observing_or_resolving_actions": [
+        "W27",
+        "W06"
+      ],
+      "owners": [
+        "L2",
+        "T0"
+      ],
+      "interpretation_and_response": "정확 해제",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q17:N2",
+      "source_name": "이미 해제",
+      "observing_or_resolving_actions": [
+        "W27"
+      ],
+      "owners": [
+        "L2"
+      ],
+      "interpretation_and_response": "이미 해제",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q17:U1",
+      "source_name": "경합/보호 참조",
+      "observing_or_resolving_actions": [
+        "W19",
+        "W27"
+      ],
+      "owners": [
+        "T0",
+        "L2"
+      ],
+      "interpretation_and_response": "경합/보호 충돌",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q17:U2",
+      "source_name": "잘못된 관계 해제",
+      "observing_or_resolving_actions": [
+        "W27",
+        "W06"
+      ],
+      "owners": [
+        "L2",
+        "T0"
+      ],
+      "interpretation_and_response": "다른 관계 해제 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q17:U3",
+      "source_name": "해제 실패/불명",
+      "observing_or_resolving_actions": [
+        "W27",
+        "W06"
+      ],
+      "owners": [
+        "L2",
+        "T0"
+      ],
+      "interpretation_and_response": "해제 불명 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q18:N1",
+      "source_name": "새 관계 확인",
+      "observing_or_resolving_actions": [
+        "W25",
+        "W26",
+        "W06"
+      ],
+      "owners": [
+        "P3",
+        "L2",
+        "T0"
+      ],
+      "interpretation_and_response": "명시 새 관계 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q18:U1",
+      "source_name": "대상/계정 불일치",
+      "observing_or_resolving_actions": [
+        "W25"
+      ],
+      "owners": [
+        "P3"
+      ],
+      "interpretation_and_response": "대상/계정 불일치",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q18:U2",
+      "source_name": "기존 관계 충돌",
+      "observing_or_resolving_actions": [
+        "W19",
+        "W26"
+      ],
+      "owners": [
+        "T0",
+        "L2"
+      ],
+      "interpretation_and_response": "기존 관계 충돌; 자동 교체 미결",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q18:U3",
+      "source_name": "기존/새 관계 일부 반영",
+      "observing_or_resolving_actions": [
+        "W26",
+        "W06"
+      ],
+      "owners": [
+        "L2",
+        "T0"
+      ],
+      "interpretation_and_response": "이전/새 관계 각각 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q18:U4",
+      "source_name": "결과 불명",
+      "observing_or_resolving_actions": [
+        "W26",
+        "W06"
+      ],
+      "owners": [
+        "L2",
+        "T0"
+      ],
+      "interpretation_and_response": "관계 결과 불명",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q19:N1",
+      "source_name": "편집본 삭제",
+      "observing_or_resolving_actions": [
+        "W28",
+        "W06"
+      ],
+      "owners": [
+        "L1",
+        "T0"
+      ],
+      "interpretation_and_response": "정확 DRAFT 삭제",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q19:N2",
+      "source_name": "확인된 이미 없음",
+      "observing_or_resolving_actions": [
+        "W28"
+      ],
+      "owners": [
+        "L1"
+      ],
+      "interpretation_and_response": "확인된 이미 없음",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q19:U1",
+      "source_name": "저장 경합",
+      "observing_or_resolving_actions": [
+        "W19",
+        "W28"
+      ],
+      "owners": [
+        "T0",
+        "L1"
+      ],
+      "interpretation_and_response": "저장 경합",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q19:U2",
+      "source_name": "다른 저장본 삭제",
+      "observing_or_resolving_actions": [
+        "W28",
+        "W06"
+      ],
+      "owners": [
+        "L1",
+        "T0"
+      ],
+      "interpretation_and_response": "다른 본 삭제 실제 영향",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q19:U3",
+      "source_name": "실패/불명",
+      "observing_or_resolving_actions": [
+        "W28",
+        "W06"
+      ],
+      "owners": [
+        "L1",
+        "T0"
+      ],
+      "interpretation_and_response": "삭제 불명 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q20:N1",
+      "source_name": "레슨 관리 종료",
+      "observing_or_resolving_actions": [
+        "W28",
+        "W06"
+      ],
+      "owners": [
+        "L1",
+        "T0"
+      ],
+      "interpretation_and_response": "레슨 논리 종료",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q20:N2",
+      "source_name": "이미 종료",
+      "observing_or_resolving_actions": [
+        "W28"
+      ],
+      "owners": [
+        "L1"
+      ],
+      "interpretation_and_response": "이미 종료 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q20:U1",
+      "source_name": "삭제 영향/경합 충돌",
+      "observing_or_resolving_actions": [
+        "W19",
+        "W28"
+      ],
+      "owners": [
+        "T0",
+        "L1"
+      ],
+      "interpretation_and_response": "영향/경합 충돌",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q20:U2",
+      "source_name": "일부 저장본/관계 정리 미완료",
+      "observing_or_resolving_actions": [
+        "W28",
+        "W38"
+      ],
+      "owners": [
+        "L1",
+        "T0"
+      ],
+      "interpretation_and_response": "본/관계/자원 정리 별도 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q20:U3",
+      "source_name": "잘못된 레슨 삭제",
+      "observing_or_resolving_actions": [
+        "W28",
+        "W06"
+      ],
+      "owners": [
+        "L1",
+        "T0"
+      ],
+      "interpretation_and_response": "다른 레슨 영향 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q20:U4",
+      "source_name": "결과 불명",
+      "observing_or_resolving_actions": [
+        "W28",
+        "W06"
+      ],
+      "owners": [
+        "L1",
+        "T0"
+      ],
+      "interpretation_and_response": "종료 결과 불명",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q21:N1",
+      "source_name": "전체 선택 정보 제공",
+      "observing_or_resolving_actions": [
+        "W29"
+      ],
+      "owners": [
+        "L3"
+      ],
+      "interpretation_and_response": "선택 정보·출처 반환",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q21:N2",
+      "source_name": "확인된 일부 정보 및 부족 범위 제공",
+      "observing_or_resolving_actions": [
+        "W29"
+      ],
+      "owners": [
+        "L3"
+      ],
+      "interpretation_and_response": "확인된 일부 및 부족 범위",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q21:U1",
+      "source_name": "출처 부재",
+      "observing_or_resolving_actions": [
+        "W24",
+        "W42",
+        "W29"
+      ],
+      "owners": [
+        "L1",
+        "P3",
+        "L3"
+      ],
+      "interpretation_and_response": "출처 부재 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q21:U2",
+      "source_name": "접근/권한 불충족",
+      "observing_or_resolving_actions": [
+        "W02",
+        "W32",
+        "W29"
+      ],
+      "owners": [
+        "I4",
+        "I3",
+        "L3"
+      ],
+      "interpretation_and_response": "권한 불충족",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q21:U3",
+      "source_name": "형식 변환 오류",
+      "observing_or_resolving_actions": [
+        "W29"
+      ],
+      "owners": [
+        "L3"
+      ],
+      "interpretation_and_response": "변환 오류 표시",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q21:U4",
+      "source_name": "다른 출처/필드 적용",
+      "observing_or_resolving_actions": [
+        "W29"
+      ],
+      "owners": [
+        "L3"
+      ],
+      "interpretation_and_response": "다른 출처/필드 차단",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q21:U5",
+      "source_name": "실제 가져오기 여부 불명",
+      "observing_or_resolving_actions": [
+        "W29"
+      ],
+      "owners": [
+        "L3"
+      ],
+      "interpretation_and_response": "가져오기 불명; 원본/저장본 유지",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q22:N1",
+      "source_name": "직접 인증 성공 및 계정 검증",
+      "observing_or_resolving_actions": [
+        "W31",
+        "W32"
+      ],
+      "owners": [
+        "I3"
+      ],
+      "interpretation_and_response": "직접 인증·정확 계정 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q22:N2",
+      "source_name": "기존 인증 재사용 가능 확인",
+      "observing_or_resolving_actions": [
+        "W32"
+      ],
+      "owners": [
+        "I3"
+      ],
+      "interpretation_and_response": "현재 유효한 기존 접근 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q22:N3",
+      "source_name": "별도 보존/전달 권한 필요한 경우 그 안내",
+      "observing_or_resolving_actions": [
+        "W33"
+      ],
+      "owners": [
+        "I4"
+      ],
+      "interpretation_and_response": "필요 별도 권한 조건 안내",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q22:U1",
+      "source_name": "직접 인증 중단/실패",
+      "observing_or_resolving_actions": [
+        "W31"
+      ],
+      "owners": [
+        "I3"
+      ],
+      "interpretation_and_response": "직접 인증 중단/실패",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q22:U2",
+      "source_name": "추가 본인인증 실패",
+      "observing_or_resolving_actions": [
+        "W31"
+      ],
+      "owners": [
+        "I3"
+      ],
+      "interpretation_and_response": "추가 인증 실패",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q22:U3",
+      "source_name": "계정 불일치",
+      "observing_or_resolving_actions": [
+        "W31",
+        "W32"
+      ],
+      "owners": [
+        "I3"
+      ],
+      "interpretation_and_response": "계정 불일치",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q22:U4",
+      "source_name": "인증 상태 획득/복원 실패",
+      "observing_or_resolving_actions": [
+        "W32",
+        "W36"
+      ],
+      "owners": [
+        "I3"
+      ],
+      "interpretation_and_response": "확보/복원 실패",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q22:U5",
+      "source_name": "승인 거절로 보존/전달 불가",
+      "observing_or_resolving_actions": [
+        "W34",
+        "W35",
+        "W36"
+      ],
+      "owners": [
+        "I4",
+        "I3"
+      ],
+      "interpretation_and_response": "거절된 보존/전달 차단",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q22:U6",
+      "source_name": "인증 결과 불명",
+      "observing_or_resolving_actions": [
+        "W31",
+        "W32"
+      ],
+      "owners": [
+        "I3"
+      ],
+      "interpretation_and_response": "실제 인증 불명; 새 접근 금지",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q23:N1",
+      "source_name": "접근 차단 및 폐기 확인",
+      "observing_or_resolving_actions": [
+        "W37",
+        "W38"
+      ],
+      "owners": [
+        "I3",
+        "T0"
+      ],
+      "interpretation_and_response": "접근 차단 및 실제 폐기 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q23:N2",
+      "source_name": "접근 종료 후 별도 정리 진행",
+      "observing_or_resolving_actions": [
+        "W37",
+        "W38"
+      ],
+      "owners": [
+        "I3",
+        "T0"
+      ],
+      "interpretation_and_response": "차단 확인·정리 진행 구분",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q23:U1",
+      "source_name": "접근 차단 실패",
+      "observing_or_resolving_actions": [
+        "W37"
+      ],
+      "owners": [
+        "I3"
+      ],
+      "interpretation_and_response": "차단 실패",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q23:U2",
+      "source_name": "일부 환경만 차단",
+      "observing_or_resolving_actions": [
+        "W37"
+      ],
+      "owners": [
+        "I3"
+      ],
+      "interpretation_and_response": "일부 환경만 차단",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q23:U3",
+      "source_name": "오프라인 폐기 미확인",
+      "observing_or_resolving_actions": [
+        "W38"
+      ],
+      "owners": [
+        "T0"
+      ],
+      "interpretation_and_response": "오프라인 폐기 미확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q23:U4",
+      "source_name": "플랫폼 측 종료와 서비스 종료 불일치",
+      "observing_or_resolving_actions": [
+        "W38",
+        "W55"
+      ],
+      "owners": [
+        "T0",
+        "I4"
+      ],
+      "interpretation_and_response": "서비스 차단/플랫폼 철회 구분",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q23:U5",
+      "source_name": "정리 실패/불명",
+      "observing_or_resolving_actions": [
+        "W38"
+      ],
+      "owners": [
+        "T0"
+      ],
+      "interpretation_and_response": "정리 실패/불명",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q24:N1",
+      "source_name": "승인 결정 수락",
+      "observing_or_resolving_actions": [
+        "W34"
+      ],
+      "owners": [
+        "I4"
+      ],
+      "interpretation_and_response": "접근 승인 수락",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q24:N2",
+      "source_name": "거절 결정 수락",
+      "observing_or_resolving_actions": [
+        "W34"
+      ],
+      "owners": [
+        "I4"
+      ],
+      "interpretation_and_response": "접근 거절 수락",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q24:U1",
+      "source_name": "제시 조건과 다른 결정",
+      "observing_or_resolving_actions": [
+        "W34"
+      ],
+      "owners": [
+        "I4"
+      ],
+      "interpretation_and_response": "정확 조건 불일치",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q24:U2",
+      "source_name": "기한 만료/이미 변경된 대상",
+      "observing_or_resolving_actions": [
+        "W34"
+      ],
+      "owners": [
+        "I4"
+      ],
+      "interpretation_and_response": "만료/변경",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q24:U3",
+      "source_name": "결정 기록 실패/불명",
+      "observing_or_resolving_actions": [
+        "W34",
+        "W07"
+      ],
+      "owners": [
+        "I4",
+        "T4"
+      ],
+      "interpretation_and_response": "결정/기록 불명 별도",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q24:U4",
+      "source_name": "승인 수락 후에도 실제 권한 부족",
+      "observing_or_resolving_actions": [
+        "W32",
+        "W34"
+      ],
+      "owners": [
+        "I3",
+        "I4"
+      ],
+      "interpretation_and_response": "결정 수락과 실제 접근 부족 구분",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q25:N1",
+      "source_name": "승인 결정 수락",
+      "observing_or_resolving_actions": [
+        "W34"
+      ],
+      "owners": [
+        "I4"
+      ],
+      "interpretation_and_response": "보존 승인 수락",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q25:N2",
+      "source_name": "거절 결정 수락 및 보존 안 함",
+      "observing_or_resolving_actions": [
+        "W34",
+        "W35"
+      ],
+      "owners": [
+        "I4",
+        "I3"
+      ],
+      "interpretation_and_response": "거절 수락·보존 금지",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q25:U1",
+      "source_name": "대상/기간/위치 불일치",
+      "observing_or_resolving_actions": [
+        "W34"
+      ],
+      "owners": [
+        "I4"
+      ],
+      "interpretation_and_response": "대상/기간/위치 불일치",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q25:U2",
+      "source_name": "권한 결정 실패/불명",
+      "observing_or_resolving_actions": [
+        "W34",
+        "W07"
+      ],
+      "owners": [
+        "I4",
+        "T4"
+      ],
+      "interpretation_and_response": "결정 실패/불명",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q25:U3",
+      "source_name": "거절됐는데 보존",
+      "observing_or_resolving_actions": [
+        "W35"
+      ],
+      "owners": [
+        "I3"
+      ],
+      "interpretation_and_response": "거절 후 실제 보존은 계약 위반·영향 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q25:U4",
+      "source_name": "승인돼도 안전/지원 불충족",
+      "observing_or_resolving_actions": [
+        "W35",
+        "W30"
+      ],
+      "owners": [
+        "I3",
+        "P4"
+      ],
+      "interpretation_and_response": "승인과 안전/지원 불충족 구분",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q26:N1",
+      "source_name": "승인 수락",
+      "observing_or_resolving_actions": [
+        "W34"
+      ],
+      "owners": [
+        "I4"
+      ],
+      "interpretation_and_response": "전달 승인 수락",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q26:N2",
+      "source_name": "거절 수락 및 전달 안 함",
+      "observing_or_resolving_actions": [
+        "W34",
+        "W36"
+      ],
+      "owners": [
+        "I4",
+        "I3"
+      ],
+      "interpretation_and_response": "거절 수락·전달 금지",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q26:U1",
+      "source_name": "환경/범위 변경",
+      "observing_or_resolving_actions": [
+        "W34"
+      ],
+      "owners": [
+        "I4"
+      ],
+      "interpretation_and_response": "환경/범위 변경",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q26:U2",
+      "source_name": "결정 실패/불명",
+      "observing_or_resolving_actions": [
+        "W34",
+        "W07"
+      ],
+      "owners": [
+        "I4",
+        "T4"
+      ],
+      "interpretation_and_response": "결정 실패/불명",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q26:U3",
+      "source_name": "승인 전/거절 후 정보 전달",
+      "observing_or_resolving_actions": [
+        "W36"
+      ],
+      "owners": [
+        "I3"
+      ],
+      "interpretation_and_response": "미승인 실제 전달은 위반·영향 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q26:U4",
+      "source_name": "실제 전달 실패/불명",
+      "observing_or_resolving_actions": [
+        "W36"
+      ],
+      "owners": [
+        "I3"
+      ],
+      "interpretation_and_response": "실제 전달/복원 불명 별도",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q27:N1",
+      "source_name": "승인 수락",
+      "observing_or_resolving_actions": [
+        "W34"
+      ],
+      "owners": [
+        "I4"
+      ],
+      "interpretation_and_response": "정확 변경 승인 수락",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q27:N2",
+      "source_name": "거절 수락",
+      "observing_or_resolving_actions": [
+        "W34"
+      ],
+      "owners": [
+        "I4"
+      ],
+      "interpretation_and_response": "정확 거절 수락",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q27:N3",
+      "source_name": "여러 권한별 결정",
+      "observing_or_resolving_actions": [
+        "W34"
+      ],
+      "owners": [
+        "I4"
+      ],
+      "interpretation_and_response": "종류/목표별 결정 독립",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q27:U1",
+      "source_name": "결정 조건 불일치/만료",
+      "observing_or_resolving_actions": [
+        "W34"
+      ],
+      "owners": [
+        "I4"
+      ],
+      "interpretation_and_response": "조건 불일치/만료",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q27:U2",
+      "source_name": "이미 변경된 준비값",
+      "observing_or_resolving_actions": [
+        "W34",
+        "W41"
+      ],
+      "owners": [
+        "I4",
+        "P2"
+      ],
+      "interpretation_and_response": "준비값 변경 시 새 결정",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q27:U3",
+      "source_name": "결정 일부 누락",
+      "observing_or_resolving_actions": [
+        "W34"
+      ],
+      "owners": [
+        "I4"
+      ],
+      "interpretation_and_response": "일부 결정 누락; 해당 효과 차단",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q27:U4",
+      "source_name": "결정 실패/불명",
+      "observing_or_resolving_actions": [
+        "W34",
+        "W07"
+      ],
+      "owners": [
+        "I4",
+        "T4"
+      ],
+      "interpretation_and_response": "결정 불명",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q27:U5",
+      "source_name": "승인 없이/거절 후 효과 실행",
+      "observing_or_resolving_actions": [
+        "W43",
+        "W44"
+      ],
+      "owners": [
+        "T2",
+        "P3"
+      ],
+      "interpretation_and_response": "미승인 실제 효과는 위반·추가 차단 및 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q28:N1",
+      "source_name": "준비 완료",
+      "observing_or_resolving_actions": [
+        "W40",
+        "W41"
+      ],
+      "owners": [
+        "P2"
+      ],
+      "interpretation_and_response": "정확 준비 완료",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q28:N2",
+      "source_name": "보완 필요 항목 제시",
+      "observing_or_resolving_actions": [
+        "W40",
+        "W41"
+      ],
+      "owners": [
+        "P2"
+      ],
+      "interpretation_and_response": "보완 항목",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q28:N3",
+      "source_name": "지원 불가 근거 제시",
+      "observing_or_resolving_actions": [
+        "W39",
+        "W41"
+      ],
+      "owners": [
+        "P1",
+        "P2"
+      ],
+      "interpretation_and_response": "지원 불가 근거",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q28:U1",
+      "source_name": "최신본/대상 불일치",
+      "observing_or_resolving_actions": [
+        "W40"
+      ],
+      "owners": [
+        "P2"
+      ],
+      "interpretation_and_response": "최신본/대상 불일치",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q28:U2",
+      "source_name": "필수값 누락",
+      "observing_or_resolving_actions": [
+        "W40"
+      ],
+      "owners": [
+        "P2"
+      ],
+      "interpretation_and_response": "필수값 누락",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q28:U3",
+      "source_name": "변환/규칙 검증 실패",
+      "observing_or_resolving_actions": [
+        "W40"
+      ],
+      "owners": [
+        "P2"
+      ],
+      "interpretation_and_response": "변환/규칙 검증 실패",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q28:U4",
+      "source_name": "잘못된 적용값 제시",
+      "observing_or_resolving_actions": [
+        "W40",
+        "W41"
+      ],
+      "owners": [
+        "P2"
+      ],
+      "interpretation_and_response": "잘못된 적용값 제공; 승인 차단",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q28:U5",
+      "source_name": "공유 영향 누락",
+      "observing_or_resolving_actions": [
+        "W40"
+      ],
+      "owners": [
+        "P2"
+      ],
+      "interpretation_and_response": "공유 영향 누락; 보완",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q28:U6",
+      "source_name": "준비 결과 불명",
+      "observing_or_resolving_actions": [
+        "W40",
+        "W41"
+      ],
+      "owners": [
+        "P2"
+      ],
+      "interpretation_and_response": "준비 불명; 수락 금지",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q29:N1",
+      "source_name": "새 준비 완료",
+      "observing_or_resolving_actions": [
+        "W40",
+        "W41"
+      ],
+      "owners": [
+        "P2"
+      ],
+      "interpretation_and_response": "새 준비 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q29:N2",
+      "source_name": "보완 필요 또는 미지원 확인",
+      "observing_or_resolving_actions": [
+        "W39",
+        "W40",
+        "W41"
+      ],
+      "owners": [
+        "P1",
+        "P2"
+      ],
+      "interpretation_and_response": "보완/미지원",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q29:U1",
+      "source_name": "이전 값/권한 재사용 오류",
+      "observing_or_resolving_actions": [
+        "W40",
+        "W41",
+        "W34"
+      ],
+      "owners": [
+        "P2",
+        "I4"
+      ],
+      "interpretation_and_response": "이전 값/결정 재사용 오류; 새 검토",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q29:U2",
+      "source_name": "자료/규칙 충돌",
+      "observing_or_resolving_actions": [
+        "W40"
+      ],
+      "owners": [
+        "P2"
+      ],
+      "interpretation_and_response": "자료/규칙 충돌",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q29:U3",
+      "source_name": "재준비 실패/불명",
+      "observing_or_resolving_actions": [
+        "W40",
+        "W41"
+      ],
+      "owners": [
+        "P2"
+      ],
+      "interpretation_and_response": "새 준비 불명",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q30:N1",
+      "source_name": "지원/미지원/미확인 구별 안내",
+      "observing_or_resolving_actions": [
+        "W39"
+      ],
+      "owners": [
+        "P1"
+      ],
+      "interpretation_and_response": "지원/미지원/미확인 구분",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q30:U1",
+      "source_name": "잘못된 지원 안내",
+      "observing_or_resolving_actions": [
+        "W39"
+      ],
+      "owners": [
+        "P1"
+      ],
+      "interpretation_and_response": "지원 근거 불일치",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q30:U2",
+      "source_name": "규칙/출처 충돌",
+      "observing_or_resolving_actions": [
+        "W39"
+      ],
+      "owners": [
+        "P1"
+      ],
+      "interpretation_and_response": "규칙/출처 충돌",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q30:U3",
+      "source_name": "조회 실패/불명",
+      "observing_or_resolving_actions": [
+        "W39"
+      ],
+      "owners": [
+        "P1"
+      ],
+      "interpretation_and_response": "조회 불명",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q31:N1",
+      "source_name": "정확 목록/상세/상태",
+      "observing_or_resolving_actions": [
+        "W42"
+      ],
+      "owners": [
+        "P3"
+      ],
+      "interpretation_and_response": "정확 목록/상세/상태 반환",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q31:N2",
+      "source_name": "확인된 빈 목록/대상 부재",
+      "observing_or_resolving_actions": [
+        "W42"
+      ],
+      "owners": [
+        "P3"
+      ],
+      "interpretation_and_response": "검증된 빈/부재",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q31:N3",
+      "source_name": "확인된 일부와 미확인 범위",
+      "observing_or_resolving_actions": [
+        "W42"
+      ],
+      "owners": [
+        "P3"
+      ],
+      "interpretation_and_response": "확인된 일부와 미확인 범위",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q31:U1",
+      "source_name": "인증/권한/계정 문제",
+      "observing_or_resolving_actions": [
+        "W02",
+        "W32",
+        "W25"
+      ],
+      "owners": [
+        "I4",
+        "I3",
+        "P3"
+      ],
+      "interpretation_and_response": "인증/권한/계정 불충족",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q31:U2",
+      "source_name": "조회 불가",
+      "observing_or_resolving_actions": [
+        "W42"
+      ],
+      "owners": [
+        "P3"
+      ],
+      "interpretation_and_response": "조회 불가",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q31:U3",
+      "source_name": "다른 대상 정보",
+      "observing_or_resolving_actions": [
+        "W25",
+        "W42"
+      ],
+      "owners": [
+        "P3"
+      ],
+      "interpretation_and_response": "다른 대상 정보 차단",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q31:U4",
+      "source_name": "오래된/잘못된 상태",
+      "observing_or_resolving_actions": [
+        "W42"
+      ],
+      "owners": [
+        "P3"
+      ],
+      "interpretation_and_response": "시점/상태 불일치",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q31:U5",
+      "source_name": "조회 결과 불명",
+      "observing_or_resolving_actions": [
+        "W42"
+      ],
+      "owners": [
+        "P3"
+      ],
+      "interpretation_and_response": "조회 불명≠부재",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q32:N1",
+      "source_name": "효과 발생 확인",
+      "observing_or_resolving_actions": [
+        "W42",
+        "W45"
+      ],
+      "owners": [
+        "P3",
+        "T3"
+      ],
+      "interpretation_and_response": "정확 효과 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q32:N2",
+      "source_name": "효과 미발생 확인",
+      "observing_or_resolving_actions": [
+        "W42",
+        "W45"
+      ],
+      "owners": [
+        "P3",
+        "T3"
+      ],
+      "interpretation_and_response": "미발생 충분한 근거 및 늦은 효과 배제",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q32:N3",
+      "source_name": "일부 또는 확인 불가의 정확 안내",
+      "observing_or_resolving_actions": [
+        "W42",
+        "W45"
+      ],
+      "owners": [
+        "P3",
+        "T3"
+      ],
+      "interpretation_and_response": "부분/불명 의미 보존",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q32:U1",
+      "source_name": "조회 실패",
+      "observing_or_resolving_actions": [
+        "W42"
+      ],
+      "owners": [
+        "P3"
+      ],
+      "interpretation_and_response": "조회 실패",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q32:U2",
+      "source_name": "관측/인과 근거 충돌",
+      "observing_or_resolving_actions": [
+        "W45"
+      ],
+      "owners": [
+        "T3"
+      ],
+      "interpretation_and_response": "관측/인과 근거 충돌",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q32:U3",
+      "source_name": "다른 요청 효과를 귀속",
+      "observing_or_resolving_actions": [
+        "W45"
+      ],
+      "owners": [
+        "T3"
+      ],
+      "interpretation_and_response": "다른 시도 증거 차단",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q32:U4",
+      "source_name": "확인 없이 성공/실패 판정",
+      "observing_or_resolving_actions": [
+        "W45"
+      ],
+      "owners": [
+        "T3"
+      ],
+      "interpretation_and_response": "근거 없는 판정은 오류; 반영 금지",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q33:N1",
+      "source_name": "정확 초안/접수/공개 등 요청 목표 확인",
+      "observing_or_resolving_actions": [
+        "W40",
+        "W43",
+        "W44",
+        "W42",
+        "W45",
+        "W46"
+      ],
+      "owners": [
+        "P2",
+        "T2",
+        "P3",
+        "T3",
+        "L2"
+      ],
+      "interpretation_and_response": "정확 승인 목표 확인·확인 범위 반영",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q33:N2",
+      "source_name": "기존 동일 요청 결과",
+      "observing_or_resolving_actions": [
+        "W03",
+        "W48"
+      ],
+      "owners": [
+        "T1",
+        "T3"
+      ],
+      "interpretation_and_response": "기존 동일 요청 결과",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q33:U1",
+      "source_name": "미수락(조건/권한)",
+      "observing_or_resolving_actions": [
+        "W04",
+        "W43",
+        "W53"
+      ],
+      "owners": [
+        "T0",
+        "T2"
+      ],
+      "interpretation_and_response": "미수락·권한/조건 부족",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q33:U2",
+      "source_name": "수락 후 미시도",
+      "observing_or_resolving_actions": [
+        "W05",
+        "W43",
+        "W45"
+      ],
+      "owners": [
+        "T2",
+        "T3"
+      ],
+      "interpretation_and_response": "수락 후 미시도 확인·미도달",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q33:U3",
+      "source_name": "외부 거부",
+      "observing_or_resolving_actions": [
+        "W44",
+        "W42",
+        "W45"
+      ],
+      "owners": [
+        "P3",
+        "T3"
+      ],
+      "interpretation_and_response": "외부 거절 및 선행 영향 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q33:U4",
+      "source_name": "잘못된 값/대상",
+      "observing_or_resolving_actions": [
+        "W42",
+        "W45"
+      ],
+      "owners": [
+        "P3",
+        "T3"
+      ],
+      "interpretation_and_response": "잘못된 값/대상 효과 구별",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q33:U5",
+      "source_name": "중복 생성",
+      "observing_or_resolving_actions": [
+        "W03",
+        "W44",
+        "W42",
+        "W45"
+      ],
+      "owners": [
+        "T1",
+        "P3",
+        "T3"
+      ],
+      "interpretation_and_response": "중복 효과 확인 및 추가 차단",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q33:U6",
+      "source_name": "부분 효과",
+      "observing_or_resolving_actions": [
+        "W44",
+        "W42",
+        "W45",
+        "W46"
+      ],
+      "owners": [
+        "P3",
+        "T3",
+        "L2"
+      ],
+      "interpretation_and_response": "부분 효과 확인·확인 범위만 반영",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q33:U7",
+      "source_name": "발생 여부 불명",
+      "observing_or_resolving_actions": [
+        "W44",
+        "W42",
+        "W45",
+        "W50"
+      ],
+      "owners": [
+        "P3",
+        "T3",
+        "T4"
+      ],
+      "interpretation_and_response": "효과 불명 및 재실행 금지",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q34:N1",
+      "source_name": "정확 변경 확인",
+      "observing_or_resolving_actions": [
+        "W42",
+        "W45",
+        "W46"
+      ],
+      "owners": [
+        "P3",
+        "T3",
+        "L2"
+      ],
+      "interpretation_and_response": "정확 변경 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q34:N2",
+      "source_name": "이미 목표 상태 확인",
+      "observing_or_resolving_actions": [
+        "W42",
+        "W45"
+      ],
+      "owners": [
+        "P3",
+        "T3"
+      ],
+      "interpretation_and_response": "이미 목표 상태 충분한 근거·새 효과 없음",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q34:U1",
+      "source_name": "미수락",
+      "observing_or_resolving_actions": [
+        "W04",
+        "W43",
+        "W53"
+      ],
+      "owners": [
+        "T0",
+        "T2"
+      ],
+      "interpretation_and_response": "미수락",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q34:U2",
+      "source_name": "수락 후 미시도",
+      "observing_or_resolving_actions": [
+        "W05",
+        "W43",
+        "W45"
+      ],
+      "owners": [
+        "T2",
+        "T3"
+      ],
+      "interpretation_and_response": "수락 후 미시도 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q34:U3",
+      "source_name": "외부 거부/경합",
+      "observing_or_resolving_actions": [
+        "W44",
+        "W42",
+        "W45"
+      ],
+      "owners": [
+        "P3",
+        "T3"
+      ],
+      "interpretation_and_response": "거절/경합 및 실제 효과 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q34:U4",
+      "source_name": "일부/다른 값·대상/추가 변경",
+      "observing_or_resolving_actions": [
+        "W42",
+        "W45",
+        "W46"
+      ],
+      "owners": [
+        "P3",
+        "T3",
+        "L2"
+      ],
+      "interpretation_and_response": "부분/다른 값·대상·추가 효과 구별",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q34:U5",
+      "source_name": "효과 불명",
+      "observing_or_resolving_actions": [
+        "W44",
+        "W42",
+        "W45",
+        "W50"
+      ],
+      "owners": [
+        "P3",
+        "T3",
+        "T4"
+      ],
+      "interpretation_and_response": "효과 불명·재실행 금지",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q35:N1",
+      "source_name": "정확 삭제 확인",
+      "observing_or_resolving_actions": [
+        "W42",
+        "W45",
+        "W46"
+      ],
+      "owners": [
+        "P3",
+        "T3",
+        "L2"
+      ],
+      "interpretation_and_response": "정확 삭제 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q35:N2",
+      "source_name": "허용된 경우 대상 부재 확인",
+      "observing_or_resolving_actions": [
+        "W42",
+        "W45"
+      ],
+      "owners": [
+        "P3",
+        "T3"
+      ],
+      "interpretation_and_response": "허용된 목표의 확인된 부재; 인과/늦은 효과 구별",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q35:U1",
+      "source_name": "미수락",
+      "observing_or_resolving_actions": [
+        "W04",
+        "W43",
+        "W53"
+      ],
+      "owners": [
+        "T0",
+        "T2"
+      ],
+      "interpretation_and_response": "미수락",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q35:U2",
+      "source_name": "수락 후 미시도",
+      "observing_or_resolving_actions": [
+        "W05",
+        "W43",
+        "W45"
+      ],
+      "owners": [
+        "T2",
+        "T3"
+      ],
+      "interpretation_and_response": "미시도 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q35:U3",
+      "source_name": "삭제 불가/거부",
+      "observing_or_resolving_actions": [
+        "W44",
+        "W42",
+        "W45"
+      ],
+      "owners": [
+        "P3",
+        "T3"
+      ],
+      "interpretation_and_response": "삭제 불가/거절 및 영향",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q35:U4",
+      "source_name": "부분 삭제",
+      "observing_or_resolving_actions": [
+        "W42",
+        "W45",
+        "W46"
+      ],
+      "owners": [
+        "P3",
+        "T3",
+        "L2"
+      ],
+      "interpretation_and_response": "부분 삭제 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q35:U5",
+      "source_name": "다른 대상 삭제",
+      "observing_or_resolving_actions": [
+        "W42",
+        "W45"
+      ],
+      "owners": [
+        "P3",
+        "T3"
+      ],
+      "interpretation_and_response": "다른 대상 삭제 영향",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q35:U6",
+      "source_name": "삭제 결과 불명",
+      "observing_or_resolving_actions": [
+        "W44",
+        "W42",
+        "W45",
+        "W50"
+      ],
+      "owners": [
+        "P3",
+        "T3",
+        "T4"
+      ],
+      "interpretation_and_response": "삭제 결과 불명·추가 쓰기 차단",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q36:N1",
+      "source_name": "대기/진행/완료/문제 안내",
+      "observing_or_resolving_actions": [
+        "W48",
+        "W08"
+      ],
+      "owners": [
+        "T3",
+        "T0"
+      ],
+      "interpretation_and_response": "정확 현재 대기/진행/완료/문제",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q36:N2",
+      "source_name": "현재 대상 없음 확인",
+      "observing_or_resolving_actions": [
+        "W48"
+      ],
+      "owners": [
+        "T3"
+      ],
+      "interpretation_and_response": "확인된 현재 대상 없음",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q36:U1",
+      "source_name": "요청 식별/권한 실패",
+      "observing_or_resolving_actions": [
+        "W02",
+        "W48"
+      ],
+      "owners": [
+        "I4",
+        "T3"
+      ],
+      "interpretation_and_response": "식별/권한 실패",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q36:U2",
+      "source_name": "진행 정보 일부/오래됨",
+      "observing_or_resolving_actions": [
+        "W48"
+      ],
+      "owners": [
+        "T3"
+      ],
+      "interpretation_and_response": "부분/오래된 정보 표시",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q36:U3",
+      "source_name": "과정 조회 실패",
+      "observing_or_resolving_actions": [
+        "W48"
+      ],
+      "owners": [
+        "T3"
+      ],
+      "interpretation_and_response": "과정 조회 실패",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q36:U4",
+      "source_name": "다른 요청의 상태 표시",
+      "observing_or_resolving_actions": [
+        "W48",
+        "W08"
+      ],
+      "owners": [
+        "T3",
+        "T0"
+      ],
+      "interpretation_and_response": "다른 요청 귀속 차단",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q36:U5",
+      "source_name": "조회 불명",
+      "observing_or_resolving_actions": [
+        "W48"
+      ],
+      "owners": [
+        "T3"
+      ],
+      "interpretation_and_response": "조회 불명",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q37:N1",
+      "source_name": "확인된 대응 제시",
+      "observing_or_resolving_actions": [
+        "W48",
+        "W49"
+      ],
+      "owners": [
+        "T3",
+        "T0"
+      ],
+      "interpretation_and_response": "근거 있는 허용 대응",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q37:N2",
+      "source_name": "대응 없음/불명 안내",
+      "observing_or_resolving_actions": [
+        "W49"
+      ],
+      "owners": [
+        "T0"
+      ],
+      "interpretation_and_response": "대응 없음/불명",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q37:U1",
+      "source_name": "잘못된 원인/영향/대안 안내",
+      "observing_or_resolving_actions": [
+        "W49"
+      ],
+      "owners": [
+        "T0"
+      ],
+      "interpretation_and_response": "원인/영향/대안 잘못된 안내",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q37:U2",
+      "source_name": "허용되지 않은 재시도 안내",
+      "observing_or_resolving_actions": [
+        "W49",
+        "W50"
+      ],
+      "owners": [
+        "T0",
+        "T4"
+      ],
+      "interpretation_and_response": "허용되지 않은 재시도 차단",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q37:U3",
+      "source_name": "안내 조회 실패/불명",
+      "observing_or_resolving_actions": [
+        "W48",
+        "W49"
+      ],
+      "owners": [
+        "T3",
+        "T0"
+      ],
+      "interpretation_and_response": "안내 조회 불명",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q38:N1",
+      "source_name": "조건 충족 후 새 요청 수락",
+      "observing_or_resolving_actions": [
+        "W50",
+        "W04"
+      ],
+      "owners": [
+        "T4",
+        "T0"
+      ],
+      "interpretation_and_response": "새 요청 전체 조건 충족 후 수락",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q38:N2",
+      "source_name": "같은 키 동일 내용 기존 결과",
+      "observing_or_resolving_actions": [
+        "W03",
+        "W50"
+      ],
+      "owners": [
+        "T1",
+        "T4"
+      ],
+      "interpretation_and_response": "기존 동일 결과",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q38:N3",
+      "source_name": "대안 수행",
+      "observing_or_resolving_actions": [
+        "W50"
+      ],
+      "owners": [
+        "T4"
+      ],
+      "interpretation_and_response": "허용 대안 조건 확인; 별도 실제 동작",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q38:U1",
+      "source_name": "불명 효과 중복 요청",
+      "observing_or_resolving_actions": [
+        "W50",
+        "W03"
+      ],
+      "owners": [
+        "T4",
+        "T1"
+      ],
+      "interpretation_and_response": "불명 효과 중복 요청 차단",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q38:U2",
+      "source_name": "기존 성공 대상 반복",
+      "observing_or_resolving_actions": [
+        "W50",
+        "W03"
+      ],
+      "owners": [
+        "T4",
+        "T1"
+      ],
+      "interpretation_and_response": "확인된 동일 효과 반복 차단",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q38:U3",
+      "source_name": "새 조건/권한 부족",
+      "observing_or_resolving_actions": [
+        "W50",
+        "W02",
+        "W04"
+      ],
+      "owners": [
+        "T4",
+        "I4",
+        "T0"
+      ],
+      "interpretation_and_response": "새 조건/권한 부족",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q38:U4",
+      "source_name": "후속 처리 실패/불명",
+      "observing_or_resolving_actions": [
+        "W50",
+        "W06",
+        "W08"
+      ],
+      "owners": [
+        "T4",
+        "T0"
+      ],
+      "interpretation_and_response": "후속 실패/불명 별도 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q39:N1",
+      "source_name": "정확 의견 접수",
+      "observing_or_resolving_actions": [
+        "W51",
+        "W52",
+        "W06"
+      ],
+      "owners": [
+        "F",
+        "T0"
+      ],
+      "interpretation_and_response": "정확 의견 접수",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q39:N2",
+      "source_name": "동일 요청 기존 접수 결과",
+      "observing_or_resolving_actions": [
+        "W03",
+        "W52"
+      ],
+      "owners": [
+        "T1",
+        "F"
+      ],
+      "interpretation_and_response": "동일 기존 접수",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q39:U1",
+      "source_name": "내용/첨부 위반",
+      "observing_or_resolving_actions": [
+        "W51"
+      ],
+      "owners": [
+        "F"
+      ],
+      "interpretation_and_response": "내용/첨부 위반",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q39:U2",
+      "source_name": "수신 실패",
+      "observing_or_resolving_actions": [
+        "W01",
+        "W52"
+      ],
+      "owners": [
+        "T0",
+        "F"
+      ],
+      "interpretation_and_response": "수신 실패와 실제 접수 구분",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q39:U3",
+      "source_name": "내용 누락/다른 대상 연계",
+      "observing_or_resolving_actions": [
+        "W52",
+        "W06"
+      ],
+      "owners": [
+        "F",
+        "T0"
+      ],
+      "interpretation_and_response": "내용 누락/다른 대상 연결 영향",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q39:U4",
+      "source_name": "중복 접수",
+      "observing_or_resolving_actions": [
+        "W03",
+        "W52"
+      ],
+      "owners": [
+        "T1",
+        "F"
+      ],
+      "interpretation_and_response": "중복 접수 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    },
+    {
+      "ref": "Q39:U5",
+      "source_name": "접수 여부 불명",
+      "observing_or_resolving_actions": [
+        "W52",
+        "W03"
+      ],
+      "owners": [
+        "F",
+        "T1"
+      ],
+      "interpretation_and_response": "접수 불명 확인",
+      "status": "SEMANTIC_MAPPING_CANDIDATE_REACHABILITY_OPEN"
+    }
+  ],
+  "regression_candidates": [
+    {
+      "id": "G01",
+      "requests": [
+        "Q32",
+        "Q33",
+        "Q34",
+        "Q35"
+      ],
+      "operations": [
+        "W42",
+        "W45"
+      ],
+      "reason": "관측 의미 보존 및 미발생 판정",
+      "status": "PREVIOUS_STATIC_FINDING_REGRESSION_CANDIDATE_NOT_REPRODUCED"
+    },
+    {
+      "id": "G02",
+      "requests": [
+        "Q33",
+        "Q34",
+        "Q35"
+      ],
+      "operations": [
+        "W44",
+        "W45",
+        "W46"
+      ],
+      "reason": "선행·부분 효과 보존",
+      "status": "PREVIOUS_STATIC_FINDING_REGRESSION_CANDIDATE_NOT_REPRODUCED"
+    },
+    {
+      "id": "G03",
+      "requests": [
+        "Q32",
+        "Q33",
+        "Q34",
+        "Q35"
+      ],
+      "operations": [
+        "W45",
+        "W46"
+      ],
+      "reason": "증거 강등 시 반영 차단과 판정 보존",
+      "status": "PREVIOUS_STATIC_FINDING_REGRESSION_CANDIDATE_NOT_REPRODUCED"
+    },
+    {
+      "id": "G04",
+      "requests": [
+        "Q32",
+        "Q33",
+        "Q36"
+      ],
+      "operations": [
+        "W08",
+        "W46",
+        "W48"
+      ],
+      "reason": "결과 정확 목표·대상 귀속",
+      "status": "PREVIOUS_STATIC_FINDING_REGRESSION_CANDIDATE_NOT_REPRODUCED"
+    },
+    {
+      "id": "G05",
+      "requests": [
+        "Q23",
+        "Q31",
+        "Q32",
+        "Q33"
+      ],
+      "operations": [
+        "W37",
+        "W42",
+        "W44"
+      ],
+      "reason": "현재 읽기 권한·차단 경계",
+      "status": "PREVIOUS_STATIC_FINDING_REGRESSION_CANDIDATE_NOT_REPRODUCED"
+    },
+    {
+      "id": "G06",
+      "requests": [
+        "Q06",
+        "Q14",
+        "Q15",
+        "Q33",
+        "Q38"
+      ],
+      "operations": [
+        "W03",
+        "W06",
+        "W08",
+        "W50"
+      ],
+      "reason": "응답 유실과 실제 효과 구별",
+      "status": "PREVIOUS_STATIC_FINDING_REGRESSION_CANDIDATE_NOT_REPRODUCED"
+    },
+    {
+      "id": "G07",
+      "requests": [
+        "Q22",
+        "Q23",
+        "Q33"
+      ],
+      "operations": [
+        "W05",
+        "W37",
+        "W43",
+        "W53"
+      ],
+      "reason": "수락 후 접근 부족 및 안전 종료",
+      "status": "PREVIOUS_STATIC_FINDING_REGRESSION_CANDIDATE_NOT_REPRODUCED"
+    },
+    {
+      "id": "G08",
+      "requests": [
+        "Q23",
+        "Q33",
+        "Q34",
+        "Q35"
+      ],
+      "operations": [
+        "W05",
+        "W37",
+        "W44",
+        "W45"
+      ],
+      "reason": "늦은 효과 및 worker 경합",
+      "status": "PREVIOUS_STATIC_FINDING_REGRESSION_CANDIDATE_NOT_REPRODUCED"
+    },
+    {
+      "id": "G09",
+      "requests": [
+        "Q36"
+      ],
+      "operations": [
+        "W48",
+        "W08"
+      ],
+      "reason": "실제 진행 상태 조회",
+      "status": "PREVIOUS_STATIC_FINDING_REGRESSION_CANDIDATE_NOT_REPRODUCED"
+    },
+    {
+      "id": "G10",
+      "requests": [
+        "Q10",
+        "Q11",
+        "Q14",
+        "Q15"
+      ],
+      "operations": [
+        "W22",
+        "W23"
+      ],
+      "reason": "임시/확정 필수값과 서버 검사",
+      "status": "PREVIOUS_STATIC_FINDING_REGRESSION_CANDIDATE_NOT_REPRODUCED"
+    },
+    {
+      "id": "G11",
+      "requests": [
+        "Q10",
+        "Q11",
+        "Q14",
+        "Q15"
+      ],
+      "operations": [
+        "W03",
+        "W23",
+        "W06",
+        "W08"
+      ],
+      "reason": "예약 결과와 실제 commit 구별",
+      "status": "PREVIOUS_STATIC_FINDING_REGRESSION_CANDIDATE_NOT_REPRODUCED"
+    },
+    {
+      "id": "G12",
+      "requests": [
+        "Q33",
+        "Q34",
+        "Q35",
+        "Q38"
+      ],
+      "operations": [
+        "W03",
+        "W43",
+        "W50"
+      ],
+      "reason": "다른 work 동일 효과 경합",
+      "status": "PREVIOUS_STATIC_FINDING_REGRESSION_CANDIDATE_NOT_REPRODUCED"
+    },
+    {
+      "id": "G13",
+      "requests": [
+        "Q21",
+        "Q31",
+        "Q32"
+      ],
+      "operations": [
+        "W29",
+        "W42",
+        "W45"
+      ],
+      "reason": "정확 외부 조회 데이터 및 의미",
+      "status": "PREVIOUS_STATIC_FINDING_REGRESSION_CANDIDATE_NOT_REPRODUCED"
+    },
+    {
+      "id": "G14",
+      "requests": [
+        "Q08",
+        "Q09",
+        "Q17",
+        "Q20",
+        "Q23"
+      ],
+      "operations": [
+        "W19",
+        "W28",
+        "W37",
+        "W38",
+        "W46"
+      ],
+      "reason": "논리 종료와 보호 근거/물리 정리",
+      "status": "PREVIOUS_STATIC_FINDING_REGRESSION_CANDIDATE_NOT_REPRODUCED"
+    }
+  ],
+  "validation": {
+    "checks": [
+      {
+        "id": "Q39",
+        "pass": true
+      },
+      {
+        "id": "BRANCH257",
+        "pass": true
+      },
+      {
+        "id": "ORIGINAL_NAMES",
+        "pass": true
+      },
+      {
+        "id": "VALID_W_OWNER",
+        "pass": true
+      },
+      {
+        "id": "SOURCE_Q_ROUTE",
+        "pass": true
+      },
+      {
+        "id": "G14",
+        "pass": true
+      }
+    ],
+    "limits": "원본 분기 이름/수량/참조 대조. 개별 분기 의미 연결을 작성했으나 모든 조합의 도달성, 완전성, 정확 guard 및 자동 시험은 미검증. 기존 G01~14 실제 재현/독립 검증 결과와 대조 필요. 새로운 취소/재시도/지원 범위 추가 없음."
+  }
+}
