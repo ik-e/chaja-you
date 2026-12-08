@@ -12,7 +12,8 @@
     "initial_candidate": "153db7c1e26e49228531491ad189c858dfbb1eb8",
     "candidate_after_H0": "e339f65f834a4bf6cafd6c620b78ba4267401340",
     "candidate_after_baseline_and_e2e": "5e709ae155b9c83dc5fed25836f8fc678a1052db",
-    "candidate_after_latest_probes": "2929dbd8f46071d2eb51f0396f26a0c8297c350f"
+    "candidate_after_latest_probes": "2929dbd8f46071d2eb51f0396f26a0c8297c350f",
+    "implementation_candidate": "1c9f4a0e160e90d5b5a7fbd85382adb8120cff20"
   },
   "environment": {
     "os": "Windows 11; core.autocrlf=true",
@@ -626,21 +627,21 @@
       "scope": "Existing PG14 owner regression, disposable loopback database; candidate-retention routes not yet directly exercised through a real integrated R03/R05 server."
     },
     {
-      "candidate": "working tree based on c58952b3c86bea8aef124a76839844b5bbb2b230",
+      "candidate": "1c9f4a0e160e90d5b5a7fbd85382adb8120cff20",
       "command": "uv run --locked --all-groups --python 3.12 python evidence/retained_auth_runtime_probe.py",
       "verdict": "PASS",
       "observed": "Product LocalDpapiAuthStateStore protected synthetic browser state with Windows DPAPI CurrentUser; consent was required; wrong account and corrupt/expired state were refused; expired ciphertext was deleted; the first context closed; a fresh context rechecked exact identity and current permission; permission denial failed closed; and state was physically/repeatably revoked. No real platform action.",
       "scope": "Local synthetic NeutralSite and actual product runtime/store; PG-backed worker integration recorded separately."
     },
     {
-      "candidate": "working tree based on c58952b3c86bea8aef124a76839844b5bbb2b230",
+      "candidate": "1c9f4a0e160e90d5b5a7fbd85382adb8120cff20",
       "command": "uv run --locked --all-groups --python 3.12 python evidence/r05_retained_auth_adapter_probe.py",
       "verdict": "PASS",
       "observed": "Actual R05 HostViewerRuntime adapter retained the synthetic session, created a fresh runtime object, restored to a new context through bind_verified_attempt, rechecked the exact account and current permission gate, refused worker binding when the gate denied, and physically revoked state.",
       "scope": "Local synthetic platform, actual product R05 adapter and DPAPI store; fake narrow host port."
     },
     {
-      "candidate": "working tree based on c58952b3c86bea8aef124a76839844b5bbb2b230",
+      "candidate": "1c9f4a0e160e90d5b5a7fbd85382adb8120cff20",
       "command": "LR_PG14_TEST_DSN=<loopback disposable PG14> uv run --locked --all-groups --python 3.12 python evidence/run_pg14_tests.py --module test_viewer_grant",
       "verdict": "PASS",
       "tests": 11,
@@ -649,7 +650,7 @@
       "scope": "PostgreSQL 14 loopback disposable test DB; fake runtime storage port."
     },
     {
-      "candidate": "working tree based on c58952b3c86bea8aef124a76839844b5bbb2b230",
+      "candidate": "1c9f4a0e160e90d5b5a7fbd85382adb8120cff20",
       "command": "LR_PG14_TEST_DSN=<loopback disposable PG14> uv run --locked --all-groups --python 3.12 python evidence/run_review_e2e_pg14.py",
       "verdict": "PASS",
       "cases": {
@@ -660,7 +661,7 @@
       "scope": "Actual local R03 PostgreSQL server/API/worker, R05 Kmong adapter, R04 UI and loopback-only NeutralSite; no external platform or OpenAI calls."
     },
     {
-      "candidate": "working tree based on c58952b3c86bea8aef124a76839844b5bbb2b230",
+      "candidate": "1c9f4a0e160e90d5b5a7fbd85382adb8120cff20",
       "commands": [
         "PYTHONUTF8=1 uv run --locked --all-groups --python 3.12 python -m unittest discover -s tests/modules/web -v",
         "uv run --locked --all-groups --python 3.12 python dev.py test r05-remote",
@@ -674,7 +675,7 @@
       "scope": "UI, R05 runtime and platform-extension regression; independent from the PG14 F3 vertical proof."
     },
     {
-      "candidate": "working tree based on c58952b3c86bea8aef124a76839844b5bbb2b230",
+      "candidate": "1c9f4a0e160e90d5b5a7fbd85382adb8120cff20",
       "command": "LR_PG14_TEST_DSN=<loopback disposable PG14> uv run --locked --all-groups --python 3.12 python evidence/run_pg14_tests.py --module test_deploy --allow-postgres-db; --module test_exec; --module test_http; --module test_accept",
       "results": {
         "test_deploy": "25/25 PASS; after correcting cleanup call placement from retirement to ACCESS_REVOKE",
@@ -685,7 +686,7 @@
       "scope": "Existing PG14 server/worker/owner regression, loopback disposable database; deploy test did not apply the candidate H1 migration."
     },
     {
-      "candidate": "working tree based on c58952b3c86bea8aef124a76839844b5bbb2b230",
+      "candidate": "1c9f4a0e160e90d5b5a7fbd85382adb8120cff20",
       "command": "PYTHONUTF8=1 uv run --locked --all-groups --python 3.12 python -m unittest discover -s tests/modules/web -v",
       "verdict": "PASS",
       "tests": 18,
