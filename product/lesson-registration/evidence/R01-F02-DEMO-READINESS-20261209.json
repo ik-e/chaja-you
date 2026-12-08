@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "id": "R01-F02-DEMO-READINESS-20261209-01",
+  "kind": "run",
+  "date": "2026-12-09",
+  "owner": "R01",
+  "status": "PASS_CANDIDATE",
+  "candidate_base": "f33f9250981402a32320f98e2094931cd5182360",
+  "branch": "r01/redesign-implementation-20261208",
+  "scope": "Isolated R01 candidate worktree; Windows 11, Python 3.12, PostgreSQL 14.25 loopback disposable DB, Chromium, LR_ENVIRONMENT=mock.",
+  "decision": {
+    "finding": "The pinned v0.3 PlannedValue enum cannot represent platform.region or the full approved asset reference without changing the shared closed contract.",
+    "implementation": "Preserve the pinned exchange shape. Before readiness, reject any provider result whose region or main_images differs from the explicit user answer. The existing review screen displays those exact input-derived address and asset reference/digest fingerprint as input-only, clearly marked as not server-reviewed. Existing info_digest binds both the answers and full prepared values; acceptance freezes those values, worker execution consumes the frozen image ref/digest, and readback compares the synthetic receipt to the same prepared values.",
+    "contract_boundary": "No shared RB-03 contract/schema or official design pin changed. This candidate-specific behavior needs R02/R04/R05 owner review before integration."
+  },
+  "changes": [
+    "src/lesson_registration/app/r02_adapter.py: fail closed on provider rewrite/drop of an explicitly supplied region or main_images binding.",
+    "web/js/review-values.js: expose asset_id and a 16-hex SHA-256 fingerprint in the input-only approval row; preserve exact offline address/public-scope confirmation display.",
+    "tests/modules/app/postgres/test_r02_adapter.py: provider mutation of address or image digest fails before review/approval.",
+    "tests/modules/app/e2e_kmong_scenarios.py: KM-T05 checks browser visibility, full frozen answer/prepared binding, exact synthetic receipt, and single submission online/offline.",
+    "evidence/run_kmong_scenarios_pg14.py and evidence/local_demo.py: repeatable PG14 browser runner and user-operated loopback demo launcher.",
+    "evidence/LOCAL-DEMO.md: local DB setup and run instructions."
+  ],
+  "verification": [
+    {
+      "id": "F02-PG14-R02",
+      "command": "LR_PG14_TEST_DSN=<loopback disposable PG14> uv run --locked --all-groups --python 3.12 python evidence/run_pg14_tests.py --module test_r02_adapter",
+      "verdict": "PASS",
+      "tests": 25,
+      "log_sha256": "24ae06e132c3e135af8d1af86bf5e7966fbba4c339bc70a05ba9deabef1d71c1",
+      "observed": "New provider rewrite cases for address and image digest are rejected with VALIDATION_FAILED; no review/approval basis is issued."
+    },
+    {
+      "id": "F02-CHROMIUM-KM-T05-T07D",
+      "command": "uv run --locked --python 3.12 --group app --group remote --group verification --with jsonschema python evidence/run_kmong_scenarios_pg14.py KM-T05 KM-T06 KM-T07 KM-T07b KM-T07c KM-T07d",
+      "verdict": "PASS",
+      "cases": 6,
+      "log_path_local_only": ".local/R01-R5-F02-KM-T05-T07-20261209.log",
+      "log_sha256": "9f0e49656f12d7e7feFD3A071520E12DB40952138B05752ADD74791C2A5441B4",
+      "observed": [
+        "KM-T05 online and offline: approval table displays the exact address/public scope and synthetic image asset ID/digest fingerprint; frozen answer and prepared values match; receipt matches all prepared values; exactly one confirmed submission per case; post-accept mutation rejected.",
+        "KM-T06 explicit synthetic rejection: FAILED/VALIDATION_FAILED, zero submissions.",
+        "KM-T07 response lost after commit: one submission, independent readback resolves receipt; no resubmission.",
+        "KM-T07b response lost and readback unavailable: UNKNOWN retained after one submission; no resubmission.",
+        "KM-T07c mismatched readback: UNKNOWN, never confirmed; no resubmission.",
+        "KM-T07d readback unavailable before send: zero submissions; UNKNOWN, no blind replay."
+      ],
+      "scope": "Real product UI/API/worker/R02 adapter/R05 Kmong adapter + local synthetic site over loopback PG14; no real platform or external API."
+    },
+    {
+      "id": "F01-F03-CHROMIUM",
+      "command": "LR_PG14_TEST_DSN=<loopback disposable PG14> uv run --locked --all-groups --python 3.12 python evidence/run_review_e2e_pg14.py",
+      "verdict": "PASS",
+      "cases": 2,
+      "log_path_local_only": ".local/R01-F1-F3-20261209.log",
+      "log_sha256": "181f0c7b115f14784e5208b8a2d71ce4a86d420ecb2816ebc239ef6d5dc89907",
+      "observed": "F1 explicit rejection reason visible. F3 stale review blocked; fresh review and basis match; one synthetic submission independently read back CONFIRMED."
+    },
+    {
+      "id": "R02-HTTP",
+      "command": "LR_PG14_TEST_DSN=<loopback disposable PG14> uv run --locked --all-groups --python 3.12 python evidence/run_pg14_tests.py --module test_http",
+      "verdict": "PASS",
+      "tests": 12,
+      "log_sha256": "ca9effdb0c9696568ef431431531057207ed2b2ddc4ec1d161482fe7f0546bea"
+    },
+    {
+      "id": "UI-R05-PLATFORM-REGRESSION",
+      "commands": [
+        "PYTHONUTF8=1 uv run --locked --all-groups --python 3.12 python -m unittest discover -s tests/modules/web -v",
+        "uv run --locked --all-groups --python 3.12 python dev.py test r05-remote",
+        "uv run --locked --all-groups --python 3.12 python dev.py test r05-kmong",
+        "uv run --locked --all-groups --python 3.12 python dev.py test r04-soomgo",
+        "uv run --locked --all-groups --python 3.12 python evidence/p4_openai_local_stub_probe.py"
+      ],
+      "verdict": "PASS",
+      "results": {
+        "web": "18/18",
+        "r05-remote": "37/37; includes coexisting isolated browser session contexts",
+        "r05-kmong": "64/64",
+        "r04-soomgo": "6/6 synthetic second-platform adapter",
+        "openai-compatible-provider": "loopback HTTP /v1/responses passed; store=false; approval still required; external OpenAI NOT_RUN"
+      }
+    },
+    {
+      "id": "LOCAL-DEMO-LAUNCHER",
+      "command": "LR_DATABASE_URL=<loopback lr_demo_* PG14> uv run --locked --all-groups --python 3.12 python evidence/local_demo.py",
+      "verdict": "PASS",
+      "observed": "On a dedicated lr_demo_* database, candidate DDL apply reported 9 tables/97 columns, H1 migration installed, pg_admin check passed; launcher selected R02/R05 integration ports, /healthz returned ok and / returned HTTP 200. Ctrl+C stopped the server and temporary synthetic asset/auth directories were removed.",
+      "scope": "User-operated local server startup smoke; not a substitute for the full browser interaction proved by F02 and F1/F3 scenarios."
+    }
+  ],
+  "limitations": [
+    "The address and image remain explicitly input-only because the pinned shared contract is closed. The candidate proves exact equality to provider-prepared values and binds them via info_digest; it does not claim a shared-contract adoption.",
+    "Official product gate remains 0/22 completed; these supporting candidate probes do not alter acceptance counts.",
+    "Real OpenAI API, real platform login/submission, publication, production secret-store policy, fleet scale-out, and user-local runtime are NOT_RUN or unselected.",
+    "The local demo needs Windows DPAPI CurrentUser, PostgreSQL 14 and an initialized dedicated loopback lr_demo_* database."
+  ],
+  "handoff": {
+    "user_steps": "See evidence/LOCAL-DEMO.md.",
+    "merge_status": "Candidate branch only; not merged. R02/R04/R05 owner review/ACK is required before product integration.",
+    "demo_ready": true
+  }
+}

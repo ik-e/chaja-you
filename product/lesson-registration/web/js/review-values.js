@@ -84,7 +84,15 @@ function formatInput(root, value) {
   if (root === "category_path") return categoryLabel(Array.isArray(value) ? value.join("/") : value) || "—";
   if (root === "recruitment") return recruitmentLabel(value);
   if (root === "delivery") return deliveryLabel(value);
-  if (root === "main_images") return `합성 대표 이미지 ${Array.isArray(value) ? value.length : 0}장`;
+  if (root === "main_images") {
+    const refs = Array.isArray(value) ? value : [];
+    if (!refs.length) return "합성 대표 이미지 없음";
+    return refs.map((asset, i) => {
+      const identity = asset?.asset_id ? `참조 ${asset.asset_id}` : `이미지 ${i + 1}`;
+      const fingerprint = typeof asset?.digest === "string" ? ` · SHA-256 ${asset.digest.slice(0, 16)}` : " · digest 미확인";
+      return `${identity}${fingerprint}`;
+    }).join(" / ");
+  }
   if (root === "region") return `${value?.detail_address || "—"}${value?.public_scope_confirmed ? " (공개 범위 확인)" : ""}`;
   if (root === "packages") return `${Array.isArray(value) ? value.length : 0}개 요금제(아래 표)`;
   return typeof value === "string" ? value : safeText(value);

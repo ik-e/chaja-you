@@ -122,6 +122,15 @@ test("R03 후보 형태 7개가 오면 대표 이미지만 입력값으로 남�
   assert.equal(m.diffs.filter((x) => x.path !== "/packages" && !x.path.startsWith("/packages/")).length, 0, "입력과 같으면 요금제 밖 차이 없음");
 });
 
+test("계약상 입력 전용 이미지도 승인 화면에 실제 참조와 digest 지문을 보여 준다", () => {
+  const st = { ...sampleState(), delivery: "offline", region_detail: "서울 합성 구역 연습실", region_confirmed: true };
+  const m = reviewModel({ review: { values: candidates(st) }, st });
+  const rows = reviewValuesHTML(m);
+  assert.match(rows, /서울 합성 구역 연습실 \(공개 범위 확인\)/);
+  assert.match(rows, /참조 synthetic-image · SHA-256 845c28a150885b6b/);
+  assert.match(rows, /화면에서 서버 값과 대조하지 못했습니다/);
+});
+
 test("진행 방식·모집 형태·카테고리가 입력과 다르면 각각 차이로 알리고, 카드도 서버 값을 쓴다", () => {
   const st = sampleState();
   const values = [planned("lesson.delivery", "/delivery", { mode: "offline", recruitment: "group" }), planned("platform.category", "/category_path", ["MUSIC", "VOCAL"])];

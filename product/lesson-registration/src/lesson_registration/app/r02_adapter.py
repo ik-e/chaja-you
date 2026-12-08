@@ -107,6 +107,17 @@ def _kmong_review_values(prepared, work_answers):
     return values, provenance
 
 
+def _assert_kmong_scope_bindings(prepared, work_answers):
+    """Never approve a provider-rewritten address or image reference as if it were the user's input."""
+    for key in ("region", "main_images"):
+        answer = work_answers.get("platform." + key)
+        if answer is None or answer.get("presence") != "VALUE":
+            continue
+        if prepared.get(key) != answer.get("value"):
+            raise AppError("VALIDATION_FAILED", "주소 공개 범위 또는 승인 이미지가 준비값과 일치하지 않습니다.",
+                           issues=[{"code": "binding_mismatch", "field_path": "/" + key}])
+
+
 class R02PreparationAdapter:
     def __init__(self, provider, knowledge, *, issue_field_keys=ISSUE_FIELD_KEYS, clock=None):
         self.provider, self.knowledge = provider, knowledge
@@ -159,6 +170,7 @@ class R02PreparationAdapter:
             code = _FAILURE.get(exc.error.get("code"), "RUNTIME_ERROR")
             raise AppError(code, ("정보 준비에 실패했습니다. 이번 입력은 저장되지 않았고 이전에 저장된 내용은 그대로입니다. "
                                   "화면의 입력을 유지한 채 다시 시도해 주세요.")) from None
+        _assert_kmong_scope_bindings(result["values"], request["answers"])
         key_map = self._key_map(profile)
         issues = [self._issue(i, key_map) for i in result["issues"]]
         if has_unconfirmed_kmong_image_rights(intent, result["values"]) and not any(

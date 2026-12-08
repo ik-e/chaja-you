@@ -367,6 +367,13 @@ def compare_t05_values(page, stack, pos, offline_address):
     if offline_address is not None:
         assert prepared_before["region"]["detail_address"] == offline_address
         assert prepared_before["region"]["public_scope_confirmed"] is True
+    image = prepared_before["main_images"][0]
+    visible_rows = "\n".join(page.locator("[data-review-values] tbody tr").all_inner_texts())
+    assert image["asset_id"] in visible_rows and image["digest"][:16] in visible_rows, \
+        "approval screen did not show the exact synthetic asset reference and digest fingerprint"
+    if offline_address is not None:
+        assert offline_address in visible_rows and "공개 범위 확인" in visible_rows, \
+            "approval screen did not show the exact public address scope"
 
     package_preview = next(v for v in review["values"] if v["field_key"] == "platform.packages")["value"]
     approve_submit(page)
@@ -396,15 +403,23 @@ def compare_t05_values(page, stack, pos, offline_address):
         (p["tier"], p["amount_vat_included_krw"], p["sessions"], p["minutes_per_session"])
         for p in prepared["packages"]
     ]
+    same_critical_bindings = (
+        approval["prepared_values"].get("region") == prepared_before.get("region")
+        and approval["prepared_values"]["main_images"] == prepared_before["main_images"]
+        and approval["answers"]["platform.main_images"]["value"] == prepared_before["main_images"]
+        and (offline_address is None or approval["answers"]["platform.region"]["value"] == prepared_before["region"])
+    )
     status, error = api(stack, "PATCH", f"/v1/works/{work_id}", body={
         "expected_selection_change_no": selection_no, "request_key": "t05-edit",
         "edits": [{"action": "DISPOSITION", "goal_id": goal_id, "disposition": "EXCLUDED"}]})
     edit_rejected = status == 409 and error.get("code") == "INVALID_PHASE"
     ok = (stack.site.submissions - before == 1 and same_preparation and not value_differences
+          and same_critical_bindings
           and same_preview and ended.get("result") == "CONFIRMED" and edit_rejected)
     note = (f"submitted={stack.site.submissions - before} prepared_keys={sorted(prepared_before)} "
             f"prepared_equal={same_preparation} receipt_differences={value_differences} "
-            f"preview_equal={same_preview} review_keys={[v['field_key'] for v in review['values']]} "
+            f"preview_equal={same_preview} critical_bindings={same_critical_bindings} "
+            f"review_keys={[v['field_key'] for v in review['values']]} "
             f"edit_after_accept_http={status}")
     return ok, note
 

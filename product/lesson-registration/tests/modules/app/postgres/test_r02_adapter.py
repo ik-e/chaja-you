@@ -442,6 +442,31 @@ class R02AdapterTests(unittest.TestCase):
                     with self.assertRaises(jsonschema.ValidationError):
                         self.check("PlannedValue", planned("lesson.locations", "/region", [values["region"]]))
 
+    def test_provider_cannot_rewrite_address_or_authorized_image_reference(self):
+        for field in ("region", "main_images"):
+            with self.subTest(field=field):
+                inputs = copy.deepcopy(self.values)
+                if field == "region":
+                    inputs[field] = {"region_key": "mock_region", "district_key": "mock_district",
+                                     "detail_address": "합성 연습실", "public_scope_confirmed": True}
+
+                class RewritingProvider:
+                    def prepare(inner, request):
+                        result = {"ready": True, "values": copy.deepcopy(inputs), "issues": [], "facts": [],
+                                  "provenance": []}
+                        if field == "region":
+                            result["values"][field]["detail_address"] = "바뀐 합성 주소"
+                        else:
+                            result["values"][field][0]["digest"] = "0" * 64
+                        return result
+
+                works = self.works(RewritingProvider())
+                work_id, goal = self.create(works)
+                with self.assertRaises(AppError) as caught:
+                    self.answer(works, work_id, goal, inputs)
+                # Changed provider output cannot become a review or approval basis.
+                self.assertEqual(caught.exception.code, "VALIDATION_FAILED")
+
     def test_field_key_follows_the_top_level_field_and_detail_stays_in_field_path(self):
         """R02 (IF-03 compare) asked for /region -> platform.region, but v0.3's closed field_key enum has no such key:
         it is withheld (field_path only) until R01's catalog adds it. /packages/0/... -> platform.packages stays."""

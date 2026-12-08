@@ -1,0 +1,27 @@
+# 로컬 시연 시작
+
+이 실행은 Windows의 현재 사용자 DPAPI와 PostgreSQL 14를 사용하는 합성 MOCK 시연이다. 브라우저 UI, R02 준비, R03 API/작업자, R05 브라우저 runtime, 합성 크몽 사이트를 연결한다. 실제 크몽이나 OpenAI에 연결하지 않는다.
+
+## 한 번만 준비
+
+PostgreSQL 14에 `lr_demo_*` 형식의 빈 로컬 데이터베이스를 만든 뒤 제품 디렉터리에서 `LR_DATABASE_URL`을 해당 loopback DB에 지정한다. 연결 문자열은 저장소나 로그에 적지 않는다. 다음 DDL은 **빈 DB에만** 적용한다.
+
+```powershell
+uv sync --locked --all-groups --python 3.12
+$env:PYTHONPATH = "src"
+uv run --locked --all-groups --python 3.12 python -m lesson_registration.app.pg_admin apply-ddl --ddl ..\..\docs\artifacts\planning\lesson-registration-20261130\R01\team-integrated-detail-design\native-schema-v03.sql
+uv run --locked --all-groups --python 3.12 python -m lesson_registration.app.pg_admin migrate-h1-copies
+uv run --locked --all-groups --python 3.12 python -m lesson_registration.app.pg_admin check
+```
+
+DDL 적용이 기존 테이블 때문에 거부되면 해당 데이터베이스를 초기화하거나 지우지 말고, 전용 빈 `lr_demo_*` DB를 새로 만든다. `LR_DATABASE_URL`은 `127.0.0.1`, `localhost`, `::1` 중 하나를 가리켜야 한다.
+
+## 시연
+
+```powershell
+uv run --locked --all-groups --python 3.12 python evidence/local_demo.py
+```
+
+터미널에 출력된 `http://127.0.0.1:<port>`를 열고 화면에서 합성 예시를 채운다. 오프라인 흐름에서는 공개 범위 확인과 주소를 입력한다. 승인 상세에서 주소 및 합성 이미지 참조/digest 지문을 확인하고, 화면에 출력된 일회성 합성 계정으로 Viewer에 로그인한 뒤 별도 승인을 진행한다. 승인 후 새 서버 실행 컨텍스트가 합성 사이트에 한 번 제출하고, 화면에 저장된 readback 결과를 표시한다. 테스트 종료는 터미널의 Ctrl+C다.
+
+실행기는 전용 DB 이름과 loopback host, PostgreSQL 14, 기존 9개 테이블/97개 컬럼을 확인하고 데이터베이스를 재설정하지 않는다. 인증 상태·자산 디렉터리는 실행 중 임시 폴더이며, 서버 종료 때 제거된다. 실제 로그인·외부 플랫폼 실행·외부 API 요청은 수행하지 않는다.
