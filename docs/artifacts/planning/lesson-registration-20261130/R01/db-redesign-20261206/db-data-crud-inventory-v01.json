@@ -1,0 +1,2818 @@
+{
+  "id": "R01-P03-DATA-CRUD-20261208-01",
+  "date": "2026-12-08",
+  "status": "LOGICAL_DATA_REQUIREMENTS_AND_CONDITIONAL_CRUD_CANDIDATE_NOT_PHYSICAL_SCHEMA",
+  "authority": "R01 DB 설계 착수 승인. 기존 A6 v02/D01~18 적용. 구체 데이터 그룹·세부 접근은 작성자 후보, 팀 채택/기존 DB/코드/API/main 변경 아님.",
+  "sources": {
+    "a6-effective-contract-review-v02.json": "0f2bf9ceb7748736d6b984e60a98d42f54e299c7",
+    "redesign-record-v01.json": "51b75935f103a83b4d63ddd6d7e7e929dcf94d1e",
+    "a6-minimum-state-review-v01.json": "20fd0da0e1881ac7424f9ae7efd3f8f71d88a8c0",
+    "a6-bounded-counterexample-review-v01.json": "629872e762c86d63398b782aa9c7a0c8f9588728",
+    "external-auth-execution-policy-v01.json": "08d105e63df5c47d010ba52584c23cb1ce506b8a"
+  },
+  "implementation_comparison_snapshot": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+  "method": "현재 W55 및 RC4의 입력/guard/결과/상태 효과에서 데이터 의미 단위를 도출. 각 단위에 정확 소유, 의미, 필요성, 수명, 조건부 CRUD 및 공개 조회 경계 연결. 하나의 묶음이 한 테이블/컬럼을 뜻하지 않음. 원본 read_refs에는 다른 소유자 참조가 혼재하므로 직접 소유 조회와 위임된 근거를 분리. 호출/결과를 입력으로 받은 경우 추가 read를 강제하지 않음. 아래 delegated read는 필요한 근거의 소유자 출처 후보이며 정확 인터페이스/호출 경로 전수 입증 아님.",
+  "semantics": {
+    "read_owned": "현재 owner의 논리 데이터 조회",
+    "read_delegated": "다른 owner의 공개 계약에서 필요한 정확 사실/결과를 얻음. SQL 직접 접근 권한 아님.",
+    "create": "적용 변형에서 논리 데이터/실물 생성 가능",
+    "update": "적용 변형에서 정확 상태 변경 가능",
+    "remove": "해당 저장본/참조 논리 제거 또는 격리 실행 자원 실제 폐기. SQL DELETE를 의미하지 않음.",
+    "conditional": "C/U/D는 동작의 모든 호출이 아니라 해당 의미 변형에 한함. W23의 DRAFT/LATEST, W28의 draft 삭제/논리 종료, W03 읽기/예약, W43 수락/직전 검증 등을 구분. T02 receipt finalize는 조정 후보로 별도 표시. 실제 물리 파기 별도."
+  },
+  "data_units": [
+    {
+      "id": "A01",
+      "state": "I.account",
+      "owner": "I1",
+      "name": "계정 식별",
+      "lifetime": "DURABLE",
+      "meaning": "내부 account_id; 검증 제공자 issuer/subject 대응",
+      "necessity": "Google 재접속 및 동일 주체 대응, 내부 소유 식별. 자체 로그인 ID/PW 없음",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W02",
+          "W10",
+          "W12",
+          "W13",
+          "W14",
+          "W16",
+          "W18",
+          "W21"
+        ],
+        "create": [
+          "W12"
+        ],
+        "update": [],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "A02",
+      "state": "I.account",
+      "owner": "I1",
+      "name": "계정 이용 상태",
+      "lifetime": "DURABLE",
+      "meaning": "account_ref; 현재 이용 상태; 필요한 종료 근거/시점",
+      "necessity": "재인증 및 접근/쓰기 차단, 물리 파기와 구별",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W02",
+          "W10",
+          "W12",
+          "W13",
+          "W14",
+          "W16",
+          "W17",
+          "W18",
+          "W19",
+          "W20",
+          "W21",
+          "W38"
+        ],
+        "create": [
+          "W12"
+        ],
+        "update": [
+          "W21"
+        ],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "A03",
+      "state": "I.account",
+      "owner": "I1",
+      "name": "서비스 설정",
+      "lifetime": "DURABLE_IF_USED",
+      "meaning": "account_ref; 허용 설정 키/값; 필요한 변경 기준",
+      "necessity": "재접속 후 설정 복원. 아직 구체 허용 키 미확정",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W12",
+          "W16",
+          "W17"
+        ],
+        "create": [
+          "W12",
+          "W17"
+        ],
+        "update": [
+          "W17"
+        ],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "A04",
+      "state": "I.account",
+      "owner": "I1",
+      "name": "외부 계정 연결",
+      "lifetime": "DURABLE",
+      "meaning": "내부 관계 참조; 소유 계정; platform; 실제/mock 환경; 계정 namespace/native identity; 관계 상태/수명; 검증 근거",
+      "necessity": "정확 외부 계정 재식별과 연결 해제. 플랫폼별 비밀이나 레슨 내용 아님",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W16",
+          "W18",
+          "W19",
+          "W20",
+          "W25",
+          "W26",
+          "W31",
+          "W32",
+          "W38",
+          "W42"
+        ],
+        "create": [
+          "W18"
+        ],
+        "update": [
+          "W18",
+          "W20"
+        ],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "A05",
+      "state": "I.account",
+      "owner": "I1",
+      "name": "최초 이용 자격 근거",
+      "lifetime": "CONDITIONAL",
+      "meaning": "적용 이용 조건 참조; 실제 동의/거절 근거 참조; 검증 주체; 적용 여부",
+      "necessity": "최초 이용 조건이 필요한 경우만. 외부 승인과 분리. 실제 결정 원본은 필요한 사건 근거에 귀속, 중복 저장 금지",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W11",
+          "W12",
+          "W13"
+        ],
+        "create": [
+          "W12"
+        ],
+        "update": [],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "A06",
+      "state": "I.session",
+      "owner": "I2",
+      "name": "Google 인증 시도",
+      "lifetime": "EPHEMERAL",
+      "meaning": "정확 시도 참조; 목적; 재인증 대상(해당 시); 검증 결과; 유효기간",
+      "necessity": "인증 응답 귀속 및 타 계정 방지. 만료 가능한 안전 문맥",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W09",
+          "W13",
+          "W14",
+          "W54"
+        ],
+        "create": [
+          "W54"
+        ],
+        "update": [
+          "W09"
+        ],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "A07",
+      "state": "I.session",
+      "owner": "I2",
+      "name": "서비스 세션",
+      "lifetime": "CONDITIONAL",
+      "meaning": "세션 참조; 정확 계정; 유효성/종료; 발급 근거",
+      "necessity": "서비스 접근 및 실제 로그아웃 확인. 세션 비밀 일반 DB 저장 금지",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W02",
+          "W13",
+          "W14",
+          "W15",
+          "W21"
+        ],
+        "create": [
+          "W13"
+        ],
+        "update": [
+          "W15"
+        ],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "A08",
+      "state": "I.session",
+      "owner": "I2",
+      "name": "재인증 충족 근거",
+      "lifetime": "EPHEMERAL_OR_CONDITIONAL",
+      "meaning": "동일 주체; 정확 목적; 시도/확인 근거; 유효기간",
+      "necessity": "보호 동작별 재인증 요구 확인. 불필요한 전체 인증 이력 미보존",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W02",
+          "W14",
+          "W15",
+          "W21"
+        ],
+        "create": [
+          "W14"
+        ],
+        "update": [
+          "W14",
+          "W15"
+        ],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "A09",
+      "state": "I.access",
+      "owner": "I3",
+      "name": "외부 인증 시도/확인",
+      "lifetime": "EPHEMERAL_OR_CONDITIONAL",
+      "meaning": "정확 외부 계정 문맥; 사용자 직접 인증 시도; 관측된 계정/환경; 검증 및 불명 근거",
+      "necessity": "잘못된 외부 계정에 대한 접근 방지. 필요한 확인 근거만 보존",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W18",
+          "W31",
+          "W32",
+          "W35",
+          "W36",
+          "W37"
+        ],
+        "create": [
+          "W31"
+        ],
+        "update": [
+          "W31"
+        ],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "A10",
+      "state": "I.access",
+      "owner": "I3",
+      "name": "제한 외부 접근",
+      "lifetime": "CONDITIONAL",
+      "meaning": "access_ref; 실제 외부 계정; 환경/자원 참조; 허용 범위; 유효성·차단 근거",
+      "necessity": "현재 보호 읽기/쓰기 권한 확인과 영향 접근 차단",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W18",
+          "W19",
+          "W20",
+          "W21",
+          "W25",
+          "W30",
+          "W31",
+          "W32",
+          "W35",
+          "W36",
+          "W37",
+          "W38",
+          "W42",
+          "W43",
+          "W44",
+          "W50",
+          "RC01",
+          "RC03",
+          "RC04"
+        ],
+        "create": [
+          "W32"
+        ],
+        "update": [
+          "W32",
+          "W37"
+        ],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "A11",
+      "state": "I.access",
+      "owner": "I3",
+      "name": "인증 보존·전달 및 폐기 사실",
+      "lifetime": "CONDITIONAL",
+      "meaning": "승인 종류별 참조; 정확 환경/대상; 실제 보존/전달/복원/폐기 여부와 근거",
+      "necessity": "승인과 실제 효과 분리. 유효 보존본·임시 사본 구별. 신규 경로 HOLD",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W19",
+          "W20",
+          "W21",
+          "W30",
+          "W32",
+          "W35",
+          "W36",
+          "W37",
+          "W38",
+          "RC04"
+        ],
+        "create": [
+          "W35",
+          "W36"
+        ],
+        "update": [
+          "W35",
+          "W36",
+          "W37"
+        ],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "A12",
+      "state": "I.access",
+      "owner": "I3",
+      "name": "외부 인증 비밀·세션 실물",
+      "lifetime": "ISOLATED_RUNTIME_ONLY",
+      "meaning": "격리 환경 내부 비밀 참조/실제 인증 상태; 접근/폐기 제어",
+      "necessity": "사용자가 직접 인증. 승인된 범위의 로컬 우선 최소 보존/이동만. 일반 업무 DB/로그에 원문 금지",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W31",
+          "W32",
+          "W35",
+          "W36"
+        ],
+        "create": [
+          "W31",
+          "W35",
+          "W36"
+        ],
+        "update": [
+          "W31",
+          "W35",
+          "W36"
+        ],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "A13",
+      "state": "I.grant",
+      "owner": "I4",
+      "name": "제시된 권한 조건",
+      "lifetime": "EPHEMERAL_OR_CONDITIONAL",
+      "meaning": "condition_ref; 종류 ACCESS/RETAIN/TRANSFER/MUTATE; 주체·대상·행동·목적·환경·기간; 정확 준비값/효과 기준",
+      "necessity": "사용자 결정의 정확 조건 귀속. 변경 조건은 새 조건",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W02",
+          "W30",
+          "W32",
+          "W33",
+          "W34",
+          "W35",
+          "W36",
+          "W42",
+          "W43",
+          "W44",
+          "W50",
+          "W55",
+          "RC01"
+        ],
+        "create": [
+          "W33"
+        ],
+        "update": [],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "A14",
+      "state": "I.grant",
+      "owner": "I4",
+      "name": "실제 권한 결정",
+      "lifetime": "CONDITIONAL_IMMUTABLE",
+      "meaning": "condition_ref; 주체; 실제 승인/거절; 범위; 근거/결정 시점",
+      "necessity": "실제 사용자 결정 불변. 미결/만료는 결정값 아님. 필요 실행/감사 기간만 보존",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W02",
+          "W30",
+          "W32",
+          "W33",
+          "W34",
+          "W35",
+          "W36",
+          "W42",
+          "W43",
+          "W44",
+          "W50",
+          "W55",
+          "RC01"
+        ],
+        "create": [
+          "W34"
+        ],
+        "update": [],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "A15",
+      "state": "I.grant",
+      "owner": "I4",
+      "name": "권한 종료·제한 근거",
+      "lifetime": "CONDITIONAL",
+      "meaning": "정확 권한 참조; 종료/제한 사건; 적용 범위·시점; 확인 근거",
+      "necessity": "과거 결정 수정 없이 현재 유효성 판단. 실제 접근 차단은 A10/P05 별도",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W02",
+          "W19",
+          "W30",
+          "W32",
+          "W33",
+          "W34",
+          "W35",
+          "W36",
+          "W37",
+          "W42",
+          "W43",
+          "W44",
+          "W50",
+          "W55",
+          "RC01",
+          "RC03"
+        ],
+        "create": [
+          "W55"
+        ],
+        "update": [
+          "W55"
+        ],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "L01",
+      "state": "L.content",
+      "owner": "L1",
+      "name": "레슨 식별·소유·이용 상태",
+      "lifetime": "DURABLE",
+      "meaning": "lesson_id; owner_id; 관리 수명; 필요한 생성/종료·변경 근거",
+      "necessity": "같은 레슨의 모든 본과 관계의 공통 소유/종료. 첫 생성 시 소유 정합",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W19",
+          "W21",
+          "W22",
+          "W23",
+          "W24",
+          "W26",
+          "W27",
+          "W28",
+          "W29",
+          "W38",
+          "W40",
+          "W43",
+          "W46"
+        ],
+        "create": [
+          "W23"
+        ],
+        "update": [
+          "W28"
+        ],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "L02",
+      "state": "L.content",
+      "owner": "L1",
+      "name": "편집본 내용·변경 기준",
+      "lifetime": "DURABLE_IF_PRESENT",
+      "meaning": "lesson_id; copy=DRAFT; 강사/레슨 내용 및 플랫폼별 입력; 정확 현재 편집 기준",
+      "necessity": "임시저장/재편집, 누락 허용. 0..1. 최신/반영본 불변",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W19",
+          "W22",
+          "W23",
+          "W24",
+          "W28",
+          "W29"
+        ],
+        "create": [
+          "W23"
+        ],
+        "update": [
+          "W23"
+        ],
+        "remove": [
+          "W28"
+        ],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "L03",
+      "state": "L.content",
+      "owner": "L1",
+      "name": "최신본 내용·변경 기준",
+      "lifetime": "DURABLE_IF_PRESENT",
+      "meaning": "lesson_id; copy=LATEST; 확정 강사/레슨 내용 및 플랫폼별 입력; 정확 확정 기준",
+      "necessity": "확정 정보 및 실행 준비 출처. 0..1. 공통 필수값 미결",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W19",
+          "W22",
+          "W23",
+          "W24",
+          "W28",
+          "W29",
+          "W40",
+          "W43"
+        ],
+        "create": [
+          "W23"
+        ],
+        "update": [
+          "W23"
+        ],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "L04",
+      "state": "L.content",
+      "owner": "L1",
+      "name": "레슨 자료 식별·내용 참조",
+      "lifetime": "DURABLE_IF_REFERENCED",
+      "meaning": "레슨 소유 관계; 자료 id; 정확 불변 내용 참조/검증 기준; 유형·크기 등 필요한 메타 정보; 권리 근거·정리 상태",
+      "necessity": "첨부를 같은 승인 값으로 사용 및 안전한 재사용. 바이너리 저장 위치 별도, 자료 변경은 새 불변 참조 후보",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W19",
+          "W22",
+          "W23",
+          "W24",
+          "W28",
+          "W29",
+          "W38",
+          "W40",
+          "W43"
+        ],
+        "create": [
+          "W23"
+        ],
+        "update": [],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "L05",
+      "state": "L.content",
+      "owner": "L1",
+      "name": "저장본별 자료 참조",
+      "lifetime": "DURABLE_IF_PRESENT",
+      "meaning": "lesson_id; copy_kind; 자료 참조 및 필요한 역할/순서",
+      "necessity": "3본별 첨부 독립 및 고정 실행 자료 보호. 명시 제거와 자료 실물 파기 분리",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W19",
+          "W22",
+          "W23",
+          "W24",
+          "W28",
+          "W29",
+          "W38",
+          "W40",
+          "W43"
+        ],
+        "create": [
+          "W23"
+        ],
+        "update": [
+          "W23"
+        ],
+        "remove": [
+          "W23",
+          "W28"
+        ],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "L06",
+      "state": "L.binding",
+      "owner": "L2",
+      "name": "외부 등록물 관리 관계",
+      "lifetime": "DURABLE",
+      "meaning": "정확 관계 참조/수명; lesson_id; 외부 계정; 플랫폼·환경/namespace·대상 종류/native identity; 필요한 공유/상위 대상; 검증 근거",
+      "necessity": "첫 등록 성공 후 관계 생성, 재연결 귀속·다른 레슨 충돌. 공유 대상 정책 미결",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W19",
+          "W24",
+          "W25",
+          "W26",
+          "W27",
+          "W28",
+          "W29",
+          "W38",
+          "W40",
+          "W43",
+          "W46",
+          "W50"
+        ],
+        "create": [
+          "W26"
+        ],
+        "update": [
+          "W26",
+          "W27"
+        ],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "L07",
+      "state": "L.applied",
+      "owner": "L2",
+      "name": "대상별 확인된 반영 사실",
+      "lifetime": "DURABLE_IF_CONFIRMED",
+      "meaning": "lesson_id; 정확 관계 수명/대상; 확인된 필드 또는 사실 묶음과 값/부재; 관측/인과·출처 근거; 확인 시점",
+      "necessity": "마지막 확인 사실 및 늦은 과거 덮어쓰기 방지. APPLIED는 레슨당 0..1 논리 본, 대상별 여러 사실 가능. 연결-only는 L06 관계 표현으로 content NULL 가능",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W19",
+          "W24",
+          "W26",
+          "W27",
+          "W29",
+          "W38",
+          "W46"
+        ],
+        "create": [
+          "W46"
+        ],
+        "update": [
+          "W46"
+        ],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "T01",
+      "state": "T.command",
+      "owner": "T1",
+      "name": "명령 식별·의미 비교",
+      "lifetime": "CONDITIONAL",
+      "meaning": "주체/명령 범위·종류; key; 정확 의미 비교 근거; 대상; 필요한 예약 및 수명",
+      "necessity": "내부 변경/재전달·응답 유실 시 같은 명령과 다른 의미 구분",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W03",
+          "W43",
+          "W50"
+        ],
+        "create": [
+          "W03"
+        ],
+        "update": [
+          "W03"
+        ],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "T02",
+      "state": "T.command",
+      "owner": "T1",
+      "name": "명령 처리 결과(receipt)",
+      "lifetime": "CONDITIONAL",
+      "meaning": "정확 명령 참조; 처리 결과·확정/불명 근거; 필요한 변경/결과 참조 및 유효성",
+      "necessity": "도메인 변경과 원자적 확정 필요. 응답 유실 시 기존 결과, 임의 재실행 방지",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W03",
+          "W43",
+          "W50"
+        ],
+        "create": [],
+        "update": [],
+        "remove": [],
+        "conditional_coordination": [
+          "W03 owner-side receipt finalize (B01 candidate)"
+        ]
+      }
+    },
+    {
+      "id": "T03",
+      "state": "T.goal",
+      "owner": "T2",
+      "name": "수락된 작업 목표",
+      "lifetime": "CONDITIONAL",
+      "meaning": "목표 참조; 소유 주체; 정확 대상/행동/효과 범위; 필요 lesson/work 관계; 수락 사실 및 범위",
+      "necessity": "지속 실행·복구·여러 목표의 독립 판단. 모든 동기 요청 work 강제 없음",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W03",
+          "W05",
+          "W19",
+          "W43",
+          "W44",
+          "W45",
+          "W47",
+          "W48",
+          "W50"
+        ],
+        "create": [
+          "W43"
+        ],
+        "update": [],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "T04",
+      "state": "T.goal",
+      "owner": "T2",
+      "name": "고정된 실행 입력·승인 근거",
+      "lifetime": "CONDITIONAL_IMMUTABLE",
+      "meaning": "목표 참조; 정확 승인 값/자료 참조; source 기준; rule 기준; 결정 참조; 기대 효과",
+      "necessity": "승인 당시 값과 실행값 일치. 원본 수정이 고정 값 변경으로 전파되지 않음. 전체 과거 레슨 버전 보존 강제 없음",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W05",
+          "W43",
+          "W44",
+          "W45",
+          "W50"
+        ],
+        "create": [
+          "W43"
+        ],
+        "update": [],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "T05",
+      "state": "T.goal",
+      "owner": "T2",
+      "name": "작업의 필요한 진행 사실",
+      "lifetime": "CONDITIONAL",
+      "meaning": "정확 목표; 수락/시작/대기 사유·종료 및 실제 근거; 현재 제어에 필요한 값",
+      "necessity": "재시작 및 사용자 현재 진행 제공. 집계·표시는 계산; 전 상태 enum 강제 없음",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W03",
+          "W05",
+          "W19",
+          "W43",
+          "W47",
+          "W48",
+          "W50"
+        ],
+        "create": [
+          "W43"
+        ],
+        "update": [
+          "W05",
+          "W43"
+        ],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "T06",
+      "state": "T.attempt",
+      "owner": "T2",
+      "name": "실행 시도·claim·진입 근거",
+      "lifetime": "CONDITIONAL",
+      "meaning": "목표/시도 참조; 정확 환경/실행기; claim/실제 진입/전송·차단의 확인 또는 불명 근거; 필요한 시각",
+      "necessity": "진입 전 보호 확보 및 crash/늦은 효과의 정확 귀속. claim과 외부 실제 효과 구분",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W03",
+          "W05",
+          "W19",
+          "W20",
+          "W21",
+          "W27",
+          "W28",
+          "W37",
+          "W38",
+          "W43",
+          "W44",
+          "W45",
+          "W48",
+          "W50",
+          "RC03",
+          "RC04"
+        ],
+        "create": [
+          "W05"
+        ],
+        "update": [
+          "W05"
+        ],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "T07",
+      "state": "T.attempt",
+      "owner": "T2",
+      "name": "겹치는 외부 효과 보호",
+      "lifetime": "CONDITIONAL",
+      "meaning": "정확 플랫폼/실제 계정·생성 문맥/대상·효과 범위; 보호하는 시도/목표; 보호 해제에 필요한 확인 근거",
+      "necessity": "서로 다른 work ID의 동일/겹치는 미해결 효과 차단. 역사적 동일 값으로 영구 차단 금지",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W03",
+          "W05",
+          "W19",
+          "W20",
+          "W21",
+          "W25",
+          "W27",
+          "W28",
+          "W38",
+          "W43",
+          "W44",
+          "W45",
+          "W48",
+          "W50",
+          "RC04"
+        ],
+        "create": [
+          "W05"
+        ],
+        "update": [
+          "W05"
+        ],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "T08",
+      "state": "T.verdict",
+      "owner": "T3",
+      "name": "정규 관측·효과 근거",
+      "lifetime": "CONDITIONAL",
+      "meaning": "정확 시도/목표(해당 시)·대상; 정규 사실/가능 효과; 출처·관측 시점·순서/인과 근거; 검증 범위",
+      "necessity": "외부 응답과 실제 효과 구별, 확인 판정 및 늦은 효과 확인. 원시 비밀/전체 DOM 미보존",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W03",
+          "W19",
+          "W26",
+          "W38",
+          "W43",
+          "W45",
+          "W46",
+          "W47",
+          "W48",
+          "W50"
+        ],
+        "create": [
+          "W45"
+        ],
+        "update": [],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "T09",
+      "state": "T.verdict",
+      "owner": "T3",
+      "name": "목표·개별 효과 판정",
+      "lifetime": "CONDITIONAL",
+      "meaning": "정확 목표/시도·대상; 목표 결과; 확인 효과·가능 효과; 근거 참조·불명 사유",
+      "necessity": "확인된 선행/부분 효과와 목표 미도달 독립. 불명 효과 보호 및 재확인",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W03",
+          "W19",
+          "W20",
+          "W21",
+          "W26",
+          "W27",
+          "W28",
+          "W38",
+          "W43",
+          "W45",
+          "W46",
+          "W47",
+          "W48",
+          "W50",
+          "RC04"
+        ],
+        "create": [
+          "W45"
+        ],
+        "update": [
+          "W45"
+        ],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "T10",
+      "state": "T.verdict",
+      "owner": "T3",
+      "name": "필요 내부 반영 결과",
+      "lifetime": "CONDITIONAL",
+      "meaning": "정확 목표/관계; 반영 확인/실패/불명 및 근거",
+      "necessity": "외부 확인 사실과 내부 반영 결과 구별. 필요 시 T3 확인 결과로 보존, 집계/전달 결과는 원천에서 계산 또는 사건 기록",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W45",
+          "W47",
+          "W48",
+          "W50"
+        ],
+        "create": [
+          "W47"
+        ],
+        "update": [
+          "W47"
+        ],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "T11",
+      "state": "T.record",
+      "owner": "T4",
+      "name": "필요 운영 사건",
+      "lifetime": "DURABLE_WHEN_REQUIRED",
+      "meaning": "사건 참조; 주체/범위; REQUEST/APPROVAL/START/END; 대상·행동(operation); 발생 시점; 관련 사건/대상 참조; 결과/오류(필요 시)",
+      "necessity": "D06~08 실제 사건 근거. 사전 계정 미확정 사건 주체/범위 표현 미결. 로그는 제어 정본 아님",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W07",
+          "W48",
+          "W50"
+        ],
+        "create": [
+          "W07"
+        ],
+        "update": [],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "T12",
+      "state": "T.record",
+      "owner": "T4",
+      "name": "운영 사건의 연결",
+      "lifetime": "DURABLE_WHEN_REQUIRED",
+      "meaning": "사건 참조; 관련 요청/승인/시작/종료 참조; 참조 의미",
+      "necessity": "END와 START 등 정확 귀속/사후 확인. 별도 테이블 강제 아님, T11의 참조 표현 후보",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W07",
+          "W48",
+          "W50"
+        ],
+        "create": [
+          "W07"
+        ],
+        "update": [],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "P01",
+      "state": "P.rules",
+      "owner": "P1",
+      "name": "플랫폼 식별·지원 정보",
+      "lifetime": "CONFIG_OR_DURABLE",
+      "meaning": "플랫폼 id/name/homepage; 지원 행동/근거·확인 시점; 실제/mock/HOLD 구분",
+      "necessity": "지원 대상 카탈로그 및 정확 프로필 참조. 실제 가용·권한과 구분. PL02 충돌 미해결",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W25",
+          "W30",
+          "W39",
+          "W40",
+          "W42",
+          "W43",
+          "W44",
+          "W45",
+          "W50",
+          "RC01"
+        ],
+        "create": [],
+        "update": [],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "P02",
+      "state": "P.rules",
+      "owner": "P1",
+      "name": "플랫폼별 규칙·프로필",
+      "lifetime": "CONFIG_VERSIONED",
+      "meaning": "정확 profile/rule 기준; 환경/행동; 입력 제약·완료 의미·대상/효과 충돌 규칙; 출처/확인 시점",
+      "necessity": "적용값/완료 판정의 고정 근거. 설정 파일 또는 DB, 규칙 변경 사용자 기능 없음",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W25",
+          "W30",
+          "W39",
+          "W40",
+          "W42",
+          "W43",
+          "W44",
+          "W45",
+          "W50",
+          "RC01"
+        ],
+        "create": [],
+        "update": [],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "P03",
+      "state": "P.prepared",
+      "owner": "P2",
+      "name": "실행 정보 준비 후보",
+      "lifetime": "EPHEMERAL_OR_CONDITIONAL",
+      "meaning": "목표·대상/출처 기준; 규칙 기준; 적용값·자료·효과 범위; 출처·문제",
+      "necessity": "정확 검토/승인 결합. 수락 후 T04의 고정 입력이 정본; 후보 중복 보존 불필요",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W33",
+          "W40",
+          "W41",
+          "W43"
+        ],
+        "create": [
+          "W40"
+        ],
+        "update": [
+          "W40"
+        ],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "P04",
+      "state": "P.context",
+      "owner": "P3",
+      "name": "외부 실행·조회 문맥",
+      "lifetime": "EPHEMERAL",
+      "meaning": "정확 대상/생성 문맥·실행기·시도; 실제 응답/원시 관측·조회 범위; 정규 근거",
+      "necessity": "실제 실행과 관측. 필요한 정규 근거만 T08/T09로 전달. 민감 원문 영속 저장 금지",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W25",
+          "W29",
+          "W40",
+          "W42",
+          "W44",
+          "W45"
+        ],
+        "create": [
+          "W25",
+          "W42",
+          "W44"
+        ],
+        "update": [
+          "W25",
+          "W42",
+          "W44"
+        ],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "P05",
+      "state": "P.runtime",
+      "owner": "P4",
+      "name": "실행 자원 참조·상태",
+      "lifetime": "CONDITIONAL",
+      "meaning": "환경/자원·시도 참조; 격리·사용·차단·정리 상태 및 실제 근거",
+      "necessity": "실제 로컬/원격 자원 안전 및 정리 확인. 자원 실물의 상태는 런타임 권위",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W19",
+          "W30",
+          "W31",
+          "W32",
+          "W35",
+          "W36",
+          "W37",
+          "W38",
+          "W42",
+          "W44",
+          "RC01",
+          "RC02",
+          "RC03",
+          "RC04"
+        ],
+        "create": [
+          "RC01"
+        ],
+        "update": [
+          "RC01",
+          "RC03",
+          "RC04"
+        ],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "P06",
+      "state": "P.runtime",
+      "owner": "P4",
+      "name": "격리 실행 자원 실물",
+      "lifetime": "ISOLATED_RUNTIME_ONLY",
+      "meaning": "브라우저/컨테이너 등 정확 자원·임시 파일/실행기 문맥",
+      "necessity": "승인 경로에 필요한 실제 런타임. 실행기 자체 및 비밀 일반 DB 저장 금지, 실제 폐기 별도",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "RC01",
+          "RC02",
+          "RC03",
+          "RC04"
+        ],
+        "create": [
+          "RC01"
+        ],
+        "update": [
+          "RC01",
+          "RC03"
+        ],
+        "remove": [
+          "RC04"
+        ],
+        "conditional_coordination": []
+      }
+    },
+    {
+      "id": "F01",
+      "state": "F.feedback",
+      "owner": "F",
+      "name": "의견 및 접수 근거",
+      "lifetime": "CONDITIONAL",
+      "meaning": "정확 허용 의견·선택 자료/관련 대상·접수 근거 및 필요 명령 참조",
+      "necessity": "Q39 조건부 지원에 한해 접수·결과 조회. 세부 수집/보존 정책 미결",
+      "physical": "논리 데이터 묶음. 별도 컬럼/테이블 또는 PostgreSQL 보존 강제 아님.",
+      "usage": {
+        "read": [
+          "W51",
+          "W52"
+        ],
+        "create": [
+          "W52"
+        ],
+        "update": [],
+        "remove": [],
+        "conditional_coordination": []
+      }
+    }
+  ],
+  "crud_matrix": [
+    {
+      "id": "W01",
+      "title": "요청 식별·해석",
+      "owner": "T0",
+      "read_owned": [],
+      "read_delegated": [],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "전달된 요청/결정/사건을 일시 해석. 필요 event는 W07 위임"
+    },
+    {
+      "id": "W02",
+      "title": "요청 주체·접근 범위 검증",
+      "owner": "I4",
+      "read_owned": [
+        "A13",
+        "A14",
+        "A15"
+      ],
+      "read_delegated": [
+        "A01",
+        "A02",
+        "A07",
+        "A08"
+      ],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "I1/I2의 정확 현재 주체/세션 확인 결과만. W02 자체 승인 생성 없음"
+    },
+    {
+      "id": "W03",
+      "title": "명령 중복·효과 충돌 판정",
+      "owner": "T1",
+      "read_owned": [
+        "T01",
+        "T02"
+      ],
+      "read_delegated": [
+        "T03",
+        "T05",
+        "T06",
+        "T07",
+        "T08",
+        "T09"
+      ],
+      "create": [
+        "T01"
+      ],
+      "update": [
+        "T01"
+      ],
+      "remove": [],
+      "note": "동일 명령·다른 의미·겹치는 효과 조회. 신규 내부 명령 예약 필요 시 아래 C/U 변형 예약은 해당 실제 명령의 변경 경로에서만; W50 E11은 read-only.",
+      "coordination_candidate": {
+        "data": "T02",
+        "mode": "C/U",
+        "owner": "T1",
+        "with": [
+          "W12",
+          "W17",
+          "W23",
+          "W26",
+          "W28"
+        ],
+        "rule": "K05. 필요 내부 변경과 receipt는 같은 로컬 원자 확정 경계. W03 기존 예약과 의미/결과 조회만으로 finalization이 충분한지 불명. T1 공개 내부 finalize 계약 및 동일 transaction 책임을 P03에서 명시/검증해야 함. T0/L1/I1 직접 T.command 쓰기 권한 추가 아님."
+      }
+    },
+    {
+      "id": "W04",
+      "title": "요청 수락 판단",
+      "owner": "T0",
+      "read_owned": [],
+      "read_delegated": [],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "조건별 결과를 입력으로 수락 판단. 정확 소유자 결과 재확인은 별도 동작"
+    },
+    {
+      "id": "W05",
+      "title": "작업 시작·진행 제어",
+      "owner": "T2",
+      "read_owned": [
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T07"
+      ],
+      "read_delegated": [],
+      "create": [
+        "T06",
+        "T07"
+      ],
+      "update": [
+        "T05",
+        "T06",
+        "T07"
+      ],
+      "remove": [],
+      "note": "실제 시작/claim/충돌 보호 필요 시. 효과 진입 전 원자 확보, 기존 정확 시도/보고 보존. 보호 해제는 충분한 근거에서만"
+    },
+    {
+      "id": "W06",
+      "title": "내부 동작 결과 확인",
+      "owner": "T0",
+      "read_owned": [],
+      "read_delegated": [],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "소유자 결과·확인 근거 입력을 평가. 정본 변경 없음"
+    },
+    {
+      "id": "W07",
+      "title": "필요 운영 사건 기록",
+      "owner": "T4",
+      "read_owned": [
+        "T11",
+        "T12"
+      ],
+      "read_delegated": [],
+      "create": [
+        "T11",
+        "T12"
+      ],
+      "update": [],
+      "remove": [],
+      "note": "필요 실제 사건만 추가. 과거 기록 값 수정 아님. 참조 의미/중복 식별 검증"
+    },
+    {
+      "id": "W08",
+      "title": "진행·결과 제공",
+      "owner": "T0",
+      "read_owned": [],
+      "read_delegated": [],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "허용된 결과 입력 및 조회 권한에 따라 전달. 기록 필요 시 W07 위임, 전달 자체가 업무 효과 아님"
+    },
+    {
+      "id": "W09",
+      "title": "Google 인증 결과 검증",
+      "owner": "I2",
+      "read_owned": [
+        "A06"
+      ],
+      "read_delegated": [],
+      "create": [],
+      "update": [
+        "A06"
+      ],
+      "remove": [],
+      "note": "정확 Google 시도 응답/검증 결과 갱신. 자체 계정 생성/세션 발급 아님"
+    },
+    {
+      "id": "W10",
+      "title": "Google 식별자·계정 대응 확인",
+      "owner": "I1",
+      "read_owned": [
+        "A01",
+        "A02"
+      ],
+      "read_delegated": [],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "검증된 issuer/subject 유일 대응 및 활성/미등록/이용 불가 확인"
+    },
+    {
+      "id": "W11",
+      "title": "최초 이용 결정 확인·수락",
+      "owner": "I1",
+      "read_owned": [
+        "A05"
+      ],
+      "read_delegated": [],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "최초 이용 조건과 실제 결정 평가. 미등록 문맥은 현재 적용 조건과 전달 결정 입력; 필요 W07 기록 위임, 자체 영속 쓰기 없음"
+    },
+    {
+      "id": "W12",
+      "title": "서비스 계정 생성",
+      "owner": "I1",
+      "read_owned": [
+        "A01",
+        "A02",
+        "A03",
+        "A05"
+      ],
+      "read_delegated": [],
+      "create": [
+        "A01",
+        "A02",
+        "A03",
+        "A05"
+      ],
+      "update": [],
+      "remove": [],
+      "note": "정확 미등록/이용 조건 충족 시 계정 및 필요한 초기 상태/설정/자격 근거 참조 생성. 해당 설정/조건이 있을 때만; 필요한 receipt 연계"
+    },
+    {
+      "id": "W13",
+      "title": "서비스 세션 발급·확인",
+      "owner": "I2",
+      "read_owned": [
+        "A06",
+        "A07"
+      ],
+      "read_delegated": [
+        "A01",
+        "A02",
+        "A05"
+      ],
+      "create": [
+        "A07"
+      ],
+      "update": [],
+      "remove": [],
+      "note": "정확 검증 주체와 활성 계정 확인 후 자체 세션 발급. 기존 세션 변경 정책 미결"
+    },
+    {
+      "id": "W14",
+      "title": "Google 재인증 주체 대조",
+      "owner": "I2",
+      "read_owned": [
+        "A06",
+        "A07",
+        "A08"
+      ],
+      "read_delegated": [
+        "A01",
+        "A02"
+      ],
+      "create": [
+        "A08"
+      ],
+      "update": [
+        "A08"
+      ],
+      "remove": [],
+      "note": "동일 주체/목적에 한해 재인증 근거 생성 또는 갱신. 세션 주체 전환 금지"
+    },
+    {
+      "id": "W15",
+      "title": "서비스 로그아웃",
+      "owner": "I2",
+      "read_owned": [
+        "A07",
+        "A08"
+      ],
+      "read_delegated": [],
+      "create": [],
+      "update": [
+        "A07",
+        "A08"
+      ],
+      "remove": [],
+      "note": "정확 자체 세션 및 관련 유효성 종료; 물리 비밀 폐기/외부 접근 종료 별도"
+    },
+    {
+      "id": "W16",
+      "title": "계정·설정·연결 조회",
+      "owner": "I1",
+      "read_owned": [
+        "A01",
+        "A02",
+        "A03",
+        "A04"
+      ],
+      "read_delegated": [],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "본인 정확 계정·선택 설정/연결 조회. 빈/부분/불명 구분"
+    },
+    {
+      "id": "W17",
+      "title": "계정 설정 저장",
+      "owner": "I1",
+      "read_owned": [
+        "A02",
+        "A03"
+      ],
+      "read_delegated": [],
+      "create": [
+        "A03"
+      ],
+      "update": [
+        "A03"
+      ],
+      "remove": [],
+      "note": "정확 지정 설정의 최초 값 또는 갱신. 권한·기준·허용 키/값. 명시 제거 표현은 구체 설정 정책에서 검증"
+    },
+    {
+      "id": "W18",
+      "title": "외부 계정 연결",
+      "owner": "I1",
+      "read_owned": [
+        "A01",
+        "A02",
+        "A04"
+      ],
+      "read_delegated": [
+        "A09",
+        "A10"
+      ],
+      "create": [
+        "A04"
+      ],
+      "update": [
+        "A04"
+      ],
+      "remove": [],
+      "note": "검증된 정확 외부 계정 관계 생성/기존 허용 관계 갱신; 자동 교체/과거 관계 재사용 미확정"
+    },
+    {
+      "id": "W19",
+      "title": "종료 영향·경합 판정",
+      "owner": "T0",
+      "read_owned": [],
+      "read_delegated": [
+        "A02",
+        "A04",
+        "A10",
+        "A11",
+        "A15",
+        "L01",
+        "L02",
+        "L03",
+        "L04",
+        "L05",
+        "L06",
+        "L07",
+        "T03",
+        "T05",
+        "T06",
+        "T07",
+        "T08",
+        "T09",
+        "P05"
+      ],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "영향/경합/보호 참조를 각 소유자에서 필요한 범위로 확인; 종료·파기 승인 아님"
+    },
+    {
+      "id": "W20",
+      "title": "외부 계정 연결 해제",
+      "owner": "I1",
+      "read_owned": [
+        "A02",
+        "A04"
+      ],
+      "read_delegated": [
+        "A10",
+        "A11",
+        "T06",
+        "T07",
+        "T09"
+      ],
+      "create": [],
+      "update": [
+        "A04"
+      ],
+      "remove": [],
+      "note": "정확 관리 연결 논리 해제. 실제 접근 차단/정리는 해당 소유자, 외부 객체 삭제 아님"
+    },
+    {
+      "id": "W21",
+      "title": "서비스 계정 이용 종료",
+      "owner": "I1",
+      "read_owned": [
+        "A01",
+        "A02"
+      ],
+      "read_delegated": [
+        "A07",
+        "A08",
+        "A10",
+        "A11",
+        "L01",
+        "T06",
+        "T07",
+        "T09"
+      ],
+      "create": [],
+      "update": [
+        "A02"
+      ],
+      "remove": [],
+      "note": "계정 논리 이용 종료. 물리 파기 및 별도 관계/접근 상태 변경 위임, 무관 외부 객체 유지"
+    },
+    {
+      "id": "W22",
+      "title": "레슨 내용·자료·저장 기준 검증",
+      "owner": "L1",
+      "read_owned": [
+        "L01",
+        "L02",
+        "L03",
+        "L04",
+        "L05"
+      ],
+      "read_delegated": [],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "신규/기존 저장본별 현재 기준·자료 참조·권리/내용 확인. 후보만 반환"
+    },
+    {
+      "id": "W23",
+      "title": "지정 레슨 저장본 저장",
+      "owner": "L1",
+      "read_owned": [
+        "L01",
+        "L02",
+        "L03",
+        "L04",
+        "L05"
+      ],
+      "read_delegated": [],
+      "create": [
+        "L01",
+        "L02",
+        "L03",
+        "L04",
+        "L05"
+      ],
+      "update": [
+        "L02",
+        "L03",
+        "L05"
+      ],
+      "remove": [
+        "L05"
+      ],
+      "note": "신규 레슨 식별 필요 시 L01 생성. 요청된 DRAFT 또는 LATEST 하나만 C/U, 타 본 보존. 자료 참조의 정확 추가/교체/명시 제거(관계 D). 자료 업로드/권리 취득 별도 소유자 하위 계약 미정. receipt 원자 확정 필요",
+      "boundary_open": "L04의 실제 첨부 업로드/불변 내용 참조 생성은 승인된 기존 UI/자료 범위에서 필요한 소유자 하위 계약 후보. W23에 무조건 실제 자료 업로드 책임을 부여하지 않음. 자료가 이미 있으면 R/참조만."
+    },
+    {
+      "id": "W24",
+      "title": "레슨 목록·저장본 조회",
+      "owner": "L1",
+      "read_owned": [
+        "L01",
+        "L02",
+        "L03",
+        "L04",
+        "L05"
+      ],
+      "read_delegated": [
+        "L06",
+        "L07"
+      ],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "허용 레슨 목록/정확 저장본 조회. APPLIED는 L2의 공개 확인 관계/사실 결과"
+    },
+    {
+      "id": "W25",
+      "title": "외부 대상·권리·중복 확인",
+      "owner": "P3",
+      "read_owned": [
+        "P04"
+      ],
+      "read_delegated": [
+        "P01",
+        "P02",
+        "A04",
+        "A10",
+        "L06",
+        "T07"
+      ],
+      "create": [
+        "P04"
+      ],
+      "update": [
+        "P04"
+      ],
+      "remove": [],
+      "note": "정확 외부 대상/생성 문맥 및 권리·충돌 근거. 실제 외부 읽기는 보호 조회 계약 필요"
+    },
+    {
+      "id": "W26",
+      "title": "레슨·외부 등록물 연결",
+      "owner": "L2",
+      "read_owned": [
+        "L06",
+        "L07"
+      ],
+      "read_delegated": [
+        "L01",
+        "A04",
+        "T08",
+        "T09"
+      ],
+      "create": [
+        "L06"
+      ],
+      "update": [
+        "L06"
+      ],
+      "remove": [],
+      "note": "검증된 정확 관계만 생성/허용 상태 변경. 최초 등록 W26+W46 합성. identity-only APPLIED 관계 표현은 L06에서 도출, 확인 content 임의 생성 없음"
+    },
+    {
+      "id": "W27",
+      "title": "레슨·외부 등록물 연결 해제",
+      "owner": "L2",
+      "read_owned": [
+        "L06",
+        "L07"
+      ],
+      "read_delegated": [
+        "L01",
+        "T06",
+        "T07",
+        "T09"
+      ],
+      "create": [],
+      "update": [
+        "L06"
+      ],
+      "remove": [],
+      "note": "정확 관계 논리 해제 및 수명 보존. 반영 표현/실제 파기 정책 별도, 외부 삭제 아님"
+    },
+    {
+      "id": "W28",
+      "title": "편집본 삭제·레슨 이용 종료",
+      "owner": "L1",
+      "read_owned": [
+        "L01",
+        "L02",
+        "L03",
+        "L04",
+        "L05"
+      ],
+      "read_delegated": [
+        "L06",
+        "T06",
+        "T07",
+        "T09"
+      ],
+      "create": [],
+      "update": [
+        "L01"
+      ],
+      "remove": [
+        "L02",
+        "L05"
+      ],
+      "note": "DRAFT 제거 시 해당 본 및 해당 본 자료 관계만 논리 제거; 레슨 삭제는 L01 논리 이용 종료. 두 변형 구별, 최신/반영/보호 자료 무단 파기 없음"
+    },
+    {
+      "id": "W29",
+      "title": "레슨 정보 가져오기",
+      "owner": "L3",
+      "read_owned": [],
+      "read_delegated": [
+        "L01",
+        "L02",
+        "L03",
+        "L04",
+        "L05",
+        "L06",
+        "L07",
+        "P04"
+      ],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "선택 출처에서 허용 범위 조회(W24/W42 등), 일시 가져오기 후보. 원본/기존 본 직접 변경 없음"
+    },
+    {
+      "id": "W30",
+      "title": "인증·실행 경로 판정",
+      "owner": "P4",
+      "read_owned": [
+        "P05"
+      ],
+      "read_delegated": [
+        "P01",
+        "P02",
+        "A10",
+        "A11",
+        "A13",
+        "A14",
+        "A15"
+      ],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "실행 경로 후보 판단; 실제 자원 변경 없음. 신규 경로 HOLD"
+    },
+    {
+      "id": "W31",
+      "title": "외부 직접 인증 안내·검증",
+      "owner": "I3",
+      "read_owned": [
+        "A09",
+        "A10",
+        "A12"
+      ],
+      "read_delegated": [
+        "A04",
+        "P05"
+      ],
+      "create": [
+        "A09",
+        "A12"
+      ],
+      "update": [
+        "A09",
+        "A12"
+      ],
+      "remove": [],
+      "note": "실제 사용자 직접 인증 및 정확 계정 관측. A12는 격리 환경의 실제 인증 생성/갱신(일반 DB 아님); 비밀 수집 금지"
+    },
+    {
+      "id": "W32",
+      "title": "격리된 외부 접근 확보",
+      "owner": "I3",
+      "read_owned": [
+        "A09",
+        "A10",
+        "A11",
+        "A12"
+      ],
+      "read_delegated": [
+        "A04",
+        "A13",
+        "A14",
+        "A15",
+        "P05"
+      ],
+      "create": [
+        "A10"
+      ],
+      "update": [
+        "A10"
+      ],
+      "remove": [],
+      "note": "정확 제한 접근 생성/유효 상태 확인. 실제 자원 확보는 RC01; 필요 사용자 인증/권한 별도"
+    },
+    {
+      "id": "W33",
+      "title": "권한 조건 구성·제시",
+      "owner": "I4",
+      "read_owned": [
+        "A13",
+        "A14",
+        "A15"
+      ],
+      "read_delegated": [
+        "P03"
+      ],
+      "create": [
+        "A13"
+      ],
+      "update": [],
+      "remove": [],
+      "note": "정확 제시 조건 생성. 조건 변경 시 새 조건; 과거 결정 변경 아님"
+    },
+    {
+      "id": "W34",
+      "title": "사용자 권한 결정 검증·수락",
+      "owner": "I4",
+      "read_owned": [
+        "A13",
+        "A14",
+        "A15"
+      ],
+      "read_delegated": [],
+      "create": [
+        "A14"
+      ],
+      "update": [],
+      "remove": [],
+      "note": "실제 사용자 승인/거절 결정 신규 수락, 동일 결정 근거 재사용. 기존 결정 불변"
+    },
+    {
+      "id": "W35",
+      "title": "승인된 인증 보존·갱신",
+      "owner": "I3",
+      "read_owned": [
+        "A09",
+        "A10",
+        "A11",
+        "A12"
+      ],
+      "read_delegated": [
+        "A13",
+        "A14",
+        "A15",
+        "P05"
+      ],
+      "create": [
+        "A11",
+        "A12"
+      ],
+      "update": [
+        "A11",
+        "A12"
+      ],
+      "remove": [],
+      "note": "별도 보존 승인·실제 필요·지원·안전 조건에서만. A12 격리된 승인 사본 생성/갱신. 실제 경로 HOLD"
+    },
+    {
+      "id": "W36",
+      "title": "승인된 인증 전달·복원",
+      "owner": "I3",
+      "read_owned": [
+        "A09",
+        "A10",
+        "A11",
+        "A12"
+      ],
+      "read_delegated": [
+        "A13",
+        "A14",
+        "A15",
+        "P05"
+      ],
+      "create": [
+        "A11",
+        "A12"
+      ],
+      "update": [
+        "A11",
+        "A12"
+      ],
+      "remove": [],
+      "note": "별도 전달 승인 및 정확 수신 환경의 격리 사본 생성/복원. 실제 접근 확보 W32 별도. 경로 HOLD"
+    },
+    {
+      "id": "W37",
+      "title": "외부 접근·신규 효과 차단",
+      "owner": "I3",
+      "read_owned": [
+        "A09",
+        "A10",
+        "A11"
+      ],
+      "read_delegated": [
+        "A15",
+        "P05",
+        "T06"
+      ],
+      "create": [],
+      "update": [
+        "A10",
+        "A11"
+      ],
+      "remove": [],
+      "note": "정확 접근 차단/실제 확인 및 기존 가능 효과. P4/P3 영향 경계 RC03 위임. 비밀 폐기 아님"
+    },
+    {
+      "id": "W38",
+      "title": "정리 요청·결과 확인",
+      "owner": "T0",
+      "read_owned": [],
+      "read_delegated": [
+        "A02",
+        "A04",
+        "A10",
+        "A11",
+        "L01",
+        "L04",
+        "L05",
+        "L06",
+        "L07",
+        "T06",
+        "T07",
+        "T08",
+        "T09",
+        "P05"
+      ],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "정확 보호/정리 조건 및 소유자 반환 확인. T0 직접 D 없음. 별도 owner purge 조건 및 실제 폐기 근거 필요"
+    },
+    {
+      "id": "W39",
+      "title": "플랫폼 지원·제약 확인",
+      "owner": "P1",
+      "read_owned": [
+        "P01",
+        "P02"
+      ],
+      "read_delegated": [],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "정확 플랫폼/행동 지원·규칙 조회. 실제 지원/HOLD와 mock 분리, 규칙 쓰기 없음"
+    },
+    {
+      "id": "W40",
+      "title": "플랫폼 적용값 구성·검증",
+      "owner": "P2",
+      "read_owned": [
+        "P03"
+      ],
+      "read_delegated": [
+        "L01",
+        "L03",
+        "L04",
+        "L05",
+        "L06",
+        "P01",
+        "P02",
+        "P04"
+      ],
+      "create": [
+        "P03"
+      ],
+      "update": [
+        "P03"
+      ],
+      "remove": [],
+      "note": "정확 목표·자료·프로필 및 필요한 관측 기반 준비 후보 생성/갱신. 원본/외부 변경 없음"
+    },
+    {
+      "id": "W41",
+      "title": "적용값·효과 검토 정보 제공",
+      "owner": "P2",
+      "read_owned": [
+        "P03"
+      ],
+      "read_delegated": [],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "정확 검토값·문제·규칙·효과 범위 제공. 값 변경 시 별도 준비/결정"
+    },
+    {
+      "id": "W42",
+      "title": "외부 사실 조회·관측",
+      "owner": "P3",
+      "read_owned": [
+        "P04"
+      ],
+      "read_delegated": [
+        "A04",
+        "A10",
+        "A13",
+        "A14",
+        "A15",
+        "P01",
+        "P02",
+        "P05"
+      ],
+      "create": [
+        "P04"
+      ],
+      "update": [
+        "P04"
+      ],
+      "remove": [],
+      "note": "실제 허용 읽기 및 관측/응답 문맥. 정확 범위·시점·귀속·순서 근거; 부재/부분/불명 구분"
+    },
+    {
+      "id": "W43",
+      "title": "외부 작업 수락·진입 전 조건 검증",
+      "owner": "T2",
+      "read_owned": [
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T07"
+      ],
+      "read_delegated": [
+        "T01",
+        "T02",
+        "T08",
+        "T09",
+        "P01",
+        "P02",
+        "P03",
+        "A10",
+        "A13",
+        "A14",
+        "A15",
+        "L01",
+        "L03",
+        "L04",
+        "L05",
+        "L06"
+      ],
+      "create": [
+        "T03",
+        "T04",
+        "T05"
+      ],
+      "update": [
+        "T05"
+      ],
+      "remove": [],
+      "note": "정확 수락 시만 고정 목표/입력/진행 생성; 직전 검증은 읽기/필요 제어 결과. 고정 T04 수정 금지. 효과 보호 W05의 실제 진입 전 확보"
+    },
+    {
+      "id": "W44",
+      "title": "승인된 외부 변경 시도",
+      "owner": "P3",
+      "read_owned": [
+        "P04"
+      ],
+      "read_delegated": [
+        "T03",
+        "T04",
+        "T06",
+        "T07",
+        "A10",
+        "A13",
+        "A14",
+        "A15",
+        "P05",
+        "P01",
+        "P02"
+      ],
+      "create": [
+        "P04"
+      ],
+      "update": [
+        "P04"
+      ],
+      "remove": [],
+      "note": "실제 승인 외부 변경 시도(외부 플랫폼 효과, 내부 DB CRUD 아님). 실행 보고/가능 효과 반환. 사전 보호 및 실제 진입 경계 확인"
+    },
+    {
+      "id": "W45",
+      "title": "외부 효과·목표 달성 판정",
+      "owner": "T3",
+      "read_owned": [
+        "T08",
+        "T09",
+        "T10"
+      ],
+      "read_delegated": [
+        "T03",
+        "T04",
+        "T06",
+        "T07",
+        "P01",
+        "P02",
+        "P04"
+      ],
+      "create": [
+        "T08",
+        "T09"
+      ],
+      "update": [
+        "T09"
+      ],
+      "remove": [],
+      "note": "정규 근거 보존 및 정확 목표/효과 판정 생성/정교화, 기존 확인 근거 보존. 강등된 효과 반영 제외"
+    },
+    {
+      "id": "W46",
+      "title": "확인된 외부 정보 반영",
+      "owner": "L2",
+      "read_owned": [
+        "L07",
+        "L06"
+      ],
+      "read_delegated": [
+        "L01",
+        "T08",
+        "T09"
+      ],
+      "create": [
+        "L07"
+      ],
+      "update": [
+        "L07"
+      ],
+      "remove": [],
+      "note": "확인된 사실만, 정확 관계/필드/순서와 현재 기준 원자 비교. 삭제 확인도 사실/부재 갱신. 첫 관계 W26 별도 합성"
+    },
+    {
+      "id": "W47",
+      "title": "개별 목표 결과·영향 집계",
+      "owner": "T3",
+      "read_owned": [
+        "T08",
+        "T09",
+        "T10"
+      ],
+      "read_delegated": [
+        "T03",
+        "T05"
+      ],
+      "create": [
+        "T10"
+      ],
+      "update": [
+        "T10"
+      ],
+      "remove": [],
+      "note": "개별 판정 집계는 파생. 반영 결과 보존 필요 시 정확 L2 반환을 입력으로 T3 결과에 연결하는 후보; 외부 판정 덮어쓰기 금지"
+    },
+    {
+      "id": "W48",
+      "title": "현재 작업 상태·결과 조회",
+      "owner": "T3",
+      "read_owned": [
+        "T08",
+        "T09",
+        "T10"
+      ],
+      "read_delegated": [
+        "T03",
+        "T05",
+        "T06",
+        "T07",
+        "T11",
+        "T12"
+      ],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "정확 현재 진행/결과 및 필요 사건의 제한 조회(E21). 전체 과거 기록 UI 아님"
+    },
+    {
+      "id": "W49",
+      "title": "문제·영향·허용 대응 판단",
+      "owner": "T0",
+      "read_owned": [],
+      "read_delegated": [],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "문제/영향/현재 조건을 하위 결과로 평가. 정본 변경 없음"
+    },
+    {
+      "id": "W50",
+      "title": "후속 요청 조건·충돌 판정",
+      "owner": "T0",
+      "read_owned": [],
+      "read_delegated": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T07",
+        "T08",
+        "T09",
+        "T10",
+        "T11",
+        "T12",
+        "A10",
+        "A13",
+        "A14",
+        "A15",
+        "P01",
+        "P02",
+        "L06"
+      ],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "T0로 이동. E11/E21 및 필요 소유자 공개 결과의 읽기 전용 평가. 예약/실행/정본 직접 접근 금지"
+    },
+    {
+      "id": "W51",
+      "title": "의견 접수 조건 검증",
+      "owner": "F",
+      "read_owned": [
+        "F01"
+      ],
+      "read_delegated": [],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "의견/자료 권리·수집 범위·조건 검증. 접수 자체는 W52"
+    },
+    {
+      "id": "W52",
+      "title": "의견 접수·결과 확인",
+      "owner": "F",
+      "read_owned": [
+        "F01"
+      ],
+      "read_delegated": [],
+      "create": [
+        "F01"
+      ],
+      "update": [],
+      "remove": [],
+      "note": "정확 허용 접수만 생성/기존 동일 결과, 조건부 범위"
+    },
+    {
+      "id": "W53",
+      "title": "미수락·대기 사유 안내",
+      "owner": "T0",
+      "read_owned": [],
+      "read_delegated": [],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "미수락/대기/제한 이유를 실제 조건 결과로 전달. 수락된 작업 취소 아님"
+    },
+    {
+      "id": "W54",
+      "title": "Google 인증 시작·안내",
+      "owner": "I2",
+      "read_owned": [
+        "A06"
+      ],
+      "read_delegated": [],
+      "create": [
+        "A06"
+      ],
+      "update": [],
+      "remove": [],
+      "note": "Google 로그인/재인증 시도 문맥 생성. 직접 인증은 사용자, 로그인 성공 아님"
+    },
+    {
+      "id": "W55",
+      "title": "지정 외부 권한 종료",
+      "owner": "I4",
+      "read_owned": [
+        "A13",
+        "A14",
+        "A15"
+      ],
+      "read_delegated": [],
+      "create": [
+        "A15"
+      ],
+      "update": [
+        "A15"
+      ],
+      "remove": [],
+      "note": "정확 권한의 현재 유효 범위 종료 근거 생성/갱신. 과거 결정 A14 변경 없음. 실제 차단 W37 별도"
+    },
+    {
+      "id": "RC01",
+      "title": "실행 자원 확보·격리",
+      "owner": "P4",
+      "read_owned": [
+        "P05",
+        "P06"
+      ],
+      "read_delegated": [
+        "P01",
+        "P02",
+        "A10",
+        "A13",
+        "A14",
+        "A15"
+      ],
+      "create": [
+        "P05",
+        "P06"
+      ],
+      "update": [
+        "P05",
+        "P06"
+      ],
+      "remove": [],
+      "note": "실제 허용 경로의 자원 확보/격리만. P06 실제 런타임 자원, 일반 DB 아님"
+    },
+    {
+      "id": "RC02",
+      "title": "실행 자원 상태 확인",
+      "owner": "P4",
+      "read_owned": [
+        "P05",
+        "P06"
+      ],
+      "read_delegated": [],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "정확 자원·환경의 실제 상태 조회. 불명≠폐기·부재 확인"
+    },
+    {
+      "id": "RC03",
+      "title": "실행 자원 접근·효과 진입 차단",
+      "owner": "P4",
+      "read_owned": [
+        "P05",
+        "P06"
+      ],
+      "read_delegated": [
+        "A10",
+        "A15",
+        "T06"
+      ],
+      "create": [],
+      "update": [
+        "P05",
+        "P06"
+      ],
+      "remove": [],
+      "note": "정확 영향 자원 신규 진입 차단 및 실제 확인, 이미 전송 효과 별도"
+    },
+    {
+      "id": "RC04",
+      "title": "실행 자원 종료·정리",
+      "owner": "P4",
+      "read_owned": [
+        "P05",
+        "P06"
+      ],
+      "read_delegated": [
+        "A10",
+        "A11",
+        "T06",
+        "T07",
+        "T09"
+      ],
+      "create": [],
+      "update": [
+        "P05"
+      ],
+      "remove": [
+        "P06"
+      ],
+      "note": "정확 임시/종료 자원 실물 정리만. 보호 참조/보존 권한 확인; P06 D는 실제 런타임 자원 폐기, DB 행 물리 삭제 아님"
+    }
+  ],
+  "derived_views": [
+    {
+      "id": "DV01",
+      "name": "현재 권한 유효성",
+      "from": [
+        "A02",
+        "A07",
+        "A10",
+        "A13",
+        "A14",
+        "A15",
+        "P05"
+      ],
+      "rule": "현재 시간·범위·실제 접근/환경 조건에서 평가, 승인 Boolean 중복 정본 아님"
+    },
+    {
+      "id": "DV02",
+      "name": "레슨 저장본 목록 및 이용 가능성",
+      "from": [
+        "A02",
+        "L01",
+        "L02",
+        "L03",
+        "L06",
+        "L07"
+      ],
+      "rule": "해당 소유/수명 및 본 존재/관계에서 도출. APPLIED 해제 표시 규칙 미결"
+    },
+    {
+      "id": "DV03",
+      "name": "편집 충돌 여부",
+      "from": [
+        "L02",
+        "L03"
+      ],
+      "rule": "요청 기준과 현재 기준의 비교. 정수 revision 자체를 강제하지 않음"
+    },
+    {
+      "id": "DV04",
+      "name": "작업 진행 집계 및 표시",
+      "from": [
+        "T03",
+        "T05",
+        "T06",
+        "T09",
+        "T10"
+      ],
+      "rule": "개별 목표/시도 및 판정으로 계산, 독립 집계 정본 중복 금지"
+    },
+    {
+      "id": "DV05",
+      "name": "준비 가능 여부",
+      "from": [
+        "P01",
+        "P02",
+        "P03",
+        "L03",
+        "A14"
+      ],
+      "rule": "적용 제약·차단 문제·정확 승인 기준. ready Boolean 정본 불필요"
+    },
+    {
+      "id": "DV06",
+      "name": "허용되는 후속 요청",
+      "from": [
+        "T01",
+        "T02",
+        "T03",
+        "T06",
+        "T07",
+        "T09",
+        "A10",
+        "A15",
+        "P01",
+        "P02"
+      ],
+      "rule": "현재 조건 및 실제 충돌 근거 평가. 기록만으로 실행 판정 금지"
+    },
+    {
+      "id": "DV07",
+      "name": "정리 가능 및 보호 범위",
+      "from": [
+        "A10",
+        "A11",
+        "L04",
+        "L05",
+        "L06",
+        "T04",
+        "T06",
+        "T07",
+        "T08",
+        "T09",
+        "P05"
+      ],
+      "rule": "정확 참조와 미해결 효과, 적용 기한·권리·실제 자원 확인. 파기 완료는 독립 사실"
+    }
+  ],
+  "purge_requirements": {
+    "rule": "W38은 직접 DB D가 아님. 실제 데이터 삭제는 소유자별 정확 폐기 계약·권한/법적 보존·기한·열린 효과/보호 참조·새 참조 차단 확인 이후. 이 단계에서 물리 행 삭제 목록을 허용한 것으로 해석 금지.",
+    "candidates": [
+      {
+        "owner": "I1/I2/I3/I4",
+        "areas": [
+          "I.account",
+          "I.session",
+          "I.access",
+          "I.grant"
+        ],
+        "meaning": "정확 논리 종료/만료 및 승인된 보존본의 독립 수명; 실제 개인정보/비밀 처리 조건 미결."
+      },
+      {
+        "owner": "L1/L2",
+        "areas": [
+          "L.content",
+          "L.binding",
+          "L.applied"
+        ],
+        "meaning": "논리 종료/편집본 제거 및 자료 참조와 보호 확인. APPLIED 해제 표현 및 관계 수명 미결."
+      },
+      {
+        "owner": "T1/T2/T3/T4",
+        "areas": [
+          "T.command",
+          "T.goal",
+          "T.attempt",
+          "T.verdict",
+          "T.record"
+        ],
+        "meaning": "정확 명령 expiry·열린 효과 및 필요한 기록의 실제 보존 정책 후 정리. 기록 누락으로 제어 정본 파기 금지."
+      },
+      {
+        "owner": "P2/P3/P4",
+        "areas": [
+          "P.prepared",
+          "P.context",
+          "P.runtime"
+        ],
+        "meaning": "임시 문맥과 실제 자원 폐기; 필요한 정규 근거 이전 및 미확인 정리 보호."
+      }
+    ]
+  },
+  "open_boundary_requirements": [
+    {
+      "id": "B01",
+      "issue": "명령 receipt 소유자와 도메인 변경의 동일 원자 경계",
+      "refs": [
+        "W03",
+        "W12",
+        "W17",
+        "W23",
+        "W26",
+        "W28"
+      ],
+      "decision": "T02는 command owner T1의 C/U 조정 후보로 별도 표시. W03에 receipt finalize 의미를 암묵 추가하거나 다른 모듈 쓰기 상한을 늘리지 않음. 트랜잭션 계약과 정확 명령 대상/receipt 필요 범위를 설계해야 함."
+    },
+    {
+      "id": "B02",
+      "issue": "첨부자료의 실제 확보·불변 참조·폐기",
+      "refs": [
+        "W22",
+        "W23",
+        "W28",
+        "W38",
+        "W43"
+      ],
+      "decision": "L04/L05는 레슨 소속의 필요한 정보와 참조. 실제 업로드/자료 버전·권리 검사와 보존·삭제 하위 계약 미결. 고정 T04에서 필요한 자료 참조 보호."
+    },
+    {
+      "id": "B03",
+      "issue": "외부 계정/등록 대상의 공유 및 충돌",
+      "refs": [
+        "W18",
+        "W25",
+        "W26",
+        "W27",
+        "W43",
+        "W44"
+      ],
+      "decision": "실제 플랫폼 계정/namespace/native identity 및 관계 수명 필요. 공유 프로필·여러 레슨 관계·별개 생성 slot의 정확 유일성 범위 미결. 무조건 UNIQUE(platform,lesson) 등 강제 금지."
+    },
+    {
+      "id": "B04",
+      "issue": "효과 보호의 원자적 확보/해제",
+      "refs": [
+        "W03",
+        "W05",
+        "W43",
+        "W44",
+        "W45",
+        "W50"
+      ],
+      "decision": "T07은 T.attempt 소유 논리 정보. W43 수락 시 확인하고 W05 실제 시도/효과 진입 전에 원자 확보하는 후보. 수락 단계에서 독점 확보가 필요한지, 보장 경계/해제 기준과 P3 fence 구현은 미결. W45 확인 뒤 T2만 보호 해제."
+    },
+    {
+      "id": "B05",
+      "issue": "APPLIED 표현 및 늦은 관측",
+      "refs": [
+        "W26",
+        "W27",
+        "W46"
+      ],
+      "decision": "레슨당 APPLIED 하나의 논리 본에 대상별 확인 사실. L06 연결-only는 관계 표현, content NULL 허용. 관계 해제/재연결 시 이전 사실의 표시 및 실제 물리 보존 정책 미결. L07의 정확 순서/인과 정보 필요."
+    },
+    {
+      "id": "B06",
+      "issue": "현재 진행/반영/기록/제공 결과의 데이터 전달",
+      "refs": [
+        "W05",
+        "W07",
+        "W08",
+        "W44",
+        "W45",
+        "W46",
+        "W47",
+        "W48"
+      ],
+      "decision": "W44 실제 보고는 P04 일시, 필요한 시도 사실 T06/정규 근거 T08 및 T09로 소유자에게 전달. W05의 progress 변형과 T3 판정/반영 결과 전달의 정확 기록 경계/타입 미결. T10은 조건부 보존 후보. 집계는 파생."
+    },
+    {
+      "id": "B07",
+      "issue": "최초 이용 조건 및 보호 기록 주체",
+      "refs": [
+        "W11",
+        "W12",
+        "W07"
+      ],
+      "decision": "최초 이용 결정의 실제 범위는 미확정. A05는 적용할 때 결정 근거 참조만. 계정 생성 전 사건이 있는 경우 실제 주체/범위를 account_id 필수 FK로 강제할 수 없음. 기존 D10 후보 재검토."
+    },
+    {
+      "id": "B08",
+      "issue": "보존·폐기와 인증 비밀 격리",
+      "refs": [
+        "W35",
+        "W36",
+        "W37",
+        "W38",
+        "RC03",
+        "RC04"
+      ],
+      "decision": "실제 권한/차단·폐기 확인과 정책 기간 구분. A12/P06 실물은 일반 DB 아님. W38의 실제 owner별 파기 계약 및 보존기한 별도 검증. 신규 경로 HOLD."
+    },
+    {
+      "id": "B09",
+      "issue": "공통 필드와 플랫폼별 규칙",
+      "refs": [
+        "W22",
+        "W23",
+        "W39",
+        "W40",
+        "W41",
+        "W43"
+      ],
+      "decision": "L02/L03의 강사·레슨 내용에서 구체 필드 스키마는 K10과 7개 조사 원본 검토로 도출. P02는 규칙의 출처·고정 버전 후보; 실제 지원 미확정."
+    }
+  ],
+  "validation": {
+    "checks": [
+      {
+        "id": "STATE17",
+        "pass": true
+      },
+      {
+        "id": "UNIT_IDS",
+        "pass": true
+      },
+      {
+        "id": "W55_RC4",
+        "pass": true
+      },
+      {
+        "id": "DATA_REFS",
+        "pass": true
+      },
+      {
+        "id": "OWN_R",
+        "pass": true
+      },
+      {
+        "id": "DELEGATED_R",
+        "pass": true
+      },
+      {
+        "id": "DIRECT_WRITE_BOUNDS",
+        "pass": true
+      },
+      {
+        "id": "ROOT_NO_WRITE",
+        "pass": true
+      },
+      {
+        "id": "NO_UNOWNED",
+        "pass": true
+      },
+      {
+        "id": "DERIVED_REFS",
+        "pass": true
+      },
+      {
+        "id": "FIXED_IMMUTABLE",
+        "pass": true
+      },
+      {
+        "id": "W50_READ_ONLY",
+        "pass": true
+      },
+      {
+        "id": "W26_W46_SPLIT",
+        "pass": true
+      },
+      {
+        "id": "NO_DB_SECRET",
+        "pass": true
+      },
+      {
+        "id": "DELETION_EXPLICIT",
+        "pass": true
+      },
+      {
+        "id": "SCOPE",
+        "pass": true
+      }
+    ],
+    "limits": "수량·참조·소유권 및 직접 쓰기 상한 검사. 입력/값 제약의 완전성, 모든 실제 호출·분기 도달성, C/U/D 적용 조건·최소성, 영속 위치·정확 스키마·실제 PostgreSQL/원자성/권한/실행 검증 아님. B01~09 미결. 기존 G01~15와 독립 검증 입력 변경 없음."
+  }
+}
