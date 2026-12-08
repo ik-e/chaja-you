@@ -10,6 +10,7 @@ Exit codes: 0 ok, 1 check or apply failed, 2 usage or configuration error. The c
 import argparse
 import json
 import os
+from pathlib import Path
 import sys
 
 import psycopg
@@ -68,14 +69,44 @@ def apply_ddl(path):
     return 0 if report["ok"] else 1
 
 
+def apply_h1_copies_migration():
+    """Install the R01 candidate constraint without changing existing lesson rows."""
+    path = Path(__file__).resolve().parents[3] / "migrations/001_lesson_copies_nonempty.sql"
+    try:
+        migration = path.read_text(encoding="utf-8")
+    except OSError:
+        print("pg_admin: candidate migration file is unavailable", file=sys.stderr)
+        return 2
+    try:
+        with _connect() as conn:
+            conn.execute(migration)
+    except psycopg.errors.CheckViolation as exc:
+        if "R1_MIGRATION_BLOCKED_EMPTY_COPIES" in str(exc):
+            print(json.dumps({"ok": False, "error": "empty lesson copies require review; no rows were changed"}))
+            return 1
+        print(json.dumps({"ok": False, "error": "migration constraint validation failed; transaction rolled back"}))
+        return 1
+    except psycopg.Error:
+        print(json.dumps({"ok": False, "error": "migration failed; transaction rolled back"}))
+        return 1
+    print(json.dumps({"ok": True, "migration": "001_lesson_copies_nonempty", "reapplicable": True}))
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="pg_admin")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("check")
+    sub.add_parser("migrate-h1-copies",
+                   help="apply the R01 candidate nonempty lesson-copies constraint; refuses to rewrite legacy rows")
     apply_parser = sub.add_parser("apply-ddl")
     apply_parser.add_argument("--ddl", required=True)
     args = parser.parse_args(argv)
-    return check() if args.command == "check" else apply_ddl(args.ddl)
+    if args.command == "check":
+        return check()
+    if args.command == "migrate-h1-copies":
+        return apply_h1_copies_migration()
+    return apply_ddl(args.ddl)
 
 
 if __name__ == "__main__":

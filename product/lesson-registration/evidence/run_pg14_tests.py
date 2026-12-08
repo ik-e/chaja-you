@@ -25,6 +25,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parents[1]
 TESTS = ROOT / "tests/modules/app/postgres"
+H1_MIGRATION = ROOT / "migrations/001_lesson_copies_nonempty.sql"
 
 
 def require_disposable_dsn():
@@ -46,7 +47,7 @@ def module_names():
     return ast.literal_eval(assignment.value)
 
 
-def prepare_test_module(dsn, module_name, allow_postgres_db):
+def prepare_test_module(dsn, module_name, allow_postgres_db, apply_h1_migration=False):
     sys.path.insert(0, str(ROOT / "src"))
     sys.path.insert(0, str(TESTS))
     import psycopg
@@ -77,18 +78,25 @@ def prepare_test_module(dsn, module_name, allow_postgres_db):
                 cwd=REPO,
             ).decode("utf-8")
             conn.execute(ddl)
+            if apply_h1_migration:
+                conn.execute(H1_MIGRATION.read_text(encoding="utf-8"))
         cls.store = PostgresStore(cls.dsn)
 
     test_foundation.FoundationTests.setUpClass = classmethod(set_up_class)
     return test_foundation
 
 
-def run_module(name, dsn, allow_postgres_db):
+def run_module(name, dsn, allow_postgres_db, apply_h1_migration=False):
     start = time.monotonic()
-    test_foundation = prepare_test_module(dsn, name, allow_postgres_db)
+    test_foundation = prepare_test_module(dsn, name, allow_postgres_db, apply_h1_migration)
     module = __import__(name)
     loader = unittest.defaultTestLoader
-    suite = loader.loadTestsFromModule(module)
+    if apply_h1_migration:
+        target_class = {"test_lessons": "LessonTests", "test_retire": "RetireTests",
+                        "test_http": "HttpTests"}[name]
+        suite = loader.loadTestsFromTestCase(getattr(module, target_class))
+    else:
+        suite = loader.loadTestsFromModule(module)
     deploy_observations = []
     if name == "test_deploy":
         original_run_module = module.run_module
@@ -124,12 +132,17 @@ def main():
     parser.add_argument("--output", type=Path)
     parser.add_argument("--allow-postgres-db", action="store_true",
                         help="allow test_deploy to reset the postgres database in a disposable server instance")
+    parser.add_argument("--apply-h1-migration", action="store_true",
+                        help="apply the R01 candidate migration after the pinned DDL (only for targeted modules)")
     args = parser.parse_args()
     dsn = require_disposable_dsn()
     modules = module_names()
     if args.module != "all" and args.module not in modules:
         raise SystemExit("unknown module")
     selected = modules if args.module == "all" else [args.module]
+    if args.apply_h1_migration and (args.module == "all" or args.module not in
+                                    ("test_lessons", "test_retire", "test_http")):
+        raise SystemExit("--apply-h1-migration is limited to test_lessons, test_retire, or test_http")
     if args.module == "all":
         results = []
         for name in selected:
@@ -149,7 +162,8 @@ def main():
                 nested = json.loads(run.stdout)
                 results.append(nested["modules"][0])
     else:
-        result = run_module(args.module, dsn, args.allow_postgres_db)
+        result = run_module(args.module, dsn, args.allow_postgres_db, args.apply_h1_migration)
+        result["h1_migration"] = "applied" if args.apply_h1_migration else "not_applied"
         result["candidate"] = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
         result["postgresql"] = "14"
         result["scope"] = "existing R03 PostgreSQL tests; disposable loopback database; supporting evidence"

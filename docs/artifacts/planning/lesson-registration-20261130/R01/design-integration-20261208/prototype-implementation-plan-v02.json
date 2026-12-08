@@ -40,20 +40,20 @@
     {
       "id": "R1",
       "title": "Close H1 database/API invariant",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED_CANDIDATE",
       "depends_on": [],
       "work": [
         "Keep the implemented last-copy soft-retirement behavior and exact replay semantics.",
-        "Add the minimal candidate migration/DDL constraint requiring at least one DRAFT/LATEST/APPLIED copy, with upgrade and rollback probes; do not add tables or keys.",
+        "Add the minimal candidate migration/DDL constraint requiring at least one DRAFT/LATEST/APPLIED copy, with upgrade and rollback probes; do not add tables or keys. DONE: it is idempotent, blocks and preserves legacy empty rows, and rejects empty writes.",
         "Run concurrent create/save/delete, owner-isolation, stale basis, and accepted-work retirement cases against PG14.",
         "Record whether the existing v1 routes remain compatible; add v2 only for a concrete unrepresentable delta."
       ],
-      "exit": "No application or direct writer can create an ACTIVE empty-copy lesson; existing PG14 lesson/retirement tests pass."
+      "exit": "PASS for candidate scope: app writer preserves/retire behavior; PG14 migration blocks empty rows without rewriting, enforces the invariant, re-applies safely, and migrated lesson/retirement/HTTP tests pass. Existing rows needing repair remain explicitly reported, never auto-deleted."
     },
     {
       "id": "R2",
       "title": "Integrate provider adapter for local MOCK preparation",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "depends_on": [],
       "work": [
         "Reuse PreparationProvider and OpenAIResponsesExtractor; deterministic local provider remains default.",
@@ -130,8 +130,8 @@
   ],
   "result": {
     "status": "IN_PROGRESS",
-    "current_step": "R1",
-    "completed_candidate": "f76990ce24faabe260c0534ecc4dfd144093ecc0",
+    "current_step": "R2",
+    "completed_candidate": "PENDING_R1_COMMIT",
     "demo_ready": false
   }
 }

@@ -1,8 +1,9 @@
 {
   "id": "R01-LOCAL-REDESIGN-IMPLEMENTATION-20261208-01",
-  "status": "H1_LAST_COPY_RETIREMENT_IMPLEMENTED_PG14_20_MODULES_AND_F01_F03_PASS",
+  "status": "H1_LAST_COPY_RETIREMENT_AND_DB28_NONEMPTY_MIGRATION_PASS",
   "purpose": "Implement only the verified delta from the existing product and exercise it in the local mock environment.",
   "follow_up_plan": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/prototype-implementation-plan-v02.json",
+  "candidate_after_R1": "PENDING_COMMIT",
   "source": {
     "handoff_commit": "d74ad0d5958a45fcd6ac458e50f034d6aae2f956",
     "product_base": "153db7c1e26e49228531491ad189c858dfbb1eb8",
@@ -384,10 +385,28 @@
         "Browser MOCK E2E: R04-F1 and R04-F3 passed, 2/2",
         "Official product acceptance: not claimed; DB28 direct empty-copy constraint parity remains open"
       ]
+    },
+    {
+      "working_change": "R1 DB28 nonempty-copy migration",
+      "paths": [
+        "product/lesson-registration/migrations/001_lesson_copies_nonempty.sql",
+        "product/lesson-registration/src/lesson_registration/app/pg_admin.py",
+        "product/lesson-registration/evidence/h1_schema_migration_probe.py",
+        "product/lesson-registration/evidence/run_pg14_tests.py",
+        "product/lesson-registration/tests/modules/app/postgres/test_deploy.py"
+      ],
+      "purpose": "Install the minimal nonempty lesson-copy invariant without editing the pinned base DDL or auto-rewriting legacy rows; report preflight blockers safely and allow exact reapplication.",
+      "verification": [
+        "PG14 migration probe: 5/5 pass (preflight preservation, copy preservation, empty update rejection, rollback, idempotent reapply)",
+        "Migrated PG14 lesson tests: 15/15 pass",
+        "Migrated PG14 retirement tests: 11/11 pass",
+        "Migrated PG14 HTTP tests: 3/3 pass",
+        "PG14 deployment/admin tests: 23/23 pass, including migration install, reapply, preflight refusal, and no mutation",
+        "Earlier full regression: 20/20 modules and 367/367 passed at the H1 candidate; final full regression will be rerun after integration"
+      ]
     }
   ],
   "remaining": [
-    "R1_H1_DB28_EMPTY_COPY_CONSTRAINT_AND_COMPATIBILITY",
     "R2_P4_PRODUCT_PREPARATION_PROVIDER_CONFIGURATION",
     "R3_P2_INDEPENDENT_PREPARATION_APPROVAL_EXECUTION_CONTINUATION",
     "R4_P3_PRODUCT_RETAINED_AUTH_INTEGRATION",
@@ -398,6 +417,7 @@
     "H0",
     "H1_WRITER_SEMANTICS_PROBE",
     "H1_LAST_COPY_RETIREMENT",
+    "R1_DB28_NONEMPTY_COPY_MIGRATION",
     "H4-F01-F03-MOCK-E2E",
     "P3_SYNTHETIC_AUTH_BOUNDARY_SPIKE",
     "P4_OPENAI_LOCAL_STUB",
@@ -466,6 +486,30 @@
       },
       "count": "2/2",
       "scope": "supporting synthetic browser evidence only; no external platform access"
+    },
+    {
+      "candidate": "working tree based on 71679fc8a734244d146102be66772464cd0fd749",
+      "command": "LR_PG14_TEST_DSN=<loopback disposable PG14> LR_ENVIRONMENT=mock PYTHONPATH=<product-root>:<product-src> uv run --locked --all-groups --python 3.12 python evidence/h1_schema_migration_probe.py",
+      "verdict": "PASS",
+      "cases": 5,
+      "observed": "Legacy empty row blocks migration without mutation; existing copy remains unchanged; empty update is rejected and rolled back; migration is safely reapplicable.",
+      "scope": "candidate physical migration support probe; no official acceptance or production migration"
+    },
+    {
+      "candidate": "working tree based on 71679fc8a734244d146102be66772464cd0fd749",
+      "commands": [
+        "python evidence/run_pg14_tests.py --module test_lessons --apply-h1-migration",
+        "python evidence/run_pg14_tests.py --module test_retire --apply-h1-migration",
+        "python evidence/run_pg14_tests.py --module test_http --apply-h1-migration",
+        "python evidence/run_pg14_tests.py --module test_deploy --allow-postgres-db"
+      ],
+      "results": {
+        "migrated_test_lessons": "15/15 PASS",
+        "migrated_test_retire": "11/11 PASS",
+        "migrated_test_http": "3/3 PASS",
+        "test_deploy": "23/23 PASS"
+      },
+      "scope": "loopback disposable PG14 supporting regression; full final regression remains scheduled after integration"
     }
   ]
 }

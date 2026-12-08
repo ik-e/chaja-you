@@ -73,6 +73,45 @@ class DeployTests(unittest.TestCase):
         self.assertEqual(used.returncode, 1)
         self.assertEqual(json.loads(run_module("pg_admin", ["check"], self.env()).stdout)["ok"], True)
 
+    def test_h1_copies_migration_is_safe_and_reapplicable(self):
+        empty = self.empty_database()
+        applied = run_module("pg_admin", ["apply-ddl", "--ddl", str(self.ddl_file)], self.env(empty))
+        self.assertEqual(applied.returncode, 0, applied.stdout + applied.stderr)
+        first = run_module("pg_admin", ["migrate-h1-copies"], self.env(empty))
+        self.assertEqual((first.returncode, json.loads(first.stdout)["ok"]), (0, True))
+        second = run_module("pg_admin", ["migrate-h1-copies"], self.env(empty))
+        self.assertEqual((second.returncode, json.loads(second.stdout)["reapplicable"]), (0, True))
+        owner, lesson = uuid4(), uuid4()
+        with psycopg.connect(empty) as conn:
+            conn.execute("INSERT INTO accounts(account_id,issuer,subject,lifecycle) "
+                         "VALUES (%s,'mock',%s,'ACTIVE')", (owner, str(owner)))
+            with self.assertRaises(psycopg.errors.CheckViolation):
+                with conn.transaction():
+                    conn.execute("INSERT INTO lessons(lesson_id,owner_id,lifecycle) "
+                                 "VALUES (%s,%s,'ACTIVE')", (lesson, owner))
+
+    def test_h1_migration_refuses_empty_legacy_rows_without_mutation(self):
+        empty = self.empty_database()
+        applied = run_module("pg_admin", ["apply-ddl", "--ddl", str(self.ddl_file)], self.env(empty))
+        self.assertEqual(applied.returncode, 0, applied.stdout + applied.stderr)
+        owner, lesson = uuid4(), uuid4()
+        with psycopg.connect(empty) as conn:
+            conn.execute("INSERT INTO accounts(account_id,issuer,subject,lifecycle) "
+                         "VALUES (%s,'mock',%s,'ACTIVE')", (owner, str(owner)))
+            conn.execute("INSERT INTO lessons(lesson_id,owner_id,lifecycle) "
+                         "VALUES (%s,%s,'ACTIVE')", (lesson, owner))
+        refused = run_module("pg_admin", ["migrate-h1-copies"], self.env(empty))
+        body = json.loads(refused.stdout)
+        self.assertEqual((refused.returncode, body),
+                         (1, {"ok": False, "error": "empty lesson copies require review; no rows were changed"}))
+        self.assertNotIn(self.password, refused.stdout + refused.stderr)
+        with psycopg.connect(empty) as conn:
+            row = conn.execute("SELECT lifecycle,copies FROM lessons WHERE lesson_id=%s", (lesson,)).fetchone()
+            self.assertEqual(row, ("ACTIVE", {}))
+            conn.execute("DELETE FROM lessons WHERE lesson_id=%s", (lesson,))
+        installed = run_module("pg_admin", ["migrate-h1-copies"], self.env(empty))
+        self.assertEqual((installed.returncode, json.loads(installed.stdout)["ok"]), (0, True))
+
     def test_admin_errors_are_safe(self):
         down = self.dsn.replace(self.dsn.split("port=")[1].split()[0], "1")
         out = run_module("pg_admin", ["check"], self.env(down))
