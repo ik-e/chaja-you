@@ -1,0 +1,239 @@
+{
+  "schema_version": 1,
+  "id": "R01-PROTOTYPE-IMPLEMENTATION-PLAN-20261208-01",
+  "kind": "plan",
+  "date": "2026-12-08",
+  "owner": "R01",
+  "status": "USER_REQUESTED_PROTOTYPE_SCOPE_CANDIDATE",
+  "purpose": "Turn the user's request to complete implementation and verification like the earlier prototype into a bounded, executable prototype plan based on the current candidate and the pinned redesign handoff.",
+  "authority": {
+    "user_direction": "Use the previous prototype as the baseline; include an AI adapter and OpenAI API integration, retained external authentication state, and an external-platform execution environment; preserve the ability to add platforms, AI providers, local execution, and remote browser capacity later.",
+    "scope_status": "This records the requested prototype direction for implementation planning. It does not change the approved product scope, activate a TASK, authorize live platform access, authorize paid model calls, or select production secret storage/key/retention policy.",
+    "execution_boundary": "Local loopback and synthetic MOCK data only until the applicable separate approvals are recorded."
+  },
+  "inputs": {
+    "handoff": {
+      "commit": "d74ad0d5958a45fcd6ac458e50f034d6aae2f956",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/LOCAL-IMPLEMENTATION-HANDOFF.md"
+    },
+    "handoff_plan": {
+      "commit": "d74ad0d5958a45fcd6ac458e50f034d6aae2f956",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/local-implementation-handoff-v01.json"
+    },
+    "design_reference": {
+      "commit": "9b0b93678fa9cec5536c3cabb91b991945111cbb2",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/"
+    },
+    "product_base": "153db7c1e26e49228531491ad189c858dfbb1eb8",
+    "current_candidate": {
+      "branch": "r01/redesign-implementation-20261208",
+      "commit": "12d423734475747482a5d55a8ec683351489bce2",
+      "record": "product/lesson-registration/evidence/R01-REDESIGN-IMPLEMENTATION-20261208-01.json"
+    },
+    "previous_prototype": [
+      "docs/members/R03/workspace/test/README.md",
+      "docs/members/R03/workspace/test/app.py",
+      "docs/members/R03/workspace/test/runner.py",
+      "docs/members/R03/workspace/test/live_kmong.py"
+    ],
+    "active_context": {
+      "phase_intent_ref": "docs/human/phase-intents/PHASE-20261130-01.md",
+      "tasks": ["TASK-058", "TASK-060", "TASK-061", "TASK-062", "TASK-063"],
+      "note": "These refs identify the handoff context; this plan does not change their assignment, status, owner, or completion conditions."
+    }
+  },
+  "current_state_and_cause_analysis": {
+    "observed_baseline": [
+      {
+        "area": "Existing product",
+        "status": "verified_baseline",
+        "evidence": "Existing product PostgreSQL suites: 20 modules, 366/366 tests passed on disposable PG14. Existing product F01/F03 MOCK browser E2E: 2/2 passed on PG14 and Chromium. These are baseline evidence, not redesign acceptance."
+      },
+      {
+        "area": "Design schema candidate",
+        "status": "supporting_verification",
+        "evidence": "57 static schema cases and 14 PG14 constraint/basic CRUD cases passed; product writers, APIs, concurrency and rollback remain unverified against the redesign."
+      },
+      {
+        "area": "Product gate",
+        "status": "incomplete",
+        "evidence": "0/22 official product acceptance cases complete; supporting HTTP 14/14 and MOCK launcher 1/1 do not count as product acceptance."
+      },
+      {
+        "area": "Preparation fixture baseline",
+        "status": "known_failure",
+        "evidence": "58 tests passed and 4 failed because R02 fixture raw-byte SHA256 assumptions differ under the Windows CRLF checkout. No model or external call was made; R02-owned files remain untouched."
+      }
+    ],
+    "prototype_to_candidate_gaps": [
+      {
+        "area": "AI provider",
+        "cause": "The previous R03 PoC optionally called an OpenAI-compatible /chat/completions endpoint through environment configuration. The current product has a preparation provider boundary but no verified OpenAI endpoint integration in this candidate. Prior PoC behavior is a reference, not automatically reusable product code.",
+        "required_response": "Implement a provider adapter and deterministic mock HTTP contract tests. Keep real API invocation behind explicit approval because it sends data externally and may incur cost."
+      },
+      {
+        "area": "Retained authentication",
+        "cause": "The previous PoC explicitly deferred real-site auth/session storage. Current REMOTE_TEMP_DIRECT runtime uses a fresh isolated browser context and discards it on close; process/browser state is not retained authentication.",
+        "required_response": "Add a private auth-store boundary, explicit retention authority, encrypted synthetic-state persistence, restore into a fresh context, and identity/permission rechecks. Production provider, key lifecycle and retention duration remain open."
+      },
+      {
+        "area": "Platform execution",
+        "cause": "The prior Skyvern path was exercised against a local mock page. Existing product runtime and Kmong adapter already support synthetic execution, but this does not verify a real external platform.",
+        "required_response": "Complete one Kmong-shaped local MOCK workflow with receipt/readback and unknown-outcome blocking; keep live platform work out of this plan."
+      },
+      {
+        "area": "Extensibility",
+        "cause": "One implementation cannot prove multiple providers or execution environments are interchangeable. Over-generalizing before a second implementation would add unverified abstractions.",
+        "required_response": "Define narrow provider/adapter/runtime contracts, then run compatibility probes with one additional synthetic model provider and platform adapter. Keep a local execution contract seam only; do not build the local runner now."
+      }
+    ]
+  },
+  "prototype_goal": {
+    "summary": "A user enters a lesson, receives a fact-bounded AI draft, reviews and approves the exact values, directly signs into a synthetic platform page, separately consents to retain synthetic reusable auth state, closes the first browser context, then runs one approved action in a fresh isolated remote browser context and verifies the exact MOCK receipt.",
+    "completion_claim": "Complete the bounded local MOCK prototype path and its failure/recovery tests. Do not claim live service readiness, real account security certification, actual OpenAI request success, or real platform registration.",
+    "primary_platform": "Kmong-shaped local synthetic page only",
+    "default_model": "Deterministic local/mock provider",
+    "optional_model_adapter": "OpenAI-compatible adapter with secrets injected at runtime; endpoint calls remain unrun until separately approved",
+    "authentication_payload": "Synthetic browser storage state only; never collect or store passwords, OTPs, or real account sessions in this prototype phase."
+  },
+  "scope": {
+    "in_scope": [
+      "Reuse the prior prototype's single-platform lesson input, review, approval and MOCK receipt flow where behavior is verified; do not copy the old application wholesale or import prototype/ at runtime.",
+      "Implement a narrow PreparationProvider contract with a deterministic mock provider and an OpenAI-compatible adapter; validate structured output, preserve source facts, leave unsupported facts empty, and require human approval.",
+      "Implement an injectable private auth-store interface and a disposable development/test store that encrypts synthetic browser state with an injected test key; store only a nonsecret resource reference in ordinary records.",
+      "Implement separate retain consent, exact owner/platform/environment/account binding, expiry, revoke, restore into a fresh isolated browser context, and fail-closed identity/permission checks.",
+      "Reuse the current remote browser runtime and Kmong MOCK adapter to execute one approved registration effect and verify receipt/readback.",
+      "Keep platform, model-provider, and execution-environment seams narrow and test them with a second synthetic provider and second synthetic platform adapter; maintain a future local execution contract without implementing a local runner.",
+      "Keep R01 result/evidence JSON updated with candidate SHA, changed functions, real commands, test output hashes or local evidence paths, observed effects, known gaps, and PASS/FAIL/NOT_RUN."
+    ],
+    "out_of_scope": [
+      "Any real platform login, browsing, registration, update, readback, or external effect.",
+      "Any real password/OTP collection or real-account auth-state persistence.",
+      "Actual OpenAI API calls, paid model execution, or sending user/lesson content to an external provider before separate authorization.",
+      "Selecting a production secret-store vendor, key-management model, retention duration, deployment topology, or security/compliance posture without evidence and decision.",
+      "Implementing all seven platforms, production multi-tenant deployment, browser fleet autoscaling, or a full user-local agent/runtime.",
+      "Changing official acceptance counts or treating synthetic compatibility probes as product acceptance.",
+      "Changing main, other owners' branches, TASK assignment/status, product requirements, or live activation."
+    ]
+  },
+  "architecture_boundaries": {
+    "model_provider": {
+      "input": "Typed preparation request with source refs and allowed fields",
+      "output": "Schema-validated draft plus source/unknown annotations and provider-neutral usage/error status",
+      "rules": ["No provider-specific response format leaks into app state", "Mock provider is default", "No silent fallback from a failing provider to another provider", "No key or request body in logs"]
+    },
+    "platform_adapter": {
+      "input": "Exact approved field snapshot, platform profile, owner and execution permit",
+      "output": "Observed platform state, exact target reference, receipt or explicit failed/unknown outcome",
+      "rules": ["Adapter cannot bypass BoundGateway/permission scope", "No effect before approval", "Unknown outcome blocks a second write pending readback"]
+    },
+    "execution_environment": {
+      "prototype": "Existing remote isolated browser context allocated per execution and closed afterward",
+      "future_seam": "Environment allocator/releaser and opaque execution handle; local runner is a later provider implementing the same approved-operation contract",
+      "rules": ["Do not expose browser context or raw auth payload to platform adapters", "Do not persist browser processes/contexts as retained auth", "No queue unless an observed capacity requirement proves it is needed"]
+    },
+    "retained_auth": {
+      "ordinary_database": "Nonsecret exact resource reference and consent/authority refs only",
+      "private_store": "Encrypted synthetic state in disposable local test storage behind an injected interface",
+      "restore": "Resolve exact resource, validate authority/version, create fresh context, verify exact account/environment/current permission, otherwise close and block",
+      "production_decisions_open": ["provider", "key lifecycle", "retention duration", "replica disposal evidence", "deployment access policy"]
+    }
+  },
+  "implementation_sequence": [
+    {
+      "id": "P0",
+      "title": "Pin baseline and prototype causes",
+      "status": "complete_with_recorded_limits",
+      "work": ["Use the fixed handoff/product/design SHAs", "Keep prior product suites and H0 evidence separate from redesign acceptance", "Preserve the CRLF preparation failure as a baseline finding"],
+      "exit": ["Candidate and environment recorded", "Existing behavior and missing feature causes trace to code/evidence", "No unowned code changed"]
+    },
+    {
+      "id": "P1",
+      "title": "Minimal redesign DB/API path",
+      "status": "planned",
+      "owner_interfaces": ["R03 app/store/API", "R01 shared contract"],
+      "work": ["Compare current DDL/writers to DB28 and implement only confirmed deltas", "Implement UUID-based explicit CREATE/UPDATE, copy independence and soft retirement of the final copy", "Exercise account isolation, duplicate UUID, concurrent saves/deletes and rollback in PG14"],
+      "exit": ["PG14 behavior matches selected DB/API contract", "Existing caller compatibility is demonstrated or a minimal transition is recorded", "No unsupported schema inference or additional state introduced"]
+    },
+    {
+      "id": "P2",
+      "title": "Retained-auth synthetic proof",
+      "status": "planned_priority_new_execution_path",
+      "owner_interfaces": ["R05 remote runtime; current temporary integration responsibility and active branch status must be checked", "R03 auth authority/storage", "R01 shared contract"],
+      "work": ["Define consent and opaque resource-reference protocol", "Add private store seam and encrypted synthetic disposable implementation", "Persist synthetic state, close runtime, instantiate a new runtime, restore to a fresh context and verify the synthetic account", "Exercise owner isolation, wrong account, expiry, corruption, revoke/refresh races, store success plus DB publication failure, cleanup and secret-log checks", "Keep REMOTE_TEMP_DIRECT regression passing"],
+      "exit": ["Restart restoration passes using only synthetic state", "Denied/expired/corrupt/revoked state causes no external effect", "Actual deletion is reported only with evidence", "No production provider or live activation is implied"]
+    },
+    {
+      "id": "P3",
+      "title": "AI provider and OpenAI-compatible adapter",
+      "status": "planned",
+      "owner_interfaces": ["R02 preparation provider", "R01 common/provider-neutral contract"],
+      "work": ["Use the current preparation port if it expresses the request; propose only a minimal contract delta otherwise", "Implement deterministic mock and OpenAI-compatible HTTP adapter", "Test valid, malformed, incomplete, timed-out and provider-error responses through a local stub server", "Keep provider secrets runtime-injected and absent from repository/log output"],
+      "exit": ["Provider-neutral schema and unknown handling pass", "Model cannot replace source evidence or bypass review/approval", "Adapter works against a local OpenAI-compatible stub", "Actual OpenAI network call remains NOT_RUN until separately approved"]
+    },
+    {
+      "id": "P4",
+      "title": "One platform MOCK execution path",
+      "status": "planned",
+      "owner_interfaces": ["R05 platform/runtime, or R03 only within current explicit delegation", "R04 web", "R01 integration"],
+      "work": ["Reuse Kmong-shaped synthetic page and current browser safeguards", "Bind execution to exact approved preparation digest and retained-auth identity", "Inject rejection, lost response and missing receipt; block duplicate effect when outcome is unknown"],
+      "exit": ["Review/approval/submission/receipt values match", "Normal synthetic effect count is exactly one", "Failure/unknown is visible and cannot trigger blind replay"]
+    },
+    {
+      "id": "P5",
+      "title": "Vertical integration and extension probes",
+      "status": "planned",
+      "work": ["Connect lesson input → mock AI draft → review → approval → synthetic retain consent → close/restart → fresh remote context → MOCK execution → receipt", "Add a second deterministic model provider and a second synthetic platform adapter as compatibility probes", "Check the local-environment interface contract without implementing a local runtime", "Run targeted suites, all relevant product suites, PG14 and Chromium E2E on one fixed candidate"],
+      "exit": ["Integrated flow and negative cases pass on one candidate SHA", "Second synthetic implementations require only adapter implementations, not changes to core approval/auth contracts", "Official acceptance remains separately reported and is not inflated by probes"]
+    },
+    {
+      "id": "P6",
+      "title": "Candidate closeout and independent handoff",
+      "status": "planned",
+      "work": ["Record all changes, owners, commands, environment, observed effect counts and evidence in JSON", "Report unresolved owner acknowledgements, production storage/key/retention decisions, and every NOT_RUN item", "Push the R01 candidate branch only; leave main and other owner branches unchanged"],
+      "exit": ["A reproducible local MOCK prototype can be run from the pinned candidate", "No real platform/API action is represented as passing", "Independent reviewer can reproduce both success and failure scenarios"]
+    }
+  ],
+  "validation_plan": [
+    {
+      "question": "Does the AI adapter create a grounded draft without inventing missing values, and can a second provider implement the same contract?",
+      "baseline": "Previous R03 PoC optional OpenAI-compatible endpoint; current product provider boundary; current prep tests including the recorded CRLF fixture issue.",
+      "observe": ["typed output validates", "missing source facts remain unknown/empty", "approval required", "timeout/malformed/provider failure is explicit", "no secret or request body logged"],
+      "success": "mock/stub HTTP tests pass; real endpoint is separately authorized and remains unrun",
+      "unknown": "OpenAI model quality, cost, privacy and current provider-specific behavior until authorized real API evaluation"
+    },
+    {
+      "question": "Can separately approved synthetic auth state survive runtime restart without preserving a browser process and restore only for its exact owner/account?",
+      "baseline": "Current REMOTE_TEMP_DIRECT discards context on close and does not retain auth.",
+      "observe": ["encrypted store payload", "nonsecret DB ref", "new context after restart", "correct account and permission", "expiry/revoke/corruption/race outcomes", "cleanup evidence", "zero secret logs"],
+      "success": "all synthetic positive and negative cases pass and temporary auth regression remains passing",
+      "unknown": "production secret provider, key management, retention period, platform-specific auth viability and real-account policy"
+    },
+    {
+      "question": "Does the approved platform action execute once in an isolated remote environment and produce exact readback evidence?",
+      "baseline": "Current product F01/F03 MOCK E2E and previous prototype local mock/Skyvern behavior.",
+      "observe": ["fresh isolated context", "exact approval digest", "receipt/readback equality", "one effect", "unknown blocks replay", "cross-origin and permission guards"],
+      "success": "local MOCK end-to-end positive, rejected and unknown cases pass",
+      "unknown": "real platform behavior and policy; any local runtime implementation"
+    }
+  ],
+  "coordination_and_decisions": {
+    "owner_rule": "Changes in R02 preparation, R03 app/store, R04 web, or R05 remote/platform paths stay on the R01 candidate only after exact ownership and current delegation/working branch are checked. Shared interfaces are confirmed with the relevant owner before adoption; do not edit another owner's branch.",
+    "design_rule": "A user story or safety invariant that conflicts with the pinned handoff goes back to the relevant higher-level design decision. Do not make product scope or accepted DB/API semantics silently in implementation.",
+    "open_technical_decisions": [
+      "Production private-store provider and key lifecycle",
+      "Retention duration and actual replica/backup disposal evidence",
+      "Whether the first actual AI evaluation may call OpenAI and which synthetic/approved data can be sent",
+      "Whether local execution is later needed and its platform trust boundary",
+      "Remote browser process placement/capacity only if single-worker evidence demonstrates a need"
+    ],
+    "not_decision_requests_now": "The bounded MOCK prototype can proceed without resolving production provider, live platform, local runner, or scale-out decisions."
+  },
+  "traceability": {
+    "intent_refs": ["docs/human/INTENT.md#intent-design-003--사용자-문제와-가치-중심의-기획설계-판단-우선순위", "docs/human/INTENT.md#intent-dev-001-구현과-검증-설계의-동시-진행"],
+    "design_refs": ["docs/design/lesson-registration/CURRENT-DESIGN.json", "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/implementation-order-v01.json", "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/retained-auth-contract-v01.json"],
+    "task_refs": ["TASK-058", "TASK-060", "TASK-061", "TASK-062", "TASK-063"],
+    "verification_refs": ["product/lesson-registration/evidence/PRODUCT-GATE.md", "product/lesson-registration/evidence/R01-REDESIGN-IMPLEMENTATION-20261208-01.json"]
+  },
+  "result": null
+}
