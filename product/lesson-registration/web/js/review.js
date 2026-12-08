@@ -46,14 +46,27 @@ export function previewOf(st, model = null) {
 
 const SRC_TEXT = { server: "서버 준비값", input: "입력값(서버 검토값 아님)" };
 
+// The card is a summary; the approval table below is the full human-readable value.
+// Never infer the period: the pinned Catalog_package/Catalog_price have no period field.
+function packageApprovalText(packages) {
+  return packages.map((p) => [
+    `요금제: ${p.tier} · ${p.title}`,
+    `설명: ${p.description || "—"}`,
+    `가격: ${[p.amount, p.basis, p.tax].filter(Boolean).join(" · ")}`,
+    `회당 시간: ${p.minutes ?? "—"}분 · 횟수: ${p.sessions ?? "—"}회`,
+    `작업일: ${p.work_days ?? "—"} · 수정 횟수: ${p.revision_count ?? "—"}`,
+    "기간 단위: 서버 검토값 미제공",
+  ].join("\n")).join("\n\n");
+}
+
 /** 승인할 값 표와 경고(서버 검토값 없음·입력과 다름). 업무가 열린 경우에만 그린다. */
 export function reviewValuesHTML(model) {
   const rows = [
     ...model.server.filter((s) => !s.packages).map((s) => ({ label: s.label, text: s.text, src: "server" })),
-    ...model.server.filter((s) => s.packages).map((s) => ({ label: s.label, text: s.text, src: "server" })),
+    ...model.server.filter((s) => s.packages).map((s) => ({ label: s.label, text: packageApprovalText(s.packages), src: "server" })),
     ...model.inputOnly.map((r) => ({ label: r.label, text: r.text, src: "input" })),
   ];
-  const table = rows.length ? `<table class="p-pkgs-mini" data-review-values><thead><tr><th>항목</th><th>승인할 값</th><th>출처</th></tr></thead><tbody>${rows.map((r) => `<tr data-src="${r.src}"><td>${esc(r.label)}</td><td>${esc(cut(r.text, 120))}</td><td>${esc(SRC_TEXT[r.src])}</td></tr>`).join("")}</tbody></table>` : "";
+  const table = rows.length ? `<table class="p-pkgs-mini" data-review-values><thead><tr><th>항목</th><th>승인할 값</th><th>출처</th></tr></thead><tbody>${rows.map((r) => `<tr data-src="${r.src}"><td>${esc(r.label)}</td><td class="p-review-exact">${esc(r.text)}</td><td>${esc(SRC_TEXT[r.src])}</td></tr>`).join("")}</tbody></table>` : "";
   const gaps = [...model.inputOnly.map((r) => r.label), ...model.missingRequired.filter((m) => !model.inputOnly.some((r) => r.label === m.label)).map((m) => m.label)];
   const gap = gaps.length ? `<div class="p-alert is-warn" data-review-gap><strong>서버 검토값이 아직 없는 항목 ${gaps.length}개</strong><p>${esc(gaps.join(", "))}: 입력값으로 보여 드립니다. 승인하면 서버가 준비한 값이 제출되며, 이 항목은 화면에서 서버 값과 대조하지 못했습니다.</p></div>` : "";
   const diff = model.diffs.length ? `<div class="p-alert is-warn" data-review-diff><strong>입력값과 다른 서버 준비값</strong><ul>${model.diffs.map((d) => `<li>${esc(d.label)}: 입력 ${esc(d.input)} → 서버 ${esc(d.server)}</li>`).join("")}</ul><p>승인하면 서버 값으로 제출됩니다.</p></div>` : "";
@@ -76,7 +89,7 @@ export function createReviewStage() {
     const d = previewOf(input(), m) || { category: "카테고리 미선택", title: "레슨을 작성하면 여기에 보입니다", desc: "", price: "—", duration: "—", place: "—", packages: [] };
     const L = latest();
     const pkgNote = !m || !d.packages.length ? ""
-      : d.packagesSrc === "server" ? '<p class="p-fine" data-pkg-src="server">요금제: 서버가 준비한 값입니다(순서 그대로). 요금제 기간은 승인 기록에 원본 그대로 보존되며, 화면 표시 방식은 협의 중입니다.</p>'
+      : d.packagesSrc === "server" ? '<p class="p-fine" data-pkg-src="server">요금제: 서버가 준비한 값입니다(순서 그대로). 요금제 기간 단위는 현행 서버 검토 계약에서 제공하지 않습니다. 아래 승인 상세에서 확인 가능한 값만 표시합니다.</p>'
       : '<p class="p-fine" data-pkg-src="input">요금제: 입력값입니다(서버 검토값 아님).</p>';
     return `<article class="p-preview" aria-label="크몽 등록 미리보기"><div class="p-thumb" aria-hidden="true"><span>대표 이미지</span></div>
       <div class="p-preview-body"><p class="p-cat">${esc(d.category)}</p><h4 data-preview-title data-src="${esc(d.titleSrc || "")}">${esc(d.title)}</h4><p class="p-desc" data-src="${esc(d.descSrc || "")}">${esc(d.desc)}</p>

@@ -176,6 +176,48 @@ class R02AdapterTests(unittest.TestCase):
             row = conn.execute("SELECT selection FROM works WHERE work_id=%s", (work_id,)).fetchone()
         self.assertEqual(row["selection"]["goals"][0]["prep"]["prepared"]["packages"][0]["minutes_per_session"], bad)
 
+    def test_mock_title_character_rejected_during_preparation_and_correctable(self):
+        works = self.works(PreparationProvider(contract.catalog(), NoModel()))
+        work_id, goal = self.create(works)
+        values = copy.deepcopy(self.values)
+        values["title"] = "처음 시작하는 합성 보컬 레슨!"
+        goal = self.answer(works, work_id, goal, values)
+        self.assertFalse(goal["review"]["ready"])
+        self.assertNotIn("basis", goal["review"])
+        self.assertIn({"code": "invalid", "field_path": "/title", "field_key": "lesson.title",
+                       "blocking": True, "gate": "INFORMATION"}, goal["issues"])
+        self.check("WorkView", works.get_work(self.owner, work_id))
+        receipt, _ = works.accept_work(self.owner, work_id, {
+            "expected_selection_change_no": 2, "request_key": self.key(), "goals": [approve(goal)]})
+        self.assertEqual(receipt["accepted_goal_ids"], [])
+        self.assertEqual(receipt["not_accepted"][0]["reason_code"], "NOT_READY")
+        with self.store.transaction() as conn:
+            row = conn.execute("SELECT accepted_inputs,current_state,selection FROM works WHERE work_id=%s",
+                               (work_id,)).fetchone()
+            self.assertFalse(row["accepted_inputs"])
+            self.assertFalse(row["current_state"])
+            self.assertEqual(row["selection"]["goals"][0]["prep"]["prepared"]["title"], values["title"])
+        # Colon is allowed by the current fixture, not asserted to be allowed LIVE.
+        goal = self.answer(works, work_id, goal, {"title": "처음 시작하는 합성 1:1 보컬 레슨"}, expected=2)
+        self.assertTrue(goal["review"]["ready"], goal["issues"])
+        self.assertIn("basis", goal["review"])
+
+    def test_previously_ready_invalid_mock_title_cannot_be_accepted(self):
+        works = self.works(PreparationProvider(contract.catalog(), NoModel()))
+        work_id, goal = self.create(works)
+        values = copy.deepcopy(self.values)
+        values["title"] = "처음 시작하는 합성 보컬 레슨!"
+        with patch("lesson_registration.app.r02_adapter.has_invalid_kmong_mock_title", return_value=False):
+            goal = self.answer(works, work_id, goal, values)
+        self.assertTrue(goal["review"]["ready"])
+        basis = goal["review"]["basis"]
+        receipt, _ = works.accept_work(self.owner, work_id, {
+            "expected_selection_change_no": 2, "request_key": self.key(),
+            "goals": [approve(goal, approve_information=True, review_info_digest=basis["info_digest"],
+                              prep_token=basis["prep_token"])]})
+        self.assertEqual(receipt["accepted_goal_ids"], [])
+        self.assertEqual(receipt["not_accepted"][0]["reason_code"], "NOT_READY")
+
     def test_unconfirmed_image_rights_block_acceptance_until_reprepared(self):
         works = self.works(PreparationProvider(contract.catalog(), NoModel()))
         work_id, goal = self.create(works)

@@ -129,3 +129,24 @@ test("진행 방식·모집 형태·카테고리가 입력과 다르면 각각 �
   assert.deepEqual(m.diffs.map((x) => [x.path, x.input, x.server]), [["/delivery", "온라인(화상)", "오프라인"], ["/recruitment", "개인 레슨", "그룹 교육"], ["/category_path", "레슨·실무교육 > 음악 > 보컬(모의)", "MUSIC/VOCAL"]]);
   assert.equal(previewOf(st, m).place, "오프라인");
 });
+
+// IV-IMPLEMENTATION-20261207-CODEX-20261208-09DC8D6 F01: the approval details must not truncate applied text.
+test("승인 상세는 319자 설명 전문과 서버 요금제 세부값을 표시하고 기간을 추정하지 않는다", () => {
+  const ending = "합성검증끝문장";
+  const description = "가".repeat(319 - ending.length) + ending;
+  const values = [
+    planned("lesson.description", "/description", description),
+    planned("platform.packages", "/packages", [
+      { ...pkg("STANDARD", "기본", 230000, 75), description: "고유 요금제 설명 <확인>", work_days: 14, revision_count: 3 },
+      { ...pkg("DELUXE", "집중", 320000, 120), work_days: 21, revision_count: 0 },
+    ]),
+  ];
+  const html = reviewValuesHTML(reviewModel({ review: { values }, st: null }));
+  assert.ok(html.includes(description));
+  assert.match(html, /고유 요금제 설명 &lt;확인&gt;/);
+  for (const expected of ["230,000원", "VAT 포함", "75분", "4회", "작업일: 14", "수정 횟수: 3", "수정 횟수: 0", "기간 단위: 서버 검토값 미제공"]) {
+    assert.ok(html.includes(expected), expected);
+  }
+  assert.ok(html.indexOf("요금제: STANDARD") < html.indexOf("요금제: DELUXE"));
+  assert.doesNotMatch(html, /월 4회|<확인>/);
+});

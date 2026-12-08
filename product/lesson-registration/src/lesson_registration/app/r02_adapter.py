@@ -17,6 +17,7 @@ R03 builds R02's PrepareInput from what it owns and maps R02's result back; it n
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
+import re
 
 from contracts.interfaces import PortFailure
 
@@ -44,6 +45,21 @@ def has_unconfirmed_kmong_image_rights(intent, prepared):
     images = (prepared or {}).get("main_images")
     return isinstance(images, list) and any(
         not isinstance(image, dict) or image.get("rights_confirmed") is not True for image in images)
+
+
+# Mirror the explicitly MOCK-only rule in fixtures/platforms/kmong/mock_kmong.py.
+# The real platform's title character rule is unverified. Do not promote this to LIVE.
+_KMONG_MOCK_TITLE_CHARS = re.compile(r"^[0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ +\-#/.():]+$")
+
+
+def has_invalid_kmong_mock_title(intent, prepared, environment):
+    """Reject the deterministic fixture character violation before acceptance."""
+    if environment != "MOCK" or (intent.get("platform_id"), intent.get("operation"), intent.get("goal_key")) != (
+            "PL01", "REGISTER", "kmong.product"):
+        return False
+    title = (prepared or {}).get("title")
+    return isinstance(title, str) and bool(title) and not bool(
+        _KMONG_MOCK_TITLE_CHARS.match(title.replace("\r\n", "\n")))
 
 
 def _review_packages(packages):
@@ -150,6 +166,11 @@ class R02PreparationAdapter:
                 and (issue["field_path"] == "/main_images" or issue["field_path"].startswith("/main_images/"))
                 for issue in issues):
             issues.append({"code": "rights_unknown", "field_path": "/main_images",
+                           "blocking": True, "gate": "INFORMATION"})
+        if profile["ref"]["version"] == "mock.v2" and has_invalid_kmong_mock_title(
+                intent, result["values"], "MOCK") and not any(
+                    i["blocking"] and i.get("field_path") == "/title" for i in issues):
+            issues.append({"code": "invalid", "field_path": "/title", "field_key": "lesson.title",
                            "blocking": True, "gate": "INFORMATION"})
         ready = bool(result["ready"]) and not any(i["blocking"] for i in issues)
         review = {"information_required": rule["information_required"], "scope_approval_required": True,
