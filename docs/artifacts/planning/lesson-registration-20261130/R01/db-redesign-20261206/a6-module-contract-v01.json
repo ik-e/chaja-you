@@ -1,0 +1,4342 @@
+{
+  "id": "R01-A6-MODULE-CONTRACT-20261208-01",
+  "date": "2026-12-08",
+  "status": "A6_WORKING_DIRECTION_DETAILED_CONTRACT_CANDIDATE_NOT_TEAM_BASELINE",
+  "authority": "R01 요청 '그럼 A6 설계로 각 모듈에 대한 계약까지 표현해봐': A6를 독립 브랜치 후속 설계 기준으로 사용. 세부 소유/하위 책임/타입/연결은 작성자 제안, 물리 모듈·DB/API·코드·main·팀 공통 채택·실제 외부 실행 별도.",
+  "sources": {
+    "blobs": {
+      "module-decomposition-comparison-v01.json": "096581aec4f1257ca5a97c27ff0469dda9e9e258",
+      "system-action-contract-v01.json": "307ddd17d6042d2f012085cead7c9c7add21c8f8",
+      "all-request-implementation-contract-v01.json": "ccdff54add335958ecb8c3e78ba5ca075101c48d",
+      "external-auth-execution-policy-v01.json": "08d105e63df5c47d010ba52584c23cb1ce506b8a",
+      "recursive-module-contract-v01.json": "aa0269477b9990d03fd33767d577685ea0fdd677",
+      "value-implementation-contract-v01.json": "bc5fa44303ea5c5956298eae48245615a25853eb"
+    },
+    "implementation_snapshot": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38"
+  },
+  "model": {
+    "formula": "F_M(X,S,E_obs) -> (Y,S') as a relation for uncertain/concurrent/external events",
+    "composition": "R composes I/L/T/P/F when applicable. Read dependencies through owner contracts. Every concrete write/side effect has an owning boundary and authorization; R1/R2 no canonical state. Child effect <= delegated scope ∩ actual valid authority ∩ owner/domain constraints ∩ actual support/safety. Logical interaction is not import topology. No separate safety/error module.",
+    "types": "semantic field names; '?' is conditional; exact types/enums/requiredness/cardinality/DB representation remain open; scope and frame constraints, not executable schema.",
+    "effects": "domain goal effects vs authorized support effects distinct. External true state outside system. No automatic monitoring or external retry; AE HOLD preserved. Records and work object separate; preserve REQUEST/APPROVAL/START/END meaning."
+  },
+  "parents": [
+    {
+      "id": "R",
+      "title": "전체 서비스 요청 조합",
+      "input": "정확 요청/사용자 결정·내외부 사건 및 관찰, 각 하위 결과",
+      "state": "독립 도메인 정본 없음. 하위 상태 및 실행 중 일시 문맥 합성.",
+      "output": "정확 요청별 수락/진행/결과·영향·필요 대응",
+      "scope": "호출자 권한/목표의 교집합만 위임. 적절성 합성. W19/W38의 영향/정리 조합은 각 소유자에 위임. W06/W49도 실제 사실의 소유자가 확인; R은 종합. W53 정상 거절·대기 구분.",
+      "children": [
+        "요청별 handler / Q 조합 함수",
+        "공통 해석·결과 합성·전달"
+      ],
+      "code_candidates": [
+        "B01",
+        "B02",
+        "B23",
+        "B35"
+      ],
+      "limits": "HTTP/UI와 R의 논리 책임은 동일하지 않음. R을 범용 정책 저장소·중앙 만능 처리기로 만들지 않음.",
+      "role": "ROOT_COMPOSITION",
+      "child_ids": [
+        "R1",
+        "R2"
+      ],
+      "action_refs": [
+        "W01",
+        "W04",
+        "W06",
+        "W08",
+        "W19",
+        "W38",
+        "W49",
+        "W53"
+      ],
+      "owned_state_refs": []
+    },
+    {
+      "id": "I",
+      "title": "주체·인증·권한 관리",
+      "input": "주체·계정·대상·행동·제공자 인증 근거·정확 결정/종료 사건",
+      "state": "계정/연결·자체 세션·외부 인증 접근의 제한 참조·권한 조건/결정·유효성 및 차단/폐기 근거",
+      "output": "검증 주체·정확 범위의 권한 및 접근 문맥·계정 변경/종료 결과",
+      "scope": "누구/무엇에 어떤 자격과 권한이 있는지. 타인 정보/원문 비밀 금지. 별도 권한 종류 및 실제 접근/변경/보존 독립. AE HOLD.",
+      "children": [
+        "계정·설정·외부 계정 연결",
+        "자체 Google 인증/세션",
+        "외부 인증 수명·접근 참조",
+        "권한 조건·승인·유효성"
+      ],
+      "code_candidates": [
+        "B02",
+        "B06",
+        "B07",
+        "B10",
+        "B11",
+        "B24",
+        "B34"
+      ],
+      "limits": "현재 PgAuth/RemoteRuntime과 개발 owner는 부분 대응; Google SSO/AE 독립 권한은 D01~03/D05. I는 모든 요청의 사업상 적절성 판단자가 아님. 원격/로컬 실행과 비밀 저장 격리 필요.",
+      "role": "RESPONSIBILITY",
+      "child_ids": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ],
+      "action_refs": [
+        "W02",
+        "W09",
+        "W10",
+        "W11",
+        "W12",
+        "W13",
+        "W14",
+        "W15",
+        "W16",
+        "W17",
+        "W18",
+        "W20",
+        "W21",
+        "W31",
+        "W32",
+        "W33",
+        "W34",
+        "W35",
+        "W36",
+        "W37",
+        "W54",
+        "W55"
+      ],
+      "owned_state_refs": [
+        "I.account",
+        "I.session",
+        "I.access",
+        "I.grant"
+      ]
+    },
+    {
+      "id": "L",
+      "title": "레슨 관리",
+      "input": "정확 레슨·자료·행동·저장본·변경 기준·확인된 외부 사실·접근 범위",
+      "state": "레슨 정보/자료·편집/최신/반영본·외부 등록물 연결",
+      "output": "저장/조회/연결/종료 결과·정확 가져오기 후보·허용 반영",
+      "scope": "정확 본/관계만 변경. 편집·최신·반영 독립. 외부 실제 쓰기 없음. 불명으로 기존 확인 사실 덮지 않음.",
+      "children": [
+        "레슨 정보·3본·자료",
+        "외부 등록물 관계",
+        "정보 가져오기 후보"
+      ],
+      "code_candidates": [
+        "B25",
+        "B26",
+        "B27",
+        "B28",
+        "B29",
+        "B30",
+        "B22"
+      ],
+      "limits": "기존 PgLessons/PgRetire/PgResult 일부 재사용 후보. 현재 저장 구조/필드 보존 의무 아님.",
+      "role": "RESPONSIBILITY",
+      "child_ids": [
+        "L1",
+        "L2",
+        "L3"
+      ],
+      "action_refs": [
+        "W22",
+        "W23",
+        "W24",
+        "W26",
+        "W27",
+        "W28",
+        "W29",
+        "W46"
+      ],
+      "owned_state_refs": [
+        "L.content",
+        "L.binding",
+        "L.applied"
+      ]
+    },
+    {
+      "id": "T",
+      "title": "작업·처리 근거 관리",
+      "input": "정확 요청 목표·허용 범위·준비 값·수락 근거·시도/관측·현재 처리 상태",
+      "state": "필요한 요청 receipt·업무 목표/수락·frozen inputs·claim/attempt·효과 판정·기록",
+      "output": "수락·실행 제어·진행/종료·목표별/전체 결과와 근거·후속 허용 판단",
+      "scope": "수락≠시도≠효과, 미확인 동일 효과 반복 금지, 자동 외부 재시도 0. 같은 명령/내용과 새 효과 분리. 판정과 반영 별도. 작업 객체는 장기/외부 효과/복구가 필요한 경우에 한함; 모든 조회에 work 생성 강제 금지.",
+      "children": [
+        "명령 멱등 정책·receipt 조회",
+        "업무 수락·실행 제어",
+        "목표 효과 판단·집계",
+        "운영 기록 및 후속 요청 안전"
+      ],
+      "code_candidates": [
+        "B05",
+        "B08",
+        "B09",
+        "B10",
+        "B18",
+        "B20",
+        "B21",
+        "B22",
+        "B31",
+        "B33"
+      ],
+      "limits": "기존 PgWorks/PgExecution/PgWorker/PgResult 등. W43은 실제 I/P/L 확인 결과 합성, T에 권한/플랫폼 규칙 중복 저장 금지. 내부 동작 결과는 각 상태 소유자가 검증.",
+      "role": "RESPONSIBILITY",
+      "child_ids": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "action_refs": [
+        "W03",
+        "W05",
+        "W07",
+        "W43",
+        "W45",
+        "W47",
+        "W48",
+        "W50"
+      ],
+      "owned_state_refs": [
+        "T.command",
+        "T.goal",
+        "T.attempt",
+        "T.verdict",
+        "T.record"
+      ]
+    },
+    {
+      "id": "P",
+      "title": "외부 플랫폼 연동",
+      "input": "정확 플랫폼·목표·대상·레슨 데이터·접근 참조·승인 범위/고정 값·시도 식별",
+      "state": "지원 근거·플랫폼 규칙·준비 후보·플랫폼 관측 및 실행기 자원 문맥",
+      "output": "지원 조건·변환/검증·외부 시도 및 관측값/출처/시점/귀속·정리 근거",
+      "scope": "플랫폼별 허용 동작·정확 계정/대상·권한·승인값만 사용. 조회≠쓰기. 접수/승인/공개 분리. 불명/중복/불일치 의미 손실 금지. 외부 실제 상태의 정본 소유 아님.",
+      "children": [
+        "공통 준비·실행·관측 포트",
+        "플랫폼별 규칙·어댑터(7개 목표)",
+        "로컬/원격 실행 환경 포트",
+        "플랫폼별 인증·관측 방법(비밀 수명 I와 분리)"
+      ],
+      "code_candidates": [
+        "B03",
+        "B04",
+        "B11",
+        "B12",
+        "B13",
+        "B14",
+        "B15",
+        "B16",
+        "B17",
+        "B19",
+        "B24",
+        "B32"
+      ],
+      "limits": "CapabilityCatalog/R02PreparationAdapter/KmongRegistrationExecutor/RemoteRuntime 일부 확인. 실제 지원 확대/AI 호출/7개 플랫폼 실행 미입증. 플랫폼 ID PL02 충돌 정합화 필요.",
+      "role": "RESPONSIBILITY",
+      "child_ids": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "action_refs": [
+        "W25",
+        "W30",
+        "W39",
+        "W40",
+        "W41",
+        "W42",
+        "W44"
+      ],
+      "owned_state_refs": [
+        "P.rules",
+        "P.prepared",
+        "P.context",
+        "P.runtime"
+      ]
+    },
+    {
+      "id": "F",
+      "title": "의견 접수(조건부 지원 책임)",
+      "input": "허용 의견·관련 대상/자료·요청 식별",
+      "state": "허용 의견·접수 근거",
+      "output": "접수/기존 접수·거부·불명",
+      "scope": "민감정보 자동 첨부 금지. 해결/응답 보장 아님.",
+      "children": [
+        "의견 검증·접수"
+      ],
+      "code_candidates": [],
+      "limits": "Q39 유지 및 필요성 확인 전 상위 핵심 모듈로 채택하지 않음. 미확인 D08.",
+      "role": "CONDITIONAL_SUPPORT",
+      "child_ids": [],
+      "action_refs": [
+        "W51",
+        "W52"
+      ],
+      "owned_state_refs": [
+        "F.feedback"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "I.account",
+      "owner": "I1",
+      "data": "내부 계정·Google 식별자 대응·설정·외부 계정 연결",
+      "valid": "정확 주체에 유일 대응. 계정 연결≠외부 계정 생성, 외부 등록물 연결은 L2.",
+      "previous_state_refs": [
+        "S02"
+      ],
+      "persistence": "UNDECIDED_LOGICAL_STATE_NOT_DB_SCHEMA"
+    },
+    {
+      "id": "I.session",
+      "owner": "I2",
+      "data": "자체 로그인 및 직접 인증 시도 문맥",
+      "valid": "검증 제공자 식별자·현재 주체·유효기간 일치. 로그인 종료와 외부 인증 독립.",
+      "previous_state_refs": [
+        "S02"
+      ],
+      "persistence": "UNDECIDED_LOGICAL_STATE_NOT_DB_SCHEMA"
+    },
+    {
+      "id": "I.access",
+      "owner": "I3",
+      "data": "외부 인증의 제한 접근 참조·실제 인증 확인·유효성·보존/전달/차단/폐기 결과",
+      "valid": "비밀 원문 별도 격리. 접근 차단과 실제 폐기/외부 철회 구별. 승인 보존본 보호.",
+      "previous_state_refs": [
+        "S04",
+        "S08"
+      ],
+      "persistence": "UNDECIDED_LOGICAL_STATE_NOT_DB_SCHEMA"
+    },
+    {
+      "id": "I.grant",
+      "owner": "I4",
+      "data": "종류별 제시 조건·결정·현재 유효 범위·종료 근거",
+      "valid": "접근/보존/전달/변경 독립. 조건/주체/대상/목적/환경/기간 일치. 이전 결정 변조 금지.",
+      "previous_state_refs": [
+        "S05"
+      ],
+      "persistence": "UNDECIDED_LOGICAL_STATE_NOT_DB_SCHEMA"
+    },
+    {
+      "id": "L.content",
+      "owner": "L1",
+      "data": "레슨 ID·소유 관계·자료·편집본·최신본·관리 상태",
+      "valid": "DRAFT/LATEST 독립. 첨부자료 레슨 소속. 삭제는 논리 종료 우선, 보존·정리 조건 별도.",
+      "previous_state_refs": [
+        "S03"
+      ],
+      "persistence": "UNDECIDED_LOGICAL_STATE_NOT_DB_SCHEMA"
+    },
+    {
+      "id": "L.binding",
+      "owner": "L2",
+      "data": "레슨과 외부 등록물의 관리 관계",
+      "valid": "정확 플랫폼·외부 계정·대상 귀속. 관계 해제≠외부 삭제.",
+      "previous_state_refs": [
+        "S03"
+      ],
+      "persistence": "UNDECIDED_LOGICAL_STATE_NOT_DB_SCHEMA"
+    },
+    {
+      "id": "L.applied",
+      "owner": "L2",
+      "data": "대상별 확인된 반영 사실·근거·시점",
+      "valid": "확인된 변화만 반영. 기존 확인 사실을 불명으로 덮지 않음. 실시간 외부 정본 아님.",
+      "previous_state_refs": [
+        "S03"
+      ],
+      "persistence": "UNDECIDED_LOGICAL_STATE_NOT_DB_SCHEMA"
+    },
+    {
+      "id": "T.command",
+      "owner": "T1",
+      "data": "요청 식별·정규화 의미·필요 명령 receipt/경합 근거",
+      "valid": "동일 범위/키/의미→기존 결과; 동일 키 다른 의미→충돌. receipt와 도메인 효과 원자성 요구. 모든 요청에 영속 작업 객체를 강제하지 않음.",
+      "previous_state_refs": [
+        "S01"
+      ],
+      "persistence": "UNDECIDED_LOGICAL_STATE_NOT_DB_SCHEMA"
+    },
+    {
+      "id": "T.goal",
+      "owner": "T2",
+      "data": "필요 업무 목표·수락 여부·고정 입력·진행 및 실행 제어",
+      "valid": "수락·시작·시도·효과 분리. 무권한 또는 불명 동일 효과 실행 금지.",
+      "previous_state_refs": [
+        "S01"
+      ],
+      "persistence": "UNDECIDED_LOGICAL_STATE_NOT_DB_SCHEMA"
+    },
+    {
+      "id": "T.attempt",
+      "owner": "T2",
+      "data": "실행 시도 식별·claim/효과 진입 통제·실행 보고",
+      "valid": "시도별 정확 귀속. claim≠실제 전달. 철회/종료 이후 신규 효과 차단, 이미 전달 효과는 불명 가능.",
+      "previous_state_refs": [
+        "S01",
+        "S07",
+        "S08"
+      ],
+      "persistence": "UNDECIDED_LOGICAL_STATE_NOT_DB_SCHEMA"
+    },
+    {
+      "id": "T.verdict",
+      "owner": "T3",
+      "data": "시도에 귀속된 정규 관측 증거·목표 판정·개별/집계 결과",
+      "valid": "관측 의미 보존. 정확 시도·목표·대상 일치. 접수/승인/공개 구분. 결과 조회와 재관측 구분.",
+      "previous_state_refs": [
+        "S07",
+        "S01"
+      ],
+      "persistence": "UNDECIDED_LOGICAL_STATE_NOT_DB_SCHEMA"
+    },
+    {
+      "id": "T.record",
+      "owner": "T4",
+      "data": "필요 REQUEST/APPROVAL/START/END 사건·실제 결과/영향·참조",
+      "valid": "실제 발생/확인 사실에 근거. 기록과 실제 실행 제어 및 결과 제공 구별. 보존/파기 상세 미결.",
+      "previous_state_refs": [
+        "S09",
+        "S08"
+      ],
+      "persistence": "UNDECIDED_LOGICAL_STATE_NOT_DB_SCHEMA"
+    },
+    {
+      "id": "P.rules",
+      "owner": "P1",
+      "data": "플랫폼 식별·지원/제약·규칙/관측 의미의 출처와 확인 시점",
+      "valid": "실제 지원과 MOCK/미확인/HOLD 구별. PL02 ID 충돌 해결 전 매핑 추정 금지.",
+      "previous_state_refs": [
+        "S06"
+      ],
+      "persistence": "UNDECIDED_LOGICAL_STATE_NOT_DB_SCHEMA"
+    },
+    {
+      "id": "P.prepared",
+      "owner": "P2",
+      "data": "정확 목표별 준비 후보·적용값·검증/보완 근거",
+      "valid": "준비 후보≠T의 수락 후 고정 입력. 원본·외부 변경 없음. AI 추정과 확인 사실 분리.",
+      "previous_state_refs": [
+        "S06"
+      ],
+      "persistence": "UNDECIDED_LOGICAL_STATE_NOT_DB_SCHEMA"
+    },
+    {
+      "id": "P.context",
+      "owner": "P3",
+      "data": "플랫폼별 일시 동작 문맥·원시 외부 관측",
+      "valid": "외부 실제 상태의 정본 아님. 정확 대상·값·시점·출처·시도 귀속 포함. 필요한 정규 증거는 T3에 전달.",
+      "previous_state_refs": [
+        "S07"
+      ],
+      "persistence": "UNDECIDED_LOGICAL_STATE_NOT_DB_SCHEMA"
+    },
+    {
+      "id": "P.runtime",
+      "owner": "P4",
+      "data": "실행기 자원·환경 조건·격리/차단/정리 실제 관측",
+      "valid": "I3의 접근/비밀 수명 권위와 분리. 실제 자원 격리와 폐기, 오프라인 불명 구분.",
+      "previous_state_refs": [
+        "S04",
+        "S08"
+      ],
+      "persistence": "UNDECIDED_LOGICAL_STATE_NOT_DB_SCHEMA"
+    },
+    {
+      "id": "F.feedback",
+      "owner": "F",
+      "data": "허용 의견·접수 내용·관련 근거",
+      "valid": "Q39 유지 중. 민감정보 자동 첨부 금지, 보존/첨부/비로그인 미결.",
+      "previous_state_refs": [
+        "S10"
+      ],
+      "persistence": "UNDECIDED_LOGICAL_STATE_NOT_DB_SCHEMA"
+    }
+  ],
+  "subcontracts": [
+    {
+      "id": "R1",
+      "parent": "R",
+      "title": "요청 해석·수락 조합·결과 전달",
+      "action_refs": [
+        "W01",
+        "W04",
+        "W08",
+        "W53"
+      ],
+      "owned_state_refs": [],
+      "input_types": [
+        "Request",
+        "SubjectContext",
+        "Result"
+      ],
+      "output_types": [
+        "Request",
+        "Admission",
+        "Result"
+      ],
+      "preconditions": "요청의 정확 대상·행동·범위·의도 보존; 수락 조건은 각 소유자 검증을 조합; 미수락·대기·거절을 실행 실패로 표시 금지.",
+      "allowed_effect_and_frame": "도메인 정본 변경 없음. 필요한 수신/제공 사건은 T4에 전달. 전달 실패로 성공 효과 취소 금지.",
+      "non_nominal_output": "형식 불가→거부/보완; 조건 부족→대기/거절; 수신·전달 불명→정확 확인, 완료 단정 금지.",
+      "code_candidates": [
+        "B01",
+        "B02",
+        "B23",
+        "B35"
+      ],
+      "kind": "INTERNAL_RESPONSIBILITY_NOT_MANDATORY_PHYSICAL_MODULE"
+    },
+    {
+      "id": "R2",
+      "parent": "R",
+      "title": "영향·결과·안전 조합",
+      "action_refs": [
+        "W06",
+        "W19",
+        "W38",
+        "W49"
+      ],
+      "owned_state_refs": [],
+      "input_types": [
+        "Request",
+        "Impact",
+        "Result",
+        "Observation",
+        "EffectVerdict"
+      ],
+      "output_types": [
+        "Impact",
+        "Result"
+      ],
+      "preconditions": "소유자가 실제 확인·차단·정리 수행; 다른 모듈 사실 임의 판정/변경 금지. 종료·정리·실제 파기 및 확인 불명 구분.",
+      "allowed_effect_and_frame": "독립 안전 정본 없음. 정확 영향만 위임; 필요한 결과 근거 T4 기록.",
+      "non_nominal_output": "부분/불명→그 범위 명시; 불명 동일 외부 효과 재실행 금지; 무관 대상 보호.",
+      "code_candidates": [
+        "B24",
+        "B29",
+        "B21",
+        "B22",
+        "B23"
+      ],
+      "kind": "INTERNAL_RESPONSIBILITY_NOT_MANDATORY_PHYSICAL_MODULE"
+    },
+    {
+      "id": "I1",
+      "parent": "I",
+      "title": "계정·외부 계정 관계 관리",
+      "action_refs": [
+        "W10",
+        "W11",
+        "W12",
+        "W16",
+        "W17",
+        "W18",
+        "W20",
+        "W21"
+      ],
+      "owned_state_refs": [
+        "I.account"
+      ],
+      "input_types": [
+        "Request",
+        "IdentityEvidence",
+        "GrantDecision",
+        "Impact"
+      ],
+      "output_types": [
+        "SubjectContext",
+        "AccountView",
+        "Result"
+      ],
+      "preconditions": "검증 주체·정확 소유 및 이용 조건·연결 근거·충돌 확인. 계정 삭제는 재인증·영향 확인 필요.",
+      "allowed_effect_and_frame": "I.account의 지정 계정/설정/연결만; 다른 계정 및 외부 객체 변경 없음. 논리 종료와 실제 파기 별도.",
+      "non_nominal_output": "미등록/이용 불가/충돌/불명 구분. 종료 영향 미확인 시 신규 접근 차단 및 근거 보호.",
+      "code_candidates": [
+        "B02",
+        "B06",
+        "B34"
+      ],
+      "kind": "INTERNAL_RESPONSIBILITY_NOT_MANDATORY_PHYSICAL_MODULE"
+    },
+    {
+      "id": "I2",
+      "parent": "I",
+      "title": "자체 인증·세션",
+      "action_refs": [
+        "W09",
+        "W13",
+        "W14",
+        "W15",
+        "W54"
+      ],
+      "owned_state_refs": [
+        "I.session"
+      ],
+      "input_types": [
+        "Request",
+        "IdentityEvidence",
+        "AccountView"
+      ],
+      "output_types": [
+        "SubjectContext",
+        "IdentityEvidence",
+        "Result"
+      ],
+      "preconditions": "제공자·시도·목적·식별자 검증; 직접 인증 사용자 수행; 재인증은 동일 기존 주체.",
+      "allowed_effect_and_frame": "자체 인증 시도/세션 발급·종료만. 계정 생성/연결 I1에 위임; 외부 인증과 독립.",
+      "non_nominal_output": "콜백 불일치→거부; 인증 거절/취소/불명·계정 이용 불가 구별; 세션 미발급을 성공 처리 금지.",
+      "code_candidates": [
+        "B02"
+      ],
+      "kind": "INTERNAL_RESPONSIBILITY_NOT_MANDATORY_PHYSICAL_MODULE"
+    },
+    {
+      "id": "I3",
+      "parent": "I",
+      "title": "외부 인증 수명·접근 관리",
+      "action_refs": [
+        "W31",
+        "W32",
+        "W35",
+        "W36",
+        "W37"
+      ],
+      "owned_state_refs": [
+        "I.access"
+      ],
+      "input_types": [
+        "SubjectContext",
+        "GrantDecision",
+        "GrantScope",
+        "RuntimeContext",
+        "IdentityEvidence"
+      ],
+      "output_types": [
+        "AccessRef",
+        "IdentityEvidence",
+        "Result"
+      ],
+      "preconditions": "정확 환경·외부 계정·실제 인증 및 권한; 별도 접근/보존/전달 승인, 실제 지원 및 안전. 신규 경로 HOLD.",
+      "allowed_effect_and_frame": "접근 참조·인증 수명·승인된 보존/전달·차단 관측만. P4에 실제 환경 처리 위임. 비밀 원문 서비스 데이터/로그/UI에 노출 금지.",
+      "non_nominal_output": "권한/안전 상실→즉시 신규 효과 진입 차단, 실제 결과 확인. 오프라인/폐기 불명 명시; 무관 및 유효 보존본 유지.",
+      "code_candidates": [
+        "B06",
+        "B10",
+        "B11",
+        "B24",
+        "B34"
+      ],
+      "kind": "INTERNAL_RESPONSIBILITY_NOT_MANDATORY_PHYSICAL_MODULE"
+    },
+    {
+      "id": "I4",
+      "parent": "I",
+      "title": "권한 조건·결정·유효성",
+      "action_refs": [
+        "W02",
+        "W33",
+        "W34",
+        "W55"
+      ],
+      "owned_state_refs": [
+        "I.grant"
+      ],
+      "input_types": [
+        "Request",
+        "SubjectContext",
+        "GrantScope",
+        "GrantDecision",
+        "Prepared"
+      ],
+      "output_types": [
+        "GrantScope",
+        "GrantDecision",
+        "Result"
+      ],
+      "preconditions": "정확 주체/대상/행동/목적/환경/기간 및 제시 조건 일치. W02 주체 확인은 I1/I2 계약 이용. 조건 변경 시 새 결정 필요.",
+      "allowed_effect_and_frame": "정확 제시·결정·유효 범위·종료만 관리. 과거 결정 불변. 실제 접근·보존·외부 변경·수락은 별도.",
+      "non_nominal_output": "미결/거절/만료/철회/불명 구분. 영향 효과 차단 위임; 승인 없거나 불명일 때 권한 부여 금지.",
+      "code_candidates": [
+        "B06",
+        "B07",
+        "B08",
+        "B10",
+        "B34"
+      ],
+      "kind": "INTERNAL_RESPONSIBILITY_NOT_MANDATORY_PHYSICAL_MODULE"
+    },
+    {
+      "id": "L1",
+      "parent": "L",
+      "title": "레슨 정보·자료·저장본 관리",
+      "action_refs": [
+        "W22",
+        "W23",
+        "W24",
+        "W28"
+      ],
+      "owned_state_refs": [
+        "L.content"
+      ],
+      "input_types": [
+        "Request",
+        "SubjectContext",
+        "LessonData",
+        "Impact"
+      ],
+      "output_types": [
+        "LessonData",
+        "Result"
+      ],
+      "preconditions": "정확 소유·자료 권리·저장 종류·기준/경합·검증; 임시/확정 조건 구별. W24의 APPLIED 조회는 L2에 위임. W28 레슨 전체 종료는 L2/T/I/P 영향 확인.",
+      "allowed_effect_and_frame": "지정 DRAFT/LATEST 및 자료/관리 상태만 변경. 편집본 제거 시 다른 본 유지. APPLIED/연결 변경 L2 계약으로만; 외부 쓰기 없음.",
+      "non_nominal_output": "기준 충돌·자료 부족→보완/거부; 응답/커밋 불명→정확 명령 결과 확인. 레슨 종료는 실제 파기/외부 삭제 아님.",
+      "code_candidates": [
+        "B25",
+        "B26",
+        "B27",
+        "B28",
+        "B29",
+        "B31"
+      ],
+      "kind": "INTERNAL_RESPONSIBILITY_NOT_MANDATORY_PHYSICAL_MODULE"
+    },
+    {
+      "id": "L2",
+      "parent": "L",
+      "title": "외부 등록 관계·확인된 반영 관리",
+      "action_refs": [
+        "W26",
+        "W27",
+        "W46"
+      ],
+      "owned_state_refs": [
+        "L.binding",
+        "L.applied"
+      ],
+      "input_types": [
+        "Request",
+        "SubjectContext",
+        "TargetRef",
+        "Observation",
+        "EffectVerdict",
+        "Impact"
+      ],
+      "output_types": [
+        "TargetRef",
+        "LessonData",
+        "Result"
+      ],
+      "preconditions": "정확 소유·외부 계정/대상·연결 기준; 확인된 근거와 판정 및 시도 귀속 일치. 연결 해제/재연결의 영향 확인.",
+      "allowed_effect_and_frame": "정확 관계 및 확인된 APPLIED 범위만. 불명·실패로 기존 확인 사실 덮지 않음. 외부 객체 자체 변경 없음.",
+      "non_nominal_output": "불일치/중복/경합/불명→변경 차단 또는 확인 범위만 반영. 자동 교체·보존 상세 미결.",
+      "code_candidates": [
+        "B19",
+        "B22",
+        "B29",
+        "B30"
+      ],
+      "kind": "INTERNAL_RESPONSIBILITY_NOT_MANDATORY_PHYSICAL_MODULE"
+    },
+    {
+      "id": "L3",
+      "parent": "L",
+      "title": "정보 가져오기 후보",
+      "action_refs": [
+        "W29"
+      ],
+      "owned_state_refs": [],
+      "input_types": [
+        "Request",
+        "SubjectContext",
+        "LessonData",
+        "Observation"
+      ],
+      "output_types": [
+        "ImportCandidate",
+        "Result"
+      ],
+      "preconditions": "허용 출처·필드·자료 권리 및 확인된 출처. 내부 L1/L2 조회 또는 P3의 제한 읽기 계약 이용.",
+      "allowed_effect_and_frame": "정본 쓰기 없음. 출처 표시된 후보만 반환. 저장은 별도 요청.",
+      "non_nominal_output": "누락/부분/관측 불명 표시. AI나 외부 값 추정을 확인된 사실로 승격하지 않음.",
+      "code_candidates": [
+        "B25",
+        "B30",
+        "B04"
+      ],
+      "kind": "INTERNAL_RESPONSIBILITY_NOT_MANDATORY_PHYSICAL_MODULE"
+    },
+    {
+      "id": "T1",
+      "parent": "T",
+      "title": "명령 식별·멱등·충돌",
+      "action_refs": [
+        "W03"
+      ],
+      "owned_state_refs": [
+        "T.command"
+      ],
+      "input_types": [
+        "Request",
+        "SubjectContext"
+      ],
+      "output_types": [
+        "CommandDecision",
+        "Result"
+      ],
+      "preconditions": "동일 주체·동일 요청 범위·정규화 의미·현재 기준 확인. 과거 효과 불명도 조회/확인 필요.",
+      "allowed_effect_and_frame": "필요 명령 식별 및 receipt 관리; 도메인 효과와 receipt 원자성은 해당 상태 소유자의 트랜잭션 계약. 중앙 별도 커밋 강제 아님.",
+      "non_nominal_output": "같은 키 다른 의미→충돌. reserved/미수신/만료/불명≠실패; 신규 효과 추측 금지.",
+      "code_candidates": [
+        "B05",
+        "B31"
+      ],
+      "kind": "INTERNAL_RESPONSIBILITY_NOT_MANDATORY_PHYSICAL_MODULE"
+    },
+    {
+      "id": "T2",
+      "parent": "T",
+      "title": "업무 수락·실행 제어",
+      "action_refs": [
+        "W05",
+        "W43"
+      ],
+      "owned_state_refs": [
+        "T.goal",
+        "T.attempt"
+      ],
+      "input_types": [
+        "Request",
+        "Admission",
+        "Prepared",
+        "AccessRef",
+        "GrantDecision",
+        "CommandDecision",
+        "TargetRef"
+      ],
+      "output_types": [
+        "FrozenGoal",
+        "AttemptRef",
+        "Admission",
+        "Result"
+      ],
+      "preconditions": "모든 실제 조건·정확 준비값·승인·접근·지원·이전 불명/중복 효과 검증. 수락과 실행 직전 재검증 분리.",
+      "allowed_effect_and_frame": "수락/고정 입력·실행 제어·정확 claim/attempt만 관리. 실제 외부 변경은 P3에 위임. 단순 동기 조회에 장기 work 강제 없음.",
+      "non_nominal_output": "미지원/HOLD·미결·무효/불명→수락/실행 차단; 권한 상실→새 효과 차단; 늦은 효과는 불명 보존.",
+      "code_candidates": [
+        "B08",
+        "B09",
+        "B10",
+        "B11",
+        "B18"
+      ],
+      "kind": "INTERNAL_RESPONSIBILITY_NOT_MANDATORY_PHYSICAL_MODULE"
+    },
+    {
+      "id": "T3",
+      "parent": "T",
+      "title": "관측 근거·목표 판정·집계",
+      "action_refs": [
+        "W45",
+        "W47",
+        "W48"
+      ],
+      "owned_state_refs": [
+        "T.verdict"
+      ],
+      "input_types": [
+        "Request",
+        "FrozenGoal",
+        "AttemptRef",
+        "Observation",
+        "ExecutionReport"
+      ],
+      "output_types": [
+        "EffectVerdict",
+        "Result"
+      ],
+      "preconditions": "정확 목표·시도·대상·관측 출처/시점·인과 근거 일치. 플랫폼별 완료 조건 P1/P3 제공. W48의 현재 상태는 T2/T4 조회.",
+      "allowed_effect_and_frame": "정확 귀속의 증거·판정 및 필요한 결과 집계. L2에 확인된 반영만 요청. 조회는 원래 작업을 변경하지 않음.",
+      "non_nominal_output": "관측 불가/중복/불일치/부재 의미 유지; 단순 부재≠미발생. 목표 미도달과 선행 효과 분리. 불명·부분·집계 오류 보호.",
+      "code_candidates": [
+        "B19",
+        "B20",
+        "B21",
+        "B22",
+        "B23",
+        "B33"
+      ],
+      "kind": "INTERNAL_RESPONSIBILITY_NOT_MANDATORY_PHYSICAL_MODULE"
+    },
+    {
+      "id": "T4",
+      "parent": "T",
+      "title": "운영 기록·후속 안전 판단",
+      "action_refs": [
+        "W07",
+        "W50"
+      ],
+      "owned_state_refs": [
+        "T.record"
+      ],
+      "input_types": [
+        "Request",
+        "GrantDecision",
+        "AttemptRef",
+        "EffectVerdict",
+        "Event",
+        "Impact"
+      ],
+      "output_types": [
+        "RecordRef",
+        "Result",
+        "CommandDecision"
+      ],
+      "preconditions": "실제 사건 및 정확 귀속, 필요한 기록 시점. 후속 요청은 T1/T2/T3·I/P 계약으로 기존 결과/현재 조건 확인.",
+      "allowed_effect_and_frame": "필요 사건 기록만. 종료된 업무 자동 재개 없음. 기록과 실행 제어 정본 구별. 동일 효과 재실행 허용하지 않음.",
+      "non_nominal_output": "기록 실패/불명과 업무 결과 분리. 신규 후속 요청은 해당 Q의 모든 조건 재검증; 불명/지연 효과 미배제 시 차단.",
+      "code_candidates": [
+        "B05",
+        "B18",
+        "B20",
+        "B23",
+        "B31",
+        "B33",
+        "B35"
+      ],
+      "kind": "INTERNAL_RESPONSIBILITY_NOT_MANDATORY_PHYSICAL_MODULE"
+    },
+    {
+      "id": "P1",
+      "parent": "P",
+      "title": "플랫폼 지원·규칙",
+      "action_refs": [
+        "W39"
+      ],
+      "owned_state_refs": [
+        "P.rules"
+      ],
+      "input_types": [
+        "Request",
+        "TargetRef"
+      ],
+      "output_types": [
+        "SupportInfo",
+        "Result"
+      ],
+      "preconditions": "정확 플랫폼·업무·규칙 출처/시점·지원 근거. MOCK와 실제 지원 구별.",
+      "allowed_effect_and_frame": "정당하게 검증된 지원/규칙 정보만. 지원 확인이 신규 경로 활성화·효과 권한 아님.",
+      "non_nominal_output": "미확인/미지원/HOLD 구분. 규칙 충돌·PL02 식별 불일치→판단 유보.",
+      "code_candidates": [
+        "B32"
+      ],
+      "kind": "INTERNAL_RESPONSIBILITY_NOT_MANDATORY_PHYSICAL_MODULE"
+    },
+    {
+      "id": "P2",
+      "parent": "P",
+      "title": "정보 구성·검증·준비값",
+      "action_refs": [
+        "W40",
+        "W41"
+      ],
+      "owned_state_refs": [
+        "P.prepared"
+      ],
+      "input_types": [
+        "Request",
+        "LessonData",
+        "TargetRef",
+        "SupportInfo",
+        "Observation"
+      ],
+      "output_types": [
+        "Prepared",
+        "Result"
+      ],
+      "preconditions": "정확 목표·최신본·자료·플랫폼 제약·사용자 보완 및 출처. 의미·권리·필수값 검증.",
+      "allowed_effect_and_frame": "준비 후보 및 정확 검토 정보만; 원본·외부 변경 없음. 수락 후 고정 입력은 T2. 조건 변경 시 이전 승인 재사용 금지.",
+      "non_nominal_output": "필수값/제약 충족 불가→보완; 추정·불명·실제 검증 한계 명시. 미승인 임의 변환/외부 쓰기 금지.",
+      "code_candidates": [
+        "B03",
+        "B04",
+        "B07"
+      ],
+      "kind": "INTERNAL_RESPONSIBILITY_NOT_MANDATORY_PHYSICAL_MODULE"
+    },
+    {
+      "id": "P3",
+      "parent": "P",
+      "title": "플랫폼별 실행·대상·관측",
+      "action_refs": [
+        "W25",
+        "W42",
+        "W44"
+      ],
+      "owned_state_refs": [
+        "P.context"
+      ],
+      "input_types": [
+        "Request",
+        "TargetRef",
+        "AccessRef",
+        "SupportInfo",
+        "FrozenGoal",
+        "AttemptRef",
+        "RuntimeContext"
+      ],
+      "output_types": [
+        "TargetRef",
+        "ExecutionReport",
+        "Observation",
+        "Result"
+      ],
+      "preconditions": "정확 플랫폼/계정/대상/읽기·쓰기 범위·유효 접근 및 permit. W44는 직전 검증된 수락 목표·고정 입력/시도만. 사용자 직접 인증 절차는 I3/P4 계약과 협력.",
+      "allowed_effect_and_frame": "외부 읽기 또는 승인된 특정 외부 변경만. 임시 관측 및 실행 문맥 관리; 다른 레슨/업무 정본 쓰기 금지. 목표 최종 판정은 T3.",
+      "non_nominal_output": "관측 실패≠부재, 중복/불일치/불명 구분. 선행 외부 효과와 최종 목표 구별. 자동 외부 쓰기 재시도 0.",
+      "code_candidates": [
+        "B11",
+        "B12",
+        "B13",
+        "B14",
+        "B15",
+        "B16",
+        "B17",
+        "B19"
+      ],
+      "kind": "INTERNAL_RESPONSIBILITY_NOT_MANDATORY_PHYSICAL_MODULE"
+    },
+    {
+      "id": "P4",
+      "parent": "P",
+      "title": "실행 환경·경로·자원",
+      "action_refs": [
+        "W30"
+      ],
+      "owned_state_refs": [
+        "P.runtime"
+      ],
+      "input_types": [
+        "Request",
+        "SupportInfo",
+        "AccessRef",
+        "GrantDecision",
+        "RuntimeContext",
+        "Impact"
+      ],
+      "output_types": [
+        "RuntimeContext",
+        "Result",
+        "Observation"
+      ],
+      "preconditions": "로컬 우선·최소 인증 이동, 정확 환경/접근 조건·필요성·안전. 신규 경로 HOLD. 실제 자원 차단/정리는 R2/I3의 조건부 위임.",
+      "allowed_effect_and_frame": "실행기 자원·격리·환경 선택/정리 결과. 권한 결정/인증 비밀 수명은 I, 승인된 범위에서만 자원 처리.",
+      "non_nominal_output": "환경/접근 불명→신규 효과 차단. 오프라인 정리 불명과 실제 폐기 구분. 불명 효과 후 임의 경로 전환 금지.",
+      "code_candidates": [
+        "B06",
+        "B11",
+        "B24",
+        "B34"
+      ],
+      "kind": "INTERNAL_RESPONSIBILITY_NOT_MANDATORY_PHYSICAL_MODULE"
+    },
+    {
+      "id": "F",
+      "parent": "F",
+      "title": "의견 검증·접수(조건부)",
+      "action_refs": [
+        "W51",
+        "W52"
+      ],
+      "owned_state_refs": [
+        "F.feedback"
+      ],
+      "input_types": [
+        "Request",
+        "SubjectContext"
+      ],
+      "output_types": [
+        "Result"
+      ],
+      "preconditions": "허용 의견·자료 및 관련 범위; 수집 정책/비로그인·첨부·보존 미결.",
+      "allowed_effect_and_frame": "허용 의견과 접수 근거만. 업무·계정·레슨·인증 변경 및 해결 약속 없음.",
+      "non_nominal_output": "검증 부족→보완/거부; 접수 불명→기존 결과 확인. 민감정보 자동 첨부 금지. 구현 경로 미확인.",
+      "code_candidates": [],
+      "kind": "CONDITIONAL_SUPPORT"
+    }
+  ],
+  "semantic_types": [
+    {
+      "id": "Request",
+      "semantic_fields": [
+        "request_ref?",
+        "subject_context",
+        "action",
+        "target",
+        "scope",
+        "payload?",
+        "decision_ref?",
+        "idempotency_ref?"
+      ],
+      "meaning": "정확 행동·대상·범위·의미. 요청과 결정/시스템 사건은 구분. 식별자 표현·필수 여부는 Q별 결정.",
+      "status": "CANDIDATE_LOGICAL_SHAPE_NOT_API_DDL_OR_ENUM"
+    },
+    {
+      "id": "SubjectContext",
+      "semantic_fields": [
+        "subject_ref?",
+        "authentication_level",
+        "session_ref?",
+        "verified_scope",
+        "validity"
+      ],
+      "meaning": "미인증 공개 허용 문맥과 인증된 주체 구분. 비밀 없음; 권한은 별도.",
+      "status": "CANDIDATE_LOGICAL_SHAPE_NOT_API_DDL_OR_ENUM"
+    },
+    {
+      "id": "IdentityEvidence",
+      "semantic_fields": [
+        "provider",
+        "auth_attempt_ref",
+        "verified_subject_ref?",
+        "outcome",
+        "observed_at",
+        "evidence_ref?"
+      ],
+      "meaning": "정확 제공자/인증 시도 대응. provider secret·OTP·cookie 원문 미포함.",
+      "status": "CANDIDATE_LOGICAL_SHAPE_NOT_API_DDL_OR_ENUM"
+    },
+    {
+      "id": "AccountView",
+      "semantic_fields": [
+        "account_ref",
+        "owner_ref",
+        "account_status",
+        "settings",
+        "linked_external_accounts"
+      ],
+      "meaning": "계정·외부 계정 관계 정보. 민감정보 제외.",
+      "status": "CANDIDATE_LOGICAL_SHAPE_NOT_API_DDL_OR_ENUM"
+    },
+    {
+      "id": "GrantScope",
+      "semantic_fields": [
+        "kind",
+        "subject_ref",
+        "target",
+        "action",
+        "purpose",
+        "environment?",
+        "conditions",
+        "validity",
+        "prepared_ref?"
+      ],
+      "meaning": "kind는 ACCESS/RETAIN/TRANSFER/MUTATE를 구분하는 의미 라벨. 정확 대상/효과 범위, 시간, 필요 시 준비값과 결합. 구체 필드 타입 미확정.",
+      "status": "CANDIDATE_LOGICAL_SHAPE_NOT_API_DDL_OR_ENUM"
+    },
+    {
+      "id": "GrantDecision",
+      "semantic_fields": [
+        "condition_ref",
+        "decision",
+        "subject_ref",
+        "scope",
+        "validity",
+        "evidence_ref"
+      ],
+      "meaning": "승인/거절/미결/불명 또는 종료 관측 구분; 결정 자체가 실제 접근·보존·효과 아님.",
+      "status": "CANDIDATE_LOGICAL_SHAPE_NOT_API_DDL_OR_ENUM"
+    },
+    {
+      "id": "AccessRef",
+      "semantic_fields": [
+        "access_ref",
+        "verified_external_account",
+        "environment_ref",
+        "scope",
+        "validity",
+        "verification_evidence"
+      ],
+      "meaning": "비밀 데이터 아닌 제한 접근 참조 후보; 실제 접근·철회·차단과 동기화 필요. UI/운영 로그에 raw secret 금지.",
+      "status": "CANDIDATE_LOGICAL_SHAPE_NOT_API_DDL_OR_ENUM"
+    },
+    {
+      "id": "LessonData",
+      "semantic_fields": [
+        "lesson_ref",
+        "owner_ref",
+        "copy_kind",
+        "content_ref_or_values",
+        "asset_refs",
+        "basis",
+        "source_evidence?"
+      ],
+      "meaning": "DRAFT/LATEST/APPLIED 각각 의미 다름. APPLIED 대상별 근거 및 시점 필요. 저장 DB 타입/버전 필드 고정 아님.",
+      "status": "CANDIDATE_LOGICAL_SHAPE_NOT_API_DDL_OR_ENUM"
+    },
+    {
+      "id": "TargetRef",
+      "semantic_fields": [
+        "platform_ref",
+        "external_account_ref",
+        "target_identity_or_creation_context",
+        "relation_ref?",
+        "verification"
+      ],
+      "meaning": "새 대상에는 아직 native_id 없을 수 있음. 표시 이름만으로 식별 금지.",
+      "status": "CANDIDATE_LOGICAL_SHAPE_NOT_API_DDL_OR_ENUM"
+    },
+    {
+      "id": "SupportInfo",
+      "semantic_fields": [
+        "platform_ref",
+        "action",
+        "support_status",
+        "constraints",
+        "rule_ref",
+        "source",
+        "checked_at"
+      ],
+      "meaning": "지원/미지원/미확인/HOLD·MOCK 구별. 실제 실행 권한 없음.",
+      "status": "CANDIDATE_LOGICAL_SHAPE_NOT_API_DDL_OR_ENUM"
+    },
+    {
+      "id": "Prepared",
+      "semantic_fields": [
+        "goal_ref",
+        "target",
+        "source_basis",
+        "rule_ref",
+        "values",
+        "asset_refs",
+        "expected_effects",
+        "issues",
+        "evidence_ref"
+      ],
+      "meaning": "준비 후보. 적용값·자료·범위 및 승인 조건에 결합; 변경 시 재검토. 외부 효과 없음.",
+      "status": "CANDIDATE_LOGICAL_SHAPE_NOT_API_DDL_OR_ENUM"
+    },
+    {
+      "id": "CommandDecision",
+      "semantic_fields": [
+        "request_identity",
+        "semantic_match",
+        "disposition",
+        "receipt_ref?",
+        "evidence?"
+      ],
+      "meaning": "신규/동일 결과/충돌/처리 불명; 요청 키 존재만으로 미반영·재실행 판단 금지.",
+      "status": "CANDIDATE_LOGICAL_SHAPE_NOT_API_DDL_OR_ENUM"
+    },
+    {
+      "id": "Admission",
+      "semantic_fields": [
+        "goal_ref",
+        "disposition",
+        "conditions",
+        "evidence_refs"
+      ],
+      "meaning": "수락/거부/대기/불명. 외부 변경 수락은 W43; 실제 실행·효과와 별도.",
+      "status": "CANDIDATE_LOGICAL_SHAPE_NOT_API_DDL_OR_ENUM"
+    },
+    {
+      "id": "FrozenGoal",
+      "semantic_fields": [
+        "goal_ref",
+        "target",
+        "action",
+        "approved_values",
+        "asset_refs",
+        "expected_effects",
+        "source_basis",
+        "rule_ref",
+        "decision_refs"
+      ],
+      "meaning": "수락 후 정확 승인 대상과 고정 정보. 이후 변경은 새 준비·승인·수락.",
+      "status": "CANDIDATE_LOGICAL_SHAPE_NOT_API_DDL_OR_ENUM"
+    },
+    {
+      "id": "AttemptRef",
+      "semantic_fields": [
+        "goal_ref",
+        "attempt_ref",
+        "execution_context_ref",
+        "entry_guard_evidence",
+        "started_at?"
+      ],
+      "meaning": "실행 직전 검증 및 정확 시도 귀속. claim/전달/실제 효과는 분리.",
+      "status": "CANDIDATE_LOGICAL_SHAPE_NOT_API_DDL_OR_ENUM"
+    },
+    {
+      "id": "ExecutionReport",
+      "semantic_fields": [
+        "goal_ref",
+        "attempt_ref",
+        "delivery_or_attempt_evidence",
+        "response?",
+        "possible_effects",
+        "uncertainty"
+      ],
+      "meaning": "시도·응답·가능 효과. 응답 성공은 목표 성공 아님. 선행/늦은 효과 보존.",
+      "status": "CANDIDATE_LOGICAL_SHAPE_NOT_API_DDL_OR_ENUM"
+    },
+    {
+      "id": "Observation",
+      "semantic_fields": [
+        "target",
+        "attempt_ref?",
+        "source",
+        "observed_at",
+        "raw_or_normalized_facts",
+        "observation_status",
+        "evidence_ref"
+      ],
+      "meaning": "정확 조회 결과/관측 불가·부분·부재·불일치·중복 의미 보존. 특정 목표 판정에는 정확 시도 관련 증거 필요. 외부 실제 정본 아님.",
+      "status": "CANDIDATE_LOGICAL_SHAPE_NOT_API_DDL_OR_ENUM"
+    },
+    {
+      "id": "EffectVerdict",
+      "semantic_fields": [
+        "goal_ref",
+        "attempt_ref?",
+        "target",
+        "goal_outcome",
+        "confirmed_effects",
+        "possible_effects",
+        "evidence_refs",
+        "uncertainty"
+      ],
+      "meaning": "달성/미달성/미도달/불명 및 부분 영향 독립. 정확 확인 근거만 APPLIED 반영; 다른 시도의 증거 금지.",
+      "status": "CANDIDATE_LOGICAL_SHAPE_NOT_API_DDL_OR_ENUM"
+    },
+    {
+      "id": "ImportCandidate",
+      "semantic_fields": [
+        "source_ref",
+        "fields",
+        "asset_refs",
+        "provenance",
+        "missing_or_uncertain"
+      ],
+      "meaning": "저장본 아님. 출처·권리·누락 보존.",
+      "status": "CANDIDATE_LOGICAL_SHAPE_NOT_API_DDL_OR_ENUM"
+    },
+    {
+      "id": "RuntimeContext",
+      "semantic_fields": [
+        "environment_ref",
+        "kind",
+        "resource_ref?",
+        "isolation",
+        "usable_status",
+        "cleanup_evidence?"
+      ],
+      "meaning": "LOCAL/REMOTE 등 의미 라벨. 원문 인증 비밀은 격리 환경에서만. 사용 가능 여부와 폐기/철회 실제 관측 구분.",
+      "status": "CANDIDATE_LOGICAL_SHAPE_NOT_API_DDL_OR_ENUM"
+    },
+    {
+      "id": "Impact",
+      "semantic_fields": [
+        "subject_or_target",
+        "affected_refs",
+        "open_effects",
+        "protected_refs",
+        "permitted_actions",
+        "uncertainty"
+      ],
+      "meaning": "영향 합성은 사실 소유자 관측 기반. 무관 대상 제외. 열린/불명 효과 근거 보호.",
+      "status": "CANDIDATE_LOGICAL_SHAPE_NOT_API_DDL_OR_ENUM"
+    },
+    {
+      "id": "Event",
+      "semantic_fields": [
+        "event_kind",
+        "subject_ref?",
+        "target",
+        "request_or_goal_ref",
+        "occurred_at",
+        "result_or_evidence"
+      ],
+      "meaning": "REQUEST/APPROVAL/START/END 의미 보존. 작업·기록·전달 각각 별개.",
+      "status": "CANDIDATE_LOGICAL_SHAPE_NOT_API_DDL_OR_ENUM"
+    },
+    {
+      "id": "RecordRef",
+      "semantic_fields": [
+        "event_ref",
+        "record_outcome",
+        "evidence_ref?"
+      ],
+      "meaning": "기록 성공/실패/불명, 업무의 실제 성립과 독립.",
+      "status": "CANDIDATE_LOGICAL_SHAPE_NOT_API_DDL_OR_ENUM"
+    },
+    {
+      "id": "Result",
+      "semantic_fields": [
+        "request_or_goal_ref",
+        "disposition",
+        "confirmed_facts",
+        "possible_effects",
+        "issues",
+        "evidence_refs",
+        "next_allowed?",
+        "delivery_outcome?"
+      ],
+      "meaning": "요청 수신/수락/진행/효과/판정/기록/제공을 단일 상태로 합치지 않음. 동작별 적용 축만 사용.",
+      "status": "CANDIDATE_LOGICAL_SHAPE_NOT_API_DDL_OR_ENUM"
+    }
+  ],
+  "interfaces": [
+    {
+      "id": "E01",
+      "callers": [
+        "R1"
+      ],
+      "providers": [
+        "I4"
+      ],
+      "input_types": [
+        "Request",
+        "SubjectContext"
+      ],
+      "output_types": [
+        "SubjectContext",
+        "GrantDecision",
+        "Result"
+      ],
+      "rule": "주체 및 요청 접근 범위 확인; 업무상 모든 적절성 판단을 I에 위임하지 않음.",
+      "status": "LOGICAL_INTERACTION_CANDIDATE_NOT_CALL_GRAPH"
+    },
+    {
+      "id": "E02",
+      "callers": [
+        "I4"
+      ],
+      "providers": [
+        "I1",
+        "I2"
+      ],
+      "input_types": [
+        "SubjectContext",
+        "Request"
+      ],
+      "output_types": [
+        "AccountView",
+        "SubjectContext",
+        "Result"
+      ],
+      "rule": "정확 계정 및 자체 인증 상태 확인. 직접 인증 결과 검증은 I2.",
+      "status": "LOGICAL_INTERACTION_CANDIDATE_NOT_CALL_GRAPH"
+    },
+    {
+      "id": "E03",
+      "callers": [
+        "R1",
+        "T2"
+      ],
+      "providers": [
+        "L1"
+      ],
+      "input_types": [
+        "Request",
+        "SubjectContext"
+      ],
+      "output_types": [
+        "LessonData",
+        "Result"
+      ],
+      "rule": "권한 내 정확 레슨·최신 기준 조회/변경 요청. T2는 고정 정보에 필요한 읽기만.",
+      "status": "LOGICAL_INTERACTION_CANDIDATE_NOT_CALL_GRAPH"
+    },
+    {
+      "id": "E04",
+      "callers": [
+        "R1",
+        "T2"
+      ],
+      "providers": [
+        "P1"
+      ],
+      "input_types": [
+        "Request",
+        "TargetRef"
+      ],
+      "output_types": [
+        "SupportInfo",
+        "Result"
+      ],
+      "rule": "플랫폼별 실제 지원·제약 확인. HOLD 유지.",
+      "status": "LOGICAL_INTERACTION_CANDIDATE_NOT_CALL_GRAPH"
+    },
+    {
+      "id": "E05",
+      "callers": [
+        "R1"
+      ],
+      "providers": [
+        "P2"
+      ],
+      "input_types": [
+        "Request",
+        "LessonData",
+        "TargetRef",
+        "SupportInfo",
+        "Observation"
+      ],
+      "output_types": [
+        "Prepared",
+        "Result"
+      ],
+      "rule": "준비 및 승인에 필요한 정확 데이터, 외부 쓰기 없음.",
+      "status": "LOGICAL_INTERACTION_CANDIDATE_NOT_CALL_GRAPH"
+    },
+    {
+      "id": "E06",
+      "callers": [
+        "R1",
+        "T2"
+      ],
+      "providers": [
+        "I4"
+      ],
+      "input_types": [
+        "Request",
+        "GrantScope",
+        "Prepared",
+        "GrantDecision"
+      ],
+      "output_types": [
+        "GrantScope",
+        "GrantDecision",
+        "Result"
+      ],
+      "rule": "권한 조건 제시/정확 기존 결정 확인 및 실제 사용자 결정 검증. T2는 조건/유효성 조회, 임의 승인 금지.",
+      "status": "LOGICAL_INTERACTION_CANDIDATE_NOT_CALL_GRAPH"
+    },
+    {
+      "id": "E07",
+      "callers": [
+        "R1",
+        "T2"
+      ],
+      "providers": [
+        "I3"
+      ],
+      "input_types": [
+        "SubjectContext",
+        "GrantDecision",
+        "RuntimeContext"
+      ],
+      "output_types": [
+        "AccessRef",
+        "Result"
+      ],
+      "rule": "필요 권한 및 실제 인증의 제한 접근 확보. T2 실행 직전 재검증.",
+      "status": "LOGICAL_INTERACTION_CANDIDATE_NOT_CALL_GRAPH"
+    },
+    {
+      "id": "E08",
+      "callers": [
+        "I3"
+      ],
+      "providers": [
+        "P4",
+        "P3"
+      ],
+      "input_types": [
+        "GrantDecision",
+        "RuntimeContext",
+        "AccessRef",
+        "Request"
+      ],
+      "output_types": [
+        "RuntimeContext",
+        "IdentityEvidence",
+        "Result",
+        "Observation"
+      ],
+      "rule": "플랫폼별 직접 인증 방법·격리 실행 환경과 자원 처리. 비밀 원문 일반 인터페이스로 전달 금지. 직접 사용자 행동 별도.",
+      "status": "LOGICAL_INTERACTION_CANDIDATE_NOT_CALL_GRAPH"
+    },
+    {
+      "id": "E09",
+      "callers": [
+        "R1",
+        "T2"
+      ],
+      "providers": [
+        "P4"
+      ],
+      "input_types": [
+        "Request",
+        "SupportInfo",
+        "GrantDecision"
+      ],
+      "output_types": [
+        "RuntimeContext",
+        "Result"
+      ],
+      "rule": "로컬/원격 경로 조건 및 자원. 실제 활성화/권한 조건 독립.",
+      "status": "LOGICAL_INTERACTION_CANDIDATE_NOT_CALL_GRAPH"
+    },
+    {
+      "id": "E10",
+      "callers": [
+        "R1",
+        "T2"
+      ],
+      "providers": [
+        "P3"
+      ],
+      "input_types": [
+        "Request",
+        "TargetRef",
+        "AccessRef",
+        "SupportInfo"
+      ],
+      "output_types": [
+        "TargetRef",
+        "Observation",
+        "Result"
+      ],
+      "rule": "정확 대상 검증 및 외부 읽기. 신규 대상 식별은 생성 문맥.",
+      "status": "LOGICAL_INTERACTION_CANDIDATE_NOT_CALL_GRAPH"
+    },
+    {
+      "id": "E11",
+      "callers": [
+        "R1",
+        "T2"
+      ],
+      "providers": [
+        "T1"
+      ],
+      "input_types": [
+        "Request",
+        "SubjectContext"
+      ],
+      "output_types": [
+        "CommandDecision",
+        "Result"
+      ],
+      "rule": "동일 명령/충돌/불명 확인. 새 효과 허용 증거와 별도.",
+      "status": "LOGICAL_INTERACTION_CANDIDATE_NOT_CALL_GRAPH"
+    },
+    {
+      "id": "E12",
+      "callers": [
+        "R1"
+      ],
+      "providers": [
+        "T2"
+      ],
+      "input_types": [
+        "Request",
+        "Prepared",
+        "AccessRef",
+        "GrantDecision",
+        "CommandDecision",
+        "TargetRef",
+        "Admission"
+      ],
+      "output_types": [
+        "FrozenGoal",
+        "AttemptRef",
+        "Admission",
+        "Result"
+      ],
+      "rule": "모든 조건을 확인한 목표 수락·실행 제어. 수락 및 실제 시도 구분.",
+      "status": "LOGICAL_INTERACTION_CANDIDATE_NOT_CALL_GRAPH"
+    },
+    {
+      "id": "E13",
+      "callers": [
+        "T2"
+      ],
+      "providers": [
+        "P3"
+      ],
+      "input_types": [
+        "FrozenGoal",
+        "AttemptRef",
+        "AccessRef",
+        "RuntimeContext",
+        "SupportInfo"
+      ],
+      "output_types": [
+        "ExecutionReport",
+        "Result"
+      ],
+      "rule": "실행 직전 유효 범위 내 외부 변경. 실제 효과 단정 금지, 자동 외부 재실행 금지.",
+      "status": "LOGICAL_INTERACTION_CANDIDATE_NOT_CALL_GRAPH"
+    },
+    {
+      "id": "E14",
+      "callers": [
+        "R1",
+        "T3"
+      ],
+      "providers": [
+        "P3"
+      ],
+      "input_types": [
+        "Request",
+        "TargetRef",
+        "AttemptRef",
+        "AccessRef",
+        "SupportInfo"
+      ],
+      "output_types": [
+        "Observation",
+        "Result"
+      ],
+      "rule": "정확 관측. 결과 불명일 때 쓰기 금지. 사용자 결과 확인 요청과 내부 관측 모두 범위 내.",
+      "status": "LOGICAL_INTERACTION_CANDIDATE_NOT_CALL_GRAPH"
+    },
+    {
+      "id": "E15",
+      "callers": [
+        "T2",
+        "R1"
+      ],
+      "providers": [
+        "T3"
+      ],
+      "input_types": [
+        "FrozenGoal",
+        "AttemptRef",
+        "ExecutionReport",
+        "Observation",
+        "Request"
+      ],
+      "output_types": [
+        "EffectVerdict",
+        "Result"
+      ],
+      "rule": "정확 목표 판정 및 현재 조회. 외부 관측은 T3 또는 R 조합이 P3에 요청. 정확한 시도와 증거 대응.",
+      "status": "LOGICAL_INTERACTION_CANDIDATE_NOT_CALL_GRAPH"
+    },
+    {
+      "id": "E16",
+      "callers": [
+        "T3",
+        "R1"
+      ],
+      "providers": [
+        "L2"
+      ],
+      "input_types": [
+        "TargetRef",
+        "EffectVerdict",
+        "Observation",
+        "SubjectContext"
+      ],
+      "output_types": [
+        "LessonData",
+        "Result"
+      ],
+      "rule": "정확 확인된 효과 범위에만 반영. 불명/다른 시도의 증거는 거절. APPLIED 쓰기는 L2만.",
+      "status": "LOGICAL_INTERACTION_CANDIDATE_NOT_CALL_GRAPH"
+    },
+    {
+      "id": "E17",
+      "callers": [
+        "R1",
+        "R2",
+        "I1",
+        "I3",
+        "I4",
+        "L1",
+        "L2",
+        "T2",
+        "T3"
+      ],
+      "providers": [
+        "T4"
+      ],
+      "input_types": [
+        "Event",
+        "Impact",
+        "EffectVerdict",
+        "GrantDecision",
+        "AttemptRef"
+      ],
+      "output_types": [
+        "RecordRef",
+        "Result"
+      ],
+      "rule": "필요한 실제 사건을 필요한 시점에 기록. 기록과 효과/결과 제공 분리; 임의 원자성 가정 금지.",
+      "status": "LOGICAL_INTERACTION_CANDIDATE_NOT_CALL_GRAPH"
+    },
+    {
+      "id": "E18",
+      "callers": [
+        "R2"
+      ],
+      "providers": [
+        "I1",
+        "I3",
+        "I4",
+        "L1",
+        "L2",
+        "T2",
+        "T3",
+        "P4"
+      ],
+      "input_types": [
+        "Request",
+        "Impact"
+      ],
+      "output_types": [
+        "Impact",
+        "Result",
+        "Observation"
+      ],
+      "rule": "정확 영향 확인 및 허용 종료/차단/정리를 소유자에게 위임. 무관 대상 보존. 종료/실제 파기 및 불명 구분.",
+      "status": "LOGICAL_INTERACTION_CANDIDATE_NOT_CALL_GRAPH"
+    },
+    {
+      "id": "E19",
+      "callers": [
+        "I3",
+        "I4"
+      ],
+      "providers": [
+        "T2"
+      ],
+      "input_types": [
+        "GrantDecision",
+        "AccessRef",
+        "Impact"
+      ],
+      "output_types": [
+        "Result"
+      ],
+      "rule": "권한/접근 상실 사건 전달, 해당 신규 효과 진입 차단. 이미 전달된 외부 효과 취소 보장 없음.",
+      "status": "LOGICAL_INTERACTION_CANDIDATE_NOT_CALL_GRAPH"
+    },
+    {
+      "id": "E20",
+      "callers": [
+        "L3"
+      ],
+      "providers": [
+        "L1",
+        "L2",
+        "P3"
+      ],
+      "input_types": [
+        "Request",
+        "SubjectContext",
+        "TargetRef",
+        "AccessRef"
+      ],
+      "output_types": [
+        "LessonData",
+        "Observation",
+        "Result"
+      ],
+      "rule": "출처의 제한 읽기만. 후보 생성 시 원본 및 기존 본 변경 없음.",
+      "status": "LOGICAL_INTERACTION_CANDIDATE_NOT_CALL_GRAPH"
+    },
+    {
+      "id": "E21",
+      "callers": [
+        "R1"
+      ],
+      "providers": [
+        "T3",
+        "T4"
+      ],
+      "input_types": [
+        "Request",
+        "SubjectContext",
+        "EffectVerdict"
+      ],
+      "output_types": [
+        "Result",
+        "CommandDecision"
+      ],
+      "rule": "기존 정확 상태·결과·후속 안전 조건 조회. 새 요청은 해당 Q 전체 조건 적용.",
+      "status": "LOGICAL_INTERACTION_CANDIDATE_NOT_CALL_GRAPH"
+    },
+    {
+      "id": "E22",
+      "callers": [
+        "R1"
+      ],
+      "providers": [
+        "F"
+      ],
+      "input_types": [
+        "Request",
+        "SubjectContext"
+      ],
+      "output_types": [
+        "Result"
+      ],
+      "rule": "조건부 의견 접수. 필요성/첨부/보존 미결.",
+      "status": "LOGICAL_INTERACTION_CANDIDATE_NOT_CALL_GRAPH"
+    }
+  ],
+  "requests": [
+    {
+      "id": "Q01",
+      "request": "Google 로그인",
+      "expected_goal": "검증된 Google 식별자에 대응하는 내부 계정 로그인",
+      "source_route": "W54>사용자 직접 Google 인증>W09>W10; 기존 활성→W13; 미등록→필요한 이용 조건 제시 및 Q02 결정 대기; 동의 불필요/충족 확인 후 W12>W13",
+      "source_action_refs": [
+        "W54",
+        "W09",
+        "W10",
+        "W13",
+        "W12"
+      ],
+      "action_owners": [
+        {
+          "action": "W54",
+          "owner": "I2"
+        },
+        {
+          "action": "W09",
+          "owner": "I2"
+        },
+        {
+          "action": "W10",
+          "owner": "I1"
+        },
+        {
+          "action": "W13",
+          "owner": "I2"
+        },
+        {
+          "action": "W12",
+          "owner": "I1"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "기존 활성 계정 로그인",
+          "미등록 계정은 별도 이용 결정이 필요한 경우 그 안내",
+          "정확 신규 계정 생성 및 로그인"
+        ],
+        "unmet_or_unknown": [
+          "사용자 직접 인증 중단",
+          "Google 인증 거부/만료",
+          "응답/state/issuer/subject 검증 실패",
+          "계정 대응 충돌·이용 불가",
+          "계정 생성 실패",
+          "계정 생성됐으나 로그인 실패",
+          "실제 로그인 상태 불명"
+        ]
+      },
+      "limits": "직접 Google 상호작용/콜백은 우리 서버에 대한 새 사용자 전달로 임의 분류하지 않음. 신규 생성 정책·삭제 후 신규 이용 미결.",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q01",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q02",
+      "request": "최초 이용 결정(동의/거절)",
+      "expected_goal": "정확한 결정 반영",
+      "source_route": "W11; 동의 및 생성 조건 충족→W12>W13; 거절→W53",
+      "source_action_refs": [
+        "W11",
+        "W12",
+        "W13",
+        "W53"
+      ],
+      "action_owners": [
+        {
+          "action": "W11",
+          "owner": "I1"
+        },
+        {
+          "action": "W12",
+          "owner": "I1"
+        },
+        {
+          "action": "W13",
+          "owner": "I2"
+        },
+        {
+          "action": "W53",
+          "owner": "R1"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "동의 수락 및 필요 계정 생성",
+          "거절 수락, 계정 활성화 안 함"
+        ],
+        "unmet_or_unknown": [
+          "결정 대상/조건 불일치",
+          "결정 저장 실패",
+          "동의 수락 후 계정 생성/로그인 실패",
+          "결정 또는 효과 불명"
+        ]
+      },
+      "limits": "별도 동의 흐름 도입 자체는 후보",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q02",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q03",
+      "request": "Google 재인증",
+      "expected_goal": "현재 사용자와 같은 주체 확인",
+      "source_route": "W54>사용자 직접 Google 인증>W09>W14",
+      "source_action_refs": [
+        "W54",
+        "W09",
+        "W14"
+      ],
+      "action_owners": [
+        {
+          "action": "W54",
+          "owner": "I2"
+        },
+        {
+          "action": "W09",
+          "owner": "I2"
+        },
+        {
+          "action": "W14",
+          "owner": "I2"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "정확 계정 재확인",
+          "요구된 동작에 필요한 인증 충족"
+        ],
+        "unmet_or_unknown": [
+          "다른 Google 계정",
+          "검증 거부/만료",
+          "인증 중단",
+          "응답 불명"
+        ]
+      },
+      "limits": "계정 변경/병합 아님",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q03",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q04",
+      "request": "로그아웃",
+      "expected_goal": "지정 현재 로그인 이용 종료",
+      "source_route": "W15",
+      "source_action_refs": [
+        "W15"
+      ],
+      "action_owners": [
+        {
+          "action": "W15",
+          "owner": "I2"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "종료 확인",
+          "이미 종료 확인"
+        ],
+        "unmet_or_unknown": [
+          "실제 세션 종료 실패",
+          "클라이언트만 종료되고 서버 접근 유지",
+          "결과 불명"
+        ]
+      },
+      "limits": "외부 인증 보존과 독립",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q04",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q05",
+      "request": "자신의 계정/설정/연결 조회",
+      "expected_goal": "정확한 본인 계정·설정·외부 연결 정보",
+      "source_route": "W16",
+      "source_action_refs": [
+        "W16"
+      ],
+      "action_owners": [
+        {
+          "action": "W16",
+          "owner": "I1"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "정확 계정 정보",
+          "연결 없음의 확인",
+          "선택 범위 정확 정보"
+        ],
+        "unmet_or_unknown": [
+          "로그인 만료/접근 불가",
+          "계정 정보 부재/불일치",
+          "일부 정보 누락",
+          "다른 사용자 정보 제공",
+          "조회 실패/불명"
+        ]
+      },
+      "limits": "비밀 및 타인 정보 제공 금지",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q05",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q06",
+      "request": "설정 수정",
+      "expected_goal": "요청한 설정 값 반영",
+      "source_route": "W17>W06",
+      "source_action_refs": [
+        "W17",
+        "W06"
+      ],
+      "action_owners": [
+        {
+          "action": "W17",
+          "owner": "I1"
+        },
+        {
+          "action": "W06",
+          "owner": "R2"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "정확 설정 반영",
+          "이미 동일 값"
+        ],
+        "unmet_or_unknown": [
+          "유효하지 않은 값",
+          "동시 수정 충돌",
+          "일부 값만 변경",
+          "잘못된/추가 변경",
+          "저장 여부 불명"
+        ]
+      },
+      "limits": "자체 로그인 ID/PW 변경 미지원",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q06",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q07",
+      "request": "외부 계정 연결",
+      "expected_goal": "검증된 정확 외부 계정과 관리 연결",
+      "source_route": "W39>W30>W33(필요시 권한 Q24~26)>W31/W32(필요시)>W18>W06; 실행 환경 임시 정리 W38",
+      "source_action_refs": [
+        "W39",
+        "W30",
+        "W33",
+        "W31",
+        "W32",
+        "W18",
+        "W06",
+        "W38"
+      ],
+      "action_owners": [
+        {
+          "action": "W39",
+          "owner": "P1"
+        },
+        {
+          "action": "W30",
+          "owner": "P4"
+        },
+        {
+          "action": "W33",
+          "owner": "I4"
+        },
+        {
+          "action": "W31",
+          "owner": "I3"
+        },
+        {
+          "action": "W32",
+          "owner": "I3"
+        },
+        {
+          "action": "W18",
+          "owner": "I1"
+        },
+        {
+          "action": "W06",
+          "owner": "R2"
+        },
+        {
+          "action": "W38",
+          "owner": "R2"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "정확 연결 생성",
+          "동일 연결 이미 존재"
+        ],
+        "unmet_or_unknown": [
+          "계정 식별 불가",
+          "잘못된 계정/권한",
+          "기존 연결 충돌",
+          "연결 실패/불명"
+        ]
+      },
+      "limits": "원본 EXTERNAL_SUPPORT_HOLD",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q07",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q08",
+      "request": "외부 계정 연결 해제",
+      "expected_goal": "지정 연결 및 관련 승인·접근 종료",
+      "source_route": "W19>W37(필요 차단)>W55(관련 권한 종료)>W20>W38>W06",
+      "source_action_refs": [
+        "W19",
+        "W37",
+        "W55",
+        "W20",
+        "W38",
+        "W06"
+      ],
+      "action_owners": [
+        {
+          "action": "W19",
+          "owner": "R2"
+        },
+        {
+          "action": "W37",
+          "owner": "I3"
+        },
+        {
+          "action": "W55",
+          "owner": "I4"
+        },
+        {
+          "action": "W20",
+          "owner": "I1"
+        },
+        {
+          "action": "W38",
+          "owner": "R2"
+        },
+        {
+          "action": "W06",
+          "owner": "R2"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "정확 연결 종료 및 필요한 정리 완료",
+          "이미 해제됨"
+        ],
+        "unmet_or_unknown": [
+          "보호 참조/실제 영향 충돌",
+          "접근 차단 실패",
+          "연결만 해제되고 정리 미완료/불명",
+          "다른 연결 영향"
+        ]
+      },
+      "limits": "외부 계정 자체/다른 등록물 삭제 금지",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q08",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q09",
+      "request": "계정 삭제",
+      "expected_goal": "본인 계정 이용 종료 및 필요한 정리",
+      "source_route": "W54>사용자 직접 재인증>W09>W14>W19>W37>W55(관련 권한 종료)>W21>W38>W06",
+      "source_action_refs": [
+        "W54",
+        "W09",
+        "W14",
+        "W19",
+        "W37",
+        "W55",
+        "W21",
+        "W38",
+        "W06"
+      ],
+      "action_owners": [
+        {
+          "action": "W54",
+          "owner": "I2"
+        },
+        {
+          "action": "W09",
+          "owner": "I2"
+        },
+        {
+          "action": "W14",
+          "owner": "I2"
+        },
+        {
+          "action": "W19",
+          "owner": "R2"
+        },
+        {
+          "action": "W37",
+          "owner": "I3"
+        },
+        {
+          "action": "W55",
+          "owner": "I4"
+        },
+        {
+          "action": "W21",
+          "owner": "I1"
+        },
+        {
+          "action": "W38",
+          "owner": "R2"
+        },
+        {
+          "action": "W06",
+          "owner": "R2"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "정확 계정 종료",
+          "종료 완료, 별도 물리 보존 조건에 따라 정리"
+        ],
+        "unmet_or_unknown": [
+          "재인증 실패",
+          "실제 보호 충돌",
+          "접근 차단 실패",
+          "논리 종료 후 자료 정리 미완료/불명",
+          "종료 결과 미제공",
+          "무관 대상 삭제"
+        ]
+      },
+      "limits": "삭제 후 결과 전달 방법 및 보존 정책 미결; 외부 계정 삭제 아님",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q09",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q10",
+      "request": "신규 레슨 임시저장",
+      "expected_goal": "정확 신규 레슨 편집본 저장",
+      "source_route": "W22>W23>W06",
+      "source_action_refs": [
+        "W22",
+        "W23",
+        "W06"
+      ],
+      "action_owners": [
+        {
+          "action": "W22",
+          "owner": "L1"
+        },
+        {
+          "action": "W23",
+          "owner": "L1"
+        },
+        {
+          "action": "W06",
+          "owner": "R2"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "신규 편집본 생성",
+          "동일 요청 기존 편집본 반환"
+        ],
+        "unmet_or_unknown": [
+          "필수 조건/자료 문제",
+          "잘못된 레슨/내용",
+          "중복 생성",
+          "저장 충돌/실패/불명"
+        ]
+      },
+      "limits": "확정 최신본·반영본 자동 생성 금지",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q10",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q11",
+      "request": "신규 레슨 확정 저장",
+      "expected_goal": "요청한 내용의 최신본 확정",
+      "source_route": "W22>W23>W06",
+      "source_action_refs": [
+        "W22",
+        "W23",
+        "W06"
+      ],
+      "action_owners": [
+        {
+          "action": "W22",
+          "owner": "L1"
+        },
+        {
+          "action": "W23",
+          "owner": "L1"
+        },
+        {
+          "action": "W06",
+          "owner": "R2"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "최신본 생성",
+          "동일 요청 기존 결과"
+        ],
+        "unmet_or_unknown": [
+          "확정 필수값/자료 문제",
+          "저장 충돌",
+          "잘못된 저장본/내용",
+          "중복 생성",
+          "저장 실패/불명"
+        ]
+      },
+      "limits": "외부 등록 또는 승인 아님",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q11",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q12",
+      "request": "레슨 목록 조회",
+      "expected_goal": "본인 관리 레슨 목록",
+      "source_route": "W24",
+      "source_action_refs": [
+        "W24"
+      ],
+      "action_owners": [
+        {
+          "action": "W24",
+          "owner": "L1"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "목록 반환",
+          "검증된 빈 목록"
+        ],
+        "unmet_or_unknown": [
+          "소유/인증 불충족",
+          "목록 일부/오래된/타인 정보",
+          "조회 실패/불명"
+        ]
+      },
+      "limits": "",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q12",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q13",
+      "request": "레슨 저장본 조회",
+      "expected_goal": "정확 레슨 및 편집/최신/반영본 정보",
+      "source_route": "W24",
+      "source_action_refs": [
+        "W24"
+      ],
+      "action_owners": [
+        {
+          "action": "W24",
+          "owner": "L1"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "해당 저장본 정보",
+          "확인된 미존재"
+        ],
+        "unmet_or_unknown": [
+          "다른 레슨/저장본",
+          "일부 정보 누락",
+          "조회 실패/불명"
+        ]
+      },
+      "limits": "반영본은 확인 사실, 현재 외부 정보는 S15",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q13",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q14",
+      "request": "기존 편집본 저장",
+      "expected_goal": "지정 편집 기준에 요청 변경 반영",
+      "source_route": "W22>W23>W06",
+      "source_action_refs": [
+        "W22",
+        "W23",
+        "W06"
+      ],
+      "action_owners": [
+        {
+          "action": "W22",
+          "owner": "L1"
+        },
+        {
+          "action": "W23",
+          "owner": "L1"
+        },
+        {
+          "action": "W06",
+          "owner": "R2"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "편집본 생성/갱신",
+          "동일 저장 결과"
+        ],
+        "unmet_or_unknown": [
+          "기준 변경/다른 기기 충돌",
+          "잘못된 필드/자료 변경",
+          "누락을 제거로 오인",
+          "실패/불명"
+        ]
+      },
+      "limits": "최신/반영본 임의 변경 금지",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q14",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q15",
+      "request": "기존 레슨 최신본 확정",
+      "expected_goal": "지정 변경 정보 최신본으로 확정",
+      "source_route": "W22>W23>W06",
+      "source_action_refs": [
+        "W22",
+        "W23",
+        "W06"
+      ],
+      "action_owners": [
+        {
+          "action": "W22",
+          "owner": "L1"
+        },
+        {
+          "action": "W23",
+          "owner": "L1"
+        },
+        {
+          "action": "W06",
+          "owner": "R2"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "정확 확정",
+          "동일 요청 기존 결과"
+        ],
+        "unmet_or_unknown": [
+          "유효 조건 불충족",
+          "기준 충돌",
+          "일부/잘못된 저장",
+          "확정 실패/불명"
+        ]
+      },
+      "limits": "외부 효과 및 실행 승인 별도",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q15",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q16",
+      "request": "외부 등록물 연결",
+      "expected_goal": "정확 레슨과 검증된 외부 대상 연결",
+      "source_route": "W39>W30>W33(필요시 권한 Q24~26)>W31/W32(필요시)>W25>W26>W06; 임시 정리 W38",
+      "source_action_refs": [
+        "W39",
+        "W30",
+        "W33",
+        "W31",
+        "W32",
+        "W25",
+        "W26",
+        "W06",
+        "W38"
+      ],
+      "action_owners": [
+        {
+          "action": "W39",
+          "owner": "P1"
+        },
+        {
+          "action": "W30",
+          "owner": "P4"
+        },
+        {
+          "action": "W33",
+          "owner": "I4"
+        },
+        {
+          "action": "W31",
+          "owner": "I3"
+        },
+        {
+          "action": "W32",
+          "owner": "I3"
+        },
+        {
+          "action": "W25",
+          "owner": "P3"
+        },
+        {
+          "action": "W26",
+          "owner": "L2"
+        },
+        {
+          "action": "W06",
+          "owner": "R2"
+        },
+        {
+          "action": "W38",
+          "owner": "R2"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "연결 생성",
+          "이미 정확 연결"
+        ],
+        "unmet_or_unknown": [
+          "대상 식별 부족",
+          "계정/권리 불일치",
+          "다른 레슨 연결 충돌",
+          "잘못된 연결",
+          "실패/불명"
+        ]
+      },
+      "limits": "EXTERNAL_SUPPORT_HOLD",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q16",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q17",
+      "request": "외부 등록물 연결 해제",
+      "expected_goal": "지정 관리 관계 종료",
+      "source_route": "W19>W27>W06",
+      "source_action_refs": [
+        "W19",
+        "W27",
+        "W06"
+      ],
+      "action_owners": [
+        {
+          "action": "W19",
+          "owner": "R2"
+        },
+        {
+          "action": "W27",
+          "owner": "L2"
+        },
+        {
+          "action": "W06",
+          "owner": "R2"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "정확 관계 해제",
+          "이미 해제"
+        ],
+        "unmet_or_unknown": [
+          "경합/보호 참조",
+          "잘못된 관계 해제",
+          "해제 실패/불명"
+        ]
+      },
+      "limits": "실제 외부 등록물 삭제 아님",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q17",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q18",
+      "request": "외부 등록물 재연결",
+      "expected_goal": "새 정확 관계 연결",
+      "source_route": "W39>W30>W33(필요시 권한 Q24~26)>W31/W32(필요시)>W25>W19>W26>W06; 임시 정리 W38",
+      "source_action_refs": [
+        "W39",
+        "W30",
+        "W33",
+        "W31",
+        "W32",
+        "W25",
+        "W19",
+        "W26",
+        "W06",
+        "W38"
+      ],
+      "action_owners": [
+        {
+          "action": "W39",
+          "owner": "P1"
+        },
+        {
+          "action": "W30",
+          "owner": "P4"
+        },
+        {
+          "action": "W33",
+          "owner": "I4"
+        },
+        {
+          "action": "W31",
+          "owner": "I3"
+        },
+        {
+          "action": "W32",
+          "owner": "I3"
+        },
+        {
+          "action": "W25",
+          "owner": "P3"
+        },
+        {
+          "action": "W19",
+          "owner": "R2"
+        },
+        {
+          "action": "W26",
+          "owner": "L2"
+        },
+        {
+          "action": "W06",
+          "owner": "R2"
+        },
+        {
+          "action": "W38",
+          "owner": "R2"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "새 관계 확인"
+        ],
+        "unmet_or_unknown": [
+          "대상/계정 불일치",
+          "기존 관계 충돌",
+          "기존/새 관계 일부 반영",
+          "결과 불명"
+        ]
+      },
+      "limits": "EXTERNAL_SUPPORT_HOLD; 자동 교체 정책 미확정",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q18",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q19",
+      "request": "편집본 삭제",
+      "expected_goal": "정확 편집본 제거",
+      "source_route": "W19>W28>W06",
+      "source_action_refs": [
+        "W19",
+        "W28",
+        "W06"
+      ],
+      "action_owners": [
+        {
+          "action": "W19",
+          "owner": "R2"
+        },
+        {
+          "action": "W28",
+          "owner": "L1"
+        },
+        {
+          "action": "W06",
+          "owner": "R2"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "편집본 삭제",
+          "확인된 이미 없음"
+        ],
+        "unmet_or_unknown": [
+          "저장 경합",
+          "다른 저장본 삭제",
+          "실패/불명"
+        ]
+      },
+      "limits": "최신/반영본 및 외부 등록물 유지",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q19",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q20",
+      "request": "레슨 삭제",
+      "expected_goal": "정확 레슨 관리 종료와 필요한 정리",
+      "source_route": "W19>W28>W38(필요 정리)>W06",
+      "source_action_refs": [
+        "W19",
+        "W28",
+        "W38",
+        "W06"
+      ],
+      "action_owners": [
+        {
+          "action": "W19",
+          "owner": "R2"
+        },
+        {
+          "action": "W28",
+          "owner": "L1"
+        },
+        {
+          "action": "W38",
+          "owner": "R2"
+        },
+        {
+          "action": "W06",
+          "owner": "R2"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "레슨 관리 종료",
+          "이미 종료"
+        ],
+        "unmet_or_unknown": [
+          "삭제 영향/경합 충돌",
+          "일부 저장본/관계 정리 미완료",
+          "잘못된 레슨 삭제",
+          "결과 불명"
+        ]
+      },
+      "limits": "외부 삭제 별도",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q20",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q21",
+      "request": "다른 레슨/외부 정보 가져오기",
+      "expected_goal": "정확 출처·범위의 가져온 정보 제공",
+      "source_route": "내부 출처→W24>W29; 외부 출처→W39>W30>W33(필요시 권한 Q24~26)>W31/W32(필요시)>W25>W42>W29; 임시 정리 W38",
+      "source_action_refs": [
+        "W24",
+        "W29",
+        "W39",
+        "W30",
+        "W33",
+        "W31",
+        "W32",
+        "W25",
+        "W42",
+        "W38"
+      ],
+      "action_owners": [
+        {
+          "action": "W24",
+          "owner": "L1"
+        },
+        {
+          "action": "W29",
+          "owner": "L3"
+        },
+        {
+          "action": "W39",
+          "owner": "P1"
+        },
+        {
+          "action": "W30",
+          "owner": "P4"
+        },
+        {
+          "action": "W33",
+          "owner": "I4"
+        },
+        {
+          "action": "W31",
+          "owner": "I3"
+        },
+        {
+          "action": "W32",
+          "owner": "I3"
+        },
+        {
+          "action": "W25",
+          "owner": "P3"
+        },
+        {
+          "action": "W42",
+          "owner": "P3"
+        },
+        {
+          "action": "W38",
+          "owner": "R2"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "전체 선택 정보 제공",
+          "확인된 일부 정보 및 부족 범위 제공"
+        ],
+        "unmet_or_unknown": [
+          "출처 부재",
+          "접근/권한 불충족",
+          "형식 변환 오류",
+          "다른 출처/필드 적용",
+          "실제 가져오기 여부 불명"
+        ]
+      },
+      "limits": "서버 필요시만 전달. 원본·기존 저장본 자동 수정 금지. 출처 저장본 및 자료 재사용 범위 미결.",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q21",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q22",
+      "request": "외부 인증",
+      "expected_goal": "정확 외부 계정의 허용 인증 상태 확보",
+      "source_route": "W39>W30>W33(필요시 권한 Q24~26)>W31>W32; 승인된 보존 필요시 W35; 승인된 전달 필요시 W36 후 W32; 종료 임시 정리 W38",
+      "source_action_refs": [
+        "W39",
+        "W30",
+        "W33",
+        "W31",
+        "W32",
+        "W35",
+        "W36",
+        "W38"
+      ],
+      "action_owners": [
+        {
+          "action": "W39",
+          "owner": "P1"
+        },
+        {
+          "action": "W30",
+          "owner": "P4"
+        },
+        {
+          "action": "W33",
+          "owner": "I4"
+        },
+        {
+          "action": "W31",
+          "owner": "I3"
+        },
+        {
+          "action": "W32",
+          "owner": "I3"
+        },
+        {
+          "action": "W35",
+          "owner": "I3"
+        },
+        {
+          "action": "W36",
+          "owner": "I3"
+        },
+        {
+          "action": "W38",
+          "owner": "R2"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "직접 인증 성공 및 계정 검증",
+          "기존 인증 재사용 가능 확인",
+          "별도 보존/전달 권한 필요한 경우 그 안내"
+        ],
+        "unmet_or_unknown": [
+          "직접 인증 중단/실패",
+          "추가 본인인증 실패",
+          "계정 불일치",
+          "인증 상태 획득/복원 실패",
+          "승인 거절로 보존/전달 불가",
+          "인증 결과 불명"
+        ]
+      },
+      "limits": "AE-01~09, 신규 경로 활성화 HOLD",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q22",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q23",
+      "request": "외부 인증/접근/보존 종료",
+      "expected_goal": "정확 접근 종료와 필요한 실제 폐기",
+      "source_route": "W19>W37>W55(지정 권한 종료 포함시)>W38>W06",
+      "source_action_refs": [
+        "W19",
+        "W37",
+        "W55",
+        "W38",
+        "W06"
+      ],
+      "action_owners": [
+        {
+          "action": "W19",
+          "owner": "R2"
+        },
+        {
+          "action": "W37",
+          "owner": "I3"
+        },
+        {
+          "action": "W55",
+          "owner": "I4"
+        },
+        {
+          "action": "W38",
+          "owner": "R2"
+        },
+        {
+          "action": "W06",
+          "owner": "R2"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "접근 차단 및 폐기 확인",
+          "접근 종료 후 별도 정리 진행"
+        ],
+        "unmet_or_unknown": [
+          "접근 차단 실패",
+          "일부 환경만 차단",
+          "오프라인 폐기 미확인",
+          "플랫폼 측 종료와 서비스 종료 불일치",
+          "정리 실패/불명"
+        ]
+      },
+      "limits": "외부 계정 삭제/개인 브라우저 전체 제거 아님",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q23",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q24",
+      "request": "외부 접근 권한 결정",
+      "expected_goal": "정확 권한 승인 또는 거절의 수락",
+      "source_route": "W33(기제시 조건 참조)>W34",
+      "source_action_refs": [
+        "W33",
+        "W34"
+      ],
+      "action_owners": [
+        {
+          "action": "W33",
+          "owner": "I4"
+        },
+        {
+          "action": "W34",
+          "owner": "I4"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "승인 결정 수락",
+          "거절 결정 수락"
+        ],
+        "unmet_or_unknown": [
+          "제시 조건과 다른 결정",
+          "기한 만료/이미 변경된 대상",
+          "결정 기록 실패/불명",
+          "승인 수락 후에도 실제 권한 부족"
+        ]
+      },
+      "limits": "거절/미전달 별도, 실제 접근과 독립",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q24",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q25",
+      "request": "인증 정보 보존 권한 결정",
+      "expected_goal": "정확 보존 위치·목적·기간에 대한 결정",
+      "source_route": "W33(기제시 조건 참조)>W34",
+      "source_action_refs": [
+        "W33",
+        "W34"
+      ],
+      "action_owners": [
+        {
+          "action": "W33",
+          "owner": "I4"
+        },
+        {
+          "action": "W34",
+          "owner": "I4"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "승인 결정 수락",
+          "거절 결정 수락 및 보존 안 함"
+        ],
+        "unmet_or_unknown": [
+          "대상/기간/위치 불일치",
+          "권한 결정 실패/불명",
+          "거절됐는데 보존",
+          "승인돼도 안전/지원 불충족"
+        ]
+      },
+      "limits": "AE-02~06, 활성 HOLD",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q25",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q26",
+      "request": "인증 정보 전달 권한 결정",
+      "expected_goal": "정확 출발/수신 환경·목적·업무 범위 결정",
+      "source_route": "W33(기제시 조건 참조)>W34",
+      "source_action_refs": [
+        "W33",
+        "W34"
+      ],
+      "action_owners": [
+        {
+          "action": "W33",
+          "owner": "I4"
+        },
+        {
+          "action": "W34",
+          "owner": "I4"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "승인 수락",
+          "거절 수락 및 전달 안 함"
+        ],
+        "unmet_or_unknown": [
+          "환경/범위 변경",
+          "결정 실패/불명",
+          "승인 전/거절 후 정보 전달",
+          "실제 전달 실패/불명"
+        ]
+      },
+      "limits": "AE-03~04, 활성 HOLD",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q26",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q27",
+      "request": "외부 변경 권한 결정",
+      "expected_goal": "정확 대상·값·효과·범위에 대한 승인/거절 수락",
+      "source_route": "W33(기제시 조건 참조)>W34",
+      "source_action_refs": [
+        "W33",
+        "W34"
+      ],
+      "action_owners": [
+        {
+          "action": "W33",
+          "owner": "I4"
+        },
+        {
+          "action": "W34",
+          "owner": "I4"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "승인 수락",
+          "거절 수락",
+          "여러 권한별 결정"
+        ],
+        "unmet_or_unknown": [
+          "결정 조건 불일치/만료",
+          "이미 변경된 준비값",
+          "결정 일부 누락",
+          "결정 실패/불명",
+          "승인 없이/거절 후 효과 실행"
+        ]
+      },
+      "limits": "승인과 업무 수락/실행 별도; G-011 거절 원본은 49 intent 분류 외 추적",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q27",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q28",
+      "request": "외부 업무 정보 준비",
+      "expected_goal": "정확 목표의 검증된 적용 정보·영향·필요 권한 제시",
+      "source_route": "W39>W40>W41; 외부 관측이 필요한 경우 W30>W33(필요시 Q24~26)>W31/W32>W25>W42를 준비 중 적용; 임시 정리 W38",
+      "source_action_refs": [
+        "W39",
+        "W40",
+        "W41",
+        "W30",
+        "W33",
+        "W31",
+        "W32",
+        "W25",
+        "W42",
+        "W38"
+      ],
+      "action_owners": [
+        {
+          "action": "W39",
+          "owner": "P1"
+        },
+        {
+          "action": "W40",
+          "owner": "P2"
+        },
+        {
+          "action": "W41",
+          "owner": "P2"
+        },
+        {
+          "action": "W30",
+          "owner": "P4"
+        },
+        {
+          "action": "W33",
+          "owner": "I4"
+        },
+        {
+          "action": "W31",
+          "owner": "I3"
+        },
+        {
+          "action": "W32",
+          "owner": "I3"
+        },
+        {
+          "action": "W25",
+          "owner": "P3"
+        },
+        {
+          "action": "W42",
+          "owner": "P3"
+        },
+        {
+          "action": "W38",
+          "owner": "R2"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "준비 완료",
+          "보완 필요 항목 제시",
+          "지원 불가 근거 제시"
+        ],
+        "unmet_or_unknown": [
+          "최신본/대상 불일치",
+          "필수값 누락",
+          "변환/규칙 검증 실패",
+          "잘못된 적용값 제시",
+          "공유 영향 누락",
+          "준비 결과 불명"
+        ]
+      },
+      "limits": "외부 효과 없음",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q28",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q29",
+      "request": "외부 업무 정보 재준비",
+      "expected_goal": "보완·변경된 조건으로 새 정확 준비 결과",
+      "source_route": "W39>W40>W41; 필요 관측은 Q28의 허용 읽기 경로",
+      "source_action_refs": [
+        "W39",
+        "W40",
+        "W41"
+      ],
+      "action_owners": [
+        {
+          "action": "W39",
+          "owner": "P1"
+        },
+        {
+          "action": "W40",
+          "owner": "P2"
+        },
+        {
+          "action": "W41",
+          "owner": "P2"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "새 준비 완료",
+          "보완 필요 또는 미지원 확인"
+        ],
+        "unmet_or_unknown": [
+          "이전 값/권한 재사용 오류",
+          "자료/규칙 충돌",
+          "재준비 실패/불명"
+        ]
+      },
+      "limits": "종료된 업무 재개 아님",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q29",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q30",
+      "request": "플랫폼 지원/조건 조회",
+      "expected_goal": "정확 확인된 지원 범위·조건 제공",
+      "source_route": "W39",
+      "source_action_refs": [
+        "W39"
+      ],
+      "action_owners": [
+        {
+          "action": "W39",
+          "owner": "P1"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "지원/미지원/미확인 구별 안내"
+        ],
+        "unmet_or_unknown": [
+          "잘못된 지원 안내",
+          "규칙/출처 충돌",
+          "조회 실패/불명"
+        ]
+      },
+      "limits": "미확인 기능 활성 금지",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q30",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q31",
+      "request": "외부 대상 목록/상세/상태 조회",
+      "expected_goal": "정확 계정·대상·범위의 확인된 정보",
+      "source_route": "W39>W30>W33(필요시 권한 Q24~26)>W31/W32(필요시)>W25>W42; 임시 정리 W38",
+      "source_action_refs": [
+        "W39",
+        "W30",
+        "W33",
+        "W31",
+        "W32",
+        "W25",
+        "W42",
+        "W38"
+      ],
+      "action_owners": [
+        {
+          "action": "W39",
+          "owner": "P1"
+        },
+        {
+          "action": "W30",
+          "owner": "P4"
+        },
+        {
+          "action": "W33",
+          "owner": "I4"
+        },
+        {
+          "action": "W31",
+          "owner": "I3"
+        },
+        {
+          "action": "W32",
+          "owner": "I3"
+        },
+        {
+          "action": "W25",
+          "owner": "P3"
+        },
+        {
+          "action": "W42",
+          "owner": "P3"
+        },
+        {
+          "action": "W38",
+          "owner": "R2"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "정확 목록/상세/상태",
+          "확인된 빈 목록/대상 부재",
+          "확인된 일부와 미확인 범위"
+        ],
+        "unmet_or_unknown": [
+          "인증/권한/계정 문제",
+          "조회 불가",
+          "다른 대상 정보",
+          "오래된/잘못된 상태",
+          "조회 결과 불명"
+        ]
+      },
+      "limits": "외부 초안 조회와 F-001 지원 HOLD 유지",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q31",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q32",
+      "request": "외부 변경 결과 확인",
+      "expected_goal": "정확 기존 목표의 실제 효과 확인",
+      "source_route": "W39>W30>W33(필요시 권한 Q24~26)>W31/W32(필요시)>W25>W42>W45; 확인된 반영 대상에만 W46; 임시 정리 W38",
+      "source_action_refs": [
+        "W39",
+        "W30",
+        "W33",
+        "W31",
+        "W32",
+        "W25",
+        "W42",
+        "W45",
+        "W46",
+        "W38"
+      ],
+      "action_owners": [
+        {
+          "action": "W39",
+          "owner": "P1"
+        },
+        {
+          "action": "W30",
+          "owner": "P4"
+        },
+        {
+          "action": "W33",
+          "owner": "I4"
+        },
+        {
+          "action": "W31",
+          "owner": "I3"
+        },
+        {
+          "action": "W32",
+          "owner": "I3"
+        },
+        {
+          "action": "W25",
+          "owner": "P3"
+        },
+        {
+          "action": "W42",
+          "owner": "P3"
+        },
+        {
+          "action": "W45",
+          "owner": "T3"
+        },
+        {
+          "action": "W46",
+          "owner": "L2"
+        },
+        {
+          "action": "W38",
+          "owner": "R2"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "효과 발생 확인",
+          "효과 미발생 확인",
+          "일부 또는 확인 불가의 정확 안내"
+        ],
+        "unmet_or_unknown": [
+          "조회 실패",
+          "관측/인과 근거 충돌",
+          "다른 요청 효과를 귀속",
+          "확인 없이 성공/실패 판정"
+        ]
+      },
+      "limits": "동일 효과 미발생 및 지연 효과 없음 확인 전 반복 금지",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q32",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q33",
+      "request": "외부 관리 대상 생성",
+      "expected_goal": "승인된 대상·정확 내용·목표의 생성",
+      "source_route": "W39>W30>W33(필요 접근/보존/전달 권한 Q24~26)>W31/W32(필요시)>W25(신규 생성 문맥)>W40>W41>W33(정확 변경 권한 조건)>사용자 Q27 결정 수락 또는 기존 유효 결정 확인>W43>W05>W43(직전 재검증)>W44>W42/W45>W46(확인 범위)>W47(복수)>W38",
+      "source_action_refs": [
+        "W39",
+        "W30",
+        "W33",
+        "W31",
+        "W32",
+        "W25",
+        "W40",
+        "W41",
+        "W43",
+        "W05",
+        "W44",
+        "W42",
+        "W45",
+        "W46",
+        "W47",
+        "W38"
+      ],
+      "action_owners": [
+        {
+          "action": "W39",
+          "owner": "P1"
+        },
+        {
+          "action": "W30",
+          "owner": "P4"
+        },
+        {
+          "action": "W33",
+          "owner": "I4"
+        },
+        {
+          "action": "W31",
+          "owner": "I3"
+        },
+        {
+          "action": "W32",
+          "owner": "I3"
+        },
+        {
+          "action": "W25",
+          "owner": "P3"
+        },
+        {
+          "action": "W40",
+          "owner": "P2"
+        },
+        {
+          "action": "W41",
+          "owner": "P2"
+        },
+        {
+          "action": "W43",
+          "owner": "T2"
+        },
+        {
+          "action": "W05",
+          "owner": "T2"
+        },
+        {
+          "action": "W44",
+          "owner": "P3"
+        },
+        {
+          "action": "W42",
+          "owner": "P3"
+        },
+        {
+          "action": "W45",
+          "owner": "T3"
+        },
+        {
+          "action": "W46",
+          "owner": "L2"
+        },
+        {
+          "action": "W47",
+          "owner": "T3"
+        },
+        {
+          "action": "W38",
+          "owner": "R2"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "정확 초안/접수/공개 등 요청 목표 확인",
+          "기존 동일 요청 결과"
+        ],
+        "unmet_or_unknown": [
+          "미수락(조건/권한)",
+          "수락 후 미시도",
+          "외부 거부",
+          "잘못된 값/대상",
+          "중복 생성",
+          "부분 효과",
+          "발생 여부 불명"
+        ]
+      },
+      "limits": "초안 저장 N20-S HOLD; 접수/승인/공개 독립",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q33",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q34",
+      "request": "외부 정보/상태 수정",
+      "expected_goal": "승인된 정확 항목·상태 변경",
+      "source_route": "W39>W30>W33(필요 접근/보존/전달 권한 Q24~26)>W31/W32(필요시)>W25>W40>W41>W33(정확 변경 권한 조건)>사용자 Q27 결정 수락 또는 기존 유효 결정 확인>W43>W05>W43(직전 재검증)>W44>W42/W45>W46(확인 범위)>W47(복수)>W38",
+      "source_action_refs": [
+        "W39",
+        "W30",
+        "W33",
+        "W31",
+        "W32",
+        "W25",
+        "W40",
+        "W41",
+        "W43",
+        "W05",
+        "W44",
+        "W42",
+        "W45",
+        "W46",
+        "W47",
+        "W38"
+      ],
+      "action_owners": [
+        {
+          "action": "W39",
+          "owner": "P1"
+        },
+        {
+          "action": "W30",
+          "owner": "P4"
+        },
+        {
+          "action": "W33",
+          "owner": "I4"
+        },
+        {
+          "action": "W31",
+          "owner": "I3"
+        },
+        {
+          "action": "W32",
+          "owner": "I3"
+        },
+        {
+          "action": "W25",
+          "owner": "P3"
+        },
+        {
+          "action": "W40",
+          "owner": "P2"
+        },
+        {
+          "action": "W41",
+          "owner": "P2"
+        },
+        {
+          "action": "W43",
+          "owner": "T2"
+        },
+        {
+          "action": "W05",
+          "owner": "T2"
+        },
+        {
+          "action": "W44",
+          "owner": "P3"
+        },
+        {
+          "action": "W42",
+          "owner": "P3"
+        },
+        {
+          "action": "W45",
+          "owner": "T3"
+        },
+        {
+          "action": "W46",
+          "owner": "L2"
+        },
+        {
+          "action": "W47",
+          "owner": "T3"
+        },
+        {
+          "action": "W38",
+          "owner": "R2"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "정확 변경 확인",
+          "이미 목표 상태 확인"
+        ],
+        "unmet_or_unknown": [
+          "미수락",
+          "수락 후 미시도",
+          "외부 거부/경합",
+          "일부/다른 값·대상/추가 변경",
+          "효과 불명"
+        ]
+      },
+      "limits": "제출 철회 N21 HOLD; 일반 취소 아님",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q34",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q35",
+      "request": "외부 관리 대상 삭제",
+      "expected_goal": "승인된 정확 대상 삭제",
+      "source_route": "W39>W30>W33(필요 접근/보존/전달 권한 Q24~26)>W31/W32(필요시)>W25>W40>W41>W33(정확 변경 권한 조건)>사용자 Q27 결정 수락 또는 기존 유효 결정 확인>W43>W05>W43(직전 재검증)>W44>W42/W45>W46(확인 범위)>W47(복수)>W38",
+      "source_action_refs": [
+        "W39",
+        "W30",
+        "W33",
+        "W31",
+        "W32",
+        "W25",
+        "W40",
+        "W41",
+        "W43",
+        "W05",
+        "W44",
+        "W42",
+        "W45",
+        "W46",
+        "W47",
+        "W38"
+      ],
+      "action_owners": [
+        {
+          "action": "W39",
+          "owner": "P1"
+        },
+        {
+          "action": "W30",
+          "owner": "P4"
+        },
+        {
+          "action": "W33",
+          "owner": "I4"
+        },
+        {
+          "action": "W31",
+          "owner": "I3"
+        },
+        {
+          "action": "W32",
+          "owner": "I3"
+        },
+        {
+          "action": "W25",
+          "owner": "P3"
+        },
+        {
+          "action": "W40",
+          "owner": "P2"
+        },
+        {
+          "action": "W41",
+          "owner": "P2"
+        },
+        {
+          "action": "W43",
+          "owner": "T2"
+        },
+        {
+          "action": "W05",
+          "owner": "T2"
+        },
+        {
+          "action": "W44",
+          "owner": "P3"
+        },
+        {
+          "action": "W42",
+          "owner": "P3"
+        },
+        {
+          "action": "W45",
+          "owner": "T3"
+        },
+        {
+          "action": "W46",
+          "owner": "L2"
+        },
+        {
+          "action": "W47",
+          "owner": "T3"
+        },
+        {
+          "action": "W38",
+          "owner": "R2"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "정확 삭제 확인",
+          "허용된 경우 대상 부재 확인"
+        ],
+        "unmet_or_unknown": [
+          "미수락",
+          "수락 후 미시도",
+          "삭제 불가/거부",
+          "부분 삭제",
+          "다른 대상 삭제",
+          "삭제 결과 불명"
+        ]
+      },
+      "limits": "대상 부재만으로 과거 요청 효과 단정 금지; 지원 확인 필수",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q35",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q36",
+      "request": "현재 처리 과정/기존 요청 결과 조회",
+      "expected_goal": "정확 현재 요청의 진행 및 확인된 결과 제공",
+      "source_route": "W48",
+      "source_action_refs": [
+        "W48"
+      ],
+      "action_owners": [
+        {
+          "action": "W48",
+          "owner": "T3"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "대기/진행/완료/문제 안내",
+          "현재 대상 없음 확인"
+        ],
+        "unmet_or_unknown": [
+          "요청 식별/권한 실패",
+          "진행 정보 일부/오래됨",
+          "과정 조회 실패",
+          "다른 요청의 상태 표시",
+          "조회 불명"
+        ]
+      },
+      "limits": "과거 전체 기록 조회 제외; 조회 실패는 원래 업무 실패 아님",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q36",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q37",
+      "request": "오류 대응 안내 조회",
+      "expected_goal": "확인된 문제·영향·가능 대응 제공",
+      "source_route": "W48>W49",
+      "source_action_refs": [
+        "W48",
+        "W49"
+      ],
+      "action_owners": [
+        {
+          "action": "W48",
+          "owner": "T3"
+        },
+        {
+          "action": "W49",
+          "owner": "R2"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "확인된 대응 제시",
+          "대응 없음/불명 안내"
+        ],
+        "unmet_or_unknown": [
+          "잘못된 원인/영향/대안 안내",
+          "허용되지 않은 재시도 안내",
+          "안내 조회 실패/불명"
+        ]
+      },
+      "limits": "안내 조회 자체는 변경 승인 아님",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q37",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q38",
+      "request": "후속 동작 전달",
+      "expected_goal": "대응 대상에 필요한 유효한 새 요청 처리",
+      "source_route": "W48>W50; 동일 요청→W08; 새 안전 요청→해당 Q의 전체 조건; 차단→W53/W49",
+      "source_action_refs": [
+        "W48",
+        "W50",
+        "W08",
+        "W53",
+        "W49"
+      ],
+      "action_owners": [
+        {
+          "action": "W48",
+          "owner": "T3"
+        },
+        {
+          "action": "W50",
+          "owner": "T4"
+        },
+        {
+          "action": "W08",
+          "owner": "R1"
+        },
+        {
+          "action": "W53",
+          "owner": "R1"
+        },
+        {
+          "action": "W49",
+          "owner": "R2"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "조건 충족 후 새 요청 수락",
+          "같은 키 동일 내용 기존 결과",
+          "대안 수행"
+        ],
+        "unmet_or_unknown": [
+          "불명 효과 중복 요청",
+          "기존 성공 대상 반복",
+          "새 조건/권한 부족",
+          "후속 처리 실패/불명"
+        ]
+      },
+      "limits": "종료 작업 자동 재개·재시도 금지",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q38",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    },
+    {
+      "id": "Q39",
+      "request": "의견 전달",
+      "expected_goal": "정확 사용자 의견 접수",
+      "source_route": "W51>W52>W06",
+      "source_action_refs": [
+        "W51",
+        "W52",
+        "W06"
+      ],
+      "action_owners": [
+        {
+          "action": "W51",
+          "owner": "F"
+        },
+        {
+          "action": "W52",
+          "owner": "F"
+        },
+        {
+          "action": "W06",
+          "owner": "R2"
+        }
+      ],
+      "common_route_ref": "system-action-contract-v01.json#/route_semantics",
+      "source_branch_refs": {
+        "normal": [
+          "정확 의견 접수",
+          "동일 요청 기존 접수 결과"
+        ],
+        "unmet_or_unknown": [
+          "내용/첨부 위반",
+          "수신 실패",
+          "내용 누락/다른 대상 연계",
+          "중복 접수",
+          "접수 여부 불명"
+        ]
+      },
+      "limits": "운영자 답변/해결 보장 아님; 첨부·보존·비로그인 지원 미결",
+      "implementation_ref": "all-request-implementation-contract-v01.json#/request_contracts/Q39",
+      "note": "원본 조건·공통 경로 유지; 조합 함수의 참조이며 순서/도달성 검증 아님."
+    }
+  ],
+  "example_flows": [
+    {
+      "id": "Q14",
+      "name": "기존 편집본 저장",
+      "steps": [
+        {
+          "owner": "R1",
+          "action": "요청 해석",
+          "output_types": [
+            "Request"
+          ]
+        },
+        {
+          "owner": "I4",
+          "action": "정확 접근/소유 범위 확인",
+          "output_types": [
+            "SubjectContext",
+            "GrantDecision"
+          ]
+        },
+        {
+          "owner": "T1",
+          "action": "적용되는 명령 멱등·경합 판단",
+          "output_types": [
+            "CommandDecision"
+          ]
+        },
+        {
+          "owner": "L1",
+          "action": "편집 기준·값 검증 및 DRAFT만 저장",
+          "output_types": [
+            "LessonData",
+            "Result"
+          ]
+        },
+        {
+          "owner": "R2",
+          "action": "내부 결과 확인",
+          "output_types": [
+            "Result"
+          ]
+        },
+        {
+          "owner": "R1",
+          "action": "결과 제공",
+          "output_types": [
+            "Result"
+          ]
+        }
+      ],
+      "condition": "필요 실제 사건 T4 기록; LATEST/APPLIED 및 외부 상태 불변. 수락 조건 W04, 실제 기록 시점 및 원자성 별도. 별도 외부 work 객체 불필요.",
+      "status": "ILLUSTRATIVE_CONDITIONAL_PATH_NOT_COMPLETE_TRANSITION_TABLE"
+    },
+    {
+      "id": "Q25",
+      "name": "인증 보존 권한 결정",
+      "steps": [
+        {
+          "owner": "R1",
+          "action": "결정 해석",
+          "output_types": [
+            "Request"
+          ]
+        },
+        {
+          "owner": "I4",
+          "action": "제시 보존 조건·주체·결정 검증",
+          "output_types": [
+            "GrantScope",
+            "GrantDecision"
+          ]
+        },
+        {
+          "owner": "R1",
+          "action": "결정 수락 여부 제공",
+          "output_types": [
+            "Result"
+          ]
+        }
+      ],
+      "condition": "권한 결정만. 실제 보존 I3/W35는 별도 조건/승인 및 활성화 필요; 신규 경로 HOLD.",
+      "status": "ILLUSTRATIVE_CONDITIONAL_PATH_NOT_COMPLETE_TRANSITION_TABLE"
+    },
+    {
+      "id": "Q33",
+      "name": "외부 관리 대상 생성",
+      "steps": [
+        {
+          "owner": "R1",
+          "action": "요청 해석",
+          "output_types": [
+            "Request"
+          ]
+        },
+        {
+          "owner": "I4",
+          "action": "주체/허용 문맥 확인",
+          "output_types": [
+            "SubjectContext"
+          ]
+        },
+        {
+          "owner": "L1",
+          "action": "정확 최신 정보·자료 조회",
+          "output_types": [
+            "LessonData"
+          ]
+        },
+        {
+          "owner": "P1",
+          "action": "지원 및 규칙 확인",
+          "output_types": [
+            "SupportInfo"
+          ]
+        },
+        {
+          "owner": "P4",
+          "action": "조건부 실행 경로 확인",
+          "output_types": [
+            "RuntimeContext"
+          ]
+        },
+        {
+          "owner": "I4",
+          "action": "필요 접근/보존/전달 조건 및 사용자 결정",
+          "output_types": [
+            "GrantDecision"
+          ]
+        },
+        {
+          "owner": "I3",
+          "action": "실제 인증·제한 접근 확보(필요 시 직접 인증)",
+          "output_types": [
+            "AccessRef"
+          ]
+        },
+        {
+          "owner": "P3",
+          "action": "정확 신규 대상 문맥",
+          "output_types": [
+            "TargetRef"
+          ]
+        },
+        {
+          "owner": "P2",
+          "action": "적용 정보 구성·검토",
+          "output_types": [
+            "Prepared"
+          ]
+        },
+        {
+          "owner": "I4",
+          "action": "정확 변경 조건에 대한 Q27 사용자 결정 검증",
+          "output_types": [
+            "GrantDecision"
+          ]
+        },
+        {
+          "owner": "T2",
+          "action": "수락 및 고정 목표, 실행 직전 재검증·시도 확보",
+          "output_types": [
+            "FrozenGoal",
+            "AttemptRef"
+          ]
+        },
+        {
+          "owner": "P3",
+          "action": "승인된 외부 변경 시도",
+          "output_types": [
+            "ExecutionReport"
+          ]
+        },
+        {
+          "owner": "P3",
+          "action": "정확 외부 결과 관측",
+          "output_types": [
+            "Observation"
+          ]
+        },
+        {
+          "owner": "T3",
+          "action": "정확 효과 판정·집계",
+          "output_types": [
+            "EffectVerdict"
+          ]
+        },
+        {
+          "owner": "L2",
+          "action": "확인된 반영 범위만 변경",
+          "output_types": [
+            "LessonData",
+            "Result"
+          ]
+        },
+        {
+          "owner": "R2",
+          "action": "조건부 필요 정리 및 영향 합성",
+          "output_types": [
+            "Impact",
+            "Result"
+          ]
+        },
+        {
+          "owner": "R1",
+          "action": "결과 제공",
+          "output_types": [
+            "Result"
+          ]
+        }
+      ],
+      "condition": "W01/02/03/04/05/07/08 공통 경로와 W43 직전 재검증 유지. 실제 기록 T4는 필요한 사건 시점. P4/I3 인증 단계는 조건부, 사용자 결정·직접 인증은 외부 주체. 불명 효과 반복 금지. 기존 실제 외부 실행 HOLD.",
+      "status": "ILLUSTRATIVE_CONDITIONAL_PATH_NOT_COMPLETE_TRANSITION_TABLE"
+    },
+    {
+      "id": "Q20",
+      "name": "레슨 삭제",
+      "steps": [
+        {
+          "owner": "R1",
+          "action": "정확 삭제 요청 해석",
+          "output_types": [
+            "Request"
+          ]
+        },
+        {
+          "owner": "I4",
+          "action": "접근 범위 확인",
+          "output_types": [
+            "SubjectContext"
+          ]
+        },
+        {
+          "owner": "R2",
+          "action": "L/T/I/P 영향 조회 및 합성",
+          "output_types": [
+            "Impact"
+          ]
+        },
+        {
+          "owner": "L1",
+          "action": "허용 범위의 레슨 논리 종료",
+          "output_types": [
+            "Result"
+          ]
+        },
+        {
+          "owner": "R2",
+          "action": "필요 접근/관계/작업/환경 종료·정리 위임 및 확인",
+          "output_types": [
+            "Impact",
+            "Result"
+          ]
+        },
+        {
+          "owner": "R1",
+          "action": "부분·불명 포함 결과 제공",
+          "output_types": [
+            "Result"
+          ]
+        }
+      ],
+      "condition": "실제 외부 삭제 아님. 열린 불명 효과 보호. 실제 차단/정리 순서 및 원자성 검증 필요. L2 관계/반영 처리는 기존 보호 조건과 소유자 계약에 따라.",
+      "status": "ILLUSTRATIVE_CONDITIONAL_PATH_NOT_COMPLETE_TRANSITION_TABLE"
+    },
+    {
+      "id": "Q36",
+      "name": "현재 처리 과정 조회",
+      "steps": [
+        {
+          "owner": "R1",
+          "action": "조회 요청 해석",
+          "output_types": [
+            "Request"
+          ]
+        },
+        {
+          "owner": "I4",
+          "action": "정확 소유 및 접근 검증",
+          "output_types": [
+            "SubjectContext"
+          ]
+        },
+        {
+          "owner": "T3",
+          "action": "기존 정확 목표·상태·결과 조회",
+          "output_types": [
+            "Result"
+          ]
+        },
+        {
+          "owner": "R1",
+          "action": "조회 결과 제공",
+          "output_types": [
+            "Result"
+          ]
+        }
+      ],
+      "condition": "원래 작업 변경, 새 외부 효과, 전체 운영 로그 사용자 공개 없음.",
+      "status": "ILLUSTRATIVE_CONDITIONAL_PATH_NOT_COMPLETE_TRANSITION_TABLE"
+    }
+  ],
+  "open": [
+    "I3/P4/P3 actual authentication secret and runtime resource boundary, revocation fencing, real authorization and cleanup proof",
+    "T1 domain atomic receipt and effect, transaction/locking strategy, minimal persistence; T2 attempt state vs report; T3 exact observation schema and partial/unknown effects",
+    "W19/W38 R2 delegated state changes and failure/partial/late effects under concurrent deletion; no separate S08 truth",
+    "L1/L2 3-copy and relation lifecycle, APPLIED exact matching, import and feedback unresolved",
+    "Platform identifier conflict PL02, platform-specific validation/actual support, exact input/output types and guards for 257 original request branches",
+    "G01~14 runtime regression and existing independent team verification; no product test run; no implementation or team changes"
+  ],
+  "validation": {
+    "checks": [
+      {
+        "id": "W55_EXACT_LEAF_PARTITION",
+        "pass": true
+      },
+      {
+        "id": "A6_PARENT_ASSIGNMENT_UNCHANGED",
+        "pass": true
+      },
+      {
+        "id": "ALL_LEAF_CONTRACT_FIELDS",
+        "pass": true
+      },
+      {
+        "id": "PARENT_REF",
+        "pass": true
+      },
+      {
+        "id": "STATE_OWNER_UNIQUE",
+        "pass": true
+      },
+      {
+        "id": "OLD_STATE_AREA_COVERAGE",
+        "pass": true
+      },
+      {
+        "id": "NO_ROOT_DOMAIN_STATE",
+        "pass": true
+      },
+      {
+        "id": "TYPE_REFERENCE_VALID",
+        "pass": true
+      },
+      {
+        "id": "INTERFACE_ENDPOINT_VALID",
+        "pass": true
+      },
+      {
+        "id": "Q39_SOURCE_ACTION_TRACE",
+        "pass": true
+      },
+      {
+        "id": "B_SOURCE_REFERENCE_VALID",
+        "pass": true
+      },
+      {
+        "id": "B35_CANDIDATE_COVERAGE",
+        "pass": true
+      },
+      {
+        "id": "EXAMPLE_REFERENCES_VALID",
+        "pass": true
+      },
+      {
+        "id": "ROOT_F_SCOPE",
+        "pass": true
+      },
+      {
+        "id": "STATE_AND_PERMISSION_HOLD_MARKERS",
+        "pass": true
+      }
+    ],
+    "counts": {
+      "primary_modules": 4,
+      "root_composition": 1,
+      "conditional_support": 1,
+      "internal_responsibilities": 17,
+      "subcontract_entries": 18,
+      "state_areas": 17,
+      "semantic_types": 24,
+      "interfaces": 22,
+      "requests": 39,
+      "actions": 55,
+      "existing_boundary_candidates": 35,
+      "example_flows": 5,
+      "checks_pass": 15,
+      "checks_total": 15
+    },
+    "limits": "Static JS checks for coverage, ownership references, reference consistency and selected text markers. Not proof of behavioral correctness, completeness, composition semantics, type conformance, concurrency, runtime/security, or actual execution. Scenario flows are explanatory conditional candidates, not complete transitions."
+  }
+}
