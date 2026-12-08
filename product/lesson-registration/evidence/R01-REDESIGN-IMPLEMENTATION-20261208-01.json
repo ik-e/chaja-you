@@ -1,0 +1,119 @@
+{
+  "id": "R01-LOCAL-REDESIGN-IMPLEMENTATION-20261208-01",
+  "status": "H0_BASELINE_RECORDED_IMPLEMENTATION_IN_PROGRESS",
+  "purpose": "Implement only the verified delta from the existing product and exercise it in the local mock environment.",
+  "source": {
+    "handoff_commit": "d74ad0d5958a45fcd6ac458e50f034d6aae2f956",
+    "product_base": "153db7c1e26e49228531491ad189c858dfbb1eb8",
+    "design_ref": "9b0b93678fa9cec5536c3cabb91b991945111cbb2",
+    "branch": "r01/redesign-implementation-20261208",
+    "initial_candidate": "153db7c1e26e49228531491ad189c858dfbb1eb8",
+    "candidate_after_H0": "e339f65f834a4bf6cafd6c620b78ba4267401340"
+  },
+  "environment": {
+    "os": "Windows 11; core.autocrlf=true",
+    "python": "3.12.10",
+    "uv": "0.13.5",
+    "node": "24.22.1",
+    "postgresql": "not installed on Windows or current Ubuntu WSL distribution",
+    "docker": "CLI present; Linux engine unavailable",
+    "mode": "mock"
+  },
+  "baseline": {
+    "setup": {
+      "command": "uv sync --locked --all-groups --python 3.12",
+      "verdict": "pass",
+      "evidence": "product/lesson-registration/uv.lock"
+    },
+    "doctor": {
+      "command": "uv run --locked --all-groups --python 3.12 python dev.py doctor",
+      "verdict": "pass",
+      "observed": "source pins, ownership, synthetic image"
+    },
+    "unit": [
+      {"suite": "tests/contract", "verdict": "pass", "passed": 24},
+      {"suite": "tests/modules/preparation", "verdict": "fail", "passed": 58, "errors": 4, "finding": "R02 synthetic fixture raw-byte SHA256 is incompatible with CRLF checkout; tests stop before preparation suite completes. No model or external call made."},
+      {"suite": "tests/modules/app", "verdict": "pass", "passed": 272},
+      {"suite": "tests/modules/web", "verdict": "pass", "passed": 18},
+      {"suite": "tests/modules/soomgo", "verdict": "pass", "passed": 6},
+      {"suite": "tests/modules/remote", "verdict": "pass", "passed": 37},
+      {"suite": "tests/modules/kmong", "verdict": "pass", "passed": 64},
+      {"suite": "tests/integration", "verdict": "pass", "passed": 7, "after": "e339f65f834a4bf6cafd6c620b78ba4267401340"}
+    ],
+    "postgresql": {
+      "command": "uv run --locked --all-groups --python 3.12 python tests/modules/app/postgres/run_all.py",
+      "verdict": "blocked",
+      "observed": "initdb.exe missing; PG14 service/binaries are not installed. Docker engine is stopped. No PostgreSQL tests executed."
+    },
+    "product_gate": {
+      "inventory": {"verdict": "pass", "pass": 0, "fail": 0, "not_run": 22},
+      "probe": {
+        "verdict": "pass",
+        "candidate": "e339f65f834a4bf6cafd6c620b78ba4267401340",
+        "tests": 15,
+        "probes": ["http_s8: 14/14", "mock_launcher: 1/1"],
+        "product_acceptance": "0/22 complete; all 22 remain not_run"
+      },
+      "implementation_delta": "evidence/product_gate.py now hashes the clean Git representation for its immutable schema pin, fixing false failures under Windows core.autocrlf=true."
+    }
+    ,
+    "design_schema_static": {
+      "command": "uv run --locked --python 3.12 python <fixed-design-ref>/r1-repair-verify.py",
+      "verdict": "pass",
+      "schema_cases": 57,
+      "pg14": "NOT_RUN",
+      "evidence": "C:/FIN/chaja-you-redesign-impl/.local/r1-repair-static-baseline.json",
+      "scope": "fixed design schema fixtures only; not physical database or writer validation"
+    }
+  },
+  "change_plan": [
+    {
+      "unit": "H1",
+      "keep": ["PostgreSQL transaction boundary and existing store composition", "existing UUID lesson identity and copy separation", "current wire adapters until compatibility is demonstrated"],
+      "change": ["pg_lessons.py CREATE versus explicit UPDATE", "pg_retire.py last-copy retirement and protected-reference checks", "pg_auth.py verified subject/account publication and nonsecret settings reference", "affected HTTP route adapters"],
+      "remove": ["creation-ref dependency where the existing lesson UUID can serve the same causal purpose", "automatic reactivation of retired lessons"],
+      "add": ["PG14 constraints/CRUD/concurrency/rollback coverage for the design candidate"]
+    },
+    {
+      "unit": "H2",
+      "keep": ["existing pg_worker claim and pg_exec handoff fencing", "preparation/approval records and exact owner checks", "legacy wire compatibility during transition"],
+      "change": ["pg_works.py/pg_result.py continuation and operation references", "contract/API/R02 adapter mapping where the current wire cannot express the approved independent end of a request"],
+      "remove": ["mandatory generic request-key/receipt semantics only after all callers and compatibility paths are verified", "any user-wait state that duplicates a new user request"],
+      "add": ["ordered receipt, exact acceptance, single-effect claim, and unknown-outcome recovery tests"]
+    },
+    {
+      "unit": "H3",
+      "keep": ["REMOTE_TEMP_DIRECT MOCK runtime, isolated contexts, short-lived viewer grants, expiry and revocation checks"],
+      "change": ["remote/runtime.py lifecycle to close execution context while preserving only explicitly approved encrypted auth state", "pg_auth.py/pg_auth_port.py current ownership and authorization checks"],
+      "remove": ["any assumption that process/browser state itself is retained authentication"],
+      "add": ["injectable private auth store boundary, exact nonsecret location references, restart/owner/expiry/corruption/revoke race tests; provider remains unselected and mock-only"]
+    },
+    {
+      "unit": "H4",
+      "keep": ["existing review, preparation, viewer, and platform adapters where values already flow without substitution"],
+      "change": ["review-values.js and affected write/approval screens only after a typed same-preparation projection is verified", "F01 title/description and F03 MOCK validation regressions"],
+      "remove": ["guessing missing critical values from user input or presentation summaries"],
+      "add": ["fail-closed review for unresolved F01/F02 values and end-to-end MOCK receipt checks"]
+    }
+  ],
+  "verification_limits": [
+    "The fixed official product gate contains 22 cases, with zero complete product cases registered.",
+    "Passing suites/probes are bounded synthetic support evidence, not product acceptance or live platform validation.",
+    "R02-owned preparation fixture failure is recorded and not modified by R01.",
+    "PostgreSQL-specific implementation and acceptance conditions remain unverified until an isolated PG14 runtime is available."
+  ],
+  "changes": [
+    {
+      "commit": "e339f65f834a4bf6cafd6c620b78ba4267401340",
+      "paths": ["product/lesson-registration/evidence/product_gate.py"],
+      "purpose": "Normalize the pinned schema hash under Windows checkout line endings.",
+      "verification": ["inventory: 0/22 pass, 22 not_run", "probe: HTTP 14/14 and mock launcher 1/1 supporting probes passed", "integration tests: 7/7 pass"]
+    },
+    {
+      "working_change": "H0 artifact",
+      "path": "product/lesson-registration/evidence/R01-REDESIGN-IMPLEMENTATION-20261208-01.json",
+      "purpose": "Record fixed inputs, observed baseline, exact KEEP/CHANGE/REMOVE/ADD plan, and validation limits."
+    }
+  ],
+  "remaining": ["H1", "H2", "H3", "H4", "H5"]
+}
