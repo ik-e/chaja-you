@@ -1,0 +1,317 @@
+{
+  "id": "DB29-FIELD-AND-PG-REVIEW-v03",
+  "status": "CANDIDATE_REVIEW_PG_NOT_RUN",
+  "base_commit": "00d05035b3b1136c7017392f314b573373a9868d",
+  "source_blob": "260e8454487379fa6218220baea910ea6ddcf9a2",
+  "field_groups": [
+    {
+      "fields": "settings.connections",
+      "reads": [
+        "W16",
+        "W18",
+        "W20",
+        "W35",
+        "W38"
+      ],
+      "writes": [
+        "W18",
+        "W20",
+        "W35",
+        "W38"
+      ],
+      "decision": "KEEP",
+      "reason": "platform and confirmed auth storage location only; no grant/session duplication"
+    },
+    {
+      "fields": "profile.display_name,introduction",
+      "reads": [
+        "W22",
+        "W24",
+        "W40"
+      ],
+      "writes": [
+        "W23"
+      ],
+      "decision": "KEEP",
+      "reason": "C15/C16; actual profile display and preparation"
+    },
+    {
+      "fields": "profile.credentials",
+      "reads": [
+        "W22",
+        "W24",
+        "W40"
+      ],
+      "writes": [
+        "W23"
+      ],
+      "decision": "CONDITIONAL",
+      "reason": "C17; no default sensitive credentials, exact native need and rights"
+    },
+    {
+      "fields": "profile.links,lesson.links",
+      "reads": [
+        "W22",
+        "W24",
+        "W40"
+      ],
+      "writes": [
+        "W23"
+      ],
+      "decision": "CONDITIONAL",
+      "reason": "C19; approved publication and role"
+    },
+    {
+      "fields": "profile.material_refs,lesson.material_refs",
+      "reads": [
+        "W22",
+        "W40",
+        "W43"
+      ],
+      "writes": [
+        "W23"
+      ],
+      "decision": "KEEP",
+      "reason": "C18; role/order, immutable lesson-owned references"
+    },
+    {
+      "fields": "lesson.title,description,summary",
+      "reads": [
+        "W22",
+        "W24",
+        "W40"
+      ],
+      "writes": [
+        "W23"
+      ],
+      "decision": "KEEP",
+      "reason": "C01-C03; distinguish summary and body; not globally required"
+    },
+    {
+      "fields": "lesson.recruitment,delivery,locations,audience,participants",
+      "reads": [
+        "W22",
+        "W40"
+      ],
+      "writes": [
+        "W23"
+      ],
+      "decision": "CONDITIONAL",
+      "reason": "C04-C08; exact type, privacy and min<=max; unknown choices not guessed"
+    },
+    {
+      "fields": "lesson.packages",
+      "reads": [
+        "W22",
+        "W40",
+        "W41",
+        "W43"
+      ],
+      "writes": [
+        "W23"
+      ],
+      "decision": "KEEP",
+      "reason": "C09-C12; duration,count,basis,price/tax independent; no default conversion"
+    },
+    {
+      "fields": "lesson.price_conditions,curriculum,preparations",
+      "reads": [
+        "W22",
+        "W40"
+      ],
+      "writes": [
+        "W23"
+      ],
+      "decision": "CONDITIONAL",
+      "reason": "C12-C14; distinct general and package conditions, no duplicate same fact"
+    },
+    {
+      "fields": "applied[].platform_id,target,content",
+      "reads": [
+        "W24",
+        "W25",
+        "W26",
+        "W27",
+        "W46"
+      ],
+      "writes": [
+        "W26",
+        "W27",
+        "W46"
+      ],
+      "decision": "KEEP",
+      "reason": "confirmed binding and observed fields; exact account/relationship lifetime must be evidenced, not assumed from settings"
+    },
+    {
+      "fields": "materials[].id,location,filename,media_type,size_bytes",
+      "reads": [
+        "W22",
+        "W38",
+        "W40",
+        "W43"
+      ],
+      "writes": [
+        "W23",
+        "W38"
+      ],
+      "decision": "KEEP",
+      "reason": "identity, storage lookup, display and input validation; immutable bytes and rights checked at storage boundary"
+    },
+    {
+      "fields": "operation.definition_id,input",
+      "reads": [
+        "W03",
+        "W05",
+        "W43",
+        "W44",
+        "W48"
+      ],
+      "writes": [
+        "W07"
+      ],
+      "decision": "KEEP",
+      "reason": "immutable typed request/start; target derived from exact references; no duplicated actions array"
+    },
+    {
+      "fields": "result.outcome,data,errors,effects,evidence",
+      "reads": [
+        "W03",
+        "W45",
+        "W46",
+        "W48"
+      ],
+      "writes": [
+        "W07"
+      ],
+      "decision": "KEEP",
+      "reason": "independent result axes and exact proof; no mutable state column"
+    },
+    {
+      "fields": "record_refs",
+      "reads": [
+        "W03",
+        "W05",
+        "W43",
+        "W45",
+        "W48"
+      ],
+      "writes": [
+        "W07"
+      ],
+      "decision": "KEEP",
+      "reason": "same-owner exact references; array not physical FK"
+    }
+  ],
+  "open": [
+    {
+      "id": "O1",
+      "issue": "D07 critical event control authority candidate; must choose durable recovery protocol before adoption"
+    },
+    {
+      "id": "O2",
+      "issue": "Applied target identity/rebinding and late observations; settings location alone cannot prove exact identity"
+    },
+    {
+      "id": "O3",
+      "issue": "Actual platform mappings/requiredness, PL02, common LATEST requiredness; HOLD"
+    },
+    {
+      "id": "O4",
+      "issue": "Previous local DDL/probe and v02 operation envelope differ; no claim of integrated SQL regression for v03"
+    },
+    {
+      "id": "O5",
+      "issue": "Exact persisted schemas beyond six variants and runtime proof resolver incomplete"
+    }
+  ],
+  "pg": {
+    "environment": "PostgreSQL server/client and psycopg unavailable in local environment; 0/14 executed",
+    "tests": [
+      {
+        "id": "PG01",
+        "scenario": "Install 29-column DDL in empty PostgreSQL 14 DB; inspect catalog",
+        "expected": "4 tables, 29 columns, correct types, keys and constraints",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "PG02",
+        "scenario": "Insert/update SQL NULL copies and JSON null, empty applied; last draft/applied unlink",
+        "expected": "no all-absent row; retirement candidate preserves final copy; no unapproved deletion",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "PG03",
+        "scenario": "Use two owners; try foreign lesson/material/record references",
+        "expected": "reject before mutation; direct DB privileges checked",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "PG04",
+        "scenario": "Concurrent same key, different payload, rollback and lost commit response",
+        "expected": "one effect, exact prior receipt, conflict on changed meaning",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "PG05",
+        "scenario": "Serialize accepted saves in known admission order; replay old processed key; simultaneous applied write",
+        "expected": "last accepted save wins; replay no change; no revision; independent copies",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "PG06",
+        "scenario": "Two connections same verified external account/scope, different keys; independent scopes",
+        "expected": "one overlapping claim; independent allowed when verified; READ COMMITTED gate reread",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "PG07",
+        "scenario": "Crash before/after START commit and before/after simulated send",
+        "expected": "no dispatch before durable START; unresolved held; no blind replay",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "PG08",
+        "scenario": "Accept multiple approved items; first success second unknown; reflect failure",
+        "expected": "independent results, no duplicate dispatch, external result unchanged",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "PG09",
+        "scenario": "Wrong attempt/account/target/profile, stale observation after reconnect",
+        "expected": "reject attribution; no overwrite of confirmed current facts; uncertain relationship blocks",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "PG10",
+        "scenario": "Retire account/lesson and remove material with open or retained approved refs",
+        "expected": "no new work; protected content retained; permitted purge separate",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "PG11",
+        "scenario": "Revoke authority at execution entry; simulate network partition",
+        "expected": "runtime fence required; no new unauthorized effect; DB alone insufficient",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "PG12",
+        "scenario": "Append-only event permissions, exactly one END per START, invalid refs, audit failure",
+        "expected": "reject mutation and bad refs; critical event atomic; confirmed external effect independent",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "PG13",
+        "scenario": "Validate common and pinned mock schemas using full JSON Schema engine; invalid options and profile mapping",
+        "expected": "known mock only; live HOLD; proof and profile guards reject three counterexamples",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "PG14",
+        "scenario": "Run comparable scenarios on alternatives only if useful, record complexity and cost",
+        "expected": "no table split without concrete reason; no minimum claim",
+        "status": "NOT_RUN"
+      }
+    ]
+  },
+  "decision": "29 columns unchanged; conditional JSON groups not automatically removed or mandated; exact field schemas for seven live platforms not inferred. No new table or column justified by current reference findings."
+}
