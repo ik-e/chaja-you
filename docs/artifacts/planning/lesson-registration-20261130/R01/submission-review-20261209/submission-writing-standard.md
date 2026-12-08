@@ -86,3 +86,7 @@
 ## 12/8 추가 관측
 
 [12/8 로컬 시험 결과](https://github.com/ik-e/chaja-you/blob/12d423734475747482a5d55a8ec683351489bce2/product/lesson-registration/evidence/R01-REDESIGN-IMPLEMENTATION-20261208-01.json)에 따르면 PG14 환경 확보, 기존 제품 366/366, 새 DB28 기본 DDL/CRUD 14건, 기존 제품 브라우저 대표 2건 통과. 이전 PG 차단 상태를 대체하되 신규 제품 이관 및 22개 수용 시험 미실행은 유지한다. 대시보드 1팀 A25:P41 재확인, 12/10·1/5·1/6 마감 유지. 중간 발표 자료 개정은 별도 작업으로 제외한다.
+
+## 12/9 최신 사실 기준
+
+12/8 관측은 당시 기록이다. 12/9 최신 구현 후보 [검증 기록](https://github.com/ik-e/chaja-you/blob/e9af7f025b6923ded4f11eb6698d14ebb556e876/product/lesson-registration/evidence/R01-REDESIGN-IMPLEMENTATION-20261208-01.json)에 따라 R1 기존 빈 저장본 제약 및 R2 공급자 서버 연결을 부분 확인했다. 목표 4테이블 전체 이관, R3~R6, 실제 모델·외부 실행·공식 수용은 미완료다. 01~06의 최신 본문과 별도 검증 기록을 현재 검토 기준으로 사용한다. 53개 WBS는 제안이며 역할 배정·공수 확정이 아니다. 최종 PDF 제작/검수·교육 평가·승인 및 제출은 별도다.

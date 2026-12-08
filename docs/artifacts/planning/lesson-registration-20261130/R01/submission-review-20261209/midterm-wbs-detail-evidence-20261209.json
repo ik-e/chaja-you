@@ -8,10 +8,10 @@
       "meeting_phase_records": "main 0e3439b453241360a8516194bb6888f1f00f8054",
       "deadline_source": "prior dashboard read and user correction"
     },
-    "implementation": "182c0a5eaed3c9b21fa47e333007907dad3dbf9a",
+    "implementation": "e9af7f025b6923ded4f11eb6698d14ebb556e876",
     "previous_scope_schedule": "submission-scope-schedule-evidence-20261209.json"
   },
-  "status": "PROPOSED_DETAIL_SCHEDULE_NOT_TEAM_ASSIGNMENT",
+  "status": "UPDATED_PROPOSED_DETAIL_SCHEDULE_NOT_TEAM_ASSIGNMENT",
   "period": [
     "2026-11-10",
     "2027-01-06"
@@ -223,21 +223,43 @@
       "out": "마지막 DRAFT 보존/만료, 기존 PG14 367/367, migration 5건과 선택 모듈 회귀",
       "status": "확인",
       "kind": "O"
+    },
+    {
+      "id": "A19",
+      "name": "선택형 추출 공급자 연결 검증",
+      "start": "2026-12-09",
+      "end": "2026-12-09",
+      "owner": "R01",
+      "deps": [],
+      "out": "로컬 공급자 설정·배포 24/24·추출기 6/6·루프백 HTTP 통과",
+      "status": "확인",
+      "kind": "O"
+    },
+    {
+      "id": "A20",
+      "name": "중간 제출 대상 6종 본문 보완",
+      "start": "2026-12-09",
+      "end": "2026-12-09",
+      "owner": "R01",
+      "deps": [],
+      "out": "문서 보완 후보 및 24개 교차 검사; 최종 검수/제출 별도",
+      "status": "확인",
+      "kind": "O"
     }
   ],
   "proposed_tasks": [
     {
       "id": "D01",
       "group": "중간 제출",
-      "name": "6종 문서 의미·계약 수정",
+      "name": "6종 문서 의미·계약 검증 마무리",
       "start": "2026-12-09",
       "end": "2026-12-09",
       "owner": "R01",
-      "effort": 0.5,
+      "effort": 0.25,
       "deps": [
-        "A17"
+        "A20"
       ],
-      "out": "6종 수정본·검증표",
+      "out": "최종 원고·검증 결과; 실제 작성 실적 A20",
       "review": "R03",
       "status": "계획"
     },
@@ -274,16 +296,16 @@
     {
       "id": "D04",
       "group": "중간 제출",
-      "name": "중간 발표자료·시연 시나리오",
+      "name": "중간 발표자료·시연 시나리오 최종 점검",
       "start": "2026-12-09",
       "end": "2026-12-09",
-      "owner": "R04",
-      "effort": 0.75,
+      "owner": "R01",
+      "effort": 0.5,
       "deps": [
         "A15"
       ],
-      "out": "별도 발표 자료·시연 순서",
-      "review": "R01",
+      "out": "별도 발표 자료 검토·시연 순서",
+      "review": "R04",
       "status": "계획"
     },
     {
@@ -351,8 +373,8 @@
       "id": "D09",
       "group": "교육 문서",
       "name": "보안 가드레일 문서 검토",
-      "start": "2026-12-16",
-      "end": "2026-12-17",
+      "start": "2026-12-17",
+      "end": "2026-12-18",
       "owner": "R01",
       "effort": 0.5,
       "deps": [
@@ -366,7 +388,7 @@
       "id": "D10",
       "group": "교육 문서",
       "name": "Auto-Healing 시험 결과 정리",
-      "start": "2026-12-17",
+      "start": "2026-12-18",
       "end": "2026-12-18",
       "owner": "R01",
       "effort": 0.5,
@@ -397,7 +419,7 @@
       "id": "S01",
       "group": "공통 계약·시제품",
       "name": "DB/레슨·API 차이와 이관 검토",
-      "start": "2026-12-09",
+      "start": "2026-12-10",
       "end": "2026-12-10",
       "owner": "R01",
       "effort": 0.25,
@@ -427,15 +449,15 @@
     {
       "id": "S03",
       "group": "공통 계약·시제품",
-      "name": "로컬 준비 공급자 연결(R2)",
-      "start": "2026-12-09",
+      "name": "준비 공급자 연결 결과 재확인(R2)",
+      "start": "2026-12-10",
       "end": "2026-12-11",
       "owner": "R03",
-      "effort": 1.5,
+      "effort": 0.5,
       "deps": [
-        "A18"
+        "A19"
       ],
-      "out": "결정적 MOCK/루프백 오류·성공",
+      "out": "R2 완료 후보의 기존 계약·회귀 연결 확인",
       "review": "R01",
       "status": "계획"
     },
@@ -471,18 +493,33 @@
       "status": "계획"
     },
     {
-      "id": "S06",
+      "id": "S06A",
       "group": "공통 계약·시제품",
-      "name": "인증 보존·새 문맥 복원(R4)",
+      "name": "인증 보존 시험환경·격리 인터페이스 준비",
       "start": "2026-12-14",
-      "end": "2026-12-16",
+      "end": "2026-12-15",
       "owner": "R05",
-      "effort": 2,
+      "effort": 1,
       "deps": [
-        "S04",
         "A17"
       ],
-      "out": "별도 동의·격리·현재 권한",
+      "out": "격리 합성 저장소·시험 준비; 제품 통합은 S06",
+      "review": "R03",
+      "status": "계획"
+    },
+    {
+      "id": "S06",
+      "group": "공통 계약·시제품",
+      "name": "인증 보존·새 문맥 복원 통합(R4)",
+      "start": "2026-12-16",
+      "end": "2026-12-17",
+      "owner": "R05",
+      "effort": 1.5,
+      "deps": [
+        "S05",
+        "S06A"
+      ],
+      "out": "R3 확인 후 별도 동의·격리·현재 권한 검증",
       "review": "R03",
       "status": "계획"
     },
@@ -490,13 +527,14 @@
       "id": "S07",
       "group": "공통 계약·시제품",
       "name": "주소·자료 승인 및 대표 흐름(R5)",
-      "start": "2026-12-17",
-      "end": "2026-12-19",
+      "start": "2026-12-18",
+      "end": "2026-12-20",
       "owner": "R03",
       "effort": 2.5,
       "deps": [
         "S05",
-        "S06"
+        "S06",
+        "S08"
       ],
       "out": "크몽 주소/이미지·접수·관측",
       "review": "R04",
@@ -506,8 +544,8 @@
       "id": "S08",
       "group": "공통 계약·시제품",
       "name": "보안·장애 안전 종료 시험",
-      "start": "2026-12-17",
-      "end": "2026-12-17",
+      "start": "2026-12-18",
+      "end": "2026-12-18",
       "owner": "R05",
       "effort": 0.75,
       "deps": [
@@ -522,8 +560,8 @@
       "id": "S09",
       "group": "공통 계약·시제품",
       "name": "확장 연결·로컬 시제품 검증(R6)",
-      "start": "2026-12-20",
-      "end": "2026-12-21",
+      "start": "2026-12-21",
+      "end": "2026-12-22",
       "owner": "R03",
       "effort": 1.5,
       "deps": [
@@ -616,8 +654,8 @@
       "id": "P05",
       "group": "플랫폼 지원",
       "name": "크몽 등록·수정/삭제·조회 MOCK 계약",
-      "start": "2026-12-22",
-      "end": "2026-12-23",
+      "start": "2026-12-23",
+      "end": "2026-12-24",
       "owner": "R03",
       "effort": 1.75,
       "deps": [
@@ -682,8 +720,8 @@
       "id": "P09",
       "group": "플랫폼 지원",
       "name": "뮬 등록·관리 MOCK 계약",
-      "start": "2026-12-24",
-      "end": "2026-12-26",
+      "start": "2026-12-25",
+      "end": "2026-12-27",
       "owner": "R03",
       "effort": 2.5,
       "deps": [
@@ -779,8 +817,8 @@
       "id": "U04",
       "group": "사용자 화면",
       "name": "대표 크몽 흐름 UI 연결",
-      "start": "2026-12-20",
-      "end": "2026-12-22",
+      "start": "2026-12-21",
+      "end": "2026-12-23",
       "owner": "R04",
       "effort": 2.5,
       "deps": [
@@ -795,8 +833,8 @@
       "id": "U05",
       "group": "사용자 화면",
       "name": "7개 프로필 선택·입력 연결",
-      "start": "2026-12-23",
-      "end": "2026-12-25",
+      "start": "2026-12-24",
+      "end": "2026-12-26",
       "owner": "R04",
       "effort": 2.5,
       "deps": [
@@ -834,7 +872,7 @@
       "group": "통합·배포",
       "name": "통합 수용 시나리오/기준 고정",
       "start": "2026-12-16",
-      "end": "2026-12-18",
+      "end": "2026-12-17",
       "owner": "R01",
       "effort": 1.25,
       "deps": [
@@ -849,10 +887,10 @@
       "id": "T02",
       "group": "통합·배포",
       "name": "부분 통합 및 크몽·숨고 시험",
-      "start": "2026-12-22",
+      "start": "2026-12-23",
       "end": "2026-12-24",
       "owner": "R01",
-      "effort": 2,
+      "effort": 1.75,
       "deps": [
         "T01",
         "S09",
@@ -866,8 +904,8 @@
       "id": "T03",
       "group": "통합·배포",
       "name": "환경 격리·배포 준비",
-      "start": "2026-12-27",
-      "end": "2026-12-29",
+      "start": "2026-12-28",
+      "end": "2026-12-30",
       "owner": "R03",
       "effort": 2.5,
       "deps": [
@@ -964,7 +1002,7 @@
       "status": "계획"
     },
     {
-      "id": "F01",
+      "id": "Z01",
       "group": "최종 제출",
       "name": "통합 시험·배포 문서 초안",
       "start": "2027-01-01",
@@ -980,7 +1018,7 @@
       "status": "계획"
     },
     {
-      "id": "F02",
+      "id": "Z02",
       "group": "최종 제출",
       "name": "웹 URL·통합 결과·배포 문서 검토",
       "start": "2027-01-03",
@@ -988,7 +1026,7 @@
       "owner": "R01",
       "effort": 0.75,
       "deps": [
-        "F01",
+        "Z01",
         "T06"
       ],
       "out": "최종 판정 반영 준비",
@@ -996,7 +1034,7 @@
       "status": "계획"
     },
     {
-      "id": "F03",
+      "id": "Z03",
       "group": "최종 제출",
       "name": "웹 URL·통합 결과·배포 문서 제출",
       "start": "2027-01-05",
@@ -1005,14 +1043,14 @@
       "effort": 0.5,
       "deps": [
         "T08",
-        "F02"
+        "Z02"
       ],
       "out": "1/5 제출 3종·링크 확인",
       "review": "R04",
       "status": "계획"
     },
     {
-      "id": "F04",
+      "id": "Z04",
       "group": "최종 제출",
       "name": "최종 발표·영상·소스 정리",
       "start": "2027-01-02",
@@ -1027,7 +1065,7 @@
       "status": "계획"
     },
     {
-      "id": "F05",
+      "id": "Z05",
       "group": "최종 제출",
       "name": "최종 시연 리허설·소스/영상 검토",
       "start": "2027-01-05",
@@ -1035,7 +1073,7 @@
       "owner": "R04",
       "effort": 0.75,
       "deps": [
-        "F04",
+        "Z04",
         "T08"
       ],
       "out": "실제 결과·실패/한계·재현 검토",
@@ -1043,7 +1081,7 @@
       "status": "계획"
     },
     {
-      "id": "F06",
+      "id": "Z06",
       "group": "최종 제출",
       "name": "최종 발표·소스·영상 제출",
       "start": "2027-01-06",
@@ -1051,8 +1089,8 @@
       "owner": "R01",
       "effort": 0.75,
       "deps": [
-        "F05",
-        "F03"
+        "Z05",
+        "Z03"
       ],
       "out": "1/6 제출 3종·최종 발표",
       "review": "R04",
@@ -1183,20 +1221,18 @@
     }
   ],
   "structural_checks": {
-    "uniqueIds": true,
-    "allPlannedWithin1to3": true,
-    "allSingleProposedOwner": true,
-    "allPredecessorFinishByStart": true,
-    "R02NoPlannedWorkBeforeReturn": true,
-    "allEstimatesWithinTask": true,
-    "allPlatforms": true,
-    "finalMilestones": true,
-    "F29AndDeletion": true
+    "unique_ids": true,
+    "all_tasks_1to3_days": true,
+    "all_single_proposed_owner": true,
+    "all_predecessor_finish_by_start": true,
+    "all_effort_within_task": true,
+    "R02_after_return": true,
+    "R4_after_R3": true
   },
   "capacity_average_exceeds_one_person_day": [
     {
       "owner_date": "R01 2026-12-09",
-      "average_daily_effort": 1.13
+      "average_daily_effort": 1.25
     },
     {
       "owner_date": "R01 2026-12-11",
@@ -1205,6 +1241,10 @@
     {
       "owner_date": "R04 2026-12-14",
       "average_daily_effort": 1.21
+    },
+    {
+      "owner_date": "R03 2026-12-30",
+      "average_daily_effort": 1.58
     }
   ],
   "capacity_note": "Uniform average estimate only; no actual availability, reviewer effort or team assignment confirmed; same-day dependency handoff conditional",

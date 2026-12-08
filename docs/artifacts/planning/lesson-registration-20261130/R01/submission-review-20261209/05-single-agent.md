@@ -14,7 +14,7 @@
 
 입력은 정확한 레슨·업무 목표, 확정본·허용 자료·플랫폼 규칙 및 사용자 보완값이다. 출력은 목표별 정확한 검토값 또는 부족한 정보·오류다. AI가 업무의 수행권이나 결과 판정권을 갖지 않는다.
 
-이 문서는 정보 준비 역할의 **업무 목표 1개당** 목표 흐름이다. Q28/Q29 사용자 요청은 GoalList의 복수 목표를 처리할 수 있으므로 요청 전체와 목표 하나를 동일시하지 않는다. 기존 구현은 주입형 추출기와 결정적 검증 코드이며, 자율 도구 호출 에이전트나 LangGraph 실행기는 구현되지 않았다. 7개 플랫폼은 제품 범위이나 신규 구체 검토 타입은 크몽·숨고 모의 신규 등록만 정의되어 있다.
+이 문서는 정보 준비 역할의 **업무 목표 1개당** 목표 흐름이다. Q28/Q29 사용자 요청은 GoalList의 복수 목표를 처리할 수 있으므로 요청 전체와 목표 하나를 동일시하지 않는다. 실제 구현은 교체 가능한 정보 추출기와 서버의 규칙 검증으로 구성된다. 자율 도구 호출 에이전트나 LangGraph 실행기는 구현되지 않았다. 그림은 AI 단계와 서버 검증을 연결한 목표 흐름이다. 7개 플랫폼은 제품 범위이나 신규 구체 검토 타입은 크몽·숨고 모의 신규 등록만 정의되어 있다.
 
 ## 2. 상태 · 노드 · 전이
 
@@ -50,7 +50,7 @@ flowchart TD
  G -->|유효 목표| I[목표별 위 그래프 수행]
  G -->|요청 자체 무효| E[요청 오류 종료]
  I --> A[모든 목표 항목 취합·범위·중복 검사]
- A -->|유효| P[PREPARE END 내구 기록]
+ A -->|유효| P[PREPARE END 저장 확정]
  A -->|누락·중복·오류| E
  P -->|기록 확인| R[정확 preparation_end_id 및 items 반환]
  P -->|기록 실패·불명| E
@@ -99,8 +99,8 @@ flowchart TD
 
 | 종류 | 위치·수명 |
 | --- | --- |
-| 단기 | 현재 준비 요청 내 처리 데이터. 반환 후 노드 실행 상태를 유지하지 않음 |
-| 장기 | 기존 레슨 확정본·자료·플랫폼 기준·필요 기록을 현재 권한으로 읽음; 별도 AI 대화 메모리/벡터DB 없음 |
+| 단기 | 현재 목표 준비 과정의 원문·선택값·후보·검사 결과. 반환 후 노드 실행 상태를 유지하지 않음 |
+| 장기 | 기존 레슨 확정본·자료·플랫폼 기준·필요 기록을 현재 권한으로 읽음; 모델의 대화 기억이 아닌 서비스 데이터, 별도 벡터DB 없음 |
 | 체크포인트 | 노드별 스냅샷 및 자동 재개 없음 |
 | 후속 요청 | 필요한 PREPARE END 결과와 preparation_end_id를 참조해 현재 조건 및 명시적 보완값으로 새 요청 |
 
@@ -118,7 +118,7 @@ flowchart TD
 | ready / values / facts / issues / provenance | 기존 Preparation 결과의 bool·객체·배열 | 기존 PreparationProvider |
 | item | PreparedItem; READY: goal_index, reviewed_goal, basis, shared_impact_refs, required_consents; 기타 상태: goal_index, issues, requirements | 목표별 준비 결과 조립 |
 | items | PreparedItem[]; 정확 원 목표별 항목 집합 | 서버 취합·정확 인덱스 확인 |
-| preparation_end_id | Id; 실제 내구 기록이 확인된 PREPARE END 참조 | 서버 기록 후 반환 |
+| preparation_end_id | Id; 실제 저장 확정이 확인된 PREPARE END 참조 | 서버 기록 후 반환 |
 
 PreparedBasis의 필수 항목은 latest_content_digest, scope_digest, review_digest, valid_until이다. 기존 Preparation과 신규 PreparedItem의 연결은 미완료다. 위 논리 데이터는 구현된 StateGraph/TypedDict나 DB의 작업 상태와 동일하지 않다.
 
@@ -155,7 +155,7 @@ PreparedBasis의 필수 항목은 latest_content_digest, scope_digest, review_di
 | E03/E04/E05 | 정보가 필요한 목표에서 해결되지 않은 자유형 의미 해석이 있으면 E03; 구조화된 정확 값만으로 검사 가능하면 E04; 둘 다 불가하면 E05. 혼합 입력은 이미 선택된 구조값을 보존하고 해석 필요 필드만 AI에 제공하는 목표. 구체 모델 필드 선택·병합 계약은 연결 검증 대상 |
 | E06/E07 | 어댑터 응답 형식 해석 성공과 호출/응답 실패를 구별; 실패는 보정·자동 재시도 없이 해당 항목 오류 |
 | E08/E09 | 정규화된 구조값과 필요한 AI 후보를 함께 검사한다(E04는 AI 후보 없음). 해당 목표에 적용되는 근거·단위·필수값·권리·인증·규칙 조건이 모두 충족되어야 E08; 하나라도 불충족이면 E09. 필요 항목·오류 종류에 따라 INPUT_REQUIRED/AUTH_REQUIRED/UNSUPPORTED/FAILED/UNKNOWN으로 구분한다. 다중 실패의 대표 상태 우선순위는 신규 연결 검증 대상이며 각 확인된 문제는 숨기지 않는다 |
-| E10/E11 | 구체 계약과 정확 basis/항목을 구성할 수 있으면 E10, 없거나 구성 실패이면 E11. READY 항목 자체는 승인 가능한 기록 ID가 아니며 상위 취합·내구 기록 이후만 반환 |
+| E10/E11 | 구체 계약과 정확 basis/항목을 구성할 수 있으면 E10, 없거나 구성 실패이면 E11. READY 항목 자체는 승인 가능한 기록 ID가 아니며 상위 취합·저장 확정 이후만 반환 |
 
 E01~E11은 목표 전이 검증 항목이다. 그림과 표는 같은 경계를 나타낸다. 반복 간선 없음, 자동 재시도·재추론 각각 0회. 실제 LangGraph 실행 또는 신규 계약 수용 시험 결과는 아니다.
 
@@ -167,6 +167,6 @@ E01~E11은 목표 전이 검증 항목이다. 그림과 표는 같은 경계를 
 | 사용자 확인 | INPUT_REQUIRED: 누락·충돌과 필요 항목; AUTH_REQUIRED: 필요한 인증 행동 |
 | 오류·지원 한계 | FAILED: 처리 오류; UNSUPPORTED: 미지원; UNKNOWN: 확인 불가 |
 
-준비 항목 status와 요청 outcome, 외부 업무 판정은 별개다. 기존 OpenAI 호환 어댑터의 모의 HTTP 6/6 및 루프백 HTTP 대역 시험은 확인했다. 실제 모델 품질·조건부 AI 호출·신규 준비 계약·목표별 혼합 입력·취합 및 기록 실패 처리·7개 플랫폼 매핑은 미검증이다. LangGraph 코드 및 실제 ReAct·체크포인트를 요구하는 교육 기준은 현재 함수 기반 설계와의 적합성을 별도로 확인해야 한다.
+준비 항목 상태와 요청 결과, 외부 업무 판정은 별개다. 12/9 선택형 OpenAI 호환 어댑터 서버 설정·연결 시험(배포 관련 24/24, 추출기 6/6, 실제 로컬 HTTP 대역 시험 PASS)을 확인했다. 기본 공급자는 모의 추출기다. 실제 OpenAI API 호출이나 외부 플랫폼 실행은 없었다. 실제 모델 품질·조건부 AI 호출·신규 준비 계약·목표별 혼합 입력·취합 및 기록 실패 처리·7개 플랫폼 매핑은 미검증이다. LangGraph 코드 및 실제 ReAct·체크포인트를 요구하는 교육 기준은 현재 함수 기반 설계와의 적합성을 별도로 확인해야 한다.
 
-근거: [기존 준비 코드](https://github.com/ik-e/chaja-you/blob/182c0a5eaed3c9b21fa47e333007907dad3dbf9a/product/lesson-registration/src/lesson_registration/preparation/provider.py) · [추출기 계약](https://github.com/ik-e/chaja-you/blob/182c0a5eaed3c9b21fa47e333007907dad3dbf9a/product/lesson-registration/src/lesson_registration/preparation/openai_extractor.py) · [준비·검토 타입](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/integrated-schema-v04.json) · [구현 증거](https://github.com/ik-e/chaja-you/blob/182c0a5eaed3c9b21fa47e333007907dad3dbf9a/product/lesson-registration/evidence/R01-REDESIGN-IMPLEMENTATION-20261208-01.json).
+근거: [기존 준비 코드](https://github.com/ik-e/chaja-you/blob/e9af7f025b6923ded4f11eb6698d14ebb556e876/product/lesson-registration/src/lesson_registration/preparation/provider.py) · [추출기 계약](https://github.com/ik-e/chaja-you/blob/e9af7f025b6923ded4f11eb6698d14ebb556e876/product/lesson-registration/src/lesson_registration/preparation/openai_extractor.py) · [준비·검토 타입](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/integrated-schema-v04.json) · [구현 증거](https://github.com/ik-e/chaja-you/blob/e9af7f025b6923ded4f11eb6698d14ebb556e876/product/lesson-registration/evidence/R01-REDESIGN-IMPLEMENTATION-20261208-01.json).

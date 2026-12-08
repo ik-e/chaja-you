@@ -1,0 +1,358 @@
+{
+  "id": "MIDTERM-READER-AND-CONTRACT-QA-20261209",
+  "date": "2026-12-09",
+  "reviewed_revision": "1a376e708f74a8cebfeeae61deda45e6dd7cb59e",
+  "pins": {
+    "design": "d74ad0d5958a45fcd6ac458e50f034d6aae2f956",
+    "implementation": "e9af7f025b6923ded4f11eb6698d14ebb556e876",
+    "legacy": "d81081486b7f14b277c367d5b1fdac882022b247",
+    "main": "0e3439b453241360a8516194bb6888f1f00f8054"
+  },
+  "scope": [
+    "01-planning.md",
+    "02-wbs.md",
+    "03-api.md",
+    "04-db.md",
+    "05-single-agent.md",
+    "06-self-reflection.md"
+  ],
+  "status": "CONTENT_REVIEWED_OPEN_CONTRACT_EVALUATION_AND_RENDER_GATES",
+  "reader_findings": [
+    {
+      "doc": "01",
+      "finding": "Source attribution and fair comparison with a browser agent, not only text AI; distinguish 23/28 direct feature evidence and actual service acceptance.",
+      "action": "Corrected claim and added before/after scenario."
+    },
+    {
+      "doc": "02",
+      "finding": "Completed R2 remained planned; R4 actual integration started before all R3 work; WBS F IDs ambiguous against functional requirements; presentation owner proposal inconsistent with R01 work.",
+      "action": "A19/A20 evidence, R2 recheck, split R4 prework and integration; updated downstream dates, Z final-task IDs and R01 presentation review; all assignments remain proposal."
+    },
+    {
+      "doc": "03",
+      "finding": "Existing 40-route and 39-request internal catalogs duplicate main document; wide and long tables obscure reading.",
+      "action": "Grouped 40 public path candidates, separated original detail into appendix, retained all 103 typed rows split into four groups, restored unchanged v1 named IO and requirement crosswalk."
+    },
+    {
+      "doc": "04",
+      "finding": "Core copy semantics and API→DB IDs lacked standalone explanation.",
+      "action": "Added three-copy meaning, exact columns, and evidence boundaries."
+    },
+    {
+      "doc": "05",
+      "finding": "Provider server connection evidence stale, terminology unnecessarily technical.",
+      "action": "Updated actual local adapter connection, simplified model/state boundary without new implementation claim."
+    },
+    {
+      "doc": "06",
+      "finding": "Aggregated CI vs individual test result and API fee vs all computation cost ambiguous.",
+      "action": "Clarified 61/61 aggregate, six method code evidence, zero model calls and unmeasured cost/time."
+    }
+  ],
+  "checks": [
+    {
+      "name": "platformEvidence",
+      "pass": true
+    },
+    {
+      "name": "requirementsPreserved",
+      "pass": true
+    },
+    {
+      "name": "wbsStructure",
+      "pass": true
+    },
+    {
+      "name": "wbsChartAndTable",
+      "pass": true
+    },
+    {
+      "name": "apiRouteList",
+      "pass": true
+    },
+    {
+      "name": "apiDetailPreserved",
+      "pass": true
+    },
+    {
+      "name": "apiExamplesAndNegativeCases",
+      "pass": true
+    },
+    {
+      "name": "dbERDAndColumnTable",
+      "pass": true
+    },
+    {
+      "name": "agentGraphExactEdges",
+      "pass": true
+    },
+    {
+      "name": "latestProviderEvidence",
+      "pass": true
+    },
+    {
+      "name": "reflectionScope",
+      "pass": true
+    },
+    {
+      "name": "markdownFences",
+      "pass": true
+    },
+    {
+      "name": "noEmail",
+      "pass": true
+    }
+  ],
+  "api_examples_subset_check": {
+    "method": "Code-mode limited structural schema evaluator supports ref/oneOf/anyOf/required/type/enum/const/min/max/pattern/uniqueItems; not full Draft 2020-12 validator or HTTP execution",
+    "cases": [
+      {
+        "name": "SaveWireInput",
+        "value": {
+          "mode": "CREATE",
+          "content": {
+            "profile": {},
+            "lesson": {
+              "title": "기타 레슨"
+            }
+          }
+        },
+        "expected": true,
+        "actual": true
+      },
+      {
+        "name": "PublicSaveResponse",
+        "value": {
+          "lesson_id": "550e8400-e29b-41d4-a716-446655440000",
+          "copy": "DRAFT",
+          "changed": true
+        },
+        "expected": true,
+        "actual": true
+      },
+      {
+        "name": "AcceptWireInput",
+        "value": {
+          "item_indices": [
+            0
+          ],
+          "decision": "APPROVE"
+        },
+        "expected": true,
+        "actual": true
+      },
+      {
+        "name": "PublicAcceptanceResponse",
+        "value": {
+          "decision_record_id": 101,
+          "decision": "APPROVE",
+          "acceptance_record_id": 102,
+          "admissions": [
+            {
+              "goal_index": 0,
+              "status": "ACCEPTED"
+            }
+          ]
+        },
+        "expected": true,
+        "actual": true
+      },
+      {
+        "name": "GoalCorrection",
+        "value": {
+          "goal_index": 0
+        },
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "GoalCorrection",
+        "value": {
+          "goal_index": 0,
+          "inherit_fields": [
+            "lesson.title"
+          ]
+        },
+        "expected": true,
+        "actual": true
+      },
+      {
+        "name": "GoalCorrection",
+        "value": {
+          "goal_index": 0,
+          "answers": {}
+        },
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "DeleteGoal",
+        "value": {
+          "target": {
+            "platform_id": "PL01",
+            "object_kind": "service",
+            "external_id": "example"
+          }
+        },
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "Q30Input",
+        "value": {
+          "platform_id": "PL01"
+        },
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "AcceptWireInput",
+        "value": {
+          "item_indices": [
+            0,
+            0
+          ],
+          "decision": "APPROVE"
+        },
+        "expected": false,
+        "actual": false
+      },
+      {
+        "name": "PublicAcceptanceResponse",
+        "value": {
+          "decision_record_id": 101,
+          "decision": "DENY",
+          "acceptance_record_id": 102,
+          "admissions": [
+            {
+              "goal_index": 0,
+              "status": "ACCEPTED"
+            }
+          ]
+        },
+        "expected": false,
+        "actual": false
+      }
+    ]
+  },
+  "wbs": {
+    "task_count": 53,
+    "overload": [
+      {
+        "owner_date": "R01 2026-12-09",
+        "average_daily_effort": 1.25
+      },
+      {
+        "owner_date": "R01 2026-12-11",
+        "average_daily_effort": 1.13
+      },
+      {
+        "owner_date": "R04 2026-12-14",
+        "average_daily_effort": 1.21
+      },
+      {
+        "owner_date": "R03 2026-12-30",
+        "average_daily_effort": 1.58
+      }
+    ],
+    "team_assignment_confirmed": false,
+    "reviewer_effort_measured": false,
+    "same_day_handoffs": [
+      [
+        "A20",
+        "D01"
+      ],
+      [
+        "D01",
+        "D02"
+      ],
+      [
+        "D02",
+        "D03"
+      ],
+      [
+        "D04",
+        "D05"
+      ],
+      [
+        "D05",
+        "D06"
+      ],
+      [
+        "D06",
+        "D07"
+      ],
+      [
+        "D07",
+        "D08"
+      ],
+      [
+        "S06",
+        "D09"
+      ],
+      [
+        "S08",
+        "D10"
+      ],
+      [
+        "D09",
+        "D11"
+      ],
+      [
+        "D10",
+        "D11"
+      ],
+      [
+        "S02",
+        "S04"
+      ],
+      [
+        "S05",
+        "S06"
+      ],
+      [
+        "S08",
+        "S07"
+      ],
+      [
+        "S10",
+        "P04"
+      ],
+      [
+        "S09",
+        "P07"
+      ],
+      [
+        "P11",
+        "U06"
+      ],
+      [
+        "T03",
+        "T05"
+      ],
+      [
+        "T07",
+        "T08"
+      ]
+    ]
+  },
+  "api": {
+    "main_before_chars": 28557,
+    "main_after_chars": 20243,
+    "annex_chars": 10632,
+    "public_route_count": 40,
+    "legacy_routes": 40,
+    "domain_requests": 39,
+    "dto_field_rows": 103
+  },
+  "limits": [
+    "New guide evaluation not conducted; actual LangGraph/ReAct and model A/B scope not satisfied by source review",
+    "Precise new v2 HTTP contracts, all seven platform mappings and complete DB28 migration remain open; no new design adopted",
+    "No actual product/paid model or external platform runs, no live dashboard query",
+    "No PDF render, typography/page breaks or reviewer access checks; final document upload requires review approval",
+    "WBS task dates/effort/owner are proposed, capacity and handoffs not confirmed"
+  ],
+  "approved": false,
+  "drive_written": false,
+  "pdf_created": false
+}
