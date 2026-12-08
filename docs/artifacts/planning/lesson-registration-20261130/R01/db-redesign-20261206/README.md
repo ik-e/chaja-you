@@ -126,3 +126,7 @@ R01 D15: 기존 서비스 가치 SV-V-001/H01~04 및 채택 기준 SV-C-038~044�
 [4개 기반 비교 검토](DB-FOUR-CORE-REVIEW-v01.md) · [DDL](db-four-core-schema-v01.sql) · [41/59/19 위치 및 비교 원본](db-four-core-comparison-v01.json) · [참조 모델](db-four-core-reference-v01.js).
 
 원래 4개안을 기준으로 4개 핵심 테이블 + 독립 명령/작업 제어 2개 후보 도출. 4개에 제어까지 내장하는 대안 및 기존 9개/20개 보존. 단일 레슨 행의 3논리본 표현은 물리 대안이며 승인된 물리 변경 아님. 정적 9/9, 합성 reference fixture 14/14; 실제 PG 0/14, 최소성/실행 보장 미검증. 앞부분의 과거 상태는 당시 기록. 최신 P03 원장 우선. main·팀 기준·구현 변경 없음.
+
+## 12/8 운영 기록의 역할 정합화 (D19)
+
+[운영 기록·진행 상황 파악 정책](operation-record-progress-policy-v01.json)이 D07의 상충 표현에 우선한다. 실제 사건과 결과를 불변 기록으로 보존하고, 기록 간 정확한 관계 및 필요한 현재 실행 환경 확인으로 진행·결과를 파악한다. 서비스 로직이 다음 행동·실행 허용을 판단하며 기록 자체가 제어를 수행하지 않는다. REQUEST/START/END, 사용자 결정은 REQUEST, 별도 state/progress 컬럼 없이 현재 후보 4테이블 29컬럼 유지. START만으로 현재 실행 중·외부 효과를 단정하지 않으며 END와 성공을 동일시하지 않는다. 필수 선행 기록·원자성·효과 보호·권한 및 실제 진입 확인은 유지한다. 기존 계약의 변경 해석 경로 12개 및 합성 의미 예제 14/14를 정책에 기록했다. [결정 원장 D19](redesign-record-v01.json)과 동기화했다. [통합 JSON Schema v04](db29-integrated-schema-v04.json) · [PostgreSQL DDL v04](db29-integrated-schema-v04.sql) · [PG 검증 계획](db29-field-pg-review-v03.json). 실제 PG 및 실행기 검증, v05 로컬 결과의 원격 동기화, 최종 물리 설계 및 팀 채택은 별도. 이전 문서는 당시 근거로 보존한다. main·제품·실행 권한 변경 없음.
