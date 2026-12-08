@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "id": "R01-PROTOTYPE-IMPLEMENTATION-PLAN-20261209-02",
+  "kind": "plan",
+  "date": "2026-12-09",
+  "owner": "R01",
+  "status": "IN_PROGRESS",
+  "purpose": "Finish a runnable local synthetic prototype by implementing only the remaining verified redesign deltas, validating the integrated path, and preparing a user-operated demo.",
+  "supersedes": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/prototype-implementation-plan-v01.json",
+  "authority": {
+    "user_direction": "Proceed quickly with the redesign implementation and verification so the user can try a local demo.",
+    "scope": "Candidate branch only; reuse the existing product and previous prototype behavior. Preserve current product acceptance and owner responsibilities.",
+    "execution_boundary": "Synthetic local/loopback MOCK only. No real platform login or effects, no real OpenAI request, and no production secret-store/key/retention choice."
+  },
+  "baseline": {
+    "branch": "r01/redesign-implementation-20261208",
+    "candidate": "f76990ce24faabe260c0534ecc4dfd144093ecc0",
+    "implemented": [
+      "H1 last-DRAFT deletion preserves the final copy and retires through existing DELETED/DELETING semantics",
+      "PG14 regression: 20 modules, 367 tests passed; focused H1 probe 4/4 passed",
+      "Existing browser MOCK regression R04-F1/F3: 2/2 passed"
+    ],
+    "known_gap": "Pinned DB DDL still permits direct empty-copy rows. The writer path is guarded; schema parity remains open. Existing probes for OpenAI HTTP stub and encrypted synthetic auth state are not yet integrated into one product flow."
+  },
+  "demo_completion": {
+    "user_flow": "Open the local app; create or select a lesson; prepare a draft with deterministic MOCK AI; review and approve the exact displayed values; separately consent to retain synthetic authentication state; close the first execution context; run one approved action in a fresh isolated context against the local synthetic platform; view the exact receipt/readback.",
+    "must_show": [
+      "No unsupported AI fact is silently accepted; approval is explicit and binds exact values.",
+      "Synthetic auth state is encrypted at rest, owner/platform/account/environment scoped, revocable, and restored only into a fresh context after identity checks.",
+      "The mock platform effect is at most once; rejected, missing, or unknown outcomes are visible and cannot trigger blind replay.",
+      "The screen reports the actual synthetic result and receipt; no external service action occurs."
+    ],
+    "not_claimed": [
+      "Live OpenAI quality or live API call",
+      "Real platform permission, login, submission, or production readiness",
+      "Fleet scale-out or a user-local execution engine"
+    ]
+  },
+  "sequence": [
+    {
+      "id": "R1",
+      "title": "Close H1 database/API invariant",
+      "status": "IN_PROGRESS",
+      "depends_on": [],
+      "work": [
+        "Keep the implemented last-copy soft-retirement behavior and exact replay semantics.",
+        "Add the minimal candidate migration/DDL constraint requiring at least one DRAFT/LATEST/APPLIED copy, with upgrade and rollback probes; do not add tables or keys.",
+        "Run concurrent create/save/delete, owner-isolation, stale basis, and accepted-work retirement cases against PG14.",
+        "Record whether the existing v1 routes remain compatible; add v2 only for a concrete unrepresentable delta."
+      ],
+      "exit": "No application or direct writer can create an ACTIVE empty-copy lesson; existing PG14 lesson/retirement tests pass."
+    },
+    {
+      "id": "R2",
+      "title": "Integrate provider adapter for local MOCK preparation",
+      "status": "NOT_STARTED",
+      "depends_on": [],
+      "work": [
+        "Reuse PreparationProvider and OpenAIResponsesExtractor; deterministic local provider remains default.",
+        "Expose an explicit runtime configuration seam for OpenAI-compatible Responses calls with secret injection and no secret/body logging.",
+        "Verify success, malformed, incomplete, refused, timeout, and transport errors through a loopback HTTP stub.",
+        "Do not issue an external OpenAI request."
+      ],
+      "exit": "Both deterministic and loopback-stub providers satisfy the same provider-neutral request/result contract and cannot bypass review."
+    },
+    {
+      "id": "R3",
+      "title": "Implement independent request/approval/execution continuation",
+      "status": "NOT_STARTED",
+      "depends_on": ["R1"],
+      "work": [
+        "Map the pinned redesign continuation to existing preparation, approval, worker claim, effect receipt, and UNKNOWN handling.",
+        "Keep existing v1 caller compatibility; introduce only the minimum v2 route/domain adapter when the current wire cannot express the user request.",
+        "Verify exact approved snapshot, stale and wrong-owner rejection, claim race, pre-send failure, post-send unknown, and no second write after unknown.",
+        "Do not remove request keys or receipt records unless compatibility and recovery tests prove they are unnecessary."
+      ],
+      "exit": "One approved synthetic effect at most; exact replay returns stored outcome; UNKNOWN blocks redispatch; PG14 and HTTP tests pass."
+    },
+    {
+      "id": "R4",
+      "title": "Integrate retained synthetic authentication into runtime",
+      "status": "NOT_STARTED",
+      "depends_on": ["R1", "R3"],
+      "work": [
+        "Use a narrow injected private-store interface and disposable encrypted test implementation; keep secrets out of ordinary rows/logs.",
+        "Require separate explicit retain consent; bind owner, platform, environment, and verified account identity.",
+        "Close the initial context, restart the runtime, restore in a fresh context, and recheck identity and current permission before execution.",
+        "Test wrong owner/account, expiry, corruption, revoke/refresh race, DB publication failure, cleanup, and unchanged temporary-auth regression.",
+        "Do not collect real passwords/OTPs or choose production key/provider/retention policy."
+      ],
+      "exit": "Synthetic restart restore and revoke/negative cases pass; no execution proceeds from invalid or mismatched state."
+    },
+    {
+      "id": "R5",
+      "title": "Close browser review gaps and deliver the vertical MOCK flow",
+      "status": "NOT_STARTED",
+      "depends_on": ["R1", "R2", "R3", "R4"],
+      "work": [
+        "Bind address scope and authorized image reference/digest to preparation, review, approval, execution, and readback; fail closed when unresolved.",
+        "Exercise explicit synthetic rejection, lost response, unavailable/tampered readback, and exact single-effect assertions.",
+        "Run the whole flow on PostgreSQL 14 and Chromium and provide one command for the user-operated local demo."
+      ],
+      "exit": "The user can run the local app and observe the complete synthetic flow and its safe failure path on one exact candidate."
+    },
+    {
+      "id": "R6",
+      "title": "Verify extension seams and prepare evidence handoff",
+      "status": "NOT_STARTED",
+      "depends_on": ["R5"],
+      "work": [
+        "Run compatibility probes for a second synthetic provider and platform adapter through the same narrow interfaces.",
+        "Verify two isolated browser contexts concurrently; define but do not implement a local-runtime adapter.",
+        "Run changed-module tests, full relevant regressions, schema checks, and browser demo tests against the exact candidate.",
+        "Update JSON evidence with changed functions, commands, environment, observed effects, limitations, and user demo steps; push only the R01 branch."
+      ],
+      "exit": "A reproducible local MOCK demo, passing regressions, and a truthful evidence record are available; external actions remain NOT_RUN."
+    }
+  ],
+  "validation_policy": {
+    "environment": "Disposable PostgreSQL 14 and Chromium, loopback only, LR_ENVIRONMENT=mock.",
+    "evidence": "Record candidate SHA, command, test count, outcome, output hash/path, observed effects, and scope for every run.",
+    "acceptance_separation": "Prototype probes and legacy regressions do not change official product acceptance counts.",
+    "failure_rule": "A failed or unavailable check remains FAIL/NOT_RUN/inconclusive; structural inspection alone is not feature validation."
+  },
+  "open_boundaries": [
+    "Actual OpenAI calls and sending user-provided content externally require separate approval.",
+    "Real platform execution remains outside this candidate and requires separate authorization.",
+    "Production auth-store provider, key lifecycle, retention and disposal policy are not selected by this prototype.",
+    "No local agent runtime or browser-fleet scaling will be implemented without a demonstrated need."
+  ],
+  "result": {
+    "status": "IN_PROGRESS",
+    "current_step": "R1",
+    "completed_candidate": "f76990ce24faabe260c0534ecc4dfd144093ecc0",
+    "demo_ready": false
+  }
+}
