@@ -213,6 +213,17 @@
       "revisit": "실제 함수별 계약·상태·관찰 범위, 호출 및 상태 전이, 목표 합성, 기능 필요성/가치 실측 및 미지원 범위 검증.",
       "amendment_ref": "value-implementation-contract-v01.json",
       "scope": "설계 방법 및 독립 작업; 기능 추가/삭제 확정, 물리 모듈 수, DB/API/코드/main/팀 채택/외부 실행 변경 아님."
+    },
+    {
+      "id": "D16",
+      "topic": "A6 관리 목적 중심 모듈 구조의 후속 설계 적용",
+      "status": "USER_DIRECTION",
+      "authority": "R01 2026-12-08; 독립 재설계 브랜치 한정",
+      "decision": "A6를 기준으로 모듈 계약을 구체화한다. 주체·인증·권한, 레슨, 작업, 외부 플랫폼의 네 가지 관리 책임과 상위 요청 조합, 조건부 의견 접수. 하위 책임 분리는 정보 은닉·변경·보안 필요성에 따라 결정.",
+      "rationale": "A0~A6 비교에서 관리 목적과 상태 소유권, 변경 경계, 요청 조합의 균형을 검토. 모듈 수 자체를 제약으로 삼지 않는다.",
+      "revisit": "상태 소유/경합, 실제 권한 및 실행 환경 격리, 하위 계약 합성, 257분기 도달성, G01~14 회귀, DB 및 구현 변경 영향 검증.",
+      "amendment_ref": "a6-module-contract-v01.json",
+      "scope": "A6 후속 계약 설계 작업 방향; 세부 계약은 후보. 물리 모듈/DB/API/코드/main/팀 기준 채택 및 외부 실행 승인 아님."
     }
   ],
   "current_candidate": {
@@ -492,7 +503,7 @@
     {
       "id": "P02",
       "goal": "서비스 동작 전체 정의",
-      "status": "ALL_REQUEST_IMPLEMENTATION_TRACE_CANDIDATE_STATIC_REVIEW_BRANCH_SEMANTICS_AND_RUNTIME_OPEN",
+      "status": "A6_MODULE_CONTRACT_CANDIDATE_STATIC_REVIEW_BRANCH_SEMANTICS_AND_RUNTIME_OPEN",
       "acceptance": "기존 서비스 범위/스토리·정상/오류/후속/권한/외부 효과 포함 작업 목록을 실제 근거와 대조; 대상, 행동, 입력/출력, 조건, 순서, 내부/외부 상태 변화, 완료, 오류 발생 조건/영향/대응, 로그 필요성 연결. 미정의 오류 공통 안전 대응. 기존 명세와 중복 생성 방지",
       "artifacts": [
         "service-actions-v01.json",
@@ -505,7 +516,8 @@
         "value-implementation-contract-v01.json",
         "q33-kmong-vertical-contract-v01.json",
         "all-request-implementation-contract-v01.json",
-        "module-decomposition-comparison-v01.json"
+        "module-decomposition-comparison-v01.json",
+        "a6-module-contract-v01.json"
       ],
       "progress": {
         "checks": "9/9",
@@ -669,8 +681,29 @@
             "checks_pass": 13,
             "checks_total": 13
           },
-          "recommendation": "A6, 사용자 채택 미결",
+          "recommendation": "A6 독립 브랜치 후속 설계 방향 D16; 상세/팀 채택 미결",
           "limits": "정적 집합 대조와 설계 walk-through. 실제 동작·호출 그래프·상태 소유/원자성/경합·보안·성능·업무 부담·변경 영향 실측 미수행. 4개 관리 책임은 추천 후보이며 확정 아님."
+        },
+        "a6_module_contract": {
+          "blob": "71b9acab177e2d89de6d3cd16af398a71b544308",
+          "counts": {
+            "primary_modules": 4,
+            "root_composition": 1,
+            "conditional_support": 1,
+            "internal_responsibilities": 17,
+            "subcontract_entries": 18,
+            "state_areas": 17,
+            "semantic_types": 24,
+            "interfaces": 22,
+            "requests": 39,
+            "actions": 55,
+            "existing_boundary_candidates": 35,
+            "example_flows": 5,
+            "checks_pass": 15,
+            "checks_total": 15
+          },
+          "status": "A6_WORKING_DIRECTION_DETAILED_CONTRACT_CANDIDATE_NOT_TEAM_BASELINE",
+          "limits": "Static JS checks for coverage, ownership references, reference consistency and selected text markers. Not proof of behavioral correctness, completeness, composition semantics, type conformance, concurrency, runtime/security, or actual execution. Scenario flows are explanatory conditional candidates, not complete transitions."
         }
       }
     },
