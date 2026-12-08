@@ -100,6 +100,14 @@
       "observed": "All 20 existing PostgreSQL test modules passed on PostgreSQL 14.25 using the disposable loopback database. PYTHONPATH includes product root and src so test_lessons can import contracts; host services assertions cover the retained-auth host calls. Initial runner-only import and stale facade assertion failures were corrected/reproduced in focused runs before this full pass.",
       "scope": "Candidate supporting regression only; no official product gate change and no external platform/API calls.",
       "tests": 374
+    },
+    {
+      "id": "LOCAL-DEMO-CONFIGURED-API-URL",
+      "candidate": "9a5051e801568163e202a6f4b36479afbfd3d807",
+      "command": "uv run --locked --all-groups --python 3.12 python evidence/local_demo.py; open the printed URL",
+      "verdict": "PASS",
+      "observed": "Found printed URL omitted api and owner query parameters, causing the page to fall back to http://127.0.0.1:8000. Updated launcher to print the actual random API origin and seeded mock owner. Restarted the local launcher; browser loaded the complete URL, health reported ok, UI reported server connected, and clicking Start displayed the populated form structure on #/basic.",
+      "scope": "Loopback mock only; PostgreSQL 14.25 disposable local DB; no OpenAI or real platform calls."
     }
   ],
   "limitations": [
