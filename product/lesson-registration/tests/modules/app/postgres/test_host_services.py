@@ -237,10 +237,11 @@ class HostServiceTests(unittest.TestCase):
         self.assertEqual(self.judged([str(uuid4())], strict=False)[0], "CONFIRMED")  # the MOCK ports keep working
 
     # ---- the host R05 receives ----
-    def test_port_host_exposes_the_six_calls_and_none_work_before_the_server_exists(self):
+    def test_port_host_exposes_the_host_calls_and_none_work_before_the_server_exists(self):
         host = PortHost()
         calls = {"bind", "consume_viewer_grant", "record_cleanup", "read_approved_asset", "record_observation",
-                 "read_observation"}
+                 "read_observation", "save", "restore", "revoke", "retained_auth_binding",
+                 "verify_retained_auth_permission"}
         self.assertEqual({n for n in dir(host) if not n.startswith("_")}, calls)
         a, g = self.access["access_id"], self.access["generation"]
         attempt = self.claim()
