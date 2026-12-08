@@ -1,0 +1,1447 @@
+{
+  "id": "DB29-V07-COVERAGE-AND-BROWSER-REVIEW",
+  "date": "2026-12-08",
+  "status": "CANDIDATE_NOT_ADOPTED",
+  "base_commit": "8c8cb2eefebe649b79bc5e4620ba563d258951f0",
+  "source": {
+    "crud_blob": "f8b79bd152a3568f10ae1f151937b630c54f7161",
+    "schema_blob": "269ff52ed5b70b152228855f3dd22bbfee1c51a2",
+    "auth_policy": "08d105e63df5c47d010ba52584c23cb1ce506b8a",
+    "A6": "0f2bf9ceb7748736d6b984e60a98d42f54e299c7",
+    "main": "0e3439b453241360a8516194bb6888f1f00f8054",
+    "r05_remote": "aab02d42ba6a7d1baa70dac95043b022e8c140d6",
+    "r05_runtime_blob": "0ccf06e10474f300261d7ba21300c14e2d2ad8d2",
+    "r05_browser_blob": "e5f9ddb7b92325afdc3053d6e82cf58f083a3776",
+    "r05_access_blob": "2fc28603ebbc5e811da2b2011eee7b19f476418f",
+    "security_blob": "d44244c690d6298d369229a05530743dc82d4da4"
+  },
+  "coverage": {
+    "total": 59,
+    "counts": {
+      "TRANSIENT": 6,
+      "PERSISTED_REFERENCE": 19,
+      "DERIVED": 9,
+      "RUNTIME": 14,
+      "READ": 4,
+      "PARTIAL": 4,
+      "HOLD": 3
+    },
+    "schema_definitions": 143,
+    "selected_system_envelopes": 20,
+    "meaning": "classification and selected payload mapping, not proof of full exact 59 runtime IO or implementation"
+  },
+  "rows": [
+    {
+      "id": "W01",
+      "title": "요청 식별·해석",
+      "source_crud": {
+        "read_owned": [],
+        "read_delegated": [],
+        "create": [],
+        "update": [],
+        "remove": []
+      },
+      "classification": "TRANSIENT",
+      "binding": "request parse, no row"
+    },
+    {
+      "id": "W02",
+      "title": "요청 주체·접근 범위 검증",
+      "source_crud": {
+        "read_owned": [
+          "A13",
+          "A14",
+          "A15"
+        ],
+        "read_delegated": [
+          "A01",
+          "A02",
+          "A07",
+          "A08"
+        ],
+        "create": [],
+        "update": [],
+        "remove": []
+      },
+      "classification": "TRANSIENT",
+      "binding": "server subject/context verification, no row"
+    },
+    {
+      "id": "W03",
+      "title": "명령 중복·효과 충돌 판정",
+      "source_crud": {
+        "read_owned": [
+          "T01",
+          "T02"
+        ],
+        "read_delegated": [
+          "T03",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09"
+        ],
+        "create": [
+          "T01"
+        ],
+        "update": [
+          "T01"
+        ],
+        "remove": []
+      },
+      "classification": "PERSISTED_REFERENCE",
+      "binding": "REQUEST request_key + canonical meaning, END receipt, external effect collision separate"
+    },
+    {
+      "id": "W04",
+      "title": "요청 수락 판단",
+      "source_crud": {
+        "read_owned": [],
+        "read_delegated": [],
+        "create": [],
+        "update": [],
+        "remove": []
+      },
+      "classification": "DERIVED",
+      "binding": "admission from exact current conditions; ACCEPT_EXTERNAL for durable goals"
+    },
+    {
+      "id": "W05",
+      "title": "작업 시작·진행 제어",
+      "source_crud": {
+        "read_owned": [
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07"
+        ],
+        "read_delegated": [],
+        "create": [
+          "T06",
+          "T07"
+        ],
+        "update": [
+          "T05",
+          "T06",
+          "T07"
+        ],
+        "remove": []
+      },
+      "classification": "PERSISTED_REFERENCE",
+      "binding": "START + exact accepted item; actual entry/runtime guard external"
+    },
+    {
+      "id": "W06",
+      "title": "내부 동작 결과 확인",
+      "source_crud": {
+        "read_owned": [],
+        "read_delegated": [],
+        "create": [],
+        "update": [],
+        "remove": []
+      },
+      "classification": "DERIVED",
+      "binding": "receipt/effect facts independent"
+    },
+    {
+      "id": "W07",
+      "title": "필요 운영 사건 기록",
+      "source_crud": {
+        "read_owned": [
+          "T11",
+          "T12"
+        ],
+        "read_delegated": [],
+        "create": [
+          "T11",
+          "T12"
+        ],
+        "update": [],
+        "remove": []
+      },
+      "classification": "PERSISTED_REFERENCE",
+      "binding": "typed immutable REQUEST/START/END, D19"
+    },
+    {
+      "id": "W08",
+      "title": "진행·결과 제공",
+      "source_crud": {
+        "read_owned": [],
+        "read_delegated": [],
+        "create": [],
+        "update": [],
+        "remove": []
+      },
+      "classification": "DERIVED",
+      "binding": "authorized receipt/progress lookup"
+    },
+    {
+      "id": "W09",
+      "title": "Google 인증 결과 검증",
+      "source_crud": {
+        "read_owned": [
+          "A06"
+        ],
+        "read_delegated": [],
+        "create": [],
+        "update": [
+          "A06"
+        ],
+        "remove": []
+      },
+      "classification": "RUNTIME",
+      "binding": "verified Google proof; actual auth not tested"
+    },
+    {
+      "id": "W10",
+      "title": "Google 식별자·계정 대응 확인",
+      "source_crud": {
+        "read_owned": [
+          "A01",
+          "A02"
+        ],
+        "read_delegated": [],
+        "create": [],
+        "update": [],
+        "remove": []
+      },
+      "classification": "READ",
+      "binding": "accounts.google_sub exact trusted sub"
+    },
+    {
+      "id": "W11",
+      "title": "최초 이용 결정 확인·수락",
+      "source_crud": {
+        "read_owned": [
+          "A05"
+        ],
+        "read_delegated": [],
+        "create": [],
+        "update": [],
+        "remove": []
+      },
+      "classification": "PARTIAL",
+      "binding": "onboarding decision scope verified before create; actual policy HOLD"
+    },
+    {
+      "id": "W12",
+      "title": "서비스 계정 생성",
+      "source_crud": {
+        "read_owned": [
+          "A01",
+          "A02",
+          "A03",
+          "A05"
+        ],
+        "read_delegated": [],
+        "create": [
+          "A01",
+          "A02",
+          "A03",
+          "A05"
+        ],
+        "update": [],
+        "remove": []
+      },
+      "classification": "PERSISTED_REFERENCE",
+      "binding": "CREATE_ACCOUNT -> CreateAccountStart/CreateAccountEnd; atomic create plus records"
+    },
+    {
+      "id": "W13",
+      "title": "서비스 세션 발급·확인",
+      "source_crud": {
+        "read_owned": [
+          "A06",
+          "A07"
+        ],
+        "read_delegated": [
+          "A01",
+          "A02",
+          "A05"
+        ],
+        "create": [
+          "A07"
+        ],
+        "update": [],
+        "remove": []
+      },
+      "classification": "RUNTIME",
+      "binding": "service session"
+    },
+    {
+      "id": "W14",
+      "title": "Google 재인증 주체 대조",
+      "source_crud": {
+        "read_owned": [
+          "A06",
+          "A07",
+          "A08"
+        ],
+        "read_delegated": [
+          "A01",
+          "A02"
+        ],
+        "create": [
+          "A08"
+        ],
+        "update": [
+          "A08"
+        ],
+        "remove": []
+      },
+      "classification": "RUNTIME",
+      "binding": "Google reauthentication"
+    },
+    {
+      "id": "W15",
+      "title": "서비스 로그아웃",
+      "source_crud": {
+        "read_owned": [
+          "A07",
+          "A08"
+        ],
+        "read_delegated": [],
+        "create": [],
+        "update": [
+          "A07",
+          "A08"
+        ],
+        "remove": []
+      },
+      "classification": "RUNTIME",
+      "binding": "session invalidation"
+    },
+    {
+      "id": "W16",
+      "title": "계정·설정·연결 조회",
+      "source_crud": {
+        "read_owned": [
+          "A01",
+          "A02",
+          "A03",
+          "A04"
+        ],
+        "read_delegated": [],
+        "create": [],
+        "update": [],
+        "remove": []
+      },
+      "classification": "READ",
+      "binding": "AccountView; no Google sub disclosure"
+    },
+    {
+      "id": "W17",
+      "title": "계정 설정 저장",
+      "source_crud": {
+        "read_owned": [
+          "A02",
+          "A03"
+        ],
+        "read_delegated": [],
+        "create": [
+          "A03"
+        ],
+        "update": [
+          "A03"
+        ],
+        "remove": []
+      },
+      "classification": "HOLD",
+      "binding": "Q06 no defined additional user setting; connections updated only by actual connection facts"
+    },
+    {
+      "id": "W18",
+      "title": "외부 계정 연결",
+      "source_crud": {
+        "read_owned": [
+          "A01",
+          "A02",
+          "A04"
+        ],
+        "read_delegated": [
+          "A09",
+          "A10"
+        ],
+        "create": [
+          "A04"
+        ],
+        "update": [
+          "A04"
+        ],
+        "remove": []
+      },
+      "classification": "PERSISTED_REFERENCE",
+      "binding": "CONNECT_PLATFORM -> ConnectionStart/ConnectionEnd"
+    },
+    {
+      "id": "W19",
+      "title": "종료 영향·경합 판정",
+      "source_crud": {
+        "read_owned": [],
+        "read_delegated": [
+          "A02",
+          "A04",
+          "A10",
+          "A11",
+          "A15",
+          "L01",
+          "L02",
+          "L03",
+          "L04",
+          "L05",
+          "L06",
+          "L07",
+          "T03",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "P05"
+        ],
+        "create": [],
+        "update": [],
+        "remove": []
+      },
+      "classification": "DERIVED",
+      "binding": "termination impact, current refs/effects"
+    },
+    {
+      "id": "W20",
+      "title": "외부 계정 연결 해제",
+      "source_crud": {
+        "read_owned": [
+          "A02",
+          "A04"
+        ],
+        "read_delegated": [
+          "A10",
+          "A11",
+          "T06",
+          "T07",
+          "T09"
+        ],
+        "create": [],
+        "update": [
+          "A04"
+        ],
+        "remove": []
+      },
+      "classification": "PERSISTED_REFERENCE",
+      "binding": "DISCONNECT_PLATFORM -> DisconnectStart/ConnectionEnd"
+    },
+    {
+      "id": "W21",
+      "title": "서비스 계정 이용 종료",
+      "source_crud": {
+        "read_owned": [
+          "A01",
+          "A02"
+        ],
+        "read_delegated": [
+          "A07",
+          "A08",
+          "A10",
+          "A11",
+          "L01",
+          "T06",
+          "T07",
+          "T09"
+        ],
+        "create": [],
+        "update": [
+          "A02"
+        ],
+        "remove": []
+      },
+      "classification": "PERSISTED_REFERENCE",
+      "binding": "RETIRE_ACCOUNT -> RetireAccountStart/RetireAccountEnd"
+    },
+    {
+      "id": "W22",
+      "title": "레슨 내용·자료·저장 기준 검증",
+      "source_crud": {
+        "read_owned": [
+          "L01",
+          "L02",
+          "L03",
+          "L04",
+          "L05"
+        ],
+        "read_delegated": [],
+        "create": [],
+        "update": [],
+        "remove": []
+      },
+      "classification": "PARTIAL",
+      "binding": "common schema, exact platform LATEST requiredness open"
+    },
+    {
+      "id": "W23",
+      "title": "지정 레슨 저장본 저장",
+      "source_crud": {
+        "read_owned": [
+          "L01",
+          "L02",
+          "L03",
+          "L04",
+          "L05"
+        ],
+        "read_delegated": [],
+        "create": [
+          "L01",
+          "L02",
+          "L03",
+          "L04",
+          "L05"
+        ],
+        "update": [
+          "L02",
+          "L03",
+          "L05"
+        ],
+        "remove": [
+          "L05"
+        ]
+      },
+      "classification": "PERSISTED_REFERENCE",
+      "binding": "SAVE_LESSON -> SaveEnd; full transient content plus verified upload refs; digest-only durable request"
+    },
+    {
+      "id": "W24",
+      "title": "레슨 목록·저장본 조회",
+      "source_crud": {
+        "read_owned": [
+          "L01",
+          "L02",
+          "L03",
+          "L04",
+          "L05"
+        ],
+        "read_delegated": [
+          "L06",
+          "L07"
+        ],
+        "create": [],
+        "update": [],
+        "remove": []
+      },
+      "classification": "READ",
+      "binding": "LessonList/LessonView; owner, active checks"
+    },
+    {
+      "id": "W25",
+      "title": "외부 대상·권리·중복 확인",
+      "source_crud": {
+        "read_owned": [
+          "P04"
+        ],
+        "read_delegated": [
+          "P01",
+          "P02",
+          "A04",
+          "A10",
+          "L06",
+          "T07"
+        ],
+        "create": [
+          "P04"
+        ],
+        "update": [
+          "P04"
+        ],
+        "remove": []
+      },
+      "classification": "RUNTIME",
+      "binding": "verify exact target and actual rights"
+    },
+    {
+      "id": "W26",
+      "title": "레슨·외부 등록물 연결",
+      "source_crud": {
+        "read_owned": [
+          "L06",
+          "L07"
+        ],
+        "read_delegated": [
+          "L01",
+          "A04",
+          "T08",
+          "T09"
+        ],
+        "create": [
+          "L06"
+        ],
+        "update": [
+          "L06"
+        ],
+        "remove": []
+      },
+      "classification": "PERSISTED_REFERENCE",
+      "binding": "LINK_EXTERNAL -> LinkStart/BindingEnd"
+    },
+    {
+      "id": "W27",
+      "title": "레슨·외부 등록물 연결 해제",
+      "source_crud": {
+        "read_owned": [
+          "L06",
+          "L07"
+        ],
+        "read_delegated": [
+          "L01",
+          "T06",
+          "T07",
+          "T09"
+        ],
+        "create": [],
+        "update": [
+          "L06"
+        ],
+        "remove": []
+      },
+      "classification": "PERSISTED_REFERENCE",
+      "binding": "UNLINK_EXTERNAL -> UnlinkStart/BindingEnd"
+    },
+    {
+      "id": "W28",
+      "title": "편집본 삭제·레슨 이용 종료",
+      "source_crud": {
+        "read_owned": [
+          "L01",
+          "L02",
+          "L03",
+          "L04",
+          "L05"
+        ],
+        "read_delegated": [
+          "L06",
+          "T06",
+          "T07",
+          "T09"
+        ],
+        "create": [],
+        "update": [
+          "L01"
+        ],
+        "remove": [
+          "L02",
+          "L05"
+        ]
+      },
+      "classification": "PERSISTED_REFERENCE",
+      "binding": "DELETE_DRAFT -> SaveEnd; RETIRE_LESSON -> RetireLessonEnd; preserve last copy"
+    },
+    {
+      "id": "W29",
+      "title": "레슨 정보 가져오기",
+      "source_crud": {
+        "read_owned": [],
+        "read_delegated": [
+          "L01",
+          "L02",
+          "L03",
+          "L04",
+          "L05",
+          "L06",
+          "L07",
+          "P04"
+        ],
+        "create": [],
+        "update": [],
+        "remove": []
+      },
+      "classification": "TRANSIENT",
+      "binding": "import candidate; explicit save separately"
+    },
+    {
+      "id": "W30",
+      "title": "인증·실행 경로 판정",
+      "source_crud": {
+        "read_owned": [
+          "P05"
+        ],
+        "read_delegated": [
+          "P01",
+          "P02",
+          "A10",
+          "A11",
+          "A13",
+          "A14",
+          "A15"
+        ],
+        "create": [],
+        "update": [],
+        "remove": []
+      },
+      "classification": "RUNTIME",
+      "binding": "select supported authorized execution route"
+    },
+    {
+      "id": "W31",
+      "title": "외부 직접 인증 안내·검증",
+      "source_crud": {
+        "read_owned": [
+          "A09",
+          "A10",
+          "A12"
+        ],
+        "read_delegated": [
+          "A04",
+          "P05"
+        ],
+        "create": [
+          "A09",
+          "A12"
+        ],
+        "update": [
+          "A09",
+          "A12"
+        ],
+        "remove": []
+      },
+      "classification": "RUNTIME",
+      "binding": "direct human auth; evidence only if required"
+    },
+    {
+      "id": "W32",
+      "title": "격리된 외부 접근 확보",
+      "source_crud": {
+        "read_owned": [
+          "A09",
+          "A10",
+          "A11",
+          "A12"
+        ],
+        "read_delegated": [
+          "A04",
+          "A13",
+          "A14",
+          "A15",
+          "P05"
+        ],
+        "create": [
+          "A10"
+        ],
+        "update": [
+          "A10"
+        ],
+        "remove": []
+      },
+      "classification": "RUNTIME",
+      "binding": "isolated access; browser-resource binding required"
+    },
+    {
+      "id": "W33",
+      "title": "권한 조건 구성·제시",
+      "source_crud": {
+        "read_owned": [
+          "A13",
+          "A14",
+          "A15"
+        ],
+        "read_delegated": [
+          "P03"
+        ],
+        "create": [
+          "A13"
+        ],
+        "update": [],
+        "remove": []
+      },
+      "classification": "TRANSIENT",
+      "binding": "present exact conditions"
+    },
+    {
+      "id": "W34",
+      "title": "사용자 권한 결정 검증·수락",
+      "source_crud": {
+        "read_owned": [
+          "A13",
+          "A14",
+          "A15"
+        ],
+        "read_delegated": [],
+        "create": [
+          "A14"
+        ],
+        "update": [],
+        "remove": []
+      },
+      "classification": "PERSISTED_REFERENCE",
+      "binding": "Q24/25/26 AuthDecisionRecord, ACCEPT_AUTH_DECISION; Q27 immutable approved values; actual decision vs current validity"
+    },
+    {
+      "id": "W35",
+      "title": "승인된 인증 보존·갱신",
+      "source_crud": {
+        "read_owned": [
+          "A09",
+          "A10",
+          "A11",
+          "A12"
+        ],
+        "read_delegated": [
+          "A13",
+          "A14",
+          "A15",
+          "P05"
+        ],
+        "create": [
+          "A11",
+          "A12"
+        ],
+        "update": [
+          "A11",
+          "A12"
+        ],
+        "remove": []
+      },
+      "classification": "PERSISTED_REFERENCE",
+      "binding": "CONFIRM_AUTH_PRESERVATION -> PreserveAuthStart/PreserveAuthEnd; actual storage separate"
+    },
+    {
+      "id": "W36",
+      "title": "승인된 인증 전달·복원",
+      "source_crud": {
+        "read_owned": [
+          "A09",
+          "A10",
+          "A11",
+          "A12"
+        ],
+        "read_delegated": [
+          "A13",
+          "A14",
+          "A15",
+          "P05"
+        ],
+        "create": [
+          "A11",
+          "A12"
+        ],
+        "update": [
+          "A11",
+          "A12"
+        ],
+        "remove": []
+      },
+      "classification": "PERSISTED_REFERENCE",
+      "binding": "TRANSFER_AUTH -> TransferStart/TransferEnd; actual secure transfer and destination resource recovery open"
+    },
+    {
+      "id": "W37",
+      "title": "외부 접근·신규 효과 차단",
+      "source_crud": {
+        "read_owned": [
+          "A09",
+          "A10",
+          "A11"
+        ],
+        "read_delegated": [
+          "A15",
+          "P05",
+          "T06"
+        ],
+        "create": [],
+        "update": [
+          "A10",
+          "A11"
+        ],
+        "remove": []
+      },
+      "classification": "RUNTIME",
+      "binding": "immediate boundary cutoff; required outcome fact via termination/cleanup"
+    },
+    {
+      "id": "W38",
+      "title": "정리 요청·결과 확인",
+      "source_crud": {
+        "read_owned": [],
+        "read_delegated": [
+          "A02",
+          "A04",
+          "A10",
+          "A11",
+          "L01",
+          "L04",
+          "L05",
+          "L06",
+          "L07",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "P05"
+        ],
+        "create": [],
+        "update": [],
+        "remove": []
+      },
+      "classification": "PARTIAL",
+      "binding": "EVALUATE_MATERIAL_CLEANUP, CONFIRM_AUTH_DISPOSAL, CONFIRM_TRANSFER_CLEANUP; actual resource cleanup binding and physical purge open"
+    },
+    {
+      "id": "W39",
+      "title": "플랫폼 지원·제약 확인",
+      "source_crud": {
+        "read_owned": [
+          "P01",
+          "P02"
+        ],
+        "read_delegated": [],
+        "create": [],
+        "update": [],
+        "remove": []
+      },
+      "classification": "READ",
+      "binding": "PlatformView/PlatformList; exact profile support separately"
+    },
+    {
+      "id": "W40",
+      "title": "플랫폼 적용값 구성·검증",
+      "source_crud": {
+        "read_owned": [
+          "P03"
+        ],
+        "read_delegated": [
+          "L01",
+          "L03",
+          "L04",
+          "L05",
+          "L06",
+          "P01",
+          "P02",
+          "P04"
+        ],
+        "create": [
+          "P03"
+        ],
+        "update": [
+          "P03"
+        ],
+        "remove": []
+      },
+      "classification": "TRANSIENT",
+      "binding": "prepared values; pinned profile, live HOLD"
+    },
+    {
+      "id": "W41",
+      "title": "적용값·효과 검토 정보 제공",
+      "source_crud": {
+        "read_owned": [
+          "P03"
+        ],
+        "read_delegated": [],
+        "create": [],
+        "update": [],
+        "remove": []
+      },
+      "classification": "TRANSIENT",
+      "binding": "review values, effects and issues"
+    },
+    {
+      "id": "W42",
+      "title": "외부 사실 조회·관측",
+      "source_crud": {
+        "read_owned": [
+          "P04"
+        ],
+        "read_delegated": [
+          "A04",
+          "A10",
+          "A13",
+          "A14",
+          "A15",
+          "P01",
+          "P02",
+          "P05"
+        ],
+        "create": [
+          "P04"
+        ],
+        "update": [
+          "P04"
+        ],
+        "remove": []
+      },
+      "classification": "PARTIAL",
+      "binding": "runtime read/observation; durable evidence linked to execution/verification when needed; general external query codec open"
+    },
+    {
+      "id": "W43",
+      "title": "외부 작업 수락·진입 전 조건 검증",
+      "source_crud": {
+        "read_owned": [
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07"
+        ],
+        "read_delegated": [
+          "T01",
+          "T02",
+          "T08",
+          "T09",
+          "P01",
+          "P02",
+          "P03",
+          "A10",
+          "A13",
+          "A14",
+          "A15",
+          "L01",
+          "L03",
+          "L04",
+          "L05",
+          "L06"
+        ],
+        "create": [
+          "T03",
+          "T04",
+          "T05"
+        ],
+        "update": [
+          "T05"
+        ],
+        "remove": []
+      },
+      "classification": "PERSISTED_REFERENCE",
+      "binding": "ACCEPT_EXTERNAL -> AcceptanceInput/AcceptanceEnd; revalidate before entry"
+    },
+    {
+      "id": "W44",
+      "title": "승인된 외부 변경 시도",
+      "source_crud": {
+        "read_owned": [
+          "P04"
+        ],
+        "read_delegated": [
+          "T03",
+          "T04",
+          "T06",
+          "T07",
+          "A10",
+          "A13",
+          "A14",
+          "A15",
+          "P05",
+          "P01",
+          "P02"
+        ],
+        "create": [
+          "P04"
+        ],
+        "update": [
+          "P04"
+        ],
+        "remove": []
+      },
+      "classification": "PERSISTED_REFERENCE",
+      "binding": "EXECUTE_EXTERNAL -> ExecuteInput/ExecutionEnd; actual dispatch/fence separate"
+    },
+    {
+      "id": "W45",
+      "title": "외부 효과·목표 달성 판정",
+      "source_crud": {
+        "read_owned": [
+          "T08",
+          "T09",
+          "T10"
+        ],
+        "read_delegated": [
+          "T03",
+          "T04",
+          "T06",
+          "T07",
+          "P01",
+          "P02",
+          "P04"
+        ],
+        "create": [
+          "T08",
+          "T09"
+        ],
+        "update": [
+          "T09"
+        ],
+        "remove": []
+      },
+      "classification": "PERSISTED_REFERENCE",
+      "binding": "VERIFY_EXTERNAL -> VerifyInput/VerificationEnd; exact evidence"
+    },
+    {
+      "id": "W46",
+      "title": "확인된 외부 정보 반영",
+      "source_crud": {
+        "read_owned": [
+          "L07",
+          "L06"
+        ],
+        "read_delegated": [
+          "L01",
+          "T08",
+          "T09"
+        ],
+        "create": [
+          "L07"
+        ],
+        "update": [
+          "L07"
+        ],
+        "remove": []
+      },
+      "classification": "PERSISTED_REFERENCE",
+      "binding": "REFLECT_EXTERNAL -> ReflectInput/ReflectionEnd; confirmed facts only"
+    },
+    {
+      "id": "W47",
+      "title": "개별 목표 결과·영향 집계",
+      "source_crud": {
+        "read_owned": [
+          "T08",
+          "T09",
+          "T10"
+        ],
+        "read_delegated": [
+          "T03",
+          "T05"
+        ],
+        "create": [
+          "T10"
+        ],
+        "update": [
+          "T10"
+        ],
+        "remove": []
+      },
+      "classification": "DERIVED",
+      "binding": "per-goal results, reflection distinct; no duplicated work state"
+    },
+    {
+      "id": "W48",
+      "title": "현재 작업 상태·결과 조회",
+      "source_crud": {
+        "read_owned": [
+          "T08",
+          "T09",
+          "T10"
+        ],
+        "read_delegated": [
+          "T03",
+          "T05",
+          "T06",
+          "T07",
+          "T11",
+          "T12"
+        ],
+        "create": [],
+        "update": [],
+        "remove": []
+      },
+      "classification": "DERIVED",
+      "binding": "D19 projection from exact record + runtime verification"
+    },
+    {
+      "id": "W49",
+      "title": "문제·영향·허용 대응 판단",
+      "source_crud": {
+        "read_owned": [],
+        "read_delegated": [],
+        "create": [],
+        "update": [],
+        "remove": []
+      },
+      "classification": "DERIVED",
+      "binding": "problem/impact/allowed response; output exact transport still open"
+    },
+    {
+      "id": "W50",
+      "title": "후속 요청 조건·충돌 판정",
+      "source_crud": {
+        "read_owned": [],
+        "read_delegated": [
+          "T01",
+          "T02",
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "T07",
+          "T08",
+          "T09",
+          "T10",
+          "T11",
+          "T12",
+          "A10",
+          "A13",
+          "A14",
+          "A15",
+          "P01",
+          "P02",
+          "L06"
+        ],
+        "create": [],
+        "update": [],
+        "remove": []
+      },
+      "classification": "DERIVED",
+      "binding": "read-only prior request/goal/current condition review; new Q separate"
+    },
+    {
+      "id": "W51",
+      "title": "의견 접수 조건 검증",
+      "source_crud": {
+        "read_owned": [
+          "F01"
+        ],
+        "read_delegated": [],
+        "create": [],
+        "update": [],
+        "remove": []
+      },
+      "classification": "HOLD",
+      "binding": "feedback scope not adopted"
+    },
+    {
+      "id": "W52",
+      "title": "의견 접수·결과 확인",
+      "source_crud": {
+        "read_owned": [
+          "F01"
+        ],
+        "read_delegated": [],
+        "create": [
+          "F01"
+        ],
+        "update": [],
+        "remove": []
+      },
+      "classification": "HOLD",
+      "binding": "feedback scope not adopted"
+    },
+    {
+      "id": "W53",
+      "title": "미수락·대기 사유 안내",
+      "source_crud": {
+        "read_owned": [],
+        "read_delegated": [],
+        "create": [],
+        "update": [],
+        "remove": []
+      },
+      "classification": "DERIVED",
+      "binding": "actual rejection/wait reason"
+    },
+    {
+      "id": "W54",
+      "title": "Google 인증 시작·안내",
+      "source_crud": {
+        "read_owned": [
+          "A06"
+        ],
+        "read_delegated": [],
+        "create": [
+          "A06"
+        ],
+        "update": [],
+        "remove": []
+      },
+      "classification": "RUNTIME",
+      "binding": "start verified Google auth flow"
+    },
+    {
+      "id": "W55",
+      "title": "지정 외부 권한 종료",
+      "source_crud": {
+        "read_owned": [
+          "A13",
+          "A14",
+          "A15"
+        ],
+        "read_delegated": [],
+        "create": [
+          "A15"
+        ],
+        "update": [
+          "A15"
+        ],
+        "remove": []
+      },
+      "classification": "PERSISTED_REFERENCE",
+      "binding": "TERMINATE_AUTHORITY -> AuthTerminationStart/AuthTerminationEnd; actual cutoff separate"
+    },
+    {
+      "id": "RC01",
+      "title": "실행 자원 확보·격리",
+      "source_crud": {
+        "read_owned": [
+          "P05",
+          "P06"
+        ],
+        "read_delegated": [
+          "P01",
+          "P02",
+          "A10",
+          "A13",
+          "A14",
+          "A15"
+        ],
+        "create": [
+          "P05",
+          "P06"
+        ],
+        "update": [
+          "P05",
+          "P06"
+        ],
+        "remove": []
+      },
+      "classification": "RUNTIME",
+      "binding": "allocate isolated resource"
+    },
+    {
+      "id": "RC02",
+      "title": "실행 자원 상태 확인",
+      "source_crud": {
+        "read_owned": [
+          "P05",
+          "P06"
+        ],
+        "read_delegated": [],
+        "create": [],
+        "update": [],
+        "remove": []
+      },
+      "classification": "RUNTIME",
+      "binding": "actual resource state read"
+    },
+    {
+      "id": "RC03",
+      "title": "실행 자원 접근·효과 진입 차단",
+      "source_crud": {
+        "read_owned": [
+          "P05",
+          "P06"
+        ],
+        "read_delegated": [
+          "A10",
+          "A15",
+          "T06"
+        ],
+        "create": [],
+        "update": [
+          "P05",
+          "P06"
+        ],
+        "remove": []
+      },
+      "classification": "RUNTIME",
+      "binding": "cutoff/fence"
+    },
+    {
+      "id": "RC04",
+      "title": "실행 자원 종료·정리",
+      "source_crud": {
+        "read_owned": [
+          "P05",
+          "P06"
+        ],
+        "read_delegated": [
+          "A10",
+          "A11",
+          "T06",
+          "T07",
+          "T09"
+        ],
+        "create": [],
+        "update": [
+          "P05"
+        ],
+        "remove": [
+          "P06"
+        ]
+      },
+      "classification": "RUNTIME",
+      "binding": "cleanup; exact durable cleanup evidence when needed"
+    }
+  ],
+  "browser": {
+    "finding": "D13 and RC01-04/I3/P4/T2 already cover logical runtime. Main remote is placeholder; R05 branch contains mock BrowserHost/RemoteRuntime/RuntimeAccessBindings with in-memory sessions/generations/entries, viewer and context lifecycle. No verification of current design integrated in product; no live authorization.",
+    "responsibilities": [
+      [
+        "business DB accounts.settings",
+        "platform + approved confirmed storage location, not active browser"
+      ],
+      [
+        "business DB operations",
+        "exact accepted/START/END evidence and required non-secret reference"
+      ],
+      [
+        "runtime registry",
+        "resource owner, platform, attempt or auth flow, actual execution host/device, context/profile reference, current lifecycle, input cutoff, exclusive lease, deadline, cleanup proof"
+      ],
+      [
+        "isolated auth storage",
+        "actual cookies/storage/session capability; no business DB, raw logs or UI exposure"
+      ]
+    ],
+    "gaps": [
+      {
+        "id": "BRG1",
+        "issue": "W36/RC01 currently location LOCAL/REMOTE is insufficient to locate exact destination resource after orchestrator restart or multi-device use",
+        "candidate": "bind exact resource to existing operation START or runtime allocation request; runtime-owned durable registry or authoritative provider inventory for surviving resources; use opaque non-secret handle only when needed in operation payload; no new business column. If runtime and all resources die together, prove that property instead."
+      },
+      {
+        "id": "BRG2",
+        "issue": "R05 sessions/generations/entries are memory maps; process death and surviving remote browser, stale grant reuse across restart not demonstrated",
+        "candidate": "invalidate all former access handles on restart, inspect/terminate orphan resources by exact owner and attempt, preserve unknown external effect; do not resume blindly. Runtime generation is not lesson revision."
+      },
+      {
+        "id": "BRG3",
+        "issue": "D13 local execution, approved local/remote auth retention and secure temporary transfer not established by existing mock branch",
+        "candidate": "keep HOLD; actual device isolation, secure store, explicit approval, current verification, expiry/revocation and actual disposal proofs; no export of actual secrets during this review."
+      },
+      {
+        "id": "BRG4",
+        "issue": "same-context isolation only is not OS/network security",
+        "candidate": "validate process/container isolation, sandbox/egress, same-origin viewer, grant/lease/fence, resource limits and cleanup; measure simultaneous sessions"
+      }
+    ],
+    "validation": {
+      "actual_chromium": {
+        "version": "144.0.7559.96",
+        "checks": 7,
+        "passed": 7,
+        "scope": "launch, two context handles, pages owner/context, close one and reject reuse, create replacement, host close; actual navigation to data and local HTTP fixture blocked by administrator; no page auth/cookies/network/OS isolation, no R05 integration run"
+      },
+      "v07": {
+        "engine": "SQLite 3.46.1 and Draft202012 JSON schema",
+        "tests": 39,
+        "runs": 2,
+        "passed": 78,
+        "total": 78,
+        "scope": "synthetic verified Google/onboarding, staged assets, reads, transfer and cleanup proof, 29 columns. No actual secret transfer or PG."
+      },
+      "v06_prior": {
+        "tests": 54,
+        "runs": 3,
+        "passed": 162,
+        "total": 162,
+        "scope": "previous local evidence, not rerun here"
+      }
+    }
+  },
+  "decision": "4 business tables / 29 columns preserved; runtime resource ownership is distinct; exact resource correlation and restart guarantee remain open, not proof that no separate runtime store will be required. No actual product or team/main changes, no final adoption.",
+  "remaining": [
+    "complete real browser environment resource binding and restart/cleanup protocol",
+    "actual local/remote auth/transfer/retention validation and live platform support",
+    "actual PostgreSQL",
+    "data-specific retention/erasure authorization",
+    "remaining full service IO and verified profile constraints",
+    "migration of former envelopes and actual integration"
+  ]
+}
