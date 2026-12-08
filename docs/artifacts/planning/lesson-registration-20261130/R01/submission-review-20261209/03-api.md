@@ -319,6 +319,6 @@
 
 ## 6. Timeout·재시도·멱등성
 
-기존 정보 준비의 모델 호출 제한시간은 30초다. 신규 호출·브라우저 제한시간은 미정이다. 자동 재시도는 0회다. 사용자 응답은 새로운 요청으로 처리하며 준비 결과·승인·현재 조건을 재검증한다. 내부 저장은 UUID·본·CREATE/UPDATE 및 접수 순서에 따라 처리한다. 외부 효과는 목표별 단일 수행권과 START 기록을 확정한 후 DB 트랜잭션 밖에서 실행한다. 결과가 불명인 동일 외부 변경은 재실행하지 않는다.
+모델·브라우저 호출 제한시간은 미정이다. 기존 모델 비교 시험은 30초 제한으로 수행했다. 자동 재시도는 0회다. 사용자 응답은 새로운 요청으로 처리하며 준비 결과·승인·현재 조건을 재검증한다. 내부 저장은 UUID·본·CREATE/UPDATE 및 접수 순서에 따라 처리한다. 외부 효과는 목표별 단일 수행권과 START 기록을 확정한 후 DB 트랜잭션 밖에서 실행한다. 결과가 불명인 동일 외부 변경은 재실행하지 않는다.
 
 명세: [JSON Schema](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/integrated-schema-v04.json) · [경로 및 호환 명세](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/api-transition-v02.json).
