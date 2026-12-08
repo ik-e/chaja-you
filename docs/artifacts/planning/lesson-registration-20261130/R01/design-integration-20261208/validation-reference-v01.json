@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "id": "R01-DESIGN-INTEGRATION-VERIFY-20261208-01",
+  "kind": "design_review",
+  "date": "2026-12-08",
+  "owner": "R01",
+  "snapshot": "e0dd1439f854b6651f40a19e4192e688e10c2dd1",
+  "status": "REFERENCE_CHECK_PASS_SEMANTIC_AND_RUNTIME_OPEN",
+  "tested_blobs": {
+    "integration-policy-v01.json": "95ca605087f9d55b6b8255038faba9bb3feb5bed",
+    "io-binding-v01.json": "9b31276662911ee9163971de0e27d6ace56542da",
+    "request-route-crosswalk-v01.json": "9e530a4613b72a31a30c4b301d4b93fa721b2e15",
+    "responsibility-crosswalk-v01.json": "9afde68255889f788a08e9d472ca6e811938fb13"
+  },
+  "method": "Retrieved fixed candidate and source blobs via connector; JS assertions compare IDs, exact direct source-intent→action→API sets and reverse index, references and HOLD states. No formal JSON Schema evaluation.",
+  "checks": [
+    {
+      "id": "V01",
+      "test": "Policy schema/A6/scenario exact source blobs",
+      "result": "PASS"
+    },
+    {
+      "id": "V02",
+      "test": "RB03 contract/trace/inventory exact source blobs",
+      "result": "PASS"
+    },
+    {
+      "id": "V03",
+      "test": "39 request and 40 API ID sets",
+      "result": "PASS"
+    },
+    {
+      "id": "V04",
+      "test": "39 direct source-reference sets; mismatches 0",
+      "result": "PASS"
+    },
+    {
+      "id": "V05",
+      "test": "40 reverse indexes incl candidate links",
+      "result": "PASS"
+    },
+    {
+      "id": "V06",
+      "test": "11 components and 5 ports IDs/pins",
+      "result": "PASS"
+    },
+    {
+      "id": "V07",
+      "test": "All mapped owner and W operation refs",
+      "result": "PASS"
+    },
+    {
+      "id": "V08",
+      "test": "37 defined request inputs and 2 HOLD null",
+      "result": "PASS"
+    },
+    {
+      "id": "V09",
+      "test": "All v07 internal $defs references resolve",
+      "result": "PASS"
+    },
+    {
+      "id": "V10",
+      "test": "257 branch refs and 55 W membership",
+      "result": "PASS"
+    }
+  ],
+  "summary": {
+    "pass": 10,
+    "fail": 0,
+    "scope": "structural/reference only"
+  },
+  "limits": [
+    "Semantic candidate links and old safety conditions not thereby proved.",
+    "R05 F03–06/G01 open; SI-01 order and SI-02 replay/canonicalization not proved.",
+    "Formal schema tests, PG14 and browser/runtime execution NOT_RUN; team adoption not authorized."
+  ],
+  "next": "Validate affected contracts and branch counterexamples at each integration phase; preserve failure evidence before fixes and test against same predicates after fixes."
+}
