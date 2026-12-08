@@ -189,7 +189,7 @@
     {
       "id": "P1",
       "title": "Minimal redesign DB/API path",
-      "status": "in_progress_writer_semantics_verified_schema_gap_open",
+      "status": "in_progress_writer_semantics_and_regressions_pass_schema_gap_open",
       "owner_interfaces": [
         "R03 app/store/API",
         "R01 shared contract"
@@ -212,16 +212,17 @@
         "P3 auth-store boundary spike only; not restore integration"
       ],
       "observed_progress": {
-        "candidate": "7dac388d7d9477efa84a4f9e7792671571b3dbb1",
+        "candidate": "086fff031cc8acd05842b6314b5329d18a73f91d",
         "evidence": "product/lesson-registration/evidence/h1_pg14_probe.py",
         "writer_probe": "3/3 pass: duplicate UUID collision is non-destructive and does not consume rejected receipt; distinct UUIDs remain independent; concurrent same-UUID CREATE has one winner.",
-        "remaining_delta": "Pinned current DDL permits a lesson row with empty copies. This is a confirmed physical gap against the DB28 candidate invariant; no shared DDL or owner path was changed pending the exact compatibility/migration decision."
+        "remaining_delta": "Pinned current DDL permits a lesson row with empty copies. This is a confirmed physical gap against the DB28 candidate invariant; no shared DDL or owner path was changed pending the exact compatibility/migration decision.",
+        "existing_regression": "20 PostgreSQL modules, 366/366 tests passed on candidate 46ede20f67443e92766d9c1f7df9105b123e8204; unchanged product code, supporting regression evidence."
       }
     },
     {
       "id": "P2",
       "title": "Independent request, approval and execution contract (H2)",
-      "status": "planned_required_before_retained_auth_integration",
+      "status": "baseline_existing_operation_path_pass_redesign_contract_unverified",
       "depends_on": [
         "P1"
       ],
@@ -242,12 +243,16 @@
         "Existing wire callers remain compatible or a minimal transition is documented.",
         "No queue or user-wait status is added without evidence of need."
       ],
-      "dependency_condition": "Relevant account, lesson and operation interfaces from P1 must be identified; do not require unrelated P1 items to finish."
+      "dependency_condition": "Relevant account, lesson and operation interfaces from P1 must be identified; do not require unrelated P1 items to finish.",
+      "observed_progress": {
+        "baseline": "Existing product PostgreSQL suite passed 366/366 including works, approval, execution and result modules on 46ede20f67443e92766d9c1f7df9105b123e8204.",
+        "redesign_delta": "Independent request end/continuation and generic request-key removal are not yet proven against the candidate contract."
+      }
     },
     {
       "id": "P3",
       "title": "Retained-auth synthetic proof (H3 priority path)",
-      "status": "planned_priority_new_execution_path",
+      "status": "synthetic_auth_boundary_spike_pass_product_integration_pending",
       "owner_interfaces": [
         "R05 remote runtime; current temporary integration responsibility and active branch status must be checked",
         "R03 auth authority/storage",
@@ -278,7 +283,19 @@
         "P1",
         "P2"
       ],
-      "dependency_condition": "Retained-auth integration waits for exact auth/storage and execution-permit/current-access interfaces. The synthetic private-store boundary spike may start after P0 as recorded in spike_can_start_after."
+      "dependency_condition": "Retained-auth integration waits for exact auth/storage and execution-permit/current-access interfaces. The synthetic private-store boundary spike may start after P0 as recorded in spike_can_start_after.",
+      "observed_progress": {
+        "candidate": "086fff031cc8acd05842b6314b5329d18a73f91d",
+        "evidence": "product/lesson-registration/evidence/retained_auth_spike.py",
+        "observed": "Windows DPAPI CurrentUser encrypted synthetic Playwright state, restored in a child Python process and fresh Chromium context; owner/account mismatch, consent, expiry, corruption, wrong-owner revoke and physical delete cases passed.",
+        "not_proven": [
+          "product runtime integration",
+          "concurrent refresh/revoke race",
+          "database publication failure rollback",
+          "production secret provider/key lifecycle/retention",
+          "real-account persistence"
+        ]
+      }
     },
     {
       "id": "P4",
@@ -311,7 +328,7 @@
         "R02 owner/interface confirmation where shared preparation files change"
       ],
       "observed_progress": {
-        "candidate": "7dac388d7d9477efa84a4f9e7792671571b3dbb1",
+        "candidate": "086fff031cc8acd05842b6314b5329d18a73f91d",
         "unit_tests": "6/6 pass",
         "loopback_http_probe": "pass; actual socket HTTP, Responses request shape, grounded synthetic title and approval-required result observed",
         "real_openai_call": "NOT_RUN"
@@ -474,15 +491,16 @@
   },
   "result": {
     "status": "IN_PROGRESS",
-    "candidate": "7dac388d7d9477efa84a4f9e7792671571b3dbb1",
+    "candidate": "086fff031cc8acd05842b6314b5329d18a73f91d",
     "completed_supporting_units": [
-      "P1 writer semantics probe",
-      "P4 existing OpenAI adapter local-stub probe"
+      "P1 writer semantics probe and 366-test existing PG regression",
+      "P3 synthetic encrypted auth restart boundary spike",
+      "P4 existing OpenAI adapter unit and local HTTP stub probes"
     ],
     "open_units": [
       "P1 physical DB compatibility and migration path",
-      "P2 approval/execution contract",
-      "P3 retained synthetic auth",
+      "P2 redesigned request/approval/execution contract",
+      "P3 product runtime/auth-store integration and remaining race/rollback cases",
       "P5 MOCK platform path",
       "P6 integration and extension probes",
       "P7 closeout"
@@ -491,6 +509,16 @@
     "dependency_review": {
       "verdict": "PASS",
       "finding": "Replaced descriptive pseudo-dependencies with valid stage IDs; detailed interface gates remain explicit in dependency_condition. The P3 spike may run after P0, while retained-auth integration still waits for P1 and P2."
+    },
+    "regression_run": {
+      "candidate": "46ede20f67443e92766d9c1f7df9105b123e8204",
+      "modules": 20,
+      "tests": 366,
+      "passed": 366,
+      "failed": 0,
+      "errors": 0,
+      "output": "product/lesson-registration/.local/pg14-full-current.json",
+      "sha256": "b146b64afa42b4386e84a89bdda19f029e91ad2dfc24bd728c156aa5183d3a94"
     }
   }
 }

@@ -1,6 +1,6 @@
 {
   "id": "R01-LOCAL-REDESIGN-IMPLEMENTATION-20261208-01",
-  "status": "H0_BASELINE_RECORDED_H1_WRITER_PROBES_PASS_SCHEMA_GAP_OPEN_P4_LOCAL_STUB_PASS",
+  "status": "H0_BASELINE_H1_WRITER_PROBES_PASS_SCHEMA_GAP_OPEN_P3_AUTH_SPIKE_PASS_P4_LOCAL_STUB_PASS",
   "purpose": "Implement only the verified delta from the existing product and exercise it in the local mock environment.",
   "source": {
     "handoff_commit": "d74ad0d5958a45fcd6ac458e50f034d6aae2f956",
@@ -10,7 +10,7 @@
     "initial_candidate": "153db7c1e26e49228531491ad189c858dfbb1eb8",
     "candidate_after_H0": "e339f65f834a4bf6cafd6c620b78ba4267401340",
     "candidate_after_baseline_and_e2e": "5e709ae155b9c83dc5fed25836f8fc678a1052db",
-    "candidate_after_latest_probes": "7dac388d7d9477efa84a4f9e7792671571b3dbb1"
+    "candidate_after_latest_probes": "086fff031cc8acd05842b6314b5329d18a73f91d"
   },
   "environment": {
     "os": "Windows 11; core.autocrlf=true",
@@ -271,7 +271,9 @@
     "PG14 test infrastructure and existing-product baseline now run locally; H1/H2 redesigned writer/API semantics and their concurrency/rollback acceptance remain unimplemented and unverified.",
     "H3 retained-auth implementation is pending exact resource-store/key/retention decisions; only injectable mock-only experimentation may proceed without selecting a provider.",
     "H1 supporting PG14 writer probe passed 3/3 on c480fc8; current pinned DDL still permits empty copies rows, and the DB28 physical invariant/migration remains unresolved. This does not count as product acceptance.",
-    "Existing OpenAI Responses adapter passed 6 simulated HTTP unit cases and a real loopback HTTP stub probe on c480fc8. No external OpenAI API request was made; this is not model-quality or paid endpoint evidence."
+    "Existing OpenAI Responses adapter passed 6 simulated HTTP unit cases and a real loopback HTTP stub probe on c480fc8. No external OpenAI API request was made; this is not model-quality or paid endpoint evidence.",
+    "At candidate 46ede20f67443e92766d9c1f7df9105b123e8204, all 20 existing PostgreSQL modules passed (366/366). This is existing-product regression support, not redesigned request/approval acceptance or official product acceptance.",
+    "At candidate 086fff031cc8acd05842b6314b5329d18a73f91d, a Windows DPAPI-protected synthetic Playwright state restored in a child Python process and fresh Chromium context; selected scope, expiry, corruption, consent and revoke cases passed. This R01 evidence spike is not integrated into the product runtime and selects no production secret/key/retention policy."
   ],
   "changes": [
     {
@@ -325,18 +327,45 @@
       "paths": [
         "product/lesson-registration/evidence/p4_openai_local_stub_probe.py"
       ]
+    },
+    {
+      "commit": "086fff031cc8acd05842b6314b5329d18a73f91d",
+      "paths": [
+        "product/lesson-registration/evidence/retained_auth_spike.py"
+      ],
+      "purpose": "Prove encrypted synthetic browser-state persistence across a process boundary and negative scope/lifecycle cases using disposable Windows DPAPI CurrentUser storage.",
+      "verification": [
+        "fresh process + Chromium restore: pass",
+        "wrong owner/account, no consent, expiry, corruption, wrong-owner revoke and physical delete: pass",
+        "real account and product runtime integration: NOT_RUN"
+      ]
     }
   ],
   "remaining": [
     "H1_SCHEMA_COMPATIBILITY",
     "H2",
-    "H3",
+    "H3_PRODUCT_INTEGRATION",
     "H5"
   ],
   "verified_units": [
     "H0",
     "H1_WRITER_SEMANTICS_PROBE",
     "H4-F01-F03-MOCK-E2E",
-    "P4_OPENAI_LOCAL_STUB"
+    "P3_SYNTHETIC_AUTH_BOUNDARY_SPIKE",
+    "P4_OPENAI_LOCAL_STUB",
+    "PG14_EXISTING_REGRESSION_366"
+  ],
+  "verification_runs": [
+    {
+      "candidate": "46ede20f67443e92766d9c1f7df9105b123e8204",
+      "command": "LR_PG14_TEST_DSN=<loopback disposable PG14> LR_ENVIRONMENT=mock uv run --locked --all-groups --python 3.12 python evidence/run_pg14_tests.py --module all --allow-postgres-db --output .local/pg14-full-current.json",
+      "modules": 20,
+      "tests": 366,
+      "passed": 366,
+      "failed": 0,
+      "errors": 0,
+      "sha256": "b146b64afa42b4386e84a89bdda19f029e91ad2dfc24bd728c156aa5183d3a94",
+      "scope": "existing PostgreSQL regression only; not redesign/product acceptance"
+    }
   ]
 }
