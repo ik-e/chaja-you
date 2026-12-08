@@ -246,6 +246,16 @@
       "implementation_candidate": "A6 상위 책임 유지. W50 T4→T0, 공개 제한 조회 E11/E21, P4 위임 RC01~04, 명칭 21개 및 W55 전수 검토. 구체 세부 배치와 계약은 작성자 후보.",
       "amendment_ref": "a6-effective-contract-review-v02.json",
       "scope": "독립 재설계 후보만. 팀 기준/DB/API/코드/main/실제 실행 변경 아님."
+    },
+    {
+      "id": "D19",
+      "topic": "운영 기록의 진행 상황 파악 역할",
+      "status": "USER_DIRECTION",
+      "authority": "R01 2026-12-08",
+      "decision": "운영 기록은 실제 업무 사건과 결과를 보존하고 진행 상황 및 결과 파악에 필요한 데이터를 제공한다. 다음 행동과 실행 가능성은 서비스 로직이 현재 조건 및 필요한 근거를 확인하여 판단한다.",
+      "rationale": "기록의 역할과 실행 판단 책임을 혼용하지 않으며 진행 상태를 중복 저장하지 않는다.",
+      "amendment_ref": "operation-record-progress-policy-v01.json",
+      "scope": "독립 재설계 정책 및 계약 의미 정합화. 팀 채택·제품·실행 승인 아님."
     }
   ],
   "current_candidate": {
@@ -525,7 +535,7 @@
     {
       "id": "P02",
       "goal": "서비스 동작 전체 정의",
-      "status": "A6_NAMING_RESPONSIBILITY_REFINED_RUNTIME_POLICY_OPEN",
+      "status": "A6_PROGRESS_RECORD_ROLE_CLARIFIED_RUNTIME_POLICY_OPEN",
       "acceptance": "기존 서비스 범위/스토리·정상/오류/후속/권한/외부 효과 포함 작업 목록을 실제 근거와 대조; 대상, 행동, 입력/출력, 조건, 순서, 내부/외부 상태 변화, 완료, 오류 발생 조건/영향/대응, 로그 필요성 연결. 미정의 오류 공통 안전 대응. 기존 명세와 중복 생성 방지",
       "artifacts": [
         "service-actions-v01.json",
@@ -891,7 +901,7 @@
     {
       "id": "P03",
       "goal": "DB 필요성 및 논리/물리 설계",
-      "status": "FOUR_CORE_COMPARISON_AND_SIX_TABLE_CANDIDATE_PG_NOT_RUN",
+      "status": "DB29_INTEGRATED_CANDIDATE_PG_NOT_RUN",
       "acceptance": "업무의 영속·런타임·외부 정본·파생 정보 구별; 각 컬럼 및 관계 필요 근거; 실제 데이터와 제약; 후보 DDL/데이터 사전·정본 책임·이관 조건; 독립 제어 데이터 별도",
       "progress": {
         "preliminary_state_requirements": {
@@ -1007,7 +1017,12 @@
         "db-four-core-schema-v01.sql",
         "db-four-core-comparison-v01.json",
         "db-four-core-reference-v01.js",
-        "DB-FOUR-CORE-REVIEW-v01.md"
+        "DB-FOUR-CORE-REVIEW-v01.md",
+        "db29-integrated-schema-v04.json",
+        "db29-integrated-schema-v04.sql",
+        "db29-io-contract-v02.json",
+        "db29-field-pg-review-v03.json",
+        "operation-record-progress-policy-v01.json"
       ]
     },
     {
@@ -1090,5 +1105,11 @@
     "previous_candidate": "D01~D12, current_candidate, v01/v02 및 기존 검증 원본 그대로 보존. 인증 관련 상세 동작·스키마는 새 정책과 정합화 미실행.",
     "remaining_work": "서비스 동작, 아키텍처 상세, DB/API, 구현, 실제 검증 및 팀 채택은 별도 작업.",
     "precedence": "D13 및 개정 원본은 명시 충돌 부분만 우선; main/공용 pin/Phase/TASK/실행 권한 유지."
+  },
+  "operation_record_policy": {
+    "path": "operation-record-progress-policy-v01.json",
+    "commit": "01beba9169d911fa55d5b664a2ebb176dbbf618e",
+    "blob": "d249a724b61f997216afb60f80030e2d64529012",
+    "precedence": "D19 overrides conflicting D07 wording only as specified in policy; historical artifacts retained."
   }
 }
