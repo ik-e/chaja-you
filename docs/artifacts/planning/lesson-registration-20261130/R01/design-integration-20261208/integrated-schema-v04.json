@@ -1203,10 +1203,10 @@
         }
       },
       "required": [
-        "preparation_end_id",
-        "corrections"
+        "preparation_end_id"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "New explicit reprepare request. Typed corrections if user changed inputs; no corrections also allowed when current authentication, rules or other basis must be rechecked. No automatic resume."
     },
     "Q30Input": {
       "type": "object",
@@ -2051,12 +2051,16 @@
         },
         "retired": {
           "type": "boolean"
+        },
+        "changed": {
+          "type": "boolean"
         }
       },
       "required": [
         "lesson_id",
         "copy",
-        "retired"
+        "retired",
+        "changed"
       ],
       "additionalProperties": false
     },
@@ -7709,7 +7713,14 @@
               "type": "boolean"
             },
             "lesson_retired": {
-              "type": "boolean"
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "retired_at": {
               "anyOf": [
@@ -7762,7 +7773,32 @@
         "evidence",
         "data"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "CONFIRMED"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "properties": {
+                  "lesson_retired": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "UnmappedFact": {
       "oneOf": [
@@ -8964,15 +9000,15 @@
     "ConfirmDisposalStart": {
       "type": "object",
       "properties": {
-        "disconnect_end_id": {
+        "connection_record_id": {
           "$ref": "#/$defs/Id"
         },
-        "connection_record_id": {
+        "termination_end_id": {
           "$ref": "#/$defs/Id"
         }
       },
       "required": [
-        "disconnect_end_id",
+        "termination_end_id",
         "connection_record_id"
       ],
       "additionalProperties": false
@@ -9007,9 +9043,6 @@
         "data": {
           "type": "object",
           "properties": {
-            "disconnect_end_id": {
-              "$ref": "#/$defs/Id"
-            },
             "disposal": {
               "enum": [
                 "CONFIRMED",
@@ -9023,10 +9056,13 @@
               },
               "minItems": 1,
               "uniqueItems": true
+            },
+            "termination_end_id": {
+              "$ref": "#/$defs/Id"
             }
           },
           "required": [
-            "disconnect_end_id",
+            "termination_end_id",
             "disposal"
           ],
           "additionalProperties": false,
@@ -10161,6 +10197,36 @@
                   "retired_at": {
                     "type": "string",
                     "format": "date-time"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "data": {
+                "properties": {
+                  "lesson_retired": {
+                    "const": false
+                  }
+                },
+                "required": [
+                  "lesson_retired"
+                ]
+              }
+            },
+            "required": [
+              "data"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "properties": {
+                  "retired_at": {
+                    "type": "null"
                   }
                 }
               }
@@ -12466,7 +12532,8 @@
       "required": [
         "scope_digest",
         "review_digest",
-        "valid_until"
+        "valid_until",
+        "latest_content_digest"
       ],
       "additionalProperties": false
     },
@@ -13859,6 +13926,449 @@
           "additionalProperties": false
         }
       ]
+    },
+    "SaveWireInput": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "enum": [
+            "CREATE",
+            "UPDATE"
+          ]
+        },
+        "content": {
+          "$ref": "#/$defs/Content"
+        },
+        "upload_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OpaqueRef"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "mode",
+        "content"
+      ],
+      "additionalProperties": false
+    },
+    "DeleteWireInput": {
+      "type": "object",
+      "properties": {
+        "impact_ref": {
+          "$ref": "#/$defs/OpaqueRef"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "PublicSaveResponse": {
+      "type": "object",
+      "properties": {
+        "lesson_id": {
+          "$ref": "#/$defs/LessonId"
+        },
+        "copy": {
+          "enum": [
+            "DRAFT",
+            "LATEST"
+          ]
+        },
+        "changed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "lesson_id",
+        "copy",
+        "changed"
+      ],
+      "additionalProperties": false
+    },
+    "PublicDeleteResponse": {
+      "type": "object",
+      "properties": {
+        "lesson_id": {
+          "$ref": "#/$defs/LessonId"
+        },
+        "draft_removed": {
+          "type": "boolean"
+        },
+        "lesson_retired": {
+          "type": "boolean"
+        },
+        "changed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "lesson_id",
+        "draft_removed",
+        "lesson_retired",
+        "changed"
+      ],
+      "additionalProperties": false
+    },
+    "PrepareWireInput": {
+      "$ref": "#/$defs/Q28Input"
+    },
+    "ReprepareWireInput": {
+      "type": "object",
+      "properties": {
+        "corrections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GoalCorrection"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "AcceptWireInput": {
+      "type": "object",
+      "properties": {
+        "item_indices": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "decision": {
+          "$ref": "#/$defs/Decision"
+        },
+        "consent_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OpaqueRef"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "item_indices",
+        "decision"
+      ],
+      "additionalProperties": false
+    },
+    "PublicAdmission": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "goal_index": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "status": {
+              "const": "ACCEPTED"
+            }
+          },
+          "required": [
+            "goal_index",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "goal_index": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "status": {
+              "const": "NOT_ACCEPTED"
+            },
+            "reason": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "$ref": "#/$defs/Text"
+                },
+                "message": {
+                  "$ref": "#/$defs/Text"
+                }
+              },
+              "required": [
+                "code",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "goal_index",
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "PublicAcceptanceResponse": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "decision_record_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "decision": {
+              "const": "DENY"
+            }
+          },
+          "required": [
+            "decision_record_id",
+            "decision"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "decision_record_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "decision": {
+              "const": "APPROVE"
+            },
+            "acceptance_record_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "admissions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/PublicAdmission"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "decision_record_id",
+            "decision",
+            "acceptance_record_id",
+            "admissions"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "AuthActionWireInput": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "const": "OPEN"
+            },
+            "platform_id": {
+              "$ref": "#/$defs/PlatformId"
+            },
+            "connection_record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "action",
+            "platform_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "enum": [
+                "FINISH",
+                "REFRESH",
+                "CLOSE",
+                "STATUS"
+              ]
+            },
+            "access_ref": {
+              "$ref": "#/$defs/OpaqueRef"
+            },
+            "generation": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "action",
+            "access_ref",
+            "generation"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "const": "RESTORE"
+            },
+            "platform_id": {
+              "$ref": "#/$defs/PlatformId"
+            },
+            "connection_record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "action",
+            "platform_id",
+            "connection_record_id"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "PublicAuthResponse": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "HUMAN_REQUIRED"
+            },
+            "access_ref": {
+              "$ref": "#/$defs/OpaqueRef"
+            },
+            "generation": {
+              "$ref": "#/$defs/Id"
+            },
+            "viewer_grant": {
+              "$ref": "#/$defs/OpaqueRef"
+            },
+            "expires_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "state",
+            "access_ref",
+            "generation",
+            "viewer_grant",
+            "expires_at"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "VERIFIED"
+            },
+            "access_ref": {
+              "$ref": "#/$defs/OpaqueRef"
+            },
+            "generation": {
+              "$ref": "#/$defs/Id"
+            },
+            "account_hint": {
+              "$ref": "#/$defs/Text"
+            },
+            "retention_condition_ref": {
+              "$ref": "#/$defs/OpaqueRef"
+            }
+          },
+          "required": [
+            "state",
+            "access_ref",
+            "generation"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "REAUTH_REQUIRED",
+                "CLOSED",
+                "INVALID",
+                "UNKNOWN"
+              ]
+            },
+            "reason": {
+              "$ref": "#/$defs/Error"
+            }
+          },
+          "required": [
+            "state"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "PublicRetentionResponse": {
+      "type": "object",
+      "properties": {
+        "decision": {
+          "$ref": "#/$defs/Decision"
+        },
+        "decision_accepted": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "preserved": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cleanup": {
+          "enum": [
+            "NOT_REQUIRED",
+            "CONFIRMED",
+            "PENDING",
+            "UNKNOWN"
+          ]
+        }
+      },
+      "required": [
+        "decision",
+        "decision_accepted",
+        "preserved",
+        "cleanup"
+      ],
+      "additionalProperties": false
+    },
+    "PublicOperationQuery": {
+      "type": "object",
+      "properties": {
+        "record_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "record_id"
+      ],
+      "additionalProperties": false
     }
   },
   "title": "Integrated schema v04 — UUID lesson, last-copy retirement, independent preparation and server-retained auth candidate",

@@ -65,7 +65,12 @@
           }
         ],
         "adapter_rule": "Prepare selected goals, return independent terminal prep. Existing W01 read/selection variants remain v1 adapter until exact Q31/Q32/Q38 mapping; no unsupported goal activation.",
-        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+        "wire_status": "CANDIDATE_DTO_ONLY_RUNTIME_OPEN",
+        "http_candidate": {
+          "request": "PrepareWireInput",
+          "response": null,
+          "status": "INPUT_DEFINED_PUBLIC_PROJECTION_OPEN"
+        }
       }
     },
     {
@@ -125,7 +130,12 @@
           }
         ],
         "adapter_rule": "Path and body ID agree; typed corrections; no in-place waiting work edit.",
-        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+        "wire_status": "CANDIDATE_DTO_ONLY_RUNTIME_OPEN",
+        "http_candidate": {
+          "request": "ReprepareWireInput",
+          "response": null,
+          "status": "INPUT_DEFINED_PUBLIC_PROJECTION_OPEN"
+        }
       }
     },
     {
@@ -208,7 +218,12 @@
           }
         ],
         "adapter_rule": "Exact OPEN/FINISH/REFRESH/CLOSE/STATUS existing variants preserved; retained preserve/restore/withdraw result contract separate below; public response never private locator.",
-        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+        "wire_status": "CANDIDATE_DTO_ONLY_RUNTIME_OPEN",
+        "http_candidate": {
+          "request": "AuthActionWireInput",
+          "response": "PublicAuthResponse",
+          "status": "SCHEMA_DEFINED_CANDIDATE"
+        }
       }
     },
     {
@@ -280,7 +295,12 @@
           }
         ],
         "adapter_rule": "One explicit user approval may compose Q27 then goal acceptance; server resolves approval refs, exact partition. Q34/Q35 HOLD in new path; path id must match immutable prep. See approval acceptance composite below.",
-        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+        "wire_status": "CANDIDATE_DTO_ONLY_RUNTIME_OPEN",
+        "http_candidate": {
+          "request": "AcceptWireInput",
+          "response": "PublicAcceptanceResponse",
+          "status": "SCHEMA_DEFINED_CANDIDATE"
+        }
       }
     },
     {
@@ -311,7 +331,12 @@
           }
         ],
         "adapter_rule": "Derive current progress and exact original result; no raw causal graph; old WorkView adapter only while v1 retained.",
-        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+        "wire_status": "CANDIDATE_DTO_ONLY_RUNTIME_OPEN",
+        "http_candidate": {
+          "request": "PublicOperationQuery",
+          "response": null,
+          "status": "INPUT_DEFINED_PUBLIC_PROJECTION_OPEN"
+        }
       }
     },
     {
@@ -697,7 +722,12 @@
           }
         ],
         "adapter_rule": "Explicit CREATE/UPDATE mode, normalized UUID path + input, no generic key; first save and ordered update.",
-        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+        "wire_status": "CANDIDATE_DTO_ONLY_RUNTIME_OPEN",
+        "http_candidate": {
+          "request": "SaveWireInput",
+          "response": "PublicSaveResponse",
+          "status": "SCHEMA_DEFINED_CANDIDATE"
+        }
       }
     },
     {
@@ -783,7 +813,12 @@
           }
         ],
         "adapter_rule": "Explicit CREATE/UPDATE and exact selected full content; legacy FROM_DRAFT resolves selected input before new write.",
-        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+        "wire_status": "CANDIDATE_DTO_ONLY_RUNTIME_OPEN",
+        "http_candidate": {
+          "request": "SaveWireInput",
+          "response": "PublicSaveResponse",
+          "status": "SCHEMA_DEFINED_CANDIDATE"
+        }
       }
     },
     {
@@ -844,7 +879,12 @@
           }
         ],
         "adapter_rule": "Explicit last-copy retirement result and user indication; optional impact ref when required.",
-        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+        "wire_status": "CANDIDATE_DTO_ONLY_RUNTIME_OPEN",
+        "http_candidate": {
+          "request": "DeleteWireInput",
+          "response": "PublicDeleteResponse",
+          "status": "SCHEMA_DEFINED_CANDIDATE"
+        }
       }
     },
     {
@@ -968,7 +1008,12 @@
           }
         ],
         "adapter_rule": "New exact operation lookup; old kind/key A15 remains legacy compatibility, no mandatory new key.",
-        "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST"
+        "wire_status": "CANDIDATE_DTO_ONLY_RUNTIME_OPEN",
+        "http_candidate": {
+          "request": "PublicOperationQuery",
+          "response": null,
+          "status": "INPUT_DEFINED_PUBLIC_PROJECTION_OPEN"
+        }
       }
     },
     {
@@ -1829,14 +1874,15 @@
     }
   ],
   "composites": {
-    "save": "A11/A12 proposed path/body normalization uses explicit mode CREATE/UPDATE, UUID path required. Q10/11/14/15 contain domain lesson_id, content, optional upload refs. No key; legacy FROM_DRAFT selected actual content before update; old adapter never synthesizes old receipt or stale metadata.",
-    "prepare": "Q28 creates necessary PREPARE END; Q29 typed corrections refer to earlier END; Q27 actual decision ref with item indices; W04 may return approval and exact admission in one user action. Internal approval/acceptance separate, no implicit effect. For later exact acceptance resolve persisted approval IDs. Exact composite HTTP DTO and public response projection remain implementation gate.",
-    "auth": "Google start/callback/reauth and optional onboarding POST /v2/auth/google/onboarding (Q02), verify provider and service session. W03 existing viewer H6 actions remain explicit; Q25 POST /v2/external-auth/retention-decisions, Q22 restore or authenticate based on exact requested scope, Q23/A30 revoke. Define exact branch DTO/headers/CSRF/redirect in implementation; no secret output.",
+    "save": "A11/A12 proposed path/body normalization uses explicit mode CREATE/UPDATE, UUID path required. Q10/11/14/15 contain domain lesson_id, content, optional upload refs. No key; legacy FROM_DRAFT selected actual content before update; old adapter never synthesizes old receipt or stale metadata. Wire candidates SaveWireInput/PublicSaveResponse and DeleteWireInput/PublicDeleteResponse; UUID path is server-normalized domain lesson_id. Success 200/201 or legacy adapter; invalid/owner/retired/conflict status mapping must follow existing error policy without leaks.",
+    "prepare": "Q28 creates necessary PREPARE END; Q29 typed corrections refer to earlier END; Q27 actual decision ref with item indices; W04 may return approval and exact admission in one user action. Internal approval/acceptance separate, no implicit effect. For later exact acceptance resolve persisted approval IDs. Exact composite HTTP DTO and public response projection remain implementation gate. AcceptWireInput selects exact PREPARE END path + item indices; server builds goals from selected items, records actual Q27 decision and decision END, DENY returns no admission, APPROVE returns public acceptance partition (original preparation indices mapped), no raw record graph. W01/W02 exact user-visible review output projection still open.",
+    "auth": "Google start/callback/reauth and optional onboarding POST /v2/auth/google/onboarding (Q02), verify provider and service session. W03 existing viewer H6 actions remain explicit; Q25 POST /v2/external-auth/retention-decisions, Q22 restore or authenticate based on exact requested scope, Q23/A30 revoke. Define exact branch DTO/headers/CSRF/redirect in implementation; no secret output. AuthActionWireInput/PublicAuthResponse candidate retains exact H6 access_ref/generation and one-use viewer grant response only. POST /v2/external-auth/retention-decisions -> Q25Input/PublicRetentionResponse. No provider implementation or grant URL/log. Current verified account and exact connection/scope server-derived.",
     "read": "A15 and W05 can share one exact operation projection, not duplicate endpoints; W06 list; old work history from compatible retained v1 records, new internal refs not all shown."
   },
   "limits": [
     "Not a complete JSON wire spec: legacy responses reused where public projection not yet specified; exact new W03/W04, SSO callbacks/session, A14 and legacy material mapping, read pagination and error/HTTP statuses remain pending.",
     "Do not expose internal PreserveAuthEnd/RestoreAuthEnd/private references through API; public projections must be explicit.",
-    "HOLD Q06/Q39, local transfer and unsupported actual external actions remain."
+    "HOLD Q06/Q39, local transfer and unsupported actual external actions remain.",
+    "Core save/delete/accept/auth public DTO candidates now defined. Full status/error mapping, exact viewer bridge and all read/preparation/material projections still open."
   ]
 }

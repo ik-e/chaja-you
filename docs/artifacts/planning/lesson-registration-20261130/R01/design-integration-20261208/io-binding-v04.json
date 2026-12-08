@@ -397,7 +397,7 @@
       "name": "신규 레슨 임시저장",
       "goal": "정확 신규 레슨 편집본 저장",
       "output_semantic_types": [
-        "LessonSaveReceipt"
+        "SaveEnd"
       ],
       "route": "W22>W23>W06",
       "source_branches": [
@@ -424,7 +424,7 @@
       "name": "신규 레슨 확정 저장",
       "goal": "요청한 내용의 최신본 확정",
       "output_semantic_types": [
-        "LessonSaveReceipt"
+        "SaveEnd"
       ],
       "route": "W22>W23>W06",
       "source_branches": [
@@ -502,7 +502,7 @@
       "name": "기존 편집본 저장",
       "goal": "서버 접수 순서의 정확 편집본 저장",
       "output_semantic_types": [
-        "LessonSaveReceipt"
+        "SaveEnd"
       ],
       "route": "W22>W23>W06",
       "source_branches": [
@@ -529,7 +529,7 @@
       "name": "기존 레슨 최신본 확정",
       "goal": "지정 변경 정보 최신본으로 확정",
       "output_semantic_types": [
-        "LessonSaveReceipt"
+        "SaveEnd"
       ],
       "route": "W22>W23>W06",
       "source_branches": [
@@ -861,7 +861,7 @@
         "Q27:U4",
         "Q27:U5"
       ],
-      "record_policy": "Reference immutable owned PREPARE END + selected item indices + exact decisions/consents, no duplicate reviewed values. Validate current conditions separately.",
+      "record_policy": "Reference immutable owned PREPARE END + selected item indices + exact decisions/consents, no duplicate reviewed values. Validate current conditions separately. Exact accepted decision END required before acceptance, REQUEST alone not authority.",
       "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
       "input_schema_ref": {
         "source": "canonical_schema",
@@ -915,7 +915,7 @@
         "Q29:U2",
         "Q29:U3"
       ],
-      "record_policy": "PREPARE actual START/END with necessary immutable output; terminate before user action. Q29 sends exact prior preparation_end_id plus typed actual corrections; no persistent waiting execution.",
+      "record_policy": "PREPARE actual START/END with necessary immutable output; terminate before user action. Q29 sends exact prior preparation_end_id plus typed actual corrections; no persistent waiting execution. Explicit reprepare may omit corrections after auth/rule/other changed conditions; new request always rechecks.",
       "status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
       "input_schema_ref": {
         "source": "canonical_schema",
@@ -1310,12 +1310,13 @@
       "request_definitions": [
         "Q24",
         "Q25",
-        "Q26"
+        "Q26",
+        "Q27"
       ],
       "start": "ACCEPT_AUTH_DECISION",
       "end": "AuthDecisionEnd",
       "refs": "Exact owned causal REQUEST or specified prior START/END/approval/decision, and exact role as in writer-contract-v01.json. END->one exact START.",
-      "guard": "Exact condition and decision record; verify owner, current scope/time/authority. Q26 contract retained but implementation deferred. Decision is not actual access/storage/transfer.",
+      "guard": "Exact condition and decision record; verify owner, current scope/time/authority. Q26 contract retained but implementation deferred. Decision is not actual access/storage/transfer. Q27 approval record is not sufficient alone; actual accepted decision END must exist before acceptance. It remains separate from auth access/retention. Do not duplicate reviewed values.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -1327,7 +1328,8 @@
           "decision_record_id"
         ],
         "additionalProperties": false
-      }
+      },
+      "causal_roles": "Exact Q24/Q25/Q26/Q27 REQUEST and decision_record_id. For Q27 require exact owned PREPARE END/item indices, verified current basis and actual consent before accepted=true. Q27 request alone never proves accepted approval."
     },
     {
       "definition": "TERMINATE_AUTHORITY",
@@ -1377,7 +1379,7 @@
       ],
       "start": "CONFIRM_AUTH_DISPOSAL",
       "end": "ConfirmDisposalEnd",
-      "refs": "Exact owned causal REQUEST or specified prior START/END/approval/decision, and exact role as in writer-contract-v01.json. END->one exact START.",
+      "refs": "Exact disconnect/termination END and connection; termination_end_id is normalized domain name. Legacy disconnect_end_id read only via adapter.",
       "guard": "Prior exact disconnect/termination END, exact connection and cleanup set; actual evidence. PENDING/UNKNOWN remain nonconfirmed.",
       "input_schema": "#/$defs/ConfirmDisposalStart"
     },
@@ -1425,8 +1427,9 @@
       "start": "ACCEPT_EXTERNAL",
       "end": "AcceptanceEnd",
       "refs": "Exact owned causal REQUEST or specified prior START/END/approval/decision, and exact role as in writer-contract-v01.json. END->one exact START.",
-      "guard": "Exact requested goal partition and Q27 APPROVE item refs; validate source prep/actual current basis. Atomically prevent duplicate accepted same approval+goal; no effect on admission.",
-      "input_schema": "#/$defs/AcceptanceInput"
+      "guard": "Exact requested goal partition and Q27 APPROVE item refs; validate source prep/actual current basis. Atomically prevent duplicate accepted same approval+goal; no effect on admission. Q27 decision must have exact confirmed ACCEPT_AUTH_DECISION END with accepted=true and APPROVE; matching REQUEST alone or denial cannot authorize.",
+      "input_schema": "#/$defs/AcceptanceInput",
+      "causal_roles": "REQUEST Q33/Q34/Q35 and Q27 approval records; exact requested goal partition"
     },
     {
       "definition": "EXECUTE_EXTERNAL",
@@ -1499,8 +1502,8 @@
     "No final HTTP adoption; API transition contract records exact candidate paths and gaps. Full JSON Schema and PG14/writer/runtime tests remain."
   ],
   "validation": {
-    "status": "STATIC_CANDIDATE_RECHECK_PENDING",
-    "reference": "repair-decisions-v01.json",
+    "status": "RECHECK_PENDING",
+    "reference": "r1-repair-verification-v02.json (pending)",
     "runtime": "NOT_RUN"
   },
   "previous_binding": "io-binding-v03.json historical",

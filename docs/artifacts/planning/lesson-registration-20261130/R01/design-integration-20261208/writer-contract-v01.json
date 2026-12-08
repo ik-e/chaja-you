@@ -14,7 +14,8 @@
     "For shared DB mutation admission: authenticated server acceptance order per exact lesson, include delete/retire and other writes affecting that lesson. Choose actual sequenced dispatcher or synchronized ingress for received order; locks alone do not prove ingress order. Use narrow transaction locks then re-read separately. No DB transaction held across external I/O. For multi-server ordering need common admission point and measurable sequence; no new queue table mandated.",
     "External effect conflict scope canonical platform/environment/verified account/target or creation slot, including shared account across service owners where relevant, not owner alone. Before handoff commit exact START/entry claim after recheck and allow only one actual performer. Accepted not-yet-claimed work may dispatch after restart only if exact current acceptance/permission still valid; after possible handoff unknown never resend, verify only. Current desired state qualified observation can avoid effect; do not falsely attribute prior effect.",
     "Accepted asynchronous jobs must be durably recoverable from actual acceptance END + immutable preparation/approval refs and REQUEST input; if input missing, do not accept as dispatchable. No separate queue server/table required. Rate/concurrency controls independent; exact thresholds based on measurement.",
-    "Dedicated non-owner runtime writer with SELECT/INSERT only on operations; migration/erasure separate; role/actual privileges, refs, SQL atomicity, claim and fault injection must be tested in PG14."
+    "Dedicated non-owner runtime writer with SELECT/INSERT only on operations; migration/erasure separate; role/actual privileges, refs, SQL atomicity, claim and fault injection must be tested in PG14.",
+    "For Q27, actual decision acceptance is a separate exact ACCEPT_AUTH_DECISION END (accepted=true, APPROVE) referencing Q27 REQUEST. Admission resolves this END and immutable PREPARE END; mere REQUEST is not a permission. For auth and mutate decision types keep exact semantic kind independent."
   ],
   "dispatch": [
     {
@@ -130,12 +131,13 @@
       "request_definitions": [
         "Q24",
         "Q25",
-        "Q26"
+        "Q26",
+        "Q27"
       ],
       "start": "ACCEPT_AUTH_DECISION",
       "end": "AuthDecisionEnd",
       "refs": "Exact owned causal REQUEST or specified prior START/END/approval/decision, and exact role as in writer-contract-v01.json. END->one exact START.",
-      "guard": "Exact condition and decision record; verify owner, current scope/time/authority. Q26 contract retained but implementation deferred. Decision is not actual access/storage/transfer.",
+      "guard": "Exact condition and decision record; verify owner, current scope/time/authority. Q26 contract retained but implementation deferred. Decision is not actual access/storage/transfer. Q27 approval record is not sufficient alone; actual accepted decision END must exist before acceptance. It remains separate from auth access/retention. Do not duplicate reviewed values.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -148,7 +150,7 @@
         ],
         "additionalProperties": false
       },
-      "causal_roles": "REQUEST Q24/Q25/Q26 exact decision_record_id"
+      "causal_roles": "Exact Q24/Q25/Q26/Q27 REQUEST and decision_record_id. For Q27 require exact owned PREPARE END/item indices, verified current basis and actual consent before accepted=true. Q27 request alone never proves accepted approval."
     },
     {
       "definition": "TERMINATE_AUTHORITY",
@@ -253,7 +255,7 @@
       "start": "ACCEPT_EXTERNAL",
       "end": "AcceptanceEnd",
       "refs": "Exact owned causal REQUEST or specified prior START/END/approval/decision, and exact role as in writer-contract-v01.json. END->one exact START.",
-      "guard": "Exact requested goal partition and Q27 APPROVE item refs; validate source prep/actual current basis. Atomically prevent duplicate accepted same approval+goal; no effect on admission.",
+      "guard": "Exact requested goal partition and Q27 APPROVE item refs; validate source prep/actual current basis. Atomically prevent duplicate accepted same approval+goal; no effect on admission. Q27 decision must have exact confirmed ACCEPT_AUTH_DECISION END with accepted=true and APPROVE; matching REQUEST alone or denial cannot authorize.",
       "input_schema": "#/$defs/AcceptanceInput",
       "causal_roles": "REQUEST Q33/Q34/Q35 and Q27 approval records; exact requested goal partition"
     },
