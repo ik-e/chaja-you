@@ -90,15 +90,16 @@ Python 3.12, PostgreSQL 14, Playwright Chromium, MOCK을 공통 환경으로 사
 | 순서 | 산출물 | 완료 기준 | 현재 상태 |
 | --- | --- | --- | --- |
 | 1 | DB·API 최소 변경 | 새 저장본·UUID·소유권·동시성·롤백 검증 | 예정 |
-| 2 | 서버 인증 보존 | 합성 인증 저장·새 문맥 복원·철회·격리 검증 | 예정, 신규 실행 경로 우선 |
-| 3 | AI 어댑터 | 모의 모델 및 OpenAI 호환 로컬 HTTP 대역, 유효/오류 응답 검증 | 예정 |
-| 4 | 단일 MOCK 실행 | 정확 승인·모의 접수·독립 확인·중복 차단 | 예정 |
-| 5 | 세로 통합·확장 검증 | 동일 후보 전체 연결, 두 번째 합성 모델/어댑터 호환 검사 | 예정 |
-| 6 | 독립 검증 인계 | 고정 후보·실행 근거·미완료 범위 확인 | 예정 |
+| 2 | 독립 요청·승인·실행 계약 | 정확 승인·단일 효과·별도 결과 확인·불명 시 재실행 차단 | 예정 |
+| 3 | 서버 인증 보존 | 1·2의 계약 안정화 후 합성 인증 저장·새 문맥 복원·철회·격리 검증 | 예정, 신규 실행 경로 우선 |
+| 4 | AI 어댑터 | 모의 모델 및 OpenAI 호환 로컬 HTTP 대역, 유효/오류 응답 검증 | 예정 |
+| 5 | 단일 MOCK 실행 | 정확 승인·주소 범위·이미지 참조·모의 접수·독립 확인·중복 차단 | 예정 |
+| 6 | 통합·확장 검증 | 동일 후보 전체 연결, 두 번째 합성 모델/어댑터 호환 및 독립 브라우저 문맥 격리 검사 | 예정 |
+| 7 | 독립 검증 인계 | 고정 후보·실행 근거·미완료 범위 확인 | 예정 |
 
-실제 API 유료 호출·실제 계정 인증 보존 및 외부 플랫폼 실행은 이 단계에서 허용하지 않는다. 로컬 실행기 구현은 후속으로 둔다. [프로토타입 개발 계획](https://github.com/ik-e/chaja-you/blob/1baa5cb6cd77b7839730e89f5aaf524ec5acc5dc/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/prototype-implementation-plan-v01.json) · [12/4 외부 플랫폼 조사 및 구현 분담](https://github.com/ik-e/chaja-you/blob/0e3439b453241360a8516194bb6888f1f00f8054/docs/human/responses/HRESP-20261204-02_r05-platform-transition-research.md).
+실제 API 유료 호출·실제 계정 인증 보존 및 외부 플랫폼 실행은 이 단계에서 허용하지 않는다. 로컬 실행기 구현은 후속으로 둔다. [프로토타입 개발 계획](https://github.com/ik-e/chaja-you/blob/7dac388d7d9477efa84a4f9e7792671571b3dbb1/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/prototype-implementation-plan-v01.json) · [12/4 외부 플랫폼 조사 및 구현 분담](https://github.com/ik-e/chaja-you/blob/0e3439b453241360a8516194bb6888f1f00f8054/docs/human/responses/HRESP-20261204-02_r05-platform-transition-research.md).
 
- 기존 시연 경로 보완은 병행한다. 전체 시연 조건을 충족하지 못하면 확인된 범위와 원실행 증빙을 활용한다.
+기존 시연 경로 보완은 병행한다. 전체 시연 조건을 충족하지 못하면 확인된 범위와 원실행 증빙을 활용한다.
 
 근거: [독립 검증 결과](https://github.com/ik-e/chaja-you/blob/57fc468aeeca2384f1357a79a3887d4f6fff22c8/docs/artifacts/evaluations/independent/IV-IMPLEMENTATION-20261207-CODEX-20261208-09DC8D6.json) · [12/8 로컬 시험 결과](https://github.com/ik-e/chaja-you/blob/12d423734475747482a5d55a8ec683351489bce2/product/lesson-registration/evidence/R01-REDESIGN-IMPLEMENTATION-20261208-01.json).
 
