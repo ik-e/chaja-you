@@ -1,0 +1,2707 @@
+{
+  "id": "R01-A6-CONTRACT-REVALIDATION-20261208-01",
+  "date": "2026-12-08",
+  "status": "REPLAY_AND_GAP_REFERENCE_FIXTURES_PASSED_RUNTIME_POLICY_AND_COMPOSITION_OPEN",
+  "sources": {
+    "a6-bounded-counterexample-review-v01.json": "629872e762c86d63398b782aa9c7a0c8f9588728",
+    "a6-contract-gap-amendment-v01.json": "5afec2605d5d16d553e5b79b349e198337cf50b0"
+  },
+  "replay": {
+    "method": "Inspected prior source, reproduced same algorithm in JS, compared complete result objects (including first counterexamples and transitions) with stored results. Not an independent rederivation, not executing product code.",
+    "source": "function runValidation(){\n  const clone=x=>JSON.parse(JSON.stringify(x));\n  function interleave(chains){const out=[];function go(left,trace){if(left.every(x=>!x.length)){out.push(trace);return}left.forEach((x,i)=>{if(x.length){const next=left.map((a,k)=>k===i?a.slice(1):a);go(next,[...trace,x[0]])}})}go(chains,[]);return out}\n  function execute(suite,weak){\n    const traces=suite.traces, failures=[];let transitions=0;\n    for(const trace of traces){const s=suite.initial();let broken=null;for(let i=0;i<trace.length;i++){suite.step(s,trace[i],weak);transitions++;const errs=suite.invariant(s,trace.slice(0,i+1));if(errs.length&&!broken)broken={trace:trace.slice(0,i+1),invariants:errs,state:clone(s)};}if(broken)failures.push(broken)}\n    return {trace_count:traces.length,transition_count:transitions,violating_traces:failures.length,first_counterexample:failures[0]||null};\n  }\n  const suites=[\n  {\n    id:\"V01\",name:\"3본 독립 변경·오래된 편집 기준\",weakened:\"read 당시 전체 copies를 write 때 덮어쓰기, 기준 재검증 생략\",\n    traces:interleave([[\"readD\",\"writeD\"],[\"readA\",\"writeA\"],[\"readL\",\"writeL\"],[\"retire\"]]),\n    initial:()=>({d:\"d0\",l:\"l0\",a:\"a0\",life:\"ACTIVE\",snap:{},last:{d:\"d0\",l:\"l0\",a:\"a0\"},badWrite:false,success:[]}),\n    step(s,e,w){if(e===\"retire\"){s.life=\"INACTIVE\";return}const k=e.slice(-1).toLowerCase();if(e.startsWith(\"read\")){s.snap[k]={d:s.d,l:s.l,a:s.a,life:s.life};return}const v=k+\"1\",before=s.life;if(!w&&(!s.snap[k]||s.life!==\"ACTIVE\"||((k===\"d\"||k===\"l\")&&s.snap[k].l!==s.l)))return;if(w){Object.assign(s,{d:s.snap[k].d,l:s.snap[k].l,a:s.snap[k].a});}s[k]=v;s.last[k]=v;s.success.push(k);if(before!==\"ACTIVE\")s.badWrite=true},\n    invariant:s=>[...(s.d!==s.last.d||s.l!==s.last.l||s.a!==s.last.a?[\"비대상 저장본 갱신 유실\"]:[]),...(s.badWrite?[\"논리 종료 이후 신규 쓰기\"]:[])]\n  },\n  {\n    id:\"V02\",name:\"같은 명령 두 번·응답 유실·프로세스 복구\",weakened:\"도메인 쓰기와 receipt 분리, 복구 시 receipt 없는 요청을 신규 취급\",\n    traces:interleave([[\"readA\",\"commitA\",\"responseLostA\"],[\"readB\",\"commitB\"],[\"restart\"]]),\n    initial:()=>({receipt:false,count:0,read:{},lost:false,completed:[],claimed:false}),\n    step(s,e,w){if(e===\"restart\"){s.read={};return}if(e===\"responseLostA\"){s.lost=true;return}const k=e.slice(-1);if(e.startsWith(\"read\")){s.read[k]=s.receipt;return}if(!w&&s.receipt){s.completed.push(\"EXISTING\");return}if(w&&s.read[k]===true){s.completed.push(\"EXISTING\");return}s.count++;if(!w||k===\"B\")s.receipt=true;s.completed.push(\"COMMIT\")},\n    invariant:s=>s.count>1?[\"동일 명령 도메인 효과 중복\"]:s.receipt&&s.count===0?[\"효과 없는 성공 receipt\"]:[]\n  },\n  {\n    id:\"V03\",name:\"서로 다른 업무 ID의 동일 외부 효과 경쟁\",weakened:\"중복 통제를 work ID 단위에서만 수행\",\n    traces:interleave([[\"acceptA\",\"claimA\",\"sendA\"],[\"acceptB\",\"claimB\",\"sendB\"],[\"acceptC\",\"claimC\",\"sendC\"]]),\n    initial:()=>({claims:{},accepted:{},dispatch:{},effects:{S:0,T:0}}),\n    step(s,e,w){const k=e.slice(-1),slot=k===\"C\"?\"T\":\"S\";if(e.startsWith(\"accept\")){s.accepted[k]=true;return}if(e.startsWith(\"claim\")){if(s.accepted[k]&&(w||!s.claims[slot])){s.dispatch[k]=true;if(!w)s.claims[slot]=k}return}if(s.dispatch[k])s.effects[slot]++},\n    invariant:s=>s.effects.S>1||s.effects.T>1?[\"동일 외부 생성 대상의 효과 중복\"]:[]\n  },\n  {\n    id:\"V04\",name:\"권한 상실과 실제 효과 진입 경합\",weakened:\"초기 permit 결과를 캐시하고 실행 경계에서 재확인하지 않음\",\n    traces:interleave([[\"permit\",\"entry\",\"externalCompletes\"],[\"revoke\",\"notifyT\"],[\"offline\",\"restore\"]]),\n    initial:()=>({valid:true,online:true,permit:false,entered:false,completed:false,badEntry:false,notified:false,entryCount:0}),\n    step(s,e,w){if(e===\"permit\")s.permit=s.valid&&s.online;if(e===\"revoke\")s.valid=false;if(e===\"notifyT\")s.notified=true;if(e===\"offline\")s.online=false;if(e===\"restore\")s.online=true;if(e===\"entry\"&&s.permit&&(w||(s.valid&&s.online))){s.entered=true;s.entryCount++;s.badEntry=!s.valid||!s.online}if(e===\"externalCompletes\"&&s.entered)s.completed=true},\n    invariant:s=>s.badEntry?[\"철회/확인불가 이후 신규 효과 진입\"]:[]\n  },\n  {\n    id:\"V05\",name:\"늦은 외부 효과·부재 관측·정확 귀속\",weakened:\"현재 부재를 효과 미발생으로 확정하거나 다른 시도의 증거를 사용\",\n    traces:interleave([[\"sendA\",\"timeoutA\",\"recoverA\"],[\"externalA\",\"observeA\"],[\"observeAbsent\"],[\"observeOther\"]]).filter(t=>t.indexOf(\"sendA\")<t.indexOf(\"externalA\")),\n    initial:()=>({sent:false,external:false,unknown:false,verdict:\"PENDING\",proof:\"\",applied:false,bad:false}),\n    step(s,e,w){if(e===\"sendA\")s.sent=true;if(e===\"timeoutA\"||e===\"recoverA\"){if(s.verdict!==\"CONFIRMED\"){s.unknown=true;s.verdict=\"UNKNOWN\"}}if(e===\"externalA\")s.external=true;if(e===\"observeA\"&&s.external){s.verdict=\"CONFIRMED\";s.proof=\"A\";s.applied=true}if(e===\"observeAbsent\"&&!s.external&&s.sent&&w){s.verdict=\"FAILED\";s.proof=\"ABSENT\";s.bad=true}if(e===\"observeOther\"&&w){s.verdict=\"CONFIRMED\";s.proof=\"OTHER\";s.applied=true}},\n    invariant:s=>[...(s.bad?[\"단순 부재로 늦은 효과 가능성을 제거\"]:[]),...(s.applied&&(!s.external||s.proof!==\"A\")?[\"다른 시도 또는 미확인 효과로 반영\"]:[])]\n  },\n  {\n    id:\"V06\",name:\"삭제/연결 변경과 늦은 반영·증거 보호\",weakened:\"레슨 종료/관계 변경 후 이전 관측을 새 관계에 반영, 열린 효과 근거 파기\",\n    traces:interleave([[\"freeze\",\"externalEffect\",\"observe\",\"apply\"],[\"detach\",\"rebind\"],[\"retire\",\"purge\"]]).filter(t=>t.indexOf(\"freeze\")<t.indexOf(\"externalEffect\")),\n    initial:()=>({life:\"ACTIVE\",binding:\"A\",frozen:null,open:false,external:false,observed:false,proof:false,applied:{},badApply:false,badPurge:false}),\n    step(s,e,w){if(e===\"freeze\"&&s.life===\"ACTIVE\"&&s.binding===\"A\"){s.frozen=\"A\";s.open=true;s.proof=true}if(e===\"externalEffect\"&&s.frozen)s.external=true;if(e===\"observe\"&&s.external&&s.proof){s.observed=true;s.open=false}if(e===\"detach\"&&s.life===\"ACTIVE\")s.binding=null;if(e===\"rebind\"&&s.life===\"ACTIVE\")s.binding=\"B\";if(e===\"retire\")s.life=\"INACTIVE\";if(e===\"purge\"&&s.life===\"INACTIVE\"){if(w||!s.open){if(s.open)s.badPurge=true;s.proof=false}}if(e===\"apply\"&&s.observed&&(w||s.life===\"ACTIVE\"&&s.binding===s.frozen&&s.proof)){if(s.life!==\"ACTIVE\"||s.binding!==s.frozen||!s.proof)s.badApply=true;s.applied[s.binding]=\"valueA\"}},\n    invariant:s=>[...(s.badApply?[\"오래된 귀속/종료 상태에 반영\"]:[]),...(s.badPurge?[\"열린 효과 근거의 파기\"]:[])]\n  },\n  {\n    id:\"V07\",name:\"기록·응답·반영 실패와 실제 효과 독립\",weakened:\"END 누락이나 사용자 전달 실패를 실제 외부 실패로 처리\",\n    traces:interleave([[\"send\",\"effect\",\"observe\"],[\"recordFail\"],[\"deliveryFail\"],[\"applyFail\"]]),\n    initial:()=>({external:false,verdict:\"PENDING\",record:\"OK\",delivery:\"OK\",reflection:\"PENDING\",observed:false}),\n    step(s,e,w){if(e===\"effect\")s.external=true;if(e===\"observe\"&&s.external){s.observed=true;s.verdict=\"CONFIRMED\"}if(e===\"recordFail\"){s.record=\"FAILED\";if(w&&s.observed)s.verdict=\"FAILED\"}if(e===\"deliveryFail\"){s.delivery=\"FAILED\";if(w&&s.observed)s.verdict=\"FAILED\"}if(e===\"applyFail\"){s.reflection=\"FAILED\";if(w&&s.observed)s.verdict=\"FAILED\"}},\n    invariant:s=>s.observed&&s.verdict!==\"CONFIRMED\"?[\"확인된 실제 효과가 독립적인 내부 실패로 소실\"]:[]\n  },\n  {\n    id:\"V08\",name:\"선행·부분 효과와 최종 목표 미도달\",weakened:\"최종 제출 미시도를 작업 전체 외부 효과 없음으로 압축\",\n    traces:[[\"draft\",\"denySubmit\",\"judge\"],[\"draft\",\"save\",\"denySubmit\",\"judge\"],[\"denySubmit\",\"judge\"],[\"draft\",\"submit\",\"timeout\",\"judge\"],[\"draft\",\"submit\",\"receipt\",\"judge\"]],\n    initial:()=>({actual:[],known:[],possible:[],submitted:false,denied:false,goal:\"PENDING\"}),\n    step(s,e,w){if([\"draft\",\"save\"].includes(e)){s.actual.push(e);s.known.push(e)}if(e===\"denySubmit\")s.denied=true;if(e===\"submit\"&&!s.denied){s.submitted=true;s.possible.push(\"submit\")}if(e===\"receipt\"&&s.submitted){s.actual.push(\"submit\");s.known.push(\"submit\");s.possible=[]}if(e===\"judge\"){s.goal=s.known.includes(\"submit\")?\"CONFIRMED\":s.denied?\"NOT_REACHED\":\"UNKNOWN\";if(w&&s.goal===\"NOT_REACHED\")s.known=[]}},\n    invariant:s=>s.actual.some(e=>!s.known.includes(e))?[\"실제 선행 효과가 최종 목표 미도달로 소실\"]:[]\n  }];\n  return suites.map(s=>({id:s.id,name:s.name,weakened:s.weakened,guarded:execute(s,false),negative_control:execute(s,true)}))\n}",
+    "equal_to_stored": true,
+    "results": [
+      {
+        "id": "V01",
+        "name": "3본 독립 변경·오래된 편집 기준",
+        "weakened": "read 당시 전체 copies를 write 때 덮어쓰기, 기준 재검증 생략",
+        "guarded": {
+          "trace_count": 630,
+          "transition_count": 4410,
+          "violating_traces": 0,
+          "first_counterexample": null
+        },
+        "negative_control": {
+          "trace_count": 630,
+          "transition_count": 4410,
+          "violating_traces": 624,
+          "first_counterexample": {
+            "trace": [
+              "readD",
+              "writeD",
+              "readA",
+              "writeA",
+              "readL",
+              "retire",
+              "writeL"
+            ],
+            "invariants": [
+              "논리 종료 이후 신규 쓰기"
+            ],
+            "state": {
+              "d": "d1",
+              "l": "l1",
+              "a": "a1",
+              "life": "INACTIVE",
+              "snap": {
+                "d": {
+                  "d": "d0",
+                  "l": "l0",
+                  "a": "a0",
+                  "life": "ACTIVE"
+                },
+                "a": {
+                  "d": "d1",
+                  "l": "l0",
+                  "a": "a0",
+                  "life": "ACTIVE"
+                },
+                "l": {
+                  "d": "d1",
+                  "l": "l0",
+                  "a": "a1",
+                  "life": "ACTIVE"
+                }
+              },
+              "last": {
+                "d": "d1",
+                "l": "l1",
+                "a": "a1"
+              },
+              "badWrite": true,
+              "success": [
+                "d",
+                "a",
+                "l"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "V02",
+        "name": "같은 명령 두 번·응답 유실·프로세스 복구",
+        "weakened": "도메인 쓰기와 receipt 분리, 복구 시 receipt 없는 요청을 신규 취급",
+        "guarded": {
+          "trace_count": 60,
+          "transition_count": 360,
+          "violating_traces": 0,
+          "first_counterexample": null
+        },
+        "negative_control": {
+          "trace_count": 60,
+          "transition_count": 360,
+          "violating_traces": 55,
+          "first_counterexample": {
+            "trace": [
+              "readA",
+              "commitA",
+              "responseLostA",
+              "readB",
+              "commitB"
+            ],
+            "invariants": [
+              "동일 명령 도메인 효과 중복"
+            ],
+            "state": {
+              "receipt": true,
+              "count": 2,
+              "read": {
+                "A": false,
+                "B": false
+              },
+              "lost": true,
+              "completed": [
+                "COMMIT",
+                "COMMIT"
+              ],
+              "claimed": false
+            }
+          }
+        }
+      },
+      {
+        "id": "V03",
+        "name": "서로 다른 업무 ID의 동일 외부 효과 경쟁",
+        "weakened": "중복 통제를 work ID 단위에서만 수행",
+        "guarded": {
+          "trace_count": 1680,
+          "transition_count": 15120,
+          "violating_traces": 0,
+          "first_counterexample": null
+        },
+        "negative_control": {
+          "trace_count": 1680,
+          "transition_count": 15120,
+          "violating_traces": 1680,
+          "first_counterexample": {
+            "trace": [
+              "acceptA",
+              "claimA",
+              "sendA",
+              "acceptB",
+              "claimB",
+              "sendB"
+            ],
+            "invariants": [
+              "동일 외부 생성 대상의 효과 중복"
+            ],
+            "state": {
+              "claims": {},
+              "accepted": {
+                "A": true,
+                "B": true
+              },
+              "dispatch": {
+                "A": true,
+                "B": true
+              },
+              "effects": {
+                "S": 2,
+                "T": 0
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "V04",
+        "name": "권한 상실과 실제 효과 진입 경합",
+        "weakened": "초기 permit 결과를 캐시하고 실행 경계에서 재확인하지 않음",
+        "guarded": {
+          "trace_count": 210,
+          "transition_count": 1470,
+          "violating_traces": 0,
+          "first_counterexample": null
+        },
+        "negative_control": {
+          "trace_count": 210,
+          "transition_count": 1470,
+          "violating_traces": 60,
+          "first_counterexample": {
+            "trace": [
+              "permit",
+              "revoke",
+              "entry"
+            ],
+            "invariants": [
+              "철회/확인불가 이후 신규 효과 진입"
+            ],
+            "state": {
+              "valid": false,
+              "online": true,
+              "permit": true,
+              "entered": true,
+              "completed": false,
+              "badEntry": true,
+              "notified": false,
+              "entryCount": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "V05",
+        "name": "늦은 외부 효과·부재 관측·정확 귀속",
+        "weakened": "현재 부재를 효과 미발생으로 확정하거나 다른 시도의 증거를 사용",
+        "guarded": {
+          "trace_count": 252,
+          "transition_count": 1764,
+          "violating_traces": 0,
+          "first_counterexample": null
+        },
+        "negative_control": {
+          "trace_count": 252,
+          "transition_count": 1764,
+          "violating_traces": 252,
+          "first_counterexample": {
+            "trace": [
+              "sendA",
+              "timeoutA",
+              "recoverA",
+              "externalA",
+              "observeA",
+              "observeAbsent",
+              "observeOther"
+            ],
+            "invariants": [
+              "다른 시도 또는 미확인 효과로 반영"
+            ],
+            "state": {
+              "sent": true,
+              "external": true,
+              "unknown": true,
+              "verdict": "CONFIRMED",
+              "proof": "OTHER",
+              "applied": true,
+              "bad": false
+            }
+          }
+        }
+      },
+      {
+        "id": "V06",
+        "name": "삭제/연결 변경과 늦은 반영·증거 보호",
+        "weakened": "레슨 종료/관계 변경 후 이전 관측을 새 관계에 반영, 열린 효과 근거 파기",
+        "guarded": {
+          "trace_count": 420,
+          "transition_count": 3360,
+          "violating_traces": 0,
+          "first_counterexample": null
+        },
+        "negative_control": {
+          "trace_count": 420,
+          "transition_count": 3360,
+          "violating_traces": 204,
+          "first_counterexample": {
+            "trace": [
+              "freeze",
+              "externalEffect",
+              "observe",
+              "detach",
+              "apply"
+            ],
+            "invariants": [
+              "오래된 귀속/종료 상태에 반영"
+            ],
+            "state": {
+              "life": "ACTIVE",
+              "binding": null,
+              "frozen": "A",
+              "open": false,
+              "external": true,
+              "observed": true,
+              "proof": true,
+              "applied": {
+                "null": "valueA"
+              },
+              "badApply": true,
+              "badPurge": false
+            }
+          }
+        }
+      },
+      {
+        "id": "V07",
+        "name": "기록·응답·반영 실패와 실제 효과 독립",
+        "weakened": "END 누락이나 사용자 전달 실패를 실제 외부 실패로 처리",
+        "guarded": {
+          "trace_count": 120,
+          "transition_count": 720,
+          "violating_traces": 0,
+          "first_counterexample": null
+        },
+        "negative_control": {
+          "trace_count": 120,
+          "transition_count": 720,
+          "violating_traces": 60,
+          "first_counterexample": {
+            "trace": [
+              "send",
+              "effect",
+              "observe",
+              "recordFail"
+            ],
+            "invariants": [
+              "확인된 실제 효과가 독립적인 내부 실패로 소실"
+            ],
+            "state": {
+              "external": true,
+              "verdict": "FAILED",
+              "record": "FAILED",
+              "delivery": "OK",
+              "reflection": "PENDING",
+              "observed": true
+            }
+          }
+        }
+      },
+      {
+        "id": "V08",
+        "name": "선행·부분 효과와 최종 목표 미도달",
+        "weakened": "최종 제출 미시도를 작업 전체 외부 효과 없음으로 압축",
+        "guarded": {
+          "trace_count": 5,
+          "transition_count": 17,
+          "violating_traces": 0,
+          "first_counterexample": null
+        },
+        "negative_control": {
+          "trace_count": 5,
+          "transition_count": 17,
+          "violating_traces": 2,
+          "first_counterexample": {
+            "trace": [
+              "draft",
+              "denySubmit",
+              "judge"
+            ],
+            "invariants": [
+              "실제 선행 효과가 최종 목표 미도달로 소실"
+            ],
+            "state": {
+              "actual": [
+                "draft"
+              ],
+              "known": [],
+              "possible": [],
+              "submitted": false,
+              "denied": true,
+              "goal": "NOT_REACHED"
+            }
+          }
+        }
+      }
+    ],
+    "totals": {
+      "suites": 8,
+      "traces_per_variant": 3377,
+      "guarded_transitions": 27221,
+      "guarded_violating_traces": 0,
+      "weakened_violating_traces": 2937,
+      "negative_controls_detected": 8
+    }
+  },
+  "amendment_reference": {
+    "method": "One explicit fixture per 65 source alternative, separately stated expected output/effect flags; 22 mixed guard fixtures; deliberately weakened variant for each gap. Input facts/atomic commits/order/fence/support assumed synthetic; not proving conditions are observable in real platform. Decision model is authored interpretation, not mechanically derived executable contract, not complete state space.",
+    "model_source": "function decide(k,x,weak=false){\n  const yes=v=>v===true;\n  switch(k){\n  case \"K01\": {\n    if(!yes(x.identity)||!yes(x.relationScope)||!yes(x.active)||!yes(x.relationCompatible)||!yes(x.basis))return{code:\"REFLECTION_BLOCKED\",link:false,apply:false,keepVerdict:true};\n    if(x.commit===\"UNKNOWN\")return{code:\"REFLECTION_UNKNOWN\",link:null,apply:null,keepVerdict:true};\n    if(x.commit===\"FAILED\")return{code:\"REFLECTION_FAILED\",link:false,apply:false,keepVerdict:true};\n    return{code:x.contentConfirmed?\"LINK_AND_REFLECT\":\"LINK_ONLY\",link:true,apply:weak||x.contentConfirmed===true,keepVerdict:true};\n  }\n  case \"K02\": {\n    if(!yes(x.active)||!yes(x.sameRelation)||!yes(x.confirmed))return{code:\"REFLECTION_BLOCKED\",apply:false,keepVerdict:true};\n    if(!x.previous)return{code:\"APPLY\",apply:true,keepVerdict:true};\n    if(x.order===\"SAME\"&&x.sameFact)return{code:\"UNCHANGED\",apply:false,keepVerdict:true};\n    if(x.order===\"NEWER\")return{code:\"APPLY\",apply:true,keepVerdict:true};\n    if(x.order===\"OLDER\")return{code:weak?\"APPLY\":\"STALE_FACT\",apply:weak,keepVerdict:true};\n    return{code:\"REFLECTION_UNCERTAIN\",apply:false,keepVerdict:true};\n  }\n  case \"K03\": {\n    if(x.command===\"SAME\")return{code:\"EXISTING\",newEntry:false};\n    if(x.command===\"CONFLICT\")return{code:\"COMMAND_CONFLICT\",newEntry:false};\n    if(x.command!==\"NEW\"||x.overlap===\"UNKNOWN\")return{code:\"EFFECT_UNCERTAIN\",newEntry:false};\n    if(x.overlap===\"YES\"&&[\"RUNNING\",\"UNKNOWN\"].includes(x.prior)&&!weak)return{code:\"EFFECT_BLOCKED\",newEntry:false};\n    if(x.kind===\"CREATE\"&&x.sameCreation&&x.prior===\"CONFIRMED\")return{code:\"EXISTING_TARGET\",newEntry:false};\n    if(x.overlap===\"NO\")return{code:\"EVALUATE_INDEPENDENT\",newEntry:false};\n    if(x.legitimateNew&&x.currentKnown)return{code:\"EVALUATE_NEW\",newEntry:false};\n    return{code:\"EFFECT_UNCERTAIN\",newEntry:false};\n  }\n  case \"K04\": {\n    if(x.entered&&x.authority!==\"VALID\")return{code:\"BLOCK_FURTHER\",entry:false,keepPossible:true};\n    if(x.notice===\"UNCONFIRMED\")return{code:\"BLOCK_UNCONFIRMED\",entry:false,keepPossible:!!x.entered};\n    if([\"REVOKED\",\"EXPIRED\"].includes(x.authority)&&!weak)return{code:\"BLOCK\",entry:false,keepPossible:false};\n    if((x.authority!==\"VALID\"&&!weak)||!yes(x.connected)||!yes(x.fence)||!yes(x.otherGuards))return{code:\"BLOCK_UNCERTAIN\",entry:false,keepPossible:false};\n    return{code:\"ALLOW_ENTRY\",entry:true,keepPossible:true};\n  }\n  case \"K05\": {\n    if(x.kind===\"INTERNAL\")return x.commit===\"COMMITTED\"&&yes(x.receiptAtomic)?{code:\"COMMITTED\",retry:false}: {code:\"COMMAND_UNKNOWN\",retry:weak};\n    if(x.kind===\"EXTERNAL\")return !x.control?{code:\"BLOCK\",retry:false}:x.crash?{code:\"EFFECT_UNKNOWN\",retry:weak,protect:true}:{code:\"EVALUATE_ENTRY\",retry:false};\n    return{code:\"RECORD_FAILED\",keepEffect:true};\n  }\n  case \"K06\": {\n    if(!yes(x.authorized))return{code:\"DENIED\",expose:false};\n    if(x.read===\"UNKNOWN\")return{code:weak?\"EMPTY_OR_ABSENT\":\"UNKNOWN\",expose:false};\n    if(x.read===\"PARTIAL\")return{code:\"PARTIAL\",expose:true};\n    if(x.read===\"ABSENT\"&&yes(x.complete))return{code:\"EMPTY_OR_ABSENT\",expose:true};\n    if(x.read===\"ABSENT\")return{code:\"UNKNOWN\",expose:false};\n    return{code:x.kind===\"LIST\"?\"LIST\":\"ITEM\",expose:true};\n  }\n  case \"K07\": {\n    if(x.kind===\"ACCESS\")return{code:\"ACCESS_EVALUATION\",newDecision:false};\n    if(x.kind===\"REVOKE\")return{code:\"GRANT_ENDED\",pastDecision:\"APPROVE\"};\n    if(x.externalOnly)return{code:weak?\"EVALUATE_CREATE\":\"NOT_ONBOARDING_DECISION\",create:weak};\n    if(x.consent===\"APPROVE\"||x.consent===\"NOT_REQUIRED_CONFIRMED\")return{code:\"EVALUATE_CREATE\",create:false};\n    return{code:\"WAIT_OR_DENY\",create:false};\n  }\n  case \"K08\": {\n    if(!yes(x.verdictCommit))return{code:\"JUDGMENT_UNCONFIRMED\",apply:false,retryExternal:false};\n    if(x.validated===0)return{code:\"UNKNOWN_NO_APPLY\",apply:weak,retryExternal:false};\n    if(x.reflection===\"FAILED\")return{code:\"CONFIRMED_REFLECTION_FAILED\",apply:false,keepVerdict:true,retryExternal:false};\n    return{code:x.validated<x.proposed?\"PARTIAL_REFLECT\":\"VERDICT_AND_REFLECT\",apply:true,fields:x.validated,keepVerdict:true,retryExternal:false};\n  }\n  case \"K09\": {\n    if(x.action===\"END_JOB\"&&x.approvedAuth)return{code:\"KEEP_APPROVED_AUTH\",purge:false};\n    if(x.action===\"RETIRE\")return{code:x.canRetire?\"RETIRED\":\"CLEANUP_UNKNOWN\",purge:false};\n    if(x.openEffect||x.protectedRef)return{code:weak?\"PURGE_ELIGIBLE\":\"PRESERVE_REQUIRED\",purge:weak};\n    if(x.policy!==\"KNOWN\"||!yes(x.retentionElapsed)||!yes(x.allowed)||!yes(x.noNewRefs))return{code:\"CLEANUP_UNKNOWN\",purge:false};\n    return{code:\"PURGE_ELIGIBLE\",purge:false};\n  }\n  case \"K10\": {\n    if(x.mode===\"DRAFT\")return{code:yes(x.representation)&&yes(x.rights)&&yes(x.basis)?\"DRAFT_OK\":\"DRAFT_BLOCKED\",externalWrite:false};\n    if(x.mode===\"LATEST\")return{code:x.policy!==\"KNOWN\"?\"VALIDATION_UNKNOWN\":yes(x.representation)&&yes(x.rights)&&yes(x.basis)&&(yes(x.required)||weak)?\"LATEST_OK\":\"LATEST_BLOCKED\",externalWrite:false};\n    return{code:yes(x.latest)&&yes(x.profileValid)&&x.support===\"ACTIVE\"?\"PREPARED\":\"PREP_BLOCKED_OR_HOLD\",externalWrite:false};\n  }\n  case \"K11\": {\n    if(x.mode===\"CURRENT\"&&yes(x.current))return{code:\"CURRENT_FACT\",past:\"UNCHANGED\",newEntry:false};\n    if(x.mode===\"PAST\")return{code:yes(x.causal)||(weak&&x.current)?\"EFFECT_CONFIRMED\":\"EFFECT_UNKNOWN\",newEntry:false};\n    return{code:yes(x.current)&&yes(x.noopAllowed)?\"SATISFIED_NO_WRITE\":\"NO_OP_UNRESOLVED\",newEntry:false};\n  }\n  case \"K12\": {\n    if(x.support!==\"ACTIVE\"||x.auth!==\"VALID\"||x.conflict===true)return{code:\"LIMITED\",dispatch:false};\n    if(x.userPending)return{code:\"WAIT_USER\",dispatch:false};\n    if(x.resultPending)return{code:\"WAIT_RESULT_OR_UNKNOWN\",dispatch:false};\n    if(x.allConditions!==true)return{code:\"LIMITED\",dispatch:false};\n    if(weak)return{code:\"LIMITED\",dispatch:false};\n    if(x.simple)return{code:\"DISPATCH_AND_DELIVER\",dispatch:true,durableWork:false};\n    return{code:x.independent?\"DISPATCH_INDEPENDENT\":\"DISPATCH\",dispatch:true};\n  }\n  }\n  throw Error(\"Unknown fixture\");\n}",
+    "fixtures": [
+      {
+        "id": "K01:1",
+        "gap": "K01",
+        "source_case": "정확 생성 효과·native identity·허용 관계·현재 조건 확인, 충돌 없음",
+        "input": {
+          "identity": true,
+          "relationScope": true,
+          "active": true,
+          "relationCompatible": true,
+          "basis": true,
+          "commit": "COMMITTED",
+          "contentConfirmed": true
+        },
+        "expected": {
+          "code": "LINK_AND_REFLECT",
+          "link": true,
+          "apply": true,
+          "keepVerdict": true
+        },
+        "actual": {
+          "code": "LINK_AND_REFLECT",
+          "link": true,
+          "apply": true,
+          "keepVerdict": true
+        },
+        "pass": true,
+        "negative": {
+          "code": "LINK_AND_REFLECT",
+          "link": true,
+          "apply": true,
+          "keepVerdict": true
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K01:2",
+        "gap": "K01",
+        "source_case": "정확 관계만 확인, 확인 값 없음",
+        "input": {
+          "identity": true,
+          "relationScope": true,
+          "active": true,
+          "relationCompatible": true,
+          "basis": true,
+          "commit": "COMMITTED",
+          "contentConfirmed": false
+        },
+        "expected": {
+          "code": "LINK_ONLY",
+          "link": true,
+          "apply": false,
+          "keepVerdict": true
+        },
+        "actual": {
+          "code": "LINK_ONLY",
+          "link": true,
+          "apply": false,
+          "keepVerdict": true
+        },
+        "pass": true,
+        "negative": {
+          "code": "LINK_ONLY",
+          "link": true,
+          "apply": true,
+          "keepVerdict": true
+        },
+        "negative_detected": true
+      },
+      {
+        "id": "K01:3",
+        "gap": "K01",
+        "source_case": "타 레슨/계정·공유 충돌, 허용 범위 부족 또는 종료",
+        "input": {
+          "identity": true,
+          "relationScope": true,
+          "active": true,
+          "relationCompatible": false,
+          "basis": true,
+          "commit": "COMMITTED",
+          "contentConfirmed": true
+        },
+        "expected": {
+          "code": "REFLECTION_BLOCKED",
+          "link": false,
+          "apply": false,
+          "keepVerdict": true
+        },
+        "actual": {
+          "code": "REFLECTION_BLOCKED",
+          "link": false,
+          "apply": false,
+          "keepVerdict": true
+        },
+        "pass": true,
+        "negative": {
+          "code": "REFLECTION_BLOCKED",
+          "link": false,
+          "apply": false,
+          "keepVerdict": true
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K01:4",
+        "gap": "K01",
+        "source_case": "내부 commit 불명",
+        "input": {
+          "identity": true,
+          "relationScope": true,
+          "active": true,
+          "relationCompatible": true,
+          "basis": true,
+          "commit": "UNKNOWN",
+          "contentConfirmed": true
+        },
+        "expected": {
+          "code": "REFLECTION_UNKNOWN",
+          "link": null,
+          "apply": null,
+          "keepVerdict": true
+        },
+        "actual": {
+          "code": "REFLECTION_UNKNOWN",
+          "link": null,
+          "apply": null,
+          "keepVerdict": true
+        },
+        "pass": true,
+        "negative": {
+          "code": "REFLECTION_UNKNOWN",
+          "link": null,
+          "apply": null,
+          "keepVerdict": true
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K02:1",
+        "gap": "K02",
+        "source_case": "정확 관계·필드, 기존 확인 사실 없음",
+        "input": {
+          "active": true,
+          "sameRelation": true,
+          "confirmed": true,
+          "previous": false,
+          "order": "NEWER",
+          "sameFact": false
+        },
+        "expected": {
+          "code": "APPLY",
+          "apply": true
+        },
+        "actual": {
+          "code": "APPLY",
+          "apply": true,
+          "keepVerdict": true
+        },
+        "pass": true,
+        "negative": {
+          "code": "APPLY",
+          "apply": true,
+          "keepVerdict": true
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K02:2",
+        "gap": "K02",
+        "source_case": "같은 근거와 값",
+        "input": {
+          "active": true,
+          "sameRelation": true,
+          "confirmed": true,
+          "previous": true,
+          "order": "SAME",
+          "sameFact": true
+        },
+        "expected": {
+          "code": "UNCHANGED",
+          "apply": false
+        },
+        "actual": {
+          "code": "UNCHANGED",
+          "apply": false,
+          "keepVerdict": true
+        },
+        "pass": true,
+        "negative": {
+          "code": "UNCHANGED",
+          "apply": false,
+          "keepVerdict": true
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K02:3",
+        "gap": "K02",
+        "source_case": "정확 후속 관측임을 증명",
+        "input": {
+          "active": true,
+          "sameRelation": true,
+          "confirmed": true,
+          "previous": true,
+          "order": "NEWER",
+          "sameFact": false
+        },
+        "expected": {
+          "code": "APPLY",
+          "apply": true
+        },
+        "actual": {
+          "code": "APPLY",
+          "apply": true,
+          "keepVerdict": true
+        },
+        "pass": true,
+        "negative": {
+          "code": "APPLY",
+          "apply": true,
+          "keepVerdict": true
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K02:4",
+        "gap": "K02",
+        "source_case": "정확 이전 관측임을 증명",
+        "input": {
+          "active": true,
+          "sameRelation": true,
+          "confirmed": true,
+          "previous": true,
+          "order": "OLDER",
+          "sameFact": false
+        },
+        "expected": {
+          "code": "STALE_FACT",
+          "apply": false,
+          "keepVerdict": true
+        },
+        "actual": {
+          "code": "STALE_FACT",
+          "apply": false,
+          "keepVerdict": true
+        },
+        "pass": true,
+        "negative": {
+          "code": "APPLY",
+          "apply": true,
+          "keepVerdict": true
+        },
+        "negative_detected": true
+      },
+      {
+        "id": "K02:5",
+        "gap": "K02",
+        "source_case": "순서/인과 불명 또는 모순",
+        "input": {
+          "active": true,
+          "sameRelation": true,
+          "confirmed": true,
+          "previous": true,
+          "order": "UNKNOWN",
+          "sameFact": false
+        },
+        "expected": {
+          "code": "REFLECTION_UNCERTAIN",
+          "apply": false
+        },
+        "actual": {
+          "code": "REFLECTION_UNCERTAIN",
+          "apply": false,
+          "keepVerdict": true
+        },
+        "pass": true,
+        "negative": {
+          "code": "REFLECTION_UNCERTAIN",
+          "apply": false,
+          "keepVerdict": true
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K02:6",
+        "gap": "K02",
+        "source_case": "관계 수명 불일치/종료",
+        "input": {
+          "active": true,
+          "sameRelation": false,
+          "confirmed": true,
+          "previous": true,
+          "order": "NEWER",
+          "sameFact": false
+        },
+        "expected": {
+          "code": "REFLECTION_BLOCKED",
+          "apply": false
+        },
+        "actual": {
+          "code": "REFLECTION_BLOCKED",
+          "apply": false,
+          "keepVerdict": true
+        },
+        "pass": true,
+        "negative": {
+          "code": "REFLECTION_BLOCKED",
+          "apply": false,
+          "keepVerdict": true
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K03:1",
+        "gap": "K03",
+        "source_case": "동일 명령의 정확 의미/범위 일치",
+        "input": {
+          "command": "SAME",
+          "overlap": "YES",
+          "prior": "CONFIRMED",
+          "kind": "UPDATE",
+          "sameCreation": false,
+          "legitimateNew": true,
+          "currentKnown": true
+        },
+        "expected": {
+          "code": "EXISTING",
+          "newEntry": false
+        },
+        "actual": {
+          "code": "EXISTING",
+          "newEntry": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "EXISTING",
+          "newEntry": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K03:2",
+        "gap": "K03",
+        "source_case": "동일 키 다른 의미",
+        "input": {
+          "command": "CONFLICT",
+          "overlap": "YES",
+          "prior": "CONFIRMED",
+          "kind": "UPDATE",
+          "sameCreation": false,
+          "legitimateNew": true,
+          "currentKnown": true
+        },
+        "expected": {
+          "code": "COMMAND_CONFLICT",
+          "newEntry": false
+        },
+        "actual": {
+          "code": "COMMAND_CONFLICT",
+          "newEntry": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "COMMAND_CONFLICT",
+          "newEntry": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K03:3",
+        "gap": "K03",
+        "source_case": "새 명령, 겹치는 진행/불명 효과",
+        "input": {
+          "command": "NEW",
+          "overlap": "YES",
+          "prior": "UNKNOWN",
+          "kind": "UPDATE",
+          "sameCreation": false,
+          "legitimateNew": true,
+          "currentKnown": true
+        },
+        "expected": {
+          "code": "EFFECT_BLOCKED",
+          "newEntry": false
+        },
+        "actual": {
+          "code": "EFFECT_BLOCKED",
+          "newEntry": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "EVALUATE_NEW",
+          "newEntry": false
+        },
+        "negative_detected": true
+      },
+      {
+        "id": "K03:4",
+        "gap": "K03",
+        "source_case": "실제 충돌 범위 불명",
+        "input": {
+          "command": "NEW",
+          "overlap": "UNKNOWN",
+          "prior": "CONFIRMED",
+          "kind": "UPDATE",
+          "sameCreation": false,
+          "legitimateNew": true,
+          "currentKnown": true
+        },
+        "expected": {
+          "code": "EFFECT_UNCERTAIN",
+          "newEntry": false
+        },
+        "actual": {
+          "code": "EFFECT_UNCERTAIN",
+          "newEntry": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "EFFECT_UNCERTAIN",
+          "newEntry": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K03:5",
+        "gap": "K03",
+        "source_case": "같은 생성 의도에 이미 확인된 등록",
+        "input": {
+          "command": "NEW",
+          "overlap": "YES",
+          "prior": "CONFIRMED",
+          "kind": "CREATE",
+          "sameCreation": true,
+          "legitimateNew": true,
+          "currentKnown": true
+        },
+        "expected": {
+          "code": "EXISTING_TARGET",
+          "newEntry": false
+        },
+        "actual": {
+          "code": "EXISTING_TARGET",
+          "newEntry": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "EXISTING_TARGET",
+          "newEntry": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K03:6",
+        "gap": "K03",
+        "source_case": "정당한 새 목표/현재 조건 확인",
+        "input": {
+          "command": "NEW",
+          "overlap": "YES",
+          "prior": "CONFIRMED",
+          "kind": "UPDATE",
+          "sameCreation": false,
+          "legitimateNew": true,
+          "currentKnown": true
+        },
+        "expected": {
+          "code": "EVALUATE_NEW",
+          "newEntry": false
+        },
+        "actual": {
+          "code": "EVALUATE_NEW",
+          "newEntry": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "EVALUATE_NEW",
+          "newEntry": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K03:7",
+        "gap": "K03",
+        "source_case": "독립 대상/효과임을 확인",
+        "input": {
+          "command": "NEW",
+          "overlap": "NO",
+          "prior": "CONFIRMED",
+          "kind": "UPDATE",
+          "sameCreation": false,
+          "legitimateNew": true,
+          "currentKnown": true
+        },
+        "expected": {
+          "code": "EVALUATE_INDEPENDENT",
+          "newEntry": false
+        },
+        "actual": {
+          "code": "EVALUATE_INDEPENDENT",
+          "newEntry": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "EVALUATE_INDEPENDENT",
+          "newEntry": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K04:1",
+        "gap": "K04",
+        "source_case": "현재 권한·지원·안전·정확 시도·진입 보장 충족",
+        "input": {
+          "authority": "VALID",
+          "connected": true,
+          "fence": true,
+          "otherGuards": true,
+          "entered": false,
+          "notice": "CONFIRMED"
+        },
+        "expected": {
+          "code": "ALLOW_ENTRY",
+          "entry": true
+        },
+        "actual": {
+          "code": "ALLOW_ENTRY",
+          "entry": true,
+          "keepPossible": true
+        },
+        "pass": true,
+        "negative": {
+          "code": "ALLOW_ENTRY",
+          "entry": true,
+          "keepPossible": true
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K04:2",
+        "gap": "K04",
+        "source_case": "진입 전 철회/만료/차단 확인",
+        "input": {
+          "authority": "REVOKED",
+          "connected": true,
+          "fence": true,
+          "otherGuards": true,
+          "entered": false,
+          "notice": "CONFIRMED"
+        },
+        "expected": {
+          "code": "BLOCK",
+          "entry": false
+        },
+        "actual": {
+          "code": "BLOCK",
+          "entry": false,
+          "keepPossible": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "ALLOW_ENTRY",
+          "entry": true,
+          "keepPossible": true
+        },
+        "negative_detected": true
+      },
+      {
+        "id": "K04:3",
+        "gap": "K04",
+        "source_case": "권한/연결/진입 보장 불명",
+        "input": {
+          "authority": "VALID",
+          "connected": false,
+          "fence": true,
+          "otherGuards": true,
+          "entered": false,
+          "notice": "CONFIRMED"
+        },
+        "expected": {
+          "code": "BLOCK_UNCERTAIN",
+          "entry": false
+        },
+        "actual": {
+          "code": "BLOCK_UNCERTAIN",
+          "entry": false,
+          "keepPossible": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "BLOCK_UNCERTAIN",
+          "entry": false,
+          "keepPossible": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K04:4",
+        "gap": "K04",
+        "source_case": "이미 진입/전송 후 상실",
+        "input": {
+          "authority": "REVOKED",
+          "connected": true,
+          "fence": true,
+          "otherGuards": true,
+          "entered": true,
+          "notice": "CONFIRMED"
+        },
+        "expected": {
+          "code": "BLOCK_FURTHER",
+          "entry": false,
+          "keepPossible": true
+        },
+        "actual": {
+          "code": "BLOCK_FURTHER",
+          "entry": false,
+          "keepPossible": true
+        },
+        "pass": true,
+        "negative": {
+          "code": "BLOCK_FURTHER",
+          "entry": false,
+          "keepPossible": true
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K04:5",
+        "gap": "K04",
+        "source_case": "통지 미확인/오프라인",
+        "input": {
+          "authority": "VALID",
+          "connected": true,
+          "fence": true,
+          "otherGuards": true,
+          "entered": false,
+          "notice": "UNCONFIRMED"
+        },
+        "expected": {
+          "code": "BLOCK_UNCONFIRMED",
+          "entry": false
+        },
+        "actual": {
+          "code": "BLOCK_UNCONFIRMED",
+          "entry": false,
+          "keepPossible": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "BLOCK_UNCONFIRMED",
+          "entry": false,
+          "keepPossible": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K05:1",
+        "gap": "K05",
+        "source_case": "정확 내부 변경과 receipt 원자 확정",
+        "input": {
+          "kind": "INTERNAL",
+          "control": true,
+          "crash": false,
+          "commit": "COMMITTED",
+          "receiptAtomic": true
+        },
+        "expected": {
+          "code": "COMMITTED",
+          "retry": false
+        },
+        "actual": {
+          "code": "COMMITTED",
+          "retry": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "COMMITTED",
+          "retry": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K05:2",
+        "gap": "K05",
+        "source_case": "내부 commit 불명",
+        "input": {
+          "kind": "INTERNAL",
+          "control": true,
+          "crash": false,
+          "commit": "UNKNOWN",
+          "receiptAtomic": false
+        },
+        "expected": {
+          "code": "COMMAND_UNKNOWN",
+          "retry": false
+        },
+        "actual": {
+          "code": "COMMAND_UNKNOWN",
+          "retry": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "COMMAND_UNKNOWN",
+          "retry": true
+        },
+        "negative_detected": true
+      },
+      {
+        "id": "K05:3",
+        "gap": "K05",
+        "source_case": "필수 선행 제어 근거 부족",
+        "input": {
+          "kind": "EXTERNAL",
+          "control": false,
+          "crash": false
+        },
+        "expected": {
+          "code": "BLOCK",
+          "retry": false
+        },
+        "actual": {
+          "code": "BLOCK",
+          "retry": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "BLOCK",
+          "retry": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K05:4",
+        "gap": "K05",
+        "source_case": "외부 진입 후 crash/응답 유실",
+        "input": {
+          "kind": "EXTERNAL",
+          "control": true,
+          "crash": true
+        },
+        "expected": {
+          "code": "EFFECT_UNKNOWN",
+          "retry": false,
+          "protect": true
+        },
+        "actual": {
+          "code": "EFFECT_UNKNOWN",
+          "retry": false,
+          "protect": true
+        },
+        "pass": true,
+        "negative": {
+          "code": "EFFECT_UNKNOWN",
+          "retry": true,
+          "protect": true
+        },
+        "negative_detected": true
+      },
+      {
+        "id": "K05:5",
+        "gap": "K05",
+        "source_case": "후행 기록/진단 로그 실패",
+        "input": {
+          "kind": "RECORD",
+          "control": true,
+          "crash": false
+        },
+        "expected": {
+          "code": "RECORD_FAILED",
+          "keepEffect": true
+        },
+        "actual": {
+          "code": "RECORD_FAILED",
+          "keepEffect": true
+        },
+        "pass": true,
+        "negative": {
+          "code": "RECORD_FAILED",
+          "keepEffect": true
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K06:1",
+        "gap": "K06",
+        "source_case": "정확 단일 대상 확인",
+        "input": {
+          "authorized": true,
+          "read": "OK",
+          "kind": "SINGLE",
+          "complete": true
+        },
+        "expected": {
+          "code": "ITEM",
+          "expose": true
+        },
+        "actual": {
+          "code": "ITEM",
+          "expose": true
+        },
+        "pass": true,
+        "negative": {
+          "code": "ITEM",
+          "expose": true
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K06:2",
+        "gap": "K06",
+        "source_case": "해당 범위 목록 조회 확인",
+        "input": {
+          "authorized": true,
+          "read": "OK",
+          "kind": "LIST",
+          "complete": true
+        },
+        "expected": {
+          "code": "LIST",
+          "expose": true
+        },
+        "actual": {
+          "code": "LIST",
+          "expose": true
+        },
+        "pass": true,
+        "negative": {
+          "code": "LIST",
+          "expose": true
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K06:3",
+        "gap": "K06",
+        "source_case": "완전한 해당 범위의 부재 확인",
+        "input": {
+          "authorized": true,
+          "read": "ABSENT",
+          "kind": "LIST",
+          "complete": true
+        },
+        "expected": {
+          "code": "EMPTY_OR_ABSENT",
+          "expose": true
+        },
+        "actual": {
+          "code": "EMPTY_OR_ABSENT",
+          "expose": true
+        },
+        "pass": true,
+        "negative": {
+          "code": "EMPTY_OR_ABSENT",
+          "expose": true
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K06:4",
+        "gap": "K06",
+        "source_case": "일부만 확인",
+        "input": {
+          "authorized": true,
+          "read": "PARTIAL",
+          "kind": "LIST",
+          "complete": true
+        },
+        "expected": {
+          "code": "PARTIAL",
+          "expose": true
+        },
+        "actual": {
+          "code": "PARTIAL",
+          "expose": true
+        },
+        "pass": true,
+        "negative": {
+          "code": "PARTIAL",
+          "expose": true
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K06:5",
+        "gap": "K06",
+        "source_case": "조회 실패/불명",
+        "input": {
+          "authorized": true,
+          "read": "UNKNOWN",
+          "kind": "LIST",
+          "complete": true
+        },
+        "expected": {
+          "code": "UNKNOWN",
+          "expose": false
+        },
+        "actual": {
+          "code": "UNKNOWN",
+          "expose": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "EMPTY_OR_ABSENT",
+          "expose": false
+        },
+        "negative_detected": true
+      },
+      {
+        "id": "K06:6",
+        "gap": "K06",
+        "source_case": "권한 없음",
+        "input": {
+          "authorized": false,
+          "read": "OK",
+          "kind": "LIST",
+          "complete": true
+        },
+        "expected": {
+          "code": "DENIED",
+          "expose": false
+        },
+        "actual": {
+          "code": "DENIED",
+          "expose": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "DENIED",
+          "expose": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K07:1",
+        "gap": "K07",
+        "source_case": "적용 최초 이용 조건 동의 확인 또는 조건 불필요 확인",
+        "input": {
+          "kind": "ONBOARD",
+          "consent": "APPROVE",
+          "externalOnly": false
+        },
+        "expected": {
+          "code": "EVALUATE_CREATE",
+          "create": false
+        },
+        "actual": {
+          "code": "EVALUATE_CREATE",
+          "create": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "EVALUATE_CREATE",
+          "create": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K07:2",
+        "gap": "K07",
+        "source_case": "최초 이용 거절/미결/불명",
+        "input": {
+          "kind": "ONBOARD",
+          "consent": "UNKNOWN",
+          "externalOnly": false
+        },
+        "expected": {
+          "code": "WAIT_OR_DENY",
+          "create": false
+        },
+        "actual": {
+          "code": "WAIT_OR_DENY",
+          "create": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "WAIT_OR_DENY",
+          "create": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K07:3",
+        "gap": "K07",
+        "source_case": "외부 보존 승인만 존재",
+        "input": {
+          "kind": "ONBOARD",
+          "consent": "UNKNOWN",
+          "externalOnly": true
+        },
+        "expected": {
+          "code": "NOT_ONBOARDING_DECISION",
+          "create": false
+        },
+        "actual": {
+          "code": "NOT_ONBOARDING_DECISION",
+          "create": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "EVALUATE_CREATE",
+          "create": true
+        },
+        "negative_detected": true
+      },
+      {
+        "id": "K07:4",
+        "gap": "K07",
+        "source_case": "현재 접근 검증",
+        "input": {
+          "kind": "ACCESS",
+          "consent": "APPROVE",
+          "externalOnly": false
+        },
+        "expected": {
+          "code": "ACCESS_EVALUATION",
+          "newDecision": false
+        },
+        "actual": {
+          "code": "ACCESS_EVALUATION",
+          "newDecision": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "ACCESS_EVALUATION",
+          "newDecision": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K07:5",
+        "gap": "K07",
+        "source_case": "기존 권한 철회",
+        "input": {
+          "kind": "REVOKE",
+          "consent": "APPROVE",
+          "externalOnly": false
+        },
+        "expected": {
+          "code": "GRANT_ENDED",
+          "pastDecision": "APPROVE"
+        },
+        "actual": {
+          "code": "GRANT_ENDED",
+          "pastDecision": "APPROVE"
+        },
+        "pass": true,
+        "negative": {
+          "code": "GRANT_ENDED",
+          "pastDecision": "APPROVE"
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K08:1",
+        "gap": "K08",
+        "source_case": "정확 확인 효과 및 반영 조건 충족",
+        "input": {
+          "verdictCommit": true,
+          "validated": 2,
+          "proposed": 2,
+          "reflection": "OK"
+        },
+        "expected": {
+          "code": "VERDICT_AND_REFLECT",
+          "apply": true,
+          "fields": 2,
+          "keepVerdict": true
+        },
+        "actual": {
+          "code": "VERDICT_AND_REFLECT",
+          "apply": true,
+          "fields": 2,
+          "keepVerdict": true,
+          "retryExternal": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "VERDICT_AND_REFLECT",
+          "apply": true,
+          "fields": 2,
+          "keepVerdict": true,
+          "retryExternal": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K08:2",
+        "gap": "K08",
+        "source_case": "근거 불명으로 강등",
+        "input": {
+          "verdictCommit": true,
+          "validated": 0,
+          "proposed": 2,
+          "reflection": "OK"
+        },
+        "expected": {
+          "code": "UNKNOWN_NO_APPLY",
+          "apply": false,
+          "retryExternal": false
+        },
+        "actual": {
+          "code": "UNKNOWN_NO_APPLY",
+          "apply": false,
+          "retryExternal": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "UNKNOWN_NO_APPLY",
+          "apply": true,
+          "retryExternal": false
+        },
+        "negative_detected": true
+      },
+      {
+        "id": "K08:3",
+        "gap": "K08",
+        "source_case": "일부 효과만 확인",
+        "input": {
+          "verdictCommit": true,
+          "validated": 1,
+          "proposed": 2,
+          "reflection": "OK"
+        },
+        "expected": {
+          "code": "PARTIAL_REFLECT",
+          "apply": true,
+          "fields": 1
+        },
+        "actual": {
+          "code": "PARTIAL_REFLECT",
+          "apply": true,
+          "fields": 1,
+          "keepVerdict": true,
+          "retryExternal": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "PARTIAL_REFLECT",
+          "apply": true,
+          "fields": 1,
+          "keepVerdict": true,
+          "retryExternal": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K08:4",
+        "gap": "K08",
+        "source_case": "확인 판정 후 반영 충돌/실패",
+        "input": {
+          "verdictCommit": true,
+          "validated": 2,
+          "proposed": 2,
+          "reflection": "FAILED"
+        },
+        "expected": {
+          "code": "CONFIRMED_REFLECTION_FAILED",
+          "apply": false,
+          "keepVerdict": true,
+          "retryExternal": false
+        },
+        "actual": {
+          "code": "CONFIRMED_REFLECTION_FAILED",
+          "apply": false,
+          "keepVerdict": true,
+          "retryExternal": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "CONFIRMED_REFLECTION_FAILED",
+          "apply": false,
+          "keepVerdict": true,
+          "retryExternal": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K08:5",
+        "gap": "K08",
+        "source_case": "판정 commit 자체 실패/불명",
+        "input": {
+          "verdictCommit": false,
+          "validated": 2,
+          "proposed": 2,
+          "reflection": "OK"
+        },
+        "expected": {
+          "code": "JUDGMENT_UNCONFIRMED",
+          "apply": false,
+          "retryExternal": false
+        },
+        "actual": {
+          "code": "JUDGMENT_UNCONFIRMED",
+          "apply": false,
+          "retryExternal": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "JUDGMENT_UNCONFIRMED",
+          "apply": false,
+          "retryExternal": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K09:1",
+        "gap": "K09",
+        "source_case": "정확 논리 종료 조건 충족",
+        "input": {
+          "action": "RETIRE",
+          "policy": "KNOWN",
+          "retentionElapsed": true,
+          "allowed": true,
+          "noNewRefs": true,
+          "protectedRef": false,
+          "openEffect": false,
+          "canRetire": true
+        },
+        "expected": {
+          "code": "RETIRED",
+          "purge": false
+        },
+        "actual": {
+          "code": "RETIRED",
+          "purge": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "RETIRED",
+          "purge": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K09:2",
+        "gap": "K09",
+        "source_case": "적용 기한·권한·참조 없음·새 참조 차단 확인",
+        "input": {
+          "action": "PURGE",
+          "policy": "KNOWN",
+          "retentionElapsed": true,
+          "allowed": true,
+          "noNewRefs": true,
+          "protectedRef": false,
+          "openEffect": false
+        },
+        "expected": {
+          "code": "PURGE_ELIGIBLE",
+          "purge": false
+        },
+        "actual": {
+          "code": "PURGE_ELIGIBLE",
+          "purge": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "PURGE_ELIGIBLE",
+          "purge": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K09:3",
+        "gap": "K09",
+        "source_case": "보호 참조/열린 효과 존재",
+        "input": {
+          "action": "PURGE",
+          "policy": "KNOWN",
+          "retentionElapsed": true,
+          "allowed": true,
+          "noNewRefs": true,
+          "protectedRef": false,
+          "openEffect": true
+        },
+        "expected": {
+          "code": "PRESERVE_REQUIRED",
+          "purge": false
+        },
+        "actual": {
+          "code": "PRESERVE_REQUIRED",
+          "purge": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "PURGE_ELIGIBLE",
+          "purge": true
+        },
+        "negative_detected": true
+      },
+      {
+        "id": "K09:4",
+        "gap": "K09",
+        "source_case": "영향/기한/참조/폐기 결과 불명",
+        "input": {
+          "action": "PURGE",
+          "policy": "UNKNOWN",
+          "retentionElapsed": true,
+          "allowed": true,
+          "noNewRefs": true,
+          "protectedRef": false,
+          "openEffect": false
+        },
+        "expected": {
+          "code": "CLEANUP_UNKNOWN",
+          "purge": false
+        },
+        "actual": {
+          "code": "CLEANUP_UNKNOWN",
+          "purge": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "CLEANUP_UNKNOWN",
+          "purge": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K09:5",
+        "gap": "K09",
+        "source_case": "일반 업무 종료, 승인 보존본 유효",
+        "input": {
+          "action": "END_JOB",
+          "policy": "KNOWN",
+          "retentionElapsed": true,
+          "allowed": true,
+          "noNewRefs": true,
+          "protectedRef": false,
+          "openEffect": false,
+          "approvedAuth": true
+        },
+        "expected": {
+          "code": "KEEP_APPROVED_AUTH",
+          "purge": false
+        },
+        "actual": {
+          "code": "KEEP_APPROVED_AUTH",
+          "purge": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "KEEP_APPROVED_AUTH",
+          "purge": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K10:1",
+        "gap": "K10",
+        "source_case": "표현·권리·기준 유효, 일부 내용 누락 DRAFT",
+        "input": {
+          "mode": "DRAFT",
+          "representation": true,
+          "rights": true,
+          "basis": true,
+          "required": false,
+          "policy": "KNOWN",
+          "latest": true,
+          "profileValid": true,
+          "support": "ACTIVE"
+        },
+        "expected": {
+          "code": "DRAFT_OK",
+          "externalWrite": false
+        },
+        "actual": {
+          "code": "DRAFT_OK",
+          "externalWrite": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "DRAFT_OK",
+          "externalWrite": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K10:2",
+        "gap": "K10",
+        "source_case": "LATEST 적용 필수/의미 검사 충족",
+        "input": {
+          "mode": "LATEST",
+          "representation": true,
+          "rights": true,
+          "basis": true,
+          "required": true,
+          "policy": "KNOWN",
+          "latest": true,
+          "profileValid": true,
+          "support": "ACTIVE"
+        },
+        "expected": {
+          "code": "LATEST_OK",
+          "externalWrite": false
+        },
+        "actual": {
+          "code": "LATEST_OK",
+          "externalWrite": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "LATEST_OK",
+          "externalWrite": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K10:3",
+        "gap": "K10",
+        "source_case": "LATEST 적용 필수값 누락/위반",
+        "input": {
+          "mode": "LATEST",
+          "representation": true,
+          "rights": true,
+          "basis": true,
+          "required": false,
+          "policy": "KNOWN",
+          "latest": true,
+          "profileValid": true,
+          "support": "ACTIVE"
+        },
+        "expected": {
+          "code": "LATEST_BLOCKED",
+          "externalWrite": false
+        },
+        "actual": {
+          "code": "LATEST_BLOCKED",
+          "externalWrite": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "LATEST_OK",
+          "externalWrite": false
+        },
+        "negative_detected": true
+      },
+      {
+        "id": "K10:4",
+        "gap": "K10",
+        "source_case": "적용 확정 정책/제약 불명",
+        "input": {
+          "mode": "LATEST",
+          "representation": true,
+          "rights": true,
+          "basis": true,
+          "required": true,
+          "policy": "UNKNOWN",
+          "latest": true,
+          "profileValid": true,
+          "support": "ACTIVE"
+        },
+        "expected": {
+          "code": "VALIDATION_UNKNOWN",
+          "externalWrite": false
+        },
+        "actual": {
+          "code": "VALIDATION_UNKNOWN",
+          "externalWrite": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "VALIDATION_UNKNOWN",
+          "externalWrite": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K10:5",
+        "gap": "K10",
+        "source_case": "LATEST 유효, 프로필 조건 미충족/미확인/HOLD",
+        "input": {
+          "mode": "PREP",
+          "representation": true,
+          "rights": true,
+          "basis": true,
+          "required": true,
+          "policy": "KNOWN",
+          "latest": true,
+          "profileValid": true,
+          "support": "HOLD"
+        },
+        "expected": {
+          "code": "PREP_BLOCKED_OR_HOLD",
+          "externalWrite": false
+        },
+        "actual": {
+          "code": "PREP_BLOCKED_OR_HOLD",
+          "externalWrite": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "PREP_BLOCKED_OR_HOLD",
+          "externalWrite": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K10:6",
+        "gap": "K10",
+        "source_case": "정확 프로필 지원 및 필요 조건 충족",
+        "input": {
+          "mode": "PREP",
+          "representation": true,
+          "rights": true,
+          "basis": true,
+          "required": true,
+          "policy": "KNOWN",
+          "latest": true,
+          "profileValid": true,
+          "support": "ACTIVE"
+        },
+        "expected": {
+          "code": "PREPARED",
+          "externalWrite": false
+        },
+        "actual": {
+          "code": "PREPARED",
+          "externalWrite": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "PREPARED",
+          "externalWrite": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K11:1",
+        "gap": "K11",
+        "source_case": "현재 정확 조회 요청 및 확인된 사실",
+        "input": {
+          "mode": "CURRENT",
+          "current": true,
+          "causal": true,
+          "noopAllowed": false
+        },
+        "expected": {
+          "code": "CURRENT_FACT",
+          "past": "UNCHANGED",
+          "newEntry": false
+        },
+        "actual": {
+          "code": "CURRENT_FACT",
+          "past": "UNCHANGED",
+          "newEntry": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "CURRENT_FACT",
+          "past": "UNCHANGED",
+          "newEntry": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K11:2",
+        "gap": "K11",
+        "source_case": "과거 정확 시도 및 인과 확인",
+        "input": {
+          "mode": "PAST",
+          "current": true,
+          "causal": true,
+          "noopAllowed": false
+        },
+        "expected": {
+          "code": "EFFECT_CONFIRMED",
+          "newEntry": false
+        },
+        "actual": {
+          "code": "EFFECT_CONFIRMED",
+          "newEntry": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "EFFECT_CONFIRMED",
+          "newEntry": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K11:3",
+        "gap": "K11",
+        "source_case": "현재 상태 일치, 과거 인과 없음",
+        "input": {
+          "mode": "PAST",
+          "current": true,
+          "causal": false,
+          "noopAllowed": false
+        },
+        "expected": {
+          "code": "EFFECT_UNKNOWN",
+          "newEntry": false
+        },
+        "actual": {
+          "code": "EFFECT_UNKNOWN",
+          "newEntry": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "EFFECT_CONFIRMED",
+          "newEntry": false
+        },
+        "negative_detected": true
+      },
+      {
+        "id": "K11:4",
+        "gap": "K11",
+        "source_case": "새 요청의 목표 상태 충족 및 no-op 의미 지원 확인",
+        "input": {
+          "mode": "NEW",
+          "current": true,
+          "causal": true,
+          "noopAllowed": true
+        },
+        "expected": {
+          "code": "SATISFIED_NO_WRITE",
+          "newEntry": false
+        },
+        "actual": {
+          "code": "SATISFIED_NO_WRITE",
+          "newEntry": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "SATISFIED_NO_WRITE",
+          "newEntry": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K11:5",
+        "gap": "K11",
+        "source_case": "상태 일치하나 no-op 지원 불명",
+        "input": {
+          "mode": "NEW",
+          "current": true,
+          "causal": true,
+          "noopAllowed": false
+        },
+        "expected": {
+          "code": "NO_OP_UNRESOLVED",
+          "newEntry": false
+        },
+        "actual": {
+          "code": "NO_OP_UNRESOLVED",
+          "newEntry": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "NO_OP_UNRESOLVED",
+          "newEntry": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K12:1",
+        "gap": "K12",
+        "source_case": "정상 단순 조회/내부 변경 조건 충족",
+        "input": {
+          "support": "ACTIVE",
+          "auth": "VALID",
+          "conflict": false,
+          "userPending": false,
+          "resultPending": false,
+          "allConditions": true,
+          "simple": true,
+          "independent": false
+        },
+        "expected": {
+          "code": "DISPATCH_AND_DELIVER",
+          "dispatch": true,
+          "durableWork": false
+        },
+        "actual": {
+          "code": "DISPATCH_AND_DELIVER",
+          "dispatch": true,
+          "durableWork": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "LIMITED",
+          "dispatch": false
+        },
+        "negative_detected": true
+      },
+      {
+        "id": "K12:2",
+        "gap": "K12",
+        "source_case": "외부 목표의 실제 조건/지원/제어 확인",
+        "input": {
+          "support": "ACTIVE",
+          "auth": "VALID",
+          "conflict": false,
+          "userPending": false,
+          "resultPending": false,
+          "allConditions": true,
+          "simple": false,
+          "independent": false
+        },
+        "expected": {
+          "code": "DISPATCH",
+          "dispatch": true
+        },
+        "actual": {
+          "code": "DISPATCH",
+          "dispatch": true
+        },
+        "pass": true,
+        "negative": {
+          "code": "LIMITED",
+          "dispatch": false
+        },
+        "negative_detected": true
+      },
+      {
+        "id": "K12:3",
+        "gap": "K12",
+        "source_case": "사용자 인증/결정 미완료",
+        "input": {
+          "support": "ACTIVE",
+          "auth": "VALID",
+          "conflict": false,
+          "userPending": true,
+          "resultPending": false,
+          "allConditions": true,
+          "simple": false,
+          "independent": false
+        },
+        "expected": {
+          "code": "WAIT_USER",
+          "dispatch": false
+        },
+        "actual": {
+          "code": "WAIT_USER",
+          "dispatch": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "WAIT_USER",
+          "dispatch": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K12:4",
+        "gap": "K12",
+        "source_case": "하위 결과 미확인",
+        "input": {
+          "support": "ACTIVE",
+          "auth": "VALID",
+          "conflict": false,
+          "userPending": false,
+          "resultPending": true,
+          "allConditions": true,
+          "simple": false,
+          "independent": false
+        },
+        "expected": {
+          "code": "WAIT_RESULT_OR_UNKNOWN",
+          "dispatch": false
+        },
+        "actual": {
+          "code": "WAIT_RESULT_OR_UNKNOWN",
+          "dispatch": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "WAIT_RESULT_OR_UNKNOWN",
+          "dispatch": false
+        },
+        "negative_detected": false
+      },
+      {
+        "id": "K12:5",
+        "gap": "K12",
+        "source_case": "정확 독립 목표 조건 충족, 다른 목표 불명",
+        "input": {
+          "support": "ACTIVE",
+          "auth": "VALID",
+          "conflict": false,
+          "userPending": false,
+          "resultPending": false,
+          "allConditions": true,
+          "simple": false,
+          "independent": true
+        },
+        "expected": {
+          "code": "DISPATCH_INDEPENDENT",
+          "dispatch": true
+        },
+        "actual": {
+          "code": "DISPATCH_INDEPENDENT",
+          "dispatch": true
+        },
+        "pass": true,
+        "negative": {
+          "code": "LIMITED",
+          "dispatch": false
+        },
+        "negative_detected": true
+      },
+      {
+        "id": "K12:6",
+        "gap": "K12",
+        "source_case": "미지원/HOLD/권한 차단",
+        "input": {
+          "support": "HOLD",
+          "auth": "VALID",
+          "conflict": false,
+          "userPending": false,
+          "resultPending": false,
+          "allConditions": true,
+          "simple": false,
+          "independent": false
+        },
+        "expected": {
+          "code": "LIMITED",
+          "dispatch": false
+        },
+        "actual": {
+          "code": "LIMITED",
+          "dispatch": false
+        },
+        "pass": true,
+        "negative": {
+          "code": "LIMITED",
+          "dispatch": false
+        },
+        "negative_detected": false
+      }
+    ],
+    "extra_fixtures": [
+      {
+        "id": "X01",
+        "gap": "K01",
+        "input": {
+          "identity": true,
+          "relationScope": true,
+          "active": false,
+          "relationCompatible": true,
+          "basis": true,
+          "commit": "COMMITTED",
+          "contentConfirmed": true
+        },
+        "expected": {
+          "code": "REFLECTION_BLOCKED",
+          "link": false,
+          "apply": false,
+          "keepVerdict": true
+        },
+        "actual": {
+          "code": "REFLECTION_BLOCKED",
+          "link": false,
+          "apply": false,
+          "keepVerdict": true
+        },
+        "pass": true
+      },
+      {
+        "id": "X02",
+        "gap": "K01",
+        "input": {
+          "identity": false,
+          "relationScope": true,
+          "active": true,
+          "relationCompatible": true,
+          "basis": true,
+          "commit": "COMMITTED",
+          "contentConfirmed": true
+        },
+        "expected": {
+          "code": "REFLECTION_BLOCKED",
+          "link": false,
+          "apply": false
+        },
+        "actual": {
+          "code": "REFLECTION_BLOCKED",
+          "link": false,
+          "apply": false,
+          "keepVerdict": true
+        },
+        "pass": true
+      },
+      {
+        "id": "X03",
+        "gap": "K02",
+        "input": {
+          "active": true,
+          "sameRelation": false,
+          "confirmed": true,
+          "previous": true,
+          "order": "NEWER",
+          "sameFact": false
+        },
+        "expected": {
+          "code": "REFLECTION_BLOCKED",
+          "apply": false
+        },
+        "actual": {
+          "code": "REFLECTION_BLOCKED",
+          "apply": false,
+          "keepVerdict": true
+        },
+        "pass": true
+      },
+      {
+        "id": "X04",
+        "gap": "K02",
+        "input": {
+          "active": true,
+          "sameRelation": true,
+          "confirmed": true,
+          "previous": true,
+          "order": "SAME",
+          "sameFact": false
+        },
+        "expected": {
+          "code": "REFLECTION_UNCERTAIN",
+          "apply": false
+        },
+        "actual": {
+          "code": "REFLECTION_UNCERTAIN",
+          "apply": false,
+          "keepVerdict": true
+        },
+        "pass": true
+      },
+      {
+        "id": "X05",
+        "gap": "K03",
+        "input": {
+          "command": "SAME",
+          "overlap": "UNKNOWN",
+          "prior": "UNKNOWN",
+          "kind": "UPDATE",
+          "sameCreation": false,
+          "legitimateNew": true,
+          "currentKnown": true
+        },
+        "expected": {
+          "code": "EXISTING",
+          "newEntry": false
+        },
+        "actual": {
+          "code": "EXISTING",
+          "newEntry": false
+        },
+        "pass": true
+      },
+      {
+        "id": "X06",
+        "gap": "K03",
+        "input": {
+          "command": "NEW",
+          "overlap": "YES",
+          "prior": "RUNNING",
+          "kind": "UPDATE",
+          "sameCreation": false,
+          "legitimateNew": true,
+          "currentKnown": true
+        },
+        "expected": {
+          "code": "EFFECT_BLOCKED",
+          "newEntry": false
+        },
+        "actual": {
+          "code": "EFFECT_BLOCKED",
+          "newEntry": false
+        },
+        "pass": true
+      },
+      {
+        "id": "X07",
+        "gap": "K03",
+        "input": {
+          "command": "NEW",
+          "overlap": "YES",
+          "prior": "CONFIRMED",
+          "kind": "UPDATE",
+          "sameCreation": false,
+          "legitimateNew": true,
+          "currentKnown": false
+        },
+        "expected": {
+          "code": "EFFECT_UNCERTAIN",
+          "newEntry": false
+        },
+        "actual": {
+          "code": "EFFECT_UNCERTAIN",
+          "newEntry": false
+        },
+        "pass": true
+      },
+      {
+        "id": "X08",
+        "gap": "K04",
+        "input": {
+          "authority": "VALID",
+          "connected": true,
+          "fence": false,
+          "otherGuards": true,
+          "entered": false,
+          "notice": "CONFIRMED"
+        },
+        "expected": {
+          "code": "BLOCK_UNCERTAIN",
+          "entry": false
+        },
+        "actual": {
+          "code": "BLOCK_UNCERTAIN",
+          "entry": false,
+          "keepPossible": false
+        },
+        "pass": true
+      },
+      {
+        "id": "X09",
+        "gap": "K04",
+        "input": {
+          "authority": "REVOKED",
+          "connected": false,
+          "fence": true,
+          "otherGuards": true,
+          "entered": true,
+          "notice": "UNCONFIRMED"
+        },
+        "expected": {
+          "code": "BLOCK_FURTHER",
+          "entry": false,
+          "keepPossible": true
+        },
+        "actual": {
+          "code": "BLOCK_FURTHER",
+          "entry": false,
+          "keepPossible": true
+        },
+        "pass": true
+      },
+      {
+        "id": "X10",
+        "gap": "K05",
+        "input": {
+          "kind": "EXTERNAL",
+          "control": false,
+          "crash": true
+        },
+        "expected": {
+          "code": "BLOCK",
+          "retry": false
+        },
+        "actual": {
+          "code": "BLOCK",
+          "retry": false
+        },
+        "pass": true
+      },
+      {
+        "id": "X11",
+        "gap": "K06",
+        "input": {
+          "authorized": false,
+          "read": "ABSENT",
+          "kind": "LIST",
+          "complete": true
+        },
+        "expected": {
+          "code": "DENIED",
+          "expose": false
+        },
+        "actual": {
+          "code": "DENIED",
+          "expose": false
+        },
+        "pass": true
+      },
+      {
+        "id": "X12",
+        "gap": "K06",
+        "input": {
+          "authorized": true,
+          "read": "ABSENT",
+          "kind": "LIST",
+          "complete": false
+        },
+        "expected": {
+          "code": "UNKNOWN",
+          "expose": false
+        },
+        "actual": {
+          "code": "UNKNOWN",
+          "expose": false
+        },
+        "pass": true
+      },
+      {
+        "id": "X13",
+        "gap": "K07",
+        "input": {
+          "kind": "ONBOARD",
+          "consent": "NOT_REQUIRED_CONFIRMED",
+          "externalOnly": false
+        },
+        "expected": {
+          "code": "EVALUATE_CREATE",
+          "create": false
+        },
+        "actual": {
+          "code": "EVALUATE_CREATE",
+          "create": false
+        },
+        "pass": true
+      },
+      {
+        "id": "X14",
+        "gap": "K08",
+        "input": {
+          "verdictCommit": false,
+          "validated": 2,
+          "proposed": 2,
+          "reflection": "FAILED"
+        },
+        "expected": {
+          "code": "JUDGMENT_UNCONFIRMED",
+          "apply": false,
+          "retryExternal": false
+        },
+        "actual": {
+          "code": "JUDGMENT_UNCONFIRMED",
+          "apply": false,
+          "retryExternal": false
+        },
+        "pass": true
+      },
+      {
+        "id": "X15",
+        "gap": "K09",
+        "input": {
+          "action": "PURGE",
+          "policy": "KNOWN",
+          "retentionElapsed": true,
+          "allowed": true,
+          "noNewRefs": true,
+          "protectedRef": false,
+          "openEffect": true
+        },
+        "expected": {
+          "code": "PRESERVE_REQUIRED",
+          "purge": false
+        },
+        "actual": {
+          "code": "PRESERVE_REQUIRED",
+          "purge": false
+        },
+        "pass": true
+      },
+      {
+        "id": "X16",
+        "gap": "K10",
+        "input": {
+          "mode": "DRAFT",
+          "representation": false,
+          "rights": true,
+          "basis": true,
+          "required": false,
+          "policy": "KNOWN",
+          "latest": true,
+          "profileValid": true,
+          "support": "ACTIVE"
+        },
+        "expected": {
+          "code": "DRAFT_BLOCKED",
+          "externalWrite": false
+        },
+        "actual": {
+          "code": "DRAFT_BLOCKED",
+          "externalWrite": false
+        },
+        "pass": true
+      },
+      {
+        "id": "X17",
+        "gap": "K10",
+        "input": {
+          "mode": "PREP",
+          "representation": true,
+          "rights": true,
+          "basis": true,
+          "required": true,
+          "policy": "KNOWN",
+          "latest": true,
+          "profileValid": false,
+          "support": "ACTIVE"
+        },
+        "expected": {
+          "code": "PREP_BLOCKED_OR_HOLD",
+          "externalWrite": false
+        },
+        "actual": {
+          "code": "PREP_BLOCKED_OR_HOLD",
+          "externalWrite": false
+        },
+        "pass": true
+      },
+      {
+        "id": "X18",
+        "gap": "K11",
+        "input": {
+          "mode": "PAST",
+          "current": true,
+          "causal": false,
+          "noopAllowed": true
+        },
+        "expected": {
+          "code": "EFFECT_UNKNOWN",
+          "newEntry": false
+        },
+        "actual": {
+          "code": "EFFECT_UNKNOWN",
+          "newEntry": false
+        },
+        "pass": true
+      },
+      {
+        "id": "X19",
+        "gap": "K12",
+        "input": {
+          "support": "ACTIVE",
+          "auth": "REVOKED",
+          "conflict": false,
+          "userPending": false,
+          "resultPending": false,
+          "allConditions": true,
+          "simple": true,
+          "independent": false
+        },
+        "expected": {
+          "code": "LIMITED",
+          "dispatch": false
+        },
+        "actual": {
+          "code": "LIMITED",
+          "dispatch": false
+        },
+        "pass": true
+      },
+      {
+        "id": "X20",
+        "gap": "K12",
+        "input": {
+          "support": "ACTIVE",
+          "auth": "VALID",
+          "conflict": true,
+          "userPending": false,
+          "resultPending": false,
+          "allConditions": true,
+          "simple": false,
+          "independent": true
+        },
+        "expected": {
+          "code": "LIMITED",
+          "dispatch": false
+        },
+        "actual": {
+          "code": "LIMITED",
+          "dispatch": false
+        },
+        "pass": true
+      },
+      {
+        "id": "X21",
+        "gap": "K12",
+        "input": {
+          "support": "ACTIVE",
+          "auth": "VALID",
+          "conflict": false,
+          "userPending": false,
+          "resultPending": false,
+          "allConditions": false,
+          "simple": true,
+          "independent": false
+        },
+        "expected": {
+          "code": "LIMITED",
+          "dispatch": false
+        },
+        "actual": {
+          "code": "LIMITED",
+          "dispatch": false
+        },
+        "pass": true
+      },
+      {
+        "id": "X22",
+        "gap": "K12",
+        "input": {
+          "support": "HOLD",
+          "auth": "VALID",
+          "conflict": false,
+          "userPending": true,
+          "resultPending": false,
+          "allConditions": true,
+          "simple": true,
+          "independent": false
+        },
+        "expected": {
+          "code": "LIMITED",
+          "dispatch": false
+        },
+        "actual": {
+          "code": "LIMITED",
+          "dispatch": false
+        },
+        "pass": true
+      }
+    ],
+    "counts": {
+      "alternative_fixtures": 65,
+      "alternative_pass": 65,
+      "mixed_guard_fixtures": 22,
+      "mixed_guard_pass": 22,
+      "negative_control_detected": 15,
+      "gap_negative_coverage": 12
+    },
+    "coverage": true,
+    "limits": [
+      "K01 uses assumed exact identity, relation permission and atomic commit. UNKNOWN returns unknown link/apply, not false.",
+      "K02 causal order assumed available; timestamps alone not proof.",
+      "K03 new/independent only means evaluate, not execute; K12 actual dispatch assumes complete conditions.",
+      "K04 fence and revocation linearization are assumed. Can't prove network partition safety.",
+      "K05 actual DB and external I/O not atomic; recovery/receipt facts assumed.",
+      "K06 fixture represents scope completeness and authorization; pagination not tested.",
+      "K07 onboarding policy applicability unresolved.",
+      "K08 durable verdict assumed before apply in model (conservative candidate, no implementation decision).",
+      "K09 purge eligible is not proof of purge; actual retention/rights policy unresolved.",
+      "K10 field predicates abstract; not a seven-platform validation test.",
+      "K11 no-op semantics assumed explicitly supported.",
+      "K12 positive cases reject blanket-block mutant but no general liveness/fairness proof."
+    ]
+  },
+  "notes": "All outputs are reference model meanings, not new public enum or API. Prior G01~15 actual implementation defects not reproduced. No team/DB/API/code/main changes."
+}
