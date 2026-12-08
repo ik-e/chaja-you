@@ -1,32 +1,103 @@
-# 찾아you · AI 보안 가드레일 설계 — 보완 후보
+# AI 보안 가드레일 설계 문서
 
-> DLV-08 · 2026-12-08 기준 / 12-09 제출 준비 · **팀장 검토용 개정 후보. 승인·공식 제출·배포 아님.**
-> 설계 방향 1db8af53 / 구현 후보 153db7c1 / 기존 제출 기준 RB-03. 서로 다른 기준의 검증 결과를 합산하지 않는다.
+찾아you · 2026.12.08
 
-## 1. 보호 경계
+## 1. 위협 분석
 
-| 위험 | 설계 통제 | 검증 대상 |
+| 위협 | 발생 경로 | 통제 |
 | --- | --- | --- |
-| 타 사용자 데이터 접근 | 서비스 인증·owner 확인, 비노출 | 두 계정 교차 접근 |
-| 모델 프롬프트 인젝션 | 원문은 데이터; 도구 권한은 시스템 코드 | 위험 지시·권한 확대 차단 |
-| 자격증명 및 세션 유출 | 직접 로그인, 별도 암호화 비밀 저장, 로그/UI 미노출 | 소유권·격리·실제 폐기 |
-| 잘못된 외부 계정/자료 | 정확 계정·권리·목표·승인 검증 | 오인·승인 변경·이미지 권리 |
-| 중복/불명 효과 | 단일 실행권·정확 독립 관측·재실행 차단 | 장애·경합·응답 유실 |
-| 만료/철회/경합 | 사용 차단과 실제 자원 폐기 구분, 검증된 갱신만 허용 | 복원 실패·철회/동시성 |
+| 프롬프트 인젝션 | 소개글·외부 페이지에 포함된 지시 | 비신뢰 데이터로 분리, 도구 권한 독립 검증 |
+| 권한 상승 | 타 사용자 레슨/연결 ID, 잘못된 승인 | 인증 주체·소유권·정확 승인 확인 |
+| 정보 유출 | 모델 입력·로그·Viewer·인증 상태 | 필요 최소 데이터, 비밀 격리, 로그·응답 차단 |
+| 잘못된 출력 | 가격·자료·플랫폼 제약 위반 | 원문·규칙·필수값 검사 |
+| 중복 외부 효과 | 동시 실행·응답 유실·승인 변경 | 정확 실행권, 독립 관측, 불명 효과 재실행 금지 |
 
-## 2. 외부 인증 경로의 우선순위
+## 2. 입력 · 프롬프트 정책
 
-서버 직접 인증 후 별도 동의에 의한 보존·재사용 신규 경로 우선. 기존 서버 임시 경로는 재사용 및 미보존 선택지. 로컬 실행/전달은 후순위. 별도 권한·지원·플랫폼 허용·안전 검증 및 실제 활성 승인 전 실제 사용 금지. 일반 DB settings에는 비밀 아닌 참조만. 저장소 종류/보존기간/키 관리 기술은 미선택.
+사용자 원문과 외부 페이지는 데이터로 취급한다. 시스템 정책·도구 권한을 변경하는 지시로 해석하지 않는다. 입력의 스키마·형식·필수값 및 정확 자료 권리를 검사한다. 모델 후보는 원문 값·출처와 대조하고 부족·충돌 시 사용자 확인으로 종료한다. 실제 모델의 인젝션 대응 강도 및 길이·토큰 제한은 후속 시험에서 검증한다.
 
-| 계약 | 입력 | 출력/조건 |
+## 3. 권한 · MCP 통제
+
+인증된 서비스 계정에서 소유권을 유도한다. 외부 접근·인증 보존·인증 전달·업무 변경의 권한은 독립적으로 확인한다. AI의 텍스트 출력은 권한이나 승인으로 인정하지 않는다. 현재 내부 어댑터와 서버 검증 경계를 사용하며 MCP 도입은 미확정이다.
+
+## 4. LLM · Tool 샌드박싱
+
+외부 브라우저는 사용자별 격리 환경에서 실행한다. 기존 서버 임시 인증 경로를 유지하고, 별도 동의를 받은 서버 인증 보존·복원 경로를 우선 개발한다. 일반 DB에는 비밀이 아닌 참조만 보존한다.
+
+| 단계 | 보호 규칙 |
+| --- | --- |
+| 보존 | 정확 현재 계정·동의·목적·만료 확인; 격리 암호화 저장; 확인 후 참조 공개 |
+| 복원 | 현재 권한·정확 저장 참조로 새 실행환경에서 복원; 계정·환경 재검증 |
+| 갱신 | 이전 정확 자원과 현재 권한 검사; 철회·만료 우선 |
+| 종료·철회 | 접근 즉시 차단, 관련 실행환경 정리; 실제 폐기 여부 별도 확인 |
+
+비밀번호·OTP를 별도 수집하지 않는다. 보존 저장소·키·기간 및 다중 사용자 격리의 운영 검증은 남아 있다.
+
+## 5. 출력 · 예외 처리
+
+| 문제 | 응답 및 행동 |
+| --- | --- |
+| 인증 없음·만료 | 인증 요구, 추가 실행 금지 |
+| 타 소유 대상 | 정보 비노출, 조회·실행 금지 |
+| 준비값 또는 승인 불일치 | 정확 문제 안내, 새 승인 필요 |
+| 외부 응답 불명 | 독립 조회 후 불명 유지; 추가 쓰기 금지 |
+| 비밀 노출 가능 | 비밀을 응답·로그에 포함하지 않음 |
+| 폐기 확인 실패 | 접근 차단과 폐기 미확인 구분 |
+
+공개 오류 코드는 API 계약의 확정 범위를 따른다.
+
+## 6. 보안 테스트 결과
+
+| 시험 | 실제 확인 | 상태 |
 | --- | --- | --- |
-| preserve | Exact current verified authenticated context + owned connection + accepted current RETAIN consent + purpose/expiry + reserved resource_ref; source temporary context remains available only within limited auth TTL | PreserveAuthEnd private PUBLISHED + exact nonsecret collection/resource ref, or NOT_WRITTEN/CLEANUP_REQUIRED/UNKNOWN |
-| restore | Exact owner/connection/current RETAIN and ACCESS authorization, resource ref, new execution purpose | Fresh verified short-lived access_ref or invalid/unknown; RestoreAuthEnd records only necessary fact |
-| refresh | Current verified actual account/context, same authorized resource identity/version and retention scope | New exact validated resource or unchanged prior ref; no late stale publish |
-| revoke_and_dispose | Exact owned connection/consent or account retirement scope and affected resources | Access block and actual deletion independently; PENDING/UNKNOWN unless exact evidence; no claim provider logout |
+| 변경된 값에 대한 기존 승인 | 이전 승인 409 STALE_REVISION, 동의 해제, 새 값 승인 후 단일 접수 | 통과(기존 제품) |
+| 명시적 합성 거절 | DB FAILED 및 결과 화면 VALIDATION_FAILED | 통과(기존 제품) |
+| 원격·플랫폼 권한 경계 | 독립 검증의 원격 37·크몽 64 단위/회귀 | 해당 시험 범위 통과 |
+| 새 저장 구조의 권한·경합 | 신규 DB28 기본 DDL/CRUD 시험과 별도 | 전체 미검증 |
+| 실제 모델 인젝션·비밀 노출 공격 | 원시 입력 및 공격별 결과 미확보 | 미확인 |
+| 인증 보존·복원·철회 경쟁 | 새 경로 구현 후 시험 | 미실행 |
 
-[보존·복원·철회·폐기 계약](https://github.com/ik-e/chaja-you/blob/1db8af5362d93ffe1ae5bd1828c4f4c40b90dc5e/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/retained-auth-contract-v01.json) 및 실제 인증/브라우저 수명 분리. 비밀번호·OTP를 별도 수집하지 않고, 승인된 최소 인증 상태만 격리 보존한다. 보존 승인과 외부 변경 승인 별개. 운영 보안 및 새 경로 실증은 아직 미완료. 12/18 결과 갱신 대상.
+기존 브라우저 승인·거절 사례는 모의 환경의 결과이며 실제 외부 계정의 보안성을 입증하지 않는다. 근거: [12/8 독립 검증 기록](https://github.com/ik-e/chaja-you/blob/57fc468aeeca2384f1357a79a3887d4f6fff22c8/docs/artifacts/evaluations/independent/IV-IMPLEMENTATION-20261207-CODEX-20261208-09DC8D6.json) · [기존 제품 PG14·브라우저 시험 기록](https://github.com/ik-e/chaja-you/blob/12d423734475747482a5d55a8ec683351489bce2/product/lesson-registration/evidence/R01-REDESIGN-IMPLEMENTATION-20261208-01.json).
 
-## 기준 및 증거
-- [통합 설계와 적용 경계](https://github.com/ik-e/chaja-you/blob/1db8af5362d93ffe1ae5bd1828c4f4c40b90dc5e/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/README.md) · [정책 v04](https://github.com/ik-e/chaja-you/blob/1db8af5362d93ffe1ae5bd1828c4f4c40b90dc5e/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/effective-policy-v04.json) · [구현 순서](https://github.com/ik-e/chaja-you/blob/1db8af5362d93ffe1ae5bd1828c4f4c40b90dc5e/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/implementation-order-v01.json)
-- [독립 구현 검증](https://github.com/ik-e/chaja-you/blob/57fc468aeeca2384f1357a79a3887d4f6fff22c8/docs/artifacts/evaluations/independent/IV-IMPLEMENTATION-20261207-CODEX-20261208-09DC8D6.json) (대상 09dc8d65), [보완 후보/미실행 기록](https://github.com/ik-e/chaja-you/blob/153db7c1e26e49228531491ad189c858dfbb1eb8/product/lesson-registration/evidence/R01-INTEGRATION-FIX-20261208-01.json) (153db7c1)
+## 7. 위험 분석 · 대응 규칙
+
+| 위험 | 차단 기준 | 검증 방법 |
+| --- | --- | --- |
+| 원문 위장 지시 | 모델 출력만으로 도구 실행 불가 | 공격 문장 삽입, 권한 확대 여부 확인 |
+| 타 계정 접근 | 현재 소유자 불일치 | 서로 다른 계정으로 조회·실행 시도 |
+| 승인 변경 | 준비값·대상·자료·권한 불일치 | 기존 승인 거부 및 추가 효과 0 확인 |
+| 인증 상태 유출 | 공개 응답·일반 DB·로그에 비밀 없음 | 저장·복원·로그와 접근 범위 검사 |
+| 복원·철회 경쟁 | 만료·철회 우선 | 동시 복원/갱신 및 삭제 시험 |
+| 불명 효과 | 정확 관측 불가 시 추가 쓰기 금지 | 응답 유실·재시작 주입 및 제출 수 대조 |
+
+## 8. 도구별 권한표
+
+| 도구 | 사용자 | AI | 서버·실행 코드 |
+| --- | --- | --- | --- |
+| 레슨 정보 입력·저장 | 본인 요청 | 후보 제시만 | 소유권 확인 후 저장 |
+| 정보 추출·검증 | 요청 | 허용 입력의 후보 생성 | 검사 및 결과 반환 |
+| 외부 인증 | 직접 인증·권한 결정 | 접근 금지 | 격리·권한 검증 |
+| 외부 변경 | 정확 승인 | 실행 금지 | 수락·실행권·현재 조건 확인 후 실행 |
+| 결과 조회 | 본인 요청 | 외부 효과 판정 권한 없음 | 독립 읽기·판정 |
+
+## 9. 위험 작업 실행 절차
+
+```mermaid
+flowchart TD
+ A[서비스 인증·소유권] --> B[플랫폼 지원·실행 허용]
+ B --> C[실제 외부 계정·접근권]
+ C --> D[정확 적용값·자료·사용자 승인]
+ D --> E[현재 조건 재검증·단일 실행권]
+ E --> F[격리 실행]
+ F --> G[독립 관측·판정]
+ A -. 실패 .-> X[차단·필요 행동 반환]
+ B -. 실패 .-> X
+ C -. 실패 .-> X
+ D -. 실패 .-> X
+ E -. 실패 .-> X
+ G -. 불명 .-> Y[추가 쓰기 금지]
+```
+
+인증 보존에 대한 동의와 외부 변경 승인은 별개다. 실제 플랫폼 사용은 지원·허용·안전 검증 전 활성화하지 않는다.
+
+참조: [인증 보존·복원·철회 계약](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/retained-auth-contract-v01.json) · [권한 및 효과 보호 정책](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/effective-policy-v04.json).
