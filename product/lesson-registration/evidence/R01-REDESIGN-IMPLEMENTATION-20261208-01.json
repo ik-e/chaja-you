@@ -746,6 +746,19 @@
       "scope": "Full existing PostgreSQL 14.25 regression on the demo-ready candidate after path setup and retained-auth facade assertion correction; supporting evidence only, not official acceptance.",
       "correction": "Initial full run exposed test-runner PYTHONPATH omission for test_lessons and stale test_host_services expected-call inventory. The lessons module passed 24/24 with corrected path; host services passed 11/11 after its assertion was updated; final full run passed all 20 modules.",
       "tests": 374
+    },
+    {
+      "candidate": "abc608729bb7a06431e4c509391007e1854c536e",
+      "commands": [
+        "uv run --locked --all-groups --python 3.12 python dev.py test r05-remote",
+        "PYTHONUTF8=1 uv run --locked --all-groups --python 3.12 python -m unittest discover -s tests/modules/web -v"
+      ],
+      "results": {
+        "r05-remote": "38/38 PASS",
+        "web": "19/19 PASS"
+      },
+      "observed": "A Playwright browser loaded the demo observer module and received actual JPEG frames from the backend RemoteRuntime browser over the new owner-scoped WebSocket. The backend then navigated its synthetic site to a new work page and the frontend canvas frame changed. Canvas clicks and keyboard input did not reach or mutate the backend browser audit, and observer disposal detached cleanly. The R03 resolver only returns the exact active owner-scoped PL01 MOCK work attempt; R05 verifies the attempt is bound to the same verified MOCK context. No screenshot persistence or new DB state was added.",
+      "scope": "R05 runtime and local frontend integration on isolated loopback NeutralSite with synthetic account; UI shell/JS regressions. Does not perform a real platform action or alter official product acceptance. The already-running user demo process was left untouched and needs restart to load the new routes."
     }
   ]
 }
