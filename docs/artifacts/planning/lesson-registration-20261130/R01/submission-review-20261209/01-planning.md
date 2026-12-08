@@ -35,6 +35,16 @@
 
 조사 대상: 크몽·탈잉·숨고·프람피·뮬·힙합플레이야·힙합LE. 첫 시연에서 숨고형은 후속으로 둔다. 조사·기능 지원·운영사 허용·실행 검증을 구별한다. 실제 자동 입력·계정 이용·자료 재사용 허용 확인 전에는 가상 데이터로 시험한다. 허용되지 않으면 초안·검수 지원으로 제한한다.
 
+| 조사한 업무 | 직접 기능 근거 확보 | 전체 조사 |
+| --- | ---: | ---: |
+| 등록 | 7 | 7 |
+| 갱신·수정 | 5 | 7 |
+| 삭제 | 4 | 7 |
+| 조회 | 7 | 7 |
+| 합계 | 23 | 28 |
+
+기존 조사에서 23개 업무의 화면·문서·사용자 보고 근거를 확인했다. 이는 대행 가능 업무 수가 아니다. 28개 업무 모두 대행/자동화 허용은 미확인으로 기록되어 있으며, 실제 효과도 이 조사에서 독립 검증하지 않았다. [7개 플랫폼 업무 근거](https://github.com/ik-e/chaja-you/blob/0e3439b453241360a8516194bb6888f1f00f8054/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w06-platform-work-evidence.json).
+
 ### 사용자 수용 기준과 기능 우선순위
 
 | 우선순위 | 범위 | 판정 |
@@ -71,7 +81,7 @@ flowchart LR
 
 AI는 자유형 정보의 구조화와 문안 후보 생성에 활용한다. 일반 코드는 원문 근거, 가격 단위, 필수값, 플랫폼 규칙과 권한을 검사한다. 부족한 정보와 승인 조건은 사용자에게 전달하고 해당 요청을 종료한다. 새로운 사용자 요청에서 현재 조건을 재검증한다.
 
-사용 기술: Python, FastAPI, PostgreSQL, Playwright, 웹 UI, JSON Schema, Git/GitHub, CI. OpenAI 정보 추출 실험 및 합성 보정 시험을 수행했다. Google SSO, 별도 인증 정보 보존·복원과 운영 배포는 개발 목표다.
+사용 기술: Python, FastAPI, PostgreSQL, Playwright, 웹 UI, JSON Schema, Git/GitHub, CI. OpenAI 정보 추출 실험 및 합성 보정 시험을 수행했다. Google SSO, 별도 인증 정보 보존·복원과 운영 배포는 개발 목표다. 차기 로컬 MOCK 프로토타입은 기존 정보 준비 경계를 재사용한 모의 모델과 OpenAI 호환 어댑터, 분리 동의를 받은 합성 인증 상태의 암호화 보존·복원, 새로운 격리 브라우저에서의 정확 승인 업무 실행을 목표로 한다. 실제 외부 API 호출·계정·운영 인증 보존과 추가 플랫폼 구현은 별도 승인·검증 범위다.
 
 ## 2. 기능 요구사항
 
@@ -129,10 +139,12 @@ AI는 자유형 정보의 구조화와 문안 후보 생성에 활용한다. 일
 | 사용성 | 전체 승인값·오류·다음 행동 및 접수/승인/공개 구별 |
 | 효율 | 동일 자료·동일 완료 조건에서 직접 작업 시간·개입·검수/재작업 비교 |
 
-기존 시간 절감 목표는 20~30분이며 실측하지 않았다. 직접 수행·범용 AI·찾아you를 같은 레슨 자료로 비교하고 심사 대기 시간은 분리한다. 건별/묶음 과금이나 구독은 수요와 모델·브라우저·운영 비용 검증 후 판단한다.
+3개 플랫폼 이용 시 사용자의 직접 작업 시간을 20~30분 이내로 줄이는 희망 목표가 제시되었으나 실측하지 않았다. 직접 수행·범용 AI·찾아you를 같은 레슨 자료로 비교하고 심사 대기 시간은 분리한다. 건별/묶음 과금이나 구독은 수요와 모델·브라우저·운영 비용 검증 후 판단한다.
 
 기존 제품의 PostgreSQL 14.25 시험 366/366과 승인 변경·모의 접수 및 명시적 거절 브라우저 시나리오 2/2를 확인했다. 별도 신규 DB28 DDL·제약·기본 CRUD 시험은 14/14다. Windows CRLF 환경의 정보 준비 모듈 시험은 58건 통과·4건 초기화 오류이며, 신규 API·DB 이관 및 전체 제품 수용 22건은 미실행이다. 승인된 전체 값의 지역·자료 표시 등 잔여 문제는 별도 확인이 필요하다.
 
 위험 및 대응: 플랫폼 정책 변화(허용 확인·초안 대체), 가격·자료 오류(결정적 검사), 인증 유출(격리·폐기), 결과 불명(독립 조회 및 재실행 금지), 통합 지연(검증된 경로 우선). 일정과 담당은 WBS 참조.
+
+기획 근거: [서비스 기획 및 사용자 조사 근거](https://github.com/ik-e/chaja-you/blob/0e3439b453241360a8516194bb6888f1f00f8054/docs/artifacts/planning/lesson-registration-20261123/proposal-v1.2.md) · [7개 플랫폼 업무 근거](https://github.com/ik-e/chaja-you/blob/0e3439b453241360a8516194bb6888f1f00f8054/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w06-platform-work-evidence.json) · [프로토타입 개발 계획](https://github.com/ik-e/chaja-you/blob/1baa5cb6cd77b7839730e89f5aaf524ec5acc5dc/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/prototype-implementation-plan-v01.json).
 
 근거: [독립 검증 결과](https://github.com/ik-e/chaja-you/blob/57fc468aeeca2384f1357a79a3887d4f6fff22c8/docs/artifacts/evaluations/independent/IV-IMPLEMENTATION-20261207-CODEX-20261208-09DC8D6.json) · [12/8 로컬 시험 결과](https://github.com/ik-e/chaja-you/blob/12d423734475747482a5d55a8ec683351489bce2/product/lesson-registration/evidence/R01-REDESIGN-IMPLEMENTATION-20261208-01.json).

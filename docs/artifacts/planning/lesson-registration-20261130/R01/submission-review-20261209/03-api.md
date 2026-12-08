@@ -25,13 +25,13 @@
 | --- | --- | --- | --- | --- | --- |
 | POST /v2/preparations | 준비 요청 및 결과 종료 | Q28 | 서비스 세션 | PrepareWireInput / — | 입력 후보·응답 미확정 |
 | POST /v2/preparations/{preparation_end_id}/reprepare | 후속 입력/새 준비 | Q29 | 서비스 세션 | ReprepareWireInput / — | 입력 후보·응답 미확정 |
-| POST /v2/external-auth | 임시 원격 auth 기존 OPEN/FINISH/REFRESH/CLOSE/STATUS 유지 | Q22, Q23, Q24, Q25 | 서비스 세션 | AuthActionWireInput / PublicAuthResponse | 입출력 후보 |
+| POST /v2/external-auth | 외부 인증 열기·완료·갱신·닫기·조회·복원 | Q22, Q23, Q24(의미 연계; 결정 DTO 미확정) | 서비스 세션 | AuthActionWireInput / PublicAuthResponse | 입출력 후보 |
 | POST /v2/preparations/{preparation_end_id}/acceptance | 정확 준비/승인+goal, 원자 수락/단일 수행권 | Q27, Q33, Q34, Q35 | 서비스 세션 | AcceptWireInput / PublicAcceptanceResponse | 입출력 후보 |
-| GET /v2/operations/{record_id} | work/record ref 기존 경로 유지 후보, 실제 실행 대기와 사용자 행동 필요 결과 구별. | Q36 | 서비스 세션 | PublicOperationQuery / — | 입력 후보·응답 미확정 |
+| GET /v2/operations/{record_id} | 진행·결과 기록 조회(사용자 행동 필요 결과와 실행 대기 구분) | Q36 | 서비스 세션 | 경로 record_id / — | 입력 후보·응답 미확정 |
 | GET /v2/operations | 목록/필터 기존 목적 유지, PREPARING 등 표현 검토. | Q36의 목록 조회 | 서비스 세션 | — / — | 세부 명세 미확정 |
-| GET /v2/auth/google/start | Google OIDC 시작/콜백/최초 이용 조건, 기존 ID/PW 가입 대체 | Q01 | Google 인증 문맥 | — / — | 세부 명세 미확정 |
+| GET /v2/auth/google/start | Google OIDC 시작, 재인증은 purpose=REAUTH 쿼리 후보 | Q01, Q03 | Google 인증 문맥 | — / — | 세부 명세 미확정 |
 | GET /v2/auth/google/callback | Google 검증 subject와 서비스 세션, 구체 경로 미확정. | Q01 / Q03 | Google 인증 문맥 | — / — | 세부 명세 미확정 |
-| GET /v2/auth/google/start?purpose=REAUTH | 자체 복구 대체 | Q03 | Google 인증 문맥 | — / — | 세부 명세 미확정 |
+
 | DELETE /v1/sessions/current | 서비스 세션 종료 | Q04 | 서비스 세션 | — / — | 기존 유지 |
 | GET /v2/account | 설정/서비스 계정 view, 비밀 아닌 위치 범주만 노출. | Q05 | 서비스 세션 | — / — | 세부 명세 미확정 |
 | PATCH /v1/account | Q06 설정 변경 미정 | Q06 | 서비스 세션 | — / — | 보류 |
@@ -66,6 +66,17 @@
 | POST /v2/external-auth/retention-decisions | 인증 정보 보존 결정 | Q25 | 서비스 세션 | Q25Input / PublicRetentionResponse | 입출력 후보 |
 
 계정 설정·의견 전달의 입력 미정, 신규 수정/삭제의 승인·지원 검증 전에는 해당 범위를 활성화하지 않는다. 동일 기능의 기존 경로는 호환 검증 전 유지한다.
+
+| 별도 공개 HTTP 연결이 남은 요청 | 현재 구분 |
+| --- | --- |
+| Q21 다른 레슨/외부 정보 가져오기 | 의미 정의와 공개 계약의 구체 연결 미확정 |
+| Q24 외부 접근 권한 결정 | 인증과 별도 권한 결정; 결정 DTO·경로 미확정 |
+| Q26 인증 정보 전달 권한 결정 | 후속 실행환경 지원; 별도 권한·공개 경로 미확정 |
+| Q32 외부 변경 결과 확인 | 저장 관측 조회와 새로운 독립 읽기 작업을 구별; 정확 실행 요청 매핑 미확정 |
+| Q37 오류 대응 안내 조회 / Q38 후속 동작 전달 | 의미 계약 있음; 공개 HTTP 연결 미확정 |
+| Q39 의견 전달 | 입력 보류 |
+
+39개 사용자 요청의 의미 명세가 존재한다는 사실은 모든 공개 HTTP 엔드포인트의 명세가 확정되었다는 뜻이 아니다. 쿼리 변형은 동일 메서드·경로의 옵션으로 센다.
 
 ## 3. 엔드포인트별 상세 계약
 
@@ -154,7 +165,7 @@
 | PublicAcceptanceResponse | 분기 2 · decision | APPROVE | 필수 |
 | PublicAcceptanceResponse | 분기 2 · acceptance_record_id | Id | 필수 |
 | PublicAcceptanceResponse | 분기 2 · admissions | array<PublicAdmission> (최소 개수 1, 중복 없음) | 필수 |
-| PublicOperationQuery | record_id | Id | 필수 |
+| PublicOperationQuery | record_id (경로) | Id | 필수 |
 | SaveWireInput | mode | CREATE / UPDATE | 필수 |
 | SaveWireInput | content | Content | 필수 |
 | SaveWireInput | upload_refs | array<OpaqueRef> (최소 개수 0, 중복 없음) | 선택 |
