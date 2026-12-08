@@ -32,11 +32,12 @@ def git(*args):
 def gate_spec():
     workspace = json.loads((ROOT / "WORKSPACE.json").read_text(encoding="utf-8"))
     pin, = [p for p in workspace["pins"] if p["path"] == GATE_PATH]
-    raw = (REPO / GATE_PATH).read_bytes()
-    blob = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+    # Hash the clean Git representation so a Windows checkout with
+    # core.autocrlf=true still matches the immutable pin.
+    blob = git("hash-object", "--path=" + GATE_PATH, str(REPO / GATE_PATH))
     if blob != pin["blob"] or git("rev-parse", pin["commit"] + ":" + GATE_PATH) != blob:
         raise ValueError("logical gate pin mismatch")
-    gate = json.loads(raw)["gate"]
+    gate = json.loads((REPO / GATE_PATH).read_text(encoding="utf-8"))["gate"]
     ids = gate["required"]
     cases = gate["tests"]
     if len(ids) != 22 or len(set(ids)) != 22 or [case["id"] for case in cases] != ids:
