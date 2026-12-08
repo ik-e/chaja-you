@@ -271,9 +271,10 @@ def broken():
         if proc.poll() is None:
             proc.terminate()
         try:
-            proc.communicate(timeout=10)  # drains and closes both pipes
+            return proc.communicate(timeout=10)  # drains and closes both pipes
         except subprocess.TimeoutExpired:
             proc.kill()
+            return proc.communicate(timeout=10)
             proc.communicate()
 
     @staticmethod
@@ -405,6 +406,29 @@ def broken():
         self.assertIn("X-Mock-Owner", headers["access-control-allow-headers"])
         self.assertEqual(fetch("OPTIONS", "/v1/lessons/x/draft", bad)[0], 403)
         self.assertEqual(fetch("GET", "/v1/lessons?view=ALL")[0], 200)  # same-origin / non-browser calls are unchanged
+
+    def test_openai_preparation_requires_explicit_synthetic_configuration_and_does_not_leak_key(self):
+        sys.path.insert(0, str(ROOT / "src"))
+        from lesson_registration.app.pg_serve import read_config
+        base = {"LR_DATABASE_URL": "x", "LR_PREPARATION_PROVIDER": "openai-responses"}
+        for invalid in (base,
+                        {**base, "OPENAI_API_KEY": "synthetic-key", "OPENAI_MODEL": "stub-model"},
+                        {**base, "OPENAI_API_KEY": "synthetic-key", "OPENAI_MODEL": "stub-model",
+                         "LR_OPENAI_SYNTHETIC_INPUT_CONFIRMED": "true", "LR_OPENAI_TIMEOUT_SECONDS": "0"}):
+            with self.subTest(invalid=set(invalid)), self.assertRaises(ValueError):
+                read_config(invalid)
+        secret = "synthetic-api-key-never-log"
+        config = read_config({**base, "OPENAI_API_KEY": secret, "OPENAI_MODEL": "stub-model",
+                              "LR_OPENAI_SYNTHETIC_INPUT_CONFIRMED": "true"})
+        self.assertEqual(config["preparation"]["provider"], "openai-responses")
+        port = free_port()
+        proc = self.start_server(port, LR_PREPARATION_PROVIDER="openai-responses", OPENAI_API_KEY=secret,
+                                 OPENAI_MODEL="stub-model", LR_OPENAI_SYNTHETIC_INPUT_CONFIRMED="true")
+        status, health = self.call(port, "GET", "/healthz")
+        self.assertEqual((status, health["ports"]["preparer"]), (200, "r02+openai-responses"))
+        self.assertNotIn(secret, json.dumps(health))
+        stdout, stderr = self.stop_server(proc)
+        self.assertNotIn(secret, stdout + stderr)
 
     def test_legacy_routes_are_not_served_and_health_reports_ok(self):
         port = free_port()

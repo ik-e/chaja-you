@@ -7,6 +7,8 @@ LR_BIND (loopback only, default 127.0.0.1), LR_PORT (default 8000), LR_WORKER_IN
 LR_ALLOWED_ORIGINS (comma separated exact browser origins such as http://127.0.0.1:5173; none by default),
 LR_PORTS (``mock`` default: independent test only; ``integration``: R02's preparation and R05's facade, see
 pg_integration), LR_R05_PORTS (with integration: ``package.module:factory`` or an explicit ``mock``),
+LR_PREPARATION_PROVIDER (``mock`` default or explicit ``openai-responses``; the latter requires OPENAI_API_KEY,
+OPENAI_MODEL and LR_OPENAI_SYNTHETIC_INPUT_CONFIRMED=true; values are never logged),
 LR_WEB_DIR (R04's screen folder, e.g. web/: served on the same origin as the API and the Viewer, so one address is the
 whole local MOCK; with it LR_ALLOWED_ORIGINS may be left out and defaults to this server's own address),
 LR_MOCK_OWNER (the synthetic owner the served page's Viewer socket runs as when the page is opened without ?owner=),
@@ -178,6 +180,22 @@ def read_config(env=os.environ):
         raise ValueError("LR_R05_PORTS is only used with LR_PORTS=integration")
     if ports == "integration" and r05 != "mock" and not FACTORY.fullmatch(r05):
         raise ValueError("LR_PORTS=integration needs LR_R05_PORTS=package.module:factory (or an explicit mock)")
+    preparation_provider = env.get("LR_PREPARATION_PROVIDER", "mock").strip()
+    if preparation_provider not in ("mock", "openai-responses"):
+        raise ValueError("LR_PREPARATION_PROVIDER must be mock or openai-responses")
+    preparation = {"provider": preparation_provider}
+    if preparation_provider == "openai-responses":
+        api_key = env.get("OPENAI_API_KEY", "").strip()
+        model = env.get("OPENAI_MODEL", "").strip()
+        confirmed = env.get("LR_OPENAI_SYNTHETIC_INPUT_CONFIRMED", "").strip().lower() == "true"
+        try:
+            timeout = float(env.get("LR_OPENAI_TIMEOUT_SECONDS", "20"))
+        except ValueError:
+            raise ValueError("LR_OPENAI_TIMEOUT_SECONDS must be a number") from None
+        if not api_key or not model or not confirmed or not 0 < timeout <= 120:
+            raise ValueError("openai-responses requires credentials, model, bounded timeout and explicit synthetic-input confirmation")
+        preparation = {"provider": preparation_provider, "api_key": api_key, "model": model,
+                       "timeout_seconds": timeout, "synthetic_input_confirmed": True}
     asset_dir = env.get("LR_MOCK_ASSET_DIR", "").strip()
     if asset_dir and not os.path.isdir(asset_dir):
         raise ValueError("LR_MOCK_ASSET_DIR must be an existing folder")
@@ -198,7 +216,8 @@ def read_config(env=os.environ):
         host = {"::1": "[::1]"}.get(bind, bind)
         origins = [f"http://{host}:{port}"]
     return {"dsn": dsn, "bind": bind, "port": port, "interval": interval, "origins": origins, "ports": ports,
-            "r05": r05, "asset_dir": asset_dir, "web_dir": web_dir, "mock_owner": mock_owner}
+            "r05": r05, "preparation": preparation, "asset_dir": asset_dir,
+            "web_dir": web_dir, "mock_owner": mock_owner}
 
 
 def main():
@@ -212,10 +231,14 @@ def main():
     kwargs, labels, host = {}, None, None
     if config["ports"] == "integration":
         try:
-            kwargs, labels, host = integration_ports(config["r05"])
+            kwargs, labels, host = integration_ports(config["r05"], preparation_config=config["preparation"])
         except ValueError as exc:  # the message never contains values
             print(f"r03-server: integration ports: {exc}", file=sys.stderr)
             return 2
+    elif config["preparation"]["provider"] == "openai-responses":
+        from .pg_integration import MOCK_LABELS, build_preparer
+        kwargs["preparer"] = build_preparer(config["preparation"])
+        labels = {**MOCK_LABELS, "preparer": "r02+openai-responses"}
     if config["asset_dir"]:
         kwargs["asset_source"] = MockAssetSource(config["asset_dir"])
     services = build_services(config["dsn"], port_labels=labels, **kwargs)

@@ -19,10 +19,7 @@ sys.path.insert(0, str(ROOT))
 REPO = ROOT.parents[1]
 sys.path.insert(0, str(REPO))
 
-from lesson_registration.preparation.openai_extractor import OpenAIResponsesExtractor
-from lesson_registration.preparation.provider import PreparationProvider
-from lesson_registration.app import contract
-from lesson_registration.app.knowledge import Knowledge
+from lesson_registration.app.pg_integration import build_preparer
 from urllib.request import Request, urlopen
 
 
@@ -63,27 +60,32 @@ def main():
                                   headers=dict(request.header_items()), method=request.method)
             return urlopen(stub_request, timeout=timeout)
 
-        extractor = OpenAIResponsesExtractor("synthetic-test-key", "stub-model", 3,
-            synthetic_input_confirmed=True, opener=local_only_opener)
         source = "제목은 합성 기타 레슨입니다."
-        request = {"source": {"source_id": "synthetic", "raw_text": source,
-                    "asset_refs": [], "created_at": "2026-11-25T00:00:00Z"},
-                   "profile": Knowledge().resolve("kmong")["profile"], "answers": []}
-        result = PreparationProvider(contract.catalog(), extractor).prepare(request)
+        preparer = build_preparer({"provider": "openai-responses", "api_key": "synthetic-test-key",
+                                   "model": "stub-model", "timeout_seconds": 3,
+                                   "synthetic_input_confirmed": True}, extractor_opener=local_only_opener)
+        result = preparer.prepare({
+            "intent": {"platform_id": "PL01", "goal_key": "kmong.product", "operation": "REGISTER"},
+            "rule": {"information_required": True, "rule_ref": "mock-rule-kmong.product"},
+            "latest": {"lesson_id": "synthetic-lesson", "revision": 1,
+                        "content": {"schema_version": "v2", "common": {
+                            "lesson.title": {"presence": "VALUE", "value": source}}}},
+            "answers": {}, "prep_generation": 1})
         assert observed["path"] == "/v1/responses"
         assert observed["authorization"] == "Bearer synthetic-test-key"
         assert observed["body"]["model"] == "stub-model"
         assert observed["body"]["store"] is False
-        assert result["values"]["title"] == "합성 기타 레슨"
-        assert result["ready"] is False
+        assert result["prepared_values"]["title"] == "합성 기타 레슨"
+        assert result["review"]["ready"] is False
         print(json.dumps({"candidate": __import__("subprocess").check_output(
             ["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip(),
             "verdict": "pass", "transport": "real HTTP to loopback only",
             "path": observed["path"], "model": observed["body"]["model"],
             "store": observed["body"]["store"],
-            "grounded_title_matches_synthetic_input": result["values"]["title"] == "합성 기타 레슨",
-            "grounded_title_sha256": hashlib.sha256(result["values"]["title"].encode("utf-8")).hexdigest(),
-            "approval_required": not result["ready"]}, ensure_ascii=False, indent=2))
+            "grounded_title_matches_synthetic_input": result["prepared_values"]["title"] == "합성 기타 레슨",
+            "grounded_title_sha256": hashlib.sha256(result["prepared_values"]["title"].encode("utf-8")).hexdigest(),
+            "approval_required": not result["review"]["ready"],
+            "r03_adapter": "PASS"}, ensure_ascii=False, indent=2))
     finally:
         server.shutdown()
         server.server_close()

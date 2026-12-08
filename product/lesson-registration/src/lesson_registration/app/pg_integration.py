@@ -20,6 +20,7 @@ from . import contract
 from .knowledge import Knowledge
 from .r02_adapter import R02PreparationAdapter
 from .rule_evaluator import RuleEvaluator
+from ..preparation.openai_extractor import OpenAIResponsesExtractor
 from ..preparation.provider import PreparationProvider
 
 FACTORY = re.compile(r"^[A-Za-z_][A-Za-z0-9_.]*:[A-Za-z_][A-Za-z0-9_]*$")
@@ -75,6 +76,24 @@ class NoExtraction:
         return []
 
 
+def build_preparer(config=None, *, extractor_opener=None):
+    """Build the provider-neutral R02 port; network use occurs only when prepare() is called."""
+    config = config or {"provider": "mock"}
+    provider = config.get("provider", "mock")
+    if provider == "mock":
+        extractor = NoExtraction()
+    elif provider == "openai-responses":
+        if config.get("synthetic_input_confirmed") is not True:
+            raise ValueError("OpenAI preparation requires explicit synthetic-input confirmation")
+        options = {} if extractor_opener is None else {"opener": extractor_opener}
+        extractor = OpenAIResponsesExtractor(config.get("api_key", ""), config.get("model", ""),
+                                             config.get("timeout_seconds", 20),
+                                             synthetic_input_confirmed=True, **options)
+    else:
+        raise ValueError("unsupported preparation provider")
+    return R02PreparationAdapter(PreparationProvider(contract.catalog(), extractor), Knowledge())
+
+
 def _part(bundle, name):
     return bundle.get(name) if isinstance(bundle, dict) else getattr(bundle, name, None)
 
@@ -111,12 +130,14 @@ def load_r05(spec, host):
     return parts
 
 
-def integration_ports(r05_spec):
+def integration_ports(r05_spec, *, preparation_config=None, extractor_opener=None):
     """-> (keyword arguments for build_services, labels shown in /healthz, host to bind after the server is built).
     Raises ValueError, never falls back."""
     host = PortHost()
-    preparer = R02PreparationAdapter(PreparationProvider(contract.catalog(), NoExtraction()), Knowledge())
-    kwargs, labels = {"preparer": preparer}, {**MOCK_LABELS, "preparer": "r02"}
+    preparer = build_preparer(preparation_config, extractor_opener=extractor_opener)
+    provider = (preparation_config or {}).get("provider", "mock")
+    prep_label = "r02" if provider == "mock" else "r02+openai-responses"
+    kwargs, labels = {"preparer": preparer}, {**MOCK_LABELS, "preparer": prep_label}
     if r05_spec != "mock":
         parts = load_r05(r05_spec, host)
         kwargs.update(runtime=parts["runtime"], executor=parts["executor"],
