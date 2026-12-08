@@ -1,6 +1,6 @@
 {
   "id": "R01-LOCAL-REDESIGN-IMPLEMENTATION-20261208-01",
-  "status": "R1_DB28_MIGRATION_AND_R2_PROVIDER_ADAPTER_PASS_R3_IN_PROGRESS",
+  "status": "R1_DB28_MIGRATION_R2_PROVIDER_AND_R3_CONTINUATION_PASS_R4_IN_PROGRESS",
   "purpose": "Implement only the verified delta from the existing product and exercise it in the local mock environment.",
   "follow_up_plan": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/prototype-implementation-plan-v02.json",
   "candidate_after_R1": "182c0a5eaed3c9b21fa47e333007907dad3dbf9a",
@@ -422,10 +422,23 @@
         "API key absent from health output and process logs",
         "actual OpenAI API: NOT_RUN"
       ]
+    },
+    {
+      "commit": "2343054f1fbb6301ce198d9adfa31634dd10cb65",
+      "paths": [
+        "product/lesson-registration/tests/modules/app/postgres/test_r02_adapter.py"
+      ],
+      "purpose": "Add one real PG14 + HTTP continuation test through the existing v1 contract: prepare, reprepare with typed answers, exact information/scope approval, exact acceptance replay, owner isolation, one worker effect, and stored CONFIRMED result. No new route or state was needed; proposed v2 API remains unadopted.",
+      "verification": [
+        "PG14 R02 adapter/integration HTTP module: 24/24 PASS",
+        "PG14 adjacent existing modules: test_works 20/20, test_accept 20/20, test_exec 23/23, test_result 28/28, test_http 12/12 PASS",
+        "combined focused total: 127 tests, 0 failures/errors",
+        "Existing test_exec/test_result cases cover claim race, no-send/UNKNOWN, and no redispatch after UNKNOWN; existing acceptance cases cover stale and mismatched approval rejection.",
+        "Initial new test assumption about nested acceptance receipt was corrected to the actual top-level v1 response; no production API contract changed."
+      ]
     }
   ],
   "remaining": [
-    "R3_P2_INDEPENDENT_PREPARATION_APPROVAL_EXECUTION_CONTINUATION",
     "R4_P3_PRODUCT_RETAINED_AUTH_INTEGRATION",
     "R5_P5_F02_AND_FULL_SYNTHETIC_BROWSER_FLOW",
     "R6_P6_EXTENSION_AND_USER_DEMO_HANDOFF"
@@ -442,7 +455,8 @@
     "P5_EXISTING_F01_F03_MOCK_BROWSER_2",
     "P3_SYNTHETIC_AUTH_EXISTING_RUNTIME_COMPOSITION",
     "P6_SOOMGO_6_REMOTE_37",
-    "R2_OPENAI_PROVIDER_INTEGRATION_LOOPBACK"
+    "R2_OPENAI_PROVIDER_INTEGRATION_LOOPBACK",
+    "R3_HTTP_WORK_CONTINUATION_PG14"
   ],
   "verification_runs": [
     {
@@ -542,6 +556,22 @@
         "grounded_title": "a303e5e32e85ea398da8e8389c5b10de82842d831ccc61db5f1792d9ac068083"
       },
       "scope": "Provider adapter and server config only; no OpenAI API call, no platform execution, product acceptance unchanged."
+    },
+    {
+      "candidate": "2343054f1fbb6301ce198d9adfa31634dd10cb65",
+      "command": "LR_PG14_TEST_DSN=<loopback disposable PG14> uv run --locked --all-groups --python 3.12 python evidence/run_pg14_tests.py --module test_r02_adapter; sequential modules: test_works, test_accept, test_exec, test_result, test_http",
+      "results": {
+        "test_r02_adapter": "24/24 PASS",
+        "test_works": "20/20 PASS",
+        "test_accept": "20/20 PASS",
+        "test_exec": "23/23 PASS",
+        "test_result": "28/28 PASS",
+        "test_http": "12/12 PASS",
+        "total": "127/127 PASS"
+      },
+      "evidence_file": ".local/pg14-r3-focused.json",
+      "evidence_sha256": "6d694d0dfacc80ef13b5fbd4277c6b63b3322d615be02bdf44dd48a1a53e0d75",
+      "scope": "Real PostgreSQL 14 over loopback and ASGI HTTP test client; R05 remains MOCK, no external platform calls, no change to official acceptance."
     }
   ]
 }

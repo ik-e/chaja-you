@@ -66,7 +66,7 @@
     {
       "id": "R3",
       "title": "Implement independent request/approval/execution continuation",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED_CANDIDATE",
       "depends_on": [
         "R1"
       ],
@@ -74,14 +74,15 @@
         "Map the pinned redesign continuation to existing preparation, approval, worker claim, effect receipt, and UNKNOWN handling.",
         "Keep existing v1 caller compatibility; introduce only the minimum v2 route/domain adapter when the current wire cannot express the user request.",
         "Verify exact approved snapshot, stale and wrong-owner rejection, claim race, pre-send failure, post-send unknown, and no second write after unknown.",
-        "Do not remove request keys or receipt records unless compatibility and recovery tests prove they are unnecessary."
+        "Do not remove request keys or receipt records unless compatibility and recovery tests prove they are unnecessary.",
+        "R3 evidence: the current v1 HTTP path completed R02 preparation, exact-basis approval, replay, worker execution, and persisted result under PG14; proposed /v2 wire remains NOT_ADOPTED because no unrepresentable delta was demonstrated."
       ],
       "exit": "One approved synthetic effect at most; exact replay returns stored outcome; UNKNOWN blocks redispatch; PG14 and HTTP tests pass."
     },
     {
       "id": "R4",
       "title": "Integrate retained synthetic authentication into runtime",
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "depends_on": [
         "R1",
         "R3"
@@ -142,8 +143,8 @@
   ],
   "result": {
     "status": "IN_PROGRESS",
-    "current_step": "R3",
-    "completed_candidate": "32fcb3db503f3283a16845ae6fbe03b283b450dd",
+    "current_step": "R4",
+    "completed_candidate": "2343054f1fbb6301ce198d9adfa31634dd10cb65",
     "demo_ready": false
   }
 }
