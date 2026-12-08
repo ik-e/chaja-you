@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "id": "R01-ID-RECORD-GUARD-20261208-01",
+  "kind": "design_review",
+  "date": "2026-12-08",
+  "owner": "R01",
+  "status": "CANDIDATE_F06_G01_NOT_ADOPTED",
+  "sources": {
+    "schema": {
+      "ref": "ef66e77ba8a3834793092a747cdff7a187a95605",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/db-redesign-20261206/db29-review-schema-v07.json",
+      "blob": "269ff52ed5b70b152228855f3dd22bbfee1c51a2"
+    },
+    "r05": {
+      "ref": "991876307852aceef58f4f02d05fa0f925805cbe",
+      "path": "docs/artifacts/evaluations/independent/IV-REDESIGN-20261208-CODEX-EF66E77B.json"
+    }
+  },
+  "id_policy": {
+    "decision": "Keep integer IDs, choose exact JSON/JS safe range over string migration. Do not change external opaque identifiers, platform IDs or UUID-like external provider strings.",
+    "min_id": 1,
+    "max_integer": 9007199254740991,
+    "min_index": 0,
+    "schema_transform": "Recursively constrain every schema node type=integer to min(existing maximum, 9007199254740991), retaining existing minima and stricter domain maxima. This also bounds integer quantities already sent as JSON numbers; domain-specific business limits still apply.",
+    "boundaries": [
+      "HTTP path/query IDs parse canonical decimal digits directly as exact integers before conversion; reject overflow, fractional and noncanonical identifier tokens. JSON body parse losslessly or validate raw numeric token/value before IEEE-754 coercion; reject duplicate JSON keys and ambiguous fractional/rounded integer values, unsafe IDs, booleans, numeric strings in integer slots. Do not coerce unknown keys.",
+      "Python type int excluding bool, exact range; JS Number.isSafeInteger, minimum 1 or 0 as applicable; verify at ingestion, storage bind, decoding and response. SQL bigint IDs, sequence max and CHECK on explicit IDs and bigint[] elements. JSONB nested values validated by same canonical contract at trusted write/read boundaries; no unsafe cast from a floating value.",
+      "External identifier strings remain opaque; legacy UUID-to-incremental mapping must be explicit, preserve owner/ref identity, never hash or truncate; existing out-of-range rows fail migration preflight, no silent change."
+    ],
+    "db_candidate": [
+      "accounts.id lessons.id operations.id: IDENTITY (MAXVALUE 9007199254740991 NO CYCLE), CHECK(id BETWEEN 1 AND 9007199254740991)",
+      "lessons.account_id and operations.account_id inherit domain via FK; explicit domain validation at bind/read.",
+      "operations.record_refs: existing no NULL plus array shape one-dimensional lower bound 1 for nonempty, all elements 1..max and unique; enforce range via CHECK (0 < ALL(record_refs) AND 9007199254740991 >= ALL(record_refs)); array duplicate/ref ownership/type semantic checks at gateway.",
+      "At sequence exhaustion fail closed; no wrap, remap or negative IDs. SQL migration and PG14 verification pending."
+    ]
+  },
+  "record_protocol": {
+    "scope": "OR01~08, SI-01/02, R05 G01; no new tables mandated; physical adoption deferred",
+    "request_key": [
+      "Every persisted command/decision REQUEST that has a mutation, acceptance, effect or replay obligation carries nonempty request_key. Read-only or diagnostic request not persisted unless required; exact persisted definitions/key requirements enumerated at API binding. Keep candidate DB29 owner-wide unique (account_id, request_key) as key namespace, definition_id part of canonical semantic comparison; same owner/key different definition/content conflicts, different owner isolated. This is a candidate tightening of old per-kind scope; no team adoption or existing client migration implied.",
+      "Compute canonical digest on validated original semantic inputs, with exact attachment identities/rights basis and operation kind; identity/authority resolved by server. For matching key and digest return original receipt + separate current view if requested, never execute again. A committed REQUEST lacking known terminal result requires exact lookup/recovery, not new effect. Digest does not authorize or reconstruct original input."
+    ],
+    "reference_rules": [
+      "Resolve every ref using authenticated trusted owner and exact referenced record. START/END account_id comes from trusted context, never from raw client ownership. Nonexistent, wrong owner, wrong type, wrong definition/role, self/cycle/duplicate or inconsistent subject/scope rejected. References only to already durable causal facts (or prior rows in same atomic internal transaction), no numeric order as causal proof.",
+      "END references exactly one correct START, one END per START. Dispatch result validator by resolved START.definition_id; START references exact REQUEST and additional approvals, prior END/START by its declared semantic contract; exact typed fields and record_refs must agree. Reference list roles/cardinality derived from definition, never arbitrary arrays. Do not treat any generic START or prior END as evidence.",
+      "W07/T4 only append necessary validated facts. I/L/P/T owners make current decisions; unknown is not absence. Late evidence added as new correctly scoped verification START/END, never UPDATE historical records."
+    ],
+    "privileges": [
+      "Dedicated non-login schema owner/migration authority, runtime gateway non-owner with no owner membership, no CREATE/DDL, no UPDATE/DELETE/TRUNCATE on operations; deny PUBLIC; read-only or no direct operations access to other runtime modules; no arbitrary SQL client access. SELECT/INSERT only trusted gateway service, parameterized, explicit transaction; sequence USAGE for runtime as needed, no SETVAL privilege. Privileged retention/erasure separate approved auditable policy, not runtime.",
+      "Runtime role design must be actual deployment SQL + privilege and role-escalation tests; DDL comments alone not enforcement. Same owner visibility enforced in gateway and tested; physical FK for account not sufficient for nested refs. Do not imply INSERT privilege alone makes references safe."
+    ],
+    "atomicity": [
+      "Internal mutation and required causal REQUEST/START/END/receipt in same transaction when feasible; fail/unknown commit resolved before next conflicting mutation. Server admission order defined explicitly for ordinary save, no edit-revision gate. Don't claim lock acquisition or client timestamp proves receipt order.",
+      "Before external effect, current permission/frozen approval/support/target/effect and durable exact protection reservation/START under scoped lock. READ COMMITTED acquire lock then separate read, commit before actual I/O. Exclusive runtime performer and one-use entry fence at last possible point; revocation/expiry blocks additional effects; check uncertainty before admission and entry. A DB commit and browser effect are not atomic. Crash/timeout after possible handoff -> UNKNOWN and no same-effect write, only exact safe observation. No automatic retry or switching location.",
+      "Record failure after possible external effect cannot roll back real effect or imply absence. Preserve proof and block unresolved same scope; reconciliation/receipt recovery and allowed new reads distinct."
+    ]
+  },
+  "verification": {
+    "required": [
+      "F06 0,1,max,max+1,2^53+1,2^63-1,2^63, decimal/float/bool, all inline refs/index/array, sequence exhaustion, unsafe legacy migration",
+      "G01 missing/foreign/wrong-type/wrong-definition/duplicate/ref mismatch, key same/different scope+digest, forged owner, END duplicate, restricted runtime role including inherited owner and sequence permissions",
+      "PG14 two workers same effect/ordered saves, commit before handoff crash, ambiguous commit, revoked before entry, late observation, exact proof not replay"
+    ],
+    "limits": "Contract candidate only. Actual role DDL, full per-definition reference rules, SQL concurrency and runtime fence tests outstanding."
+  }
+}
