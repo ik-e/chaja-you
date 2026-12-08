@@ -1,0 +1,6198 @@
+{
+  "id": "R01-MODULE-DECOMPOSITION-COMPARISON-20261208-01",
+  "date": "2026-12-08",
+  "status": "COMPARISON_AND_RECOMMENDATION_CANDIDATE_NOT_ADOPTED",
+  "authority": "R01 요청: 여러 기준을 실제 설계하여 장단점 비교 및 권장 방향 보고. 비교 안/가정/권장은 AI 제안이며 새 구조 채택·DB/API/코드/main/팀 기준 변경·외부 실행 승인 아님.",
+  "source_pins": {
+    "redesign": {
+      "system-action-contract-v01.json": "307ddd17d6042d2f012085cead7c9c7add21c8f8",
+      "recursive-module-contract-v01.json": "aa0269477b9990d03fd33767d577685ea0fdd677",
+      "value-implementation-contract-v01.json": "bc5fa44303ea5c5956298eae48245615a25853eb",
+      "all-request-implementation-contract-v01.json": "ccdff54add335958ecb8c3e78ba5ca075101c48d",
+      "q33-kmong-vertical-contract-v01.json": "e296ca4f866299e9224568f2efac745c7a2b3a07",
+      "external-auth-execution-policy-v01.json": "08d105e63df5c47d010ba52584c23cb1ce506b8a",
+      "redesign-record-v01.json": "e45ce86511d72306c571c4a62a65688bd4fea292"
+    },
+    "implementation_snapshot": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+    "reference_principles": [
+      {
+        "name": "D. L. Parnas, On the Criteria to Be Used in Decomposing Systems into Modules (1972)",
+        "url": "https://doi.org/10.1145/361598.361623",
+        "use": "처리 순서와 정보 은닉 분해의 차이; 변경 독립성. 특정 구조의 정량 우월을 증명하는 근거 아님."
+      },
+      {
+        "name": "Martin Fowler, Presentation Domain Data Layering (2015)",
+        "url": "https://martinfowler.com/bliki/PresentationDomainDataLayering.html",
+        "use": "도메인 중심 상위 구조와 내부 기술 계층, 논리 계층과 물리 tier 구별."
+      }
+    ]
+  },
+  "method": {
+    "fixed_population": "Q01~39, W01~55, S01~10, B01~35, 기존 M/L 및 AE/HOLD·서비스 가치/품질·G01~14 유지. 동작 주 책임은 각 후보에서 1회 배정. 실제 함수의 호출/재사용/상태 위임은 다대다. A2의 중복 W37/38을 L07 주 책임 가정, 다른 참조 보존.",
+    "comparison": "후보마다 실제 W 배치, Q별 관련 주 책임 집합, 변경 사례 7개 관련 책임 집합, 상태 소유·정합성·변경·보안·구현 재사용 검토. 모듈 개수/footprint를 품질 점수나 실제 호출 수/개발 비용으로 간주하지 않음.",
+    "metric_limits": "Q의 원본 action_refs는 여러 조건부 분기의 합집합; 공통 envelope가 일부 생략되고 반복/순서 및 실제 하위 호출/트랜잭션을 반영하지 않음. root composition/conditional feedback을 포함한 action group 수와 관리 책임 수 구별. 변화 사례 action set은 검토자가 선택한 관련 계약 범위, 실제 변경 파일 수/수정 필요 모듈 수 아님. 가중치 점수 미사용. 단일 그룹이어도 내부 결합/보안 문제 가능.",
+    "decision_criteria": "(1) 필수: 권한·상태 정본·정확 근거·불명 효과 및 HOLD 보존. (2) 응집과 변경 격리, 필요한 상태 소유 명확성. (3) 요청 합성 및 검증 난이도. (4) 현행 코드 재사용·팀 규모/이관 부담. 분리 이점 입증 전 논리 모듈 승격/별도 배포 금지."
+  },
+  "candidates": [
+    {
+      "id": "A0",
+      "name": "기존 논리 모듈 8개",
+      "criterion": "기존 상태 소유 및 역할 혼합",
+      "groups": [
+        {
+          "id": "M01",
+          "title": "요청·처리 조정",
+          "action_refs": [
+            "W01",
+            "W03",
+            "W04",
+            "W05",
+            "W06",
+            "W07",
+            "W08",
+            "W47",
+            "W48",
+            "W49",
+            "W50",
+            "W53"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "M02",
+          "title": "내부 인증·계정",
+          "action_refs": [
+            "W02",
+            "W09",
+            "W10",
+            "W11",
+            "W12",
+            "W13",
+            "W14",
+            "W15",
+            "W16",
+            "W17",
+            "W18",
+            "W20",
+            "W21",
+            "W54"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "M03",
+          "title": "레슨 정보·관계 관리",
+          "action_refs": [
+            "W22",
+            "W23",
+            "W24",
+            "W26",
+            "W27",
+            "W28",
+            "W29",
+            "W46"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "M04",
+          "title": "외부 인증·실행 환경",
+          "action_refs": [
+            "W30",
+            "W31",
+            "W32",
+            "W35",
+            "W36"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "M05",
+          "title": "권한 조건·결정",
+          "action_refs": [
+            "W33",
+            "W34",
+            "W55"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "M06",
+          "title": "외부 업무 준비·관측·실행",
+          "action_refs": [
+            "W25",
+            "W39",
+            "W40",
+            "W41",
+            "W42",
+            "W43",
+            "W44",
+            "W45"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "M07",
+          "title": "종료·안전·정리 조정",
+          "action_refs": [
+            "W19",
+            "W37",
+            "W38"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "M08",
+          "title": "의견 접수",
+          "action_refs": [
+            "W51",
+            "W52"
+          ],
+          "role": "CONDITIONAL_SUPPORT"
+        }
+      ],
+      "strength": "기존 상태·행동의 추적 근거가 풍부하고 운영/안전의 가시성이 높다.",
+      "weakness": "계정/레슨(대상), 실행(기능), 안전/종료(횡단 조건)가 같은 층에 놓여 S08과 다른 정본의 책임이 겹칠 수 있다.",
+      "fit": "비교 기준·누락 확인 자료; 상위 구조로 고정하지 않음.",
+      "request_footprint": [
+        {
+          "id": "Q01",
+          "groups": [
+            "M02"
+          ],
+          "action_refs": [
+            "W54",
+            "W09",
+            "W10",
+            "W13",
+            "W12"
+          ]
+        },
+        {
+          "id": "Q02",
+          "groups": [
+            "M02",
+            "M01"
+          ],
+          "action_refs": [
+            "W11",
+            "W12",
+            "W13",
+            "W53"
+          ]
+        },
+        {
+          "id": "Q03",
+          "groups": [
+            "M02"
+          ],
+          "action_refs": [
+            "W54",
+            "W09",
+            "W14"
+          ]
+        },
+        {
+          "id": "Q04",
+          "groups": [
+            "M02"
+          ],
+          "action_refs": [
+            "W15"
+          ]
+        },
+        {
+          "id": "Q05",
+          "groups": [
+            "M02"
+          ],
+          "action_refs": [
+            "W16"
+          ]
+        },
+        {
+          "id": "Q06",
+          "groups": [
+            "M02",
+            "M01"
+          ],
+          "action_refs": [
+            "W17",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q07",
+          "groups": [
+            "M06",
+            "M04",
+            "M05",
+            "M02",
+            "M01",
+            "M07"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W18",
+            "W06",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q08",
+          "groups": [
+            "M07",
+            "M05",
+            "M02",
+            "M01"
+          ],
+          "action_refs": [
+            "W19",
+            "W37",
+            "W55",
+            "W20",
+            "W38",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q09",
+          "groups": [
+            "M02",
+            "M07",
+            "M05",
+            "M01"
+          ],
+          "action_refs": [
+            "W54",
+            "W09",
+            "W14",
+            "W19",
+            "W37",
+            "W55",
+            "W21",
+            "W38",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q10",
+          "groups": [
+            "M03",
+            "M01"
+          ],
+          "action_refs": [
+            "W22",
+            "W23",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q11",
+          "groups": [
+            "M03",
+            "M01"
+          ],
+          "action_refs": [
+            "W22",
+            "W23",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q12",
+          "groups": [
+            "M03"
+          ],
+          "action_refs": [
+            "W24"
+          ]
+        },
+        {
+          "id": "Q13",
+          "groups": [
+            "M03"
+          ],
+          "action_refs": [
+            "W24"
+          ]
+        },
+        {
+          "id": "Q14",
+          "groups": [
+            "M03",
+            "M01"
+          ],
+          "action_refs": [
+            "W22",
+            "W23",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q15",
+          "groups": [
+            "M03",
+            "M01"
+          ],
+          "action_refs": [
+            "W22",
+            "W23",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q16",
+          "groups": [
+            "M06",
+            "M04",
+            "M05",
+            "M03",
+            "M01",
+            "M07"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W26",
+            "W06",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q17",
+          "groups": [
+            "M07",
+            "M03",
+            "M01"
+          ],
+          "action_refs": [
+            "W19",
+            "W27",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q18",
+          "groups": [
+            "M06",
+            "M04",
+            "M05",
+            "M07",
+            "M03",
+            "M01"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W19",
+            "W26",
+            "W06",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q19",
+          "groups": [
+            "M07",
+            "M03",
+            "M01"
+          ],
+          "action_refs": [
+            "W19",
+            "W28",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q20",
+          "groups": [
+            "M07",
+            "M03",
+            "M01"
+          ],
+          "action_refs": [
+            "W19",
+            "W28",
+            "W38",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q21",
+          "groups": [
+            "M03",
+            "M06",
+            "M04",
+            "M05",
+            "M07"
+          ],
+          "action_refs": [
+            "W24",
+            "W29",
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W42",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q22",
+          "groups": [
+            "M06",
+            "M04",
+            "M05",
+            "M07"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W35",
+            "W36",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q23",
+          "groups": [
+            "M07",
+            "M05",
+            "M01"
+          ],
+          "action_refs": [
+            "W19",
+            "W37",
+            "W55",
+            "W38",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q24",
+          "groups": [
+            "M05"
+          ],
+          "action_refs": [
+            "W33",
+            "W34"
+          ]
+        },
+        {
+          "id": "Q25",
+          "groups": [
+            "M05"
+          ],
+          "action_refs": [
+            "W33",
+            "W34"
+          ]
+        },
+        {
+          "id": "Q26",
+          "groups": [
+            "M05"
+          ],
+          "action_refs": [
+            "W33",
+            "W34"
+          ]
+        },
+        {
+          "id": "Q27",
+          "groups": [
+            "M05"
+          ],
+          "action_refs": [
+            "W33",
+            "W34"
+          ]
+        },
+        {
+          "id": "Q28",
+          "groups": [
+            "M06",
+            "M04",
+            "M05",
+            "M07"
+          ],
+          "action_refs": [
+            "W39",
+            "W40",
+            "W41",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W42",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q29",
+          "groups": [
+            "M06"
+          ],
+          "action_refs": [
+            "W39",
+            "W40",
+            "W41"
+          ]
+        },
+        {
+          "id": "Q30",
+          "groups": [
+            "M06"
+          ],
+          "action_refs": [
+            "W39"
+          ]
+        },
+        {
+          "id": "Q31",
+          "groups": [
+            "M06",
+            "M04",
+            "M05",
+            "M07"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W42",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q32",
+          "groups": [
+            "M06",
+            "M04",
+            "M05",
+            "M03",
+            "M07"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W42",
+            "W45",
+            "W46",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q33",
+          "groups": [
+            "M06",
+            "M04",
+            "M05",
+            "M01",
+            "M03",
+            "M07"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W40",
+            "W41",
+            "W43",
+            "W05",
+            "W44",
+            "W42",
+            "W45",
+            "W46",
+            "W47",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q34",
+          "groups": [
+            "M06",
+            "M04",
+            "M05",
+            "M01",
+            "M03",
+            "M07"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W40",
+            "W41",
+            "W43",
+            "W05",
+            "W44",
+            "W42",
+            "W45",
+            "W46",
+            "W47",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q35",
+          "groups": [
+            "M06",
+            "M04",
+            "M05",
+            "M01",
+            "M03",
+            "M07"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W40",
+            "W41",
+            "W43",
+            "W05",
+            "W44",
+            "W42",
+            "W45",
+            "W46",
+            "W47",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q36",
+          "groups": [
+            "M01"
+          ],
+          "action_refs": [
+            "W48"
+          ]
+        },
+        {
+          "id": "Q37",
+          "groups": [
+            "M01"
+          ],
+          "action_refs": [
+            "W48",
+            "W49"
+          ]
+        },
+        {
+          "id": "Q38",
+          "groups": [
+            "M01"
+          ],
+          "action_refs": [
+            "W48",
+            "W50",
+            "W08",
+            "W53",
+            "W49"
+          ]
+        },
+        {
+          "id": "Q39",
+          "groups": [
+            "M08",
+            "M01"
+          ],
+          "action_refs": [
+            "W51",
+            "W52",
+            "W06"
+          ]
+        }
+      ],
+      "change_footprint": [
+        {
+          "id": "C1",
+          "groups": [
+            "M02"
+          ]
+        },
+        {
+          "id": "C2",
+          "groups": [
+            "M04",
+            "M05",
+            "M07"
+          ]
+        },
+        {
+          "id": "C3",
+          "groups": [
+            "M06"
+          ]
+        },
+        {
+          "id": "C4",
+          "groups": [
+            "M03"
+          ]
+        },
+        {
+          "id": "C5",
+          "groups": [
+            "M01",
+            "M06"
+          ]
+        },
+        {
+          "id": "C6",
+          "groups": [
+            "M07",
+            "M02",
+            "M03",
+            "M05"
+          ]
+        },
+        {
+          "id": "C7",
+          "groups": [
+            "M03",
+            "M06",
+            "M01"
+          ]
+        }
+      ],
+      "metrics": {
+        "primary_responsibilities": 7,
+        "root_composition_groups": 0,
+        "conditional_support_groups": 1,
+        "total_action_groups": 8,
+        "request_coverage": 39,
+        "mean_request_groups": 2.74,
+        "median_request_groups": 2,
+        "single_group_requests": 15,
+        "max_request_groups": 6,
+        "example_request_groups": {
+          "Q01": 1,
+          "Q07": 6,
+          "Q09": 4,
+          "Q14": 2,
+          "Q22": 4,
+          "Q25": 1,
+          "Q28": 4,
+          "Q32": 5,
+          "Q33": 6,
+          "Q36": 1,
+          "Q38": 1
+        },
+        "change_group_counts": {
+          "C1": 1,
+          "C2": 3,
+          "C3": 1,
+          "C4": 1,
+          "C5": 2,
+          "C6": 4,
+          "C7": 3
+        }
+      }
+    },
+    {
+      "id": "A1",
+      "name": "관리 대상 6개 독립",
+      "criterion": "계정·인증·권한·레슨·작업·외부 플랫폼 각각 소유",
+      "groups": [
+        {
+          "id": "R",
+          "title": "서비스 요청별 조합",
+          "action_refs": [
+            "W01",
+            "W04",
+            "W06",
+            "W08",
+            "W19",
+            "W38",
+            "W49",
+            "W53"
+          ],
+          "role": "ROOT_COMPOSITION"
+        },
+        {
+          "id": "L",
+          "title": "레슨 관리",
+          "action_refs": [
+            "W22",
+            "W23",
+            "W24",
+            "W26",
+            "W27",
+            "W28",
+            "W29",
+            "W46"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "T",
+          "title": "작업·처리 근거 관리",
+          "action_refs": [
+            "W03",
+            "W05",
+            "W07",
+            "W43",
+            "W45",
+            "W47",
+            "W48",
+            "W50"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "P",
+          "title": "외부 플랫폼 연동",
+          "action_refs": [
+            "W25",
+            "W30",
+            "W39",
+            "W40",
+            "W41",
+            "W42",
+            "W44"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "F",
+          "title": "의견 접수",
+          "action_refs": [
+            "W51",
+            "W52"
+          ],
+          "role": "CONDITIONAL_SUPPORT"
+        },
+        {
+          "id": "A",
+          "title": "계정",
+          "action_refs": [
+            "W10",
+            "W11",
+            "W12",
+            "W16",
+            "W17",
+            "W18",
+            "W20",
+            "W21"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "I",
+          "title": "인증",
+          "action_refs": [
+            "W09",
+            "W13",
+            "W14",
+            "W15",
+            "W31",
+            "W32",
+            "W35",
+            "W36",
+            "W37",
+            "W54"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "G",
+          "title": "권한",
+          "action_refs": [
+            "W02",
+            "W33",
+            "W34",
+            "W55"
+          ],
+          "role": "RESPONSIBILITY"
+        }
+      ],
+      "strength": "계정·인증·권한의 독립 데이터 수명과 변경 경계를 명시하기 쉽다. 레슨/작업/플랫폼의 소유도 명확하다.",
+      "weakness": "사용자 인증·권한·계정 판단이 빈번하게 협력하고 철회·계정 종료가 여러 상위 경계를 횡단한다. 분리 자체가 안전성을 보장하지 않는다.",
+      "fit": "독립 배포·팀·보안 요구가 입증되면 인증/권한 하위 경계를 승격할 대안.",
+      "request_footprint": [
+        {
+          "id": "Q01",
+          "groups": [
+            "I",
+            "A"
+          ],
+          "action_refs": [
+            "W54",
+            "W09",
+            "W10",
+            "W13",
+            "W12"
+          ]
+        },
+        {
+          "id": "Q02",
+          "groups": [
+            "A",
+            "I",
+            "R"
+          ],
+          "action_refs": [
+            "W11",
+            "W12",
+            "W13",
+            "W53"
+          ]
+        },
+        {
+          "id": "Q03",
+          "groups": [
+            "I"
+          ],
+          "action_refs": [
+            "W54",
+            "W09",
+            "W14"
+          ]
+        },
+        {
+          "id": "Q04",
+          "groups": [
+            "I"
+          ],
+          "action_refs": [
+            "W15"
+          ]
+        },
+        {
+          "id": "Q05",
+          "groups": [
+            "A"
+          ],
+          "action_refs": [
+            "W16"
+          ]
+        },
+        {
+          "id": "Q06",
+          "groups": [
+            "A",
+            "R"
+          ],
+          "action_refs": [
+            "W17",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q07",
+          "groups": [
+            "P",
+            "G",
+            "I",
+            "A",
+            "R"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W18",
+            "W06",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q08",
+          "groups": [
+            "R",
+            "I",
+            "G",
+            "A"
+          ],
+          "action_refs": [
+            "W19",
+            "W37",
+            "W55",
+            "W20",
+            "W38",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q09",
+          "groups": [
+            "I",
+            "R",
+            "G",
+            "A"
+          ],
+          "action_refs": [
+            "W54",
+            "W09",
+            "W14",
+            "W19",
+            "W37",
+            "W55",
+            "W21",
+            "W38",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q10",
+          "groups": [
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W22",
+            "W23",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q11",
+          "groups": [
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W22",
+            "W23",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q12",
+          "groups": [
+            "L"
+          ],
+          "action_refs": [
+            "W24"
+          ]
+        },
+        {
+          "id": "Q13",
+          "groups": [
+            "L"
+          ],
+          "action_refs": [
+            "W24"
+          ]
+        },
+        {
+          "id": "Q14",
+          "groups": [
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W22",
+            "W23",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q15",
+          "groups": [
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W22",
+            "W23",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q16",
+          "groups": [
+            "P",
+            "G",
+            "I",
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W26",
+            "W06",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q17",
+          "groups": [
+            "R",
+            "L"
+          ],
+          "action_refs": [
+            "W19",
+            "W27",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q18",
+          "groups": [
+            "P",
+            "G",
+            "I",
+            "R",
+            "L"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W19",
+            "W26",
+            "W06",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q19",
+          "groups": [
+            "R",
+            "L"
+          ],
+          "action_refs": [
+            "W19",
+            "W28",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q20",
+          "groups": [
+            "R",
+            "L"
+          ],
+          "action_refs": [
+            "W19",
+            "W28",
+            "W38",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q21",
+          "groups": [
+            "L",
+            "P",
+            "G",
+            "I",
+            "R"
+          ],
+          "action_refs": [
+            "W24",
+            "W29",
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W42",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q22",
+          "groups": [
+            "P",
+            "G",
+            "I",
+            "R"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W35",
+            "W36",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q23",
+          "groups": [
+            "R",
+            "I",
+            "G"
+          ],
+          "action_refs": [
+            "W19",
+            "W37",
+            "W55",
+            "W38",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q24",
+          "groups": [
+            "G"
+          ],
+          "action_refs": [
+            "W33",
+            "W34"
+          ]
+        },
+        {
+          "id": "Q25",
+          "groups": [
+            "G"
+          ],
+          "action_refs": [
+            "W33",
+            "W34"
+          ]
+        },
+        {
+          "id": "Q26",
+          "groups": [
+            "G"
+          ],
+          "action_refs": [
+            "W33",
+            "W34"
+          ]
+        },
+        {
+          "id": "Q27",
+          "groups": [
+            "G"
+          ],
+          "action_refs": [
+            "W33",
+            "W34"
+          ]
+        },
+        {
+          "id": "Q28",
+          "groups": [
+            "P",
+            "G",
+            "I",
+            "R"
+          ],
+          "action_refs": [
+            "W39",
+            "W40",
+            "W41",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W42",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q29",
+          "groups": [
+            "P"
+          ],
+          "action_refs": [
+            "W39",
+            "W40",
+            "W41"
+          ]
+        },
+        {
+          "id": "Q30",
+          "groups": [
+            "P"
+          ],
+          "action_refs": [
+            "W39"
+          ]
+        },
+        {
+          "id": "Q31",
+          "groups": [
+            "P",
+            "G",
+            "I",
+            "R"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W42",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q32",
+          "groups": [
+            "P",
+            "G",
+            "I",
+            "T",
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W42",
+            "W45",
+            "W46",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q33",
+          "groups": [
+            "P",
+            "G",
+            "I",
+            "T",
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W40",
+            "W41",
+            "W43",
+            "W05",
+            "W44",
+            "W42",
+            "W45",
+            "W46",
+            "W47",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q34",
+          "groups": [
+            "P",
+            "G",
+            "I",
+            "T",
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W40",
+            "W41",
+            "W43",
+            "W05",
+            "W44",
+            "W42",
+            "W45",
+            "W46",
+            "W47",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q35",
+          "groups": [
+            "P",
+            "G",
+            "I",
+            "T",
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W40",
+            "W41",
+            "W43",
+            "W05",
+            "W44",
+            "W42",
+            "W45",
+            "W46",
+            "W47",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q36",
+          "groups": [
+            "T"
+          ],
+          "action_refs": [
+            "W48"
+          ]
+        },
+        {
+          "id": "Q37",
+          "groups": [
+            "T",
+            "R"
+          ],
+          "action_refs": [
+            "W48",
+            "W49"
+          ]
+        },
+        {
+          "id": "Q38",
+          "groups": [
+            "T",
+            "R"
+          ],
+          "action_refs": [
+            "W48",
+            "W50",
+            "W08",
+            "W53",
+            "W49"
+          ]
+        },
+        {
+          "id": "Q39",
+          "groups": [
+            "F",
+            "R"
+          ],
+          "action_refs": [
+            "W51",
+            "W52",
+            "W06"
+          ]
+        }
+      ],
+      "change_footprint": [
+        {
+          "id": "C1",
+          "groups": [
+            "I",
+            "A"
+          ]
+        },
+        {
+          "id": "C2",
+          "groups": [
+            "P",
+            "I",
+            "G",
+            "R"
+          ]
+        },
+        {
+          "id": "C3",
+          "groups": [
+            "P",
+            "T"
+          ]
+        },
+        {
+          "id": "C4",
+          "groups": [
+            "L"
+          ]
+        },
+        {
+          "id": "C5",
+          "groups": [
+            "T",
+            "P"
+          ]
+        },
+        {
+          "id": "C6",
+          "groups": [
+            "R",
+            "A",
+            "L",
+            "I",
+            "G"
+          ]
+        },
+        {
+          "id": "C7",
+          "groups": [
+            "L",
+            "P",
+            "T",
+            "R"
+          ]
+        }
+      ],
+      "metrics": {
+        "primary_responsibilities": 6,
+        "root_composition_groups": 1,
+        "conditional_support_groups": 1,
+        "total_action_groups": 8,
+        "request_coverage": 39,
+        "mean_request_groups": 2.72,
+        "median_request_groups": 2,
+        "single_group_requests": 12,
+        "max_request_groups": 6,
+        "example_request_groups": {
+          "Q01": 2,
+          "Q07": 5,
+          "Q09": 4,
+          "Q14": 2,
+          "Q22": 4,
+          "Q25": 1,
+          "Q28": 4,
+          "Q32": 6,
+          "Q33": 6,
+          "Q36": 1,
+          "Q38": 2
+        },
+        "change_group_counts": {
+          "C1": 2,
+          "C2": 4,
+          "C3": 2,
+          "C4": 1,
+          "C5": 2,
+          "C6": 5,
+          "C7": 4
+        }
+      }
+    },
+    {
+      "id": "A2",
+      "name": "서비스 기능 중심",
+      "criterion": "기존 L01~L10 기능 책임을 주 소유 후보로 해석",
+      "groups": [
+        {
+          "id": "L01",
+          "title": "레슨 정보 확보·재사용",
+          "action_refs": [
+            "W22",
+            "W23",
+            "W24",
+            "W29"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "L02",
+          "title": "플랫폼 지원·목표·대상 식별",
+          "action_refs": [
+            "W18",
+            "W25",
+            "W26",
+            "W27",
+            "W39"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "L03",
+          "title": "플랫폼 적용 정보 구성·검증",
+          "action_refs": [
+            "W40",
+            "W41"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "L04",
+          "title": "승인된 외부 업무 수행",
+          "action_refs": [
+            "W44"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "L05",
+          "title": "결과 관측·판정·반영·제공",
+          "action_refs": [
+            "W42",
+            "W45",
+            "W46",
+            "W47",
+            "W48"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "L06",
+          "title": "문제 판단과 후속 대응",
+          "action_refs": [
+            "W06",
+            "W49",
+            "W50",
+            "W53"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "L07",
+          "title": "사용자 주체·접근·계정",
+          "action_refs": [
+            "W02",
+            "W09",
+            "W10",
+            "W11",
+            "W12",
+            "W13",
+            "W14",
+            "W15",
+            "W16",
+            "W17",
+            "W19",
+            "W20",
+            "W21",
+            "W30",
+            "W31",
+            "W32",
+            "W35",
+            "W36",
+            "W37",
+            "W38",
+            "W54"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "L08",
+          "title": "정확 권한·요청 수락·실행 조건",
+          "action_refs": [
+            "W01",
+            "W03",
+            "W04",
+            "W33",
+            "W34",
+            "W43",
+            "W55"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "L09",
+          "title": "업무 조정·근거·안전 종료",
+          "action_refs": [
+            "W05",
+            "W07",
+            "W08",
+            "W28"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "L10",
+          "title": "의견 전달·개선 근거",
+          "action_refs": [
+            "W51",
+            "W52"
+          ],
+          "role": "CONDITIONAL_SUPPORT"
+        }
+      ],
+      "strength": "가치 H01~H04 및 기능 F01~29, 사용자 기대와 직접 연결. 기능별 목표와 검증이 선명하다.",
+      "weakness": "L05의 판정·반영·조회 및 L06의 오류·L07의 안전 종료가 레슨/작업/접근 상태를 함께 다룬다. 같은 데이터의 소유자를 추가 지정하지 않으면 중복·순환 가능.",
+      "fit": "서비스 가치 및 기능 누락 검토용; L07/L09 중복 참조 W37/38은 이 비교에서 L07을 주 책임으로 가정(원본 수정 없음).",
+      "request_footprint": [
+        {
+          "id": "Q01",
+          "groups": [
+            "L07"
+          ],
+          "action_refs": [
+            "W54",
+            "W09",
+            "W10",
+            "W13",
+            "W12"
+          ]
+        },
+        {
+          "id": "Q02",
+          "groups": [
+            "L07",
+            "L06"
+          ],
+          "action_refs": [
+            "W11",
+            "W12",
+            "W13",
+            "W53"
+          ]
+        },
+        {
+          "id": "Q03",
+          "groups": [
+            "L07"
+          ],
+          "action_refs": [
+            "W54",
+            "W09",
+            "W14"
+          ]
+        },
+        {
+          "id": "Q04",
+          "groups": [
+            "L07"
+          ],
+          "action_refs": [
+            "W15"
+          ]
+        },
+        {
+          "id": "Q05",
+          "groups": [
+            "L07"
+          ],
+          "action_refs": [
+            "W16"
+          ]
+        },
+        {
+          "id": "Q06",
+          "groups": [
+            "L07",
+            "L06"
+          ],
+          "action_refs": [
+            "W17",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q07",
+          "groups": [
+            "L02",
+            "L07",
+            "L08",
+            "L06"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W18",
+            "W06",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q08",
+          "groups": [
+            "L07",
+            "L08",
+            "L06"
+          ],
+          "action_refs": [
+            "W19",
+            "W37",
+            "W55",
+            "W20",
+            "W38",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q09",
+          "groups": [
+            "L07",
+            "L08",
+            "L06"
+          ],
+          "action_refs": [
+            "W54",
+            "W09",
+            "W14",
+            "W19",
+            "W37",
+            "W55",
+            "W21",
+            "W38",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q10",
+          "groups": [
+            "L01",
+            "L06"
+          ],
+          "action_refs": [
+            "W22",
+            "W23",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q11",
+          "groups": [
+            "L01",
+            "L06"
+          ],
+          "action_refs": [
+            "W22",
+            "W23",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q12",
+          "groups": [
+            "L01"
+          ],
+          "action_refs": [
+            "W24"
+          ]
+        },
+        {
+          "id": "Q13",
+          "groups": [
+            "L01"
+          ],
+          "action_refs": [
+            "W24"
+          ]
+        },
+        {
+          "id": "Q14",
+          "groups": [
+            "L01",
+            "L06"
+          ],
+          "action_refs": [
+            "W22",
+            "W23",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q15",
+          "groups": [
+            "L01",
+            "L06"
+          ],
+          "action_refs": [
+            "W22",
+            "W23",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q16",
+          "groups": [
+            "L02",
+            "L07",
+            "L08",
+            "L06"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W26",
+            "W06",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q17",
+          "groups": [
+            "L07",
+            "L02",
+            "L06"
+          ],
+          "action_refs": [
+            "W19",
+            "W27",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q18",
+          "groups": [
+            "L02",
+            "L07",
+            "L08",
+            "L06"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W19",
+            "W26",
+            "W06",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q19",
+          "groups": [
+            "L07",
+            "L09",
+            "L06"
+          ],
+          "action_refs": [
+            "W19",
+            "W28",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q20",
+          "groups": [
+            "L07",
+            "L09",
+            "L06"
+          ],
+          "action_refs": [
+            "W19",
+            "W28",
+            "W38",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q21",
+          "groups": [
+            "L01",
+            "L02",
+            "L07",
+            "L08",
+            "L05"
+          ],
+          "action_refs": [
+            "W24",
+            "W29",
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W42",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q22",
+          "groups": [
+            "L02",
+            "L07",
+            "L08"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W35",
+            "W36",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q23",
+          "groups": [
+            "L07",
+            "L08",
+            "L06"
+          ],
+          "action_refs": [
+            "W19",
+            "W37",
+            "W55",
+            "W38",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q24",
+          "groups": [
+            "L08"
+          ],
+          "action_refs": [
+            "W33",
+            "W34"
+          ]
+        },
+        {
+          "id": "Q25",
+          "groups": [
+            "L08"
+          ],
+          "action_refs": [
+            "W33",
+            "W34"
+          ]
+        },
+        {
+          "id": "Q26",
+          "groups": [
+            "L08"
+          ],
+          "action_refs": [
+            "W33",
+            "W34"
+          ]
+        },
+        {
+          "id": "Q27",
+          "groups": [
+            "L08"
+          ],
+          "action_refs": [
+            "W33",
+            "W34"
+          ]
+        },
+        {
+          "id": "Q28",
+          "groups": [
+            "L02",
+            "L03",
+            "L07",
+            "L08",
+            "L05"
+          ],
+          "action_refs": [
+            "W39",
+            "W40",
+            "W41",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W42",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q29",
+          "groups": [
+            "L02",
+            "L03"
+          ],
+          "action_refs": [
+            "W39",
+            "W40",
+            "W41"
+          ]
+        },
+        {
+          "id": "Q30",
+          "groups": [
+            "L02"
+          ],
+          "action_refs": [
+            "W39"
+          ]
+        },
+        {
+          "id": "Q31",
+          "groups": [
+            "L02",
+            "L07",
+            "L08",
+            "L05"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W42",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q32",
+          "groups": [
+            "L02",
+            "L07",
+            "L08",
+            "L05"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W42",
+            "W45",
+            "W46",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q33",
+          "groups": [
+            "L02",
+            "L07",
+            "L08",
+            "L03",
+            "L09",
+            "L04",
+            "L05"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W40",
+            "W41",
+            "W43",
+            "W05",
+            "W44",
+            "W42",
+            "W45",
+            "W46",
+            "W47",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q34",
+          "groups": [
+            "L02",
+            "L07",
+            "L08",
+            "L03",
+            "L09",
+            "L04",
+            "L05"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W40",
+            "W41",
+            "W43",
+            "W05",
+            "W44",
+            "W42",
+            "W45",
+            "W46",
+            "W47",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q35",
+          "groups": [
+            "L02",
+            "L07",
+            "L08",
+            "L03",
+            "L09",
+            "L04",
+            "L05"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W40",
+            "W41",
+            "W43",
+            "W05",
+            "W44",
+            "W42",
+            "W45",
+            "W46",
+            "W47",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q36",
+          "groups": [
+            "L05"
+          ],
+          "action_refs": [
+            "W48"
+          ]
+        },
+        {
+          "id": "Q37",
+          "groups": [
+            "L05",
+            "L06"
+          ],
+          "action_refs": [
+            "W48",
+            "W49"
+          ]
+        },
+        {
+          "id": "Q38",
+          "groups": [
+            "L05",
+            "L06",
+            "L09"
+          ],
+          "action_refs": [
+            "W48",
+            "W50",
+            "W08",
+            "W53",
+            "W49"
+          ]
+        },
+        {
+          "id": "Q39",
+          "groups": [
+            "L10",
+            "L06"
+          ],
+          "action_refs": [
+            "W51",
+            "W52",
+            "W06"
+          ]
+        }
+      ],
+      "change_footprint": [
+        {
+          "id": "C1",
+          "groups": [
+            "L07"
+          ]
+        },
+        {
+          "id": "C2",
+          "groups": [
+            "L07",
+            "L08"
+          ]
+        },
+        {
+          "id": "C3",
+          "groups": [
+            "L02",
+            "L03",
+            "L05",
+            "L04"
+          ]
+        },
+        {
+          "id": "C4",
+          "groups": [
+            "L01"
+          ]
+        },
+        {
+          "id": "C5",
+          "groups": [
+            "L08",
+            "L04",
+            "L05",
+            "L06"
+          ]
+        },
+        {
+          "id": "C6",
+          "groups": [
+            "L07",
+            "L09",
+            "L08"
+          ]
+        },
+        {
+          "id": "C7",
+          "groups": [
+            "L01",
+            "L05",
+            "L09"
+          ]
+        }
+      ],
+      "metrics": {
+        "primary_responsibilities": 9,
+        "root_composition_groups": 0,
+        "conditional_support_groups": 1,
+        "total_action_groups": 10,
+        "request_coverage": 39,
+        "mean_request_groups": 2.69,
+        "median_request_groups": 2,
+        "single_group_requests": 12,
+        "max_request_groups": 7,
+        "example_request_groups": {
+          "Q01": 1,
+          "Q07": 4,
+          "Q09": 3,
+          "Q14": 2,
+          "Q22": 3,
+          "Q25": 1,
+          "Q28": 5,
+          "Q32": 4,
+          "Q33": 7,
+          "Q36": 1,
+          "Q38": 3
+        },
+        "change_group_counts": {
+          "C1": 1,
+          "C2": 2,
+          "C3": 4,
+          "C4": 1,
+          "C5": 4,
+          "C6": 3,
+          "C7": 3
+        }
+      }
+    },
+    {
+      "id": "A3",
+      "name": "사용자 목표·유스케이스 중심",
+      "criterion": "계정 이용, 레슨 편집, 인증·권한 결정, 외부 업무, 결과·후속 요청",
+      "groups": [
+        {
+          "id": "R",
+          "title": "공통 요청 조합",
+          "action_refs": [
+            "W01",
+            "W02",
+            "W03",
+            "W04",
+            "W06",
+            "W07",
+            "W08",
+            "W19",
+            "W53"
+          ],
+          "role": "ROOT_COMPOSITION"
+        },
+        {
+          "id": "A",
+          "title": "계정 이용·관리",
+          "action_refs": [
+            "W09",
+            "W10",
+            "W11",
+            "W12",
+            "W13",
+            "W14",
+            "W15",
+            "W16",
+            "W17",
+            "W18",
+            "W20",
+            "W21",
+            "W54"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "L",
+          "title": "레슨 편집·연결·가져오기",
+          "action_refs": [
+            "W22",
+            "W23",
+            "W24",
+            "W26",
+            "W27",
+            "W28",
+            "W29"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "I",
+          "title": "외부 인증·권한 결정",
+          "action_refs": [
+            "W31",
+            "W32",
+            "W33",
+            "W34",
+            "W35",
+            "W36",
+            "W37",
+            "W38",
+            "W55"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "P",
+          "title": "외부 업무 준비·실행·확인",
+          "action_refs": [
+            "W05",
+            "W25",
+            "W30",
+            "W39",
+            "W40",
+            "W41",
+            "W42",
+            "W43",
+            "W44",
+            "W45",
+            "W46",
+            "W47"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "T",
+          "title": "결과 조회·후속 요청",
+          "action_refs": [
+            "W48",
+            "W49",
+            "W50"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "F",
+          "title": "의견 접수",
+          "action_refs": [
+            "W51",
+            "W52"
+          ],
+          "role": "CONDITIONAL_SUPPORT"
+        }
+      ],
+      "strength": "요청별 수직 기능 구현, 시나리오 시험, 제품 기능 변경을 추적하기 좋다. 등록·갱신·삭제의 공통 준비/실행을 한 기능군으로 묶는다.",
+      "weakness": "외부 업무와 레슨 편집이 같은 레슨 정본을 변경하고, 결과·후속 기능이 외부 업무의 상태를 읽는다. 저장·권한·중복 조건을 유스케이스마다 중복 구현하면 정합성 저하.",
+      "fit": "상위 소유권이 아니라 요청별 조합 함수/vertical slice 및 검증 조직에 활용.",
+      "request_footprint": [
+        {
+          "id": "Q01",
+          "groups": [
+            "A"
+          ],
+          "action_refs": [
+            "W54",
+            "W09",
+            "W10",
+            "W13",
+            "W12"
+          ]
+        },
+        {
+          "id": "Q02",
+          "groups": [
+            "A",
+            "R"
+          ],
+          "action_refs": [
+            "W11",
+            "W12",
+            "W13",
+            "W53"
+          ]
+        },
+        {
+          "id": "Q03",
+          "groups": [
+            "A"
+          ],
+          "action_refs": [
+            "W54",
+            "W09",
+            "W14"
+          ]
+        },
+        {
+          "id": "Q04",
+          "groups": [
+            "A"
+          ],
+          "action_refs": [
+            "W15"
+          ]
+        },
+        {
+          "id": "Q05",
+          "groups": [
+            "A"
+          ],
+          "action_refs": [
+            "W16"
+          ]
+        },
+        {
+          "id": "Q06",
+          "groups": [
+            "A",
+            "R"
+          ],
+          "action_refs": [
+            "W17",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q07",
+          "groups": [
+            "P",
+            "I",
+            "A",
+            "R"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W18",
+            "W06",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q08",
+          "groups": [
+            "R",
+            "I",
+            "A"
+          ],
+          "action_refs": [
+            "W19",
+            "W37",
+            "W55",
+            "W20",
+            "W38",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q09",
+          "groups": [
+            "A",
+            "R",
+            "I"
+          ],
+          "action_refs": [
+            "W54",
+            "W09",
+            "W14",
+            "W19",
+            "W37",
+            "W55",
+            "W21",
+            "W38",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q10",
+          "groups": [
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W22",
+            "W23",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q11",
+          "groups": [
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W22",
+            "W23",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q12",
+          "groups": [
+            "L"
+          ],
+          "action_refs": [
+            "W24"
+          ]
+        },
+        {
+          "id": "Q13",
+          "groups": [
+            "L"
+          ],
+          "action_refs": [
+            "W24"
+          ]
+        },
+        {
+          "id": "Q14",
+          "groups": [
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W22",
+            "W23",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q15",
+          "groups": [
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W22",
+            "W23",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q16",
+          "groups": [
+            "P",
+            "I",
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W26",
+            "W06",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q17",
+          "groups": [
+            "R",
+            "L"
+          ],
+          "action_refs": [
+            "W19",
+            "W27",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q18",
+          "groups": [
+            "P",
+            "I",
+            "R",
+            "L"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W19",
+            "W26",
+            "W06",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q19",
+          "groups": [
+            "R",
+            "L"
+          ],
+          "action_refs": [
+            "W19",
+            "W28",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q20",
+          "groups": [
+            "R",
+            "L",
+            "I"
+          ],
+          "action_refs": [
+            "W19",
+            "W28",
+            "W38",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q21",
+          "groups": [
+            "L",
+            "P",
+            "I"
+          ],
+          "action_refs": [
+            "W24",
+            "W29",
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W42",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q22",
+          "groups": [
+            "P",
+            "I"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W35",
+            "W36",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q23",
+          "groups": [
+            "R",
+            "I"
+          ],
+          "action_refs": [
+            "W19",
+            "W37",
+            "W55",
+            "W38",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q24",
+          "groups": [
+            "I"
+          ],
+          "action_refs": [
+            "W33",
+            "W34"
+          ]
+        },
+        {
+          "id": "Q25",
+          "groups": [
+            "I"
+          ],
+          "action_refs": [
+            "W33",
+            "W34"
+          ]
+        },
+        {
+          "id": "Q26",
+          "groups": [
+            "I"
+          ],
+          "action_refs": [
+            "W33",
+            "W34"
+          ]
+        },
+        {
+          "id": "Q27",
+          "groups": [
+            "I"
+          ],
+          "action_refs": [
+            "W33",
+            "W34"
+          ]
+        },
+        {
+          "id": "Q28",
+          "groups": [
+            "P",
+            "I"
+          ],
+          "action_refs": [
+            "W39",
+            "W40",
+            "W41",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W42",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q29",
+          "groups": [
+            "P"
+          ],
+          "action_refs": [
+            "W39",
+            "W40",
+            "W41"
+          ]
+        },
+        {
+          "id": "Q30",
+          "groups": [
+            "P"
+          ],
+          "action_refs": [
+            "W39"
+          ]
+        },
+        {
+          "id": "Q31",
+          "groups": [
+            "P",
+            "I"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W42",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q32",
+          "groups": [
+            "P",
+            "I"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W42",
+            "W45",
+            "W46",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q33",
+          "groups": [
+            "P",
+            "I"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W40",
+            "W41",
+            "W43",
+            "W05",
+            "W44",
+            "W42",
+            "W45",
+            "W46",
+            "W47",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q34",
+          "groups": [
+            "P",
+            "I"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W40",
+            "W41",
+            "W43",
+            "W05",
+            "W44",
+            "W42",
+            "W45",
+            "W46",
+            "W47",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q35",
+          "groups": [
+            "P",
+            "I"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W40",
+            "W41",
+            "W43",
+            "W05",
+            "W44",
+            "W42",
+            "W45",
+            "W46",
+            "W47",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q36",
+          "groups": [
+            "T"
+          ],
+          "action_refs": [
+            "W48"
+          ]
+        },
+        {
+          "id": "Q37",
+          "groups": [
+            "T"
+          ],
+          "action_refs": [
+            "W48",
+            "W49"
+          ]
+        },
+        {
+          "id": "Q38",
+          "groups": [
+            "T",
+            "R"
+          ],
+          "action_refs": [
+            "W48",
+            "W50",
+            "W08",
+            "W53",
+            "W49"
+          ]
+        },
+        {
+          "id": "Q39",
+          "groups": [
+            "F",
+            "R"
+          ],
+          "action_refs": [
+            "W51",
+            "W52",
+            "W06"
+          ]
+        }
+      ],
+      "change_footprint": [
+        {
+          "id": "C1",
+          "groups": [
+            "A"
+          ]
+        },
+        {
+          "id": "C2",
+          "groups": [
+            "P",
+            "I"
+          ]
+        },
+        {
+          "id": "C3",
+          "groups": [
+            "P"
+          ]
+        },
+        {
+          "id": "C4",
+          "groups": [
+            "L"
+          ]
+        },
+        {
+          "id": "C5",
+          "groups": [
+            "R",
+            "P",
+            "T"
+          ]
+        },
+        {
+          "id": "C6",
+          "groups": [
+            "R",
+            "A",
+            "L",
+            "I"
+          ]
+        },
+        {
+          "id": "C7",
+          "groups": [
+            "L",
+            "P",
+            "T",
+            "R"
+          ]
+        }
+      ],
+      "metrics": {
+        "primary_responsibilities": 5,
+        "root_composition_groups": 1,
+        "conditional_support_groups": 1,
+        "total_action_groups": 7,
+        "request_coverage": 39,
+        "mean_request_groups": 1.9,
+        "median_request_groups": 2,
+        "single_group_requests": 14,
+        "max_request_groups": 4,
+        "example_request_groups": {
+          "Q01": 1,
+          "Q07": 4,
+          "Q09": 3,
+          "Q14": 2,
+          "Q22": 2,
+          "Q25": 1,
+          "Q28": 2,
+          "Q32": 2,
+          "Q33": 2,
+          "Q36": 1,
+          "Q38": 2
+        },
+        "change_group_counts": {
+          "C1": 1,
+          "C2": 2,
+          "C3": 1,
+          "C4": 1,
+          "C5": 3,
+          "C6": 4,
+          "C7": 4
+        }
+      }
+    },
+    {
+      "id": "A4",
+      "name": "처리 단계 중심",
+      "criterion": "수신·판단, 준비, 실행, 관측, 반영·정리, 결과 제공",
+      "groups": [
+        {
+          "id": "G",
+          "title": "접수·판단",
+          "action_refs": [
+            "W01",
+            "W02",
+            "W03",
+            "W04",
+            "W19",
+            "W25",
+            "W33",
+            "W39",
+            "W43",
+            "W50"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "P",
+          "title": "준비·인증",
+          "action_refs": [
+            "W09",
+            "W10",
+            "W11",
+            "W14",
+            "W22",
+            "W29",
+            "W30",
+            "W31",
+            "W32",
+            "W34",
+            "W40",
+            "W41",
+            "W54"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "E",
+          "title": "실행·변경",
+          "action_refs": [
+            "W05",
+            "W12",
+            "W13",
+            "W15",
+            "W17",
+            "W18",
+            "W20",
+            "W21",
+            "W23",
+            "W26",
+            "W27",
+            "W28",
+            "W35",
+            "W36",
+            "W44",
+            "W55"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "O",
+          "title": "관측·판정",
+          "action_refs": [
+            "W06",
+            "W16",
+            "W24",
+            "W42",
+            "W45",
+            "W48"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "S",
+          "title": "반영·안전·정리",
+          "action_refs": [
+            "W37",
+            "W38",
+            "W46",
+            "W47",
+            "W49",
+            "W53"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "R",
+          "title": "기록·전달",
+          "action_refs": [
+            "W07",
+            "W08"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "F",
+          "title": "의견 접수",
+          "action_refs": [
+            "W51",
+            "W52"
+          ],
+          "role": "CONDITIONAL_SUPPORT"
+        }
+      ],
+      "strength": "외부 등록의 K1~K7, 중단·복구·관측 단계와 처리 계약을 이해하기 쉽다.",
+      "weakness": "한 레슨/인증/작업 상태를 여러 단계가 공유한다. 조회나 승인 요청에 일률 파이프라인 부적합; 조건부·재검증·늦은 효과는 단일 순서가 아니다.",
+      "fit": "요청 실행/상태 전이 그래프에 활용; 상위 소유 구조에는 부적합.",
+      "request_footprint": [
+        {
+          "id": "Q01",
+          "groups": [
+            "P",
+            "E"
+          ],
+          "action_refs": [
+            "W54",
+            "W09",
+            "W10",
+            "W13",
+            "W12"
+          ]
+        },
+        {
+          "id": "Q02",
+          "groups": [
+            "P",
+            "E",
+            "S"
+          ],
+          "action_refs": [
+            "W11",
+            "W12",
+            "W13",
+            "W53"
+          ]
+        },
+        {
+          "id": "Q03",
+          "groups": [
+            "P"
+          ],
+          "action_refs": [
+            "W54",
+            "W09",
+            "W14"
+          ]
+        },
+        {
+          "id": "Q04",
+          "groups": [
+            "E"
+          ],
+          "action_refs": [
+            "W15"
+          ]
+        },
+        {
+          "id": "Q05",
+          "groups": [
+            "O"
+          ],
+          "action_refs": [
+            "W16"
+          ]
+        },
+        {
+          "id": "Q06",
+          "groups": [
+            "E",
+            "O"
+          ],
+          "action_refs": [
+            "W17",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q07",
+          "groups": [
+            "G",
+            "P",
+            "E",
+            "O",
+            "S"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W18",
+            "W06",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q08",
+          "groups": [
+            "G",
+            "S",
+            "E",
+            "O"
+          ],
+          "action_refs": [
+            "W19",
+            "W37",
+            "W55",
+            "W20",
+            "W38",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q09",
+          "groups": [
+            "P",
+            "G",
+            "S",
+            "E",
+            "O"
+          ],
+          "action_refs": [
+            "W54",
+            "W09",
+            "W14",
+            "W19",
+            "W37",
+            "W55",
+            "W21",
+            "W38",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q10",
+          "groups": [
+            "P",
+            "E",
+            "O"
+          ],
+          "action_refs": [
+            "W22",
+            "W23",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q11",
+          "groups": [
+            "P",
+            "E",
+            "O"
+          ],
+          "action_refs": [
+            "W22",
+            "W23",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q12",
+          "groups": [
+            "O"
+          ],
+          "action_refs": [
+            "W24"
+          ]
+        },
+        {
+          "id": "Q13",
+          "groups": [
+            "O"
+          ],
+          "action_refs": [
+            "W24"
+          ]
+        },
+        {
+          "id": "Q14",
+          "groups": [
+            "P",
+            "E",
+            "O"
+          ],
+          "action_refs": [
+            "W22",
+            "W23",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q15",
+          "groups": [
+            "P",
+            "E",
+            "O"
+          ],
+          "action_refs": [
+            "W22",
+            "W23",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q16",
+          "groups": [
+            "G",
+            "P",
+            "E",
+            "O",
+            "S"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W26",
+            "W06",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q17",
+          "groups": [
+            "G",
+            "E",
+            "O"
+          ],
+          "action_refs": [
+            "W19",
+            "W27",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q18",
+          "groups": [
+            "G",
+            "P",
+            "E",
+            "O",
+            "S"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W19",
+            "W26",
+            "W06",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q19",
+          "groups": [
+            "G",
+            "E",
+            "O"
+          ],
+          "action_refs": [
+            "W19",
+            "W28",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q20",
+          "groups": [
+            "G",
+            "E",
+            "S",
+            "O"
+          ],
+          "action_refs": [
+            "W19",
+            "W28",
+            "W38",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q21",
+          "groups": [
+            "O",
+            "P",
+            "G",
+            "S"
+          ],
+          "action_refs": [
+            "W24",
+            "W29",
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W42",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q22",
+          "groups": [
+            "G",
+            "P",
+            "E",
+            "S"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W35",
+            "W36",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q23",
+          "groups": [
+            "G",
+            "S",
+            "E",
+            "O"
+          ],
+          "action_refs": [
+            "W19",
+            "W37",
+            "W55",
+            "W38",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q24",
+          "groups": [
+            "G",
+            "P"
+          ],
+          "action_refs": [
+            "W33",
+            "W34"
+          ]
+        },
+        {
+          "id": "Q25",
+          "groups": [
+            "G",
+            "P"
+          ],
+          "action_refs": [
+            "W33",
+            "W34"
+          ]
+        },
+        {
+          "id": "Q26",
+          "groups": [
+            "G",
+            "P"
+          ],
+          "action_refs": [
+            "W33",
+            "W34"
+          ]
+        },
+        {
+          "id": "Q27",
+          "groups": [
+            "G",
+            "P"
+          ],
+          "action_refs": [
+            "W33",
+            "W34"
+          ]
+        },
+        {
+          "id": "Q28",
+          "groups": [
+            "G",
+            "P",
+            "O",
+            "S"
+          ],
+          "action_refs": [
+            "W39",
+            "W40",
+            "W41",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W42",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q29",
+          "groups": [
+            "G",
+            "P"
+          ],
+          "action_refs": [
+            "W39",
+            "W40",
+            "W41"
+          ]
+        },
+        {
+          "id": "Q30",
+          "groups": [
+            "G"
+          ],
+          "action_refs": [
+            "W39"
+          ]
+        },
+        {
+          "id": "Q31",
+          "groups": [
+            "G",
+            "P",
+            "O",
+            "S"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W42",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q32",
+          "groups": [
+            "G",
+            "P",
+            "O",
+            "S"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W42",
+            "W45",
+            "W46",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q33",
+          "groups": [
+            "G",
+            "P",
+            "E",
+            "O",
+            "S"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W40",
+            "W41",
+            "W43",
+            "W05",
+            "W44",
+            "W42",
+            "W45",
+            "W46",
+            "W47",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q34",
+          "groups": [
+            "G",
+            "P",
+            "E",
+            "O",
+            "S"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W40",
+            "W41",
+            "W43",
+            "W05",
+            "W44",
+            "W42",
+            "W45",
+            "W46",
+            "W47",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q35",
+          "groups": [
+            "G",
+            "P",
+            "E",
+            "O",
+            "S"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W40",
+            "W41",
+            "W43",
+            "W05",
+            "W44",
+            "W42",
+            "W45",
+            "W46",
+            "W47",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q36",
+          "groups": [
+            "O"
+          ],
+          "action_refs": [
+            "W48"
+          ]
+        },
+        {
+          "id": "Q37",
+          "groups": [
+            "O",
+            "S"
+          ],
+          "action_refs": [
+            "W48",
+            "W49"
+          ]
+        },
+        {
+          "id": "Q38",
+          "groups": [
+            "O",
+            "G",
+            "R",
+            "S"
+          ],
+          "action_refs": [
+            "W48",
+            "W50",
+            "W08",
+            "W53",
+            "W49"
+          ]
+        },
+        {
+          "id": "Q39",
+          "groups": [
+            "F",
+            "O"
+          ],
+          "action_refs": [
+            "W51",
+            "W52",
+            "W06"
+          ]
+        }
+      ],
+      "change_footprint": [
+        {
+          "id": "C1",
+          "groups": [
+            "P",
+            "E"
+          ]
+        },
+        {
+          "id": "C2",
+          "groups": [
+            "P",
+            "G",
+            "E",
+            "S"
+          ]
+        },
+        {
+          "id": "C3",
+          "groups": [
+            "G",
+            "P",
+            "O",
+            "E"
+          ]
+        },
+        {
+          "id": "C4",
+          "groups": [
+            "P",
+            "E",
+            "O"
+          ]
+        },
+        {
+          "id": "C5",
+          "groups": [
+            "G",
+            "E",
+            "O"
+          ]
+        },
+        {
+          "id": "C6",
+          "groups": [
+            "G",
+            "E",
+            "S"
+          ]
+        },
+        {
+          "id": "C7",
+          "groups": [
+            "O",
+            "S",
+            "R"
+          ]
+        }
+      ],
+      "metrics": {
+        "primary_responsibilities": 6,
+        "root_composition_groups": 0,
+        "conditional_support_groups": 1,
+        "total_action_groups": 7,
+        "request_coverage": 39,
+        "mean_request_groups": 3,
+        "median_request_groups": 3,
+        "single_group_requests": 7,
+        "max_request_groups": 5,
+        "example_request_groups": {
+          "Q01": 2,
+          "Q07": 5,
+          "Q09": 5,
+          "Q14": 3,
+          "Q22": 4,
+          "Q25": 2,
+          "Q28": 4,
+          "Q32": 4,
+          "Q33": 5,
+          "Q36": 1,
+          "Q38": 4
+        },
+        "change_group_counts": {
+          "C1": 2,
+          "C2": 4,
+          "C3": 4,
+          "C4": 3,
+          "C5": 3,
+          "C6": 3,
+          "C7": 3
+        }
+      }
+    },
+    {
+      "id": "A5",
+      "name": "변경 가능성·정보 은닉 중심",
+      "criterion": "Google 제공자, 계정 모델, 정책, 인증 실행환경, 레슨 모델, 작업 수명, 플랫폼별 구현",
+      "groups": [
+        {
+          "id": "R",
+          "title": "서비스 요청별 조합",
+          "action_refs": [
+            "W01",
+            "W04",
+            "W06",
+            "W08",
+            "W19",
+            "W38",
+            "W49",
+            "W53"
+          ],
+          "role": "ROOT_COMPOSITION"
+        },
+        {
+          "id": "G",
+          "title": "Google·자체 로그인 제공 방식",
+          "action_refs": [
+            "W09",
+            "W13",
+            "W14",
+            "W15",
+            "W54"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "A",
+          "title": "계정 모델·관계",
+          "action_refs": [
+            "W10",
+            "W11",
+            "W12",
+            "W16",
+            "W17",
+            "W18",
+            "W20",
+            "W21"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "I",
+          "title": "접근·승인 정책",
+          "action_refs": [
+            "W02",
+            "W33",
+            "W34",
+            "W55"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "E",
+          "title": "외부 인증·실행 환경",
+          "action_refs": [
+            "W30",
+            "W31",
+            "W32",
+            "W35",
+            "W36",
+            "W37"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "L",
+          "title": "레슨 정보·저장 모델",
+          "action_refs": [
+            "W22",
+            "W23",
+            "W24",
+            "W26",
+            "W27",
+            "W28",
+            "W29",
+            "W46"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "T",
+          "title": "작업 수명·근거·판정",
+          "action_refs": [
+            "W03",
+            "W05",
+            "W07",
+            "W43",
+            "W45",
+            "W47",
+            "W48",
+            "W50"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "P",
+          "title": "플랫폼 지원·규칙·어댑터",
+          "action_refs": [
+            "W25",
+            "W39",
+            "W40",
+            "W41",
+            "W42",
+            "W44"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "F",
+          "title": "의견 접수",
+          "action_refs": [
+            "W51",
+            "W52"
+          ],
+          "role": "CONDITIONAL_SUPPORT"
+        }
+      ],
+      "strength": "Google, 플랫폼 규칙, 로컬/원격 런타임, 정책 등 변경 요인이 분명하다. 교체 가능한 포트와 독립 시험 경계를 만들기 좋다.",
+      "weakness": "변경 가능성은 예상에 의존하며 계정·권한·인증 업무를 상위에서 많이 분산한다. 현재 팀/규모에서 독립 모듈·배포 비용의 근거 부족.",
+      "fit": "권장 구조의 하위 분리 및 기술 경계에 활용. 보안 격리는 논리 묶음과 무관하게 강제.",
+      "request_footprint": [
+        {
+          "id": "Q01",
+          "groups": [
+            "G",
+            "A"
+          ],
+          "action_refs": [
+            "W54",
+            "W09",
+            "W10",
+            "W13",
+            "W12"
+          ]
+        },
+        {
+          "id": "Q02",
+          "groups": [
+            "A",
+            "G",
+            "R"
+          ],
+          "action_refs": [
+            "W11",
+            "W12",
+            "W13",
+            "W53"
+          ]
+        },
+        {
+          "id": "Q03",
+          "groups": [
+            "G"
+          ],
+          "action_refs": [
+            "W54",
+            "W09",
+            "W14"
+          ]
+        },
+        {
+          "id": "Q04",
+          "groups": [
+            "G"
+          ],
+          "action_refs": [
+            "W15"
+          ]
+        },
+        {
+          "id": "Q05",
+          "groups": [
+            "A"
+          ],
+          "action_refs": [
+            "W16"
+          ]
+        },
+        {
+          "id": "Q06",
+          "groups": [
+            "A",
+            "R"
+          ],
+          "action_refs": [
+            "W17",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q07",
+          "groups": [
+            "P",
+            "E",
+            "I",
+            "A",
+            "R"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W18",
+            "W06",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q08",
+          "groups": [
+            "R",
+            "E",
+            "I",
+            "A"
+          ],
+          "action_refs": [
+            "W19",
+            "W37",
+            "W55",
+            "W20",
+            "W38",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q09",
+          "groups": [
+            "G",
+            "R",
+            "E",
+            "I",
+            "A"
+          ],
+          "action_refs": [
+            "W54",
+            "W09",
+            "W14",
+            "W19",
+            "W37",
+            "W55",
+            "W21",
+            "W38",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q10",
+          "groups": [
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W22",
+            "W23",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q11",
+          "groups": [
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W22",
+            "W23",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q12",
+          "groups": [
+            "L"
+          ],
+          "action_refs": [
+            "W24"
+          ]
+        },
+        {
+          "id": "Q13",
+          "groups": [
+            "L"
+          ],
+          "action_refs": [
+            "W24"
+          ]
+        },
+        {
+          "id": "Q14",
+          "groups": [
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W22",
+            "W23",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q15",
+          "groups": [
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W22",
+            "W23",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q16",
+          "groups": [
+            "P",
+            "E",
+            "I",
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W26",
+            "W06",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q17",
+          "groups": [
+            "R",
+            "L"
+          ],
+          "action_refs": [
+            "W19",
+            "W27",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q18",
+          "groups": [
+            "P",
+            "E",
+            "I",
+            "R",
+            "L"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W19",
+            "W26",
+            "W06",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q19",
+          "groups": [
+            "R",
+            "L"
+          ],
+          "action_refs": [
+            "W19",
+            "W28",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q20",
+          "groups": [
+            "R",
+            "L"
+          ],
+          "action_refs": [
+            "W19",
+            "W28",
+            "W38",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q21",
+          "groups": [
+            "L",
+            "P",
+            "E",
+            "I",
+            "R"
+          ],
+          "action_refs": [
+            "W24",
+            "W29",
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W42",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q22",
+          "groups": [
+            "P",
+            "E",
+            "I",
+            "R"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W35",
+            "W36",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q23",
+          "groups": [
+            "R",
+            "E",
+            "I"
+          ],
+          "action_refs": [
+            "W19",
+            "W37",
+            "W55",
+            "W38",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q24",
+          "groups": [
+            "I"
+          ],
+          "action_refs": [
+            "W33",
+            "W34"
+          ]
+        },
+        {
+          "id": "Q25",
+          "groups": [
+            "I"
+          ],
+          "action_refs": [
+            "W33",
+            "W34"
+          ]
+        },
+        {
+          "id": "Q26",
+          "groups": [
+            "I"
+          ],
+          "action_refs": [
+            "W33",
+            "W34"
+          ]
+        },
+        {
+          "id": "Q27",
+          "groups": [
+            "I"
+          ],
+          "action_refs": [
+            "W33",
+            "W34"
+          ]
+        },
+        {
+          "id": "Q28",
+          "groups": [
+            "P",
+            "E",
+            "I",
+            "R"
+          ],
+          "action_refs": [
+            "W39",
+            "W40",
+            "W41",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W42",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q29",
+          "groups": [
+            "P"
+          ],
+          "action_refs": [
+            "W39",
+            "W40",
+            "W41"
+          ]
+        },
+        {
+          "id": "Q30",
+          "groups": [
+            "P"
+          ],
+          "action_refs": [
+            "W39"
+          ]
+        },
+        {
+          "id": "Q31",
+          "groups": [
+            "P",
+            "E",
+            "I",
+            "R"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W42",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q32",
+          "groups": [
+            "P",
+            "E",
+            "I",
+            "T",
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W42",
+            "W45",
+            "W46",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q33",
+          "groups": [
+            "P",
+            "E",
+            "I",
+            "T",
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W40",
+            "W41",
+            "W43",
+            "W05",
+            "W44",
+            "W42",
+            "W45",
+            "W46",
+            "W47",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q34",
+          "groups": [
+            "P",
+            "E",
+            "I",
+            "T",
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W40",
+            "W41",
+            "W43",
+            "W05",
+            "W44",
+            "W42",
+            "W45",
+            "W46",
+            "W47",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q35",
+          "groups": [
+            "P",
+            "E",
+            "I",
+            "T",
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W40",
+            "W41",
+            "W43",
+            "W05",
+            "W44",
+            "W42",
+            "W45",
+            "W46",
+            "W47",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q36",
+          "groups": [
+            "T"
+          ],
+          "action_refs": [
+            "W48"
+          ]
+        },
+        {
+          "id": "Q37",
+          "groups": [
+            "T",
+            "R"
+          ],
+          "action_refs": [
+            "W48",
+            "W49"
+          ]
+        },
+        {
+          "id": "Q38",
+          "groups": [
+            "T",
+            "R"
+          ],
+          "action_refs": [
+            "W48",
+            "W50",
+            "W08",
+            "W53",
+            "W49"
+          ]
+        },
+        {
+          "id": "Q39",
+          "groups": [
+            "F",
+            "R"
+          ],
+          "action_refs": [
+            "W51",
+            "W52",
+            "W06"
+          ]
+        }
+      ],
+      "change_footprint": [
+        {
+          "id": "C1",
+          "groups": [
+            "G",
+            "A"
+          ]
+        },
+        {
+          "id": "C2",
+          "groups": [
+            "E",
+            "I",
+            "R"
+          ]
+        },
+        {
+          "id": "C3",
+          "groups": [
+            "P",
+            "T"
+          ]
+        },
+        {
+          "id": "C4",
+          "groups": [
+            "L"
+          ]
+        },
+        {
+          "id": "C5",
+          "groups": [
+            "T",
+            "P"
+          ]
+        },
+        {
+          "id": "C6",
+          "groups": [
+            "R",
+            "A",
+            "L",
+            "E",
+            "I"
+          ]
+        },
+        {
+          "id": "C7",
+          "groups": [
+            "L",
+            "P",
+            "T",
+            "R"
+          ]
+        }
+      ],
+      "metrics": {
+        "primary_responsibilities": 7,
+        "root_composition_groups": 1,
+        "conditional_support_groups": 1,
+        "total_action_groups": 9,
+        "request_coverage": 39,
+        "mean_request_groups": 2.74,
+        "median_request_groups": 2,
+        "single_group_requests": 12,
+        "max_request_groups": 6,
+        "example_request_groups": {
+          "Q01": 2,
+          "Q07": 5,
+          "Q09": 5,
+          "Q14": 2,
+          "Q22": 4,
+          "Q25": 1,
+          "Q28": 4,
+          "Q32": 6,
+          "Q33": 6,
+          "Q36": 1,
+          "Q38": 2
+        },
+        "change_group_counts": {
+          "C1": 2,
+          "C2": 3,
+          "C3": 2,
+          "C4": 1,
+          "C5": 2,
+          "C6": 5,
+          "C7": 4
+        }
+      }
+    },
+    {
+      "id": "A6",
+      "name": "관리 목적 중심 + 변경·보안 경계",
+      "criterion": "6대 관리 대상을 4개 상위 책임으로 응집하고 변경/보안 경계를 내부 및 기술 경계로 분리",
+      "groups": [
+        {
+          "id": "R",
+          "title": "서비스 요청별 조합",
+          "action_refs": [
+            "W01",
+            "W04",
+            "W06",
+            "W08",
+            "W19",
+            "W38",
+            "W49",
+            "W53"
+          ],
+          "role": "ROOT_COMPOSITION"
+        },
+        {
+          "id": "L",
+          "title": "레슨 관리",
+          "action_refs": [
+            "W22",
+            "W23",
+            "W24",
+            "W26",
+            "W27",
+            "W28",
+            "W29",
+            "W46"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "T",
+          "title": "작업·처리 근거 관리",
+          "action_refs": [
+            "W03",
+            "W05",
+            "W07",
+            "W43",
+            "W45",
+            "W47",
+            "W48",
+            "W50"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "P",
+          "title": "외부 플랫폼 연동",
+          "action_refs": [
+            "W25",
+            "W30",
+            "W39",
+            "W40",
+            "W41",
+            "W42",
+            "W44"
+          ],
+          "role": "RESPONSIBILITY"
+        },
+        {
+          "id": "F",
+          "title": "의견 접수",
+          "action_refs": [
+            "W51",
+            "W52"
+          ],
+          "role": "CONDITIONAL_SUPPORT"
+        },
+        {
+          "id": "I",
+          "title": "주체·인증·권한 관리",
+          "action_refs": [
+            "W02",
+            "W09",
+            "W10",
+            "W11",
+            "W12",
+            "W13",
+            "W14",
+            "W15",
+            "W16",
+            "W17",
+            "W18",
+            "W20",
+            "W21",
+            "W31",
+            "W32",
+            "W33",
+            "W34",
+            "W35",
+            "W36",
+            "W37",
+            "W54",
+            "W55"
+          ],
+          "role": "RESPONSIBILITY"
+        }
+      ],
+      "strength": "주체·자격·권한 수명 조합을 한 책임 경계 안에 두고 레슨 정본·작업 목표/증거·플랫폼 지식을 분리한다. 플랫폼별 변동/런타임과 인증 비밀을 하위 경계에서 격리 가능.",
+      "weakness": "주체·인증·권한이 비대해지거나 작업/요청 조합이 모든 정책의 책임자가 될 위험. 여러 데이터 변경의 원자성 및 실제 철회 경합은 별도 검증 필요.",
+      "fit": "권장 후보. 4는 도출 결과이지 목표 개수 아님. 의견은 별도 조건부 지원 책임, root는 상태 정본을 별도로 갖지 않는 조합 경계.",
+      "request_footprint": [
+        {
+          "id": "Q01",
+          "groups": [
+            "I"
+          ],
+          "action_refs": [
+            "W54",
+            "W09",
+            "W10",
+            "W13",
+            "W12"
+          ]
+        },
+        {
+          "id": "Q02",
+          "groups": [
+            "I",
+            "R"
+          ],
+          "action_refs": [
+            "W11",
+            "W12",
+            "W13",
+            "W53"
+          ]
+        },
+        {
+          "id": "Q03",
+          "groups": [
+            "I"
+          ],
+          "action_refs": [
+            "W54",
+            "W09",
+            "W14"
+          ]
+        },
+        {
+          "id": "Q04",
+          "groups": [
+            "I"
+          ],
+          "action_refs": [
+            "W15"
+          ]
+        },
+        {
+          "id": "Q05",
+          "groups": [
+            "I"
+          ],
+          "action_refs": [
+            "W16"
+          ]
+        },
+        {
+          "id": "Q06",
+          "groups": [
+            "I",
+            "R"
+          ],
+          "action_refs": [
+            "W17",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q07",
+          "groups": [
+            "P",
+            "I",
+            "R"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W18",
+            "W06",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q08",
+          "groups": [
+            "R",
+            "I"
+          ],
+          "action_refs": [
+            "W19",
+            "W37",
+            "W55",
+            "W20",
+            "W38",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q09",
+          "groups": [
+            "I",
+            "R"
+          ],
+          "action_refs": [
+            "W54",
+            "W09",
+            "W14",
+            "W19",
+            "W37",
+            "W55",
+            "W21",
+            "W38",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q10",
+          "groups": [
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W22",
+            "W23",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q11",
+          "groups": [
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W22",
+            "W23",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q12",
+          "groups": [
+            "L"
+          ],
+          "action_refs": [
+            "W24"
+          ]
+        },
+        {
+          "id": "Q13",
+          "groups": [
+            "L"
+          ],
+          "action_refs": [
+            "W24"
+          ]
+        },
+        {
+          "id": "Q14",
+          "groups": [
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W22",
+            "W23",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q15",
+          "groups": [
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W22",
+            "W23",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q16",
+          "groups": [
+            "P",
+            "I",
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W26",
+            "W06",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q17",
+          "groups": [
+            "R",
+            "L"
+          ],
+          "action_refs": [
+            "W19",
+            "W27",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q18",
+          "groups": [
+            "P",
+            "I",
+            "R",
+            "L"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W19",
+            "W26",
+            "W06",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q19",
+          "groups": [
+            "R",
+            "L"
+          ],
+          "action_refs": [
+            "W19",
+            "W28",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q20",
+          "groups": [
+            "R",
+            "L"
+          ],
+          "action_refs": [
+            "W19",
+            "W28",
+            "W38",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q21",
+          "groups": [
+            "L",
+            "P",
+            "I",
+            "R"
+          ],
+          "action_refs": [
+            "W24",
+            "W29",
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W42",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q22",
+          "groups": [
+            "P",
+            "I",
+            "R"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W35",
+            "W36",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q23",
+          "groups": [
+            "R",
+            "I"
+          ],
+          "action_refs": [
+            "W19",
+            "W37",
+            "W55",
+            "W38",
+            "W06"
+          ]
+        },
+        {
+          "id": "Q24",
+          "groups": [
+            "I"
+          ],
+          "action_refs": [
+            "W33",
+            "W34"
+          ]
+        },
+        {
+          "id": "Q25",
+          "groups": [
+            "I"
+          ],
+          "action_refs": [
+            "W33",
+            "W34"
+          ]
+        },
+        {
+          "id": "Q26",
+          "groups": [
+            "I"
+          ],
+          "action_refs": [
+            "W33",
+            "W34"
+          ]
+        },
+        {
+          "id": "Q27",
+          "groups": [
+            "I"
+          ],
+          "action_refs": [
+            "W33",
+            "W34"
+          ]
+        },
+        {
+          "id": "Q28",
+          "groups": [
+            "P",
+            "I",
+            "R"
+          ],
+          "action_refs": [
+            "W39",
+            "W40",
+            "W41",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W42",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q29",
+          "groups": [
+            "P"
+          ],
+          "action_refs": [
+            "W39",
+            "W40",
+            "W41"
+          ]
+        },
+        {
+          "id": "Q30",
+          "groups": [
+            "P"
+          ],
+          "action_refs": [
+            "W39"
+          ]
+        },
+        {
+          "id": "Q31",
+          "groups": [
+            "P",
+            "I",
+            "R"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W42",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q32",
+          "groups": [
+            "P",
+            "I",
+            "T",
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W42",
+            "W45",
+            "W46",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q33",
+          "groups": [
+            "P",
+            "I",
+            "T",
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W40",
+            "W41",
+            "W43",
+            "W05",
+            "W44",
+            "W42",
+            "W45",
+            "W46",
+            "W47",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q34",
+          "groups": [
+            "P",
+            "I",
+            "T",
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W40",
+            "W41",
+            "W43",
+            "W05",
+            "W44",
+            "W42",
+            "W45",
+            "W46",
+            "W47",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q35",
+          "groups": [
+            "P",
+            "I",
+            "T",
+            "L",
+            "R"
+          ],
+          "action_refs": [
+            "W39",
+            "W30",
+            "W33",
+            "W31",
+            "W32",
+            "W25",
+            "W40",
+            "W41",
+            "W43",
+            "W05",
+            "W44",
+            "W42",
+            "W45",
+            "W46",
+            "W47",
+            "W38"
+          ]
+        },
+        {
+          "id": "Q36",
+          "groups": [
+            "T"
+          ],
+          "action_refs": [
+            "W48"
+          ]
+        },
+        {
+          "id": "Q37",
+          "groups": [
+            "T",
+            "R"
+          ],
+          "action_refs": [
+            "W48",
+            "W49"
+          ]
+        },
+        {
+          "id": "Q38",
+          "groups": [
+            "T",
+            "R"
+          ],
+          "action_refs": [
+            "W48",
+            "W50",
+            "W08",
+            "W53",
+            "W49"
+          ]
+        },
+        {
+          "id": "Q39",
+          "groups": [
+            "F",
+            "R"
+          ],
+          "action_refs": [
+            "W51",
+            "W52",
+            "W06"
+          ]
+        }
+      ],
+      "change_footprint": [
+        {
+          "id": "C1",
+          "groups": [
+            "I"
+          ]
+        },
+        {
+          "id": "C2",
+          "groups": [
+            "P",
+            "I",
+            "R"
+          ]
+        },
+        {
+          "id": "C3",
+          "groups": [
+            "P",
+            "T"
+          ]
+        },
+        {
+          "id": "C4",
+          "groups": [
+            "L"
+          ]
+        },
+        {
+          "id": "C5",
+          "groups": [
+            "T",
+            "P"
+          ]
+        },
+        {
+          "id": "C6",
+          "groups": [
+            "R",
+            "I",
+            "L"
+          ]
+        },
+        {
+          "id": "C7",
+          "groups": [
+            "L",
+            "P",
+            "T",
+            "R"
+          ]
+        }
+      ],
+      "metrics": {
+        "primary_responsibilities": 4,
+        "root_composition_groups": 1,
+        "conditional_support_groups": 1,
+        "total_action_groups": 6,
+        "request_coverage": 39,
+        "mean_request_groups": 2.23,
+        "median_request_groups": 2,
+        "single_group_requests": 13,
+        "max_request_groups": 5,
+        "example_request_groups": {
+          "Q01": 1,
+          "Q07": 3,
+          "Q09": 2,
+          "Q14": 2,
+          "Q22": 3,
+          "Q25": 1,
+          "Q28": 3,
+          "Q32": 5,
+          "Q33": 5,
+          "Q36": 1,
+          "Q38": 2
+        },
+        "change_group_counts": {
+          "C1": 1,
+          "C2": 3,
+          "C3": 2,
+          "C4": 1,
+          "C5": 2,
+          "C6": 3,
+          "C7": 4
+        }
+      }
+    }
+  ],
+  "technical_layer_view": {
+    "kind": "ORTHOGONAL_VIEW_NOT_COMPARABLE_W_PARTITION",
+    "groups": [
+      {
+        "id": "UI",
+        "title": "사용자 인터페이스",
+        "role": "RESPONSIBILITY",
+        "boundary_refs": [
+          "B01",
+          "B07",
+          "B23",
+          "B35"
+        ]
+      },
+      {
+        "id": "API",
+        "title": "HTTP 경계",
+        "role": "RESPONSIBILITY",
+        "boundary_refs": [
+          "B02"
+        ]
+      },
+      {
+        "id": "APP",
+        "title": "응용·업무 제어",
+        "role": "RESPONSIBILITY",
+        "boundary_refs": [
+          "B03",
+          "B08",
+          "B09",
+          "B10",
+          "B18",
+          "B21",
+          "B22",
+          "B29",
+          "B32",
+          "B33"
+        ]
+      },
+      {
+        "id": "DATA",
+        "title": "데이터 접근·트랜잭션",
+        "role": "RESPONSIBILITY",
+        "boundary_refs": [
+          "B05",
+          "B20",
+          "B25",
+          "B26",
+          "B27",
+          "B28",
+          "B30",
+          "B31"
+        ]
+      },
+      {
+        "id": "PORT",
+        "title": "정보 준비·인증·외부 실행 포트",
+        "role": "RESPONSIBILITY",
+        "boundary_refs": [
+          "B04",
+          "B06",
+          "B11",
+          "B12",
+          "B13",
+          "B14",
+          "B15",
+          "B16",
+          "B17",
+          "B19",
+          "B24",
+          "B34"
+        ]
+      }
+    ],
+    "reason": "실제 B 경계의 대표 기술적 배치(혼합 경계 단일 대표). UI/API/응용/데이터/포트 계층은 구현/검증에 유용하나 도메인 상태 권위 분리 기준으로 쓰면 기능 변경시 횡단 증가 가능. 실행 환경 로컬/서버/원격은 독립 배치·보안 view이며 도메인 모듈 수와 동일하지 않음.",
+    "runtime": "사용자 로컬 실행과 원격 격리 환경은 실제 비밀·프로세스·네트워크 경계를 강제. 논리 I에서 권한과 인증을 묶어도 자격증명을 계정 DB로 중앙화하지 않음."
+  },
+  "change_cases": [
+    {
+      "id": "C1",
+      "name": "Google 인증·최초 이용 흐름 변경",
+      "actions": [
+        "W54",
+        "W09",
+        "W10",
+        "W11",
+        "W12",
+        "W13",
+        "W14"
+      ],
+      "basis": "Q01~03 및 운영 SSO 미확인 D01; 제공자 프로토콜만 변경할 경우 실제 영향은 이보다 좁을 수 있음."
+    },
+    {
+      "id": "C2",
+      "name": "외부 인증의 보존·전달·철회 정책 변경",
+      "actions": [
+        "W30",
+        "W31",
+        "W32",
+        "W33",
+        "W34",
+        "W35",
+        "W36",
+        "W37",
+        "W38",
+        "W55"
+      ],
+      "basis": "D13/AE, G05/G07. 보존/전달·접근·변경 별도, 런타임 격리 유지."
+    },
+    {
+      "id": "C3",
+      "name": "플랫폼 등록 필드·검증·접수 판정 변경",
+      "actions": [
+        "W39",
+        "W40",
+        "W41",
+        "W42",
+        "W44",
+        "W45"
+      ],
+      "basis": "B04/B12~21 및 G01/G02. 플랫폼 관측 의미와 전체 목표 판정을 구분."
+    },
+    {
+      "id": "C4",
+      "name": "편집·최신본 확정 조건 변경",
+      "actions": [
+        "W22",
+        "W23",
+        "W24"
+      ],
+      "basis": "Q10~15 G10/G11. 사용자 승인된 확정 의미 변경은 예외적으로 다른 모듈 계약도 바뀔 수 있음."
+    },
+    {
+      "id": "C5",
+      "name": "불명 효과·재실행 방지 정책 변경",
+      "actions": [
+        "W03",
+        "W43",
+        "W44",
+        "W45",
+        "W50"
+      ],
+      "basis": "G02/G08/G12. 작업 규칙과 플랫폼 중복 방어 모두 검증."
+    },
+    {
+      "id": "C6",
+      "name": "계정·레슨 종료와 접근 차단",
+      "actions": [
+        "W19",
+        "W20",
+        "W21",
+        "W28",
+        "W37",
+        "W38",
+        "W55"
+      ],
+      "basis": "G14 및 Q08/Q09/Q20/Q23. 영향 합성, 근거 보호, 접근 차단과 실제 파기 구별."
+    },
+    {
+      "id": "C7",
+      "name": "조회 결과·반영·사용자 결과 귀속",
+      "actions": [
+        "W24",
+        "W42",
+        "W45",
+        "W46",
+        "W47",
+        "W48",
+        "W08"
+      ],
+      "basis": "G01/G03/G04/G09/G13. 원본 관측, 판정, 반영, 결과 전달 의미 보존."
+    }
+  ],
+  "recommended": {
+    "candidate": "A6",
+    "status": "PROPOSED",
+    "rationale": "대상+관리 목적의 상위 경계와 변경/보안 경계의 하위 분리. W/Q/L은 요구 및 조합 검증 자료, 단계는 실행 그래프, 기술/배포는 독립 view. root composition 및 Q39는 별도 표시하여 모듈 수를 인위적으로 줄이지 않음.",
+    "state_ownership": [
+      {
+        "id": "A",
+        "state": "계정·Google 식별자·자체 세션·외부 계정 관리 연결",
+        "owner": "I",
+        "previous_state_refs": "S02",
+        "rule": "계정 설정/삭제는 단순 적절성 검사와 별도; 외부 등록물 연결은 L"
+      },
+      {
+        "id": "B",
+        "state": "권한 조건·결정·현재 유효 범위/종료",
+        "owner": "I",
+        "previous_state_refs": "S05",
+        "rule": "접근/보존/전달/변경 구별. 요청 수락/실행 성공과 독립"
+      },
+      {
+        "id": "C",
+        "state": "인증 접근 문맥·허용 보존/전달·차단/폐기 관측",
+        "owner": "I",
+        "previous_state_refs": "S04,S08 일부",
+        "rule": "비밀은 전용 격리 저장/실행기 내부. I는 참조와 수명/유효성 권위; P는 외부 플랫폼 고유 인증 절차·실제 runtime 자원 처리. 기술 보안 경계 유지"
+      },
+      {
+        "id": "D",
+        "state": "레슨 내용·자료·3본·외부 등록물 관리 연결",
+        "owner": "L",
+        "previous_state_refs": "S03",
+        "rule": "외부 상태 정본 아님. 정확 확인 사실만 APPLIED 변경. 외부 계정 연결 I와 구별"
+      },
+      {
+        "id": "E",
+        "state": "수신/수락·업무 목표·실행 제어·고정 입력·시도 귀속·최종 판정·필요 운영 근거",
+        "owner": "T",
+        "previous_state_refs": "S01,S07 일부,S09,S08 일부",
+        "rule": "단순 요청 모두 장기 작업 객체 아님. 기록과 제어 분리. 멱등 receipt와 도메인 변경의 원자성은 소유자 트랜잭션에서 보장; 공통 T 정책이 중앙 DB 기록 강제 아님"
+      },
+      {
+        "id": "F",
+        "state": "플랫폼 지원·규칙·변환·준비 후보·외부 관측 의미",
+        "owner": "P",
+        "previous_state_refs": "S06,S07 일부",
+        "rule": "준비 후보와 수락된 고정 입력 T 구분. 외부 실제 상태 소유 아님. 정확 관측 payload/출처·시점·시도 귀속 T에 전달"
+      },
+      {
+        "id": "G",
+        "state": "실행기 자원 상태·외부 작업의 일시 관측",
+        "owner": "P",
+        "previous_state_refs": "S04,S08 일부",
+        "rule": "인증 비밀 수명 I와 환경 자원 수명 P 구별. 실제 런타임이 통제·차단·정리 결과를 반환, 권한 없는 추가 effect 차단"
+      },
+      {
+        "id": "H",
+        "state": "영향 합성·정리 진행 관련 근거",
+        "owner": "I/L/T/P 각각 해당 상태, R은 조합",
+        "previous_state_refs": "S08",
+        "rule": "독립 중복 정본 없음. W19/W38의 부분 효과/미확인 근거는 관련 소유자 또는 T의 정확 사건으로 관리; 원자성/경합 상세 검증 필요"
+      },
+      {
+        "id": "J",
+        "state": "허용 의견·접수 근거",
+        "owner": "F",
+        "previous_state_refs": "S10",
+        "rule": "Q39 유지 시 별도 작은 기능 책임. 필요성/보존/첨부/비로그인 미결, 삭제나 작업 기록으로의 흡수 확정 아님"
+      }
+    ],
+    "contracts": [
+      {
+        "id": "R",
+        "title": "전체 서비스 요청 조합",
+        "input": "정확 요청/사용자 결정·내외부 사건 및 관찰, 각 하위 결과",
+        "state": "독립 도메인 정본 없음. 하위 상태 및 실행 중 일시 문맥 합성.",
+        "output": "정확 요청별 수락/진행/결과·영향·필요 대응",
+        "scope": "호출자 권한/목표의 교집합만 위임. 적절성 합성. W19/W38의 영향/정리 조합은 각 소유자에 위임. W06/W49도 실제 사실의 소유자가 확인; R은 종합. W53 정상 거절·대기 구분.",
+        "children": [
+          "요청별 handler / Q 조합 함수",
+          "공통 해석·결과 합성·전달"
+        ],
+        "code_candidates": [
+          "B01",
+          "B02",
+          "B23",
+          "B35"
+        ],
+        "limits": "HTTP/UI와 R의 논리 책임은 동일하지 않음. R을 범용 정책 저장소·중앙 만능 처리기로 만들지 않음."
+      },
+      {
+        "id": "I",
+        "title": "주체·인증·권한 관리",
+        "input": "주체·계정·대상·행동·제공자 인증 근거·정확 결정/종료 사건",
+        "state": "계정/연결·자체 세션·외부 인증 접근의 제한 참조·권한 조건/결정·유효성 및 차단/폐기 근거",
+        "output": "검증 주체·정확 범위의 권한 및 접근 문맥·계정 변경/종료 결과",
+        "scope": "누구/무엇에 어떤 자격과 권한이 있는지. 타인 정보/원문 비밀 금지. 별도 권한 종류 및 실제 접근/변경/보존 독립. AE HOLD.",
+        "children": [
+          "계정·설정·외부 계정 연결",
+          "자체 Google 인증/세션",
+          "외부 인증 수명·접근 참조",
+          "권한 조건·승인·유효성"
+        ],
+        "code_candidates": [
+          "B02",
+          "B06",
+          "B07",
+          "B10",
+          "B11",
+          "B24",
+          "B34"
+        ],
+        "limits": "현재 PgAuth/RemoteRuntime과 개발 owner는 부분 대응; Google SSO/AE 독립 권한은 D01~03/D05. I는 모든 요청의 사업상 적절성 판단자가 아님. 원격/로컬 실행과 비밀 저장 격리 필요."
+      },
+      {
+        "id": "L",
+        "title": "레슨 관리",
+        "input": "정확 레슨·자료·행동·저장본·변경 기준·확인된 외부 사실·접근 범위",
+        "state": "레슨 정보/자료·편집/최신/반영본·외부 등록물 연결",
+        "output": "저장/조회/연결/종료 결과·정확 가져오기 후보·허용 반영",
+        "scope": "정확 본/관계만 변경. 편집·최신·반영 독립. 외부 실제 쓰기 없음. 불명으로 기존 확인 사실 덮지 않음.",
+        "children": [
+          "레슨 정보·3본·자료",
+          "외부 등록물 관계",
+          "정보 가져오기 후보"
+        ],
+        "code_candidates": [
+          "B25",
+          "B26",
+          "B27",
+          "B28",
+          "B29",
+          "B30",
+          "B22"
+        ],
+        "limits": "기존 PgLessons/PgRetire/PgResult 일부 재사용 후보. 현재 저장 구조/필드 보존 의무 아님."
+      },
+      {
+        "id": "T",
+        "title": "작업·처리 근거 관리",
+        "input": "정확 요청 목표·허용 범위·준비 값·수락 근거·시도/관측·현재 처리 상태",
+        "state": "필요한 요청 receipt·업무 목표/수락·frozen inputs·claim/attempt·효과 판정·기록",
+        "output": "수락·실행 제어·진행/종료·목표별/전체 결과와 근거·후속 허용 판단",
+        "scope": "수락≠시도≠효과, 미확인 동일 효과 반복 금지, 자동 외부 재시도 0. 같은 명령/내용과 새 효과 분리. 판정과 반영 별도. 작업 객체는 장기/외부 효과/복구가 필요한 경우에 한함; 모든 조회에 work 생성 강제 금지.",
+        "children": [
+          "명령 멱등 정책·receipt 조회",
+          "업무 수락·실행 제어",
+          "목표 효과 판단·집계",
+          "운영 기록 및 후속 요청 안전"
+        ],
+        "code_candidates": [
+          "B05",
+          "B08",
+          "B09",
+          "B10",
+          "B18",
+          "B20",
+          "B21",
+          "B22",
+          "B31",
+          "B33"
+        ],
+        "limits": "기존 PgWorks/PgExecution/PgWorker/PgResult 등. W43은 실제 I/P/L 확인 결과 합성, T에 권한/플랫폼 규칙 중복 저장 금지. 내부 동작 결과는 각 상태 소유자가 검증."
+      },
+      {
+        "id": "P",
+        "title": "외부 플랫폼 연동",
+        "input": "정확 플랫폼·목표·대상·레슨 데이터·접근 참조·승인 범위/고정 값·시도 식별",
+        "state": "지원 근거·플랫폼 규칙·준비 후보·플랫폼 관측 및 실행기 자원 문맥",
+        "output": "지원 조건·변환/검증·외부 시도 및 관측값/출처/시점/귀속·정리 근거",
+        "scope": "플랫폼별 허용 동작·정확 계정/대상·권한·승인값만 사용. 조회≠쓰기. 접수/승인/공개 분리. 불명/중복/불일치 의미 손실 금지. 외부 실제 상태의 정본 소유 아님.",
+        "children": [
+          "공통 준비·실행·관측 포트",
+          "플랫폼별 규칙·어댑터(7개 목표)",
+          "로컬/원격 실행 환경 포트",
+          "플랫폼별 인증·관측 방법(비밀 수명 I와 분리)"
+        ],
+        "code_candidates": [
+          "B03",
+          "B04",
+          "B11",
+          "B12",
+          "B13",
+          "B14",
+          "B15",
+          "B16",
+          "B17",
+          "B19",
+          "B24",
+          "B32"
+        ],
+        "limits": "CapabilityCatalog/R02PreparationAdapter/KmongRegistrationExecutor/RemoteRuntime 일부 확인. 실제 지원 확대/AI 호출/7개 플랫폼 실행 미입증. 플랫폼 ID PL02 충돌 정합화 필요."
+      },
+      {
+        "id": "F",
+        "title": "의견 접수(조건부 지원 책임)",
+        "input": "허용 의견·관련 대상/자료·요청 식별",
+        "state": "허용 의견·접수 근거",
+        "output": "접수/기존 접수·거부·불명",
+        "scope": "민감정보 자동 첨부 금지. 해결/응답 보장 아님.",
+        "children": [
+          "의견 검증·접수"
+        ],
+        "code_candidates": [],
+        "limits": "Q39 유지 및 필요성 확인 전 상위 핵심 모듈로 채택하지 않음. 미확인 D08."
+      }
+    ],
+    "interaction_candidates": [
+      {
+        "from": "R",
+        "to": "I",
+        "contract": "주체·권한·접근 판단 및 계정/권한 요청",
+        "status": "PROPOSED_INTERACTION_NOT_FIXED_CODE_DEPENDENCY"
+      },
+      {
+        "from": "R",
+        "to": "L",
+        "contract": "레슨 관리 및 최신/반영 정보 조회·갱신",
+        "status": "PROPOSED_INTERACTION_NOT_FIXED_CODE_DEPENDENCY"
+      },
+      {
+        "from": "R",
+        "to": "T",
+        "contract": "필요 업무 수락·처리·결과/근거 조회",
+        "status": "PROPOSED_INTERACTION_NOT_FIXED_CODE_DEPENDENCY"
+      },
+      {
+        "from": "R",
+        "to": "P",
+        "contract": "지원 조회·정보 준비 등 사용자 목표에 맞는 조합",
+        "status": "PROPOSED_INTERACTION_NOT_FIXED_CODE_DEPENDENCY"
+      },
+      {
+        "from": "R",
+        "to": "F",
+        "contract": "의견 접수 요청(유지 시)",
+        "status": "PROPOSED_INTERACTION_NOT_FIXED_CODE_DEPENDENCY"
+      },
+      {
+        "from": "T",
+        "to": "I",
+        "contract": "정확 현재 권한·접근 유효성 및 실행 직전 확인",
+        "status": "PROPOSED_INTERACTION_NOT_FIXED_CODE_DEPENDENCY"
+      },
+      {
+        "from": "T",
+        "to": "P",
+        "contract": "수락된 업무 및 고정 값/permit→실행/관측 증거",
+        "status": "PROPOSED_INTERACTION_NOT_FIXED_CODE_DEPENDENCY"
+      },
+      {
+        "from": "T",
+        "to": "L",
+        "contract": "최신본 기준·정확 확인 사실의 반영 요청(또는 R을 통한 위임)",
+        "status": "PROPOSED_INTERACTION_NOT_FIXED_CODE_DEPENDENCY"
+      },
+      {
+        "from": "I",
+        "to": "P",
+        "contract": "외부 플랫폼별 직접 인증/접근·런타임 자원 처리 포트; 논리 호출과 구현 dependency 분리",
+        "status": "PROPOSED_INTERACTION_NOT_FIXED_CODE_DEPENDENCY"
+      },
+      {
+        "from": "P",
+        "to": "I",
+        "contract": "제한 접근 참조/permit 유효성 검증; 상호 import 강제 아님",
+        "status": "PROPOSED_INTERACTION_NOT_FIXED_CODE_DEPENDENCY"
+      },
+      {
+        "from": "P",
+        "to": "L",
+        "contract": "원본 정보는 R/T가 전달하거나 L의 제한 조회 계약; 정본 직접 쓰기 금지",
+        "status": "PROPOSED_INTERACTION_NOT_FIXED_CODE_DEPENDENCY"
+      },
+      {
+        "from": "I",
+        "to": "T",
+        "contract": "철회/접근 상실 사건 → 신규 효과 진입 차단; 늦은 효과 불명 보호",
+        "status": "PROPOSED_INTERACTION_NOT_FIXED_CODE_DEPENDENCY"
+      }
+    ],
+    "scenario_walkthroughs": [
+      {
+        "id": "P01",
+        "requests": [
+          "Q14",
+          "Q15"
+        ],
+        "flow": "편집/확정 요청에 I의 접근 판단, L의 정확 정본 변경 및 결과 확인; R 합성. 필요한 경우 T 멱등/기록; 단순 저장에 외부 work 강제 없음.",
+        "groups": [
+          "I",
+          "L",
+          "R 및 필요 T"
+        ],
+        "conditions": "다른 본 보존; 202/유실 구분; G10/G11",
+        "status": "DESIGN_WALKTHROUGH_NOT_TESTED"
+      },
+      {
+        "id": "P02",
+        "requests": [
+          "Q01",
+          "Q03",
+          "Q25"
+        ],
+        "flow": "I 내부 Google/계정/권한 수명 경계. 결정 자체가 실제 보존·실행이 아님. R 제공.",
+        "groups": [
+          "I",
+          "R"
+        ],
+        "conditions": "제공자 식별 정확 대응; 독립 승인; HOLD",
+        "status": "DESIGN_WALKTHROUGH_NOT_TESTED"
+      },
+      {
+        "id": "P03",
+        "requests": [
+          "Q33"
+        ],
+        "flow": "I 주체/접근/결정, L 최신본, P 준비·대상·실행/관측, T 수락·claim·판정, L 확인된 반영, R 결과. P의 필드/receipt 의미와 T의 사용자 목표 판정 분리.",
+        "groups": [
+          "R",
+          "I",
+          "L",
+          "T",
+          "P"
+        ],
+        "conditions": "G01~08, G12. 접수 목표와 선행 초안 효과 별도; 실제 외부 경로 HOLD",
+        "status": "DESIGN_WALKTHROUGH_NOT_TESTED"
+      },
+      {
+        "id": "P04",
+        "requests": [
+          "Q20",
+          "Q09",
+          "Q23"
+        ],
+        "flow": "R이 영향 대상의 I/L/T/P 확인을 조합. 각 소유자 실제 차단/종료/정리 실행; R이 정확 부분/불명 결과 합성.",
+        "groups": [
+          "R",
+          "I",
+          "L",
+          "T",
+          "P"
+        ],
+        "conditions": "G05/G07/G08/G14. 독립 안전 정본 불필요; 실제 폐기/열린 효과 근거 보호",
+        "status": "DESIGN_WALKTHROUGH_NOT_TESTED"
+      },
+      {
+        "id": "P05",
+        "requests": [
+          "Q32",
+          "Q36",
+          "Q38"
+        ],
+        "flow": "T 기존 작업/근거 읽기, 필요 I/P 관측, T 정확 판정, L 확인 반영, R 정확 제공; 새 요청 별도 범위 검증.",
+        "groups": [
+          "R",
+          "I",
+          "L",
+          "T",
+          "P"
+        ],
+        "conditions": "G01/G03/G04/G06/G09/G12/G13. 읽기 권한·기존 결과/새 효과 구별",
+        "status": "DESIGN_WALKTHROUGH_NOT_TESTED"
+      },
+      {
+        "id": "P06",
+        "requests": [
+          "Q39"
+        ],
+        "flow": "F 조건부 책임의 접수 계약. 기존 요청을 삭제하지 않음.",
+        "groups": [
+          "R",
+          "F"
+        ],
+        "conditions": "D08, 필요성/첨부/보존 별도. 업무 기록에 의견을 억지로 편입하지 않음",
+        "status": "DESIGN_WALKTHROUGH_NOT_TESTED"
+      }
+    ],
+    "split_trigger": "독립 변경·보안/장애 격리·수명/동시성·팀/배포 책임 중 실제 필요성이 입증되고 명확한 계약으로 내부 결정 은닉이 가능할 때만 상위 독립 경계 승격. 단순 함수/포트/격리 프로세스만으로 해결 가능하면 상위 분리 보류. 인증/권한 및 실행기 분리 필요성은 실측/위협·회귀 검증 후 재평가.",
+    "open": [
+      "I의 논리 묶음이 비밀 중앙화로 변질되지 않도록 access capability/실제 runtime 권한 차단을 검증",
+      "W03/05/07/43/45와 단순 동기 요청에서 receipt/정본 변경·기록 원자성 및 최소 저장 범위",
+      "W19/W37/W38의 세부 소유자와 트랜잭션/실제 차단·폐기 경계, S08 별도 상태 필요성",
+      "P의 플랫폼별 판정 지식과 T의 목표/근거 판단 및 L의 정확 APPLIED 반영 사이 데이터 계약",
+      "Q39 유지 및 상세 접수 조건, PL02 식별 정합화",
+      "기존 257개 분기 도달성·G01~14 회귀·실제 코드/가치 검증; 기존 후보 M/L/W/B 보존"
+    ]
+  },
+  "validation": {
+    "checks": [
+      {
+        "id": "A0_W_PARTITION",
+        "pass": true,
+        "duplicates": [],
+        "missing": [],
+        "extra": []
+      },
+      {
+        "id": "A1_W_PARTITION",
+        "pass": true,
+        "duplicates": [],
+        "missing": [],
+        "extra": []
+      },
+      {
+        "id": "A2_W_PARTITION",
+        "pass": true,
+        "duplicates": [],
+        "missing": [],
+        "extra": []
+      },
+      {
+        "id": "A3_W_PARTITION",
+        "pass": true,
+        "duplicates": [],
+        "missing": [],
+        "extra": []
+      },
+      {
+        "id": "A4_W_PARTITION",
+        "pass": true,
+        "duplicates": [],
+        "missing": [],
+        "extra": []
+      },
+      {
+        "id": "A5_W_PARTITION",
+        "pass": true,
+        "duplicates": [],
+        "missing": [],
+        "extra": []
+      },
+      {
+        "id": "A6_W_PARTITION",
+        "pass": true,
+        "duplicates": [],
+        "missing": [],
+        "extra": []
+      },
+      {
+        "id": "TECHNICAL_B_PARTITION",
+        "pass": true
+      },
+      {
+        "id": "STATE_SOURCE_COVERAGE",
+        "pass": true
+      },
+      {
+        "id": "Q_TRACE_ALL_CANDIDATES",
+        "pass": true
+      },
+      {
+        "id": "RECOMMENDED_B_REFERENCES",
+        "pass": true
+      },
+      {
+        "id": "RECOMMENDED_INTERACTION_REFS",
+        "pass": true
+      },
+      {
+        "id": "CHANGE_CASE_REFERENCE_VALID",
+        "pass": true
+      }
+    ],
+    "counts": {
+      "candidate_w_partitions": 7,
+      "requests": 39,
+      "actions": 55,
+      "technical_boundary_count": 35,
+      "change_cases": 7,
+      "scenario_walkthroughs": 6,
+      "checks_pass": 13,
+      "checks_total": 13
+    },
+    "limits": "정적 집합 대조와 설계 walk-through. 실제 동작·호출 그래프·상태 소유/원자성/경합·보안·성능·업무 부담·변경 영향 실측 미수행. 4개 관리 책임은 추천 후보이며 확정 아님."
+  }
+}
