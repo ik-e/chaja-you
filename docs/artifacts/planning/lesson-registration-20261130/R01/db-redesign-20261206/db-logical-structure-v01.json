@@ -1,0 +1,506 @@
+{
+  "id": "R01-P03-LOGICAL-DB-20261208-01",
+  "date": "2026-12-08",
+  "status": "LOGICAL_RELATION_CANDIDATE_PHYSICAL_SCHEMA_OPEN",
+  "sources": {
+    "db-data-crud-inventory-v01.json": "70bb332fb32ed37f7a875fcb57a7421b4c63e873",
+    "db-platform-field-review-v01.json": "549b418de5c03a28503d302184c14d25c7fd2786",
+    "a6-effective-contract-review-v02.json": "0f2bf9ceb7748736d6b984e60a98d42f54e299c7",
+    "redesign-record-v01.json": "51b75935f103a83b4d63ddd6d7e7e929dcf94d1e"
+  },
+  "method": "41 의미 데이터 단위의 소유·수명·CRUD 및 정보 구별 반례를 바탕으로 논리 레코드 묶음과 관계 후보 작성. 21개 묶음은 물리 테이블 수 아님. 기존 D03의 동일 레슨 3본 의미 유지: DRAFT/LATEST 직접 저장 후보, APPLIED는 E07/E08의 정확 관계·확인 사실을 하나의 논리 본으로 표현하는 대안. D03의 물리 (id,copies) 후보 변경 여부는 비교·검증 후 사용자 검토. 강사 프로필 레슨 소속.",
+  "entities": [
+    {
+      "id": "E01",
+      "name": "서비스 계정",
+      "owner": "I1",
+      "units": [
+        "A01",
+        "A02",
+        "A03",
+        "A05"
+      ],
+      "key_candidate": "account_id",
+      "note": "내부 ID와 Google issuer/subject 유일 대응. 설정/최초 이용 자격의 구체 범위 미결.",
+      "kind": "LOGICAL_RECORD_GROUP"
+    },
+    {
+      "id": "E02",
+      "name": "외부 계정 관계",
+      "owner": "I1",
+      "units": [
+        "A04"
+      ],
+      "key_candidate": "external_account_ref",
+      "note": "서비스 계정, 플랫폼 및 실제 환경/namespace/native identity에 귀속. 연결 해제와 외부 계정 삭제 구별. 공유 정책 미결.",
+      "kind": "LOGICAL_RECORD_GROUP"
+    },
+    {
+      "id": "E03",
+      "name": "레슨",
+      "owner": "L1",
+      "units": [
+        "L01"
+      ],
+      "key_candidate": "lesson_id",
+      "note": "소유 계정 및 관리 상태의 단일 정본. 각 저장본과 관계의 공통 소유·수명.",
+      "kind": "LOGICAL_RECORD_GROUP"
+    },
+    {
+      "id": "E04",
+      "name": "편집본·최신본",
+      "owner": "L1",
+      "units": [
+        "L02",
+        "L03"
+      ],
+      "key_candidate": "lesson_id + copy_kind",
+      "note": "DRAFT/LATEST 각 0..1. 내용 및 변경 기준 독립. 명시적 저장 요청만 해당 본 변경. APPLIED의 논리 표현은 E07/E08에서 도출.",
+      "kind": "LOGICAL_RECORD_GROUP"
+    },
+    {
+      "id": "E05",
+      "name": "레슨 자료",
+      "owner": "L1",
+      "units": [
+        "L04"
+      ],
+      "key_candidate": "material_ref",
+      "note": "레슨 소속의 불변 자료 참조·권리 및 필요한 메타 정보. 실물 저장소는 별도. 실제 업로드 및 파기 계약 미결.",
+      "kind": "LOGICAL_RECORD_GROUP"
+    },
+    {
+      "id": "E06",
+      "name": "저장본 자료 참조",
+      "owner": "L1",
+      "units": [
+        "L05"
+      ],
+      "key_candidate": "copy_ref + material_ref + role/ordinal (후보)",
+      "note": "정확 저장본의 자료 참조·순서. 고정된 실행 자료의 보호 참조는 E12에 유지. 중복 허용 여부 미결.",
+      "kind": "LOGICAL_RECORD_GROUP"
+    },
+    {
+      "id": "E07",
+      "name": "외부 등록 관계",
+      "owner": "L2",
+      "units": [
+        "L06"
+      ],
+      "key_candidate": "binding_ref",
+      "note": "정확 레슨·외부 계정·대상 identity 및 관계 수명. 공유 대상의 별도 식별이 필요한지 검증. 최초 등록 시 E08과 합성.",
+      "kind": "LOGICAL_RECORD_GROUP"
+    },
+    {
+      "id": "E08",
+      "name": "확인된 반영 사실",
+      "owner": "L2",
+      "units": [
+        "L07"
+      ],
+      "key_candidate": "binding_ref + fact_scope (후보)",
+      "note": "확인된 내용/부재 및 순서·인과 근거. 연결만 확인된 경우 E07 존재, E08 없음. 과거 목표 판정 보존.",
+      "kind": "LOGICAL_RECORD_GROUP"
+    },
+    {
+      "id": "E09",
+      "name": "권한 조건·결정·종료",
+      "owner": "I4",
+      "units": [
+        "A13",
+        "A14",
+        "A15"
+      ],
+      "key_candidate": "condition_ref + decision/end identity (후보)",
+      "note": "실제 승인/거절 불변 및 현재 종료 근거 분리. 조건 변경은 새 조건. 적용되는 범위만 보존. 단일 행 mutable 승인값으로 덮지 않음.",
+      "kind": "LOGICAL_RECORD_GROUP"
+    },
+    {
+      "id": "E10",
+      "name": "제한 접근·인증 수명 근거",
+      "owner": "I3",
+      "units": [
+        "A09",
+        "A10",
+        "A11"
+      ],
+      "key_candidate": "access_ref / exact context",
+      "note": "정확 외부 계정·환경·권한 및 차단/정리 상태. 비밀 실물 없음. 승인된 보존과 임시 사용 분리.",
+      "kind": "LOGICAL_RECORD_GROUP"
+    },
+    {
+      "id": "E11",
+      "name": "명령 처리 정보",
+      "owner": "T1",
+      "units": [
+        "T01",
+        "T02"
+      ],
+      "key_candidate": "subject + operation_scope + key",
+      "note": "정확 의미 비교 및 receipt. 도메인 변경과 원자 확정 필요. expiry 및 사전 계정 주체 미결.",
+      "kind": "LOGICAL_RECORD_GROUP"
+    },
+    {
+      "id": "E12",
+      "name": "수락 목표·고정 입력",
+      "owner": "T2",
+      "units": [
+        "T03",
+        "T04",
+        "T05"
+      ],
+      "key_candidate": "goal_ref",
+      "note": "필요 지속 업무의 목표/승인값·자료·규칙 고정 및 진행 근거. 동기 조회마다 생성 금지. 그룹 업무 식별은 실제 필요에 따라.",
+      "kind": "LOGICAL_RECORD_GROUP"
+    },
+    {
+      "id": "E13",
+      "name": "실행 시도·효과 보호",
+      "owner": "T2",
+      "units": [
+        "T06",
+        "T07"
+      ],
+      "key_candidate": "attempt_ref + effect_conflict_scope",
+      "note": "정확 진입/전송 근거 및 실제 충돌 범위의 보호. work ID 단독 중복 방지 금지. 효과 보호는 별도 관계/제약이 필요할 수 있음.",
+      "kind": "LOGICAL_RECORD_GROUP"
+    },
+    {
+      "id": "E14",
+      "name": "관측 및 목표 판정",
+      "owner": "T3",
+      "units": [
+        "T08",
+        "T09",
+        "T10"
+      ],
+      "key_candidate": "evidence_ref / goal_ref",
+      "note": "관측 근거, 목표 및 개별 확인/가능 효과, 내부 반영 결과 분리. 정규 근거만. 물리적으로 관측/판정 분리 후보.",
+      "kind": "LOGICAL_RECORD_GROUP"
+    },
+    {
+      "id": "E15",
+      "name": "필요 운영 사건",
+      "owner": "T4",
+      "units": [
+        "T11",
+        "T12"
+      ],
+      "key_candidate": "event_ref",
+      "note": "4가지 사건 의미와 실제 시점·정확 대상/행동·관련 사건/결과. 제어 정본 아님. 계정 전 사건 및 참조 무결성 검증.",
+      "kind": "LOGICAL_RECORD_GROUP"
+    },
+    {
+      "id": "E16",
+      "name": "플랫폼 식별·규칙",
+      "owner": "P1",
+      "units": [
+        "P01",
+        "P02"
+      ],
+      "key_candidate": "platform_ref + rule_version (후보)",
+      "note": "카탈로그 및 고정 규칙 출처. DB 또는 versioned config. 지원 여부와 실제 가용성/권한 분리.",
+      "kind": "CONFIG_OR_DB"
+    },
+    {
+      "id": "E17",
+      "name": "실행 준비 후보",
+      "owner": "P2",
+      "units": [
+        "P03"
+      ],
+      "key_candidate": "prepared_ref",
+      "note": "검토/결정 대기에 필요한 경우 보존; 수락 후 E12의 고정 값이 정본.",
+      "kind": "CONDITIONAL_STORE"
+    },
+    {
+      "id": "E18",
+      "name": "실행 자원 근거",
+      "owner": "P4",
+      "units": [
+        "P05"
+      ],
+      "key_candidate": "resource_ref",
+      "note": "정확 자원 및 실제 격리·차단·폐기 확인. 런타임 실물은 별도.",
+      "kind": "CONDITIONAL_STORE"
+    },
+    {
+      "id": "E19",
+      "name": "의견 접수",
+      "owner": "F",
+      "units": [
+        "F01"
+      ],
+      "key_candidate": "feedback_ref",
+      "note": "조건부 지원 및 수집/보존 범위 확정 시에만.",
+      "kind": "CONDITIONAL_FEATURE"
+    },
+    {
+      "id": "E20",
+      "name": "서비스 인증 문맥",
+      "owner": "I2",
+      "units": [
+        "A06",
+        "A07",
+        "A08"
+      ],
+      "key_candidate": "session/attempt ref",
+      "note": "만료 가능한 인증 시도 및 서비스 세션/재인증 근거. 저장 위치 및 철회 보장 별도.",
+      "kind": "CONDITIONAL_STORE"
+    },
+    {
+      "id": "E21",
+      "name": "격리 실행 문맥",
+      "owner": "I3/P3/P4",
+      "units": [
+        "A12",
+        "P04",
+        "P06"
+      ],
+      "key_candidate": "runtime reference",
+      "note": "비밀·원시 응답·실제 자원. 일반 PostgreSQL 업무 데이터 아님.",
+      "kind": "RUNTIME"
+    }
+  ],
+  "relations": [
+    {
+      "from": "E01",
+      "to": "E02",
+      "cardinality": "1 : 0..n",
+      "rule": "정확 소유 계정의 외부 계정 관계; 공유 identity 정책 별도"
+    },
+    {
+      "from": "E01",
+      "to": "E03",
+      "cardinality": "1 : 0..n",
+      "rule": "소유 정합"
+    },
+    {
+      "from": "E03",
+      "to": "E04",
+      "cardinality": "1 : 0..2",
+      "rule": "DRAFT/LATEST 각 최대 하나, APPLIED는 별도 논리 투영"
+    },
+    {
+      "from": "E03",
+      "to": "E05",
+      "cardinality": "1 : 0..n",
+      "rule": "자료 레슨 소속"
+    },
+    {
+      "from": "E04",
+      "to": "E06",
+      "cardinality": "1 : 0..n",
+      "rule": "정확 저장본 자료 참조"
+    },
+    {
+      "from": "E05",
+      "to": "E06",
+      "cardinality": "1 : 0..n",
+      "rule": "동일 레슨 자료 및 보호 조건"
+    },
+    {
+      "from": "E03",
+      "to": "E07",
+      "cardinality": "1 : 0..n",
+      "rule": "관리 관계; 독점/공유 의미 미결"
+    },
+    {
+      "from": "E02",
+      "to": "E07",
+      "cardinality": "1 : 0..n",
+      "rule": "정확 외부 계정 및 환경; 공유 대상 표현 미결"
+    },
+    {
+      "from": "E07",
+      "to": "E08",
+      "cardinality": "1 : 0..n",
+      "rule": "연결-only는 사실 없음; 사실별 순서 및 수명 비교"
+    },
+    {
+      "from": "E01",
+      "to": "E09",
+      "cardinality": "1 : 0..n",
+      "rule": "실제 주체; 사전 계정 이용 조건과 분리"
+    },
+    {
+      "from": "E02",
+      "to": "E10",
+      "cardinality": "1 : 0..n (확인 이후)",
+      "rule": "인증 전 계정 문맥은 미확정 가능"
+    },
+    {
+      "from": "E09",
+      "to": "E10",
+      "cardinality": "0..n : 0..n (조건부)",
+      "rule": "종류별 정확 권한 근거; 구현에서 참조 무결성 확인"
+    },
+    {
+      "from": "E01",
+      "to": "E11",
+      "cardinality": "1 : 0..n (계정 후)",
+      "rule": "사전 계정 명령 주체 예외 미결"
+    },
+    {
+      "from": "E01",
+      "to": "E12",
+      "cardinality": "1 : 0..n",
+      "rule": "정확 사용자 목표"
+    },
+    {
+      "from": "E03",
+      "to": "E12",
+      "cardinality": "0..1 : 0..n",
+      "rule": "레슨 관련 목표만"
+    },
+    {
+      "from": "E09",
+      "to": "E12",
+      "cardinality": "0..n : 0..n",
+      "rule": "필요 승인 참조; 고정 범위"
+    },
+    {
+      "from": "E05",
+      "to": "E12",
+      "cardinality": "0..n : 0..n",
+      "rule": "고정 불변 자료 참조; 보호 근거"
+    },
+    {
+      "from": "E16",
+      "to": "E12",
+      "cardinality": "1 : 0..n (외부 목표)",
+      "rule": "정확 고정 규칙 기준"
+    },
+    {
+      "from": "E12",
+      "to": "E13",
+      "cardinality": "1 : 0..n",
+      "rule": "정확 시도; 재시도 허용 의미 아님"
+    },
+    {
+      "from": "E12",
+      "to": "E14",
+      "cardinality": "1 : 0..n",
+      "rule": "정확 판정 및 관측 근거; 필요한 판정 수명"
+    },
+    {
+      "from": "E13",
+      "to": "E14",
+      "cardinality": "0..1 : 0..n",
+      "rule": "특정 시도 효과 관측이면 귀속 필수"
+    },
+    {
+      "from": "E14",
+      "to": "E08",
+      "cardinality": "0..n : 0..n",
+      "rule": "확인 근거만, 과거 관측으로 덮지 않음"
+    },
+    {
+      "from": "E15",
+      "to": "E15",
+      "cardinality": "0..n : 0..n",
+      "rule": "관련 사건 참조, 특히 END→START. 실제 의미/무결성"
+    },
+    {
+      "from": "E16",
+      "to": "E02",
+      "cardinality": "1 : 0..n",
+      "rule": "플랫폼 정체성"
+    },
+    {
+      "from": "E16",
+      "to": "E17",
+      "cardinality": "1 : 0..n",
+      "rule": "정확 준비 규칙"
+    },
+    {
+      "from": "E17",
+      "to": "E12",
+      "cardinality": "0..1 : 0..n",
+      "rule": "검토 후보로부터 고정 입력; 지속 참조 강제 아님"
+    },
+    {
+      "from": "E18",
+      "to": "E10",
+      "cardinality": "1 : 0..n (환경 귀속)",
+      "rule": "실제 실행 자원/제한 접근; 정확 cardinality 검증"
+    },
+    {
+      "from": "E01",
+      "to": "E20",
+      "cardinality": "0..1 : 0..n",
+      "rule": "인증 시도 전 계정 미확정 가능"
+    }
+  ],
+  "options": [
+    {
+      "id": "S1",
+      "name": "4개 핵심 테이블에 최대 통합",
+      "structure": "accounts/lessons/platforms/operation_records에 복합 상태를 다수 내장; 필요한 별도 제어는 추가해야 함",
+      "advantages": "적은 테이블, 초기 조회 간단",
+      "risks": "로그를 제어 정본으로 쓰지 않는 D07, 외부 효과 보호·명령 receipt·관계 수명 및 참조 무결성 확보 어려움; 전체 JSON 갱신 경합",
+      "status": "NOT_RECOMMENDED_AS_HARD_LIMIT"
+    },
+    {
+      "id": "S2",
+      "name": "수명·소유권·경합 기준 분리",
+      "structure": "계정, 레슨, 저장본, 자료/참조, 외부 계정/등록 관계, 확인 사실, 명령, 목표/시도/판정, 사건을 필요한 단위로 분리; 조건부 상태는 별도 위치 검토",
+      "advantages": "키·관계·정확 변경 범위·원자적 보호를 명시하기 쉬움",
+      "risks": "관계 및 트랜잭션 설계 비용. 필요성이 낮은 묶음의 과도한 테이블화 방지",
+      "status": "RECOMMENDED_LOGICAL_START"
+    },
+    {
+      "id": "S3",
+      "name": "기존 9개 PostgreSQL 테이블 구조 재사용 중심",
+      "structure": "기존 native-schema-v03의 accounts/lessons/materials/external_accounts/external_targets/works/access_contexts/command_records/history를 출발점으로 변경",
+      "advantages": "기존 구현·검증 재사용 가능",
+      "risks": "기존 copies JSONB, history 24종, work 복합 JSON, 외부 대상 공유 및 3본·새 기록 정책과 정합화 필요; 실제 구현 비교 후 판단",
+      "status": "COMPARISON_BASELINE_NOT_REJECTED"
+    }
+  ],
+  "physical_design_gates": [
+    "K10 실제 공통 확정 필수값 및 플랫폼별 정확 필드/제약",
+    "B01 receipt와 도메인 변경 원자성 및 사전 계정 명령 범위",
+    "B02 자료 확보/권리/보호 및 불변 참조",
+    "B03 정확 외부 대상·공유·충돌 범위",
+    "B04 실제 효과 보호 원자성/진입 경계",
+    "B05 APPLIED 관계 수명 및 반영 순서",
+    "B06 판정/반영 저장 및 결과 전달",
+    "B07 최초 이용·계정 전 사건",
+    "B08 실제 보존/파기·격리",
+    "PK ID 형식, JSONB 범위, 관계 분리·인덱스·트랜잭션 및 실제 PG 시험"
+  ],
+  "validation": {
+    "checks": [
+      {
+        "id": "UNIT_COVERAGE",
+        "pass": true
+      },
+      {
+        "id": "ALL_REFS",
+        "pass": true
+      },
+      {
+        "id": "RELATIONS",
+        "pass": true
+      },
+      {
+        "id": "NO_SECRET_DB",
+        "pass": true
+      },
+      {
+        "id": "THREE_COPY",
+        "pass": true
+      },
+      {
+        "id": "RECORD_CONTROL",
+        "pass": true
+      },
+      {
+        "id": "NO_FORCED_TABLE_COUNT",
+        "pass": true
+      }
+    ],
+    "limits": "논리 후보와 참조 정적 검사만. 실제 필드/키 타입·정확 카디널리티·물리 DDL/ERD·실행/성능/동시성 미검증. 기존 팀 기준/DB/API/code/main 변경 없음."
+  }
+}
