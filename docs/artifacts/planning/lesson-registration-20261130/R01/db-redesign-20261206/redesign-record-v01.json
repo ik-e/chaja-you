@@ -514,7 +514,7 @@
     {
       "id": "P02",
       "goal": "서비스 동작 전체 정의",
-      "status": "A6_BOUNDED_MODEL_REVIEW_CONTRACT_GAPS_OPEN_RUNTIME_UNVERIFIED",
+      "status": "A6_K01_K12_LOGICAL_AMENDMENT_CANDIDATE_REVALIDATION_AND_POLICY_GATES_OPEN",
       "acceptance": "기존 서비스 범위/스토리·정상/오류/후속/권한/외부 효과 포함 작업 목록을 실제 근거와 대조; 대상, 행동, 입력/출력, 조건, 순서, 내부/외부 상태 변화, 완료, 오류 발생 조건/영향/대응, 로그 필요성 연결. 미정의 오류 공통 안전 대응. 기존 명세와 중복 생성 방지",
       "artifacts": [
         "service-actions-v01.json",
@@ -533,7 +533,8 @@
         "a6-operation-refinement-v01.json",
         "a6-request-composition-review-v01.json",
         "a6-minimum-state-review-v01.json",
-        "a6-bounded-counterexample-review-v01.json"
+        "a6-bounded-counterexample-review-v01.json",
+        "a6-contract-gap-amendment-v01.json"
       ],
       "progress": {
         "checks": "9/9",
@@ -802,6 +803,23 @@
             "high_priority": 8
           },
           "limits": "추상 모델·의도 약화 대조·정보 구분 반례. 실제 DB/제품/권한 fencing/진행성 및 257분기 도달성 미검증. K01~12 보완 후보 미확정. G15 정적 후보 미재현. 독립 검증 입력 변경 없음."
+        },
+        "a6_gap_amendment": {
+          "file": "a6-contract-gap-amendment-v01.json",
+          "blob": "5afec2605d5d16d553e5b79b349e198337cf50b0",
+          "status": "K01_K12_LOGICAL_AMENDMENT_CANDIDATE_RUNTIME_AND_POLICY_OPEN",
+          "counts": {
+            "gaps": 12,
+            "conditional_examples": 65,
+            "operation_deltas": 41,
+            "type_deltas": 10,
+            "route_deltas": 14,
+            "state_deltas": 16,
+            "static_pass": 11,
+            "static_total": 11
+          },
+          "limits": "정적 참조·소유·명시 범위·원본 수량 검사. 전체 guard 상호배타/완전성·분기 도달성·실제 권한/transaction/실행/보안·7개 폼 필드 값 정책 미증명. K01~12 논리 보완 작성 완료, 실제 종결 아님. G01~15 기존 정적 후보 및 독립 검증 입력 변경 없음.",
+          "precedence": "독립 A6 재설계 후보에서 a6-module-contract-v02, a6-operation-refinement-v01, a6-request-composition-review-v01, a6-minimum-state-review-v01의 K01~K12 관련 모호하거나 충돌하는 의미만 대체. W/Q/분기/소유자 및 기존 정책 유지. gaps, operation_amendments, semantic_type_amendments, request_route_amendments, state_requirements_amendments 함께 적용. 별도 모듈·제품 enum·DB 필드 강제 없음. W26+W46은 소유자 내부 복합 논리 계약. 기존 전체 39 Q/257 분기 보존."
         }
       }
     },
