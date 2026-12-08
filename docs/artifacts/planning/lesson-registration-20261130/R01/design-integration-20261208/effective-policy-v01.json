@@ -1,0 +1,340 @@
+{
+  "schema_version": 1,
+  "id": "R01-INTEGRATED-POLICY-20261208-01",
+  "kind": "design_review",
+  "date": "2026-12-08",
+  "owner": "R01",
+  "status": "EFFECTIVE_POLICY_CANDIDATE_NOT_TEAM_ADOPTED",
+  "authority": "integration-policy-v01.json; explicit R01 SI-01/SI-02; source D13/D19 within candidate only",
+  "sources": {
+    "CP": {
+      "ref": "86dcbd6f0ae0f8a1380a6c22cd1fe1e60022a73e",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/common-policy-ledger.json",
+      "blob": "a2c40330f197f4c409a65103e85d88e04c556717"
+    },
+    "EP": {
+      "ref": "86dcbd6f0ae0f8a1380a6c22cd1fe1e60022a73e",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w06-error-response-policy.json",
+      "blob": "71c8fa00fd1417956d304dee6ad67933687ede3c"
+    },
+    "AE": {
+      "ref": "ef66e77ba8a3834793092a747cdff7a187a95605",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/db-redesign-20261206/external-auth-execution-policy-v01.json",
+      "blob": "08d105e63df5c47d010ba52584c23cb1ce506b8a"
+    },
+    "OR": {
+      "ref": "ef66e77ba8a3834793092a747cdff7a187a95605",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/db-redesign-20261206/operation-record-progress-policy-v01.json",
+      "blob": "d249a724b61f997216afb60f80030e2d64529012"
+    },
+    "baseline": {
+      "ref": "0e3439b453241360a8516194bb6888f1f00f8054",
+      "path": "docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/common-design-baseline.json"
+    },
+    "rb03": {
+      "ref": "d81081486b7f14b277c367d5b1fdac882022b247",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/contract-v03.json"
+    },
+    "decisions": {
+      "ref": "ef66e77ba8a3834793092a747cdff7a187a95605",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/db-redesign-20261206/redesign-record-v01.json"
+    },
+    "review": {
+      "ref": "4e34bda6eef55587db68a57cce83e214206b2039",
+      "path": "docs/human/responses/HRESP-20261203-05_provisional-integration-baseline.md"
+    }
+  },
+  "precedence": [
+    "CP/EP 원문과 RB03의 유효 guard는 정확 대체 범위 밖에서 유지. 아래 요약은 전체 원문을 대체하지 않음.",
+    "D13 AE01~09가 기존 일률 폐기·원격 단일 경로의 충돌 부분만 대체; H02/H04/H06/H07 실제 활성 제한 유지.",
+    "D19 OR01~08이 D07/D08/D10의 충돌 후보에 우선. 기록은 사건 사실 정본, 판단 및 현재 상태 소유 책임 분리. 물리 DB 채택 없음.",
+    "SI-01은 일반 내부 DRAFT/LATEST 저장의 stale edit 차단만 대체; 외부 승인/관측/인증 갱신의 정확 basis에는 적용하지 않음. SI-02는 요청과 기록을 구별.",
+    "A6 T0 composition, owner self-protection; F feedback HOLD. No implicit new authority."
+  ],
+  "common_policy": [
+    {
+      "id": "CP-01",
+      "disposition": "KEEP",
+      "title": "정확 영향 및 정보 보호",
+      "rule": "CP-04/10/13 및 EP01~05/10 적용; 안전하지 않은 다른 범위 추정 금지."
+    },
+    {
+      "id": "CP-02",
+      "disposition": "AMEND_REPRESENTATION",
+      "title": "멱등성과 불명 보호",
+      "rule": "정확 사용자·명령 종류·키·의미의 기존 영수증, 동일키 다른 의미 충돌, 다른 키 동일 내용은 새 요청. 불명 동일 쓰기 차단, 미발생+지연효과 불가 및 새 조건 성립 때만 신규 쓰기. OR05/06/SI-01/02로 기록·판정 분리; 실제 키 범위·원자성 미결."
+    },
+    {
+      "id": "CP-03",
+      "disposition": "KEEP_HOLD",
+      "title": "자동 복구",
+      "rule": "자동 재시도 0, 종료 작업 자동 재개 및 외부 효과 자동 재실행 금지. 허용 확인·안전 정리·최초 결정적 변환은 재시도 아님. H01 유지."
+    },
+    {
+      "id": "CP-04",
+      "disposition": "KEEP",
+      "title": "정확 오류 영향",
+      "rule": "영향받는 추가 효과 중단, 확인된 효과 보호. 다른 수락 목표는 독립성·모든 안전 조건·계속 정책 확인 시만 계속. 공유/불명 영향만 차단, 전체 안전 상실 시 전체 차단."
+    },
+    {
+      "id": "CP-05",
+      "disposition": "KEEP_HOLD",
+      "title": "서비스 범위와 지원",
+      "rule": "기능 존재·지원·허용·실행·완료 구분; 직접 안내는 완료 아님. 실제 외부 경로 H06 유지."
+    },
+    {
+      "id": "CP-06",
+      "disposition": "AMEND",
+      "title": "요청·승인·수락",
+      "rule": "정확 적용값/대상/효과/공유 영향 검토, 외부 변경 명시 승인과 수락 분리, 수락 입력 고정. AE-01/04의 접근·보존·전달 승인 각각 독립. 실질 변경 시 필요 재승인; 수락 후 일반 취소/수정/재개/rollback 없음; H03 별도 철회 HOLD. 기존 목표별 수락 partition 보존(F03 미결)."
+    },
+    {
+      "id": "CP-07",
+      "disposition": "AMEND_REPRESENTATION",
+      "title": "결과·관측",
+      "rule": "OR01~08에 따라 기록·실제 현재 상태·시도·판정·반영·응답 전달 독립. START≠전송/효과/실행 중, END≠성공. 정확 독립 증거로 접수/승인/공개/삭제를 구별, 미수락 후보 결과 없음, 확인 범위만 반영. ENDED 후 조회는 새 기록, 자동 재개 없음; 무변경 목표 H06."
+    },
+    {
+      "id": "CP-08",
+      "disposition": "KEEP",
+      "title": "무변경·후속",
+      "rule": "CP-02/06/07의 정확 조건 적용. 내부 동일 내용 저장과 외부 무변경 판정 독립; 내부 receipt 의미는 SI-01에 따라 대조."
+    },
+    {
+      "id": "CP-09",
+      "disposition": "AMEND_REPRESENTATION",
+      "title": "레슨 세 저장본",
+      "rule": "D03/D04 및 SI-01: 안정 lesson id, DRAFT/LATEST/APPLIED 독립; 자동저장 DRAFT, 명시 확정 LATEST, 정확 확인 APPLIED. 전체 과거 본문 미누적. 유효 저장 서버 접수 순서, stale edit만으로 거절 금지; 외부 승인 basis 유지."
+    },
+    {
+      "id": "CP-10",
+      "disposition": "AMEND",
+      "title": "정보 정확성·권리·반영",
+      "rule": "필요 정보만 의미 보존 변환, 근거 없는 값 생성 금지, 불명/권리/의미 변화는 확인. 정보 필요한 외부 변경은 명시 확정 LATEST와 별도 고정 적용값, DRAFT 직접 실행 금지. R01 review-rule 전체 중요 적용값 검토, F01~03 구현 결함 재검토. 로컬 미저장 복구 OV07은 별도 HOLD, 서버 저장 성공 추정 금지."
+    },
+    {
+      "id": "CP-11",
+      "disposition": "AMEND",
+      "title": "삭제·연결·자료 보호",
+      "rule": "정확 대상/영향/소유·공유 참조, 논리 종료 우선, 수락·경합·불명 효과 보호. 내부 삭제/연결 해제≠외부 삭제; 권한 상실 즉시 정확 영향 차단. AE-06 적용, 접근 차단≠실제 폐기, 오프라인 pending; H04 유지. 후행 저장으로 종료 레슨 부활 금지."
+    },
+    {
+      "id": "CP-12",
+      "disposition": "AMEND",
+      "title": "보존·파기",
+      "rule": "목적별 최소 사실·유효 참조·법적 의무, 불필요 원문 중복 금지(SI-02), 승인 적용값과 불명 근거 보호. AE-02/05/06의 승인된 격리 인증 보존 예외, 로그/레슨/프론트에 비밀 금지. 30일 일반화 금지, 상세 기간/백업 H04."
+    },
+    {
+      "id": "CP-13",
+      "disposition": "AMEND",
+      "title": "주체·권한",
+      "rule": "자체 계정/외부 계정/인증/접근/보존/전달/변경 승인/플랫폼 허용 독립. 정확 계정·대상·공유 범위·권한 현재 재검증. SSO 신규 상세 조건 미결. AE-01/04/07, 권한 상실 소유자가 즉시 차단."
+    },
+    {
+      "id": "CP-14",
+      "disposition": "REPLACE_CONFLICT_ONLY",
+      "title": "외부 인증·실행",
+      "rule": "D13/AE-01~09: 직접 인증, 안전·허용·권한 충족 로컬 우선, 원격 병행. 최소 이동·보존, 서버 영속 보존은 필요/별도 명시 승인/허용·안전 모두 충족 예외. 업무 종료/일반 오류는 유효 승인된 보존본 자동 폐기 사유 아님; 임시본·lease·viewer/Grant 정확 종료 및 필요한 폐기. 철회/만료/권한·안전 상실 시 해당 접근·추가 효과 즉시 차단 및 필요한 자료 폐기, 확인 전 PENDING. 현 H6/H7/H8·MOCK 보안 유지, 새 경로 H02 미활성."
+    },
+    {
+      "id": "CP-15",
+      "disposition": "AMEND_HOLD",
+      "title": "재인증·접근 종료",
+      "rule": "AE-06/08: 정확 종료·재인증 조건, 기존 불명 효과 및 종료 보호. 신규 인증/위임/수락 후 계속·경로 전환 미활성. 실제 접근 차단과 실제 폐기 분리."
+    },
+    {
+      "id": "CP-16",
+      "disposition": "KEEP_HOLD",
+      "title": "운영 확인·품질",
+      "rule": "필요 비민감 사실만 보존, 안전·필수 품질 상쇄 금지, 관리자 개입 강제 없음. H05 자동 알림/권한/채널/임계치/보존 미결."
+    },
+    {
+      "id": "CP-17",
+      "disposition": "KEEP_HOLD",
+      "title": "범위 및 거버넌스",
+      "rule": "현행 Phase/TASK/IF 및 직접 ACK, 요청 기반 조회, 자동 모니터링 비활성, 실제 외부 실행 금지/MOCK-only. 통합 후보는 채택·실행 승인 아님."
+    }
+  ],
+  "error_policy": [
+    {
+      "id": "EP01",
+      "disposition": "AMEND",
+      "rule": "SSO 가입 정보 검증의 정확 범위 재정의; 나머지 정보·자료·권리 보완 및 승인 보호 유지",
+      "operations": [
+        "W09",
+        "W22",
+        "W40",
+        "W41"
+      ]
+    },
+    {
+      "id": "EP02",
+      "disposition": "KEEP",
+      "rule": "정확 지원·허용·규칙 불명 차단; 무단 우회/새 대상 금지",
+      "operations": [
+        "W39",
+        "W40",
+        "W49"
+      ]
+    },
+    {
+      "id": "EP03",
+      "disposition": "AMEND",
+      "rule": "SSO 및 외부 인증/계정/접근/보존/전달/실제 권한 독립, 정확 대상·공유 관계 검증; 신규 경로 HOLD",
+      "operations": [
+        "W09",
+        "W14",
+        "W25",
+        "W30",
+        "W31",
+        "W32",
+        "W33",
+        "W37",
+        "W55"
+      ]
+    },
+    {
+      "id": "EP04",
+      "disposition": "AMEND_SI01",
+      "rule": "일반 저장 stale edit 자체는 오류 아님. 정확 접수 순서/키 충돌/권리/삭제/실제 저장 실패 또는 불명은 구분. 로컬 미저장 복구는 HOLD, 서버 확인본과 원래 receipt 구별.",
+      "operations": [
+        "W03",
+        "W22",
+        "W23",
+        "W50"
+      ]
+    },
+    {
+      "id": "EP05",
+      "disposition": "KEEP_AMEND_AUTH",
+      "rule": "외부 적용값/권한/규칙/범위 실질 변경과 승인·수락·현재 진입 조건 검증. 일반 저장 SI-01이 외부 고정 승인 basis를 제거하지 않음.",
+      "operations": [
+        "W33",
+        "W34",
+        "W41",
+        "W43"
+      ]
+    },
+    {
+      "id": "EP06",
+      "disposition": "KEEP_HOLD",
+      "rule": "자동 재시도 0, 미종료 안전 내부 허용목록 미결. 새 외부 효과/종료 재개 금지.",
+      "operations": [
+        "W49",
+        "W50"
+      ]
+    },
+    {
+      "id": "EP07",
+      "disposition": "KEEP",
+      "rule": "수락 후 정확 오류/부분 효과/불명, 목표 판정과 실제 효과 독립, 독립 근거 및 안전 정리",
+      "operations": [
+        "W37",
+        "W43",
+        "W44",
+        "W45",
+        "W46"
+      ]
+    },
+    {
+      "id": "EP08",
+      "disposition": "AMEND_REPRESENTATION",
+      "rule": "명령/응답/수락/외부 효과 불명 독립. 단순 읽기 실패 자체는 기존 쓰기 불명 아님. OR01~08의 사실 기반 조회와 현재 상태 검증, receipt와 현재 값 구분.",
+      "operations": [
+        "W03",
+        "W42",
+        "W45",
+        "W48",
+        "W50"
+      ]
+    },
+    {
+      "id": "EP09",
+      "disposition": "KEEP",
+      "rule": "다른 목표 계속은 확인된 독립 안전 조건 및 계속 정책 필요; 불명/공유 범위 차단.",
+      "operations": [
+        "W47",
+        "W49"
+      ]
+    },
+    {
+      "id": "EP10",
+      "disposition": "KEEP",
+      "rule": "확인된 직접 절차만 안내, 시스템 완료 추정 및 범위 밖 대행 금지.",
+      "operations": [
+        "W39",
+        "W49",
+        "W53"
+      ]
+    },
+    {
+      "id": "EP11",
+      "disposition": "AMEND",
+      "rule": "AE-05/06의 임시·보존본 구별, 권한/안전 상실 즉시 차단, 정확 정리와 실제 폐기 확인 분리, 오프라인 pending. 삭제·자료·불명 보호 유지.",
+      "operations": [
+        "W19",
+        "W37",
+        "W38",
+        "W55"
+      ]
+    },
+    {
+      "id": "EP12",
+      "disposition": "KEEP_HOLD",
+      "rule": "비민감 최소 운영 근거와 안전 차단, 자동 알림·권한·채널 미결.",
+      "operations": [
+        "W07",
+        "W48",
+        "W49"
+      ]
+    }
+  ],
+  "hold_rules": [
+    {
+      "id": "H01",
+      "disposition": "UNCHANGED",
+      "release": "existing common-design-baseline.json release_condition; no activation inferred"
+    },
+    {
+      "id": "H02",
+      "disposition": "UNCHANGED",
+      "release": "existing common-design-baseline.json release_condition; no activation inferred"
+    },
+    {
+      "id": "H03",
+      "disposition": "UNCHANGED",
+      "release": "existing common-design-baseline.json release_condition; no activation inferred"
+    },
+    {
+      "id": "H04",
+      "disposition": "UNCHANGED",
+      "release": "existing common-design-baseline.json release_condition; no activation inferred"
+    },
+    {
+      "id": "H05",
+      "disposition": "UNCHANGED",
+      "release": "existing common-design-baseline.json release_condition; no activation inferred"
+    },
+    {
+      "id": "H06",
+      "disposition": "UNCHANGED",
+      "release": "existing common-design-baseline.json release_condition; no activation inferred"
+    },
+    {
+      "id": "H07",
+      "disposition": "UNCHANGED",
+      "release": "existing common-design-baseline.json release_condition; no activation inferred"
+    }
+  ],
+  "pending": [
+    "F03 per-goal rejected reason partition",
+    "F04 exact transfer scope",
+    "F05 qualified disposal evidence",
+    "F06 exact ID domain",
+    "G01 record ownership/cause/entry/runtime writer role",
+    "SI-01 admission ordering and SI-02 digest/replay atomicity",
+    "exact identity mapping, SSO first-use, 7 platform support/identity and actual activation",
+    "old 41 invariants and 62 state transitions full semantic integration"
+  ],
+  "validation": "policy-counterexamples-v01.json (separate model and reference verification; not product test)"
+}
