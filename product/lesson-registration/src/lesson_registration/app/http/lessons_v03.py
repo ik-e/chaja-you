@@ -81,7 +81,7 @@ def register_lesson_v03_routes(app, api, *, owner, read_json):
         identity = await owner(request)
 
         def handler():
-            query = _single_query(request, {"draft_generation", "edit_id", "request_key"})
+            query = _single_query(request, {"draft_generation", "edit_id", "request_key", "impact_ref"})
             generation = query.get("draft_generation", "")
             if not generation.isascii() or not generation.isdecimal():
                 raise AppError("INVALID_REQUEST", "삭제 기준을 확인해 주세요.")

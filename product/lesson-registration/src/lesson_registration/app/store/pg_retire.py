@@ -50,7 +50,8 @@ class PgRetire:
         self.store, self.auth, self.environment = store, auth, environment
 
     # ---- impact ----------------------------------------------------------
-    def _impact(self, conn, owner, lesson):
+    @staticmethod
+    def _impact(conn, owner, lesson):
         lesson_id = str(lesson["lesson_id"])
         refs = []
         copies = lesson["copies"]

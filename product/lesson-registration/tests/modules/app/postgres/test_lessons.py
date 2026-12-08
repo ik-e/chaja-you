@@ -126,15 +126,33 @@ class LessonTests(unittest.TestCase):
 
     def test_discard_replay_never_deletes_new_edit(self):
         edit = self.create()["edit_id"]
+        # Keep a LATEST copy so this exercises non-final DRAFT removal.
+        self.api.commit_latest(self.owner, self.lesson, {
+            "mode": "FROM_DRAFT", "request_key": "c-before-discard", "base_revision": 0,
+            "draft_generation": 1, "edit_id": edit})
         args = {"draft_generation": 1, "edit_id": edit, "request_key": "d1"}
         first, _ = self.api.discard_draft(self.owner, self.lesson, args)
-        new, _ = self.api.save_draft(self.owner, self.lesson, save(gen=2, edit=None, token="t5", price=1))
+        new, _ = self.api.save_draft(self.owner, self.lesson,
+                                     save(base=1, gen=2, edit=None, token="t5", price=1))
         replay, status = self.api.discard_draft(self.owner, self.lesson, args)
         self.assertEqual((status, replay["command_id"]), (200, first["command_id"]))
         self.assertEqual(self.api.read_draft(self.owner, self.lesson)["edit_id"], new["receipt"]["edit_id"])
         with self.assertRaises(AppError) as ctx:  # absent/stale target is not inferred success
             self.api.discard_draft(self.owner, self.lesson, {**args, "request_key": "d2"})
         self.assertEqual(ctx.exception.code, "DRAFT_BASIS_CONFLICT")
+
+    def test_discarding_last_copy_retires_and_preserves_it(self):
+        created = self.create()
+        receipt, status = self.api.discard_draft(self.owner, self.lesson, {
+            "draft_generation": 1, "edit_id": created["edit_id"], "request_key": "d-last"})
+        self.assertEqual(status, 200)
+        self.assertEqual((receipt["draft_removed"], receipt["lesson_retired"], receipt["lifecycle"]),
+                         (False, True, "DELETED"))
+        with self.store.transaction() as conn:
+            row = conn.execute("SELECT lifecycle,copies FROM lessons WHERE owner_id=%s AND lesson_id=%s",
+                               (self.owner, self.lesson)).fetchone()
+        self.assertEqual(row["lifecycle"], "DELETED")
+        self.assertEqual(row["copies"]["DRAFT"]["edit_id"], created["edit_id"])
 
     def test_create_and_update_content_commit(self):
         body, _ = self.api.commit_latest(self.owner, self.lesson,

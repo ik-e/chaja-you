@@ -1,6 +1,6 @@
 {
   "id": "R01-LOCAL-REDESIGN-IMPLEMENTATION-20261208-01",
-  "status": "H0_H1_GAP_REPRODUCED_P3_SYNTHETIC_RUNTIME_RESTORE_P4_STUB_P5_F01_F03_P6_SEAMS_PASS",
+  "status": "H1_LAST_COPY_RETIREMENT_IMPLEMENTED_PG14_20_MODULES_AND_F01_F03_PASS",
   "purpose": "Implement only the verified delta from the existing product and exercise it in the local mock environment.",
   "source": {
     "handoff_commit": "d74ad0d5958a45fcd6ac458e50f034d6aae2f956",
@@ -268,13 +268,13 @@
     "The fixed official product gate contains 22 cases, with zero complete product cases registered.",
     "Passing suites/probes are bounded synthetic support evidence, not product acceptance or live platform validation.",
     "R02-owned preparation fixture failure is recorded and not modified by R01.",
-    "PG14 test infrastructure and existing-product baseline now run locally; H1/H2 redesigned writer/API semantics and their concurrency/rollback acceptance remain unimplemented and unverified.",
+    "H1 last-copy DRAFT deletion now preserves the final copy and atomically retires the lesson using existing DELETED/DELETING semantics. Broader DB28 constraint parity and other H1 write-contract deltas remain open.",
     "H3 retained-auth implementation is pending exact resource-store/key/retention decisions; only injectable mock-only experimentation may proceed without selecting a provider.",
     "H1 supporting PG14 writer probe passed 3/3 on c480fc8; current pinned DDL still permits empty copies rows, and the DB28 physical invariant/migration remains unresolved. This does not count as product acceptance.",
     "Existing OpenAI Responses adapter passed 6 simulated HTTP unit cases and a real loopback HTTP stub probe on c480fc8. No external OpenAI API request was made; this is not model-quality or paid endpoint evidence.",
     "At candidate 46ede20f67443e92766d9c1f7df9105b123e8204, all 20 existing PostgreSQL modules passed (366/366). This is existing-product regression support, not redesigned request/approval acceptance or official product acceptance.",
     "At candidate 086fff031cc8acd05842b6314b5329d18a73f91d, a Windows DPAPI-protected synthetic Playwright state restored in a child Python process and fresh Chromium context; selected scope, expiry, corruption, consent and revoke cases passed. This R01 evidence spike is not integrated into the product runtime and selects no production secret/key/retention policy.",
-    "On fb6ef86c78052503633325e02d5bc544a5b47c98, PG14 directly reproduced the H1 gap: discarding the only DRAFT leaves an ACTIVE lessons row with copies={}; the pinned DDL also allows a direct empty-copy insert. This conflicts with the handoff last-copy retain-and-retire rule. The semantics/lifecycle/approval mapping remains open; no product code or pinned DDL was silently changed.",
+    "At the pre-fix candidate fb6ef86c78052503633325e02d5bc544a5b47c98, PG14 reproduced an ACTIVE lesson with copies={} after deleting its only DRAFT. The candidate fix now preserves DRAFT and retires to DELETED (or DELETING while accepted work remains), with protected-reference impact confirmation and unaccepted-work cleanup. Direct empty-copy SQL remains possible because the pinned DDL was deliberately not changed.",
     "F01/F03 browser E2E passed 2/2 on candidate fb6ef86c78052503633325e02d5bc544a5b47c98 with PG14 and Chromium. F02 address/image binding, retained-auth execution binding, unknown-outcome no-replay and multi-context integration remain unverified.",
     "P3 composition probe passed on 2929dbd8f46071d2eb51f0396f26a0c8297c350f using existing RemoteRuntime and local NeutralSite: fresh context restored synthetic session and reverified identity. Existing runtime does not verify platform write permission; product auth-store/runtime integration remains open.",
     "On 2929dbd8f46071d2eb51f26a0c8297c350f, r04-soomgo passed 6/6 plus bootstrap replay; r05-remote passed 37/37 including browser context isolation. These are separate compatibility regressions, not the integrated redesigned flow."
@@ -366,6 +366,23 @@
         "platform write permission: NOT_PROVEN",
         "real platform: NOT_RUN"
       ]
+    },
+    {
+      "working_change": "H1 last-copy retirement",
+      "paths": [
+        "product/lesson-registration/src/lesson_registration/app/store/pg_lessons.py",
+        "product/lesson-registration/src/lesson_registration/app/store/pg_retire.py",
+        "product/lesson-registration/src/lesson_registration/app/http/lessons_v03.py",
+        "product/lesson-registration/tests/modules/app/postgres/test_lessons.py",
+        "product/lesson-registration/evidence/h1_pg14_probe.py"
+      ],
+      "purpose": "Preserve the final DRAFT copy and retire the lesson atomically; keep non-final discard behavior, exact command replay, existing retirement protections, and optional impact_ref transport.",
+      "verification": [
+        "PostgreSQL 14 full existing suite: 20/20 modules, 367/367 tests passed, 0 failures/errors on loopback disposable DB",
+        "Targeted lesson module: 24/24 passed",
+        "Browser MOCK E2E: R04-F1 and R04-F3 passed, 2/2",
+        "Official product acceptance: not claimed; DB28 direct empty-copy constraint parity remains open"
+      ]
     }
   ],
   "remaining": [
@@ -377,6 +394,7 @@
   "verified_units": [
     "H0",
     "H1_WRITER_SEMANTICS_PROBE",
+    "H1_LAST_COPY_RETIREMENT",
     "H4-F01-F03-MOCK-E2E",
     "P3_SYNTHETIC_AUTH_BOUNDARY_SPIKE",
     "P4_OPENAI_LOCAL_STUB",
@@ -425,6 +443,26 @@
         "r05-remote": "37/37 PASS; includes separate context cookie isolation"
       },
       "scope": "existing extension/context regression only"
+    },
+    {
+      "candidate": "working tree based on aa18b229ce54571fb07db43dde4e5c1c85b3b866",
+      "command": "LR_PG14_TEST_DSN=<loopback disposable PG14> LR_ENVIRONMENT=mock PYTHONPATH=<product-root>:<product-src> uv run --locked --all-groups --python 3.12 python evidence/run_pg14_tests.py --module all --allow-postgres-db --output .local/pg14-h1-redesign-full.json",
+      "modules": 20,
+      "tests": 367,
+      "passed": 367,
+      "failed": 0,
+      "errors": 0,
+      "scope": "existing product PostgreSQL regression on the candidate working tree; supporting evidence only, not official acceptance"
+    },
+    {
+      "candidate": "working tree based on aa18b229ce54571fb07db43dde4e5c1c85b3b866",
+      "command": "LR_PG14_TEST_DSN=<loopback disposable PG14> LR_ENVIRONMENT=mock uv run --locked --all-groups --python 3.12 python evidence/run_review_e2e_pg14.py",
+      "cases": {
+        "F01": "PASS",
+        "F03": "PASS"
+      },
+      "count": "2/2",
+      "scope": "supporting synthetic browser evidence only; no external platform access"
     }
   ]
 }

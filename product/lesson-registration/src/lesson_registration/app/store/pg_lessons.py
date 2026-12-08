@@ -374,7 +374,7 @@ class PgLessons:
     # ---- A13 -----------------------------------------------------------
     def discard_draft(self, owner, lesson_id, body):
         lesson_id = _uuid(lesson_id, "lesson_id")
-        body = _only(body, {"draft_generation", "edit_id", "request_key"})
+        body = _only(body, {"draft_generation", "edit_id", "request_key", "impact_ref"})
         generation = _int(body.get("draft_generation"), 1)
         edit_id = str(_uuid(body.get("edit_id"), "edit_id"))
         key = _key(body.get("request_key"), 256)
@@ -386,6 +386,30 @@ class PgLessons:
                 raise _stale(row, has_open_draft=draft is not None,
                              edit_id=None if draft is None else draft["edit_id"],
                              generation=row["draft_generation"], latest=row["latest_change_no"])
+            # A13: deleting the last copy retires the lesson and preserves that
+            # final copy as evidence. Reuse A26/A27's protected-reference and
+            # unfinished-accepted-work rules; do not leave an ACTIVE empty row.
+            if len(row["copies"]) == 1:
+                from .pg_retire import PgRetire, unfinished_accepted
+
+                impact = PgRetire._impact(conn, owner_id, row)
+                other_refs = [ref for ref in impact["affected_refs"]
+                              if not (ref.get("kind") == "DRAFT" and ref.get("ref") == edit_id)]
+                supplied_impact = body.get("impact_ref")
+                if other_refs and supplied_impact != impact["impact_ref"]:
+                    raise AppError("APPROVAL_INVALID", "영향 범위가 바뀌었습니다. 다시 확인해 주세요.")
+                if supplied_impact is not None and supplied_impact != impact["impact_ref"]:
+                    raise AppError("APPROVAL_INVALID", "영향 범위가 바뀌었습니다. 다시 확인해 주세요.")
+                PgRetire._end_unaccepted(conn, owner_id, lesson_id)
+                lifecycle = "DELETING" if unfinished_accepted(conn, owner_id, lesson_id) else "DELETED"
+                retired = conn.execute(
+                    "UPDATE lessons SET lifecycle=%s,updated_at=CURRENT_TIMESTAMP WHERE lesson_id=%s "
+                    "RETURNING updated_at", (lifecycle, lesson_id)).fetchone()
+                retired_at = retired["updated_at"].isoformat().replace("+00:00", "Z")
+                return {"lesson_id": str(lesson_id), "draft_generation": generation,
+                        "edit_id": edit_id, "changed": True, "draft_removed": False,
+                        "lesson_retired": True, "lifecycle": lifecycle, "retired_at": retired_at}
+
             copies = {k: v for k, v in row["copies"].items() if k != "DRAFT"}
             conn.execute("UPDATE lessons SET copies=%s,draft_generation=%s,last_save_token=NULL,"
                          "updated_at=CURRENT_TIMESTAMP WHERE lesson_id=%s",
