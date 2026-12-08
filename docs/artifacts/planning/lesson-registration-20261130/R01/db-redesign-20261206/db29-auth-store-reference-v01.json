@@ -1,0 +1,147 @@
+{
+  "id": "DB29-AUTH-STORE-REFERENCE-v01",
+  "date": "2026-12-08",
+  "status": "INDEPENDENT_REFERENCE_CANDIDATE_REAL_DEPLOYMENT_HOLD",
+  "base_commit": "5fe43c988660550c15b175d59fe340503e7b0d22",
+  "authority": "R01 instructed to proceed with common encrypted auth storage contract and tests; candidate technology selection, no actual secret collection, cloud creation or activation approval.",
+  "sources": {
+    "schema_v07": "269ff52ed5b70b152228855f3dd22bbfee1c51a2",
+    "auth_policy_D13": "08d105e63df5c47d010ba52584c23cb1ce506b8a",
+    "record_policy_D19": "d249a724b61f997216afb60f80030e2d64529012",
+    "browser_review": "ad4e2c3d03e9629e685234cce618e51c39c69bbf"
+  },
+  "storage": {
+    "local": {
+      "path": "%LOCALAPPDATA%/ChajaYou/auth/accounts/{account_id}/{platform_id}/session.enc",
+      "encryption": "Windows user-scope DPAPI via pywin32; no plaintext or test cipher fallback",
+      "requirements": [
+        "private ACL and dedicated local agent; trusted path",
+        "exact designated device/agent; different device or offline = UNKNOWN",
+        "encrypted atomic temp replace; startup cleanup; one writer per slot"
+      ]
+    },
+    "remote": {
+      "service": "S3 general-purpose private bucket + SSE-KMS customer-managed key same region",
+      "key": "accounts/{account_id}/{platform_id}/state.json",
+      "requirements": [
+        "Block Public Access, Bucket Owner Enforced, HTTPS/SigV4, expected bucket owner",
+        "dedicated auth IAM role; exact object scope, kms:GenerateDataKey/Decrypt via S3; no static credentials or public secret API",
+        "never enable versioning, replication, object lock or unapproved backups; verify configuration before activation",
+        "conditional write/delete; no blind SDK retry; readback exact bytes/expected KMS key",
+        "SSE-KMS protects at rest, authorized reads are plaintext in trusted worker; service owner checks and runtime isolation required"
+      ]
+    },
+    "binding": {
+      "format": 1,
+      "fields": [
+        "account_id",
+        "platform_id",
+        "location",
+        "connection_record_id",
+        "retention_record_id",
+        "expires_at",
+        "start_record_id",
+        "state"
+      ],
+      "rule": "Only in auth store object, not business DB; identity resolved from exact existing connection record. Trusted runtime export only; provider auth-state compatibility and domain/origin scope unverified. Illustrative cap 1 MiB, not final limit."
+    }
+  },
+  "interface": [
+    {
+      "method": "save",
+      "input": "binding, committed START id, trusted exported state, prior store tag or confirmed absence",
+      "output": "verified storage tag or safe error; no successful DB receipt inferred"
+    },
+    {
+      "method": "load",
+      "input": "exact binding + current retained and access authority",
+      "output": "state to internal browser adapter only, not HTTP/log/SQL"
+    },
+    {
+      "method": "exists",
+      "input": "exact binding",
+      "output": "PRESENT|ABSENT|DENIED|UNKNOWN; stored approved state, not live login"
+    },
+    {
+      "method": "delete",
+      "input": "exact binding, stored START id, independent cleanup authority",
+      "output": "current slot absence or error; not proof of all copies erased"
+    }
+  ],
+  "sequence": [
+    "Check owner, current connection, exact retain and access authority, actual device/location. Serialize slot at service boundary. Commit existing CONFIRM_AUTH_PRESERVATION START before storage I/O.",
+    "Write only if confirmed absent or exact prior object and same binding. Verify readback and recheck approval. If unknown, block use and reconcile; no blind retry. Storage CAS tag is not DB token.",
+    "Commit exact END plus accounts.settings location atomically after confirmed storage proof. No PG transaction across network/browser I/O; actual production slot fence and readback revalidation needed.",
+    "Load only when latest exact preservation START/END successful and binding/settings/authority current. Retain, access, transfer and mutation approvals separate. Verify actual login and effect entry independently.",
+    "On expiry/revoke disconnect or terminate access, stop related runtime copies, delete exact object and confirm absence; if storage/device/cutoff unknown keep protection. NoSuchKey differs from 403 or generic 404. Current absence is not proof of backup/provider revocation or physical erasure."
+  ],
+  "decisions_without_explicit_detail": [
+    "Windows DPAPI and S3/KMS as candidates, no infrastructure created",
+    "single designated device/agent and one slot per account/platform; unresolved old disposal blocks same-slot reconnection",
+    "no versioning/replication/backup for auth object candidate; final policy subject to operational/legal validation",
+    "provider storage tag ephemeral; no added DB field",
+    "state root and size bounded in prototype, exact native state codec remains open"
+  ],
+  "db": {
+    "tables": 4,
+    "columns": 29,
+    "changes": "none; existing settings map, Q24 ACCESS/Q25 RETAIN, CONFIRM_AUTH_PRESERVATION START/END, termination and disposal contracts reused."
+  },
+  "validation": {
+    "environment": "Linux Python 3.13.5 SQLite 3.46.1 cryptography 46.0.4 boto3/botocore 1.43.18 jsonschema 4.26.0",
+    "final": {
+      "tests": 50,
+      "runs": 3,
+      "passed": 150,
+      "total": 150,
+      "groups": {
+        "local_real_AES_GCM": 24,
+        "s3_sdk_stubber": 16,
+        "sqlite_v07_binding": 10
+      }
+    },
+    "earlier": {
+      "first": "39/39",
+      "integrated": "48/48",
+      "repeat": "144/144"
+    },
+    "actual_DPAPI": 0,
+    "actual_AWS": 0,
+    "actual_platform_login": 0,
+    "actual_PG": 0,
+    "scope": "Actual encrypted synthetic file, corruption/wrong key/slot/authority, storage guard, simulated S3 responses, actual SQLite storage-vs-receipt and rollback/reconnect; separate retention/access decisions. Not provider auth, distributed concurrency or actual storage proof."
+  },
+  "artifact": {
+    "filename": "auth_store_review_validation.zip",
+    "sha256": "f4662937c9cc15df7ef50d146b38541ce1f7258e24e957477a1619dfde333e79",
+    "location": "local conversation artifact; source and detailed logs not committed to repository",
+    "file_hashes": {
+      "auth_store_py": "88bb2f9ed3baa6c16bd7eed461ac703a799655c8ff9d17ffb895a3a33f94d5a8",
+      "results_json": "888039844e6aacb2e046f3df93f28adcb2f2fe9d6a493ff78930463c4b279ca1",
+      "test_auth_store_py": "fd72f56a7bbca7eeaa959d737c01101bede0fa40634c483e087e44756b1e9944",
+      "test_db_binding_py": "42bc8b7721bd55ee3b452b990b20a7b829913eac66f23471c853ea9dc8e5e5ea",
+      "manifest": "d7eb5fc2d582b5667c00ad68fc9471a837f1f26bc4473d30907bf19a6350ac91"
+    }
+  },
+  "gates": [
+    "Windows DPAPI/ACL/singleton on target OS; actual cloud IAM, bucket and KMS permission + error tests in approved test account",
+    "actual Playwright state export/restore and minimization per platform, identity check, temporary transfer and cleanup",
+    "actual browser resource binding/restart/entry fencing and remote distributed writer/revoke/DB commit recovery; no blind replay",
+    "device-specific location proof, exact authorized cleanup for corrupt/unreadable objects, temp files and backup handling",
+    "PostgreSQL actual tests and final adoption"
+  ],
+  "references": [
+    "https://learn.microsoft.com/en-us/windows/desktop/api/dpapi/nf-dpapi-cryptprotectdata",
+    "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html",
+    "https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-writes.html",
+    "https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-deletes.html",
+    "https://playwright.dev/python/docs/auth"
+  ],
+  "non_changes": [
+    "main",
+    "product implementation",
+    "team common contracts",
+    "external platform execution",
+    "actual cloud infrastructure"
+  ]
+}
