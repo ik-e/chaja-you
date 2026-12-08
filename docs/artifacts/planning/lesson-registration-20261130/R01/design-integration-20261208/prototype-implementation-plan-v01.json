@@ -96,6 +96,11 @@
         "area": "Review projection and platform evidence (legacy F02)",
         "cause": "The existing candidate still has an open public-address scope and authorized-image projection gap; a structurally valid screen or synthetic receipt alone does not prove approved inputs are exact.",
         "required_response": "Close the gap or fail closed before effect, then verify the address/image reference and digest across preparation, review, approval, execution and readback on the same candidate."
+      },
+      {
+        "area": "Independent request, approval and execution (H2)",
+        "cause": "The existing PgWorks path supports END_PREPARATION and stale-token protection, but edits and acceptance remain tied to a durable works row and required generic request_key receipts. PgExec/PgResult already provide claims, ordered effects, receipts and UNKNOWN handling. This is a partial reusable baseline, not proof of the candidate REQUEST/START/END continuation contract.",
+        "required_response": "Preserve worker/claim/result protections; probe continuation from stored preparation/operation refs, exact approved snapshot, claim race, before/after-send failure and unknown no-replay. Change wire/storage only after R03/R02 interface and compatibility confirmation."
       }
     ]
   },
@@ -223,7 +228,7 @@
     {
       "id": "P2",
       "title": "Independent request, approval and execution contract (H2)",
-      "status": "baseline_existing_operation_path_pass_redesign_contract_unverified",
+      "status": "existing_worker_and_unknown_safeguards_pass_new_request_contract_open",
       "depends_on": [
         "P1"
       ],
@@ -246,8 +251,10 @@
       ],
       "dependency_condition": "Relevant account, lesson and operation interfaces from P1 must be identified; do not require unrelated P1 items to finish.",
       "observed_progress": {
-        "baseline": "Existing product PostgreSQL suite passed 366/366 including works, approval, execution and result modules on 46ede20f67443e92766d9c1f7df9105b123e8204.",
-        "redesign_delta": "Independent request end/continuation and generic request-key removal are not yet proven against the candidate contract."
+        "candidate": "46ede20f67443e92766d9c1f7df9105b123e8204",
+        "baseline_suite": "20/20 existing PostgreSQL modules passed, including works/accept/exec/result; existing tests cover END_PREPARATION finality, work claims, effect receipts and result rejudge paths.",
+        "delta": "Current work edits/acceptance use durable works identity and mandatory request_key/receipt semantics. Candidate independent preparation/operation REQUEST→START→END continuation is not integrated or verified.",
+        "coordination": "R03/R02 shared interface confirmation is required before editing their owned API/store paths; no owner branch was changed."
       }
     },
     {
@@ -506,7 +513,7 @@
     ],
     "open_units": [
       "P1 physical DB compatibility and last-copy semantics/migration path",
-      "P2 redesigned request/approval/execution contract",
+      "P2 independent request/approval/execution continuation; current claims and UNKNOWN safeguards pass as baseline, generic request-key/work-row contract delta remains open",
       "P3 product runtime/auth-store integration and remaining race/rollback cases",
       "P5 F02 scope/image binding, retained-auth execution binding and unknown-outcome recovery",
       "P6 integrated flow, second synthetic implementations and context isolation",
