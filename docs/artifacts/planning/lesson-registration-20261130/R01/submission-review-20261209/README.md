@@ -18,7 +18,7 @@
 | 03 | API 설계서 | 기존 제출 | [03-api.md](./03-api.md) | 40 route/39 요청 후보; wire 미검증 |
 | 04 | DB 스키마 | 기존 제출 | [04-db.md](./04-db.md) | 4/28 미실행 후보 |
 | 05 | 단일 에이전트 그래프 | 기존 제출 | [05-single-agent.md](./05-single-agent.md) | 독립 요청 및 상태 전이 후보 |
-| 06 | 자기 성찰 결과서 | 작성중·지연 | [06-self-reflection.md](./06-self-reflection.md) — 가이드 8개 항목, 제한 보정 로직의 합성 시험 근거만 반영 | 팀장 검토; 실제 모델 보정 A/B·개별 trace 미확인 |
+| 06 | 자기 성찰 결과서 | 작성중·지연 | [06-self-reflection.md](./06-self-reflection.md) — 제출용 8개 항목, 내부 관리 정보는 증빙 파일로 분리 | 팀장 검토; 실제 모델 보정 A/B·개별 trace 미확인 |
 | 07 | 멀티 에이전트 협업 설계 | 작성중 | [07-collaboration.md](./07-collaboration.md) | 12/11, 최신 PPT 양식 점검 필요 |
 | 08 | AI 보안 | 작성중 | [08-security.md](./08-security.md) | 12/18, 검증 전 |
 | 09 | Auto-Healing | 작성중 | [09-auto-healing.md](./09-auto-healing.md) | 12/18, 실제 결과 미확인 |
