@@ -1,0 +1,742 @@
+{
+  "id": "R01-STATELESS-20261208-01",
+  "date": "2026-12-08",
+  "owner": "R01",
+  "status": "R01_DIRECTION_APPROVED_INTEGRATED_DESIGN_CANDIDATE_ONLY",
+  "authority": {
+    "actor": "R01",
+    "source": [
+      "이렇게 하는 이유는 최대한 무상태를 유지해서 복잡성을 낮추고 안정성을 높이기 위해서야",
+      "이 방향으로 수정하면 될 것 같아",
+      "WAIT을 추가 하는 방향보다는 작업의 단위를 사용자 승인 전(+사용자 입력 보완 등, 실제 종료)까지 하는 방법으로 해결 가능한지 살펴보는 게 좋을 것 같아",
+      "멱등 정책이 불안하면 operations_id나 식별 가능한 키를 주고 받는 걸로 어느 정도 보완 가능해"
+    ],
+    "scope": "통합 재설계 후보 수정. 기존 main/팀 기준/제품/신규 경로 활성화 승인 아님."
+  },
+  "base": {
+    "commit": "a7c730698212716a0069e37b7930313954e7204c",
+    "redesign": "ef66e77ba8a3834793092a747cdff7a187a95605",
+    "source_blobs": {
+      "schema": "b073159d6e0339b5a94d31b7fdf72ee69ff7f629",
+      "io": "bdeb34d519d012a610460f2eb1ad6e16f54ee4c1",
+      "policy": "f41340db2307e2e533e316ba06048585170a1ea1",
+      "a6": "0f2bf9ceb7748736d6b984e60a98d42f54e299c7",
+      "ddl": "5d9a6303584879293f390a239fe136c769851083"
+    }
+  },
+  "precedence": "SS01~11 explicitly supersede prior candidate and inherited RB03 only where conflicting (mandatory generic key, persistent user wait, duplicated state/metadata); all unaffected safeguards and semantic contracts remain. Previous integrated README pinned at base is historical comparator. DB28 physical adoption HOLD.",
+  "rules": [
+    {
+      "id": "SS01",
+      "title": "상위 의도",
+      "rule": "상태 최소화로 복잡성과 상태 간 결합을 낮추고 안정성·복구 가능성을 높인다. API/요청 조합은 가능한 독립적이며 이전 서버 프로세스 메모리에 의존하지 않는다. 영속 데이터·필수 인증·실제 수행 제어·복구 근거를 제거하는 완전 무상태 요구가 아니다."
+    },
+    {
+      "id": "SS02",
+      "title": "작업 종료 단위",
+      "rule": "사용자 입력·승인·직접 인증 행동이 필요한 지점에서 해당 독립 작업을 실제 종료하고 필요한 다음 조건과 결과를 반환한다. 부족한 입력 확인은 준비 작업의 정상 종료일 수 있으나 최종 외부 목표 달성이 아니다. 후속 사용자 행동은 새 요청. WAIT 물리 type 및 사용자 응답을 기다리는 실행 큐 항목 추가하지 않는다. 런타임 인증 세션과 현재 수행 중인 외부 I/O는 독립 수명."
+    },
+    {
+      "id": "SS03",
+      "title": "최소 연속성",
+      "rule": "후속 요청은 기존 대상/operations.id 또는 검증 가능한 준비/조건 참조, 필요한 새 입력으로 수행. 같은 서버 인스턴스 필요 없음. 재계산/클라이언트 제공 자료는 서버에서 권한·무결성·현재 조건 검증. AI 비결정적 결과/정확 승인값 등 다시 얻을 수 없는 필수 정보는 필요한 위치에 한 번 보존하거나 검증 가능한 서명된 데이터로 전달. 서명 참조는 비밀 원문/권한 증명과 동일하지 않음; 승인 전 현재 조건 재확인."
+    },
+    {
+      "id": "SS04",
+      "title": "작업 처리",
+      "rule": "다중 사용자의 처리량·순서·동시 실행·충돌·자원 배분을 책임지는 논리 단위 필요. 별도 큐 서버/테이블/Redis 강제 금지. 기존 Worker/직접 동기 처리/DB 기반 dispatch 등 구현 선택. 실행 가능한 수락 작업만 큐 후보. 이미 수락을 응답한 비동기 작업은 유실되지 않게 필요한 입력/수락 사실/재조회 가능 근거를 보존하거나 명시적으로 수락 전 거부; 프로세스 메모리 큐만으로 영속 수락 보장하지 않음."
+    },
+    {
+      "id": "SS05",
+      "title": "범용 멱등 제거",
+      "rule": "모든 mutation/decision의 request_key 필수, 범용 key namespace/receipt replay store/만료 관리 요구를 폐기하는 후보. 기존 도메인 ID, operation ID, 정확 내용과 현재 상태로 중복 처리. 특정 기능에서 식별이 부족하면 한정된 식별 참조만 사용. 동일 내용은 서로 다른 신규 대상 의도의 증명이 아님. 이전 명령 결과를 조회하는 것과 새 변경 요청은 구별. 기존 wire 호환 어댑터는 필요 시 유지하고 제품 migration 후 제거 검토."
+    },
+    {
+      "id": "SS06",
+      "title": "부하와 반복",
+      "rule": "시간당 요청/비용 제한, 전체 동시 실행 수 및 외부 플랫폼별 실제 제한, 짧은 반복 변경 시 사용자 의사 재확인. 수치/매체는 측정·플랫폼별 근거 후 결정. Rate limit은 중복 효과 보호나 승인 대체 아님."
+    },
+    {
+      "id": "SS07",
+      "title": "외부 변경",
+      "rule": "정확 외부 인증 및 대상 재확인, 현재 상태와 승인 목표 비교. 이미 목표 충족이면 추가 변경 없이 관측된 결과 전달(과거 작업 효과라고 단정하지 않음); 명확 미충족이고 이전 변경 불명/지연 효과 없음 및 현재 승인·지원·권한 충족 시만 변경. 생성 대상 미식별/모호/심사 중·비가시 상태는 추가 등록 보류; 삭제 목록 부재만으로 삭제 성공 단정 금지. 동일 충돌 범위의 검사~실제 변경은 단일 수행권으로 보호; 동시 실행기/서버 재시작 후도 가능한 효과 불명 시 반복 쓰기 차단. 전송 전 최소 durable START/실제 수행권, 실행 I/O는 DB tx 밖. 자동 재실행·자동 경로 전환 금지."
+    },
+    {
+      "id": "SS08",
+      "title": "외부 정보",
+      "rule": "APPLIED는 관찰/식별 시점의 필요한 대상·확인 내용·기록/시점만 보존. 모든 미래 식별 정보/인증/환경 메타 중복 저장 금지. 실제 정확 식별은 인증·플랫폼 조회를 통해 검증; 플랫폼별 식별에 추가 scope가 반드시 필요하면 그 최소 정보 또는 참조를 보존. 현재 관측과 과거 효과의 인과는 별개."
+    },
+    {
+      "id": "SS09",
+      "title": "인증·자료",
+      "rule": "인증 정보는 로컬/서버 별도 격리 저장소; 일반 DB에는 비밀 아닌 정확 위치/참조만 필요한 경우 보존. 현재 접근·보존·전달·변경 권한은 소유 모듈에서 확인. 단일 LOCAL/REMOTE label이 정확 위치가 아닐 수 있음. 자료는 기능에 필요한 ID/location/filename/media_type/size_bytes부터 검증; 승인값 고정은 교체 시 새 immutable ID/보존 정책 등으로 충족하면 추가 digest/dimensions 컬럼 강제 없음. 승인 후 변경 자료를 잘못 사용하는 것 금지."
+    },
+    {
+      "id": "SS10",
+      "title": "기록·계정·ID",
+      "rule": "operations는 필요한 REQUEST/START/END 불변 사건. record_refs를 통해 원래 요청 추적, 전체 참조 UI 노출 불필요; 서버가 동일 소유/존재/type/인과·범위 검증. 계정 생성 전 Google 인증은 일시 인증 문맥; account_id NOT NULL 유지. 숫자 ID는 신규 safe range 1..9007199254740991 후보; 기존 UUID/provider ID 유지; 안전 정수/JSON/PG 검사. 기록 자체가 현재 runtime/권한을 보장하지 않음."
+    },
+    {
+      "id": "SS11",
+      "title": "기존 보호",
+      "rule": "3본, 서버 접수 순서 일반 저장, 정확 사용자 승인·권한, 미수락 목표 partition, 실제 효과와 판정/반영/폐기 구별, 불명 차단, 비밀 격리, 기존 HOLD 유지. 신규 인증/실행 경로·팀 채택·제품 변경 승인 아님."
+    }
+  ],
+  "decisions": {
+    "physical": "4 core entities; DB28 candidate only; no target number constraint",
+    "queue": "logical work processing; existing pg_worker/pg_exec reuse first, no queue product or table decision",
+    "new_creation": "optional creation_ref for Q10/Q11 is author implementation candidate, not universal key; no ref -> no automatic ambiguous retry; locate prior lesson or obtain fresh intent",
+    "id": "new bigint safe range candidate, no existing UUID migration decision",
+    "continuation": "use verifiable existing ref, persisted necessary preparation output or signed client-carried result; choose by feature; actual wire gate"
+  },
+  "supersedes": [
+    {
+      "source": "effective-policy-v01.json",
+      "paths": [
+        "CP-02",
+        "CP-08",
+        "EP04",
+        "EP08"
+      ]
+    },
+    {
+      "source": "integration-policy-v01.json",
+      "paths": [
+        "SI-01/02 mandatory key/replay portions",
+        "R05-G01 mandatory key only"
+      ]
+    },
+    {
+      "source": "io-binding-v02.json",
+      "paths": [
+        "requests record_policy mandatory key",
+        "SAVE_LESSON guard and key"
+      ]
+    },
+    {
+      "source": "id-record-guard-contract-v01.json",
+      "paths": [
+        "record_protocol.request_key only"
+      ]
+    },
+    {
+      "source": "DB29 DDL",
+      "paths": [
+        "request_key column/check/index",
+        "generic control state implication"
+      ]
+    },
+    {
+      "source": "A6/RB03",
+      "paths": [
+        "T.command generic key lifecycle; W03 generic key; W53 WAIT_USER persistent interpretation; Q28/Q29 prep wait; 21 command mandatory key; affected API/wire and guards only"
+      ]
+    }
+  ],
+  "review": {
+    "method": "All 39 Q and 55 W IDs grouped by actual request/operation purpose and mapped to new policy; exact set compared to pinned A6. This is first-pass design classification, not branch or runtime proof.",
+    "requests": [
+      {
+        "id": "Q01",
+        "group": "AUTH",
+        "rule": "정확한 인증 문맥/기존 계정 또는 접근 참조. 사용자 직접 인증이 필요하면 안내 반환으로 작업 종료; 인증 브라우저/SSO challenge 수명은 인증 소유자가 별도 관리."
+      },
+      {
+        "id": "Q02",
+        "group": "AUTH",
+        "rule": "정확한 인증 문맥/기존 계정 또는 접근 참조. 사용자 직접 인증이 필요하면 안내 반환으로 작업 종료; 인증 브라우저/SSO challenge 수명은 인증 소유자가 별도 관리."
+      },
+      {
+        "id": "Q03",
+        "group": "AUTH",
+        "rule": "정확한 인증 문맥/기존 계정 또는 접근 참조. 사용자 직접 인증이 필요하면 안내 반환으로 작업 종료; 인증 브라우저/SSO challenge 수명은 인증 소유자가 별도 관리."
+      },
+      {
+        "id": "Q04",
+        "group": "AUTH",
+        "rule": "정확한 인증 문맥/기존 계정 또는 접근 참조. 사용자 직접 인증이 필요하면 안내 반환으로 작업 종료; 인증 브라우저/SSO challenge 수명은 인증 소유자가 별도 관리."
+      },
+      {
+        "id": "Q05",
+        "group": "READ",
+        "rule": "기존 대상·현재 관측·기록 ID로 조회. 반복 허용, 읽기 비용/횟수 제한. Q32의 후속 관측은 원래 작업 재실행 아님; 현재 사실과 과거 효과 귀속 구별."
+      },
+      {
+        "id": "Q06",
+        "group": "HOLD",
+        "rule": "기존 HOLD, 범위 확대 금지."
+      },
+      {
+        "id": "Q07",
+        "group": "ACCOUNT_BIND",
+        "rule": "검증 계정/연결 식별 및 현재 상태; 목표 이미 달성 시 필요한 현재 사실 반환. 접근/실제 폐기 불명 구별."
+      },
+      {
+        "id": "Q08",
+        "group": "ACCOUNT_BIND",
+        "rule": "검증 계정/연결 식별 및 현재 상태; 목표 이미 달성 시 필요한 현재 사실 반환. 접근/실제 폐기 불명 구별."
+      },
+      {
+        "id": "Q09",
+        "group": "ACCOUNT_BIND",
+        "rule": "검증 계정/연결 식별 및 현재 상태; 목표 이미 달성 시 필요한 현재 사실 반환. 접근/실제 폐기 불명 구별."
+      },
+      {
+        "id": "Q10",
+        "group": "NEW_LESSON",
+        "rule": "새 레슨 의도는 내용 일치와 독립. 응답 유실 보완용 선택적 creation_ref를 요청 및 필요한 REQUEST에서만 사용하거나 기존 조회로 확인. 같은 ref는 정확 원래 생성 의도만, 다른 의도 충돌; 새로운 별개 레슨 허용."
+      },
+      {
+        "id": "Q11",
+        "group": "NEW_LESSON",
+        "rule": "새 레슨 의도는 내용 일치와 독립. 응답 유실 보완용 선택적 creation_ref를 요청 및 필요한 REQUEST에서만 사용하거나 기존 조회로 확인. 같은 ref는 정확 원래 생성 의도만, 다른 의도 충돌; 새로운 별개 레슨 허용."
+      },
+      {
+        "id": "Q12",
+        "group": "READ",
+        "rule": "기존 대상·현재 관측·기록 ID로 조회. 반복 허용, 읽기 비용/횟수 제한. Q32의 후속 관측은 원래 작업 재실행 아님; 현재 사실과 과거 효과 귀속 구별."
+      },
+      {
+        "id": "Q13",
+        "group": "READ",
+        "rule": "기존 대상·현재 관측·기록 ID로 조회. 반복 허용, 읽기 비용/횟수 제한. Q32의 후속 관측은 원래 작업 재실행 아님; 현재 사실과 과거 효과 귀속 구별."
+      },
+      {
+        "id": "Q14",
+        "group": "SAVE",
+        "rule": "lesson_id+지정 본, 정확 권한과 서버 접수 순서로 유효 입력 반영. 동일 현재 내용이면 무변경 가능. 응답 유실 시 현재 본 확인; 의도된 뒤늦은 저장과 원래 작업 조회 구별."
+      },
+      {
+        "id": "Q15",
+        "group": "SAVE",
+        "rule": "lesson_id+지정 본, 정확 권한과 서버 접수 순서로 유효 입력 반영. 동일 현재 내용이면 무변경 가능. 응답 유실 시 현재 본 확인; 의도된 뒤늦은 저장과 원래 작업 조회 구별."
+      },
+      {
+        "id": "Q16",
+        "group": "LESSON_BIND",
+        "rule": "lesson_id+정확 대상/관계, 현재 존재/관리 여부와 권한/참조 확인. 이미 충족 시 무변경. 외부 삭제와 내부 해제 별개."
+      },
+      {
+        "id": "Q17",
+        "group": "LESSON_BIND",
+        "rule": "lesson_id+정확 대상/관계, 현재 존재/관리 여부와 권한/참조 확인. 이미 충족 시 무변경. 외부 삭제와 내부 해제 별개."
+      },
+      {
+        "id": "Q18",
+        "group": "LESSON_BIND",
+        "rule": "lesson_id+정확 대상/관계, 현재 존재/관리 여부와 권한/참조 확인. 이미 충족 시 무변경. 외부 삭제와 내부 해제 별개."
+      },
+      {
+        "id": "Q19",
+        "group": "LESSON_BIND",
+        "rule": "lesson_id+정확 대상/관계, 현재 존재/관리 여부와 권한/참조 확인. 이미 충족 시 무변경. 외부 삭제와 내부 해제 별개."
+      },
+      {
+        "id": "Q20",
+        "group": "LESSON_BIND",
+        "rule": "lesson_id+정확 대상/관계, 현재 존재/관리 여부와 권한/참조 확인. 이미 충족 시 무변경. 외부 삭제와 내부 해제 별개."
+      },
+      {
+        "id": "Q21",
+        "group": "READ",
+        "rule": "기존 대상·현재 관측·기록 ID로 조회. 반복 허용, 읽기 비용/횟수 제한. Q32의 후속 관측은 원래 작업 재실행 아님; 현재 사실과 과거 효과 귀속 구별."
+      },
+      {
+        "id": "Q22",
+        "group": "AUTH",
+        "rule": "정확한 인증 문맥/기존 계정 또는 접근 참조. 사용자 직접 인증이 필요하면 안내 반환으로 작업 종료; 인증 브라우저/SSO challenge 수명은 인증 소유자가 별도 관리."
+      },
+      {
+        "id": "Q23",
+        "group": "AUTH",
+        "rule": "정확한 인증 문맥/기존 계정 또는 접근 참조. 사용자 직접 인증이 필요하면 안내 반환으로 작업 종료; 인증 브라우저/SSO challenge 수명은 인증 소유자가 별도 관리."
+      },
+      {
+        "id": "Q24",
+        "group": "DECISION",
+        "rule": "condition_ref 또는 정확 준비/승인 record_id. 같은 조건·같은 결정 조회/재사용; 다른 결정의 허용 조건 검증, 승인 철회/권한 갱신 의미 보존. 정확 승인 snapshot 필요할 때 보존."
+      },
+      {
+        "id": "Q25",
+        "group": "DECISION",
+        "rule": "condition_ref 또는 정확 준비/승인 record_id. 같은 조건·같은 결정 조회/재사용; 다른 결정의 허용 조건 검증, 승인 철회/권한 갱신 의미 보존. 정확 승인 snapshot 필요할 때 보존."
+      },
+      {
+        "id": "Q26",
+        "group": "DECISION",
+        "rule": "condition_ref 또는 정확 준비/승인 record_id. 같은 조건·같은 결정 조회/재사용; 다른 결정의 허용 조건 검증, 승인 철회/권한 갱신 의미 보존. 정확 승인 snapshot 필요할 때 보존."
+      },
+      {
+        "id": "Q27",
+        "group": "DECISION",
+        "rule": "condition_ref 또는 정확 준비/승인 record_id. 같은 조건·같은 결정 조회/재사용; 다른 결정의 허용 조건 검증, 승인 철회/권한 갱신 의미 보존. 정확 승인 snapshot 필요할 때 보존."
+      },
+      {
+        "id": "Q28",
+        "group": "PREPARE",
+        "rule": "필요한 검증/변환/보완/미리보기 결과를 반환하고 종료. 사용자 응답은 새 요청; 기존 식별자+필요 입력/검증 가능한 continuation 참조만. 비결정적 준비값은 필요한 경우만 보존."
+      },
+      {
+        "id": "Q29",
+        "group": "PREPARE",
+        "rule": "필요한 검증/변환/보완/미리보기 결과를 반환하고 종료. 사용자 응답은 새 요청; 기존 식별자+필요 입력/검증 가능한 continuation 참조만. 비결정적 준비값은 필요한 경우만 보존."
+      },
+      {
+        "id": "Q30",
+        "group": "READ",
+        "rule": "기존 대상·현재 관측·기록 ID로 조회. 반복 허용, 읽기 비용/횟수 제한. Q32의 후속 관측은 원래 작업 재실행 아님; 현재 사실과 과거 효과 귀속 구별."
+      },
+      {
+        "id": "Q31",
+        "group": "READ",
+        "rule": "기존 대상·현재 관측·기록 ID로 조회. 반복 허용, 읽기 비용/횟수 제한. Q32의 후속 관측은 원래 작업 재실행 아님; 현재 사실과 과거 효과 귀속 구별."
+      },
+      {
+        "id": "Q32",
+        "group": "READ",
+        "rule": "기존 대상·현재 관측·기록 ID로 조회. 반복 허용, 읽기 비용/횟수 제한. Q32의 후속 관측은 원래 작업 재실행 아님; 현재 사실과 과거 효과 귀속 구별."
+      },
+      {
+        "id": "Q33",
+        "group": "EXTERNAL_WRITE",
+        "rule": "정확 승인 및 목표, 현재 대상 상태 확인, 관련 변경 충돌 직렬화·단일 수행권. 현재 목표 충족이면 무변경, 명확 미충족이고 이전 효과 불명 없을 때만 실행. 수락/시작/종료 및 불명 근거 보존."
+      },
+      {
+        "id": "Q34",
+        "group": "EXTERNAL_WRITE",
+        "rule": "정확 승인 및 목표, 현재 대상 상태 확인, 관련 변경 충돌 직렬화·단일 수행권. 현재 목표 충족이면 무변경, 명확 미충족이고 이전 효과 불명 없을 때만 실행. 수락/시작/종료 및 불명 근거 보존."
+      },
+      {
+        "id": "Q35",
+        "group": "EXTERNAL_WRITE",
+        "rule": "정확 승인 및 목표, 현재 대상 상태 확인, 관련 변경 충돌 직렬화·단일 수행권. 현재 목표 충족이면 무변경, 명확 미충족이고 이전 효과 불명 없을 때만 실행. 수락/시작/종료 및 불명 근거 보존."
+      },
+      {
+        "id": "Q36",
+        "group": "READ",
+        "rule": "기존 대상·현재 관측·기록 ID로 조회. 반복 허용, 읽기 비용/횟수 제한. Q32의 후속 관측은 원래 작업 재실행 아님; 현재 사실과 과거 효과 귀속 구별."
+      },
+      {
+        "id": "Q37",
+        "group": "READ",
+        "rule": "기존 대상·현재 관측·기록 ID로 조회. 반복 허용, 읽기 비용/횟수 제한. Q32의 후속 관측은 원래 작업 재실행 아님; 현재 사실과 과거 효과 귀속 구별."
+      },
+      {
+        "id": "Q38",
+        "group": "FOLLOWUP",
+        "rule": "원래 기록 및 새 요청 식별. 해당 새 요청의 정책 적용; 종료된 작업 재개/자동 실행 없음."
+      },
+      {
+        "id": "Q39",
+        "group": "HOLD",
+        "rule": "기존 HOLD, 범위 확대 금지."
+      }
+    ],
+    "operations": [
+      {
+        "id": "W01",
+        "group": "REQUEST",
+        "rule": "요청별 일시 문맥. W03은 범용 키 관리 대신 정확 기존 식별·현재 상태·동일 의도/효과 충돌 판정; W53은 필요한 다음 조건 반환 및 현재 처리 종료."
+      },
+      {
+        "id": "W02",
+        "group": "REQUEST",
+        "rule": "요청별 일시 문맥. W03은 범용 키 관리 대신 정확 기존 식별·현재 상태·동일 의도/효과 충돌 판정; W53은 필요한 다음 조건 반환 및 현재 처리 종료."
+      },
+      {
+        "id": "W03",
+        "group": "REQUEST",
+        "rule": "요청별 일시 문맥. W03은 범용 키 관리 대신 정확 기존 식별·현재 상태·동일 의도/효과 충돌 판정; W53은 필요한 다음 조건 반환 및 현재 처리 종료."
+      },
+      {
+        "id": "W04",
+        "group": "REQUEST",
+        "rule": "요청별 일시 문맥. W03은 범용 키 관리 대신 정확 기존 식별·현재 상태·동일 의도/효과 충돌 판정; W53은 필요한 다음 조건 반환 및 현재 처리 종료."
+      },
+      {
+        "id": "W05",
+        "group": "EXECUTION",
+        "rule": "실행 가능한 업무만 순서·용량 제어; 현재 접근 및 효과 확인, 실제 진입 한 번, 결과/반영 확인, 관측과 사실 기반 조회. 큐 구현 선택; 외부 I/O 도중 DB lock 금지."
+      },
+      {
+        "id": "W06",
+        "group": "REQUEST",
+        "rule": "요청별 일시 문맥. W03은 범용 키 관리 대신 정확 기존 식별·현재 상태·동일 의도/효과 충돌 판정; W53은 필요한 다음 조건 반환 및 현재 처리 종료."
+      },
+      {
+        "id": "W07",
+        "group": "RECORD",
+        "rule": "필요 REQUEST/START/END만 append, 정확 이전 기록 참조; UI에 전체 내부 ID 그래프 노출 불필요."
+      },
+      {
+        "id": "W08",
+        "group": "REQUEST",
+        "rule": "요청별 일시 문맥. W03은 범용 키 관리 대신 정확 기존 식별·현재 상태·동일 의도/효과 충돌 판정; W53은 필요한 다음 조건 반환 및 현재 처리 종료."
+      },
+      {
+        "id": "W09",
+        "group": "AUTH",
+        "rule": "인증·권한 소유자가 현재 조건 확인; 사용자 행동 전 현재 작업 종료, 필요한 인증 세션/challenge와 임시 자원만 독립 수명. 인증 비밀 분리, 종료/폐기 근거 구별."
+      },
+      {
+        "id": "W10",
+        "group": "AUTH",
+        "rule": "인증·권한 소유자가 현재 조건 확인; 사용자 행동 전 현재 작업 종료, 필요한 인증 세션/challenge와 임시 자원만 독립 수명. 인증 비밀 분리, 종료/폐기 근거 구별."
+      },
+      {
+        "id": "W11",
+        "group": "AUTH",
+        "rule": "인증·권한 소유자가 현재 조건 확인; 사용자 행동 전 현재 작업 종료, 필요한 인증 세션/challenge와 임시 자원만 독립 수명. 인증 비밀 분리, 종료/폐기 근거 구별."
+      },
+      {
+        "id": "W12",
+        "group": "AUTH",
+        "rule": "인증·권한 소유자가 현재 조건 확인; 사용자 행동 전 현재 작업 종료, 필요한 인증 세션/challenge와 임시 자원만 독립 수명. 인증 비밀 분리, 종료/폐기 근거 구별."
+      },
+      {
+        "id": "W13",
+        "group": "AUTH",
+        "rule": "인증·권한 소유자가 현재 조건 확인; 사용자 행동 전 현재 작업 종료, 필요한 인증 세션/challenge와 임시 자원만 독립 수명. 인증 비밀 분리, 종료/폐기 근거 구별."
+      },
+      {
+        "id": "W14",
+        "group": "AUTH",
+        "rule": "인증·권한 소유자가 현재 조건 확인; 사용자 행동 전 현재 작업 종료, 필요한 인증 세션/challenge와 임시 자원만 독립 수명. 인증 비밀 분리, 종료/폐기 근거 구별."
+      },
+      {
+        "id": "W15",
+        "group": "AUTH",
+        "rule": "인증·권한 소유자가 현재 조건 확인; 사용자 행동 전 현재 작업 종료, 필요한 인증 세션/challenge와 임시 자원만 독립 수명. 인증 비밀 분리, 종료/폐기 근거 구별."
+      },
+      {
+        "id": "W16",
+        "group": "ACCOUNT",
+        "rule": "정확 계정/연결 및 현재 상태, 기존 소유자 transaction; 설정 W17은 Q06 HOLD 유지."
+      },
+      {
+        "id": "W17",
+        "group": "ACCOUNT",
+        "rule": "정확 계정/연결 및 현재 상태, 기존 소유자 transaction; 설정 W17은 Q06 HOLD 유지."
+      },
+      {
+        "id": "W18",
+        "group": "ACCOUNT",
+        "rule": "정확 계정/연결 및 현재 상태, 기존 소유자 transaction; 설정 W17은 Q06 HOLD 유지."
+      },
+      {
+        "id": "W19",
+        "group": "ACCOUNT",
+        "rule": "정확 계정/연결 및 현재 상태, 기존 소유자 transaction; 설정 W17은 Q06 HOLD 유지."
+      },
+      {
+        "id": "W20",
+        "group": "ACCOUNT",
+        "rule": "정확 계정/연결 및 현재 상태, 기존 소유자 transaction; 설정 W17은 Q06 HOLD 유지."
+      },
+      {
+        "id": "W21",
+        "group": "ACCOUNT",
+        "rule": "정확 계정/연결 및 현재 상태, 기존 소유자 transaction; 설정 W17은 Q06 HOLD 유지."
+      },
+      {
+        "id": "W22",
+        "group": "LESSON",
+        "rule": "정확 레슨/대상·권리/자료·현재 내용 확인; 지정 본·접수 순서·독립 3본 유지. 외부 조회와 확인 시점 사실 구별."
+      },
+      {
+        "id": "W23",
+        "group": "LESSON",
+        "rule": "정확 레슨/대상·권리/자료·현재 내용 확인; 지정 본·접수 순서·독립 3본 유지. 외부 조회와 확인 시점 사실 구별."
+      },
+      {
+        "id": "W24",
+        "group": "LESSON",
+        "rule": "정확 레슨/대상·권리/자료·현재 내용 확인; 지정 본·접수 순서·독립 3본 유지. 외부 조회와 확인 시점 사실 구별."
+      },
+      {
+        "id": "W25",
+        "group": "LESSON",
+        "rule": "정확 레슨/대상·권리/자료·현재 내용 확인; 지정 본·접수 순서·독립 3본 유지. 외부 조회와 확인 시점 사실 구별."
+      },
+      {
+        "id": "W26",
+        "group": "LESSON",
+        "rule": "정확 레슨/대상·권리/자료·현재 내용 확인; 지정 본·접수 순서·독립 3본 유지. 외부 조회와 확인 시점 사실 구별."
+      },
+      {
+        "id": "W27",
+        "group": "LESSON",
+        "rule": "정확 레슨/대상·권리/자료·현재 내용 확인; 지정 본·접수 순서·독립 3본 유지. 외부 조회와 확인 시점 사실 구별."
+      },
+      {
+        "id": "W28",
+        "group": "LESSON",
+        "rule": "정확 레슨/대상·권리/자료·현재 내용 확인; 지정 본·접수 순서·독립 3본 유지. 외부 조회와 확인 시점 사실 구별."
+      },
+      {
+        "id": "W29",
+        "group": "LESSON",
+        "rule": "정확 레슨/대상·권리/자료·현재 내용 확인; 지정 본·접수 순서·독립 3본 유지. 외부 조회와 확인 시점 사실 구별."
+      },
+      {
+        "id": "W30",
+        "group": "AUTH",
+        "rule": "인증·권한 소유자가 현재 조건 확인; 사용자 행동 전 현재 작업 종료, 필요한 인증 세션/challenge와 임시 자원만 독립 수명. 인증 비밀 분리, 종료/폐기 근거 구별."
+      },
+      {
+        "id": "W31",
+        "group": "AUTH",
+        "rule": "인증·권한 소유자가 현재 조건 확인; 사용자 행동 전 현재 작업 종료, 필요한 인증 세션/challenge와 임시 자원만 독립 수명. 인증 비밀 분리, 종료/폐기 근거 구별."
+      },
+      {
+        "id": "W32",
+        "group": "AUTH",
+        "rule": "인증·권한 소유자가 현재 조건 확인; 사용자 행동 전 현재 작업 종료, 필요한 인증 세션/challenge와 임시 자원만 독립 수명. 인증 비밀 분리, 종료/폐기 근거 구별."
+      },
+      {
+        "id": "W33",
+        "group": "AUTH",
+        "rule": "인증·권한 소유자가 현재 조건 확인; 사용자 행동 전 현재 작업 종료, 필요한 인증 세션/challenge와 임시 자원만 독립 수명. 인증 비밀 분리, 종료/폐기 근거 구별."
+      },
+      {
+        "id": "W34",
+        "group": "AUTH",
+        "rule": "인증·권한 소유자가 현재 조건 확인; 사용자 행동 전 현재 작업 종료, 필요한 인증 세션/challenge와 임시 자원만 독립 수명. 인증 비밀 분리, 종료/폐기 근거 구별."
+      },
+      {
+        "id": "W35",
+        "group": "AUTH",
+        "rule": "인증·권한 소유자가 현재 조건 확인; 사용자 행동 전 현재 작업 종료, 필요한 인증 세션/challenge와 임시 자원만 독립 수명. 인증 비밀 분리, 종료/폐기 근거 구별."
+      },
+      {
+        "id": "W36",
+        "group": "AUTH",
+        "rule": "인증·권한 소유자가 현재 조건 확인; 사용자 행동 전 현재 작업 종료, 필요한 인증 세션/challenge와 임시 자원만 독립 수명. 인증 비밀 분리, 종료/폐기 근거 구별."
+      },
+      {
+        "id": "W37",
+        "group": "AUTH",
+        "rule": "인증·권한 소유자가 현재 조건 확인; 사용자 행동 전 현재 작업 종료, 필요한 인증 세션/challenge와 임시 자원만 독립 수명. 인증 비밀 분리, 종료/폐기 근거 구별."
+      },
+      {
+        "id": "W38",
+        "group": "AUTH",
+        "rule": "인증·권한 소유자가 현재 조건 확인; 사용자 행동 전 현재 작업 종료, 필요한 인증 세션/challenge와 임시 자원만 독립 수명. 인증 비밀 분리, 종료/폐기 근거 구별."
+      },
+      {
+        "id": "W39",
+        "group": "PREPARE",
+        "rule": "필요 시점 규칙/자료/외부 상태 조회, 준비 결과 제공으로 종료; 사용자 보완/승인 새 요청. 승인 basis 재현 가능성 보장."
+      },
+      {
+        "id": "W40",
+        "group": "PREPARE",
+        "rule": "필요 시점 규칙/자료/외부 상태 조회, 준비 결과 제공으로 종료; 사용자 보완/승인 새 요청. 승인 basis 재현 가능성 보장."
+      },
+      {
+        "id": "W41",
+        "group": "PREPARE",
+        "rule": "필요 시점 규칙/자료/외부 상태 조회, 준비 결과 제공으로 종료; 사용자 보완/승인 새 요청. 승인 basis 재현 가능성 보장."
+      },
+      {
+        "id": "W42",
+        "group": "PREPARE",
+        "rule": "필요 시점 규칙/자료/외부 상태 조회, 준비 결과 제공으로 종료; 사용자 보완/승인 새 요청. 승인 basis 재현 가능성 보장."
+      },
+      {
+        "id": "W43",
+        "group": "EXECUTION",
+        "rule": "실행 가능한 업무만 순서·용량 제어; 현재 접근 및 효과 확인, 실제 진입 한 번, 결과/반영 확인, 관측과 사실 기반 조회. 큐 구현 선택; 외부 I/O 도중 DB lock 금지."
+      },
+      {
+        "id": "W44",
+        "group": "EXECUTION",
+        "rule": "실행 가능한 업무만 순서·용량 제어; 현재 접근 및 효과 확인, 실제 진입 한 번, 결과/반영 확인, 관측과 사실 기반 조회. 큐 구현 선택; 외부 I/O 도중 DB lock 금지."
+      },
+      {
+        "id": "W45",
+        "group": "EXECUTION",
+        "rule": "실행 가능한 업무만 순서·용량 제어; 현재 접근 및 효과 확인, 실제 진입 한 번, 결과/반영 확인, 관측과 사실 기반 조회. 큐 구현 선택; 외부 I/O 도중 DB lock 금지."
+      },
+      {
+        "id": "W46",
+        "group": "EXECUTION",
+        "rule": "실행 가능한 업무만 순서·용량 제어; 현재 접근 및 효과 확인, 실제 진입 한 번, 결과/반영 확인, 관측과 사실 기반 조회. 큐 구현 선택; 외부 I/O 도중 DB lock 금지."
+      },
+      {
+        "id": "W47",
+        "group": "EXECUTION",
+        "rule": "실행 가능한 업무만 순서·용량 제어; 현재 접근 및 효과 확인, 실제 진입 한 번, 결과/반영 확인, 관측과 사실 기반 조회. 큐 구현 선택; 외부 I/O 도중 DB lock 금지."
+      },
+      {
+        "id": "W48",
+        "group": "EXECUTION",
+        "rule": "실행 가능한 업무만 순서·용량 제어; 현재 접근 및 효과 확인, 실제 진입 한 번, 결과/반영 확인, 관측과 사실 기반 조회. 큐 구현 선택; 외부 I/O 도중 DB lock 금지."
+      },
+      {
+        "id": "W49",
+        "group": "REQUEST",
+        "rule": "요청별 일시 문맥. W03은 범용 키 관리 대신 정확 기존 식별·현재 상태·동일 의도/효과 충돌 판정; W53은 필요한 다음 조건 반환 및 현재 처리 종료."
+      },
+      {
+        "id": "W50",
+        "group": "REQUEST",
+        "rule": "요청별 일시 문맥. W03은 범용 키 관리 대신 정확 기존 식별·현재 상태·동일 의도/효과 충돌 판정; W53은 필요한 다음 조건 반환 및 현재 처리 종료."
+      },
+      {
+        "id": "W51",
+        "group": "HOLD",
+        "rule": "의견 접수 HOLD."
+      },
+      {
+        "id": "W52",
+        "group": "HOLD",
+        "rule": "의견 접수 HOLD."
+      },
+      {
+        "id": "W53",
+        "group": "REQUEST",
+        "rule": "요청별 일시 문맥. W03은 범용 키 관리 대신 정확 기존 식별·현재 상태·동일 의도/효과 충돌 판정; W53은 필요한 다음 조건 반환 및 현재 처리 종료."
+      },
+      {
+        "id": "W54",
+        "group": "AUTH",
+        "rule": "인증·권한 소유자가 현재 조건 확인; 사용자 행동 전 현재 작업 종료, 필요한 인증 세션/challenge와 임시 자원만 독립 수명. 인증 비밀 분리, 종료/폐기 근거 구별."
+      },
+      {
+        "id": "W55",
+        "group": "AUTH",
+        "rule": "인증·권한 소유자가 현재 조건 확인; 사용자 행동 전 현재 작업 종료, 필요한 인증 세션/challenge와 임시 자원만 독립 수명. 인증 비밀 분리, 종료/폐기 근거 구별."
+      }
+    ]
+  },
+  "acceptance_cases": [
+    {
+      "id": "S01",
+      "test": "prepare missing field -> END, then follow-up new request after process restart; no WAIT or old worker required",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "S02",
+      "test": "review exact values restored/recomputed, changed input/material/identity -> new review/approval, no stale approval",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "S03",
+      "test": "Google auth before account exists; no account FK violation; same verified subject not duplicate",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "S04",
+      "test": "A then B ordinary save accepted in server order; B stays; old result lookup does not overwrite B; new explicit A valid save follows B",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "S05",
+      "test": "same-content distinct new lessons allowed; optional same creation_ref/different payload conflicts; response loss with same ref retrieves prior result",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "S06",
+      "test": "duplicate same approval+goal acceptance from concurrent callers leads to at most one effect entry; independent new approval/goal requires actual checks",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "S07",
+      "test": "two workers check absent target concurrently; protection makes second recheck after first; unknown or delayed effect prevents repeat",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "S08",
+      "test": "already confirmed exact registration/current equivalent update/confirmed absence delete -> no write; ambiguous search/pending moderation -> no write",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "S09",
+      "test": "crash after accepting queued work before start -> recover exact eligible task or report actual uncertainty, never silently lose accepted work",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "S10",
+      "test": "crash after possible external handoff -> no new write; exact safe observation and new terminal record only",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "S11",
+      "test": "repeat reads allowed under capacity limit; rate limit cannot bypass actual permission/effect guard",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "S12",
+      "test": "wrong owner/ref/type, cycle, nonexisting ref rejected; internal refs need not be shown to UI",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "S13",
+      "test": "location ref only ordinary settings; credential cannot be recovered from logs/public API; currently valid access and correct account rechecked",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "S14",
+      "test": "material change after approval either new immutable ID or invalidated approval; no wrong bytes upload",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "S15",
+      "test": "old/new safe ID boundary, JSON number validation, PG seq bounds; existing UUID/native ID remain opaque",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "S16",
+      "test": "Q06/Q39 and local/retained/real activation remain HOLD",
+      "status": "PLANNED_NOT_EXECUTED"
+    }
+  ],
+  "limits": [
+    "No PG14, full JSON Schema validator, external browser or product tests run here.",
+    "Q/W classification is not all 257 branches or 349 user actions semantically verified.",
+    "DB28 DDL is candidate, runtime writer/privileges/entry fence, exact queue admission, rate limits and migration need validation."
+  ],
+  "verification": {
+    "status": "STATIC_CHECK_PASS_RUNTIME_OPEN",
+    "checks": [
+      {
+        "test": "39 Q exact set",
+        "pass": true
+      },
+      {
+        "test": "55 W exact set",
+        "pass": true
+      },
+      {
+        "test": "DB28 column declarations",
+        "pass": true,
+        "counts": {
+          "accounts": 6,
+          "platforms": 6,
+          "lessons": 9,
+          "operations": 7
+        }
+      },
+      {
+        "test": "local schema references resolve",
+        "pass": true,
+        "refs": 413
+      },
+      {
+        "test": "no universal request_key column/index",
+        "pass": true
+      },
+      {
+        "test": "Q06/Q39 remain HOLD",
+        "pass": true
+      }
+    ],
+    "not_executed": [
+      "PG14",
+      "JSON Schema instance validation",
+      "browser",
+      "product test"
+    ]
+  }
+}
