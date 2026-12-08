@@ -514,7 +514,7 @@
     {
       "id": "P02",
       "goal": "서비스 동작 전체 정의",
-      "status": "A6_OPERATION_AND_ALL_BRANCH_SEMANTIC_MAPPING_CANDIDATE_RUNTIME_OPEN",
+      "status": "A6_BOUNDED_MODEL_REVIEW_CONTRACT_GAPS_OPEN_RUNTIME_UNVERIFIED",
       "acceptance": "기존 서비스 범위/스토리·정상/오류/후속/권한/외부 효과 포함 작업 목록을 실제 근거와 대조; 대상, 행동, 입력/출력, 조건, 순서, 내부/외부 상태 변화, 완료, 오류 발생 조건/영향/대응, 로그 필요성 연결. 미정의 오류 공통 안전 대응. 기존 명세와 중복 생성 방지",
       "artifacts": [
         "service-actions-v01.json",
@@ -532,7 +532,8 @@
         "a6-module-contract-v02.json",
         "a6-operation-refinement-v01.json",
         "a6-request-composition-review-v01.json",
-        "a6-minimum-state-review-v01.json"
+        "a6-minimum-state-review-v01.json",
+        "a6-bounded-counterexample-review-v01.json"
       ],
       "progress": {
         "checks": "9/9",
@@ -784,6 +785,23 @@
           ],
           "status": "SEMANTIC_ALL_BRANCH_MAPPING_AND_LOGICAL_DATA_CANDIDATE",
           "limits": "정적 참조 19/19; 실제 분기 도달성·guard 상호 배타성·완전성, 제품 실행·동시성·권한 fencing 및 영속 최소성 미검증. 신규 취소 없음."
+        },
+        "a6_bounded_validation": {
+          "file": "a6-bounded-counterexample-review-v01.json",
+          "blob": "629872e762c86d63398b782aa9c7a0c8f9588728",
+          "status": "BOUNDED_ABSTRACT_MODEL_VALIDATION_NOT_PRODUCT_TEST",
+          "counts": {
+            "suites": 8,
+            "traces_per_variant": 3377,
+            "guarded_transitions": 27221,
+            "guarded_violating_traces": 0,
+            "weakened_violating_traces": 2937,
+            "negative_controls_detected": 8,
+            "distinguishability_pairs": 11,
+            "contract_gaps": 12,
+            "high_priority": 8
+          },
+          "limits": "추상 모델·의도 약화 대조·정보 구분 반례. 실제 DB/제품/권한 fencing/진행성 및 257분기 도달성 미검증. K01~12 보완 후보 미확정. G15 정적 후보 미재현. 독립 검증 입력 변경 없음."
         }
       }
     },
