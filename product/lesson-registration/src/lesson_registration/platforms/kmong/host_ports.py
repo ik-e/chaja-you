@@ -19,7 +19,8 @@ def _unavailable(*args):
 
 
 def _viewer_router_factory(runtime):
-    def make_router(*, allowed_origin, resolve_owner, authorize_access, resolve_access=None):
+    def make_router(*, allowed_origin, resolve_owner, authorize_access, resolve_access=None,
+                    resolve_observer=None):
         """Mount with an async owner resolver and a synchronous access-owner check.
 
         The contract's ViewerGrant carries no access id (the server binds the grant to its access), so a screen presents
@@ -41,8 +42,17 @@ def _viewer_router_factory(runtime):
             except (AppError, TypeError, ValueError, AttributeError):
                 raise ValueError("viewer attachment rejected") from None
 
+        def attach_observer(owner, work_id, sink):
+            if resolve_observer is None:
+                raise ValueError("execution observer is unavailable")
+            attempt = resolve_observer(owner, work_id)
+            return runtime.attach_observer(attempt["access_id"], attempt["generation"],
+                                           attempt["attempt_id"], sink)
+
         return viewer_router(runtime, allowed_origin=allowed_origin, resolve_owner=resolve_owner,
-                             attach_grant=attach_grant)
+                             attach_grant=attach_grant,
+                             attach_observer=attach_observer if resolve_observer is not None else None,
+                             resolve_observer=resolve_observer)
 
     return make_router
 
@@ -212,6 +222,19 @@ class HostViewerRuntime:
             if session is None or session.state != "verified" or session.scoped_page is not context.page:
                 return None
             return context
+
+    def attach_observer(self, access_id, generation, attempt_id, sink):
+        """Expose frames only for an attempt already bound to this verified MOCK context."""
+        with self._lock:
+            entry = self._attempts.get(attempt_id)
+            key = (access_id, generation)
+            rid = self._sessions.get(key)
+            session = self._runtime.sessions.get(rid) if rid else None
+            if (entry is None or entry[:2] != key or session is None or session.state != "verified"
+                    or session.identity is None or session.identity.get("environment") != "mock"
+                    or entry[2].page is not session.scoped_page):
+                raise AppError("AUTH_REQUIRED", "실행 화면을 사용할 수 없습니다.")
+            return self._runtime.attach_observer(rid, generation, sink)
 
     def _command(self, rid, owner, action, generation=None):
         command = {"action": action, "expected_revision": 1}

@@ -29,7 +29,7 @@ from .browser import BrowserHost
 from .auth_state import PrivateAuthStateStore
 from .gateway import BoundGateway, ExecutionGateway
 from .page import BrowserScopedPage, origin_of
-from .viewer import ViewerConnection
+from .viewer import ReadOnlyObserver, ViewerConnection
 
 PRESTART = ("human", "verifying", "verified")
 
@@ -72,6 +72,7 @@ class RemoteSession:
     connection_ref: str | None = None
     lease: str | None = None
     viewers: set = field(default_factory=set)
+    observers: set = field(default_factory=set)
     audit: list = field(default_factory=list)
     last_frame: dict | None = None
     binding_timeout_ms: int = 15000
@@ -95,7 +96,7 @@ class RemoteSession:
                 self.state = "verified"
 
     def broadcast(self, message: dict) -> None:
-        for v in list(self.viewers):
+        for v in list(self.viewers) + list(self.observers):
             v.send(message)
 
 
@@ -226,6 +227,8 @@ class RemoteRuntime:
         s.broadcast({"t": "status", "state": "closed"})
         for v in list(s.viewers):
             v.dispose()
+        for observer in list(s.observers):
+            observer.dispose()
         self._discard(s)
         s.audit.append({"event": "closed", "at": self.clock.now()})
         return {"auth": {"state": "closed"}}
@@ -385,6 +388,22 @@ class RemoteRuntime:
         if s.last_frame:
             conn.send(s.last_frame)
         return conn
+
+    def attach_observer(self, registration_id: str, generation: int, sink) -> ReadOnlyObserver:
+        """Attach a read-only subscriber to the exact active verified MOCK context."""
+        with self._lock:
+            session = self.sessions.get(registration_id)
+            if (session is None or session.generation != generation or session.state not in ("verified", "running")
+                    or session.identity is None or session.identity.get("environment") != "mock"
+                    or session.context is None):
+                raise _err("PERMISSION_DENIED", "execution screen is unavailable")
+            observer = ReadOnlyObserver(session, sink)
+            session.observers.add(observer)
+            session.touch()
+        observer.send({"t": "status", "state": "observing", "generation": generation})
+        if session.last_frame:
+            observer.send(session.last_frame)
+        return observer
 
     # ================= housekeeping =================
     def reap(self) -> list[str]:

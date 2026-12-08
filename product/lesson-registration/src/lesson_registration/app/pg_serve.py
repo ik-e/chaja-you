@@ -117,7 +117,8 @@ def build_app(services, allowed_origins=(), web_dir=None, mock_owner=None):
             raise ValueError("the R05 viewer needs exactly one LR_ALLOWED_ORIGINS entry")
         resolve_owner, authorize_access, resolve_access = _viewer_owner(services)
         wanted = {"allowed_origin": origins[0], "resolve_owner": resolve_owner, "authorize_access": authorize_access,
-                  "resolve_access": resolve_access}
+                  "resolve_access": resolve_access,
+                  "resolve_observer": services["exec"].live_browser_attempt}
         accepted = inspect.signature(factory).parameters  # an older factory without resolve_access still works
         app.include_router(factory(**{k: v for k, v in wanted.items() if k in accepted}))
 

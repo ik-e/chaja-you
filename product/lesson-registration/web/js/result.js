@@ -1,6 +1,7 @@
 // 4단계 진행·결과(시안 A 'result'). 읽기 전용: 이 화면은 실행을 시키지 않고 서버에 저장된 진행·결과만 읽는다(AH-01).
 // 제출 실행·심사 접수·심사 결과·공개 상태·반영된 내용을 나눠 보여 주고, 확인되지 않은 것(UNKNOWN 등)을 성공처럼 보이지 않게 한다.
 import { esc, problemHTML } from "./ui.js";
+import { createBrowserObserver } from "./browser-observer.js";
 
 // "승인"은 두 가지다: 강사의 승인(제출 요청)과 크몽의 심사 승인. 화면에서는 늘 다른 말로 쓴다(CD-06).
 export const PHASE_TEXT = { ACCEPTED: "제출 요청 완료(강사 승인) · 실행 대기", EXECUTING: "크몽에 올리는 중", VERIFYING: "올라간 내용을 확인하는 중", ENDED: "끝남" };
@@ -99,6 +100,7 @@ const REASON_HEAD = { FAILED: "크몽이 거부한 사유", NOT_REACHED: "보내
 
 export function createResultStage({ pollMs = 2000, maxPolls = 150 } = {}) {
   let ctx, root, works, alive = false, timer = null, seq = 0, polls = 0, polling = false, busy = false;
+  let browserObserver = null;
   let data = { applied: null, history: null }, reread = null, alertHTML = "", dupNote = "", announced = "", endedFor = null;
 
   const q = (s) => root.querySelector(s);
@@ -163,6 +165,7 @@ export function createResultStage({ pollMs = 2000, maxPolls = 150 } = {}) {
     const d = describe(g);
     v.innerHTML = `<div><h3 data-headline>${esc(h.title)}</h3><p>${esc(h.body)}</p></div><small data-phase="${esc(d.phase || "")}">${accepted || p ? `업무 ${esc(String(works.workId).slice(0, 8))} · 최신본 v${esc(rev())}${d.phase ? " · " + esc(PHASE_TEXT[d.phase] || d.phase) : ""}` : "chajayou · mock"}</small>`;
     renderLog();
+    browserObserver?.update(works.workId, accepted && !d.terminal);
     ctx.onStatus?.();
     if (accepted && d.terminal && announced !== works.workId + d.result) {
       announced = works.workId + d.result;
@@ -241,7 +244,11 @@ export function createResultStage({ pollMs = 2000, maxPolls = 150 } = {}) {
     mount(body, context) {
       ctx = context; root = body; alive = true; works = ctx.works;
       root.innerHTML = `<div class="grid"><div class="card"><div data-lines></div><div class="btn-row" data-actions style="margin-top:14px"></div></div>
-        <div style="display:grid;gap:14px;align-content:start"><div class="verdict tone-idle" data-verdict></div><div class="card pink"><h3>지나온 기록</h3><div data-log></div></div></div></div>`;
+        <div style="display:grid;gap:14px;align-content:start"><div class="verdict tone-idle" data-verdict></div>
+          <section class="card cj-automation-observer" data-browser-observer></section>
+          <div class="card pink"><h3>지나온 기록</h3><div data-log></div></div></div></div>`;
+      browserObserver = createBrowserObserver();
+      browserObserver.mount(q("[data-browser-observer]"));
       root.addEventListener("click", onClick);
       ctx.log.onChange(() => alive && renderLog());
       render();
@@ -255,6 +262,6 @@ export function createResultStage({ pollMs = 2000, maxPolls = 150 } = {}) {
       else render();
     },
     summary: () => (alive ? summary() : null),
-    unmount() { alive = false; seq++; clearTimeout(timer); root?.removeEventListener("click", onClick); },
+    unmount() { alive = false; seq++; clearTimeout(timer); browserObserver?.close(); root?.removeEventListener("click", onClick); },
   };
 }

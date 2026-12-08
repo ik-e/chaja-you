@@ -23,6 +23,7 @@ from test_auth_viewer import auth
 # The product screen was rebuilt (TASK-062) and no longer has the old surface-auth tab. R04's viewer harness keeps the
 # selectors these tests mount into (.tab-btn[data-target="surface-auth"], #viewer-container) and nothing else.
 VIEWER_PAGE = s.ROOT / 'web' / 'dev' / 'viewer-harness.html'
+OBSERVER_PAGE = s.ROOT / 'web' / 'dev' / 'browser-observer-harness.html'
 
 
 class Transport(unittest.TestCase):
@@ -295,6 +296,62 @@ class Transport(unittest.TestCase):
                 audit = repr(self.rt.sessions['reg-1'].audit)
                 self.assertNotIn('acct-a', audit)
                 self.assertNotIn(self.site.accounts['acct-a'], audit)
+            finally:
+                browser.close()
+
+    def test_frontend_observes_backend_mock_browser_read_only(self):
+        grant = self.opened()
+        viewer = self.rt.attach_viewer(grant['viewer_grant'], 'owner-a', s.Sink())
+        s.human_login_via_viewer(viewer, 'acct-a', self.site.accounts['acct-a'])
+        self.assertTrue(s.wait_until(lambda: self.site.logins == 1))
+        self.rt.authenticate(auth('reg-1', 'owner-a', 'finish', generation=1))
+        viewer.dispose()
+
+        def app_factory(origin):
+            app = FastAPI()
+
+            async def owner(ws):
+                return {'session-a': 'owner-a'}.get(ws.cookies.get('session'))
+
+            app.include_router(viewer_router(
+                self.rt, allowed_origin=origin, resolve_owner=owner,
+                attach_observer=lambda _owner, _work_id, sink: self.rt.attach_observer('reg-1', 1, sink),
+                resolve_observer=lambda *_: {'attempt_id': 'synthetic'}))
+
+            @app.get('/')
+            def index():
+                return FileResponse(OBSERVER_PAGE)
+
+            @app.get('/js/browser-observer.js')
+            def observer_module():
+                return FileResponse(s.ROOT / 'web' / 'js' / 'browser-observer.js',
+                                    media_type='text/javascript')
+
+            return app
+
+        origin = self.serve_ui(app_factory)
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            try:
+                page = browser.new_page(viewport={'width': 1280, 'height': 900})
+                page.context.add_cookies([{'name': 'session', 'value': 'session-a', 'url': origin}])
+                page.goto(origin)
+                page.wait_for_function("document.querySelector('canvas')?.width === 1280", timeout=8000)
+                self.assertIn('읽기 전용', page.locator('[data-observer-status]').inner_text())
+                self.assertEqual(self.rt.sessions['reg-1'].state, 'verified')
+                self.assertEqual(len(self.rt.sessions['reg-1'].observers), 1)
+                previous_frame = page.locator('canvas').evaluate('(canvas) => canvas.toDataURL()')
+                self.rt.sessions['reg-1'].scoped_page.goto('/work/new')
+                page.wait_for_function('previous => document.querySelector("canvas").toDataURL() !== previous',
+                                       arg=previous_frame, timeout=8000)
+                before = len([event for event in self.rt.sessions['reg-1'].audit if event['event'] == 'input'])
+                page.locator('canvas').click(position={'x': 20, 'y': 20})
+                page.keyboard.type('must-not-reach-backend')
+                page.evaluate("observer.update('synthetic-work', false)")
+                self.assertTrue(s.wait_until(lambda: not self.rt.sessions['reg-1'].observers))
+                after = len([event for event in self.rt.sessions['reg-1'].audit if event['event'] == 'input'])
+                self.assertEqual(before, after)
+                self.assertNotIn('must-not-reach-backend', repr(self.rt.sessions['reg-1'].audit))
             finally:
                 browser.close()
 

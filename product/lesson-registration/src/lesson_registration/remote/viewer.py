@@ -79,6 +79,30 @@ class ViewerConnection:
         self.session.audit.append({"event": "viewer_disposed", "at": self._rt.clock.now()})
 
 
+class ReadOnlyObserver:
+    """A screen-only subscriber for a server-authorized MOCK execution attempt."""
+
+    def __init__(self, session, sink):
+        self.session, self._sink, self.closed = session, sink, False
+
+    def send(self, message):
+        if not self.closed:
+            try:
+                self._sink(message)
+            except Exception:
+                self.dispose()
+
+    def dispose(self):
+        if self.closed:
+            return
+        self.closed = True
+        self.session.observers.discard(self)
+
+    def receive(self, _message):
+        # Deliberately no browser input path on the execution observer.
+        return False
+
+
 def _num(v, lo, hi):
     return isinstance(v, (int, float)) and not isinstance(v, bool) and lo <= v <= hi
 

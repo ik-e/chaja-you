@@ -64,6 +64,15 @@ class TestShell(unittest.TestCase):
         self.assertIn("reasonOf(data.history.data", result)
         self.assertIn("data-reason-code", result)
 
+    def test_local_mock_result_includes_read_only_backend_browser_view(self):
+        result = (WEB_DIR / "js" / "result.js").read_text(encoding="utf-8")
+        observer = (WEB_DIR / "js" / "browser-observer.js").read_text(encoding="utf-8")
+        self.assertIn('data-browser-observer', result)
+        self.assertIn('browserObserver?.update(works.workId, accepted && !d.terminal)', result)
+        self.assertIn('"/remote/viewer/observe"', observer)
+        self.assertIn('"127.0.0.1"', observer)
+        self.assertIn('pointer-events:none', (WEB_DIR / "styles" / "app.css").read_text(encoding="utf-8"))
+
     def test_review_uses_server_values(self):
         # F2: 미리보기는 서버 검토값 모델을 쓰고, 입력값은 출처를 구분해 보여 준다.
         review = (WEB_DIR / "js" / "review.js").read_text(encoding="utf-8")

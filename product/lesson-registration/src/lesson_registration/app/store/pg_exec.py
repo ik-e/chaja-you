@@ -48,6 +48,32 @@ class PgExecution:
                 results.append(self._run_goal(owner, work_id, goal_id))
         return results
 
+    def live_browser_attempt(self, owner, work_id):
+        """Resolve one owner-scoped active Kmong MOCK attempt for screen-only observation."""
+        owner, work_id = _owner_uuid(owner), _uuid(work_id, "work_id")
+        with self.store.transaction() as conn:
+            self.store.require_owner(conn, owner)
+            row = conn.execute("SELECT environment,selection,current_state FROM works "
+                               "WHERE owner_id=%s AND work_id=%s", (owner, work_id)).fetchone()
+        if row is None or row["environment"] != "MOCK":
+            raise AppError("AUTH_REQUIRED", "실행 화면을 사용할 수 없습니다.")
+        goals = {goal["goal_id"]: goal for goal in row["selection"].get("goals", [])}
+        attempts = []
+        for goal_id, current in row["current_state"].items():
+            goal = goals.get(goal_id, {})
+            intent = goal.get("intent", {})
+            access = current.get("access") or {}
+            if (intent.get("platform_id") == "PL01" and intent.get("operation") == "REGISTER"
+                    and current.get("phase") in ("EXECUTING", "VERIFYING")
+                    and current.get("claim_id") and access.get("access_id")
+                    and type(access.get("generation")) is int):
+                attempts.append({"access_id": str(access["access_id"]),
+                                 "generation": access["generation"],
+                                 "attempt_id": str(current["claim_id"])})
+        if len(attempts) != 1:
+            raise AppError("AUTH_REQUIRED", "실행 화면을 사용할 수 없습니다.")
+        return attempts[0]
+
     def _run_goal(self, owner, work_id, goal_id):
         claim = self._claim(owner, work_id, goal_id)
         if claim["status"] != "CLAIMED":
