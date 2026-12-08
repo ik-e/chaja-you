@@ -293,7 +293,7 @@
       ],
       "dependency_condition": "Retained-auth integration waits for exact auth/storage and execution-permit/current-access interfaces. The synthetic private-store boundary spike may start after P0 as recorded in spike_can_start_after.",
       "observed_progress": {
-        "candidate": "086fff031cc8acd05842b6314b5329d18a73f91d",
+        "candidate": "2929dbd8f46071d2eb51f0396f26a0c8297c350f",
         "evidence": "product/lesson-registration/evidence/retained_auth_spike.py",
         "observed": "Windows DPAPI CurrentUser encrypted synthetic Playwright state, restored in a child Python process and fresh Chromium context; owner/account mismatch, consent, expiry, corruption, wrong-owner revoke and physical delete cases passed.",
         "not_proven": [
@@ -302,7 +302,8 @@
           "database publication failure rollback",
           "production secret provider/key lifecycle/retention",
           "real-account persistence"
-        ]
+        ],
+        "runtime_composition": "The encrypted synthetic state was injected through a test-only BrowserHost into the existing RemoteRuntime; a new runtime/context re-verified account identity on the local NeutralSite. Write permission is not part of the existing auth identity contract and remains NOT_PROVEN. No product runtime source changed."
       }
     },
     {
@@ -379,7 +380,7 @@
     {
       "id": "P6",
       "title": "Vertical integration and extension probes",
-      "status": "planned",
+      "status": "existing_provider_platform_and_context_seams_pass_full_flow_open",
       "work": [
         "Connect lesson input → mock AI draft → review → approval → synthetic retain consent → close/restart → fresh remote context → MOCK execution → receipt.",
         "Add a second deterministic model provider and a second synthetic platform adapter as contract-compatibility probes.",
@@ -402,7 +403,14 @@
         "P3",
         "P4",
         "P5"
-      ]
+      ],
+      "observed_progress": {
+        "candidate": "2929dbd8f46071d2eb51f0396f26a0c8297c350f",
+        "providers": "Existing PreparationProvider accepts the extractor protocol; deterministic fake extractor tests and OpenAI Responses extractor tests/local stub both pass.",
+        "platforms": "Existing Kmong path plus independent Soomgo synthetic adapter; r04-soomgo suite 6/6 and bootstrap replay pass.",
+        "runtime_isolation": "r05-remote suite 37/37 passes, including separate context cookie isolation and cleanup cases.",
+        "remaining": "No full retained-auth + exact approval + F02 + platform write integration; no local runner; no fleet scaling evidence."
+      }
     },
     {
       "id": "P7",
@@ -504,19 +512,22 @@
   },
   "result": {
     "status": "IN_PROGRESS",
-    "candidate": "fb6ef86c78052503633325e02d5bc544a5b47c98",
+    "candidate": "2929dbd8f46071d2eb51f0396f26a0c8297c350f",
     "completed_supporting_units": [
       "P1 UUID writer probe and 366-test existing PostgreSQL regression",
       "P3 synthetic encrypted auth restart boundary spike",
       "P4 existing OpenAI adapter unit and loopback HTTP stub probes",
-      "P5 existing F01/F03 MOCK browser path (2/2)"
+      "P5 existing F01/F03 MOCK browser path (2/2)",
+      "P6 existing second-platform, provider seam and remote-context regression support"
     ],
     "open_units": [
       "P1 physical DB compatibility and last-copy semantics/migration path",
       "P2 independent request/approval/execution continuation; current claims and UNKNOWN safeguards pass as baseline, generic request-key/work-row contract delta remains open",
       "P3 product runtime/auth-store integration and remaining race/rollback cases",
-      "P5 F02 scope/image binding, retained-auth execution binding and unknown-outcome recovery",
       "P6 integrated flow, second synthetic implementations and context isolation",
+      "P7 closeout",
+      "P5 integrated F02 scope/image binding, retained-auth execution binding and unknown-outcome recovery",
+      "P6 integrated end-to-end flow, second implementations through same full approval/auth contract, and concurrent-context integration",
       "P7 closeout"
     ],
     "boundary": "No real OpenAI request, real credentials, or external platform execution occurred.",
@@ -541,6 +552,12 @@
       "browser": "Playwright Chromium",
       "cases": "F01 and F03: 2/2 PASS",
       "scope": "existing MOCK browser path only; does not complete F02 or integrated retained-auth execution"
+    },
+    "auth_runtime_probe": {
+      "candidate": "2929dbd8f46071d2eb51f0396f26a0c8297c350f",
+      "command": "uv run --locked --all-groups --python 3.12 python evidence/retained_auth_runtime_probe.py",
+      "verdict": "PASS",
+      "scope": "existing RemoteRuntime composed with encrypted synthetic state and local NeutralSite; identity rechecked in fresh context; permission NOT_PROVEN; product runtime source unchanged"
     }
   }
 }
