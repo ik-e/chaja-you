@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "id": "R01-IMPLEMENTATION-ORDER-20261208-01",
+  "date": "2026-12-08",
+  "owner": "R01",
+  "status": "R01_PRIORITY_APPROVED_DESIGN_BRANCH_ONLY",
+  "authority": {
+    "actor": "R01",
+    "direction": "외부 인증 정보 관리와 실행환경 관리의 큰 틀 유지. 사용자 로컬 실행의 불편과 반복 인증 정보 전달 위험을 고려하여 서버 인증 보존·재사용부터 구현. 구현 순서 변경 승인.",
+    "scope": "implementation priority and candidate policy alignment; no live credential use, platform access permission, team adoption, product merge or activation inferred."
+  },
+  "sources": {
+    "design": {
+      "ref": "1dca52da54a7aedcf1455add8be88d211017ffe4",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/README.md",
+      "blob": "b693f015c443d23570afa8c33b98f8d12b92870e"
+    },
+    "stateless": {
+      "ref": "1dca52da54a7aedcf1455add8be88d211017ffe4",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/stateless-design-v01.json"
+    },
+    "previous_policy": {
+      "ref": "1dca52da54a7aedcf1455add8be88d211017ffe4",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/effective-policy-v02.json",
+      "blob": "2c2d94fe5901ce06b9f50c9bdceb198eb6d1ec9b"
+    },
+    "product": {
+      "ref": "153db7c1e26e49228531491ad189c858dfbb1eb8",
+      "path": "product/lesson-registration/evidence/PRODUCT-GATE.md"
+    },
+    "fix": {
+      "ref": "153db7c1e26e49228531491ad189c858dfbb1eb8",
+      "path": "product/lesson-registration/evidence/R01-INTEGRATION-FIX-20261208-01.json"
+    },
+    "remote": {
+      "ref": "153db7c1e26e49228531491ad189c858dfbb1eb8",
+      "path": "product/lesson-registration/src/lesson_registration/remote/README.md"
+    },
+    "runtime": {
+      "ref": "153db7c1e26e49228531491ad189c858dfbb1eb8",
+      "path": "product/lesson-registration/src/lesson_registration/remote/runtime.py"
+    },
+    "browser": {
+      "ref": "153db7c1e26e49228531491ad189c858dfbb1eb8",
+      "path": "product/lesson-registration/src/lesson_registration/remote/browser.py"
+    },
+    "auth": {
+      "ref": "153db7c1e26e49228531491ad189c858dfbb1eb8",
+      "path": "product/lesson-registration/src/lesson_registration/app/store/pg_auth.py"
+    }
+  },
+  "decision": {
+    "preserve": [
+      "A6 I3/I4 and P3/P4 responsibilities, execution ports, local and remote architecture options, SS01~11 statelessness",
+      "user-direct external login, distinct retention/transfer/change approvals, exact owner/account/scope, platform permission and support, minimum secret movement and storage, revoke/expiry, actual disposal evidence, unknown external effects blocked",
+      "existing temporary remote MOCK path, viewer H6/H7/H8 and all real/new path activation gates"
+    ],
+    "replace": "AE-03/04 and CP-14 local-first is not a prerequisite for developing or, after separate validation and activation, selecting the initial server-retained path. A user need not install a local runner or repeatedly transfer local secrets to use the server path. Do not require proof of local infeasibility as an additional gate for this initial implementation. Retention still requires actual purpose, separate approval, platform permission, technical safety, expiry/revocation and validated account. No automatic path switching or replay.",
+    "order": [
+      {
+        "rank": 1,
+        "path": "REMOTE_RETAINED",
+        "action": "implement and validate first as next new path; user direct login on server; consented isolated retained state restored on demand, temporary browser lifecycle separate"
+      },
+      {
+        "rank": 2,
+        "path": "REMOTE_TEMP_DIRECT",
+        "action": "existing implemented baseline remains usable in approved MOCK scope; regression and no-retention option, not a new path that must be rebuilt"
+      },
+      {
+        "rank": 3,
+        "path": "LOCAL",
+        "action": "architecture option retained, implementation deferred"
+      },
+      {
+        "rank": 4,
+        "path": "REMOTE_TEMP_LOCAL",
+        "action": "architecture option retained, implementation deferred; reconsider actual need and security benefit before any secret transfer"
+      }
+    ]
+  },
+  "retained_contract": {
+    "candidate": "Use encrypted dedicated secret storage (provider/format/retention duration not selected). On consent after direct authentication, capture only supported necessary reusable state; never collect passwords/OTP separately. Store nonsecret exact location reference in ordinary DB. Restore into fresh isolated context, verify current correct external account, platform and permissions before work. Close worker browser/context and ephemeral copies after job; retain approved reusable state while valid. If expired/invalid/unsupported, close and request direct reauth; no bypass or automatic fallback. Refresh only validated same-owner/account state with concurrent-write/older overwrite protection. On withdrawal/disconnection/retirement/expiry/unsafe conditions block service access and additional effects before actual cleanup; report actual deletion only with evidence; do not claim external platform logout by deleting server state.",
+    "physical": "Existing DB28 candidate already has accounts.settings nonsecret StoredAuthLocation; no new table/column decided. Exact secrets service adapter, authority lifecycle, format, key management and per-platform restoration need validation. Authentication persists, browser is disposable; no persistent waiting job.",
+    "activation": "Only synthetic/MOCK data in development until platform-specific permission, retention safety, restoration, privacy and security review and explicit approved live test/activation. H02/H04 and product gates remain."
+  },
+  "remaining": [
+    {
+      "id": "R1",
+      "priority": "P0",
+      "title": "설계 변경분 확정 및 실제 DB/API 검증",
+      "state": "OPEN",
+      "depends": [],
+      "work": [
+        "39Q/55W classification exists; verify affected 257 branches by actual use, no rewrite of unrelated baseline",
+        "run PG14 DB28 DDL, safe ID/reference/record writer, receipt ordering, acceptance/entry protection and recovery cases",
+        "derive concrete changes for 40 routes, existing wire compatibility, SSO callback/creation/session, preparation and approval continuations; validate JSON Schema and minimal data needs"
+      ],
+      "done": "Tested minimal DB/API contract and code delta; concrete failure evidence and decisions preserved."
+    },
+    {
+      "id": "R2",
+      "priority": "P0",
+      "title": "기존 제품 후보 재검증 및 남은 결함 보완",
+      "state": "CANDIDATE_NOT_RUNTIME_VERIFIED",
+      "depends": [],
+      "work": [
+        "F01 full description implemented candidate; frozen package period missing",
+        "F02 public address scope and actual authorized asset preview open; fail closed incomplete approval",
+        "F03 MOCK title validation candidate; run PG/HTTP/browser regression and no invalid external effect"
+      ],
+      "done": "Independent F01–F03 rerun with actual same candidate, product-level valid input and receipt."
+    },
+    {
+      "id": "R3",
+      "priority": "P1",
+      "title": "Google SSO 및 DB/API/작업 처리 최소 변경",
+      "state": "OPEN",
+      "depends": [
+        "R1"
+      ],
+      "work": [
+        "Reuse PG/HTTP/worker/runtime modules; adapt only changed account, lesson/copy, operations and identity contracts",
+        "End independent work at user action; use existing ref/target/content rather than mandatory generic key; avoid dedicated wait queue",
+        "Control capacity, admission order, exclusive same effect scope, unknown effect handling; queue only if required",
+        "Preserve current data and migration/compatibility; no forced UUID rewrite"
+      ],
+      "done": "Existing flows pass and affected new contracts implemented and PG14 verified."
+    },
+    {
+      "id": "R4",
+      "priority": "P1_FIRST_NEW_EXTERNAL_PATH",
+      "title": "서버 인증 보존·재사용 구현",
+      "state": "OPEN",
+      "depends": [
+        "R1 exact storage and auth contract"
+      ],
+      "work": [
+        "Reuse remote runtime / viewer / pg_auth / isolated contexts",
+        "Implement consent, encrypted secret storage and safe refs, export/restore, identity recheck, expiry/reauth, renewal, revoke/delete; no long-lived browser requirement",
+        "Test synthetic restoration after process restart, multi-user isolation, stale update, permission denial, no secret logs, cleanup and missing/corrupt state; per-platform actual feasibility and permission before live"
+      ],
+      "done": "Synthetic/MOCK server retained path verified independently; separate actual activation gate."
+    },
+    {
+      "id": "R5",
+      "priority": "P2",
+      "title": "통합 검증 및 MVP 수용",
+      "state": "OPEN",
+      "depends": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "work": [
+        "Common PG14 Python3.12 locked baseline, full API/UI/browser end-to-end on exact snapshot",
+        "Normal first Kmong MOCK receipt + error/partial/unknown/no duplicate, restore/revoke, concurrent users, response loss/restart",
+        "Existing 22 official product acceptance cases remain 0 registered full cases in pinned gate; implement and execute applicable formal cases, report scope separately; T5-08 actual model requires approval"
+      ],
+      "done": "Evidence reviewed by affected owners, actual gate outcomes recorded without counting supporting probes as product pass. Any actual platform test needs explicit authorization and conditions."
+    },
+    {
+      "id": "R6",
+      "priority": "P3",
+      "title": "공통 기준 채택/배포 및 확장",
+      "state": "HOLD_UNTIL_VERIFIED",
+      "depends": [
+        "R5"
+      ],
+      "work": [
+        "Review actual migration, security/storage deployment, capacity, consent/retention UI, platform-specific auth limitations",
+        "Coordinate affected R02/R03/R04/R05, integrate design/product after gates; separate actual live authorization",
+        "Expand additional supported platforms in approved scope; local and transfer remain deferred"
+      ],
+      "done": "Shared adoption and permitted rollout based on evidence, not inferred from this decision."
+    }
+  ],
+  "parallelism": "R1 and R2 can run independently. R4 contract/mock storage experiments can start alongside R1 while avoiding irreversible schema/activation assumptions. R3 and R4 can run in parallel after stable relevant interfaces, separate file ownership. R5 integrates them. R6 separate approval.",
+  "limits": [
+    "No fresh product runtime test in this turn. Existing gate 0/22 refers to registered complete scenarios, not total implemented functions.",
+    "No concrete provider, retention period, secret storage technology or live auth transfer authorized. Real platform-specific support and permission not established.",
+    "Changes in this commit are design/priority only; actual product branch and main not modified."
+  ]
+}

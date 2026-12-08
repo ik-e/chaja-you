@@ -4,14 +4,20 @@
 ## 1. 의도와 적용 경계
 상태를 최대한 줄여 복잡성과 상태 사이 결합을 낮추고 안정성·복구 가능성을 높인다. 요청은 이전 서버 실행 문맥 없이 처리할 수 있게 하며 반드시 필요한 업무 데이터·인증·효과 보호·복구 근거만 유지한다. 사용자 입력/승인 시점에서 개별 작업을 실제 종료한다. 이 원칙은 API, 논리 책임, 데이터, 실행환경, 오류 대응 전체에 적용한다.
 
-**단일 유효 검토 기준:** 이 README + [SS01~11 정책 및 39 Q/55 W 대조](stateless-design-v01.json) + [공통 정책 v02](effective-policy-v02.json) + [IO v03](io-binding-v03.json) + [schema v03](integrated-schema-v03.json) + [DB28 물리 후보](db28-candidate.sql). [이전 통합 검토본](https://github.com/ik-e/chaja-you/blob/a7c730698212716a0069e37b7930313954e7204c/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/README.md)의 고정 main/RB03/A6/제품 및 보호 조건은 명시 대체 범위 외 유지. 이전 v01/v02 정책·schema·guard·crosswalk·검증 파일은 판단/시험 이력; SS01~11과 충돌하면 새 기준 우선. 별도 활성 기준 아님. 기존 main, 공용 기준, 실제 제품, 실행 권한은 변경하지 않는다.
+**단일 유효 검토 기준:** 이 README + [SS01~11 정책 및 39 Q/55 W 대조](stateless-design-v01.json) + [공통 정책 v03](effective-policy-v03.json) + [구현 순서 및 남은 작업](implementation-order-v01.json) + [IO v03](io-binding-v03.json) + [schema v03](integrated-schema-v03.json) + [DB28 물리 후보](db28-candidate.sql). [이전 통합 검토본](https://github.com/ik-e/chaja-you/blob/a7c730698212716a0069e37b7930313954e7204c/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/README.md)의 고정 main/RB03/A6/제품 및 보호 조건은 명시 대체 범위 외 유지. 이전 v01/v02 정책·schema·guard·crosswalk·검증 파일은 판단/시험 이력; SS01~11 및 구현 순서 결정과 충돌하면 새 기준 우선. 별도 활성 기준 아님. 기존 main, 공용 기준, 실제 제품, 실행 권한은 변경하지 않는다.
 
 | 변경 | 현재 방향 |
 |---|---|
-| DLT01~03 | Google SSO, 외부 인증 별도, 로컬 우선·원격 조건부 보존. 이전 보호/활성 HOLD 유지 |
+| DLT01~03 | Google SSO, 외부 인증 별도, 서버 인증 보존·재사용 우선 구현. 기존 서버 임시 인증 유지, 로컬 실행/전달 후순위. 이전 보호/활성 HOLD 유지 |
 | DLT04/05 | 필요한 REQUEST/START/END, 3본, 서버 접수 순서 일반 저장. 범용 키 필수 폐기 후보 |
 | DLT06 | 정확 목표 partition, 인증 전달/폐기, 안전 정수/기록 guard 유지. 범용 키 조건만 대체 |
-| DLT07 (신규) | SS01~11: 독립 작업 종료, 상태 최소화, 필요한 기존 식별자/선택 참조, 논리 작업 처리 및 현재 상태 기반 외부 목표 확인 |
+| DLT07 | SS01~11: 독립 작업 종료, 상태 최소화, 필요한 기존 식별자/선택 참조, 논리 작업 처리 및 현재 상태 기반 외부 목표 확인 |
+
+### 구현 우선순위 변경 (R01)
+
+- 새로운 외부 인증/실행 경로 중 **서버 직접 인증 후 승인된 인증 상태 보존·재사용(REMOTE_RETAINED)을 먼저 구현**한다. 기존 서버 임시 인증(MOCK)은 기준 및 미보존 선택지로 유지한다. 로컬 실행과 로컬 인증 정보 전달은 구조적 지원 가능성을 유지하되 구현 후순위. 초기 서버 경로의 구현/검증에는 로컬 불가 입증을 요구하지 않는다. 실제 활성은 별도 검증·승인 전 HOLD.
+- 인증 비밀은 별도 격리 저장, 계정 설정은 필요한 비밀 아닌 참조. 작업 시 브라우저 생성·인증 복원·현재 정확 계정/권한 검증, 종료 시 실행 자원만 정리. 승인된 인증 정보와 브라우저/작업 수명 분리. 실제 보존 기간·보안 저장 기술·플랫폼별 가능성/허용은 검증 대상. 보존 승인과 외부 변경 승인은 독립.
+- 무상태성 SS01~11 및 기존 안전·오류·실제 폐기 확인 조건 유지. 로컬 전송·자동 경로 전환·자동 재실행·실제 외부 사용을 승인하지 않는다. [세부 우선순위/6개 남은 작업 단위](implementation-order-v01.json).
 
 ## 2. 논리 아키텍처 / 사용자 흐름
 기존 AC01~11, ports I1~I5, A6의 17 하위 계약·25 IF·17 상태 소유는 명시 변경 외 상속. 별도 서비스 강제 없음.
@@ -67,4 +73,4 @@ flowchart TD
 기존 RB03 40 route 처분은 [이전 통합 §6](https://github.com/ik-e/chaja-you/blob/a7c730698212716a0069e37b7930313954e7204c/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/README.md#6-기존-api-및-구현-유지변경-범위)에서 상속하되, 공통 mutation key/receipt 요구와 대기 상태 wire는 새 원칙에 따라 영향을 받는 route별 재평가. 기존 A15/W05/W06은 기록·현재 결과 조회 의미 유지 후보, 기존 per-kind key wire는 호환 어댑터/전환 결정 전 제거하지 않음. W01/W02 준비/보완·W03 인증·W04 수락의 실제 독립 종료 및 continuation 확인 필요. 구현 변경·새 endpoint·migration 확정 아님. 기존 349 actions/176 flows/99 legacy work의 유효 의미 유지.
 
 ## 6. 검증과 다음 gate
-[SS 검증/분류](stateless-design-v01.json)에서 39 Q 및 55 W ID 전수 1차 분류, 중복/누락 검사, DDL 컬럼 6/9/6/7, schema local ref 확인. S01~S16 반례 시험 계획; 실제 수행 아님. 기존 257 분기·349 action 전체 의미 검증, PG14 SQL/transaction/권한/접수순서/실행 fence, 전체 JSON Schema/7플랫폼 매핑, 기존 HTTP migration, 기존 22 product gate 및 UI/브라우저 회귀는 OPEN. 이전 합성 PASS는 이전 snapshot 한정. 제품/신규 Google·local·retained/실제 외부 실행 미활성 경계 유지. 정책 변경은 R01 방향 승인, 구체 optional creation_ref/index·stored location/continuation·큐 구현은 작성자 후보이며 실제 검증 후 채택.
+[SS 검증/분류](stateless-design-v01.json)에서 39 Q 및 55 W ID 전수 1차 분류, 중복/누락 검사, DDL 컬럼 6/9/6/7, schema local ref 확인. S01~S16 반례 시험 계획; 실제 수행 아님. 기존 257 분기·349 action 전체 의미 검증, PG14 SQL/transaction/권한/접수순서/실행 fence, 전체 JSON Schema/7플랫폼 매핑, 기존 HTTP migration, 기존 22 product gate 및 UI/브라우저 회귀는 OPEN. 이전 합성 PASS는 이전 snapshot 한정. 제품/신규 Google·local·retained/실제 외부 실행 미활성 경계 유지. 정책 및 구현 순서는 R01 방향 승인, 구체 optional creation_ref/index·stored location/continuation·큐 구현은 작성자 후보이며 실제 검증 후 채택.
