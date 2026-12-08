@@ -891,7 +891,7 @@
     {
       "id": "P03",
       "goal": "DB 필요성 및 논리/물리 설계",
-      "status": "LOGICAL_DATA_CRUD_PLATFORM_REVIEW_AND_RELATION_CANDIDATE_PHYSICAL_OPEN",
+      "status": "PHYSICAL_DDL_CANDIDATE_STATIC_PASS_MINIMALITY_AND_RUNTIME_OPEN",
       "acceptance": "업무의 영속·런타임·외부 정본·파생 정보 구별; 각 컬럼 및 관계 필요 근거; 실제 데이터와 제약; 후보 DDL/데이터 사전·정본 책임·이관 조건; 독립 제어 데이터 별도",
       "progress": {
         "preliminary_state_requirements": {
@@ -932,19 +932,48 @@
             "static_total": 32
           },
           "limits": "논리 CRUD/조사 분류/관계 후보. 실제 공통 및 플랫폼 필드 제약·최소성·정확 카디널리티·물리 DDL/ERD·PG/원자성/권한 미검증. B01~09 미결. P04/P05 미착수, P06 HOLD."
+        },
+        "physical_candidate": {
+          "design_blob": "e67450266d8bda320d966b1ec33686e6b0556024",
+          "ddl_blob": "b12fa7950aec0acef20629936f5db814748480cb",
+          "counts": {
+            "tables": 20,
+            "columns": 207,
+            "jsonb_columns": 26,
+            "foreign_keys": 44,
+            "indexes": 18,
+            "views": 2,
+            "data_units": 41,
+            "transaction_contracts": 8,
+            "static_pass": 18,
+            "static_total": 18
+          },
+          "limits": [
+            "PG14 실행 환경 없음: postgres/initdb/psql 및 psycopg 미설치. 실제 SQL parse/apply/CRUD/제약/트랜잭션 시험 미수행.",
+            "정적 검사는 작성한 메타데이터와 DDL 생성의 참조·타입·유일키·컬럼 의미 점검. PostgreSQL 엔진이 구문이나 제약을 수락한다는 증명 아님.",
+            "DDL은 PK/FK/CHECK/partial unique 및 조회 인덱스 후보. 정확 타입별 JSONB 내부 schema, 불변성, 권한, 활성 상태, effect 충돌 키 및 scope overlap, 관측 인과, 논리 종료/파기, END→START 실제 의미는 transaction/owner 계약 및 제품 검증 필요.",
+            "work_goals의 1개 MUTATE grant와 외부 계정/대상 공유 정책은 좁은 후보, 복합 승인이 필요한 목표는 지원 확대 전 재검토. 실제 플랫폼 7개 제약, 규칙/지원/PL02 및 공통 LATEST 필수값 미결.",
+            "A06~08, P03, P05의 별도 저장 위치/복구 보장 및 F01의 수집 범위 미결. 구조 변경 자체로 신규 기능이나 실제 실행 경로 활성화 금지."
+          ]
         }
       },
       "artifacts": [
         "db-data-crud-inventory-v01.json",
         "db-platform-field-review-v01.json",
-        "db-logical-structure-v01.json"
+        "db-logical-structure-v01.json",
+        "db-physical-design-v01.json",
+        "db-physical-schema-v01.sql",
+        "db-physical-validation-plan-v01.json"
       ]
     },
     {
       "id": "P04",
       "goal": "검증 및 반증",
-      "status": "NOT_RUN",
-      "acceptance": "실제 출처별 플랫폼 입력·조건/샘플과 논리 관계, PostgreSQL DDL/쓰기·조회/무결성·권한·경합·장애·부분 성공·외부 효과 불명·로그 참조/보존 시험; 실제 수행, mock, 정적 검사 구분"
+      "status": "PLANNED_NOT_RUN",
+      "acceptance": "실제 출처별 플랫폼 입력·조건/샘플과 논리 관계, PostgreSQL DDL/쓰기·조회/무결성·권한·경합·장애·부분 성공·외부 효과 불명·로그 참조/보존 시험; 실제 수행, mock, 정적 검사 구분",
+      "artifacts": [
+        "db-physical-validation-plan-v01.json"
+      ]
     },
     {
       "id": "P05",
