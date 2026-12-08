@@ -514,7 +514,7 @@
     {
       "id": "P02",
       "goal": "서비스 동작 전체 정의",
-      "status": "A6_K01_K12_LOGICAL_AMENDMENT_CANDIDATE_REVALIDATION_AND_POLICY_GATES_OPEN",
+      "status": "A6_CONSOLIDATED_HUMAN_REVIEW_REFERENCE_REVALIDATED_RUNTIME_POLICY_OPEN",
       "acceptance": "기존 서비스 범위/스토리·정상/오류/후속/권한/외부 효과 포함 작업 목록을 실제 근거와 대조; 대상, 행동, 입력/출력, 조건, 순서, 내부/외부 상태 변화, 완료, 오류 발생 조건/영향/대응, 로그 필요성 연결. 미정의 오류 공통 안전 대응. 기존 명세와 중복 생성 방지",
       "artifacts": [
         "service-actions-v01.json",
@@ -534,7 +534,9 @@
         "a6-request-composition-review-v01.json",
         "a6-minimum-state-review-v01.json",
         "a6-bounded-counterexample-review-v01.json",
-        "a6-contract-gap-amendment-v01.json"
+        "a6-contract-gap-amendment-v01.json",
+        "a6-effective-contract-review-v01.json",
+        "a6-contract-revalidation-v01.json"
       ],
       "progress": {
         "checks": "9/9",
@@ -820,6 +822,42 @@
           },
           "limits": "정적 참조·소유·명시 범위·원본 수량 검사. 전체 guard 상호배타/완전성·분기 도달성·실제 권한/transaction/실행/보안·7개 폼 필드 값 정책 미증명. K01~12 논리 보완 작성 완료, 실제 종결 아님. G01~15 기존 정적 후보 및 독립 검증 입력 변경 없음.",
           "precedence": "독립 A6 재설계 후보에서 a6-module-contract-v02, a6-operation-refinement-v01, a6-request-composition-review-v01, a6-minimum-state-review-v01의 K01~K12 관련 모호하거나 충돌하는 의미만 대체. W/Q/분기/소유자 및 기존 정책 유지. gaps, operation_amendments, semantic_type_amendments, request_route_amendments, state_requirements_amendments 함께 적용. 별도 모듈·제품 enum·DB 필드 강제 없음. W26+W46은 소유자 내부 복합 논리 계약. 기존 전체 39 Q/257 분기 보존."
+        },
+        "a6_revalidation": {
+          "file": "a6-contract-revalidation-v01.json",
+          "blob": "9dc110e6c44c5817bc239726c8f515d4c3552a04",
+          "counts": {
+            "alternative_fixtures": 65,
+            "alternative_pass": 65,
+            "mixed_guard_fixtures": 22,
+            "mixed_guard_pass": 22,
+            "negative_control_detected": 15,
+            "gap_negative_coverage": 12
+          },
+          "replay": {
+            "suites": 8,
+            "traces_per_variant": 3377,
+            "guarded_transitions": 27221,
+            "guarded_violating_traces": 0,
+            "weakened_violating_traces": 2937,
+            "negative_controls_detected": 8
+          },
+          "limits": "All outputs are reference model meanings, not new public enum or API. Prior G01~15 actual implementation defects not reproduced. No team/DB/API/code/main changes."
+        },
+        "a6_effective_review": {
+          "file": "a6-effective-contract-review-v01.json",
+          "blob": "dd712037209591678cdb6fb8ca6d139501c714d8",
+          "status": "CONSOLIDATED_REVIEW_VIEW_NOT_NEW_NORMATIVE_CONTRACT",
+          "review_flags": [
+            "R01",
+            "R02",
+            "R03",
+            "R04",
+            "R05",
+            "R06",
+            "R07"
+          ],
+          "limits": "원본 집합·소유권·참조 대조 및 추상 모델 시험. 실제 257분기 도달성·완전성 및 제품·DB·실제 경합·권한/플랫폼 지원 검증 아님."
         }
       }
     },
