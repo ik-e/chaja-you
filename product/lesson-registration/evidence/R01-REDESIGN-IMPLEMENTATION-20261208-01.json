@@ -1,6 +1,6 @@
 {
   "id": "R01-LOCAL-REDESIGN-IMPLEMENTATION-20261208-01",
-  "status": "H0_BASELINE_RECORDED_IMPLEMENTATION_IN_PROGRESS",
+  "status": "H0_BASELINE_RECORDED_F01_F03_MOCK_E2E_PASS_H1_H3_PENDING",
   "purpose": "Implement only the verified delta from the existing product and exercise it in the local mock environment.",
   "source": {
     "handoff_commit": "d74ad0d5958a45fcd6ac458e50f034d6aae2f956",
@@ -15,8 +15,8 @@
     "python": "3.12.10",
     "uv": "0.13.5",
     "node": "24.22.1",
-    "postgresql": "not installed on Windows or current Ubuntu WSL distribution",
-    "docker": "CLI present; Linux engine unavailable",
+    "postgresql": "14.25 (Debian 14.25-1.pgdg13+1) in a disposable Docker container",
+    "docker": "29.9.2; disposable container mapped to 127.0.0.1:55432",
     "mode": "mock"
   },
   "baseline": {
@@ -41,9 +41,15 @@
       {"suite": "tests/integration", "verdict": "pass", "passed": 7, "after": "e339f65f834a4bf6cafd6c620b78ba4267401340"}
     ],
     "postgresql": {
-      "command": "uv run --locked --all-groups --python 3.12 python tests/modules/app/postgres/run_all.py",
-      "verdict": "blocked",
-      "observed": "initdb.exe missing; PG14 service/binaries are not installed. Docker engine is stopped. No PostgreSQL tests executed."
+      "command": "LR_PG14_TEST_DSN='host=127.0.0.1 port=55432 user=r01 dbname=lr_test_r01' uv run --locked --all-groups --python 3.12 python evidence/run_pg14_tests.py --module all",
+      "verdict": "pass",
+      "candidate": "d0694d77631ce5d29feb4ed24ddc6911d50355af",
+      "modules": 20,
+      "tests": 366,
+      "passed": 366,
+      "failed": 0,
+      "evidence": "C:/FIN/chaja-you-redesign-impl/.local/pg-test-baseline-normalized.json",
+      "implementation": "R01 supporting runner resets only a loopback disposable test DB, loads the existing pinned R03 DDL, and runs each owner test module in a separate process. It does not modify owner tests or count as product acceptance."
     },
     "product_gate": {
       "inventory": {"verdict": "pass", "pass": 0, "fail": 0, "not_run": 22},
@@ -55,8 +61,7 @@
         "product_acceptance": "0/22 complete; all 22 remain not_run"
       },
       "implementation_delta": "evidence/product_gate.py now hashes the clean Git representation for its immutable schema pin, fixing false failures under Windows core.autocrlf=true."
-    }
-    ,
+    },
     "design_schema_static": {
       "command": "uv run --locked --python 3.12 python <fixed-design-ref>/r1-repair-verify.py",
       "verdict": "pass",
@@ -64,6 +69,59 @@
       "pg14": "NOT_RUN",
       "evidence": "C:/FIN/chaja-you-redesign-impl/.local/r1-repair-static-baseline.json",
       "scope": "fixed design schema fixtures only; not physical database or writer validation"
+    },
+    "design_schema_pg14": {
+      "command": "uv run --locked --python 3.12 python <fixed-design-ref>/r1-repair-verify.py --dsn <loopback disposable PG14 DSN>",
+      "verdict": "pass",
+      "schema_cases": 57,
+      "pg14_cases": 14,
+      "server_version": "14.25",
+      "evidence": "C:/FIN/chaja-you-redesign-impl/.local/r1-repair-pg14-baseline.json",
+      "scope": "candidate DB28 DDL, constraints, basic CRUD and rejected invalid rows; no product writer/API/concurrency validation"
+    },
+    "design_vs_product": {
+      "classification": "Handoff-scoped comparison of existing product contracts and pinned redesign candidate; no schema or runtime contract silently adopted.",
+      "keep": [
+        "app/store/postgres.py: transaction, connection and pinned DDL loading boundary",
+        "app/store/pg_works.py: pending, claim, approval ownership and durable worker claim",
+        "app/store/pg_exec.py: dispatch and operation claim fencing",
+        "remote/runtime.py: REMOTE_TEMP_DIRECT MOCK, fresh BrowserContext, origin guard, viewer grants and expiry",
+        "remote/gateway.py and remote/bindings.py: BoundGateway permission boundary"
+      ],
+      "change": [
+        "app/store/pg_lessons.py: PgLessons.save_draft, commit_latest, discard_draft; separate explicit create/update and preserve last-copy retirement semantics only after DB28 contract tests",
+        "app/store/pg_retire.py: PgRetire.retire, _end_unaccepted, revoke; protect references and never infer deletion from external failure",
+        "app/store/pg_auth.py: authenticate, _scope_checks, _finish, require_usable; publish only verified identity and nonsecret retained-location metadata under separate authority",
+        "app/store/pg_works.py: accept_work, _accept_goal, _admission_reason; preserve exact approval scope and remove generic request-key requirements only with caller compatibility evidence",
+        "app/store/pg_result.py: judge, _commit, _recorded, _judge_effects, _apply; preserve ordered receipts and block unknown effects from replay",
+        "remote/runtime.py: _finish, _close, execute, _discard; close ephemeral context while retained auth uses an injected private-store boundary",
+        "remote/pg_auth_port.py: KmongAuthRuntime.open, verify, _legacy; keep temporary MOCK flow and add separately authorized retain/restore mapping only after interface evidence",
+        "app/http/lessons.py and lessons_v03.py: route adapters only where exact UUID/CREATE/UPDATE contract differs"
+      ],
+      "remove": [
+        "app/store/pg_lessons.py: creation-ref dependency only if UUID uniqueness and concurrent CREATE tests prove equivalent protection",
+        "app/store/pg_lessons.py: any implicit retired-lesson reactivation",
+        "app/store/pg_works.py and pg_result.py: generic request-key/receipt fields only after legacy caller compatibility and unknown-outcome recovery tests"
+      ],
+      "add": [
+        "app/store/pg_lessons.py: explicit CREATE collision, UUID ownership, concurrent save/delete, copy independence and last-copy soft-retirement tests",
+        "app/store/pg_auth.py plus remote/runtime.py: injected private auth-store protocol and mock-only save/restore/revoke tests; no provider, key lifecycle or retention duration selected",
+        "remote/runtime.py: restart, wrong-owner/account, expired/corrupt state, stale refresh/revoke race and no-secret-log tests before retained path can be considered validated",
+        "product/lesson-registration/evidence/run_pg14_tests.py: loopback-only execution adapter for existing PostgreSQL suites"
+      ]
+    }
+    ,
+    "browser_product_e2e": {
+      "candidate": "d0694d77631ce5d29feb4ed24ddc6911d50355af",
+      "command": "LR_PG14_TEST_DSN=<loopback disposable PG14> uv run --locked --all-groups --python 3.12 python evidence/run_review_e2e_pg14.py",
+      "verdict": "pass",
+      "server": "existing product app over real PostgreSQL 14.25",
+      "browser": "Playwright Chromium",
+      "platform": "synthetic Kmong MOCK; no external platform access",
+      "cases": [
+        {"id": "R04-F3", "verdict": "pass", "observed": "review table equals server values; missing input-backed values are labeled; stale approval returns STALE_REVISION and clears consent; refreshed values bind to approval digest/prep token; MOCK receipt value matches screen; exactly one submission."},
+        {"id": "R04-F1", "verdict": "pass", "observed": "explicit synthetic rejection produced FAILED and result screen exposed VALIDATION_FAILED with its Korean reason text."}
+      ]
     }
   },
   "change_plan": [
@@ -100,7 +158,8 @@
     "The fixed official product gate contains 22 cases, with zero complete product cases registered.",
     "Passing suites/probes are bounded synthetic support evidence, not product acceptance or live platform validation.",
     "R02-owned preparation fixture failure is recorded and not modified by R01.",
-    "PostgreSQL-specific implementation and acceptance conditions remain unverified until an isolated PG14 runtime is available."
+    "PG14 test infrastructure and existing-product baseline now run locally; H1/H2 redesigned writer/API semantics and their concurrency/rollback acceptance remain unimplemented and unverified.",
+    "H3 retained-auth implementation is pending exact resource-store/key/retention decisions; only injectable mock-only experimentation may proceed without selecting a provider."
   ],
   "changes": [
     {
@@ -113,7 +172,18 @@
       "working_change": "H0 artifact",
       "path": "product/lesson-registration/evidence/R01-REDESIGN-IMPLEMENTATION-20261208-01.json",
       "purpose": "Record fixed inputs, observed baseline, exact KEEP/CHANGE/REMOVE/ADD plan, and validation limits."
+    },
+    {
+      "working_change": "R01 PostgreSQL support runner",
+      "path": "product/lesson-registration/evidence/run_pg14_tests.py",
+      "purpose": "Execute existing owner PostgreSQL test modules against an explicitly named loopback disposable PG14 database without modifying owner tests."
+    },
+    {
+      "working_change": "R01 browser E2E support runner",
+      "path": "product/lesson-registration/evidence/run_review_e2e_pg14.py",
+      "purpose": "Run existing R04 F01/F03 synthetic browser scenarios against loopback disposable PG14 without modifying owner tests."
     }
   ],
-  "remaining": ["H1", "H2", "H3", "H4", "H5"]
+  "remaining": ["H1", "H2", "H3", "H5"],
+  "verified_units": ["H0", "H4-F01-F03-MOCK-E2E"]
 }
