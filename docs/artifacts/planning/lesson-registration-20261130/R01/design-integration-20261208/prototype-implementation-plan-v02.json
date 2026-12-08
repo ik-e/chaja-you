@@ -92,7 +92,8 @@
         "Require separate explicit retain consent; bind owner, platform, environment, and verified account identity.",
         "Close the initial context, restart the runtime, restore in a fresh context, and recheck identity and current permission before execution.",
         "Test wrong owner/account, expiry, corruption, revoke/refresh race, DB publication failure, cleanup, and unchanged temporary-auth regression.",
-        "Do not collect real passwords/OTPs or choose production key/provider/retention policy."
+        "Do not collect real passwords/OTPs or choose production key/provider/retention policy.",
+        "R01 boundary finding (2026-12-09): the existing encrypted DPAPI + RemoteRuntime probe passes fresh-process/new-context restoration and identity recheck, but current platform write permission remains NOT_PROVEN. Full product integration needs private-locator publish/read and execution restore hooks across R03 PgAuth/PortHost and the R05 HostViewerRuntime/executor. Active TASK-061 assigns R05 runtime/adapter code to R05 and explicitly bars R03 edits; no cross-task source change is made without the R05 owner interface ACK or a user-directed exception."
       ],
       "exit": "Synthetic restart restore and revoke/negative cases pass; no execution proceeds from invalid or mismatched state."
     },
@@ -143,7 +144,7 @@
   ],
   "result": {
     "status": "IN_PROGRESS",
-    "current_step": "R4",
+    "current_step": "R4 (owner interface ACK needed for product integration)",
     "completed_candidate": "2343054f1fbb6301ce198d9adfa31634dd10cb65",
     "demo_ready": false
   }
