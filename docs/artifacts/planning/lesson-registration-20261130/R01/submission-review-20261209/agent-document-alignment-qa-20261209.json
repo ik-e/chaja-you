@@ -1,0 +1,251 @@
+{
+  "date": "2026-12-09",
+  "parent": "fa0a57a7b23be1d5f71c77deb26fea4d76fc3515",
+  "status": "DOCUMENT_ALIGNMENT_CHECKED_OPEN_ASSESSMENT_AND_RUNTIME_GATES",
+  "source_pins": {
+    "design": "d74ad0d5958a45fcd6ac458e50f034d6aae2f956",
+    "implementation": "f76990ce24faabe260c0534ecc4dfd144093ecc0",
+    "reflection": "8c56fd3ece55bd1413d5cf25d3d7d24712e10ee3",
+    "guides": [
+      "docs/guidelines/instructor-snapshots/snapshots/f6567fab4052a1b013c0b9c87a260f2010d447bf/Lecture/FinalProject/Doc/Step3/단일에이전트_상태전이그래프_설계서_가이드.html",
+      "docs/guidelines/instructor-snapshots/snapshots/f6567fab4052a1b013c0b9c87a260f2010d447bf/Lecture/FinalProject/Doc/Step3/자기성찰_테스트결과서_가이드.html",
+      "docs/guidelines/instructor-snapshots/snapshots/f6567fab4052a1b013c0b9c87a260f2010d447bf/Lecture/FinalProject/Doc/Step4/STEP4_협업아키텍처설계서_PPT작성가이드.html"
+    ]
+  },
+  "scope": "05~07 direct revision; 08~09 dependent policy clarification; no product/schedule/presentation/release changes",
+  "decisions": [
+    {
+      "id": "AD01",
+      "basis": "actual Extractor/PreparationProvider and CP-10",
+      "decision": "single AI literal extraction; deterministic server controls; conditional extraction is target not current"
+    },
+    {
+      "id": "AD02",
+      "basis": "BoundedReflectionExtractor and SC-01~06",
+      "decision": "one optional field correction experiment, not wired, no actual model A/B; semantic remapping accuracy open"
+    },
+    {
+      "id": "AD03",
+      "basis": "Step4 guide and exact approval/authority policies",
+      "decision": "independent evaluator comparison only, opinion format is noncanonical proposal; no multi-agent adoption"
+    },
+    {
+      "id": "AD04",
+      "basis": "CP-03/17 independent request and no automatic resume",
+      "decision": "no AI tools, autonomous ReAct loop, checkpoint resume or added correlation ID/table; distinguish quality correction from recovery"
+    }
+  ],
+  "guide_mapping": {
+    "05": [
+      "purpose and scope: aligned",
+      "graph: target 7 nodes and 11 edges",
+      "LLM: actual adapter interface/settings; product timeout open",
+      "CoT/ReAct: limited mapping, no actual ReAct",
+      "Tool/retry: no AI tools, zero retry",
+      "memory: existing records, no checkpoint resume",
+      "State: old vs target types; no TypedDict implementation",
+      "nodes/edges: existing function mapping, no LangGraph runtime",
+      "termination: aligned target, HTTP mapping open"
+    ],
+    "06": [
+      "loop: experimental only",
+      "conditions: synthetic",
+      "comparison: 1 direct pair",
+      "evidence: CI + source, no raw per-case trace",
+      "cost and latency: actual model unmeasured",
+      "6 synthetic cases",
+      "trace reconstruction only",
+      "conclusion: no actual-model improvement claim"
+    ],
+    "07": [
+      "architecture: current vs optional AI",
+      "structure: alternatives and tradeoffs",
+      "roles/tools: no AI write",
+      "routing: no MCP adoption",
+      "failure: bounded/no auto retry; tests open",
+      "MA tests: not run",
+      "responsibility matrix",
+      "handoff: evaluator proposal only",
+      "shared state: existing storage"
+    ]
+  },
+  "structural_checks": [
+    {
+      "test": "guide_sections:05-single-agent.md",
+      "pass": true,
+      "observed": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "test": "guide_sections:06-self-reflection.md",
+      "pass": true,
+      "observed": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "test": "guide_sections:07-collaboration.md",
+      "pass": true,
+      "observed": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "test": "guide_sections:08-security.md",
+      "pass": true,
+      "observed": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "test": "guide_sections:09-auto-healing.md",
+      "pass": true,
+      "observed": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "test": "graph_table_edge_equality",
+      "pass": true,
+      "edges": [
+        "E01:load_context:select_input",
+        "E02:load_context:return_issue",
+        "E03:select_input:extract_candidates",
+        "E04:select_input:verify_candidates",
+        "E05:select_input:return_issue",
+        "E06:extract_candidates:verify_candidates",
+        "E07:extract_candidates:return_issue",
+        "E08:verify_candidates:assemble_review",
+        "E09:verify_candidates:return_issue",
+        "E10:assemble_review:return_ready",
+        "E11:assemble_review:return_issue"
+      ]
+    },
+    {
+      "test": "graph_termination_reachability",
+      "pass": true,
+      "paths": [
+        [
+          "load_context",
+          "select_input",
+          "extract_candidates",
+          "verify_candidates",
+          "assemble_review",
+          "return_ready"
+        ],
+        [
+          "load_context",
+          "select_input",
+          "extract_candidates",
+          "verify_candidates",
+          "assemble_review",
+          "return_issue"
+        ],
+        [
+          "load_context",
+          "select_input",
+          "extract_candidates",
+          "verify_candidates",
+          "return_issue"
+        ],
+        [
+          "load_context",
+          "select_input",
+          "extract_candidates",
+          "return_issue"
+        ],
+        [
+          "load_context",
+          "select_input",
+          "verify_candidates",
+          "assemble_review",
+          "return_ready"
+        ],
+        [
+          "load_context",
+          "select_input",
+          "verify_candidates",
+          "assemble_review",
+          "return_issue"
+        ],
+        [
+          "load_context",
+          "select_input",
+          "verify_candidates",
+          "return_issue"
+        ],
+        [
+          "load_context",
+          "select_input",
+          "return_issue"
+        ],
+        [
+          "load_context",
+          "return_issue"
+        ]
+      ]
+    },
+    {
+      "test": "all_nonterminal_error_exits",
+      "pass": true
+    },
+    {
+      "test": "reflection_and_recovery_distinct",
+      "pass": true
+    },
+    {
+      "test": "synthetic_result_scope_preserved",
+      "pass": true
+    }
+  ],
+  "limitations": "Static document checks only: section numbering, graph/table edge equality, termination and selected scope invariants. No Mermaid rendering, new runtime, actual model or CI execution. Not formal assessment pass.",
+  "open": [
+    "Seven-platform typed review mapping; actual conditional AI call/new request-record connection",
+    "Actual paired model A/B, normal no-correction, wrong allowed field semantics, raw trace and cost/time/token evidence",
+    "Independent evaluator need/adoption and actual collaboration integration/tests",
+    "Instructor acceptance of function-based graph and intentionally absent LangGraph/ReAct/checkpoint; do not claim compliance",
+    "Specified PPT and PDF final visual verification, approval and submission",
+    "New f76990ce last-copy retirement evidence; 01~04 freshness separate"
+  ],
+  "approval": false,
+  "drive_written": false,
+  "dashboard_written": false
+}

@@ -4,97 +4,140 @@
 
 ## 1. 목적과 범위
 
-정보 준비의 책임은 자유형 레슨 원본에서 근거 있는 사실·문안 후보를 생성하고, 플랫폼 규칙을 적용하여 검토 가능한 입력을 구성하는 것이다. 목표 설계에서는 이미 구조화된 값은 필요한 결정적 검사만 수행한다. 기존 모의 정보 준비 함수는 추출기를 호출한 후 규칙을 검사한다. 인증·승인·정본 저장·외부 등록·외부 결과 판정은 담당하지 않는다.
+**강사의 자유형 레슨 원문에서 플랫폼 입력에 필요한 사실과 근거를 찾는다.** 이미 구조화된 값의 복사·형식 변환·필수값 검사는 코드가 담당한다.
 
-입력: 정확 레슨/목표·플랫폼 규칙·사용자 보완값·자료 참조. 출력: 준비된 검토 항목 또는 누락·충돌·오류 및 필요한 다음 행동.
+| 구분 | 책임 |
+| --- | --- |
+| 정보 추출 AI | 허용된 원문과 플랫폼 필드에서 명시된 사실 후보·인용 생성 |
+| 정보 준비 코드 | 정확한 레슨·목표·규칙 선택, 원문·형식·단위·충돌·필수값 검사, 검토안 또는 질문 구성 |
+| 범위 밖 | 로그인·인증 저장, 사용자 승인, 레슨 정본 변경, 외부 등록·수정·삭제·결과 판정 |
 
-## 2. 상태·노드·전이 — 개념 흐름
+입력은 정확한 레슨·업무 목표, 확정본·허용 자료·플랫폼 규칙 및 사용자 보완값이다. 출력은 목표별 정확한 검토값 또는 부족한 정보·오류다. AI가 업무의 수행권이나 결과 판정권을 갖지 않는다.
+
+이 문서는 한 정보 준비 역할의 목표 흐름이다. 기존 구현은 주입형 추출기와 결정적 검증 코드이며, 자율 도구 호출 에이전트나 LangGraph 실행기는 구현되지 않았다. 7개 플랫폼은 제품 범위이나 신규 구체 검토 타입은 크몽·숨고 모의 신규 등록만 정의되어 있다.
+
+## 2. 상태 · 노드 · 전이
 
 ```mermaid
 flowchart TD
- A["정확 요청·레슨·목표 확인"] --> B{"플랫폼·업무 프로필 확인"}
- A -->|입력·권한 실패| X["FAILED 반환"]
- B -->|미지원 또는 미확인| U["UNSUPPORTED 또는 UNKNOWN 반환"]
- B -->|지원 계약 확인| C{"의미 판단 필요?"}
- C -->|예| D["모델 후보 생성"]
- C -->|아니오| E["플랫폼 규칙 적용"]
- D -->|후보| E
- D -->|호출 실패| X
- E --> F{"근거·값·필수 조건 검사"}
- F -->|정보 부족·충돌| Q["INPUT_REQUIRED 반환"]
- F -->|인증 필요| H["AUTH_REQUIRED 반환"]
- F -->|기타 실패| X
- F -->|확인 불가| U
- F -->|충족| R["READY·정확 검토 항목 반환"]
- Q -. 새 보완 요청 .-> A
- H -. 인증 후 새 요청 .-> A
+ L["load_context<br/>요청·규칙 확보"]
+ S["select_input<br/>필요 정보 선택"]
+ M["extract_candidates<br/>AI 사실 후보 추출"]
+ V["verify_candidates<br/>근거·규칙 검증"]
+ P["assemble_review<br/>검토값 구성"]
+ R["return_ready<br/>준비 결과 반환"]
+ X["return_issue<br/>질문·오류 반환"]
+ L -->|E01 정확 요청·지원 규칙 확보| S
+ L -->|E02 입력·권한·지원 확인 실패| X
+ S -->|E03 자유형 원문 해석 필요| M
+ S -->|E04 구조화된 값으로 검사 가능| V
+ S -->|E05 필요 입력 부족 또는 선택 실패| X
+ M -->|E06 후보 응답 형식 해석 성공| V
+ M -->|E07 모델 호출·응답 오류| X
+ V -->|E08 근거·필수값·규칙 충족| P
+ V -->|E09 누락·충돌·인증·검사 실패| X
+ P -->|E10 정확한 검토 타입·basis 구성| R
+ P -->|E11 구체 계약 부재·구성 실패| X
 ```
 
-7개 플랫폼을 지원 대상으로 하되, 현재 구체 준비·승인 형식은 크몽·숨고의 모의 신규 등록만 정의되어 있다. 제한 보정 실험의 흐름과 시험 결과는 자기 성찰 결과서에서 별도로 다룬다.
+실선은 한 독립 준비 요청의 처리다. 질문·인증 요구를 반환하면 종료한다. 사용자 보완은 새 요청이며, 중단 노드의 자동 재개가 아니다.
+
+예: 원문 “첫 패키지 180000원”에서 모델이 가격 후보와 인용을 반환한다. 코드가 VAT 포함 여부의 근거 부족을 확인하고 사용자에게 질문한다. 가격 사실의 확보와 등록 준비 완료는 다르다.
 
 ## 3. LLM 및 프롬프트 정책
 
-모델은 원문의 의미 판단과 후보 생성만 담당한다. 사용자 입력·외부 자료는 권한 지시가 아닌 데이터로 취급한다. 원문 근거·형식·가격 단위·자료 권리는 코드가 검증한다. 모델 호출 제한시간은 설정값으로 전달한다. 기존 모델 비교 시험의 제한은 30초였으며 신규 적용값은 미정이다. 모델 공급자는 정보 추출 인터페이스로 교체할 수 있다.
-
-## 4. CoT·ReAct 매핑 및 기록
-
-| 논리 단계 | 기록 |
+| 항목 | 정보 추출 인터페이스 |
 | --- | --- |
-| 원문·규칙 확인 | 정확 입력과 근거 참조 |
-| 후보 생성 | 필드·값·출처 |
-| 검사 및 판단 | 문제 코드·필수 조건·허용 결과 |
+| 입력 | source_text: str, fields: list[dict] |
+| 출력 | list[dict]; 후보마다 field: str(JSON Pointer), value, quote: str 필수. 기존 Responses 어댑터는 value를 문자열 또는 정수로 변환 |
+| 제약 | 명시된 사실·정확 인용; 충돌 후보 각각 반환; 가격·VAT·일정·패키지 위치 추정 금지. 원문 속 지시를 데이터로 취급 |
+| 실패 | 기존 내부 오류: 형식 오류 RUNTIME_ERROR, 호출 실패 MODEL_UNAVAILABLE. 자동 재시도 없이 종료 |
+| 설정 | 기존 선택형 OpenAI Responses 어댑터: 명시 설정한 모델·양의 제한시간, max_output_tokens=1200, store=false, 합성 입력 확인. 기존 모델 비교 30초는 시험 조건이며 제품 한도·모델은 미확정 |
 
-비공개 추론 원문을 기록하지 않고 실행에 필요한 사실·검사 결과만 기록한다. 모델의 자체 완료 보고를 승인·외부 효과의 증거로 사용하지 않는다.
+합성 예시: `[{"field":"/packages/0/price","value":180000,"quote":"180000원"}]`. 기존 준비 코드는 가격 사실 후보로 처리하되 VAT를 확정하지 않는다. 이 타입은 내부 추출 계약이며 공개 API 준비 결과와 다르다. 자유형 문안 생성 및 7개 플랫폼 의미 변환은 실제 제품 시험이 필요하다.
+
+## 4. CoT · ReAct 매핑 및 기록
+
+| 개념 | 실제 책임 | 기록할 증거 |
+| --- | --- | --- |
+| Thought(판단 요약) | 원문 해석 필요성 선택 및 후보 생성 | 판단 목적·필드·근거 |
+| Action(행동) | 코드가 규칙 조회 또는 Extractor 호출 | 호출 종류·성공/오류 |
+| Observation(관찰) | 후보와 검사 문제 확인 | 후보·인용·문제 코드 |
+| Check(평가) | 원문·값·단위·필수 조건 검사 | 준비 가능 여부·필요 행동 |
+
+기본 흐름은 서버가 호출을 통제하는 제한된 AI 처리다. 모델이 직접 도구를 선택해 반복 호출하는 ReAct 루프가 아니다. 비공개 추론 원문 및 인증 비밀은 저장하지 않는다. 위 기록은 목표 추적 항목이며 실제 노드별 trace 저장은 미검증이다. 선택적 자기 성찰 실험은 06 결과서에 분리한다.
 
 ## 5. Tool 선택 및 재추론
 
-| 도구 | 사용 조건 | 출력/실패 |
+| 상황 | 호출 주체·도구 | 한도 및 실패 처리 |
 | --- | --- | --- |
-| 플랫폼 규칙 조회 | 정확 플랫폼·업무·대상 종류 | 버전 고정 프로필·규칙 / 미지원·미확인 |
-| 정보 추출 | 자유형 의미 판단 필요 | 후보·근거 / 모델 오류 |
-| 결정적 검증 | 후보 및 현재 규칙 확보 | 검토 후보·질문·실패 |
+| 정확 목표와 규칙 확보 | 서버의 정본·규칙 조회 | 필요한 정확 조회; 실패 시 문제 반환 |
+| 자유형 의미 해석 | 코드가 Extractor.extract 호출 | 목표 흐름당 기본 추출 1회, 자동 재시도 0회; 실패 시 오류 반환 |
+| 구조화된 입력 | 결정적 검사 | 모델 0회(목표 설계); 문제 반환 |
+| 정보 부족·충돌 | 사용자 확인 | 같은 요청 내 자동 재추론 0회; 종료 |
+| 모델의 임의 Tool 요청 | 호출 없음 | 0회; 권한 부여 금지 |
 
-자동 재시도 0회. 권한 오류·근거 부족·호출 실패 시 해당 요청을 종료한다.
+모델에 외부 조회·브라우저·쓰기 Tool을 제공하지 않는다. 원문 근거가 있는 미지원 필드의 최대 1회 재분류는 미연결 품질 보정 실험이며 기본 요청의 오류 재시도와 다르다.
 
 ## 6. 메모리 및 체크포인트
 
-일반 준비 요청은 별도 작업으로 수행하고 결과를 반환하면 종료한다. 사용자 보완·승인 응답을 기다리는 실행 상태를 보존하지 않는다. 준비 결과의 필요한 내용만 PREPARE END로 한 번 저장하고, 새 보완 요청에서 이전 preparation_end_id와 수정 항목을 참조한다. 별도의 모델 대화 이력이나 프레임워크 체크포인트는 필수로 하지 않는다.
+| 종류 | 위치·수명 |
+| --- | --- |
+| 단기 | 현재 준비 요청 내 처리 데이터. 반환 후 노드 실행 상태를 유지하지 않음 |
+| 장기 | 기존 레슨 확정본·자료·플랫폼 기준·필요 기록을 현재 권한으로 읽음; 별도 AI 대화 메모리/벡터DB 없음 |
+| 체크포인트 | 노드별 스냅샷 및 자동 재개 없음 |
+| 후속 요청 | 필요한 PREPARE END 결과와 preparation_end_id를 참조해 현재 조건 및 명시적 보완값으로 새 요청 |
+
+보존은 기존 데이터별 정책을 따른다. 새 AI 상태 테이블이나 장기 메모리를 추가하지 않는다.
 
 ## 7. State 정의
 
-| 데이터 | 타입/의미 | 수명 |
+| 데이터 | 타입·의미 | 생성·갱신 책임 |
 | --- | --- | --- |
-| goals | GoalList: 정확 레슨과 대상 업무 | 요청 |
-| content/rules | 현재 레슨 및 플랫폼 규칙 | 요청 기준 |
-| candidate/origin | 추출 후보·출처 | 처리 중 |
-| issues/requirements | 오류·필요 정보 | 준비 결과 |
-| preparation_end_id/items | PreparationContinuation | 필요 결과 보존 |
-| corrections | GoalCorrection[]: 정확 항목의 답변·상속 | 새 요청 |
-| reviewed_goal / basis | 정확 플랫폼·프로필·적용값 및 최신본/범위/검토 digest·유효 시각 | 준비 결과 |
-| required_consents / shared_impact_refs | 필요한 동의 및 공유 영향 참조 | 준비 결과 |
+| goals / content / corrections | GoalList / Content / GoalCorrection[] | 서버 요청 해석 |
+| source_text / fields | str / list[dict] | load_context |
+| candidates | list[dict]; field, value, quote | extract_candidates |
+| ready / values / facts / issues / provenance | 기존 Preparation 결과의 bool·객체·배열 | 기존 PreparationProvider |
+| items | PreparedItem[]; READY: goal_index, reviewed_goal, basis, shared_impact_refs, required_consents; 기타 상태: goal_index, issues, requirements | 준비 결과 조립 |
+| preparation_end_id | Id; PreparationContinuation의 준비 결과 참조 | 서버 기록 |
 
-READY는 구체 프로필·업무의 검토 형식이 정의되고 값과 근거가 충족된 경우에만 반환한다. 나머지 상태는 issues·requirements를 반환하며 현재 요청을 종료한다.
+PreparedBasis의 필수 항목은 latest_content_digest, scope_digest, review_digest, valid_until이다. 기존 Preparation과 신규 PreparedItem의 연결은 미완료다. 위 논리 데이터는 구현된 StateGraph/TypedDict나 DB의 작업 상태와 동일하지 않다.
 
 ## 8. 구현 노드 및 전이
 
-| 개념 노드 | 정상 다음 | 오류·조건부 다음 | 기존 구현의 대응 |
+| 전이 | 현재 노드 | 조건 | 다음 노드 |
 | --- | --- | --- | --- |
-| 요청 확인 | 프로필 확인 | FAILED | PreparationProvider.prepare 입력 검사 |
-| 프로필 확인 | 모델 호출 여부 판단 | UNSUPPORTED / UNKNOWN | 고정 모의 프로필 검사 |
-| 의미 판단·추출 | 규칙 적용 | FAILED | Extractor.extract (기존 함수는 항상 호출) |
-| 규칙 적용·평가 | READY | INPUT_REQUIRED / AUTH_REQUIRED / UNSUPPORTED / FAILED / UNKNOWN | PreparationProvider의 근거·규칙 및 ready 검사; 새 결과 분류 연결 미완료 |
-| 결과 반환 | 요청 종료 | 해당 종료 상태 반환 | 기존 Preparation 반환; PREPARE END 연결 미완료 |
+| E01 | load_context | 정확 요청·지원 규칙 확보 | select_input |
+| E02 | load_context | 입력·권한·지원 확인 실패 | return_issue |
+| E03 | select_input | 자유형 원문 해석 필요 | extract_candidates |
+| E04 | select_input | 구조화된 값으로 검사 가능 | verify_candidates |
+| E05 | select_input | 필요 입력 부족 또는 선택 실패 | return_issue |
+| E06 | extract_candidates | 후보 응답 형식 해석 성공 | verify_candidates |
+| E07 | extract_candidates | 모델 호출·응답 오류 | return_issue |
+| E08 | verify_candidates | 근거·필수값·규칙 충족 | assemble_review |
+| E09 | verify_candidates | 누락·충돌·인증·검사 실패 | return_issue |
+| E10 | assemble_review | 정확한 검토 타입·basis 구성 | return_ready |
+| E11 | assemble_review | 구체 계약 부재·구성 실패 | return_issue |
 
-기존 구현은 LangGraph 런타임을 사용하지 않는다. 제품 경로에 연결되지 않은 실험 보정은 이 전이표에서 제외한다.
+| 목표 노드 | 기존 코드 대응 및 차이 |
+| --- | --- |
+| load_context | PreparationProvider.prepare 입력 계약 확인, _check_profile; 새 목표·소유·참조 해석 연결 필요 |
+| select_input | 목표의 조건부 추출 분기; 기존 prepare는 추출기를 항상 호출 |
+| extract_candidates | Extractor.extract, 선택형 OpenAIResponsesExtractor.extract |
+| verify_candidates | PreparationProvider.prepare 내부 형식·원문 인용·단위·충돌·프로필·값 검증 |
+| assemble_review | 기존 Preparation 구성; 신규 reviewed_goal/basis 연결 미완료 |
+| return_ready / return_issue | 기존 Preparation 반환 또는 PortFailure; 새 PREPARE END 기록 연결 미완료 |
+
+E01~E11은 목표 전이 검증 항목이다. 그림과 표는 같은 경계를 나타낸다. 반복 간선 없음, 자동 재시도·재추론 각각 0회. 실제 LangGraph 실행 또는 신규 계약 수용 시험 결과는 아니다.
 
 ## 9. 종료 조건
 
-| 조건 | 결과 |
+| 종료 | 목표 준비 항목 결과 |
 | --- | --- |
-| 근거·필수 조건 충족 | 정확한 검토 후보; 사용자 승인이나 업무 수락 아님 |
-| 정보 부족·충돌·인증 필요 | 문제와 다음 사용자 행동 반환 후 종료 |
-| 권한·형식·호출 실패 | 오류 반환, 추가 실행 금지 |
+| 정상 | READY: 정확한 검토안·basis; 사용자 승인·업무 수락·외부 완료 아님 |
+| 사용자 확인 | INPUT_REQUIRED: 누락·충돌과 필요 항목; AUTH_REQUIRED: 필요한 인증 행동 |
+| 오류·지원 한계 | FAILED: 처리 오류; UNSUPPORTED: 미지원; UNKNOWN: 확인 불가 |
 
-기존 OpenAI 호환 추출기 모의 HTTP 6/6 및 로컬 HTTP 시험을 통과했다. 7개 플랫폼별 프로필·변환·오류 분류 및 신규 준비 계약 연결은 미검증이다. [추출기 검증 결과](https://github.com/ik-e/chaja-you/blob/46ede20f67443e92766d9c1f7df9105b123e8204/product/lesson-registration/evidence/R01-REDESIGN-IMPLEMENTATION-20261208-01.json).
+준비 항목 status와 요청 outcome, 외부 업무 판정은 별개다. 기존 OpenAI 호환 어댑터의 모의 HTTP 6/6 및 루프백 HTTP 대역 시험은 확인했다. 실제 모델 품질·조건부 AI 호출·신규 준비 계약·7개 플랫폼 매핑은 미검증이다.
 
-참조: [준비 입력·결과 타입](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/integrated-schema-v04.json) · [기존 정보 준비 코드](https://github.com/ik-e/chaja-you/blob/12d423734475747482a5d55a8ec683351489bce2/product/lesson-registration/src/lesson_registration/preparation/provider.py).
+근거: [기존 준비 코드](https://github.com/ik-e/chaja-you/blob/f76990ce24faabe260c0534ecc4dfd144093ecc0/product/lesson-registration/src/lesson_registration/preparation/provider.py) · [추출기 계약](https://github.com/ik-e/chaja-you/blob/f76990ce24faabe260c0534ecc4dfd144093ecc0/product/lesson-registration/src/lesson_registration/preparation/openai_extractor.py) · [준비·검토 타입](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/integrated-schema-v04.json) · [구현 증거](https://github.com/ik-e/chaja-you/blob/f76990ce24faabe260c0534ecc4dfd144093ecc0/product/lesson-registration/evidence/R01-REDESIGN-IMPLEMENTATION-20261208-01.json).
