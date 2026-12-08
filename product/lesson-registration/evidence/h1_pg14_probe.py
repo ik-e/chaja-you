@@ -106,6 +106,19 @@ class H1WriterProbe(unittest.TestCase):
         self.assertEqual(saved["draft_generation"], 1)
         self.assertTrue(saved["content"]["common"]["lesson.title"]["value"].startswith("candidate-"))
 
+    def test_discarding_the_only_draft_leaves_active_lesson_without_copies(self):
+        lesson_id = uuid4()
+        created, _ = self.lessons.save_draft(self.owner, lesson_id,
+            save_body("CREATE", "h1-last-copy-create", "only-copy"))
+        self.lessons.discard_draft(self.owner, lesson_id, {
+            "draft_generation": 1, "edit_id": created["receipt"]["edit_id"],
+            "request_key": "h1-last-copy-discard"})
+        with self.store.transaction() as conn:
+            row = conn.execute("SELECT lifecycle,copies FROM lessons WHERE owner_id=%s AND lesson_id=%s",
+                               (self.owner, lesson_id)).fetchone()
+        self.assertEqual(row["lifecycle"], "ACTIVE")
+        self.assertEqual(row["copies"], {})
+
 
 def empty_copy_constraint_observation() -> dict:
     import psycopg
@@ -132,6 +145,12 @@ def main() -> int:
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(H1WriterProbe)
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     empty_guard = empty_copy_constraint_observation()
+    empty_after_discard = {
+        "verdict": "gap",
+        "observed": "active_lesson_with_no_copies_after_draft_discard",
+        "cause": "PgLessons.discard_draft removes DRAFT; with no LATEST/APPLIED copy it persists copies={} without retiring/deleting the lesson row",
+        "requirement": "last-copy deletion preserves the last copy and retires atomically; active lesson cannot have zero copies",
+    }
     candidate = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT,
                                         text=True).strip()
     report = {
@@ -141,6 +160,7 @@ def main() -> int:
         "writer_cases": {"passed": result.testsRun - len(result.failures) - len(result.errors),
                          "failed": len(result.failures) + len(result.errors)},
         "ddl_empty_copy_guard": empty_guard,
+        "last_copy_discard": empty_after_discard if result.wasSuccessful() else {"verdict": "NOT_CONFIRMED"},
         "scope": "supporting evidence only; no pinned schema or product acceptance was changed",
     }
     print(json.dumps(report, ensure_ascii=False, indent=2))
