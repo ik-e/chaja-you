@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "id": "R01-DESIGN-INTEGRATION-20261208-01",
+  "kind": "design_review",
+  "date": "2026-12-08",
+  "owner": "R01",
+  "status": "CANDIDATE_POLICY_INTAKE_NOT_ADOPTED",
+  "authority": "R01 approved integration plan and save order/request-record separation/common PG14 retention; no version selection investigation required. Isolated branch only.",
+  "baselines": {
+    "main": "0e3439b453241360a8516194bb6888f1f00f8054",
+    "rb03": "d81081486b7f14b277c367d5b1fdac882022b247",
+    "redesign": "ef66e77ba8a3834793092a747cdff7a187a95605",
+    "implementation": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+    "unverified_fix": "153db7c1e26e49228531491ad189c858dfbb1eb8"
+  },
+  "sources": {
+    "r05": {
+      "ref": "991876307852aceef58f4f02d05fa0f925805cbe",
+      "path": "docs/artifacts/evaluations/independent/IV-REDESIGN-20261208-CODEX-EF66E77B.json",
+      "blob": "cb7a7d3d6758d160847eab12341745ab69210b88"
+    },
+    "io": {
+      "ref": "ef66e77ba8a3834793092a747cdff7a187a95605",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/db-redesign-20261206/db29-io-contract-v02.json",
+      "blob": "260e8454487379fa6218220baea910ea6ddcf9a2"
+    },
+    "schema": {
+      "ref": "ef66e77ba8a3834793092a747cdff7a187a95605",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/db-redesign-20261206/db29-review-schema-v07.json",
+      "blob": "269ff52ed5b70b152228855f3dd22bbfee1c51a2"
+    },
+    "a6": {
+      "ref": "ef66e77ba8a3834793092a747cdff7a187a95605",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/db-redesign-20261206/a6-effective-contract-review-v02.json",
+      "blob": "0f2bf9ceb7748736d6b984e60a98d42f54e299c7"
+    },
+    "scenario": {
+      "ref": "ef66e77ba8a3834793092a747cdff7a187a95605",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/db-redesign-20261206/user-request-scenarios-v02.json",
+      "blob": "9419bdaff4c48237e7cf7240686663caa5d87872"
+    },
+    "adoption": {
+      "ref": "4e34bda6eef55587db68a57cce83e214206b2039",
+      "path": "docs/human/responses/HRESP-20261203-05_provisional-integration-baseline.md"
+    },
+    "stack": {
+      "ref": "0e3439b453241360a8516194bb6888f1f00f8054",
+      "paths": [
+        "product/lesson-registration/pyproject.toml",
+        "product/lesson-registration/evidence/pg-reproduction.sh",
+        ".github/workflows/lesson-pg-reproduction.yml"
+      ]
+    }
+  },
+  "precedence": [
+    "Explicit R01 save order overrides only stale edit rejection in internal save; existing safety guards retained",
+    "D13/AE, D19/OR and A6 effective v02 within original candidate scope",
+    "Existing service value, scope, HOLD, approval/receipt/authority/unknown protection retained unless exact replacement",
+    "No main, original redesign, team pins, product or live activation changes"
+  ],
+  "decisions": [
+    {
+      "id": "SI-01",
+      "authority": "R01: 서버에 전달이 온 순서대로 처리",
+      "scope": "Q10/Q11/Q14/Q15 internal DRAFT/LATEST saves",
+      "rule": [
+        "동일 레슨의 서버 접수 순서대로 유효 신규 저장 반영. 후행의 유효한 전체 저장값이 지정 본의 현재 값. 오래된 편집 시작 기준, 다른 기기 자체는 거부 사유 아님; revision/generation/edit basis 필수화하지 않음.",
+        "다중 연결·worker의 실행/commit이 접수 순서를 역전하지 않도록 실제 순서 보장. 접수 정의·순서 보존/장애 복구는 상세 TX/DB 검증 대상. 네트워크 시각/DB lock 순서만으로 수신 순서를 입증하지 않음.",
+        "정확 소유, 활성/삭제 보호, 권리·자료, 명시 제거/누락, 지정 저장본, 원자성, 멱등 키 및 불명 commit 확인, 이미 승인된 외부 값 보호 유지. 재전달 동일 키/의미는 기존 receipt 반환; 새 저장 아님. 동일 키 다른 의미 충돌.",
+        "Q15 명시 확정 LATEST만; 다른 저장본/APPLIED 자동 변경 금지."
+      ],
+      "overrides": [
+        "S09 preconditions/steps/output; Q14 goal/U1; Q15 U2; W22/W23 guard; LessonData/L.content basis: stale edit 비교 대신 정확 대상/권한/순서/생애주기 충돌",
+        "IO v02 owner ordering rather than edit revisions 구체화",
+        "RB03 A10~12/TX01B/DraftSave/LatestCommit의 ordinary save stale generation/revision/rebase 강제만 대체 후보. 승인 basis/관측 basis 및 receipt 보호는 유지."
+      ],
+      "tests": [
+        "A→B 순서 접수, B 오래된 편집값도 유효하면 반영",
+        "B 처리가 먼저 완료 가능해도 접수 순서 유지",
+        "A 재전달은 원래 receipt, B 현재 값 불변",
+        "동일키 다른 입력 차단, 다른 본/승인값 보존",
+        "삭제 후 부활 금지/불명 commit 확인"
+      ]
+    },
+    {
+      "id": "SI-02",
+      "authority": "R01: 요청과 기록은 필요한 형식",
+      "rule": [
+        "QxxInput은 서비스 요청, OperationEnvelope는 영속 REQUEST/START, START별 END result는 별도 형식. 기록을 요청 원문과 동일하게 강제하지 않음.",
+        "v07을 후보의 단일 스키마 참조로 사용, 이전 IO v02/v04 중복 정의를 활성 validator로 혼용하지 않음. v07 전체 채택 아님.",
+        "Q10/Q11 full input→NewSaveRecord(payload_digest); Q14/Q15 full input→ExistingSaveRecord(lesson_id,payload_digest). 선택 upload_refs는 full request 검증, 권한·불변 자료 검증 후 최소 기록 투영.",
+        "서버 계산 digest/정확 키·소유·동작, canonicalization 규칙과 첨부 의미 검증 필요. START SAVE_LESSON 빈 input+정확 REQUEST 참조; END 정확 START+SaveEnd. 도메인 변경과 필수 완료/receipt 원자성 유지. digest로 원문 복원 또는 자동 재개 금지."
+      ],
+      "tests": [
+        "full input과 minimal record 교차 검사, upload refs",
+        "동일 키 다른 내용/첨부 거절, 재전달 정확 receipt",
+        "commit 전후 장애 및 복구, 정확 refs/owner"
+      ],
+      "open": [
+        "canonicalization/digest/키 범위",
+        "순서/원자성/복구 실증",
+        "전체 신규 persisted variants 바인딩"
+      ]
+    },
+    {
+      "id": "IV-ENV-01",
+      "authority": "R01 공통 기준 유지, 버전 선정 재조사 생략",
+      "reference": {
+        "postgres_major": 14,
+        "python": "3.12",
+        "driver": "psycopg[binary]==3.2.10",
+        "jsonschema": "4.25.1",
+        "lock": "product uv.lock / uv sync --locked"
+      },
+      "rule": [
+        "대상 ref/DDL/schema와 실행 전 실제 server_version_num, Python, driver 및 schema validator 버전/lock/image 정보 기록. 공통 기술 스택 불일치 항목은 기준 환경 미실행으로 분류하고 관측은 별도 호환성 근거 유지.",
+        "OS/AI/시험 방법/독립성 구성 자율 유지. Windows DPAPI 등 실제 환경 의존 시험은 해당 환경에서 수행.",
+        "R05 PG17.11의 C02/C03/C07/G01은 PG14 재검증 필요. 정적/JSON 반례는 PG17만으로 무효화되지 않음. R01 jsonschema 4.26.0 시험도 공통 4.25.1 적합성 재검증.",
+        "공통 규칙의 main 전파는 통합 채택 이후. 원본 보고서 판정 변경 금지."
+      ]
+    }
+  ],
+  "review": [
+    {
+      "id": "F01",
+      "original_title": "저장 충돌을 막으라는 요구와 달리 편집 시작 기준을 전달할 필드가 없다.",
+      "status": "POLICY_DIFFERENCE_NOT_DEFECT",
+      "disposition": "SI-01; 실제 수신 순서 보장 별도"
+    },
+    {
+      "id": "F02",
+      "original_title": "편집본 저장의 입출력 계약과 v07 기록 형식이 호환되지 않는다.",
+      "status": "ACCEPTED_CONTRACT_SYNC",
+      "disposition": "SI-02; 단일 후보 스키마 참조와 투영 규칙"
+    },
+    {
+      "id": "F03",
+      "original_title": "복수 목표를 일부만 수락할 때 미수락 사유의 대상 귀속을 기록에서 보장할 수 없다.",
+      "status": "OPEN",
+      "disposition": "기존 W04의 정확 목표별 결과/미수락 사유 및 exhaustive partition 재사용"
+    },
+    {
+      "id": "F04",
+      "original_title": "임시 인증 전달 승인 기록에서 정확한 작업·수신 실행환경을 복원할 계약이 불분명하다.",
+      "status": "OPEN",
+      "disposition": "정확 작업·환경 인스턴스·사용 범위 승인 참조; 신규 경로 HOLD"
+    },
+    {
+      "id": "F05",
+      "original_title": "실제 인증 자료 폐기 확인의 상태와 근거를 v07 스키마만으로 보장하지 못한다.",
+      "status": "OPEN",
+      "disposition": "폐기 관측과 실제 폐기 판정 분리; 정확 자원 귀속 근거"
+    },
+    {
+      "id": "F06",
+      "original_title": "JSON 식별자 범위가 PostgreSQL bigint 및 JS 안전 정수 범위와 다르다.",
+      "status": "OPEN",
+      "disposition": "JS/PG/JSON ID 손실 없는 단일 도메인 비교 및 결정"
+    }
+  ],
+  "gates": [
+    {
+      "id": "R05-G01",
+      "status": "OPEN",
+      "rule": "exact owner/ref/type/cause, mandatory key, START/END admission and entry fence, runtime append-only role; PG14 test"
+    }
+  ],
+  "verification": {
+    "status": "SOURCE_REVIEW_ONLY",
+    "actual_runtime": "NOT_RUN",
+    "limits": "Original findings not independently rerun. Full semantic crosswalk and physical schema choice open; no adoption."
+  }
+}
