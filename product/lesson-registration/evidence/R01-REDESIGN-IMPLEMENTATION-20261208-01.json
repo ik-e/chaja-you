@@ -487,7 +487,8 @@
     "R4_F1_F3_BROWSER_REGRESSION_AFTER_RETENTION_UI",
     "R4_DPAPI_EXPIRY_CORRUPTION_IDEMPOTENT_REVOKE_AND_UI_REVOCATION",
     "R5_F02_APPROVAL_BINDING_AND_SAFE_FAILURES",
-    "R6_LOCAL_DEMO_AND_EXTENSION_SEAMS"
+    "R6_LOCAL_DEMO_AND_EXTENSION_SEAMS",
+    "PG14_FINAL_ALL_MODULES_20_PASS"
   ],
   "verification_runs": [
     {
@@ -734,6 +735,17 @@
       },
       "environment": "Windows 11; Python 3.12; PostgreSQL 14.25 loopback disposable; Chromium; synthetic site only",
       "no_external_platform": "true"
+    },
+    {
+      "candidate": "d609c0064cdd5ce307c8ef133a184961153a4de0",
+      "command": "$env:LR_PG14_TEST_DSN='<loopback disposable PG14>'; $env:PYTHONPATH='.;src'; uv run --locked --all-groups --python 3.12 python evidence/run_pg14_tests.py --module all --allow-postgres-db",
+      "modules": 20,
+      "passed_modules": 20,
+      "failed_modules": 0,
+      "errors": 0,
+      "scope": "Full existing PostgreSQL 14.25 regression on the demo-ready candidate after path setup and retained-auth facade assertion correction; supporting evidence only, not official acceptance.",
+      "correction": "Initial full run exposed test-runner PYTHONPATH omission for test_lessons and stale test_host_services expected-call inventory. The lessons module passed 24/24 with corrected path; host services passed 11/11 after its assertion was updated; final full run passed all 20 modules.",
+      "tests": 374
     }
   ]
 }
