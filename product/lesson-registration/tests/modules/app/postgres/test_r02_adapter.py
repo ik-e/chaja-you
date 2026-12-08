@@ -22,6 +22,7 @@ from lesson_registration.app import contract  # noqa: E402
 from lesson_registration.app.knowledge import Knowledge  # noqa: E402
 from lesson_registration.app.pg_serve import build_app, build_services  # noqa: E402
 from lesson_registration.app.mock_ports import MockRegistry  # noqa: E402
+from lesson_registration.app.pg_integration import build_preparer  # noqa: E402
 from lesson_registration.app.r02_adapter import R02PreparationAdapter  # noqa: E402
 from lesson_registration.app.store.pg_lessons import PgLessons  # noqa: E402
 from lesson_registration.app.store.pg_works import PgWorks  # noqa: E402
@@ -113,6 +114,64 @@ class R02AdapterTests(unittest.TestCase):
                 {"action": "CHANGE", "goal_id": goal["item"]["goal_id"], "prep_token": goal["prep_token"],
                  "answers": answers_from(values)}]})
         return view["current_work"]["goals"][0]
+
+    def test_http_preparation_exact_approval_and_worker_result(self):
+        """One persisted v1 flow from R02 preparation through the isolated MOCK worker."""
+        class CountingMockExecutor:
+            def __init__(self):
+                from lesson_registration.app.mock_ports import MockExecutor
+                self.inner, self.calls = MockExecutor(), 0
+
+            def execute(self, request):
+                self.calls += 1
+                return self.inner.execute(request)
+
+        executor = CountingMockExecutor()
+        services = build_services(self.dsn, preparer=build_preparer(), executor=executor)
+        client = TestClient(build_app(services), base_url="http://127.0.0.1",
+                            client=("127.0.0.1", 50000))
+        headers = {"X-Mock-Owner": str(self.owner)}
+        goal_intent = {"platform_id": "PL01", "goal_key": "kmong.product", "operation": "REGISTER",
+                       "target": {"kind": "NEW", "new_slot": "main", "path": "/product"}}
+        with client:
+            created = client.post("/v1/works", headers=headers, json={
+                "environment": "MOCK", "lesson_id": str(self.lesson), "goals": [goal_intent],
+                "request_key": "r3-http-create"})
+            self.assertEqual(created.status_code, 201, created.text)
+            work_id = created.json()["receipt"]["work_id"]
+            first_goal = created.json()["current_work"]["goals"][0]
+            self.assertFalse(first_goal["review"]["ready"])
+
+            edited = client.patch(f"/v1/works/{work_id}", headers=headers, json={
+                "expected_selection_change_no": 1, "request_key": "r3-http-reprepare", "edits": [{
+                    "action": "CHANGE", "goal_id": first_goal["item"]["goal_id"],
+                    "prep_token": first_goal["prep_token"], "answers": answers_from(self.values)}]})
+            self.assertEqual(edited.status_code, 200, edited.text)
+            prepared_goal = edited.json()["current_work"]["goals"][0]
+            self.assertTrue(prepared_goal["review"]["ready"], prepared_goal["issues"])
+            self.check("WorkView", client.get(f"/v1/works/{work_id}", headers=headers).json())
+            basis = prepared_goal["review"]["basis"]
+            approval = approve(prepared_goal, approve_information=True,
+                               review_info_digest=basis["info_digest"], prep_token=basis["prep_token"])
+            accepted_body = {"expected_selection_change_no": 2, "request_key": "r3-http-accept",
+                             "goals": [approval]}
+            accepted = client.post(f"/v1/works/{work_id}/acceptance", headers=headers, json=accepted_body)
+            self.assertEqual(accepted.status_code, 200, accepted.text)
+            self.assertEqual(accepted.json()["accepted_goal_ids"], [prepared_goal["item"]["goal_id"]])
+            replay = client.post(f"/v1/works/{work_id}/acceptance", headers=headers, json=accepted_body)
+            self.assertEqual(replay.status_code, 200, replay.text)
+            self.assertEqual(replay.json(), accepted.json())
+
+            wrong_owner = {"X-Mock-Owner": str(uuid4())}
+            self.assertIn(client.get(f"/v1/works/{work_id}", headers=wrong_owner).status_code, (403, 404))
+            self.assertEqual(services["worker"].tick(), 1)
+            self.assertEqual(services["worker"].tick(), 0)
+            self.assertEqual(executor.calls, 1)
+            final = client.get(f"/v1/works/{work_id}", headers=headers)
+            self.assertEqual(final.status_code, 200)
+            final_goal = final.json()["goals"][0]
+            self.assertEqual(final_goal["item"]["result"], "CONFIRMED")
+            self.assertEqual(final_goal["effects"][0]["result"], "CONFIRMED")
 
     # ---- what R03 sends to R02 ----
     def test_request_carries_only_saved_content_and_instructor_answers(self):
