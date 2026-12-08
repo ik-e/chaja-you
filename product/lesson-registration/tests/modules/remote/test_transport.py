@@ -265,8 +265,17 @@ class Transport(unittest.TestCase):
                     x, y = s.LOGIN_POS[field]
                     box = canvas.bounding_box()
                     canvas.click(position={'x': x * box['width'] / 1280, 'y': y * box['height'] / 800})
-                    # Text is entered through DOM key events and the real WS, never the remote driver.
-                    page.keyboard.type(text)
+                    # A user-triggered plain-text paste uses the real Viewer WS and is not audited as text.
+                    result = canvas.evaluate('''(element, text) => {
+                        const shortcut = new KeyboardEvent('keydown', {key:'v', ctrlKey:true, bubbles:true, cancelable:true});
+                        element.dispatchEvent(shortcut);
+                        const data = new DataTransfer(); data.setData('text/plain', text);
+                        const paste = new ClipboardEvent('paste', {clipboardData:data, bubbles:true, cancelable:true});
+                        element.dispatchEvent(paste);
+                        return {shortcutDefaultPrevented:shortcut.defaultPrevented, pasteDefaultPrevented:paste.defaultPrevented};
+                    }''', text)
+                    self.assertFalse(result['shortcutDefaultPrevented'])
+                    self.assertTrue(result['pasteDefaultPrevented'])
                 x, y = s.LOGIN_POS['login']
                 box = canvas.bounding_box()
                 canvas.click(position={'x': x * box['width'] / 1280, 'y': y * box['height'] / 800})
@@ -283,6 +292,9 @@ class Transport(unittest.TestCase):
                 self.assertEqual(self.rt.sessions['reg-1'].state, 'verified')
                 self.assertTrue(all('grant=' not in url for url in requests))
                 self.assertEqual(page.evaluate('localStorage.length + sessionStorage.length'), 0)
+                audit = repr(self.rt.sessions['reg-1'].audit)
+                self.assertNotIn('acct-a', audit)
+                self.assertNotIn(self.site.accounts['acct-a'], audit)
             finally:
                 browser.close()
 
