@@ -1,0 +1,376 @@
+{
+  "schema_version": 1,
+  "id": "R01-ACCEPTANCE-CONTRACT-20261208-01",
+  "kind": "design_review",
+  "date": "2026-12-08",
+  "owner": "R01",
+  "status": "CANDIDATE_F03_PATCH_REVIEW_REQUIRED",
+  "source": {
+    "ref": "ef66e77ba8a3834793092a747cdff7a187a95605",
+    "path": "docs/artifacts/planning/lesson-registration-20261130/R01/db-redesign-20261206/db29-review-schema-v07.json",
+    "blob": "269ff52ed5b70b152228855f3dd22bbfee1c51a2"
+  },
+  "legacy": {
+    "ref": "d81081486b7f14b277c367d5b1fdac882022b247",
+    "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/contract-v03.json",
+    "selector": "routes/W04"
+  },
+  "finding": "R05 F03",
+  "ops": [
+    "W04",
+    "W43",
+    "W47",
+    "W48"
+  ],
+  "replace_defs": {
+    "AcceptanceInput": {
+      "type": "object",
+      "properties": {
+        "request_record_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "approved_items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ApprovalItem"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "request_record_id",
+        "approved_items"
+      ],
+      "additionalProperties": false
+    },
+    "GoalAdmission": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "goal_index": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "status": {
+              "enum": [
+                "ACCEPTED"
+              ]
+            },
+            "approval": {
+              "$ref": "#/$defs/ApprovalItem"
+            }
+          },
+          "required": [
+            "goal_index",
+            "status",
+            "approval"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "goal_index": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "status": {
+              "enum": [
+                "NOT_ACCEPTED"
+              ]
+            },
+            "reason": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "message": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "code",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "goal_index",
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "AcceptanceEnd": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "enum": [
+                "CONFIRMED"
+              ]
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            "effects": {
+              "type": "array",
+              "maxItems": 0
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Evidence"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "admissions": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/GoalAdmission"
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "admissions"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "outcome",
+            "errors",
+            "effects",
+            "evidence",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "enum": [
+                "FAILED"
+              ]
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            "effects": {
+              "type": "array",
+              "maxItems": 0
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Evidence"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "admissions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "goal_index": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "status": {
+                        "enum": [
+                          "NOT_ACCEPTED"
+                        ]
+                      },
+                      "reason": {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "message": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "code",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "goal_index",
+                      "status",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "admissions"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "outcome",
+            "errors",
+            "effects",
+            "evidence",
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "enum": [
+                "NOT_REACHED"
+              ]
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Error"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            "effects": {
+              "type": "array",
+              "maxItems": 0
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Evidence"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "admissions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "goal_index": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "status": {
+                        "enum": [
+                          "NOT_ACCEPTED"
+                        ]
+                      },
+                      "reason": {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "message": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "code",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "goal_index",
+                      "status",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "admissions"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "outcome",
+            "errors",
+            "effects",
+            "evidence",
+            "data"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "guards": [
+    "ACCEPT_EXTERNAL START references exact owned Q33/Q34/Q35 REQUEST; original requested goals are immutable ordered list. goal_index is zero-based index in that list, not index of approvals or platform id.",
+    "AcceptanceInput.approved_items may be empty to permit evaluation with no valid approval. Each approval is resolved to exact own accepted APPROVE record, index, complete reviewed goal and values, current applicable grant/conditions. No valid approval means NOT_ACCEPTED; no arbitrary matching or ambiguous mapping.",
+    "Atomic acceptance END carries one admission per original requested goal, in original order with contiguous goal_index. No duplicates, extras, omission or goal attribution by generic errors. ACCEPTED only with exact listed valid approval and no conflicting other accepted item/effect. NOT_ACCEPTED reason identifies exact reason (missing approval, rejection, waiting, unsupported, condition unverified, conflict etc); reason taxonomy to align error metadata. Waiting/unverified condition may be not accepted when non-admission proven, not goal result.",
+    "CONFIRMED refers to completed admission evaluation, not success of any external change; zero/full/partial admission valid. FAILED/NOT_REACHED only when proof of no acceptance and full reasons. External effects empty at this stage.",
+    "Unknown atomic commit/receipt: do not invent END or partition, do not retry effects; exact receipt lookup returns unresolved admission status until established. An existing durable END is never overwritten. Query-only unknown is not a speculative second END.",
+    "Accepted list is a derived projection of admissions in original order. Preserve ExecuteInput.item_index as index into derived ACCEPTED projection (legacy accepted_items ordering must be verified or migrated explicitly); never index into full admissions or resolve from a different acceptance END. Only actual accepted projection can generate goal execution/result. Goal outcomes/aggregate distinct from admission result; same key returns original receipt."
+  ],
+  "migration": [
+    "Replace AcceptanceInput/AcceptanceEnd; add GoalAdmission. AcceptedGoals old shape no longer canonical for new END, retain historical reader if needed. Do not rewrite old records or assume old accepted-item ordering equals new projection.",
+    "All reads and execution reference lookups, schema dispatch, old RB03 W04 response, UI and exact owner/type/causal refs must be adapted; actual product code unchanged."
+  ],
+  "tests": [
+    "Full, zero, partial admission with exact attribution",
+    "Omitted, duplicate, out-of-range, swapped index or reason rejected",
+    "Unlisted, foreign, wrong-goal or ambiguous approval rejected",
+    "Failed/not reached with any accepted goal rejected",
+    "Unknown receipt does not emit fabricated END or execute",
+    "Execution index projection and immutable receipt replay"
+  ]
+}
