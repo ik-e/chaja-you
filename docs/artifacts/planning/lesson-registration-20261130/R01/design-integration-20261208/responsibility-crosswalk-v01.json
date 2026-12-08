@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "id": "R01-DESIGN-INTEGRATION-RESPONSIBILITY-20261208",
+  "kind": "design_review",
+  "date": "2026-12-08",
+  "owner": "R01",
+  "status": "RESPONSIBILITY_CANDIDATE_NOT_ADOPTED",
+  "sources": {
+    "old": {
+      "ref": "d81081486b7f14b277c367d5b1fdac882022b247",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/contract-v03.json",
+      "blob": "1e0a129e95b4fcf3caf5c8433143e339503eacd0"
+    },
+    "new": {
+      "ref": "ef66e77ba8a3834793092a747cdff7a187a95605",
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/db-redesign-20261206/a6-effective-contract-review-v02.json",
+      "blob": "0f2bf9ceb7748736d6b984e60a98d42f54e299c7"
+    }
+  },
+  "policy": "integration-policy-v01.json",
+  "rules": [
+    "Logical responsibility mapping, not mandatory physical service split. T0 composes requests but cannot override owner guards or force all internal safety calls through itself.",
+    "I1 accounts, I2 own auth, I3 external authentication/access, I4 exact permission conditions/decisions/termination. L1 content, L2 binding/applied, L3 import. T1 duplicate/conflict, T2 work progression, T3 verdict/query, T4 necessary immutable facts. P1 platform rules, P2 preparation, P3 external actions, P4 runtime resource control. F feedback HOLD.",
+    "Keep old scope and safety outside explicit SI01/SI02/AE/OR replacement; distinguish actual current state, observations, record, verdict, permission and effect.",
+    "No SSO detailed activation, new external auth path activation, monitoring or database adoption. R05 F03-F06/G01 remain gates."
+  ],
+  "components": [
+    {
+      "id": "AC01",
+      "legacy": "UI",
+      "owners": "T0 I2 I3 P2",
+      "disposition": "KEEP",
+      "rule": "UI is interaction boundary, not authority; exact review and viewer isolation"
+    },
+    {
+      "id": "AC02",
+      "legacy": "HTTP/identity/composition",
+      "owners": "T0 I2 I4",
+      "disposition": "AMEND",
+      "rule": "Google SSO candidate; provider subject and service session separate; preserve authenticated scope"
+    },
+    {
+      "id": "AC03",
+      "legacy": "CO/application",
+      "owners": "T0 T1 T2 T3 L1 L2",
+      "disposition": "AMEND",
+      "rule": "request composition, ordered save, admission and independent state owners"
+    },
+    {
+      "id": "AC04",
+      "legacy": "KNOW",
+      "owners": "P1",
+      "disposition": "KEEP",
+      "rule": "pinned platform rules and support"
+    },
+    {
+      "id": "AC05",
+      "legacy": "PREP",
+      "owners": "P2 L3",
+      "disposition": "AMEND",
+      "rule": "exact typed preparation, provenance and full applied values; model not authority"
+    },
+    {
+      "id": "AC06",
+      "legacy": "RESULT",
+      "owners": "T3 L2",
+      "disposition": "AMEND",
+      "rule": "qualified judgment separate from applied write"
+    },
+    {
+      "id": "AC07",
+      "legacy": "STORE",
+      "owners": "I L T P",
+      "disposition": "AMEND",
+      "rule": "transaction gateway, exact scope, record writer privilege; DB not selected"
+    },
+    {
+      "id": "AC08",
+      "legacy": "EXEC",
+      "owners": "P4 T2 I3 I4",
+      "disposition": "AMEND",
+      "rule": "local-first/remote support, exact grant and effect entry fence"
+    },
+    {
+      "id": "AC09",
+      "legacy": "isolated browser/adapters",
+      "owners": "P3 P4",
+      "disposition": "AMEND",
+      "rule": "reuse remote and platform adapters; local isolation/actual activation separate"
+    },
+    {
+      "id": "AC10",
+      "legacy": "durable storage",
+      "owners": "I1 L1 L2 T4",
+      "disposition": "AMEND",
+      "rule": "DB29 candidate and private material bytes; preserve all facts and independent copies"
+    },
+    {
+      "id": "AC11",
+      "legacy": "operations/evidence",
+      "owners": "T4 T0 I3 P4",
+      "disposition": "AMEND",
+      "rule": "necessary facts, scoped cleanup; monitoring HOLD"
+    }
+  ],
+  "ports": [
+    {
+      "legacy_port": "I1",
+      "new_owners": "P1",
+      "operations": [
+        "W39"
+      ],
+      "rule": "profile identity, applicable rules and actual support separate",
+      "status": "SEMANTIC_CANDIDATE; exact wire and owner ACK pending"
+    },
+    {
+      "legacy_port": "I2",
+      "new_owners": "P2 L1 L3",
+      "operations": [
+        "W22",
+        "W29",
+        "W40",
+        "W41"
+      ],
+      "rule": "exact prepared value, provenance, review and rights; external approval basis remains; no ordinary edit revision requirement",
+      "status": "SEMANTIC_CANDIDATE; exact wire and owner ACK pending"
+    },
+    {
+      "legacy_port": "I3",
+      "new_owners": "I3 I4 P4",
+      "operations": [
+        "W30",
+        "W31",
+        "W32",
+        "W33",
+        "W34",
+        "W35",
+        "W36",
+        "W37",
+        "W38",
+        "W55"
+      ],
+      "rule": "preserve active remote viewer contract; exact separate permissions and local/remote routes; F04/05 open",
+      "status": "SEMANTIC_CANDIDATE; exact wire and owner ACK pending"
+    },
+    {
+      "legacy_port": "I4",
+      "new_owners": "P3 P4 T2 I3",
+      "operations": [
+        "W25",
+        "W42",
+        "W43",
+        "W44"
+      ],
+      "rule": "frozen exact scope, current grant and entry fence; actual effect vs read",
+      "status": "SEMANTIC_CANDIDATE; exact wire and owner ACK pending"
+    },
+    {
+      "legacy_port": "I5",
+      "new_owners": "T3 L2",
+      "operations": [
+        "W45",
+        "W46",
+        "W47"
+      ],
+      "rule": "qualified proposed judgment; L2 commits applied facts, no premature claim release",
+      "status": "SEMANTIC_CANDIDATE; exact wire and owner ACK pending"
+    }
+  ],
+  "limits": [
+    "Mapping manually authored from fixed sources, not full semantic guard validation",
+    "Old port I1..I5 namespace distinct from A6 subcontract identifiers",
+    "Physical architecture and DB transaction/role/ordering proof open"
+  ]
+}
