@@ -514,7 +514,7 @@
     {
       "id": "P02",
       "goal": "서비스 동작 전체 정의",
-      "status": "A6_CENTRAL_OPERATION_CONTRACT_CANDIDATE_BRANCH_AND_RUNTIME_OPEN",
+      "status": "A6_OPERATION_AND_ALL_BRANCH_SEMANTIC_MAPPING_CANDIDATE_RUNTIME_OPEN",
       "acceptance": "기존 서비스 범위/스토리·정상/오류/후속/권한/외부 효과 포함 작업 목록을 실제 근거와 대조; 대상, 행동, 입력/출력, 조건, 순서, 내부/외부 상태 변화, 완료, 오류 발생 조건/영향/대응, 로그 필요성 연결. 미정의 오류 공통 안전 대응. 기존 명세와 중복 생성 방지",
       "artifacts": [
         "service-actions-v01.json",
@@ -529,7 +529,10 @@
         "all-request-implementation-contract-v01.json",
         "module-decomposition-comparison-v01.json",
         "a6-module-contract-v01.json",
-        "a6-module-contract-v02.json"
+        "a6-module-contract-v02.json",
+        "a6-operation-refinement-v01.json",
+        "a6-request-composition-review-v01.json",
+        "a6-minimum-state-review-v01.json"
       ],
       "progress": {
         "checks": "9/9",
@@ -739,6 +742,48 @@
             "synthetic_total": 22
           },
           "limits": "정적 집합·참조·쓰기 권한 검사 및 합성 reference guard 시험. 실제 사용자 요청별 257분기 도달성(248개 개별 매핑 미완료), 소유 상태별 원자성·실제 권한 fencing·오류 조합·재현·제품 실행·정확 타입/카디널리티·영속 구조 미검증."
+        },
+        "a6_operation_refinement": {
+          "counts": {
+            "operations": 55,
+            "logical_types": 24,
+            "operation_alternatives": 165,
+            "requests": 39,
+            "branches": 257,
+            "normal": 84,
+            "unmet_or_unknown": 173,
+            "state_areas": 17,
+            "derived_views": 6,
+            "prior_findings": 14
+          },
+          "artifacts": [
+            {
+              "file": "a6-operation-refinement-v01.json",
+              "blob": "0a5ce284f9342e9fc52c493db4f75f22d97d5f8a",
+              "checks_pass": 8,
+              "checks_total": 8,
+              "status": "SEMANTIC_OPERATION_RULES_CANDIDATE_NOT_EXECUTABLE_SCHEMA",
+              "limits": "정적 범위/소유/참조 검사. 자연어 guard 및 결과의 상호 배타성/완전성·실제 구현 도달성·경합·실제 제품 테스트 미입증. 165개 정상/비정상/불명 대안은 논리 검토 단위이며 기존 257 요청 분기와 별개."
+            },
+            {
+              "file": "a6-request-composition-review-v01.json",
+              "blob": "ad5df540ee5ff3e0d87e98693626314eb572b7f2",
+              "checks_pass": 6,
+              "checks_total": 6,
+              "status": "ALL_BRANCH_SEMANTIC_MAPPING_CANDIDATE_NOT_REACHABILITY_PROOF",
+              "limits": "원본 분기 이름/수량/참조 대조. 개별 분기 의미 연결을 작성했으나 모든 조합의 도달성, 완전성, 정확 guard 및 자동 시험은 미검증. 기존 G01~14 실제 재현/독립 검증 결과와 대조 필요. 새로운 취소/재시도/지원 범위 추가 없음."
+            },
+            {
+              "file": "a6-minimum-state-review-v01.json",
+              "blob": "20fd0da0e1881ac7424f9ae7efd3f8f71d88a8c0",
+              "checks_pass": 5,
+              "checks_total": 5,
+              "status": "PRE_P03_LOGICAL_DATA_REQUIREMENT_CANDIDATE",
+              "limits": "논리 필요성 검토와 참조 일치. 영속 필요성 최소성, 정확 DB 필드/타입, 실제 경합/실행/성능/보안 미검증. P03 물리 구조 작업 완료 아님."
+            }
+          ],
+          "status": "SEMANTIC_ALL_BRANCH_MAPPING_AND_LOGICAL_DATA_CANDIDATE",
+          "limits": "정적 참조 19/19; 실제 분기 도달성·guard 상호 배타성·완전성, 제품 실행·동시성·권한 fencing 및 영속 최소성 미검증. 신규 취소 없음."
         }
       }
     },
@@ -746,7 +791,19 @@
       "id": "P03",
       "goal": "DB 필요성 및 논리/물리 설계",
       "status": "NOT_RUN",
-      "acceptance": "업무의 영속·런타임·외부 정본·파생 정보 구별; 각 컬럼 및 관계 필요 근거; 실제 데이터와 제약; 후보 DDL/데이터 사전·정본 책임·이관 조건; 독립 제어 데이터 별도"
+      "acceptance": "업무의 영속·런타임·외부 정본·파생 정보 구별; 각 컬럼 및 관계 필요 근거; 실제 데이터와 제약; 후보 DDL/데이터 사전·정본 책임·이관 조건; 독립 제어 데이터 별도",
+      "progress": {
+        "preliminary_state_requirements": {
+          "file": "a6-minimum-state-review-v01.json",
+          "blob": "20fd0da0e1881ac7424f9ae7efd3f8f71d88a8c0",
+          "status": "LOGICAL_REQUIREMENTS_PREPARED_NOT_PHYSICAL_SCHEMA",
+          "counts": {
+            "state_areas": 17,
+            "derived_views": 6
+          },
+          "limits": "DB 필드/DDL/ERD 미작성; 정확 타입·자료형·경합 및 영속 최소성 미검증"
+        }
+      }
     },
     {
       "id": "P04",
