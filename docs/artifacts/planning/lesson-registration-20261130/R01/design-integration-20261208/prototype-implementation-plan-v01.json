@@ -189,7 +189,7 @@
     {
       "id": "P1",
       "title": "Minimal redesign DB/API path",
-      "status": "planned",
+      "status": "in_progress_writer_semantics_verified_schema_gap_open",
       "owner_interfaces": [
         "R03 app/store/API",
         "R01 shared contract"
@@ -210,14 +210,20 @@
       "can_run_in_parallel_with": [
         "P4 provider-contract/adapter work after current R02 contract confirmation",
         "P3 auth-store boundary spike only; not restore integration"
-      ]
+      ],
+      "observed_progress": {
+        "candidate": "7dac388d7d9477efa84a4f9e7792671571b3dbb1",
+        "evidence": "product/lesson-registration/evidence/h1_pg14_probe.py",
+        "writer_probe": "3/3 pass: duplicate UUID collision is non-destructive and does not consume rejected receipt; distinct UUIDs remain independent; concurrent same-UUID CREATE has one winner.",
+        "remaining_delta": "Pinned current DDL permits a lesson row with empty copies. This is a confirmed physical gap against the DB28 candidate invariant; no shared DDL or owner path was changed pending the exact compatibility/migration decision."
+      }
     },
     {
       "id": "P2",
       "title": "Independent request, approval and execution contract (H2)",
       "status": "planned_required_before_retained_auth_integration",
       "depends_on": [
-        "P1 relevant DB/account/operation interfaces"
+        "P1"
       ],
       "owner_interfaces": [
         "R03 app/store/API",
@@ -235,7 +241,8 @@
         "One effect at most is observed for the approved operation; unknown does not dispatch another write.",
         "Existing wire callers remain compatible or a minimal transition is documented.",
         "No queue or user-wait status is added without evidence of need."
-      ]
+      ],
+      "dependency_condition": "Relevant account, lesson and operation interfaces from P1 must be identified; do not require unrelated P1 items to finish."
     },
     {
       "id": "P3",
@@ -261,8 +268,8 @@
         "No production provider or live activation is implied"
       ],
       "depends_on": [
-        "P1 exact auth/storage interface",
-        "P2 exact execution-permit/current-access interface"
+        "P1",
+        "P2"
       ],
       "spike_can_start_after": [
         "P0"
@@ -270,22 +277,26 @@
       "spike_parallel_with": [
         "P1",
         "P2"
-      ]
+      ],
+      "dependency_condition": "Retained-auth integration waits for exact auth/storage and execution-permit/current-access interfaces. The synthetic private-store boundary spike may start after P0 as recorded in spike_can_start_after."
     },
     {
       "id": "P4",
       "title": "AI provider and OpenAI-compatible adapter",
-      "status": "planned",
+      "status": "existing_adapter_local_stub_verified_real_api_not_run",
       "owner_interfaces": [
         "R02 preparation provider",
         "R01 common/provider-neutral contract"
       ],
       "work": [
+        "Reuse the existing PreparationProvider and OpenAIResponsesExtractor; do not duplicate the provider implementation.",
+        "Existing unit tests cover schema validation, source grounding, malformed/incomplete/refused responses, transport errors, and explicit configuration.",
+        "R01 supporting probe routes the extractor through a real loopback HTTP OpenAI-compatible stub using the injected opener; no external host is contacted.",
+        "Keep actual OpenAI API invocation NOT_RUN until separate approval; this stage verifies adapter behavior against a local compatible stub.",
         "Use the current preparation port if it expresses the request; propose only a minimal contract delta otherwise.",
         "Implement deterministic mock and OpenAI-compatible HTTP adapter.",
         "Test valid, malformed, incomplete, timed-out and provider-error responses through a local stub server.",
-        "Keep provider secrets runtime-injected and absent from repository/log output.",
-        "Keep actual OpenAI API invocation NOT_RUN until separate approval; this stage verifies adapter behavior against a local compatible stub."
+        "Keep provider secrets runtime-injected and absent from repository/log output."
       ],
       "exit": [
         "Provider-neutral schema and unknown handling pass",
@@ -294,11 +305,18 @@
         "Actual OpenAI network call remains NOT_RUN until separately approved"
       ],
       "depends_on": [
-        "P0 current preparation contract confirmed"
+        "P0"
       ],
       "integration_depends_on": [
         "R02 owner/interface confirmation where shared preparation files change"
-      ]
+      ],
+      "observed_progress": {
+        "candidate": "7dac388d7d9477efa84a4f9e7792671571b3dbb1",
+        "unit_tests": "6/6 pass",
+        "loopback_http_probe": "pass; actual socket HTTP, Responses request shape, grounded synthetic title and approval-required result observed",
+        "real_openai_call": "NOT_RUN"
+      },
+      "dependency_condition": "Confirm and reuse the existing R02 preparation-provider contract; any shared preparation integration remains subject to owner/interface confirmation."
     },
     {
       "id": "P5",
@@ -322,10 +340,11 @@
         "Failure/unknown is visible and cannot trigger blind replay"
       ],
       "depends_on": [
-        "P1 data/account interfaces",
-        "P2 operation/approval permit",
-        "P3 retained-auth restore interface"
-      ]
+        "P1",
+        "P2",
+        "P3"
+      ],
+      "dependency_condition": "Start the integrated MOCK execution path only after exact data/account, approval/permit and restored-auth interfaces are present."
     },
     {
       "id": "P6",
@@ -453,5 +472,25 @@
       "product/lesson-registration/evidence/R01-REDESIGN-IMPLEMENTATION-20261208-01.json"
     ]
   },
-  "result": null
+  "result": {
+    "status": "IN_PROGRESS",
+    "candidate": "7dac388d7d9477efa84a4f9e7792671571b3dbb1",
+    "completed_supporting_units": [
+      "P1 writer semantics probe",
+      "P4 existing OpenAI adapter local-stub probe"
+    ],
+    "open_units": [
+      "P1 physical DB compatibility and migration path",
+      "P2 approval/execution contract",
+      "P3 retained synthetic auth",
+      "P5 MOCK platform path",
+      "P6 integration and extension probes",
+      "P7 closeout"
+    ],
+    "boundary": "No real OpenAI request, real credentials, or external platform execution occurred.",
+    "dependency_review": {
+      "verdict": "PASS",
+      "finding": "Replaced descriptive pseudo-dependencies with valid stage IDs; detailed interface gates remain explicit in dependency_condition. The P3 spike may run after P0, while retained-auth integration still waits for P1 and P2."
+    }
+  }
 }
