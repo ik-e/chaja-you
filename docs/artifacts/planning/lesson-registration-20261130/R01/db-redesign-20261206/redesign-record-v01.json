@@ -891,7 +891,7 @@
     {
       "id": "P03",
       "goal": "DB 필요성 및 논리/물리 설계",
-      "status": "PHYSICAL_DDL_CANDIDATE_STATIC_PASS_MINIMALITY_AND_RUNTIME_OPEN",
+      "status": "FOUR_CORE_COMPARISON_AND_SIX_TABLE_CANDIDATE_PG_NOT_RUN",
       "acceptance": "업무의 영속·런타임·외부 정본·파생 정보 구별; 각 컬럼 및 관계 필요 근거; 실제 데이터와 제약; 후보 DDL/데이터 사전·정본 책임·이관 조건; 독립 제어 데이터 별도",
       "progress": {
         "preliminary_state_requirements": {
@@ -955,6 +955,46 @@
             "work_goals의 1개 MUTATE grant와 외부 계정/대상 공유 정책은 좁은 후보, 복합 승인이 필요한 목표는 지원 확대 전 재검토. 실제 플랫폼 7개 제약, 규칙/지원/PL02 및 공통 LATEST 필수값 미결.",
             "A06~08, P03, P05의 별도 저장 위치/복구 보장 및 F01의 수집 범위 미결. 구조 변경 자체로 신규 기능이나 실제 실행 경로 활성화 금지."
           ]
+        },
+        "four_core_continuation": {
+          "base_commit": "339d057bbc417fcecd0f4c91bf726693f938327d",
+          "status": "FOUR_CORE_AND_TWO_CONTROL_CANDIDATE_NOT_ADOPTED_PG_NOT_RUN",
+          "artifacts": [
+            {
+              "file": "db-four-core-schema-v01.sql",
+              "sha": "225d24f94c5f9e39961d7a376a7eacb2d9316b20"
+            },
+            {
+              "file": "db-four-core-comparison-v01.json",
+              "sha": "52b631ec177fe17a2aafaab909a3a826c2f28170"
+            },
+            {
+              "file": "db-four-core-reference-v01.js",
+              "sha": "dbe68ae8faec2b27c842dff889bc7fab9a97a6ca"
+            },
+            {
+              "file": "DB-FOUR-CORE-REVIEW-v01.md",
+              "sha": "9f40bec8004eddf9be18de9dc0f8bf96f95e6a5c"
+            }
+          ],
+          "counts": {
+            "core_tables": 4,
+            "extension_tables": 2,
+            "units": 41,
+            "operations": 59,
+            "common_fields": 19,
+            "static_pass": 9,
+            "reference_pass": 14,
+            "reference_total": 14,
+            "postgres_executed": 0,
+            "postgres_planned": 14
+          },
+          "authority": "R01 requested continuing from earlier four-table DB design; selection of physical row representation, JSON grouping and two extra control tables is author recommendation only; no new approved team decision.",
+          "limits": [
+            "No PostgreSQL 14 server/client/psycopg in current container. DDL syntax/catalog/constraints not executed; no lock, MVCC, recovery, throughput or external tests. Reference predicates authored with atomic/fence assumptions; not proof of SQL behavior.",
+            "41/59/19 coverage is source mapping, not all exact values/branches verified; K10 and platform field constraints remain open.",
+            "Exact nested schema, JSON reference validation, ownership/fencing, immutable permissions, cleanup/retention and identity overlap algorithm must become executable tests. No four/six/nine/twenty minimum proven."
+          ]
         }
       },
       "artifacts": [
@@ -963,7 +1003,11 @@
         "db-logical-structure-v01.json",
         "db-physical-design-v01.json",
         "db-physical-schema-v01.sql",
-        "db-physical-validation-plan-v01.json"
+        "db-physical-validation-plan-v01.json",
+        "db-four-core-schema-v01.sql",
+        "db-four-core-comparison-v01.json",
+        "db-four-core-reference-v01.js",
+        "DB-FOUR-CORE-REVIEW-v01.md"
       ]
     },
     {
@@ -972,13 +1016,15 @@
       "status": "PLANNED_NOT_RUN",
       "acceptance": "실제 출처별 플랫폼 입력·조건/샘플과 논리 관계, PostgreSQL DDL/쓰기·조회/무결성·권한·경합·장애·부분 성공·외부 효과 불명·로그 참조/보존 시험; 실제 수행, mock, 정적 검사 구분",
       "artifacts": [
-        "db-physical-validation-plan-v01.json"
+        "db-physical-validation-plan-v01.json",
+        "db-four-core-comparison-v01.json",
+        "db-four-core-reference-v01.js"
       ]
     },
     {
       "id": "P05",
       "goal": "동등 기준 기존안 비교",
-      "status": "NOT_RUN",
+      "status": "DESIGN_OPTIONS_REVIEWED_ACTUAL_COMPARISON_NOT_RUN",
       "acceptance": "요구 충족·무결성·비용·구현/이관·성능·이해/유지보수·위험 비교. 유지/제거/통합 모두 같은 증거 기준. 수량 및 PASS 횟수로 최소성/안전성 주장 금지"
     },
     {
@@ -1010,7 +1056,29 @@
       "4관계 최소성 및 실제 요구 완전 충족 미입증",
       "운영 기록 result/target/actor의 세부 구조 미확정"
     ],
-    "method": "새 검증 기록은 입력 revision, 검증 명제, 방법·재현 조건, 기대·관측, PASS/FAIL/NOT_RUN, 반례, 한계와 관련 결정 ID를 보존. 설계 변경 시 원래 판단을 덮어쓰지 않고 변경·재검토 근거를 연결."
+    "method": "새 검증 기록은 입력 revision, 검증 명제, 방법·재현 조건, 기대·관측, PASS/FAIL/NOT_RUN, 반례, 한계와 관련 결정 ID를 보존. 설계 변경 시 원래 판단을 덮어쓰지 않고 변경·재검토 근거를 연결.",
+    "latest_followup": {
+      "status": "STATIC_AND_REFERENCE_ONLY_PG_NOT_RUN",
+      "note": "Earlier verification fields are historical; physical DDL exists as candidates (20 and four-plus-two). No actual PostgreSQL/product validation or adoption.",
+      "artifacts": [
+        {
+          "file": "db-four-core-schema-v01.sql",
+          "sha": "225d24f94c5f9e39961d7a376a7eacb2d9316b20"
+        },
+        {
+          "file": "db-four-core-comparison-v01.json",
+          "sha": "52b631ec177fe17a2aafaab909a3a826c2f28170"
+        },
+        {
+          "file": "db-four-core-reference-v01.js",
+          "sha": "dbe68ae8faec2b27c842dff889bc7fab9a97a6ca"
+        },
+        {
+          "file": "DB-FOUR-CORE-REVIEW-v01.md",
+          "sha": "9f40bec8004eddf9be18de9dc0f8bf96f95e6a5c"
+        }
+      ]
+    }
   },
   "active_policy_amendment": {
     "id": "R01-AUTH-EXEC-20261207-01",

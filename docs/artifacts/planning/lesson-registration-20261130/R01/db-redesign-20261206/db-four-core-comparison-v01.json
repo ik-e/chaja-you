@@ -1,0 +1,4544 @@
+{
+  "id": "R01-P03-FOUR-CORE-CONTINUATION-20261208-01",
+  "date": "2026-12-08",
+  "status": "FOUR_CORE_AND_TWO_CONTROL_CANDIDATE_NOT_ADOPTED_PG_NOT_RUN",
+  "base_commit": "339d057bbc417fcecd0f4c91bf726693f938327d",
+  "authority": "R01 requested continuing from earlier four-table DB design; selection of physical row representation, JSON grouping and two extra control tables is author recommendation only; no new approved team decision.",
+  "sources": {
+    "redesign-record-v01.json": "8f70357f4f4674e463bb7e32fc025edf8a238ae1",
+    "README.md": "868810ab23cd7b0cafe22b7b74bd9083906ecdeb",
+    "db-data-crud-inventory-v01.json": "70bb332fb32ed37f7a875fcb57a7421b4c63e873",
+    "db-platform-field-review-v01.json": "549b418de5c03a28503d302184c14d25c7fd2786",
+    "db-physical-validation-plan-v01.json": "dbda84c5885af32b7c93a9fa6c62bd1e8ec0a426"
+  },
+  "original_candidate_ref": "redesign-record-v01.json.current_candidate at 339d057bbc417fcecd0f4c91bf726693f938327d",
+  "options": [
+    {
+      "id": "B0",
+      "name": "Original four core tables",
+      "tables": [
+        "accounts",
+        "lessons",
+        "platforms",
+        "operation_records"
+      ],
+      "layout": "original lessons(id,copies) rows; log append-only; independent control data unresolved",
+      "result": "preserved baseline; not complete for durable command/work execution"
+    },
+    {
+      "id": "B1",
+      "name": "Four core aggregate candidate",
+      "tables": [
+        "accounts",
+        "lessons",
+        "platforms",
+        "operation_records"
+      ],
+      "layout": "Part A DDL; single owner/lifecycle row per lesson with typed DRAFT/LATEST slots and logical APPLIED; account authority/connection maps",
+      "result": "core CRUD candidate; T01-T10 not fully placed; no external dispatch allowed"
+    },
+    {
+      "id": "B1E",
+      "name": "Four table with embedded control",
+      "tables": [
+        "accounts",
+        "lessons",
+        "platforms",
+        "operation_records"
+      ],
+      "layout": "owner-scoped command/work maps inside accounts or lessons, with separate typed namespaces and transactions",
+      "result": "not rejected by table count; pre-account durable receipts have no natural existing owner row, cross-owner conflict requires identity-wide lock and scan, retention and high write contention unresolved. A separate transactional store or special control rows changes the comparison; not proven impossible."
+    },
+    {
+      "id": "B2",
+      "name": "Four core + two control tables",
+      "tables": [
+        "accounts",
+        "lessons",
+        "platforms",
+        "operation_records",
+        "commands",
+        "works"
+      ],
+      "layout": "Part A+B DDL; one command receipt row and one durable external goal row; attempts/effects/evidence nested only in work, not event logs",
+      "result": "recommended next test candidate, NOT accepted or minimality proven"
+    },
+    {
+      "id": "B3",
+      "name": "Existing nine-table implementation",
+      "result": "retain equal PG01-PG14 comparison baseline; actual runtime comparison not performed"
+    },
+    {
+      "id": "B4",
+      "name": "Previous twenty-table candidate",
+      "result": "retain alternative, not rejected; split only if measurable correctness/maintenance or workload need demonstrated"
+    }
+  ],
+  "separation_rules": [
+    {
+      "id": "S01",
+      "unit": "commands",
+      "why": "T01/T02 require exact key+meaning, reservation/receipt and atomic domain transaction. W12 includes pre-account scope; no account/lesson owner row may exist. Event records cannot serve as mutable control (D07).",
+      "alternative": "embed post-account maps; pre-account separate transactional owner/namespace or explicitly narrow supported guarantee; compare before adopting",
+      "decision": "ADD_CANDIDATE"
+    },
+    {
+      "id": "S02",
+      "unit": "works",
+      "why": "T03-T10 require goal-specific frozen input, progress, attempts, unresolved protection, normalized evidence and verdict/reflection. Some persistent goals not tied to lesson; many goals per account, different lifetimes and retry/lookup. Log cannot be authority. Independent row allows direct lock and query without locking unrelated goals.",
+      "alternative": "account map with path updates and identity-wide locks may be correct; prove crash/recovery/ownership and contention; no impossibility claim",
+      "decision": "ADD_CANDIDATE"
+    },
+    {
+      "id": "S03",
+      "unit": "external_accounts,authority_grants,access_contexts",
+      "why": "owner-scoped maps in accounts can preserve exact connection/condition/access IDs and lifetime. No separate table necessary by logic alone.",
+      "decision": "DEFER_SPLIT",
+      "reopen": "actual independent FK/revocation/lock granularity or query workload cannot be adequately supported"
+    },
+    {
+      "id": "S04",
+      "unit": "lesson_copies,materials,copy_materials,listing_bindings,applied_facts",
+      "why": "one lesson aggregate and typed two content slots + relation-scoped facts preserve three logical copies; exact material/reference and binding identity checked by owner transaction",
+      "decision": "DEFER_SPLIT",
+      "reopen": "per-copy row concurrency, material cleanup/foreign key or shared target constraints not safely/efficiently enforceable; compare original composite row option"
+    },
+    {
+      "id": "S05",
+      "unit": "record_links",
+      "why": "array references validated on append, records immutable, subject and END-to-START semantics checked; FK inside array not enforced by DDL",
+      "decision": "DEFER_SPLIT",
+      "reopen": "retention/foreign key enforcement or required reverse query cannot be implemented reliably with owner checks; prefer scalar start_record_id if only one strong ref needed before join table"
+    },
+    {
+      "id": "S06",
+      "unit": "work_attempts,effect_claims,observations,goal_evidence,goal_materials",
+      "why": "one goal aggregate, nested stable IDs and fixed references. Identity-wide lock across owners and overlap scan of open_effects; no separate effect claim table justified until this alternative tested.",
+      "decision": "DEFER_SPLIT",
+      "reopen": "multi-key atomic acquisition, proof/attempt retention, independent observation reuse or actual lock/scan cost requires separately keyed rows"
+    }
+  ],
+  "data_units": [
+    {
+      "id": "A01",
+      "name": "계정 식별",
+      "owner": "I1",
+      "lifetime": "DURABLE",
+      "four_core": [
+        "accounts.identity_issuer/identity_subject/id"
+      ],
+      "six_candidate": [
+        "accounts.identity_issuer/identity_subject/id"
+      ],
+      "status": "PLACEMENT_CANDIDATE",
+      "necessity": "Google 재접속 및 동일 주체 대응, 내부 소유 식별. 자체 로그인 ID/PW 없음"
+    },
+    {
+      "id": "A02",
+      "name": "계정 이용 상태",
+      "owner": "I1",
+      "lifetime": "DURABLE",
+      "four_core": [
+        "accounts.status/retired_at"
+      ],
+      "six_candidate": [
+        "accounts.status/retired_at"
+      ],
+      "status": "PLACEMENT_CANDIDATE",
+      "necessity": "재인증 및 접근/쓰기 차단, 물리 파기와 구별"
+    },
+    {
+      "id": "A03",
+      "name": "서비스 설정",
+      "owner": "I1",
+      "lifetime": "DURABLE_IF_USED",
+      "four_core": [
+        "accounts.settings"
+      ],
+      "six_candidate": [
+        "accounts.settings"
+      ],
+      "status": "PLACEMENT_CANDIDATE",
+      "necessity": "재접속 후 설정 복원. 아직 구체 허용 키 미확정"
+    },
+    {
+      "id": "A04",
+      "name": "외부 계정 연결",
+      "owner": "I1",
+      "lifetime": "DURABLE",
+      "four_core": [
+        "accounts.external_connections[connection_ref]"
+      ],
+      "six_candidate": [
+        "accounts.external_connections[connection_ref]"
+      ],
+      "status": "PLACEMENT_CANDIDATE",
+      "necessity": "정확 외부 계정 재식별과 연결 해제. 플랫폼별 비밀이나 레슨 내용 아님"
+    },
+    {
+      "id": "A05",
+      "name": "최초 이용 자격 근거",
+      "owner": "I1",
+      "lifetime": "CONDITIONAL",
+      "four_core": [
+        "accounts.onboarding_condition_ref/onboarding_record_id",
+        "operation_records"
+      ],
+      "six_candidate": [
+        "accounts.onboarding_condition_ref/onboarding_record_id",
+        "operation_records"
+      ],
+      "status": "PLACEMENT_CANDIDATE",
+      "necessity": "최초 이용 조건이 필요한 경우만. 외부 승인과 분리. 실제 결정 원본은 필요한 사건 근거에 귀속, 중복 저장 금지"
+    },
+    {
+      "id": "A06",
+      "name": "Google 인증 시도",
+      "owner": "I2",
+      "lifetime": "EPHEMERAL",
+      "four_core": [
+        "TEMP_AUTH: Google attempt"
+      ],
+      "six_candidate": [
+        "TEMP_AUTH: Google attempt"
+      ],
+      "status": "PLACEMENT_CANDIDATE",
+      "necessity": "인증 응답 귀속 및 타 계정 방지. 만료 가능한 안전 문맥"
+    },
+    {
+      "id": "A07",
+      "name": "서비스 세션",
+      "owner": "I2",
+      "lifetime": "CONDITIONAL",
+      "four_core": [
+        "TEMP_AUTH: service session"
+      ],
+      "six_candidate": [
+        "TEMP_AUTH: service session"
+      ],
+      "status": "PLACEMENT_CANDIDATE",
+      "necessity": "서비스 접근 및 실제 로그아웃 확인. 세션 비밀 일반 DB 저장 금지"
+    },
+    {
+      "id": "A08",
+      "name": "재인증 충족 근거",
+      "owner": "I2",
+      "lifetime": "EPHEMERAL_OR_CONDITIONAL",
+      "four_core": [
+        "TEMP_AUTH: exact reauthentication proof"
+      ],
+      "six_candidate": [
+        "TEMP_AUTH: exact reauthentication proof"
+      ],
+      "status": "PLACEMENT_CANDIDATE",
+      "necessity": "보호 동작별 재인증 요구 확인. 불필요한 전체 인증 이력 미보존"
+    },
+    {
+      "id": "A09",
+      "name": "외부 인증 시도/확인",
+      "owner": "I3",
+      "lifetime": "EPHEMERAL_OR_CONDITIONAL",
+      "four_core": [
+        "accounts.access_contexts[access_ref].verification (only required normalized facts)",
+        "TEMP_AUTH: attempts"
+      ],
+      "six_candidate": [
+        "accounts.access_contexts[access_ref].verification (only required normalized facts)",
+        "TEMP_AUTH: attempts"
+      ],
+      "status": "PLACEMENT_CANDIDATE",
+      "necessity": "잘못된 외부 계정에 대한 접근 방지. 필요한 확인 근거만 보존"
+    },
+    {
+      "id": "A10",
+      "name": "제한 외부 접근",
+      "owner": "I3",
+      "lifetime": "CONDITIONAL",
+      "four_core": [
+        "accounts.access_contexts[access_ref]"
+      ],
+      "six_candidate": [
+        "accounts.access_contexts[access_ref]"
+      ],
+      "status": "PLACEMENT_CANDIDATE",
+      "necessity": "현재 보호 읽기/쓰기 권한 확인과 영향 접근 차단"
+    },
+    {
+      "id": "A11",
+      "name": "인증 보존·전달 및 폐기 사실",
+      "owner": "I3",
+      "lifetime": "CONDITIONAL",
+      "four_core": [
+        "accounts.access_contexts[access_ref].lifecycle_facts (approved preservation/transfer/cleanup only)"
+      ],
+      "six_candidate": [
+        "accounts.access_contexts[access_ref].lifecycle_facts (approved preservation/transfer/cleanup only)"
+      ],
+      "status": "PLACEMENT_CANDIDATE",
+      "necessity": "승인과 실제 효과 분리. 유효 보존본·임시 사본 구별. 신규 경로 HOLD"
+    },
+    {
+      "id": "A12",
+      "name": "외부 인증 비밀·세션 실물",
+      "owner": "I3",
+      "lifetime": "ISOLATED_RUNTIME_ONLY",
+      "four_core": [
+        "ISOLATED_RUNTIME: secret/session material"
+      ],
+      "six_candidate": [
+        "ISOLATED_RUNTIME: secret/session material"
+      ],
+      "status": "PLACEMENT_CANDIDATE",
+      "necessity": "사용자가 직접 인증. 승인된 범위의 로컬 우선 최소 보존/이동만. 일반 업무 DB/로그에 원문 금지"
+    },
+    {
+      "id": "A13",
+      "name": "제시된 권한 조건",
+      "owner": "I4",
+      "lifetime": "EPHEMERAL_OR_CONDITIONAL",
+      "four_core": [
+        "accounts.authority_decisions[condition_ref].condition (persist only necessary)",
+        "TEMP_AUTH: undecided condition if not needed durably"
+      ],
+      "six_candidate": [
+        "accounts.authority_decisions[condition_ref].condition (persist only necessary)",
+        "TEMP_AUTH: undecided condition if not needed durably"
+      ],
+      "status": "PLACEMENT_CANDIDATE",
+      "necessity": "사용자 결정의 정확 조건 귀속. 변경 조건은 새 조건"
+    },
+    {
+      "id": "A14",
+      "name": "실제 권한 결정",
+      "owner": "I4",
+      "lifetime": "CONDITIONAL_IMMUTABLE",
+      "four_core": [
+        "accounts.authority_decisions[condition_ref].decision (immutable)",
+        "operation_records: necessary APPROVAL evidence only"
+      ],
+      "six_candidate": [
+        "accounts.authority_decisions[condition_ref].decision (immutable)",
+        "operation_records: necessary APPROVAL evidence only"
+      ],
+      "status": "PLACEMENT_CANDIDATE",
+      "necessity": "실제 사용자 결정 불변. 미결/만료는 결정값 아님. 필요 실행/감사 기간만 보존"
+    },
+    {
+      "id": "A15",
+      "name": "권한 종료·제한 근거",
+      "owner": "I4",
+      "lifetime": "CONDITIONAL",
+      "four_core": [
+        "accounts.authority_decisions[condition_ref].limitations/end_facts"
+      ],
+      "six_candidate": [
+        "accounts.authority_decisions[condition_ref].limitations/end_facts"
+      ],
+      "status": "PLACEMENT_CANDIDATE",
+      "necessity": "과거 결정 수정 없이 현재 유효성 판단. 실제 접근 차단은 A10/P05 별도"
+    },
+    {
+      "id": "L01",
+      "name": "레슨 식별·소유·이용 상태",
+      "owner": "L1",
+      "lifetime": "DURABLE",
+      "four_core": [
+        "lessons.id/account_id/status/retired_at"
+      ],
+      "six_candidate": [
+        "lessons.id/account_id/status/retired_at"
+      ],
+      "status": "PLACEMENT_CANDIDATE",
+      "necessity": "같은 레슨의 모든 본과 관계의 공통 소유/종료. 첫 생성 시 소유 정합"
+    },
+    {
+      "id": "L02",
+      "name": "편집본 내용·변경 기준",
+      "owner": "L1",
+      "lifetime": "DURABLE_IF_PRESENT",
+      "four_core": [
+        "lessons.draft_content/draft_token/draft_base_latest_token"
+      ],
+      "six_candidate": [
+        "lessons.draft_content/draft_token/draft_base_latest_token"
+      ],
+      "status": "PLACEMENT_CANDIDATE",
+      "necessity": "임시저장/재편집, 누락 허용. 0..1. 최신/반영본 불변"
+    },
+    {
+      "id": "L03",
+      "name": "최신본 내용·변경 기준",
+      "owner": "L1",
+      "lifetime": "DURABLE_IF_PRESENT",
+      "four_core": [
+        "lessons.latest_content/latest_token"
+      ],
+      "six_candidate": [
+        "lessons.latest_content/latest_token"
+      ],
+      "status": "PLACEMENT_CANDIDATE",
+      "necessity": "확정 정보 및 실행 준비 출처. 0..1. 공통 필수값 미결"
+    },
+    {
+      "id": "L04",
+      "name": "레슨 자료 식별·내용 참조",
+      "owner": "L1",
+      "lifetime": "DURABLE_IF_REFERENCED",
+      "four_core": [
+        "lessons.materials[material_id]",
+        "OBJECT_STORE: immutable blob"
+      ],
+      "six_candidate": [
+        "lessons.materials[material_id]",
+        "OBJECT_STORE: immutable blob"
+      ],
+      "status": "PLACEMENT_CANDIDATE",
+      "necessity": "첨부를 같은 승인 값으로 사용 및 안전한 재사용. 바이너리 저장 위치 별도, 자료 변경은 새 불변 참조 후보"
+    },
+    {
+      "id": "L05",
+      "name": "저장본별 자료 참조",
+      "owner": "L1",
+      "lifetime": "DURABLE_IF_PRESENT",
+      "four_core": [
+        "lessons.draft_content.material_refs",
+        "lessons.latest_content.material_refs"
+      ],
+      "six_candidate": [
+        "lessons.draft_content.material_refs",
+        "lessons.latest_content.material_refs"
+      ],
+      "status": "PLACEMENT_CANDIDATE",
+      "necessity": "3본별 첨부 독립 및 고정 실행 자료 보호. 명시 제거와 자료 실물 파기 분리"
+    },
+    {
+      "id": "L06",
+      "name": "외부 등록물 관리 관계",
+      "owner": "L2",
+      "lifetime": "DURABLE",
+      "four_core": [
+        "lessons.applied[binding_ref].relation"
+      ],
+      "six_candidate": [
+        "lessons.applied[binding_ref].relation"
+      ],
+      "status": "PLACEMENT_CANDIDATE",
+      "necessity": "첫 등록 성공 후 관계 생성, 재연결 귀속·다른 레슨 충돌. 공유 대상 정책 미결"
+    },
+    {
+      "id": "L07",
+      "name": "대상별 확인된 반영 사실",
+      "owner": "L2",
+      "lifetime": "DURABLE_IF_CONFIRMED",
+      "four_core": [
+        "lessons.applied[binding_ref].facts"
+      ],
+      "six_candidate": [
+        "lessons.applied[binding_ref].facts"
+      ],
+      "status": "PLACEMENT_CANDIDATE",
+      "necessity": "마지막 확인 사실 및 늦은 과거 덮어쓰기 방지. APPLIED는 레슨당 0..1 논리 본, 대상별 여러 사실 가능. 연결-only는 L06 관계 표현으로 content NULL 가능"
+    },
+    {
+      "id": "T01",
+      "name": "명령 식별·의미 비교",
+      "owner": "T1",
+      "lifetime": "CONDITIONAL",
+      "four_core": [],
+      "six_candidate": [
+        "commands.owner or preaccount_ref/operation/request_key/request_semantics/status"
+      ],
+      "status": "CONTROL_REQUIRED_OR_CONDITIONAL",
+      "necessity": "내부 변경/재전달·응답 유실 시 같은 명령과 다른 의미 구분"
+    },
+    {
+      "id": "T02",
+      "name": "명령 처리 결과(receipt)",
+      "owner": "T1",
+      "lifetime": "CONDITIONAL",
+      "four_core": [],
+      "six_candidate": [
+        "commands.receipt/resolved_at/result_account_id"
+      ],
+      "status": "CONTROL_REQUIRED_OR_CONDITIONAL",
+      "necessity": "도메인 변경과 원자적 확정 필요. 응답 유실 시 기존 결과, 임의 재실행 방지"
+    },
+    {
+      "id": "T03",
+      "name": "수락된 작업 목표",
+      "owner": "T2",
+      "lifetime": "CONDITIONAL",
+      "four_core": [],
+      "six_candidate": [
+        "works.id/account_id/lesson_id/operation/target/external identity"
+      ],
+      "status": "CONTROL_REQUIRED_OR_CONDITIONAL",
+      "necessity": "지속 실행·복구·여러 목표의 독립 판단. 모든 동기 요청 work 강제 없음"
+    },
+    {
+      "id": "T04",
+      "name": "고정된 실행 입력·승인 근거",
+      "owner": "T2",
+      "lifetime": "CONDITIONAL_IMMUTABLE",
+      "four_core": [],
+      "six_candidate": [
+        "works.frozen_input/profile_ref/profile_sha256 (approval/material refs)"
+      ],
+      "status": "CONTROL_REQUIRED_OR_CONDITIONAL",
+      "necessity": "승인 당시 값과 실행값 일치. 원본 수정이 고정 값 변경으로 전파되지 않음. 전체 과거 레슨 버전 보존 강제 없음"
+    },
+    {
+      "id": "T05",
+      "name": "작업의 필요한 진행 사실",
+      "owner": "T2",
+      "lifetime": "CONDITIONAL",
+      "four_core": [],
+      "six_candidate": [
+        "works.phase/wait_reason/accepted_at/started_at/ended_at"
+      ],
+      "status": "CONTROL_REQUIRED_OR_CONDITIONAL",
+      "necessity": "재시작 및 사용자 현재 진행 제공. 집계·표시는 계산; 전 상태 enum 강제 없음"
+    },
+    {
+      "id": "T06",
+      "name": "실행 시도·claim·진입 근거",
+      "owner": "T2",
+      "lifetime": "CONDITIONAL",
+      "four_core": [],
+      "six_candidate": [
+        "works.attempts[attempt_ref]"
+      ],
+      "status": "CONTROL_REQUIRED_OR_CONDITIONAL",
+      "necessity": "진입 전 보호 확보 및 crash/늦은 효과의 정확 귀속. claim과 외부 실제 효과 구분"
+    },
+    {
+      "id": "T07",
+      "name": "겹치는 외부 효과 보호",
+      "owner": "T2",
+      "lifetime": "CONDITIONAL",
+      "four_core": [],
+      "six_candidate": [
+        "works.open_effects (canonical scope; identity-wide transaction gate)"
+      ],
+      "status": "CONTROL_REQUIRED_OR_CONDITIONAL",
+      "necessity": "서로 다른 work ID의 동일/겹치는 미해결 효과 차단. 역사적 동일 값으로 영구 차단 금지"
+    },
+    {
+      "id": "T08",
+      "name": "정규 관측·효과 근거",
+      "owner": "T3",
+      "lifetime": "CONDITIONAL",
+      "four_core": [
+        "accounts.external_connections/access_contexts or lessons.applied facts for standalone confirmed identity/fact, own normalized evidence only; no fake goal"
+      ],
+      "six_candidate": [
+        "works.observations[observation_ref] if goal/attempt evidence",
+        "accounts.external_connections/access_contexts or lessons.applied facts for standalone confirmed identity/fact, own normalized evidence only; no fake goal"
+      ],
+      "status": "CONTROL_REQUIRED_OR_CONDITIONAL",
+      "necessity": "외부 응답과 실제 효과 구별, 확인 판정 및 늦은 효과 확인. 원시 비밀/전체 DOM 미보존"
+    },
+    {
+      "id": "T09",
+      "name": "목표·개별 효과 판정",
+      "owner": "T3",
+      "lifetime": "CONDITIONAL",
+      "four_core": [],
+      "six_candidate": [
+        "works.goal_outcome/confirmed_effects/possible_effects/verdict_evidence/judged_at"
+      ],
+      "status": "CONTROL_REQUIRED_OR_CONDITIONAL",
+      "necessity": "확인된 선행/부분 효과와 목표 미도달 독립. 불명 효과 보호 및 재확인"
+    },
+    {
+      "id": "T10",
+      "name": "필요 내부 반영 결과",
+      "owner": "T3",
+      "lifetime": "CONDITIONAL",
+      "four_core": [],
+      "six_candidate": [
+        "works.reflection_status/reflection_detail"
+      ],
+      "status": "CONTROL_REQUIRED_OR_CONDITIONAL",
+      "necessity": "외부 확인 사실과 내부 반영 결과 구별. 필요 시 T3 확인 결과로 보존, 집계/전달 결과는 원천에서 계산 또는 사건 기록"
+    },
+    {
+      "id": "T11",
+      "name": "필요 운영 사건",
+      "owner": "T4",
+      "lifetime": "DURABLE_WHEN_REQUIRED",
+      "four_core": [
+        "operation_records"
+      ],
+      "six_candidate": [
+        "operation_records"
+      ],
+      "status": "PLACEMENT_CANDIDATE",
+      "necessity": "D06~08 실제 사건 근거. 사전 계정 미확정 사건 주체/범위 표현 미결. 로그는 제어 정본 아님"
+    },
+    {
+      "id": "T12",
+      "name": "운영 사건의 연결",
+      "owner": "T4",
+      "lifetime": "DURABLE_WHEN_REQUIRED",
+      "four_core": [
+        "operation_records.referenced_record_ids (typed meanings validated by owner)"
+      ],
+      "six_candidate": [
+        "operation_records.referenced_record_ids (typed meanings validated by owner)"
+      ],
+      "status": "PLACEMENT_CANDIDATE",
+      "necessity": "END와 START 등 정확 귀속/사후 확인. 별도 테이블 강제 아님, T11의 참조 표현 후보"
+    },
+    {
+      "id": "P01",
+      "name": "플랫폼 식별·지원 정보",
+      "owner": "P1",
+      "lifetime": "CONFIG_OR_DURABLE",
+      "four_core": [
+        "platforms"
+      ],
+      "six_candidate": [
+        "platforms"
+      ],
+      "status": "PLACEMENT_CANDIDATE",
+      "necessity": "지원 대상 카탈로그 및 정확 프로필 참조. 실제 가용·권한과 구분. PL02 충돌 미해결"
+    },
+    {
+      "id": "P02",
+      "name": "플랫폼별 규칙·프로필",
+      "owner": "P1",
+      "lifetime": "CONFIG_VERSIONED",
+      "four_core": [
+        "VERSIONED_CONFIG: rule/profile + digest"
+      ],
+      "six_candidate": [
+        "VERSIONED_CONFIG: rule/profile + digest"
+      ],
+      "status": "PLACEMENT_CANDIDATE",
+      "necessity": "적용값/완료 판정의 고정 근거. 설정 파일 또는 DB, 규칙 변경 사용자 기능 없음"
+    },
+    {
+      "id": "P03",
+      "name": "실행 정보 준비 후보",
+      "owner": "P2",
+      "lifetime": "EPHEMERAL_OR_CONDITIONAL",
+      "four_core": [
+        "TEMP_PREPARATION: until acceptance; frozen_input thereafter"
+      ],
+      "six_candidate": [
+        "TEMP_PREPARATION: until acceptance; frozen_input thereafter"
+      ],
+      "status": "PLACEMENT_CANDIDATE",
+      "necessity": "정확 검토/승인 결합. 수락 후 T04의 고정 입력이 정본; 후보 중복 보존 불필요"
+    },
+    {
+      "id": "P04",
+      "name": "외부 실행·조회 문맥",
+      "owner": "P3",
+      "lifetime": "EPHEMERAL",
+      "four_core": [
+        "ISOLATED_RUNTIME: raw execution/observation"
+      ],
+      "six_candidate": [
+        "ISOLATED_RUNTIME: raw execution/observation"
+      ],
+      "status": "PLACEMENT_CANDIDATE",
+      "necessity": "실제 실행과 관측. 필요한 정규 근거만 T08/T09로 전달. 민감 원문 영속 저장 금지"
+    },
+    {
+      "id": "P05",
+      "name": "실행 자원 참조·상태",
+      "owner": "P4",
+      "lifetime": "CONDITIONAL",
+      "four_core": [
+        "RUNTIME_REGISTRY: resource facts; necessary evidence referenced by access_contexts/works"
+      ],
+      "six_candidate": [
+        "RUNTIME_REGISTRY: resource facts; necessary evidence referenced by access_contexts/works"
+      ],
+      "status": "PLACEMENT_CANDIDATE",
+      "necessity": "실제 로컬/원격 자원 안전 및 정리 확인. 자원 실물의 상태는 런타임 권위"
+    },
+    {
+      "id": "P06",
+      "name": "격리 실행 자원 실물",
+      "owner": "P4",
+      "lifetime": "ISOLATED_RUNTIME_ONLY",
+      "four_core": [
+        "ISOLATED_RUNTIME: physical resources"
+      ],
+      "six_candidate": [
+        "ISOLATED_RUNTIME: physical resources"
+      ],
+      "status": "PLACEMENT_CANDIDATE",
+      "necessity": "승인 경로에 필요한 실제 런타임. 실행기 자체 및 비밀 일반 DB 저장 금지, 실제 폐기 별도"
+    },
+    {
+      "id": "F01",
+      "name": "의견 및 접수 근거",
+      "owner": "F",
+      "lifetime": "CONDITIONAL",
+      "four_core": [
+        "HOLD: feedback scope/retention undecided; no table added"
+      ],
+      "six_candidate": [
+        "HOLD: feedback scope/retention undecided; no table added"
+      ],
+      "status": "PLACEMENT_CANDIDATE",
+      "necessity": "Q39 조건부 지원에 한해 접수·결과 조회. 세부 수집/보존 정책 미결"
+    }
+  ],
+  "operations": [
+    {
+      "id": "W01",
+      "title": "요청 식별·해석",
+      "owner": "T0",
+      "read_owned": [],
+      "read_delegated": [],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "전달된 요청/결정/사건을 일시 해석. 필요 event는 W07 위임"
+    },
+    {
+      "id": "W02",
+      "title": "요청 주체·접근 범위 검증",
+      "owner": "I4",
+      "read_owned": [
+        {
+          "id": "A13",
+          "location": [
+            "accounts.authority_decisions[condition_ref].condition (persist only necessary)",
+            "TEMP_AUTH: undecided condition if not needed durably"
+          ]
+        },
+        {
+          "id": "A14",
+          "location": [
+            "accounts.authority_decisions[condition_ref].decision (immutable)",
+            "operation_records: necessary APPROVAL evidence only"
+          ]
+        },
+        {
+          "id": "A15",
+          "location": [
+            "accounts.authority_decisions[condition_ref].limitations/end_facts"
+          ]
+        }
+      ],
+      "read_delegated": [
+        {
+          "id": "A01",
+          "location": [
+            "accounts.identity_issuer/identity_subject/id"
+          ]
+        },
+        {
+          "id": "A02",
+          "location": [
+            "accounts.status/retired_at"
+          ]
+        },
+        {
+          "id": "A07",
+          "location": [
+            "TEMP_AUTH: service session"
+          ]
+        },
+        {
+          "id": "A08",
+          "location": [
+            "TEMP_AUTH: exact reauthentication proof"
+          ]
+        }
+      ],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "I1/I2의 정확 현재 주체/세션 확인 결과만. W02 자체 승인 생성 없음"
+    },
+    {
+      "id": "W03",
+      "title": "명령 중복·효과 충돌 판정",
+      "owner": "T1",
+      "read_owned": [
+        {
+          "id": "T01",
+          "location": [
+            "commands.owner or preaccount_ref/operation/request_key/request_semantics/status"
+          ]
+        },
+        {
+          "id": "T02",
+          "location": [
+            "commands.receipt/resolved_at/result_account_id"
+          ]
+        }
+      ],
+      "read_delegated": [
+        {
+          "id": "T03",
+          "location": [
+            "works.id/account_id/lesson_id/operation/target/external identity"
+          ]
+        },
+        {
+          "id": "T05",
+          "location": [
+            "works.phase/wait_reason/accepted_at/started_at/ended_at"
+          ]
+        },
+        {
+          "id": "T06",
+          "location": [
+            "works.attempts[attempt_ref]"
+          ]
+        },
+        {
+          "id": "T07",
+          "location": [
+            "works.open_effects (canonical scope; identity-wide transaction gate)"
+          ]
+        },
+        {
+          "id": "T08",
+          "location": [
+            "works.observations[observation_ref] if goal/attempt evidence",
+            "accounts.external_connections/access_contexts or lessons.applied facts for standalone confirmed identity/fact, own normalized evidence only; no fake goal"
+          ]
+        },
+        {
+          "id": "T09",
+          "location": [
+            "works.goal_outcome/confirmed_effects/possible_effects/verdict_evidence/judged_at"
+          ]
+        }
+      ],
+      "create": [
+        {
+          "id": "T01",
+          "location": [
+            "commands.owner or preaccount_ref/operation/request_key/request_semantics/status"
+          ]
+        }
+      ],
+      "update": [
+        {
+          "id": "T01",
+          "location": [
+            "commands.owner or preaccount_ref/operation/request_key/request_semantics/status"
+          ]
+        }
+      ],
+      "remove": [],
+      "note": "동일 명령·다른 의미·겹치는 효과 조회. 신규 내부 명령 예약 필요 시 아래 C/U 변형 예약은 해당 실제 명령의 변경 경로에서만; W50 E11은 read-only."
+    },
+    {
+      "id": "W04",
+      "title": "요청 수락 판단",
+      "owner": "T0",
+      "read_owned": [],
+      "read_delegated": [],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "조건별 결과를 입력으로 수락 판단. 정확 소유자 결과 재확인은 별도 동작"
+    },
+    {
+      "id": "W05",
+      "title": "작업 시작·진행 제어",
+      "owner": "T2",
+      "read_owned": [
+        {
+          "id": "T03",
+          "location": [
+            "works.id/account_id/lesson_id/operation/target/external identity"
+          ]
+        },
+        {
+          "id": "T04",
+          "location": [
+            "works.frozen_input/profile_ref/profile_sha256 (approval/material refs)"
+          ]
+        },
+        {
+          "id": "T05",
+          "location": [
+            "works.phase/wait_reason/accepted_at/started_at/ended_at"
+          ]
+        },
+        {
+          "id": "T06",
+          "location": [
+            "works.attempts[attempt_ref]"
+          ]
+        },
+        {
+          "id": "T07",
+          "location": [
+            "works.open_effects (canonical scope; identity-wide transaction gate)"
+          ]
+        }
+      ],
+      "read_delegated": [],
+      "create": [
+        {
+          "id": "T06",
+          "location": [
+            "works.attempts[attempt_ref]"
+          ]
+        },
+        {
+          "id": "T07",
+          "location": [
+            "works.open_effects (canonical scope; identity-wide transaction gate)"
+          ]
+        }
+      ],
+      "update": [
+        {
+          "id": "T05",
+          "location": [
+            "works.phase/wait_reason/accepted_at/started_at/ended_at"
+          ]
+        },
+        {
+          "id": "T06",
+          "location": [
+            "works.attempts[attempt_ref]"
+          ]
+        },
+        {
+          "id": "T07",
+          "location": [
+            "works.open_effects (canonical scope; identity-wide transaction gate)"
+          ]
+        }
+      ],
+      "remove": [],
+      "note": "실제 시작/claim/충돌 보호 필요 시. 효과 진입 전 원자 확보, 기존 정확 시도/보고 보존. 보호 해제는 충분한 근거에서만"
+    },
+    {
+      "id": "W06",
+      "title": "내부 동작 결과 확인",
+      "owner": "T0",
+      "read_owned": [],
+      "read_delegated": [],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "소유자 결과·확인 근거 입력을 평가. 정본 변경 없음"
+    },
+    {
+      "id": "W07",
+      "title": "필요 운영 사건 기록",
+      "owner": "T4",
+      "read_owned": [
+        {
+          "id": "T11",
+          "location": [
+            "operation_records"
+          ]
+        },
+        {
+          "id": "T12",
+          "location": [
+            "operation_records.referenced_record_ids (typed meanings validated by owner)"
+          ]
+        }
+      ],
+      "read_delegated": [],
+      "create": [
+        {
+          "id": "T11",
+          "location": [
+            "operation_records"
+          ]
+        },
+        {
+          "id": "T12",
+          "location": [
+            "operation_records.referenced_record_ids (typed meanings validated by owner)"
+          ]
+        }
+      ],
+      "update": [],
+      "remove": [],
+      "note": "필요 실제 사건만 추가. 과거 기록 값 수정 아님. 참조 의미/중복 식별 검증"
+    },
+    {
+      "id": "W08",
+      "title": "진행·결과 제공",
+      "owner": "T0",
+      "read_owned": [],
+      "read_delegated": [],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "허용된 결과 입력 및 조회 권한에 따라 전달. 기록 필요 시 W07 위임, 전달 자체가 업무 효과 아님"
+    },
+    {
+      "id": "W09",
+      "title": "Google 인증 결과 검증",
+      "owner": "I2",
+      "read_owned": [
+        {
+          "id": "A06",
+          "location": [
+            "TEMP_AUTH: Google attempt"
+          ]
+        }
+      ],
+      "read_delegated": [],
+      "create": [],
+      "update": [
+        {
+          "id": "A06",
+          "location": [
+            "TEMP_AUTH: Google attempt"
+          ]
+        }
+      ],
+      "remove": [],
+      "note": "정확 Google 시도 응답/검증 결과 갱신. 자체 계정 생성/세션 발급 아님"
+    },
+    {
+      "id": "W10",
+      "title": "Google 식별자·계정 대응 확인",
+      "owner": "I1",
+      "read_owned": [
+        {
+          "id": "A01",
+          "location": [
+            "accounts.identity_issuer/identity_subject/id"
+          ]
+        },
+        {
+          "id": "A02",
+          "location": [
+            "accounts.status/retired_at"
+          ]
+        }
+      ],
+      "read_delegated": [],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "검증된 issuer/subject 유일 대응 및 활성/미등록/이용 불가 확인"
+    },
+    {
+      "id": "W11",
+      "title": "최초 이용 결정 확인·수락",
+      "owner": "I1",
+      "read_owned": [
+        {
+          "id": "A05",
+          "location": [
+            "accounts.onboarding_condition_ref/onboarding_record_id",
+            "operation_records"
+          ]
+        }
+      ],
+      "read_delegated": [],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "최초 이용 조건과 실제 결정 평가. 미등록 문맥은 현재 적용 조건과 전달 결정 입력; 필요 W07 기록 위임, 자체 영속 쓰기 없음"
+    },
+    {
+      "id": "W12",
+      "title": "서비스 계정 생성",
+      "owner": "I1",
+      "read_owned": [
+        {
+          "id": "A01",
+          "location": [
+            "accounts.identity_issuer/identity_subject/id"
+          ]
+        },
+        {
+          "id": "A02",
+          "location": [
+            "accounts.status/retired_at"
+          ]
+        },
+        {
+          "id": "A03",
+          "location": [
+            "accounts.settings"
+          ]
+        },
+        {
+          "id": "A05",
+          "location": [
+            "accounts.onboarding_condition_ref/onboarding_record_id",
+            "operation_records"
+          ]
+        }
+      ],
+      "read_delegated": [],
+      "create": [
+        {
+          "id": "A01",
+          "location": [
+            "accounts.identity_issuer/identity_subject/id"
+          ]
+        },
+        {
+          "id": "A02",
+          "location": [
+            "accounts.status/retired_at"
+          ]
+        },
+        {
+          "id": "A03",
+          "location": [
+            "accounts.settings"
+          ]
+        },
+        {
+          "id": "A05",
+          "location": [
+            "accounts.onboarding_condition_ref/onboarding_record_id",
+            "operation_records"
+          ]
+        }
+      ],
+      "update": [],
+      "remove": [],
+      "note": "정확 미등록/이용 조건 충족 시 계정 및 필요한 초기 상태/설정/자격 근거 참조 생성. 해당 설정/조건이 있을 때만; 필요한 receipt 연계"
+    },
+    {
+      "id": "W13",
+      "title": "서비스 세션 발급·확인",
+      "owner": "I2",
+      "read_owned": [
+        {
+          "id": "A06",
+          "location": [
+            "TEMP_AUTH: Google attempt"
+          ]
+        },
+        {
+          "id": "A07",
+          "location": [
+            "TEMP_AUTH: service session"
+          ]
+        }
+      ],
+      "read_delegated": [
+        {
+          "id": "A01",
+          "location": [
+            "accounts.identity_issuer/identity_subject/id"
+          ]
+        },
+        {
+          "id": "A02",
+          "location": [
+            "accounts.status/retired_at"
+          ]
+        },
+        {
+          "id": "A05",
+          "location": [
+            "accounts.onboarding_condition_ref/onboarding_record_id",
+            "operation_records"
+          ]
+        }
+      ],
+      "create": [
+        {
+          "id": "A07",
+          "location": [
+            "TEMP_AUTH: service session"
+          ]
+        }
+      ],
+      "update": [],
+      "remove": [],
+      "note": "정확 검증 주체와 활성 계정 확인 후 자체 세션 발급. 기존 세션 변경 정책 미결"
+    },
+    {
+      "id": "W14",
+      "title": "Google 재인증 주체 대조",
+      "owner": "I2",
+      "read_owned": [
+        {
+          "id": "A06",
+          "location": [
+            "TEMP_AUTH: Google attempt"
+          ]
+        },
+        {
+          "id": "A07",
+          "location": [
+            "TEMP_AUTH: service session"
+          ]
+        },
+        {
+          "id": "A08",
+          "location": [
+            "TEMP_AUTH: exact reauthentication proof"
+          ]
+        }
+      ],
+      "read_delegated": [
+        {
+          "id": "A01",
+          "location": [
+            "accounts.identity_issuer/identity_subject/id"
+          ]
+        },
+        {
+          "id": "A02",
+          "location": [
+            "accounts.status/retired_at"
+          ]
+        }
+      ],
+      "create": [
+        {
+          "id": "A08",
+          "location": [
+            "TEMP_AUTH: exact reauthentication proof"
+          ]
+        }
+      ],
+      "update": [
+        {
+          "id": "A08",
+          "location": [
+            "TEMP_AUTH: exact reauthentication proof"
+          ]
+        }
+      ],
+      "remove": [],
+      "note": "동일 주체/목적에 한해 재인증 근거 생성 또는 갱신. 세션 주체 전환 금지"
+    },
+    {
+      "id": "W15",
+      "title": "서비스 로그아웃",
+      "owner": "I2",
+      "read_owned": [
+        {
+          "id": "A07",
+          "location": [
+            "TEMP_AUTH: service session"
+          ]
+        },
+        {
+          "id": "A08",
+          "location": [
+            "TEMP_AUTH: exact reauthentication proof"
+          ]
+        }
+      ],
+      "read_delegated": [],
+      "create": [],
+      "update": [
+        {
+          "id": "A07",
+          "location": [
+            "TEMP_AUTH: service session"
+          ]
+        },
+        {
+          "id": "A08",
+          "location": [
+            "TEMP_AUTH: exact reauthentication proof"
+          ]
+        }
+      ],
+      "remove": [],
+      "note": "정확 자체 세션 및 관련 유효성 종료; 물리 비밀 폐기/외부 접근 종료 별도"
+    },
+    {
+      "id": "W16",
+      "title": "계정·설정·연결 조회",
+      "owner": "I1",
+      "read_owned": [
+        {
+          "id": "A01",
+          "location": [
+            "accounts.identity_issuer/identity_subject/id"
+          ]
+        },
+        {
+          "id": "A02",
+          "location": [
+            "accounts.status/retired_at"
+          ]
+        },
+        {
+          "id": "A03",
+          "location": [
+            "accounts.settings"
+          ]
+        },
+        {
+          "id": "A04",
+          "location": [
+            "accounts.external_connections[connection_ref]"
+          ]
+        }
+      ],
+      "read_delegated": [],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "본인 정확 계정·선택 설정/연결 조회. 빈/부분/불명 구분"
+    },
+    {
+      "id": "W17",
+      "title": "계정 설정 저장",
+      "owner": "I1",
+      "read_owned": [
+        {
+          "id": "A02",
+          "location": [
+            "accounts.status/retired_at"
+          ]
+        },
+        {
+          "id": "A03",
+          "location": [
+            "accounts.settings"
+          ]
+        }
+      ],
+      "read_delegated": [],
+      "create": [
+        {
+          "id": "A03",
+          "location": [
+            "accounts.settings"
+          ]
+        }
+      ],
+      "update": [
+        {
+          "id": "A03",
+          "location": [
+            "accounts.settings"
+          ]
+        }
+      ],
+      "remove": [],
+      "note": "정확 지정 설정의 최초 값 또는 갱신. 권한·기준·허용 키/값. 명시 제거 표현은 구체 설정 정책에서 검증"
+    },
+    {
+      "id": "W18",
+      "title": "외부 계정 연결",
+      "owner": "I1",
+      "read_owned": [
+        {
+          "id": "A01",
+          "location": [
+            "accounts.identity_issuer/identity_subject/id"
+          ]
+        },
+        {
+          "id": "A02",
+          "location": [
+            "accounts.status/retired_at"
+          ]
+        },
+        {
+          "id": "A04",
+          "location": [
+            "accounts.external_connections[connection_ref]"
+          ]
+        }
+      ],
+      "read_delegated": [
+        {
+          "id": "A09",
+          "location": [
+            "accounts.access_contexts[access_ref].verification (only required normalized facts)",
+            "TEMP_AUTH: attempts"
+          ]
+        },
+        {
+          "id": "A10",
+          "location": [
+            "accounts.access_contexts[access_ref]"
+          ]
+        }
+      ],
+      "create": [
+        {
+          "id": "A04",
+          "location": [
+            "accounts.external_connections[connection_ref]"
+          ]
+        }
+      ],
+      "update": [
+        {
+          "id": "A04",
+          "location": [
+            "accounts.external_connections[connection_ref]"
+          ]
+        }
+      ],
+      "remove": [],
+      "note": "검증된 정확 외부 계정 관계 생성/기존 허용 관계 갱신; 자동 교체/과거 관계 재사용 미확정"
+    },
+    {
+      "id": "W19",
+      "title": "종료 영향·경합 판정",
+      "owner": "T0",
+      "read_owned": [],
+      "read_delegated": [
+        {
+          "id": "A02",
+          "location": [
+            "accounts.status/retired_at"
+          ]
+        },
+        {
+          "id": "A04",
+          "location": [
+            "accounts.external_connections[connection_ref]"
+          ]
+        },
+        {
+          "id": "A10",
+          "location": [
+            "accounts.access_contexts[access_ref]"
+          ]
+        },
+        {
+          "id": "A11",
+          "location": [
+            "accounts.access_contexts[access_ref].lifecycle_facts (approved preservation/transfer/cleanup only)"
+          ]
+        },
+        {
+          "id": "A15",
+          "location": [
+            "accounts.authority_decisions[condition_ref].limitations/end_facts"
+          ]
+        },
+        {
+          "id": "L01",
+          "location": [
+            "lessons.id/account_id/status/retired_at"
+          ]
+        },
+        {
+          "id": "L02",
+          "location": [
+            "lessons.draft_content/draft_token/draft_base_latest_token"
+          ]
+        },
+        {
+          "id": "L03",
+          "location": [
+            "lessons.latest_content/latest_token"
+          ]
+        },
+        {
+          "id": "L04",
+          "location": [
+            "lessons.materials[material_id]",
+            "OBJECT_STORE: immutable blob"
+          ]
+        },
+        {
+          "id": "L05",
+          "location": [
+            "lessons.draft_content.material_refs",
+            "lessons.latest_content.material_refs"
+          ]
+        },
+        {
+          "id": "L06",
+          "location": [
+            "lessons.applied[binding_ref].relation"
+          ]
+        },
+        {
+          "id": "L07",
+          "location": [
+            "lessons.applied[binding_ref].facts"
+          ]
+        },
+        {
+          "id": "T03",
+          "location": [
+            "works.id/account_id/lesson_id/operation/target/external identity"
+          ]
+        },
+        {
+          "id": "T05",
+          "location": [
+            "works.phase/wait_reason/accepted_at/started_at/ended_at"
+          ]
+        },
+        {
+          "id": "T06",
+          "location": [
+            "works.attempts[attempt_ref]"
+          ]
+        },
+        {
+          "id": "T07",
+          "location": [
+            "works.open_effects (canonical scope; identity-wide transaction gate)"
+          ]
+        },
+        {
+          "id": "T08",
+          "location": [
+            "works.observations[observation_ref] if goal/attempt evidence",
+            "accounts.external_connections/access_contexts or lessons.applied facts for standalone confirmed identity/fact, own normalized evidence only; no fake goal"
+          ]
+        },
+        {
+          "id": "T09",
+          "location": [
+            "works.goal_outcome/confirmed_effects/possible_effects/verdict_evidence/judged_at"
+          ]
+        },
+        {
+          "id": "P05",
+          "location": [
+            "RUNTIME_REGISTRY: resource facts; necessary evidence referenced by access_contexts/works"
+          ]
+        }
+      ],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "영향/경합/보호 참조를 각 소유자에서 필요한 범위로 확인; 종료·파기 승인 아님"
+    },
+    {
+      "id": "W20",
+      "title": "외부 계정 연결 해제",
+      "owner": "I1",
+      "read_owned": [
+        {
+          "id": "A02",
+          "location": [
+            "accounts.status/retired_at"
+          ]
+        },
+        {
+          "id": "A04",
+          "location": [
+            "accounts.external_connections[connection_ref]"
+          ]
+        }
+      ],
+      "read_delegated": [
+        {
+          "id": "A10",
+          "location": [
+            "accounts.access_contexts[access_ref]"
+          ]
+        },
+        {
+          "id": "A11",
+          "location": [
+            "accounts.access_contexts[access_ref].lifecycle_facts (approved preservation/transfer/cleanup only)"
+          ]
+        },
+        {
+          "id": "T06",
+          "location": [
+            "works.attempts[attempt_ref]"
+          ]
+        },
+        {
+          "id": "T07",
+          "location": [
+            "works.open_effects (canonical scope; identity-wide transaction gate)"
+          ]
+        },
+        {
+          "id": "T09",
+          "location": [
+            "works.goal_outcome/confirmed_effects/possible_effects/verdict_evidence/judged_at"
+          ]
+        }
+      ],
+      "create": [],
+      "update": [
+        {
+          "id": "A04",
+          "location": [
+            "accounts.external_connections[connection_ref]"
+          ]
+        }
+      ],
+      "remove": [],
+      "note": "정확 관리 연결 논리 해제. 실제 접근 차단/정리는 해당 소유자, 외부 객체 삭제 아님"
+    },
+    {
+      "id": "W21",
+      "title": "서비스 계정 이용 종료",
+      "owner": "I1",
+      "read_owned": [
+        {
+          "id": "A01",
+          "location": [
+            "accounts.identity_issuer/identity_subject/id"
+          ]
+        },
+        {
+          "id": "A02",
+          "location": [
+            "accounts.status/retired_at"
+          ]
+        }
+      ],
+      "read_delegated": [
+        {
+          "id": "A07",
+          "location": [
+            "TEMP_AUTH: service session"
+          ]
+        },
+        {
+          "id": "A08",
+          "location": [
+            "TEMP_AUTH: exact reauthentication proof"
+          ]
+        },
+        {
+          "id": "A10",
+          "location": [
+            "accounts.access_contexts[access_ref]"
+          ]
+        },
+        {
+          "id": "A11",
+          "location": [
+            "accounts.access_contexts[access_ref].lifecycle_facts (approved preservation/transfer/cleanup only)"
+          ]
+        },
+        {
+          "id": "L01",
+          "location": [
+            "lessons.id/account_id/status/retired_at"
+          ]
+        },
+        {
+          "id": "T06",
+          "location": [
+            "works.attempts[attempt_ref]"
+          ]
+        },
+        {
+          "id": "T07",
+          "location": [
+            "works.open_effects (canonical scope; identity-wide transaction gate)"
+          ]
+        },
+        {
+          "id": "T09",
+          "location": [
+            "works.goal_outcome/confirmed_effects/possible_effects/verdict_evidence/judged_at"
+          ]
+        }
+      ],
+      "create": [],
+      "update": [
+        {
+          "id": "A02",
+          "location": [
+            "accounts.status/retired_at"
+          ]
+        }
+      ],
+      "remove": [],
+      "note": "계정 논리 이용 종료. 물리 파기 및 별도 관계/접근 상태 변경 위임, 무관 외부 객체 유지"
+    },
+    {
+      "id": "W22",
+      "title": "레슨 내용·자료·저장 기준 검증",
+      "owner": "L1",
+      "read_owned": [
+        {
+          "id": "L01",
+          "location": [
+            "lessons.id/account_id/status/retired_at"
+          ]
+        },
+        {
+          "id": "L02",
+          "location": [
+            "lessons.draft_content/draft_token/draft_base_latest_token"
+          ]
+        },
+        {
+          "id": "L03",
+          "location": [
+            "lessons.latest_content/latest_token"
+          ]
+        },
+        {
+          "id": "L04",
+          "location": [
+            "lessons.materials[material_id]",
+            "OBJECT_STORE: immutable blob"
+          ]
+        },
+        {
+          "id": "L05",
+          "location": [
+            "lessons.draft_content.material_refs",
+            "lessons.latest_content.material_refs"
+          ]
+        }
+      ],
+      "read_delegated": [],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "신규/기존 저장본별 현재 기준·자료 참조·권리/내용 확인. 후보만 반환"
+    },
+    {
+      "id": "W23",
+      "title": "지정 레슨 저장본 저장",
+      "owner": "L1",
+      "read_owned": [
+        {
+          "id": "L01",
+          "location": [
+            "lessons.id/account_id/status/retired_at"
+          ]
+        },
+        {
+          "id": "L02",
+          "location": [
+            "lessons.draft_content/draft_token/draft_base_latest_token"
+          ]
+        },
+        {
+          "id": "L03",
+          "location": [
+            "lessons.latest_content/latest_token"
+          ]
+        },
+        {
+          "id": "L04",
+          "location": [
+            "lessons.materials[material_id]",
+            "OBJECT_STORE: immutable blob"
+          ]
+        },
+        {
+          "id": "L05",
+          "location": [
+            "lessons.draft_content.material_refs",
+            "lessons.latest_content.material_refs"
+          ]
+        }
+      ],
+      "read_delegated": [],
+      "create": [
+        {
+          "id": "L01",
+          "location": [
+            "lessons.id/account_id/status/retired_at"
+          ]
+        },
+        {
+          "id": "L02",
+          "location": [
+            "lessons.draft_content/draft_token/draft_base_latest_token"
+          ]
+        },
+        {
+          "id": "L03",
+          "location": [
+            "lessons.latest_content/latest_token"
+          ]
+        },
+        {
+          "id": "L04",
+          "location": [
+            "lessons.materials[material_id]",
+            "OBJECT_STORE: immutable blob"
+          ]
+        },
+        {
+          "id": "L05",
+          "location": [
+            "lessons.draft_content.material_refs",
+            "lessons.latest_content.material_refs"
+          ]
+        }
+      ],
+      "update": [
+        {
+          "id": "L02",
+          "location": [
+            "lessons.draft_content/draft_token/draft_base_latest_token"
+          ]
+        },
+        {
+          "id": "L03",
+          "location": [
+            "lessons.latest_content/latest_token"
+          ]
+        },
+        {
+          "id": "L05",
+          "location": [
+            "lessons.draft_content.material_refs",
+            "lessons.latest_content.material_refs"
+          ]
+        }
+      ],
+      "remove": [
+        {
+          "id": "L05",
+          "location": [
+            "lessons.draft_content.material_refs",
+            "lessons.latest_content.material_refs"
+          ]
+        }
+      ],
+      "note": "신규 레슨 식별 필요 시 L01 생성. 요청된 DRAFT 또는 LATEST 하나만 C/U, 타 본 보존. 자료 참조의 정확 추가/교체/명시 제거(관계 D). 자료 업로드/권리 취득 별도 소유자 하위 계약 미정. receipt 원자 확정 필요"
+    },
+    {
+      "id": "W24",
+      "title": "레슨 목록·저장본 조회",
+      "owner": "L1",
+      "read_owned": [
+        {
+          "id": "L01",
+          "location": [
+            "lessons.id/account_id/status/retired_at"
+          ]
+        },
+        {
+          "id": "L02",
+          "location": [
+            "lessons.draft_content/draft_token/draft_base_latest_token"
+          ]
+        },
+        {
+          "id": "L03",
+          "location": [
+            "lessons.latest_content/latest_token"
+          ]
+        },
+        {
+          "id": "L04",
+          "location": [
+            "lessons.materials[material_id]",
+            "OBJECT_STORE: immutable blob"
+          ]
+        },
+        {
+          "id": "L05",
+          "location": [
+            "lessons.draft_content.material_refs",
+            "lessons.latest_content.material_refs"
+          ]
+        }
+      ],
+      "read_delegated": [
+        {
+          "id": "L06",
+          "location": [
+            "lessons.applied[binding_ref].relation"
+          ]
+        },
+        {
+          "id": "L07",
+          "location": [
+            "lessons.applied[binding_ref].facts"
+          ]
+        }
+      ],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "허용 레슨 목록/정확 저장본 조회. APPLIED는 L2의 공개 확인 관계/사실 결과"
+    },
+    {
+      "id": "W25",
+      "title": "외부 대상·권리·중복 확인",
+      "owner": "P3",
+      "read_owned": [
+        {
+          "id": "P04",
+          "location": [
+            "ISOLATED_RUNTIME: raw execution/observation"
+          ]
+        }
+      ],
+      "read_delegated": [
+        {
+          "id": "P01",
+          "location": [
+            "platforms"
+          ]
+        },
+        {
+          "id": "P02",
+          "location": [
+            "VERSIONED_CONFIG: rule/profile + digest"
+          ]
+        },
+        {
+          "id": "A04",
+          "location": [
+            "accounts.external_connections[connection_ref]"
+          ]
+        },
+        {
+          "id": "A10",
+          "location": [
+            "accounts.access_contexts[access_ref]"
+          ]
+        },
+        {
+          "id": "L06",
+          "location": [
+            "lessons.applied[binding_ref].relation"
+          ]
+        },
+        {
+          "id": "T07",
+          "location": [
+            "works.open_effects (canonical scope; identity-wide transaction gate)"
+          ]
+        }
+      ],
+      "create": [
+        {
+          "id": "P04",
+          "location": [
+            "ISOLATED_RUNTIME: raw execution/observation"
+          ]
+        }
+      ],
+      "update": [
+        {
+          "id": "P04",
+          "location": [
+            "ISOLATED_RUNTIME: raw execution/observation"
+          ]
+        }
+      ],
+      "remove": [],
+      "note": "정확 외부 대상/생성 문맥 및 권리·충돌 근거. 실제 외부 읽기는 보호 조회 계약 필요"
+    },
+    {
+      "id": "W26",
+      "title": "레슨·외부 등록물 연결",
+      "owner": "L2",
+      "read_owned": [
+        {
+          "id": "L06",
+          "location": [
+            "lessons.applied[binding_ref].relation"
+          ]
+        },
+        {
+          "id": "L07",
+          "location": [
+            "lessons.applied[binding_ref].facts"
+          ]
+        }
+      ],
+      "read_delegated": [
+        {
+          "id": "L01",
+          "location": [
+            "lessons.id/account_id/status/retired_at"
+          ]
+        },
+        {
+          "id": "A04",
+          "location": [
+            "accounts.external_connections[connection_ref]"
+          ]
+        },
+        {
+          "id": "T08",
+          "location": [
+            "works.observations[observation_ref] if goal/attempt evidence",
+            "accounts.external_connections/access_contexts or lessons.applied facts for standalone confirmed identity/fact, own normalized evidence only; no fake goal"
+          ]
+        },
+        {
+          "id": "T09",
+          "location": [
+            "works.goal_outcome/confirmed_effects/possible_effects/verdict_evidence/judged_at"
+          ]
+        }
+      ],
+      "create": [
+        {
+          "id": "L06",
+          "location": [
+            "lessons.applied[binding_ref].relation"
+          ]
+        }
+      ],
+      "update": [
+        {
+          "id": "L06",
+          "location": [
+            "lessons.applied[binding_ref].relation"
+          ]
+        }
+      ],
+      "remove": [],
+      "note": "검증된 정확 관계만 생성/허용 상태 변경. 최초 등록 W26+W46 합성. identity-only APPLIED 관계 표현은 L06에서 도출, 확인 content 임의 생성 없음"
+    },
+    {
+      "id": "W27",
+      "title": "레슨·외부 등록물 연결 해제",
+      "owner": "L2",
+      "read_owned": [
+        {
+          "id": "L06",
+          "location": [
+            "lessons.applied[binding_ref].relation"
+          ]
+        },
+        {
+          "id": "L07",
+          "location": [
+            "lessons.applied[binding_ref].facts"
+          ]
+        }
+      ],
+      "read_delegated": [
+        {
+          "id": "L01",
+          "location": [
+            "lessons.id/account_id/status/retired_at"
+          ]
+        },
+        {
+          "id": "T06",
+          "location": [
+            "works.attempts[attempt_ref]"
+          ]
+        },
+        {
+          "id": "T07",
+          "location": [
+            "works.open_effects (canonical scope; identity-wide transaction gate)"
+          ]
+        },
+        {
+          "id": "T09",
+          "location": [
+            "works.goal_outcome/confirmed_effects/possible_effects/verdict_evidence/judged_at"
+          ]
+        }
+      ],
+      "create": [],
+      "update": [
+        {
+          "id": "L06",
+          "location": [
+            "lessons.applied[binding_ref].relation"
+          ]
+        }
+      ],
+      "remove": [],
+      "note": "정확 관계 논리 해제 및 수명 보존. 반영 표현/실제 파기 정책 별도, 외부 삭제 아님"
+    },
+    {
+      "id": "W28",
+      "title": "편집본 삭제·레슨 이용 종료",
+      "owner": "L1",
+      "read_owned": [
+        {
+          "id": "L01",
+          "location": [
+            "lessons.id/account_id/status/retired_at"
+          ]
+        },
+        {
+          "id": "L02",
+          "location": [
+            "lessons.draft_content/draft_token/draft_base_latest_token"
+          ]
+        },
+        {
+          "id": "L03",
+          "location": [
+            "lessons.latest_content/latest_token"
+          ]
+        },
+        {
+          "id": "L04",
+          "location": [
+            "lessons.materials[material_id]",
+            "OBJECT_STORE: immutable blob"
+          ]
+        },
+        {
+          "id": "L05",
+          "location": [
+            "lessons.draft_content.material_refs",
+            "lessons.latest_content.material_refs"
+          ]
+        }
+      ],
+      "read_delegated": [
+        {
+          "id": "L06",
+          "location": [
+            "lessons.applied[binding_ref].relation"
+          ]
+        },
+        {
+          "id": "T06",
+          "location": [
+            "works.attempts[attempt_ref]"
+          ]
+        },
+        {
+          "id": "T07",
+          "location": [
+            "works.open_effects (canonical scope; identity-wide transaction gate)"
+          ]
+        },
+        {
+          "id": "T09",
+          "location": [
+            "works.goal_outcome/confirmed_effects/possible_effects/verdict_evidence/judged_at"
+          ]
+        }
+      ],
+      "create": [],
+      "update": [
+        {
+          "id": "L01",
+          "location": [
+            "lessons.id/account_id/status/retired_at"
+          ]
+        }
+      ],
+      "remove": [
+        {
+          "id": "L02",
+          "location": [
+            "lessons.draft_content/draft_token/draft_base_latest_token"
+          ]
+        },
+        {
+          "id": "L05",
+          "location": [
+            "lessons.draft_content.material_refs",
+            "lessons.latest_content.material_refs"
+          ]
+        }
+      ],
+      "note": "DRAFT 제거 시 해당 본 및 해당 본 자료 관계만 논리 제거; 레슨 삭제는 L01 논리 이용 종료. 두 변형 구별, 최신/반영/보호 자료 무단 파기 없음"
+    },
+    {
+      "id": "W29",
+      "title": "레슨 정보 가져오기",
+      "owner": "L3",
+      "read_owned": [],
+      "read_delegated": [
+        {
+          "id": "L01",
+          "location": [
+            "lessons.id/account_id/status/retired_at"
+          ]
+        },
+        {
+          "id": "L02",
+          "location": [
+            "lessons.draft_content/draft_token/draft_base_latest_token"
+          ]
+        },
+        {
+          "id": "L03",
+          "location": [
+            "lessons.latest_content/latest_token"
+          ]
+        },
+        {
+          "id": "L04",
+          "location": [
+            "lessons.materials[material_id]",
+            "OBJECT_STORE: immutable blob"
+          ]
+        },
+        {
+          "id": "L05",
+          "location": [
+            "lessons.draft_content.material_refs",
+            "lessons.latest_content.material_refs"
+          ]
+        },
+        {
+          "id": "L06",
+          "location": [
+            "lessons.applied[binding_ref].relation"
+          ]
+        },
+        {
+          "id": "L07",
+          "location": [
+            "lessons.applied[binding_ref].facts"
+          ]
+        },
+        {
+          "id": "P04",
+          "location": [
+            "ISOLATED_RUNTIME: raw execution/observation"
+          ]
+        }
+      ],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "선택 출처에서 허용 범위 조회(W24/W42 등), 일시 가져오기 후보. 원본/기존 본 직접 변경 없음"
+    },
+    {
+      "id": "W30",
+      "title": "인증·실행 경로 판정",
+      "owner": "P4",
+      "read_owned": [
+        {
+          "id": "P05",
+          "location": [
+            "RUNTIME_REGISTRY: resource facts; necessary evidence referenced by access_contexts/works"
+          ]
+        }
+      ],
+      "read_delegated": [
+        {
+          "id": "P01",
+          "location": [
+            "platforms"
+          ]
+        },
+        {
+          "id": "P02",
+          "location": [
+            "VERSIONED_CONFIG: rule/profile + digest"
+          ]
+        },
+        {
+          "id": "A10",
+          "location": [
+            "accounts.access_contexts[access_ref]"
+          ]
+        },
+        {
+          "id": "A11",
+          "location": [
+            "accounts.access_contexts[access_ref].lifecycle_facts (approved preservation/transfer/cleanup only)"
+          ]
+        },
+        {
+          "id": "A13",
+          "location": [
+            "accounts.authority_decisions[condition_ref].condition (persist only necessary)",
+            "TEMP_AUTH: undecided condition if not needed durably"
+          ]
+        },
+        {
+          "id": "A14",
+          "location": [
+            "accounts.authority_decisions[condition_ref].decision (immutable)",
+            "operation_records: necessary APPROVAL evidence only"
+          ]
+        },
+        {
+          "id": "A15",
+          "location": [
+            "accounts.authority_decisions[condition_ref].limitations/end_facts"
+          ]
+        }
+      ],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "실행 경로 후보 판단; 실제 자원 변경 없음. 신규 경로 HOLD"
+    },
+    {
+      "id": "W31",
+      "title": "외부 직접 인증 안내·검증",
+      "owner": "I3",
+      "read_owned": [
+        {
+          "id": "A09",
+          "location": [
+            "accounts.access_contexts[access_ref].verification (only required normalized facts)",
+            "TEMP_AUTH: attempts"
+          ]
+        },
+        {
+          "id": "A10",
+          "location": [
+            "accounts.access_contexts[access_ref]"
+          ]
+        },
+        {
+          "id": "A12",
+          "location": [
+            "ISOLATED_RUNTIME: secret/session material"
+          ]
+        }
+      ],
+      "read_delegated": [
+        {
+          "id": "A04",
+          "location": [
+            "accounts.external_connections[connection_ref]"
+          ]
+        },
+        {
+          "id": "P05",
+          "location": [
+            "RUNTIME_REGISTRY: resource facts; necessary evidence referenced by access_contexts/works"
+          ]
+        }
+      ],
+      "create": [
+        {
+          "id": "A09",
+          "location": [
+            "accounts.access_contexts[access_ref].verification (only required normalized facts)",
+            "TEMP_AUTH: attempts"
+          ]
+        },
+        {
+          "id": "A12",
+          "location": [
+            "ISOLATED_RUNTIME: secret/session material"
+          ]
+        }
+      ],
+      "update": [
+        {
+          "id": "A09",
+          "location": [
+            "accounts.access_contexts[access_ref].verification (only required normalized facts)",
+            "TEMP_AUTH: attempts"
+          ]
+        },
+        {
+          "id": "A12",
+          "location": [
+            "ISOLATED_RUNTIME: secret/session material"
+          ]
+        }
+      ],
+      "remove": [],
+      "note": "실제 사용자 직접 인증 및 정확 계정 관측. A12는 격리 환경의 실제 인증 생성/갱신(일반 DB 아님); 비밀 수집 금지"
+    },
+    {
+      "id": "W32",
+      "title": "격리된 외부 접근 확보",
+      "owner": "I3",
+      "read_owned": [
+        {
+          "id": "A09",
+          "location": [
+            "accounts.access_contexts[access_ref].verification (only required normalized facts)",
+            "TEMP_AUTH: attempts"
+          ]
+        },
+        {
+          "id": "A10",
+          "location": [
+            "accounts.access_contexts[access_ref]"
+          ]
+        },
+        {
+          "id": "A11",
+          "location": [
+            "accounts.access_contexts[access_ref].lifecycle_facts (approved preservation/transfer/cleanup only)"
+          ]
+        },
+        {
+          "id": "A12",
+          "location": [
+            "ISOLATED_RUNTIME: secret/session material"
+          ]
+        }
+      ],
+      "read_delegated": [
+        {
+          "id": "A04",
+          "location": [
+            "accounts.external_connections[connection_ref]"
+          ]
+        },
+        {
+          "id": "A13",
+          "location": [
+            "accounts.authority_decisions[condition_ref].condition (persist only necessary)",
+            "TEMP_AUTH: undecided condition if not needed durably"
+          ]
+        },
+        {
+          "id": "A14",
+          "location": [
+            "accounts.authority_decisions[condition_ref].decision (immutable)",
+            "operation_records: necessary APPROVAL evidence only"
+          ]
+        },
+        {
+          "id": "A15",
+          "location": [
+            "accounts.authority_decisions[condition_ref].limitations/end_facts"
+          ]
+        },
+        {
+          "id": "P05",
+          "location": [
+            "RUNTIME_REGISTRY: resource facts; necessary evidence referenced by access_contexts/works"
+          ]
+        }
+      ],
+      "create": [
+        {
+          "id": "A10",
+          "location": [
+            "accounts.access_contexts[access_ref]"
+          ]
+        }
+      ],
+      "update": [
+        {
+          "id": "A10",
+          "location": [
+            "accounts.access_contexts[access_ref]"
+          ]
+        }
+      ],
+      "remove": [],
+      "note": "정확 제한 접근 생성/유효 상태 확인. 실제 자원 확보는 RC01; 필요 사용자 인증/권한 별도"
+    },
+    {
+      "id": "W33",
+      "title": "권한 조건 구성·제시",
+      "owner": "I4",
+      "read_owned": [
+        {
+          "id": "A13",
+          "location": [
+            "accounts.authority_decisions[condition_ref].condition (persist only necessary)",
+            "TEMP_AUTH: undecided condition if not needed durably"
+          ]
+        },
+        {
+          "id": "A14",
+          "location": [
+            "accounts.authority_decisions[condition_ref].decision (immutable)",
+            "operation_records: necessary APPROVAL evidence only"
+          ]
+        },
+        {
+          "id": "A15",
+          "location": [
+            "accounts.authority_decisions[condition_ref].limitations/end_facts"
+          ]
+        }
+      ],
+      "read_delegated": [
+        {
+          "id": "P03",
+          "location": [
+            "TEMP_PREPARATION: until acceptance; frozen_input thereafter"
+          ]
+        }
+      ],
+      "create": [
+        {
+          "id": "A13",
+          "location": [
+            "accounts.authority_decisions[condition_ref].condition (persist only necessary)",
+            "TEMP_AUTH: undecided condition if not needed durably"
+          ]
+        }
+      ],
+      "update": [],
+      "remove": [],
+      "note": "정확 제시 조건 생성. 조건 변경 시 새 조건; 과거 결정 변경 아님"
+    },
+    {
+      "id": "W34",
+      "title": "사용자 권한 결정 검증·수락",
+      "owner": "I4",
+      "read_owned": [
+        {
+          "id": "A13",
+          "location": [
+            "accounts.authority_decisions[condition_ref].condition (persist only necessary)",
+            "TEMP_AUTH: undecided condition if not needed durably"
+          ]
+        },
+        {
+          "id": "A14",
+          "location": [
+            "accounts.authority_decisions[condition_ref].decision (immutable)",
+            "operation_records: necessary APPROVAL evidence only"
+          ]
+        },
+        {
+          "id": "A15",
+          "location": [
+            "accounts.authority_decisions[condition_ref].limitations/end_facts"
+          ]
+        }
+      ],
+      "read_delegated": [],
+      "create": [
+        {
+          "id": "A14",
+          "location": [
+            "accounts.authority_decisions[condition_ref].decision (immutable)",
+            "operation_records: necessary APPROVAL evidence only"
+          ]
+        }
+      ],
+      "update": [],
+      "remove": [],
+      "note": "실제 사용자 승인/거절 결정 신규 수락, 동일 결정 근거 재사용. 기존 결정 불변"
+    },
+    {
+      "id": "W35",
+      "title": "승인된 인증 보존·갱신",
+      "owner": "I3",
+      "read_owned": [
+        {
+          "id": "A09",
+          "location": [
+            "accounts.access_contexts[access_ref].verification (only required normalized facts)",
+            "TEMP_AUTH: attempts"
+          ]
+        },
+        {
+          "id": "A10",
+          "location": [
+            "accounts.access_contexts[access_ref]"
+          ]
+        },
+        {
+          "id": "A11",
+          "location": [
+            "accounts.access_contexts[access_ref].lifecycle_facts (approved preservation/transfer/cleanup only)"
+          ]
+        },
+        {
+          "id": "A12",
+          "location": [
+            "ISOLATED_RUNTIME: secret/session material"
+          ]
+        }
+      ],
+      "read_delegated": [
+        {
+          "id": "A13",
+          "location": [
+            "accounts.authority_decisions[condition_ref].condition (persist only necessary)",
+            "TEMP_AUTH: undecided condition if not needed durably"
+          ]
+        },
+        {
+          "id": "A14",
+          "location": [
+            "accounts.authority_decisions[condition_ref].decision (immutable)",
+            "operation_records: necessary APPROVAL evidence only"
+          ]
+        },
+        {
+          "id": "A15",
+          "location": [
+            "accounts.authority_decisions[condition_ref].limitations/end_facts"
+          ]
+        },
+        {
+          "id": "P05",
+          "location": [
+            "RUNTIME_REGISTRY: resource facts; necessary evidence referenced by access_contexts/works"
+          ]
+        }
+      ],
+      "create": [
+        {
+          "id": "A11",
+          "location": [
+            "accounts.access_contexts[access_ref].lifecycle_facts (approved preservation/transfer/cleanup only)"
+          ]
+        },
+        {
+          "id": "A12",
+          "location": [
+            "ISOLATED_RUNTIME: secret/session material"
+          ]
+        }
+      ],
+      "update": [
+        {
+          "id": "A11",
+          "location": [
+            "accounts.access_contexts[access_ref].lifecycle_facts (approved preservation/transfer/cleanup only)"
+          ]
+        },
+        {
+          "id": "A12",
+          "location": [
+            "ISOLATED_RUNTIME: secret/session material"
+          ]
+        }
+      ],
+      "remove": [],
+      "note": "별도 보존 승인·실제 필요·지원·안전 조건에서만. A12 격리된 승인 사본 생성/갱신. 실제 경로 HOLD"
+    },
+    {
+      "id": "W36",
+      "title": "승인된 인증 전달·복원",
+      "owner": "I3",
+      "read_owned": [
+        {
+          "id": "A09",
+          "location": [
+            "accounts.access_contexts[access_ref].verification (only required normalized facts)",
+            "TEMP_AUTH: attempts"
+          ]
+        },
+        {
+          "id": "A10",
+          "location": [
+            "accounts.access_contexts[access_ref]"
+          ]
+        },
+        {
+          "id": "A11",
+          "location": [
+            "accounts.access_contexts[access_ref].lifecycle_facts (approved preservation/transfer/cleanup only)"
+          ]
+        },
+        {
+          "id": "A12",
+          "location": [
+            "ISOLATED_RUNTIME: secret/session material"
+          ]
+        }
+      ],
+      "read_delegated": [
+        {
+          "id": "A13",
+          "location": [
+            "accounts.authority_decisions[condition_ref].condition (persist only necessary)",
+            "TEMP_AUTH: undecided condition if not needed durably"
+          ]
+        },
+        {
+          "id": "A14",
+          "location": [
+            "accounts.authority_decisions[condition_ref].decision (immutable)",
+            "operation_records: necessary APPROVAL evidence only"
+          ]
+        },
+        {
+          "id": "A15",
+          "location": [
+            "accounts.authority_decisions[condition_ref].limitations/end_facts"
+          ]
+        },
+        {
+          "id": "P05",
+          "location": [
+            "RUNTIME_REGISTRY: resource facts; necessary evidence referenced by access_contexts/works"
+          ]
+        }
+      ],
+      "create": [
+        {
+          "id": "A11",
+          "location": [
+            "accounts.access_contexts[access_ref].lifecycle_facts (approved preservation/transfer/cleanup only)"
+          ]
+        },
+        {
+          "id": "A12",
+          "location": [
+            "ISOLATED_RUNTIME: secret/session material"
+          ]
+        }
+      ],
+      "update": [
+        {
+          "id": "A11",
+          "location": [
+            "accounts.access_contexts[access_ref].lifecycle_facts (approved preservation/transfer/cleanup only)"
+          ]
+        },
+        {
+          "id": "A12",
+          "location": [
+            "ISOLATED_RUNTIME: secret/session material"
+          ]
+        }
+      ],
+      "remove": [],
+      "note": "별도 전달 승인 및 정확 수신 환경의 격리 사본 생성/복원. 실제 접근 확보 W32 별도. 경로 HOLD"
+    },
+    {
+      "id": "W37",
+      "title": "외부 접근·신규 효과 차단",
+      "owner": "I3",
+      "read_owned": [
+        {
+          "id": "A09",
+          "location": [
+            "accounts.access_contexts[access_ref].verification (only required normalized facts)",
+            "TEMP_AUTH: attempts"
+          ]
+        },
+        {
+          "id": "A10",
+          "location": [
+            "accounts.access_contexts[access_ref]"
+          ]
+        },
+        {
+          "id": "A11",
+          "location": [
+            "accounts.access_contexts[access_ref].lifecycle_facts (approved preservation/transfer/cleanup only)"
+          ]
+        }
+      ],
+      "read_delegated": [
+        {
+          "id": "A15",
+          "location": [
+            "accounts.authority_decisions[condition_ref].limitations/end_facts"
+          ]
+        },
+        {
+          "id": "P05",
+          "location": [
+            "RUNTIME_REGISTRY: resource facts; necessary evidence referenced by access_contexts/works"
+          ]
+        },
+        {
+          "id": "T06",
+          "location": [
+            "works.attempts[attempt_ref]"
+          ]
+        }
+      ],
+      "create": [],
+      "update": [
+        {
+          "id": "A10",
+          "location": [
+            "accounts.access_contexts[access_ref]"
+          ]
+        },
+        {
+          "id": "A11",
+          "location": [
+            "accounts.access_contexts[access_ref].lifecycle_facts (approved preservation/transfer/cleanup only)"
+          ]
+        }
+      ],
+      "remove": [],
+      "note": "정확 접근 차단/실제 확인 및 기존 가능 효과. P4/P3 영향 경계 RC03 위임. 비밀 폐기 아님"
+    },
+    {
+      "id": "W38",
+      "title": "정리 요청·결과 확인",
+      "owner": "T0",
+      "read_owned": [],
+      "read_delegated": [
+        {
+          "id": "A02",
+          "location": [
+            "accounts.status/retired_at"
+          ]
+        },
+        {
+          "id": "A04",
+          "location": [
+            "accounts.external_connections[connection_ref]"
+          ]
+        },
+        {
+          "id": "A10",
+          "location": [
+            "accounts.access_contexts[access_ref]"
+          ]
+        },
+        {
+          "id": "A11",
+          "location": [
+            "accounts.access_contexts[access_ref].lifecycle_facts (approved preservation/transfer/cleanup only)"
+          ]
+        },
+        {
+          "id": "L01",
+          "location": [
+            "lessons.id/account_id/status/retired_at"
+          ]
+        },
+        {
+          "id": "L04",
+          "location": [
+            "lessons.materials[material_id]",
+            "OBJECT_STORE: immutable blob"
+          ]
+        },
+        {
+          "id": "L05",
+          "location": [
+            "lessons.draft_content.material_refs",
+            "lessons.latest_content.material_refs"
+          ]
+        },
+        {
+          "id": "L06",
+          "location": [
+            "lessons.applied[binding_ref].relation"
+          ]
+        },
+        {
+          "id": "L07",
+          "location": [
+            "lessons.applied[binding_ref].facts"
+          ]
+        },
+        {
+          "id": "T06",
+          "location": [
+            "works.attempts[attempt_ref]"
+          ]
+        },
+        {
+          "id": "T07",
+          "location": [
+            "works.open_effects (canonical scope; identity-wide transaction gate)"
+          ]
+        },
+        {
+          "id": "T08",
+          "location": [
+            "works.observations[observation_ref] if goal/attempt evidence",
+            "accounts.external_connections/access_contexts or lessons.applied facts for standalone confirmed identity/fact, own normalized evidence only; no fake goal"
+          ]
+        },
+        {
+          "id": "T09",
+          "location": [
+            "works.goal_outcome/confirmed_effects/possible_effects/verdict_evidence/judged_at"
+          ]
+        },
+        {
+          "id": "P05",
+          "location": [
+            "RUNTIME_REGISTRY: resource facts; necessary evidence referenced by access_contexts/works"
+          ]
+        }
+      ],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "정확 보호/정리 조건 및 소유자 반환 확인. T0 직접 D 없음. 별도 owner purge 조건 및 실제 폐기 근거 필요"
+    },
+    {
+      "id": "W39",
+      "title": "플랫폼 지원·제약 확인",
+      "owner": "P1",
+      "read_owned": [
+        {
+          "id": "P01",
+          "location": [
+            "platforms"
+          ]
+        },
+        {
+          "id": "P02",
+          "location": [
+            "VERSIONED_CONFIG: rule/profile + digest"
+          ]
+        }
+      ],
+      "read_delegated": [],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "정확 플랫폼/행동 지원·규칙 조회. 실제 지원/HOLD와 mock 분리, 규칙 쓰기 없음"
+    },
+    {
+      "id": "W40",
+      "title": "플랫폼 적용값 구성·검증",
+      "owner": "P2",
+      "read_owned": [
+        {
+          "id": "P03",
+          "location": [
+            "TEMP_PREPARATION: until acceptance; frozen_input thereafter"
+          ]
+        }
+      ],
+      "read_delegated": [
+        {
+          "id": "L01",
+          "location": [
+            "lessons.id/account_id/status/retired_at"
+          ]
+        },
+        {
+          "id": "L03",
+          "location": [
+            "lessons.latest_content/latest_token"
+          ]
+        },
+        {
+          "id": "L04",
+          "location": [
+            "lessons.materials[material_id]",
+            "OBJECT_STORE: immutable blob"
+          ]
+        },
+        {
+          "id": "L05",
+          "location": [
+            "lessons.draft_content.material_refs",
+            "lessons.latest_content.material_refs"
+          ]
+        },
+        {
+          "id": "L06",
+          "location": [
+            "lessons.applied[binding_ref].relation"
+          ]
+        },
+        {
+          "id": "P01",
+          "location": [
+            "platforms"
+          ]
+        },
+        {
+          "id": "P02",
+          "location": [
+            "VERSIONED_CONFIG: rule/profile + digest"
+          ]
+        },
+        {
+          "id": "P04",
+          "location": [
+            "ISOLATED_RUNTIME: raw execution/observation"
+          ]
+        }
+      ],
+      "create": [
+        {
+          "id": "P03",
+          "location": [
+            "TEMP_PREPARATION: until acceptance; frozen_input thereafter"
+          ]
+        }
+      ],
+      "update": [
+        {
+          "id": "P03",
+          "location": [
+            "TEMP_PREPARATION: until acceptance; frozen_input thereafter"
+          ]
+        }
+      ],
+      "remove": [],
+      "note": "정확 목표·자료·프로필 및 필요한 관측 기반 준비 후보 생성/갱신. 원본/외부 변경 없음"
+    },
+    {
+      "id": "W41",
+      "title": "적용값·효과 검토 정보 제공",
+      "owner": "P2",
+      "read_owned": [
+        {
+          "id": "P03",
+          "location": [
+            "TEMP_PREPARATION: until acceptance; frozen_input thereafter"
+          ]
+        }
+      ],
+      "read_delegated": [],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "정확 검토값·문제·규칙·효과 범위 제공. 값 변경 시 별도 준비/결정"
+    },
+    {
+      "id": "W42",
+      "title": "외부 사실 조회·관측",
+      "owner": "P3",
+      "read_owned": [
+        {
+          "id": "P04",
+          "location": [
+            "ISOLATED_RUNTIME: raw execution/observation"
+          ]
+        }
+      ],
+      "read_delegated": [
+        {
+          "id": "A04",
+          "location": [
+            "accounts.external_connections[connection_ref]"
+          ]
+        },
+        {
+          "id": "A10",
+          "location": [
+            "accounts.access_contexts[access_ref]"
+          ]
+        },
+        {
+          "id": "A13",
+          "location": [
+            "accounts.authority_decisions[condition_ref].condition (persist only necessary)",
+            "TEMP_AUTH: undecided condition if not needed durably"
+          ]
+        },
+        {
+          "id": "A14",
+          "location": [
+            "accounts.authority_decisions[condition_ref].decision (immutable)",
+            "operation_records: necessary APPROVAL evidence only"
+          ]
+        },
+        {
+          "id": "A15",
+          "location": [
+            "accounts.authority_decisions[condition_ref].limitations/end_facts"
+          ]
+        },
+        {
+          "id": "P01",
+          "location": [
+            "platforms"
+          ]
+        },
+        {
+          "id": "P02",
+          "location": [
+            "VERSIONED_CONFIG: rule/profile + digest"
+          ]
+        },
+        {
+          "id": "P05",
+          "location": [
+            "RUNTIME_REGISTRY: resource facts; necessary evidence referenced by access_contexts/works"
+          ]
+        }
+      ],
+      "create": [
+        {
+          "id": "P04",
+          "location": [
+            "ISOLATED_RUNTIME: raw execution/observation"
+          ]
+        }
+      ],
+      "update": [
+        {
+          "id": "P04",
+          "location": [
+            "ISOLATED_RUNTIME: raw execution/observation"
+          ]
+        }
+      ],
+      "remove": [],
+      "note": "실제 허용 읽기 및 관측/응답 문맥. 정확 범위·시점·귀속·순서 근거; 부재/부분/불명 구분"
+    },
+    {
+      "id": "W43",
+      "title": "외부 작업 수락·진입 전 조건 검증",
+      "owner": "T2",
+      "read_owned": [
+        {
+          "id": "T03",
+          "location": [
+            "works.id/account_id/lesson_id/operation/target/external identity"
+          ]
+        },
+        {
+          "id": "T04",
+          "location": [
+            "works.frozen_input/profile_ref/profile_sha256 (approval/material refs)"
+          ]
+        },
+        {
+          "id": "T05",
+          "location": [
+            "works.phase/wait_reason/accepted_at/started_at/ended_at"
+          ]
+        },
+        {
+          "id": "T06",
+          "location": [
+            "works.attempts[attempt_ref]"
+          ]
+        },
+        {
+          "id": "T07",
+          "location": [
+            "works.open_effects (canonical scope; identity-wide transaction gate)"
+          ]
+        }
+      ],
+      "read_delegated": [
+        {
+          "id": "T01",
+          "location": [
+            "commands.owner or preaccount_ref/operation/request_key/request_semantics/status"
+          ]
+        },
+        {
+          "id": "T02",
+          "location": [
+            "commands.receipt/resolved_at/result_account_id"
+          ]
+        },
+        {
+          "id": "T08",
+          "location": [
+            "works.observations[observation_ref] if goal/attempt evidence",
+            "accounts.external_connections/access_contexts or lessons.applied facts for standalone confirmed identity/fact, own normalized evidence only; no fake goal"
+          ]
+        },
+        {
+          "id": "T09",
+          "location": [
+            "works.goal_outcome/confirmed_effects/possible_effects/verdict_evidence/judged_at"
+          ]
+        },
+        {
+          "id": "P01",
+          "location": [
+            "platforms"
+          ]
+        },
+        {
+          "id": "P02",
+          "location": [
+            "VERSIONED_CONFIG: rule/profile + digest"
+          ]
+        },
+        {
+          "id": "P03",
+          "location": [
+            "TEMP_PREPARATION: until acceptance; frozen_input thereafter"
+          ]
+        },
+        {
+          "id": "A10",
+          "location": [
+            "accounts.access_contexts[access_ref]"
+          ]
+        },
+        {
+          "id": "A13",
+          "location": [
+            "accounts.authority_decisions[condition_ref].condition (persist only necessary)",
+            "TEMP_AUTH: undecided condition if not needed durably"
+          ]
+        },
+        {
+          "id": "A14",
+          "location": [
+            "accounts.authority_decisions[condition_ref].decision (immutable)",
+            "operation_records: necessary APPROVAL evidence only"
+          ]
+        },
+        {
+          "id": "A15",
+          "location": [
+            "accounts.authority_decisions[condition_ref].limitations/end_facts"
+          ]
+        },
+        {
+          "id": "L01",
+          "location": [
+            "lessons.id/account_id/status/retired_at"
+          ]
+        },
+        {
+          "id": "L03",
+          "location": [
+            "lessons.latest_content/latest_token"
+          ]
+        },
+        {
+          "id": "L04",
+          "location": [
+            "lessons.materials[material_id]",
+            "OBJECT_STORE: immutable blob"
+          ]
+        },
+        {
+          "id": "L05",
+          "location": [
+            "lessons.draft_content.material_refs",
+            "lessons.latest_content.material_refs"
+          ]
+        },
+        {
+          "id": "L06",
+          "location": [
+            "lessons.applied[binding_ref].relation"
+          ]
+        }
+      ],
+      "create": [
+        {
+          "id": "T03",
+          "location": [
+            "works.id/account_id/lesson_id/operation/target/external identity"
+          ]
+        },
+        {
+          "id": "T04",
+          "location": [
+            "works.frozen_input/profile_ref/profile_sha256 (approval/material refs)"
+          ]
+        },
+        {
+          "id": "T05",
+          "location": [
+            "works.phase/wait_reason/accepted_at/started_at/ended_at"
+          ]
+        }
+      ],
+      "update": [
+        {
+          "id": "T05",
+          "location": [
+            "works.phase/wait_reason/accepted_at/started_at/ended_at"
+          ]
+        }
+      ],
+      "remove": [],
+      "note": "정확 수락 시만 고정 목표/입력/진행 생성; 직전 검증은 읽기/필요 제어 결과. 고정 T04 수정 금지. 효과 보호 W05의 실제 진입 전 확보"
+    },
+    {
+      "id": "W44",
+      "title": "승인된 외부 변경 시도",
+      "owner": "P3",
+      "read_owned": [
+        {
+          "id": "P04",
+          "location": [
+            "ISOLATED_RUNTIME: raw execution/observation"
+          ]
+        }
+      ],
+      "read_delegated": [
+        {
+          "id": "T03",
+          "location": [
+            "works.id/account_id/lesson_id/operation/target/external identity"
+          ]
+        },
+        {
+          "id": "T04",
+          "location": [
+            "works.frozen_input/profile_ref/profile_sha256 (approval/material refs)"
+          ]
+        },
+        {
+          "id": "T06",
+          "location": [
+            "works.attempts[attempt_ref]"
+          ]
+        },
+        {
+          "id": "T07",
+          "location": [
+            "works.open_effects (canonical scope; identity-wide transaction gate)"
+          ]
+        },
+        {
+          "id": "A10",
+          "location": [
+            "accounts.access_contexts[access_ref]"
+          ]
+        },
+        {
+          "id": "A13",
+          "location": [
+            "accounts.authority_decisions[condition_ref].condition (persist only necessary)",
+            "TEMP_AUTH: undecided condition if not needed durably"
+          ]
+        },
+        {
+          "id": "A14",
+          "location": [
+            "accounts.authority_decisions[condition_ref].decision (immutable)",
+            "operation_records: necessary APPROVAL evidence only"
+          ]
+        },
+        {
+          "id": "A15",
+          "location": [
+            "accounts.authority_decisions[condition_ref].limitations/end_facts"
+          ]
+        },
+        {
+          "id": "P05",
+          "location": [
+            "RUNTIME_REGISTRY: resource facts; necessary evidence referenced by access_contexts/works"
+          ]
+        },
+        {
+          "id": "P01",
+          "location": [
+            "platforms"
+          ]
+        },
+        {
+          "id": "P02",
+          "location": [
+            "VERSIONED_CONFIG: rule/profile + digest"
+          ]
+        }
+      ],
+      "create": [
+        {
+          "id": "P04",
+          "location": [
+            "ISOLATED_RUNTIME: raw execution/observation"
+          ]
+        }
+      ],
+      "update": [
+        {
+          "id": "P04",
+          "location": [
+            "ISOLATED_RUNTIME: raw execution/observation"
+          ]
+        }
+      ],
+      "remove": [],
+      "note": "실제 승인 외부 변경 시도(외부 플랫폼 효과, 내부 DB CRUD 아님). 실행 보고/가능 효과 반환. 사전 보호 및 실제 진입 경계 확인"
+    },
+    {
+      "id": "W45",
+      "title": "외부 효과·목표 달성 판정",
+      "owner": "T3",
+      "read_owned": [
+        {
+          "id": "T08",
+          "location": [
+            "works.observations[observation_ref] if goal/attempt evidence",
+            "accounts.external_connections/access_contexts or lessons.applied facts for standalone confirmed identity/fact, own normalized evidence only; no fake goal"
+          ]
+        },
+        {
+          "id": "T09",
+          "location": [
+            "works.goal_outcome/confirmed_effects/possible_effects/verdict_evidence/judged_at"
+          ]
+        },
+        {
+          "id": "T10",
+          "location": [
+            "works.reflection_status/reflection_detail"
+          ]
+        }
+      ],
+      "read_delegated": [
+        {
+          "id": "T03",
+          "location": [
+            "works.id/account_id/lesson_id/operation/target/external identity"
+          ]
+        },
+        {
+          "id": "T04",
+          "location": [
+            "works.frozen_input/profile_ref/profile_sha256 (approval/material refs)"
+          ]
+        },
+        {
+          "id": "T06",
+          "location": [
+            "works.attempts[attempt_ref]"
+          ]
+        },
+        {
+          "id": "T07",
+          "location": [
+            "works.open_effects (canonical scope; identity-wide transaction gate)"
+          ]
+        },
+        {
+          "id": "P01",
+          "location": [
+            "platforms"
+          ]
+        },
+        {
+          "id": "P02",
+          "location": [
+            "VERSIONED_CONFIG: rule/profile + digest"
+          ]
+        },
+        {
+          "id": "P04",
+          "location": [
+            "ISOLATED_RUNTIME: raw execution/observation"
+          ]
+        }
+      ],
+      "create": [
+        {
+          "id": "T08",
+          "location": [
+            "works.observations[observation_ref] if goal/attempt evidence",
+            "accounts.external_connections/access_contexts or lessons.applied facts for standalone confirmed identity/fact, own normalized evidence only; no fake goal"
+          ]
+        },
+        {
+          "id": "T09",
+          "location": [
+            "works.goal_outcome/confirmed_effects/possible_effects/verdict_evidence/judged_at"
+          ]
+        }
+      ],
+      "update": [
+        {
+          "id": "T09",
+          "location": [
+            "works.goal_outcome/confirmed_effects/possible_effects/verdict_evidence/judged_at"
+          ]
+        }
+      ],
+      "remove": [],
+      "note": "정규 근거 보존 및 정확 목표/효과 판정 생성/정교화, 기존 확인 근거 보존. 강등된 효과 반영 제외"
+    },
+    {
+      "id": "W46",
+      "title": "확인된 외부 정보 반영",
+      "owner": "L2",
+      "read_owned": [
+        {
+          "id": "L07",
+          "location": [
+            "lessons.applied[binding_ref].facts"
+          ]
+        },
+        {
+          "id": "L06",
+          "location": [
+            "lessons.applied[binding_ref].relation"
+          ]
+        }
+      ],
+      "read_delegated": [
+        {
+          "id": "L01",
+          "location": [
+            "lessons.id/account_id/status/retired_at"
+          ]
+        },
+        {
+          "id": "T08",
+          "location": [
+            "works.observations[observation_ref] if goal/attempt evidence",
+            "accounts.external_connections/access_contexts or lessons.applied facts for standalone confirmed identity/fact, own normalized evidence only; no fake goal"
+          ]
+        },
+        {
+          "id": "T09",
+          "location": [
+            "works.goal_outcome/confirmed_effects/possible_effects/verdict_evidence/judged_at"
+          ]
+        }
+      ],
+      "create": [
+        {
+          "id": "L07",
+          "location": [
+            "lessons.applied[binding_ref].facts"
+          ]
+        }
+      ],
+      "update": [
+        {
+          "id": "L07",
+          "location": [
+            "lessons.applied[binding_ref].facts"
+          ]
+        }
+      ],
+      "remove": [],
+      "note": "확인된 사실만, 정확 관계/필드/순서와 현재 기준 원자 비교. 삭제 확인도 사실/부재 갱신. 첫 관계 W26 별도 합성"
+    },
+    {
+      "id": "W47",
+      "title": "개별 목표 결과·영향 집계",
+      "owner": "T3",
+      "read_owned": [
+        {
+          "id": "T08",
+          "location": [
+            "works.observations[observation_ref] if goal/attempt evidence",
+            "accounts.external_connections/access_contexts or lessons.applied facts for standalone confirmed identity/fact, own normalized evidence only; no fake goal"
+          ]
+        },
+        {
+          "id": "T09",
+          "location": [
+            "works.goal_outcome/confirmed_effects/possible_effects/verdict_evidence/judged_at"
+          ]
+        },
+        {
+          "id": "T10",
+          "location": [
+            "works.reflection_status/reflection_detail"
+          ]
+        }
+      ],
+      "read_delegated": [
+        {
+          "id": "T03",
+          "location": [
+            "works.id/account_id/lesson_id/operation/target/external identity"
+          ]
+        },
+        {
+          "id": "T05",
+          "location": [
+            "works.phase/wait_reason/accepted_at/started_at/ended_at"
+          ]
+        }
+      ],
+      "create": [
+        {
+          "id": "T10",
+          "location": [
+            "works.reflection_status/reflection_detail"
+          ]
+        }
+      ],
+      "update": [
+        {
+          "id": "T10",
+          "location": [
+            "works.reflection_status/reflection_detail"
+          ]
+        }
+      ],
+      "remove": [],
+      "note": "개별 판정 집계는 파생. 반영 결과 보존 필요 시 정확 L2 반환을 입력으로 T3 결과에 연결하는 후보; 외부 판정 덮어쓰기 금지"
+    },
+    {
+      "id": "W48",
+      "title": "현재 작업 상태·결과 조회",
+      "owner": "T3",
+      "read_owned": [
+        {
+          "id": "T08",
+          "location": [
+            "works.observations[observation_ref] if goal/attempt evidence",
+            "accounts.external_connections/access_contexts or lessons.applied facts for standalone confirmed identity/fact, own normalized evidence only; no fake goal"
+          ]
+        },
+        {
+          "id": "T09",
+          "location": [
+            "works.goal_outcome/confirmed_effects/possible_effects/verdict_evidence/judged_at"
+          ]
+        },
+        {
+          "id": "T10",
+          "location": [
+            "works.reflection_status/reflection_detail"
+          ]
+        }
+      ],
+      "read_delegated": [
+        {
+          "id": "T03",
+          "location": [
+            "works.id/account_id/lesson_id/operation/target/external identity"
+          ]
+        },
+        {
+          "id": "T05",
+          "location": [
+            "works.phase/wait_reason/accepted_at/started_at/ended_at"
+          ]
+        },
+        {
+          "id": "T06",
+          "location": [
+            "works.attempts[attempt_ref]"
+          ]
+        },
+        {
+          "id": "T07",
+          "location": [
+            "works.open_effects (canonical scope; identity-wide transaction gate)"
+          ]
+        },
+        {
+          "id": "T11",
+          "location": [
+            "operation_records"
+          ]
+        },
+        {
+          "id": "T12",
+          "location": [
+            "operation_records.referenced_record_ids (typed meanings validated by owner)"
+          ]
+        }
+      ],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "정확 현재 진행/결과 및 필요 사건의 제한 조회(E21). 전체 과거 기록 UI 아님"
+    },
+    {
+      "id": "W49",
+      "title": "문제·영향·허용 대응 판단",
+      "owner": "T0",
+      "read_owned": [],
+      "read_delegated": [],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "문제/영향/현재 조건을 하위 결과로 평가. 정본 변경 없음"
+    },
+    {
+      "id": "W50",
+      "title": "후속 요청 조건·충돌 판정",
+      "owner": "T0",
+      "read_owned": [],
+      "read_delegated": [
+        {
+          "id": "T01",
+          "location": [
+            "commands.owner or preaccount_ref/operation/request_key/request_semantics/status"
+          ]
+        },
+        {
+          "id": "T02",
+          "location": [
+            "commands.receipt/resolved_at/result_account_id"
+          ]
+        },
+        {
+          "id": "T03",
+          "location": [
+            "works.id/account_id/lesson_id/operation/target/external identity"
+          ]
+        },
+        {
+          "id": "T04",
+          "location": [
+            "works.frozen_input/profile_ref/profile_sha256 (approval/material refs)"
+          ]
+        },
+        {
+          "id": "T05",
+          "location": [
+            "works.phase/wait_reason/accepted_at/started_at/ended_at"
+          ]
+        },
+        {
+          "id": "T06",
+          "location": [
+            "works.attempts[attempt_ref]"
+          ]
+        },
+        {
+          "id": "T07",
+          "location": [
+            "works.open_effects (canonical scope; identity-wide transaction gate)"
+          ]
+        },
+        {
+          "id": "T08",
+          "location": [
+            "works.observations[observation_ref] if goal/attempt evidence",
+            "accounts.external_connections/access_contexts or lessons.applied facts for standalone confirmed identity/fact, own normalized evidence only; no fake goal"
+          ]
+        },
+        {
+          "id": "T09",
+          "location": [
+            "works.goal_outcome/confirmed_effects/possible_effects/verdict_evidence/judged_at"
+          ]
+        },
+        {
+          "id": "T10",
+          "location": [
+            "works.reflection_status/reflection_detail"
+          ]
+        },
+        {
+          "id": "T11",
+          "location": [
+            "operation_records"
+          ]
+        },
+        {
+          "id": "T12",
+          "location": [
+            "operation_records.referenced_record_ids (typed meanings validated by owner)"
+          ]
+        },
+        {
+          "id": "A10",
+          "location": [
+            "accounts.access_contexts[access_ref]"
+          ]
+        },
+        {
+          "id": "A13",
+          "location": [
+            "accounts.authority_decisions[condition_ref].condition (persist only necessary)",
+            "TEMP_AUTH: undecided condition if not needed durably"
+          ]
+        },
+        {
+          "id": "A14",
+          "location": [
+            "accounts.authority_decisions[condition_ref].decision (immutable)",
+            "operation_records: necessary APPROVAL evidence only"
+          ]
+        },
+        {
+          "id": "A15",
+          "location": [
+            "accounts.authority_decisions[condition_ref].limitations/end_facts"
+          ]
+        },
+        {
+          "id": "P01",
+          "location": [
+            "platforms"
+          ]
+        },
+        {
+          "id": "P02",
+          "location": [
+            "VERSIONED_CONFIG: rule/profile + digest"
+          ]
+        },
+        {
+          "id": "L06",
+          "location": [
+            "lessons.applied[binding_ref].relation"
+          ]
+        }
+      ],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "T0로 이동. E11/E21 및 필요 소유자 공개 결과의 읽기 전용 평가. 예약/실행/정본 직접 접근 금지"
+    },
+    {
+      "id": "W51",
+      "title": "의견 접수 조건 검증",
+      "owner": "F",
+      "read_owned": [
+        {
+          "id": "F01",
+          "location": [
+            "HOLD: feedback scope/retention undecided; no table added"
+          ]
+        }
+      ],
+      "read_delegated": [],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "의견/자료 권리·수집 범위·조건 검증. 접수 자체는 W52"
+    },
+    {
+      "id": "W52",
+      "title": "의견 접수·결과 확인",
+      "owner": "F",
+      "read_owned": [
+        {
+          "id": "F01",
+          "location": [
+            "HOLD: feedback scope/retention undecided; no table added"
+          ]
+        }
+      ],
+      "read_delegated": [],
+      "create": [
+        {
+          "id": "F01",
+          "location": [
+            "HOLD: feedback scope/retention undecided; no table added"
+          ]
+        }
+      ],
+      "update": [],
+      "remove": [],
+      "note": "정확 허용 접수만 생성/기존 동일 결과, 조건부 범위"
+    },
+    {
+      "id": "W53",
+      "title": "미수락·대기 사유 안내",
+      "owner": "T0",
+      "read_owned": [],
+      "read_delegated": [],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "미수락/대기/제한 이유를 실제 조건 결과로 전달. 수락된 작업 취소 아님"
+    },
+    {
+      "id": "W54",
+      "title": "Google 인증 시작·안내",
+      "owner": "I2",
+      "read_owned": [
+        {
+          "id": "A06",
+          "location": [
+            "TEMP_AUTH: Google attempt"
+          ]
+        }
+      ],
+      "read_delegated": [],
+      "create": [
+        {
+          "id": "A06",
+          "location": [
+            "TEMP_AUTH: Google attempt"
+          ]
+        }
+      ],
+      "update": [],
+      "remove": [],
+      "note": "Google 로그인/재인증 시도 문맥 생성. 직접 인증은 사용자, 로그인 성공 아님"
+    },
+    {
+      "id": "W55",
+      "title": "지정 외부 권한 종료",
+      "owner": "I4",
+      "read_owned": [
+        {
+          "id": "A13",
+          "location": [
+            "accounts.authority_decisions[condition_ref].condition (persist only necessary)",
+            "TEMP_AUTH: undecided condition if not needed durably"
+          ]
+        },
+        {
+          "id": "A14",
+          "location": [
+            "accounts.authority_decisions[condition_ref].decision (immutable)",
+            "operation_records: necessary APPROVAL evidence only"
+          ]
+        },
+        {
+          "id": "A15",
+          "location": [
+            "accounts.authority_decisions[condition_ref].limitations/end_facts"
+          ]
+        }
+      ],
+      "read_delegated": [],
+      "create": [
+        {
+          "id": "A15",
+          "location": [
+            "accounts.authority_decisions[condition_ref].limitations/end_facts"
+          ]
+        }
+      ],
+      "update": [
+        {
+          "id": "A15",
+          "location": [
+            "accounts.authority_decisions[condition_ref].limitations/end_facts"
+          ]
+        }
+      ],
+      "remove": [],
+      "note": "정확 권한의 현재 유효 범위 종료 근거 생성/갱신. 과거 결정 A14 변경 없음. 실제 차단 W37 별도"
+    },
+    {
+      "id": "RC01",
+      "title": "실행 자원 확보·격리",
+      "owner": "P4",
+      "read_owned": [
+        {
+          "id": "P05",
+          "location": [
+            "RUNTIME_REGISTRY: resource facts; necessary evidence referenced by access_contexts/works"
+          ]
+        },
+        {
+          "id": "P06",
+          "location": [
+            "ISOLATED_RUNTIME: physical resources"
+          ]
+        }
+      ],
+      "read_delegated": [
+        {
+          "id": "P01",
+          "location": [
+            "platforms"
+          ]
+        },
+        {
+          "id": "P02",
+          "location": [
+            "VERSIONED_CONFIG: rule/profile + digest"
+          ]
+        },
+        {
+          "id": "A10",
+          "location": [
+            "accounts.access_contexts[access_ref]"
+          ]
+        },
+        {
+          "id": "A13",
+          "location": [
+            "accounts.authority_decisions[condition_ref].condition (persist only necessary)",
+            "TEMP_AUTH: undecided condition if not needed durably"
+          ]
+        },
+        {
+          "id": "A14",
+          "location": [
+            "accounts.authority_decisions[condition_ref].decision (immutable)",
+            "operation_records: necessary APPROVAL evidence only"
+          ]
+        },
+        {
+          "id": "A15",
+          "location": [
+            "accounts.authority_decisions[condition_ref].limitations/end_facts"
+          ]
+        }
+      ],
+      "create": [
+        {
+          "id": "P05",
+          "location": [
+            "RUNTIME_REGISTRY: resource facts; necessary evidence referenced by access_contexts/works"
+          ]
+        },
+        {
+          "id": "P06",
+          "location": [
+            "ISOLATED_RUNTIME: physical resources"
+          ]
+        }
+      ],
+      "update": [
+        {
+          "id": "P05",
+          "location": [
+            "RUNTIME_REGISTRY: resource facts; necessary evidence referenced by access_contexts/works"
+          ]
+        },
+        {
+          "id": "P06",
+          "location": [
+            "ISOLATED_RUNTIME: physical resources"
+          ]
+        }
+      ],
+      "remove": [],
+      "note": "실제 허용 경로의 자원 확보/격리만. P06 실제 런타임 자원, 일반 DB 아님"
+    },
+    {
+      "id": "RC02",
+      "title": "실행 자원 상태 확인",
+      "owner": "P4",
+      "read_owned": [
+        {
+          "id": "P05",
+          "location": [
+            "RUNTIME_REGISTRY: resource facts; necessary evidence referenced by access_contexts/works"
+          ]
+        },
+        {
+          "id": "P06",
+          "location": [
+            "ISOLATED_RUNTIME: physical resources"
+          ]
+        }
+      ],
+      "read_delegated": [],
+      "create": [],
+      "update": [],
+      "remove": [],
+      "note": "정확 자원·환경의 실제 상태 조회. 불명≠폐기·부재 확인"
+    },
+    {
+      "id": "RC03",
+      "title": "실행 자원 접근·효과 진입 차단",
+      "owner": "P4",
+      "read_owned": [
+        {
+          "id": "P05",
+          "location": [
+            "RUNTIME_REGISTRY: resource facts; necessary evidence referenced by access_contexts/works"
+          ]
+        },
+        {
+          "id": "P06",
+          "location": [
+            "ISOLATED_RUNTIME: physical resources"
+          ]
+        }
+      ],
+      "read_delegated": [
+        {
+          "id": "A10",
+          "location": [
+            "accounts.access_contexts[access_ref]"
+          ]
+        },
+        {
+          "id": "A15",
+          "location": [
+            "accounts.authority_decisions[condition_ref].limitations/end_facts"
+          ]
+        },
+        {
+          "id": "T06",
+          "location": [
+            "works.attempts[attempt_ref]"
+          ]
+        }
+      ],
+      "create": [],
+      "update": [
+        {
+          "id": "P05",
+          "location": [
+            "RUNTIME_REGISTRY: resource facts; necessary evidence referenced by access_contexts/works"
+          ]
+        },
+        {
+          "id": "P06",
+          "location": [
+            "ISOLATED_RUNTIME: physical resources"
+          ]
+        }
+      ],
+      "remove": [],
+      "note": "정확 영향 자원 신규 진입 차단 및 실제 확인, 이미 전송 효과 별도"
+    },
+    {
+      "id": "RC04",
+      "title": "실행 자원 종료·정리",
+      "owner": "P4",
+      "read_owned": [
+        {
+          "id": "P05",
+          "location": [
+            "RUNTIME_REGISTRY: resource facts; necessary evidence referenced by access_contexts/works"
+          ]
+        },
+        {
+          "id": "P06",
+          "location": [
+            "ISOLATED_RUNTIME: physical resources"
+          ]
+        }
+      ],
+      "read_delegated": [
+        {
+          "id": "A10",
+          "location": [
+            "accounts.access_contexts[access_ref]"
+          ]
+        },
+        {
+          "id": "A11",
+          "location": [
+            "accounts.access_contexts[access_ref].lifecycle_facts (approved preservation/transfer/cleanup only)"
+          ]
+        },
+        {
+          "id": "T06",
+          "location": [
+            "works.attempts[attempt_ref]"
+          ]
+        },
+        {
+          "id": "T07",
+          "location": [
+            "works.open_effects (canonical scope; identity-wide transaction gate)"
+          ]
+        },
+        {
+          "id": "T09",
+          "location": [
+            "works.goal_outcome/confirmed_effects/possible_effects/verdict_evidence/judged_at"
+          ]
+        }
+      ],
+      "create": [],
+      "update": [
+        {
+          "id": "P05",
+          "location": [
+            "RUNTIME_REGISTRY: resource facts; necessary evidence referenced by access_contexts/works"
+          ]
+        }
+      ],
+      "remove": [
+        {
+          "id": "P06",
+          "location": [
+            "ISOLATED_RUNTIME: physical resources"
+          ]
+        }
+      ],
+      "note": "정확 임시/종료 자원 실물 정리만. 보호 참조/보존 권한 확인; P06 D는 실제 런타임 자원 폐기, DB 행 물리 삭제 아님"
+    }
+  ],
+  "platform_semantic_fields": [
+    {
+      "id": "C01",
+      "source_path": "lesson.title",
+      "candidate_location": "lessons.{draft_content|latest_content}.title",
+      "requiredness": "UNDECIDED_COMMON_REQUIREDNESS",
+      "limit": "제목의 공통 의미만. 실제 플랫폼 글자 수/허용 문자 별도"
+    },
+    {
+      "id": "C02",
+      "source_path": "lesson.description",
+      "candidate_location": "lessons.{draft_content|latest_content}.description",
+      "requiredness": "UNDECIDED_COMMON_REQUIREDNESS",
+      "limit": "본문과 강사 소개 구별. rich body의 표현/미디어 역할 별도"
+    },
+    {
+      "id": "C03",
+      "source_path": "lesson.summary",
+      "candidate_location": "lessons.{draft_content|latest_content}.summary",
+      "requiredness": "UNDECIDED_COMMON_REQUIREDNESS",
+      "limit": "본문과 동일하지 않음. 값 미제공 허용"
+    },
+    {
+      "id": "C04",
+      "source_path": "lesson.recruitment",
+      "candidate_location": "lessons.{draft_content|latest_content}.recruitment_modes",
+      "requiredness": "UNDECIDED_COMMON_REQUIREDNESS",
+      "limit": "운영 방식/모집 형태의 의미 차이 및 매핑 확인 필요"
+    },
+    {
+      "id": "C05",
+      "source_path": "lesson.delivery",
+      "candidate_location": "lessons.{draft_content|latest_content}.delivery_modes",
+      "requiredness": "UNDECIDED_COMMON_REQUIREDNESS",
+      "limit": "온/오프라인, 출장 등 플랫폼별 의미 차이"
+    },
+    {
+      "id": "C06",
+      "source_path": "lesson.locations",
+      "candidate_location": "lessons.{draft_content|latest_content}.locations",
+      "requiredness": "UNDECIDED_COMMON_REQUIREDNESS",
+      "limit": "실제 주소 공개 별도 승인. 강사 주소와 레슨 장소 분리"
+    },
+    {
+      "id": "C07",
+      "source_path": "lesson.audience",
+      "candidate_location": "lessons.{draft_content|latest_content}.audience",
+      "requiredness": "UNDECIDED_COMMON_REQUIREDNESS",
+      "limit": "연령·목적 등 선택지가 플랫폼마다 다름"
+    },
+    {
+      "id": "C08",
+      "source_path": "lesson.participants",
+      "candidate_location": "lessons.{draft_content|latest_content}.participants_min/participants_max",
+      "requiredness": "UNDECIDED_COMMON_REQUIREDNESS",
+      "limit": "개인/그룹 및 실제 최소/최대 조건 확인"
+    },
+    {
+      "id": "C09",
+      "source_path": "lesson.session_duration",
+      "candidate_location": "lessons.{draft_content|latest_content}.offers[].session_duration_minutes",
+      "requiredness": "UNDECIDED_COMMON_REQUIREDNESS",
+      "limit": "패키지/커리큘럼마다 다를 수 있음. 공통 고정 단일값 강제 금지"
+    },
+    {
+      "id": "C10",
+      "source_path": "lesson.session_count",
+      "candidate_location": "lessons.{draft_content|latest_content}.offers[].session_count",
+      "requiredness": "UNDECIDED_COMMON_REQUIREDNESS",
+      "limit": "월/전체/회차 기준 구분"
+    },
+    {
+      "id": "C11",
+      "source_path": "lesson.prices",
+      "candidate_location": "lessons.{draft_content|latest_content}.offers[].price (amount/currency/basis)",
+      "requiredness": "UNDECIDED_COMMON_REQUIREDNESS",
+      "limit": "월/시간/회/패키지 및 세금·조건 분리. 환산 시 정확 기준 필요"
+    },
+    {
+      "id": "C12",
+      "source_path": "lesson.price_conditions",
+      "candidate_location": "lessons.{draft_content|latest_content}.price_conditions",
+      "requiredness": "UNDECIDED_COMMON_REQUIREDNESS",
+      "limit": "포함 사항·세금·조건 등 정확 의미 확인"
+    },
+    {
+      "id": "C13",
+      "source_path": "lesson.curriculum",
+      "candidate_location": "lessons.{draft_content|latest_content}.curriculum",
+      "requiredness": "UNDECIDED_COMMON_REQUIREDNESS",
+      "limit": "레슨 계획과 플랫폼의 서비스 제공 절차가 동일하다고 가정 금지"
+    },
+    {
+      "id": "C14",
+      "source_path": "lesson.preparations",
+      "candidate_location": "lessons.{draft_content|latest_content}.preparations",
+      "requiredness": "UNDECIDED_COMMON_REQUIREDNESS",
+      "limit": "제공 포함 여부 및 비용과 구분"
+    },
+    {
+      "id": "C15",
+      "source_path": "profile.display_name",
+      "candidate_location": "lessons.{draft_content|latest_content}.instructor_name",
+      "requiredness": "UNDECIDED_COMMON_REQUIREDNESS",
+      "limit": "계정 로그인 식별자와 독립"
+    },
+    {
+      "id": "C16",
+      "source_path": "profile.introduction",
+      "candidate_location": "lessons.{draft_content|latest_content}.instructor_intro",
+      "requiredness": "UNDECIDED_COMMON_REQUIREDNESS",
+      "limit": "요약/상세 및 대상 의미 구별"
+    },
+    {
+      "id": "C17",
+      "source_path": "profile.credentials_and_details",
+      "candidate_location": "lessons.{draft_content|latest_content}.instructor_details",
+      "requiredness": "UNDECIDED_COMMON_REQUIREDNESS",
+      "limit": "주소·공개 범위는 이력과 분리된 정확 하위 필드 후보. 증명 자료 권리·비밀 최소화"
+    },
+    {
+      "id": "C18",
+      "source_path": "materials",
+      "candidate_location": "lessons.{draft_content|latest_content}.material_refs (with lessons.materials)",
+      "requiredness": "UNDECIDED_COMMON_REQUIREDNESS",
+      "limit": "레슨 소속, 원본 및 고정 승인 참조 보호. 실제 자료/권리 검증 필요"
+    },
+    {
+      "id": "C19",
+      "source_path": "lesson_or_profile.links",
+      "candidate_location": "lessons.{draft_content|latest_content}.links",
+      "requiredness": "UNDECIDED_COMMON_REQUIREDNESS",
+      "limit": "출처/공개 권리·플랫폼 허용 방식 확인"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "TX1",
+      "name": "Command + domain",
+      "rule": "Trusted preaccount scope issued by auth flow, exact canonical semantic comparison. Lock/unique command; commit domain write and receipt together, rollback both. A response loss re-reads receipt. Expiry cannot authorize blind replay. W03 and domain writes retain separate ownership."
+    },
+    {
+      "id": "TX2",
+      "name": "Lesson saves",
+      "rule": "Lock owner/lesson row, recheck active and expected token; modify only addressed slot/path, not stale whole row; fresh change token on successful save, compare base LATEST token when required; DRAFT/LATEST/APPLIED independent. Original (id,copies) alternative requires same lesson lifecycle guard across rows."
+    },
+    {
+      "id": "TX3",
+      "name": "Ownership and nested schema",
+      "rule": "Account/lesson-owner guards on every write/read. Validate unique exact connection, authority, binding, material and observation identifiers and references including same owner/lesson, platform, environment, relation lifetime and reference type. No unchecked free-form JSON; nested contract not implemented by this DDL. Avoid stale whole-row overwrite; owner writes authorized fields only."
+    },
+    {
+      "id": "TX4",
+      "name": "Work accept",
+      "rule": "Freeze exact approval condition/decision and approved values, rule digest, material IDs/hashes and target lifetime; validate source and current authority; lock command/lesson as needed; protect frozen refs before dispatch. Do not create work for each synchronous request."
+    },
+    {
+      "id": "TX5",
+      "name": "Cross-owner effect guard",
+      "rule": "Serialize for canonical (platform,environment,namespace,native_account_key) using shared PostgreSQL transaction lock keyed by canonical identity; hash collisions may over-serialize, never assume hash equality means same identity. Under READ COMMITTED acquire lock in a separate statement then scan committed open effects of all owners, test actual semantic overlap and reserve all scopes atomically. All writers including release use same gate. No dispatch until durable POSSIBLE intent committed. Unknown remains protected. Deadlock ordering, index cost, exact conflict semantics, and real entry fencing pending tests."
+    },
+    {
+      "id": "TX6",
+      "name": "Observation and reflection",
+      "rule": "Normalized facts bound to exact target, attempt and causal order. Persist verdict and partial/possible effects independently of APPLIED updates and logging/delivery. Lock target lesson and compare active binding lifetime and causal evidence before merging only confirmed facts; do not replace with unknown. Standalone read fact may preserve owner-local evidence without creating fictitious work; do not infer history from current fact."
+    },
+    {
+      "id": "TX7",
+      "name": "Authority and cleanup",
+      "rule": "Approval/decision immutable, revocation and limitations separate. Recheck runtime permission at real entry; fail closed on unavailable authority; no new effect after proven loss. DB lock alone cannot fence browser/network. End account/lesson logically; only purge after confirmed no protected references/open effects, retention and rights checks; actual disposal evidence distinct. D13 local-first, conditional approved preservation; no raw secret in DB."
+    },
+    {
+      "id": "TX8",
+      "name": "Operational records",
+      "rule": "Append required REQUEST/APPROVAL/START/END events only; no UPDATE/DELETE by normal application. Validate related IDs, type, scope, exact START, preaccount-to-account bridge and timing; END actual results/errors; record failure must not change confirmed external effect. Separate retention process; no use of logs to reconstruct mutable control by assumption."
+    }
+  ],
+  "verification": {
+    "static_checks": [
+      {
+        "id": "41_UNITS_EXACT",
+        "pass": true
+      },
+      {
+        "id": "59_OPERATIONS_EXACT",
+        "pass": true
+      },
+      {
+        "id": "ALL_CRUD_REFERENCES",
+        "pass": true
+      },
+      {
+        "id": "19_SEMANTIC_FIELDS",
+        "pass": true
+      },
+      {
+        "id": "FOUR_PLUS_TWO",
+        "pass": true
+      },
+      {
+        "id": "PLATFORM_6",
+        "pass": true
+      },
+      {
+        "id": "EVENT_TYPES",
+        "pass": true
+      },
+      {
+        "id": "MODEL_RESULTS",
+        "pass": true
+      },
+      {
+        "id": "PG14_NOT_RUN",
+        "pass": true
+      }
+    ],
+    "reference_model": {
+      "tests": [
+        {
+          "id": "M01",
+          "title": "Copy isolation and connection-only APPLIED",
+          "guarded": true,
+          "weakened_detected": true,
+          "pass": true
+        },
+        {
+          "id": "M02",
+          "title": "Stale token and retired lesson",
+          "guarded": true,
+          "weakened_detected": true,
+          "pass": true
+        },
+        {
+          "id": "M03",
+          "title": "Ownership and same lesson material",
+          "guarded": true,
+          "weakened_detected": true,
+          "pass": true
+        },
+        {
+          "id": "M04",
+          "title": "Command replay and conflict",
+          "guarded": true,
+          "weakened_detected": true,
+          "pass": true
+        },
+        {
+          "id": "M05",
+          "title": "Atomic receipt / domain effect and pre-account scope",
+          "guarded": true,
+          "weakened_detected": true,
+          "pass": true
+        },
+        {
+          "id": "M06",
+          "title": "Same real external identity cross-owner overlap",
+          "guarded": true,
+          "weakened_detected": true,
+          "pass": true
+        },
+        {
+          "id": "M07",
+          "title": "Possible entry survives crash and unknown",
+          "guarded": true,
+          "weakened_detected": true,
+          "pass": true
+        },
+        {
+          "id": "M08",
+          "title": "Confirmed outcome independent of reflection / record failure",
+          "guarded": true,
+          "weakened_detected": true,
+          "pass": true
+        },
+        {
+          "id": "M09",
+          "title": "Late evidence and binding lifetime",
+          "guarded": true,
+          "weakened_detected": true,
+          "pass": true
+        },
+        {
+          "id": "M10",
+          "title": "Material purge protected by frozen work",
+          "guarded": true,
+          "weakened_detected": true,
+          "pass": true
+        },
+        {
+          "id": "M11",
+          "title": "Actual entry must recheck authority",
+          "guarded": true,
+          "weakened_detected": true,
+          "pass": true
+        },
+        {
+          "id": "M12",
+          "title": "END exact START and same scope",
+          "guarded": true,
+          "weakened_detected": true,
+          "pass": true
+        },
+        {
+          "id": "M13",
+          "title": "Draft vs confirmed vs platform readiness",
+          "guarded": true,
+          "weakened_detected": true,
+          "pass": true
+        },
+        {
+          "id": "M14",
+          "title": "Four core rows do not represent independent pre-account command control",
+          "guarded": true,
+          "weakened_detected": true,
+          "pass": true
+        }
+      ],
+      "pass": 14,
+      "total": 14,
+      "limitations": "Deterministic reference predicates and illustrative state transitions only. No SQL execution, locks, network, platform or product test. M05/M06/M11 assume transaction/overlap/fence guarantees; M13 synthetic predicate, not actual required field. M14 detects a placement gap in the deliberately strict four-table candidate, not impossibility of every four-table design."
+    },
+    "postgres_plan": [
+      {
+        "id": "PG01",
+        "title": "DDL 초기 설치",
+        "scenario": "빈 PostgreSQL 14 테스트 DB에서 SQL 전체 실행; catalog에서 테이블 20, 뷰 2, FK 및 인덱스 대조",
+        "postgres_status": "NOT_RUN",
+        "four_core_reference": "DDL not executed"
+      },
+      {
+        "id": "PG02",
+        "title": "3본 독립성",
+        "scenario": "동일 레슨의 DRAFT/LATEST를 저장하고 하나만 변경; 연결-only APPLIED 생성 및 확인 사실 추가",
+        "postgres_status": "NOT_RUN",
+        "four_core_reference": "M01,M02"
+      },
+      {
+        "id": "PG03",
+        "title": "소유권·자료 FK",
+        "scenario": "타 계정 레슨/외부계정의 binding과 타 레슨 자료 참조 삽입",
+        "postgres_status": "NOT_RUN",
+        "four_core_reference": "M03"
+      },
+      {
+        "id": "PG04",
+        "title": "명령 원자성",
+        "scenario": "동일 키 동시 요청, 도메인 변경 후 receipt 확정 전 장애, commit 응답 유실",
+        "postgres_status": "NOT_RUN",
+        "four_core_reference": "M04,M05"
+      },
+      {
+        "id": "PG05",
+        "title": "변경 기준과 ABA",
+        "scenario": "DRAFT 수정 경합, 삭제 후 재생성 및 오래된 토큰 전달, LATEST 변경 경합",
+        "postgres_status": "NOT_RUN",
+        "four_core_reference": "M02"
+      },
+      {
+        "id": "PG06",
+        "title": "효과 충돌",
+        "scenario": "다른 goal/내부 계정 관계에서 동일 실제 외부 identity와 conflict key 동시 확보",
+        "postgres_status": "NOT_RUN",
+        "four_core_reference": "M06"
+      },
+      {
+        "id": "PG07",
+        "title": "진입 복구",
+        "scenario": "POSSIBLE 저장 전/후 장애 및 응답 유실",
+        "postgres_status": "NOT_RUN",
+        "four_core_reference": "M07"
+      },
+      {
+        "id": "PG08",
+        "title": "판정과 반영 독립",
+        "scenario": "확인 판정 저장 후 L2 반영 충돌·실패 유도",
+        "postgres_status": "NOT_RUN",
+        "four_core_reference": "M08"
+      },
+      {
+        "id": "PG09",
+        "title": "관측 순서와 재연결",
+        "scenario": "최신 관측 반영 후 오래된 관측 도착 및 연결 해제/재연결",
+        "postgres_status": "NOT_RUN",
+        "four_core_reference": "M09"
+      },
+      {
+        "id": "PG10",
+        "title": "종료·자료 보호",
+        "scenario": "레슨 논리 종료와 저장 경쟁, 고정 goal 자료 참조 중 파기 시도",
+        "postgres_status": "NOT_RUN",
+        "four_core_reference": "M10"
+      },
+      {
+        "id": "PG11",
+        "title": "권한·차단",
+        "scenario": "권한 철회와 실제 실행기 진입 경쟁, 네트워크 분할",
+        "postgres_status": "NOT_RUN",
+        "four_core_reference": "M11"
+      },
+      {
+        "id": "PG12",
+        "title": "운영 사건",
+        "scenario": "계정 전 기록, END→START 정확 참조, 타인 기록 연결, 기록 실패",
+        "postgres_status": "NOT_RUN",
+        "four_core_reference": "M12"
+      },
+      {
+        "id": "PG13",
+        "title": "필드 검증",
+        "scenario": "DRAFT 누락, 잘못된 타입, LATEST 공통 조건, mock profile 조건 및 실제 지원 HOLD",
+        "postgres_status": "NOT_RUN",
+        "four_core_reference": "M13"
+      },
+      {
+        "id": "PG14",
+        "title": "최소성 비교",
+        "scenario": "현재 20테이블 후보와 기존 9테이블 및 통합 후보에 같은 시나리오 적용",
+        "postgres_status": "NOT_RUN",
+        "four_core_reference": "M14; design comparison only"
+      }
+    ],
+    "limits": [
+      "No PostgreSQL 14 server/client/psycopg in current container. DDL syntax/catalog/constraints not executed; no lock, MVCC, recovery, throughput or external tests. Reference predicates authored with atomic/fence assumptions; not proof of SQL behavior.",
+      "41/59/19 coverage is source mapping, not all exact values/branches verified; K10 and platform field constraints remain open.",
+      "Exact nested schema, JSON reference validation, ownership/fencing, immutable permissions, cleanup/retention and identity overlap algorithm must become executable tests. No four/six/nine/twenty minimum proven."
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 # R01 DB 재설계 — 독립 후보 (2026-12-06)
 
-**현재 상태: 후보 / 팀 미채택 / 구현 미변경 / 설계 검증 미실행.**  
+**현재 상태: 후보 / 팀 미채택 / 구현 미변경 / 정적·참조 모델 검토, 실제 PostgreSQL 검증 미실행.**  
 기준선: [main 12171c6](https://github.com/ik-e/chaja-you/tree/12171c6b0b1851e2dc125bd0dca6bd88aee07a88). [결정·근거·현재 후보·작업 계획 JSON 원본](redesign-record-v01.json).
 
 ## 목적과 경계
@@ -120,3 +120,9 @@ R01 D15: 기존 서비스 가치 SV-V-001/H01~04 및 채택 기준 SV-C-038~044�
 - [물리 검증 계획](db-physical-validation-plan-v01.json): 14 시나리오, 미실행. P04 PLANNED_NOT_RUN, P05 미착수, P06 HOLD.
 
 기존 팀 정본·코드·DB/API·main·실제 외부 실행 변경 없음. 과거 문서의 상태는 당시 기록이며 최신 진행은 원장 참조.
+
+## 12/8 4개 핵심 테이블부터 재개 (최신 P03)
+
+[4개 기반 비교 검토](DB-FOUR-CORE-REVIEW-v01.md) · [DDL](db-four-core-schema-v01.sql) · [41/59/19 위치 및 비교 원본](db-four-core-comparison-v01.json) · [참조 모델](db-four-core-reference-v01.js).
+
+원래 4개안을 기준으로 4개 핵심 테이블 + 독립 명령/작업 제어 2개 후보 도출. 4개에 제어까지 내장하는 대안 및 기존 9개/20개 보존. 단일 레슨 행의 3논리본 표현은 물리 대안이며 승인된 물리 변경 아님. 정적 9/9, 합성 reference fixture 14/14; 실제 PG 0/14, 최소성/실행 보장 미검증. 앞부분의 과거 상태는 당시 기록. 최신 P03 원장 우선. main·팀 기준·구현 변경 없음.
