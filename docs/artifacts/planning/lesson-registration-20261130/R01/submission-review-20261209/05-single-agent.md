@@ -21,10 +21,13 @@ flowchart TD
  D --> E{값·근거·필수 조건 검증}
  E -->|충족| R[검토 결과 반환]
  E -->|누락·충돌| Q[확인 질문 반환]
- E -. 허용된 실험 보정 .-> F[필드 보정 최대 1회]
- F --> E
- F -->|실패| X
- Q -. 사용자 새 요청 .-> A
+ E -->|근거 있는 필드 오류이며 실험 보정 허용| G{보정 횟수 0회?}
+ E -->|그 외 오류| X
+ G -->|예| F[필드 보정 1회 및 결과 검사]
+ G -->|아니오| Q
+ F -->|후보 허용 또는 거부 후 원후보 유지| E
+ F -->|보정기 실패| X
+ Q -. 사용자 새 요청으로 독립 실행 .-> A
 ```
 
 제한 보정은 실험용 구현으로 제품 경로에 연결되지 않았다. 보정 루프를 필수 기능으로 전제하지 않는다.
@@ -69,6 +72,7 @@ flowchart TD
 | issues/requirements | 오류·필요 정보 | 준비 결과 |
 | preparation_end_id/items | PreparationContinuation | 필요 결과 보존 |
 | corrections | GoalCorrection[]: 정확 항목의 답변·상속 | 새 요청 |
+| correction_count | 정수 0..1: 실험 보정 횟수, 보정 전 증가 | 실험 요청 내에서만 |
 
 READY 항목은 정확 검토 대상·basis·공유 영향·필요 동의를 갖는다. INPUT_REQUIRED/AUTH_REQUIRED/UNSUPPORTED/FAILED/UNKNOWN은 문제 및 요구 정보를 반환한다. 공개 응답은 API 설계에서 확정한다.
 
@@ -79,10 +83,11 @@ READY 항목은 정확 검토 대상·basis·공유 영향·필요 동의를 갖
 | 입력 확인 | 구조화 또는 규칙 적용 | 오류 종료 | PreparationProvider.prepare |
 | 구조화 | 규칙 적용 | 질문/오류 종료 | Extractor.extract |
 | 규칙 적용 | 평가 | 질문/오류 종료 | 준비 검증 코드 |
-| 평가 | 검토 결과 반환 | 질문/오류 또는 실험 보정 | PreparationProvider의 issue/ready 판단 |
-| 실험 보정 | 재평가 | 오류 또는 원후보 유지 | BoundedReflectionExtractor |
+| 평가 | 검토 결과 반환 | 질문/오류 또는 보정 허용·횟수 확인 | PreparationProvider의 issue/ready 판단 |
+| 보정 횟수 확인 | 0회일 때만 실험 보정 진입 | 1회면 미충족 결과 반환 | 설계상 한도 검사, 기존 보정기는 단일 호출 구조 |
+| 실험 보정 | 횟수 1 증가, 허용 후보 또는 원후보로 재평가 | 보정기 실패 시 오류 종료 | BoundedReflectionExtractor |
 
-기존 구현은 PrepareInput→Preparation 구조이며 신규 준비 END 계약 연결 및 실제 노드별 회귀 시험이 필요하다. LangGraph 실행 또는 실제 모델 평가 루프의 구현을 의미하지 않는다.
+개념 전이는 보정 상한을 나타내며 실제 보정 wrapper는 최종 PreparationProvider 검사 이전에 미지원 필드를 식별하여 1회만 호출한다. 기존 구현은 PrepareInput→Preparation 구조이며 신규 준비 END 계약 연결 및 실제 노드별 회귀 시험이 필요하다. LangGraph 실행 또는 실제 모델 평가 루프의 구현을 의미하지 않는다.
 
 ## 9. 종료 조건
 

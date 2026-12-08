@@ -70,7 +70,7 @@ flowchart TD
 | 검증 결과 | 미지원 필드 오류 존재 | 가격 사실 후보 확인 |
 | 등록 준비 완료 여부 | 미완료 | 미완료 |
 
-보정으로 가격 사실 후보를 확보했지만, VAT 등 필수 정보가 부족하여 등록 준비는 양쪽 모두 완료되지 않았다. 내부 가격 후보는 최종 확정 금액과 구분한다.
+보정 적용 쪽에서 가격 사실 후보를 확인했지만, VAT 등 필수 정보가 부족하여 양쪽 모두 준비 미완료였다. 내부 가격 후보는 최종 확정 금액과 구분한다. 보정 전 사실 후보 부재 및 보정 후 미지원 이슈 완전 제거는 해당 시험의 직접 확인 항목이 아니므로 정확도 개선율은 산출하지 않는다.
 
 ## 4. 추적 증빙
 
@@ -87,9 +87,9 @@ flowchart TD
 
 | 지표 | 결과 |
 | --- | --- |
-| 보정 관련 기능 시험 | 6/6 통과 |
+| 보정 관련 기능 시험 | 6/6 통과(전체 CI 및 동일 시험 코드 대조) |
 | 보정 요청 상한 | 1회 |
-| 동일 입력 A/B 비교 | 1건 |
+| 동일 입력 A/B 비교 | 1쌍(SC-02만 해당) |
 | 최종 준비 성공 | A 0/1 → B 0/1 |
 | 실제 모델 호출 | 0회 |
 | AI 사용 비용 | 없음(모의 시험) |
@@ -130,4 +130,4 @@ SC-03은 삭제와 변조를 포함한 하나의 시험 메서드다. 전체 시
 
 결정적 규칙 검증과 원본 대조를 우선한다. 실제 모델 평가·보정 방식의 적용 여부는 동일 입력을 대상으로 한 독립 평가와 비용·성능 비교 후 판단한다. 정상 입력의 불필요한 보정 여부, 실제 모델 보정 전후의 품질 및 추가 비용은 후속 시험 대상이다.
 
-재현: [시험 코드](https://github.com/ik-e/chaja-you/blob/8c56fd3ece55bd1413d5cf25d3d7d24712e10ee3/product/lesson-registration/tests/modules/preparation/test_reflection.py) 및 [실행 조건·세부 증빙](./06-self-reflection-evidence.json).
+재현: [시험 코드](https://github.com/ik-e/chaja-you/blob/8c56fd3ece55bd1413d5cf25d3d7d24712e10ee3/product/lesson-registration/tests/modules/preparation/test_reflection.py) 및 [실행 조건·세부 증빙](https://github.com/ik-e/chaja-you/blob/512581813362911ba6bea038c25cc8b57c310e32/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/06-self-reflection-evidence.json).
