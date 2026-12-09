@@ -37,6 +37,10 @@ flowchart TD
 | 실패 | ExtractorResponseError → RUNTIME_ERROR; 기타 호출 예외 → MODEL_UNAVAILABLE |
 | 설정 | 선택형 OpenAI Responses 어댑터: 명시 설정 모델, 양의 제한시간, max_output_tokens=1200, store=false |
 
+### 프롬프트와 권한 경계
+
+이전 공식 문서의 비신뢰 입력 원칙을 유지한다. 실제 [OpenAI 추출기 코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/preparation/openai_extractor.py)는 원문을 명령이 아닌 데이터로 취급하고 문자 그대로의 사실을 추출하도록 지시한다. system 프롬프트와 user의 source_text/fields 데이터를 구분하고 strict JSON Schema 후보를 요청한다. 인용은 원문의 비어 있지 않은 부분 문자열이어야 하고 값은 인용에 포함되어야 한다. 후속 서버 코드가 후보의 근거와 규칙을 검사한다. 모델에는 외부 인증·승인·저장·제출 권한을 부여하지 않는다.
+
 가격 인용이 존재해도 VAT 포함 여부와 패키지 입력의 적합성을 자동으로 확정하지 않는다. 실제 모델 품질과 운영 모델·제한시간은 별도 검증/결정 대상이다.
 
 ## 4. CoT · ReAct 매핑 및 기록
@@ -49,6 +53,8 @@ flowchart TD
 | 검사 | 코드에서 원문·값·필수 조건·규칙 확인 |
 
 모델이 도구를 자율 선택·반복 실행하는 ReAct는 사용하지 않는다. 현재 확인된 정보 준비 결과의 facts, issues, provenance는 결과 데이터이며 노드별 실행 trace를 보존하는 증거는 아니다. 내부 추론 원문은 결과서의 요구 증거로 간주하지 않는다.
+
+이전 [공식 상태 전이 설계서](https://github.com/ik-e/chaja-you/blob/78606dca8e7798318b9d1b0346b2c42962d7cc9d/docs/step3/submission-rb03/단일에이전트_상태전이그래프_설계서.md)의 기록 기준은 비공개 추론 원문 대신 기준 ID, 검사 코드, 원본 근거 ID, 도구 결과, 수정 요약, 종료·판정 및 소요 시간을 기록하는 것이었다. 이 설계 원칙과 현재 실제 결과 데이터 및 미확보 노드별 trace를 구별한다. 목표 PREPARE writer는 정확 Q 입력과 필요한 불변 결과를 기록하고 준비 작업을 종료한다. [writer 계약](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/writer-contract-v01.json)의 PREPARE guard 및 CP-12/16의 최소 비민감 기록 원칙이 우선한다.
 
 ## 5. Tool 선택 및 재추론
 
@@ -98,6 +104,14 @@ flowchart TD
 ## 9. 종료 조건
 
 기존 함수는 Preparation 결과를 반환하거나 PortFailure를 발생시킨다. ready 여부는 외부 승인·실행·접수 완료가 아니다. 신규 후보 PreparedItem에는 READY, INPUT_REQUIRED, AUTH_REQUIRED, UNSUPPORTED, FAILED, UNKNOWN 상태가 정의되어 있다. 해당 상태의 정확 구조를 유지하되 실제 기존 함수의 반환 상태와 동일하다고 간주하지 않는다.
+
+| 종료 의미 | 현행 코드 또는 후보 근거 | 이후 동작 |
+| --- | --- | --- |
+| 정상 준비 | 기존 Preparation(ready=true) / 후보 READY | 검토 대상으로 반환; 승인·수락·접수와 별개 |
+| 사람의 정보·권한 확인 필요 | 기존 ready=false 및 issues / 후보 INPUT_REQUIRED, AUTH_REQUIRED | 문제·필요 행동 제공; 영향 실행 차단; 정확 참조로 신규 요청 |
+| 지원 불가·실패·불명 | 기존 PortFailure 또는 문제 포함 Preparation / 후보 UNSUPPORTED, FAILED, UNKNOWN | 성공 표시 금지; 현행 오류 정책에 따른 안전 종료 |
+
+이전 문서의 END_READY/END_QUESTION/END_ERROR는 설명용 종료 이름이었다. 현행 실제 Enum 또는 StateGraph 노드 이름으로 사용하지 않는다. 위 표의 기존 코드와 목표 의미 타입은 동일 wire 상태가 아니다.
 
 기존 선택형 모델 공급자와 합성 HTTP 대역 시험은 확인됐으나 실제 외부 모델 호출·의미 정확성, 신규 Q28/Q29 전체 연결 및 교육 가이드 적합성은 미확인이다.
 
