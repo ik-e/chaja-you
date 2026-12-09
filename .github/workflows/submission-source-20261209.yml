@@ -1,0 +1,28 @@
+name: Submission source bundle 20261209
+on:
+  push:
+    branches: [r01/submission-render-20261209]
+permissions:
+  contents: read
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 10f22968ac903ef39c3927c815bb435d3b06c6f2
+          persist-credentials: false
+      - name: Collect pinned manuscript
+        run: |
+          mkdir -p bundle
+          cp -a 'docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/.' bundle/
+          git rev-parse HEAD > bundle/SOURCE-COMMIT.txt
+          cd bundle
+          find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: midterm-source-10f22968
+          path: bundle/
+          if-no-files-found: error
+          retention-days: 7
