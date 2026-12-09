@@ -51,3 +51,18 @@ test("OPEN이 grant 없이 확인되면 재사용, 사람이 로그인하는 OPE
   await human.open(work);
   assert.equal(retentionText(human).state, "none");
 });
+
+test("서버가 current.reused를 주면 그 값만 따르고, 사람이 로그인한 뒤 재시도는 재사용이 아니다", async () => {
+  const work = { work_id: "W", selection_change_no: 1, goals: [{ item: { goal_id: "G" } }] };
+  const seq = (...replies) => ({ post: async () => ({ ok: true, status: 200, data: replies.shift() }) });
+  const r = { access_id: "A", generation: 1 };
+  const flagged = createAuthSession(seq({ receipt: r, current: { state: "VERIFIED", reused: false } }));
+  await flagged.open(work);
+  assert.equal(retentionText(flagged).state, "none");
+  const reused = createAuthSession(seq({ receipt: r, current: { state: "VERIFIED", reused: true } }));
+  await reused.open(work);
+  assert.equal(retentionText(reused).state, "reused");
+  const retry = createAuthSession(seq({ receipt: r, current: { state: "HUMAN" }, grant: { viewer_grant: "x" } }, { receipt: r, current: { state: "VERIFIED" } }));
+  await retry.open(work); await retry.open(work);
+  assert.equal(retentionText(retry).state, "none");
+});

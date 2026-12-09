@@ -62,6 +62,16 @@ export function createAuthSession(api) {
     if (data.grant) s.grant = data.grant;
   }
 
+  const humanLogin = new Set(); // 사람이 직접 로그인 창을 연 접근. 재시도로 grant가 안 와도 재사용이 아니다.
+  /** 재사용 표시: 서버가 current.reused를 주면 그 값만 따른다(R03 제안). 아직 없는 서버에서는 'OPEN이 grant 없이 확인됨'으로 추정하되 사람이 연 접근은 제외한다. */
+  function markReused(kind, data) {
+    if (!s.access) return;
+    if (data.grant) humanLogin.add(s.access.accessId);
+    const verified = data.current?.state === "VERIFIED";
+    if (typeof data.current?.reused === "boolean") s.access.reused = data.current.reused && verified;
+    else if (kind === "OPEN" && !data.grant && verified && !humanLogin.has(s.access.accessId)) s.access.reused = true;
+  }
+
   async function send(kind, key, body) {
     const res = await api.post(PATH, body);
     if (res.unknown) { s.pending = { kind, key, body }; return { kind: "unknown", result: res }; }
@@ -69,8 +79,7 @@ export function createAuthSession(api) {
     if (!res.ok) return { kind: "rejected", result: res };
     if (res.status === 202) return { kind: "reserved", result: res };
     adopt(res.data);
-    // 새 업무의 OPEN이 Viewer grant 없이 바로 확인되면 서버가 보존 인증을 복원한 것이다(TASK-068). 서버 응답에 별도 표시는 없다.
-    if (kind === "OPEN" && !res.data.grant && s.current?.state === "VERIFIED" && s.access) s.access.reused = true;
+    markReused(kind, res.data);
     return { kind: "ok", replayedWithoutGrant: kind !== "STATUS" && !res.data.grant && (kind === "OPEN" || kind === "REFRESH") };
   }
 
@@ -107,6 +116,7 @@ export function createAuthSession(api) {
     if (res.status === 404) return { kind: "notfound" };
     if (!res.ok) return { kind: "rejected", result: res };
     s.access = access; s.current = res.data.current; s.scopeNo = scopeNo;
+    if (typeof s.current?.reused === "boolean") s.access.reused = s.current.reused && s.current.state === "VERIFIED";
     return { kind: "ok" };
   }
   async function retryPending() {
