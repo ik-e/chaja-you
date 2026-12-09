@@ -12,13 +12,13 @@
 
 ```mermaid
 flowchart TD
- A["PreparationProvider.prepare"] --> B["PrepareInput 검증 및 _check_profile"]
+ A["PreparationProvider.prepare"] --> B["PrepareInput 검증<br/>_check_profile"]
  B -->|검증 성공| C["Extractor.extract"]
  B -->|검증 실패| X["PortFailure"]
- C -->|후보 배열 반환| D["후보 형식·원문·단위·규칙 검사"]
+ C -->|후보 배열 반환| D["후보 형식·원문 검사<br/>단위·규칙 검사"]
  C -->|호출·응답 오류| X
  D -->|후보 형식 오류| X
- D --> E["Preparation 결과 구성 및 스키마 검사"]
+ D --> E["Preparation 결과 구성<br/>스키마 검사"]
  E -->|유효| F["Preparation 반환"]
  E -->|결과 형식 오류| X
 ```
@@ -66,10 +66,10 @@ flowchart TD
 | Extractor | source_text, fields; field, value, quote 후보 배열 |
 | 기존 Preparation | ready, values, facts, issues, provenance |
 | 목표 Q28Input | goals: GoalList |
-| 목표 Q29Input | preparation_end_id: Id; corrections: GoalCorrection[] 선택 |
+| 목표 Q29Input | preparation_end_id: Id; corrections: `GoalCorrection[]` 선택 |
 | 목표 PreparedItem | READY: goal_index, status, reviewed_goal, basis, shared_impact_refs, required_consents; 그 밖의 상태: goal_index, status, issues, requirements, 선택 condition_ref |
 | 목표 PreparedBasis | latest_content_digest, scope_digest, review_digest, valid_until |
-| 목표 PreparationContinuation | preparation_end_id, items: PreparedItem[] |
+| 목표 PreparationContinuation | preparation_end_id, items: `PreparedItem[]` |
 
 앞의 세 행은 기존 코드·계약, 뒤의 다섯 행은 신규 의미 타입 원본이다. 별도 TypedDict 기반 공유 State는 미구현이다. 정확 스키마는 [API 상세 명세](./api-detail-index.md)와 [통합 스키마](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/integrated-schema-v04.json)에 있다.
 

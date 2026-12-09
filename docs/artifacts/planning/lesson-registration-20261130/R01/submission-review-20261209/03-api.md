@@ -177,7 +177,11 @@
 
 공개 HTTP 계약 미정 항목은 2절에 표시했다. 세부 페이지 처리와 오류 매핑은 미정이다.
 
-**응답 유실과 기존 기록 확인(잔여 공개 계약):** 저장 응답은 lesson_id·copy·changed를 제공하나 작업 기록 ID는 포함하지 않는다. UUID로 현재 저장본을 확인할 수 있지만 현재 값과 특정 과거 저장 결과는 별개다. 준비·승인·수락 응답 유실 시 알고 있는 기존 준비 ID 등 정확한 선행 참조 또는 필요한 선택적 식별 참조로 본인 기록을 읽기 전용 조회하는 계약을 확정해야 한다. 조회 목록에서 내용·시간이 유사하다는 이유만으로 과거 작업을 선택하지 않는다. 정확한 원래 기록을 확인할 수 없으면 해당 요청·수락·외부 효과의 불명 상태를 각각 유지한다. 구체 참조 형식, 조회 경로·응답, 기록 ID 미확보·중복 후보·권한 오류 처리와 v1 호환은 미확정이다. 기존 v1 kind/key 조회는 호환 기간 유지하며 신규 공통 멱등 키를 요구하지 않는다.
+**응답 유실과 기존 기록 확인(잔여 공개 계약):** 저장 응답은 lesson_id·copy·changed를 제공하나 작업 기록 ID는 포함하지 않는다. UUID로 현재 저장본을 확인할 수 있지만 현재 값과 특정 과거 저장 결과는 별개다.
+
+준비·승인·수락 응답 유실 시 알고 있는 기존 준비 ID 등 정확한 선행 참조 또는 필요한 선택적 식별 참조로 본인 기록을 읽기 전용 조회하는 계약을 확정해야 한다. 조회 목록에서 내용·시간이 유사하다는 이유만으로 과거 작업을 선택하지 않는다. 정확한 원래 기록을 확인할 수 없으면 해당 요청·수락·외부 효과의 불명 상태를 각각 유지한다.
+
+구체 참조 형식, 조회 경로·응답, 기록 ID 미확보·중복 후보·권한 오류 처리와 v1 호환은 미확정이다. 기존 v1 kind/key 조회는 호환 기간 유지하며 신규 공통 멱등 키를 요구하지 않는다.
 
 ### 정의된 공개 DTO와 관련 핵심 타입
 
@@ -379,11 +383,19 @@ HTTP 요청의 성공과 외부 목표의 성공은 별개다. 공개 응답 형
 
 ## 6. Timeout·재시도·멱등성
 
-모델·브라우저 호출 제한시간은 미정이다. 기존 모델 비교 시험은 30초 제한으로 수행했다. 자동 재시도는 0회다. 사용자 응답은 새로운 요청으로 처리하며 준비 결과·승인·현재 조건을 재검증한다. 내부 저장은 UUID·본·CREATE/UPDATE 및 접수 순서에 따라 처리한다. 외부 효과의 충돌 범위는 정규화된 플랫폼·실행환경·검증된 외부 계정·정확 대상 또는 신규 생성 범위의 결합으로 판단한다. 동일 외부 계정을 공유하는 서로 다른 서비스 계정도 충돌 범위에 포함한다. 수락된 정확 목표와 현재 권한을 다시 검사하고 실제 인계 전에 단일 수행권 및 START 기록을 확정한 뒤 DB 트랜잭션 밖에서 외부 I/O를 실행한다. 이미 인계했을 가능성이 있으면 외부 변경을 다시 보내지 않고 독립 읽기만 허용한다. 응답 유실과 실제 외부 효과 불명을 구별하고 정확한 기존 기록·효과를 확인할 수 없으면 불명 유지 및 자동 재실행 금지. 실제 동시 수행권·장애 경계 검증은 잔여 작업이다.
+모델·브라우저 호출 제한시간은 미정이다. 기존 모델 비교 시험은 30초 제한으로 수행했다. 자동 재시도는 0회다. 사용자 응답은 새로운 요청으로 처리하며 준비 결과·승인·현재 조건을 재검증한다. 내부 저장은 UUID·본·CREATE/UPDATE 및 접수 순서에 따라 처리한다.
+
+외부 효과의 충돌 범위는 정규화된 플랫폼·실행환경·검증된 외부 계정·정확 대상 또는 신규 생성 범위의 결합으로 판단한다. 동일 외부 계정을 공유하는 서로 다른 서비스 계정도 충돌 범위에 포함한다. 수락된 정확 목표와 현재 권한을 다시 검사하고 실제 인계 전에 단일 수행권 및 START 기록을 확정한 뒤 DB 트랜잭션 밖에서 외부 I/O를 실행한다. 이미 인계했을 가능성이 있으면 외부 변경을 다시 보내지 않고 독립 읽기만 허용한다.
+
+응답 유실과 실제 외부 효과 불명을 구별하고 정확한 기존 기록·효과를 확인할 수 없으면 불명 유지 및 자동 재실행 금지. 실제 동시 수행권·장애 경계 검증은 잔여 작업이다.
 
 
 명세: [JSON Schema](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/integrated-schema-v04.json) · [경로 및 호환 명세](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/api-transition-v02.json).
 
 ### 현행 구현 관측과 목표 계약의 구별
 
-R03의 [TASK-068](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/tasks/TASK-068.json)은 검토 중이다. [로컬 MOCK 검증](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/evaluations/EVIDENCE-TASK-068-20261209.json)에서 편집본 복원, 확정 응답과 동일 revision의 재조회, 무동의 폐기, 명시 동의 후 새 레슨·새 브라우저 문맥의 합성 인증 재사용, 만료 시 로그인 복귀, 읽기 전용 실행 관찰 및 거절·미확인 표시를 확인했다. A·수정 A·B는 각각 모의 신규 등록 접수 1건이며 실제 외부 수정이나 공개 성공이 아니다. R05의 기준 후보 05592441에서 새 레슨 로그인 생략(T69-03)과 보존 실행 관찰 프레임(T69-04)이 GAP이었다. R03은 [수정 커밋 55f55aaa](https://github.com/ik-e/chaja-you/commit/55f55aaa77dcdb014fd29209f3e0988cd71260ca) 및 [Draft PR #98](https://github.com/ik-e/chaja-you/pull/98)을 게시했다. 게시 후 R03 재실행에서 PASS 1·GAP 0·FAIL 0(59초)을 보고했다. R05 독립 재검증, R04 최종 UI 대조와 TASK-070 통합 판정은 남아 있다. [R05 기준 후보 결과](https://github.com/ik-e/chaja-you/blob/ecb12aab97457c9affab8d6c7e26d992649e5af3/docs/artifacts/runs/RUN-TASK-069-AUTH-MOCK-20261209.json) · [R03 수정 후보 결과](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/evaluations/EVIDENCE-TASK-068-20261209.json). 현행 시험의 PUT /v1/lessons/:id/draft, POST /v1/lessons/:id/latest 및 후속 GET, POST /v2/access-contexts/:id/retentions는 해당 시험 후보의 HTTP 관측이다. 기존 v1의 request_key/revision 재확인 결과를 신규 목표 v2의 일반 멱등 계약으로 확대하지 않는다. 이 기록으로 미정인 신규 21개 입출력 및 3개 응답을 확정하지 않는다.
+R03의 [TASK-068](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/tasks/TASK-068.json)은 검토 중이다. [로컬 MOCK 검증](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/evaluations/EVIDENCE-TASK-068-20261209.json)에서 편집본 복원, 확정 응답과 동일 revision의 재조회, 무동의 폐기, 명시 동의 후 새 레슨·새 브라우저 문맥의 합성 인증 재사용, 만료 시 로그인 복귀, 읽기 전용 실행 관찰 및 거절·미확인 표시를 확인했다. A·수정 A·B는 각각 모의 신규 등록 접수 1건이며 실제 외부 수정이나 공개 성공이 아니다.
+
+R05의 기준 후보 05592441에서 새 레슨 로그인 생략(T69-03)과 보존 실행 관찰 프레임(T69-04)이 GAP이었다. R03은 [수정 커밋 55f55aaa](https://github.com/ik-e/chaja-you/commit/55f55aaa77dcdb014fd29209f3e0988cd71260ca) 및 [Draft PR #98](https://github.com/ik-e/chaja-you/pull/98)을 게시했다. 게시 후 R03 재실행에서 PASS 1·GAP 0·FAIL 0(59초)을 보고했다. R05 독립 재검증, R04 최종 UI 대조와 TASK-070 통합 판정은 남아 있다. [R05 기준 후보 결과](https://github.com/ik-e/chaja-you/blob/ecb12aab97457c9affab8d6c7e26d992649e5af3/docs/artifacts/runs/RUN-TASK-069-AUTH-MOCK-20261209.json) · [R03 수정 후보 결과](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/evaluations/EVIDENCE-TASK-068-20261209.json).
+
+현행 시험의 PUT /v1/lessons/:id/draft, POST /v1/lessons/:id/latest 및 후속 GET, POST /v2/access-contexts/:id/retentions는 해당 시험 후보의 HTTP 관측이다. 기존 v1의 request_key/revision 재확인 결과를 신규 목표 v2의 일반 멱등 계약으로 확대하지 않는다. 이 기록으로 미정인 신규 21개 입출력 및 3개 응답을 확정하지 않는다.

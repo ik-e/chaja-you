@@ -11,17 +11,18 @@
 이 실험은 기존 Extractor 인터페이스를 감싸는 BoundedReflectionExtractor이며 [기존 준비 흐름](./05-single-agent.md)의 Extractor 호출 경계와 관련된다. 별도 LangGraph 노드로 구현된 것은 아니다. 기본 제품에는 연결되지 않았다. 원문 근거가 있는 미지원 필드만 최대 1회 재분류하며, 실제 정보 부족·충돌을 AI가 임의 해소하는 기능이 아니다.
 
 ```mermaid
+%%{init: {"flowchart":{"nodeSpacing":26,"rankSpacing":28,"padding":8,"wrappingWidth":240}}}%%
 flowchart TD
- A["초기 추출 후보"] --> B{"형식·원문·값 근거 검사"}
+ A["초기 추출 후보"] --> B{"형식·원문·값<br/>근거 검사"}
  B -->|부적합| E["초기 후보 유지"]
  B -->|적합| C{"미지원 필드 존재?"}
  C -->|아니오: 보정 0회| E
  C -->|예: 보정 1회| D["미지원 후보만 재분류"]
- D -->|응답| F{"허용 필드 및 값·인용 다중집합 일치?"}
- D -->|예외| X["MODEL_UNAVAILABLE 등 오류 종료"]
+ D -->|응답| F{"허용 필드?<br/>값·인용 다중집합 일치?"}
+ D -->|예외| X["MODEL_UNAVAILABLE 등<br/>오류 종료"]
  F -->|아니오| E
  F -->|예| G["정상 후보 + 보정 후보"]
- E --> V["PreparationProvider의 별도 검증"]
+ E --> V["PreparationProvider<br/>별도 검증"]
  G --> V
  V -->|검증 처리| R["준비 결과·미충족 사유 반환"]
  V -->|처리 오류| X

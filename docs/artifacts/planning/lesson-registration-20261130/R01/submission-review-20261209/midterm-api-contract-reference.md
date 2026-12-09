@@ -42,9 +42,9 @@ API 설계서의 기존 v1 및 목표 의미 계약을 조회하기 위한 보�
 | Q30 | 플랫폼 지원/조건 조회 | 의미 정의; 공개 query 매핑 미정 | platform_id*: PlatformId; action*: READ / CREATE / UPDATE / DELETE | SupportInfo |
 | Q31 | 외부 대상 목록/상세/상태 조회 | 정의 후보 | kind*: LIST; platform_id*: PlatformId; object_kind*: string (최소 길이 1) 또는 kind*: ITEM; target*: ExternalTarget | Observation / QueryResult |
 | Q32 | 외부 변경 결과 확인 | 정의 후보 | original_start_id*: integer (최소 1, 최대 9007199254740991) | EffectVerdict / ReflectionResult? |
-| Q33 | 외부 관리 대상 생성 | 정의 후보 | goals*: `array<CreateGoal>` (최소 개수 1, 중복 없음); approvals: `array<ApprovalItem>` (최소 개수 0, 중복 없음) | Admission / AcceptedGoals / EffectVerdict[] / ReflectionResult[] |
-| Q34 | 외부 정보/상태 수정 | 변경 실행 보류 | goals*: `array<UpdateGoal>` (최소 개수 1, 중복 없음); approvals: `array<ApprovalItem>` (최소 개수 0, 중복 없음) | Admission / AcceptedGoals / EffectVerdict[] / ReflectionResult[] |
-| Q35 | 외부 관리 대상 삭제 | 변경 실행 보류 | goals*: `array<DeleteGoal>` (최소 개수 1, 중복 없음); approvals: `array<ApprovalItem>` (최소 개수 0, 중복 없음) | Admission / AcceptedGoals / EffectVerdict[] / ReflectionResult[] |
+| Q33 | 외부 관리 대상 생성 | 정의 후보 | goals*: `array<CreateGoal>` (최소 개수 1, 중복 없음); approvals: `array<ApprovalItem>` (최소 개수 0, 중복 없음) | Admission / AcceptedGoals / `EffectVerdict[]` / `ReflectionResult[]` |
+| Q34 | 외부 정보/상태 수정 | 변경 실행 보류 | goals*: `array<UpdateGoal>` (최소 개수 1, 중복 없음); approvals: `array<ApprovalItem>` (최소 개수 0, 중복 없음) | Admission / AcceptedGoals / `EffectVerdict[]` / `ReflectionResult[]` |
+| Q35 | 외부 관리 대상 삭제 | 변경 실행 보류 | goals*: `array<DeleteGoal>` (최소 개수 1, 중복 없음); approvals: `array<ApprovalItem>` (최소 개수 0, 중복 없음) | Admission / AcceptedGoals / `EffectVerdict[]` / `ReflectionResult[]` |
 | Q36 | 현재 처리 과정/기존 요청 결과 조회 | 정의 후보 | record_id*: integer (최소 1, 최대 9007199254740991) | ProgressView |
 | Q37 | 오류 대응 안내 조회 | 정의 후보 | record_id*: integer (최소 1, 최대 9007199254740991) | Impact / AllowedResponse |
 | Q38 | 후속 동작 전달 | 정의 후보 | original_record_id*: Id; next_request_ref*: OpaqueRef | CommandDecision / RoutedResult |

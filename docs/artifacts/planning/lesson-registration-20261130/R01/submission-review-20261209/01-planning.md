@@ -80,7 +80,7 @@
 ### 시스템 구성
 
 ```mermaid
-flowchart LR
+flowchart TD
  U[강사] --> UI[웹 UI]
  UI <--> API[백엔드 API]
  API --> A[계정·권한]
@@ -184,7 +184,11 @@ AI의 기본 역할은 자유형 레슨 원문에서 명시된 사실과 인용�
 
 R02가 제시한 3개 플랫폼 직접 작업 20–30분 이내는 기획 V1.2의 희망 기준이며 채택된 수치 목표가 아니다. 실제 기준값/목표값은 위 정본의 미확정 상태를 유지한다. 지원되지 않은 목표·실패·미완료는 성공으로 계산하지 않는다.
 
-기존 제품의 크몽형 모의 등록에서 요금 변경 후 기존 승인 거부, 새 승인에 따른 단일 접수, 명시적 거절 처리를 확인했다. 재설계 후보는 마지막 편집본 보존·논리 만료와 기존 물리 스키마의 빈 copies 방지 migration을 로컬 PG14에서 부분 검증했다. 선택형 정보 추출 공급자의 서버 연결은 합성 입력 및 로컬 HTTP 대역에서 검증했다. 후속 로컬 시연 후보에서 독립 요청·승인·실행 연계, 보존 인증 복원, 주소·자료 승인 및 대표 모의 흐름을 검증했다. 기존 PostgreSQL 회귀 시험은 d609c006 후보에서 20개 모듈·374/374 통과했다. 현재 05592441 전체를 다시 시험한 결과가 아니며 TASK-070 시연 전체 재현은 별도다. 새로운 4테이블 설계의 전체 이관·실제 모델 품질·제품 수용과는 별개다. 7개 플랫폼 MVP 중 구체적인 모의 준비·승인 계약은 크몽·숨고 신규 등록으로 제한되어 있다. 나머지 플랫폼·업무의 계약 및 구현, 실제 등록·시간 절감은 검증하지 않았다.
+기존 제품의 크몽형 모의 등록에서 요금 변경 후 기존 승인 거부, 새 승인에 따른 단일 접수, 명시적 거절 처리를 확인했다. 재설계 후보는 마지막 편집본 보존·논리 만료와 기존 물리 스키마의 빈 copies 방지 migration을 로컬 PG14에서 부분 검증했다. 선택형 정보 추출 공급자의 서버 연결은 합성 입력 및 로컬 HTTP 대역에서 검증했다.
+
+후속 로컬 시연 후보에서 독립 요청·승인·실행 연계, 보존 인증 복원, 주소·자료 승인 및 대표 모의 흐름을 검증했다. 기존 PostgreSQL 회귀 시험은 d609c006 후보에서 20개 모듈·374/374 통과했다. 현재 05592441 전체를 다시 시험한 결과가 아니며 TASK-070 시연 전체 재현은 별도다. 새로운 4테이블 설계의 전체 이관·실제 모델 품질·제품 수용과는 별개다.
+
+7개 플랫폼 MVP 중 구체적인 모의 준비·승인 계약은 크몽·숨고 신규 등록으로 제한되어 있다. 나머지 플랫폼·업무의 계약 및 구현, 실제 등록·시간 절감은 검증하지 않았다.
 
 위험 및 보호 원칙은 목표 설계의 [공통 정책](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/effective-policy-v04.json)을 따른다.
 
@@ -199,4 +203,6 @@ R02가 제시한 3개 플랫폼 직접 작업 20–30분 이내는 기획 V1.2�
 
 기획 근거: [서비스 기획 및 사용자 조사 근거](https://github.com/ik-e/chaja-you/blob/0e3439b453241360a8516194bb6888f1f00f8054/docs/artifacts/planning/lesson-registration-20261123/proposal-v1.2.md) · [7개 플랫폼 업무 근거](https://github.com/ik-e/chaja-you/blob/0e3439b453241360a8516194bb6888f1f00f8054/docs/artifacts/planning/lesson-registration-20261126/integrated/planning-first-20261130/w06-platform-work-evidence.json). [모의 등록 및 최신 검증](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/evidence/R01-REDESIGN-IMPLEMENTATION-20261208-01.json).
 
-R03의 [TASK-068](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/tasks/TASK-068.json)은 검토 중이다. [로컬 MOCK 검증](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/evaluations/EVIDENCE-TASK-068-20261209.json)에서 편집본 복원, 확정 응답과 동일 revision의 재조회, 무동의 폐기, 명시 동의 후 새 레슨·새 브라우저 문맥의 합성 인증 재사용, 만료 시 로그인 복귀, 읽기 전용 실행 관찰 및 거절·미확인 표시를 확인했다. A·수정 A·B는 각각 모의 신규 등록 접수 1건이며 실제 외부 수정이나 공개 성공이 아니다. R05의 기준 후보 05592441에서 새 레슨 로그인 생략(T69-03)과 보존 실행 관찰 프레임(T69-04)이 GAP이었다. R03은 [수정 커밋 55f55aaa](https://github.com/ik-e/chaja-you/commit/55f55aaa77dcdb014fd29209f3e0988cd71260ca) 및 [Draft PR #98](https://github.com/ik-e/chaja-you/pull/98)을 게시했다. 게시 후 R03 재실행에서 PASS 1·GAP 0·FAIL 0(59초)을 보고했다. R05 독립 재검증, R04 최종 UI 대조와 TASK-070 통합 판정은 남아 있다. [R05 기준 후보 결과](https://github.com/ik-e/chaja-you/blob/ecb12aab97457c9affab8d6c7e26d992649e5af3/docs/artifacts/runs/RUN-TASK-069-AUTH-MOCK-20261209.json) · [R03 수정 후보 결과](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/evaluations/EVIDENCE-TASK-068-20261209.json).
+R03의 [TASK-068](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/tasks/TASK-068.json)은 검토 중이다. [로컬 MOCK 검증](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/evaluations/EVIDENCE-TASK-068-20261209.json)에서 편집본 복원, 확정 응답과 동일 revision의 재조회, 무동의 폐기, 명시 동의 후 새 레슨·새 브라우저 문맥의 합성 인증 재사용, 만료 시 로그인 복귀, 읽기 전용 실행 관찰 및 거절·미확인 표시를 확인했다. A·수정 A·B는 각각 모의 신규 등록 접수 1건이며 실제 외부 수정이나 공개 성공이 아니다.
+
+R05의 기준 후보 05592441에서 새 레슨 로그인 생략(T69-03)과 보존 실행 관찰 프레임(T69-04)이 GAP이었다. R03은 [수정 커밋 55f55aaa](https://github.com/ik-e/chaja-you/commit/55f55aaa77dcdb014fd29209f3e0988cd71260ca) 및 [Draft PR #98](https://github.com/ik-e/chaja-you/pull/98)을 게시했다. 게시 후 R03 재실행에서 PASS 1·GAP 0·FAIL 0(59초)을 보고했다. R05 독립 재검증, R04 최종 UI 대조와 TASK-070 통합 판정은 남아 있다. [R05 기준 후보 결과](https://github.com/ik-e/chaja-you/blob/ecb12aab97457c9affab8d6c7e26d992649e5af3/docs/artifacts/runs/RUN-TASK-069-AUTH-MOCK-20261209.json) · [R03 수정 후보 결과](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/evaluations/EVIDENCE-TASK-068-20261209.json).

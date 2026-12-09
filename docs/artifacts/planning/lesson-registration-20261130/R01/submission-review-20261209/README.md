@@ -28,7 +28,7 @@
 
 [팀 검토 안내](./TEAM-REVIEW.md) · [이번 프로젝션 보완 검증](./projection-remediation-qa-20261209.json) · [검토 원장](./review-manifest.json).
 
-기존 PDF 7개·51페이지의 39/39 렌더 검증은 da4fcecf 당시 원고에 한정한다. 최신 원고와 동기화되지 않았다. [강사 가이드 체크리스트 재검증](./midterm-guide-compliance-recheck-20261209.md)을 완료했다. 실제 설계·시험 공백, 최신 원고 렌더·페이지 검수, 최종 승인, 공식 Drive 반영·대시보드 대조는 별도다. R03/R05 이전 의견 및 반영 이력은 [R03](./midterm-r03-review-20261209.json), [R05](./midterm-r05-review-20261209.json)에 있다. 의견자의 이전 검토를 최신 원고 재승인으로 간주하지 않는다.
+기존 PDF 7개·51페이지의 39/39 렌더 검증은 da4fcecf 당시 원고에 한정한다. 최신 원고와 동기화되지 않았다. [강사 가이드 체크리스트 재검증](./midterm-guide-compliance-recheck-20261209.md)을 완료했다. 실제 설계·시험 공백, [로컬 Mermaid 그림 시각 검수](./midterm-mermaid-visual-qa-20261209.json) 완료; 전체 GitHub Markdown 화면 및 PDF 페이지 검수, 최종 승인, 공식 Drive 반영·대시보드 대조는 별도다. R03/R05 이전 의견 및 반영 이력은 [R03](./midterm-r03-review-20261209.json), [R05](./midterm-r05-review-20261209.json)에 있다. 의견자의 이전 검토를 최신 원고 재승인으로 간주하지 않는다.
 
 [이전 작성 기준과 작업 이력](https://github.com/ik-e/chaja-you/blob/6eac5b175f49174a83131da0cec1480eedc3f7f5/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/README.md) · [가이드 감사](https://github.com/ik-e/chaja-you/blob/6eac5b175f49174a83131da0cec1480eedc3f7f5/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/midterm-guide-compliance-audit-20261209.md) · [Markdown 표시 검사](./midterm-markdown-render-qa-20261209.json) · [기존 PDF 원고 증빙](./midterm-pdf-review-manifest-20261209.json). 모두 당시 후보 기준이며 최신 통과 보증이 아니다.
 

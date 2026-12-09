@@ -124,49 +124,49 @@ Content 자체는 profile/lesson 두 객체가 필수이고 직접 필드는 선
 | platform.curriculum_packages | 정의 참조 | Q29의 필요 REQUEST 기록; 자동 정본 저장 금지 |
 | platform.portfolio_items | 정의 참조 | Q29의 필요 REQUEST 기록; 자동 정본 저장 금지 |
 
-모든 키의 정확 Q29 기록 경로는 operations.operation.input.corrections[].answers의 해당 **문자열 키**다. 기존 RB 필드와 목표 Content/AppliedFact가 이름이 유사해도 자동 저장·변환으로 확정하지 않는다. 특히 platform.* 25개는 구체 7개 플랫폼별 원본 재사용/관측 대응 미정. 필요하면 명시 저장 및 변환 계약을 별도로 결정한다. 전체 타입/저장 경로는 [매핑 JSON](./db-storage-mapping-20261209.json) 참조.
+모든 키의 정확 Q29 기록 경로는 `operations.operation.input.corrections[].answers`의 해당 **문자열 키**다. 기존 RB 필드와 목표 Content/AppliedFact가 이름이 유사해도 자동 저장·변환으로 확정하지 않는다. 특히 platform.* 25개는 구체 7개 플랫폼별 원본 재사용/관측 대응 미정. 필요하면 명시 저장 및 변환 계약을 별도로 결정한다. 전체 타입/저장 경로는 [매핑 JSON](./db-storage-mapping-20261209.json) 참조.
 
 ### 3.3 AppliedFact 37개 허용 관측 필드
 
 | field 허용값 | value 타입 | 저장 위치 |
 | --- | --- | --- |
-| profile.display_name | anyOf(string, null) | lessons.applied[].content[].value |
-| profile.introduction | anyOf(string, null) | lessons.applied[].content[].value |
-| profile.credentials | anyOf(array(Credential), null) | lessons.applied[].content[].value |
-| profile.links | anyOf(array(Link), null) | lessons.applied[].content[].value |
-| profile.material_refs | anyOf(array(MaterialRef), null) | lessons.applied[].content[].value |
-| lesson.title | anyOf(string, null) | lessons.applied[].content[].value |
-| lesson.description | anyOf(string, null) | lessons.applied[].content[].value |
-| lesson.summary | anyOf(string, null) | lessons.applied[].content[].value |
-| lesson.recruitment | anyOf(array(string), null) | lessons.applied[].content[].value |
-| lesson.delivery | anyOf(array(enum(ONLINE, OFFLINE, TRAVEL)), null) | lessons.applied[].content[].value |
-| lesson.locations | anyOf(array(Location), null) | lessons.applied[].content[].value |
-| lesson.audience | anyOf(array(string), null) | lessons.applied[].content[].value |
-| lesson.participants | anyOf(object, null) | lessons.applied[].content[].value |
-| lesson.packages | anyOf(array(Package), null) | lessons.applied[].content[].value |
-| lesson.price_conditions | anyOf(array(string), null) | lessons.applied[].content[].value |
-| lesson.curriculum | anyOf(array(object), null) | lessons.applied[].content[].value |
-| lesson.preparations | anyOf(array(string), null) | lessons.applied[].content[].value |
-| lesson.links | anyOf(array(Link), null) | lessons.applied[].content[].value |
-| lesson.material_refs | anyOf(array(MaterialRef), null) | lessons.applied[].content[].value |
-| values.title | anyOf(string, null) | lessons.applied[].content[].value |
-| values.category_path | anyOf(array(P0_Id), null) | lessons.applied[].content[].value |
-| values.description | anyOf(string, null) | lessons.applied[].content[].value |
-| values.recruitment | anyOf(enum(individual, group, corporate), null) | lessons.applied[].content[].value |
-| values.delivery | anyOf(enum(offline, online), null) | lessons.applied[].content[].value |
-| values.region | anyOf(P0_KmongRegion, null) | lessons.applied[].content[].value |
-| values.main_images | anyOf(array(P0_AssetRef), null) | lessons.applied[].content[].value |
-| values.process | anyOf(string, null) | lessons.applied[].content[].value |
-| values.preparation | anyOf(string, null) | lessons.applied[].content[].value |
-| values.packages | anyOf(array(P0_KmongPackage), null) | lessons.applied[].content[].value |
-| values.category | anyOf("midi_mock", null) | lessons.applied[].content[].value |
-| values.daw | anyOf(array(enum(consult, logic, cubase, ableton, fl, garageband)), null) | lessons.applied[].content[].value |
-| values.goals | anyOf(array(enum(hobby, entrance, production)), null) | lessons.applied[].content[].value |
-| values.keyboard | anyOf(enum(yes, chords, no), null) | lessons.applied[].content[].value |
-| values.ages | anyOf(array(enum(under10, teens, 20s, 30s, 40s, 50plus)), null) | lessons.applied[].content[].value |
-| values.genders | anyOf(array(enum(male, female)), null) | lessons.applied[].content[].value |
-| values.format | anyOf(array(enum(individual, group, online, academy)), null) | lessons.applied[].content[].value |
-| values.location_mode | anyOf(array(enum(any, studio, travel, online)), null) | lessons.applied[].content[].value |
+| profile.display_name | anyOf(string, null) | `lessons.applied[].content[].value` |
+| profile.introduction | anyOf(string, null) | `lessons.applied[].content[].value` |
+| profile.credentials | anyOf(array(Credential), null) | `lessons.applied[].content[].value` |
+| profile.links | anyOf(array(Link), null) | `lessons.applied[].content[].value` |
+| profile.material_refs | anyOf(array(MaterialRef), null) | `lessons.applied[].content[].value` |
+| lesson.title | anyOf(string, null) | `lessons.applied[].content[].value` |
+| lesson.description | anyOf(string, null) | `lessons.applied[].content[].value` |
+| lesson.summary | anyOf(string, null) | `lessons.applied[].content[].value` |
+| lesson.recruitment | anyOf(array(string), null) | `lessons.applied[].content[].value` |
+| lesson.delivery | anyOf(array(enum(ONLINE, OFFLINE, TRAVEL)), null) | `lessons.applied[].content[].value` |
+| lesson.locations | anyOf(array(Location), null) | `lessons.applied[].content[].value` |
+| lesson.audience | anyOf(array(string), null) | `lessons.applied[].content[].value` |
+| lesson.participants | anyOf(object, null) | `lessons.applied[].content[].value` |
+| lesson.packages | anyOf(array(Package), null) | `lessons.applied[].content[].value` |
+| lesson.price_conditions | anyOf(array(string), null) | `lessons.applied[].content[].value` |
+| lesson.curriculum | anyOf(array(object), null) | `lessons.applied[].content[].value` |
+| lesson.preparations | anyOf(array(string), null) | `lessons.applied[].content[].value` |
+| lesson.links | anyOf(array(Link), null) | `lessons.applied[].content[].value` |
+| lesson.material_refs | anyOf(array(MaterialRef), null) | `lessons.applied[].content[].value` |
+| values.title | anyOf(string, null) | `lessons.applied[].content[].value` |
+| values.category_path | anyOf(array(P0_Id), null) | `lessons.applied[].content[].value` |
+| values.description | anyOf(string, null) | `lessons.applied[].content[].value` |
+| values.recruitment | anyOf(enum(individual, group, corporate), null) | `lessons.applied[].content[].value` |
+| values.delivery | anyOf(enum(offline, online), null) | `lessons.applied[].content[].value` |
+| values.region | anyOf(P0_KmongRegion, null) | `lessons.applied[].content[].value` |
+| values.main_images | anyOf(array(P0_AssetRef), null) | `lessons.applied[].content[].value` |
+| values.process | anyOf(string, null) | `lessons.applied[].content[].value` |
+| values.preparation | anyOf(string, null) | `lessons.applied[].content[].value` |
+| values.packages | anyOf(array(P0_KmongPackage), null) | `lessons.applied[].content[].value` |
+| values.category | anyOf("midi_mock", null) | `lessons.applied[].content[].value` |
+| values.daw | anyOf(array(enum(consult, logic, cubase, ableton, fl, garageband)), null) | `lessons.applied[].content[].value` |
+| values.goals | anyOf(array(enum(hobby, entrance, production)), null) | `lessons.applied[].content[].value` |
+| values.keyboard | anyOf(enum(yes, chords, no), null) | `lessons.applied[].content[].value` |
+| values.ages | anyOf(array(enum(under10, teens, 20s, 30s, 40s, 50plus)), null) | `lessons.applied[].content[].value` |
+| values.genders | anyOf(array(enum(male, female)), null) | `lessons.applied[].content[].value` |
+| values.format | anyOf(array(enum(individual, group, online, academy)), null) | `lessons.applied[].content[].value` |
+| values.location_mode | anyOf(array(enum(any, studio, travel, online)), null) | `lessons.applied[].content[].value` |
 
 각 관측 사실은 field/value/observed_at/record_id 필수. 외부 대상 단위 Applied는 platform_id, target.type/id, record_id, content(사실 배열 또는 null). 동일 이름의 본문·보완값은 승인 또는 관측의 증거가 아니다. 다른 플랫폼의 전용 필드 추가는 명시 설계 및 검증 이후만 허용.
 
@@ -174,12 +174,12 @@ Content 자체는 profile/lesson 두 객체가 필수이고 직접 필드는 선
 
 | 정확 필드 | 위치/보호 |
 | --- | --- |
-| Material.id (integer) | lessons.materials[].id; 서버 확인 후 메타데이터 |
-| Material.location (string) | lessons.materials[].location; 서버 확인 후 메타데이터 |
-| Material.filename (string) | lessons.materials[].filename; 서버 확인 후 메타데이터 |
-| Material.media_type (string) | lessons.materials[].media_type; 서버 확인 후 메타데이터 |
-| Material.size_bytes (integer) | lessons.materials[].size_bytes; 서버 확인 후 메타데이터 |
-| MaterialRef.id/role | Content.profile/lesson.material_refs[]; 정확 소속·권리 확인 |
+| Material.id (integer) | `lessons.materials[].id`; 서버 확인 후 메타데이터 |
+| Material.location (string) | `lessons.materials[].location`; 서버 확인 후 메타데이터 |
+| Material.filename (string) | `lessons.materials[].filename`; 서버 확인 후 메타데이터 |
+| Material.media_type (string) | `lessons.materials[].media_type`; 서버 확인 후 메타데이터 |
+| Material.size_bytes (integer) | `lessons.materials[].size_bytes`; 서버 확인 후 메타데이터 |
+| MaterialRef.id/role | Content.profile/`lesson.material_refs[]`; 정확 소속·권리 확인 |
 | StoredSettings.connections.PL01–PL07 | accounts.settings.connections; 값은 null 또는 StoredAuthLocation |
 | StoredAuthLocation.location | LOCAL/REMOTE |
 | StoredAuthLocation.ref | 비밀 아닌 내부 collection ref; 외부 계정·환경·자원 incarnation의 확인은 격리 저장소 |
