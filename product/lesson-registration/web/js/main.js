@@ -10,7 +10,7 @@ import { createAuthSession } from "./auth.js";
 import { createLog } from "./activity.js";
 import { SCENARIOS, createScenario, mountScenarioPanel } from "./scenario.js";
 import { STEPS, STEP_IDS, LOCK_REASON, stepOf } from "./steps.js";
-import { guideHTML } from "./guide.js";
+import { attentionOf, guideHTML } from "./guide.js";
 import { overviewHTML, stateOf } from "./overview.js";
 import { createWriteStage } from "./write.js";
 import { createLoginStage } from "./login.js";
@@ -53,12 +53,14 @@ const ctx = {
     ctx.works.reset(); ctx.auth.reset();
     sessionStorage.removeItem("lr.work"); sessionStorage.removeItem("lr.access");
     progress.unmark("plan");
-    log.add("보완하러 가기 · 레슨을 고친 뒤 다시 확정 저장해 주세요");
+    log.add("보완하러 가기 · 레슨을 고친 뒤 다시 최신본을 확정해 주세요");
     ctx.go("basic");
   },
   onForm: () => paintGuide(),
-  onStatus: () => { if (booted && current === "home") paintOverview(); },
+  onStatus: () => { if (!booted) return; paintNav(); if (current === "home") paintOverview(); else paintGuide(); },
 };
+
+const attention = (s) => attentionOf(s, { tone: stages.result.summary()?.headline.tone, acceptPending: ctx.works.pending?.kind === "accept" });
 
 // ---------- 화면 전환 ----------
 function render() {
@@ -94,7 +96,7 @@ function snapshot() {
   const w = ctx.works;
   const blocking = w.workId ? w.issues().filter((i) => i.blocking !== false).length : 0;
   return {
-    state: Object.fromEntries(STEP_IDS.map((s) => [s, stateOf({ done: progress.done(s), open: isOpen(s) })])),
+    state: Object.fromEntries(STEP_IDS.map((s) => [s, stateOf({ done: progress.done(s), open: isOpen(s), attention: attention(s) })])),
     basic: { items: stages.write.checklist("basic"), st },
     plan: { items: stages.write.checklist("plan"), st, spec: !w.workId ? null : w.ready() || w.accepted() ? "ok" : blocking ? String(blocking) : null },
     login: { hint: ctx.auth.current?.account_hint || "" },
@@ -109,7 +111,7 @@ function paintOverview() {
   document.querySelectorAll("#home-steps button[data-step]").forEach((b) => {
     const st = snap.state[b.dataset.step];
     b.dataset.state = st;
-    b.querySelector("[data-hs-state]").textContent = { done: "완료", now: "지금 할 차례", locked: "잠김" }[st];
+    b.querySelector("[data-hs-state]").textContent = { done: "완료", now: "지금 할 차례", locked: "잠김", check: "확인 필요" }[st];
   });
   requestAnimationFrame(drawThread);
 }
@@ -118,13 +120,15 @@ function paintNav() {
   $("nav").querySelectorAll("a[data-step]").forEach((a) => {
     const s = a.dataset.step, open = isOpen(s);
     a.classList.toggle("locked", !open);
-    a.classList.toggle("done", progress.done(s));
+    a.classList.toggle("done", progress.done(s) && !attention(s));
+    a.classList.toggle("warn", !!attention(s));
     a.setAttribute("aria-disabled", String(!open));
     if (s === current) a.setAttribute("aria-current", "step"); else a.removeAttribute("aria-current");
   });
   document.querySelectorAll("#home-steps button[data-step]").forEach((b) => {
     b.classList.toggle("locked", !isOpen(b.dataset.step));
-    b.classList.toggle("done", progress.done(b.dataset.step));
+    b.classList.toggle("done", progress.done(b.dataset.step) && !attention(b.dataset.step));
+    b.classList.toggle("warn", !!attention(b.dataset.step));
   });
   $("cnt").textContent = current === "home" ? "홈" : `${stepOf(current).n}/${STEPS.length}`;
   const f = furthest();
@@ -148,6 +152,7 @@ function paintGuide() {
   $("guide").innerHTML = guideHTML(current, {
     items: s.panel === "write" ? stages.write.checklist(current) : null,
     done: progress.done(current),
+    attention: attention(current),
     available: (id) => scenario.available(SCENARIOS.find((x) => x.id === id) || {}),
     active: scenario.id,
     demo,
