@@ -31,17 +31,23 @@
 - 무동의 폐기·명시 보존·새 레슨의 로그인 생략·만료 후 로그인 요구 · pass
 - 세 실행의 프레임·확대/축소·종료 및 API 결과 일치, 거절과 접수 미확인 표시 · pass
 - R04 시연 UI의 최종 IF 직접 확인과 R05 별도 검증 인계 · inconclusive
+- T69-03: 새 레슨 B에서 보존 인증 복원·권한 확인 후 로그인 입력 생략 및 합성 접수 · pass
+- T69-04: 보존 실행의 복원 세대에 실제 프레임 구독, 확대·축소 및 결과 확인 · pass
 - [실제 HTTP와 후상태 관측 기록](../artifacts/evaluations/EVIDENCE-TASK-068-20261209.json)
 - [거절·미확인·계약 경계 기존 MOCK 시험](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/tests/modules/app/e2e_kmong_scenarios.py)
+- [T69-03과 T69-04를 재현한 R05 기록](https://github.com/ik-e/chaja-you/blob/ecb12aab97457c9affab8d6c7e26d992649e5af3/docs/artifacts/runs/RUN-TASK-069-AUTH-MOCK-20261209.json)
+- [R03 원본 구현 고정 커밋](https://github.com/ik-e/chaja-you/commit/55f55aaa77dcdb014fd29209f3e0988cd71260ca)
+- [R01 후보 기준 TASK-068 Draft PR](https://github.com/ik-e/chaja-you/pull/98)
+- [T69-03·T69-04 재현 스크립트 고정 원본](https://github.com/ik-e/chaja-you/blob/55f55aaa77dcdb014fd29209f3e0988cd71260ca/product/lesson-registration/tests/modules/app/e2e_demo_task_068.py#L181)
 
 남은 불확실성과 결정 요청
 
-- main에는 TASK 상태와 검증 근거를 공유한다. 검증한 구현 커밋 55f55aaa는 R01 후보 05592441 기반의 로컬 TASK 브랜치에 있다.
-- R04 UI 후보에서 상태·버튼 문구를 직접 대조할 검토가 남았다. 현재 확인은 R01 지정 후보와 R03 연결 수정의 조합이다.
-- R05 독립 관측 및 기술 제약 인계 미수신. 이번 증거는 Windows 현재 사용자 DPAPI·같은 소유자/연결 계정·크몽 MOCK 첫 등록에 한정한다.
+- 원본 구현 브랜치와 고정 커밋을 게시했다. Draft PR의 기준은 R01 후보 브랜치이며, 실제 구현 통합과 R01 readiness 판정이 남았다.
+- R05의 기준 후보 GAP 보고(T69-03, T69-04)를 확인했다. 게시한 수정 커밋에 대한 R05 재검증과 R04 최종 UI 대조는 대기 중이다.
+- 이번 실행 증거는 Windows 현재 사용자 DPAPI·같은 소유자/연결 계정·크몽 로컬 MOCK 최초 등록에 한정한다.
 - work_context.py가 active phase drift를 보고했다. CURRENT, TASK의 phase 포인터와 R01 직접 지시는 PHASE-20261209-01에 일치했다.
 - R04와 IF-01 확인: OPEN의 VERIFIED+grant 없음 및 확정 재조회 미확인 상태를 최종 UI에서 로컬로 대조한다.
-- R05와 IF-06 확인: 같은 DB 접근에서 바뀌는 Runtime 세대와 새 업무의 fresh context, 만료·폐기 제약을 독립 검증 결과에 대조한다.
+- R05와 IF-06 확인: 고정 커밋을 기준으로 T69-03의 새 업무 인증 복원과 T69-04의 보존 실행 프레임을 독립 재검증한다.
 - R01: 선택 도구의 phase drift를 확인하고 TASK-070에서 최종 후보 전체 readiness를 판정한다.
 
 ### TASK-069 · 할 일
