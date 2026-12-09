@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "TASK-070",
   "kind": "task",
-  "status": "할 일",
+  "status": "완료",
   "owner": "R01",
   "suggested_owner": null,
   "due": null,
@@ -46,7 +46,95 @@
     {"path": "docs/artifacts/tasks/TASK-068.json"},
     {"path": "docs/artifacts/tasks/TASK-069.json"}
   ],
-  "result": null,
+  "result": {
+    "summary": "통합 후보 71a519867d50be40015be12a7976a5623636e1ca에서 Windows 로컬 MOCK 통합 E2E를 완료했다. 사용자가 요청한 A 최초 인증·결과 → 수정 후 재인증 및 명시적 보존 동의·결과 → 새 레슨 B에서 로그인 생략·결과 흐름을 실제 HTTP·PostgreSQL 상태·자동화 프레임과 대조해 통과했다. 모의 접수 3건, 직접 로그인 2회였다. 판정은 로컬 MOCK 시연 가능이며 실플랫폼·운영 수용을 뜻하지 않는다.",
+    "claims": [
+      {
+        "id": "CLAIM-001",
+        "text": "A의 편집본 저장·새 UI 문맥 복원·충돌 시 입력 보존·최신본 확정 후 재조회 흐름이 실제 화면과 서버 상태에서 일치했다.",
+        "status": "로컬 MOCK 검증",
+        "evidence_ids": ["EVIDENCE-001"]
+      },
+      {
+        "id": "CLAIM-002",
+        "text": "인증 미보존 시 종료 후 폐기되었고, 수정한 A에서 다시 인증해 명시적으로 보존 동의한 뒤 새 레슨 B·새 자동화 문맥에서 로그인 입력 없이 재사용했다.",
+        "status": "로컬 MOCK 검증",
+        "evidence_ids": ["EVIDENCE-001", "EVIDENCE-002"]
+      },
+      {
+        "id": "CLAIM-003",
+        "text": "A·수정 A·B의 실제 자동화 프레임, 확대/축소, 완료 상태와 합성 접수 결과가 확인되었고 만료 후에는 재인증을 요구했다.",
+        "status": "로컬 MOCK 검증",
+        "evidence_ids": ["EVIDENCE-001", "EVIDENCE-002"]
+      },
+      {
+        "id": "CLAIM-004",
+        "text": "통합 후보의 패키지·통합 회귀 491건이 모두 통과했다. Windows 기본 CRLF 변환에서는 R02 fixture SHA 검사 4건이 실패했고, Git blob 원본 바이트로 검사를 반복하자 통과했으며 원본 fixture를 복원해 작업 트리를 깨끗하게 남겼다.",
+        "status": "통과 (Windows fixture 줄바꿈 주의 기록)",
+        "evidence_ids": ["EVIDENCE-001"]
+      }
+    ],
+    "evidence": [
+      {
+        "id": "EVIDENCE-001",
+        "label": "R01 통합 로컬 MOCK 실행 및 회귀 결과",
+        "path": "docs/artifacts/evaluations/EVIDENCE-TASK-070-INTEGRATED-20261209.json"
+      },
+      {
+        "id": "EVIDENCE-002",
+        "label": "R05 독립 새 레슨 인증 재사용·프레임 재검증",
+        "url": "https://github.com/ik-e/chaja-you/blob/96648a206384a618f559e0467a8783cbe553be32/docs/artifacts/runs/RUN-TASK-069-AUTH-MOCK-RECHECK-20261209.json"
+      },
+      {
+        "id": "EVIDENCE-003",
+        "label": "통합 R03 PostgreSQL 변경 CI",
+        "url": "https://github.com/ik-e/chaja-you/pull/98"
+      },
+      {
+        "id": "EVIDENCE-004",
+        "label": "통합 R04 UI 변경 CI",
+        "url": "https://github.com/ik-e/chaja-you/pull/102"
+      }
+    ],
+    "verification": [
+      {
+        "criterion": "편집본 임시저장·새 화면 문맥 복원·충돌 보존 및 최신본 확정 후 재조회",
+        "verdict": "pass",
+        "evidence_ids": ["EVIDENCE-001"]
+      },
+      {
+        "criterion": "무동의 인증 폐기와 수정 후 명시 보존 동의",
+        "verdict": "pass",
+        "evidence_ids": ["EVIDENCE-001"]
+      },
+      {
+        "criterion": "새 레슨 B·새 자동화 문맥에서 로그인 입력 생략 및 실제 합성 접수",
+        "verdict": "pass",
+        "evidence_ids": ["EVIDENCE-001", "EVIDENCE-002"]
+      },
+      {
+        "criterion": "세 실행의 실제 observer 프레임·확대/축소·종료와 결과 상태",
+        "verdict": "pass",
+        "evidence_ids": ["EVIDENCE-001", "EVIDENCE-002"]
+      },
+      {
+        "criterion": "패키지·통합 회귀 검사",
+        "verdict": "pass",
+        "evidence_ids": ["EVIDENCE-001"]
+      },
+      {
+        "criterion": "실제 크몽 계정·플랫폼 접속 및 운영 배포",
+        "verdict": "inconclusive",
+        "evidence_ids": []
+      }
+    ],
+    "uncertainties": [
+      "Windows 기본 CRLF 체크아웃에서 R02 고정 synthetic fixture SHA 검사가 실패한다. Git blob 바이트를 기준으로 반복하면 전체 테스트는 통과했다. 시연 경로 차단은 아니지만 R02의 교차 플랫폼 테스트 수정이 필요하다.",
+      "재사용 여부는 현재 서버의 명시 current.reused 필드가 없을 때 UI가 OPEN/무grant/VERIFIED를 근거로 표시한다. 이번 실행은 저장된 source 참조, Viewer 미표시, 추가 로그인 요청 0건으로 실제 재사용을 확인했다. 명시 응답 필드는 후속 정합성 개선 후보이며 이번 시연 성공을 막지 않는다.",
+      "검증은 로컬 MOCK만 포함한다. 실제 크몽 계정·외부 효과·운영 배포·공식 제품 수용은 별도다."
+    ],
+    "decision_requests": []
+  },
   "traceability": {"intent_refs": [], "design_refs": [], "requirement_refs": [], "evaluation_refs": []},
   "validation_plan": {
     "question": "시연을 동일 조건에서 처음부터 끝까지 반복할 수 있으며 모든 상태가 의미상 일치하는가?",
@@ -58,9 +146,9 @@
   "intent_ref": "docs/human/responses/HRESP-20261209-01_demo-readiness-priority-and-assignment.md",
   "registration_authority_ref": "docs/human/responses/HRESP-20261209-01_demo-readiness-priority-and-assignment.md",
   "assignment_mode": "assigned",
-  "assignment_status": "R01 직접 배정 2026-12-09 · TASK-067~069 결과 후 실행",
-  "work_branch": "codex/demo-readiness-20261209",
-  "workspace_path": "C:/Users/Playdata/.codex/worktrees/demo-readiness-20261209/chaja-you",
+  "assignment_status": "R01 직접 배정 2026-12-09 · 통합 실행 및 근거 기록 완료",
+  "work_branch": "codex/task-070-demo-validation-20261209",
+  "workspace_path": "C:/Users/Playdata/.codex/worktrees/task-070-final/chaja-you",
   "owned_paths": ["product/lesson-registration/evidence/", "docs/artifacts/runs/", "docs/artifacts/evaluations/"],
   "priority_note": "통합 시연 검증은 담당 구현 완료 보고 후 진행",
   "prior_task_refs": ["TASK-065"]
