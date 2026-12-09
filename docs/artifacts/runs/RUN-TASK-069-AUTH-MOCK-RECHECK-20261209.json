@@ -1,0 +1,252 @@
+{
+  "schema_version": 1,
+  "id": "RUN-TASK-069-AUTH-MOCK-RECHECK-20261209",
+  "kind": "document",
+  "owner": "R05",
+  "status": "독립 재검증 완료 · 기존 두 GAP 해소",
+  "date": "2026-12-09",
+  "task_ref": "docs/artifacts/tasks/TASK-069.json",
+  "candidate_revision": "55f55aaa77dcdb014fd29209f3e0988cd71260ca",
+  "baseline_revision": "0559244182bbb925eec13bafcbe123578bb90bb2",
+  "baseline_evidence": "docs/artifacts/runs/RUN-TASK-069-AUTH-MOCK-20261209.json",
+  "environment": "Windows 11 Home 10.0.26200, Python 3.12.7, PostgreSQL 14.24 전용 loopback DB, Playwright 1.57.0 Chromium, 크몽 MOCK fixture, Windows DPAPI CurrentUser",
+  "method": "고정 커밋의 새 분리 작업 공간과 새 PostgreSQL 인스턴스에서 R05 관측 스크립트를 실행했다. 기존 MOCK 브라우저 드라이버와 600ms fixture 지연, 1.5초 워커 간격만 재사용했다. R03 결과 문서와 TASK-068 전용 시험은 독립 판정 입력으로 사용하지 않았다.",
+  "commands": [
+    "uv sync --offline --locked --all-groups --python 3.12",
+    "python .local/task069_recheck.py"
+  ],
+  "environment_selectors": {
+    "LR_ENVIRONMENT": "mock",
+    "PYTHONPATH": ".;src",
+    "LR_PG14_TEST_DSN": "loopback disposable lr_test_task069_recheck"
+  },
+  "local_harness_sha256": "53c9652fa6c4a21f3dfe82f8a18b9e6506fb2725541dc88305841b0a192accc8",
+  "verification": [
+    {
+      "id": "T69-R01",
+      "criterion": "무동의 시 보존 파일이 남지 않고 새 작업에서 직접 인증을 요구한다.",
+      "verdict": "pass",
+      "observed": "무동의 MOCK 접수 CONFIRMED, 보존 상태 false 및 보존 파일 0개. 새 작업에서 직접 로그인 Viewer가 열리고 미리보기가 잠겼다.",
+      "sanitized_observations": [
+        {
+          "stage": "retention_before_execution",
+          "consent": false,
+          "http": 200,
+          "response": {
+            "retained": false
+          },
+          "private_store_files": 0,
+          "public_keys": [
+            "access_id",
+            "expires_at",
+            "generation",
+            "retained"
+          ],
+          "ttl_seconds": 895
+        },
+        {
+          "stage": "mock_execution",
+          "consent": false,
+          "result": "CONFIRMED",
+          "observer_frames": 67,
+          "observer_statuses": [
+            "closed",
+            "observing",
+            "waiting"
+          ],
+          "painted_live": true,
+          "valid_frame": true,
+          "zoom_expand": true,
+          "zoom_collapse": true,
+          "final_canvas": [
+            0,
+            0
+          ],
+          "final_observer_text": "백엔드 브라우저 관찰이 끝났습니다. 위 실행 결과를 확인해 주세요.",
+          "receipt_shown": true,
+          "retention_http_after": 200,
+          "retained_after": false,
+          "private_store_files_after": 0,
+          "secret_marker_in_ui": false
+        },
+        {
+          "stage": "new_context_after_no_consent",
+          "distinct_work": true,
+          "login_button": true,
+          "review_locked": true,
+          "viewer_opened": true,
+          "new_platform_login_without_input": false
+        }
+      ]
+    },
+    {
+      "id": "T69-R02",
+      "criterion": "동의한 A와 다른 레슨 B가 새 작업·문맥에서 인증을 재사용해 로그인 입력 없이 실제 MOCK 접수를 끝낸다.",
+      "verdict": "pass",
+      "reproduction": [
+        "합성 계정으로 레슨 A를 진행하고 보존에 명시적으로 동의해 승인·모의 접수를 완료한다.",
+        "A 브라우저 문맥을 닫은 뒤 같은 합성 서비스 사용자의 새 Chromium 문맥에서 레슨 B를 만들고 확정한다.",
+        "B의 인증 시작 버튼을 한 번 누른다. OPEN 응답과 보존 출처, Viewer 열림 여부, MOCK 로그인 호출을 관측한다.",
+        "사용자가 별도 승인한 뒤 B의 합성 수신 원본과 제품 결과 및 재조회 결과를 대조한다."
+      ],
+      "observed": "A와 다른 레슨·작업이 생성됐다. B의 인증 OPEN은 200·VERIFIED·USABLE·GRANTED·MATCHED였고 로그인 Viewer나 grant가 없었다. DB의 보존 출처가 A이며 B 유효시간은 출처 만료 이내였다. 실제 합성 로그인 요청·신규 세션 0건. 사용자 승인 뒤 B의 접수 1건이 CONFIRMED였고 수신 원본 제목과 기본 금액 180000원이 일치했다. 저장된 결과 재조회에서도 같은 접수였다.",
+      "sanitized_observations": [
+        {
+          "stage": "retention_before_execution",
+          "consent": true,
+          "http": 200,
+          "response": {
+            "retained": true
+          },
+          "private_store_files": 1,
+          "public_keys": [
+            "access_id",
+            "expires_at",
+            "generation",
+            "retained"
+          ],
+          "ttl_seconds": 894
+        },
+        {
+          "stage": "lesson_b_open_response",
+          "http": 200,
+          "state": "VERIFIED",
+          "availability": "USABLE",
+          "permission": "GRANTED",
+          "account_check": "MATCHED",
+          "retained_source_is_lesson_a": true,
+          "expiry_capped_by_source": true,
+          "viewer_grant_returned": false,
+          "opened_viewer": false
+        },
+        {
+          "stage": "new_lesson_reuse",
+          "verdict": "pass",
+          "distinct_lesson": true,
+          "distinct_work": true,
+          "open_action_button_clicked": true,
+          "viewer_websockets": 0,
+          "fresh_mock_login_sessions": 0,
+          "mock_login_posts": 0,
+          "result": "CONFIRMED",
+          "new_receipts": 1,
+          "receipt_title_matches": true,
+          "receipt_basic_amount": 180000,
+          "receipt_unchanged_after_reread": true,
+          "observer_frames": 67,
+          "observer_statuses": [
+            "closed",
+            "observing",
+            "waiting"
+          ],
+          "observer_painted": true,
+          "observer_completion": "백엔드 브라우저 관찰이 끝났습니다. 위 실행 결과를 확인해 주세요."
+        }
+      ]
+    },
+    {
+      "id": "T69-R03",
+      "criterion": "보존 후 자동화 실행 중 실제 프레임을 표시하고 실행이 종료되면 완료 안내를 표시한다.",
+      "verdict": "pass",
+      "reproduction": [
+        "보존에 동의한 A 및 보존 상태를 재사용한 B 각각에서 미리보기 값을 확인하고 1회 승인한다.",
+        "읽기 전용 관찰 WebSocket의 실제 프레임과 그 프레임의 브라우저 Canvas 표시를 계수한다.",
+        "종료 안내와 MOCK 접수 결과를 확인한다. 무동의 실행과 보존 A 실행에서도 확대·축소를 확인한다."
+      ],
+      "observed": "보존한 A에서 두 차례 각각 70개, 66개 프레임을 수신하고 Canvas에 표시했다. 보존 상태를 재사용한 B도 67개 프레임이 표시됐다. 완료 상태 문구와 CONFIRMED 결과를 확인했다.",
+      "sanitized_observations": [
+        {
+          "stage": "mock_execution",
+          "consent": true,
+          "result": "CONFIRMED",
+          "observer_frames": 70,
+          "observer_statuses": [
+            "closed",
+            "observing",
+            "waiting"
+          ],
+          "painted_live": true,
+          "valid_frame": true,
+          "zoom_expand": true,
+          "zoom_collapse": true,
+          "final_canvas": [
+            0,
+            0
+          ],
+          "final_observer_text": "백엔드 브라우저 관찰이 끝났습니다. 위 실행 결과를 확인해 주세요.",
+          "receipt_shown": true,
+          "retention_http_after": 200,
+          "retained_after": true,
+          "private_store_files_after": 1,
+          "secret_marker_in_ui": false
+        },
+        {
+          "stage": "mock_execution",
+          "consent": true,
+          "result": "CONFIRMED",
+          "observer_frames": 66,
+          "observer_statuses": [
+            "closed",
+            "observing",
+            "waiting"
+          ],
+          "painted_live": true,
+          "valid_frame": true,
+          "zoom_expand": true,
+          "zoom_collapse": true,
+          "final_canvas": [
+            0,
+            0
+          ],
+          "final_observer_text": "백엔드 브라우저 관찰이 끝났습니다. 위 실행 결과를 확인해 주세요.",
+          "receipt_shown": true,
+          "retention_http_after": 200,
+          "retained_after": true,
+          "private_store_files_after": 1,
+          "secret_marker_in_ui": false
+        },
+        {
+          "stage": "new_lesson_reuse",
+          "verdict": "pass",
+          "distinct_lesson": true,
+          "distinct_work": true,
+          "open_action_button_clicked": true,
+          "viewer_websockets": 0,
+          "fresh_mock_login_sessions": 0,
+          "mock_login_posts": 0,
+          "result": "CONFIRMED",
+          "new_receipts": 1,
+          "receipt_title_matches": true,
+          "receipt_basic_amount": 180000,
+          "receipt_unchanged_after_reread": true,
+          "observer_frames": 67,
+          "observer_statuses": [
+            "closed",
+            "observing",
+            "waiting"
+          ],
+          "observer_painted": true,
+          "observer_completion": "백엔드 브라우저 관찰이 끝났습니다. 위 실행 결과를 확인해 주세요."
+        }
+      ]
+    }
+  ],
+  "failed_product_checks": [],
+  "unverified": [
+    "만료·철회 직후 새 레슨에서 재인증을 요구하는 경계, 다른 Windows 사용자·환경으로 이관, 운영 환경의 실제 인증·자동화, TASK-070의 전체 통합 시연 및 PR의 SQLite CI"
+  ],
+  "constraints": [
+    "인증 시작 동작은 한 번 필요하다. 유효한 합성 인증이 있으면 Viewer와 계정 입력을 생략하고 사용자는 미리보기로 이동해 별도로 승인한다.",
+    "이 검증은 같은 서비스 사용자·합성 크몽 계정, Windows DPAPI CurrentUser, 유효한 원본 보존 상태에 한정했다. 소스의 재사용 진입은 PL01·REGISTER·MOCK이고 B의 만료는 원본보다 늦지 않았다.",
+    "관찰은 이 실행의 로컬 MOCK 프레임이었다. 재검증에서 확인한 완료 동작은 Canvas 비움 및 완료 안내다."
+  ],
+  "tool_notes": [
+    "첫 실행에서 보존 A의 실제 프레임 표시를 확인했다. B의 OPEN은 VERIFIED 및 grant 없음이었지만 첫 관측 스크립트가 availability를 응답의 잘못된 위치에서 읽어 승인 전에 중단했다. 응답의 current.access를 읽고 UI 전이를 기다리도록 스크립트를 교정했다. B의 판정은 끝까지 진행한 두 번째 실행을 사용했다.",
+    "공개 보존 응답 키, 결과 화면 텍스트 및 서버 stderr를 점검했다. 수집한 범위에서 합성 비밀번호가 표시되지 않았으며 관찰 프레임 원본은 결과 파일에 저장하지 않았다."
+  ],
+  "implementation_references": [
+    "https://github.com/ik-e/chaja-you/blob/55f55aaa77dcdb014fd29209f3e0988cd71260ca/product/lesson-registration/src/lesson_registration/app/store/pg_auth.py#L399-L448",
+    "https://github.com/ik-e/chaja-you/blob/55f55aaa77dcdb014fd29209f3e0988cd71260ca/product/lesson-registration/src/lesson_registration/platforms/kmong/host_ports.py#L186-L203",
+    "https://github.com/ik-e/chaja-you/blob/55f55aaa77dcdb014fd29209f3e0988cd71260ca/product/lesson-registration/src/lesson_registration/platforms/kmong/host_ports.py#L257-L269"
+  ]
+}
