@@ -14,8 +14,9 @@ log = logging.getLogger("lesson_registration.worker")
 
 
 class PgWorker:
-    def __init__(self, store, execution, result, *, interrupted_after_seconds=300):
+    def __init__(self, store, execution, result, *, interrupted_after_seconds=300, dispose_demo_work=None):
         self.store, self.execution, self.result = store, execution, result
+        self.dispose_demo_work = dispose_demo_work
         self.interrupted_after_seconds = interrupted_after_seconds
         self._stop = threading.Event()
         self._thread = None
@@ -38,7 +39,10 @@ class PgWorker:
             try:
                 self.result.recover_interrupted(owner, work_id, self.interrupted_after_seconds)
                 self.execution.dispatch(owner, work_id)
-                self.result.judge(owner, work_id)
+                judgments = self.result.judge(owner, work_id)
+                if self.dispose_demo_work is not None:
+                    self.dispose_demo_work(owner, work_id, [row["goal_id"] for row in judgments
+                                                            if row["status"] == "JUDGED"])
                 done += 1
             except AppError as exc:  # safe typed failure of one work; the rest continue
                 log.warning("worker skipped work %s: %s", work_id, exc.code)

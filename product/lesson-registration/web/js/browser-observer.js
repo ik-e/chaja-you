@@ -24,6 +24,7 @@ export function createBrowserObserver() {
     socket = current;
     current.onopen = () => current.send(JSON.stringify({ t: "observe", work_id: workId }));
     current.onmessage = (event) => {
+      if (socket !== current || !enabled) return;
       let message;
       try { message = JSON.parse(event.data); } catch { return; }
       if (message.t === "status") {
@@ -33,7 +34,7 @@ export function createBrowserObserver() {
       } else if (message.t === "frame" && typeof message.data === "string") {
         const image = new Image();
         image.onload = () => {
-          if (canvas && enabled) {
+          if (canvas && enabled && socket === current) {
             canvas.width = message.w || image.naturalWidth;
             canvas.height = message.h || image.naturalHeight;
             canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
@@ -45,7 +46,8 @@ export function createBrowserObserver() {
     };
     current.onerror = () => current.close();
     current.onclose = () => {
-      if (socket === current) socket = null;
+      if (socket !== current) return;
+      socket = null;
       if (enabled) retry = setTimeout(() => { retry = null; connect(); }, 800);
     };
   }
@@ -64,7 +66,7 @@ export function createBrowserObserver() {
     });
   }
 
-  function update(nextWorkId, active) {
+  function update(nextWorkId, active, completed) {
     if (!local || !root) return;
     const nextId = active && typeof nextWorkId === "string" ? nextWorkId : null;
     if (nextId !== workId) stopSocket();
@@ -73,7 +75,8 @@ export function createBrowserObserver() {
     if (!enabled) {
       stopSocket();
       if (canvas) canvas.width = canvas.height = 0;
-      showMessage("제출 실행 중에 백엔드 브라우저 화면이 표시됩니다.");
+      showMessage(completed ? "백엔드 브라우저 관찰이 끝났습니다. 위 실행 결과를 확인해 주세요."
+        : "제출 실행 중에 백엔드 브라우저 화면이 표시됩니다.");
       return;
     }
     if (!socket && !retry) connect();
