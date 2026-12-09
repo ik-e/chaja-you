@@ -94,7 +94,7 @@
 
 | 작업 | 할 일 | 담당 | 내부 목표일 | 선행 작업 | 구분 | 상태 |
 | --- | --- | --- | --- | --- | --- | --- |
-| [TASK-067](docs/artifacts/tasks/TASK-067.json) | 시연 UI의 백엔드 상태·단계 안내·버튼 정합성 | R04 | 미정 | TASK-066 | 보완 | 할 일 |
+| [TASK-067](docs/artifacts/tasks/TASK-067.json) | 시연 UI의 백엔드 상태·단계 안내·버튼 정합성 | R04 | 미정 | TASK-066 | 보완 | 검토 중 |
 | [TASK-068](docs/artifacts/tasks/TASK-068.json) | 시연 편집본·최신본 및 결과의 API 상태 정합성 | R03 | 미정 | TASK-066 | 보완 | 검토 중 |
 | [TASK-069](docs/artifacts/tasks/TASK-069.json) | 합성 인증 보존·재사용 경계와 새 문맥 Runtime 제약 독립 확인 | R05 | 미정 | TASK-066 | 보완 | 할 일 |
 | [TASK-070](docs/artifacts/tasks/TASK-070.json) | 로컬 MOCK 발표 시나리오 통합 실행 및 시연 준비 판정 | R01 | 미정 | TASK-067, TASK-068, TASK-069 | 보완 | 할 일 |
