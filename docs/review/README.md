@@ -17,7 +17,7 @@
 
 [작업과 상세 산출물](../artifacts/tasks/TASK-067.json)
 
-시연 UI 교정을 PR #99(커밋 cb02c4c8, base PR #98)로 제출했다. 편집본 불러오기, 임시저장·편집본·최신본 확정 구분, 실패·미확인의 '완료' 표시 제거, 인증 보존·만료·재사용 표시, 접수 후 수정=새 등록 안내. 앞서 보고한 새 레슨 재사용 차단은 R03의 PR #98에서 해소되어 화면을 연결했다.
+시연 UI 교정을 PR #102(병합 커밋 71a51986, 코드 dd57615b)로 병합했다. PR #99는 base 재배치로 이력이 바뀌어 #102로 대체하고 닫았다. 편집본 불러오기, 임시저장·편집본·최신본 확정 구분, 실패·미확인의 '완료' 표시 제거, 인증 보존·만료·재사용 표시, 접수 후 수정=새 등록 안내. 앞서 보고한 새 레슨 재사용 차단은 R03의 PR #98(병합)에서 해소되어 화면을 연결했다.
 
 검증과 근거
 
@@ -27,15 +27,15 @@
 - 인증 저장 동의의 선택과 보존 결과 표시(실제 Windows DPAPI 경로는 R04 미확인) · pass
 - 접수 후 수정은 새 등록 준비임을 표시 · pass
 - [서버 없이 여는 시연 화면 공유본](../members/R04/workspace/prototype/impl-screens-20261209/README.md)
-- [macOS 로컬 MOCK 시연 순서 브라우저 확인 18/18(PG14, Chrome, 시험 전용 가짜 암호화, 임시 스크립트는 저장소 미포함)](https://github.com/ik-e/chaja-you/pull/99)
-- [node 81/81, r04-web 19/19, 크몽 시나리오 PASS 13, R04-F3·F1 PASS, TASK-068 시연 시험 PASS](https://github.com/ik-e/chaja-you/pull/99)
-- [R03 재사용 구현 PR #98과 이를 연결한 PR #99](https://github.com/ik-e/chaja-you/pull/98)
+- [macOS 로컬 MOCK 시연 순서 브라우저 확인 18/18(PG14, Chrome, 시험 전용 가짜 암호화, 임시 스크립트는 저장소 미포함)](https://github.com/ik-e/chaja-you/pull/102)
+- [node 81/81, r04-web 19/19, 크몽 시나리오 PASS 13, R04-F3·F1 PASS, TASK-068 시연 시험 PASS](https://github.com/ik-e/chaja-you/pull/102)
+- [R03 재사용 구현 PR #98(병합)과 이를 연결한 PR #102(병합)](https://github.com/ik-e/chaja-you/pull/98)
 
 남은 불확실성과 결정 요청
 
 - R04 확인은 Windows DPAPI 대신 시험 전용 가짜 암호화를 사용했다. 실제 Windows 경로는 R05(TASK-069)·R01(TASK-070) 확인이 필요하다.
 - 재사용 여부는 서버 응답에 별도 표시가 없어 OPEN이 grant 없이 VERIFIED인 것으로 판단한다. R03 확인이 필요하다.
-- PR #98은 초안이며 PR #99는 그 위에 쌓였다. web/js 겹침은 R03 확인 후 병합한다.
+- PR #98은 R03가 병합했고 PR #102는 그 위에서 병합했다. 재사용 판정은 서버 current.reused 필드가 생기기 전까지 추정이다(R03 요청). 기록 PR #100은 main의 기존 검사 실패(work context phase 참조, CURRENT-DESIGN 최신화) 때문에 병합하지 않았다.
 - web/dev/e2e-walkthrough.mjs(ego-browser)는 실행하지 않았다.
 
 ### TASK-068 · 검토 중
