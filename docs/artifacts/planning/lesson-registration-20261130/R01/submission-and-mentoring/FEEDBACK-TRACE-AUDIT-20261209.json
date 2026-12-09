@@ -1,0 +1,172 @@
+{
+  "id": "DLV-FEEDBACK-TRACE-AUDIT-20261209-01",
+  "kind": "evaluation",
+  "owner": "R01",
+  "status": "REVIEW_REQUIRED_BEFORE_CURRENT_TRACE_IS_USED_AS_FINAL_DISPOSITION_VIEW",
+  "date": "2026-12-09",
+  "target": {
+    "path": "docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/FEEDBACK-TRACE-20261209.json",
+    "commit": "affd57282110c273997d62dd5b8d83b52377a318",
+    "blob_sha": "b387b5996d02ecf3268f75370833c40236f07aad"
+  },
+  "scope": "Self-review of authored trace; not independent verification, no product/official submission or source writes; source counts and targeted semantic checks.",
+  "sources": {
+    "main": "5040fb435d39d23590bfb9dc4cc364db52100383",
+    "design": "d74ad0d5958a45fcd6ac458e50f034d6aae2f956",
+    "product": "0559244182bbb925eec13bafcbe123578bb90bb2",
+    "submission": "880a64ad260f3a349c52dd64274f943beaa6f2ec",
+    "dashboard": "1팀 L26:N41/L59:N73, L64 항목3; read only",
+    "notion": "멘토 피드백 공간: get_comments와 page fetch, 9/10 차이 확인",
+    "historical_mentor": "docs/artifacts/planning/lesson-registration-20261126/mentor-feedback-20261127.json"
+  },
+  "checks": [
+    {
+      "id": "C01",
+      "result": "PASS",
+      "observed": "82 unique observations and one disposition each; 20 groups."
+    },
+    {
+      "id": "C02",
+      "result": "PASS",
+      "observed": "old blob matches parent; 63 historical dispositions preserved; observation preservation verified in prior generation and old original read."
+    },
+    {
+      "id": "C03",
+      "result": "PASS",
+      "observed": "bidirectional observation disposition/group mapping mismatch 0."
+    },
+    {
+      "id": "C04",
+      "result": "PASS",
+      "observed": "dashboard L26:N29 18+12, L59:L68 32 numbered items; later observed rows empty; source counts 62."
+    },
+    {
+      "id": "C05",
+      "result": "PASS_WITH_LIMIT",
+      "observed": "direct mentor comments 9; meaning of 9 summaries matches, all unresolved. 5 meeting summary subjects separate from direct comments; 9/10 page count discrepancy."
+    },
+    {
+      "id": "C06",
+      "result": "PASS",
+      "observed": "26 newly referenced path entries checked against 4 exact commit trees, all exist, none truncated. 30 historical evidence refs not newly checked for physical availability."
+    },
+    {
+      "id": "C07",
+      "result": "FAIL",
+      "finding_refs": [
+        "FV01",
+        "FV02"
+      ]
+    },
+    {
+      "id": "C08",
+      "result": "PARTIAL",
+      "finding_refs": [
+        "FV03",
+        "FV04"
+      ]
+    },
+    {
+      "id": "C09",
+      "result": "PARTIAL",
+      "finding_refs": [
+        "FV05",
+        "FV06"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "FV01",
+      "severity": "P1",
+      "status": "confirmed",
+      "title": "현행 통계와 과거 통계 혼재",
+      "observed": {
+        "recorded": {
+          "partial": 22,
+          "accept": 28,
+          "replace": 7,
+          "satisfied": 6
+        },
+        "actual": {
+          "partial": 28,
+          "accept": 37,
+          "replace": 7,
+          "satisfied": 9,
+          "defer": 1
+        }
+      },
+      "impact": "disposition_policy.counts는 합계 63인데 82개 현행 판단과 같은 원장에 노출됨; reclassification/이력 범위가 명시적으로 구분되지 않으면 잘못된 조회.",
+      "recommendation": "역사 통계는 이전 revision의 값으로 명시하고 현행 통계는 실제 82개에서 계산. 긍정 의견 분류 교정 후 집계 갱신."
+    },
+    {
+      "id": "FV02",
+      "severity": "P1",
+      "status": "confirmed",
+      "title": "긍정 평가와 충족 판단 혼동",
+      "affected": [
+        "MN-1205-03",
+        "MN-1205-05",
+        "MN-1205-07"
+      ],
+      "observed": "3건은 과거 진행/표현에 대한 긍정 평가이며 충족시켜야 할 요청이나 수용 조건이 아님. satisfied로 분류되어 있고 근거/재검토는 넓은 업무 그룹의 값 상속.",
+      "impact": "충족 건수가 실제 해결된 요구처럼 해석될 수 있음. 원문의 긍정 의견 자체는 정확히 보존되어 있음.",
+      "recommendation": "기존 정책의 의미 단위 판단 원칙 유지. 평가/질문/권고의 성격 별도 표시, 긍정 평가는 적용 대상 없음 또는 평가 기록으로 관리하고 요구 충족 집계와 분리. 과거 의견 기록은 보존."
+    },
+    {
+      "id": "FV03",
+      "severity": "P1",
+      "status": "confirmed",
+      "title": "개별 피드백에 대한 직접 반영·검증 근거 부족",
+      "observed": {
+        "generic_item_notes": 70,
+        "generic_old_item_notes": 51,
+        "examples": [
+          "I-1204-1: 요금 기간·이미지·지역·제목·자료 권리·재승인은 서로 다른 관측 필요; F02는 주소/이미지 binding과 입력전용 표시 등 한정 근거.",
+          "MN-1205-09: DB 시각 권고의 실제 응답은 목표 4테이블과 현행 제품 9테이블을 구분해야 하며 append-only 제안은 예외 승인/실제 강제 증명이 아님.",
+          "I-1203-1: 기존 KM-T01~10 및 발표 환경 전체 재현을 여러 후보의 일부 시험으로 대체하지 않음."
+        ]
+      },
+      "impact": "개별 판단/원문 의미는 보존되었으나 current_review가 업무 그룹 단위 상태·근거를 그대로 합쳐서 특정 조건별 실제 반영 여부를 바로 판정할 수 없음. 70건 모두 내용이 틀렸다는 의미는 아님.",
+      "recommendation": "직접 반영이 필요한 복합 의견 및 종결 후보에만 의미 단위별 실제 대응·근거·미검증 경계를 표시. 그룹 근거 공유 가능, 동일 기록을 82개에 중복 작성하지 않음."
+    },
+    {
+      "id": "FV04",
+      "severity": "P1",
+      "status": "confirmed",
+      "title": "현행 작업 연결이 실제 담당 범위를 초과",
+      "affected": [
+        "MN-1205-09",
+        "I-1204-1",
+        "FB-08"
+      ],
+      "observed": "MN-1205-09의 updated_at 권고가 FB-14/15/17을 통해 TASK-067~070 전체와 연결됨; 시연 TASK의 명시적 범위에 전체 DB 시각 변경은 없음. FB-08의 이전 owner_refs와 current_review.active_task_refs 동시 존재. 현 PHASE는 DB/API 재설계 및 확장 보류, R05는 독립 확인/인계만.",
+      "impact": "참고 주제 관련성만으로 작업 배정/반영 의무처럼 읽힐 수 있음.",
+      "recommendation": "역사 필드와 현재 필드를 명확히 분리하고 직접 적용/참고/시연 후 후속을 구분. 연결된 TASK의 실제 scope/acceptance만 사용. 새 TASK·승인 불필요."
+    },
+    {
+      "id": "FV05",
+      "severity": "P2",
+      "status": "confirmed_with_unresolved_coverage",
+      "title": "출처 추적 및 누락 여부 확인 범위",
+      "observed": "Notion get_comments 9/9, unresolved 9. 페이지 fetch discussion-count 10; 차이 재현, suggested_edits_status upgrade_required. 11/27 별도 원장 MF-20261127-01은 현재 통합 원장 직접 참조 없음; M-04/M-05와 의도 일부 중복 가능. 5개 12/5 회의 요약은 직접 댓글과 중복 가능.",
+      "impact": "82개는 출처 단위이며 독립 요구사항 수가 아님. 접근 불가 1건의 실제 존재/내용을 단정 불가.",
+      "recommendation": "11/27 별도 기록을 중복 여부 판단과 함께 직접 근거로 연결; 접근 가능한 추가 토론만 확인. 이전 Notion/대시보드/회의 원본 보존, 비공개 식별자·원문 재배포 금지. 요약의 중복 관계 표시."
+    },
+    {
+      "id": "FV06",
+      "severity": "P1",
+      "status": "confirmed_downstream_not_ledger_false_completion",
+      "title": "최신 구현과 발표·교육 산출물의 실제 동기화 미완료",
+      "observed": "13-midterm-content.md의 153db7c1 및 F02 미해결/NOT_RUN 문구는 새 후보 F02 보고(주소/이미지 exact binding, 별도 실제 MOCK 6개 케이스 등)보다 오래됨. FB-02/10/18은 미완료로 올바르게 표시하지만 실제 장표 및 PDF 개정본은 미확인. 11/30 강사는 PostgreSQL 16 시험을 명시 요청; 보고는 PG14.25. 자기 성찰 합성 A/B 한 쌍, 실제 모델 0회, 실제 결과 개선 미증명.",
+      "impact": "발표/제출에서 실제 도달 수준을 낮추거나 높여 표현할 위험, 교육 요구 대체 판단 미확정.",
+      "recommendation": "현재 발표 및 제출 검토 작업에서 최신 핀/관측 범위·원고/PDF·실제 PT를 일치시킴. PG16 요청과 필수성 구분 및 시험/협의, 실제 모델 시험 미실행 명시. 기존 시연 작업을 확장하거나 완료 선언하지 않음."
+    }
+  ],
+  "recommendation": "Correct the trace only: mark historical/current counts, source character and direct status/evidence, work link scope and source overlap. Use existing submission/PT and TASK-067~070 for real implementation/verification; no new task. Preserve target, old feedback and actual source evidence. No additional external communication until appropriate.",
+  "limits": [
+    "Not independent; no full product tests, original audio, current actual PT/PDF, hidden discussions or suggestion edits. All 82 individual source meanings not newly independently reinterpreted; existing 63 judgments preserved and targeted semantic audit. No proof of mentor approval, official submission or current runtime completion.",
+    "Dashboard counts and visible text verified; no private source IDs/URLs/personal details in GitHub. Source titles/locations only.",
+    "Original trace unchanged; audit file is finding record, not new team task or policy."
+  ]
+}
