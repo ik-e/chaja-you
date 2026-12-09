@@ -1,0 +1,78 @@
+# API 상세 명세 — 읽는 순서와 공통 규칙
+
+기준: 기존 상세 설계 d8108148, 목표 설계 d74ad0d5, 구현 소스 05592441. 실제 코드 경로·기존 wire 계약·목표 후보는 각각 다르다. API 원고의 경로 표만으로 정확한 JSON을 알 수 없었던 공백을 보완한다.
+
+## 1. 문서 구성
+
+- [works (6경로)](./api-detail-v1-works.md)
+- [account-lesson (12경로)](./api-detail-v1-account-lesson.md)
+- [materials-catalog (11경로)](./api-detail-v1-materials-catalog.md)
+- [results-retirement (11경로)](./api-detail-v1-results-retirement.md)
+- [신규 v2 상세 후보](./api-detail-v2-candidates.md) — 6 입출력 후보, 3 입력 후보, 21 상세 미정(기존 유지/보류는 v1 명세 참조).
+- [v1 공용 중첩 타입 JSON Schema](./api-detail-v1-shared-types.json) — 208개, 원본의 도달 가능한 정의 복사.
+- [v2 공용 중첩 타입 JSON Schema](./api-detail-v2-shared-types.json) — 55개, 원본의 도달 가능한 정의 복사.
+- [정확 구조/예시 검사 및 미확정 목록](./api-detail-qa-20261209.json).
+
+각 상세 명세의 필드 표·루트 JSON Schema와 공용 중첩 타입이 함께 정확한 계약을 나타낸다. 원본을 수정하지 않았다. 예시를 임의로 실제 시험 성공으로 취급하지 않는다. 예시 생성은 지원하는 JSON Schema 제약의 로컬 구조 검사이며 표준 Draft 2020-12 검증기 및 HTTP 실증과 별개. 자동 예시 미생성 타입은 검사 기록에 명시한다.
+
+## 2. 실제 구현의 공통 HTTP 규칙(소스 확인)
+
+| 항목 | 실제 후보 | 목표 공개 계약 |
+| --- | --- | --- |
+| 인증 | 개발 모의 X-Mock-Owner는 loopback만; 운영 owner_resolver 경계 | Google 서비스 인증 세부 헤더·callback·CSRF 미확정 |
+| 형식 | Content-Type: application/json; 자료 수신은 일부 multipart | JSON 및 자료 별도 계약 |
+| 한도 | 서버 기본 max_body_bytes=16 MiB; Origin 허용 목록 | 운영 한도 및 timeout 별도 확정 |
+| 자동 API 문서 | 현행 FastAPI docs_url/redoc_url/openapi_url=None | 운영 /docs/OpenAPI 제공 여부 미정 |
+| HTTP 오류 | code/message, 선택 issues/current_revision. Cache-Control: no-store | 의미 Error와 공개 envelope 매핑 미확정 |
+| 실행 | 동기 응답과 명령 조회·수락 분리, 효과는 별도 관측 | 정확 승인·수행권·불명 시 자동 재실행 금지 |
+
+실제 코드의 HTTP 상태표: 400 INVALID_REQUEST; 401 UNAUTHENTICATED; 403 PERMISSION_DENIED; 404 NOT_FOUND; 409 STALE_REVISION/APPROVAL_INVALID/IDEMPOTENCY_CONFLICT/INVALID_PHASE/ACCOUNT_MISMATCH/CONNECTION_MISMATCH/TARGET_AMBIGUOUS/DUPLICATE_RISK/PROFILE_CHANGED; 422 VALIDATION_FAILED/FACT_CONFLICT/AUTH_REQUIRED/UNSUPPORTED_TARGET; 503 MODEL_UNAVAILABLE/RUNTIME_ERROR. 미처리/응답 구조 오류의 500 경계도 존재한다. EFFECT_UNKNOWN/EVIDENCE_INSUFFICIENT는 결과 전용. 이는 현행 코드의 공통 매핑이며 모든 경로에서 모든 오류가 발생한다고 뜻하지 않는다. 신규 후보에서 403/409 등 최종 선택은 아직 미정.
+
+```json
+{"code":"INVALID_REQUEST","message":"요청 형식을 확인해 주세요."}
+```
+
+## 3. HTTP 경로 등록 소스 대조
+
+등록 함수/조건에 따라 실제 앱에 포함되는 경로가 달라진다. 아래는 두 HTTP 파일의 decorator 관찰이며 전체 운영 노출이나 실행 테스트가 아니다. 별도 viewer 및 레거시 lessons.py는 구성에 따라 사용하므로 이번 목록에서 제외했다.
+
+| 메서드·경로 | 기존 계약 ID | 소스 |
+| --- | --- | --- |
+| `GET /v1/lessons` | A07 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/lessons_v03.py) |
+| `GET /v1/lessons/{lesson_id}` | A09 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/lessons_v03.py) |
+| `GET /v1/lessons/{lesson_id}/draft` | A10 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/lessons_v03.py) |
+| `PUT /v1/lessons/{lesson_id}/draft` | A11 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/lessons_v03.py) |
+| `POST /v1/lessons/{lesson_id}/latest` | A12 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/lessons_v03.py) |
+| `DELETE /v1/lessons/{lesson_id}/draft` | A13 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/lessons_v03.py) |
+| `GET /v1/commands/{kind}` | A15 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/lessons_v03.py) |
+| `POST /v1/access-contexts/authentication` | W03 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/lessons_v03.py) |
+| `POST /v2/access-contexts/{access_id}/retentions` | 별도/후속 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/lessons_v03.py) |
+| `GET /v2/access-contexts/{access_id}/retentions` | 별도/후속 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/lessons_v03.py) |
+| `DELETE /v2/access-contexts/{access_id}/retentions` | 별도/후속 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/lessons_v03.py) |
+| `GET /v1/lessons/{lesson_id}/work-summary` | A17 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/lessons_v03.py) |
+| `GET /v1/lessons/{lesson_id}/applied` | A18 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/lessons_v03.py) |
+| `GET /v1/works/{work_id}/history` | A25 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/lessons_v03.py) |
+| `GET /v1/lessons/{lesson_id}/deletion-impact` | A26 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/lessons_v03.py) |
+| `POST /v1/lessons/{lesson_id}/retirement` | A27 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/lessons_v03.py) |
+| `POST /v1/access-contexts/{access_id}/revocations` | A30 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/lessons_v03.py) |
+| `GET /v1/platforms` | A16 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/lessons_v03.py) |
+| `POST /v1/works` | W01 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/lessons_v03.py) |
+| `PATCH /v1/works/{work_id}` | W02 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/lessons_v03.py) |
+| `POST /v1/works/{work_id}/acceptance` | W04 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/lessons_v03.py) |
+| `GET /v1/works/{work_id}` | W05 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/lessons_v03.py) |
+| `GET /v1/works` | W06 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/lessons_v03.py) |
+| `POST /v1/sources` | 별도/후속 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/api.py) |
+| `GET /v1/sources` | 별도/후속 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/api.py) |
+| `GET /v1/sources/{id}` | 별도/후속 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/api.py) |
+| `POST /v1/registrations` | 별도/후속 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/api.py) |
+| `PATCH /v1/registrations/{id}` | 별도/후속 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/api.py) |
+| `POST /v1/registrations/{id}/authentication` | 별도/후속 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/api.py) |
+| `POST /v1/registrations/{id}/start` | 별도/후속 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/api.py) |
+| `GET /v1/registrations/{id}` | 별도/후속 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/api.py) |
+| `GET /v1/registrations` | 별도/후속 | [코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/api.py) |
+
+소스: [HTTP 경계](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/http/api.py) · [실제 오류](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/errors.py) · [목표 API 전환](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/api-transition-v02.json).
+
+## 4. 잔여 공개 계약
+
+실제 v1 구현과 기존 RB03 상세 계약 차이(예: discard의 impact_ref 및 신규 보존 경로)를 별도 호환 시험으로 확인한다. 21 신규 상세 미정, 3 신규 응답 미정과 공통 인증·오류·timeout은 숨기지 않는다. 별첨의 의미 요청 JSON과 원본 내부 타입이 공개 HTTP의 승인된 wire와 동일하다고 간주하지 않는다. 정확 공개 계약의 승인·연결·수용 시험 전 제품 완료 또는 가이드 전체 충족을 선언하지 않는다.

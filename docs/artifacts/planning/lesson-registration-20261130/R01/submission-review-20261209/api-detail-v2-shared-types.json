@@ -1,0 +1,3115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "AcceptWireInput": {
+      "type": "object",
+      "properties": {
+        "item_indices": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "decision": {
+          "$ref": "#/$defs/Decision"
+        },
+        "consent_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OpaqueRef"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "item_indices",
+        "decision"
+      ],
+      "additionalProperties": false
+    },
+    "AuthActionWireInput": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "const": "OPEN"
+            },
+            "platform_id": {
+              "$ref": "#/$defs/PlatformId"
+            },
+            "connection_record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "action",
+            "platform_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "enum": [
+                "FINISH",
+                "REFRESH",
+                "CLOSE",
+                "STATUS"
+              ]
+            },
+            "access_ref": {
+              "$ref": "#/$defs/OpaqueRef"
+            },
+            "generation": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "action",
+            "access_ref",
+            "generation"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "const": "RESTORE"
+            },
+            "platform_id": {
+              "$ref": "#/$defs/PlatformId"
+            },
+            "connection_record_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "action",
+            "platform_id",
+            "connection_record_id"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Content": {
+      "type": "object",
+      "properties": {
+        "profile": {
+          "$ref": "#/$defs/Profile"
+        },
+        "lesson": {
+          "$ref": "#/$defs/Lesson"
+        }
+      },
+      "required": [
+        "profile",
+        "lesson"
+      ],
+      "additionalProperties": false
+    },
+    "CreateGoal": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "enum": [
+            "CREATE"
+          ]
+        },
+        "platform_id": {
+          "$ref": "#/$defs/PlatformId"
+        },
+        "object_kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lesson_id": {
+          "$ref": "#/$defs/LessonId"
+        }
+      },
+      "required": [
+        "action",
+        "platform_id",
+        "object_kind",
+        "lesson_id"
+      ],
+      "additionalProperties": false
+    },
+    "Credential": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "material_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MaterialRef"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "type",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "Decision": {
+      "enum": [
+        "APPROVE",
+        "DENY"
+      ]
+    },
+    "DecisionInput": {
+      "type": "object",
+      "properties": {
+        "condition_ref": {
+          "$ref": "#/$defs/OpaqueRef"
+        },
+        "decision": {
+          "$ref": "#/$defs/Decision"
+        }
+      },
+      "required": [
+        "condition_ref",
+        "decision"
+      ],
+      "additionalProperties": false
+    },
+    "DeleteGoal": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "enum": [
+            "DELETE"
+          ]
+        },
+        "target": {
+          "$ref": "#/$defs/ExternalTarget"
+        },
+        "lesson_id": {
+          "$ref": "#/$defs/LessonId"
+        }
+      },
+      "required": [
+        "action",
+        "target"
+      ],
+      "additionalProperties": false
+    },
+    "DeleteWireInput": {
+      "type": "object",
+      "properties": {
+        "impact_ref": {
+          "$ref": "#/$defs/OpaqueRef"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Error": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "field": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "ExternalTarget": {
+      "type": "object",
+      "properties": {
+        "platform_id": {
+          "$ref": "#/$defs/PlatformId"
+        },
+        "object_kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "external_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "platform_id",
+        "object_kind",
+        "external_id"
+      ],
+      "additionalProperties": false
+    },
+    "Goal": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/CreateGoal"
+        },
+        {
+          "$ref": "#/$defs/UpdateGoal"
+        },
+        {
+          "$ref": "#/$defs/DeleteGoal"
+        }
+      ]
+    },
+    "GoalCorrection": {
+      "type": "object",
+      "properties": {
+        "goal_index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "answers": {
+          "$ref": "#/$defs/RB_InputFields",
+          "minProperties": 1
+        },
+        "inherit_fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "goal_index"
+      ],
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "answers"
+          ]
+        },
+        {
+          "required": [
+            "inherit_fields"
+          ]
+        }
+      ]
+    },
+    "GoalList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Goal"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "Id": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "Lesson": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "recruitment": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "delivery": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "ONLINE",
+              "OFFLINE",
+              "TRAVEL"
+            ]
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "locations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Location"
+          },
+          "minItems": 0
+        },
+        "audience": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "participants": {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "max": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "min",
+            "max"
+          ],
+          "additionalProperties": false
+        },
+        "packages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Package"
+          },
+          "minItems": 0
+        },
+        "price_conditions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "curriculum": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        },
+        "preparations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Link"
+          },
+          "minItems": 0
+        },
+        "material_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MaterialRef"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "LessonId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "description": "Existing UUID identity; client-generated UUID before first valid create, server validates ownership and normalizes UUID. No server reservation row."
+    },
+    "Link": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "pattern": "^https?://[^\\s]+$"
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "url",
+        "role"
+      ],
+      "additionalProperties": false
+    },
+    "Location": {
+      "type": "object",
+      "properties": {
+        "region": {
+          "type": "string",
+          "minLength": 1
+        },
+        "address": {
+          "type": "string",
+          "minLength": 1
+        },
+        "public": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "region",
+        "public"
+      ],
+      "additionalProperties": false
+    },
+    "MaterialRef": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "role"
+      ],
+      "additionalProperties": false
+    },
+    "OpaqueRef": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "Package": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "minutes_per_session": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "session_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "count_basis": {
+          "enum": [
+            "PACKAGE",
+            "MONTH",
+            "TOTAL"
+          ]
+        },
+        "price": {
+          "type": "object",
+          "properties": {
+            "amount": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "currency": {
+              "enum": [
+                "KRW"
+              ]
+            },
+            "basis": {
+              "enum": [
+                "SESSION",
+                "HOUR",
+                "MONTH",
+                "PACKAGE"
+              ]
+            },
+            "tax_included": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "amount",
+            "currency",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "PlatformId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "PrepareWireInput": {
+      "$ref": "#/$defs/Q28Input"
+    },
+    "Profile": {
+      "type": "object",
+      "properties": {
+        "display_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "introduction": {
+          "type": "string"
+        },
+        "credentials": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Credential"
+          },
+          "minItems": 0
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Link"
+          },
+          "minItems": 0
+        },
+        "material_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MaterialRef"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "PublicAcceptanceResponse": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "decision_record_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "decision": {
+              "const": "DENY"
+            }
+          },
+          "required": [
+            "decision_record_id",
+            "decision"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "decision_record_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "decision": {
+              "const": "APPROVE"
+            },
+            "acceptance_record_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "admissions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/PublicAdmission"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "decision_record_id",
+            "decision",
+            "acceptance_record_id",
+            "admissions"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "PublicAdmission": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "goal_index": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "status": {
+              "const": "ACCEPTED"
+            }
+          },
+          "required": [
+            "goal_index",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "goal_index": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "status": {
+              "const": "NOT_ACCEPTED"
+            },
+            "reason": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "$ref": "#/$defs/Text"
+                },
+                "message": {
+                  "$ref": "#/$defs/Text"
+                }
+              },
+              "required": [
+                "code",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "goal_index",
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "PublicAuthResponse": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "HUMAN_REQUIRED"
+            },
+            "access_ref": {
+              "$ref": "#/$defs/OpaqueRef"
+            },
+            "generation": {
+              "$ref": "#/$defs/Id"
+            },
+            "viewer_grant": {
+              "$ref": "#/$defs/OpaqueRef"
+            },
+            "expires_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "state",
+            "access_ref",
+            "generation",
+            "viewer_grant",
+            "expires_at"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "VERIFIED"
+            },
+            "access_ref": {
+              "$ref": "#/$defs/OpaqueRef"
+            },
+            "generation": {
+              "$ref": "#/$defs/Id"
+            },
+            "account_hint": {
+              "$ref": "#/$defs/Text"
+            },
+            "retention_condition_ref": {
+              "$ref": "#/$defs/OpaqueRef"
+            }
+          },
+          "required": [
+            "state",
+            "access_ref",
+            "generation"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "REAUTH_REQUIRED",
+                "CLOSED",
+                "INVALID",
+                "UNKNOWN"
+              ]
+            },
+            "reason": {
+              "$ref": "#/$defs/Error"
+            }
+          },
+          "required": [
+            "state"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "PublicDeleteResponse": {
+      "type": "object",
+      "properties": {
+        "lesson_id": {
+          "$ref": "#/$defs/LessonId"
+        },
+        "draft_removed": {
+          "type": "boolean"
+        },
+        "lesson_retired": {
+          "type": "boolean"
+        },
+        "changed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "lesson_id",
+        "draft_removed",
+        "lesson_retired",
+        "changed"
+      ],
+      "additionalProperties": false
+    },
+    "PublicOperationQuery": {
+      "type": "object",
+      "properties": {
+        "record_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "record_id"
+      ],
+      "additionalProperties": false
+    },
+    "PublicRetentionResponse": {
+      "type": "object",
+      "properties": {
+        "decision": {
+          "$ref": "#/$defs/Decision"
+        },
+        "decision_accepted": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "preserved": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cleanup": {
+          "enum": [
+            "NOT_REQUIRED",
+            "CONFIRMED",
+            "PENDING",
+            "UNKNOWN"
+          ]
+        }
+      },
+      "required": [
+        "decision",
+        "decision_accepted",
+        "preserved",
+        "cleanup"
+      ],
+      "additionalProperties": false
+    },
+    "PublicSaveResponse": {
+      "type": "object",
+      "properties": {
+        "lesson_id": {
+          "$ref": "#/$defs/LessonId"
+        },
+        "copy": {
+          "enum": [
+            "DRAFT",
+            "LATEST"
+          ]
+        },
+        "changed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "lesson_id",
+        "copy",
+        "changed"
+      ],
+      "additionalProperties": false
+    },
+    "Q25Input": {
+      "$ref": "#/$defs/DecisionInput"
+    },
+    "Q28Input": {
+      "type": "object",
+      "properties": {
+        "goals": {
+          "$ref": "#/$defs/GoalList"
+        }
+      },
+      "required": [
+        "goals"
+      ],
+      "additionalProperties": false
+    },
+    "RB_Catalog_add_option": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "FAST_WORK",
+            "ADDITIONAL_REVISION",
+            "EXTRA_SESSION_MINUTES",
+            "EXTRA_SESSION_COUNT",
+            "MATERIAL_COST",
+            "ROOM_HOURS",
+            "CUSTOM"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "MINUTE",
+            "SESSION",
+            "DAY",
+            "HOUR",
+            "COUNT",
+            "NONE"
+          ]
+        },
+        "price": {
+          "$ref": "#/$defs/RB_Catalog_price"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "RB_Catalog_contact": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "WEBSITE",
+            "PHONE",
+            "FAX",
+            "SOCIAL",
+            "OTHER_VERIFIED"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "publish": {
+          "type": "boolean"
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/RB_UUID"
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "RB_Catalog_credential": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "SECONDARY_EDUCATION",
+            "EDUCATION",
+            "TRAINING",
+            "EXPERIENCE",
+            "QUALIFICATION",
+            "OTHER_VERIFIED"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "organization": {
+          "type": "string",
+          "minLength": 1
+        },
+        "period": {
+          "type": "string",
+          "minLength": 1
+        },
+        "proof_refs": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/RB_Catalog_material_ref"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "RB_Catalog_curriculum_item": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "materials": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/RB_Catalog_material_ref"
+          }
+        }
+      },
+      "required": [
+        "position",
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "RB_Catalog_curriculum_package": {
+      "type": "object",
+      "properties": {
+        "curriculum_position": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "price": {
+          "$ref": "#/$defs/RB_Catalog_price"
+        }
+      },
+      "required": [
+        "curriculum_position",
+        "price"
+      ],
+      "additionalProperties": false
+    },
+    "RB_Catalog_delivery": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recruitment": {
+          "type": "string",
+          "minLength": 1
+        },
+        "participants_min": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "participants_max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "RB_Catalog_location": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "ONLINE",
+            "OFFLINE",
+            "BOTH",
+            "OTHER_VERIFIED"
+          ]
+        },
+        "region": {
+          "type": "string",
+          "minLength": 1
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1
+        },
+        "address": {
+          "type": "string",
+          "minLength": 1
+        },
+        "radius_m": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "publish_address": {
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "RB_Catalog_material_ref": {
+      "type": "object",
+      "properties": {
+        "material_id": {
+          "$ref": "#/$defs/RB_UUID"
+        },
+        "public_url": {
+          "$ref": "#/$defs/RB_PublicLocator"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "PROFILE",
+            "LISTING_MAIN",
+            "LISTING_DETAIL",
+            "THUMBNAIL",
+            "BODY_IMAGE",
+            "VIDEO",
+            "PORTFOLIO",
+            "CREDENTIAL_PROOF",
+            "CURRICULUM",
+            "BACKGROUND",
+            "OTHER_VERIFIED"
+          ]
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1
+        },
+        "publication_evidence_id": {
+          "$ref": "#/$defs/RB_UUID"
+        }
+      },
+      "required": [
+        "role",
+        "position"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "material_id"
+          ],
+          "not": {
+            "required": [
+              "public_url"
+            ]
+          }
+        },
+        {
+          "required": [
+            "public_url"
+          ],
+          "not": {
+            "required": [
+              "material_id"
+            ]
+          }
+        }
+      ]
+    },
+    "RB_Catalog_package": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "price": {
+          "$ref": "#/$defs/RB_Catalog_price"
+        },
+        "work_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "revision_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "inclusions": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "options": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/RB_Catalog_add_option"
+          }
+        }
+      },
+      "required": [
+        "key"
+      ],
+      "additionalProperties": false
+    },
+    "RB_Catalog_portfolio_item": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "materials": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/RB_Catalog_material_ref"
+          }
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "position",
+        "materials"
+      ],
+      "additionalProperties": false
+    },
+    "RB_Catalog_price": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "KRW"
+          ]
+        },
+        "basis": {
+          "type": "string",
+          "enum": [
+            "PACKAGE",
+            "PER_SESSION",
+            "PER_HOUR",
+            "OTHER_VERIFIED",
+            "UNSPECIFIED"
+          ]
+        },
+        "sessions": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "minutes_per_session": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "tax": {
+          "type": "string",
+          "enum": [
+            "INCLUDED",
+            "EXCLUDED",
+            "UNKNOWN"
+          ]
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "RB_Catalog_qa": {
+      "type": "object",
+      "properties": {
+        "question_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1
+        },
+        "answer": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "RB_Catalog_time_range": {
+      "type": "object",
+      "properties": {
+        "day": {
+          "type": "string",
+          "minLength": 1
+        },
+        "start": {
+          "type": "string",
+          "minLength": 1
+        },
+        "end": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "timezone"
+      ],
+      "additionalProperties": false
+    },
+    "RB_Catalog_tutor_channel": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "search_terms": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "location": {
+          "$ref": "#/$defs/RB_Catalog_location"
+        },
+        "background": {
+          "$ref": "#/$defs/RB_Catalog_material_ref"
+        },
+        "visibility": {
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "RB_InputFields": {
+      "type": "object",
+      "properties": {
+        "instructor.display_name": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "instructor.summary": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "instructor.introduction": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "instructor.credentials": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/RB_Catalog_credential"
+                  }
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "instructor.location": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "$ref": "#/$defs/RB_Catalog_location"
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "instructor.contacts": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/RB_Catalog_contact"
+                  }
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "instructor.service_description": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "lesson.title": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "lesson.summary": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "lesson.description": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "lesson.audience": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "lesson.procedure": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "lesson.client_preparation": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "lesson.content_items": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "lesson.preparations": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "lesson.curriculum": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/RB_Catalog_curriculum_item"
+                  }
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "lesson.price": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "$ref": "#/$defs/RB_Catalog_price"
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "lesson.delivery": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "$ref": "#/$defs/RB_Catalog_delivery"
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "lesson.locations": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/RB_Catalog_location"
+                  }
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "lesson.contacts": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/RB_Catalog_contact"
+                  }
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "lesson.materials": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/RB_Catalog_material_ref"
+                  }
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "platform.category": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "platform.packages": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/RB_Catalog_package"
+                  }
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "platform.package_options": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/RB_Catalog_add_option"
+                  }
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "platform.keywords": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "platform.qa": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/RB_Catalog_qa"
+                  }
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "platform.pre_work_questions": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/RB_Catalog_qa"
+                  }
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "platform.time_ranges": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/RB_Catalog_time_range"
+                  }
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "platform.operation_mode": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "platform.approval_message": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "platform.notice": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "platform.tutor_channel": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "$ref": "#/$defs/RB_Catalog_tutor_channel"
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "platform.contact_hours": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/RB_Catalog_time_range"
+                  }
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "platform.staff_count": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "platform.service_kind": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "platform.question_choices": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "platform.profile_title": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "platform.price_history_visible": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "platform.verified_age_visible": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "platform.field_kind": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "platform.notification": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "platform.search_visible": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "platform.trackback": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "platform.publication": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "platform.curriculum_packages": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/RB_Catalog_curriculum_package"
+                  }
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "platform.portfolio_items": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "VALUE"
+                },
+                "value": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/RB_Catalog_portfolio_item"
+                  }
+                }
+              },
+              "required": [
+                "presence",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "presence": {
+                  "const": "CLEAR"
+                }
+              },
+              "required": [
+                "presence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "RB_PublicLocator": {
+      "type": "string",
+      "pattern": "^https?://[^\\s/@]+(?:/[^\\s?#]*)?$"
+    },
+    "RB_UUID": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      }
+    },
+    "ReprepareWireInput": {
+      "type": "object",
+      "properties": {
+        "corrections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GoalCorrection"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "SaveWireInput": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "enum": [
+            "CREATE",
+            "UPDATE"
+          ]
+        },
+        "content": {
+          "$ref": "#/$defs/Content"
+        },
+        "upload_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OpaqueRef"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "mode",
+        "content"
+      ],
+      "additionalProperties": false
+    },
+    "Text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "UpdateGoal": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "enum": [
+            "UPDATE"
+          ]
+        },
+        "target": {
+          "$ref": "#/$defs/ExternalTarget"
+        },
+        "lesson_id": {
+          "$ref": "#/$defs/LessonId"
+        }
+      },
+      "required": [
+        "action",
+        "target"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
