@@ -314,6 +314,29 @@ def check_llm_key(settings, get=None):
     print("AI 키 확인 완료.")
 
 
+def needs_detail_address(data):
+    """True when the lesson is offline and no real 상세주소 is in the listing."""
+    address = data.get("detail_address")
+    return data.get("delivery_mode") == "오프라인" and (
+        not isinstance(address, str) or not address.strip() or any(w in address for w in PLACEHOLDER_WORDS))
+
+
+def collect_detail_address(data, asker=None):
+    """Ask the account owner for the offline 상세주소 (shown publicly on Kmong) when the listing has none."""
+    if not needs_detail_address(data):
+        return
+    asker = asker or ask
+    for _ in range(3):
+        address = asker("오프라인 수업의 상세주소를 입력하세요(크몽 상품 화면에 공개됩니다. "
+                        "예: 서울대입구역 인근 작업실, 정확한 위치는 예약 후 안내)").strip()
+        if address and not any(w in address for w in PLACEHOLDER_WORDS) and len(address) <= 200:
+            data["detail_address"] = address
+            print("상세주소:", address)
+            return
+        print("상세주소를 1~200자로 입력해 주세요.")
+    raise ValueError("상세주소를 입력받지 못했습니다.")
+
+
 BROWSER_PROFILE = Path(__file__).resolve().parent / "data" / "browser-profile"
 
 
@@ -369,7 +392,12 @@ async def run(args):
         )
     data = json.loads(listing_path.read_text(encoding="utf-8"))
     image_path = Path(args.image).resolve()
+    if args.command != "validate":
+        collect_detail_address(data)  # asked from the account owner at run time, before the fingerprint
     errors = validate(data, image_path)
+    if args.command == "validate" and needs_detail_address(data):
+        errors = [e for e in errors if not e.startswith("detail_address")]
+        print("오프라인 상세주소는 fill/submit 실행 때 입력받습니다.")
     if errors:
         raise ValueError("입력 검증 실패: " + ", ".join(errors))
     token = fingerprint(data, image_path)

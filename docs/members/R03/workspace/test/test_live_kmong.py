@@ -294,3 +294,22 @@ def test_offline_requires_a_real_detail_address(tmp_path):
     assert "detail_address_placeholder" in validate(data, image)
     data["detail_address"] = "서울대입구역 인근 작업실"
     assert validate(data, image) == []
+
+
+def test_detail_address_is_asked_from_the_owner_when_missing(tmp_path):
+    from live_kmong import collect_detail_address, fingerprint
+    data, image = fixture(tmp_path)
+    data.update(delivery_mode="오프라인", region_option="서울 관악구")
+    before = fingerprint(data, image)
+    answers = iter(["", "실제 상세주소로 교체", "서울대입구역 인근 작업실"])
+    collect_detail_address(data, asker=lambda _q: next(answers))
+    assert data["detail_address"] == "서울대입구역 인근 작업실"
+    assert validate(data, image) == [] and fingerprint(data, image) != before  # the address is covered
+    online, _ = fixture(tmp_path)
+    collect_detail_address(online, asker=lambda _q: (_ for _ in ()).throw(AssertionError("asked")))
+    try:
+        collect_detail_address({"delivery_mode": "오프라인"}, asker=lambda _q: "")
+    except ValueError:
+        pass
+    else:
+        assert False
