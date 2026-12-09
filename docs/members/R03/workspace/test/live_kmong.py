@@ -314,6 +314,12 @@ def check_llm_key(settings, get=None):
     print("AI 키 확인 완료.")
 
 
+def read_account_name(html):
+    """The signed-in Kmong username embedded in the page (``"username":"..."``). Only this one field is read."""
+    match = re.search(r'\\?"username\\?"\s*:\s*\\?"([^"\\]{1,40})\\?"', html or "")
+    return match.group(1) if match else None
+
+
 def needs_detail_address(data):
     """True when the lesson is offline and no real 상세주소 is in the listing."""
     address = data.get("detail_address")
@@ -462,12 +468,16 @@ async def run(args):
         guard = WriteGuard(listing_id(page.url))
         await guard.install(page.page.context, page.page)  # from here every save/submit request is aborted until unlock
         print("상품", guard.pinned_id, "고정, 저장·변경 요청 차단을 시작했습니다.")
-        account = ask("현재 화면의 계정 표시명을 입력하세요: ").strip()
+        account = read_account_name(await page.page.content())
+        if account is None:
+            account = ask("화면에서 계정 이름을 찾지 못했습니다. 현재 화면의 계정 표시명을 입력하세요: ").strip()
         if account != data["expected_account"]:
-            raise RuntimeError("승인된 계정과 현재 계정이 다릅니다.")
-        category = ask("현재 화면에 '취미 레슨 > 보컬·랩 레슨 > 랩 레슨'이 표시되면 동일 문구를 입력하세요: ").strip()
-        if category != "취미 레슨 > 보컬·랩 레슨 > 랩 레슨":
-            raise RuntimeError("승인된 카테고리와 다릅니다.")
+            raise RuntimeError(f"승인된 계정({data['expected_account']})과 현재 로그인 계정({account})이 다릅니다.")
+        print("계정 확인:", account)
+        if args.engine == "skyvern":  # the Playwright adapter checks the category on the page itself
+            category = ask("현재 화면에 '취미 레슨 > 보컬·랩 레슨 > 랩 레슨'이 표시되면 동일 문구를 입력하세요: ").strip()
+            if category != "취미 레슨 > 보컬·랩 레슨 > 랩 레슨":
+                raise RuntimeError("승인된 카테고리와 다릅니다.")
         if args.engine == "skyvern":
             adapter = SkyvernLiveAdapter(page, guard)
         else:

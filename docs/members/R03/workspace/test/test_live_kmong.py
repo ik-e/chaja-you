@@ -313,3 +313,11 @@ def test_detail_address_is_asked_from_the_owner_when_missing(tmp_path):
         pass
     else:
         assert False
+
+
+def test_read_account_name_from_the_embedded_page_data():
+    from live_kmong import read_account_name
+    escaped = r'{\"isSeller\":true,\"user\":{\"USERID\":1,\"email\":\"a@b.c\",\"username\":\"제이슨옥\",\"fullname\":\"x\"}}'
+    assert read_account_name(escaped) == "제이슨옥"
+    assert read_account_name('{"user": {"username": "강사A"}}') == "강사A"
+    assert read_account_name("<html>no user</html>") is None
