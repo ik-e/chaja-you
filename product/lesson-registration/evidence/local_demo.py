@@ -56,7 +56,8 @@ def main():
     from tests.modules.app.e2e_kmong_first_registration import NATIVE as _NATIVE
 
     assert (_ACCOUNT, _NATIVE) == (ACCOUNT, NATIVE)
-    site = MockKmong(accounts=(NATIVE,)).start()
+    # Stretch only synthetic site responses so the read-only backend-browser observer can attach and show frames.
+    site = MockKmong(accounts=(NATIVE,), response_delay_ms=600).start()
     server = None
     with tempfile.TemporaryDirectory(prefix="lr-demo-assets-") as assets, \
             tempfile.TemporaryDirectory(prefix="lr-demo-auth-") as auth_state:
@@ -67,7 +68,7 @@ def main():
         port = free_port()
         origin = f"http://127.0.0.1:{port}"
         env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(ROOT / "src"), str(ROOT)]),
-               "LR_BIND": "127.0.0.1", "LR_PORT": str(port), "LR_WORKER_INTERVAL": "0.5",
+               "LR_BIND": "127.0.0.1", "LR_PORT": str(port), "LR_WORKER_INTERVAL": "1.5",
                "LR_PORTS": "integration", "LR_R05_PORTS": "lesson_registration.platforms.kmong.host_ports:build",
                "LR_R05_KMONG_MOCK_ORIGIN": site.base_url,
                "LR_R05_KMONG_MOCK_ALLOWED_ACCOUNT_ID": ACCOUNT,

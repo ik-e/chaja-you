@@ -23,6 +23,7 @@ import os
 import re
 import secrets
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote, urlsplit
 
@@ -64,9 +65,12 @@ def esc(v) -> str:
 class MockKmong:
     """In-process synthetic site. ``accounts`` maps account_ref -> random synthetic password."""
 
-    def __init__(self, accounts=("mock-account-kmong",), port: int = 0):
+    def __init__(self, accounts=("mock-account-kmong",), port: int = 0, response_delay_ms: int = 0):
         if os.environ.get("LR_ENVIRONMENT", "mock") != "mock":
             raise RuntimeError("mock only")
+        if type(response_delay_ms) is not int or not 0 <= response_delay_ms <= 2000:
+            raise ValueError("response_delay_ms must be an integer from 0 to 2000")
+        self.response_delay_ms = response_delay_ms
         self.accounts = {a: secrets.token_urlsafe(12) for a in accounts}
         self.sessions: dict[str, str] = {}
         self.drafts: dict[str, dict] = {}
@@ -266,6 +270,8 @@ class MockKmong:
 
             def respond(self, status, body, location=None, cookie=None):
                 raw = body.encode("utf-8")
+                if site.response_delay_ms:
+                    time.sleep(site.response_delay_ms / 1000)
                 self.send_response(status)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Cache-Control", "no-store")

@@ -53,9 +53,15 @@ export function createBrowserObserver() {
   function mount(container) {
     root = container;
     if (!local) { root.hidden = true; return; }
-    root.innerHTML = `<h3>백엔드 자동화 브라우저 · MOCK</h3><p class="p-fine" data-observer-status aria-live="polite">실행 중인 화면만 표시합니다. 읽기 전용이며 저장하지 않습니다.</p><canvas class="cj-automation-viewer" aria-label="백엔드 자동화 브라우저 화면(읽기 전용)"></canvas>`;
+    root.innerHTML = `<div class="cj-observer-heading"><h3>백엔드 자동화 브라우저 · MOCK</h3><button type="button" class="p-btn cj-observer-toggle" data-observer-toggle aria-expanded="false">크게 보기</button></div><p class="p-fine" data-observer-status aria-live="polite">실행 중인 화면만 표시합니다. 읽기 전용이며 저장하지 않습니다.</p><canvas class="cj-automation-viewer" aria-label="백엔드 자동화 브라우저 화면(읽기 전용)"></canvas>`;
     canvas = root.querySelector("canvas");
     status = root.querySelector("[data-observer-status]");
+    const toggle = root.querySelector("[data-observer-toggle]");
+    toggle?.addEventListener("click", () => {
+      const expanded = root.classList.toggle("is-expanded");
+      toggle.setAttribute("aria-expanded", String(expanded));
+      toggle.textContent = expanded ? "작게 보기" : "크게 보기";
+    });
   }
 
   function update(nextWorkId, active) {
