@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "id": "TASK-067",
+  "kind": "task",
+  "status": "할 일",
+  "owner": "R04",
+  "suggested_owner": null,
+  "due": null,
+  "depends_on": ["TASK-066"],
+  "submission_ids": [],
+  "required_for_submission": false,
+  "updated_at": "2026-12-09",
+  "title": "시연 UI의 백엔드 상태·단계 안내·버튼 정합성",
+  "question": "편집본·최신본·인증·실행·결과 상태가 화면 안내와 실제 버튼 의미에 정확히 반영되는가?",
+  "goal": "로컬 MOCK 시연에서 사용자가 저장과 불러오기, 최신본 확정, 재인증/보존 동의, 새 레슨 실행을 혼동 없이 수행하도록 화면 상태와 동작을 정합화한다.",
+  "inputs": [
+    "docs/human/responses/HRESP-20261209-01_demo-readiness-priority-and-assignment.md",
+    "docs/human/phase-intents/PHASE-20261209-01.md",
+    "docs/artifacts/tasks/TASK-066.json",
+    "r01/redesign-implementation-20261208@05592441"
+  ],
+  "scope": [
+    "R01 후보의 옆 가이드, 현재 단계/진행, 저장 상태, 하단 버튼과 결과 문구를 백엔드 반환 상태에 맞춘다.",
+    "임시저장, 편집본 불러오기, 최신본 확정 동작의 레이블과 도움말을 명확히 구분한다.",
+    "저장 실패/충돌/미확인/접수 대기와 완료를 구분하고, 이미 접수된 내용을 수정하면 새 등록 준비임을 설명한다.",
+    "설계 확장·실제 외부 플랫폼 연동은 포함하지 않고, 필요한 UI 교정만 수행한다."
+  ],
+  "outputs": ["화면 구현 변경", "관련 UI 회귀 검증 및 TASK 결과 근거"],
+  "acceptance": [
+    "가이드·진행 단계·현재 패널·버튼이 동일한 백엔드 상태와 가능한 다음 동작을 설명한다.",
+    "임시저장은 편집본 저장만 의미하고, 편집본 불러오기 및 최신본 확정과 구별된다.",
+    "미확인/오류 응답을 완료 또는 성공으로 보여 주지 않는다.",
+    "인증 저장 동의는 사용자 선택과 보존 결과를 보여 주되 비밀값은 표시하지 않는다.",
+    "접수된 레슨 수정 후 새 등록 준비라는 현재 MOCK 의미를 사용자가 오해하지 않도록 표시한다."
+  ],
+  "verification": [
+    "시나리오의 각 단계에서 API 응답과 화면 텍스트/활성 버튼을 대조한다.",
+    "편집본 불러오기·최신본 확정·재인증·보존 동의·로그인 생략·결과의 성공/오류/미확인 경로를 브라우저에서 확인한다.",
+    "지원하는 웹 회귀 검사를 실행하고 실제 명령과 결과를 기록한다."
+  ],
+  "references": [
+    {"path": "docs/human/phase-intents/PHASE-20261209-01.md"},
+    {"path": "docs/artifacts/tasks/TASK-066.json"}
+  ],
+  "result": null,
+  "traceability": {"intent_refs": [], "design_refs": [], "requirement_refs": [], "evaluation_refs": []},
+  "validation_plan": {
+    "question": "시연자가 각 화면의 안내와 버튼 동작만 보고 현재 백엔드 상태 및 다음 행동을 정확히 이해하는가?",
+    "observables": ["API 응답 상태", "가이드 문구", "저장 상태", "버튼 라벨/활성", "접수 후 수정 안내"],
+    "success_condition": "모든 상태/문구/버튼이 시나리오 단계와 실제 응답에 일치하고 실패 또는 미확인을 성공으로 표시하지 않는다.",
+    "unknown_condition": "주요 상태의 API 응답과 UI 관측을 연결할 수 없거나 비밀값이 노출된다."
+  },
+  "phase_intent_ref": "docs/human/phase-intents/PHASE-20261209-01.md",
+  "intent_ref": "docs/human/responses/HRESP-20261209-01_demo-readiness-priority-and-assignment.md",
+  "registration_authority_ref": "docs/human/responses/HRESP-20261209-01_demo-readiness-priority-and-assignment.md",
+  "assignment_mode": "assigned",
+  "assignment_status": "R01 직접 배정 2026-12-09 · 담당자 수신/착수/ACK 별도 확인",
+  "work_branch": null,
+  "workspace_path": null,
+  "owned_paths": ["product/lesson-registration/web/"],
+  "priority_note": "로컬 MOCK 발표 시연 readiness에 한정",
+  "interface_refs": ["IF-01", "IF-06"]
+}
