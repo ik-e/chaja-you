@@ -408,8 +408,8 @@ def t06(browser, stack, pos):
         approve_submit(page)
         ended = wait_ended()
         text = result_text(page)
-        reason_box = page.locator(T + "[data-reason-code]").first
-        screen_reason = reason_box.get_attribute("data-reason-code") if reason_box.is_visible() else None
+        reason = page.locator(T + "[data-reason] p").first
+        screen_reason = reason.inner_text().strip() if reason.is_visible() else None
     finally:
         stack.site.faults.clear()
     work_id, _ = latest_goal()
@@ -419,11 +419,11 @@ def t06(browser, stack, pos):
     not_success = ended.get("result") != "CONFIRMED" and "크몽 심사 접수를 확인했습니다" not in text
     no_submit = stack.site.submissions == before
     note = (f"result={ended.get('result')} submitted={stack.site.submissions - before} history_reason={reasons} "
-            f"screen_reason_code={screen_reason!r}")
+            f"screen_reason={screen_reason!r}")
     proven = ended.get("result") == "FAILED" and "VALIDATION_FAILED" in reasons
     if not_success and no_submit and proven:
-        if not screen_reason:
-            return ("GAP", note + " | The history records the refusal; the screen has no visible reason code.")
+        if not screen_reason or screen_reason == "사유가 기록되지 않았습니다.":
+            return ("GAP", note + " | The history records the refusal; the screen has no specific reason.")
         return verdict(screen_reason == "VALIDATION_FAILED", note)
     return verdict(False, note)
 

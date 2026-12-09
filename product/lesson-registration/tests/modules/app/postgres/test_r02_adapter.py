@@ -415,6 +415,44 @@ class R02AdapterTests(unittest.TestCase):
             self.assertEqual(conn.execute("SELECT count(*) AS n FROM works WHERE owner_id=%s", (self.owner,)
                                           ).fetchone()["n"], 0)
 
+    def test_edit_timeout_keeps_preparation_and_same_key_can_recover(self):
+        extractor = NoModel()
+        services = build_services(self.dsn, preparer=R02PreparationAdapter(
+            PreparationProvider(contract.catalog(), extractor), self.knowledge))
+        works = services["works"]
+        work_id, goal = self.create(works)
+        goal = self.answer(works, work_id, goal, self.values)
+        self.assertTrue(goal["review"]["ready"])
+        before = works.get_work(self.owner, work_id)
+
+        title = "검토 뒤 수정한 합성 보컬 레슨"
+        body = {"expected_selection_change_no": 2, "request_key": "edit-after-timeout", "edits": [{
+            "action": "CHANGE", "goal_id": goal["item"]["goal_id"], "prep_token": goal["prep_token"],
+            "answers": answers_from({"title": title})}]}
+        route = f"/v1/works/{work_id}"
+        headers = {"X-Mock-Owner": str(self.owner)}
+        with TestClient(build_app(services), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
+            with patch.object(extractor, "extract", side_effect=TimeoutError):
+                failed = client.patch(route, headers=headers, json=body)
+            self.assertEqual(failed.status_code, 503, failed.text)
+            self.assertEqual(failed.json()["code"], "MODEL_UNAVAILABLE")
+            self.assertEqual(client.get(route, headers=headers).json(), before)
+
+            recovered = client.patch(route, headers=headers, json=body)
+            self.assertEqual(recovered.status_code, 200, recovered.text)
+            result = recovered.json()
+            self.assertEqual(result["receipt"]["selection_change_no"], 3)
+            updated_goal = result["current_work"]["goals"][0]
+            review = updated_goal["review"]
+            self.assertTrue(review["ready"], updated_goal["issues"])
+            self.assertIn({"field_key": "lesson.title", "path": "/title", "presence": "VALUE",
+                           "value": title}, review["values"])
+            with patch.object(extractor, "extract", side_effect=TimeoutError) as extract:
+                replay = client.patch(route, headers=headers, json=body)
+                extract.assert_not_called()
+            self.assertEqual(replay.status_code, 200, replay.text)
+            self.assertEqual(replay.json()["receipt"], result["receipt"])
+
     def test_only_kmong_is_connected(self):
         works = self.works(StubProvider({"ready": True, "values": {}, "issues": [], "facts": [], "provenance": []}))
         with self.assertRaises(AppError) as ctx:
