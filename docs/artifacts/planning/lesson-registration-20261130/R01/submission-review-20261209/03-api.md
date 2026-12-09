@@ -15,7 +15,7 @@
 | 공통 항목 | 명세 |
 | --- | --- |
 | 서비스 주소 | 운영 주소 미정 |
-| 인증 | Google 자체 인증 및 검증된 서비스 세션; 구체 쿠키/헤더·callback·CSRF 미확정 |
+| 인증 | 목표 Google 자체 인증 및 검증된 서비스 세션; 발급·전달·검증 세부 및 callback·CSRF 미확정. 실제 로컬 합성 인증 구성은 [별첨](./api-detail-index.md) 2절 참조 |
 | 데이터 형식 | JSON 요청·응답, 자료 업로드는 별도 형식 확정 필요 |
 | 공통 오류 | 의미 타입 Error(code, message, 선택 field); 공개 HTTP envelope 및 매핑 미확정 |
 | OpenAPI / 문서 주소 | 기존 v1 상세 교환 계약 별도 참조. 배포 서버 주소 및 신규 공개 OpenAPI·/docs 제공 여부 미정 |
@@ -347,21 +347,25 @@ ExternalTarget의 platform_id, object_kind, external_id는 모두 필수이며 �
 | 가격 충돌·누락 | 입력 요구 및 문제 반환, 임의 확정 금지 |
 | 외부 결과 불명 | 읽기 전용 확인, 불명일 때 추가 쓰기 금지 |
 
-오류 데이터: code, message, 선택 field. 공개 HTTP 오류 응답은 미정이다. 다음은 기존 보호 결과와 가이드의 HTTP 구분을 대조하기 위한 후보 매핑으로, 신규 경로의 채택된 status/envelope가 아니다.
+목표 의미 오류 타입은 Error(code, message, 선택 field)이며 공개 HTTP envelope·상태 매핑은 미확정이다. 기존 구현에서 확인한 공통 매핑은 다음과 같다. 이는 신규 v2 계약이나 모든 경로의 개별 오류 조건이 아니다.
 
-| 조건 | HTTP 매핑 검토안 |
+| 실제 기존 공통 HTTP 상태 | 기존 코드의 오류 구분 |
 | --- | --- |
-| 미인증·만료 | 401 (기존 보호 정책) |
-| 인증된 주체의 권한·승인 거부 | 403 후보; 타 소유 대상은 404 비노출 유지 |
-| JSON 구문/전송 형식 오류 | 400 후보 |
-| 필드·형식·의미 검증 오류 | 422 후보; 정상 처리된 INPUT_REQUIRED 등의 준비 결과와 구별 |
-| 현재 조건/저장·승인 기준 충돌 | 409 후보 |
-| 시스템 장애·서비스 일시 불가 | 5xx 후보; 외부 결과 UNKNOWN은 HTTP 오류와 별도 업무 결과 |
-| 성공·수락 | 200/201 또는 202 후보; 202를 채택할 경우 정확 수락/업무 참조와 진행·종료·실패 조회 계약 선행 |
+| 400 | INVALID_REQUEST |
+| 401 | UNAUTHENTICATED |
+| 403 | PERMISSION_DENIED |
+| 404 | NOT_FOUND |
+| 409 | STALE_REVISION, APPROVAL_INVALID, IDEMPOTENCY_CONFLICT, INVALID_PHASE, ACCOUNT_MISMATCH, CONNECTION_MISMATCH, TARGET_AMBIGUOUS, DUPLICATE_RISK, PROFILE_CHANGED |
+| 422 | VALIDATION_FAILED, FACT_CONFLICT, AUTH_REQUIRED, UNSUPPORTED_TARGET |
+| 503 | MODEL_UNAVAILABLE, RUNTIME_ERROR |
+
+[HTTP 소스 대조](./api-detail-index.md) 2절 참조. 목표 202 응답 채택 및 정확 수락/조회 wire, 각 경로의 개별 권한·오류·제한시간은 별도 확정해야 한다.
 
 HTTP 요청의 성공과 외부 목표의 성공은 별개다. 공개 응답 형식 확정 전 내부 오류·작업 종료 기록·인증 저장소 참조를 그대로 노출하지 않는다.
 
 ## 5. Tool 정의 및 실행 계약
+
+아래 표는 서버가 호출하는 내부 책임의 요약이다. 현재 LLM에 직접 제공하는 자율 호출 Tool 목록이 아니다. 기존 Extractor의 입력·출력·실패는 [단일 에이전트 문서](./05-single-agent.md) 3·5·8절을 따른다. 다른 포트의 정확 상세 계약은 기존 별첨 및 정본을 참조하며 신규 Tool 스키마를 여기서 정하지 않는다.
 
 | 도구/호출 책임 | 입력 | 성공·실패 및 제한 |
 | --- | --- | --- |
@@ -382,4 +386,4 @@ HTTP 요청의 성공과 외부 목표의 성공은 별개다. 공개 응답 형
 
 ### 현행 구현 관측과 목표 계약의 구별
 
-R03의 [TASK-068](https://github.com/ik-e/chaja-you/blob/62047df6775e8a7437c72bd2b63e4aef360411a7/docs/artifacts/tasks/TASK-068.json)은 검토 중이다. [로컬 MOCK 검증](https://github.com/ik-e/chaja-you/blob/62047df6775e8a7437c72bd2b63e4aef360411a7/docs/artifacts/evaluations/EVIDENCE-TASK-068-20261209.json)에서 편집본 복원, 확정 응답과 동일 revision의 재조회, 무동의 폐기, 명시 동의 후 새 레슨·새 브라우저 문맥의 합성 인증 재사용, 만료 시 로그인 복귀, 읽기 전용 실행 관찰 및 거절·미확인 표시를 확인했다. A·수정 A·B는 각각 모의 신규 등록 접수 1건이며 실제 외부 수정이나 공개 성공이 아니다. 검증 후보는 05592441 기반 R03 로컬 변경 55f55aaa이며 R04/R05 직접 확인 및 TASK-070 통합 판정은 남아 있다. 현행 시험의 PUT /v1/lessons/:id/draft, POST /v1/lessons/:id/latest 및 후속 GET, POST /v2/access-contexts/:id/retentions는 해당 시험 후보의 HTTP 관측이다. 기존 v1의 request_key/revision 재확인 결과를 신규 목표 v2의 일반 멱등 계약으로 확대하지 않는다. 이 기록으로 미정인 신규 21개 입출력 및 3개 응답을 확정하지 않는다.
+R03의 [TASK-068](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/tasks/TASK-068.json)은 검토 중이다. [로컬 MOCK 검증](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/evaluations/EVIDENCE-TASK-068-20261209.json)에서 편집본 복원, 확정 응답과 동일 revision의 재조회, 무동의 폐기, 명시 동의 후 새 레슨·새 브라우저 문맥의 합성 인증 재사용, 만료 시 로그인 복귀, 읽기 전용 실행 관찰 및 거절·미확인 표시를 확인했다. A·수정 A·B는 각각 모의 신규 등록 접수 1건이며 실제 외부 수정이나 공개 성공이 아니다. R05의 기준 후보 05592441에서 새 레슨 로그인 생략(T69-03)과 보존 실행 관찰 프레임(T69-04)이 GAP이었다. R03은 [수정 커밋 55f55aaa](https://github.com/ik-e/chaja-you/commit/55f55aaa77dcdb014fd29209f3e0988cd71260ca) 및 [Draft PR #98](https://github.com/ik-e/chaja-you/pull/98)을 게시했다. 게시 후 R03 재실행에서 PASS 1·GAP 0·FAIL 0(59초)을 보고했다. R05 독립 재검증, R04 최종 UI 대조와 TASK-070 통합 판정은 남아 있다. [R05 기준 후보 결과](https://github.com/ik-e/chaja-you/blob/ecb12aab97457c9affab8d6c7e26d992649e5af3/docs/artifacts/runs/RUN-TASK-069-AUTH-MOCK-20261209.json) · [R03 수정 후보 결과](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/evaluations/EVIDENCE-TASK-068-20261209.json). 현행 시험의 PUT /v1/lessons/:id/draft, POST /v1/lessons/:id/latest 및 후속 GET, POST /v2/access-contexts/:id/retentions는 해당 시험 후보의 HTTP 관측이다. 기존 v1의 request_key/revision 재확인 결과를 신규 목표 v2의 일반 멱등 계약으로 확대하지 않는다. 이 기록으로 미정인 신규 21개 입출력 및 3개 응답을 확정하지 않는다.

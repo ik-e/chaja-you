@@ -83,6 +83,16 @@ flowchart TD
 | provider.py:151–288 | Preparation 구성, 누락·충돌·필수 조건 등 issues 구성 |
 | provider.py:288–343 | 값 스키마·모의 프로필 제약 검사, ready 및 최종 Preparation 형식 확인 |
 
+| 코드 구간 전이(그림의 설명 단위) | 관찰 가능한 조건 |
+| --- | --- |
+| prepare → 입력·프로필 검사 | 기존 함수 진입 |
+| 입력·프로필 검사 → extract / PortFailure | 입력·프로필 유효 또는 거부 |
+| extract → 후보 검사 / PortFailure | 후보 배열 반환 또는 호출·응답 오류 |
+| 후보 검사 → 결과 구성 / PortFailure | 후보 처리 진행 또는 형식 오류 |
+| 결과 구성 → 반환 / PortFailure | 최종 Preparation 스키마 유효 또는 위반 |
+
+위 조건은 기존 소스의 설명용 전이표다. 개별 issues는 정상 형식의 Preparation 반환에 포함될 수 있다. 모든 실제 예외와 노드 전이를 시험한 LangGraph 표는 아니다.
+
 [기존 준비 함수](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/preparation/provider.py) 기준이며 그림과 대응한다. 실제 StateGraph 노드 ID 또는 신규 전이별 시험 결과를 의미하지 않는다. 구체 준비 타입 및 공개 HTTP 연결의 신규 구현 검증과 별개다.
 
 ## 9. 종료 조건

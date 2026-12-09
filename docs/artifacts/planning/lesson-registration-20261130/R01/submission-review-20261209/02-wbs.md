@@ -65,8 +65,8 @@ gantt
 | 2026-11-26 | 7개 플랫폼·사용자 행동 조사 착수 | R02·R04·R05 | 전체 사용자 행동·7개 플랫폼 조사 | [이전 관측 정리](https://github.com/ik-e/chaja-you/blob/dd2015764d838ace45095754f37a308c1c1bcb7a/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/midterm-wbs-detail-evidence-20261209.json) |
 | 2026-11-30 | 통합 상세 설계 착수 | R01·팀 | API·데이터·UI·외부 실행 설계 | [이전 관측 정리](https://github.com/ik-e/chaja-you/blob/dd2015764d838ace45095754f37a308c1c1bcb7a/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/midterm-wbs-detail-evidence-20261209.json) |
 | 2026-12-02 | 공통 설계·개발환경 정리 | R01·팀 | 공통 API·DB·입출력·PG 환경 기준 | [이전 관측 정리](https://github.com/ik-e/chaja-you/blob/dd2015764d838ace45095754f37a308c1c1bcb7a/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/midterm-wbs-detail-evidence-20261209.json) |
-| 2026-12-03 | 제출물 5종·합성 보정 시험 | R01·R02 | 기획/WBS/API/DB/상태전이 제출·보정 CI | [제출·당시 관측](https://github.com/ik-e/chaja-you/blob/62047df6775e8a7437c72bd2b63e4aef360411a7/docs/artifacts/state/current.json) |
-| 2026-12-04 | 크몽 통합·플랫폼 조사 분담 | R03·R05 | 통합 위임 및 7개 외부 계약 조사 | [분담 기록](https://github.com/ik-e/chaja-you/blob/62047df6775e8a7437c72bd2b63e4aef360411a7/docs/artifacts/tasks/TASK-063.json) |
+| 2026-12-03 | 제출물 5종·합성 보정 시험 | R01·R02 | 기획/WBS/API/DB/상태전이 제출·보정 CI | [제출·당시 관측](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/state/current.json) |
+| 2026-12-04 | 크몽 통합·플랫폼 조사 분담 | R03·R05 | 통합 위임 및 7개 외부 계약 조사 | [분담 기록](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/tasks/TASK-063.json) |
 | 2026-12-05 | DB 재설계 착수 | R01 | 4개 관리 단위 중심 재검토 | [이전 관측 정리](https://github.com/ik-e/chaja-you/blob/dd2015764d838ace45095754f37a308c1c1bcb7a/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/midterm-wbs-detail-evidence-20261209.json) |
 | 2026-12-08 | MOCK 독립 검증 | R01·팀 | 모의 접수·관측, 승인 상세값 등 결함 확인 | [이전 관측 정리](https://github.com/ik-e/chaja-you/blob/dd2015764d838ace45095754f37a308c1c1bcb7a/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/midterm-wbs-detail-evidence-20261209.json) |
 | 2026-12-08 | 신규 DB·기존 제품 검증 | R01 | DB28 기본 14건·기존 PG 366건·브라우저 2건 | [시험 기록](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/evidence/R01-REDESIGN-IMPLEMENTATION-20261208-01.json) |
@@ -74,26 +74,31 @@ gantt
 | 2026-12-09 | 마지막 본 처리·기존 스키마 제약 검증 | R01 | 마지막 DRAFT 보존/만료, 기존 PG14 367/367, migration 5건과 선택 모듈 회귀 | [시험 기록](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/evidence/R01-REDESIGN-IMPLEMENTATION-20261208-01.json) |
 | 2026-12-09 | 선택형 추출 공급자 연결 검증 | R01 | 로컬 공급자 설정·배포 24/24·추출기 6/6·루프백 HTTP 통과 | [시험 기록](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/evidence/R01-REDESIGN-IMPLEMENTATION-20261208-01.json) |
 | 2026-12-09 | 로컬 시연 후보·최종 회귀 검증 | R01 | 독립 요청·승인·실행, 보존 인증, 주소·자료 승인, 모의 브라우저 및 확장 검증; 기존 PG14 회귀 20개 모듈·374/374 | [시험 기록](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/evidence/R01-REDESIGN-IMPLEMENTATION-20261208-01.json) |
-| 2026-12-09 | 로컬 MOCK 시연 기준·범위 확정 및 작업 배정 | R01 | 완료 | [TASK-066](https://github.com/ik-e/chaja-you/blob/62047df6775e8a7437c72bd2b63e4aef360411a7/docs/artifacts/tasks/TASK-066.json) |
-| 2026-12-09 | 편집본·최신본·합성 인증 재사용·실행 관찰 검증 | R03 | 검토 중 | [TASK-068 결과](https://github.com/ik-e/chaja-you/blob/62047df6775e8a7437c72bd2b63e4aef360411a7/docs/artifacts/evaluations/EVIDENCE-TASK-068-20261209.json) |
+| 2026-12-09 | 로컬 MOCK 시연 기준·범위 확정 및 작업 배정 | R01 | 완료 | [TASK-066](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/tasks/TASK-066.json) |
+| 2026-12-09 | 편집본·최신본·합성 인증 재사용·실행 관찰 검증 | R03 | 검토 중 | [TASK-068 결과](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/evaluations/EVIDENCE-TASK-068-20261209.json) |
+| 2026-12-09 | 인증 재사용·관찰 독립 검증 | R05 | 기준 후보 GAP 2건 | [독립 실행 기록](https://github.com/ik-e/chaja-you/blob/ecb12aab97457c9affab8d6c7e26d992649e5af3/docs/artifacts/runs/RUN-TASK-069-AUTH-MOCK-20261209.json) |
 
 이전 관측 정리의 A01–A14 등은 개별 시점의 최초 원본/정확 기간 재확인이 필요한 이력이다. A20은 제출 문서 편집 작업이므로 제품 실적으로 계산하지 않는다. 12/9의 374건 회귀는 d609c006 후보에서 확인한 기존 PostgreSQL 시험이지 목표 4테이블 이관·7개 플랫폼 수용 또는 현재 05592441의 전수 재검증이 아니다.
 
 ## 3. 현재 작업과 이전 미완료 작업
 
-현재 운영 정본은 [PHASE-20261209-01](https://github.com/ik-e/chaja-you/blob/62047df6775e8a7437c72bd2b63e4aef360411a7/docs/human/phase-intents/PHASE-20261209-01.md)이다. 재설계 확장·실제 외부 접속/효과·운영 배포는 시연 준비 범위 밖이다. 이전 단계 의무는 취소하지 않고 비활성으로 보존한다.
+현재 운영 정본은 [PHASE-20261209-01](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/human/phase-intents/PHASE-20261209-01.md)이다. 재설계 확장·실제 외부 접속/효과·운영 배포는 시연 준비 범위 밖이다. 이전 단계 의무는 취소하지 않고 비활성으로 보존한다.
 
 ### 현재 시연 준비
 
-| TASK | 작업 | 담당 | 상태 | 기한 | 선행 | 갱신일 | 적용 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| [TASK-066](https://github.com/ik-e/chaja-you/blob/62047df6775e8a7437c72bd2b63e4aef360411a7/docs/artifacts/tasks/TASK-066.json) | 로컬 MOCK 시연 기준·범위 확정 및 작업 배정 | R01 | 완료 | 미확정 | 없음 | 2026-12-09 | 시연 기준 완료 |
-| [TASK-067](https://github.com/ik-e/chaja-you/blob/62047df6775e8a7437c72bd2b63e4aef360411a7/docs/artifacts/tasks/TASK-067.json) | 시연 UI의 백엔드 상태·단계 안내·버튼 정합성 | R04 | 할 일 | 미확정 | TASK-066 | 2026-12-09 | 활성 |
-| [TASK-068](https://github.com/ik-e/chaja-you/blob/62047df6775e8a7437c72bd2b63e4aef360411a7/docs/artifacts/tasks/TASK-068.json) | 시연 편집본·최신본 및 결과의 API 상태 정합성 | R03 | 검토 중 | 미확정 | TASK-066 | 2026-12-09 | 로컬 MOCK 검증 기록; R04/R05 확인 및 통합 판정 대기 |
-| [TASK-069](https://github.com/ik-e/chaja-you/blob/62047df6775e8a7437c72bd2b63e4aef360411a7/docs/artifacts/tasks/TASK-069.json) | 합성 인증 보존·재사용 경계와 새 문맥 Runtime 제약 독립 확인 | R05 | 할 일 | 미확정 | TASK-066 | 2026-12-09 | 활성 |
-| [TASK-070](https://github.com/ik-e/chaja-you/blob/62047df6775e8a7437c72bd2b63e4aef360411a7/docs/artifacts/tasks/TASK-070.json) | 로컬 MOCK 발표 시나리오 통합 실행 및 시연 준비 판정 | R01 | 할 일 | 미확정 | TASK-067, TASK-068, TASK-069 | 2026-12-09 | 활성 |
+| TASK | 작업 | 담당 | 상태 | 시작·종료 기간 | 기한 | 선행 | 갱신일 | 적용 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [TASK-066](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/tasks/TASK-066.json) | 로컬 MOCK 시연 기준·범위 확정 및 작업 배정 | R01 | 완료 | 미확정 | 미확정 | 없음 | 2026-12-09 | 시연 기준 완료 |
+| [TASK-067](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/tasks/TASK-067.json) | 시연 UI의 백엔드 상태·단계 안내·버튼 정합성 | R04 | 할 일 | 미확정 | 미확정 | TASK-066 | 2026-12-09 | 활성 |
+| [TASK-068](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/tasks/TASK-068.json) | 시연 편집본·최신본 및 결과의 API 상태 정합성 | R03 | 검토 중 | 미확정 | 미확정 | TASK-066 | 2026-12-09 | 로컬 MOCK 검증 기록; R04/R05 확인 및 통합 판정 대기 |
+| [TASK-069](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/tasks/TASK-069.json) | 합성 인증 보존·재사용 경계와 새 문맥 Runtime 제약 독립 확인 | R05 | 할 일 | 미확정 | 미확정 | TASK-066 | 2026-12-09 | 활성; [기준 후보 GAP](https://github.com/ik-e/chaja-you/blob/ecb12aab97457c9affab8d6c7e26d992649e5af3/docs/artifacts/runs/RUN-TASK-069-AUTH-MOCK-20261209.json), 수정 후보 재검증 대기 |
+| [TASK-070](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/tasks/TASK-070.json) | 로컬 MOCK 발표 시나리오 통합 실행 및 시연 준비 판정 | R01 | 할 일 | 미확정 | 미확정 | TASK-067, TASK-068, TASK-069 | 2026-12-09 | 활성 |
 
-R04·R03·R05는 각 TASK-066 기준에 종속되어 독립 진행 가능하다. 공유 인터페이스 변경은 영향 담당자와 조정하고, 통합 검증 TASK-070은 067–069 결과 후 실행한다. TASK-068은 정본상 검토 중이며 로컬 MOCK 결과가 기록되었다. 다른 TASK의 실제 착수·완료를 추정하지 않는다.
+R04·R03·R05는 각 TASK-066 기준에 종속되어 독립 진행 가능하다. 공유 인터페이스 변경은 영향 담당자와 조정하고, 통합 검증 TASK-070은 067–069 결과 후 실행한다. TASK-068은 정본상 검토 중이다. TASK-069의 운영 정본 상태는 할 일이며 독립 실행 기록에서 기준 후보 GAP 2건이 보고되었다. 등록 상태를 임의 변경하지 않는다.
+
+R05의 기준 후보 05592441에서 새 레슨 로그인 생략(T69-03)과 보존 실행 관찰 프레임(T69-04)이 GAP이었다. R03은 [수정 커밋 55f55aaa](https://github.com/ik-e/chaja-you/commit/55f55aaa77dcdb014fd29209f3e0988cd71260ca) 및 [Draft PR #98](https://github.com/ik-e/chaja-you/pull/98)을 게시했다. 게시 후 R03 재실행에서 PASS 1·GAP 0·FAIL 0(59초)을 보고했다. R05 독립 재검증, R04 최종 UI 대조와 TASK-070 통합 판정은 남아 있다. [R05 기준 후보 결과](https://github.com/ik-e/chaja-you/blob/ecb12aab97457c9affab8d6c7e26d992649e5af3/docs/artifacts/runs/RUN-TASK-069-AUTH-MOCK-20261209.json) · [R03 수정 후보 결과](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/evaluations/EVIDENCE-TASK-068-20261209.json).
+
+정본에서 시작·종료 기간, 공수, 담당별 가용량 및 검토·버퍼 시간을 확정하지 않았으므로 전체 자원 기반 핵심 경로는 계산하지 않는다.
 
 ```mermaid
 flowchart TD
@@ -137,15 +142,15 @@ flowchart TD
 
 | TASK | 작업 | 담당 | 기록 상태 | 당시 기한 | 선행 | 갱신일 | 현재 적용 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [TASK-058](https://github.com/ik-e/chaja-you/blob/62047df6775e8a7437c72bd2b63e4aef360411a7/docs/artifacts/tasks/TASK-058.json) | 공통 설계 기준·용어·상세 설계 통합 및 검증 | R01 | 진행 중 | 2026-12-04 | 없음 | 2026-12-04 | 이전 단계 비활성 |
-| [TASK-059](https://github.com/ik-e/chaja-you/blob/62047df6775e8a7437c72bd2b63e4aef360411a7/docs/artifacts/tasks/TASK-059.json) | 사용자 스토리 독립 도출 및 누락 검토 (R03) | R03 | 진행 중 | 2026-11-26 | 없음 | 2026-11-26 | 이전 단계 비활성 |
-| [TASK-060](https://github.com/ik-e/chaja-you/blob/62047df6775e8a7437c72bd2b63e4aef360411a7/docs/artifacts/tasks/TASK-060.json) | 데이터·DB·정보 준비 상세 설계 | R02 | 할 일 | 2026-12-04 | 없음 | 2026-11-30 | 이전 단계 비활성 |
-| [TASK-061](https://github.com/ik-e/chaja-you/blob/62047df6775e8a7437c72bd2b63e4aef360411a7/docs/artifacts/tasks/TASK-061.json) | 시스템 업무·상태·API 및 오류 대응 상세 설계 | R03 | 할 일 | 2026-12-04 | 없음 | 2026-12-04 | 이전 단계 비활성 |
-| [TASK-062](https://github.com/ik-e/chaja-you/blob/62047df6775e8a7437c72bd2b63e4aef360411a7/docs/artifacts/tasks/TASK-062.json) | 사용자 스토리·사용자 흐름·UI 상세 설계 | R04 | 할 일 | 2026-12-04 | 없음 | 2026-11-30 | 이전 단계 비활성 |
-| [TASK-063](https://github.com/ik-e/chaja-you/blob/62047df6775e8a7437c72bd2b63e4aef360411a7/docs/artifacts/tasks/TASK-063.json) | 외부 플랫폼 업무·실행·인증/보안 상세 설계 | R05 | 할 일 | 미확정 | 없음 | 2026-12-04 | 이전 단계 비활성 |
-| [TASK-065](https://github.com/ik-e/chaja-you/blob/62047df6775e8a7437c72bd2b63e4aef360411a7/docs/artifacts/tasks/TASK-065.json) | 크몽 임시 통합 후보 독립 재현 및 검증 | R01 | 완료 | 미확정 | TASK-061 | 2026-12-04 | 완료 기록 |
+| [TASK-058](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/tasks/TASK-058.json) | 공통 설계 기준·용어·상세 설계 통합 및 검증 | R01 | 진행 중 | 2026-12-04 | 없음 | 2026-12-04 | 이전 단계 비활성 |
+| [TASK-059](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/tasks/TASK-059.json) | 사용자 스토리 독립 도출 및 누락 검토 (R03) | R03 | 진행 중 | 2026-11-26 | 없음 | 2026-11-26 | 이전 단계 비활성 |
+| [TASK-060](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/tasks/TASK-060.json) | 데이터·DB·정보 준비 상세 설계 | R02 | 할 일 | 2026-12-04 | 없음 | 2026-11-30 | 이전 단계 비활성 |
+| [TASK-061](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/tasks/TASK-061.json) | 시스템 업무·상태·API 및 오류 대응 상세 설계 | R03 | 할 일 | 2026-12-04 | 없음 | 2026-12-04 | 이전 단계 비활성 |
+| [TASK-062](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/tasks/TASK-062.json) | 사용자 스토리·사용자 흐름·UI 상세 설계 | R04 | 할 일 | 2026-12-04 | 없음 | 2026-11-30 | 이전 단계 비활성 |
+| [TASK-063](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/tasks/TASK-063.json) | 외부 플랫폼 업무·실행·인증/보안 상세 설계 | R05 | 할 일 | 미확정 | 없음 | 2026-12-04 | 이전 단계 비활성 |
+| [TASK-065](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/tasks/TASK-065.json) | 크몽 임시 통합 후보 독립 재현 및 검증 | R01 | 완료 | 미확정 | TASK-061 | 2026-12-04 | 완료 기록 |
 
-이전 상태값은 원본에 보존된 기록이다. 상태가 '진행 중' 또는 '할 일'인 이전 TASK는 현행 활성 작업으로 해석하지 않는다. 전체 비활성 목록: TASK-028, TASK-029, TASK-030, TASK-031, TASK-032, TASK-043, TASK-044, TASK-045, TASK-046, TASK-047, TASK-048, TASK-049, TASK-050, TASK-051, TASK-052, TASK-053, TASK-054, TASK-055, TASK-056, TASK-057, TASK-059, TASK-058, TASK-060, TASK-061, TASK-062, TASK-063. 기존 TASK의 담당·기한·상태를 수정하지 않았다. 개별 파일은 [운영 정본](https://github.com/ik-e/chaja-you/blob/62047df6775e8a7437c72bd2b63e4aef360411a7/docs/artifacts/state/current.json) 참조.
+이전 상태값은 원본에 보존된 기록이다. 상태가 '진행 중' 또는 '할 일'인 이전 TASK는 현행 활성 작업으로 해석하지 않는다. 전체 비활성 목록: TASK-028, TASK-029, TASK-030, TASK-031, TASK-032, TASK-043, TASK-044, TASK-045, TASK-046, TASK-047, TASK-048, TASK-049, TASK-050, TASK-051, TASK-052, TASK-053, TASK-054, TASK-055, TASK-056, TASK-057, TASK-059, TASK-058, TASK-060, TASK-061, TASK-062, TASK-063. 기존 TASK의 담당·기한·상태를 수정하지 않았다. 개별 파일은 [운영 정본](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/state/current.json) 참조.
 
 ### 전체 기간의 이전 계획
 
@@ -199,7 +204,7 @@ gantt
 | DOC-11-12 | 별도 TASK 미기재 | 통합 테스트 및 배포 아키텍처 | R01 | 2026-12-28 – 2026-12-31 | 미확정 | historical_or_review_candidate_not_active |
 | FINAL | 별도 TASK 미기재 | 최종 발표·소스·시연영상 | R01 | 2026-12-31 – 2027-01-04 | 미확정 | historical_or_review_candidate_not_active |
 
-출처: [WBS V0.8 후보](https://github.com/ik-e/chaja-you/blob/62047df6775e8a7437c72bd2b63e4aef360411a7/docs/artifacts/planning/lesson-registration-20261123/wbs-v0.8-candidate.json). 원본 자체가 draft_unconfirmed이며 이전 계획의 공수·완료를 새 일정으로 승격하지 않는다. 특히 날짜 변경(12/10 발표 등)은 1절의 최신 확인 일정이 우선한다. 1/4 목표까지의 7개 플랫폼 잔여 작업별 최신 날짜, 주간 공수, 실제 가용량, 검토 시간 및 임계 경로는 정본에서 재산정되어야 한다. 현재 확정된 값 없음. R02 부재 기간 및 실제 가용성은 기존 팀 협의 사항으로 확인한다.
+출처: [WBS V0.8 후보](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/planning/lesson-registration-20261123/wbs-v0.8-candidate.json). 원본 자체가 draft_unconfirmed이며 이전 계획의 공수·완료를 새 일정으로 승격하지 않는다. 특히 날짜 변경(12/10 발표 등)은 1절의 최신 확인 일정이 우선한다. 1/4 목표까지의 7개 플랫폼 잔여 작업별 최신 날짜, 주간 공수, 실제 가용량, 검토 시간 및 임계 경로는 정본에서 재산정되어야 한다. 현재 확정된 값 없음. R02 부재 기간 및 실제 가용성은 기존 팀 협의 사항으로 확인한다.
 
 ## 4. 마감 및 검증 기준
 
