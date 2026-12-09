@@ -1,0 +1,99 @@
+"""The Playwright filler against a local page built like the inspected Kmong edit form (no real site)."""
+import asyncio
+
+from playwright.async_api import async_playwright
+
+from kmong_playwright import PlaywrightKmongAdapter
+from live_guard import WriteGuard
+from test_live_kmong import fixture
+
+SELECT_JS = """
+function makeSelect(host, id, options) {
+  host.insertAdjacentHTML('beforeend', `<div class="css-x-container"><div class="abc css-y-control">
+    <span class="shown"></span><input id="${id}" role="combobox" style="width:0;height:0"></div></div>`);
+  const control = host.lastElementChild.querySelector('.css-y-control');
+  control.addEventListener('click', () => {
+    document.querySelectorAll('[id$="-listbox"]').forEach(l => l.remove());
+    const list = document.createElement('div'); list.id = id.replace('-input', '') + '-listbox';
+    options.forEach(o => { const d = document.createElement('div'); d.setAttribute('role', 'option'); d.textContent = o;
+      d.addEventListener('click', (e) => { e.stopPropagation(); control.querySelector('.shown').textContent = o; list.remove(); });
+      list.appendChild(d); });
+    control.parentElement.appendChild(list);
+  });
+}
+"""
+
+PAGE = """<!doctype html><meta charset=utf-8><body>
+<h1>실제 랩 레슨 서비스 제목입니다</h1><p>취미 레슨 > 보컬·랩 레슨 > 랩 레슨</p>
+<div class="tiptap ProseMirror" contenteditable="true"></div>
+<div id=gig></div>
+<div class="tiptap ProseMirror" contenteditable="true"></div>
+<div class="tiptap ProseMirror" contenteditable="true"></div>
+<div role=radio aria-checked=false aria-label="온라인" onclick="pick(this)">온라인</div>
+<div role=radio aria-checked=false aria-label="오프라인" onclick="pick(this)">오프라인</div>
+<div id=PACKAGE_OPTION_GROUP></div>
+<script>
+%s
+function pick(el){document.querySelectorAll('[role=radio]').forEach(r=>r.setAttribute('aria-checked','false'));el.setAttribute('aria-checked','true');}
+makeSelect(document.getElementById('gig'), 'react-select-gig-metadata-0-input', ['개인 수업', '그룹 수업', '기업 강의']);
+const g = document.getElementById('PACKAGE_OPTION_GROUP');
+for (const row of [0, 1]) for (const col of [0, 1, 2])
+  g.insertAdjacentHTML('beforeend', `<textarea name="PACKAGE_OPTION_GROUP.valueData.packages.${row}.values.${col}.packageValue"></textarea>`);
+for (const col of [0, 1, 2]) g.insertAdjacentHTML('beforeend', '<input inputmode="numeric" type="text">');
+const rows = [[...Array(30)].map((_, i) => (i + 1) + '일'), [0, 1, 2, 3].map(n => n + '회'),
+              [30, 60, 90, 120, 180].map(n => n + '분'), [1, 2, 4, 8].map(n => n + '회')];
+let n = 2;
+rows.forEach(opts => [0, 1, 2].forEach(() => makeSelect(g, `react-select-${n++}-input`, opts)));
+for (const text of ['준비물 제공 포함', '강의실 제공 포함'])
+  for (const col of [0, 1, 2]) g.insertAdjacentHTML('beforeend', `<label><input type=checkbox>${text}</label>`);
+</script>""" % SELECT_JS
+
+
+def fill(data, image, page_html=PAGE):
+    async def run():
+        async with async_playwright() as p:
+            browser = await p.chromium.launch()
+            page = await browser.new_page()
+            await page.set_content(page_html)
+            adapter = PlaywrightKmongAdapter(page, WriteGuard("123"))
+            missed = await adapter.fill_and_review(data, image)
+            state = await page.evaluate("""() => ({
+              editors: [...document.querySelectorAll('.ProseMirror')].map(e => e.innerText),
+              shown: [...document.querySelectorAll('.shown')].map(e => e.textContent),
+              areas: [...document.querySelectorAll('textarea')].map(e => e.value),
+              prices: [...document.querySelectorAll('input[inputmode=numeric]')].map(e => e.value),
+              checks: [...document.querySelectorAll('input[type=checkbox]')].map(e => e.checked),
+              radio: document.querySelector('[role=radio][aria-checked=true]')?.getAttribute('aria-label')})""")
+            await browser.close()
+            return adapter, missed, state
+    return asyncio.run(run())
+
+
+def test_fills_every_field_on_a_kmong_like_form(tmp_path):
+    data, image = fixture(tmp_path)
+    data["packages"]["DELUXE"].update(work_days=7, revision_count=2, minutes_per_session=120, sessions=8,
+                                      classroom_included=True)
+    adapter, missed, state = fill(data, image)
+    assert missed == []
+    from kmong_playwright import same_text
+    assert all(same_text(shown, data[k]) for shown, k in
+               zip(state["editors"], ("service_description", "process", "requirements")))
+    assert state["shown"][0] == "개인 수업"
+    assert state["shown"][1:] == ["4일", "7일", "4일", "0회", "2회", "0회", "90분", "120분", "90분", "4회", "8회", "4회"]
+    assert state["areas"] == ["랩 레슨 과정"] * 3 + ["수업 4회 제공"] * 3
+    assert state["prices"] == ["100000"] * 3
+    assert state["checks"] == [False, False, False, False, True, False]
+    assert state["radio"] == data["delivery_mode"]
+
+
+def test_never_guesses_a_missing_option_and_reports_header_mismatch(tmp_path):
+    data, image = fixture(tmp_path)
+    data["recruitment_type"] = "1:1 레슨"
+    data["packages"]["PREMIUM"]["minutes_per_session"] = 75
+    data["service_title"] = "다른 제목으로 바뀐 서비스 제목"
+    adapter, missed, state = fill(data, image)
+    labels = [label for label, _ in missed]
+    assert "주요 특징 > 모집 형태" in labels and "PREMIUM 1회당 레슨시간 (분)" in labels
+    assert any(label.startswith("서비스 제목") for label in labels)
+    assert state["shown"][0] == "" and state["shown"][9] == ""  # nothing was picked for them
+    assert len(adapter.done) == 30  # 33 fields, 3 left for the owner

@@ -1,0 +1,165 @@
+"""Fill the Kmong listing edit form with plain Playwright, no AI.
+
+Selectors come from the inspected edit page (kmong_inspect.py, 2026-12-09, listing 892541):
+
+- service description / process / requirements: the 1st/2nd/3rd ``div.tiptap.ProseMirror[contenteditable]`` editors
+- recruitment type: react-select ``#react-select-gig-metadata-0-input``
+- delivery: ``[role=radio][aria-label=온라인|오프라인]``
+- package title / description: ``textarea[name=PACKAGE_OPTION_GROUP.valueData.packages.{0|1}.values.{column}.packageValue]``
+- package price: the 3 ``input[inputmode=numeric]`` in column order
+- work days, revisions, minutes per session, sessions: the 12 react-select comboboxes inside ``#PACKAGE_OPTION_GROUP``,
+  row by row (rows in that order), columns STANDARD, DELUXE, PREMIUM
+- materials / classroom: the checkbox labelled '준비물 제공 포함' / '강의실 제공 포함', nth = column
+
+Every value is read back after it is entered. A dropdown without the exact option is never guessed: it is left for the
+account owner, with the options that were offered. The final submit stays a human click (inherited from the runner).
+"""
+import re
+
+from live_kmong import LEVELS, SkyvernLiveAdapter
+
+EDITOR = "div.tiptap.ProseMirror[contenteditable='true']"
+TEXTAREA = "textarea[name='PACKAGE_OPTION_GROUP.valueData.packages.{row}.values.{col}.packageValue']"
+PRICE = "input[inputmode='numeric']"
+PACKAGE_COMBOS = "#PACKAGE_OPTION_GROUP input[role='combobox']"
+RECRUITMENT = "#react-select-gig-metadata-0-input"
+DROPDOWN_ROWS = (("work_days", "작업 기간", "일"), ("revision_count", "수정 횟수", "회"),
+                 ("minutes_per_session", "1회당 레슨시간 (분)", "분"), ("sessions", "레슨 횟수", "회"))
+CATEGORY = ("취미 레슨", "보컬·랩 레슨", "랩 레슨")
+
+
+def same_text(a, b):
+    return re.sub(r"[\s ]+", "", a or "") == re.sub(r"[\s ]+", "", b or "")
+
+
+class PlaywrightKmongAdapter(SkyvernLiveAdapter):
+    """Same interface as the Skyvern adapter; ``page`` is a Playwright page."""
+
+    def __init__(self, page, guard=None):
+        super().__init__(page, guard)
+        self.missed, self.done = [], []
+
+    def _miss(self, label, value, why):
+        self.missed.append((label, value))
+        print(f"  직접 입력 필요: {label} → '{value}' ({why})", flush=True)
+
+    def _ok(self, label):
+        self.done.append(label)
+        print(f"  입력 완료: {label}", flush=True)
+
+    async def _editor(self, index, label, value):
+        editor = self.page.locator(EDITOR).nth(index)
+        try:
+            await editor.scroll_into_view_if_needed()
+            await editor.click()
+            await self.page.keyboard.press("Control+A")
+            await self.page.keyboard.press("Delete")
+            for n, line in enumerate(value.split("\n")):
+                if n:
+                    await self.page.keyboard.press("Enter")
+                if line:
+                    await self.page.keyboard.insert_text(line)
+            shown = await editor.inner_text()
+        except Exception as exc:
+            return self._miss(label, value[:20] + "…", type(exc).__name__)
+        if same_text(shown, value):
+            self._ok(label)
+        else:
+            self._miss(label, value[:20] + "…", f"화면 글자 수 {len(shown)} / 입력 {len(value)}")
+
+    async def _text(self, locator, label, value, digits=False):
+        try:
+            await locator.scroll_into_view_if_needed()
+            await locator.fill(value)
+            await locator.press("Tab")
+            shown = await locator.input_value()
+        except Exception as exc:
+            return self._miss(label, value, type(exc).__name__)
+        if (re.sub(r"\D", "", shown) == value) if digits else (shown == value):
+            self._ok(label)
+        else:
+            self._miss(label, value, f"화면 값 '{shown}'")
+
+    async def _select(self, combobox, label, value):
+        """Open a react-select, click the option whose text is exactly ``value``; never guess."""
+        try:
+            await combobox.scroll_into_view_if_needed()
+            control = combobox.locator("xpath=ancestor::div[contains(@class,'-control')][1]")
+            await control.click()
+            listbox = self.page.locator("[id$='-listbox']").last
+            await listbox.wait_for(state="visible", timeout=5000)
+            options = [t.strip() for t in await listbox.locator("[role='option']").all_inner_texts()]
+            if value not in options:
+                await self.page.keyboard.press("Escape")
+                return self._miss(label, value, "선택지에 없음: " + ", ".join(options[:12]))
+            await listbox.locator("[role='option']").filter(has_text=re.compile(f"^{re.escape(value)}$")).first.click()
+            shown = await control.inner_text()
+        except Exception as exc:
+            await self.page.keyboard.press("Escape")
+            return self._miss(label, value, type(exc).__name__)
+        if value in shown:
+            self._ok(label)
+        else:
+            self._miss(label, value, f"화면 표시 '{shown.strip()}'")
+
+    async def _checkbox(self, text, column, label, want):
+        try:
+            box = self.page.get_by_label(text).nth(column)
+            if await box.is_checked() != want:
+                await self.page.locator("label").filter(has_text=text).nth(column).click()
+            ok = await box.is_checked() == want
+        except Exception as exc:
+            return self._miss(label, "체크" if want else "해제", type(exc).__name__)
+        (self._ok if ok else lambda l: self._miss(l, "체크" if want else "해제", "상태 불일치"))(label)
+
+    async def _radio(self, value, label):
+        try:
+            radio = self.page.locator(f"[role='radio'][aria-label='{value}']")
+            await radio.scroll_into_view_if_needed()
+            await radio.click()
+            ok = await radio.get_attribute("aria-checked") == "true"
+        except Exception as exc:
+            return self._miss(label, value, type(exc).__name__)
+        (self._ok if ok else lambda l: self._miss(l, value, "선택되지 않음"))(label)
+
+    async def _check_header(self, data):
+        """Title and category are set elsewhere on the page; only confirm them."""
+        body = await self.page.locator("body").inner_text()
+        if data["service_title"] not in body:
+            self._miss("서비스 제목(상단 '편집'으로 변경)", data["service_title"], "화면 제목과 다름")
+        if not all(crumb in body for crumb in CATEGORY):
+            self._miss("카테고리(상단 '변경하기')", " > ".join(CATEGORY), "화면 카테고리와 다름")
+
+    async def fill_and_review(self, data, image_path):
+        self.missed, self.done = [], []
+        await self._check_header(data)
+        self._check()
+        for index, (key, label) in enumerate((("service_description", "서비스 설명"), ("process", "서비스 제공 절차"),
+                                              ("requirements", "의뢰인 준비사항"))):
+            await self._editor(index, label, data[key])
+            self._check()
+        await self._select(self.page.locator(RECRUITMENT), "주요 특징 > 모집 형태", data["recruitment_type"])
+        self._check()
+        await self._radio(data["delivery_mode"], "지역 > 진행 방식")
+        self._check()
+        if data["delivery_mode"] == "오프라인":
+            self._miss("지역 > 지역 선택('추가')", data["region_option"], "지역 선택 화면 구조를 아직 읽지 않음")
+        combos = self.page.locator(PACKAGE_COMBOS)
+        for col, level in enumerate(LEVELS):
+            p = data["packages"][level]
+            await self._text(self.page.locator(TEXTAREA.format(row=0, col=col)), f"{level} 제목", p["title"])
+            await self._text(self.page.locator(TEXTAREA.format(row=1, col=col)), f"{level} 설명", p["description"])
+            await self._text(self.page.locator(PRICE).nth(col), f"{level} 금액", str(p["price_krw_vat_included"]),
+                             digits=True)
+            self._check()
+            for row, (key, label, unit) in enumerate(DROPDOWN_ROWS):
+                await self._select(combos.nth(row * 3 + col), f"{level} {label}", f"{p[key]}{unit}")
+                self._check()
+            await self._checkbox("준비물 제공 포함", col, f"{level} 준비물 제공", p["materials_included"])
+            await self._checkbox("강의실 제공 포함", col, f"{level} 강의실 제공", p["classroom_included"])
+            self._check()
+        print(f"값 입력을 마쳤습니다(저장·변경 요청 차단 중). 완료 {len(self.done)}개, 직접 입력 필요 {len(self.missed)}개.",
+              flush=True)
+        for label, value in self.missed:
+            print(f"  - {label}: '{value}'", flush=True)
+        return self.missed

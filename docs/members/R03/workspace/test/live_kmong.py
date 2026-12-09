@@ -308,6 +308,23 @@ def check_llm_key(settings, get=None):
     print("AI 키 확인 완료.")
 
 
+BROWSER_PROFILE = Path(__file__).resolve().parent / "data" / "browser-profile"
+
+
+class _PlainPage:
+    """A Playwright page with the few members the runner uses from Skyvern's page."""
+
+    def __init__(self, page):
+        self.page = page
+
+    @property
+    def url(self):
+        return self.page.url
+
+    async def goto(self, url):
+        await self.page.goto(url, wait_until="domcontentloaded")
+
+
 SKYVERN_DB = Path(__file__).resolve().parent / "data" / "skyvern.db"
 LLM_PROVIDERS = {"ANTHROPIC_": ("ENABLE_ANTHROPIC", "ANTHROPIC_API_KEY"), "OPENAI_": ("ENABLE_OPENAI", "OPENAI_API_KEY")}
 
@@ -360,18 +377,32 @@ async def run(args):
     journal = Path(args.journal).resolve()
     if args.command == "submit" and journal.exists():
         raise RuntimeError("기존 제출 시도가 있습니다. 먼저 크몽에서 실제 상태를 확인하세요.")
-    from dotenv import dotenv_values
-    env = {**dotenv_values(Path.home() / ".env"), **os.environ}
-    settings = skyvern_settings(env)
-    check_llm_key(settings)
-    # Skyvern registers its LLM models when it is first imported, from the environment, so the provider switch and
-    # key must be in os.environ before the import; passing them only as settings leaves the model unregistered.
-    os.environ.update({k: ("true" if v is True else str(v)) for k, v in settings.items() if k != "DATABASE_STRING"})
-    from skyvern import Skyvern
-    client = Skyvern.local(use_in_memory_db=False, settings=settings)
+    closers = []
     try:
-        browser = await client.launch_local_browser(headless=False)
-        page = await browser.new_page()
+        if args.engine == "skyvern":
+            from dotenv import dotenv_values
+            env = {**dotenv_values(Path.home() / ".env"), **os.environ}
+            settings = skyvern_settings(env)
+            check_llm_key(settings)
+            # Skyvern registers its LLM models when it is first imported, from the environment, so the provider switch
+            # and key must be in os.environ before the import; passing them only as settings leaves them unregistered.
+            os.environ.update({k: ("true" if v is True else str(v)) for k, v in settings.items() if k != "DATABASE_STRING"})
+            from skyvern import Skyvern
+            from skyvern.library.skyvern_browser_page import SkyvernBrowserPage
+            client = Skyvern.local(use_in_memory_db=False, settings=settings)
+            closers.append(client.aclose)
+            browser = await client.launch_local_browser(headless=False)
+            page = await browser.new_page()
+            wrap = lambda tab: SkyvernBrowserPage(browser, tab)  # noqa: E731
+        else:  # default: plain Playwright with the selectors read from the edit page, no AI
+            from playwright.async_api import async_playwright
+            driver = await async_playwright().start()
+            closers.append(driver.stop)
+            context = await driver.chromium.launch_persistent_context(
+                str(BROWSER_PROFILE), headless=False, locale="ko-KR", viewport={"width": 1400, "height": 900})
+            closers.insert(0, context.close)
+            page = _PlainPage(context.pages[0] if context.pages else await context.new_page())
+            wrap = _PlainPage
         await page.goto("https://kmong.com/")
         print("방금 열린 브라우저 창에서 로그인하고 상품 편집 화면을 여세요. 편집 화면이 보이면 자동으로 시작합니다(최대 15분).")
         tab = await wait_for_edit_tab(page.page)
@@ -389,9 +420,8 @@ async def run(args):
                                    "(평소 쓰는 크롬과 로그인이 따로입니다).") from None
             tab = page.page
         if tab is not page.page:
-            from skyvern.library.skyvern_browser_page import SkyvernBrowserPage
             await tab.bring_to_front()
-            page = SkyvernBrowserPage(browser, tab)
+            page = wrap(tab)
             print("새 탭의 편집 화면을 사용합니다:", tab.url)
         if not safe_kmong_page(page.url) or not listing_id(page.url):
             raise RuntimeError(f"예상한 크몽 공고 편집 화면이 아닙니다(현재 주소: {page.url}).")
@@ -404,7 +434,11 @@ async def run(args):
         category = ask("현재 화면에 '취미 레슨 > 보컬·랩 레슨 > 랩 레슨'이 표시되면 동일 문구를 입력하세요: ").strip()
         if category != "취미 레슨 > 보컬·랩 레슨 > 랩 레슨":
             raise RuntimeError("승인된 카테고리와 다릅니다.")
-        adapter = SkyvernLiveAdapter(page, guard)
+        if args.engine == "skyvern":
+            adapter = SkyvernLiveAdapter(page, guard)
+        else:
+            from kmong_playwright import PlaywrightKmongAdapter
+            adapter = PlaywrightKmongAdapter(page.page, guard)
         try:
             await adapter.fill_and_review(data, image_path)
         except RuntimeError:
@@ -432,7 +466,11 @@ async def run(args):
         print("결과:", await verified_submit(adapter, data, image_path, confirmation, journal))
         ask("상태 확인 후 Enter를 누르면 브라우저가 닫힙니다: ")
     finally:
-        await client.aclose()
+        for close in closers:
+            try:
+                await close()
+            except Exception:
+                pass
 
 
 if __name__ == "__main__":
@@ -441,6 +479,8 @@ if __name__ == "__main__":
     parser.add_argument("--listing", required=True)
     parser.add_argument("--image", required=True)
     parser.add_argument("--journal", default="data/live_submit_attempt.json")
+    parser.add_argument("--engine", choices=("playwright", "skyvern"), default="playwright",
+                        help="playwright: 읽어 둔 화면 구조로 직접 입력(기본, AI 없음) / skyvern: AI가 화면을 보고 입력")
     try:
         asyncio.run(run(parser.parse_args()))
     except (ValueError, RuntimeError) as exc:
