@@ -11,7 +11,7 @@
     "implementation": "e1f688a37ddc6407f3bc1f5db8134502d88f9847",
     "previous_scope_schedule": "submission-scope-schedule-evidence-20261209.json"
   },
-  "status": "UPDATED_PROPOSED_DETAIL_SCHEDULE_NOT_TEAM_ASSIGNMENT",
+  "status": "R03_REVIEW_REVISED_PROPOSAL_NOT_TEAM_ASSIGNMENT",
   "period": [
     "2026-11-10",
     "2027-01-06"
@@ -429,7 +429,7 @@
     {
       "id": "S01",
       "group": "공통 계약·시제품",
-      "name": "DB/레슨·API 차이와 이관 검토",
+      "name": "DB 이관·API 전환 범위와 차이 검토",
       "start": "2026-12-10",
       "end": "2026-12-10",
       "owner": "R01",
@@ -437,14 +437,14 @@
       "deps": [
         "A18"
       ],
-      "out": "물리 이관/호환 잔여 조건",
+      "out": "기존 데이터/기록·목표 4테이블 차이, 이관·복구·v1 호환 범위 및 공수 재산정",
       "review": "R03",
       "status": "계획"
     },
     {
       "id": "S02",
       "group": "공통 계약·시제품",
-      "name": "공통 준비·목표/결과 타입 확장 계약",
+      "name": "공통 준비·결과 및 API 전환 계약",
       "start": "2026-12-11",
       "end": "2026-12-12",
       "owner": "R01",
@@ -453,7 +453,7 @@
         "S01",
         "D06"
       ],
-      "out": "7개 타입/지원·승인/관측 경계",
+      "out": "7개 타입, 응답 유실 조회, 승인/관측 및 v1 유지·필요 전환 계약",
       "review": "R05",
       "status": "계획"
     },
@@ -475,7 +475,7 @@
     {
       "id": "S04",
       "group": "공통 계약·시제품",
-      "name": "독립 요청·승인·수락 연결(R3)",
+      "name": "독립 요청·승인·수락 및 API 연결",
       "start": "2026-12-12",
       "end": "2026-12-14",
       "owner": "R03",
@@ -484,14 +484,14 @@
         "S02",
         "S03"
       ],
-      "out": "정확 승인, 수락 분리, 재조회",
+      "out": "정확 승인·수락·재조회, 필요한 신규 공개 계약 구현 및 기존 v1 호환 유지",
       "review": "R01",
       "status": "계획"
     },
     {
       "id": "S05",
       "group": "공통 계약·시제품",
-      "name": "수행권·불명 효과·HTTP 시험",
+      "name": "수행권·불명 효과·API 호환 시험",
       "start": "2026-12-15",
       "end": "2026-12-16",
       "owner": "R03",
@@ -499,7 +499,7 @@
       "deps": [
         "S04"
       ],
-      "out": "단일 수행·불명 무재실행",
+      "out": "단일 수행, 응답 유실·불명 무재실행, 기존/전환 경로 정상·반례 시험",
       "review": "R01",
       "status": "계획"
     },
@@ -570,16 +570,17 @@
     {
       "id": "S09",
       "group": "공통 계약·시제품",
-      "name": "확장 연결·로컬 시제품 검증(R6)",
+      "name": "DB 이관·API 통합 및 확장 검증",
       "start": "2026-12-21",
       "end": "2026-12-22",
       "owner": "R03",
       "effort": 1.5,
       "deps": [
         "S07",
-        "S08"
+        "S08",
+        "S11"
       ],
-      "out": "두 공급자/실행기 경계·기동",
+      "out": "이관 후보·API·UI·실행기 연결/기동, 회귀·보존·호환 시험; 미충족 범위 기록",
       "review": "R01",
       "status": "계획"
     },
@@ -596,6 +597,24 @@
       ],
       "out": "7개 프로필·저장/관측 매핑 및 지원표",
       "review": "R05",
+      "status": "계획"
+    },
+    {
+      "id": "S11",
+      "group": "공통 계약·시제품",
+      "name": "목표 4테이블 이관 후보 구현·검증",
+      "start": "2026-12-19",
+      "end": "2026-12-20",
+      "owner": "R01",
+      "review": "R03",
+      "effort": 2,
+      "deps": [
+        "S01",
+        "S02",
+        "S05",
+        "S10"
+      ],
+      "out": "데이터·참조 보존, 변환·검증·실패 원복/복원, PG14 후보; 운영 적용은 별도",
       "status": "계획"
     },
     {
@@ -952,17 +971,33 @@
     {
       "id": "T05",
       "group": "통합·배포",
-      "name": "배포 검증·회귀 시험",
+      "name": "배포 백엔드 검증·회귀 시험",
       "start": "2026-12-30",
       "end": "2026-12-31",
       "owner": "R03",
-      "effort": 1.5,
+      "effort": 1,
       "deps": [
         "T03",
         "T02"
       ],
-      "out": "배포환경 및 부분 회귀; T04/U06 완료 후 T06 최종 재현",
+      "out": "배포환경·백엔드 부분 회귀; T04/U06 완료 후 T06 최종 재현",
       "review": "R04",
+      "status": "계획"
+    },
+    {
+      "id": "T05A",
+      "group": "통합·배포",
+      "name": "배포 화면·사용자 경로 독립 확인",
+      "start": "2026-12-31",
+      "end": "2026-12-31",
+      "owner": "R04",
+      "review": "R01",
+      "effort": 0.5,
+      "deps": [
+        "T05",
+        "U06"
+      ],
+      "out": "화면 기동·인증·결과 표시 등 독립 스모크; 백엔드 판정과 구별",
       "status": "계획"
     },
     {
@@ -976,6 +1011,7 @@
       "deps": [
         "T04",
         "T05",
+        "T05A",
         "U06"
       ],
       "out": "정확 후보·7개 범위 결과",
@@ -1022,7 +1058,8 @@
       "effort": 1.5,
       "deps": [
         "T04",
-        "T05"
+        "T05",
+        "T05A"
       ],
       "out": "실제 근거로 문서 초안",
       "review": "R01",
@@ -1069,7 +1106,8 @@
       "owner": "R04",
       "effort": 2.5,
       "deps": [
-        "T05"
+        "T05",
+        "T05A"
       ],
       "out": "검증 후보 기반 자료/영상",
       "review": "R01",
@@ -1234,13 +1272,29 @@
   "structural_checks": {
     "unique_ids": true,
     "all_tasks_1to3_days": true,
-    "all_single_proposed_owner": true,
     "all_predecessor_finish_by_start": true,
+    "all_single_proposed_owner": true,
     "all_effort_within_task": true,
     "R02_after_return": true,
-    "R4_after_R3": true
+    "migration_before_integrated_validation": true,
+    "deploy_smoke_before_acceptance": true,
+    "final_dates_unchanged": true,
+    "R03_1230": true,
+    "R01_1211": true,
+    "R04_1214": true,
+    "only_today_overload": true,
+    "wbs_gantt_table_exact": true,
+    "api_record_recovery": true,
+    "api_db_scope": true,
+    "no_new_http_contract": true,
+    "routes_preserved": true,
+    "db_fields_preserved": true
   },
-  "capacity_average_exceeds_one_person_day": [
+  "capacity_note": "Estimated direct task effort only; overrides are proposed, not actual hours or assignments. Uniform for other tasks. 12/9 overload retained. S11 estimate provisional; reviewers and capacity unknown.",
+  "actual_history_points_not_duration": true,
+  "approval": false,
+  "note": "55 tasks. S11 +2 person-days; T05A shifts existing 0.5 day to proposed R04, no net increase. Official deadlines unchanged. S01 re-estimates migration and necessary API changes.",
+  "previous_capacity_average_exceeds_one_person_day": [
     {
       "owner_date": "R01 2026-12-09",
       "average_daily_effort": 1.25
@@ -1258,8 +1312,34 @@
       "average_daily_effort": 1.58
     }
   ],
-  "capacity_note": "Uniform average estimate only; no actual availability, reviewer effort or team assignment confirmed; same-day dependency handoff conditional",
-  "actual_history_points_not_duration": true,
-  "approval": false,
-  "note": "예정 작업 53개/담당·공수·날짜는 유지. S03~S09는 로컬 후보 이후 팀 통합·재검증/잔여 목표 계약 연결 계획."
+  "daily_effort_overrides": {
+    "S02": [
+      0.5,
+      0.75
+    ],
+    "P03": [
+      1,
+      0.25
+    ],
+    "U02": [
+      0.5,
+      0.625,
+      0.625
+    ],
+    "T03": [
+      1,
+      1,
+      0.5
+    ],
+    "T05": [
+      0.5,
+      0.5
+    ]
+  },
+  "capacity_estimated_exceeds_one_person_day": [
+    {
+      "owner_date": "R01 2026-12-09",
+      "estimated_daily_effort": 1.25
+    }
+  ]
 }
