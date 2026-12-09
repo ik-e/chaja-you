@@ -71,13 +71,13 @@
 - 패키지·통합 회귀 검사 · pass
 - 실제 크몽 계정·플랫폼 접속 및 운영 배포 · inconclusive
 - [R01 통합 로컬 MOCK 실행 및 회귀 결과](../artifacts/evaluations/EVIDENCE-TASK-070-INTEGRATED-20261209.json)
+- [R01 follow-up: active context synchronization and CRLF fixture verification](../artifacts/evaluations/EVIDENCE-TASK-070-INTEGRATED-20261209.json)
 - [R05 독립 새 레슨 인증 재사용·프레임 재검증](https://github.com/ik-e/chaja-you/blob/96648a206384a618f559e0467a8783cbe553be32/docs/artifacts/runs/RUN-TASK-069-AUTH-MOCK-RECHECK-20261209.json)
 - [통합 R03 PostgreSQL 변경 CI](https://github.com/ik-e/chaja-you/pull/98)
 - [통합 R04 UI 변경 CI](https://github.com/ik-e/chaja-you/pull/102)
 
 남은 불확실성과 결정 요청
 
-- Windows 기본 CRLF 체크아웃에서 R02 고정 synthetic fixture SHA 검사가 실패한다. Git blob 바이트를 기준으로 반복하면 전체 테스트는 통과했다. 시연 경로 차단은 아니지만 R02의 교차 플랫폼 테스트 수정이 필요하다.
 - 재사용 여부는 현재 서버의 명시 current.reused 필드가 없을 때 UI가 OPEN/무grant/VERIFIED를 근거로 표시한다. 이번 실행은 저장된 source 참조, Viewer 미표시, 추가 로그인 요청 0건으로 실제 재사용을 확인했다. 명시 응답 필드는 후속 정합성 개선 후보이며 이번 시연 성공을 막지 않는다.
 - 검증은 로컬 MOCK만 포함한다. 실제 크몽 계정·외부 효과·운영 배포·공식 제품 수용은 별도다.
 

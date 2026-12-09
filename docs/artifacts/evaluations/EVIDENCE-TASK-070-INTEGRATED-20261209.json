@@ -12,12 +12,20 @@
   "input": {
     "candidate_ref": "r01/redesign-implementation-20261208@71a519867d50be40015be12a7976a5623636e1ca",
     "flow": "lesson A draft restore and latest confirmation; initial auth without retention; edit A, re-authenticate and explicitly retain synthetic auth; new lesson B in a new browser context; expiry re-authentication",
-    "constraints": ["local MOCK only", "no real credentials", "no external platform access", "no deployment"]
+    "constraints": [
+      "local MOCK only",
+      "no real credentials",
+      "no external platform access",
+      "no deployment"
+    ]
   },
   "candidate": {
     "branch": "r01/redesign-implementation-20261208",
     "sha": "71a519867d50be40015be12a7976a5623636e1ca",
-    "contains": ["PR #98 R03", "PR #102 R04"],
+    "contains": [
+      "PR #98 R03",
+      "PR #102 R04"
+    ],
     "working_tree_before_and_after": "clean"
   },
   "environment": {
@@ -50,7 +58,7 @@
       "action": "PYTHONUTF8=1; PYTHONIOENCODING=utf-8; uv run --locked --all-groups --python 3.12 python dev.py test all",
       "result": "pass_with_environment_note",
       "observed": "491 tests passed: common 24, r02-preparation 62, r03-app 271, r04-web 19, r04-soomgo 6, r05-remote 38, r05-kmong 64, integration 7. One connection-aborted message was printed by the synthetic remote test fixture during browser teardown; all 38 tests passed and the suite exited 0.",
-      "environment_note": "The first clean Windows checkout run failed four R02 model-comparison tests because Git converted the SHA-pinned JSON fixture to CRLF. The fixture's committed Git blob matched the pinned SHA. Re-running with the fixture bytes restored from that blob passed all tests; the fixture was then restored to checkout form and no tracked product changes remained. This Windows line-ending sensitivity remains a non-demo test portability issue."
+      "environment_note": "The first clean Windows checkout run failed four R02 model-comparison tests because Git converted the SHA-pinned JSON fixture to CRLF. The checker now hashes canonical LF bytes. Re-running the full R02 preparation package with a CRLF-transformed fixture passed all 62 tests; the fixture was restored byte-for-byte afterward. The earlier 491-test package/integration run passed with canonical Git blob bytes."
     },
     {
       "id": "STEP-003",
@@ -81,19 +89,25 @@
       "id": "CLAIM-001",
       "text": "The requested A → edit/re-auth/explicit-retain → new lesson B/login-skipped flow completed end to end in the merged candidate.",
       "status": "pass",
-      "evidence": ["STEP-003"]
+      "evidence": [
+        "STEP-003"
+      ]
     },
     {
       "id": "CLAIM-002",
       "text": "UI, HTTP/API responses, PostgreSQL state, mock receipt count, authentication state, and observer frames agreed at the tested transitions.",
       "status": "pass",
-      "evidence": ["STEP-003"]
+      "evidence": [
+        "STEP-003"
+      ]
     },
     {
       "id": "CLAIM-003",
       "text": "All package and integration tests passed after isolating the Windows CRLF checkout issue in the unrelated R02 pinned fixture.",
       "status": "pass_with_environment_note",
-      "evidence": ["STEP-002"]
+      "evidence": [
+        "STEP-002"
+      ]
     }
   ],
   "evidence": [
@@ -139,5 +153,27 @@
     {
       "url": "https://github.com/ik-e/chaja-you/pull/102"
     }
-  ]
+  ],
+  "follow_up": {
+    "date": "2026-12-09",
+    "scope": "Resolve the two non-demo issues raised by the TASK-070 closeout; do not change the demo candidate application code or the current.reused API contract.",
+    "work_context": {
+      "change": "Synchronized the R01 task-reading registry with CURRENT phase PHASE-20261209-01 and active TASK-067 through TASK-070. The selector now treats a missing legacy common_baseline_url on a new-phase task as the current CURRENT baseline; explicit unknown baseline pins remain rejected.",
+      "generated_views": [
+        "docs/design/lesson-registration/CURRENT-DESIGN.json",
+        "docs/design/lesson-registration/CURRENT-DESIGN.md"
+      ],
+      "checks": [
+        "tools/work_context.py --check: pass, four active tasks",
+        "tools/test_work_context.py: 16 passed",
+        "tools/generate_lesson_current_design.mjs --check: pass",
+        "tools/project_docs.py --check: pass, 66 projections current"
+      ]
+    },
+    "fixture_portability": {
+      "change": "Hash and parse the synthetic model-evaluation fixture after canonicalizing CRLF to LF, preserving the approved content digest independent of checkout line endings.",
+      "check": "With the fixture temporarily converted to CRLF, dev.py test r02-preparation passed all 62 tests.",
+      "restoration": "Fixture restored byte-for-byte after the CRLF simulation; no fixture content change."
+    }
+  }
 }

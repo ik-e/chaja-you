@@ -61,9 +61,12 @@ class MetricsOpener:
 def cases():
     fixture_path = Path(__file__).resolve().parents[3] / 'fixtures/source/model-evaluation-cases.json'
     fixture_bytes = fixture_path.read_bytes()
-    if hashlib.sha256(fixture_bytes).hexdigest() != FIXTURE_SHA256:
+    # Git may check this text fixture out with CRLF on Windows. Pin the
+    # canonical LF content so checkout settings do not change its identity.
+    canonical_fixture_bytes = fixture_bytes.replace(b"\r\n", b"\n")
+    if hashlib.sha256(canonical_fixture_bytes).hexdigest() != FIXTURE_SHA256:
         raise ValueError('synthetic fixture does not match approved digest')
-    fixture = json.loads(fixture_bytes)
+    fixture = json.loads(canonical_fixture_bytes)
     result = []
     for case in fixture['cases']:
         answers = []
