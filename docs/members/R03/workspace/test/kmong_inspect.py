@@ -3,15 +3,19 @@
     python kmong_inspect.py
 
 The browser profile lives in data/browser-profile (git-ignored), so a login survives between runs. While inspecting,
-every save/submit request to Kmong is blocked (live_guard.WriteGuard). Field values are never recorded: only the kind,
-names, labels, nearby text and position of each control, plus a screenshot per tab, all under data/ (git-ignored).
+every save/submit request to Kmong is blocked (live_guard.WriteGuard). The structured map never records field values:
+only the kind, names, labels, nearby text and position of each control. For writing exact selectors, each step also
+saves the page HTML and a screenshot; those can contain the draft's own text, so they stay under data/ (git-ignored).
 """
 import asyncio
 import json
 from datetime import datetime
 from pathlib import Path
 
-from live_guard import WriteGuard, listing_id, pick_edit_tab
+from live_guard import WriteGuard, listing_id
+from live_kmong import ask, wait_for_edit_tab
+
+STEPS = ["기본정보", "가격정보", "상세정보", "드롭다운 펼침(예: 작업 기간 목록을 열어 둔 상태)"]
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "data"
@@ -91,9 +95,17 @@ async def snapshot(page, label, n):
         frames.append({"frame_url": frame.url.split("?")[0], "is_main": frame == page.main_frame, "controls": controls})
     shot = DATA / f"inspect_{n:02d}.png"
     await page.screenshot(path=str(shot), full_page=True)
+    html = DATA / f"inspect_{n:02d}.html"
+    parts = []
+    for i, frame in enumerate(page.frames):
+        try:
+            parts.append(f"<!-- frame {i}: {frame.url.split('?')[0]} -->\n" + await frame.content())
+        except Exception as exc:
+            parts.append(f"<!-- frame {i}: {type(exc).__name__} -->")
+    html.write_text("\n".join(parts), encoding="utf-8")
     count = sum(len(f["controls"]) for f in frames if isinstance(f["controls"], list))
-    print(f"  '{label}' 구조 저장: 컨트롤 {count}개, 화면 캡처 {shot.name}")
-    return {"label": label, "url": page.url.split("?")[0], "screenshot": shot.name, "frames": frames}
+    print(f"  '{label}' 저장: 컨트롤 {count}개, 화면 {shot.name}, HTML {html.name}", flush=True)
+    return {"label": label, "url": page.url.split("?")[0], "screenshot": shot.name, "html": html.name, "frames": frames}
 
 
 async def main():
@@ -105,33 +117,29 @@ async def main():
         try:
             page = context.pages[0] if context.pages else await context.new_page()
             await page.goto("https://kmong.com/")
-            input("열린 브라우저에서 로그인하고 등록할 상품의 편집 화면을 연 뒤 Enter: ")
-            try:
-                page = pick_edit_tab(context.pages)
-            except RuntimeError as missing:
-                if "여러 개" in str(missing):
-                    raise
-                typed = input("편집 화면을 찾지 못했습니다. 편집 주소(https://kmong.com/my-gigs/edit/번호...)를 붙여넣고 Enter: ").strip()
-                if not listing_id(typed):
-                    raise RuntimeError(f"크몽 공고 편집 주소가 아닙니다: {typed}") from None
-                try:
-                    await page.goto(typed)
-                except Exception:
-                    pass
-                if listing_id(page.url) != listing_id(typed):
-                    raise RuntimeError(f"편집 화면으로 가지 못하고 {page.url} 로 돌아왔습니다. 이 창에서 로그인했는지 확인하세요.") from None
+            print("열린 브라우저에서 로그인하고 등록할 상품의 편집 화면을 여세요. 편집 화면이 보이면 자동으로 시작합니다(최대 15분).", flush=True)
+            page = await wait_for_edit_tab(page)
+            if page is None:
+                raise RuntimeError("15분 안에 편집 화면을 찾지 못했습니다. 이 브라우저 창에서 편집 화면을 열었는지 확인하세요.")
             await page.bring_to_front()
             guard = WriteGuard(listing_id(page.url))
             await guard.install(context, page)
             print(f"상품 {guard.pinned_id} 고정, 저장·변경 요청 차단 중. 값은 기록하지 않습니다.")
             sections = []
-            while True:
+            for step, label in enumerate(STEPS, 1):
                 guard.check()
-                label = input("화면에 보이는 탭(예: 기본정보, 가격정보, 상세정보)을 연 뒤 그 이름을 입력하고 Enter "
-                              "(드롭다운을 펼친 상태도 가능, 끝내려면 그냥 Enter): ").strip()
-                if not label:
+                answer = ask(f"[{step}/{len(STEPS)}] 화면에 '{label}' 부분이 보이게 한 뒤 Enter (건너뛰려면 s, 끝내려면 q)")
+                if answer.strip().lower() == "q":
                     break
+                if answer.strip().lower() == "s":
+                    continue
                 sections.append(await snapshot(page, label, len(sections) + 1))
+            while True:
+                extra = ask("더 저장할 화면이 있으면 그 화면을 띄우고 이름을 입력한 뒤 Enter, 없으면 그냥 Enter").strip()
+                if not extra:
+                    break
+                guard.check()
+                sections.append(await snapshot(page, extra, len(sections) + 1))
             OUT.write_text(json.dumps({"captured_at": datetime.now().isoformat(timespec="seconds"),
                                        "listing_id": guard.pinned_id, "blocked_writes": guard.blocked,
                                        "sections": sections}, ensure_ascii=False, indent=1), encoding="utf-8")

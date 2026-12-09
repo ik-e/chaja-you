@@ -38,3 +38,21 @@ def test_snapshot_reads_labels_but_not_values():
     assert by_tag["buttonbutton"]["text"] == "임시저장"
     wrapped = [c for c in controls if c["tag"] == "textarea" and c["id"] != "t"][0]
     assert wrapped["labels"] == ["설명"]
+
+
+def test_snapshot_saves_html_screenshot_and_map(tmp_path, monkeypatch):
+    import kmong_inspect
+    monkeypatch.setattr(kmong_inspect, "DATA", tmp_path)
+
+    async def run():
+        async with async_playwright() as p:
+            browser = await p.chromium.launch()
+            page = await browser.new_page()
+            await page.set_content(FORM)
+            section = await kmong_inspect.snapshot(page, "가격정보", 1)
+            await browser.close()
+            return section
+    section = asyncio.run(run())
+    assert section["label"] == "가격정보" and section["html"] == "inspect_01.html"
+    assert (tmp_path / "inspect_01.png").stat().st_size > 0
+    assert "금액(VAT 포함)" in (tmp_path / "inspect_01.html").read_text(encoding="utf-8")
