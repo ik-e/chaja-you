@@ -450,7 +450,7 @@ def broken():
         status, health = self.call(port, "GET", "/healthz")
         self.assertEqual((status, health["status"]), (200, "ok"))
         status, body = self.call(port, "GET", "/v1/sources", owner=uuid4())
-        self.assertEqual((status, body["code"]), (404, "NOT_FOUND"))  # no SQLite flow behind this server
+        self.assertEqual((status, body["code"]), (404, "NOT_FOUND"))  # legacy routes are disabled on this server
 
     def test_worker_tick_is_idempotent_and_isolated(self):
         sys.path.insert(0, str(ROOT / "src"))

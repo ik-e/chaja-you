@@ -2,14 +2,14 @@
 
 accept (S-ACCEPT), acquire_lease (RT-01 lease), admit (S-ADMIT), observe (S-OBSERVE),
 fence / finalize (S-FENCE). All functions run inside a caller-held
-``BEGIN IMMEDIATE`` transaction and never call external ports.
+serialized PostgreSQL transaction and never call external ports.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
-import sqlite3
+from psycopg import Connection
 
 
 class StoreRejected(Exception):
@@ -22,17 +22,17 @@ class StoreRejected(Exception):
 
 
 # ---------- lookups ----------
-def find_job_by_key(conn: sqlite3.Connection, owner_ref: str, request_key: str) -> sqlite3.Row | None:
+def find_job_by_key(conn: Connection, owner_ref: str, request_key: str) -> dict | None:
     return conn.execute(
-        "SELECT * FROM jobs WHERE owner_ref=? AND request_key=?", (owner_ref, request_key)
+        "SELECT * FROM jobs WHERE owner_ref=%s AND request_key=%s", (owner_ref, request_key)
     ).fetchone()
 
 
-def find_job(conn: sqlite3.Connection, registration_id: str) -> sqlite3.Row | None:
-    return conn.execute("SELECT * FROM jobs WHERE registration_id=?", (registration_id,)).fetchone()
+def find_job(conn: Connection, registration_id: str) -> dict | None:
+    return conn.execute("SELECT * FROM jobs WHERE registration_id=%s", (registration_id,)).fetchone()
 
 
-def _job_or_raise(conn: sqlite3.Connection, registration_id: str) -> sqlite3.Row:
+def _job_or_raise(conn: Connection, registration_id: str) -> dict:
     job = find_job(conn, registration_id)
     if job is None:
         raise StoreRejected("NOT_FOUND", "no accepted job")
@@ -56,7 +56,7 @@ def effect_key(identity: dict, operation_id: str) -> str:
     )
 
 
-def blocking_jobs_for_target(conn: sqlite3.Connection, identity: dict, exclude_registration: str) -> list[str]:
+def blocking_jobs_for_target(conn: Connection, identity: dict, exclude_registration: str) -> list[str]:
     """Other accepted jobs on the same target whose effect is unresolved, confirmed or ambiguous.
 
     A stopped job blocks unless every effect it reserved is proven absent.
@@ -64,7 +64,7 @@ def blocking_jobs_for_target(conn: sqlite3.Connection, identity: dict, exclude_r
     wanted = target_key(identity)
     blocking: list[str] = []
     for row in conn.execute(
-        "SELECT registration_id, state, accepted_scope_json FROM jobs WHERE registration_id != ?",
+        "SELECT registration_id, state, accepted_scope_json FROM jobs WHERE registration_id != %s",
         (exclude_registration,),
     ):
         scope = json.loads(row["accepted_scope_json"])["scope"]
@@ -74,7 +74,7 @@ def blocking_jobs_for_target(conn: sqlite3.Connection, identity: dict, exclude_r
             blocking.append(row["registration_id"])
             continue
         open_effects = conn.execute(
-            "SELECT 1 FROM effects WHERE registration_id=? AND status != 'absent' LIMIT 1",
+            "SELECT 1 FROM effects WHERE registration_id=%s AND status != 'absent' LIMIT 1",
             (row["registration_id"],),
         ).fetchone()
         if open_effects is not None:
@@ -84,7 +84,7 @@ def blocking_jobs_for_target(conn: sqlite3.Connection, identity: dict, exclude_r
 
 # ---------- S-ACCEPT ----------
 def accept(
-    conn: sqlite3.Connection,
+    conn: Connection,
     owner_ref: str,
     registration_id: str,
     request_key: str,
@@ -96,13 +96,13 @@ def accept(
     """Write immutable scope + key + active job and mark the registration started, together."""
     conn.execute(
         "INSERT INTO jobs(registration_id, owner_ref, request_key, request_digest, accepted_scope_json, state,"
-        " accepted_at, updated_at) VALUES (?,?,?,?,?, 'active', ?, ?)",
+        " accepted_at, updated_at) VALUES (%s,%s,%s,%s,%s, 'active', %s, %s)",
         (registration_id, owner_ref, request_key, request_digest,
          json.dumps(accepted_scope, ensure_ascii=False, sort_keys=True), now, now),
     )
     cur = conn.execute(
-        "UPDATE registrations SET job_state='active', revision=?, updated_at=?"
-        " WHERE owner_ref=? AND registration_id=? AND job_state IS NULL",
+        "UPDATE registrations SET job_state='active', revision=%s, updated_at=%s"
+        " WHERE owner_ref=%s AND registration_id=%s AND job_state IS NULL",
         (new_revision, now, owner_ref, registration_id),
     )
     if cur.rowcount != 1:
@@ -110,19 +110,19 @@ def accept(
 
 
 # ---------- RT-01 lease ----------
-def acquire_lease(conn: sqlite3.Connection, registration_id: str, lease: str, now: str) -> None:
+def acquire_lease(conn: Connection, registration_id: str, lease: str, now: str) -> None:
     """Exclusive worker lease. Only an active job without a current worker may be leased."""
     job = _job_or_raise(conn, registration_id)
     if job["state"] != "active":
         raise StoreRejected("INVALID_PHASE", f"job is {job['state']}")
     if job["worker_lease"] is not None:
         raise StoreRejected("INVALID_PHASE", "job already has a worker")
-    conn.execute("UPDATE jobs SET worker_lease=?, updated_at=? WHERE registration_id=?", (lease, now, registration_id))
+    conn.execute("UPDATE jobs SET worker_lease=%s, updated_at=%s WHERE registration_id=%s", (lease, now, registration_id))
 
 
 # ---------- S-ADMIT ----------
 def admit(
-    conn: sqlite3.Connection,
+    conn: Connection,
     registration_id: str,
     lease: str,
     operation: dict,
@@ -149,12 +149,12 @@ def admit(
         raise StoreRejected("INVALID_PHASE", "job is fenced; no new effects")
     # Logical operation identity is the profile step, so a new operation_id cannot bypass an existing effect.
     key = effect_key(scope["target"], operation["step_id"])
-    existing = conn.execute("SELECT status FROM effects WHERE effect_key=?", (key,)).fetchone()
+    existing = conn.execute("SELECT status FROM effects WHERE effect_key=%s", (key,)).fetchone()
     if existing is not None and existing["status"] != "absent":
         raise StoreRejected("DUPLICATE_RISK", f"effect already {existing['status']}")
     conn.execute(
         "INSERT INTO effects(effect_key, registration_id, operation_id, step_id, action_key, effect_class,"
-        " binding_digest, status, admitted_at) VALUES (?,?,?,?,?,?,?, 'reserved', ?)"
+        " binding_digest, status, admitted_at) VALUES (%s,%s,%s,%s,%s,%s,%s, 'reserved', %s)"
         " ON CONFLICT(effect_key) DO UPDATE SET status='reserved', registration_id=excluded.registration_id,"
         " admitted_at=excluded.admitted_at, resolved_at=NULL",
         (key, registration_id, operation["operation_id"], operation["step_id"], operation["action_key"],
@@ -174,7 +174,7 @@ _REFINE = {
 
 
 def observe(
-    conn: sqlite3.Connection,
+    conn: Connection,
     registration_id: str,
     lease: str | None,
     observation: dict,
@@ -200,53 +200,54 @@ def observe(
             raise StoreRejected("PERMISSION_DENIED", "evidence does not belong to this job")
     for rec in evidence:
         conn.execute(
-            "INSERT OR IGNORE INTO evidence(evidence_id, registration_id, record_json, observed_at) VALUES (?,?,?,?)",
+            "INSERT INTO evidence(evidence_id, registration_id, record_json, observed_at) VALUES (%s,%s,%s,%s) ON CONFLICT (evidence_id) DO NOTHING",
             (rec["evidence_id"], registration_id, json.dumps(rec, ensure_ascii=False, sort_keys=True),
              rec["observed_at"]),
         )
     obs_id = hashlib.sha256(json.dumps(observation, sort_keys=True).encode()).hexdigest()
     conn.execute(
-        "INSERT OR IGNORE INTO observations(observation_id, registration_id, operation_id, verdict, method,"
-        " evidence_refs_json, observed_at) VALUES (?,?,?,?,?,?,?)",
+        "INSERT INTO observations(observation_id, registration_id, operation_id, verdict, method,"
+        " evidence_refs_json, observed_at) VALUES (%s,%s,%s,%s,%s,%s,%s)"
+        " ON CONFLICT (observation_id) DO NOTHING",
         (obs_id, registration_id, observation["operation_id"], observation["verdict"], observation["method"],
          json.dumps({"observation": observation}, ensure_ascii=False, sort_keys=True), observation["observed_at"]),
     )
     key = effect_key(scope["target"], observation["step_id"])
     effect = conn.execute(
-        "SELECT status FROM effects WHERE effect_key=? AND registration_id=?", (key, registration_id)
+        "SELECT status FROM effects WHERE effect_key=%s AND registration_id=%s", (key, registration_id)
     ).fetchone()
     if effect is not None and observation["verdict"] in _REFINE[effect["status"]]:
-        conn.execute("UPDATE effects SET status=?, resolved_at=? WHERE effect_key=?",
+        conn.execute("UPDATE effects SET status=%s, resolved_at=%s WHERE effect_key=%s",
                      (observation["verdict"], now, key))
 
 
 # ---------- S-FENCE ----------
-def fence(conn: sqlite3.Connection, registration_id: str, now: str) -> bool:
+def fence(conn: Connection, registration_id: str, now: str) -> bool:
     """active -> stopping; unproven reserved effects become unknown. Returns True if it changed state."""
     job = _job_or_raise(conn, registration_id)
     if job["state"] != "active":
         return False
-    conn.execute("UPDATE jobs SET state='stopping', updated_at=? WHERE registration_id=?", (now, registration_id))
-    conn.execute("UPDATE effects SET status='unknown' WHERE registration_id=? AND status='reserved'",
+    conn.execute("UPDATE jobs SET state='stopping', updated_at=%s WHERE registration_id=%s", (now, registration_id))
+    conn.execute("UPDATE effects SET status='unknown' WHERE registration_id=%s AND status='reserved'",
                  (registration_id,))
     _bump(conn, registration_id, "stopping", now)
     return True
 
 
-def fence_existing(conn: sqlite3.Connection, registration_id: str, now: str) -> bool:
+def fence_existing(conn: Connection, registration_id: str, now: str) -> bool:
     """fence() for callers that only know the registration id (raises NOT_FOUND if no job)."""
     _job_or_raise(conn, registration_id)
     return fence(conn, registration_id, now)
 
 
-def unresolved_effects(conn: sqlite3.Connection, registration_id: str) -> list[sqlite3.Row]:
+def unresolved_effects(conn: Connection, registration_id: str) -> list[dict]:
     return conn.execute(
-        "SELECT * FROM effects WHERE registration_id=? AND status IN ('reserved','unknown') ORDER BY admitted_at",
+        "SELECT * FROM effects WHERE registration_id=%s AND status IN ('reserved','unknown') ORDER BY admitted_at",
         (registration_id,),
     ).fetchall()
 
 
-def finalize(conn: sqlite3.Connection, registration_id: str, result: dict, now: str) -> str:
+def finalize(conn: Connection, registration_id: str, result: dict, now: str) -> str:
     """Terminal commit. ``done`` only from active with a confirmed goal and no unresolved effects."""
     job = _job_or_raise(conn, registration_id)
     if job["state"] in ("done", "stopped"):
@@ -257,37 +258,37 @@ def finalize(conn: sqlite3.Connection, registration_id: str, result: dict, now: 
         fence(conn, registration_id, now)
     state = "done" if can_finish else "stopped"
     conn.execute(
-        "UPDATE jobs SET state=?, result_json=?, worker_lease=NULL, updated_at=? WHERE registration_id=?",
+        "UPDATE jobs SET state=%s, result_json=%s, worker_lease=NULL, updated_at=%s WHERE registration_id=%s",
         (state, json.dumps(result, ensure_ascii=False, sort_keys=True), now, registration_id),
     )
     _bump(conn, registration_id, state, now)
     return state
 
 
-def stored_observations(conn: sqlite3.Connection, registration_id: str) -> list[dict]:
+def stored_observations(conn: Connection, registration_id: str) -> list[dict]:
     rows = conn.execute(
-        "SELECT evidence_refs_json FROM observations WHERE registration_id=? ORDER BY observed_at, observation_id",
+        "SELECT evidence_refs_json FROM observations WHERE registration_id=%s ORDER BY observed_at, observation_id",
         (registration_id,),
     ).fetchall()
     return [json.loads(r["evidence_refs_json"])["observation"] for r in rows]
 
 
-def stored_evidence(conn: sqlite3.Connection, registration_id: str) -> list[dict]:
+def stored_evidence(conn: Connection, registration_id: str) -> list[dict]:
     rows = conn.execute(
-        "SELECT record_json FROM evidence WHERE registration_id=? ORDER BY observed_at, evidence_id",
+        "SELECT record_json FROM evidence WHERE registration_id=%s ORDER BY observed_at, evidence_id",
         (registration_id,),
     ).fetchall()
     return [json.loads(r["record_json"]) for r in rows]
 
 
-def effects_of(conn: sqlite3.Connection, registration_id: str) -> list[sqlite3.Row]:
+def effects_of(conn: Connection, registration_id: str) -> list[dict]:
     return conn.execute(
-        "SELECT * FROM effects WHERE registration_id=? ORDER BY admitted_at, effect_key", (registration_id,)
+        "SELECT * FROM effects WHERE registration_id=%s ORDER BY admitted_at, effect_key", (registration_id,)
     ).fetchall()
 
 
-def _bump(conn: sqlite3.Connection, registration_id: str, state: str, now: str) -> None:
+def _bump(conn: Connection, registration_id: str, state: str, now: str) -> None:
     conn.execute(
-        "UPDATE registrations SET job_state=?, revision=revision+1, updated_at=? WHERE registration_id=?",
+        "UPDATE registrations SET job_state=%s, revision=revision+1, updated_at=%s WHERE registration_id=%s",
         (state, now, registration_id),
     )

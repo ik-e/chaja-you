@@ -48,7 +48,7 @@ _ORIGIN = re.compile(r"^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?$")  # scheme://hos
 
 
 class NullCoordinator:
-    """This server has no legacy H1-H9 flow: those routes answer 404 instead of touching any SQLite code."""
+    """The current demo server returns 404 for compatibility routes."""
     on_accepted = None
 
     def recover(self):

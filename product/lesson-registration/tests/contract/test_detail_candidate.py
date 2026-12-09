@@ -4,7 +4,6 @@ import concurrent.futures
 import copy
 import json
 from pathlib import Path
-import tempfile
 import threading
 import unittest
 
@@ -13,6 +12,7 @@ from contracts.detail_candidate import (profile_digest, payload_digest, binding_
     effect_key, default_manifest, operations, check_readback)
 from contracts.validation import SchemaCatalog
 from lesson_registration.app.knowledge import Knowledge
+from tests.pg_support import temp_store
 from evidence.detail_reference import Ledger, Denied, ViewerPolicy, RevisionGate
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -67,9 +67,7 @@ class DigestChecks(unittest.TestCase):
 
 class LedgerChecks(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.tmp.cleanup)
-        self.ledger = Ledger(Path(self.tmp.name)/"candidate.db")
+        self.ledger = Ledger(temp_store(self))
         self.binding = {"connection_ref":"mock-connection","verified_generation":1,"account_ref":"mock-account"}
         self.op = {"operation_id":"op","step_id":"K6","action_key":"save","effect_class":"potential_effect","binding_digest":"a"*64}
         self.ops = [self.op]

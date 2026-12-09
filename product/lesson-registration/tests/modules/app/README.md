@@ -4,7 +4,9 @@ H1~H9·CO·KNOW·STORE·RESULT; 원자 수락/admit/observe/fence와 API; 별도
 
 ## mock 서버 실행
 
-`product/lesson-registration`에서 실행한다.
+`product/lesson-registration`에서 실행한다. 로컬 PostgreSQL 서버 실행 파일 `initdb`와 `pg_ctl`이 필요하다.
+기본 설치 경로에서 찾지 못하면 `PG_BIN`에 바이너리 디렉터리를 지정한다. 실행기는 loopback 임시 클러스터를 만들고 종료할 때 정리한다.
+파일럿 시연 API와 기존 H1–H9 API는 각각 공개 스키마와 호환 API 전용 스키마를 사용한다.
 
 ```powershell
 uv run --locked --group app --group verification python tests/modules/app/mock_server.py --platform kmong --origin http://localhost:5173
@@ -31,7 +33,7 @@ multipart는 application/json manifest와 `new_assets[].part_name`에 일치하�
 H7 첫 수락은 202, 동일 요청 재전송은 200이다. 다른 owner 조회는 404이며 unknown은 자동 재실행하지 않는다.
 
 PREP은 입력에서 사실을 추출하지 않고 고정 합성 결과를 반환한다. 인증은 fake 상태 전이이며 viewer는 제공하지 않는다.
-기존 `dev.py serve api`는 고정 replay 서버다. 이 실행기는 실제 R03 CO/SQLite/HTTP에 synthetic provider를 명시 주입한다.
+기존 `dev.py serve api`는 고정 replay 서버다. 이 실행기는 실제 R03 CO/PostgreSQL/HTTP에 synthetic provider를 명시 주입한다.
 
 ## 담당자 연결 지점
 

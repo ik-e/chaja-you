@@ -1,7 +1,7 @@
 """L1 lesson draft save/read (R03 design 12/02: draft generation, no receipt, replay on generation+1).
 
 Service/Store layer only. HTTP wiring and the closed common ``Error`` shape are a later slice.
-Synthetic data in a temporary SQLite file; this is not a real-product acceptance result.
+Synthetic data in a disposable PostgreSQL schema; this is not a real-product acceptance result.
 """
 import threading
 import unittest
@@ -10,7 +10,7 @@ import uuid
 from lesson_registration.app.errors import AppError
 from lesson_registration.app.lessons import LessonDrafts
 from lesson_registration.app.store import Store
-from support import FixedClock, temp_db
+from support import FixedClock, temp_store
 
 OWNER = "owner-a"
 
@@ -21,9 +21,9 @@ def new_lesson_id() -> str:
 
 class LessonDraftTests(unittest.TestCase):
     def setUp(self):
-        self.path = temp_db(self)
+        self.store = temp_store(self)
         self.clock = FixedClock()
-        self.drafts = LessonDrafts(Store(self.path), self.clock)
+        self.drafts = LessonDrafts(self.store, self.clock)
 
     def test_first_save_creates_draft_generation_1(self):
         lesson_id = new_lesson_id()
@@ -48,7 +48,7 @@ class LessonDraftTests(unittest.TestCase):
 
     def stored(self, lesson_id):
         with self.drafts.store.connect() as conn:
-            row = conn.execute("SELECT draft_generation, content_json FROM lesson_drafts WHERE lesson_id=?",
+            row = conn.execute("SELECT draft_generation, content_json FROM lesson_drafts WHERE lesson_id=%s",
                                (lesson_id,)).fetchone()
         return row["draft_generation"], row["content_json"]
 
@@ -70,7 +70,7 @@ class LessonDraftTests(unittest.TestCase):
 
     def updated_at(self, lesson_id):
         with self.drafts.store.connect() as conn:
-            return conn.execute("SELECT updated_at FROM lesson_drafts WHERE lesson_id=?",
+            return conn.execute("SELECT updated_at FROM lesson_drafts WHERE lesson_id=%s",
                                 (lesson_id,)).fetchone()["updated_at"]
 
     def test_lost_response_resend_returns_current_draft_without_another_write(self):
@@ -150,12 +150,12 @@ class LessonDraftTests(unittest.TestCase):
                                                       "minutes_per_session": 60, "period": "month"}]}
         lesson_id = new_lesson_id()
         self.drafts.save_draft(OWNER, lesson_id, base_revision=0, draft_generation=0, content=lesson, save_token="t-1")
-        reopened = LessonDrafts(Store(self.path), self.clock)  # a fresh service over the same file, like a new visit
+        reopened = LessonDrafts(Store(self.store.dsn, schema=self.store.schema), self.clock)
         draft = reopened.get_draft(OWNER, lesson_id)
         self.assertEqual(draft["content"], lesson)
         self.assertEqual(draft["content"]["packages"][0]["minutes_per_session"], 60)  # kept as typed, not rounded to 90
         reopened.confirm(OWNER, lesson_id, request_key="save-1", base_revision=0, draft_generation=1)
-        again = LessonDrafts(Store(self.path), self.clock).get_lesson(OWNER, lesson_id)
+        again = LessonDrafts(self.store, self.clock).get_lesson(OWNER, lesson_id)
         self.assertEqual(again["content"], lesson)
 
     def test_a_new_save_requires_a_token_of_1_to_64_characters(self):
@@ -173,7 +173,7 @@ class LessonDraftTests(unittest.TestCase):
         self.drafts.save_draft(OWNER, lesson_id, base_revision=0, draft_generation=0,
                                content={"total": 240000}, save_token="t-1")
         with self.drafts.store.connect() as conn:  # an older record without the token
-            conn.execute("UPDATE lesson_drafts SET save_token=NULL WHERE lesson_id=?", (lesson_id,))
+            conn.execute("UPDATE lesson_drafts SET save_token=NULL WHERE lesson_id=%s", (lesson_id,))
         self.assertIsNone(self.drafts.get_draft(OWNER, lesson_id)["save_token"])  # still opens
         nxt = self.drafts.save_draft(OWNER, lesson_id, base_revision=0, draft_generation=1,
                                      content={"total": 200000}, save_token="t-2")

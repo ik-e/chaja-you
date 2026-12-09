@@ -6,7 +6,6 @@ side effects), REQ-06/07 (independent readback must match), REQ-08 (result/next 
 
 import copy
 import json
-import sqlite3
 import unittest
 
 from lesson_registration.app import contract
@@ -14,9 +13,8 @@ from lesson_registration.app.coordinator import Coordinator
 from lesson_registration.app.errors import AppError
 from lesson_registration.app.gateway import StoreGateway
 from lesson_registration.app.result import evaluate, payload_digest
-from lesson_registration.app.store import Store
 
-from support import PLATFORMS, GatewayRuntime, SchemaPrep, TickClock, mock_image, replay_cases, temp_db
+from support import PLATFORMS, GatewayRuntime, SchemaPrep, TickClock, mock_image, replay_cases, temp_store
 
 A, B = "owner-a", "owner-b"
 
@@ -121,13 +119,13 @@ class Flow(unittest.TestCase):
     platform = "kmong"
 
     def setUp(self):
-        self.path = temp_db(self)
+        self.store = temp_store(self)
         self.rt = GatewayRuntime(self.platform)
         self.co = self.make_co()
-        self.rt.gateway = StoreGateway(Store(self.path), clock=TickClock(500))
+        self.rt.gateway = StoreGateway(self.store, clock=TickClock(500))
 
     def make_co(self):
-        return Coordinator(Store(self.path), prep=SchemaPrep(self.platform), exec_port=self.rt, clock=TickClock())
+        return Coordinator(self.store, prep=SchemaPrep(self.platform), exec_port=self.rt, clock=TickClock())
 
     def accepted(self, owner=A, text="합성 원본"):
         co = self.co
@@ -143,7 +141,7 @@ class Flow(unittest.TestCase):
         return rid
 
     def snapshot(self):
-        with sqlite3.connect(self.path) as conn:
+        with self.store.connect() as conn:
             return [conn.execute(f"SELECT * FROM {t} ORDER BY 1").fetchall()
                     for t in ("registrations", "jobs", "effects", "observations", "evidence")]
 

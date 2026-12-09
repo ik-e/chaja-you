@@ -5,7 +5,6 @@ REQ-10 (no internal binding in views).
 """
 
 import json
-import sqlite3
 import threading
 import unittest
 
@@ -13,9 +12,8 @@ from lesson_registration.app import contract
 from lesson_registration.app.coordinator import Coordinator
 from lesson_registration.app.errors import AppError
 from lesson_registration.app.ids import digest
-from lesson_registration.app.store import Store
 
-from support import PLATFORMS, FakeRuntime, SchemaPrep, TickClock, mock_image, temp_db
+from support import PLATFORMS, FakeRuntime, SchemaPrep, TickClock, mock_image, temp_store
 
 A, B = "owner-a", "owner-b"
 
@@ -24,7 +22,7 @@ class Base(unittest.TestCase):
     platform = "kmong"
 
     def setUp(self):
-        self.path = temp_db(self)
+        self.store = temp_store(self)
         self.rt = FakeRuntime(self.platform)
         self.dispatched: list[str] = []
         self.co = self.make_co()
@@ -33,8 +31,8 @@ class Base(unittest.TestCase):
         self.reg = self.co.create_registration(A, {"source_id": src["source_id"], "selector": self.platform})
         self.rid = self.reg["registration_id"]
 
-    def make_co(self, path=None):
-        return Coordinator(Store(path or self.path), prep=SchemaPrep(self.platform), exec_port=self.rt,
+    def make_co(self):
+        return Coordinator(self.store, prep=SchemaPrep(self.platform), exec_port=self.rt,
                            clock=TickClock(), on_accepted=self.dispatched.append)
 
     def assertCode(self, code, fn, *args):
@@ -65,8 +63,8 @@ class Base(unittest.TestCase):
         return body
 
     def jobs(self):
-        with sqlite3.connect(self.path) as conn:
-            return conn.execute("SELECT COUNT(*) FROM jobs").fetchone()[0]
+        with self.store.connect() as conn:
+            return conn.execute("SELECT COUNT(*) FROM jobs").fetchone()["count"]
 
 
 class Authenticate(Base):
@@ -76,8 +74,9 @@ class Authenticate(Base):
         self.assertEqual(r["registration"]["auth"], {"state": "human", "generation": 1})
         self.assertEqual(r["grant"]["generation"], 1)
         self.assertEqual(r["registration"]["revision"], 2)
-        with sqlite3.connect(self.path) as conn:
-            dump = " ".join(str(x) for x in conn.execute("SELECT * FROM registrations").fetchone())
+        with self.store.connect() as conn:
+            row = conn.execute("SELECT * FROM registrations").fetchone()
+            dump = " ".join(str(value) for value in row.values())
         self.assertNotIn("grant-1", dump)
 
     def test_finish_verified_without_internal_binding_in_view(self):
@@ -111,7 +110,7 @@ class Authenticate(Base):
         self.assertCode("INVALID_PHASE", self.finish, 0)
 
     def test_open_requires_ready(self):
-        co = Coordinator(Store(temp_db(self)), prep=SchemaPrep("kmong", needs=("/title",)),
+        co = Coordinator(temp_store(self), prep=SchemaPrep("kmong", needs=("/title",)),
                          exec_port=self.rt, clock=TickClock())
         src = co.create_source(A, {"raw_text": "x"})
         v = co.create_registration(A, {"source_id": src["source_id"], "selector": "kmong"})
@@ -244,8 +243,8 @@ class Start(Base):
     def test_accepted_scope_is_immutable_snapshot(self):
         v = self.verified()
         self.co.start(A, self.rid, self.start_input(v))
-        with sqlite3.connect(self.path) as conn:
-            scope = json.loads(conn.execute("SELECT accepted_scope_json FROM jobs").fetchone()[0])
+        with self.store.connect() as conn:
+            scope = json.loads(conn.execute("SELECT accepted_scope_json FROM jobs").fetchone()["accepted_scope_json"])
         contract.validate("AcceptedScope", scope)
         self.assertEqual(scope["review_digest"], v["review"]["digest"])
         self.assertEqual(scope["scope"]["revision"], v["revision"])

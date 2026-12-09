@@ -22,7 +22,7 @@ from .ports import Clock, ExecutionPort, PreparationPort, SystemClock
 from .result import NEXT_NOT_REACHED, NEXT_UNKNOWN, ResultEvaluator, evaluate
 from .store import Store, tx
 from .store import atomic, repo
-from .store.coordinator_store import SqliteCoordinatorStore
+from .store.coordinator_store import PostgresCoordinatorStore
 
 REVIEW_NOTICE = "합성 시험 전용. 실행 후 수정·재개·취소 없음."
 
@@ -60,7 +60,7 @@ class Coordinator:
         self.result = result or ResultEvaluator()
         self.clock = clock or SystemClock()
         self.on_accepted = on_accepted  # dispatch hook, called after the accept transaction commits
-        self.coord_store = SqliteCoordinatorStore(store, self.clock, self._view)
+        self.coord_store = PostgresCoordinatorStore(store, self.clock, self._view)
         self._cursor_key = store.cursor_secret()
 
     # ---------- H1 ----------

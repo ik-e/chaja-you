@@ -1,16 +1,14 @@
 """Independent synthetic tests of the tentative I2 provider, without a real model."""
 import copy
 import dev
-import tempfile
 import unittest
-from pathlib import Path
 
 from contracts.interfaces import PortFailure
 from lesson_registration.app import contract
 from lesson_registration.app.coordinator import Coordinator
 from lesson_registration.app.errors import AppError
 from lesson_registration.app.knowledge import Knowledge
-from lesson_registration.app.store import Store
+from tests.pg_support import temporary_store
 from lesson_registration.preparation.provider import PreparationProvider
 
 
@@ -308,8 +306,8 @@ class PreparationTests(unittest.TestCase):
 
     def test_r03_nested_edit_reuses_parent_answer_and_preserves_other_packages(self):
         values = copy.deepcopy(dev.fixtures()["kmong"]["cases"]["I2"]["output"]["values"])
-        with tempfile.TemporaryDirectory() as temp:
-            co = Coordinator(Store(Path(temp) / "test.sqlite3"), prep=self.provider())
+        with temporary_store() as store:
+            co = Coordinator(store, prep=self.provider())
             source = co.create_source("test-owner", {"raw_text": "합성 입력"})
             view = co.create_registration("test-owner", {"source_id": source["source_id"], "selector": "kmong"})
             answers = [{"issue_id": issue["issue_id"], "value": values[issue["field"][1:]]}
@@ -363,8 +361,8 @@ class PreparationTests(unittest.TestCase):
 
     def test_r03_direct_title_and_fact_conflict_preserve_previous_revision(self):
         candidate = {"field": "/title", "value": "합성 기타 레슨", "quote": "합성 기타 레슨"}
-        with tempfile.TemporaryDirectory() as temp:
-            co = Coordinator(Store(Path(temp) / "test.sqlite3"), prep=self.provider([candidate]))
+        with temporary_store() as store:
+            co = Coordinator(store, prep=self.provider([candidate]))
             source = co.create_source("test-owner", {"raw_text": "제목은 합성 기타 레슨입니다."})
             view = co.create_registration("test-owner", {"source_id": source["source_id"], "selector": "kmong"})
             self.assertEqual(view["preparation"]["values"]["title"], "합성 기타 레슨")
@@ -402,8 +400,8 @@ class PreparationTests(unittest.TestCase):
         values = {"category": "midi_mock", "daw": ["logic"], "goals": ["hobby"],
                   "keyboard": "no", "ages": ["20s"], "genders": ["female"],
                   "format": ["individual"], "location_mode": ["studio"]}
-        with tempfile.TemporaryDirectory() as temp:
-            co = Coordinator(Store(Path(temp) / "test.sqlite3"), prep=self.provider())
+        with temporary_store() as store:
+            co = Coordinator(store, prep=self.provider())
             source = co.create_source("test-owner", {"raw_text": "합성 입력"})
             view = co.create_registration("test-owner", {"source_id": source["source_id"], "selector": "soomgo"})
             self.assertFalse(view["preparation"]["ready"])
@@ -418,8 +416,8 @@ class PreparationTests(unittest.TestCase):
 
     def test_r03_app_persists_model_failure_for_both_profiles(self):
         for platform in ("kmong", "soomgo"):
-            with self.subTest(platform=platform), tempfile.TemporaryDirectory() as temp:
-                co = Coordinator(Store(Path(temp) / "test.sqlite3"), prep=self.provider(fail=True))
+            with self.subTest(platform=platform), temporary_store() as store:
+                co = Coordinator(store, prep=self.provider(fail=True))
                 source = co.create_source("test-owner", {"raw_text": "합성 입력"})
                 view = co.create_registration("test-owner", {"source_id": source["source_id"], "selector": platform})
                 self.assertFalse(view["preparation"]["ready"])

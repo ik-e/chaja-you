@@ -17,10 +17,9 @@ from lesson_registration.app.errors import AppError
 from lesson_registration.app.gateway import StoreGateway
 from lesson_registration.app.knowledge import Knowledge
 from lesson_registration.app.result import ResultEvaluator
-from lesson_registration.app.store import Store
-from lesson_registration.app.store.coordinator_store import SqliteCoordinatorStore
+from lesson_registration.app.store.coordinator_store import PostgresCoordinatorStore
 
-from support import FakeRuntime, GatewayRuntime, SchemaPrep, TickClock, mock_image, temp_db
+from support import FakeRuntime, GatewayRuntime, SchemaPrep, TickClock, mock_image, temp_store
 
 A = "owner-a"
 
@@ -46,8 +45,8 @@ class ProtocolShapes(unittest.TestCase):
         self.assertConforms(ResultEvaluator(), I.ResultPort)
 
     def test_store_capabilities(self):
-        store = Store(temp_db(self))
-        self.assertConforms(SqliteCoordinatorStore(store, TickClock(), lambda r: r), I.CoordinatorStore)
+        store = temp_store(self)
+        self.assertConforms(PostgresCoordinatorStore(store, TickClock(), lambda r: r), I.CoordinatorStore)
         self.assertConforms(StoreGateway(store), I.GatewayStore)
 
     def test_test_providers_match_ports(self):
@@ -57,13 +56,13 @@ class ProtocolShapes(unittest.TestCase):
 
 class ProvidersInjection(unittest.TestCase):
     def setUp(self):
-        self.path = temp_db(self)
+        self.store = temp_store(self)
         self.rt = GatewayRuntime("kmong")
         self.prep = SchemaPrep("kmong")
         providers = Providers(registry=Knowledge(), preparation=self.prep, execution=self.rt,
                               result=ResultEvaluator())
-        self.co = Coordinator(Store(self.path), providers=providers, clock=TickClock())
-        self.rt.gateway = StoreGateway(Store(self.path), clock=TickClock(500))
+        self.co = Coordinator(self.store, providers=providers, clock=TickClock())
+        self.rt.gateway = StoreGateway(self.store, clock=TickClock(500))
         self.src = self.co.create_source(A, {"raw_text": "x", "new_assets": [
             {"part_name": "i", "rights_confirmed": True}]}, {"i": mock_image()})
 

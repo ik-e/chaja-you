@@ -37,8 +37,8 @@ class RuntimeSupport:
 
     def read_approved_asset(self, context, asset_id):
         # One read snapshot binds job, owner, immutable approval and asset bytes.
-        with self.store.connect() as conn:
-            conn.execute("BEGIN")
+        with self.store.connect() as conn, conn.transaction():
+            conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
             job = atomic.find_job(conn, context.registration_id)
             if job is None:
                 raise AppError("NOT_FOUND", "accepted job not found")

@@ -4,17 +4,15 @@ Only authorized, structurally valid PNG/JPEG bytes are stored and linked; the st
 digest equals the byte hash; every rejection leaves no rows behind.
 """
 
-import sqlite3
 import unittest
 import zlib
 
 from lesson_registration.app.coordinator import MAX_ASSET_BYTES, Coordinator
 from lesson_registration.app.errors import AppError
 from lesson_registration.app.ids import bytes_digest, inspect_image
-from lesson_registration.app.store import Store
 from lesson_registration.app.store import repo
 
-from support import TickClock, mock_image, temp_db
+from support import TickClock, mock_image, temp_store
 
 A, B = "owner-a", "owner-b"
 
@@ -63,8 +61,8 @@ class Inspect(unittest.TestCase):
 
 class Upload(unittest.TestCase):
     def setUp(self):
-        self.path = temp_db(self)
-        self.co = Coordinator(Store(self.path), clock=TickClock())
+        self.store = temp_store(self)
+        self.co = Coordinator(self.store, clock=TickClock())
 
     def upload(self, data, owner=A, rights=True, part="p", extra_input=None):
         body = {"raw_text": "x", "new_assets": [{"part_name": part, "rights_confirmed": rights}]}
@@ -72,8 +70,8 @@ class Upload(unittest.TestCase):
         return self.co.create_source(owner, body, {part: data})
 
     def rows(self):
-        with sqlite3.connect(self.path) as conn:
-            return tuple(conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
+        with self.store.connect() as conn:
+            return tuple(conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()["count"]
                          for t in ("sources", "assets", "source_assets"))
 
     def assertRejected(self, code, fn, *args, **kwargs):
@@ -89,7 +87,7 @@ class Upload(unittest.TestCase):
                 v = self.upload((data, mime))
                 ref = v["asset_refs"][0]
                 self.assertEqual((ref["mime"], ref["bytes"], ref["digest"]), (mime, len(data), bytes_digest(data)))
-                with Store(self.path).connect() as conn:
+                with self.store.connect() as conn:
                     stored = repo.get_asset_blob(conn, A, ref["asset_id"])
                 self.assertEqual(bytes_digest(stored), ref["digest"])
 

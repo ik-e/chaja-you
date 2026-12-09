@@ -1,4 +1,4 @@
-"""L6 lesson deletion over HTTP (R03 design 12/02). Real loopback HTTP, synthetic owner, temporary SQLite.
+"""L6 lesson deletion over HTTP (R03 design 12/02). Real loopback HTTP, synthetic owner, disposable PostgreSQL.
 
 Lesson routes answer with their own ``Problem`` shape; H1-H9 keep the common ``Error``. Not a real-product result.
 """
@@ -8,8 +8,7 @@ import uuid
 from lesson_registration.app.coordinator import Coordinator
 from lesson_registration.app.http import create_app
 from lesson_registration.app.lessons import LessonDrafts
-from lesson_registration.app.store import Store
-from support import FixedClock, GatewayRuntime, SchemaPrep, temp_db
+from support import FixedClock, GatewayRuntime, SchemaPrep, temp_store
 from test_s8_http import running
 
 CONTENT = {"packages": [{"total_price_krw": 200000, "minutes_per_session": 60}]}
@@ -17,11 +16,11 @@ CONTENT = {"packages": [{"total_price_krw": 200000, "minutes_per_session": 60}]}
 
 class LessonRetireHttpTests(unittest.TestCase):
     def setUp(self):
-        self.path = temp_db(self)
+        self.store = temp_store(self)
         self.clock = FixedClock()
         self.active = ["reg-1"]  # a submission is still waiting for its result
-        self.drafts = LessonDrafts(Store(self.path), self.clock, active_registrations=lambda owner, lesson: list(self.active))
-        self.co = Coordinator(Store(self.path), prep=SchemaPrep("kmong"), exec_port=GatewayRuntime("kmong"))
+        self.drafts = LessonDrafts(self.store, self.clock, active_registrations=lambda owner, lesson: list(self.active))
+        self.co = Coordinator(self.store, prep=SchemaPrep("kmong"), exec_port=GatewayRuntime("kmong"))
 
     def app(self):
         return create_app(self.co, dev_owner_header=True, lessons=self.drafts)

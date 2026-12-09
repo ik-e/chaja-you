@@ -5,15 +5,13 @@ target, approval, job and result; platform-local corrections stay local; a sourc
 change is a new Source version and never alters what an earlier registration used.
 """
 
-import sqlite3
 import unittest
 
 from lesson_registration.app.coordinator import Coordinator
 from lesson_registration.app.errors import AppError
 from lesson_registration.app.gateway import StoreGateway
-from lesson_registration.app.store import Store
 
-from support import GatewayRuntime, SchemaPrep, TickClock, mock_image, temp_db
+from support import GatewayRuntime, SchemaPrep, TickClock, mock_image, temp_store
 
 A = "owner-a"
 
@@ -39,12 +37,12 @@ class MultiRuntime:
 
 class OneSourceTwoPlatforms(unittest.TestCase):
     def setUp(self):
-        self.path = temp_db(self)
+        self.store = temp_store(self)
         self.rt = MultiRuntime()
-        gw = StoreGateway(Store(self.path), clock=TickClock(500))
+        gw = StoreGateway(self.store, clock=TickClock(500))
         for r in self.rt.by_platform.values():
             r.gateway = gw
-        self.co = Coordinator(Store(self.path), prep=MultiPrep(), exec_port=self.rt, clock=TickClock())
+        self.co = Coordinator(self.store, prep=MultiPrep(), exec_port=self.rt, clock=TickClock())
         self.src = self.co.create_source(A, {"raw_text": "공통 원본", "new_assets": [
             {"part_name": "img", "rights_confirmed": True}]}, {"img": mock_image()})
         self.k = self.co.create_registration(A, {"source_id": self.src["source_id"], "selector": "kmong"})
@@ -94,8 +92,8 @@ class OneSourceTwoPlatforms(unittest.TestCase):
         k = self.co.get_registration(A, self.k["registration_id"])
         s = self.co.get_registration(A, self.s["registration_id"])
         self.assertEqual((k["result"]["goal_verdict"], s["result"]["goal_verdict"]), ("confirmed", "unknown"))
-        with sqlite3.connect(self.path) as conn:
-            keys = [r[0] for r in conn.execute("SELECT effect_key FROM effects")]
+        with self.store.connect() as conn:
+            keys = [row["effect_key"] for row in conn.execute("SELECT effect_key FROM effects")]
         self.assertTrue(any('"kmong"' in key for key in keys) and any('"soomgo"' in key for key in keys))
 
     def test_unknown_on_one_platform_does_not_block_the_other(self):

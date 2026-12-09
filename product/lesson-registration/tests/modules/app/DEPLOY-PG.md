@@ -35,7 +35,7 @@ LR_DATABASE_URL=... python -m lesson_registration.app.pg_serve
 
 - `GET /healthz`: DB에 `SELECT 1`을 해 200 `ok` 또는 503 `unavailable`.
 - 한 프로세스가 API와 작업자 스레드를 함께 띄운다. 작업자는 수락된 업무를 실행·판정하는 유일한 호출자이고, 같은 목표를 두 번 실행하지 않는다(선점 기록). 서버를 여러 개 띄워도 같은 보장이 적용된다. 중단하면 작업자도 멈춘다.
-- 지원 경로: 레슨(A07·A09~A13·A15), 업무(W01·W02·W04·W05·W06), 인증(W03), 결과(A17·A18·A25), 종료(A26·A27·A30). 기존 H1-H9 경로(`/v1/sources`, `/v1/registrations`)는 이 서버에서 404이며 SQLite 코드를 쓰지 않는다. A16도 지원. 미구현: A01~A06·A14·A19~A24·A28·A29·A31~A35(구현 20/40).
+- 지원 경로: 레슨(A07·A09~A13·A15), 업무(W01·W02·W04·W05·W06), 인증(W03), 결과(A17·A18·A25), 종료(A26·A27·A30). 기존 H1-H9 경로(`/v1/sources`, `/v1/registrations`)는 이 서버에서 404다. H1–H9 시험은 호환 API용 PostgreSQL 진입점에서 실행한다. A16도 지원. 미구현: A01~A06·A14·A19~A24·A28·A29·A31~A35(구현 20/40).
 - 기본(`LR_PORTS=mock`)에서 정보 준비(R02)·원격 인증·실행(R05)·판정은 `app/mock_ports.py`의 결정적 MOCK이고, 이 구성은 독립 시험으로만 센다. 실제 모듈은 `build_services(dsn, registry=, preparer=, runtime=, executor=, evaluator=)`에 주입한다. 실행기는 요청의 `permit_check()`를 전송 직전에 호출해야 한다.
 
 ### 실제 모듈 연결 (`LR_PORTS=integration`)
@@ -66,7 +66,7 @@ LR_PORTS=integration LR_R05_PORTS=package.module:factory LR_DATABASE_URL=... pyt
 uv run --locked --python 3.12 --group app --with 'psycopg[binary]==3.2.10' --with jsonschema \
   python product/lesson-registration/tests/modules/app/postgres/run_all.py
 ```
-16개 모듈이 모두 통과한다. 기존 시험은 `uv run --locked --python 3.12 --group app --group verification python dev.py test r03-app`(기존 SQLite 코드 대상, 272건). 기존 시험 중 SQLite 동시 확정 시험 1건이 간헐적으로 실패하며 새 코드와 무관하다.
+16개 모듈이 모두 통과한다. 기존 시험은 `uv run --locked --python 3.12 --group app --group verification python dev.py test r03-app`(기존 H1–H9와 레슨 호환 API 대상). 테스트는 loopback 임시 PostgreSQL 클러스터와 개별 스키마를 만든다.
 `test_deploy`는 실제 서버 프로세스와 실제 소켓으로 레슨 입력부터 종료까지, 작업자 자동 실행, 서버 재시작 뒤 상태 유지, 설정 오류, 관리 도구를 확인한다.
 
 ## 5. R01 공통 환경 연결 시 확인할 것

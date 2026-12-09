@@ -1,9 +1,7 @@
 """Scoped asset checks and optional real Runtime/Coordinator integration."""
 import copy
-import tempfile
 import time
 import unittest
-from pathlib import Path
 
 import dev
 import support as s
@@ -47,14 +45,12 @@ class RealRuntime(unittest.TestCase):
     def setUp(self):
         from lesson_registration.app.coordinator import Coordinator
         from lesson_registration.app.gateway import StoreGateway
-        from lesson_registration.app.store import Store
+        from tests.pg_support import temp_store
         from lesson_registration.app.runtime_support import RuntimeSupport
         from lesson_registration.app.knowledge import Knowledge
         self.site = s.mock_kmong.MockKmong().start()
         self.addCleanup(self.site.stop)
-        self.temp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.temp.cleanup)
-        store = Store(Path(self.temp.name) / 'app.sqlite3')
+        store = temp_store(self)
         self.store = store
         self.host = BrowserHost()
         self.addCleanup(self.host.close)
@@ -106,7 +102,7 @@ class RealRuntime(unittest.TestCase):
         self.assertEqual(self.co.get_registration(owner, rid)['result']['goal_verdict'], 'confirmed')
         with self.store.connect() as connection:
             row = connection.execute('SELECT COUNT(*) AS total, SUM(consumed) AS used FROM dispatch_permits '
-                                     'WHERE registration_id=?', (rid,)).fetchone()
+                                     'WHERE registration_id=%s', (rid,)).fetchone()
         self.assertEqual((row['total'], row['used']), (7, 7))
 
     def test_lost_response_has_one_submission_and_no_redispatch(self):

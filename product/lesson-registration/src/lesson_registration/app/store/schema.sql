@@ -1,4 +1,4 @@
--- r03-app STORE schema (SQLite). Sources/assets are immutable: no UPDATE/DELETE paths exist.
+-- r03-app STORE schema (PostgreSQL compatibility routes). Sources/assets are immutable: no UPDATE/DELETE paths exist.
 CREATE TABLE IF NOT EXISTS dispatch_permits (
     token TEXT PRIMARY KEY,
     registration_id TEXT NOT NULL,
@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS assets (
     width            INTEGER NOT NULL,
     height           INTEGER NOT NULL,
     rights_confirmed INTEGER NOT NULL,
-    blob             BLOB NOT NULL,
+    blob             BYTEA NOT NULL,
     created_at       TEXT NOT NULL
 );
 

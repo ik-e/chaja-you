@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import json
 import pathlib
-import tempfile
 import threading
 import time
 from dataclasses import dataclass, field
 
 import dev
+from tests.pg_support import temp_store  # re-export for the package suites
 from contracts.canonical import canonical_bytes, json_digest
 from lesson_registration.app.gateway import binding_digest as store_binding_digest
 from lesson_registration.app.knowledge import Knowledge
@@ -243,12 +243,6 @@ def wait_until(pred, timeout=8.0, step=0.05):
             return True
         time.sleep(step)
     return False
-
-
-def temp_db(case) -> pathlib.Path:
-    d = tempfile.mkdtemp(prefix="r05-remote-")
-    case.addCleanup(lambda: __import__("shutil").rmtree(d, ignore_errors=True))
-    return pathlib.Path(d) / "app.sqlite3"
 
 
 class ReplayPrep:

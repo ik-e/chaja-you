@@ -41,9 +41,9 @@ class DispatchGateTests(Base):
 
         def invoke():
             self.assertFalse(fenced.is_set())
-            # A separate write succeeds: no SQLite transaction spans the callback.
-            with Store(self.path).connect() as conn, tx(conn):
-                conn.execute("UPDATE jobs SET updated_at=updated_at WHERE registration_id=?", (self.rid,))
+            # A separate write succeeds: no database transaction spans the callback.
+            with self.store.connect() as conn, tx(conn):
+                conn.execute("UPDATE jobs SET updated_at=updated_at WHERE registration_id=%s", (self.rid,))
             invoked.append(1)
             return "completed"
 
@@ -60,7 +60,7 @@ class DispatchGateTests(Base):
             stop.result(5)
         self.assertEqual(invoked, [1])
         self.assertEqual(self.job()["state"], "stopping")
-        other = StoreGateway(Store(self.path))
+        other = StoreGateway(Store(self.store.dsn, schema=self.store.schema))
         self.assertCode("PERMISSION_DENIED", other.dispatch, ctx, permit, op, lambda: invoked.append(2))
         self.assertEqual(invoked, [1])
 
@@ -79,7 +79,7 @@ class DispatchGateTests(Base):
     def test_gateway_fence_and_restart_consumption(self):
         g, ctx, op, permit = self.prepare()
         self.assertEqual(g.dispatch(ctx, permit, op, lambda: 42), 42)
-        other = StoreGateway(Store(self.path))
+        other = StoreGateway(Store(self.store.dsn, schema=self.store.schema))
         self.assertCode("PERMISSION_DENIED", other.dispatch, ctx, permit, op, lambda: 43)
         other.fence(self.rid, {"code": "RUNTIME_ERROR", "message": "stop"})
         self.assertEqual(self.job()["state"], 'stopping')

@@ -118,7 +118,7 @@ class ConfirmRejected(AppError):
 
 
 def _lifecycle(conn, lesson_id: str):
-    return conn.execute("SELECT * FROM lesson_lifecycle WHERE lesson_id=?", (lesson_id,)).fetchone()
+    return conn.execute("SELECT * FROM lesson_lifecycle WHERE lesson_id=%s", (lesson_id,)).fetchone()
 
 
 def _ensure_active(conn, lesson_id: str) -> None:
@@ -136,7 +136,7 @@ def _ensure_visible(conn, lesson_id: str) -> None:
 
 def _require_lesson(conn, owner: str, lesson_id: str) -> None:
     """A lesson exists for its owner only; any other caller gets the same answer as for a missing id."""
-    if conn.execute("SELECT 1 FROM lesson_drafts WHERE lesson_id=? AND owner_ref=?", (lesson_id, owner)).fetchone() is None:
+    if conn.execute("SELECT 1 FROM lesson_drafts WHERE lesson_id=%s AND owner_ref=%s", (lesson_id, owner)).fetchone() is None:
         raise AppError("NOT_FOUND", "lesson not found")
     row = _lifecycle(conn, lesson_id)
     if row is not None and row["state"] == "DELETED":
@@ -165,15 +165,15 @@ class LessonDrafts:
         self._registration_items = registration_items or (lambda owner, lesson_id: [])
         # (owner, lesson_id) -> registration ids that were accepted and have not ended yet
         self._active_registrations = active_registrations or (lambda owner, lesson_id: [])
-        with self.store.connect() as conn:
-            conn.executescript(LESSON_SCHEMA)
+        with self.store.connect() as conn, tx(conn):
+            conn.execute(LESSON_SCHEMA)
 
     def save_draft(self, owner: str, lesson_id: str, *, base_revision: int, draft_generation: int,
                    content: dict, save_token: str) -> dict:
         if not isinstance(save_token, str) or not 1 <= len(save_token) <= 64:
             raise AppError("INVALID_REQUEST", "save_token of 1 to 64 characters is required")  # old drafts stay readable
         with self.store.connect() as conn, tx(conn):
-            row = conn.execute("SELECT * FROM lesson_drafts WHERE lesson_id=?", (lesson_id,)).fetchone()
+            row = conn.execute("SELECT * FROM lesson_drafts WHERE lesson_id=%s", (lesson_id,)).fetchone()
             generation = draft_generation + 1
             if row is not None:
                 if row["owner_ref"] != owner:
@@ -186,8 +186,8 @@ class LessonDrafts:
                                        "current": row["draft_generation"]}], has_open_draft=bool(row["is_open"]))
                 edit_id = row["edit_id"] if row["is_open"] else new_id("edit")  # a closed draft starts a new edit
                 conn.execute(
-                    "UPDATE lesson_drafts SET base_revision=?, draft_generation=?, content_json=?, edit_id=?,"
-                    " save_token=?, is_open=1, updated_at=? WHERE lesson_id=?",
+                    "UPDATE lesson_drafts SET base_revision=%s, draft_generation=%s, content_json=%s, edit_id=%s,"
+                    " save_token=%s, is_open=1, updated_at=%s WHERE lesson_id=%s",
                     (base_revision, generation, _normalize(content), edit_id, save_token, self.clock.now(), lesson_id),
                 )
                 return {"lesson_id": lesson_id, "base_revision": base_revision, "draft_generation": generation,
@@ -195,7 +195,7 @@ class LessonDrafts:
             edit_id = new_id("edit")
             conn.execute(
                 "INSERT INTO lesson_drafts(lesson_id, owner_ref, base_revision, draft_generation, content_json,"
-                " edit_id, save_token, updated_at) VALUES (?,?,?,?,?,?,?,?)",
+                " edit_id, save_token, updated_at) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)",
                 (lesson_id, owner, base_revision, generation, _normalize(content),
                  edit_id, save_token, self.clock.now()),
             )
@@ -204,13 +204,13 @@ class LessonDrafts:
 
     def get_draft(self, owner: str, lesson_id: str) -> dict:
         with self.store.connect() as conn:
-            row = conn.execute("SELECT * FROM lesson_drafts WHERE lesson_id=?", (lesson_id,)).fetchone()
+            row = conn.execute("SELECT * FROM lesson_drafts WHERE lesson_id=%s", (lesson_id,)).fetchone()
             if row is None or row["owner_ref"] != owner:
                 raise AppError("NOT_FOUND", "lesson not found")
             _ensure_visible(conn, lesson_id)
             if row["is_open"]:
                 return _view(row)
-            latest = conn.execute("SELECT * FROM lesson_revisions WHERE lesson_id=?", (lesson_id,)).fetchone()
+            latest = conn.execute("SELECT * FROM lesson_revisions WHERE lesson_id=%s", (lesson_id,)).fetchone()
         return {"lesson_id": lesson_id, "base_revision": latest["revision"], "draft_generation": row["draft_generation"],
                 "content": json.loads(latest["content_json"]), "edit_id": None, "save_token": None}
 
@@ -247,7 +247,7 @@ class LessonDrafts:
         request_digest = digest({"kind": COMMIT_KIND, "lesson_id": lesson_id, "base_revision": base_revision,
                                  "draft_generation": draft_generation})
         with self.store.connect() as conn, tx(conn):
-            prior = conn.execute("SELECT * FROM commands WHERE owner_ref=? AND kind=? AND request_key=?",
+            prior = conn.execute("SELECT * FROM commands WHERE owner_ref=%s AND kind=%s AND request_key=%s",
                                  (owner, COMMIT_KIND, request_key)).fetchone()
             if prior is not None:
                 if prior["state"] == "expired" or (prior["expires_at"] and now >= prior["expires_at"]):
@@ -259,18 +259,18 @@ class LessonDrafts:
                 if now < prior["lease_until"]:
                     return {"outcome": "pending", "command_id": prior["command_id"]}
                 _ensure_active(conn, lesson_id)
-                conn.execute("UPDATE commands SET lease_until=? WHERE command_id=? AND state='reserved'",
+                conn.execute("UPDATE commands SET lease_until=%s WHERE command_id=%s AND state='reserved'",
                              (_after_seconds(now, RESERVATION_LEASE_SECONDS), prior["command_id"]))  # take over
                 command_id = prior["command_id"]
             else:
-                if conn.execute("SELECT 1 FROM lesson_drafts WHERE lesson_id=? AND owner_ref=?",
+                if conn.execute("SELECT 1 FROM lesson_drafts WHERE lesson_id=%s AND owner_ref=%s",
                                 (lesson_id, owner)).fetchone() is None:
                     raise AppError("NOT_FOUND", "lesson not found")  # nothing is reserved for an impossible request
                 _ensure_active(conn, lesson_id)
                 command_id = new_id("command")
                 conn.execute(
                     "INSERT INTO commands(command_id, owner_ref, kind, request_key, request_digest, state,"
-                    " created_at, lease_until) VALUES (?,?,?,?,?,?,?,?)",
+                    " created_at, lease_until) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)",
                     (command_id, owner, COMMIT_KIND, request_key, request_digest, "reserved", now,
                      _after_seconds(now, RESERVATION_LEASE_SECONDS)))
         return {"outcome": "reserved", "command_id": command_id, "owner": owner, "lesson_id": lesson_id,
@@ -287,7 +287,7 @@ class LessonDrafts:
     def _release(self, command_id: str) -> None:
         try:
             with self.store.connect() as conn, tx(conn):
-                conn.execute("DELETE FROM commands WHERE command_id=? AND state='reserved'", (command_id,))
+                conn.execute("DELETE FROM commands WHERE command_id=%s AND state='reserved'", (command_id,))
         except Exception:
             pass
 
@@ -296,18 +296,18 @@ class LessonDrafts:
         base_revision, draft_generation = reservation["base_revision"], reservation["draft_generation"]
         now = self.clock.now()
         with self.store.connect() as conn, tx(conn):
-            command = conn.execute("SELECT * FROM commands WHERE command_id=?",
+            command = conn.execute("SELECT * FROM commands WHERE command_id=%s",
                                    (reservation["command_id"],)).fetchone()
             if command is None:
                 raise AppError("INVALID_PHASE", "reservation was released")
             if command["state"] == "committed":
                 return json.loads(command["receipt_json"]), False  # another holder already committed it
-            draft = conn.execute("SELECT * FROM lesson_drafts WHERE lesson_id=? AND owner_ref=?",
+            draft = conn.execute("SELECT * FROM lesson_drafts WHERE lesson_id=%s AND owner_ref=%s",
                                  (lesson_id, owner)).fetchone()
             if draft is None:
                 raise AppError("NOT_FOUND", "lesson not found")
             _ensure_active(conn, lesson_id)
-            latest = conn.execute("SELECT * FROM lesson_revisions WHERE lesson_id=?", (lesson_id,)).fetchone()
+            latest = conn.execute("SELECT * FROM lesson_revisions WHERE lesson_id=%s", (lesson_id,)).fetchone()
             current_revision = latest["revision"] if latest else 0
             conflicts = []
             if base_revision != current_revision:
@@ -324,21 +324,21 @@ class LessonDrafts:
             revision = base_revision + 1
             conn.execute(
                 "INSERT INTO lesson_revisions(lesson_id, owner_ref, revision, content_json, confirmed_at)"
-                " VALUES (?,?,?,?,?) ON CONFLICT(lesson_id) DO UPDATE SET revision=excluded.revision,"
+                " VALUES (%s,%s,%s,%s,%s) ON CONFLICT(lesson_id) DO UPDATE SET revision=excluded.revision,"
                 " content_json=excluded.content_json, confirmed_at=excluded.confirmed_at",
                 (lesson_id, owner, revision, draft["content_json"], now))
-            conn.execute("UPDATE lesson_drafts SET is_open=0, updated_at=? WHERE lesson_id=?", (now, lesson_id))
+            conn.execute("UPDATE lesson_drafts SET is_open=0, updated_at=%s WHERE lesson_id=%s", (now, lesson_id))
             receipt = {"command_id": reservation["command_id"], "state": "committed", "lesson_id": lesson_id,
                        "revision": revision, "confirmed_at": now}
             conn.execute(
-                "UPDATE commands SET state='committed', receipt_json=?, confirmed_at=?, expires_at=?, lease_until=NULL"
-                " WHERE command_id=? AND state='reserved'",
+                "UPDATE commands SET state='committed', receipt_json=%s, confirmed_at=%s, expires_at=%s, lease_until=NULL"
+                " WHERE command_id=%s AND state='reserved'",
                 (json.dumps(receipt), now, _expires_at(now), reservation["command_id"]))
         return receipt, True
 
     def get_lesson(self, owner: str, lesson_id: str) -> dict:
         with self.store.connect() as conn:
-            row = conn.execute("SELECT * FROM lesson_revisions WHERE lesson_id=? AND owner_ref=?",
+            row = conn.execute("SELECT * FROM lesson_revisions WHERE lesson_id=%s AND owner_ref=%s",
                                (lesson_id, owner)).fetchone()
             if row is not None:
                 _ensure_visible(conn, lesson_id)
@@ -349,7 +349,7 @@ class LessonDrafts:
     def command_result(self, owner: str, kind: str, request_key: str) -> dict:
         """Stored result of a command by key. Read only: no re-execution and no write."""
         with self.store.connect() as conn:
-            row = conn.execute("SELECT * FROM commands WHERE owner_ref=? AND kind=? AND request_key=?",
+            row = conn.execute("SELECT * FROM commands WHERE owner_ref=%s AND kind=%s AND request_key=%s",
                                (owner, kind, request_key)).fetchone()
         if row is None:
             raise AppError("NOT_FOUND", "command not found")  # not proof that nothing was committed
@@ -363,7 +363,7 @@ class LessonDrafts:
         """Cleanup: drop receipts that are past expiry but keep the minimal used-key record."""
         with self.store.connect() as conn, tx(conn):
             return conn.execute(
-                "UPDATE commands SET state='expired', receipt_json=NULL WHERE state='committed' AND expires_at<=?",
+                "UPDATE commands SET state='expired', receipt_json=NULL WHERE state='committed' AND expires_at<=%s",
                 (self.clock.now(),)).rowcount
 
     def record_applied(self, owner: str, lesson_id: str, *, platform: str, object_kind: str, registration_id: str,
@@ -378,15 +378,15 @@ class LessonDrafts:
         now = self.clock.now()
         with self.store.connect() as conn, tx(conn):
             _require_lesson(conn, owner, lesson_id)
-            row = conn.execute("SELECT * FROM lesson_applied WHERE lesson_id=? AND platform=? AND object_kind=?"
-                               " AND target_id=?", (lesson_id, platform, object_kind, target_id)).fetchone()
+            row = conn.execute("SELECT * FROM lesson_applied WHERE lesson_id=%s AND platform=%s AND object_kind=%s"
+                               " AND target_id=%s", (lesson_id, platform, object_kind, target_id)).fetchone()
             if row is not None and row["account_ref"] != account_ref:
                 raise AppError("ACCOUNT_MISMATCH", "the product is bound to another verified account")
             if row is None:
                 values, revision = dict(confirmed_values), lesson_revision
                 conn.execute(
                     "INSERT INTO lesson_applied(lesson_id, owner_ref, platform, object_kind, target_id, account_ref,"
-                    " registration_id, lesson_revision, values_json, confirmed_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                    " registration_id, lesson_revision, values_json, confirmed_at) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
                     (lesson_id, owner, platform, object_kind, target_id, account_ref, registration_id, revision,
                      _normalize(values), now))
             else:
@@ -395,8 +395,8 @@ class LessonDrafts:
                 # confirmation must not claim that older, unconfirmed values belong to the newer revision
                 revision = lesson_revision if complete else row["lesson_revision"]
                 conn.execute(
-                    "UPDATE lesson_applied SET registration_id=?, lesson_revision=?, values_json=?, confirmed_at=?"
-                    " WHERE lesson_id=? AND platform=? AND object_kind=? AND target_id=?",
+                    "UPDATE lesson_applied SET registration_id=%s, lesson_revision=%s, values_json=%s, confirmed_at=%s"
+                    " WHERE lesson_id=%s AND platform=%s AND object_kind=%s AND target_id=%s",
                     (registration_id, revision, _normalize(values), now, lesson_id, platform, object_kind, target_id))
         return {"platform": platform, "object_kind": object_kind, "target_id": target_id, "account_ref": account_ref,
                 "registration_id": registration_id, "lesson_revision": revision, "values": values,
@@ -405,7 +405,7 @@ class LessonDrafts:
     def get_applied(self, owner: str, lesson_id: str) -> list[dict]:
         with self.store.connect() as conn:
             _require_lesson(conn, owner, lesson_id)
-            rows = conn.execute("SELECT * FROM lesson_applied WHERE lesson_id=? AND owner_ref=?"
+            rows = conn.execute("SELECT * FROM lesson_applied WHERE lesson_id=%s AND owner_ref=%s"
                                 " ORDER BY platform, object_kind, target_id", (lesson_id, owner)).fetchall()
         return [{"platform": r["platform"], "object_kind": r["object_kind"], "target_id": r["target_id"],
                  "account_ref": r["account_ref"], "registration_id": r["registration_id"],
@@ -420,12 +420,12 @@ class LessonDrafts:
             return self._impact(conn, owner, lesson_id)
 
     def _impact(self, conn, owner: str, lesson_id: str) -> dict:
-        draft = conn.execute("SELECT * FROM lesson_drafts WHERE lesson_id=?", (lesson_id,)).fetchone()
-        latest = conn.execute("SELECT revision FROM lesson_revisions WHERE lesson_id=?", (lesson_id,)).fetchone()
+        draft = conn.execute("SELECT * FROM lesson_drafts WHERE lesson_id=%s", (lesson_id,)).fetchone()
+        latest = conn.execute("SELECT revision FROM lesson_revisions WHERE lesson_id=%s", (lesson_id,)).fetchone()
         refs = [{"kind": "active_registration", "ref": ref} for ref in self._active_registrations(owner, lesson_id)]
         if draft["is_open"]:
             refs.append({"kind": "open_draft", "ref": draft["edit_id"]})
-        for row in conn.execute("SELECT * FROM lesson_applied WHERE lesson_id=?"
+        for row in conn.execute("SELECT * FROM lesson_applied WHERE lesson_id=%s"
                                 " ORDER BY platform, object_kind, target_id", (lesson_id,)):
             refs.append({"kind": "external_post", "ref": f"{row['platform']}:{row['object_kind']}:{row['target_id']}"})
         state = {"revision": latest["revision"] if latest else 0, "generation": draft["draft_generation"],
@@ -437,7 +437,7 @@ class LessonDrafts:
         request_digest = digest({"kind": RETIRE_KIND, "lesson_id": lesson_id, "base_revision": base_revision,
                                  "impact_ref": impact_ref})
         with self.store.connect() as conn, tx(conn):
-            prior = conn.execute("SELECT * FROM commands WHERE owner_ref=? AND kind=? AND request_key=?",
+            prior = conn.execute("SELECT * FROM commands WHERE owner_ref=%s AND kind=%s AND request_key=%s",
                                  (owner, RETIRE_KIND, request_key)).fetchone()
             if prior is not None:
                 if prior["state"] == "expired" or (prior["expires_at"] and now >= prior["expires_at"]):
@@ -447,23 +447,23 @@ class LessonDrafts:
                 return json.loads(prior["receipt_json"])
             _require_lesson(conn, owner, lesson_id)
             _ensure_active(conn, lesson_id)
-            latest = conn.execute("SELECT revision FROM lesson_revisions WHERE lesson_id=?", (lesson_id,)).fetchone()
+            latest = conn.execute("SELECT revision FROM lesson_revisions WHERE lesson_id=%s", (lesson_id,)).fetchone()
             current_revision = latest["revision"] if latest else 0
             if base_revision != current_revision:
                 raise StaleDraft([{"field": "base_revision", "expected": base_revision, "current": current_revision}],
-                                 has_open_draft=bool(conn.execute("SELECT is_open FROM lesson_drafts WHERE lesson_id=?",
+                                 has_open_draft=bool(conn.execute("SELECT is_open FROM lesson_drafts WHERE lesson_id=%s",
                                                                   (lesson_id,)).fetchone()["is_open"]))
             impact = self._impact(conn, owner, lesson_id)
             if impact["impact_ref"] != impact_ref:
                 raise AppError("APPROVAL_INVALID", "the deletion impact changed; review it again")
             conn.execute("INSERT INTO lesson_lifecycle(lesson_id, owner_ref, state, retire_requested_at)"
-                         " VALUES (?,?,?,?)", (lesson_id, owner, "DELETING", now))
-            conn.execute("UPDATE lesson_drafts SET is_open=0, updated_at=? WHERE lesson_id=?", (now, lesson_id))
+                         " VALUES (%s,%s,%s,%s)", (lesson_id, owner, "DELETING", now))
+            conn.execute("UPDATE lesson_drafts SET is_open=0, updated_at=%s WHERE lesson_id=%s", (now, lesson_id))
             command_id = new_id("command")
             receipt = {"command_id": command_id, "lesson_id": lesson_id, "state": "retired"}
             conn.execute(
                 "INSERT INTO commands(command_id, owner_ref, kind, request_key, request_digest, state, receipt_json,"
-                " created_at, confirmed_at, expires_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                " created_at, confirmed_at, expires_at) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
                 (command_id, owner, RETIRE_KIND, request_key, request_digest, "committed", json.dumps(receipt), now,
                  now, _expires_at(now)))
         return receipt
@@ -483,7 +483,7 @@ class LessonDrafts:
             if self._active_registrations(owner, lesson_id):
                 return False
             if row["retention_started_at"] is None:
-                conn.execute("UPDATE lesson_lifecycle SET retention_started_at=? WHERE lesson_id=?", (now, lesson_id))
+                conn.execute("UPDATE lesson_lifecycle SET retention_started_at=%s WHERE lesson_id=%s", (now, lesson_id))
             return True
 
     def purge_retired(self) -> int:
@@ -497,13 +497,13 @@ class LessonDrafts:
             due = conn.execute("SELECT lesson_id FROM lesson_lifecycle WHERE state='DELETING'"
                                " AND retention_started_at IS NOT NULL").fetchall()
             for row in due:
-                started = conn.execute("SELECT retention_started_at FROM lesson_lifecycle WHERE lesson_id=?",
+                started = conn.execute("SELECT retention_started_at FROM lesson_lifecycle WHERE lesson_id=%s",
                                        (row["lesson_id"],)).fetchone()["retention_started_at"]
                 if now < _expires_at(started):
                     continue
                 for table in ("lesson_drafts", "lesson_revisions", "lesson_applied"):
-                    conn.execute(f"DELETE FROM {table} WHERE lesson_id=?", (row["lesson_id"],))
-                conn.execute("UPDATE lesson_lifecycle SET state='DELETED', deleted_at=? WHERE lesson_id=?",
+                    conn.execute(f"DELETE FROM {table} WHERE lesson_id=%s", (row["lesson_id"],))
+                conn.execute("UPDATE lesson_lifecycle SET state='DELETED', deleted_at=%s WHERE lesson_id=%s",
                              (now, row["lesson_id"]))
                 purged += 1
         return purged
@@ -513,7 +513,7 @@ class LessonDrafts:
         are never counted as running, terminal or judged. An empty or all-unaccepted bundle is not finished."""
         with self.store.connect() as conn:
             _require_lesson(conn, owner, lesson_id)  # visible while DELETING: results stay checkable
-            latest = conn.execute("SELECT revision FROM lesson_revisions WHERE lesson_id=?", (lesson_id,)).fetchone()
+            latest = conn.execute("SELECT revision FROM lesson_revisions WHERE lesson_id=%s", (lesson_id,)).fetchone()
         items = self._registration_items(owner, lesson_id)
         counts = {"confirmed": 0, "unknown": 0, "not_reached": 0, "failed": 0}
         accepted = running = terminal = 0

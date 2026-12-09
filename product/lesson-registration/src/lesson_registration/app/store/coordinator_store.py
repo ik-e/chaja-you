@@ -1,4 +1,4 @@
-"""contracts.interfaces.CoordinatorStore over SQLite: S-ACCEPT, S-FENCE, finalize.
+"""contracts.interfaces.CoordinatorStore over PostgreSQL: S-ACCEPT, S-FENCE, finalize.
 
 ``accept`` re-checks every guard against the freshly locked registration row, so a
 change between the coordinator's pre-checks and the write can never be accepted.
@@ -21,7 +21,7 @@ def request_digest(registration_id: str, start: dict) -> str:
     return digest({"path_id": registration_id, **start})
 
 
-class SqliteCoordinatorStore:
+class PostgresCoordinatorStore:
     def __init__(self, store: Store, clock: Clock, view: Callable[[dict], dict]) -> None:
         self.store = store
         self.clock = clock
@@ -76,7 +76,7 @@ class SqliteCoordinatorStore:
 
     # CoordinatorStore.fence
     def fence(self, registration_id: str, error: dict) -> None:
-        with execution_gate(self.store.path, registration_id), self.store.connect() as conn, tx(conn):
+        with execution_gate(self.store.execution_scope, registration_id), self.store.connect() as conn, tx(conn):
             try:
                 atomic.fence_existing(conn, registration_id, self.clock.now())
             except atomic.StoreRejected as exc:
@@ -84,7 +84,7 @@ class SqliteCoordinatorStore:
 
     # CoordinatorStore.finalize -> "done" | "stopped"; a terminal state is returned unchanged, never reopened.
     def finalize(self, registration_id: str, result: dict) -> str:
-        with execution_gate(self.store.path, registration_id), self.store.connect() as conn, tx(conn):
+        with execution_gate(self.store.execution_scope, registration_id), self.store.connect() as conn, tx(conn):
             job = atomic.find_job(conn, registration_id)
             if job is None:
                 raise AppError("NOT_FOUND", "no accepted job")

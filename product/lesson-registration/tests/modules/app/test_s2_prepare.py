@@ -4,7 +4,6 @@ REQ-01 (missing questions, no invented values), REQ-02 (supported registry only)
 REQ-03 (Preparation stored as returned, issues exposed), REQ-10 (owner isolation).
 """
 
-import sqlite3
 import unittest
 
 from lesson_registration.app import contract
@@ -12,9 +11,8 @@ from lesson_registration.app.coordinator import Coordinator
 from lesson_registration.app.errors import AppError
 from lesson_registration.app.ids import digest
 from lesson_registration.app.knowledge import Knowledge
-from lesson_registration.app.store import Store
 
-from support import PLATFORMS, SchemaPrep, TickClock, replay_cases, temp_db
+from support import PLATFORMS, SchemaPrep, TickClock, replay_cases, temp_store
 
 A, B = "owner-a", "owner-b"
 
@@ -64,9 +62,9 @@ class Base(unittest.TestCase):
     needs: tuple = ()
 
     def setUp(self):
-        self.path = temp_db(self)
+        self.store = temp_store(self)
         self.prep = SchemaPrep(self.platform, needs=self.needs)
-        self.co = Coordinator(Store(self.path), prep=self.prep, clock=TickClock())
+        self.co = Coordinator(self.store, prep=self.prep, clock=TickClock())
         self.src = self.co.create_source(A, {"raw_text": "합성 원본"})
 
     def register(self, owner=A, selector=None):
@@ -83,7 +81,7 @@ class Base(unittest.TestCase):
 class CreateRegistration(Base):
     def test_supported_both_platforms(self):
         for platform in PLATFORMS:
-            co = Coordinator(Store(temp_db(self)), prep=SchemaPrep(platform), clock=TickClock())
+            co = Coordinator(temp_store(self), prep=SchemaPrep(platform), clock=TickClock())
             src = co.create_source(A, {"raw_text": "x"})
             v = co.create_registration(A, {"source_id": src["source_id"], "selector": platform})
             contract.validate("RegistrationView", v)
@@ -120,8 +118,8 @@ class CreateRegistration(Base):
     def test_invalid_prep_output_is_runtime_error(self):
         self.prep.override = {"ready": True}
         self.assertCode("RUNTIME_ERROR", self.register)
-        with sqlite3.connect(self.path) as conn:
-            self.assertEqual(conn.execute("SELECT COUNT(*) FROM registrations").fetchone()[0], 0)
+        with self.store.connect() as conn:
+            self.assertEqual(conn.execute("SELECT COUNT(*) FROM registrations").fetchone()["count"], 0)
 
     def test_ready_forced_false_when_blocking_issue(self):
         out = replay_cases("kmong")["I2-missing"]["output"]
@@ -129,7 +127,7 @@ class CreateRegistration(Base):
         self.assertFalse(self.register()["preparation"]["ready"])
 
     def test_no_prep_module_is_not_ready(self):
-        co = Coordinator(Store(temp_db(self)), clock=TickClock())
+        co = Coordinator(temp_store(self), clock=TickClock())
         src = co.create_source(A, {"raw_text": "x"})
         v = co.create_registration(A, {"source_id": src["source_id"], "selector": "kmong"})
         self.assertFalse(v["preparation"]["ready"])
@@ -263,25 +261,25 @@ class EditRegistration(Base):
 
     def test_auth_in_progress_blocks_edit(self):
         v = self.register()
-        with sqlite3.connect(self.path) as conn:
-            conn.execute("UPDATE registrations SET auth_json=? WHERE registration_id=?",
+        with self.store.connect() as conn:
+            conn.execute("UPDATE registrations SET auth_json=%s WHERE registration_id=%s",
                          ('{"generation": 1, "state": "human"}', v["registration_id"]))
         self.assertCode("INVALID_PHASE", self.co.edit_registration, A, v["registration_id"], {
             "expected_revision": 1, "corrections": [{"field": "/process", "value": "x"}]})
 
     def test_started_registration_blocks_edit(self):
         v = self.register()
-        with sqlite3.connect(self.path) as conn:
-            conn.execute("UPDATE registrations SET job_state='active' WHERE registration_id=?",
+        with self.store.connect() as conn:
+            conn.execute("UPDATE registrations SET job_state='active' WHERE registration_id=%s",
                          (v["registration_id"],))
         self.assertCode("INVALID_PHASE", self.co.edit_registration, A, v["registration_id"], {
             "expected_revision": 1, "corrections": [{"field": "/process", "value": "x"}]})
 
     def test_profile_drift_is_profile_changed(self):
         v = self.register()
-        with sqlite3.connect(self.path) as conn:
-            row = conn.execute("SELECT profile_json FROM registrations").fetchone()[0]
-            conn.execute("UPDATE registrations SET profile_json=?", (row.replace(v["profile_ref"]["digest"], "b" * 64),))
+        with self.store.connect() as conn:
+            row = conn.execute("SELECT profile_json FROM registrations").fetchone()["profile_json"]
+            conn.execute("UPDATE registrations SET profile_json=%s", (row.replace(v["profile_ref"]["digest"], "b" * 64),))
         self.assertCode("PROFILE_CHANGED", self.co.edit_registration, A, v["registration_id"], {
             "expected_revision": 1, "corrections": [{"field": "/process", "value": "x"}]})
 

@@ -2,7 +2,6 @@
 real browser on the neutral mock. Same verified connection is handed to the worker; STORE
 admission precedes every browser action; lost response stays unknown and is never resent."""
 import json
-import sqlite3
 import unittest
 import threading
 from concurrent.futures import ThreadPoolExecutor
@@ -12,7 +11,6 @@ import support as s
 from contracts.interfaces import PortFailure
 from lesson_registration.app.coordinator import Coordinator
 from lesson_registration.app.gateway import StoreGateway
-from lesson_registration.app.store import Store
 from lesson_registration.remote import BoundGateway, RemoteRuntime
 from lesson_registration.remote.browser import BrowserHost
 
@@ -31,12 +29,12 @@ class Flow(unittest.TestCase):
     def setUp(self):
         self.site = s.NeutralSite().start()
         self.addCleanup(self.site.stop)
-        self.path = s.temp_db(self)
-        self.gateway = StoreGateway(Store(self.path))
+        self.store = s.temp_store(self)
+        self.gateway = StoreGateway(self.store)
         self.driver = s.NeutralDriver({})
         self.rt = RemoteRuntime([s.binding(self.site, self.driver)], self.gateway, host=self.host)
         self.addCleanup(self.rt.close)
-        self.co = Coordinator(Store(self.path), prep=s.ReplayPrep(), exec_port=self.rt)
+        self.co = Coordinator(self.store, prep=s.ReplayPrep(), exec_port=self.rt)
 
     # --- H1..H7 with a human signing in through the viewer between open and finish ---
     def accept(self, account="acct-a"):
@@ -61,13 +59,13 @@ class Flow(unittest.TestCase):
         return rid
 
     def effects(self, rid):
-        with sqlite3.connect(self.path) as conn:
-            return dict(conn.execute("SELECT step_id, status FROM effects WHERE registration_id=?", (rid,)).fetchall())
+        with self.store.connect() as conn:
+            return {row["step_id"]: row["status"] for row in conn.execute(
+                "SELECT step_id, status FROM effects WHERE registration_id=%s", (rid,))}
 
     def job(self, rid):
-        with sqlite3.connect(self.path) as conn:
-            conn.row_factory = sqlite3.Row
-            return dict(conn.execute("SELECT * FROM jobs WHERE registration_id=?", (rid,)).fetchone())
+        with self.store.connect() as conn:
+            return dict(conn.execute("SELECT * FROM jobs WHERE registration_id=%s", (rid,)).fetchone())
 
     def result(self, rid):
         return self.co.get_registration(OWNER, rid)

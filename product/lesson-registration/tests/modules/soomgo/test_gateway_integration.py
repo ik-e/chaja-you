@@ -13,17 +13,15 @@ if str(APP_MODULES_PATH) not in sys.path:
 from lesson_registration.app import contract
 from lesson_registration.app.coordinator import Coordinator
 from lesson_registration.app.gateway import StoreGateway
-from lesson_registration.app.store import Store
 from lesson_registration.platforms.soomgo import SoomgoAdapter, SoomgoGatewayRunner
-from support import FakeRuntime, SchemaPrep, TickClock, mock_image, temp_db
+from support import FakeRuntime, SchemaPrep, TickClock, mock_image, temp_store
 
 OWNER = "instructor-soomgo"
 
 
 class TestSoomgoGatewayIntegration(unittest.TestCase):
     def setUp(self):
-        self.path = temp_db(self)
-        self.store = Store(self.path)
+        self.store = temp_store(self)
         self.rt = FakeRuntime("soomgo")
         self.clock = TickClock()
         self.co = Coordinator(self.store, prep=SchemaPrep("soomgo"), exec_port=self.rt, clock=self.clock)
@@ -31,7 +29,7 @@ class TestSoomgoGatewayIntegration(unittest.TestCase):
         self.runner = SoomgoGatewayRunner()
 
     def _setup_active_registration(self) -> str:
-        """Sets up an accepted registration in SQLite store via Coordinator."""
+        """Sets up an accepted registration in PostgreSQL store via Coordinator."""
         src = self.co.create_source(
             OWNER,
             {"raw_text": "숨고 MIDI 레슨 원본", "new_assets": [{"part_name": "img", "rights_confirmed": True}]},

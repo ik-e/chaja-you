@@ -98,7 +98,7 @@ class StoreGateway:
             self._run(atomic.admit, conn, context.registration_id, context.lease, operation,
                               self._binding(scope, step), step["effect_class"], self.clock.now())
             token = new_id("permit")
-            conn.execute("INSERT INTO dispatch_permits(token, registration_id, lease, operation_json) VALUES (?,?,?,?)",
+            conn.execute("INSERT INTO dispatch_permits(token, registration_id, lease, operation_json) VALUES (%s,%s,%s,%s)",
                          (token, context.registration_id, context.lease, json.dumps(operation, sort_keys=True)))
         return Permit(context.registration_id, operation["step_id"], token)
 
@@ -110,7 +110,7 @@ class StoreGateway:
         """
         with self.store.connect() as conn, tx(conn):
             job = atomic.find_job(conn, context.registration_id)
-            row = conn.execute("SELECT * FROM dispatch_permits WHERE token=?", (permit.token,)).fetchone()
+            row = conn.execute("SELECT * FROM dispatch_permits WHERE token=%s", (permit.token,)).fetchone()
             if (job is None or job["state"] != "active" or job["worker_lease"] != context.lease
                     or row is None or row["consumed"] or row["lease"] != context.lease
                     or row["registration_id"] != context.registration_id
@@ -118,17 +118,17 @@ class StoreGateway:
                     or permit.step_id != operation.get("step_id")
                     or json.loads(row["operation_json"]) != operation):
                 raise AppError("PERMISSION_DENIED", "invalid, consumed or fenced permit")
-            conn.execute("UPDATE dispatch_permits SET consumed=1 WHERE token=?", (permit.token,))
+            conn.execute("UPDATE dispatch_permits SET consumed=1 WHERE token=%s", (permit.token,))
 
     # S-OBSERVE (goal readback evidence is passed here too, with its read-step observation)
     def dispatch(self, context: WorkerContext, permit: Permit, operation: dict, invoke):
         """Consume and synchronously invoke once, serialized with every app fence.
 
         R05 passes a zero-argument callback that completes driver I/O, not a task
-        enqueue. No SQLite transaction is held during invoke. A started operation
+        enqueue. No PostgreSQL transaction is held during invoke. A started operation
         may finish before a waiting fence; it is never cancelled or retried here.
         """
-        with execution_gate(self.store.path, context.registration_id):
+        with execution_gate(self.store.execution_scope, context.registration_id):
             self.consume(context, permit, operation)
             try:
                 return invoke()
@@ -149,7 +149,7 @@ class StoreGateway:
     # S-FENCE requested by the runtime: stops future effects; CO commits the terminal result.
     def fence(self, registration_id: str, error: dict) -> None:
         contract.validate("Error", error)
-        with execution_gate(self.store.path, registration_id), self.store.connect() as conn, tx(conn):
+        with execution_gate(self.store.execution_scope, registration_id), self.store.connect() as conn, tx(conn):
             self._run(atomic.fence_existing, conn, registration_id, self.clock.now())
 
     def _scope_profile(self, registration_id: str) -> tuple[dict, dict]:

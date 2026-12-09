@@ -1,14 +1,13 @@
 """L5 lesson retirement (R03 design 12/02, accepted R02 agenda 2): DELETING blocks new work, results stay checkable.
 
-Service/Store layer, synthetic data, temporary SQLite. Not a real-product acceptance result.
+Service/Store layer, synthetic data, disposable PostgreSQL. Not a real-product acceptance result.
 """
 import unittest
 import uuid
 
 from lesson_registration.app.errors import AppError
 from lesson_registration.app.lessons import LessonDrafts, ReceiptExpired
-from lesson_registration.app.store import Store
-from support import FixedClock, temp_db
+from support import FixedClock, temp_store
 
 OWNER = "owner-a"
 TARGET = dict(platform="kmong", object_kind="service_listing", registration_id="reg-1",
@@ -17,10 +16,10 @@ TARGET = dict(platform="kmong", object_kind="service_listing", registration_id="
 
 class LessonRetireTests(unittest.TestCase):
     def setUp(self):
-        self.path = temp_db(self)
+        self.store = temp_store(self)
         self.clock = FixedClock()
         self.active = []  # registration ids the app reports as accepted and not yet ended
-        self.drafts = LessonDrafts(Store(self.path), self.clock, active_registrations=lambda owner, lesson: list(self.active))
+        self.drafts = LessonDrafts(self.store, self.clock, active_registrations=lambda owner, lesson: list(self.active))
 
     def lesson_with_pending_submission(self):
         """Confirmed r1, an open draft being edited, and a Kmong submission whose result is still unknown."""
@@ -113,7 +112,7 @@ class LessonRetireTests(unittest.TestCase):
             self.drafts.commit_confirm(held)
         self.assertEqual(caught.exception.code, "INVALID_PHASE")
         with self.drafts.store.connect() as conn:
-            revision = conn.execute("SELECT revision FROM lesson_revisions WHERE lesson_id=?",
+            revision = conn.execute("SELECT revision FROM lesson_revisions WHERE lesson_id=%s",
                                     (lesson_id,)).fetchone()["revision"]
         self.assertEqual(revision, 1)  # no version 2 appeared after the deletion request
 
@@ -154,7 +153,7 @@ class LessonRetireTests(unittest.TestCase):
             self.drafts.get_applied(OWNER, lesson_id)
         self.assertEqual(caught.exception.code, "NOT_FOUND")
         with self.drafts.store.connect() as conn:
-            state = conn.execute("SELECT state FROM lesson_lifecycle WHERE lesson_id=?", (lesson_id,)).fetchone()
+            state = conn.execute("SELECT state FROM lesson_lifecycle WHERE lesson_id=%s", (lesson_id,)).fetchone()
         self.assertEqual(state["state"], "DELETED")
         self.assertEqual(self.count("commands", "request_key IN ('save-1','del-1')"), 2)  # used keys are kept
 

@@ -1,23 +1,22 @@
 """L2 lesson confirm (R03 design 12/02: one latest copy per lesson, command receipt, atomic commit).
 
-Service/Store layer only, synthetic data in a temporary SQLite file. Not a real-product acceptance result.
+Service/Store layer only, synthetic data in a disposable PostgreSQL schema. Not a real-product acceptance result.
 """
 import unittest
 import uuid
 
 from lesson_registration.app.errors import AppError
 from lesson_registration.app.lessons import LessonDrafts, ReceiptExpired
-from lesson_registration.app.store import Store
-from support import FixedClock, temp_db
+from support import FixedClock, temp_store
 
 OWNER = "owner-a"
 
 
 class LessonConfirmTests(unittest.TestCase):
     def setUp(self):
-        self.path = temp_db(self)
+        self.store = temp_store(self)
         self.clock = FixedClock()
-        self.drafts = LessonDrafts(Store(self.path), self.clock)
+        self.drafts = LessonDrafts(self.store, self.clock)
 
     def draft(self, total=200000, token="t-1"):
         lesson_id = str(uuid.uuid4())
@@ -52,7 +51,7 @@ class LessonConfirmTests(unittest.TestCase):
         with self.drafts.store.connect() as conn:
             if lesson_id is None:
                 return conn.execute(f"SELECT COUNT(*) AS n FROM {table}").fetchone()["n"]
-            return conn.execute(f"SELECT COUNT(*) AS n FROM {table} WHERE lesson_id=?", (lesson_id,)).fetchone()["n"]
+            return conn.execute(f"SELECT COUNT(*) AS n FROM {table} WHERE lesson_id=%s", (lesson_id,)).fetchone()["n"]
 
     def test_second_confirm_replaces_the_single_latest_copy(self):
         lesson_id = self.draft(total=240000)
@@ -109,14 +108,24 @@ class LessonConfirmTests(unittest.TestCase):
         self.assertEqual(caught.exception.conflicts, [{"field": "draft_generation", "expected": 1, "current": 2}])
 
     FAIL_POINTS = {
-        "latest copy write": "CREATE TRIGGER boom BEFORE UPDATE ON lesson_revisions BEGIN SELECT RAISE(ABORT, 'boom'); END",
-        "open draft close": "CREATE TRIGGER boom BEFORE UPDATE OF is_open ON lesson_drafts BEGIN SELECT RAISE(ABORT, 'boom'); END",
-        "reservation write": "CREATE TRIGGER boom BEFORE INSERT ON commands BEGIN SELECT RAISE(ABORT, 'boom'); END",
-        "receipt write": "CREATE TRIGGER boom BEFORE UPDATE ON commands BEGIN SELECT RAISE(ABORT, 'boom'); END",
+        "latest copy write": ("lesson_revisions", "UPDATE"),
+        "open draft close": ("lesson_drafts", "UPDATE OF is_open"),
+        "reservation write": ("commands", "INSERT"),
+        "receipt write": ("commands", "UPDATE"),
     }
 
+    @staticmethod
+    def reject_write(conn, table, event, name="boom"):
+        # Names and events come from fixed test cases.
+        conn.execute(
+            "CREATE OR REPLACE FUNCTION reject_test_write() RETURNS trigger "
+            "LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'boom'; END; $$"
+        )
+        conn.execute(f"CREATE TRIGGER {name} BEFORE {event} ON {table} "
+                     "FOR EACH ROW EXECUTE FUNCTION reject_test_write()")
+
     def test_failure_before_commit_leaves_the_latest_copy_and_open_draft_and_allows_the_same_key_retry(self):
-        for point, trigger in self.FAIL_POINTS.items():
+        for point, (table, event) in self.FAIL_POINTS.items():
             with self.subTest(point):
                 lesson_id = self.draft(total=240000)
                 self.drafts.confirm(OWNER, lesson_id, request_key=f"first-{point}", base_revision=0, draft_generation=1)
@@ -124,7 +133,7 @@ class LessonConfirmTests(unittest.TestCase):
                                        content={"total": 200000}, save_token="t-2")
                 commands_before = self.count("commands")
                 with self.drafts.store.connect() as conn:
-                    conn.execute(trigger)
+                    self.reject_write(conn, table, event)
                 with self.assertRaises(Exception):
                     self.drafts.confirm(OWNER, lesson_id, request_key=f"second-{point}", base_revision=1,
                                         draft_generation=2)
@@ -136,7 +145,7 @@ class LessonConfirmTests(unittest.TestCase):
                 self.assertIsNotNone(draft["edit_id"])  # the draft is still open and recoverable
                 self.assertEqual(self.count("commands"), commands_before)
                 with self.drafts.store.connect() as conn:
-                    conn.execute("DROP TRIGGER boom")
+                    conn.execute(f"DROP TRIGGER boom ON {table}")
                 retried = self.drafts.confirm(OWNER, lesson_id, request_key=f"second-{point}", base_revision=1,
                                               draft_generation=2)
                 self.assertEqual(retried["revision"], 2)
@@ -243,13 +252,13 @@ class LessonConfirmTests(unittest.TestCase):
     def test_commit_failure_that_cannot_even_release_the_reservation_recovers_after_the_lease(self):
         lesson_id = self.draft()
         with self.drafts.store.connect() as conn:  # the commit fails, and so does the release (a crashed worker)
-            conn.execute("CREATE TRIGGER boom BEFORE UPDATE ON commands BEGIN SELECT RAISE(ABORT, 'boom'); END")
-            conn.execute("CREATE TRIGGER boom2 BEFORE DELETE ON commands BEGIN SELECT RAISE(ABORT, 'boom'); END")
+            self.reject_write(conn, "commands", "UPDATE")
+            self.reject_write(conn, "commands", "DELETE", "boom2")
         with self.assertRaises(Exception):
             self.drafts.confirm(OWNER, lesson_id, request_key="save-1", base_revision=0, draft_generation=1)
         with self.drafts.store.connect() as conn:
-            conn.execute("DROP TRIGGER boom")
-            conn.execute("DROP TRIGGER boom2")
+            conn.execute("DROP TRIGGER boom ON commands")
+            conn.execute("DROP TRIGGER boom2 ON commands")
         self.assertEqual(self.drafts.confirm(OWNER, lesson_id, request_key="save-1", base_revision=0,
                                              draft_generation=1)["state"], "reserved")  # still within the lease
         with self.assertRaises(AppError):

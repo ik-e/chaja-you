@@ -2,7 +2,6 @@
 import argparse
 import pathlib
 import sys
-import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT), str(ROOT / "src")]
@@ -13,15 +12,15 @@ from lesson_registration.app.gateway import StoreGateway
 from lesson_registration.app.knowledge import Knowledge
 from lesson_registration.app.result import ResultEvaluator
 from lesson_registration.app.service import serve
-from lesson_registration.app.store import Store
+from tests.pg_support import temporary_store
 from support import GatewayRuntime, SchemaPrep
 
 
-def compose(db_path, platform):
+def compose(store, platform):
     runtime = GatewayRuntime(platform)
-    runtime.gateway = StoreGateway(Store(db_path))
+    runtime.gateway = StoreGateway(store)
     providers = Providers(Knowledge(), SchemaPrep(platform), runtime, ResultEvaluator())
-    return Coordinator(Store(db_path), providers=providers)
+    return Coordinator(store, providers=providers)
 
 
 def main():
@@ -29,8 +28,8 @@ def main():
     parser.add_argument("--platform", choices=("kmong", "soomgo"), required=True)
     parser.add_argument("--origin", action="append", default=[], help="exact UI origin; repeatable")
     args = parser.parse_args()
-    with tempfile.TemporaryDirectory(prefix="r03-mock-api-") as directory:
-        serve(compose(pathlib.Path(directory) / "app.sqlite3", args.platform),
+    with temporary_store() as store:
+        serve(compose(store, args.platform),
               dev_owner_header=True, allowed_origins=tuple(args.origin))
 
 

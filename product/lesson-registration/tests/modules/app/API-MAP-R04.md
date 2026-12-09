@@ -7,7 +7,7 @@ R03의 PostgreSQL 서버가 실제로 응답한 내용으로 생성한 문서입
 - 서버: `LR_DATABASE_URL=... LR_ALLOWED_ORIGINS=<화면 주소> python -m lesson_registration.app.pg_serve` (자세한 설정은 `DEPLOY-PG.md`).
 - 사용자 식별: 모든 요청에 합성 헤더 `X-Mock-Owner: <계정 UUID>`. 이 서버는 loopback에서 온 요청만 받습니다. 운영용 인증은 아직 없습니다.
 - 브라우저에서 호출하려면 화면의 출처(예: `http://127.0.0.1:5173`)를 `LR_ALLOWED_ORIGINS`에 정확히 적어야 합니다. 허용되지 않은 출처는 403입니다. 허용 메서드는 GET, POST, PATCH, PUT, DELETE입니다.
-- 기존 `/v1/registrations`, `/v1/sources` 경로는 이 서버에서 404입니다(기존 SQLite 흐름을 쓰지 않습니다).
+- 기존 `/v1/registrations`, `/v1/sources` 경로는 호환 API용이며 이 서버에서는 404를 반환합니다.
 - 쓰기 요청의 `request_key`(임시저장은 `save_token`)는 한 번의 사용자 행동마다 새로 만들고, **응답을 못 받았을 때 같은 키로 다시 보내면** 같은 영수증이 돌아옵니다. 다른 내용으로 같은 키를 쓰면 409 `IDEMPOTENCY_CONFLICT`입니다.
 
 ## 2. 기존 경로 → 새 경로

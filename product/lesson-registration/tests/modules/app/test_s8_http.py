@@ -1,4 +1,4 @@
-"""S8 real loopback HTTP, injected synthetic providers, persistent SQLite.
+"""S8 real loopback HTTP, injected synthetic providers, PostgreSQL storage.
 
 AC1/AC2/AC3; REQ-01/05/08/10. Does not claim actual UI/viewer or product gates.
 """
@@ -18,8 +18,7 @@ from lesson_registration.app.coordinator import Coordinator
 from lesson_registration.app.errors import AppError, STATUS
 from lesson_registration.app.gateway import StoreGateway
 from lesson_registration.app.http import create_app
-from lesson_registration.app.store import Store
-from support import GatewayRuntime, SchemaPrep, mock_image, temp_db
+from support import GatewayRuntime, SchemaPrep, mock_image, temp_store
 
 
 @contextmanager
@@ -50,10 +49,10 @@ def running(app):
 
 class HttpTests(unittest.TestCase):
     def setUp(self):
-        self.path = temp_db(self)
+        self.store = temp_store(self)
         self.rt = GatewayRuntime("kmong")
-        self.co = Coordinator(Store(self.path), prep=SchemaPrep("kmong"), exec_port=self.rt)
-        self.rt.gateway = StoreGateway(Store(self.path))
+        self.co = Coordinator(self.store, prep=SchemaPrep("kmong"), exec_port=self.rt)
+        self.rt.gateway = StoreGateway(self.store)
 
     def app(self, **kw):
         return create_app(self.co, dev_owner_header=True, **kw)
@@ -140,8 +139,8 @@ class HttpTests(unittest.TestCase):
 
     def test_soomgo_full_http_flow(self):
         self.rt = GatewayRuntime("soomgo")
-        self.rt.gateway = StoreGateway(Store(self.path))
-        self.co = Coordinator(Store(self.path), prep=SchemaPrep("soomgo"), exec_port=self.rt)
+        self.rt.gateway = StoreGateway(self.store)
+        self.co = Coordinator(self.store, prep=SchemaPrep("soomgo"), exec_port=self.rt)
         with running(self.app()) as client:
             _, url, body = self.ready(client)
             self.assertEqual(client.post(url + "/start", json=body).status_code, 202)

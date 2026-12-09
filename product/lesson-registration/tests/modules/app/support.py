@@ -10,10 +10,10 @@ from __future__ import annotations
 
 import json
 import pathlib
-import tempfile
 from collections.abc import Callable
 
 import dev
+from tests.pg_support import temp_store  # re-export for the package suites
 
 PLATFORMS = ("kmong", "soomgo")
 
@@ -24,13 +24,6 @@ def replay_cases(platform: str) -> dict:
 
 def replay_http(platform: str) -> list[dict]:
     return dev.fixtures()[platform]["http"]
-
-
-def temp_db(case) -> pathlib.Path:
-    """Fresh SQLite file path; the directory is removed when the test case finishes."""
-    d = tempfile.TemporaryDirectory(prefix="r03-app-", ignore_cleanup_errors=True)
-    case.addCleanup(d.cleanup)
-    return pathlib.Path(d.name) / "store.sqlite3"
 
 
 class FixedClock:

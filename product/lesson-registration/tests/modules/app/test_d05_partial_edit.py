@@ -18,9 +18,8 @@ from contracts.interfaces import PortFailure
 
 from lesson_registration.app.coordinator import Coordinator
 from lesson_registration.app.errors import AppError
-from lesson_registration.app.store import Store
 
-from support import TickClock, replay_cases, temp_db
+from support import TickClock, replay_cases, temp_store
 
 A = "owner-a"
 LEAF = "/packages/0/amount_vat_included_krw"
@@ -78,9 +77,9 @@ class ApplyingPrep:
 
 class PartialEdit(unittest.TestCase):
     def setUp(self):
-        self.path = temp_db(self)
+        self.store = temp_store(self)
         self.prep = ApplyingPrep()
-        self.co = Coordinator(Store(self.path), prep=self.prep, clock=TickClock())
+        self.co = Coordinator(self.store, prep=self.prep, clock=TickClock())
         src = self.co.create_source(A, {"raw_text": "합성 원본"})
         self.v1 = self.co.create_registration(A, {"source_id": src["source_id"], "selector": "kmong"})
         self.rid = self.v1["registration_id"]

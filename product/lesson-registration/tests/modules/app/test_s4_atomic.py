@@ -6,7 +6,6 @@ REQ-05, REQ-08.
 """
 
 import json
-import sqlite3
 import threading
 import unittest
 
@@ -14,9 +13,9 @@ from lesson_registration.app import contract
 from lesson_registration.app.coordinator import Coordinator
 from lesson_registration.app.errors import AppError
 from lesson_registration.app.gateway import StoreGateway, WorkerContext
-from lesson_registration.app.store import Store, atomic, tx
+from lesson_registration.app.store import atomic, tx
 
-from support import PLATFORMS, GatewayRuntime, SchemaPrep, TickClock, mock_image, temp_db
+from support import PLATFORMS, GatewayRuntime, SchemaPrep, TickClock, mock_image, temp_store
 
 A = "owner-a"
 
@@ -25,14 +24,14 @@ class Base(unittest.TestCase):
     platform = "kmong"
 
     def setUp(self):
-        self.path = temp_db(self)
+        self.store = temp_store(self)
         self.rt = GatewayRuntime(self.platform)
         self.co = self.make_co()
-        self.rt.gateway = StoreGateway(Store(self.path), clock=TickClock(500))
+        self.rt.gateway = StoreGateway(self.store, clock=TickClock(500))
         self.rid = self.accepted()
 
     def make_co(self):
-        return Coordinator(Store(self.path), prep=SchemaPrep(self.platform), exec_port=self.rt, clock=TickClock())
+        return Coordinator(self.store, prep=SchemaPrep(self.platform), exec_port=self.rt, clock=TickClock())
 
     def accepted(self, text="합성 원본"):
         src = self.co.create_source(A, {"raw_text": text, "new_assets": [
@@ -48,14 +47,13 @@ class Base(unittest.TestCase):
         return rid
 
     def job(self, rid=None):
-        with sqlite3.connect(self.path) as conn:
-            conn.row_factory = sqlite3.Row
-            return conn.execute("SELECT * FROM jobs WHERE registration_id=?", (rid or self.rid,)).fetchone()
+        with self.store.connect() as conn:
+            return conn.execute("SELECT * FROM jobs WHERE registration_id=%s", (rid or self.rid,)).fetchone()
 
     def effects(self, rid=None):
-        with sqlite3.connect(self.path) as conn:
-            return dict(conn.execute("SELECT step_id, status FROM effects WHERE registration_id=?",
-                                     (rid or self.rid,)).fetchall())
+        with self.store.connect() as conn:
+            return {row["step_id"]: row["status"] for row in conn.execute(
+                "SELECT step_id, status FROM effects WHERE registration_id=%s", (rid or self.rid,))}
 
     def result(self, rid=None):
         return json.loads(self.job(rid)["result_json"])
@@ -146,9 +144,9 @@ class AdmissionGuards(Base):
         self.assertCode("PERMISSION_DENIED", self.gw.record_observation, self.ctx, obs, [])
 
     def test_terminal_is_never_reopened(self):
-        with Store(self.path).connect() as conn, tx(conn):
+        with self.store.connect() as conn, tx(conn):
             atomic.finalize(conn, self.rid, {"goal_verdict": "unknown"}, "2026-11-25T02:00:00Z")
-        with Store(self.path).connect() as conn, tx(conn):
+        with self.store.connect() as conn, tx(conn):
             with self.assertRaises(atomic.StoreRejected):
                 atomic.finalize(conn, self.rid, {"goal_verdict": "confirmed"}, "2026-11-25T02:00:01Z")
         self.assertEqual(self.job()["state"], "stopped")

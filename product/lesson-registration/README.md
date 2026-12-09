@@ -83,7 +83,7 @@ UI 팀: 별도 터미널에서 `uv run --locked --python 3.12 python dev.py serv
 
 ## 실제 합성 API 및 제품 수용 검증 (11/25)
 
-R03의 [Mock API 실행기](tests/modules/app/README.md)는 main에 반영되었다. 기존 `dev.py serve api` 고정 replay와 구분한다. 아래 명령으로 실제 FastAPI/SQLite + 명시적 합성 provider를 시작한다(실제 AI/Viewer/플랫폼 없음).
+R03의 [Mock API 실행기](tests/modules/app/README.md)는 main에 반영되었다. 기존 `dev.py serve api` 고정 replay와 구분한다. 아래 명령으로 실제 FastAPI/PostgreSQL + 명시적 합성 provider를 시작한다(실제 AI/Viewer/플랫폼 없음).
 
 ```sh
 uv run --locked --group app --group verification python tests/modules/app/mock_server.py --platform soomgo --origin http://localhost:8080

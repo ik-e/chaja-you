@@ -189,7 +189,7 @@ class Transport(unittest.TestCase):
         from lesson_registration.app.coordinator import Coordinator
         from lesson_registration.app.store import Store
         from lesson_registration.app.http.viewer_composition import create_viewer_app
-        co = Coordinator(Store(s.temp_db(self)), prep=s.ReplayPrep(), exec_port=self.rt)
+        co = Coordinator(s.temp_store(self), prep=s.ReplayPrep(), exec_port=self.rt)
         source = co.create_source('owner-a', {'raw_text': '합성 원본', 'new_assets': [
             {'part_name': 'image', 'rights_confirmed': True}]}, {'image': s.MOCK_IMAGE})
         reg = co.create_registration('owner-a', {'source_id': source['source_id'], 'selector': 'kmong'})

@@ -1,6 +1,6 @@
 """L4 lesson HTTP routes (R03 design 12/02, option B: lesson routes answer with their own Problem shape).
 
-Real loopback HTTP, synthetic owners, temporary SQLite. H1-H9 keep the common ``Error`` shape untouched.
+Real loopback HTTP, synthetic owners, disposable PostgreSQL. H1-H9 keep the common ``Error`` shape untouched.
 Not a real-product acceptance result.
 """
 import unittest
@@ -9,8 +9,7 @@ import uuid
 from lesson_registration.app.coordinator import Coordinator
 from lesson_registration.app.http import create_app
 from lesson_registration.app.lessons import LessonDrafts
-from lesson_registration.app.store import Store
-from support import FixedClock, GatewayRuntime, SchemaPrep, temp_db
+from support import FixedClock, GatewayRuntime, SchemaPrep, temp_store
 from test_s8_http import running
 
 CONTENT = {"packages": [{"total_price_krw": 200000, "sessions": 4, "minutes_per_session": 60, "period": "month"}]}
@@ -18,11 +17,11 @@ CONTENT = {"packages": [{"total_price_krw": 200000, "sessions": 4, "minutes_per_
 
 class LessonHttpTests(unittest.TestCase):
     def setUp(self):
-        self.path = temp_db(self)
+        self.store = temp_store(self)
         self.clock = FixedClock()
-        self.drafts = LessonDrafts(Store(self.path), self.clock)
+        self.drafts = LessonDrafts(self.store, self.clock)
         rt = GatewayRuntime("kmong")
-        self.co = Coordinator(Store(self.path), prep=SchemaPrep("kmong"), exec_port=rt)
+        self.co = Coordinator(self.store, prep=SchemaPrep("kmong"), exec_port=rt)
 
     def app(self):
         return create_app(self.co, dev_owner_header=True, lessons=self.drafts)

@@ -1,9 +1,8 @@
 """Synthetic technology probe, not product acceptance; no real sites or accounts."""
 import asyncio
 import concurrent.futures
-import pathlib
-import sqlite3
-import tempfile
+from pathlib import Path
+import sys
 import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -11,6 +10,13 @@ from fastapi import FastAPI, WebSocket
 from fastapi.testclient import TestClient
 from playwright.sync_api import sync_playwright
 from jsonschema import Draft202012Validator
+
+ROOT = Path(__file__).resolve().parents[1]
+if __name__ == "__main__":
+    sys.path[:0] = [str(ROOT), str(ROOT / "src")]
+
+from tests.pg_support import temp_store
+
 
 class Probe(unittest.TestCase):
     def test_http_ws_thread_bridge(self):
@@ -29,19 +35,20 @@ class Probe(unittest.TestCase):
                 ws.send_json({"synthetic": True})
                 self.assertEqual(ws.receive_json(), {"synthetic": True})
 
-    def test_sqlite_competing_insert(self):
-        with tempfile.TemporaryDirectory() as d:
-            path = pathlib.Path(d) / "probe.db"
-            with sqlite3.connect(path) as c:
-                c.execute("CREATE TABLE admissions(effect TEXT PRIMARY KEY)")
-            def insert(_):
-                with sqlite3.connect(path, timeout=3, isolation_level=None) as c:
-                    c.execute("BEGIN IMMEDIATE")
-                    n = c.execute("INSERT OR IGNORE INTO admissions VALUES (?)", ("effect",)).rowcount
-                    c.commit()
-                    return n
-            with concurrent.futures.ThreadPoolExecutor(4) as pool:
-                self.assertEqual(sum(pool.map(insert, range(8))), 1)
+    def test_postgres_competing_insert(self):
+        store = temp_store(self)
+        with store.connect() as conn:
+            conn.execute("CREATE TABLE probe_admissions(effect TEXT PRIMARY KEY)")
+
+        def insert(_):
+            with store.connect() as conn:
+                return conn.execute(
+                    "INSERT INTO probe_admissions VALUES (%s) ON CONFLICT (effect) DO NOTHING",
+                    ("effect",),
+                ).rowcount
+
+        with concurrent.futures.ThreadPoolExecutor(4) as pool:
+            self.assertEqual(sum(pool.map(insert, range(8))), 1)
 
     def test_jsonschema(self):
         validator = Draft202012Validator({"type":"object","properties":{"id":{"type":"integer"}},"required":["id"]})

@@ -3,15 +3,15 @@
 from __future__ import annotations
 
 import json
-import sqlite3
+from psycopg import Connection
 
 from .db import next_seq
 
 
-def insert_asset(conn: sqlite3.Connection, owner_ref: str, asset: dict, blob: bytes, created_at: str) -> None:
+def insert_asset(conn: Connection, owner_ref: str, asset: dict, blob: bytes, created_at: str) -> None:
     conn.execute(
         "INSERT INTO assets(asset_id, owner_ref, digest, mime, bytes, width, height, rights_confirmed, blob, created_at)"
-        " VALUES (?,?,?,?,?,?,?,?,?,?)",
+        " VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
         (
             asset["asset_id"], owner_ref, asset["digest"], asset["mime"], asset["bytes"],
             asset["width"], asset["height"], int(asset["rights_confirmed"]), blob, created_at,
@@ -19,25 +19,24 @@ def insert_asset(conn: sqlite3.Connection, owner_ref: str, asset: dict, blob: by
     )
 
 
-def owned_asset_refs(conn: sqlite3.Connection, owner_ref: str, asset_ids: list[str]) -> dict[str, dict]:
+def owned_asset_refs(conn: Connection, owner_ref: str, asset_ids: list[str]) -> dict[str, dict]:
     if not asset_ids:
         return {}
-    marks = ",".join("?" * len(asset_ids))
     rows = conn.execute(
-        f"SELECT * FROM assets WHERE owner_ref=? AND asset_id IN ({marks})", (owner_ref, *asset_ids)
+        "SELECT * FROM assets WHERE owner_ref=%s AND asset_id = ANY(%s)", (owner_ref, asset_ids)
     ).fetchall()
     return {r["asset_id"]: _asset_ref(r) for r in rows}
 
 
-def source_exists(conn: sqlite3.Connection, owner_ref: str, source_id: str) -> bool:
+def source_exists(conn: Connection, owner_ref: str, source_id: str) -> bool:
     row = conn.execute(
-        "SELECT 1 FROM sources WHERE owner_ref=? AND source_id=?", (owner_ref, source_id)
+        "SELECT 1 FROM sources WHERE owner_ref=%s AND source_id=%s", (owner_ref, source_id)
     ).fetchone()
     return row is not None
 
 
 def insert_source(
-    conn: sqlite3.Connection,
+    conn: Connection,
     owner_ref: str,
     source_id: str,
     previous_source_id: str | None,
@@ -46,24 +45,25 @@ def insert_source(
     created_at: str,
 ) -> None:
     conn.execute(
-        "INSERT INTO sources(source_id, owner_ref, previous_source_id, raw_text, created_at, seq) VALUES (?,?,?,?,?,?)",
+        "INSERT INTO sources(source_id, owner_ref, previous_source_id, raw_text, created_at, seq) VALUES (%s,%s,%s,%s,%s,%s)",
         (source_id, owner_ref, previous_source_id, raw_text, created_at, next_seq(conn, "sources")),
     )
-    conn.executemany(
-        "INSERT INTO source_assets(source_id, asset_id, ord) VALUES (?,?,?)",
-        [(source_id, a, i) for i, a in enumerate(asset_ids)],
-    )
+    with conn.cursor() as cursor:
+        cursor.executemany(
+            "INSERT INTO source_assets(source_id, asset_id, ord) VALUES (%s,%s,%s)",
+            [(source_id, a, i) for i, a in enumerate(asset_ids)],
+        )
 
 
-def get_source(conn: sqlite3.Connection, owner_ref: str, source_id: str) -> dict | None:
+def get_source(conn: Connection, owner_ref: str, source_id: str) -> dict | None:
     row = conn.execute(
-        "SELECT * FROM sources WHERE owner_ref=? AND source_id=?", (owner_ref, source_id)
+        "SELECT * FROM sources WHERE owner_ref=%s AND source_id=%s", (owner_ref, source_id)
     ).fetchone()
     if row is None:
         return None
     assets = conn.execute(
         "SELECT a.* FROM source_assets sa JOIN assets a ON a.asset_id = sa.asset_id"
-        " WHERE sa.source_id=? ORDER BY sa.ord",
+        " WHERE sa.source_id=%s ORDER BY sa.ord",
         (source_id,),
     ).fetchall()
     view = {
@@ -78,32 +78,32 @@ def get_source(conn: sqlite3.Connection, owner_ref: str, source_id: str) -> dict
 
 
 def list_sources(
-    conn: sqlite3.Connection, owner_ref: str, after: tuple[str, str] | None, limit: int
-) -> list[sqlite3.Row]:
+    conn: Connection, owner_ref: str, after: tuple[str, str] | None, limit: int
+) -> list[dict]:
     """Contract H2 order: created_at DESC, then source_id DESC. ``after`` is the last (created_at, source_id) seen."""
     if after is None:
         return conn.execute(
-            "SELECT source_id, raw_text, created_at FROM sources WHERE owner_ref=?"
-            " ORDER BY created_at DESC, source_id DESC LIMIT ?",
+            "SELECT source_id, raw_text, created_at FROM sources WHERE owner_ref=%s"
+            " ORDER BY created_at DESC, source_id DESC LIMIT %s",
             (owner_ref, limit),
         ).fetchall()
     created_at, source_id = after
     return conn.execute(
-        "SELECT source_id, raw_text, created_at FROM sources WHERE owner_ref=?"
-        " AND (created_at < ? OR (created_at = ? AND source_id < ?))"
-        " ORDER BY created_at DESC, source_id DESC LIMIT ?",
+        "SELECT source_id, raw_text, created_at FROM sources WHERE owner_ref=%s"
+        " AND (created_at < %s OR (created_at = %s AND source_id < %s))"
+        " ORDER BY created_at DESC, source_id DESC LIMIT %s",
         (owner_ref, created_at, created_at, source_id, limit),
     ).fetchall()
 
 
-def get_asset_blob(conn: sqlite3.Connection, owner_ref: str, asset_id: str) -> bytes | None:
+def get_asset_blob(conn: Connection, owner_ref: str, asset_id: str) -> bytes | None:
     row = conn.execute(
-        "SELECT blob FROM assets WHERE owner_ref=? AND asset_id=?", (owner_ref, asset_id)
+        "SELECT blob FROM assets WHERE owner_ref=%s AND asset_id=%s", (owner_ref, asset_id)
     ).fetchone()
     return None if row is None else bytes(row["blob"])
 
 
-def _asset_ref(r: sqlite3.Row) -> dict:
+def _asset_ref(r: dict) -> dict:
     return {
         "asset_id": r["asset_id"],
         "digest": r["digest"],
@@ -119,11 +119,11 @@ def _asset_ref(r: sqlite3.Row) -> dict:
 _REG_JSON = ("profile", "preparation", "answers", "auth", "target", "connection", "review")
 
 
-def insert_registration(conn: sqlite3.Connection, owner_ref: str, reg: dict, now: str) -> None:
+def insert_registration(conn: Connection, owner_ref: str, reg: dict, now: str) -> None:
     conn.execute(
         "INSERT INTO registrations(registration_id, owner_ref, source_id, selector, support, profile_json,"
         " preparation_json, answers_json, revision, auth_json, target_json, connection_json, review_json,"
-        " job_state, created_at, updated_at, seq) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        " job_state, created_at, updated_at, seq) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
         (
             reg["registration_id"], owner_ref, reg["source_id"], reg["selector"], reg["support"],
             _dump(reg.get("profile")), _dump(reg["preparation"]), _dump(reg["answers"]), reg["revision"],
@@ -133,21 +133,21 @@ def insert_registration(conn: sqlite3.Connection, owner_ref: str, reg: dict, now
     )
 
 
-def get_registration(conn: sqlite3.Connection, owner_ref: str, registration_id: str) -> dict | None:
+def get_registration(conn: Connection, owner_ref: str, registration_id: str) -> dict | None:
     row = conn.execute(
-        "SELECT * FROM registrations WHERE owner_ref=? AND registration_id=?", (owner_ref, registration_id)
+        "SELECT * FROM registrations WHERE owner_ref=%s AND registration_id=%s", (owner_ref, registration_id)
     ).fetchone()
     return None if row is None else _reg(row)
 
 
 def update_registration_if(
-    conn: sqlite3.Connection, owner_ref: str, reg: dict, expected_revision: int, now: str
+    conn: Connection, owner_ref: str, reg: dict, expected_revision: int, now: str
 ) -> bool:
     """Compare-and-set on (revision, job_state IS NULL). Returns False if another writer won."""
     cur = conn.execute(
-        "UPDATE registrations SET source_id=?, selector=?, support=?, profile_json=?, preparation_json=?,"
-        " answers_json=?, revision=?, auth_json=?, target_json=?, connection_json=?, review_json=?, updated_at=?"
-        " WHERE owner_ref=? AND registration_id=? AND revision=? AND job_state IS NULL",
+        "UPDATE registrations SET source_id=%s, selector=%s, support=%s, profile_json=%s, preparation_json=%s,"
+        " answers_json=%s, revision=%s, auth_json=%s, target_json=%s, connection_json=%s, review_json=%s, updated_at=%s"
+        " WHERE owner_ref=%s AND registration_id=%s AND revision=%s AND job_state IS NULL",
         (
             reg["source_id"], reg["selector"], reg["support"], _dump(reg.get("profile")),
             _dump(reg["preparation"]), _dump(reg["answers"]), reg["revision"], _dump(reg["auth"]),
@@ -162,7 +162,7 @@ def _dump(value) -> str | None:
     return None if value is None else json.dumps(value, ensure_ascii=False, sort_keys=True)
 
 
-def _reg(row: sqlite3.Row) -> dict:
+def _reg(row: dict) -> dict:
     out = {
         "registration_id": row["registration_id"],
         "owner_ref": row["owner_ref"],
@@ -181,19 +181,19 @@ def _reg(row: sqlite3.Row) -> dict:
 
 
 def list_registrations(
-    conn: sqlite3.Connection, owner_ref: str, after: tuple[str, str] | None, limit: int
-) -> list[sqlite3.Row]:
+    conn: Connection, owner_ref: str, after: tuple[str, str] | None, limit: int
+) -> list[dict]:
     """H9 order: creation DESC, then registration_id DESC (same convention as H2)."""
     base = (
         "SELECT r.registration_id, r.source_id, r.profile_json, r.job_state, r.created_at, j.result_json"
-        " FROM registrations r LEFT JOIN jobs j ON j.registration_id = r.registration_id WHERE r.owner_ref=?"
+        " FROM registrations r LEFT JOIN jobs j ON j.registration_id = r.registration_id WHERE r.owner_ref=%s"
     )
     if after is None:
-        return conn.execute(base + " ORDER BY r.created_at DESC, r.registration_id DESC LIMIT ?",
+        return conn.execute(base + " ORDER BY r.created_at DESC, r.registration_id DESC LIMIT %s",
                             (owner_ref, limit)).fetchall()
     created_at, rid = after
     return conn.execute(
-        base + " AND (r.created_at < ? OR (r.created_at = ? AND r.registration_id < ?))"
-        " ORDER BY r.created_at DESC, r.registration_id DESC LIMIT ?",
+        base + " AND (r.created_at < %s OR (r.created_at = %s AND r.registration_id < %s))"
+        " ORDER BY r.created_at DESC, r.registration_id DESC LIMIT %s",
         (owner_ref, created_at, created_at, rid, limit),
     ).fetchall()

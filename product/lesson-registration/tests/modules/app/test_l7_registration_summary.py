@@ -1,15 +1,14 @@
 """L7 goal summary per lesson (R03 design: only terminal accepted goals are counted, unaccepted goals never are).
 
 Service/Store layer. The product has no lesson-to-registration link yet, so the goal list is injected.
-Synthetic data, temporary SQLite. Not a real-product acceptance result.
+Synthetic data, disposable PostgreSQL. Not a real-product acceptance result.
 """
 import unittest
 import uuid
 
 from lesson_registration.app.errors import AppError
 from lesson_registration.app.lessons import LessonDrafts
-from lesson_registration.app.store import Store
-from support import FixedClock, temp_db
+from support import FixedClock, temp_store
 
 OWNER = "owner-a"
 
@@ -23,9 +22,9 @@ def goal(rid, accepted, job_state=None, verdict=None, hold=None, field=None):
 
 class RegistrationSummaryTests(unittest.TestCase):
     def setUp(self):
-        self.path = temp_db(self)
+        self.store = temp_store(self)
         self.goals = []
-        self.drafts = LessonDrafts(Store(self.path), FixedClock(),
+        self.drafts = LessonDrafts(self.store, FixedClock(),
                                    registration_items=lambda owner, lesson_id: [dict(g) for g in self.goals])
         self.lesson_id = str(uuid.uuid4())
         self.drafts.save_draft(OWNER, self.lesson_id, base_revision=0, draft_generation=0,

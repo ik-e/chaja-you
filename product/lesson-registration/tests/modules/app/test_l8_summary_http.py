@@ -1,23 +1,22 @@
-"""L8 goal summary over HTTP. Real loopback HTTP, synthetic owner, temporary SQLite. Not a real-product result."""
+"""L8 goal summary over HTTP. Real loopback HTTP, synthetic owner, disposable PostgreSQL. Not a real-product result."""
 import unittest
 import uuid
 
 from lesson_registration.app.coordinator import Coordinator
 from lesson_registration.app.http import create_app
 from lesson_registration.app.lessons import LessonDrafts
-from lesson_registration.app.store import Store
-from support import FixedClock, GatewayRuntime, SchemaPrep, temp_db
+from support import FixedClock, GatewayRuntime, SchemaPrep, temp_store
 from test_l7_registration_summary import goal
 from test_s8_http import running
 
 
 class SummaryHttpTests(unittest.TestCase):
     def setUp(self):
-        self.path = temp_db(self)
+        self.store = temp_store(self)
         self.goals = []
-        self.drafts = LessonDrafts(Store(self.path), FixedClock(),
+        self.drafts = LessonDrafts(self.store, FixedClock(),
                                    registration_items=lambda owner, lesson_id: [dict(g) for g in self.goals])
-        self.co = Coordinator(Store(self.path), prep=SchemaPrep("kmong"), exec_port=GatewayRuntime("kmong"))
+        self.co = Coordinator(self.store, prep=SchemaPrep("kmong"), exec_port=GatewayRuntime("kmong"))
 
     def lesson(self, client):
         lesson_id = str(uuid.uuid4())

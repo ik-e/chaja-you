@@ -1,7 +1,7 @@
 """L3 applied copy (R03 design 12/02): draft, latest copy and applied copy change independently.
 
 The applied copy holds only what an independent observation confirmed on the platform, per target.
-Service/Store layer, synthetic data, temporary SQLite. Not a real-product acceptance result.
+Service/Store layer, synthetic data, disposable PostgreSQL. Not a real-product acceptance result.
 """
 import threading
 import unittest
@@ -9,8 +9,7 @@ import uuid
 
 from lesson_registration.app.errors import AppError
 from lesson_registration.app.lessons import LessonDrafts
-from lesson_registration.app.store import Store
-from support import FixedClock, temp_db
+from support import FixedClock, temp_store
 
 OWNER = "owner-a"
 TARGET = dict(platform="kmong", object_kind="service_listing", registration_id="reg-1",
@@ -19,9 +18,9 @@ TARGET = dict(platform="kmong", object_kind="service_listing", registration_id="
 
 class AppliedCopyTests(unittest.TestCase):
     def setUp(self):
-        self.path = temp_db(self)
+        self.store = temp_store(self)
         self.clock = FixedClock()
-        self.drafts = LessonDrafts(Store(self.path), self.clock)
+        self.drafts = LessonDrafts(self.store, self.clock)
 
     def confirmed_lesson(self, total=240000):
         lesson_id = str(uuid.uuid4())

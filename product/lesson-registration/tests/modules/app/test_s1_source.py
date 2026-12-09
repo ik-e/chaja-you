@@ -3,24 +3,22 @@
 Covers part of T5-11 and REQ-01/REQ-10 for the source boundary.
 """
 
-import sqlite3
 import unittest
 
 from lesson_registration.app import contract
 from lesson_registration.app.coordinator import Coordinator
 from lesson_registration.app.errors import AppError
 from lesson_registration.app.ids import bytes_digest
-from lesson_registration.app.store import Store
 
-from support import FixedClock, TickClock, mock_image, temp_db
+from support import FixedClock, TickClock, mock_image, temp_store
 
 A, B = "owner-a", "owner-b"
 
 
 class Base(unittest.TestCase):
     def setUp(self):
-        self.path = temp_db(self)
-        self.co = Coordinator(Store(self.path), clock=TickClock())
+        self.store = temp_store(self)
+        self.co = Coordinator(self.store, clock=TickClock())
 
     def assertCode(self, code, fn, *args, **kwargs):
         with self.assertRaises(AppError) as ctx:
@@ -29,8 +27,8 @@ class Base(unittest.TestCase):
         return ctx.exception
 
     def count(self, table):
-        with sqlite3.connect(self.path) as conn:
-            return conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+        with self.store.connect() as conn:
+            return conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()["count"]
 
     def with_image(self, owner=A, text="합성 원본", rights=True, part="img1"):
         return self.co.create_source(
@@ -179,7 +177,7 @@ class ListPaging(Base):
         self.assertIn("next_cursor", out)
 
     def test_same_timestamp_tiebreak_by_source_id_desc(self):
-        co = Coordinator(Store(temp_db(self)), clock=FixedClock())
+        co = Coordinator(temp_store(self), clock=FixedClock())
         ids = [co.create_source(A, {"raw_text": str(i)})["source_id"] for i in range(3)]
         listed = [i["source_id"] for i in co.list_sources(A)["items"]]
         self.assertEqual(listed, sorted(ids, reverse=True))
@@ -210,7 +208,7 @@ class Persistence(Base):
         for i in range(2):
             self.co.create_source(A, {"raw_text": str(i)})
         cursor = self.co.list_sources(A, {"limit": 1})["next_cursor"]
-        reopened = Coordinator(Store(self.path), clock=TickClock(100))
+        reopened = Coordinator(self.store, clock=TickClock(100))
         self.assertEqual(reopened.get_source(A, v["source_id"]), v)
         self.assertEqual(len(reopened.list_sources(A, {"cursor": cursor})["items"]), 2)
 

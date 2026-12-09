@@ -4,16 +4,14 @@ Run against a selected combination of R02/R03 code with PYTHONPATH=.:src.
 No network, API key, or real account is used.
 """
 import copy
-import tempfile
 import threading
 import unittest
-from pathlib import Path
 
 import dev
 from lesson_registration.app import contract
 from lesson_registration.app.coordinator import Coordinator
 from lesson_registration.app.errors import AppError
-from lesson_registration.app.store import Store
+from tests.pg_support import temp_store
 from lesson_registration.preparation.deadline import DeadlineExtractor
 from lesson_registration.preparation.provider import PreparationProvider
 from test_provider import FakeExtractor
@@ -36,11 +34,9 @@ class SwitchExtractor(FakeExtractor):
 
 class D05Probe(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.temp.cleanup)
         self.extractor = SwitchExtractor()
         self.provider = PreparationProvider(contract.catalog(), self.extractor)
-        self.co = Coordinator(Store(Path(self.temp.name) / 'test.sqlite3'), prep=self.provider)
+        self.co = Coordinator(temp_store(self), prep=self.provider)
         source = self.co.create_source('synthetic-owner', {'raw_text': '첫 패키지 가격은 180000원입니다.'})
         self.view = self.co.create_registration('synthetic-owner', {'source_id': source['source_id'], 'selector': 'kmong'})
         self.values = copy.deepcopy(dev.fixtures()['kmong']['cases']['I2']['output']['values'])

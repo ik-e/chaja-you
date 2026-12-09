@@ -1,10 +1,10 @@
-"""Actual SQLite approval/lineage boundaries for the R05 injection points."""
+"""Actual PostgreSQL approval/lineage boundaries for the R05 injection points."""
 from dataclasses import replace
 import json
 
 from lesson_registration.app.runtime_support import RuntimeSupport
 from lesson_registration.app.knowledge import Knowledge
-from lesson_registration.app.store import Store, tx
+from lesson_registration.app.store import tx
 from test_s4_atomic import Base, A
 from support import mock_image
 from lesson_registration.app.gateway import scope_binding_digest
@@ -14,7 +14,7 @@ from contracts.detail_candidate import binding_digest as reference_binding
 class RuntimeSupportTests(Base):
     def setUp(self):
         super().setUp()
-        self.support = RuntimeSupport(Store(self.path), Knowledge())
+        self.support = RuntimeSupport(self.store, Knowledge())
 
     def test_full_scope_digest_includes_values_for_empty_binding(self):
         scope = json.loads(self.job()["accepted_scope_json"])["scope"]
@@ -50,7 +50,7 @@ class RuntimeSupportTests(Base):
         ctx = self.rt.gateway.acquire_context(self.rid)
         asset = json.loads(self.job()["accepted_scope_json"])["scope"]["assets"][0]
         with self.co.store.connect() as conn, tx(conn):
-            conn.execute("UPDATE assets SET blob=? WHERE asset_id=?", (b"corrupt", asset["asset_id"]))
+            conn.execute("UPDATE assets SET blob=%s WHERE asset_id=%s", (b"corrupt", asset["asset_id"]))
         self.assertCode("RUNTIME_ERROR", self.support.read_approved_asset, ctx, asset["asset_id"])
 
     def test_permit_is_one_shot_and_fence_blocks_consumption(self):
