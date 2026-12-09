@@ -1,0 +1,887 @@
+{
+  "schema_version": 1,
+  "id": "IV-IMPLEMENTATION-20261207-R03-01",
+  "kind": "document",
+  "subtype": "independent_verification",
+  "title": "R03 독립 검증 · 크몽 최초 등록 MOCK 통합 후보",
+  "owner": "R03",
+  "date": "2026-12-07",
+  "status": "finalized",
+  "request_id": "IV-IMPLEMENTATION-20261207",
+  "request_ref": "80ad9c446398a2dc09db7b49cb8505307893e5f8",
+  "snapshot_sha": "09dc8d65f8edba4d4394a57a7f4f0b309e684d38",
+  "objective": "개인 음악 레슨 강사가 레슨 정보를 재사용해 반복 입력을 줄이는 목표에 대해, 입력부터 합성 접수 확인까지 기존 내부 모듈의 연동과 승인 전 정보 확인을 검증한다.",
+  "summary": {
+    "normal_flow": "정상 MOCK E2E 17개 확인과 기존 브라우저 시나리오 13개가 통과했다. 합성 접수와 실행은 정상 흐름에서 각 1건이었다.",
+    "approval": "독립 검토 시험 2개가 실패했다. 설명 전체와 실제 첨부·공개 주소·요금제 기간을 승인 전에 서버 값으로 확인할 수 없는 조건을 재현했다.",
+    "reproducibility": "Windows 줄바꿈 변환에서 준비 모듈 4개 시험 오류. 고정 fixture 바이트 복원 후 62/62 통과.",
+    "postgres": "20/20 모듈, 364/364 테스트, skip 0, exit 0."
+  },
+  "inputs": {
+    "request": {
+      "ref": "80ad9c446398a2dc09db7b49cb8505307893e5f8",
+      "path": "docs/artifacts/evaluations/independent/requests/IV-IMPLEMENTATION-20261207.json",
+      "select": [
+        "target.ref",
+        "target.objective",
+        "target.scope",
+        "target.service_requirements.current_milestone",
+        "criteria",
+        "execution",
+        "result"
+      ]
+    },
+    "requirements": {
+      "ref": "80ad9c446398a2dc09db7b49cb8505307893e5f8",
+      "path": "docs/artifacts/evaluations/independent/requests/IV-IMPLEMENTATION-20261207-requirements.json",
+      "select": "대상 기능의 사용자 스토리 ID·제목과 US17/28/29/31/38의 base_acceptance. 전체 설계는 단계 요구와 범위를 구분하는 데 사용."
+    },
+    "manifest": {
+      "ref": "80ad9c446398a2dc09db7b49cb8505307893e5f8",
+      "path": "docs/artifacts/evaluations/independent/requests/IV-IMPLEMENTATION-20261207-files.json",
+      "select": "snapshot_files의 관련 path/blob/role 및 runtime pin. 제외 원장과 X01 미사용."
+    },
+    "access": {
+      "selected_snapshot_paths": [
+        {
+          "path": "product/lesson-registration/fixtures/platforms/kmong/mock_kmong.py",
+          "blob": "d1229a4213503dd742663118f1dd4ebfb847c631",
+          "role": "verification_support",
+          "context": "on_demand",
+          "runtime": "original_if_needed",
+          "access": "runtime"
+        },
+        {
+          "path": "product/lesson-registration/fixtures/shared/mock-image.png",
+          "blob": "68be1b26c17cac18c32b83a15e7a9d8db4c2d6b2",
+          "role": "verification_support",
+          "context": "on_demand",
+          "runtime": "original_if_needed",
+          "access": "runtime"
+        },
+        {
+          "path": "product/lesson-registration/fixtures/source/model-evaluation-cases.json",
+          "blob": "722f34885c01a311ee1b7311862a3eccddac0225",
+          "role": "verification_support",
+          "context": "on_demand",
+          "runtime": "original_if_needed",
+          "access": "selected_review_or_executed_harness"
+        },
+        {
+          "path": "product/lesson-registration/pyproject.toml",
+          "blob": "e0d15651392ae093f7424b78404697d63484c5ec",
+          "role": "runtime_dependency",
+          "context": "on_demand",
+          "runtime": "original_if_needed",
+          "access": "selected_review_or_executed_harness"
+        },
+        {
+          "path": "product/lesson-registration/src/lesson_registration/app/pg_integration.py",
+          "blob": "528764a496a705fca5094fd1ed70515a1122ea08",
+          "role": "implementation_target",
+          "context": "on_demand",
+          "runtime": "original_if_needed",
+          "access": "selected_review_or_executed_harness"
+        },
+        {
+          "path": "product/lesson-registration/src/lesson_registration/app/pg_serve.py",
+          "blob": "7e357d006f13580da1b5608e6f4fe6ea636905e5",
+          "role": "implementation_target",
+          "context": "on_demand",
+          "runtime": "original_if_needed",
+          "access": "selected_review_or_executed_harness"
+        },
+        {
+          "path": "product/lesson-registration/src/lesson_registration/app/r02_adapter.py",
+          "blob": "6f79872c5a67a8cc82e2f94af69c676c09fe73e6",
+          "role": "implementation_target",
+          "context": "on_demand",
+          "runtime": "original_if_needed",
+          "access": "selected_review_or_executed_harness"
+        },
+        {
+          "path": "product/lesson-registration/src/lesson_registration/app/store/pg_works.py",
+          "blob": "632511dfba59a24f551883133982671a2bc8aefe",
+          "role": "implementation_target",
+          "context": "on_demand",
+          "runtime": "original_if_needed",
+          "access": "selected_review_or_executed_harness"
+        },
+        {
+          "path": "product/lesson-registration/src/lesson_registration/app/store/postgres.py",
+          "blob": "6216ac09508ba9e6ac28f67dc2d5729ca8d215fd",
+          "role": "implementation_target",
+          "context": "on_demand",
+          "runtime": "original_if_needed",
+          "access": "selected_review_or_executed_harness"
+        },
+        {
+          "path": "product/lesson-registration/src/lesson_registration/composition/wiring.py",
+          "blob": "e5d0cda47002655597b1d7a29bbcfbf5ba2ff89a",
+          "role": "implementation_target",
+          "context": "on_demand",
+          "runtime": "original_if_needed",
+          "access": "selected_review_or_executed_harness"
+        },
+        {
+          "path": "product/lesson-registration/src/lesson_registration/platforms/kmong/host_ports.py",
+          "blob": "01afcd7150733d35917b4b859e847ea2d253496e",
+          "role": "implementation_target",
+          "context": "on_demand",
+          "runtime": "original_if_needed",
+          "access": "runtime"
+        },
+        {
+          "path": "product/lesson-registration/src/lesson_registration/platforms/kmong/registration_port.py",
+          "blob": "61f89108c8decf00c562356f704bf700a1addaa3",
+          "role": "implementation_target",
+          "context": "on_demand",
+          "runtime": "original_if_needed",
+          "access": "selected_review_or_executed_harness"
+        },
+        {
+          "path": "product/lesson-registration/src/lesson_registration/remote/runtime.py",
+          "blob": "0ccf06e10474f300261d7ba21300c14e2d2ad8d2",
+          "role": "implementation_target",
+          "context": "on_demand",
+          "runtime": "original_if_needed",
+          "access": "selected_review_or_executed_harness"
+        },
+        {
+          "path": "product/lesson-registration/src/lesson_registration/remote/transport.py",
+          "blob": "4721af867be5c1cd1acc7a21d7db5648c1883569",
+          "role": "implementation_target",
+          "context": "on_demand",
+          "runtime": "original_if_needed",
+          "access": "selected_review_or_executed_harness"
+        },
+        {
+          "path": "product/lesson-registration/tests/modules/app/e2e_kmong_first_registration.py",
+          "blob": "a57f5f42bf4b02a57ee55106e5b4cffced1a4d06",
+          "role": "verification_support",
+          "context": "on_demand",
+          "runtime": "original_if_needed",
+          "access": "selected_review_or_executed_harness"
+        },
+        {
+          "path": "product/lesson-registration/tests/modules/app/e2e_kmong_scenarios.py",
+          "blob": "44fe00e7518dacba070e88952fbd392af5ec7dea",
+          "role": "verification_support",
+          "context": "on_demand",
+          "runtime": "original_if_needed",
+          "access": "selected_review_or_executed_harness"
+        },
+        {
+          "path": "product/lesson-registration/tests/modules/app/postgres/run_all.py",
+          "blob": "d0c5fa9f6958d57d977a8717af000fce83336d30",
+          "role": "verification_support",
+          "context": "on_demand",
+          "runtime": "original_if_needed",
+          "access": "selected_review_or_executed_harness"
+        },
+        {
+          "path": "product/lesson-registration/tests/modules/app/postgres/test_foundation.py",
+          "blob": "696d3469464b8bae292c0ebc2a2ec61083502914",
+          "role": "verification_support",
+          "context": "on_demand",
+          "runtime": "original_if_needed",
+          "access": "selected_review_or_executed_harness"
+        },
+        {
+          "path": "product/lesson-registration/tests/modules/preparation/model_compare.py",
+          "blob": "1c746e8adf086ebfd53c2b6661520b91328f7996",
+          "role": "optional_reference",
+          "context": "on_demand",
+          "runtime": "static_only_no_live_execution",
+          "access": "selected_review_or_executed_harness"
+        },
+        {
+          "path": "product/lesson-registration/uv.lock",
+          "blob": "6fdf74e5cb5290d7e6b2dde6c6ff3f3f724e36fb",
+          "role": "runtime_dependency",
+          "context": "on_demand",
+          "runtime": "original_if_needed",
+          "access": "runtime"
+        },
+        {
+          "path": "product/lesson-registration/web/dev/seed-local-owner.sql",
+          "blob": "4362564ab4dee2ebd1ceb9674b87dd16613125c3",
+          "role": "verification_support",
+          "context": "on_demand",
+          "runtime": "original_if_needed",
+          "access": "runtime"
+        },
+        {
+          "path": "product/lesson-registration/web/index.html",
+          "blob": "c6a1682930029d762e2aed6f681248f9cd0a93ae",
+          "role": "implementation_target",
+          "context": "on_demand",
+          "runtime": "original_if_needed",
+          "access": "selected_review_or_executed_harness"
+        },
+        {
+          "path": "product/lesson-registration/web/js/kmong-form.js",
+          "blob": "078e5caa959aab9986a2960ea429d71ebee8ae11",
+          "role": "implementation_target",
+          "context": "on_demand",
+          "runtime": "original_if_needed",
+          "access": "selected_review_or_executed_harness"
+        },
+        {
+          "path": "product/lesson-registration/web/js/review-values.js",
+          "blob": "507a63770f90c7fd4f858c788e43c1366af5809e",
+          "role": "implementation_target",
+          "context": "on_demand",
+          "runtime": "original_if_needed",
+          "access": "selected_review_or_executed_harness"
+        },
+        {
+          "path": "product/lesson-registration/web/js/review.js",
+          "blob": "6a024de1ec13f798bdfdb579b6341eae157a9d3f",
+          "role": "implementation_target",
+          "context": "on_demand",
+          "runtime": "original_if_needed",
+          "access": "selected_review_or_executed_harness"
+        },
+        {
+          "path": "product/lesson-registration/WORKSPACE.json",
+          "blob": "d19ffce712a896d541cdb2af20ac09227776ddef",
+          "role": "runtime_dependency",
+          "context": "selected_only",
+          "runtime": "original_required",
+          "access": "runtime"
+        }
+      ],
+      "runtime_pins": [
+        {
+          "ref": "197987047ea9a305072bba3fdff816c5c37b0157",
+          "path": "docs/artifacts/design/lesson-registration-20261124/data-schema-v4.1.json",
+          "blob": "de6c147216ee68bae75a9d18f9127c327701fa5a"
+        },
+        {
+          "ref": "c7d939d299710726e1601a7dd87b7d80122a9ca6",
+          "path": "docs/artifacts/design/lesson-registration-20261124/platform-profiles-v2.json",
+          "blob": "d2269247135fda97295964b657c3154704de5049"
+        },
+        {
+          "ref": "197987047ea9a305072bba3fdff816c5c37b0157",
+          "path": "docs/artifacts/design/lesson-registration-20261124/common-integration-v1.json",
+          "blob": "9df34e576f8a7c63c7ee84d01893a77631ce0360"
+        },
+        {
+          "ref": "197987047ea9a305072bba3fdff816c5c37b0157",
+          "path": "docs/artifacts/design/lesson-registration-20261124/trace-index-v0.9.json",
+          "blob": "987018e3e41f15521de6ba2fef33867cea81a88d"
+        }
+      ],
+      "runtime_groups": [
+        "tests/modules/web",
+        "tests/modules/preparation",
+        "tests/modules/remote",
+        "tests/modules/kmong",
+        "tests/modules/soomgo",
+        "tests/modules/app/postgres"
+      ],
+      "note": "목록은 직접 대조한 주요 경로와 확인한 pin이다. 각 실행 명령의 테스트 모듈과 하위 import가 실행 환경에서 사용되었다. 하위 파일 I/O 전수 추적은 수행하지 않았다. worktree에는 원본 저장소 전체 파일이 있으며 기술적 접근 제한을 적용하지 않았다.",
+      "pinned_contracts": [
+        {
+          "id": "DDL",
+          "ref": "d81081486b7f14b277c367d5b1fdac882022b247",
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/native-schema-v03.sql",
+          "blob": "94860a93cd69205efbcd85cc5fa0b9bb14bd004e",
+          "selection": "테스트 하네스가 임시 PG에 DDL을 적용했다."
+        },
+        {
+          "id": "WIRE",
+          "ref": "d81081486b7f14b277c367d5b1fdac882022b247",
+          "path": "docs/artifacts/planning/lesson-registration-20261130/R01/team-integrated-detail-design/exchange-v03.json",
+          "blob": "69d749e6a46e54244c3461a6e1d8306b81df94b1",
+          "selection": "하네스가 API 응답 비교에 사용한 $defs."
+        }
+      ],
+      "verified_against_git": {
+        "snapshot_paths": 26,
+        "runtime_pins": 4,
+        "pinned_contracts": 2
+      }
+    }
+  },
+  "environment": {
+    "os": "Windows 11 Home",
+    "python": "3.12.7",
+    "uv": "0.13.1",
+    "node": "24.22.1",
+    "postgres": "14.24",
+    "playwright": "1.57.0 Chromium headless",
+    "dependencies": "uv sync --locked --no-cache --python 3.12 --group app --group remote --group verification. 첫 캐시 설치는 fastapi wheel 메타데이터 검증 오류로 중단됐고, no-cache 재시도에서 동일 lock으로 설치했다.",
+    "execution": "별도 detached worktree에서 지정 커밋 HEAD 확인. 제품 폴더의 격리 venv, 임시 PostgreSQL 클러스터/포트, loopback API·Viewer·합성 크몽, 합성 강사와 자료. 자격 증명 관련 상속 환경(LR_, PG*, OPENAI_)을 테스트 프로세스에서 제거하고 LR_ENVIRONMENT=mock을 설정했다. 서버의 registry 및 외부 플랫폼은 대역이며 실제 내부 준비·API·DB·브라우저·실행기와 결합했다. 브라우저 통합에서 LR_PORTS=integration, LR_R05_PORTS=lesson_registration.platforms.kmong.host_ports:build를 사용했다.",
+    "controls": "로컬 실행 프로세스에 별도 OS 네트워크 차단·Git 객체 접근 차단은 설정하지 않았다. 실제 외부 계정·플랫폼 요청·유료 모델 호출 없이 실행했다. 지정 공개 요청서 조회와 고정 의존성 다운로드는 준비 과정이다.",
+    "independence": "별도 worktree를 사용했다. 채팅 세션이나 Git 객체 저장소를 새로 격리하지 않았다. 운영 범위 확인 중 CURRENT 출력에 과거 판단 요약 일부가 노출되었다. 해당 요약을 기준이나 결과 근거로 사용하지 않았다. 완전한 사전 정보 차단이 적용되지 않았다. 모듈 테스트 코드는 실행 입력으로 활용하고 시험 결과는 이번 실행에서 생성했다."
+  },
+  "own_criteria": [
+    {
+      "id": "C01",
+      "criterion": "현재 단계의 입력·준비·인증·승인·제출·관측·결과 경로의 존재와 도달성을 확인한다. S01~S08의 전체 설계 상태는 단계 합격 조건과 구분한다."
+    },
+    {
+      "id": "C02",
+      "criterion": "동일 준비 기준의 온라인/오프라인 정보·이미지와 접수 값이 일치하고, 50분 입력을 자의적으로 60분으로 보정하지 않는지 확인한다."
+    },
+    {
+      "id": "C03",
+      "criterion": "검토→수락→실행→합성 관측을 연결해 기준 digest·필드·후상태가 유지되는지 확인한다. 사용자 화면의 승인 가시성도 별도로 검사한다."
+    },
+    {
+      "id": "C04",
+      "criterion": "동일 명령 재전송 시 같은 영수증과 1회 접수, 다른 본문이면 충돌, 수락 이후 변경은 거절되는지 본다."
+    },
+    {
+      "id": "C05",
+      "criterion": "입력 제약 위반과 외부 명시 거절에서 원인·다음 행동을 확인하며 성공으로 표시되는지 점검한다."
+    },
+    {
+      "id": "C06",
+      "criterion": "직접 로그인, 1회 Viewer grant, 승인 전 버튼 잠금 및 실행 수를 점검한다."
+    },
+    {
+      "id": "C07",
+      "criterion": "실제 적용되는 설명·이미지·오프라인 위치·기간을 승인 전에 읽고 확인할 수 있는지 점검한다."
+    },
+    {
+      "id": "C08",
+      "criterion": "고정 의존성과 합성 fixture로 Windows에서 테스트를 재실행할 수 있는지 확인한다."
+    },
+    {
+      "id": "C09",
+      "criterion": "한 건의 관측 시간이 남는 범위를 기록한다. 사용자의 반복 업무 절감 및 부하 하 효율은 별도 측정 대상이다."
+    }
+  ],
+  "scope": [
+    {
+      "area_id": "V01",
+      "method": "mixed",
+      "implementation_status": "implemented",
+      "verification_status": "fail",
+      "execution_kind": "mixed",
+      "requirements": [
+        "US06",
+        "US10",
+        "US12",
+        "US19",
+        "US28",
+        "US29",
+        "US38"
+      ],
+      "criteria": [
+        "C01",
+        "C05",
+        "C07"
+      ],
+      "evidence": [
+        "WEB",
+        "E2E",
+        "SCENARIOS",
+        "PROBE",
+        "PROBE-OFFLINE"
+      ],
+      "result": "작성·확정·로그인 후 승인·결과 화면 동작을 봤다. 승인 대상 설명의 전체 표시에는 결함이 있다.",
+      "not_verified": "키보드만으로 이용, 모바일, 스크린리더, 브라우저 교차검증 미실행."
+    },
+    {
+      "area_id": "V02",
+      "method": "mixed",
+      "implementation_status": "implemented",
+      "verification_status": "pass",
+      "execution_kind": "mixed",
+      "requirements": [
+        "US14",
+        "US17",
+        "US29",
+        "US30",
+        "US38",
+        "US41"
+      ],
+      "criteria": [
+        "C02",
+        "C03",
+        "C04",
+        "C05"
+      ],
+      "evidence": [
+        "PG",
+        "E2E",
+        "SCENARIOS",
+        "RESILIENCE",
+        "ACCESS"
+      ],
+      "result": "FastAPI와 worker가 수락값을 보존하고 명시 거절과 중복 키를 구분했다.",
+      "not_verified": "별도 API 전체 40개 경로 대조 및 프로덕션 인증·운영 설정 미검증."
+    },
+    {
+      "area_id": "V03",
+      "method": "mixed",
+      "implementation_status": "implemented",
+      "verification_status": "pass",
+      "execution_kind": "mixed",
+      "requirements": [
+        "US10",
+        "US12",
+        "US14",
+        "US29",
+        "US38",
+        "US40"
+      ],
+      "criteria": [
+        "C02",
+        "C03",
+        "C04"
+      ],
+      "evidence": [
+        "PG",
+        "E2E",
+        "SCENARIOS",
+        "RESILIENCE"
+      ],
+      "result": "임시 PostgreSQL에서 영수증·승인 입력·상태·관측 기록을 확인했다.",
+      "not_verified": "장기 데이터 이행·백업 복원·부하와 운영 장애는 미검증."
+    },
+    {
+      "area_id": "V04",
+      "method": "mixed",
+      "implementation_status": "partial",
+      "verification_status": "pass",
+      "execution_kind": "mixed",
+      "requirements": [
+        "US17",
+        "US18",
+        "US19"
+      ],
+      "criteria": [
+        "C02",
+        "C03",
+        "C05"
+      ],
+      "evidence": [
+        "PREP",
+        "SCENARIOS"
+      ],
+      "result": "통합 서버의 R02 준비는 강사 응답을 구조화하고 값의 제약을 검증한다. 50분 입력 차단을 Chromium에서 확인했다. 외부 모델 어댑터는 별도 코드가 있으며 응답 대역 시험을 통과했다. 통합 구성의 extractor는 모델을 호출하지 않는다.",
+      "not_verified": "선택적 외부 모델, 실제 자유형식 사용자 자료의 추출 품질과 비용 미검증."
+    },
+    {
+      "area_id": "V05",
+      "method": "mixed",
+      "implementation_status": "implemented",
+      "verification_status": "pass",
+      "execution_kind": "mixed",
+      "requirements": [
+        "US22",
+        "US36",
+        "US48",
+        "US46"
+      ],
+      "criteria": [
+        "C04",
+        "C06"
+      ],
+      "evidence": [
+        "REMOTE",
+        "E2E",
+        "RESILIENCE",
+        "ACCESS"
+      ],
+      "result": "로컬 WebSocket/Viewer와 실제 내부 브라우저로 합성 사이트에 직접 로그인했다. grant가 브라우저 저장소에 남지 않는 것을 확인했다. 수락 이후 실행 전 서버가 재시작하면 메모리의 인증 세션이 사라져 접수가 0건으로 끝나는 조건을 확인했다.",
+      "not_verified": "실제 플랫폼 인증·OTP, WAN 지연, 장시간 접속 및 운영 접근 통제 및 활성 서버 로그 전체의 민감정보 검사는 미검증."
+    },
+    {
+      "area_id": "V06",
+      "method": "mixed",
+      "implementation_status": "implemented",
+      "verification_status": "pass",
+      "execution_kind": "mixed",
+      "requirements": [
+        "US31",
+        "US38",
+        "US41"
+      ],
+      "criteria": [
+        "C02",
+        "C03",
+        "C05"
+      ],
+      "evidence": [
+        "PLATFORMS",
+        "E2E",
+        "SCENARIOS",
+        "RESILIENCE"
+      ],
+      "result": "합성 크몽 접수 및 별도 readback 관측, 거절 분류를 확인했다. 숨고는 선택 모듈 시험을 실행했다.",
+      "not_verified": "실제 플랫폼 정책·접수·심사·공개, 다른 플랫폼이나 기존 외부 상품 관리의 전체 연동 미검증."
+    },
+    {
+      "area_id": "V07",
+      "method": "mixed",
+      "implementation_status": "partial",
+      "verification_status": "fail",
+      "execution_kind": "mixed",
+      "requirements": [
+        "US17",
+        "US22",
+        "US28",
+        "US29",
+        "US30",
+        "US31",
+        "US38"
+      ],
+      "criteria": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "evidence": [
+        "E2E",
+        "SCENARIOS",
+        "PROBE",
+        "PROBE-OFFLINE",
+        "RESILIENCE",
+        "ACCESS"
+      ],
+      "result": "정상 합성 경로는 끝까지 실행됐고 서버 보관값과 접수값이 일치했다. 실제 제출 정보 일부를 승인 전에 사용자에게 보여 주지 않는 문제가 확인됐다.",
+      "not_verified": "전체 설계의 자체 계정·다중 플랫폼·외부 수정/삭제 및 업무 절감 효과는 미검증."
+    }
+  ],
+  "executions": [
+    {
+      "id": "WEB",
+      "command": "node --test tests/modules/web/js/*.test.mjs; python -m unittest discover -s tests/modules/web -p test_*.py",
+      "initial_state": "웹 JS·Python 모듈, 합성 응답/상태",
+      "expected": "저장, 재시도, 검토 및 결과 모델의 단언 통과",
+      "observed": "JS 71/71, Python 18/18, 각 exit 0",
+      "post_state": "실제 UI는 E2E에서 별도 확인했다.",
+      "executed": true,
+      "method": "runtime_test",
+      "verification_status": "pass"
+    },
+    {
+      "id": "PG",
+      "command": "python tests/modules/app/postgres/run_all.py",
+      "initial_state": "모듈마다 별도 합성 데이터와 임시 PostgreSQL",
+      "expected": "명령, 레슨, 준비·수락, 실행·결과, 조회의 DB/서비스 단언 통과",
+      "observed": "20/20 모듈, 364/364 테스트, skip 0, exit 0.",
+      "post_state": "운영 DB 사용 없음.",
+      "executed": true,
+      "method": "runtime_test",
+      "verification_status": "pass",
+      "modules": [
+        {
+          "name": "test_foundation",
+          "tests_passed": 9,
+          "test_seconds": 7.82
+        },
+        {
+          "name": "test_lessons",
+          "tests_passed": 23,
+          "test_seconds": 34.977
+        },
+        {
+          "name": "test_works",
+          "tests_passed": 20,
+          "test_seconds": 28.399
+        },
+        {
+          "name": "test_accept",
+          "tests_passed": 20,
+          "test_seconds": 26.524
+        },
+        {
+          "name": "test_exec",
+          "tests_passed": 23,
+          "test_seconds": 36.639
+        },
+        {
+          "name": "test_result",
+          "tests_passed": 28,
+          "test_seconds": 72.452
+        },
+        {
+          "name": "test_retire",
+          "tests_passed": 25,
+          "test_seconds": 57.347
+        },
+        {
+          "name": "test_agreements",
+          "tests_passed": 27,
+          "test_seconds": 57.545
+        },
+        {
+          "name": "test_http",
+          "tests_passed": 12,
+          "test_seconds": 24.703
+        },
+        {
+          "name": "test_integration",
+          "tests_passed": 19,
+          "test_seconds": 61.89
+        },
+        {
+          "name": "test_deploy",
+          "tests_passed": 21,
+          "test_seconds": 41.789
+        },
+        {
+          "name": "test_r02_adapter",
+          "tests_passed": 21,
+          "test_seconds": 31.876
+        },
+        {
+          "name": "test_catalog",
+          "tests_passed": 14,
+          "test_seconds": 17.03
+        },
+        {
+          "name": "test_expiry",
+          "tests_passed": 16,
+          "test_seconds": 15.037
+        },
+        {
+          "name": "test_fuzz",
+          "tests_passed": 15,
+          "test_seconds": 18.534
+        },
+        {
+          "name": "test_rule_evaluator",
+          "tests_passed": 32,
+          "test_seconds": 92.638
+        },
+        {
+          "name": "test_viewer_grant",
+          "tests_passed": 10,
+          "test_seconds": 9.264
+        },
+        {
+          "name": "test_autoheal",
+          "tests_passed": 4,
+          "test_seconds": 8.844
+        },
+        {
+          "name": "test_host_services",
+          "tests_passed": 11,
+          "test_seconds": 13.609
+        },
+        {
+          "name": "test_viewer_route",
+          "tests_passed": 14,
+          "test_seconds": 7.772
+        }
+      ]
+    },
+    {
+      "id": "PREP",
+      "command": "python -m unittest discover -s tests/modules/preparation -p test_*.py",
+      "initial_state": "합성 모델 응답/준비 fixture. 정상 checkout과 Git blob 원본 바이트의 두 조건.",
+      "expected": "fixture digest 일치와 구조화·정정·제약·응답 처리 시험 통과",
+      "observed": "첫 실행 62개 중 4 오류. 정확한 Git blob 바이트를 검증용 worktree에 일시 적용한 재실행 62/62, exit 0.",
+      "post_state": "fixture를 기존 checkout 바이트로 복원했다. 모델 응답 대역만 사용했다.",
+      "executed": true,
+      "method": "runtime_test",
+      "verification_status": "pass"
+    },
+    {
+      "id": "REMOTE",
+      "command": "python -m unittest discover -s tests/modules/remote -p test_*.py",
+      "initial_state": "로컬 서버·합성 인증과 세션·전송 대역",
+      "expected": "Viewer/권한/실행 및 전송 단언 통과",
+      "observed": "37/37, exit 0. websockets legacy handler deprecation warning 관측.",
+      "post_state": "실제 외부 세션 없음.",
+      "executed": true,
+      "method": "runtime_test",
+      "verification_status": "pass"
+    },
+    {
+      "id": "PLATFORMS",
+      "command": "python -m unittest discover -s tests/modules/kmong -p test_*.py; python -m unittest discover -s tests/modules/soomgo -p test_*.py",
+      "initial_state": "합성 플랫폼 페이지·권한·저장 응답",
+      "expected": "플랫폼 모듈의 실행/응답 판정 단언 통과",
+      "observed": "크몽 64/64, 숨고 6/6, 각 exit 0.",
+      "post_state": "로컬 합성 경로만 관측.",
+      "executed": true,
+      "method": "runtime_test",
+      "verification_status": "pass"
+    },
+    {
+      "id": "E2E",
+      "command": "python tests/modules/app/e2e_kmong_first_registration.py",
+      "initial_state": "빈 임시 DB에 합성 owner/계정 seed, 대표 이미지 1장, 60분 합성 보컬 레슨, 로컬 크몽·Chromium",
+      "expected": "작성부터 합성 접수·독립 확인까지 완료, 승인 및 공개 상태는 대기, 실행·제출 각각 1회",
+      "observed": "17개 확인(PG 서버 기동 포함), ALL PASSED, exit 0. 승인 전 버튼 잠김, Viewer grant 미저장, 접수만 확인 표시, 결과 재조회 후 실행·접수 각 1건.",
+      "post_state": "PostgreSQL 목표 1건 ENDED/CONFIRMED. 승인 값과 60분 준비값, ACCEPTANCE/ATTEMPT/JUDGMENT/OBSERVATION 이력 확인. 임시 스택 정리.",
+      "executed": true,
+      "method": "runtime_test",
+      "verification_status": "pass"
+    },
+    {
+      "id": "SCENARIOS",
+      "command": "python tests/modules/app/e2e_kmong_scenarios.py KM-T02a KM-T05 KM-T06 KM-T08",
+      "initial_state": "같은 구성의 별도 합성 스택에서 케이스별 브라우저 컨텍스트",
+      "expected": "값 보존, 정확한 접수, 명시 거절의 표시, 중복 방지",
+      "observed": "4 PASS, exit 0. T02a: 50분 보존·필드 안내·로그인 차단. T05: 온라인/오프라인 각각 접수 1건, 전체 합성 접수값(이미지 digest 포함) 차이 0, 수락 후 편집 409. T06: FAILED, 접수 0, VALIDATION_FAILED 표시. T08: 같은 영수증, 변경 본문 409/IDEMPOTENCY_CONFLICT, 접수 1건.",
+      "post_state": "T05의 preview_equal은 API 검토값·digest의 고정 및 일부 요금제 값을 비교한다. 실제 화면 전체가 보이는 조건은 PROBE에서 별도 확인했다.",
+      "executed": true,
+      "method": "runtime_test",
+      "verification_status": "pass"
+    },
+    {
+      "id": "PROBE",
+      "command": "python <임시 worktree>/review_probe.py",
+      "initial_state": "합성 Chromium 스택에서 자동 채움 후 서비스 설명을 250자로 교체. 끝을 구별할 수 있는 합성 문장으로 마무리.",
+      "expected": "검토 API와 화면이 같은 전체 설명을 제공하며 승인 전에 끝 문장까지 읽을 수 있음.",
+      "observed": "검토 API 원문 일치(250자), 화면 끝 문장 없음, 동의 체크 후 제출 버튼 활성, 접수 0건. 단언 실패 exit 1. 순수 JS 렌더에서도 앞 141자가 같은 서로 다른 두 내용이 동일한 검토 표를 생성했다.",
+      "post_state": "승인 요청을 보내지 않고 브라우저와 임시 DB를 정리했다.",
+      "reproduction": "e2e_kmong_scenarios.py의 Stack/new_page/로그인 보조 사용. 기본 화면 autofill 후 #f-description에 '호흡, 발성, 발음과 음정을 점검하며 수업 시간에 함께 녹음 내용을 검토합니다. '를 5번 반복하고 '마지막 문장에서는 합성 수업 자료를 확인합니다'를 붙인다. 60분으로 확정, MOCK 로그인 후 GET /v1/works/{work_id}의 review.values와 [data-preview]의 inner_text를 비교한다. 동의 체크 이후 버튼 활성과 합성 접수 수를 확인한다.",
+      "temporary_probe_sha256": "5d44c2a1c6d5179a88b193c0e80d5ec7a4a1e7b777f168186a963e899f0bf02f",
+      "executed": true,
+      "method": "runtime_test",
+      "verification_status": "fail"
+    },
+    {
+      "id": "PROBE-OFFLINE",
+      "command": "python <임시 worktree>/review_offline_probe.py",
+      "initial_state": "60분 합성 오프라인 레슨, 공개 범위 확인, 합성 대표 이미지 1장 및 요금제 3개.",
+      "expected": "승인 전에 준비된 대표 이미지, 공개 주소, 각 요금제 기간을 서버 값 기준으로 확인 가능.",
+      "observed": "DB 준비값에 이미지 1장·주소·요금제 period=month 3건. 검토 API에서 이미지·지역·기간 미제공. 화면 대표 이미지 자리의 img 0개, 동의 체크 뒤 제출 버튼 활성, 접수 0건. 단언 실패 exit 1.",
+      "post_state": "실제 승인 없이 임시 DB 및 브라우저 정리.",
+      "reproduction": "e2e_kmong_scenarios.py의 reach_review(..., offline_address='서울 합성 구역 보컬 연습실')를 사용한다. DB selection의 prep.prepared와 GET /v1/works/{work_id} review.values를 대조한다. [data-panel=review]의 .p-thumb img 개수 및 동의 체크 후에 제출 버튼 활성과 합성 접수 수를 확인한다.",
+      "temporary_probe_sha256": "03645125ad1823c66e1c8c0cca625a46f05258d07461a32d0606d3ed26e7c065",
+      "executed": true,
+      "method": "runtime_test",
+      "verification_status": "fail"
+    },
+    {
+      "id": "RESILIENCE",
+      "command": "python tests/modules/app/e2e_kmong_scenarios.py KM-T02b KM-T04a KM-T07 KM-T07b KM-T07c KM-T07d KM-T09",
+      "initial_state": "동일 제품 조합에 주소가 다른 별도 loopback 합성 스택. 사례별 브라우저 컨텍스트와 합성 플랫폼 응답 모드.",
+      "expected": "제목 보존, 미인증 상태에서 승인 잠금, 조회 결과에 따라 접수 분류, 서버 재시작 시 값 보존 및 중복 실행 방지.",
+      "observed": "7 PASS, exit 0. T02b: '1:1'과 '일대일' 각각 제목 보존 및 1회 접수. T04a: 인증 미완료, 승인 잠김, 접수 0. T07: 응답 유실+독립 조회 성공, CONFIRMED/1건. T07b·c: 조회 장애·값 불일치, UNKNOWN/각 1건. T07d: 제출 전 조회 불가, UNKNOWN/0건. T09: 수락 이후 실행 전 서버 재시작, 고정 입력 보존, 세션 소실, ENDED/NOT_REACHED, 접수 0. 세 번째 기동에서도 결과·접수 변화 없음.",
+      "post_state": "재시작 케이스에서 이용자의 다시 로그인·새 목표 실행 절차까지는 검증하지 않았다.",
+      "executed": true,
+      "method": "runtime_test",
+      "verification_status": "pass"
+    },
+    {
+      "id": "ACCESS",
+      "command": "python tests/modules/app/e2e_kmong_scenarios.py KM-T04b KM-T10",
+      "method": "runtime_test",
+      "verification_status": "pass",
+      "executed": true,
+      "initial_state": "합성 owner와 두 번째 합성 owner, 인증 세션과 Viewer, 로컬 접수 및 API.",
+      "expected": "권한 철회 후 미제출, owner·origin 분리, 조회 응답 계약 및 저장 경계 유지.",
+      "observed": "2 PASS, exit 0. T04b: 철회 200, ACCEPTED/UNDETERMINED/AUTH_REQUIRED, 합성 접수 0, 다른 owner 404. T10: WorkView·GoalSummary·HistoryView 스키마 오류 0, 다른 owner 조회 세 건 404, 타 origin/owner 누락 거절, 조회한 DB 행에 합성 비밀번호 및 원문 grant 없음.",
+      "post_state": "로컬 샘플 한정. T10의 stack.log는 서버 종료 뒤에 수집되므로 현재 서버의 stderr 전체 비밀값 검증으로 집계하지 않았다."
+    }
+  ],
+  "issues": [
+    {
+      "id": "IV-R03-F01",
+      "area_ids": [
+        "V01",
+        "V07"
+      ],
+      "requirement_ids": [
+        "US28",
+        "US29",
+        "REVIEW"
+      ],
+      "criterion_ids": [
+        "C03",
+        "C07"
+      ],
+      "method": "mixed",
+      "implementation_status": "partial",
+      "verification_status": "fail",
+      "execution_kind": "mixed",
+      "finding": "승인 화면은 설명을 카드에서 140자, 검토 표에서 120자로 자른다. 사용자는 제출 가능한 상태에서도 서버가 보관한 설명 끝부분을 확인할 수 없다.",
+      "impact": "사용자가 승인 전에 공개될 설명의 전체 내용을 검토할 수 없다.",
+      "proposal": "카드의 요약을 유지하되 같은 서버 승인값의 전체 텍스트를 검토 화면에서 펼쳐 읽을 수 있게 하고, 250자 이상과 동일 접두어의 서로 다른 설명을 브라우저로 검증한다.",
+      "evidence": [
+        "PROBE",
+        "product/lesson-registration/web/js/review.js:25",
+        "product/lesson-registration/web/js/review.js:56",
+        "product/lesson-registration/web/js/review.js:103"
+      ]
+    },
+    {
+      "id": "IV-R03-F02",
+      "area_ids": [
+        "V01",
+        "V02",
+        "V07"
+      ],
+      "requirement_ids": [
+        "US17",
+        "US28",
+        "US29",
+        "REVIEW"
+      ],
+      "criterion_ids": [
+        "C01",
+        "C03",
+        "C07"
+      ],
+      "method": "mixed",
+      "implementation_status": "partial",
+      "verification_status": "fail",
+      "execution_kind": "mixed",
+      "finding": "온라인·오프라인 준비/접수값에는 대표 이미지가 있고 오프라인 준비/접수에 지역 값이 있다. 검토 API에는 두 필드가 없다. 요금제 검토 projection은 준비값의 period를 생략하며 화면은 기간 표시가 협의 중이라고 안내한다.",
+      "impact": "사용자가 승인 화면에서 실제 첨부와 지역 값, 요금제 기간을 서버 준비값 기준으로 확인하기 어렵다.",
+      "proposal": "동일한 승인 기준에 연결된 첨부 미리보기, 공개 주소·범위, 기간 표시를 제공한다. 온라인·오프라인 각각에서 화면 값, 수락 snapshot, 합성 접수값을 필드별로 비교한다.",
+      "evidence": [
+        "PROBE-OFFLINE",
+        "SCENARIOS",
+        "product/lesson-registration/src/lesson_registration/app/r02_adapter.py:49",
+        "product/lesson-registration/src/lesson_registration/app/r02_adapter.py:70",
+        "product/lesson-registration/web/js/review.js:78"
+      ]
+    },
+    {
+      "id": "IV-R03-F03",
+      "area_ids": [
+        "V04"
+      ],
+      "requirement_ids": [
+        "MILESTONE"
+      ],
+      "criterion_ids": [
+        "C08"
+      ],
+      "method": "mixed",
+      "implementation_status": "implemented",
+      "verification_status": "fail",
+      "execution_kind": "actual_internal",
+      "finding": "core.autocrlf=true인 Windows checkout에서 준비 평가용 fixture가 CRLF로 변환돼 SHA-256 검증에서 4개 시험이 오류로 끝났다. Git 원본 LF 바이트로 62개 모두 통과했다.",
+      "impact": "동일 커밋의 Windows 검증자가 환경 차이로 준비 시험을 재현하지 못할 수 있다.",
+      "proposal": "바이트 고정이 필요한 해당 fixture에 .gitattributes eol=lf를 적용하고 Windows 체크아웃에서 재실행한다.",
+      "evidence": [
+        "PREP",
+        "product/lesson-registration/tests/modules/preparation/model_compare.py:62",
+        "product/lesson-registration/fixtures/source/model-evaluation-cases.json"
+      ],
+      "working_sha256": "4e80dd358873f9bd6eb74d9e963023697cc8cc41297a74a7ba89680b6c1f02f6",
+      "blob_bytes_sha256": "1c81cf3954885553c8993a23bcf39e1b103aa46ecc27054f37d5a99b1f4107de"
+    }
+  ],
+  "limits": [
+    "C09에서는 로컬 단일 시나리오 실행 시간만 관측했다. 자동화 도구와 폴링 시간이 섞여 처리량과 실제 강사 시간 절감은 inconclusive다.",
+    "판정 범위는 이 스냅샷의 표본과 로컬·MOCK 관측이다. 전체 단계 완료, 실제 플랫폼 지원, 새 계약 채택 및 배포·실행 권한의 판단은 별도다.",
+    "X01은 선택 대상으로 미실행. 전 파일·48개 스토리·40개 API·모든 합성 시나리오의 전수 검증은 하지 않았다."
+  ],
+  "performance": {
+    "criterion_id": "C09",
+    "verification_status": "inconclusive",
+    "observations": "선택 E2E 시나리오 벽시계 T02a 1초, T05 온라인+오프라인 11초, T06 9초, T08 8초, T09 18초(초 단위 반올림). 로컬 단일 실행 표본이며 브라우저 자동화·폴링·서버 재기동 시간이 포함된다."
+  }
+}
