@@ -65,7 +65,7 @@ def build_services(dsn, *, registry=None, preparer=None, runtime=None, executor=
                    auth_state_store=None):
     """Compose every R03 service on one store. Ports default to the MOCK ones; inject real ports to replace them."""
     store = PostgresStore(dsn)
-    auth = PgAuth(store, runtime or MockRuntime(store))
+    auth = PgAuth(store, runtime or MockRuntime(store), demo_retention=auth_state_store is not None)
     execution = PgExecution(store, auth, executor or MockExecutor())
     result = PgResult(store, evaluator or RuleEvaluator(MockObserver()), strict_proofs=strict_proofs)
     services = {"ports": dict(port_labels or MOCK_LABELS), "store": store, "auth": auth, "exec": execution, "result": result,
@@ -74,7 +74,8 @@ def build_services(dsn, *, registry=None, preparer=None, runtime=None, executor=
                                                               preparer or MockPreparer()),
                 "retire": PgRetire(store, auth)}
     services["catalog"] = CapabilityCatalog(store, registry or MockRegistry())
-    services["worker"] = PgWorker(store, execution, result)
+    services["worker"] = PgWorker(store, execution, result,
+                                  dispose_demo_work=auth.dispose_demo_work if auth.demo_retention else None)
     services["host"] = PgHost(store, auth, asset_source)
     services["viewer_router"] = viewer_router
     return services

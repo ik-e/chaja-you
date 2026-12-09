@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "id": "EVIDENCE-TASK-068-20261209",
+  "kind": "document",
+  "subtype": "task_verification",
+  "title": "TASK-068 로컬 MOCK 시연 흐름 검증",
+  "status": "recorded",
+  "owner": "R03",
+  "date": "2026-12-09",
+  "task_ref": "docs/artifacts/tasks/TASK-068.json",
+  "phase_ref": "docs/human/phase-intents/PHASE-20261209-01.md",
+  "candidate_base": "05592441",
+  "dispatch_base": "5040fb43",
+  "branch": "r03/task-068-demo-readiness",
+  "environment": {
+    "platform": "Windows 11 · Python 3.12.7 · PostgreSQL 14.24 임시 클러스터 · Playwright 1.57 Chromium · Windows CurrentUser DPAPI",
+    "effects": "loopback 합성 크몽만 실행. 시험 각각 합성 계정과 격리 작업·DB·파일을 사용하고 종료 시 정리.",
+    "runtime_config": [
+      "LR_ENVIRONMENT=mock",
+      "LR_PORTS=integration",
+      "LR_R05_PORTS=lesson_registration.platforms.kmong.host_ports:build",
+      "LR_AUTH_STATE_DIR=<disposable directory>"
+    ],
+    "product_cwd": "product/lesson-registration",
+    "pythonpath": "제품 루트와 src 둘 다 포함"
+  },
+  "verification": [
+    {
+      "id": "DRAFT",
+      "criterion": "편집본만 저장되고 새 UI 브라우저 문맥에서 서버 입력이 돌아온다.",
+      "request": "PUT /v1/lessons/:id/draft · mode=CREATE · base_revision=0 · draft_generation=0 · trigger=EXPLICIT · 합성 레슨 A 입력.",
+      "response": "200 · 저장 편집본 generation=1. GET /draft 200은 제목 일치. GET /v1/lessons/:id?include_latest=true 200은 draft=true, latest=false.",
+      "observation": "새 Chromium 프런트엔드 문맥에서 서버 레슨을 선택해 같은 제목·최신본 없음 확인.",
+      "verdict": "pass"
+    },
+    {
+      "id": "DRAFT-CONFLICT",
+      "criterion": "오래된 기준이 실패하고 사용자가 명시적으로 선택할 때까지 내 입력과 서버 값을 각각 보존한다.",
+      "request": "같은 레슨에 다른 합성 입력을 먼저 PUT(200). 이전 generation의 UI가 PUT /v1/lessons/:id/draft를 전송.",
+      "response": "409 DRAFT_BASIS_CONFLICT. GET /draft로 다른 입력을 확인하고 GET lesson에서 latest=false 유지.",
+      "observation": "화면 충돌 상태, 내 입력 유지, 명시적 서버 값 선택 후 서버 제목 표시.",
+      "verdict": "pass"
+    },
+    {
+      "id": "LATEST",
+      "criterion": "확정 응답과 후속 GET이 같은 revision으로 확인된 이후만 확정으로 표시한다.",
+      "request": "POST /v1/lessons/:id/latest · mode=FROM_DRAFT · base_revision=0 · 저장된 draft_generation 및 edit_id · request_key. 첫 GET 최신본 응답을 Chromium에서 차단.",
+      "response": "확정 POST 200, latest_change_no=1. 읽기 실패 뒤 화면에서 같은 본문/키로 POST 재확인해 같은 1을 받고 GET 200 revision=1.",
+      "observation": "조회 실패 시 최신본 없음·미확인 안내·로그인 잠김. 재확인 뒤 UI 최신본 v1 및 서버의 확정 제목 일치.",
+      "verdict": "pass"
+    },
+    {
+      "id": "AUTH-NO-CONSENT",
+      "criterion": "첫 실행 후 비보존 인증의 브라우저 문맥이 폐기된다.",
+      "request": "POST /v1/access-contexts/authentication OPEN→Viewer 직접 합성 로그인→FINISH, 보존 요청 생략, 승인 후 작업 종료.",
+      "response": "실행 ENDED/CONFIRMED. POST authentication STATUS 200에서 state=CLOSED, cleanup=DISPOSED.",
+      "observation": "DPAPI 보존 파일 0개. 레슨 A 변경 이후 새 업무에서 Viewer 직접 로그인을 다시 수행.",
+      "verdict": "pass"
+    },
+    {
+      "id": "AUTH-RETAIN",
+      "criterion": "명시적으로 동의한 합성 인증만 암호화 보존하고 별도 Runtime 브라우저에서 사용한다.",
+      "request": "수정 A의 새 등록 업무에서 두 번째 직접 로그인. POST /v2/access-contexts/:id/retentions에 generation 및 consent=RETAIN_SYNTHETIC_AUTH.",
+      "response": "200 retained=true, 만료 시각 포함. 암호화 파일 1건.",
+      "observation": "수정 A는 새 등록으로 접수. 원본 로그인 브라우저가 닫힌 뒤 같은 접근의 새 Runtime 세대를 실제 실행·관찰에 사용.",
+      "verdict": "pass"
+    },
+    {
+      "id": "AUTH-REUSE",
+      "criterion": "새 레슨·새 업무·새 Runtime 브라우저에서 이전 합성 인증으로 작업 권한을 재확인한다.",
+      "request": "새 Chromium UI 컨텍스트에서 B 신규 작성/확정 및 B의 work_id·goal_id·선택 번호로 POST /v1/access-contexts/authentication OPEN.",
+      "response": "200 current.state=VERIFIED 및 permission=GRANTED, Viewer grant 없음. B에는 새 DB 접근 ID가 발급되며 내부에서 보존 접근을 참조.",
+      "observation": "B의 로그인 화면·로그인 POST 없이 미리보기와 승인에 도달. 합성 사이트의 로그인 POST는 A 두 건 그대로이며 총 접수는 A·수정 A·B 각 1건.",
+      "verdict": "pass"
+    },
+    {
+      "id": "AUTH-EXPIRY",
+      "criterion": "만료된 보존 상태를 재사용하지 않는다.",
+      "request": "임시 DB의 보존 접근 만료를 테스트에서 현재 시각으로 설정. 보존 상태 GET 후 다른 합성 레슨의 OPEN.",
+      "response": "GET 200 retained=false. OPEN 200 current.state=HUMAN 및 Viewer grant 제공.",
+      "observation": "승인 화면이 잠겨 있고 합성 접수 총 3건 그대로. 만료 대기는 DB 시각 조정으로 대체.",
+      "verdict": "pass"
+    },
+    {
+      "id": "OBSERVATION",
+      "criterion": "실행 중 실제 백엔드 MOCK 프레임·확대/축소·완료 상태 및 결과를 보여 준다.",
+      "request": "승인 후 결과 화면에서 읽기 전용 /remote/viewer/observe와 GET /v1/works/:id 실행.",
+      "response": "세 번 각각 1280px Chromium canvas 프레임과 ENDED/CONFIRMED. 접수와 심사/공개 결과는 구분.",
+      "observation": "세 번 각각 실제 canvas 픽셀, 확대·축소 시 표시 폭과 aria-expanded true/false, 실행 후 관찰 종료 문구를 검사. 기존 후보의 복원 경로에서는 DB 접근 세대로 Runtime 리스너를 조회해 프레임이 빠졌으며 세대 연결 후 같은 조건에서 재실행해 확인.",
+      "verdict": "pass"
+    },
+    {
+      "id": "RESULT-ERROR",
+      "criterion": "명시 거절과 결과 미확인은 성공으로 표시하지 않는다.",
+      "request": "KM-T06 합성 거절, KM-T07b 접수 뒤 응답 및 readback 유실, KM-T10 계약 및 범위 방어를 실행.",
+      "response": "3/3 PASS. T06 FAILED/VALIDATION_FAILED 및 접수 0건. T07b UNKNOWN 및 접수 1건/추가 접수 없음. T10 API 응답 스키마·소유권·타 origin·DB 값 범위 확인.",
+      "observation": "기존 T10 실행 중 서버 stderr 전체는 증거로 사용하지 않음.",
+      "verdict": "pass"
+    }
+  ],
+  "commands": [
+    {
+      "command": "uv sync --locked --no-cache --all-groups --python 3.12",
+      "result": "exit 0"
+    },
+    {
+      "command": "python tests/modules/app/e2e_demo_task_068.py",
+      "result": "TASK-068 PASS, 60초, 3개 합성 접수·2개 로그인 POST"
+    },
+    {
+      "command": "python tests/modules/app/e2e_kmong_scenarios.py KM-T06 KM-T07b KM-T10",
+      "result": "3 PASS"
+    },
+    {
+      "command": "python tests/modules/app/e2e_kmong_first_registration.py",
+      "result": "정상 경로 확인 17개, 기동 확인 포함"
+    },
+    {
+      "command": "node --test tests/modules/web/js/*.test.mjs",
+      "result": "77/77"
+    },
+    {
+      "command": "python tests/modules/app/postgres/test_lessons.py",
+      "result": "24/24, 제품 루트와 src를 PYTHONPATH에 포함해 재실행"
+    },
+    {
+      "command": "python tests/modules/app/postgres/test_host_services.py",
+      "result": "11/11"
+    },
+    {
+      "command": "python tests/modules/app/postgres/test_viewer_route.py",
+      "result": "14/14"
+    },
+    {
+      "command": "python -m unittest discover -s tests/modules/kmong -p test_*.py",
+      "result": "64/64"
+    },
+    {
+      "command": "python -m unittest discover -s tests/modules/remote -p test_*.py",
+      "result": "38/38, 로컬 fixture 연결 종료 및 websockets deprecation 메시지는 시험 실패로 집계되지 않음."
+    }
+  ],
+  "interfaces": [
+    {
+      "id": "IF-01",
+      "handoff": "R04: OPEN이 HUMAN+grant면 기존 로그인, VERIFIED·USABLE·MATCHED·GRANTED이고 grant가 없으면 보존 인증 사용으로 미리보기 진행. 최신본은 확정 영수증과 동일 revision GET 모두 확인 후 표시. A 수정은 새 등록."
+    },
+    {
+      "id": "IF-06",
+      "handoff": "R05: DB access_id/generation으로 실행을 식별하고 관찰자는 해당 바인딩의 Runtime 세대를 사용. 논리/물리 인증 보존과 세션 폐기, 새 문맥 재사용 독립 확인은 TASK-069에 남음."
+    }
+  ],
+  "limitations": [
+    "R05 독립 검증 인계 및 R04 UI 후보와의 직접 IF 확인 대기. R01 TASK-070 전체 readiness는 별도 판정.",
+    "Windows DPAPI·같은 로컬 사용자·같은 소유자/합성 연결 계정·PL01 MOCK 등록으로 한정. 실제 외부 플랫폼·운영 배포·다른 운영체제·장기 인증 미검증.",
+    "보존 인증을 쓰는 새 업무는 기존 보존 근거 또는 접근이 유효해야 한다. 만료 시 로그인으로 돌아가는 조건을 확인했다. 권한 철회 후의 새 작업 복귀, 서버 재기동 후 작업 복구, 브라우저 폐기 실패 복구는 별도 검증 대상이다.",
+    "work_context.py는 active phase drift를 반환했다. 등록된 TASK 및 CURRENT의 PHASE-20261209-01 일치와 R01 직접 지시를 기준으로 적용했다."
+  ]
+}

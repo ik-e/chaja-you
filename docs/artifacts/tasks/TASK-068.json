@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "TASK-068",
   "kind": "task",
-  "status": "할 일",
+  "status": "검토 중",
   "owner": "R03",
   "suggested_owner": null,
   "due": null,
@@ -43,7 +43,107 @@
     {"path": "docs/human/phase-intents/PHASE-20261209-01.md"},
     {"path": "docs/artifacts/tasks/TASK-066.json"}
   ],
-  "result": null,
+  "result": {
+    "summary": "지정 후보에서 편집본 복원·확정 재조회·인증 보존/폐기·새 레슨 인증 재사용과 실행 관찰을 연결했다. A·수정 A·B가 합성 접수 각 1건으로 끝났고 직접 로그인은 A의 두 업무에서만 관측했다.",
+    "claims": [
+      {
+        "id": "CLAIM-001",
+        "text": "편집본 PUT과 최신본 POST·GET을 구분하며 화면 재진입, 충돌 및 확정 재조회 실패를 UI·API로 확인했다.",
+        "status": "로컬 MOCK 검증",
+        "evidence_ids": [
+          "EVIDENCE-001",
+          "EVIDENCE-002",
+          "EVIDENCE-003"
+        ]
+      },
+      {
+        "id": "CLAIM-002",
+        "text": "미동의 접근은 종료 후 CLOSED/DISPOSED였다. 명시 동의 뒤에는 합성 보존 상태로 새 레슨과 새 Runtime 브라우저에 로그인 없이 이어졌고, 만료된 상태는 로그인으로 돌아갔다.",
+        "status": "로컬 MOCK 검증",
+        "evidence_ids": [
+          "EVIDENCE-001",
+          "EVIDENCE-002"
+        ]
+      },
+      {
+        "id": "CLAIM-003",
+        "text": "세 실행에서 백엔드 Chromium 프레임, 확대·축소와 종료 표시를 확인했다. 명시 거절과 접수 미확인의 결과 표시도 기존 시나리오로 확인했다.",
+        "status": "로컬 MOCK 검증",
+        "evidence_ids": [
+          "EVIDENCE-001",
+          "EVIDENCE-002",
+          "EVIDENCE-004"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "id": "EVIDENCE-001",
+        "label": "실제 HTTP와 후상태 관측 기록",
+        "path": "docs/artifacts/evaluations/EVIDENCE-TASK-068-20261209.json"
+      },
+      {
+        "id": "EVIDENCE-002",
+        "label": "TASK-068 재현용 로컬 브라우저 통합 검증",
+        "path": "product/lesson-registration/tests/modules/app/e2e_demo_task_068.py"
+      },
+      {
+        "id": "EVIDENCE-003",
+        "label": "편집본/최신본 UI 상태 회귀 시험",
+        "path": "product/lesson-registration/tests/modules/web/js/lessons.test.mjs"
+      },
+      {
+        "id": "EVIDENCE-004",
+        "label": "거절·미확인·계약 경계 기존 MOCK 시험",
+        "path": "product/lesson-registration/tests/modules/app/e2e_kmong_scenarios.py"
+      }
+    ],
+    "verification": [
+      {
+        "criterion": "편집본만 저장, 새 UI 문맥에서 복원, 오래된 요청 충돌 처리 및 동일 revision 재조회 뒤 최신본 확정 표시",
+        "verdict": "pass",
+        "evidence_ids": [
+          "EVIDENCE-001",
+          "EVIDENCE-002",
+          "EVIDENCE-003"
+        ]
+      },
+      {
+        "criterion": "무동의 폐기·명시 보존·새 레슨의 로그인 생략·만료 후 로그인 요구",
+        "verdict": "pass",
+        "evidence_ids": [
+          "EVIDENCE-001",
+          "EVIDENCE-002"
+        ]
+      },
+      {
+        "criterion": "세 실행의 프레임·확대/축소·종료 및 API 결과 일치, 거절과 접수 미확인 표시",
+        "verdict": "pass",
+        "evidence_ids": [
+          "EVIDENCE-001",
+          "EVIDENCE-002",
+          "EVIDENCE-004"
+        ]
+      },
+      {
+        "criterion": "R04 시연 UI의 최종 IF 직접 확인과 R05 별도 검증 인계",
+        "verdict": "inconclusive",
+        "evidence_ids": [
+          "EVIDENCE-001"
+        ]
+      }
+    ],
+    "uncertainties": [
+      "R04 UI 후보에서 상태·버튼 문구를 직접 대조할 검토가 남았다. 현재 확인은 R01 지정 후보와 R03 연결 수정의 조합이다.",
+      "R05 독립 관측 및 기술 제약 인계 미수신. 이번 증거는 Windows 현재 사용자 DPAPI·같은 소유자/연결 계정·크몽 MOCK 첫 등록에 한정한다.",
+      "work_context.py가 active phase drift를 보고했다. CURRENT, TASK의 phase 포인터와 R01 직접 지시는 PHASE-20261209-01에 일치했다."
+    ],
+    "decision_requests": [
+      "R04와 IF-01 확인: OPEN의 VERIFIED+grant 없음 및 확정 재조회 미확인 상태를 최종 UI에서 로컬로 대조한다.",
+      "R05와 IF-06 확인: 같은 DB 접근에서 바뀌는 Runtime 세대와 새 업무의 fresh context, 만료·폐기 제약을 독립 검증 결과에 대조한다.",
+      "R01: 선택 도구의 phase drift를 확인하고 TASK-070에서 최종 후보 전체 readiness를 판정한다."
+    ]
+  },
   "traceability": {"intent_refs": [], "design_refs": [], "requirement_refs": [], "evaluation_refs": []},
   "validation_plan": {
     "question": "각 화면 상태가 API 서버의 편집본·최신본·실행 결과와 같은가?",
@@ -55,8 +155,8 @@
   "intent_ref": "docs/human/responses/HRESP-20261209-01_demo-readiness-priority-and-assignment.md",
   "registration_authority_ref": "docs/human/responses/HRESP-20261209-01_demo-readiness-priority-and-assignment.md",
   "assignment_mode": "assigned",
-  "assignment_status": "R01 직접 배정 2026-12-09 · 담당자 수신/착수/ACK 별도 확인",
-  "work_branch": null,
+  "assignment_status": "R03 수신·구현 및 로컬 MOCK 검증 · R04/R05 직접 확인과 R01 통합 판정 대기",
+  "work_branch": "r03/task-068-demo-readiness",
   "workspace_path": null,
   "owned_paths": ["product/lesson-registration/app/", "product/lesson-registration/src/lesson_registration/remote/", "product/lesson-registration/src/lesson_registration/platforms/kmong/", "product/lesson-registration/fixtures/platforms/kmong/", "product/lesson-registration/web/js/"],
   "priority_note": "R01 후보의 시연 흐름에 필요한 상태 정합성만 검증/교정",

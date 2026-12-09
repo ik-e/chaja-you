@@ -19,11 +19,31 @@
 
 결과 미기록.
 
-### TASK-068 · 할 일
+### TASK-068 · 검토 중
 
 [작업과 상세 산출물](../artifacts/tasks/TASK-068.json)
 
-결과 미기록.
+지정 후보에서 편집본 복원·확정 재조회·인증 보존/폐기·새 레슨 인증 재사용과 실행 관찰을 연결했다. A·수정 A·B가 합성 접수 각 1건으로 끝났고 직접 로그인은 A의 두 업무에서만 관측했다.
+
+검증과 근거
+
+- 편집본만 저장, 새 UI 문맥에서 복원, 오래된 요청 충돌 처리 및 동일 revision 재조회 뒤 최신본 확정 표시 · pass
+- 무동의 폐기·명시 보존·새 레슨의 로그인 생략·만료 후 로그인 요구 · pass
+- 세 실행의 프레임·확대/축소·종료 및 API 결과 일치, 거절과 접수 미확인 표시 · pass
+- R04 시연 UI의 최종 IF 직접 확인과 R05 별도 검증 인계 · inconclusive
+- [실제 HTTP와 후상태 관측 기록](../artifacts/evaluations/EVIDENCE-TASK-068-20261209.json)
+- [TASK-068 재현용 로컬 브라우저 통합 검증](../../product/lesson-registration/tests/modules/app/e2e_demo_task_068.py)
+- [편집본/최신본 UI 상태 회귀 시험](../../product/lesson-registration/tests/modules/web/js/lessons.test.mjs)
+- [거절·미확인·계약 경계 기존 MOCK 시험](../../product/lesson-registration/tests/modules/app/e2e_kmong_scenarios.py)
+
+남은 불확실성과 결정 요청
+
+- R04 UI 후보에서 상태·버튼 문구를 직접 대조할 검토가 남았다. 현재 확인은 R01 지정 후보와 R03 연결 수정의 조합이다.
+- R05 독립 관측 및 기술 제약 인계 미수신. 이번 증거는 Windows 현재 사용자 DPAPI·같은 소유자/연결 계정·크몽 MOCK 첫 등록에 한정한다.
+- work_context.py가 active phase drift를 보고했다. CURRENT, TASK의 phase 포인터와 R01 직접 지시는 PHASE-20261209-01에 일치했다.
+- R04와 IF-01 확인: OPEN의 VERIFIED+grant 없음 및 확정 재조회 미확인 상태를 최종 UI에서 로컬로 대조한다.
+- R05와 IF-06 확인: 같은 DB 접근에서 바뀌는 Runtime 세대와 새 업무의 fresh context, 만료·폐기 제약을 독립 검증 결과에 대조한다.
+- R01: 선택 도구의 phase drift를 확인하고 TASK-070에서 최종 후보 전체 readiness를 판정한다.
 
 ### TASK-069 · 할 일
 

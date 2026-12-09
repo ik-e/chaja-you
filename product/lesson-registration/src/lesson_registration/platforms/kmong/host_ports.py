@@ -170,6 +170,38 @@ class HostViewerRuntime:
                             del self._attempts[attempt]
         return self._runtime.revoke_retained_state(state_ref, owner_id)
 
+    def discard_session(self, access_id, generation):
+        key = (access_id, generation)
+        with self._lock:
+            rid = self._sessions.get(key)
+            session = self._runtime.sessions.get(rid) if rid else None
+            if session is not None:
+                self._runtime._close(session, require_disposal=True)
+                self._runtime.sessions.pop(rid, None)
+            self._sessions.pop(key, None)
+            for attempt, entry in list(self._attempts.items()):
+                if entry[:2] == key:
+                    del self._attempts[attempt]
+
+    def restore_for_work(self, request):
+        """Verify saved MOCK identity in a fresh browser owned by the new work access."""
+        account = request["account_ref"]
+        if (request["expected_account_id"], account) != self._mock_registration_account:
+            raise AppError("AUTH_REQUIRED", "선택한 합성 계정의 보존 인증을 사용할 수 없습니다.")
+        access_id, generation = request["access_id"], request["generation"]
+        profile_id = ".".join(self._profile_ref[name] for name in ("platform", "object_kind", "version"))
+        with self._lock:
+            try:
+                verified = self._runtime.restore_retained_session(
+                    access_id, access_id, request["owner_id"], profile_id, account, request["state_ref"],
+                    permission_check=lambda identity, target: identity.get("external_account_ref") == account
+                    and target.get("identity", {}).get("external_account_ref") == account)
+            except PortFailure:
+                raise AppError("AUTH_REQUIRED", "보존된 합성 인증을 복원하지 못했습니다.") from None
+            self._sessions[(access_id, generation)] = access_id
+        return {"outcome": "VERIFIED", "native_account_key": verified["connection"]["account_ref"],
+                "identity_evidence_id": str(uuid4()), "session_usage": "USABLE", "permission": "GRANTED"}
+
     def _restore_retained(self, access_id, generation):
         binding = self._host.retained_auth_binding(access_id, generation, effect=True)
         if (binding["platform_id"], binding["environment"]) != ("PL01", "MOCK"):
@@ -234,7 +266,8 @@ class HostViewerRuntime:
                     or session.identity is None or session.identity.get("environment") != "mock"
                     or entry[2].page is not session.scoped_page):
                 raise AppError("AUTH_REQUIRED", "실행 화면을 사용할 수 없습니다.")
-            return self._runtime.attach_observer(rid, generation, sink)
+            # An encrypted restore opens another Runtime generation under the same DB access.
+            return self._runtime.attach_observer(rid, session.generation, sink)
 
     def _command(self, rid, owner, action, generation=None):
         command = {"action": action, "expected_revision": 1}

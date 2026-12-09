@@ -49,25 +49,28 @@ export function createLessonSession(api) {
 
   const view = () => ({ lessonId: s.lessonId, draft: s.draft, latest: s.latest, applied: s.applied, pending: s.pending, pendingCommit: s.pendingCommit });
 
-  async function refresh() {
+  async function refresh(lessonId = s.lessonId) {
     const [d, l] = await Promise.all([
-      api.get(`/v1/lessons/${s.lessonId}/draft`),
-      api.get(`/v1/lessons/${s.lessonId}`, { query: { include_latest: "true" } }),
+      api.get(`/v1/lessons/${lessonId}/draft`),
+      api.get(`/v1/lessons/${lessonId}`, { query: { include_latest: "true" } }),
     ]);
     return { d, l };
   }
 
   /** 레슨 불러오기. 없으면 {exists:false}(새 레슨으로 시작), 서버 오류·무응답은 그대로 돌려준다. */
   async function load(lessonId) {
+    const { d, l } = await refresh(lessonId);
+    const missing = d.status === 404 && l.status === 404;
+    if (!missing && (!d.ok || !l.ok)) return { ok: false, result: d.ok ? l : d };
+    if (s.lessonId !== lessonId) {
+      s.pending = null;
+      s.pendingCommit = null;
+    }
     s.lessonId = lessonId;
-    s.pending = null;
-    const { d, l } = await refresh();
-    if (d.unknown || l.unknown) return { ok: false, result: d.unknown ? d : l };
-    if (d.status === 404 && l.status === 404) {
+    if (missing) {
       s.draft = null; s.latest = null; s.applied = false;
       return { ok: true, exists: false };
     }
-    if (!d.ok || !l.ok) return { ok: false, result: d.ok ? l : d };
     s.draft = d.data;
     s.latest = l.data.latest || null;
     s.applied = !!l.data.copies?.applied;
@@ -177,7 +180,7 @@ export function createLessonSession(api) {
 
   async function sendCommit(key, body) {
     const res = await api.post(`/v1/lessons/${s.lessonId}/latest`, body);
-    if (res.unknown) {
+    if (res.unknown || res.status === 202) {
       s.pendingCommit = { key, body };
       return { kind: "unknown", key, result: res };
     }
@@ -186,8 +189,16 @@ export function createLessonSession(api) {
     if (!res.ok) return { kind: "rejected", result: res };
     // 확정은 편집본을 닫지 않는다. 서버 값을 다시 읽어 세 값을 갱신한다.
     const { d, l } = await refresh();
-    if (d.ok) s.draft = d.data;
-    if (l.ok) { s.latest = l.data.latest || null; s.applied = !!l.data.copies?.applied; }
+    if (!d.ok || !l.ok || !l.data?.latest || !Number.isInteger(res.data?.latest_change_no)
+        || l.data.latest.revision < res.data.latest_change_no) {
+      s.pendingCommit = { key, body };
+      return { kind: "unknown", key, result: d.ok ? l : d };
+    }
+    s.draft = d.data;
+    s.latest = l.data.latest;
+    s.applied = !!l.data.copies?.applied;
+    if (s.latest.revision !== res.data.latest_change_no
+        || s.draft.current_latest_revision !== s.latest.revision) return { kind: "conflict" };
     return { kind: "committed", receipt: res.data };
   }
 

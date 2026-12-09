@@ -165,7 +165,7 @@ export function createResultStage({ pollMs = 2000, maxPolls = 150 } = {}) {
     const d = describe(g);
     v.innerHTML = `<div><h3 data-headline>${esc(h.title)}</h3><p>${esc(h.body)}</p></div><small data-phase="${esc(d.phase || "")}">${accepted || p ? `업무 ${esc(String(works.workId).slice(0, 8))} · 최신본 v${esc(rev())}${d.phase ? " · " + esc(PHASE_TEXT[d.phase] || d.phase) : ""}` : "chajayou · mock"}</small>`;
     renderLog();
-    browserObserver?.update(works.workId, accepted && !d.terminal);
+    browserObserver?.update(works.workId, accepted && !d.terminal, accepted && d.terminal);
     ctx.onStatus?.();
     if (accepted && d.terminal && announced !== works.workId + d.result) {
       announced = works.workId + d.result;
