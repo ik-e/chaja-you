@@ -44,7 +44,7 @@ def validate(data, image_path):
             errors.append(key)
         elif any(word in data[key] for word in PLACEHOLDER_WORDS):
             errors.append(key + "_placeholder")
-    if isinstance(data.get("service_title"), str) and not TITLE_CHARS.match(data["service_title"]):
+    if isinstance(data.get("service_title"), str) and not TITLE_CHARS.fullmatch(data["service_title"]):
         errors.append("service_title_characters")
     if len(data.get("service_title", "")) < 10 or len(data.get("service_title", "")) > 30:
         errors.append("service_title_length")
@@ -110,8 +110,8 @@ def validate(data, image_path):
 
 
 def safe_kmong_page(url):
-    parsed = urlparse(url)
-    return parsed.scheme == "https" and parsed.hostname == "kmong.com" and parsed.path.startswith("/my-gigs/edit/")
+    """One rule for 'is this a listing edit page', shared with the write guard's listing pin."""
+    return listing_id(url) is not None
 
 
 def fingerprint(data, image_path):
@@ -131,6 +131,12 @@ async def verified_submit(adapter, data, image_path, approval, journal):
         json.dump({"status": "submitting", "fingerprint": token}, out)
     try:
         await adapter.click_submit_once()
+    except Exception:
+        # The owner says they did not press submit, so nothing was sent: remove the record rather than leave an
+        # 'unknown' attempt that would block every later run.
+        journal.unlink(missing_ok=True)
+        raise RuntimeError("최종 제출을 누르지 않았습니다. 시도 기록을 남기지 않았으니 다시 실행할 수 있습니다.") from None
+    try:
         result = await adapter.check_receipt()
         status = "review_pending" if result is True else "unknown"
     except Exception:
@@ -314,9 +320,29 @@ def check_llm_key(settings, get=None):
     print("AI 키 확인 완료.")
 
 
+def confirm_missed(missed, command, asker=None):
+    """Never let fields the tool could not fill slip past unnoticed into a submission."""
+    if not missed:
+        return
+    asker = asker or ask
+    print(f"자동으로 채우지 못한 칸 {len(missed)}개:", flush=True)
+    for label, value in missed:
+        print(f"  - {label}: '{value}'", flush=True)
+    if command != "submit":
+        return
+    answer = asker("위 칸을 계정 소유자가 화면에서 직접 입력·선택해 모두 채웠으면 '확인함' 입력").strip()
+    if answer != "확인함":
+        raise RuntimeError(f"직접 입력이 필요한 칸 {len(missed)}개가 남아 제출을 중단했습니다.")
+
+
 def read_account_name(html):
-    """The signed-in Kmong username embedded in the page (``"username":"..."``). Only this one field is read."""
-    match = re.search(r'\\?"username\\?"\s*:\s*\\?"([^"\\]{1,40})\\?"', html or "")
+    """The signed-in Kmong username, read from the ``"user":{...}`` object of the page's own state.
+
+    Any other username on the page (a reviewer, another seller) is ignored: only the username inside the signed-in
+    user object counts, so the account check cannot be satisfied by whichever name appears first.
+    """
+    match = re.search(r'\\?"user\\?"\s*:\s*\{(?:(?!\}).){0,400}?\\?"username\\?"\s*:\s*\\?"([^"\\]{1,40})\\?"',
+                      html or "", re.S)
     return match.group(1) if match else None
 
 
@@ -439,7 +465,8 @@ async def run(args):
             driver = await async_playwright().start()
             closers.append(driver.stop)
             context = await driver.chromium.launch_persistent_context(
-                str(BROWSER_PROFILE), headless=False, locale="ko-KR", viewport={"width": 1400, "height": 900})
+                str(BROWSER_PROFILE), headless=False, locale="ko-KR", viewport={"width": 1400, "height": 900},
+                service_workers="block")  # a service worker's requests bypass the write guard's routing
             closers.insert(0, context.close)
             page = _PlainPage(context.pages[0] if context.pages else await context.new_page())
             wrap = _PlainPage
@@ -484,7 +511,7 @@ async def run(args):
             from kmong_playwright import PlaywrightKmongAdapter
             adapter = PlaywrightKmongAdapter(page.page, guard)
         try:
-            await adapter.fill_and_review(data, image_path)
+            missed = await adapter.fill_and_review(data, image_path)
         except RuntimeError:
             raise
         except Exception as exc:
@@ -494,6 +521,7 @@ async def run(args):
             raise RuntimeError(message) from None
         guard.check()
         print("차단한 저장·변경 요청:", len(guard.blocked), "건", guard.blocked[:10])
+        confirm_missed(missed or [], args.command)
         if args.command == "fill":
             ask("검토 후 Enter를 누르면 브라우저가 닫힙니다. 저장·제출 요청은 모두 차단했습니다: ")
             return
@@ -505,6 +533,15 @@ async def run(args):
         image = ask(f"계정 소유자가 대표 이미지 {image_path.name}을(를) 직접 첨부하고 썸네일을 확인했으면 '이미지 확인' 입력: ")
         if image.strip() != "이미지 확인":
             raise RuntimeError("대표 이미지 확인이 완료되지 않아 제출을 중단했습니다.")
+        # The approval phrase's fingerprint covers --image, so the attached file must be that same file.
+        from kmong_playwright import attached_image_names
+        attached = await attached_image_names(page.page)
+        if attached and image_path.name not in attached:
+            raise RuntimeError(f"첨부된 이미지({', '.join(attached)})가 검증·지문 대상인 {image_path.name}과 "
+                               "다릅니다. 같은 파일을 첨부한 뒤 다시 실행하세요.")
+        if not attached:
+            print(f"알림: 첨부 파일명을 화면에서 읽지 못했습니다. 승인 문구의 지문은 {image_path.name}을 가리키므로, "
+                  "실제 첨부된 이미지가 같은 파일인지 계정 소유자가 직접 확인해야 합니다.", flush=True)
         guard.check()
         confirmation = ask("이 공고를 지금 심사 접수하려면 '제출 " + token[:12] + "' 입력: ")
         print("결과:", await verified_submit(adapter, data, image_path, confirmation, journal))

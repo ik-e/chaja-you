@@ -43,6 +43,15 @@ CATEGORY = ("취미 레슨", "보컬·랩 레슨", "랩 레슨")
 REPORT_DIR = Path(__file__).resolve().parent / "data"
 
 
+async def attached_image_names(page):
+    """File names currently selected in the page's image upload inputs, so a hand-attached image can be checked
+    against the one that was validated and fingerprinted."""
+    return await page.evaluate(
+        """() => [...document.querySelectorAll("input[type=file]")]
+             .filter(i => (i.accept || "").includes("image/"))
+             .flatMap(i => [...(i.files || [])].map(f => f.name))""")
+
+
 def same_text(a, b):
     return re.sub(r"[\s ]+", "", a or "") == re.sub(r"[\s ]+", "", b or "")
 
@@ -172,7 +181,8 @@ class PlaywrightKmongAdapter(SkyvernLiveAdapter):
             if optional:
                 return self._say(f"  선택 안 함(선택 항목): {label} → '{value}' ({type(exc).__name__}: {str(exc)[:60]})")
             return self._miss(label, value, f"{type(exc).__name__}: {str(exc)[:60]}")
-        if value in shown:
+        # Exact match only: '0회' must not count as filled while the control still shows '10회'.
+        if same_text(shown, value):
             self._ok(label)
         else:
             self._miss(label, value, f"화면 표시 '{shown.strip()}'")

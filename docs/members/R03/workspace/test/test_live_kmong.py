@@ -321,3 +321,79 @@ def test_read_account_name_from_the_embedded_page_data():
     assert read_account_name(escaped) == "제이슨옥"
     assert read_account_name('{"user": {"username": "강사A"}}') == "강사A"
     assert read_account_name("<html>no user</html>") is None
+
+
+def test_title_with_a_trailing_newline_is_rejected(tmp_path):
+    data, image = fixture(tmp_path)
+    data["service_title"] = "처음 시작하는 랩 레슨 기초반\n"
+    assert "service_title_characters" in validate(data, image)
+
+
+def test_account_name_comes_from_the_signed_in_user_not_any_username():
+    from live_kmong import read_account_name
+    page = (r'{\"reviews\":[{\"username\":\"다른사람\"}],'
+            r'\"isSeller\":true,\"user\":{\"USERID\":1,\"username\":\"제이슨옥\",\"fullname\":\"x\"}}')
+    assert read_account_name(page) == "제이슨옥"
+    assert read_account_name('{"user": {"username": "강사A"}}') == "강사A"
+    assert read_account_name('{"reviews":[{"username":"남"}]}') is None
+
+
+def test_not_clicking_submit_does_not_block_later_attempts(tmp_path):
+    from live_kmong import SkyvernLiveAdapter, verified_submit, fingerprint
+    data, image = fixture(tmp_path)
+    journal = tmp_path / "attempt.json"
+    token = "제출 " + fingerprint(data, image)[:12]
+
+    class Page:
+        clicked = False
+
+        async def click(self, **_):
+            Page.clicked = True
+
+    adapter = SkyvernLiveAdapter(Page())
+    import live_kmong
+    live_kmong.ask = lambda _p: "아직"
+    try:
+        asyncio.run(verified_submit(adapter, data, image, token, journal))
+    except RuntimeError as exc:
+        assert "누르지 않" in str(exc)
+    else:
+        assert False, "제출하지 않았는데 통과"
+    assert not journal.exists(), "제출하지 않았는데 시도 기록이 남음"
+    live_kmong.ask = lambda _p: "클릭함"
+    assert asyncio.run(verified_submit(adapter, data, image, token, journal)) in ("review_pending", "unknown")
+
+
+def test_edit_page_check_matches_the_listing_id_rule():
+    from live_guard import listing_id
+    from live_kmong import safe_kmong_page
+    for url in ("https://kmong.com/my-gigs/edit/892541?a=1", "https://www.kmong.com/my-gigs/edit/892541"):
+        assert bool(safe_kmong_page(url)) == bool(listing_id(url)), url
+    for bad in ("http://kmong.com/my-gigs/edit/1", "https://kmong.com.evil.test/my-gigs/edit/1",
+                "https://kmong.com/my-gigs"):
+        assert not safe_kmong_page(bad) and not listing_id(bad), bad
+
+
+def test_submit_is_blocked_when_fields_were_left_unfilled():
+    from live_kmong import confirm_missed
+    import live_kmong
+    live_kmong.ask = lambda _p: "그래도 제출"
+    try:
+        confirm_missed([("지역 > 상세 지역", "서울대")], "submit")
+    except RuntimeError as exc:
+        assert "직접 입력" in str(exc)
+    else:
+        assert False, "미처리 칸이 있는데 제출로 넘어감"
+    confirm_missed([], "submit")  # nothing missed: no question, no error
+    live_kmong.ask = lambda _p: "확인함"
+    confirm_missed([("지역 > 상세 지역", "서울대")], "submit")  # explicit confirmation continues
+
+
+def test_browser_blocks_service_workers():
+    import inspect
+    import live_kmong
+    import kmong_inspect
+    for module in (live_kmong, kmong_inspect):
+        source = inspect.getsource(module)
+        start = source.index("launch_persistent_context")
+        assert 'service_workers="block"' in source[start:start + 400], module.__name__

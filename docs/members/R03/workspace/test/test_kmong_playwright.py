@@ -161,3 +161,36 @@ def test_region_group_and_detail_area_follow_the_real_kmong_options(tmp_path):
     data.pop("region_detail")  # 상세 지역 is required once a 지역 is picked: never left silently empty
     adapter, missed, state = fill(data, image, page_html=real_areas)
     assert [label for label, _ in missed] == ["지역 > 상세 지역"]
+
+
+def test_dropdown_verification_is_exact_not_a_substring(tmp_path):
+    """'0회' must not be accepted because the control still shows '10회'."""
+    data, image = fixture(tmp_path)
+    data["packages"]["STANDARD"]["revision_count"] = 0
+    stuck = PAGE.replace("<script>", "<script>window.STUCK = {'react-select-5-input': '10회'};", 1)
+    stuck = stuck.replace("control.querySelector('.shown').textContent = o;",
+                          "control.querySelector('.shown').textContent = (window.STUCK||{})[id] || o;")
+    adapter, missed, state = fill(data, image, page_html=stuck)
+    assert ("STANDARD 수정 횟수", "0회") in missed, missed
+
+
+def test_attached_image_name_is_checked_against_the_validated_file(tmp_path):
+    from kmong_playwright import attached_image_names
+    page_html = """<!doctype html><meta charset=utf-8>
+    <input accept="image/png, image/jpeg" multiple type=file id=main style="display:none">
+    <input accept="video/mp4" multiple type=file style="display:none">"""
+
+    async def run(name):
+        async with async_playwright() as p:
+            browser = await p.chromium.launch()
+            page = await browser.new_page()
+            await page.set_content(page_html)
+            picked = tmp_path / name
+            from PIL import Image as PILImage
+            PILImage.new("RGB", (652, 488), "blue").save(picked)
+            await page.locator("#main").set_input_files(str(picked))
+            names = await attached_image_names(page)
+            await browser.close()
+            return names
+    assert asyncio.run(run("cover_rap.png")) == ["cover_rap.png"]
+    assert asyncio.run(run("other.png")) == ["other.png"]
