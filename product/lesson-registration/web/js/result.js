@@ -136,7 +136,8 @@ export function createResultStage({ pollMs = 2000, maxPolls = 150 } = {}) {
       out.push(`<button class="p-btn is-primary" data-act="restart">보완하러 가기</button>`);
     } else if (d.terminal) {
       if (d.ok && ctx.scenario.is("duplicate") && works.canResend) out.push(`<button class="p-btn" data-act="dup" ${busy ? "disabled" : ""}>같은 내용 다시 제출해 보기</button>`);
-      out.push(`<button class="p-btn" data-act="write">레슨 수정하기</button>`);
+      out.push(`<button class="p-btn" data-act="write">레슨 수정해 새 등록 준비</button>`);
+      out.push(`<p class="p-hint" style="flex-basis:100%" data-resubmit-note>${d.result === "UNKNOWN" ? "접수 여부를 확인하기 전에는 새로 올리지 마세요. " : ""}고치면 이번에 접수한 항목을 수정하는 것이 아니라 새 등록을 준비합니다.</p>`);
     }
     out.push(`<p class="p-hint" style="flex-basis:100%" data-reread>${esc(reread || "다시 읽어도 크몽에 다시 올리지 않고, 저장된 결과만 읽습니다.")}</p>`);
     out.push(`<p class="p-fine" style="flex-basis:100%;margin:0" data-started>실행 시작 기록: ${started()}건</p>`);

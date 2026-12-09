@@ -7,16 +7,16 @@ import { esc, won } from "./ui.js";
 
 export const ABOUT = {
   basic: ["크몽 서비스 제목(10~30자)과 카테고리를 고릅니다.", "서비스 설명을 100자 이상 적고, 모의 대표 이미지 1장을 씁니다.", "'다음'은 편집본만 저장합니다. 크몽에는 아무것도 보내지 않습니다."],
-  plan: ["모집 형태·진행 방식·제공 절차·준비사항을 채웁니다.", "요금제 STANDARD·DELUXE·PREMIUM의 월 금액·회당 시간·횟수를 정합니다.", "'확정 저장하고 다음'은 최신본을 만들고 크몽 규격 확인까지 합니다."],
+  plan: ["모집 형태·진행 방식·제공 절차·준비사항을 채웁니다.", "요금제 STANDARD·DELUXE·PREMIUM의 월 금액·회당 시간·횟수를 정합니다.", "'최신본 확정하고 다음'은 최신본을 만들고 크몽 규격 확인까지 합니다."],
   login: ["크몽 공식 창에서 강사님이 직접 로그인합니다.", "차자유는 아이디·비밀번호를 받거나 저장하지 않습니다.", "서버가 계정을 따로 확인해야 다음 단계가 열립니다."],
   review: ["크몽에 올라갈 내용을 미리보기로 그대로 확인합니다.", "동의한 뒤 '크몽 심사 제출 요청'을 한 번만 누릅니다.", "승인은 실행이 아닙니다. 실제 제출은 서버 작업자가 합니다."],
   result: ["제출 실행·심사 접수·심사 결과·공개 상태·반영 내용을 나눠 봅니다.", "'다시 읽기'는 저장된 결과만 읽고 다시 실행하지 않습니다.", "응답이 끊기면 다시 제출하지 않고 접수 여부만 확인합니다."],
 };
-const BADGE = { done: "완료", now: "지금 할 차례", locked: "잠김" };
+const BADGE = { done: "완료", now: "지금 할 차례", locked: "잠김", check: "확인 필요" };
 const STATE_TEXT = { wait: "대기", doing: "진행 중", ok: "확인됨", err: "실패", unknown: "불명" };
 
 /** 단계 상태: 끝냄(done) / 열려 있고 아직 안 끝냄(now) / 앞 단계가 남음(locked). */
-export const stateOf = ({ done, open }) => (done ? "done" : open ? "now" : "locked");
+export const stateOf = ({ done, open, attention }) => (attention ? "check" : done ? "done" : open ? "now" : "locked");
 
 const count = (items) => `${items.filter((i) => i.done).length}/${items.length}칸 채움`;
 const row = (k, v) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`;
@@ -44,14 +44,14 @@ function nowBody(step, s) {
 }
 
 function sideHTML(step, s, state) {
-  const btn = `<button class="p-btn ${state === "now" ? "is-primary" : ""}" type="button" data-go="${step}" ${state === "locked" ? 'aria-disabled="true"' : ""}>${state === "done" ? "이 화면 다시 보기" : "이 화면으로 가기"} →</button>`;
+  const btn = `<button class="p-btn ${state === "now" ? "is-primary" : ""}" type="button" data-go="${step}" ${state === "locked" ? 'aria-disabled="true"' : ""}>${state === "done" || state === "check" ? "이 화면 다시 보기" : "이 화면으로 가기"} →</button>`;
   const lock = state === "locked" ? `<p class="p-fine">${esc(LOCK_REASON[step] || "")}</p>` : "";
   if (step === "result" && s.result?.headline) {
     const h = s.result.headline;
     return `<div class="verdict tone-${h.tone}" data-ov-verdict><div><h3>${esc(h.title)}</h3><p>${esc(h.body)}</p></div><small>chajayou · mock</small></div>
       <div class="btn-row">${btn}</div>${lock}`;
   }
-  const msg = { done: "이 단계를 마쳤습니다. 다시 열어 고칠 수 있습니다.", now: "지금 진행할 단계입니다.", locked: "앞 단계를 마치면 열립니다." }[state];
+  const msg = { done: "이 단계를 마쳤습니다. 다시 열어 고칠 수 있습니다.", now: "지금 진행할 단계입니다.", locked: "앞 단계를 마치면 열립니다.", check: "성공으로 확인되지 않았습니다. 화면에서 상태를 확인해 주세요." }[state];
   return `<div class="card pink ov-side"><p class="ov-badge is-${state}">${BADGE[state]}</p><p class="desc">${esc(msg)}</p><div class="btn-row">${btn}</div>${lock}</div>`;
 }
 
