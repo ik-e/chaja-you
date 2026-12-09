@@ -2,7 +2,7 @@
 // 모달 안의 공식 창 자리에 R05 Viewer를 붙인다. Viewer가 없으면 모의 공식 창(아이디·비밀번호 칸 없음)으로 대신한다.
 // 완료 표시는 서버가 독립 확인한 결과(FINISH → VERIFIED·USABLE·MATCHED·GRANTED)일 때만 한다.
 // 자격 증명은 이 화면·R03가 받지 않는다. viewer_grant는 메모리에서 Viewer로 넘기고 바로 비운다(저장 금지).
-import { JUDGE_TEXT, judge } from "./auth.js";
+import { JUDGE_TEXT, judge, retentionText } from "./auth.js";
 import { loadViewer } from "./viewer-host.js";
 import { esc, problemHTML } from "./ui.js";
 
@@ -57,9 +57,12 @@ export function createLoginStage({ viewerLoader = loadViewer } = {}) {
       : st === "opening" ? `<button class="p-btn is-primary" data-act="reopen">로그인 창으로 돌아가기</button>`
       : `<button class="p-btn is-primary" data-act="open" ${busy ? "disabled" : ""}>${st === "idle" ? "크몽 인증 확인" : "다시 로그인"}</button>`;
     const hint = auth.current?.account_hint && st === "ok" ? `<p class="p-fine" data-account>로그인한 계정: ${esc(auth.current.account_hint)} · 연결한 계정과 같음(서버 확인)</p>` : "";
-    const retention = st !== "ok" ? "" : auth.retained
-      ? `<p class="p-fine" role="status" data-retained>이 합성 로그인 상태는 이 Windows 사용자 계정에 암호화 보존됩니다(최대 15분). 등록 실행 때 새 브라우저 문맥에서 다시 확인합니다.</p><button class="p-btn" data-act="revoke-retained" ${busy ? "disabled" : ""}>보존 철회 및 이후 실행 차단</button>`
-      : `<div class="p-retention"><label><input type="checkbox" data-retain-consent> 이 합성 시연을 위해 로그인 상태를 이 Windows 사용자 계정에 최대 15분 보존하는 데 동의합니다.</label><p class="p-fine">브라우저 상태는 Windows DPAPI로 암호화되며 이 합성 시연에서만 사용됩니다.</p><button class="p-btn" data-act="retain" ${busy ? "disabled" : ""}>동의하고 합성 로그인 상태 보존</button>${retentionMessage ? `<p class="p-fine" role="status">${esc(retentionMessage)}</p>` : ""}</div>`;
+    const kept = retentionText(auth);
+    const note = retentionMessage && retentionLoadedFor === `${auth.access?.accessId}:${auth.access?.generation}` ? `<p class="p-fine" role="status">${esc(retentionMessage)}</p>` : "";
+    const retention = st !== "ok" ? "" : kept.state === "reused"
+      ? `<p class="p-fine" role="status" data-reused data-retention-state="reused">${esc(kept.text)}</p>` : kept.state === "retained" || kept.state === "expired"
+      ? `<p class="p-fine" role="status" data-retained data-retention-state="${kept.state}">${esc(kept.text)} Windows DPAPI로 암호화해 이 Windows 사용자 계정에만 둡니다.</p><button class="p-btn" data-act="revoke-retained" ${busy ? "disabled" : ""}>보존 철회 및 이후 실행 차단</button>`
+      : `<div class="p-retention" data-retention-state="${kept.state}"><p class="p-fine">${esc(kept.text)}</p>${kept.state === "unknown" ? `<button class="p-btn" data-act="recheck-retention" ${busy ? "disabled" : ""}>보존 여부 다시 확인</button>` : ""}<label><input type="checkbox" data-retain-consent> (선택) 이 합성 시연을 위해 로그인 상태를 이 Windows 사용자 계정에 최대 15분 보존하는 데 동의합니다.</label><button class="p-btn" data-act="retain" ${busy ? "disabled" : ""}>동의하고 합성 로그인 상태 보존</button>${note}</div>`;
     q("[data-card]").innerHTML = `<div class="p-login is-${st === "failed" ? "expired" : st}" data-login-state="${st}"><div class="p-login-win" aria-hidden="true"><div class="p-win-bar"><i></i><i></i><i></i><span>kmong.com · 공식 로그인</span></div>
       <div class="p-win-body">${win}</div></div>
       <div class="p-login-copy"><h3>${esc(h)}</h3><p data-status>${esc(body)}</p>${btn}${hint}${retention}${PREREQ}</div></div>`;
@@ -148,7 +151,7 @@ export function createLoginStage({ viewerLoader = loadViewer } = {}) {
 
   // ---------- 동작 ----------
   async function open() {
-    if (!ctx.progress.open("login")) return ctx.toast("먼저 레슨을 확정 저장하고 크몽 규격 확인을 마쳐 주세요.");
+    if (!ctx.progress.open("login")) return ctx.toast("먼저 레슨 최신본을 확정하고 크몽 규격 확인을 마쳐 주세요.");
     expired = false;
     const j = judged();
     if (j.code === "human" && auth.access) {
@@ -211,9 +214,15 @@ export function createLoginStage({ viewerLoader = loadViewer } = {}) {
     const r = await auth.retentionStatus();
     if (r.kind === "ok") {
       retentionLoadedFor = key;
-      if (r.retained) retentionMessage = "";
-      render();
+      retentionMessage = "";
     }
+    render();
+  }
+
+  async function recheckRetention() {
+    retentionLoadedFor = null;
+    await syncRetentionStatus();
+    render();
   }
 
   async function retain() {
@@ -227,6 +236,10 @@ export function createLoginStage({ viewerLoader = loadViewer } = {}) {
       retentionMessage = "합성 로그인 상태를 암호화해 보존했습니다.";
       retentionLoadedFor = `${auth.access.accessId}:${auth.access.generation}`;
       ctx.log.add("합성 로그인 상태 보존에 별도 동의함(MOCK)");
+    } else if (r?.kind === "rejected") {
+      // 거절 사유는 모달이 닫힌 카드에서도 보여야 한다.
+      retentionMessage = `보존하지 못했습니다: ${r.result?.problem?.message || "서버가 요청을 거절했습니다."}`;
+      retentionLoadedFor = `${auth.access.accessId}:${auth.access.generation}`;
     } else if (r?.kind === "unknown") {
       const check = await auth.retentionStatus();
       if (check.kind === "ok" && check.retained) {
@@ -275,7 +288,7 @@ export function createLoginStage({ viewerLoader = loadViewer } = {}) {
 
   function onClick(e) {
     const b = e.target.closest("[data-act]"); if (!b) return;
-    ({ open, reopen: showModal, reconnect, finish, cancel, retry, retain, "revoke-retained": revokeRetained,
+    ({ open, reopen: showModal, reconnect, finish, cancel, retry, retain, "revoke-retained": revokeRetained, "recheck-retention": recheckRetention,
       next: () => ctx.go("review") })[b.dataset.act]?.();
   }
 
@@ -289,7 +302,7 @@ export function createLoginStage({ viewerLoader = loadViewer } = {}) {
     // 새로고침 뒤: 저장된 접근 번호로 서버 상태만 다시 읽는다. grant는 저장하지 않으므로 로그인 중이면 새로 받는다.
     const saved = (() => { try { return JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch { return null; } })();
     if (!auth.access && saved && saved.workId === work().workId) {
-      const r = await auth.status({ accessId: saved.accessId, generation: saved.generation }, saved.scopeNo);
+      const r = await auth.status({ accessId: saved.accessId, generation: saved.generation, reused: saved.reused }, saved.scopeNo);
       if (!alive) return;
       if (r.kind === "notfound") forget();
     }

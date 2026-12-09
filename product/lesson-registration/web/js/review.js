@@ -1,5 +1,6 @@
 // 3단계 미리보기·승인(시안 A 'review'). 크몽에 올라갈 내용을 보여 주고, 사람이 동의해야 제출 요청(수락)이 된다.
 // 승인은 실행이 아니다: 수락 직후에도 effect는 NOT_ATTEMPTED이며, 실행·확인은 서버 작업자가 하고 결과 단계에서 읽는다.
+import { retentionText } from "./auth.js";
 import { TIERS, categoryLabel, deliveryLabel } from "./kmong-form.js";
 import { pick, reviewModel } from "./review-values.js";
 import { esc, problemHTML, won } from "./ui.js";
@@ -7,9 +8,9 @@ import { esc, problemHTML, won } from "./ui.js";
 export const REASON_TEXT = {
   GOAL_NOT_SELECTED: "이 업무 항목이 선택된 상태가 아닙니다.",
   APPROVAL_KIND_MISMATCH: "승인 종류가 맞지 않습니다.",
-  NOT_READY: "아직 크몽 규격 확인이 끝나지 않았습니다. 레슨 작성에서 다시 확정 저장해 주세요.",
+  NOT_READY: "아직 크몽 규격 확인이 끝나지 않았습니다. 레슨 작성에서 다시 최신본을 확정해 주세요.",
   NOT_ELIGIBLE: "지금은 이 등록을 진행할 수 없는 상태입니다.",
-  LATEST_CHANGED: "그 사이 레슨 최신본이 바뀌었습니다. 레슨 작성에서 다시 확정 저장해 주세요.",
+  LATEST_CHANGED: "그 사이 레슨 최신본이 바뀌었습니다. 레슨 작성에서 다시 최신본을 확정해 주세요.",
   ACCOUNT_UNAVAILABLE: "연결한 크몽 계정을 쓸 수 없는 상태입니다.",
   NOT_APPROVABLE: "승인할 수 있는 검토 내용이 없습니다.",
   REVIEW_CHANGED: "검토한 뒤 내용이 바뀌었습니다. 다시 확인하고 승인해 주세요.",
@@ -117,6 +118,8 @@ export function createReviewStage() {
     return `<h3>최종 승인</h3><p class="desc">로그인은 크몽 화면에서, 승인은 차자유 화면에서 합니다.</p>
       <div class="p-approve"><label class="p-check"><input type="checkbox" data-agree ${agree ? "checked" : ""}><span>위 미리보기 내용(최신본 ${L ? "v" + L.revision : ""})을 크몽 심사에 제출하는 데 동의합니다.${gapCount ? ` 서버 검토값이 없는 항목(${gapCount}개)은 입력값으로 확인했습니다.` : ""}</span></label>${extra}
       <button class="p-btn is-primary is-lg" data-act="submit" ${can ? "" : "disabled"} ${busy ? 'aria-busy="true"' : ""}>${busy ? '<span class="p-spin"></span>요청 중' : "크몽 심사 제출 요청"}</button>
+      <p class="p-fine" data-retention-state="${retentionText(ctx.auth).state}">${esc(retentionText(ctx.auth).text)}</p>
+      ${retentionText(ctx.auth).state === "reused" ? "" : '<button class="p-btn" data-act="retention">로그인 보존 설정(선택)</button>'}
       <p class="p-fine">승인한 내용만 제출합니다. 승인 뒤 레슨을 고치면 승인이 해제됩니다.</p>
       ${ctx.auth.current?.account_hint ? `<p class="p-fine">로그인한 계정: ${esc(ctx.auth.current.account_hint)}</p>` : ""}</div>`;
   }
@@ -171,7 +174,7 @@ export function createReviewStage() {
   }
   function onClick(e) {
     const b = e.target.closest("[data-act]"); if (!b) return;
-    ({ submit, next: () => ctx.go("result") })[b.dataset.act]?.();
+    ({ submit, retention: () => ctx.go("login"), next: () => ctx.go("result") })[b.dataset.act]?.();
   }
 
   /** 앞 단계가 바뀌면(재확정·재로그인) 동의를 풀고 서버 상태를 다시 읽는다. */

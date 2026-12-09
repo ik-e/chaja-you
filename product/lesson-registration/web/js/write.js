@@ -1,5 +1,5 @@
 // ① 기본 정보 · ② 진행·가격(레슨 작성). 크몽 등록 필수값을 두 화면에 나눠 받는다(같은 작성본 하나).
-// ①의 '다음'은 편집본만 저장하고, ②의 '확정 저장하고 다음'이 편집본 저장 → 최신본 확정 → 크몽 규격 확인(R02 준비)까지 이어서 한다.
+// ①의 '다음'은 편집본만 저장하고, ②의 '최신본 확정하고 다음'이 편집본 저장 → 최신본 확정 → 크몽 규격 확인(R02 준비)까지 이어서 한다.
 // 규격 확인을 통과해야 로그인이 열린다.
 // 원칙: 서버 응답이 확인되기 전에는 "저장됨"을 표시하지 않고, 어떤 경우에도 내 입력을 지우지 않는다.
 import { FIELDS, PKG_FIELDS, REGION_EXAMPLES, TIERS, buildAnswers, checklist, checkRequired, emptyState, fromLessonValues, issueMessage, knownPath, labelOf, partOf, perSession, placeIssues, sampleState, summarize, toLessonValues } from "./kmong-form.js";
@@ -132,8 +132,8 @@ export function createWriteStage() {
     const items = summarize(errs);
     const fromServer = serverIssues().length && !Object.keys(local).length;
     q("[data-errsum]").innerHTML = items.length
-      ? `<div class="p-alert is-err" role="alert" data-error-summary><strong>${fromServer ? `크몽 규격에 맞지 않는 곳 ${items.length}곳을 고쳐 주세요.` : `확정 저장 전에 ${items.length}곳을 고쳐 주세요.`}</strong>
-        ${fromServer ? "<p>입력한 값은 그대로 두었습니다. 고친 뒤 다시 '확정 저장하고 다음'을 눌러 주세요.</p>" : ""}
+      ? `<div class="p-alert is-err" role="alert" data-error-summary><strong>${fromServer ? `크몽 규격에 맞지 않는 곳 ${items.length}곳을 고쳐 주세요.` : `최신본 확정 전에 ${items.length}곳을 고쳐 주세요.`}</strong>
+        ${fromServer ? "<p>입력한 값은 그대로 두었습니다. 고친 뒤 다시 '최신본 확정하고 다음'을 눌러 주세요.</p>" : ""}
         <ul>${items.map((it) => `<li>${it.path.startsWith("~") ? esc(it.text) : `<a href="#${fieldIdOf(it.path)}" data-focus="${esc(it.path)}">${partOf(it.path) === part ? "" : `<span class="p-where">${partOf(it.path) === "basic" ? "① 기본 정보" : "② 진행·가격"}</span> `}${esc(it.text)}</a>`}</li>`).join("")}</ul></div>`
       : "";
     // 숨겨진 요금제 탭에도 고칠 곳이 있으면 탭에 점을 찍는다.
@@ -150,32 +150,37 @@ export function createWriteStage() {
 
   function specHTML() {
     if (phase) return `<p class="p-state" data-spec>${esc(phase)}</p>`;
-    if (works.accepted()) return `<p class="p-state is-ok" data-spec>제출 요청까지 마친 내용입니다. 고친 내용은 확정 저장하면 새 등록으로 다시 준비합니다.</p>`;
+    if (works.accepted()) return `<p class="p-state is-ok" data-spec>제출 요청까지 마친 내용입니다.</p>`;
     if (works.workId && works.ready() && ctx.progress.done("plan")) return `<p class="p-state is-ok" data-spec>크몽 규격 확인 완료 · 로그인 단계가 열렸습니다.</p>`;
     const n = serverIssues().length;
     if (works.workId && n) return `<p class="p-state is-warn" data-spec>크몽 규격 확인: 고칠 곳 ${n}곳</p>`;
     return `<p class="p-state" data-spec>크몽 규격 확인 전</p>`;
   }
 
+  const ACCEPTED_NOTE = '<p class="p-state is-warn" data-resubmit-note>이미 제출 요청한 레슨입니다. 고치면 접수한 항목을 수정하는 것이 아니라 <b>새 등록</b>을 준비합니다.</p>';
+  const draftBtns = () => `<button class="p-btn" data-act="save" ${busy ? "disabled" : ""}>임시저장</button>
+        <button class="p-btn" data-act="load-draft" ${busy || conflict || !lesson.hasOpenDraft() ? "disabled" : ""}>편집본 불러오기</button>`;
+
   function sideHTML() {
     const v = lesson.view(); const open = lesson.hasOpenDraft();
+    const unconfirmed = open && !draftIsLatest(); // 최신본 확정 표시는 서버에서 다시 읽은 최신본과 비교한다
     const cur = lesson.lessonId;
     const opts = list.map((l) => `<option value="${esc(l.lesson_id)}" ${l.lesson_id === cur ? "selected" : ""}>${esc(l.latest?.title || l.draft?.title || "(제목 없음)")}${l.copies?.latest ? " · 확정됨" : " · 초안"}</option>`).join("");
     return `<h3>저장 상태</h3><p class="desc">편집본·최신본·반영 확인값은 따로 관리합니다.</p>
-      <div data-chips><span class="p-chip">편집본 ${open ? v.draft.draft_generation + "세대" : "없음"}</span><span class="p-chip ${v.latest ? "is-on" : ""}">최신본 ${v.latest ? "v" + v.latest.revision : "없음"}</span><span class="p-chip ${v.applied ? "is-on" : ""}">반영 확인값 ${v.applied ? "있음" : "없음"}</span>${status === "saving" ? '<span class="p-chip is-warn">저장 중…</span>' : ""}</div>
+      <div data-chips><span class="p-chip">편집본 ${open ? v.draft.draft_generation + "세대" : "없음"}</span><span class="p-chip ${v.latest && !unconfirmed ? "is-on" : ""}" data-latest>최신본 ${v.latest ? "v" + v.latest.revision : "없음"}</span>${v.latest && unconfirmed ? '<span class="p-chip is-warn" data-unconfirmed>편집본 변경 · 확정 전</span>' : ""}<span class="p-chip ${v.applied ? "is-on" : ""}">반영 확인값 ${v.applied ? "있음" : "없음"}</span>${status === "saving" ? '<span class="p-chip is-warn">저장 중…</span>' : ""}</div>
       <p class="p-state" data-status>${esc(statusText())}</p>${note ? `<p class="p-hint" data-note>${esc(note)}</p>` : ""}
-      ${part === "plan" ? specHTML() : ""}
+      ${works.accepted() ? ACCEPTED_NOTE : ""}${part === "plan" ? specHTML() : ""}
       ${part === "basic" ? `<div class="btn-row" style="margin-top:14px">
-        <button class="p-btn" data-act="save" ${busy ? "disabled" : ""}>임시저장</button>
+        ${draftBtns()}
         <button class="p-btn is-primary" data-act="next-basic" ${busy || conflict ? "disabled" : ""}>다음: 진행·가격 →</button></div>
-      <p class="p-hint" style="margin-top:14px">'다음'은 편집본만 저장합니다. 크몽에는 아무것도 보내지 않습니다.</p>
+      <p class="p-hint" style="margin-top:14px">'임시저장'과 '다음'(자동 저장 포함)은 편집본만 저장합니다. '편집본 불러오기'는 서버에 저장된 편집본을 다시 읽습니다. 최신본 확정은 ②에서 하며, 크몽에는 아무것도 보내지 않습니다.</p>
       <p class="p-hint" style="margin-top:14px"><label for="pick">작업할 레슨</label></p>
       <div class="btn-row"><select id="pick" class="p-select"><option value="" ${list.some((l) => l.lesson_id === cur) ? "" : "selected"}>새 레슨</option>${opts}</select>
         <button class="p-btn" data-act="new" ${busy ? "disabled" : ""}>새 레슨 시작</button></div>`
     : `<div class="btn-row" style="margin-top:14px">
-        <button class="p-btn" data-act="save" ${busy ? "disabled" : ""}>임시저장</button>
-        <button class="p-btn is-primary" data-act="confirm" ${busy || conflict ? "disabled" : ""} ${busy ? 'aria-busy="true"' : ""}>${busy && phase ? '<span class="p-spin"></span>' : ""}확정 저장하고 다음</button></div>
-      <p class="p-hint" style="margin-top:14px">확정 저장하면 최신본을 만들고 크몽 규격 확인까지 합니다. 크몽에 제출하지는 않습니다.</p>`}`;
+        ${draftBtns()}
+        <button class="p-btn is-primary" data-act="confirm" ${busy || conflict ? "disabled" : ""} ${busy ? 'aria-busy="true"' : ""}>${busy && phase ? '<span class="p-spin"></span>' : ""}최신본 확정하고 다음</button></div>
+      <p class="p-hint" style="margin-top:14px">'최신본 확정'은 저장한 편집본을 최신본으로 만들고 크몽 규격 확인까지 합니다. 크몽에 제출하지는 않습니다.</p>`}`;
   }
 
   function conflictHTML() {
@@ -250,7 +255,7 @@ export function createWriteStage() {
     st = sampleState(); local = {}; restore = null;
     afterEdit(); renderForm(); renderSide(); notify();
     ctx.log.add("필수값 자동 세팅(합성 예시값)");
-    ctx.toast(part === "basic" ? "필수값을 모두 채웠습니다. '다음: 진행·가격'을 눌러 주세요." : "필수값을 모두 채웠습니다. '확정 저장하고 다음'을 눌러 주세요.");
+    ctx.toast(part === "basic" ? "필수값을 모두 채웠습니다. '다음: 진행·가격'을 눌러 주세요." : "필수값을 모두 채웠습니다. '최신본 확정하고 다음'을 눌러 주세요.");
   }
 
   // ---------- 저장 ----------
@@ -258,16 +263,41 @@ export function createWriteStage() {
 
   async function doSave(trigger) {
     if (busy || conflict) return { kind: "skipped" };
-    if (!isDirty() && lesson.hasOpenDraft()) return { kind: "saved", changed: false };
+    if (!isDirty() && lesson.hasOpenDraft()) {
+      // 자동 저장이 먼저 끝난 경우에도 누른 결과가 보이게 한다.
+      note = "서버 편집본과 같아 새로 저장하지 않았습니다. 최신본은 바뀌지 않았습니다."; renderSide();
+      return { kind: "saved", changed: false };
+    }
     status = "saving"; busy = true; renderSide();
     const r = await lesson.save(content(), trigger);
     busy = false;
-    if (r.kind === "saved") { alertHTML = ""; status = "saved"; conflict = null; note = r.changed === false ? "내용이 서버 편집본과 같아 새로 저장하지 않았습니다." : ""; forgetDevice(); }
+    if (r.kind === "saved") { alertHTML = ""; status = "saved"; conflict = null; note = r.changed === false ? "내용이 서버 편집본과 같아 새로 저장하지 않았습니다." : "편집본에 저장했습니다. 최신본은 바뀌지 않았습니다."; forgetDevice(); }
     else if (r.kind === "conflict") await onConflict();
     else if (r.kind === "unknown") { alertHTML = ""; status = "dirty"; }
     else { alertHTML = problemHTML(r.result); status = "dirty"; }
     renderSide();
     return r;
+  }
+
+  /** 서버 편집본을 다시 읽어 화면에 불러온다(쓰기 없음). 저장 안 된 입력이 있으면 덮지 않고 고르게 한다. */
+  async function loadDraft() {
+    if (busy || conflict) return;
+    clearTimeout(timer);
+    const unsaved = isDirty();
+    busy = true; renderSide();
+    const d = await lesson.readServerDraft();
+    busy = false;
+    if (!d.ok) { note = ""; alertHTML = d.unknown ? '<div class="p-alert is-warn" role="alert" data-load-failed><strong>편집본을 불러오지 못했습니다.</strong><p>서버 응답이 없어 화면의 입력은 그대로 두었습니다.</p></div>' : problemHTML(d); renderSide(); return; }
+    if (!d.data.edit_id) { note = "서버에 저장된 편집본이 없습니다. 화면의 입력은 그대로입니다."; renderSide(); return; }
+    alertHTML = "";
+    const server = fromLessonValues(fromContent(d.data.content));
+    const info = `편집본 ${d.data.draft_generation}세대`;
+    if (unsaved && JSON.stringify(server) !== JSON.stringify(st)) { restore = { device: JSON.parse(JSON.stringify(st)), server, info }; note = ""; renderSide(); return; }
+    st = server; local = {}; restore = null; status = "saved"; forgetDevice();
+    note = `서버 ${info}를 불러왔습니다. 최신본은 바뀌지 않았습니다.`;
+    if (ctx.progress.done("plan") && !works.accepted() && !draftIsLatest()) ctx.progress.unmark("plan");
+    ctx.log.add(`서버 ${info} 불러오기`);
+    renderForm(); renderSide(); notify();
   }
 
   async function onConflict() {
@@ -289,12 +319,15 @@ export function createWriteStage() {
     ctx.go("plan");
   }
 
-  // ---------- ② 확정 저장하고 다음 ----------
+  // ---------- ② 최신본 확정하고 다음 ----------
   async function confirm() {
     if (busy || conflict) return;
     local = checkRequired(st);
     if (Object.keys(local).length) { renderSide(); q("[data-errsum] a")?.focus(); return; }
-    if (works.accepted()) startOverWork(); // 이미 제출 요청한 업무는 다시 준비할 수 없다: 새 등록으로 준비한다
+    if (works.accepted()) { // 이미 제출 요청한 업무는 다시 준비할 수 없다: 새 등록으로 준비한다
+      startOverWork();
+      ctx.log.add("접수한 항목은 그대로 두고 새 등록을 준비합니다", "warn");
+    }
     alertHTML = "";
     const s = await doSave("EXPLICIT");
     if (s.kind !== "saved") return;
@@ -344,7 +377,7 @@ export function createWriteStage() {
       if (works.ready()) {
         ctx.progress.mark("plan");
         ctx.log.add("크몽 규격 확인 완료 · 로그인 단계 열림", "ok");
-        ctx.toast("확정 저장하고 크몽 규격 확인까지 마쳤습니다.");
+        ctx.toast("최신본 확정과 크몽 규격 확인까지 마쳤습니다.");
       } else {
         ctx.log.add(`크몽 규격 확인: 고칠 곳 ${serverIssues().length}곳`, "warn");
       }
@@ -356,6 +389,7 @@ export function createWriteStage() {
   // ---------- 동작 ----------
   async function onAct(act) {
     if (act === "save") { local = {}; return doSave("EXPLICIT"); }
+    if (act === "load-draft") return loadDraft();
     if (act === "confirm") return confirm();
     if (act === "next-basic") return nextBasic();
     if (act === "new") return startNew();
@@ -424,7 +458,7 @@ export function createWriteStage() {
     // 확정·규격 확인을 마친 뒤 내용을 고치면 다음 단계는 다시 확인해야 한다(이미 제출 요청한 업무는 그대로 둔다).
     if (ctx.progress.done("plan") && !works.accepted()) {
       ctx.progress.unmark("plan");
-      ctx.toast("내용을 고쳐서 다음 단계가 잠겼습니다. 다시 '확정 저장하고 다음'을 눌러 주세요.");
+      ctx.toast("내용을 고쳐서 다음 단계가 잠겼습니다. 다시 '최신본 확정하고 다음'을 눌러 주세요.");
     }
     schedule();
   }
@@ -506,7 +540,11 @@ export function createWriteStage() {
     if (e.target.id !== "pick") return;
     if (!e.target.value) return startNew();
     startOverWork(); ctx.progress.unmark("basic");
-    if (await openLesson(e.target.value)) renderAll();
+    if (await openLesson(e.target.value)) {
+      renderAll();
+      // 필수값이 차 있으면 ②로 넘어가므로, 불러온 제목·설명을 어디서 보는지 알린다.
+      ctx.toast("서버에 저장된 레슨을 불러왔습니다. 제목·설명은 ① 기본 정보에서 확인하세요.");
+    }
   }
 
   return {

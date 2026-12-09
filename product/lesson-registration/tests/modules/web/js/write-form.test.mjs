@@ -222,7 +222,7 @@ test("홈 진행 절차: 다섯 단계 섹션과 상태(완료·지금·잠김),
   assert.match(html, /크몽 규격: 고칠 곳 2곳/);
   assert.match(html, /처음 시작하는 보컬 일대일 레슨/);
   assert.match(html, /data-go="login" aria-disabled="true"/);
-  assert.match(html, /먼저 ② 진행·가격에서 확정 저장/);
+  assert.match(html, /먼저 ② 진행·가격에서 최신본 확정/);
   assert.match(html, /아이디·비밀번호를 받거나 저장하지 않습니다/);
 });
 

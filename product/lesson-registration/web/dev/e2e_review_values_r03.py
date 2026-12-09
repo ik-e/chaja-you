@@ -168,6 +168,8 @@ def f1(sc, browser, stack, pos):
     stack.site.faults["submit"] = "reject_validation"
     try:
         page = sc.new_page(browser, stack, [])
+        # 앞 시나리오가 보존한 합성 인증은 새 업무에서 재사용된다(TASK-068). 로그인 창부터 시작하도록 만료시킨다.
+        sc.db("UPDATE access_contexts SET expires_at=CURRENT_TIMESTAMP WHERE scope->>'retained_auth_status'='RETAINED' RETURNING access_id")
         sc.reach_review(page, stack, pos)
         sc.approve_submit(page)
         ended = sc.wait_ended()

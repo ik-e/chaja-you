@@ -36,8 +36,19 @@ export const JUDGE_TEXT = {
   none: "",
 };
 
+/** 보존 상태 한 줄. 서버가 확인해 준 값만 말하고, 확인하지 못했으면 '미확인'이다. 비밀값은 다루지 않는다. */
+export function retentionText({ access, retained, retainedUntil, retentionUnknown } = {}, now = Date.now()) {
+  if (access?.reused) return { state: "reused", text: "보존한 합성 로그인 상태를 새 실행 문맥에서 다시 확인했습니다 · 로그인 생략." };
+  if (retentionUnknown) return { state: "unknown", text: "로그인 보존 여부를 확인하지 못했습니다." };
+  if (!retained) return { state: "none", text: "로그인 상태를 보존하지 않았습니다. 새로 시작하면 다시 로그인합니다." };
+  const until = Date.parse(retainedUntil || "");
+  if (Number.isFinite(until) && until <= now) return { state: "expired", text: "보존 시간이 지났습니다. 다시 로그인해야 합니다." };
+  const at = Number.isFinite(until) ? new Date(until).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" }) : null;
+  return { state: "retained", text: `합성 로그인 상태를 보존했습니다${at ? ` · ${at}까지` : ""} · 이 시간 안의 새 등록은 로그인 없이 다시 확인합니다.` };
+}
+
 export function createAuthSession(api) {
-  const s = { access: null, current: null, grant: null, pending: null, scopeNo: null, retained: false };
+  const s = { access: null, current: null, grant: null, pending: null, scopeNo: null, retained: false, retainedUntil: null, retentionUnknown: false };
 
   const scopeOf = (work) => {
     const g = work.goals[0];
@@ -51,6 +62,16 @@ export function createAuthSession(api) {
     if (data.grant) s.grant = data.grant;
   }
 
+  const humanLogin = new Set(); // 사람이 직접 로그인 창을 연 접근. 재시도로 grant가 안 와도 재사용이 아니다.
+  /** 재사용 표시: 서버가 current.reused를 주면 그 값만 따른다(R03 제안). 아직 없는 서버에서는 'OPEN이 grant 없이 확인됨'으로 추정하되 사람이 연 접근은 제외한다. */
+  function markReused(kind, data) {
+    if (!s.access) return;
+    if (data.grant) humanLogin.add(s.access.accessId);
+    const verified = data.current?.state === "VERIFIED";
+    if (typeof data.current?.reused === "boolean") s.access.reused = data.current.reused && verified;
+    else if (kind === "OPEN" && !data.grant && verified && !humanLogin.has(s.access.accessId)) s.access.reused = true;
+  }
+
   async function send(kind, key, body) {
     const res = await api.post(PATH, body);
     if (res.unknown) { s.pending = { kind, key, body }; return { kind: "unknown", result: res }; }
@@ -58,6 +79,7 @@ export function createAuthSession(api) {
     if (!res.ok) return { kind: "rejected", result: res };
     if (res.status === 202) return { kind: "reserved", result: res };
     adopt(res.data);
+    markReused(kind, res.data);
     return { kind: "ok", replayedWithoutGrant: kind !== "STATUS" && !res.data.grant && (kind === "OPEN" || kind === "REFRESH") };
   }
 
@@ -94,6 +116,7 @@ export function createAuthSession(api) {
     if (res.status === 404) return { kind: "notfound" };
     if (!res.ok) return { kind: "rejected", result: res };
     s.access = access; s.current = res.data.current; s.scopeNo = scopeNo;
+    if (typeof s.current?.reused === "boolean") s.access.reused = s.current.reused && s.current.state === "VERIFIED";
     return { kind: "ok" };
   }
   async function retryPending() {
@@ -105,14 +128,20 @@ export function createAuthSession(api) {
   }
 
   /** 별도 동의 뒤에만 현재 합성 로그인 상태의 보존을 요청한다. locator는 화면 상태로 가져오지 않는다. */
+  const adoptRetention = (data) => {
+    s.retained = data?.retained === true;
+    s.retainedUntil = s.retained ? data.expires_at || null : null;
+    s.retentionUnknown = false;
+  };
+
   async function retainSynthetic() {
     if (!s.access || !judge(s.current, { write: true }).done) return { kind: "unusable" };
     const res = await api.post(`/v2/access-contexts/${s.access.accessId}/retentions`, {
       generation: s.access.generation, consent: "RETAIN_SYNTHETIC_AUTH",
     });
-    if (res.unknown) return { kind: "unknown", result: res };
+    if (res.unknown) { s.retentionUnknown = true; return { kind: "unknown", result: res }; }
     if (!res.ok) return { kind: "rejected", result: res };
-    s.retained = res.data?.retained === true;
+    adoptRetention(res.data);
     return { kind: "ok", retained: s.retained };
   }
 
@@ -121,9 +150,9 @@ export function createAuthSession(api) {
     const res = await api.get(`/v2/access-contexts/${s.access.accessId}/retentions`, {
       query: { generation: s.access.generation },
     });
-    if (res.unknown) return { kind: "unknown", result: res };
-    if (!res.ok) return { kind: "rejected", result: res };
-    s.retained = res.data?.retained === true;
+    if (res.unknown) { s.retentionUnknown = true; return { kind: "unknown", result: res }; }
+    if (!res.ok) { s.retentionUnknown = true; return { kind: "rejected", result: res }; }
+    adoptRetention(res.data);
     return { kind: "ok", retained: s.retained };
   }
 
@@ -134,7 +163,7 @@ export function createAuthSession(api) {
     });
     if (res.unknown) return { kind: "unknown", result: res };
     if (!res.ok) return { kind: "rejected", result: res };
-    s.retained = false;
+    s.retained = false; s.retainedUntil = null;
     const checked = await status(s.access, s.scopeNo);
     if (checked.kind !== "ok") return checked;
     return { kind: "ok", revoked: res.data?.revoked === true };
@@ -149,7 +178,9 @@ export function createAuthSession(api) {
     get scopeNo() { return s.scopeNo; },
     get current() { return s.current; },
     get retained() { return s.retained; },
+    get retainedUntil() { return s.retainedUntil; },
+    get retentionUnknown() { return s.retentionUnknown; },
     get pending() { return s.pending; },
-    reset() { s.access = null; s.current = null; s.grant = null; s.pending = null; s.scopeNo = null; s.retained = false; },
+    reset() { s.access = null; s.current = null; s.grant = null; s.pending = null; s.scopeNo = null; s.retained = false; s.retainedUntil = null; s.retentionUnknown = false; },
   };
 }
