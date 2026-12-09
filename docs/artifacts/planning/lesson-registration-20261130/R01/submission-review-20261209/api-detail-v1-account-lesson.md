@@ -1782,7 +1782,28 @@ owner; when no open draft, basis and edit_id=null distinguished from stored DRAF
 }
 ```
 
-유효 구조 예시 자동 구성 실패 — 스키마 원문은 보존, 예시는 추가 검증 필요.
+구조 예시(합성, 실제 업무 성공 아님):
+
+```json
+{
+  "base_revision": 0,
+  "draft_generation": 0,
+  "content": {
+    "schema_version": "v2",
+    "common": {
+      "lesson.title": {
+        "presence": "VALUE",
+        "value": "기타 레슨"
+      }
+    },
+    "overrides": {}
+  },
+  "save_token": "mock-draft-save",
+  "edit_id": null,
+  "mode": "CREATE",
+  "trigger": "EXPLICIT"
+}
+```
 
 ### 정상 응답
 

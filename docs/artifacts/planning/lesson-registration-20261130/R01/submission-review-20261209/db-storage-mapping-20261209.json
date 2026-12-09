@@ -1,0 +1,3620 @@
+{
+  "status": "TARGET_FIELD_MAPPING_DOCUMENTATION_NOT_ADOPTED_WIRE_OR_RUNTIME",
+  "source_pins": {
+    "design": "d74ad0d5958a45fcd6ac458e50f034d6aae2f956",
+    "impl": "0559244182bbb925eec13bafcbe123578bb90bb2"
+  },
+  "physical_columns": [
+    [
+      "accounts.id",
+      "내부 인증 성공 후 서버가 발급; AccountView.id"
+    ],
+    [
+      "accounts.google_sub",
+      "검증된 Google 인증 주체로부터; 공개 응답 미노출"
+    ],
+    [
+      "accounts.settings",
+      "StoredSettings; 공개 Settings는 위치 범주만"
+    ],
+    [
+      "accounts.created_at",
+      "서버 생성 시각; AccountView.created_at"
+    ],
+    [
+      "accounts.updated_at",
+      "서버 갱신 시각; AccountView.updated_at"
+    ],
+    [
+      "accounts.retired_at",
+      "명시 계정 종료; 활성 조건; 일반 조회 미노출"
+    ],
+    [
+      "platforms.id",
+      "PlatformView.id / PlatformId"
+    ],
+    [
+      "platforms.name",
+      "PlatformView.name"
+    ],
+    [
+      "platforms.is_supported",
+      "PlatformView.is_supported; 실제 실행 허용 별개"
+    ],
+    [
+      "platforms.homepage_url",
+      "PlatformView.homepage_url"
+    ],
+    [
+      "platforms.created_at",
+      "서버 생성 시각; 공개 PlatformView에 없음"
+    ],
+    [
+      "platforms.updated_at",
+      "서버 갱신 시각; 공개 PlatformView에 없음"
+    ],
+    [
+      "lessons.id",
+      "LessonId UUID; 경로/저장 결과/조회.id"
+    ],
+    [
+      "lessons.account_id",
+      "검증된 내부 계정에서 유도; 외부 입력으로 신뢰하지 않음"
+    ],
+    [
+      "lessons.draft",
+      "Content; 저장 지정 DRAFT만; LessonView.draft"
+    ],
+    [
+      "lessons.latest",
+      "Content; 저장 지정 LATEST만; LessonView.latest"
+    ],
+    [
+      "lessons.applied",
+      "Applied; 연결 및 정확 독립 관측의 확인 사실만; LessonView.applied"
+    ],
+    [
+      "lessons.materials",
+      "Materials; 실제 자료 및 권리 검증 후 메타데이터; LessonView.materials"
+    ],
+    [
+      "lessons.created_at",
+      "서버 생성 시각; LessonView.created_at"
+    ],
+    [
+      "lessons.updated_at",
+      "서버 갱신 시각; LessonView.updated_at/목록.updated_at"
+    ],
+    [
+      "lessons.retired_at",
+      "명시 내부 만료; 마지막 본 유지; 일반 조회 제외"
+    ],
+    [
+      "operations.id",
+      "서버 발급 bigint Id; 공개 decision/acceptance/preparation/record ID는 정확 사건 참조"
+    ],
+    [
+      "operations.account_id",
+      "검증된 내부 계정에서 유도"
+    ],
+    [
+      "operations.type",
+      "REQUEST/START/END; 의미 단계, 작업 성공 상태가 아님"
+    ],
+    [
+      "operations.operation",
+      "RequestEnvelope/StartEnvelope, 필요한 입력만; END는 NULL"
+    ],
+    [
+      "operations.record_refs",
+      "RecordRefs; 실제 소유·역할 검증, END는 정확 START 1개"
+    ],
+    [
+      "operations.result",
+      "해당 writer END 타입; REQUEST/START는 NULL"
+    ],
+    [
+      "operations.created_at",
+      "서버 기록 시각; 실제 효과 관측 시각과 다름"
+    ]
+  ],
+  "public_field_groups": [
+    [
+      "SaveWireInput.mode",
+      "CREATE/UPDATE 분기",
+      "미저장 단독 필드; Q10/Q11 또는 Q14/Q15, 지정 본과 서버 게이트"
+    ],
+    [
+      "경로 lesson_id",
+      "lessons.id",
+      "LessonId UUID; 정확 소유·활성 검사"
+    ],
+    [
+      "SaveWireInput.content.profile / lesson",
+      "lessons.draft 또는 latest",
+      "각 직접/중첩 필드는 아래 Content 매핑; 지정 본만"
+    ],
+    [
+      "SaveWireInput.upload_refs[]",
+      "임시 업로드 참조 → lessons.materials",
+      "권리/실제 자료 검증 후 Material 메타와 Content의 MaterialRef; ref 그대로 정본/비밀로 저장하지 않음"
+    ],
+    [
+      "PublicSaveResponse.lesson_id",
+      "lessons.id",
+      "정확 저장 ID"
+    ],
+    [
+      "PublicSaveResponse.copy",
+      "SaveReceipt.copy / 요청한 저장본",
+      "DRAFT/LATEST 파생; 독립 컬럼 없음"
+    ],
+    [
+      "PublicSaveResponse.changed",
+      "operations.result.data.receipt.changed",
+      "정확 SaveEnd에서 투영; 현재 값으로 특정 과거 결과 위조 금지"
+    ],
+    [
+      "DeleteWireInput.impact_ref",
+      "필요 Q19 REQUEST / 현재 영향 확인",
+      "권한의 대체 아님"
+    ],
+    [
+      "PublicDeleteResponse.lesson_id, draft_removed, lesson_retired, changed",
+      "정확 DraftDeleteEnd 및 lessons.id/retired_at",
+      "삭제한 본 또는 논리 만료 판정; 마지막 본 보존 시 물리 제거와 구분"
+    ],
+    [
+      "PrepareWireInput.goals[]",
+      "필요 Q28 REQUEST; operations.operation.input.goals",
+      "외부 효과 없음; goal_index는 원 배열 대응"
+    ],
+    [
+      "ReprepareWireInput.corrections[]",
+      "필요 Q29 REQUEST; operations.operation.input.corrections",
+      "경로 preparation_end_id는 Q29 참조; 정본 자동 수정 없음"
+    ],
+    [
+      "준비 내부 결과 PreparationContinuation",
+      "operations.id + PREPARE END result.data.items",
+      "공개 응답 미확정; 내부 item만 정확히 매핑"
+    ],
+    [
+      "AcceptWireInput.item_indices, decision, consent_refs",
+      "Q27 MutateApprovalRecord; operations.operation.input",
+      "경로 preparation_end_id 결합; 정확 결정/수락 분리"
+    ],
+    [
+      "PublicAcceptanceResponse.decision_record_id, decision",
+      "정확 결정 사건 참조 및 결정값",
+      "DENY는 수락 ID 없음; 어느 정확 사건을 공개 projection으로 쓸지는 연결 검증"
+    ],
+    [
+      "PublicAcceptanceResponse.acceptance_record_id, admissions[].goal_index/status/reason",
+      "operations.id 및 AcceptanceEnd.data.admissions",
+      "수락≠외부 수행; 공개 projection에서 내부 approval 참조 노출하지 않음"
+    ],
+    [
+      "AuthActionWireInput.action / platform_id / connection_record_id / access_ref / generation",
+      "임시 인증 문맥 및 필요 Q22/인증 사건",
+      "action 분기, 현재 인증 확인; generation은 인증 문맥, 레슨 버전 아님; 실제 보존 장소는 별도"
+    ],
+    [
+      "PublicAuthResponse.state / access_ref / generation / viewer_grant / expires_at / account_hint / retention_condition_ref / reason",
+      "단기 인증·권한 문맥의 공개 투영",
+      "viewer grant 및 토큰·인증 payload는 일반 DB/로그에 저장 금지; 계정 힌트·조건만 최소 노출"
+    ],
+    [
+      "Q25Input.condition_ref, decision",
+      "Q25 AuthDecisionRecord + 정확 scope",
+      "현재 consent 검증 후 필요 기록; 보존 성공 아님"
+    ],
+    [
+      "PublicRetentionResponse.decision, decision_accepted, preserved, cleanup",
+      "정확 결정/PreserveAuthEnd/폐기 확인 사실",
+      "보존·폐기 구분; 실제 공개 projection 연결 미확정"
+    ],
+    [
+      "PublicOperationQuery.record_id",
+      "operations.id",
+      "정확 소유/기록 조회. 공개 응답 미정 및 응답 유실 복구 경로 미정"
+    ]
+  ],
+  "content_fields": [
+    {
+      "field": "profile.display_name",
+      "type": "string",
+      "schema": {
+        "type": "string",
+        "minLength": 1
+      },
+      "db": "lessons.{draft,latest}.profile.display_name",
+      "required": false
+    },
+    {
+      "field": "profile.introduction",
+      "type": "string",
+      "schema": {
+        "type": "string"
+      },
+      "db": "lessons.{draft,latest}.profile.introduction",
+      "required": false
+    },
+    {
+      "field": "profile.credentials",
+      "type": "array(Credential)",
+      "schema": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/Credential"
+        },
+        "minItems": 0
+      },
+      "db": "lessons.{draft,latest}.profile.credentials",
+      "required": false
+    },
+    {
+      "field": "profile.links",
+      "type": "array(Link)",
+      "schema": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/Link"
+        },
+        "minItems": 0
+      },
+      "db": "lessons.{draft,latest}.profile.links",
+      "required": false
+    },
+    {
+      "field": "profile.material_refs",
+      "type": "array(MaterialRef)",
+      "schema": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/MaterialRef"
+        },
+        "minItems": 0
+      },
+      "db": "lessons.{draft,latest}.profile.material_refs",
+      "required": false
+    },
+    {
+      "field": "lesson.title",
+      "type": "string",
+      "schema": {
+        "type": "string",
+        "minLength": 1
+      },
+      "db": "lessons.{draft,latest}.lesson.title",
+      "required": false
+    },
+    {
+      "field": "lesson.description",
+      "type": "string",
+      "schema": {
+        "type": "string"
+      },
+      "db": "lessons.{draft,latest}.lesson.description",
+      "required": false
+    },
+    {
+      "field": "lesson.summary",
+      "type": "string",
+      "schema": {
+        "type": "string"
+      },
+      "db": "lessons.{draft,latest}.lesson.summary",
+      "required": false
+    },
+    {
+      "field": "lesson.recruitment",
+      "type": "array(string)",
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 0,
+        "uniqueItems": true
+      },
+      "db": "lessons.{draft,latest}.lesson.recruitment",
+      "required": false
+    },
+    {
+      "field": "lesson.delivery",
+      "type": "array(enum(ONLINE, OFFLINE, TRAVEL))",
+      "schema": {
+        "type": "array",
+        "items": {
+          "enum": [
+            "ONLINE",
+            "OFFLINE",
+            "TRAVEL"
+          ]
+        },
+        "minItems": 0,
+        "uniqueItems": true
+      },
+      "db": "lessons.{draft,latest}.lesson.delivery",
+      "required": false
+    },
+    {
+      "field": "lesson.locations",
+      "type": "array(Location)",
+      "schema": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/Location"
+        },
+        "minItems": 0
+      },
+      "db": "lessons.{draft,latest}.lesson.locations",
+      "required": false
+    },
+    {
+      "field": "lesson.audience",
+      "type": "array(string)",
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 0,
+        "uniqueItems": true
+      },
+      "db": "lessons.{draft,latest}.lesson.audience",
+      "required": false
+    },
+    {
+      "field": "lesson.participants",
+      "type": "object",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "min": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "min",
+          "max"
+        ],
+        "additionalProperties": false
+      },
+      "db": "lessons.{draft,latest}.lesson.participants",
+      "required": false
+    },
+    {
+      "field": "lesson.packages",
+      "type": "array(Package)",
+      "schema": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/Package"
+        },
+        "minItems": 0
+      },
+      "db": "lessons.{draft,latest}.lesson.packages",
+      "required": false
+    },
+    {
+      "field": "lesson.price_conditions",
+      "type": "array(string)",
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 0
+      },
+      "db": "lessons.{draft,latest}.lesson.price_conditions",
+      "required": false
+    },
+    {
+      "field": "lesson.curriculum",
+      "type": "array(object)",
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "title"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 0
+      },
+      "db": "lessons.{draft,latest}.lesson.curriculum",
+      "required": false
+    },
+    {
+      "field": "lesson.preparations",
+      "type": "array(string)",
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 0
+      },
+      "db": "lessons.{draft,latest}.lesson.preparations",
+      "required": false
+    },
+    {
+      "field": "lesson.links",
+      "type": "array(Link)",
+      "schema": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/Link"
+        },
+        "minItems": 0
+      },
+      "db": "lessons.{draft,latest}.lesson.links",
+      "required": false
+    },
+    {
+      "field": "lesson.material_refs",
+      "type": "array(MaterialRef)",
+      "schema": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/MaterialRef"
+        },
+        "minItems": 0
+      },
+      "db": "lessons.{draft,latest}.lesson.material_refs",
+      "required": false
+    }
+  ],
+  "correction_fields": [
+    {
+      "field": "instructor.display_name",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"instructor.display_name\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "instructor.summary",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"instructor.summary\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "instructor.introduction",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"instructor.introduction\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "instructor.credentials",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"instructor.credentials\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "$ref": "#/$defs/RB_Catalog_credential"
+                }
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "instructor.location",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"instructor.location\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "$ref": "#/$defs/RB_Catalog_location"
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "instructor.contacts",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"instructor.contacts\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "$ref": "#/$defs/RB_Catalog_contact"
+                }
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "instructor.service_description",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"instructor.service_description\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "lesson.title",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"lesson.title\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "lesson.summary",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"lesson.summary\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "lesson.description",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"lesson.description\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "lesson.audience",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"lesson.audience\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "lesson.procedure",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"lesson.procedure\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "lesson.client_preparation",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"lesson.client_preparation\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "lesson.content_items",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"lesson.content_items\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "lesson.preparations",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"lesson.preparations\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "lesson.curriculum",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"lesson.curriculum\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "$ref": "#/$defs/RB_Catalog_curriculum_item"
+                }
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "lesson.price",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"lesson.price\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "$ref": "#/$defs/RB_Catalog_price"
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "lesson.delivery",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"lesson.delivery\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "$ref": "#/$defs/RB_Catalog_delivery"
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "lesson.locations",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"lesson.locations\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "$ref": "#/$defs/RB_Catalog_location"
+                }
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "lesson.contacts",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"lesson.contacts\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "$ref": "#/$defs/RB_Catalog_contact"
+                }
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "lesson.materials",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"lesson.materials\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "$ref": "#/$defs/RB_Catalog_material_ref"
+                }
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "platform.category",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"platform.category\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "platform.packages",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"platform.packages\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "$ref": "#/$defs/RB_Catalog_package"
+                }
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "platform.package_options",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"platform.package_options\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "$ref": "#/$defs/RB_Catalog_add_option"
+                }
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "platform.keywords",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"platform.keywords\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "platform.qa",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"platform.qa\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "$ref": "#/$defs/RB_Catalog_qa"
+                }
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "platform.pre_work_questions",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"platform.pre_work_questions\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "$ref": "#/$defs/RB_Catalog_qa"
+                }
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "platform.time_ranges",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"platform.time_ranges\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "$ref": "#/$defs/RB_Catalog_time_range"
+                }
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "platform.operation_mode",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"platform.operation_mode\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "platform.approval_message",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"platform.approval_message\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "platform.notice",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"platform.notice\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "platform.tutor_channel",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"platform.tutor_channel\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "$ref": "#/$defs/RB_Catalog_tutor_channel"
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "platform.contact_hours",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"platform.contact_hours\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "$ref": "#/$defs/RB_Catalog_time_range"
+                }
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "platform.staff_count",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"platform.staff_count\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "platform.service_kind",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"platform.service_kind\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "platform.question_choices",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"platform.question_choices\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "platform.profile_title",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"platform.profile_title\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "platform.price_history_visible",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"platform.price_history_visible\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "platform.verified_age_visible",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"platform.verified_age_visible\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "platform.field_kind",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"platform.field_kind\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "platform.notification",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"platform.notification\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "platform.search_visible",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"platform.search_visible\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "platform.trackback",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"platform.trackback\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "platform.publication",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"platform.publication\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "platform.curriculum_packages",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"platform.curriculum_packages\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "$ref": "#/$defs/RB_Catalog_curriculum_package"
+                }
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "field": "platform.portfolio_items",
+      "type": "정의 참조",
+      "record": "operations.operation.input.corrections[].answers[\"platform.portfolio_items\"]",
+      "persistence": "Q29의 필요 REQUEST 기록; 자동 정본 저장 금지",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "VALUE"
+              },
+              "value": {
+                "type": "array",
+                "minItems": 0,
+                "items": {
+                  "$ref": "#/$defs/RB_Catalog_portfolio_item"
+                }
+              }
+            },
+            "required": [
+              "presence",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "const": "CLEAR"
+              }
+            },
+            "required": [
+              "presence"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  ],
+  "applied_fields": [
+    {
+      "field": "profile.display_name",
+      "type": "anyOf(string, null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "profile.introduction",
+      "type": "anyOf(string, null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "profile.credentials",
+      "type": "anyOf(array(Credential), null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Credential"
+            },
+            "minItems": 0
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "profile.links",
+      "type": "anyOf(array(Link), null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Link"
+            },
+            "minItems": 0
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "profile.material_refs",
+      "type": "anyOf(array(MaterialRef), null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/MaterialRef"
+            },
+            "minItems": 0
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "lesson.title",
+      "type": "anyOf(string, null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "lesson.description",
+      "type": "anyOf(string, null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "lesson.summary",
+      "type": "anyOf(string, null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "lesson.recruitment",
+      "type": "anyOf(array(string), null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0,
+            "uniqueItems": true
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "lesson.delivery",
+      "type": "anyOf(array(enum(ONLINE, OFFLINE, TRAVEL)), null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "enum": [
+                "ONLINE",
+                "OFFLINE",
+                "TRAVEL"
+              ]
+            },
+            "minItems": 0,
+            "uniqueItems": true
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "lesson.locations",
+      "type": "anyOf(array(Location), null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Location"
+            },
+            "minItems": 0
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "lesson.audience",
+      "type": "anyOf(array(string), null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0,
+            "uniqueItems": true
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "lesson.participants",
+      "type": "anyOf(object, null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "min": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "max": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "min",
+              "max"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "lesson.packages",
+      "type": "anyOf(array(Package), null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Package"
+            },
+            "minItems": 0
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "lesson.price_conditions",
+      "type": "anyOf(array(string), null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "lesson.curriculum",
+      "type": "anyOf(array(object), null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "lesson.preparations",
+      "type": "anyOf(array(string), null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "lesson.links",
+      "type": "anyOf(array(Link), null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Link"
+            },
+            "minItems": 0
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "lesson.material_refs",
+      "type": "anyOf(array(MaterialRef), null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/MaterialRef"
+            },
+            "minItems": 0
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "values.title",
+      "type": "anyOf(string, null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 30
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "values.category_path",
+      "type": "anyOf(array(P0_Id), null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/P0_Id"
+            },
+            "minItems": 1
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "values.description",
+      "type": "anyOf(string, null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 100,
+            "maxLength": 20000
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "values.recruitment",
+      "type": "anyOf(enum(individual, group, corporate), null)",
+      "schema": {
+        "anyOf": [
+          {
+            "enum": [
+              "individual",
+              "group",
+              "corporate"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "values.delivery",
+      "type": "anyOf(enum(offline, online), null)",
+      "schema": {
+        "anyOf": [
+          {
+            "enum": [
+              "offline",
+              "online"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "values.region",
+      "type": "anyOf(P0_KmongRegion, null)",
+      "schema": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/P0_KmongRegion"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "values.main_images",
+      "type": "anyOf(array(P0_AssetRef), null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/P0_AssetRef"
+            },
+            "minItems": 1,
+            "maxItems": 4
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "values.process",
+      "type": "anyOf(string, null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 50,
+            "maxLength": 20000
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "values.preparation",
+      "type": "anyOf(string, null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 50,
+            "maxLength": 20000
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "values.packages",
+      "type": "anyOf(array(P0_KmongPackage), null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/P0_KmongPackage"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "values.category",
+      "type": "anyOf(\"midi_mock\", null)",
+      "schema": {
+        "anyOf": [
+          {
+            "const": "midi_mock"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "values.daw",
+      "type": "anyOf(array(enum(consult, logic, cubase, ableton, fl, garageband)), null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "enum": [
+                "consult",
+                "logic",
+                "cubase",
+                "ableton",
+                "fl",
+                "garageband"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "values.goals",
+      "type": "anyOf(array(enum(hobby, entrance, production)), null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "enum": [
+                "hobby",
+                "entrance",
+                "production"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "values.keyboard",
+      "type": "anyOf(enum(yes, chords, no), null)",
+      "schema": {
+        "anyOf": [
+          {
+            "enum": [
+              "yes",
+              "chords",
+              "no"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "values.ages",
+      "type": "anyOf(array(enum(under10, teens, 20s, 30s, 40s, 50plus)), null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "enum": [
+                "under10",
+                "teens",
+                "20s",
+                "30s",
+                "40s",
+                "50plus"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "values.genders",
+      "type": "anyOf(array(enum(male, female)), null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "enum": [
+                "male",
+                "female"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "values.format",
+      "type": "anyOf(array(enum(individual, group, online, academy)), null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "enum": [
+                "individual",
+                "group",
+                "online",
+                "academy"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    },
+    {
+      "field": "values.location_mode",
+      "type": "anyOf(array(enum(any, studio, travel, online)), null)",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "enum": [
+                "any",
+                "studio",
+                "travel",
+                "online"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "db": "lessons.applied[].content[].value",
+      "requirement": "정확 field, observed_at, record_id 및 대상/관측 근거"
+    }
+  ],
+  "material_fields": [
+    "id",
+    "location",
+    "filename",
+    "media_type",
+    "size_bytes"
+  ],
+  "request_records": [
+    [
+      "Q01",
+      "Google 로그인",
+      "#/$defs/Q01Input",
+      "정확한 인증 문맥/기존 계정 또는 접근 참조. 사용자 직접 인증이 필요하면 안내 반환으로 작업 종료; 인증 브라우저/SSO challenge 수명은 인증 소유자가 별도 관리."
+    ],
+    [
+      "Q02",
+      "최초 이용 결정(동의/거절)",
+      "#/$defs/Q02Input",
+      "정확한 인증 문맥/기존 계정 또는 접근 참조. 사용자 직접 인증이 필요하면 안내 반환으로 작업 종료; 인증 브라우저/SSO challenge 수명은 인증 소유자가 별도 관리."
+    ],
+    [
+      "Q03",
+      "Google 재인증",
+      "#/$defs/Q03Input",
+      "정확한 인증 문맥/기존 계정 또는 접근 참조. 사용자 직접 인증이 필요하면 안내 반환으로 작업 종료; 인증 브라우저/SSO challenge 수명은 인증 소유자가 별도 관리."
+    ],
+    [
+      "Q04",
+      "로그아웃",
+      "#/$defs/Q04Input",
+      "정확한 인증 문맥/기존 계정 또는 접근 참조. 사용자 직접 인증이 필요하면 안내 반환으로 작업 종료; 인증 브라우저/SSO challenge 수명은 인증 소유자가 별도 관리."
+    ],
+    [
+      "Q05",
+      "자신의 계정/설정/연결 조회",
+      "#/$defs/Q05Input",
+      "기존 대상·현재 관측·기록 ID로 조회. 반복 허용, 읽기 비용/횟수 제한. Q32의 후속 관측은 원래 작업 재실행 아님; 현재 사실과 과거 효과 귀속 구별."
+    ],
+    [
+      "Q06",
+      "설정 수정",
+      "없음(HOLD)",
+      "HOLD"
+    ],
+    [
+      "Q07",
+      "외부 계정 연결",
+      "#/$defs/Q07Input",
+      "Server retained first after validation; precise verified external account/connection and separate consent; private resource ref, actual publish/restore/revoke/disposal facts; no secret in ordinary DB or public output."
+    ],
+    [
+      "Q08",
+      "외부 계정 연결 해제",
+      "#/$defs/Q08Input",
+      "Server retained first after validation; precise verified external account/connection and separate consent; private resource ref, actual publish/restore/revoke/disposal facts; no secret in ordinary DB or public output."
+    ],
+    [
+      "Q09",
+      "계정 삭제",
+      "#/$defs/Q09Input",
+      "검증 계정/연결 식별 및 현재 상태; 목표 이미 달성 시 필요한 현재 사실 반환. 접근/실제 폐기 불명 구별."
+    ],
+    [
+      "Q10",
+      "신규 레슨 임시저장",
+      "#/$defs/NewSaveRecord",
+      "Client supplies existing lesson UUID candidate before first save, actual first valid save creates row; no creation_ref/digest requirement. Existing CREATE same current content no change; differing content/retired conflict; new explicit update only."
+    ],
+    [
+      "Q11",
+      "신규 레슨 확정 저장",
+      "#/$defs/NewSaveRecord",
+      "Client supplies existing lesson UUID candidate before first save, actual first valid save creates row; no creation_ref/digest requirement. Existing CREATE same current content no change; differing content/retired conflict; new explicit update only."
+    ],
+    [
+      "Q12",
+      "레슨 목록 조회",
+      "#/$defs/Q12Input",
+      "기존 대상·현재 관측·기록 ID로 조회. 반복 허용, 읽기 비용/횟수 제한. Q32의 후속 관측은 원래 작업 재실행 아님; 현재 사실과 과거 효과 귀속 구별."
+    ],
+    [
+      "Q13",
+      "레슨 저장본 조회",
+      "#/$defs/Q13Input",
+      "기존 대상·현재 관측·기록 ID로 조회. 반복 허용, 읽기 비용/횟수 제한. Q32의 후속 관측은 원래 작업 재실행 아님; 현재 사실과 과거 효과 귀속 구별."
+    ],
+    [
+      "Q14",
+      "기존 편집본 저장",
+      "#/$defs/ExistingSaveRecord",
+      "Full input validated; necessary minimal REQUEST lesson_id; preserve ordered save and other copies."
+    ],
+    [
+      "Q15",
+      "기존 레슨 최신본 확정",
+      "#/$defs/ExistingSaveRecord",
+      "Full input validated; necessary minimal REQUEST lesson_id; preserve ordered save and other copies."
+    ],
+    [
+      "Q16",
+      "외부 등록물 연결",
+      "#/$defs/Q16Input",
+      "lesson_id+정확 대상/관계, 현재 존재/관리 여부와 권한/참조 확인. 이미 충족 시 무변경. 외부 삭제와 내부 해제 별개."
+    ],
+    [
+      "Q17",
+      "외부 등록물 연결 해제",
+      "#/$defs/Q17Input",
+      "Exact relation removal; if explicit final APPLIED removal would make all NULL, preserve physical last APPLIED and retire; no external deletion."
+    ],
+    [
+      "Q18",
+      "외부 등록물 재연결",
+      "#/$defs/Q18Input",
+      "lesson_id+정확 대상/관계, 현재 존재/관리 여부와 권한/참조 확인. 이미 충족 시 무변경. 외부 삭제와 내부 해제 별개."
+    ],
+    [
+      "Q19",
+      "편집본 삭제",
+      "#/$defs/Q19Input",
+      "Exact current draft deletion; if last nonnull copy keep physical DRAFT, set retired_at and return lesson_retired; actual impact/refs checked."
+    ],
+    [
+      "Q20",
+      "레슨 삭제",
+      "#/$defs/Q20Input",
+      "lesson_id+정확 대상/관계, 현재 존재/관리 여부와 권한/참조 확인. 이미 충족 시 무변경. 외부 삭제와 내부 해제 별개."
+    ],
+    [
+      "Q21",
+      "다른 레슨/외부 정보 가져오기",
+      "#/$defs/Q21Input",
+      "기존 대상·현재 관측·기록 ID로 조회. 반복 허용, 읽기 비용/횟수 제한. Q32의 후속 관측은 원래 작업 재실행 아님; 현재 사실과 과거 효과 귀속 구별."
+    ],
+    [
+      "Q22",
+      "외부 인증",
+      "#/$defs/Q22Input",
+      "Server retained first after validation; precise verified external account/connection and separate consent; private resource ref, actual publish/restore/revoke/disposal facts; no secret in ordinary DB or public output."
+    ],
+    [
+      "Q23",
+      "외부 인증/접근/보존 종료",
+      "#/$defs/Q23Input",
+      "Server retained first after validation; precise verified external account/connection and separate consent; private resource ref, actual publish/restore/revoke/disposal facts; no secret in ordinary DB or public output."
+    ],
+    [
+      "Q24",
+      "외부 접근 권한 결정",
+      "#/$defs/AuthDecisionRecord",
+      "condition_ref 또는 정확 준비/승인 record_id. 같은 조건·같은 결정 조회/재사용; 다른 결정의 허용 조건 검증, 승인 철회/권한 갱신 의미 보존. 정확 승인 snapshot 필요할 때 보존."
+    ],
+    [
+      "Q25",
+      "인증 정보 보존 권한 결정",
+      "#/$defs/AuthDecisionRecord",
+      "Server retained first after validation; precise verified external account/connection and separate consent; private resource ref, actual publish/restore/revoke/disposal facts; no secret in ordinary DB or public output."
+    ],
+    [
+      "Q26",
+      "인증 정보 전달 권한 결정",
+      "#/$defs/AuthDecisionRecord",
+      "condition_ref 또는 정확 준비/승인 record_id. 같은 조건·같은 결정 조회/재사용; 다른 결정의 허용 조건 검증, 승인 철회/권한 갱신 의미 보존. 정확 승인 snapshot 필요할 때 보존."
+    ],
+    [
+      "Q27",
+      "외부 변경 권한 결정",
+      "#/$defs/MutateApprovalRecord",
+      "Reference immutable owned PREPARE END + selected item indices + exact decisions/consents, no duplicate reviewed values. Validate current conditions separately. Exact accepted decision END required before acceptance, REQUEST alone not authority."
+    ],
+    [
+      "Q28",
+      "외부 업무 정보 준비",
+      "#/$defs/Q28Input",
+      "PREPARE actual START/END with necessary immutable output; terminate before user action. Q29 sends exact prior preparation_end_id plus typed actual corrections; no persistent waiting execution."
+    ],
+    [
+      "Q29",
+      "외부 업무 정보 재준비",
+      "#/$defs/Q29Input",
+      "PREPARE actual START/END with necessary immutable output; terminate before user action. Q29 sends exact prior preparation_end_id plus typed actual corrections; no persistent waiting execution. Explicit reprepare may omit corrections after auth/rule/other changed conditions; new request always rechecks."
+    ],
+    [
+      "Q30",
+      "플랫폼 지원/조건 조회",
+      "#/$defs/Q30Input",
+      "기존 대상·현재 관측·기록 ID로 조회. 반복 허용, 읽기 비용/횟수 제한. Q32의 후속 관측은 원래 작업 재실행 아님; 현재 사실과 과거 효과 귀속 구별."
+    ],
+    [
+      "Q31",
+      "외부 대상 목록/상세/상태 조회",
+      "#/$defs/Q31Input",
+      "기존 대상·현재 관측·기록 ID로 조회. 반복 허용, 읽기 비용/횟수 제한. Q32의 후속 관측은 원래 작업 재실행 아님; 현재 사실과 과거 효과 귀속 구별."
+    ],
+    [
+      "Q32",
+      "외부 변경 결과 확인",
+      "#/$defs/Q32Input",
+      "기존 대상·현재 관측·기록 ID로 조회. 반복 허용, 읽기 비용/횟수 제한. Q32의 후속 관측은 원래 작업 재실행 아님; 현재 사실과 과거 효과 귀속 구별."
+    ],
+    [
+      "Q33",
+      "외부 관리 대상 생성",
+      "#/$defs/Q33Input",
+      "정확 승인 및 목표, 현재 대상 상태 확인, 관련 변경 충돌 직렬화·단일 수행권. 현재 목표 충족이면 무변경, 명확 미충족이고 이전 효과 불명 없을 때만 실행. 수락/시작/종료 및 불명 근거 보존."
+    ],
+    [
+      "Q34",
+      "외부 정보/상태 수정",
+      "#/$defs/Q34Input",
+      "정확 승인 및 목표, 현재 대상 상태 확인, 관련 변경 충돌 직렬화·단일 수행권. 현재 목표 충족이면 무변경, 명확 미충족이고 이전 효과 불명 없을 때만 실행. 수락/시작/종료 및 불명 근거 보존."
+    ],
+    [
+      "Q35",
+      "외부 관리 대상 삭제",
+      "#/$defs/Q35Input",
+      "정확 승인 및 목표, 현재 대상 상태 확인, 관련 변경 충돌 직렬화·단일 수행권. 현재 목표 충족이면 무변경, 명확 미충족이고 이전 효과 불명 없을 때만 실행. 수락/시작/종료 및 불명 근거 보존."
+    ],
+    [
+      "Q36",
+      "현재 처리 과정/기존 요청 결과 조회",
+      "#/$defs/Q36Input",
+      "기존 대상·현재 관측·기록 ID로 조회. 반복 허용, 읽기 비용/횟수 제한. Q32의 후속 관측은 원래 작업 재실행 아님; 현재 사실과 과거 효과 귀속 구별."
+    ],
+    [
+      "Q37",
+      "오류 대응 안내 조회",
+      "#/$defs/Q37Input",
+      "기존 대상·현재 관측·기록 ID로 조회. 반복 허용, 읽기 비용/횟수 제한. Q32의 후속 관측은 원래 작업 재실행 아님; 현재 사실과 과거 효과 귀속 구별."
+    ],
+    [
+      "Q38",
+      "후속 동작 전달",
+      "#/$defs/Q38Input",
+      "원래 기록 및 새 요청 식별. 해당 새 요청의 정책 적용; 종료된 작업 재개/자동 실행 없음."
+    ],
+    [
+      "Q39",
+      "의견 전달",
+      "없음(HOLD)",
+      "HOLD"
+    ]
+  ],
+  "writer_records": [
+    [
+      "SAVE_LESSON",
+      "Q10, Q11, Q14, Q15",
+      "인라인 입력 스키마",
+      "SaveEnd",
+      "REQUEST exact Q10/11/14/15"
+    ],
+    [
+      "DELETE_DRAFT",
+      "Q19",
+      "#/$defs/Q19Input",
+      "DraftDeleteEnd",
+      "REQUEST Q19"
+    ],
+    [
+      "LINK_EXTERNAL",
+      "Q16, Q18, Q33, Q32",
+      "#/$defs/LinkStart",
+      "BindingEnd",
+      "REQUEST Q16/Q18 or exact confirmed external creation observation END + original owned goal"
+    ],
+    [
+      "UNLINK_EXTERNAL",
+      "Q17, Q18",
+      "#/$defs/UnlinkStart",
+      "BindingEnd",
+      "REQUEST Q17/Q18 and exact existing binding anchor"
+    ],
+    [
+      "CONNECT_PLATFORM",
+      "Q07",
+      "#/$defs/ConnectionStart",
+      "ConnectionEnd",
+      "REQUEST Q07 + verified auth context"
+    ],
+    [
+      "DISCONNECT_PLATFORM",
+      "Q08",
+      "#/$defs/DisconnectStart",
+      "ConnectionEnd",
+      "REQUEST Q08 + exact connection record"
+    ],
+    [
+      "RETIRE_LESSON",
+      "Q20",
+      "#/$defs/RetireLessonStart",
+      "RetireLessonEnd",
+      "REQUEST Q20"
+    ],
+    [
+      "RETIRE_ACCOUNT",
+      "Q09",
+      "#/$defs/RetireAccountStart",
+      "RetireAccountEnd",
+      "REQUEST Q09"
+    ],
+    [
+      "ACCEPT_AUTH_DECISION",
+      "Q24, Q25, Q26, Q27",
+      "인라인 입력 스키마",
+      "AuthDecisionEnd",
+      "Exact Q24/Q25/Q26/Q27 REQUEST and decision_record_id. For Q27 require exact owned PREPARE END/item indices, verified current basis and actual consent before accepted=true. Q27 request alone never proves accepted approval."
+    ],
+    [
+      "TERMINATE_AUTHORITY",
+      "Q23, Q08, Q09",
+      "#/$defs/AuthTerminationStart",
+      "AuthTerminationEnd",
+      "REQUEST Q23/Q08/Q09 + exact decision records"
+    ],
+    [
+      "CONFIRM_AUTH_PRESERVATION",
+      "Q25",
+      "#/$defs/PreserveAuthStart",
+      "PreserveAuthEnd",
+      "Q25 approval REQUEST and exact consent/connection; START contains reserved resource_ref"
+    ],
+    [
+      "EVALUATE_MATERIAL_CLEANUP",
+      "Q19, Q20, Q09, Q14, Q15",
+      "#/$defs/MaterialCleanupTarget",
+      "CleanupEvaluationEnd",
+      "exact source mutation/retirement REQUEST or END + protected material identity"
+    ],
+    [
+      "CONFIRM_AUTH_DISPOSAL",
+      "Q23, Q08, Q09",
+      "#/$defs/ConfirmDisposalStart",
+      "ConfirmDisposalEnd",
+      "exact disconnect/termination END + exact connection; compare cleanup scope"
+    ],
+    [
+      "CREATE_ACCOUNT",
+      "Q01, Q02",
+      "#/$defs/CreateAccountStart",
+      "CreateAccountEnd",
+      "new/existing verified account; actual authenticated Q01/Q02 fact only after account row exists; no fake preaccount FK"
+    ],
+    [
+      "TRANSFER_AUTH",
+      "Q26",
+      "#/$defs/TransferStart",
+      "TransferEnd",
+      "exact Q26 approval REQUEST"
+    ],
+    [
+      "CONFIRM_TRANSFER_CLEANUP",
+      "Q26",
+      "#/$defs/TransferCleanupStart",
+      "TransferCleanupEnd",
+      "exact TRANSFER_AUTH START"
+    ],
+    [
+      "ACCEPT_EXTERNAL",
+      "Q33, Q34, Q35",
+      "#/$defs/AcceptanceInput",
+      "AcceptanceEnd",
+      "REQUEST Q33/Q34/Q35 and Q27 approval records; exact requested goal partition"
+    ],
+    [
+      "EXECUTE_EXTERNAL",
+      "Q33, Q34, Q35",
+      "#/$defs/ExecuteInput",
+      "ExecutionEnd",
+      "ACCEPT_EXTERNAL END + exact approved item; approval/prep refs resolved transitively"
+    ],
+    [
+      "VERIFY_EXTERNAL",
+      "Q32",
+      "#/$defs/VerifyInput",
+      "VerificationEnd",
+      "exact prior EXECUTE_EXTERNAL START plus owned Q32 REQUEST if necessary"
+    ],
+    [
+      "REFLECT_EXTERNAL",
+      "Q32, Q33, Q34, Q35",
+      "#/$defs/ReflectInput",
+      "ReflectionEnd",
+      "exact verified execution/observation END"
+    ],
+    [
+      "PREPARE",
+      "Q28, Q29",
+      "#/$defs/PrepareInput",
+      "PreparationEnd",
+      "REQUEST Q28/Q29 plus previous PREPARE END if Q29"
+    ],
+    [
+      "RESTORE_AUTH",
+      "Q22, Q33, Q34, Q35",
+      "#/$defs/RestoreAuthStart",
+      "RestoreAuthEnd",
+      "exact owned connection/retention decision, Q22 or eligible accepted goal; exact resource_ref"
+    ]
+  ],
+  "permissions": [
+    [
+      "일반 사용자 직접 DB 접속",
+      "4개 전체",
+      "금지",
+      "금지",
+      "금지",
+      "금지",
+      "서버만 경유; 실제 DB grants 미확정"
+    ],
+    [
+      "서버 계정 처리",
+      "accounts",
+      "본인/정확 인증 주체",
+      "검증 후 생성",
+      "본인 설정·종료",
+      "일반 금지",
+      "서버 권한; 다른 사용자 차단"
+    ],
+    [
+      "서버 레슨 처리",
+      "lessons",
+      "본인 활성; 보호 기록 별도",
+      "정확 계정/UUID",
+      "지정 본·만료·반영",
+      "일반 금지",
+      "논리 만료, 실제 purge 별도"
+    ],
+    [
+      "서버 규칙 조회",
+      "platforms",
+      "허용",
+      "일반 금지",
+      "일반 금지",
+      "일반 금지",
+      "운영 설정 writer는 별도 확정"
+    ],
+    [
+      "기록 writer",
+      "operations",
+      "필요 범위 조회",
+      "필요 REQUEST/START/END",
+      "금지",
+      "금지",
+      "TRUNCATE도 금지; 물리 role/grant 시험 미실행"
+    ],
+    [
+      "비밀 저장소 접근",
+      "격리 인증 저장소",
+      "정확 검증·동의·목적",
+      "승인 보존만",
+      "권한/버전 검사",
+      "철회·만료의 정확 자원",
+      "일반 DB 접근 권한과 별개"
+    ]
+  ],
+  "indexes": [
+    [
+      "operations_one_end",
+      "UNIQUE ((record_refs[1])) WHERE type='END'",
+      "동일 START 참조 END 중복 제한; 실제 존재/효과 단일 수행권은 서버",
+      "DDL14/14에서 후보 기본 제약 시험; 운영 성능 미측정"
+    ],
+    [
+      "operations_account_id",
+      "(account_id,id)",
+      "본인 기록 ID 범위·정렬 조회",
+      "대표 목록 조회 EXPLAIN ANALYZE 미실행"
+    ],
+    [
+      "operations_refs",
+      "GIN (record_refs)",
+      "정확 인과 배열 포함 조회",
+      "포함 연산/표본 규모별 계획 미실행"
+    ],
+    [
+      "lessons_account",
+      "(account_id,id)",
+      "본인 레슨 목록·UUID 정렬, 활성 필터 별도",
+      "활성 행 선택률/목록 성능 미측정"
+    ]
+  ],
+  "limits": [
+    "Actual public HTTP projection unresolved 21+3 target routes",
+    "Per-platform durable mapping and actual writer/DDL migration/role enforcement remain open",
+    "Session production policy and EXPLAIN measurements not run"
+  ]
+}

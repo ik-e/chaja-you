@@ -726,7 +726,20 @@ owner; exact LESSON_RETIRE. LESSON_RETIRE: 현재 정확 owner/impact/revision/�
 }
 ```
 
-유효 구조 예시 자동 구성 실패 — 스키마 원문은 보존, 예시는 추가 검증 필요.
+구조 예시(합성, 실제 업무 성공 아님):
+
+```json
+{
+  "impact_ref": "mock-impact-ref",
+  "affected_refs": [],
+  "blockers": [],
+  "operation": "ACCOUNT_RETIRE",
+  "subject": {
+    "kind": "ACCOUNT",
+    "ref": "550e8400-e29b-41d4-a716-446655440000"
+  }
+}
+```
 
 ### 오류 응답
 
@@ -1258,7 +1271,20 @@ owner; immediately block further affected access/permits; actual disposal separa
 }
 ```
 
-유효 구조 예시 자동 구성 실패 — 스키마 원문은 보존, 예시는 추가 검증 필요.
+구조 예시(합성, 실제 업무 성공 아님):
+
+```json
+{
+  "impact_ref": "mock-impact-ref",
+  "affected_refs": [],
+  "blockers": [],
+  "operation": "EXTERNAL_DELETE",
+  "subject": {
+    "kind": "TARGET",
+    "ref": "550e8400-e29b-41d4-a716-446655440000"
+  }
+}
+```
 
 ### 오류 응답
 
@@ -1779,7 +1805,20 @@ Stored only; exact target and query context; targetless effect W05/A25; no exter
 }
 ```
 
-유효 구조 예시 자동 구성 실패 — 스키마 원문은 보존, 예시는 추가 검증 필요.
+구조 예시(합성, 실제 업무 성공 아님):
+
+```json
+{
+  "impact_ref": "mock-impact-ref",
+  "affected_refs": [],
+  "blockers": [],
+  "operation": "ACCOUNT_UNLINK",
+  "subject": {
+    "kind": "EXTERNAL_ACCOUNT",
+    "ref": "550e8400-e29b-41d4-a716-446655440000"
+  }
+}
+```
 
 ### 오류 응답
 
@@ -1934,7 +1973,23 @@ owner; read stored exact affected scope; no external login; U13: Owner-authorize
 }
 ```
 
-유효 구조 예시 자동 구성 실패 — 스키마 원문은 보존, 예시는 추가 검증 필요.
+구조 예시(합성, 실제 업무 성공 아님):
+
+```json
+{
+  "impact_ref": "mock-impact-ref",
+  "affected_refs": [],
+  "blockers": [],
+  "operation": "TARGET_UNLINK",
+  "subject": {
+    "kind": "BINDING",
+    "ref": "550e8400-e29b-41d4-a716-446655440000",
+    "lesson_id": "550e8400-e29b-41d4-a716-446655440001",
+    "target_id": "550e8400-e29b-41d4-a716-446655440002",
+    "scope_path": "/lesson"
+  }
+}
+```
 
 ### 오류 응답
 

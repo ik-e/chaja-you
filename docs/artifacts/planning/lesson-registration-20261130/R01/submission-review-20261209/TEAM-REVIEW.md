@@ -48,3 +48,7 @@ API·DB·WBS 3종을 보완했다. [R03 의견 및 검증 기록](./midterm-r03-
 ## Markdown 표시 보완
 
 범위 표기와 배열 타입의 렌더링 충돌을 제거했다. 설계·일정·수치·팀원 의견의 의미는 변경하지 않았다. [표시 검증 기록](./midterm-markdown-render-qa-20261209.json). 최신 GitHub 원고를 검토 기준으로 사용하며 PDF 동기화는 아직 별도다.
+
+## 가이드 기준 API·DB 재보완
+
+[API 상세 목차](./api-detail-index.md) 및 [DB 필드별 매핑](./db-storage-mapping.md)을 본문과 함께 검토한다. [검증 기록](./api-db-guide-remediation-qa-20261209.json). 설계/코드의 미확정 항목은 미확정으로 유지했다. 기존 PDF와 다르므로 최신 GitHub 원고 기준, 공식 제출 전 검토본이다.

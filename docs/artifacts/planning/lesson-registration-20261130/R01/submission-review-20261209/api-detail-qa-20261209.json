@@ -13,8 +13,8 @@
     "v2_input_only": 3,
     "v2_unspecified": 21,
     "old_examples": {
-      "checked": 86,
-      "missing": 6
+      "checked": 92,
+      "missing": 0
     },
     "new_examples": {
       "checked": 13,
@@ -479,7 +479,7 @@
         ],
         [
           "DraftSave",
-          false
+          true
         ],
         [
           "DraftSaveResult",
@@ -811,7 +811,7 @@
       "example_coverage": [
         [
           "DiscoveryRequest",
-          false
+          true
         ],
         [
           "DiscoveryResult",
@@ -995,7 +995,7 @@
       "example_coverage": [
         [
           "AccountRetireImpactView",
-          false
+          true
         ],
         [
           "Problem",
@@ -1083,7 +1083,7 @@
         ],
         [
           "ExternalDeleteImpactView",
-          false
+          true
         ],
         [
           "Problem",
@@ -1143,7 +1143,7 @@
         ],
         [
           "AccountUnlinkImpactView",
-          false
+          true
         ],
         [
           "Problem",
@@ -1171,7 +1171,7 @@
         ],
         [
           "TargetUnlinkImpactView",
-          false
+          true
         ],
         [
           "Problem",
@@ -1480,19 +1480,42 @@
       "response_example": false
     }
   ],
-  "example_missing": [
-    "v1:DraftSave",
-    "v1:DiscoveryRequest",
-    "v1:AccountRetireImpactView",
-    "v1:ExternalDeleteImpactView",
-    "v1:AccountUnlinkImpactView",
-    "v1:TargetUnlinkImpactView"
-  ],
+  "example_missing": [],
   "example_check": "Bounded generator and structural predicate (refs, required, additionalProperties, numeric/string/array, enum/const, oneOf/anyOf/allOf, conditionals, dependencies); not canonical standard validator or HTTP execution. No samples emitted when predicate fails.",
   "limits": [
     "21 target routes full wire unresolved, 3 target response unresolved",
     "Per-route error/timeout and actual schema/HTTP conformance not yet fully verified",
     "Source definitions exact; no new design adopted or product code change"
   ],
-  "official_submission": false
+  "official_submission": false,
+  "follow_up": {
+    "base": "880a64ad260f3a349c52dd64274f943beaa6f2ec",
+    "manual_examples": [
+      "DraftSave",
+      "DiscoveryRequest",
+      "AccountRetireImpactView",
+      "ExternalDeleteImpactView",
+      "AccountUnlinkImpactView",
+      "TargetUnlinkImpactView"
+    ],
+    "occurrences": {
+      "v1": 133,
+      "v2": 15
+    },
+    "negative_cases": {
+      "create_revision": true,
+      "create_edit": true,
+      "discovery_purpose": true,
+      "binding_missing_scope": true,
+      "impact_wrong_operation": true,
+      "impact_wrong_subject": true,
+      "extra_field": true
+    },
+    "unsupported_schema_keywords_seen": [],
+    "root_schemas_match": true,
+    "structural_validation": "105 distinct examples checked against exact original schema definitions with an independent JS predicate (known keywords and strict date-time syntax); standard jsonschema reproduction script added but NOT_RUN here.",
+    "standard_validator": "NOT_RUN",
+    "example_data": "api-detail-examples.json",
+    "script": "verify-api-detail-examples.py"
+  }
 }

@@ -2015,7 +2015,28 @@ owner; recheck affected links/works; no external object delete; immediate actual
 }
 ```
 
-유효 구조 예시 자동 구성 실패 — 스키마 원문은 보존, 예시는 추가 검증 필요.
+구조 예시(합성, 실제 업무 성공 아님):
+
+```json
+{
+  "scope": {
+    "kind": "STANDALONE",
+    "platform_id": "PL01",
+    "environment": "MOCK"
+  },
+  "request": {
+    "query": {
+      "purpose": "DISCOVERY",
+      "route": "PUBLIC",
+      "paths": [
+        "/title"
+      ],
+      "collection_key": "mock-collection"
+    }
+  },
+  "request_key": "mock-discovery"
+}
+```
 
 ### 정상 응답
 
