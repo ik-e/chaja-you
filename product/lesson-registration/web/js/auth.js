@@ -37,13 +37,14 @@ export const JUDGE_TEXT = {
 };
 
 /** 보존 상태 한 줄. 서버가 확인해 준 값만 말하고, 확인하지 못했으면 '미확인'이다. 비밀값은 다루지 않는다. */
-export function retentionText({ retained, retainedUntil, retentionUnknown } = {}, now = Date.now()) {
+export function retentionText({ access, retained, retainedUntil, retentionUnknown } = {}, now = Date.now()) {
+  if (access?.reused) return { state: "reused", text: "보존한 합성 로그인 상태를 새 실행 문맥에서 다시 확인했습니다 · 로그인 생략." };
   if (retentionUnknown) return { state: "unknown", text: "로그인 보존 여부를 확인하지 못했습니다." };
   if (!retained) return { state: "none", text: "로그인 상태를 보존하지 않았습니다. 새로 시작하면 다시 로그인합니다." };
   const until = Date.parse(retainedUntil || "");
   if (Number.isFinite(until) && until <= now) return { state: "expired", text: "보존 시간이 지났습니다. 다시 로그인해야 합니다." };
   const at = Number.isFinite(until) ? new Date(until).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" }) : null;
-  return { state: "retained", text: `합성 로그인 상태를 보존했습니다${at ? ` · ${at}까지` : ""} · 이 업무의 등록 실행에 씁니다.` };
+  return { state: "retained", text: `합성 로그인 상태를 보존했습니다${at ? ` · ${at}까지` : ""} · 이 시간 안의 새 등록은 로그인 없이 다시 확인합니다.` };
 }
 
 export function createAuthSession(api) {
@@ -68,6 +69,8 @@ export function createAuthSession(api) {
     if (!res.ok) return { kind: "rejected", result: res };
     if (res.status === 202) return { kind: "reserved", result: res };
     adopt(res.data);
+    // 새 업무의 OPEN이 Viewer grant 없이 바로 확인되면 서버가 보존 인증을 복원한 것이다(TASK-068). 서버 응답에 별도 표시는 없다.
+    if (kind === "OPEN" && !res.data.grant && s.current?.state === "VERIFIED" && s.access) s.access.reused = true;
     return { kind: "ok", replayedWithoutGrant: kind !== "STATUS" && !res.data.grant && (kind === "OPEN" || kind === "REFRESH") };
   }
 

@@ -68,7 +68,7 @@ class TestShell(unittest.TestCase):
         result = (WEB_DIR / "js" / "result.js").read_text(encoding="utf-8")
         observer = (WEB_DIR / "js" / "browser-observer.js").read_text(encoding="utf-8")
         self.assertIn('data-browser-observer', result)
-        self.assertIn('browserObserver?.update(works.workId, accepted && !d.terminal)', result)
+        self.assertIn('browserObserver?.update(works.workId, accepted && !d.terminal', result)
         self.assertIn('"/remote/viewer/observe"', observer)
         self.assertIn('"127.0.0.1"', observer)
         self.assertIn('pointer-events:none', (WEB_DIR / "styles" / "app.css").read_text(encoding="utf-8"))

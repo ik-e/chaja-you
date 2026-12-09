@@ -541,9 +541,9 @@ export function createWriteStage() {
     if (!e.target.value) return startNew();
     startOverWork(); ctx.progress.unmark("basic");
     if (await openLesson(e.target.value)) {
-      // 불러온 내용을 바로 확인할 수 있게 ①에 머문다(필수값이 차 있으면 단계가 열리며 ②로 넘어가 버린다).
-      ctx.go("basic");
       renderAll();
+      // 필수값이 차 있으면 ②로 넘어가므로, 불러온 제목·설명을 어디서 보는지 알린다.
+      ctx.toast("서버에 저장된 레슨을 불러왔습니다. 제목·설명은 ① 기본 정보에서 확인하세요.");
     }
   }
 
