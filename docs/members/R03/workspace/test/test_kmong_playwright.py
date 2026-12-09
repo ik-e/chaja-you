@@ -149,13 +149,15 @@ def test_offline_without_detail_address_is_left_for_the_owner(tmp_path):
     assert [label for label, _ in missed] == ["지역 > 상세주소"]
 
 
-def test_region_group_is_matched_and_an_unmatched_detail_area_is_skipped(tmp_path):
+def test_region_group_and_detail_area_follow_the_real_kmong_options(tmp_path):
     data, image = fixture(tmp_path)
     data.update(delivery_mode="오프라인", region_option="서울 관악구", detail_address="서울대입구역 인근 작업실")
-    adapter, missed, state = fill(data, image)
+    real_areas = PAGE.replace("<script>", "<script>window.DETAIL_OPTIONS = "
+                              "['서울대', '사당', '흑석', '신림', '동작', '노량진'];", 1)
+    data["region_detail"] = "서울대"
+    adapter, missed, state = fill(data, image, page_html=real_areas)
     assert missed == [], missed
-    assert "관악/동작" in state["shown"] and "관악구" in state["shown"]
-    neighborhoods = PAGE.replace("<script>", "<script>window.DETAIL_OPTIONS = ['봉천동', '신림동'];", 1)
-    adapter, missed, state = fill(data, image, page_html=neighborhoods)
-    assert missed == [], missed  # 상세 지역 is optional on Kmong: left empty, not asked
-    assert any("선택 안 함(선택 항목): 지역 > 상세 지역" in line for line in adapter.lines)
+    assert "관악/동작" in state["shown"] and "서울대" in state["shown"]
+    data.pop("region_detail")  # 상세 지역 is required once a 지역 is picked: never left silently empty
+    adapter, missed, state = fill(data, image, page_html=real_areas)
+    assert [label for label, _ in missed] == ["지역 > 상세 지역"]

@@ -213,9 +213,11 @@ class PlaywrightKmongAdapter(SkyvernLiveAdapter):
                     "el => !el.disabled", arg=await combos.nth(1).element_handle(), timeout=5000)
             except Exception:
                 pass
-            # 상세 지역 is not required on Kmong (no '*'), so an unmatched value is left empty, not asked.
-            await self._select(combos.nth(1), "지역 > 상세 지역", parts[-1], prefix=True, tokens=parts[1:],
-                               optional=True)
+            # 상세 지역 becomes required ('*', '상세 지역을 선택해주세요') once a 지역 is picked. Its options are areas
+            # inside the group (e.g. 서울대, 사당, 흑석, 신림, 동작, 노량진), so the listing names one in region_detail.
+            detail = (data.get("region_detail") or "").strip()
+            await self._select(combos.nth(1), "지역 > 상세 지역", detail or parts[-1], prefix=True,
+                               tokens=[detail] if detail else parts[1:])
             self._check()
         address = (data.get("detail_address") or "").strip()
         if address:
