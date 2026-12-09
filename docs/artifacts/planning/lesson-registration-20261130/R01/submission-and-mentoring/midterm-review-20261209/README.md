@@ -1,10 +1,22 @@
-# 중간발표 팀 검토용 초안 V25
+# 중간발표 팀 검토용 초안 V28
+
+2026-12-09 · R01 · 검토용(공식 제출 또는 제품 수용 아님)
+
+**[현재 검토 대상 V28 HTML](./chajayou_midterm_review_v28.html)** — Download raw file로 받아 브라우저에서 열어 확인. [V27 고정본](https://github.com/ik-e/chaja-you/blob/a4d70a321df6af9de6e0969755516e335fea5f4e/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/midterm-review-20261209/chajayou_midterm_review_v27.html) · [Q&A 문항 대응 및 검증 기록](./QA-V28-REVIEW.md)
+
+본문 14장·목차 1장·상세 29장, 전체 44장. 기존 본문 제목·전개·18분20초 배정 유지. R03 45문항 노트 연결, R05 확보 의견 6개와 PR 검토 반영. 신규 Q27 실제 모델 시험, Q28 제한 보정, Q29 AI 구조 비교. 최신 TASK-070 로컬 MOCK 접수 3건·로그인 2회·회귀 491건(LF 원본 복원 조건), 후속 CRLF 정규화 수정 후 R02 62건 별도 통과. [PR #103](https://github.com/ik-e/chaja-you/pull/103)은 검토 중.
+
+정적 검사 통과. R05 전체 16문항 및 R04 Q&A 원문 전수 대조, V28 브라우저 렌더링·조작·전체 링크 및 발표 장비 리허설은 미완료. V25 검증을 현행본에 적용하지 않음. R01 확정 전 병합하지 않으며 기존 설계·제품 코드·TASK는 변경하지 않음.
+
+## V25 이전 검토 이력(당시 상태)
+
+### V25 기록
 
 2026-12-09 · R01 · 검토용(공식 제출 또는 제품 수용 아님)
 
 **[현재 검토 대상: 발표 HTML V25 고정본](https://github.com/ik-e/chaja-you/blob/44d30e84a646c5d135def26598a50bc45ff3e339/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/midterm-review-20261209/chajayou_midterm_review_v25.html)** — GitHub 파일 화면에서 Download raw file을 선택한 뒤 브라우저에서 열어 검토합니다. 별도 실행 서버가 필요하지 않습니다. 화살표/Space로 전개, F 전체 화면, N 발표자 노트, O 장표 목록, Q 질의응답 이동 및 본문 복귀.
 
-## 범위와 검토 요청
+### 범위와 검토 요청
 
 본문 14장(마지막 장은 감사합니다) 및 Q&A 6장(미확정, 발표 순서 제외). V24의 본문 구성과 전개 순서를 유지하면서 R03·R05의 검토 의견을 반영했습니다. Q&A는 이후 별도 보완합니다. 검토 중에는 HTML을 직접 수정하지 말고 PR에 장표 번호와 근거, 개선 의견을 남겨 주세요.
 
@@ -16,7 +28,7 @@
 
 검토 결과는 장표 번호 / 관찰 내용 / 권장 수정 / 근거(가능한 경우)로 남겨 주세요. 별도 TASK 생성이나 공통 설계 변경 요청이 아닙니다.
 
-## 검증 및 한계
+### 검증 및 한계
 
 - 로컬 Chromium: 본문 14장 + Q&A 6장, 전개 상태 66개 검사, 상자/텍스트 자식 영역 및 가로 넘침 검사 0건. 3·4·6장 라벨 한 줄 표시 확인, 11개 키보드 조작 및 3개 해상도 검사 통과. 수정 장표 렌더링 육안 확인. 검증 환경의 파일 URL 제한으로 동일 HTML 소스를 set_content로 로드해 검사했으며 실제 발표 장비에서는 별도 리허설 필요.
 - 잠정 배정 시간 18분 20초(4장 80초→60초, 시연 4분 30초 유지), 20분 기준 여유 1분 40초. 실제 발표·시연 리허설 시간 미측정.
@@ -24,7 +36,7 @@
 - 시연은 크몽 로컬 MOCK 범위. 실제 플랫폼 효과·제품 완료 판정과 구분합니다. [시연 통합 검증 TASK-070](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/tasks/TASK-070.json)은 이 초안의 게시로 완료되지 않습니다.
 - 기존 제출물·설계·제품 코드·TASK/공통 원장 변경 없음. 팀 검토 및 R01 후속 확정 전에는 병합하지 않습니다.
 
-## V24 → V25 검토 의견 반영
+### V24 → V25 검토 의견 반영
 
 기준: [V24 고정본](https://github.com/ik-e/chaja-you/blob/ff4f19053301ce30f08b94242204103358a3b142/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/midterm-review-20261209/chajayou_midterm_review_v24.html) (이전 검토 대상, 현행 아님). R01 승인에 따라 기존 PR 안에서 보완. 3·4·6·10장 화면, 3·4·8·9·10장 노트/근거, 전역 키보드 처리만 변경. Q&A 6장 자체는 변경하지 않음.
 
@@ -40,3 +52,4 @@
 | R05 | 키보드 | 버튼 등에 초점이 있는 경우 Enter/Space 기본 동작 유지, 일반 화면에서 기존 전개 단축키 유지. |
 
 남은 사항: TASK-070 통합 시연 판정과 최종 후보 SHA에 맞춘 실행 안내 링크 교체, 실제 리허설 시간 확정, Q&A 별도 보완. 사용자 지정 5단계 표시/14장 본문/6장 보조자료 구조 및 제품 설계·정본은 유지.
+
