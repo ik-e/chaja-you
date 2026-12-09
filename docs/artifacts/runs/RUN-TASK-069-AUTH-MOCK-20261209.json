@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "id": "RUN-TASK-069-AUTH-MOCK-20261209",
+  "kind": "document",
+  "status": "독립 실행 완료 · 시연 GAP",
+  "owner": "R05",
+  "date": "2026-12-09",
+  "task_ref": "docs/artifacts/tasks/TASK-069.json",
+  "candidate_revision": "0559244182bbb925eec13bafcbe123578bb90bb2",
+  "task_document_revision": "5040fb435d39d23590bfb9dc4cc364db52100383",
+  "environment": "Windows 11 Home 10.0.26200, Python 3.12.7, PostgreSQL 14.24 전용 loopback 임시 인스턴스, Playwright 1.57.0 Chromium, 크몽 fixture MOCK 및 Windows DPAPI CurrentUser",
+  "setup": "후보를 별도 작업 공간에 고정. LR_ENVIRONMENT=mock, PYTHONPATH=.;src. 새 전용 lr_test_ DB에 제품 시험의 고정 DDL 적용. 독립 관측은 기존 브라우저 드라이버와 600ms 로컬 MOCK 응답 지연, 1.5초 워커 간격을 재사용.",
+  "commands": [
+    "uv sync --offline --locked --all-groups --python 3.12",
+    "python evidence/r05_retained_auth_adapter_probe.py",
+    "python evidence/retained_auth_runtime_probe.py",
+    "python evidence/run_review_e2e_pg14.py --only R04-F3",
+    "python .local/task069_observe.py"
+  ],
+  "validation": [
+    {
+      "id": "T69-01",
+      "criterion": "보존 동의가 없으면 첫 실행 뒤 보존 상태가 남지 않고 새 작업에 직접 인증이 필요하다.",
+      "reproduction": [
+        "새 합성 레슨 A를 확정하고 Viewer에서 합성 로그인한다.",
+        "보존 동의 없이 1회 승인·실행한다. 보존 상태와 전용 저장소 파일 수를 실행 전후에 비교한다.",
+        "새 프론트 브라우저 문맥에서 별도 작업을 준비한다. 로그인 버튼, Viewer, 잠긴 미리보기를 확인한다."
+      ],
+      "expected": "보존 응답 false, 보존 파일 0개, 새 작업 직접 로그인 요구. 첫 MOCK 접수는 정상적으로 확인된다.",
+      "observed": "2회 모두 보존 상태 GET 200, 실행 전후 retained=false, 보존 파일 0개, 접수 CONFIRMED. 새 작업 로그인 버튼 및 Viewer가 열렸고 미리보기는 잠김. 사용자 입력 없이 새 MOCK 로그인 세션이 늘지 않았다.",
+      "verdict": "pass"
+    },
+    {
+      "id": "T69-02",
+      "criterion": "명시 동의를 받으면 격리 보존하며 같은 승인 작업의 새 자동화 브라우저 문맥에서 복원한다.",
+      "reproduction": [
+        "같은 합성 계정으로 직접 로그인한다.",
+        "보존에 명시 동의하고 보존 표기와 상태를 조회한다.",
+        "보존한 상태로 승인하고 로컬 MOCK 접수를 확인한다.",
+        "별도 Runtime/Adapter 프로브 및 R04-F3 재시작 시험에서 새 문맥·현재 권한·수신 기록을 확인한다."
+      ],
+      "expected": "서버가 보존을 확인하고 사적 저장소 파일이 생성된다. 현재 권한과 정확 계정을 재검증하여 기존 승인 작업을 새 문맥에서 1회 실행한다.",
+      "observed": "보존 상태 GET 200, retained=true와 사적 파일 1개, 남은 TTL 약 894초. 공개 응답은 access_id, expires_at, generation, retained만 포함. 기존 승인 작업 CONFIRMED. 두 Runtime/Adapter 프로브에서 새 문맥 복원, 계정·현재 권한 재검증과 철회 확인. R04-F3에서 수락 뒤 서버 재시작 후 접수 1건 확인.",
+      "verdict": "pass"
+    },
+    {
+      "id": "T69-03",
+      "criterion": "보존한 승인 A와 다른 레슨 B의 새 작업은 유효한 보존 인증으로 사용자 로그인을 생략하고 진행한다.",
+      "reproduction": [
+        "T69-02를 완료하고 보존 상태가 유효한 동안 브라우저 문맥을 닫는다.",
+        "동일한 합성 서비스 사용자로 새 문맥에서 레슨 B를 준비한다. DB에서 A와 B의 lesson_id/work_id가 별개임을 확인한다.",
+        "로그인 입력 없이 미리보기로 넘어가는지 확인한다."
+      ],
+      "expected": "새 레슨 B의 정확한 현재 권한을 확인한 뒤 보존된 상태를 복원하고 로그인 입력 없이 미리보기로 진입.",
+      "observed": "두 번 모두 기존의 보존 파일이 남아 있는 상태에서 새 레슨과 새 업무가 생성되었으나 로그인 버튼이 나타나고 미리보기가 잠겼다. Viewer는 열렸지만 로그인을 생략할 수 없었다. B의 승인·접수까지 진행하지 않았다.",
+      "verdict": "fail",
+      "impact": "시연의 새 레슨 무로그인 진행 단계 차단. 같은 승인 작업의 Worker 복원 결과와 구분해야 한다.",
+      "code_basis": [
+        "https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/web/js/login.js",
+        "https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/app/store/pg_auth.py#L187-L214",
+        "https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/platforms/kmong/host_ports.py#L173-L211"
+      ]
+    },
+    {
+      "id": "T69-04",
+      "criterion": "두 실행에서 모두 자동화 관찰 프레임과 완료 상태를 표시한다.",
+      "reproduction": [
+        "각 실행의 결과 화면에서 관찰 WebSocket 프레임 수와 Canvas 렌더 여부를 센다.",
+        "확대·축소를 조작하고 접수 완료 뒤 상태 및 저장 결과 재조회 결과를 확인한다."
+      ],
+      "expected": "무동의·보존 실행 모두 실제 백엔드 프레임이 보이고 최종 접수 결과를 정확히 확인할 수 있다.",
+      "observed": "2회 무동의 실행 각 66개·67개 프레임과 Canvas 표시. 두 번의 보존 실행은 프레임 0개. 두 번째 관찰 연결에서는 waiting만 수신했다. 양쪽 모두 접수 확인, 결과 재조회 및 확대·축소 동작. 종료 후 Canvas가 비워졌고 패널에 실행 중에 화면이 표시된다는 안내가 남았다.",
+      "verdict": "fail",
+      "impact": "보존한 실행을 브라우저 화면과 함께 시연할 수 없다. 화면 미표시는 MOCK 접수 실패를 의미하지 않는다.",
+      "code_basis": [
+        "https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/web/js/browser-observer.js",
+        "https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/platforms/kmong/host_ports.py#L226-L237",
+        "https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/remote/runtime.py#L279-L317"
+      ]
+    }
+  ],
+  "sanitized_scan": "두 번째 반복의 공개 보존 응답에 쿠키·비밀번호·사적 저장 참조가 없었다. 실행 결과 화면의 표시 텍스트와 수집한 서버 stderr에 합성 비밀번호 문자열이 없었다. Runtime 프로브에서 파일의 Windows DPAPI 암호화, 만료 시 파일 삭제, 명시 철회 후 삭제를 확인했다.",
+  "runtime_constraints": [
+    "IF-06 경계: 보존 상태 GET과 실제 실행 문맥 바인딩을 각각 검증한다. v2 retention은 소유자와 정확 access_id/generation 범위에 연결되어 있다. 새 작업에 보존 상태를 사용할 경우 현재 소유권·정확 외부 계정·플랫폼·환경·현재 권한을 서버에서 다시 검증한다.",
+    "Windows DPAPI CurrentUser와 같은 Windows 사용자, 전용 저장 경로가 필요하다. TTL은 기존 접근 만료와 900초 중 짧은 쪽이다. 만료·권한 거부·계정 불일치·철회 시 재인증 경계를 지킨다.",
+    "실행 관찰은 로컬 결과 화면의 읽기 전용 WebSocket이다. API 접근 generation과 복원된 Runtime session generation이 동일하다고 가정하지 않도록 R03이 바인딩을 확인할 필요가 있다. 이는 코드에서 확인한 후보 원인이며 프레임 실패 원인으로 확정하지 않았다."
+  ],
+  "tools_and_limits": [
+    "WORK-CONTEXT 선택 도구는 적용 전 Phase를 가리켜 active phase drift를 반환했다. 고정 main의 CURRENT 포인터와 TASK-069 phase_intent_ref, TASK-066 및 R01 지시가 같은 현행 Phase를 가리켜 이를 직접 대조했다.",
+    "처음 실행에서 .local 부재와 저장소 외부 환경의 psycopg 누락을 확인했다. 전용 환경과 실행 경로를 준비해 해결했으며 제품 결함 판정에는 넣지 않았다.",
+    "실제 플랫폼·외부 인증·운영 배포 및 R03 소유 코드 변경은 실행하지 않았다. 실제 운영 보안 또는 Windows 사용자 간 이관을 판정하지 않는다."
+  ]
+}
