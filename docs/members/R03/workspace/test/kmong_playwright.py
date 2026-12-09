@@ -16,6 +16,7 @@ account owner, with the options that were offered. The final submit stays a huma
 """
 import re
 from datetime import datetime
+from html import escape
 from pathlib import Path
 
 from live_kmong import LEVELS, SkyvernLiveAdapter
@@ -25,6 +26,17 @@ TEXTAREA = "textarea[name='PACKAGE_OPTION_GROUP.valueData.packages.{row}.values.
 PRICE = "input[inputmode='numeric']"
 PACKAGE_COMBOS = "#PACKAGE_OPTION_GROUP input[role='combobox']"
 RECRUITMENT = "#react-select-gig-metadata-0-input"
+# Shown after choosing offline: '오프라인 미팅 장소' with 지역 and 상세 지역 react-selects and a required 상세주소 input.
+REGION_COMBOS = "xpath=//p[normalize-space()='오프라인 미팅 장소']/following::input[@role='combobox']"
+DETAIL_ADDRESS = "xpath=//label[starts-with(normalize-space(),'상세주소')]/following-sibling::input[1]"
+
+PASTE_JS = """(el, html) => {
+  el.focus();
+  const data = new DataTransfer();
+  data.setData('text/html', html);
+  data.setData('text/plain', html.replace(/<\\/p>/g, '\\n').replace(/<[^>]+>/g, ''));
+  el.dispatchEvent(new ClipboardEvent('paste', {clipboardData: data, bubbles: true, cancelable: true}));
+}"""
 DROPDOWN_ROWS = (("work_days", "작업 기간", "일"), ("revision_count", "수정 횟수", "회"),
                  ("minutes_per_session", "1회당 레슨시간 (분)", "분"), ("sessions", "레슨 횟수", "회"))
 CATEGORY = ("취미 레슨", "보컬·랩 레슨", "랩 레슨")
@@ -66,17 +78,29 @@ class PlaywrightKmongAdapter(SkyvernLiveAdapter):
             self._say(f"  (상태 저장 실패: {type(exc).__name__})")
 
     async def _editor(self, index, label, value):
+        """Paste the whole text as paragraphs (one keystroke run can lose focus mid-way on Kmong's editor);
+        fall back to typing line by line, putting the caret back at the end before each line."""
         editor = self.page.locator(EDITOR).nth(index)
+        html = "".join(f"<p>{escape(line)}</p>" if line else "<p></p>" for line in value.split("\n"))
         try:
             await editor.scroll_into_view_if_needed()
             await editor.click()
             await self.page.keyboard.press("Control+A")
             await self.page.keyboard.press("Delete")
-            for n, line in enumerate(value.split("\n")):
-                if n:
-                    await self.page.keyboard.press("Enter")
-                if line:
-                    await self.page.keyboard.insert_text(line)
+            await editor.evaluate(PASTE_JS, html)
+            await self.page.wait_for_timeout(300)
+            if not same_text(await editor.inner_text(), value):
+                await editor.click()
+                await self.page.keyboard.press("Control+A")
+                await self.page.keyboard.press("Delete")
+                for n, line in enumerate(value.split("\n")):
+                    if not await editor.evaluate("el => el.contains(document.activeElement) || el === document.activeElement"):
+                        await editor.click()
+                        await self.page.keyboard.press("Control+End")
+                    if n:
+                        await self.page.keyboard.press("Enter")
+                    if line:
+                        await self.page.keyboard.insert_text(line)
             shown = await editor.inner_text()
         except Exception as exc:
             return self._miss(label, value[:20] + "…", type(exc).__name__)
@@ -98,8 +122,9 @@ class PlaywrightKmongAdapter(SkyvernLiveAdapter):
         else:
             self._miss(label, value, f"화면 값 '{shown}'")
 
-    async def _select(self, combobox, label, value):
-        """Open a react-select, click the option whose text is exactly ``value``; never guess."""
+    async def _select(self, combobox, label, value, prefix=False):
+        """Open a react-select and click the option whose text is exactly ``value``. With ``prefix``, an option that
+        starts with ``value`` is taken only when it is the single such option (e.g. '서울' → '서울특별시'). Never guess."""
         try:
             await combobox.scroll_into_view_if_needed()
             control = combobox.locator("xpath=ancestor::div[contains(@class,'-control')][1]")
@@ -107,9 +132,12 @@ class PlaywrightKmongAdapter(SkyvernLiveAdapter):
             listbox = self.page.locator("[id$='-listbox']").last
             await listbox.wait_for(state="visible", timeout=5000)
             options = [t.strip() for t in await listbox.locator("[role='option']").all_inner_texts()]
+            if value not in options and prefix:
+                starts = [o for o in options if o.startswith(value)]
+                value = starts[0] if len(starts) == 1 else value
             if value not in options:
                 await self.page.keyboard.press("Escape")
-                return self._miss(label, value, "선택지에 없음: " + ", ".join(options[:12]))
+                return self._miss(label, value, "선택지에 없음: " + ", ".join(options[:20]))
             await listbox.locator("[role='option']").filter(has_text=re.compile(f"^{re.escape(value)}$")).first.click()
             shown = await control.inner_text()
         except Exception as exc:
@@ -140,6 +168,31 @@ class PlaywrightKmongAdapter(SkyvernLiveAdapter):
             return self._miss(label, value, type(exc).__name__)
         (self._ok if ok else lambda l: self._miss(l, value, "선택되지 않음"))(label)
 
+    async def _offline_place(self, data):
+        """'오프라인 미팅 장소': 지역 → 상세 지역 (enabled after 지역) → required 상세주소."""
+        parts = data["region_option"].split()
+        combos = self.page.locator(REGION_COMBOS)
+        try:
+            await combos.first.wait_for(state="attached", timeout=5000)
+        except Exception as exc:
+            return self._miss("지역 > 오프라인 미팅 장소", data["region_option"], type(exc).__name__)
+        await self._select(combos.nth(0), "지역 > 지역", parts[0], prefix=True)
+        self._check()
+        if len(parts) > 1:
+            try:
+                await self.page.wait_for_function(
+                    "el => !el.disabled", arg=await combos.nth(1).element_handle(), timeout=5000)
+            except Exception:
+                pass
+            await self._select(combos.nth(1), "지역 > 상세 지역", " ".join(parts[1:]), prefix=True)
+            self._check()
+        address = (data.get("detail_address") or "").strip()
+        if address:
+            await self._text(self.page.locator(DETAIL_ADDRESS), "지역 > 상세주소", address)
+        else:
+            self._miss("지역 > 상세주소", "(입력 파일에 detail_address 없음)", "필수 항목")
+        self._check()
+
     async def _check_header(self, data):
         """Title and category are set elsewhere on the page; only confirm them."""
         body = await self.page.locator("body").inner_text()
@@ -161,9 +214,7 @@ class PlaywrightKmongAdapter(SkyvernLiveAdapter):
         await self._radio(data["delivery_mode"], "지역 > 진행 방식")
         self._check()
         if data["delivery_mode"] == "오프라인":
-            await self.page.wait_for_timeout(1000)
-            await self._save("fill_region_after_offline")  # the region picker's structure, to automate it next
-            self._miss("지역 > 지역 선택('추가')", data["region_option"], "지역 선택 화면 구조를 아직 읽지 않음")
+            await self._offline_place(data)
         combos = self.page.locator(PACKAGE_COMBOS)
         for col, level in enumerate(LEVELS):
             p = data["packages"][level]

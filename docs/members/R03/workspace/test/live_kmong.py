@@ -57,6 +57,12 @@ def validate(data, image_path):
         errors.append("category")
     if data.get("delivery_mode") not in ("온라인", "오프라인"):
         errors.append("delivery_mode")
+    elif data["delivery_mode"] == "오프라인":  # Kmong requires 상세주소 for an offline meeting place
+        address = data.get("detail_address")
+        if not isinstance(address, str) or not address.strip():
+            errors.append("detail_address")
+        elif any(word in address for word in PLACEHOLDER_WORDS):
+            errors.append("detail_address_placeholder")
     for key in ("region_option", "recruitment_type", "expected_account"):
         if not isinstance(data.get(key), str) or not data[key].strip():
             errors.append(key)

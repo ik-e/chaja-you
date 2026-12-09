@@ -8,18 +8,26 @@ from live_guard import WriteGuard
 from test_live_kmong import fixture
 
 SELECT_JS = """
-function makeSelect(host, id, options) {
+function makeSelect(host, id, options, onPick, disabled) {
   host.insertAdjacentHTML('beforeend', `<div class="css-x-container"><div class="abc css-y-control">
-    <span class="shown"></span><input id="${id}" role="combobox" style="width:0;height:0"></div></div>`);
+    <span class="shown"></span><input id="${id}" role="combobox" ${disabled ? 'disabled' : ''} style="width:0;height:0"></div></div>`);
   const control = host.lastElementChild.querySelector('.css-y-control');
   control.addEventListener('click', () => {
+    if (control.querySelector('input').disabled) return;
     document.querySelectorAll('[id$="-listbox"]').forEach(l => l.remove());
     const list = document.createElement('div'); list.id = id.replace('-input', '') + '-listbox';
     options.forEach(o => { const d = document.createElement('div'); d.setAttribute('role', 'option'); d.textContent = o;
-      d.addEventListener('click', (e) => { e.stopPropagation(); control.querySelector('.shown').textContent = o; list.remove(); });
+      d.addEventListener('click', (e) => { e.stopPropagation(); control.querySelector('.shown').textContent = o; list.remove();
+        if (onPick) onPick(o); });
       list.appendChild(d); });
     control.parentElement.appendChild(list);
   });
+}
+// Like Kmong's editor: keystrokes stop reaching it after 100 characters (focus is lost), but a paste works.
+function makeEditor(el) {
+  el.addEventListener('paste', (e) => { e.preventDefault(); el.innerHTML = e.clipboardData.getData('text/html'); });
+  el.addEventListener('input', () => { if (el.innerText.length > 100) el.blur(); });
+  el.addEventListener('focus', () => { if (el.innerText.length > 100) el.blur(); });
 }
 """
 
@@ -34,7 +42,16 @@ PAGE = """<!doctype html><meta charset=utf-8><body>
 <div id=PACKAGE_OPTION_GROUP></div>
 <script>
 %s
-function pick(el){document.querySelectorAll('[role=radio]').forEach(r=>r.setAttribute('aria-checked','false'));el.setAttribute('aria-checked','true');}
+document.querySelectorAll('.ProseMirror').forEach(makeEditor);
+function pick(el){document.querySelectorAll('[role=radio]').forEach(r=>r.setAttribute('aria-checked','false'));el.setAttribute('aria-checked','true');
+  if (el.getAttribute('aria-label') === '오프라인' && !document.getElementById('place')) {
+    el.insertAdjacentHTML('afterend', '<div id=place><p>오프라인 미팅 장소</p></div>');
+    const place = document.getElementById('place');
+    makeSelect(place, 'react-select-14-input', ['서울특별시', '경기도', '부산광역시'],
+               () => { document.getElementById('react-select-15-input').disabled = false; });
+    makeSelect(place, 'react-select-15-input', ['관악구', '강남구', '동작구'], null, true);
+    place.insertAdjacentHTML('beforeend', '<div><label>상세주소<span>*</span></label><input type="text" id=addr></div>');
+  }}
 makeSelect(document.getElementById('gig'), 'react-select-gig-metadata-0-input', ['개인 수업', '그룹 수업', '기업 강의']);
 const g = document.getElementById('PACKAGE_OPTION_GROUP');
 for (const row of [0, 1]) for (const col of [0, 1, 2])
@@ -106,3 +123,23 @@ def test_report_and_page_state_are_saved(tmp_path):
     report = (tmp_path / "out" / "fill_report.txt").read_text(encoding="utf-8")
     assert "주요 특징 > 모집 형태" in report and "선택지에 없음: 개인 수업, 그룹 수업, 기업 강의" in report
     assert (tmp_path / "out" / "fill_after.html").exists() and (tmp_path / "out" / "fill_after.png").exists()
+
+
+def test_long_text_is_pasted_and_the_offline_place_is_filled(tmp_path):
+    data, image = fixture(tmp_path)
+    data["service_description"] = "\n".join(f"{n}번째 줄 설명입니다. 작업실에서 녹음합니다." for n in range(40))
+    data.update(delivery_mode="오프라인", region_option="서울 관악구", detail_address="서울대입구역 인근 작업실")
+    adapter, missed, state = fill(data, image)
+    assert missed == [], missed
+    from kmong_playwright import same_text
+    assert same_text(state["editors"][0], data["service_description"])  # longer than the 100-character focus loss
+    assert state["radio"] == "오프라인"
+    assert "지역 > 지역" in adapter.done and "지역 > 상세 지역" in adapter.done and "지역 > 상세주소" in adapter.done
+
+
+def test_offline_without_detail_address_is_left_for_the_owner(tmp_path):
+    data, image = fixture(tmp_path)
+    data.update(delivery_mode="오프라인", region_option="서울 관악구")
+    data.pop("detail_address", None)
+    adapter, missed, state = fill(data, image)
+    assert [label for label, _ in missed] == ["지역 > 상세주소"]

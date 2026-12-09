@@ -283,3 +283,14 @@ def test_ask_prints_the_question_on_its_own_line(monkeypatch, capsys):
     monkeypatch.setattr("builtins.input", lambda prompt="": "제이슨옥")
     assert ask("현재 화면의 계정 표시명을 입력하세요: ") == "제이슨옥"
     assert capsys.readouterr().out == "현재 화면의 계정 표시명을 입력하세요:\n"
+
+
+def test_offline_requires_a_real_detail_address(tmp_path):
+    data, image = fixture(tmp_path)
+    data.update(delivery_mode="오프라인", region_option="서울 관악구")
+    data.pop("detail_address", None)
+    assert "detail_address" in validate(data, image)
+    data["detail_address"] = "실제 상세주소로 교체"
+    assert "detail_address_placeholder" in validate(data, image)
+    data["detail_address"] = "서울대입구역 인근 작업실"
+    assert validate(data, image) == []
