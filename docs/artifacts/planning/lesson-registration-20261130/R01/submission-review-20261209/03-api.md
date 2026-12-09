@@ -81,7 +81,7 @@
 | --- | --- | --- | --- | --- | --- |
 | POST /v2/preparations | 등록·변경 정보 준비 | Q28 | 서비스 세션 | PrepareWireInput / — | 입력 초안·응답 미정 |
 | POST /v2/preparations/{preparation_end_id}/reprepare | 사용자 보완값을 반영한 정보 재준비 | Q29 | 서비스 세션 | ReprepareWireInput / — | 입력 초안·응답 미정 |
-| POST /v2/preparations/{preparation_end_id}/acceptance | 준비 항목에 대한 사용자 결정·승인 검증·업무 수락(실제 수행권은 후속 실행 경계) | Q27, Q33, Q34, Q35 | 서비스 세션 | AcceptWireInput / PublicAcceptanceResponse | 입출력 초안 |
+| POST /v2/preparations/{preparation_end_id}/acceptance | 준비 항목에 대한 사용자 결정·승인 검증·업무 수락(실제 수행권은 후속 실행 경계) | Q27, Q33, Q34, Q35 | 서비스 세션 | AcceptWireInput / PublicAcceptanceResponse | 입출력 초안; 수정(Q34)·삭제(Q35) 실행 보류 |
 | GET /v2/operations/{record_id} | 지정 업무 진행·결과 조회 | Q36 | 서비스 세션 | 경로 record_id / — | 입력 초안·응답 미정 |
 | GET /v2/operations | 업무 기록 목록 조회 | Q36의 목록 조회 | 서비스 세션 | — / — | 미정 |
 | GET /v2/lessons/{lesson_id}/work-summary | 레슨별 업무·반영 요약 조회 | Q13 | 서비스 세션 | — / — | 미정 |
