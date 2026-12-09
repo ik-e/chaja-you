@@ -49,13 +49,13 @@ for (const text of ['준비물 제공 포함', '강의실 제공 포함'])
 </script>""" % SELECT_JS
 
 
-def fill(data, image, page_html=PAGE):
+def fill(data, image, page_html=PAGE, report_dir=None):
     async def run():
         async with async_playwright() as p:
             browser = await p.chromium.launch()
             page = await browser.new_page()
             await page.set_content(page_html)
-            adapter = PlaywrightKmongAdapter(page, WriteGuard("123"))
+            adapter = PlaywrightKmongAdapter(page, WriteGuard("123"), report_dir=report_dir)
             missed = await adapter.fill_and_review(data, image)
             state = await page.evaluate("""() => ({
               editors: [...document.querySelectorAll('.ProseMirror')].map(e => e.innerText),
@@ -97,3 +97,12 @@ def test_never_guesses_a_missing_option_and_reports_header_mismatch(tmp_path):
     assert any(label.startswith("서비스 제목") for label in labels)
     assert state["shown"][0] == "" and state["shown"][9] == ""  # nothing was picked for them
     assert len(adapter.done) == 30  # 33 fields, 3 left for the owner
+
+
+def test_report_and_page_state_are_saved(tmp_path):
+    data, image = fixture(tmp_path)
+    data["recruitment_type"] = "없는 선택지"
+    fill(data, image, report_dir=tmp_path / "out")
+    report = (tmp_path / "out" / "fill_report.txt").read_text(encoding="utf-8")
+    assert "주요 특징 > 모집 형태" in report and "선택지에 없음: 개인 수업, 그룹 수업, 기업 강의" in report
+    assert (tmp_path / "out" / "fill_after.html").exists() and (tmp_path / "out" / "fill_after.png").exists()

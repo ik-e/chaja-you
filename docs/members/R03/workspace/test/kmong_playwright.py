@@ -15,6 +15,8 @@ Every value is read back after it is entered. A dropdown without the exact optio
 account owner, with the options that were offered. The final submit stays a human click (inherited from the runner).
 """
 import re
+from datetime import datetime
+from pathlib import Path
 
 from live_kmong import LEVELS, SkyvernLiveAdapter
 
@@ -26,6 +28,7 @@ RECRUITMENT = "#react-select-gig-metadata-0-input"
 DROPDOWN_ROWS = (("work_days", "작업 기간", "일"), ("revision_count", "수정 횟수", "회"),
                  ("minutes_per_session", "1회당 레슨시간 (분)", "분"), ("sessions", "레슨 횟수", "회"))
 CATEGORY = ("취미 레슨", "보컬·랩 레슨", "랩 레슨")
+REPORT_DIR = Path(__file__).resolve().parent / "data"
 
 
 def same_text(a, b):
@@ -35,17 +38,32 @@ def same_text(a, b):
 class PlaywrightKmongAdapter(SkyvernLiveAdapter):
     """Same interface as the Skyvern adapter; ``page`` is a Playwright page."""
 
-    def __init__(self, page, guard=None):
+    def __init__(self, page, guard=None, report_dir=REPORT_DIR):
         super().__init__(page, guard)
-        self.missed, self.done = [], []
+        self.missed, self.done, self.lines, self.report_dir = [], [], [], report_dir
+
+    def _say(self, line):
+        self.lines.append(line)
+        print(line, flush=True)
 
     def _miss(self, label, value, why):
         self.missed.append((label, value))
-        print(f"  직접 입력 필요: {label} → '{value}' ({why})", flush=True)
+        self._say(f"  직접 입력 필요: {label} → '{value}' ({why})")
 
     def _ok(self, label):
         self.done.append(label)
-        print(f"  입력 완료: {label}", flush=True)
+        self._say(f"  입력 완료: {label}")
+
+    async def _save(self, name):
+        """Keep the page state for diagnosis (git-ignored data/; it holds the draft's own text)."""
+        if self.report_dir is None:
+            return
+        try:
+            self.report_dir.mkdir(parents=True, exist_ok=True)
+            (self.report_dir / f"{name}.html").write_text(await self.page.content(), encoding="utf-8")
+            await self.page.screenshot(path=str(self.report_dir / f"{name}.png"), full_page=True)
+        except Exception as exc:
+            self._say(f"  (상태 저장 실패: {type(exc).__name__})")
 
     async def _editor(self, index, label, value):
         editor = self.page.locator(EDITOR).nth(index)
@@ -143,6 +161,8 @@ class PlaywrightKmongAdapter(SkyvernLiveAdapter):
         await self._radio(data["delivery_mode"], "지역 > 진행 방식")
         self._check()
         if data["delivery_mode"] == "오프라인":
+            await self.page.wait_for_timeout(1000)
+            await self._save("fill_region_after_offline")  # the region picker's structure, to automate it next
             self._miss("지역 > 지역 선택('추가')", data["region_option"], "지역 선택 화면 구조를 아직 읽지 않음")
         combos = self.page.locator(PACKAGE_COMBOS)
         for col, level in enumerate(LEVELS):
@@ -158,8 +178,12 @@ class PlaywrightKmongAdapter(SkyvernLiveAdapter):
             await self._checkbox("준비물 제공 포함", col, f"{level} 준비물 제공", p["materials_included"])
             await self._checkbox("강의실 제공 포함", col, f"{level} 강의실 제공", p["classroom_included"])
             self._check()
-        print(f"값 입력을 마쳤습니다(저장·변경 요청 차단 중). 완료 {len(self.done)}개, 직접 입력 필요 {len(self.missed)}개.",
-              flush=True)
+        self._say(f"값 입력을 마쳤습니다(저장·변경 요청 차단 중). 완료 {len(self.done)}개, 직접 입력 필요 {len(self.missed)}개.")
         for label, value in self.missed:
-            print(f"  - {label}: '{value}'", flush=True)
+            self._say(f"  - {label}: '{value}'")
+        await self._save("fill_after")
+        if self.report_dir is not None:
+            (self.report_dir / "fill_report.txt").write_text(
+                f"{datetime.now().isoformat(timespec='seconds')}\n" + "\n".join(self.lines) + "\n", encoding="utf-8")
+            self._say(f"결과 저장: {self.report_dir / 'fill_report.txt'}")
         return self.missed
