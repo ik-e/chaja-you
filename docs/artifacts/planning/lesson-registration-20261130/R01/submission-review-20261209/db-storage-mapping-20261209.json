@@ -1,5 +1,5 @@
 {
-  "status": "TARGET_FIELD_MAPPING_DOCUMENTATION_NOT_ADOPTED_WIRE_OR_RUNTIME",
+  "status": "CANONICAL_SCHEMA_AND_WRITER_REFERENCE_PUBLIC_MAPPING_UNRESOLVED",
   "source_pins": {
     "design": "d74ad0d5958a45fcd6ac458e50f034d6aae2f956",
     "impl": "0559244182bbb925eec13bafcbe123578bb90bb2"
@@ -116,108 +116,6 @@
     [
       "operations.created_at",
       "서버 기록 시각; 실제 효과 관측 시각과 다름"
-    ]
-  ],
-  "public_field_groups": [
-    [
-      "SaveWireInput.mode",
-      "CREATE/UPDATE 분기",
-      "미저장 단독 필드; Q10/Q11 또는 Q14/Q15, 지정 본과 서버 게이트"
-    ],
-    [
-      "경로 lesson_id",
-      "lessons.id",
-      "LessonId UUID; 정확 소유·활성 검사"
-    ],
-    [
-      "SaveWireInput.content.profile / lesson",
-      "lessons.draft 또는 latest",
-      "각 직접/중첩 필드는 아래 Content 매핑; 지정 본만"
-    ],
-    [
-      "SaveWireInput.upload_refs[]",
-      "임시 업로드 참조 → lessons.materials",
-      "권리/실제 자료 검증 후 Material 메타와 Content의 MaterialRef; ref 그대로 정본/비밀로 저장하지 않음"
-    ],
-    [
-      "PublicSaveResponse.lesson_id",
-      "lessons.id",
-      "정확 저장 ID"
-    ],
-    [
-      "PublicSaveResponse.copy",
-      "SaveReceipt.copy / 요청한 저장본",
-      "DRAFT/LATEST 파생; 독립 컬럼 없음"
-    ],
-    [
-      "PublicSaveResponse.changed",
-      "operations.result.data.receipt.changed",
-      "정확 SaveEnd에서 투영; 현재 값으로 특정 과거 결과 위조 금지"
-    ],
-    [
-      "DeleteWireInput.impact_ref",
-      "필요 Q19 REQUEST / 현재 영향 확인",
-      "권한의 대체 아님"
-    ],
-    [
-      "PublicDeleteResponse.lesson_id, draft_removed, lesson_retired, changed",
-      "정확 DraftDeleteEnd 및 lessons.id/retired_at",
-      "삭제한 본 또는 논리 만료 판정; 마지막 본 보존 시 물리 제거와 구분"
-    ],
-    [
-      "PrepareWireInput.goals[]",
-      "필요 Q28 REQUEST; operations.operation.input.goals",
-      "외부 효과 없음; goal_index는 원 배열 대응"
-    ],
-    [
-      "ReprepareWireInput.corrections[]",
-      "필요 Q29 REQUEST; operations.operation.input.corrections",
-      "경로 preparation_end_id는 Q29 참조; 정본 자동 수정 없음"
-    ],
-    [
-      "준비 내부 결과 PreparationContinuation",
-      "operations.id + PREPARE END result.data.items",
-      "공개 응답 미확정; 내부 item만 정확히 매핑"
-    ],
-    [
-      "AcceptWireInput.item_indices, decision, consent_refs",
-      "Q27 MutateApprovalRecord; operations.operation.input",
-      "경로 preparation_end_id 결합; 정확 결정/수락 분리"
-    ],
-    [
-      "PublicAcceptanceResponse.decision_record_id, decision",
-      "정확 결정 사건 참조 및 결정값",
-      "DENY는 수락 ID 없음; 어느 정확 사건을 공개 projection으로 쓸지는 연결 검증"
-    ],
-    [
-      "PublicAcceptanceResponse.acceptance_record_id, admissions[].goal_index/status/reason",
-      "operations.id 및 AcceptanceEnd.data.admissions",
-      "수락≠외부 수행; 공개 projection에서 내부 approval 참조 노출하지 않음"
-    ],
-    [
-      "AuthActionWireInput.action / platform_id / connection_record_id / access_ref / generation",
-      "임시 인증 문맥 및 필요 Q22/인증 사건",
-      "action 분기, 현재 인증 확인; generation은 인증 문맥, 레슨 버전 아님; 실제 보존 장소는 별도"
-    ],
-    [
-      "PublicAuthResponse.state / access_ref / generation / viewer_grant / expires_at / account_hint / retention_condition_ref / reason",
-      "단기 인증·권한 문맥의 공개 투영",
-      "viewer grant 및 토큰·인증 payload는 일반 DB/로그에 저장 금지; 계정 힌트·조건만 최소 노출"
-    ],
-    [
-      "Q25Input.condition_ref, decision",
-      "Q25 AuthDecisionRecord + 정확 scope",
-      "현재 consent 검증 후 필요 기록; 보존 성공 아님"
-    ],
-    [
-      "PublicRetentionResponse.decision, decision_accepted, preserved, cleanup",
-      "정확 결정/PreserveAuthEnd/폐기 확인 사실",
-      "보존·폐기 구분; 실제 공개 projection 연결 미확정"
-    ],
-    [
-      "PublicOperationQuery.record_id",
-      "operations.id",
-      "정확 소유/기록 조회. 공개 응답 미정 및 응답 유실 복구 경로 미정"
     ]
   ],
   "content_fields": [
@@ -3530,62 +3428,6 @@
       "exact owned connection/retention decision, Q22 or eligible accepted goal; exact resource_ref"
     ]
   ],
-  "permissions": [
-    [
-      "일반 사용자 직접 DB 접속",
-      "4개 전체",
-      "금지",
-      "금지",
-      "금지",
-      "금지",
-      "서버만 경유; 실제 DB grants 미확정"
-    ],
-    [
-      "서버 계정 처리",
-      "accounts",
-      "본인/정확 인증 주체",
-      "검증 후 생성",
-      "본인 설정·종료",
-      "일반 금지",
-      "서버 권한; 다른 사용자 차단"
-    ],
-    [
-      "서버 레슨 처리",
-      "lessons",
-      "본인 활성; 보호 기록 별도",
-      "정확 계정/UUID",
-      "지정 본·만료·반영",
-      "일반 금지",
-      "논리 만료, 실제 purge 별도"
-    ],
-    [
-      "서버 규칙 조회",
-      "platforms",
-      "허용",
-      "일반 금지",
-      "일반 금지",
-      "일반 금지",
-      "운영 설정 writer는 별도 확정"
-    ],
-    [
-      "기록 writer",
-      "operations",
-      "필요 범위 조회",
-      "필요 REQUEST/START/END",
-      "금지",
-      "금지",
-      "TRUNCATE도 금지; 물리 role/grant 시험 미실행"
-    ],
-    [
-      "비밀 저장소 접근",
-      "격리 인증 저장소",
-      "정확 검증·동의·목적",
-      "승인 보존만",
-      "권한/버전 검사",
-      "철회·만료의 정확 자원",
-      "일반 DB 접근 권한과 별개"
-    ]
-  ],
   "indexes": [
     [
       "operations_one_end",
@@ -3615,6 +3457,27 @@
   "limits": [
     "Actual public HTTP projection unresolved 21+3 target routes",
     "Per-platform durable mapping and actual writer/DDL migration/role enforcement remain open",
-    "Session production policy and EXPLAIN measurements not run"
-  ]
+    "Session production policy and EXPLAIN measurements not run",
+    "Physical column descriptions are logical type correspondence, not adopted public wire storage projection.",
+    "No approved operational EXPLAIN query or executed performance test; prior proposed SQL preserved in parent history."
+  ],
+  "public_wire_mapping": {
+    "status": "UNRESOLVED_NOT_CANONICAL",
+    "previous_proposal": "https://github.com/ik-e/chaja-you/blob/6eac5b175f49174a83131da0cec1480eedc3f7f5/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/db-storage-mapping-20261209.json",
+    "scope": "20 prior proposed field groups excluded from submission contract; exact candidate DTO definitions remain in API annex. Actual wire-to-storage transformation and response projection unresolved."
+  },
+  "permissions": {
+    "status": "DDL_COMMENT_POLICY_ONLY_NOT_EXECUTED",
+    "source": "https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db28-candidate-v02.sql",
+    "operations_runtime_allowed": [
+      "SELECT",
+      "INSERT"
+    ],
+    "operations_runtime_forbidden": [
+      "UPDATE",
+      "DELETE",
+      "TRUNCATE"
+    ],
+    "other_roles_grants_rls": "UNRESOLVED"
+  }
 }

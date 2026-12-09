@@ -1,136 +1,33 @@
-# 제출물 현행화 · 12/9 점심 전 검토 패키지
+# 제출용 문서 현행화 검토 패키지
 
-상태: **팀장 검토 대기**. 2026-12-08 작성. 공식 제출/팀 채택/실행 승인 아님.
+2026-12-09 · 최신 원고 검토용. 공식 제출·설계 채택·제품 수용 승인이 아니다.
 
-## 작성 기준
+## 중간 발표 전 대상
 
-- [제출 문서 작성 기준](./submission-writing-standard.md): 12/8 최신 저장소 근거, 문서 목적별 정보 선택, 본문/내부 기록 분리, 기존 G0–G5 적용. 팀장 검토용 제안이며 별도 공통 체계 신설 아님.
+| 문서 | 최신 원고 | 남은 조건 |
+| --- | --- | --- |
+| 기획서 | [01](./01-planning.md) | 목표 수치 6개 미정, 실제 7개 플랫폼 수용 미완료 |
+| WBS | [02](./02-wbs.md) | 이전 28개 계획 미확정, 현재 TASK와 실제 일정·공수 공백 |
+| API | [03](./03-api.md), [상세](./api-detail-index.md) | 신규 공개 21개 입출력·3개 응답, 실제 호환·오류·timeout 미정 |
+| DB | [04](./04-db.md), [상세](./db-storage-mapping.md) | 4테이블 전체 이관, 공개 매핑·권한·성능 시험 미완료 |
+| 단일 에이전트 | [05](./05-single-agent.md) | 현재 함수 기반 제어 흐름; LangGraph/실제 ReAct·교육 적합성 미확인 |
+| 자기 성찰 | [06](./06-self-reflection.md) | 합성 기능 시험 6개, 직접 A/B 1쌍; 실제 모델·가이드 비교 증거 부족 |
 
-## 적용할 운영 결정
+후속 문서: [07 협업](./07-collaboration.md), [08 보안](./08-security.md), [09 Auto-Healing](./09-auto-healing.md). 다중 AI 채택/실제 실행 및 전용 장애 시험을 완료하지 않았다. [13 중간 발표 내용안](./13-midterm-content.md)은 별도 발표 작업의 이전 참고 원고이며 최신 PT가 아니다. 16개 산출물의 이전 대시보드 관측·이력은 [이전 원장](https://github.com/ik-e/chaja-you/blob/6eac5b175f49174a83131da0cec1480eedc3f7f5/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/README.md)에 보존한다. 현재 Drive/대시보드 외부 상태는 재조회하지 않았다.
 
-- 12/7·12/8 휴강; 수업 일지 작성 제외. 휴강 중 실제 개발 실적은 WBS에 기록.
-- 중간 발표 12/8 → 12/10. 12/9 점심 전 업데이트. 11:30 내부 목표는 작성자 제안. 발표 시간/순서 변경 미확인.
-- 팀 Drive에는 산출물마다 최신 최종본 한 개만 유지한다. GitHub에 이전 이력 보존. 팀장 검토 및 승인 전 Drive 업로드·삭제·대시보드 제출 상태 변경 금지.
-- 제품 설계와 구현·검증 기준을 혼합하지 않는다. 현재 설계 방향 승인과 실제 채택/구현 완료는 다르다.
+## 원본과 변경 경계
 
-## 16개 전체 현황 및 검토 문서
+- [운영 Phase](https://github.com/ik-e/chaja-you/blob/62047df6775e8a7437c72bd2b63e4aef360411a7/docs/human/phase-intents/PHASE-20261209-01.md) 및 [R03 TASK-068](https://github.com/ik-e/chaja-you/blob/62047df6775e8a7437c72bd2b63e4aef360411a7/docs/artifacts/tasks/TASK-068.json): main 62047df6 기준. 068은 검토 중.
+- [목표 설계 후보](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/README.md): d74ad0d5. 팀 채택·실제 HTTP 완료와 별개.
+- [R01 구현 및 시험 기록](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/evidence/R01-REDESIGN-IMPLEMENTATION-20261208-01.json): 05592441. 개별 시험 대상 커밋을 구분.
+- [R03 로컬 MOCK 검증](https://github.com/ik-e/chaja-you/blob/62047df6775e8a7437c72bd2b63e4aef360411a7/docs/artifacts/evaluations/EVIDENCE-TASK-068-20261209.json): 05592441 기반 R03 후보 55f55aaa의 기록이며 R04/R05 확인과 TASK-070 판정 대기.
 
-| 번호 | 산출물 | 대시보드 관측 | 이번 검토 결과 | 잔여 조건 |
-| --- | --- | --- | --- | --- |
-| 01 | 기획서 | 기존 제출 | [01-planning.md](./01-planning.md) | 검토 후보 |
-| 02 | WBS | 기존 제출 | [02-wbs.md](./02-wbs.md) | 변경 일정 포함 |
-| 03 | API 설계서 | 기존 제출 | [03-api.md](./03-api.md) | 40 route/39 요청 후보; wire 미검증 |
-| 04 | DB 스키마 | 기존 제출 | [04-db.md](./04-db.md) | 목표 4/28 별도 DDL/CRUD 검증; 기존 제약 migration 통과, 전체 이관 미완료 |
-| 05 | 단일 에이전트 그래프 | 기존 제출 | [05-single-agent.md](./05-single-agent.md) | 독립 요청 및 상태 전이 후보 |
-| 06 | 자기 성찰 결과서 | 작성중·지연 | [06-self-reflection.md](./06-self-reflection.md) — 제출용 8개 항목, 내부 관리 정보는 증빙 파일로 분리 | 팀장 검토; 실제 모델 보정 A/B·개별 trace 미확인 |
-| 07 | 멀티 에이전트 협업 설계 | 작성중 | [07-collaboration.md](./07-collaboration.md) | 12/11, 최신 PPT 양식 점검 필요 |
-| 08 | AI 보안 | 작성중 | [08-security.md](./08-security.md) | 12/18, 검증 전 |
-| 09 | Auto-Healing | 작성중 | [09-auto-healing.md](./09-auto-healing.md) | 12/18, 실제 결과 미확인 |
-| 10 | 대화형 AI 웹 | 작성중 | 기존 구현/제품 근거 | 1/5 |
-| 11 | 통합 테스트 결과서 | 대시보드 미착수 | 독립 검증 원본 재사용 | 1/5, 전체 결과서 작성 전 |
-| 12 | 배포 아키텍처 | 미착수 | 목표 구조 및 검증 필요 | 1/5 |
-| 13 | 중간 발표 PT | 대시보드 미착수 | [13-midterm-content.md](./13-midterm-content.md) | 내용 검토용; 실제 PT 미확인 |
-| 14 | 최종 발표 PT | 미착수 | 변경 일정만 반영 | 1/6 |
-| 15 | 개발 소스코드 | 작성중 | 구현 후보 링크 | 1/6, main/공유 채택 별도 |
-| 16 | 시연영상 | 미착수 | 변경 일정만 반영 | 1/6 |
+[프로젝션 감사](https://github.com/ik-e/chaja-you/blob/6eac5b175f49174a83131da0cec1480eedc3f7f5/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/projection-boundary-audit-20261209.md)에서 확인된 계획·DB 매핑·에이전트 신규 정의를 정본에 없는 확정 설계로 표현하지 않는다. 55개 WBS 가안, 20개 공개 DB 매핑 묶음, 세부 DB 역할표/EXPLAIN 제안, 가상 에이전트 전이 및 독립 평가 AI 의견 스키마는 이전 검토 이력으로 보존하며 제출 계약에서 제외했다. 기존 DDL·API 계약·제품 코드·팀 정책은 변경하지 않았다.
 
-## 중요 변경 요약
+## 검토 및 제출 조건
 
-| 영역 | 기존 12/3 | 현재 검토 기준 | 주의 |
-| --- | --- | --- | --- |
-| 일정 | 12/8 중간발표 | 12/10, 12/9 점심 전 정리 | 12/8 MVP 도달과 발표 변경 별개 |
-| DB | 9관계/97컬럼 | 4관계/28컬럼 후보 | 목표 DDL 기본 시험 및 기존 제약 migration 확인; 전체 이관 미완료 |
-| 상태/요청 | 기존 영수증·작업 상태 | 독립 요청·필요 사실만 보존 | 기존 wire 호환 및 안전 조건 유지 |
-| 인증 | 서버 임시 사용/폐기 중심 | 별도 동의 서버 보존·재사용 우선 개발 | 실제 활성·보존 기술·기간 미정 |
-| 제품 | 12/4 통합 진행 | 독립 MOCK 접수 성공·전체 FAIL | 후속 기존 PG/루프백 시험 통과, 공식 수용 NOT_RUN |
-| 자기 성찰 | 시험 계획 중심 | 합성 6개 메서드·직접 A/B 1쌍 중심의 제한 보정 결과서 | 실제 모델 보정 A/B 미확인, 제품 채택 별도 |
+[팀 검토 안내](./TEAM-REVIEW.md) · [이번 프로젝션 보완 검증](./projection-remediation-qa-20261209.json) · [검토 원장](./review-manifest.json).
 
-## 5주차 대시보드 계획 검토용 (C69)
+기존 PDF 7개·51페이지의 39/39 렌더 검증은 da4fcecf 당시 원고에 한정한다. 최신 원고와 동기화되지 않았다. 최신 가이드 항목별 의미 재검증, 최신 원고 렌더 및 페이지 검수, 최종 승인, 공식 Drive 반영·대시보드 대조는 별도다. R03/R05 이전 의견 및 반영 이력은 [R03](./midterm-r03-review-20261209.json), [R05](./midterm-r05-review-20261209.json)에 있다. 의견자의 이전 검토를 최신 원고 재승인으로 간주하지 않는다.
 
-[이번 주 목표]
-- 최신 서비스 설계 및 기존 구현을 통합·검증하고, 실제 도달 범위와 미완료 문제를 정리한다.
-- 12/9 점심시간 전 기획·설계·검증 및 발표자료를 검토 후 최신본으로 갱신한다.
-- 12/10 중간 발표에서 문제, 해결 방식, 설계, WBS 기반 진행 상황 및 모의 시연을 설명한다.
-- 12/11 멀티 에이전트 협업 설계서를 준비하고 자기 성찰 결과서의 실제 시험 근거를 확인한다.
-
-[완료 기준]
-- 최신 설계/구현/검증 기준과 결과를 구분하고 문서 간 내용이 일치한다.
-- 승인된 최종 파일만 팀 Drive에 반영하고 대시보드 링크를 대조한다.
-- 시연은 정확한 준비·승인·모의 접수·독립 확인을 같은 후보에서 검증한다.
-
-[요일별 계획]
-- 12/7–8 휴강(일일 기록 제외); 실제 수행한 개발·검증은 WBS 실적으로 보존.
-- 12/9 오전 제출물 검토 및 반영, 이후 발표/시연 점검.
-- 12/10 중간 발표 및 피드백.
-- 12/11 협업 아키텍처 설계서 제출 준비 및 다음 통합 검증 계획.
-
-## 검토 및 릴리스 조건
-
-1. 01–05 초안의 최신 정책/범위·일정·근거 확인. 기존 상세 양식·피드백 전수 추적 및 최종 문서 렌더링 필요.
-2. 자기 성찰 실제 A/B, 중간 발표 실제 PT, 멀티 에이전트 최신 세부 양식은 미확인; 완료 표시 금지.
-3. 변경하는 각 문서에서 신규 설계/실제 구현/검증/미실행 명시. 새 최신 소스가 생기면 고정 참조 갱신 및 변경 영향 재검증.
-4. 팀장 승인 후에만 PDF/PT 최종본 생성/검증, 업로드 및 중복 정리, 대시보드 갱신. 기존 5개 파일(기획/WBS/API/DB/상태 전이)과 기존 버전 4개는 삭제하지 않았음.
-
-이 패키지는 새 작업 원본이 아닌 제출용 검토 초안이다. 기존 정본/생성기/팀 채택 기준/제품 코드는 변경하지 않는다. 신규 문서 렌더링 및 공식 평가 양식 전수 검사는 다음 검토 과정에서 수행한다.
-
-
-## 기준 및 증거
-- [통합 설계와 적용 경계](https://github.com/ik-e/chaja-you/blob/1db8af5362d93ffe1ae5bd1828c4f4c40b90dc5e/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/README.md) · [정책 v04](https://github.com/ik-e/chaja-you/blob/1db8af5362d93ffe1ae5bd1828c4f4c40b90dc5e/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/effective-policy-v04.json) · [구현 순서](https://github.com/ik-e/chaja-you/blob/1db8af5362d93ffe1ae5bd1828c4f4c40b90dc5e/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/implementation-order-v01.json)
-- [독립 구현 검증](https://github.com/ik-e/chaja-you/blob/57fc468aeeca2384f1357a79a3887d4f6fff22c8/docs/artifacts/evaluations/independent/IV-IMPLEMENTATION-20261207-CODEX-20261208-09DC8D6.json) (대상 09dc8d65), [보완 후보/미실행 기록](https://github.com/ik-e/chaja-you/blob/153db7c1e26e49228531491ad189c858dfbb1eb8/product/lesson-registration/evidence/R01-INTEGRATION-FIX-20261208-01.json) (153db7c1)
-
-
-## 12/8 추가 개정
-
-- 01–05는 제출 본문 기준과 최신 PostgreSQL·브라우저 근거에 맞춰 개정했다. 06은 기존 정리본을 유지한다. [내용·가이드·피드백 대조 및 잔여 조건](./submission-content-evidence-20261208.json).
-- 중간 발표 자료는 별도 작업으로 이번 개정에서 제외한다. 기존 발표 관련 파일은 수정하지 않는다.
-- 신규 HTTP·DB 이관, 상세 WBS 공수, 문서별 미확정 조건과 최종 렌더링 검토가 남아 있다. Drive 및 대시보드 변경 전 사용자 승인 필요.
-
-- 07–09도 최신 강사 가이드의 9·9·7개 절에 맞춰 내용 초안을 개정했다. 실제 다중 AI 협업·인증 보존 보안·자동 복구 실측 및 지정 PPT 형식은 아직 완료되지 않았다.
-
-## 내용 검증 및 보완
-
-- [검증 기록](./submission-content-qa-20261208.json): 9개 문서, 11개 수정 사항 및 미확정/시험/형식 잔여 조건. 목차·수치·DB/API 관계·증거 경계를 검사했다. 모든 평가 항목 통과 또는 제품 완료를 의미하지 않는다. 중간 발표 제외; Drive 반영 전 사용자 검토 필요.
-
-- 01–06 잔여 근거 재확인: 7개 플랫폼 업무 23/28 직접 근거(허용 미확인), 기존 업무 위임, 새 프로토타입 계획, 대표 API JSON 4개 구조 대조와 11개 원문 링크 존재 확인. 공개 HTTP·신규 이관·실측은 별도 남음. 최종 파일 제작 전 사용자 검토 단계는 유지.
-
-## 12/9 에이전트 문서 정합성 보완
-
-- 05 단일 정보 추출 역할: 목표 흐름 7노드·11전이, 실제 코드 대응, 도구·메모리·종료 조건 구별.
-- 06 제한 보정 실험: 기본 제품 미연결, 합성 시험만 확인, 의미 정확성·실제 A/B 미검증.
-- 07 협업 설계: 단일 AI 기본 구조와 독립 의미 평가 비교 대안 분리. 08/09 권한·복구 경계 동기화.
-- [정합성 검증 기록](./agent-document-alignment-qa-20261209.json). 가이드의 실제 LangGraph/ReAct·다중 AI 실행·실제 모델 A/B 및 지정 PPT/PDF는 미완료. 문서 정비로 제품 정책·코드·공식 제출 상태를 변경하지 않음.
-- 후속 구현 f76990ce에서 마지막 편집본 삭제 후 레슨 만료 동작 보완과 기존 PG14 회귀 367/367이 보고되었다. 본 작업은 AI 관련 문서에 한정하며 기획/WBS/API/DB 최신성은 별도 재점검 대상이다.
-
-## 12/9 중간 발표 이전 제출 대상 문서 6종 보완
-
-- [20개 의미·논리 재검증 항목](https://github.com/ik-e/chaja-you/blob/e287cf4d77623dd5138f489efed993d4a9e3adb4/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/midterm-document-semantic-review-20261209.json)에 따라 01–06 문서와 WBS 세부 계획을 보완했다.
-- [교차 검증 및 잔여 조건](./midterm-document-remediation-qa-20261209.json). 24개 문서/참조 점검 통과는 문서 검사 결과이며 미정 공개 API, 새 설계의 전체 이관, 실제 AI와 교육 평가를 완료하지 않는다.
-- 182c0a5e: 기존 마지막 본 writer 보완 후 기존 copies 비어 있음 방지 migration 5/5 및 선택 회귀 통과. 신규 4테이블 전체 이관이 아니다.
-- 52개 WBS 담당·일정·공수는 제안; 인력 가용성, 실제 배정, 교육 가이드 수용, PDF 검수, 승인/제출은 미완료. 07–09 및 별도 발표자료 본문은 변경하지 않았다.
-
-## 12/9 독자 관점·상세 계약 추가 검증
-
-- [검증 기록](./midterm-reader-contract-qa-20261209.json): 6종 본문, 40개 API 경로/39개 의미 요청/기존 v1 40개 및 DTO 필드 보존, DB ERD/DDL 대응, 대표 JSON 및 반례 구조 검사.
-- [API 기술 참조](./midterm-api-contract-reference.md)는 본문과 분리한 상세 명세 자료다. 별도 교육 산출물 아님.
-- 최신 로컬 구현 e9af7f02: R1 제약 및 R2 공급자 연결 통과, R3 진행. 외부 모델/플랫폼 미실행, 공식 수용 미완료.
-- WBS 53개 예정 작업은 미확정 배정/일정이며 인력·검토·당일 인계 위험이 남아 있다. 정적 검사와 실제 수용·가이드 승인·PDF 검수는 구별한다.
-
-## 12/9 팀 검토용 PDF 원고 동기화
-
-[팀 검토 안내](./TEAM-REVIEW.md) · [PDF 검수 및 정확 원고 해시](./midterm-pdf-review-manifest-20261209.json). 6종 본문+API 별첨 7개, 총 51페이지, 이전 렌더 검수 39/39. 모든 원고 SHA-256이 실제 PDF 렌더용 원고와 일치한다. 최신 확인 근거 e1f688a3: 기존 PG14 20개 모듈 374/374 및 로컬 모의 시연 후보. 공식 수용/제출과는 별개다. 팀 검토 후보이며 기존 제출 상태는 유지한다.
-
-## 12/9 R03 검토 의견
-
-[의견별 반영 및 검사 기록](./midterm-r03-review-20261209.json). API·DB·WBS 보완; 새 공개 복구 계약 미확정, 55개 작업의 담당/일정은 가안. 기존 PDF 검수는 da4fcecf 기준으로 이 수정본의 PDF 동기화는 별도 검증한다.
-
-## 12/9 R05 검토 의견
-
-[의견별 반영 기록](./midterm-r05-review-20261209.json). R03 변경을 유지하고 기획서·API·WBS의 3건을 보완했다. 새 일정·역할 배정·실행 범위 활성화 없음. PDF 재검수·동기화 별도.
-
-## Markdown 표시 검증
-
-[범위·타입 표기 검사](./midterm-markdown-render-qa-20261209.json). 표시 기호 및 인라인 코드만 변경했다. GitHub 화면의 직접 시각 검수와 PDF 재검수는 별도이며 이전 PDF의 해시 증빙을 현재 원고 증빙으로 간주하지 않는다.
-
-## 가이드 재검증 후 API·DB 보완
-
-[API 상세 명세](./api-detail-index.md) · [DB 필드별 명세](./db-storage-mapping.md) · [검증 및 잔여 사항](./api-db-guide-remediation-qa-20261209.json). 기존/신규 105개 타입 예시를 구조 검사하고 목표 4테이블 28컬럼의 입출력/저장·권한·수명주기·인덱스 경계를 상세화했다. 표준 검증기와 실제 공개 계약/운영 시험은 미완료이며 문서 가이드 전체 통과가 아니다. PDF는 재검수 필요.
+[이전 작성 기준과 작업 이력](https://github.com/ik-e/chaja-you/blob/6eac5b175f49174a83131da0cec1480eedc3f7f5/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/README.md) · [가이드 감사](https://github.com/ik-e/chaja-you/blob/6eac5b175f49174a83131da0cec1480eedc3f7f5/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/midterm-guide-compliance-audit-20261209.md) · [Markdown 표시 검사](./midterm-markdown-render-qa-20261209.json) · [기존 PDF 원고 증빙](./midterm-pdf-review-manifest-20261209.json). 모두 당시 후보 기준이며 최신 통과 보증이 아니다.

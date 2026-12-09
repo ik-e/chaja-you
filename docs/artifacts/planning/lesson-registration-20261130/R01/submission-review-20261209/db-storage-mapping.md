@@ -2,7 +2,9 @@
 
 기준: [정확 타입](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/integrated-schema-v04.json) · [writer 계약](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/writer-contract-v01.json) · [입출력 연결](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/io-binding-v04.json) · [DDL](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db28-candidate-v02.sql). 이 문서는 목표 4테이블의 문서화이며 현재 기존 PG 구현의 물리 매핑 또는 신규 공개 API 확정이 아니다. 기존 v1 40개 경로는 [별첨](./api-detail-index.md)의 기존 타입을 따르며, 목표 이관 시 차이와 전환 여부를 각각 검증해야 한다. 신규 공개 wire가 미정인 21개 경로와 응답 미정 3개는 정확 의미 타입이 있어도 공개 HTTP 계약을 추측하지 않는다.
 
-## 1. 물리 컬럼 전체와 API/서버 값의 관계
+## 1. 물리 컬럼 전체와 논리 타입의 대응
+
+아래 대응은 DDL 컬럼명과 내부 의미 타입의 비교이다. 공개 HTTP 필드의 실제 저장·응답 선택 규칙을 정하는 표가 아니다.
 
 | 컬럼 | 입력/출력/생성 책임 |
 | --- | --- |
@@ -37,44 +39,11 @@
 
 정확한 물리 타입·제약은 본문과 고정 DDL 참조. API ID와 DB ID의 대응: LessonId=UUID, 내부 Id=양의 JS 안전 범위 정수, 외부 대상 ID는 해당 플랫폼의 문자열, 접근 참조는 opaque. 자료 ID는 레슨 소속 메타데이터의 정수이며 실제 파일 경로·비밀과 구별한다.
 
-## 2. 정의된 신규 공개 DTO의 필드 매핑
+## 2. 공개 DTO 및 저장 경계
 
-| 입출력 필드 | 저장 또는 조회 위치 | 변환·제약/미확정 |
-| --- | --- | --- |
-| SaveWireInput.mode | CREATE/UPDATE 분기 | 미저장 단독 필드; Q10/Q11 또는 Q14/Q15, 지정 본과 서버 게이트 |
-| 경로 lesson_id | lessons.id | LessonId UUID; 정확 소유·활성 검사 |
-| SaveWireInput.content.profile / lesson | lessons.draft 또는 latest | 각 직접/중첩 필드는 아래 Content 매핑; 지정 본만 |
-| SaveWireInput.upload_refs[] | 임시 업로드 참조 → lessons.materials | 권리/실제 자료 검증 후 Material 메타와 Content의 MaterialRef; ref 그대로 정본/비밀로 저장하지 않음 |
-| PublicSaveResponse.lesson_id | lessons.id | 정확 저장 ID |
-| PublicSaveResponse.copy | SaveReceipt.copy / 요청한 저장본 | DRAFT/LATEST 파생; 독립 컬럼 없음 |
-| PublicSaveResponse.changed | operations.result.data.receipt.changed | 정확 SaveEnd에서 투영; 현재 값으로 특정 과거 결과 위조 금지 |
-| DeleteWireInput.impact_ref | 필요 Q19 REQUEST / 현재 영향 확인 | 권한의 대체 아님 |
-| PublicDeleteResponse.lesson_id, draft_removed, lesson_retired, changed | 정확 DraftDeleteEnd 및 lessons.id/retired_at | 삭제한 본 또는 논리 만료 판정; 마지막 본 보존 시 물리 제거와 구분 |
-| PrepareWireInput.goals[] | 필요 Q28 REQUEST; operations.operation.input.goals | 외부 효과 없음; goal_index는 원 배열 대응 |
-| ReprepareWireInput.corrections[] | 필요 Q29 REQUEST; operations.operation.input.corrections | 경로 preparation_end_id는 Q29 참조; 정본 자동 수정 없음 |
-| 준비 내부 결과 PreparationContinuation | operations.id + PREPARE END result.data.items | 공개 응답 미확정; 내부 item만 정확히 매핑 |
-| AcceptWireInput.item_indices, decision, consent_refs | Q27 MutateApprovalRecord; operations.operation.input | 경로 preparation_end_id 결합; 정확 결정/수락 분리 |
-| PublicAcceptanceResponse.decision_record_id, decision | 정확 결정 사건 참조 및 결정값 | DENY는 수락 ID 없음; 어느 정확 사건을 공개 projection으로 쓸지는 연결 검증 |
-| PublicAcceptanceResponse.acceptance_record_id, admissions[].goal_index/status/reason | operations.id 및 AcceptanceEnd.data.admissions | 수락≠외부 수행; 공개 projection에서 내부 approval 참조 노출하지 않음 |
-| AuthActionWireInput.action / platform_id / connection_record_id / access_ref / generation | 임시 인증 문맥 및 필요 Q22/인증 사건 | action 분기, 현재 인증 확인; generation은 인증 문맥, 레슨 버전 아님; 실제 보존 장소는 별도 |
-| PublicAuthResponse.state / access_ref / generation / viewer_grant / expires_at / account_hint / retention_condition_ref / reason | 단기 인증·권한 문맥의 공개 투영 | viewer grant 및 토큰·인증 payload는 일반 DB/로그에 저장 금지; 계정 힌트·조건만 최소 노출 |
-| Q25Input.condition_ref, decision | Q25 AuthDecisionRecord + 정확 scope | 현재 consent 검증 후 필요 기록; 보존 성공 아님 |
-| PublicRetentionResponse.decision, decision_accepted, preserved, cleanup | 정확 결정/PreserveAuthEnd/폐기 확인 사실 | 보존·폐기 구분; 실제 공개 projection 연결 미확정 |
-| PublicOperationQuery.record_id | operations.id | 정확 소유/기록 조회. 공개 응답 미정 및 응답 유실 복구 경로 미정 |
+공개 후보 타입의 정확한 정의는 [API 상세 명세](./api-detail-index.md)와 [통합 스키마](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/integrated-schema-v04.json)에 있다. 기록의 정확 역할·입출력은 [입출력 연결](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/io-binding-v04.json) 및 [writer 계약](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/writer-contract-v01.json)에 명시된 범위만 적용한다.
 
-기존 저장값의 projection이 특정 과거 요청 성공을 증명하지 않는다. 미정인 정확 기록 조회/오류/권한 HTTP envelope는 별도 계약 확정 대상이다.
-
-### 2.1 조회의 내부 의미 타입 (공개 wire 미정)
-
-| 내부 타입·필드 | 출처/변환 |
-| --- | --- |
-| AccountView.id/settings/created_at/updated_at | accounts.id/settings/created_at/updated_at; settings.connections는 위치 범주만 |
-| LessonView.id/draft/latest/applied/materials/created_at/updated_at | lessons 대응 컬럼; 활성·소유자 조건 |
-| LessonListItem.id/copies/updated_at | lessons.id/updated_at, 존재하는 세 본의 Copy 배열 파생 |
-| PlatformView.id/name/is_supported/homepage_url | platforms 동일 컬럼 |
-| PreparationContinuation.preparation_end_id/items | 정확 PREPARE END의 id 및 result.data.items |
-| 운영 조회/이력/반영 요약 | 정확 기록·저장 관측으로 projection; 공개 응답/페이지 형식 미확정 |
-
+공개 wire의 21개 미정 경로 및 3개 응답뿐 아니라 정의된 공개 후보 필드의 실제 연결·변환·응답 투영도 검증되어야 한다. 업로드 참조에서 실제 자료로 연결하는 규칙, 저장 결과의 changed와 특정 기록의 연결, 공개 결정/수락 ID의 정확 기록 선택을 이 문서로 정하지 않는다. 내부 의미 타입과 공개 응답은 동일하다고 가정하지 않는다.
 
 ## 3. 정본·보완 입력·관측 데이터의 정확 필드
 
@@ -291,18 +260,13 @@ REQUEST는 필요할 때만 operations.operation에 definition_id/input을 저�
 
 ## 5. 권한 및 DB 보안
 
-아래는 기존 서버 경유 정책을 CRUD로 풀어 쓴 **목표 권한표**다. 실제 PostgreSQL ROLE/GRANT/RLS SQL을 실행했다는 뜻이 아니다. 행 권한은 서비스 인증·소유자·활성 여부에서 유도한다. 공개 DB 직접 접속을 허용하지 않는다.
+| 원본 조건 | 확인 범위 |
+| --- | --- |
+| operations 기록 writer | SELECT/INSERT; UPDATE/DELETE/TRUNCATE 금지 (후보 DDL 주석의 명시 조건) |
+| 계정·레슨·기록 소유권, 정확 인과 참조, 활성 여부 | 서버가 검사하는 설계 조건; 물리 FK만으로 충분하지 않음 |
+| 외부 인증 비밀 | 일반 DB에 보관하지 않고 격리 인증 저장소 경계 사용 |
 
-| 논리 권한 | 대상 | SELECT | INSERT | UPDATE | DELETE | 조건 |
-| --- | --- | --- | --- | --- | --- | --- |
-| 일반 사용자 직접 DB 접속 | 4개 전체 | 금지 | 금지 | 금지 | 금지 | 서버만 경유; 실제 DB grants 미확정 |
-| 서버 계정 처리 | accounts | 본인/정확 인증 주체 | 검증 후 생성 | 본인 설정·종료 | 일반 금지 | 서버 권한; 다른 사용자 차단 |
-| 서버 레슨 처리 | lessons | 본인 활성; 보호 기록 별도 | 정확 계정/UUID | 지정 본·만료·반영 | 일반 금지 | 논리 만료, 실제 purge 별도 |
-| 서버 규칙 조회 | platforms | 허용 | 일반 금지 | 일반 금지 | 일반 금지 | 운영 설정 writer는 별도 확정 |
-| 기록 writer | operations | 필요 범위 조회 | 필요 REQUEST/START/END | 금지 | 금지 | TRUNCATE도 금지; 물리 role/grant 시험 미실행 |
-| 비밀 저장소 접근 | 격리 인증 저장소 | 정확 검증·동의·목적 | 승인 보존만 | 권한/버전 검사 | 철회·만료의 정확 자원 | 일반 DB 접근 권한과 별개 |
-
-RLS를 도입할지, 서버 전용 DB role과 행 검증으로 대체할지는 실제 배포 권한 모델 확정 후 결정한다. SQL/정확 role 이름·권한 부여/회수·타 사용자 및 직접 SQL 차단 시험은 잔여. 기존 앱의 교차 계정 방어 증거와 목표 DB role 적용을 혼동하지 않는다.
+[DDL 원본](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db28-candidate-v02.sql)과 [정책 원본](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/effective-policy-v04.json) 참조. 실제 DB 역할명·ROLE/GRANT·RLS 및 세부 CRUD 권한은 미정이며 실행/교차 계정 직접 SQL 시험은 미실행이다.
 
 ## 6. 서비스 인증·외부 인증 수명주기
 
@@ -325,7 +289,7 @@ Redis/pgvector를 사용하지 않는 이유는 현재 구조화 레슨 정보�
 | operations_refs | GIN (record_refs) | 정확 인과 배열 포함 조회 | 포함 연산/표본 규모별 계획 미실행 |
 | lessons_account | (account_id,id) | 본인 레슨 목록·UUID 정렬, 활성 필터 별도 | 활성 행 선택률/목록 성능 미측정 |
 
-[대표 조회 및 실행계획 시험 SQL](./db28-explain-proposed.sql)은 고정 DDL을 적용한 격리 PG14 시험 DB에서 사용할 계획이다. 운영 실행용이 아니며 EXPLAIN ANALYZE 실측·전후 비교는 미실행이다. 레슨/기록 표본 규모·분포·환경을 고정하고 기존 PK/FK 제약과 별개로 조회의 실제 실행 계획과 비용을 평가한다. DDL14/14는 후보 DDL·기본 CRUD/잘못된 행 거부 시험, 기존 PG374/374는 기존 제품 회귀로 구별한다.
+인덱스 정의는 고정 DDL에서 확인된다. 조회 목적은 인덱스 구조의 설명이며 확정된 운영 쿼리 계약은 아니다. 대표 쿼리·표본·성능 시험의 구체 계획은 미확정, EXPLAIN ANALYZE는 미실행이다. DDL14/14는 후보 기본 제약 시험, 기존 PG374/374는 기존 제품 회귀다.
 
 ## 8. 잔여 계약
 

@@ -25,7 +25,7 @@
 
 ## 2. API 목록 및 요구사항
 
-**엔드포인트별 상세 명세:** [공통 규칙·실제 구현 경계·전체 상세 명세 목차](./api-detail-index.md). 기존 v1 40개 경로의 요청·응답·오류 루트 스키마, 중첩 제약, 필드 표 및 가능한 합성 예시를 별첨으로 전개했다. 신규 v2 후보 6개 입출력/3개 입력의 정확 구조와 21개 미확정 경로도 구별한다. API 명세는 본문과 해당 상세 별첨·공용 JSON Schema를 함께 읽는다. 기존 원본 및 신규 설계를 임의 확정하지 않았고 정확 공개 wire 미확정/실제 HTTP 수용은 별도 잔여 사항이다.
+**엔드포인트별 상세 명세:** [공통 규칙·실제 구현 경계·전체 상세 명세 목차](./api-detail-index.md). 기존 v1 40개 경로의 요청·응답·오류 루트 스키마, 중첩 제약, 필드 표 및 가능한 합성 예시를 별첨으로 전개했다. 신규 v2 후보 6개 입출력/3개 입력의 정확 구조와 21개 미확정 경로도 구별한다. API 명세는 본문과 해당 상세 별첨·공용 JSON Schema를 함께 읽는다. 기존 v1 원본의 스키마와 신규 목표 후보의 타입만 전개한다. 현재 HTTP 구현은 별도 소스 근거이며, 합성 JSON은 설명 예시일 뿐 성공 응답 실측이 아니다. 목표 공개 wire·route별 guard/오류/timeout·HTTP 수용은 미확정 또는 미검증이다.
 
 ### 재설계 목표 경로
 
@@ -379,3 +379,7 @@ HTTP 요청의 성공과 외부 목표의 성공은 별개다. 공개 응답 형
 
 
 명세: [JSON Schema](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/integrated-schema-v04.json) · [경로 및 호환 명세](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/api-transition-v02.json).
+
+### 현행 구현 관측과 목표 계약의 구별
+
+R03의 [TASK-068](https://github.com/ik-e/chaja-you/blob/62047df6775e8a7437c72bd2b63e4aef360411a7/docs/artifacts/tasks/TASK-068.json)은 검토 중이다. [로컬 MOCK 검증](https://github.com/ik-e/chaja-you/blob/62047df6775e8a7437c72bd2b63e4aef360411a7/docs/artifacts/evaluations/EVIDENCE-TASK-068-20261209.json)에서 편집본 복원, 확정 응답과 동일 revision의 재조회, 무동의 폐기, 명시 동의 후 새 레슨·새 브라우저 문맥의 합성 인증 재사용, 만료 시 로그인 복귀, 읽기 전용 실행 관찰 및 거절·미확인 표시를 확인했다. A·수정 A·B는 각각 모의 신규 등록 접수 1건이며 실제 외부 수정이나 공개 성공이 아니다. 검증 후보는 05592441 기반 R03 로컬 변경 55f55aaa이며 R04/R05 직접 확인 및 TASK-070 통합 판정은 남아 있다. 현행 시험의 PUT /v1/lessons/:id/draft, POST /v1/lessons/:id/latest 및 후속 GET, POST /v2/access-contexts/:id/retentions는 해당 시험 후보의 HTTP 관측이다. 기존 v1의 request_key/revision 재확인 결과를 신규 목표 v2의 일반 멱등 계약으로 확대하지 않는다. 이 기록으로 미정인 신규 21개 입출력 및 3개 응답을 확정하지 않는다.

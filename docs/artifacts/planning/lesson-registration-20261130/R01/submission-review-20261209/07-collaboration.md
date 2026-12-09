@@ -4,123 +4,67 @@
 
 ## 1. 아키텍처 관계
 
-**기본 구조는 하나의 정보 추출 AI와 결정적 검증이다.** 값과 인용은 맞지만 플랫폼 필드의 의미가 틀린 경우, 독립 평가 AI가 의미 정확성을 높일 수 있는지 비교할 수 있다. 일반 서버·실행 모듈은 AI 에이전트로 세지 않는다.
+현재 확인되는 구조는 단일 정보 추출 AI와 서버·실행 코드의 협력이다. 서버 및 실행 코드를 별도 AI로 계산하지 않는다.
 
 ```mermaid
-flowchart TD
- U["강사·웹 UI"] -->|레슨·목표 요청| S["서버: 요청·준비 조정"]
- S -->|허용 원문·필드| A["AI 1: 정보 추출"]
- A -->|field·value·quote| V["코드: 원문·규칙 검증"]
- S -->|구조화된 값: AI 생략 목표| V
- V -.->|의미 평가 필요: 비교 대안| B["AI 2: 독립 의미 평가(미채택)"]
- B -.->|문제·근거 의견| V
- V -->|검토안 또는 질문| S
- S -->|준비 결과| U
- U -->|정확 승인: 새 요청| S
- S -->|수락 목표·수행권| X["격리 실행환경: 코드"]
- X -->|승인 범위 실행| E["외부 플랫폼"]
- E -->|별도 읽기 관측| O["결과 판정: 코드"]
- O -->|확인된 사실| S
- S -->|필요 사실·인과 기록| DB[(PostgreSQL)]
+flowchart LR
+ U[강사·웹 UI] --> S[서버]
+ S --> A[정보 추출 AI]
+ A --> V[서버 검증]
+ V --> U
+ U -->|별도 사용자 승인| S
+ S --> X[격리 실행환경]
+ X --> E[외부 플랫폼]
+ E --> O[독립 관측·판정]
+ O --> S
+ S --> DB[(PostgreSQL)]
 ```
 
-실선은 기본 서비스 설계 경계, 점선은 추가 AI 비교 대안이다. 신규 준비·승인·조건부 추출 계약은 목표 설계이며 실제 구현과 구별한다.
+그림은 현재 서비스의 역할과 재설계 후보의 권한·효과 경계를 설명한다. 실제 다중 AI 협업 그래프는 아니다.
 
 ## 2. 구조 선택 근거
 
-| 구조 | 정확성 | 승인·효과 통제 | 부담 |
-| --- | --- | --- | --- |
-| 단일 AI + 결정적 검사 | 원문·단위·제약 검사; 필드 의미 검증 한계 | 중앙 코드 통제 | 적은 호출 |
-| 중앙 코드 + 독립 평가 AI | 별도 의미 검증 가능; 개선 실험 필요 | 중앙 코드 통제 유지 | 추가 호출·시간·의견 검증 |
-| 분산 AI 자율 위임 | 역할 확장 가능; 판단 오류 연쇄 위험 | 승인·중복 방지 복잡 | 높은 호출·추적 부담 |
-
-첫 번째를 기본으로 유지한다. 두 번째는 의미 오류를 줄이는 실제 가치가 있는지 비교하기 위한 제안이다. 품질·비용·지연을 확인하기 전 채택하지 않는다. 세 번째는 현재 서비스의 권한·외부 효과 통제에 맞지 않는다.
+확인된 현재 구현은 하나의 교체 가능한 Extractor와 결정적 검사 코드다. 별도 평가 AI 또는 분산 위임 구조는 채택되지 않았다. 추가 역할·의견 계약·비교 시험은 별도 설계 판단 없이 확정하지 않는다. 다중 AI를 요구하는 교육 항목을 충족했다고 주장하지 않는다.
 
 ## 3. 역할 · 권한
 
-| 역할 | 허용 | 금지 |
-| --- | --- | --- |
-| AI 1 정보 추출 | 전달된 source_text·fields에서 사실·인용 생성 | 임의 조회, 비밀 접근, 승인, 정본 변경, 브라우저 실행 |
-| AI 2 독립 의미 평가(대안) | 허용 원문·필드·후보 비교; 문제와 근거 의견 반환 | 후보 직접 변경, 정본 쓰기, 승인·인증·외부 실행 |
-| 서버 조정·검증(코드) | 레슨·규칙 조회, 후보 검증, 요청 조정 | 근거 없는 값 확정·권한 부여 |
-| 실행·관측(코드) | 정확 승인·수락·수행권의 목표 실행과 독립 읽기 관측 | AI 의견만으로 변경, 승인 밖 효과, 불명 효과 재실행 |
+| 역할 | 책임 |
+| --- | --- |
+| 사용자 | 레슨 입력 및 정확 승인·인증 동의 |
+| 정보 추출 AI | 허용 원문과 필드로 사실 후보·인용 반환 |
+| 서버 코드 | 소유권·입력·근거·규칙·승인 확인 및 결과 제공 |
+| 실행·관측 코드 | 정확 수락·수행권·인증의 목표만 실행, 독립 관측 |
+| DB | 정본과 필요한 업무 기록 보존 |
+
+AI는 승인·인증 비밀·정본 쓰기·외부 변경 권한을 갖지 않는다.
 
 ## 4. 라우팅 · 인계 · MCP
 
-| 조건 | 처리 |
-| --- | --- |
-| 자유형 정보 해석 | AI 1 호출 후 결정적 검사 |
-| 구조화된 값 | 모델 생략(목표) 후 결정적 검사 |
-| 코드로 판단하기 어려운 의미 오류 | 기본: 사용자 확인 또는 지원 한계. 대안: AI 2 평가 1회 후 코드 검사 |
-| 누락·충돌·인증 문제 | 필요 행동 반환, 현재 요청 종료 |
-| 정확 검토안 | 준비 결과 반환. 사용자의 새 승인 요청 필요 |
-| 승인 수락 후 | 서버 수행권·권한 확인 → 격리 실행 |
-| 외부 응답 불명 | 허용 읽기 관측; 추가 쓰기 금지 |
-
-현재 MCP나 모델 직접 외부 Tool 바인딩은 없다. 실제 내부 호출은 Extractor.extract(source_text, fields)이며 플랫폼 어댑터는 서버가 호출한다. AI 2 의견 계약은 비교용 제안이다.
+기존 준비 코드가 Extractor.extract(source_text, fields)를 호출한다. 후보는 코드가 검사한다. 목표 준비·승인·수락은 [입출력 연결](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/io-binding-v04.json) 및 [writer 계약](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/writer-contract-v01.json)의 의미 경계를 따른다. 사용자 보완과 승인은 별도의 요청이다. 현재 MCP 또는 모델 간 직접 호출은 구현되지 않았다.
 
 ## 5. 메시지 실패 · 데드락 · 폴백
 
-| 실패 유형 | 감지 | 대응·종료 |
-| --- | --- | --- |
-| 모델 호출 오류·시간 초과 | 예외·형식·설정 시간 | 자동 재시도 0회; 오류 반환. 제품 제한시간 검증 전 |
-| 후보와 의견 불일치 | 원문·규칙·참조 검사 | 자동 재추론 0회; 독립 평가 대안도 1회 비교 후 미해결이면 사용자 확인 |
-| 타 목표·잘못된 인계 | 필수값·소유자·준비 ID 확인 | 거부·새 요청 |
-| 중복·경합·순환 대기 | 정확 목표 수행권·현재 조건 | 추가 효과 0; 사용자 대기 실행이나 AI 간 순환 호출 없음; 실제 경합 시험 필요 |
-| 인증·권한 상실 | 현재 계정·권한·만료 | 영향 차단 및 직접 인증 안내 |
-| 외부 응답 유실 | 독립 읽기 관측 | 확인/실패/미도달/불명; 재등록 0회 |
-
-AI는 서로를 다시 호출하지 않는다. 정확 목표의 수행권만 직렬화하고 외부 I/O는 DB 트랜잭션 밖에서 수행한다. 사용자 보완·승인 이후에는 새 요청을 처리한다. 신규 계약의 잠금·시간 제한 세부는 제품 검증에서 확인한다.
+기존 정보 추출기의 호출·응답 오류는 PortFailure로 반환한다. 목표 외부 효과 보호 정책은 정확 수락 및 현재 권한을 재검증하고 불명 효과의 추가 쓰기를 차단한다. 동일 외부 효과를 자동 재실행하지 않는다. 실제 신규 협업 메시지 큐·에이전트 경합·시간 제한 시험은 없다.
 
 ## 6. 협업 검증
 
-| TC | 조건 | 합격 기준 | 실제 결과 |
-| --- | --- | --- | --- |
-| MA-01 | 정보 추출 → 독립 평가 | 단일 AI 대비 의미 정확성 비교; 정확 검토안 또는 질문 | 미실행 |
-| MA-02 | 모델·평가 오류/시간 초과 | 오류·사용자 확인, 자동 재시도 0 | 미실행 |
-| MA-03 | 허용 필드 의미 오류·타 목표 의견 | 임의 반영·권한 부여 금지 | 미실행 |
-| MA-04 | 동시 수락·중복 실행 | 동일 외부 효과 추가 0, 순환 대기 없음 | 신규 계약 미실행 |
-| MA-05 | 인증·권한 상실 | 변경 차단·인증 안내 | 신규 계약 미실행 |
-| MA-06 | 모의 접수 응답 유실 | 독립 관측, 불명 시 추가 쓰기 0 | 신규 계약 미실행 |
-
-비교 시나리오: 정확한 자유형 레슨, 가격 단위·VAT 불명확, 값은 맞지만 필드 의미가 잘못 연결된 후보. 동일 입력의 단일 추출+검증과 독립 평가 대안에서 의미 정확성·사용자 이관·추가 호출·시간·비용을 비교한다. 두 군 모두 외부 변경 실행 금지. 기존 제품의 모의 등록·합성 보정 시험은 실제 다중 AI 협업의 실행/trace 근거가 아니다.
+기존 단일 추출·검사, 모의 등록 및 합성 보정의 증거는 다중 AI 협업의 증거가 아니다. 실제 다중 AI 정상/실패 테스트·도구 간 메시지 trace·품질 및 비용 비교는 미실행이다. 교육용 협업 구조의 적용 여부는 별도 판단이 필요하다.
 
 ## 7. 역할 · 책임 매트릭스
 
-| 처리 | 받는 값 | 전달 값 | 책임 |
-| --- | --- | --- | --- |
-| 준비 조정 | 정확 레슨·목표·권한 | 허용 원문·필드 | 서버 |
-| 추출 | source_text, fields | field·value·quote | AI 1 |
-| 의미 평가(대안) | 원문·필드·후보 | 후보별 판단 의견·근거 | AI 2 |
-| 준비 검증 | 후보·규칙·보완·선택적 의견 | 검토안 또는 질문/오류 | 코드 |
-| 승인·수락 | 준비 ID·항목·정확 승인·현재 권한 | 수락 기록 | 코드 |
-| 실행·관측·판정 | 정확 수락·수행권·인증·관측 | 시도·근거 및 목표 판정 | 코드 |
+| 처리 | 반환·기록 책임 |
+| --- | --- |
+| 정보 추출 | Extractor가 후보 배열 반환 |
+| 준비 검사 | 서버 코드가 Preparation 또는 오류 반환 |
+| 업무 수락·실행·관측 | 목표 writer·실행 코드가 필요한 정확 기록과 관측 사실 생성 |
+| 승인 | 사용자 명시 결정, 서버의 정확 승인 검증 |
 
 ## 8. 인계 계약
 
-| 경계 | 전달 항목 | 불일치 |
-| --- | --- | --- |
-| 서버 → AI 1 | source_text:str, fields:list[dict] 필수 | 입력 오류 |
-| AI 1 → 검사 | 후보 배열; field:str, value, quote:str 필수 | 응답 형식 오류 또는 근거 문제 |
-| 검사 → AI 2(제안) | 정확 목표/후보 참조, 허용 원문·필드·후보 | 불일치 시 호출 금지 |
-| AI 2 → 검사(제안) | goal_index:int, candidate_index:int, verdict:SUPPORTED/CONFLICT/UNKNOWN, quote:str 또는 null, reason:str 필수 | 참조·형식·근거 불일치 시 의견 무효 |
-| 준비 → 서버/UI | PreparationContinuation의 preparation_end_id, items; READY의 reviewed_goal·basis·shared_impact_refs·required_consents, 기타 issues·requirements | 누락·소유·범위 오류 거부 |
-| 사용자 결정 → 수락 | preparation_end_id, item_indices, decision, 필요한 consent_refs | 정확 basis·권한 불일치 거부 |
-| 수락 → 실행 → 판정 | 정확 수락·목표·수행권·시도·독립 관측 참조 | 불일치·불명 시 추가 쓰기 금지 |
-
-평가 의견 필드는 비교 실험을 위한 제안이지 현행 제품 스키마가 아니다. 의견을 사실이나 승인으로 인정하지 않는다. 기존 준비 결과 ID·승인/수락 ID·정확 START/END 참조로 필요한 인과를 추적한다. 공통 correlation_id 의무화 또는 새 공유 State를 추가하지 않는다.
+기존 추출기 계약은 source_text: str, fields: list[dict] → field, value, quote 후보 배열이다. 기존 Preparation과 목표 PreparationContinuation은 서로 다른 계약이다. 목표 준비·사용자 결정·수락·실행의 정확 타입은 [통합 스키마](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/integrated-schema-v04.json)에 정의되어 있다. 별도 AI 평가 의견 스키마는 정본에 채택되지 않았으므로 제출 설계에 포함하지 않는다.
 
 ## 9. 공유 상태
 
-| 정보 | 저장 위치 | 쓰는 책임 | 읽는 책임 |
-| --- | --- | --- | --- |
-| 레슨·자료·규칙 | 기존 정본과 기준 | 각 정본 담당 | 서버 준비 |
-| 후보·의견 | 현재 준비 요청; 필요 결과만 보존 | 각 모델은 반환값 생성만 | 검증 코드 |
-| 준비 결과 | 필요한 PREPARE END 기록 | 준비 결과 writer | 후속 요청·승인 |
-| 승인·수락·시도 | 기존 요청·업무 기록 | 해당 writer | 실행·판정 |
-| 반영 사실 | 레슨 반영본·기록 | 반영 writer | 조회 |
-| 인증 비밀 | 격리 인증 저장소 | 인증 책임 코드 | 정확 권한의 실행환경 |
+기존 서비스의 레슨·자료 및 필요한 업무 기록을 사용하며 별도 다중 AI 공유 State를 추가하지 않는다. 새 준비 기록과 외부 효과 보호는 목표 설계 후보이며 실제 공개 연결·전체 이관은 미완료다.
 
-AI는 공유 정본에 직접 쓰지 않는다. 독립 평가 역할·실행기·전용 계약은 미채택·미구현이며 실제 비교 검증이 필요하다.
-
-근거: [기존 정보 준비](https://github.com/ik-e/chaja-you/blob/f76990ce24faabe260c0534ecc4dfd144093ecc0/product/lesson-registration/src/lesson_registration/preparation/provider.py) · [입출력 타입](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/integrated-schema-v04.json) · [공통 정책](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/effective-policy-v04.json) · [구현 시험 범위](https://github.com/ik-e/chaja-you/blob/f76990ce24faabe260c0534ecc4dfd144093ecc0/product/lesson-registration/evidence/R01-REDESIGN-IMPLEMENTATION-20261208-01.json).
+근거: [기존 준비 코드](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/src/lesson_registration/preparation/provider.py) · [통합 스키마](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/integrated-schema-v04.json) · [정책](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/effective-policy-v04.json) · [구현 검증](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/evidence/R01-REDESIGN-IMPLEMENTATION-20261208-01.json).

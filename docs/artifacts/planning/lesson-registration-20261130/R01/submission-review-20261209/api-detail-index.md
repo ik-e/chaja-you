@@ -79,4 +79,4 @@
 
 ## 5. 예시 보완 및 DB 연결
 
-기존 미생성 6종 예시를 수동 구성했고, 이전 예시를 포함한 105개 서로 다른 타입(기존 92, 신규 13)의 구조 및 원본 루트 스키마를 재검사했다. [예시 JSON](./api-detail-examples.json) · [검증 기록](./api-detail-qa-20261209.json) · [표준 Draft 2020-12 재현 스크립트](./verify-api-detail-examples.py) (이 환경에서 표준 검증기는 미실행). [DB 필드별 매핑](./db-storage-mapping.md)은 정의된 공개 DTO/내부 기록의 저장·파생·임시 경계를 구분한다. 공개 미확정 21+3 경로 및 HTTP 수용은 남아 있다.
+기존 미생성 6종 예시를 수동 구성했고, 이전 예시를 포함한 105개 서로 다른 타입(기존 92, 신규 13)의 구조 및 원본 루트 스키마를 재검사했다. [예시 JSON](./api-detail-examples.json) · [검증 기록](./api-detail-qa-20261209.json) · [표준 Draft 2020-12 재현 스크립트](./verify-api-detail-examples.py) (이 환경에서 표준 검증기는 미실행). [DB 필드별 명세](./db-storage-mapping.md)는 원본 DDL·내부 타입·writer 경계를 설명한다. 공개 DTO의 실제 저장·응답 매핑은 미확정이며 이전 추론 매핑은 공식 명세에서 제외했다. 공개 미확정 21+3 경로 및 HTTP 수용은 남아 있다.
