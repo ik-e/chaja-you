@@ -4,280 +4,218 @@
 
 ## 1. 전체 일정
 
-프로젝트 기간 2026.11.10–2027.01.06. 크몽·탈잉·숨고·프람피·뮬·힙합플레이야·힙합LE 7개 플랫폼의 지원 가능한 등록·수정/갱신·삭제·조회를 MVP로 목표한다. 내부 수용 목표는 1/4, 교육 산출물 마감은 1/5–6이다.
+프로젝트 기간 2026.11.10–2027.01.06. 크몽·탈잉·숨고·프람피·뮬·힙합플레이야·힙합LE 7개 플랫폼의 지원 가능한 등록·수정/갱신·삭제·조회가 제품 MVP 목표다. 내부 목표 1/4, 교육 마감 1/5–6 및 중간 발표 12/10은 기존에 확인한 일정이다. 12/7–8은 휴강이다. 실제 작업 기간과 구분한다.
 
 ```mermaid
 gantt
- title 수행 기록 및 마감 (11/10–1/6)
+ title 확인 시점·교육 마감 (11/10–1/6)
  dateFormat YYYY-MM-DD
  axisFormat %m/%d
  todayMarker off
- section 확인한 수행 시점
- A01 킥오프·역할 논의 (11/10) :milestone, a01, 2026-11-10, 0d
- A02 초기 기획·WBS (11/12) :milestone, a02, 2026-11-12, 0d
- A03 기획 재검토·주제 탐색 (11/18) :milestone, a03, 2026-11-18, 0d
- A04 레슨 등록 후보 멘토링 (11/21) :milestone, a04, 2026-11-21, 0d
- A05 레슨 등록 주제 선정 (11/22) :milestone, a05, 2026-11-22, 0d
- A06 사용자·시장·권한 조사 착수 (11/23) :milestone, a06, 2026-11-23, 0d
- A07 크몽·숨고 독립 모의 구현 착수 (11/24) :milestone, a07, 2026-11-24, 0d
- A08 모델 비교·멘토링 (11/25) :milestone, a08, 2026-11-25, 0d
- A09 7개 플랫폼·사용자 행동 조사 착수 (11/26) :milestone, a09, 2026-11-26, 0d
- A10 통합 상세 설계 착수 (11/30) :milestone, a10, 2026-11-30, 0d
- A11 공통 설계·개발환경 정리 (12/02) :milestone, a11, 2026-12-02, 0d
- A12 제출물 5종·합성 보정 시험 (12/03) :milestone, a12, 2026-12-03, 0d
- A13 크몽 통합·플랫폼 조사 분담 (12/04) :milestone, a13, 2026-12-04, 0d
- A14 DB 재설계 착수 (12/05) :milestone, a14, 2026-12-05, 0d
- A15 MOCK 독립 검증 (12/08) :milestone, a15, 2026-12-08, 0d
- A16 신규 DB·기존 제품 검증 (12/08) :milestone, a16, 2026-12-08, 0d
- A17 인증·저장·AI 지원 시험 확인 (12/09) :milestone, a17, 2026-12-09, 0d
- A18 마지막 본 처리·기존 스키마 제약 검증 (12/09) :milestone, a18, 2026-12-09, 0d
- A19 선택형 추출 공급자 연결 검증 (12/09) :milestone, a19, 2026-12-09, 0d
- A20 중간 제출 대상 6종 본문 보완 (12/09) :milestone, a20, 2026-12-09, 0d
- A21 로컬 시연 후보·최종 회귀 검증 (12/09) :milestone, a21, 2026-12-09, 0d
- section 휴강·교육 마감
- H01 휴강 (12/07–12/08) :h01, 2026-12-07, 2d
- M01 기획서·WBS 마감 (11/13) :milestone, m01, 2026-11-13, 0d
- M02 API·DB 설계서 마감 (11/20) :milestone, m02, 2026-11-20, 0d
- M03 상태 전이 설계서 마감 (11/27) :milestone, m03, 2026-11-27, 0d
- M04 자기 성찰 결과서 마감 (12/04) :milestone, m04, 2026-12-04, 0d
- M05 중간 발표 (12/10) :milestone, m05, 2026-12-10, 0d
- M06 협업 아키텍처 마감 (12/11) :milestone, m06, 2026-12-11, 0d
- M07 보안·Auto-Healing 마감 (12/18) :milestone, m07, 2026-12-18, 0d
- M08 7개 플랫폼 MVP 내부 목표 (01/04) :milestone, m08, 2027-01-04, 0d
- M09 웹·통합시험·배포 마감 (01/05) :milestone, m09, 2027-01-05, 0d
- M10 최종 발표·코드·영상 마감 (01/06) :milestone, m10, 2027-01-06, 0d
+ section 기존 수행 기록 (기간 아님)
+ 킥오프·역할 논의 (11/10) :milestone, obs1, 2026-11-10, 0d
+ 초기 기획·WBS (11/12) :milestone, obs2, 2026-11-12, 0d
+ 기획 재검토·주제 탐색 (11/18) :milestone, obs3, 2026-11-18, 0d
+ 레슨 등록 후보 멘토링 (11/21) :milestone, obs4, 2026-11-21, 0d
+ 레슨 등록 주제 선정 (11/22) :milestone, obs5, 2026-11-22, 0d
+ 사용자·시장·권한 조사 착수 (11/23) :milestone, obs6, 2026-11-23, 0d
+ 크몽·숨고 독립 모의 구현 착수 (11/24) :milestone, obs7, 2026-11-24, 0d
+ 모델 비교·멘토링 (11/25) :milestone, obs8, 2026-11-25, 0d
+ 7개 플랫폼·사용자 행동 조사 착수 (11/26) :milestone, obs9, 2026-11-26, 0d
+ 통합 상세 설계 착수 (11/30) :milestone, obs10, 2026-11-30, 0d
+ 공통 설계·개발환경 정리 (12/02) :milestone, obs11, 2026-12-02, 0d
+ 제출물 5종·합성 보정 시험 (12/03) :milestone, obs12, 2026-12-03, 0d
+ 크몽 통합·플랫폼 조사 분담 (12/04) :milestone, obs13, 2026-12-04, 0d
+ DB 재설계 착수 (12/05) :milestone, obs14, 2026-12-05, 0d
+ MOCK 독립 검증 (12/08) :milestone, obs15, 2026-12-08, 0d
+ 신규 DB·기존 제품 검증 (12/08) :milestone, obs16, 2026-12-08, 0d
+ 인증·저장·AI 지원 시험 확인 (12/09) :milestone, obs17, 2026-12-09, 0d
+ 마지막 본 처리·기존 스키마 제약 검증 (12/09) :milestone, obs18, 2026-12-09, 0d
+ 선택형 추출 공급자 연결 검증 (12/09) :milestone, obs19, 2026-12-09, 0d
+ 로컬 시연 후보·최종 회귀 검증 (12/09) :milestone, obs20, 2026-12-09, 0d
+ 로컬 MOCK 시연 기준·범위 확정 및 작업 배정 (12/09) :milestone, obs21, 2026-12-09, 0d
+ section 휴강·목표·교육 마감
+ 휴강 (12/07–12/08) :m0, 2026-12-07, 2d
+ 기획서·WBS 마감 (11/13) :milestone, m1, 2026-11-13, 0d
+ API·DB 설계서 마감 (11/20) :milestone, m2, 2026-11-20, 0d
+ 상태 전이 설계서 마감 (11/27) :milestone, m3, 2026-11-27, 0d
+ 자기 성찰 결과서 마감 (12/04) :milestone, m4, 2026-12-04, 0d
+ 중간 발표 (12/10) :milestone, m5, 2026-12-10, 0d
+ 협업 아키텍처 마감 (12/11) :milestone, m6, 2026-12-11, 0d
+ 보안·Auto-Healing 마감 (12/18) :milestone, m7, 2026-12-18, 0d
+ 7개 플랫폼 MVP 내부 목표 (01/04) :milestone, m8, 2027-01-04, 0d
+ 웹·통합시험·배포 마감 (01/05) :milestone, m9, 2027-01-05, 0d
+ 최종 발표·코드·영상 마감 (01/06) :milestone, m10, 2027-01-06, 0d
 ```
 
-마름모는 확인된 착수/결과 시점과 마감이며 과거 작업 기간 자체가 아니다. 아래 막대는 달력일 기준 예정 기간이다. 담당·공수는 계획안이고, 같은 날짜의 인계는 선행 종료 뒤 작업한다는 조건이다. 12/7–8 휴강은 실제 개발 실적과 구별한다.
-
-```mermaid
-gantt
- title 중간 발표·교육 문서·공통 계약 (12/9–12/22)
- dateFormat YYYY-MM-DD
- axisFormat %m/%d
- todayMarker off
- section 중간 제출
- D01 6종 문서 의미·계약 검증 마무리 (12/09) :d01, 2026-12-09, 1d
- D02 6종 검토·PDF 및 링크 확인 (12/09) :d02, 2026-12-09, 1d
- D03 6종 제출·상태 재확인 (12/09) :d03, 2026-12-09, 1d
- D04 중간 발표자료·시연 시나리오 최종 점검 (12/09) :d04, 2026-12-09, 1d
- D05 중간 발표 MOCK 리허설 (12/09–12/10) :d05, 2026-12-09, 2d
- D06 중간 발표·피드백 기록 (12/10) :d06, 2026-12-10, 1d
- section 교육 문서
- D07 협업 설계 보완·검토 (12/10–12/11) :d07, 2026-12-10, 2d
- D08 협업 설계 제출 (12/11) :d08, 2026-12-11, 1d
- D09 보안 가드레일 문서 검토 (12/17–12/18) :d09, 2026-12-17, 2d
- D10 Auto-Healing 시험 결과 정리 (12/18) :d10, 2026-12-18, 1d
- D11 보안·복구 결과 검토·제출 (12/18) :d11, 2026-12-18, 1d
- section 공통 계약·시제품
- S01 DB 이관·API 전환 범위와 차이 검토 (12/10) :s01, 2026-12-10, 1d
- S02 공통 준비·결과 및 API 전환 계약 (12/11–12/12) :s02, 2026-12-11, 2d
- S03 준비 공급자 연결 결과 재확인(R2) (12/10–12/11) :s03, 2026-12-10, 2d
- S04 독립 요청·승인·수락 및 API 연결 (12/12–12/14) :s04, 2026-12-12, 3d
- S05 수행권·불명 효과·API 호환 시험 (12/15–12/16) :s05, 2026-12-15, 2d
- S06A 인증 보존 시험환경·격리 인터페이스 준비 (12/14–12/15) :s06a, 2026-12-14, 2d
- S06 인증 보존·새 문맥 복원 통합(R4) (12/16–12/17) :s06, 2026-12-16, 2d
- S07 주소·자료 승인 및 대표 흐름(R5) (12/18–12/20) :s07, 2026-12-18, 3d
- S08 보안·장애 안전 종료 시험 (12/18) :s08, 2026-12-18, 1d
- S09 DB 이관·API 통합 및 확장 검증 (12/21–12/22) :s09, 2026-12-21, 2d
- S10 공통 데이터 필드·권한 검증 (12/13–12/15) :s10, 2026-12-13, 3d
- S11 목표 4테이블 이관 후보 구현·검증 (12/19–12/20) :s11, 2026-12-19, 2d
-```
-
-```mermaid
-gantt
- title 7개 플랫폼·화면·통합·최종 제출 (12/9–1/6)
- dateFormat YYYY-MM-DD
- axisFormat %m/%d
- todayMarker off
- section 플랫폼 지원
- P01 크몽·숨고 실제 업무 근거 대조 (12/09–12/11) :p01, 2026-12-09, 3d
- P02 탈잉·프람피 업무 근거 대조 (12/12–12/13) :p02, 2026-12-12, 2d
- P03 뮬·힙합플레이야·힙합LE 근거 대조 (12/13–12/14) :p03, 2026-12-13, 2d
- P04 7개 지원 계약 확정 후보 검토 (12/15) :p04, 2026-12-15, 1d
- P05 크몽 등록·수정/삭제·조회 MOCK 계약 (12/23–12/24) :p05, 2026-12-23, 2d
- P06 숨고 등록·관리 MOCK 계약 (12/19–12/21) :p06, 2026-12-19, 3d
- P07 탈잉 등록·관리 MOCK 계약 (12/22–12/24) :p07, 2026-12-22, 3d
- P08 프람피 등록·관리 MOCK 계약 (12/23–12/25) :p08, 2026-12-23, 3d
- P09 뮬 등록·관리 MOCK 계약 (12/25–12/27) :p09, 2026-12-25, 3d
- P10 힙합플레이야 등록·관리 MOCK 계약 (12/25–12/27) :p10, 2026-12-25, 3d
- P11 힙합LE 등록·관리 MOCK 계약 (12/26–12/28) :p11, 2026-12-26, 3d
- section 사용자 화면
- U01 선택·준비·보완 화면 (12/10–12/12) :u01, 2026-12-10, 3d
- U02 인증·보존 동의·정확 승인 화면 (12/14–12/16) :u02, 2026-12-14, 3d
- U03 결과·오류·지원 한계 화면 (12/17–12/19) :u03, 2026-12-17, 3d
- U04 대표 크몽 흐름 UI 연결 (12/21–12/23) :u04, 2026-12-21, 3d
- U05 7개 프로필 선택·입력 연결 (12/24–12/26) :u05, 2026-12-24, 3d
- U06 7개 결과·오류 UI 통합 시험 (12/28–12/30) :u06, 2026-12-28, 3d
- section 통합·배포
- T01 통합 수용 시나리오/기준 고정 (12/16–12/17) :t01, 2026-12-16, 2d
- T02 부분 통합 및 크몽·숨고 시험 (12/23–12/24) :t02, 2026-12-23, 2d
- T03 환경 격리·배포 준비 (12/28–12/30) :t03, 2026-12-28, 3d
- T04 7개 플랫폼 통합·결함 정리 (12/29–12/31) :t04, 2026-12-29, 3d
- T05 배포 백엔드 검증·회귀 시험 (12/30–12/31) :t05, 2026-12-30, 2d
- T05A 배포 화면·사용자 경로 독립 확인 (12/31) :t05a, 2026-12-31, 1d
- T06 독립 검증·재현·결과 판정 (01/01–01/02) :t06, 2027-01-01, 2d
- T07 결함 보완·재시험 버퍼 (01/03–01/04) :t07, 2027-01-03, 2d
- T08 MVP 범위 수용 여부 판정 (01/04) :t08, 2027-01-04, 1d
- section 최종 제출
- Z01 통합 시험·배포 문서 초안 (01/01–01/02) :z01, 2027-01-01, 2d
- Z02 웹 URL·통합 결과·배포 문서 검토 (01/03–01/04) :z02, 2027-01-03, 2d
- Z03 웹 URL·통합 결과·배포 문서 제출 (01/05) :z03, 2027-01-05, 1d
- Z04 최종 발표·영상·소스 정리 (01/02–01/04) :z04, 2027-01-02, 3d
- Z05 최종 시연 리허설·소스/영상 검토 (01/05) :z05, 2027-01-05, 1d
- Z06 최종 발표·소스·영상 제출 (01/06) :z06, 2027-01-06, 1d
-```
+마름모는 확인 기록의 날짜 또는 마감이다. 작업 기간, 실제 공수 또는 완료를 뜻하지 않는다. 앞선 검토 기록에서 취합한 과거 시점 중 개별 원본 날짜를 아직 대조하지 않은 것은 2절에 표시한다. 아래 3절의 현재 TASK에는 확정 시작/종료일 또는 공수가 없으므로 임의 막대를 그리지 않는다.
 
 ## 2. 수행 실적
 
-| ID | 확인 작업 | 확인일 | 참여 | 확인 결과 |
+| 확인 시점 | 작업/관측 | 담당 기록 | 관측 내용 | 근거 |
 | --- | --- | --- | --- | --- |
-| A01 | 킥오프·역할 논의 | 11/10 | R01·팀 | 후보·역할·조사 방향 |
-| A02 | 초기 기획·WBS | 11/12 | R01 | 초기 WBS 작성 |
-| A03 | 기획 재검토·주제 탐색 | 11/18 | R01·팀 | 기존 개발 보류, 신규 주제 탐색 |
-| A04 | 레슨 등록 후보 멘토링 | 11/21 | R01·팀 | 레슨 등록 지원 후보 검토 |
-| A05 | 레슨 등록 주제 선정 | 11/22 | R01·팀 | 개인 음악 레슨 강사 대상 |
-| A06 | 사용자·시장·권한 조사 착수 | 11/23 | R01·팀 | 문제·기능·시장·기술 조사 |
-| A07 | 크몽·숨고 독립 모의 구현 착수 | 11/24 | R03·R04·R05 | 플랫폼별 기술 검증 |
-| A08 | 모델 비교·멘토링 | 11/25 | R02·팀 | 정보 추출 실험, 7개 플랫폼 설계 논의 |
-| A09 | 7개 플랫폼·사용자 행동 조사 착수 | 11/26 | R02·R04·R05 | 전체 사용자 행동·7개 플랫폼 조사 |
-| A10 | 통합 상세 설계 착수 | 11/30 | R01·팀 | API·데이터·UI·외부 실행 설계 |
-| A11 | 공통 설계·개발환경 정리 | 12/02 | R01·팀 | 공통 API·DB·입출력·PG 환경 기준 |
-| A12 | 제출물 5종·합성 보정 시험 | 12/03 | R01·R02 | 기획/WBS/API/DB/상태전이 제출·보정 CI |
-| A13 | 크몽 통합·플랫폼 조사 분담 | 12/04 | R03·R05 | 통합 위임 및 7개 외부 계약 조사 |
-| A14 | DB 재설계 착수 | 12/05 | R01 | 4개 관리 단위 중심 재검토 |
-| A15 | MOCK 독립 검증 | 12/08 | R01·팀 | 모의 접수·관측, 승인 상세값 등 결함 확인 |
-| A16 | 신규 DB·기존 제품 검증 | 12/08 | R01 | DB28 기본 14건·기존 PG 366건·브라우저 2건 |
-| A17 | 인증·저장·AI 지원 시험 확인 | 12/09 | R01 | 합성 인증 재시작 복원·저장 3건·AI 로컬 대역 |
-| A18 | 마지막 본 처리·기존 스키마 제약 검증 | 12/09 | R01 | 마지막 DRAFT 보존/만료, 기존 PG14 367/367, migration 5건과 선택 모듈 회귀 |
-| A19 | 선택형 추출 공급자 연결 검증 | 12/09 | R01 | 로컬 공급자 설정·배포 24/24·추출기 6/6·루프백 HTTP 통과 |
-| A20 | 중간 제출 대상 6종 본문 보완 | 12/09 | R01 | 문서 보완 후보 및 24개 교차 검사; 최종 검수/제출 별도 |
-| A21 | 로컬 시연 후보·최종 회귀 검증 | 12/09 | R01 | 독립 요청·승인·실행, 보존 인증, 주소·자료 승인, 모의 브라우저 및 확장 검증; 기존 PG14 회귀 20개 모듈·374/374 |
+| 2026-11-10 | 킥오프·역할 논의 | R01·팀 | 후보·역할·조사 방향 | [이전 관측 정리](https://github.com/ik-e/chaja-you/blob/dd2015764d838ace45095754f37a308c1c1bcb7a/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/midterm-wbs-detail-evidence-20261209.json) |
+| 2026-11-12 | 초기 기획·WBS | R01 | 초기 WBS 작성 | [이전 관측 정리](https://github.com/ik-e/chaja-you/blob/dd2015764d838ace45095754f37a308c1c1bcb7a/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/midterm-wbs-detail-evidence-20261209.json) |
+| 2026-11-18 | 기획 재검토·주제 탐색 | R01·팀 | 기존 개발 보류, 신규 주제 탐색 | [이전 관측 정리](https://github.com/ik-e/chaja-you/blob/dd2015764d838ace45095754f37a308c1c1bcb7a/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/midterm-wbs-detail-evidence-20261209.json) |
+| 2026-11-21 | 레슨 등록 후보 멘토링 | R01·팀 | 레슨 등록 지원 후보 검토 | [이전 관측 정리](https://github.com/ik-e/chaja-you/blob/dd2015764d838ace45095754f37a308c1c1bcb7a/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/midterm-wbs-detail-evidence-20261209.json) |
+| 2026-11-22 | 레슨 등록 주제 선정 | R01·팀 | 개인 음악 레슨 강사 대상 | [이전 관측 정리](https://github.com/ik-e/chaja-you/blob/dd2015764d838ace45095754f37a308c1c1bcb7a/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/midterm-wbs-detail-evidence-20261209.json) |
+| 2026-11-23 | 사용자·시장·권한 조사 착수 | R01·팀 | 문제·기능·시장·기술 조사 | [이전 관측 정리](https://github.com/ik-e/chaja-you/blob/dd2015764d838ace45095754f37a308c1c1bcb7a/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/midterm-wbs-detail-evidence-20261209.json) |
+| 2026-11-24 | 크몽·숨고 독립 모의 구현 착수 | R03·R04·R05 | 플랫폼별 기술 검증 | [이전 관측 정리](https://github.com/ik-e/chaja-you/blob/dd2015764d838ace45095754f37a308c1c1bcb7a/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/midterm-wbs-detail-evidence-20261209.json) |
+| 2026-11-25 | 모델 비교·멘토링 | R02·팀 | 정보 추출 실험, 7개 플랫폼 설계 논의 | [이전 관측 정리](https://github.com/ik-e/chaja-you/blob/dd2015764d838ace45095754f37a308c1c1bcb7a/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/midterm-wbs-detail-evidence-20261209.json) |
+| 2026-11-26 | 7개 플랫폼·사용자 행동 조사 착수 | R02·R04·R05 | 전체 사용자 행동·7개 플랫폼 조사 | [이전 관측 정리](https://github.com/ik-e/chaja-you/blob/dd2015764d838ace45095754f37a308c1c1bcb7a/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/midterm-wbs-detail-evidence-20261209.json) |
+| 2026-11-30 | 통합 상세 설계 착수 | R01·팀 | API·데이터·UI·외부 실행 설계 | [이전 관측 정리](https://github.com/ik-e/chaja-you/blob/dd2015764d838ace45095754f37a308c1c1bcb7a/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/midterm-wbs-detail-evidence-20261209.json) |
+| 2026-12-02 | 공통 설계·개발환경 정리 | R01·팀 | 공통 API·DB·입출력·PG 환경 기준 | [이전 관측 정리](https://github.com/ik-e/chaja-you/blob/dd2015764d838ace45095754f37a308c1c1bcb7a/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/midterm-wbs-detail-evidence-20261209.json) |
+| 2026-12-03 | 제출물 5종·합성 보정 시험 | R01·R02 | 기획/WBS/API/DB/상태전이 제출·보정 CI | [제출·당시 관측](https://github.com/ik-e/chaja-you/blob/5040fb435d39d23590bfb9dc4cc364db52100383/docs/artifacts/state/current.json) |
+| 2026-12-04 | 크몽 통합·플랫폼 조사 분담 | R03·R05 | 통합 위임 및 7개 외부 계약 조사 | [분담 기록](https://github.com/ik-e/chaja-you/blob/5040fb435d39d23590bfb9dc4cc364db52100383/docs/artifacts/tasks/TASK-063.json) |
+| 2026-12-05 | DB 재설계 착수 | R01 | 4개 관리 단위 중심 재검토 | [이전 관측 정리](https://github.com/ik-e/chaja-you/blob/dd2015764d838ace45095754f37a308c1c1bcb7a/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/midterm-wbs-detail-evidence-20261209.json) |
+| 2026-12-08 | MOCK 독립 검증 | R01·팀 | 모의 접수·관측, 승인 상세값 등 결함 확인 | [이전 관측 정리](https://github.com/ik-e/chaja-you/blob/dd2015764d838ace45095754f37a308c1c1bcb7a/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/midterm-wbs-detail-evidence-20261209.json) |
+| 2026-12-08 | 신규 DB·기존 제품 검증 | R01 | DB28 기본 14건·기존 PG 366건·브라우저 2건 | [시험 기록](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/evidence/R01-REDESIGN-IMPLEMENTATION-20261208-01.json) |
+| 2026-12-09 | 인증·저장·AI 지원 시험 확인 | R01 | 합성 인증 재시작 복원·저장 3건·AI 로컬 대역 | [시험 기록](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/evidence/R01-REDESIGN-IMPLEMENTATION-20261208-01.json) |
+| 2026-12-09 | 마지막 본 처리·기존 스키마 제약 검증 | R01 | 마지막 DRAFT 보존/만료, 기존 PG14 367/367, migration 5건과 선택 모듈 회귀 | [시험 기록](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/evidence/R01-REDESIGN-IMPLEMENTATION-20261208-01.json) |
+| 2026-12-09 | 선택형 추출 공급자 연결 검증 | R01 | 로컬 공급자 설정·배포 24/24·추출기 6/6·루프백 HTTP 통과 | [시험 기록](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/evidence/R01-REDESIGN-IMPLEMENTATION-20261208-01.json) |
+| 2026-12-09 | 로컬 시연 후보·최종 회귀 검증 | R01 | 독립 요청·승인·실행, 보존 인증, 주소·자료 승인, 모의 브라우저 및 확장 검증; 기존 PG14 회귀 20개 모듈·374/374 | [시험 기록](https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/evidence/R01-REDESIGN-IMPLEMENTATION-20261208-01.json) |
+| 2026-12-09 | 로컬 MOCK 시연 기준·범위 확정 및 작업 배정 | R01 | 완료 | [TASK-066](https://github.com/ik-e/chaja-you/blob/5040fb435d39d23590bfb9dc4cc364db52100383/docs/artifacts/tasks/TASK-066.json) |
 
-12/9 기준 기존 제품 기반의 로컬 시연 후보가 준비되었다. 독립 준비/승인/실행 연결과 보존 인증 통합, 주소·자료 승인 및 대표 모의 브라우저 시험을 확인했다. 목표 4테이블 전체 이관·신규 공개 API 전환·7개 플랫폼 수용·실제 외부 실행은 미완료다. 아래 S03–S09의 예정 기간은 기존 후보의 팀 통합·재검증 및 남은 목표 계약 연결을 위한 계획으로, 완료된 로컬 시제품을 다시 처음부터 구현한다는 뜻이 아니다.
+이전 관측 정리의 A01–A14 등은 개별 시점의 최초 원본/정확 기간 재확인이 필요한 이력이다. A20은 제출 문서 편집 작업이므로 제품 실적으로 계산하지 않는다. 12/9의 374건 회귀는 d609c006 후보에서 확인한 기존 PostgreSQL 시험이지 목표 4테이블 이관·7개 플랫폼 수용 또는 현재 05592441의 전수 재검증이 아니다.
 
-## 3. 잔여 작업
+## 3. 현재 작업과 이전 미완료 작업
 
-각 항목은 1–3일 단위 작업이며 담당·검토자와 예상 인일은 역할에 따른 배정안이다. 로컬 검증 실적을 반영하고 실제 이관·전환과 배포 확인 작업을 보완했다. 날짜·담당·공수는 계획안이며 팀 가용 시간과 S01 범위 산정 후 확정한다. 팀원 가용 시간과 공식 배정은 별도 확인이 필요하다. R02 부재 기간(12/6–22)에는 새 작업을 배정하지 않는다. 사용자 승인과 교육 제출 기준을 충족한 결과물만 제출하며 미충족 결과는 완료로 처리하지 않는다.
+현재 운영 정본은 [PHASE-20261209-01](https://github.com/ik-e/chaja-you/blob/5040fb435d39d23590bfb9dc4cc364db52100383/docs/human/phase-intents/PHASE-20261209-01.md)이다. 재설계 확장·실제 외부 접속/효과·운영 배포는 시연 준비 범위 밖이다. 이전 단계 의무는 취소하지 않고 비활성으로 보존한다.
 
-### 중간 제출
+### 현재 시연 준비
 
-| ID | 작업 | 기간 | 담당 / 검토 | 예상 인일 | 선행 | 완료 기준 |
-| --- | --- | --- | --- | ---: | --- | --- |
-| D01 | 6종 문서 의미·계약 검증 마무리 | 12/09–12/09 | R01 / R03 | 0.25 | A20 | 최종 원고·검증 결과; 실제 작성 실적 A20 |
-| D02 | 6종 검토·PDF 및 링크 확인 | 12/09–12/09 | R01 / R04 | 0.25 | D01 | 검토 가능한 PDF·수정 승인 |
-| D03 | 6종 제출·상태 재확인 | 12/09–12/09 | R01 / R04 | 0.25 | D02 | 승인 후 6종 최신본·대시보드 |
-| D04 | 중간 발표자료·시연 시나리오 최종 점검 | 12/09–12/09 | R01 / R04 | 0.5 | A15 | 별도 발표 자료 검토·시연 순서 |
-| D05 | 중간 발표 MOCK 리허설 | 12/09–12/10 | R03 / R01 | 0.5 | D04 | 실행·실패 대비 영상/증거 |
-| D06 | 중간 발표·피드백 기록 | 12/10–12/10 | R01 / R04 | 0.5 | D03, D05 | 발표 및 멘토 피드백 |
+| TASK | 작업 | 담당 | 상태 | 기한 | 선행 | 갱신일 | 적용 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| [TASK-066](https://github.com/ik-e/chaja-you/blob/5040fb435d39d23590bfb9dc4cc364db52100383/docs/artifacts/tasks/TASK-066.json) | 로컬 MOCK 시연 기준·범위 확정 및 작업 배정 | R01 | 완료 | 미확정 | 없음 | 2026-12-09 | 시연 기준 완료 |
+| [TASK-067](https://github.com/ik-e/chaja-you/blob/5040fb435d39d23590bfb9dc4cc364db52100383/docs/artifacts/tasks/TASK-067.json) | 시연 UI의 백엔드 상태·단계 안내·버튼 정합성 | R04 | 할 일 | 미확정 | TASK-066 | 2026-12-09 | 활성 |
+| [TASK-068](https://github.com/ik-e/chaja-you/blob/5040fb435d39d23590bfb9dc4cc364db52100383/docs/artifacts/tasks/TASK-068.json) | 시연 편집본·최신본 및 결과의 API 상태 정합성 | R03 | 할 일 | 미확정 | TASK-066 | 2026-12-09 | 활성 |
+| [TASK-069](https://github.com/ik-e/chaja-you/blob/5040fb435d39d23590bfb9dc4cc364db52100383/docs/artifacts/tasks/TASK-069.json) | 합성 인증 보존·재사용 경계와 새 문맥 Runtime 제약 독립 확인 | R05 | 할 일 | 미확정 | TASK-066 | 2026-12-09 | 활성 |
+| [TASK-070](https://github.com/ik-e/chaja-you/blob/5040fb435d39d23590bfb9dc4cc364db52100383/docs/artifacts/tasks/TASK-070.json) | 로컬 MOCK 발표 시나리오 통합 실행 및 시연 준비 판정 | R01 | 할 일 | 미확정 | TASK-067, TASK-068, TASK-069 | 2026-12-09 | 활성 |
 
-### 교육 문서
+R04·R03·R05는 각 TASK-066 기준에 종속되어 독립 진행 가능하다. 공유 인터페이스 변경은 영향 담당자와 조정하고, 통합 검증 TASK-070은 067–069 결과 후 실행한다. 현재 등록 상태가 할 일이라고 해서 실제 착수 여부를 추정하지 않는다.
 
-| ID | 작업 | 기간 | 담당 / 검토 | 예상 인일 | 선행 | 완료 기준 |
-| --- | --- | --- | --- | ---: | --- | --- |
-| D07 | 협업 설계 보완·검토 | 12/10–12/11 | R01 / R03 | 0.5 | D06 | 미채택 대안·평가 조건 설계서 |
-| D08 | 협업 설계 제출 | 12/11–12/11 | R01 / R04 | 0.25 | D07 | 검토 승인·접근 확인 |
-| D09 | 보안 가드레일 문서 검토 | 12/17–12/18 | R01 / R05 | 0.5 | S06 | 보안 설계/실제 시험 분리 |
-| D10 | Auto-Healing 시험 결과 정리 | 12/18–12/18 | R01 / R03 | 0.5 | S08 | 자동 복구/안전 종료 구별 |
-| D11 | 보안·복구 결과 검토·제출 | 12/18–12/18 | R01 / R04 | 0.25 | D09, D10 | 승인 후 2종 제출 |
+```mermaid
+flowchart TD
+ T66["TASK-066 R01 · 기준 확정 완료"] --> T67["TASK-067 R04 · UI"]
+ T66 --> T68["TASK-068 R03 · API·상태"]
+ T66 --> T69["TASK-069 R05 · 인증·Runtime"]
+ T67 --> T70["TASK-070 R01 · 통합 시연 검증"]
+ T68 --> T70
+ T69 --> T70
+```
 
-### 공통 계약·시제품
+| TASK | 원본 완료 기준 |
+| --- | --- |
+| TASK-066 | 사용자가 제시한 순서와 인증 미동의 시 폐기 정책이 HRESP 원문 및 Phase Intent에 반영되어 있다. |
+| TASK-066 | 각 담당 TASK에 단일 owner, 완료 조건, 검증 질문, 선행 의존성과 MOCK 한계가 있다. |
+| TASK-066 | CURRENT는 새 시연 Phase와 활성 TASK를 가리키며 이전 미완료 설계 업무의 정산·취소를 주장하지 않는다. |
+| TASK-066 | 프로젝션 및 문서 참조 검사가 통과한다. |
+| TASK-067 | 가이드·진행 단계·현재 패널·버튼이 동일한 백엔드 상태와 가능한 다음 동작을 설명한다. |
+| TASK-067 | 임시저장은 편집본 저장만 의미하고, 편집본 불러오기 및 최신본 확정과 구별된다. |
+| TASK-067 | 미확인/오류 응답을 완료 또는 성공으로 보여 주지 않는다. |
+| TASK-067 | 인증 저장 동의는 사용자 선택과 보존 결과를 보여 주되 비밀값은 표시하지 않는다. |
+| TASK-067 | 접수된 레슨 수정 후 새 등록 준비라는 현재 MOCK 의미를 사용자가 오해하지 않도록 표시한다. |
+| TASK-068 | 임시저장 요청은 편집본만 갱신하고 최신본 확정 요청은 그 편집본을 최신본으로 만든다. |
+| TASK-068 | 재진입 후 불러온 내용이 서버 편집본과 일치한다. |
+| TASK-068 | 최신본 확정은 성공 응답 및 서버 재조회로 확인한 경우에만 UI에 확정 표시된다. |
+| TASK-068 | 오류·충돌·네트워크 미확인 상태가 성공으로 표시되지 않는다. |
+| TASK-068 | 요청/응답 근거가 R04 UI 작업 및 R01 통합 검증에 제공된다. |
+| TASK-069 | 동의하지 않은 상태는 보존되지 않으며 재진입/새 작업에서 인증 확인이 다시 필요하다. |
+| TASK-069 | 동의한 상태의 보존 확인이 서버/저장소 응답으로 확인되고 민감값은 노출되지 않는다. |
+| TASK-069 | 새 작업·새 브라우저 문맥에서 실제 인증 상태를 복원하고 로그인을 생략하는 것이 관찰된다. |
+| TASK-069 | 보존 API의 성공만 있고 실제 새 문맥 재사용이 확인되지 않으면 통과 처리하지 않고 GAP을 보고한다. |
+| TASK-069 | 자동화 패널에서 실행 중 실제 프레임이 보이고 완료 후 상태가 오해 없이 표현된다. |
+| TASK-070 | 시나리오를 고정된 local MOCK 실행환경에서 처음부터 끝까지 수행하고 명령·후보 SHA·실행 날짜를 기록한다. |
+| TASK-070 | 편집본 복원, 임시/최신 저장 구분, 인증 무동의 폐기, 인증 동의 후 새 문맥 재사용, automation observer, 결과 정확성을 각기 판정한다. |
+| TASK-070 | API/화면/observer 결과 차이와 발표 중 혼동 가능성이 없거나, 남은 항목을 명시해 시연 가능 여부를 제한한다. |
+| TASK-070 | 실제 외부 플랫폼 효과가 없고 민감 인증정보가 증거에 포함되지 않는다. |
+| TASK-070 | 증거가 없거나 모순된 항목은 합격 대신 미확인/GAP으로 보고한다. |
 
-| ID | 작업 | 기간 | 담당 / 검토 | 예상 인일 | 선행 | 완료 기준 |
-| --- | --- | --- | --- | ---: | --- | --- |
-| S01 | DB 이관·API 전환 범위와 차이 검토 | 12/10–12/10 | R01 / R03 | 0.25 | A18 | 기존 데이터/기록·목표 4테이블 차이, 이관·복구·v1 호환 범위 및 공수 재산정 |
-| S02 | 공통 준비·결과 및 API 전환 계약 | 12/11–12/12 | R01 / R05 | 1.25 | S01, D06 | 7개 타입, 응답 유실 조회, 승인/관측 및 v1 유지·필요 전환 계약 |
-| S03 | 준비 공급자 연결 결과 재확인(R2) | 12/10–12/11 | R03 / R01 | 0.5 | A19 | R2 완료 후보의 기존 계약·회귀 연결 확인 |
-| S04 | 독립 요청·승인·수락 및 API 연결 | 12/12–12/14 | R03 / R01 | 2.5 | S02, S03 | 정확 승인·수락·재조회, 필요한 신규 공개 계약 구현 및 기존 v1 호환 유지 |
-| S05 | 수행권·불명 효과·API 호환 시험 | 12/15–12/16 | R03 / R01 | 1.75 | S04 | 단일 수행, 응답 유실·불명 무재실행, 기존/전환 경로 정상·반례 시험 |
-| S06A | 인증 보존 시험환경·격리 인터페이스 준비 | 12/14–12/15 | R05 / R03 | 1 | A17 | 격리 합성 저장소·시험 준비; 제품 통합은 S06 |
-| S06 | 인증 보존·새 문맥 복원 통합(R4) | 12/16–12/17 | R05 / R03 | 1.5 | S05, S06A | R3 확인 후 별도 동의·격리·현재 권한 검증 |
-| S07 | 주소·자료 승인 및 대표 흐름(R5) | 12/18–12/20 | R03 / R04 | 2.5 | S05, S06, S08 | 크몽 주소/이미지·접수·관측 |
-| S08 | 보안·장애 안전 종료 시험 | 12/18–12/18 | R05 / R01 | 0.75 | S06, S05 | 철회·실패·불명·비밀 차단 증거 |
-| S09 | DB 이관·API 통합 및 확장 검증 | 12/21–12/22 | R03 / R01 | 1.5 | S07, S08, S11 | 이관 후보·API·UI·실행기 연결/기동, 회귀·보존·호환 시험; 미충족 범위 기록 |
-| S10 | 공통 데이터 필드·권한 검증 | 12/13–12/15 | R01 / R05 | 1.5 | S02 | 7개 프로필·저장/관측 매핑 및 지원표 |
-| S11 | 목표 4테이블 이관 후보 구현·검증 | 12/19–12/20 | R01 / R03 | 2 | S01, S02, S05, S10 | 데이터·참조 보존, 변환·검증·실패 원복/복원, PG14 후보; 운영 적용은 별도 |
 
-### 플랫폼 지원
+### 이전 미완료 의무 및 완료 기록
 
-| ID | 작업 | 기간 | 담당 / 검토 | 예상 인일 | 선행 | 완료 기준 |
-| --- | --- | --- | --- | ---: | --- | --- |
-| P01 | 크몽·숨고 실제 업무 근거 대조 | 12/09–12/11 | R05 / R01 | 2 | A13 | 필드·권한·업무별 지원/미확인 |
-| P02 | 탈잉·프람피 업무 근거 대조 | 12/12–12/13 | R05 / R01 | 1.75 | P01 | 필드·권한·업무별 지원/미확인 |
-| P03 | 뮬·힙합플레이야·힙합LE 근거 대조 | 12/13–12/14 | R04 / R05 | 1.25 | P01 | 게시·갱신·삭제·읽기 근거 |
-| P04 | 7개 지원 계약 확정 후보 검토 | 12/15–12/15 | R01 / R05 | 0.5 | P01, P02, P03, S10 | 실행 허용/초안·안내/미지원 구분 |
-| P05 | 크몽 등록·수정/삭제·조회 MOCK 계약 | 12/23–12/24 | R03 / R05 | 1.75 | S09, P04 | 업무별 지원 판정·실행/관측 |
-| P06 | 숨고 등록·관리 MOCK 계약 | 12/19–12/21 | R05 / R03 | 2.5 | P04, S06, S08 | 기존 어댑터 재사용·지원별 시험 |
-| P07 | 탈잉 등록·관리 MOCK 계약 | 12/22–12/24 | R05 / R03 | 2.5 | P06, P04, S09 | 지원별 입력·결과·실패 |
-| P08 | 프람피 등록·관리 MOCK 계약 | 12/23–12/25 | R02 / R05 | 2.5 | P04, S09 | 지원별 정보/삭제 미확인 차단 |
-| P09 | 뮬 등록·관리 MOCK 계약 | 12/25–12/27 | R03 / R05 | 2.5 | P05, P04 | 게시·수정/갱신·삭제·조회 |
-| P10 | 힙합플레이야 등록·관리 MOCK 계약 | 12/25–12/27 | R05 / R03 | 2.5 | P07, P04 | 게시·조회 및 미확인 업무 차단 |
-| P11 | 힙합LE 등록·관리 MOCK 계약 | 12/26–12/28 | R02 / R05 | 2.5 | P08, P04 | 게시·조회 및 미확인 업무 차단 |
+| TASK | 작업 | 담당 | 기록 상태 | 당시 기한 | 선행 | 갱신일 | 현재 적용 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| [TASK-058](https://github.com/ik-e/chaja-you/blob/5040fb435d39d23590bfb9dc4cc364db52100383/docs/artifacts/tasks/TASK-058.json) | 공통 설계 기준·용어·상세 설계 통합 및 검증 | R01 | 진행 중 | 2026-12-04 | 없음 | 2026-12-04 | 이전 단계 비활성 |
+| [TASK-059](https://github.com/ik-e/chaja-you/blob/5040fb435d39d23590bfb9dc4cc364db52100383/docs/artifacts/tasks/TASK-059.json) | 사용자 스토리 독립 도출 및 누락 검토 (R03) | R03 | 진행 중 | 2026-11-26 | 없음 | 2026-11-26 | 이전 단계 비활성 |
+| [TASK-060](https://github.com/ik-e/chaja-you/blob/5040fb435d39d23590bfb9dc4cc364db52100383/docs/artifacts/tasks/TASK-060.json) | 데이터·DB·정보 준비 상세 설계 | R02 | 할 일 | 2026-12-04 | 없음 | 2026-11-30 | 이전 단계 비활성 |
+| [TASK-061](https://github.com/ik-e/chaja-you/blob/5040fb435d39d23590bfb9dc4cc364db52100383/docs/artifacts/tasks/TASK-061.json) | 시스템 업무·상태·API 및 오류 대응 상세 설계 | R03 | 할 일 | 2026-12-04 | 없음 | 2026-12-04 | 이전 단계 비활성 |
+| [TASK-062](https://github.com/ik-e/chaja-you/blob/5040fb435d39d23590bfb9dc4cc364db52100383/docs/artifacts/tasks/TASK-062.json) | 사용자 스토리·사용자 흐름·UI 상세 설계 | R04 | 할 일 | 2026-12-04 | 없음 | 2026-11-30 | 이전 단계 비활성 |
+| [TASK-063](https://github.com/ik-e/chaja-you/blob/5040fb435d39d23590bfb9dc4cc364db52100383/docs/artifacts/tasks/TASK-063.json) | 외부 플랫폼 업무·실행·인증/보안 상세 설계 | R05 | 할 일 | 미확정 | 없음 | 2026-12-04 | 이전 단계 비활성 |
+| [TASK-065](https://github.com/ik-e/chaja-you/blob/5040fb435d39d23590bfb9dc4cc364db52100383/docs/artifacts/tasks/TASK-065.json) | 크몽 임시 통합 후보 독립 재현 및 검증 | R01 | 완료 | 미확정 | TASK-061 | 2026-12-04 | 완료 기록 |
 
-### 사용자 화면
+이전 상태값은 원본에 보존된 기록이다. 상태가 '진행 중' 또는 '할 일'인 이전 TASK는 현행 활성 작업으로 해석하지 않는다. 전체 비활성 목록: TASK-028, TASK-029, TASK-030, TASK-031, TASK-032, TASK-043, TASK-044, TASK-045, TASK-046, TASK-047, TASK-048, TASK-049, TASK-050, TASK-051, TASK-052, TASK-053, TASK-054, TASK-055, TASK-056, TASK-057, TASK-059, TASK-058, TASK-060, TASK-061, TASK-062, TASK-063. 기존 TASK의 담당·기한·상태를 수정하지 않았다. 개별 파일은 [운영 정본](https://github.com/ik-e/chaja-you/blob/5040fb435d39d23590bfb9dc4cc364db52100383/docs/artifacts/state/current.json) 참조.
 
-| ID | 작업 | 기간 | 담당 / 검토 | 예상 인일 | 선행 | 완료 기준 |
-| --- | --- | --- | --- | ---: | --- | --- |
-| U01 | 선택·준비·보완 화면 | 12/10–12/12 | R04 / R01 | 1.75 | D04, A11 | MOCK 다중 목표·질문 표시 |
-| U02 | 인증·보존 동의·정확 승인 화면 | 12/14–12/16 | R04 / R03 | 1.75 | U01, S02 | 인증/보존/승인 분리 |
-| U03 | 결과·오류·지원 한계 화면 | 12/17–12/19 | R04 / R03 | 2 | U02, S05, P04 | 목표별 결과·다음 행동 |
-| U04 | 대표 크몽 흐름 UI 연결 | 12/21–12/23 | R04 / R03 | 2.5 | U03, S07 | 승인값·접수값·관측값 일치 |
-| U05 | 7개 프로필 선택·입력 연결 | 12/24–12/26 | R04 / R05 | 2.5 | U04, P04 | 지원·필드·미지원 안내 |
-| U06 | 7개 결과·오류 UI 통합 시험 | 12/28–12/30 | R04 / R01 | 2.5 | U05, P05, P06, P07, P08, P09, P10, P11 | 7개 결과/미지원 표시·독립 관측 |
+### 전체 기간의 이전 계획
 
-### 통합·배포
+```mermaid
+gantt
+ title 이전 V0.8 계획 창 (당시 가안, 현행 배정 아님)
+ dateFormat YYYY-MM-DD
+ axisFormat %m/%d
+ todayMarker off
+ section 당시 미확정 계획
+ DLV-05 단일 에이전트 상태 전이 설계서 (11/26–11/27) :p0, 2026-11-26, 2d
+ 합성 provider로 HTTP/UI/저장/조회 접점 선행 통합 (11/26–11/30) :p1, 2026-11-26, 5d
+ PREP 인계 (11/30–12/04) :p2, 2026-11-30, 5d
+ DLV-06 자기 성찰 로직 테스트 결과서 (11/30–12/04) :p3, 2026-11-30, 5d
+ 동일 후보 22개 전체 제품 수용 시험 (12/04–12/08) :p4, 2026-12-04, 5d
+ 협업 아키텍처· 역할 분리·필요 시 AI 협업 후보 구현 (12/09–12/11) :p5, 2026-12-09, 3d
+ 보안 가드레일 및 Auto-Healing (12/14–12/18) :p6, 2026-12-14, 5d
+ 대화형 웹 앱 (12/21–12/24) :p7, 2026-12-21, 4d
+ 통합 테스트 및 배포 아키텍처 (12/28–12/31) :p8, 2026-12-28, 4d
+ 최종 발표·소스·시연영상 (12/31–01/04) :p9, 2026-12-31, 5d
+```
 
-| ID | 작업 | 기간 | 담당 / 검토 | 예상 인일 | 선행 | 완료 기준 |
-| --- | --- | --- | --- | ---: | --- | --- |
-| T01 | 통합 수용 시나리오/기준 고정 | 12/16–12/17 | R01 / R03 | 1.25 | P04, S04 | 28업무 지원/허용/정확성별 시험 |
-| T02 | 부분 통합 및 크몽·숨고 시험 | 12/23–12/24 | R01 / R03 | 1.75 | T01, S09, P06 | 기존 크몽·숨고 부분 경로/잔여 결함; P05 최종 결과는 T04에서 반영 |
-| T03 | 환경 격리·배포 준비 | 12/28–12/30 | R03 / R05 | 2.5 | P09, S09 | 설치/기동·비밀 설정·접근 |
-| T04 | 7개 플랫폼 통합·결함 정리 | 12/29–12/31 | R05 / R01 | 2.5 | P05, P06, P07, P08, P09, P10, P11, T02 | 28 업무별 수용/미지원/차단 근거; 통합 준비·독립 항목 점검은 U06과 병행 가능, 최종 통합 판정은 U06 완료 확인 후 |
-| T05 | 배포 백엔드 검증·회귀 시험 | 12/30–12/31 | R03 / R04 | 1 | T03, T02 | 배포환경·백엔드 부분 회귀; T04/U06 완료 후 T06 최종 재현 |
-| T05A | 배포 화면·사용자 경로 독립 확인 | 12/31–12/31 | R04 / R01 | 0.5 | T05, U06 | 화면 기동·인증·결과 표시 등 독립 스모크; 백엔드 판정과 구별 |
-| T06 | 독립 검증·재현·결과 판정 | 01/01–01/02 | R01 / R02 | 1.5 | T04, T05, T05A, U06 | 정확 후보·7개 범위 결과 |
-| T07 | 결함 보완·재시험 버퍼 | 01/03–01/04 | R03 / R01 | 1.5 | T06 | 수정 후보 재시험; 실패 공개 |
-| T08 | MVP 범위 수용 여부 판정 | 01/04–01/04 | R01 / R05 | 0.5 | T07 | 7개 목표의 합격/미도달·불명 구분 |
+| 기존 WBS ID | TASK | 작업 | 담당 | 기존 계획 창/목표 | 당시 공수(일) | 당시 기록 |
+| --- | --- | --- | --- | --- | --- | --- |
+| DES-055 | TASK-055 | 전체 사용자 스토리 및 7개 플랫폼 독립 조사 | R02 | 11/26 목표, 독립 결과·근거·미확인 | 미확정 | 26 stories/14 events/15 evidence; cross_links 0, A1~A5 inconclusive |
+| DES-056 | TASK-056 | 전체 사용자 스토리 및 7개 플랫폼 독립 조사 | R04 | 11/26 목표, 독립 결과·근거·미확인 | 미확정 | template_only |
+| DES-057 | TASK-057 | 전체 사용자 스토리 및 7개 플랫폼 독립 조사 | R05 | 11/26 목표, 독립 결과·근거·미확인 | 미확정 | template_only |
+| DES-058 | TASK-058 | 스토리/7개 비교 및 범위→논리 DB/ERD | R01 | 11/26 목표(근거 부족 시 미확정 구분), A1~D4 설계 입력 반영 | 미확정 | 통합 DB 원본 미작성 |
+| PG-PLAN | 별도 TASK 미기재 | PostgreSQL 물리 스키마·migration·환경·검증/공수 영향 검토 | R01 | 11/27 검토 후보, 재개 및 일정 별도 결정 | 미확정 | 당시 가안 |
+| API-NEXT | 별도 TASK 미기재 | 확정 DB/스토리 기반 API·인증·timeout·상태 계약 입력 및 후속 설계 | R01 | 설계 이후, 일자/공수 미확정 | 미확정 | 당시 가안 |
+| RESUME-PLAN | 별도 TASK 미기재 | 048~054 재개·의존성·실제 PostgreSQL 전환 및 전체 gate 재기준화 판단 | R01 | 11/27 일정 재검토 후보, 구현은 승인 후 | 미확정 | 당시 가안 |
+| C01 | TASK-048 | PD, lock, interfaces, common tests/baseline | R01 | R01 exact combination CI 30/37, product preflight; actual conformance, full gate registration and acceptance remain | 미확정 | historical_or_review_candidate_not_active |
+| P01 | TASK-049 | Preparation/actual model | R02 | PR49/50 main; PR51/52 draft actual experiment report, quality/expense design and R03 H5/timeout/12/4 handoff pending | 미확정 | historical_or_review_candidate_not_active |
+| A01 | TASK-050 | App/API/STORE/RESULT | R03 | R03 actual composition plan: WS owner, stable slot, approved asset/lease, STORE/permit/fence; 191 CI, earlier 3 MD | 11 | historical_or_review_candidate_not_active |
+| U01 | TASK-051 | UI and viewer | R04 | R04 366cea92 partial UI improvement 9 CI; actual H1~H9/Viewer module and fail-closed state; residual unknown | 미확정 | historical_or_review_candidate_not_active |
+| S01 | TASK-052 | Soomgo adapter | R04 | initial 3 MD; adapter/STORE bridge 6 CI, actual independent persisted state/unknown/BoundGateway correction; residual unknown | 미확정 | historical_or_review_candidate_not_active |
+| R00 | TASK-053 | Both PLAN and interfaces; runtime contract priority | R05 | PLAN/initial boundary reported; detailed D01~04 conformance remains | 0.5 | historical_or_review_candidate_not_active |
+| K01 | TASK-054 | Kmong independent mock/adapter | R05 | actual Runtime/adapter/CO combined 37/37 independent CI; actual R03 owner/slot/approved asset and D01~03 pending | 2.5 | historical_or_review_candidate_not_active |
+| R01 | TASK-053 | Runtime fake STORE and mock browser | R05 | latest Chromium/Viewer/Runtime 30/30 independent combination CI; actual App/WS integration and safety boundary pending | 3 | historical_or_review_candidate_not_active |
+| R02 | TASK-053 | STORE connection and integration | R05 | earlier R05 combined remaining 3~3.5 days; latest 30/37 reproduced, revised estimate and actual composition pending; dates unconfirmed | 1 | historical_or_review_candidate_not_active |
+| I01 | TASK-048 | Progressive kmong integration | R01 | R03 actual App composition; first vertical supporting combined Runtime/adapter/CO 37/37; actual I2/UI/slot/asset boundaries pending; 12/4 candidate | 미확정 | historical_or_review_candidate_not_active |
+| I02 | TASK-048 | Soomgo integration, regression and mock gate | R01 | 12/8 target at risk; gate remains all 22 required tests, partial demo only if incomplete | 미확정 | historical_or_review_candidate_not_active |
+| DOC-05 | 별도 TASK 미기재 | DLV-05 단일 에이전트 상태 전이 설계서 | R01 | 2026-11-26 – 2026-11-27 | 미확정 | historical_or_review_candidate_not_active |
+| I-STUB | 별도 TASK 미기재 | 합성 provider로 HTTP/UI/저장/조회 접점 선행 통합 | R03 | 2026-11-26 – 2026-11-30 | 미확정 | historical_or_review_candidate_not_active |
+| P-HAND | 별도 TASK 미기재 | PREP 인계 | R02 | 2026-11-30 – 2026-12-04 | 미확정 | historical_or_review_candidate_not_active |
+| DOC-06 | 별도 TASK 미기재 | DLV-06 자기 성찰 로직 테스트 결과서 | R01 | 2026-11-30 – 2026-12-04 | 미확정 | historical_or_review_candidate_not_active |
+| GATE-ALL | 별도 TASK 미기재 | 동일 후보 22개 전체 제품 수용 시험 | R01 | 2026-12-04 – 2026-12-08 | 미확정 | historical_or_review_candidate_not_active |
+| DOC-07 | 별도 TASK 미기재 | 협업 아키텍처: 역할 분리·필요 시 AI 협업 후보 구현 | R01 | 2026-12-09 – 2026-12-11 | 미확정 | historical_or_review_candidate_not_active |
+| DOC-08-09 | 별도 TASK 미기재 | 보안 가드레일 및 Auto-Healing | R01 | 2026-12-14 – 2026-12-18 | 미확정 | historical_or_review_candidate_not_active |
+| DOC-10 | 별도 TASK 미기재 | 대화형 웹 앱 | R04 | 2026-12-21 – 2026-12-24 | 미확정 | historical_or_review_candidate_not_active |
+| DOC-11-12 | 별도 TASK 미기재 | 통합 테스트 및 배포 아키텍처 | R01 | 2026-12-28 – 2026-12-31 | 미확정 | historical_or_review_candidate_not_active |
+| FINAL | 별도 TASK 미기재 | 최종 발표·소스·시연영상 | R01 | 2026-12-31 – 2027-01-04 | 미확정 | historical_or_review_candidate_not_active |
 
-### 최종 제출
-
-| ID | 작업 | 기간 | 담당 / 검토 | 예상 인일 | 선행 | 완료 기준 |
-| --- | --- | --- | --- | ---: | --- | --- |
-| Z01 | 통합 시험·배포 문서 초안 | 01/01–01/02 | R05 / R01 | 1.5 | T04, T05, T05A | 실제 근거로 문서 초안 |
-| Z02 | 웹 URL·통합 결과·배포 문서 검토 | 01/03–01/04 | R01 / R05 | 0.75 | Z01, T06 | 최종 판정 반영 준비 |
-| Z03 | 웹 URL·통합 결과·배포 문서 제출 | 01/05–01/05 | R01 / R04 | 0.5 | T08, Z02 | 1/5 제출 3종·링크 확인 |
-| Z04 | 최종 발표·영상·소스 정리 | 01/02–01/04 | R04 / R01 | 2.5 | T05, T05A | 검증 후보 기반 자료/영상 |
-| Z05 | 최종 시연 리허설·소스/영상 검토 | 01/05–01/05 | R04 / R01 | 0.75 | Z04, T08 | 실제 결과·실패/한계·재현 검토 |
-| Z06 | 최종 발표·소스·영상 제출 | 01/06–01/06 | R01 / R04 | 0.75 | Z05, Z03 | 1/6 제출 3종·최종 발표 |
+출처: [WBS V0.8 후보](https://github.com/ik-e/chaja-you/blob/5040fb435d39d23590bfb9dc4cc364db52100383/docs/artifacts/planning/lesson-registration-20261123/wbs-v0.8-candidate.json). 원본 자체가 draft_unconfirmed이며 이전 계획의 공수·완료를 새 일정으로 승격하지 않는다. 특히 날짜 변경(12/10 발표 등)은 1절의 최신 확인 일정이 우선한다. 1/4 목표까지의 7개 플랫폼 잔여 작업별 최신 날짜, 주간 공수, 실제 가용량, 검토 시간 및 임계 경로는 정본에서 재산정되어야 한다. 현재 확정된 값 없음. R02 부재 기간 및 실제 가용성은 기존 팀 협의 사항으로 확인한다.
 
 ## 4. 마감 및 검증 기준
 
-| 마감 | 날짜 | 완료/준비 작업 | 현재 상태 |
-| --- | --- | --- | --- |
-| 기획서·WBS | 11/13 | A12, D01–03 갱신 | 기제출 |
-| API·DB | 11/20 | A12, D01–03 갱신 | 기제출 |
-| 단일 에이전트 | 11/27 | A12, D01–03 갱신 | 기제출 |
-| 자기 성찰 | 12/04 | D01–03 | 작성 중·마감 경과 |
-| 중간 발표 | 12/10 | D04–06 | 별도 제작 |
-| 협업 아키텍처 | 12/11 | D07–08 | 작성 중 |
-| AI 보안·Auto-Healing | 12/18 | S08, D09–11 | 작성 중 |
-| 7개 MVP 내부 목표 | 01/04 | T01–08 | 목표 |
-| 웹 URL·통합 시험·배포 | 01/05 | Z01–03 | 예정 |
-| 최종 발표·소스·영상 | 01/06 | Z04–06 | 예정 |
+| 일정 | 내용 | 기존 관측 상태 |
+| --- | --- | --- |
+| 2026-12-07 – 2026-12-08 | 휴강 | 확정 |
+| 2026-11-13 | 기획서·WBS 마감 | 제출 |
+| 2026-11-20 | API·DB 설계서 마감 | 제출 |
+| 2026-11-27 | 상태 전이 설계서 마감 | 제출 |
+| 2026-12-04 | 자기 성찰 결과서 마감 | 작성 중 |
+| 2026-12-10 | 중간 발표 | 별도 제작 |
+| 2026-12-11 | 협업 아키텍처 마감 | 작성 중 |
+| 2026-12-18 | 보안·Auto-Healing 마감 | 작성 중 |
+| 2027-01-04 | 7개 플랫폼 MVP 내부 목표 | 목표 |
+| 2027-01-05 | 웹·통합시험·배포 마감 | 예정 |
+| 2027-01-06 | 최종 발표·코드·영상 마감 | 예정 |
 
-주요 선행 경로: S02/S03 → S04 → S05 → S06 → S08 → S07 → S09 → P05/P07/P08 및 후속 플랫폼 → U06/T04/T05 → T06 → T07 → T08 → Z03/Z05/Z06. S06A는 사전 준비일 뿐 R3 완료 전 인증 보존 통합을 시작하지 않는다. S01에서 목표 DB 이관 및 필요한 API 전환 범위를 산정하고 S02에서 공개 계약을 확정한 뒤 S04/S05에서 필요한 계약 구현·호환 시험, S11에서 이관 후보 구현·데이터/기록 보존 및 실패 원복 시험을 진행한다. S07/S08은 기존 후보를 검증하고 S09에서 S11 결과와 API·UI를 연결해 통합 시험한다. 운영 적용은 이관 검증·승인 이후다. 모든 v1 경로를 무조건 v2로 교체하지 않는다. T05와 T05A의 백엔드·화면 확인 결과가 T06에 선행한다. 실제 임계 경로는 팀원 가용 시간, 검토 공수, 당일 인계 가능성을 확인한 뒤 확정한다. 1/3–4는 결함 보완·재시험 버퍼다.
+마감 상태는 이전 대시보드 확인과 검토 기록에 따른 표시이며 이번 검증에서 대시보드 재조회는 하지 않았다. 공식 파일/링크 제출 및 강사 확인과 제품 완료는 별개다.
 
-7개 플랫폼 28개 업무 조합 각각에 대해 지원·허용·구체 계약·실행·독립 관측을 구별한다. 미지원 안내 또는 초안 지원은 실제 자동 등록의 성공으로 계산하지 않는다. 지원/허용이 확인되지 않은 외부 실제 변경은 실행하지 않는다. 1/4 내부 목표의 최종 판정에서 미도달·불명·미지원 범위를 공개한다.
-
-담당별 공수 검토: 기존 균등 배분에서 과부하 4건이 있었다. 아래는 총 작업량을 숨기지 않고 날짜별로 다시 배분한 계획안이다. T05의 기존 1.5인일 중 화면 확인 0.5인일을 T05A로 분리하고, S11 이관 후보 2인일을 추가했다. 12/9 R01 1.25인일은 당일 문서·발표 집중 위험으로 남긴다(이미 수행된 작업의 실제 시간은 미측정). 나머지 세 과부하 예상은 아래 배분으로 해소되지만, 실제 가용 시간·검토자 공수·당일 인계는 미확인이다.
-
-| 담당·날짜 | 기존 추정 | 조정안 |
-| --- | ---: | --- |
-| R01 12/09 | 1.25 | 1.25; 당일 위험 유지 |
-| R01 12/11 | 1.13 | 1.00; S02 12/11 0.5, 12/12 0.75 |
-| R04 12/14 | 1.21 | 0.75; P03 12/13–14 1.0/0.25, U02 12/14–16 0.5/0.625/0.625 |
-| R03 12/30 | 1.58 | 1.00; T03 12/28–30 1/1/0.5, T05 12/30–31 0.5/0.5; T05A 12/31 R04 0.5 |
-
-S11의 2인일은 미확정 이관 범위에 대한 초기 추정으로, 기존 데이터량·변환 난이도·실패 원복 및 시험 부담을 S01에서 재산정한다. R03의 12/28–30에는 여유가 없고 12/31에 0.5인일의 직접 작업 여유만 남는다. 리뷰·휴일·실제 팀 가용 시간을 포함한 일정의 실행 가능성은 확인되지 않았다. 필요 시 담당 또는 일정 조정안을 팀 협의로 결정한다.
-
-근거: [현재 시제품 계획](https://github.com/ik-e/chaja-you/blob/e1f688a37ddc6407f3bc1f5db8134502d88f9847/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/prototype-implementation-plan-v02.json) · [로컬 검증 기록](https://github.com/ik-e/chaja-you/blob/e1f688a37ddc6407f3bc1f5db8134502d88f9847/product/lesson-registration/evidence/R01-REDESIGN-IMPLEMENTATION-20261208-01.json).
+전체 일정을 확정하기 위해 필요한 계획 공백은 남아 있다. 이전 검토용 55개 작업 및 S11/T05A, 일별 공수 조정은 [이전 검토 가안](https://github.com/ik-e/chaja-you/blob/dd2015764d838ace45095754f37a308c1c1bcb7a/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/midterm-wbs-detail-evidence-20261209.json)에 보존하지만 공식 WBS의 확정 계획으로 사용하지 않는다. R03/R05의 의견은 실제 이관/전환, 인계 및 가용성 검토가 필요하다는 근거로 보존한다. 새로운 날짜·담당·공수·완료 기준을 제출 문서에서 정하지 않는다.
