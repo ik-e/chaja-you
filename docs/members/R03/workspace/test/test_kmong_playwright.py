@@ -40,6 +40,7 @@ PAGE = """<!doctype html><meta charset=utf-8><body>
 <div role=radio aria-checked=false aria-label="온라인" onclick="pick(this)">온라인</div>
 <div role=radio aria-checked=false aria-label="오프라인" onclick="pick(this)">오프라인</div>
 <div id=PACKAGE_OPTION_GROUP></div>
+<div style="position:fixed;left:0;right:0;bottom:0;height:140px;background:#fff">임시 저장하기 제출하기</div>
 <script>
 %s
 document.querySelectorAll('.ProseMirror').forEach(makeEditor);
@@ -47,9 +48,12 @@ function pick(el){document.querySelectorAll('[role=radio]').forEach(r=>r.setAttr
   if (el.getAttribute('aria-label') === '오프라인' && !document.getElementById('place')) {
     el.insertAdjacentHTML('afterend', '<div id=place><p>오프라인 미팅 장소</p></div>');
     const place = document.getElementById('place');
-    makeSelect(place, 'react-select-14-input', ['서울특별시', '경기도', '부산광역시'],
+    // The real Kmong list (2026-12-09): Seoul is grouped by districts.
+    makeSelect(place, 'react-select-14-input', ['서대문/마포/은평', '성북/동대문', '강남/서초', '관악/동작',
+               '종로/중구/용산', '중랑/광진/성동', '송파/강동', '구로/금천', '영등포', '강서/양천', '강북/도봉/노원',
+               '경기도', '인천', '부산/대구/울산', '대전/충청', '광주/전라', '강원/제주'],
                () => { document.getElementById('react-select-15-input').disabled = false; });
-    makeSelect(place, 'react-select-15-input', ['관악구', '강남구', '동작구'], null, true);
+    makeSelect(place, 'react-select-15-input', window.DETAIL_OPTIONS || ['관악구', '동작구'], null, true);
     place.insertAdjacentHTML('beforeend', '<div><label>상세주소<span>*</span></label><input type="text" id=addr></div>');
   }}
 makeSelect(document.getElementById('gig'), 'react-select-gig-metadata-0-input', ['개인 수업', '그룹 수업', '기업 강의']);
@@ -143,3 +147,15 @@ def test_offline_without_detail_address_is_left_for_the_owner(tmp_path):
     data.pop("detail_address", None)
     adapter, missed, state = fill(data, image)
     assert [label for label, _ in missed] == ["지역 > 상세주소"]
+
+
+def test_region_group_is_matched_and_an_unmatched_detail_area_is_skipped(tmp_path):
+    data, image = fixture(tmp_path)
+    data.update(delivery_mode="오프라인", region_option="서울 관악구", detail_address="서울대입구역 인근 작업실")
+    adapter, missed, state = fill(data, image)
+    assert missed == [], missed
+    assert "관악/동작" in state["shown"] and "관악구" in state["shown"]
+    neighborhoods = PAGE.replace("<script>", "<script>window.DETAIL_OPTIONS = ['봉천동', '신림동'];", 1)
+    adapter, missed, state = fill(data, image, page_html=neighborhoods)
+    assert missed == [], missed  # 상세 지역 is optional on Kmong: left empty, not asked
+    assert any("선택 안 함(선택 항목): 지역 > 상세 지역" in line for line in adapter.lines)

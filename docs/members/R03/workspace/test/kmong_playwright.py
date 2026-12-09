@@ -83,19 +83,19 @@ class PlaywrightKmongAdapter(SkyvernLiveAdapter):
         editor = self.page.locator(EDITOR).nth(index)
         html = "".join(f"<p>{escape(line)}</p>" if line else "<p></p>" for line in value.split("\n"))
         try:
-            await editor.scroll_into_view_if_needed()
-            await editor.click()
+            await self._center(editor)
+            await self._click(editor)
             await self.page.keyboard.press("Control+A")
             await self.page.keyboard.press("Delete")
             await editor.evaluate(PASTE_JS, html)
             await self.page.wait_for_timeout(300)
             if not same_text(await editor.inner_text(), value):
-                await editor.click()
+                await self._click(editor)
                 await self.page.keyboard.press("Control+A")
                 await self.page.keyboard.press("Delete")
                 for n, line in enumerate(value.split("\n")):
                     if not await editor.evaluate("el => el.contains(document.activeElement) || el === document.activeElement"):
-                        await editor.click()
+                        await self._click(editor)
                         await self.page.keyboard.press("Control+End")
                     if n:
                         await self.page.keyboard.press("Enter")
@@ -111,7 +111,7 @@ class PlaywrightKmongAdapter(SkyvernLiveAdapter):
 
     async def _text(self, locator, label, value, digits=False):
         try:
-            await locator.scroll_into_view_if_needed()
+            await self._center(locator)
             await locator.fill(value)
             await locator.press("Tab")
             shown = await locator.input_value()
@@ -122,27 +122,56 @@ class PlaywrightKmongAdapter(SkyvernLiveAdapter):
         else:
             self._miss(label, value, f"화면 값 '{shown}'")
 
-    async def _select(self, combobox, label, value, prefix=False):
-        """Open a react-select and click the option whose text is exactly ``value``. With ``prefix``, an option that
-        starts with ``value`` is taken only when it is the single such option (e.g. '서울' → '서울특별시'). Never guess."""
+    @staticmethod
+    async def _center(locator):
+        """Scroll the element to the middle of the viewport. Kmong keeps a fixed save/submit bar at the bottom; an
+        element hidden behind it made Playwright scroll back and forth while retrying a click."""
+        await locator.evaluate("e => e.scrollIntoView({block: 'center', inline: 'nearest'})")
+
+    async def _click(self, locator):
+        """Click the element itself. When something on top (the fixed bottom bar) still covers it after centering,
+        fire the mouse events on the element directly instead of retrying a covered click."""
+        await self._center(locator)
         try:
-            await combobox.scroll_into_view_if_needed()
+            await locator.click(timeout=1200)
+        except Exception:
+            await locator.evaluate("""e => { for (const type of ['mousedown', 'mouseup', 'click'])
+                e.dispatchEvent(new MouseEvent(type, {bubbles: true, cancelable: true, view: window})); }""")
+
+    async def _select(self, combobox, label, value, prefix=False, tokens=None, optional=False):
+        """Open a react-select and click the option whose text is exactly ``value``. Never guess:
+
+        - ``prefix``: an option that starts with ``value`` is taken only when it is the only one.
+        - ``tokens``: for grouped options such as '관악/동작', an option is taken when one of its '/' parts starts a
+          token (관악 → 관악구) or equals it, and only when exactly one option matches.
+        - ``optional``: when nothing matches, leave the field empty and note it instead of asking the owner."""
+        try:
             control = combobox.locator("xpath=ancestor::div[contains(@class,'-control')][1]")
-            await control.click()
+            if await combobox.is_disabled():
+                raise RuntimeError("선택 칸이 잠겨 있음")
+            await self._click(control)
             listbox = self.page.locator("[id$='-listbox']").last
             await listbox.wait_for(state="visible", timeout=5000)
             options = [t.strip() for t in await listbox.locator("[role='option']").all_inner_texts()]
             if value not in options and prefix:
                 starts = [o for o in options if o.startswith(value)]
                 value = starts[0] if len(starts) == 1 else value
+            if value not in options and tokens:
+                hits = [o for o in options if any(t == part or t.startswith(part)
+                                                  for part in o.split("/") if part for t in tokens)]
+                value = hits[0] if len(hits) == 1 else value
             if value not in options:
                 await self.page.keyboard.press("Escape")
+                if optional:
+                    return self._say(f"  선택 안 함(선택 항목): {label} → '{value}' (선택지: {', '.join(options[:20])})")
                 return self._miss(label, value, "선택지에 없음: " + ", ".join(options[:20]))
-            await listbox.locator("[role='option']").filter(has_text=re.compile(f"^{re.escape(value)}$")).first.click()
+            await self._click(listbox.locator("[role='option']").filter(has_text=re.compile(f"^{re.escape(value)}$")).first)
             shown = await control.inner_text()
         except Exception as exc:
             await self.page.keyboard.press("Escape")
-            return self._miss(label, value, type(exc).__name__)
+            if optional:
+                return self._say(f"  선택 안 함(선택 항목): {label} → '{value}' ({type(exc).__name__}: {str(exc)[:60]})")
+            return self._miss(label, value, f"{type(exc).__name__}: {str(exc)[:60]}")
         if value in shown:
             self._ok(label)
         else:
@@ -152,7 +181,7 @@ class PlaywrightKmongAdapter(SkyvernLiveAdapter):
         try:
             box = self.page.get_by_label(text).nth(column)
             if await box.is_checked() != want:
-                await self.page.locator("label").filter(has_text=text).nth(column).click()
+                await self._click(self.page.locator("label").filter(has_text=text).nth(column))
             ok = await box.is_checked() == want
         except Exception as exc:
             return self._miss(label, "체크" if want else "해제", type(exc).__name__)
@@ -161,8 +190,7 @@ class PlaywrightKmongAdapter(SkyvernLiveAdapter):
     async def _radio(self, value, label):
         try:
             radio = self.page.locator(f"[role='radio'][aria-label='{value}']")
-            await radio.scroll_into_view_if_needed()
-            await radio.click()
+            await self._click(radio)
             ok = await radio.get_attribute("aria-checked") == "true"
         except Exception as exc:
             return self._miss(label, value, type(exc).__name__)
@@ -176,7 +204,8 @@ class PlaywrightKmongAdapter(SkyvernLiveAdapter):
             await combos.first.wait_for(state="attached", timeout=5000)
         except Exception as exc:
             return self._miss("지역 > 오프라인 미팅 장소", data["region_option"], type(exc).__name__)
-        await self._select(combos.nth(0), "지역 > 지역", parts[0], prefix=True)
+        # Kmong groups Seoul by districts ('관악/동작'), so '서울 관악구' matches by its tokens.
+        await self._select(combos.nth(0), "지역 > 지역", parts[0], prefix=True, tokens=parts)
         self._check()
         if len(parts) > 1:
             try:
@@ -184,7 +213,9 @@ class PlaywrightKmongAdapter(SkyvernLiveAdapter):
                     "el => !el.disabled", arg=await combos.nth(1).element_handle(), timeout=5000)
             except Exception:
                 pass
-            await self._select(combos.nth(1), "지역 > 상세 지역", " ".join(parts[1:]), prefix=True)
+            # 상세 지역 is not required on Kmong (no '*'), so an unmatched value is left empty, not asked.
+            await self._select(combos.nth(1), "지역 > 상세 지역", parts[-1], prefix=True, tokens=parts[1:],
+                               optional=True)
             self._check()
         address = (data.get("detail_address") or "").strip()
         if address:
