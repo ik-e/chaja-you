@@ -182,3 +182,44 @@ gantt
 전체 일정을 확정하기 위해 필요한 계획 공백은 남아 있다. 이전 검토용 55개 작업 및 S11/T05A, 일별 공수 조정은 [이전 검토 가안](https://github.com/ik-e/chaja-you/blob/dd2015764d838ace45095754f37a308c1c1bcb7a/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/midterm-wbs-detail-evidence-20261209.json)에 보존하지만 공식 WBS의 확정 계획으로 사용하지 않는다. R03/R05의 의견은 실제 이관/전환, 인계 및 가용성 검토가 필요하다는 근거로 보존한다. 새로운 날짜·담당·공수·완료 기준을 제출 문서에서 정하지 않는다.
 
 [이전 원고](https://github.com/ik-e/chaja-you/blob/f3da3413258a3543ee26ec048aad99b4a524118c/docs/artifacts/planning/lesson-registration-20261130/R01/submission-review-20261209/02-wbs.md).
+
+## 7. 12/3 공식 제출 당시의 작업 계획
+
+[기존 공식 WBS](https://github.com/ik-e/chaja-you/blob/78606dca8e7798318b9d1b0346b2c42962d7cc9d/docs/step1/submission-rb03/WBS_제출본.md)의 결과물 중심 작업 분해 8개 및 목표 창이다. 현재 TASK와 일정으로 승격하지 않는다.
+
+| WBS 행 | 결과물/작업 | 당시 담당(기존 TASK) | 선행/연결 조건 | 당시 완료 증거 | 목표 창(이전) |
+| --- | --- | --- | --- | --- | --- |
+| 1.1 | 공통 계약·합성 fixture·시험 조합 | R01 / TASK-058 | RB-03 및 승인 변경 | 동일 SHA, fixture·CD/KM-T 시험 조건 | 12/3 |
+| 1.2 | 실제 PREP·필수값·가격/자료 검증 | R02 / TASK-060 | 1.1의 정확 규칙; 독립 fixture 가능 | KM-T02/T05 및 I2 인계, 누락/충돌 차단 | 12/3, 12/4 인계 목표 |
+| 1.3 | 실제 업무/API·저장·영수증·결과 판정 | R03 / TASK-061 | 1.1; 1.2/1.5와 직접 IF ACK 후 연결 | 실행 명령·API/저장·경합·불명 근거, KM-T03/T06–09 | 12/3 |
+| 1.4 | 원본·승인·결과 웹 UI | R04 / TASK-062 | 1.1; 1.3과 직접 IF ACK | 브라우저 정상/오류·UI/API 맵, KM-T01/T02/T05/T06 | 12/3 |
+| 1.5 | 격리 Runtime·크몽 adapter·독립 관측 | R05 / TASK-063 | 1.1; 1.3/1.4와 직접 IF ACK | 합성 인증/실패/불명/관측, KM-T04/T06/T07/T10 | 12/3, 가용성 확인 필요 |
+| 1.6 | 공동 mock 수용 판정 | R01 / TASK-058 | 1.2–1.5 실제 모듈 연결 및 해당 IF 직접 ACK | CD-08 및 동일 후보 KM-T01–10 전부 PASS; 아니면 부분/BLOCKED 기록 | 12/3 목표 |
+| 2.1 | 개정 문서·자기 성찰 결과·인계 근거 | R01 제출 준비 / R02 PREP 근거 | 1.1 및 실제 담당 결과; 문서 독립 작성 가능 | DLV-01–06 초안 검토; DLV-06 실제 시험 기록 별도 | 12/4 목표 |
+| 2.2 | 중간발표 PT와 검증된 시연 | R01 발표 준비 / 각 기존 TASK 증거 | 1.6 실제 도달 수준, 2.1, 시연환경 | 실제 표시/파일/시간/재현/실패 대체 확인 | 12/8; 12/7 리허설 후보 |
+
+당시 핵심 경로는 1.1 → 1.2–1.5(직접 IF 합의) → 1.6 → 2.2이며 2.1 초안 및 독립 시험은 병렬 가능했다. 12/3 제출본 자체에서도 실제 공수·버퍼는 미확인이었다.
+
+## 8. 12/8 재설계 추진 순서 및 완료 기준
+
+[구현 순서 원본](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/implementation-order-v01.json)은 R01이 설계 브랜치에서 승인한 구현 우선순위다. 운영 TASK의 담당·기한 또는 완료 상태를 바꾸지 않는다. 원본 작성 당시 상태와 현재 검증 기록을 구별한다.
+
+| ID | 우선순위 | 작업 | 선행 | 원본 기록 상태 | 원본 완료 기준 |
+| --- | --- | --- | --- | --- | --- |
+| R1 | P0 | 설계 변경분 확정 및 실제 DB/API 검증 | 없음 | OPEN | Tested minimal DB/API contract and code delta; concrete failure evidence and decisions preserved. |
+| R2 | P0 | 기존 제품 후보 재검증 및 남은 결함 보완 | 없음 | CANDIDATE_NOT_RUNTIME_VERIFIED | Independent F01–F03 rerun with actual same candidate, product-level valid input and receipt. |
+| R3 | P1 | Google SSO 및 DB/API/작업 처리 최소 변경 | R1 | OPEN | Existing flows pass and affected new contracts implemented and PG14 verified. |
+| R4 | P1_FIRST_NEW_EXTERNAL_PATH | 서버 인증 보존·재사용 구현 | R1 exact storage and auth contract | OPEN | Synthetic/MOCK server retained path verified independently; separate actual activation gate. |
+| R5 | P2 | 통합 검증 및 MVP 수용 | R2; R3; R4 | OPEN | Evidence reviewed by affected owners, actual gate outcomes recorded without counting supporting probes as product pass. Any actual platform test needs explicit authorization and conditions. |
+| R6 | P3 | 공통 기준 채택/배포 및 확장 | R5 | HOLD_UNTIL_VERIFIED | Shared adoption and permitted rollout based on evidence, not inferred from this decision. |
+
+| ID | 원본 세부 작업 |
+| --- | --- |
+| R1 | 39Q/55W classification exists; verify affected 257 branches by actual use, no rewrite of unrelated baseline; run PG14 DB28 DDL, safe ID/reference/record writer, receipt ordering, acceptance/entry protection and recovery cases; derive concrete changes for 40 routes, existing wire compatibility, SSO callback/creation/session, preparation and approval continuations; validate JSON Schema and minimal data needs |
+| R2 | F01 full description implemented candidate; frozen package period missing; F02 public address scope and actual authorized asset preview open; fail closed incomplete approval; F03 MOCK title validation candidate; run PG/HTTP/browser regression and no invalid external effect |
+| R3 | Reuse PG/HTTP/worker/runtime modules; adapt only changed account, lesson/copy, operations and identity contracts; End independent work at user action; use existing ref/target/content rather than mandatory generic key; avoid dedicated wait queue; Control capacity, admission order, exclusive same effect scope, unknown effect handling; queue only if required; Preserve current data and migration/compatibility; no forced UUID rewrite |
+| R4 | Reuse remote runtime / viewer / pg_auth / isolated contexts; Implement consent, encrypted secret storage and safe refs, export/restore, identity recheck, expiry/reauth, renewal, revoke/delete; no long-lived browser requirement; Test synthetic restoration after process restart, multi-user isolation, stale update, permission denial, no secret logs, cleanup and missing/corrupt state; per-platform actual feasibility and permission before live |
+| R5 | Common PG14 Python3.12 locked baseline, full API/UI/browser end-to-end on exact snapshot; Normal first Kmong MOCK receipt + error/partial/unknown/no duplicate, restore/revoke, concurrent users, response loss/restart; Existing 22 official product acceptance cases remain 0 registered full cases in pinned gate; implement and execute applicable formal cases, report scope separately; T5-08 actual model requires approval |
+| R6 | Review actual migration, security/storage deployment, capacity, consent/retention UI, platform-specific auth limitations; Coordinate affected R02/R03/R04/R05, integrate design/product after gates; separate actual live authorization; Expand additional supported platforms in approved scope; local and transfer remain deferred |
+
+실제 외부 실행·팀 공통 채택·배포는 별도 승인 및 검증이 필요하다.

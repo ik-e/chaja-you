@@ -92,6 +92,21 @@ flowchart TD
 
 이전 V0.8의 28개 계획 행은 가안으로 보존하며 현행 배정과 구별한다. [이전 계획·비활성 TASK 및 완료 기록](./wbs-schedule-evidence.md). 7개 플랫폼 MVP까지의 전체 잔여 작업별 날짜·공수·검토/버퍼·대체 인계는 미확정이다.
 
+### 재설계 이후 작업의 선행 관계
+
+[12/8 승인된 구현 우선순위](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/implementation-order-v01.json)의 R1–R6. 설계 브랜치의 추진 순서이며 새 TASK 배정·기간 확정이 아니다.
+
+| ID | 작업 | 선행 | 원본 우선순위 |
+| --- | --- | --- | --- |
+| R1 | 설계 변경분 확정 및 실제 DB/API 검증 | 없음 | P0 |
+| R2 | 기존 제품 후보 재검증 및 남은 결함 보완 | 없음 | P0 |
+| R3 | Google SSO 및 DB/API/작업 처리 최소 변경 | R1 | P1 |
+| R4 | 서버 인증 보존·재사용 구현 | R1 exact storage and auth contract | P1_FIRST_NEW_EXTERNAL_PATH |
+| R5 | 통합 검증 및 MVP 수용 | R2; R3; R4 | P2 |
+| R6 | 공통 기준 채택/배포 및 확장 | R5 | P3 |
+
+이전 제출본의 8개 작업, 당시 핵심 경로 및 인계 조건과 위 단계별 원본 완료 기준은 [상세 일정](./wbs-schedule-evidence.md)에 보존했다. 12/9 실제 시연 의존 관계는 TASK-066–070을 우선한다. 전체 자원 기반 임계 경로·공수·버퍼는 미확정이다.
+
 ## 4. 마일스톤
 
 | 일정 | 내용 | 상태(이전 확인 기준) |
@@ -107,6 +122,8 @@ flowchart TD
 | 2027-01-04 | 7개 플랫폼 MVP 내부 목표 | 목표 |
 | 2027-01-05 | 웹·통합시험·배포 마감 | 예정 |
 | 2027-01-06 | 최종 발표·코드·영상 마감 | 예정 |
+
+12/3 S2.0-RB03 기획서·WBS·API·DB·단일 에이전트 PDF 5종은 Drive 공유 및 대시보드 등록을 확인한 실적이다. 자기 성찰은 당시 공식 제출 미확인이다. [제출 관측 기록](https://github.com/ik-e/chaja-you/blob/c2670be20604ca19ecaba7b4bbcbdf6a1220b63c/docs/artifacts/state/current.json)의 submission_refresh 참조.
 
 마감 상태는 이전 대시보드 확인과 검토 기록에 따른 표시이며 이번 검증에서 대시보드 재조회는 하지 않았다. 공식 파일/링크 제출 및 강사 확인과 제품 완료는 별개다.
 
