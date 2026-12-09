@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "kind": "run",
+  "id": "R03-AI-STAGE7-20261209",
+  "task_ref": "TASK-061",
+  "owner": "R03",
+  "status": "pass",
+  "case_id": "KM-T01",
+  "input": {
+    "commit": "6fd3d2d8f9e761e8cc36bb8d9826fdcbf2f47e45",
+    "environment": "MOCK",
+    "platform": "PL01",
+    "goal": "kmong.product",
+    "fixture": "로컬 합성 레슨, 회당 60분 요금제와 합성 대표 이미지",
+    "database": "임시 PostgreSQL 14.24",
+    "model": "NoExtraction"
+  },
+  "plan": "R03가 기존 서버의 구조 A 조립을 확인하고 준비값에서 승인 및 모의 접수까지 재검증한다.",
+  "steps": [
+    {
+      "id": "composition",
+      "status": "pass",
+      "expected": "기존 서버 통합 모드가 실제 R02 검증 모듈을 사용한다.",
+      "observed": "pg_integration.py가 R02PreparationAdapter와 PreparationProvider를 NoExtraction으로 조립한다. 서버 healthz에서 preparer=r02를 관측했다."
+    },
+    {
+      "id": "postgres-preparation",
+      "depends_on": ["composition"],
+      "status": "pass",
+      "command": "uv run --locked --python 3.12 --group app --with 'psycopg[binary]==3.2.10' --with jsonschema python -m unittest discover -s tests/modules/app/postgres -p test_r02_adapter.py",
+      "expected": "값 제약 및 승인 입력 고정, 저장 기반 시험이 통과한다.",
+      "observed": "21건 통과, 실패 및 건너뜀 0건."
+    },
+    {
+      "id": "browser-mock",
+      "depends_on": ["composition"],
+      "status": "pass",
+      "command": "uv run --locked --python 3.12 --group app --group remote --group verification --with jsonschema python tests/modules/app/e2e_kmong_first_registration.py",
+      "expected": "동의 후 모의 접수 1건을 독립 조회에서 확인하고, 승인 입력을 보존한다.",
+      "observed": "17개 확인 항목 통과. 동의 전 제출 잠금, 모의 접수 1건, 재조회 뒤 실행 1건 유지, PostgreSQL 승인 입력에서 회당 60분과 이미지 참조 및 접수 관측·판정 기록 확인."
+    }
+  ],
+  "claims": [
+    "G-KM-01/KM-T01의 정상 경로에서 사용자 입력, R02 준비, 승인값 저장 및 합성 접수 확인을 재현했다.",
+    "이 구성에서 외부 모델 호출은 0회다. 실제 모델 기반 변환 품질과 호출 상한은 별도 검증 범위다."
+  ],
+  "evidence": [
+    "product/lesson-registration/src/lesson_registration/app/pg_integration.py",
+    "product/lesson-registration/tests/modules/app/postgres/test_r02_adapter.py",
+    "product/lesson-registration/tests/modules/app/e2e_kmong_first_registration.py"
+  ]
+}
