@@ -56,11 +56,30 @@
 
 결과 미기록.
 
-### TASK-070 · 할 일
+### TASK-070 · 완료
 
 [작업과 상세 산출물](../artifacts/tasks/TASK-070.json)
 
-결과 미기록.
+통합 후보 71a519867d50be40015be12a7976a5623636e1ca에서 Windows 로컬 MOCK 통합 E2E를 완료했다. 사용자가 요청한 A 최초 인증·결과 → 수정 후 재인증 및 명시적 보존 동의·결과 → 새 레슨 B에서 로그인 생략·결과 흐름을 실제 HTTP·PostgreSQL 상태·자동화 프레임과 대조해 통과했다. 모의 접수 3건, 직접 로그인 2회였다. 판정은 로컬 MOCK 시연 가능이며 실플랫폼·운영 수용을 뜻하지 않는다.
+
+검증과 근거
+
+- 편집본 임시저장·새 화면 문맥 복원·충돌 보존 및 최신본 확정 후 재조회 · pass
+- 무동의 인증 폐기와 수정 후 명시 보존 동의 · pass
+- 새 레슨 B·새 자동화 문맥에서 로그인 입력 생략 및 실제 합성 접수 · pass
+- 세 실행의 실제 observer 프레임·확대/축소·종료와 결과 상태 · pass
+- 패키지·통합 회귀 검사 · pass
+- 실제 크몽 계정·플랫폼 접속 및 운영 배포 · inconclusive
+- [R01 통합 로컬 MOCK 실행 및 회귀 결과](../artifacts/evaluations/EVIDENCE-TASK-070-INTEGRATED-20261209.json)
+- [R01 follow-up: active context synchronization and CRLF fixture verification](../artifacts/evaluations/EVIDENCE-TASK-070-INTEGRATED-20261209.json)
+- [R05 독립 새 레슨 인증 재사용·프레임 재검증](https://github.com/ik-e/chaja-you/blob/96648a206384a618f559e0467a8783cbe553be32/docs/artifacts/runs/RUN-TASK-069-AUTH-MOCK-RECHECK-20261209.json)
+- [통합 R03 PostgreSQL 변경 CI](https://github.com/ik-e/chaja-you/pull/98)
+- [통합 R04 UI 변경 CI](https://github.com/ik-e/chaja-you/pull/102)
+
+남은 불확실성과 결정 요청
+
+- 재사용 여부는 현재 서버의 명시 current.reused 필드가 없을 때 UI가 OPEN/무grant/VERIFIED를 근거로 표시한다. 이번 실행은 저장된 source 참조, Viewer 미표시, 추가 로그인 요청 0건으로 실제 재사용을 확인했다. 명시 응답 필드는 후속 정합성 개선 후보이며 이번 시연 성공을 막지 않는다.
+- 검증은 로컬 MOCK만 포함한다. 실제 크몽 계정·외부 효과·운영 배포·공식 제품 수용은 별도다.
 
 <details>
 <summary>이전 작업 정산·평가 원장 (선택 열람)</summary>

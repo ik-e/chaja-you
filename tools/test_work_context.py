@@ -21,10 +21,14 @@ class WorkContextTests(unittest.TestCase):
                 self.assertEqual(ctx["selected_optional"], [])
 
     def test_reused_required_sections_are_explicit_and_authorized(self):
-        for task, source in (("TASK-060", "structures"), ("TASK-061", "process"),
-                             ("TASK-063", "external_registry")):
+        required_ids = set()
+        for task in self.state["active_task_ids"]:
             ctx = wc.task_context(task, self.cfg, self.state, self.resolved, check=True)
-            self.assertIn(source, {r["id"] for r in ctx["task_required"]})
+            required_ids.update(r["id"] for r in ctx["task_required"])
+        reused_required = [source for source in required_ids & self.resolved.keys()
+                           if self.resolved[source].get("role") == "REUSED_SOURCE"]
+        self.assertTrue(reused_required)
+        for source in reused_required:
             row = self.resolved[source]
             self.assertEqual(row["role"], "REUSED_SOURCE")
             wc.validate_reuse_authority(row, self.resolved)
@@ -51,8 +55,8 @@ class WorkContextTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             wc.task_context("TASK-050", self.cfg, self.state, self.resolved, check=True)
         with self.assertRaises(ValueError):
-            wc.task_context("TASK-060", self.cfg, self.state, self.resolved,
-                            select=["local_R05"], check=True)
+            wc.task_context(self.state["active_task_ids"][0], self.cfg, self.state,
+                            self.resolved, select=["not_a_registered_source"], check=True)
 
     def test_structures_extract_only_field_catalog(self):
         result = wc.extract_sections(self.resolved["structures"])
@@ -123,9 +127,10 @@ class WorkContextTests(unittest.TestCase):
                              self.state["common_design_baseline_ref"]["url"])
             self.assertTrue(ctx["application"]["preserve"])
         cfg = copy.deepcopy(self.cfg)
-        cfg["tasks"]["TASK-060"]["application"]["source_ids"] = ["local_R05"]
+        task = self.state["active_task_ids"][0]
+        cfg["tasks"][task]["application"]["source_ids"] = ["local_R05"]
         with self.assertRaisesRegex(ValueError, "application evidence"):
-            wc.task_context("TASK-060", cfg, self.state, self.resolved, check=True)
+            wc.task_context(task, cfg, self.state, self.resolved, check=True)
 
     def test_external_signals_are_optional_for_each_active_task(self):
         source = "external_environment_signals"

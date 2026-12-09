@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "id": "EVIDENCE-TASK-070-INTEGRATED-20261209",
+  "kind": "document",
+  "subtype": "task_verification",
+  "title": "TASK-070 R01 통합 로컬 MOCK 시연 검증",
+  "owner": "R01",
+  "status": "recorded",
+  "date": "2026-12-09",
+  "task_ref": "docs/artifacts/tasks/TASK-070.json",
+  "candidate_base": "71a519867d50be40015be12a7976a5623636e1ca",
+  "input": {
+    "candidate_ref": "r01/redesign-implementation-20261208@71a519867d50be40015be12a7976a5623636e1ca",
+    "flow": "lesson A draft restore and latest confirmation; initial auth without retention; edit A, re-authenticate and explicitly retain synthetic auth; new lesson B in a new browser context; expiry re-authentication",
+    "constraints": [
+      "local MOCK only",
+      "no real credentials",
+      "no external platform access",
+      "no deployment"
+    ]
+  },
+  "candidate": {
+    "branch": "r01/redesign-implementation-20261208",
+    "sha": "71a519867d50be40015be12a7976a5623636e1ca",
+    "contains": [
+      "PR #98 R03",
+      "PR #102 R04"
+    ],
+    "working_tree_before_and_after": "clean"
+  },
+  "environment": {
+    "host": "Windows local host",
+    "shell": "PowerShell",
+    "python": "3.12 via uv",
+    "uv": "0.13.5",
+    "node": "24.22.1",
+    "playwright": "1.57.0",
+    "browser": "Chromium (Playwright revision 1200)",
+    "postgresql": "14 in a disposable Docker container, loopback-only port mapping",
+    "docker": "29.9.2",
+    "mode": "synthetic local Kmong MOCK; no real credentials or external platform access"
+  },
+  "plan": [
+    "Pin the merged R01 candidate and run package, UI, and product smoke checks.",
+    "Execute the TASK-068 integrated browser scenario against PostgreSQL 14 and the synthetic Kmong site.",
+    "Compare screen state, HTTP responses, persisted state, Runtime observations, receipts, and login counts.",
+    "Remove the disposable database and leave candidate code unchanged."
+  ],
+  "steps": [
+    {
+      "id": "STEP-001",
+      "action": "uv sync --locked --all-groups --python 3.12; python dev.py doctor; python dev.py smoke",
+      "result": "pass",
+      "observed": "Dependency lock sync, doctor, and bootstrap smoke completed. Smoke is recorded as setup evidence, not product acceptance."
+    },
+    {
+      "id": "STEP-002",
+      "action": "PYTHONUTF8=1; PYTHONIOENCODING=utf-8; uv run --locked --all-groups --python 3.12 python dev.py test all",
+      "result": "pass_with_environment_note",
+      "observed": "491 tests passed: common 24, r02-preparation 62, r03-app 271, r04-web 19, r04-soomgo 6, r05-remote 38, r05-kmong 64, integration 7. One connection-aborted message was printed by the synthetic remote test fixture during browser teardown; all 38 tests passed and the suite exited 0.",
+      "environment_note": "The first clean Windows checkout run failed four R02 model-comparison tests because Git converted the SHA-pinned JSON fixture to CRLF. The checker now hashes canonical LF bytes. Re-running the full R02 preparation package with a CRLF-transformed fixture passed all 62 tests; the fixture was restored byte-for-byte afterward. The earlier 491-test package/integration run passed with canonical Git blob bytes."
+    },
+    {
+      "id": "STEP-003",
+      "action": "Start disposable postgres:14 container on a dynamically assigned 127.0.0.1 port; run tests/modules/app/e2e_demo_task_068.py with FoundationTests pointed at that database",
+      "result": "pass",
+      "duration_seconds": 59,
+      "observed": [
+        "PUT /v1/lessons/:id/draft returned 200; GET /draft restored generation 1 in a fresh Chromium context; latest was absent.",
+        "Stale draft update returned 409 DRAFT_BASIS_CONFLICT; the screen kept the user's input and exposed an explicit server-copy choice.",
+        "POST /latest returned 200; deliberately lost follow-up GET remained unconfirmed in UI; retry used the same request and a successful GET confirmed latest revision 1.",
+        "First run ended CONFIRMED with one mock receipt and an actual observer canvas frame; expand/collapse and completion text passed.",
+        "Without retention consent, STATUS returned CLOSED/DISPOSED and the temporary auth-state directory contained zero encrypted files.",
+        "After editing accepted A, a separate login was completed and synthetic retention consent returned retained=true with expiry; the second registration produced receipt 2.",
+        "New lesson B opened in a new browser context. OPEN returned VERIFIED with GRANTED permission and no Viewer grant; the Viewer/login form was skipped, login POST count remained 2, the retained source matched the stored source, and receipt 3 was confirmed with an observer frame.",
+        "After forcing the retained source to expire, retention status was false, OPEN returned HUMAN, review remained locked, and no extra receipt was created."
+      ],
+      "summary": "PASS TASK-068: three confirmed mock registrations, two direct logins, retained auth reused by new lesson B, no retained bytes before explicit consent, observer frame verified in each registration."
+    },
+    {
+      "id": "STEP-004",
+      "action": "Remove disposable PostgreSQL container and inspect candidate worktree",
+      "result": "pass",
+      "observed": "Container removed; candidate worktree clean at 71a519867d50be40015be12a7976a5623636e1ca."
+    }
+  ],
+  "claims": [
+    {
+      "id": "CLAIM-001",
+      "text": "The requested A → edit/re-auth/explicit-retain → new lesson B/login-skipped flow completed end to end in the merged candidate.",
+      "status": "pass",
+      "evidence": [
+        "STEP-003"
+      ]
+    },
+    {
+      "id": "CLAIM-002",
+      "text": "UI, HTTP/API responses, PostgreSQL state, mock receipt count, authentication state, and observer frames agreed at the tested transitions.",
+      "status": "pass",
+      "evidence": [
+        "STEP-003"
+      ]
+    },
+    {
+      "id": "CLAIM-003",
+      "text": "All package and integration tests passed after isolating the Windows CRLF checkout issue in the unrelated R02 pinned fixture.",
+      "status": "pass_with_environment_note",
+      "evidence": [
+        "STEP-002"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "EVIDENCE-001",
+      "label": "R01 integrated local MOCK browser/API/DB run",
+      "path": "product/lesson-registration/tests/modules/app/e2e_demo_task_068.py",
+      "observed_in": "STEP-003"
+    },
+    {
+      "id": "EVIDENCE-002",
+      "label": "Merged integrated candidate",
+      "url": "https://github.com/ik-e/chaja-you/commit/71a519867d50be40015be12a7976a5623636e1ca"
+    },
+    {
+      "id": "EVIDENCE-003",
+      "label": "R05 independent Windows recheck of retained auth reuse and observer frames",
+      "url": "https://github.com/ik-e/chaja-you/blob/96648a206384a618f559e0467a8783cbe553be32/docs/artifacts/runs/RUN-TASK-069-AUTH-MOCK-RECHECK-20261209.json"
+    },
+    {
+      "id": "EVIDENCE-004",
+      "label": "R03 PostgreSQL candidate CI",
+      "url": "https://github.com/ik-e/chaja-you/pull/98"
+    },
+    {
+      "id": "EVIDENCE-005",
+      "label": "R04 integrated UI candidate CI",
+      "url": "https://github.com/ik-e/chaja-you/pull/102"
+    }
+  ],
+  "remaining": [
+    "The R02 pinned-fixture SHA check is sensitive to Windows CRLF checkout conversion. Its owner should make the fixture/hash check cross-platform; it did not affect the local demo E2E.",
+    "R04 currently derives the reuse label from an OPEN response without a grant plus VERIFIED when current.reused is absent. The integrated run confirmed this was true reuse (no Viewer, no login POST, retained source persisted), but an explicit server reuse field would make that UI contract clearer.",
+    "Real platform login/submission, production credential storage, deployment, and official product acceptance were intentionally not exercised."
+  ],
+  "references": [
+    {
+      "url": "https://github.com/ik-e/chaja-you/commit/71a519867d50be40015be12a7976a5623636e1ca"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/pull/98"
+    },
+    {
+      "url": "https://github.com/ik-e/chaja-you/pull/102"
+    }
+  ],
+  "follow_up": {
+    "date": "2026-12-09",
+    "scope": "Resolve the two non-demo issues raised by the TASK-070 closeout; do not change the demo candidate application code or the current.reused API contract.",
+    "work_context": {
+      "change": "Synchronized the R01 task-reading registry with CURRENT phase PHASE-20261209-01 and active TASK-067 through TASK-070. The selector now treats a missing legacy common_baseline_url on a new-phase task as the current CURRENT baseline; explicit unknown baseline pins remain rejected.",
+      "generated_views": [
+        "docs/design/lesson-registration/CURRENT-DESIGN.json",
+        "docs/design/lesson-registration/CURRENT-DESIGN.md"
+      ],
+      "checks": [
+        "tools/work_context.py --check: pass, four active tasks",
+        "tools/test_work_context.py: 16 passed",
+        "tools/generate_lesson_current_design.mjs --check: pass",
+        "tools/project_docs.py --check: pass, 66 projections current"
+      ]
+    },
+    "fixture_portability": {
+      "change": "Hash and parse the synthetic model-evaluation fixture after canonicalizing CRLF to LF, preserving the approved content digest independent of checkout line endings.",
+      "check": "With the fixture temporarily converted to CRLF, dev.py test r02-preparation passed all 62 tests.",
+      "restoration": "Fixture restored byte-for-byte after the CRLF simulation; no fixture content change."
+    }
+  }
+}

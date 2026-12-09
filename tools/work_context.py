@@ -232,10 +232,15 @@ def task_context(task_id, cfg, state, resolved, *, select=(), include_optional=F
          f"missing/outside-task application evidence: {task_id}")
     old_baseline = (task.get("traceability") or {}).get("common_baseline_url")
     current_baseline = state["common_design_baseline_ref"]["url"]
-    need(old_baseline in (current_baseline, cfg["assignment_baseline_ref"]),
-         f"unknown task assignment baseline: {task_id}; confirm owner/R01")
-    baseline_role = ("current" if old_baseline == current_baseline
-                     else "historical_assignment")
+    if old_baseline is None:
+        # New-phase tasks may not carry the legacy assignment pin. Their
+        # selected baseline is the one explicitly recorded in CURRENT.
+        baseline_role = "current"
+    else:
+        need(old_baseline in (current_baseline, cfg["assignment_baseline_ref"]),
+             f"unknown task assignment baseline: {task_id}; confirm owner/R01")
+        baseline_role = ("current" if old_baseline == current_baseline
+                         else "historical_assignment")
     for group in item["optional"]:
         need(group["when"].strip(), f"optional source without trigger: {task_id}")
     live = list(dict.fromkeys(cfg["live_common"] + [cfg["phase_ref"], path]
