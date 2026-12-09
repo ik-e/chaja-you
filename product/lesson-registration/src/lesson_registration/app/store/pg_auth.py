@@ -38,8 +38,9 @@ def _ts(value):
 
 
 class PgAuth:
-    def __init__(self, store, runtime, environment="MOCK"):
+    def __init__(self, store, runtime, environment="MOCK", *, demo_retention=False):
         self.store, self.runtime, self.environment = store, runtime, environment
+        self.demo_retention = demo_retention and environment == "MOCK"
 
     # ---- projection ----------------------------------------------------
     def _view(self, row, now):
@@ -108,12 +109,22 @@ class PgAuth:
         with self.store.transaction() as conn:
             owner = self.store.require_owner(conn, owner)
             row = self._row(conn, owner, access_id, generation)
-            return {"action": "STATUS", "current": self._view(row, self._now(conn))}
+            return {"action": "STATUS", "current": self._current_view(conn, row)}
+
+    def _current_view(self, conn, row):
+        current = self._view(row, self._now(conn))
+        if current["access"]["availability"] == "USABLE":
+            try:
+                self._require_reuse_source(conn, row)
+            except AppError:
+                current["access"].update(availability="UNUSABLE", session_usage="UNUSABLE")
+        return current
 
     @staticmethod
-    def _retention_view(row):
+    def _retention_view(row, now):
         return {"access_id": str(row["access_id"]), "generation": row["generation"],
-                "retained": row["scope"].get("retained_auth_status") == "RETAINED",
+                "retained": row["scope"].get("retained_auth_status") == "RETAINED"
+                and row["expires_at"] > now and row["blocked_at"] is None,
                 "expires_at": _ts(row["expires_at"])}
 
     def retain_auth_state(self, owner, access_id, body):
@@ -128,11 +139,12 @@ class PgAuth:
             row = self._row(conn, owner, access_id, generation)
             now = self._now(conn)
             if row["scope"].get("retained_auth_status") == "RETAINED":
-                return self._retention_view(row), 200
+                return self._retention_view(row, now), 200
             access = self._view(row, now)["access"]
             if (row["scope"].get("auth_phase") != "VERIFIED" or row["blocked_at"] is not None
                     or row["expires_at"] <= now or access["availability"] != "USABLE"
-                    or not row["scope"].get("verified_native_account_key")):
+                    or not row["scope"].get("verified_native_account_key")
+                    or row["scope"].get("retained_auth_source")):
                 raise AppError("AUTH_REQUIRED", "현재 인증된 합성 계정만 보존할 수 있습니다.")
             if row["environment"] != "MOCK" or row["scope"].get("purpose") != "WORK_GOAL":
                 raise AppError("PERMISSION_DENIED", "이 합성 작업 범위는 인증 보존을 지원하지 않습니다.")
@@ -157,7 +169,7 @@ class PgAuth:
                         or row["scope"].get("verified_native_account_key") != request["account_ref"]):
                     raise AppError("AUTH_REQUIRED", "보존 중 인증 범위가 변경됐습니다.")
                 if row["scope"].get("retained_auth_status") == "RETAINED":
-                    existing = self._retention_view(row)
+                    existing = self._retention_view(row, now)
                     discard_new = True
                 else:
                     scope = {**row["scope"], "retained_auth_status": "RETAINED",
@@ -167,7 +179,7 @@ class PgAuth:
                     conn.execute("UPDATE access_contexts SET scope=%s WHERE access_id=%s",
                                  (Jsonb(scope), access_id))
                     row = self._row(conn, owner, access_id, generation)
-                    existing = self._retention_view(row)
+                    existing = self._retention_view(row, now)
             if discard_new:
                 cleanup = getattr(self.runtime, "revoke_state", None)
                 if callable(cleanup):
@@ -189,7 +201,7 @@ class PgAuth:
         with self.store.transaction() as conn:
             owner = self.store.require_owner(conn, owner)
             row = self._row(conn, owner, access_id, generation)
-            return self._retention_view(row)
+            return self._retention_view(row, self._now(conn))
 
     def retained_auth_binding(self, access_id, generation, *, effect=True):
         """Trusted R05-only read of private locator; never used by a public response projection."""
@@ -251,10 +263,11 @@ class PgAuth:
             with self.store.transaction() as conn:
                 owner = self.store.require_owner(conn, owner)
                 row = self._row(conn, owner, receipt["access_id"], receipt["generation"])
-                view["current"] = self._view(row, self._now(conn))
+                view["current"] = self._current_view(conn, row)
         except AppError:
             pass  # the immutable receipt stands without a current projection
-        if grant is not None and not outcome["replayed"] and "current" in view:
+        if (grant is not None and not outcome["replayed"]
+                and view.get("current", {}).get("state") == "HUMAN"):
             view["grant"] = grant
         return view, 200
 
@@ -362,7 +375,114 @@ class PgAuth:
 
         outcome = self.store.execute_command(owner, "AUTH_OPEN", key, {"action": "OPEN", "scope": scope},
                                              {"scope": scope}, operation, stamp=True)
+        if issued and self.demo_retention and self._try_reuse(owner, scope, outcome["receipt"]):
+            issued.clear()
         return self._respond(outcome, "OPEN", owner, grant=issued or None)
+
+    def _retained_source(self, conn, target, *, source_id=None):
+        """Find consent for the exact linked MOCK account, separate from the new work access."""
+        rows = conn.execute(
+            "SELECT a.* FROM access_contexts a JOIN external_accounts e "
+            "ON e.owner_id=a.owner_id AND e.external_account_id=a.verified_account_id "
+            "WHERE a.owner_id=%s AND a.platform_id='PL01' AND a.environment='MOCK' "
+            "AND a.verified_account_id=%s AND a.access_id<>%s "
+            "AND e.platform_id=a.platform_id AND e.environment=a.environment AND e.link_state='LINKED' "
+            "AND e.native_account_key=a.scope->>'verified_native_account_key' "
+            "AND a.blocked_at IS NULL AND a.expires_at>CURRENT_TIMESTAMP "
+            "AND a.scope->>'retained_auth_status'='RETAINED' "
+            "AND a.scope->>'auth_phase'='VERIFIED' AND a.scope->>'permission'='GRANTED' "
+            "AND a.scope->>'operation'='REGISTER' AND a.scope->>'retained_auth_state_ref' IS NOT NULL "
+            "AND (%s::uuid IS NULL OR a.access_id=%s::uuid) "
+            "ORDER BY a.scope->>'retained_auth_at' DESC, a.access_id LIMIT 1 FOR SHARE OF a,e",
+            (target["owner_id"], target["expected_account_id"], target["access_id"], source_id, source_id))
+        return rows.fetchone()
+
+    def _try_reuse(self, owner, scope, receipt):
+        restore = getattr(self.runtime, "restore_for_work", None)
+        if not callable(restore) or scope.get("purpose") != "WORK_GOAL":
+            return False
+        access_id, generation = receipt["access_id"], receipt["generation"]
+        with self.store.transaction() as conn:
+            self.store.require_owner(conn, owner)
+            row = self._row(conn, owner, access_id, generation)
+            if row["platform_id"] != "PL01" or row["scope"].get("operation") != "REGISTER":
+                return False
+            source = self._retained_source(conn, row)
+            if source is None:
+                return False
+            grant_hash = row["scope"]["grant_hash"]
+            request = {"access_id": access_id, "generation": generation, "owner_id": str(owner),
+                       "expected_account_id": str(row["expected_account_id"]),
+                       "account_ref": source["scope"]["verified_native_account_key"],
+                       "state_ref": source["scope"]["retained_auth_state_ref"]}
+        try:
+            verified = restore(request)
+        except AppError:
+            return False  # A missing or invalid synthetic session follows the existing human login path.
+        keep = False
+        try:
+            with self.store.transaction() as conn:
+                self.store.require_owner(conn, owner)
+                self._scope_checks(conn, owner, scope)
+                row = self._row(conn, owner, access_id, generation, lock=True)
+                now = self._now(conn)
+                current = self._retained_source(conn, row, source_id=source["access_id"])
+                if (row["blocked_at"] is not None or row["expires_at"] <= now
+                        or row["scope"]["auth_phase"] != "HUMAN" or row["scope"].get("grant_hash") != grant_hash
+                        or current is None or current["scope"]["retained_auth_state_ref"] != request["state_ref"]):
+                    return False
+                self._finish(conn, owner, row, {**row["scope"],
+                             "retained_auth_source": str(source["access_id"])}, verified)
+                conn.execute("UPDATE access_contexts SET expires_at=LEAST(expires_at,%s) WHERE access_id=%s",
+                             (current["expires_at"], access_id))
+            keep = True
+            return True
+        except AppError:
+            return False
+        finally:
+            if not keep:
+                self.runtime.discard_session(access_id, generation)
+
+    def _require_reuse_source(self, conn, row):
+        source_id = row["scope"].get("retained_auth_source")
+        if source_id and self._retained_source(conn, row, source_id=source_id) is None:
+            raise AppError("AUTH_REQUIRED", "보존된 합성 인증이 만료됐거나 철회됐습니다.")
+
+    def dispose_demo_work(self, owner, work_id, goal_ids):
+        """Dispose the live browser after judgement, preserving only explicitly retained encrypted state."""
+        dispose = getattr(self.runtime, "discard_session", None)
+        if not self.demo_retention or not callable(dispose) or not goal_ids:
+            return
+        with self.store.transaction() as conn:
+            self.store.require_owner(conn, owner)
+            state = conn.execute("SELECT current_state FROM works WHERE owner_id=%s AND work_id=%s",
+                                 (owner, work_id)).fetchone()["current_state"]
+        for goal_id in goal_ids:
+            goal = state.get(goal_id, {})
+            access = goal.get("access")
+            if goal.get("phase") != "ENDED" or not access:
+                continue
+            access_id, generation = access["access_id"], access["generation"]
+            with self.store.transaction() as conn:
+                self.store.require_owner(conn, owner)
+                row = self._row(conn, owner, access_id, generation, lock=True)
+                retained = row["scope"].get("retained_auth_status") == "RETAINED"
+                disposed = row["cleanup_state"] == "DISPOSED"
+                if not retained and not disposed and row["blocked_at"] is None:
+                    scope = {**row["scope"], "auth_phase": "CLOSED", "grant_hash": None}
+                    conn.execute("UPDATE access_contexts SET scope=%s,blocked_at=CURRENT_TIMESTAMP,"
+                                 "session_usage=NULL,cleanup_state='PENDING' WHERE access_id=%s",
+                                 (Jsonb(scope), access_id))
+            if disposed:
+                continue
+            try:
+                dispose(access_id, generation)
+            except Exception:
+                if not retained:
+                    self.record_cleanup(owner, access_id, generation, "FAILED")
+                raise
+            if not retained:
+                self.record_cleanup(owner, access_id, generation, "DISPOSED", str(uuid4()))
 
     def _new_grant(self, conn, generation):
         plain = secrets.token_urlsafe(32)
@@ -504,6 +624,7 @@ class PgAuth:
             raise AppError("PERMISSION_DENIED", "이 작업을 실행할 권한이 확인되지 않았습니다.")
         if access["availability"] != "USABLE":
             raise AppError("AUTH_REQUIRED", "인증이 만료됐거나 사용할 수 없습니다.")
+        self._require_reuse_source(conn, row)
         return row
 
     def record_cleanup(self, owner, access_id, generation, outcome, evidence_id=None):
@@ -558,6 +679,7 @@ class PgAuth:
                 raise AppError("PERMISSION_DENIED", "이 작업을 실행할 권한이 확인되지 않았습니다.")
             if access["availability"] != "USABLE":
                 raise AppError("AUTH_REQUIRED", "인증이 만료됐거나 사용할 수 없습니다.")
+            self._require_reuse_source(conn, row)
             return {"permitted": True, "access_id": str(access_id), "generation": generation}
 
     def owns_access(self, owner, access_id, generation):

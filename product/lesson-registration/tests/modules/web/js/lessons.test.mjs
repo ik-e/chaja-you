@@ -76,6 +76,35 @@ test("새 레슨: CREATE 저장 → 확정 → 세 값 갱신", async () => {
   assert.equal(st.latest["common"]["lesson.price"].value, 200000);
 });
 
+test("확정 응답을 받아도 최신본 재조회가 실패하면 같은 명령으로 다시 확인한다", async () => {
+  const { api, st } = fakeServer();
+  const session = createLessonSession(api);
+  session.setLesson("L");
+  await session.save(C("피아노", 200000));
+  const read = api.get.bind(api);
+  api.get = (path, options) => path === "/v1/lessons/L"
+    ? Promise.resolve({ ok: false, unknown: true }) : read(path, options);
+  assert.equal((await session.commit()).kind, "unknown");
+  assert.equal(session.view().latest, null);
+  assert.equal(st.latestRev, 1);
+  api.get = read;
+  assert.equal((await session.retryCommit()).kind, "committed");
+  assert.equal(session.view().latest.revision, 1);
+  const posts = api.calls.filter(([method]) => method === "POST");
+  assert.deepEqual(posts[0], posts[1]);
+});
+
+test("다른 레슨 불러오기가 실패하면 현재 레슨의 저장 대상을 유지한다", async () => {
+  const { api } = fakeServer();
+  const session = createLessonSession(api);
+  session.setLesson("L");
+  await session.save(C("피아노", 200000));
+  api.get = async () => ({ ok: false, status: 503 });
+  assert.equal((await session.load("unavailable")).ok, false);
+  assert.equal(session.lessonId, "L");
+  assert.deepEqual(session.view().draft.content, C("피아노", 200000));
+});
+
 test("확정 뒤 첫 저장은 편집본이 최신본과 같을 때 자동으로 기준을 올림(rebase)", async () => {
   const { api } = fakeServer();
   const s = createLessonSession(api);

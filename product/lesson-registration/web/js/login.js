@@ -55,7 +55,7 @@ export function createLoginStage({ viewerLoader = loadViewer } = {}) {
     const win = st === "ok" ? "✓ 로그인됨" : st === "expired" ? "세션 만료" : st === "opening" ? "로그인 진행 중…" : "크몽 로그인 화면 자리";
     const btn = st === "ok" ? `<button class="p-btn is-primary" data-act="next">미리보기로 이동</button>`
       : st === "opening" ? `<button class="p-btn is-primary" data-act="reopen">로그인 창으로 돌아가기</button>`
-      : `<button class="p-btn is-primary" data-act="open" ${busy ? "disabled" : ""}>${st === "idle" ? "크몽 로그인 창 열기" : "다시 로그인"}</button>`;
+      : `<button class="p-btn is-primary" data-act="open" ${busy ? "disabled" : ""}>${st === "idle" ? "크몽 인증 확인" : "다시 로그인"}</button>`;
     const hint = auth.current?.account_hint && st === "ok" ? `<p class="p-fine" data-account>로그인한 계정: ${esc(auth.current.account_hint)} · 연결한 계정과 같음(서버 확인)</p>` : "";
     const retention = st !== "ok" ? "" : auth.retained
       ? `<p class="p-fine" role="status" data-retained>이 합성 로그인 상태는 이 Windows 사용자 계정에 암호화 보존됩니다(최대 15분). 등록 실행 때 새 브라우저 문맥에서 다시 확인합니다.</p><button class="p-btn" data-act="revoke-retained" ${busy ? "disabled" : ""}>보존 철회 및 이후 실행 차단</button>`
@@ -151,12 +151,25 @@ export function createLoginStage({ viewerLoader = loadViewer } = {}) {
     if (!ctx.progress.open("login")) return ctx.toast("먼저 레슨을 확정 저장하고 크몽 규격 확인을 마쳐 주세요.");
     expired = false;
     const j = judged();
-    showModal();
-    if (j.code === "human" && auth.access) { if (!auth.hasGrant && viewerState !== "absent") await reconnect(); return; }
+    if (j.code === "human" && auth.access) {
+      showModal();
+      if (!auth.hasGrant && viewerState !== "absent") await reconnect();
+      return;
+    }
     detach(); viewerState = "none"; forget(); auth.reset(); ctx.progress.unmark("login");
-    ctx.log.add("크몽 로그인 창 열기");
     const r = await run(() => auth.open(work().work));
-    if (r?.kind === "ok") { persist(); await attachViewer(); }
+    if (r?.kind === "ok") {
+      persist();
+      if (judged().done) {
+        await syncRetentionStatus();
+        hideModal(); ctx.progress.mark("login");
+        ctx.log.add("보존된 합성 인증으로 크몽 계정을 확인했습니다.", "ok");
+      } else {
+        ctx.log.add("크몽 로그인 창 열기");
+        showModal();
+        await attachViewer();
+      }
+    } else if (r) showModal();
     render();
   }
 
@@ -251,7 +264,10 @@ export function createLoginStage({ viewerLoader = loadViewer } = {}) {
     if (r?.kind === "ok") {
       persist();
       // 다시 보낸 OPEN/REFRESH 응답에는 grant가 없다. 로그인 중이면 새 grant를 받는다.
-      if (judged().code === "human" && !auth.hasGrant) await reconnect();
+      if (judged().code === "human") {
+        if (auth.hasGrant) await attachViewer();
+        else await reconnect();
+      }
       else if (judged().done) { ctx.progress.mark("login"); hideModal(); }
     }
     render();

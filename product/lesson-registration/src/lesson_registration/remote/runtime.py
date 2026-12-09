@@ -220,7 +220,7 @@ class RemoteRuntime:
                 "connection": {"connection_ref": s.connection_ref, "verified_generation": s.generation,
                                "account_ref": ident.account_ref}}
 
-    def _close(self, s, binding=None):
+    def _close(self, s, binding=None, *, require_disposal=False):
         s.state = "closed"
         s.grant_hash = None
         s.identity = s.connection_ref = None
@@ -229,7 +229,7 @@ class RemoteRuntime:
             v.dispose()
         for observer in list(s.observers):
             observer.dispose()
-        self._discard(s)
+        self._discard(s, required=require_disposal)
         s.audit.append({"event": "closed", "at": self.clock.now()})
         return {"auth": {"state": "closed"}}
 
@@ -500,14 +500,16 @@ class RemoteRuntime:
         await s.cdp.send("Page.startScreencast", {"format": "jpeg", "quality": 60,
                                                    "maxWidth": b.viewport["width"], "maxHeight": b.viewport["height"]})
 
-    def _discard(self, s: RemoteSession) -> None:
+    def _discard(self, s: RemoteSession, *, required=False) -> None:
         ctx, s.context = s.context, None
         s.page_handle = s.cdp = s.scoped_page = None
         if ctx is not None:
             try:
                 self.host.run(ctx.close(), timeout=15)
             except Exception:
-                pass
+                if required:
+                    s.context = ctx
+                    raise
 
 
 def _default_run(bound) -> dict:

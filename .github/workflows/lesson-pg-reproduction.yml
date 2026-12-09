@@ -10,6 +10,15 @@ on:
       - "product/lesson-registration/tests/modules/app/postgres/**"
       - "product/lesson-registration/pyproject.toml"
       - "product/lesson-registration/uv.lock"
+  pull_request:
+    paths:
+      - "product/lesson-registration/evidence/pg-reproduction.sh"
+      - ".github/workflows/lesson-pg-reproduction.yml"
+      - "product/lesson-registration/src/lesson_registration/app/**"
+      - "product/lesson-registration/tests/modules/app/postgres/**"
+      - "product/lesson-registration/tests/modules/app/test_l2_lesson_confirm.py"
+      - "product/lesson-registration/pyproject.toml"
+      - "product/lesson-registration/uv.lock"
 permissions:
   contents: read
 jobs:
@@ -33,5 +42,9 @@ jobs:
             sudo apt-get install -y --no-install-recommends postgresql-14
           fi
           /usr/lib/postgresql/14/bin/postgres --version
+      - name: Verify lesson persistence and concurrent confirmation on PostgreSQL
+        if: github.event_name == 'pull_request'
+        run: bash product/lesson-registration/evidence/pg-reproduction.sh --lessons-only
       - name: Reproduce existing R03 PostgreSQL tests
+        if: github.event_name != 'pull_request'
         run: bash product/lesson-registration/evidence/pg-reproduction.sh
