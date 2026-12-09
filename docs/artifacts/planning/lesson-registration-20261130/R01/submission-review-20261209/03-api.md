@@ -91,12 +91,12 @@
 
 | 기능 요구사항 | 관련 사용자 요청 |
 | --- | --- |
-| F01~F05 레슨 정보 입력·구조화·저장·재사용 | Q10~Q15, 자료 업로드, 원본 구조화 |
-| F06~F11 지원 조회·업무 선택·준비·보완 | Q28~Q30, Q21 |
-| F12~F18 외부 인증·권한·대상 확인·승인 | Q07, Q16~Q18, Q22~Q27, Q31 |
-| F19~F21 등록·수정/갱신, 외부 삭제 | Q33~Q35 |
-| F22~F29 결과·기록·조회·대응 | Q31~Q32, Q36~Q38 |
-| 공통 계정·연결·삭제 | Q01~Q09, Q17, Q19~Q20, Q23 |
+| F01–F05 레슨 정보 입력·구조화·저장·재사용 | Q10–Q15, 자료 업로드, 원본 구조화 |
+| F06–F11 지원 조회·업무 선택·준비·보완 | Q28–Q30, Q21 |
+| F12–F18 외부 인증·권한·대상 확인·승인 | Q07, Q16–Q18, Q22–Q27, Q31 |
+| F19–F21 등록·수정/갱신, 외부 삭제 | Q33–Q35 |
+| F22–F29 결과·기록·조회·대응 | Q31–Q32, Q36–Q38 |
+| 공통 계정·연결·삭제 | Q01–Q09, Q17, Q19–Q20, Q23 |
 
 계정 설정과 의견 전달의 입력 형식은 미정이다. 외부 수정·삭제는 지원 여부와 변경 권한이 확인된 경우에만 실행한다.
 
@@ -185,7 +185,7 @@
 | --- | --- | --- | --- |
 | SaveWireInput | mode | CREATE / UPDATE | 필수 |
 | SaveWireInput | content | Content | 필수 |
-| SaveWireInput | upload_refs | array<OpaqueRef> (최소 개수 0, 중복 없음) | 선택 |
+| SaveWireInput | upload_refs | `array<OpaqueRef>` (최소 개수 0, 중복 없음) | 선택 |
 | PublicSaveResponse | lesson_id | LessonId | 필수 |
 | PublicSaveResponse | copy | DRAFT / LATEST | 필수 |
 | PublicSaveResponse | changed | boolean | 필수 |
@@ -198,42 +198,42 @@
 | Content | lesson | Lesson | 필수 |
 | Profile | display_name | string (최소 길이 1) | 선택 |
 | Profile | introduction | string | 선택 |
-| Profile | credentials | array<Credential> (최소 개수 0) | 선택 |
-| Profile | links | array<Link> (최소 개수 0) | 선택 |
-| Profile | material_refs | array<MaterialRef> (최소 개수 0) | 선택 |
+| Profile | credentials | `array<Credential>` (최소 개수 0) | 선택 |
+| Profile | links | `array<Link>` (최소 개수 0) | 선택 |
+| Profile | material_refs | `array<MaterialRef>` (최소 개수 0) | 선택 |
 | Lesson | title | string (최소 길이 1) | 선택 |
 | Lesson | description | string | 선택 |
 | Lesson | summary | string | 선택 |
-| Lesson | recruitment | array<string (최소 길이 1)> (최소 개수 0, 중복 없음) | 선택 |
-| Lesson | delivery | array<ONLINE / OFFLINE / TRAVEL> (최소 개수 0, 중복 없음) | 선택 |
-| Lesson | locations | array<Location> (최소 개수 0) | 선택 |
-| Lesson | audience | array<string (최소 길이 1)> (최소 개수 0, 중복 없음) | 선택 |
+| Lesson | recruitment | `array<string (최소 길이 1)>` (최소 개수 0, 중복 없음) | 선택 |
+| Lesson | delivery | `array<ONLINE / OFFLINE / TRAVEL>` (최소 개수 0, 중복 없음) | 선택 |
+| Lesson | locations | `array<Location>` (최소 개수 0) | 선택 |
+| Lesson | audience | `array<string (최소 길이 1)>` (최소 개수 0, 중복 없음) | 선택 |
 | Lesson | participants | object | 선택 |
-| Lesson | packages | array<Package> (최소 개수 0) | 선택 |
-| Lesson | price_conditions | array<string (최소 길이 1)> (최소 개수 0) | 선택 |
-| Lesson | curriculum | array<object> (최소 개수 0) | 선택 |
-| Lesson | preparations | array<string (최소 길이 1)> (최소 개수 0) | 선택 |
-| Lesson | links | array<Link> (최소 개수 0) | 선택 |
-| Lesson | material_refs | array<MaterialRef> (최소 개수 0) | 선택 |
+| Lesson | packages | `array<Package>` (최소 개수 0) | 선택 |
+| Lesson | price_conditions | `array<string (최소 길이 1)>` (최소 개수 0) | 선택 |
+| Lesson | curriculum | `array<object>` (최소 개수 0) | 선택 |
+| Lesson | preparations | `array<string (최소 길이 1)>` (최소 개수 0) | 선택 |
+| Lesson | links | `array<Link>` (최소 개수 0) | 선택 |
+| Lesson | material_refs | `array<MaterialRef>` (최소 개수 0) | 선택 |
 
 #### 준비·보완·검토
 
 | 타입 | 필드 | 형식·제약 | 필수 여부 |
 | --- | --- | --- | --- |
 | PrepareWireInput | goals | GoalList | 필수 |
-| ReprepareWireInput | corrections | array<GoalCorrection> (최소 개수 1, 중복 없음) | 선택 |
+| ReprepareWireInput | corrections | `array<GoalCorrection>` (최소 개수 1, 중복 없음) | 선택 |
 | PreparationContinuation | preparation_end_id | Id | 필수 |
-| PreparationContinuation | items | array<PreparedItem> (최소 개수 1, 중복 없음) | 필수 |
+| PreparationContinuation | items | `array<PreparedItem>` (최소 개수 1, 중복 없음) | 필수 |
 | PreparedItem | 분기 1 · goal_index | integer (최소 0, 최대 9007199254740991) | 필수 |
 | PreparedItem | 분기 1 · status | READY | 필수 |
 | PreparedItem | 분기 1 · reviewed_goal | MockReviewedGoal | 필수 |
 | PreparedItem | 분기 1 · basis | PreparedBasis | 필수 |
-| PreparedItem | 분기 1 · shared_impact_refs | array<OpaqueRef> (최소 개수 0, 중복 없음) | 필수 |
-| PreparedItem | 분기 1 · required_consents | array<RB_ReviewConsent> (최소 개수 0, 중복 없음) | 필수 |
+| PreparedItem | 분기 1 · shared_impact_refs | `array<OpaqueRef>` (최소 개수 0, 중복 없음) | 필수 |
+| PreparedItem | 분기 1 · required_consents | `array<RB_ReviewConsent>` (최소 개수 0, 중복 없음) | 필수 |
 | PreparedItem | 분기 2 · goal_index | integer (최소 0, 최대 9007199254740991) | 필수 |
 | PreparedItem | 분기 2 · status | INPUT_REQUIRED / AUTH_REQUIRED / UNSUPPORTED / FAILED / UNKNOWN | 필수 |
-| PreparedItem | 분기 2 · issues | array<Error> (최소 개수 1) | 필수 |
-| PreparedItem | 분기 2 · requirements | array<RB_FieldRequirement> (최소 개수 0, 중복 없음) | 필수 |
+| PreparedItem | 분기 2 · issues | `array<Error>` (최소 개수 1) | 필수 |
+| PreparedItem | 분기 2 · requirements | `array<RB_FieldRequirement>` (최소 개수 0, 중복 없음) | 필수 |
 | PreparedItem | 분기 2 · condition_ref | OpaqueRef | 선택 |
 | PreparedBasis | latest_content_digest | Digest | 필수 |
 | PreparedBasis | scope_digest | Digest | 필수 |
@@ -241,7 +241,7 @@
 | PreparedBasis | valid_until | string (date-time) | 필수 |
 | GoalCorrection | goal_index | integer (최소 0, 최대 9007199254740991) | 필수 |
 | GoalCorrection | answers | RB_InputFields (1개 이상 키) | 조건부: answers 또는 inherit_fields 중 하나 이상 필수 |
-| GoalCorrection | inherit_fields | array<string (최소 길이 1)> (최소 개수 1, 중복 없음) | 조건부: answers 또는 inherit_fields 중 하나 이상 필수 |
+| GoalCorrection | inherit_fields | `array<string (최소 길이 1)>` (최소 개수 1, 중복 없음) | 조건부: answers 또는 inherit_fields 중 하나 이상 필수 |
 
 #### 외부 인증·보존 동의
 
@@ -279,15 +279,15 @@
 
 | 타입 | 필드 | 형식·제약 | 필수 여부 |
 | --- | --- | --- | --- |
-| AcceptWireInput | item_indices | array<integer (최소 0, 최대 9007199254740991)> (최소 개수 1, 중복 없음) | 필수 |
+| AcceptWireInput | item_indices | `array<integer (최소 0, 최대 9007199254740991)>` (최소 개수 1, 중복 없음) | 필수 |
 | AcceptWireInput | decision | Decision | 필수 |
-| AcceptWireInput | consent_refs | array<OpaqueRef> (최소 개수 0, 중복 없음) | 선택 |
+| AcceptWireInput | consent_refs | `array<OpaqueRef>` (최소 개수 0, 중복 없음) | 선택 |
 | PublicAcceptanceResponse | 분기 1 · decision_record_id | Id | 필수 |
 | PublicAcceptanceResponse | 분기 1 · decision | DENY | 필수 |
 | PublicAcceptanceResponse | 분기 2 · decision_record_id | Id | 필수 |
 | PublicAcceptanceResponse | 분기 2 · decision | APPROVE | 필수 |
 | PublicAcceptanceResponse | 분기 2 · acceptance_record_id | Id | 필수 |
-| PublicAcceptanceResponse | 분기 2 · admissions | array<PublicAdmission> (최소 개수 1, 중복 없음) | 필수 |
+| PublicAcceptanceResponse | 분기 2 · admissions | `array<PublicAdmission>` (최소 개수 1, 중복 없음) | 필수 |
 | PublicOperationQuery | record_id (경로) | Id | 필수 |
 | PublicAdmission | 분기 1 · goal_index | integer (최소 0, 최대 9007199254740991) | 필수 |
 | PublicAdmission | 분기 1 · status | ACCEPTED | 필수 |
@@ -298,9 +298,9 @@
 | Error | message | string (최소 길이 1) | 필수 |
 | Error | field | string (최소 길이 1) | 선택 |
 | ResultFrame | outcome | Outcome | 필수 |
-| ResultFrame | errors | array<Error> (최소 개수 0) | 필수 |
-| ResultFrame | effects | array<Effect> (최소 개수 0) | 필수 |
-| ResultFrame | evidence | array<Evidence> (최소 개수 0) | 필수 |
+| ResultFrame | errors | `array<Error>` (최소 개수 0) | 필수 |
+| ResultFrame | effects | `array<Effect>` (최소 개수 0) | 필수 |
+| ResultFrame | evidence | `array<Evidence>` (최소 개수 0) | 필수 |
 
 전체 중첩 타입·조건부 필드: [JSON Schema](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/integrated-schema-v04.json). PreparationContinuation·PreparedItem·ResultFrame은 내부 의미 타입이며 공개 응답 형식은 미정이다.
 
@@ -309,8 +309,8 @@
 | 타입 | 제약 |
 | --- | --- |
 | LessonId | UUID 문자열; 작성 시 생성, 최초 유효 저장 시 행 생성 |
-| Id | 정수 1~9007199254740991 |
-| OpaqueRef | 길이 1~256 문자열; 인증 토큰 자체와 구별 |
+| Id | 정수 1–9007199254740991 |
+| OpaqueRef | 길이 1–256 문자열; 인증 토큰 자체와 구별 |
 | GoalList | Goal 배열, 1개 이상, 중복 없음; goal_index는 해당 요청 배열 위치 |
 | Outcome | CONFIRMED / FAILED / NOT_REACHED / UNKNOWN |
 

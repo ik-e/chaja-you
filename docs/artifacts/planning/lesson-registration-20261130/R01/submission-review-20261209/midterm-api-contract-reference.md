@@ -19,32 +19,32 @@ API 설계서의 기존 v1 및 목표 의미 계약을 조회하기 위한 보�
 | Q07 | 외부 계정 연결 | 정의 후보 | platform_id*: PlatformId; connection_ref*: OpaqueRef | AccountView / AccessEvaluation |
 | Q08 | 외부 계정 연결 해제 | 정의 후보 | platform_id*: PlatformId; connection_record_id*: Id; impact_ref: OpaqueRef | AccountView / Impact |
 | Q09 | 계정 삭제 | 정의 후보 | confirm*: true; impact_ref: OpaqueRef | AccountView / Impact |
-| Q10 | 신규 레슨 임시저장 | 정의 후보 | content*: Content; upload_refs: array<string (최소 길이 1)> (최소 개수 0, 중복 없음); lesson_id*: LessonId | SaveEnd |
-| Q11 | 신규 레슨 확정 저장 | 정의 후보 | content*: Content; upload_refs: array<string (최소 길이 1)> (최소 개수 0, 중복 없음); lesson_id*: LessonId | SaveEnd |
+| Q10 | 신규 레슨 임시저장 | 정의 후보 | content*: Content; upload_refs: `array<string (최소 길이 1)>` (최소 개수 0, 중복 없음); lesson_id*: LessonId | SaveEnd |
+| Q11 | 신규 레슨 확정 저장 | 정의 후보 | content*: Content; upload_refs: `array<string (최소 길이 1)>` (최소 개수 0, 중복 없음); lesson_id*: LessonId | SaveEnd |
 | Q12 | 레슨 목록 조회 | 정의 후보 | object | LessonList |
 | Q13 | 레슨 저장본 조회 | 정의 후보 | lesson_id*: LessonId; copy: Copy | LessonData |
-| Q14 | 기존 편집본 저장 | 정의 후보 | lesson_id*: LessonId; content*: Content; upload_refs: array<string (최소 길이 1)> (최소 개수 0, 중복 없음) | SaveEnd |
-| Q15 | 기존 레슨 최신본 확정 | 정의 후보 | lesson_id*: LessonId; content*: Content; upload_refs: array<string (최소 길이 1)> (최소 개수 0, 중복 없음) | SaveEnd |
+| Q14 | 기존 편집본 저장 | 정의 후보 | lesson_id*: LessonId; content*: Content; upload_refs: `array<string (최소 길이 1)>` (최소 개수 0, 중복 없음) | SaveEnd |
+| Q15 | 기존 레슨 최신본 확정 | 정의 후보 | lesson_id*: LessonId; content*: Content; upload_refs: `array<string (최소 길이 1)>` (최소 개수 0, 중복 없음) | SaveEnd |
 | Q16 | 외부 등록물 연결 | 정의 후보 | lesson_id*: LessonId; target*: ExternalTarget | TargetRef / ReflectionResult |
 | Q17 | 외부 등록물 연결 해제 | 정의 후보 | lesson_id*: LessonId; target*: ExternalTarget | BindingEnd |
 | Q18 | 외부 등록물 재연결 | 정의 후보 | lesson_id*: LessonId; target*: ExternalTarget | TargetRef / ReflectionResult |
 | Q19 | 편집본 삭제 | 정의 후보 | lesson_id*: LessonId; impact_ref: OpaqueRef | DraftDeleteEnd |
 | Q20 | 레슨 삭제 | 정의 후보 | lesson_id*: LessonId; impact_ref: OpaqueRef | Impact |
-| Q21 | 다른 레슨/외부 정보 가져오기 | 정의 후보 | source*: ImportSource; fields: array<string (최소 길이 1)> (최소 개수 1, 중복 없음) | ImportCandidate |
+| Q21 | 다른 레슨/외부 정보 가져오기 | 정의 후보 | source*: ImportSource; fields: `array<string (최소 길이 1)>` (최소 개수 1, 중복 없음) | ImportCandidate |
 | Q22 | 외부 인증 | 정의 후보 | platform_id*: PlatformId; connection_record_id: Id | AccessRef / RuntimeContext |
-| Q23 | 외부 인증/접근/보존 종료 | 정의 후보 | platform_id*: PlatformId; approval_record_ids: array<integer (최소 1, 최대 9007199254740991)> (최소 개수 1, 중복 없음); access_ref: OpaqueRef; connection_record_id: Id | Impact |
+| Q23 | 외부 인증/접근/보존 종료 | 정의 후보 | platform_id*: PlatformId; approval_record_ids: `array<integer (최소 1, 최대 9007199254740991)>` (최소 개수 1, 중복 없음); access_ref: OpaqueRef; connection_record_id: Id | Impact |
 | Q24 | 외부 접근 권한 결정 | 정의 후보 | condition_ref*: OpaqueRef; decision*: Decision | GrantDecision |
 | Q25 | 인증 정보 보존 권한 결정 | 정의 후보 | condition_ref*: OpaqueRef; decision*: Decision | GrantDecision |
 | Q26 | 인증 정보 전달 권한 결정 | 정의 후보 | condition_ref*: OpaqueRef; decision*: Decision | GrantDecision |
-| Q27 | 외부 변경 권한 결정 | 정의 후보 | preparation_end_id*: Id; item_indices*: array<integer (최소 0, 최대 9007199254740991)> (최소 개수 1, 중복 없음); decision*: Decision; consent_refs: array<OpaqueRef> (최소 개수 0, 중복 없음) | GrantDecision |
+| Q27 | 외부 변경 권한 결정 | 정의 후보 | preparation_end_id*: Id; item_indices*: `array<integer (최소 0, 최대 9007199254740991)>` (최소 개수 1, 중복 없음); decision*: Decision; consent_refs: `array<OpaqueRef>` (최소 개수 0, 중복 없음) | GrantDecision |
 | Q28 | 외부 업무 정보 준비 | 정의 후보 | goals*: GoalList | PreparationContinuation |
-| Q29 | 외부 업무 정보 재준비 | 정의 후보 | preparation_end_id*: Id; corrections: array<GoalCorrection> (최소 개수 1, 중복 없음) | PreparationContinuation |
+| Q29 | 외부 업무 정보 재준비 | 정의 후보 | preparation_end_id*: Id; corrections: `array<GoalCorrection>` (최소 개수 1, 중복 없음) | PreparationContinuation |
 | Q30 | 플랫폼 지원/조건 조회 | 의미 정의; 공개 query 매핑 미정 | platform_id*: PlatformId; action*: READ / CREATE / UPDATE / DELETE | SupportInfo |
 | Q31 | 외부 대상 목록/상세/상태 조회 | 정의 후보 | kind*: LIST; platform_id*: PlatformId; object_kind*: string (최소 길이 1) 또는 kind*: ITEM; target*: ExternalTarget | Observation / QueryResult |
 | Q32 | 외부 변경 결과 확인 | 정의 후보 | original_start_id*: integer (최소 1, 최대 9007199254740991) | EffectVerdict / ReflectionResult? |
-| Q33 | 외부 관리 대상 생성 | 정의 후보 | goals*: array<CreateGoal> (최소 개수 1, 중복 없음); approvals: array<ApprovalItem> (최소 개수 0, 중복 없음) | Admission / AcceptedGoals / EffectVerdict[] / ReflectionResult[] |
-| Q34 | 외부 정보/상태 수정 | 변경 실행 보류 | goals*: array<UpdateGoal> (최소 개수 1, 중복 없음); approvals: array<ApprovalItem> (최소 개수 0, 중복 없음) | Admission / AcceptedGoals / EffectVerdict[] / ReflectionResult[] |
-| Q35 | 외부 관리 대상 삭제 | 변경 실행 보류 | goals*: array<DeleteGoal> (최소 개수 1, 중복 없음); approvals: array<ApprovalItem> (최소 개수 0, 중복 없음) | Admission / AcceptedGoals / EffectVerdict[] / ReflectionResult[] |
+| Q33 | 외부 관리 대상 생성 | 정의 후보 | goals*: `array<CreateGoal>` (최소 개수 1, 중복 없음); approvals: `array<ApprovalItem>` (최소 개수 0, 중복 없음) | Admission / AcceptedGoals / EffectVerdict[] / ReflectionResult[] |
+| Q34 | 외부 정보/상태 수정 | 변경 실행 보류 | goals*: `array<UpdateGoal>` (최소 개수 1, 중복 없음); approvals: `array<ApprovalItem>` (최소 개수 0, 중복 없음) | Admission / AcceptedGoals / EffectVerdict[] / ReflectionResult[] |
+| Q35 | 외부 관리 대상 삭제 | 변경 실행 보류 | goals*: `array<DeleteGoal>` (최소 개수 1, 중복 없음); approvals: `array<ApprovalItem>` (최소 개수 0, 중복 없음) | Admission / AcceptedGoals / EffectVerdict[] / ReflectionResult[] |
 | Q36 | 현재 처리 과정/기존 요청 결과 조회 | 정의 후보 | record_id*: integer (최소 1, 최대 9007199254740991) | ProgressView |
 | Q37 | 오류 대응 안내 조회 | 정의 후보 | record_id*: integer (최소 1, 최대 9007199254740991) | Impact / AllowedResponse |
 | Q38 | 후속 동작 전달 | 정의 후보 | original_record_id*: Id; next_request_ref*: OpaqueRef | CommandDecision / RoutedResult |

@@ -73,7 +73,7 @@ flowchart TD
 | --- | --- |
 | [보정 로직](https://github.com/ik-e/chaja-you/blob/8c56fd3ece55bd1413d5cf25d3d7d24712e10ee3/product/lesson-registration/src/lesson_registration/preparation/reflection.py) | 오류 탐지, 보정 호출 제한, 값·인용 보존 검사 |
 | [준비 검증 로직](https://github.com/ik-e/chaja-you/blob/8c56fd3ece55bd1413d5cf25d3d7d24712e10ee3/product/lesson-registration/src/lesson_registration/preparation/provider.py) | 필수값과 근거 검증, 오류 처리 |
-| [시험 코드](https://github.com/ik-e/chaja-you/blob/8c56fd3ece55bd1413d5cf25d3d7d24712e10ee3/product/lesson-registration/tests/modules/preparation/test_reflection.py) | SC-01~06의 입력 및 합격 조건 |
+| [시험 코드](https://github.com/ik-e/chaja-you/blob/8c56fd3ece55bd1413d5cf25d3d7d24712e10ee3/product/lesson-registration/tests/modules/preparation/test_reflection.py) | SC-01–06의 입력 및 합격 조건 |
 | [CI 실행 기록](https://github.com/ik-e/chaja-you/actions/runs/47014119000/job/143939171622) | 2026.12.03 정보 준비 모듈 시험 61/61 통과 |
 
 CI job 로그를 다시 조회하여 `Ran 61 tests in 1.954s` 및 `OK`를 확인했다. 사례별 판정은 고정된 시험 코드의 6개 테스트 메서드와 해당 모듈 전체 성공 기록을 대조한 것이다. 개별 메서드 출력·후보별 원시 추적 로그는 확보되지 않았다.
