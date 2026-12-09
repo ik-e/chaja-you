@@ -24,11 +24,12 @@ test("보존 상태 문구: 미보존·보존(만료 시각)·만료·미확인�
   assert.equal(retentionText({ retained: true, retainedUntil: "2026-12-09T01:10:00Z" }, now).state, "retained");
   assert.equal(retentionText({ retained: true, retainedUntil: "2026-12-09T00:59:00Z" }, now).state, "expired");
   assert.equal(retentionText({ retentionUnknown: true }, now).state, "unknown");
+  assert.equal(retentionText({ access: { reused: true } }, now).state, "reused");
 });
 
 test("보존 조회에 실패하면 '보존 안 함'으로 단정하지 않는다", async () => {
   const api = {
-    post: async () => ({ ok: true, status: 200, data: { receipt: { access_id: "A", generation: 1 }, current: { state: "VERIFIED" } } }),
+    post: async () => ({ ok: true, status: 200, data: { receipt: { access_id: "A", generation: 1 }, current: { state: "VERIFIED" }, grant: { viewer_grant: "x" } } }),
     get: async () => ({ ok: false, unknown: true }),
   };
   const a = createAuthSession(api);
@@ -38,4 +39,15 @@ test("보존 조회에 실패하면 '보존 안 함'으로 단정하지 않는�
   assert.equal(retentionText(a).state, "unknown");
   a.reset();
   assert.equal(a.retentionUnknown, false);
+});
+
+test("OPEN이 grant 없이 확인되면 재사용, 사람이 로그인하는 OPEN은 아니다", async () => {
+  const work = { work_id: "W", selection_change_no: 1, goals: [{ item: { goal_id: "G" } }] };
+  const reply = (current, grant) => ({ post: async () => ({ ok: true, status: 200, data: { receipt: { access_id: "A", generation: 1 }, current, grant } }) });
+  const reused = createAuthSession(reply({ state: "VERIFIED" }));
+  await reused.open(work);
+  assert.equal(retentionText(reused).state, "reused");
+  const human = createAuthSession(reply({ state: "HUMAN" }, { viewer_grant: "x" }));
+  await human.open(work);
+  assert.equal(retentionText(human).state, "none");
 });

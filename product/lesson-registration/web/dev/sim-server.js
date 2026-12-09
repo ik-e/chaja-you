@@ -214,10 +214,12 @@ export function createSimFetch({ latencyMs = 120, now = () => Date.now() } = {})
       const grant = () => ({ viewer_grant: "sim-" + uid(), generation: 1, expires_at: new Date(now() + 300000).toISOString() });
       if (a === "OPEN") {
         const w = S.works[body.scope.work_id]; if (!w) return problem(404, "NOT_FOUND", "업무를 찾을 수 없습니다.");
-        const x = { id: uid(), state: "HUMAN", workId: w.id }; S.accesses[x.id] = x;
+        // 유효한 보존 인증이 있으면 새 업무는 grant 없이 바로 확인된다(R03 TASK-068 동작을 흉내).
+        const reuse = Object.values(S.accesses).some((s) => s.retainedUntil > now());
+        const x = { id: uid(), state: reuse ? "VERIFIED" : "HUMAN", workId: w.id }; S.accesses[x.id] = x;
         const first = { action: a, receipt: { kind: "AUTH_OPEN", state: "COMMITTED", access_id: x.id, generation: 1 }, current: accessView(x) };
         S.commands[body.request_key] = { status: 200, body: first };
-        return json(200, { ...first, grant: grant() });
+        return json(200, reuse ? first : { ...first, grant: grant() });
       }
       const x = S.accesses[body.access_id]; if (!x) return problem(404, "NOT_FOUND", "접근을 찾을 수 없습니다.");
       if (a === "FINISH" || a === "REFRESH") if (x.state !== "HUMAN") return problem(409, "INVALID_PHASE", "사용자 인증 단계가 아니거나 만료됐습니다.");
@@ -225,6 +227,14 @@ export function createSimFetch({ latencyMs = 120, now = () => Date.now() } = {})
       const out = { action: a, receipt: { kind: "AUTH_" + a, state: "COMMITTED", access_id: x.id, generation: 1 }, current: accessView(x) };
       S.commands[body.request_key] = { status: 200, body: out };
       return json(200, a === "REFRESH" ? { ...out, grant: grant() } : out);
+    }
+    // 합성 인증 보존(시연본은 암호화 저장 없이 만료 시각만 흉내 낸다)
+    if ((m = p.match(/^\/v2\/access-contexts\/([^/]+)\/retentions$/))) {
+      const x = S.accesses[m[1]]; if (!x) return problem(404, "NOT_FOUND", "접근을 찾을 수 없습니다.");
+      if (method === "POST") { if (x.state !== "VERIFIED") return problem(409, "AUTH_REQUIRED", "현재 인증된 합성 계정만 보존할 수 있습니다."); x.retainedUntil = now() + 900000; }
+      if (method === "DELETE") { x.retainedUntil = 0; x.state = "CLOSED"; return json(200, { access_id: x.id, generation: 1, revoked: true }); }
+      const kept = x.retainedUntil > now();
+      return json(200, { access_id: x.id, generation: 1, retained: kept, expires_at: new Date(kept ? x.retainedUntil : now()).toISOString() });
     }
     return problem(404, "NOT_FOUND", "지원하지 않는 요청입니다: " + method + " " + p);
   }

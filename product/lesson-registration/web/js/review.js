@@ -119,7 +119,7 @@ export function createReviewStage() {
       <div class="p-approve"><label class="p-check"><input type="checkbox" data-agree ${agree ? "checked" : ""}><span>위 미리보기 내용(최신본 ${L ? "v" + L.revision : ""})을 크몽 심사에 제출하는 데 동의합니다.${gapCount ? ` 서버 검토값이 없는 항목(${gapCount}개)은 입력값으로 확인했습니다.` : ""}</span></label>${extra}
       <button class="p-btn is-primary is-lg" data-act="submit" ${can ? "" : "disabled"} ${busy ? 'aria-busy="true"' : ""}>${busy ? '<span class="p-spin"></span>요청 중' : "크몽 심사 제출 요청"}</button>
       <p class="p-fine" data-retention-state="${retentionText(ctx.auth).state}">${esc(retentionText(ctx.auth).text)}</p>
-      <button class="p-btn" data-act="retention">로그인 보존 설정(선택)</button>
+      ${retentionText(ctx.auth).state === "reused" ? "" : '<button class="p-btn" data-act="retention">로그인 보존 설정(선택)</button>'}
       <p class="p-fine">승인한 내용만 제출합니다. 승인 뒤 레슨을 고치면 승인이 해제됩니다.</p>
       ${ctx.auth.current?.account_hint ? `<p class="p-fine">로그인한 계정: ${esc(ctx.auth.current.account_hint)}</p>` : ""}</div>`;
   }

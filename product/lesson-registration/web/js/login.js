@@ -59,8 +59,9 @@ export function createLoginStage({ viewerLoader = loadViewer } = {}) {
     const hint = auth.current?.account_hint && st === "ok" ? `<p class="p-fine" data-account>로그인한 계정: ${esc(auth.current.account_hint)} · 연결한 계정과 같음(서버 확인)</p>` : "";
     const kept = retentionText(auth);
     const note = retentionMessage && retentionLoadedFor === `${auth.access?.accessId}:${auth.access?.generation}` ? `<p class="p-fine" role="status">${esc(retentionMessage)}</p>` : "";
-    const retention = st !== "ok" ? "" : kept.state === "retained" || kept.state === "expired"
-      ? `<p class="p-fine" role="status" data-retained data-retention-state="${kept.state}">${esc(kept.text)} Windows DPAPI로 암호화해 이 Windows 사용자 계정에만 둡니다. 다른 레슨의 새 등록에는 아직 쓰지 않아 다시 로그인합니다.</p><button class="p-btn" data-act="revoke-retained" ${busy ? "disabled" : ""}>보존 철회 및 이후 실행 차단</button>`
+    const retention = st !== "ok" ? "" : kept.state === "reused"
+      ? `<p class="p-fine" role="status" data-reused data-retention-state="reused">${esc(kept.text)}</p>` : kept.state === "retained" || kept.state === "expired"
+      ? `<p class="p-fine" role="status" data-retained data-retention-state="${kept.state}">${esc(kept.text)} Windows DPAPI로 암호화해 이 Windows 사용자 계정에만 둡니다.</p><button class="p-btn" data-act="revoke-retained" ${busy ? "disabled" : ""}>보존 철회 및 이후 실행 차단</button>`
       : `<div class="p-retention" data-retention-state="${kept.state}"><p class="p-fine">${esc(kept.text)}</p>${kept.state === "unknown" ? `<button class="p-btn" data-act="recheck-retention" ${busy ? "disabled" : ""}>보존 여부 다시 확인</button>` : ""}<label><input type="checkbox" data-retain-consent> (선택) 이 합성 시연을 위해 로그인 상태를 이 Windows 사용자 계정에 최대 15분 보존하는 데 동의합니다.</label><button class="p-btn" data-act="retain" ${busy ? "disabled" : ""}>동의하고 합성 로그인 상태 보존</button>${note}</div>`;
     q("[data-card]").innerHTML = `<div class="p-login is-${st === "failed" ? "expired" : st}" data-login-state="${st}"><div class="p-login-win" aria-hidden="true"><div class="p-win-bar"><i></i><i></i><i></i><span>kmong.com · 공식 로그인</span></div>
       <div class="p-win-body">${win}</div></div>
@@ -301,7 +302,7 @@ export function createLoginStage({ viewerLoader = loadViewer } = {}) {
     // 새로고침 뒤: 저장된 접근 번호로 서버 상태만 다시 읽는다. grant는 저장하지 않으므로 로그인 중이면 새로 받는다.
     const saved = (() => { try { return JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch { return null; } })();
     if (!auth.access && saved && saved.workId === work().workId) {
-      const r = await auth.status({ accessId: saved.accessId, generation: saved.generation }, saved.scopeNo);
+      const r = await auth.status({ accessId: saved.accessId, generation: saved.generation, reused: saved.reused }, saved.scopeNo);
       if (!alive) return;
       if (r.kind === "notfound") forget();
     }
