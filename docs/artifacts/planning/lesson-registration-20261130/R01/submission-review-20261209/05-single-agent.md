@@ -71,7 +71,7 @@ flowchart TD
 | 목표 PreparedBasis | latest_content_digest, scope_digest, review_digest, valid_until |
 | 목표 PreparationContinuation | preparation_end_id, items: PreparedItem[] |
 
-앞의 세 행은 기존 코드·계약, 뒤의 다섯 행은 신규 의미 타입 원본이다. 새로운 TypedDict나 selected_values 등 별도 State를 정의하지 않는다. 정확 스키마는 [API 상세 명세](./api-detail-index.md)와 [통합 스키마](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/integrated-schema-v04.json)에 있다.
+앞의 세 행은 기존 코드·계약, 뒤의 다섯 행은 신규 의미 타입 원본이다. 별도 TypedDict 기반 공유 State는 미구현이다. 정확 스키마는 [API 상세 명세](./api-detail-index.md)와 [통합 스키마](https://github.com/ik-e/chaja-you/blob/d74ad0d5958a45fcd6ac458e50f034d6aae2f956/docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/integrated-schema-v04.json)에 있다.
 
 ## 8. 구현 코드와 흐름
 
