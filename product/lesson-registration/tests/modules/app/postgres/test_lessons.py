@@ -191,7 +191,7 @@ class LessonTests(unittest.TestCase):
         self.assertEqual(self.api.read_draft(self.owner, self.lesson)["draft_generation"], 2)
 
     def test_concurrent_same_key_latest_commit_makes_one_revision_and_one_receipt(self):
-        """The case the old SQLite test missed: eight callers, one request key, every commit mode, repeated.
+        """Exercise eight concurrent callers with the same request key for each commit mode.
 
         Reservation and confirmation are one transaction here, so no caller can ever see a half-finished
         "reserved" answer: every caller gets the same confirmed receipt, and the lesson gains exactly one revision."""
@@ -207,13 +207,13 @@ class LessonTests(unittest.TestCase):
             owner, lesson = self.new_owner(), uuid4()
             results = race(owner, lesson, {"mode": "CREATE", "request_key": "k", "content": content(1)})
             self.assertEqual({status for _, status in results}, {200}, (round_no, "CREATE"))
-            self.assertEqual(len({body["command_id"] for body, _ in results}), 1, (round_no, "CREATE"))
+            self.assertEqual(results, [results[0]] * 8, (round_no, "CREATE"))
             self.assertEqual(self.api.get_lesson(owner, lesson, include_latest=True)["latest"]["revision"], 1)
             self.assertEqual(receipts(owner, "k"), 1)
             results = race(owner, lesson, {"mode": "UPDATE_CONTENT", "request_key": "u", "base_revision": 1,
                                            "content": content(2)})
             self.assertEqual({status for _, status in results}, {200}, (round_no, "UPDATE_CONTENT"))
-            self.assertEqual(len({body["command_id"] for body, _ in results}), 1, (round_no, "UPDATE_CONTENT"))
+            self.assertEqual(results, [results[0]] * 8, (round_no, "UPDATE_CONTENT"))
             self.assertEqual(self.api.get_lesson(owner, lesson, include_latest=True)["latest"]["revision"], 2)
             self.assertEqual(receipts(owner, "u"), 1)
             owner2, lesson2 = self.new_owner(), uuid4()
@@ -221,7 +221,7 @@ class LessonTests(unittest.TestCase):
             results = race(owner2, lesson2, {"mode": "FROM_DRAFT", "request_key": "d", "base_revision": 0,
                                              "draft_generation": 1, "edit_id": edit})
             self.assertEqual({status for _, status in results}, {200}, (round_no, "FROM_DRAFT"))
-            self.assertEqual(len({body["command_id"] for body, _ in results}), 1, (round_no, "FROM_DRAFT"))
+            self.assertEqual(results, [results[0]] * 8, (round_no, "FROM_DRAFT"))
             self.assertEqual(self.api.get_lesson(owner2, lesson2, include_latest=True)["latest"]["revision"], 1)
             self.assertEqual(receipts(owner2, "d"), 1)
 

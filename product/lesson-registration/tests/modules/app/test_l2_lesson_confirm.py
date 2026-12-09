@@ -2,7 +2,6 @@
 
 Service/Store layer only, synthetic data in a temporary SQLite file. Not a real-product acceptance result.
 """
-import threading
 import unittest
 import uuid
 
@@ -188,25 +187,6 @@ class LessonConfirmTests(unittest.TestCase):
         self.assertEqual(self.drafts.get_lesson(OWNER, lesson_id)["revision"], 1)
         self.assertEqual(self.count("commands"), commands_before)
         self.assertEqual(self.drafts.get_draft(OWNER, lesson_id)["draft_generation"], 2)  # draft stays open
-
-    def test_simultaneous_confirms_with_one_key_create_one_revision_and_one_receipt(self):
-        lesson_id = self.draft()
-        barrier, results = threading.Barrier(2), []
-
-        def confirm():
-            barrier.wait()
-            results.append(self.drafts.confirm(OWNER, lesson_id, request_key="save-1", base_revision=0,
-                                               draft_generation=1))
-
-        threads = [threading.Thread(target=confirm) for _ in range(2)]
-        for t in threads:
-            t.start()
-        for t in threads:
-            t.join(10)
-        self.assertEqual(len(results), 2)
-        self.assertEqual(results[0], results[1])  # both callers see the same receipt
-        self.assertEqual(self.drafts.get_lesson(OWNER, lesson_id)["revision"], 1)
-        self.assertEqual(self.count("commands"), 1)
 
     # --- 202 reserved: the reservation is committed first, the version is written in a second transaction ---
 
