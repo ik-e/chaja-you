@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "id": "TASK-069",
+  "kind": "task",
+  "status": "할 일",
+  "owner": "R05",
+  "suggested_owner": null,
+  "due": null,
+  "depends_on": ["TASK-066"],
+  "submission_ids": [],
+  "required_for_submission": false,
+  "updated_at": "2026-12-09",
+  "title": "합성 인증 보존·재사용 경계와 새 문맥 Runtime 제약 독립 확인",
+  "question": "저장 동의가 없을 때 인증 상태가 폐기되고, 명시적 동의 뒤 새 레슨의 새 자동화 문맥에서 재사용될 수 있는 전제와 관측 근거가 충족되는가?",
+  "goal": "R01 시연 후보의 합성 인증 보존/폐기 정책 및 새 문맥 재사용을 독립 확인하고, Runtime 구현 owner R03에게 제약·관측 근거를 인계한다.",
+  "inputs": [
+    "docs/human/responses/HRESP-20261209-01_demo-readiness-priority-and-assignment.md",
+    "docs/human/phase-intents/PHASE-20261209-01.md",
+    "docs/artifacts/tasks/TASK-066.json",
+    "r01/redesign-implementation-20261208@05592441"
+  ],
+  "scope": [
+    "인증 저장에 동의하지 않은 첫 실행 뒤 재진입 시 보존되지 않고 재인증이 필요한 정상 동작을 검증한다.",
+    "사용자 명시 동의 뒤 합성 인증 상태만 Windows 계정 범위·표시된 유효시간 정책으로 보존되는지 검증한다.",
+    "새 레슨과 새 자동화 브라우저 문맥에서 인증 상태 복원·로그인 생략이 실제 되는지 확인하고 R03에 결과를 인계한다.",
+    "합성 인증 보존과 Runtime 복원을 위해 필요한 공유 인터페이스, 로컬 Windows 환경 의존성, TTL 및 관측 제약을 확인한다.",
+    "R03 통합 코드·시험·브랜치를 직접 수정하지 않는다. 제품 코드 변경 제안은 근거와 함께 R03에 인계한다.",
+    "실제 크몽 인증·실계정·외부 플랫폼 접속이나 비밀값 표시를 하지 않는다."
+  ],
+  "outputs": ["보존/폐기/재사용의 실제 상태 추적", "Runtime 제약 및 관련 인터페이스 근거를 R03에 인계", "검증/GAP 보고"],
+  "acceptance": [
+    "동의하지 않은 상태는 보존되지 않으며 재진입/새 작업에서 인증 확인이 다시 필요하다.",
+    "동의한 상태의 보존 확인이 서버/저장소 응답으로 확인되고 민감값은 노출되지 않는다.",
+    "새 작업·새 브라우저 문맥에서 실제 인증 상태를 복원하고 로그인을 생략하는 것이 관찰된다.",
+    "보존 API의 성공만 있고 실제 새 문맥 재사용이 확인되지 않으면 통과 처리하지 않고 GAP을 보고한다.",
+    "자동화 패널에서 실행 중 실제 프레임이 보이고 완료 후 상태가 오해 없이 표현된다."
+  ],
+  "verification": [
+    "합성 환경에서 무동의 폐기와 동의 보존 시나리오를 각각 실행하고 저장 상태/응답을 기록한다.",
+    "화면 재진입 및 새 레슨/새 브라우저 문맥에서 인증을 다시 확인하는지 실제 로그인 UI 노출 여부와 runtime 상태로 관측한다.",
+    "실행 중/완료 후 observer 화면과 비밀값 노출 여부를 확인한다. 코드 교정이 필요하면 소유자 R03에 근거를 전달하고 직접 수정하지 않는다."
+  ],
+  "references": [
+    {"path": "docs/human/phase-intents/PHASE-20261209-01.md"},
+    {"path": "docs/artifacts/tasks/TASK-066.json"}
+  ],
+  "result": null,
+  "traceability": {"intent_refs": [], "design_refs": [], "requirement_refs": [], "evaluation_refs": []},
+  "validation_plan": {
+    "question": "동의 유무가 인증 보존과 새 작업 자동화의 실제 로그인 절차를 바꾸는가?",
+    "observables": ["retention status", "access-context status", "new-work browser-context state", "login UI shown/omitted", "observer frames", "secret-leak scan"],
+    "success_condition": "무동의 폐기와 동의 후 새 문맥 재사용 양쪽을 실제로 관측하고 인증 비밀값이 UI·로그·산출물에 없다.",
+    "unknown_condition": "상태 보존 API 응답만 확인하고 새 브라우저 문맥의 복원/로그인 생략을 확인하지 못함."
+  },
+  "phase_intent_ref": "docs/human/phase-intents/PHASE-20261209-01.md",
+  "intent_ref": "docs/human/responses/HRESP-20261209-01_demo-readiness-priority-and-assignment.md",
+  "registration_authority_ref": "docs/human/responses/HRESP-20261209-01_demo-readiness-priority-and-assignment.md",
+  "assignment_mode": "assigned",
+  "assignment_status": "R01 직접 배정 2026-12-09 · 담당자 수신/착수/ACK 별도 확인",
+  "work_branch": null,
+  "workspace_path": null,
+  "owned_paths": ["docs/artifacts/tasks/TASK-069.json", "docs/artifacts/runs/"],
+  "priority_note": "인증 보존 API 성공과 실제 재사용을 구분하며 재사용 미입증 시 GAP",
+  "interface_refs": ["IF-06"]
+}
