@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "id": "RUN-TASK-069-WINDOWS-DPAPI-R04-20261209",
+  "kind": "document",
+  "owner": "R05",
+  "status": "Windows MOCK 보존·재사용·만료 확인 · 마지막 프레임 유지 차이 기록",
+  "date": "2026-12-09",
+  "task_ref": "docs/artifacts/tasks/TASK-069.json",
+  "prior_evidence": "docs/artifacts/runs/RUN-TASK-069-AUTH-MOCK-RECHECK-20261209.json",
+  "r03_revision": "55f55aaa77dcdb014fd29209f3e0988cd71260ca",
+  "r04_ui_revision": "cb02c4c80e3c8be1266d79e1e2a0bb6600ebe60f",
+  "local_merge_tree": "220077de8c8d288bca89b68d4bcb5856de9538ec",
+  "environment": "Windows 11 Home 10.0.26200, DPAPI CurrentUser, Python 3.12.7, PostgreSQL 14.24 loopback 전용 DB, Playwright 1.57.0 Chromium, 크몽 합성 MOCK",
+  "method": "R03 고정 커밋에서 Windows Native DPAPI Runtime 프로브를 실행했다. 두 스냅샷의 충돌 여부를 확인하고 다른 분리 작업 공간에 임시 합본을 만들었다. 팀 브랜치 및 제품 코드에는 변경을 반영하지 않았다. 합본은 기존 R05 독립 브라우저 드라이버와 보존/재사용/만료 관측을 사용했다.",
+  "commands": [
+    "python evidence/retained_auth_runtime_probe.py",
+    "git merge-tree --write-tree --name-only ${r03_revision} ${r04_ui_revision}",
+    "git merge --no-commit --no-ff --no-edit ${r04_ui_revision}",
+    "python .local/task069_r04_windows.py"
+  ],
+  "local_harness_sha256": "149c11df7ea05c2f2941662f4c0f7f0215670271d47bfa129c6fa74eedea4a04",
+  "passes": [
+    {
+      "id": "DPAPI-01",
+      "criterion": "Windows 보존·암호문·만료 경계와 새 Runtime 문맥 복원",
+      "observation": "실제 DPAPI CurrentUser 저장소에 보존했다. 별도 TTL 1초 레코드의 만료 뒤 로드가 거부됐고 암호문 파일이 삭제됐다. 합성 계정의 새 Runtime 문맥 복원과 권한 재검증을 확인했다.",
+      "details": {
+        "expiry_refuses_and_deletes_ciphertext": true,
+        "corrupt_state_fails_closed": true,
+        "windows_dpapi_ciphertext_hides_identity": true,
+        "first_runtime_context_closed": true,
+        "wrong_account_rejected": true,
+        "new_runtime_context": true,
+        "remote_runtime_identity_recheck": "PASS",
+        "current_permission_recheck": "PASS",
+        "permission_denial_fails_closed": true,
+        "second_runtime_context_closed": true,
+        "physical_revoke": true,
+        "real_platform": "NOT_RUN"
+      }
+    },
+    {
+      "id": "DPAPI-02",
+      "criterion": "R04 화면의 보존/만료 시각 표시 및 새 레슨 재사용",
+      "observation": "R04 화면에 보존 상태와 만료 시각이 표시됐다. 별도 레슨 B에서 인증 확인 버튼을 누르면 OPEN 응답 VERIFIED / USABLE / GRANTED, 계정 MATCHED 및 grant 없음으로 재사용 상태를 표시했다. 로그인 POST 0건, B의 승인 후 합성 접수 1건, 저장 결과 재조회와 관찰 프레임을 확인했다.",
+      "details": [
+        {
+          "stage": "r04_retention_ui",
+          "expiry_label_shown": true,
+          "dpapi_label_shown": true
+        },
+        {
+          "stage": "lesson_b_open_response",
+          "http": 200,
+          "state": "VERIFIED",
+          "availability": "USABLE",
+          "permission": "GRANTED",
+          "account_check": "MATCHED",
+          "retained_source_is_lesson_a": true,
+          "expiry_capped_by_source": true,
+          "viewer_grant_returned": false,
+          "opened_viewer": false
+        },
+        {
+          "stage": "r04_reused_ui",
+          "explicit_reuse_status": true
+        },
+        {
+          "stage": "new_lesson_reuse",
+          "verdict": "pass",
+          "distinct_lesson": true,
+          "distinct_work": true,
+          "open_action_button_clicked": true,
+          "viewer_websockets": 0,
+          "fresh_mock_login_sessions": 0,
+          "mock_login_posts": 0,
+          "result": "CONFIRMED",
+          "new_receipts": 1,
+          "receipt_title_matches": true,
+          "receipt_basic_amount": 180000,
+          "receipt_unchanged_after_reread": true,
+          "observer_frames": 64,
+          "observer_statuses": [
+            "closed",
+            "observing",
+            "waiting"
+          ],
+          "observer_painted": true,
+          "observer_completion": "백엔드 브라우저 관찰이 끝났습니다. 위 실행 결과를 확인해 주세요."
+        }
+      ]
+    },
+    {
+      "id": "DPAPI-03",
+      "criterion": "만료 원본이 새 레슨에서 재사용되지 않고 직접 인증을 요구",
+      "observation": "전용 테스트 DB의 보존 원본 만료 시각을 과거로 설정했다. 새 레슨 C의 OPEN 응답이 HUMAN이었고 로그인 Viewer가 표시됐으며 미리보기는 잠겨 있었다. 인증 입력과 제출은 실행하지 않았다.",
+      "details": {
+        "stage": "expired_source",
+        "expiry_injected_in_disposable_db": true,
+        "open_http": 200,
+        "state": "HUMAN",
+        "viewer_grant_returned": true,
+        "viewer_visible": true,
+        "review_locked": true,
+        "login_sessions_added": 0,
+        "submissions_added": 0,
+        "source_ciphertext_files_after": 1
+      }
+    }
+  ],
+  "additional_ui_difference": {
+    "criterion": "실행 종료 뒤 마지막 화면을 유지한다는 R04 진행 공유와 합본의 실제 표시 비교",
+    "observation": "실행 중 실제 프레임은 표시됐고 최종 안내는 완료를 표시했다. 완료 뒤 관찰 Canvas는 0×0으로 초기화돼 마지막 프레임이 유지되지 않았다.",
+    "details": {
+      "frame_count": 65,
+      "final_canvas": [
+        0,
+        0
+      ],
+      "completion_text": "백엔드 브라우저 관찰이 끝났습니다. 위 실행 결과를 확인해 주세요."
+    },
+    "handoff": "R04/R03이 종료 후 마지막 프레임 유지와 완료 안내 중 어떤 것을 공식 시연 체감 기준으로 둘지 정리할 사항. TASK-069의 완료 후 상태를 정확히 표시한다는 기준은 충족했다."
+  },
+  "notes": [
+    "합본 1차는 재사용 표시가 두 DOM 요소에 나타나는 것을 관측했으나 관측 스크립트의 모호한 선택자가 중단을 발생시켰다. 로그인 패널의 전용 표시만 찾도록 교정하고 제품 코드를 수정하지 않은 상태에서 전 과정을 실행했다.",
+    "앱 재인증은 전용 DB에서 만료를 주입해 검증했다. DB 만료만 앞당긴 상태에서 원본 암호문 파일 1개는 남아 있었다. 앱의 최대 15분 자연 경과와 파일 정리 시점은 확인하지 않았다. 실제 TTL 경과·암호문 삭제는 별도의 DPAPI 저장소 프로브에서 확인했다.",
+    "SQLite CI와 TASK-070 전체 시연은 범위 밖이다. 실제 외부 플랫폼과 운영 환경은 사용하지 않았다."
+  ]
+}

@@ -36,15 +36,21 @@
 - 무동의 시 보존 파일이 남지 않고 새 작업에서 직접 인증을 요구한다. · pass
 - 동의한 A와 다른 레슨 B가 새 작업·문맥에서 인증을 재사용해 로그인 입력 없이 실제 MOCK 접수를 끝낸다. · pass
 - 보존 후 자동화 실행 중 실제 프레임을 표시하고 실행이 종료되면 완료 안내를 표시한다. · pass
-- 만료·철회 직후 재인증, 별도 Windows 사용자, 전체 시연 및 PR SQLite CI · inconclusive
+- Windows 보존·암호문·만료 경계와 새 Runtime 문맥 복원 · pass
+- R04 화면의 보존/만료 시각 표시 및 새 레슨 재사용 · pass
+- 만료 원본이 새 레슨에서 재사용되지 않고 직접 인증을 요구 · pass
+- R04 진행 공유의 실행 종료 뒤 마지막 프레임 유지 · fail
+- 앱에서 15분 자연 경과·전체 파일 청소, 다른 Windows 사용자, TASK-070 전체 흐름 및 SQLite CI · inconclusive
 - [05592441 첫 독립 검증 및 기존 GAP](../artifacts/runs/RUN-TASK-069-AUTH-MOCK-20261209.json)
 - [55f55aaa R05 독립 재검증 실행과 판정](../artifacts/runs/RUN-TASK-069-AUTH-MOCK-RECHECK-20261209.json)
+- [Windows DPAPI 및 R04 합본 재사용·만료 보완 검증](../artifacts/runs/RUN-TASK-069-WINDOWS-DPAPI-R04-20261209.json)
 
 남은 불확실성과 결정 요청
 
 - B에서 인증 시작 버튼은 1회 누른다. 로그인 입력과 Viewer는 생략됐다. 사용자의 별도 제출 승인은 필요하다.
-- 유효한 합성 크몽 보존 상태와 Windows DPAPI CurrentUser 기준의 결과다. 만료·철회 이후, 실제 외부·운영 환경, SQLite CI와 TASK-070 전체 흐름은 별도 검증 범위다.
+- Windows CurrentUser의 합성 인증을 사용했다. 앱의 만료 후 재로그인은 전용 DB 만료를 주입해 확인했다. 자연 경과 전체 청소, 운영 환경과 실제 플랫폼, SQLite CI 및 TASK-070 전체 흐름은 별도 범위다.
 - R01: 이 고정 후보의 독립 재검증 결과를 TASK-070의 통합 시연 판정 입력으로 반영해 주세요.
+- R04/R03: 임시 합본은 완료 안내와 동시에 관찰 Canvas를 초기화했다. 종료 후 마지막 화면 유지 요구가 적용되면 관찰 패널을 함께 확인해 주세요.
 
 ### TASK-070 · 할 일
 
