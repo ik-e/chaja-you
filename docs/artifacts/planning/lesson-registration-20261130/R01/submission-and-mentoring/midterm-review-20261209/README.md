@@ -1,8 +1,8 @@
-# 중간발표 팀 검토용 초안 V29
+# 중간발표 팀 검토용 초안 V30
 
 2026-12-09 · R01 · 검토용(공식 제출 또는 제품 수용 아님)
 
-**[현재 검토 대상 V29 HTML](./chajayou_midterm_review_v29.html)** — Download raw file로 받아 브라우저에서 열어 확인. [V27 고정본](https://github.com/ik-e/chaja-you/blob/a4d70a321df6af9de6e0969755516e335fea5f4e/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/midterm-review-20261209/chajayou_midterm_review_v27.html) · [Q&A 문항 대응 및 검증 기록](./QA-V28-REVIEW.md)
+**[현재 검토 대상 V30 HTML](./chajayou_midterm_review_v30.html)** — Download raw file로 받아 브라우저에서 열어 확인. [V27 고정본](https://github.com/ik-e/chaja-you/blob/a4d70a321df6af9de6e0969755516e335fea5f4e/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/midterm-review-20261209/chajayou_midterm_review_v27.html) · [Q&A 문항 대응 및 검증 기록](./QA-V28-REVIEW.md)
 
 [V28 고정본](https://github.com/ik-e/chaja-you/blob/747e06507117a642e90152c2a247f4f8682fa597/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/midterm-review-20261209/chajayou_midterm_review_v28.html) · [V29 의견 반영 및 검증](./V29-REVIEW.md)
 
@@ -10,7 +10,7 @@ V29: 9장 수치 문장 삭제, 10장 등록 대상 확정/로그인 생략, 11�
 
 본문 14장·목차 1장·상세 29장, 전체 44장. 기존 본문 제목·전개·18분20초 배정 유지. R03 45문항 노트 연결, R05 확보 의견 6개와 PR 검토 반영. 신규 Q27 실제 모델 시험, Q28 제한 보정, Q29 AI 구조 비교. 최신 TASK-070 로컬 MOCK 접수 3건·로그인 2회·회귀 491건(LF 원본 복원 조건), 후속 CRLF 정규화 수정 후 R02 62건 별도 통과. [PR #103](https://github.com/ik-e/chaja-you/pull/103)은 검토 중.
 
-정적 검사 통과. R05 전체 16문항 및 R04 Q&A 원문 전수 대조, V29 브라우저 렌더링·조작·전체 링크 및 발표 장비 리허설은 미완료. V25 검증을 현행본에 적용하지 않음. R01 확정 전 병합하지 않으며 기존 설계·제품 코드·TASK는 변경하지 않음.
+V30 정적 검사 및 88개 단계 DOM 전환, 변경 장표 8·11 overflow 검사, Q&A 복귀·노트 조작 확인. R05 전체 16문항 및 R04 원문 전수 대조, 전체 장표 육안 검토·전체 링크·현장 리허설은 미완료. V25 검증을 현행본에 적용하지 않음. R01 확정 전 병합하지 않으며 기존 설계·제품 코드·TASK는 변경하지 않음.
 
 ## V25 이전 검토 이력(당시 상태)
 
@@ -57,3 +57,9 @@ V29: 9장 수치 문장 삭제, 10장 등록 대상 확정/로그인 생략, 11�
 
 남은 사항: TASK-070 통합 시연 판정과 최종 후보 SHA에 맞춘 실행 안내 링크 교체, 실제 리허설 시간 확정, Q&A 별도 보완. 사용자 지정 5단계 표시/14장 본문/6장 보조자료 구조 및 제품 설계·정본은 유지.
 
+
+## V30 반영 및 검증
+
+[검증 기록](./V30-REVIEW.md) · [V29 고정본](https://github.com/ik-e/chaja-you/blob/3de9c970047b1779e3e391cb553b3bed10cad7c6/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/midterm-review-20261209/chajayou_midterm_review_v29.html)
+
+8장 범례 통합 및 향후 계획 명시. 11장 TASK-069 두 독립 검증 사례의 발견 증상·구현 원인·개선 및 재검증 대응. 이전 V29 설명은 변경 이력으로 보존하며 V30 검증 결과를 우선한다.
