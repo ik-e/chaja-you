@@ -1,8 +1,8 @@
-# 중간발표 팀 검토용 초안 V30
+# 중간발표 팀 검토용 초안 V31
 
 2026-12-09 · R01 · 검토용(공식 제출 또는 제품 수용 아님)
 
-**[현재 검토 대상 V30 HTML](./chajayou_midterm_review_v30.html)** — Download raw file로 받아 브라우저에서 열어 확인. [V27 고정본](https://github.com/ik-e/chaja-you/blob/a4d70a321df6af9de6e0969755516e335fea5f4e/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/midterm-review-20261209/chajayou_midterm_review_v27.html) · [Q&A 문항 대응 및 검증 기록](./QA-V28-REVIEW.md)
+**[현재 검토 대상 V31 HTML](./chajayou_midterm_review_v31.html)** — Download raw file로 받아 브라우저에서 열어 확인. [V27 고정본](https://github.com/ik-e/chaja-you/blob/a4d70a321df6af9de6e0969755516e335fea5f4e/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/midterm-review-20261209/chajayou_midterm_review_v27.html) · [Q&A 문항 대응 및 검증 기록](./QA-V28-REVIEW.md)
 
 [V28 고정본](https://github.com/ik-e/chaja-you/blob/747e06507117a642e90152c2a247f4f8682fa597/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/midterm-review-20261209/chajayou_midterm_review_v28.html) · [V29 의견 반영 및 검증](./V29-REVIEW.md)
 
@@ -63,3 +63,9 @@ V30 정적 검사 및 88개 단계 DOM 전환, 변경 장표 8·11 overflow 검�
 [검증 기록](./V30-REVIEW.md) · [V29 고정본](https://github.com/ik-e/chaja-you/blob/3de9c970047b1779e3e391cb553b3bed10cad7c6/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/midterm-review-20261209/chajayou_midterm_review_v29.html)
 
 8장 범례 통합 및 향후 계획 명시. 11장 TASK-069 두 독립 검증 사례의 발견 증상·구현 원인·개선 및 재검증 대응. 이전 V29 설명은 변경 이력으로 보존하며 V30 검증 결과를 우선한다.
+
+## V31 반영 및 검증
+
+[검증 기록](./V31-REVIEW.md) · [V30 고정본](https://github.com/ik-e/chaja-you/blob/5fdd7dcf95d90f86ea763e6851bcc7d2b5b9eca9/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/midterm-review-20261209/chajayou_midterm_review_v30.html)
+
+6장의 Google SSO·AI 모델 카드에서 검증 상태 보조 문구만 삭제. 다른 본문 및 Q&A·노트 불변. PDF 9페이지만 변경되었고 다른 20페이지의 렌더링은 동일. 전체 현행 검증 범위는 V30 기록과 V31 변경 검증을 함께 참조.
