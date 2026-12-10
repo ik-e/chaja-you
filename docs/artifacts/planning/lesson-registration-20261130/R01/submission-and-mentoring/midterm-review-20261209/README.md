@@ -1,8 +1,8 @@
-# 중간발표 팀 검토용 초안 V36
+# 중간발표 팀 검토용 초안 V37
 
 2026-12-09 · R01 · 검토용(공식 제출 또는 제품 수용 아님)
 
-**[현재 검토 대상 V36 HTML](./chajayou_midterm_review_v36.html)** — Download raw file로 받아 브라우저에서 열어 확인. [V27 고정본](https://github.com/ik-e/chaja-you/blob/a4d70a321df6af9de6e0969755516e335fea5f4e/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/midterm-review-20261209/chajayou_midterm_review_v27.html) · [Q&A 문항 대응 및 검증 기록](./QA-V28-REVIEW.md)
+**[현재 검토 대상 V37 HTML](./chajayou_midterm_review_v37.html)** — Download raw file로 받아 브라우저에서 열어 확인. [V27 고정본](https://github.com/ik-e/chaja-you/blob/a4d70a321df6af9de6e0969755516e335fea5f4e/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/midterm-review-20261209/chajayou_midterm_review_v27.html) · [Q&A 문항 대응 및 검증 기록](./QA-V28-REVIEW.md)
 
 [V28 고정본](https://github.com/ik-e/chaja-you/blob/747e06507117a642e90152c2a247f4f8682fa597/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/midterm-review-20261209/chajayou_midterm_review_v28.html) · [V29 의견 반영 및 검증](./V29-REVIEW.md)
 
@@ -98,3 +98,8 @@ V30 정적 검사 및 88개 단계 DOM 전환, 변경 장표 8·11 overflow 검�
 
 - 9장만 수정. 조사 기능 근거를 업무별 7개 대비 개수의 시각적 비교로 표현(공개 조회 포함). 23/28 총계·세부 시험 횟수·중복 문구 삭제. 설계/프로토타입은 검증 대상, 확인된 동작과 미검증 범위를 구체적 용어로 축약하고 공통 열 배경/구분선으로 시각 밀도 완화. 기존 근거와 시험 조건은 발표자 노트에 유지.
 - V35의 본문 14장/59 전개/18분20초, 전체 45장/90 전개 및 Q&A 유지. 변경 9장의 세 전개 실제 Chromium 렌더·육안 확인, overflow 및 JavaScript 오류 0. 첨부본과 Git blob 일치. 이전 버전 보존. PDF 및 구글 드라이브·대시보드 변경 없음.
+
+## V37 변경
+
+- 9장 플랫폼 조사: CRUD 기능 근거 집계 대신 입력 필드·업무 절차의 확인된 범위 및 추가 확인 사항을 비교. 플랫폼별 조사 근거 7개 상세와 설계 정책/DB·입출력/API 검증 근거를 Q&A 3장으로 추가. R1 모델·구조·JSON Schema 시험 및 실제 PG14.25 후보 DDL 실행 보고를 구분하고, 시험 ID·기대와 일치한 결과·한계를 명시. 기존 시험을 재실행한 것은 아님.
+- 9장 외 기존 장표·노트·Q&A 내용 보존. 본문 14장/59 전개/18분20초, 전체 48장/93 전개 및 Q&A 상세 33장. 실제 Chromium에서 전체 전개 및 변경 장표 렌더 확인, 변경 장표 overflow 및 JavaScript 오류 0건. 9장 Q&A 메뉴에 신규 상세 3장 연결. 첨부본과 Git blob 일치. 이전 버전 보존. PDF 및 구글 드라이브·대시보드 변경 없음.
