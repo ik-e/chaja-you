@@ -6,6 +6,8 @@
 
 ## 최근 적용 응답
 
+- [HRESP-20261210-02 · 플랫폼 원천 데이터 수집 및 완료 기준](HRESP-20261210-02_platform-evidence-standard.md)
+
 - [HRESP-20261210-01 · 중간발표 및 7개 플랫폼 독립 조사](HRESP-20261210-01_midterm-and-independent-platform-research.md)
 - [HRESP-20261209-01 · 시연 우선 범위 및 담당 작업 배정](HRESP-20261209-01_demo-readiness-priority-and-assignment.md)
 
