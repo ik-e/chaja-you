@@ -21,10 +21,14 @@ class WorkContextTests(unittest.TestCase):
                 self.assertEqual(ctx["selected_optional"], [])
 
     def test_reused_required_sections_are_explicit_and_authorized(self):
-        for task, source in (("TASK-060", "structures"), ("TASK-061", "process"),
-                             ("TASK-063", "external_registry")):
+        required_ids = set()
+        for task in self.state["active_task_ids"]:
             ctx = wc.task_context(task, self.cfg, self.state, self.resolved, check=True)
-            self.assertIn(source, {r["id"] for r in ctx["task_required"]})
+            required_ids.update(r["id"] for r in ctx["task_required"])
+        reused_required = [source for source in required_ids & self.resolved.keys()
+                           if self.resolved[source].get("role") == "REUSED_SOURCE"]
+        self.assertTrue(reused_required)
+        for source in reused_required:
             row = self.resolved[source]
             self.assertEqual(row["role"], "REUSED_SOURCE")
             wc.validate_reuse_authority(row, self.resolved)
@@ -50,9 +54,15 @@ class WorkContextTests(unittest.TestCase):
     def test_inactive_or_other_role_source_rejected(self):
         with self.assertRaises(ValueError):
             wc.task_context("TASK-050", self.cfg, self.state, self.resolved, check=True)
-        with self.assertRaises(ValueError):
-            wc.task_context("TASK-060", self.cfg, self.state, self.resolved,
-                            select=["local_R05"], check=True)
+        task = self.state["active_task_ids"][0]
+        item = self.cfg["tasks"][task]
+        other_local = next("local_" + role for role in ("R01", "R02", "R03", "R04", "R05")
+                           if role != item["owner"] and "local_" + role not in
+                           {source for group in item["optional"] for source in group["ids"]})
+        for source in (other_local, "not_a_registered_source"):
+            with self.subTest(source=source), self.assertRaises(ValueError):
+                wc.task_context(task, self.cfg, self.state, self.resolved,
+                                select=[source], check=True)
 
     def test_structures_extract_only_field_catalog(self):
         result = wc.extract_sections(self.resolved["structures"])
@@ -123,9 +133,29 @@ class WorkContextTests(unittest.TestCase):
                              self.state["common_design_baseline_ref"]["url"])
             self.assertTrue(ctx["application"]["preserve"])
         cfg = copy.deepcopy(self.cfg)
-        cfg["tasks"]["TASK-060"]["application"]["source_ids"] = ["local_R05"]
+        task = self.state["active_task_ids"][0]
+        cfg["tasks"][task]["application"]["source_ids"] = ["local_R05"]
         with self.assertRaisesRegex(ValueError, "application evidence"):
-            wc.task_context("TASK-060", cfg, self.state, self.resolved, check=True)
+            wc.task_context(task, cfg, self.state, self.resolved, check=True)
+
+    def test_missing_legacy_assignment_pin_uses_current_but_unknown_pin_rejected(self):
+        task = self.state["active_task_ids"][0]
+        path = f"docs/artifacts/tasks/{task}.json"
+        original = wc.load(path)
+        for pin in (None, "https://example.invalid/unknown-assignment"):
+            record = copy.deepcopy(original)
+            record["traceability"] = record.get("traceability") or {}
+            if pin is None:
+                record["traceability"].pop("common_baseline_url", None)
+            else:
+                record["traceability"]["common_baseline_url"] = pin
+            with self.subTest(pin=pin), patch.object(wc, "load", return_value=record):
+                if pin is None:
+                    ctx = wc.task_context(task, self.cfg, self.state, self.resolved, check=True)
+                    self.assertEqual(ctx["application"]["assignment_baseline_role"], "current")
+                else:
+                    with self.assertRaisesRegex(ValueError, "unknown task assignment baseline"):
+                        wc.task_context(task, self.cfg, self.state, self.resolved, check=True)
 
     def test_external_signals_are_optional_for_each_active_task(self):
         source = "external_environment_signals"
