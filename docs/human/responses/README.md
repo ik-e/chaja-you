@@ -6,6 +6,8 @@
 
 ## 최근 적용 응답
 
+- [HRESP-20261211-01 · 플랫폼 관측 자료·관측 사실 구조](HRESP-20261211-01_platform-observation-structure.md)
+
 - [HRESP-20261210-02 · 플랫폼 원천 데이터 수집 및 완료 기준](HRESP-20261210-02_platform-evidence-standard.md)
 
 - [HRESP-20261210-01 · 중간발표 및 7개 플랫폼 독립 조사](HRESP-20261210-01_midterm-and-independent-platform-research.md)
