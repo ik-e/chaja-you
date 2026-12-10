@@ -1,8 +1,8 @@
-# 중간발표 팀 검토용 초안 V34
+# 중간발표 팀 검토용 초안 V35
 
 2026-12-09 · R01 · 검토용(공식 제출 또는 제품 수용 아님)
 
-**[현재 검토 대상 V34 HTML](./chajayou_midterm_review_v34.html)** — Download raw file로 받아 브라우저에서 열어 확인. [V27 고정본](https://github.com/ik-e/chaja-you/blob/a4d70a321df6af9de6e0969755516e335fea5f4e/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/midterm-review-20261209/chajayou_midterm_review_v27.html) · [Q&A 문항 대응 및 검증 기록](./QA-V28-REVIEW.md)
+**[현재 검토 대상 V35 HTML](./chajayou_midterm_review_v35.html)** — Download raw file로 받아 브라우저에서 열어 확인. [V27 고정본](https://github.com/ik-e/chaja-you/blob/a4d70a321df6af9de6e0969755516e335fea5f4e/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/midterm-review-20261209/chajayou_midterm_review_v27.html) · [Q&A 문항 대응 및 검증 기록](./QA-V28-REVIEW.md)
 
 [V28 고정본](https://github.com/ik-e/chaja-you/blob/747e06507117a642e90152c2a247f4f8682fa597/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/midterm-review-20261209/chajayou_midterm_review_v28.html) · [V29 의견 반영 및 검증](./V29-REVIEW.md)
 
@@ -87,3 +87,9 @@ V30 정적 검사 및 88개 단계 DOM 전환, 변경 장표 8·11 overflow 검�
 - 11장 세 번째 전개: 새 레슨 인증 재사용 실패와 독립 재검증 사례만 표시. 나머지 사례·근거는 노트/Q&A에 보존. 설계 및 협업 화면 불변.
 - 12장 첫 전개: 12/10 지시의 독립 조사·공동 교차 검증·12/12 멘토링 확정 목표를 과제·담당·목표일·완료 조건으로 표현. 두 번째 전개: 공통 등록·승인·오류 대응 우선 보완과 플랫폼 지원 확대, 서비스 평가 기준. 후속 플랫폼 및 세부 담당·기한 미확정. 제품 계약 변경 또는 새로운 TASK 승인 아님.
 - 변경 범위 9·11·12장. 총 44장/58개 본문 전개 단계/18분20초 유지. Chromium 1600×968, 변경 장표 7개 전개 화면 overflow 검사 0, 전체 88단계 전환 및 Q&A 복귀, JavaScript 오류 0. 9장 최종·11장 세 번째·12장 두 전개 육안 확인. 이전 버전과 Q&A 보존. PDF 및 구글 드라이브·대시보드 변경 없음. 실제 발표 장비 리허설 별도.
+
+## V35 변경
+
+- 9장 MVP 목표 문구 간소화 및 플랫폼 상자 제거. 조사·설계·프로토타입 3개 전개로 구분. 7개 조사 범위 및 기능 근거 23/28(공개 조회 포함), 설계 검증 대상/미검증 범위, 실제 로컬 MOCK의 Frontend·Backend·원격형 브라우저·PostgreSQL·AI 대역 연동 및 잔여 검증을 표시. 실제 플랫폼/운영/최신 모델 검증 완료를 주장하지 않음.
+- 11장 세 번째 전개: 기존 시험 통과 → 독립 검증에서 추가 결함 발견 → 개선 및 해당 결함 재검증. TASK-069 두 사례와 T69-R02/03 결과는 신규 Q&A ‘독립 검증 사례와 개선 결과’에 이동. 기존 Q&A 보존, 11장 및 협업 관련 예상 질문에서 접근 가능.
+- 기존 본문 14장/59 전개/18분20초, 전체 45장/Q&A 30개 상세/90 전개. 변경 화면 7개 렌더링, overflow 및 JS 오류 0건, 전체 전개 확인, 신규 Q&A 메뉴 진입 및 11장 복귀 확인. 첨부본과 Git blob 일치. PDF·구글 드라이브·대시보드 변경 없음. 실제 발표 장비 리허설 별도.
