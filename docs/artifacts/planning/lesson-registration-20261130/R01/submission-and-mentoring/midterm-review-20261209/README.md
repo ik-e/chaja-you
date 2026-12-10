@@ -1,8 +1,8 @@
-# 중간발표 팀 검토용 초안 V32
+# 중간발표 팀 검토용 초안 V33
 
 2026-12-09 · R01 · 검토용(공식 제출 또는 제품 수용 아님)
 
-**[현재 검토 대상 V32 HTML](./chajayou_midterm_review_v32.html)** — Download raw file로 받아 브라우저에서 열어 확인. [V27 고정본](https://github.com/ik-e/chaja-you/blob/a4d70a321df6af9de6e0969755516e335fea5f4e/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/midterm-review-20261209/chajayou_midterm_review_v27.html) · [Q&A 문항 대응 및 검증 기록](./QA-V28-REVIEW.md)
+**[현재 검토 대상 V33 HTML](./chajayou_midterm_review_v33.html)** — Download raw file로 받아 브라우저에서 열어 확인. [V27 고정본](https://github.com/ik-e/chaja-you/blob/a4d70a321df6af9de6e0969755516e335fea5f4e/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/midterm-review-20261209/chajayou_midterm_review_v27.html) · [Q&A 문항 대응 및 검증 기록](./QA-V28-REVIEW.md)
 
 [V28 고정본](https://github.com/ik-e/chaja-you/blob/747e06507117a642e90152c2a247f4f8682fa597/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/midterm-review-20261209/chajayou_midterm_review_v28.html) · [V29 의견 반영 및 검증](./V29-REVIEW.md)
 
@@ -73,3 +73,10 @@ V30 정적 검사 및 88개 단계 DOM 전환, 변경 장표 8·11 overflow 검�
 ## V32 변경
 
 9장 ‘지원 가능한 등록, 수정 및 갱신, 삭제, 조회’에서 ‘및 갱신’만 삭제. 10장 보조 문구는 검토 중으로 변경하지 않음. 44장 및 본문 58개 전개 단계 유지. 9장 최종 화면 Chromium 렌더링 및 JavaScript 오류 0건 확인. 첨부 HTML과 Git blob 일치. PDF·팀 드라이브·대시보드 변경 없음.
+
+## V33 변경
+
+- 10장 화면만 수정: 크몽 규격 확인 보조 문구 3개 삭제, ‘승인 및 자동 등록’을 주 단계로 통합, 임시저장·복원/보존 안 함/인증 폐기/보존 동의/인증 재사용으로 축약. ‘접수 확인’으로 통일하며 크몽 MOCK 표제 유지.
+- 실제 규격 검사·미리보기·사용자 승인·인증/권한 재확인·만료 처리와 모의 접수 범위는 기존 발표자 노트에 보존. 서비스 설계·구현 변경 아님.
+- 44장/본문 58단계 및 18분20초 유지. 10장 외 모든 슬라이드 및 노트·근거 불변. Chromium 1600×968 10장 전체 15단계 전환·텍스트 영역 검사 0건·JS 오류 0건. 첨부본과 Git blob 일치.
+- V32 보존. PDF 생성 및 구글 드라이브·대시보드 변경 없음.
