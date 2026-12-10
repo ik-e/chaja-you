@@ -1,8 +1,8 @@
-# 중간발표 팀 검토용 초안 V37
+# 중간발표 팀 검토용 초안 V39
 
 2026-12-09 · R01 · 검토용(공식 제출 또는 제품 수용 아님)
 
-**[현재 검토 대상 V37 HTML](./chajayou_midterm_review_v37.html)** — Download raw file로 받아 브라우저에서 열어 확인. [V27 고정본](https://github.com/ik-e/chaja-you/blob/a4d70a321df6af9de6e0969755516e335fea5f4e/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/midterm-review-20261209/chajayou_midterm_review_v27.html) · [Q&A 문항 대응 및 검증 기록](./QA-V28-REVIEW.md)
+**[현재 검토 대상 V39 HTML](./chajayou_midterm_review_v39.html)** — Download raw file로 받아 브라우저에서 열어 확인. [V27 고정본](https://github.com/ik-e/chaja-you/blob/a4d70a321df6af9de6e0969755516e335fea5f4e/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/midterm-review-20261209/chajayou_midterm_review_v27.html) · [Q&A 문항 대응 및 검증 기록](./QA-V28-REVIEW.md)
 
 [V28 고정본](https://github.com/ik-e/chaja-you/blob/747e06507117a642e90152c2a247f4f8682fa597/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/midterm-review-20261209/chajayou_midterm_review_v28.html) · [V29 의견 반영 및 검증](./V29-REVIEW.md)
 
@@ -103,3 +103,9 @@ V30 정적 검사 및 88개 단계 DOM 전환, 변경 장표 8·11 overflow 검�
 
 - 9장 플랫폼 조사: CRUD 기능 근거 집계 대신 입력 필드·업무 절차의 확인된 범위 및 추가 확인 사항을 비교. 플랫폼별 조사 근거 7개 상세와 설계 정책/DB·입출력/API 검증 근거를 Q&A 3장으로 추가. R1 모델·구조·JSON Schema 시험 및 실제 PG14.25 후보 DDL 실행 보고를 구분하고, 시험 ID·기대와 일치한 결과·한계를 명시. 기존 시험을 재실행한 것은 아님.
 - 9장 외 기존 장표·노트·Q&A 내용 보존. 본문 14장/59 전개/18분20초, 전체 48장/93 전개 및 Q&A 상세 33장. 실제 Chromium에서 전체 전개 및 변경 장표 렌더 확인, 변경 장표 overflow 및 JavaScript 오류 0건. 9장 Q&A 메뉴에 신규 상세 3장 연결. 첨부본과 Git blob 일치. 이전 버전 보존. PDF 및 구글 드라이브·대시보드 변경 없음.
+
+## V38·V39 변경
+
+- V38: V37의 9장 상단 MVP 목표 문구만 제거. V38 첨부본과 동일 blob으로 보존.
+- V39: 본문 14장·59개 전개·18분20초 및 본문 노트 그대로 유지. Q&A 상세 33장을 10개 핵심 근거 자료로 압축하고 기존 2단계 본문/예상 질문 메뉴를 단일 근거 목차로 교체. 10개 항목 클릭 및 숫자 1~9/0 바로가기, M 목차, Q 최초 본문 위치 및 전개 복귀. N 원본 출처/상세 시험 조건. 기존 V38 상세 Q&A 보존. 설계 후보/실제 시험/미검증 범위 구별. 제품 시험 재실행 아님.
+- Chromium 1600×968: 70개 전체 전개, Q&A 11화면 렌더·육안 검토, 신규 Q&A 넘침 0건·JS 오류 0건, 10개 클릭·숫자 선택·M 목차·Q 원래 본문 단계 복귀 확인. 실제 발표 장비 리허설 별도. V38·V39 첨부본과 Git blob 일치 확인. PDF·구글 드라이브·대시보드 변경 없음.
