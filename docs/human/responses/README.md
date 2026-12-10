@@ -6,6 +6,8 @@
 
 ## 최근 적용 응답
 
+- [HRESP-20261211-02 · 기록 형식 자율성 및 관측 결과 구분](HRESP-20261211-02_platform-observation-format-flexibility.md)
+
 - [HRESP-20261211-01 · 플랫폼 관측 자료·관측 사실 구조](HRESP-20261211-01_platform-observation-structure.md)
 
 - [HRESP-20261210-02 · 플랫폼 원천 데이터 수집 및 완료 기준](HRESP-20261210-02_platform-evidence-standard.md)
