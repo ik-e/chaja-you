@@ -1,8 +1,8 @@
-# 중간발표 팀 검토용 초안 V33
+# 중간발표 팀 검토용 초안 V34
 
 2026-12-09 · R01 · 검토용(공식 제출 또는 제품 수용 아님)
 
-**[현재 검토 대상 V33 HTML](./chajayou_midterm_review_v33.html)** — Download raw file로 받아 브라우저에서 열어 확인. [V27 고정본](https://github.com/ik-e/chaja-you/blob/a4d70a321df6af9de6e0969755516e335fea5f4e/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/midterm-review-20261209/chajayou_midterm_review_v27.html) · [Q&A 문항 대응 및 검증 기록](./QA-V28-REVIEW.md)
+**[현재 검토 대상 V34 HTML](./chajayou_midterm_review_v34.html)** — Download raw file로 받아 브라우저에서 열어 확인. [V27 고정본](https://github.com/ik-e/chaja-you/blob/a4d70a321df6af9de6e0969755516e335fea5f4e/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/midterm-review-20261209/chajayou_midterm_review_v27.html) · [Q&A 문항 대응 및 검증 기록](./QA-V28-REVIEW.md)
 
 [V28 고정본](https://github.com/ik-e/chaja-you/blob/747e06507117a642e90152c2a247f4f8682fa597/docs/artifacts/planning/lesson-registration-20261130/R01/submission-and-mentoring/midterm-review-20261209/chajayou_midterm_review_v28.html) · [V29 의견 반영 및 검증](./V29-REVIEW.md)
 
@@ -80,3 +80,10 @@ V30 정적 검사 및 88개 단계 DOM 전환, 변경 장표 8·11 overflow 검�
 - 실제 규격 검사·미리보기·사용자 승인·인증/권한 재확인·만료 처리와 모의 접수 범위는 기존 발표자 노트에 보존. 서비스 설계·구현 변경 아님.
 - 44장/본문 58단계 및 18분20초 유지. 10장 외 모든 슬라이드 및 노트·근거 불변. Chromium 1600×968 10장 전체 15단계 전환·텍스트 영역 검사 0건·JS 오류 0건. 첨부본과 Git blob 일치.
 - V32 보존. PDF 생성 및 구글 드라이브·대시보드 변경 없음.
+
+## V34 변경
+
+- 9장: 조사/설계/프로토타입의 확인·검증 근거와 미검증 범위를 구분. 23/28은 업무 기능 근거, 14/14는 별도 PG14.25 DB 후보 기본 DDL/CRUD, 95/95는 제한 스키마·구조·모델 검사. 제품 구현률/자동화 성공률 아님. 71a51986 로컬 크몽 MOCK 통합 접수 3건/로그인 2회는 실제 합성 제품 실행 기록이며 운영·실제 외부 플랫폼·최신 AI 모델 검증과 구별.
+- 11장 세 번째 전개: 새 레슨 인증 재사용 실패와 독립 재검증 사례만 표시. 나머지 사례·근거는 노트/Q&A에 보존. 설계 및 협업 화면 불변.
+- 12장 첫 전개: 12/10 지시의 독립 조사·공동 교차 검증·12/12 멘토링 확정 목표를 과제·담당·목표일·완료 조건으로 표현. 두 번째 전개: 공통 등록·승인·오류 대응 우선 보완과 플랫폼 지원 확대, 서비스 평가 기준. 후속 플랫폼 및 세부 담당·기한 미확정. 제품 계약 변경 또는 새로운 TASK 승인 아님.
+- 변경 범위 9·11·12장. 총 44장/58개 본문 전개 단계/18분20초 유지. Chromium 1600×968, 변경 장표 7개 전개 화면 overflow 검사 0, 전체 88단계 전환 및 Q&A 복귀, JavaScript 오류 0. 9장 최종·11장 세 번째·12장 두 전개 육안 확인. 이전 버전과 Q&A 보존. PDF 및 구글 드라이브·대시보드 변경 없음. 실제 발표 장비 리허설 별도.
