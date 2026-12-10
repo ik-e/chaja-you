@@ -9,10 +9,10 @@
   "depends_on": [],
   "submission_ids": [],
   "required_for_submission": false,
-  "updated_at": "2026-11-30",
+  "updated_at": "2026-12-04",
   "title": "외부 플랫폼 업무·실행·인증/보안 상세 설계",
-  "question": "7개 플랫폼의 지원/허용·정확 대상·효과 및 인증/실행/독립 관측을 근거에 맞춰 명세할 수 있는가?",
-  "goal": "복귀 후 플랫폼별 업무 및 외부 실행/인증·보안의 잠정 계약 확인·완료 근거 제공.",
+  "question": "7개 플랫폼의 모든 도달 가능한 업무 상태·행동·분기와 입력값 허용 범위·상호 제약·출력/오류/독립 관측을 근거로 형식화할 수 있는가?",
+  "goal": "기존 조사 재사용, 7개 플랫폼 외부 계약을 구현 가능한 상태 전이·입출력·제약 명세로 보완하고 R03 크몽 통합과 병행해 근거 인계.",
   "inputs": [
     "https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/COMMON-DESIGN-BASELINE.md",
     "https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/TERM-DELTA.md",
@@ -56,9 +56,11 @@
     "https://github.com/ik-e/chaja-you/tree/52fe04091c4586f1e9aaa00058849b115bf9a39d/product/lesson-registration/tests/modules/kmong",
     "https://github.com/ik-e/chaja-you/tree/65aed3710486a5da0e00f74d1156b80c05cb1914/product/lesson-registration/src/lesson_registration/platforms/soomgo",
     "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/research/R02_LESSON_PLATFORM_ERRORS_20261130.json",
-    "docs/human/responses/HRESP-20261130-03_week4_design_to_implementation.md"
+    "docs/human/responses/HRESP-20261130-03_week4_design_to_implementation.md",
+    "docs/human/responses/HRESP-20261204-02_r05-platform-transition-research.md"
   ],
   "scope": [
+    "12/4 현행 배정: R05 연락 연결 및 작업 가능은 R01 보고. R05는 TASK-063에서 7개 플랫폼의 실제 외부 계약 보완 조사와 근거 인계를 담당한다. R03은 TASK-061 및 기존 위임에 따른 크몽 Runtime/Viewer/Adapter/독립 관측의 현재 통합 구현·수정·시험을 계속 담당한다. R05는 기존 코드 읽기/비교 및 조사 결과·변경 제안 전달만 하며 해당 통합 코드·시험·브랜치를 동시에 수정하거나 별도 경쟁 통합을 수행하지 않는다. R03은 전체 7개 재조사를 수행하지 않으며 구현에 필요한 질문/차이만 R05에 전달한다. R05 복귀 자체로 위임이 자동 종료되지 않으며, 인계·권한 복원은 R01이 별도 기록한다. R02/R04의 정보 준비/화면 책임 및 기존 R05 원본·소유권 유지. docs/human/responses/HRESP-20261204-02_r05-platform-transition-research.md 우선 적용. 이전 부재 대기 및 65행은 역사적 근거이며 현재 조사 선행 게이트/범위 상한 아님. 실제 외부 로그인·인증정보 취급·입력/저장/게시/수정/삭제 및 자동화는 별도 허용/승인 전 금지. 기존 공개 근거/비식별 관측 자료부터 조사.",
     "첫 단계는 공통 기준 D/I/TERM-DELTA 및 본인 IF 검토(ACK/CHANGE_REQUEST/HOLD/NOT_REVIEWED). 1123 동작/155 정의/330 후보 및 변경 계약은 전체 의미 검증 완료가 아닌 검토 입력. 기존 18 규칙으로 담당 구간 검증; 기획→사용자 행동→시스템 동작→객체/데이터/상태→설계/시험 양방향 추적.",
     "공통 범위·의미·불변 조건 변경만 R01 결정. 담당 내부 상세 자율, IF 제공자·모든 영향 소비자 직접 합의, 기준 commit/ID/입출력/영향/근거/시험/ACK 기록. 미응답 승인 아님; 미합의 구간만 HOLD.",
     "현재 TASK-048~054 신규 구현·마이그레이션은 보류. 12/2 검토 결과를 바탕으로 R01이 대상 TASK/영역·기준 revision·합의 IF·시험 조건·보류 범위를 명시적으로 재개 승인하고 활성 TASK/Phase 상태를 동기화한 뒤, 12/3부터 승인된 mock 범위만 진행한다. 날짜 도래·설계 초안·미응답은 승인 아님. 다른 owner 원본 임의 변경, 실제 플랫폼 로그인/인증정보 취급/자동화/외부 효과 및 2차 활성화 금지. R05 부재 중 IF-04/05/06 및 IF-08 외부 구간 잠정; 대리 ACK 금지. 기존 12/8 mock MVP·1/4 목표 확대 아님.",
@@ -72,6 +74,14 @@
     "docs/artifacts/planning/lesson-registration-20261126/R05/"
   ],
   "acceptance": [
+    "R-C01 범위: 7개 플랫폼의 28개 업무 행, 현행 34개 목표 및 조건부 8개 후보를 시작으로 등록·갱신·삭제·조회 및 필요한 선행 절차의 모든 진입/종료 상태와 인증·계정·권한·대상 조건을 대조. 243개 기존 필드 추적은 시작 근거이지 상한 아님.",
+    "R-C02 전이: 상태별 가능한 행동·주체·조작점·전이 조건과 정상/대안/조건부 분기, 이전 단계·임시저장·반복·복귀·이탈·재접속·인증 만료·비동기 심사/시간 경과·오류 복구를 그래프와 구조화 명세로 표현. 외부 상태·관측·제품 내부 상태 구분. 도달 가능 상태와 전이/조건을 조사하며 무한 반복 이력 나열은 불필요.",
+    "R-C03 값의 범위: 모든 입력 필드의 실제 명칭/의미/타입/필수 조건/단위/기본값/형식/허용 문자/길이/최소·최대·경계 포함 여부/간격/전체 선택지·개수/첨부 규격/빈값·0·삭제 의도/정규화 및 저장·노출값의 차이. 동적 값 집합은 권위 출처·조회 방법·의존 조건·관측 시점 명시; 미관측 추정 금지.",
+    "R-C04 종속 제약: 계정·대상 상태, 카테고리, 온라인/오프라인, 개인/그룹, 요금제 등 조건별 활성/필수/수정 허용 및 값 범위, 필드 간 관계·도달 가능한 조합·금지 조합을 조건식/표로 정의. 확인 불가 분기 별도.",
+    "R-C05 출력·효과: 전이별 반환값·실제 표시·오류 문구·정확 외부 ID·전후 상태·공유 영향, 접수/승인/공개/활성 차이, 성공/실패/미도달/불명, 안전 복구·중복 방지·독립 readback. 화면 표시만으로 숨은 검증/실제 성공 추정 금지.",
+    "R-C06 근거: 기존 R02/R04/R05 자료와 MOCK/실제 차이 대조, 미확인 기능 5개·뮬 갱신 효과·나머지 4개 플랫폼 고유 오류 보완. 공식 문서/관측/사용자 보고/MOCK/미확인/충돌 구분, 출처·날짜·정확 범위·변경 영향 기록.",
+    "R-C07 커버리지: 플랫폼별 업무×상태×전이/분기×필드/제약×결과/오류의 확인/부분확인/미확인/충돌/비적용(근거) 및 차단 사유·후속 확인 방법. 조사 범위 누락 여부와 실제 확인 완료 여부 분리; 미확인을 PASS/지원/실행 승인으로 간주 금지.",
+    "R-C08 인계: 구조화된 명세 및 사람 검토 근거로 구현자가 추측 없이 활용하도록 한다. 크몽의 실제 규격·접수 차이 우선 즉시 R03/R02/R04에 전달; 숨고·탈잉 다음 권장, 나머지는 조사 가능성/위험에 따라 자율 병행. 조사 및 구현 책임 분리, 관련 IF 직접 협의.",
     "A0: 본인 공통 기준 및 용어 검토, 관련 IF 제공자/소비자 확인·합의, 변경/보류 사유 기록; 다른 독립 구간 진행.",
     "A1: 피처/범위·사용자/시스템 동작·정확 대상/정보/상태·설계/시험 양방향 추적 및 정상/오류/예외/반복/불명 구분. 미확인 별도.",
     "A2: 기존 또는 신규 필요한 구조화 원본과 사람용 검토 근거를 참조로 연결하고, 미충족 사항만 보완. 별도 지정 파일/브랜치/PR 재생성 불필요. 고정 출처·기존 구현 영향·검증 계획·인계·미결정 기록. 실제 완료/지원/합의 증거 없으면 inconclusive.",
@@ -81,7 +91,8 @@
   ],
   "verification": [
     "정확 ID·용어/동작/전이·입출력·조건/효과 및 양방향 추적과 관련 IF 소비자 확인.",
-    "완료 조건별 근거/시험 명세, 기존 구현 영향·미확인/보류 기록. 실제 실행 PASS 아님."
+    "완료 조건별 근거/시험 명세, 기존 구현 영향·미확인/보류 기록. 실제 실행 PASS 아님.",
+    "R-C01~08 및 docs/human/responses/HRESP-20261204-02_r05-platform-transition-research.md에 따라 도달성/분기·조건·값의 경계/의존·외부 효과 및 근거를 대조. 실제 검증과 조사 완료 구분."
   ],
   "references": [
     {
@@ -246,6 +257,10 @@
     {
       "path": "docs/human/responses/HRESP-20261130-03_week4_design_to_implementation.md",
       "label": "4주차 운영 의도 및 기존 적용 관계"
+    },
+    {
+      "path": "docs/human/responses/HRESP-20261204-02_r05-platform-transition-research.md",
+      "label": "12/4 R05 전수 보완 조사·R03 작업 경계"
     }
   ],
   "result": null,
@@ -255,7 +270,8 @@
       "docs/human/phase-intents/PHASE-20261130-01.md",
       "docs/human/responses/HRESP-20261130-01_parallel-detail-design-assignment.md",
       "docs/human/responses/HRESP-20261130-02_reuse-team-work-and-task-handoff.md",
-      "docs/human/responses/HRESP-20261130-03_week4_design_to_implementation.md"
+      "docs/human/responses/HRESP-20261130-03_week4_design_to_implementation.md",
+      "docs/human/responses/HRESP-20261204-02_r05-platform-transition-research.md"
     ],
     "design_refs": [],
     "requirement_refs": [],
@@ -269,27 +285,35 @@
     ]
   },
   "validation_plan": {
-    "question": "7개 플랫폼의 지원/허용·정확 대상·효과 및 인증/실행/독립 관측을 근거에 맞춰 명세할 수 있는가?",
+    "question": "7개 플랫폼의 모든 도달 가능한 업무 상태·행동·분기와 입력값 허용 범위·상호 제약·출력/오류/독립 관측을 근거로 형식화할 수 있는가?",
     "observables": [
       "P1: 65 설계 행 지원/조건/보류 및 권한·대상·효과/완료 근거 구분; 공식 미확인 명시.",
       "P2: 실행/인증/관측/정리 계약, 관련 owner 합의 및 기존 구현 영향, mock-only.",
-      "P3: 삭제 불명·부분 성공/복구·조건부 자동 조회/개인정보/인증 유지 검증 계획. 실제 수행 아님."
+      "P3: 삭제 불명·부분 성공/복구·조건부 자동 조회/개인정보/인증 유지 검증 계획. 실제 수행 아님.",
+      "R-C01 범위: 7개 플랫폼의 28개 업무 행, 현행 34개 목표 및 조건부 8개 후보를 시작으로 등록·갱신·삭제·조회 및 필요한 선행 절차의 모든 진입/종료 상태와 인증·계정·권한·대상 조건을 대조. 243개 기존 필드 추적은 시작 근거이지 상한 아님.",
+      "R-C02 전이: 상태별 가능한 행동·주체·조작점·전이 조건과 정상/대안/조건부 분기, 이전 단계·임시저장·반복·복귀·이탈·재접속·인증 만료·비동기 심사/시간 경과·오류 복구를 그래프와 구조화 명세로 표현. 외부 상태·관측·제품 내부 상태 구분. 도달 가능 상태와 전이/조건을 조사하며 무한 반복 이력 나열은 불필요.",
+      "R-C03 값의 범위: 모든 입력 필드의 실제 명칭/의미/타입/필수 조건/단위/기본값/형식/허용 문자/길이/최소·최대·경계 포함 여부/간격/전체 선택지·개수/첨부 규격/빈값·0·삭제 의도/정규화 및 저장·노출값의 차이. 동적 값 집합은 권위 출처·조회 방법·의존 조건·관측 시점 명시; 미관측 추정 금지.",
+      "R-C04 종속 제약: 계정·대상 상태, 카테고리, 온라인/오프라인, 개인/그룹, 요금제 등 조건별 활성/필수/수정 허용 및 값 범위, 필드 간 관계·도달 가능한 조합·금지 조합을 조건식/표로 정의. 확인 불가 분기 별도.",
+      "R-C05 출력·효과: 전이별 반환값·실제 표시·오류 문구·정확 외부 ID·전후 상태·공유 영향, 접수/승인/공개/활성 차이, 성공/실패/미도달/불명, 안전 복구·중복 방지·독립 readback. 화면 표시만으로 숨은 검증/실제 성공 추정 금지.",
+      "R-C06 근거: 기존 R02/R04/R05 자료와 MOCK/실제 차이 대조, 미확인 기능 5개·뮬 갱신 효과·나머지 4개 플랫폼 고유 오류 보완. 공식 문서/관측/사용자 보고/MOCK/미확인/충돌 구분, 출처·날짜·정확 범위·변경 영향 기록.",
+      "R-C07 커버리지: 플랫폼별 업무×상태×전이/분기×필드/제약×결과/오류의 확인/부분확인/미확인/충돌/비적용(근거) 및 차단 사유·후속 확인 방법. 조사 범위 누락 여부와 실제 확인 완료 여부 분리; 미확인을 PASS/지원/실행 승인으로 간주 금지.",
+      "R-C08 인계: 구조화된 명세 및 사람 검토 근거로 구현자가 추측 없이 활용하도록 한다. 크몽의 실제 규격·접수 차이 우선 즉시 R03/R02/R04에 전달; 숨고·탈잉 다음 권장, 나머지는 조사 가능성/위험에 따라 자율 병행. 조사 및 구현 책임 분리, 관련 IF 직접 협의."
     ],
-    "success_condition": "A0~A2 및 담당 완료 조건의 실제 산출물·검토 근거/소비자 합의 충족.",
-    "unknown_condition": "공식 근거·의미·계약 불명/미응답/부재는 해당 구간 HOLD 및 inconclusive."
+    "success_condition": "기존 A0~A2/P1~P3의 해당 의무와 R-C01~08. 전수 범위/근거/누락·미확인·인계 확인; 실제 지원·외부 실행 PASS와 별개.",
+    "unknown_condition": "근거/권한/접근/실측 부족과 충돌은 명시 HOLD/inconclusive. 누락 없이 기록하되 확인으로 간주하지 않음."
   },
   "phase_intent_ref": "docs/human/phase-intents/PHASE-20261130-01.md",
   "intent_ref": "docs/human/responses/HRESP-20261130-01_parallel-detail-design-assignment.md",
   "registration_authority_ref": "docs/human/responses/HRESP-20261130-01_parallel-detail-design-assignment.md",
   "assignment_mode": "assigned",
-  "assignment_status": "R01 배정 · 부재 미착수 · 복귀 후 확인/일정 협의 · 기존 성과 보존",
+  "assignment_status": "R01 명시 배정 · R05 작업 가능 보고 · 7개 플랫폼 전수 보완 조사 · 수신/착수/ACK 별도 확인",
   "work_branch": null,
   "workspace_path": "docs/artifacts/planning/lesson-registration-20261126/R05/",
   "owned_paths": [
     "docs/artifacts/planning/lesson-registration-20261126/R05/",
     "docs/artifacts/tasks/TASK-063.json"
   ],
-  "priority_note": "부재 중 기한 없음; 복귀 후 협의. 12/2·12/4 목표로 대리 ACK/착수/완료를 요구하지 않음.",
+  "priority_note": "크몽 실동작 차이 우선 즉시 전달; 숨고·탈잉 다음 권장, 나머지 자율 병행. 별도 완료일 미정.",
   "prior_task_refs": [
     "TASK-053",
     "TASK-054",
@@ -301,7 +325,7 @@
     "IF-06",
     "IF-08"
   ],
-  "dependency_policy": "관련 공통 의미 및 IF 합의 구간별 착수. 전체 팀/부재 R05 완료 대기 없음.",
+  "dependency_policy": "독립 조사 즉시 진행; R03 통합과 서로 대기하지 않음. 영향 IF 담당자 직접 협의; 공통 범위/정책 및 외부 실행 별도 R01 판단.",
   "existing_work_branches": [
     "Imdahyeok",
     "r05/product-remote",
@@ -323,7 +347,7 @@
         "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/planning/lesson-registration-20261126/R05/hiphople-db-research.json",
         "https://github.com/ik-e/chaja-you/blob/6b90bcbfec305c4985748f6057319034e29ff081/docs/artifacts/planning/lesson-registration-20261126/R05/vocal-lesson-input-examples.md"
       ],
-      "remaining": "기존 44 업무/상세 조사 재사용, 삭제7·조건부 읽기14 및 근거 부족 구간만 보완."
+      "remaining": "현행 7개 플랫폼 상태 전이·전체 값 범위/조건부 제약·출력/정확 대상·효과·근거/coverage 보완. R-C01~08."
     },
     {
       "slot": "실행/인증·보안·관측",
@@ -332,7 +356,7 @@
         "https://github.com/ik-e/chaja-you/tree/52fe04091c4586f1e9aaa00058849b115bf9a39d/product/lesson-registration/src/lesson_registration/platforms/kmong",
         "https://github.com/ik-e/chaja-you/tree/65aed3710486a5da0e00f74d1156b80c05cb1914/product/lesson-registration/src/lesson_registration/platforms/soomgo"
       ],
-      "remaining": "Runtime·Adapter·Viewer·독립 조회 변경 영향/필요 IF만 검토; 기존 R04 숨고 코드/타 owner 원본 이동 금지."
+      "remaining": "기존 실행/인증/보안·관측 근거 보완 및 변경 영향 인계. 크몽 통합 코드·시험 수정 책임은 R03; R05 직접 변경 금지."
     },
     {
       "slot": "오류·복구/인계",
@@ -342,7 +366,7 @@
         "https://github.com/ik-e/chaja-you/blob/6b90bcbfec305c4985748f6057319034e29ff081/docs/artifacts/planning/lesson-registration-20261126/R05/user-story-v3.1-review.md",
         "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/research/R02_LESSON_PLATFORM_ERRORS_20261130.json"
       ],
-      "remaining": "복귀 후 기존 합성 시험/조사와 미확인 질문만 인계. 실제 외부 실행 금지."
+      "remaining": "기존 오류 조사 재사용, 나머지 4개 고유 오류·복구·독립 관측 보완 및 근거 인계. 실제 외부 실행 금지."
     }
   ],
   "existing_work_refs": [
@@ -500,5 +524,5 @@
       "url": "https://github.com/ik-e/chaja-you/blob/4b6834a3c9b5fa39ffed949dc8a2522a7ba64d68/docs/artifacts/research/R02_LESSON_PLATFORM_ERRORS_20261130.json"
     }
   ],
-  "existing_work_status": "부재 미착수, 기존 미병합 성과 및 조사 참조 보존"
+  "existing_work_status": "R01이 R05 연락 연결/작업 가능 보고. R03 크몽 통합 유지. 기존 자료 재사용, 조사 착수/ACK/결과 미확인."
 }

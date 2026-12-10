@@ -45,6 +45,9 @@ export function createLoginStage({ viewerLoader = loadViewer } = {}) {
   }
 
   // ---------- 카드(섹션 안) ----------
+  // 크몽 가입과 본인·전문가 인증은 강사가 미리 끝내야 하는 선행 조건이다(서비스가 대행하지 않음, R02 의견 7).
+  // 필수 절차와 선택 설정의 구분은 R02·R05 기록이 나오면 문구를 갱신한다.
+  const PREREQ = '<p class="p-fine" data-prereq>크몽 가입과 본인·전문가 인증은 미리 마쳐 주세요. 차자유가 대신하지 않습니다.</p>';
   function render() {
     if (!alive) return;
     const st = cardState(); const [h, p] = HEAD[st];
@@ -56,7 +59,7 @@ export function createLoginStage({ viewerLoader = loadViewer } = {}) {
     const hint = auth.current?.account_hint && st === "ok" ? `<p class="p-fine" data-account>로그인한 계정: ${esc(auth.current.account_hint)} · 연결한 계정과 같음(서버 확인)</p>` : "";
     q("[data-card]").innerHTML = `<div class="p-login is-${st === "failed" ? "expired" : st}" data-login-state="${st}"><div class="p-login-win" aria-hidden="true"><div class="p-win-bar"><i></i><i></i><i></i><span>kmong.com · 공식 로그인</span></div>
       <div class="p-win-body">${win}</div></div>
-      <div class="p-login-copy"><h3>${esc(h)}</h3><p data-status>${esc(body)}</p>${btn}${hint}</div></div>`;
+      <div class="p-login-copy"><h3>${esc(h)}</h3><p data-status>${esc(body)}</p>${btn}${hint}${PREREQ}</div></div>`;
     if (modalOpen) renderModal();
   }
 

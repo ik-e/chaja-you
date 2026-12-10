@@ -4,6 +4,11 @@
 
 사람 응답은 AI 원본을 직접 편집하는 대신 **의도·승인·수정 지시의 출처**가 됩니다. AI는 응답을 읽고 관련 ADR·state·spec·task를 갱신하며, 중요한 결정에는 이 응답 파일을 근거 경로로 연결합니다.
 
+## 최근 적용 응답
+
+- [HRESP-20261210-01 · 중간발표 및 7개 플랫폼 독립 조사](HRESP-20261210-01_midterm-and-independent-platform-research.md)
+- [HRESP-20261209-01 · 시연 우선 범위 및 담당 작업 배정](HRESP-20261209-01_demo-readiness-priority-and-assignment.md)
+
 ## 기존 중복 ID 처리
 
 [상태 원본](../../artifacts/state/current.json)의 `human_input.legacy_response_id_collisions`에 역사적 중복 3그룹(7개 원본 경로)을 명시한다. 원본을 재번호화하거나 이동하지 않는다. 모든 권위 근거는 전체 파일 경로로 식별하며, `project_docs.py --check`는 관측된 중복 그룹과 등록된 과거 예외의 정확한 일치 및 응답 출처 ID/경로의 일치를 검증한다. 새로운 중복은 허용하지 않는다.

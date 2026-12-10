@@ -252,3 +252,4 @@ stages.result.sync();
 booted = true;
 reach = furthest();
 render();
+document.body.dataset.booted = "1"; // 시험이 첫 화면 판단(단계 잠김)을 끝난 뒤에 보게 하는 표시

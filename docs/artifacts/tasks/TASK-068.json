@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "id": "TASK-068",
+  "kind": "task",
+  "status": "검토 중",
+  "owner": "R03",
+  "suggested_owner": null,
+  "due": null,
+  "depends_on": ["TASK-066"],
+  "submission_ids": [],
+  "required_for_submission": false,
+  "updated_at": "2026-12-09",
+  "title": "시연 편집본·최신본 및 결과의 API 상태 정합성",
+  "question": "시연에서 임시저장, 서버 편집본 복원, 최신본 확정, 실행 결과 표시가 실제 API 응답과 일치하는가?",
+  "goal": "R01 후보의 API 상태와 Runtime 통합이 편집본·최신본·인증 재사용·자동화 결과를 정확히 연결하도록 필요한 최소한의 통합 구현을 보완한다.",
+  "inputs": [
+    "docs/human/responses/HRESP-20261209-01_demo-readiness-priority-and-assignment.md",
+    "docs/human/phase-intents/PHASE-20261209-01.md",
+    "docs/artifacts/tasks/TASK-066.json",
+    "r01/redesign-implementation-20261208@05592441"
+  ],
+  "scope": [
+    "임시저장과 최신본 확정의 실제 API 흐름·서버 상태를 대조하고 필요한 최소 교정을 한다.",
+    "화면 재진입 후 서버 편집본을 다시 읽어 불러오는 흐름과 API 실패/충돌/불명 결과 처리를 검증한다.",
+    "R05의 독립 제약/관측 인계를 받아, 동의된 합성 인증이 새 레슨·새 브라우저 문맥에서 복원되어 실행에 쓰이는 통합 Runtime/Viewer 흐름을 구현·검증한다.",
+    "자동화/결과 상태 표시가 API의 실행·접수·대기·미확인 의미를 보존하는지 확인한다.",
+    "DB/API 재설계, 범용 멱등성 또는 실제 플랫폼 실행 범위 확대는 포함하지 않는다."
+  ],
+  "outputs": ["최소 API 상태 연결 수정(필요 시)", "요청/응답 및 서버 상태 검증 근거"],
+  "acceptance": [
+    "임시저장 요청은 편집본만 갱신하고 최신본 확정 요청은 그 편집본을 최신본으로 만든다.",
+    "재진입 후 불러온 내용이 서버 편집본과 일치한다.",
+    "최신본 확정은 성공 응답 및 서버 재조회로 확인한 경우에만 UI에 확정 표시된다.",
+    "오류·충돌·네트워크 미확인 상태가 성공으로 표시되지 않는다.",
+    "요청/응답 근거가 R04 UI 작업 및 R01 통합 검증에 제공된다."
+  ],
+  "verification": [
+    "각 동작의 실제 HTTP method/path, 요청 본문, 응답과 후속 GET 상태를 기록한다.",
+    "서버 재기동 또는 새 브라우저 세션 재진입 후 편집본 복원을 확인한다.",
+    "정상·충돌·실패/미확인 경로를 관련 API 및 UI 통합 검증으로 확인한다."
+  ],
+  "references": [
+    {"path": "docs/human/phase-intents/PHASE-20261209-01.md"},
+    {"path": "docs/artifacts/tasks/TASK-066.json"}
+  ],
+  "result": {
+    "summary": "지정 후보에서 편집본 복원·확정 재조회·인증 보존/폐기·새 레슨 인증 재사용과 실행 관찰을 연결했다. A·수정 A·B가 합성 접수 각 1건으로 끝났고 직접 로그인은 A의 두 업무에서만 관측했다.",
+    "claims": [
+      {
+        "id": "CLAIM-001",
+        "text": "편집본 PUT과 최신본 POST·GET을 구분하며 화면 재진입, 충돌 및 확정 재조회 실패를 UI·API로 확인했다.",
+        "status": "로컬 MOCK 검증",
+        "evidence_ids": [
+          "EVIDENCE-001"
+        ]
+      },
+      {
+        "id": "CLAIM-002",
+        "text": "미동의 접근은 종료 후 CLOSED/DISPOSED였다. 명시 동의 뒤에는 합성 보존 상태로 새 레슨과 새 Runtime 브라우저에 로그인 없이 이어졌고, 만료된 상태는 로그인으로 돌아갔다.",
+        "status": "로컬 MOCK 검증",
+        "evidence_ids": [
+          "EVIDENCE-001"
+        ]
+      },
+      {
+        "id": "CLAIM-003",
+        "text": "세 실행에서 백엔드 Chromium 프레임, 확대·축소와 종료 표시를 확인했다. 명시 거절과 접수 미확인의 결과 표시도 기존 시나리오로 확인했다.",
+        "status": "로컬 MOCK 검증",
+        "evidence_ids": [
+          "EVIDENCE-001",
+          "EVIDENCE-004"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "id": "EVIDENCE-001",
+        "label": "실제 HTTP와 후상태 관측 기록",
+        "path": "docs/artifacts/evaluations/EVIDENCE-TASK-068-20261209.json"
+      },
+      {
+        "id": "EVIDENCE-004",
+        "label": "거절·미확인·계약 경계 기존 MOCK 시험",
+        "url": "https://github.com/ik-e/chaja-you/blob/0559244182bbb925eec13bafcbe123578bb90bb2/product/lesson-registration/tests/modules/app/e2e_kmong_scenarios.py"
+      },
+      {
+        "id": "EVIDENCE-005",
+        "label": "T69-03과 T69-04를 재현한 R05 기록",
+        "url": "https://github.com/ik-e/chaja-you/blob/ecb12aab97457c9affab8d6c7e26d992649e5af3/docs/artifacts/runs/RUN-TASK-069-AUTH-MOCK-20261209.json"
+      },
+      {
+        "id": "EVIDENCE-006",
+        "label": "R03 원본 구현 고정 커밋",
+        "url": "https://github.com/ik-e/chaja-you/commit/55f55aaa77dcdb014fd29209f3e0988cd71260ca"
+      },
+      {
+        "id": "EVIDENCE-007",
+        "label": "R01 후보 기준 TASK-068 Draft PR",
+        "url": "https://github.com/ik-e/chaja-you/pull/98"
+      },
+      {
+        "id": "EVIDENCE-008",
+        "label": "T69-03·T69-04 재현 스크립트 고정 원본",
+        "url": "https://github.com/ik-e/chaja-you/blob/55f55aaa77dcdb014fd29209f3e0988cd71260ca/product/lesson-registration/tests/modules/app/e2e_demo_task_068.py#L181"
+      }
+    ],
+    "verification": [
+      {
+        "criterion": "편집본만 저장, 새 UI 문맥에서 복원, 오래된 요청 충돌 처리 및 동일 revision 재조회 뒤 최신본 확정 표시",
+        "verdict": "pass",
+        "evidence_ids": [
+          "EVIDENCE-001"
+        ]
+      },
+      {
+        "criterion": "무동의 폐기·명시 보존·새 레슨의 로그인 생략·만료 후 로그인 요구",
+        "verdict": "pass",
+        "evidence_ids": [
+          "EVIDENCE-001"
+        ]
+      },
+      {
+        "criterion": "세 실행의 프레임·확대/축소·종료 및 API 결과 일치, 거절과 접수 미확인 표시",
+        "verdict": "pass",
+        "evidence_ids": [
+          "EVIDENCE-001",
+          "EVIDENCE-004"
+        ]
+      },
+      {
+        "criterion": "R04 시연 UI의 최종 IF 직접 확인과 R05 별도 검증 인계",
+        "verdict": "inconclusive",
+        "evidence_ids": [
+          "EVIDENCE-001"
+        ]
+      },
+      {
+        "criterion": "T69-03: 새 레슨 B에서 보존 인증 복원·권한 확인 후 로그인 입력 생략 및 합성 접수",
+        "verdict": "pass",
+        "evidence_ids": [
+          "EVIDENCE-001",
+          "EVIDENCE-005",
+          "EVIDENCE-006",
+          "EVIDENCE-008"
+        ]
+      },
+      {
+        "criterion": "T69-04: 보존 실행의 복원 세대에 실제 프레임 구독, 확대·축소 및 결과 확인",
+        "verdict": "pass",
+        "evidence_ids": [
+          "EVIDENCE-001",
+          "EVIDENCE-005",
+          "EVIDENCE-006",
+          "EVIDENCE-008"
+        ]
+      }
+    ],
+    "uncertainties": [
+      "원본 구현 브랜치와 고정 커밋을 게시했다. Draft PR의 기준은 R01 후보 브랜치이며, 실제 구현 통합과 R01 readiness 판정이 남았다.",
+      "R05의 기준 후보 GAP 보고(T69-03, T69-04)를 확인했다. 게시한 수정 커밋에 대한 R05 재검증과 R04 최종 UI 대조는 대기 중이다.",
+      "이번 실행 증거는 Windows 현재 사용자 DPAPI·같은 소유자/연결 계정·크몽 로컬 MOCK 최초 등록에 한정한다.",
+      "work_context.py가 active phase drift를 보고했다. CURRENT, TASK의 phase 포인터와 R01 직접 지시는 PHASE-20261209-01에 일치했다."
+    ],
+    "decision_requests": [
+      "R04와 IF-01 확인: OPEN의 VERIFIED+grant 없음 및 확정 재조회 미확인 상태를 최종 UI에서 로컬로 대조한다.",
+      "R05와 IF-06 확인: 고정 커밋을 기준으로 T69-03의 새 업무 인증 복원과 T69-04의 보존 실행 프레임을 독립 재검증한다.",
+      "R01: 선택 도구의 phase drift를 확인하고 TASK-070에서 최종 후보 전체 readiness를 판정한다."
+    ]
+  },
+  "traceability": {"intent_refs": [], "design_refs": [], "requirement_refs": [], "evaluation_refs": []},
+  "validation_plan": {
+    "question": "각 화면 상태가 API 서버의 편집본·최신본·실행 결과와 같은가?",
+    "observables": ["HTTP 요청/응답", "서버 저장 상태", "새 세션 후 편집본", "화면 결과 상태"],
+    "success_condition": "저장·확정·재조회 결과가 상호 일치하고 서버 미확인 결과가 사용자 화면에서 미확인으로 남는다.",
+    "unknown_condition": "원시 API 증거나 서버 재조회 없이 UI 문구만 관찰됨."
+  },
+  "phase_intent_ref": "docs/human/phase-intents/PHASE-20261209-01.md",
+  "intent_ref": "docs/human/responses/HRESP-20261209-01_demo-readiness-priority-and-assignment.md",
+  "registration_authority_ref": "docs/human/responses/HRESP-20261209-01_demo-readiness-priority-and-assignment.md",
+  "assignment_mode": "assigned",
+  "assignment_status": "R03 구현 브랜치·Draft PR 및 로컬 MOCK 검증 게시 · R05 재검증과 R04 최종 UI 대조 대기",
+  "work_branch": "r03/task-068-demo-readiness",
+  "workspace_path": null,
+  "owned_paths": ["product/lesson-registration/app/", "product/lesson-registration/src/lesson_registration/remote/", "product/lesson-registration/src/lesson_registration/platforms/kmong/", "product/lesson-registration/fixtures/platforms/kmong/", "product/lesson-registration/web/js/"],
+  "priority_note": "R01 후보의 시연 흐름에 필요한 상태 정합성만 검증/교정",
+  "interface_refs": ["IF-01", "IF-06"]
+}
