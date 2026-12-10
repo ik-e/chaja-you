@@ -6,15 +6,14 @@
 
 ## 현재 단계 및 활성 작업
 
-[PHASE-20261130-01](../../human/phase-intents/PHASE-20261130-01.md) · [실제 작업 상태](../../../CURRENT.md)
+[PHASE-20261209-01](../../human/phase-intents/PHASE-20261209-01.md) · [실제 작업 상태](../../../CURRENT.md)
 
 | TASK | 담당 | 작업 |
 | --- | --- | --- |
-| [TASK-058](../../artifacts/tasks/TASK-058.json) | R01 | 공통 설계 기준·용어·상세 설계 통합 및 검증 |
-| [TASK-060](../../artifacts/tasks/TASK-060.json) | R02 | 데이터·DB·정보 준비 상세 설계 |
-| [TASK-061](../../artifacts/tasks/TASK-061.json) | R03 | 시스템 업무·상태·API 및 오류 대응 상세 설계 |
-| [TASK-062](../../artifacts/tasks/TASK-062.json) | R04 | 사용자 스토리·사용자 흐름·UI 상세 설계 |
-| [TASK-063](../../artifacts/tasks/TASK-063.json) | R05 | 외부 플랫폼 업무·실행·인증/보안 상세 설계 |
+| [TASK-067](../../artifacts/tasks/TASK-067.json) | R04 | 시연 UI의 백엔드 상태·단계 안내·버튼 정합성 |
+| [TASK-068](../../artifacts/tasks/TASK-068.json) | R03 | 시연 편집본·최신본 및 결과의 API 상태 정합성 |
+| [TASK-069](../../artifacts/tasks/TASK-069.json) | R05 | 합성 인증 보존·재사용 경계와 새 문맥 Runtime 제약 독립 확인 |
+| [TASK-070](../../artifacts/tasks/TASK-070.json) | R01 | 로컬 MOCK 발표 시나리오 통합 실행 및 시연 준비 판정 |
 
 이전 구현 기준선은 참고·이력 및 영향 검토용으로 보존하며 현재 실행 배정으로 사용하지 않는다. 아래 요구사항/결정/시험/패키지의 연결은 기존 기준선에 대한 추적이다.
 
