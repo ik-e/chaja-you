@@ -1,0 +1,1315 @@
+{
+  "id": "R01-OPERATIONS-PERSISTENCE-PROJECTION-V12",
+  "date": "2026-12-11",
+  "status": "REVIEW_CANDIDATE_NOT_DEPLOYED",
+  "decision": "REQUEST/RESPONSE are persistence projections of actual API contracts, not independently defined business schemas. Service defines TASK/END and actual admission/error behavior; DB defines event identity, durable data selection, exceptions and integrity.",
+  "sources": [
+    {
+      "file": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/operations-data-contract-v11.json",
+      "commit": "344fa946a145da42f468bb72ae35b3ec1d1febd7",
+      "blob": "5c6ce851818e6159e45148e6d3d1f93dcbb26e06"
+    },
+    {
+      "file": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/io-binding-v04.json",
+      "commit": "344fa946a145da42f468bb72ae35b3ec1d1febd7",
+      "blob": "36359260b633f2a486981cb3baba77a8a551d658"
+    },
+    {
+      "file": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/integrated-schema-v04.json",
+      "commit": "344fa946a145da42f468bb72ae35b3ec1d1febd7",
+      "blob": "7b286a1777e3c3eb70c9d080b221e2929b3724dc"
+    },
+    {
+      "file": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/api-transition-v02.json",
+      "commit": "344fa946a145da42f468bb72ae35b3ec1d1febd7",
+      "blob": "caf12f5aa767f3c5a27b6c7b314dab3437ae4f6c"
+    },
+    {
+      "file": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-operations-review-v05.json",
+      "commit": "344fa946a145da42f468bb72ae35b3ec1d1febd7",
+      "blob": "e5c33bb42d6972c60fce474f7d53cfcbf5b709c3"
+    }
+  ],
+  "physical": {
+    "table_count": 4,
+    "total_columns": 33,
+    "version_policy": "accounts/lessons/platforms/operations each independent table-wide positive integer definition version; initial 1; explicit active version on write; no data revision counter; immutable prior definitions packaged with runtime; platform references also retain exact platform id+version history in repository/deployed package. This V08 review revision is not runtime version 8. V09 is a design revision, not runtime operations.version=9.",
+    "operations": [
+      [
+        "id",
+        "BIGINT",
+        "PK identity"
+      ],
+      [
+        "account_id",
+        "BIGINT",
+        "nullable FK accounts.id, restricted system/pre-account exceptions"
+      ],
+      [
+        "version",
+        "INTEGER",
+        "NOT NULL >0"
+      ],
+      [
+        "type",
+        "TEXT",
+        "REQUEST/RESPONSE/TASK/END"
+      ],
+      [
+        "action",
+        "TEXT",
+        "REQUEST/TASK required, RESPONSE/END null"
+      ],
+      [
+        "record_refs",
+        "BIGINT[]",
+        "NOT NULL default []; distinct prior exact references"
+      ],
+      [
+        "data",
+        "JSONB",
+        "NOT NULL object"
+      ],
+      [
+        "created_at",
+        "TIMESTAMPTZ",
+        "NOT NULL record creation time"
+      ]
+    ]
+  },
+  "contract_selection": {
+    "request": "operations.version + type REQUEST + actual action -> immutable API binding and projection. Resolve actual normalized request contract including necessary path/query fields.",
+    "response": "type RESPONSE + first ref exact REQUEST -> its action/version and actual response variant. Do not duplicate action.",
+    "task_end": "Existing 25+25 service-record candidates retained by reference; no new schemas. Audit actual service inputs/results/errors next.",
+    "registry": "Registry is immutable code/deployed contract artifact, not fifth DB table. No active runtime version adopted here.",
+    "implementation_gate": "Each active writer binding must identify exact API request and response pointer or declared no-body, projection rule, error behavior and historical reader; this inventory does not claim the API has final DTOs."
+  },
+  "supersession": {
+    "replaces_for_future_candidate": [
+      "V09/V11 independent REQUEST/RESPONSE and ADMISSION schemas; do not independently maintain 33+33 copies.",
+      "V09/V11 generic response fields (disposition, result, plan, errors, rejected_items, unresolved_items) as mandatory DB inventions; reuse actual API/service contract where present.",
+      "V11 request-specific *_ref_index encoding solely for normalized API reference duplication; exact projection/ref-role rules remain needed."
+    ],
+    "retains": [
+      "V11 independent approval correction and separation of actual event types.",
+      "Physical 4/33, operations 8 columns; exact causal pair, immutable references, no synthetic records, access/security and duplicate safety.",
+      "25 TASK and 25 END definitions from V09 with V10 patch and V11 review, pending service contract necessity audit.",
+      "All historic V09/V10/V11 files unchanged; not an executable migration."
+    ],
+    "not_authorized": [
+      "Change API route or service behavior; invent unknown API DTO; activate HOLD; merge to main; rewrite old persisted records."
+    ]
+  },
+  "recording_exceptions": [
+    {
+      "id": "E01",
+      "when": "Actual recognized API business request/response",
+      "store": "Use actual normalized contract data as-is or lossless permitted projection; preserve contract-defined path/query/body values that identify the request. Do not store route constants twice.",
+      "omit": "No independent DB domain field schema; no whole HTTP envelope, raw request/response headers or transport metadata.",
+      "check": "Validate actual API shape before projection; version+type+resolved action must select exact pinned contract and projection."
+    },
+    {
+      "id": "E02",
+      "when": "Secrets, personal data without business purpose, bearer grants, raw browser/session or provider credentials occur in input/output",
+      "store": "Only allowlisted necessary non-secret business facts or non-bearer immutable reference. No credentials in data or referenced raw log.",
+      "omit": "passwords, cookies, tokens, signed viewer URLs/grants, Google callback code/state, authorization headers, secret-store access capability.",
+      "check": "Do not persist unknown raw payload; validate projection, not redacted object against original required-field schema; explicit whitelist required before production."
+    },
+    {
+      "id": "E03",
+      "when": "Recognized actual business request is malformed or rejected before normal validation",
+      "store": "Exact recognized action, safe known fields if actually necessary, plus actual API error in RESPONSE if finalized. Existing invalid_input/partial only a recording-exception candidate if normal contract cannot represent a rejected request and distinction is necessary.",
+      "omit": "Raw invalid values, secret fields, fabricated required values. Unknown route/transport failure belongs to technical diagnostics, not invented business action.",
+      "check": "Invalid payload never authorizes a task; no requirement to store failed raw validation input."
+    },
+    {
+      "id": "E04",
+      "when": "Server finalizes actual business response including error/no-content",
+      "store": "Actual response projection or exact prior immutable result ref; no-content response may use {} when contract and actual action make meaning unambiguous. Preserve actual status/outcome when not derivable.",
+      "omit": "Invented signed_out/decision_accepted/count or new disposition enum only for DB; status meaningful to distinction must be preserved if actual contract supplies it.",
+      "check": "RESPONSE refers to exact REQUEST; do not claim response delivery; no RESPONSE if none finalized."
+    },
+    {
+      "id": "E05",
+      "when": "Large or already-recorded data",
+      "store": "Use exact immutable reference only if retained content is resolvable for required period and permitted reader. When actual request data is only needed during synchronous operation and past content not required, omit according to explicit projection rule.",
+      "omit": "Repeated lessons content, duplicate result fields, raw full responses, mutable latest URL as historical snapshot.",
+      "check": "When approved input or asynchronous work needs exact content, preserve actual content or durable immutable reference. Digest alone is integrity check, not content."
+    },
+    {
+      "id": "E06",
+      "when": "Async request response is finalized before actual tasks start",
+      "store": "Actual API acceptance, selected per-target results and non-derivable durable execution obligation as defined by API/service. If API response already contains exact admitted items, reuse it. Use service-owned durable admission reference only when needed.",
+      "omit": "A DB-generated plan, fake TASK or invented acceptance response.",
+      "check": "No dispatch without durable recoverable accepted scope/input; if API/service does not define exact partition/admission, flag upstream gap, do not make DB decide. Response creation and delivery distinct."
+    },
+    {
+      "id": "E07",
+      "when": "API payload contains references to earlier records",
+      "store": "Prefer actual API role-specific IDs in data, with record_refs for exact causal relationship/required evidence. If the same ID is mirrored for integrity/indexing, derive and validate equality; or omit duplicate payload value only via explicit lossless projection with role mapping.",
+      "omit": "New *_ref_index fields merely to restate API reference fields. No arbitrary positional mapping; preserve true API item indices (not record_refs array indices).",
+      "check": "RESPONSE first ref REQUEST, END first ref TASK; prior committed exact role/owner/scope; historical mapping and cross-version compatibility required; no unauthorized cross-owner references."
+    },
+    {
+      "id": "E08",
+      "when": "API/service contracts change or several API contracts share an action",
+      "store": "Existing operations.version pins immutable registry of type/action -> exact source revision and projection; RESPONSE pins original REQUEST version; actual API variant must be unambiguous using source-defined selector/contract data or distinct registry binding.",
+      "omit": "Invented runtime revision from V12 filename; duplicate api_version column without proven need. Do not assume one action alone distinguishes Q36/Q37/Q38 or multiple wire variants.",
+      "check": "If two source variants have indistinguishable stored form but different semantics, contract must resolve before activation. Never reinterpret old data via current schema."
+    },
+    {
+      "id": "E09",
+      "when": "Work starts or finishes in service",
+      "store": "TASK/END use actual service input/result/error and only necessary non-derivable effects. Keep V09/V10/V11 task/END as historical candidate pending exact service projection audit.",
+      "omit": "Normal internal step traces, arbitrary fabricated results or synthetic acceptance task for approval.",
+      "check": "No real DDL or writer changes; no task schema retirement until service source mapping closes."
+    },
+    {
+      "id": "E10",
+      "when": "Null account owner before account identification or platform-global system work",
+      "store": "Existing account_id NULL exception only; actual identity resolution via verified evidence and exact account link if necessary.",
+      "omit": "Caller supplied owner, generic null-to-null trust, Google raw subject/credential in operations.",
+      "check": "Restricted lookup and verified scope; accountless runtime proof remains open."
+    }
+  ],
+  "binding_inventory": [
+    {
+      "action": "LOGIN",
+      "request_response_definition_source": [
+        {
+          "id": "Q01",
+          "source": "io-binding-v04.json",
+          "input_pointer": "#/$defs/Q01Input",
+          "upstream_status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+          "output_semantic_types": [
+            "SubjectContext",
+            "OnboardingRequired"
+          ],
+          "output_named_defs": []
+        }
+      ],
+      "routes": [
+        {
+          "id": "A01",
+          "relation": "CANDIDATE_OR_REUSE",
+          "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST",
+          "request_dto": null,
+          "response_dto": null,
+          "legacy_input": "SignupRequest",
+          "legacy_output": "AccountView"
+        },
+        {
+          "id": "A02",
+          "relation": "CANDIDATE_OR_REUSE",
+          "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST",
+          "request_dto": null,
+          "response_dto": null,
+          "legacy_input": "LoginRequest",
+          "legacy_output": "OwnSessionView"
+        }
+      ],
+      "recording_binding_status": "SOURCE_IDENTIFIED_FINAL_BINDING_OPEN",
+      "notes": "SSO start/callback wire and service subject proof unresolved; no provider credentials or raw callback data."
+    },
+    {
+      "action": "DECIDE_TERMS",
+      "request_response_definition_source": [
+        {
+          "id": "Q02",
+          "source": "io-binding-v04.json",
+          "input_pointer": "#/$defs/Q02Input",
+          "upstream_status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+          "output_semantic_types": [
+            "OnboardingDecision",
+            "SubjectContext?"
+          ],
+          "output_named_defs": []
+        }
+      ],
+      "routes": [],
+      "recording_binding_status": "SOURCE_IDENTIFIED_FINAL_BINDING_OPEN",
+      "notes": "Onboarding route mentioned in API auth composite, not exact route DTO; do not invent output."
+    },
+    {
+      "action": "REAUTHENTICATE",
+      "request_response_definition_source": [
+        {
+          "id": "Q03",
+          "source": "io-binding-v04.json",
+          "input_pointer": "#/$defs/Q03Input",
+          "upstream_status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+          "output_semantic_types": [
+            "SubjectContext"
+          ],
+          "output_named_defs": []
+        }
+      ],
+      "routes": [
+        {
+          "id": "A03",
+          "relation": "CANDIDATE_OR_REUSE",
+          "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST",
+          "request_dto": null,
+          "response_dto": null,
+          "legacy_input": "RecoveryRequest",
+          "legacy_output": "RecoveryView"
+        }
+      ],
+      "recording_binding_status": "SOURCE_IDENTIFIED_FINAL_BINDING_OPEN",
+      "notes": "Google reauth purpose and scope must come from actual API/session; redact credentials."
+    },
+    {
+      "action": "LOGOUT",
+      "request_response_definition_source": [
+        {
+          "id": "Q04",
+          "source": "io-binding-v04.json",
+          "input_pointer": "#/$defs/Q04Input",
+          "upstream_status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+          "output_semantic_types": [
+            "SessionEnded"
+          ],
+          "output_named_defs": []
+        }
+      ],
+      "routes": [
+        {
+          "id": "A04",
+          "relation": "CANDIDATE_OR_REUSE",
+          "wire_status": "REUSE_VERIFY",
+          "request_dto": null,
+          "response_dto": null,
+          "legacy_input": "none",
+          "legacy_output": "204"
+        }
+      ],
+      "recording_binding_status": "SOURCE_IDENTIFIED_FINAL_BINDING_OPEN",
+      "notes": "A04 existing 204 response has no body; store actual no-content response without signed_out duplication."
+    },
+    {
+      "action": "READ_ACCOUNT",
+      "request_response_definition_source": [
+        {
+          "id": "Q05",
+          "source": "io-binding-v04.json",
+          "input_pointer": "#/$defs/Q05Input",
+          "upstream_status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+          "output_semantic_types": [
+            "AccountView"
+          ],
+          "output_named_defs": [
+            "AccountView"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "id": "A05",
+          "relation": "CANDIDATE_OR_REUSE",
+          "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST",
+          "request_dto": null,
+          "response_dto": null,
+          "legacy_input": "none",
+          "legacy_output": "AccountView"
+        }
+      ],
+      "recording_binding_status": "SOURCE_IDENTIFIED_FINAL_BINDING_OPEN",
+      "notes": "AccountView candidate output exists, but public wire projection remains open; never retain secret settings."
+    },
+    {
+      "action": "UPDATE_SETTINGS",
+      "request_response_definition_source": [
+        {
+          "id": "Q06",
+          "source": "io-binding-v04.json",
+          "input_pointer": null,
+          "upstream_status": "HOLD_NO_DEFINED_PAYLOAD",
+          "output_semantic_types": [
+            "AccountView"
+          ],
+          "output_named_defs": [
+            "AccountView"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "id": "A06",
+          "relation": "CANDIDATE_OR_REUSE",
+          "wire_status": "HOLD",
+          "request_dto": null,
+          "response_dto": null,
+          "legacy_input": "SettingsPatch",
+          "legacy_output": "SettingsUpdateResult"
+        }
+      ],
+      "recording_binding_status": "UPSTREAM_INPUT_OR_BINDING_OPEN",
+      "notes": "Q06 has no current approved payload; older SettingsPatch is HOLD; no DB-generated auth_storage/auth_discard_at schema."
+    },
+    {
+      "action": "DELETE_ACCOUNT",
+      "request_response_definition_source": [
+        {
+          "id": "Q09",
+          "source": "io-binding-v04.json",
+          "input_pointer": "#/$defs/Q09Input",
+          "upstream_status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+          "output_semantic_types": [
+            "AccountView",
+            "Impact"
+          ],
+          "output_named_defs": [
+            "AccountView"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "id": "A29",
+          "relation": "CANDIDATE_OR_REUSE",
+          "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST",
+          "request_dto": null,
+          "response_dto": null,
+          "legacy_input": "ImpactApproval",
+          "legacy_output": "AccountRetireResult"
+        }
+      ],
+      "recording_binding_status": "SOURCE_IDENTIFIED_FINAL_BINDING_OPEN",
+      "notes": "Exact public deletion result/reauth requirements open; no synthetic confirm field if API does not require it."
+    },
+    {
+      "action": "SAVE_DRAFT",
+      "request_response_definition_source": [
+        {
+          "id": "Q10",
+          "source": "io-binding-v04.json",
+          "input_pointer": "#/$defs/Q10Input",
+          "upstream_status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+          "output_semantic_types": [
+            "SaveEnd"
+          ],
+          "output_named_defs": [
+            "SaveEnd"
+          ]
+        },
+        {
+          "id": "Q14",
+          "source": "io-binding-v04.json",
+          "input_pointer": "#/$defs/Q14Input",
+          "upstream_status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+          "output_semantic_types": [
+            "SaveEnd"
+          ],
+          "output_named_defs": [
+            "SaveEnd"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "id": "A11",
+          "relation": "CANDIDATE_OR_REUSE",
+          "wire_status": "CANDIDATE_DTO_ONLY_RUNTIME_OPEN",
+          "request_dto": "SaveWireInput",
+          "response_dto": "PublicSaveResponse",
+          "legacy_input": "DraftSave",
+          "legacy_output": "DraftSaveResult"
+        }
+      ],
+      "recording_binding_status": "SOURCE_IDENTIFIED_FINAL_BINDING_OPEN",
+      "notes": "Q10/Q14 domain inputs and candidate SaveWireInput mode/content exist; preserve actual API mode/path normalization if meaningful. Do not require content_ref for all saves. Async needs recoverable immutable content."
+    },
+    {
+      "action": "CONFIRM_LESSON",
+      "request_response_definition_source": [
+        {
+          "id": "Q11",
+          "source": "io-binding-v04.json",
+          "input_pointer": "#/$defs/Q11Input",
+          "upstream_status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+          "output_semantic_types": [
+            "SaveEnd"
+          ],
+          "output_named_defs": [
+            "SaveEnd"
+          ]
+        },
+        {
+          "id": "Q15",
+          "source": "io-binding-v04.json",
+          "input_pointer": "#/$defs/Q15Input",
+          "upstream_status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+          "output_semantic_types": [
+            "SaveEnd"
+          ],
+          "output_named_defs": [
+            "SaveEnd"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "id": "A12",
+          "relation": "CANDIDATE_OR_REUSE",
+          "wire_status": "CANDIDATE_DTO_ONLY_RUNTIME_OPEN",
+          "request_dto": "SaveWireInput",
+          "response_dto": "PublicSaveResponse",
+          "legacy_input": "LatestCommit",
+          "legacy_output": "LatestCommitResult"
+        }
+      ],
+      "recording_binding_status": "SOURCE_IDENTIFIED_FINAL_BINDING_OPEN",
+      "notes": "Q11/Q15 domain inputs and SaveWireInput/PublicSaveResponse candidate exist; same immutable-content exception as save."
+    },
+    {
+      "action": "LIST_LESSONS",
+      "request_response_definition_source": [
+        {
+          "id": "Q12",
+          "source": "io-binding-v04.json",
+          "input_pointer": "#/$defs/Q12Input",
+          "upstream_status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+          "output_semantic_types": [
+            "LessonList"
+          ],
+          "output_named_defs": [
+            "LessonList"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "id": "A07",
+          "relation": "CANDIDATE_OR_REUSE",
+          "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST",
+          "request_dto": null,
+          "response_dto": null,
+          "legacy_input": "LessonListQueryV10",
+          "legacy_output": "LessonListV10"
+        }
+      ],
+      "recording_binding_status": "SOURCE_IDENTIFIED_FINAL_BINDING_OPEN",
+      "notes": "Candidate domain list exists; exact pagination/envelope open. Do not add count merely for DB."
+    },
+    {
+      "action": "READ_LESSON",
+      "request_response_definition_source": [
+        {
+          "id": "Q13",
+          "source": "io-binding-v04.json",
+          "input_pointer": "#/$defs/Q13Input",
+          "upstream_status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+          "output_semantic_types": [
+            "LessonData"
+          ],
+          "output_named_defs": []
+        }
+      ],
+      "routes": [
+        {
+          "id": "A09",
+          "relation": "CANDIDATE_OR_REUSE",
+          "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST",
+          "request_dto": null,
+          "response_dto": null,
+          "legacy_input": "LessonDetailQuery",
+          "legacy_output": "LessonDetail"
+        },
+        {
+          "id": "A10",
+          "relation": "CANDIDATE_OR_REUSE",
+          "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST",
+          "request_dto": null,
+          "response_dto": null,
+          "legacy_input": "A10Path",
+          "legacy_output": "DraftRead"
+        },
+        {
+          "id": "A17",
+          "relation": "CANDIDATE_OR_REUSE",
+          "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST",
+          "request_dto": null,
+          "response_dto": null,
+          "legacy_input": "PageQuery",
+          "legacy_output": "GoalSummary"
+        },
+        {
+          "id": "A18",
+          "relation": "CANDIDATE_OR_REUSE",
+          "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST",
+          "request_dto": null,
+          "response_dto": null,
+          "legacy_input": "AppliedQuery",
+          "legacy_output": "AppliedProjectionV09"
+        }
+      ],
+      "recording_binding_status": "SOURCE_IDENTIFIED_FINAL_BINDING_OPEN",
+      "notes": "Q13 covers copy selection; route-specific projection open; A17 summary and A18 applied are not automatically identical responses."
+    },
+    {
+      "action": "DELETE_DRAFT",
+      "request_response_definition_source": [
+        {
+          "id": "Q19",
+          "source": "io-binding-v04.json",
+          "input_pointer": "#/$defs/Q19Input",
+          "upstream_status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+          "output_semantic_types": [
+            "DraftDeleteEnd"
+          ],
+          "output_named_defs": [
+            "DraftDeleteEnd"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "id": "A13",
+          "relation": "CANDIDATE_OR_REUSE",
+          "wire_status": "CANDIDATE_DTO_ONLY_RUNTIME_OPEN",
+          "request_dto": "DeleteWireInput",
+          "response_dto": "PublicDeleteResponse",
+          "legacy_input": "DraftDiscard",
+          "legacy_output": "DraftDiscardResult"
+        }
+      ],
+      "recording_binding_status": "SOURCE_IDENTIFIED_FINAL_BINDING_OPEN",
+      "notes": "Q19 and DeleteWireInput/PublicDeleteResponse are candidate sources; avoid copying END fields when response can resolve exact END."
+    },
+    {
+      "action": "DELETE_LESSON",
+      "request_response_definition_source": [
+        {
+          "id": "Q20",
+          "source": "io-binding-v04.json",
+          "input_pointer": "#/$defs/Q20Input",
+          "upstream_status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+          "output_semantic_types": [
+            "Impact"
+          ],
+          "output_named_defs": []
+        }
+      ],
+      "routes": [
+        {
+          "id": "A27",
+          "relation": "CANDIDATE_OR_REUSE",
+          "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST",
+          "request_dto": null,
+          "response_dto": null,
+          "legacy_input": "LessonRetireRequest",
+          "legacy_output": "LessonRetireResult"
+        }
+      ],
+      "recording_binding_status": "SOURCE_IDENTIFIED_FINAL_BINDING_OPEN",
+      "notes": "Q20 domain source exists; exact wire response open; internal retire END not automatically public response."
+    },
+    {
+      "action": "IMPORT_INFORMATION",
+      "request_response_definition_source": [
+        {
+          "id": "Q21",
+          "source": "io-binding-v04.json",
+          "input_pointer": "#/$defs/Q21Input",
+          "upstream_status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+          "output_semantic_types": [
+            "ImportCandidate"
+          ],
+          "output_named_defs": []
+        }
+      ],
+      "routes": [],
+      "recording_binding_status": "SOURCE_IDENTIFIED_FINAL_BINDING_OPEN",
+      "notes": "Q21 domain input exists; no exact route/public response binding found."
+    },
+    {
+      "action": "AUTHENTICATE_EXTERNAL",
+      "request_response_definition_source": [
+        {
+          "id": "Q22",
+          "source": "io-binding-v04.json",
+          "input_pointer": "#/$defs/Q22Input",
+          "upstream_status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+          "output_semantic_types": [
+            "AccessRef",
+            "RuntimeContext"
+          ],
+          "output_named_defs": []
+        }
+      ],
+      "routes": [
+        {
+          "id": "W03",
+          "relation": "COMPOSITE_REQUIRES_EXACT_BRANCH",
+          "wire_status": "CANDIDATE_DTO_ONLY_RUNTIME_OPEN",
+          "request_dto": "AuthActionWireInput",
+          "response_dto": "PublicAuthResponse",
+          "legacy_input": "AuthRequest",
+          "legacy_output": "AuthResponse"
+        }
+      ],
+      "recording_binding_status": "SOURCE_IDENTIFIED_FINAL_BINDING_OPEN",
+      "notes": "W03 is composite viewer/authorization flow; actual logical request selector and final public projection required; viewer grants are secrets and not recorded."
+    },
+    {
+      "action": "TERMINATE_AUTHORITY",
+      "request_response_definition_source": [
+        {
+          "id": "Q23",
+          "source": "io-binding-v04.json",
+          "input_pointer": "#/$defs/Q23Input",
+          "upstream_status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+          "output_semantic_types": [
+            "Impact"
+          ],
+          "output_named_defs": []
+        }
+      ],
+      "routes": [
+        {
+          "id": "W03",
+          "relation": "COMPOSITE_REQUIRES_EXACT_BRANCH",
+          "wire_status": "CANDIDATE_DTO_ONLY_RUNTIME_OPEN",
+          "request_dto": "AuthActionWireInput",
+          "response_dto": "PublicAuthResponse",
+          "legacy_input": "AuthRequest",
+          "legacy_output": "AuthResponse"
+        },
+        {
+          "id": "A30",
+          "relation": "CANDIDATE_OR_REUSE",
+          "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST",
+          "request_dto": null,
+          "response_dto": null,
+          "legacy_input": "RevokeRequest",
+          "legacy_output": "RevokeResult"
+        }
+      ],
+      "recording_binding_status": "SOURCE_IDENTIFIED_FINAL_BINDING_OPEN",
+      "notes": "Q23 and A30 candidate; W03 composite mapping and revocation result still open."
+    },
+    {
+      "action": "DECIDE_ACCESS",
+      "request_response_definition_source": [
+        {
+          "id": "Q24",
+          "source": "io-binding-v04.json",
+          "input_pointer": "#/$defs/Q24Input",
+          "upstream_status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+          "output_semantic_types": [
+            "GrantDecision"
+          ],
+          "output_named_defs": []
+        }
+      ],
+      "routes": [
+        {
+          "id": "W03",
+          "relation": "COMPOSITE_REQUIRES_EXACT_BRANCH",
+          "wire_status": "CANDIDATE_DTO_ONLY_RUNTIME_OPEN",
+          "request_dto": "AuthActionWireInput",
+          "response_dto": "PublicAuthResponse",
+          "legacy_input": "AuthRequest",
+          "legacy_output": "AuthResponse"
+        }
+      ],
+      "recording_binding_status": "SOURCE_IDENTIFIED_FINAL_BINDING_OPEN",
+      "notes": "Q24 domain decision, W03 composite; independent decision response binding missing."
+    },
+    {
+      "action": "DECIDE_RETENTION",
+      "request_response_definition_source": [
+        {
+          "id": "Q25",
+          "source": "io-binding-v04.json",
+          "input_pointer": "#/$defs/Q25Input",
+          "upstream_status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+          "output_semantic_types": [
+            "GrantDecision"
+          ],
+          "output_named_defs": []
+        }
+      ],
+      "routes": [
+        {
+          "id": "W03",
+          "relation": "COMPOSITE_REQUIRES_EXACT_BRANCH",
+          "wire_status": "CANDIDATE_DTO_ONLY_RUNTIME_OPEN",
+          "request_dto": "AuthActionWireInput",
+          "response_dto": "PublicAuthResponse",
+          "legacy_input": "AuthRequest",
+          "legacy_output": "AuthResponse"
+        }
+      ],
+      "recording_binding_status": "SOURCE_IDENTIFIED_FINAL_BINDING_OPEN",
+      "notes": "Q25 and PublicRetentionResponse candidate (retention-decisions route described in composite). Distinguish user decision from actual independent preserve/dispose work."
+    },
+    {
+      "action": "DECIDE_EXTERNAL_CHANGE",
+      "request_response_definition_source": [
+        {
+          "id": "Q27",
+          "source": "io-binding-v04.json",
+          "input_pointer": "#/$defs/Q27Input",
+          "upstream_status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+          "output_semantic_types": [
+            "GrantDecision"
+          ],
+          "output_named_defs": []
+        }
+      ],
+      "routes": [
+        {
+          "id": "W04",
+          "relation": "HISTORICAL_COMPOSITE_NOT_INDEPENDENT_BINDING",
+          "wire_status": "CANDIDATE_DTO_ONLY_RUNTIME_OPEN",
+          "request_dto": "AcceptWireInput",
+          "response_dto": "PublicAcceptanceResponse",
+          "legacy_input": "AcceptRequest",
+          "legacy_output": "AcceptanceResult"
+        }
+      ],
+      "recording_binding_status": "SOURCE_IDENTIFIED_FINAL_BINDING_OPEN",
+      "notes": "Q27Input has preparation_end_id/item_indices/decision/consent_refs, no execute. W04 composite proposed in old API conflicts with independent requests as clarified; not accepted as binding. Independent approval response contract needed; no execution plan."
+    },
+    {
+      "action": "CONVERT_PLATFORM_INPUT",
+      "request_response_definition_source": [
+        {
+          "id": "Q28",
+          "source": "io-binding-v04.json",
+          "input_pointer": "#/$defs/Q28Input",
+          "upstream_status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+          "output_semantic_types": [
+            "PreparationContinuation"
+          ],
+          "output_named_defs": [
+            "PreparationContinuation"
+          ]
+        },
+        {
+          "id": "Q29",
+          "source": "io-binding-v04.json",
+          "input_pointer": "#/$defs/Q29Input",
+          "upstream_status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+          "output_semantic_types": [
+            "PreparationContinuation"
+          ],
+          "output_named_defs": [
+            "PreparationContinuation"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "id": "W01",
+          "relation": "CANDIDATE_OR_REUSE",
+          "wire_status": "CANDIDATE_DTO_ONLY_RUNTIME_OPEN",
+          "request_dto": "PrepareWireInput",
+          "response_dto": null,
+          "legacy_input": "WorkCreate",
+          "legacy_output": "WorkCommandView"
+        },
+        {
+          "id": "W02",
+          "relation": "CANDIDATE_OR_REUSE",
+          "wire_status": "CANDIDATE_DTO_ONLY_RUNTIME_OPEN",
+          "request_dto": "ReprepareWireInput",
+          "response_dto": null,
+          "legacy_input": "WorkEdit",
+          "legacy_output": "WorkCommandView"
+        }
+      ],
+      "recording_binding_status": "SOURCE_IDENTIFIED_FINAL_BINDING_OPEN",
+      "notes": "Q28/Q29 and PrepareWireInput/ReprepareWireInput exist; public response projection open. Distinguish original prepare and reprepare with actual contract, not new DB action."
+    },
+    {
+      "action": "LIST_PLATFORMS",
+      "request_response_definition_source": [
+        {
+          "id": "Q30",
+          "source": "io-binding-v04.json",
+          "input_pointer": "#/$defs/Q30Input",
+          "upstream_status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+          "output_semantic_types": [
+            "SupportInfo"
+          ],
+          "output_named_defs": []
+        }
+      ],
+      "routes": [
+        {
+          "id": "A16",
+          "relation": "CANDIDATE_OR_REUSE",
+          "wire_status": "REUSE_VERIFY",
+          "request_dto": null,
+          "response_dto": null,
+          "legacy_input": "CapabilityQuery",
+          "legacy_output": "CapabilityList"
+        }
+      ],
+      "recording_binding_status": "SOURCE_IDENTIFIED_FINAL_BINDING_OPEN",
+      "notes": "Q30 and A16 legacy route candidate are not automatically identical; exact domain-to-wire projection required."
+    },
+    {
+      "action": "READ_PLATFORM",
+      "request_response_definition_source": [],
+      "routes": [],
+      "recording_binding_status": "NO_ACTUAL_CONTRACT_INACTIVE",
+      "notes": "No separate source Q/route in V11; activate only if API actually exposes detail."
+    },
+    {
+      "action": "READ_EXTERNAL",
+      "request_response_definition_source": [
+        {
+          "id": "Q31",
+          "source": "io-binding-v04.json",
+          "input_pointer": "#/$defs/Q31Input",
+          "upstream_status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+          "output_semantic_types": [
+            "Observation",
+            "QueryResult"
+          ],
+          "output_named_defs": []
+        }
+      ],
+      "routes": [
+        {
+          "id": "A22",
+          "relation": "CANDIDATE_OR_REUSE",
+          "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST",
+          "request_dto": null,
+          "response_dto": null,
+          "legacy_input": "DiscoveryRequest",
+          "legacy_output": "DiscoveryResult"
+        }
+      ],
+      "recording_binding_status": "SOURCE_IDENTIFIED_FINAL_BINDING_OPEN",
+      "notes": "Q31 and A22 read-only candidate; exact result projection open."
+    },
+    {
+      "action": "VERIFY_EXTERNAL",
+      "request_response_definition_source": [
+        {
+          "id": "Q32",
+          "source": "io-binding-v04.json",
+          "input_pointer": "#/$defs/Q32Input",
+          "upstream_status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+          "output_semantic_types": [
+            "EffectVerdict",
+            "ReflectionResult?"
+          ],
+          "output_named_defs": []
+        }
+      ],
+      "routes": [],
+      "recording_binding_status": "SOURCE_IDENTIFIED_FINAL_BINDING_OPEN",
+      "notes": "Q32Input.original_start_id already defines exact attempt; no need invent ref-index payload; public route/response binding open."
+    },
+    {
+      "action": "CREATE_EXTERNAL",
+      "request_response_definition_source": [
+        {
+          "id": "Q33",
+          "source": "io-binding-v04.json",
+          "input_pointer": "#/$defs/Q33Input",
+          "upstream_status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+          "output_semantic_types": [
+            "Admission",
+            "AcceptedGoals",
+            "EffectVerdict[]",
+            "ReflectionResult[]"
+          ],
+          "output_named_defs": [
+            "AcceptedGoals"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "id": "W04",
+          "relation": "HISTORICAL_COMPOSITE_NOT_INDEPENDENT_BINDING",
+          "wire_status": "CANDIDATE_DTO_ONLY_RUNTIME_OPEN",
+          "request_dto": "AcceptWireInput",
+          "response_dto": "PublicAcceptanceResponse",
+          "legacy_input": "AcceptRequest",
+          "legacy_output": "AcceptanceResult"
+        }
+      ],
+      "recording_binding_status": "SOURCE_IDENTIFIED_FINAL_BINDING_OPEN",
+      "notes": "Q33 input source exists; W04 historical composite is not independent execution binding; define actual independent route/response. No real external writes activated."
+    },
+    {
+      "action": "UPDATE_EXTERNAL",
+      "request_response_definition_source": [
+        {
+          "id": "Q34",
+          "source": "io-binding-v04.json",
+          "input_pointer": "#/$defs/Q34Input",
+          "upstream_status": "INPUT_DEFINED_BUT_NEW_TYPED_MUTATION_APPROVAL_SUPPORT_HOLD",
+          "output_semantic_types": [
+            "Admission",
+            "AcceptedGoals",
+            "EffectVerdict[]",
+            "ReflectionResult[]"
+          ],
+          "output_named_defs": [
+            "AcceptedGoals"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "id": "W04",
+          "relation": "HISTORICAL_COMPOSITE_NOT_INDEPENDENT_BINDING",
+          "wire_status": "CANDIDATE_DTO_ONLY_RUNTIME_OPEN",
+          "request_dto": "AcceptWireInput",
+          "response_dto": "PublicAcceptanceResponse",
+          "legacy_input": "AcceptRequest",
+          "legacy_output": "AcceptanceResult"
+        }
+      ],
+      "recording_binding_status": "EXTERNAL_SUPPORT_HOLD",
+      "notes": "Q34 input candidate exists; independent execution and platform typed support HOLD."
+    },
+    {
+      "action": "DELETE_EXTERNAL",
+      "request_response_definition_source": [
+        {
+          "id": "Q35",
+          "source": "io-binding-v04.json",
+          "input_pointer": "#/$defs/Q35Input",
+          "upstream_status": "INPUT_DEFINED_BUT_NEW_TYPED_MUTATION_APPROVAL_SUPPORT_HOLD",
+          "output_semantic_types": [
+            "Admission",
+            "AcceptedGoals",
+            "EffectVerdict[]",
+            "ReflectionResult[]"
+          ],
+          "output_named_defs": [
+            "AcceptedGoals"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "id": "W04",
+          "relation": "HISTORICAL_COMPOSITE_NOT_INDEPENDENT_BINDING",
+          "wire_status": "CANDIDATE_DTO_ONLY_RUNTIME_OPEN",
+          "request_dto": "AcceptWireInput",
+          "response_dto": "PublicAcceptanceResponse",
+          "legacy_input": "AcceptRequest",
+          "legacy_output": "AcceptanceResult"
+        }
+      ],
+      "recording_binding_status": "EXTERNAL_SUPPORT_HOLD",
+      "notes": "Q35 input candidate exists; independent delete review and execution HOLD; never force conversion as delete review."
+    },
+    {
+      "action": "CHANGE_EXTERNAL",
+      "request_response_definition_source": [],
+      "routes": [],
+      "recording_binding_status": "NO_ACTUAL_CONTRACT_INACTIVE",
+      "notes": "No mixed request contract in current source; keep inactive."
+    },
+    {
+      "action": "READ_OPERATIONS",
+      "request_response_definition_source": [
+        {
+          "id": "Q36",
+          "source": "io-binding-v04.json",
+          "input_pointer": "#/$defs/Q36Input",
+          "upstream_status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+          "output_semantic_types": [
+            "ProgressView"
+          ],
+          "output_named_defs": []
+        },
+        {
+          "id": "Q37",
+          "source": "io-binding-v04.json",
+          "input_pointer": "#/$defs/Q37Input",
+          "upstream_status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+          "output_semantic_types": [
+            "Impact",
+            "AllowedResponse"
+          ],
+          "output_named_defs": []
+        },
+        {
+          "id": "Q38",
+          "source": "io-binding-v04.json",
+          "input_pointer": "#/$defs/Q38Input",
+          "upstream_status": "CANDIDATE_INPUT_SHAPE; output semantic signature; runtime guards required",
+          "output_semantic_types": [
+            "CommandDecision",
+            "RoutedResult"
+          ],
+          "output_named_defs": []
+        }
+      ],
+      "routes": [
+        {
+          "id": "W05",
+          "relation": "CANDIDATE_OR_REUSE",
+          "wire_status": "CANDIDATE_DTO_ONLY_RUNTIME_OPEN",
+          "request_dto": "PublicOperationQuery",
+          "response_dto": null,
+          "legacy_input": "WorkDetailQuery",
+          "legacy_output": "WorkView"
+        },
+        {
+          "id": "W06",
+          "relation": "CANDIDATE_OR_REUSE",
+          "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST",
+          "request_dto": null,
+          "response_dto": null,
+          "legacy_input": "WorkPageQuery",
+          "legacy_output": "WorkPage"
+        },
+        {
+          "id": "A15",
+          "relation": "CANDIDATE_OR_REUSE",
+          "wire_status": "CANDIDATE_DTO_ONLY_RUNTIME_OPEN",
+          "request_dto": "PublicOperationQuery",
+          "response_dto": null,
+          "legacy_input": "A15Request",
+          "legacy_output": "CommandResult"
+        },
+        {
+          "id": "A25",
+          "relation": "CANDIDATE_OR_REUSE",
+          "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST",
+          "request_dto": null,
+          "response_dto": null,
+          "legacy_input": "HistoryQuery",
+          "legacy_output": "HistoryView"
+        }
+      ],
+      "recording_binding_status": "SOURCE_IDENTIFIED_FINAL_BINDING_OPEN",
+      "notes": "Q36/Q37 read different purposes; Q38 includes original_record_id and next_request_ref and is not equivalent to READ_OPERATIONS. W06 list differs from exact record query. API/ service must resolve grouped action vs separate actual follow-up request; no hidden synthesis."
+    },
+    {
+      "action": "RESTORE_ACCOUNT",
+      "request_response_definition_source": [
+        {
+          "id": "Q40",
+          "source": "db-operations-review-v05.json",
+          "source_record_id": "Q40@1.REQUEST",
+          "input_pointer": null,
+          "upstream_status": "NO_CANONICAL_API_BINDING"
+        }
+      ],
+      "routes": [],
+      "recording_binding_status": "UPSTREAM_INPUT_OR_BINDING_OPEN",
+      "notes": "Q40 source is V05 service/DB proposal only; no canonical API binding found."
+    },
+    {
+      "action": "SAVE_MATERIAL",
+      "request_response_definition_source": [
+        {
+          "id": "Q41",
+          "source": "db-operations-review-v05.json",
+          "source_record_id": "Q41@1.REQUEST",
+          "input_pointer": null,
+          "upstream_status": "NO_CANONICAL_API_BINDING"
+        }
+      ],
+      "routes": [
+        {
+          "id": "A14",
+          "relation": "RELATED_LEGACY_ONLY",
+          "wire_status": "NEEDS_EXACT_HTTP_BINDING_AND_RUNTIME_TEST",
+          "request_dto": null,
+          "response_dto": null,
+          "legacy_input": "MaterialManifest",
+          "legacy_output": "MaterialCommandResult"
+        }
+      ],
+      "recording_binding_status": "UPSTREAM_INPUT_OR_BINDING_OPEN",
+      "notes": "Q41 source is V05 proposal; A14 legacy MaterialManifest/MaterialCommandResult candidate cannot be assumed to implement new upload contract."
+    },
+    {
+      "action": "REMOVE_MATERIAL",
+      "request_response_definition_source": [
+        {
+          "id": "Q42",
+          "source": "db-operations-review-v05.json",
+          "source_record_id": "Q42@1.REQUEST",
+          "input_pointer": null,
+          "upstream_status": "NO_CANONICAL_API_BINDING"
+        }
+      ],
+      "routes": [],
+      "recording_binding_status": "UPSTREAM_INPUT_OR_BINDING_OPEN",
+      "notes": "Q42 source is V05 proposal only; no canonical API binding found."
+    },
+    {
+      "action": "EXTRACT_LESSON",
+      "request_response_definition_source": [
+        {
+          "id": "Q43",
+          "source": "db-operations-review-v05.json",
+          "source_record_id": "Q43@1.REQUEST",
+          "input_pointer": null,
+          "upstream_status": "NO_CANONICAL_API_BINDING"
+        }
+      ],
+      "routes": [
+        {
+          "id": "A35",
+          "relation": "RELATED_LEGACY_ONLY",
+          "wire_status": "REUSE_VERIFY",
+          "request_dto": null,
+          "response_dto": null,
+          "legacy_input": "StructureRequest",
+          "legacy_output": "StructureResponse"
+        }
+      ],
+      "recording_binding_status": "UPSTREAM_INPUT_OR_BINDING_OPEN",
+      "notes": "Q43 source is V05 proposal; A35 legacy StructureRequest/StructureResponse is related but not proof of new Q43 binding."
+    }
+  ],
+  "unmapped_prior_q_scope": [
+    {
+      "id": "Q07",
+      "name": "외부 계정 연결",
+      "disposition": "INDEPENDENT_FEATURE_OR_AUTH_TRANSFER_HOLD_FROM_V09",
+      "note": "Do not silently activate as new operation; API/service scope decision required."
+    },
+    {
+      "id": "Q08",
+      "name": "외부 계정 연결 해제",
+      "disposition": "INDEPENDENT_FEATURE_OR_AUTH_TRANSFER_HOLD_FROM_V09",
+      "note": "Do not silently activate as new operation; API/service scope decision required."
+    },
+    {
+      "id": "Q16",
+      "name": "외부 등록물 연결",
+      "disposition": "INDEPENDENT_FEATURE_OR_AUTH_TRANSFER_HOLD_FROM_V09",
+      "note": "Do not silently activate as new operation; API/service scope decision required."
+    },
+    {
+      "id": "Q17",
+      "name": "외부 등록물 연결 해제",
+      "disposition": "INDEPENDENT_FEATURE_OR_AUTH_TRANSFER_HOLD_FROM_V09",
+      "note": "Do not silently activate as new operation; API/service scope decision required."
+    },
+    {
+      "id": "Q18",
+      "name": "외부 등록물 재연결",
+      "disposition": "INDEPENDENT_FEATURE_OR_AUTH_TRANSFER_HOLD_FROM_V09",
+      "note": "Do not silently activate as new operation; API/service scope decision required."
+    },
+    {
+      "id": "Q26",
+      "name": "인증 정보 전달 권한 결정",
+      "disposition": "INDEPENDENT_FEATURE_OR_AUTH_TRANSFER_HOLD_FROM_V09",
+      "note": "Do not silently activate as new operation; API/service scope decision required."
+    },
+    {
+      "id": "Q39",
+      "name": "의견 전달",
+      "disposition": "HOLD_NO_PAYLOAD",
+      "note": "Do not silently activate as new operation; API/service scope decision required."
+    }
+  ],
+  "examples": [
+    {
+      "case": "Synchronous save",
+      "source": "A11/A12 SaveWireInput/PublicSaveResponse candidates",
+      "behavior": "Use actual mode/content/lesson_id input and actual response. Ordinary content need not be duplicated if synchronous and no historical content purpose; durable async content pin only if required. Do not require new content_ref schema."
+    },
+    {
+      "case": "Independent approval",
+      "source": "Q27Input",
+      "behavior": "Use preparation_end_id/item_indices/decision and actual safe consent reference if present. No execute, no plan, no mutation TASK. Public independent response remains API OPEN."
+    },
+    {
+      "case": "External execution acceptance",
+      "source": "Q33Input and PublicAdmission candidate (not independent wire finalized)",
+      "behavior": "Persist actual accepted scope per goal when API/service defines it. Do not invent disposition/plan; refuse dispatch lacking recoverable admitted scope. No automatic write on approval."
+    },
+    {
+      "case": "No-content logout",
+      "source": "A04 legacy 204",
+      "behavior": "Actual finalized no-content response can be {} linked to request; no signed_out=true solely for DB."
+    },
+    {
+      "case": "Prior attempt verification",
+      "source": "Q32Input",
+      "behavior": "original_start_id is the actual API input; preserve it or exact lossless role reference, not an invented ref_index."
+    }
+  ],
+  "validation": {
+    "counts": {
+      "actions": 33,
+      "request_response_bindings": 66,
+      "task_end_candidates": 50,
+      "canonical_input_action_count": 26,
+      "canonical_input_definition_bindings": 31,
+      "no_input_action_count": 7,
+      "upstream_q_gaps": 7,
+      "exceptions": 10
+    },
+    "checks": [
+      {
+        "id": "unique_action_mapping",
+        "pass": true
+      },
+      {
+        "id": "all_existing_request_and_response_actions_mapped",
+        "pass": true
+      },
+      {
+        "id": "all_claimed_canonical_pointers_resolve",
+        "pass": true
+      },
+      {
+        "id": "all_route_and_candidate_dto_refs_resolve",
+        "pass": true
+      },
+      {
+        "id": "q27_independent",
+        "pass": true
+      },
+      {
+        "id": "q06_q39_hold_not_resolved",
+        "pass": true
+      },
+      {
+        "id": "task_end_count_unchanged",
+        "pass": true
+      },
+      {
+        "id": "no_inline_new_request_response_schema",
+        "pass": true
+      },
+      {
+        "id": "all_q01_q39_accounted",
+        "pass": true
+      },
+      {
+        "id": "four_table_33_column_unchanged",
+        "pass": true
+      },
+      {
+        "id": "w04_conflict_not_adopted",
+        "pass": true
+      },
+      {
+        "id": "no_invented_Q40_Q43_API",
+        "pass": true
+      }
+    ],
+    "passed": 12,
+    "total": 12,
+    "scope": "Static checks against pinned actual repository JSON; not full DTO validation, runtime, writer, PostgreSQL, API adoption or proof of all per-field projections. No full suite replay."
+  },
+  "remaining": [
+    "Independent Q27 response and Q33-Q35 execution binding; W04 historical composite must be reconciled at API layer.",
+    "Settings Q06 and feedback Q39 HOLD; Q40-Q43 final API, actual material/extraction projections; READ_PLATFORM/CHANGE_EXTERNAL lack source; Q38 follow-up must not be mistaken for read.",
+    "Finalize API response variants and required recording projection, redaction allowlists, immutable source resolver and version registry.",
+    "Finish service TASK/END field necessity audit and partial result/error coverage; preserve platform survey and auth/cleanup holds; then matching DDL and actual PostgreSQL validation."
+  ]
+}
