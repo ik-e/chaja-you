@@ -1,0 +1,216 @@
+{
+  "id": "R01-OPERATIONS-TASK-END-NECESSITY-REAUDIT-V15",
+  "date": "2026-12-12",
+  "status": "REVIEW_CORRECTION_ONLY_NOT_DEPLOYED",
+  "sources": [
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/operations-task-end-verification-v14.json",
+      "commit": "80f9dd8c9f7b4ca6f7407c3434b9ef239717fdef",
+      "blob": "b603721aee37ccd042809346819b2d07ee05674b"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/operations-review-v09.json",
+      "commit": "80f9dd8c9f7b4ca6f7407c3434b9ef239717fdef",
+      "blob": "cfba1ab2e7e253b475e37d51fba50d59f58ed844"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/operations-review-v10-patch.mjs",
+      "commit": "80f9dd8c9f7b4ca6f7407c3434b9ef239717fdef",
+      "blob": "090e24e1dfcef39db05e0d9e727bb089c9507643"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/operations-data-contract-v11.json",
+      "commit": "80f9dd8c9f7b4ca6f7407c3434b9ef239717fdef",
+      "blob": "5c6ce851818e6159e45148e6d3d1f93dcbb26e06"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/operations-persistence-projection-v12.json",
+      "commit": "80f9dd8c9f7b4ca6f7407c3434b9ef239717fdef",
+      "blob": "5a83d07171448d8e3231d522a9e979424af57c02"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-operations-review-v05.json",
+      "commit": "80f9dd8c9f7b4ca6f7407c3434b9ef239717fdef",
+      "blob": "e5c33bb42d6972c60fce474f7d53cfcbf5b709c3"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/integrated-schema-v04.json",
+      "commit": "80f9dd8c9f7b4ca6f7407c3434b9ef239717fdef",
+      "blob": "7b286a1777e3c3eb70c9d080b221e2929b3724dc"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/effective-policy-v04.json",
+      "commit": "80f9dd8c9f7b4ca6f7407c3434b9ef239717fdef",
+      "blob": "068743ed366e9d5edd070d8ec86db8bafc86336b"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/writer-contract-v01.json",
+      "commit": "80f9dd8c9f7b4ca6f7407c3434b9ef239717fdef",
+      "blob": "dc5c487b9145c152e53717bc198b78ed86d11c72"
+    },
+    {
+      "path": "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/operations-task-end-projection-v13.json",
+      "commit": "80f9dd8c9f7b4ca6f7407c3434b9ef239717fdef",
+      "blob": "edf67d2a9eb4f239b1ce9f0e1092eb387734b16f"
+    }
+  ],
+  "scope": "Reassess V14 F01-F08 under actual source predicates, existing guards, activation scope and full record references. Do not equate optional minimization with defect. V14 remains historical.",
+  "decision": "No proven missing physical column/table or mandatory new task. F01 upstream direct contract mismatch; F02 conditional, no reachable V14 example proved; F03 real redundancy not defect; F04/F06 held; F05 not proved; F07 existing policy; F08 contextual validation. No independent DB redesign.",
+  "findings": [
+    {
+      "id": "F01",
+      "classification": "UPSTREAM_CONTRACT_ALIGNMENT",
+      "confirmed": true,
+      "previous_overstatement": "Calling a known API/service candidate mismatch a DB blocker was too broad.",
+      "evidence": [
+        "Q27Input preparation_end_id + item_indices",
+        "PreparationEnd.data.items[]",
+        "V09 END_CONVERT_PLATFORM_INPUT result.input single target",
+        "V12 E01/E07 and independent approval V11"
+      ],
+      "judgment": "Actual direct contract mismatch if old Q27 is bound unchanged to per-target END; not a missing DB field. Both per-target and grouped service work are viable. API may reference exact one/many review results or expose exact immutable aggregate mapping; resolve in API/service with approved unit. Do not add an artificial preparation TASK."
+    },
+    {
+      "id": "F02",
+      "classification": "CONDITIONAL_NOT_PROVEN",
+      "confirmed": false,
+      "previous_overstatement": "V14 S01 invented two errors at sequential A42/A43; V05 A42 FAILED ends and A43 UNKNOWN is CLEANUP, not STORAGE_FAILED. This is not a reachable single source flow.",
+      "evidence": [
+        "DISPOSE_AUTH@1.START A42/A43",
+        "TERMINATE_AUTHORITY@1.START A32",
+        "V09 END_ERROR_DISPOSE_AUTH, ResourceEffect, AccessEffect",
+        "V14 S01/P16"
+      ],
+      "judgment": "Actual independent resource outcomes may already be identified by state or observation ref. Current schema lacks explicit per-resource error mapping if multiple real distinct errors arise and cannot be derived from existing facts. Determine actual service failure behavior (stop/continue, actual single resource/copies). Only if actual ambiguous case remains require lossless error association in service contract; no automatic nested errors or new field."
+    },
+    {
+      "id": "F03",
+      "classification": "CONFIRMED_REDUNDANCY_NOT_DEFECT",
+      "confirmed": true,
+      "evidence": [
+        "REMOVE_MATERIAL success iff changed=false and ALREADY_ABSENT",
+        "DELETE_ACCOUNT success access_blocked=true",
+        "TERMINATE_AUTHORITY success access_blocked=true",
+        "V10 monotonic version rule"
+      ],
+      "judgment": "Confirmed redundant on success: REMOVE_MATERIAL.changed; DELETE_ACCOUNT and TERMINATE_AUTHORITY access_blocked. UPDATE_PLATFORM_REFERENCE.changed derives from exact pinned version under existing guard. Retain distinct independent partial/failure effects. retired_at, digest, reflected_fields, applied_fields, refs not proven redundant; keep until actual equivalence/consumer established. V14 rejected sync normal fixture omitted required reflected_fields, not design failure."
+    },
+    {
+      "id": "F04",
+      "classification": "EXISTING_HOLD_NOT_CURRENT_DEFECT",
+      "confirmed": false,
+      "evidence": [
+        "CP-14 LOCAL deferred, REMOTE_RETAINED first",
+        "V05 PRESERVE_AUTH collection_ref nullable",
+        "V09 PRESERVE_AUTH collection_ref required"
+      ],
+      "judgment": "Difference matters only when local mode activated; current server retention may require an actual stable reference. Local collection_ref may be non-bearer ID rather than path, so cannot infer required string is impossible. No invented server locator. Do not block or redesign current schema for held route."
+    },
+    {
+      "id": "F05",
+      "classification": "NOT_PROVEN_EXISTING_GUARDS",
+      "confirmed": false,
+      "previous_overstatement": "V14 S06 compared only END data, not the full operations graph; histories with different earlier accepted tasks already differ in existing records.",
+      "evidence": [
+        "V05 D04/D06, L12/L14",
+        "writer invariants exact impact and lifecycle",
+        "V11 refs",
+        "V14 S06/S07"
+      ],
+      "judgment": "Existing policies already guard active state, prior authority and exact current scope. If immutable earlier records and actual admission order resolve exact affected set, no extra stored array. If historical timing/association cannot be reconstructed and a real later consumer needs it, retain exact necessary references, not generic indices. No evidence of required new field or lifecycle column; implementation guard proof remains."
+    },
+    {
+      "id": "F06",
+      "classification": "EXISTING_HOLD_NOT_CURRENT_DEFECT",
+      "confirmed": false,
+      "evidence": [
+        "CP-07/H06",
+        "V09 guard ALREADY_SATISFIED for UPDATE/DELETE held",
+        "V05 effect_disposition"
+      ],
+      "judgment": "Existing policy distinguishes target goal from actual effect; no-change external rule not activated. Do not change active result enum solely for held scenario. Revisit at feature adoption. Uncertain handoff is conservatively blocked and verified, not a missing state."
+    },
+    {
+      "id": "F07",
+      "classification": "EXISTING_POLICY_PROJECTION_ALIGNMENT",
+      "confirmed": false,
+      "evidence": [
+        "V05 READ_EXTERNAL transient ordinary list hold",
+        "V09 success LIST targets array (identifiers not full page/body)",
+        "V12 E05"
+      ],
+      "judgment": "Current shape requires list target identifiers for recorded LIST, not full raw list. Ordinary transient read vs durable observation boundary belongs to service/record projection and already minimal-data policy. Not demonstrated unavoidable excess for current actual required use. Do not remove targets needed to represent actual query result. No new field."
+    },
+    {
+      "id": "F08",
+      "classification": "IMPLEMENTATION_VERIFICATION_NOT_DESIGN_GAP",
+      "confirmed": false,
+      "evidence": [
+        "V10 checkEndContext resource uniqueness + version monotonic checks",
+        "P17/P18 direct predicate re-evaluation"
+      ],
+      "judgment": "V14 shape-only acceptance was expected because these are context guards. Existing contextual checks reject both. Must verify writer invokes them, not add fields or rewrite design."
+    }
+  ],
+  "checks": {
+    "F01_contract_mismatch": true,
+    "F02_original_S01_both_exit_stages_not_same_single_flow": true,
+    "F02_actual_multi_resource_condition": true,
+    "F03_remove_material_changed_iff": true,
+    "F03_delete_account_success_block_true": true,
+    "F03_terminate_success_block_true": true,
+    "F03_sync_normal_fixture_omitted_required_conditional": true,
+    "F04_local_path_deferred": true,
+    "F05_existing_lifecycle_and_impact_guards": true,
+    "F06_already_satisfied_hold": true,
+    "F07_v12_minimization_already_exists": true,
+    "F08_resource_context_guard_exists": true,
+    "F08_version_context_guard_exists": true
+  },
+  "context_rechecks": [
+    {
+      "id": "P17",
+      "original_shape_accept": true,
+      "resource_keys": [
+        "res-a",
+        "res-a"
+      ],
+      "context_accept": false,
+      "expected": false,
+      "method": "Direct evaluation of V10 checkEndContext resource-key uniqueness predicate only."
+    },
+    {
+      "id": "P18",
+      "original_shape_accept": true,
+      "pinned_version": 1,
+      "changed": true,
+      "result_version": 1,
+      "context_accept": false,
+      "expected": false,
+      "method": "Direct evaluation of V10 checkEndContext monotonic-version predicate only."
+    },
+    {
+      "id": "NORMAL-SYNC_APPLIED_LESSON-END",
+      "original_shape_accept": false,
+      "original_payload": {
+        "outcome": "SUCCESS",
+        "result": {
+          "changed": true
+        }
+      },
+      "corrected_example": {
+        "outcome": "SUCCESS",
+        "result": {
+          "changed": true,
+          "reflected_fields": [
+            "/price"
+          ]
+        }
+      },
+      "conditional_required_present": true,
+      "method": "Inspect actual conditional required schema; corrected example supplies missing field. Not a service runtime or full schema suite."
+    }
+  ],
+  "remaining": "Actual API/service binding F01, actual independent suberror need if applicable F02, field minimization after explicit rules F03, normal writer/PG implementation test. No feature activation, schema deletion, SQL change or main merge.",
+  "limitations": "Static inspection and two direct guard predicate rechecks only; not complete JSON Schema suite, actual writer, service execution, or PostgreSQL testing. Corrected sync example inspected against conditional requirement, not re-run full evaluator. F02 no evidence from actual runtime. Upstream candidate versions not final."
+}
