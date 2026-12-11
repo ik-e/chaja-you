@@ -1,0 +1,2908 @@
+{
+  "status": "SEMANTIC_SOURCE_MAPPING_NOT_EXECUTION_CONTRACT",
+  "source_revision": "6f99a98f6e3b89965b79515972f922933c6f0e5a",
+  "reference_blobs": [
+    {
+      "platform": "kmong",
+      "blob": "7140330be3a17897919c7c468f9e4900fb62108d"
+    },
+    {
+      "platform": "taling",
+      "blob": "ba3f151ea4a6bf948a8eb527ca9c02d775761616"
+    },
+    {
+      "platform": "soomgo",
+      "blob": "7aa0a0931e566e56829253163a9c3a8aecf0eab7"
+    },
+    {
+      "platform": "prompie",
+      "blob": "4a6c4ec71e203693ea6d19ca1e64d1367bea4b03"
+    },
+    {
+      "platform": "mule",
+      "blob": "df11c5ba913afd364c5a85deef34c4b7f30c28b8"
+    },
+    {
+      "platform": "hiphopplaya",
+      "blob": "477e4593110db3aacca64ba5e21915cfb2976de0"
+    },
+    {
+      "platform": "hiphople",
+      "blob": "b37bf91ec3a36d4adfc9e12134765adc4b03dc6f"
+    }
+  ],
+  "schema": "json-values.schema.json",
+  "scope": "175 observed screen-scoped definitions, not a complete executable target mapping. Candidate paths are checked against new schema; external context and holds remain.",
+  "counts": {
+    "SOURCE": 33,
+    "TRANSFORM": 94,
+    "PLATFORM_INPUT": 22,
+    "EXTERNAL_CONTEXT": 18,
+    "ACTION_CONTROL": 4,
+    "HOLD": 4
+  },
+  "mapping": [
+    {
+      "platform": "kmong",
+      "screen": "profile",
+      "field": "활동 지역",
+      "type": "select",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [],
+      "reason": "강사 전체 활동 지역; 개별 레슨 장소와 다름.",
+      "prior": "ACCOUNT_EXTERNAL:활동 지역"
+    },
+    {
+      "platform": "kmong",
+      "screen": "profile",
+      "field": "총 경력",
+      "type": "select",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [
+        "profile.credentials[]"
+      ],
+      "reason": "총 경력 산출 기준·단위 미확인; 이력 합산 추정 금지.",
+      "prior": "ACCOUNT_EXTERNAL:총 경력(단위 미확인)"
+    },
+    {
+      "platform": "kmong",
+      "screen": "profile",
+      "field": "학력",
+      "type": "list",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "profile.credentials[]"
+      ],
+      "reason": "학력에 해당하는 경력 항목만 선택; 다른 경력과 혼합하지 않음.",
+      "prior": "profile.credentials"
+    },
+    {
+      "platform": "kmong",
+      "screen": "profile",
+      "field": "소개",
+      "type": "string",
+      "required": null,
+      "category": "SOURCE",
+      "paths": [
+        "profile.introduction"
+      ],
+      "reason": "강사 소개",
+      "prior": "profile.introduction"
+    },
+    {
+      "platform": "kmong",
+      "screen": "profile",
+      "field": "상세 경력",
+      "type": "list",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "profile.credentials[]"
+      ],
+      "reason": "상세 경력에 해당하는 경력 항목만 선택; 다른 경력과 혼합하지 않음.",
+      "prior": "profile.credentials"
+    },
+    {
+      "platform": "kmong",
+      "screen": "create_service",
+      "field": "제목",
+      "type": "string",
+      "required": true,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.title"
+      ],
+      "reason": "서비스 제목; 길이·문자 규격 적용",
+      "prior": "lesson.title"
+    },
+    {
+      "platform": "kmong",
+      "screen": "create_service",
+      "field": "카테고리 1차",
+      "type": "select",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.subjects[]"
+      ],
+      "reason": "현재 카테고리 계층·허용값에서 실제 레슨 분야 대응. 여러 후보 또는 미관측 분류는 확인.",
+      "prior": "DERIVED:lesson.subjects → 분류 선택"
+    },
+    {
+      "platform": "kmong",
+      "screen": "create_service",
+      "field": "카테고리 2차",
+      "type": "select",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.subjects[]"
+      ],
+      "reason": "현재 카테고리 계층·허용값에서 실제 레슨 분야 대응. 여러 후보 또는 미관측 분류는 확인.",
+      "prior": "DERIVED:lesson.subjects → 분류 선택"
+    },
+    {
+      "platform": "kmong",
+      "screen": "create_service",
+      "field": "카테고리 3차",
+      "type": "select",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.subjects[]"
+      ],
+      "reason": "현재 카테고리 계층·허용값에서 실제 레슨 분야 대응. 여러 후보 또는 미관측 분류는 확인.",
+      "prior": "DERIVED:lesson.subjects → 분류 선택"
+    },
+    {
+      "platform": "kmong",
+      "screen": "title_editor",
+      "field": "제목",
+      "type": "string",
+      "required": true,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.title"
+      ],
+      "reason": "동일 서비스의 제목",
+      "prior": "lesson.title"
+    },
+    {
+      "platform": "kmong",
+      "screen": "details",
+      "field": "서비스 설명",
+      "type": "html",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.description",
+        "lesson.options[].description",
+        "lesson.curriculum.stages[]",
+        "lesson.options[].curriculum.stages[]",
+        "lesson.curriculum.sessions[]",
+        "lesson.options[].curriculum.sessions[]"
+      ],
+      "reason": "선택된 옵션·공통 원본을 의미 보존하여 서술/HTML로 구성. 별도 공개할 값만 포함, 생성 내용 사용자 확인.",
+      "prior": "lesson.description"
+    },
+    {
+      "platform": "kmong",
+      "screen": "details",
+      "field": "모집 형태",
+      "type": "select",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.participants",
+        "lesson.options[].participants",
+        "lesson.recruitment[]",
+        "lesson.options[].recruitment[]"
+      ],
+      "reason": "실제 수강 인원·모집 형태의 의미로 분류. 직원 수나 연락 시간 사용 금지. 상한 미상 임의 확정 금지.",
+      "prior": "lesson.recruitment"
+    },
+    {
+      "platform": "kmong",
+      "screen": "details",
+      "field": "메인 이미지",
+      "type": "file_array",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.material_refs[]"
+      ],
+      "reason": "자료 역할·순서·실물 규격 확인 후 메인 이미지 선택. 역할/파일 부족 시 사용자 보완.",
+      "prior": "DERIVED:lesson.material_refs → 메인 이미지 역할"
+    },
+    {
+      "platform": "kmong",
+      "screen": "details",
+      "field": "상세 이미지",
+      "type": "file_array",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.material_refs[]"
+      ],
+      "reason": "자료 역할·순서·실물 규격 확인 후 상세 이미지 선택. 역할/파일 부족 시 사용자 보완.",
+      "prior": "DERIVED:lesson.material_refs → 상세 이미지 역할"
+    },
+    {
+      "platform": "kmong",
+      "screen": "details",
+      "field": "동영상",
+      "type": "file_array",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.material_refs[]"
+      ],
+      "reason": "자료 역할·순서·실물 규격 확인 후 영상 선택. 역할/파일 부족 시 사용자 보완.",
+      "prior": "DERIVED:lesson.material_refs → 동영상 역할"
+    },
+    {
+      "platform": "kmong",
+      "screen": "details",
+      "field": "서비스 제공 절차",
+      "type": "html",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.process",
+        "lesson.options[].process"
+      ],
+      "reason": "실제 제공 절차를 HTML 규격에 맞춤. 커리큘럼을 제공 절차로 자동 대체하지 않음.",
+      "prior": "PLATFORM_INPUT:서비스 제공 절차; curriculum과 동일시하지 않음"
+    },
+    {
+      "platform": "kmong",
+      "screen": "details",
+      "field": "의뢰인 준비사항",
+      "type": "html",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.preparations[]",
+        "lesson.options[].preparations[]"
+      ],
+      "reason": "수강생 준비사항을 HTML 안내로 구성; 강사 제공물과 구별.",
+      "prior": "lesson.preparations"
+    },
+    {
+      "platform": "kmong",
+      "screen": "details",
+      "field": "진행 방식",
+      "type": "select",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.delivery[]",
+        "lesson.options[].delivery[]"
+      ],
+      "reason": "실제 제공 방식과 플랫폼 선택 의미 일치 확인; 혼합 방식/옵션별 차이는 표현 가능 범위 확인.",
+      "prior": "lesson.delivery"
+    },
+    {
+      "platform": "kmong",
+      "screen": "details",
+      "field": "협의 가능",
+      "type": "select",
+      "required": null,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.locations[].negotiable",
+        "lesson.options[].locations[].negotiable"
+      ],
+      "reason": "사용자가 명시한 협의 여부; 실제 UI 값 확인 필요.",
+      "prior": "PLATFORM_INPUT:장소 협의 가능 여부"
+    },
+    {
+      "platform": "kmong",
+      "screen": "details",
+      "field": "지역",
+      "type": "select",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.locations[]",
+        "lesson.options[].locations[]"
+      ],
+      "reason": "해당 수업의 실제 장소를 선택하고 주소 입력 방식·공개 범위 검증.",
+      "prior": "lesson.locations[].region"
+    },
+    {
+      "platform": "kmong",
+      "screen": "details",
+      "field": "상세 지역",
+      "type": "select",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.locations[]",
+        "lesson.options[].locations[]"
+      ],
+      "reason": "해당 수업의 실제 장소를 선택하고 주소 입력 방식·공개 범위 검증.",
+      "prior": "PLATFORM_INPUT:상위 지역에 종속된 상세 지역 선택"
+    },
+    {
+      "platform": "kmong",
+      "screen": "details",
+      "field": "상세 주소",
+      "type": "string",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.locations[]",
+        "lesson.options[].locations[]"
+      ],
+      "reason": "해당 수업의 실제 장소를 선택하고 주소 입력 방식·공개 범위 검증.",
+      "prior": "lesson.locations[].address"
+    },
+    {
+      "platform": "kmong",
+      "screen": "details",
+      "field": "온라인 미팅 장소",
+      "type": "string",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.delivery[]",
+        "lesson.options[].delivery[]",
+        "lesson.locations[].description",
+        "lesson.options[].locations[].description"
+      ],
+      "reason": "공개 가능한 온라인 진행 장소 설명. 인증 URL/개인 회의 입장 토큰 저장 또는 게시 금지.",
+      "prior": "PLATFORM_INPUT:온라인 미팅 장소"
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "패키지 설정",
+      "type": "boolean",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.options[]"
+      ],
+      "reason": "사용자가 선택한 1개 또는 3개 구성과 플랫폼 모드 일치; 2개를 임의 복제/삭제 금지.",
+      "prior": "DERIVED:lesson.packages[]. 그룹 수 및 사용자 선택"
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "패키지 제목",
+      "type": "string",
+      "required": true,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.options[].name"
+      ],
+      "reason": "해당 옵션 이름; 없으면 사용자 확인",
+      "prior": "lesson.packages[].name"
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "패키지 설명",
+      "type": "string",
+      "required": true,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.options[].description"
+      ],
+      "reason": "해당 옵션 설명",
+      "prior": "lesson.packages[].description"
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "금액(VAT 포함)",
+      "type": "number",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.options[].price",
+        "lesson.minutes_per_session",
+        "lesson.options[].minutes_per_session",
+        "lesson.session_count",
+        "lesson.options[].session_count",
+        "lesson.count_basis",
+        "lesson.options[].count_basis"
+      ],
+      "reason": "PACKAGE 기준 정확 환산. VAT 포함 여부와 총 횟수 기준 확인. 1,000원 증분·범위 검사. 원본 단위·세금·횟수 미상 또는 불가능한 환산 시 보완.",
+      "prior": "DERIVED:lesson.packages[].price (PACKAGE, VAT 조건 확인)"
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "작업 기간",
+      "type": "select",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.conditions[]",
+        "lesson.options[].conditions[]"
+      ],
+      "reason": "사용자가 명시한 작업 기간 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "prior": "PLATFORM_INPUT:작업 기간"
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "수정 횟수",
+      "type": "select",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.conditions[]",
+        "lesson.options[].conditions[]"
+      ],
+      "reason": "사용자가 명시한 수정 횟수 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "prior": "PLATFORM_INPUT:수정 횟수"
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "1회당 레슨시간",
+      "type": "select",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.minutes_per_session",
+        "lesson.options[].minutes_per_session"
+      ],
+      "reason": "분 단위 선택 규격 충족 확인.",
+      "prior": "lesson.packages[].minutes_per_session"
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "레슨 횟수",
+      "type": "select",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.session_count",
+        "lesson.options[].session_count",
+        "lesson.count_basis",
+        "lesson.options[].count_basis"
+      ],
+      "reason": "해당 옵션의 총 레슨 횟수인지 확인.",
+      "prior": "lesson.packages[].session_count"
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "준비물 제공 포함",
+      "type": "compound",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.conditions[]",
+        "lesson.options[].conditions[]"
+      ],
+      "reason": "사용자가 명시한 준비물 포함 및 제공 수량 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "prior": "PLATFORM_INPUT:준비물 포함·수량"
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "강의실 제공 포함",
+      "type": "compound",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.conditions[]",
+        "lesson.options[].conditions[]"
+      ],
+      "reason": "사용자가 명시한 강의실 포함 및 이용 시간 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "prior": "PLATFORM_INPUT:강의실 포함·시간"
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "빠른 작업",
+      "type": "compound",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.conditions[]",
+        "lesson.options[].conditions[]"
+      ],
+      "reason": "사용자가 명시한 빠른 작업 추가 판매 조건 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "prior": "PLATFORM_INPUT:빠른 작업"
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "추가 수정",
+      "type": "compound",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.conditions[]",
+        "lesson.options[].conditions[]"
+      ],
+      "reason": "사용자가 명시한 추가 수정 판매 조건 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "prior": "PLATFORM_INPUT:추가 수정"
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "레슨 시간 추가",
+      "type": "compound",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.conditions[]",
+        "lesson.options[].conditions[]"
+      ],
+      "reason": "사용자가 명시한 추가 레슨 시간 판매 조건 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "prior": "PLATFORM_INPUT:레슨 시간 추가"
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "레슨 횟수 추가",
+      "type": "compound",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.conditions[]",
+        "lesson.options[].conditions[]"
+      ],
+      "reason": "사용자가 명시한 추가 레슨 횟수 판매 조건 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "prior": "PLATFORM_INPUT:레슨 횟수 추가"
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "준비물 제공 비용 추가",
+      "type": "compound",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.conditions[]",
+        "lesson.options[].conditions[]"
+      ],
+      "reason": "사용자가 명시한 추가 준비물 판매 조건 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "prior": "PLATFORM_INPUT:준비물 제공 비용"
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "강의실 제공 추가",
+      "type": "compound",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.conditions[]",
+        "lesson.options[].conditions[]"
+      ],
+      "reason": "사용자가 명시한 추가 강의실 판매 조건 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "prior": "PLATFORM_INPUT:강의실 제공 추가"
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "맞춤 옵션",
+      "type": "compound",
+      "required": false,
+      "category": "HOLD",
+      "paths": [
+        "lesson.conditions[]",
+        "lesson.options[].conditions[]"
+      ],
+      "reason": "맞춤 옵션 활성 후 폼 미관측; 임의 구성 금지.",
+      "prior": "PLATFORM_INPUT:맞춤 옵션"
+    },
+    {
+      "platform": "kmong",
+      "screen": "pricing",
+      "field": "수정 및 재진행 안내",
+      "type": "string",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.conditions[]",
+        "lesson.options[].conditions[]"
+      ],
+      "reason": "사용자가 명시한 수정 및 재진행 안내 실제 조건에서 추출; 없거나 단위/가격/활성화 불명확하면 해당 플랫폼 입력 확인. 새로운 공통 구조 필드로 강제하지 않음.",
+      "prior": "PLATFORM_INPUT:수정 및 재진행 안내"
+    },
+    {
+      "platform": "kmong",
+      "screen": "sales_info",
+      "field": "검색 키워드",
+      "type": "string_array",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.tags[]"
+      ],
+      "reason": "키워드 개수·길이 제한 검증. 사용자 확인 없이 잘라내지 않음.",
+      "prior": "DERIVED:lesson.tags → 키워드"
+    },
+    {
+      "platform": "kmong",
+      "screen": "sales_info",
+      "field": "FAQ 질문",
+      "type": "string",
+      "required": false,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.faq[].question"
+      ],
+      "reason": "같은 FAQ 행의 질문",
+      "prior": "lesson.faq[].question"
+    },
+    {
+      "platform": "kmong",
+      "screen": "sales_info",
+      "field": "FAQ 답변",
+      "type": "string",
+      "required": false,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.faq[].answer"
+      ],
+      "reason": "같은 FAQ 행의 답변",
+      "prior": "lesson.faq[].answer"
+    },
+    {
+      "platform": "kmong",
+      "screen": "sales_info",
+      "field": "요청할 질문",
+      "type": "string",
+      "required": null,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reason": "작업 전 요청사항 질문; 플랫폼별 승인된 질문 묶음. 일반 FAQ와 의미 다름.",
+      "prior": "PLATFORM_INPUT:작업 전 요청사항[].질문"
+    },
+    {
+      "platform": "kmong",
+      "screen": "sales_info",
+      "field": "요청사항 필수 설정",
+      "type": "boolean",
+      "required": false,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reason": "의뢰인 응답 필수 설정",
+      "prior": "PLATFORM_INPUT:작업 전 요청사항[].의뢰인 응답 필수"
+    },
+    {
+      "platform": "kmong",
+      "screen": "sales_info",
+      "field": "답변유형",
+      "type": "select",
+      "required": null,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reason": "답변유형 선택",
+      "prior": "PLATFORM_INPUT:작업 전 요청사항[].답변유형"
+    },
+    {
+      "platform": "kmong",
+      "screen": "sales_info",
+      "field": "요청사항 선택지",
+      "type": "array",
+      "required": null,
+      "category": "HOLD",
+      "paths": [],
+      "reason": "답변유형에 따른 선택지 조건 미확인; 기존 플랫폼 입력/현재 폼 필요.",
+      "prior": "PLATFORM_INPUT:작업 전 요청사항[].선택지"
+    },
+    {
+      "platform": "kmong",
+      "screen": "additional_info",
+      "field": "대상자",
+      "type": "string_array",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.audience[]",
+        "lesson.options[].audience[]"
+      ],
+      "reason": "대상자 행수·길이 조건 검증",
+      "prior": "lesson.audience"
+    },
+    {
+      "platform": "kmong",
+      "screen": "additional_info",
+      "field": "서비스 내용",
+      "type": "string_array",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.summary",
+        "lesson.description",
+        "lesson.options[].description",
+        "lesson.curriculum.stages[]",
+        "lesson.options[].curriculum.stages[]"
+      ],
+      "reason": "서비스 내용 요약을 작성·승인; 실제 원본에 없는 사실 생성 금지.",
+      "prior": "PLATFORM_INPUT:서비스 내용 요약; 별도 승인"
+    },
+    {
+      "platform": "kmong",
+      "screen": "additional_info",
+      "field": "준비물",
+      "type": "string_array",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.preparations[]",
+        "lesson.options[].preparations[]"
+      ],
+      "reason": "준비물 항목 변환",
+      "prior": "lesson.preparations"
+    },
+    {
+      "platform": "kmong",
+      "screen": "additional_info",
+      "field": "커리큘럼 설명",
+      "type": "string",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.curriculum.stages[].description",
+        "lesson.options[].curriculum.stages[].description",
+        "lesson.curriculum.sessions[].description",
+        "lesson.options[].curriculum.sessions[].description"
+      ],
+      "reason": "단계/회차 중 사용자 의도에 맞는 내용을 선택, 행수와 설명 길이 검사",
+      "prior": "lesson.curriculum[].description"
+    },
+    {
+      "platform": "kmong",
+      "screen": "additional_info",
+      "field": "커리큘럼 URL",
+      "type": "string",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.curriculum.stages[].links[]",
+        "lesson.options[].curriculum.stages[].links[]",
+        "lesson.curriculum.sessions[].links[]",
+        "lesson.options[].curriculum.sessions[].links[]"
+      ],
+      "reason": "같은 커리큘럼 행의 링크",
+      "prior": "DERIVED:lesson.curriculum[].links[]"
+    },
+    {
+      "platform": "kmong",
+      "screen": "additional_info",
+      "field": "가능 요일",
+      "type": "select",
+      "required": false,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.availability[].day",
+        "lesson.options[].availability[].day"
+      ],
+      "reason": "요일 그룹",
+      "prior": "lesson.availability[].day"
+    },
+    {
+      "platform": "kmong",
+      "screen": "additional_info",
+      "field": "가능 시작 시간",
+      "type": "time",
+      "required": false,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.availability[].times[].start",
+        "lesson.options[].availability[].times[].start"
+      ],
+      "reason": "같은 요일/시간대 시작",
+      "prior": "lesson.availability[].times[].start"
+    },
+    {
+      "platform": "kmong",
+      "screen": "additional_info",
+      "field": "가능 종료 시간",
+      "type": "time",
+      "required": false,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.availability[].times[].end",
+        "lesson.options[].availability[].times[].end"
+      ],
+      "reason": "같은 요일/시간대 종료",
+      "prior": "lesson.availability[].times[].end"
+    },
+    {
+      "platform": "taling",
+      "screen": "create_menu",
+      "field": "운영 방식",
+      "type": "select",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.delivery[]",
+        "lesson.options[].delivery[]"
+      ],
+      "reason": "운영 방식은 수업 장소 방식과 완전히 동일하지 않음. 오프라인 클래스 선택을 사용자 확인; VOD 등 추정 금지.",
+      "prior": "PLATFORM_INPUT:운영 방식(멤버십/오프라인/VOD/전자책)"
+    },
+    {
+      "platform": "taling",
+      "screen": "create_modal",
+      "field": "클래스명",
+      "type": "string",
+      "required": true,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.title"
+      ],
+      "reason": "생성 대상 클래스명; 선택한 옵션 별 클래스 생성은 사용자 결정",
+      "prior": "lesson.title"
+    },
+    {
+      "platform": "taling",
+      "screen": "basic",
+      "field": "상위 카테고리",
+      "type": "select",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.subjects[]"
+      ],
+      "reason": "현재 카테고리 계층·허용값에서 실제 레슨 분야 대응. 여러 후보 또는 미관측 분류는 확인.",
+      "prior": "DERIVED:lesson.subjects → 상위 분류"
+    },
+    {
+      "platform": "taling",
+      "screen": "basic",
+      "field": "하위 카테고리",
+      "type": "select",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.subjects[]"
+      ],
+      "reason": "현재 카테고리 계층·허용값에서 실제 레슨 분야 대응. 여러 후보 또는 미관측 분류는 확인.",
+      "prior": "DERIVED:lesson.subjects → 하위 분류"
+    },
+    {
+      "platform": "taling",
+      "screen": "basic",
+      "field": "클래스명",
+      "type": "string",
+      "required": true,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.title"
+      ],
+      "reason": "동일 클래스명",
+      "prior": "lesson.title"
+    },
+    {
+      "platform": "taling",
+      "screen": "basic",
+      "field": "클래스 썸네일",
+      "type": "file_array",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.material_refs[]"
+      ],
+      "reason": "자료 역할·순서·실물 규격 확인 후 대표/추가 썸네일 선택. 역할/파일 부족 시 사용자 보완.",
+      "prior": "DERIVED:lesson.material_refs → 대표 및 추가 썸네일"
+    },
+    {
+      "platform": "taling",
+      "screen": "basic",
+      "field": "클래스 대상",
+      "type": "string",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.audience[]",
+        "lesson.options[].audience[]"
+      ],
+      "reason": "대상자 설명 50~500자; 단순 목록만으로 부족하면 보완",
+      "prior": "lesson.audience"
+    },
+    {
+      "platform": "taling",
+      "screen": "introduction",
+      "field": "클래스 요약",
+      "type": "string",
+      "required": false,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.summary"
+      ],
+      "reason": "실제 클래스 요약",
+      "prior": "lesson.summary"
+    },
+    {
+      "platform": "taling",
+      "screen": "introduction",
+      "field": "상세 소개",
+      "type": "html",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.description",
+        "lesson.options[].description",
+        "lesson.curriculum.stages[]",
+        "lesson.options[].curriculum.stages[]",
+        "lesson.curriculum.sessions[]",
+        "lesson.options[].curriculum.sessions[]"
+      ],
+      "reason": "선택된 옵션·공통 원본을 의미 보존하여 서술/HTML로 구성. 별도 공개할 값만 포함, 생성 내용 사용자 확인.",
+      "prior": "lesson.description"
+    },
+    {
+      "platform": "taling",
+      "screen": "curriculum",
+      "field": "회차",
+      "type": "integer",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.session_count",
+        "lesson.options[].session_count",
+        "lesson.count_basis",
+        "lesson.options[].count_basis"
+      ],
+      "reason": "전체 횟수만 사용; 월간 횟수/단계 개수로 대체하지 않음.",
+      "prior": "DERIVED:lesson.packages[].session_count; 회차별 구조와 실제 일치 확인"
+    },
+    {
+      "platform": "taling",
+      "screen": "curriculum",
+      "field": "회차별 설명",
+      "type": "string",
+      "required": true,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.curriculum.sessions[].description",
+        "lesson.options[].curriculum.sessions[].description"
+      ],
+      "reason": "실제 회차별 설명; 해당 선택 옵션과 전체 회차 일치 필요",
+      "prior": "lesson.curriculum[].description"
+    },
+    {
+      "platform": "taling",
+      "screen": "curriculum",
+      "field": "회차별 파일/썸네일",
+      "type": "file",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.curriculum.sessions[].material_refs[]",
+        "lesson.options[].curriculum.sessions[].material_refs[]"
+      ],
+      "reason": "자료 역할·순서·실물 규격 확인 후 같은 회차의 파일/썸네일 선택. 역할/파일 부족 시 사용자 보완.",
+      "prior": "DERIVED:lesson.curriculum[].material_refs"
+    },
+    {
+      "platform": "taling",
+      "screen": "pricing",
+      "field": "참여인원",
+      "type": "select",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.participants",
+        "lesson.options[].participants",
+        "lesson.recruitment[]",
+        "lesson.options[].recruitment[]"
+      ],
+      "reason": "실제 수강 인원·모집 형태의 의미로 분류. 직원 수나 연락 시간 사용 금지. 상한 미상 임의 확정 금지.",
+      "prior": "DERIVED:lesson.participants / recruitment → 1:1·그룹"
+    },
+    {
+      "platform": "taling",
+      "screen": "pricing",
+      "field": "1회당 클래스 시간",
+      "type": "number",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.minutes_per_session",
+        "lesson.options[].minutes_per_session"
+      ],
+      "reason": "분을 시간으로 정확히 변환; 허용 시간 범위 미확인.",
+      "prior": "DERIVED:lesson.packages[].minutes_per_session / 60"
+    },
+    {
+      "platform": "taling",
+      "screen": "pricing",
+      "field": "시간당 가격",
+      "type": "number",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.options[].price",
+        "lesson.minutes_per_session",
+        "lesson.options[].minutes_per_session",
+        "lesson.session_count",
+        "lesson.options[].session_count",
+        "lesson.count_basis",
+        "lesson.options[].count_basis"
+      ],
+      "reason": "HOUR 기준 정확 환산. 1:1에서 저장된 회차 기준. 정확 정수 환산 불가/세금 기준 미상은 보완. 원본 단위·세금·횟수 미상 또는 불가능한 환산 시 보완.",
+      "prior": "DERIVED:lesson.packages[].price → 시간당 금액; 의미와 정확 환산 확인"
+    },
+    {
+      "platform": "taling",
+      "screen": "settings",
+      "field": "승인 메시지",
+      "type": "string",
+      "required": false,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reason": "클래스 승인 메시지; 플랫폼 기능용 입력",
+      "prior": "PLATFORM_INPUT:승인 메시지"
+    },
+    {
+      "platform": "taling",
+      "screen": "settings",
+      "field": "태그",
+      "type": "string_array",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.tags[]"
+      ],
+      "reason": "태그 개수 검사",
+      "prior": "lesson.tags"
+    },
+    {
+      "platform": "taling",
+      "screen": "notice",
+      "field": "공지사항",
+      "type": "string",
+      "required": false,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.notice"
+      ],
+      "reason": "실제 공통 수강 공지; 대상 플랫폼에만 해당하면 별도 입력",
+      "prior": "PLATFORM_INPUT:공지사항"
+    },
+    {
+      "platform": "taling",
+      "screen": "tutor_profile",
+      "field": "튜터 사진",
+      "type": "file",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "profile.material_refs[]"
+      ],
+      "reason": "자료 역할·순서·실물 규격 확인 후 튜터 사진; 공유 프로필 변경 범위 별도 선택. 역할/파일 부족 시 사용자 보완.",
+      "prior": "DERIVED:profile.material_refs → 튜터 사진; 공유 프로필 변경 별도"
+    },
+    {
+      "platform": "taling",
+      "screen": "tutor_profile",
+      "field": "전화 인증",
+      "type": "authentication",
+      "required": null,
+      "category": "ACTION_CONTROL",
+      "paths": [],
+      "reason": "전화 인증은 사용자가 인증 과정에서 수행; 레슨 값 아님",
+      "prior": "ACCOUNT_EXTERNAL:튜터 전화 인증"
+    },
+    {
+      "platform": "taling",
+      "screen": "tutor_profile",
+      "field": "튜터 소개",
+      "type": "string",
+      "required": null,
+      "category": "SOURCE",
+      "paths": [
+        "profile.introduction"
+      ],
+      "reason": "튜터 소개; 공유 프로필 별도",
+      "prior": "profile.introduction"
+    },
+    {
+      "platform": "taling",
+      "screen": "career_modal",
+      "field": "증빙 파일",
+      "type": "file",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "profile.credentials[].material_refs[]"
+      ],
+      "reason": "자료 역할·순서·실물 규격 확인 후 해당 튜터 경력 증빙; 심사와 공개 의사 확인 선택. 역할/파일 부족 시 사용자 보완.",
+      "prior": "DERIVED:profile.credentials[].material_refs → 증빙; 이력 심사 별도"
+    },
+    {
+      "platform": "taling",
+      "screen": "place_modal",
+      "field": "우편번호",
+      "type": "address_search",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [
+        "lesson.locations[]",
+        "lesson.options[].locations[]"
+      ],
+      "reason": "튜터 장소 주소 검색 우편번호; 선택한 레슨 장소와 일치 및 공유 프로필 변경 승인 확인.",
+      "prior": "PLATFORM_INPUT:주소 검색 우편번호"
+    },
+    {
+      "platform": "taling",
+      "screen": "place_modal",
+      "field": "주소",
+      "type": "string",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [
+        "lesson.locations[].address",
+        "lesson.options[].locations[].address"
+      ],
+      "reason": "튜터 장소의 실제 주소. 레슨 주소를 자동으로 공유 프로필에 쓰지 않음.",
+      "prior": "lesson.locations[].address"
+    },
+    {
+      "platform": "taling",
+      "screen": "place_modal",
+      "field": "건물명",
+      "type": "string",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [
+        "lesson.locations[]",
+        "lesson.options[].locations[]"
+      ],
+      "reason": "튜터 장소의 실제 건물명/검색 결과.",
+      "prior": "PLATFORM_INPUT:건물명"
+    },
+    {
+      "platform": "taling",
+      "screen": "place_modal",
+      "field": "상세주소",
+      "type": "string",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [
+        "lesson.locations[].address",
+        "lesson.options[].locations[].address"
+      ],
+      "reason": "튜터 장소 상세 주소와 공개/사용 범위 확인.",
+      "prior": "PLATFORM_INPUT:상세주소"
+    },
+    {
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "활동명",
+      "type": "string",
+      "required": null,
+      "category": "SOURCE",
+      "paths": [
+        "profile.display_name"
+      ],
+      "reason": "고수 활동명; 공유 프로필",
+      "prior": "profile.display_name"
+    },
+    {
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "한 줄 소개",
+      "type": "string",
+      "required": null,
+      "category": "SOURCE",
+      "paths": [
+        "profile.headline"
+      ],
+      "reason": "한 줄 소개",
+      "prior": "profile.headline"
+    },
+    {
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "연락 시작 시간",
+      "type": "select",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [],
+      "reason": "고객 연락 가능 시작 시간; 수업 가능 시간 아님",
+      "prior": "ACCOUNT_EXTERNAL:고객 연락 시작 시간"
+    },
+    {
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "연락 종료 시간",
+      "type": "select",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [],
+      "reason": "고객 연락 가능 종료 시간; 수업 가능 시간 아님",
+      "prior": "ACCOUNT_EXTERNAL:고객 연락 종료 시간"
+    },
+    {
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "직원 수",
+      "type": "select",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [],
+      "reason": "고수 직원 수; 레슨 인원 아님",
+      "prior": "ACCOUNT_EXTERNAL:고수 직원 수"
+    },
+    {
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "홈페이지 링크",
+      "type": "url",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "profile.links[]"
+      ],
+      "reason": "역할이 홈페이지인 실제 공개 링크 선택.",
+      "prior": "DERIVED:profile.links → 홈페이지"
+    },
+    {
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "Facebook 링크",
+      "type": "url",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "profile.links[]"
+      ],
+      "reason": "역할이 Facebook인 실제 공개 링크 선택.",
+      "prior": "DERIVED:profile.links → Facebook"
+    },
+    {
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "X 링크",
+      "type": "url",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "profile.links[]"
+      ],
+      "reason": "역할이 X인 실제 공개 링크 선택.",
+      "prior": "DERIVED:profile.links → X"
+    },
+    {
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "Instagram 링크",
+      "type": "url",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "profile.links[]"
+      ],
+      "reason": "역할이 Instagram인 실제 공개 링크 선택.",
+      "prior": "DERIVED:profile.links → Instagram"
+    },
+    {
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "블로그 링크",
+      "type": "url",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "profile.links[]"
+      ],
+      "reason": "역할이 블로그인 실제 공개 링크 선택.",
+      "prior": "DERIVED:profile.links → 블로그"
+    },
+    {
+      "platform": "soomgo",
+      "screen": "intro_modal",
+      "field": "카카오스토리 링크",
+      "type": "url",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "profile.links[]"
+      ],
+      "reason": "역할이 카카오스토리인 실제 공개 링크 선택.",
+      "prior": "DERIVED:profile.links → 카카오스토리"
+    },
+    {
+      "platform": "soomgo",
+      "screen": "description_modal",
+      "field": "서비스 상세 설명",
+      "type": "string",
+      "required": null,
+      "category": "HOLD",
+      "paths": [
+        "profile.introduction",
+        "lesson.description"
+      ],
+      "reason": "서비스 상세 설명의 공유 프로필 적용 범위와 강사 소개/개별 레슨 설명 중 실제 의미를 확인해야 함. 자동 매핑하지 않음.",
+      "prior": "profile.introduction"
+    },
+    {
+      "platform": "soomgo",
+      "screen": "services_modal",
+      "field": "서비스 검색",
+      "type": "string",
+      "required": null,
+      "category": "ACTION_CONTROL",
+      "paths": [
+        "lesson.subjects[]"
+      ],
+      "reason": "현재 서비스 검색·선택 동작에 쓸 가변 검색어.",
+      "prior": "ACTION_CONTROL:서비스 검색어"
+    },
+    {
+      "platform": "soomgo",
+      "screen": "services_modal",
+      "field": "제공 서비스 선택",
+      "type": "multi_select",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.subjects[]"
+      ],
+      "reason": "제공 서비스의 실제 분류 선택. 공유 프로필 변경/대표 서비스 유지 확인. 신규 저장 결과 미확인.",
+      "prior": "DERIVED:lesson.subjects → 서비스 선택; 공유 프로필 변경 승인 별도"
+    },
+    {
+      "platform": "soomgo",
+      "screen": "career",
+      "field": "총 경력 기간",
+      "type": "select",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [
+        "profile.credentials[]"
+      ],
+      "reason": "총 경력 산정 기준·단위 미확인.",
+      "prior": "ACCOUNT_EXTERNAL:총 경력 기간(정확 단위 미확인)"
+    },
+    {
+      "platform": "soomgo",
+      "screen": "career",
+      "field": "경력사항",
+      "type": "list",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "profile.credentials[]"
+      ],
+      "reason": "경력에 해당하는 경력 항목만 선택; 다른 경력과 혼합하지 않음.",
+      "prior": "profile.credentials"
+    },
+    {
+      "platform": "soomgo",
+      "screen": "location",
+      "field": "활동 지역",
+      "type": "address",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [],
+      "reason": "고수 활동 지역. 개별 레슨 장소와 다름.",
+      "prior": "ACCOUNT_EXTERNAL:고수 활동 지역"
+    },
+    {
+      "platform": "soomgo",
+      "screen": "location",
+      "field": "활동 가능 범위",
+      "type": "unknown",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [],
+      "reason": "고수 활동 가능 범위. 개별 레슨과 다름.",
+      "prior": "ACCOUNT_EXTERNAL:활동 가능 범위; 개별 레슨 위치와 다름"
+    },
+    {
+      "platform": "prompie",
+      "screen": "title",
+      "field": "제목",
+      "type": "string",
+      "required": null,
+      "category": "SOURCE",
+      "paths": [
+        "profile.headline"
+      ],
+      "reason": "공개 프로필 제목",
+      "prior": "profile.headline"
+    },
+    {
+      "platform": "prompie",
+      "screen": "basic_subpages",
+      "field": "활동명",
+      "type": "string",
+      "required": null,
+      "category": "SOURCE",
+      "paths": [
+        "profile.display_name"
+      ],
+      "reason": "활동명",
+      "prior": "profile.display_name"
+    },
+    {
+      "platform": "prompie",
+      "screen": "basic_subpages",
+      "field": "주소",
+      "type": "address",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [],
+      "reason": "전문가 프로필 주소와 공개 범위; 개별 레슨 주소 아님",
+      "prior": "ACCOUNT_EXTERNAL:전문가 프로필 주소"
+    },
+    {
+      "platform": "prompie",
+      "screen": "basic_subpages",
+      "field": "제안 가격 공개",
+      "type": "select",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [],
+      "reason": "전문가 제안 가격 공개 설정",
+      "prior": "ACCOUNT_EXTERNAL:제안 가격 공개 설정"
+    },
+    {
+      "platform": "prompie",
+      "screen": "basic_subpages",
+      "field": "연령대 공개",
+      "type": "select",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [],
+      "reason": "전문가 연령대 공개 설정",
+      "prior": "ACCOUNT_EXTERNAL:연령대 공개 설정"
+    },
+    {
+      "platform": "prompie",
+      "screen": "basic_subpages",
+      "field": "프로필 사진",
+      "type": "file",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "profile.material_refs[]"
+      ],
+      "reason": "자료 역할·순서·실물 규격 확인 후 전문가 프로필 사진 선택. 역할/파일 부족 시 사용자 보완.",
+      "prior": "DERIVED:profile.material_refs → 프로필 사진"
+    },
+    {
+      "platform": "prompie",
+      "screen": "location",
+      "field": "진행 방식",
+      "type": "multi_select",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [
+        "lesson.delivery[]",
+        "lesson.options[].delivery[]"
+      ],
+      "reason": "전문가 전체 이동 방식; 개별 레슨 정보와 실제 일치 및 공유 프로필 변경 승인 필요.",
+      "prior": "DERIVED:lesson.delivery → 전문가 이동 방식; 공유 프로필 변경 별도"
+    },
+    {
+      "platform": "prompie",
+      "screen": "location",
+      "field": "이동 거리",
+      "type": "select",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [],
+      "reason": "전문가 이동 거리",
+      "prior": "ACCOUNT_EXTERNAL:전문가 이동 거리"
+    },
+    {
+      "platform": "prompie",
+      "screen": "location",
+      "field": "지역",
+      "type": "address",
+      "required": null,
+      "category": "EXTERNAL_CONTEXT",
+      "paths": [],
+      "reason": "전문가 활동 지역",
+      "prior": "ACCOUNT_EXTERNAL:전문가 활동 지역"
+    },
+    {
+      "platform": "prompie",
+      "screen": "introduction",
+      "field": "소개",
+      "type": "string",
+      "required": true,
+      "category": "SOURCE",
+      "paths": [
+        "profile.introduction"
+      ],
+      "reason": "전문가 소개",
+      "prior": "profile.introduction"
+    },
+    {
+      "platform": "prompie",
+      "screen": "career",
+      "field": "학력",
+      "type": "list",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "profile.credentials[]"
+      ],
+      "reason": "학력에 해당하는 경력 항목만 선택; 다른 경력과 혼합하지 않음.",
+      "prior": "profile.credentials"
+    },
+    {
+      "platform": "prompie",
+      "screen": "career",
+      "field": "교육 이수",
+      "type": "list",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "profile.credentials[]"
+      ],
+      "reason": "교육 이수에 해당하는 경력 항목만 선택; 다른 경력과 혼합하지 않음.",
+      "prior": "profile.credentials"
+    },
+    {
+      "platform": "prompie",
+      "screen": "career",
+      "field": "경력/레슨지도 내용",
+      "type": "string",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "profile.credentials[]"
+      ],
+      "reason": "경력/레슨지도에 해당하는 경력 항목만 선택; 다른 경력과 혼합하지 않음.",
+      "prior": "profile.credentials"
+    },
+    {
+      "platform": "prompie",
+      "screen": "career",
+      "field": "시작 연월",
+      "type": "select",
+      "required": null,
+      "category": "SOURCE",
+      "paths": [
+        "profile.credentials[].start_month"
+      ],
+      "reason": "같은 경력의 시작 연월",
+      "prior": "PLATFORM_INPUT:경력 시작 연월"
+    },
+    {
+      "platform": "prompie",
+      "screen": "career",
+      "field": "종료 연월",
+      "type": "select",
+      "required": null,
+      "category": "SOURCE",
+      "paths": [
+        "profile.credentials[].end_month"
+      ],
+      "reason": "같은 경력의 종료 연월",
+      "prior": "PLATFORM_INPUT:경력 종료 연월"
+    },
+    {
+      "platform": "prompie",
+      "screen": "career",
+      "field": "종료일 없음",
+      "type": "boolean",
+      "required": null,
+      "category": "SOURCE",
+      "paths": [
+        "profile.credentials[].ongoing"
+      ],
+      "reason": "실제 진행 중 여부; 종료 미상 아님",
+      "prior": "PLATFORM_INPUT:종료일 없음"
+    },
+    {
+      "platform": "prompie",
+      "screen": "career",
+      "field": "상세설명",
+      "type": "string",
+      "required": null,
+      "category": "SOURCE",
+      "paths": [
+        "profile.credentials[].description"
+      ],
+      "reason": "같은 경력의 상세 설명",
+      "prior": "DERIVED:profile.credentials[].description"
+    },
+    {
+      "platform": "prompie",
+      "screen": "pricing",
+      "field": "커리큘럼 타이틀",
+      "type": "string",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.title"
+      ],
+      "reason": "하나의 레슨을 한 커리큘럼 가격 묶음으로 대응하는 후보. 10자 등 규격 보완. 실제 외부 묶음 식별 별도.",
+      "prior": "lesson.packages[].name"
+    },
+    {
+      "platform": "prompie",
+      "screen": "pricing",
+      "field": "1회당 수업시간",
+      "type": "select",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.minutes_per_session",
+        "lesson.options[].minutes_per_session"
+      ],
+      "reason": "같은 가격 묶음의 옵션별 시간; 선택값 검사",
+      "prior": "lesson.packages[].minutes_per_session"
+    },
+    {
+      "platform": "prompie",
+      "screen": "pricing",
+      "field": "1회당 레슨비용",
+      "type": "string",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.options[].price",
+        "lesson.minutes_per_session",
+        "lesson.options[].minutes_per_session",
+        "lesson.session_count",
+        "lesson.options[].session_count",
+        "lesson.count_basis",
+        "lesson.options[].count_basis"
+      ],
+      "reason": "SESSION 기준 정확 환산. 같은 가격 묶음의 해당 시간 행. 원본 단위·세금·횟수 미상 또는 불가능한 환산 시 보완.",
+      "prior": "DERIVED:lesson.packages[].price → SESSION"
+    },
+    {
+      "platform": "prompie",
+      "screen": "pricing",
+      "field": "참고 사항",
+      "type": "string",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.conditions[]",
+        "lesson.options[].conditions[]"
+      ],
+      "reason": "해당 묶음/옵션에 실제 적용되는 가격 참고 사항만 표현.",
+      "prior": "DERIVED:lesson.price_conditions"
+    },
+    {
+      "platform": "prompie",
+      "screen": "services",
+      "field": "상위 카테고리",
+      "type": "select",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.subjects[]"
+      ],
+      "reason": "현재 카테고리 계층·허용값에서 실제 레슨 분야 대응. 여러 후보 또는 미관측 분류는 확인.",
+      "prior": "DERIVED:lesson.subjects → 상위 분류"
+    },
+    {
+      "platform": "prompie",
+      "screen": "services",
+      "field": "하위 레슨",
+      "type": "multi_select",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.subjects[]"
+      ],
+      "reason": "현재 카테고리 계층·허용값에서 실제 레슨 분야 대응. 여러 후보 또는 미관측 분류는 확인.",
+      "prior": "DERIVED:lesson.subjects → 하위 분류"
+    },
+    {
+      "platform": "prompie",
+      "screen": "lesson_intro",
+      "field": "레슨 소개",
+      "type": "string",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.description",
+        "lesson.options[].description",
+        "lesson.curriculum.stages[]",
+        "lesson.options[].curriculum.stages[]",
+        "lesson.curriculum.sessions[]",
+        "lesson.options[].curriculum.sessions[]"
+      ],
+      "reason": "선택된 옵션·공통 원본을 의미 보존하여 서술/HTML로 구성. 별도 공개할 값만 포함, 생성 내용 사용자 확인.",
+      "prior": "lesson.description"
+    },
+    {
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "커리큘럼 제목",
+      "type": "string",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.title"
+      ],
+      "reason": "커리큘럼 대상의 실제 제목; 외부 가격 묶음과 동일 대상인지 확인",
+      "prior": "lesson.title"
+    },
+    {
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "목적",
+      "type": "string",
+      "required": null,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.purpose",
+        "lesson.options[].purpose"
+      ],
+      "reason": "수업 목적",
+      "prior": "PLATFORM_INPUT:레슨 목적"
+    },
+    {
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "수준",
+      "type": "string",
+      "required": null,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.level",
+        "lesson.options[].level"
+      ],
+      "reason": "수업 수준",
+      "prior": "PLATFORM_INPUT:레슨 수준"
+    },
+    {
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "장소",
+      "type": "string",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.delivery[]",
+        "lesson.options[].delivery[]",
+        "lesson.locations[]",
+        "lesson.options[].locations[]"
+      ],
+      "reason": "실제 수업 장소의 자유 문장 구성",
+      "prior": "DERIVED:lesson.locations / delivery"
+    },
+    {
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "기간/횟수",
+      "type": "string",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.session_count",
+        "lesson.options[].session_count",
+        "lesson.count_basis",
+        "lesson.options[].count_basis",
+        "lesson.conditions[]",
+        "lesson.options[].conditions[]"
+      ],
+      "reason": "기간/횟수 의미를 보존한 문장; 전체 기간 추정 금지",
+      "prior": "DERIVED:lesson.packages[].session_count / count_basis; 자유문장"
+    },
+    {
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "인원",
+      "type": "select",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.participants",
+        "lesson.options[].participants",
+        "lesson.recruitment[]",
+        "lesson.options[].recruitment[]"
+      ],
+      "reason": "실제 수강 인원·모집 형태의 의미로 분류. 직원 수나 연락 시간 사용 금지. 상한 미상 임의 확정 금지.",
+      "prior": "DERIVED:lesson.participants / recruitment"
+    },
+    {
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "1회 시간",
+      "type": "select",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.minutes_per_session",
+        "lesson.options[].minutes_per_session"
+      ],
+      "reason": "해당 편집 대상의 단일 시간 선택; 다중 가격 행 중 임의 선택 금지",
+      "prior": "lesson.packages[].minutes_per_session"
+    },
+    {
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "1회 비용",
+      "type": "number",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.options[].price",
+        "lesson.minutes_per_session",
+        "lesson.options[].minutes_per_session",
+        "lesson.session_count",
+        "lesson.options[].session_count",
+        "lesson.count_basis",
+        "lesson.options[].count_basis"
+      ],
+      "reason": "SESSION 기준 정확 환산. 커리큘럼 편집의 단일 가격과 별도 가격 묶음의 관계 확인. 원본 단위·세금·횟수 미상 또는 불가능한 환산 시 보완.",
+      "prior": "DERIVED:lesson.packages[].price → SESSION"
+    },
+    {
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "레슨 설명",
+      "type": "rich_text",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.description",
+        "lesson.options[].description",
+        "lesson.curriculum.stages[]",
+        "lesson.options[].curriculum.stages[]",
+        "lesson.curriculum.sessions[]",
+        "lesson.options[].curriculum.sessions[]"
+      ],
+      "reason": "선택된 옵션·공통 원본을 의미 보존하여 서술/HTML로 구성. 별도 공개할 값만 포함, 생성 내용 사용자 확인.",
+      "prior": "lesson.description"
+    },
+    {
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "단계별 제목",
+      "type": "string",
+      "required": null,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.curriculum.stages[].title",
+        "lesson.options[].curriculum.stages[].title"
+      ],
+      "reason": "같은 학습 단계 제목",
+      "prior": "lesson.curriculum[].title"
+    },
+    {
+      "platform": "prompie",
+      "screen": "curriculum_editor",
+      "field": "단계별 설명",
+      "type": "rich_text",
+      "required": null,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.curriculum.stages[].description",
+        "lesson.options[].curriculum.stages[].description"
+      ],
+      "reason": "같은 학습 단계 설명",
+      "prior": "lesson.curriculum[].description"
+    },
+    {
+      "platform": "prompie",
+      "screen": "faq",
+      "field": "문항별 답변",
+      "type": "string",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.faq[]"
+      ],
+      "reason": "고정 질문과 사용자 질문이 의미상 동일할 경우만 답변 대응.",
+      "prior": "DERIVED:lesson.faq[].answer; 플랫폼 고정 질문과 의미 일치할 때만"
+    },
+    {
+      "platform": "prompie",
+      "screen": "portfolio",
+      "field": "영상 링크",
+      "type": "url",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "profile.links[]"
+      ],
+      "reason": "역할이 영상인 실제 공개 링크 선택.",
+      "prior": "DERIVED:profile.links → 영상"
+    },
+    {
+      "platform": "prompie",
+      "screen": "links_reviews",
+      "field": "외부 링크",
+      "type": "url",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "profile.links[]"
+      ],
+      "reason": "역할이 외부인 실제 공개 링크 선택.",
+      "prior": "DERIVED:profile.links → 외부 링크"
+    },
+    {
+      "platform": "mule",
+      "screen": "write",
+      "field": "구분",
+      "type": "select",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.subjects[]"
+      ],
+      "reason": "현재 카테고리 계층·허용값에서 실제 레슨 분야 대응. 여러 후보 또는 미관측 분류는 확인.",
+      "prior": "DERIVED:lesson.subjects → 게시글 분류"
+    },
+    {
+      "platform": "mule",
+      "screen": "write",
+      "field": "지역",
+      "type": "select",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.locations[]",
+        "lesson.options[].locations[]"
+      ],
+      "reason": "해당 수업의 실제 장소를 선택하고 주소 입력 방식·공개 범위 검증.",
+      "prior": "lesson.locations[].region"
+    },
+    {
+      "platform": "mule",
+      "screen": "write",
+      "field": "주소",
+      "type": "address_search",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.locations[]",
+        "lesson.options[].locations[]"
+      ],
+      "reason": "해당 수업의 실제 장소를 선택하고 주소 입력 방식·공개 범위 검증.",
+      "prior": "lesson.locations[].address"
+    },
+    {
+      "platform": "mule",
+      "screen": "write",
+      "field": "홈페이지",
+      "type": "url",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "profile.links[]",
+        "lesson.links[]"
+      ],
+      "reason": "명시한 공개 홈페이지 선택",
+      "prior": "DERIVED:profile.links / lesson.links → 홈페이지"
+    },
+    {
+      "platform": "mule",
+      "screen": "write",
+      "field": "전화번호",
+      "type": "string",
+      "required": false,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reason": "해당 게시글에 공개할 연락처; 사용자의 명시적 값과 공개 의사. 계정 인증 번호 재사용 금지.",
+      "prior": "PLATFORM_INPUT:연락처 공개 번호; 명시 제공/동의"
+    },
+    {
+      "platform": "mule",
+      "screen": "write",
+      "field": "팩스",
+      "type": "string",
+      "required": false,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reason": "팩스 공개 입력; 필요할 때만",
+      "prior": "PLATFORM_INPUT:팩스"
+    },
+    {
+      "platform": "mule",
+      "screen": "write",
+      "field": "수강료",
+      "type": "number",
+      "required": null,
+      "category": "HOLD",
+      "paths": [
+        "lesson.options[].price"
+      ],
+      "reason": "숫자 수강료의 회당/월/총 기준 미확인. 원본 가격에서 임의로 하나를 고르거나 기준을 추정하지 않음.",
+      "prior": "DERIVED:lesson.packages[].price; 수강료 단위 미확인, 임의 환산 금지"
+    },
+    {
+      "platform": "mule",
+      "screen": "write",
+      "field": "메인사진",
+      "type": "file",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.material_refs[]"
+      ],
+      "reason": "자료 역할·순서·실물 규격 확인 후 메인사진 선택. 역할/파일 부족 시 사용자 보완.",
+      "prior": "DERIVED:lesson.material_refs → 메인사진"
+    },
+    {
+      "platform": "mule",
+      "screen": "write",
+      "field": "사운드클라우드",
+      "type": "url",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.links[]"
+      ],
+      "reason": "역할이 SoundCloud인 실제 공개 링크 선택.",
+      "prior": "DERIVED:lesson.links → SoundCloud"
+    },
+    {
+      "platform": "mule",
+      "screen": "write",
+      "field": "제목",
+      "type": "string",
+      "required": true,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.title"
+      ],
+      "reason": "개인레슨 게시글 제목",
+      "prior": "lesson.title"
+    },
+    {
+      "platform": "mule",
+      "screen": "write",
+      "field": "본문",
+      "type": "html",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.description",
+        "lesson.options[].description",
+        "lesson.curriculum.stages[]",
+        "lesson.options[].curriculum.stages[]",
+        "lesson.curriculum.sessions[]",
+        "lesson.options[].curriculum.sessions[]"
+      ],
+      "reason": "선택된 옵션·공통 원본을 의미 보존하여 서술/HTML로 구성. 별도 공개할 값만 포함, 생성 내용 사용자 확인.",
+      "prior": "DERIVED:lesson.description + 필요한 공개 정보"
+    },
+    {
+      "platform": "mule",
+      "screen": "write",
+      "field": "약관 동의",
+      "type": "boolean",
+      "required": true,
+      "category": "ACTION_CONTROL",
+      "paths": [],
+      "reason": "약관 동의는 실제 사용자 의사. 자동 고정 true 금지.",
+      "prior": "ACTION_CONTROL:약관 동의; 사용자 의사로만"
+    },
+    {
+      "platform": "mule",
+      "screen": "address_search",
+      "field": "도로명주소·건물명",
+      "type": "string",
+      "required": null,
+      "category": "ACTION_CONTROL",
+      "paths": [
+        "lesson.locations[]",
+        "lesson.options[].locations[]"
+      ],
+      "reason": "실제 수업 주소의 검색 행동.",
+      "prior": "ACTION_CONTROL:주소 검색어(주소/건물명)"
+    },
+    {
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "카테고리",
+      "type": "select",
+      "required": true,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reason": "홍보 게시판 카테고리의 실제 적합한 선택",
+      "prior": "PLATFORM_INPUT:홍보 게시판 카테고리"
+    },
+    {
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "제목",
+      "type": "string",
+      "required": true,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.title"
+      ],
+      "reason": "홍보 게시글 제목",
+      "prior": "lesson.title"
+    },
+    {
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "본문",
+      "type": "html",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.description",
+        "lesson.options[].price",
+        "lesson.minutes_per_session",
+        "lesson.options[].minutes_per_session",
+        "lesson.session_count",
+        "lesson.options[].session_count",
+        "lesson.count_basis",
+        "lesson.options[].count_basis",
+        "lesson.locations[]",
+        "lesson.options[].locations[]"
+      ],
+      "reason": "실제 공개 가능한 레슨 소개와 모든 선택 가격의 기준을 본문으로 표현. 상세 주소 미동의 공개 금지.",
+      "prior": "DERIVED:lesson.description + 명시 공개할 레슨 가격·장소"
+    },
+    {
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "첨부",
+      "type": "file",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.material_refs[]"
+      ],
+      "reason": "자료 역할·순서·실물 규격 확인 후 게시글 첨부 선택. 역할/파일 부족 시 사용자 보완.",
+      "prior": "DERIVED:lesson.material_refs → 첨부"
+    },
+    {
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "설문조사",
+      "type": "boolean",
+      "required": false,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reason": "설문조사 사용; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "prior": "PLATFORM_INPUT:설문조사 사용"
+    },
+    {
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "경고문구",
+      "type": "boolean",
+      "required": false,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reason": "경고문구 사용; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "prior": "PLATFORM_INPUT:경고문구 사용"
+    },
+    {
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "시리즈",
+      "type": "boolean",
+      "required": false,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reason": "시리즈 사용; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "prior": "PLATFORM_INPUT:시리즈 사용"
+    },
+    {
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "구독자 알림방지",
+      "type": "boolean",
+      "required": false,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reason": "구독자 알림방지; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "prior": "PLATFORM_INPUT:구독자 알림방지"
+    },
+    {
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "검색엔진 노출방지",
+      "type": "boolean",
+      "required": false,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reason": "검색엔진 노출방지; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "prior": "PLATFORM_INPUT:검색엔진 노출방지"
+    },
+    {
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "경고문구 종류",
+      "type": "select",
+      "required": null,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reason": "경고문구 종류; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "prior": "PLATFORM_INPUT:경고문구 종류"
+    },
+    {
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "설문 질문",
+      "type": "string",
+      "required": null,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reason": "설문 질문; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "prior": "PLATFORM_INPUT:설문 질문"
+    },
+    {
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "설문 기간",
+      "type": "number",
+      "required": null,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reason": "설문 기간; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "prior": "PLATFORM_INPUT:설문 기간"
+    },
+    {
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "재투표 허용",
+      "type": "boolean",
+      "required": null,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reason": "재투표 허용; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "prior": "PLATFORM_INPUT:재투표 허용"
+    },
+    {
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "복수 투표",
+      "type": "boolean",
+      "required": null,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reason": "복수 투표; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "prior": "PLATFORM_INPUT:복수 투표"
+    },
+    {
+      "platform": "hiphopplaya",
+      "screen": "write",
+      "field": "시리즈 제목",
+      "type": "string",
+      "required": null,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reason": "시리즈 제목; 해당 플랫폼의 기능 옵션, 공통 레슨 필드 아님.",
+      "prior": "PLATFORM_INPUT:시리즈 제목"
+    },
+    {
+      "platform": "hiphople",
+      "screen": "write",
+      "field": "분류",
+      "type": "select",
+      "required": true,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reason": "레슨 게시판 분류 선택",
+      "prior": "PLATFORM_INPUT:레슨 분류 선택"
+    },
+    {
+      "platform": "hiphople",
+      "screen": "write",
+      "field": "제목",
+      "type": "string",
+      "required": true,
+      "category": "SOURCE",
+      "paths": [
+        "lesson.title"
+      ],
+      "reason": "장터 레슨 제목",
+      "prior": "lesson.title"
+    },
+    {
+      "platform": "hiphople",
+      "screen": "write",
+      "field": "가격",
+      "type": "string",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.options[].price",
+        "lesson.minutes_per_session",
+        "lesson.options[].minutes_per_session",
+        "lesson.session_count",
+        "lesson.options[].session_count",
+        "lesson.count_basis",
+        "lesson.options[].count_basis"
+      ],
+      "reason": "가격 문자열에 원본 기준과 시간/횟수를 보존. 복수 옵션 표현의 실제 서버 수락은 미확인.",
+      "prior": "DERIVED:lesson.packages[].price → 가격 문자열(단위 유지)"
+    },
+    {
+      "platform": "hiphople",
+      "screen": "write",
+      "field": "본문",
+      "type": "html",
+      "required": true,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.description",
+        "lesson.options[].description",
+        "lesson.curriculum.stages[]",
+        "lesson.options[].curriculum.stages[]",
+        "lesson.curriculum.sessions[]",
+        "lesson.options[].curriculum.sessions[]"
+      ],
+      "reason": "선택된 옵션·공통 원본을 의미 보존하여 서술/HTML로 구성. 별도 공개할 값만 포함, 생성 내용 사용자 확인.",
+      "prior": "DERIVED:lesson.description + 명시 공개 정보"
+    },
+    {
+      "platform": "hiphople",
+      "screen": "write",
+      "field": "사진 및 파일 첨부",
+      "type": "file_array",
+      "required": null,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.material_refs[]"
+      ],
+      "reason": "자료 역할·순서·실물 규격 확인 후 게시글 첨부 선택. 역할/파일 부족 시 사용자 보완.",
+      "prior": "DERIVED:lesson.material_refs → 첨부"
+    },
+    {
+      "platform": "hiphople",
+      "screen": "write",
+      "field": "태그",
+      "type": "string",
+      "required": false,
+      "category": "TRANSFORM",
+      "paths": [
+        "lesson.tags[]"
+      ],
+      "reason": "쉼표 구분과 실제 태그 의미 검증",
+      "prior": "DERIVED:lesson.tags → 쉼표 구분"
+    },
+    {
+      "platform": "hiphople",
+      "screen": "write",
+      "field": "엮인글 허용",
+      "type": "boolean",
+      "required": false,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reason": "엮인글 허용 설정",
+      "prior": "PLATFORM_INPUT:엮인글 허용"
+    },
+    {
+      "platform": "hiphople",
+      "screen": "write",
+      "field": "알림",
+      "type": "boolean",
+      "required": false,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reason": "알림 설정",
+      "prior": "PLATFORM_INPUT:알림 설정"
+    },
+    {
+      "platform": "hiphople",
+      "screen": "write",
+      "field": "공개 범위",
+      "type": "select",
+      "required": null,
+      "category": "PLATFORM_INPUT",
+      "paths": [],
+      "reason": "공개 범위 설정",
+      "prior": "PLATFORM_INPUT:공개 범위"
+    }
+  ],
+  "catalog": [
+    {
+      "path": "profile.display_name",
+      "type": "string",
+      "reason": "공개 활동명"
+    },
+    {
+      "path": "profile.headline",
+      "type": "string",
+      "reason": "강사 한 줄 소개와 레슨 제목 구분"
+    },
+    {
+      "path": "profile.introduction",
+      "type": "string",
+      "reason": "강사 상세 소개; 서비스 소개와 동일시 금지"
+    },
+    {
+      "path": "profile.credentials[]",
+      "type": "object",
+      "reason": "학력·경력·교육을 같은 항목으로 연결"
+    },
+    {
+      "path": "profile.credentials[].type",
+      "type": "string",
+      "reason": "종류"
+    },
+    {
+      "path": "profile.credentials[].description",
+      "type": "string",
+      "reason": "실제 이력 설명"
+    },
+    {
+      "path": "profile.credentials[].start_month",
+      "type": "YYYY-MM",
+      "reason": "알려진 시작 연월"
+    },
+    {
+      "path": "profile.credentials[].end_month",
+      "type": "YYYY-MM",
+      "reason": "알려진 종료 연월"
+    },
+    {
+      "path": "profile.credentials[].ongoing",
+      "type": "boolean",
+      "reason": "명시된 진행 중 여부; 종료 미상과 구별"
+    },
+    {
+      "path": "profile.credentials[].material_refs[]",
+      "type": "url+role",
+      "reason": "해당 경력 증빙"
+    },
+    {
+      "path": "profile.links[]",
+      "type": "url+role",
+      "reason": "강사 공개 링크"
+    },
+    {
+      "path": "profile.material_refs[]",
+      "type": "url+role",
+      "reason": "강사 사진 등 자료"
+    },
+    {
+      "path": "lesson.title",
+      "type": "string",
+      "reason": "한 레슨의 공개 제목"
+    },
+    {
+      "path": "lesson.subjects[]",
+      "type": "string",
+      "reason": "실제 레슨 분야"
+    },
+    {
+      "path": "lesson.summary",
+      "type": "string",
+      "reason": "별도 원본 요약"
+    },
+    {
+      "path": "lesson.description",
+      "type": "string",
+      "reason": "공통 레슨 상세 소개"
+    },
+    {
+      "path": "lesson.tags[]",
+      "type": "string",
+      "reason": "검색·홍보 키워드"
+    },
+    {
+      "path": "lesson.faq[]",
+      "type": "object",
+      "reason": "질문과 답변 한 행"
+    },
+    {
+      "path": "lesson.faq[].question",
+      "type": "string",
+      "reason": "질문"
+    },
+    {
+      "path": "lesson.faq[].answer",
+      "type": "string",
+      "reason": "답변"
+    },
+    {
+      "path": "lesson.notice",
+      "type": "string",
+      "reason": "공통 수강 안내"
+    },
+    {
+      "path": "lesson.links[]",
+      "type": "url+role",
+      "reason": "레슨 공개 링크"
+    },
+    {
+      "path": "lesson.material_refs[]",
+      "type": "url+role",
+      "reason": "레슨 자료"
+    },
+    {
+      "path": "lesson.options[]",
+      "type": "object",
+      "reason": "선택 가능한 실제 판매 조건"
+    },
+    {
+      "path": "lesson.options[].name",
+      "type": "string",
+      "reason": "사용자 제공 선택지명; 고유키 아님"
+    },
+    {
+      "path": "lesson.options[].description",
+      "type": "string",
+      "reason": "선택지 고유 설명"
+    },
+    {
+      "path": "lesson.options[].price",
+      "type": "object",
+      "reason": "사용자가 정한 가격"
+    },
+    {
+      "path": "lesson.options[].price.amount",
+      "type": "integer",
+      "reason": "원본 금액, 환산 금액 중복 저장하지 않음"
+    },
+    {
+      "path": "lesson.options[].price.basis",
+      "type": "enum",
+      "reason": "SESSION/HOUR/MONTH/PACKAGE; 가격 기준"
+    },
+    {
+      "path": "lesson.options[].price.currency",
+      "type": "enum",
+      "reason": "기존 KRW 유지, 제거는 정책 확정 후"
+    },
+    {
+      "path": "lesson.options[].price.tax_included",
+      "type": "boolean",
+      "reason": "실제 알려진 세금 포함 여부"
+    },
+    {
+      "path": "lesson.purpose",
+      "type": "string",
+      "reason": "수업 목적"
+    },
+    {
+      "path": "lesson.options[].purpose",
+      "type": "string",
+      "reason": "옵션에 따라 달라지는 경우에만: 수업 목적"
+    },
+    {
+      "path": "lesson.level",
+      "type": "string",
+      "reason": "수강 수준"
+    },
+    {
+      "path": "lesson.options[].level",
+      "type": "string",
+      "reason": "옵션에 따라 달라지는 경우에만: 수강 수준"
+    },
+    {
+      "path": "lesson.audience[]",
+      "type": "string",
+      "reason": "수강 대상"
+    },
+    {
+      "path": "lesson.options[].audience[]",
+      "type": "string",
+      "reason": "옵션에 따라 달라지는 경우에만: 수강 대상"
+    },
+    {
+      "path": "lesson.recruitment[]",
+      "type": "string",
+      "reason": "모집 형태, 숫자 인원과 구별"
+    },
+    {
+      "path": "lesson.options[].recruitment[]",
+      "type": "string",
+      "reason": "옵션에 따라 달라지는 경우에만: 모집 형태, 숫자 인원과 구별"
+    },
+    {
+      "path": "lesson.participants",
+      "type": "object",
+      "reason": "실제 인원 범위"
+    },
+    {
+      "path": "lesson.options[].participants",
+      "type": "object",
+      "reason": "옵션에 따라 달라지는 경우에만: 실제 인원 범위"
+    },
+    {
+      "path": "lesson.participants.min",
+      "type": "integer",
+      "reason": "알려진 최소 인원"
+    },
+    {
+      "path": "lesson.options[].participants.min",
+      "type": "integer",
+      "reason": "옵션에 따라 달라지는 경우에만: 알려진 최소 인원"
+    },
+    {
+      "path": "lesson.participants.max",
+      "type": "integer|null",
+      "reason": "알려진 최대 인원; null은 명시적 미정 한도가 아니라 상한을 두지 않았다는 사용자 의사, 누락은 미상"
+    },
+    {
+      "path": "lesson.options[].participants.max",
+      "type": "integer|null",
+      "reason": "옵션에 따라 달라지는 경우에만: 알려진 최대 인원; null은 명시적 미정 한도가 아니라 상한을 두지 않았다는 사용자 의사, 누락은 미상"
+    },
+    {
+      "path": "lesson.delivery[]",
+      "type": "string",
+      "reason": "온라인/강사 장소/수강생 장소/세부 미상 오프라인을 구분 가능한 의미"
+    },
+    {
+      "path": "lesson.options[].delivery[]",
+      "type": "string",
+      "reason": "옵션에 따라 달라지는 경우에만: 온라인/강사 장소/수강생 장소/세부 미상 오프라인을 구분 가능한 의미"
+    },
+    {
+      "path": "lesson.locations[]",
+      "type": "object",
+      "reason": "실제 수업 장소"
+    },
+    {
+      "path": "lesson.options[].locations[]",
+      "type": "object",
+      "reason": "옵션에 따라 달라지는 경우에만: 실제 수업 장소"
+    },
+    {
+      "path": "lesson.locations[].region",
+      "type": "string",
+      "reason": "알려진 지역"
+    },
+    {
+      "path": "lesson.options[].locations[].region",
+      "type": "string",
+      "reason": "옵션에 따라 달라지는 경우에만: 알려진 지역"
+    },
+    {
+      "path": "lesson.locations[].address",
+      "type": "string",
+      "reason": "알려진 주소"
+    },
+    {
+      "path": "lesson.options[].locations[].address",
+      "type": "string",
+      "reason": "옵션에 따라 달라지는 경우에만: 알려진 주소"
+    },
+    {
+      "path": "lesson.locations[].description",
+      "type": "string",
+      "reason": "수업 장소 설명"
+    },
+    {
+      "path": "lesson.options[].locations[].description",
+      "type": "string",
+      "reason": "옵션에 따라 달라지는 경우에만: 수업 장소 설명"
+    },
+    {
+      "path": "lesson.locations[].negotiable",
+      "type": "boolean",
+      "reason": "실제 장소 협의 여부"
+    },
+    {
+      "path": "lesson.options[].locations[].negotiable",
+      "type": "boolean",
+      "reason": "옵션에 따라 달라지는 경우에만: 실제 장소 협의 여부"
+    },
+    {
+      "path": "lesson.locations[].public_scope",
+      "type": "enum",
+      "reason": "NONE/REGION/ADDRESS, 저장된 공개 선호이며 실제 게시 승인 아님"
+    },
+    {
+      "path": "lesson.options[].locations[].public_scope",
+      "type": "enum",
+      "reason": "옵션에 따라 달라지는 경우에만: NONE/REGION/ADDRESS, 저장된 공개 선호이며 실제 게시 승인 아님"
+    },
+    {
+      "path": "lesson.availability[]",
+      "type": "object",
+      "reason": "요일별 가능 시간"
+    },
+    {
+      "path": "lesson.options[].availability[]",
+      "type": "object",
+      "reason": "옵션에 따라 달라지는 경우에만: 요일별 가능 시간"
+    },
+    {
+      "path": "lesson.availability[].day",
+      "type": "enum",
+      "reason": "요일"
+    },
+    {
+      "path": "lesson.options[].availability[].day",
+      "type": "enum",
+      "reason": "옵션에 따라 달라지는 경우에만: 요일"
+    },
+    {
+      "path": "lesson.availability[].times[]",
+      "type": "object",
+      "reason": "시작·종료 같은 행"
+    },
+    {
+      "path": "lesson.options[].availability[].times[]",
+      "type": "object",
+      "reason": "옵션에 따라 달라지는 경우에만: 시작·종료 같은 행"
+    },
+    {
+      "path": "lesson.availability[].times[].start",
+      "type": "time",
+      "reason": "시작 시간"
+    },
+    {
+      "path": "lesson.options[].availability[].times[].start",
+      "type": "time",
+      "reason": "옵션에 따라 달라지는 경우에만: 시작 시간"
+    },
+    {
+      "path": "lesson.availability[].times[].end",
+      "type": "time",
+      "reason": "종료 시간"
+    },
+    {
+      "path": "lesson.options[].availability[].times[].end",
+      "type": "time",
+      "reason": "옵션에 따라 달라지는 경우에만: 종료 시간"
+    },
+    {
+      "path": "lesson.process",
+      "type": "string",
+      "reason": "서비스 제공 과정; 학습 단계와 다름"
+    },
+    {
+      "path": "lesson.options[].process",
+      "type": "string",
+      "reason": "옵션에 따라 달라지는 경우에만: 서비스 제공 과정; 학습 단계와 다름"
+    },
+    {
+      "path": "lesson.preparations[]",
+      "type": "string",
+      "reason": "수강생이 준비할 사항"
+    },
+    {
+      "path": "lesson.options[].preparations[]",
+      "type": "string",
+      "reason": "옵션에 따라 달라지는 경우에만: 수강생이 준비할 사항"
+    },
+    {
+      "path": "lesson.conditions[]",
+      "type": "string",
+      "reason": "실제 수강·판매 조건. 원본 사실 보존; 기계 변환 가능성 미확정"
+    },
+    {
+      "path": "lesson.options[].conditions[]",
+      "type": "string",
+      "reason": "옵션에 따라 달라지는 경우에만: 실제 수강·판매 조건. 원본 사실 보존; 기계 변환 가능성 미확정"
+    },
+    {
+      "path": "lesson.minutes_per_session",
+      "type": "integer",
+      "reason": "회당 분"
+    },
+    {
+      "path": "lesson.options[].minutes_per_session",
+      "type": "integer",
+      "reason": "옵션에 따라 달라지는 경우에만: 회당 분"
+    },
+    {
+      "path": "lesson.session_count",
+      "type": "integer",
+      "reason": "실제 횟수"
+    },
+    {
+      "path": "lesson.options[].session_count",
+      "type": "integer",
+      "reason": "옵션에 따라 달라지는 경우에만: 실제 횟수"
+    },
+    {
+      "path": "lesson.count_basis",
+      "type": "enum",
+      "reason": "TOTAL/MONTH/PACKAGE 기존 값 검토; TOTAL/PACKAGE 동일 의미면 통합"
+    },
+    {
+      "path": "lesson.options[].count_basis",
+      "type": "enum",
+      "reason": "옵션에 따라 달라지는 경우에만: TOTAL/MONTH/PACKAGE 기존 값 검토; TOTAL/PACKAGE 동일 의미면 통합"
+    },
+    {
+      "path": "lesson.curriculum.stages[]",
+      "type": "object",
+      "reason": "학습 단계"
+    },
+    {
+      "path": "lesson.options[].curriculum.stages[]",
+      "type": "object",
+      "reason": "옵션에 따라 달라지는 경우에만: 학습 단계"
+    },
+    {
+      "path": "lesson.curriculum.sessions[]",
+      "type": "object",
+      "reason": "실제 수업 회차(배열 순서)"
+    },
+    {
+      "path": "lesson.options[].curriculum.sessions[]",
+      "type": "object",
+      "reason": "옵션에 따라 달라지는 경우에만: 실제 수업 회차(배열 순서)"
+    },
+    {
+      "path": "lesson.curriculum.stages[].title",
+      "type": "string",
+      "reason": "단계/회차 이름"
+    },
+    {
+      "path": "lesson.options[].curriculum.stages[].title",
+      "type": "string",
+      "reason": "단계/회차 이름"
+    },
+    {
+      "path": "lesson.curriculum.stages[].description",
+      "type": "string",
+      "reason": "해당 내용"
+    },
+    {
+      "path": "lesson.options[].curriculum.stages[].description",
+      "type": "string",
+      "reason": "해당 내용"
+    },
+    {
+      "path": "lesson.curriculum.stages[].links[]",
+      "type": "url+role",
+      "reason": "해당 행의 외부 링크"
+    },
+    {
+      "path": "lesson.options[].curriculum.stages[].links[]",
+      "type": "url+role",
+      "reason": "해당 행의 외부 링크"
+    },
+    {
+      "path": "lesson.curriculum.stages[].material_refs[]",
+      "type": "url+role",
+      "reason": "해당 행의 자료"
+    },
+    {
+      "path": "lesson.options[].curriculum.stages[].material_refs[]",
+      "type": "url+role",
+      "reason": "해당 행의 자료"
+    },
+    {
+      "path": "lesson.curriculum.sessions[].title",
+      "type": "string",
+      "reason": "단계/회차 이름"
+    },
+    {
+      "path": "lesson.options[].curriculum.sessions[].title",
+      "type": "string",
+      "reason": "단계/회차 이름"
+    },
+    {
+      "path": "lesson.curriculum.sessions[].description",
+      "type": "string",
+      "reason": "해당 내용"
+    },
+    {
+      "path": "lesson.options[].curriculum.sessions[].description",
+      "type": "string",
+      "reason": "해당 내용"
+    },
+    {
+      "path": "lesson.curriculum.sessions[].links[]",
+      "type": "url+role",
+      "reason": "해당 행의 외부 링크"
+    },
+    {
+      "path": "lesson.options[].curriculum.sessions[].links[]",
+      "type": "url+role",
+      "reason": "해당 행의 외부 링크"
+    },
+    {
+      "path": "lesson.curriculum.sessions[].material_refs[]",
+      "type": "url+role",
+      "reason": "해당 행의 자료"
+    },
+    {
+      "path": "lesson.options[].curriculum.sessions[].material_refs[]",
+      "type": "url+role",
+      "reason": "해당 행의 자료"
+    }
+  ]
+}
