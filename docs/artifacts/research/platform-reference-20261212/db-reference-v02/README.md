@@ -1,3 +1,5 @@
+> 이전 검토본 V02 — 현재 검토본은 [V03](../db-reference-v03/README.md). V02 JSON은 이전 비교 기준으로 보존한다.
+
 # 플랫폼 DB reference 값 후보 v02 (불필요 정보 제거)
 
 - 상태: R01 검토용 정리본. 7개 JSON 객체 각각이 `platforms.reference JSONB` 값 후보. 실제 DB 적재/DDL/제품 코드/지원 여부/외부 실행 권한 미변경.
