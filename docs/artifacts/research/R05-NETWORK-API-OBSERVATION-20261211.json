@@ -1,0 +1,694 @@
+{
+  "id": "R05-NETWORK-API-OBSERVATION-20261211",
+  "kind": "research",
+  "owner": "R05",
+  "checked_on": "2026-12-11",
+  "title": "7개 플랫폼 레슨 등록 관련 네트워크/API 관측 (읽기 전용)",
+  "기준": "R01 r01/platform-evidence-standard-20261210(8622242): HRESP-20261210-02 추가 자료 '네트워크/API', HRESP-20261211-01·02 관측 자료/관측 사실 구분",
+  "수집 범위": "페이지 진입·화면 전환 때 브라우저가 보낸 요청. 같은 GET을 다시 보내 응답 구조를 확인한 경우 '출처'에 표시. 입력·저장·제출·삭제는 하지 않음",
+  "보안": "쿠키·토큰·사용자 ID·닉네임·작성 내용 값은 기록하지 않음. 경로의 개인 식별값은 {gigId} 등으로 치환",
+  "관측 자료": [
+    {
+      "id": "NW-KM-01",
+      "플랫폼": "크몽",
+      "URL": "https://kmong.com/my-gigs",
+      "일시": "2026-12-11 11:38~11:55 KST",
+      "화면": "내 서비스(목록)",
+      "관측 조건": "로그인된 본인 계정(R05), Chrome; 전문가 계정, 등록 서비스 3건 모두 승인 전(TEMP)",
+      "이전 행동": "주소 직접 이동",
+      "요청": [
+        {
+          "메서드": "GET",
+          "URL": "https://api.kmong.com/gig-app/seller/gig/v1/registration-limit",
+          "상태": 200,
+          "출처": "페이지 요청 + 같은 GET 재요청으로 응답 확인",
+          "응답 구조": {
+            "appliedDailyLimitCount": "number(관측값 5)",
+            "appliedHoldingLimitCount": "number(관측값 100)",
+            "dailySubmittedCount": "number",
+            "holdingCount": "number"
+          }
+        },
+        {
+          "메서드": "GET",
+          "URL": "https://api.kmong.com/gig-app/seller/seller-dashboard/v1/gigs/registration-status-counts",
+          "상태": 200,
+          "출처": "페이지 요청 + 같은 GET 재요청으로 응답 확인",
+          "응답 구조": {
+            "statusCounts": [
+              {
+                "status": "TEMP|WAITING|SELLING|SELLING_HIDDEN|REJECTED|SUSPEND",
+                "count": "number"
+              }
+            ]
+          }
+        },
+        {
+          "메서드": "GET",
+          "URL": "https://api.kmong.com/gig-app/seller-profile/v1/seller-profiles?sellerNickname={닉네임}",
+          "상태": 200,
+          "출처": "브라우저 성능 기록(resource timing)"
+        },
+        {
+          "메서드": "GET",
+          "URL": "https://api.kmong.com/user-app/user/v1/users/penalty",
+          "상태": 200,
+          "출처": "브라우저 성능 기록(resource timing)"
+        },
+        {
+          "메서드": "GET",
+          "URL": "https://kmong.com/api/user/v2/seller/settings",
+          "상태": 200,
+          "출처": "브라우저 성능 기록(resource timing)"
+        },
+        {
+          "메서드": "GET",
+          "URL": "https://api.kmong.com/inbox-app/seller/v1/auto-messages?provider&providerId",
+          "상태": 200,
+          "출처": "브라우저 성능 기록(resource timing)"
+        }
+      ],
+      "비고": "서비스 목록 항목 자체를 받는 별도 API 요청은 관측되지 않음(서버 렌더링 추정, 미확인). 광고·분석·알림 등 업무 무관 요청 생략."
+    },
+    {
+      "id": "NW-KM-02",
+      "플랫폼": "크몽",
+      "URL": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId=15&subCategoryId=1507&thirdCategoryId=150701",
+      "일시": "2026-12-11 11:38~11:55 KST",
+      "화면": "서비스 편집(기존 임시 저장 보컬 레슨)",
+      "관측 조건": "로그인된 본인 계정(R05), Chrome; 대상 서비스 상태 TEMP, 카테고리 취미 레슨>보컬·랩 레슨>보컬 레슨",
+      "이전 행동": "내 서비스 목록에서 첫 번째 편집 링크 클릭. 입력·저장 없음",
+      "요청": [
+        {
+          "메서드": "GET",
+          "URL": "https://api.kmong.com/gig-app/gig-module/v1/gig-modules/form/{gigId}/draft?rootCategoryId&subCategoryId&thirdCategoryId",
+          "상태": 200,
+          "출처": "페이지 요청 + 같은 GET 재요청",
+          "응답 구조": "5개 그룹 × 모듈 배열. 모듈 = {id, type, guidelines[], isOverwritable, validation{isRequired,count{minCount,maxCount},length{minLength,maxLength},price,day}, valueData}. 값은 기록하지 않음"
+        },
+        {
+          "메서드": "GET",
+          "URL": "https://api.kmong.com/gig-app/gig-module/v1/gig-modules/form/{gigId}/status",
+          "상태": 200,
+          "출처": "브라우저 성능 기록(resource timing)",
+          "응답 구조": {
+            "gigId": "number",
+            "status": "string(관측값 TEMP)"
+          }
+        },
+        {
+          "메서드": "GET",
+          "URL": "https://api.kmong.com/gig-app/gig-module/v1/gig-modules/form/{gigId}/authentication",
+          "상태": 200,
+          "출처": "브라우저 성능 기록(resource timing)",
+          "응답 구조": "응답 내용은 인증 관련 값이 포함돼 기록하지 않음"
+        },
+        {
+          "메서드": "GET",
+          "URL": "https://api.kmong.com/gig-app/gig-module/v1/gig-modules/form/categories",
+          "상태": 200,
+          "출처": "브라우저 성능 기록(resource timing)",
+          "응답 구조": {
+            "items": [
+              {
+                "id": "number",
+                "name": "string",
+                "depth": "number",
+                "items": "하위 카테고리 배열"
+              }
+            ]
+          }
+        },
+        {
+          "메서드": "GET",
+          "URL": "https://api.kmong.com/gig-app/gig-module/v1/gig-modules/form/forbidden-keywords?categoryIds&forbiddenKeywordType=GIG_TITLE|GIG_DESCRIPTION|GIG_SEARCH_KEYWORD",
+          "상태": 200,
+          "출처": "브라우저 성능 기록(resource timing)",
+          "응답 구조": {
+            "items": [
+              {
+                "categoryId": "number",
+                "keyword": "string",
+                "type": "string(COMMON 등)",
+                "warningMessage": "string"
+              }
+            ]
+          }
+        },
+        {
+          "메서드": "GET",
+          "URL": "https://api.kmong.com/gig-app/place/v1/places",
+          "상태": 200,
+          "출처": "브라우저 성능 기록(resource timing)",
+          "응답 구조": {
+            "places": [
+              {
+                "rootPlaceId": "number",
+                "placeName": "string",
+                "subPlaces": "배열"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "NW-TL-01",
+      "플랫폼": "탈잉",
+      "URL": "https://studio.taling.me/talent",
+      "일시": "2026-12-11 11:38~11:55 KST",
+      "화면": "탈잉 스튜디오 내 클래스",
+      "관측 조건": "로그인된 본인 계정(R05), Chrome; 튜터 계정, 운영 중 0개·임시 저장 2개(오프라인)",
+      "이전 행동": "주소 직접 이동",
+      "요청": [
+        {
+          "메서드": "GET",
+          "URL": "https://api.taling.me/v1/auth/me",
+          "상태": 200,
+          "출처": "브라우저 성능 기록(resource timing)"
+        },
+        {
+          "메서드": "GET",
+          "URL": "https://api.taling.me/studio/account/info",
+          "상태": 200,
+          "출처": "브라우저 성능 기록(resource timing)"
+        },
+        {
+          "메서드": "GET",
+          "URL": "https://api.taling.me/studio/talent/list?page=1&limit=10&type=&status=opened",
+          "상태": 200,
+          "출처": "브라우저 성능 기록(resource timing)"
+        }
+      ],
+      "비고": "같은 목록 GET을 쿠키만으로 재요청하면 401(code 4000). 앱은 쿠키 외 인증 헤더를 쓰는 것으로 보이며 토큰은 다루지 않음. 응답 본문은 미확보."
+    },
+    {
+      "id": "NW-TL-02",
+      "플랫폼": "탈잉",
+      "URL": "https://studio.taling.me/talent/{talentId}",
+      "일시": "2026-12-11 11:38~11:55 KST",
+      "화면": "클래스 편집(기본 정보·클래스 소개·회차·커리큘럼·인원·수강료·기타 설정 탭)",
+      "관측 조건": "로그인된 본인 계정(R05), Chrome; 대상 클래스는 12/10 임시 저장, 대부분 미입력",
+      "이전 행동": "목록에서 클래스명 클릭 → 4개 탭 차례로 클릭. 입력·저장 없음",
+      "요청": [
+        {
+          "메서드": "GET",
+          "URL": "https://api.taling.me/studio/talent/{talentId}",
+          "상태": 200,
+          "출처": "페이지 안 fetch 응답 관측(값 미기록)",
+          "응답 구조": {
+            "data": {
+              "id": "string",
+              "ownerId": "string",
+              "title": "string",
+              "status": "number(관측값 0)",
+              "mCategory": "number(관측값 1)",
+              "cateMain": "null",
+              "cateSub": "null",
+              "minPerson": "null",
+              "maxPerson": "null",
+              "groupAvailable": "null",
+              "time": "number(관측값 1)",
+              "totalTimes": "number(관측값 1)",
+              "isSoldOut": "number",
+              "level": "null",
+              "isPrivateClass": "boolean",
+              "fileProvideType": "null",
+              "noticeLink": "null",
+              "priceDisplayUnit": "string(관측값 MONTH)",
+              "isSelfRefundable": "boolean",
+              "talentDetail": "null",
+              "talentImage": "null",
+              "talentCurriculum": "배열(0)",
+              "talentPrice": "null",
+              "masterCategoryId": "null",
+              "registeredAtUtc": "string",
+              "modifiedAtUtc": "string"
+            }
+          }
+        },
+        {
+          "메서드": "GET",
+          "URL": "https://api.taling.me/studio/talent/category",
+          "상태": 200,
+          "출처": "페이지 안 fetch 응답 관측",
+          "응답 구조": {
+            "data": [
+              {
+                "id": "number",
+                "name": "string",
+                "cateMain": [
+                  {
+                    "id": "number",
+                    "parentId": "number",
+                    "name": "string",
+                    "cateSub": [
+                      {
+                        "id": "number",
+                        "name": "string",
+                        "category": "..."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "비고": "탭을 옮겨도 추가 API 요청 없음."
+    },
+    {
+      "id": "NW-SG-01",
+      "플랫폼": "숨고",
+      "URL": "https://soomgo.com/profile",
+      "일시": "2026-12-11 11:38~11:55 KST",
+      "화면": "고수 프로필",
+      "관측 조건": "로그인된 본인 계정(R05), Chrome; 고수 계정, 대표 서비스 보컬 레슨 등록됨",
+      "이전 행동": "주소 직접 이동 → '내 소개 편집' 열고 닫기(저장 없음)",
+      "요청": [
+        {
+          "메서드": "GET",
+          "URL": "https://api.soomgo.com/v2/user/{userId}/profile?role",
+          "상태": 200,
+          "출처": "브라우저 성능 기록(resource timing)"
+        },
+        {
+          "메서드": "GET",
+          "URL": "https://api.soomgo.com/v2/user/{userId}/services",
+          "상태": 200,
+          "출처": "브라우저 성능 기록(resource timing)"
+        },
+        {
+          "메서드": "GET",
+          "URL": "https://api.soomgo.com/v2/providers/{userId}/profiles/warnings",
+          "상태": 200,
+          "출처": "브라우저 성능 기록(resource timing)"
+        },
+        {
+          "메서드": "GET",
+          "URL": "https://api.soomgo.com/v2/user/{userId}/force-auth-services",
+          "상태": 200,
+          "출처": "브라우저 성능 기록(resource timing)"
+        },
+        {
+          "메서드": "GET",
+          "URL": "https://api.soomgo.com/v3/providers/me/license-requirements",
+          "상태": 200,
+          "출처": "브라우저 성능 기록(resource timing)"
+        },
+        {
+          "메서드": "GET",
+          "URL": "https://api.soomgo.com/v2/users/my/portfolios?size",
+          "상태": 200,
+          "출처": "브라우저 성능 기록(resource timing)"
+        },
+        {
+          "메서드": "GET",
+          "URL": "https://api.soomgo.com/v1/system/settings",
+          "상태": 200,
+          "출처": "브라우저 성능 기록(resource timing)"
+        }
+      ],
+      "비고": "재요청은 브라우저에서 실패(Failed to fetch). 응답 본문 미확보. '내 소개 편집' 창을 열 때 추가 API 요청 없음."
+    },
+    {
+      "id": "NW-PP-01",
+      "플랫폼": "프람피",
+      "URL": "https://prompie.com/partners/profile/me/{section}/",
+      "일시": "2026-12-11 11:38~11:55 KST",
+      "화면": "전문가 프로필 편집 하위 화면 10개",
+      "관측 조건": "로그인된 본인 계정(R05), Chrome; 기존 전문가 계정(보컬·랩 레슨 등록됨)",
+      "이전 행동": "각 하위 화면 HTML을 GET으로 받아 폼 확인(스크립트 미실행)",
+      "요청": [
+        {
+          "메서드": "GET",
+          "URL": "https://prompie.com/partners/profile/me/{basic|location|description|career|lesson-price|services|service-intro|link-review|faq|portfolio}/",
+          "상태": 200,
+          "출처": "같은 출처 GET"
+        }
+      ],
+      "비고": "XHR 없음. 저장은 각 화면 폼의 POST(같은 URL). location: travel_option·distance, description: text, career: text 외, portfolio: id_image·id_video, link-review: Django formset 관리 필드"
+    },
+    {
+      "id": "NW-PP-02",
+      "플랫폼": "프람피",
+      "URL": "https://prompie.com/partners/profile/me/services/",
+      "일시": "2026-12-11 11:38~11:55 KST",
+      "화면": "제공 레슨 분야",
+      "관측 조건": "로그인된 본인 계정(R05), Chrome",
+      "이전 행동": "페이지 진입 → 카테고리 select를 '음악'으로 변경(저장 없음)",
+      "요청": [
+        {
+          "메서드": "GET",
+          "URL": "https://prompie.com/partners/service/레슨/",
+          "상태": 200,
+          "출처": "페이지 요청 + 같은 GET 재요청. 6개: 외국어 / 스포츠·댄스 / 음악 / 예술·요리 / 실무교육 / 교과목",
+          "응답 구조": [
+            {
+              "name": "string",
+              "code": "string",
+              "type": "category"
+            }
+          ]
+        },
+        {
+          "메서드": "GET",
+          "URL": "https://prompie.com/partners/service/레슨/음악/",
+          "상태": 200,
+          "출처": "select 변경 시 발생한 fetch/XHR 응답 관측. 36개, 보컬 레슨 code=보컬-레슨",
+          "응답 구조": [
+            {
+              "name": "string",
+              "code": "string",
+              "type": "service"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "NW-HP-01",
+      "플랫폼": "힙합플레이야",
+      "URL": "https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise",
+      "일시": "2026-12-11 11:38~11:55 KST",
+      "화면": "홍보 게시판 목록 / 글쓰기 HTML",
+      "관측 조건": "로그인된 본인 계정(R05), Chrome(11:13 사용자 로그인)",
+      "이전 행동": "목록 이동, 글쓰기 HTML GET(스크립트 미실행)",
+      "요청": [
+        {
+          "메서드": "GET",
+          "URL": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+          "상태": 200,
+          "출처": "같은 출처 GET",
+          "응답 구조": "HTML. form fwrite: POST, multipart/form-data, 필드 이름 29개"
+        }
+      ],
+      "비고": "목록 화면 업무 관련 XHR 없음. 글쓰기 HTML 안 스크립트에서 확인한 요청 경로(실행 안 함): POST ./write_update.php(등록), POST /g2/module/ajax/autosave_delete.php, POST /g2/module/ajax/write_call_series.php"
+    },
+    {
+      "id": "NW-LE-01",
+      "플랫폼": "힙합LE",
+      "URL": "https://hiphople.com/market/category/27718911",
+      "일시": "2026-12-11 11:38~11:55 KST",
+      "화면": "거래·장터 레슨 목록 / 쓰기 HTML",
+      "관측 조건": "로그인된 본인 계정(R05), Chrome; 이전 자동 저장본 있음",
+      "이전 행동": "목록 이동, 쓰기 HTML GET(스크립트 미실행)",
+      "요청": [
+        {
+          "메서드": "GET",
+          "URL": "https://hiphople.com/ (쓰기 링크, act=dispBoardWrite)",
+          "상태": 200,
+          "출처": "같은 출처 GET",
+          "응답 구조": "HTML. 폼 POST action=/, mid=market"
+        },
+        {
+          "메서드": "GET",
+          "URL": "https://hiphople.com/files/cache/js_filter_compiled/{hash}.ko.compiled.js",
+          "상태": 200,
+          "출처": "같은 출처 GET",
+          "응답 구조": "입력 검사 스크립트. 등록 act=procBoardInsertDocument"
+        }
+      ],
+      "비고": "목록 화면 업무 관련 XHR 없음. 편집기 스크립트에 자동 저장 요청 editor.procEditorSaveDoc 확인(실행 안 함)."
+    }
+  ],
+  "관측 사실": {
+    "크몽": {
+      "화면": {
+        "서비스 편집": {
+          "URL 패턴": "/my-gigs/edit/{gigId}?rootCategoryId&subCategoryId&thirdCategoryId",
+          "관측 자료": [
+            "NW-KM-02"
+          ],
+          "폼 정의 출처": "서버 응답(GET …/form/{gigId}/draft)의 validation. 화면 안내와 별개로 서버가 내려준 규칙이며, 저장·제출 시 서버가 같은 규칙으로 거부하는지는 미확인",
+          "입력 폼": {
+            "TITLE 제목": {
+              "필수": true,
+              "길이": "10~30"
+            },
+            "CATEGORY 카테고리": {
+              "필수": true,
+              "값": "rootCategoryId·subCategoryId·thirdCategoryId(보컬 레슨=15/1507/150701)"
+            },
+            "DESCRIPTION 서비스 설명": {
+              "필수": true,
+              "길이": "100~20000"
+            },
+            "METADATA 모집 형태": {
+              "필수": true,
+              "선택지": [
+                "개인레슨",
+                "그룹교육",
+                "기업강의"
+              ],
+              "최대 선택": "999(제한 없음 표시)"
+            },
+            "MAIN_GALLERY 메인 이미지": {
+              "필수": true,
+              "개수": "1~4"
+            },
+            "IMAGE_GALLERY 상세 이미지": {
+              "필수": false,
+              "개수": "0~9"
+            },
+            "VIDEO_GALLERY 동영상": {
+              "필수": false,
+              "개수": "0~6",
+              "비고": "기존 조사표에 개별 항목으로 없음. 화면의 접힌 '추가 정보' 영역에 있을 수 있음"
+            },
+            "DESCRIPTION_PROGRESS 서비스 제공 절차": {
+              "필수": true,
+              "길이": "50~20000"
+            },
+            "DESCRIPTION_PREPARATION 의뢰인 준비사항": {
+              "필수": true,
+              "길이": "50~20000"
+            },
+            "GIG_PLACE 지역": {
+              "필수": true,
+              "개수": "최대 5"
+            },
+            "PACKAGE_OPTION_GROUP 가격": {
+              "필수": true,
+              "packageType": "관측값 PACKAGE",
+              "패키지 항목": {
+                "제목": "TEXT, 필수, 1~20",
+                "설명": "TEXT, 필수, 1~60",
+                "금액(VAT 포함)": "PRICE, 필수, 5,000~99,900,000, 1,000 단위",
+                "작업 기간": "DROPDOWN, 필수, 1~90일",
+                "수정 횟수": "DROPDOWN, 필수, 0~15회",
+                "1회당 레슨시간": "DROPDOWN, 필수, 30~540분, 15분 단위",
+                "레슨 횟수": "DROPDOWN, 필수, 1~50회",
+                "준비물 제공 포함": "CHECKBOX, 선택, 1~30세트",
+                "강의실 제공 포함": "CHECKBOX, 선택, 1~30시간"
+              },
+              "추가 옵션": {
+                "빠른 작업": "1~90일",
+                "추가 수정": "0~15회",
+                "레슨 시간 추가": "30~540분, 15분 단위",
+                "레슨 횟수 추가": "1~50회",
+                "준비물 제공 비용 추가": "1~30세트",
+                "강의실 제공 추가": "1~30시간",
+                "맞춤 옵션": "범위 없음"
+              }
+            },
+            "REVISION 수정·재진행 안내": {
+              "필수": true,
+              "길이": "20~20000",
+              "비고": "기존 조사표에 개별 항목으로 없음. 화면의 접힌 '추가 정보' 영역에 있을 수 있음"
+            },
+            "SEARCH_KEYWORD 검색 키워드": {
+              "필수": false,
+              "개수": "0~5",
+              "길이": "키워드당 최대 20"
+            },
+            "FAQ 자주 묻는 질문": {
+              "필수": false,
+              "개수": "최대 50",
+              "길이": "최대 255"
+            },
+            "GIG_INSTRUCTION 작업 전 요청사항": {
+              "필수": false,
+              "길이": "최대 255"
+            },
+            "SUMMARY_RECOMMEND / SUMMARY_ACQUIRE / SUMMARY_READY": {
+              "필수": false,
+              "개수": "각 1~4",
+              "길이": "1~50",
+              "비고": "기존 조사표에 개별 항목으로 없음(요약 3종). 화면의 접힌 '추가 정보' 영역에 있을 수 있음"
+            },
+            "CURRICULUM 커리큘럼": {
+              "필수": false,
+              "개수": "최대 20",
+              "길이": "20~500",
+              "비고": "기존 조사표에 개별 항목으로 없음. 화면의 접힌 '추가 정보' 영역에 있을 수 있음"
+            },
+            "TIMETABLE 시간표": {
+              "필수": false,
+              "비고": "제약 null. 기존 조사표에 개별 항목으로 없음. 화면의 접힌 '추가 정보' 영역에 있을 수 있음"
+            }
+          },
+          "폼 조건": "금지 키워드 목록을 제목·설명·검색 키워드별로 서버에서 받음(GIG_TITLE 17개, GIG_DESCRIPTION 9개, GIG_SEARCH_KEYWORD 6개, 관측 카테고리 기준). 경고 문구 '제한된 키워드입니다.'"
+        },
+        "내 서비스": {
+          "URL 패턴": "/my-gigs",
+          "관측 자료": [
+            "NW-KM-01"
+          ],
+          "관측 결과": "상태 6종 TEMP·WAITING·SELLING·SELLING_HIDDEN·REJECTED·SUSPEND와 개수(관측 시 TEMP 3). 등록 한도 응답: 하루 제출 5건·보유 100건(현재값 각 0)"
+        }
+      },
+      "업무": {
+        "등록": {
+          "관측 결과": "제출 한도(하루 5, 보유 100)와 상태 코드 체계 확인. 제출 요청 자체는 미관측",
+          "완료 조건": "미확인(제출 후 상태가 WAITING이 되는지 미관측)"
+        },
+        "수정": {
+          "관측 결과": "편집 진입 시 draft·status·authentication·금지어·카테고리·지역 요청. 저장 요청 미관측"
+        },
+        "조회": {
+          "관측 결과": "목록 화면에서 상태별 개수 API. 목록 항목 API는 미관측"
+        },
+        "삭제": {
+          "관측 결과": "미조사"
+        }
+      }
+    },
+    "탈잉": {
+      "화면": {
+        "클래스 편집": {
+          "URL 패턴": "studio.taling.me/talent/{talentId}?tab=…",
+          "관측 자료": [
+            "NW-TL-02"
+          ],
+          "관측 결과": "모든 탭이 GET /studio/talent/{id} 한 번의 응답을 사용. 탭 이동 시 추가 요청 없음",
+          "응답 필드(값 미기록)": "title, status, mCategory, cateMain, cateSub, minPerson, maxPerson, groupAvailable, time, totalTimes, level, isPrivateClass, fileProvideType, priceDisplayUnit, isSelfRefundable, talentDetail, talentImage, talentCurriculum[], talentPrice, masterCategoryId",
+          "필드 대응 후보(미확인)": "time=1회당 클래스 시간, totalTimes=총 클래스 횟수, minPerson·maxPerson=그룹 인원, priceDisplayUnit=가격 표시 단위(관측값 MONTH). 입력 화면과의 대응은 저장 요청을 보기 전까지 추정",
+          "카테고리": "GET /studio/talent/category. 보컬 경로 45 취미·문화 > 207 보컬·작곡작사·악기 > 481 보컬·작곡작사·악기"
+        }
+      },
+      "업무": {
+        "조회": {
+          "관측 결과": "목록 GET /studio/talent/list?page&limit&type&status 200(응답 본문 미확보)"
+        },
+        "수정": {
+          "관측 결과": "편집 진입 시 GET 2건. 저장 요청 미관측"
+        },
+        "등록": {
+          "관측 결과": "미관측(클래스 만들기 진입 안 함)"
+        },
+        "삭제": {
+          "관측 결과": "미조사"
+        }
+      }
+    },
+    "숨고": {
+      "화면": {
+        "고수 프로필": {
+          "URL 패턴": "/profile",
+          "관측 자료": [
+            "NW-SG-01"
+          ],
+          "관측 결과": "프로필·서비스·경고·인증 필요 서비스·자격 요건 등 GET 요청. '내 소개 편집' 창은 추가 요청 없이 열림"
+        }
+      },
+      "업무": {
+        "수정": {
+          "관측 결과": "진입 요청만. 저장 요청 미관측, 응답 본문 미확보"
+        },
+        "조회": {
+          "관측 결과": "GET /v2/user/{id}/profile, /services"
+        },
+        "등록": {
+          "관측 결과": "서비스 추가 화면 진입 경로를 이번에 찾지 못함 — 미관측"
+        },
+        "삭제": {
+          "관측 결과": "미조사"
+        }
+      }
+    },
+    "프람피": {
+      "화면": {
+        "제공 레슨 분야": {
+          "URL 패턴": "/partners/profile/me/services/",
+          "관측 자료": [
+            "NW-PP-02"
+          ],
+          "관측 결과": "카테고리 select 변경 시 GET /partners/service/레슨/{카테고리}/로 하위 레슨 목록을 받음. 음악 36개, 보컬 레슨 code '보컬-레슨'",
+          "선택지 원천": "서버 응답(JSON). 화면 체크박스는 이 응답으로 그려짐"
+        },
+        "프로필 하위 화면": {
+          "관측 자료": [
+            "NW-PP-01"
+          ],
+          "관측 결과": "서버 렌더링 + 화면별 POST 폼(같은 URL). 별도 API 없음"
+        }
+      },
+      "업무": {
+        "수정": {
+          "관측 결과": "저장은 각 화면 폼 POST로 추정(폼 method·action 확인). 실제 전송 미관측"
+        },
+        "조회": {
+          "관측 결과": "프로필 HTML GET"
+        },
+        "등록": {
+          "관측 결과": "최초 가입 미관측"
+        },
+        "삭제": {
+          "관측 결과": "미조사"
+        }
+      }
+    },
+    "힙합플레이야": {
+      "업무": {
+        "등록": {
+          "관측 결과": "API 없이 HTML 폼(multipart POST) 방식. 등록 시 write_update.php로 전송되는 구조(스크립트 확인, 미실행)",
+          "완료 조건": "미확인"
+        },
+        "조회": {
+          "관측 결과": "목록 HTML. 업무 관련 XHR 없음"
+        },
+        "수정": {
+          "관측 결과": "미조사"
+        },
+        "삭제": {
+          "관측 결과": "미조사"
+        }
+      }
+    },
+    "힙합LE": {
+      "업무": {
+        "등록": {
+          "관측 결과": "API 없이 Rhymix 폼 POST(act=procBoardInsertDocument). 자동 저장은 editor.procEditorSaveDoc(스크립트 확인, 미실행)",
+          "완료 조건": "미확인"
+        },
+        "조회": {
+          "관측 결과": "목록 HTML. 업무 관련 XHR 없음"
+        },
+        "수정": {
+          "관측 결과": "미조사"
+        },
+        "삭제": {
+          "관측 결과": "미조사"
+        }
+      }
+    },
+    "뮬": {
+      "업무": {
+        "전체": {
+          "관측 결과": "이번 네트워크 조사 제외",
+          "사유": "약관 제20조와 사이트 하단의 '동의 없는 자동 수집 금지'(R05 TASK-063 기록). 브라우저 자동화로 요청을 수집하기 전 R01 판단 필요"
+        }
+      }
+    }
+  },
+  "공백": [
+    "저장·임시저장·제출·삭제 요청(7개 플랫폼 전부): 실제 실행이 필요해 R01 승인 전 미관측",
+    "탈잉·숨고 응답 본문 일부: 쿠키 외 인증 헤더 방식으로 재요청 불가. 토큰은 다루지 않음",
+    "크몽 서비스 목록 항목 API: 별도 요청 미관측(서버 렌더링 추정)",
+    "숨고 서비스 추가 화면: 진입 경로 미확인",
+    "뮬: 약관상 자동 수집 제한으로 제외",
+    "원본 HAR·응답 원문은 개인정보·인증값이 섞여 저장하지 않음. 응답은 구조와 플랫폼 정의값(선택지·범위)만 기록"
+  ]
+}
