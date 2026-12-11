@@ -1,0 +1,470 @@
+{
+  "workflows": {
+    "register": {
+      "target": "홍보 게시글",
+      "start_conditions": [
+        "회원 로그인"
+      ],
+      "paths": [
+        {
+          "result": "published",
+          "coverage": "result_observed",
+          "condition": "R04 등록 관측; 실명 안내 조건은 계정별 미확인",
+          "steps": [
+            {
+              "screen": "board",
+              "action": "글쓰기"
+            },
+            {
+              "screen": "write",
+              "action": "카테고리·제목·본문 입력"
+            },
+            {
+              "screen": "write",
+              "action": "글 등록"
+            },
+            {
+              "screen": "identity_notice",
+              "action": "확인(관측 계정에 한함)"
+            },
+            {
+              "screen": "detail",
+              "action": "게시글 확인"
+            },
+            {
+              "screen": "board",
+              "action": "목록 확인"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "detail",
+              "condition": "요청한 동일 대상의 주소·식별자 및 내용 확인"
+            },
+            {
+              "screen": "board",
+              "condition": "동일 대상의 게시 목록 노출 확인"
+            }
+          ]
+        },
+        {
+          "result": "draft_saved",
+          "coverage": "partial",
+          "condition": "임시 저장 결과 미관측",
+          "steps": [
+            {
+              "screen": "write",
+              "action": "임시저장 도구 표시"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "write",
+              "condition": "같은 임시 저장 내용 복원 및 일치 확인"
+            }
+          ]
+        }
+      ],
+      "branches": [
+        {
+          "when": "비로그인",
+          "then": "로그인 안내"
+        },
+        {
+          "when": "카테고리 미선택·본문 공란",
+          "then": "JS 차단 구조; 실제 결과 미확인"
+        },
+        {
+          "when": "실명 안내 발생",
+          "then": "확인 화면으로 분기; 계정 조건 미확인"
+        }
+      ]
+    },
+    "update": {
+      "target": "기존 홍보 게시글",
+      "start_conditions": [
+        "정확한 본인 글 식별"
+      ],
+      "paths": [
+        {
+          "result": "updated",
+          "coverage": "unobserved",
+          "steps": [],
+          "checks": [
+            {
+              "screen": "detail",
+              "condition": "같은 외부 대상의 요청 변경값을 저장 후 재조회하여 일치 확인"
+            }
+          ]
+        }
+      ],
+      "branches": []
+    },
+    "delete": {
+      "target": "본인 홍보 게시글",
+      "start_conditions": [
+        "정확한 본인 글 식별"
+      ],
+      "paths": [
+        {
+          "result": "deleted",
+          "coverage": "result_observed",
+          "steps": [
+            {
+              "screen": "detail",
+              "action": "삭제"
+            },
+            {
+              "screen": "delete_confirm",
+              "action": "확인"
+            },
+            {
+              "screen": "board",
+              "action": "목록 확인"
+            },
+            {
+              "screen": "detail",
+              "action": "같은 글 주소 재조회"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "detail",
+              "condition": "정확한 대상 주소에서 삭제된 글/대상 없음 확인(로그인 실패·권한 오류·통신 실패와 구별)"
+            },
+            {
+              "screen": "board",
+              "condition": "같은 대상 식별자가 해당 본인 목록에 존재하지 않음 확인"
+            }
+          ]
+        }
+      ],
+      "branches": []
+    },
+    "query": {
+      "target": "홍보 게시글",
+      "start_conditions": [
+        "관측 로그인 조건"
+      ],
+      "paths": [
+        {
+          "result": "queried",
+          "coverage": "result_observed",
+          "steps": [
+            {
+              "screen": "board",
+              "action": "글 보기"
+            },
+            {
+              "screen": "detail",
+              "action": "대상 내용 확인"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "detail",
+              "condition": "요청 대상의 식별자·내용 및 필요한 현재 상태 확인"
+            }
+          ]
+        }
+      ],
+      "branches": []
+    }
+  },
+  "screens": {
+    "board": {
+      "name": "홍보 게시판",
+      "type": "page",
+      "url": "https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise",
+      "fields": null,
+      "actions": [
+        "글쓰기",
+        "글 보기"
+      ],
+      "rules": []
+    },
+    "write": {
+      "name": "글쓰기",
+      "type": "page",
+      "url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+      "fields": [
+        {
+          "name": "카테고리",
+          "type": "select",
+          "required": true,
+          "constraints": {
+            "allowed_values": [
+              "음악홍보",
+              "구인",
+              "홍보"
+            ]
+          },
+          "basis": "observation_report",
+          "condition": "음악홍보·구인·홍보; 초기 미선택",
+          "required_note": "HTML required/JS 검사",
+          "ui_binding": "HTML/JS form name 또는 키 관찰 보고: ca_name"
+        },
+        {
+          "name": "제목",
+          "type": "string",
+          "required": true,
+          "constraints": {},
+          "basis": "observation_report",
+          "condition": "maxlength 미표시; 서버 길이 미확인",
+          "required_note": "HTML required",
+          "ui_binding": "HTML/JS form name 또는 키 관찰 보고: wr_subject"
+        },
+        {
+          "name": "본문",
+          "type": "html",
+          "required": true,
+          "constraints": {},
+          "basis": "observation_report",
+          "condition": "TinyMCE; 길이 미확인",
+          "required_note": "JS 공란 검사",
+          "ui_binding": "HTML/JS form name 또는 키 관찰 보고: wr_content"
+        },
+        {
+          "name": "첨부",
+          "type": "file",
+          "required": null,
+          "constraints": {
+            "configured_max_items": 200,
+            "configured_max_size": {
+              "value": 300,
+              "unit": "MB",
+              "scope": "unknown"
+            }
+          },
+          "basis": "observation_report",
+          "condition": "HTML 설정값 200개/300MB; 실제 수락 미확인"
+        },
+        {
+          "name": "설문조사",
+          "type": "boolean",
+          "required": false,
+          "constraints": {
+            "default": false
+          },
+          "basis": "observation_report",
+          "condition": "기본 미선택",
+          "ui_binding": "HTML/JS form name 또는 키 관찰 보고: do_poll"
+        },
+        {
+          "name": "경고문구",
+          "type": "boolean",
+          "required": false,
+          "constraints": {
+            "default": false
+          },
+          "basis": "observation_report",
+          "condition": "기본 미선택",
+          "ui_binding": "HTML/JS form name 또는 키 관찰 보고: warning_checkbox"
+        },
+        {
+          "name": "시리즈",
+          "type": "boolean",
+          "required": false,
+          "constraints": {
+            "default": false
+          },
+          "basis": "observation_report",
+          "condition": "기본 미선택",
+          "ui_binding": "HTML/JS form name 또는 키 관찰 보고: series_open"
+        },
+        {
+          "name": "구독자 알림방지",
+          "type": "boolean",
+          "required": false,
+          "constraints": {
+            "default": false
+          },
+          "basis": "observation_report",
+          "condition": "기본 미선택",
+          "ui_binding": "HTML/JS form name 또는 키 관찰 보고: no_push"
+        },
+        {
+          "name": "검색엔진 노출방지",
+          "type": "boolean",
+          "required": false,
+          "constraints": {
+            "default": false
+          },
+          "basis": "observation_report",
+          "condition": "기본 미선택",
+          "ui_binding": "HTML/JS form name 또는 키 관찰 보고: member_only"
+        },
+        {
+          "name": "경고문구 종류",
+          "type": "select",
+          "required": null,
+          "constraints": {
+            "allowed_values": [
+              "스포일러",
+              "혐오자료",
+              "후방 주의"
+            ]
+          },
+          "basis": "observation_report",
+          "condition": "스포일러·혐오자료·후방 주의",
+          "required_note": "조건부 미확인",
+          "ui_binding": "HTML/JS form name 또는 키 관찰 보고: wr_8"
+        },
+        {
+          "name": "설문 질문",
+          "type": "string",
+          "required": null,
+          "constraints": {},
+          "basis": "observation_report",
+          "condition": "설문 활성 시",
+          "required_note": "조건부 미확인",
+          "ui_binding": "HTML/JS form name 또는 키 관찰 보고: wr_9"
+        },
+        {
+          "name": "설문 기간",
+          "type": "number",
+          "required": null,
+          "constraints": {
+            "default": 15,
+            "max_length": 2,
+            "max": 30,
+            "unit": "day"
+          },
+          "basis": "observation_report",
+          "condition": "기본 15, maxlength 2, 최대 30일 안내",
+          "required_note": "조건부 미확인",
+          "ui_binding": "HTML/JS form name 또는 키 관찰 보고: PollTime"
+        },
+        {
+          "name": "재투표 허용",
+          "type": "boolean",
+          "required": null,
+          "constraints": {},
+          "basis": "observation_report",
+          "condition": "설문 활성 시",
+          "required_note": "조건부 미확인",
+          "ui_binding": "HTML/JS form name 또는 키 관찰 보고: allowRePoll"
+        },
+        {
+          "name": "복수 투표",
+          "type": "boolean",
+          "required": null,
+          "constraints": {},
+          "basis": "observation_report",
+          "condition": "설문 활성 시",
+          "required_note": "조건부 미확인",
+          "ui_binding": "HTML/JS form name 또는 키 관찰 보고: multiPoll"
+        },
+        {
+          "name": "시리즈 제목",
+          "type": "string",
+          "required": null,
+          "constraints": {},
+          "basis": "observation_report",
+          "condition": "시리즈 활성 시",
+          "required_note": "조건부 미확인",
+          "ui_binding": "HTML/JS form name 또는 키 관찰 보고: wr_trackback"
+        }
+      ],
+      "actions": [
+        "임시저장",
+        "글 등록",
+        "현재 내용 임시저장",
+        "연습장 글 가져오기",
+        "스크랩함 보기"
+      ],
+      "rules": [
+        {
+          "when": {
+            "field": "설문조사",
+            "equals": true
+          },
+          "then": {
+            "show": [
+              "설문 질문",
+              "설문 기간",
+              "재투표 허용",
+              "복수 투표"
+            ]
+          },
+          "basis": "js_report"
+        },
+        {
+          "when": {
+            "field": "경고문구",
+            "equals": true
+          },
+          "then": {
+            "show": [
+              "경고문구 종류"
+            ]
+          },
+          "basis": "js_report"
+        },
+        {
+          "when": {
+            "field": "시리즈",
+            "equals": true
+          },
+          "then": {
+            "show": [
+              "시리즈 제목"
+            ]
+          },
+          "basis": "js_report"
+        }
+      ],
+      "conditions": [
+        "카테고리 미선택·본문 공란은 JS 차단 구조 관찰, 실제 서버 거부 미확인.",
+        "구독자 알림방지 및 검색엔진 노출방지 옵션의 실제 효과 미확인.",
+        "가격 별도 필드 없음(홍보 폼 관측 범위)."
+      ]
+    },
+    "login_notice": {
+      "name": "로그인 안내",
+      "type": "unknown",
+      "url": null,
+      "fields": [],
+      "actions": [],
+      "rules": [],
+      "url_note": "정확 URL 미확인",
+      "available_when": "비로그인 글쓰기 요청"
+    },
+    "identity_notice": {
+      "name": "실명 정보 안내",
+      "type": "dialog",
+      "url": null,
+      "fields": [],
+      "actions": [
+        "확인"
+      ],
+      "rules": [],
+      "parent": "write",
+      "available_when": "R04 관측 계정에서 발생, 전체 조건 미확인"
+    },
+    "detail": {
+      "name": "글 보기",
+      "type": "page",
+      "url": "https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise&wr_id={id}",
+      "fields": [],
+      "actions": [
+        "삭제"
+      ],
+      "rules": [],
+      "url_note": "https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise&wr_id={id} (관측 키 패턴)"
+    },
+    "delete_confirm": {
+      "name": "삭제 확인",
+      "type": "popup",
+      "url": null,
+      "fields": [],
+      "actions": [
+        "확인",
+        "취소"
+      ],
+      "rules": [],
+      "parent": "detail",
+      "notice": "삭제한 글은 다시 복구할 수 없음"
+    }
+  }
+}

@@ -1,0 +1,1465 @@
+{
+  "workflows": {
+    "register": {
+      "target": "신규 서비스",
+      "start_conditions": [
+        "전문가 로그인",
+        "신규 등록 가능 여부 확인"
+      ],
+      "paths": [
+        {
+          "result": "draft_saved",
+          "coverage": "partial",
+          "condition": "신규 서비스의 임시 저장까지 이어지는 연속 관측 없음",
+          "steps": [
+            {
+              "screen": "my_services",
+              "action": "신규 서비스 등록"
+            },
+            {
+              "screen": "create_service",
+              "action": "제목과 3단계 카테고리 입력"
+            },
+            {
+              "screen": "service_editor",
+              "action": "입력 폼 표시"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "my_services",
+              "condition": "신규 동일 서비스 식별자 및 TEMP 확인"
+            },
+            {
+              "screen": "service_editor",
+              "condition": "요청한 입력값 재조회 일치"
+            }
+          ]
+        },
+        {
+          "result": "review_submitted",
+          "coverage": "partial",
+          "condition": "기존 초안 WAITING 보고와 신규 서비스 등록 경로를 구분",
+          "steps": [
+            {
+              "screen": "my_services",
+              "action": "신규 서비스 등록"
+            },
+            {
+              "screen": "create_service",
+              "action": "제목·카테고리 입력"
+            },
+            {
+              "screen": "service_editor",
+              "action": "제출 버튼 표시"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "my_services",
+              "condition": "정확한 신규 대상의 WAITING 상태 확인"
+            }
+          ]
+        },
+        {
+          "result": "published",
+          "coverage": "unobserved",
+          "condition": "공개 페이지 미관측",
+          "steps": [],
+          "checks": [
+            {
+              "screen": "my_services",
+              "condition": "정확한 대상 SELLING 확인"
+            },
+            {
+              "screen": null,
+              "condition": "공개된 동일 서비스 URL 및 내용 확인"
+            }
+          ]
+        }
+      ],
+      "branches": [
+        {
+          "when": "기존 초안의 카테고리 변경 제한",
+          "then": "기존 분류 규격 유지, 신규 분류 필요 시 동일 변경 절차라고 가정하지 않음"
+        },
+        {
+          "when": "제출 취소",
+          "then": "WAITING→TEMP 보고; 삭제 아님, 제출 횟수 복원되지 않은 사례"
+        }
+      ]
+    },
+    "update": {
+      "target": "기존 TEMP 서비스",
+      "start_conditions": [
+        "로그인",
+        "정확한 본인 초안 식별"
+      ],
+      "paths": [
+        {
+          "result": "draft_updated",
+          "coverage": "result_observed",
+          "condition": "기존 랩 레슨 TEMP 관측 범위",
+          "steps": [
+            {
+              "screen": "my_services",
+              "action": "해당 초안 편집"
+            },
+            {
+              "screen": "service_editor",
+              "action": "상세·가격·판매 핵심·추가 정보 편집"
+            },
+            {
+              "screen": "service_editor",
+              "action": "임시 저장하기"
+            },
+            {
+              "screen": "my_services",
+              "action": "대상 재선택"
+            },
+            {
+              "screen": "service_editor",
+              "action": "입력값 재조회"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "service_editor",
+              "condition": "같은 외부 대상의 요청 변경값을 저장 후 재조회하여 일치 확인"
+            }
+          ]
+        },
+        {
+          "result": "published_updated",
+          "coverage": "unobserved",
+          "condition": "판매 중 수정 미관측",
+          "steps": [],
+          "checks": [
+            {
+              "screen": null,
+              "condition": "판매 중인 동일 서비스의 변경값 및 재심사 상태 확인"
+            }
+          ]
+        }
+      ],
+      "branches": []
+    },
+    "delete": {
+      "target": "서비스",
+      "start_conditions": [
+        "정확한 대상과 권한 확인"
+      ],
+      "paths": [
+        {
+          "result": "deleted",
+          "coverage": "unobserved",
+          "steps": [],
+          "checks": [
+            {
+              "screen": "my_services",
+              "condition": "정확한 서비스 삭제 후 재조회 부재 확인(숨김·제출 취소 제외)"
+            }
+          ]
+        }
+      ],
+      "branches": []
+    },
+    "query": {
+      "target": "본인 서비스",
+      "start_conditions": [
+        "전문가 로그인"
+      ],
+      "paths": [
+        {
+          "result": "queried",
+          "coverage": "result_observed",
+          "steps": [
+            {
+              "screen": "my_services",
+              "action": "대상·상태 확인"
+            },
+            {
+              "screen": "my_services",
+              "action": "편집 링크 선택"
+            },
+            {
+              "screen": "service_editor",
+              "action": "내용 확인"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "my_services",
+              "condition": "요청 대상의 식별자·내용 및 필요한 현재 상태 확인"
+            },
+            {
+              "screen": "service_editor",
+              "condition": "요청 대상의 식별자·내용 및 필요한 현재 상태 확인"
+            }
+          ]
+        }
+      ],
+      "branches": []
+    }
+  },
+  "screens": {
+    "expert_auth": {
+      "name": "전문가 인증",
+      "type": "page",
+      "url": null,
+      "fields": null,
+      "actions": [],
+      "rules": [],
+      "unknown": "전체 인증 입력 및 등록 전제 조건"
+    },
+    "profile": {
+      "name": "프로필 관리",
+      "type": "page",
+      "url": null,
+      "fields": [
+        {
+          "name": "활동 지역",
+          "type": "select",
+          "required": null,
+          "constraints": {},
+          "basis": "observation_report",
+          "condition": "전체 옵션 미확인"
+        },
+        {
+          "name": "총 경력",
+          "type": "select",
+          "required": null,
+          "constraints": {},
+          "basis": "observation_report",
+          "condition": "기간 조건 미확인"
+        },
+        {
+          "name": "학력",
+          "type": "list",
+          "required": null,
+          "constraints": {},
+          "basis": "observation_report",
+          "condition": "하위 폼 미확인"
+        },
+        {
+          "name": "소개",
+          "type": "string",
+          "required": null,
+          "constraints": {},
+          "basis": "observation_report",
+          "condition": "길이 미확인"
+        },
+        {
+          "name": "상세 경력",
+          "type": "list",
+          "required": null,
+          "constraints": {},
+          "basis": "observation_report",
+          "condition": "하위 폼 미확인"
+        }
+      ],
+      "actions": [],
+      "rules": []
+    },
+    "my_services": {
+      "name": "내 서비스",
+      "type": "page",
+      "url": "https://kmong.com/my-gigs",
+      "fields": null,
+      "actions": [
+        "신규 서비스 등록",
+        "편집 링크",
+        "상태 탭",
+        "제출 취소"
+      ],
+      "rules": [],
+      "output_fields": [
+        "서비스 식별자",
+        "상태",
+        "임시 저장 시각",
+        "상태별 건수"
+      ],
+      "status_values": [
+        "TEMP",
+        "WAITING",
+        "SELLING",
+        "SELLING_HIDDEN",
+        "REJECTED",
+        "SUSPEND"
+      ],
+      "conditions": [
+        "관측 계정의 등록 제한 조회 응답: 하루 제출 5건, 보유 100건. 현재 계정 제한은 조회하여 확인; 고정 제한으로 적용하지 않음."
+      ]
+    },
+    "create_service": {
+      "name": "신규 등록",
+      "type": "page",
+      "url": null,
+      "fields": [
+        {
+          "name": "제목",
+          "type": "string",
+          "required": true,
+          "constraints": {
+            "min_length": 10,
+            "max_length": 30
+          },
+          "basis": "observation_report",
+          "condition": "10~30자; 허용 특수문자 안내",
+          "required_note": "필수 표시"
+        },
+        {
+          "name": "카테고리 1차",
+          "type": "select",
+          "required": true,
+          "constraints": {
+            "observed_options": [
+              {
+                "label": "취미 레슨",
+                "value": 15
+              }
+            ]
+          },
+          "basis": "observation_report",
+          "condition": "취미 레슨 관측 code 15; 최상위 18개 보고, 전체 선택지 미확인"
+        },
+        {
+          "name": "카테고리 2차",
+          "type": "select",
+          "required": true,
+          "constraints": {
+            "observed_options": [
+              {
+                "label": "보컬·랩 레슨",
+                "value": 1507
+              }
+            ]
+          },
+          "basis": "observation_report",
+          "condition": "보컬·랩 레슨 관측 code 1507"
+        },
+        {
+          "name": "카테고리 3차",
+          "type": "select",
+          "required": true,
+          "constraints": {
+            "observed_options": [
+              {
+                "label": "보컬 레슨",
+                "value": 150701
+              },
+              {
+                "label": "랩 레슨",
+                "value": 150702
+              }
+            ]
+          },
+          "basis": "observation_report",
+          "condition": "보컬 150701(R05), 랩 150702(R04 기존 초안); 신규 랩 경로와 타 분류 규격 미확인"
+        }
+      ],
+      "actions": [
+        "제목·카테고리 입력"
+      ],
+      "rules": [
+        {
+          "when": {
+            "field": "카테고리 1차",
+            "changed": true
+          },
+          "then": {
+            "reload_options": [
+              "카테고리 2차",
+              "카테고리 3차"
+            ]
+          },
+          "basis": "screen"
+        },
+        {
+          "when": {
+            "field": "카테고리 2차",
+            "changed": true
+          },
+          "then": {
+            "reload_options": [
+              "카테고리 3차"
+            ]
+          },
+          "basis": "screen"
+        }
+      ],
+      "conditions": [
+        "상위 분류에 따라 다음 목록 표시"
+      ],
+      "unknown": "신규 생성 시점·URL·저장 요청"
+    },
+    "service_editor": {
+      "name": "서비스 편집",
+      "type": "page",
+      "url": "https://kmong.com/my-gigs/edit/{gigId}?rootCategoryId={rootCategoryId}&subCategoryId={subCategoryId}&thirdCategoryId={thirdCategoryId}",
+      "fields": null,
+      "actions": [
+        "임시 저장하기",
+        "제출하기",
+        "구역별 이동(상세 정보·가격 정보·판매 핵심 정보·추가 정보)"
+      ],
+      "rules": [],
+      "conditions": [
+        "기존 초안 카테고리 변경 제한 관측(isOverwritable:false). 제목 변경 및 임시 저장 시 전체 20개 모듈 스냅샷 PUT 보고.",
+        "금지 키워드는 제목·설명·검색 키워드별 서버 응답으로 확인; 관측 개수를 고정 규격으로 사용하지 않음."
+      ]
+    },
+    "title_editor": {
+      "name": "제목 편집",
+      "type": "popup",
+      "url": null,
+      "fields": [
+        {
+          "name": "제목",
+          "type": "string",
+          "required": true,
+          "constraints": {
+            "min_length": 10,
+            "max_length": 30,
+            "observed_special_characters": [
+              ":",
+              "+",
+              "-",
+              "#",
+              "/",
+              ".",
+              "(",
+              ")"
+            ]
+          },
+          "basis": "provider_metadata",
+          "condition": "10~30자; 화면/JS 허용 특수문자 : + - # / . ( ); 금칙어 목록 별도 응답",
+          "data_binding": {
+            "path": "TITLE.title",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        }
+      ],
+      "actions": [
+        "변경하기"
+      ],
+      "rules": [],
+      "parent": "service_editor"
+    },
+    "details": {
+      "name": "상세 정보",
+      "type": "section",
+      "url": null,
+      "fields": [
+        {
+          "name": "서비스 설명",
+          "type": "html",
+          "required": true,
+          "constraints": {
+            "min_length": 100,
+            "max_length": 20000
+          },
+          "basis": "provider_metadata",
+          "condition": "100~20,000자; 화면은 태그 제외 문자수 계산 보고",
+          "data_binding": {
+            "path": "DESCRIPTION.description",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "모집 형태",
+          "type": "select",
+          "required": true,
+          "constraints": {
+            "observed_values": [
+              "개인레슨",
+              "그룹교육",
+              "기업강의"
+            ]
+          },
+          "basis": "provider_metadata",
+          "condition": "개인레슨·그룹교육·기업강의; 서버 메타 복수 제한 없음, R05 화면 단일 선택 기록과 차이",
+          "data_binding": {
+            "path": "METADATA.gigMetaGroups[].gigMetaGroupItems[]",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "메인 이미지",
+          "type": "file_array",
+          "required": true,
+          "constraints": {
+            "min_items": 1,
+            "max_items": 4,
+            "extensions": [
+              "png",
+              "jpg"
+            ],
+            "resolution_guidance": {
+              "width": 652,
+              "height": 488,
+              "unit": "px"
+            }
+          },
+          "basis": "screen_and_report",
+          "condition": "1~4장; 화면 안내 652×488px, PNG/JPG. 실제 허용 규격 및 서버 집행 미확인",
+          "data_binding": {
+            "path": "MAIN_GALLERY.items[]",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "상세 이미지",
+          "type": "file_array",
+          "required": false,
+          "constraints": {
+            "min_items": 0,
+            "max_items": 9,
+            "extensions": [
+              "png",
+              "jpg",
+              "gif"
+            ],
+            "width_px": {
+              "min": 652,
+              "max": 2000
+            },
+            "height_px": {
+              "max": 3000
+            }
+          },
+          "basis": "screen_and_report",
+          "condition": "0~9장; 화면 안내 가로 652~2000px, 세로 3000px 이하, PNG/JPG/GIF",
+          "data_binding": {
+            "path": "IMAGE_GALLERY.items[]",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "동영상",
+          "type": "file_array",
+          "required": false,
+          "constraints": {
+            "min_items": 0,
+            "max_items": 6,
+            "extensions": [
+              "mp4"
+            ],
+            "total_size": {
+              "max": 500,
+              "unit": "MB"
+            }
+          },
+          "basis": "screen_and_report",
+          "condition": "0~6개; 화면 안내 MP4, 합계 500MB 이하. 실제 업로드 집행 미확인",
+          "data_binding": {
+            "path": "VIDEO_GALLERY.items[]",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "서비스 제공 절차",
+          "type": "html",
+          "required": true,
+          "constraints": {
+            "min_length": 50,
+            "max_length": 20000
+          },
+          "basis": "provider_metadata",
+          "condition": "50~20,000자",
+          "data_binding": {
+            "path": "DESCRIPTION_PROGRESS.description",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "의뢰인 준비사항",
+          "type": "html",
+          "required": true,
+          "constraints": {
+            "min_length": 50,
+            "max_length": 20000
+          },
+          "basis": "provider_metadata",
+          "condition": "50~20,000자",
+          "data_binding": {
+            "path": "DESCRIPTION_PREPARATION.description",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "진행 방식",
+          "type": "select",
+          "required": true,
+          "constraints": {
+            "allowed_values": [
+              "온라인",
+              "오프라인"
+            ]
+          },
+          "basis": "provider_metadata",
+          "condition": "온라인/오프라인",
+          "required_note": "필수 표시",
+          "data_binding": {
+            "path": "GIG_PLACE.places[].isOnline",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "협의 가능",
+          "type": "select",
+          "required": null,
+          "constraints": {},
+          "basis": "provider_metadata",
+          "condition": "상세 위치 필수 조건에 영향",
+          "data_binding": {
+            "path": "GIG_PLACE.places[].isMutualAgreement",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "지역",
+          "type": "select",
+          "required": null,
+          "constraints": {
+            "max_locations": 5
+          },
+          "basis": "provider_metadata",
+          "condition": "최대 5개 장소",
+          "required_note": "오프라인 필수 표시",
+          "data_binding": {
+            "path": "GIG_PLACE.places[].rootPlaceId",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "상세 지역",
+          "type": "select",
+          "required": null,
+          "constraints": {},
+          "basis": "provider_metadata",
+          "condition": "상위 지역 종속",
+          "required_note": "오프라인 필수 표시",
+          "data_binding": {
+            "path": "GIG_PLACE.places[].subPlaceId",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "상세 주소",
+          "type": "string",
+          "required": null,
+          "constraints": {},
+          "basis": "provider_metadata",
+          "condition": "오프라인+협의 불가일 때 필수(JS 보고)",
+          "required_note": "조건부",
+          "data_binding": {
+            "path": "GIG_PLACE.places[].location",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "온라인 미팅 장소",
+          "type": "string",
+          "required": null,
+          "constraints": {},
+          "basis": "provider_metadata",
+          "condition": "온라인 선택 시 표시"
+        }
+      ],
+      "actions": [],
+      "rules": [
+        {
+          "when": {
+            "field": "진행 방식",
+            "equals": "오프라인"
+          },
+          "then": {
+            "show": [
+              "지역",
+              "상세 지역",
+              "상세 주소"
+            ],
+            "require": [
+              "지역",
+              "상세 지역"
+            ]
+          },
+          "basis": "screen"
+        },
+        {
+          "when": {
+            "field": "진행 방식",
+            "equals": "온라인"
+          },
+          "then": {
+            "show": [
+              "온라인 미팅 장소"
+            ],
+            "hide": [
+              "지역",
+              "상세 지역",
+              "상세 주소"
+            ]
+          },
+          "basis": "screen"
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "field": "진행 방식",
+                "equals": "오프라인"
+              },
+              {
+                "field": "협의 가능",
+                "equals": false
+              }
+            ]
+          },
+          "then": {
+            "require": [
+              "상세 주소"
+            ]
+          },
+          "basis": "js_report"
+        }
+      ],
+      "parent": "service_editor",
+      "conditions": [
+        "온라인/오프라인에 따라 입력 구성 변경",
+        "상세 위치 조건은 화면/JS, 서버 집행 미확인"
+      ]
+    },
+    "pricing": {
+      "name": "가격 정보",
+      "type": "section",
+      "url": null,
+      "fields": [
+        {
+          "name": "패키지 설정",
+          "type": "boolean",
+          "required": null,
+          "constraints": {
+            "observed_options": [
+              {
+                "label": "켜짐",
+                "value": "PACKAGE"
+              },
+              {
+                "label": "꺼짐",
+                "value": "SINGLE"
+              }
+            ]
+          },
+          "basis": "provider_metadata",
+          "condition": "PACKAGE 3등급/SINGLE 1등급(JS 보고)",
+          "data_binding": {
+            "path": "PACKAGE_OPTION_GROUP.packageType",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "패키지 제목",
+          "type": "string",
+          "required": true,
+          "constraints": {
+            "min_length": 1,
+            "max_length": 20
+          },
+          "basis": "provider_metadata",
+          "condition": "1~20자",
+          "data_binding": {
+            "path": "PACKAGE_OPTION_GROUP.packages[]",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "패키지 설명",
+          "type": "string",
+          "required": true,
+          "constraints": {
+            "min_length": 1,
+            "max_length": 60
+          },
+          "basis": "provider_metadata",
+          "condition": "1~60자",
+          "data_binding": {
+            "path": "PACKAGE_OPTION_GROUP.packages[]",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "금액(VAT 포함)",
+          "type": "number",
+          "required": true,
+          "constraints": {
+            "min": 5000,
+            "max": 99900000,
+            "unit": "KRW",
+            "step": 1000
+          },
+          "basis": "provider_metadata",
+          "condition": "5,000~99,900,000원, 1,000원 단위",
+          "data_binding": {
+            "path": "PACKAGE_OPTION_GROUP.packages[]",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "작업 기간",
+          "type": "select",
+          "required": true,
+          "constraints": {
+            "min": 1,
+            "max": 90,
+            "unit": "day"
+          },
+          "basis": "provider_metadata",
+          "condition": "1~90일",
+          "data_binding": {
+            "path": "PACKAGE_OPTION_GROUP.packages[]",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "수정 횟수",
+          "type": "select",
+          "required": true,
+          "constraints": {
+            "min": 0,
+            "max": 15,
+            "unit": "count"
+          },
+          "basis": "provider_metadata",
+          "condition": "0~15회",
+          "data_binding": {
+            "path": "PACKAGE_OPTION_GROUP.packages[]",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "1회당 레슨시간",
+          "type": "select",
+          "required": true,
+          "constraints": {
+            "min": 30,
+            "max": 540,
+            "unit": "minute",
+            "step": 15
+          },
+          "basis": "provider_metadata",
+          "condition": "30~540분, 15분 단위",
+          "data_binding": {
+            "path": "PACKAGE_OPTION_GROUP.packages[]",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "레슨 횟수",
+          "type": "select",
+          "required": true,
+          "constraints": {
+            "min": 1,
+            "max": 50,
+            "unit": "count"
+          },
+          "basis": "provider_metadata",
+          "condition": "1~50회",
+          "data_binding": {
+            "path": "PACKAGE_OPTION_GROUP.packages[]",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "준비물 제공 포함",
+          "type": "compound",
+          "required": false,
+          "constraints": {
+            "quantity": {
+              "min": 1,
+              "max": 30,
+              "unit": "set"
+            }
+          },
+          "basis": "provider_metadata",
+          "condition": "1~30세트",
+          "data_binding": {
+            "path": "PACKAGE_OPTION_GROUP.packages[]",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "강의실 제공 포함",
+          "type": "compound",
+          "required": false,
+          "constraints": {
+            "quantity": {
+              "min": 1,
+              "max": 30,
+              "unit": "hour"
+            }
+          },
+          "basis": "provider_metadata",
+          "condition": "1~30시간",
+          "data_binding": {
+            "path": "PACKAGE_OPTION_GROUP.packages[]",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "빠른 작업",
+          "type": "compound",
+          "required": false,
+          "constraints": {
+            "min": 1,
+            "max": 90,
+            "unit": "day"
+          },
+          "basis": "provider_metadata",
+          "condition": "R05 서버 제공 메타 보고: 1~90일; 활성화 후 하위 필드/저장 규칙 미확인",
+          "data_binding": {
+            "path": "PACKAGE_OPTION_GROUP.options[]",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "추가 수정",
+          "type": "compound",
+          "required": false,
+          "constraints": {
+            "min": 0,
+            "max": 15,
+            "unit": "count"
+          },
+          "basis": "provider_metadata",
+          "condition": "R05 서버 제공 메타 보고: 0~15회; 활성화 후 하위 필드/저장 규칙 미확인",
+          "data_binding": {
+            "path": "PACKAGE_OPTION_GROUP.options[]",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "레슨 시간 추가",
+          "type": "compound",
+          "required": false,
+          "constraints": {
+            "min": 30,
+            "max": 540,
+            "unit": "minute",
+            "step": 15
+          },
+          "basis": "provider_metadata",
+          "condition": "R05 서버 제공 메타 보고: 30~540분, 15분 단위; 활성화 후 하위 필드/저장 규칙 미확인",
+          "data_binding": {
+            "path": "PACKAGE_OPTION_GROUP.options[]",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "레슨 횟수 추가",
+          "type": "compound",
+          "required": false,
+          "constraints": {
+            "min": 1,
+            "max": 50,
+            "unit": "count"
+          },
+          "basis": "provider_metadata",
+          "condition": "R05 서버 제공 메타 보고: 1~50회; 활성화 후 하위 필드/저장 규칙 미확인",
+          "data_binding": {
+            "path": "PACKAGE_OPTION_GROUP.options[]",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "준비물 제공 비용 추가",
+          "type": "compound",
+          "required": false,
+          "constraints": {
+            "min": 1,
+            "max": 30,
+            "unit": "set"
+          },
+          "basis": "provider_metadata",
+          "condition": "R05 서버 제공 메타 보고: 1~30세트; 활성화 후 하위 필드/저장 규칙 미확인",
+          "data_binding": {
+            "path": "PACKAGE_OPTION_GROUP.options[]",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "강의실 제공 추가",
+          "type": "compound",
+          "required": false,
+          "constraints": {
+            "min": 1,
+            "max": 30,
+            "unit": "hour"
+          },
+          "basis": "provider_metadata",
+          "condition": "R05 서버 제공 메타 보고: 1~30시간; 활성화 후 하위 필드/저장 규칙 미확인",
+          "data_binding": {
+            "path": "PACKAGE_OPTION_GROUP.options[]",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "맞춤 옵션",
+          "type": "compound",
+          "required": false,
+          "constraints": {},
+          "basis": "provider_metadata",
+          "condition": "R05 서버 제공 메타 보고: 메타 범위 없음; 활성화 후 하위 필드/저장 규칙 미확인",
+          "data_binding": {
+            "path": "PACKAGE_OPTION_GROUP.options[]",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "수정 및 재진행 안내",
+          "type": "string",
+          "required": null,
+          "constraints": {
+            "min_length": 20,
+            "max_length": 20000
+          },
+          "basis": "provider_metadata",
+          "condition": "20~20,000자; 모든 수정 횟수가 0일 때 숨김/null 전송(JS), 서버 수락 미확인",
+          "required_note": "메타 필수/화면 조건부",
+          "data_binding": {
+            "path": "REVISION.revision",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        }
+      ],
+      "actions": [],
+      "rules": [
+        {
+          "when": {
+            "field": "패키지 설정",
+            "equals": true
+          },
+          "then": {
+            "enable_groups": [
+              "STANDARD",
+              "DELUXE",
+              "PREMIUM"
+            ]
+          },
+          "basis": "screen"
+        },
+        {
+          "when": {
+            "field": "패키지 설정",
+            "equals": false
+          },
+          "then": {
+            "enable_groups": [
+              "STANDARD"
+            ],
+            "disable_groups": [
+              "DELUXE",
+              "PREMIUM"
+            ]
+          },
+          "basis": "screen"
+        },
+        {
+          "when": {
+            "all_active_package_values": {
+              "field": "수정 횟수",
+              "equals": 0
+            }
+          },
+          "then": {
+            "hide": [
+              "수정 및 재진행 안내"
+            ]
+          },
+          "basis": "js_report"
+        }
+      ],
+      "parent": "service_editor",
+      "conditions": [
+        "각 등급에 동일 행 반복; 전송 행별 키 미확인",
+        "패키지 OFF 시 DELUXE/PREMIUM 비활성; 이전 값 유지 미확인",
+        "수정 횟수에 따른 REVISION 표시 조건"
+      ],
+      "groups": [
+        {
+          "name": "패키지",
+          "fields": [
+            "패키지 제목",
+            "패키지 설명",
+            "금액(VAT 포함)",
+            "작업 기간",
+            "수정 횟수",
+            "1회당 레슨시간",
+            "레슨 횟수",
+            "준비물 제공 포함",
+            "강의실 제공 포함"
+          ],
+          "keys": [
+            "STANDARD",
+            "DELUXE",
+            "PREMIUM"
+          ],
+          "repeat_by": "패키지 설정"
+        }
+      ]
+    },
+    "submit_confirm": {
+      "name": "제출 확인",
+      "type": "popup",
+      "url": null,
+      "fields": null,
+      "actions": [
+        "제출(확인란 상세 미확인)"
+      ],
+      "rules": [],
+      "parent": "service_editor",
+      "conditions": [
+        "보고상 확인란 2개 및 제출; 세부 라벨·조건 원본 미보존"
+      ],
+      "unknown": "12/09 보고에 확인란 2개; 정확한 필드/원본 미보존"
+    },
+    "cancel_submission": {
+      "name": "제출 취소 확인",
+      "type": "popup",
+      "url": "https://kmong.com/my-gigs",
+      "fields": [],
+      "actions": [
+        "제출 취소하기"
+      ],
+      "rules": [],
+      "unknown": "원본 미보존; 삭제와 별도 결과"
+    },
+    "sales_info": {
+      "name": "판매 핵심 정보",
+      "type": "section",
+      "url": null,
+      "fields": [
+        {
+          "name": "검색 키워드",
+          "type": "string_array",
+          "required": false,
+          "constraints": {
+            "min_items": 0,
+            "max_items": 5,
+            "item": {
+              "max_length": 20
+            }
+          },
+          "basis": "provider_metadata",
+          "condition": "0~5개 각 20자",
+          "data_binding": {
+            "path": "SEARCH_KEYWORD.keywords[]",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "FAQ 질문",
+          "type": "string",
+          "required": false,
+          "constraints": {
+            "max_rows": 50,
+            "max_length": 255
+          },
+          "basis": "provider_metadata",
+          "condition": "최대 50건, 255자",
+          "repeated": true,
+          "data_binding": {
+            "path": "FAQ.faqs[].question",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "FAQ 답변",
+          "type": "string",
+          "required": false,
+          "constraints": {
+            "max_rows": 50,
+            "max_length": 255
+          },
+          "basis": "provider_metadata",
+          "condition": "최대 50건, 255자",
+          "repeated": true,
+          "data_binding": {
+            "path": "FAQ.faqs[].answer",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "요청할 질문",
+          "type": "string",
+          "required": null,
+          "constraints": {
+            "max_length": 255
+          },
+          "basis": "screen_and_request_report",
+          "condition": "255자",
+          "repeated": true,
+          "required_note": "조건부: 요청사항 행을 추가한 경우 화면 필수 표시",
+          "data_binding": {
+            "path": "GIG_INSTRUCTION.gigInstructions[].content",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "요청사항 필수 설정",
+          "type": "boolean",
+          "required": false,
+          "constraints": {},
+          "basis": "provider_metadata",
+          "condition": "실제 클릭 대상 스위치",
+          "meaning": "의뢰인이 이 질문에 답해야 하는지(판매자 입력 필수 여부와 별개)",
+          "data_binding": {
+            "path": "GIG_INSTRUCTION.gigInstructions[].isMandatory",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "답변유형",
+          "type": "select",
+          "required": null,
+          "constraints": {
+            "observed_values": [
+              "서술형"
+            ]
+          },
+          "basis": "provider_metadata",
+          "condition": "서술형 선택 확인, 전체 선택지 미확인",
+          "required_note": "조건부: 요청사항 행을 추가한 경우 화면 필수 표시",
+          "data_binding": {
+            "path": "GIG_INSTRUCTION.gigInstructions[].selectedType",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "요청사항 선택지",
+          "type": "array",
+          "required": null,
+          "constraints": {},
+          "basis": "provider_metadata",
+          "condition": "구체 조건 미확인",
+          "required_note": "조건부 미확인",
+          "data_binding": {
+            "path": "GIG_INSTRUCTION.gigInstructions[].selections",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        }
+      ],
+      "actions": [
+        "추가",
+        "삭제"
+      ],
+      "rules": [
+        {
+          "when": {
+            "row_exists": "작업 전 요청사항"
+          },
+          "then": {
+            "require": [
+              "요청할 질문",
+              "답변유형"
+            ]
+          },
+          "basis": "screen"
+        }
+      ],
+      "parent": "service_editor",
+      "conditions": [
+        "전체 모듈은 선택이나 추가된 요청사항 행의 질문과 답변유형은 화면 필수",
+        "필수로 요청 스위치는 의뢰인 답변 요구 여부"
+      ]
+    },
+    "additional_info": {
+      "name": "추가 정보",
+      "type": "section",
+      "url": null,
+      "fields": [
+        {
+          "name": "대상자",
+          "type": "string_array",
+          "required": false,
+          "constraints": {
+            "max_items": 4,
+            "min_items_when_used": 1,
+            "item": {
+              "min_length": 1,
+              "max_length": 50
+            }
+          },
+          "basis": "provider_metadata",
+          "condition": "선택 모듈; 각각 입력 시 1~4개·1~50자 메타; 빈 상태 0/4 화면 직접 관측",
+          "data_binding": {
+            "path": "SUMMARY_RECOMMEND.items[].value",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "서비스 내용",
+          "type": "string_array",
+          "required": false,
+          "constraints": {
+            "max_items": 4,
+            "min_items_when_used": 1,
+            "item": {
+              "min_length": 1,
+              "max_length": 50
+            }
+          },
+          "basis": "provider_metadata",
+          "condition": "선택 모듈; 각각 입력 시 1~4개·1~50자 메타; 빈 상태 0/4 화면 직접 관측",
+          "data_binding": {
+            "path": "SUMMARY_ACQUIRE.items[].value",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "준비물",
+          "type": "string_array",
+          "required": false,
+          "constraints": {
+            "max_items": 4,
+            "min_items_when_used": 1,
+            "item": {
+              "min_length": 1,
+              "max_length": 50
+            }
+          },
+          "basis": "provider_metadata",
+          "condition": "선택 모듈; 각각 입력 시 1~4개·1~50자 메타; 빈 상태 0/4 화면 직접 관측",
+          "data_binding": {
+            "path": "SUMMARY_READY.items[].value",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "커리큘럼 설명",
+          "type": "string",
+          "required": false,
+          "constraints": {
+            "max_rows": 20,
+            "min_length": 20,
+            "max_length": 500
+          },
+          "basis": "provider_metadata",
+          "condition": "최대 20개, 20~500자",
+          "repeated": true,
+          "data_binding": {
+            "path": "CURRICULUM.curriculums[].description",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "커리큘럼 URL",
+          "type": "string",
+          "required": null,
+          "constraints": {},
+          "basis": "provider_metadata",
+          "condition": "형식/표시 조건 미확인",
+          "repeated": true,
+          "data_binding": {
+            "path": "CURRICULUM.curriculums[].url",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "가능 요일",
+          "type": "select",
+          "required": false,
+          "constraints": {},
+          "basis": "provider_metadata",
+          "condition": "규격 메타 null",
+          "repeated": true,
+          "data_binding": {
+            "path": "TIMETABLE.timetables[].dayOfWeek",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "가능 시작 시간",
+          "type": "time",
+          "required": false,
+          "constraints": {},
+          "basis": "provider_metadata",
+          "condition": "요일별; 허용 범위 미확인",
+          "repeated": true,
+          "data_binding": {
+            "path": "TIMETABLE.timetables[].availableTimes[].startTime",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "가능 종료 시간",
+          "type": "time",
+          "required": false,
+          "constraints": {},
+          "basis": "provider_metadata",
+          "condition": "요일별; 조합 검증 미확인",
+          "repeated": true,
+          "data_binding": {
+            "path": "TIMETABLE.timetables[].availableTimes[].endTime",
+            "basis": "module_path_report",
+            "verified_write": false
+          }
+        }
+      ],
+      "actions": [
+        "추가"
+      ],
+      "rules": [],
+      "parent": "service_editor",
+      "conditions": [
+        "각 선택 모듈을 비워 임시 저장 가능한 보고"
+      ]
+    }
+  }
+}

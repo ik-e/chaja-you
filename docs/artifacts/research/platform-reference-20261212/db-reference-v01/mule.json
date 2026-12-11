@@ -1,0 +1,425 @@
+{
+  "workflows": {
+    "register": {
+      "target": "개인레슨 게시글",
+      "start_conditions": [
+        "회원 로그인"
+      ],
+      "paths": [
+        {
+          "result": "published",
+          "coverage": "result_observed",
+          "condition": "무료 게시",
+          "steps": [
+            {
+              "screen": "board",
+              "action": "글쓰기"
+            },
+            {
+              "screen": "write",
+              "action": "구분 및 내용 입력·약관 동의"
+            },
+            {
+              "screen": "write",
+              "action": "저장"
+            },
+            {
+              "screen": "premium",
+              "action": "유료서비스 이용안함"
+            },
+            {
+              "screen": "detail",
+              "action": "게시글 확인"
+            },
+            {
+              "screen": "board",
+              "action": "목록 확인"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "detail",
+              "condition": "요청한 동일 대상의 주소·식별자 및 내용 확인"
+            },
+            {
+              "screen": "board",
+              "condition": "동일 대상의 게시 목록 노출 확인"
+            }
+          ]
+        },
+        {
+          "result": "premium_published",
+          "coverage": "partial",
+          "condition": "유료 실제 결제 미관측",
+          "steps": [
+            {
+              "screen": "write",
+              "action": "저장"
+            },
+            {
+              "screen": "premium",
+              "action": "유료 상품 표시 확인"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "detail",
+              "condition": "요청한 동일 대상의 주소·식별자 및 내용 확인"
+            },
+            {
+              "screen": "board",
+              "condition": "동일 대상의 게시 목록 노출 확인"
+            },
+            {
+              "screen": "premium",
+              "condition": "요청한 유료 서비스 적용 및 결제 결과 확인"
+            }
+          ]
+        }
+      ],
+      "branches": [
+        {
+          "when": "주소검색",
+          "then": "검색/취소 분기; 검색 결과 적용 미확인"
+        },
+        {
+          "when": "프리미엄 이용",
+          "then": "별도 유료 결과 및 승인 조건 필요"
+        }
+      ]
+    },
+    "update": {
+      "target": "기존 개인레슨 게시글",
+      "start_conditions": [
+        "정확한 본인 글 식별"
+      ],
+      "paths": [
+        {
+          "result": "updated",
+          "coverage": "unobserved",
+          "steps": [],
+          "checks": [
+            {
+              "screen": "detail",
+              "condition": "같은 외부 대상의 요청 변경값을 저장 후 재조회하여 일치 확인"
+            }
+          ]
+        }
+      ],
+      "branches": []
+    },
+    "delete": {
+      "target": "본인 게시글",
+      "start_conditions": [
+        "정확한 본인 글 및 비용 조건 확인"
+      ],
+      "paths": [
+        {
+          "result": "deleted",
+          "coverage": "result_observed",
+          "condition": "글 없음 확인 보고, 포인트 실제 차감 미확인",
+          "steps": [
+            {
+              "screen": "detail",
+              "action": "삭제"
+            },
+            {
+              "screen": "delete_confirm",
+              "action": "포인트 차감 안내 확인 후 확인"
+            },
+            {
+              "screen": "board",
+              "action": "목록 확인"
+            },
+            {
+              "screen": "detail",
+              "action": "같은 주소 재조회"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "detail",
+              "condition": "정확한 대상 주소에서 삭제된 글/대상 없음 확인(로그인 실패·권한 오류·통신 실패와 구별)"
+            },
+            {
+              "screen": "board",
+              "condition": "같은 대상 식별자가 해당 본인 목록에 존재하지 않음 확인"
+            }
+          ]
+        }
+      ],
+      "branches": []
+    },
+    "query": {
+      "target": "개인레슨 게시글",
+      "start_conditions": [
+        "관측 로그인 조건"
+      ],
+      "paths": [
+        {
+          "result": "queried",
+          "coverage": "result_observed",
+          "steps": [
+            {
+              "screen": "board",
+              "action": "글 보기"
+            },
+            {
+              "screen": "detail",
+              "action": "대상 글 확인"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "detail",
+              "condition": "요청 대상의 식별자·내용 및 필요한 현재 상태 확인"
+            }
+          ]
+        }
+      ],
+      "branches": []
+    }
+  },
+  "screens": {
+    "board": {
+      "name": "개인레슨 게시판",
+      "type": "page",
+      "url": "https://www.mule.co.kr/bbs/info/lesson",
+      "fields": null,
+      "actions": [
+        "글쓰기",
+        "글 보기"
+      ],
+      "rules": []
+    },
+    "write": {
+      "name": "개인레슨 글 작성하기",
+      "type": "page",
+      "url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+      "fields": [
+        {
+          "name": "구분",
+          "type": "select",
+          "required": true,
+          "constraints": {
+            "allowed_values": [
+              "기타레슨",
+              "베이스레슨",
+              "드럼레슨",
+              "이론/작편곡",
+              "보컬레슨",
+              "음향/믹싱/미디",
+              "건반/피아노",
+              "교환레슨",
+              "그외"
+            ],
+            "default": ""
+          },
+          "basis": "observation_report",
+          "condition": "기타레슨·베이스레슨·드럼레슨·이론/작편곡·보컬레슨·음향/믹싱/미디·건반/피아노·교환레슨·그외",
+          "required_note": "화면 별표; DOM required 속성 없음",
+          "ui_binding": "DOM id=input-category"
+        },
+        {
+          "name": "지역",
+          "type": "select",
+          "required": false,
+          "constraints": {
+            "allowed_values": [
+              "무관",
+              "서울",
+              "광주",
+              "대구",
+              "대전",
+              "부산",
+              "울산",
+              "인천",
+              "경기",
+              "강원",
+              "경남",
+              "경북",
+              "전남",
+              "전북",
+              "충남",
+              "충북",
+              "제주"
+            ],
+            "default": "무관"
+          },
+          "basis": "observation_report",
+          "condition": "DOM 선택지 17개(무관+16개 시·도, 세종 없음); 실제 서버 허용 미확인"
+        },
+        {
+          "name": "주소",
+          "type": "address_search",
+          "required": false,
+          "constraints": {},
+          "basis": "observation_report",
+          "condition": "등록 시 지도 표시 안내"
+        },
+        {
+          "name": "홈페이지",
+          "type": "url",
+          "required": false,
+          "constraints": {},
+          "basis": "observation_report",
+          "condition": "프로토콜 포함 전체 경로"
+        },
+        {
+          "name": "전화번호",
+          "type": "string",
+          "required": false,
+          "constraints": {
+            "min_length": 9,
+            "max_length": 11,
+            "observed_js_rule": "0504 안심번호 불가"
+          },
+          "basis": "dom_and_report",
+          "condition": "9~11자리, 0504 안심번호 불가 JS 보고",
+          "ui_binding": "input type=tel id=input-sell-tel"
+        },
+        {
+          "name": "팩스",
+          "type": "string",
+          "required": false,
+          "constraints": {},
+          "basis": "observation_report",
+          "condition": "전화/팩스 규칙 각각 적용 재확인"
+        },
+        {
+          "name": "수강료",
+          "type": "number",
+          "required": null,
+          "constraints": {
+            "min": 0,
+            "step": 1000,
+            "unit": "KRW",
+            "dom_type": "number"
+          },
+          "basis": "observation_report",
+          "condition": "DOM type=number, min=0, step=1000, max 없음; 원 단위, 쉼표 없이 안내; 서버 집행 미확인"
+        },
+        {
+          "name": "메인사진",
+          "type": "file",
+          "required": false,
+          "constraints": {
+            "max_items": 1
+          },
+          "basis": "observation_report",
+          "condition": "프리미엄/메인 노출, 1개; 없으면 본문 첫 이미지 안내",
+          "ui_binding": "DOM id=input-main-img"
+        },
+        {
+          "name": "사운드클라우드",
+          "type": "url",
+          "required": false,
+          "constraints": {},
+          "basis": "observation_report",
+          "condition": "전체 경로 안내"
+        },
+        {
+          "name": "제목",
+          "type": "string",
+          "required": true,
+          "constraints": {},
+          "basis": "observation_report",
+          "condition": "길이 및 서버 제약 미확인",
+          "required_note": "화면 별표; DOM required/maxlength 속성 없음",
+          "ui_binding": "DOM id=input-title"
+        },
+        {
+          "name": "본문",
+          "type": "html",
+          "required": null,
+          "constraints": {},
+          "basis": "observation_report",
+          "condition": "외부 이미지 주소 금지 JS 보고"
+        },
+        {
+          "name": "약관 동의",
+          "type": "boolean",
+          "required": true,
+          "constraints": {
+            "allowed_values": [
+              true
+            ]
+          },
+          "basis": "observation_report",
+          "condition": "미동의 거부 실제 결과 미확인",
+          "required_note": "화면 필수"
+        }
+      ],
+      "actions": [
+        "주소검색 열기",
+        "저장"
+      ],
+      "rules": [],
+      "conditions": [
+        "구분·제목 화면 별표와 HTML required 미설정 구별. 약관 동의 입력은 보고에 근거; 서버 거부 미확인.",
+        "메인사진과 본문 이미지는 별도. 상단 사이트 공용 검색은 업무 입력 제외."
+      ]
+    },
+    "address_search": {
+      "name": "주소검색",
+      "type": "section",
+      "url": null,
+      "fields": [
+        {
+          "name": "도로명주소·건물명",
+          "type": "string",
+          "required": null,
+          "constraints": {},
+          "basis": "observation_report",
+          "condition": "검색 조건/결과 선택 후 반영 미확인",
+          "ui_binding": "DOM id=search-map-text"
+        }
+      ],
+      "actions": [
+        "검색",
+        "취소"
+      ],
+      "rules": [],
+      "parent": "write"
+    },
+    "premium": {
+      "name": "프리미엄 결제",
+      "type": "page",
+      "url": null,
+      "fields": null,
+      "actions": [
+        "결제하기",
+        "유료서비스 이용안함"
+      ],
+      "rules": [],
+      "url_note": "/premium/lesson/{글번호} (관측 경로)",
+      "conditions": [
+        "유료 결제 경로와 무료 게시 경로를 구별. 관측된 무료 분기만 결과 기록 있음. 1주 5,500원 표시 사례는 현재 가격으로 고정하지 않음."
+      ]
+    },
+    "detail": {
+      "name": "게시글 상세",
+      "type": "page",
+      "url": "https://www.mule.co.kr/bbs/info/lesson?v=v&idx={postId}",
+      "fields": [],
+      "actions": [
+        "삭제"
+      ],
+      "rules": [],
+      "url_note": "https://www.mule.co.kr/bbs/info/lesson?v=v&idx={글번호} (R04 보고의 경로/쿼리 패턴; 실제 전체 URL 영상 재확인)"
+    },
+    "delete_confirm": {
+      "name": "삭제 확인",
+      "type": "popup",
+      "url": null,
+      "fields": [],
+      "actions": [
+        "확인",
+        "취소"
+      ],
+      "rules": [],
+      "parent": "detail",
+      "notice": "삭제 시 포인트 100점 및 추천당 50점 차감 안내(실제 차감 미확인)"
+    }
+  }
+}

@@ -1,0 +1,1046 @@
+{
+  "workflows": {
+    "register": {
+      "target": "오프라인 클래스",
+      "start_conditions": [
+        "튜터 로그인",
+        "프로필 사진·전화 인증·소개 선행 조건 사례"
+      ],
+      "paths": [
+        {
+          "result": "draft_saved",
+          "coverage": "result_observed",
+          "condition": "오프라인 1:1; 생성 요청은 영상 전 수행 보고, 저장/재조회 보고",
+          "steps": [
+            {
+              "screen": "my_classes",
+              "action": "클래스 만들기"
+            },
+            {
+              "screen": "create_menu",
+              "action": "오프라인 선택"
+            },
+            {
+              "screen": "create_modal",
+              "action": "클래스명 입력 후 클래스 만들기"
+            },
+            {
+              "screen": "basic",
+              "action": "기본 정보 입력"
+            },
+            {
+              "screen": "introduction",
+              "action": "클래스 소개 입력"
+            },
+            {
+              "screen": "curriculum",
+              "action": "회차·커리큘럼 입력"
+            },
+            {
+              "screen": "pricing",
+              "action": "인원·수강료 입력"
+            },
+            {
+              "screen": "settings",
+              "action": "기타 설정 입력"
+            },
+            {
+              "screen": "notice",
+              "action": "공지사항 입력"
+            },
+            {
+              "screen": "class_editor",
+              "action": "변경사항 저장"
+            },
+            {
+              "screen": "class_editor",
+              "action": "미리보기"
+            },
+            {
+              "screen": "preview",
+              "action": "미리보기 확인"
+            },
+            {
+              "screen": "my_classes",
+              "action": "임시 저장 클래스 확인"
+            },
+            {
+              "screen": "class_editor",
+              "action": "같은 클래스 재조회"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "my_classes",
+              "condition": "동일 클래스의 임시 저장 상태 확인"
+            },
+            {
+              "screen": "class_editor",
+              "condition": "요청값 재조회 일치"
+            }
+          ]
+        },
+        {
+          "result": "review_submitted",
+          "coverage": "partial",
+          "condition": "심사 제출 미실행",
+          "steps": [
+            {
+              "screen": "class_editor",
+              "action": "저장 후 심사 제출 버튼 활성 확인"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "my_classes",
+              "condition": "동일 클래스의 심사 접수 상태 확인"
+            }
+          ]
+        },
+        {
+          "result": "published",
+          "coverage": "unobserved",
+          "condition": "공개 미관측",
+          "steps": [],
+          "checks": [
+            {
+              "screen": "my_classes",
+              "condition": "동일 클래스 운영/공개 상태 확인"
+            },
+            {
+              "screen": null,
+              "condition": "실제 공개 페이지에서 동일 클래스 확인"
+            }
+          ]
+        }
+      ],
+      "branches": [
+        {
+          "when": "오프라인 이외 운영 방식",
+          "then": "해당 폼·절차 미확인"
+        },
+        {
+          "when": "그룹 클래스",
+          "then": "추가 폼 미확인"
+        },
+        {
+          "when": "클래스 오픈 전",
+          "then": "일정·장소 탭 사용 불가"
+        }
+      ]
+    },
+    "update": {
+      "target": "기존 임시 저장 클래스",
+      "start_conditions": [
+        "튜터 로그인",
+        "정확한 클래스 식별"
+      ],
+      "paths": [
+        {
+          "result": "draft_updated",
+          "coverage": "result_observed",
+          "condition": "오프라인 1:1 임시 저장",
+          "steps": [
+            {
+              "screen": "my_classes",
+              "action": "클래스 선택"
+            },
+            {
+              "screen": "class_editor",
+              "action": "편집"
+            },
+            {
+              "screen": "basic",
+              "action": "기본 정보 입력"
+            },
+            {
+              "screen": "introduction",
+              "action": "클래스 소개 입력"
+            },
+            {
+              "screen": "curriculum",
+              "action": "회차·커리큘럼 입력"
+            },
+            {
+              "screen": "pricing",
+              "action": "인원·수강료 입력"
+            },
+            {
+              "screen": "settings",
+              "action": "기타 설정 입력"
+            },
+            {
+              "screen": "notice",
+              "action": "공지사항 입력"
+            },
+            {
+              "screen": "class_editor",
+              "action": "변경사항 저장"
+            },
+            {
+              "screen": "class_editor",
+              "action": "미리보기"
+            },
+            {
+              "screen": "preview",
+              "action": "미리보기 확인"
+            },
+            {
+              "screen": "my_classes",
+              "action": "임시 저장 클래스 확인"
+            },
+            {
+              "screen": "class_editor",
+              "action": "같은 클래스 재조회"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "class_editor",
+              "condition": "같은 외부 대상의 요청 변경값을 저장 후 재조회하여 일치 확인"
+            }
+          ]
+        },
+        {
+          "result": "published_updated",
+          "coverage": "unobserved",
+          "condition": "운영 중 수정 미관측",
+          "steps": [],
+          "checks": [
+            {
+              "screen": null,
+              "condition": "동일 공개 클래스의 변경값 재조회"
+            }
+          ]
+        }
+      ],
+      "branches": [
+        {
+          "when": "회차 변경",
+          "then": "저장 후 총 횟수·최종 수강료 재확인"
+        }
+      ]
+    },
+    "delete": {
+      "target": "임시 저장 클래스",
+      "start_conditions": [
+        "본인 클래스 식별"
+      ],
+      "paths": [
+        {
+          "result": "deleted",
+          "coverage": "result_observed",
+          "condition": "임시 저장 클래스",
+          "steps": [
+            {
+              "screen": "class_editor",
+              "action": "클래스 삭제"
+            },
+            {
+              "screen": "delete_confirm",
+              "action": "예, 삭제할게요"
+            },
+            {
+              "screen": "my_classes",
+              "action": "같은 클래스 부재 재조회"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "my_classes",
+              "condition": "정확한 동일 클래스 삭제 후 부재 확인(조회 실패 제외)"
+            }
+          ]
+        },
+        {
+          "result": "published_deleted",
+          "coverage": "unobserved",
+          "condition": "운영 중 삭제 미관측",
+          "steps": [],
+          "checks": [
+            {
+              "screen": "my_classes",
+              "condition": "운영 중이던 동일 대상 삭제 확인"
+            }
+          ]
+        }
+      ],
+      "branches": []
+    },
+    "query": {
+      "target": "내 클래스·편집·미리보기",
+      "start_conditions": [
+        "튜터 로그인"
+      ],
+      "paths": [
+        {
+          "result": "queried",
+          "coverage": "result_observed",
+          "steps": [
+            {
+              "screen": "my_classes",
+              "action": "대상과 상태 확인"
+            },
+            {
+              "screen": "my_classes",
+              "action": "클래스명 클릭"
+            },
+            {
+              "screen": "class_editor",
+              "action": "내용 확인"
+            },
+            {
+              "screen": "class_editor",
+              "action": "미리보기"
+            },
+            {
+              "screen": "preview",
+              "action": "표시값 확인"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "my_classes",
+              "condition": "요청 대상의 식별자·내용 및 필요한 현재 상태 확인"
+            },
+            {
+              "screen": "class_editor",
+              "condition": "요청 대상의 식별자·내용 및 필요한 현재 상태 확인"
+            }
+          ]
+        }
+      ],
+      "branches": []
+    }
+  },
+  "screens": {
+    "my_classes": {
+      "name": "내 클래스",
+      "type": "page",
+      "url": "https://studio.taling.me/talent",
+      "fields": null,
+      "actions": [
+        "클래스 만들기",
+        "클래스명 클릭",
+        "목록 개수 선택"
+      ],
+      "rules": [],
+      "output_fields": [
+        "썸네일",
+        "클래스명",
+        "운영 방식",
+        "상태",
+        "등록일"
+      ],
+      "status_values": [
+        "임시 저장",
+        "운영 중인 클래스(목록 필터)"
+      ]
+    },
+    "create_menu": {
+      "name": "클래스 만들기 메뉴",
+      "type": "menu",
+      "url": "https://studio.taling.me/talent",
+      "fields": [
+        {
+          "name": "운영 방식",
+          "type": "select",
+          "required": true,
+          "constraints": {
+            "allowed_values": [
+              "멤버십",
+              "오프라인",
+              "VOD",
+              "전자책"
+            ]
+          },
+          "basis": "observation_report",
+          "condition": [
+            "멤버십",
+            "오프라인",
+            "VOD",
+            "전자책"
+          ]
+        }
+      ],
+      "actions": [
+        "오프라인 선택"
+      ],
+      "rules": [],
+      "parent": "my_classes"
+    },
+    "create_modal": {
+      "name": "생성 창",
+      "type": "popup",
+      "url": "https://studio.taling.me/talent#create-talent-p2p",
+      "fields": [
+        {
+          "name": "클래스명",
+          "type": "string",
+          "required": true,
+          "constraints": {
+            "min_length": 10,
+            "max_length": 30,
+            "dom": {
+              "max_length": 30,
+              "required": false
+            },
+            "character_guidance": [
+              "한글",
+              "알파벳",
+              "숫자",
+              "쉼표",
+              "마침표",
+              "대시",
+              "공백"
+            ]
+          },
+          "basis": "dom_and_report",
+          "condition": "화면 안내 10~30자, 한글/알파벳/숫자/쉼표/마침표/대시/공백; DOM maxlength=30, minlength·required·pattern 없음; 괄호 입력 시 제거 보고",
+          "required_note": "화면 필수 표시; DOM required 속성 없음",
+          "ui_binding": "input[type=text][name=title]",
+          "data_binding": {
+            "path": "생성 POST /studio/talent 본문 title (R04 보고; DOM name과 별도)",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        }
+      ],
+      "actions": [
+        "클래스 만들기",
+        "취소"
+      ],
+      "rules": [],
+      "parent": "my_classes",
+      "conditions": [
+        "빈 값에서 버튼 회색 표시 보고; DOM disabled=false. 실제 거부는 미확인."
+      ]
+    },
+    "class_editor": {
+      "name": "클래스 편집",
+      "type": "page",
+      "url": "https://studio.taling.me/talent/{talentId}",
+      "fields": null,
+      "actions": [
+        "변경사항 저장",
+        "변경사항 초기화",
+        "심사 제출하기",
+        "미리보기",
+        "클래스 삭제"
+      ],
+      "rules": [],
+      "url_note": "https://studio.taling.me/talent/{talentId}?tab=…",
+      "conditions": [
+        "회차 변경 후 저장해야 수강료 총 횟수가 갱신된 사례.",
+        "일정·장소 탭은 오픈 상태에서 사용 가능."
+      ],
+      "visible_sections": [
+        "기본 정보",
+        "클래스 소개",
+        "회차·커리큘럼",
+        "인원·수강료",
+        "기타 설정",
+        "공지사항",
+        "일정·장소",
+        "리뷰(탭 표시 확인; 이번 등록·수정·삭제·조회 대상 폼인지는 미확인)"
+      ]
+    },
+    "basic": {
+      "name": "기본 정보",
+      "type": "tab",
+      "url": null,
+      "fields": [
+        {
+          "name": "상위 카테고리",
+          "type": "select",
+          "required": true,
+          "constraints": {
+            "observed_values": [
+              "취미·문화"
+            ]
+          },
+          "basis": "screen_and_request_report",
+          "condition": "취미·문화 관측; 전체 선택지 미확인",
+          "data_binding": {
+            "path": "PATCH /studio/talent/{id}/common 본문 mainCategory (R04 보고)",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "하위 카테고리",
+          "type": "select",
+          "required": true,
+          "constraints": {
+            "observed_values": [
+              "보컬·작곡작사·악기"
+            ]
+          },
+          "basis": "screen_and_request_report",
+          "condition": "보컬·작곡작사·악기 관측; 전체 선택지 미확인",
+          "data_binding": {
+            "path": "PATCH /studio/talent/{id}/common 본문 subCategory (R04 보고)",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "클래스명",
+          "type": "string",
+          "required": true,
+          "constraints": {
+            "min_length": 10,
+            "max_length": 30
+          },
+          "basis": "screen_and_request_report",
+          "condition": "10~30자; 생성 창의 제한 안내 참조",
+          "data_binding": {
+            "path": "PATCH /studio/talent/{id}/common 본문 title (R04 보고)",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "클래스 썸네일",
+          "type": "file_array",
+          "required": true,
+          "constraints": {
+            "min_items": 1,
+            "max_items": 10,
+            "extensions": [
+              "jpg",
+              "jpeg",
+              "png"
+            ],
+            "file_size": {
+              "max": 10,
+              "unit": "MB"
+            },
+            "resolution_guidance": {
+              "width": 1280,
+              "height": 720,
+              "unit": "px",
+              "recommended": true
+            }
+          },
+          "basis": "screen_and_request_report",
+          "condition": "1~10장, 대표 이미지 필수, 파일당 10MB, jpg/jpeg/png, 권장 1280×720; 금지 이미지 안내 있음",
+          "data_binding": {
+            "path": "POST /studio/talent/{id}/media/image multipart: thumbnail/covers/isAgree; 입력 칸별 대응 재확인",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "클래스 대상",
+          "type": "string",
+          "required": true,
+          "constraints": {
+            "min_length": 50,
+            "max_length": 500
+          },
+          "basis": "screen_and_request_report",
+          "condition": "50~500자",
+          "data_binding": {
+            "path": "p2pTalentInfo.target",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        }
+      ],
+      "actions": [
+        "입력"
+      ],
+      "rules": [
+        {
+          "when": {
+            "field": "상위 카테고리",
+            "changed": true
+          },
+          "then": {
+            "reload_options": [
+              "하위 카테고리"
+            ]
+          },
+          "basis": "screen"
+        },
+        {
+          "when": {
+            "always": true
+          },
+          "then": {
+            "require_representative_image": "클래스 썸네일"
+          },
+          "basis": "screen"
+        }
+      ],
+      "parent": "class_editor",
+      "url_note": "https://studio.taling.me/talent/{talentId}?tab=… (정확한 탭 쿼리 미확인)",
+      "conditions": [
+        "상위 카테고리에 따라 하위 목록이 변함"
+      ]
+    },
+    "introduction": {
+      "name": "클래스 소개",
+      "type": "tab",
+      "url": null,
+      "fields": [
+        {
+          "name": "클래스 요약",
+          "type": "string",
+          "required": false,
+          "constraints": {
+            "max_length": 200
+          },
+          "basis": "screen_and_request_report",
+          "condition": "최대 200자",
+          "data_binding": {
+            "path": "p2pTalentInfo.content",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "상세 소개",
+          "type": "html",
+          "required": true,
+          "constraints": {},
+          "basis": "screen_and_request_report",
+          "condition": "글·이미지 배치; 상세 한도 미확인",
+          "data_binding": {
+            "path": "p2pTalentInfo.introduction",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        }
+      ],
+      "actions": [
+        "입력"
+      ],
+      "rules": [],
+      "parent": "class_editor",
+      "url_note": "탭 쿼리 미확인"
+    },
+    "curriculum": {
+      "name": "회차·커리큘럼",
+      "type": "tab",
+      "url": "https://studio.taling.me/talent/{talentId}?tab=p2pCurriculum",
+      "fields": [
+        {
+          "name": "회차",
+          "type": "integer",
+          "required": true,
+          "constraints": {
+            "unit": "count"
+          },
+          "basis": "screen_and_request_report",
+          "condition": "회 단위; 범위 미확인",
+          "data_binding": {
+            "path": "p2pTalentInfo.totalSession",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "회차별 설명",
+          "type": "string",
+          "required": true,
+          "constraints": {
+            "min_length": 50,
+            "max_length": 500
+          },
+          "basis": "screen_and_request_report",
+          "condition": "50~500자",
+          "repeated": true,
+          "data_binding": {
+            "path": "p2pTalentInfo.curriculum[].description",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "회차별 파일/썸네일",
+          "type": "file",
+          "required": null,
+          "constraints": {
+            "file_size": {
+              "max": 10,
+              "unit": "MB"
+            }
+          },
+          "basis": "screen_and_request_report",
+          "condition": "최대 10MB 안내; 형식·필수 미확인",
+          "repeated": true,
+          "data_binding": {
+            "path": "p2pTalentInfo.curriculum[].thumbnail",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        }
+      ],
+      "actions": [
+        "입력"
+      ],
+      "rules": [
+        {
+          "when": {
+            "field": "회차",
+            "changed": true
+          },
+          "then": {
+            "repeat": {
+              "fields": [
+                "회차별 설명",
+                "회차별 파일/썸네일"
+              ],
+              "count_from": "회차"
+            }
+          },
+          "basis": "screen"
+        }
+      ],
+      "parent": "class_editor",
+      "conditions": [
+        "회차 수만큼 설명·파일 입력 영역 표시. 1개 원데이, 여러 개 다회차, 심사 후 회차 변경 불가 안내. 서버 집행 미확인."
+      ]
+    },
+    "pricing": {
+      "name": "인원·수강료",
+      "type": "tab",
+      "url": "https://studio.taling.me/talent/{talentId}?tab=p2pPricing",
+      "fields": [
+        {
+          "name": "참여인원",
+          "type": "select",
+          "required": true,
+          "constraints": {
+            "allowed_values": [
+              "1:1",
+              "그룹"
+            ],
+            "observed_options": [
+              {
+                "label": "1:1",
+                "value": 2
+              }
+            ]
+          },
+          "basis": "screen_and_request_report",
+          "condition": "1:1 / 그룹; 1:1 값 2; 그룹 하위 필드 미확인",
+          "data_binding": {
+            "path": "p2pTalentInfo.groupAvailable",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "1회당 클래스 시간",
+          "type": "number",
+          "required": true,
+          "constraints": {
+            "unit": "hour"
+          },
+          "basis": "screen_and_request_report",
+          "condition": "시간 단위; 범위 미확인",
+          "data_binding": {
+            "path": "p2pTalentInfo.classTimePerSession",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "시간당 가격",
+          "type": "number",
+          "required": true,
+          "constraints": {
+            "min": 5000,
+            "unit": "KRW/hour"
+          },
+          "basis": "screen_and_request_report",
+          "condition": "원; 최소 5,000원 안내 보고, 실제 거부 미확인",
+          "data_binding": {
+            "path": "p2pTalentInfo.price.price",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        }
+      ],
+      "actions": [
+        "입력"
+      ],
+      "rules": [
+        {
+          "when": {
+            "always": true
+          },
+          "then": {
+            "calculate": {
+              "output": "최종 수강료",
+              "operator": "multiply",
+              "inputs": [
+                {
+                  "field": "시간당 가격"
+                },
+                {
+                  "field": "1회당 클래스 시간"
+                },
+                {
+                  "screen": "curriculum",
+                  "field": "회차",
+                  "value_state": "saved"
+                }
+              ],
+              "unit": "KRW"
+            }
+          },
+          "basis": "screen_observed"
+        }
+      ],
+      "parent": "class_editor",
+      "conditions": [
+        "총 횟수는 회차 변경 후 저장된 값으로 반영된 사례. 저장 전의 값과 다를 수 있음.",
+        "최종 가격에 세금과 공과 등 10% 포함 안내. 별도 가산하지 않음.",
+        "그룹 클래스 추가 입력 폼 미확인."
+      ],
+      "output_fields": [
+        "총 클래스 횟수",
+        "최종 수강료"
+      ]
+    },
+    "settings": {
+      "name": "기타 설정",
+      "type": "tab",
+      "url": null,
+      "fields": [
+        {
+          "name": "승인 메시지",
+          "type": "string",
+          "required": false,
+          "constraints": {
+            "max_length": 500
+          },
+          "basis": "screen_and_request_report",
+          "condition": "최대 500자",
+          "data_binding": {
+            "path": "p2pTalentInfo.message",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "태그",
+          "type": "string_array",
+          "required": false,
+          "constraints": {
+            "max_items": 10
+          },
+          "basis": "screen_and_request_report",
+          "condition": "최대 10개",
+          "data_binding": {
+            "path": "tag[]",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        }
+      ],
+      "actions": [
+        "입력"
+      ],
+      "rules": [],
+      "parent": "class_editor",
+      "url_note": "탭 쿼리 미확인"
+    },
+    "notice": {
+      "name": "공지사항",
+      "type": "tab",
+      "url": null,
+      "fields": [
+        {
+          "name": "공지사항",
+          "type": "string",
+          "required": false,
+          "constraints": {
+            "max_length": 1000
+          },
+          "basis": "observation_report",
+          "condition": "1000자 카운터 직접 확인; 서버 실제 집행 미확인",
+          "required_note": "선택(화면 표시 직접 확인)",
+          "data_binding": {
+            "path": "p2pTalentInfo.regionContent",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        }
+      ],
+      "actions": [
+        "입력"
+      ],
+      "rules": [],
+      "parent": "class_editor",
+      "url_note": "탭 쿼리 미확인"
+    },
+    "schedule_location": {
+      "name": "일정·장소",
+      "type": "tab",
+      "url": null,
+      "fields": null,
+      "actions": [],
+      "rules": [],
+      "parent": "class_editor",
+      "url_note": "탭 쿼리 미확인",
+      "available_when": "클래스 오픈 상태(화면 안내); 전체 폼 미확인",
+      "unknown": "전체 입력 폼 및 실제 저장"
+    },
+    "tutor_profile": {
+      "name": "튜터 프로필",
+      "type": "page",
+      "url": null,
+      "fields": [
+        {
+          "name": "튜터 사진",
+          "type": "file",
+          "required": null,
+          "constraints": {},
+          "basis": "observation_report",
+          "condition": "세부 규격 미확인",
+          "required_note": "선행 조건으로 보고"
+        },
+        {
+          "name": "전화 인증",
+          "type": "authentication",
+          "required": null,
+          "constraints": {},
+          "basis": "observation_report",
+          "condition": "상세 절차 미확인",
+          "required_note": "선행 조건으로 보고"
+        },
+        {
+          "name": "튜터 소개",
+          "type": "string",
+          "required": null,
+          "constraints": {
+            "min_length": 50,
+            "max_length": 500
+          },
+          "basis": "screen_and_request_report",
+          "condition": "50~500자 보고",
+          "required_note": "선행 조건으로 보고",
+          "data_binding": {
+            "path": "intro",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        }
+      ],
+      "actions": [
+        "소개 저장",
+        "이력 추가",
+        "클래스 장소 추가"
+      ],
+      "rules": []
+    },
+    "career_modal": {
+      "name": "이력 추가",
+      "type": "popup",
+      "url": null,
+      "fields": [
+        {
+          "name": "증빙 파일",
+          "type": "file",
+          "required": true,
+          "constraints": {},
+          "basis": "observation_report",
+          "condition": "심사 5~7일 안내; 파일 규격 미확인",
+          "required_note": "필수 안내"
+        }
+      ],
+      "actions": [],
+      "rules": [],
+      "parent": "tutor_profile",
+      "unknown": "전체 이력 필드, 실제 추가"
+    },
+    "place_modal": {
+      "name": "클래스 장소 추가",
+      "type": "popup",
+      "url": null,
+      "fields": [
+        {
+          "name": "우편번호",
+          "type": "address_search",
+          "required": null,
+          "constraints": {},
+          "basis": "screen_and_request_report",
+          "condition": "검색 선택",
+          "data_binding": {
+            "path": "zipcode",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "주소",
+          "type": "string",
+          "required": null,
+          "constraints": {},
+          "basis": "screen_and_request_report",
+          "condition": "주소 검색",
+          "data_binding": {
+            "path": "address",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "건물명",
+          "type": "string",
+          "required": null,
+          "constraints": {},
+          "basis": "screen_and_request_report",
+          "condition": "입력 방식 미확인",
+          "data_binding": {
+            "path": "buildingName",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "상세주소",
+          "type": "string",
+          "required": null,
+          "constraints": {},
+          "basis": "screen_and_request_report",
+          "condition": "상세 입력",
+          "data_binding": {
+            "path": "detailAddress",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        }
+      ],
+      "actions": [],
+      "rules": [],
+      "parent": "tutor_profile"
+    },
+    "delete_confirm": {
+      "name": "클래스 삭제 확인",
+      "type": "popup",
+      "url": null,
+      "fields": [],
+      "actions": [
+        "취소",
+        "예, 삭제할게요"
+      ],
+      "rules": [],
+      "parent": "class_editor",
+      "notice": "삭제된 클래스는 복구할 수 없습니다."
+    },
+    "preview": {
+      "name": "수강생 미리보기",
+      "type": "page",
+      "url": null,
+      "fields": [],
+      "actions": [],
+      "rules": []
+    }
+  }
+}

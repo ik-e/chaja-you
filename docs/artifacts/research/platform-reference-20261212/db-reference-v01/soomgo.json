@@ -1,0 +1,572 @@
+{
+  "workflows": {
+    "register": {
+      "target": "제공 서비스 추가 후보",
+      "start_conditions": [
+        "고수 로그인",
+        "외부 레슨 대상 범위 미확정"
+      ],
+      "paths": [
+        {
+          "result": "service_added",
+          "coverage": "partial",
+          "condition": "등록 버튼 클릭 및 실제 저장 미관측",
+          "steps": [
+            {
+              "screen": "profile",
+              "action": "제공 서비스 선택"
+            },
+            {
+              "screen": "services_modal",
+              "action": "서비스 검색"
+            },
+            {
+              "screen": "services_modal",
+              "action": "미선택 항목 선택"
+            },
+            {
+              "screen": "services_modal",
+              "action": "등록하기 활성 확인"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "profile",
+              "condition": "같은 고수의 제공 서비스 목록에 요청한 서비스 추가·재조회 확인"
+            }
+          ]
+        }
+      ],
+      "branches": [
+        {
+          "when": "선택 원복",
+          "then": "버튼 활성만으로 변경 여부를 판정하지 않음"
+        }
+      ]
+    },
+    "update": {
+      "target": "고수 프로필",
+      "start_conditions": [
+        "고수 로그인",
+        "본인 프로필 확인"
+      ],
+      "paths": [
+        {
+          "result": "profile_updated",
+          "coverage": "result_observed",
+          "condition": "내 소개 변경/복원 및 동일값 재저장 관측",
+          "steps": [
+            {
+              "screen": "profile",
+              "action": "내 소개 편집"
+            },
+            {
+              "screen": "intro_modal",
+              "action": "입력 및 저장"
+            },
+            {
+              "screen": "profile",
+              "action": "미리보기"
+            },
+            {
+              "screen": "public_profile",
+              "action": "표시값 확인"
+            },
+            {
+              "screen": "profile",
+              "action": "편집 재조회"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "intro_modal",
+              "condition": "같은 외부 대상의 요청 변경값을 저장 후 재조회하여 일치 확인"
+            }
+          ]
+        },
+        {
+          "result": "description_saved",
+          "coverage": "result_observed",
+          "condition": "동일값 재저장 사례; 변경값 수락은 별도 확인",
+          "steps": [
+            {
+              "screen": "profile",
+              "action": "서비스 상세 설명 편집"
+            },
+            {
+              "screen": "description_modal",
+              "action": "입력 후 저장하기"
+            },
+            {
+              "screen": "profile",
+              "action": "미리보기"
+            },
+            {
+              "screen": "public_profile",
+              "action": "표시값 확인"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "description_modal",
+              "condition": "같은 외부 대상의 요청 변경값을 저장 후 재조회하여 일치 확인"
+            }
+          ]
+        }
+      ],
+      "branches": []
+    },
+    "delete": {
+      "target": "제공 서비스 제거 후보",
+      "start_conditions": [
+        "고수 로그인",
+        "정확한 서비스 식별"
+      ],
+      "paths": [
+        {
+          "result": "service_removed",
+          "coverage": "partial",
+          "condition": "대표 서비스 차단만 관측; 일반 서비스 삭제 결과 미관측",
+          "steps": [
+            {
+              "screen": "profile",
+              "action": "제공 서비스 선택"
+            },
+            {
+              "screen": "services_modal",
+              "action": "대표 서비스 해제 시도·차단 확인"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "profile",
+              "condition": "요청한 일반 서비스 제거 후 같은 계정 목록에서 부재 확인"
+            }
+          ]
+        }
+      ],
+      "branches": [
+        {
+          "when": "대표 서비스",
+          "then": "해제 차단 관측; 실제 삭제하지 않음"
+        }
+      ]
+    },
+    "query": {
+      "target": "프로필·제공 서비스·마켓 상품",
+      "start_conditions": [
+        "고수 로그인"
+      ],
+      "paths": [
+        {
+          "result": "profile_queried",
+          "coverage": "result_observed",
+          "steps": [
+            {
+              "screen": "profile",
+              "action": "프로필 확인"
+            },
+            {
+              "screen": "profile",
+              "action": "미리보기"
+            },
+            {
+              "screen": "public_profile",
+              "action": "내용 확인"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "profile",
+              "condition": "요청 대상의 식별자·내용 및 필요한 현재 상태 확인"
+            }
+          ]
+        },
+        {
+          "result": "market_list_queried",
+          "coverage": "result_observed",
+          "condition": "목록 수준, 상품 상세 미확인",
+          "steps": [
+            {
+              "screen": "market_products",
+              "action": "판매 상품과 가격 표시 확인"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "market_products",
+              "condition": "요청 대상의 식별자·내용 및 필요한 현재 상태 확인"
+            }
+          ]
+        }
+      ],
+      "branches": []
+    }
+  },
+  "screens": {
+    "profile": {
+      "name": "고수 프로필",
+      "type": "page",
+      "url": "https://soomgo.com/profile",
+      "fields": null,
+      "actions": [
+        "내 소개 편집",
+        "서비스 상세 설명 편집",
+        "제공 서비스",
+        "미리보기"
+      ],
+      "rules": [],
+      "conditions": [
+        "프로필 자체에는 가격 입력 없음. 마켓 상품 및 스마트견적은 별도 자원."
+      ]
+    },
+    "intro_modal": {
+      "name": "내 소개 편집",
+      "type": "popup",
+      "url": null,
+      "fields": [
+        {
+          "name": "활동명",
+          "type": "string",
+          "required": null,
+          "constraints": {
+            "max_length": 30
+          },
+          "basis": "screen_and_request_report",
+          "condition": "30자 maxlength",
+          "ui_binding": "input name=nickName, maxlength=30 (R05 DOM 기록)",
+          "data_binding": {
+            "path": "nickName",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "한 줄 소개",
+          "type": "string",
+          "required": null,
+          "constraints": {
+            "max_length": 80
+          },
+          "basis": "screen_and_request_report",
+          "condition": "80자 maxlength; DOM name=introduce",
+          "ui_binding": "textarea name=introduce, maxlength=80 (R05 DOM 기록)",
+          "data_binding": {
+            "path": "intro",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "연락 시작 시간",
+          "type": "select",
+          "required": null,
+          "constraints": {
+            "unit": "hour",
+            "option_count": 24,
+            "step": 1
+          },
+          "basis": "screen_and_request_report",
+          "condition": "24개, 1시간 단위",
+          "meaning": "고객 연락 가능 시간; 수업 일정이나 레슨 가능 시간과 동일성 미확인",
+          "data_binding": {
+            "path": "basic.callStartTm",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "연락 종료 시간",
+          "type": "select",
+          "required": null,
+          "constraints": {
+            "unit": "hour",
+            "option_count": 24,
+            "step": 1
+          },
+          "basis": "screen_and_request_report",
+          "condition": "24개, 1시간 단위",
+          "meaning": "고객 연락 가능 시간; 수업 일정이나 레슨 가능 시간과 동일성 미확인",
+          "data_binding": {
+            "path": "basic.callEndTm",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "직원 수",
+          "type": "select",
+          "required": null,
+          "constraints": {},
+          "basis": "screen_and_request_report",
+          "condition": "전체 선택지 미확인",
+          "meaning": "사업자/고수 직원 수(본인 포함), 클래스 참여 인원과 다름(스크린샷 직접 확인)",
+          "data_binding": {
+            "path": "additional.staffs",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "홈페이지 링크",
+          "type": "url",
+          "required": null,
+          "constraints": {},
+          "basis": "screen_and_request_report",
+          "condition": "형식/선택 조건 미확인",
+          "data_binding": {
+            "path": "links[].type/url",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "Facebook 링크",
+          "type": "url",
+          "required": null,
+          "constraints": {},
+          "basis": "screen_and_request_report",
+          "condition": "형식/선택 조건 미확인",
+          "data_binding": {
+            "path": "links[].type/url",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "X 링크",
+          "type": "url",
+          "required": null,
+          "constraints": {},
+          "basis": "screen_and_request_report",
+          "condition": "형식/선택 조건 미확인",
+          "data_binding": {
+            "path": "links[].type/url",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "Instagram 링크",
+          "type": "url",
+          "required": null,
+          "constraints": {},
+          "basis": "screen_and_request_report",
+          "condition": "형식/선택 조건 미확인",
+          "data_binding": {
+            "path": "links[].type/url",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "블로그 링크",
+          "type": "url",
+          "required": null,
+          "constraints": {},
+          "basis": "screen_and_request_report",
+          "condition": "형식/선택 조건 미확인",
+          "data_binding": {
+            "path": "links[].type/url",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        },
+        {
+          "name": "카카오스토리 링크",
+          "type": "url",
+          "required": null,
+          "constraints": {},
+          "basis": "screen_and_request_report",
+          "condition": "형식/선택 조건 미확인",
+          "data_binding": {
+            "path": "links[].type/url",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        }
+      ],
+      "actions": [
+        "저장",
+        "닫기"
+      ],
+      "rules": [],
+      "parent": "profile",
+      "conditions": [
+        "초기 저장 버튼 비활성, 동일 값 재입력 후 활성 사례. 닫기 확인창 발생 조건 미확인."
+      ]
+    },
+    "description_modal": {
+      "name": "서비스 상세 설명",
+      "type": "popup",
+      "url": null,
+      "fields": [
+        {
+          "name": "서비스 상세 설명",
+          "type": "string",
+          "required": null,
+          "constraints": {
+            "min_length": 30,
+            "recommended_min_length": 200
+          },
+          "basis": "screen_and_request_report",
+          "condition": "최소 30자, 200자 이상 권장",
+          "data_binding": {
+            "path": "serviceDescription",
+            "basis": "recorded_field_path_or_report",
+            "verified_write": false
+          }
+        }
+      ],
+      "actions": [
+        "저장하기"
+      ],
+      "rules": [],
+      "parent": "profile"
+    },
+    "services_modal": {
+      "name": "서비스 추가",
+      "type": "popup",
+      "url": "https://soomgo.com/profile/services",
+      "fields": [
+        {
+          "name": "서비스 검색",
+          "type": "string",
+          "required": null,
+          "constraints": {},
+          "basis": "observation_report",
+          "condition": "검색 결과 목록 변화; autocomplete off"
+        },
+        {
+          "name": "제공 서비스 선택",
+          "type": "multi_select",
+          "required": null,
+          "constraints": {
+            "displayed_limit": 20
+          },
+          "basis": "observation_report",
+          "condition": "3/20→4/20 표시; 상한 집행 미확인"
+        }
+      ],
+      "actions": [
+        "서비스 검색",
+        "서비스 선택",
+        "등록하기"
+      ],
+      "rules": [
+        {
+          "when": {
+            "attempt": "대표 서비스 해제"
+          },
+          "then": {
+            "block": "대표 서비스 해제"
+          },
+          "basis": "observed"
+        }
+      ],
+      "conditions": [
+        "미선택 서비스 선택 후 등록 버튼 활성. 선택을 원래 상태로 복원해도 버튼 활성 유지 관측. 버튼 활성은 변경값/저장 성공 근거가 아님."
+      ]
+    },
+    "career": {
+      "name": "경력",
+      "type": "unknown",
+      "url": null,
+      "fields": [
+        {
+          "name": "총 경력 기간",
+          "type": "select",
+          "required": null,
+          "constraints": {},
+          "basis": "observation_report",
+          "condition": "범위 미확인"
+        },
+        {
+          "name": "경력사항",
+          "type": "list",
+          "required": null,
+          "constraints": {
+            "displayed_limit": 10
+          },
+          "basis": "observation_report",
+          "condition": "0/10 카운터; 상세 폼 미확인"
+        }
+      ],
+      "actions": [],
+      "rules": []
+    },
+    "location": {
+      "name": "활동 지역·범위",
+      "type": "section",
+      "url": null,
+      "fields": [
+        {
+          "name": "활동 지역",
+          "type": "address",
+          "required": null,
+          "constraints": {},
+          "basis": "observation_report",
+          "condition": "상세 편집 미관측"
+        },
+        {
+          "name": "활동 가능 범위",
+          "type": "unknown",
+          "required": null,
+          "constraints": {
+            "unit": "km"
+          },
+          "basis": "observation_report",
+          "condition": "km"
+        }
+      ],
+      "actions": [],
+      "rules": []
+    },
+    "other_profile": {
+      "name": "기타 프로필 구역",
+      "type": "section",
+      "url": null,
+      "fields": null,
+      "actions": [],
+      "rules": [],
+      "unknown": "하위 폼 전체; 민감 입력값 수집/복제 안 함",
+      "visible_sections": [
+        "학력",
+        "사진 및 동영상",
+        "포트폴리오",
+        "질문답변",
+        "본인인증",
+        "사업자등록증",
+        "자격증 및 기타 서류",
+        "결제 수단",
+        "정산정보",
+        "세금계산서"
+      ]
+    },
+    "public_profile": {
+      "name": "공개 프로필",
+      "type": "page",
+      "url": "https://soomgo.com/profile/users/{id}?from=my_info_preview",
+      "fields": [],
+      "actions": [],
+      "rules": []
+    },
+    "market_products": {
+      "name": "마켓 상품 관리",
+      "type": "page",
+      "url": "https://soomgo.com/mypage/market/my-products",
+      "fields": null,
+      "actions": [],
+      "rules": []
+    },
+    "instant_quote": {
+      "name": "스마트견적",
+      "type": "page",
+      "url": "https://soomgo.com/instant-match",
+      "fields": null,
+      "actions": [],
+      "rules": [],
+      "unknown": "자동 견적 등록 폼 및 가격 정책"
+    }
+  }
+}

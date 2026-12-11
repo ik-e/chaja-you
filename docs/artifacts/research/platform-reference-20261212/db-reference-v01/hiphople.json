@@ -1,0 +1,407 @@
+{
+  "workflows": {
+    "register": {
+      "target": "장터 레슨 게시글",
+      "start_conditions": [
+        "회원 로그인"
+      ],
+      "paths": [
+        {
+          "result": "published",
+          "coverage": "result_observed",
+          "condition": "직접 쓰기 경로의 게시 사례",
+          "steps": [
+            {
+              "screen": "write",
+              "action": "직접 쓰기 진입·레슨 분류 선택"
+            },
+            {
+              "screen": "write",
+              "action": "제목·가격·본문 입력"
+            },
+            {
+              "screen": "write",
+              "action": "등록"
+            },
+            {
+              "screen": "detail",
+              "action": "글 확인"
+            },
+            {
+              "screen": "board",
+              "action": "레슨 목록 확인"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "detail",
+              "condition": "요청한 동일 대상의 주소·식별자 및 내용 확인"
+            },
+            {
+              "screen": "board",
+              "condition": "동일 대상의 게시 목록 노출 확인"
+            }
+          ]
+        },
+        {
+          "result": "published",
+          "coverage": "partial",
+          "condition": "레슨 탭 경로에서 실제 등록 미실행",
+          "steps": [
+            {
+              "screen": "board",
+              "action": "레슨 목록에서 쓰기"
+            },
+            {
+              "screen": "write",
+              "action": "레슨 초기 선택 및 입력 폼 확인"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "detail",
+              "condition": "요청한 동일 대상의 주소·식별자 및 내용 확인"
+            },
+            {
+              "screen": "board",
+              "condition": "동일 대상의 게시 목록 노출 확인"
+            }
+          ]
+        },
+        {
+          "result": "draft_saved",
+          "coverage": "partial",
+          "condition": "복원/취소 결과 미확인",
+          "steps": [
+            {
+              "screen": "write",
+              "action": "임시 저장/불러오기 표시"
+            },
+            {
+              "screen": "restore_prompt",
+              "action": "이전 자동 저장본 복구 확인창 표시"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "write",
+              "condition": "정확한 임시 저장 내용 복원 후 일치 확인"
+            }
+          ]
+        }
+      ],
+      "branches": [
+        {
+          "when": "이전 자동 저장본 존재",
+          "then": "복구 여부 확인창; 어느 선택도 성공으로 간주하지 않음"
+        }
+      ]
+    },
+    "update": {
+      "target": "기존 장터 레슨 게시글",
+      "start_conditions": [
+        "정확한 본인 글 식별"
+      ],
+      "paths": [
+        {
+          "result": "updated",
+          "coverage": "unobserved",
+          "steps": [],
+          "checks": [
+            {
+              "screen": "detail",
+              "condition": "같은 외부 대상의 요청 변경값을 저장 후 재조회하여 일치 확인"
+            }
+          ]
+        }
+      ],
+      "branches": []
+    },
+    "delete": {
+      "target": "본인 장터 레슨 게시글",
+      "start_conditions": [
+        "정확한 본인 글 식별"
+      ],
+      "paths": [
+        {
+          "result": "deleted",
+          "coverage": "result_observed",
+          "steps": [
+            {
+              "screen": "detail",
+              "action": "삭제"
+            },
+            {
+              "screen": "delete_confirm",
+              "action": "삭제"
+            },
+            {
+              "screen": "detail",
+              "action": "같은 글 주소 재조회"
+            },
+            {
+              "screen": "board",
+              "action": "목록 확인"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "detail",
+              "condition": "정확한 대상 주소에서 삭제된 글/대상 없음 확인(로그인 실패·권한 오류·통신 실패와 구별)"
+            },
+            {
+              "screen": "board",
+              "condition": "같은 대상 식별자가 해당 본인 목록에 존재하지 않음 확인"
+            }
+          ]
+        }
+      ],
+      "branches": []
+    },
+    "query": {
+      "target": "장터 레슨 게시글",
+      "start_conditions": [
+        "관측 로그인 조건"
+      ],
+      "paths": [
+        {
+          "result": "queried",
+          "coverage": "result_observed",
+          "steps": [
+            {
+              "screen": "board",
+              "action": "글 보기"
+            },
+            {
+              "screen": "detail",
+              "action": "대상·가격 확인"
+            }
+          ],
+          "checks": [
+            {
+              "screen": "detail",
+              "condition": "요청 대상의 식별자·내용 및 필요한 현재 상태 확인"
+            }
+          ]
+        }
+      ],
+      "branches": []
+    }
+  },
+  "screens": {
+    "board": {
+      "name": "레슨 목록",
+      "type": "page",
+      "url": "https://hiphople.com/market/category/27718911",
+      "fields": null,
+      "actions": [
+        "쓰기",
+        "글 보기"
+      ],
+      "rules": []
+    },
+    "write": {
+      "name": "쓰기",
+      "type": "page",
+      "url": null,
+      "fields": [
+        {
+          "name": "분류",
+          "type": "select",
+          "required": true,
+          "constraints": {
+            "allowed_values": [
+              "분류 없음",
+              "판매",
+              "구매",
+              "레슨",
+              "믹스마스터",
+              "영상",
+              "아트워크",
+              "디자인",
+              "장소",
+              "구인구직",
+              "기타"
+            ]
+          },
+          "basis": "observation_report",
+          "condition": "분류 없음·판매·구매·레슨·믹스마스터·영상·아트워크·디자인·장소·구인구직·기타",
+          "required_note": "JS required",
+          "ui_binding": "HTML/JS form name 또는 키 관찰 보고: category_srl"
+        },
+        {
+          "name": "제목",
+          "type": "string",
+          "required": true,
+          "constraints": {
+            "min_length": 1,
+            "max_length": 250
+          },
+          "basis": "observation_report",
+          "condition": "1~250자 JS; DOM maxlength 없음",
+          "required_note": "JS required",
+          "ui_binding": "HTML/JS form name 또는 키 관찰 보고: title"
+        },
+        {
+          "name": "가격",
+          "type": "string",
+          "required": false,
+          "constraints": {},
+          "basis": "observation_report",
+          "condition": "숫자·문자·쉼표 혼합 입력, 공란/서버 검사 미확인",
+          "required_note": "필수 검사 대상 아님",
+          "ui_binding": "HTML/JS form name 또는 키 관찰 보고: extra_vars1"
+        },
+        {
+          "name": "본문",
+          "type": "html",
+          "required": true,
+          "constraints": {},
+          "basis": "observation_report",
+          "condition": "CKEditor; 길이 미확인",
+          "required_note": "JS required",
+          "ui_binding": "HTML/JS form name 또는 키 관찰 보고: content"
+        },
+        {
+          "name": "사진 및 파일 첨부",
+          "type": "file_array",
+          "required": null,
+          "constraints": {
+            "file_size": {
+              "max": 10,
+              "unit": "MB"
+            },
+            "total_size": {
+              "max": 20,
+              "unit": "MB"
+            }
+          },
+          "basis": "observation_report",
+          "condition": "선택 즉시 업로드 설정; 장터 10MB/파일·20MB 합계 R04 응답 보고, 실제 거부 미확인",
+          "ui_binding": "HTML/JS form name 또는 키 관찰 보고: Filedata"
+        },
+        {
+          "name": "태그",
+          "type": "string",
+          "required": false,
+          "constraints": {
+            "separator": ","
+          },
+          "basis": "observation_report",
+          "condition": "쉼표 구분, 길이/개수 미확인",
+          "ui_binding": "HTML/JS form name 또는 키 관찰 보고: tags"
+        },
+        {
+          "name": "엮인글 허용",
+          "type": "boolean",
+          "required": false,
+          "constraints": {
+            "default": false
+          },
+          "basis": "observation_report",
+          "condition": "기본 미선택",
+          "ui_binding": "HTML/JS form name 또는 키 관찰 보고: allow_trackback"
+        },
+        {
+          "name": "알림",
+          "type": "boolean",
+          "required": false,
+          "constraints": {
+            "default": false
+          },
+          "basis": "observation_report",
+          "condition": "기본 미선택",
+          "ui_binding": "HTML/JS form name 또는 키 관찰 보고: notify_message"
+        },
+        {
+          "name": "공개 범위",
+          "type": "select",
+          "required": null,
+          "constraints": {
+            "allowed_values": [
+              "PUBLIC"
+            ],
+            "default": "PUBLIC"
+          },
+          "basis": "observation_report",
+          "condition": "PUBLIC 하나, 기본 선택",
+          "ui_binding": "HTML/JS form name 또는 키 관찰 보고: status"
+        }
+      ],
+      "actions": [
+        "임시 저장",
+        "불러오기",
+        "등록"
+      ],
+      "rules": [
+        {
+          "when": {
+            "entry_screen": "board"
+          },
+          "then": {
+            "set_initial": {
+              "field": "분류",
+              "value": "레슨"
+            }
+          },
+          "basis": "screen"
+        },
+        {
+          "when": {
+            "entry": "direct_write"
+          },
+          "then": {
+            "set_initial": {
+              "field": "분류",
+              "value": "분류 없음"
+            }
+          },
+          "basis": "screen"
+        }
+      ],
+      "url_note": "https://hiphople.com/ (act=dispBoardWrite, mid=market; 전체 URL 재확인)",
+      "conditions": [
+        "레슨 탭 진입 시 레슨 초기 선택, 직접 쓰기 진입 시 분류 없음. 두 조건에서 가격 칸 표시.",
+        "자동 저장본 존재 시 복구 확인창. 복원·취소 결과 미확인."
+      ]
+    },
+    "restore_prompt": {
+      "name": "자동 저장 복구 확인",
+      "type": "dialog",
+      "url": null,
+      "fields": [],
+      "actions": [
+        "확인",
+        "취소"
+      ],
+      "rules": [],
+      "parent": "write",
+      "available_when": "이전 자동 저장본 존재",
+      "unknown": "복원/취소 결과. _saved_doc_*은 숨은 상태 필드로 사용자 입력 아님"
+    },
+    "detail": {
+      "name": "게시글 상세",
+      "type": "page",
+      "url": "https://hiphople.com/market/{postId}",
+      "fields": [],
+      "actions": [
+        "삭제"
+      ],
+      "rules": [],
+      "url_note": "https://hiphople.com/market/{글번호}"
+    },
+    "delete_confirm": {
+      "name": "삭제 확인",
+      "type": "page",
+      "url": null,
+      "fields": [],
+      "actions": [
+        "삭제",
+        "취소"
+      ],
+      "rules": [],
+      "url_note": "정확 URL 미확인",
+      "notice": "이 문서를 삭제 하시겠습니까?"
+    }
+  }
+}
