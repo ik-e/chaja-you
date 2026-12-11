@@ -97,6 +97,7 @@ flowchart TD
 | accounts.settings | 계정 공통 `auth_storage` (LOCAL/SERVER), `auth_discard_at` (절대 폐기 시각 또는 null), `auth_storage_ref` (계정 단위 서버 보안 저장소 참조 또는 null). 로컬은 통신 확인, 서버 임시본은 실행환경에서 관리, 인증 유효성과 보존 수명 분리. 기본값·전환/폐기·기존 권한 계약 미검증. |
 | accounts / lessons | 기존 6 / 9 물리 컬럼 유지 방향; 세 저장본 독립, 내부/외부 삭제 독립. |
 | lessons.materials | 중복 없는 안정 URL 문자열 배열, 실물/메타데이터는 파일 저장소. 자료 사용 위치는 콘텐츠 및 보호 작업에서 URL 참조로 조회, 별도 역참조 저장 없음. 동일 URL 내용 불변 및 소유/폐기 보호 전제. |
-| 다음 검토 | platforms 기본 필드 → operations → 데이터 간 상호작용. 레슨 상세 콘텐츠/applied 외부 식별/플랫폼 입력 규칙은 조사 합의 후. |
+| platforms | 기존 6개 필드 유지 + `reference` JSONB 추가 방향(7개). `homepage_url`은 대표 웹 페이지, `is_supported`는 시스템 전체 지원 여부이며 개별 업무 지원/허용과 구별. `reference` 세부 구조는 조사 후. |
+| 다음 검토 | operations → 데이터 간 상호작용. 레슨 상세 콘텐츠/applied 외부 식별/플랫폼 입력 규칙은 조사 합의 후. |
 
 이번 기록은 설계 검토 중 결정 보존이며 기존 DDL/스키마/IO/API/구현은 변경하지 않았다. 15개 이전 정적 검사 결과는 이전 후보에만 해당한다. 팀 채택/PG·제품 검증/실제 외부 실행 승인 없음. 12/9 멘토링 전사에서 확인한 URL/입력 규격/요청 종료/result.data 피드백의 처리 상태도 원장에 포함한다.
