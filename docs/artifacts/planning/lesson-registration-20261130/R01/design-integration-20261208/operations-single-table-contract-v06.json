@@ -7473,7 +7473,8 @@
           "AUTH_REQUIRED:AUTH"
         ],
         "INVALID_OR_UNKNOWN": [
-          "FAILED:INPUT_INVALID",
+          "INPUT_REQUIRED:INPUT_INVALID",
+          "FAILED:UNCLASSIFIED",
           "UNKNOWN:OBS_UNKNOWN"
         ]
       },
@@ -7490,7 +7491,8 @@
       },
       "P17": {
         "INVALID": [
-          "FAILED:INPUT_INVALID"
+          "INPUT_REQUIRED:INPUT_INVALID",
+          "FAILED:UNCLASSIFIED"
         ]
       },
       "P18": {
@@ -7501,7 +7503,9 @@
           "AUTH_REQUIRED:AUTH"
         ],
         "INVALID": [
-          "FAILED:AI_OUTPUT_INVALID"
+          "FAILED:AI_OUTPUT_INVALID",
+          "FAILED:AI_GROUNDING_FAILED",
+          "FAILED:UNCLASSIFIED"
         ],
         "UNKNOWN": [
           "UNKNOWN:OBS_UNKNOWN"
@@ -7510,7 +7514,42 @@
           "READY"
         ]
       },
-      "rule": "Item-local outcomes are distinct from work outcome. Existing V05 nested Error may not allow AI codes; V06 add exact AI_CALL_FAILED, AI_OUTPUT_INVALID, AI_RESULT_UNKNOWN, AI_GROUNDING_FAILED to PREPARE item error only. For FAILED:INPUT_INVALID item means invalid candidate/input not necessarily system execution; clarify status by fact; top-level outcome rules unchanged. Verify complete unique goal-index partition on CONFIRMED. No READY if parent failed/unconfirmed."
+      "rule": "Item-local status and issue are distinct from task outcome. V05 nested Error already contains AI codes; no extra error enum needed. Validate exact item-local status/error map and actual AI vs deterministic origin. Do not use AI errors for deterministic failure. Complete unique goal-index partition on CONFIRMED; no READY in nonconfirmed END. Never invent actual reason. Source top-level outcome rules retained.",
+      "item_error_codes": [
+        "AUTH_INVALID",
+        "ACCOUNT_RETIRED",
+        "LIFECYCLE_CONFLICT",
+        "INPUT_INVALID",
+        "RIGHTS",
+        "IDENTITY",
+        "AUTH",
+        "APPROVAL",
+        "SUPPORT",
+        "RULE_UNKNOWN",
+        "SCOPE",
+        "CONFLICT",
+        "DUPLICATE",
+        "DELETE_CONFLICT",
+        "STORAGE_FAILED",
+        "STORAGE_UNKNOWN",
+        "DB_WRITE_FAILED",
+        "WORK_INTERRUPTED",
+        "ACCESS_BLOCK_FAILED",
+        "ACCESS_BLOCK_UNKNOWN",
+        "IMPACT_UNKNOWN",
+        "EXTERNAL_REJECT",
+        "EXTERNAL_UNKNOWN",
+        "OBS_UNKNOWN",
+        "EVIDENCE_CONFLICT",
+        "PARTIAL",
+        "EFFECT_UNKNOWN",
+        "CLEANUP",
+        "UNCLASSIFIED",
+        "AI_CALL_FAILED",
+        "AI_OUTPUT_INVALID",
+        "AI_GROUNDING_FAILED",
+        "AI_RESULT_UNKNOWN"
+      ]
     },
     "ACCEPT_EXTERNAL": {
       "rule": "Each request goal index exactly once on confirmed admission completion. ACCEPTED requires exact approved item; NOT_ACCEPTED reason one of APPROVAL, AUTH, SUPPORT, RULE_UNKNOWN, SCOPE, DUPLICATE, CONFLICT, plus common precondition codes where applicable. No ACCEPTED in nonconfirmed END; preserve actual scope guard G04/G20."
@@ -7523,7 +7562,8 @@
       "RATE_LIMITED",
       "UNEXPECTED_SCREEN"
     ],
-    "recording": "Add optional reason enum only to relevant external Error objects (AUTH, SUPPORT, SCOPE, OBS_UNKNOWN, EXTERNAL_UNKNOWN, EFFECT_UNKNOWN). Record actual reason only when it changes user response; before mutation handoff use AUTH/SUPPORT/SCOPE with NOT_REACHED as applicable, after possible handoff use EXTERNAL_UNKNOWN/EFFECT_UNKNOWN with UNKNOWN and effect_disposition=POSSIBLE; read-only unresolved observation OBS_UNKNOWN/UNKNOWN. Do not retry, bypass challenge or invent effect. Validate reason-to-code and context in writer; actual observed behavior pending platform survey."
+    "recording": "Until typed reason schema and actual platform observation mapping are verified, use the existing actionable code, safe user guidance, and qualified non-secret evidence if required. Do not put untyped raw detail in operations. Proposed optional reason enum, restricted to external errors and exact phase/effect evidence, is not enabled by V06 schema adapter. No automatic retry or bypass.",
+    "status": "REVIEW_ONLY_PENDING_PLATFORM_SURVEY_AND_TYPED_SCHEMA_BINDING"
   },
   "hold": {
     "survey": [
@@ -7556,9 +7596,13 @@
     "passed": 577,
     "failed": [],
     "remaining": [
-      "Compile persisted schemas and run instance/counterexample tests including batch error extension and safety reason mapping",
+      "Run persisted schema validation and counterexamples including batch and exact reference rules; activate refined external stop reason schema only after survey",
       "Prove per-field derivation and nested duplicate removal against consumers; verify reference lineage, evidence registry and access gates",
       "DDL execution, concurrency, migration and real platform rules remain HOLD"
+    ],
+    "additional_findings": [
+      "PREPARE item-local AI errors are already in pinned V05 Error; earlier candidate note was corrected.",
+      "External stop reason refinement is separate review HOLD; V06 uses existing outcome/error codes and qualified evidence."
     ]
   }
 }
