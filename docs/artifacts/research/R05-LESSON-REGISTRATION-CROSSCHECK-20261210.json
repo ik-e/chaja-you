@@ -789,7 +789,114 @@
           "source_timestamp": null,
           "result": "이번 영상에서 선택한 경로는 유료서비스 이용안함입니다. 유료 결제 완료 결과는 미확인입니다."
         }
-      ]
+      ],
+      "form_inspection": {
+        "checked_on": "2026-12-11",
+        "scope": "12/11 로그인된 개인레슨 글쓰기 화면에서 Elements와 접근성 트리를 확인했다. 보컬레슨 선택과 주소검색 열기·닫기는 현재 화면에서 관찰했고, 저장 이후 무료 게시와 삭제 안내는 12/10 촬영본에 근거한다.",
+        "sources": [
+          {
+            "type": "사용자 녹화",
+            "video_numbers": [
+              "2-1",
+              "2-2"
+            ],
+            "date": "2026-12-10"
+          },
+          {
+            "type": "로그인 화면 DOM·접근성 관찰",
+            "date": "2026-12-11",
+            "screen": "개인레슨 글쓰기"
+          }
+        ],
+        "input_fields": [
+          {
+            "label": "구분",
+            "input_kind": "select id=\"input-category\"",
+            "observed_constraints": "화면에 별표와 초기 필수선택 문구. 보컬레슨 선택 가능. 확인한 select 태그에 HTML required는 표시되지 않았다.",
+            "reference": "12/11 글쓰기·Elements, 2-1"
+          },
+          {
+            "label": "지역",
+            "input_kind": "콤보 상자, 초기 표시 무관",
+            "observed_constraints": "화면에 별표가 보이지 않는다. 지역 전체 값과 실제 수락 조건은 미확인.",
+            "reference": "12/11 글쓰기 화면"
+          },
+          {
+            "label": "주소",
+            "input_kind": "기존 주소 표시란과 주소검색 링크. 검색 상태에서 id=\"search-map-text\"가 표시됨",
+            "observed_constraints": "등록 시 지도에 표시된다는 안내. 주소의 필수 여부, 검색 결과 선택 후 자동 반영 및 저장은 미확인.",
+            "reference": "12/11 글쓰기 화면·접근성 트리"
+          },
+          {
+            "label": "홈페이지·전화번호·팩스",
+            "input_kind": "각각 별도 입력란",
+            "observed_constraints": "홈페이지는 프로토콜을 포함한 전체 경로 안내, 전화번호·팩스는 숫자로 된 예시가 있다. 연락처 안내 문구의 별표와 필드 필수 표시는 구분한다. 서버 검증과 검색 노출 동작은 미확인.",
+            "reference": "12/11 글쓰기 화면, 2-2 00:01~00:05"
+          },
+          {
+            "label": "수강료",
+            "input_kind": "input type=\"number\" min=\"0\" step=\"1000\"",
+            "observed_constraints": "원 단위로 쉼표 없이 입력하라는 안내. 0은 HTML 최솟값이며, 공란의 저장 의미·허용 금액·단위의 서버 검증은 미확인.",
+            "reference": "12/11 글쓰기·Elements"
+          },
+          {
+            "label": "메인사진",
+            "input_kind": "input type=\"file\" id=\"input-main-img\"",
+            "observed_constraints": "메인·프리미엄에 노출되는 사진 안내와, 메인사진이 없으면 본문 첫 이미지를 사용한다는 도움말. 관찰한 태그에 accept는 없으며 실제 파일 규격과 반영 여부는 미확인.",
+            "reference": "12/11 글쓰기·Elements 및 도움말"
+          },
+          {
+            "label": "사운드클라우드",
+            "input_kind": "전체 링크 입력란",
+            "observed_constraints": "SoundCloud 경로 예시를 확인. 링크 형식 검증 및 공개 화면 삽입 결과는 미확인.",
+            "reference": "12/11 글쓰기 화면, 2-2 00:05 전후"
+          },
+          {
+            "label": "제목",
+            "input_kind": "input id=\"input-title\" type=\"text\"",
+            "observed_constraints": "화면에 별표. 확인한 태그에 required나 maxlength는 표시되지 않았다. 제출 시 실제 필수 검사와 제목 길이 제한은 미확인.",
+            "reference": "12/11 글쓰기·Elements, 2-2 00:14 전후"
+          },
+          {
+            "label": "본문",
+            "input_kind": "div contenteditable=\"true\" 및 role=\"textbox\" 서식 편집기",
+            "observed_constraints": "제목과 분리된 편집기. 본문 필수 여부·길이 및 첨부 한도의 실제 검증은 미확인.",
+            "reference": "12/11 글쓰기·Elements, 2-2 00:19 전후"
+          },
+          {
+            "label": "약관동의·저장",
+            "input_kind": "div.check-box 안의 사용자 정의 선택 UI와 a id=\"bt-save\"",
+            "observed_constraints": "약관동의에 별표가 있다. 약관 미동의 때 저장 요청이 차단되는지와 검증 방식은 미확인.",
+            "reference": "12/11 글쓰기·Elements, 2-2 00:40 전후"
+          }
+        ],
+        "dynamic_behavior": [
+          {
+            "trigger": "구분에서 보컬레슨 선택",
+            "observed_state": "초기 필수선택 표시가 보컬레슨으로 바뀌었다. 이어서 본 지역·주소·수강료 등 기본 입력란은 같은 위치에 있었다.",
+            "reference": "12/11 글쓰기 화면, 2-1"
+          },
+          {
+            "trigger": "주소검색 열기·취소",
+            "observed_state": "주소검색을 누르면 같은 행에 도로명주소·건물명 검색란과 검색·취소 버튼이 나타났다. 취소 후 ‘등록시 지도에 표시됩니다’ 안내와 주소검색 버튼으로 돌아왔다.",
+            "reference": "12/11 글쓰기 화면·접근성 트리"
+          },
+          {
+            "trigger": "저장 후 무료 게시 분기",
+            "observed_state": "12/10 영상에서 저장 후 프리미엄 결제 화면이 열렸고 유료서비스 이용안함을 선택한 뒤 게시글 상세가 표시됐다. 유료 결제 완료는 미확인이다.",
+            "reference": "2-2 00:41~00:55"
+          }
+        ],
+        "dom_observation_limits": "화면에서 별표가 붙은 항목은 구분·제목·약관동의다. 구분과 제목은 확인한 요소에 HTML required가 표시되지 않았고, 약관동의는 사용자 정의 요소로 구성됐다. 별표·HTML 속성·서버 검증을 각각 근거에 기록한다.",
+        "db_design_candidates": "DB 설계 후보로 게시글 분류·제목·서식 본문, 지역·주소, 수강료와 미디어 참조를 구분한다. 수강료의 원 단위·HTML 최솟값·증감 단위는 플랫폼 입력 규격으로 기록하고, 프리미엄 결제와 무료 게시 분기는 게시 절차에, 삭제 시 포인트 차감 안내는 삭제 규칙에 연결한다.",
+        "unverified": [
+          "삭제 전후 실제 포인트 잔액과 차감 내역",
+          "유료 결제 완료",
+          "필수 표시와 등록 시 차단 조건의 대응, 수강료 공란·최솟값·증감 단위의 서버 검증",
+          "주소 검색 결과 선택 후 지도·게시글 반영, 첨부 형식·한도 및 메인사진 실제 반영",
+          "선택 UI·저장 버튼의 JS 처리 구현과 전송 데이터"
+        ]
+      }
     },
     {
       "platform": "힙합플레이야",
